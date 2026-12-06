@@ -35,8 +35,10 @@ pub fn find_path(map: &CollisionMap, from: TileCoord, to: TileCoord) -> PathResu
     let window = map.window(TileCoord::new(ox, oy, from.plane), SEARCH_SIZE);
     let width = SEARCH_SIZE as usize;
     let index_of = |c: TileCoord| -> Option<usize> {
-        let (dx, dy) = (c.x - ox, c.y - oy);
-        let inside = (0..SEARCH_SIZE).contains(&dx) && (0..SEARCH_SIZE).contains(&dy);
+        // i64: `c` can come from an untrusted client, so `c.x - ox` must not overflow i32.
+        let (dx, dy) = (c.x as i64 - ox as i64, c.y as i64 - oy as i64);
+        let range = 0..SEARCH_SIZE as i64;
+        let inside = range.contains(&dx) && range.contains(&dy);
         inside.then(|| dy as usize * width + dx as usize)
     };
     let tile_of =
@@ -112,8 +114,9 @@ const NEIGHBOUR_ORDER: [Direction; 8] = [
     Direction::NE,
 ];
 
-fn dist2(a: TileCoord, b: TileCoord) -> i64 {
-    let (dx, dy) = ((a.x - b.x) as i64, (a.y - b.y) as i64);
+/// Squared distance; `i128` because coordinate differences near the `i32` limits square past `i64`.
+fn dist2(a: TileCoord, b: TileCoord) -> i128 {
+    let (dx, dy) = (a.x as i128 - b.x as i128, a.y as i128 - b.y as i128);
     dx * dx + dy * dy
 }
 
@@ -372,6 +375,20 @@ mod tests {
                     best,
                     "case {case}: wrong fallback"
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn extreme_target_coordinates_do_not_panic() {
+        let map = open_map();
+        let from = t(32, 32);
+        for x in [i32::MIN, -1, 0, i32::MAX] {
+            for y in [i32::MIN, 0, i32::MAX] {
+                let r = find_path(&map, from, t(x, y));
+                let outside = x.unsigned_abs() > 1000 || y.unsigned_abs() > 1000;
+                assert_eq!(r.reached, !outside, "{x},{y}");
+                assert_valid(&map, from, &r.steps);
             }
         }
     }
