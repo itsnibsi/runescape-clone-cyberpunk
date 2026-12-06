@@ -1,0 +1,13 @@
+[package]
+name = "server"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+sqlx.workspace = true
+mlua.workspace = true
