@@ -22,4 +22,6 @@ Nothing else is accepted before an accepted hello.
 
 ## Messages (skeleton)
 Client: `Hello`, `Ping { nonce }`, `WalkTo { x, y, run }`. Server: `HelloReply`, `Pong { nonce }`,
-`Disconnect { reason }`. Messages are intents or sync data; the client never asserts game state.
+`Disconnect { reason }`, `Welcome { player_id, tick, position }` (once, after an accepted hello), `Sync { tick, moves }`
+(per-tick movement delta; `EntityMove { id, steps, run }` lists the 1 or 2 tiles stepped, last = new position; only sent
+when something moved). `Welcome` and `Sync` were appended to `ServerMessage` without a version bump. Messages are intents or sync data; the client never asserts game state.

@@ -8,6 +8,7 @@
 pub mod codec;
 pub mod handshake;
 
+use crate::coords::TileCoord;
 use serde::{Deserialize, Serialize};
 
 pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode_frame};
@@ -35,8 +36,32 @@ pub enum ClientMessage {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ServerMessage {
     HelloReply(HelloReply),
-    Pong { nonce: u32 },
-    Disconnect { reason: DisconnectReason },
+    Pong {
+        nonce: u32,
+    },
+    Disconnect {
+        reason: DisconnectReason,
+    },
+    /// Sent once after an accepted handshake: the player's id and where it stands on `tick`.
+    Welcome {
+        player_id: u32,
+        tick: u64,
+        position: TileCoord,
+    },
+    /// Per-tick movement delta. Only sent when something moved.
+    Sync {
+        tick: u64,
+        moves: Vec<EntityMove>,
+    },
+}
+
+/// Tiles an entity stepped through in one tick, in order: one when walking, two when running (one if only a tile
+/// remained). The last step is the entity's new position.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EntityMove {
+    pub id: u32,
+    pub steps: Vec<TileCoord>,
+    pub run: bool,
 }
 
 /// Why the server is closing the connection.

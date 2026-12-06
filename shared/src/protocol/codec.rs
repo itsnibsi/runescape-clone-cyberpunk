@@ -113,6 +113,26 @@ mod tests {
         ]
     }
 
+    fn welcome() -> ServerMessage {
+        ServerMessage::Welcome {
+            player_id: 1,
+            tick: 7,
+            position: TileCoord::new(32, 32, 0),
+        }
+    }
+
+    /// A `Sync` with one mover taking `steps` steps east from (32, 32).
+    fn sync(steps: i32, run: bool) -> ServerMessage {
+        ServerMessage::Sync {
+            tick: 7,
+            moves: vec![EntityMove {
+                id: 1,
+                steps: (1..=steps).map(|i| TileCoord::new(32 + i, 32, 0)).collect(),
+                run,
+            }],
+        }
+    }
+
     fn server_messages() -> Vec<ServerMessage> {
         vec![
             ServerMessage::HelloReply(HelloReply::Accepted { server_version: 1 }),
@@ -127,6 +147,10 @@ mod tests {
             ServerMessage::Disconnect {
                 reason: DisconnectReason::ServerShutdown,
             },
+            welcome(),
+            sync(0, false),
+            sync(1, false),
+            sync(2, true),
         ]
     }
 
@@ -159,6 +183,27 @@ mod tests {
             [2, 1, 4, 1]
         );
         assert_eq!(encode(&ServerMessage::Pong { nonce: 9 }).unwrap(), [1, 9]);
+    }
+
+    /// Variants appended in protocol 1 (after `Disconnect`, index 2): `Welcome` = 3, `Sync` = 4.
+    #[test]
+    fn golden_bytes_welcome_and_sync() {
+        // index, player_id, tick, x (zigzag 64), y (zigzag 64), plane
+        assert_eq!(encode(&welcome()).unwrap(), [3, 1, 7, 64, 64, 0]);
+        // index, tick, #moves, id, #steps, (x, y, plane) * 2, run
+        assert_eq!(
+            encode(&sync(2, true)).unwrap(),
+            [4, 7, 1, 1, 2, 66, 64, 0, 68, 64, 0, 1]
+        );
+    }
+
+    #[test]
+    fn sync_with_no_moves_round_trips() {
+        let m = ServerMessage::Sync {
+            tick: u64::MAX,
+            moves: Vec::new(),
+        };
+        assert_eq!(decode::<ServerMessage>(&encode(&m).unwrap()).unwrap(), m);
     }
 
     #[test]
