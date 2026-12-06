@@ -1,0 +1,276 @@
+//! Serialization (postcard) and length-prefixed framing.
+//!
+//! A frame is a `u32` little-endian payload length followed by the payload. Lengths above [`MAX_FRAME_BYTES`]
+//! are rejected as soon as the 4-byte prefix is read, before any payload is buffered.
+
+use serde::Serialize;
+use serde::de::DeserializeOwned;
+
+/// Largest accepted frame payload.
+pub const MAX_FRAME_BYTES: usize = 64 * 1024;
+
+/// Encoding, decoding or framing failure.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum CodecError {
+    #[error("postcard: {0}")]
+    Postcard(#[from] postcard::Error),
+    #[error("{0} unexpected trailing bytes after message")]
+    TrailingBytes(usize),
+    #[error("frame of {0} bytes exceeds the {MAX_FRAME_BYTES} byte limit")]
+    FrameTooLarge(usize),
+}
+
+/// Serialize `msg` to postcard bytes (no framing).
+pub fn encode<T: Serialize>(msg: &T) -> Result<Vec<u8>, CodecError> {
+    Ok(postcard::to_stdvec(msg)?)
+}
+
+/// Deserialize one message; the whole slice must be consumed.
+pub fn decode<T: DeserializeOwned>(bytes: &[u8]) -> Result<T, CodecError> {
+    let (msg, rest) = postcard::take_from_bytes(bytes)?;
+    if rest.is_empty() {
+        Ok(msg)
+    } else {
+        Err(CodecError::TrailingBytes(rest.len()))
+    }
+}
+
+/// Serialize `msg` and prepend the length prefix.
+pub fn encode_frame<T: Serialize>(msg: &T) -> Result<Vec<u8>, CodecError> {
+    let payload = encode(msg)?;
+    if payload.len() > MAX_FRAME_BYTES {
+        return Err(CodecError::FrameTooLarge(payload.len()));
+    }
+    let mut frame = Vec::with_capacity(PREFIX_BYTES + payload.len());
+    frame.extend_from_slice(&(payload.len() as u32).to_le_bytes());
+    frame.extend_from_slice(&payload);
+    Ok(frame)
+}
+
+const PREFIX_BYTES: usize = 4;
+
+/// Accumulates bytes from a stream and yields complete frame payloads.
+///
+/// After any `Err` from [`FrameBuffer::next_frame`] the stream is out of sync: drop the connection.
+#[derive(Default, Debug)]
+pub struct FrameBuffer {
+    buf: Vec<u8>,
+}
+
+impl FrameBuffer {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Append bytes read from the transport.
+    pub fn push(&mut self, bytes: &[u8]) {
+        self.buf.extend_from_slice(bytes);
+    }
+
+    /// Next complete frame payload, `Ok(None)` if more bytes are needed.
+    pub fn next_frame(&mut self) -> Result<Option<Vec<u8>>, CodecError> {
+        let Some(prefix) = self.buf.first_chunk::<PREFIX_BYTES>() else {
+            return Ok(None);
+        };
+        let len = u32::from_le_bytes(*prefix) as usize;
+        if len > MAX_FRAME_BYTES {
+            return Err(CodecError::FrameTooLarge(len));
+        }
+        if self.buf.len() < PREFIX_BYTES + len {
+            return Ok(None);
+        }
+        let payload = self.buf[PREFIX_BYTES..PREFIX_BYTES + len].to_vec();
+        self.buf.drain(..PREFIX_BYTES + len);
+        Ok(Some(payload))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::*;
+    use super::*;
+    use rand::rngs::StdRng;
+    use rand::{RngExt, SeedableRng};
+
+    fn client_messages() -> Vec<ClientMessage> {
+        vec![
+            ClientMessage::Hello(Hello {
+                protocol_version: PROTOCOL_VERSION,
+                client_name: "abc".into(),
+            }),
+            ClientMessage::Ping { nonce: 7 },
+            ClientMessage::Ping { nonce: u32::MAX },
+            ClientMessage::WalkTo {
+                x: -1,
+                y: 2,
+                run: true,
+            },
+            ClientMessage::WalkTo {
+                x: i32::MIN,
+                y: i32::MAX,
+                run: false,
+            },
+        ]
+    }
+
+    fn server_messages() -> Vec<ServerMessage> {
+        vec![
+            ServerMessage::HelloReply(HelloReply::Accepted { server_version: 1 }),
+            ServerMessage::HelloReply(HelloReply::VersionMismatch { server_version: 1 }),
+            ServerMessage::Pong { nonce: 9 },
+            ServerMessage::Disconnect {
+                reason: DisconnectReason::VersionMismatch,
+            },
+            ServerMessage::Disconnect {
+                reason: DisconnectReason::ProtocolError,
+            },
+            ServerMessage::Disconnect {
+                reason: DisconnectReason::ServerShutdown,
+            },
+        ]
+    }
+
+    #[test]
+    fn every_message_round_trips() {
+        for m in client_messages() {
+            assert_eq!(decode::<ClientMessage>(&encode(&m).unwrap()).unwrap(), m);
+        }
+        for m in server_messages() {
+            assert_eq!(decode::<ServerMessage>(&encode(&m).unwrap()).unwrap(), m);
+        }
+    }
+
+    /// Guards the wire format: if these change, bump `PROTOCOL_VERSION` or fix the accidental change.
+    #[test]
+    fn golden_bytes() {
+        let hello = ClientMessage::Hello(Hello {
+            protocol_version: 1,
+            client_name: "abc".into(),
+        });
+        assert_eq!(encode(&hello).unwrap(), [0, 1, 3, b'a', b'b', b'c']);
+        assert_eq!(encode(&ClientMessage::Ping { nonce: 7 }).unwrap(), [1, 7]);
+        assert_eq!(
+            encode(&ClientMessage::WalkTo {
+                x: -1,
+                y: 2,
+                run: true
+            })
+            .unwrap(),
+            [2, 1, 4, 1]
+        );
+        assert_eq!(encode(&ServerMessage::Pong { nonce: 9 }).unwrap(), [1, 9]);
+    }
+
+    #[test]
+    fn frame_has_little_endian_length_prefix() {
+        let frame = encode_frame(&ClientMessage::Ping { nonce: 7 }).unwrap();
+        assert_eq!(frame, [2, 0, 0, 0, 1, 7]);
+    }
+
+    #[test]
+    fn frame_split_across_pushes() {
+        let frame = encode_frame(&ClientMessage::Ping { nonce: 300 }).unwrap();
+        let mut fb = FrameBuffer::new();
+        for b in &frame[..frame.len() - 1] {
+            fb.push(&[*b]);
+            assert_eq!(fb.next_frame().unwrap(), None);
+        }
+        fb.push(&frame[frame.len() - 1..]);
+        let payload = fb.next_frame().unwrap().unwrap();
+        assert_eq!(
+            decode::<ClientMessage>(&payload).unwrap(),
+            ClientMessage::Ping { nonce: 300 }
+        );
+        assert_eq!(fb.next_frame().unwrap(), None);
+    }
+
+    #[test]
+    fn several_frames_in_one_push() {
+        let msgs = client_messages();
+        let mut bytes = Vec::new();
+        for m in &msgs {
+            bytes.extend(encode_frame(m).unwrap());
+        }
+        let mut fb = FrameBuffer::new();
+        fb.push(&bytes);
+        let mut out = Vec::new();
+        while let Some(p) = fb.next_frame().unwrap() {
+            out.push(decode::<ClientMessage>(&p).unwrap());
+        }
+        assert_eq!(out, msgs);
+    }
+
+    #[test]
+    fn oversize_prefix_is_rejected_before_payload_arrives() {
+        let mut fb = FrameBuffer::new();
+        fb.push(&(MAX_FRAME_BYTES as u32 + 1).to_le_bytes());
+        assert_eq!(
+            fb.next_frame(),
+            Err(CodecError::FrameTooLarge(MAX_FRAME_BYTES + 1))
+        );
+        let mut fb = FrameBuffer::new();
+        fb.push(&[0xFF; 4]);
+        assert!(matches!(fb.next_frame(), Err(CodecError::FrameTooLarge(_))));
+    }
+
+    #[test]
+    fn frame_at_the_limit_is_accepted() {
+        let mut fb = FrameBuffer::new();
+        fb.push(&(MAX_FRAME_BYTES as u32).to_le_bytes());
+        assert_eq!(fb.next_frame().unwrap(), None); // waiting for payload, not an error
+    }
+
+    #[test]
+    fn encode_frame_rejects_oversize_messages() {
+        let big = ClientMessage::Hello(Hello {
+            protocol_version: 1,
+            client_name: "x".repeat(MAX_FRAME_BYTES),
+        });
+        assert!(matches!(
+            encode_frame(&big),
+            Err(CodecError::FrameTooLarge(_))
+        ));
+    }
+
+    #[test]
+    fn truncated_payloads_error() {
+        for m in client_messages() {
+            let bytes = encode(&m).unwrap();
+            for n in 0..bytes.len() {
+                assert!(
+                    decode::<ClientMessage>(&bytes[..n]).is_err(),
+                    "{m:?} cut to {n}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn trailing_bytes_error() {
+        let mut bytes = encode(&ClientMessage::Ping { nonce: 7 }).unwrap();
+        bytes.push(0);
+        assert_eq!(
+            decode::<ClientMessage>(&bytes),
+            Err(CodecError::TrailingBytes(1))
+        );
+    }
+
+    #[test]
+    fn unknown_variant_errors() {
+        assert!(decode::<ClientMessage>(&[200, 0]).is_err());
+    }
+
+    #[test]
+    fn random_garbage_never_panics() {
+        let mut rng = StdRng::seed_from_u64(7);
+        for _ in 0..2000 {
+            let len = rng.random_range(0..64);
+            let bytes: Vec<u8> = (0..len).map(|_| rng.random()).collect();
+            let _ = decode::<ClientMessage>(&bytes);
+            let _ = decode::<ServerMessage>(&bytes);
+            let mut fb = FrameBuffer::new();
+            fb.push(&bytes);
+            while let Ok(Some(_)) = fb.next_frame() {}
+        }
+    }
+}
