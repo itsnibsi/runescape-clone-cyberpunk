@@ -11,9 +11,9 @@ are ordered (`BTreeMap`), and there is no wall clock and no RNG in the world yet
 | 3 | Movement | **implemented** | Each player consumes 1 tile (walk) or 2 (run) of its path; the first step happens in the same tick the intent arrived |
 | 4 | Combat | planned | |
 | 5 | NPC AI | planned | |
-| 6 | World updates | planned | Respawns, ground-item timers, object changes |
+| 6 | World updates | **partly implemented** | Visibility: each player's `known` set is updated from positions after movement (see below). Respawns, ground-item timers and object changes are planned |
 | 7 | Persistence flush scheduling | planned | |
-| 8 | Outbound sync | **implemented** | `Sync { tick, moves }` to every connected player when anything moved. Interest filtering arrives with step 4 |
+| 8 | Outbound sync | **implemented** | Per recipient, in player-id order: `Visibility` (if anything entered or left), then `Sync` with the visible moves. Stages 6 and 8 run in one pass (`World::stage_views`) |
 
 `World::tick(inputs) -> Vec<Outbound>` is pure and synchronous. The tick thread (`server/src/tick.rs`, `TickRunner`; sockets in `server/src/net.rs`, see ADR 0004) owns
 the world and paces it:
@@ -29,6 +29,21 @@ the world and paces it:
   the soft budget (50 ms), `error` over the hard one (600 ms).
 - Shutdown (`TickHandle::shutdown`, or dropping the handle) stops after the current tick; every live connection gets
   `Disconnect { ServerShutdown }`.
+
+## Interest management
+`server/src/world/interest.rs` holds the pure rule; `Player::known` the per-recipient state. Distance is Chebyshev on the
+same plane. An unknown entity **enters** at distance <= `INTEREST_RADIUS` (15); a known one **leaves** only beyond
+`INTEREST_RADIUS + INTEREST_HYSTERESIS` (17), or when it leaves the world or changes plane, so walking along the edge does
+not flap. A recipient never knows itself.
+
+- Entered entities are announced at their post-move position, and their move that tick is **not** sent; entities that
+  leave get a `left` entry and no move.
+- `Sync` carries the recipient's own move plus moves of entities it knew before this tick and still knows after.
+- A joining player gets `Welcome`, then `Visibility` with everyone already in range; those players get a `Visibility`
+  with the newcomer in the same tick.
+- Cost is O(players squared) per tick; a chunk grid replaces it when player counts need it (backlog).
+- Visibility can be asymmetric (A knows B while B does not know A) because of the hysteresis band; each recipient decides
+  independently.
 
 `World::digest()` hashes the whole simulation state (FNV-1a) so tests can assert that two runs with the same inputs
 end in the same state.

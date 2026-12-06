@@ -1,7 +1,7 @@
 //! Player entity: identity, position and the queued walking path.
 
 use shared::coords::TileCoord;
-use std::collections::VecDeque;
+use std::collections::{BTreeSet, VecDeque};
 
 /// In-world player identity. Allocated by the world from a counter and never reused during a session.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -19,4 +19,6 @@ pub struct Player {
     /// Tiles still to walk, nearest first, excluding `pos`.
     pub path: VecDeque<TileCoord>,
     pub run: bool,
+    /// Other players this player currently sees (never itself).
+    pub known: BTreeSet<PlayerId>,
 }

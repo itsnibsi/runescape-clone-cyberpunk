@@ -382,12 +382,6 @@ mod tests {
             slow.recv().await,
             Some(ServerMessage::HelloReply(_))
         ));
-        slow.send(&ClientMessage::WalkTo {
-            x: 100,
-            y: 32,
-            run: false,
-        })
-        .await;
         // B: a roomy pipe that is read promptly.
         let mut fast = Pipe::open(1 << 16, 2, &events, NetConfig::default());
         fast.hello().await;
@@ -400,6 +394,13 @@ mod tests {
             Some(ServerMessage::Welcome { .. })
         ));
         eventually("both joined", || handle.player_count() == 2).await;
+        // Only now does A start walking, so its pipe cannot fill (and A be dropped) before B has joined.
+        slow.send(&ClientMessage::WalkTo {
+            x: 100,
+            y: 32,
+            run: false,
+        })
+        .await;
         fast.send(&ClientMessage::WalkTo {
             x: 62,
             y: 32,
@@ -411,14 +412,17 @@ mod tests {
         // B still gets all 30 steps of its walk, one per tick.
         let mut steps = 0;
         while steps < 30 {
-            let Some(ServerMessage::Sync { moves, .. }) = fast.recv().await else {
-                panic!("fast client lost its connection");
-            };
-            steps += moves
-                .iter()
-                .filter(|m| m.id == 2)
-                .map(|m| m.steps.len())
-                .sum::<usize>();
+            match fast.recv().await {
+                Some(ServerMessage::Sync { moves, .. }) => {
+                    steps += moves
+                        .iter()
+                        .filter(|m| m.id == 2)
+                        .map(|m| m.steps.len())
+                        .sum::<usize>();
+                }
+                Some(ServerMessage::Visibility { .. }) => {}
+                other => panic!("fast client got {other:?}"),
+            }
         }
         // Reading the slow end now drains what was buffered and then sees the socket closed.
         while slow.recv().await.is_some() {}

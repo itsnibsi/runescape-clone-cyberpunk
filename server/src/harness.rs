@@ -62,6 +62,15 @@ impl TestWorld {
         (0..n).flat_map(|_| self.step_one()).collect()
     }
 
+    /// Teleport an existing player (takes effect immediately, before the next tick).
+    pub fn tele(&mut self, conn: ConnId, x: i32, y: i32) {
+        let id = self
+            .world
+            .player_for(conn)
+            .expect("connection has a player");
+        self.world.teleport(id, TileCoord::new(x, y, 0));
+    }
+
     pub fn pos(&self, conn: ConnId) -> TileCoord {
         let id = self
             .world

@@ -30,6 +30,9 @@ async fn start(cfg: ServerConfig) -> RunningServer {
 struct Client {
     stream: TcpStream,
     fb: FrameBuffer,
+    /// Ids from every `Visibility` message seen while collecting moves.
+    entered: Vec<u32>,
+    left: Vec<u32>,
 }
 
 impl Client {
@@ -39,6 +42,8 @@ impl Client {
         Client {
             stream,
             fb: FrameBuffer::new(),
+            entered: Vec::new(),
+            left: Vec::new(),
         }
     }
 
@@ -107,12 +112,18 @@ impl Client {
         let mut out = Vec::new();
         let mut total = 0;
         while total < steps {
-            let Some(ServerMessage::Sync { tick, moves }) = self.recv().await else {
-                panic!("connection ended after {total} of {steps} steps");
-            };
-            for m in moves.into_iter().filter(|m| m.id == id) {
-                total += m.steps.len();
-                out.push((tick, m.steps));
+            match self.recv().await {
+                Some(ServerMessage::Sync { tick, moves }) => {
+                    for m in moves.into_iter().filter(|m| m.id == id) {
+                        total += m.steps.len();
+                        out.push((tick, m.steps));
+                    }
+                }
+                Some(ServerMessage::Visibility { entered, left, .. }) => {
+                    self.entered.extend(entered.into_iter().map(|e| e.id));
+                    self.left.extend(left);
+                }
+                other => panic!("after {total} of {steps} steps got {other:?}"),
             }
         }
         out
@@ -323,9 +334,12 @@ async fn two_clients_are_independent() {
     })
     .await;
     a.collect_steps(ida, 3).await;
-    // No interest filtering yet: B is told about A's moves too, and B itself never moved.
+    // Both are in range of each other: B is told about A (once) and sees A's moves; B itself never moved.
     let seen = b.collect_steps(ida, 3).await;
     assert_eq!(seen.iter().map(|s| s.1.len()).sum::<usize>(), 3);
+    assert_eq!(a.entered, vec![idb]);
+    assert_eq!(b.entered, vec![ida]);
+    assert!(a.left.is_empty() && b.left.is_empty());
     server.stop().await;
 }
 

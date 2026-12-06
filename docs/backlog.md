@@ -7,3 +7,4 @@
   loads afterwards; CI tolerates the exit code).
 - Network hardening: connection cap and per-IP limits, rate limiting beyond the 8-intents-per-tick cap.
 - Tick input record/replay file for deterministic replay of a whole session.
+- Interest management with a chunk grid (8x8) instead of the O(players^2) scan, once player counts grow.

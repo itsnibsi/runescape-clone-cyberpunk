@@ -4,14 +4,16 @@
 //! [`World::tick`] once per 600 ms and routes the returned [`Outbound`] messages.
 
 pub mod demo;
+pub mod interest;
 pub mod player;
 
+use interest::{Change, visibility_change};
 use player::{ConnId, Player, PlayerId};
 use shared::collision::CollisionMap;
 use shared::coords::TileCoord;
 use shared::pathfinding::{advance, find_path};
-use shared::protocol::{ClientMessage, EntityMove, ServerMessage};
-use std::collections::{BTreeMap, VecDeque};
+use shared::protocol::{ClientMessage, EntityMove, EntityState, ServerMessage};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// Default cap on client messages handled per player per tick; the rest are dropped.
 pub const DEFAULT_MAX_INTENTS_PER_TICK: usize = 8;
@@ -77,7 +79,7 @@ impl World {
         let mut out = Vec::new();
         self.stage_input(inputs, &mut out);
         let moves = self.stage_movement();
-        self.stage_sync(moves, &mut out);
+        self.stage_views(moves, &mut out);
         out
     }
 
@@ -143,6 +145,7 @@ impl World {
                 pos,
                 path: VecDeque::new(),
                 run: false,
+                known: BTreeSet::new(),
             },
         );
         self.by_conn.insert(conn, id);
@@ -175,19 +178,64 @@ impl World {
         moves
     }
 
-    /// Stage 8: send this tick's movement to every connected player. No interest filtering yet.
-    fn stage_sync(&self, moves: Vec<EntityMove>, out: &mut Vec<Outbound>) {
-        if moves.is_empty() {
-            return;
-        }
-        for player in self.players.values() {
-            out.push(Outbound {
-                conn: player.conn,
-                msg: ServerMessage::Sync {
-                    tick: self.tick,
-                    moves: moves.clone(),
-                },
-            });
+    /// Stages 6 and 8 for each recipient, in player-id order: update who it can see, then send what changed.
+    ///
+    /// `Visibility` (entered/left) goes first, then `Sync` with the moves of entities that were known before this
+    /// tick and still are, plus the recipient's own move. An entity that enters is announced at its post-move
+    /// position without a move; one that leaves is dropped without a move.
+    fn stage_views(&mut self, moves: Vec<EntityMove>, out: &mut Vec<Outbound>) {
+        let positions: BTreeMap<PlayerId, TileCoord> =
+            self.players.iter().map(|(&id, p)| (id, p.pos)).collect();
+        let tick = self.tick;
+        for (&id, player) in self.players.iter_mut() {
+            let mut left = Vec::new();
+            let mut entered = Vec::new();
+            for known in player.known.clone() {
+                let gone = positions
+                    .get(&known)
+                    .is_none_or(|&pos| visibility_change(true, player.pos, pos) == Change::Leave);
+                if gone {
+                    player.known.remove(&known);
+                    left.push(known.0);
+                }
+            }
+            let seen_before: BTreeSet<PlayerId> = player.known.clone();
+            for (&other, &pos) in &positions {
+                if other != id
+                    && !player.known.contains(&other)
+                    && visibility_change(false, player.pos, pos) == Change::Enter
+                {
+                    player.known.insert(other);
+                    entered.push(EntityState {
+                        id: other.0,
+                        position: pos,
+                    });
+                }
+            }
+            if !entered.is_empty() || !left.is_empty() {
+                out.push(Outbound {
+                    conn: player.conn,
+                    msg: ServerMessage::Visibility {
+                        tick,
+                        entered,
+                        left,
+                    },
+                });
+            }
+            let visible: Vec<EntityMove> = moves
+                .iter()
+                .filter(|m| m.id == id.0 || seen_before.contains(&PlayerId(m.id)))
+                .cloned()
+                .collect();
+            if !visible.is_empty() {
+                out.push(Outbound {
+                    conn: player.conn,
+                    msg: ServerMessage::Sync {
+                        tick,
+                        moves: visible,
+                    },
+                });
+            }
         }
     }
 
@@ -201,6 +249,14 @@ impl World {
 
     pub fn player_pos(&self, id: PlayerId) -> Option<TileCoord> {
         self.players.get(&id).map(|p| p.pos)
+    }
+
+    /// Move a player straight to `pos`, dropping its path. Admin/test helper (the `::tele` dev command will use it).
+    pub fn teleport(&mut self, id: PlayerId, pos: TileCoord) {
+        if let Some(p) = self.players.get_mut(&id) {
+            p.pos = pos;
+            p.path.clear();
+        }
     }
 
     pub fn player_count(&self) -> usize {
@@ -222,6 +278,10 @@ impl World {
             h.u64(p.conn.0);
             h.tile(p.pos);
             h.u64(p.run as u64);
+            h.u64(p.known.len() as u64);
+            for k in &p.known {
+                h.u64(k.0 as u64);
+            }
             h.u64(p.path.len() as u64);
             for &t in &p.path {
                 h.tile(t);
@@ -578,5 +638,260 @@ mod tests {
         w.walk(c, 40, 32, false);
         w.step(1);
         assert_ne!(before, w.digest());
+    }
+
+    // ---- interest management ----
+
+    use shared::protocol::EntityState;
+
+    /// `(entered, left)` of every `Visibility` message sent to `conn`, in order.
+    fn visibility(out: &[Outbound], conn: ConnId) -> Vec<(Vec<EntityState>, Vec<u32>)> {
+        out.iter()
+            .filter(|o| o.conn == conn)
+            .filter_map(|o| match &o.msg {
+                ServerMessage::Visibility { entered, left, .. } => {
+                    Some((entered.clone(), left.clone()))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn entered_ids(v: &[(Vec<EntityState>, Vec<u32>)]) -> Vec<u32> {
+        v.iter().flat_map(|(e, _)| e.iter().map(|s| s.id)).collect()
+    }
+
+    fn left_ids(v: &[(Vec<EntityState>, Vec<u32>)]) -> Vec<u32> {
+        v.iter().flat_map(|(_, l)| l.iter().copied()).collect()
+    }
+
+    /// Kinds of this conn's messages in send order: W(elcome), V(isibility), S(ync).
+    fn kinds(out: &[Outbound], conn: ConnId) -> String {
+        out.iter()
+            .filter(|o| o.conn == conn)
+            .map(|o| match o.msg {
+                ServerMessage::Welcome { .. } => 'W',
+                ServerMessage::Visibility { .. } => 'V',
+                ServerMessage::Sync { .. } => 'S',
+                _ => '?',
+            })
+            .collect()
+    }
+
+    #[test]
+    fn join_next_to_existing_player_announces_both_ways_once() {
+        let mut w = TestWorld::new();
+        let a = w.join();
+        w.step(1);
+        let b = w.join();
+        let out = w.step_one();
+        assert_eq!(
+            visibility(&out, a),
+            vec![(
+                vec![EntityState {
+                    id: 2,
+                    position: SPAWN
+                }],
+                vec![]
+            )]
+        );
+        assert_eq!(
+            visibility(&out, b),
+            vec![(
+                vec![EntityState {
+                    id: 1,
+                    position: SPAWN
+                }],
+                vec![]
+            )]
+        );
+        assert!(
+            visibility(&w.step(5), a).is_empty(),
+            "announced once, not every tick"
+        );
+    }
+
+    #[test]
+    fn join_far_away_is_silent() {
+        let mut w = TestWorld::new();
+        let a = w.join();
+        w.step(1);
+        w.tele(a, 100, 32); // 68 tiles from the spawn
+        let b = w.join();
+        let out = w.step(3);
+        assert!(visibility(&out, a).is_empty());
+        assert!(visibility(&out, b).is_empty());
+    }
+
+    #[test]
+    fn nobody_is_told_about_themselves() {
+        let mut w = TestWorld::new();
+        let (a, b) = (w.join(), w.join());
+        let out = w.step(3);
+        assert_eq!(entered_ids(&visibility(&out, a)), vec![2]);
+        assert_eq!(entered_ids(&visibility(&out, b)), vec![1]);
+    }
+
+    #[test]
+    fn welcome_is_followed_by_visibility_with_players_already_in_range() {
+        let mut w = TestWorld::new();
+        let a = w.join();
+        w.step(1);
+        let b = w.join();
+        let out = w.step_one();
+        assert_eq!(kinds(&out, b), "WV");
+        assert_eq!(kinds(&out, a), "V");
+    }
+
+    #[test]
+    fn sync_lists_only_visible_movers_plus_own_move() {
+        let mut w = TestWorld::new();
+        let (a, b, c) = (w.join(), w.join(), w.join());
+        w.step(1);
+        w.tele(c, 100, 32);
+        w.step(1); // visibility settles: C is out of A's and B's view
+        w.walk(a, 36, 32, false);
+        w.walk(b, 32, 36, false);
+        w.walk(c, 100, 36, false);
+        let out = w.step_one();
+        let ids = |conn| -> Vec<u32> {
+            syncs(&out, conn)
+                .into_iter()
+                .flat_map(|s| s.1.into_iter().map(|m| m.id))
+                .collect()
+        };
+        assert_eq!(ids(a), vec![1, 2]);
+        assert_eq!(ids(b), vec![1, 2]);
+        assert_eq!(ids(c), vec![3], "C sees only itself");
+    }
+
+    #[test]
+    fn entering_entity_is_announced_at_its_post_move_position_without_a_move() {
+        let mut w = TestWorld::new();
+        let (a, b) = (w.join(), w.join());
+        w.step(1);
+        w.tele(b, 50, 32); // 18 tiles east of A
+        w.step(1);
+        w.walk(b, 40, 32, false);
+        let mut out = w.step(2); // B at 49 then 48: still out of range (17, 16)
+        assert!(visibility(&out, a).is_empty());
+        assert!(syncs(&out, a).is_empty(), "B's moves are invisible to A");
+        out = w.step_one(); // B reaches 47: distance 15, enters
+        assert_eq!(
+            visibility(&out, a),
+            vec![(
+                vec![EntityState {
+                    id: 2,
+                    position: t(47, 32)
+                }],
+                vec![]
+            )]
+        );
+        assert!(
+            syncs(&out, a).is_empty(),
+            "the entering tick carries no move for B"
+        );
+        out = w.step_one(); // B reaches 46
+        let s = syncs(&out, a);
+        assert_eq!(s.len(), 1);
+        assert_eq!(s[0].1[0].steps, vec![t(46, 32)]);
+        let _ = b;
+    }
+
+    #[test]
+    fn leaving_entity_gets_a_left_and_no_move() {
+        let mut w = TestWorld::new();
+        let (a, b) = (w.join(), w.join());
+        w.step(1);
+        w.tele(b, 47, 32); // 15 tiles away: known
+        w.step(1);
+        w.walk(b, 60, 32, false);
+        let out = w.step(2); // 48 (16: kept), 49 (17: leaves)
+        assert_eq!(left_ids(&visibility(&out, a)), vec![2]);
+        let moves_for_b: usize = syncs(&out, a)
+            .iter()
+            .flat_map(|s| s.1.iter())
+            .filter(|m| m.id == 2)
+            .count();
+        assert_eq!(
+            moves_for_b, 1,
+            "only the tick where B was still known carries its move (to 48)"
+        );
+        assert!(syncs(&w.step(5), a).is_empty());
+    }
+
+    #[test]
+    fn no_flapping_at_the_edge() {
+        let mut w = TestWorld::new();
+        let (a, b) = (w.join(), w.join());
+        w.step(1);
+        w.tele(b, 100, 32); // start from "not known": B goes away first
+        w.step(1);
+        w.tele(b, 47, 32); // 15 tiles: enters
+        let mut all = w.step_one();
+        for i in 0..20 {
+            w.tele(b, if i % 2 == 0 { 48 } else { 47 }, 32); // distance 16, 15, 16, ...
+            all.extend(w.step_one());
+        }
+        let v = visibility(&all, a);
+        assert_eq!(entered_ids(&v), vec![2], "exactly one Entered");
+        assert!(left_ids(&v).is_empty());
+    }
+
+    #[test]
+    fn leave_while_visible_sends_left_to_every_observer() {
+        let mut w = TestWorld::new();
+        let (a, b, c) = (w.join(), w.join(), w.join());
+        w.step(2);
+        w.leave(b);
+        let out = w.step_one();
+        assert_eq!(left_ids(&visibility(&out, a)), vec![2]);
+        assert_eq!(left_ids(&visibility(&out, c)), vec![2]);
+        assert!(
+            out.iter().all(|o| o.conn != b),
+            "nothing goes to the departed connection"
+        );
+        assert!(visibility(&w.step(5), a).is_empty(), "told once");
+    }
+
+    #[test]
+    fn leave_while_not_visible_sends_nothing() {
+        let mut w = TestWorld::new();
+        let (a, b, c) = (w.join(), w.join(), w.join());
+        w.step(1);
+        w.tele(c, 100, 32);
+        w.step(2);
+        w.leave(b);
+        let out = w.step_one();
+        assert_eq!(left_ids(&visibility(&out, a)), vec![2]);
+        assert!(visibility(&out, c).is_empty());
+    }
+
+    #[test]
+    fn digest_covers_known_sets() {
+        // Same positions and tick count, different history: in X, A kept B in view as it sat 16 tiles away; in Y, B
+        // arrived at 16 tiles after both were out of view, which is too far to enter.
+        let build = |known: bool| {
+            let mut w = TestWorld::new();
+            let (a, b) = (w.join(), w.join());
+            w.step(1);
+            if known {
+                w.tele(b, 48, 32);
+                w.step(2);
+            } else {
+                w.tele(a, 100, 32);
+                w.tele(b, 48, 32);
+                w.step(1);
+                w.tele(a, 32, 32);
+                w.step(1);
+            }
+            w
+        };
+        let (x, y) = (build(true), build(false));
+        for c in [ConnId(1), ConnId(2)] {
+            assert_eq!(x.pos(c), y.pos(c));
+        }
+        assert_eq!(x.world.tick_count(), y.world.tick_count());
+        assert_ne!(x.digest(), y.digest());
     }
 }
