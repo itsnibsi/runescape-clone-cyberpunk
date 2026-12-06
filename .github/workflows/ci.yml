@@ -16,7 +16,7 @@ jobs:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -24,3 +24,51 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
+
+  # Linux on every PR; all three OSes on pushes to main. The extension is a per-platform native library, so
+  # loading it in the real engine is the only check that its platform entry in the .gdextension file is right.
+  godot-smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest","windows-latest","macos-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build -p client-ext
+      - name: Download Godot (checksum pinned)
+        run: |
+          case "$RUNNER_OS" in
+            Linux)
+              asset=Godot_v4.7.2-stable_linux.x86_64.zip
+              sha=9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+              binary=Godot_v4.7.2-stable_linux.x86_64 ;;
+            Windows)
+              asset=Godot_v4.7.2-stable_win64.exe.zip
+              sha=83decd58fdf67b9d657958a1ae6bf1929c20785315a81effe245874cdc57acb709bf868e00778a96984338c1b29dafdb453c6847747694621c6ecf5da2259993
+              binary=Godot_v4.7.2-stable_win64_console.exe ;;
+            macOS)
+              asset=Godot_v4.7.2-stable_macos.universal.zip
+              sha=38aa16e5bba2083941fc5b3e54be0089bd4cc35e32415f5b9fd9a8a6a7b9818255d44532ea8ef94b5aef56c4b407c2d634fa4f657e4ebe681ebbf59b7bac69ca
+              binary=Godot.app/Contents/MacOS/Godot ;;
+          esac
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/${asset}"
+          got=$(python3 -c "import hashlib; print(hashlib.sha512(open('godot.zip','rb').read()).hexdigest())")
+          if [ "$got" != "$sha" ]; then echo "checksum mismatch: $got"; exit 1; fi
+          mkdir godot && unzip -q godot.zip -d godot
+          chmod +x "godot/$binary"
+          echo "GODOT_BIN=$PWD/godot/$binary" >> "$GITHUB_ENV"
+      - name: Import project (generates the extension list)
+        # The editor import can exit non-zero on a headless runner even when it did its job; the smoke step
+        # below is what asserts the extension loaded.
+        run: '"$GODOT_BIN" --headless --path client --import || true'
+      - name: Smoke test
+        run: |
+          "$GODOT_BIN" --headless --path client -- --quit-after-smoke 2>&1 | tee smoke.log
+          grep -q "EXT_OK:" smoke.log
