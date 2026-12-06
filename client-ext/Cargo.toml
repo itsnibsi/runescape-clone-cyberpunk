@@ -11,3 +11,9 @@ crate-type = ["cdylib", "rlib"]
 shared.workspace = true
 godot.workspace = true
 mlua.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+server = { path = "../server" }
+tokio.workspace = true
+rand.workspace = true

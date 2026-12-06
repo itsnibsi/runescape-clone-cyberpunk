@@ -1,0 +1,409 @@
+//! The client session against the real server (in-process, real TCP), and the local server launcher.
+
+use client_ext::session::launcher::{LaunchError, LocalServer, StopOutcome};
+use client_ext::session::{ClientEvent, ConnectOptions, DisconnectCause, Session, SessionError};
+use server::net::{RunningServer, ServerConfig, start_server};
+use server::world::demo::demo_map;
+use shared::coords::TileCoord;
+use shared::protocol::{DisconnectReason, PROTOCOL_VERSION};
+use std::net::{SocketAddr, TcpListener};
+use std::process::Command;
+use std::time::{Duration, Instant};
+use tokio::runtime::Runtime;
+
+const WAIT: Duration = Duration::from_secs(5);
+
+fn t(x: i32, y: i32) -> TileCoord {
+    TileCoord::new(x, y, 0)
+}
+
+/// The real server on its own tokio runtime, so the tests themselves can use plain blocking code.
+struct TestServer {
+    rt: Runtime,
+    server: Option<RunningServer>,
+}
+
+impl TestServer {
+    fn start() -> Self {
+        let rt = Runtime::new().unwrap();
+        let cfg = ServerConfig {
+            tick_interval: Duration::from_millis(5),
+            ..ServerConfig::default()
+        };
+        let server = rt.block_on(start_server(cfg, demo_map())).unwrap();
+        TestServer {
+            rt,
+            server: Some(server),
+        }
+    }
+
+    fn addr(&self) -> SocketAddr {
+        self.server.as_ref().unwrap().addr
+    }
+
+    fn stop(&mut self) {
+        if let Some(s) = self.server.take() {
+            self.rt.block_on(s.stop());
+        }
+    }
+}
+
+impl Drop for TestServer {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+/// A session plus everything it has reported so far.
+struct Client {
+    session: Session,
+    log: Vec<ClientEvent>,
+}
+
+impl Client {
+    fn connect(addr: SocketAddr) -> Client {
+        Client {
+            session: Session::connect(addr, "test").expect("connect"),
+            log: Vec::new(),
+        }
+    }
+
+    /// Poll until `cond` holds over the whole log; panics after 5 s.
+    fn wait(&mut self, what: &str, cond: impl Fn(&[ClientEvent]) -> bool) {
+        let deadline = Instant::now() + WAIT;
+        loop {
+            self.log.extend(self.session.poll());
+            if cond(&self.log) {
+                return;
+            }
+            assert!(
+                Instant::now() < deadline,
+                "timed out waiting for: {what}\nlog: {:#?}",
+                self.log
+            );
+            std::thread::sleep(Duration::from_millis(2));
+        }
+    }
+
+    fn welcomed(&mut self) -> u32 {
+        self.wait("welcome", |l| {
+            l.iter().any(|e| matches!(e, ClientEvent::Welcome { .. }))
+        });
+        self.log
+            .iter()
+            .find_map(|e| match e {
+                ClientEvent::Welcome { player_id, .. } => Some(*player_id),
+                _ => None,
+            })
+            .unwrap()
+    }
+}
+
+/// Tiles reported for `id` across all `Moved` events, in order.
+fn tiles_of(log: &[ClientEvent], id: u32) -> Vec<TileCoord> {
+    log.iter()
+        .filter_map(|e| match e {
+            ClientEvent::Moved { moves, .. } => Some(moves),
+            _ => None,
+        })
+        .flatten()
+        .filter(|m| m.id == id)
+        .flat_map(|m| m.steps.iter().copied())
+        .collect()
+}
+
+fn entered_ids(log: &[ClientEvent]) -> Vec<u32> {
+    log.iter()
+        .filter_map(|e| match e {
+            ClientEvent::Entered { entities, .. } => Some(entities.iter().map(|s| s.id)),
+            _ => None,
+        })
+        .flatten()
+        .collect()
+}
+
+fn left_ids(log: &[ClientEvent]) -> Vec<u32> {
+    log.iter()
+        .filter_map(|e| match e {
+            ClientEvent::Left { ids, .. } => Some(ids.iter().copied()),
+            _ => None,
+        })
+        .flatten()
+        .collect()
+}
+
+fn disconnects(log: &[ClientEvent]) -> Vec<&DisconnectCause> {
+    log.iter()
+        .filter_map(|e| match e {
+            ClientEvent::Disconnected(c) => Some(c),
+            _ => None,
+        })
+        .collect()
+}
+
+// ---- session ----
+
+#[test]
+fn connect_receives_welcome() {
+    let server = TestServer::start();
+    let mut c = Client::connect(server.addr());
+    let id = c.welcomed();
+    assert_eq!(id, 1);
+    assert!(matches!(
+        c.log[0],
+        ClientEvent::Welcome { player_id: 1, position, .. } if position == t(32, 32)
+    ));
+}
+
+#[test]
+fn walk_to_produces_moved_events_ending_at_the_target() {
+    let server = TestServer::start();
+    let mut c = Client::connect(server.addr());
+    let id = c.welcomed();
+    c.session.walk_to(t(37, 32), false);
+    c.wait("5 steps", |l| tiles_of(l, id).len() >= 5);
+    assert_eq!(
+        tiles_of(&c.log, id),
+        (33..=37).map(|x| t(x, 32)).collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn run_reports_two_tiles_per_event() {
+    let server = TestServer::start();
+    let mut c = Client::connect(server.addr());
+    let id = c.welcomed();
+    c.session.walk_to(t(36, 32), true);
+    c.wait("4 steps", |l| tiles_of(l, id).len() >= 4);
+    let per_event: Vec<usize> = c
+        .log
+        .iter()
+        .filter_map(|e| match e {
+            ClientEvent::Moved { moves, .. } => {
+                moves.iter().find(|m| m.id == id).map(|m| m.steps.len())
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(per_event, vec![2, 2]);
+}
+
+#[test]
+fn two_sessions_see_each_other_enter_and_move() {
+    let server = TestServer::start();
+    let mut a = Client::connect(server.addr());
+    let ida = a.welcomed();
+    let mut b = Client::connect(server.addr());
+    let idb = b.welcomed();
+    a.wait("A sees B enter", |l| entered_ids(l) == vec![idb]);
+    b.wait("B sees A enter", |l| entered_ids(l) == vec![ida]);
+    a.session.walk_to(t(35, 32), false);
+    b.wait("B sees A move", |l| tiles_of(l, ida).len() >= 3);
+    assert_eq!(tiles_of(&b.log, ida), vec![t(33, 32), t(34, 32), t(35, 32)]);
+    assert!(tiles_of(&b.log, idb).is_empty(), "B never moved");
+}
+
+#[test]
+fn far_apart_sessions_are_dropped_from_view() {
+    let server = TestServer::start();
+    let mut a = Client::connect(server.addr());
+    let ida = a.welcomed();
+    let mut b = Client::connect(server.addr());
+    let idb = b.welcomed();
+    a.wait("A sees B", |l| entered_ids(l) == vec![idb]);
+    b.session.walk_to(t(60, 32), true); // 28 tiles away
+    a.wait("A loses B", |l| left_ids(l) == vec![idb]);
+    b.wait("B loses A", |l| left_ids(l) == vec![ida]);
+    // After the Left, A hears nothing more about B.
+    let seen_before = tiles_of(&a.log, idb).len();
+    b.wait("B arrives", |l| tiles_of(l, idb).len() >= 28);
+    std::thread::sleep(Duration::from_millis(100));
+    a.log.extend(a.session.poll());
+    assert_eq!(tiles_of(&a.log, idb).len(), seen_before);
+}
+
+#[test]
+fn server_stop_yields_exactly_one_disconnected_event() {
+    let mut server = TestServer::start();
+    let mut c = Client::connect(server.addr());
+    c.welcomed();
+    server.stop();
+    c.wait("disconnected", |l| !disconnects(l).is_empty());
+    std::thread::sleep(Duration::from_millis(200));
+    c.log.extend(c.session.poll());
+    assert_eq!(
+        disconnects(&c.log),
+        vec![&DisconnectCause::Server(DisconnectReason::ServerShutdown)]
+    );
+}
+
+#[test]
+fn walk_to_after_disconnect_is_harmless() {
+    let mut server = TestServer::start();
+    let mut c = Client::connect(server.addr());
+    c.welcomed();
+    server.stop();
+    c.wait("disconnected", |l| !disconnects(l).is_empty());
+    c.session.walk_to(t(40, 32), false);
+    c.session.walk_to(t(41, 32), true);
+    std::thread::sleep(Duration::from_millis(50));
+    c.log.extend(c.session.poll());
+    assert_eq!(disconnects(&c.log).len(), 1);
+}
+
+#[test]
+fn connect_to_dead_port_errors_cleanly() {
+    let port = TcpListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    let err = Session::connect(SocketAddr::from(([127, 0, 0, 1], port)), "test").err();
+    assert!(matches!(err, Some(SessionError::Io(_))), "{err:?}");
+}
+
+#[test]
+fn silent_server_times_out_the_handshake() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap(); // accepts in the kernel, never answers
+    let opts = ConnectOptions {
+        handshake_timeout: Duration::from_millis(200),
+        ..ConnectOptions::default()
+    };
+    let started = Instant::now();
+    let err = Session::connect_with(listener.local_addr().unwrap(), "test", opts).err();
+    assert!(matches!(err, Some(SessionError::Timeout)), "{err:?}");
+    assert!(started.elapsed() < Duration::from_secs(3));
+}
+
+#[test]
+fn version_mismatch_is_reported() {
+    let server = TestServer::start();
+    let opts = ConnectOptions {
+        protocol_version: PROTOCOL_VERSION + 1,
+        ..ConnectOptions::default()
+    };
+    let err = Session::connect_with(server.addr(), "test", opts).err();
+    assert!(
+        matches!(err, Some(SessionError::VersionMismatch { server_version }) if server_version == PROTOCOL_VERSION),
+        "{err:?}"
+    );
+}
+
+#[test]
+fn poll_never_blocks() {
+    let server = TestServer::start();
+    let mut c = Client::connect(server.addr());
+    let started = Instant::now();
+    for _ in 0..5000 {
+        c.log.extend(c.session.poll());
+    }
+    assert!(
+        started.elapsed() < Duration::from_millis(500),
+        "{:?}",
+        started.elapsed()
+    );
+}
+
+// ---- local server launcher ----
+//
+// These re-run this test binary as a fake server (see `fake_server`), so they need neither the real server binary nor
+// a dependency on it. The real binary's behaviour is covered by the server crate's tests and the Godot net smoke test.
+
+/// Not a real test: when `RUSTBLOOM_FAKE_SERVER` is set, this process acts as a server stand-in.
+#[test]
+fn fake_server() {
+    use std::io::{Read, Write};
+    let Ok(mode) = std::env::var("RUSTBLOOM_FAKE_SERVER") else {
+        return;
+    };
+    let announce = |line: &str| {
+        // libtest has just printed "test fake_server ... " without a newline; start the line cleanly like a real server.
+        println!(
+            "
+{line}"
+        );
+        std::io::stdout().flush().unwrap();
+    };
+    match mode.as_str() {
+        "listen" => {
+            announce("LISTENING 127.0.0.1:12345");
+            let mut sink = [0u8; 64];
+            while matches!(std::io::stdin().read(&mut sink), Ok(n) if n > 0) {}
+            std::process::exit(0);
+        }
+        "ignore_stdin" => {
+            announce("LISTENING 127.0.0.1:12345");
+            std::thread::sleep(Duration::from_secs(60));
+        }
+        "silent" => std::thread::sleep(Duration::from_secs(60)),
+        "exit_early" => std::process::exit(3),
+        "bad_address" => {
+            announce("LISTENING not-an-address");
+            std::thread::sleep(Duration::from_secs(60));
+        }
+        other => panic!("unknown fake server mode {other}"),
+    }
+}
+
+fn fake_command(mode: &str) -> Command {
+    let mut cmd = Command::new(std::env::current_exe().unwrap());
+    cmd.args(["--exact", "fake_server", "--nocapture", "--test-threads=1"])
+        .env("RUSTBLOOM_FAKE_SERVER", mode);
+    cmd
+}
+
+#[test]
+fn launcher_reads_listening_line_and_stops_gracefully() {
+    let server = LocalServer::start_command(fake_command("listen"), WAIT).unwrap();
+    assert_eq!(server.addr(), SocketAddr::from(([127, 0, 0, 1], 12345)));
+    assert_eq!(server.stop(WAIT), StopOutcome::Exited);
+}
+
+#[test]
+fn launcher_kills_a_child_that_ignores_stdin() {
+    let server = LocalServer::start_command(fake_command("ignore_stdin"), WAIT).unwrap();
+    let started = Instant::now();
+    assert_eq!(server.stop(Duration::from_millis(200)), StopOutcome::Killed);
+    assert!(started.elapsed() < Duration::from_secs(3));
+}
+
+#[test]
+fn dropping_the_launcher_ends_the_child() {
+    let server = LocalServer::start_command(fake_command("listen"), WAIT).unwrap();
+    let started = Instant::now();
+    drop(server); // closes stdin; the fake exits by itself, so no kill grace period is needed
+    assert!(
+        started.elapsed() < Duration::from_secs(2),
+        "{:?}",
+        started.elapsed()
+    );
+}
+
+#[test]
+fn launcher_times_out_when_nothing_is_printed() {
+    let started = Instant::now();
+    let err = LocalServer::start_command(fake_command("silent"), Duration::from_millis(500)).err();
+    assert!(matches!(err, Some(LaunchError::Timeout)), "{err:?}");
+    assert!(started.elapsed() < Duration::from_secs(5));
+}
+
+#[test]
+fn launcher_reports_missing_binary() {
+    let err = LocalServer::start(std::path::Path::new("definitely/not/here/server"), WAIT).err();
+    assert!(matches!(err, Some(LaunchError::NotFound(_))), "{err:?}");
+}
+
+#[test]
+fn launcher_reports_child_exiting_early() {
+    let err = LocalServer::start_command(fake_command("exit_early"), WAIT).err();
+    assert!(
+        matches!(err, Some(LaunchError::ExitedEarly(Some(3)))),
+        "{err:?}"
+    );
+}
+
+#[test]
+fn launcher_rejects_a_garbage_address() {
+    let err = LocalServer::start_command(fake_command("bad_address"), WAIT).err();
+    assert!(matches!(err, Some(LaunchError::BadOutput(_))), "{err:?}");
+}

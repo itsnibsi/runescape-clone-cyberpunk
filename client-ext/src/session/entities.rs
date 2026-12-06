@@ -1,0 +1,494 @@
+//! The client's view of entities and how they are animated between server ticks.
+//!
+//! Pure data and math: no Godot types, no IO. Time is passed in as `Instant`s so tests can drive it.
+//!
+//! Positions are tile indices as `f32` (the renderer adds 0.5 to centre on the tile). The server position is
+//! authoritative; this only decides how the entity *glides* there. A tick's steps are played over the 600 ms after
+//! the message arrives (one tick of display delay), early ticks queue behind the current motion, late ones start on
+//! arrival, and a backlog beyond [`MAX_BACKLOG`] fast-forwards. An entity never moves backwards and never past its last
+//! server position.
+
+use super::ClientEvent;
+use shared::constants::TICK_MS;
+use shared::coords::TileCoord;
+use std::collections::{BTreeMap, VecDeque};
+use std::time::{Duration, Instant};
+
+/// Server tick length.
+pub const TICK: Duration = Duration::from_millis(TICK_MS);
+/// Most animation time an entity may have queued; more fast-forwards to the newest steps.
+pub const MAX_BACKLOG: Duration = Duration::from_millis(2 * TICK_MS);
+
+struct Seg {
+    to: (f32, f32),
+    dur: Duration,
+}
+
+struct Entity {
+    /// Last server position (after every queued step).
+    tile: TileCoord,
+    /// Position at `start`, before the first queued segment.
+    pos: (f32, f32),
+    start: Instant,
+    segs: VecDeque<Seg>,
+    /// Newest tick applied to this entity; older or repeated ticks are ignored.
+    last_tick: u64,
+}
+
+fn xy(t: TileCoord) -> (f32, f32) {
+    (t.x as f32, t.y as f32)
+}
+
+impl Entity {
+    fn new(tile: TileCoord, tick: u64, now: Instant) -> Self {
+        Entity {
+            tile,
+            pos: xy(tile),
+            start: now,
+            segs: VecDeque::new(),
+            last_tick: tick,
+        }
+    }
+
+    fn total(&self) -> Duration {
+        self.segs.iter().map(|s| s.dur).sum()
+    }
+
+    /// Drop segments that finished by `now`, folding them into `pos`/`start`.
+    fn advance_to(&mut self, now: Instant) {
+        while let Some(front) = self.segs.front() {
+            if self.start + front.dur <= now {
+                self.start += front.dur;
+                self.pos = front.to;
+                self.segs.pop_front();
+            } else {
+                break;
+            }
+        }
+        if self.segs.is_empty() && self.start < now {
+            self.start = now;
+        }
+    }
+
+    fn queue_steps(&mut self, steps: &[TileCoord], tick: u64, now: Instant) {
+        if steps.is_empty() {
+            return;
+        }
+        self.advance_to(now);
+        if self.segs.is_empty() {
+            self.start = now;
+        }
+        let dur = TICK / steps.len() as u32;
+        for &s in steps {
+            self.segs.push_back(Seg { to: xy(s), dur });
+        }
+        self.tile = *steps.last().expect("non-empty");
+        self.last_tick = tick;
+        // Too far behind: skip ahead to the newest steps instead of replaying a long queue.
+        let elapsed = now.saturating_duration_since(self.start);
+        if self.total().saturating_sub(elapsed) > MAX_BACKLOG {
+            while self.total() > MAX_BACKLOG && self.segs.len() > 1 {
+                self.pos = self.segs.pop_front().expect("len > 1").to;
+            }
+            self.start = now;
+        }
+    }
+
+    fn position_at(&self, now: Instant) -> (f32, f32) {
+        let mut cur = self.pos;
+        let mut left = now.saturating_duration_since(self.start);
+        for seg in &self.segs {
+            if left >= seg.dur {
+                left -= seg.dur;
+                cur = seg.to;
+            } else {
+                let f = left.as_secs_f32() / seg.dur.as_secs_f32();
+                return (
+                    cur.0 + (seg.to.0 - cur.0) * f,
+                    cur.1 + (seg.to.1 - cur.1) * f,
+                );
+            }
+        }
+        cur
+    }
+}
+
+/// Every entity this client currently knows about, including the player itself.
+#[derive(Default)]
+pub struct EntityTable {
+    entities: BTreeMap<u32, Entity>,
+    own: Option<u32>,
+    tick: u64,
+}
+
+impl EntityTable {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Fold one event into the table; `now` is when it arrived.
+    pub fn apply(&mut self, event: &ClientEvent, now: Instant) {
+        match event {
+            ClientEvent::Welcome {
+                player_id,
+                tick,
+                position,
+            } => {
+                self.own = Some(*player_id);
+                self.tick = self.tick.max(*tick);
+                self.entities
+                    .insert(*player_id, Entity::new(*position, *tick, now));
+            }
+            ClientEvent::Entered { tick, entities } => {
+                self.tick = self.tick.max(*tick);
+                for e in entities {
+                    self.entities
+                        .insert(e.id, Entity::new(e.position, *tick, now));
+                }
+            }
+            ClientEvent::Left { tick, ids } => {
+                self.tick = self.tick.max(*tick);
+                for id in ids.iter().filter(|id| Some(**id) != self.own) {
+                    self.entities.remove(id);
+                }
+            }
+            ClientEvent::Moved { tick, moves } => {
+                self.tick = self.tick.max(*tick);
+                for m in moves {
+                    if let Some(e) = self.entities.get_mut(&m.id)
+                        && *tick > e.last_tick
+                    {
+                        e.queue_steps(&m.steps, *tick, now);
+                    }
+                }
+            }
+            ClientEvent::Disconnected(_) => {}
+        }
+    }
+
+    /// Where to draw entity `id` at `now`, in tile indices.
+    pub fn position_at(&self, id: u32, now: Instant) -> Option<(f32, f32)> {
+        self.entities.get(&id).map(|e| e.position_at(now))
+    }
+
+    /// The entity's last server position.
+    pub fn tile_of(&self, id: u32) -> Option<TileCoord> {
+        self.entities.get(&id).map(|e| e.tile)
+    }
+
+    pub fn ids(&self) -> Vec<u32> {
+        self.entities.keys().copied().collect()
+    }
+
+    pub fn own_id(&self) -> Option<u32> {
+        self.own
+    }
+
+    /// Newest server tick seen.
+    pub fn tick(&self) -> u64 {
+        self.tick
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rand::rngs::StdRng;
+    use rand::{RngExt, SeedableRng};
+    use shared::protocol::{EntityMove, EntityState};
+
+    const MS: fn(u64) -> Duration = Duration::from_millis;
+
+    fn t(x: i32, y: i32) -> TileCoord {
+        TileCoord::new(x, y, 0)
+    }
+
+    fn welcome(table: &mut EntityTable, t0: Instant) {
+        table.apply(
+            &ClientEvent::Welcome {
+                player_id: 1,
+                tick: 1,
+                position: t(32, 32),
+            },
+            t0,
+        );
+    }
+
+    fn moved(
+        table: &mut EntityTable,
+        tick: u64,
+        id: u32,
+        steps: &[TileCoord],
+        run: bool,
+        at: Instant,
+    ) {
+        table.apply(
+            &ClientEvent::Moved {
+                tick,
+                moves: vec![EntityMove {
+                    id,
+                    steps: steps.to_vec(),
+                    run,
+                }],
+            },
+            at,
+        );
+    }
+
+    fn x_at(table: &EntityTable, at: Instant) -> f32 {
+        table.position_at(1, at).unwrap().0
+    }
+
+    fn approx(a: f32, b: f32) -> bool {
+        (a - b).abs() < 0.01
+    }
+
+    #[test]
+    fn welcome_places_the_player_without_animation() {
+        let (mut table, t0) = (EntityTable::new(), Instant::now());
+        welcome(&mut table, t0);
+        assert_eq!(table.own_id(), Some(1));
+        assert_eq!(table.tick(), 1);
+        assert_eq!(table.position_at(1, t0), Some((32.0, 32.0)));
+        assert_eq!(table.position_at(1, t0 + MS(5000)), Some((32.0, 32.0)));
+        assert_eq!(table.position_at(99, t0), None);
+    }
+
+    #[test]
+    fn walk_interpolates_one_tile_per_tick() {
+        let (mut table, t0) = (EntityTable::new(), Instant::now());
+        welcome(&mut table, t0);
+        moved(&mut table, 2, 1, &[t(33, 32)], false, t0);
+        assert!(approx(x_at(&table, t0), 32.0));
+        assert!(approx(x_at(&table, t0 + MS(300)), 32.5));
+        assert!(approx(x_at(&table, t0 + MS(600)), 33.0));
+        assert!(
+            approx(x_at(&table, t0 + MS(5000)), 33.0),
+            "holds at the server position"
+        );
+        assert_eq!(table.tile_of(1), Some(t(33, 32)));
+    }
+
+    #[test]
+    fn run_splits_two_tiles_into_two_halves() {
+        let (mut table, t0) = (EntityTable::new(), Instant::now());
+        welcome(&mut table, t0);
+        moved(&mut table, 2, 1, &[t(33, 32), t(34, 32)], true, t0);
+        assert!(approx(x_at(&table, t0 + MS(150)), 32.5));
+        assert!(approx(x_at(&table, t0 + MS(300)), 33.0));
+        assert!(approx(x_at(&table, t0 + MS(450)), 33.5));
+        assert!(approx(x_at(&table, t0 + MS(600)), 34.0));
+    }
+
+    #[test]
+    fn diagonal_steps_move_both_axes() {
+        let (mut table, t0) = (EntityTable::new(), Instant::now());
+        welcome(&mut table, t0);
+        moved(&mut table, 2, 1, &[t(33, 33)], false, t0);
+        let (x, y) = table.position_at(1, t0 + MS(300)).unwrap();
+        assert!(approx(x, 32.5) && approx(y, 32.5));
+    }
+
+    #[test]
+    fn ticks_arriving_on_time_chain_smoothly() {
+        let (mut table, t0) = (EntityTable::new(), Instant::now());
+        welcome(&mut table, t0);
+        moved(&mut table, 2, 1, &[t(33, 32)], false, t0);
+        moved(&mut table, 3, 1, &[t(34, 32)], false, t0 + MS(600));
+        assert!(approx(x_at(&table, t0 + MS(900)), 33.5));
+        assert!(approx(x_at(&table, t0 + MS(1200)), 34.0));
+    }
+
+    #[test]
+    fn early_arrival_queues_behind_the_current_motion() {
+        let (mut table, t0) = (EntityTable::new(), Instant::now());
+        welcome(&mut table, t0);
+        moved(&mut table, 2, 1, &[t(33, 32)], false, t0);
+        moved(&mut table, 3, 1, &[t(34, 32)], false, t0 + MS(300)); // 300 ms early
+        assert!(
+            approx(x_at(&table, t0 + MS(450)), 32.75),
+            "first tick is not cut short"
+        );
+        assert!(
+            approx(x_at(&table, t0 + MS(900)), 33.5),
+            "second tick starts when the first ends"
+        );
+    }
+
+    #[test]
+    fn late_arrival_holds_position_then_resumes_without_going_back() {
+        let (mut table, t0) = (EntityTable::new(), Instant::now());
+        welcome(&mut table, t0);
+        moved(&mut table, 2, 1, &[t(33, 32)], false, t0);
+        moved(&mut table, 3, 1, &[t(34, 32)], false, t0 + MS(1000)); // 400 ms late
+        assert!(
+            approx(x_at(&table, t0 + MS(800)), 33.0),
+            "waits at the last server position"
+        );
+        assert!(approx(x_at(&table, t0 + MS(1300)), 33.5));
+    }
+
+    #[test]
+    fn duplicate_and_old_ticks_are_ignored() {
+        let (mut table, t0) = (EntityTable::new(), Instant::now());
+        welcome(&mut table, t0);
+        moved(&mut table, 5, 1, &[t(33, 32)], false, t0);
+        moved(&mut table, 5, 1, &[t(40, 32)], false, t0 + MS(10));
+        moved(&mut table, 4, 1, &[t(41, 32)], false, t0 + MS(20));
+        assert_eq!(table.tile_of(1), Some(t(33, 32)));
+        assert!(approx(x_at(&table, t0 + MS(5000)), 33.0));
+    }
+
+    #[test]
+    fn tick_gap_glides_instead_of_teleporting() {
+        let (mut table, t0) = (EntityTable::new(), Instant::now());
+        welcome(&mut table, t0);
+        moved(&mut table, 2, 1, &[t(33, 32)], false, t0);
+        moved(&mut table, 5, 1, &[t(36, 32)], false, t0 + MS(600)); // ticks 3-4 were lost
+        assert!(
+            approx(x_at(&table, t0 + MS(900)), 34.5),
+            "covers the gap over the tick, no jump"
+        );
+        assert!(approx(x_at(&table, t0 + MS(1200)), 36.0));
+    }
+
+    #[test]
+    fn a_burst_fast_forwards_but_never_backwards() {
+        let (mut table, t0) = (EntityTable::new(), Instant::now());
+        welcome(&mut table, t0);
+        for i in 0..10 {
+            moved(&mut table, 2 + i, 1, &[t(33 + i as i32, 32)], false, t0); // ten ticks at once
+        }
+        let mut last = x_at(&table, t0);
+        assert!(
+            last > 33.0,
+            "skipped ahead instead of replaying 6 s of walking"
+        );
+        for ms in (0..3000).step_by(20) {
+            let x = x_at(&table, t0 + MS(ms));
+            assert!(x >= last - 1e-4 && x <= 42.0 + 1e-4, "x={x} at {ms} ms");
+            last = x;
+        }
+        assert!(
+            approx(x_at(&table, t0 + MS(1300)), 42.0),
+            "arrives within the backlog cap"
+        );
+    }
+
+    #[test]
+    fn entered_places_entity_without_animation_and_left_removes_it() {
+        let (mut table, t0) = (EntityTable::new(), Instant::now());
+        welcome(&mut table, t0);
+        table.apply(
+            &ClientEvent::Entered {
+                tick: 3,
+                entities: vec![EntityState {
+                    id: 2,
+                    position: t(40, 33),
+                }],
+            },
+            t0,
+        );
+        assert_eq!(table.position_at(2, t0), Some((40.0, 33.0)));
+        assert_eq!(table.ids(), vec![1, 2]);
+        moved(&mut table, 3, 2, &[t(41, 33)], false, t0 + MS(10)); // the entering tick's move is stale
+        assert_eq!(table.tile_of(2), Some(t(40, 33)));
+        moved(&mut table, 4, 2, &[t(41, 33)], false, t0 + MS(20));
+        assert_eq!(table.tile_of(2), Some(t(41, 33)));
+        table.apply(
+            &ClientEvent::Left {
+                tick: 5,
+                ids: vec![2],
+            },
+            t0,
+        );
+        assert_eq!(table.ids(), vec![1]);
+        assert_eq!(table.position_at(2, t0), None);
+    }
+
+    #[test]
+    fn moves_for_unknown_entities_are_ignored_and_the_player_cannot_be_removed() {
+        let (mut table, t0) = (EntityTable::new(), Instant::now());
+        welcome(&mut table, t0);
+        moved(&mut table, 2, 77, &[t(1, 1)], false, t0);
+        assert_eq!(table.ids(), vec![1]);
+        table.apply(
+            &ClientEvent::Left {
+                tick: 2,
+                ids: vec![1],
+            },
+            t0,
+        );
+        assert_eq!(table.ids(), vec![1], "a Left for yourself is ignored");
+    }
+
+    #[test]
+    fn entering_again_overwrites_the_old_state() {
+        let (mut table, t0) = (EntityTable::new(), Instant::now());
+        welcome(&mut table, t0);
+        let enter = |x: i32, tick: u64| ClientEvent::Entered {
+            tick,
+            entities: vec![EntityState {
+                id: 2,
+                position: t(x, 32),
+            }],
+        };
+        table.apply(&enter(40, 2), t0);
+        moved(&mut table, 3, 2, &[t(41, 32)], false, t0);
+        table.apply(&enter(50, 4), t0 + MS(100));
+        assert_eq!(table.position_at(2, t0 + MS(100)), Some((50.0, 32.0)));
+    }
+
+    /// Straight walk east with seeded random arrival jitter and run/walk mix: the drawn x never decreases, never
+    /// exceeds the newest server position, and ends on the target.
+    #[test]
+    fn jittery_walk_never_goes_backwards_or_overshoots() {
+        for seed in 0..50 {
+            let mut rng = StdRng::seed_from_u64(seed);
+            let (mut table, t0) = (EntityTable::new(), Instant::now());
+            welcome(&mut table, t0);
+            let mut arrivals = Vec::new();
+            let mut x = 32;
+            let mut prev = 0i64;
+            for k in 0..30u64 {
+                let jitter = rng.random_range(-250i64..250);
+                let at = (k as i64 * 600 + jitter).max(prev);
+                prev = at;
+                let run = rng.random_range(0..2) == 0;
+                let steps: Vec<TileCoord> = (0..if run { 2 } else { 1 })
+                    .map(|_| {
+                        x += 1;
+                        t(x, 32)
+                    })
+                    .collect();
+                arrivals.push((k + 2, steps, run, at));
+            }
+            let mut events = arrivals.iter().peekable();
+            let mut last_x = 32.0f32;
+            for ms in (0..24_000i64).step_by(10) {
+                while let Some((tick, steps, run, at)) = events.peek() {
+                    if *at > ms {
+                        break;
+                    }
+                    moved(&mut table, *tick, 1, steps, *run, t0 + MS(*at as u64));
+                    events.next();
+                }
+                let now_x = x_at(&table, t0 + MS(ms as u64));
+                let server_x = table.tile_of(1).unwrap().x as f32;
+                assert!(
+                    now_x >= last_x - 1e-4,
+                    "seed {seed}: went back {last_x} -> {now_x} at {ms} ms"
+                );
+                assert!(
+                    now_x <= server_x + 1e-4,
+                    "seed {seed}: overshoot {now_x} > {server_x}"
+                );
+                last_x = now_x;
+            }
+            assert!(
+                approx(last_x, x as f32),
+                "seed {seed}: ended at {last_x}, target {x}"
+            );
+        }
+    }
+}

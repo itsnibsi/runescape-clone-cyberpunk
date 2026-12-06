@@ -1,0 +1,272 @@
+//! Client-side connection to the server: pure Rust, no Godot types.
+//!
+//! [`Session`] does a blocking handshake, then a reader thread turns frames into [`ClientEvent`]s that the game loop
+//! drains with [`Session::poll`] (never blocks). The client sends intents only and predicts nothing; how entities are
+//! drawn between ticks is [`entities::EntityTable`]'s job.
+
+pub mod entities;
+pub mod launcher;
+
+use shared::coords::TileCoord;
+use shared::protocol::{
+    ClientMessage, DisconnectReason, EntityMove, EntityState, FrameBuffer, Hello, HelloReply,
+    PROTOCOL_VERSION, ServerMessage, decode, encode_frame,
+};
+use std::io::{ErrorKind, Read, Write};
+use std::net::{Shutdown, SocketAddr, TcpStream};
+use std::sync::mpsc::{self, Receiver, Sender};
+use std::time::{Duration, Instant};
+use thiserror::Error;
+
+/// What the server told us, in the order it happened.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ClientEvent {
+    Welcome {
+        player_id: u32,
+        tick: u64,
+        position: TileCoord,
+    },
+    Entered {
+        tick: u64,
+        entities: Vec<EntityState>,
+    },
+    Left {
+        tick: u64,
+        ids: Vec<u32>,
+    },
+    Moved {
+        tick: u64,
+        moves: Vec<EntityMove>,
+    },
+    /// The connection ended. Always the last event, and sent exactly once.
+    Disconnected(DisconnectCause),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum DisconnectCause {
+    /// The server said why before closing.
+    Server(DisconnectReason),
+    /// The connection ended without a reason (the server closed it or exited).
+    Closed,
+    Io(String),
+    Protocol(String),
+}
+
+#[derive(Debug, Error)]
+pub enum SessionError {
+    #[error("cannot connect: {0}")]
+    Io(String),
+    #[error("the server did not answer the handshake in time")]
+    Timeout,
+    #[error(
+        "the server speaks protocol version {server_version}, this client speaks {PROTOCOL_VERSION}"
+    )]
+    VersionMismatch { server_version: u16 },
+    #[error("protocol error during the handshake: {0}")]
+    Protocol(String),
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct ConnectOptions {
+    pub connect_timeout: Duration,
+    /// Total time allowed for the server's handshake reply.
+    pub handshake_timeout: Duration,
+    /// What to announce in `Hello`. Only tests change this.
+    pub protocol_version: u16,
+}
+
+impl Default for ConnectOptions {
+    fn default() -> Self {
+        Self {
+            connect_timeout: Duration::from_secs(5),
+            handshake_timeout: Duration::from_secs(5),
+            protocol_version: PROTOCOL_VERSION,
+        }
+    }
+}
+
+/// A single write may block this long before the connection is considered dead.
+const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
+
+pub struct Session {
+    stream: TcpStream,
+    events: Receiver<ClientEvent>,
+}
+
+impl Session {
+    pub fn connect(addr: SocketAddr, name: &str) -> Result<Session, SessionError> {
+        Self::connect_with(addr, name, ConnectOptions::default())
+    }
+
+    pub fn connect_with(
+        addr: SocketAddr,
+        name: &str,
+        opts: ConnectOptions,
+    ) -> Result<Session, SessionError> {
+        let io = |e: std::io::Error| SessionError::Io(e.to_string());
+        let mut stream = TcpStream::connect_timeout(&addr, opts.connect_timeout).map_err(io)?;
+        let _ = stream.set_nodelay(true);
+        stream.set_write_timeout(Some(WRITE_TIMEOUT)).map_err(io)?;
+
+        let hello = ClientMessage::Hello(Hello {
+            protocol_version: opts.protocol_version,
+            client_name: name.to_owned(),
+        });
+        let frame = encode_frame(&hello).map_err(|e| SessionError::Protocol(e.to_string()))?;
+        stream.write_all(&frame).map_err(io)?;
+
+        let mut fb = FrameBuffer::new();
+        let deadline = Instant::now() + opts.handshake_timeout;
+        let reply = loop {
+            if let Some(frame) = fb
+                .next_frame()
+                .map_err(|e| SessionError::Protocol(e.to_string()))?
+            {
+                break decode::<ServerMessage>(&frame)
+                    .map_err(|e| SessionError::Protocol(e.to_string()))?;
+            }
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                return Err(SessionError::Timeout);
+            }
+            stream.set_read_timeout(Some(remaining)).map_err(io)?;
+            let mut buf = [0u8; 1024];
+            match stream.read(&mut buf) {
+                Ok(0) => {
+                    return Err(SessionError::Protocol(
+                        "connection closed during the handshake".into(),
+                    ));
+                }
+                Ok(n) => fb.push(&buf[..n]),
+                Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {
+                    return Err(SessionError::Timeout);
+                }
+                Err(e) if e.kind() == ErrorKind::Interrupted => {}
+                Err(e) => return Err(io(e)),
+            }
+        };
+        match reply {
+            ServerMessage::HelloReply(HelloReply::Accepted { .. }) => {}
+            ServerMessage::HelloReply(HelloReply::VersionMismatch { server_version }) => {
+                return Err(SessionError::VersionMismatch { server_version });
+            }
+            ServerMessage::Disconnect { reason } => {
+                return Err(SessionError::Protocol(format!("refused: {reason:?}")));
+            }
+            other => {
+                return Err(SessionError::Protocol(format!(
+                    "unexpected first message: {other:?}"
+                )));
+            }
+        }
+
+        stream.set_read_timeout(None).map_err(io)?;
+        let reader = stream.try_clone().map_err(io)?;
+        let (tx, events) = mpsc::channel();
+        std::thread::Builder::new()
+            .name("client-reader".into())
+            .spawn(move || reader_loop(reader, fb, tx))
+            .map_err(io)?;
+        Ok(Session { stream, events })
+    }
+
+    /// Everything that arrived since the last call. Never blocks.
+    pub fn poll(&mut self) -> Vec<ClientEvent> {
+        self.events.try_iter().collect()
+    }
+
+    /// Ask the server to walk (or run) to `target`. An intent only: nothing moves until the server says so.
+    pub fn walk_to(&mut self, target: TileCoord, run: bool) {
+        self.send(&ClientMessage::WalkTo {
+            x: target.x,
+            y: target.y,
+            run,
+        });
+    }
+
+    fn send(&mut self, msg: &ClientMessage) {
+        let Ok(frame) = encode_frame(msg) else {
+            return;
+        };
+        if self.stream.write_all(&frame).is_err() {
+            // Closing the socket makes the reader thread report the (single) `Disconnected` event.
+            let _ = self.stream.shutdown(Shutdown::Both);
+        }
+    }
+}
+
+impl Drop for Session {
+    fn drop(&mut self) {
+        let _ = self.stream.shutdown(Shutdown::Both);
+    }
+}
+
+/// Map one server message to events; remembers a `Disconnect` reason for the final event.
+fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<ClientEvent> {
+    match msg {
+        ServerMessage::Welcome {
+            player_id,
+            tick,
+            position,
+        } => vec![ClientEvent::Welcome {
+            player_id,
+            tick,
+            position,
+        }],
+        ServerMessage::Sync { tick, moves } => vec![ClientEvent::Moved { tick, moves }],
+        ServerMessage::Visibility {
+            tick,
+            entered,
+            left,
+        } => {
+            let mut out = Vec::new();
+            if !entered.is_empty() {
+                out.push(ClientEvent::Entered {
+                    tick,
+                    entities: entered,
+                });
+            }
+            if !left.is_empty() {
+                out.push(ClientEvent::Left { tick, ids: left });
+            }
+            out
+        }
+        ServerMessage::Disconnect { reason: r } => {
+            *reason = Some(r);
+            Vec::new()
+        }
+        ServerMessage::HelloReply(_) | ServerMessage::Pong { .. } => Vec::new(),
+    }
+}
+
+fn reader_loop(mut stream: TcpStream, mut fb: FrameBuffer, tx: Sender<ClientEvent>) {
+    let mut reason = None;
+    let cause = 'read: loop {
+        loop {
+            match fb.next_frame() {
+                Ok(Some(frame)) => match decode::<ServerMessage>(&frame) {
+                    Ok(msg) => {
+                        for event in to_events(msg, &mut reason) {
+                            if tx.send(event).is_err() {
+                                return; // the Session is gone
+                            }
+                        }
+                    }
+                    Err(e) => break 'read DisconnectCause::Protocol(e.to_string()),
+                },
+                Ok(None) => break,
+                Err(e) => break 'read DisconnectCause::Protocol(e.to_string()),
+            }
+        }
+        let mut buf = [0u8; 4096];
+        match stream.read(&mut buf) {
+            Ok(0) => break reason.map_or(DisconnectCause::Closed, DisconnectCause::Server),
+            Ok(n) => fb.push(&buf[..n]),
+            Err(e) if e.kind() == ErrorKind::Interrupted => {}
+            Err(e) => {
+                break reason.map_or(DisconnectCause::Io(e.to_string()), DisconnectCause::Server);
+            }
+        }
+    };
+    let _ = tx.send(ClientEvent::Disconnected(cause));
+}

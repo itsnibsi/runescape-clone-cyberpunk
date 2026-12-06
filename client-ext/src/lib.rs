@@ -1,3 +1,5 @@
+pub mod session;
+
 use godot::prelude::*;
 use shared::branding::DISPLAY_NAME;
 
