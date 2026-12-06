@@ -15,7 +15,7 @@ are ordered (`BTreeMap`), and there is no wall clock and no RNG in the world yet
 | 7 | Persistence flush scheduling | planned | |
 | 8 | Outbound sync | **implemented** | `Sync { tick, moves }` to every connected player when anything moved. Interest filtering arrives with step 4 |
 
-`World::tick(inputs) -> Vec<Outbound>` is pure and synchronous. The tick thread (`server/src/tick.rs`, `TickRunner`) owns
+`World::tick(inputs) -> Vec<Outbound>` is pure and synchronous. The tick thread (`server/src/tick.rs`, `TickRunner`; sockets in `server/src/net.rs`, see ADR 0004) owns
 the world and paces it:
 
 - Fixed schedule (`Schedule`): slots are multiples of the interval, so there is no drift. A tick that finishes after the

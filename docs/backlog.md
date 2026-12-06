@@ -5,3 +5,5 @@
 - Entities larger than 1x1, entity blocking, doors and other dynamic collision, projectile line of sight.
 - Investigate why `godot --headless --import` segfaults (exit 139) on Windows with Godot 4.7.2 (the extension still
   loads afterwards; CI tolerates the exit code).
+- Network hardening: connection cap and per-IP limits, rate limiting beyond the 8-intents-per-tick cap.
+- Tick input record/replay file for deterministic replay of a whole session.

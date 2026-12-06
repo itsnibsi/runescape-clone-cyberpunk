@@ -7,14 +7,18 @@
 | godot (gdext) | 0.5.6, feature `api-4-7` | |
 | mlua | 0.12.3, features `luau`, `vendored` | needs a C++ compiler (MSVC on Windows) |
 | sqlx | 0.9.1, `runtime-tokio`, `sqlite`, `migrate`, `macros` | `macros` only for `migrate!`; no `query!` macros |
-| tokio | 1.54.1 | features: `rt-multi-thread`, `macros`, `net`, `time`, `signal`, `sync` (`io-util` is added with the TCP listener) |
+| tokio | 1.54.1 | features: `rt-multi-thread`, `macros`, `net`, `time`, `signal`, `sync` `io-util` |
 | tracing | 0.1.44 | |
+| tracing-subscriber | 0.3, feature `env-filter` | `RUST_LOG` filtering; logs go to stderr |
 | postcard | 1.2.0 (`use-std`) | 2.0 is only an RC, see ADR 0002 |
 | serde | 1.x (`derive`) | |
 | thiserror | 2.0.21 | |
 | rand | 0.10.4 (dev only) | extension trait is `RngExt` in 0.10 |
 | actions/checkout | v7 (Node 24) | v4 used Node 20 |
 | Swatinem/rust-cache | v2 (Node 24) | |
+
+Godot 4.8 (checked 2026-12-06): RC 1 has shipped but stable is not announced, so we stay on 4.7.2. Read the
+migration guide before moving.
 
 Local Godot smoke test (after `cargo build -p client-ext`):
 `Godot_v4.7.2-stable_win64_console.exe --headless --path client -- --quit-after-smoke` prints `EXT_OK:<display name>`.

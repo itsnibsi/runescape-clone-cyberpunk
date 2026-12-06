@@ -11,7 +11,13 @@ connection. `decode` also rejects trailing bytes after a message.
 1. Client sends `ClientMessage::Hello { protocol_version, client_name }`.
 2. Server answers `HelloReply::Accepted` or `HelloReply::VersionMismatch { server_version }` (via `negotiate`),
    followed by `Disconnect { VersionMismatch }` on a mismatch.
-Nothing else is accepted before an accepted hello.
+Nothing else is accepted before an accepted hello: a non-`Hello` first message gets `Disconnect { ProtocolError }` and
+the socket is closed. A valid `Hello` must arrive within 5 s of connecting. After the handshake a second `Hello`, an
+undecodable frame or an oversize length prefix is a protocol error: `Disconnect { ProtocolError }` (best effort), then
+close.
+
+`Ping` is answered with `Pong` by the connection task, not the tick thread. Everything else goes to the tick as an
+intent. The server drops a connection whose outbound queue is full or whose write stalls for 10 s.
 
 ## Versioning rules
 - postcard encodes enum variants by **index**, so every message enum is **append-only**: new variants go last;

@@ -1,5 +1,7 @@
+pub mod cli;
 pub mod db;
 pub mod harness;
+pub mod net;
 pub mod script;
 pub mod tick;
 pub mod world;
