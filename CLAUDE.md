@@ -455,7 +455,7 @@ _One line per system: what it does, where it lives, design doc._
 - Test all: `cargo test --workspace`; lint: `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings`
 - Build extension: `cargo build -p client-ext`
 - Godot smoke test (also the `godot-smoke` CI job): `D:\Tools\Godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe --headless --path client -- --quit-after-smoke`
-- Run server: `cargo run -p server -- --port 0` (prints `LISTENING 127.0.0.1:<port>` on stdout; `RUST_LOG=debug` shows per-tick timing on stderr)
+- Run server: `cargo run -p server -- --port 0 [--exit-on-stdin-close]` (the flag shuts the server down when stdin closes, which is how a client-spawned child dies with its parent; prints `LISTENING 127.0.0.1:<port>` on stdout; `RUST_LOG=debug` shows per-tick timing on stderr)
 - content-check, map export, icon render: not implemented yet.
 
 ## 14. Open questions for the user

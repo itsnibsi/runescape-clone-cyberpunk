@@ -421,3 +421,71 @@ fn binary_prints_listening_line_and_accepts_connections() {
     let _ = child.wait();
     result.unwrap();
 }
+
+/// Spawn the real binary and wait for its `LISTENING` line.
+fn spawn_server(args: &[&str], stdin: std::process::Stdio) -> std::process::Child {
+    use std::io::{BufRead, BufReader};
+    use std::process::{Command, Stdio};
+
+    let mut child = Command::new(env!("CARGO_BIN_EXE_server"))
+        .args(args)
+        .stdin(stdin)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn server binary");
+    let mut line = String::new();
+    BufReader::new(child.stdout.as_mut().unwrap())
+        .read_line(&mut line)
+        .unwrap();
+    assert!(
+        line.starts_with("LISTENING "),
+        "unexpected first line: {line:?}"
+    );
+    child
+}
+
+/// Poll for the child's exit for up to `within`; `None` if it is still running.
+fn wait_exit(
+    child: &mut std::process::Child,
+    within: Duration,
+) -> Option<std::process::ExitStatus> {
+    let deadline = std::time::Instant::now() + within;
+    while std::time::Instant::now() < deadline {
+        if let Some(status) = child.try_wait().unwrap() {
+            return Some(status);
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    None
+}
+
+#[test]
+fn server_exits_when_stdin_closes() {
+    let mut child = spawn_server(
+        &["--port", "0", "--exit-on-stdin-close"],
+        std::process::Stdio::piped(),
+    );
+    assert!(
+        wait_exit(&mut child, Duration::from_millis(500)).is_none(),
+        "stays up while stdin is open"
+    );
+    drop(child.stdin.take()); // what happens when the parent client dies
+    let status = wait_exit(&mut child, WAIT);
+    if status.is_none() {
+        let _ = child.kill();
+    }
+    assert!(status.expect("server exits after stdin closes").success());
+}
+
+#[test]
+fn server_ignores_closed_stdin_without_the_flag() {
+    let mut child = spawn_server(&["--port", "0"], std::process::Stdio::null());
+    let exited = wait_exit(&mut child, Duration::from_secs(1));
+    let _ = child.kill();
+    let _ = child.wait();
+    assert!(
+        exited.is_none(),
+        "must keep running when stdin is /dev/null"
+    );
+}

@@ -17,6 +17,9 @@ Status: accepted (2026-12-06)
   within 5 s, and nothing else is accepted first. `Ping` is answered in the connection task; it is not game state.
 - The server binds `127.0.0.1` only. `--port <n>` (default 0 = OS-assigned) sets the port, and the single stdout line
   `LISTENING <addr>` tells the parent process (the Godot client) where to connect. Logs go to stderr.
+- `--exit-on-stdin-close`: a thread blocks on stdin and, at EOF, triggers the same graceful shutdown as ctrl-c. The client
+  spawns the server with a piped stdin and never writes to it, so the server exits whenever the client process ends, for any
+  reason, on every OS, without job objects or process groups.
 
 ## Why
 Determinism and testability (tests step the world with no sleeping), a tick that cannot be blocked by IO, and bounded

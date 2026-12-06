@@ -35,10 +35,32 @@ async fn main() {
     };
     println!("LISTENING {}", server.addr);
 
-    if let Err(e) = tokio::signal::ctrl_c().await {
-        tracing::error!(error = %e, "cannot listen for ctrl-c; running until killed");
-        std::future::pending::<()>().await;
+    let stdin_closed = watch_stdin(cli.exit_on_stdin_close);
+    tokio::select! {
+        result = tokio::signal::ctrl_c() => {
+            if let Err(e) = result {
+                tracing::error!(error = %e, "cannot listen for ctrl-c; running until killed");
+                std::future::pending::<()>().await;
+            }
+        }
+        _ = stdin_closed => tracing::info!("stdin closed (parent gone)"),
     }
     tracing::info!("shutting down");
     server.stop().await;
+}
+
+/// Resolves when stdin hits EOF, if `enabled`; otherwise never resolves.
+async fn watch_stdin(enabled: bool) {
+    if !enabled {
+        return std::future::pending().await;
+    }
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    // A blocking read on its own thread: tokio's stdin would block runtime shutdown.
+    std::thread::spawn(move || {
+        let mut sink = [0u8; 256];
+        let mut stdin = std::io::stdin();
+        while matches!(std::io::Read::read(&mut stdin, &mut sink), Ok(n) if n > 0) {}
+        let _ = tx.send(());
+    });
+    let _ = rx.await;
 }
