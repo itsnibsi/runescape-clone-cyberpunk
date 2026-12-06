@@ -1,0 +1,138 @@
+//! Tile coordinates and directions. +x is east, +y is north.
+
+use crate::constants::{CHUNK_TILES, MAP_SQUARE_TILES};
+use serde::{Deserialize, Serialize};
+
+/// Compass direction of a single step.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Direction {
+    N,
+    NE,
+    E,
+    SE,
+    S,
+    SW,
+    W,
+    NW,
+}
+
+impl Direction {
+    pub const ALL: [Direction; 8] = [
+        Direction::N,
+        Direction::NE,
+        Direction::E,
+        Direction::SE,
+        Direction::S,
+        Direction::SW,
+        Direction::W,
+        Direction::NW,
+    ];
+
+    /// `(dx, dy)` of one step.
+    pub fn delta(self) -> (i32, i32) {
+        match self {
+            Direction::N => (0, 1),
+            Direction::NE => (1, 1),
+            Direction::E => (1, 0),
+            Direction::SE => (1, -1),
+            Direction::S => (0, -1),
+            Direction::SW => (-1, -1),
+            Direction::W => (-1, 0),
+            Direction::NW => (-1, 1),
+        }
+    }
+}
+
+/// A tile in the world: global x/y plus height plane.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+pub struct TileCoord {
+    pub x: i32,
+    pub y: i32,
+    pub plane: u8,
+}
+
+impl TileCoord {
+    pub const fn new(x: i32, y: i32, plane: u8) -> Self {
+        Self { x, y, plane }
+    }
+
+    /// The neighbouring tile one step in `dir`, same plane.
+    pub fn offset(self, dir: Direction) -> Self {
+        let (dx, dy) = dir.delta();
+        Self::new(self.x + dx, self.y + dy, self.plane)
+    }
+
+    /// Map square index `(sx, sy)` (64x64 tiles each).
+    pub fn map_square(self) -> (i32, i32) {
+        let size = MAP_SQUARE_TILES as i32;
+        (self.x.div_euclid(size), self.y.div_euclid(size))
+    }
+
+    /// Global chunk index `(cx, cy)` (8x8 tiles each).
+    pub fn chunk(self) -> (i32, i32) {
+        let size = CHUNK_TILES as i32;
+        (self.x.div_euclid(size), self.y.div_euclid(size))
+    }
+
+    /// Position inside the map square, each in 0..64.
+    pub fn local(self) -> (u8, u8) {
+        let size = MAP_SQUARE_TILES as i32;
+        (self.x.rem_euclid(size) as u8, self.y.rem_euclid(size) as u8)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn deltas_for_all_eight_directions() {
+        use Direction::*;
+        let expected = [
+            (N, (0, 1)),
+            (NE, (1, 1)),
+            (E, (1, 0)),
+            (SE, (1, -1)),
+            (S, (0, -1)),
+            (SW, (-1, -1)),
+            (W, (-1, 0)),
+            (NW, (-1, 1)),
+        ];
+        for (d, delta) in expected {
+            assert_eq!(d.delta(), delta, "{d:?}");
+        }
+        assert_eq!(Direction::ALL.len(), 8);
+    }
+
+    #[test]
+    fn offset_keeps_plane() {
+        let t = TileCoord::new(10, 20, 2).offset(Direction::NE);
+        assert_eq!(t, TileCoord::new(11, 21, 2));
+    }
+
+    #[test]
+    fn map_square_and_local_floor_for_negatives() {
+        let t = TileCoord::new(-1, -1, 0);
+        assert_eq!(t.map_square(), (-1, -1));
+        assert_eq!(t.local(), (63, 63));
+        let t = TileCoord::new(-64, 64, 0);
+        assert_eq!(t.map_square(), (-1, 1));
+        assert_eq!(t.local(), (0, 0));
+    }
+
+    #[test]
+    fn positive_map_square_boundaries() {
+        assert_eq!(TileCoord::new(63, 0, 0).map_square(), (0, 0));
+        assert_eq!(TileCoord::new(64, 0, 0).map_square(), (1, 0));
+        assert_eq!(TileCoord::new(130, 5, 0).local(), (2, 5));
+    }
+
+    #[test]
+    fn chunk_indices() {
+        assert_eq!(TileCoord::new(7, 0, 0).chunk(), (0, 0));
+        assert_eq!(TileCoord::new(8, 0, 0).chunk(), (1, 0));
+        assert_eq!(TileCoord::new(-1, -9, 0).chunk(), (-1, -2));
+        assert_eq!(CHUNK_TILES, 8);
+        assert_eq!(MAP_SQUARE_TILES, 64);
+    }
+}
