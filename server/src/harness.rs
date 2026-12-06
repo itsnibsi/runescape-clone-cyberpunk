@@ -1,0 +1,82 @@
+//! Tick-stepped test harness: drives a [`World`] for N ticks without sleeping or sockets.
+
+use crate::world::demo::open_map;
+use crate::world::player::ConnId;
+use crate::world::{Outbound, World, WorldConfig, WorldInput};
+use shared::collision::CollisionMap;
+use shared::coords::TileCoord;
+use shared::protocol::ClientMessage;
+
+pub struct TestWorld {
+    pub world: World,
+    queued: Vec<WorldInput>,
+    next_conn: u64,
+}
+
+impl TestWorld {
+    /// Open ground, default spawn `(32, 32, 0)`.
+    pub fn new() -> Self {
+        Self::with_map(WorldConfig::default(), open_map())
+    }
+
+    pub fn with_map(cfg: WorldConfig, map: CollisionMap) -> Self {
+        Self {
+            world: World::new(cfg, map),
+            queued: Vec::new(),
+            next_conn: 1,
+        }
+    }
+
+    /// Queue a join for the next tick and return the new connection's id.
+    pub fn join(&mut self) -> ConnId {
+        let conn = ConnId(self.next_conn);
+        self.next_conn += 1;
+        self.queued.push(WorldInput::Join(conn));
+        conn
+    }
+
+    /// Queue a second join for an existing connection (the world must ignore it).
+    pub fn queued_join_again(&mut self, conn: ConnId) {
+        self.queued.push(WorldInput::Join(conn));
+    }
+
+    pub fn send(&mut self, conn: ConnId, msg: ClientMessage) {
+        self.queued.push(WorldInput::Intent(conn, msg));
+    }
+
+    pub fn walk(&mut self, conn: ConnId, x: i32, y: i32, run: bool) {
+        self.send(conn, ClientMessage::WalkTo { x, y, run });
+    }
+
+    pub fn leave(&mut self, conn: ConnId) {
+        self.queued.push(WorldInput::Leave(conn));
+    }
+
+    /// Run one tick with everything queued so far.
+    pub fn step_one(&mut self) -> Vec<Outbound> {
+        self.world.tick(std::mem::take(&mut self.queued))
+    }
+
+    /// Run `n` ticks; queued inputs go into the first. Returns all outbound messages in order.
+    pub fn step(&mut self, n: u32) -> Vec<Outbound> {
+        (0..n).flat_map(|_| self.step_one()).collect()
+    }
+
+    pub fn pos(&self, conn: ConnId) -> TileCoord {
+        let id = self
+            .world
+            .player_for(conn)
+            .expect("connection has a player");
+        self.world.player_pos(id).expect("player exists")
+    }
+
+    pub fn digest(&self) -> u64 {
+        self.world.digest()
+    }
+}
+
+impl Default for TestWorld {
+    fn default() -> Self {
+        Self::new()
+    }
+}

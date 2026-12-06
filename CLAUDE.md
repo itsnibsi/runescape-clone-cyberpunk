@@ -446,6 +446,7 @@ contradictions or risks you see in this document. Wait for approval.
 _One line per system: what it does, where it lives, design doc._
 - `shared`: constants, branding, XP curve (`xp`), tile coords (`coords`), collision flags (`collision`), BFS pathfinding (`pathfinding`), protocol skeleton (`protocol`). `shared/`; docs: `docs/design/pathfinding.md`, `docs/tech/protocol.md`.
 - `server`: headless server; SQLite migrations (`server/src/db.rs`), Luau sandbox spike (`server/src/script.rs`).
+- `server::world`: deterministic tick state machine (`World::tick`), player walking; `server::harness::TestWorld` steps ticks in tests. Docs: `docs/tech/tick-order.md`.
 - `client-ext`: Rust GDExtension; smoke node `Hello`. `client/` is the Godot project.
 - Versions: `docs/tech/versions.md`. Decisions: `docs/tech/decisions/`.
 

@@ -1141,6 +1141,7 @@ name = "server"
 version = "0.0.1"
 dependencies = [
  "mlua",
+ "rand",
  "shared",
  "sqlx",
  "tokio",
