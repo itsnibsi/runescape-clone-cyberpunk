@@ -14,9 +14,9 @@ approved before coding (CLAUDE.md §11).
 
 ## Proposed next, in order
 5. **Accounts, characters and persistence.** Local account and character creation at login, `sqlx` repositories
-   (`AccountRepo`, `CharacterRepo`), save on logout and on an interval, snapshot schema versioning, item audit-log
-   skeleton. Closes "logs into a character" and the persistence checkbox for what exists so far (position, later
-   inventory and skills).
+   (`AccountRepo`, `CharacterRepo`), save on logout and on an interval, snapshot schema versioning. Closes
+   "logs into a character" and the persistence checkbox for what exists so far (position, later inventory and skills). The
+   item audit log moves to step 10, where items first exist.
 6. **Content pipeline.** TOML definitions (items, NPCs, objects, vars) validated by Rust structs, the `content-check`
    CLI, the numeric-ID lock file, var declarations (varp/varbit style). Everything after this refers to content by
    stable string keys.
