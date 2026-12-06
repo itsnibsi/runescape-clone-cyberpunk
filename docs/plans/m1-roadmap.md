@@ -1,6 +1,6 @@
 # Milestone 1 roadmap (draft for approval)
 
-Status: **draft, awaiting approval** (2026-12-06). The first-session ordering was not recorded in the repo; this
+Status: **approved 2026-12-06** (step order accepted). The first-session ordering was not recorded in the repo; this
 rebuilds it from CLAUDE.md §10 and what the finished steps showed. Each step gets its own plan in `docs/plans/` and is
 approved before coding (CLAUDE.md §11).
 
