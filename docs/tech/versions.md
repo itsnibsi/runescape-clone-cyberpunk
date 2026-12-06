@@ -9,7 +9,15 @@
 | sqlx | 0.9.1, `runtime-tokio`, `sqlite`, `migrate`, `macros` | `macros` only for `migrate!`; no `query!` macros |
 | tokio | 1.54.1 | |
 | tracing | 0.1.44 | |
-| postcard | 1.x | 2.0 is only an RC, see ADR 0002 |
+| postcard | 1.2.0 (`use-std`) | 2.0 is only an RC, see ADR 0002 |
+| serde | 1.x (`derive`) | |
+| thiserror | 2.0.21 | |
+| rand | 0.10.4 (dev only) | extension trait is `RngExt` in 0.10 |
+| actions/checkout | v7 (Node 24) | v4 used Node 20 |
+| Swatinem/rust-cache | v2 (Node 24) | |
 
 Local Godot smoke test (after `cargo build -p client-ext`):
 `Godot_v4.7.2-stable_win64_console.exe --headless --path client -- --quit-after-smoke` prints `EXT_OK:<display name>`.
+
+CI runs the same smoke test (`godot-smoke` job) with Godot downloads pinned by SHA-512: Linux on PRs, all three OSes on
+pushes to `main`.

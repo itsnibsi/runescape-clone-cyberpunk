@@ -444,7 +444,7 @@ contradictions or risks you see in this document. Wait for approval.
 ## 12. System map (keep updated)
 
 _One line per system: what it does, where it lives, design doc._
-- `shared`: constants (tick, tile, planes), branding. `shared/`
+- `shared`: constants, branding, XP curve (`xp`), tile coords (`coords`), collision flags (`collision`), BFS pathfinding (`pathfinding`), protocol skeleton (`protocol`). `shared/`; docs: `docs/design/pathfinding.md`, `docs/tech/protocol.md`.
 - `server`: headless server; SQLite migrations (`server/src/db.rs`), Luau sandbox spike (`server/src/script.rs`).
 - `client-ext`: Rust GDExtension; smoke node `Hello`. `client/` is the Godot project.
 - Versions: `docs/tech/versions.md`. Decisions: `docs/tech/decisions/`.
@@ -453,7 +453,7 @@ _One line per system: what it does, where it lives, design doc._
 
 - Test all: `cargo test --workspace`; lint: `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings`
 - Build extension: `cargo build -p client-ext`
-- Godot smoke test: `D:\Tools\Godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe --headless --path client -- --quit-after-smoke`
+- Godot smoke test (also the `godot-smoke` CI job): `D:\Tools\Godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe --headless --path client -- --quit-after-smoke`
 - Run server: `cargo run -p server`
 - content-check, map export, icon render: not implemented yet.
 
