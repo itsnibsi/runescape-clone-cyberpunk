@@ -133,6 +133,19 @@ mod tests {
         }
     }
 
+    fn visibility(entered: u32, left: u32) -> ServerMessage {
+        ServerMessage::Visibility {
+            tick: 7,
+            entered: (0..entered)
+                .map(|i| EntityState {
+                    id: 2 + i,
+                    position: TileCoord::new(33 + i as i32, 32, 0),
+                })
+                .collect(),
+            left: (0..left).map(|i| 3 + i).collect(),
+        }
+    }
+
     fn server_messages() -> Vec<ServerMessage> {
         vec![
             ServerMessage::HelloReply(HelloReply::Accepted { server_version: 1 }),
@@ -151,6 +164,9 @@ mod tests {
             sync(0, false),
             sync(1, false),
             sync(2, true),
+            visibility(0, 0),
+            visibility(1, 1),
+            visibility(3, 0),
         ]
     }
 
@@ -195,6 +211,17 @@ mod tests {
             encode(&sync(2, true)).unwrap(),
             [4, 7, 1, 1, 2, 66, 64, 0, 68, 64, 0, 1]
         );
+    }
+
+    /// `Visibility` is the next appended `ServerMessage` variant: index 5, after `Sync` = 4.
+    #[test]
+    fn golden_bytes_visibility() {
+        // index, tick, #entered, id, x (zigzag 66), y (64), plane, #left, id
+        assert_eq!(
+            encode(&visibility(1, 1)).unwrap(),
+            [5, 7, 1, 2, 66, 64, 0, 1, 3]
+        );
+        assert_eq!(encode(&visibility(0, 0)).unwrap(), [5, 7, 0, 0]);
     }
 
     #[test]

@@ -48,11 +48,25 @@ pub enum ServerMessage {
         tick: u64,
         position: TileCoord,
     },
-    /// Per-tick movement delta. Only sent when something moved.
+    /// Per-tick movement delta for the entities this recipient can see. Only sent when something moved.
     Sync {
         tick: u64,
         moves: Vec<EntityMove>,
     },
+    /// Entities that entered or left this recipient's view this tick. Sent before the tick's `Sync`, and only when
+    /// non-empty. Entered entities are listed at their position after this tick's movement.
+    Visibility {
+        tick: u64,
+        entered: Vec<EntityState>,
+        left: Vec<u32>,
+    },
+}
+
+/// An entity as first seen by a client.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EntityState {
+    pub id: u32,
+    pub position: TileCoord,
 }
 
 /// Tiles an entity stepped through in one tick, in order: one when walking, two when running (one if only a tile

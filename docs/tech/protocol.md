@@ -30,4 +30,7 @@ intent. The server drops a connection whose outbound queue is full or whose writ
 Client: `Hello`, `Ping { nonce }`, `WalkTo { x, y, run }`. Server: `HelloReply`, `Pong { nonce }`,
 `Disconnect { reason }`, `Welcome { player_id, tick, position }` (once, after an accepted hello), `Sync { tick, moves }`
 (per-tick movement delta; `EntityMove { id, steps, run }` lists the 1 or 2 tiles stepped, last = new position; only sent
-when something moved). `Welcome` and `Sync` were appended to `ServerMessage` without a version bump. Messages are intents or sync data; the client never asserts game state.
+when something moved). `Visibility { tick, entered: [EntityState { id, position }], left: [id] }` lists entities that entered or left the
+recipient's view (radius `INTEREST_RADIUS` = 15 tiles, dropped beyond 17); it precedes the tick's `Sync` and is only sent when
+non-empty. `Sync` is per recipient: it carries only movers the recipient sees, plus its own move. `Welcome`, `Sync` and
+`Visibility` were appended to `ServerMessage` without a version bump. Messages are intents or sync data; the client never asserts game state.
