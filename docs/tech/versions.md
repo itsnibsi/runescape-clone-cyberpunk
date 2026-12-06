@@ -7,7 +7,7 @@
 | godot (gdext) | 0.5.6, feature `api-4-7` | |
 | mlua | 0.12.3, features `luau`, `vendored` | needs a C++ compiler (MSVC on Windows) |
 | sqlx | 0.9.1, `runtime-tokio`, `sqlite`, `migrate`, `macros` | `macros` only for `migrate!`; no `query!` macros |
-| tokio | 1.54.1 | |
+| tokio | 1.54.1 | features: `rt-multi-thread`, `macros`, `net`, `time`, `signal`, `sync` (`io-util` is added with the TCP listener) |
 | tracing | 0.1.44 | |
 | postcard | 1.2.0 (`use-std`) | 2.0 is only an RC, see ADR 0002 |
 | serde | 1.x (`derive`) | |

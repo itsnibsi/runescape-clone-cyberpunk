@@ -1,0 +1,601 @@
+//! The tick runner: owns the [`World`] on a dedicated thread and paces it at a fixed interval.
+//!
+//! Network tasks talk to it only through channels: they send [`NetEvent`]s in, and every connection has a bounded
+//! outbound queue the runner fills with `try_send`. The runner never awaits, so a slow socket cannot delay a tick.
+//! The wall clock is used here for pacing and diagnostics only; the world never sees it.
+
+use crate::world::player::ConnId;
+use crate::world::{Outbound, World, WorldInput};
+use shared::protocol::{ClientMessage, ServerMessage};
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Arc, mpsc as std_mpsc};
+use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
+use tokio::sync::mpsc;
+
+/// Most network events drained per tick; the rest wait for the next tick (order is kept).
+pub const MAX_EVENTS_PER_TICK: usize = 8192;
+
+/// What the network layer tells the tick thread.
+#[derive(Debug)]
+pub enum NetEvent {
+    /// A handshaken connection; `outbound` is the queue the runner sends its messages into.
+    Connected {
+        conn: ConnId,
+        outbound: mpsc::Sender<ServerMessage>,
+    },
+    Message {
+        conn: ConnId,
+        msg: ClientMessage,
+    },
+    Disconnected {
+        conn: ConnId,
+    },
+}
+
+/// Tick duration limits: over `soft` is a warning, over `hard` (the tick interval) is an error.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TickBudget {
+    pub soft: Duration,
+    pub hard: Duration,
+}
+
+impl Default for TickBudget {
+    fn default() -> Self {
+        Self {
+            soft: Duration::from_millis(50),
+            hard: Duration::from_millis(shared::constants::TICK_MS),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BudgetStatus {
+    Ok,
+    OverSoft,
+    OverHard,
+}
+
+impl TickBudget {
+    pub fn classify(&self, took: Duration) -> BudgetStatus {
+        if took > self.hard {
+            BudgetStatus::OverHard
+        } else if took > self.soft {
+            BudgetStatus::OverSoft
+        } else {
+            BudgetStatus::Ok
+        }
+    }
+}
+
+/// Fixed-rate schedule. On overrun it resets to "now" instead of running the missed ticks back to back.
+#[derive(Clone, Copy, Debug)]
+pub struct Schedule {
+    interval: Duration,
+    next: Instant,
+}
+
+impl Schedule {
+    /// The first tick is due at `start`.
+    pub fn new(interval: Duration, start: Instant) -> Self {
+        Self {
+            interval,
+            next: start,
+        }
+    }
+
+    /// When the next tick is due.
+    pub fn due(&self) -> Instant {
+        self.next
+    }
+
+    /// Call when a tick has finished at `now`. Returns how late the following tick already is
+    /// (`Some` means the tick overran its slot and the schedule was reset to `now`).
+    pub fn finish_tick(&mut self, now: Instant) -> Option<Duration> {
+        self.next += self.interval;
+        if now > self.next {
+            let late = now - self.next;
+            self.next = now;
+            Some(late)
+        } else {
+            None
+        }
+    }
+}
+
+/// Timing of one finished tick.
+#[derive(Clone, Copy, Debug)]
+pub struct TickReport {
+    pub tick: u64,
+    pub players: usize,
+    pub drain: Duration,
+    pub world: Duration,
+    pub route: Duration,
+    pub total: Duration,
+}
+
+/// Emit the tick's timing: `debug` normally, `warn` over the soft budget, `error` over the hard one.
+pub fn report_tick(r: &TickReport, budget: &TickBudget) {
+    let (tick, players) = (r.tick, r.players);
+    let (drain_us, world_us, route_us, total_us) = (
+        r.drain.as_micros() as u64,
+        r.world.as_micros() as u64,
+        r.route.as_micros() as u64,
+        r.total.as_micros() as u64,
+    );
+    match budget.classify(r.total) {
+        BudgetStatus::Ok => {
+            tracing::debug!(
+                tick, players, drain_us, world_us, route_us, total_us, "tick"
+            )
+        }
+        BudgetStatus::OverSoft => {
+            tracing::warn!(
+                tick,
+                players,
+                drain_us,
+                world_us,
+                route_us,
+                total_us,
+                "tick over soft budget"
+            )
+        }
+        BudgetStatus::OverHard => {
+            tracing::error!(
+                tick,
+                players,
+                drain_us,
+                world_us,
+                route_us,
+                total_us,
+                "tick over hard budget"
+            )
+        }
+    }
+}
+
+/// Handle to the running tick thread.
+pub struct TickHandle {
+    stop: std_mpsc::Sender<()>,
+    thread: Option<JoinHandle<()>>,
+    ticks: Arc<AtomicU64>,
+    players: Arc<AtomicUsize>,
+}
+
+impl TickHandle {
+    /// Ticks completed so far.
+    pub fn ticks_completed(&self) -> u64 {
+        self.ticks.load(Ordering::Relaxed)
+    }
+
+    /// Players in the world after the latest tick.
+    pub fn player_count(&self) -> usize {
+        self.players.load(Ordering::Relaxed)
+    }
+
+    /// Stop after the current tick, tell every connection the server is shutting down, and join the thread.
+    pub fn shutdown(mut self) {
+        let _ = self.stop.send(());
+        if let Some(t) = self.thread.take() {
+            let _ = t.join();
+        }
+    }
+}
+
+pub struct TickRunner;
+
+impl TickRunner {
+    pub fn spawn(
+        world: World,
+        events: mpsc::Receiver<NetEvent>,
+        interval: Duration,
+        budget: TickBudget,
+    ) -> TickHandle {
+        let (stop, stop_rx) = std_mpsc::channel();
+        let ticks = Arc::new(AtomicU64::new(0));
+        let players = Arc::new(AtomicUsize::new(0));
+        let state = LoopState {
+            world,
+            events,
+            interval,
+            budget,
+            stop_rx,
+            ticks: ticks.clone(),
+            players: players.clone(),
+            conns: HashMap::new(),
+            dropped: Vec::new(),
+        };
+        let thread = std::thread::Builder::new()
+            .name("tick".into())
+            .spawn(move || state.run())
+            .expect("spawn tick thread");
+        TickHandle {
+            stop,
+            thread: Some(thread),
+            ticks,
+            players,
+        }
+    }
+}
+
+struct LoopState {
+    world: World,
+    events: mpsc::Receiver<NetEvent>,
+    interval: Duration,
+    budget: TickBudget,
+    stop_rx: std_mpsc::Receiver<()>,
+    ticks: Arc<AtomicU64>,
+    players: Arc<AtomicUsize>,
+    /// Lookup only; never iterated for game logic.
+    conns: HashMap<ConnId, mpsc::Sender<ServerMessage>>,
+    /// Connections we dropped (full or closed queue); the world is told on the next tick.
+    dropped: Vec<ConnId>,
+}
+
+impl LoopState {
+    fn run(mut self) {
+        let mut schedule = Schedule::new(self.interval, Instant::now());
+        loop {
+            let wait = schedule.due().saturating_duration_since(Instant::now());
+            match self.stop_rx.recv_timeout(wait) {
+                Err(std_mpsc::RecvTimeoutError::Timeout) => {}
+                Ok(()) | Err(std_mpsc::RecvTimeoutError::Disconnected) => break,
+            }
+            self.run_one_tick();
+            if let Some(late) = schedule.finish_tick(Instant::now()) {
+                tracing::warn!(
+                    late_ms = late.as_millis() as u64,
+                    "tick overran its slot; schedule reset"
+                );
+            }
+        }
+        for tx in self.conns.values() {
+            let _ = tx.try_send(ServerMessage::Disconnect {
+                reason: shared::protocol::DisconnectReason::ServerShutdown,
+            });
+        }
+    }
+
+    fn run_one_tick(&mut self) {
+        let started = Instant::now();
+        let inputs = self.drain_events();
+        let drained = Instant::now();
+        let outbound = self.world.tick(inputs);
+        let ticked = Instant::now();
+        self.route(outbound);
+        let done = Instant::now();
+
+        let tick = self.world.tick_count();
+        self.ticks.store(tick, Ordering::Relaxed);
+        self.players
+            .store(self.world.player_count(), Ordering::Relaxed);
+        report_tick(
+            &TickReport {
+                tick,
+                players: self.world.player_count(),
+                drain: drained - started,
+                world: ticked - drained,
+                route: done - ticked,
+                total: done - started,
+            },
+            &self.budget,
+        );
+    }
+
+    /// Stage 1 input: network events become this tick's input queue, in arrival order.
+    fn drain_events(&mut self) -> Vec<WorldInput> {
+        let mut inputs: Vec<WorldInput> = self.dropped.drain(..).map(WorldInput::Leave).collect();
+        for _ in 0..MAX_EVENTS_PER_TICK {
+            let Ok(event) = self.events.try_recv() else {
+                break;
+            };
+            match event {
+                NetEvent::Connected { conn, outbound } => {
+                    self.conns.insert(conn, outbound);
+                    inputs.push(WorldInput::Join(conn));
+                }
+                NetEvent::Message { conn, msg } => {
+                    if self.conns.contains_key(&conn) {
+                        inputs.push(WorldInput::Intent(conn, msg));
+                    }
+                }
+                NetEvent::Disconnected { conn } => {
+                    if self.conns.remove(&conn).is_some() {
+                        inputs.push(WorldInput::Leave(conn));
+                    }
+                }
+            }
+        }
+        inputs
+    }
+
+    /// Send each message with `try_send`. A full or closed queue drops the connection: removing the sender
+    /// closes the writer task's channel, which closes the socket.
+    fn route(&mut self, outbound: Vec<Outbound>) {
+        for Outbound { conn, msg } in outbound {
+            let Some(tx) = self.conns.get(&conn) else {
+                continue;
+            };
+            if let Err(e) = tx.try_send(msg) {
+                tracing::warn!(?conn, reason = %e, "dropping connection: outbound queue unusable");
+                self.conns.remove(&conn);
+                self.dropped.push(conn);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::world::WorldConfig;
+    use crate::world::demo::open_map;
+    use std::io;
+    use std::sync::Mutex;
+    use tracing_subscriber::fmt::MakeWriter;
+
+    const MS: fn(u64) -> Duration = Duration::from_millis;
+
+    #[test]
+    fn classify_boundaries() {
+        let b = TickBudget::default();
+        assert_eq!(b.classify(MS(49)), BudgetStatus::Ok);
+        assert_eq!(b.classify(MS(50)), BudgetStatus::Ok);
+        assert_eq!(
+            b.classify(MS(50) + Duration::from_micros(1)),
+            BudgetStatus::OverSoft
+        );
+        assert_eq!(b.classify(MS(600)), BudgetStatus::OverSoft);
+        assert_eq!(
+            b.classify(MS(600) + Duration::from_micros(1)),
+            BudgetStatus::OverHard
+        );
+    }
+
+    #[test]
+    fn schedule_keeps_cadence_when_on_time() {
+        let t0 = Instant::now();
+        let mut s = Schedule::new(MS(600), t0);
+        assert_eq!(s.due(), t0);
+        assert_eq!(s.finish_tick(t0 + MS(20)), None);
+        assert_eq!(s.due(), t0 + MS(600));
+        assert_eq!(s.finish_tick(t0 + MS(600) + MS(30)), None);
+        assert_eq!(
+            s.due(),
+            t0 + MS(1200),
+            "no drift: slots are multiples of the interval"
+        );
+    }
+
+    #[test]
+    fn slow_tick_resets_schedule_without_burst() {
+        let t0 = Instant::now();
+        let mut s = Schedule::new(MS(600), t0);
+        // The tick due at t0 finishes 1800 ms later: 3 slots were missed.
+        let late = s.finish_tick(t0 + MS(1800)).expect("overrun detected");
+        assert_eq!(late, MS(1200));
+        assert_eq!(
+            s.due(),
+            t0 + MS(1800),
+            "next tick starts now, not at the missed t0+600"
+        );
+        // And the cadence resumes from there: exactly one tick per slot, no catch-up.
+        assert_eq!(s.finish_tick(t0 + MS(1800) + MS(10)), None);
+        assert_eq!(s.due(), t0 + MS(2400));
+    }
+
+    #[derive(Clone, Default)]
+    struct Capture(Arc<Mutex<Vec<u8>>>);
+
+    impl io::Write for Capture {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            self.0.lock().unwrap().extend_from_slice(buf);
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    impl<'a> MakeWriter<'a> for Capture {
+        type Writer = Capture;
+        fn make_writer(&'a self) -> Capture {
+            self.clone()
+        }
+    }
+
+    fn logged(report: TickReport) -> String {
+        let cap = Capture::default();
+        let sub = tracing_subscriber::fmt()
+            .with_writer(cap.clone())
+            .with_ansi(false)
+            .with_max_level(tracing::Level::DEBUG)
+            .finish();
+        tracing::subscriber::with_default(sub, || report_tick(&report, &TickBudget::default()));
+        String::from_utf8(cap.0.lock().unwrap().clone()).unwrap()
+    }
+
+    fn report(total: Duration) -> TickReport {
+        TickReport {
+            tick: 42,
+            players: 3,
+            drain: Duration::ZERO,
+            world: total,
+            route: Duration::ZERO,
+            total,
+        }
+    }
+
+    #[test]
+    fn fast_tick_logs_debug_only() {
+        let log = logged(report(MS(5)));
+        assert!(log.contains("DEBUG") && log.contains("tick=42"), "{log}");
+        assert!(!log.contains("WARN") && !log.contains("ERROR"), "{log}");
+    }
+
+    #[test]
+    fn overrun_logs_warn_with_tick_number() {
+        let log = logged(report(MS(80)));
+        assert!(
+            log.contains("WARN") && log.contains("tick=42") && log.contains("soft budget"),
+            "{log}"
+        );
+    }
+
+    #[test]
+    fn hard_overrun_logs_error() {
+        let log = logged(report(MS(700)));
+        assert!(
+            log.contains("ERROR") && log.contains("hard budget"),
+            "{log}"
+        );
+    }
+
+    // ---- runner tests: real thread, 5 ms interval, generous timeouts, no exact-time assertions ----
+
+    struct Rig {
+        events: mpsc::Sender<NetEvent>,
+        handle: TickHandle,
+    }
+
+    fn rig() -> Rig {
+        let (events, rx) = mpsc::channel(256);
+        let world = World::new(WorldConfig::default(), open_map());
+        let handle = TickRunner::spawn(world, rx, MS(5), TickBudget::default());
+        Rig { events, handle }
+    }
+
+    fn eventually(what: &str, mut cond: impl FnMut() -> bool) {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while Instant::now() < deadline {
+            if cond() {
+                return;
+            }
+            std::thread::sleep(MS(2));
+        }
+        panic!("timed out waiting for: {what}");
+    }
+
+    fn connect(rig: &Rig, id: u64, capacity: usize) -> (ConnId, mpsc::Receiver<ServerMessage>) {
+        let (tx, rx) = mpsc::channel(capacity);
+        let conn = ConnId(id);
+        rig.events
+            .blocking_send(NetEvent::Connected { conn, outbound: tx })
+            .unwrap();
+        (conn, rx)
+    }
+
+    #[test]
+    fn runner_ticks_at_interval() {
+        let r = rig();
+        eventually("20 ticks", || r.handle.ticks_completed() >= 20);
+        r.handle.shutdown();
+    }
+
+    #[test]
+    fn runner_routes_events_in_and_messages_out() {
+        let r = rig();
+        let (conn, mut rx) = connect(&r, 1, 64);
+        eventually("welcome", || {
+            matches!(
+                rx.try_recv(),
+                Ok(ServerMessage::Welcome { player_id: 1, .. })
+            )
+        });
+        r.events
+            .blocking_send(NetEvent::Message {
+                conn,
+                msg: ClientMessage::WalkTo {
+                    x: 34,
+                    y: 32,
+                    run: false,
+                },
+            })
+            .unwrap();
+        let mut steps = 0;
+        eventually("two steps of sync", || {
+            while let Ok(m) = rx.try_recv() {
+                if let ServerMessage::Sync { moves, .. } = m {
+                    steps += moves.iter().map(|m| m.steps.len()).sum::<usize>();
+                }
+            }
+            steps >= 2
+        });
+        assert_eq!(steps, 2);
+        r.handle.shutdown();
+    }
+
+    #[test]
+    fn disconnect_event_removes_player() {
+        let r = rig();
+        let (conn, _rx) = connect(&r, 1, 64);
+        eventually("player joined", || r.handle.player_count() == 1);
+        r.events
+            .blocking_send(NetEvent::Disconnected { conn })
+            .unwrap();
+        eventually("player left", || r.handle.player_count() == 0);
+        r.handle.shutdown();
+    }
+
+    #[test]
+    fn unusable_outbound_queue_drops_connection_but_ticking_continues() {
+        let r = rig();
+        let (conn, mut rx) = connect(&r, 1, 1); // room for the Welcome only
+        eventually("joined", || r.handle.player_count() == 1);
+        r.events
+            .blocking_send(NetEvent::Message {
+                conn,
+                msg: ClientMessage::WalkTo {
+                    x: 40,
+                    y: 32,
+                    run: false,
+                },
+            })
+            .unwrap();
+        // The Sync cannot be queued: the runner drops the connection, closing our receiver.
+        eventually("queue closed", || {
+            matches!(rx.try_recv(), Err(mpsc::error::TryRecvError::Disconnected))
+        });
+        eventually("player removed", || r.handle.player_count() == 0);
+        let before = r.handle.ticks_completed();
+        eventually("still ticking", || r.handle.ticks_completed() > before + 5);
+        r.handle.shutdown();
+    }
+
+    #[test]
+    fn shutdown_joins_and_notifies() {
+        let r = rig();
+        let (_conn, mut rx) = connect(&r, 1, 64);
+        eventually("joined", || r.handle.player_count() == 1);
+        r.handle.shutdown();
+        let mut saw = false;
+        while let Ok(m) = rx.try_recv() {
+            saw |= matches!(
+                m,
+                ServerMessage::Disconnect {
+                    reason: shared::protocol::DisconnectReason::ServerShutdown
+                }
+            );
+        }
+        assert!(saw, "connection was told about the shutdown");
+    }
+
+    #[test]
+    fn messages_from_unknown_connections_are_ignored() {
+        let r = rig();
+        r.events
+            .blocking_send(NetEvent::Message {
+                conn: ConnId(77),
+                msg: ClientMessage::WalkTo {
+                    x: 1,
+                    y: 1,
+                    run: false,
+                },
+            })
+            .unwrap();
+        eventually("some ticks", || r.handle.ticks_completed() >= 5);
+        assert_eq!(r.handle.player_count(), 0);
+        r.handle.shutdown();
+    }
+}

@@ -15,8 +15,20 @@ are ordered (`BTreeMap`), and there is no wall clock and no RNG in the world yet
 | 7 | Persistence flush scheduling | planned | |
 | 8 | Outbound sync | **implemented** | `Sync { tick, moves }` to every connected player when anything moved. Interest filtering arrives with step 4 |
 
-`World::tick(inputs) -> Vec<Outbound>` is pure and synchronous. The tick thread (`server/src/tick.rs`, planned in
-`docs/plans/2026-12-06-server-tick-loop.md`) feeds it the drained network events and routes the result.
+`World::tick(inputs) -> Vec<Outbound>` is pure and synchronous. The tick thread (`server/src/tick.rs`, `TickRunner`) owns
+the world and paces it:
+
+- Fixed schedule (`Schedule`): slots are multiples of the interval, so there is no drift. A tick that finishes after the
+  next slot is logged (`warn`, "overran its slot") and the schedule resets to now; missed ticks are **not** run back to
+  back.
+- Before each tick the runner drains up to `MAX_EVENTS_PER_TICK` (8192) `NetEvent`s with `try_recv`; that list, in
+  arrival order, is the input queue. Connections it dropped last tick are added as `Leave`s first.
+- After the tick it routes `Outbound`s with `try_send`. A full or closed per-connection queue drops that connection
+  (removing the sender closes the writer task, which closes the socket); the world gets a `Leave` next tick.
+- Timing: every tick logs `drain_us`, `world_us`, `route_us`, `total_us` and the player count at `debug`; `warn` over
+  the soft budget (50 ms), `error` over the hard one (600 ms).
+- Shutdown (`TickHandle::shutdown`, or dropping the handle) stops after the current tick; every live connection gets
+  `Disconnect { ServerShutdown }`.
 
 `World::digest()` hashes the whole simulation state (FNV-1a) so tests can assert that two runs with the same inputs
 end in the same state.
