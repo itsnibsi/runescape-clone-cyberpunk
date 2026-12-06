@@ -1,0 +1,67 @@
+extends Node
+## Headless check of the dev world scene, run with `-- --quit-after-world-smoke --server=<path>`.
+## Drives the real click path (screen position -> ray -> tile -> intent), the destination flag, the sky-click guard
+## and entity views for a second player joining and leaving. Prints `WORLD_OK` or `WORLD_FAIL:<reason>`.
+
+const TIMEOUT_MS := 10000
+
+func run(_args: PackedStringArray) -> void:
+	var world: Node3D = load("res://scripts/world_view.gd").new()
+	add_child(world)
+	var conn: Node = world.conn
+	if not await _until(func() -> bool: return conn.own_id() >= 0 and world.views.has(conn.own_id())):
+		return _fail("no own entity view (%s)" % conn.last_error())
+
+	var own: int = conn.own_id()
+	var size: Vector2 = world.get_viewport().get_visible_rect().size
+	var own_tile := _tile(conn.entity_position(own))
+	var centre = world.tile_at_screen(size / 2.0)
+	if centre != own_tile:
+		return _fail("screen centre is %s, player stands on %s" % [centre, own_tile])
+
+	world.rig.set_angles(0.0, deg_to_rad(20.0))
+	if world.tile_at_screen(Vector2(size.x / 2.0, 0.0)) != null:
+		return _fail("a ray into the sky hit the ground")
+	if world.click_at(Vector2(size.x / 2.0, 0.0)):
+		return _fail("clicking the sky sent a walk intent")
+	world.rig.set_angles(0.0, deg_to_rad(52.0))
+
+	var target := own_tile + Vector2i(3, 0)
+	var screen: Vector2 = world.rig.camera.unproject_position(Vector3(target.x + 0.5, 0.0, target.y + 0.5))
+	if not world.click_at(screen):
+		return _fail("clicking tile %s did not send an intent" % target)
+	if not world.has_destination or world.destination != target:
+		return _fail("destination flag not set to %s" % target)
+	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == target and not world.has_destination):
+		return _fail("never arrived at %s (at %s, flag %s)" % [target, conn.entity_position(own), world.has_destination])
+
+	var peer: Node = ClassDB.instantiate("GameConnection")
+	add_child(peer)
+	if not peer.connect_to("127.0.0.1", conn.server_port()):
+		return _fail("peer could not connect: " + peer.last_error())
+	if not await _until(func() -> bool:
+		peer.poll_events()
+		return world.views.size() == 2):
+		return _fail("no view for the second player (views: %d)" % world.views.size())
+	peer.shutdown()
+	if not await _until(func() -> bool: return world.views.size() == 1):
+		return _fail("the second player's view was not removed")
+
+	print("WORLD_OK")
+	world.conn.shutdown()
+	get_tree().quit(0)
+
+func _tile(p: Vector2) -> Vector2i:
+	return Vector2i(floori(p.x), floori(p.y))
+
+func _until(cond: Callable) -> bool:
+	var deadline := Time.get_ticks_msec() + TIMEOUT_MS
+	while Time.get_ticks_msec() < deadline:
+		if cond.call():
+			return true
+		await get_tree().process_frame
+	return false
+
+func _fail(reason: String) -> void:
+	print("WORLD_FAIL:", reason)
+	get_tree().quit(1)

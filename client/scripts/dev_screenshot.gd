@@ -1,0 +1,34 @@
+extends Node
+## Dev tool, not a test: `godot --path client -- --screenshot=<file.png> --server=<path>` (windowed, not headless).
+## Joins a second player who walks nearby, clicks a destination for the first, and saves what the camera sees.
+
+func run(args: PackedStringArray) -> void:
+	var out_path := ""
+	for a in args:
+		if a.begins_with("--screenshot="):
+			out_path = a.substr("--screenshot=".length())
+	var world: Node3D = load("res://scripts/world_view.gd").new()
+	add_child(world)
+	var conn: Node = world.conn
+	while conn.own_id() < 0 or not world.views.has(conn.own_id()):
+		await get_tree().process_frame
+	var peer: Node = ClassDB.instantiate("GameConnection")
+	add_child(peer)
+	peer.connect_to("127.0.0.1", conn.server_port())
+	while peer.own_id() < 0:
+		peer.poll_events()
+		await get_tree().process_frame
+	var here: Vector2 = conn.entity_position(conn.own_id())
+	peer.walk_to(floori(here.x) + 5, floori(here.y) - 3, false)
+	var size: Vector2 = world.get_viewport().get_visible_rect().size
+	world.click_at(Vector2(size.x * 0.62, size.y * 0.30))
+	var until := Time.get_ticks_msec() + 1800
+	while Time.get_ticks_msec() < until:
+		peer.poll_events()
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	print("SHOT:", out_path, " ", image.save_png(out_path), " ", image.get_size())
+	peer.shutdown()
+	conn.shutdown()
+	get_tree().quit(0)

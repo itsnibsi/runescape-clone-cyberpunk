@@ -24,6 +24,7 @@ pub struct GameConnection {
     base: Base<Node>,
     server: Option<LocalServer>,
     session: Option<Session>,
+    addr: Option<SocketAddr>,
     table: EntityTable,
     last_error: String,
     welcomed: bool,
@@ -37,6 +38,7 @@ impl INode for GameConnection {
             base,
             server: None,
             session: None,
+            addr: None,
             table: EntityTable::new(),
             last_error: String::new(),
             welcomed: false,
@@ -227,6 +229,12 @@ impl GameConnection {
         self.session.is_some() && !self.disconnected
     }
 
+    /// Port of the server we are connected to (so a second client can join the same server), or -1.
+    #[func]
+    fn server_port(&self) -> i64 {
+        self.addr.map_or(-1, |a| i64::from(a.port()))
+    }
+
     /// Why the last `start_local` / `connect_to` failed, or an empty string.
     #[func]
     fn last_error(&self) -> GString {
@@ -245,6 +253,7 @@ impl GameConnection {
         match Session::connect(addr, "godot-client") {
             Ok(session) => {
                 self.session = Some(session);
+                self.addr = Some(addr);
                 self.table = EntityTable::new();
                 self.welcomed = false;
                 self.disconnected = false;
@@ -259,6 +268,7 @@ impl GameConnection {
     }
 
     fn shutdown_inner(&mut self) {
+        self.addr = None;
         self.session = None; // closes the socket first, so the server sees a normal disconnect
         self.server = None; // then asks the child to exit (and kills it after the grace period)
         self.welcomed = false;
