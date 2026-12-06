@@ -14,3 +14,18 @@ Code: `shared/src/{coords,collision,pathfinding}.rs`.
   path.
 - **Speed:** walk = 1 tile/tick, run = 2 (`advance`). Run energy and weight are not modelled yet.
 - **Limits:** entities are 1x1; no entity-vs-entity blocking, doors or dynamic collision, line of sight.
+- **Performance** (`cargo run --release -p shared --example path_bench`, 1000 iterations each, median per search):
+
+  | Case | Before | After |
+  |---|---|---|
+  | open ground, target 60 tiles away | 3.84 ms | 0.77 ms |
+  | open ground, target 60 diagonal-ish | 3.89 ms | 0.75 ms |
+  | open ground, target outside window | 4.40 ms | 0.78 ms |
+  | sealed pocket target (explores the full window) | 4.49 ms | 0.82 ms |
+
+  The speed-up comes from `CollisionMap::window`, which copies the 128x128 search window's flags once (row spans per
+  map square) into a `FlagWindow`; the BFS then never touches the hash map. A cache inside `CollisionMap::get` was
+  rejected: `get(&self)` would need interior mutability and the map would stop being `Sync`. What remains is the BFS
+  itself (about 16k tiles, mostly diagonal-rule lookups). The server runs at most one search per player per tick, so
+  roughly 60 worst-case searches fit the 50 ms soft tick budget; fine for the slice. Revisit (smaller window for
+  short targets, early exit, jump-point search) before concurrent players reach the tens.

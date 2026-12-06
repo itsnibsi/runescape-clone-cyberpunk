@@ -98,55 +98,125 @@ impl CollisionMap {
     /// Diagonals follow RS rules: both orthogonal routes around the corner must be open and no corner wall may sit
     /// on either tile, so entities never cut corners.
     pub fn can_step(&self, from: TileCoord, dir: Direction) -> bool {
-        use Direction::*;
-        match dir {
-            N | E | S | W => self.can_step_orthogonal(from, dir),
-            NE => {
-                self.can_step_diagonal(from, N, E, CollisionFlags::WALL_NE, CollisionFlags::WALL_SW)
-            }
-            SE => {
-                self.can_step_diagonal(from, S, E, CollisionFlags::WALL_SE, CollisionFlags::WALL_NW)
-            }
-            SW => {
-                self.can_step_diagonal(from, S, W, CollisionFlags::WALL_SW, CollisionFlags::WALL_NE)
-            }
-            NW => {
-                self.can_step_diagonal(from, N, W, CollisionFlags::WALL_NW, CollisionFlags::WALL_SE)
+        step_legal(self, from, dir)
+    }
+
+    /// Copy the flags of the `size` x `size` tiles whose south-west corner is `origin` into a [`FlagWindow`].
+    ///
+    /// Copies whole row spans per map square instead of probing tile by tile, so one search pays a handful of
+    /// hash lookups instead of one per neighbour test.
+    pub fn window(&self, origin: TileCoord, size: i32) -> FlagWindow {
+        let n = MAP_SQUARE_TILES as i32;
+        let mut flags = vec![CollisionFlags::BLOCKED; (size * size) as usize];
+        for y in 0..size {
+            let ty = origin.y + y;
+            let mut x = 0;
+            while x < size {
+                let tx = origin.x + x;
+                let span = (n - tx.rem_euclid(n)).min(size - x) as usize;
+                let tile = TileCoord::new(tx, ty, origin.plane);
+                let (sx, sy) = tile.map_square();
+                if let Some(grid) = self.squares.get(&(sx, sy, origin.plane)) {
+                    let src = index(tile);
+                    let dst = (y * size + x) as usize;
+                    flags[dst..dst + span].copy_from_slice(&grid[src..src + span]);
+                }
+                x += span as i32;
             }
         }
+        FlagWindow {
+            origin,
+            size,
+            flags,
+        }
+    }
+}
+
+/// A snapshot of a square region of [`CollisionMap`] flags for fast repeated lookups. Tiles outside the region
+/// read as [`CollisionFlags::BLOCKED`].
+pub struct FlagWindow {
+    origin: TileCoord,
+    size: i32,
+    flags: Vec<CollisionFlags>,
+}
+
+impl FlagWindow {
+    pub fn get(&self, t: TileCoord) -> CollisionFlags {
+        let (dx, dy) = (t.x - self.origin.x, t.y - self.origin.y);
+        if t.plane != self.origin.plane
+            || !(0..self.size).contains(&dx)
+            || !(0..self.size).contains(&dy)
+        {
+            return CollisionFlags::BLOCKED;
+        }
+        self.flags[(dy * self.size + dx) as usize]
     }
 
-    fn can_step_orthogonal(&self, from: TileCoord, dir: Direction) -> bool {
-        let (leave, enter) = match dir {
-            Direction::N => (CollisionFlags::WALL_N, CollisionFlags::WALL_S),
-            Direction::E => (CollisionFlags::WALL_E, CollisionFlags::WALL_W),
-            Direction::S => (CollisionFlags::WALL_S, CollisionFlags::WALL_N),
-            Direction::W => (CollisionFlags::WALL_W, CollisionFlags::WALL_E),
-            _ => unreachable!("orthogonal only"),
-        };
-        let to = self.get(from.offset(dir));
-        !to.contains(CollisionFlags::BLOCKED)
-            && !to.contains(CollisionFlags::WATER)
-            && !to.contains(enter)
-            && !self.get(from).contains(leave)
+    /// Same rules as [`CollisionMap::can_step`], evaluated on the snapshot.
+    pub fn can_step(&self, from: TileCoord, dir: Direction) -> bool {
+        step_legal(self, from, dir)
     }
+}
 
-    fn can_step_diagonal(
-        &self,
-        from: TileCoord,
-        v: Direction,
-        h: Direction,
-        corner_out: CollisionFlags,
-        corner_in: CollisionFlags,
-    ) -> bool {
-        let to = from.offset(v).offset(h);
-        !self.get(from).contains(corner_out)
-            && !self.get(to).contains(corner_in)
-            && self.can_step_orthogonal(from, v)
-            && self.can_step_orthogonal(from.offset(v), h)
-            && self.can_step_orthogonal(from, h)
-            && self.can_step_orthogonal(from.offset(h), v)
+/// Tile flag lookup shared by [`CollisionMap`] and [`FlagWindow`] so both use one set of step rules.
+trait FlagSource {
+    fn flags_at(&self, t: TileCoord) -> CollisionFlags;
+}
+
+impl FlagSource for CollisionMap {
+    fn flags_at(&self, t: TileCoord) -> CollisionFlags {
+        self.get(t)
     }
+}
+
+impl FlagSource for FlagWindow {
+    fn flags_at(&self, t: TileCoord) -> CollisionFlags {
+        self.get(t)
+    }
+}
+
+fn step_legal(src: &impl FlagSource, from: TileCoord, dir: Direction) -> bool {
+    use CollisionFlags as F;
+    use Direction::*;
+    match dir {
+        N | E | S | W => step_orthogonal(src, from, dir),
+        NE => step_diagonal(src, from, N, E, F::WALL_NE, F::WALL_SW),
+        SE => step_diagonal(src, from, S, E, F::WALL_SE, F::WALL_NW),
+        SW => step_diagonal(src, from, S, W, F::WALL_SW, F::WALL_NE),
+        NW => step_diagonal(src, from, N, W, F::WALL_NW, F::WALL_SE),
+    }
+}
+
+fn step_orthogonal(src: &impl FlagSource, from: TileCoord, dir: Direction) -> bool {
+    let (leave, enter) = match dir {
+        Direction::N => (CollisionFlags::WALL_N, CollisionFlags::WALL_S),
+        Direction::E => (CollisionFlags::WALL_E, CollisionFlags::WALL_W),
+        Direction::S => (CollisionFlags::WALL_S, CollisionFlags::WALL_N),
+        Direction::W => (CollisionFlags::WALL_W, CollisionFlags::WALL_E),
+        _ => unreachable!("orthogonal only"),
+    };
+    let to = src.flags_at(from.offset(dir));
+    !to.contains(CollisionFlags::BLOCKED)
+        && !to.contains(CollisionFlags::WATER)
+        && !to.contains(enter)
+        && !src.flags_at(from).contains(leave)
+}
+
+fn step_diagonal(
+    src: &impl FlagSource,
+    from: TileCoord,
+    v: Direction,
+    h: Direction,
+    corner_out: CollisionFlags,
+    corner_in: CollisionFlags,
+) -> bool {
+    let to = from.offset(v).offset(h);
+    !src.flags_at(from).contains(corner_out)
+        && !src.flags_at(to).contains(corner_in)
+        && step_orthogonal(src, from, v)
+        && step_orthogonal(src, from.offset(v), h)
+        && step_orthogonal(src, from, h)
+        && step_orthogonal(src, from.offset(h), v)
 }
 
 const SQUARE_AREA: usize = (MAP_SQUARE_TILES * MAP_SQUARE_TILES) as usize;
@@ -180,6 +250,40 @@ mod tests {
         for d in Direction::ALL {
             assert!(m.can_step(ORIGIN, d), "{d:?}");
         }
+    }
+
+    #[test]
+    fn window_matches_get_and_can_step_across_square_borders() {
+        let mut m = open_map();
+        m.set(TileCoord::new(63, 5, 0), F::BLOCKED | F::WALL_N);
+        m.set(TileCoord::new(64, 5, 0), F::WALL_W);
+        m.set(TileCoord::new(-1, 7, 0), F::WATER);
+        m.set(TileCoord::new(0, 8, 0), F::WALL_SE);
+        // Spans three squares in x and two in y, partly beyond the loaded area.
+        let origin = TileCoord::new(-70, -3, 0);
+        let w = m.window(origin, 150);
+        for y in -6..20 {
+            for x in -75..140 {
+                let t = TileCoord::new(x, y, 0);
+                let inside =
+                    (0..150).contains(&(x - origin.x)) && (0..150).contains(&(y - origin.y));
+                let expect = if inside { m.get(t) } else { F::BLOCKED };
+                assert_eq!(w.get(t), expect, "{x},{y}");
+                if inside {
+                    for d in Direction::ALL {
+                        // The search only steps to tiles inside its window, so compare only those.
+                        let to = t.offset(d);
+                        if !(0..150).contains(&(to.x - origin.x))
+                            || !(0..150).contains(&(to.y - origin.y))
+                        {
+                            continue;
+                        }
+                        assert_eq!(w.can_step(t, d), m.can_step(t, d), "{x},{y} {d:?}");
+                    }
+                }
+            }
+        }
+        assert_eq!(w.get(TileCoord::new(10, 10, 1)), F::BLOCKED, "other plane");
     }
 
     #[test]

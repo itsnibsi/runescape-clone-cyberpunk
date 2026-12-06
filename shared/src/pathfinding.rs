@@ -32,6 +32,7 @@ pub fn find_path(map: &CollisionMap, from: TileCoord, to: TileCoord) -> PathResu
     }
     let half = SEARCH_SIZE / 2;
     let (ox, oy) = (from.x - half, from.y - half);
+    let window = map.window(TileCoord::new(ox, oy, from.plane), SEARCH_SIZE);
     let width = SEARCH_SIZE as usize;
     let index_of = |c: TileCoord| -> Option<usize> {
         let (dx, dy) = (c.x - ox, c.y - oy);
@@ -60,7 +61,7 @@ pub fn find_path(map: &CollisionMap, from: TileCoord, to: TileCoord) -> PathResu
             let Some(next) = index_of(next_tile) else {
                 continue;
             };
-            if parent[next] != usize::MAX || !map.can_step(cur_tile, dir) {
+            if parent[next] != usize::MAX || !window.can_step(cur_tile, dir) {
                 continue;
             }
             parent[next] = cur;
