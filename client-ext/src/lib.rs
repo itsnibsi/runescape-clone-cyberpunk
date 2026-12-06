@@ -1,3 +1,4 @@
+mod game_connection;
 pub mod session;
 
 use godot::prelude::*;

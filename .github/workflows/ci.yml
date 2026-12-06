@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build -p client-ext
+      - run: cargo build -p client-ext -p server
       - name: Download Godot (checksum pinned)
         run: |
           case "$RUNNER_OS" in
@@ -72,3 +72,10 @@ jobs:
         run: |
           "$GODOT_BIN" --headless --path client -- --quit-after-smoke 2>&1 | tee smoke.log
           grep -q "EXT_OK:" smoke.log
+      - name: Net smoke test (client starts the server, joins and walks)
+        # Godot runs with the project folder as its working directory, so the server path is relative to `client/`.
+        run: |
+          server=../target/debug/server
+          if [ "$RUNNER_OS" = "Windows" ]; then server="$server.exe"; fi
+          "$GODOT_BIN" --headless --path client -- --quit-after-net-smoke --server="$server" 2>&1 | tee net-smoke.log
+          grep -q "NET_OK:" net-smoke.log

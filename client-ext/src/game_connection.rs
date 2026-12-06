@@ -1,0 +1,275 @@
+//! Godot-facing wrapper around the pure client session. Thin on purpose: all logic lives in `session`.
+//!
+//! GDScript drives it explicitly: call [`GameConnection::poll_events`] every frame and handle the returned
+//! dictionaries, then ask [`GameConnection::entity_position`] where to draw things. There are no signals: a signal
+//! handler that called back into this node (say `walk_to` from a `welcomed` handler) would hit gdext's borrow check.
+//!
+//! Positions are tile indices; the renderer adds 0.5 to centre on the tile.
+
+use crate::session::entities::EntityTable;
+use crate::session::launcher::LocalServer;
+use crate::session::{ClientEvent, DisconnectCause, Session};
+use godot::prelude::*;
+use shared::coords::TileCoord;
+use std::net::{SocketAddr, ToSocketAddrs};
+use std::path::Path;
+use std::time::{Duration, Instant};
+
+/// How long to wait for a freshly started local server to report its port.
+const SERVER_START_TIMEOUT: Duration = Duration::from_secs(10);
+
+#[derive(GodotClass)]
+#[class(base = Node)]
+pub struct GameConnection {
+    base: Base<Node>,
+    server: Option<LocalServer>,
+    session: Option<Session>,
+    table: EntityTable,
+    last_error: String,
+    welcomed: bool,
+    disconnected: bool,
+}
+
+#[godot_api]
+impl INode for GameConnection {
+    fn init(base: Base<Node>) -> Self {
+        Self {
+            base,
+            server: None,
+            session: None,
+            table: EntityTable::new(),
+            last_error: String::new(),
+            welcomed: false,
+            disconnected: false,
+        }
+    }
+
+    fn exit_tree(&mut self) {
+        self.shutdown_inner();
+    }
+}
+
+#[godot_api]
+impl GameConnection {
+    /// Start the server binary at `server_path` as a child process and connect to it. Returns `false` and sets
+    /// `last_error()` on failure.
+    #[func]
+    fn start_local(&mut self, server_path: GString) -> bool {
+        if self.session.is_some() || self.server.is_some() {
+            godot_warn!("GameConnection.start_local: already started");
+            return false;
+        }
+        let path = server_path.to_string();
+        match LocalServer::start(Path::new(&path), SERVER_START_TIMEOUT) {
+            Ok(server) => {
+                let addr = server.addr();
+                self.server = Some(server);
+                if self.open_session(addr) {
+                    true
+                } else {
+                    self.server = None; // stops the child we just started
+                    false
+                }
+            }
+            Err(e) => {
+                self.last_error = format!("could not start the server: {e}");
+                false
+            }
+        }
+    }
+
+    /// Connect to an already running server.
+    #[func]
+    fn connect_to(&mut self, host: GString, port: i64) -> bool {
+        if self.session.is_some() {
+            godot_warn!("GameConnection.connect_to: already connected");
+            return false;
+        }
+        let Ok(port) = u16::try_from(port) else {
+            self.last_error = format!("invalid port {port}");
+            return false;
+        };
+        let host = host.to_string();
+        match (host.as_str(), port)
+            .to_socket_addrs()
+            .map(|mut a| a.next())
+        {
+            Ok(Some(addr)) => self.open_session(addr),
+            Ok(None) => {
+                self.last_error = format!("no address for {host}");
+                false
+            }
+            Err(e) => {
+                self.last_error = format!("cannot resolve {host}: {e}");
+                false
+            }
+        }
+    }
+
+    /// Ask the server to walk (or run) to a tile. Ignored, with a warning, until the server has welcomed us.
+    #[func]
+    fn walk_to(&mut self, x: i64, y: i64, run: bool) {
+        let (Ok(x), Ok(y)) = (i32::try_from(x), i32::try_from(y)) else {
+            godot_warn!("GameConnection.walk_to: coordinates out of range");
+            return;
+        };
+        match &mut self.session {
+            Some(session) if self.welcomed && !self.disconnected => {
+                session.walk_to(TileCoord::new(x, y, 0), run);
+            }
+            _ => godot_warn!("GameConnection.walk_to: not connected yet"),
+        }
+    }
+
+    /// Everything that happened since the last call, in order, as dictionaries with a `type` key:
+    /// `welcomed` (`player_id`, `tick`, `x`, `y`, `plane`), `entered` (`id`, `x`, `y`), `left` (`id`),
+    /// `moved` (`id`, `x`, `y` = the tile it ends on this tick, `steps`, `run`) and `disconnected` (`reason`).
+    /// Never blocks.
+    #[func]
+    fn poll_events(&mut self) -> Array<VarDictionary> {
+        let mut out = Array::new();
+        let Some(session) = self.session.as_mut() else {
+            return out;
+        };
+        let now = Instant::now();
+        for event in session.poll() {
+            self.table.apply(&event, now);
+            match event {
+                ClientEvent::Welcome {
+                    player_id,
+                    tick,
+                    position,
+                } => {
+                    self.welcomed = true;
+                    out.push(&vdict! {
+                        "type" => "welcomed",
+                        "player_id" => player_id as i64,
+                        "tick" => tick as i64,
+                        "x" => position.x as i64,
+                        "y" => position.y as i64,
+                        "plane" => position.plane as i64,
+                    });
+                }
+                ClientEvent::Entered { entities, .. } => {
+                    for e in entities {
+                        out.push(&vdict! {
+                            "type" => "entered",
+                            "id" => e.id as i64,
+                            "x" => e.position.x as i64,
+                            "y" => e.position.y as i64,
+                        });
+                    }
+                }
+                ClientEvent::Left { ids, .. } => {
+                    for id in ids {
+                        out.push(&vdict! { "type" => "left", "id" => id as i64 });
+                    }
+                }
+                ClientEvent::Moved { moves, .. } => {
+                    for m in moves {
+                        let Some(last) = m.steps.last() else { continue };
+                        out.push(&vdict! {
+                            "type" => "moved",
+                            "id" => m.id as i64,
+                            "x" => last.x as i64,
+                            "y" => last.y as i64,
+                            "steps" => m.steps.len() as i64,
+                            "run" => m.run,
+                        });
+                    }
+                }
+                ClientEvent::Disconnected(cause) => {
+                    self.disconnected = true;
+                    out.push(&vdict! {
+                        "type" => "disconnected",
+                        "reason" => describe(&cause),
+                    });
+                }
+            }
+        }
+        out
+    }
+
+    /// Where to draw entity `id` right now, in tile indices (interpolated between server ticks).
+    /// `Vector2.ZERO` for unknown entities; check `has_entity` first.
+    #[func]
+    fn entity_position(&self, id: i64) -> Vector2 {
+        u32::try_from(id)
+            .ok()
+            .and_then(|id| self.table.position_at(id, Instant::now()))
+            .map_or(Vector2::ZERO, |(x, y)| Vector2::new(x, y))
+    }
+
+    #[func]
+    fn has_entity(&self, id: i64) -> bool {
+        u32::try_from(id).is_ok_and(|id| self.table.tile_of(id).is_some())
+    }
+
+    #[func]
+    fn entity_ids(&self) -> PackedInt32Array {
+        self.table.ids().into_iter().map(|id| id as i32).collect()
+    }
+
+    /// The player's own entity id, or -1 before the server has welcomed us.
+    #[func]
+    fn own_id(&self) -> i64 {
+        self.table.own_id().map_or(-1, i64::from)
+    }
+
+    /// Newest server tick seen.
+    #[func]
+    fn tick(&self) -> i64 {
+        self.table.tick() as i64
+    }
+
+    #[func]
+    fn is_connected_to_server(&self) -> bool {
+        self.session.is_some() && !self.disconnected
+    }
+
+    /// Why the last `start_local` / `connect_to` failed, or an empty string.
+    #[func]
+    fn last_error(&self) -> GString {
+        GString::from(self.last_error.as_str())
+    }
+
+    /// Disconnect and stop the local server (if we started one). Safe to call repeatedly.
+    #[func]
+    fn shutdown(&mut self) {
+        self.shutdown_inner();
+    }
+}
+
+impl GameConnection {
+    fn open_session(&mut self, addr: SocketAddr) -> bool {
+        match Session::connect(addr, "godot-client") {
+            Ok(session) => {
+                self.session = Some(session);
+                self.table = EntityTable::new();
+                self.welcomed = false;
+                self.disconnected = false;
+                self.last_error.clear();
+                true
+            }
+            Err(e) => {
+                self.last_error = e.to_string();
+                false
+            }
+        }
+    }
+
+    fn shutdown_inner(&mut self) {
+        self.session = None; // closes the socket first, so the server sees a normal disconnect
+        self.server = None; // then asks the child to exit (and kills it after the grace period)
+        self.welcomed = false;
+    }
+}
+
+fn describe(cause: &DisconnectCause) -> String {
+    match cause {
+        DisconnectCause::Server(reason) => format!("the server closed the connection ({reason:?})"),
+        DisconnectCause::Closed => "the connection was closed".to_owned(),
+        DisconnectCause::Io(e) => format!("network error: {e}"),
+        DisconnectCause::Protocol(e) => format!("protocol error: {e}"),
+    }
+}
