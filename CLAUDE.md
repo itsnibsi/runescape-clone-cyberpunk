@@ -387,8 +387,11 @@ One small, hand-built area in the **rust-belt starting region**: a rail-junction
 river or canal, and the edge of a forest. Definition of done:
 
 - [ ] Client launches, starts the local server, and logs into a character (simple local account).
+      _Done so far: launches, starts the local server and joins (steps 3-4). Missing: accounts and characters._
 - [ ] Point-and-click movement with pathfinding, walk and run, camera controls, minimap.
+      _Done so far: all but the minimap (and run energy)._
 - [ ] Right-click menus, examine, cursor and hover feedback, the 600 ms tick feel with smooth interpolation.
+      _Done so far: tick interpolation and tile hover/destination flag. Missing: menus, examine, cursors._
 - [ ] RS3-style movable, lockable windows: inventory, equipment (gear + implant tabs), skills, quest
       journal, ability book, 1 ability bar, chat/game messages, minimap and orbs, with saved layout.
 - [ ] Bank (with tabs) and a shop.
@@ -446,8 +449,8 @@ contradictions or risks you see in this document. Wait for approval.
 _One line per system: what it does, where it lives, design doc._
 - `shared`: constants, branding, XP curve (`xp`), tile coords (`coords`), collision flags (`collision`), BFS pathfinding (`pathfinding`), protocol skeleton (`protocol`). `shared/`; docs: `docs/design/pathfinding.md`, `docs/tech/protocol.md`.
 - `server`: headless server; SQLite migrations (`server/src/db.rs`), Luau sandbox spike (`server/src/script.rs`).
-- `server::world`: deterministic tick state machine (`World::tick`), player walking; `server::tick`: paced tick thread, `NetEvent` handoff, budget warnings; `server::net`: TCP listener, handshake, per-connection tasks (ADR 0004); `server::harness::TestWorld` steps ticks in tests. Docs: `docs/tech/tick-order.md`.
-- `client-ext`: Rust GDExtension; smoke node `Hello`. `client-ext::session` is the pure-Rust client: `Session` (TCP handshake, reader thread, `ClientEvent`s), `EntityTable` (tick interpolation), `LocalServer` (spawns the server child). `client/` is the Godot project.
+- `server::world`: deterministic tick state machine (`World::tick`), player walking; `server::tick`: paced tick thread, `NetEvent` handoff, budget warnings; `server::net`: TCP listener, handshake, per-connection tasks (ADR 0004); `server::world::interest`: per-recipient visibility (radius 15, hysteresis 1); `server::harness::TestWorld` steps ticks in tests. Docs: `docs/tech/tick-order.md`.
+- `client-ext`: Rust GDExtension; smoke node `Hello`. `client-ext::session` is the pure-Rust client: `Session` (TCP handshake, reader thread, `ClientEvent`s), `EntityTable` (tick interpolation), `LocalServer` (spawns the server child). `GameConnection` is the polled Godot node over it (ADR 0005). `client/` is the Godot project: `client/scripts/world_view.gd` is the dev world scene (grid ground, orbit camera, click-to-walk, entity views).
 - Versions: `docs/tech/versions.md`. Decisions: `docs/tech/decisions/`.
 
 ## 13. Commands (keep updated)
@@ -455,6 +458,9 @@ _One line per system: what it does, where it lives, design doc._
 - Test all: `cargo test --workspace`; lint: `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings`
 - Build extension: `cargo build -p client-ext`
 - Godot smoke test (also the `godot-smoke` CI job): `D:\Tools\Godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe --headless --path client -- --quit-after-smoke`
+- Godot net and world smoke tests (CI too; build first with `cargo build -p client-ext -p server`; the server path is relative to `client/`): `... --headless --path client -- --quit-after-net-smoke --server=../target/debug/server.exe` prints `NET_OK:...`, and `-- --quit-after-world-smoke --server=...` prints `WORLD_OK`. Both fail within 60 s instead of hanging.
+- Play the dev view: `cargo build -p server -p client-ext`, then open `client/` in Godot and press F5 (left click walks, `R` toggles run, middle-drag or arrows orbit, scroll zooms). The server path defaults to `target/debug/server[.exe]`; override with `-- --server=<path>`. A second instance joins its own server, so for two players in one world run `server` yourself and use `GameConnection.connect_to`.
+- Dev screenshot (windowed, opens a window briefly): `... --path client --resolution 1280x720 -- --screenshot=<file.png> --server=../target/debug/server.exe`
 - Run server: `cargo run -p server -- --port 0 [--exit-on-stdin-close]` (the flag shuts the server down when stdin closes, which is how a client-spawned child dies with its parent; prints `LISTENING 127.0.0.1:<port>` on stdout; `RUST_LOG=debug` shows per-tick timing on stderr)
 - content-check, map export, icon render: not implemented yet.
 

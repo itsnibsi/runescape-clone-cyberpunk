@@ -3,8 +3,14 @@
 - Pathfinding performance beyond the slice: worst-case search is ~0.8 ms (see `docs/design/pathfinding.md`). Revisit
   with a smaller window for short targets, early exit or jump-point search before tens of concurrent players.
 - Entities larger than 1x1, entity blocking, doors and other dynamic collision, projectile line of sight.
-- Investigate why `godot --headless --import` segfaults (exit 139) on Windows with Godot 4.7.2 (the extension still
-  loads afterwards; CI tolerates the exit code).
+- `godot --headless --import` segfaulted (exit 139) on Windows with Godot 4.7.2 earlier; it exited 0 during step 4, so
+  it may be intermittent. CI still tolerates a non-zero exit. Investigate only if it gets in the way.
 - Network hardening: connection cap and per-IP limits, rate limiting beyond the 8-intents-per-tick cap.
 - Tick input record/replay file for deterministic replay of a whole session.
 - Interest management with a chunk grid (8x8) instead of the O(players^2) scan, once player counts grow.
+- Real character kit, terrain and props for the client (the dev view uses procedural capsules and a grid shader); arrives with
+  the map exporter and asset pipeline.
+- Client reconnect after a dropped connection; connecting to a remote server (the node already has `connect_to`).
+- Compass control (click to face north), camera zoom/orbit speed settings and rebindable keys (CLAUDE.md §5.1).
+- Per-stage tick timing inside the world (the runner currently times drain, world and route only).
+- Visibility messages could batch with `Sync` once interest filtering is chunk-based.

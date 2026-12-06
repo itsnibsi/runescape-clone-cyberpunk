@@ -1,6 +1,6 @@
 # Client connection, entity rendering and interest management Implementation Plan (M1 step 4)
 
-Status: **approved 2026-12-06** (open questions answered by "go" with the recommended defaults)
+Status: **complete 2026-12-06** (open questions answered by "go" with the recommended defaults)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax.
@@ -238,3 +238,15 @@ character models and art; minimap, windows/UI chrome, right-click menus and exam
 5. **Finding the server binary.** `--server=<path>` user arg, defaulting to `<repo>/target/debug/server[.exe]`. Packaging and
    release paths come later. OK?
 6. **CI cost.** The Godot smoke job now also builds the server on every OS (extra build time, mostly cached). Fine?
+
+## Outcome (what differed from this plan)
+- `GameConnection` is **polled** (`poll_events()` returns dictionaries), not signal-driven: gdext panics on re-entrant borrows
+  from signal handlers. ADR 0005.
+- `ClientEvent::Entered` and `Left` carry the tick (needed to reject stale moves for an entering entity); `Session::connect_with`
+  and `ConnectOptions` exist so tests can set timeouts and the announced protocol version.
+- The launcher tests re-run the test binary as a fake server instead of using the real binary; the real binary is covered by the
+  server crate's stdin-close tests and the Godot smoke tests.
+- The peer-joins check moved from the net smoke test into a separate world smoke test that exercises the real scene
+  (`--quit-after-world-smoke`). Smoke modes got a 60 s watchdog.
+- Added `GameConnection.server_port()` and a windowed dev screenshot script (`--screenshot=`), not in the original plan.
+- Not verified by me: interactive feel (camera speeds, hover tracking, run toggle). Needs a person at the keyboard.
