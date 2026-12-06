@@ -1,0 +1,377 @@
+//! BFS pathfinding with RS semantics.
+//!
+//! Walking is 1 tile per tick and running 2. When the target cannot be reached, the path leads to the explored
+//! tile nearest to it. Entities are 1x1 for now.
+
+use crate::collision::CollisionMap;
+use crate::coords::{Direction, TileCoord};
+
+/// Edge length of the square search window centred on the start tile.
+pub const SEARCH_SIZE: i32 = 128;
+
+/// Outcome of [`find_path`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PathResult {
+    /// Tiles to walk through in order, excluding the start tile.
+    pub steps: Vec<TileCoord>,
+    /// `true` if the last step is the requested target (or the start already is the target).
+    pub reached: bool,
+}
+
+/// Shortest 8-connected path from `from` to `to` over `map`, or the path to the reachable tile nearest `to`.
+///
+/// Nearest = smallest squared distance to `to`; ties go to the shorter path, then to the tile found first in a
+/// fixed neighbour order, so results are deterministic. A target on another plane yields an empty,
+/// unreached path.
+pub fn find_path(map: &CollisionMap, from: TileCoord, to: TileCoord) -> PathResult {
+    if from.plane != to.plane {
+        return PathResult {
+            steps: Vec::new(),
+            reached: false,
+        };
+    }
+    let half = SEARCH_SIZE / 2;
+    let (ox, oy) = (from.x - half, from.y - half);
+    let width = SEARCH_SIZE as usize;
+    let index_of = |c: TileCoord| -> Option<usize> {
+        let (dx, dy) = (c.x - ox, c.y - oy);
+        let inside = (0..SEARCH_SIZE).contains(&dx) && (0..SEARCH_SIZE).contains(&dy);
+        inside.then(|| dy as usize * width + dx as usize)
+    };
+    let tile_of =
+        |i: usize| TileCoord::new(ox + (i % width) as i32, oy + (i / width) as i32, from.plane);
+
+    // `parent[i]` is `usize::MAX` for undiscovered tiles and `i` itself for the start tile.
+    let mut parent = vec![usize::MAX; width * width];
+    let mut depth = vec![0u32; width * width];
+    let start = index_of(from).expect("start is the window centre");
+    parent[start] = start;
+    // Discovery order doubles as the BFS queue and the deterministic tie-break order.
+    let mut order = vec![start];
+    let target = index_of(to);
+    let mut head = 0;
+    let mut found = target == Some(start);
+    while !found && head < order.len() {
+        let cur = order[head];
+        head += 1;
+        let cur_tile = tile_of(cur);
+        for dir in NEIGHBOUR_ORDER {
+            let next_tile = cur_tile.offset(dir);
+            let Some(next) = index_of(next_tile) else {
+                continue;
+            };
+            if parent[next] != usize::MAX || !map.can_step(cur_tile, dir) {
+                continue;
+            }
+            parent[next] = cur;
+            depth[next] = depth[cur] + 1;
+            order.push(next);
+            if Some(next) == target {
+                found = true;
+                break;
+            }
+        }
+    }
+
+    let (end, reached) = if found {
+        (target.expect("found implies target"), true)
+    } else {
+        // Nearest explored tile; `<` keeps the earliest-discovered of equal candidates.
+        let mut best = start;
+        let mut best_key = (dist2(from, to), 0);
+        for &i in &order {
+            let key = (dist2(tile_of(i), to), depth[i]);
+            if key < best_key {
+                best = i;
+                best_key = key;
+            }
+        }
+        (best, false)
+    };
+
+    let mut steps = Vec::with_capacity(depth[end] as usize);
+    let mut cur = end;
+    while cur != start {
+        steps.push(tile_of(cur));
+        cur = parent[cur];
+    }
+    steps.reverse();
+    PathResult { steps, reached }
+}
+
+/// Fixed expansion order (W, E, S, N, then diagonals) so equal-length paths resolve identically every time.
+const NEIGHBOUR_ORDER: [Direction; 8] = [
+    Direction::W,
+    Direction::E,
+    Direction::S,
+    Direction::N,
+    Direction::SW,
+    Direction::SE,
+    Direction::NW,
+    Direction::NE,
+];
+
+fn dist2(a: TileCoord, b: TileCoord) -> i64 {
+    let (dx, dy) = ((a.x - b.x) as i64, (a.y - b.y) as i64);
+    dx * dx + dy * dy
+}
+
+/// How many tiles of `path` are consumed this tick: 1 walking, 2 running, never more than remain.
+pub fn advance(path: &[TileCoord], run: bool) -> usize {
+    path.len().min(if run { 2 } else { 1 })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::collision::{CollisionFlags as F, CollisionMap};
+    use rand::rngs::StdRng;
+    use rand::{RngExt, SeedableRng};
+    use std::collections::HashMap;
+
+    fn t(x: i32, y: i32) -> TileCoord {
+        TileCoord::new(x, y, 0)
+    }
+
+    fn open_map() -> CollisionMap {
+        let mut m = CollisionMap::new();
+        for sx in -1..=1 {
+            for sy in -1..=1 {
+                m.load_square(sx, sy, 0);
+            }
+        }
+        m
+    }
+
+    /// Every step is one legal move from the previous tile.
+    fn assert_valid(map: &CollisionMap, from: TileCoord, steps: &[TileCoord]) {
+        let mut cur = from;
+        for &next in steps {
+            let ok = Direction::ALL
+                .iter()
+                .any(|&d| cur.offset(d) == next && map.can_step(cur, d));
+            assert!(ok, "illegal step {cur:?} -> {next:?}");
+            cur = next;
+        }
+    }
+
+    #[test]
+    fn straight_line() {
+        let m = open_map();
+        let r = find_path(&m, t(10, 10), t(15, 10));
+        assert!(r.reached);
+        assert_eq!(r.steps.len(), 5);
+        assert_eq!(r.steps[0], t(11, 10));
+        assert_eq!(*r.steps.last().unwrap(), t(15, 10));
+    }
+
+    #[test]
+    fn diagonal_is_one_step_per_tile() {
+        let m = open_map();
+        let r = find_path(&m, t(10, 10), t(13, 13));
+        assert!(r.reached);
+        assert_eq!(r.steps, vec![t(11, 11), t(12, 12), t(13, 13)]);
+    }
+
+    #[test]
+    fn start_equals_target() {
+        let m = open_map();
+        let r = find_path(&m, t(10, 10), t(10, 10));
+        assert!(r.reached);
+        assert!(r.steps.is_empty());
+    }
+
+    #[test]
+    fn walks_around_a_wall() {
+        let mut m = open_map();
+        for y in 5..=15 {
+            m.set(t(12, y), F::BLOCKED);
+        }
+        let r = find_path(&m, t(10, 10), t(14, 10));
+        assert!(r.reached);
+        assert_valid(&m, t(10, 10), &r.steps);
+        assert!(r.steps.len() > 4);
+        assert!(!r.steps.contains(&t(12, 10)));
+    }
+
+    #[test]
+    fn never_cuts_corners() {
+        let mut m = open_map();
+        m.set(t(11, 10), F::BLOCKED);
+        m.set(t(10, 11), F::BLOCKED);
+        let r = find_path(&m, t(10, 10), t(11, 11));
+        assert!(r.reached);
+        assert!(r.steps.len() > 1);
+        assert_valid(&m, t(10, 10), &r.steps);
+    }
+
+    #[test]
+    fn blocked_target_ends_on_nearest_adjacent_tile() {
+        let mut m = open_map();
+        m.set(t(15, 10), F::BLOCKED);
+        let r = find_path(&m, t(10, 10), t(15, 10));
+        assert!(!r.reached);
+        assert_eq!(r.steps.len(), 4);
+        assert_eq!(*r.steps.last().unwrap(), t(14, 10));
+    }
+
+    #[test]
+    fn enclosed_target_walks_to_closest_reachable_tile() {
+        let mut m = open_map();
+        for i in 19..=23 {
+            for (x, y) in [(i, 19), (i, 23), (19, i), (23, i)] {
+                m.set(t(x, y), F::BLOCKED);
+            }
+        }
+        let r = find_path(&m, t(10, 10), t(21, 21));
+        assert!(!r.reached);
+        assert_valid(&m, t(10, 10), &r.steps);
+        assert_eq!(dist2(*r.steps.last().unwrap(), t(21, 21)), 9);
+    }
+
+    #[test]
+    fn enclosed_start_does_not_move() {
+        let mut m = open_map();
+        for d in Direction::ALL {
+            m.set(t(10, 10).offset(d), F::BLOCKED);
+        }
+        let r = find_path(&m, t(10, 10), t(20, 10));
+        assert!(!r.reached);
+        assert!(r.steps.is_empty());
+    }
+
+    #[test]
+    fn other_plane_is_unreachable() {
+        let m = open_map();
+        let r = find_path(&m, t(10, 10), TileCoord::new(12, 10, 1));
+        assert!(!r.reached);
+        assert!(r.steps.is_empty());
+    }
+
+    #[test]
+    fn target_outside_window_walks_to_window_edge() {
+        let m = open_map();
+        let r = find_path(&m, t(10, 10), t(500, 10));
+        assert!(!r.reached);
+        assert_eq!(*r.steps.last().unwrap(), t(10 + SEARCH_SIZE / 2 - 1, 10));
+    }
+
+    #[test]
+    fn advance_walk_and_run() {
+        let path: Vec<_> = (1..=3).map(|x| t(10 + x, 10)).collect();
+        assert_eq!(advance(&path, false), 1);
+        assert_eq!(advance(&path, true), 2);
+        assert_eq!(advance(&path[..1], true), 1);
+        assert_eq!(advance(&[], true), 0);
+        assert_eq!(advance(&[], false), 0);
+    }
+
+    fn ticks_to_finish(path: &[TileCoord], run: bool) -> u32 {
+        let (mut rest, mut ticks) = (path, 0);
+        while !rest.is_empty() {
+            rest = &rest[advance(rest, run)..];
+            ticks += 1;
+        }
+        ticks
+    }
+
+    #[test]
+    fn nine_tiles_take_nine_ticks_walking_and_five_running() {
+        let m = open_map();
+        let r = find_path(&m, t(10, 10), t(19, 10));
+        assert_eq!(r.steps.len(), 9);
+        assert_eq!(ticks_to_finish(&r.steps, false), 9);
+        assert_eq!(ticks_to_finish(&r.steps, true), 5);
+    }
+
+    #[test]
+    fn same_query_gives_same_answer() {
+        let mut m = open_map();
+        m.set(t(15, 10), F::BLOCKED);
+        let a = find_path(&m, t(10, 10), t(15, 10));
+        assert_eq!(a, find_path(&m, t(10, 10), t(15, 10)));
+    }
+
+    /// Independent reference: layered flood fill over the same legality rules and window.
+    fn reference_distances(map: &CollisionMap, from: TileCoord) -> HashMap<TileCoord, usize> {
+        let half = SEARCH_SIZE / 2;
+        let inside = |c: TileCoord| {
+            c.x >= from.x - half
+                && c.x < from.x + half
+                && c.y >= from.y - half
+                && c.y < from.y + half
+        };
+        let mut dist = HashMap::from([(from, 0usize)]);
+        let mut frontier = vec![from];
+        let mut d = 0;
+        while !frontier.is_empty() {
+            d += 1;
+            let mut next = Vec::new();
+            for c in frontier {
+                for dir in Direction::ALL {
+                    let n = c.offset(dir);
+                    if inside(n) && !dist.contains_key(&n) && map.can_step(c, dir) {
+                        dist.insert(n, d);
+                        next.push(n);
+                    }
+                }
+            }
+            frontier = next;
+        }
+        dist
+    }
+
+    #[test]
+    fn seeded_random_maps_match_reference() {
+        let walls = [
+            F::WALL_N,
+            F::WALL_E,
+            F::WALL_S,
+            F::WALL_W,
+            F::WALL_NE,
+            F::WALL_SE,
+            F::WALL_SW,
+            F::WALL_NW,
+        ];
+        let mut rng = StdRng::seed_from_u64(0x5EED_CAFE);
+        for case in 0..200 {
+            let mut m = CollisionMap::new();
+            m.load_square(0, 0, 0);
+            for x in 0..40 {
+                for y in 0..40 {
+                    if rng.random_bool(0.25) {
+                        m.set(t(x, y), F::BLOCKED);
+                    } else if rng.random_bool(0.10) {
+                        m.set(t(x, y), walls[rng.random_range(0..walls.len())]);
+                    }
+                }
+            }
+            let from = t(rng.random_range(0..40), rng.random_range(0..40));
+            m.set(from, F::EMPTY);
+            let to = t(rng.random_range(0..40), rng.random_range(0..40));
+
+            let dist = reference_distances(&m, from);
+            let r = find_path(&m, from, to);
+            assert_valid(&m, from, &r.steps);
+            let end = r.steps.last().copied().unwrap_or(from);
+
+            if let Some(&d) = dist.get(&to) {
+                assert!(r.reached, "case {case}");
+                assert_eq!(end, to, "case {case}");
+                assert_eq!(r.steps.len(), d, "case {case}: not shortest");
+            } else {
+                assert!(!r.reached, "case {case}");
+                let best = dist
+                    .iter()
+                    .map(|(&c, &d)| (dist2(c, to), d))
+                    .min()
+                    .expect("from is always in dist");
+                assert_eq!(
+                    (dist2(end, to), r.steps.len()),
+                    best,
+                    "case {case}: wrong fallback"
+                );
+            }
+        }
+    }
+}
