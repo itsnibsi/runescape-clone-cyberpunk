@@ -1,7 +1,7 @@
 //! Luau sandbox spike: sandboxed VM with an instruction budget.
 use mlua::{Lua, Result, VmState};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Create a sandboxed Luau VM that aborts a running script after `budget` interrupt callbacks.
 pub fn sandboxed_vm(budget: u64) -> Result<Lua> {
@@ -32,7 +32,10 @@ mod tests {
     #[test]
     fn os_and_io_are_unavailable() {
         let lua = sandboxed_vm(1_000_000).unwrap();
-        let v: bool = lua.load("return os == nil or os.execute == nil").eval().unwrap();
+        let v: bool = lua
+            .load("return os == nil or os.execute == nil")
+            .eval()
+            .unwrap();
         assert!(v);
         let v: bool = lua.load("return io == nil").eval().unwrap();
         assert!(v);
