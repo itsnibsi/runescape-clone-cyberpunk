@@ -553,11 +553,14 @@ mod tests {
                 },
             })
             .unwrap();
-        // The Sync cannot be queued: the runner drops the connection, closing our receiver.
-        eventually("queue closed", || {
-            matches!(rx.try_recv(), Err(mpsc::error::TryRecvError::Disconnected))
-        });
+        // Do not read `rx` yet: the Welcome keeps the only slot taken, so the Sync cannot be queued and the runner
+        // drops the connection, which removes the player.
         eventually("player removed", || r.handle.player_count() == 0);
+        assert!(matches!(rx.try_recv(), Ok(ServerMessage::Welcome { .. })));
+        assert!(
+            matches!(rx.try_recv(), Err(mpsc::error::TryRecvError::Disconnected)),
+            "the runner closed the queue"
+        );
         let before = r.handle.ticks_completed();
         eventually("still ticking", || r.handle.ticks_completed() > before + 5);
         r.handle.shutdown();
