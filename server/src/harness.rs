@@ -1,7 +1,7 @@
 //! Tick-stepped test harness: drives a [`World`] for N ticks without sleeping or sockets.
 
 use crate::world::demo::open_map;
-use crate::world::player::ConnId;
+use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::{Outbound, World, WorldConfig, WorldInput};
 use shared::collision::CollisionMap;
 use shared::coords::TileCoord;
@@ -11,6 +11,8 @@ pub struct TestWorld {
     pub world: World,
     queued: Vec<WorldInput>,
     next_conn: u64,
+    next_character: i64,
+    spawn: TileCoord,
 }
 
 impl TestWorld {
@@ -20,24 +22,41 @@ impl TestWorld {
     }
 
     pub fn with_map(cfg: WorldConfig, map: CollisionMap) -> Self {
+        let cfg_spawn = cfg.spawn;
         Self {
             world: World::new(cfg, map),
             queued: Vec::new(),
             next_conn: 1,
+            next_character: 1,
+            spawn: cfg_spawn,
         }
     }
 
     /// Queue a join for the next tick and return the new connection's id.
     pub fn join(&mut self) -> ConnId {
         let conn = ConnId(self.next_conn);
+        self.join_as(&format!("Player {}", conn.0), self.spawn)
+    }
+
+    /// Queue a join of a named character saved at `position`.
+    pub fn join_as(&mut self, name: &str, position: TileCoord) -> ConnId {
+        let conn = ConnId(self.next_conn);
         self.next_conn += 1;
-        self.queued.push(WorldInput::Join(conn));
+        let character_id = self.next_character;
+        self.next_character += 1;
+        let profile = PlayerProfile {
+            character_id,
+            name: name.to_string(),
+            position,
+        };
+        self.queued.push(WorldInput::Join(conn, profile));
         conn
     }
 
     /// Queue a second join for an existing connection (the world must ignore it).
     pub fn queued_join_again(&mut self, conn: ConnId) {
-        self.queued.push(WorldInput::Join(conn));
+        let profile = PlayerProfile::guest(conn, self.spawn);
+        self.queued.push(WorldInput::Join(conn, profile));
     }
 
     pub fn send(&mut self, conn: ConnId, msg: ClientMessage) {

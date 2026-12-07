@@ -4,7 +4,7 @@
 //! outbound queue the runner fills with `try_send`. The runner never awaits, so a slow socket cannot delay a tick.
 //! The wall clock is used here for pacing and diagnostics only; the world never sees it.
 
-use crate::world::player::ConnId;
+use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::{Outbound, World, WorldInput};
 use shared::protocol::{ClientMessage, ServerMessage};
 use std::collections::HashMap;
@@ -293,7 +293,10 @@ impl LoopState {
             match event {
                 NetEvent::Connected { conn, outbound } => {
                     self.conns.insert(conn, outbound);
-                    inputs.push(WorldInput::Join(conn));
+                    inputs.push(WorldInput::Join(
+                        conn,
+                        PlayerProfile::guest(conn, self.world.spawn()),
+                    ));
                 }
                 NetEvent::Message { conn, msg } => {
                     if self.conns.contains_key(&conn) {

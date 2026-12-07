@@ -11,10 +11,33 @@ pub struct PlayerId(pub u32);
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct ConnId(pub u64);
 
+/// Who is joining: loaded from storage by the login flow before the world ever sees the player.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PlayerProfile {
+    /// Database id of the character (saves are keyed by it).
+    pub character_id: i64,
+    pub name: String,
+    /// Where the character was saved. The world falls back to its spawn if this tile is unusable.
+    pub position: TileCoord,
+}
+
+impl PlayerProfile {
+    /// A throwaway identity for connections that did not log in (negative ids never reach the database).
+    pub fn guest(conn: ConnId, position: TileCoord) -> Self {
+        Self {
+            character_id: -(conn.0 as i64),
+            name: format!("Player {}", conn.0),
+            position,
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Player {
     pub id: PlayerId,
     pub conn: ConnId,
+    pub character_id: i64,
+    pub name: String,
     pub pos: TileCoord,
     /// Tiles still to walk, nearest first, excluding `pos`.
     pub path: VecDeque<TileCoord>,

@@ -6,13 +6,13 @@ are ordered (`BTreeMap`), and there is no wall clock and no RNG in the world yet
 
 | # | Stage | Status | Notes |
 |---|---|---|---|
-| 1 | Input queue | **implemented** | Drained `Join` / `Intent` / `Leave` in arrival order. At most 8 messages per connection are handled per tick (`max_intents_per_player_per_tick`); the rest are dropped. `WalkTo` records the latest target per player and one pathfind per player runs after the queue. The target plane always comes from the server |
+| 1 | Input queue | **implemented** | Drained `Join(conn, profile)` / `Intent` / `Leave` in arrival order. At most 8 messages per connection are handled per tick (`max_intents_per_player_per_tick`); the rest are dropped. `WalkTo` records the latest target per player and one pathfind per player runs after the queue. The target plane always comes from the server |
 | 2 | Scripts and timers | planned | Luau handlers, timers, queued script resumes |
 | 3 | Movement | **implemented** | Each player consumes 1 tile (walk) or 2 (run) of its path; the first step happens in the same tick the intent arrived |
 | 4 | Combat | planned | |
 | 5 | NPC AI | planned | |
 | 6 | World updates | **partly implemented** | Visibility: each player's `known` set is updated from positions after movement (see below). Respawns, ground-item timers and object changes are planned |
-| 7 | Persistence flush scheduling | planned | |
+| 7 | Persistence flush scheduling | **implemented** | `World::stage_autosave` queues one save per player every `autosave_ticks` (100) ticks, offset by connection id so saves spread out; leaves queue a save too. The world only collects `SaveRequest`s (`drain_saves`); the tick runner hands them to the persistence actor with a non-blocking `try_save`, so the tick never waits on the database |
 | 8 | Outbound sync | **implemented** | Per recipient, in player-id order: `Visibility` (if anything entered or left), then `Sync` with the visible moves. Stages 6 and 8 run in one pass (`World::stage_views`) |
 
 `World::tick(inputs) -> Vec<Outbound>` is pure and synchronous. The tick thread (`server/src/tick.rs`, `TickRunner`; sockets in `server/src/net.rs`, see ADR 0004) owns

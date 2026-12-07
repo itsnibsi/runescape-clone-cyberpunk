@@ -7,9 +7,11 @@ pub mod demo;
 pub mod interest;
 pub mod player;
 
+use crate::persist::SaveRequest;
+use crate::persist::snapshot::CharacterSnapshot;
 use interest::{Change, visibility_change};
-use player::{ConnId, Player, PlayerId};
-use shared::collision::CollisionMap;
+use player::{ConnId, Player, PlayerId, PlayerProfile};
+use shared::collision::{CollisionFlags, CollisionMap};
 use shared::coords::TileCoord;
 use shared::pathfinding::{advance, find_path};
 use shared::protocol::{ClientMessage, EntityMove, EntityState, ServerMessage};
@@ -21,13 +23,19 @@ pub const DEFAULT_MAX_INTENTS_PER_TICK: usize = 8;
 pub struct WorldConfig {
     pub spawn: TileCoord,
     pub max_intents_per_player_per_tick: usize,
+    /// Every player is autosaved once per this many ticks, staggered by connection id. 0 disables autosave.
+    pub autosave_ticks: u64,
 }
+
+/// Autosave interval from CLAUDE.md §4 (60 s).
+pub const DEFAULT_AUTOSAVE_TICKS: u64 = 100;
 
 impl Default for WorldConfig {
     fn default() -> Self {
         Self {
             spawn: TileCoord::new(32, 32, 0),
             max_intents_per_player_per_tick: DEFAULT_MAX_INTENTS_PER_TICK,
+            autosave_ticks: DEFAULT_AUTOSAVE_TICKS,
         }
     }
 }
@@ -35,7 +43,7 @@ impl Default for WorldConfig {
 /// One entry of a tick's input queue, in arrival order.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum WorldInput {
-    Join(ConnId),
+    Join(ConnId, PlayerProfile),
     Intent(ConnId, ClientMessage),
     Leave(ConnId),
 }
@@ -55,6 +63,7 @@ pub struct World {
     by_conn: BTreeMap<ConnId, PlayerId>,
     next_player: u32,
     pathfinds_last_tick: u32,
+    saves: Vec<SaveRequest>,
 }
 
 impl World {
@@ -67,6 +76,7 @@ impl World {
             by_conn: BTreeMap::new(),
             next_player: 1,
             pathfinds_last_tick: 0,
+            saves: Vec::new(),
         }
     }
 
@@ -79,6 +89,7 @@ impl World {
         let mut out = Vec::new();
         self.stage_input(inputs, &mut out);
         let moves = self.stage_movement();
+        self.stage_autosave();
         self.stage_views(moves, &mut out);
         out
     }
@@ -92,10 +103,12 @@ impl World {
         let mut walk_targets: BTreeMap<PlayerId, (i32, i32, bool)> = BTreeMap::new();
         for input in inputs {
             match input {
-                WorldInput::Join(conn) => self.join(conn, out),
+                WorldInput::Join(conn, profile) => self.join(conn, profile, out),
                 WorldInput::Leave(conn) => {
                     if let Some(id) = self.by_conn.remove(&conn) {
-                        self.players.remove(&id);
+                        if let Some(player) = self.players.remove(&id) {
+                            self.saves.push(save_of(&player));
+                        }
                         walk_targets.remove(&id);
                     }
                 }
@@ -130,18 +143,30 @@ impl World {
         }
     }
 
-    fn join(&mut self, conn: ConnId, out: &mut Vec<Outbound>) {
+    fn join(&mut self, conn: ConnId, profile: PlayerProfile, out: &mut Vec<Outbound>) {
         if self.by_conn.contains_key(&conn) {
             return;
         }
         let id = PlayerId(self.next_player);
         self.next_player += 1;
-        let pos = self.cfg.spawn;
+        // A saved tile that is now blocked or off the loaded map must not strand the character.
+        let pos = if self
+            .collision
+            .get(profile.position)
+            .contains(CollisionFlags::BLOCKED)
+        {
+            tracing::warn!(character = profile.character_id, saved = ?profile.position, "saved position unusable; using spawn");
+            self.cfg.spawn
+        } else {
+            profile.position
+        };
         self.players.insert(
             id,
             Player {
                 id,
                 conn,
+                character_id: profile.character_id,
+                name: profile.name,
                 pos,
                 path: VecDeque::new(),
                 run: false,
@@ -184,23 +209,27 @@ impl World {
     /// tick and still are, plus the recipient's own move. An entity that enters is announced at its post-move
     /// position without a move; one that leaves is dropped without a move.
     fn stage_views(&mut self, moves: Vec<EntityMove>, out: &mut Vec<Outbound>) {
-        let positions: BTreeMap<PlayerId, TileCoord> =
-            self.players.iter().map(|(&id, p)| (id, p.pos)).collect();
+        let positions: BTreeMap<PlayerId, (TileCoord, String)> = self
+            .players
+            .iter()
+            .map(|(&id, p)| (id, (p.pos, p.name.clone())))
+            .collect();
         let tick = self.tick;
         for (&id, player) in self.players.iter_mut() {
             let mut left = Vec::new();
             let mut entered = Vec::new();
             for known in player.known.clone() {
-                let gone = positions
-                    .get(&known)
-                    .is_none_or(|&pos| visibility_change(true, player.pos, pos) == Change::Leave);
+                let gone = positions.get(&known).is_none_or(|(pos, _)| {
+                    visibility_change(true, player.pos, *pos) == Change::Leave
+                });
                 if gone {
                     player.known.remove(&known);
                     left.push(known.0);
                 }
             }
             let seen_before: BTreeSet<PlayerId> = player.known.clone();
-            for (&other, &pos) in &positions {
+            for (&other, (pos, other_name)) in &positions {
+                let pos = *pos;
                 if other != id
                     && !player.known.contains(&other)
                     && visibility_change(false, player.pos, pos) == Change::Enter
@@ -209,8 +238,7 @@ impl World {
                     entered.push(EntityState {
                         id: other.0,
                         position: pos,
-                        // Placeholder until characters carry names (login arrives in the next task).
-                        name: format!("Player {}", other.0),
+                        name: other_name.clone(),
                     });
                 }
             }
@@ -239,6 +267,35 @@ impl World {
                 });
             }
         }
+    }
+
+    /// Stage 7 (persistence flush scheduling): queue the periodic save of each player whose turn it is. A player's
+    /// turn comes once per `autosave_ticks`, offset by its connection id so saves spread over the interval.
+    fn stage_autosave(&mut self) {
+        let every = self.cfg.autosave_ticks;
+        if every == 0 {
+            return;
+        }
+        for player in self.players.values() {
+            if (self.tick + player.conn.0) % every == 0 {
+                self.saves.push(save_of(player));
+            }
+        }
+    }
+
+    /// Saves queued since the last call (leaves and autosaves), oldest first. The tick runner hands them to the
+    /// persistence actor; the world itself never does IO.
+    pub fn drain_saves(&mut self) -> Vec<SaveRequest> {
+        std::mem::take(&mut self.saves)
+    }
+
+    /// A save for every player in the world, for a clean shutdown.
+    pub fn saves_for_all(&self) -> Vec<SaveRequest> {
+        self.players.values().map(save_of).collect()
+    }
+
+    pub fn spawn(&self) -> TileCoord {
+        self.cfg.spawn
     }
 
     pub fn tick_count(&self) -> u64 {
@@ -278,6 +335,11 @@ impl World {
         for p in self.players.values() {
             h.u64(p.id.0 as u64);
             h.u64(p.conn.0);
+            h.u64(p.character_id as u64);
+            h.u64(p.name.len() as u64);
+            for b in p.name.bytes() {
+                h.u64(b as u64);
+            }
             h.tile(p.pos);
             h.u64(p.run as u64);
             h.u64(p.known.len() as u64);
@@ -290,6 +352,15 @@ impl World {
             }
         }
         h.finish()
+    }
+}
+
+fn save_of(player: &Player) -> SaveRequest {
+    SaveRequest {
+        character_id: player.character_id,
+        snapshot: CharacterSnapshot {
+            position: player.pos,
+        },
     }
 }
 
@@ -898,5 +969,147 @@ mod tests {
         }
         assert_eq!(x.world.tick_count(), y.world.tick_count());
         assert_ne!(x.digest(), y.digest());
+    }
+
+    // ---- persistence: profiles, saves ----
+
+    #[test]
+    fn joining_player_appears_at_the_saved_position() {
+        let mut w = TestWorld::new();
+        let c = w.join_as("Mara Voss", t(45, 30));
+        let out = w.step_one();
+        assert_eq!(w.pos(c), t(45, 30));
+        assert!(out.iter().any(|o| matches!(
+            o.msg,
+            ServerMessage::Welcome { position, .. } if position == t(45, 30)
+        )));
+    }
+
+    #[test]
+    fn unusable_saved_positions_fall_back_to_the_spawn() {
+        let mut w = TestWorld::with_map(WorldConfig::default(), super::demo::demo_map());
+        let blocked = w.join_as("Blocked", t(40, 30)); // the demo fence
+        let unloaded = w.join_as("Unloaded", t(100_000, 100_000));
+        let other_plane = w.join_as("Roof", TileCoord::new(32, 32, 2)); // plane 2 is not loaded
+        w.step_one();
+        for c in [blocked, unloaded, other_plane] {
+            assert_eq!(w.pos(c), t(32, 32));
+        }
+    }
+
+    #[test]
+    fn leave_queues_exactly_one_save_with_the_last_position() {
+        let mut w = TestWorld::new();
+        let c = w.join_as("Bob Smith", t(32, 32));
+        w.walk(c, 36, 32, false);
+        w.step(2);
+        w.world.drain_saves();
+        w.leave(c);
+        w.step_one();
+        let saves = w.world.drain_saves();
+        assert_eq!(saves.len(), 1);
+        assert_eq!(saves[0].character_id, 1);
+        assert_eq!(saves[0].snapshot.position, t(34, 32));
+        assert!(w.world.drain_saves().is_empty(), "drained");
+    }
+
+    #[test]
+    fn leaving_in_the_same_tick_as_a_walk_saves_the_pre_walk_position() {
+        let mut w = TestWorld::new();
+        let c = w.join_as("Bob Smith", t(32, 32));
+        w.step_one();
+        w.world.drain_saves();
+        w.walk(c, 40, 32, true);
+        w.leave(c);
+        w.step_one();
+        let saves = w.world.drain_saves();
+        assert_eq!(saves.len(), 1);
+        assert_eq!(saves[0].snapshot.position, t(32, 32));
+    }
+
+    #[test]
+    fn autosave_saves_each_player_every_interval_one_per_tick() {
+        let mut w = TestWorld::new();
+        let conns: Vec<_> = (0..5)
+            .map(|i| w.join_as(&format!("Char {i}"), t(32, 32)))
+            .collect();
+        let mut counts: BTreeMap<i64, u32> = BTreeMap::new();
+        for _ in 0..300 {
+            w.step_one();
+            let saves = w.world.drain_saves();
+            assert!(
+                saves.len() <= 1,
+                "staggered: {} saves in tick {}",
+                saves.len(),
+                w.world.tick_count()
+            );
+            for s in saves {
+                *counts.entry(s.character_id).or_default() += 1;
+            }
+        }
+        assert_eq!(conns.len(), 5);
+        assert_eq!(counts.len(), 5);
+        assert!(counts.values().all(|&n| n == 3), "{counts:?}");
+    }
+
+    #[test]
+    fn autosave_can_be_disabled_and_skips_players_who_left() {
+        let cfg = WorldConfig {
+            autosave_ticks: 0,
+            ..WorldConfig::default()
+        };
+        let mut w = TestWorld::with_map(cfg, open_map());
+        w.join();
+        w.step(500);
+        assert!(w.world.drain_saves().is_empty());
+
+        let mut w = TestWorld::new();
+        let c = w.join();
+        w.leave(c);
+        w.step(1);
+        w.world.drain_saves();
+        w.step(300);
+        assert!(
+            w.world.drain_saves().is_empty(),
+            "no autosaves for a player who left"
+        );
+    }
+
+    #[test]
+    fn saves_for_all_covers_every_player() {
+        let mut w = TestWorld::new();
+        w.join();
+        w.join();
+        w.step_one();
+        let mut ids: Vec<i64> = w
+            .world
+            .saves_for_all()
+            .iter()
+            .map(|s| s.character_id)
+            .collect();
+        ids.sort();
+        assert_eq!(ids, vec![1, 2]);
+    }
+
+    #[test]
+    fn digest_covers_character_id_and_name() {
+        let build = |name: &str| {
+            let mut w = TestWorld::new();
+            w.join_as(name, t(32, 32));
+            w.step_one();
+            w.digest()
+        };
+        assert_eq!(build("Alice"), build("Alice"));
+        assert_ne!(build("Alice"), build("Alicf"));
+    }
+
+    #[test]
+    fn visibility_announces_real_names() {
+        let mut w = TestWorld::new();
+        let a = w.join_as("Alice", t(32, 32));
+        w.join_as("Bob Smith", t(33, 32));
+        let out = w.step_one();
+        let v = visibility(&out, a);
+        assert_eq!(v[0].0[0].name, "Bob Smith");
     }
 }
