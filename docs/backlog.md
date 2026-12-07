@@ -28,3 +28,5 @@
 - Look: drifting dust or smoke, a scrap heap that reads as scrap, a sky with clouds, real character models.
 - Character customisation: choosing a body, clothes and colours at creation and later.
 - Action animations (talk, salvage, combat) using the clips the character pack already has.
+- Height: upper planes (stairs, ladders, roofs that hide, bridges) and terrain height (hills; mostly visual, but picking,
+  placement and the map format follow the ground). Take up right after the slice, before more areas are built.
