@@ -1,0 +1,54 @@
+# Content data
+
+Definitions live in `content/data/**/*.toml`; numeric ids live in `content/ids.lock`. Code, scripts and maps refer to content
+by key (`item.scrap_steel`). The loader is `shared::content`.
+
+## Format
+The table header gives the kind and name. Names are a lowercase letter followed by lowercase letters, digits or `_`. Files
+and folders may be arranged any way (by region, by system); a key may be defined only once.
+
+```toml
+[item.scrap_steel]
+name = "Scrap steel"
+examine = "Bent, pitted, and still worth more than most things round here."
+value = 4
+weight_g = 900
+tradeable = true
+actions = ["Drop"]
+```
+
+| Kind | Required | Optional (default) |
+|---|---|---|
+| `item` | name, examine | value (0, in Scrip), weight_g (0), stackable (false), tradeable (false), actions ([]) |
+| `npc` | name, examine | combat_level (none), size (1), options ([]) |
+| `object` | name, examine | width (1), length (1), blocks_walk (true), blocks_projectiles (false), options ([]) |
+| `var` | type: `int` or `bool` | default (0 / false), sync (false) |
+| `varbit` | var (key of an `int` var), lsb, msb | |
+
+- Do not list `Examine`, `Walk here` or `Cancel`: the client adds them.
+- Varbits of one var must not overlap; bits are 0 to 31. A varbit starts with whatever those bits are in the var's default.
+- Unknown fields are errors. All numbers are integers.
+- Vars are only declared so far. Saving and syncing their values arrives with the first thing that writes one.
+
+## Everyday commands
+Run from the repository root.
+
+| Task | Do |
+|---|---|
+| Check everything (CI does this) | `cargo run -p content-check` |
+| Add content | write the TOML, then `cargo run -p content-check -- --write` and commit both |
+| Rename a key | rename it in the TOML, then `-- --rename item.old item.new` |
+| Remove a key | delete it from the TOML, then `-- --retire item.old` |
+
+`--write` refuses to run while a locked key has no definition, so a rename done by hand cannot get a fresh id by accident.
+A retired key can never be used again. `--init` creates the lock file and works only when there is none.
+
+## The lock file
+`next` holds the next free id of each kind, and live plus retired ids must be exactly `1..next`. A truncated file, a lost
+line or two branches handing out the same id all fail to load. Resolving such a merge: keep the ids already on `main`, remove
+the other branch's new lines and their `next` bump, then run `--write` again. Ids that only ever existed on an unmerged branch
+may change; ids on `main` may not.
+
+## Who reads it
+The server loads and checks content before it listens, and refuses to start if anything is wrong. Nothing in the world uses
+the definitions yet (map placements arrive in M1 step 7). The client does not read content until step 8.

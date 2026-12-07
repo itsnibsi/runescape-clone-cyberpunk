@@ -13,11 +13,10 @@ approved before coding (CLAUDE.md §11).
    interpolation, local server launch, dev world scene.
 5. **Accounts, characters and persistence** (`2026-12-06-accounts-and-persistence.md`): name login, SQLite characters, save on
    leave, autosave and shutdown, login screen.
+6. **Content pipeline** (`2026-12-07-content-pipeline.md`): TOML definitions, the `content-check` CLI, the numeric-ID lock
+   file, var declarations.
 
 ## Proposed next, in order
-6. **Content pipeline.** TOML definitions (items, NPCs, objects, vars) validated by Rust structs, the `content-check`
-   CLI, the numeric-ID lock file, var declarations (varp/varbit style). Everything after this refers to content by
-   stable string keys.
 7. **Map and world.** The Godot-to-server map exporter (collision flags, object placements, NPC spawns, zone metadata),
    the first hand-built rail-junction area (with its short area design doc), terrain on the client, minimap. Replaces the
    demo map and the dev grid.

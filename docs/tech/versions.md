@@ -13,6 +13,7 @@
 | postcard | 1.2.0 (`use-std`) | 2.0 is only an RC, see ADR 0002 |
 | serde | 1.x (`derive`) | |
 | thiserror | 2.0.21 | |
+| toml | 1.2.3 | content definitions and the id lock (checked 2026-12-07) |
 | serde_json | 1.0.157 | character snapshots |
 | tempfile | 3.27.0 (dev only) | temporary database files in tests |
 | rand | 0.10.4 (dev only) | extension trait is `RngExt` in 0.10 |
