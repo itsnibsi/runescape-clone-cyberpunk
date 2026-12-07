@@ -185,6 +185,16 @@ func _manager() -> Variant:
 	if manager.covers(SCREEN / 2.0) or not manager.covers(at.call("messages").get_center()):
 		return "the manager does not know what it covers"
 
+	# Contents sit inside the frame, and tabs are drawn inside it too.
+	var framed: Rect2 = at.call("messages")
+	if not framed.grow(-8.0).encloses(manager.content_rect("messages")):
+		return "the content of %s covers the frame: %s" % [framed, manager.content_rect("messages")]
+	var tabbed: Rect2 = at.call("inventory")
+	for id: String in ["inventory", "skills"]:
+		var tab_at: Rect2 = manager.tab_rect(id)
+		if not tabbed.grow(-3.0).encloses(tab_at) or manager.content_rect("inventory").position.y < tab_at.end.y:
+			return "the %s tab is at %s in %s" % [id, tab_at, tabbed]
+
 	# Locked: nothing moves.
 	var handle: Vector2 = manager.handle_rect("messages").get_center()
 	_drag(handle, handle + Vector2(300, -250))

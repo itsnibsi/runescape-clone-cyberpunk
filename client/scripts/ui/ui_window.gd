@@ -9,13 +9,10 @@ signal grip_pressed(at: Vector2)
 signal close_pressed
 signal tab_pressed(id: String, at: Vector2)
 
-const FRAME := Color(0.17, 0.15, 0.13, 0.94)
-const BACK := Color(0.10, 0.09, 0.08, 0.94)
-const RIM := Color(0.46, 0.38, 0.28)
-const AMBER := Color(1.0, 0.76, 0.34)
-const TEXT := Color(0.92, 0.89, 0.82)
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
-const PADDING := 4.0
+## From the window's edge to its content.
+const PADDING := UiTheme.BEZEL + 2.0
 const TAB_HEIGHT := 22.0
 const HANDLE := Vector2(44.0, 20.0)
 const CROSS := Vector2(22.0, 20.0)
@@ -33,6 +30,7 @@ var _cross := Control.new()
 var _grip := Control.new()
 var _editing := false
 var _closable := true
+var _panel: StyleBox
 
 func _init() -> void:
 	# `PASS` and accepted clicks: nothing reaches the world, while a camera drag crossing a window carries on.
@@ -82,18 +80,20 @@ func show_frame(rect: Rect2, tabs: Array, titles: Array, front: String, editing:
 	_closable = closable
 	if tabs != _tabs:
 		_build_tabs(tabs, titles)
-	var top := TAB_HEIGHT if tabs.size() > 1 else 0.0
+	var top := UiTheme.BEZEL - 2.0 + TAB_HEIGHT if tabs.size() > 1 else 0.0
 	_tab_row.visible = tabs.size() > 1
-	_tab_row.position = Vector2.ZERO
-	_tab_row.size = Vector2(size.x, TAB_HEIGHT)
-	var width := floorf(size.x / maxi(tabs.size(), 1))
+	# The tab row sits in the top of the frame; without one the content starts at the padding.
+	_tab_row.position = Vector2(UiTheme.BEZEL, UiTheme.BEZEL - 2.0)
+	_tab_row.size = Vector2(size.x - UiTheme.BEZEL * 2.0, TAB_HEIGHT)
+	var width := floorf(_tab_row.size.x / maxi(tabs.size(), 1))
 	for i in _tab_row.get_child_count():
 		var tab := _tab_row.get_child(i) as Control
 		tab.position = Vector2(i * width, 0.0)
 		tab.size = Vector2(width, TAB_HEIGHT)
 		tab.queue_redraw()
-	body.position = Vector2(PADDING, top + PADDING)
-	body.size = (size - Vector2(PADDING * 2.0, top + PADDING * 2.0)).max(Vector2.ZERO)
+	var head := top + 4.0 if tabs.size() > 1 else PADDING
+	body.position = Vector2(PADDING, head)
+	body.size = (size - Vector2(PADDING * 2.0, head + PADDING)).max(Vector2.ZERO)
 	# The handle sits above the window, or just inside its top when there is no clear room.
 	var width_of_both := HANDLE.x + (CROSS.x if closable else 0.0)
 	var left := floorf((size.x - width_of_both) / 2.0)
@@ -119,12 +119,7 @@ func _build_tabs(tabs: Array, titles: Array) -> void:
 		var title: String = titles[i]
 		var tab := Control.new()
 		tab.draw.connect(func() -> void:
-			var front := id == active
-			tab.draw_rect(Rect2(Vector2.ONE, tab.size - Vector2(2.0, 1.0)), BACK if front else FRAME)
-			tab.draw_rect(Rect2(Vector2(1.0, 0.0), Vector2(tab.size.x - 2.0, 2.0)), AMBER if front else RIM)
-			var font := get_theme_default_font()
-			tab.draw_string(font, Vector2(2.0, 16.0), title, HORIZONTAL_ALIGNMENT_CENTER, tab.size.x - 4.0, 12,
-				AMBER if front else TEXT))
+			_draw_tab(tab, title, id == active))
 		tab.gui_input.connect(func(event: InputEvent) -> void:
 			if _left_press(tab, event):
 				tab_pressed.emit(id, event.global_position))
@@ -146,10 +141,13 @@ func tab_rect(id: String) -> Rect2:
 	if i < 0 or not _tab_row.visible:
 		return Rect2()
 	var tab := _tab_row.get_child(i) as Control
-	return Rect2(position + tab.position, tab.size)
+	return Rect2(position + _tab_row.position + tab.position, tab.size)
 
 func tab_row_rect() -> Rect2:
-	return Rect2(position, _tab_row.size) if _tab_row.visible else Rect2()
+	return Rect2(position + _tab_row.position, _tab_row.size) if _tab_row.visible else Rect2()
+
+func content_rect() -> Rect2:
+	return Rect2(position + body.position, body.size)
 
 func covers(point: Vector2) -> bool:
 	if Rect2(position, size).has_point(point):
@@ -159,26 +157,37 @@ func covers(point: Vector2) -> bool:
 # ---- drawing ----
 
 func _draw() -> void:
-	var whole := Rect2(Vector2.ZERO, size)
-	draw_rect(whole, BACK)
-	draw_rect(whole.grow(-0.5), FRAME, false, 3.0)
-	draw_rect(whole.grow(-0.5), AMBER if _editing else RIM, false, 1.0)
+	if _panel == null:
+		_panel = UiTheme.theme().get_stylebox("panel", "PanelContainer")
+	draw_style_box(_panel, Rect2(Vector2.ZERO, size))
+	if _editing:
+		draw_rect(Rect2(Vector2.ZERO, size).grow(-0.5), UiTheme.AMBER, false, 1.0)
+
+## A raised steel tab; the one in front stands taller and brighter.
+func _draw_tab(tab: Control, title: String, front: bool) -> void:
+	var rect := Rect2(Vector2(1.0, 0.0 if front else 2.0), Vector2(tab.size.x - 2.0, tab.size.y - (0.0 if front else 2.0)))
+	tab.draw_rect(rect, UiTheme.STEEL if front else UiTheme.STEEL.darkened(0.45))
+	tab.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 1.0)), Color(1.0, 1.0, 1.0, 0.22 if front else 0.08))
+	tab.draw_rect(Rect2(rect.position, Vector2(1.0, rect.size.y)), Color(1.0, 1.0, 1.0, 0.12 if front else 0.05))
+	tab.draw_rect(Rect2(Vector2(rect.end.x - 1.0, rect.position.y), Vector2(1.0, rect.size.y)), Color(0.0, 0.0, 0.0, 0.5))
+	tab.draw_string(get_theme_default_font(), Vector2(2.0, 16.0), title, HORIZONTAL_ALIGNMENT_CENTER, tab.size.x - 4.0, 12,
+		UiTheme.TEXT if front else UiTheme.DIM)
 
 func _draw_handle() -> void:
 	_draw_button(_handle)
 	for column in 3:
 		for row in 2:
-			_handle.draw_circle(_handle.size / 2.0 + Vector2((column - 1) * 7.0, (row - 0.5) * 7.0), 2.0, TEXT)
+			_handle.draw_circle(_handle.size / 2.0 + Vector2((column - 1) * 7.0, (row - 0.5) * 7.0), 2.0, UiTheme.TEXT)
 
 func _draw_cross() -> void:
 	_draw_button(_cross)
 	var middle := _cross.size / 2.0
 	for slant: float in [1.0, -1.0]:
-		_cross.draw_line(middle + Vector2(-4.0, -4.0 * slant), middle + Vector2(4.0, 4.0 * slant), TEXT, 2.0, true)
+		_cross.draw_line(middle + Vector2(-4.0, -4.0 * slant), middle + Vector2(4.0, 4.0 * slant), UiTheme.TEXT, 2.0, true)
 
 func _draw_grip() -> void:
-	_grip.draw_colored_polygon([Vector2(_grip.size.x, 0.0), _grip.size, Vector2(0.0, _grip.size.y)], AMBER)
+	_grip.draw_colored_polygon([Vector2(_grip.size.x, 0.0), _grip.size, Vector2(0.0, _grip.size.y)], UiTheme.AMBER)
 
 func _draw_button(on: Control) -> void:
-	on.draw_rect(Rect2(Vector2.ZERO, on.size), FRAME)
-	on.draw_rect(Rect2(Vector2.ZERO, on.size).grow(-0.5), AMBER, false, 1.0)
+	on.draw_style_box(UiTheme.theme().get_stylebox("normal", "Button"), Rect2(Vector2.ZERO, on.size))
+	on.draw_rect(Rect2(Vector2.ZERO, on.size).grow(-0.5), Color(UiTheme.AMBER, 0.7), false, 1.0)

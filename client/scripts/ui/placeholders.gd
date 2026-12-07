@@ -1,8 +1,8 @@
 extends Control
 ## An empty panel of slots that scales to its window: stands in for the inventory and the skills until step 10.
 
-const SLOT := Color(0.17, 0.15, 0.13)
-const EDGE := Color(0.46, 0.38, 0.28, 0.55)
+const SLOT := Color(0.0, 0.0, 0.0, 0.28)
+const EDGE := Color(1.0, 1.0, 1.0, 0.055)
 const GAP := 2.0
 
 var _columns := 1

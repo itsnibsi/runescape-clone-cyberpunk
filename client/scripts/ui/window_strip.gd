@@ -3,9 +3,7 @@ extends Control
 
 signal pressed(id: String)
 
-const RIM := Color(0.46, 0.38, 0.28)
-const AMBER := Color(1.0, 0.76, 0.34)
-const DIM := Color(0.92, 0.89, 0.82, 0.45)
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 var _buttons := {}  # id -> Control
 var _lit := {}  # id -> bool
@@ -52,8 +50,9 @@ func _arrange() -> void:
 ## Shapes are laid out on a 24 x 24 grid and scaled to the button.
 func _draw_icon(on: Control, id: String) -> void:
 	var lit: bool = _lit.get(id, false)
-	var color := AMBER if lit else DIM
-	on.draw_rect(Rect2(Vector2.ONE, on.size - Vector2(2.0, 2.0)), AMBER if lit else RIM, false, 1.0)
+	var color := UiTheme.AMBER if lit else Color(UiTheme.DIM, 0.7)
+	on.draw_style_box(UiTheme.theme().get_stylebox("normal" if lit else "pressed", "Button"),
+		Rect2(Vector2.ONE, on.size - Vector2(2.0, 2.0)))
 	on.draw_set_transform(Vector2.ZERO, 0.0, on.size / 24.0)
 	match id:
 		"minimap":

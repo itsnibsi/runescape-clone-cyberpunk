@@ -378,6 +378,11 @@ func _windows(world: Node3D, conn: Node) -> Variant:
 	if bar.max_value <= bar.page or bar.value < bar.max_value - bar.page - 1.0:
 		return "the newest message is out of sight (%s of %s)" % [bar.value, bar.max_value]
 
+	var line: Label = world.messages.find_children("*", "Label", true, false)[0]
+	var inset: float = line.get_global_rect().position.x - windows.window_rect("messages").position.x
+	if inset < 14.0:
+		return "message text starts %s px from the window's edge" % inset
+
 	# The icon strip hides and shows, and what changes is sent.
 	world.last_layout_sent = ""
 	var icon: Vector2 = world.strip.icon_rect("inventory").get_center()

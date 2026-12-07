@@ -6,6 +6,7 @@ extends Control
 
 const Layout := preload("res://scripts/ui/layout.gd")
 const UiWindow := preload("res://scripts/ui/ui_window.gd")
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 ## Default rects are given for this screen and keep their corner on any other.
 const REFERENCE := Vector2(1280, 720)
@@ -22,18 +23,13 @@ var _done_button: Button
 var _drag := {}  # {kind: "move" | "resize" | "tab", id, from: mouse, rect, before: text}
 
 func _init() -> void:
+	theme = UiTheme.theme()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frames.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_bar()
 	add_child(_frames)
 
 func _build_bar() -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = UiWindow.FRAME
-	style.border_color = UiWindow.AMBER
-	style.set_border_width_all(1)
-	style.set_content_margin_all(6.0)
-	_bar.add_theme_stylebox_override(&"panel", style)
 	_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_bar.offset_top = 36.0  # below the dev status line
@@ -124,6 +120,11 @@ func handle_rect(id: String) -> Rect2:
 func close_rect(id: String) -> Rect2:
 	var window := _window(id)
 	return Rect2() if window == null else window.cross_rect()
+
+## Where the front window's content is drawn.
+func content_rect(id: String) -> Rect2:
+	var window := _window(id)
+	return Rect2() if window == null else window.content_rect()
 
 func grip_rect(id: String) -> Rect2:
 	var window := _window(id)
