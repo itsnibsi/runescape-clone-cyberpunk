@@ -162,12 +162,14 @@ func _manager() -> Variant:
 	var manager: Control = load("res://scripts/ui/window_manager.gd").new()
 	add_child(manager)
 	var side := Rect2(1068, 348, 200, 300)
+	var strip_content := Control.new()
 	for window: Array in [
 		["minimap", Rect2(1048, 12, 220, 220)], ["messages", Rect2(12, 538, 460, 170)],
 		["inventory", side], ["skills", side], ["strip", Rect2(1068, 668, 200, 40)],
 	]:
 		var size := Vector2(160, 40) if window[0] == "strip" else MINIMUM
-		manager.add_window(window[0], window[0].capitalize(), Control.new(), size, window[1], Vector2(480, 480) if window[0] == "minimap" else Vector2.INF)
+		var content := strip_content if window[0] == "strip" else Control.new()
+		manager.add_window(window[0], window[0].capitalize(), content, size, window[1], Vector2(480, 480) if window[0] == "minimap" else Vector2.INF)
 	await get_tree().process_frame
 	var sent: Array[String] = []
 	manager.changed.connect(func(text: String) -> void: sent.append(text))
@@ -326,8 +328,49 @@ func _manager() -> Variant:
 	manager.apply("nonsense")
 	if at.call("messages") != Rect2(12, 538, 460, 170):
 		return "nonsense was applied"
+
+	# Nothing can bury a way out. A window over the icon strip stays under it.
+	var hits := [0]
+	strip_content.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			hits[0] += 1)
+	manager.apply(_arranged({"messages": Rect2(0, 0, 1280, 720)}, "messages"))
+	await get_tree().process_frame
+	var on_strip: Vector2 = at.call("strip").get_center()
+	_button(on_strip, true)
+	_button(on_strip, false)
+	if hits[0] != 1:
+		return "a window covering the strip took its clicks"
+	# A window flush under another can still be taken by its handle.
+	manager.set_editing(true)
+	manager.apply(_arranged({"messages": Rect2(300, 300, 200, 100), "inventory": Rect2(300, 400, 200, 120)}, "messages"))
+	await get_tree().process_frame
+	handle = manager.handle_rect("inventory").get_center()
+	_drag(handle, handle + Vector2(300, 50))
+	if at.call("inventory").position != Vector2(600, 450) or at.call("messages").position != Vector2(300, 300):
+		return "the lower window's handle was buried: %s, %s" % [at.call("inventory"), at.call("messages")]
+	# So can one under the Reset layout and Done bar.
+	manager.apply(_arranged({"messages": Rect2(540, 60, 200, 100)}, "messages"))
+	await get_tree().process_frame
+	handle = manager.handle_rect("messages").get_center()
+	_drag(handle, handle + Vector2(-200, 200))
+	if not manager.editing() or at.call("messages").position != Vector2(340, 260):
+		return "the bar buried a handle: %s" % [at.call("messages")]
 	manager.queue_free()
 	return ""
+
+## A saved layout with the default windows, some moved to the given rects; `top` is drawn above the rest.
+func _arranged(rects: Dictionary, top: String) -> String:
+	var Layout: Script = load("res://scripts/ui/layout.gd")
+	var layout := _defaults()
+	for id: String in rects:
+		_of(layout, id).merge(Layout.anchor(rects[id], SCREEN), true)
+	if rects.has("inventory"):
+		layout.hidden = ["skills"]
+	var front := _of(layout, top)
+	layout.frames.erase(front)
+	layout.frames.append(front)
+	return Layout.serialize(layout)
 
 func _button(at: Vector2, pressed: bool) -> void:
 	var event := InputEventMouseButton.new()

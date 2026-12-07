@@ -24,8 +24,8 @@ var _drag := {}  # {kind: "move" | "resize" | "tab", id, from: mouse, rect, befo
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frames.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_frames)
 	_build_bar()
+	add_child(_frames)
 
 func _build_bar() -> void:
 	var style := StyleBoxFlat.new()
@@ -163,9 +163,7 @@ func _start_drag(kind: String, id: String, at: Vector2) -> void:
 	var frame := Layout.frame_of(_layout, id)
 	_layout.frames.erase(frame)
 	_layout.frames.append(frame)
-	var window := _window(id)
-	if window != null:
-		_frames.move_child(window, -1)
+	_sync()
 	_drag.top = serialize()
 
 func _input(event: InputEvent) -> void:
@@ -225,8 +223,8 @@ func _end_drag(at: Variant = null) -> void:
 		for window: Control in _frames.get_children():
 			if window.visible and window.active != drag.id and window.handle_rect().has_point(at) \
 					and Layout.join(_layout, drag.id, window.active):
-				_sync()
 				break
+	_sync()  # the dragged window counts again when handles are placed
 	# Raising alone is not worth saving.
 	if serialize() != drag.top or (drag.kind == "tab" and serialize() != drag.before):
 		changed.emit(serialize())
@@ -278,8 +276,15 @@ func _window(id: String) -> Control:
 func _sync() -> void:
 	if not is_inside_tree():
 		return
+	# The icon strip is drawn above everything, so no window can bury the way to bring others back.
+	var strips: Array = _layout.frames.filter(func(f: Dictionary) -> bool:
+		return f.tabs.any(func(id: String) -> bool: return Layout.ALWAYS_SHOWN.has(id)))
+	for frame: Dictionary in strips:
+		_layout.frames.erase(frame)
+		_layout.frames.append(frame)
 	while _frames.get_child_count() < _layout.frames.size():
 		_frames.add_child(_new_window())
+	var rects: Array = _layout.frames.map(_rect_of)
 	for i in _layout.frames.size():
 		var frame: Dictionary = _layout.frames[i]
 		var window := _frames.get_child(i)
@@ -297,18 +302,36 @@ func _sync() -> void:
 		if shown.is_empty():
 			window.active = ""
 			continue
-		var limits := _limits(frame)
-		var wanted := frame.duplicate()
-		wanted.w = minf(wanted.w, limits[1].x)
-		wanted.h = minf(wanted.h, limits[1].y)
 		var closable: bool = not Layout.ALWAYS_SHOWN.has(frame.active)
-		window.show_frame(Layout.place(wanted, size, limits[0]), shown,
-			shown.map(func(id: String) -> String: return _specs[id].title), frame.active, _editing, closable)
+		window.show_frame(rects[i], shown, shown.map(func(id: String) -> String: return _specs[id].title),
+			frame.active, _editing, closable, _room_above(i, rects))
 	# Contents have moved out of any frame left over.
 	while _frames.get_child_count() > _layout.frames.size():
 		var spare := _frames.get_child(_frames.get_child_count() - 1)
 		_frames.remove_child(spare)
 		spare.queue_free()
+
+## Where a frame goes, or an empty rect if all its windows are hidden.
+func _rect_of(frame: Dictionary) -> Rect2:
+	if frame.tabs.all(func(id: String) -> bool: return _layout.hidden.has(id)):
+		return Rect2()
+	var limits := _limits(frame)
+	var wanted := frame.duplicate()
+	wanted.w = minf(wanted.w, limits[1].x)
+	wanted.h = minf(wanted.h, limits[1].y)
+	return Layout.place(wanted, size, limits[0])
+
+## Whether a handle above frame `i` would be on screen and clear of other windows, where it cannot be buried. The
+## window being dragged is ignored, so the handle it is being dropped on holds still.
+func _room_above(i: int, rects: Array) -> bool:
+	var rect: Rect2 = rects[i]
+	var above := Rect2(rect.position - Vector2(0.0, UiWindow.HANDLE.y), Vector2(rect.size.x, UiWindow.HANDLE.y))
+	if above.position.y < 0.0:
+		return false
+	for other in rects.size():
+		if other != i and not _layout.frames[other].tabs.has(_drag.get("id", "")) and above.intersects(rects[other]):
+			return false
+	return true
 
 func _new_window() -> Control:
 	var window := UiWindow.new()

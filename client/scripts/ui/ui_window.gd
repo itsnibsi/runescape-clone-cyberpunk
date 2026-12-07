@@ -73,7 +73,8 @@ func _left_press(part: Control, event: InputEvent) -> bool:
 	return event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 
 ## `tabs` are the shown ids sharing this frame, `titles` their names.
-func show_frame(rect: Rect2, tabs: Array, titles: Array, front: String, editing: bool, closable: bool) -> void:
+func show_frame(rect: Rect2, tabs: Array, titles: Array, front: String, editing: bool, closable: bool,
+		room_above: bool) -> void:
 	position = rect.position
 	size = rect.size
 	active = front
@@ -93,10 +94,10 @@ func show_frame(rect: Rect2, tabs: Array, titles: Array, front: String, editing:
 		tab.queue_redraw()
 	body.position = Vector2(PADDING, top + PADDING)
 	body.size = (size - Vector2(PADDING * 2.0, top + PADDING * 2.0)).max(Vector2.ZERO)
-	# The handle sits above the window, or just inside its top when the screen leaves no room.
+	# The handle sits above the window, or just inside its top when there is no clear room.
 	var width_of_both := HANDLE.x + (CROSS.x if closable else 0.0)
 	var left := floorf((size.x - width_of_both) / 2.0)
-	var y := -HANDLE.y if rect.position.y >= HANDLE.y else top
+	var y := -HANDLE.y if room_above else top
 	_handle.position = Vector2(left, y)
 	_handle.size = HANDLE
 	_cross.position = Vector2(left + HANDLE.x, y)

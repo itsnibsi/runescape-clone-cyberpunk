@@ -12,6 +12,8 @@ Code: `client/scripts/ui/` (`layout.gd` data, `window_manager.gd`, `ui_window.gd
   closes a context menu, then leaves editing, then opens or closes the screen.
 - **Editing:** each window gets a handle (move, or drop on another handle to share a frame), a cross (hide) and a corner
   grip (resize). Drag a tab off its row to pull it out. Reset layout and Done are at the top of the screen.
+- A handle sits above its window, or inside its top when the screen edge or another window is in the way. The icon
+  strip is drawn above every window, and the Reset layout and Done bar below them, so nothing can bury a handle.
 - Moving and resizing snap within 10 px to the screen and other windows; `Alt` places freely.
 - Clicks and scrolling on a window never reach the world.
 
