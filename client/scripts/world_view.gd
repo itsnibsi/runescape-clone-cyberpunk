@@ -82,6 +82,7 @@ var _banner_label: Label
 var _status_timer := 0.0
 
 func _ready() -> void:
+	Cursors.use()
 	_build_environment()
 	_build_map()
 	_build_backdrop()
@@ -418,13 +419,12 @@ func pointer_in_world(point: Vector2) -> bool:
 	return not (menu.visible or settings.visible or windows.covers(point)) \
 		and get_viewport().get_visible_rect().has_point(point)
 
-## Highlight, cursor and tooltip for a screen position (null for none).
+## Highlight and tooltip for a screen position (null for none).
 func hover_at(pos: Variant) -> void:
 	var in_world: bool = pos != null and pointer_in_world(pos)
 	var first: Dictionary = _entries_at(pos if in_world else null)[0]
 	var acting: bool = first.kind == "option" or first.kind == "useon"
 	_set_highlight(first.target.node if acting else null)  # scenery with nothing to do stays dark
-	Cursors.show("arrow" if not acting else ("talk" if Interaction.verb(first) == "Talk to" else "use"))
 	var words := []  # plain walking says nothing
 	if acting:
 		words = Interaction.parts(first)

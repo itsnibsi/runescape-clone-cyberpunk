@@ -3,7 +3,7 @@
 Point-and-click: what happens between hovering something and the server doing it.
 
 ## Client
-Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `ui/hover_tip.gd`, `cursors.gd`, `message_box.gd`). Chat is in `docs/design/interface.md`.
+Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `ui/hover_tip.gd`, `cursors.gd` (one plain arrow), `message_box.gd`). Chat is in `docs/design/interface.md`.
 - A **target** is a named object or an NPC. Picking is a ray against a box around each model (no physics). Unnamed
   scenery is never a target.
 - **Menu:** options of everything under the cursor (nearest first), Walk here, an Examine per target, Cancel. A combat
@@ -13,7 +13,7 @@ Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `
 - **Tooltip** beside the pointer says what a left click does, in the world and over carried items. Plain walking says
   nothing, except while using an item. Hidden under the menu, the `Esc` screen, interface editing, a drag, a camera
   turn or a pointer outside the game. It never takes the mouse.
-- **Left click** does the first menu entry if it is an option, else walks. The tooltip, cursor and highlight show
+- **Left click** does the first menu entry if it is an option, else walks. The tooltip and highlight show
   which. Only something with an option lights up; scenery you can merely examine does not. Hovering never marks the
   ground.
 - **Click marks** (`ground_marker.gd`): corner brackets on a walk destination until arrival; on a chosen target,

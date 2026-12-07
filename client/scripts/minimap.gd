@@ -165,8 +165,7 @@ func _on_map(point: Vector2) -> Vector2:
 	return MinimapMath.to_screen(point, _here, _yaw, _scale, _map.size)
 
 func _dot(at: Vector2, color: Color) -> void:
-	_map.draw_circle(at, 3.5, Color.BLACK)
-	_map.draw_circle(at, 2.5, color)
+	_map.draw_circle(at, 2.5, color, true, -1.0, true)
 
 func _picture(square: Vector2i) -> Texture2D:
 	if library == null:
