@@ -71,6 +71,17 @@ pub struct NpcDef {
     pub options: Vec<String>,
 }
 
+/// How an object occupies the grid.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ObjectShape {
+    /// Fills its `width` x `length` footprint.
+    #[default]
+    Solid,
+    /// Sits on one edge of a single tile.
+    Wall,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ObjectDef {
@@ -80,6 +91,8 @@ pub struct ObjectDef {
     pub width: u8,
     #[serde(default = "one")]
     pub length: u8,
+    #[serde(default)]
+    pub shape: ObjectShape,
     #[serde(default = "yes")]
     pub blocks_walk: bool,
     #[serde(default)]

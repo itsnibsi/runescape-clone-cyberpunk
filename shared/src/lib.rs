@@ -3,6 +3,7 @@ pub mod collision;
 pub mod constants;
 pub mod content;
 pub mod coords;
+pub mod map;
 pub mod names;
 pub mod pathfinding;
 pub mod protocol;

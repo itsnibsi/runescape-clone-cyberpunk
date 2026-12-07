@@ -167,6 +167,9 @@ impl Loader {
                 check_options(&def.options)?;
                 check_size("width", def.width)?;
                 check_size("length", def.length)?;
+                if def.shape == super::ObjectShape::Wall && (def.width, def.length) != (1, 1) {
+                    return Err("a wall is 1x1".into());
+                }
                 self.defs.objects.insert(key, def);
             }
             Kind::Var => {
