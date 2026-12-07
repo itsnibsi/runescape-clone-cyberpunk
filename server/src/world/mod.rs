@@ -1007,8 +1007,8 @@ mod tests {
             ..WorldConfig::default()
         };
         let mut w = TestWorld::with_map(cfg, map.collision);
-        // On the old endless grid, but outside the yard.
-        let wanderer = w.join_as("Wanderer", t(2, 2));
+        // Far outside any map, as a save from the old endless grid could be.
+        let wanderer = w.join_as("Wanderer", t(-1000, -1000));
         w.step_one();
         assert_eq!(w.pos(wanderer), map.spawn);
     }
