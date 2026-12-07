@@ -16,10 +16,12 @@ approved before coding (CLAUDE.md §11).
 6. **Content pipeline** (`2026-12-07-content-pipeline.md`): TOML definitions, the `content-check` CLI, the numeric-ID lock
    file, var declarations.
 
+7a. **Map format and exporter** (`2026-12-07-map-format-and-exporter.md`): authored area scenes, export, derived
+    collision, test yard.
+
 ## Proposed next, in order
-7. **Map and world.** The Godot-to-server map exporter (collision flags, object placements, NPC spawns, zone metadata),
-   the first hand-built rail-junction area (with its short area design doc), terrain on the client, minimap. Replaces the
-   demo map and the dev grid.
+7b. **The first area.** The hand-built rail-junction town with its short area design doc and first third-party assets.
+7c. **Minimap.**
 8. **Interaction layer.** Right-click menus with coloured names and levels, examine text, hover cursors, queued
    walk-then-act interactions, run energy. Needs objects and NPCs from steps 6 and 7.
 9. **UI framework.** Theme and 9-slice "worn diegetic tech" frames, window manager (movable, resizable, lockable,

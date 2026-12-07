@@ -1,8 +1,8 @@
 # Map format and exporter (M1 step 7a)
 
-Status: **approved 2026-12-07**, in progress.
+Status: **done 2026-12-07**.
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans. Steps use checkbox (`- [ ]`) syntax.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans. Steps use checkbox (`- [x]`) syntax.
 
 ## Intent
 Areas are Godot scenes. The server gets its map from an export of those scenes, and the client shows the same scenes, so
@@ -122,38 +122,43 @@ y = 35
 **Files:** `shared/src/map.rs`, `shared/src/lib.rs`, `shared/src/content/{defs,load,mod}.rs`.
 **Produces:** `ObjectShape { Solid, Wall }` as `ObjectDef::shape`; `map::load_maps(content_root: &Path, defs: &Defs)
 -> Result<WorldMap, Vec<ContentError>>` with `WorldMap { collision: CollisionMap, spawn: TileCoord, areas: usize }`.
-- [ ] Failing tests: ground, water, off-ground in a loaded square (focus 3); solid footprint and wall edge at `rot` 0-3
+- [x] Failing tests: ground, water, off-ground in a loaded square (focus 3); solid footprint and wall edge at `rot` 0-3
   (focus 2); `blocks_walk = false`; errors for no maps, bad TOML, unknown field, version, unknown key, `rot = 4`, ragged
   rows, unknown surface, overlapping solids, object off ground, spawn or NPC on a blocked tile, spawn count not one,
   areas overlapping; a wall object that is not 1x1.
-- [ ] Implement. Commit `feat(shared): map loading and collision`.
+- [x] Implement. Commit `feat(shared): map loading and collision`.
 
 ### Task 2: Compass fix
 **Files:** `client/scripts/{tile_space,world_view,entity_view,world_smoke}.gd`.
 **Produces:** `TileSpace.to_world(tile: Vector2, height := 0.0) -> Vector3` (tile centre), `TileSpace.to_tile(world) -> Vector2i`.
-- [ ] Failing smoke: clicking above the player on screen, at yaw 0, walks to `own + (0, 3)`.
-- [ ] Implement. Commit `fix(client): north is up and the world is no longer mirrored`.
+- [x] Failing smoke: clicking above the player on screen, at yaw 0, walks to `own + (0, 3)`.
+- [x] Implement. Commit `fix(client): north is up and the world is no longer mirrored`.
 
 ### Task 3: Authoring nodes, test yard and exporter
 **Files:** `client/addons/map_export/{plugin.cfg,plugin.gd,exporter.gd,cli.gd,export_test.gd}`, `.../nodes/*.gd`,
 `client/areas/test_yard.tscn`, `client/areas/pieces/{slag_heap,chain_fence,shed_wall}.tscn`,
 `content/data/objects.toml` (`shed_wall`, shapes), `content/ids.lock`, `content/maps/test_yard.toml`, CI, `project.godot`.
 **Produces:** `godot --headless --path client -s res://addons/map_export/cli.gd [-- --check]`; exit 0 or 1.
-- [ ] Failing `export_test.gd`: off-grid, tilted and scaled nodes, two spawns, empty key all give errors naming the node
+- [x] Failing `export_test.gd`: off-grid, tilted and scaled nodes, two spawns, empty key all give errors naming the node
   (focus 1); a small built scene gives exactly the expected text; `rotation.y` of 90 degrees exports `rot = 1`.
-- [ ] Implement, build the yard, export. `--check` fails on a differing or orphaned file (focus 5). Add both runs to CI.
+- [x] Implement, build the yard, export. `--check` fails on a differing or orphaned file (focus 5). Add both runs to CI.
   Commit `feat(client): map authoring nodes and exporter`.
 
 ### Task 4: Server and `content-check` use maps
 **Files:** `server/src/{main,world/mod,world/demo}.rs`, `tools/content-check/src/main.rs`, test fixtures.
-- [ ] Failing tests: server refuses a broken map naming the file; `content-check` fails on one; a character saved off the
+- [x] Failing tests: server refuses a broken map naming the file; `content-check` fails on one; a character saved off the
   map joins at spawn (focus 4).
-- [ ] Implement; `demo_map` goes, `open_map` stays for tests. Commit `feat(server): load the exported maps`.
+- [x] Implement; `demo_map` goes, `open_map` stays for tests. Commit `feat(server): load the exported maps`.
 
 ### Task 5: Client shows the area
 **Files:** `client/scripts/world_view.gd`; remove `grid.gdshader`.
-- [ ] Instance every scene in `res://areas/`; run all smoke tests; take and look at a screenshot.
+- [x] Instance every scene in `res://areas/`; run all smoke tests; take and look at a screenshot.
   Commit `feat(client): render the authored area`.
 
 ### Task 6: Docs
 `docs/design/maps.md` (how to edit and export), ADR 0008, CLAUDE.md §10/§12/§13, roadmap (7a/7b/7c), this outcome.
+
+## Outcome
+- Done. Differences: `demo.rs` stays as test fixtures (existing tests rely on its fence) and the server no longer uses it;
+  exactly one player spawn across all areas rather than one per area.
+- Reviewed by the author only (no separate reviewer).

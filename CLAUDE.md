@@ -453,7 +453,8 @@ _One line per system: what it does, where it lives, design doc._
 - `server`: headless server; SQLite migrations (`server/migrations/`, opened by `server/src/persist/sqlite.rs`), Luau sandbox spike (`server/src/script.rs`).
 - `server::persist`: repositories (`AccountRepo`, `CharacterRepo`), versioned `CharacterSnapshot`, persistence actor (ordered, coalescing, retrying); `server::online`: who is logged in. Docs: `docs/design/persistence.md`, ADR 0006.
 - `server::world`: deterministic tick state machine (`World::tick`), player walking; `server::tick`: paced tick thread, `NetEvent` handoff, budget warnings; `server::net`: TCP listener, handshake, per-connection tasks (ADR 0004); `server::world::interest`: per-recipient visibility (radius 15, hysteresis 1); `server::harness::TestWorld` steps ticks in tests. Docs: `docs/tech/tick-order.md`.
-- `client-ext`: Rust GDExtension; smoke node `Hello`. `client-ext::session` is the pure-Rust client: `Session` (TCP handshake, reader thread, `ClientEvent`s), `EntityTable` (tick interpolation), `LocalServer` (spawns the server child). `GameConnection` is the polled Godot node over it (ADR 0005); `NameRules` shares the server's name validation with the login screen (`client/scripts/login_screen.gd`). `client/` is the Godot project: `client/scripts/world_view.gd` is the dev world scene (grid ground, orbit camera, click-to-walk, entity views).
+- `client-ext`: Rust GDExtension; smoke node `Hello`. `client-ext::session` is the pure-Rust client: `Session` (TCP handshake, reader thread, `ClientEvent`s), `EntityTable` (tick interpolation), `LocalServer` (spawns the server child). `GameConnection` is the polled Godot node over it (ADR 0005); `NameRules` shares the server's name validation with the login screen (`client/scripts/login_screen.gd`). `client/` is the Godot project: `client/scripts/world_view.gd` is the dev world scene (authored areas, orbit camera, click-to-walk, entity views); `client/scripts/tile_space.gd` maps tiles to world (north is -z).
+- Maps: areas are scenes in `client/areas/`, exported by `client/addons/map_export/` to `content/maps/`; `shared::map` derives collision for the server and `content-check`. Docs: `docs/design/maps.md`, ADR 0008.
 - Versions: `docs/tech/versions.md`. Decisions: `docs/tech/decisions/`.
 
 ## 13. Commands (keep updated)
@@ -466,7 +467,8 @@ _One line per system: what it does, where it lives, design doc._
 - Dev screenshot (windowed, opens a window briefly): `... --path client --resolution 1280x720 -- --screenshot=<file.png> --server=../target/debug/server.exe`
 - Run server: `cargo run -p server -- --port 0 [--db <path>] [--content <dir>] [--exit-on-stdin-close]` (the flag shuts the server down when stdin closes, which is how a client-spawned child dies with its parent; prints `LISTENING 127.0.0.1:<port>` on stdout; `--content` defaults to `content` and the server will not start if it is broken; `--db` is the SQLite file, default `rustbloom.db` in the working directory, `:memory:` for a throwaway one; `RUST_LOG=debug` shows per-tick timing on stderr)
 - Check content (CI too): `cargo run -p content-check`; after adding content `-- --write`; renaming or removing a key: `-- --rename <old> <new>`, `-- --retire <key>` (`docs/design/content.md`).
-- Map export, icon render: not implemented yet.
+- Export maps (CI checks with `-- --check`): `... --headless --path client -s res://addons/map_export/cli.gd`, or Project > Tools > Export maps in the editor; exporter tests: `... -s res://addons/map_export/export_test.gd`.
+- Icon render: not implemented yet.
 
 ## 14. Open questions for the user
 - Final game title (candidates: **Rustbloom**, **Ashgrid**, **Lowlight**, **Afterlight**; trademark and Steam
