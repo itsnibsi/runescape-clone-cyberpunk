@@ -42,18 +42,31 @@ pub fn problems(content_root: &Path) -> Vec<String> {
     unlisted.chain(missing).collect()
 }
 
-/// NPCs whose model is not in `client/models/` of the repository holding `content_root`. Object models are checked by
-/// the map exporter, which also measures them.
+/// NPC and item models not in `client/models/` of the repository holding `content_root`, and items without an icon.
+/// Object models are checked by the map exporter, which also measures them.
 pub fn missing_models(content_root: &Path, defs: &Defs) -> Vec<String> {
     let dir = content_root.join("../client/models");
     if !dir.is_dir() {
         return Vec::new();
     }
-    defs.npcs
+    let missing = |key: &str, model: &str| {
+        (!dir.join(model).is_file()).then(|| format!("{key}: client/models/{model} does not exist"))
+    };
+    let mut problems: Vec<String> = defs
+        .npcs
         .iter()
-        .filter(|(_, npc)| !dir.join(&npc.model).is_file())
-        .map(|(key, npc)| format!("{key}: client/models/{} does not exist", npc.model))
-        .collect()
+        .filter_map(|(key, npc)| missing(key, &npc.model))
+        .collect();
+    for (key, item) in defs.items.iter().filter(|(_, i)| !i.model.is_empty()) {
+        problems.extend(missing(key, &item.model));
+        let icon = format!("icons/{}.png", key.trim_start_matches("item."));
+        if !content_root.join("../client").join(&icon).is_file() {
+            problems.push(format!(
+                "{key}: client/{icon} does not exist (render the icons)"
+            ));
+        }
+    }
+    problems
 }
 
 /// Relative paths with `/`, leaving out the listing and the files Godot writes beside imports.
@@ -71,4 +84,34 @@ fn collect(dir: &Path, prefix: &str, out: &mut Vec<String>) -> std::io::Result<(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use shared::content::load_defs;
+
+    #[test]
+    fn an_item_needs_the_model_it_names_and_an_icon() {
+        let repo = std::env::temp_dir().join(format!("assets-{}", std::process::id()));
+        let content = repo.join("content");
+        fs::create_dir_all(content.join("data")).unwrap();
+        fs::create_dir_all(repo.join("client/models")).unwrap();
+        fs::create_dir_all(repo.join("client/icons")).unwrap();
+        let item = "[item.rag]\nname = \"Rag\"\nexamine = \"E\"\nmodel = \"rag.tscn\"\n";
+        fs::write(content.join("data/i.toml"), item).unwrap();
+        let defs = load_defs(&content).unwrap();
+        let missing = missing_models(&content, &defs);
+        assert_eq!(
+            missing,
+            [
+                "item.rag: client/models/rag.tscn does not exist",
+                "item.rag: client/icons/rag.png does not exist (render the icons)",
+            ]
+        );
+        fs::write(repo.join("client/models/rag.tscn"), "").unwrap();
+        fs::write(repo.join("client/icons/rag.png"), "").unwrap();
+        assert!(missing_models(&content, &defs).is_empty());
+        fs::remove_dir_all(repo).unwrap();
+    }
 }

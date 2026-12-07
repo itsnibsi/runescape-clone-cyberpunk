@@ -1,8 +1,0 @@
-[package]
-name = "icon-render"
-edition.workspace = true
-version.workspace = true
-publish.workspace = true
-
-[dependencies]
-shared.workspace = true

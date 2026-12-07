@@ -127,7 +127,11 @@ impl Client {
                         .map(|m| m.steps.len())
                         .sum::<usize>();
                 }
-                Some(ServerMessage::Visibility { .. } | ServerMessage::RunEnergy { .. }) => {}
+                Some(
+                    ServerMessage::Visibility { .. }
+                    | ServerMessage::RunEnergy { .. }
+                    | ServerMessage::GroundItems { .. },
+                ) => {}
                 other => panic!("while walking got {other:?}"),
             }
         }
@@ -423,6 +427,10 @@ fn autosave_bounds_loss_when_the_process_is_killed() {
     fn spawn(db: &Path) -> (Child, SocketAddr) {
         let mut child = Command::new(env!("CARGO_BIN_EXE_server"))
             .args(["--port", "0", "--autosave-ticks", "3"])
+            // If an assertion fails, the pipe closes with the test and the server goes too, instead of living on and
+            // holding the test run's output open.
+            .arg("--exit-on-stdin-close")
+            .stdin(Stdio::piped())
             .args([
                 "--content",
                 concat!(env!("CARGO_MANIFEST_DIR"), "/../content"),
