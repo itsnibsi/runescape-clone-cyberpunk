@@ -89,19 +89,54 @@ impl Scene {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use shared::pathfinding::find_path_to;
+    use shared::reach::in_reach;
 
-    /// The shipped content: Mara and the slag heaps must come out of it.
+    /// The shipped content: the junction's people and heaps, all reachable from the player start.
     #[test]
-    fn the_test_yard_has_mara_and_salvageable_heaps() {
+    fn the_junction_has_its_people_and_heaps_all_reachable() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
         let content = Content::load(&root).unwrap();
         let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
         let scene = Scene::new(&content, &map);
+
+        let mut names: Vec<&str> = scene.npcs.iter().map(|n| n.name.as_str()).collect();
+        names.sort_unstable();
+        assert_eq!(
+            names,
+            [
+                "Bel", "Fisher", "Hauler", "Hauler", "Mara", "Medic", "Ostrik", "Watcher"
+            ]
+        );
         let mara = scene.npcs.iter().find(|n| n.name == "Mara").unwrap();
+        assert_eq!(mara.pos, TileCoord::new(30, 34, 0));
         assert_eq!(mara.options, ["Talk to"]);
         assert_eq!(mara.npc, content.ids.id("npc.dockhand_mara").unwrap());
         let heap = content.ids.id("object.slag_heap").unwrap();
         assert_eq!(scene.objects.keys().filter(|k| k.0 == heap).count(), 3);
         assert_eq!(scene.objects.len(), 3, "only things with options");
+
+        assert_eq!(map.spawn, TileCoord::new(32, 32, 0));
+        let reachable = |target: Footprint, standable: bool| {
+            let nearest = TileCoord::new(target.x, target.y, target.plane);
+            find_path_to(&map.collision, map.spawn, nearest, |at| {
+                in_reach(&map.collision, at, &target, standable)
+            })
+            .reached
+        };
+        for npc in &scene.npcs {
+            assert!(
+                reachable(npc.footprint(), false),
+                "{} at {:?}",
+                npc.name,
+                npc.pos
+            );
+        }
+        for (key, object) in &scene.objects {
+            assert!(
+                reachable(object.footprint, object.standable),
+                "object at {key:?}"
+            );
+        }
     }
 }

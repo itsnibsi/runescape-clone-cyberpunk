@@ -3,8 +3,8 @@ version = 1
 
 [next]
 item = 4
-npc = 2
-object = 16
+npc = 8
+object = 22
 
 [item]
 raw_canal_fish = 1
@@ -12,11 +12,19 @@ scrap_steel = 2
 scrip = 3
 
 [npc]
+canal_fisher = 2
+clinic_medic = 3
 dockhand_mara = 1
+hauler = 4
+shopkeeper_bel = 5
+signal_watcher = 6
+stationmaster_ostrik = 7
 
 [object]
 broadleaf = 12
+cargo_stack = 16
 chain_fence = 1
+cookfire = 17
 covered_car = 4
 crate = 5
 dead_tree = 13
@@ -25,8 +33,12 @@ jerrycan = 7
 oil_drum = 8
 pine = 14
 pine_small = 15
+rail = 18
 rusty_drum = 9
+scales = 19
 shed_wall = 3
+signal_box = 20
 slag_heap = 2
 tyre_stack = 10
+workbench = 21
 yard_lamp = 11

@@ -3,3 +3,39 @@ name = "Mara"
 examine = "Counting something, and not pleased with the total."
 options = ["Talk to"]
 model = "characters/worker.tscn"
+
+[npc.stationmaster_ostrik]
+name = "Ostrik"
+examine = "Has the timetable open. Has had it open for some time."
+options = ["Talk to"]
+model = "characters/traveller.tscn"
+
+[npc.shopkeeper_bel]
+name = "Bel"
+examine = "Weighing up your face against your credit."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+
+[npc.signal_watcher]
+name = "Watcher"
+examine = "Hasn't blinked since you got here."
+options = ["Talk to"]
+model = "characters/traveller.tscn"
+
+[npc.clinic_medic]
+name = "Medic"
+examine = "Clean hands. Everything else is negotiable."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+
+[npc.canal_fisher]
+name = "Fisher"
+examine = "Patient, or asleep. Hard to say."
+options = ["Talk to"]
+model = "characters/traveller.tscn"
+
+[npc.hauler]
+name = "Hauler"
+examine = "Walks like the load is still there."
+options = ["Talk to"]
+model = "characters/worker.tscn"

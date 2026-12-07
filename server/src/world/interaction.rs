@@ -53,7 +53,8 @@ struct Found<'a> {
 /// Placeholder answers until dialogue scripts and skills exist.
 fn reply(option: &str, speaker: Option<&str>) -> String {
     match (option, speaker) {
-        ("Talk to", Some(name)) => format!("{name} is busy counting."),
+        ("Talk to", Some("Mara")) => "Mara is busy counting.".into(),
+        ("Talk to", Some(name)) => format!("{name} has nothing to say yet."),
         ("Salvage", _) => "You have nothing to salvage with yet.".into(),
         _ => "Nothing interesting happens.".into(),
     }
@@ -293,6 +294,20 @@ mod tests {
         let c = w.join();
         w.beats(1);
         (w, c)
+    }
+
+    #[test]
+    fn only_mara_is_counting() {
+        let mut scene = mara_at(33, 32);
+        scene.npcs[0].name = "Ostrik".into();
+        let mut w = TestWorld::with_scene(WorldConfig::default(), open_map(), scene);
+        let c = w.join();
+        w.beats(1);
+        w.send(c, talk(MARA, false));
+        assert_eq!(
+            said(&w.beat(), c),
+            vec![("Ostrik has nothing to say yet.".into(), Some(MARA))]
+        );
     }
 
     #[test]

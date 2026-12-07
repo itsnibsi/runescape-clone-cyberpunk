@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.36, 0.3, 0.26, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.16, 0.14, 0.13, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+albedo_color = Color(0.55, 0.28, 0.14, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="b0"]
+size = Vector3(1.7, 0.2, 0.9)
+material = SubResource("m0")
+
+[sub_resource type="BoxMesh" id="b1"]
+size = Vector3(0.12, 1.5, 0.12)
+material = SubResource("m1")
+
+[sub_resource type="BoxMesh" id="b2"]
+size = Vector3(0.6, 0.35, 0.1)
+material = SubResource("m2")
+
+[node name="Scales" type="Node3D"]
+
+[node name="Part0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.1, 0)
+mesh = SubResource("b0")
+
+[node name="Part1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.95, -0.3)
+mesh = SubResource("b1")
+
+[node name="Part2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 1.7, -0.3)
+mesh = SubResource("b2")

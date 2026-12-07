@@ -103,3 +103,48 @@ category = "plants"
 name = "Dead tree"
 examine = "Whatever was in the soil, it drank first."
 blocks_projectiles = true
+
+[object.rail]
+model = "rail.tscn"
+category = "rail"
+name = "Track"
+examine = "No shine on it. Nothing has run over this in a while."
+blocks_walk = false
+
+[object.cargo_stack]
+model = "cargo_stack.tscn"
+category = "cargo"
+name = "Cargo"
+examine = "Weighed, tagged and paid for. All it needs is somewhere to go."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.signal_box]
+model = "signal_box.tscn"
+category = "buildings"
+name = "Signal box"
+examine = "Every lever is greased. Somebody hasn't given up."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.scales]
+model = "scales.tscn"
+category = "buildings"
+name = "Scales"
+examine = "Accurate. People have checked, repeatedly."
+width = 2
+
+[object.workbench]
+model = "workbench.tscn"
+category = "salvage"
+name = "Workbench"
+examine = "One leg is a car jack."
+width = 2
+
+[object.cookfire]
+model = "cookfire.tscn"
+category = "buildings"
+name = "Cookfire"
+examine = "Whatever's in the pot has been in there a while."

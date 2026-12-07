@@ -5,7 +5,7 @@ Areas are Godot scenes in `client/areas/`, and they are only for editing. The ex
 neither reads the scenes.
 
 ## Editing an area
-Build the extension first (`cargo build -p client-ext`), then open `client/areas/test_yard.tscn`. North is -z (up in the
+Build the extension first (`cargo build -p client-ext`), then open `client/areas/junction.tscn` (the town, `docs/world/junction.md`). North is -z (up in the
 top view).
 
 The **Map palette** dock:

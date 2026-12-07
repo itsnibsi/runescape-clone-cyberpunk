@@ -1,6 +1,6 @@
 # The first area (M1 step 7d)
 
-Status: **draft, awaiting approval**.
+Status: **approved 2026-12-07**.
 
 The place itself (premise, layout, landmarks, people) is in `docs/world/junction.md`.
 
@@ -66,3 +66,43 @@ looks like people live there.
 ## Left to the builder
 Exact layout, movement and talk timings, pieces and models, file formats. Spoken lines and examine texts are drafts in
 the approved voice, for you to edit.
+
+---
+
+# Implementation plan
+Executed inline on `main`. Stage 1 in detail; stages 2 to 4 are detailed after the layout verdict.
+
+## Global constraints
+- Player start stays at tile (32, 32) and Mara at (30, 34): server, client and smoke tests rely on the start.
+- Tiles 3 east and then 3 north of the start stay clear, with nothing named just south of them or of Mara.
+- Town is 96 x 64 tiles, `x` 0 to 95 and `y` 0 to 63 (north is high `y`): squares 0_0 and 1_0.
+
+## Review focus
+1. An NPC or heap walled off by the layout: every one must be reachable from the start.
+2. A character saved in the old yard on a tile that now blocks: starts at the spawn (existing test).
+3. Walking off the edge of the town or into the canal: you stop at the nearest walkable tile.
+4. Talking to someone other than Mara: no counting line.
+5. Frame time before batching: measured and reported, not assumed.
+
+## Stage 1: the rough town
+1. **Failing test** in `server/src/world/scene.rs`, replacing the test-yard one: shipped content has Mara at (30, 34),
+   Ostrik, Bel, the watcher, the medic, the fisher and two haulers; three slag heaps; and a path from the start to a
+   tile in reach of every NPC and heap. Run `cargo test -p server scene` and see it fail.
+2. **Failing test** in `server/src/world/interaction.rs`: talking to a non-Mara NPC answers
+   "`<name>` has nothing to say yet." Then make `reply` do that, keeping Mara's line.
+3. **Content:** NPC definitions; stand-in objects `rail`, `cargo_stack`, `signal_box`, `scales`, `workbench`, `cookfire`
+   with box models in `client/models/`; `cargo run -p content-check -- --write`.
+4. **Area:** `client/areas/junction.tscn` replaces `test_yard.tscn`; export the maps.
+5. **Checks:** update `world_smoke.gd` for two loaded squares; `cargo test --workspace`, fmt, clippy, `content-check`,
+   exporter tests and `--check`, all four Godot smoke tests.
+6. **Screenshots and frame time**, docs, commit. **Stop for the layout verdict.**
+
+## Stages 2 to 4
+As under *Stages* above.
+
+## Outcome of stage 1 (awaiting the layout verdict)
+- Town built; its first draft was placed by a one-off script from hand-chosen coordinates (forest and weeds scattered),
+  and the scene is edited by hand from now on.
+- Frame time at 1920x1080 (debug build, from the start): 9.3 ms, and 9.1 ms with the camera pulled far out.
+- The smoke test no longer assumes Mara is the only person in view.
+- Reviewed by the author only.

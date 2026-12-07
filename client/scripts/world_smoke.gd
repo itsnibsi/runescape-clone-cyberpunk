@@ -15,8 +15,8 @@ func run(_args: PackedStringArray) -> void:
 	if not await _until(func() -> bool: return conn.own_id() >= 0 and world.views.has(conn.own_id())):
 		return _fail("no own entity view (%s)" % conn.last_error())
 
-	# The world is built from the map data: the yard's square, with its ground and props.
-	var home: Array = [Vector2i(0, 0)]
+	# The world is built from the map data: the town's two squares, with their ground and props.
+	var home: Array = [Vector2i(0, 0), Vector2i(1, 0)]
 	if not await _until(func() -> bool: return world.map.loaded_squares() == home):
 		return _fail("loaded squares are %s" % [world.map.loaded_squares()])
 	var meshes: int = world.map.find_children("*", "MeshInstance3D", true, false).size()
@@ -66,16 +66,17 @@ func run(_args: PackedStringArray) -> void:
 	if not (problem is String and problem.is_empty()):
 		return _fail(str(problem))
 
+	var already: int = world.views.size()  # you and whoever lives nearby
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
 	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Two"):
 		return _fail("peer could not connect: " + peer.last_error())
 	if not await _until(func() -> bool:
 		peer.poll_events()
-		return world.views.size() == 3):
+		return world.views.size() == already + 1):
 		return _fail("no view for the second player (views: %d)" % world.views.size())
 	peer.shutdown()
-	if not await _until(func() -> bool: return world.views.size() == 2):
+	if not await _until(func() -> bool: return world.views.size() == already):
 		return _fail("the second player's view was not removed")
 
 	print("WORLD_OK")

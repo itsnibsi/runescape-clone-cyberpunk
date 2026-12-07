@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.42, 0.3, 0.18, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.27, 0.33, 0.24, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="b0"]
+size = Vector3(1.8, 0.9, 1.8)
+material = SubResource("m0")
+
+[sub_resource type="BoxMesh" id="b1"]
+size = Vector3(1.5, 0.7, 1.4)
+material = SubResource("m1")
+
+[node name="CargoStack" type="Node3D"]
+
+[node name="Part0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.45, -0.5)
+mesh = SubResource("b0")
+
+[node name="Part1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.25, -0.5)
+mesh = SubResource("b1")

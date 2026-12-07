@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.16, 0.14, 0.13, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(1.0, 0.45, 0.08, 1)
+roughness = 0.85
+emission_enabled = true
+emission = Color(1.0, 0.45, 0.08, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+albedo_color = Color(0.36, 0.3, 0.26, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="b0"]
+size = Vector3(0.8, 0.18, 0.8)
+material = SubResource("m0")
+
+[sub_resource type="BoxMesh" id="b1"]
+size = Vector3(0.45, 0.2, 0.45)
+material = SubResource("m1")
+
+[sub_resource type="BoxMesh" id="b2"]
+size = Vector3(0.38, 0.28, 0.38)
+material = SubResource("m2")
+
+[node name="Cookfire" type="Node3D"]
+
+[node name="Part0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+mesh = SubResource("b0")
+
+[node name="Part1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("b1")
+
+[node name="Part2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("b2")
