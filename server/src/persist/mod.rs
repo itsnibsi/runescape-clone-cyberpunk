@@ -1,0 +1,73 @@
+//! Persistence: repository traits, the snapshot format and the SQLite implementation (ADR 0006, once written).
+
+pub mod snapshot;
+pub mod sqlite;
+
+use snapshot::{CharacterSnapshot, SnapshotError};
+use std::future::Future;
+use std::path::PathBuf;
+
+pub use snapshot::CURRENT_SCHEMA;
+pub use sqlite::SqliteStore;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Account {
+    pub id: i64,
+    pub username: String,
+}
+
+/// A character as loaded for login.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LoadedCharacter {
+    pub id: i64,
+    /// The display name as first created (later logins may differ in case or separators).
+    pub name: String,
+    pub snapshot: CharacterSnapshot,
+    pub is_new: bool,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum StoreError {
+    #[error("cannot open database {path}: {source}")]
+    Open { path: PathBuf, source: sqlx::Error },
+    #[error("database error: {0}")]
+    Db(#[from] sqlx::Error),
+    /// The stored character could not be read. The row has been left untouched.
+    #[error("character {character_id} is unreadable: {reason}")]
+    Unreadable {
+        character_id: i64,
+        reason: SnapshotError,
+    },
+    #[error("character {0} does not exist")]
+    NoSuchCharacter(i64),
+}
+
+pub trait AccountRepo {
+    /// The account for `key` (a canonical name key), created on first use. Records the login time.
+    fn find_or_create(
+        &self,
+        username: &str,
+        key: &str,
+        now: i64,
+    ) -> impl Future<Output = Result<Account, StoreError>> + Send;
+}
+
+pub trait CharacterRepo {
+    /// The character with `key`, or a new one holding `spawn` (`is_new`). An unreadable row is an error and is
+    /// never overwritten.
+    fn load_or_create(
+        &self,
+        account: &Account,
+        name: &str,
+        key: &str,
+        now: i64,
+        spawn: CharacterSnapshot,
+    ) -> impl Future<Output = Result<LoadedCharacter, StoreError>> + Send;
+
+    fn save(
+        &self,
+        character_id: i64,
+        snapshot: &CharacterSnapshot,
+        now: i64,
+    ) -> impl Future<Output = Result<(), StoreError>> + Send;
+}

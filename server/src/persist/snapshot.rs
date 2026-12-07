@@ -1,0 +1,179 @@
+//! The saved form of a character: versioned JSON with a forward migration chain.
+//!
+//! Rules (CLAUDE.md §4): a save from an older version migrates forward, never fails; a save from a *newer* version is
+//! refused (`FromFuture`) rather than guessed at; a save that cannot be parsed is `Corrupt`. Callers must never replace
+//! a row they could not read.
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use shared::coords::TileCoord;
+
+/// Schema written by this build.
+pub const CURRENT_SCHEMA: u32 = 1;
+
+/// Everything about a character that survives logout. Grows with inventory, skills and vars in later steps; each
+/// addition is a new schema version with a migration step.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CharacterSnapshot {
+    pub position: TileCoord,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum SnapshotError {
+    #[error("saved character is corrupt: {0}")]
+    Corrupt(String),
+    #[error("saved character has schema {found}, newer than this server's {current}")]
+    FromFuture { found: u32, current: u32 },
+}
+
+/// One migration step: rewrites a snapshot of schema `n` into schema `n + 1`. `MIGRATIONS[0]` upgrades 1 to 2.
+pub type Migration = fn(&mut Value) -> Result<(), String>;
+
+/// The steps from schema 1 up to [`CURRENT_SCHEMA`]. Append one when the schema changes.
+pub const MIGRATIONS: &[Migration] = &[];
+
+impl CharacterSnapshot {
+    pub fn to_json(&self) -> String {
+        serde_json::to_string(self).expect("snapshot serializes")
+    }
+
+    /// Parse a stored row, migrating it to the current schema.
+    pub fn from_stored(schema_version: u32, json: &str) -> Result<Self, SnapshotError> {
+        Self::from_stored_with(schema_version, json, CURRENT_SCHEMA, MIGRATIONS)
+    }
+
+    /// [`Self::from_stored`] with an explicit chain, so the migration machinery is testable before a real step exists.
+    pub fn from_stored_with(
+        schema_version: u32,
+        json: &str,
+        current: u32,
+        steps: &[Migration],
+    ) -> Result<Self, SnapshotError> {
+        if schema_version == 0 {
+            return Err(SnapshotError::Corrupt("schema version 0".into()));
+        }
+        if schema_version > current {
+            return Err(SnapshotError::FromFuture {
+                found: schema_version,
+                current,
+            });
+        }
+        let mut value: Value =
+            serde_json::from_str(json).map_err(|e| SnapshotError::Corrupt(e.to_string()))?;
+        for from in schema_version..current {
+            let step = steps.get(from as usize - 1).ok_or_else(|| {
+                SnapshotError::Corrupt(format!("no migration from schema {from}"))
+            })?;
+            step(&mut value)
+                .map_err(|e| SnapshotError::Corrupt(format!("migration {from}: {e}")))?;
+        }
+        serde_json::from_value(value).map_err(|e| SnapshotError::Corrupt(e.to_string()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn snap(x: i32) -> CharacterSnapshot {
+        CharacterSnapshot {
+            position: TileCoord::new(x, 7, 0),
+        }
+    }
+
+    #[test]
+    fn round_trips() {
+        let s = snap(-5);
+        assert_eq!(
+            CharacterSnapshot::from_stored(CURRENT_SCHEMA, &s.to_json()).unwrap(),
+            s
+        );
+    }
+
+    #[test]
+    fn hand_written_v1_fixture_loads() {
+        let json = r#"{"position":{"x":40,"y":33,"plane":0}}"#;
+        assert_eq!(
+            CharacterSnapshot::from_stored(1, json).unwrap(),
+            CharacterSnapshot {
+                position: TileCoord::new(40, 33, 0)
+            }
+        );
+    }
+
+    #[test]
+    fn unknown_extra_fields_are_tolerated() {
+        let json = r#"{"position":{"x":1,"y":2,"plane":0},"mood":"tired"}"#;
+        assert_eq!(
+            CharacterSnapshot::from_stored(1, json).unwrap().position,
+            TileCoord::new(1, 2, 0)
+        );
+    }
+
+    #[test]
+    fn newer_schema_is_refused() {
+        assert_eq!(
+            CharacterSnapshot::from_stored(99, "{}"),
+            Err(SnapshotError::FromFuture {
+                found: 99,
+                current: CURRENT_SCHEMA
+            })
+        );
+    }
+
+    #[test]
+    fn garbage_and_wrong_shapes_are_corrupt() {
+        for (v, json) in [
+            (1, "not json"),
+            (1, ""),
+            (1, "{}"),
+            (1, r#"{"position":"here"}"#),
+            (1, r#"{"position":{"x":1,"y":2,"plane":999}}"#),
+            (0, r#"{"position":{"x":1,"y":2,"plane":0}}"#),
+        ] {
+            assert!(
+                matches!(
+                    CharacterSnapshot::from_stored(v, json),
+                    Err(SnapshotError::Corrupt(_))
+                ),
+                "{json:?}"
+            );
+        }
+    }
+
+    // A fake two-step chain: v1 stored `pos: [x, y]`; v2 renamed it to `position` as an object; v3 added plane.
+    fn v1_to_v2(v: &mut Value) -> Result<(), String> {
+        let arr = v["pos"].take();
+        let a = arr.as_array().ok_or("pos is not an array")?;
+        v["position"] = serde_json::json!({ "x": a[0], "y": a[1] });
+        v.as_object_mut().unwrap().remove("pos");
+        Ok(())
+    }
+    fn v2_to_v3(v: &mut Value) -> Result<(), String> {
+        v["position"]["plane"] = 0.into();
+        Ok(())
+    }
+
+    #[test]
+    fn migration_chain_runs_every_step_from_the_stored_version() {
+        let steps: &[Migration] = &[v1_to_v2, v2_to_v3];
+        let from_v1 = CharacterSnapshot::from_stored_with(1, r#"{"pos":[4,5]}"#, 3, steps);
+        assert_eq!(from_v1.unwrap().position, TileCoord::new(4, 5, 0));
+        let from_v2 =
+            CharacterSnapshot::from_stored_with(2, r#"{"position":{"x":6,"y":7}}"#, 3, steps);
+        assert_eq!(from_v2.unwrap().position, TileCoord::new(6, 7, 0));
+    }
+
+    #[test]
+    fn failing_or_missing_migration_is_corrupt_not_a_panic() {
+        let steps: &[Migration] = &[v1_to_v2];
+        assert!(matches!(
+            CharacterSnapshot::from_stored_with(1, r#"{"pos":"x"}"#, 2, steps),
+            Err(SnapshotError::Corrupt(_))
+        ));
+        assert!(matches!(
+            CharacterSnapshot::from_stored_with(1, "{}", 3, steps),
+            Err(SnapshotError::Corrupt(_))
+        ));
+    }
+}
