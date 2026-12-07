@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/Concrete034/color.jpg" id="Concrete034c"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/Concrete034/normalgl.jpg" id="Concrete034n"]
+
+[sub_resource type="StandardMaterial3D" id="concrete"]
+albedo_color = Color(0.62, 0.6, 0.55, 1)
+roughness = 0.8
+albedo_texture = ExtResource("Concrete034c")
+normal_enabled = true
+normal_texture = ExtResource("Concrete034n")
+uv1_triplanar = true
+uv1_scale = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="yellow"]
+albedo_color = Color(0.66, 0.5, 0.12, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="p0"]
+size = Vector3(1.0, 0.12, 0.2)
+material = SubResource("concrete")
+
+[sub_resource type="BoxMesh" id="p1"]
+size = Vector3(0.48, 0.015, 0.12)
+material = SubResource("yellow")
+
+[node name="PlatformEdge" type="Node3D"]
+
+[node name="Part0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.4)
+mesh = SubResource("p0")
+
+[node name="Part1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.125, -0.4)
+mesh = SubResource("p1")

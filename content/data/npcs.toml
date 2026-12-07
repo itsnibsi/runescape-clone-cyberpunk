@@ -13,7 +13,7 @@ says = [
 name = "Ostrik"
 examine = "Has the timetable open. Has had it open for some time."
 options = ["Talk to"]
-model = "characters/traveller.tscn"
+model = "characters/stationmaster.tscn"
 says = [
   "Delayed. Not cancelled. Delayed.",
   "Signal's clear. Any minute now.",
@@ -24,7 +24,7 @@ says = [
 name = "Bel"
 examine = "Weighing up your face against your credit."
 options = ["Talk to"]
-model = "characters/worker.tscn"
+model = "characters/shopkeeper.tscn"
 says = [
   "Scrip's fine. For now.",
   "Prices as marked. Marks subject to change.",
@@ -35,7 +35,7 @@ says = [
 name = "Watcher"
 examine = "Hasn't blinked since you got here."
 options = ["Talk to"]
-model = "characters/traveller.tscn"
+model = "characters/watcher.tscn"
 says = [
   "There was a light. Up the line.",
   "Two nights ago. Maybe three.",
@@ -46,7 +46,7 @@ says = [
 name = "Medic"
 examine = "Clean hands. Everything else is negotiable."
 options = ["Talk to"]
-model = "characters/worker.tscn"
+model = "characters/medic.tscn"
 says = [
   "Out of gauze. Don't tell anyone.",
   "If it still bends, it isn't broken.",
@@ -57,7 +57,7 @@ says = [
 name = "Fisher"
 examine = "Patient, or asleep. Hard to say."
 options = ["Talk to"]
-model = "characters/traveller.tscn"
+model = "characters/fisher.tscn"
 says = [
   "Something big down there. Or a fridge.",
   "Water's greener today. Good sign, probably.",
@@ -68,7 +68,7 @@ says = [
 name = "Hauler"
 examine = "Walks like the load is still there."
 options = ["Talk to"]
-model = "characters/worker.tscn"
+model = "characters/hauler.tscn"
 says = [
   "My back's filed a complaint.",
   "Carry it there. Carry it back. Get paid in paper.",

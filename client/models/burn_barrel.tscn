@@ -1,0 +1,188 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/CorrugatedSteel005/color.jpg" id="CorrugatedSteel005c"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/CorrugatedSteel005/normalgl.jpg" id="CorrugatedSteel005n"]
+[ext_resource type="Script" path="res://scripts/flicker.gd" id="flicker"]
+
+[sub_resource type="StandardMaterial3D" id="rust"]
+albedo_color = Color(0.55, 0.3, 0.18, 1)
+roughness = 0.8
+albedo_texture = ExtResource("CorrugatedSteel005c")
+normal_enabled = true
+normal_texture = ExtResource("CorrugatedSteel005n")
+uv1_triplanar = true
+uv1_scale = Vector3(1.6, 1.6, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.17, 0.15, 0.13, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="ember"]
+albedo_color = Color(1.0, 0.45, 0.08, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(1.0, 0.45, 0.08, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="StandardMaterial3D" id="flame"]
+albedo_color = Color(1.0, 0.7, 0.18, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(1.0, 0.7, 0.18, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="Gradient" id="fade"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="puff"]
+gradient = SubResource("fade")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="smoke"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.32, 0.30, 0.32, 0.4)
+albedo_texture = SubResource("puff")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="quad"]
+size = Vector2(0.7, 0.7)
+material = SubResource("smoke")
+
+[sub_resource type="Gradient" id="thin"]
+offsets = PackedFloat32Array(0, 0.15, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="grow"]
+min_value = 0.0
+max_value = 3.0
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 2.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CylinderMesh" id="p0"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.75
+radial_segments = 8
+rings = 1
+material = SubResource("rust")
+
+[sub_resource type="CylinderMesh" id="p1"]
+top_radius = 0.32
+bottom_radius = 0.32
+height = 0.05
+radial_segments = 8
+rings = 1
+material = SubResource("iron")
+
+[sub_resource type="CylinderMesh" id="p2"]
+top_radius = 0.32
+bottom_radius = 0.32
+height = 0.05
+radial_segments = 8
+rings = 1
+material = SubResource("iron")
+
+[sub_resource type="CylinderMesh" id="p3"]
+top_radius = 0.26
+bottom_radius = 0.26
+height = 0.03
+radial_segments = 8
+rings = 1
+material = SubResource("ember")
+
+[sub_resource type="CylinderMesh" id="p4"]
+top_radius = 0.0
+bottom_radius = 0.1
+height = 0.22
+radial_segments = 8
+rings = 1
+material = SubResource("flame")
+
+[sub_resource type="BoxMesh" id="p5"]
+size = Vector3(0.1, 0.08, 0.02)
+material = SubResource("ember")
+
+[sub_resource type="BoxMesh" id="p6"]
+size = Vector3(0.1, 0.08, 0.02)
+material = SubResource("ember")
+
+[sub_resource type="BoxMesh" id="p7"]
+size = Vector3(0.1, 0.08, 0.02)
+material = SubResource("ember")
+
+[sub_resource type="BoxMesh" id="p8"]
+size = Vector3(0.1, 0.08, 0.02)
+material = SubResource("ember")
+
+[node name="BurnBarrel" type="Node3D"]
+
+[node name="Part0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+mesh = SubResource("p0")
+
+[node name="Part1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("p1")
+
+[node name="Part2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
+mesh = SubResource("p2")
+
+[node name="Part3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("p3")
+
+[node name="Part4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.85, 0)
+mesh = SubResource("p4")
+
+[node name="Part5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.2, 0.3)
+mesh = SubResource("p5")
+
+[node name="Part6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.3, 0.2, 0.0)
+mesh = SubResource("p6")
+
+[node name="Part7" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0.0, 0.2, -0.3)
+mesh = SubResource("p7")
+
+[node name="Part8" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0, 0, -1, 0, 1, 0, 1, 0, -0, -0.3, 0.2, -0.0)
+mesh = SubResource("p8")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+light_color = Color(1.0, 0.5, 0.15, 1)
+light_energy = 1.6
+omni_range = 4.5
+
+[node name="Flicker" type="Node" parent="Glow"]
+script = ExtResource("flicker")
+depth = 0.4
+
+[node name="Smoke" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+cast_shadow = 0
+amount = 14
+lifetime = 5.0
+preprocess = 5.0
+mesh = SubResource("quad")
+direction = Vector3(0.25, 1, 0.1)
+spread = 9.0
+gravity = Vector3(0.05, 0, 0)
+initial_velocity_min = 0.35
+initial_velocity_max = 0.55
+scale_amount_curve = SubResource("grow")
+color_ramp = SubResource("thin")

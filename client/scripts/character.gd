@@ -26,8 +26,9 @@ func setup(model: String, coat: Variant = null) -> bool:
 		return false
 	var body: Node3D = scene.instantiate()
 	add_child(body)
-	_stride = STRIDE.get(model, {})
-	_repaint(body, coat)
+	# A painted variant says which build it is, and which of the pack's materials to recolour.
+	_stride = STRIDE.get(body.get_meta("build", model), {})
+	_repaint(body, coat, body.get_meta("paint", {}))
 	var players := body.find_children("*", "AnimationPlayer", true, false)
 	if players.is_empty():
 		return false
@@ -50,14 +51,16 @@ func play(motion: int) -> void:
 func clip() -> String:
 	return _clip
 
-func _repaint(body: Node3D, coat: Variant) -> void:
+func _repaint(body: Node3D, coat: Variant, paint: Dictionary) -> void:
 	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count():
 			var material := mesh.mesh.surface_get_material(i) as BaseMaterial3D
 			if material == null:
 				continue
 			var color: Variant = null
-			if material.resource_name == "Skin":
+			if paint.has(material.resource_name):
+				color = paint[material.resource_name]
+			elif material.resource_name == "Skin":
 				color = SKIN
 			elif coat != null and mesh.name.ends_with("Body"):
 				if material.resource_name == "LightGreen":

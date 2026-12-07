@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 4
 npc = 8
-object = 25
+object = 33
 
 [item]
 raw_canal_fish = 1
@@ -21,10 +21,14 @@ signal_watcher = 6
 stationmaster_ostrik = 7
 
 [object]
+awning = 25
+bench = 26
 broadleaf = 12
+burn_barrel = 27
 cargo_stack = 16
 chain_fence = 1
 cookfire = 17
+cot = 28
 covered_car = 4
 crate = 5
 crossbuck = 22
@@ -36,12 +40,16 @@ jerrycan = 7
 oil_drum = 8
 pine = 14
 pine_small = 15
+platform_edge = 29
 rail = 18
 rusty_drum = 9
 scales = 19
 shed_wall = 3
 signal_box = 20
 slag_heap = 2
+stall_counter = 30
+strongbox = 31
+timetable = 32
 tyre_stack = 10
 workbench = 21
 yard_lamp = 11

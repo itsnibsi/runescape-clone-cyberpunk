@@ -167,3 +167,53 @@ model = "crossbuck.tscn"
 category = "rail"
 name = "Crossing sign"
 examine = "Warns of trains. Someone has added a question mark."
+
+[object.burn_barrel]
+model = "burn_barrel.tscn"
+category = "lights"
+name = "Burn barrel"
+examine = "Warm on one side. People take turns."
+blocks_projectiles = true
+
+[object.awning]
+model = "awning.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.stall_counter]
+model = "stall_counter.tscn"
+category = "buildings"
+name = "Counter"
+examine = "Worn smooth by people leaning on it to argue."
+
+[object.strongbox]
+model = "strongbox.tscn"
+category = "buildings"
+name = "Lockboxes"
+examine = "Three locks. Two of them work."
+blocks_projectiles = true
+
+[object.cot]
+model = "cot.tscn"
+category = "buildings"
+name = "Cot"
+examine = "The sheet is clean. The mattress has history."
+width = 2
+
+[object.bench]
+model = "bench.tscn"
+category = "station"
+name = "Bench"
+examine = "Built for people waiting. It's had plenty of practice."
+width = 2
+
+[object.timetable]
+model = "timetable.tscn"
+category = "station"
+name = "Timetable"
+examine = "Today's date, in fresh chalk. The arrivals column says DELAYED."
+
+[object.platform_edge]
+model = "platform_edge.tscn"
+category = "station"
+blocks_walk = false

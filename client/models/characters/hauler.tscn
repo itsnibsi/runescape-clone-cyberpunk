@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_women/worker.gltf" id="m"]
+
+[node name="Hauler" instance=ExtResource("m")]
+metadata/build = "characters/worker.tscn"
+metadata/paint = {
+"Worker_Vest": Color(0.3, 0.34, 0.2, 1),
+"Worker_Yellow": Color(0.52, 0.46, 0.34, 1),
+"White": Color(0.3, 0.28, 0.26, 1)
+}

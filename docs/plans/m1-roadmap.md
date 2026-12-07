@@ -25,8 +25,7 @@ approved before coding (CLAUDE.md §11).
 7c. **Yard look pass** (`2026-12-07-yard-look-pass.md`): free art pipeline, stylised look, evening light.
 
 Next: 7d, the first area; the minimap follows it.
-7d. **The first area** (`2026-12-07-first-area.md`, in progress: layout accepted, people walk and talk;
-    dressing is next).
+7d. **The first area** (`2026-12-07-first-area.md`, built; awaiting the verdict on the dressing).
 7e. **Minimap.**
 8. **Interaction layer** (`2026-12-07-interaction-layer.md`, done): right-click menus, examine, hover cursors, Mara,
    walk-then-act, run energy.

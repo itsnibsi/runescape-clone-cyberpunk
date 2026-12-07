@@ -134,3 +134,10 @@ As under *Stages* above.
 ## Stage 3 verdict
 - Unprompted talk removed; people speak only when spoken to. This replaces the "overhead talk" goal above.
 - WASD orbits the camera, as well as dragging and the arrows.
+
+## Outcome of stage 4 (awaiting the verdict)
+- Our own box-and-cylinder models for cargo, scales, workbench, cookfire, tower and scrap heaps; new awnings, counters,
+  lockboxes, cots, benches, timetable, platform edge and burn barrels. No new third-party files.
+- Townsfolk are the same two bodies repainted: more bodies need the pack files downloaded (backlog).
+- Frame time at 1920x1080 at six spots: 7.5 to 8.6 ms.
+- Reviewed by the author only.

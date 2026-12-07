@@ -253,7 +253,7 @@ func _set_highlight(node: Node3D) -> void:
 
 func _overlay(node: Node3D, material: Material) -> void:
 	for part: GeometryInstance3D in node.find_children("*", "GeometryInstance3D", true, false):
-		if not part is Label3D:
+		if not (part is Label3D or part is CPUParticles3D):
 			part.material_overlay = material
 
 func _update_flag(own: int) -> void:

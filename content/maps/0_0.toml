@@ -606,6 +606,12 @@ y = 19
 rot = 1
 
 [[object]]
+key = "object.burn_barrel"
+x = 18
+y = 19
+rot = 0
+
+[[object]]
 key = "object.grass_tuft"
 x = 38
 y = 19
@@ -1014,6 +1020,12 @@ y = 27
 rot = 2
 
 [[object]]
+key = "object.awning"
+x = 22
+y = 27
+rot = 1
+
+[[object]]
 key = "object.shed_wall"
 x = 22
 y = 27
@@ -1038,16 +1050,46 @@ y = 28
 rot = 1
 
 [[object]]
+key = "object.strongbox"
+x = 19
+y = 28
+rot = 1
+
+[[object]]
+key = "object.awning"
+x = 22
+y = 28
+rot = 1
+
+[[object]]
 key = "object.shed_wall"
 x = 18
 y = 29
 rot = 1
 
 [[object]]
-key = "object.crate"
-x = 19
+key = "object.awning"
+x = 22
+y = 29
+rot = 1
+
+[[object]]
+key = "object.stall_counter"
+x = 22
+y = 29
+rot = 1
+
+[[object]]
+key = "object.burn_barrel"
+x = 43
 y = 29
 rot = 0
+
+[[object]]
+key = "object.awning"
+x = 48
+y = 29
+rot = 3
 
 [[object]]
 key = "object.shed_wall"
@@ -1128,14 +1170,38 @@ y = 30
 rot = 0
 
 [[object]]
+key = "object.awning"
+x = 22
+y = 30
+rot = 1
+
+[[object]]
 key = "object.shed_wall"
 x = 22
 y = 30
 rot = 0
 
 [[object]]
+key = "object.stall_counter"
+x = 22
+y = 30
+rot = 1
+
+[[object]]
 key = "object.yard_lamp"
 x = 47
+y = 30
+rot = 0
+
+[[object]]
+key = "object.awning"
+x = 48
+y = 30
+rot = 3
+
+[[object]]
+key = "object.cot"
+x = 51
 y = 30
 rot = 0
 
@@ -1152,6 +1218,12 @@ y = 31
 rot = 3
 
 [[object]]
+key = "object.awning"
+x = 48
+y = 31
+rot = 3
+
+[[object]]
 key = "object.shed_wall"
 x = 53
 y = 31
@@ -1162,6 +1234,12 @@ key = "object.yard_lamp"
 x = 62
 y = 31
 rot = 0
+
+[[object]]
+key = "object.awning"
+x = 48
+y = 32
+rot = 3
 
 [[object]]
 key = "object.shed_wall"
@@ -1212,10 +1290,22 @@ y = 33
 rot = 2
 
 [[object]]
+key = "object.awning"
+x = 22
+y = 33
+rot = 1
+
+[[object]]
 key = "object.shed_wall"
 x = 22
 y = 33
 rot = 2
+
+[[object]]
+key = "object.awning"
+x = 48
+y = 33
+rot = 3
 
 [[object]]
 key = "object.shed_wall"
@@ -1230,14 +1320,20 @@ y = 34
 rot = 1
 
 [[object]]
-key = "object.crate"
-x = 51
+key = "object.awning"
+x = 22
 y = 34
-rot = 0
+rot = 1
 
 [[object]]
-key = "object.crate"
-x = 52
+key = "object.awning"
+x = 48
+y = 34
+rot = 3
+
+[[object]]
+key = "object.cot"
+x = 50
 y = 34
 rot = 0
 
@@ -1266,10 +1362,28 @@ y = 35
 rot = 0
 
 [[object]]
+key = "object.awning"
+x = 22
+y = 35
+rot = 1
+
+[[object]]
+key = "object.stall_counter"
+x = 22
+y = 35
+rot = 1
+
+[[object]]
 key = "object.scales"
 x = 28
 y = 35
 rot = 0
+
+[[object]]
+key = "object.awning"
+x = 48
+y = 35
+rot = 3
 
 [[object]]
 key = "object.shed_wall"
@@ -1350,10 +1464,22 @@ y = 36
 rot = 0
 
 [[object]]
+key = "object.awning"
+x = 22
+y = 36
+rot = 1
+
+[[object]]
 key = "object.shed_wall"
 x = 22
 y = 36
 rot = 0
+
+[[object]]
+key = "object.stall_counter"
+x = 22
+y = 36
+rot = 1
 
 [[object]]
 key = "object.crate"
@@ -1414,6 +1540,12 @@ key = "object.grass_tuft"
 x = 13
 y = 39
 rot = 2
+
+[[object]]
+key = "object.bench"
+x = 22
+y = 39
+rot = 0
 
 [[object]]
 key = "object.cargo_stack"
@@ -1500,6 +1632,12 @@ y = 41
 rot = 0
 
 [[object]]
+key = "object.timetable"
+x = 38
+y = 41
+rot = 0
+
+[[object]]
 key = "object.crate"
 x = 43
 y = 41
@@ -1516,6 +1654,222 @@ key = "object.grass_tuft"
 x = 7
 y = 42
 rot = 2
+
+[[object]]
+key = "object.platform_edge"
+x = 24
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 25
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 26
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 27
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 28
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 29
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 30
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 31
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 32
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 33
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 34
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 35
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 36
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 37
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 38
+y = 42
+rot = 0
+
+[[object]]
+key = "object.bench"
+x = 39
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 39
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 40
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 41
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 42
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 43
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 44
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 45
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 46
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 47
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 48
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 49
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 50
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 51
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 52
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 53
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 54
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 55
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 56
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 57
+y = 42
+rot = 0
+
+[[object]]
+key = "object.platform_edge"
+x = 58
+y = 42
+rot = 0
 
 [[object]]
 key = "object.yard_lamp"

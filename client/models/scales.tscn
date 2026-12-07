@@ -1,39 +1,139 @@
 [gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="m0"]
-albedo_color = Color(0.36, 0.3, 0.26, 1)
-roughness = 0.85
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/CorrugatedSteel005/color.jpg" id="CorrugatedSteel005c"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/CorrugatedSteel005/normalgl.jpg" id="CorrugatedSteel005n"]
 
-[sub_resource type="StandardMaterial3D" id="m1"]
-albedo_color = Color(0.16, 0.14, 0.13, 1)
-roughness = 0.85
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.17, 0.15, 0.13, 1)
+roughness = 0.8
 
-[sub_resource type="StandardMaterial3D" id="m2"]
-albedo_color = Color(0.55, 0.28, 0.14, 1)
-roughness = 0.85
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.42, 0.4, 0.36, 1)
+roughness = 0.8
 
-[sub_resource type="BoxMesh" id="b0"]
-size = Vector3(1.7, 0.2, 0.9)
-material = SubResource("m0")
+[sub_resource type="StandardMaterial3D" id="rust"]
+albedo_color = Color(0.55, 0.3, 0.18, 1)
+roughness = 0.8
+albedo_texture = ExtResource("CorrugatedSteel005c")
+normal_enabled = true
+normal_texture = ExtResource("CorrugatedSteel005n")
+uv1_triplanar = true
+uv1_scale = Vector3(1.6, 1.6, 1.6)
 
-[sub_resource type="BoxMesh" id="b1"]
-size = Vector3(0.12, 1.5, 0.12)
-material = SubResource("m1")
+[sub_resource type="StandardMaterial3D" id="paper"]
+albedo_color = Color(0.7, 0.66, 0.54, 1)
+roughness = 0.8
 
-[sub_resource type="BoxMesh" id="b2"]
-size = Vector3(0.6, 0.35, 0.1)
-material = SubResource("m2")
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.55, 0.12, 0.08, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="plank"]
+albedo_color = Color(0.5, 0.37, 0.22, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="p0"]
+size = Vector3(1.15, 0.14, 0.9)
+material = SubResource("iron")
+
+[sub_resource type="BoxMesh" id="p1"]
+size = Vector3(1.05, 0.05, 0.8)
+material = SubResource("steel")
+
+[sub_resource type="CylinderMesh" id="p2"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 1.45
+radial_segments = 8
+rings = 1
+material = SubResource("iron")
+
+[sub_resource type="CylinderMesh" id="p3"]
+top_radius = 0.24
+bottom_radius = 0.24
+height = 0.1
+radial_segments = 8
+rings = 1
+material = SubResource("rust")
+
+[sub_resource type="CylinderMesh" id="p4"]
+top_radius = 0.19
+bottom_radius = 0.19
+height = 0.02
+radial_segments = 8
+rings = 1
+material = SubResource("paper")
+
+[sub_resource type="BoxMesh" id="p5"]
+size = Vector3(0.02, 0.15, 0.01)
+material = SubResource("red")
+
+[sub_resource type="CylinderMesh" id="p6"]
+top_radius = 0.16
+bottom_radius = 0.16
+height = 0.11
+radial_segments = 8
+rings = 1
+material = SubResource("iron")
+
+[sub_resource type="CylinderMesh" id="p7"]
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.11
+radial_segments = 8
+rings = 1
+material = SubResource("iron")
+
+[sub_resource type="CylinderMesh" id="p8"]
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.11
+radial_segments = 8
+rings = 1
+material = SubResource("iron")
+
+[sub_resource type="BoxMesh" id="p9"]
+size = Vector3(0.4, 0.3, 0.4)
+material = SubResource("plank")
 
 [node name="Scales" type="Node3D"]
 
 [node name="Part0" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.1, 0)
-mesh = SubResource("b0")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.1, 0)
+mesh = SubResource("p0")
 
 [node name="Part1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.95, -0.3)
-mesh = SubResource("b1")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.19, 0)
+mesh = SubResource("p1")
 
 [node name="Part2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 1.7, -0.3)
-mesh = SubResource("b2")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.85, -0.3)
+mesh = SubResource("p2")
+
+[node name="Part3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.9, 1.7, -0.3)
+mesh = SubResource("p3")
+
+[node name="Part4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.9, 1.7, -0.24)
+mesh = SubResource("p4")
+
+[node name="Part5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.86603, 0.5, 0, -0.5, 0.86603, 0, 0, 0, 1, 0.93, 1.74, -0.22)
+mesh = SubResource("p5")
+
+[node name="Part6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.07, 0.2)
+mesh = SubResource("p6")
+
+[node name="Part7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.18, 0.2)
+mesh = SubResource("p7")
+
+[node name="Part8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.29000000000000004, 0.2)
+mesh = SubResource("p8")
+
+[node name="Part9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, -0.05, 0.36, -0.05)
+mesh = SubResource("p9")

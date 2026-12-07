@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/flicker.gd" id="flicker"]
+
 [sub_resource type="StandardMaterial3D" id="iron"]
 albedo_color = Color(0.17, 0.15, 0.13, 1)
 metallic = 0.7
@@ -58,3 +60,9 @@ spot_range = 9.0
 spot_attenuation = 0.7
 spot_angle = 72.0
 spot_angle_attenuation = 1.6
+
+[node name="Flicker" type="Node" parent="Pool"]
+script = ExtResource("flicker")
+depth = 0.35
+speed = 7.0
+now_and_then = true

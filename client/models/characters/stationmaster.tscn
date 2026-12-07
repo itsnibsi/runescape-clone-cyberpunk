@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_men/adventurer.gltf" id="m"]
+
+[node name="Stationmaster" instance=ExtResource("m")]
+metadata/build = "characters/traveller.tscn"
+metadata/paint = {
+"LightGreen": Color(0.16, 0.22, 0.36, 1),
+"Green": Color(0.1, 0.14, 0.24, 1),
+"Hair": Color(0.55, 0.53, 0.5, 1),
+"Eyebrows": Color(0.45, 0.43, 0.4, 1),
+"Gold": Color(0.8, 0.62, 0.2, 1)
+}

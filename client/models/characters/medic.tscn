@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_women/worker.gltf" id="m"]
+
+[node name="Medic" instance=ExtResource("m")]
+metadata/build = "characters/worker.tscn"
+metadata/paint = {
+"Worker_Vest": Color(0.76, 0.74, 0.68, 1),
+"Worker_Yellow": Color(0.62, 0.14, 0.1, 1),
+"White": Color(0.3, 0.44, 0.42, 1)
+}
