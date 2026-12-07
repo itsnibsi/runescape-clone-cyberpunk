@@ -9,13 +9,14 @@ pub mod codec;
 pub mod handshake;
 
 use crate::coords::TileCoord;
+use crate::inventory::SlotItem;
 use serde::{Deserialize, Serialize};
 
 pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode_frame};
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 10;
+pub const PROTOCOL_VERSION: u16 = 11;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -62,6 +63,45 @@ pub enum ClientMessage {
     Say {
         text: String,
     },
+    /// Intent: move a carried item to another slot, swapping with what is there.
+    MoveItem {
+        from: u8,
+        to: u8,
+    },
+    /// Intent: drop what is in this slot, the whole stack.
+    DropItem {
+        slot: u8,
+    },
+    /// Intent: walk to a ground item and pick it up.
+    PickUp {
+        ground: u32,
+        run: bool,
+    },
+    /// Intent: use the item in `slot` on something, walking there first if it is in the world.
+    UseItem {
+        slot: u8,
+        on: UseTarget,
+        run: bool,
+    },
+}
+
+/// What an item is used on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum UseTarget {
+    Slot(u8),
+    Npc(u32),
+    Object { object: u32, x: i32, y: i32 },
+    Ground(u32),
+}
+
+/// An item lying in the world, as one recipient sees it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GroundItem {
+    /// Its own id space, apart from entities.
+    pub id: u32,
+    pub position: TileCoord,
+    pub item: u32,
+    pub count: u32,
 }
 
 /// Messages sent by the server.
@@ -112,6 +152,15 @@ pub enum ServerMessage {
         speaker: u32,
         name: String,
         text: String,
+    },
+    /// The recipient's whole inventory (filled slots only), after joining and whenever it changes.
+    Inventory {
+        items: Vec<SlotItem>,
+    },
+    /// Ground items that appeared or changed, and those gone, among what this recipient can see.
+    GroundItems {
+        added: Vec<GroundItem>,
+        removed: Vec<u32>,
     },
 }
 

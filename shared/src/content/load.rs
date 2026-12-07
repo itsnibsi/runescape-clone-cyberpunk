@@ -152,6 +152,9 @@ impl Loader {
                 let def: super::ItemDef = parse(value)?;
                 check_text(&def.name, &def.examine)?;
                 check_options(&def.actions)?;
+                if !def.model.is_empty() {
+                    check_model(&def.model)?;
+                }
                 self.defs.items.insert(key, def);
             }
             Kind::Npc => {

@@ -288,6 +288,10 @@ impl LoopState {
         let outbound = self.world.tick(inputs);
         let saves = self.world.drain_saves();
         self.submit_saves(saves);
+        let log = self.world.drain_audit();
+        if let Some(persist) = &self.persist {
+            persist.try_record(log);
+        }
         // Their final saves are queued now, so a relogin can be allowed.
         for conn in self.leaving.drain(..) {
             self.claims.remove(&conn);

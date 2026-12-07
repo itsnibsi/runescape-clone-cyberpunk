@@ -46,11 +46,13 @@ pub struct LocalServer {
 }
 
 impl LocalServer {
-    /// Start `path --port 0 --exit-on-stdin-close` and wait up to `timeout` for its `LISTENING` line.
+    /// Start `path --port 0 --exit-on-stdin-close` and wait up to `timeout` for its `LISTENING` line. `dev` allows
+    /// `::` commands.
     pub fn start(
         path: &Path,
         content: &Path,
         db: &Path,
+        dev: bool,
         timeout: Duration,
     ) -> Result<LocalServer, LaunchError> {
         if !content.join("data").is_dir() {
@@ -61,6 +63,9 @@ impl LocalServer {
             .arg(content)
             .arg("--db")
             .arg(db);
+        if dev {
+            cmd.arg("--dev");
+        }
         Self::start_command(cmd, timeout)
     }
 

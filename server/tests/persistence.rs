@@ -392,7 +392,7 @@ async fn blocked_saved_position_falls_back_to_the_spawn() {
 
     let store = SqliteStore::open(&db).await.unwrap();
     // The demo map has a fence on x = 40, y 28..=36.
-    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":40,\"y\":30,\"plane\":0},\"run_energy\":10000,\"layout\":\"\"}'")
+    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":40,\"y\":30,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[]}'")
         .execute(store.pool())
         .await
         .unwrap();

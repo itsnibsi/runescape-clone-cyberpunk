@@ -47,6 +47,9 @@ pub struct ItemDef {
     pub tradeable: bool,
     #[serde(default)]
     pub actions: Vec<String>,
+    /// Scene under `client/models/`, shown on the ground and rendered into the icon.
+    #[serde(default)]
+    pub model: String,
 }
 
 fn misc() -> String {

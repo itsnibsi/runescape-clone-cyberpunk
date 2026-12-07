@@ -272,6 +272,7 @@ async fn log_in(
         .claim(&canonical_key(&name))
         .ok_or(LoginRejection::AlreadyLoggedIn)?;
     let spawn = CharacterSnapshot {
+        inventory: Vec::new(),
         position: login.spawn,
         run_energy: shared::constants::RUN_ENERGY_MAX,
         layout: String::new(),
@@ -381,6 +382,7 @@ pub async fn handle_connection<S>(
         return;
     }
     let profile = PlayerProfile {
+        inventory: loaded.snapshot.inventory.clone(),
         character_id: loaded.id,
         name: loaded.name,
         position: loaded.snapshot.position,

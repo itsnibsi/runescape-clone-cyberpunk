@@ -13,6 +13,7 @@ fn defs(items: &[&str], npcs: &[&str]) -> Defs {
             stackable: false,
             tradeable: false,
             actions: Vec::new(),
+            model: String::new(),
         };
         defs.items.insert(format!("item.{name}"), def);
     }

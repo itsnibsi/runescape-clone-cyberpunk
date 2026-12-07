@@ -4,7 +4,7 @@ use client_ext::session::launcher::{LaunchError, LocalServer, StopOutcome};
 use client_ext::session::{ClientEvent, ConnectOptions, DisconnectCause, Session, SessionError};
 use server::net::{RunningServer, ServerConfig, start_server};
 use server::world::demo::demo_map;
-use server::world::scene::{Scene, SceneNpc};
+use server::world::scene::{ItemInfo, Scene, SceneNpc};
 use shared::coords::TileCoord;
 use shared::protocol::{DisconnectReason, EntityKind, LoginRejection, PROTOCOL_VERSION};
 use std::net::{SocketAddr, TcpListener};
@@ -27,11 +27,14 @@ struct TestServer {
 
 impl TestServer {
     fn start() -> Self {
-        let rt = Runtime::new().unwrap();
-        let cfg = ServerConfig {
+        Self::start_with(ServerConfig {
             tick_interval: Duration::from_millis(5),
             ..ServerConfig::default()
-        };
+        })
+    }
+
+    fn start_with(cfg: ServerConfig) -> Self {
+        let rt = Runtime::new().unwrap();
         let server = rt.block_on(start_server(cfg, demo_map())).unwrap();
         TestServer {
             rt,
@@ -180,6 +183,55 @@ fn what_one_client_says_both_receive_with_the_name() {
     };
     a.wait("own line", |l| l.contains(&wanted));
     b.wait("their line", |l| l.contains(&wanted));
+}
+
+#[test]
+fn an_item_is_given_dropped_and_picked_up_again() {
+    let mut cfg = ServerConfig {
+        tick_interval: Duration::from_millis(5),
+        ..ServerConfig::default()
+    };
+    cfg.world.dev = true;
+    cfg.scene.items.insert(
+        3,
+        ItemInfo {
+            name: "scrap_steel".into(),
+            stackable: false,
+            weight_g: 900,
+        },
+    );
+    let server = TestServer::start_with(cfg);
+    let mut c = Client::connect(server.addr());
+    c.welcomed();
+    c.session.say("::item scrap_steel");
+    let carried = |l: &[ClientEvent]| {
+        l.iter().rev().find_map(|e| match e {
+            ClientEvent::Inventory(items) => Some(items.len()),
+            _ => None,
+        })
+    };
+    c.wait("the item", |l| carried(l) == Some(1));
+    c.session.move_item(0, 5);
+    c.wait("the move", |l| {
+        l.iter()
+            .any(|e| matches!(e, ClientEvent::Inventory(i) if i[0].slot == 5))
+    });
+    c.session.drop_item(5);
+    let lying = |l: &[ClientEvent]| {
+        l.iter().find_map(|e| match e {
+            ClientEvent::Ground { added, .. } => added.first().copied(),
+            _ => None,
+        })
+    };
+    c.wait("it on the ground", |l| lying(l).is_some());
+    let item = lying(&c.log).unwrap();
+    c.session.pick_up(item.id, false);
+    c.wait("it back", |l| {
+        carried(l) == Some(1)
+            && l.iter().any(
+                |e| matches!(e, ClientEvent::Ground { removed, .. } if removed.contains(&item.id)),
+            )
+    });
 }
 
 #[test]
@@ -420,6 +472,7 @@ fn launcher_reports_missing_binary() {
         std::path::Path::new("definitely/not/here/server"),
         &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content"),
         std::path::Path::new(":memory:"),
+        false,
         WAIT,
     )
     .err();
@@ -432,6 +485,7 @@ fn launcher_names_a_missing_content_folder() {
         std::path::Path::new("definitely/not/here/server"),
         std::path::Path::new("definitely/not/here/content"),
         std::path::Path::new(":memory:"),
+        false,
         WAIT,
     )
     .err();

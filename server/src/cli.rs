@@ -1,4 +1,4 @@
-//! Command line: `server [--port <n>] [--db <path>] [--content <dir>] [--exit-on-stdin-close]`.
+//! Command line: `server [--port <n>] [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]`.
 
 use std::path::PathBuf;
 
@@ -15,6 +15,8 @@ pub struct Cli {
     pub port: u16,
     /// Shut down when stdin reaches EOF. The client keeps the child's stdin open, so this fires when it dies.
     pub exit_on_stdin_close: bool,
+    /// Allow `::` commands. For a developer's own server only.
+    pub dev: bool,
     /// SQLite file holding accounts and characters; created if missing.
     pub db: PathBuf,
     /// Directory holding `data/` and `ids.lock`.
@@ -23,14 +25,14 @@ pub struct Cli {
     pub autosave_ticks: Option<u64>,
 }
 
-pub const USAGE: &str =
-    "usage: server [--port <0-65535>] [--db <path>] [--content <dir>] [--exit-on-stdin-close]";
+pub const USAGE: &str = "usage: server [--port <0-65535>] [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]";
 
 /// Parse arguments (without the program name).
 pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String> {
     let mut cli = Cli {
         port: 0,
         exit_on_stdin_close: false,
+        dev: false,
         db: PathBuf::from(DEFAULT_DB),
         content: PathBuf::from(DEFAULT_CONTENT),
         autosave_ticks: None,
@@ -67,6 +69,7 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String>
                 );
             }
             "--exit-on-stdin-close" => cli.exit_on_stdin_close = true,
+            "--dev" => cli.dev = true,
             other => return Err(format!("unknown argument {other:?}")),
         }
     }
@@ -88,6 +91,7 @@ mod tests {
             Ok(Cli {
                 port: 0,
                 exit_on_stdin_close: false,
+                dev: false,
                 db: PathBuf::from("rustbloom.db"),
                 content: PathBuf::from("content"),
                 autosave_ticks: None,
@@ -117,6 +121,12 @@ mod tests {
     fn reads_the_port() {
         assert_eq!(parse(&["--port", "43594"]).unwrap().port, 43594);
         assert_eq!(parse(&["--port", "0"]).unwrap().port, 0);
+    }
+
+    #[test]
+    fn commands_are_off_unless_asked_for() {
+        assert!(!parse(&[]).unwrap().dev);
+        assert!(parse(&["--dev"]).unwrap().dev);
     }
 
     #[test]

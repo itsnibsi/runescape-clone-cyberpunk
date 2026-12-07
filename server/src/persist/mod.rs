@@ -12,6 +12,19 @@ pub use actor::{PersistConfig, PersistError, PersistHandle, Persistence, SaveReq
 pub use snapshot::CURRENT_SCHEMA;
 pub use sqlite::SqliteStore;
 
+/// One line of the item audit log.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AuditEntry {
+    pub tick: u64,
+    /// Whose hands it entered or left; none for what happens on the ground.
+    pub character_id: Option<i64>,
+    /// Content id.
+    pub item: u32,
+    /// Positive into hands, negative out of them or out of the world.
+    pub count: i64,
+    pub reason: &'static str,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Account {
     pub id: i64,
@@ -66,10 +79,19 @@ pub trait CharacterRepo {
         spawn: CharacterSnapshot,
     ) -> impl Future<Output = Result<LoadedCharacter, StoreError>> + Send;
 
+    /// Write the snapshot and the log lines that explain it, together or not at all.
     fn save(
         &self,
         character_id: i64,
         snapshot: &CharacterSnapshot,
+        audit: &[AuditEntry],
+        now: i64,
+    ) -> impl Future<Output = Result<(), StoreError>> + Send;
+
+    /// Log lines that belong to no character's save.
+    fn record(
+        &self,
+        audit: &[AuditEntry],
         now: i64,
     ) -> impl Future<Output = Result<(), StoreError>> + Send;
 }

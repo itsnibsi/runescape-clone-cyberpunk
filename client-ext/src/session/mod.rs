@@ -8,9 +8,11 @@ pub mod entities;
 pub mod launcher;
 
 use shared::coords::TileCoord;
+use shared::inventory::SlotItem;
 use shared::protocol::{
-    ClientMessage, DisconnectReason, EntityMove, EntityState, FrameBuffer, Hello, HelloReply,
-    LoginRejection, LoginReply, PROTOCOL_VERSION, ServerMessage, decode, encode_frame,
+    ClientMessage, DisconnectReason, EntityMove, EntityState, FrameBuffer, GroundItem, Hello,
+    HelloReply, LoginRejection, LoginReply, PROTOCOL_VERSION, ServerMessage, UseTarget, decode,
+    encode_frame,
 };
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpStream};
@@ -48,6 +50,13 @@ pub enum ClientEvent {
         speaker: u32,
         name: String,
         text: String,
+    },
+    /// Everything we carry, after joining and on every change.
+    Inventory(Vec<SlotItem>),
+    /// Ground items that appeared or changed, and those gone.
+    Ground {
+        added: Vec<GroundItem>,
+        removed: Vec<u32>,
     },
     /// Our own run energy, 0 to `shared::constants::RUN_ENERGY_MAX`.
     RunEnergy(u16),
@@ -268,6 +277,26 @@ impl Session {
         });
     }
 
+    /// Move a carried item to another slot.
+    pub fn move_item(&mut self, from: u8, to: u8) {
+        self.send(&ClientMessage::MoveItem { from, to });
+    }
+
+    /// Drop what is in a slot.
+    pub fn drop_item(&mut self, slot: u8) {
+        self.send(&ClientMessage::DropItem { slot });
+    }
+
+    /// Walk to a ground item and pick it up.
+    pub fn pick_up(&mut self, ground: u32, run: bool) {
+        self.send(&ClientMessage::PickUp { ground, run });
+    }
+
+    /// Use a carried item on something.
+    pub fn use_item(&mut self, slot: u8, on: UseTarget, run: bool) {
+        self.send(&ClientMessage::UseItem { slot, on, run });
+    }
+
     /// Keep this interface layout with the character.
     pub fn set_layout(&mut self, layout: &str) {
         self.send(&ClientMessage::SetLayout {
@@ -354,6 +383,10 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             name,
             text,
         }],
+        ServerMessage::Inventory { items } => vec![ClientEvent::Inventory(items)],
+        ServerMessage::GroundItems { added, removed } => {
+            vec![ClientEvent::Ground { added, removed }]
+        }
         ServerMessage::RunEnergy { energy } => vec![ClientEvent::RunEnergy(energy)],
         ServerMessage::Layout { layout } => vec![ClientEvent::Layout(layout)],
         ServerMessage::Disconnect { reason: r } => {

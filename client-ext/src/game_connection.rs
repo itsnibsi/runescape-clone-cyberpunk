@@ -13,7 +13,7 @@ use crate::session::{ClientEvent, ConnectOptions, DisconnectCause, Session};
 use godot::prelude::*;
 use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
-use shared::protocol::EntityKind;
+use shared::protocol::{EntityKind, UseTarget};
 use std::net::{SocketAddr, ToSocketAddrs};
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -34,6 +34,8 @@ pub struct GameConnection {
     disconnected: bool,
     /// Of our own maps; `None` (a plain `connect_to`) does not compare.
     fingerprint: Option<u64>,
+    /// Start the local server with `::` commands allowed.
+    dev: bool,
 }
 
 #[godot_api]
@@ -49,6 +51,7 @@ impl INode for GameConnection {
             welcomed: false,
             disconnected: false,
             fingerprint: None,
+            dev: false,
         }
     }
 
@@ -90,6 +93,7 @@ impl GameConnection {
             Path::new(&path),
             Path::new(&content),
             Path::new(&db),
+            self.dev,
             SERVER_START_TIMEOUT,
         ) {
             Ok(server) => {
@@ -107,6 +111,12 @@ impl GameConnection {
                 false
             }
         }
+    }
+
+    /// Whether `start_local` allows `::` commands on its server. Set it before starting.
+    #[func]
+    fn set_dev(&mut self, dev: bool) {
+        self.dev = dev;
     }
 
     /// Connect to an already running server and log in as `name`.
@@ -154,6 +164,68 @@ impl GameConnection {
     fn set_run(&mut self, run: bool) {
         if let Some(session) = self.ready() {
             session.set_run(run);
+        }
+    }
+
+    /// Move a carried item to another slot.
+    #[func]
+    fn move_item(&mut self, from: i64, to: i64) {
+        let (Ok(from), Ok(to)) = (u8::try_from(from), u8::try_from(to)) else {
+            godot_warn!("GameConnection.move_item: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.move_item(from, to);
+        }
+    }
+
+    /// Drop what is in a slot.
+    #[func]
+    fn drop_item(&mut self, slot: i64) {
+        let Ok(slot) = u8::try_from(slot) else {
+            godot_warn!("GameConnection.drop_item: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.drop_item(slot);
+        }
+    }
+
+    /// Walk to ground item `ground` and pick it up.
+    #[func]
+    fn pick_up(&mut self, ground: i64, run: bool) {
+        let Ok(ground) = u32::try_from(ground) else {
+            godot_warn!("GameConnection.pick_up: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.pick_up(ground, run);
+        }
+    }
+
+    /// Use the item in `slot` on `kind` "slot" or "npc" or "item" (a ground item) with `id`, or on the "object" with
+    /// content id `id` anchored at `(x, y)`.
+    #[func]
+    fn use_item(&mut self, slot: i64, kind: GString, id: i64, x: i64, y: i64, run: bool) {
+        let on = u32::try_from(id).ok().and_then(|id| {
+            Some(match kind.to_string().as_str() {
+                "slot" => UseTarget::Slot(u8::try_from(id).ok()?),
+                "npc" => UseTarget::Npc(id),
+                "item" => UseTarget::Ground(id),
+                "object" => UseTarget::Object {
+                    object: id,
+                    x: i32::try_from(x).ok()?,
+                    y: i32::try_from(y).ok()?,
+                },
+                _ => return None,
+            })
+        });
+        let (Ok(slot), Some(on)) = (u8::try_from(slot), on) else {
+            godot_warn!("GameConnection.use_item: nothing like that");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.use_item(slot, on, run);
         }
     }
 
@@ -211,7 +283,8 @@ impl GameConnection {
     /// Everything that happened since the last call, in order, as dictionaries with a `type` key:
     /// `welcomed` (`player_id`, `tick`, `x`, `y`, `plane`), `entered` (`id`, `x`, `y`, `name`), `left` (`id`),
     /// `moved` (`id`, `x`, `y` = the tile it ends on this tick, `steps`, `run`), `message` (`text`, `speaker` or -1),
-    /// `chat` (`speaker`, `name`, `text`),
+    /// `chat` (`speaker`, `name`, `text`), `inventory` (`items`: `slot`, `item`, `count`),
+    /// `ground` (`added`: `id`, `x`, `y`, `item`, `count`; `removed`: ids),
     /// `run_energy` (`percent`), `layout` (`text`, our saved interface layout) and `disconnected` (`reason`). An `entered` entity has `kind` "player" (with `name`)
     /// or "npc" (with `npc`, its content id).
     /// Never blocks.
@@ -275,6 +348,33 @@ impl GameConnection {
                         "name" => name.as_str(),
                         "text" => text.as_str(),
                     });
+                }
+                ClientEvent::Inventory(items) => {
+                    let mut slots: Array<VarDictionary> = Array::new();
+                    for s in items {
+                        slots.push(&vdict! {
+                            "slot" => i64::from(s.slot),
+                            "item" => i64::from(s.item),
+                            "count" => i64::from(s.count),
+                        });
+                    }
+                    out.push(&vdict! { "type" => "inventory", "items" => &slots });
+                }
+                ClientEvent::Ground { added, removed } => {
+                    let mut appeared: Array<VarDictionary> = Array::new();
+                    for i in added {
+                        appeared.push(&vdict! {
+                            "id" => i64::from(i.id),
+                            "x" => i64::from(i.position.x),
+                            "y" => i64::from(i.position.y),
+                            "item" => i64::from(i.item),
+                            "count" => i64::from(i.count),
+                        });
+                    }
+                    let gone: PackedInt64Array = removed.into_iter().map(i64::from).collect();
+                    out.push(
+                        &vdict! { "type" => "ground", "added" => &appeared, "removed" => &gone },
+                    );
                 }
                 ClientEvent::RunEnergy(energy) => {
                     out.push(&vdict! {

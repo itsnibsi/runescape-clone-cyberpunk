@@ -51,6 +51,7 @@ async fn main() {
 
     let mut world = WorldConfig {
         spawn: map.spawn,
+        dev: cli.dev,
         ..WorldConfig::default()
     };
     if let Some(n) = cli.autosave_ticks {

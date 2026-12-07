@@ -26,6 +26,7 @@ pub struct WorldMap {
     /// Every placed object and NPC spawn, across all squares.
     pub objects: Vec<Placement>,
     pub npcs: Vec<NpcSpawn>,
+    pub items: Vec<ItemSpawn>,
     /// Equal on two machines when their maps, object and NPC definitions agree.
     pub fingerprint: u64,
 }
@@ -40,6 +41,16 @@ pub struct MapSquare {
     /// Anchored in this square; coordinates are world tiles.
     pub objects: Vec<Placement>,
     pub npcs: Vec<NpcSpawn>,
+    pub items: Vec<ItemSpawn>,
+}
+
+/// An item that lies here and comes back after being picked up.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ItemSpawn {
+    pub key: String,
+    pub x: i32,
+    pub y: i32,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -77,6 +88,8 @@ struct MapFile {
     objects: Vec<Placement>,
     #[serde(default, rename = "npc")]
     npcs: Vec<NpcSpawn>,
+    #[serde(default, rename = "item")]
+    items: Vec<ItemSpawn>,
 }
 
 #[derive(Clone, Copy, Deserialize)]
@@ -155,6 +168,13 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
                 errors.push(error(label, Some(&npc.key), problem));
             }
         }
+        for item in &file.square.items {
+            if !defs.items.contains_key(&item.key) {
+                errors.push(error(label, Some(&item.key), "unknown item"));
+            } else if blocked(&collision, item.x, item.y) {
+                errors.push(error(label, Some(&item.key), "lies on a blocked tile"));
+            }
+        }
     }
     if spawn.is_none() && !files.is_empty() {
         errors.push(error("maps", None, "no player spawn in any map"));
@@ -170,6 +190,7 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
                 .flat_map(|f| f.square.objects.clone())
                 .collect(),
             npcs: files.iter().flat_map(|f| f.square.npcs.clone()).collect(),
+            items: files.iter().flat_map(|f| f.square.items.clone()).collect(),
             fingerprint: fingerprint(&files, defs),
         }),
         _ => Err(errors),
@@ -310,6 +331,7 @@ fn parse(file_name: &str, text: &str) -> Result<MapSquare, String> {
         .into_iter()
         .chain(file.objects.iter().map(|o| (o.x, o.y)))
         .chain(file.npcs.iter().map(|n| (n.x, n.y)))
+        .chain(file.items.iter().map(|i| (i.x, i.y)))
         .find(|&(x, y)| outside(x, y));
     if let Some((x, y)) = stray {
         return Err(format!("{x}, {y} is outside this square"));
@@ -320,6 +342,7 @@ fn parse(file_name: &str, text: &str) -> Result<MapSquare, String> {
         rows: file.ground.rows,
         objects: file.objects,
         npcs: file.npcs,
+        items: file.items,
     })
 }
 
@@ -803,6 +826,21 @@ route = [[21, 21]]
         assert_eq!((map.npcs[0].x, map.npcs[0].y), (12, 22));
         let renamed = OBJECTS.replace("name = \"Mara\"", "name = \"Marra\"");
         assert_ne!(map.fingerprint, print(&renamed).fingerprint);
+    }
+
+    #[test]
+    fn item_spawns_are_read_and_checked() {
+        let spawn = |key: &str| {
+            format!(
+                "[[item]]
+key = \"item.{key}\"
+x = 12
+y = 22
+"
+            )
+        };
+        let found = errors(&yard(&spawn("nothing")));
+        assert!(found.contains("unknown item"), "{found}");
     }
 
     #[test]

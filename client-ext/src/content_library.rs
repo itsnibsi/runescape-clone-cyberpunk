@@ -137,6 +137,36 @@ impl ContentLibrary {
         }
     }
 
+    /// `{key, name, examine, model, stackable}` of the item with content id `id`, or empty.
+    #[func]
+    fn item(&self, id: i64) -> VarDictionary {
+        let found = self
+            .defs
+            .items
+            .iter()
+            .find(|(key, _)| self.ids.id(key).map(i64::from) == Some(id));
+        let Some((key, def)) = found else {
+            return VarDictionary::new();
+        };
+        vdict! {
+            "key" => key.as_str(),
+            "name" => def.name.as_str(),
+            "examine" => def.examine.as_str(),
+            "model" => def.model.as_str(),
+            "stackable" => def.stackable,
+        }
+    }
+
+    /// Every item's content id, in key order.
+    #[func]
+    fn item_ids(&self) -> PackedInt64Array {
+        self.defs
+            .items
+            .keys()
+            .filter_map(|key| self.ids.id(key).map(i64::from))
+            .collect()
+    }
+
     /// `{rows: PackedStringArray (north first), objects: [{key, x, y, rot}]}`, or empty if there is no such square.
     #[func]
     fn square(&self, square: Vector2i) -> VarDictionary {

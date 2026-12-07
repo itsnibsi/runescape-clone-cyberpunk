@@ -10,22 +10,33 @@ use super::{Outbound, World};
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
 use shared::pathfinding::{find_path, find_path_to};
-use shared::protocol::{ClientMessage, ServerMessage};
+use shared::protocol::{ClientMessage, ServerMessage, UseTarget};
 use shared::reach::{Footprint, in_reach};
 use std::collections::VecDeque;
 
 const CANNOT_REACH: &str = "I can't reach that.";
+const NOTHING: &str = "Nothing interesting happens.";
+
+/// How a pending action comes out.
+enum Outcome {
+    Tell(ServerMessage),
+    PickUp(u32),
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Target {
     Npc(u32),
     Object(ObjectKey),
+    /// A ground item, by ground id.
+    Ground(u32),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Action {
     pub target: Target,
     pub option: u8,
+    /// Using the item in this slot on it, instead of one of its options.
+    pub using: Option<u8>,
 }
 
 /// What a player asked for this tick; the last valid one wins.
@@ -47,6 +58,8 @@ impl Order {
 struct Found<'a> {
     footprint: Footprint,
     standable: bool,
+    /// Only from its own tile, not from beside it.
+    on_top: bool,
     options: &'a [String],
     /// The NPC's entity id and name.
     speaker: Option<(u32, &'a str)>,
@@ -57,7 +70,7 @@ fn reply(option: &str, speaker: Option<&str>) -> String {
     match (option, speaker) {
         ("Talk to", Some(name)) => format!("{name} has nothing to say."),
         ("Salvage", _) => "You have nothing to salvage with yet.".into(),
-        _ => "Nothing interesting happens.".into(),
+        _ => NOTHING.into(),
     }
 }
 
@@ -67,34 +80,86 @@ impl World {
             Target::Npc(id) => self.npcs.get(&id).map(|npc| Found {
                 footprint: npc.footprint(),
                 standable: false,
+                on_top: false,
                 options: &npc.scene.options,
                 speaker: Some((id, &npc.scene.name)),
             }),
             Target::Object(key) => self.objects.get(&key).map(|object| Found {
                 footprint: object.footprint,
                 standable: object.standable,
+                on_top: false,
                 options: &object.options,
                 speaker: None,
             }),
+            Target::Ground(id) => self.ground.get(&id).map(|lying| Found {
+                footprint: Footprint {
+                    x: lying.position.x,
+                    y: lying.position.y,
+                    width: 1,
+                    length: 1,
+                    plane: lying.position.plane,
+                },
+                standable: true,
+                on_top: true,
+                options: &[],
+                speaker: None,
+            }),
+        }
+    }
+
+    fn reaches(&self, tile: TileCoord, found: &Found<'_>) -> bool {
+        let fp = &found.footprint;
+        if found.on_top {
+            tile.plane == fp.plane && fp.contains(tile.x, tile.y)
+        } else {
+            in_reach(&self.collision, tile, fp, found.standable)
+        }
+    }
+
+    /// NPCs and ground items are only there for those who can see them.
+    fn may_target(&self, player: &Player, target: Target) -> bool {
+        match target {
+            Target::Npc(id) => player.known.contains(&id),
+            Target::Object(_) => true,
+            Target::Ground(id) => self
+                .ground
+                .get(&id)
+                .is_some_and(|l| l.visible_to(player, self.tick)),
+        }
+    }
+
+    /// Using one carried item on another.
+    pub(super) fn use_on_slot(&self, id: PlayerId, slot: u8, other: u8, out: &mut Vec<Outbound>) {
+        let Some(player) = self.players.get(&id) else {
+            return;
+        };
+        let held = |s: u8| player.inventory.get(usize::from(s)).is_some();
+        if slot != other && held(slot) && held(other) {
+            out.push(Outbound {
+                conn: player.conn,
+                msg: ServerMessage::GameMessage {
+                    text: NOTHING.into(),
+                    speaker: None,
+                },
+            });
         }
     }
 
     /// Check an intent against what is really there. `None` means it is ignored.
     pub(super) fn order_for(&self, id: PlayerId, msg: &ClientMessage) -> Option<Order> {
         let player = self.players.get(&id)?;
+        let act = |target, option| Action {
+            target,
+            option,
+            using: None,
+        };
         let (action, run) = match *msg {
             ClientMessage::WalkTo { x, y, run } => return Some(Order::Walk { x, y, run }),
             ClientMessage::InteractNpc {
                 entity,
                 option,
                 run,
-            } => {
-                if !player.known.contains(&entity) {
-                    return None;
-                }
-                let target = Target::Npc(entity);
-                (Action { target, option }, run)
-            }
+            } => (act(Target::Npc(entity), option), run),
             // Objects are fixed public map data and are drawn from far off, so distance does not matter here.
             ClientMessage::InteractObject {
                 object,
@@ -102,15 +167,34 @@ impl World {
                 y,
                 option,
                 run,
-            } => {
-                let target = Target::Object((object, x, y));
-                (Action { target, option }, run)
+            } => (act(Target::Object((object, x, y)), option), run),
+            ClientMessage::PickUp { ground, run } => (act(Target::Ground(ground), 0), run),
+            ClientMessage::UseItem { slot, on, run } => {
+                player.inventory.get(usize::from(slot))?;
+                let target = match on {
+                    UseTarget::Npc(entity) => Target::Npc(entity),
+                    UseTarget::Object { object, x, y } => Target::Object((object, x, y)),
+                    UseTarget::Ground(id) => Target::Ground(id),
+                    UseTarget::Slot(_) => return None,
+                };
+                let action = Action {
+                    target,
+                    option: 0,
+                    using: Some(slot),
+                };
+                (action, run)
             }
             _ => return None,
         };
+        if !self.may_target(player, action.target) {
+            return None;
+        }
         let found = self.find(action.target)?;
-        let valid = found.footprint.plane == player.pos.plane
-            && usize::from(action.option) < found.options.len();
+        // A ground item has no list of options, and using an item needs none.
+        let chosen = action.using.is_some()
+            || matches!(action.target, Target::Ground(_))
+            || usize::from(action.option) < found.options.len();
+        let valid = found.footprint.plane == player.pos.plane && chosen;
         valid.then_some(Order::Act { action, run })
     }
 
@@ -129,10 +213,9 @@ impl World {
                 let Some(found) = self.find(action.target) else {
                     return;
                 };
-                let (fp, standable) = (found.footprint, found.standable);
-                let near = TileCoord::new(fp.x, fp.y, from.plane);
+                let near = TileCoord::new(found.footprint.x, found.footprint.y, from.plane);
                 let path = find_path_to(&self.collision, from, near, |tile| {
-                    in_reach(&self.collision, tile, &fp, standable)
+                    self.reaches(tile, &found)
                 });
                 (path, run, Some(action))
             }
@@ -157,14 +240,26 @@ impl World {
     /// walked as far as they can.
     pub(super) fn stage_actions(&mut self, out: &mut Vec<Outbound>) {
         self.follow_movers();
-        let done: Vec<(PlayerId, ServerMessage)> = self
+        let done: Vec<(PlayerId, Outcome)> = self
             .players
             .values()
             .filter_map(|player| Some((player.id, self.resolve(player)?)))
             .collect();
-        for (id, msg) in done {
+        for (id, outcome) in done {
+            let action = self.players.get(&id).and_then(|p| p.pending);
+            if let Some(player) = self.players.get_mut(&id) {
+                player.pending = None;
+                player.path.clear();
+            }
+            let mut msg = match outcome {
+                // One at a time, so that of two reaching for the same thing only the first gets it.
+                Outcome::PickUp(ground) => {
+                    self.pick_up(id, ground, out);
+                    continue;
+                }
+                Outcome::Tell(msg) => msg,
+            };
             // Whoever is spoken to says their next line and stays a while.
-            let mut msg = msg;
             if let ServerMessage::GameMessage {
                 text,
                 speaker: Some(speaker),
@@ -172,17 +267,14 @@ impl World {
                 && let Some(npc) = self.npcs.get_mut(speaker)
             {
                 npc.linger = LINGER_BEATS * TICKS_PER_BEAT;
-                let talking = self.players.get(&id).and_then(|p| p.pending);
-                let option = talking.and_then(|a| npc.scene.options.get(usize::from(a.option)));
+                let option = action.and_then(|a| npc.scene.options.get(usize::from(a.option)));
                 if option.is_some_and(|o| o == "Talk to")
                     && let Some(line) = npc.speak()
                 {
                     *text = line;
                 }
             }
-            if let Some(player) = self.players.get_mut(&id) {
-                player.pending = None;
-                player.path.clear();
+            if let Some(player) = self.players.get(&id) {
                 out.push(Outbound {
                     conn: player.conn,
                     msg,
@@ -210,30 +302,37 @@ impl World {
         }
     }
 
-    /// The answer to the player's pending action, if this tick settles it.
-    fn resolve(&self, player: &Player) -> Option<ServerMessage> {
+    /// How the player's pending action comes out, if this tick settles it.
+    fn resolve(&self, player: &Player) -> Option<Outcome> {
         let action = player.pending?;
         // Nothing happens while the last step is still being walked.
         if player.busy > 0 {
             return None;
         }
-        let found = self.find(action.target)?;
-        if in_reach(
-            &self.collision,
-            player.pos,
-            &found.footprint,
-            found.standable,
-        ) {
+        let tell = |text: String, speaker| {
+            Some(Outcome::Tell(ServerMessage::GameMessage { text, speaker }))
+        };
+        let Some(found) = self.find(action.target) else {
+            // Only ground items can vanish from under someone on the way to them.
+            return match action.target {
+                Target::Ground(id) => Some(Outcome::PickUp(id)),
+                _ => None,
+            };
+        };
+        if self.reaches(player.pos, &found) {
+            if action.using.is_some() {
+                return tell(NOTHING.into(), None);
+            }
+            if let Target::Ground(id) = action.target {
+                return Some(Outcome::PickUp(id));
+            }
             let option = found.options.get(usize::from(action.option))?;
-            Some(ServerMessage::GameMessage {
-                text: reply(option, found.speaker.map(|s| s.1)),
-                speaker: found.speaker.map(|s| s.0),
-            })
+            tell(
+                reply(option, found.speaker.map(|s| s.1)),
+                found.speaker.map(|s| s.0),
+            )
         } else if player.path.is_empty() {
-            Some(ServerMessage::GameMessage {
-                text: CANNOT_REACH.into(),
-                speaker: None,
-            })
+            tell(CANNOT_REACH.into(), None)
         } else {
             None
         }

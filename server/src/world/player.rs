@@ -3,7 +3,8 @@
 use super::interaction::Action;
 use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
-use std::collections::{BTreeSet, VecDeque};
+use shared::inventory::{Container, SlotItem};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// In-world player identity. Allocated by the world from a counter and never reused during a session.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -25,6 +26,7 @@ pub struct PlayerProfile {
     pub run_energy: u16,
     /// Saved interface layout, empty for the default.
     pub layout: String,
+    pub inventory: Vec<SlotItem>,
 }
 
 impl PlayerProfile {
@@ -36,6 +38,7 @@ impl PlayerProfile {
             position,
             run_energy: RUN_ENERGY_MAX,
             layout: String::new(),
+            inventory: Vec::new(),
         }
     }
 }
@@ -70,4 +73,9 @@ pub struct Player {
     pub rested: u64,
     /// The first tick on which this player may speak again.
     pub chat_ready: u64,
+    pub inventory: Container,
+    /// The client has not been told of the latest change.
+    pub inventory_dirty: bool,
+    /// Ground items the client knows of, with the count it was told.
+    pub ground_known: BTreeMap<u32, u32>,
 }

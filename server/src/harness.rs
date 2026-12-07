@@ -56,6 +56,7 @@ impl TestWorld {
             position,
             run_energy: RUN_ENERGY_MAX,
             layout: String::new(),
+            inventory: Vec::new(),
         };
         self.queued.push(WorldInput::Join(conn, profile));
         conn

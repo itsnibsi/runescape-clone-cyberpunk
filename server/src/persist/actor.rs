@@ -9,7 +9,7 @@
 //!   would return a character with an unwritten save is refused instead of returning stale data.
 
 use super::snapshot::{CharacterSnapshot, SnapshotError};
-use super::{AccountRepo, CharacterRepo, LoadedCharacter, StoreError};
+use super::{AccountRepo, AuditEntry, CharacterRepo, LoadedCharacter, StoreError};
 use shared::names::canonical_key;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
@@ -22,6 +22,8 @@ use tracing::{error, warn};
 pub struct SaveRequest {
     pub character_id: i64,
     pub snapshot: CharacterSnapshot,
+    /// Item movements this save accounts for.
+    pub audit: Vec<AuditEntry>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -67,11 +69,24 @@ enum Command {
     Shutdown,
 }
 
+/// Not yet written: the newest snapshot of each character with every log line since the last write.
 #[derive(Default)]
-struct Pending(Mutex<BTreeMap<i64, CharacterSnapshot>>);
+struct Queued {
+    saves: BTreeMap<i64, (CharacterSnapshot, Vec<AuditEntry>)>,
+    log: Vec<AuditEntry>,
+}
+
+#[derive(Default)]
+struct Pending(Mutex<Queued>);
+
+impl Queued {
+    fn is_empty(&self) -> bool {
+        self.saves.is_empty() && self.log.is_empty()
+    }
+}
 
 impl Pending {
-    fn lock(&self) -> std::sync::MutexGuard<'_, BTreeMap<i64, CharacterSnapshot>> {
+    fn lock(&self) -> std::sync::MutexGuard<'_, Queued> {
         self.0.lock().unwrap_or_else(|p| p.into_inner())
     }
 }
@@ -141,7 +156,27 @@ impl PersistHandle {
     /// Queue a save. Never blocks and never fails: a newer save for the same character replaces an unwritten older
     /// one, and a failing database is retried by the actor.
     pub fn try_save(&self, req: SaveRequest) {
-        self.pending.lock().insert(req.character_id, req.snapshot);
+        {
+            let mut queued = self.pending.lock();
+            let entry = queued
+                .saves
+                .entry(req.character_id)
+                .or_insert_with(|| (req.snapshot.clone(), Vec::new()));
+            entry.0 = req.snapshot;
+            entry.1.extend(req.audit);
+        }
+        self.wake();
+    }
+
+    /// Queue log lines that belong to no save. Never blocks.
+    pub fn try_record(&self, audit: Vec<AuditEntry>) {
+        if !audit.is_empty() {
+            self.pending.lock().log.extend(audit);
+            self.wake();
+        }
+    }
+
+    fn wake(&self) {
         // If the queue is full the actor has plenty to do and will write pending saves before each command.
         match self.tx.try_send(Command::Wake) {
             Ok(()) | Err(mpsc::error::TrySendError::Full(_)) => {}
@@ -182,19 +217,30 @@ impl<S: AccountRepo + CharacterRepo> Actor<S> {
         if !force && self.backoff_until.is_some_and(|t| Instant::now() < t) {
             return self.pending.lock().is_empty();
         }
+        let log = std::mem::take(&mut self.pending.lock().log);
+        if !log.is_empty()
+            && let Err(e) = self.store.record(&log, unix_now()).await
+        {
+            error!(error = %e, "writing the item log failed; will retry");
+            self.pending.lock().log.splice(0..0, log);
+            self.backoff_until = Some(Instant::now() + self.retry_interval);
+            return false;
+        }
         loop {
-            let next = {
-                let mut map = self.pending.lock();
-                map.pop_first()
-            };
-            let Some((id, snapshot)) = next else {
+            let next = self.pending.lock().saves.pop_first();
+            let Some((id, (snapshot, audit))) = next else {
                 self.backoff_until = None;
                 return true;
             };
-            if let Err(e) = self.store.save(id, &snapshot, unix_now()).await {
+            if let Err(e) = self.store.save(id, &snapshot, &audit, unix_now()).await {
                 error!(character_id = id, error = %e, "saving character failed; will retry");
-                // Put it back unless a newer save arrived meanwhile.
-                self.pending.lock().entry(id).or_insert(snapshot);
+                // Put it back, keeping a newer snapshot if one arrived meanwhile, with the older lines first.
+                let mut queued = self.pending.lock();
+                let entry = queued
+                    .saves
+                    .entry(id)
+                    .or_insert_with(|| (snapshot, Vec::new()));
+                entry.1.splice(0..0, audit);
                 self.backoff_until = Some(Instant::now() + self.retry_interval);
                 return false;
             }
@@ -240,7 +286,7 @@ impl<S: AccountRepo + CharacterRepo> Actor<S> {
             .load_or_create(&account, name, &key, now, spawn)
             .await
             .map_err(to_persist_error)?;
-        if self.pending.lock().contains_key(&loaded.id) {
+        if self.pending.lock().saves.contains_key(&loaded.id) {
             // The database is failing and holds an older copy than the one we accepted: do not hand out stale state.
             return Err(PersistError::Store(
                 "character has unsaved changes that could not be written".into(),
@@ -292,7 +338,7 @@ async fn run<S>(
                 while !actor.write_pending(true).await {
                     attempts += 1;
                     if attempts >= cfg.shutdown_attempts {
-                        let lost = actor.pending.lock().len();
+                        let lost = actor.pending.lock().saves.len();
                         error!(lost, "shutting down with unsaved characters");
                         break;
                     }
@@ -319,6 +365,7 @@ mod tests {
             position: TileCoord::new(x, 32, 0),
             run_energy: shared::constants::RUN_ENERGY_MAX,
             layout: String::new(),
+            inventory: Vec::new(),
         }
     }
 
@@ -354,6 +401,10 @@ mod tests {
     }
 
     impl CharacterRepo for Flaky {
+        async fn record(&self, audit: &[AuditEntry], now: i64) -> Result<(), StoreError> {
+            self.inner.record(audit, now).await
+        }
+
         async fn load_or_create(
             &self,
             account: &super::super::Account,
@@ -371,6 +422,7 @@ mod tests {
             &self,
             id: i64,
             snapshot: &CharacterSnapshot,
+            audit: &[AuditEntry],
             now: i64,
         ) -> Result<(), StoreError> {
             while self.blocked.load(Ordering::SeqCst) {
@@ -380,7 +432,7 @@ mod tests {
                 return Err(StoreError::NoSuchCharacter(-1));
             }
             self.writes.fetch_add(1, Ordering::SeqCst);
-            self.inner.save(id, snapshot, now).await
+            self.inner.save(id, snapshot, audit, now).await
         }
     }
 
@@ -409,6 +461,7 @@ mod tests {
         let c = h.load("Bob".into(), at(32)).await.unwrap();
         assert!(c.is_new);
         h.try_save(SaveRequest {
+            audit: Vec::new(),
             character_id: c.id,
             snapshot: at(50),
         });
@@ -427,6 +480,7 @@ mod tests {
                 let c = h.load(format!("Player {t}x"), at(0)).await.unwrap();
                 for k in 1..=100 {
                     h.try_save(SaveRequest {
+                        audit: Vec::new(),
                         character_id: c.id,
                         snapshot: at(k),
                     });
@@ -452,6 +506,7 @@ mod tests {
         store.blocked.store(true, Ordering::SeqCst);
         for (i, id) in ids.iter().enumerate() {
             h.try_save(SaveRequest {
+                audit: Vec::new(),
                 character_id: *id,
                 snapshot: at(100 + i as i32),
             });
@@ -471,11 +526,12 @@ mod tests {
         store.blocked.store(true, Ordering::SeqCst);
         for i in 1..=10_000 {
             h.try_save(SaveRequest {
+                audit: Vec::new(),
                 character_id: id,
                 snapshot: at(i),
             });
         }
-        assert!(h.pending.lock().len() <= 1, "bounded memory");
+        assert!(h.pending.lock().saves.len() <= 1, "bounded memory");
         store.blocked.store(false, Ordering::SeqCst);
         h.flush().await.unwrap();
         assert!(
@@ -494,6 +550,7 @@ mod tests {
         let id = h.load("Bob".into(), at(0)).await.unwrap().id;
         store.failing.store(true, Ordering::SeqCst);
         h.try_save(SaveRequest {
+            audit: Vec::new(),
             character_id: id,
             snapshot: at(77),
         });
@@ -524,6 +581,7 @@ mod tests {
         let id = h.load("Bob".into(), at(0)).await.unwrap().id;
         store.failing.store(true, Ordering::SeqCst);
         h.try_save(SaveRequest {
+            audit: Vec::new(),
             character_id: id,
             snapshot: at(88),
         });
@@ -544,6 +602,7 @@ mod tests {
         let started = Instant::now();
         for i in 0..5_000 {
             h.try_save(SaveRequest {
+                audit: Vec::new(),
                 character_id: id,
                 snapshot: at(i),
             });
@@ -583,6 +642,7 @@ mod tests {
             Err(PersistError::Unavailable)
         );
         h.try_save(SaveRequest {
+            audit: Vec::new(),
             character_id: 1,
             snapshot: at(1),
         }); // must not panic

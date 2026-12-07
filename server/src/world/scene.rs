@@ -61,10 +61,29 @@ pub struct SceneObject {
 /// Objects are found by `(content id, anchor x, anchor y)`.
 pub type ObjectKey = (u32, i32, i32);
 
+/// What the world needs to know of an item.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ItemInfo {
+    /// The key without `item.`, as `::item` takes it.
+    pub name: String,
+    pub stackable: bool,
+    pub weight_g: u32,
+}
+
+/// An item that lies somewhere and comes back after being picked up.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ItemSpawn {
+    pub item: u32,
+    pub pos: TileCoord,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Scene {
     pub npcs: Vec<SceneNpc>,
     pub objects: BTreeMap<ObjectKey, SceneObject>,
+    /// By content id.
+    pub items: BTreeMap<u32, ItemInfo>,
+    pub spawns: Vec<ItemSpawn>,
 }
 
 impl Scene {
@@ -113,7 +132,35 @@ impl Scene {
                 Some(((id, placed.x, placed.y), object))
             })
             .collect();
-        Scene { npcs, objects }
+        let items = content
+            .defs
+            .items
+            .iter()
+            .filter_map(|(key, def)| {
+                let info = ItemInfo {
+                    name: key.trim_start_matches("item.").to_string(),
+                    stackable: def.stackable,
+                    weight_g: def.weight_g,
+                };
+                Some((content.ids.id(key)?, info))
+            })
+            .collect();
+        let spawns = map
+            .items
+            .iter()
+            .filter_map(|spawn| {
+                Some(ItemSpawn {
+                    item: content.ids.id(&spawn.key)?,
+                    pos: TileCoord::new(spawn.x, spawn.y, 0),
+                })
+            })
+            .collect();
+        Scene {
+            npcs,
+            objects,
+            items,
+            spawns,
+        }
     }
 }
 

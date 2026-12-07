@@ -1,7 +1,7 @@
 //! SQLite implementation of the repositories. Parameterised queries only.
 
 use super::snapshot::{CURRENT_SCHEMA, CharacterSnapshot};
-use super::{Account, AccountRepo, CharacterRepo, LoadedCharacter, StoreError};
+use super::{Account, AccountRepo, AuditEntry, CharacterRepo, LoadedCharacter, StoreError};
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePool, SqlitePoolOptions};
 use std::path::Path;
 use std::time::Duration;
@@ -154,8 +154,10 @@ impl CharacterRepo for SqliteStore {
         &self,
         character_id: i64,
         snapshot: &CharacterSnapshot,
+        audit: &[AuditEntry],
         now: i64,
     ) -> Result<(), StoreError> {
+        let mut tx = self.pool.begin().await?;
         let done = sqlx::query(
             "UPDATE characters SET schema_version = ?, data = ?, updated_at = ? WHERE id = ?",
         )
@@ -163,13 +165,43 @@ impl CharacterRepo for SqliteStore {
         .bind(snapshot.to_json())
         .bind(now)
         .bind(character_id)
-        .execute(&self.pool)
+        .execute(&mut *tx)
         .await?;
         if done.rows_affected() == 0 {
             return Err(StoreError::NoSuchCharacter(character_id));
         }
+        log_items(&mut tx, audit, now).await?;
+        tx.commit().await?;
         Ok(())
     }
+
+    async fn record(&self, audit: &[AuditEntry], now: i64) -> Result<(), StoreError> {
+        let mut tx = self.pool.begin().await?;
+        log_items(&mut tx, audit, now).await?;
+        tx.commit().await?;
+        Ok(())
+    }
+}
+
+async fn log_items(
+    tx: &mut sqlx::SqliteConnection,
+    audit: &[AuditEntry],
+    now: i64,
+) -> Result<(), sqlx::Error> {
+    for line in audit {
+        sqlx::query(
+            "INSERT INTO item_audit (at, tick, character_id, item, count, reason) VALUES (?, ?, ?, ?, ?, ?)",
+        )
+        .bind(now)
+        .bind(line.tick as i64)
+        .bind(line.character_id)
+        .bind(i64::from(line.item))
+        .bind(line.count)
+        .bind(line.reason)
+        .execute(&mut *tx)
+        .await?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -183,6 +215,7 @@ mod tests {
             position: TileCoord::new(x, 32, 0),
             run_energy: shared::constants::RUN_ENERGY_MAX,
             layout: String::new(),
+            inventory: Vec::new(),
         }
     }
 
@@ -222,7 +255,7 @@ mod tests {
         let first = login(&s, "Mara Voss", 100, 32).await;
         assert!(first.is_new);
         assert_eq!(first.snapshot, at(32));
-        s.save(first.id, &at(45), 200).await.unwrap();
+        s.save(first.id, &at(45), &[], 200).await.unwrap();
         let again = login(&s, "mara_voss", 300, 99).await;
         assert!(!again.is_new);
         assert_eq!(again.id, first.id);
@@ -239,6 +272,36 @@ mod tests {
                 .await
                 .unwrap();
         assert_eq!((created, updated), (100, 200));
+    }
+
+    #[tokio::test]
+    async fn log_lines_are_written_with_the_save_or_not_at_all() {
+        let s = store().await;
+        let c = login(&s, "Mara Voss", 1, 32).await;
+        let line = AuditEntry {
+            tick: 7,
+            character_id: Some(c.id),
+            item: 3,
+            count: -2,
+            reason: "drop",
+        };
+        s.save(c.id, &at(1), std::slice::from_ref(&line), 2)
+            .await
+            .unwrap();
+        assert!(
+            s.save(999, &at(1), std::slice::from_ref(&line), 3)
+                .await
+                .is_err()
+        );
+        s.record(&[line], 4).await.unwrap();
+        let rows: Vec<(i64, i64, i64, i64, i64, String)> = sqlx::query_as(
+            "SELECT at, tick, character_id, item, count, reason FROM item_audit ORDER BY id",
+        )
+        .fetch_all(s.pool())
+        .await
+        .unwrap();
+        let row = |at| (at, 7, c.id, 3, -2, "drop".to_string());
+        assert_eq!(rows, [row(2), row(4)]);
     }
 
     #[tokio::test]
@@ -262,7 +325,7 @@ mod tests {
     async fn saving_a_missing_character_is_an_error() {
         let s = store().await;
         assert!(matches!(
-            s.save(12345, &at(1), 1).await,
+            s.save(12345, &at(1), &[], 1).await,
             Err(StoreError::NoSuchCharacter(12345))
         ));
     }
@@ -332,7 +395,7 @@ mod tests {
         let id = {
             let s = SqliteStore::open(&path).await.unwrap();
             let c = login(&s, "Bob", 1, 32).await;
-            s.save(c.id, &at(77), 2).await.unwrap();
+            s.save(c.id, &at(77), &[], 2).await.unwrap();
             s.pool().close().await;
             c.id
         };

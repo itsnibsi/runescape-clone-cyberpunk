@@ -4,6 +4,7 @@ pub mod collision;
 pub mod constants;
 pub mod content;
 pub mod coords;
+pub mod inventory;
 pub mod map;
 pub mod names;
 pub mod pathfinding;

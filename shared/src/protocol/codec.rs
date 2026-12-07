@@ -344,6 +344,53 @@ mod tests {
         );
     }
 
+    /// Protocol 11 appends the item intents (9 to 12), `Inventory` (11) and `GroundItems` (12).
+    #[test]
+    fn golden_bytes_items() {
+        use crate::inventory::SlotItem;
+        let intents = [
+            (ClientMessage::MoveItem { from: 1, to: 2 }, vec![9, 1, 2]),
+            (ClientMessage::DropItem { slot: 3 }, vec![10, 3]),
+            (
+                ClientMessage::PickUp {
+                    ground: 4,
+                    run: true,
+                },
+                vec![11, 4, 1],
+            ),
+            (
+                ClientMessage::UseItem {
+                    slot: 5,
+                    on: UseTarget::Npc(6),
+                    run: false,
+                },
+                vec![12, 5, 1, 6, 0],
+            ),
+        ];
+        for (msg, bytes) in intents {
+            assert_eq!(encode(&msg).unwrap(), bytes);
+            assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), msg);
+        }
+        let carried = ServerMessage::Inventory {
+            items: vec![SlotItem {
+                slot: 2,
+                item: 7,
+                count: 3,
+            }],
+        };
+        assert_eq!(encode(&carried).unwrap(), [11, 1, 2, 7, 3]);
+        let lying = ServerMessage::GroundItems {
+            added: vec![GroundItem {
+                id: 1,
+                position: TileCoord::new(32, 32, 0),
+                item: 7,
+                count: 3,
+            }],
+            removed: vec![9],
+        };
+        assert_eq!(encode(&lying).unwrap(), [12, 1, 1, 64, 64, 0, 7, 3, 1, 9]);
+    }
+
     #[test]
     fn sync_with_no_moves_round_trips() {
         let m = ServerMessage::Sync {

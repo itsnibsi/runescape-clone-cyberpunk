@@ -11,6 +11,9 @@ pub mod demo;
 mod energy_tests;
 pub mod interaction;
 pub mod interest;
+mod items;
+#[cfg(test)]
+mod items_tests;
 pub mod npc;
 #[cfg(test)]
 mod npc_tests;
@@ -19,6 +22,7 @@ pub mod scene;
 #[cfg(test)]
 mod timing_tests;
 
+use crate::persist::AuditEntry;
 use crate::persist::SaveRequest;
 use crate::persist::snapshot::CharacterSnapshot;
 use interaction::{Order, Target};
@@ -32,7 +36,10 @@ use shared::constants::{
     step_ticks,
 };
 use shared::coords::TileCoord;
-use shared::protocol::{ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage};
+use shared::inventory::{Container, INVENTORY_SLOTS, SlotItem};
+use shared::protocol::{
+    ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage, UseTarget,
+};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// Default cap on client messages handled per player per tick; the rest are dropped.
@@ -45,6 +52,8 @@ pub struct WorldConfig {
     pub autosave_ticks: u64,
     /// Seeds the world's randomness: the same seed and inputs give the same world.
     pub seed: u64,
+    /// Allows `::` commands. Only ever set for a developer's own server.
+    pub dev: bool,
 }
 
 /// Autosave interval from CLAUDE.md §4 (60 s).
@@ -57,6 +66,7 @@ impl Default for WorldConfig {
             max_intents_per_player_per_tick: DEFAULT_MAX_INTENTS_PER_TICK,
             autosave_ticks: DEFAULT_AUTOSAVE_TICKS,
             seed: 1,
+            dev: false,
         }
     }
 }
@@ -92,6 +102,13 @@ pub struct World {
     saves: Vec<SaveRequest>,
     /// Accepted this tick, not yet delivered.
     said: Vec<chat::Said>,
+    item_info: BTreeMap<u32, scene::ItemInfo>,
+    /// By ground id.
+    ground: BTreeMap<u32, items::Lying>,
+    next_ground: u32,
+    spawns: Vec<items::Spawn>,
+    /// Log lines that belong to no character's save.
+    audit: Vec<AuditEntry>,
 }
 
 impl World {
@@ -105,7 +122,16 @@ impl World {
             .zip(scene.npcs)
             .map(|(id, npc)| (id, Npc::new(npc, &mut rng)))
             .collect();
-        World {
+        let spawns: Vec<items::Spawn> = scene
+            .spawns
+            .iter()
+            .map(|s| items::Spawn {
+                item: s.item,
+                position: s.pos,
+                back_at: None,
+            })
+            .collect();
+        let mut world = World {
             cfg,
             tick: 0,
             collision,
@@ -118,7 +144,16 @@ impl World {
             pathfinds_last_tick: 0,
             saves: Vec::new(),
             said: Vec::new(),
+            item_info: scene.items,
+            ground: BTreeMap::new(),
+            next_ground: 1,
+            spawns,
+            audit: Vec::new(),
+        };
+        for index in 0..world.spawns.len() {
+            world.lay_spawn(index);
         }
+        world
     }
 
     /// Run one full tick over `inputs`, in stage order, and return the messages to send.
@@ -135,8 +170,10 @@ impl World {
         self.stage_actions(&mut out);
         let mut moves = self.stage_movement();
         moves.extend(self.stage_npcs());
+        self.stage_items();
         self.stage_autosave();
         self.stage_views(moves, &mut out);
+        self.stage_item_views(&mut out);
         self.stage_chat(&mut out);
         out
     }
@@ -176,7 +213,22 @@ impl World {
                             player.layout = layout;
                         }
                     } else if let ClientMessage::Say { text } = msg {
-                        self.say(id, &text, out);
+                        if text.starts_with("::") {
+                            self.command(id, &text, out);
+                        } else {
+                            self.say(id, &text, out);
+                        }
+                    } else if let ClientMessage::MoveItem { from, to } = msg {
+                        self.move_item(id, from, to);
+                    } else if let ClientMessage::DropItem { slot } = msg {
+                        self.drop_item(id, slot);
+                    } else if let ClientMessage::UseItem {
+                        slot,
+                        on: UseTarget::Slot(other),
+                        ..
+                    } = msg
+                    {
+                        self.use_on_slot(id, slot, other, out);
                     } else if let ClientMessage::SetRun { run } = msg {
                         // An order still waiting from earlier in this tick would overwrite the switch.
                         if let Some(order) = orders.get_mut(&id) {
@@ -235,6 +287,9 @@ impl World {
                 half_paid: false,
                 rested: 0,
                 chat_ready: 0,
+                inventory_dirty: !profile.inventory.is_empty(),
+                inventory: Container::from_items(INVENTORY_SLOTS, &profile.inventory),
+                ground_known: BTreeMap::new(),
             },
         );
         self.by_conn.insert(conn, id);
@@ -259,6 +314,16 @@ impl World {
     /// running returns some. At zero the run stops until asked for again.
     fn stage_movement(&mut self) -> Vec<EntityMove> {
         let mut moves = Vec::new();
+        // What each half of a running beat costs each player with their load.
+        let half = RUN_DRAIN_PER_BEAT / 2;
+        let costs: BTreeMap<PlayerId, [u16; 2]> = self
+            .players
+            .values()
+            .map(|p| {
+                let both = [half, RUN_DRAIN_PER_BEAT - half];
+                (p.id, both.map(|c| self.drain_with_load(p, c)))
+            })
+            .collect();
         for player in self.players.values_mut() {
             if player.busy == 0
                 && let Some(step) = player.path.pop_front()
@@ -269,12 +334,7 @@ impl World {
                 player.pos = step;
                 if running {
                     // The two tiles of a beat share its cost; the second takes the odd point.
-                    let half = RUN_DRAIN_PER_BEAT / 2;
-                    let cost = if player.half_paid {
-                        RUN_DRAIN_PER_BEAT - half
-                    } else {
-                        half
-                    };
+                    let cost = costs[&player.id][usize::from(player.half_paid)];
                     player.half_paid = !player.half_paid;
                     player.run_energy = player.run_energy.saturating_sub(cost);
                     if player.run_energy == 0 {
@@ -406,6 +466,19 @@ impl World {
         self.players.values().map(save_of).collect()
     }
 
+    /// Log lines that no save carries, since the last call.
+    pub fn drain_audit(&mut self) -> Vec<AuditEntry> {
+        std::mem::take(&mut self.audit)
+    }
+
+    /// What a player carries.
+    pub fn inventory(&self, id: PlayerId) -> Vec<SlotItem> {
+        self.players
+            .get(&id)
+            .map(|p| p.inventory.items())
+            .unwrap_or_default()
+    }
+
     pub fn spawn(&self) -> TileCoord {
         self.cfg.spawn
     }
@@ -490,7 +563,9 @@ impl World {
                     let (kind, a, x, y) = match action.target {
                         Target::Npc(id) => (1, id, 0, 0),
                         Target::Object((id, x, y)) => (2, id, x, y),
+                        Target::Ground(id) => (3, id, 0, 0),
                     };
+                    h.u64(action.using.map_or(0, |s| u64::from(s) + 1));
                     for v in [kind, a, x as u32, y as u32, u32::from(action.option)] {
                         h.u64(u64::from(v));
                     }
@@ -505,6 +580,19 @@ impl World {
                 h.tile(t);
             }
         }
+        for p in self.players.values() {
+            for s in p.inventory.items() {
+                for v in [u32::from(s.slot), s.item, s.count] {
+                    h.u64(u64::from(v));
+                }
+            }
+        }
+        for (&id, lying) in &self.ground {
+            h.u64(u64::from(id));
+            h.tile(lying.position);
+            h.u64(u64::from(lying.stack.item));
+            h.u64(u64::from(lying.stack.count));
+        }
         h.finish()
     }
 }
@@ -516,7 +604,9 @@ fn save_of(player: &Player) -> SaveRequest {
             position: player.pos,
             run_energy: player.run_energy,
             layout: player.layout.clone(),
+            inventory: player.inventory.items(),
         },
+        audit: Vec::new(),
     }
 }
 
