@@ -4,6 +4,7 @@ use client_ext::session::launcher::{LaunchError, LocalServer, StopOutcome};
 use client_ext::session::{ClientEvent, ConnectOptions, DisconnectCause, Session, SessionError};
 use server::net::{RunningServer, ServerConfig, start_server};
 use server::world::demo::demo_map;
+use server::world::scene::{Scene, SceneNpc};
 use shared::coords::TileCoord;
 use shared::protocol::{DisconnectReason, EntityKind, LoginRejection, PROTOCOL_VERSION};
 use std::net::{SocketAddr, TcpListener};
@@ -498,4 +499,41 @@ fn a_client_with_other_maps_is_turned_away_with_a_clear_reason() {
     assert!(error.to_string().contains("maps differ"), "{error}");
     assert!(Session::connect_with(server.addr(), "Same Maps", with(Some(0))).is_ok());
     assert!(Session::connect_with(server.addr(), "Not Checking", with(None)).is_ok());
+}
+
+#[test]
+fn talking_to_an_npc_and_running_are_reported_to_the_client() {
+    let rt = Runtime::new().unwrap();
+    let scene = Scene {
+        npcs: vec![SceneNpc {
+            npc: 1,
+            name: "Mara".into(),
+            pos: t(35, 32),
+            size: 1,
+            options: vec!["Talk to".into()],
+        }],
+        ..Scene::default()
+    };
+    let cfg = ServerConfig {
+        tick_interval: Duration::from_millis(5),
+        scene,
+        ..ServerConfig::default()
+    };
+    let server = rt.block_on(start_server(cfg, demo_map())).unwrap();
+    let mut c = Client::connect(server.addr);
+    c.welcomed();
+    c.wait("Mara", |l| !entered_ids(l).is_empty());
+    let mara = entered_ids(&c.log)[0];
+    c.session.interact_npc(mara, 0, true);
+    c.wait("an answer", |l| {
+        l.contains(&ClientEvent::Message {
+            text: "Mara is busy counting.".into(),
+            speaker: Some(mara),
+        })
+    });
+    c.wait("energy spent on the way", |l| {
+        l.iter()
+            .any(|e| matches!(e, ClientEvent::RunEnergy(left) if *left < 10_000))
+    });
+    rt.block_on(server.stop());
 }

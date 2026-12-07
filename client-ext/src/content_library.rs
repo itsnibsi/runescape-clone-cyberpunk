@@ -2,7 +2,7 @@
 //! the game to build the world and by the map tools in the editor.
 
 use godot::prelude::*;
-use shared::content::{ContentError, Defs, ObjectShape, load_defs};
+use shared::content::{ContentError, Defs, IdLock, LOCK_FILE, ObjectShape, load_defs};
 use shared::map::{MapSquare, load_maps, read_squares};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -12,6 +12,8 @@ use std::path::Path;
 pub struct ContentLibrary {
     base: Base<RefCounted>,
     defs: Defs,
+    /// Empty if the lock file cannot be read; every id then reads as 0.
+    ids: IdLock,
     squares: BTreeMap<(i32, i32), MapSquare>,
     last_error: String,
 }
@@ -22,6 +24,10 @@ pub fn map_fingerprint(root: &Path) -> Result<u64, String> {
     load_maps(root, &defs)
         .map(|map| map.fingerprint)
         .map_err(|e| describe(&e))
+}
+
+fn strings(list: &[String]) -> PackedStringArray {
+    list.iter().map(|s| GString::from(s.as_str())).collect()
 }
 
 fn describe(errors: &[ContentError]) -> String {
@@ -39,7 +45,13 @@ impl ContentLibrary {
     fn load(&mut self, path: GString) -> bool {
         self.last_error.clear();
         self.squares.clear();
-        match load_defs(Path::new(&path.to_string())) {
+        let root = path.to_string();
+        let root = Path::new(&root);
+        self.ids = std::fs::read_to_string(root.join(LOCK_FILE))
+            .ok()
+            .and_then(|text| IdLock::parse(&text).ok())
+            .unwrap_or_default();
+        match load_defs(root) {
             Ok(defs) => {
                 self.defs = defs;
                 true
@@ -82,8 +94,8 @@ impl ContentLibrary {
             .collect()
     }
 
-    /// `{key, name, model, category, width, length, wall}`, or an empty dictionary for an unknown key. Scenery has an
-    /// empty name.
+    /// `{key, id, name, examine, options, model, category, width, length, wall}`, or an empty dictionary for an
+    /// unknown key. Scenery has an empty name.
     #[func]
     fn object(&self, key: GString) -> VarDictionary {
         let key = key.to_string();
@@ -92,12 +104,35 @@ impl ContentLibrary {
         };
         vdict! {
             "key" => key.as_str(),
+            "id" => i64::from(self.ids.id(&key).unwrap_or(0)),
             "name" => def.name.as_deref().unwrap_or_default(),
+            "examine" => def.examine.as_deref().unwrap_or_default(),
+            "options" => &strings(&def.options),
             "model" => def.model.as_str(),
             "category" => def.category.as_str(),
             "width" => i64::from(def.width),
             "length" => i64::from(def.length),
             "wall" => def.shape == ObjectShape::Wall,
+        }
+    }
+
+    /// `{name, examine, options, level (0 for none), size}` of the NPC with content id `id`, or empty.
+    #[func]
+    fn npc(&self, id: i64) -> VarDictionary {
+        let found = self
+            .defs
+            .npcs
+            .iter()
+            .find(|(key, _)| self.ids.id(key).map(i64::from) == Some(id));
+        let Some((_, def)) = found else {
+            return VarDictionary::new();
+        };
+        vdict! {
+            "name" => def.name.as_str(),
+            "examine" => def.examine.as_str(),
+            "options" => &strings(&def.options),
+            "level" => i64::from(def.combat_level.unwrap_or(0)),
+            "size" => i64::from(def.size),
         }
     }
 

@@ -144,17 +144,45 @@ impl GameConnection {
             godot_warn!("GameConnection.walk_to: coordinates out of range");
             return;
         };
-        match &mut self.session {
-            Some(session) if self.welcomed && !self.disconnected => {
-                session.walk_to(TileCoord::new(x, y, 0), run);
-            }
-            _ => godot_warn!("GameConnection.walk_to: not connected yet"),
+        if let Some(session) = self.ready() {
+            session.walk_to(TileCoord::new(x, y, 0), run);
+        }
+    }
+
+    /// Ask to walk up to NPC `entity` and use its `option`th option.
+    #[func]
+    fn interact_npc(&mut self, entity: i64, option: i64, run: bool) {
+        let (Ok(entity), Ok(option)) = (u32::try_from(entity), u8::try_from(option)) else {
+            godot_warn!("GameConnection.interact_npc: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.interact_npc(entity, option, run);
+        }
+    }
+
+    /// Ask to walk up to the object with content id `object` anchored at `(x, y)` and use its `option`th option.
+    #[func]
+    fn interact_object(&mut self, object: i64, x: i64, y: i64, option: i64, run: bool) {
+        let (Ok(object), Ok(x), Ok(y), Ok(option)) = (
+            u32::try_from(object),
+            i32::try_from(x),
+            i32::try_from(y),
+            u8::try_from(option),
+        ) else {
+            godot_warn!("GameConnection.interact_object: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.interact_object(object, TileCoord::new(x, y, 0), option, run);
         }
     }
 
     /// Everything that happened since the last call, in order, as dictionaries with a `type` key:
     /// `welcomed` (`player_id`, `tick`, `x`, `y`, `plane`), `entered` (`id`, `x`, `y`, `name`), `left` (`id`),
-    /// `moved` (`id`, `x`, `y` = the tile it ends on this tick, `steps`, `run`) and `disconnected` (`reason`).
+    /// `moved` (`id`, `x`, `y` = the tile it ends on this tick, `steps`, `run`), `message` (`text`, `speaker` or -1),
+    /// `run_energy` (`percent`) and `disconnected` (`reason`). An `entered` entity has `kind` "player" (with `name`)
+    /// or "npc" (with `npc`, its content id).
     /// Never blocks.
     #[func]
     fn poll_events(&mut self) -> Array<VarDictionary> {
@@ -298,6 +326,15 @@ impl GameConnection {
 }
 
 impl GameConnection {
+    /// The session, once the server has welcomed us.
+    fn ready(&mut self) -> Option<&mut Session> {
+        if !self.welcomed || self.disconnected {
+            godot_warn!("GameConnection: not connected yet");
+            return None;
+        }
+        self.session.as_mut()
+    }
+
     fn open_session(&mut self, addr: SocketAddr, name: &str) -> bool {
         let options = ConnectOptions {
             fingerprint: self.fingerprint,
