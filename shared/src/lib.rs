@@ -7,4 +7,5 @@ pub mod map;
 pub mod names;
 pub mod pathfinding;
 pub mod protocol;
+pub mod reach;
 pub mod xp;

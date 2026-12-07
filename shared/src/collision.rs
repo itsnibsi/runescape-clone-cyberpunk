@@ -101,6 +101,12 @@ impl CollisionMap {
         step_legal(self, from, dir)
     }
 
+    /// Whether a wall lies on the edge crossed by one orthogonal step from `from`. Diagonals have no single edge
+    /// and report `false`.
+    pub fn wall_between(&self, from: TileCoord, dir: Direction) -> bool {
+        wall_on_edge(self, from, dir)
+    }
+
     /// Copy the flags of the `size` x `size` tiles whose south-west corner is `origin` into a [`FlagWindow`].
     ///
     /// Copies whole row spans per map square instead of probing tile by tile, so one search pays a handful of
@@ -187,19 +193,23 @@ fn step_legal(src: &impl FlagSource, from: TileCoord, dir: Direction) -> bool {
     }
 }
 
-fn step_orthogonal(src: &impl FlagSource, from: TileCoord, dir: Direction) -> bool {
+/// A wall between two tiles may be recorded on either of them.
+fn wall_on_edge(src: &impl FlagSource, from: TileCoord, dir: Direction) -> bool {
     let (leave, enter) = match dir {
         Direction::N => (CollisionFlags::WALL_N, CollisionFlags::WALL_S),
         Direction::E => (CollisionFlags::WALL_E, CollisionFlags::WALL_W),
         Direction::S => (CollisionFlags::WALL_S, CollisionFlags::WALL_N),
         Direction::W => (CollisionFlags::WALL_W, CollisionFlags::WALL_E),
-        _ => unreachable!("orthogonal only"),
+        _ => return false,
     };
+    src.flags_at(from).contains(leave) || src.flags_at(from.offset(dir)).contains(enter)
+}
+
+fn step_orthogonal(src: &impl FlagSource, from: TileCoord, dir: Direction) -> bool {
     let to = src.flags_at(from.offset(dir));
     !to.contains(CollisionFlags::BLOCKED)
         && !to.contains(CollisionFlags::WATER)
-        && !to.contains(enter)
-        && !src.flags_at(from).contains(leave)
+        && !wall_on_edge(src, from, dir)
 }
 
 fn step_diagonal(

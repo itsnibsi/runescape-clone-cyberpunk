@@ -30,6 +30,18 @@ pub fn find_path(map: &CollisionMap, from: TileCoord, to: TileCoord) -> PathResu
             reached: false,
         };
     }
+    find_path_to(map, from, to, |tile| tile == to)
+}
+
+/// Shortest path from `from` to the closest tile for which `goal` holds; `reached` says whether one was found. With
+/// none in the search window, the path leads to the reachable tile nearest `nearest_to`, ties broken as in
+/// [`find_path`].
+pub fn find_path_to(
+    map: &CollisionMap,
+    from: TileCoord,
+    nearest_to: TileCoord,
+    goal: impl Fn(TileCoord) -> bool,
+) -> PathResult {
     let half = SEARCH_SIZE / 2;
     let (ox, oy) = (from.x - half, from.y - half);
     let window = map.window(TileCoord::new(ox, oy, from.plane), SEARCH_SIZE);
@@ -51,10 +63,9 @@ pub fn find_path(map: &CollisionMap, from: TileCoord, to: TileCoord) -> PathResu
     parent[start] = start;
     // Discovery order doubles as the BFS queue and the deterministic tie-break order.
     let mut order = vec![start];
-    let target = index_of(to);
     let mut head = 0;
-    let mut found = target == Some(start);
-    while !found && head < order.len() {
+    let mut found = goal(from).then_some(start);
+    while found.is_none() && head < order.len() {
         let cur = order[head];
         head += 1;
         let cur_tile = tile_of(cur);
@@ -69,21 +80,21 @@ pub fn find_path(map: &CollisionMap, from: TileCoord, to: TileCoord) -> PathResu
             parent[next] = cur;
             depth[next] = depth[cur] + 1;
             order.push(next);
-            if Some(next) == target {
-                found = true;
+            if goal(next_tile) {
+                found = Some(next);
                 break;
             }
         }
     }
 
-    let (end, reached) = if found {
-        (target.expect("found implies target"), true)
+    let (end, reached) = if let Some(end) = found {
+        (end, true)
     } else {
         // Nearest explored tile; `<` keeps the earliest-discovered of equal candidates.
         let mut best = start;
-        let mut best_key = (dist2(from, to), 0);
+        let mut best_key = (dist2(from, nearest_to), 0);
         for &i in &order {
-            let key = (dist2(tile_of(i), to), depth[i]);
+            let key = (dist2(tile_of(i), nearest_to), depth[i]);
             if key < best_key {
                 best = i;
                 best_key = key;
@@ -157,6 +168,30 @@ mod tests {
             assert!(ok, "illegal step {cur:?} -> {next:?}");
             cur = next;
         }
+    }
+
+    #[test]
+    fn goal_search_takes_the_closest_matching_tile() {
+        let m = open_map();
+        let goal = |c: TileCoord| c == t(14, 10) || c == t(10, 13);
+        let r = find_path_to(&m, t(10, 10), t(14, 10), goal);
+        assert!(r.reached);
+        assert_eq!(r.steps.last(), Some(&t(10, 13)), "three steps beat four");
+    }
+
+    #[test]
+    fn goal_search_on_the_start_tile_needs_no_steps() {
+        let m = open_map();
+        let r = find_path_to(&m, t(10, 10), t(20, 20), |c| c == t(10, 10));
+        assert!(r.reached && r.steps.is_empty());
+    }
+
+    #[test]
+    fn goal_search_with_no_goal_goes_near_the_given_tile() {
+        let m = open_map();
+        let r = find_path_to(&m, t(10, 10), t(15, 10), |_| false);
+        assert!(!r.reached);
+        assert_eq!(r.steps.last(), Some(&t(15, 10)));
     }
 
     #[test]
