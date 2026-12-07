@@ -23,6 +23,9 @@ close.
 `Ping` is answered with `Pong` by the connection task, not the tick thread. Everything else goes to the tick as an
 intent. The server drops a connection whose outbound queue is full or whose write stalls for 10 s.
 
+## Version history
+- 3: `LoginReply::Accepted` carries the map fingerprint.
+
 ## Versioning rules
 - postcard encodes enum variants by **index**, so every message enum is **append-only**: new variants go last;
   never reorder, remove or change a field's type.

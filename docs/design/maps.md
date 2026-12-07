@@ -1,33 +1,53 @@
 # Maps
 
-Areas are Godot scenes in `client/areas/`. The client shows the scene; the server walks on its export in `content/maps/`.
+Areas are Godot scenes in `client/areas/`, and they are only for editing. The exporter turns them into
+`content/maps/<sx>_<sy>.toml`, one file per 64x64 map square. **The server and the game client both read those files**;
+neither reads the scenes.
 
 ## Editing an area
-Open `client/areas/test_yard.tscn`. Nodes snap to the tile grid as you drag them. North is -z (up in the default top view).
+Build the extension first (`cargo build -p client-ext`), then open `client/areas/test_yard.tscn`. North is -z (up in the
+top view).
 
-| To | Do |
+The **Map palette** dock:
+
+| Tool | Use |
 |---|---|
-| Add or move a prop | Drag a scene from `client/areas/pieces/` into the area; duplicate and rotate (90 degree steps) |
-| Change the ground | Move a ground node, or change its `size` and `surface`. Later siblings paint over earlier ones |
-| Move where players start | Move `PlayerSpawn` (exactly one across all areas) |
-| Place an NPC | A node with `map_npc_spawn.gd` and a `key` (not visible in the game yet) |
+| Place | Pick a piece (search or filter by category); a preview follows the cursor; `R` turns it; click places |
+| Wall line | Pick a wall piece and drag along tile edges |
+| Ground | Pick a surface and drag a rectangle |
+| Off | Select, move, duplicate and delete as usual. `Esc` switches back to this |
 
-Then **Project > Tools > Export maps**, and restart the game. Commit the scene and `content/maps/` together; CI fails if
+Everything placed is an ordinary node: undo works, and nodes snap to the tile grid when dragged. Later ground nodes paint
+over earlier ones. To reuse a building, select its nodes, *Save Branch as Scene*, and instance that scene.
+
+- **Player start:** move `PlayerSpawn` (exactly one across all areas).
+- **NPC:** a node with `map_npc_spawn.gd` and a `key` (not visible in the game yet).
+
+Then **Project > Tools > Export maps** and restart the game. Commit the scene and `content/maps/` together; CI fails if
 they differ. From a terminal: `godot --headless --path client -s res://addons/map_export/cli.gd [-- --check]`, then
 `cargo run -p content-check`.
 
-The CI smoke tests walk 3 tiles east and then 3 north from the player spawn, so keep that clear.
+The CI smoke tests walk 3 tiles east and then 3 north from the player start, so keep that clear.
+
+## A new piece
+1. Put the model (`.tscn`, `.glb` or `.gltf`) in `client/models/`. Its origin is the middle of the **anchor tile**; a
+   bigger footprint extends east (+x) and north (-z). A wall stands on the north edge of the anchor.
+2. Add an `[object.*]` entry in `content/data/` with `model`, and `category`, `width`, `length`, `shape` as needed.
+   Leave out `name` and `examine` for pure scenery.
+3. `cargo run -p content-check -- --write`, then **Reload catalogue** in the dock.
+
+`cli.gd -- --check` fails on a missing model, or one reaching more than a quarter tile past its footprint. In the game a
+missing model shows as a magenta box.
 
 ## Rules
-- An object sits on the middle of its **anchor tile**. A bigger footprint extends east and north of it and turns about it.
-  A wall stands on the anchor's north edge; quarter turns counter-clockwise move it to west, south, east.
+- Quarter turns only, counter-clockwise, about the anchor. A wall goes north, west, south, east.
 - A tile with no ground is outside the map. Water blocks walking.
-- What blocks comes from the object's definition (`shape`, `blocks_walk`, `blocks_projectiles`), never from the model.
-  Build a new piece's model to match its definition: nothing checks that they agree.
+- What blocks comes from the definition (`shape`, `blocks_walk`, `blocks_projectiles`), never from the model.
+- Two areas may share a map square but not a tile of ground.
 
-## A new object
-Add it to `content/data/`, run `cargo run -p content-check -- --write`, and make a piece scene whose root has
-`addons/map_export/nodes/map_object.gd` and the new `key`.
+## Client and server agreement
+At login the server sends a fingerprint of its maps and object definitions; a client with another one refuses to join.
+The client draws the map square the player is in and its eight neighbours.
 
 ## Not yet
-Height, upper planes, roofs, doors, instances, loading by map square.
+Height, upper planes, roofs, doors, instances, downloading maps from a server, draw batching, piece thumbnails.

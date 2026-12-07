@@ -21,7 +21,7 @@ actions = ["Drop"]
 |---|---|---|
 | `item` | name, examine | value (0, in Scrip), weight_g (0), stackable (false), tradeable (false), actions ([]) |
 | `npc` | name, examine | combat_level (none), size (1), options ([]) |
-| `object` | name, examine | width (1), length (1), blocks_walk (true), blocks_projectiles (false), options ([]) |
+| `object` | model | name and examine (both or neither; neither is scenery), category (`misc`), shape (`solid`; or `wall`), width (1), length (1), blocks_walk (true), blocks_projectiles (false), options ([]) |
 | `var` | type: `int` or `bool` | default (0 / false), sync (false) |
 | `varbit` | var (key of an `int` var), lsb, msb | |
 
@@ -50,5 +50,5 @@ the other branch's new lines and their `next` bump, then run `--write` again. Id
 may change; ids on `main` may not.
 
 ## Who reads it
-The server loads and checks content before it listens, and refuses to start if anything is wrong. Nothing in the world uses
-the definitions yet (map placements arrive in M1 step 7). The client does not read content until step 8.
+The server loads and checks content before it listens, and refuses to start if anything is wrong. The client and the map
+tools read object definitions and maps through `ContentLibrary` (see `maps.md`). Items and NPCs are not used in the world yet.

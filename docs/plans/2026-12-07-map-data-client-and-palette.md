@@ -1,6 +1,6 @@
 # Data-driven client, piece catalogue and map palette (M1 step 7b)
 
-Status: **approved 2026-12-07**, in progress.
+Status: **done 2026-12-07**.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans.
 
@@ -105,3 +105,9 @@ Executed inline on `main`. Tests first, Conventional Commits, everything green a
    removed. `feat(client): build the world from map data`.
 4. **Palette:** `client/addons/map_export/palette/{ops,dock}.gd`, plugin wiring with undo. `feat(client): map palette`.
 5. **Docs:** `docs/design/maps.md`, `content.md`, `protocol.md`, ADR 0009, CLAUDE.md, roadmap, backlog, outcome.
+
+## Outcome
+- Done. The converted test yard exports byte for byte the same square as the hand-made pieces did.
+- The palette was driven with scripted mouse events in a headless editor (wall run, repeat, undo, redo, ground, preview);
+  nobody has used it by hand yet.
+- Reviewed by the author only (no separate reviewer).

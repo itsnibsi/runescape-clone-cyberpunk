@@ -18,10 +18,12 @@ approved before coding (CLAUDE.md §11).
 
 7a. **Map format and exporter** (`2026-12-07-map-format-and-exporter.md`): authored area scenes, export, derived
     collision, test yard.
+7b. **Data-driven client and map palette** (`2026-12-07-map-data-client-and-palette.md`): piece catalogue, map squares,
+    fingerprint at login, palette dock.
 
 ## Proposed next, in order
-7b. **The first area.** The hand-built rail-junction town with its short area design doc and first third-party assets.
-7c. **Minimap.**
+7c. **The first area.** The hand-built rail-junction town with its short area design doc and first third-party assets.
+7d. **Minimap.**
 8. **Interaction layer.** Right-click menus with coloured names and levels, examine text, hover cursors, queued
    walk-then-act interactions, run energy. Needs objects and NPCs from steps 6 and 7.
 9. **UI framework.** Theme and 9-slice "worn diegetic tech" frames, window manager (movable, resizable, lockable,
