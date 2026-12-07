@@ -26,29 +26,41 @@ blocks_projectiles = true
 [object.oil_drum]
 model = "oil_drum.tscn"
 category = "clutter"
+name = "Oil drum"
+examine = "Empty, but it remembers what it held."
 blocks_projectiles = true
 
 [object.rusty_drum]
 model = "rusty_drum.tscn"
 category = "clutter"
+name = "Rusted drum"
+examine = "More rust than drum at this point."
 blocks_projectiles = true
 
 [object.tyre_stack]
 model = "tyre_stack.tscn"
 category = "clutter"
+name = "Tyre stack"
+examine = "No two match. None would pass inspection."
 
 [object.crate]
 model = "crate.tscn"
 category = "clutter"
+name = "Crate"
+examine = "Stencilled for somewhere that stopped taking deliveries."
 
 [object.jerrycan]
 model = "jerrycan.tscn"
 category = "clutter"
+name = "Jerrycan"
+examine = "Something sloshes. Probably not what the label says."
 blocks_walk = false
 
 [object.covered_car]
 model = "covered_car.tscn"
 category = "vehicles"
+name = "Covered car"
+examine = "Someone still believes they'll get it running."
 width = 2
 length = 4
 blocks_projectiles = true
@@ -56,6 +68,8 @@ blocks_projectiles = true
 [object.yard_lamp]
 model = "yard_lamp.tscn"
 category = "lights"
+name = "Yard lamp"
+examine = "Sodium orange. It hums when the grid is feeling generous."
 
 [object.grass_tuft]
 model = "grass_tuft.tscn"
@@ -65,19 +79,27 @@ blocks_walk = false
 [object.pine]
 model = "pine.tscn"
 category = "plants"
+name = "Pine"
+examine = "Grew up while nobody was looking."
 blocks_projectiles = true
 
 [object.pine_small]
 model = "pine_small.tscn"
 category = "plants"
+name = "Young pine"
+examine = "Born after the collapse. Seems fine about it."
 blocks_projectiles = true
 
 [object.broadleaf]
 model = "broadleaf.tscn"
 category = "plants"
+name = "Broadleaf"
+examine = "Its roots are slowly winning an argument with the concrete."
 blocks_projectiles = true
 
 [object.dead_tree]
 model = "dead_tree.tscn"
 category = "plants"
+name = "Dead tree"
+examine = "Whatever was in the soil, it drank first."
 blocks_projectiles = true

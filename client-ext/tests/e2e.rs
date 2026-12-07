@@ -5,7 +5,7 @@ use client_ext::session::{ClientEvent, ConnectOptions, DisconnectCause, Session,
 use server::net::{RunningServer, ServerConfig, start_server};
 use server::world::demo::demo_map;
 use shared::coords::TileCoord;
-use shared::protocol::{DisconnectReason, LoginRejection, PROTOCOL_VERSION};
+use shared::protocol::{DisconnectReason, EntityKind, LoginRejection, PROTOCOL_VERSION};
 use std::net::{SocketAddr, TcpListener};
 use std::process::Command;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -478,7 +478,7 @@ fn other_players_arrive_with_their_names() {
     b.welcomed();
     a.wait("Bob announced by name", |l| {
         l.iter().any(|e| {
-            matches!(e, ClientEvent::Entered { entities, .. } if entities.iter().any(|x| x.name == "Bob Smith"))
+            matches!(e, ClientEvent::Entered { entities, .. } if entities.iter().any(|x| x.kind == EntityKind::Player { name: "Bob Smith".into() }))
         })
     });
 }

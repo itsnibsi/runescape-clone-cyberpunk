@@ -15,7 +15,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 3;
+pub const PROTOCOL_VERSION: u16 = 4;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -34,6 +34,20 @@ pub enum ClientMessage {
     /// on first use. The server validates the name; nothing else is accepted until it answers with `LoginReply`.
     Login {
         name: String,
+    },
+    /// Intent: walk up to an NPC and use its `option`th option (index into the definition's `options`).
+    InteractNpc {
+        entity: u32,
+        option: u8,
+        run: bool,
+    },
+    /// Intent: the same for the object with content id `object` anchored at `(x, y)` on the player's plane.
+    InteractObject {
+        object: u32,
+        x: i32,
+        y: i32,
+        option: u8,
+        run: bool,
     },
 }
 
@@ -67,6 +81,15 @@ pub enum ServerMessage {
     },
     /// Answer to `Login`. On `Accepted`, `Welcome` follows.
     LoginReply(LoginReply),
+    /// A line for the message box. `speaker` is the entity it came from, so the client can turn it to face you.
+    GameMessage {
+        text: String,
+        speaker: Option<u32>,
+    },
+    /// The recipient's own run energy (0 to `constants::RUN_ENERGY_MAX`), after joining and whenever it changes.
+    RunEnergy {
+        energy: u16,
+    },
 }
 
 /// Outcome of a `Login`.
@@ -97,8 +120,16 @@ pub enum LoginRejection {
 pub struct EntityState {
     pub id: u32,
     pub position: TileCoord,
-    /// Display name shown over the entity.
-    pub name: String,
+    pub kind: EntityKind,
+}
+
+/// What an entity is. Players and NPCs share one id space.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum EntityKind {
+    /// `name` is shown over the entity.
+    Player { name: String },
+    /// `npc` is the content id (`ids.lock`) of its definition.
+    Npc { npc: u32 },
 }
 
 /// Tiles an entity stepped through in one tick, in order: one when walking, two when running (one if only a tile

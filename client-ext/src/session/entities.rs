@@ -162,7 +162,9 @@ impl EntityTable {
                     }
                 }
             }
-            ClientEvent::Disconnected(_) => {}
+            ClientEvent::Message { .. }
+            | ClientEvent::RunEnergy(_)
+            | ClientEvent::Disconnected(_) => {}
         }
     }
 
@@ -195,7 +197,7 @@ mod tests {
     use super::*;
     use rand::rngs::StdRng;
     use rand::{RngExt, SeedableRng};
-    use shared::protocol::{EntityMove, EntityState};
+    use shared::protocol::{EntityKind, EntityMove, EntityState};
 
     const MS: fn(u64) -> Duration = Duration::from_millis;
 
@@ -385,7 +387,7 @@ mod tests {
                 entities: vec![EntityState {
                     id: 2,
                     position: t(40, 33),
-                    name: "Two".into(),
+                    kind: EntityKind::Player { name: "Two".into() },
                 }],
             },
             t0,
@@ -432,7 +434,7 @@ mod tests {
             entities: vec![EntityState {
                 id: 2,
                 position: t(x, 32),
-                name: "Two".into(),
+                kind: EntityKind::Player { name: "Two".into() },
             }],
         };
         table.apply(&enter(40, 2), t0);

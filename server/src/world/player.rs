@@ -42,6 +42,6 @@ pub struct Player {
     /// Tiles still to walk, nearest first, excluding `pos`.
     pub path: VecDeque<TileCoord>,
     pub run: bool,
-    /// Other players this player currently sees (never itself).
-    pub known: BTreeSet<PlayerId>,
+    /// Entity ids (players and NPCs) this player currently sees, never itself.
+    pub known: BTreeSet<u32>,
 }

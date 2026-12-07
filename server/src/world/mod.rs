@@ -4,17 +4,20 @@
 //! [`World::tick`] once per 600 ms and routes the returned [`Outbound`] messages.
 
 pub mod demo;
+mod interaction;
 pub mod interest;
 pub mod player;
+pub mod scene;
 
 use crate::persist::SaveRequest;
 use crate::persist::snapshot::CharacterSnapshot;
 use interest::{Change, visibility_change};
 use player::{ConnId, Player, PlayerId, PlayerProfile};
+use scene::{Scene, SceneNpc};
 use shared::collision::{CollisionFlags, CollisionMap};
 use shared::coords::TileCoord;
 use shared::pathfinding::{advance, find_path};
-use shared::protocol::{ClientMessage, EntityMove, EntityState, ServerMessage};
+use shared::protocol::{ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// Default cap on client messages handled per player per tick; the rest are dropped.
@@ -61,6 +64,9 @@ pub struct World {
     collision: CollisionMap,
     players: BTreeMap<PlayerId, Player>,
     by_conn: BTreeMap<ConnId, PlayerId>,
+    /// By entity id. They do not move yet.
+    npcs: BTreeMap<u32, SceneNpc>,
+    /// Next entity id; players and NPCs share the space.
     next_player: u32,
     pathfinds_last_tick: u32,
     saves: Vec<SaveRequest>,
@@ -68,13 +74,19 @@ pub struct World {
 
 impl World {
     pub fn new(cfg: WorldConfig, collision: CollisionMap) -> World {
+        World::with_scene(cfg, collision, Scene::default())
+    }
+
+    pub fn with_scene(cfg: WorldConfig, collision: CollisionMap, scene: Scene) -> World {
+        let npcs: BTreeMap<u32, SceneNpc> = (1..).zip(scene.npcs).collect();
         World {
             cfg,
             tick: 0,
             collision,
             players: BTreeMap::new(),
             by_conn: BTreeMap::new(),
-            next_player: 1,
+            next_player: npcs.len() as u32 + 1,
+            npcs,
             pathfinds_last_tick: 0,
             saves: Vec::new(),
         }
@@ -209,36 +221,41 @@ impl World {
     /// tick and still are, plus the recipient's own move. An entity that enters is announced at its post-move
     /// position without a move; one that leaves is dropped without a move.
     fn stage_views(&mut self, moves: Vec<EntityMove>, out: &mut Vec<Outbound>) {
-        let positions: BTreeMap<PlayerId, (TileCoord, String)> = self
-            .players
+        let players = self.players.values().map(|p| {
+            let kind = EntityKind::Player {
+                name: p.name.clone(),
+            };
+            (p.id.0, (p.pos, kind))
+        });
+        let npcs = self
+            .npcs
             .iter()
-            .map(|(&id, p)| (id, (p.pos, p.name.clone())))
-            .collect();
+            .map(|(&id, n)| (id, (n.pos, EntityKind::Npc { npc: n.npc })));
+        let entities: BTreeMap<u32, (TileCoord, EntityKind)> = players.chain(npcs).collect();
         let tick = self.tick;
         for (&id, player) in self.players.iter_mut() {
             let mut left = Vec::new();
             let mut entered = Vec::new();
             for known in player.known.clone() {
-                let gone = positions.get(&known).is_none_or(|(pos, _)| {
+                let gone = entities.get(&known).is_none_or(|(pos, _)| {
                     visibility_change(true, player.pos, *pos) == Change::Leave
                 });
                 if gone {
                     player.known.remove(&known);
-                    left.push(known.0);
+                    left.push(known);
                 }
             }
-            let seen_before: BTreeSet<PlayerId> = player.known.clone();
-            for (&other, (pos, other_name)) in &positions {
-                let pos = *pos;
-                if other != id
+            let seen_before: BTreeSet<u32> = player.known.clone();
+            for (&other, (pos, kind)) in &entities {
+                if other != id.0
                     && !player.known.contains(&other)
-                    && visibility_change(false, player.pos, pos) == Change::Enter
+                    && visibility_change(false, player.pos, *pos) == Change::Enter
                 {
                     player.known.insert(other);
                     entered.push(EntityState {
-                        id: other.0,
-                        position: pos,
-                        name: other_name.clone(),
+                        id: other,
+                        position: *pos,
+                        kind: kind.clone(),
                     });
                 }
             }
@@ -254,7 +271,7 @@ impl World {
             }
             let visible: Vec<EntityMove> = moves
                 .iter()
-                .filter(|m| m.id == id.0 || seen_before.contains(&PlayerId(m.id)))
+                .filter(|m| m.id == id.0 || seen_before.contains(&m.id))
                 .cloned()
                 .collect();
             if !visible.is_empty() {
@@ -344,7 +361,7 @@ impl World {
             h.u64(p.run as u64);
             h.u64(p.known.len() as u64);
             for k in &p.known {
-                h.u64(k.0 as u64);
+                h.u64(*k as u64);
             }
             h.u64(p.path.len() as u64);
             for &t in &p.path {
@@ -764,7 +781,9 @@ mod tests {
                 vec![EntityState {
                     id: 2,
                     position: SPAWN,
-                    name: "Player 2".into(),
+                    kind: EntityKind::Player {
+                        name: "Player 2".into()
+                    },
                 }],
                 vec![]
             )]
@@ -775,7 +794,9 @@ mod tests {
                 vec![EntityState {
                     id: 1,
                     position: SPAWN,
-                    name: "Player 1".into(),
+                    kind: EntityKind::Player {
+                        name: "Player 1".into()
+                    },
                 }],
                 vec![]
             )]
@@ -858,7 +879,9 @@ mod tests {
                 vec![EntityState {
                     id: 2,
                     position: t(47, 32),
-                    name: "Player 2".into(),
+                    kind: EntityKind::Player {
+                        name: "Player 2".into()
+                    },
                 }],
                 vec![]
             )]
@@ -1126,6 +1149,11 @@ mod tests {
         w.join_as("Bob Smith", t(33, 32));
         let out = w.step_one();
         let v = visibility(&out, a);
-        assert_eq!(v[0].0[0].name, "Bob Smith");
+        assert_eq!(
+            v[0].0[0].kind,
+            EntityKind::Player {
+                name: "Bob Smith".into()
+            }
+        );
     }
 }

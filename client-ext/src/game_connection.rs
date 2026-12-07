@@ -11,7 +11,9 @@ use crate::session::entities::EntityTable;
 use crate::session::launcher::LocalServer;
 use crate::session::{ClientEvent, ConnectOptions, DisconnectCause, Session};
 use godot::prelude::*;
+use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
+use shared::protocol::EntityKind;
 use std::net::{SocketAddr, ToSocketAddrs};
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -181,14 +183,33 @@ impl GameConnection {
                 }
                 ClientEvent::Entered { entities, .. } => {
                     for e in entities {
+                        let (kind, name, npc) = match &e.kind {
+                            EntityKind::Player { name } => ("player", name.as_str(), 0),
+                            EntityKind::Npc { npc } => ("npc", "", *npc),
+                        };
                         out.push(&vdict! {
                             "type" => "entered",
                             "id" => e.id as i64,
                             "x" => e.position.x as i64,
                             "y" => e.position.y as i64,
-                            "name" => e.name.as_str(),
+                            "kind" => kind,
+                            "name" => name,
+                            "npc" => i64::from(npc),
                         });
                     }
+                }
+                ClientEvent::Message { text, speaker } => {
+                    out.push(&vdict! {
+                        "type" => "message",
+                        "text" => text.as_str(),
+                        "speaker" => speaker.map_or(-1, i64::from),
+                    });
+                }
+                ClientEvent::RunEnergy(energy) => {
+                    out.push(&vdict! {
+                        "type" => "run_energy",
+                        "percent" => f64::from(energy) * 100.0 / f64::from(RUN_ENERGY_MAX),
+                    });
                 }
                 ClientEvent::Left { ids, .. } => {
                     for id in ids {

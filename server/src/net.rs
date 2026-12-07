@@ -9,6 +9,7 @@ use crate::persist::snapshot::CharacterSnapshot;
 use crate::persist::{PersistConfig, PersistError, PersistHandle, Persistence, SqliteStore};
 use crate::tick::{NetEvent, TickBudget, TickHandle, TickRunner};
 use crate::world::player::{ConnId, PlayerProfile};
+use crate::world::scene::Scene;
 use crate::world::{World, WorldConfig};
 use serde::de::DeserializeOwned;
 use shared::collision::CollisionMap;
@@ -65,6 +66,8 @@ pub struct ServerConfig {
     pub persist: PersistConfig,
     /// Fingerprint of the maps the world was built from, sent to clients at login.
     pub fingerprint: u64,
+    /// NPCs and usable objects on those maps.
+    pub scene: Scene,
 }
 
 impl Default for ServerConfig {
@@ -79,6 +82,7 @@ impl Default for ServerConfig {
             db_path: PathBuf::from(":memory:"),
             persist: PersistConfig::default(),
             fingerprint: 0,
+            scene: Scene::default(),
         }
     }
 }
@@ -137,7 +141,7 @@ pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Res
         online: OnlineSet::default(),
         spawn: cfg.world.spawn,
     };
-    let world = World::new(cfg.world, collision);
+    let world = World::with_scene(cfg.world, collision, cfg.scene);
     let handle = TickRunner::spawn(
         world,
         events_rx,

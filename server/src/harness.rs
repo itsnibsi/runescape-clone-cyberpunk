@@ -2,6 +2,7 @@
 
 use crate::world::demo::open_map;
 use crate::world::player::{ConnId, PlayerProfile};
+use crate::world::scene::Scene;
 use crate::world::{Outbound, World, WorldConfig, WorldInput};
 use shared::collision::CollisionMap;
 use shared::coords::TileCoord;
@@ -22,9 +23,13 @@ impl TestWorld {
     }
 
     pub fn with_map(cfg: WorldConfig, map: CollisionMap) -> Self {
+        Self::with_scene(cfg, map, Scene::default())
+    }
+
+    pub fn with_scene(cfg: WorldConfig, map: CollisionMap, scene: Scene) -> Self {
         let cfg_spawn = cfg.spawn;
         Self {
-            world: World::new(cfg, map),
+            world: World::with_scene(cfg, map, scene),
             queued: Vec::new(),
             next_conn: 1,
             next_character: 1,

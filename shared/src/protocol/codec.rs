@@ -143,7 +143,9 @@ mod tests {
                 .map(|i| EntityState {
                     id: 2 + i,
                     position: TileCoord::new(33 + i as i32, 32, 0),
-                    name: format!("P{i}"),
+                    kind: EntityKind::Player {
+                        name: format!("P{i}"),
+                    },
                 })
                 .collect(),
             left: (0..left).map(|i| 3 + i).collect(),
@@ -226,10 +228,10 @@ mod tests {
     /// `Visibility` is the next appended `ServerMessage` variant: index 5, after `Sync` = 4.
     #[test]
     fn golden_bytes_visibility() {
-        // index, tick, #entered, id, x (zigzag 66), y (64), plane, name ("P0": len, bytes; protocol 2), #left, id
+        // index, tick, #entered, id, x (zigzag 66), y (64), plane, kind (Player, protocol 4), name, #left, id
         assert_eq!(
             encode(&visibility(1, 1)).unwrap(),
-            [5, 7, 1, 2, 66, 64, 0, 2, b'P', b'0', 1, 3]
+            [5, 7, 1, 2, 66, 64, 0, 0, 2, b'P', b'0', 1, 3]
         );
         assert_eq!(encode(&visibility(0, 0)).unwrap(), [5, 7, 0, 0]);
     }
@@ -257,6 +259,44 @@ mod tests {
             .unwrap(),
             [6, 1, 1]
         );
+    }
+
+    /// Protocol 4 appends the interaction intents (4, 5), `GameMessage` (7) and `RunEnergy` (8), and NPC entities.
+    #[test]
+    fn golden_bytes_interaction() {
+        let talk = ClientMessage::InteractNpc {
+            entity: 1,
+            option: 0,
+            run: true,
+        };
+        assert_eq!(encode(&talk).unwrap(), [4, 1, 0, 1]);
+        let salvage = ClientMessage::InteractObject {
+            object: 3,
+            x: -1,
+            y: 2,
+            option: 1,
+            run: false,
+        };
+        assert_eq!(encode(&salvage).unwrap(), [5, 3, 1, 4, 1, 0]);
+        let said = ServerMessage::GameMessage {
+            text: "Hi".into(),
+            speaker: Some(1),
+        };
+        assert_eq!(encode(&said).unwrap(), [7, 2, b'H', b'i', 1, 1]);
+        let energy = ServerMessage::RunEnergy { energy: 10 };
+        assert_eq!(encode(&energy).unwrap(), [8, 10]);
+        let npc = EntityState {
+            id: 1,
+            position: TileCoord::new(32, 32, 0),
+            kind: EntityKind::Npc { npc: 4 },
+        };
+        assert_eq!(encode(&npc).unwrap(), [1, 64, 64, 0, 1, 4]);
+        for m in [talk, salvage] {
+            assert_eq!(decode::<ClientMessage>(&encode(&m).unwrap()).unwrap(), m);
+        }
+        for m in [said, energy] {
+            assert_eq!(decode::<ServerMessage>(&encode(&m).unwrap()).unwrap(), m);
+        }
     }
 
     #[test]

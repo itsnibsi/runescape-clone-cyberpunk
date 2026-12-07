@@ -1,6 +1,7 @@
 use server::cli::{USAGE, parse_args};
 use server::net::{ServerConfig, start_server};
 use server::world::WorldConfig;
+use server::world::scene::Scene;
 use shared::content::{Content, ContentError, Kind};
 use shared::map::load_maps;
 use shared::{branding::DISPLAY_NAME, constants::TICK_MS};
@@ -56,7 +57,9 @@ async fn main() {
         world.autosave_ticks = n;
     }
     tracing::info!(db = %cli.db.display(), "using database");
+    let scene = Scene::new(&content, &map);
     let cfg = ServerConfig {
+        scene,
         port: cli.port,
         db_path: cli.db.clone(),
         world,

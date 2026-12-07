@@ -176,6 +176,10 @@ impl Loader {
                 if def.shape == super::ObjectShape::Wall && (def.width, def.length) != (1, 1) {
                     return Err("a wall is 1x1".into());
                 }
+                // Reaching a wall piece from either side needs doors; until then it can only be examined.
+                if def.shape == super::ObjectShape::Wall && !def.options.is_empty() {
+                    return Err("walls cannot have options yet".into());
+                }
                 self.defs.objects.insert(key, def);
             }
             Kind::Var => {

@@ -21,7 +21,10 @@ pub struct WorldMap {
     pub collision: CollisionMap,
     pub spawn: TileCoord,
     pub squares: usize,
-    /// Equal on two machines when their maps and object definitions agree.
+    /// Every placed object and NPC spawn, across all squares.
+    pub objects: Vec<Placement>,
+    pub npcs: Vec<NpcSpawn>,
+    /// Equal on two machines when their maps, object and NPC definitions agree.
     pub fingerprint: u64,
 }
 
@@ -152,13 +155,18 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
             collision,
             spawn,
             squares: files.len(),
+            objects: files
+                .iter()
+                .flat_map(|f| f.square.objects.clone())
+                .collect(),
+            npcs: files.iter().flat_map(|f| f.square.npcs.clone()).collect(),
             fingerprint: fingerprint(&files, defs),
         }),
         _ => Err(errors),
     }
 }
 
-/// FNV-1a over the map files (ignoring carriage returns) and the object definitions. It only has to spot a
+/// FNV-1a over the map files (ignoring carriage returns) and the object and NPC definitions. It only has to spot a
 /// difference between honest copies, not resist tampering.
 fn fingerprint(files: &[Loaded], defs: &Defs) -> u64 {
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
@@ -172,6 +180,10 @@ fn fingerprint(files: &[Loaded], defs: &Defs) -> u64 {
         eat(&file.text);
     }
     for (key, def) in &defs.objects {
+        eat(key);
+        eat(&format!("{def:?}"));
+    }
+    for (key, def) in &defs.npcs {
         eat(key);
         eat(&format!("{def:?}"));
     }
@@ -673,8 +685,29 @@ examine = "x"
     }
 
     #[test]
+    fn fingerprint_follows_npcs_and_the_map_lists_what_stands_on_it() {
+        let npc = "[[npc]]\nkey = \"npc.mara\"\nx = 12\ny = 22\n";
+        let text = yard(&(object("heap", 14, 24, 0) + npc));
+        let print = |objects: &str| {
+            let dir = content(&[("0_0.toml", &text)]);
+            fs::write(dir.path().join("data/o.toml"), objects).unwrap();
+            let defs = load_defs(dir.path()).unwrap();
+            load_maps(dir.path(), &defs).ok().unwrap()
+        };
+        let map = print(OBJECTS);
+        assert_eq!((map.npcs.len(), map.objects.len()), (1, 1));
+        assert_eq!((map.npcs[0].x, map.npcs[0].y), (12, 22));
+        let renamed = OBJECTS.replace("name = \"Mara\"", "name = \"Marra\"");
+        assert_ne!(map.fingerprint, print(&renamed).fingerprint);
+    }
+
+    #[test]
     fn object_definitions_are_checked() {
         let cases = [
+            (
+                "model = \"a.tscn\"\nshape = \"wall\"\nname = \"N\"\nexamine = \"E\"\noptions = [\"Open\"]\n",
+                "walls cannot have options yet",
+            ),
             (
                 "model = \"a.tscn\"\nshape = \"wall\"\nwidth = 2\n",
                 "a wall is 1x1",

@@ -38,6 +38,13 @@ pub enum ClientEvent {
         tick: u64,
         moves: Vec<EntityMove>,
     },
+    /// A line for the message box; `speaker` is the entity it came from.
+    Message {
+        text: String,
+        speaker: Option<u32>,
+    },
+    /// Our own run energy, 0 to `shared::constants::RUN_ENERGY_MAX`.
+    RunEnergy(u16),
     /// The connection ended. Always the last event, and sent exactly once.
     Disconnected(DisconnectCause),
 }
@@ -241,6 +248,26 @@ impl Session {
         });
     }
 
+    /// Ask to walk up to an NPC and use its `option`th option.
+    pub fn interact_npc(&mut self, entity: u32, option: u8, run: bool) {
+        self.send(&ClientMessage::InteractNpc {
+            entity,
+            option,
+            run,
+        });
+    }
+
+    /// The same for the object with content id `object` anchored at `anchor`.
+    pub fn interact_object(&mut self, object: u32, anchor: TileCoord, option: u8, run: bool) {
+        self.send(&ClientMessage::InteractObject {
+            object,
+            x: anchor.x,
+            y: anchor.y,
+            option,
+            run,
+        });
+    }
+
     fn send(&mut self, msg: &ClientMessage) {
         let Ok(frame) = encode_frame(msg) else {
             return;
@@ -288,6 +315,10 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             }
             out
         }
+        ServerMessage::GameMessage { text, speaker } => {
+            vec![ClientEvent::Message { text, speaker }]
+        }
+        ServerMessage::RunEnergy { energy } => vec![ClientEvent::RunEnergy(energy)],
         ServerMessage::Disconnect { reason: r } => {
             *reason = Some(r);
             Vec::new()

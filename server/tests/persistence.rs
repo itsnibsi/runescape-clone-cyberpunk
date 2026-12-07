@@ -6,8 +6,8 @@ use server::persist::SqliteStore;
 use server::world::demo::demo_map;
 use shared::coords::TileCoord;
 use shared::protocol::{
-    ClientMessage, FrameBuffer, Hello, LoginRejection, LoginReply, PROTOCOL_VERSION, ServerMessage,
-    decode, encode_frame,
+    ClientMessage, EntityKind, FrameBuffer, Hello, LoginRejection, LoginReply, PROTOCOL_VERSION,
+    ServerMessage, decode, encode_frame,
 };
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
@@ -326,7 +326,12 @@ async fn names_are_visible_to_other_players() {
             None => panic!("closed"),
         }
     };
-    assert_eq!(seen[0].name, "Bob Smith");
+    assert_eq!(
+        seen[0].kind,
+        EntityKind::Player {
+            name: "Bob Smith".into()
+        }
+    );
     server.stop().await;
 }
 
