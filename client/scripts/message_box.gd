@@ -4,6 +4,7 @@ extends ScrollContainer
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 const KEPT := 50
+const BREAK := "\u200b"  # an invisible place to wrap
 
 var _rows := VBoxContainer.new()
 var _follow := true  # stay on the newest line
@@ -30,22 +31,47 @@ func add_line(text: String, speaker := "", speaker_color := UiTheme.CHAT_PLAYER)
 	label.scroll_active = false
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if speaker.is_empty():
-		label.push_color(UiTheme.CHAT_GAME)
-	else:
-		label.push_color(speaker_color)
-		label.add_text(speaker + ": ")
-		label.pop()
-	label.add_text(text)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rows.add_child(label)
+	_fill(label, text, speaker, speaker_color)
+	# Which words are too long depends on the width, so a resized window fills its lines again.
+	label.resized.connect(func() -> void:
+		if label.size.x != label.get_meta(&"width"):
+			_fill(label, text, speaker, speaker_color), CONNECT_DEFERRED)
 	while _rows.get_child_count() > KEPT:
 		var oldest := _rows.get_child(0)
 		_rows.remove_child(oldest)
 		oldest.queue_free()
 
+func _fill(label: RichTextLabel, text: String, speaker: String, speaker_color: Color) -> void:
+	label.set_meta(&"width", label.size.x)
+	label.clear()
+	var lead := "" if speaker.is_empty() else speaker + ": "
+	if lead.is_empty():
+		label.push_color(UiTheme.CHAT_GAME)
+	else:
+		label.push_color(speaker_color)
+		label.add_text(lead)
+		label.pop()
+	label.add_text(_breakable(label, text, lead))
+
+## Words wrap whole, but one too long for its room (the first shares its line with the name) may break anywhere, so a
+## message always starts beside the name and never runs past the edge.
+func _breakable(label: RichTextLabel, text: String, lead: String) -> String:
+	if label.size.x <= 0.0:
+		return text
+	var font := label.get_theme_font(&"normal_font")
+	var font_size := label.get_theme_font_size(&"normal_font_size")
+	var taken := font.get_string_size(lead, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var words := text.split(" ")
+	for i in words.size():
+		var room := label.size.x - (taken if i == 0 else 0.0)
+		if font.get_string_size(words[i], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x >= room:
+			words[i] = BREAK.join(words[i].split(""))
+	return " ".join(words)
+
 func lines() -> PackedStringArray:
 	var out := PackedStringArray()
 	for label: RichTextLabel in _rows.get_children():
-		out.append(label.get_parsed_text())
+		out.append(label.get_parsed_text().replace(BREAK, ""))
 	return out

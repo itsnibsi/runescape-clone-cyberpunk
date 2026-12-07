@@ -88,7 +88,7 @@ the chosen versions in `docs/tech/versions.md`.
 
 ### Client rules
 - The client is a **renderer and an input device**. It predicts nothing that matters, except cosmetic things
-  (a walk animation starts immediately; the destination flag is shown).
+  (a walk animation starts immediately; the destination is marked).
 - Movement **interpolates** between tick positions so it looks smooth while staying tick-true.
 - All gameplay-relevant state comes from server messages.
 
@@ -307,7 +307,7 @@ Write the world bible in `docs/world/` as it grows. Starting proposal:
   default layout.
 - **Minimap** with compass, plus orbs for life points, adrenaline, implant charge and run energy. Click the
   minimap to walk.
-- **World overlays:** hitsplats, health bars over heads, overhead text, the destination flag, hover highlights
+- **World overlays:** hitsplats, health bars over heads, overhead text, the destination mark, hover highlights
   and cursor changes.
 - **Tooltips everywhere**, including item stats and comparisons with equipped gear.
 

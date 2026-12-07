@@ -53,15 +53,22 @@ func run(_args: PackedStringArray) -> void:
 		var target: Vector2i = _tile(conn.entity_position(own)) + leg[1]
 		var point: Vector3 = world.views[own].position + leg[0]
 		var screen: Vector2 = world.rig.camera.unproject_position(point)
+		if "_flag" in world:
+			return _fail("there is still a flag in the world")
 		if leg[1].y > 0 and screen.y >= size.y / 2.0:
 			return _fail("north is not up on screen")
 		if not world.click_at(screen):
 			return _fail("clicking tile %s did not send an intent" % target)
 		if not world.has_destination or world.destination != target:
 			return _fail("destination flag at %s, expected %s" % [world.destination, target])
+		var opening: float = world.destination_marker.spread()
 		await get_tree().process_frame
 		if not world.destination_marker.visible or _tile_of(world.destination_marker.position) != target:
 			return _fail("the clicked tile is not marked")
+		await get_tree().create_timer(0.3).timeout
+		var open: float = world.destination_marker.spread()
+		if opening > 0.05 or absf(open - Vector2(0.45, 0.45).length()) > 0.01:
+			return _fail("the corners went from %s to %s" % [opening, open])
 		if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == target and not world.has_destination):
 			return _fail("never arrived at %s (at %s, flag %s)" % [target, conn.entity_position(own), world.has_destination])
 		await get_tree().process_frame
@@ -542,6 +549,8 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	_key(world, KEY_ENTER)
 	if not chat.active():
 		return "Enter did not activate chat"
+	if input.placeholder_text != "":
+		return "the prompt shows while typing: '%s'" % input.placeholder_text
 	await get_tree().process_frame
 	var yaw: float = world.rig.yaw
 	var running: bool = world.run_enabled
@@ -570,6 +579,8 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	# Esc leaves, keeping what was typed; only then does it open the screen again.
 	_type(world, "half")
 	_key(world, KEY_ESCAPE)
+	if input.placeholder_text != "Press Enter to chat…":
+		return "the prompt did not come back: '%s'" % input.placeholder_text
 	if chat.active() or settings.visible or input.text != "half":
 		return "Esc in chat: active %s, screen %s, text '%s'" % [chat.active(), settings.visible, input.text]
 	_key(world, KEY_ESCAPE)
@@ -778,6 +789,27 @@ func _panels(world: Node3D, conn: Node) -> Variant:
 		if not grid.get_v_scroll_bar().visible or grid.cell != cell:
 			return "%s at 100 px tall does not scroll" % id
 		windows.reset()
+
+	# A line starts beside the name even when its first word is too long for that, and breaks at the edge.
+	var who := "Somebody Longish"
+	for width: float in [460.0, 240.0]:
+		await _resize(windows, "messages", Vector2(width, 170.0))
+		for body: String in ["a".repeat(55), "a".repeat(300), "hi " + "b".repeat(200)]:
+			world.messages.add_line(body, who)
+			for i in 3:
+				await get_tree().process_frame
+			var label: RichTextLabel = world.messages.find_children("*", "RichTextLabel", true, false).back()
+			if label.get_character_line(who.length() + 2) != 0 or label.get_content_width() > label.size.x + 1.0:
+				return "at %s px '%s...' starts on line %d, %s wide of %s" % [width, body.left(8),
+					label.get_character_line(who.length() + 2), label.get_content_width(), label.size.x]
+			if world.messages.lines()[-1] != "%s: %s" % [who, body]:
+				return "wrapping changed the text"
+	world.messages.add_line("an ordinary sentence keeps its words whole", who)
+	await get_tree().process_frame
+	var last: RichTextLabel = world.messages.find_children("*", "RichTextLabel", true, false).back()
+	if last.get_parsed_text() != world.messages.lines()[-1]:
+		return "break points were put in ordinary words"
+	windows.reset()
 	return ""
 
 func _resize(windows: Control, id: String, to: Vector2) -> void:

@@ -3,6 +3,8 @@ extends VBoxContainer
 ## keyboard is its own; `Enter` sends and stays, `Esc` leaves and keeps what was typed. A click outside the window also
 ## leaves (`world_view.gd`), so game keys are not typed by accident.
 
+const PROMPT := "Press Enter to chat…"
+
 var input := LineEdit.new()
 var send_button := Button.new()
 ## Sends a message and returns whether it left. The box is only cleared when it did.
@@ -28,7 +30,9 @@ func _init(messages: Control) -> void:
 	margin.add_child(row)
 
 	input.theme_type_variation = &"ChatInput"
-	input.placeholder_text = "Press Enter to chat…"
+	input.placeholder_text = PROMPT
+	input.focus_entered.connect(func() -> void: input.placeholder_text = "")
+	input.focus_exited.connect(func() -> void: input.placeholder_text = PROMPT)
 	input.context_menu_enabled = false
 	input.max_length = max_chars
 	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL

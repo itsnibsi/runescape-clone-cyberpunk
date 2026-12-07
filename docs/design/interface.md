@@ -35,7 +35,9 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
   chat as it was; an empty `Enter` does nothing. `Esc` leaves chat and keeps what was typed.
 - While active, keys belong to the box: no camera or run keys. A left or right click outside the Messages window
   leaves chat and still does its job; scrolling and turning the camera do not.
-- The box is one line and scrolls sideways; the log wraps. A message is up to 300 characters, at least 2 ticks after
+- The prompt in the box shows only while chat is not active. The log wraps by words, but a message always starts beside
+  the name: a word too long for its line breaks at the edge.
+- The box is one line and scrolls sideways. A message is up to 300 characters, at least 2 ticks after
   the last; one sent sooner is refused with a game message.
 - A line shows once the server sends it back, to the speaker and to everyone who can see them: in the box with the
   name, and over the head (4 to 12 s by length).

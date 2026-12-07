@@ -31,8 +31,6 @@ const STATUS_INTERVAL := 0.1
 ## A target answered at once stays marked this long, so the click still registers.
 const MIN_MARK_SECONDS := 0.6
 
-const RUST := Color(0.78, 0.42, 0.16)
-
 ## Emitted from `_ready` when the local server could not be started or the login was refused.
 signal start_failed(message: String)
 
@@ -72,7 +70,6 @@ var _hover_label: Label
 var _highlighted: Node3D
 var _highlight: StandardMaterial3D
 
-var _flag: Node3D
 var _status: Label
 var _banner: PanelContainer
 var _banner_label: Label
@@ -209,6 +206,7 @@ func perform(entry: Dictionary) -> bool:
 				conn.interact_object(target.id, target.x, target.y, entry.option, run_enabled)
 			has_destination = false
 			_selected = target
+			target_marker.restart()
 			_selected_for = 0.0
 			_answered = false
 			return true
@@ -217,13 +215,14 @@ func perform(entry: Dictionary) -> bool:
 func _can_send() -> bool:
 	return conn != null and conn.is_connected_to_server() and conn.own_id() >= 0
 
-## The flag appears immediately (cosmetic); the entity only moves when the server says so.
+## The mark appears immediately (cosmetic); the entity only moves when the server says so.
 func _walk(tile: Variant) -> bool:
 	if tile == null or not _can_send():
 		return false
 	conn.walk_to(tile.x, tile.y, run_enabled)
 	destination = tile
 	has_destination = true
+	destination_marker.restart()
 	_selected = {}
 	return true
 
@@ -246,7 +245,7 @@ func _process(delta: float) -> void:
 	for id: String in ["minimap", "messages", "inventory", "skills"]:
 		strip.show_lit(id, windows.is_shown(id))
 	_update_hover()
-	_update_flag(own)
+	_update_destination(own)
 	_update_selection(delta)
 	_update_minimap(own)
 	_status_timer += delta
@@ -352,17 +351,15 @@ func _overlay(node: Node3D, material: Material) -> void:
 		if not (part is Label3D or part is CPUParticles3D):
 			part.material_overlay = material
 
-func _update_flag(own: int) -> void:
+func _update_destination(own: int) -> void:
 	if has_destination and views.has(own):
 		var here := Vector2(views[own].position.x, views[own].position.z)
 		var goal := TileSpace.to_world(Vector2(destination))
 		if here.distance_to(Vector2(goal.x, goal.z)) < ARRIVE_EPSILON:
 			has_destination = false
-	_flag.visible = has_destination
 	destination_marker.visible = false
 	if has_destination:
-		_flag.position = TileSpace.to_world(Vector2(destination))
-		destination_marker.show_brackets(_flag.position, 0.9, 0.9)
+		destination_marker.show_brackets(TileSpace.to_world(Vector2(destination)), 0.9, 0.9)
 
 ## The name of what is marked as being acted on, or "".
 func selected_name() -> String:
@@ -510,27 +507,6 @@ func _build_markers() -> void:
 	add_child(destination_marker)
 	target_marker = GroundMarker.new()
 	add_child(target_marker)
-	# Destination flag: a thin pole with a small pennant.
-	_flag = Node3D.new()
-	var pole := MeshInstance3D.new()
-	var pole_mesh := CylinderMesh.new()
-	pole_mesh.top_radius = 0.025
-	pole_mesh.bottom_radius = 0.025
-	pole_mesh.height = 1.1
-	pole.mesh = pole_mesh
-	pole.position.y = 0.55
-	pole.material_override = _unshaded(Color(0.15, 0.15, 0.14))
-	_flag.add_child(pole)
-	var pennant := MeshInstance3D.new()
-	var prism := PrismMesh.new()
-	prism.size = Vector3(0.45, 0.3, 0.02)
-	pennant.mesh = prism
-	pennant.rotation_degrees.z = -90.0
-	pennant.position = Vector3(0.22, 0.95, 0.0)
-	pennant.material_override = _unshaded(RUST)
-	_flag.add_child(pennant)
-	_flag.visible = false
-	add_child(_flag)
 
 func _unshaded(color: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
