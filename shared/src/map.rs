@@ -5,6 +5,7 @@ use crate::collision::{CollisionFlags, CollisionMap};
 use crate::constants::MAP_SQUARE_TILES;
 use crate::content::{ContentError, Defs, ObjectShape};
 use crate::coords::TileCoord;
+use crate::pathfinding::find_path;
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -15,6 +16,7 @@ const FORMAT_VERSION: u32 = 2;
 /// Furthest a square may be from the origin, so tile sums cannot overflow.
 const SQUARE_LIMIT: i32 = 1 << 14;
 const SIZE: i32 = MAP_SQUARE_TILES as i32;
+const MAX_WANDER: u8 = 16;
 
 /// Every map, merged into what the server needs.
 pub struct WorldMap {
@@ -56,6 +58,12 @@ pub struct NpcSpawn {
     pub key: String,
     pub x: i32,
     pub y: i32,
+    /// Strolls at random up to this many tiles from where it stands; 0 stays put.
+    #[serde(default)]
+    pub wander: u8,
+    /// Or walks to these tiles in turn, round and round.
+    #[serde(default)]
+    pub route: Vec<(i32, i32)>,
 }
 
 #[derive(Deserialize)]
@@ -143,6 +151,8 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
                 errors.push(error(label, Some(&npc.key), "unknown npc"));
             } else if blocked(&collision, npc.x, npc.y) {
                 errors.push(error(label, Some(&npc.key), "stands on a blocked tile"));
+            } else if let Some(problem) = movement_problem(&collision, npc) {
+                errors.push(error(label, Some(&npc.key), problem));
             }
         }
     }
@@ -164,6 +174,36 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
         }),
         _ => Err(errors),
     }
+}
+
+/// Why this spawn's wandering or route cannot be walked, if it cannot.
+fn movement_problem(collision: &CollisionMap, npc: &NpcSpawn) -> Option<String> {
+    if npc.wander > 0 && !npc.route.is_empty() {
+        return Some("wander or a route, not both".into());
+    }
+    if npc.wander > MAX_WANDER {
+        return Some(format!("wander is at most {MAX_WANDER}"));
+    }
+    let tile = |&(x, y): &(i32, i32)| TileCoord::new(x, y, 0);
+    for stop in &npc.route {
+        if collision.get(tile(stop)).contains(CollisionFlags::BLOCKED) {
+            return Some(format!(
+                "route stop {}, {} is on a blocked tile",
+                stop.0, stop.1
+            ));
+        }
+    }
+    // From the spawn to the first stop, between stops, and from the last back to the first.
+    let home = (npc.x, npc.y);
+    let legs = std::iter::once(&home)
+        .chain(&npc.route)
+        .zip(npc.route.iter().chain(npc.route.first()));
+    for (from, to) in legs {
+        if !find_path(collision, tile(from), tile(to)).reached {
+            return Some(format!("no way to route stop {}, {}", to.0, to.1));
+        }
+    }
+    None
 }
 
 /// FNV-1a over the map files (ignoring carriage returns) and the object and NPC definitions. It only has to spot a
@@ -477,6 +517,69 @@ model = "mara.tscn"
                 .collect::<Vec<_>>()
                 .join("\n"),
         }
+    }
+
+    #[test]
+    fn npc_movement_is_read() {
+        let map = ok("[[npc]]
+key = \"npc.mara\"
+x = 12
+y = 22
+wander = 3
+             [[npc]]
+key = \"npc.mara\"
+x = 13
+y = 22
+route = [[15, 22], [13, 25]]
+");
+        assert_eq!((map.npcs[0].wander, map.npcs[0].route.len()), (3, 0));
+        assert_eq!(map.npcs[1].route, vec![(15, 22), (13, 25)]);
+    }
+
+    #[test]
+    fn npc_movement_that_cannot_work_is_refused() {
+        let npc = "[[npc]]
+key = \"npc.mara\"
+x = 12
+y = 22
+";
+        for (extra, want) in [
+            (
+                "wander = 2
+route = [[13, 22]]
+",
+                "wander or a route, not both",
+            ),
+            (
+                "route = [[40, 40]]
+",
+                "route stop 40, 40 is on a blocked tile",
+            ),
+            (
+                "wander = 40
+",
+                "wander is at most 16",
+            ),
+        ] {
+            let got = errors(&yard(&format!("{npc}{extra}")));
+            assert!(got.contains(want), "{got}");
+        }
+        // A pen of water-free but walled-off ground: the stop exists and cannot be walked to.
+        let two = square(
+            0,
+            0,
+            &[(10, 20, 3, 3), (20, 20, 3, 3)],
+            "spawn = { x = 11, y = 21 }",
+        );
+        let got = errors(&format!(
+            "{two}[[npc]]
+key = \"npc.mara\"
+x = 10
+y = 20
+route = [[21, 21]]
+"
+        ));
+        assert!(got.contains("no way to route stop 21, 21"), "{got}");
     }
 
     fn at(map: &WorldMap, x: i32, y: i32) -> F {

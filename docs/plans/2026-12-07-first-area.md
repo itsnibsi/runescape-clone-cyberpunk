@@ -111,3 +111,22 @@ As under *Stages* above.
 - Layout accepted. Added on request: a level crossing on the way to a bigger, taller, lit signal tower.
 - Frame time at 1920x1080 at eight spots, nothing else running: 7.5 to 9.8 ms. **Batching and light culling are
   postponed** (backlog); revisit when the town is dressed.
+
+## Stage 3 plan: people
+- **Data.** A map NPC spawn takes `wander = <radius>` or `route = [[x, y], ...]` (waypoint child nodes in the scene).
+  `NpcDef` takes `says = [..]` and `[[npc.<key>.exchange]]` with `with` and alternating `lines`. Bad routes and unknown
+  partners fail `content-check`.
+- **Server** (`world/npc.rs`): seeded RNG (`WorldConfig::seed`). An NPC walks a tile a beat, pausing between legs.
+  A player acting on a mover follows it; it stops once they are within 5 tiles and lingers 8 beats after answering.
+  Lone remarks every 40 to 100 beats; exchanges when the partner is within 5 tiles, a line every 5 beats.
+- **Protocol 7:** `ServerMessage::Overhead { entity, text }`, sent to players who see the speaker.
+- **Client:** the line floats over the speaker for a few seconds.
+- **Review focus:** a mover walled in by its own route; two players addressing one NPC; an NPC addressed mid-exchange;
+  speech from someone out of view; same seed giving the same town.
+
+## Outcome of stage 3 (awaiting the verdict)
+- Haulers, Ostrik and the watcher walk routes; the medic and fisher wander; Mara and Bel stay put.
+- Simulated 30 minutes at the start tile: a line about every 7 seconds, a third from exchanges. Worst tick 8.5 ms (debug).
+- Frame time with speech on screen: 10.3 ms at 1920x1080.
+- Also fixed: the exporter tests reported success when one of them crashed.
+- Spoken lines are drafts in `content/data/npcs.toml`. Reviewed by the author only.

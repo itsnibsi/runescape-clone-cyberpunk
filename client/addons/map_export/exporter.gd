@@ -6,6 +6,7 @@ const MapGround := preload("res://addons/map_export/nodes/map_ground.gd")
 const MapObject := preload("res://addons/map_export/nodes/map_object.gd")
 const MapNpcSpawn := preload("res://addons/map_export/nodes/map_npc_spawn.gd")
 const MapPlayerSpawn := preload("res://addons/map_export/nodes/map_player_spawn.gd")
+const MapWaypoint := preload("res://addons/map_export/nodes/map_waypoint.gd")
 
 const AREAS_DIR := "res://areas"
 const Surfaces := preload("res://scripts/surfaces.gd")
@@ -96,6 +97,8 @@ static func _visit(node: Node, parent: Transform3D, found: Dictionary) -> void:
 		_add_ground(node, here, found)
 	elif script == MapObject or script == MapNpcSpawn or script == MapPlayerSpawn:
 		_add_standing(node, script, here, found)
+	elif script == MapWaypoint and (node.get_parent() == null or node.get_parent().get_script() != MapNpcSpawn):
+		found.errors.append("%s: a route stop belongs under an NPC" % node.name)
 	for child in node.get_children():
 		_visit(child, here, found)
 
@@ -135,7 +138,20 @@ static func _add_standing(node: Node, script: Variant, at: Transform3D, found: D
 		found.errors.append("%s: no content key" % node.name)
 		return
 	var entry := {"key": node.key, "tile": tile, "rot": posmod(roundi(turns), 4)}
-	(found.objects if script == MapObject else found.npcs).append(entry)
+	if script == MapObject:
+		found.objects.append(entry)
+		return
+	entry.wander = node.wander
+	entry.route = PackedStringArray()
+	for child in node.get_children():
+		if child.get_script() != MapWaypoint:
+			continue
+		var stop: Vector3 = (at * (child as Node3D).transform).origin
+		if not (_whole(stop.x - 0.5) and _whole(stop.z - 0.5) and absf(stop.y) < EPSILON):
+			found.errors.append("%s/%s: off the tile grid at %s" % [node.name, child.name, stop])
+			return
+		entry.route.append("[%d, %d]" % [floori(stop.x), floori(-stop.z)])
+	found.npcs.append(entry)
 
 static func _whole(value: float) -> bool:
 	return absf(value - roundf(value)) < EPSILON
@@ -182,5 +198,10 @@ static func _write(found: Dictionary) -> Dictionary:
 					"x = %d" % entry.tile.x, "y = %d" % entry.tile.y])
 				if table[0] == "object":
 					lines.append("rot = %d" % entry.rot)
+					continue
+				if entry.wander > 0:
+					lines.append("wander = %d" % entry.wander)
+				if not entry.route.is_empty():
+					lines.append("route = [%s]" % ", ".join(entry.route))
 		files["%d_%d.toml" % [square.x, square.y]] = "\n".join(lines) + "\n"
 	return files

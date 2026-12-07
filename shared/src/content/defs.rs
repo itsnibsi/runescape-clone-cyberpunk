@@ -75,6 +75,21 @@ pub struct NpcDef {
     pub size: u8,
     #[serde(default)]
     pub options: Vec<String>,
+    /// Remarks made to nobody in particular.
+    #[serde(default)]
+    pub says: Vec<String>,
+    /// Short conversations this NPC can start.
+    #[serde(default)]
+    pub exchange: Vec<Exchange>,
+}
+
+/// A conversation: the lines alternate, starting with the NPC that holds it.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Exchange {
+    /// Key of the other NPC (it may be the same kind).
+    pub with: String,
+    pub lines: Vec<String>,
 }
 
 /// How an object occupies the grid.

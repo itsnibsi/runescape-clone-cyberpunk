@@ -20,7 +20,7 @@ actions = ["Drop"]
 | Kind | Required | Optional (default) |
 |---|---|---|
 | `item` | name, examine | value (0, in Scrip), weight_g (0), stackable (false), tradeable (false), actions ([]) |
-| `npc` | name, examine, model | combat_level (none), size (1), options ([]) |
+| `npc` | name, examine, model | combat_level (none), size (1), options ([]), says ([]), exchange ([]) |
 | `object` | model | name and examine (both or neither; neither is scenery), category (`misc`), shape (`solid`; or `wall`), width (1), length (1), blocks_walk (true), blocks_projectiles (false), options ([]) |
 | `var` | type: `int` or `bool` | default (0 / false), sync (false) |
 | `varbit` | var (key of an `int` var), lsb, msb | |

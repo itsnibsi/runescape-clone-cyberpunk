@@ -26,6 +26,13 @@ Code: `server/src/world/interaction.rs`, `scene.rs`; reach rule in `shared::reac
 - Replies are placeholders in `interaction.rs` until Luau dialogue (step 11) and skills (step 12).
 - Wall pieces cannot have options yet; `content-check` refuses them until doors exist.
 
+## People about town
+Code: `server/src/world/npc.rs`; numbers are constants there.
+- Acting on a mover follows it. It stops once you are within 5 tiles, and stays 8 beats after answering.
+- NPCs make a remark (`says`) every 40 to 100 beats. With an `exchange` partner within 5 tiles they may talk instead, a
+  line every 5 beats; walking up to either cuts it short.
+- Lines float over the speaker (`Overhead`), seen only by players who see them. They do not go to the message box.
+
 ## Run energy
 `R` switches between walking and running at once, including on the way somewhere; the destination and any pending action stay.
 Server-held, 0 to 10000 (hundredths of a percent), saved with the character. A beat of running (two tiles) costs 67, taken per tile;

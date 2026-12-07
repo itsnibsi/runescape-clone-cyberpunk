@@ -523,6 +523,7 @@ async fn talking_to_an_npc_over_tcp_walks_there_and_answers() {
             pos: TileCoord::new(35, 32, 0),
             size: 1,
             options: vec!["Talk to".into()],
+            life: Default::default(),
         }],
         ..Scene::default()
     };

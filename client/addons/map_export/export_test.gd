@@ -12,11 +12,11 @@ func _initialize() -> void:
 		print("EXPORT_FAIL:no exporter")
 		quit(1)
 		return
-	_exact_output(exporter)
-	_bad_scenes(exporter)
-	_squares(exporter)
-	_models()
-	_palette(exporter)
+	for test: Callable in [_exact_output.bind(exporter), _bad_scenes.bind(exporter), _movement.bind(exporter),
+			_squares.bind(exporter), _models, _palette.bind(exporter)]:
+		# A script error stops a test and yields null, which must not read as a pass.
+		if test.call() != true:
+			_failures.append("%s did not finish" % test.get_method())
 	for failure in _failures:
 		print("EXPORT_FAIL:", failure)
 	if _failures.is_empty():
@@ -24,7 +24,7 @@ func _initialize() -> void:
 	quit(0 if _failures.is_empty() else 1)
 
 ## A 3x2 patch with one water tile painted over it, a turned fence inside a folder node, an NPC and the spawn.
-func _exact_output(exporter: Script) -> void:
+func _exact_output(exporter: Script) -> bool:
 	var root := _area()
 	_ground(root, "Dirt", "dirt", Vector2i(3, 2), Vector3(4, 0, -7))
 	_ground(root, "Pond", "water", Vector2i(1, 1), Vector3(6, 0, -8))
@@ -66,6 +66,36 @@ func _exact_output(exporter: Script) -> void:
 	elif result.files.keys() != ["0_0.toml"] or result.files["0_0.toml"] != expected:
 		_failures.append("output differs:\n%s" % [result.files])
 	root.free()
+	return true
+
+## A wandering NPC, and one with route stops as child nodes, in the order of the children.
+func _movement(exporter: Script) -> bool:
+	var root := _area()
+	_ground(root, "Floor", "dirt", Vector2i(8, 8), Vector3(0, 0, 0))
+	var stroller := _add(root, "map_npc_spawn", "Stroller", Vector3(1.5, 0, -1.5))
+	stroller.key = "npc.a"
+	stroller.wander = 3
+	var walker := _add(root, "map_npc_spawn", "Walker", Vector3(2.5, 0, -2.5))
+	walker.key = "npc.b"
+	# Stops are children, so their positions are relative to the NPC.
+	_add(walker, "map_waypoint", "First", Vector3(3, 0, 0))
+	_add(walker, "map_waypoint", "Second", Vector3(3, 0, -4))
+	var result: Dictionary = exporter.export_areas([root])
+	var written: String = result.files.get("0_0.toml", "")
+	if not result.errors.is_empty() 			or not written.contains("key = \"npc.a\"
+x = 1
+y = 1
+wander = 3
+") 			or not written.contains("key = \"npc.b\"
+x = 2
+y = 2
+route = [[5, 2], [5, 6]]
+"):
+		_failures.append("movement: %s %s" % [result.errors, written.right(200)])
+	root.free()
+	_expect_error(exporter, "Loose", "belongs under an NPC", func(area: Node3D) -> void:
+		_add(area, "map_waypoint", "Loose", Vector3(1.5, 0, -1.5)))
+	return true
 
 ## The 64 row lines of a square, northernmost first; `patches` maps a local y to `[local x, letters]`.
 func _rows(patches: Dictionary) -> String:
@@ -80,7 +110,7 @@ func _rows(patches: Dictionary) -> String:
 	return "\n".join(lines)
 
 ## Ground across a border and at negative coordinates, two areas sharing a square, and what they may not share.
-func _squares(exporter: Script) -> void:
+func _squares(exporter: Script) -> bool:
 	var west := _area()
 	_ground(west, "Border", "dirt", Vector2i(4, 1), Vector3(-2, 0, 0))
 	var east := _area()
@@ -107,13 +137,14 @@ func _squares(exporter: Script) -> void:
 		_failures.append("overlap and spawns across areas: %s" % [errors])
 	west.free()
 	clash.free()
+	return true
 
 ## A model must exist and stay close to the tiles its definition covers.
-func _models() -> void:
+func _models() -> bool:
 	var check: Script = load(DIR + "model_check.gd")
 	if check == null:
 		_failures.append("no model check")
-		return
+		return false
 	var ok: String = check.problem("slag_heap.tscn", 2, 2)
 	if not ok.is_empty():
 		_failures.append("the slag heap fits 2x2: %s" % ok)
@@ -121,13 +152,14 @@ func _models() -> void:
 		_failures.append("a 2x2 model passed as 1x1")
 	if not check.problem("nothing.tscn", 1, 1).contains("missing"):
 		_failures.append("a missing model passed")
+	return true
 
 ## What the palette places, before any mouse is involved.
-func _palette(exporter: Script) -> void:
+func _palette(exporter: Script) -> bool:
 	var ops: Script = load(DIR + "palette/ops.gd")
 	if ops == null:
 		_failures.append("no palette")
-		return
+		return false
 	# Tile (2, 3) covers x 2..3 and z -4..-3; north is -z.
 	var edges := [Vector3(2.5, 0, -3.9), Vector3(2.1, 0, -3.5), Vector3(2.5, 0, -3.1), Vector3(2.9, 0, -3.5)]
 	for rot in 4:
@@ -163,11 +195,12 @@ func _palette(exporter: Script) -> void:
 			or not written.contains("x = 2\ny = 3\nrot = 1"):
 		_failures.append("placed pieces export wrongly: %s %s" % [result.errors, written.right(200)])
 	root.free()
+	return true
 
 func _at(x: int, y: int, rot: int) -> Dictionary:
 	return {"tile": Vector2i(x, y), "rot": rot}
 
-func _bad_scenes(exporter: Script) -> void:
+func _bad_scenes(exporter: Script) -> bool:
 	_expect_error(exporter, "Nudged", "off the tile grid", func(root: Node3D) -> void:
 		var o := _add(root, "map_object", "Nudged", Vector3(1.3, 0, -1.5))
 		o.key = "object.slag_heap")
@@ -194,6 +227,7 @@ func _bad_scenes(exporter: Script) -> void:
 	_expect_error(exporter, "Second", "second player spawn", func(root: Node3D) -> void:
 		_add(root, "map_player_spawn", "First", Vector3(0.5, 0, -0.5))
 		_add(root, "map_player_spawn", "Second", Vector3(1.5, 0, -0.5)))
+	return true
 
 func _expect_error(exporter: Script, node_name: String, message: String, build: Callable) -> void:
 	var root := _area()

@@ -3,39 +3,108 @@ name = "Mara"
 examine = "Counting something, and not pleased with the total."
 options = ["Talk to"]
 model = "characters/worker.tscn"
+says = [
+  "Forty-one. It was forty-one yesterday.",
+  "Paid for. Not collected.",
+  "That can't be right. Again.",
+]
+
+[[npc.dockhand_mara.exchange]]
+with = "npc.hauler"
+lines = [
+  "Where's that one going?",
+  "On the pile.",
+  "The pile's full.",
+  "Then it's going on top.",
+]
 
 [npc.stationmaster_ostrik]
 name = "Ostrik"
 examine = "Has the timetable open. Has had it open for some time."
 options = ["Talk to"]
 model = "characters/traveller.tscn"
+says = [
+  "Delayed. Not cancelled. Delayed.",
+  "Signal's clear. Any minute now.",
+  "Keep off the line, please.",
+]
+
+[[npc.stationmaster_ostrik.exchange]]
+with = "npc.hauler"
+lines = [
+  "Careful with that. It's due out today.",
+  "Which day's today?",
+  "A train day.",
+]
 
 [npc.shopkeeper_bel]
 name = "Bel"
 examine = "Weighing up your face against your credit."
 options = ["Talk to"]
 model = "characters/worker.tscn"
+says = [
+  "Scrip's fine. For now.",
+  "Prices as marked. Marks subject to change.",
+  "I take scrip. I also take tins.",
+]
+
+[[npc.shopkeeper_bel.exchange]]
+with = "npc.hauler"
+lines = [
+  "You paying in scrip?",
+  "What else would I pay in?",
+  "I was hoping you'd tell me.",
+]
 
 [npc.signal_watcher]
 name = "Watcher"
 examine = "Hasn't blinked since you got here."
 options = ["Talk to"]
 model = "characters/traveller.tscn"
+says = [
+  "There was a light. Up the line.",
+  "Two nights ago. Maybe three.",
+  "I know what a headlamp looks like.",
+]
 
 [npc.clinic_medic]
 name = "Medic"
 examine = "Clean hands. Everything else is negotiable."
 options = ["Talk to"]
 model = "characters/worker.tscn"
+says = [
+  "Out of gauze. Don't tell anyone.",
+  "If it still bends, it isn't broken.",
+  "Boil it first. Whatever it is.",
+]
 
 [npc.canal_fisher]
 name = "Fisher"
 examine = "Patient, or asleep. Hard to say."
 options = ["Talk to"]
 model = "characters/traveller.tscn"
+says = [
+  "Something big down there. Or a fridge.",
+  "Water's greener today. Good sign, probably.",
+  "Nothing on a timetable down here.",
+]
 
 [npc.hauler]
 name = "Hauler"
 examine = "Walks like the load is still there."
 options = ["Talk to"]
 model = "characters/worker.tscn"
+says = [
+  "My back's filed a complaint.",
+  "Carry it there. Carry it back. Get paid in paper.",
+  "One more and I'm owed a whole lot of nothing.",
+]
+
+[[npc.hauler.exchange]]
+with = "npc.hauler"
+lines = [
+  "You reckon it's coming?",
+  "Don't.",
+  "I'm only asking.",
+  "Ask when we've been paid.",
+]

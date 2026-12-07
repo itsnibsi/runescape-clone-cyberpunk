@@ -54,6 +54,8 @@ pub struct Player {
     pub known: BTreeSet<u32>,
     /// What to do once in reach; any new order replaces it.
     pub pending: Option<Action>,
+    /// Where the pending NPC stood when the path to it was found; if it has moved, find another.
+    pub chasing: Option<TileCoord>,
     /// Ticks until the step under way is finished, and whether it is a running one.
     pub busy: u64,
     pub ran: bool,

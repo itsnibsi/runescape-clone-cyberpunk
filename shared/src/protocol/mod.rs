@@ -15,7 +15,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 6;
+pub const PROTOCOL_VERSION: u16 = 7;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -93,6 +93,11 @@ pub enum ServerMessage {
     /// The recipient's own run energy (0 to `constants::RUN_ENERGY_MAX`), after joining and whenever it changes.
     RunEnergy {
         energy: u16,
+    },
+    /// Something said aloud by an entity the recipient sees, to float over its head.
+    Overhead {
+        entity: u32,
+        text: String,
     },
 }
 

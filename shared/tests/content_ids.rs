@@ -24,6 +24,8 @@ fn defs(items: &[&str], npcs: &[&str]) -> Defs {
             combat_level: None,
             size: 1,
             options: Vec::new(),
+            says: Vec::new(),
+            exchange: Vec::new(),
         };
         defs.npcs.insert(format!("npc.{name}"), def);
     }

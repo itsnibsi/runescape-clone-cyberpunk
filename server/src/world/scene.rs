@@ -7,6 +7,32 @@ use shared::map::WorldMap;
 use shared::reach::Footprint;
 use std::collections::BTreeMap;
 
+/// How an NPC gets about.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum Movement {
+    #[default]
+    Still,
+    /// At random, up to this many tiles from home.
+    Wander(u8),
+    /// To each stop in turn, round and round.
+    Route(Vec<TileCoord>),
+}
+
+/// A conversation the NPC can start with one of kind `with` (a content id); the lines alternate.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SceneExchange {
+    pub with: u32,
+    pub lines: Vec<String>,
+}
+
+/// What an NPC does when left to itself.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct NpcLife {
+    pub movement: Movement,
+    pub says: Vec<String>,
+    pub exchanges: Vec<SceneExchange>,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SceneNpc {
     /// Content id of the definition.
@@ -16,6 +42,7 @@ pub struct SceneNpc {
     pub pos: TileCoord,
     pub size: u8,
     pub options: Vec<String>,
+    pub life: NpcLife,
 }
 
 impl SceneNpc {
@@ -56,12 +83,35 @@ impl Scene {
             .iter()
             .filter_map(|spawn| {
                 let def = content.defs.npcs.get(&spawn.key)?;
+                let movement = if !spawn.route.is_empty() {
+                    let stops = spawn.route.iter();
+                    Movement::Route(stops.map(|&(x, y)| TileCoord::new(x, y, 0)).collect())
+                } else if spawn.wander > 0 {
+                    Movement::Wander(spawn.wander)
+                } else {
+                    Movement::Still
+                };
+                let exchanges = def
+                    .exchange
+                    .iter()
+                    .filter_map(|e| {
+                        Some(SceneExchange {
+                            with: content.ids.id(&e.with)?,
+                            lines: e.lines.clone(),
+                        })
+                    })
+                    .collect();
                 Some(SceneNpc {
                     npc: content.ids.id(&spawn.key)?,
                     name: def.name.clone(),
                     pos: TileCoord::new(spawn.x, spawn.y, 0),
                     size: def.size,
                     options: def.options.clone(),
+                    life: NpcLife {
+                        movement,
+                        says: def.says.clone(),
+                        exchanges,
+                    },
                 })
             })
             .collect();

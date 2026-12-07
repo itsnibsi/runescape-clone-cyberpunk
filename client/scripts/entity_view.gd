@@ -8,11 +8,15 @@ const PLAYER_MODEL := "characters/traveller.tscn"
 const SELF_COLOR := Color(0.66, 0.32, 0.12)
 const OTHER_COLOR := Color(0.36, 0.45, 0.22)
 const TURN_SPEED := 12.0
+const SPEECH_SECONDS := 4.0
+const SPEECH_COLOR := Color(1.0, 0.84, 0.45)
 
 var entity_id := 0
 
 var _facing := 0.0
 var _character: Node3D
+var _speech: Label3D
+var _speech_left := 0.0
 
 ## `model` is an NPC's model under `client/models/`; empty for a player.
 func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
@@ -31,6 +35,32 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	tag.outline_size = 8
 	tag.position.y = Character.HEIGHT + 0.3
 	add_child(tag)
+	# Over the name tag, in screen space, so it stays readable at any zoom.
+	_speech = tag.duplicate()
+	_speech.text = ""
+	_speech.modulate = SPEECH_COLOR
+	_speech.offset = Vector2(0.0, 34.0)
+	_speech.width = 420.0
+	_speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_speech.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_speech.visible = false
+	add_child(_speech)
+
+## Float a line over the head for a few seconds; a newer line replaces it.
+func say(text: String) -> void:
+	_speech.text = text
+	_speech.visible = true
+	_speech_left = SPEECH_SECONDS
+
+## What is floating over the head, or "" for nothing.
+func speech() -> String:
+	return _speech.text if _speech.visible else ""
+
+func _process(delta: float) -> void:
+	if _speech_left > 0.0:
+		_speech_left -= delta
+		if _speech_left <= 0.0:
+			_speech.visible = false
 
 ## The box a click has to hit.
 func bounds() -> AABB:

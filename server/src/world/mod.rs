@@ -8,6 +8,9 @@ pub mod demo;
 mod energy_tests;
 pub mod interaction;
 pub mod interest;
+pub mod npc;
+#[cfg(test)]
+mod npc_tests;
 pub mod player;
 pub mod scene;
 #[cfg(test)]
@@ -17,8 +20,9 @@ use crate::persist::SaveRequest;
 use crate::persist::snapshot::CharacterSnapshot;
 use interaction::{Order, Target};
 use interest::{Change, visibility_change};
+use npc::{Chat, Npc, Rng};
 use player::{ConnId, Player, PlayerId, PlayerProfile};
-use scene::{ObjectKey, Scene, SceneNpc, SceneObject};
+use scene::{ObjectKey, Scene, SceneObject};
 use shared::collision::{CollisionFlags, CollisionMap};
 use shared::constants::{
     RUN_DRAIN_PER_BEAT, RUN_ENERGY_MAX, RUN_REGEN_PER_BEAT, TICKS_PER_BEAT, step_ticks,
@@ -35,6 +39,8 @@ pub struct WorldConfig {
     pub max_intents_per_player_per_tick: usize,
     /// Every player is autosaved once per this many ticks, staggered by connection id. 0 disables autosave.
     pub autosave_ticks: u64,
+    /// Seeds the world's randomness: the same seed and inputs give the same world.
+    pub seed: u64,
 }
 
 /// Autosave interval from CLAUDE.md §4 (60 s).
@@ -46,6 +52,7 @@ impl Default for WorldConfig {
             spawn: TileCoord::new(32, 32, 0),
             max_intents_per_player_per_tick: DEFAULT_MAX_INTENTS_PER_TICK,
             autosave_ticks: DEFAULT_AUTOSAVE_TICKS,
+            seed: 1,
         }
     }
 }
@@ -71,8 +78,12 @@ pub struct World {
     collision: CollisionMap,
     players: BTreeMap<PlayerId, Player>,
     by_conn: BTreeMap<ConnId, PlayerId>,
-    /// By entity id. They do not move yet.
-    npcs: BTreeMap<u32, SceneNpc>,
+    /// By entity id.
+    npcs: BTreeMap<u32, Npc>,
+    rng: Rng,
+    chats: Vec<Chat>,
+    /// `(entity, line)` spoken this tick, for whoever sees the speaker.
+    speech: Vec<(u32, String)>,
     objects: BTreeMap<ObjectKey, SceneObject>,
     /// Next entity id; players and NPCs share the space.
     next_player: u32,
@@ -86,7 +97,11 @@ impl World {
     }
 
     pub fn with_scene(cfg: WorldConfig, collision: CollisionMap, scene: Scene) -> World {
-        let npcs: BTreeMap<u32, SceneNpc> = (1..).zip(scene.npcs).collect();
+        let mut rng = Rng(cfg.seed);
+        let npcs: BTreeMap<u32, Npc> = (1..)
+            .zip(scene.npcs)
+            .map(|(id, npc)| (id, Npc::new(npc, &mut rng)))
+            .collect();
         World {
             cfg,
             tick: 0,
@@ -95,6 +110,9 @@ impl World {
             by_conn: BTreeMap::new(),
             next_player: npcs.len() as u32 + 1,
             npcs,
+            rng,
+            chats: Vec::new(),
+            speech: Vec::new(),
             objects: scene.objects,
             pathfinds_last_tick: 0,
             saves: Vec::new(),
@@ -103,7 +121,7 @@ impl World {
 
     /// Run one full tick over `inputs`, in stage order, and return the messages to send.
     ///
-    /// Stages implemented so far: input queue, pending actions, movement, outbound sync. The full order is in
+    /// Stages implemented so far: input queue, pending actions, movement, NPC AI, outbound sync. The full order is in
     /// `docs/tech/tick-order.md`.
     pub fn tick(&mut self, inputs: Vec<WorldInput>) -> Vec<Outbound> {
         self.tick += 1;
@@ -113,7 +131,8 @@ impl World {
         }
         self.stage_input(inputs, &mut out);
         self.stage_actions(&mut out);
-        let moves = self.stage_movement();
+        let mut moves = self.stage_movement();
+        moves.extend(self.stage_npcs());
         self.stage_autosave();
         self.stage_views(moves, &mut out);
         out
@@ -197,6 +216,7 @@ impl World {
                 sent_energy: None,
                 known: BTreeSet::new(),
                 pending: None,
+                chasing: None,
                 busy: 0,
                 ran: false,
                 half_paid: false,
@@ -276,9 +296,10 @@ impl World {
         let npcs = self
             .npcs
             .iter()
-            .map(|(&id, n)| (id, (n.pos, EntityKind::Npc { npc: n.npc })));
+            .map(|(&id, n)| (id, (n.pos, EntityKind::Npc { npc: n.scene.npc })));
         let entities: BTreeMap<u32, (TileCoord, EntityKind)> = players.chain(npcs).collect();
         let tick = self.tick;
+        let speech = std::mem::take(&mut self.speech);
         for (&id, player) in self.players.iter_mut() {
             let mut left = Vec::new();
             let mut entered = Vec::new();
@@ -328,6 +349,17 @@ impl World {
                         moves: visible,
                     },
                 });
+            }
+            for (entity, text) in &speech {
+                if player.known.contains(entity) {
+                    out.push(Outbound {
+                        conn: player.conn,
+                        msg: ServerMessage::Overhead {
+                            entity: *entity,
+                            text: text.clone(),
+                        },
+                    });
+                }
             }
             if player.sent_energy != Some(player.run_energy) {
                 player.sent_energy = Some(player.run_energy);
@@ -382,6 +414,11 @@ impl World {
         self.players.get(&id).map(|p| p.pos)
     }
 
+    /// Where the NPC with this entity id stands.
+    pub fn npc_pos(&self, id: u32) -> Option<TileCoord> {
+        self.npcs.get(&id).map(|n| n.pos)
+    }
+
     /// Move a player straight to `pos`, dropping its path. Admin/test helper (the `::tele` dev command will use it).
     pub fn teleport(&mut self, id: PlayerId, pos: TileCoord) {
         if let Some(p) = self.players.get_mut(&id) {
@@ -412,6 +449,27 @@ impl World {
         let mut h = Fnv::new();
         h.u64(self.tick);
         h.u64(self.next_player as u64);
+        h.u64(self.rng.0);
+        for n in self.npcs.values() {
+            h.tile(n.pos);
+            for v in [n.busy, n.pause, n.stop as u64, n.linger, n.remark_in] {
+                h.u64(v);
+            }
+            h.u64(n.path.len() as u64);
+            for &t in &n.path {
+                h.tile(t);
+            }
+        }
+        for c in &self.chats {
+            for v in [
+                c.speakers[0].into(),
+                c.speakers[1].into(),
+                c.next as u64,
+                c.wait,
+            ] {
+                h.u64(v);
+            }
+        }
         for p in self.players.values() {
             h.u64(p.id.0 as u64);
             h.u64(p.conn.0);

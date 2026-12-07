@@ -181,6 +181,9 @@ func _handle_event(event: Dictionary) -> void:
 				_add_view(event.id, false, event.name)
 		"left":
 			_remove_view(event.id)
+		"overhead":
+			if views.has(event.id):
+				views[event.id].say(event.text)
 		"message":
 			messages.add_line(event.text)
 			if views.has(event.speaker) and views.has(conn.own_id()):

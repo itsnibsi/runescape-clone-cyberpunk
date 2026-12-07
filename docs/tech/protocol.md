@@ -24,6 +24,7 @@ close.
 intent. The server drops a connection whose outbound queue is full or whose write stalls for 10 s.
 
 ## Version history
+- 7: server adds `Overhead { entity, text }`: something said aloud by an entity the recipient sees.
 - 6: server ticks are 100 ms instead of 600 ms (`tick` fields count them), and each `EntityMove` carries the single tile
   just started, glided over 600 ms walking or 300 ms running.
 - 5: client adds `SetRun { run }`: walk or run from the next movement step, keeping the current path and pending action.

@@ -21,7 +21,9 @@ Everything placed is an ordinary node: undo works, and nodes snap to the tile gr
 over earlier ones. To reuse a building, select its nodes, *Save Branch as Scene*, and instance that scene.
 
 - **Player start:** move `PlayerSpawn` (exactly one across all areas).
-- **NPC:** a node with `map_npc_spawn.gd` and a `key` ; it stands there in the game.
+- **NPC:** a node with `map_npc_spawn.gd` and a `key`; it stands there in the game. To get it moving, set `wander` (a
+  radius) or add `map_waypoint.gd` child nodes as a route, walked in child order and looped. `content-check` refuses a
+  stop that is blocked or cannot be walked to.
 
 Then **Project > Tools > Export maps** and restart the game. Commit the scene and `content/maps/` together; CI fails if
 they differ. From a terminal: `godot --headless --path client -s res://addons/map_export/cli.gd [-- --check]`, then

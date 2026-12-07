@@ -2733,16 +2733,19 @@ rot = 2
 key = "npc.canal_fisher"
 x = 50
 y = 11
+wander = 4
 
 [[npc]]
 key = "npc.hauler"
 x = 26
 y = 23
+route = [[24, 34], [33, 38], [26, 22]]
 
 [[npc]]
 key = "npc.clinic_medic"
 x = 49
 y = 32
+wander = 2
 
 [[npc]]
 key = "npc.shopkeeper_bel"
@@ -2758,13 +2761,16 @@ y = 34
 key = "npc.hauler"
 x = 33
 y = 39
+route = [[44, 38], [27, 21], [31, 35]]
 
 [[npc]]
 key = "npc.stationmaster_ostrik"
 x = 40
 y = 39
+route = [[34, 38], [48, 38]]
 
 [[npc]]
 key = "npc.signal_watcher"
 x = 21
 y = 49
+route = [[21, 53], [16, 53], [16, 48], [21, 48]]

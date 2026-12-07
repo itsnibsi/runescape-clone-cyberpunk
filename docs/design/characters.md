@@ -9,4 +9,4 @@
   does not read as a stop.
 - **Feet:** each model's `STRIDE` entry is the ground speed its clips were made for, measured from the planted foot. A
   new model needs its own entry, or its clips play unscaled and the feet skate.
-- Not yet: action clips (the pack has Interact, Wave, combat), equipment on the body, wandering NPCs.
+- Not yet: action clips (the pack has Interact, Wave, combat), equipment on the body.

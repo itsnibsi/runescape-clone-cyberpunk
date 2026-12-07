@@ -259,3 +259,52 @@ fn varbits_read_and_write_only_their_own_bits() {
     assert_eq!(middle.read(0x1AF), 0xA);
     assert_eq!(middle.write(0, 16), None);
 }
+
+#[test]
+fn npc_chatter_is_read_and_checked() {
+    let both = format!(
+        "[npc.a]
+{NPC}says = [\"Late.\"]
+[[npc.a.exchange]]
+with = \"npc.b\"
+lines = [\"Well?\", \"No.\"]
+[npc.b]
+{NPC}"
+    );
+    let defs = load(&[("n.toml", &both)]).unwrap();
+    let a = &defs.npcs["npc.a"];
+    assert_eq!(a.says, ["Late."]);
+    assert_eq!(a.exchange[0].with, "npc.b");
+    assert_eq!(a.exchange[0].lines, ["Well?", "No."]);
+    assert!(defs.npcs["npc.b"].says.is_empty() && defs.npcs["npc.b"].exchange.is_empty());
+
+    let bad = |fields: &str, needle: &str| {
+        assert_one_error(
+            &format!(
+                "[npc.a]
+{NPC}{fields}"
+            ),
+            "npc.a",
+            needle,
+        )
+    };
+    bad(
+        "says = [\" \"]
+",
+        "empty line of speech",
+    );
+    bad(
+        "[[npc.a.exchange]]
+with = \"npc.a\"
+lines = [\"Alone.\"]
+",
+        "at least two lines",
+    );
+    bad(
+        "[[npc.a.exchange]]
+with = \"npc.nobody\"
+lines = [\"A\", \"B\"]
+",
+        "no such npc",
+    );
+}

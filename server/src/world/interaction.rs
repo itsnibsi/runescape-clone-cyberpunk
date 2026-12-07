@@ -3,9 +3,11 @@
 //! An intent becomes an [`Order`] once it has been checked; the server then owns the walk and the pending [`Action`].
 //! The action fires on the first tick with the player in reach (`shared::reach`) and no step still under way.
 
+use super::npc::LINGER_BEATS;
 use super::player::{Player, PlayerId};
 use super::scene::ObjectKey;
 use super::{Outbound, World};
+use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
 use shared::pathfinding::{find_path, find_path_to};
 use shared::protocol::{ClientMessage, ServerMessage};
@@ -66,8 +68,8 @@ impl World {
             Target::Npc(id) => self.npcs.get(&id).map(|npc| Found {
                 footprint: npc.footprint(),
                 standable: false,
-                options: &npc.options,
-                speaker: Some((id, &npc.name)),
+                options: &npc.scene.options,
+                speaker: Some((id, &npc.scene.name)),
             }),
             Target::Object(key) => self.objects.get(&key).map(|object| Found {
                 footprint: object.footprint,
@@ -137,7 +139,15 @@ impl World {
             }
         };
         self.pathfinds_last_tick += 1;
+        let chasing = match pending {
+            Some(Action {
+                target: Target::Npc(npc),
+                ..
+            }) => self.npcs.get(&npc).map(|n| n.pos),
+            _ => None,
+        };
         if let Some(player) = self.players.get_mut(&id) {
+            player.chasing = chasing;
             player.path = VecDeque::from(path.steps);
             player.run = run;
             player.pending = pending;
@@ -147,12 +157,22 @@ impl World {
     /// Stage 2: act for every player who starts the tick in reach of their target, and give up for those who have
     /// walked as far as they can.
     pub(super) fn stage_actions(&mut self, out: &mut Vec<Outbound>) {
+        self.follow_movers();
         let done: Vec<(PlayerId, ServerMessage)> = self
             .players
             .values()
             .filter_map(|player| Some((player.id, self.resolve(player)?)))
             .collect();
         for (id, msg) in done {
+            // Whoever answered stays a while.
+            if let ServerMessage::GameMessage {
+                speaker: Some(speaker),
+                ..
+            } = &msg
+                && let Some(npc) = self.npcs.get_mut(speaker)
+            {
+                npc.linger = LINGER_BEATS * TICKS_PER_BEAT;
+            }
             if let Some(player) = self.players.get_mut(&id) {
                 player.pending = None;
                 player.path.clear();
@@ -161,6 +181,25 @@ impl World {
                     msg,
                 });
             }
+        }
+    }
+
+    /// Find a new way for everyone whose NPC has walked off since they set out.
+    fn follow_movers(&mut self) {
+        let moved: Vec<(PlayerId, Action, bool)> = self
+            .players
+            .values()
+            .filter_map(|p| {
+                let action = p.pending?;
+                let Target::Npc(npc) = action.target else {
+                    return None;
+                };
+                let now = self.npcs.get(&npc)?.pos;
+                (p.chasing != Some(now)).then_some((p.id, action, p.run))
+            })
+            .collect();
+        for (id, action, run) in moved {
+            self.obey(id, Order::Act { action, run });
         }
     }
 
@@ -199,7 +238,7 @@ mod tests {
     use crate::harness::TestWorld;
     use crate::world::demo::open_map;
     use crate::world::player::ConnId;
-    use crate::world::scene::{Scene, SceneNpc, SceneObject};
+    use crate::world::scene::{NpcLife, Scene, SceneNpc, SceneObject};
     use crate::world::{Outbound, WorldConfig};
     use shared::collision::CollisionFlags;
     use shared::coords::TileCoord;
@@ -220,6 +259,7 @@ mod tests {
                 pos: t(x, y),
                 size: 1,
                 options: vec!["Talk to".into()],
+                life: NpcLife::default(),
             }],
             ..Scene::default()
         }

@@ -511,6 +511,7 @@ fn talking_to_an_npc_and_running_are_reported_to_the_client() {
             pos: t(35, 32),
             size: 1,
             options: vec!["Talk to".into()],
+            life: Default::default(),
         }],
         ..Scene::default()
     };

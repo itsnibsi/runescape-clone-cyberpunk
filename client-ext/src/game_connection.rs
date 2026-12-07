@@ -234,6 +234,13 @@ impl GameConnection {
                         });
                     }
                 }
+                ClientEvent::Overhead { entity, text } => {
+                    out.push(&vdict! {
+                        "type" => "overhead",
+                        "id" => i64::from(entity),
+                        "text" => text.as_str(),
+                    });
+                }
                 ClientEvent::Message { text, speaker } => {
                     out.push(&vdict! {
                         "type" => "message",

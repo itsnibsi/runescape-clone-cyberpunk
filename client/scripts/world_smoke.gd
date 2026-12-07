@@ -66,17 +66,16 @@ func run(_args: PackedStringArray) -> void:
 	if not (problem is String and problem.is_empty()):
 		return _fail(str(problem))
 
-	var already: int = world.views.size()  # you and whoever lives nearby
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
 	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Two"):
 		return _fail("peer could not connect: " + peer.last_error())
 	if not await _until(func() -> bool:
 		peer.poll_events()
-		return world.views.size() == already + 1):
+		return world.views.size() - world.npcs.size() == 2):
 		return _fail("no view for the second player (views: %d)" % world.views.size())
 	peer.shutdown()
-	if not await _until(func() -> bool: return world.views.size() == already):
+	if not await _until(func() -> bool: return world.views.size() - world.npcs.size() == 1):
 		return _fail("the second player's view was not removed")
 
 	print("WORLD_OK")
@@ -98,14 +97,19 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	await get_tree().process_frame
 	var on_mara: Vector2 = world.rig.camera.unproject_position(world.views[mara].position + Vector3(0.0, 1.0, 0.0))
 
-	world.hover_at(on_mara)
-	if world.hover_text() != "Talk to Mara":
+	if not await _until(func() -> bool:
+		world.hover_at(on_mara)
+		return world.hover_text() == "Talk to Mara"):
 		return "hovering Mara says '%s'" % world.hover_text()
 	world.open_menu(on_mara)
 	var texts: Array = world.menu.entry_texts()
 	for wanted: String in ["Talk to Mara", "Walk here", "Examine Mara", "Cancel"]:
 		if not texts.has(wanted):
 			return "Mara's menu is %s" % [texts]
+	world._handle_event({"type": "overhead", "id": mara, "text": "Forty-one."})
+	if world.views[mara].speech() != "Forty-one.":
+		return "overheard '%s'" % world.views[mara].speech()
+	world._handle_event({"type": "overhead", "id": 99999, "text": "Nobody."})
 	var stood := _tile(conn.entity_position(own))
 	world.menu.choose(texts.find("Examine Mara"))
 	if world.menu.visible or not world.messages.lines().has("Counting something, and not pleased with the total."):

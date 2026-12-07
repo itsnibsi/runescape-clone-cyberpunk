@@ -39,6 +39,7 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
         loader.read_file(label, path);
     }
     loader.check_varbits();
+    loader.check_exchanges();
     if loader.errors.is_empty() {
         Ok(loader.defs)
     } else {
@@ -160,6 +161,13 @@ impl Loader {
                 check_options(&def.options)?;
                 check_size("size", def.size)?;
                 check_model(&def.model)?;
+                check_lines(&def.says)?;
+                for exchange in &def.exchange {
+                    check_lines(&exchange.lines)?;
+                    if exchange.lines.len() < 2 {
+                        return Err("an exchange needs at least two lines".into());
+                    }
+                }
                 self.defs.npcs.insert(key, def);
             }
             Kind::Object => {
@@ -201,6 +209,23 @@ impl Loader {
             }
         }
         Ok(())
+    }
+
+    /// Every exchange partner must exist, once every file is in.
+    fn check_exchanges(&mut self) {
+        let mut problems = Vec::new();
+        for (key, npc) in &self.defs.npcs {
+            for exchange in &npc.exchange {
+                // A partner that was declared but broken already has its own error.
+                if !self.seen.contains_key(&exchange.with) || !exchange.with.starts_with("npc.") {
+                    problems.push((key.clone(), format!("no such npc {:?}", exchange.with)));
+                }
+            }
+        }
+        for (key, message) in problems {
+            let file = self.seen[&key].clone();
+            self.error(&file, Some(&key), message);
+        }
     }
 
     /// References and overlaps, once every file is in.
@@ -269,6 +294,13 @@ fn check_model(model: &str) -> Result<(), String> {
     } else {
         Err("model must be a .tscn, .glb or .gltf path under client/models/".into())
     }
+}
+
+fn check_lines(lines: &[String]) -> Result<(), String> {
+    if lines.iter().any(|line| line.trim().is_empty()) {
+        return Err("an empty line of speech".into());
+    }
+    Ok(())
 }
 
 fn check_options(options: &[String]) -> Result<(), String> {
