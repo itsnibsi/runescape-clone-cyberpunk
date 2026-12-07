@@ -2,6 +2,7 @@ extends Node3D
 ## A person-shaped placeholder for any entity: a capsule body with a billboard name tag. The player is rust orange,
 ## everyone else moss green (CLAUDE.md palette); real character models come with the art pipeline.
 
+const TileSpace := preload("res://scripts/tile_space.gd")
 const SELF_COLOR := Color(0.78, 0.42, 0.16)
 const OTHER_COLOR := Color(0.42, 0.55, 0.30)
 const TURN_SPEED := 12.0
@@ -42,11 +43,11 @@ func setup(id: int, mine: bool, display_name: String = "") -> void:
 
 ## Put the entity on a tile (tile indices; the body is centred on the tile) without turning it.
 func snap(tile: Vector2) -> void:
-	position = Vector3(tile.x + 0.5, 0.0, tile.y + 0.5)
+	position = TileSpace.to_world(tile)
 
 ## Move to `tile` and turn smoothly towards the direction of travel.
 func place(tile: Vector2, delta: float) -> void:
-	var target := Vector3(tile.x + 0.5, 0.0, tile.y + 0.5)
+	var target := TileSpace.to_world(tile)
 	var step := target - position
 	step.y = 0.0
 	if step.length() > 0.001:

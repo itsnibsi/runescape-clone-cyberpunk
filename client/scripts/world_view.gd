@@ -5,16 +5,17 @@ extends Node3D
 ## the connection, interest management and tick interpolation end to end. All gameplay state comes from the
 ## `GameConnection` node; this script renders it and turns clicks into walk intents.
 ##
-## Tile (x, y) on the server is world (x + 0.5, 0, y + 0.5) here: one tile is one metre.
+## `tile_space.gd` maps server tiles to world positions.
 
 const EntityView := preload("res://scripts/entity_view.gd")
 const CameraRig := preload("res://scripts/camera_rig.gd")
+const TileSpace := preload("res://scripts/tile_space.gd")
 const GROUND_SHADER := preload("res://scripts/grid.gdshader")
 
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
 const GROUND_SIZE := 320.0
-const GROUND_CENTER := Vector3(32.0, 0.0, 32.0)
+const GROUND_CENTER := Vector3(32.0, 0.0, -32.0)
 const ARRIVE_EPSILON := 0.05
 const STATUS_INTERVAL := 0.1
 
@@ -69,7 +70,7 @@ func tile_at_screen(pos: Vector2) -> Variant:
 	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(cam.project_ray_origin(pos), cam.project_ray_normal(pos))
 	if hit == null or (hit as Vector3).distance_to(cam.global_position) > MAX_CLICK_DISTANCE:
 		return null
-	return Vector2i(floori(hit.x), floori(hit.z))
+	return TileSpace.to_tile(hit)
 
 ## Turn a click into a walk intent. Returns whether one was sent. The flag appears immediately (cosmetic); the
 ## entity only moves when the server says so.
@@ -132,16 +133,17 @@ func _update_hover() -> void:
 		tile = tile_at_screen(mouse)
 	_hover.visible = tile != null
 	if tile != null:
-		_hover.position = Vector3(tile.x + 0.5, 0.02, tile.y + 0.5)
+		_hover.position = TileSpace.to_world(Vector2(tile), 0.02)
 
 func _update_flag(own: int) -> void:
 	if has_destination and views.has(own):
 		var here := Vector2(views[own].position.x, views[own].position.z)
-		if here.distance_to(Vector2(destination.x + 0.5, destination.y + 0.5)) < ARRIVE_EPSILON:
+		var goal := TileSpace.to_world(Vector2(destination))
+		if here.distance_to(Vector2(goal.x, goal.z)) < ARRIVE_EPSILON:
 			has_destination = false
 	_flag.visible = has_destination
 	if has_destination:
-		_flag.position = Vector3(destination.x + 0.5, 0.0, destination.y + 0.5)
+		_flag.position = TileSpace.to_world(Vector2(destination))
 
 func _update_status(own: int) -> void:
 	var state := "connected" if conn.is_connected_to_server() else "offline"

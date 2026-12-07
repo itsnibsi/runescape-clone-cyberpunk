@@ -28,14 +28,23 @@ func run(_args: PackedStringArray) -> void:
 		return _fail("clicking the sky sent a walk intent")
 	world.rig.set_angles(0.0, deg_to_rad(52.0))
 
-	var target := own_tile + Vector2i(3, 0)
-	var screen: Vector2 = world.rig.camera.unproject_position(Vector3(target.x + 0.5, 0.0, target.y + 0.5))
-	if not world.click_at(screen):
-		return _fail("clicking tile %s did not send an intent" % target)
-	if not world.has_destination or world.destination != target:
-		return _fail("destination flag not set to %s" % target)
-	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == target and not world.has_destination):
-		return _fail("never arrived at %s (at %s, flag %s)" % [target, conn.entity_position(own), world.has_destination])
+	# At yaw 0 the camera looks north: 3 m to the right on screen is 3 tiles east, 3 m away from the camera
+	# (towards -z) is 3 tiles north. Offsets are taken from the player's body so a mirrored world cannot pass.
+	for leg: Array in [[Vector3(3.0, 0.0, 0.0), Vector2i(3, 0)], [Vector3(0.0, 0.0, -3.0), Vector2i(0, 3)]]:
+		var target: Vector2i = _tile(conn.entity_position(own)) + leg[1]
+		var point: Vector3 = world.views[own].position + leg[0]
+		var screen: Vector2 = world.rig.camera.unproject_position(point)
+		if leg[1].y > 0 and screen.y >= size.y / 2.0:
+			return _fail("north is not up on screen")
+		if not world.click_at(screen):
+			return _fail("clicking tile %s did not send an intent" % target)
+		if not world.has_destination or world.destination != target:
+			return _fail("destination flag at %s, expected %s" % [world.destination, target])
+		if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == target and not world.has_destination):
+			return _fail("never arrived at %s (at %s, flag %s)" % [target, conn.entity_position(own), world.has_destination])
+		# Let the camera settle on the player before the next click.
+		world.rig.snap_to(world.views[own].position)
+		await get_tree().process_frame
 
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
