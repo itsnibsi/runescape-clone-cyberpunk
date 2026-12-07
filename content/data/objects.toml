@@ -125,8 +125,8 @@ model = "signal_box.tscn"
 category = "buildings"
 name = "Signal box"
 examine = "Every lever is greased. Somebody hasn't given up."
-width = 3
-length = 3
+width = 4
+length = 4
 blocks_projectiles = true
 
 [object.scales]
@@ -148,3 +148,22 @@ model = "cookfire.tscn"
 category = "buildings"
 name = "Cookfire"
 examine = "Whatever's in the pot has been in there a while."
+
+[object.crossing_boards]
+model = "crossing_boards.tscn"
+category = "rail"
+name = "Level crossing"
+examine = "Look both ways. Out of habit."
+blocks_walk = false
+
+[object.crossing_barrier]
+model = "crossing_barrier.tscn"
+category = "rail"
+name = "Barrier"
+examine = "Stuck halfway. Neither stopping anyone nor letting them through with dignity."
+
+[object.crossbuck]
+model = "crossbuck.tscn"
+category = "rail"
+name = "Crossing sign"
+examine = "Warns of trains. Someone has added a question mark."

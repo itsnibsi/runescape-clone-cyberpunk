@@ -1,50 +1,195 @@
 [gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="m0"]
+[sub_resource type="StandardMaterial3D" id="dark"]
 albedo_color = Color(0.16, 0.14, 0.13, 1)
 roughness = 0.85
 
-[sub_resource type="StandardMaterial3D" id="m1"]
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.36, 0.3, 0.26, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="rust"]
 albedo_color = Color(0.55, 0.28, 0.14, 1)
 roughness = 0.85
 
-[sub_resource type="StandardMaterial3D" id="m2"]
-albedo_color = Color(1.0, 0.45, 0.08, 1)
+[sub_resource type="StandardMaterial3D" id="glass"]
+albedo_color = Color(1.0, 0.68, 0.28, 1)
 roughness = 0.85
 emission_enabled = true
-emission = Color(1.0, 0.45, 0.08, 1)
-emission_energy_multiplier = 1.2
+emission = Color(1.0, 0.68, 0.28, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="StandardMaterial3D" id="beacon"]
+albedo_color = Color(1.0, 0.18, 0.08, 1)
+roughness = 0.85
+emission_enabled = true
+emission = Color(1.0, 0.18, 0.08, 1)
+emission_energy_multiplier = 3.0
 
 [sub_resource type="BoxMesh" id="b0"]
-size = Vector3(2.2, 3.6, 2.2)
-material = SubResource("m0")
+size = Vector3(2.4, 5.0, 2.4)
+material = SubResource("steel")
 
 [sub_resource type="BoxMesh" id="b1"]
-size = Vector3(2.9, 1.6, 2.9)
-material = SubResource("m1")
+size = Vector3(0.35, 5.0, 0.35)
+material = SubResource("dark")
 
 [sub_resource type="BoxMesh" id="b2"]
-size = Vector3(2.95, 0.5, 2.95)
-material = SubResource("m2")
+size = Vector3(0.35, 5.0, 0.35)
+material = SubResource("dark")
 
 [sub_resource type="BoxMesh" id="b3"]
-size = Vector3(3.1, 0.25, 3.1)
-material = SubResource("m0")
+size = Vector3(0.35, 5.0, 0.35)
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="b4"]
+size = Vector3(0.35, 5.0, 0.35)
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="b5"]
+size = Vector3(4.1, 0.25, 4.1)
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="b6"]
+size = Vector3(3.6, 0.7, 3.6)
+material = SubResource("rust")
+
+[sub_resource type="BoxMesh" id="b7"]
+size = Vector3(3.5, 1.1, 3.5)
+material = SubResource("glass")
+
+[sub_resource type="BoxMesh" id="b8"]
+size = Vector3(0.16, 1.1, 0.16)
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="b9"]
+size = Vector3(0.16, 1.1, 0.16)
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="b10"]
+size = Vector3(0.16, 1.1, 0.16)
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="b11"]
+size = Vector3(0.16, 1.1, 0.16)
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="b12"]
+size = Vector3(0.16, 1.1, 0.16)
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="b13"]
+size = Vector3(0.16, 1.1, 0.16)
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="b14"]
+size = Vector3(0.16, 1.1, 0.16)
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="b15"]
+size = Vector3(0.16, 1.1, 0.16)
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="b16"]
+size = Vector3(4.2, 0.35, 4.2)
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="b17"]
+size = Vector3(3.0, 0.3, 3.0)
+material = SubResource("rust")
+
+[sub_resource type="BoxMesh" id="b18"]
+size = Vector3(0.14, 2.2, 0.14)
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="b19"]
+size = Vector3(0.45, 0.45, 0.45)
+material = SubResource("beacon")
 
 [node name="SignalBox" type="Node3D"]
 
 [node name="Part0" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.8, -1)
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 1.5, 2.5, -1.5)
 mesh = SubResource("b0")
 
 [node name="Part1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4.4, -1)
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 0.1, 2.5, -0.1)
 mesh = SubResource("b1")
 
 [node name="Part2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4.5, -1)
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 0.1, 2.5, -2.9)
 mesh = SubResource("b2")
 
 [node name="Part3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 5.3, -1)
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 2.9, 2.5, -0.1)
 mesh = SubResource("b3")
+
+[node name="Part4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 2.9, 2.5, -2.9)
+mesh = SubResource("b4")
+
+[node name="Part5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 1.5, 5.1, -1.5)
+mesh = SubResource("b5")
+
+[node name="Part6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 1.5, 5.55, -1.5)
+mesh = SubResource("b6")
+
+[node name="Part7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 1.5, 6.45, -1.5)
+mesh = SubResource("b7")
+
+[node name="Part8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -0.25, 6.45, 0.25)
+mesh = SubResource("b8")
+
+[node name="Part9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -0.25, 6.45, -3.25)
+mesh = SubResource("b9")
+
+[node name="Part10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 0.9, 6.45, 0.25)
+mesh = SubResource("b10")
+
+[node name="Part11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 0.9, 6.45, -3.25)
+mesh = SubResource("b11")
+
+[node name="Part12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 2.1, 6.45, 0.25)
+mesh = SubResource("b12")
+
+[node name="Part13" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 2.1, 6.45, -3.25)
+mesh = SubResource("b13")
+
+[node name="Part14" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 3.25, 6.45, 0.25)
+mesh = SubResource("b14")
+
+[node name="Part15" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 3.25, 6.45, -3.25)
+mesh = SubResource("b15")
+
+[node name="Part16" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 1.5, 7.2, -1.5)
+mesh = SubResource("b16")
+
+[node name="Part17" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 1.5, 7.5, -1.5)
+mesh = SubResource("b17")
+
+[node name="Part18" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 1.5, 8.7, -1.5)
+mesh = SubResource("b18")
+
+[node name="Part19" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 1.5, 9.9, -1.5)
+mesh = SubResource("b19")
+
+[node name="Light0" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 6.4, 0.9)
+light_color = Color(1.0, 0.66, 0.3, 1)
+light_energy = 2.5
+omni_range = 14.0

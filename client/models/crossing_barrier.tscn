@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.16, 0.14, 0.13, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="white"]
+albedo_color = Color(0.72, 0.7, 0.62, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.55, 0.1, 0.07, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="b0"]
+size = Vector3(0.22, 1.1, 0.22)
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="b1"]
+size = Vector3(0.55, 0.12, 0.1)
+material = SubResource("white")
+
+[sub_resource type="BoxMesh" id="b2"]
+size = Vector3(0.55, 0.12, 0.1)
+material = SubResource("red")
+
+[sub_resource type="BoxMesh" id="b3"]
+size = Vector3(0.55, 0.12, 0.1)
+material = SubResource("white")
+
+[node name="CrossingBarrier" type="Node3D"]
+
+[node name="Part0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -0.35, 0.55, 0)
+mesh = SubResource("b0")
+
+[node name="Part1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.57358, -0.81915, 0, 0.81915, 0.57358, 0, 0, 0, 1, -0.19, 1.33, 0)
+mesh = SubResource("b1")
+
+[node name="Part2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.57358, -0.81915, 0, 0.81915, 0.57358, 0, 0, 0, 1, 0.126, 1.78, 0)
+mesh = SubResource("b2")
+
+[node name="Part3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.57358, -0.81915, 0, 0.81915, 0.57358, 0, 0, 0, 1, 0.44, 2.23, 0)
+mesh = SubResource("b3")

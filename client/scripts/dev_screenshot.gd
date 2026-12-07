@@ -1,6 +1,7 @@
 extends Node
 ## Dev tool, not a test: `godot --path client -- --screenshot=<file.png> --server=<path>` (windowed, not headless).
 ## Joins a second player who walks nearby, clicks a destination for the first, and saves what the camera sees.
+## `--at=x,y` first runs the player to that tile.
 ## With `--menu` or `--hover` it opens Mara's right-click menu, or hovers them, instead of clicking.
 
 func run(args: PackedStringArray) -> void:
@@ -21,6 +22,14 @@ func run(args: PackedStringArray) -> void:
 			var v := a.substr("--view=".length()).split_floats(",")
 			world.rig.distance = v[2]
 			world.rig.set_angles(deg_to_rad(v[0]), deg_to_rad(v[1]))
+	for a in args:
+		if a.begins_with("--at="):
+			var to := a.substr("--at=".length()).split_floats(",")
+			conn.walk_to(int(to[0]), int(to[1]), true)
+			var give_up := Time.get_ticks_msec() + 30000
+			while Time.get_ticks_msec() < give_up and Vector2(conn.entity_position(conn.own_id())).floor() != Vector2(to[0], to[1]):
+				await get_tree().process_frame
+			world.rig.snap_to(world.views[conn.own_id()].position)
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
 	peer.connect_to("127.0.0.1", conn.server_port(), "Neighbour")
@@ -31,7 +40,7 @@ func run(args: PackedStringArray) -> void:
 	peer.walk_to(floori(here.x) + 5, floori(here.y) - 3, false)
 	var size: Vector2 = world.get_viewport().get_visible_rect().size
 	var on_mara := "--menu" in args or "--hover" in args
-	if not on_mara:
+	if not on_mara and not Array(args).any(func(a: String) -> bool: return a.begins_with("--at=")):
 		world.click_at(Vector2(size.x * 0.62, size.y * 0.30))
 	var until := Time.get_ticks_msec() + 1800
 	while Time.get_ticks_msec() < until:

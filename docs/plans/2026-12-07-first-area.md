@@ -106,3 +106,8 @@ As under *Stages* above.
 - Frame time at 1920x1080 (debug build, from the start): 9.3 ms, and 9.1 ms with the camera pulled far out.
 - The smoke test no longer assumes Mara is the only person in view.
 - Reviewed by the author only.
+
+## Layout verdict and stage 2
+- Layout accepted. Added on request: a level crossing on the way to a bigger, taller, lit signal tower.
+- Frame time at 1920x1080 at eight spots, nothing else running: 7.5 to 9.8 ms. **Batching and light culling are
+  postponed** (backlog); revisit when the town is dressed.

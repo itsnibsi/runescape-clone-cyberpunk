@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.3, 0.21, 0.13, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.36, 0.3, 0.26, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="b0"]
+size = Vector3(0.98, 0.09, 0.3)
+material = SubResource("wood")
+
+[sub_resource type="BoxMesh" id="b1"]
+size = Vector3(0.98, 0.09, 0.3)
+material = SubResource("wood")
+
+[sub_resource type="BoxMesh" id="b2"]
+size = Vector3(0.98, 0.09, 0.16)
+material = SubResource("wood")
+
+[sub_resource type="BoxMesh" id="b3"]
+size = Vector3(0.98, 0.09, 0.16)
+material = SubResource("wood")
+
+[sub_resource type="BoxMesh" id="b4"]
+size = Vector3(1.0, 0.1, 0.08)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="b5"]
+size = Vector3(1.0, 0.1, 0.08)
+material = SubResource("steel")
+
+[node name="CrossingBoards" type="Node3D"]
+
+[node name="Part0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 0, 0.045, -0.17)
+mesh = SubResource("b0")
+
+[node name="Part1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 0, 0.045, 0.17)
+mesh = SubResource("b1")
+
+[node name="Part2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 0, 0.045, -0.58)
+mesh = SubResource("b2")
+
+[node name="Part3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 0, 0.045, 0.58)
+mesh = SubResource("b3")
+
+[node name="Part4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 0, 0.06, -0.38)
+mesh = SubResource("b4")
+
+[node name="Part5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 0, 0.06, 0.38)
+mesh = SubResource("b5")

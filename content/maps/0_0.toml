@@ -26,11 +26,11 @@ rows = [
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "mmmmmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccccccccccmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccccccccccmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccccccccccmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccccccccccmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccccccccccmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmddcccccccccccccccccccccccccccccccccccmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmddcccccccccccccccccccccccccccccccccccmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmddcccccccccccccccccccccccccccccccccccmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmddcccccccccccccccccccccccccccccccccccmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmddcccccccccccccccccccccccccccccccccccmmmmm",
   "mmmmmmmmmmmmmmddddddddddddgggggggggggggggddddddddddddddddddmmmmm",
   "mmmmmmmmmmmmmmddddcccccdddgggggggggggggggddddddddddddddddddmmmmm",
   "mmmmmmmmmmmmmmddddcccccdddgggggggggggggggdddddddccccccdddddmmmmm",
@@ -1518,6 +1518,24 @@ y = 42
 rot = 2
 
 [[object]]
+key = "object.yard_lamp"
+x = 20
+y = 43
+rot = 0
+
+[[object]]
+key = "object.crossing_barrier"
+x = 21
+y = 43
+rot = 0
+
+[[object]]
+key = "object.crossbuck"
+x = 24
+y = 43
+rot = 0
+
+[[object]]
 key = "object.rail"
 x = 0
 y = 45
@@ -1650,13 +1668,13 @@ y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.crossing_boards"
 x = 22
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.crossing_boards"
 x = 23
 y = 45
 rot = 0
@@ -1902,6 +1920,18 @@ y = 45
 rot = 0
 
 [[object]]
+key = "object.crossing_barrier"
+x = 21
+y = 47
+rot = 0
+
+[[object]]
+key = "object.crossbuck"
+x = 24
+y = 47
+rot = 0
+
+[[object]]
 key = "object.yard_lamp"
 x = 23
 y = 48
@@ -1933,7 +1963,7 @@ rot = 0
 
 [[object]]
 key = "object.signal_box"
-x = 18
+x = 17
 y = 49
 rot = 0
 

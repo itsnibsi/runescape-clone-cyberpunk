@@ -120,6 +120,18 @@ script = ExtResource("ground")
 surface = "dirt"
 size = Vector2i(3, 21)
 
+[node name="CrossingSouth" type="Node3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -38)
+script = ExtResource("ground")
+surface = "dirt"
+size = Vector2i(2, 5)
+
+[node name="CrossingNorth" type="Node3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -48)
+script = ExtResource("ground")
+surface = "dirt"
+size = Vector2i(3, 1)
+
 [node name="Rails" type="Node3D" parent="."]
 
 [node name="Rail1" type="Node3D" parent="Rails"]
@@ -235,12 +247,12 @@ key = "object.rail"
 [node name="Rail23" type="Node3D" parent="Rails"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -45.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.crossing_boards"
 
 [node name="Rail24" type="Node3D" parent="Rails"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -45.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.crossing_boards"
 
 [node name="Rail25" type="Node3D" parent="Rails"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -45.5)
@@ -657,7 +669,7 @@ key = "object.crate"
 [node name="SignalBox" type="Node3D" parent="."]
 
 [node name="SignalBox1" type="Node3D" parent="SignalBox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -49.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -49.5)
 script = ExtResource("object")
 key = "object.signal_box"
 
@@ -3315,3 +3327,30 @@ key = "npc.hauler"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.5, 0, -39.5)
 script = ExtResource("npc")
 key = "npc.hauler"
+
+[node name="Crossing" type="Node3D" parent="."]
+
+[node name="CrossingBarrier1" type="Node3D" parent="Crossing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.crossing_barrier"
+
+[node name="CrossingBarrier2" type="Node3D" parent="Crossing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.crossing_barrier"
+
+[node name="Crossbuck3" type="Node3D" parent="Crossing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.crossbuck"
+
+[node name="Crossbuck4" type="Node3D" parent="Crossing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.crossbuck"
+
+[node name="YardLamp5" type="Node3D" parent="Crossing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.yard_lamp"

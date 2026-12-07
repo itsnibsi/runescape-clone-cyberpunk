@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 4
 npc = 8
-object = 22
+object = 25
 
 [item]
 raw_canal_fish = 1
@@ -27,6 +27,9 @@ chain_fence = 1
 cookfire = 17
 covered_car = 4
 crate = 5
+crossbuck = 22
+crossing_barrier = 23
+crossing_boards = 24
 dead_tree = 13
 grass_tuft = 6
 jerrycan = 7
