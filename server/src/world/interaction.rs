@@ -1,7 +1,7 @@
 //! Acting on things in the world: "walk up to it, then do it".
 //!
 //! An intent becomes an [`Order`] once it has been checked; the server then owns the walk and the pending [`Action`].
-//! The action fires on the first tick that *starts* with the player in reach (`shared::reach`).
+//! The action fires on the first tick with the player in reach (`shared::reach`) and no step still under way.
 
 use super::player::{Player, PlayerId};
 use super::scene::ObjectKey;
@@ -166,6 +166,10 @@ impl World {
     /// The answer to the player's pending action, if this tick settles it.
     fn resolve(&self, player: &Player) -> Option<ServerMessage> {
         let action = player.pending?;
+        // Nothing happens while the last step is still being walked.
+        if player.busy > 0 {
+            return None;
+        }
         let found = self.find(action.target)?;
         if in_reach(
             &self.collision,
@@ -236,7 +240,7 @@ mod tests {
     fn an_npc_in_range_is_announced_once_and_players_get_later_ids() {
         let mut w = TestWorld::with_scene(WorldConfig::default(), open_map(), mara_at(30, 34));
         let c = w.join();
-        let (entered, _) = views(&w.step_one(), c);
+        let (entered, _) = views(&w.beat(), c);
         assert_eq!(
             entered,
             vec![EntityState {
@@ -246,18 +250,18 @@ mod tests {
             }]
         );
         assert_eq!(w.world.player_for(c).unwrap().0, 2);
-        assert_eq!(views(&w.step(3), c), (vec![], vec![]));
+        assert_eq!(views(&w.beats(3), c), (vec![], vec![]));
     }
 
     #[test]
     fn an_npc_out_of_range_appears_on_approach_and_leaves_behind() {
         let mut w = TestWorld::with_scene(WorldConfig::default(), open_map(), mara_at(32, 55));
         let c = w.join();
-        assert_eq!(views(&w.step_one(), c).0, vec![]);
+        assert_eq!(views(&w.beat(), c).0, vec![]);
         w.walk(c, 32, 45, false);
-        assert_eq!(views(&w.step(14), c).0.len(), 1);
+        assert_eq!(views(&w.beats(14), c).0.len(), 1);
         w.walk(c, 32, 32, false);
-        assert_eq!(views(&w.step(14), c).1, vec![MARA]);
+        assert_eq!(views(&w.beats(14), c).1, vec![MARA]);
     }
 
     fn talk(entity: u32, run: bool) -> ClientMessage {
@@ -287,7 +291,7 @@ mod tests {
     fn beside_mara(x: i32, y: i32) -> (TestWorld, ConnId) {
         let mut w = TestWorld::with_scene(WorldConfig::default(), open_map(), mara_at(x, y));
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         (w, c)
     }
 
@@ -295,30 +299,30 @@ mod tests {
     fn switching_to_running_on_the_way_keeps_the_pending_action() {
         let (mut w, c) = beside_mara(40, 32);
         w.send(c, talk(MARA, false));
-        w.step(1);
+        w.beats(1);
         w.send(c, ClientMessage::SetRun { run: true });
-        w.step(1);
+        w.beats(1);
         assert_eq!(w.pos(c), t(35, 32));
-        assert_eq!(said(&w.step(4), c), answer());
+        assert_eq!(said(&w.beats(4), c), answer());
     }
 
     #[test]
-    fn talking_walks_over_and_answers_the_tick_after_arriving() {
+    fn talking_walks_over_and_answers_once_the_last_step_is_done() {
         let (mut w, c) = beside_mara(36, 32);
         w.send(c, talk(MARA, false));
         for x in 33..=35 {
-            assert_eq!(said(&w.step_one(), c), vec![]);
+            assert_eq!(said(&w.beat(), c), vec![]);
             assert_eq!(w.pos(c), t(x, 32));
         }
-        assert_eq!(said(&w.step_one(), c), answer());
-        assert_eq!(said(&w.step(3), c), vec![], "only once");
+        assert_eq!(said(&w.beat(), c), answer());
+        assert_eq!(said(&w.beats(3), c), vec![], "only once");
     }
 
     #[test]
     fn already_beside_the_target_answers_at_once_without_moving() {
         let (mut w, c) = beside_mara(33, 32);
         w.send(c, talk(MARA, false));
-        assert_eq!(said(&w.step_one(), c), answer());
+        assert_eq!(said(&w.beat(), c), answer());
         assert_eq!(w.pos(c), t(32, 32));
     }
 
@@ -327,10 +331,10 @@ mod tests {
         for (x, y) in [(33, 33), (32, 32)] {
             let (mut w, c) = beside_mara(x, y);
             w.send(c, talk(MARA, false));
-            assert_eq!(said(&w.step_one(), c), vec![]);
+            assert_eq!(said(&w.beat(), c), vec![]);
             let p = w.pos(c);
             assert_eq!((p.x - x).abs() + (p.y - y).abs(), 1, "{p:?}");
-            assert_eq!(said(&w.step_one(), c), answer());
+            assert_eq!(said(&w.beat(), c), answer());
         }
     }
 
@@ -338,9 +342,9 @@ mod tests {
     fn a_new_walk_drops_the_action() {
         let (mut w, c) = beside_mara(36, 32);
         w.send(c, talk(MARA, false));
-        w.step_one();
+        w.beat();
         w.walk(c, 32, 38, false);
-        assert_eq!(said(&w.step(12), c), vec![]);
+        assert_eq!(said(&w.beats(12), c), vec![]);
         assert_eq!(w.pos(c), t(32, 38));
     }
 
@@ -348,12 +352,12 @@ mod tests {
     fn choosing_an_action_while_running_elsewhere_redirects_at_once() {
         let (mut w, c) = beside_mara(36, 32);
         w.walk(c, 20, 32, true);
-        w.step_one();
+        w.beat();
         assert_eq!(w.pos(c), t(30, 32));
         w.send(c, talk(MARA, true));
-        w.step_one();
+        w.beat();
         assert_eq!(w.pos(c), t(32, 32));
-        assert_eq!(said(&w.step(4), c), answer());
+        assert_eq!(said(&w.beats(4), c), answer());
         assert_eq!(w.pos(c), t(35, 32));
     }
 
@@ -361,7 +365,7 @@ mod tests {
     fn nonsense_actions_are_ignored_and_leave_the_current_one_alone() {
         let (mut w, c) = beside_mara(36, 32);
         w.send(c, talk(MARA, false));
-        w.step_one();
+        w.beat();
         for bad in [
             talk(999, false),
             talk(w.world.player_for(c).unwrap().0, false),
@@ -380,14 +384,14 @@ mod tests {
         ] {
             w.send(c, bad);
         }
-        assert_eq!(said(&w.step(6), c), answer());
+        assert_eq!(said(&w.beats(6), c), answer());
     }
 
     #[test]
     fn an_npc_you_cannot_see_cannot_be_talked_to() {
         let (mut w, c) = beside_mara(32, 60);
         w.send(c, talk(MARA, false));
-        assert_eq!(said(&w.step(40), c), vec![]);
+        assert_eq!(said(&w.beats(40), c), vec![]);
         assert_eq!(w.pos(c), t(32, 32));
     }
 
@@ -399,10 +403,10 @@ mod tests {
         }
         let mut w = TestWorld::with_scene(WorldConfig::default(), map, mara_at(36, 32));
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         w.send(c, talk(MARA, false));
         assert_eq!(
-            said(&w.step(10), c),
+            said(&w.beats(10), c),
             vec![("I can't reach that.".into(), None)]
         );
         assert_ne!(w.pos(c), t(32, 32), "walked as near as possible");
@@ -441,7 +445,7 @@ mod tests {
         };
         let mut w = TestWorld::with_scene(WorldConfig::default(), map, scene);
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         w.send(
             c,
             ClientMessage::InteractObject {
@@ -453,7 +457,7 @@ mod tests {
             },
         );
         assert_eq!(
-            said(&w.step(5), c),
+            said(&w.beats(5), c),
             vec![("You have nothing to salvage with yet.".into(), None)]
         );
         assert_eq!(w.pos(c), t(35, 32));

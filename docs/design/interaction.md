@@ -20,14 +20,14 @@ Code: `server/src/world/interaction.rs`, `scene.rs`; reach rule in `shared::reac
   fixed public map data, and the client draws them from far off).
 - **In reach:** a tile touching a side of the footprint (not a corner) with no wall between; standing inside it only for
   things that do not block. NPCs never block.
-- The path goes to the closest in-reach tile. The action fires on the first tick that starts in reach: the tick after
-  arriving, or at once. With no way there, you walk as near as you can and are told "I can't reach that."
+- The path goes to the closest in-reach tile. The action fires once you are in reach with no step still under way:
+  as the last step ends, or on the next tick if you are already there. With no way there, you walk as near as you can and are told "I can't reach that."
 - A new walk or action replaces the pending one.
 - Replies are placeholders in `interaction.rs` until Luau dialogue (step 11) and skills (step 12).
 - Wall pieces cannot have options yet; `content-check` refuses them until doors exist.
 
 ## Run energy
 `R` switches between walking and running at once, including on the way somewhere; the destination and any pending action stay.
-Server-held, 0 to 10000 (hundredths of a percent), saved with the character. A tick covering two tiles costs 67; any
-other tick returns 45. At zero the run stops until asked for again, and the client switches its toggle off. Values are
+Server-held, 0 to 10000 (hundredths of a percent), saved with the character. A beat of running (two tiles) costs 67, taken per tile;
+every beat spent not running returns 45. At zero the run stops until asked for again, and the client switches its toggle off. Values are
 constants in `shared::constants`. Weight and Parkour do not affect it yet.

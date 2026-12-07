@@ -1,6 +1,6 @@
 # Fast server ticks
 
-Status: waiting for approval.
+Status: built 2026-12-07.
 
 ## Goal
 Input is acted on within about 100 ms, while walking, running, actions and energy keep today's speeds.
@@ -46,3 +46,10 @@ Built fresh on `main`, tests first. The experiment branch is deleted afterwards.
 - Six times as many ticks. A worst-case path search takes about 0.8 ms in release, well inside the budget at this
   scale; interest management is O(players squared) per tick and will need its chunk grid sooner (backlog).
 - The 8 messages per tick cap now allows six times the rate. Lower it to 4.
+
+## Outcome
+- Click to movement from standstill: 68 ms average, 110 ms worst (20 clicks).
+- Tick work, debug build, one player: 44 us median, 767 us worst over 273 ticks, no overruns. Worst-case path search
+  in release: about 1 ms median, 2 ms worst.
+- Beyond the plan: the per-connection outbound queue went from 64 to 256, so a stalled client is not dropped sooner now
+  that messages come more often. `pathfinding::advance` is gone. A lone running tile now costs energy.

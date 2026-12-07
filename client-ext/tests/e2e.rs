@@ -178,7 +178,7 @@ fn walk_to_produces_moved_events_ending_at_the_target() {
 }
 
 #[test]
-fn run_reports_two_tiles_per_event() {
+fn running_reports_each_tile_as_it_is_taken() {
     let server = TestServer::start();
     let mut c = Client::connect(server.addr());
     let id = c.welcomed();
@@ -194,7 +194,7 @@ fn run_reports_two_tiles_per_event() {
             _ => None,
         })
         .collect();
-    assert_eq!(per_event, vec![2, 2]);
+    assert_eq!(per_event, vec![1, 1, 1, 1]);
 }
 
 #[test]

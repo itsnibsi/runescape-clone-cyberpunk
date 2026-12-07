@@ -48,7 +48,7 @@ impl Default for NetConfig {
         Self {
             handshake_timeout: Duration::from_secs(5),
             write_timeout: Duration::from_secs(10),
-            outbound_capacity: 64,
+            outbound_capacity: 256,
             load_timeout: Duration::from_secs(10),
         }
     }
@@ -623,7 +623,7 @@ mod tests {
         .await;
 
         eventually("slow player dropped", || stack.handle.player_count() == 1).await;
-        // B still gets all 30 steps of its walk, one per tick.
+        // B still gets all 30 steps of its walk, one per beat.
         let mut steps = 0;
         while steps < 30 {
             match fast.recv().await {

@@ -10,6 +10,8 @@ pub mod interaction;
 pub mod interest;
 pub mod player;
 pub mod scene;
+#[cfg(test)]
+mod timing_tests;
 
 use crate::persist::SaveRequest;
 use crate::persist::snapshot::CharacterSnapshot;
@@ -18,14 +20,15 @@ use interest::{Change, visibility_change};
 use player::{ConnId, Player, PlayerId, PlayerProfile};
 use scene::{ObjectKey, Scene, SceneNpc, SceneObject};
 use shared::collision::{CollisionFlags, CollisionMap};
-use shared::constants::{RUN_DRAIN_PER_TICK, RUN_ENERGY_MAX, RUN_REGEN_PER_TICK};
+use shared::constants::{
+    RUN_DRAIN_PER_BEAT, RUN_ENERGY_MAX, RUN_REGEN_PER_BEAT, TICKS_PER_BEAT, step_ticks,
+};
 use shared::coords::TileCoord;
-use shared::pathfinding::advance;
 use shared::protocol::{ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// Default cap on client messages handled per player per tick; the rest are dropped.
-pub const DEFAULT_MAX_INTENTS_PER_TICK: usize = 8;
+pub const DEFAULT_MAX_INTENTS_PER_TICK: usize = 4;
 
 pub struct WorldConfig {
     pub spawn: TileCoord,
@@ -35,7 +38,7 @@ pub struct WorldConfig {
 }
 
 /// Autosave interval from CLAUDE.md §4 (60 s).
-pub const DEFAULT_AUTOSAVE_TICKS: u64 = 100;
+pub const DEFAULT_AUTOSAVE_TICKS: u64 = 100 * TICKS_PER_BEAT;
 
 impl Default for WorldConfig {
     fn default() -> Self {
@@ -105,6 +108,9 @@ impl World {
     pub fn tick(&mut self, inputs: Vec<WorldInput>) -> Vec<Outbound> {
         self.tick += 1;
         let mut out = Vec::new();
+        for player in self.players.values_mut() {
+            player.busy = player.busy.saturating_sub(1);
+        }
         self.stage_input(inputs, &mut out);
         self.stage_actions(&mut out);
         let moves = self.stage_movement();
@@ -191,6 +197,10 @@ impl World {
                 sent_energy: None,
                 known: BTreeSet::new(),
                 pending: None,
+                busy: 0,
+                ran: false,
+                half_paid: false,
+                rested: 0,
             },
         );
         self.by_conn.insert(conn, id);
@@ -204,31 +214,49 @@ impl World {
         });
     }
 
-    /// Stage 3: every player consumes 1 (walk) or 2 (run) tiles of its path, in player-id order. Covering two tiles
-    /// costs run energy; every other tick returns some. At zero the run stops until asked for again.
+    /// Stage 3, in player-id order: a player who has finished the last step takes the next tile of its path, which
+    /// takes a beat walking and half a beat running. A running tile costs run energy and every full beat spent not
+    /// running returns some. At zero the run stops until asked for again.
     fn stage_movement(&mut self) -> Vec<EntityMove> {
         let mut moves = Vec::new();
         for player in self.players.values_mut() {
-            let running = player.run && player.run_energy > 0;
-            let n = advance(player.path.make_contiguous(), running);
-            if n == 2 {
-                player.run_energy = player.run_energy.saturating_sub(RUN_DRAIN_PER_TICK);
-                if player.run_energy == 0 {
-                    player.run = false;
+            if player.busy == 0
+                && let Some(step) = player.path.pop_front()
+            {
+                let running = player.run && player.run_energy > 0;
+                player.busy = step_ticks(running);
+                player.ran = running;
+                player.pos = step;
+                if running {
+                    // The two tiles of a beat share its cost; the second takes the odd point.
+                    let half = RUN_DRAIN_PER_BEAT / 2;
+                    let cost = if player.half_paid {
+                        RUN_DRAIN_PER_BEAT - half
+                    } else {
+                        half
+                    };
+                    player.half_paid = !player.half_paid;
+                    player.run_energy = player.run_energy.saturating_sub(cost);
+                    if player.run_energy == 0 {
+                        player.run = false;
+                    }
                 }
+                moves.push(EntityMove {
+                    id: player.id.0,
+                    steps: vec![step],
+                    run: running,
+                });
+            }
+            if player.busy > 0 && player.ran {
+                player.rested = 0;
             } else {
-                player.run_energy = (player.run_energy + RUN_REGEN_PER_TICK).min(RUN_ENERGY_MAX);
+                player.rested += 1;
+                if player.rested == TICKS_PER_BEAT {
+                    player.rested = 0;
+                    player.run_energy =
+                        (player.run_energy + RUN_REGEN_PER_BEAT).min(RUN_ENERGY_MAX);
+                }
             }
-            if n == 0 {
-                continue;
-            }
-            let steps: Vec<TileCoord> = player.path.drain(..n).collect();
-            player.pos = *steps.last().expect("n > 0");
-            moves.push(EntityMove {
-                id: player.id.0,
-                steps,
-                run: running,
-            });
         }
         moves
     }
@@ -395,6 +423,10 @@ impl World {
             h.tile(p.pos);
             h.u64(p.run as u64);
             h.u64(u64::from(p.run_energy));
+            h.u64(p.busy);
+            h.u64(u64::from(p.ran));
+            h.u64(u64::from(p.half_paid));
+            h.u64(p.rested);
             match p.pending {
                 None => h.u64(0),
                 Some(action) => {
@@ -485,7 +517,7 @@ mod tests {
     fn join_sends_welcome_at_spawn() {
         let mut w = TestWorld::new();
         let c = w.join();
-        let out = w.step(1);
+        let out = w.beats(1);
         let welcome = ServerMessage::Welcome {
             player_id: 1,
             tick: 1,
@@ -497,53 +529,49 @@ mod tests {
     }
 
     #[test]
-    fn walk_moves_one_tile_per_tick() {
+    fn walk_moves_one_tile_per_beat() {
         let mut w = TestWorld::new();
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         w.walk(c, 41, 32, false);
         let mut last_tick = 0;
         for i in 1..=9 {
-            let out = w.step_one();
-            assert_eq!(w.pos(c), t(32 + i, 32), "after {i} ticks");
+            let out = w.beat();
+            assert_eq!(w.pos(c), t(32 + i, 32), "after {i} beats");
             let s = syncs(&out, c);
-            assert_eq!(s.len(), 1, "one sync per moving tick");
+            assert_eq!(s.len(), 1, "one sync per step");
             assert!(s[0].0 > last_tick, "tick numbers increase");
             last_tick = s[0].0;
             assert_eq!(s[0].1.len(), 1);
             assert_eq!(s[0].1[0].steps, vec![t(32 + i, 32)]);
             assert!(!s[0].1[0].run);
         }
-        assert!(syncs(&w.step(3), c).is_empty(), "no sync once idle");
+        assert!(syncs(&w.beats(3), c).is_empty(), "no sync once idle");
         assert_eq!(w.pos(c), t(41, 32));
     }
 
     #[test]
-    fn run_moves_two_tiles_per_tick() {
+    fn running_moves_a_tile_every_half_beat() {
         let mut w = TestWorld::new();
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         w.walk(c, 41, 32, true);
-        let mut lens = Vec::new();
-        for _ in 0..5 {
-            let out = w.step_one();
-            let s = syncs(&out, c);
-            assert_eq!(s.len(), 1);
+        for i in 1..=9 {
+            let s = syncs(&w.step(3), c);
+            assert_eq!(s.len(), 1, "after {i} half beats");
+            assert_eq!(s[0].1[0].steps, vec![t(32 + i, 32)]);
             assert!(s[0].1[0].run);
-            lens.push(s[0].1[0].steps.len());
         }
-        assert_eq!(lens, vec![2, 2, 2, 2, 1], "9 tiles in 5 ticks");
-        assert_eq!(w.pos(c), t(41, 32));
-        assert!(syncs(&w.step(1), c).is_empty());
+        assert!(syncs(&w.beats(1), c).is_empty());
     }
 
     #[test]
     fn intent_is_processed_the_tick_it_arrives() {
         let mut w = TestWorld::new();
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         w.walk(c, 40, 32, false);
-        w.step_one();
+        w.beat();
         assert_eq!(w.pos(c), t(33, 32));
     }
 
@@ -551,12 +579,12 @@ mod tests {
     fn new_walkto_replaces_path_mid_walk() {
         let mut w = TestWorld::new();
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         w.walk(c, 41, 32, false);
-        w.step(3);
+        w.beats(3);
         assert_eq!(w.pos(c), t(35, 32));
         w.walk(c, 35, 38, false);
-        w.step(6);
+        w.beats(6);
         assert_eq!(w.pos(c), t(35, 38));
     }
 
@@ -564,13 +592,13 @@ mod tests {
     fn last_walkto_wins_within_one_tick() {
         let mut w = TestWorld::new();
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         w.walk(c, 50, 32, false);
         w.walk(c, 32, 50, false);
         w.walk(c, 32, 40, false);
         w.step_one();
         assert_eq!(w.world.pathfinds_last_tick(), 1);
-        w.step(7);
+        w.beats(7);
         assert_eq!(w.pos(c), t(32, 40));
     }
 
@@ -578,28 +606,28 @@ mod tests {
     fn intents_over_cap_are_dropped() {
         let mut w = TestWorld::new();
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         for i in 0..100 {
-            w.walk(c, 32, 33 + i, false); // the 8th intent targets (32, 40)
+            w.walk(c, 32, 33 + i, false); // the 4th intent targets (32, 36)
         }
         w.step_one();
         assert_eq!(w.world.pathfinds_last_tick(), 1);
-        w.step(20);
-        assert_eq!(w.pos(c), t(32, 40));
+        w.beats(20);
+        assert_eq!(w.pos(c), t(32, 36));
     }
 
     #[test]
     fn cap_is_per_player() {
         let mut w = TestWorld::new();
         let (a, b) = (w.join(), w.join());
-        w.step(1);
+        w.beats(1);
         for i in 0..20 {
             w.walk(a, 32, 33 + i, false);
         }
         w.walk(b, 40, 32, false);
         w.step_one();
         assert_eq!(w.world.pathfinds_last_tick(), 2);
-        w.step(10);
+        w.beats(10);
         assert_eq!(w.pos(b), t(40, 32));
     }
 
@@ -611,10 +639,10 @@ mod tests {
         }
         let mut w = TestWorld::with_map(WorldConfig::default(), map);
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         w.walk(c, 38, 32, false);
         for _ in 0..12 {
-            w.step_one();
+            w.beat();
             let p = w.pos(c);
             assert!(
                 !(p.x == 35 && (30..=34).contains(&p.y)),
@@ -630,9 +658,9 @@ mod tests {
         map.add(t(38, 32), CollisionFlags::BLOCKED);
         let mut w = TestWorld::with_map(WorldConfig::default(), map);
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         w.walk(c, 38, 32, false);
-        w.step(10);
+        w.beats(10);
         assert_eq!(w.pos(c), t(37, 32));
     }
 
@@ -640,7 +668,7 @@ mod tests {
     fn walk_to_extreme_coordinates_does_not_panic() {
         let mut w = TestWorld::new();
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         for (x, y) in [
             (i32::MIN, i32::MIN),
             (i32::MAX, i32::MAX),
@@ -649,7 +677,7 @@ mod tests {
             (0, 0),
         ] {
             w.walk(c, x, y, true);
-            w.step(5);
+            w.beats(5);
             let p = w.pos(c);
             assert_eq!(p.plane, 0);
             assert!(
@@ -664,7 +692,7 @@ mod tests {
         let mut w = TestWorld::new();
         let ghost = ConnId(99);
         w.walk(ghost, 40, 32, false);
-        let out = w.step(2);
+        let out = w.beats(2);
         assert!(out.is_empty());
         assert_eq!(w.world.player_count(), 0);
     }
@@ -673,9 +701,9 @@ mod tests {
     fn non_walk_intents_are_ignored() {
         let mut w = TestWorld::new();
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         w.send(c, ClientMessage::Ping { nonce: 1 });
-        let out = w.step(1);
+        let out = w.beats(1);
         assert!(out.is_empty());
     }
 
@@ -684,7 +712,7 @@ mod tests {
         let mut w = TestWorld::new();
         let c = w.join();
         w.queued_join_again(c);
-        w.step(1);
+        w.beats(1);
         assert_eq!(w.world.player_count(), 1);
     }
 
@@ -692,9 +720,9 @@ mod tests {
     fn leave_removes_player_and_clears_path() {
         let mut w = TestWorld::new();
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         w.leave(c);
-        w.step(1);
+        w.beats(1);
         assert_eq!(w.world.player_count(), 0);
         assert_eq!(w.world.player_for(c), None);
     }
@@ -703,13 +731,13 @@ mod tests {
     fn leave_mid_path_then_more_ticks() {
         let mut w = TestWorld::new();
         let (a, b) = (w.join(), w.join());
-        w.step(1);
+        w.beats(1);
         w.walk(a, 45, 32, false);
         w.walk(b, 32, 45, false);
-        w.step(2);
+        w.beats(2);
         w.leave(a);
         w.walk(a, 33, 33, false); // arrives after the leave in the same tick
-        let out = w.step(5);
+        let out = w.beats(5);
         assert!(
             syncs(&out, a).is_empty(),
             "nothing is sent to a departed connection"
@@ -722,10 +750,10 @@ mod tests {
     fn players_walk_independently_and_see_each_others_moves() {
         let mut w = TestWorld::new();
         let (a, b) = (w.join(), w.join());
-        w.step(1);
+        w.beats(1);
         w.walk(a, 36, 32, false);
         w.walk(b, 32, 36, false);
-        let out = w.step_one();
+        let out = w.beat();
         for conn in [a, b] {
             let s = syncs(&out, conn);
             assert_eq!(
@@ -749,7 +777,7 @@ mod tests {
                     w.walk(c, x, y, rng.random_range(0..2) == 0);
                 }
             }
-            w.step_one();
+            w.beat();
         }
         w.digest()
     }
@@ -768,10 +796,10 @@ mod tests {
     fn digest_changes_as_the_world_changes() {
         let mut w = TestWorld::new();
         let c = w.join();
-        w.step(1);
+        w.beats(1);
         let before = w.digest();
         w.walk(c, 40, 32, false);
-        w.step(1);
+        w.beats(1);
         assert_ne!(before, w.digest());
     }
 
@@ -819,9 +847,9 @@ mod tests {
     fn join_next_to_existing_player_announces_both_ways_once() {
         let mut w = TestWorld::new();
         let a = w.join();
-        w.step(1);
+        w.beats(1);
         let b = w.join();
-        let out = w.step_one();
+        let out = w.beat();
         assert_eq!(
             visibility(&out, a),
             vec![(
@@ -849,7 +877,7 @@ mod tests {
             )]
         );
         assert!(
-            visibility(&w.step(5), a).is_empty(),
+            visibility(&w.beats(5), a).is_empty(),
             "announced once, not every tick"
         );
     }
@@ -858,10 +886,10 @@ mod tests {
     fn join_far_away_is_silent() {
         let mut w = TestWorld::new();
         let a = w.join();
-        w.step(1);
+        w.beats(1);
         w.tele(a, 100, 32); // 68 tiles from the spawn
         let b = w.join();
-        let out = w.step(3);
+        let out = w.beats(3);
         assert!(visibility(&out, a).is_empty());
         assert!(visibility(&out, b).is_empty());
     }
@@ -870,7 +898,7 @@ mod tests {
     fn nobody_is_told_about_themselves() {
         let mut w = TestWorld::new();
         let (a, b) = (w.join(), w.join());
-        let out = w.step(3);
+        let out = w.beats(3);
         assert_eq!(entered_ids(&visibility(&out, a)), vec![2]);
         assert_eq!(entered_ids(&visibility(&out, b)), vec![1]);
     }
@@ -879,9 +907,9 @@ mod tests {
     fn welcome_is_followed_by_visibility_with_players_already_in_range() {
         let mut w = TestWorld::new();
         let a = w.join();
-        w.step(1);
+        w.beats(1);
         let b = w.join();
-        let out = w.step_one();
+        let out = w.beat();
         assert_eq!(kinds(&out, b), "WV");
         assert_eq!(kinds(&out, a), "V");
     }
@@ -890,13 +918,13 @@ mod tests {
     fn sync_lists_only_visible_movers_plus_own_move() {
         let mut w = TestWorld::new();
         let (a, b, c) = (w.join(), w.join(), w.join());
-        w.step(1);
+        w.beats(1);
         w.tele(c, 100, 32);
-        w.step(1); // visibility settles: C is out of A's and B's view
+        w.beats(1); // visibility settles: C is out of A's and B's view
         w.walk(a, 36, 32, false);
         w.walk(b, 32, 36, false);
         w.walk(c, 100, 36, false);
-        let out = w.step_one();
+        let out = w.beat();
         let ids = |conn| -> Vec<u32> {
             syncs(&out, conn)
                 .into_iter()
@@ -912,14 +940,14 @@ mod tests {
     fn entering_entity_is_announced_at_its_post_move_position_without_a_move() {
         let mut w = TestWorld::new();
         let (a, b) = (w.join(), w.join());
-        w.step(1);
+        w.beats(1);
         w.tele(b, 50, 32); // 18 tiles east of A
-        w.step(1);
+        w.beats(1);
         w.walk(b, 40, 32, false);
-        let mut out = w.step(2); // B at 49 then 48: still out of range (17, 16)
+        let mut out = w.beats(2); // B at 49 then 48: still out of range (17, 16)
         assert!(visibility(&out, a).is_empty());
         assert!(syncs(&out, a).is_empty(), "B's moves are invisible to A");
-        out = w.step_one(); // B reaches 47: distance 15, enters
+        out = w.beat(); // B reaches 47: distance 15, enters
         assert_eq!(
             visibility(&out, a),
             vec![(
@@ -937,7 +965,7 @@ mod tests {
             syncs(&out, a).is_empty(),
             "the entering tick carries no move for B"
         );
-        out = w.step_one(); // B reaches 46
+        out = w.beat(); // B reaches 46
         let s = syncs(&out, a);
         assert_eq!(s.len(), 1);
         assert_eq!(s[0].1[0].steps, vec![t(46, 32)]);
@@ -948,11 +976,11 @@ mod tests {
     fn leaving_entity_gets_a_left_and_no_move() {
         let mut w = TestWorld::new();
         let (a, b) = (w.join(), w.join());
-        w.step(1);
+        w.beats(1);
         w.tele(b, 47, 32); // 15 tiles away: known
-        w.step(1);
+        w.beats(1);
         w.walk(b, 60, 32, false);
-        let out = w.step(2); // 48 (16: kept), 49 (17: leaves)
+        let out = w.beats(2); // 48 (16: kept), 49 (17: leaves)
         assert_eq!(left_ids(&visibility(&out, a)), vec![2]);
         let moves_for_b: usize = syncs(&out, a)
             .iter()
@@ -963,21 +991,21 @@ mod tests {
             moves_for_b, 1,
             "only the tick where B was still known carries its move (to 48)"
         );
-        assert!(syncs(&w.step(5), a).is_empty());
+        assert!(syncs(&w.beats(5), a).is_empty());
     }
 
     #[test]
     fn no_flapping_at_the_edge() {
         let mut w = TestWorld::new();
         let (a, b) = (w.join(), w.join());
-        w.step(1);
+        w.beats(1);
         w.tele(b, 100, 32); // start from "not known": B goes away first
-        w.step(1);
+        w.beats(1);
         w.tele(b, 47, 32); // 15 tiles: enters
-        let mut all = w.step_one();
+        let mut all = w.beat();
         for i in 0..20 {
             w.tele(b, if i % 2 == 0 { 48 } else { 47 }, 32); // distance 16, 15, 16, ...
-            all.extend(w.step_one());
+            all.extend(w.beat());
         }
         let v = visibility(&all, a);
         assert_eq!(entered_ids(&v), vec![2], "exactly one Entered");
@@ -988,27 +1016,27 @@ mod tests {
     fn leave_while_visible_sends_left_to_every_observer() {
         let mut w = TestWorld::new();
         let (a, b, c) = (w.join(), w.join(), w.join());
-        w.step(2);
+        w.beats(2);
         w.leave(b);
-        let out = w.step_one();
+        let out = w.beat();
         assert_eq!(left_ids(&visibility(&out, a)), vec![2]);
         assert_eq!(left_ids(&visibility(&out, c)), vec![2]);
         assert!(
             out.iter().all(|o| o.conn != b),
             "nothing goes to the departed connection"
         );
-        assert!(visibility(&w.step(5), a).is_empty(), "told once");
+        assert!(visibility(&w.beats(5), a).is_empty(), "told once");
     }
 
     #[test]
     fn leave_while_not_visible_sends_nothing() {
         let mut w = TestWorld::new();
         let (a, b, c) = (w.join(), w.join(), w.join());
-        w.step(1);
+        w.beats(1);
         w.tele(c, 100, 32);
-        w.step(2);
+        w.beats(2);
         w.leave(b);
-        let out = w.step_one();
+        let out = w.beat();
         assert_eq!(left_ids(&visibility(&out, a)), vec![2]);
         assert!(visibility(&out, c).is_empty());
     }
@@ -1020,16 +1048,16 @@ mod tests {
         let build = |known: bool| {
             let mut w = TestWorld::new();
             let (a, b) = (w.join(), w.join());
-            w.step(1);
+            w.beats(1);
             if known {
                 w.tele(b, 48, 32);
-                w.step(2);
+                w.beats(2);
             } else {
                 w.tele(a, 100, 32);
                 w.tele(b, 48, 32);
-                w.step(1);
+                w.beats(1);
                 w.tele(a, 32, 32);
-                w.step(1);
+                w.beats(1);
             }
             w
         };
@@ -1047,7 +1075,7 @@ mod tests {
     fn joining_player_appears_at_the_saved_position() {
         let mut w = TestWorld::new();
         let c = w.join_as("Mara Voss", t(45, 30));
-        let out = w.step_one();
+        let out = w.beat();
         assert_eq!(w.pos(c), t(45, 30));
         assert!(out.iter().any(|o| matches!(
             o.msg,
@@ -1061,7 +1089,7 @@ mod tests {
         let blocked = w.join_as("Blocked", t(40, 30)); // the demo fence
         let unloaded = w.join_as("Unloaded", t(100_000, 100_000));
         let other_plane = w.join_as("Roof", TileCoord::new(32, 32, 2)); // plane 2 is not loaded
-        w.step_one();
+        w.beat();
         for c in [blocked, unloaded, other_plane] {
             assert_eq!(w.pos(c), t(32, 32));
         }
@@ -1079,7 +1107,7 @@ mod tests {
         let mut w = TestWorld::with_map(cfg, map.collision);
         // Far outside any map, as a save from the old endless grid could be.
         let wanderer = w.join_as("Wanderer", t(-1000, -1000));
-        w.step_one();
+        w.beat();
         assert_eq!(w.pos(wanderer), map.spawn);
     }
 
@@ -1088,10 +1116,10 @@ mod tests {
         let mut w = TestWorld::new();
         let c = w.join_as("Bob Smith", t(32, 32));
         w.walk(c, 36, 32, false);
-        w.step(2);
+        w.beats(2);
         w.world.drain_saves();
         w.leave(c);
-        w.step_one();
+        w.beat();
         let saves = w.world.drain_saves();
         assert_eq!(saves.len(), 1);
         assert_eq!(saves[0].character_id, 1);
@@ -1103,11 +1131,11 @@ mod tests {
     fn leaving_in_the_same_tick_as_a_walk_saves_the_pre_walk_position() {
         let mut w = TestWorld::new();
         let c = w.join_as("Bob Smith", t(32, 32));
-        w.step_one();
+        w.beat();
         w.world.drain_saves();
         w.walk(c, 40, 32, true);
         w.leave(c);
-        w.step_one();
+        w.beat();
         let saves = w.world.drain_saves();
         assert_eq!(saves.len(), 1);
         assert_eq!(saves[0].snapshot.position, t(32, 32));
@@ -1120,7 +1148,7 @@ mod tests {
             .map(|i| w.join_as(&format!("Char {i}"), t(32, 32)))
             .collect();
         let mut counts: BTreeMap<i64, u32> = BTreeMap::new();
-        for _ in 0..300 {
+        for _ in 0..3 * DEFAULT_AUTOSAVE_TICKS {
             w.step_one();
             let saves = w.world.drain_saves();
             assert!(
@@ -1146,15 +1174,15 @@ mod tests {
         };
         let mut w = TestWorld::with_map(cfg, open_map());
         w.join();
-        w.step(500);
+        w.beats(500);
         assert!(w.world.drain_saves().is_empty());
 
         let mut w = TestWorld::new();
         let c = w.join();
         w.leave(c);
-        w.step(1);
+        w.beats(1);
         w.world.drain_saves();
-        w.step(300);
+        w.beats(300);
         assert!(
             w.world.drain_saves().is_empty(),
             "no autosaves for a player who left"
@@ -1166,7 +1194,7 @@ mod tests {
         let mut w = TestWorld::new();
         w.join();
         w.join();
-        w.step_one();
+        w.beat();
         let mut ids: Vec<i64> = w
             .world
             .saves_for_all()
@@ -1182,7 +1210,7 @@ mod tests {
         let build = |name: &str| {
             let mut w = TestWorld::new();
             w.join_as(name, t(32, 32));
-            w.step_one();
+            w.beat();
             w.digest()
         };
         assert_eq!(build("Alice"), build("Alice"));
@@ -1194,7 +1222,7 @@ mod tests {
         let mut w = TestWorld::new();
         let a = w.join_as("Alice", t(32, 32));
         w.join_as("Bob Smith", t(33, 32));
-        let out = w.step_one();
+        let out = w.beat();
         let v = visibility(&out, a);
         assert_eq!(
             v[0].0[0].kind,

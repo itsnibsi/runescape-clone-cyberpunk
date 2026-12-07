@@ -32,7 +32,7 @@ world": megacities, but also forests, ruins, farmland, coasts and wastes that ar
    small towns and side quests. Satire lives where it belongs (corporate PR, ads, bureaucracy). Never
    wall-to-wall jokes, never relentless misery.
 5. **Readable and tactile.** Every clickable thing has a clear silhouette, a hover cursor, a right-click menu and
-   an examine text. The tick rhythm should feel deliberate and satisfying, like RuneScape.
+   an examine text. The beat should feel deliberate and satisfying, like RuneScape, while input is answered at once.
 6. **MMO-ready from day one, single-player first.** The server is authoritative even when it runs on
    localhost for one player.
 
@@ -46,7 +46,7 @@ world": megacities, but also forests, ruins, farmland, coasts and wastes that ar
   item descriptions or lore.
 - **But don't over-avoid RuneScape.** Generic or functional terms and mechanics are fine where they fit
   naturally: *bank, inventory, quest, skill, level, XP, examine, run energy, drop table, ability bar,
-  adrenaline, 28 inventory slots, the 600 ms tick, the classic XP curve*. Rename only when a
+  adrenaline, 28 inventory slots, a 600 ms game beat, the classic XP curve*. Rename only when a
   setting-appropriate name is genuinely better. Don't shoehorn awkward synonyms.
 
 ---
@@ -75,13 +75,14 @@ the chosen versions in `docs/tech/versions.md`.
 ### Server rules
 - **Authoritative.** The client sends *intents* ("walk to tile", "use option 2 on NPC #1234", "activate ability
   slot 3"). The server validates everything. Never trust client positions, timings, item counts or damage.
-- **Tick loop.** Fixed **600 ms** game tick. Within a tick, processing runs in a fixed, documented order
+- **Tick loop.** Fixed **100 ms** server tick; game pacing is counted in **beats** of 6 ticks (600 ms). Each
+  character has its own timers, so what it asks for starts on the next tick (ADR 0010). Within a tick, processing runs in a fixed, documented order
   (`docs/tech/tick-order.md`): input queue → scripts and timers → movement → combat → NPC AI → world updates →
   persistence flush scheduling → outbound sync. Deterministic for a given input and RNG seed.
 - **RNG.** One seedable RNG per world (plus per-system streams if needed), so tests and replays are
   reproducible.
 - **Time is measured in ticks.** All gameplay durations (cooldowns, respawns, skilling delays, poison, buffs)
-  are integers of ticks, never wall-clock milliseconds.
+  are whole numbers of ticks, never wall-clock milliseconds. Content data states them in beats.
 - **Interest management.** Players receive updates only for entities in view range (RS-style ~15-tile radius,
   tunable). Build it now, even for single player.
 
@@ -106,7 +107,7 @@ the chosen versions in `docs/tech/versions.md`.
 - **Map squares and chunks.** 64×64-tile map squares made of 8×8 chunks for streaming and interest
   management.
 - **Collision flags per tile** (walls by direction, blocked, projectile-blocking, water and so on). Pathfinding
-  is BFS/A* on the tile grid with RS-style semantics: walking is 1 tile per tick, running 2 tiles per tick,
+  is BFS/A* on the tile grid with RS-style semantics: walking is 1 tile per beat, running 2 tiles per beat,
   and the route goes to the nearest reachable tile when the target is blocked.
 - **Areas are built by hand** in the Godot editor. A **map export tool** (an editor plugin plus a CLI) turns
   Godot scenes into server data: walkability and collision flags, object placements with IDs and rotations,
@@ -151,7 +152,7 @@ scripts **cannot** change authoritative state. They can only read synced vars an
 
 - Repository traits (`CharacterRepo`, `BankRepo`, `ExchangeRepo`, `AccountRepo`, …) with SQLite and Postgres
   implementations. Use `sqlx` migrations.
-- Save on logout, on an interval (e.g. every 100 ticks per player, staggered), and **immediately** for
+- Save on logout, on an interval (e.g. every 100 beats (a minute) per player, staggered), and **immediately** for
   economically important events (Exchange trades, player trades).
 - **Item movements are transactional.** A trade or Exchange fill either fully happens or doesn't.
 - Keep an **audit log** of item creation, destruction and transfer (source, reason, tick). This is useful for
@@ -208,7 +209,7 @@ Keep the dependency web explicit in `docs/design/skills.md`: for each skill, lis
 which other skills it supplies.
 
 ### 5.3 Combat (RS3-style ability combat)
-- **600 ms tick base.** Global cooldown of **3 ticks** between abilities. Auto-attacks fire between abilities on
+- **600 ms beat base.** Global cooldown of **3 beats** between abilities. Auto-attacks fire between abilities on
   the weapon's attack speed.
 - **Ability bars:** multiple bars, drag-and-drop from the ability book, with keybinds.
 - **Adrenaline** 0–100%: **basic** abilities build it, **threshold** abilities spend some, and **ultimates** need
@@ -217,7 +218,7 @@ which other skills it supplies.
 - Accuracy vs. armor rating → hit chance; damage within a range; crits; bleeds, stuns, binds, DoTs; boss
   mechanics.
 - **Firmware** protection programs (Prayer analogue) drain implant charge.
-- Food and stims heal or buff with tick delays. Eating costs a tick of attack timing (RS-like).
+- Food and stims heal or buff with beat delays. Eating costs a beat of attack timing (RS-like).
 - **Death:** respawn at the nearest clinic. Dropped items sit in a time-limited **recovery cache** at the death
   location (gravestone-like). There is no full-loot PvP in M1.
 - **NPC AI:** data-driven aggression, aggro range, leash, retreat, attack styles, and special-attack scripts.
@@ -389,7 +390,7 @@ river or canal, and the edge of a forest. Definition of done:
       _Done (steps 3-5): launches, starts the local server, logs in by character name (login screen), characters are created on first login._
 - [ ] Point-and-click movement with pathfinding, walk and run, camera controls, minimap.
       _Done so far: all but the minimap (run energy included)._
-- [ ] Right-click menus, examine, cursor and hover feedback, the 600 ms tick feel with smooth interpolation.
+- [ ] Right-click menus, examine, cursor and hover feedback, the 600 ms beat with immediate response and smooth interpolation.
       _Done (step 8): right-click menus, examine, hover highlight and cursors, tick interpolation._
 - [ ] RS3-style movable, lockable windows: inventory, equipment (gear + implant tabs), skills, quest
       journal, ability book, 1 ability bar, chat/game messages, minimap and orbs, with saved layout.
@@ -401,7 +402,7 @@ river or canal, and the edge of a forest. Definition of done:
 - [ ] **One quest** (5–8 steps) using dialogue, choices, items, a small fight and a skill check, all in Luau.
 - [ ] Ground items, XP drops, level-up messages.
 - [ ] Persistence to SQLite: logging out and back in restores everything.
-      _Done so far: position and run energy (save on leave, every 100 ticks, on shutdown; survives restart and kill). Inventory, skills and vars join as they are built._
+      _Done so far: position and run energy (save on leave, every minute, on shutdown; survives restart and kill). Inventory, skills and vars join as they are built._
 - [ ] Dev tools (below). Builds on Windows, Linux and macOS.
 
 **The Exchange, multiplayer, crews, Construction, Netrunning and the other regions are after the slice.**
@@ -434,7 +435,7 @@ Park ideas in `docs/backlog.md`.
    `docs/tech/decisions/NNNN-<title>.md` (a lightweight ADR), and tell the user in one line.
 6. **Verify, don't assume.** Run the build, tests and `content-check` before saying something works. For
    Godot, launch the project headless or run the relevant scene where possible.
-7. **Performance budget.** Server tick work must stay far under 600 ms (aim for < 50 ms at slice scale).
+7. **Performance budget.** Server tick work must stay far under 100 ms (aim for < 50 ms at slice scale).
    Client targets 60 fps on mid-range hardware. Measure, don't guess.
 
 ### First session

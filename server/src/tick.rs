@@ -390,9 +390,9 @@ mod tests {
             b.classify(MS(50) + Duration::from_micros(1)),
             BudgetStatus::OverSoft
         );
-        assert_eq!(b.classify(MS(600)), BudgetStatus::OverSoft);
+        assert_eq!(b.classify(MS(100)), BudgetStatus::OverSoft);
         assert_eq!(
-            b.classify(MS(600) + Duration::from_micros(1)),
+            b.classify(MS(100) + Duration::from_micros(1)),
             BudgetStatus::OverHard
         );
     }

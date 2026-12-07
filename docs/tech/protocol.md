@@ -24,6 +24,8 @@ close.
 intent. The server drops a connection whose outbound queue is full or whose write stalls for 10 s.
 
 ## Version history
+- 6: server ticks are 100 ms instead of 600 ms (`tick` fields count them), and each `EntityMove` carries the single tile
+  just started, glided over 600 ms walking or 300 ms running.
 - 5: client adds `SetRun { run }`: walk or run from the next movement step, keeping the current path and pending action.
   Appended, but the version moved so that an out-of-date server is refused at the handshake.
 - 4: `EntityState` has `kind` (`Player { name }` or `Npc { npc }`, the content id) instead of `name`; NPCs and players
@@ -42,7 +44,7 @@ intent. The server drops a connection whose outbound queue is full or whose writ
 ## Messages (skeleton)
 Client: `Hello`, `Ping { nonce }`, `WalkTo { x, y, run }`. Server: `HelloReply`, `Pong { nonce }`,
 `Disconnect { reason }`, `Welcome { player_id, tick, position }` (once, after an accepted hello), `Sync { tick, moves }`
-(per-tick movement delta; `EntityMove { id, steps, run }` lists the 1 or 2 tiles stepped, last = new position; only sent
+(per-tick movement delta; `EntityMove { id, steps, run }` lists the tiles stepped, last = new position (one since protocol 6); only sent
 when something moved). `Visibility { tick, entered: [EntityState { id, position }], left: [id] }` lists entities that entered or left the
 recipient's view (radius `INTEREST_RADIUS` = 15 tiles, dropped beyond 17); it precedes the tick's `Sync` and is only sent when
 non-empty. `Sync` is per recipient: it carries only movers the recipient sees, plus its own move. `Welcome`, `Sync` and

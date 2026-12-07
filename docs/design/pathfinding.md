@@ -12,7 +12,7 @@ Code: `shared/src/{coords,collision,pathfinding}.rs`.
 - **Unreachable target:** the path leads to the explored tile with the smallest squared distance to the target;
   ties go to the shorter path, then the earlier-discovered tile. `reached = false`. Another plane gives an empty
   path.
-- **Speed:** walk = 1 tile/tick, run = 2 (`advance`). Run energy is in `interaction.md`; weight is not modelled yet.
+- **Speed:** walk = 1 tile per beat (600 ms), run = 2 (`constants::step_ticks`). Run energy is in `interaction.md`; weight is not modelled yet.
 - **Limits:** entities are 1x1; no entity-vs-entity blocking, doors or dynamic collision, line of sight.
 - **Performance** (`cargo run --release -p shared --example path_bench`, 1000 iterations each, median per search):
 
@@ -27,5 +27,5 @@ Code: `shared/src/{coords,collision,pathfinding}.rs`.
   map square) into a `FlagWindow`; the BFS then never touches the hash map. A cache inside `CollisionMap::get` was
   rejected: `get(&self)` would need interior mutability and the map would stop being `Sync`. What remains is the BFS
   itself (about 16k tiles, mostly diagonal-rule lookups). The server runs at most one search per player per tick, so
-  roughly 60 worst-case searches fit the 50 ms soft tick budget; fine for the slice. Revisit (smaller window for
+  roughly 60 worst-case searches fit the 50 ms soft budget of a 100 ms tick; fine for the slice. Revisit (smaller window for
   short targets, early exit, jump-point search) before concurrent players reach the tens.

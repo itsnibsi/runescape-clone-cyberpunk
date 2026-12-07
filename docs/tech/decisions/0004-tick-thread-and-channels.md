@@ -9,7 +9,7 @@ Status: accepted (2026-12-06)
 - **In:** one bounded `tokio::sync::mpsc` (`NetEvent`, 4096) shared by all connection tasks. Reader tasks `await` the
   send, so backpressure lands on the one noisy socket. The tick thread drains it with `try_recv` (at most 8192 events
   per tick); that list is the tick's input queue.
-- **Out:** one bounded queue per connection (64). The tick thread sends with `try_send`; a full or closed queue drops
+- **Out:** one bounded queue per connection (256; 64 before ADR 0010 made ticks six times as frequent). The tick thread sends with `try_send`; a full or closed queue drops
   that connection. Only the tick thread holds the strong `Sender` (the reader answers `Ping` through a weak handle), so
   dropping it makes the writer task drain, shut the socket down and end.
 - A single write that stalls for 10 s also closes the connection (`NetConfig::write_timeout`).

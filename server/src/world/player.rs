@@ -54,4 +54,11 @@ pub struct Player {
     pub known: BTreeSet<u32>,
     /// What to do once in reach; any new order replaces it.
     pub pending: Option<Action>,
+    /// Ticks until the step under way is finished, and whether it is a running one.
+    pub busy: u64,
+    pub ran: bool,
+    /// The first of a beat's two running tiles has been paid for.
+    pub half_paid: bool,
+    /// Ticks rested towards the next beat of returned energy.
+    pub rested: u64,
 }

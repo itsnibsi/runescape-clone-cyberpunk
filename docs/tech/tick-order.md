@@ -1,18 +1,19 @@
 # Tick order
 
-Code: `server/src/world/mod.rs` (`World::tick`). One tick = 600 ms (`shared::constants::TICK_MS`). Everything inside a
+Code: `server/src/world/mod.rs` (`World::tick`). One tick = 100 ms (`shared::constants::TICK_MS`); a **beat** is 6 ticks (`TICKS_PER_BEAT`,
+ADR 0010). Everything inside a
 tick is deterministic for a given input list and world state: players are processed in `PlayerId` order, containers
 are ordered (`BTreeMap`), and there is no wall clock and no RNG in the world yet.
 
 | # | Stage | Status | Notes |
 |---|---|---|---|
-| 1 | Input queue | **implemented** | Drained `Join(conn, profile)` / `Intent` / `Leave` in arrival order. At most 8 messages per connection are handled per tick (`max_intents_per_player_per_tick`); the rest are dropped. Walks and actions are checked, the latest valid one per player is kept, and one pathfind per player runs after the queue. The target plane always comes from the server |
-| 2 | Scripts and timers | **partly implemented** | Pending actions (`World::stage_actions`): a player who starts the tick in reach of their target gets its answer; one with no path left is told it cannot be reached. Luau handlers, timers and queued script resumes are planned |
-| 3 | Movement | **implemented** | Each player consumes 1 tile (walk) or 2 (run) of its path; the first step happens in the same tick the intent arrived. Run energy drains or returns here |
+| 1 | Input queue | **implemented** | Drained `Join(conn, profile)` / `Intent` / `Leave` in arrival order. At most 4 messages per connection are handled per tick (`max_intents_per_player_per_tick`); the rest are dropped. Walks and actions are checked, the latest valid one per player is kept, and one pathfind per player runs after the queue. The target plane always comes from the server |
+| 2 | Scripts and timers | **partly implemented** | Pending actions (`World::stage_actions`): a player in reach of their target, with no step still under way, gets its answer; one with no path left is told it cannot be reached. Luau handlers, timers and queued script resumes are planned |
+| 3 | Movement | **implemented** | A player whose last step is finished takes the next tile of its path: 6 ticks walking, 3 running (`step_ticks`). A character at rest starts on the tick its intent arrived; one mid-step finishes first. Run energy drains or returns here |
 | 4 | Combat | planned | |
 | 5 | NPC AI | planned | |
 | 6 | World updates | **partly implemented** | Visibility: each player's `known` set is updated from positions after movement (see below). Respawns, ground-item timers and object changes are planned |
-| 7 | Persistence flush scheduling | **implemented** | `World::stage_autosave` queues one save per player every `autosave_ticks` (100) ticks, offset by connection id so saves spread out; leaves queue a save too. The world only collects `SaveRequest`s (`drain_saves`); the tick runner hands them to the persistence actor with a non-blocking `try_save`, so the tick never waits on the database |
+| 7 | Persistence flush scheduling | **implemented** | `World::stage_autosave` queues one save per player every `autosave_ticks` (600) ticks, offset by connection id so saves spread out; leaves queue a save too. The world only collects `SaveRequest`s (`drain_saves`); the tick runner hands them to the persistence actor with a non-blocking `try_save`, so the tick never waits on the database |
 | 8 | Outbound sync | **implemented** | Per recipient, in player-id order: `Visibility` (if anything entered or left), then `Sync` with the visible moves, then `RunEnergy` if it changed. NPCs go through the same interest rule. Stages 6 and 8 run in one pass (`World::stage_views`) |
 
 `World::tick(inputs) -> Vec<Outbound>` is pure and synchronous. The tick thread (`server/src/tick.rs`, `TickRunner`; sockets in `server/src/net.rs`, see ADR 0004) owns
@@ -26,7 +27,7 @@ the world and paces it:
 - After the tick it routes `Outbound`s with `try_send`. A full or closed per-connection queue drops that connection
   (removing the sender closes the writer task, which closes the socket); the world gets a `Leave` next tick.
 - Timing: every tick logs `drain_us`, `world_us`, `route_us`, `total_us` and the player count at `debug`; `warn` over
-  the soft budget (50 ms), `error` over the hard one (600 ms).
+  the soft budget (50 ms), `error` over the hard one (100 ms).
 - Shutdown (`TickHandle::shutdown`, or dropping the handle) stops after the current tick; every live connection gets
   `Disconnect { ServerShutdown }`.
 

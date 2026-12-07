@@ -5,7 +5,7 @@ use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::scene::Scene;
 use crate::world::{Outbound, World, WorldConfig, WorldInput};
 use shared::collision::CollisionMap;
-use shared::constants::RUN_ENERGY_MAX;
+use shared::constants::{RUN_ENERGY_MAX, TICKS_PER_BEAT};
 use shared::coords::TileCoord;
 use shared::protocol::ClientMessage;
 
@@ -95,6 +95,15 @@ impl TestWorld {
     /// Run `n` ticks; queued inputs go into the first. Returns all outbound messages in order.
     pub fn step(&mut self, n: u32) -> Vec<Outbound> {
         (0..n).flat_map(|_| self.step_one()).collect()
+    }
+
+    /// Run one beat of ticks: the time a walked tile takes.
+    pub fn beat(&mut self) -> Vec<Outbound> {
+        self.beats(1)
+    }
+
+    pub fn beats(&mut self, n: u32) -> Vec<Outbound> {
+        self.step(n * TICKS_PER_BEAT as u32)
     }
 
     /// Teleport an existing player (takes effect immediately, before the next tick).

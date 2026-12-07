@@ -1,6 +1,6 @@
 //! BFS pathfinding with RS semantics.
 //!
-//! Walking is 1 tile per tick and running 2. When the target cannot be reached, the path leads to the explored
+//! Walking is 1 tile per beat and running 2 (`constants::step_ticks`). When the target cannot be reached, the path leads to the explored
 //! tile nearest to it. Entities are 1x1 for now.
 
 use crate::collision::CollisionMap;
@@ -129,11 +129,6 @@ const NEIGHBOUR_ORDER: [Direction; 8] = [
 fn dist2(a: TileCoord, b: TileCoord) -> i128 {
     let (dx, dy) = (a.x as i128 - b.x as i128, a.y as i128 - b.y as i128);
     dx * dx + dy * dy
-}
-
-/// How many tiles of `path` are consumed this tick: 1 walking, 2 running, never more than remain.
-pub fn advance(path: &[TileCoord], run: bool) -> usize {
-    path.len().min(if run { 2 } else { 1 })
 }
 
 #[cfg(test)]
@@ -293,34 +288,6 @@ mod tests {
         let r = find_path(&m, t(10, 10), t(500, 10));
         assert!(!r.reached);
         assert_eq!(*r.steps.last().unwrap(), t(10 + SEARCH_SIZE / 2 - 1, 10));
-    }
-
-    #[test]
-    fn advance_walk_and_run() {
-        let path: Vec<_> = (1..=3).map(|x| t(10 + x, 10)).collect();
-        assert_eq!(advance(&path, false), 1);
-        assert_eq!(advance(&path, true), 2);
-        assert_eq!(advance(&path[..1], true), 1);
-        assert_eq!(advance(&[], true), 0);
-        assert_eq!(advance(&[], false), 0);
-    }
-
-    fn ticks_to_finish(path: &[TileCoord], run: bool) -> u32 {
-        let (mut rest, mut ticks) = (path, 0);
-        while !rest.is_empty() {
-            rest = &rest[advance(rest, run)..];
-            ticks += 1;
-        }
-        ticks
-    }
-
-    #[test]
-    fn nine_tiles_take_nine_ticks_walking_and_five_running() {
-        let m = open_map();
-        let r = find_path(&m, t(10, 10), t(19, 10));
-        assert_eq!(r.steps.len(), 9);
-        assert_eq!(ticks_to_finish(&r.steps, false), 9);
-        assert_eq!(ticks_to_finish(&r.steps, true), 5);
     }
 
     #[test]

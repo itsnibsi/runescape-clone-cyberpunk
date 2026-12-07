@@ -455,7 +455,7 @@ fn autosave_bounds_loss_when_the_process_is_killed() {
         let mut c = Client::connect(addr).await;
         let (id, _) = c.enter("Bob Smith").await;
         c.walk_to(id, 35, 32).await;
-        // A few autosave intervals (3 ticks = 1.8 s each), then the process dies without any chance to save.
+        // A few autosave intervals (3 ticks = 0.3 s each), then the process dies without any chance to save.
         tokio::time::sleep(Duration::from_millis(4500)).await;
     });
     child.kill().expect("kill -9 equivalent");

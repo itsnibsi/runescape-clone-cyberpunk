@@ -1,7 +1,17 @@
 //! World and tick constants shared by server and client.
 
-/// Game tick length in milliseconds.
-pub const TICK_MS: u64 = 600;
+/// Server tick length in milliseconds: how soon input is acted on.
+pub const TICK_MS: u64 = 100;
+/// Server ticks in a beat, the unit game pacing is written in.
+pub const TICKS_PER_BEAT: u64 = 6;
+/// Ticks one tile of movement takes.
+pub const fn step_ticks(run: bool) -> u64 {
+    if run {
+        TICKS_PER_BEAT / 2
+    } else {
+        TICKS_PER_BEAT
+    }
+}
 /// One tile is 1.0 Godot unit (1 m); a ~1.8 m humanoid occupies one tile footprint.
 pub const TILE_SIZE: f32 = 1.0;
 /// Height planes per region.
@@ -18,10 +28,10 @@ pub const INTEREST_RADIUS: i32 = 15;
 pub const INTEREST_HYSTERESIS: i32 = 1;
 /// Full run energy. It is stored in hundredths of a percent.
 pub const RUN_ENERGY_MAX: u16 = 10_000;
-/// Cost of a tick spent running two tiles: about 150 ticks from full.
-pub const RUN_DRAIN_PER_TICK: u16 = 67;
-/// Returned by every other tick, walking included.
-pub const RUN_REGEN_PER_TICK: u16 = 45;
+/// Cost of a beat spent running, split over its two tiles: about 150 beats from full.
+pub const RUN_DRAIN_PER_BEAT: u16 = 67;
+/// Returned by every beat spent not running, walking included.
+pub const RUN_REGEN_PER_BEAT: u16 = 45;
 /// Inventory size.
 pub const INVENTORY_SLOTS: usize = 28;
 
@@ -36,8 +46,10 @@ mod tests {
     }
 
     #[test]
-    fn tick_is_600ms() {
-        assert_eq!(TICK_MS, 600);
+    fn ticks_are_100ms_and_beats_600ms() {
+        assert_eq!(TICK_MS, 100);
+        assert_eq!(TICK_MS * TICKS_PER_BEAT, 600);
+        assert_eq!((step_ticks(false), step_ticks(true)), (6, 3));
     }
 
     #[test]

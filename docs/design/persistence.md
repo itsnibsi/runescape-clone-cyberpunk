@@ -20,7 +20,7 @@ How characters are stored and when. Decisions and reasons: `docs/tech/decisions/
 | Trigger | Where |
 |---|---|
 | Player leaves (logout, disconnect, dropped connection) | `World` stage 1 |
-| Every 100 ticks per player (`(tick + conn id) % 100 == 0`, so players spread out) | `World::stage_autosave`, stage 7 |
+| Every 600 ticks (a minute) per player, offset by connection id so players spread out | `World::stage_autosave`, stage 7 |
 | Server shutdown, for everyone still in the world | tick runner, then the actor drains |
 Economically important events (trades, Exchange) will save immediately when they exist.
 After a `kill -9` a character is at most one autosave interval (60 s) behind.

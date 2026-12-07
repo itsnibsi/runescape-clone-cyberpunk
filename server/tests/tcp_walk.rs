@@ -299,7 +299,7 @@ async fn walk_over_tcp() {
 }
 
 #[tokio::test]
-async fn run_over_tcp_reports_two_tiles_per_tick() {
+async fn running_over_tcp_reports_each_tile() {
     let server = start(fast_config()).await;
     let mut c = Client::connect(server.addr).await;
     let (id, _) = c.join().await;
@@ -312,7 +312,7 @@ async fn run_over_tcp_reports_two_tiles_per_tick() {
     let syncs = c.collect_steps(id, 4).await;
     assert_eq!(
         syncs.iter().map(|s| s.1.len()).collect::<Vec<_>>(),
-        vec![2, 2]
+        vec![1, 1, 1, 1]
     );
     server.stop().await;
 }

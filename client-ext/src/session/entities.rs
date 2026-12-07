@@ -3,21 +3,19 @@
 //! Pure data and math: no Godot types, no IO. Time is passed in as `Instant`s so tests can drive it.
 //!
 //! Positions are tile indices as `f32` (the renderer adds 0.5 to centre on the tile). The server position is
-//! authoritative; this only decides how the entity *glides* there. A tick's steps are played over the 600 ms after
-//! the message arrives (one tick of display delay), early ticks queue behind the current motion, late ones start on
+//! authoritative; this only decides how the entity *glides* there. A step is played from when its message arrives, over
+//! 600 ms walking or 300 ms running; early steps queue behind the current motion, late ones start on
 //! arrival, and a backlog beyond [`MAX_BACKLOG`] fast-forwards. An entity never moves backwards and never past its last
 //! server position.
 
 use super::ClientEvent;
-use shared::constants::TICK_MS;
+use shared::constants::{TICK_MS, TICKS_PER_BEAT, step_ticks};
 use shared::coords::TileCoord;
 use std::collections::{BTreeMap, VecDeque};
 use std::time::{Duration, Instant};
 
-/// Server tick length.
-pub const TICK: Duration = Duration::from_millis(TICK_MS);
 /// Most animation time an entity may have queued; more fast-forwards to the newest steps.
-pub const MAX_BACKLOG: Duration = Duration::from_millis(2 * TICK_MS);
+pub const MAX_BACKLOG: Duration = Duration::from_millis(2 * TICKS_PER_BEAT * TICK_MS);
 
 struct Seg {
     to: (f32, f32),
@@ -70,7 +68,7 @@ impl Entity {
         }
     }
 
-    fn queue_steps(&mut self, steps: &[TileCoord], tick: u64, now: Instant) {
+    fn queue_steps(&mut self, steps: &[TileCoord], run: bool, tick: u64, now: Instant) {
         if steps.is_empty() {
             return;
         }
@@ -78,7 +76,7 @@ impl Entity {
         if self.segs.is_empty() {
             self.start = now;
         }
-        let dur = TICK / steps.len() as u32;
+        let dur = Duration::from_millis(step_ticks(run) * TICK_MS);
         for &s in steps {
             self.segs.push_back(Seg { to: xy(s), dur });
         }
@@ -158,7 +156,7 @@ impl EntityTable {
                     if let Some(e) = self.entities.get_mut(&m.id)
                         && *tick > e.last_tick
                     {
-                        e.queue_steps(&m.steps, *tick, now);
+                        e.queue_steps(&m.steps, m.run, *tick, now);
                     }
                 }
             }
@@ -214,6 +212,23 @@ mod tests {
             },
             t0,
         );
+    }
+
+    #[test]
+    fn a_single_running_tile_glides_in_half_a_beat() {
+        let t0 = Instant::now();
+        let mut table = EntityTable::new();
+        table.apply(
+            &ClientEvent::Welcome {
+                player_id: 1,
+                tick: 1,
+                position: TileCoord::new(32, 32, 0),
+            },
+            t0,
+        );
+        moved(&mut table, 2, 1, &[TileCoord::new(33, 32, 0)], true, t0);
+        assert_eq!(table.position_at(1, t0 + MS(150)), Some((32.5, 32.0)));
+        assert_eq!(table.position_at(1, t0 + MS(300)), Some((33.0, 32.0)));
     }
 
     fn moved(
