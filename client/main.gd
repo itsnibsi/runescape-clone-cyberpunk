@@ -18,6 +18,9 @@ func _ready() -> void:
 		if arg.begins_with("--screenshot="):
 			_run_smoke("res://scripts/dev_screenshot.gd", args)
 			return
+	if "--quit-after-ui-smoke" in args:
+		_run_smoke("res://scripts/ui_smoke.gd", args)
+		return
 	if "--quit-after-login-smoke" in args:
 		_run_smoke("res://scripts/login_smoke.gd", args)
 		return

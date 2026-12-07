@@ -97,3 +97,7 @@ jobs:
         run: |
           "$GODOT_BIN" --headless --path client -- --quit-after-login-smoke 2>&1 | tee login-smoke.log
           grep -q "LOGIN_OK" login-smoke.log
+      - name: Window layout and window manager smoke test
+        run: |
+          "$GODOT_BIN" --headless --path client -- --quit-after-ui-smoke 2>&1 | tee ui-smoke.log
+          grep -q "UI_OK" ui-smoke.log
