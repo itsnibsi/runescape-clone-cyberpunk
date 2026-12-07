@@ -325,6 +325,11 @@ impl Session {
         self.send(&ClientMessage::Withdraw { slot, item, amount });
     }
 
+    /// Put on `item` straight from a bank slot.
+    pub fn bank_equip(&mut self, slot: u8, item: u32) {
+        self.send(&ClientMessage::BankEquip { slot, item });
+    }
+
     /// Move a banked item.
     pub fn bank_move(&mut self, from: u8, to: u8, item: u32) {
         self.send(&ClientMessage::BankMove { from, to, item });

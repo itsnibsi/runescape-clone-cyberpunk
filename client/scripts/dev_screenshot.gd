@@ -6,6 +6,7 @@ extends Node
 ## `--edit` shows the interface being edited, `--esc` the `Esc` screen. `--chat` has both players talk and leaves
 ## a long line typed in the box. `--items` fills part of the inventory and drops a few things.
 ## `--gear` puts on one of everything wearable and shows the Equipment window.
+## `--bank` (with `--at=` beside the ticket window) banks a few things and shows the bank on its equipment tab.
 ## With `--menu` or `--hover` it opens Mara's right-click menu, or hovers them, instead of clicking.
 
 func run(args: PackedStringArray) -> void:
@@ -89,6 +90,22 @@ func run(args: PackedStringArray) -> void:
 			conn.equip(slot)
 			await get_tree().create_timer(0.2).timeout
 		world.windows.toggle("equipment")
+	if "--bank" in args:
+		for name: String in ["hard_hat", "bin_lid", "scrap_steel 6", "scrip 400", "copper_wire 12", "work_gloves"]:
+			conn.say("::item " + name)
+			await get_tree().create_timer(0.35).timeout
+		for id: int in world.npcs:
+			if world.npcs[id].name == "Odile":
+				conn.interact_npc(id, 0, false)
+		var give_up := Time.get_ticks_msec() + 20000
+		while Time.get_ticks_msec() < give_up and not world.bank.visible:
+			await get_tree().process_frame
+		for slot in 9:
+			conn.deposit(slot, 1)
+			await get_tree().create_timer(0.15).timeout
+		conn.equip(world.bank.carried.items.keys().max())
+		world.bank.show_tab(1)
+		await get_tree().create_timer(0.5).timeout
 	if "--run" in args:
 		world.toggle_run()
 	for a in args:

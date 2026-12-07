@@ -110,6 +110,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (bare is String and bare.is_empty()):
 		return _fail(str(bare))
 
+	var broke: Variant = await _banking(world, conn)
+	if not (broke is String and broke.is_empty()):
+		return _fail(str(broke))
+
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
 	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Two"):
@@ -1138,6 +1142,183 @@ func _dressing(world: Node3D, conn: Node) -> Variant:
 	peer.shutdown()
 	if not await _until(func() -> bool: return world.views.size() - world.npcs.size() == 1):
 		return "the onlooker did not leave"
+	return ""
+
+## The bank: open it at Odile's, move things both ways by clicks, menu, buttons and a typed amount, and close it.
+func _banking(world: Node3D, conn: Node) -> Variant:
+	var bank: Control = world.bank
+	var bag: Control = world.slot_panels.inventory
+	await _walk_to(world, conn, Vector2i(25, 29))
+	var odile := -1
+	for id: int in world.npcs:
+		if world.npcs[id].name == "Odile":
+			odile = id
+	if odile < 0:
+		return "Odile is nowhere to be seen"
+	if absf(angle_difference(world.views[odile].rotation.y, PI / 2.0)) > 0.01:
+		return "Odile does not face the counter"
+	if bank.visible:
+		return "the bank is open before anyone asked"
+	await _pause()
+	conn.say("::item scrap_steel 3")
+	var count_of := func(panel: Control, label: String) -> int:
+		var total := 0
+		for slot: int in panel.items:
+			if panel.info(slot).name == label:
+				total += panel.items[slot].count
+		return total
+	var slot_of := func(panel: Control, label: String) -> int:
+		for slot: int in panel.items:
+			if panel.info(slot).name == label:
+				return slot
+		return -1
+	if not await _until(func() -> bool: return count_of.call(bag, "Scrap steel") >= 3):
+		return "no scrap to bank"
+	var scrap: int = count_of.call(bag, "Scrap steel")
+
+	await _pause()
+	conn.interact_npc(odile, 0, false)
+	if not await _until(func() -> bool: return bank.visible):
+		return "Odile did not open the bank"
+	for i in 3:
+		await get_tree().process_frame
+	if bank.grid.columns() != 8 or bank.carried.columns() != 4:
+		return "the bank is %d across and its inventory %d" % [bank.grid.columns(), bank.carried.columns()]
+	if bank.carried.items != bag.items or bank.gear.items != world.slot_panels.equipment.items:
+		return "the bank shows different things from the windows"
+	var worn: int = bank.gear.items.size()
+	if worn == 0:
+		return "nothing is worn to test with"
+	for id: String in ["inventory", "equipment"]:
+		if world.veils[id].notice() != "Closed while banking":
+			return "the %s window is not shaded" % id
+	if not bank.carried.is_visible_in_tree() or bank.gear.is_visible_in_tree():
+		return "the bank does not start on its inventory tab"
+
+	# A left click moves the chosen amount, which starts at 1.
+	var at: Vector2 = bank.carried.slot_rect(slot_of.call(bank.carried, "Scrap steel")).get_center()
+	world.hover_at(at)
+	if world.hover_text() != "Deposit 1 Scrap steel":
+		return "over carried scrap it says '%s'" % world.hover_text()
+	_press(world, at, MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return count_of.call(bank.grid, "Scrap steel") == 1):
+		return "left click did not bank one: %s" % [bank.grid.items]
+	_press(world, bank.amount_button(5).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	await _pause()
+	_press(world, bank.carried.slot_rect(slot_of.call(bank.carried, "Scrap steel")).get_center(), MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return count_of.call(bank.grid, "Scrap steel") == scrap):
+		return "with 5 chosen the rest did not go: %s" % [bank.grid.items]
+
+	# The menu offers the other amounts, and a typed one.
+	_press(world, bank.grid.slot_rect(0).get_center(), MOUSE_BUTTON_RIGHT)
+	var texts: Array = world.menu.entry_texts()
+	var wanted := ["Withdraw 5", "Withdraw 1", "Withdraw 10", "Withdraw All", "Withdraw X…", "Examine"]
+	wanted = wanted.map(func(verb: String) -> String: return verb + " Scrap steel") + ["Cancel"]
+	if texts != wanted:
+		return "a banked item's menu is %s" % [texts]
+	world.menu.choose(4)
+	await get_tree().process_frame
+	if not bank.typing():
+		return "Withdraw X asked for nothing"
+	var yaw: float = world.rig.yaw
+	_type(world, "2")
+	_key(world, KEY_ENTER)
+	if not await _until(func() -> bool: return count_of.call(bank.carried, "Scrap steel") == 2):
+		return "typing 2 withdrew %d" % count_of.call(bank.carried, "Scrap steel")
+	if bank.typing() or world.chat.active() or world.rig.yaw != yaw:
+		return "typing an amount did more than that"
+
+	# Scrolling over the grid does not zoom the camera.
+	var distance: float = world.rig.distance
+	_press(world, bank.grid.get_global_rect().get_center(), MOUSE_BUTTON_WHEEL_DOWN)
+	_press(world, bank.get_global_rect().position + Vector2(4.0, 4.0), MOUSE_BUTTON_WHEEL_DOWN)
+	await get_tree().process_frame
+	if world.rig.distance != distance:
+		return "scrolling the bank zoomed the camera"
+	bank.grid.scroll_vertical = 0
+
+	# The ordinary inventory is out of use meanwhile.
+	var before: Dictionary = bag.items.duplicate()
+	var beside: Vector2 = bag.slot_rect(slot_of.call(bag, "Scrap steel")).get_center()
+	if not bank.get_global_rect().has_point(beside):
+		_press(world, beside, MOUSE_BUTTON_LEFT)
+		_press(world, beside, MOUSE_BUTTON_RIGHT)
+		await _pause()
+		if bag.items != before or world.menu.visible or not world.using.is_empty():
+			return "the ordinary inventory still answered"
+
+	_press(world, bank.deposit_worn.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return bank.gear.items.is_empty()):
+		return "Deposit worn left %s" % [bank.gear.items]
+	await _pause()
+	_press(world, bank.deposit_inventory.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return bank.carried.items.is_empty()):
+		return "Deposit inventory left %s" % [bank.carried.items]
+
+	# On the equipment tab a click puts banked gear on; other things still come out.
+	await _pause()
+	_press(world, bank.tab_button(1).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	for i in 3:
+		await get_tree().process_frame
+	var hat: Vector2 = bank.grid.slot_rect(slot_of.call(bank.grid, "Hard hat")).get_center()
+	world.hover_at(hat)
+	if world.hover_text() != "Wear Hard hat":
+		return "on the equipment tab the banked hat says '%s'" % world.hover_text()
+	world.hover_at(bank.grid.slot_rect(slot_of.call(bank.grid, "Scrap steel")).get_center())
+	if world.hover_text() != "Withdraw 5 Scrap steel":
+		return "on the equipment tab banked scrap says '%s'" % world.hover_text()
+	_press(world, hat, MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return bank.gear.items.has(0)):
+		return "the hat did not go on from the bank"
+	await _pause()
+	_press(world, bank.gear.slot_rect(0).get_center(), MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return bank.gear.items.is_empty()):
+		return "clicking the worn hat did not bank it"
+	_press(world, bank.tab_button(0).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	_press(world, bank.grid.slot_rect(slot_of.call(bank.grid, "Hard hat")).get_center(), MOUSE_BUTTON_RIGHT)
+	texts = world.menu.entry_texts()
+	if texts[0] != "Withdraw 5 Hard hat" or not texts.has("Wear Hard hat"):
+		return "on the inventory tab the banked hat offers %s" % [texts]
+	world.menu.close()
+
+	# Dragging in the bank swaps.
+	await _pause()
+	var first: int = bank.grid.items[0].item
+	var second: int = bank.grid.items[1].item
+	_drag(world, bank.grid.slot_rect(0).get_center(), bank.grid.slot_rect(1).get_center())
+	await _pause()
+	if bank.grid.items[0].item != second or bank.grid.items[1].item != first:
+		return "dragging did not swap: %s" % [bank.grid.items]
+
+	_key(world, KEY_ESCAPE)
+	await _pause()
+	if bank.visible or world.settings.visible:
+		return "Esc did not just close the bank"
+	conn.interact_npc(odile, 0, false)
+	if not await _until(func() -> bool: return bank.visible):
+		return "the bank did not open again"
+	_press(world, bank.close_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if bank.visible:
+		return "the cross did not close it"
+	await _pause()
+	conn.interact_npc(odile, 0, false)
+	if not await _until(func() -> bool: return bank.visible):
+		return "the bank did not open a third time"
+
+	# It fits the smallest game window.
+	get_tree().root.size = Vector2i(1024, 640)
+	for i in 3:
+		await get_tree().process_frame
+	var screen := Rect2(Vector2.ZERO, world.get_viewport().get_visible_rect().size)
+	if not screen.encloses(bank.get_global_rect()):
+		return "at 1024 x 640 the bank is at %s" % [bank.get_global_rect()]
+	get_tree().root.size = Vector2i(1280, 720)
+
+	await _walk_to(world, conn, Vector2i(26, 29))
+	if bank.visible:
+		return "walking off left the bank open"
+	if world.veils.inventory.notice() != "":
+		return "the shade stayed after the bank closed"
 	return ""
 
 func _walk_to(world: Node3D, conn: Node, tile: Vector2i) -> void:

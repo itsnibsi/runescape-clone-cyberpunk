@@ -445,6 +445,10 @@ mod tests {
                 vec![19, 1, 2, 7],
             ),
             (ClientMessage::BankClose, vec![20]),
+            (
+                ClientMessage::BankEquip { slot: 4, item: 7 },
+                vec![21, 4, 7],
+            ),
         ] {
             assert_eq!(encode(&msg).unwrap(), bytes);
             assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), msg);

@@ -1,10 +1,10 @@
-# Items, inventory, equipment and ground items
+# Items, inventory, equipment, bank and ground items
 
-Plans: `docs/plans/2026-12-07-items-inventory.md`, `2026-12-08-equipment.md`. Bank and shop come next.
+Plans: `docs/plans/2026-12-07-items-inventory.md`, `2026-12-08-equipment.md`, `2026-12-08-bank.md`. The shop comes next.
 
 Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `client/scripts/ui/inventory_panel.gd`,
 `client/scripts/ground_items.gd`, `server/src/world/equipment.rs`, `shared::equipment`,
-`client/scripts/ui/equipment_panel.gd`.
+`client/scripts/ui/equipment_panel.gd`, `server/src/world/bank.rs`, `client/scripts/ui/bank_panel.gd`.
 
 ## Inventory
 - 28 slots. Slots are fixed; only the items in them are dragged. Onto an empty slot it moves, onto an item they swap.
@@ -27,6 +27,21 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
 - Head, main hand, off hand and back show on the character, to others too (`docs/design/characters.md`).
 - Equipping and unequipping save the character at once, with `equip` and `unequip` audit lines.
 - The Implants tab is empty until implants exist.
+
+## Bank
+- Opened by **Bank** at Odile, the ticket window or the lockboxes. Walking or acting elsewhere closes it, as do `Esc`
+  and the cross.
+- A fixed panel in the middle of the screen: 240 slots, 8 across, on the left; on the right the inventory or the gear,
+  by tab. The ordinary Inventory and Equipment windows are dimmed ("Closed while banking") and ignore clicks meanwhile.
+- On the Equipment tab a left click on banked gear puts it on, and what was worn there goes to the bank; other things
+  still withdraw. Right click offers both on either tab.
+- Everything stacks there. It has no gaps: when a stack runs out the rest move up. Dragging onto an item swaps; onto
+  empty space puts it last.
+- The bottom row picks what a left click moves (1, 5, 10, All); right click offers those and a typed amount. Of things
+  that do not stack, an amount takes that many starting from the one clicked.
+- Worn gear is banked by clicking it. Buttons bank everything carried or worn.
+- With too little room, as many as fit move and you are told. Banked things weigh nothing.
+- Every deposit and withdrawal saves at once with a `bank_deposit` or `bank_withdraw` audit line.
 
 ## On the ground
 - Drop puts the whole stack on your tile. It is yours alone for 1 minute, anyone's for 2 more, then gone.
@@ -55,4 +70,4 @@ After adding one:
 the game does for its own local server.
 
 ## Not yet
-Using items on things, eating, noted items, bonuses and requirements, two-handed and stacking gear, trading.
+Bank tabs, search and placeholders, using items on things, eating, noted items, bonuses and requirements, two-handed and stacking gear, trading.

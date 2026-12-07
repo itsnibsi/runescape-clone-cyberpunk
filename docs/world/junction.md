@@ -30,7 +30,8 @@ The starting area, levels 1 to about 20. Salvaging, Fabrication, Fishing, Cookin
 | Platform | Stacked, tarped, unsold cargo beside an empty track | The first thing you understand |
 | Signal box | Tall, lit, visible from anywhere in town | Finding your way; the quest later |
 | Square | Scales and Mara's count | Where people meet; player start |
-| Shop and bank | Open-fronted stalls with awnings | Step 10 |
+| Shop | Open-fronted stall with an awning | Step 10 |
+| Bank | The old ticket office: a barred window repainted DEPOSITS, lockboxes beside it, a staff door behind | Banking |
 | Clinic | Open-fronted shed with a lamp | Respawn (step 13) |
 | Salvage yard | The old test yard's role: heaps and wrecks | Salvaging; a workbench for Fabrication |
 | Canal | Dirty water with a few fishing spots | Fishing; a cookfire nearby |
@@ -42,6 +43,7 @@ The starting area, levels 1 to about 20. Salvaging, Fabrication, Fishing, Cookin
 | Mara | Dockhand, keeps the count | Stands at the scales | Totals |
 | Ostrik | Stationmaster, still updates the timetable | Paces the platform | The train being merely late |
 | Bel | Shopkeeper, deciding whether to keep taking scrip | Stays at the stall | Prices |
+| Odile | Bank clerk: a receipt for everything, a guarantee for nothing | Stays at the window | Receipts |
 | The watcher | Insists they saw a light up the line | Circles the foot of the signal box | The light |
 | Two haulers | Carry loads from yard to platform | A set route | Their backs, their pay |
 | Medic | Runs the clinic | Stays near it | What they are out of |

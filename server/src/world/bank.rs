@@ -6,7 +6,7 @@ use super::player::{Player, PlayerId};
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
 use shared::equipment::GearSlot;
-use shared::inventory::{Container, INVENTORY_SLOTS};
+use shared::inventory::{Container, INVENTORY_SLOTS, ItemStack};
 use shared::protocol::{ClientMessage, ServerMessage};
 
 const BANK_FULL: &str = "Your bank is full.";
@@ -67,8 +67,8 @@ impl World {
             return;
         }
         let gear = GearSlot::ALL.len();
-        // `(item, change to what is carried or worn)`.
-        let mut changes: Vec<(u32, i64)> = Vec::new();
+        // `(item, change to what is carried or worn, reason)`.
+        let mut changes: Vec<(u32, i64, &'static str)> = Vec::new();
         let mut problem = None;
         match *msg {
             ClientMessage::Deposit { slot, amount } => {
@@ -80,7 +80,7 @@ impl World {
                     &mut player.bank,
                 );
                 if let Some((item, moved, full)) = put {
-                    changes.push((item, -i64::from(moved)));
+                    changes.push((item, -i64::from(moved), "bank_deposit"));
                     problem = full.then_some(BANK_FULL);
                 }
             }
@@ -102,7 +102,7 @@ impl World {
                     // No more than this slot holds, so nothing else is taken along.
                     let put = put_away(from, size, slot, stack.count, &mut player.bank);
                     if let Some((item, moved, full)) = put {
-                        changes.push((item, -i64::from(moved)));
+                        changes.push((item, -i64::from(moved), "bank_deposit"));
                         if full {
                             problem = Some(BANK_FULL);
                         }
@@ -121,7 +121,36 @@ impl World {
                 if fits > 0 && player.inventory.add(item, fits, stackable) {
                     player.bank.remove(slot, fits);
                     player.bank.compact();
-                    changes.push((item, i64::from(fits)));
+                    changes.push((item, i64::from(fits), "bank_withdraw"));
+                }
+            }
+            ClientMessage::BankEquip { slot, item } => {
+                let slot = usize::from(slot);
+                if player.bank.get(slot).is_none_or(|s| s.item != item) {
+                    return;
+                }
+                let Some(gear) = self.item_info.get(&item).and_then(|i| i.wear) else {
+                    return;
+                };
+                // Worked out on a copy, so that with no room for what comes off nothing changes at all.
+                let mut bank = player.bank.clone();
+                bank.remove(slot, 1);
+                let old = player.worn.get(gear.index());
+                if let Some(old) = old
+                    && !bank.add(old.item, old.count, true)
+                {
+                    problem = Some(BANK_FULL);
+                } else {
+                    bank.compact();
+                    player.bank = bank;
+                    player.worn.take(gear.index());
+                    player.worn.put(gear.index(), ItemStack { item, count: 1 });
+                    changes.push((item, 1, "bank_withdraw"));
+                    changes.push((item, -1, "equip"));
+                    if let Some(old) = old {
+                        changes.push((old.item, i64::from(old.count), "unequip"));
+                        changes.push((old.item, -i64::from(old.count), "bank_deposit"));
+                    }
                 }
             }
             ClientMessage::BankMove { from, to, item } => {
@@ -145,12 +174,12 @@ impl World {
                 },
             });
         }
-        changes.retain(|&(_, count)| count != 0);
+        changes.retain(|&(_, count, _)| count != 0);
         self.banked(id, &changes);
     }
 
     /// Save `id` now, if anything went in or out.
-    fn banked(&mut self, id: PlayerId, changes: &[(u32, i64)]) {
+    fn banked(&mut self, id: PlayerId, changes: &[(u32, i64, &'static str)]) {
         let Some(player) = self.players.get_mut(&id) else {
             return;
         };
@@ -163,16 +192,12 @@ impl World {
         let mut save = save_of(player);
         let (tick, character) = (self.tick, player.character_id);
         save.audit
-            .extend(changes.iter().map(|&(item, count)| AuditEntry {
+            .extend(changes.iter().map(|&(item, count, reason)| AuditEntry {
                 tick,
                 character_id: Some(character),
                 item,
                 count,
-                reason: if count < 0 {
-                    "bank_deposit"
-                } else {
-                    "bank_withdraw"
-                },
+                reason,
             }));
         self.saves.push(save);
     }

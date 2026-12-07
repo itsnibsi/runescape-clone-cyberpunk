@@ -252,6 +252,18 @@ impl GameConnection {
         }
     }
 
+    /// Put on item `item` straight from a bank slot.
+    #[func]
+    fn bank_equip(&mut self, slot: i64, item: i64) {
+        let (Ok(slot), Ok(item)) = (u8::try_from(slot), u32::try_from(item)) else {
+            godot_warn!("GameConnection.bank_equip: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.bank_equip(slot, item);
+        }
+    }
+
     /// Move the banked item `item` from one slot to another.
     #[func]
     fn bank_move(&mut self, from: i64, to: i64, item: i64) {

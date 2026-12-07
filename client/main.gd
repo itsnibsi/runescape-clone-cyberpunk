@@ -5,6 +5,8 @@ const WorldView := preload("res://scripts/world_view.gd")
 
 ## Smoke modes must never hang a CI job: if one is still running after this long, fail loudly.
 const SMOKE_WATCHDOG_S := 60.0
+## The world smoke plays through every system, which takes about a minute by itself.
+const WORLD_WATCHDOG_S := 150.0
 
 ## Below this the interface no longer fits.
 const MIN_WINDOW := Vector2i(1024, 640)
@@ -16,7 +18,7 @@ func _ready() -> void:
 		_run_smoke("res://scripts/net_smoke.gd", args)
 		return
 	if "--quit-after-world-smoke" in args:
-		_run_smoke("res://scripts/world_smoke.gd", args)
+		_run_smoke("res://scripts/world_smoke.gd", args, WORLD_WATCHDOG_S)
 		return
 	for arg in args:
 		if arg.begins_with("--screenshot="):
@@ -56,9 +58,9 @@ func _enter_world(character_name: String) -> void:
 		_show_login(message))
 	add_child(world)
 
-func _run_smoke(script_path: String, args: PackedStringArray) -> void:
-	get_tree().create_timer(SMOKE_WATCHDOG_S).timeout.connect(func() -> void:
-		print("SMOKE_FAIL:watchdog after %ss" % SMOKE_WATCHDOG_S)
+func _run_smoke(script_path: String, args: PackedStringArray, seconds := SMOKE_WATCHDOG_S) -> void:
+	get_tree().create_timer(seconds).timeout.connect(func() -> void:
+		print("SMOKE_FAIL:watchdog after %ss" % seconds)
 		get_tree().quit(1))
 	var script: Script = load(script_path)
 	if script == null:

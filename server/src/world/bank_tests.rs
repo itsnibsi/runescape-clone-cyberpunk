@@ -14,6 +14,7 @@ const SCRAP: u32 = 11;
 const SCRIP: u32 = 12;
 const HAT: u32 = 14;
 const WRENCH: u32 = 13;
+const CAP: u32 = 17;
 /// The booth's counter, which is also what is clicked to bank.
 const WINDOW: u32 = 90;
 const CLERK: u32 = 1;
@@ -64,6 +65,7 @@ fn world() -> TestWorld {
             (SCRAP, item("scrap_steel", false, None)),
             (SCRIP, item("scrip", true, None)),
             (HAT, item("hard_hat", false, Some(GearSlot::Head))),
+            (CAP, item("cap", false, Some(GearSlot::Head))),
             (WRENCH, item("pipe_wrench", false, Some(GearSlot::MainHand))),
         ]
         .into(),
@@ -432,4 +434,83 @@ fn every_deposit_and_withdrawal_saves_at_once_with_its_audit_line() {
     w.step(1);
     let left = w.world.drain_saves();
     assert_eq!(list(left[0].snapshot.bank.clone()), [(0, SCRIP, 2)]);
+}
+
+fn bank_equip(w: &mut TestWorld, c: ConnId, slot: u8, item: u32) -> Vec<Outbound> {
+    send(w, c, ClientMessage::BankEquip { slot, item })
+}
+
+const HEAD: u8 = 0;
+
+#[test]
+fn gear_goes_on_straight_from_the_bank() {
+    let mut w = world();
+    let c = w.join_banking(t(33, 32), &[(0, HAT, 2)]);
+    w.step(1);
+    open(&mut w, c);
+    w.world.drain_saves();
+    let out = bank_equip(&mut w, c, 0, HAT);
+    assert_eq!(worn(&w, c), [(HEAD, HAT, 1)]);
+    assert_eq!(banked(&w, c), [(0, HAT, 1)]);
+    assert_eq!(carried(&w, c), []);
+    assert_eq!(heard(&out), ["changed"]);
+    let saves = w.world.drain_saves();
+    let lines: Vec<(u32, i64, &str)> = saves[0]
+        .audit
+        .iter()
+        .map(|a| (a.item, a.count, a.reason))
+        .collect();
+    assert_eq!(lines, [(HAT, 1, "bank_withdraw"), (HAT, -1, "equip")]);
+}
+
+#[test]
+fn what_was_worn_goes_to_the_bank_even_a_full_one() {
+    let mut w = world();
+    let mut bank: Vec<(u8, u32, u32)> = (0..BANK_SLOTS)
+        .map(|i| (i as u8, 1000 + i as u32, 1))
+        .collect();
+    bank[0] = (0, HAT, 1);
+    let c = w.join_banking(t(33, 32), &bank);
+    w.step(1);
+    give(&mut w, c, "cap");
+    send(&mut w, c, ClientMessage::Equip { slot: 0 });
+    open(&mut w, c);
+    bank_equip(&mut w, c, 0, HAT);
+    assert_eq!(worn(&w, c), [(HEAD, HAT, 1)]);
+    assert_eq!(banked(&w, c)[0], (0, CAP, 1), "into the place it left");
+    assert_eq!(banked(&w, c).len(), BANK_SLOTS);
+}
+
+#[test]
+fn with_no_room_for_what_was_worn_nothing_changes() {
+    let mut w = world();
+    let mut bank: Vec<(u8, u32, u32)> = (0..BANK_SLOTS)
+        .map(|i| (i as u8, 1000 + i as u32, 1))
+        .collect();
+    bank[0] = (0, HAT, 2); // taking one leaves the slot in use
+    let c = w.join_banking(t(33, 32), &bank);
+    w.step(1);
+    give(&mut w, c, "cap");
+    send(&mut w, c, ClientMessage::Equip { slot: 0 });
+    open(&mut w, c);
+    let out = bank_equip(&mut w, c, 0, HAT);
+    assert_eq!(told(&out), ["Your bank is full."]);
+    assert_eq!(worn(&w, c), [(HEAD, CAP, 1)]);
+    assert_eq!(banked(&w, c)[0], (0, HAT, 2));
+}
+
+#[test]
+fn only_gear_seen_in_an_open_bank_can_be_put_on_from_it() {
+    let mut w = world();
+    let c = w.join_banking(t(33, 32), &[(0, SCRAP, 1), (1, HAT, 1)]);
+    w.step(1);
+    bank_equip(&mut w, c, 1, HAT); // not open
+    open(&mut w, c);
+    w.world.drain_saves();
+    bank_equip(&mut w, c, 0, SCRAP); // not wearable
+    bank_equip(&mut w, c, 0, HAT); // stale
+    bank_equip(&mut w, c, 200, HAT);
+    assert_eq!(worn(&w, c), []);
+    assert_eq!(banked(&w, c), [(0, SCRAP, 1), (1, HAT, 1)]);
+    assert!(w.world.drain_saves().is_empty());
 }

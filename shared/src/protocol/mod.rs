@@ -120,6 +120,11 @@ pub enum ClientMessage {
     },
     /// The client has closed the bank.
     BankClose,
+    /// Intent: put on one of what is in a bank slot; what was worn there goes to the bank. `item` as in `Withdraw`.
+    BankEquip {
+        slot: u8,
+        item: u32,
+    },
 }
 
 /// What an item is used on.

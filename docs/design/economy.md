@@ -16,7 +16,8 @@ The yard spawns are test supplies. Revisit them, the free Scrip above all, when 
 |---|---|
 | A dropped item timing out | `despawn` |
 
-`drop` and `pickup` only move an item between hands and ground, `equip` and `unequip` between the inventory and the body.
+`drop` and `pickup` only move an item between hands and ground, `equip` and `unequip` between the inventory and the body,
+`bank_deposit` and `bank_withdraw` between the character and the bank.
 
 ## Currency
 **Scrip** is an ordinary stackable item: it takes a slot and can be dropped, and lost.

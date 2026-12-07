@@ -48,3 +48,4 @@
 - Rethink how window tabs look and work: the user finds the tabbing a bit off (said after equipment added a third tab
   beside Inventory and Skills, with Gear and Implants tabs inside it).
 - Real cursor pictures, changing with what a click would do (CLAUDE.md pillar 5); the code-drawn badges were removed.
+- Bank: tabs (left out of the first version on the user's call), search, placeholders, noted items, gear presets.

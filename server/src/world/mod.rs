@@ -245,6 +245,7 @@ impl World {
                             | ClientMessage::Withdraw { .. }
                             | ClientMessage::BankMove { .. }
                             | ClientMessage::BankClose
+                            | ClientMessage::BankEquip { .. }
                     ) {
                         self.bank_intent(id, &msg, out);
                     } else if let ClientMessage::UseItem {

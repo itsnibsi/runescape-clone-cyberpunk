@@ -4,7 +4,6 @@ extends VBoxContainer
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const ItemIcons := preload("res://scripts/ui/item_icons.gd")
-const CELL := 48.0
 const GAP := 2.0
 ## Gear slot (its place in the server's order) -> column and row.
 const PLACES := [Vector2i(1, 0), Vector2i(1, 2), Vector2i(1, 3), Vector2i(0, 4), Vector2i(1, 4), Vector2i(0, 2),
@@ -22,16 +21,23 @@ var items := {}  # gear slot -> {item, count}
 var _tabs: Array[Button] = []
 var _pages: Array[Control] = []
 var _grid := Control.new()
+## Side of a slot with its gap.
+var _cell: float
 
-func _init() -> void:
+## Takes no clicks, while the bank has its own copy open.
+var locked := false
+
+func _init(cell := 48.0, tabbed := true) -> void:
+	_cell = cell
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.visible = tabbed
 	add_child(row)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
-	_grid.custom_minimum_size = Vector2(3.0, 5.0) * CELL
+	_grid.custom_minimum_size = Vector2(3.0, 5.0) * _cell
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_grid.mouse_filter = Control.MOUSE_FILTER_PASS
 	_grid.draw.connect(_paint)
@@ -55,6 +61,10 @@ func _init() -> void:
 		row.add_child(tab)
 		_tabs.append(tab)
 	show_tab(0)
+
+## Always false here; the bank asks the same of all its panels.
+func dragging() -> bool:
+	return false
 
 func show_tab(index: int) -> void:
 	for i in _pages.size():
@@ -87,8 +97,8 @@ func slot_under(point: Vector2) -> int:
 	return _slot_at(point - _grid.global_position)
 
 func _local_rect(slot: int) -> Rect2:
-	var left := floorf(maxf(_grid.size.x - 3.0 * CELL, 0.0) / 2.0)
-	return Rect2(Vector2(left, 0.0) + Vector2(PLACES[slot]) * CELL, Vector2(CELL, CELL))
+	var left := floorf(maxf(_grid.size.x - 3.0 * _cell, 0.0) / 2.0)
+	return Rect2(Vector2(left, 0.0) + Vector2(PLACES[slot]) * _cell, Vector2(_cell, _cell))
 
 func _slot_at(point: Vector2) -> int:
 	for slot in PLACES.size():
@@ -100,6 +110,8 @@ func _on_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
 		return
 	_grid.accept_event()
+	if locked:
+		return
 	var slot := _slot_at(event.position)
 	if not (event.pressed and items.has(slot)):
 		return

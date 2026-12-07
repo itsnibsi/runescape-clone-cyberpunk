@@ -23,6 +23,8 @@ const WindowStrip := preload("res://scripts/ui/window_strip.gd")
 const Placeholder := preload("res://scripts/ui/placeholders.gd")
 const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
+const BankPanel := preload("res://scripts/ui/bank_panel.gd")
+const Veil := preload("res://scripts/ui/veil.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -59,6 +61,8 @@ var messages: ScrollContainer
 var chat: VBoxContainer
 var dev_panel: PanelContainer  # the F1 readout
 var slot_panels := {}  # window id -> its slot grid
+var bank: BankPanel
+var veils := {}  # window id -> the shade over it while the bank is open
 var ground: Node3D  # the items lying about
 var using := {}  # {slot, name, item} while a carried item is selected for use
 var windows: Control
@@ -97,6 +101,7 @@ func _ready() -> void:
 	conn = ClassDB.instantiate("GameConnection")
 	add_child(conn)
 	chat.max_chars = conn.max_chat_chars()
+	bank.conn = conn
 	conn.set_dev(OS.is_debug_build())  # `::item` and friends, on our own server only
 	if not conn.start_local(_server_path(), content_path(), _db_path(), _player_name()):
 		_show_banner(conn.last_error())
@@ -123,7 +128,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		dev_panel.visible = not dev_panel.visible
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		_escape()
-	elif settings.visible or (event is InputEventKey and chat.active()):
+	elif settings.visible or (event is InputEventKey and (chat.active() or bank.typing())):
 		return
 	elif event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed \
 			and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
@@ -135,10 +140,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		toggle_run()
 
-## One step back out: editing ends, else the screen closes or opens.
+## One step back out: the bank closes or editing ends, else the screen closes or opens.
 func _escape() -> void:
 	stop_using()
-	if windows.editing():
+	if bank.typing():
+		bank.stop_typing()
+	elif bank.visible:
+		_dismiss_bank()
+	elif windows.editing():
 		windows.set_editing(false)
 	elif settings.visible:
 		settings.close()
@@ -239,6 +248,10 @@ func perform(entry: Dictionary) -> bool:
 			if _can_send():
 				conn.equip(entry.target.slot)
 				return true
+		"bank":
+			if _can_send():
+				entry.run.call()
+				return true
 		"unequip":
 			if _can_send():
 				conn.unequip(entry.target.slot)
@@ -276,6 +289,31 @@ func _mark(target: Dictionary) -> void:
 	target_marker.restart()
 	_selected_for = 0.0
 	_answered = false
+
+# ---- the bank ----
+
+## While it is open the ordinary inventory and gear windows are out of use.
+func _show_bank(open: bool) -> void:
+	for id: String in veils:
+		veils[id].set_notice("Closed while banking" if open else "")
+	slot_panels.inventory.locked = open
+	slot_panels.equipment.locked = open
+
+func _open_bank(items: Array) -> void:
+	stop_using()
+	menu.close()
+	bank.open(items)
+	_show_bank(true)
+
+func _close_bank() -> void:
+	menu.close()
+	bank.close()
+	_show_bank(false)
+
+func _dismiss_bank() -> void:
+	menu.close()
+	bank.dismiss()
+	_show_bank(false)
 
 # ---- the inventory ----
 
@@ -366,7 +404,7 @@ func _process(delta: float) -> void:
 		_backdrop.position = Vector3(views[own].position.x, -0.05, views[own].position.z)
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
-	rig.keys_blocked = settings.visible or chat.active()
+	rig.keys_blocked = settings.visible or chat.active() or bank.typing()
 	for id: String in ["minimap", "messages", "inventory", "equipment", "skills"]:
 		strip.show_lit(id, windows.is_shown(id))
 	_update_hover()
@@ -404,13 +442,21 @@ func _handle_event(event: Dictionary) -> void:
 			messages.add_line(event.text, event.name)
 			if views.has(event.speaker):
 				views[event.speaker].say(event.text)
+		"bank_opened":
+			_open_bank(event.items)
+		"bank":
+			bank.grid.show_items(event.items)
+		"bank_closed":
+			_close_bank()
 		"inventory":
+			bank.carried.show_items(event.items)
 			slot_panels.inventory.show_items(event.items)
 			# What was being used may have gone or moved.
 			var bag: Control = slot_panels.inventory
 			if not using.is_empty() and bag.items.get(using.slot, {}).get("item") != using.item:
 				stop_using()
 		"equipment":
+			bank.gear.show_items(event.items)
 			slot_panels.equipment.show_items(event.items)
 			if views.has(conn.own_id()):
 				var ids: Array = event.items.map(func(i: Dictionary) -> int: return i.item)
@@ -460,8 +506,11 @@ func _update_hover() -> void:
 
 ## Over the menu, a window or the `Esc` screen, or off the game window, nothing in the world is under the pointer.
 func pointer_in_world(point: Vector2) -> bool:
-	return not (menu.visible or settings.visible or windows.covers(point)) \
+	return not (menu.visible or settings.visible or windows.covers(point) or _over_bank(point)) \
 		and get_viewport().get_visible_rect().has_point(point)
+
+func _over_bank(point: Vector2) -> bool:
+	return bank.visible and bank.get_global_rect().has_point(point)
 
 ## Highlight and tooltip for a screen position (null for none).
 func hover_at(pos: Variant) -> void:
@@ -475,7 +524,11 @@ func hover_at(pos: Variant) -> void:
 	elif in_world and not using.is_empty():
 		words = Interaction.using_parts(using.name)
 	elif pos != null and not in_world:
-		words = _inventory_words(pos) + _equipment_words(pos)
+		if _over_bank(pos):
+			var offered: Array = [] if menu.visible else bank.entries_at(pos)
+			words = [] if offered.is_empty() else Interaction.parts(offered[0])
+		elif not bank.visible:
+			words = _inventory_words(pos) + _equipment_words(pos)
 	tooltip.show_words(words, Vector2.ZERO if pos == null else pos)
 
 ## What a left click would do in the inventory at a screen position.
@@ -693,6 +746,14 @@ func _build_ui() -> void:
 	add_child(layer)
 	_build_corner(layer)
 	_build_windows(layer)
+	bank = BankPanel.new(_library)
+	bank.set_anchors_preset(Control.PRESET_CENTER)
+	bank.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	bank.grow_vertical = Control.GROW_DIRECTION_BOTH
+	bank.chosen.connect(perform)
+	bank.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
+	bank.close_button.pressed.connect(_show_bank.bind(false))
+	layer.add_child(bank)
 	tooltip = HoverTip.new()
 	layer.add_child(tooltip)
 	menu = ContextMenu.new()
@@ -769,8 +830,9 @@ func _build_windows(layer: CanvasLayer) -> void:
 	gear.clicked.connect(func(slot: int) -> void: perform(_worn_entries(slot)[0]))
 	gear.menu_requested.connect(func(slot: int, at: Vector2) -> void: menu.open(at, _worn_entries(slot)))
 	slot_panels = {"inventory": bag, "equipment": gear, "skills": Placeholder.new(9, 56.0)}
-	windows.add_window("inventory", "Inventory", slot_panels.inventory, Vector2(160, 100), side)
-	windows.add_window("equipment", "Equipment", slot_panels.equipment, Vector2(160, 100), side)
+	veils = {"inventory": Veil.new(bag), "equipment": Veil.new(gear)}
+	windows.add_window("inventory", "Inventory", veils.inventory, Vector2(160, 100), side)
+	windows.add_window("equipment", "Equipment", veils.equipment, Vector2(160, 100), side)
 	windows.add_window("skills", "Skills", slot_panels.skills, Vector2(160, 100), side)
 	strip = WindowStrip.new()
 	for icon: Array in [["minimap", "Minimap"], ["messages", "Messages"], ["inventory", "Inventory"], ["equipment", "Equipment"],

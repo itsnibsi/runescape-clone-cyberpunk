@@ -1,5 +1,5 @@
 extends "res://scripts/ui/placeholders.gd"
-## The inventory: fixed slots that flow with the window, and the items in them. Only items can be dragged. It shows what
+## A grid of items, for the inventory and the bank: fixed slots that flow with the window, and the items in them. Only items can be dragged. It shows what
 ## the server sent and reports what was clicked. The one thing it does ahead of the server is show a drag where it was
 ## let go; the server answers every move, so what it says replaces this either way.
 
@@ -27,6 +27,13 @@ var selected := -1:
 	set(value):
 		selected = value
 		_grid.queue_redraw()
+## Takes no clicks or drags, while the bank has its own copy open.
+var locked := false:
+	set(value):
+		locked = value
+		_held = -1
+		_dragging = false
+		_grid.queue_redraw()
 
 var _held := -1  # the slot the button went down on
 var _from := Vector2.ZERO
@@ -34,8 +41,8 @@ var _pointer := Vector2.ZERO
 var _dragging := false
 var _icons := {}  # item id -> Texture2D or null
 
-func _init() -> void:
-	super(INVENTORY_SLOTS, CELL)
+func _init(slots := INVENTORY_SLOTS) -> void:
+	super(slots, CELL)
 	_grid.mouse_filter = Control.MOUSE_FILTER_PASS
 	_grid.gui_input.connect(_on_input)
 
@@ -89,12 +96,14 @@ func _local_rect(slot: int) -> Rect2:
 	return Rect2(Vector2(left, 0.0) + Vector2(slot % across, slot / across) * cell, Vector2(cell, cell))
 
 func _slot_at(point: Vector2) -> int:
-	for slot in INVENTORY_SLOTS:
+	for slot in _count:
 		if _local_rect(slot).has_point(point):
 			return slot
 	return -1
 
 func _on_input(event: InputEvent) -> void:
+	if locked:
+		return
 	if event is InputEventMouseMotion:
 		_pointer = event.position
 		if _held >= 0 and items.has(_held) and _pointer.distance_to(_from) > DRAG_SLACK:
