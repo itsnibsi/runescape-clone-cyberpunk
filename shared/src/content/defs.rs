@@ -142,3 +142,22 @@ pub struct Defs {
     pub vars: BTreeMap<String, VarDef>,
     pub varbits: BTreeMap<String, VarbitDef>,
 }
+
+impl Defs {
+    /// The keys of one kind, in order.
+    pub fn keys(&self, kind: Kind) -> Box<dyn Iterator<Item = &String> + '_> {
+        match kind {
+            Kind::Item => Box::new(self.items.keys()),
+            Kind::Npc => Box::new(self.npcs.keys()),
+            Kind::Object => Box::new(self.objects.keys()),
+            Kind::Var => Box::new(self.vars.keys()),
+            Kind::Varbit => Box::new(self.varbits.keys()),
+        }
+    }
+
+    pub fn contains(&self, key: &str) -> bool {
+        Kind::ALL
+            .into_iter()
+            .any(|kind| self.keys(kind).any(|k| k == key))
+    }
+}
