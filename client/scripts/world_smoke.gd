@@ -458,10 +458,36 @@ func _windows(world: Node3D, conn: Node) -> Variant:
 	_press(world, settings.button_rect("Resume").get_center(), MOUSE_BUTTON_LEFT)
 	if settings.visible:
 		return "Resume did not close the screen"
-	world.open_menu(screen.get_center())
+	# A context menu closes at anything else, and what was done still happens.
+	var middle: Vector2 = screen.get_center()
+	world.open_menu(middle)
 	_key(world, KEY_ESCAPE)
-	if world.menu.visible or settings.visible:
-		return "with a menu open, Esc should only close the menu"
+	if world.menu.visible or not settings.visible:
+		return "Esc with a menu open: menu %s, screen %s" % [world.menu.visible, settings.visible]
+	_key(world, KEY_ESCAPE)
+	world.open_menu(middle)
+	running = world.run_enabled
+	_key(world, KEY_R)
+	if world.menu.visible or world.run_enabled == running:
+		return "R with a menu open should close it and toggle run"
+	_key(world, KEY_R)
+	for button: MouseButton in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_MIDDLE]:
+		world.open_menu(middle)
+		_press(world, middle + Vector2(0.0, -60.0), button)
+		if world.menu.visible:
+			return "mouse button %d left the menu open" % button
+	world.open_menu(middle)
+	_press(world, middle + Vector2(0.0, -60.0), MOUSE_BUTTON_LEFT)
+	if world.menu.visible or world.has_destination:
+		return "a click beside the menu should only close it"
+	world.open_menu(windows.window_rect("messages").position + Vector2(60.0, -4.0))
+	_press(world, windows.window_rect("messages").get_center(), MOUSE_BUTTON_LEFT)
+	if world.menu.visible:
+		return "a click on a window left the menu open"
+	world.open_menu(middle)
+	world.menu.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	if world.menu.visible:
+		return "losing focus left the menu open"
 
 	# A minimap of another shape still keeps its buttons in the corners and walks to the clicked tile.
 	var wide: Dictionary = JSON.parse_string(windows.serialize())

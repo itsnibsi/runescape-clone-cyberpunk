@@ -96,16 +96,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif settings.visible:
 		return
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if menu.visible:
-			menu.close()
-		else:
-			click_at(event.position)
+		click_at(event.position)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		open_menu(event.position)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		toggle_run()
 
-## One step back out: editing ends, else the screen closes or opens. An open context menu takes `Esc` before this.
+## One step back out: editing ends, else the screen closes or opens.
 func _escape() -> void:
 	if windows.editing():
 		windows.set_editing(false)
@@ -129,13 +126,6 @@ func toggle_run() -> void:
 	run_enabled = not run_enabled
 	if _can_send():
 		conn.set_run(run_enabled)
-
-## A click on the minimap is a walk; with a menu open it only closes the menu, like a click in the world.
-func _on_map_walk(tile: Vector2i) -> void:
-	if menu.visible:
-		menu.close()
-	else:
-		_walk(tile)
 
 ## The tile under a screen position, or null if the ray misses the ground (sky, or too far away).
 func tile_at_screen(pos: Vector2) -> Variant:
@@ -552,7 +542,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 	messages = MessageBox.new()
 	minimap = Minimap.new()
 	minimap.library = _library
-	minimap.walk_requested.connect(_on_map_walk)
+	minimap.walk_requested.connect(_walk)
 	minimap.north_requested.connect(func() -> void: rig.set_angles(0.0, rig.pitch))
 	minimap.run_requested.connect(toggle_run)
 	windows = WindowManager.new()

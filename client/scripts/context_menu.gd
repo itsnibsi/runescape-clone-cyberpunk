@@ -1,5 +1,7 @@
 extends PanelContainer
-## The right-click menu. It closes when something is chosen, on Escape, or when the pointer wanders off it.
+## The right-click menu. It closes when something is chosen and at anything else: a key, a click elsewhere, scrolling,
+## a camera drag, the pointer wandering off or the game losing focus. Only a left click elsewhere is used up by closing;
+## everything else still does its own job.
 
 const Interaction := preload("res://scripts/interaction.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -49,10 +51,19 @@ func choose(index: int) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+	if event is InputEventKey and event.pressed and not event.echo:
 		close()
-		get_viewport().set_input_as_handled()  # this Esc was for the menu
+	elif event is InputEventMouseButton and event.pressed:
+		var wheel: bool = event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
+		if wheel or not get_global_rect().has_point(event.position):
+			close()
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and not get_global_rect().grow(LEAVE_MARGIN).has_point(event.position):
+		close()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		close()
 
 func _row(index: int, entry: Dictionary) -> Control:
