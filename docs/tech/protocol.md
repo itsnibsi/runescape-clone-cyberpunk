@@ -34,3 +34,11 @@ when something moved). `Visibility { tick, entered: [EntityState { id, position 
 recipient's view (radius `INTEREST_RADIUS` = 15 tiles, dropped beyond 17); it precedes the tick's `Sync` and is only sent when
 non-empty. `Sync` is per recipient: it carries only movers the recipient sees, plus its own move. `Welcome`, `Sync` and
 `Visibility` were appended to `ServerMessage` without a version bump. Messages are intents or sync data; the client never asserts game state.
+
+### Protocol 2 (login and names)
+`PROTOCOL_VERSION` is 2. `ClientMessage::Login { name }` (index 3) follows an accepted `Hello`; the server answers
+`ServerMessage::LoginReply(Accepted | Rejected(InvalidName | AlreadyLoggedIn | DataUnreadable | ServerBusy))` (index 6).
+`EntityState` gained `name`, which is why this is a version bump and not an append. Names follow `shared::names`:
+3-16 characters of ASCII letters, digits, space, underscore and hyphen, at least one letter; `canonical_key` (lowercase,
+no spaces, underscores or hyphens) decides uniqueness. Login handling in the server arrives with the rest of step 5; until
+then the server still ignores `Login` and names entities `Player <id>`.

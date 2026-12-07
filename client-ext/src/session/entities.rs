@@ -385,6 +385,7 @@ mod tests {
                 entities: vec![EntityState {
                     id: 2,
                     position: t(40, 33),
+                    name: "Two".into(),
                 }],
             },
             t0,
@@ -431,6 +432,7 @@ mod tests {
             entities: vec![EntityState {
                 id: 2,
                 position: t(x, 32),
+                name: "Two".into(),
             }],
         };
         table.apply(&enter(40, 2), t0);

@@ -110,6 +110,9 @@ mod tests {
                 y: i32::MAX,
                 run: false,
             },
+            ClientMessage::Login {
+                name: "Mara Voss".into(),
+            },
         ]
     }
 
@@ -140,6 +143,7 @@ mod tests {
                 .map(|i| EntityState {
                     id: 2 + i,
                     position: TileCoord::new(33 + i as i32, 32, 0),
+                    name: format!("P{i}"),
                 })
                 .collect(),
             left: (0..left).map(|i| 3 + i).collect(),
@@ -167,6 +171,11 @@ mod tests {
             visibility(0, 0),
             visibility(1, 1),
             visibility(3, 0),
+            ServerMessage::LoginReply(LoginReply::Accepted),
+            ServerMessage::LoginReply(LoginReply::Rejected(LoginRejection::InvalidName)),
+            ServerMessage::LoginReply(LoginReply::Rejected(LoginRejection::AlreadyLoggedIn)),
+            ServerMessage::LoginReply(LoginReply::Rejected(LoginRejection::DataUnreadable)),
+            ServerMessage::LoginReply(LoginReply::Rejected(LoginRejection::ServerBusy)),
         ]
     }
 
@@ -183,11 +192,12 @@ mod tests {
     /// Guards the wire format: if these change, bump `PROTOCOL_VERSION` or fix the accidental change.
     #[test]
     fn golden_bytes() {
+        // The version byte is 2 since protocol 2 (login and names). Changing it here is deliberate, not accidental.
         let hello = ClientMessage::Hello(Hello {
-            protocol_version: 1,
+            protocol_version: 2,
             client_name: "abc".into(),
         });
-        assert_eq!(encode(&hello).unwrap(), [0, 1, 3, b'a', b'b', b'c']);
+        assert_eq!(encode(&hello).unwrap(), [0, 2, 3, b'a', b'b', b'c']);
         assert_eq!(encode(&ClientMessage::Ping { nonce: 7 }).unwrap(), [1, 7]);
         assert_eq!(
             encode(&ClientMessage::WalkTo {
@@ -216,12 +226,34 @@ mod tests {
     /// `Visibility` is the next appended `ServerMessage` variant: index 5, after `Sync` = 4.
     #[test]
     fn golden_bytes_visibility() {
-        // index, tick, #entered, id, x (zigzag 66), y (64), plane, #left, id
+        // index, tick, #entered, id, x (zigzag 66), y (64), plane, name ("P0": len, bytes; protocol 2), #left, id
         assert_eq!(
             encode(&visibility(1, 1)).unwrap(),
-            [5, 7, 1, 2, 66, 64, 0, 1, 3]
+            [5, 7, 1, 2, 66, 64, 0, 2, b'P', b'0', 1, 3]
         );
         assert_eq!(encode(&visibility(0, 0)).unwrap(), [5, 7, 0, 0]);
+    }
+
+    /// Protocol 2 appends `ClientMessage::Login` (index 3) and `ServerMessage::LoginReply` (index 6).
+    #[test]
+    fn golden_bytes_login() {
+        assert_eq!(
+            encode(&ClientMessage::Login { name: "Bob".into() }).unwrap(),
+            [3, 3, b'B', b'o', b'b']
+        );
+        // index, LoginReply::Accepted
+        assert_eq!(
+            encode(&ServerMessage::LoginReply(LoginReply::Accepted)).unwrap(),
+            [6, 0]
+        );
+        // index, Rejected, reason index (AlreadyLoggedIn = 1)
+        assert_eq!(
+            encode(&ServerMessage::LoginReply(LoginReply::Rejected(
+                LoginRejection::AlreadyLoggedIn
+            )))
+            .unwrap(),
+            [6, 1, 1]
+        );
     }
 
     #[test]

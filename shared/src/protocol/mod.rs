@@ -15,7 +15,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 1;
+pub const PROTOCOL_VERSION: u16 = 2;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -29,6 +29,11 @@ pub enum ClientMessage {
         x: i32,
         y: i32,
         run: bool,
+    },
+    /// Second message of a session (after an accepted `Hello`): log into the character with this name, creating it
+    /// on first use. The server validates the name; nothing else is accepted until it answers with `LoginReply`.
+    Login {
+        name: String,
     },
 }
 
@@ -60,6 +65,28 @@ pub enum ServerMessage {
         entered: Vec<EntityState>,
         left: Vec<u32>,
     },
+    /// Answer to `Login`. On `Accepted`, `Welcome` follows.
+    LoginReply(LoginReply),
+}
+
+/// Outcome of a `Login`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LoginReply {
+    Accepted,
+    Rejected(LoginRejection),
+}
+
+/// Why a login was refused. The connection stays open after a rejection so the client can try another name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LoginRejection {
+    /// The name breaks `shared::names` rules.
+    InvalidName,
+    /// That character is already in the world.
+    AlreadyLoggedIn,
+    /// The stored character could not be read; it was left untouched.
+    DataUnreadable,
+    /// The server could not take the login right now; try again.
+    ServerBusy,
 }
 
 /// An entity as first seen by a client.
@@ -67,6 +94,8 @@ pub enum ServerMessage {
 pub struct EntityState {
     pub id: u32,
     pub position: TileCoord,
+    /// Display name shown over the entity.
+    pub name: String,
 }
 
 /// Tiles an entity stepped through in one tick, in order: one when walking, two when running (one if only a tile

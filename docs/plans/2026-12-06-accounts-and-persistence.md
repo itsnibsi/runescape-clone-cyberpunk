@@ -1,6 +1,6 @@
 # Accounts, characters and persistence Implementation Plan (M1 step 5)
 
-Status: **draft, awaiting approval** (2026-12-06)
+Status: **approved 2026-12-07** (all seven open questions answered yes; name limit raised to 16)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax.
@@ -77,7 +77,7 @@ characters (id, account_id REFERENCES accounts, name TEXT NOT NULL, name_key TEX
 `*_key` is the canonical comparison form (see names). `password_hash` stays NULL for local accounts; the online account
 service fills it later. One character per account for now (the schema allows more).
 
-**Names** (`shared::names`): trimmed, inner whitespace runs collapsed to one space, 3-12 characters, ASCII letters,
+**Names** (`shared::names`): trimmed, inner whitespace runs collapsed to one space, 3-16 characters, ASCII letters,
 digits and single spaces, underscore and hyphen; must contain a letter or digit; not all digits. `canonical_key` =
 lowercase with spaces, underscores and hyphens treated as one separator, so `Bob Smith`, `bob_smith` and `BOB-SMITH`
 collide. Validation lives in `shared` so the client can reject early; the server always re-validates.
@@ -129,7 +129,7 @@ The database lives in Godot's per-user data directory.
 `EntityState { id, position, name }`; `shared::names::{validate_name(&str) -> Result<String, NameError>, canonical_key(&str) -> String}`.
 - [ ] **Step 1: failing tests:** round trips of the new messages; golden bytes for `Login`, `LoginReply::Accepted` and an
   `EntityState` with a name; the Hello golden bytes change deliberately to version 2 (note why in the test); names: every
-  Review Focus case (accepted: `Bob`, `Mara Voss`, `a_b-c1`; rejected: empty, `ab`, 13 chars, `   `, `12345`, `bo\u{0301}b`,
+  Review Focus case (accepted: `Bob`, `Mara Voss`, `a_b-c1`; rejected: empty, `ab`, 17 chars, `   `, `12345`, `bo\u{0301}b`,
   `Bob\n`, `a'; DROP`, `Ünï`, emoji), spaces collapsed and trimmed, `canonical_key("Bob Smith") == canonical_key("BOB_smith")`,
   version mismatch test now uses 3 vs 2.
 - [ ] **Step 2:** run, see failures. **Step 3:** implement. **Step 4:** `cargo test --workspace` (server and client-ext
@@ -244,7 +244,7 @@ in the snapshot (they join as their systems arrive), Postgres, the audit log, a 
 1. **Login model.** Name only, no password: this is a local single-player profile, and passwords belong to the later online account
    service (the column is reserved). OK?
 2. **One character per account, created on first login** with the name you typed (no separate creation screen). OK?
-3. **Name rules** as above (3-12 chars, ASCII letters/digits/space/underscore/hyphen, look-alikes collide). OK, or looser?
+3. **Name rules** as above (3-16 chars, ASCII letters/digits/space/underscore/hyphen, look-alikes collide). OK, or looser?
 4. **Wire changes:** protocol version 2, and other players' tags show real names. OK?
 5. **Database location.** The client passes `<Godot user data dir>/rustbloom.db` (Windows: `%APPDATA%\\Godot\\app_userdata\\<project>`),
    and the server defaults to `rustbloom.db` in its working directory when run by hand. The file name is a CLI value, not baked into

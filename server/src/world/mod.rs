@@ -209,6 +209,8 @@ impl World {
                     entered.push(EntityState {
                         id: other.0,
                         position: pos,
+                        // Placeholder until characters carry names (login arrives in the next task).
+                        name: format!("Player {}", other.0),
                     });
                 }
             }
@@ -690,7 +692,8 @@ mod tests {
             vec![(
                 vec![EntityState {
                     id: 2,
-                    position: SPAWN
+                    position: SPAWN,
+                    name: "Player 2".into(),
                 }],
                 vec![]
             )]
@@ -700,7 +703,8 @@ mod tests {
             vec![(
                 vec![EntityState {
                     id: 1,
-                    position: SPAWN
+                    position: SPAWN,
+                    name: "Player 1".into(),
                 }],
                 vec![]
             )]
@@ -782,7 +786,8 @@ mod tests {
             vec![(
                 vec![EntityState {
                     id: 2,
-                    position: t(47, 32)
+                    position: t(47, 32),
+                    name: "Player 2".into(),
                 }],
                 vec![]
             )]
