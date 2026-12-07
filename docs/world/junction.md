@@ -1,0 +1,51 @@
+# The junction (first area)
+
+Working label "the junction"; the town's real name is still open. Names of people below are drafts.
+
+## Premise
+The town lives on loading salvage onto a freight train, and the train has not come. People were paid in scrip **against
+that cargo**, so no train may mean worthless scrip. Mara keeps the count. Nobody wants to be the first to say the line
+is dead, so the salvagers keep hauling and the cargo keeps piling up.
+
+## Tone
+Grim but human, dry humour. The worry shows in small talk, never in speeches. Nobody explains the premise to the player.
+
+## Purpose and level
+The starting area, levels 1 to about 20. Salvaging, Fabrication, Fishing, Cooking and first fights.
+
+## Layout
+```
+        forest edge  ~ ~ ~            (later: first fights)
+   signal box ▲          line out of town →
+  ════════════╪═══════════════════════  rails
+        platform + stacked cargo
+   shop · bank     square      clinic
+        salvage yard        cookfire
+  ≈≈≈≈≈≈≈≈≈≈≈≈≈≈ canal, fishing ≈≈≈≈≈≈≈≈≈≈
+```
+
+## Landmarks
+| Place | What it is | Used for |
+|---|---|---|
+| Platform | Stacked, tarped, unsold cargo beside an empty track | The first thing you understand |
+| Signal box | Tall, lit, visible from anywhere in town | Finding your way; the quest later |
+| Square | Scales and Mara's count | Where people meet; player start |
+| Shop and bank | Open-fronted stalls with awnings | Step 10 |
+| Clinic | Open-fronted shed with a lamp | Respawn (step 13) |
+| Salvage yard | The old test yard's role: heaps and wrecks | Salvaging; a workbench for Fabrication |
+| Canal | Dirty water with a few fishing spots | Fishing; a cookfire nearby |
+| Forest edge | Trees swallowing the line, a rough patch past them | Room for 3 to 4 fightable NPC types |
+
+## People (drafts)
+| Who | Role | Moves | Talks about |
+|---|---|---|---|
+| Mara | Dockhand, keeps the count | Stands at the scales | Totals |
+| Ostrik | Stationmaster, still updates the timetable | Paces the platform | The train being merely late |
+| Bel | Shopkeeper, deciding whether to keep taking scrip | Stays at the stall | Prices |
+| The watcher | Insists they saw a light up the line | Circles the foot of the signal box | The light |
+| Two haulers | Carry loads from yard to platform | A set route | Their backs, their pay |
+| Medic | Runs the clinic | Stays near it | What they are out of |
+| Canal fisher | Fishes, sells nothing | Wanders the bank | The water |
+
+## Look
+After sundown, sodium lamps as the main light (`docs/design/maps.md`). Rust, concrete, tarps, moss. No neon.
