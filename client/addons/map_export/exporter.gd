@@ -1,5 +1,5 @@
-## Turns area scenes into `content/maps/<area>.toml`. It only records what is placed; the Rust side
-## (`shared::map`) works out collision and checks the content keys.
+## Turns area scenes into one `content/maps/<sx>_<sy>.toml` per map square. It only records what is placed; the Rust
+## side (`shared::map`) works out collision and checks the content keys.
 
 const MapArea := preload("res://addons/map_export/nodes/map_area.gd")
 const MapGround := preload("res://addons/map_export/nodes/map_ground.gd")
@@ -10,63 +10,82 @@ const MapPlayerSpawn := preload("res://addons/map_export/nodes/map_player_spawn.
 const AREAS_DIR := "res://areas"
 const SURFACES := {"dirt": "d", "gravel": "g", "concrete": "c", "grass": "m", "water": "w"}
 const EPSILON := 0.001
+const SQUARE := 64
 
 ## Export every `*.tscn` directly under `res://areas`. With `check`, nothing is written and a missing, differing or
 ## left-over file is an error. Returns the errors.
 static func export_all(check: bool) -> PackedStringArray:
 	var errors := PackedStringArray()
 	var out_dir := ProjectSettings.globalize_path("res://").path_join("../content/maps").simplify_path()
-	var written := {}
-	var scenes := Array(DirAccess.get_files_at(AREAS_DIR)).filter(func(f: String) -> bool: return f.ends_with(".tscn"))
-	scenes.sort()
-	if scenes.is_empty():
+	var files := Array(DirAccess.get_files_at(AREAS_DIR)).filter(func(f: String) -> bool: return f.ends_with(".tscn"))
+	files.sort()
+	if files.is_empty():
 		errors.append("no area scenes in %s" % AREAS_DIR)
-	for file: String in scenes:
+	var roots: Array = []
+	for file: String in files:
 		var path := AREAS_DIR.path_join(file)
 		var scene := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE) as PackedScene
 		if scene == null:
 			errors.append("%s: cannot load" % path)
 			continue
 		var root := scene.instantiate()
-		var result := export_area(root)
 		if root.get_script() == MapArea and root.area != file.get_basename():
-			result.errors.append("the area name must be the file name, %s" % file.get_basename())
+			errors.append("%s: the area name must be the file name, %s" % [path, file.get_basename()])
+		roots.append(root)
+	var result := export_areas(roots)
+	for root: Node in roots:
 		root.free()
-		for error: String in result.errors:
-			errors.append("%s: %s" % [path, error])
-		var target := out_dir.path_join(file.get_basename() + ".toml")
-		written[target.get_file()] = true
-		if not result.errors.is_empty():
-			continue
+	errors.append_array(result.errors)
+	# A broken scene must not make good files look stale or left over.
+	if not errors.is_empty():
+		return errors
+
+	if not check:
+		DirAccess.make_dir_recursive_absolute(out_dir)
+	for file: String in result.files:
+		var target := out_dir.path_join(file)
 		if check:
-			if not FileAccess.file_exists(target) or FileAccess.get_file_as_string(target) != result.text:
-				errors.append("%s is out of date: export the maps" % target)
+			if not FileAccess.file_exists(target) or FileAccess.get_file_as_string(target) != result.files[file]:
+				errors.append("content/maps/%s is out of date: export the maps" % file)
+			continue
+		var out := FileAccess.open(target, FileAccess.WRITE)
+		if out == null:
+			errors.append("%s: cannot write (%s)" % [target, error_string(FileAccess.get_open_error())])
 		else:
-			DirAccess.make_dir_recursive_absolute(out_dir)
-			var out := FileAccess.open(target, FileAccess.WRITE)
-			if out == null:
-				errors.append("%s: cannot write (%s)" % [target, error_string(FileAccess.get_open_error())])
-			else:
-				out.store_string(result.text)
+			out.store_string(result.files[file])
 	if DirAccess.dir_exists_absolute(out_dir):
 		for file in DirAccess.get_files_at(out_dir):
-			if file.ends_with(".toml") and not written.has(file):
-				errors.append("content/maps/%s has no area scene: delete it" % file)
+			if not file.ends_with(".toml") or result.files.has(file):
+				continue
+			if check:
+				errors.append("content/maps/%s has nothing placed in it: export the maps" % file)
+			elif DirAccess.remove_absolute(out_dir.path_join(file)) != OK:
+				errors.append("content/maps/%s: cannot delete" % file)
 	return errors
 
-## One area as `{"text": String, "errors": PackedStringArray}`. The text is only meaningful without errors.
-static func export_area(root: Node) -> Dictionary:
+## Merge area roots into `{"files": {file name: text}, "errors": PackedStringArray}`.
+static func export_areas(roots: Array) -> Dictionary:
 	var found := {"errors": PackedStringArray(), "ground": {}, "objects": [], "npcs": [], "spawn": null}
-	if root.get_script() != MapArea:
-		found.errors.append("the root node must be a map area")
-		return {"text": "", "errors": found.errors}
-	if not root.transform.is_equal_approx(Transform3D.IDENTITY):
-		found.errors.append("%s: the area root must stay at the origin" % root.name)
-	for child in root.get_children():
-		_visit(child, Transform3D.IDENTITY, found)
+	for root: Node in roots:
+		if root.get_script() != MapArea:
+			found.errors.append("%s: the root node must be a map area" % root.name)
+			continue
+		if not root.transform.is_equal_approx(Transform3D.IDENTITY):
+			found.errors.append("%s: the area root must stay at the origin" % root.name)
+		# Later nodes paint over earlier ones within an area; two areas may not claim the same tile.
+		var others: Dictionary = found.ground
+		found.ground = {}
+		for child in root.get_children():
+			_visit(child, Transform3D.IDENTITY, found)
+		for tile: Vector2i in found.ground:
+			if others.has(tile):
+				found.errors.append("%s: ground overlaps another area at %s" % [root.area, tile])
+				break
+		others.merge(found.ground)
+		found.ground = others
 	if found.ground.is_empty():
-		found.errors.append("the area has no ground")
-	return {"text": _write(root.area, found) if found.errors.is_empty() else "", "errors": found.errors}
+		found.errors.append("there is no ground")
+	return {"files": _write(found) if found.errors.is_empty() else {}, "errors": found.errors}
 
 static func _visit(node: Node, parent: Transform3D, found: Dictionary) -> void:
 	var here := parent
@@ -121,37 +140,47 @@ static func _add_standing(node: Node, script: Variant, at: Transform3D, found: D
 static func _whole(value: float) -> bool:
 	return absf(value - roundf(value)) < EPSILON
 
-## South to north, then west to east, so the same scene always gives the same bytes.
+## South to north, then west to east, so the same scenes always give the same bytes.
 static func _before(a: Dictionary, b: Dictionary) -> bool:
 	return [a.tile.y, a.tile.x, a.key, a.rot] < [b.tile.y, b.tile.x, b.key, b.rot]
 
-static func _write(area: String, found: Dictionary) -> String:
-	var lines := PackedStringArray([
-		"# Generated from the Godot scene of the same name. Do not edit.",
-		"version = 1",
-		"area = \"%s\"" % area.c_escape()])
-	if found.spawn != null:
-		lines.append("spawn = { x = %d, y = %d }" % [found.spawn.x, found.spawn.y])
+static func _square_of(tile: Vector2i) -> Vector2i:
+	return Vector2i(floori(tile.x / float(SQUARE)), floori(tile.y / float(SQUARE)))
 
-	var low: Vector2i = found.ground.keys()[0]
-	var high := low
+static func _write(found: Dictionary) -> Dictionary:
+	found.objects.sort_custom(_before)
+	found.npcs.sort_custom(_before)
+	var squares := {}
 	for tile: Vector2i in found.ground:
-		low = low.min(tile)
-		high = high.max(tile)
-	lines.append_array(["", "[ground]", "x = %d" % low.x, "y = %d" % low.y, "rows = ["])
-	for y in range(high.y, low.y - 1, -1):
-		var row := ""
-		for x in range(low.x, high.x + 1):
-			row += found.ground.get(Vector2i(x, y), ".")
-		lines.append("  \"%s\"," % row)
-	lines.append("]")
+		squares[_square_of(tile)] = true
+	for entry: Dictionary in found.objects + found.npcs:
+		squares[_square_of(entry.tile)] = true
+	if found.spawn != null:
+		squares[_square_of(found.spawn)] = true
 
-	for table: Array in [["object", found.objects], ["npc", found.npcs]]:
-		var entries: Array = table[1]
-		entries.sort_custom(_before)
-		for entry: Dictionary in entries:
-			lines.append_array(["", "[[%s]]" % table[0], "key = \"%s\"" % entry.key.c_escape(),
-				"x = %d" % entry.tile.x, "y = %d" % entry.tile.y])
-			if table[0] == "object":
-				lines.append("rot = %d" % entry.rot)
-	return "\n".join(lines) + "\n"
+	var files := {}
+	for square: Vector2i in squares:
+		var lines := PackedStringArray([
+			"# Generated from the area scenes. Do not edit.",
+			"version = 2",
+			"square = { x = %d, y = %d }" % [square.x, square.y]])
+		if found.spawn != null and _square_of(found.spawn) == square:
+			lines.append("spawn = { x = %d, y = %d }" % [found.spawn.x, found.spawn.y])
+		lines.append_array(["", "[ground]", "rows = ["])
+		var corner := square * SQUARE
+		for y in range(SQUARE - 1, -1, -1):
+			var row := ""
+			for x in SQUARE:
+				row += found.ground.get(corner + Vector2i(x, y), ".")
+			lines.append("  \"%s\"," % row)
+		lines.append("]")
+		for table: Array in [["object", found.objects], ["npc", found.npcs]]:
+			for entry: Dictionary in table[1]:
+				if _square_of(entry.tile) != square:
+					continue
+				lines.append_array(["", "[[%s]]" % table[0], "key = \"%s\"" % entry.key.c_escape(),
+					"x = %d" % entry.tile.x, "y = %d" % entry.tile.y])
+				if table[0] == "object":
+					lines.append("rot = %d" % entry.rot)
+		files["%d_%d.toml" % [square.x, square.y]] = "\n".join(lines) + "\n"
+	return files

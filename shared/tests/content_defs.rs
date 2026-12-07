@@ -39,7 +39,7 @@ const NAMED: &str = "name = \"N\"\nexamine = \"E\"\n";
 #[test]
 fn each_kind_parses_with_its_defaults() {
     let text = format!(
-        "[item.a]\n{NAMED}\n[npc.b]\n{NAMED}\n[object.c]\n{NAMED}\n\
+        "[item.a]\n{NAMED}\n[npc.b]\n{NAMED}\n[object.c]\n{NAMED}model = \"c.tscn\"\n\
          [var.d]\ntype = \"int\"\n[var.e]\ntype = \"bool\"\n[varbit.f]\nvar = \"var.d\"\nlsb = 0\nmsb = 3\n"
     );
     let defs = load(&[("a.toml", &text)]).unwrap();
@@ -53,6 +53,7 @@ fn each_kind_parses_with_its_defaults() {
     assert_eq!((npc.combat_level, npc.size), (None, 1));
     let object = &defs.objects["object.c"];
     assert_eq!((object.width, object.length), (1, 1));
+    assert_eq!(object.category, "misc");
     assert_eq!(
         (object.blocks_walk, object.blocks_projectiles),
         (true, false)
@@ -131,17 +132,17 @@ fn field_rules_are_enforced() {
     );
     assert_one_error(&format!("[npc.a]\n{NAMED}size = 0\n"), "npc.a", "size");
     assert_one_error(
-        &format!("[object.a]\n{NAMED}width = 0\n"),
+        &format!("[object.a]\n{NAMED}model = \"a.tscn\"\nwidth = 0\n"),
         "object.a",
         "width",
     );
     assert_one_error(
-        &format!("[object.a]\n{NAMED}length = 0\n"),
+        &format!("[object.a]\n{NAMED}model = \"a.tscn\"\nlength = 0\n"),
         "object.a",
         "length",
     );
     assert_one_error(
-        &format!("[object.a]\n{NAMED}options = [\"\"]\n"),
+        &format!("[object.a]\n{NAMED}model = \"a.tscn\"\noptions = [\"\"]\n"),
         "object.a",
         "empty",
     );

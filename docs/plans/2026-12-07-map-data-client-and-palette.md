@@ -1,6 +1,8 @@
 # Data-driven client, piece catalogue and map palette (M1 step 7b)
 
-Status: **design, awaiting approval**. The task list is added after approval.
+Status: **approved 2026-12-07**, in progress.
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans.
 
 Builds on `2026-12-07-map-format-and-exporter.md`. The town moves to 7c and the minimap to 7d.
 
@@ -77,3 +79,29 @@ by it.
 ## Left to the builder
 Dock layout, field and class names, the fingerprint algorithm. Recorded as ADR 0009, which replaces the "client renders
 the scene" decision in 0008.
+
+---
+
+# Implementation plan
+
+Executed inline on `main`. Tests first, Conventional Commits, everything green at each commit.
+
+## Review focus
+1. A footprint crossing a square border, and negative coordinates: blocked and drawn the same as anywhere else.
+2. Ground moved out of a square leaves no stale file behind (`--check` fails on one).
+3. A catalogue entry whose model file is missing: the check fails; the game shows a placeholder, not a crash.
+4. Placing or drawing over an identical piece adds nothing (the export would refuse a duplicate).
+5. A CRLF checkout gives the same fingerprint as an LF one.
+
+## Tasks
+1. **Catalogue, squares, fingerprint** (`shared`, `content/`, `client/models/`, exporter). `ObjectDef` gains
+   `model: String`, `category: String`, optional `name`/`examine`. Map format v2: `square = {x, y}`, 64 rows of 64
+   (north first), placements in world tiles with the anchor inside the square. `map::read_squares(root)`,
+   `WorldMap::fingerprint: u64`. `commit feat(shared,client): object catalogue and map squares`.
+2. **Protocol 3:** `LoginReply::Accepted { fingerprint }`; `ServerConfig::fingerprint`;
+   `ConnectOptions::fingerprint: Option<u64>`, `SessionError::MapsDiffer`. `feat: map fingerprint at login`.
+3. **Data-driven client:** `ContentLibrary` in `client-ext`, `client/scripts/map_view.gd` (3x3 squares), generic
+   `map_object.gd` showing the catalogue model, model bounds check in `cli.gd --check`, test yard converted, piece scenes
+   removed. `feat(client): build the world from map data`.
+4. **Palette:** `client/addons/map_export/palette/{ops,dock}.gd`, plugin wiring with undo. `feat(client): map palette`.
+5. **Docs:** `docs/design/maps.md`, `content.md`, `protocol.md`, ADR 0009, CLAUDE.md, roadmap, backlog, outcome.

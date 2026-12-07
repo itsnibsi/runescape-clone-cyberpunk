@@ -49,6 +49,10 @@ pub struct ItemDef {
     pub actions: Vec<String>,
 }
 
+fn misc() -> String {
+    "misc".to_string()
+}
+
 fn one() -> u8 {
     1
 }
@@ -85,8 +89,16 @@ pub enum ObjectShape {
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ObjectDef {
-    pub name: String,
-    pub examine: String,
+    /// With `examine`: what the player sees. An object with neither is scenery, with no menu.
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub examine: Option<String>,
+    /// Scene or glTF under `client/models/`, built around the anchor tile.
+    pub model: String,
+    /// Groups the map palette.
+    #[serde(default = "misc")]
+    pub category: String,
     #[serde(default = "one")]
     pub width: u8,
     #[serde(default = "one")]

@@ -163,7 +163,13 @@ impl Loader {
             }
             Kind::Object => {
                 let def: super::ObjectDef = parse(value)?;
-                check_text(&def.name, &def.examine)?;
+                match (&def.name, &def.examine) {
+                    (Some(name), Some(examine)) => check_text(name, examine)?,
+                    (None, None) if def.options.is_empty() => {}
+                    (None, None) => return Err("scenery has no options".into()),
+                    _ => return Err("name and examine come together".into()),
+                }
+                check_model(&def.model)?;
                 check_options(&def.options)?;
                 check_size("width", def.width)?;
                 check_size("length", def.length)?;
@@ -242,6 +248,22 @@ fn check_text(name: &str, examine: &str) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+fn check_model(model: &str) -> Result<(), String> {
+    let plain = !model.is_empty()
+        && !model.contains(['\\', ':'])
+        && model
+            .split('/')
+            .all(|part| !matches!(part, "" | "." | ".."));
+    let known = [".tscn", ".glb", ".gltf"]
+        .iter()
+        .any(|end| model.ends_with(end));
+    if plain && known {
+        Ok(())
+    } else {
+        Err("model must be a .tscn, .glb or .gltf path under client/models/".into())
+    }
 }
 
 fn check_options(options: &[String]) -> Result<(), String> {

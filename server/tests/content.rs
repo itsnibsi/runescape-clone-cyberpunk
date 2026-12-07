@@ -103,22 +103,23 @@ fn tiny_content() -> tempfile::TempDir {
     lock.assign(&shared::content::load_defs(dir.path()).unwrap())
         .unwrap();
     std::fs::write(dir.path().join("ids.lock"), lock.to_text()).unwrap();
-    let rows = ["\"dddddddd\""; 8].join(", ");
+    let row = format!("\"{}\"", "d".repeat(64));
+    let rows = vec![row; 64].join(", ");
     let map = format!(
-        "version = 1\narea = \"a\"\nspawn = {{ x = 5, y = 6 }}\n[ground]\nx = 0\ny = 0\nrows = [{rows}]\n"
+        "version = 2\nsquare = {{ x = 0, y = 0 }}\nspawn = {{ x = 5, y = 6 }}\n[ground]\nrows = [{rows}]\n"
     );
-    std::fs::write(dir.path().join("maps/a.toml"), map).unwrap();
+    std::fs::write(dir.path().join("maps/0_0.toml"), map).unwrap();
     dir
 }
 
 #[test]
 fn a_broken_map_stops_startup_and_names_the_file() {
     let dir = tiny_content();
-    std::fs::write(dir.path().join("maps/a.toml"), "version = 9").unwrap();
+    std::fs::write(dir.path().join("maps/0_0.toml"), "version = 9").unwrap();
     let (code, out, err) = refused(dir.path());
     assert_eq!(code, Some(1), "{err}");
     assert!(!out.contains("LISTENING"), "{out}");
-    assert!(err.contains("maps/a.toml"), "{err}");
+    assert!(err.contains("maps/0_0.toml"), "{err}");
 }
 
 #[test]

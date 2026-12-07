@@ -1,4 +1,6 @@
 [object.slag_heap]
+model = "slag_heap.tscn"
+category = "salvage"
 name = "Slag heap"
 examine = "Everything the junction gave up on, in one pile."
 width = 2
@@ -7,11 +9,15 @@ blocks_projectiles = true
 options = ["Salvage"]
 
 [object.chain_fence]
+model = "chain_fence.tscn"
+category = "fences"
 name = "Chain-link fence"
 examine = "Keeps out anyone who can't find the hole."
 shape = "wall"
 
 [object.shed_wall]
+model = "shed_wall.tscn"
+category = "walls"
 name = "Shed wall"
 examine = "Corrugated tin, patched with other corrugated tin."
 shape = "wall"

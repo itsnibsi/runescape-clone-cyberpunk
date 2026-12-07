@@ -98,7 +98,7 @@ fn run(root: &Path, action: Action) -> Result<(), Vec<String>> {
                 .iter()
                 .map(|k| format!("{} {}", content.defs.keys(*k).count(), k.prefix()))
                 .collect();
-            println!("OK: {}, {} map", counts.join(", "), map.areas);
+            println!("OK: {}, {} map square", counts.join(", "), map.squares);
         }
         Action::Init | Action::Write => {
             let mut lock = if matches!(action, Action::Init) {

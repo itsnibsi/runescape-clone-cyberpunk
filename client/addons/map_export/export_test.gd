@@ -14,6 +14,7 @@ func _initialize() -> void:
 		return
 	_exact_output(exporter)
 	_bad_scenes(exporter)
+	_squares(exporter)
 	for failure in _failures:
 		print("EXPORT_FAIL:", failure)
 	if _failures.is_empty():
@@ -36,17 +37,14 @@ func _exact_output(exporter: Script) -> void:
 	_add(root, "map_player_spawn", "Spawn", Vector3(4.5, 0, -8.5))
 
 	var expected := "\n".join([
-		"# Generated from the Godot scene of the same name. Do not edit.",
-		"version = 1",
-		"area = \"yard\"",
+		"# Generated from the area scenes. Do not edit.",
+		"version = 2",
+		"square = { x = 0, y = 0 }",
 		"spawn = { x = 4, y = 8 }",
 		"",
 		"[ground]",
-		"x = 4",
-		"y = 7",
 		"rows = [",
-		"  \"ddw\",",
-		"  \"ddd\",",
+		_rows({8: [4, "ddw"], 7: [4, "ddd"]}),
 		"]",
 		"",
 		"[[object]]",
@@ -60,12 +58,53 @@ func _exact_output(exporter: Script) -> void:
 		"x = 4",
 		"y = 7",
 		""])
-	var result: Dictionary = exporter.export_area(root)
+	var result: Dictionary = exporter.export_areas([root])
 	if not result.errors.is_empty():
 		_failures.append("unexpected errors: %s" % [result.errors])
-	elif result.text != expected:
-		_failures.append("output differs:\n%s" % result.text)
+	elif result.files.keys() != ["0_0.toml"] or result.files["0_0.toml"] != expected:
+		_failures.append("output differs:\n%s" % [result.files])
 	root.free()
+
+## The 64 row lines of a square, northernmost first; `patches` maps a local y to `[local x, letters]`.
+func _rows(patches: Dictionary) -> String:
+	var lines := PackedStringArray()
+	for y in range(63, -1, -1):
+		var row := ".".repeat(64)
+		if patches.has(y):
+			var at: int = patches[y][0]
+			var letters: String = patches[y][1]
+			row = row.substr(0, at) + letters + row.substr(at + letters.length())
+		lines.append("  \"%s\"," % row)
+	return "\n".join(lines)
+
+## Ground across a border and at negative coordinates, two areas sharing a square, and what they may not share.
+func _squares(exporter: Script) -> void:
+	var west := _area()
+	_ground(west, "Border", "dirt", Vector2i(4, 1), Vector3(-2, 0, 0))
+	var east := _area()
+	_ground(east, "Shared", "grass", Vector2i(2, 1), Vector3(10, 0, 0))
+	var result: Dictionary = exporter.export_areas([west, east])
+	var names: Array = result.files.keys()
+	names.sort()
+	if not result.errors.is_empty() or names != ["-1_0.toml", "0_0.toml"]:
+		_failures.append("squares: %s %s" % [names, result.errors])
+	else:
+		if not result.files["-1_0.toml"].contains(_rows({0: [62, "dd"]})):
+			_failures.append("west square is wrong")
+		if not result.files["0_0.toml"].contains(_rows({0: [0, "dd........mm"]})):
+			_failures.append("shared square is wrong")
+	east.free()
+
+	var clash := _area()
+	_ground(clash, "Clash", "grass", Vector2i(1, 1), Vector3(0, 0, 0))
+	_add(clash, "map_player_spawn", "Mine", Vector3(0.5, 0, -0.5))
+	_add(west, "map_player_spawn", "Theirs", Vector3(1.5, 0, -0.5))
+	var errors: PackedStringArray = exporter.export_areas([west, clash]).errors
+	var all := "\n".join(errors)
+	if errors.size() != 2 or not all.contains("ground overlaps") or not all.contains("second player spawn"):
+		_failures.append("overlap and spawns across areas: %s" % [errors])
+	west.free()
+	clash.free()
 
 func _bad_scenes(exporter: Script) -> void:
 	_expect_error(exporter, "Nudged", "off the tile grid", func(root: Node3D) -> void:
@@ -99,7 +138,7 @@ func _expect_error(exporter: Script, node_name: String, message: String, build: 
 	var root := _area()
 	_ground(root, "Floor", "dirt", Vector2i(4, 4), Vector3(0, 0, 0))
 	build.call(root)
-	var errors: PackedStringArray = exporter.export_area(root).errors
+	var errors: PackedStringArray = exporter.export_areas([root]).errors
 	if errors.size() != 1 or not errors[0].contains(node_name) or not errors[0].contains(message):
 		_failures.append("%s: expected one '%s' error, got %s" % [node_name, message, errors])
 	root.free()

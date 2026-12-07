@@ -1,4 +1,5 @@
-//! Exported maps (`<content>/maps/*.toml`) and the collision they imply. See `docs/design/maps.md`.
+//! Exported maps (`<content>/maps/<sx>_<sy>.toml`, one per map square) and the collision they imply. The server,
+//! `content-check` and the client read them through here. See `docs/design/maps.md`.
 
 use crate::collision::{CollisionFlags, CollisionMap};
 use crate::constants::MAP_SQUARE_TILES;
@@ -10,23 +11,55 @@ use std::fs;
 use std::path::Path;
 
 /// Version of the export format the loader reads.
-const FORMAT_VERSION: u32 = 1;
-/// Furthest a coordinate may be from the origin, so sums cannot overflow.
-const LIMIT: i32 = 1 << 20;
+const FORMAT_VERSION: u32 = 2;
+/// Furthest a square may be from the origin, so tile sums cannot overflow.
+const SQUARE_LIMIT: i32 = 1 << 14;
+const SIZE: i32 = MAP_SQUARE_TILES as i32;
 
 /// Every map, merged into what the server needs.
 pub struct WorldMap {
     pub collision: CollisionMap,
     pub spawn: TileCoord,
-    pub areas: usize,
+    pub squares: usize,
+    /// Equal on two machines when their maps and object definitions agree.
+    pub fingerprint: u64,
+}
+
+/// One map square as written by the exporter.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MapSquare {
+    pub square: (i32, i32),
+    pub spawn: Option<(i32, i32)>,
+    /// 64 rows of 64 surface letters, northernmost first; `.` is no ground.
+    pub rows: Vec<String>,
+    /// Anchored in this square; coordinates are world tiles.
+    pub objects: Vec<Placement>,
+    pub npcs: Vec<NpcSpawn>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Placement {
+    pub key: String,
+    pub x: i32,
+    pub y: i32,
+    /// Quarter turns counter-clockwise.
+    pub rot: u8,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NpcSpawn {
+    pub key: String,
+    pub x: i32,
+    pub y: i32,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct MapFile {
     version: u32,
-    #[serde(rename = "area")]
-    _area: String,
+    square: Tile,
     spawn: Option<Tile>,
     ground: Ground,
     #[serde(default, rename = "object")]
@@ -42,50 +75,40 @@ struct Tile {
     y: i32,
 }
 
-/// `x`, `y` is the south-west tile; `rows` run from north to south.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Ground {
-    x: i32,
-    y: i32,
     rows: Vec<String>,
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Placement {
-    key: String,
-    x: i32,
-    y: i32,
-    /// Quarter turns counter-clockwise.
-    rot: u8,
+type GroundTiles = BTreeMap<(i32, i32), CollisionFlags>;
+
+/// Parse every `*.toml` under `content_root/maps`. This checks each file on its own, not the content keys.
+pub fn read_squares(content_root: &Path) -> Result<Vec<MapSquare>, Vec<ContentError>> {
+    let mut errors = Vec::new();
+    let squares = read_files(content_root, &mut errors);
+    if errors.is_empty() {
+        Ok(squares.into_iter().map(|f| f.square).collect())
+    } else {
+        Err(errors)
+    }
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct NpcSpawn {
-    key: String,
-    x: i32,
-    y: i32,
-}
-
-/// Load every `*.toml` under `content_root/maps`, reporting all problems at once.
+/// Load every map and check it against the definitions, reporting all problems at once.
 pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<ContentError>> {
     let mut errors = Vec::new();
-    let files = read_files(&content_root.join("maps"), &mut errors);
-    if files.is_empty() && errors.is_empty() {
-        errors.push(error("maps", None, "no maps (export them from the editor)"));
-    }
+    let files = read_files(content_root, &mut errors);
 
-    // All ground first, so one map's void cannot erase another's floor.
-    let mut ground: BTreeMap<(i32, i32), (CollisionFlags, usize)> = BTreeMap::new();
-    for (index, (label, map)) in files.iter().enumerate() {
-        add_ground(label, index, &map.ground, &files, &mut ground, &mut errors);
+    // All ground first: footprints may reach into a neighbouring square.
+    let mut ground = GroundTiles::new();
+    for file in &files {
+        add_ground(&file.square, &mut ground);
     }
     let mut collision = collision_of(&ground);
 
     let mut filled: BTreeSet<(i32, i32)> = BTreeSet::new();
-    for (label, map) in &files {
+    for file in &files {
+        let (label, map) = (&file.label, &file.square);
         add_objects(
             label,
             map,
@@ -103,15 +126,16 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
             .contains(CollisionFlags::BLOCKED)
     };
     let mut spawn = None;
-    for (label, map) in &files {
-        if let Some(tile) = map.spawn {
-            if spawn.replace(TileCoord::new(tile.x, tile.y, 0)).is_some() {
+    for file in &files {
+        let label = &file.label;
+        if let Some((x, y)) = file.square.spawn {
+            if spawn.replace(TileCoord::new(x, y, 0)).is_some() {
                 errors.push(error(label, None, "more than one player spawn"));
-            } else if blocked(&collision, tile.x, tile.y) {
+            } else if blocked(&collision, x, y) {
                 errors.push(error(label, None, "the player spawn is on a blocked tile"));
             }
         }
-        for npc in &map.npcs {
+        for npc in &file.square.npcs {
             if !defs.npcs.contains_key(&npc.key) {
                 errors.push(error(label, Some(&npc.key), "unknown npc"));
             } else if blocked(&collision, npc.x, npc.y) {
@@ -127,10 +151,31 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
         Some(spawn) if errors.is_empty() => Ok(WorldMap {
             collision,
             spawn,
-            areas: files.len(),
+            squares: files.len(),
+            fingerprint: fingerprint(&files, defs),
         }),
         _ => Err(errors),
     }
+}
+
+/// FNV-1a over the map files (ignoring carriage returns) and the object definitions. It only has to spot a
+/// difference between honest copies, not resist tampering.
+fn fingerprint(files: &[Loaded], defs: &Defs) -> u64 {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    let mut eat = |text: &str| {
+        for byte in text.bytes().filter(|&b| b != b'\r').chain([0]) {
+            hash = (hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3);
+        }
+    };
+    for file in files {
+        eat(&file.label);
+        eat(&file.text);
+    }
+    for (key, def) in &defs.objects {
+        eat(key);
+        eat(&format!("{def:?}"));
+    }
+    hash
 }
 
 fn error(file: &str, key: Option<&str>, message: impl Into<String>) -> ContentError {
@@ -141,9 +186,16 @@ fn error(file: &str, key: Option<&str>, message: impl Into<String>) -> ContentEr
     }
 }
 
-/// Parsed maps with their labels, in file name order.
-fn read_files(dir: &Path, errors: &mut Vec<ContentError>) -> Vec<(String, MapFile)> {
-    let entries = match fs::read_dir(dir).and_then(|d| d.collect::<Result<Vec<_>, _>>()) {
+struct Loaded {
+    label: String,
+    text: String,
+    square: MapSquare,
+}
+
+/// The good map files in name order; problems go to `errors`.
+fn read_files(content_root: &Path, errors: &mut Vec<ContentError>) -> Vec<Loaded> {
+    let dir = content_root.join("maps");
+    let entries = match fs::read_dir(&dir).and_then(|d| d.collect::<Result<Vec<_>, _>>()) {
         Ok(entries) => entries,
         Err(e) => {
             let message = format!("no maps: cannot read directory {}: {e}", dir.display());
@@ -154,83 +206,100 @@ fn read_files(dir: &Path, errors: &mut Vec<ContentError>) -> Vec<(String, MapFil
     let mut paths: Vec<_> = entries.into_iter().map(|e| e.path()).collect();
     paths.retain(|p| p.extension().is_some_and(|e| e == "toml"));
     paths.sort();
+    if paths.is_empty() {
+        errors.push(error("maps", None, "no maps (export them from the editor)"));
+    }
     let mut files = Vec::new();
     for path in paths {
         let name = path.file_name().unwrap_or_default().to_string_lossy();
         let label = format!("maps/{name}");
         let parsed = fs::read_to_string(&path)
             .map_err(|e| format!("cannot read: {e}"))
-            .and_then(|text| {
-                toml::from_str::<MapFile>(&text).map_err(|e| e.to_string().trim_end().to_string())
-            });
+            .and_then(|text| parse(&name, &text).map(|square| (text, square)));
         match parsed {
-            Ok(map) if map.version != FORMAT_VERSION => {
-                let message = format!("unsupported version {}", map.version);
-                errors.push(error(&label, None, message));
-            }
-            Ok(map) => files.push((label, map)),
+            Ok((text, square)) => files.push(Loaded {
+                label,
+                text,
+                square,
+            }),
             Err(message) => errors.push(error(&label, None, message)),
         }
     }
     files
 }
 
-fn add_ground(
-    label: &str,
-    index: usize,
-    area: &Ground,
-    files: &[(String, MapFile)],
-    ground: &mut BTreeMap<(i32, i32), (CollisionFlags, usize)>,
-    errors: &mut Vec<ContentError>,
-) {
-    let width = area.rows.first().map_or(0, |r| r.chars().count());
-    if area.rows.iter().any(|r| r.chars().count() != width) {
-        return errors.push(error(label, None, "ground rows differ in length"));
+fn parse(file_name: &str, text: &str) -> Result<MapSquare, String> {
+    let file: MapFile = toml::from_str(text).map_err(|e| e.to_string().trim_end().to_string())?;
+    if file.version != FORMAT_VERSION {
+        return Err(format!("unsupported version {}", file.version));
     }
-    let fits = |start: i32, len: usize| (-LIMIT..=LIMIT).contains(&start) && len <= LIMIT as usize;
-    if !fits(area.x, width) || !fits(area.y, area.rows.len()) {
-        return errors.push(error(label, None, "ground is out of range"));
+    let (sx, sy) = (file.square.x, file.square.y);
+    let range = -SQUARE_LIMIT..=SQUARE_LIMIT;
+    if !range.contains(&sx) || !range.contains(&sy) {
+        return Err("square is out of range".into());
     }
-    let mut overlapped = None;
-    for (dy, row) in area.rows.iter().rev().enumerate() {
+    if file_name != format!("{sx}_{sy}.toml") {
+        return Err(format!("square {sx}, {sy} does not match the file name"));
+    }
+    let rows = &file.ground.rows;
+    if rows.len() != SIZE as usize || rows.iter().any(|r| r.chars().count() != SIZE as usize) {
+        return Err("ground must be 64 rows of 64".into());
+    }
+    if let Some(other) = rows
+        .iter()
+        .flat_map(|r| r.chars())
+        .find(|c| !".dgcmw".contains(*c))
+    {
+        return Err(format!("unknown surface {other:?}"));
+    }
+    let spawn = file.spawn.map(|t| (t.x, t.y));
+    let outside = |x: i32, y: i32| (x.div_euclid(SIZE), y.div_euclid(SIZE)) != (sx, sy);
+    let stray = spawn
+        .into_iter()
+        .chain(file.objects.iter().map(|o| (o.x, o.y)))
+        .chain(file.npcs.iter().map(|n| (n.x, n.y)))
+        .find(|&(x, y)| outside(x, y));
+    if let Some((x, y)) = stray {
+        return Err(format!("{x}, {y} is outside this square"));
+    }
+    Ok(MapSquare {
+        square: (sx, sy),
+        spawn,
+        rows: file.ground.rows,
+        objects: file.objects,
+        npcs: file.npcs,
+    })
+}
+
+fn add_ground(map: &MapSquare, ground: &mut GroundTiles) {
+    let (west, south) = (map.square.0 * SIZE, map.square.1 * SIZE);
+    for (dy, row) in map.rows.iter().rev().enumerate() {
         for (dx, surface) in row.chars().enumerate() {
             let flags = match surface {
                 '.' => continue,
-                'd' | 'g' | 'c' | 'm' => CollisionFlags::EMPTY,
                 'w' => CollisionFlags::BLOCKED | CollisionFlags::WATER,
-                other => {
-                    let message = format!("unknown surface {other:?}");
-                    return errors.push(error(label, None, message));
-                }
+                _ => CollisionFlags::EMPTY,
             };
-            let tile = (area.x + dx as i32, area.y + dy as i32);
-            if let Some((_, other)) = ground.insert(tile, (flags, index)) {
-                overlapped = Some(other);
-            }
+            ground.insert((west + dx as i32, south + dy as i32), flags);
         }
-    }
-    if let Some(other) = overlapped {
-        let message = format!("ground overlaps {}", files[other].0);
-        errors.push(error(label, None, message));
     }
 }
 
 /// Every map square with any ground starts fully blocked; ground tiles then get their own flags.
-fn collision_of(ground: &BTreeMap<(i32, i32), (CollisionFlags, usize)>) -> CollisionMap {
+fn collision_of(ground: &GroundTiles) -> CollisionMap {
     let mut collision = CollisionMap::new();
-    let size = MAP_SQUARE_TILES as i32;
     let squares: BTreeSet<(i32, i32)> = ground
         .keys()
         .map(|&(x, y)| TileCoord::new(x, y, 0).map_square())
         .collect();
     for (sx, sy) in squares {
-        for x in sx * size..(sx + 1) * size {
-            for y in sy * size..(sy + 1) * size {
+        for x in sx * SIZE..(sx + 1) * SIZE {
+            for y in sy * SIZE..(sy + 1) * SIZE {
                 collision.set(TileCoord::new(x, y, 0), CollisionFlags::BLOCKED);
             }
         }
     }
-    for (&(x, y), &(flags, _)) in ground {
+    for (&(x, y), &flags) in ground {
         collision.set(TileCoord::new(x, y, 0), flags);
     }
     collision
@@ -238,9 +307,9 @@ fn collision_of(ground: &BTreeMap<(i32, i32), (CollisionFlags, usize)>) -> Colli
 
 fn add_objects(
     label: &str,
-    map: &MapFile,
+    map: &MapSquare,
     defs: &Defs,
-    ground: &BTreeMap<(i32, i32), (CollisionFlags, usize)>,
+    ground: &GroundTiles,
     collision: &mut CollisionMap,
     filled: &mut BTreeSet<(i32, i32)>,
     errors: &mut Vec<ContentError>,
@@ -316,18 +385,18 @@ mod tests {
 [object.heap]
 name = "Heap"
 examine = "x"
+model = "heap.tscn"
 width = 2
 length = 3
 blocks_projectiles = true
 
 [object.fence]
-name = "Fence"
-examine = "x"
+model = "fence.tscn"
+category = "fences"
 shape = "wall"
 
 [object.litter]
-name = "Litter"
-examine = "x"
+model = "litter.glb"
 blocks_walk = false
 
 [npc.mara]
@@ -335,16 +404,35 @@ name = "Mara"
 examine = "x"
 "#;
 
-    /// An 8x8 dirt square with its south-west tile at (10, 20), spawn at (11, 21), plus `extra`.
-    fn yard(extra: &str) -> String {
-        let rows = ["\"dddddddd\""; 8].join(", ");
+    /// A square file: 64x64 with dirt on `ground` (world tiles), plus `extra`.
+    fn square(sx: i32, sy: i32, ground: &[(i32, i32, i32, i32)], extra: &str) -> String {
+        let rows: Vec<String> = (0..64)
+            .rev()
+            .map(|dy| {
+                let row: String = (0..64)
+                    .map(|dx| {
+                        let (x, y) = (sx * 64 + dx, sy * 64 + dy);
+                        let inside = ground
+                            .iter()
+                            .any(|&(gx, gy, w, h)| x >= gx && x < gx + w && y >= gy && y < gy + h);
+                        if inside { 'd' } else { '.' }
+                    })
+                    .collect();
+                format!("\"{row}\"")
+            })
+            .collect();
         format!(
-            "version = 1\narea = \"yard\"\nspawn = {{ x = 11, y = 21 }}\n\
-             [ground]\nx = 10\ny = 20\nrows = [{rows}]\n{extra}"
+            "version = 2\nsquare = {{ x = {sx}, y = {sy} }}\n{extra}\n[ground]\nrows = [{}]\n",
+            rows.join(", ")
         )
     }
 
-    fn load(maps: &[(&str, &str)]) -> Result<WorldMap, Vec<ContentError>> {
+    /// An 8x8 dirt patch with its south-west tile at (10, 20), spawn at (11, 21), plus `extra` tables.
+    fn yard(extra: &str) -> String {
+        square(0, 0, &[(10, 20, 8, 8)], "spawn = { x = 11, y = 21 }") + extra
+    }
+
+    fn content(maps: &[(&str, &str)]) -> TempDir {
         let dir = TempDir::new().unwrap();
         fs::create_dir_all(dir.path().join("data")).unwrap();
         fs::create_dir_all(dir.path().join("maps")).unwrap();
@@ -352,18 +440,23 @@ examine = "x"
         for (name, text) in maps {
             fs::write(dir.path().join("maps").join(name), text).unwrap();
         }
+        dir
+    }
+
+    fn load(maps: &[(&str, &str)]) -> Result<WorldMap, Vec<ContentError>> {
+        let dir = content(maps);
         load_maps(dir.path(), &load_defs(dir.path()).unwrap())
     }
 
     fn ok(extra: &str) -> WorldMap {
-        match load(&[("yard.toml", &yard(extra))]) {
+        match load(&[("0_0.toml", &yard(extra))]) {
             Ok(map) => map,
             Err(e) => panic!("{e:?}"),
         }
     }
 
     fn errors(text: &str) -> String {
-        match load(&[("yard.toml", text)]) {
+        match load(&[("0_0.toml", text)]) {
             Ok(_) => panic!("loaded"),
             Err(e) => e
                 .iter()
@@ -385,7 +478,7 @@ examine = "x"
     fn ground_is_open_and_the_rest_of_its_square_is_blocked() {
         let map = ok("");
         assert_eq!(map.spawn, TileCoord::new(11, 21, 0));
-        assert_eq!(map.areas, 1);
+        assert_eq!(map.squares, 1);
         assert_eq!(at(&map, 10, 20), F::EMPTY);
         assert_eq!(at(&map, 17, 27), F::EMPTY);
         for (x, y) in [(9, 20), (18, 20), (10, 19), (10, 28), (0, 0), (63, 63)] {
@@ -395,13 +488,14 @@ examine = "x"
 
     #[test]
     fn rows_run_north_to_south_and_water_blocks() {
-        let text = "version = 1\narea = \"a\"\nspawn = { x = 0, y = 0 }\n\
-                    [ground]\nx = 0\ny = 0\nrows = [\"w.\", \"dg\"]\n";
-        let map = load(&[("a.toml", text)]).ok().unwrap();
+        let mut text = square(0, 0, &[(0, 0, 2, 2)], "spawn = { x = 0, y = 0 }");
+        // The second row from the south starts "dd": make its first tile water.
+        let row = format!("\"dd{}\"", ".".repeat(62));
+        text = text.replacen(&row, &row.replacen('d', "w", 1), 1);
+        let map = load(&[("0_0.toml", &text)]).ok().unwrap();
         assert_eq!(at(&map, 0, 1), F::BLOCKED | F::WATER);
-        assert_eq!(at(&map, 1, 1), F::BLOCKED);
+        assert_eq!(at(&map, 1, 1), F::EMPTY);
         assert_eq!(at(&map, 0, 0), F::EMPTY);
-        assert_eq!(at(&map, 1, 0), F::EMPTY);
     }
 
     #[test]
@@ -488,14 +582,14 @@ examine = "x"
                 "npc.nobody: unknown npc",
             ),
             (
-                "[[npc]]\nkey = \"npc.mara\"\nx = 99\ny = 22\n".into(),
+                "[[npc]]\nkey = \"npc.mara\"\nx = 40\ny = 22\n".into(),
                 "npc.mara: stands on a blocked tile",
             ),
         ];
         for (extra, want) in cases {
             let got = errors(&yard(&extra));
             assert!(
-                got.contains("maps/yard.toml") && got.contains(want),
+                got.contains("maps/0_0.toml") && got.contains(want),
                 "{want}: {got}"
             );
         }
@@ -503,24 +597,28 @@ examine = "x"
 
     #[test]
     fn file_errors_are_reported() {
+        let good = yard("");
         let cases = [
             (
-                yard("").replace("version = 1", "version = 2"),
+                good.replace("version = 2", "version = 1"),
                 "unsupported version",
             ),
             (yard("colour = 1\n"), "unknown field"),
-            ("version = [".to_string(), "maps/yard.toml"),
+            ("version = [".to_string(), "maps/0_0.toml"),
+            (good.replacen(&".".repeat(64), "..", 1), "64 rows of 64"),
+            (good.replacen("dddddddd", "zddddddd", 1), "unknown surface"),
             (
-                yard("").replacen("\"dddddddd\"", "\"ddd\"", 1),
-                "rows differ in length",
-            ),
-            (
-                yard("").replacen("\"dddddddd\"", "\"dddddddz\"", 1),
-                "unknown surface",
-            ),
-            (
-                yard("").replace("spawn = { x = 11, y = 21 }\n", ""),
+                good.replace("spawn = { x = 11, y = 21 }", ""),
                 "no player spawn",
+            ),
+            (
+                good.replace("square = { x = 0", "square = { x = 1"),
+                "file name",
+            ),
+            (yard(&object("heap", 70, 22, 0)), "outside this square"),
+            (
+                good.replace("x = 11, y = 21", "x = 75, y = 21"),
+                "outside this square",
             ),
         ];
         for (text, want) in cases {
@@ -530,28 +628,76 @@ examine = "x"
     }
 
     #[test]
-    fn no_maps_two_spawns_and_overlapping_areas_are_errors() {
+    fn no_maps_and_two_spawns_are_errors() {
         let none = load(&[]).err().unwrap();
         assert!(none[0].to_string().contains("no maps"), "{none:?}");
-        let both = load(&[("a.toml", &yard("")), ("b.toml", &yard(""))])
+        let second = square(1, 0, &[(64, 0, 4, 4)], "spawn = { x = 64, y = 0 }");
+        let both = load(&[("0_0.toml", &yard("")), ("1_0.toml", &second)])
             .err()
             .unwrap();
-        let both = both
-            .iter()
-            .map(ToString::to_string)
-            .collect::<Vec<_>>()
-            .join("\n");
-        assert!(both.contains("more than one player spawn"), "{both}");
-        assert!(both.contains("ground overlaps maps/a.toml"), "{both}");
+        assert!(
+            both[0].to_string().contains("more than one player spawn"),
+            "{both:?}"
+        );
     }
 
     #[test]
-    fn a_wall_must_be_one_by_one() {
-        let dir = TempDir::new().unwrap();
-        fs::create_dir_all(dir.path().join("data")).unwrap();
-        let text = "[object.long]\nname = \"a\"\nexamine = \"b\"\nshape = \"wall\"\nwidth = 2\n";
-        fs::write(dir.path().join("data/o.toml"), text).unwrap();
-        let got = load_defs(dir.path()).err().unwrap();
-        assert!(got[0].to_string().contains("a wall is 1x1"), "{got:?}");
+    fn footprints_cross_square_borders_and_negative_squares_work() {
+        let west = square(-1, -1, &[(-4, -4, 4, 4)], "spawn = { x = -4, y = -4 }")
+            + &object("heap", -1, -3, 0);
+        let east = square(0, -1, &[(0, -4, 4, 4)], "");
+        let map = load(&[("-1_-1.toml", &west), ("0_-1.toml", &east)])
+            .ok()
+            .unwrap();
+        for (x, y) in [(-1, -3), (0, -3), (-1, -1), (0, -1)] {
+            assert!(at(&map, x, y).contains(F::BLOCKED), "{x},{y}");
+        }
+        assert_eq!(at(&map, 1, -3), F::EMPTY);
+    }
+
+    #[test]
+    fn fingerprint_ignores_line_endings_and_follows_maps_and_objects() {
+        let print = |map: &str, objects: &str| {
+            let dir = content(&[("0_0.toml", map)]);
+            fs::write(dir.path().join("data/o.toml"), objects).unwrap();
+            let defs = load_defs(dir.path()).unwrap();
+            load_maps(dir.path(), &defs).ok().unwrap().fingerprint
+        };
+        let base = print(&yard(""), OBJECTS);
+        assert_eq!(base, print(&yard("").replace('\n', "\r\n"), OBJECTS));
+        assert_ne!(base, print(&yard(&object("heap", 14, 24, 0)), OBJECTS));
+        assert_ne!(
+            base,
+            print(&yard(""), &OBJECTS.replace("length = 3", "length = 2"))
+        );
+    }
+
+    #[test]
+    fn object_definitions_are_checked() {
+        let cases = [
+            (
+                "model = \"a.tscn\"\nshape = \"wall\"\nwidth = 2\n",
+                "a wall is 1x1",
+            ),
+            ("", "missing field `model`"),
+            ("model = \"../a.tscn\"\n", "model must be"),
+            ("model = \"a.png\"\n", "model must be"),
+            (
+                "model = \"a.tscn\"\nname = \"N\"\n",
+                "name and examine come together",
+            ),
+            (
+                "model = \"a.tscn\"\noptions = [\"Open\"]\n",
+                "scenery has no options",
+            ),
+        ];
+        for (fields, want) in cases {
+            let dir = TempDir::new().unwrap();
+            fs::create_dir_all(dir.path().join("data")).unwrap();
+            let text = format!("[object.o]\n{fields}");
+            fs::write(dir.path().join("data/o.toml"), text).unwrap();
+            let got = load_defs(dir.path()).err().unwrap();
+            assert!(got[0].to_string().contains(want), "{want}: {got:?}");
+        }
     }
 }

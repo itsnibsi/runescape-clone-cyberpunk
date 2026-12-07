@@ -46,7 +46,7 @@ async fn main() {
         "content loaded"
     );
 
-    tracing::info!(areas = map.areas, spawn = ?map.spawn, "maps loaded");
+    tracing::info!(squares = map.squares, spawn = ?map.spawn, "maps loaded");
 
     let mut world = WorldConfig {
         spawn: map.spawn,
