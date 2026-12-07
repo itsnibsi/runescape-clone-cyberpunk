@@ -1,4 +1,5 @@
 [item.scrap_steel]
+model = "items/scrap_steel.tscn"
 name = "Scrap steel"
 examine = "Bent, pitted, and still worth more than most things round here."
 value = 4
@@ -7,6 +8,7 @@ tradeable = true
 actions = ["Drop"]
 
 [item.raw_canal_fish]
+model = "items/raw_canal_fish.tscn"
 name = "Raw canal fish"
 examine = "The right number of eyes. Round here that's worth mentioning."
 value = 6
@@ -15,9 +17,75 @@ tradeable = true
 actions = ["Drop"]
 
 [item.scrip]
+model = "items/scrip.tscn"
 name = "Scrip"
 examine = "Soft from other people's pockets."
 value = 1
 stackable = true
+tradeable = true
+actions = ["Drop"]
+
+[item.copper_wire]
+model = "items/copper_wire.tscn"
+name = "Copper wire"
+examine = "Stripped from something that was probably still in use."
+value = 2
+weight_g = 20
+stackable = true
+tradeable = true
+actions = ["Drop"]
+
+[item.spent_cell]
+model = "items/spent_cell.tscn"
+name = "Spent cell"
+examine = "Flat. Somebody kept it anyway, in case."
+value = 1
+weight_g = 45
+stackable = true
+tradeable = true
+actions = ["Drop"]
+
+[item.rag]
+model = "items/rag.tscn"
+name = "Rag"
+examine = "Used for everything, washed for nothing."
+value = 1
+weight_g = 60
+tradeable = true
+actions = ["Drop"]
+
+[item.empty_tin]
+model = "items/empty_tin.tscn"
+name = "Empty tin"
+examine = "The label says peaches. The tin says nothing."
+value = 1
+weight_g = 70
+tradeable = true
+actions = ["Drop"]
+
+[item.pipe_wrench]
+model = "items/pipe_wrench.tscn"
+name = "Pipe wrench"
+examine = "Heavier than any argument it has settled."
+value = 18
+weight_g = 2400
+tradeable = true
+actions = ["Drop"]
+
+[item.plank]
+model = "items/plank.tscn"
+name = "Plank"
+examine = "Mostly wood. The nails come free."
+value = 3
+weight_g = 3000
+tradeable = true
+actions = ["Drop"]
+
+[item.ration_bar]
+model = "items/ration_bar.tscn"
+name = "Ration bar"
+examine = "Best before a date nobody can read."
+value = 5
+weight_g = 90
 tradeable = true
 actions = ["Drop"]

@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4s370"]
+albedo_color = Color(0.6, 0.17, 0.12, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_gtdrb"]
+material = SubResource("StandardMaterial3D_4s370")
+size = Vector3(0.46, 0.05, 0.07)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_olv1i"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_y878a"]
+material = SubResource("StandardMaterial3D_olv1i")
+size = Vector3(0.1, 0.06, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t5vfo"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_b3v20"]
+material = SubResource("StandardMaterial3D_t5vfo")
+size = Vector3(0.14, 0.06, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_40mgh"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_3kbrs"]
+material = SubResource("StandardMaterial3D_40mgh")
+size = Vector3(0.12, 0.06, 0.05)
+
+[node name="PipeWrench" type="Node3D" unique_id=1504175660]
+
+[node name="@MeshInstance3D@22" type="MeshInstance3D" parent="." unique_id=388733093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.05, 0)
+mesh = SubResource("BoxMesh_gtdrb")
+
+[node name="@MeshInstance3D@23" type="MeshInstance3D" parent="." unique_id=511900666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.05, 0.03)
+mesh = SubResource("BoxMesh_y878a")
+
+[node name="@MeshInstance3D@24" type="MeshInstance3D" parent="." unique_id=153675308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 0.05, 0.1)
+mesh = SubResource("BoxMesh_b3v20")
+
+[node name="@MeshInstance3D@25" type="MeshInstance3D" parent="." unique_id=1146578721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, 0.05, -0.04)
+mesh = SubResource("BoxMesh_3kbrs")

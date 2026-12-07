@@ -7,6 +7,7 @@ const MapObject := preload("res://addons/map_export/nodes/map_object.gd")
 const MapNpcSpawn := preload("res://addons/map_export/nodes/map_npc_spawn.gd")
 const MapPlayerSpawn := preload("res://addons/map_export/nodes/map_player_spawn.gd")
 const MapWaypoint := preload("res://addons/map_export/nodes/map_waypoint.gd")
+const MapItemSpawn := preload("res://addons/map_export/nodes/map_item_spawn.gd")
 
 const AREAS_DIR := "res://areas"
 const Surfaces := preload("res://scripts/surfaces.gd")
@@ -66,7 +67,7 @@ static func export_all(check: bool) -> PackedStringArray:
 
 ## Merge area roots into `{"files": {file name: text}, "errors": PackedStringArray}`.
 static func export_areas(roots: Array) -> Dictionary:
-	var found := {"errors": PackedStringArray(), "ground": {}, "objects": [], "npcs": [], "spawn": null}
+	var found := {"errors": PackedStringArray(), "ground": {}, "objects": [], "npcs": [], "items": [], "spawn": null}
 	for root: Node in roots:
 		if root.get_script() != MapArea:
 			found.errors.append("%s: the root node must be a map area" % root.name)
@@ -95,7 +96,7 @@ static func _visit(node: Node, parent: Transform3D, found: Dictionary) -> void:
 	var script: Variant = node.get_script()
 	if script == MapGround:
 		_add_ground(node, here, found)
-	elif script == MapObject or script == MapNpcSpawn or script == MapPlayerSpawn:
+	elif script == MapObject or script == MapNpcSpawn or script == MapPlayerSpawn or script == MapItemSpawn:
 		_add_standing(node, script, here, found)
 	elif script == MapWaypoint and (node.get_parent() == null or node.get_parent().get_script() != MapNpcSpawn):
 		found.errors.append("%s: a route stop belongs under an NPC" % node.name)
@@ -141,6 +142,9 @@ static func _add_standing(node: Node, script: Variant, at: Transform3D, found: D
 	if script == MapObject:
 		found.objects.append(entry)
 		return
+	if script == MapItemSpawn:
+		found.items.append(entry)
+		return
 	entry.wander = node.wander
 	entry.route = PackedStringArray()
 	for child in node.get_children():
@@ -166,10 +170,11 @@ static func _square_of(tile: Vector2i) -> Vector2i:
 static func _write(found: Dictionary) -> Dictionary:
 	found.objects.sort_custom(_before)
 	found.npcs.sort_custom(_before)
+	found.items.sort_custom(_before)
 	var squares := {}
 	for tile: Vector2i in found.ground:
 		squares[_square_of(tile)] = true
-	for entry: Dictionary in found.objects + found.npcs:
+	for entry: Dictionary in found.objects + found.npcs + found.items:
 		squares[_square_of(entry.tile)] = true
 	if found.spawn != null:
 		squares[_square_of(found.spawn)] = true
@@ -190,7 +195,7 @@ static func _write(found: Dictionary) -> Dictionary:
 				row += found.ground.get(corner + Vector2i(x, y), ".")
 			lines.append("  \"%s\"," % row)
 		lines.append("]")
-		for table: Array in [["object", found.objects], ["npc", found.npcs]]:
+		for table: Array in [["object", found.objects], ["npc", found.npcs], ["item", found.items]]:
 			for entry: Dictionary in table[1]:
 				if _square_of(entry.tile) != square:
 					continue
@@ -198,6 +203,8 @@ static func _write(found: Dictionary) -> Dictionary:
 					"x = %d" % entry.tile.x, "y = %d" % entry.tile.y])
 				if table[0] == "object":
 					lines.append("rot = %d" % entry.rot)
+					continue
+				if table[0] == "item":
 					continue
 				if entry.wander > 0:
 					lines.append("wander = %d" % entry.wander)

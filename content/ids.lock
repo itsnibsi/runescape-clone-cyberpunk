@@ -2,14 +2,21 @@
 version = 1
 
 [next]
-item = 4
+item = 11
 npc = 8
 object = 33
 
 [item]
+copper_wire = 4
+empty_tin = 5
+pipe_wrench = 6
+plank = 7
+rag = 8
+ration_bar = 9
 raw_canal_fish = 1
 scrap_steel = 2
 scrip = 3
+spent_cell = 10
 
 [npc]
 canal_fisher = 2

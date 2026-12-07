@@ -3128,3 +3128,63 @@ key = "npc.signal_watcher"
 x = 21
 y = 49
 route = [[21, 53], [16, 53], [16, 48], [21, 48]]
+
+[[item]]
+key = "item.plank"
+x = 18
+y = 16
+
+[[item]]
+key = "item.raw_canal_fish"
+x = 27
+y = 16
+
+[[item]]
+key = "item.spent_cell"
+x = 24
+y = 17
+
+[[item]]
+key = "item.scrap_steel"
+x = 21
+y = 18
+
+[[item]]
+key = "item.scrap_steel"
+x = 13
+y = 19
+
+[[item]]
+key = "item.scrap_steel"
+x = 17
+y = 19
+
+[[item]]
+key = "item.empty_tin"
+x = 26
+y = 20
+
+[[item]]
+key = "item.copper_wire"
+x = 13
+y = 22
+
+[[item]]
+key = "item.rag"
+x = 20
+y = 22
+
+[[item]]
+key = "item.pipe_wrench"
+x = 22
+y = 22
+
+[[item]]
+key = "item.scrip"
+x = 31
+y = 30
+
+[[item]]
+key = "item.ration_bar"
+x = 34
+y = 31

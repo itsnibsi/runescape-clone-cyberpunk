@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hq8ke"]
+albedo_color = Color(0.48, 0.34, 0.2, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_8ski8"]
+material = SubResource("StandardMaterial3D_hq8ke")
+size = Vector3(0.8, 0.07, 0.17)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pux2c"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_k335a"]
+material = SubResource("StandardMaterial3D_pux2c")
+top_radius = 0.0125
+bottom_radius = 0.0125
+height = 0.07
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rp3ak"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vu4cb"]
+material = SubResource("StandardMaterial3D_rp3ak")
+top_radius = 0.0125
+bottom_radius = 0.0125
+height = 0.07
+radial_segments = 12
+
+[node name="Plank" type="Node3D" unique_id=458588520]
+
+[node name="@MeshInstance3D@26" type="MeshInstance3D" parent="." unique_id=1057705464]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, 0, 0.04, 0)
+mesh = SubResource("BoxMesh_8ski8")
+
+[node name="@MeshInstance3D@27" type="MeshInstance3D" parent="." unique_id=734727129]
+transform = Transform3D(0.9781476, -0.2079117, 0, 0.20588832, 0.96862835, -0.1391731, 0.028935717, 0.13613184, 0.99026805, 0.3, 0.09, -0.06)
+mesh = SubResource("CylinderMesh_k335a")
+
+[node name="@MeshInstance3D@28" type="MeshInstance3D" parent="." unique_id=1852204441]
+transform = Transform3D(0.9945219, 0.104528464, 0, -0.10294044, 0.97941285, 0.17364818, 0.018151177, -0.17269692, 0.9848077, -0.28, 0.09, 0.07)
+mesh = SubResource("CylinderMesh_vu4cb")

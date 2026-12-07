@@ -13,7 +13,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	for test: Callable in [_exact_output.bind(exporter), _bad_scenes.bind(exporter), _movement.bind(exporter),
-			_squares.bind(exporter), _models, _palette.bind(exporter)]:
+			_squares.bind(exporter), _models, _palette.bind(exporter), _items.bind(exporter)]:
 		# A script error stops a test and yields null, which must not read as a pass.
 		if test.call() != true:
 			_failures.append("%s did not finish" % test.get_method())
@@ -69,6 +69,19 @@ func _exact_output(exporter: Script) -> bool:
 	return true
 
 ## A wandering NPC, and one with route stops as child nodes, in the order of the children.
+func _items(exporter: Script) -> bool:
+	var root := _area()
+	_ground(root, "G", "dirt", Vector2i(4, 4), Vector3.ZERO)
+	var lying := _add(root, "map_item_spawn", "Scrap", Vector3(1.5, 0, -2.5))
+	lying.key = "item.scrap_steel"
+	var result: Dictionary = exporter.export_areas([root])
+	root.free()
+	var written := str(result.files.get("0_0.toml", ""))
+	if not result.errors.is_empty() or not written.contains("[[item]]\nkey = \"item.scrap_steel\"\nx = 1\ny = 2\n"):
+		print("ITEMS: ", result.errors, written.right(200))
+		return false
+	return true
+
 func _movement(exporter: Script) -> bool:
 	var root := _area()
 	_ground(root, "Floor", "dirt", Vector2i(8, 8), Vector3(0, 0, 0))

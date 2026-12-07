@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_npc_spawn.gd" id="npc"]
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_area.gd" id="area"]
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_waypoint.gd" id="stop"]
+[ext_resource type="Script" path="res://addons/map_export/nodes/map_item_spawn.gd" id="item"]
 
 [node name="Junction" type="Node3D"]
 script = ExtResource("area")
@@ -3702,3 +3703,65 @@ key = "object.burn_barrel"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -19.5)
 script = ExtResource("object")
 key = "object.burn_barrel"
+
+[node name="Lying" type="Node3D" parent="."]
+
+[node name="Item1" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -19.5)
+script = ExtResource("item")
+key = "item.scrap_steel"
+
+[node name="Item2" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -19.5)
+script = ExtResource("item")
+key = "item.scrap_steel"
+
+[node name="Item3" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, -18.5)
+script = ExtResource("item")
+key = "item.scrap_steel"
+
+[node name="Item4" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -22.5)
+script = ExtResource("item")
+key = "item.copper_wire"
+
+[node name="Item5" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -17.5)
+script = ExtResource("item")
+key = "item.spent_cell"
+
+[node name="Item6" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -20.5)
+script = ExtResource("item")
+key = "item.empty_tin"
+
+[node name="Item7" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, -22.5)
+script = ExtResource("item")
+key = "item.rag"
+
+[node name="Item8" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -22.5)
+script = ExtResource("item")
+key = "item.pipe_wrench"
+
+[node name="Item9" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -16.5)
+script = ExtResource("item")
+key = "item.plank"
+
+[node name="Item10" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, -16.5)
+script = ExtResource("item")
+key = "item.raw_canal_fish"
+
+[node name="Item11" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -31.5)
+script = ExtResource("item")
+key = "item.ration_bar"
+
+[node name="Item12" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, -30.5)
+script = ExtResource("item")
+key = "item.scrip"
