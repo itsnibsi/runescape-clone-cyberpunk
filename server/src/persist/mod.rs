@@ -1,5 +1,6 @@
 //! Persistence: repository traits, the snapshot format and the SQLite implementation (ADR 0006, once written).
 
+pub mod actor;
 pub mod snapshot;
 pub mod sqlite;
 
@@ -7,6 +8,7 @@ use snapshot::{CharacterSnapshot, SnapshotError};
 use std::future::Future;
 use std::path::PathBuf;
 
+pub use actor::{PersistConfig, PersistError, PersistHandle, Persistence, SaveRequest};
 pub use snapshot::CURRENT_SCHEMA;
 pub use sqlite::SqliteStore;
 
