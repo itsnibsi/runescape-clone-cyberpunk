@@ -4,13 +4,7 @@ extends Node3D
 ## Later nodes paint over earlier ones. Tiles with no ground are outside the map.
 
 const Snap := preload("res://addons/map_export/nodes/snap.gd")
-const COLORS := {
-	"dirt": Color(0.35, 0.28, 0.21),
-	"gravel": Color(0.40, 0.39, 0.36),
-	"concrete": Color(0.52, 0.51, 0.48),
-	"grass": Color(0.30, 0.36, 0.20),
-	"water": Color(0.19, 0.27, 0.27),
-}
+const Surfaces := preload("res://scripts/surfaces.gd")
 
 @export_enum("dirt", "gravel", "concrete", "grass", "water") var surface := "dirt":
 	set(value):
@@ -42,7 +36,4 @@ func _rebuild() -> void:
 	_mesh.mesh = plane
 	# Each later sibling sits a hair higher, so it wins where they overlap.
 	_mesh.position = Vector3(size.x / 2.0, get_index() * 0.001, -size.y / 2.0)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = COLORS.get(surface, Color.MAGENTA)
-	material.roughness = 0.15 if surface == "water" else 1.0
-	_mesh.material_override = material
+	_mesh.material_override = Surfaces.material(surface)

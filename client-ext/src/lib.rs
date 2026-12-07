@@ -1,3 +1,4 @@
+mod content_library;
 mod game_connection;
 mod name_rules;
 pub mod session;

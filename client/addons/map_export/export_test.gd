@@ -15,6 +15,7 @@ func _initialize() -> void:
 	_exact_output(exporter)
 	_bad_scenes(exporter)
 	_squares(exporter)
+	_models()
 	for failure in _failures:
 		print("EXPORT_FAIL:", failure)
 	if _failures.is_empty():
@@ -105,6 +106,20 @@ func _squares(exporter: Script) -> void:
 		_failures.append("overlap and spawns across areas: %s" % [errors])
 	west.free()
 	clash.free()
+
+## A model must exist and stay close to the tiles its definition covers.
+func _models() -> void:
+	var check: Script = load(DIR + "model_check.gd")
+	if check == null:
+		_failures.append("no model check")
+		return
+	var ok: String = check.problem("slag_heap.tscn", 2, 2)
+	if not ok.is_empty():
+		_failures.append("the slag heap fits 2x2: %s" % ok)
+	if not check.problem("slag_heap.tscn", 1, 1).contains("sticks out"):
+		_failures.append("a 2x2 model passed as 1x1")
+	if not check.problem("nothing.tscn", 1, 1).contains("missing"):
+		_failures.append("a missing model passed")
 
 func _bad_scenes(exporter: Script) -> void:
 	_expect_error(exporter, "Nudged", "off the tile grid", func(root: Node3D) -> void:

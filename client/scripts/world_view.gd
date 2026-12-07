@@ -1,16 +1,16 @@
 extends Node3D
-## Dev world view: the authored areas, an orbit camera, click-to-walk and one capsule per entity the server tells us
-## about.
+## Dev world view: the world built from map data, an orbit camera, click-to-walk and one capsule per entity the server
+## tells us about.
 ##
-## The areas are shown straight from their scenes; the server walks on their export (`content/maps/`). All gameplay
-## state comes from the `GameConnection` node; this script renders it and turns clicks into walk intents.
+## The client draws what `content/maps/` says and the server walks on the same files. All gameplay state comes from the
+## `GameConnection` node; this script renders it and turns clicks into walk intents.
 ##
 ## `tile_space.gd` maps server tiles to world positions.
 
 const EntityView := preload("res://scripts/entity_view.gd")
 const CameraRig := preload("res://scripts/camera_rig.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
-const AREAS_DIR := "res://areas/"
+const MapView := preload("res://scripts/map_view.gd")
 
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
@@ -31,7 +31,7 @@ var conn: Node
 var rig: Node3D
 var run_enabled := false
 var views: Dictionary = {}  # entity id -> EntityView
-var areas: Array[Node3D] = []
+var map: Node3D
 var destination := Vector2i.ZERO
 var has_destination := false
 
@@ -44,7 +44,7 @@ var _status_timer := 0.0
 
 func _ready() -> void:
 	_build_environment()
-	_load_areas()
+	_build_map()
 	_build_markers()
 	_build_ui()
 	rig = CameraRig.new()
@@ -92,6 +92,7 @@ func _process(delta: float) -> void:
 	var own: int = conn.own_id()
 	if views.has(own):
 		rig.follow(views[own].position, delta)
+		map.show_around(TileSpace.to_tile(views[own].position))
 	_update_hover()
 	_update_flag(own)
 	_status_timer += delta
@@ -215,13 +216,15 @@ func _build_environment() -> void:
 	sun.shadow_enabled = true
 	add_child(sun)
 
-## Every scene directly under `res://areas/`, the same set the exporter writes for the server.
-func _load_areas() -> void:
-	for file in ResourceLoader.list_directory(AREAS_DIR):
-		if file.ends_with(".tscn"):
-			var area: Node3D = (load(AREAS_DIR + file) as PackedScene).instantiate()
-			add_child(area)
-			areas.append(area)
+func _build_map() -> void:
+	map = MapView.new()
+	add_child(map)
+	var library: RefCounted = ClassDB.instantiate("ContentLibrary")
+	var path := content_path()
+	if library.load(path) and library.load_squares(path):
+		map.library = library
+	else:
+		push_error("maps: %s" % library.last_error())
 
 func _build_markers() -> void:
 	# Hover highlight: a flat translucent amber quad on the tile under the cursor.

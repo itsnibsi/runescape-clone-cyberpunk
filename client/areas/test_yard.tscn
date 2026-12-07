@@ -1,12 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://addons/map_export/nodes/map_object.gd" id="object"]
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_ground.gd" id="1"]
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_player_spawn.gd" id="2"]
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_npc_spawn.gd" id="3"]
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_area.gd" id="4"]
-[ext_resource type="PackedScene" path="res://areas/pieces/slag_heap.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://areas/pieces/chain_fence.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://areas/pieces/shed_wall.tscn" id="7"]
 
 [node name="TestYard" type="Node3D"]
 script = ExtResource("4")
@@ -58,321 +56,529 @@ size = Vector2i(4, 1)
 
 [node name="Fence" type="Node3D" parent="."]
 
-[node name="ChainFence1" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence1" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence2" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence2" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence3" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence3" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence4" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence4" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 21.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence5" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence5" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence6" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence6" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence7" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence7" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence8" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence8" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 23.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence9" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence9" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence10" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence10" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence11" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence11" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence12" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence12" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence13" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence13" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence14" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence14" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence15" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence15" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence16" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence16" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence17" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence17" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence18" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence18" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence19" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence19" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence20" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence20" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 29.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence21" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence21" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence22" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence22" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 30.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence23" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence23" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence24" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence24" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence25" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence25" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence26" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence26" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence27" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence27" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence28" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence28" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence29" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence29" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 35.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence30" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence30" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence31" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence31" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 36.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence32" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence32" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence33" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence33" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 37.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence34" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence34" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence35" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence35" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 38.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence36" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence36" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence37" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence37" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 39.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence38" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence38" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence39" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence39" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence40" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence40" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence41" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence41" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 41.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence42" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence42" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence43" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence43" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 42.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence44" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence44" type="Node3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence45" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence45" type="Node3D" parent="Fence"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 43.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence46" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence46" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence47" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence47" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence48" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence48" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence49" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence49" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence50" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence50" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -26.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence51" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence51" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -26.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence52" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence52" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence53" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence53" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence54" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence54" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -28.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence55" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence55" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -28.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence56" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence56" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -29.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence57" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence57" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -29.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence58" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence58" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -30.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence59" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence59" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -30.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence60" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence60" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -31.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence61" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence61" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -31.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence62" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence62" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -32.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence63" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence63" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -32.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence64" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence64" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -33.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence65" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence65" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -33.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence66" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence66" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -34.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence67" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence67" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -34.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence68" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence68" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence69" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence69" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -36.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence70" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence70" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -36.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence71" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence71" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence72" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence72" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence73" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence73" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence74" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence74" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence75" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence75" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence76" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence76" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence77" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence77" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -40.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence78" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence78" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -40.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence79" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence79" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -41.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence80" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence80" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -41.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence81" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence81" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence82" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence82" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence83" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence83" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
-[node name="ChainFence84" parent="Fence" instance=ExtResource("6")]
+[node name="ChainFence84" type="Node3D" parent="Fence"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.chain_fence"
 
 [node name="Shed" type="Node3D" parent="."]
 
-[node name="ShedWall1" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall1" type="Node3D" parent="Shed"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall2" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall2" type="Node3D" parent="Shed"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 36.5, 0, -36.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall3" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall3" type="Node3D" parent="Shed"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall4" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall4" type="Node3D" parent="Shed"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 37.5, 0, -36.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall5" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall5" type="Node3D" parent="Shed"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall6" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall6" type="Node3D" parent="Shed"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall7" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall7" type="Node3D" parent="Shed"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 39.5, 0, -36.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall8" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall8" type="Node3D" parent="Shed"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall9" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall9" type="Node3D" parent="Shed"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40.5, 0, -36.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall10" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall10" type="Node3D" parent="Shed"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.5, 0, -36.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall11" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall11" type="Node3D" parent="Shed"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 40.5, 0, -36.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall12" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall12" type="Node3D" parent="Shed"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall13" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall13" type="Node3D" parent="Shed"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 40.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall14" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall14" type="Node3D" parent="Shed"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall15" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall15" type="Node3D" parent="Shed"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 40.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall16" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall16" type="Node3D" parent="Shed"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
-[node name="ShedWall17" parent="Shed" instance=ExtResource("7")]
+[node name="ShedWall17" type="Node3D" parent="Shed"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 40.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.shed_wall"
 
 [node name="Salvage" type="Node3D" parent="."]
 
-[node name="SlagHeap1" parent="Salvage" instance=ExtResource("5")]
+[node name="SlagHeap1" type="Node3D" parent="Salvage"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.slag_heap"
 
-[node name="SlagHeap2" parent="Salvage" instance=ExtResource("5")]
+[node name="SlagHeap2" type="Node3D" parent="Salvage"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, -26.5)
+script = ExtResource("object")
+key = "object.slag_heap"
 
-[node name="SlagHeap3" parent="Salvage" instance=ExtResource("5")]
+[node name="SlagHeap3" type="Node3D" parent="Salvage"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.slag_heap"
 
 [node name="Spawns" type="Node3D" parent="."]
 

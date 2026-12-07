@@ -8,7 +8,7 @@ const MapNpcSpawn := preload("res://addons/map_export/nodes/map_npc_spawn.gd")
 const MapPlayerSpawn := preload("res://addons/map_export/nodes/map_player_spawn.gd")
 
 const AREAS_DIR := "res://areas"
-const SURFACES := {"dirt": "d", "gravel": "g", "concrete": "c", "grass": "m", "water": "w"}
+const Surfaces := preload("res://scripts/surfaces.gd")
 const EPSILON := 0.001
 const SQUARE := 64
 
@@ -106,13 +106,13 @@ static func _add_ground(node: Node, at: Transform3D, found: Dictionary) -> void:
 	if not (_whole(at.origin.x) and _whole(at.origin.z) and absf(at.origin.y) < EPSILON):
 		found.errors.append("%s: off the tile grid at %s" % [node.name, at.origin])
 		return
-	if not SURFACES.has(node.surface):
+	if not Surfaces.ALL.has(node.surface):
 		found.errors.append("%s: unknown surface '%s'" % [node.name, node.surface])
 		return
 	var corner := Vector2i(roundi(at.origin.x), roundi(-at.origin.z))
 	for x in node.size.x:
 		for y in node.size.y:
-			found.ground[corner + Vector2i(x, y)] = SURFACES[node.surface]
+			found.ground[corner + Vector2i(x, y)] = Surfaces.ALL[node.surface].letter
 
 static func _add_standing(node: Node, script: Variant, at: Transform3D, found: Dictionary) -> void:
 	if not at.basis.get_scale().is_equal_approx(Vector3.ONE):

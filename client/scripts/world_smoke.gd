@@ -14,8 +14,19 @@ func run(_args: PackedStringArray) -> void:
 	if not await _until(func() -> bool: return conn.own_id() >= 0 and world.views.has(conn.own_id())):
 		return _fail("no own entity view (%s)" % conn.last_error())
 
-	if world.areas.is_empty() or world.areas[0].find_children("*", "MeshInstance3D", true, false).is_empty():
-		return _fail("no area scene is shown")
+	# The world is built from the map data: the yard's square, with its ground and props.
+	var home: Array = [Vector2i(0, 0)]
+	if not await _until(func() -> bool: return world.map.loaded_squares() == home):
+		return _fail("loaded squares are %s" % [world.map.loaded_squares()])
+	var meshes: int = world.map.find_children("*", "MeshInstance3D", true, false).size()
+	if meshes < 100:
+		return _fail("only %d meshes in the world" % meshes)
+	world.map.show_around(Vector2i(700, 700))
+	if not world.map.loaded_squares().is_empty():
+		return _fail("far squares were not dropped")
+	world.map.show_around(Vector2i(70, 32))
+	if world.map.loaded_squares() != home:
+		return _fail("a neighbouring square was not loaded")
 
 	var own: int = conn.own_id()
 	var size: Vector2 = world.get_viewport().get_visible_rect().size

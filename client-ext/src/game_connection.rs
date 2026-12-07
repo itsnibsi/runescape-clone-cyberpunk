@@ -6,9 +6,10 @@
 //!
 //! Positions are tile indices; the renderer adds 0.5 to centre on the tile.
 
+use crate::content_library::map_fingerprint;
 use crate::session::entities::EntityTable;
 use crate::session::launcher::LocalServer;
-use crate::session::{ClientEvent, DisconnectCause, Session};
+use crate::session::{ClientEvent, ConnectOptions, DisconnectCause, Session};
 use godot::prelude::*;
 use shared::coords::TileCoord;
 use std::net::{SocketAddr, ToSocketAddrs};
@@ -29,6 +30,8 @@ pub struct GameConnection {
     last_error: String,
     welcomed: bool,
     disconnected: bool,
+    /// Of our own maps; `None` (a plain `connect_to`) does not compare.
+    fingerprint: Option<u64>,
 }
 
 #[godot_api]
@@ -43,6 +46,7 @@ impl INode for GameConnection {
             last_error: String::new(),
             welcomed: false,
             disconnected: false,
+            fingerprint: None,
         }
     }
 
@@ -71,6 +75,15 @@ impl GameConnection {
         let path = server_path.to_string();
         let content = content_path.to_string();
         let db = db_path.to_string();
+        // A folder that cannot be read is reported by the server launch below.
+        self.fingerprint = match map_fingerprint(Path::new(&content)) {
+            Ok(fingerprint) => Some(fingerprint),
+            Err(e) if Path::new(&content).is_dir() => {
+                self.last_error = format!("the content is not usable: {e}");
+                return false;
+            }
+            Err(_) => None,
+        };
         match LocalServer::start(
             Path::new(&path),
             Path::new(&content),
@@ -265,7 +278,11 @@ impl GameConnection {
 
 impl GameConnection {
     fn open_session(&mut self, addr: SocketAddr, name: &str) -> bool {
-        match Session::connect(addr, name) {
+        let options = ConnectOptions {
+            fingerprint: self.fingerprint,
+            ..ConnectOptions::default()
+        };
+        match Session::connect_with(addr, name, options) {
             Ok(session) => {
                 self.session = Some(session);
                 self.addr = Some(addr);
