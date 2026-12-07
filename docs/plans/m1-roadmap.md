@@ -22,8 +22,11 @@ approved before coding (CLAUDE.md §11).
     fingerprint at login, palette dock.
 
 ## Proposed next, in order
-7c. **The first area.** The hand-built rail-junction town with its short area design doc and first third-party assets.
-7d. **Minimap.**
+7c. **Yard look pass** (`2026-12-07-yard-look-pass.md`): free art pipeline, stylised look, evening light.
+
+Next: step 8. The first area and the minimap follow it.
+7d. **The first area.** The hand-built rail-junction town with its short area design doc.
+7e. **Minimap.**
 8. **Interaction layer.** Right-click menus with coloured names and levels, examine text, hover cursors, queued
    walk-then-act interactions, run energy. Needs objects and NPCs from steps 6 and 7.
 9. **UI framework.** Theme and 9-slice "worn diegetic tech" frames, window manager (movable, resizable, lockable,

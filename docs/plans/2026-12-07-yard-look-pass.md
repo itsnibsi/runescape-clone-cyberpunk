@@ -1,6 +1,6 @@
 # Yard look pass and asset pipeline (M1 step 7c)
 
-Status: **approved 2026-12-07**, in progress.
+Status: **done 2026-12-07** (style and light accepted by eye).
 
 The town moves to 7d and the minimap to 7e.
 
@@ -70,3 +70,12 @@ Executed inline on `main`.
 2. **Checkpoint:** a few ambientCG ground sets and Poly Haven models, blended ground shader, new light, a few props.
    Before and after screenshots, frame time. **Stop for the style verdict.**
 3. After the verdict: the rest of the dressing, water, vegetation, lamps, dust, docs.
+
+## Outcome
+- Direction set by the user in three rounds: stylised rather than realistic, then after sundown with lamps as the main light.
+- Textures are shrunk and flattened by `client/tools/stylize_textures.gd`; the art is about 2 MB. Trees, grass tufts,
+  lamps, fence, shed and scrap heaps are our own simple models.
+- Not done, moved to the backlog: drifting dust or smoke, a better scrap heap.
+- Frame time on a GTX 1070 (debug build): 11 ms at 1280x720, 16.8 ms at 1920x1080, which is at the 60 fps limit. Lamp
+  lights cost about 5 ms of that; trees and tufts are drawn one by one (no batching yet).
+- Reviewed by the author only.

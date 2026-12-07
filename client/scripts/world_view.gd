@@ -193,22 +193,22 @@ func _server_path() -> String:
 	var binary := "server.exe" if OS.get_name() == "Windows" else "server"
 	return ProjectSettings.globalize_path("res://").path_join("../target/debug").path_join(binary).simplify_path()
 
-## Late evening: the sun nearly down and orange, cool blue shadows, lamps doing real work, haze to the horizon.
+## After sundown: a faint afterglow and blue dusk, so the lamps are what lights the ground.
 func _build_environment() -> void:
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.07, 0.09, 0.17)
-	sky_material.sky_horizon_color = Color(0.50, 0.33, 0.28)
+	sky_material.sky_top_color = Color(0.025, 0.035, 0.09)
+	sky_material.sky_horizon_color = Color(0.22, 0.14, 0.19)
 	sky_material.sky_curve = 0.09
-	sky_material.ground_horizon_color = Color(0.20, 0.14, 0.14)
-	sky_material.ground_bottom_color = Color(0.04, 0.04, 0.05)
+	sky_material.ground_horizon_color = Color(0.09, 0.07, 0.11)
+	sky_material.ground_bottom_color = Color(0.02, 0.02, 0.03)
 	var sky := Sky.new()
 	sky.sky_material = sky_material
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.40, 0.50, 0.70)
-	env.ambient_light_energy = 0.8
+	env.ambient_light_color = Color(0.34, 0.43, 0.72)
+	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.ssao_enabled = true
 	env.ssao_radius = 0.8
@@ -217,7 +217,7 @@ func _build_environment() -> void:
 	env.glow_intensity = 0.7
 	env.glow_hdr_threshold = 1.0
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.22, 0.17, 0.19)
+	env.fog_light_color = Color(0.08, 0.08, 0.14)
 	env.fog_density = 0.014
 	env.fog_sky_affect = 0.25
 	var world_env := WorldEnvironment.new()
@@ -225,8 +225,8 @@ func _build_environment() -> void:
 	add_child(world_env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-17.0, -58.0, 0.0)
-	sun.light_color = Color(1.0, 0.72, 0.52)
-	sun.light_energy = 0.8
+	sun.light_color = Color(0.82, 0.62, 0.70)
+	sun.light_energy = 0.22
 	sun.shadow_enabled = true
 	sun.shadow_blur = 1.2
 	sun.directional_shadow_max_distance = 60.0

@@ -48,8 +48,13 @@ mesh = SubResource("hood")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.83, 0.5)
 mesh = SubResource("lens")
 
-[node name="Light" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 0.55)
-light_color = Color(1, 0.58, 0.2, 1)
-light_energy = 5.5
-omni_range = 10.0
+[node name="Pool" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2.78, 0.52)
+light_color = Color(1, 0.64, 0.28, 1)
+light_energy = 7.5
+shadow_enabled = true
+shadow_blur = 2.5
+spot_range = 9.0
+spot_attenuation = 0.7
+spot_angle = 72.0
+spot_angle_attenuation = 1.6

@@ -3719,3 +3719,28 @@ key = "object.grass_tuft"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, -25.5)
 script = ExtResource("object")
 key = "object.grass_tuft"
+
+[node name="Lamp0" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.5, 0, -31.5)
+script = ExtResource("object")
+key = "object.yard_lamp"
+
+[node name="Lamp1" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 35.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.yard_lamp"
+
+[node name="Lamp2" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 42.5, 0, -28.5)
+script = ExtResource("object")
+key = "object.yard_lamp"
+
+[node name="Lamp3" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 41.5, 0, -41.5)
+script = ExtResource("object")
+key = "object.yard_lamp"
+
+[node name="Lamp4" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.yard_lamp"

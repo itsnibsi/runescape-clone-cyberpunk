@@ -22,3 +22,6 @@
 - A "log out" button and a way back to the login screen without quitting.
 - Maps: downloading squares from a server, draw batching (MultiMesh), piece thumbnails in the palette, an editor outside
   Godot.
+- Rendering performance: 1080p is at the 60 fps limit on a GTX 1070. Batch repeated models (trees, tufts, fence), cull
+  distant lamp lights, and measure a release build before the town is built.
+- Look: drifting dust or smoke, a scrap heap that reads as scrap, a sky with clouds, real character models.

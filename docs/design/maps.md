@@ -42,7 +42,7 @@ bounds-checked: their canopies overhang on purpose.
 
 ## Look
 Stylised rather than realistic: modest shapes, small flattened textures (`client/tools/stylize_textures.gd`, run after
-adding third-party art), late-evening light.
+adding third-party art). After sundown: dim blue dusk, with the sodium yard lamps as the main light.
 
 ## Rules
 - Quarter turns only, counter-clockwise, about the anchor. A wall goes north, west, south, east.
