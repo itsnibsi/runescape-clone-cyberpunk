@@ -1,9 +1,9 @@
 extends Node3D
-## Dev world view: the world built from map data, an orbit camera, click-to-walk and one capsule per entity the server
-## tells us about.
+## Dev world view: the world built from map data, an orbit camera, one figure per entity the server tells us about,
+## and the point-and-click layer (hover, left click, right-click menu).
 ##
 ## The client draws what `content/maps/` says and the server walks on the same files. All gameplay state comes from the
-## `GameConnection` node; this script renders it and turns clicks into walk intents.
+## `GameConnection` node; this script renders it and turns clicks into intents. Examine is local: it is fixed text.
 ##
 ## `tile_space.gd` maps server tiles to world positions.
 
@@ -11,6 +11,10 @@ const EntityView := preload("res://scripts/entity_view.gd")
 const CameraRig := preload("res://scripts/camera_rig.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
 const MapView := preload("res://scripts/map_view.gd")
+const Interaction := preload("res://scripts/interaction.gd")
+const ContextMenu := preload("res://scripts/context_menu.gd")
+const MessageBox := preload("res://scripts/message_box.gd")
+const Cursors := preload("res://scripts/cursors.gd")
 
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
@@ -35,6 +39,15 @@ var map: Node3D
 var _backdrop: MeshInstance3D
 var destination := Vector2i.ZERO
 var has_destination := false
+var npcs: Dictionary = {}  # entity id -> NPC definition
+var energy := 100.0  # percent, as last told by the server
+var menu: PanelContainer
+var messages: PanelContainer
+
+var _library: RefCounted
+var _hover_label: Label
+var _highlighted: Node3D
+var _highlight: StandardMaterial3D
 
 var _hover: MeshInstance3D
 var _flag: Node3D
@@ -61,7 +74,12 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		click_at(event.position)
+		if menu.visible:
+			menu.close()
+		else:
+			click_at(event.position)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		open_menu(event.position)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		run_enabled = not run_enabled
 
@@ -73,11 +91,56 @@ func tile_at_screen(pos: Vector2) -> Variant:
 		return null
 	return TileSpace.to_tile(hit)
 
-## Turn a click into a walk intent. Returns whether one was sent. The flag appears immediately (cosmetic); the
-## entity only moves when the server says so.
+## The things under a screen position, nearest first.
+func targets_at(pos: Vector2) -> Array:
+	var all: Array = map.targets()
+	for id: int in npcs:
+		var def: Dictionary = npcs[id]
+		all.append({"kind": "npc", "name": def.name, "examine": def.examine, "options": def.options,
+			"level": def.level, "id": id, "node": views[id], "bounds": views[id].bounds()})
+	var cam: Camera3D = rig.camera
+	return Interaction.along(all, cam.project_ray_origin(pos), cam.project_ray_normal(pos), MAX_CLICK_DISTANCE)
+
+## Left click: the first option of what is there, else walk. Returns whether an intent was sent.
 func click_at(pos: Vector2) -> bool:
+	var first: Dictionary = Interaction.entries(targets_at(pos), tile_at_screen(pos) != null)[0]
+	if first.kind == "option":
+		return perform(first)
+	return _walk(tile_at_screen(pos))
+
+func open_menu(pos: Vector2) -> void:
 	var tile: Variant = tile_at_screen(pos)
-	if tile == null or conn == null or not conn.is_connected_to_server() or conn.own_id() < 0:
+	var entries: Array = Interaction.entries(targets_at(pos), tile != null)
+	for entry: Dictionary in entries:
+		if entry.kind == "walk":
+			entry.tile = tile
+	menu.open(pos, entries)
+
+## Carry out a menu entry. Returns whether an intent was sent.
+func perform(entry: Dictionary) -> bool:
+	match entry.kind:
+		"walk":
+			return _walk(entry.tile)
+		"examine":
+			messages.add_line(entry.target.examine)
+		"option":
+			if not _can_send():
+				return false
+			var target: Dictionary = entry.target
+			if target.kind == "npc":
+				conn.interact_npc(target.id, entry.option, run_enabled)
+			else:
+				conn.interact_object(target.id, target.x, target.y, entry.option, run_enabled)
+			has_destination = false
+			return true
+	return false
+
+func _can_send() -> bool:
+	return conn != null and conn.is_connected_to_server() and conn.own_id() >= 0
+
+## The flag appears immediately (cosmetic); the entity only moves when the server says so.
+func _walk(tile: Variant) -> bool:
+	if tile == null or not _can_send():
 		return false
 	conn.walk_to(tile.x, tile.y, run_enabled)
 	destination = tile
@@ -109,17 +172,36 @@ func _handle_event(event: Dictionary) -> void:
 			_add_view(event.player_id, true)
 			rig.snap_to(views[event.player_id].position)
 		"entered":
-			_add_view(event.id, false, event.name)
+			if event.kind == "npc":
+				_add_npc(event.id, event.npc)
+			else:
+				_add_view(event.id, false, event.name)
 		"left":
 			_remove_view(event.id)
+		"message":
+			messages.add_line(event.text)
+			if views.has(event.speaker) and views.has(conn.own_id()):
+				views[event.speaker].face(views[conn.own_id()].position)
+		"run_energy":
+			energy = event.percent
+			if energy <= 0.0:
+				run_enabled = false
 		"disconnected":
 			_show_banner("Disconnected: %s" % event.reason)
 
-func _add_view(id: int, mine: bool, display_name: String = "") -> void:
+func _add_npc(id: int, content_id: int) -> void:
+	var def: Dictionary = _library.npc(content_id) if _library != null else {}
+	if def.is_empty():
+		push_warning("unknown npc %d" % content_id)
+		return
+	_add_view(id, false, def.name, true)
+	npcs[id] = def
+
+func _add_view(id: int, mine: bool, display_name: String = "", npc := false) -> void:
 	if views.has(id):
 		return
 	var view: Node3D = EntityView.new()
-	view.setup(id, mine, display_name)
+	view.setup(id, mine, display_name, npc)
 	add_child(view)
 	view.snap(conn.entity_position(id))
 	views[id] = view
@@ -128,15 +210,43 @@ func _remove_view(id: int) -> void:
 	if views.has(id):
 		views[id].queue_free()
 		views.erase(id)
+		npcs.erase(id)
 
 func _update_hover() -> void:
 	var mouse := get_viewport().get_mouse_position()
-	var tile: Variant = null
-	if get_viewport().get_visible_rect().has_point(mouse):
-		tile = tile_at_screen(mouse)
-	_hover.visible = tile != null
+	# Over the menu or off the window, nothing in the world is hovered.
+	var away := menu.visible or not get_viewport().get_visible_rect().has_point(mouse)
+	hover_at(null if away else mouse)
+
+## Highlight, cursor, tile marker and the "what a left click does" line for a screen position (null for none).
+func hover_at(pos: Variant) -> void:
+	var targets: Array = [] if pos == null else targets_at(pos)
+	var tile: Variant = null if pos == null else tile_at_screen(pos)
+	var first: Dictionary = Interaction.entries(targets, tile != null)[0]
+	var acting: bool = first.kind == "option"
+	_hover_label.text = "" if first.kind == "cancel" else Interaction.text(first)
+	_set_highlight(null if targets.is_empty() else (first.target.node if acting else targets[0].node))
+	Cursors.show("arrow" if not acting else ("talk" if Interaction.verb(first) == "Talk to" else "use"))
+	_hover.visible = tile != null and not acting
 	if tile != null:
 		_hover.position = TileSpace.to_world(Vector2(tile), 0.02)
+
+func hover_text() -> String:
+	return _hover_label.text
+
+func _set_highlight(node: Node3D) -> void:
+	if is_instance_valid(_highlighted):
+		if node == _highlighted:
+			return
+		_overlay(_highlighted, null)
+	_highlighted = node
+	if node != null:
+		_overlay(node, _highlight)
+
+func _overlay(node: Node3D, material: Material) -> void:
+	for part: GeometryInstance3D in node.find_children("*", "GeometryInstance3D", true, false):
+		if not part is Label3D:
+			part.material_overlay = material
 
 func _update_flag(own: int) -> void:
 	if has_destination and views.has(own):
@@ -154,8 +264,9 @@ func _update_status(own: int) -> void:
 	if own >= 0:
 		var p: Vector2 = conn.entity_position(own)
 		where = "%d, %d" % [floori(p.x), floori(p.y)]
-	_status.text = "Dev view | %s | tick %d | tile %s | players in view %d | %s (R)" % [
-		state, conn.tick(), where, maxi(views.size() - 1, 0), "run" if run_enabled else "walk"]
+	_status.text = "Dev view | %s | tick %d | tile %s | players in view %d | %s (R) | run energy %d%%" % [
+		state, conn.tick(), where, maxi(views.size() - npcs.size() - 1, 0), "run" if run_enabled else "walk",
+		floori(energy)]
 
 # ---- scene construction ----
 
@@ -252,6 +363,7 @@ func _build_map() -> void:
 	var path := content_path()
 	if library.load(path) and library.load_squares(path):
 		map.library = library
+		_library = library
 	else:
 		push_error("maps: %s" % library.last_error())
 
@@ -304,6 +416,19 @@ func _build_ui() -> void:
 	_status.add_theme_constant_override(&"outline_size", 5)
 	_status.text = "Dev view | starting..."
 	layer.add_child(_status)
+
+	_hover_label = Label.new()
+	_hover_label.position = Vector2(12.0, 34.0)
+	_hover_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_hover_label.add_theme_constant_override(&"outline_size", 5)
+	layer.add_child(_hover_label)
+	messages = MessageBox.new()
+	layer.add_child(messages)
+	menu = ContextMenu.new()
+	menu.chosen.connect(perform)
+	layer.add_child(menu)
+	_highlight = _unshaded(Color(1.0, 0.72, 0.30, 0.10))
+	_highlight.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 
 	_banner = PanelContainer.new()
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)

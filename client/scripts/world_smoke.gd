@@ -6,6 +6,7 @@ extends Node
 const TIMEOUT_MS := 10000
 
 func run(_args: PackedStringArray) -> void:
+	get_tree().root.size = Vector2i(1280, 720)  # headless starts at 64x64, smaller than the menu
 	var world: Node3D = load("res://scripts/world_view.gd").new()
 	world.db_path = ":memory:"
 	world.player_name = "World Smoke"
@@ -60,21 +61,106 @@ func run(_args: PackedStringArray) -> void:
 		world.rig.snap_to(world.views[own].position)
 		await get_tree().process_frame
 
+	# Compared this way so that a script error inside the check (which returns null) cannot pass.
+	var problem: Variant = await _interaction(world, conn)
+	if not (problem is String and problem.is_empty()):
+		return _fail(str(problem))
+
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
 	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Two"):
 		return _fail("peer could not connect: " + peer.last_error())
 	if not await _until(func() -> bool:
 		peer.poll_events()
-		return world.views.size() == 2):
+		return world.views.size() == 3):
 		return _fail("no view for the second player (views: %d)" % world.views.size())
 	peer.shutdown()
-	if not await _until(func() -> bool: return world.views.size() == 1):
+	if not await _until(func() -> bool: return world.views.size() == 2):
 		return _fail("the second player's view was not removed")
 
 	print("WORLD_OK")
 	world.conn.shutdown()
 	get_tree().quit(0)
+
+## Mara's menu, examine, hover, talking, salvaging and running. Returns what went wrong, or an empty string.
+func _interaction(world: Node3D, conn: Node) -> Variant:
+	var own: int = conn.own_id()
+	var mara := -1
+	for id: int in world.npcs:
+		if world.npcs[id].name == "Mara":
+			mara = id
+	if mara < 0 or not world.views.has(mara):
+		return "Mara is not in the world"
+	world.rig.snap_to(world.views[own].position)
+	await get_tree().process_frame
+	var on_mara: Vector2 = world.rig.camera.unproject_position(world.views[mara].position + Vector3(0.0, 1.0, 0.0))
+
+	world.hover_at(on_mara)
+	if world.hover_text() != "Talk to Mara":
+		return "hovering Mara says '%s'" % world.hover_text()
+	world.open_menu(on_mara)
+	var texts: Array = world.menu.entry_texts()
+	for wanted: String in ["Talk to Mara", "Walk here", "Examine Mara", "Cancel"]:
+		if not texts.has(wanted):
+			return "Mara's menu is %s" % [texts]
+	var stood := _tile(conn.entity_position(own))
+	world.menu.choose(texts.find("Examine Mara"))
+	if world.menu.visible or not world.messages.lines().has("Counting something, and not pleased with the total."):
+		return "examine showed %s" % [world.messages.lines()]
+	if _tile(conn.entity_position(own)) != stood:
+		return "examining moved the player"
+
+	# A menu opened in a corner stays on screen.
+	var screen: Rect2 = world.get_viewport().get_visible_rect()
+	for corner: Vector2 in [Vector2.ZERO, screen.size - Vector2.ONE]:
+		world.open_menu(corner)
+		if not screen.encloses(world.menu.get_global_rect()):
+			return "menu at %s covers %s of %s" % [corner, world.menu.get_global_rect(), screen]
+		world.menu.close()
+
+	# The same through real mouse events: right click opens the menu, a click on a row chooses it.
+	_press(world, on_mara, MOUSE_BUTTON_RIGHT)
+	if not world.menu.visible:
+		return "right click opened no menu"
+	await get_tree().process_frame
+	var said: int = world.messages.lines().size()
+	var row: Control = world.menu.row(world.menu.entry_texts().find("Examine Mara"))
+	_press(world, row.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if world.menu.visible or world.messages.lines().size() != said + 1:
+		return "clicking a menu row did not choose it"
+	_press(world, on_mara, MOUSE_BUTTON_RIGHT)
+	_press(world, Vector2(1200.0, 100.0), MOUSE_BUTTON_LEFT)
+	if world.menu.visible or world.has_destination:
+		return "clicking beside the menu should only close it"
+
+	if not world.click_at(on_mara):
+		return "left click on Mara did nothing"
+	if not await _until(func() -> bool: return world.messages.lines().has("Mara is busy counting.")):
+		return "Mara never answered: %s" % [world.messages.lines()]
+	var beside := (_tile(conn.entity_position(mara)) - _tile(conn.entity_position(own))).abs()
+	if beside.x + beside.y != 1:
+		return "talked from %s" % [_tile(conn.entity_position(own))]
+
+	var heaps: Array = world.map.targets().filter(func(t: Dictionary) -> bool: return t.name == "Slag heap")
+	if heaps.is_empty() or heaps[0].options != PackedStringArray(["Salvage"]) or heaps[0].id <= 0:
+		return "slag heaps are %s" % [heaps]
+	world.run_enabled = true
+	world.perform({"kind": "option", "option": 0, "target": heaps[0]})
+	if not await _until(func() -> bool: return world.messages.lines().has("You have nothing to salvage with yet.")):
+		return "salvaging got %s" % [world.messages.lines()]
+	if world.energy >= 100.0:
+		return "running cost no energy"
+	world.run_enabled = false
+	return ""
+
+func _press(world: Node3D, at: Vector2, button: MouseButton) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = button
+		event.pressed = pressed
+		event.position = at
+		event.global_position = at
+		world.get_viewport().push_input(event, true)
 
 func _tile(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x), floori(p.y))

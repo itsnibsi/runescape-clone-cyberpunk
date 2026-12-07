@@ -1,6 +1,7 @@
 extends Node
 ## Dev tool, not a test: `godot --path client -- --screenshot=<file.png> --server=<path>` (windowed, not headless).
 ## Joins a second player who walks nearby, clicks a destination for the first, and saves what the camera sees.
+## With `--menu` or `--hover` it opens Mara's right-click menu, or hovers them, instead of clicking.
 
 func run(args: PackedStringArray) -> void:
 	var out_path := ""
@@ -29,7 +30,9 @@ func run(args: PackedStringArray) -> void:
 	var here: Vector2 = conn.entity_position(conn.own_id())
 	peer.walk_to(floori(here.x) + 5, floori(here.y) - 3, false)
 	var size: Vector2 = world.get_viewport().get_visible_rect().size
-	world.click_at(Vector2(size.x * 0.62, size.y * 0.30))
+	var on_mara := "--menu" in args or "--hover" in args
+	if not on_mara:
+		world.click_at(Vector2(size.x * 0.62, size.y * 0.30))
 	var until := Time.get_ticks_msec() + 1800
 	while Time.get_ticks_msec() < until:
 		peer.poll_events()
@@ -41,6 +44,20 @@ func run(args: PackedStringArray) -> void:
 	for i in 200:
 		await get_tree().process_frame
 	print("FRAME:%.2f ms average" % ((Time.get_ticks_usec() - started) / 200000.0))
+	var middle: Vector2 = size / 2.0
+	var picking := Time.get_ticks_usec()
+	for i in 200:
+		world.hover_at(middle)
+	print("HOVER:%.2f ms per frame, %d named objects" % [(Time.get_ticks_usec() - picking) / 200000.0, world.map.targets().size()])
+	if on_mara:
+		for id: int in world.npcs:
+			var at: Vector2 = world.rig.camera.unproject_position(world.views[id].position + Vector3(0.0, 1.0, 0.0))
+			world.messages.add_line("Counting something, and not pleased with the total.")
+			world.set_process(false)  # keep the real mouse from replacing the hover
+			if "--menu" in args:
+				world.open_menu(at)
+			world.hover_at(at)
+		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	print("SHOT:", out_path, " ", image.save_png(out_path), " ", image.get_size())

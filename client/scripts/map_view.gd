@@ -12,6 +12,7 @@ const WATER_SHADER := preload("res://scripts/water.gdshader")
 var library: RefCounted
 
 var _loaded := {}  # Vector2i square -> Node3D
+var _targets := {}  # Vector2i square -> Array of targets (see interaction.gd)
 var _centre: Variant = null
 var _noise_texture: Texture2D
 
@@ -29,12 +30,40 @@ func show_around(tile: Vector2i) -> void:
 		if not wanted.has(square):
 			_loaded[square].free()
 			_loaded.erase(square)
+			_targets.erase(square)
 	for square: Vector2i in wanted:
 		if not _loaded.has(square):
 			var data: Dictionary = library.square(square)
 			if not data.is_empty():
 				_loaded[square] = _build(square, data)
 				add_child(_loaded[square])
+				_targets[square] = _targets_of(_loaded[square])
+
+## Every named object in the loaded squares.
+func targets() -> Array:
+	var all := []
+	for square: Vector2i in _targets:
+		all.append_array(_targets[square])
+	return all
+
+## Boxes are measured from the models, so call this once the square is in the tree.
+func _targets_of(root: Node3D) -> Array:
+	var found := []
+	for holder: Node in root.get_children():
+		if not holder.has_meta("target"):
+			continue
+		var bounds := AABB()
+		var first := true
+		for part: GeometryInstance3D in holder.find_children("*", "GeometryInstance3D", true, false):
+			var box := part.global_transform * part.get_aabb()
+			bounds = box if first else bounds.merge(box)
+			first = false
+		if not first:
+			var target: Dictionary = holder.get_meta("target")
+			target.bounds = bounds
+			target.node = holder
+			found.append(target)
+	return found
 
 func loaded_squares() -> Array:
 	var squares := _loaded.keys()
@@ -56,8 +85,12 @@ func _build(square: Vector2i, data: Dictionary) -> Node3D:
 		water.material_override = ripples
 		root.add_child(water)
 	for placed: Dictionary in data.objects:
-		var model := Models.instance(library.object(placed.key).get("model", ""))
+		var def: Dictionary = library.object(placed.key)
+		var model := Models.instance(def.get("model", ""))
 		var holder := Node3D.new()
+		if not String(def.get("name", "")).is_empty():
+			holder.set_meta("target", {"kind": "object", "name": def.name, "examine": def.examine,
+				"options": def.options, "level": 0, "id": def.id, "x": placed.x, "y": placed.y})
 		holder.position = TileSpace.to_world(Vector2(placed.x, placed.y))
 		holder.rotation.y = placed.rot * PI / 2.0
 		holder.add_child(model)
