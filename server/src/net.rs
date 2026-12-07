@@ -273,6 +273,7 @@ async fn log_in(
         .ok_or(LoginRejection::AlreadyLoggedIn)?;
     let spawn = CharacterSnapshot {
         position: login.spawn,
+        run_energy: shared::constants::RUN_ENERGY_MAX,
     };
     match timeout(cfg.load_timeout, login.persist.load(name.clone(), spawn)).await {
         Ok(Ok(loaded)) => Ok((claim, loaded)),
@@ -382,6 +383,7 @@ pub async fn handle_connection<S>(
         character_id: loaded.id,
         name: loaded.name,
         position: loaded.snapshot.position,
+        run_energy: loaded.snapshot.run_energy,
     };
 
     let (tx, mut rx) = mpsc::channel::<ServerMessage>(cfg.outbound_capacity);
@@ -570,7 +572,7 @@ mod tests {
     async fn slow_reader_is_dropped_while_others_keep_ticking() {
         let stack = stack(WorldConfig::default()).await;
         let small_queue = NetConfig {
-            outbound_capacity: 2,
+            outbound_capacity: 4,
             ..NetConfig::default()
         };
         // A: a 64-byte pipe it never reads from, so its writer blocks and its queue fills.
@@ -632,7 +634,7 @@ mod tests {
                         .map(|m| m.steps.len())
                         .sum::<usize>();
                 }
-                Some(ServerMessage::Visibility { .. }) => {}
+                Some(ServerMessage::Visibility { .. } | ServerMessage::RunEnergy { .. }) => {}
                 other => panic!("fast client got {other:?}"),
             }
         }

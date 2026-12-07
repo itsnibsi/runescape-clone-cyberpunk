@@ -181,6 +181,7 @@ mod tests {
     fn at(x: i32) -> CharacterSnapshot {
         CharacterSnapshot {
             position: TileCoord::new(x, 32, 0),
+            run_energy: shared::constants::RUN_ENERGY_MAX,
         }
     }
 

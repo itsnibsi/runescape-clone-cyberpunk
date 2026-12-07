@@ -1,6 +1,7 @@
 //! Player entity: identity, position and the queued walking path.
 
 use super::interaction::Action;
+use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
 use std::collections::{BTreeSet, VecDeque};
 
@@ -20,6 +21,8 @@ pub struct PlayerProfile {
     pub name: String,
     /// Where the character was saved. The world falls back to its spawn if this tile is unusable.
     pub position: TileCoord,
+    /// Saved run energy; the world clamps it.
+    pub run_energy: u16,
 }
 
 impl PlayerProfile {
@@ -29,6 +32,7 @@ impl PlayerProfile {
             character_id: -(conn.0 as i64),
             name: format!("Player {}", conn.0),
             position,
+            run_energy: RUN_ENERGY_MAX,
         }
     }
 }
@@ -43,6 +47,9 @@ pub struct Player {
     /// Tiles still to walk, nearest first, excluding `pos`.
     pub path: VecDeque<TileCoord>,
     pub run: bool,
+    pub run_energy: u16,
+    /// The energy the client was last told.
+    pub sent_energy: Option<u16>,
     /// Entity ids (players and NPCs) this player currently sees, never itself.
     pub known: BTreeSet<u32>,
     /// What to do once in reach; any new order replaces it.

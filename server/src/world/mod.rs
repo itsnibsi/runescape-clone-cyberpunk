@@ -4,6 +4,8 @@
 //! [`World::tick`] once per 600 ms and routes the returned [`Outbound`] messages.
 
 pub mod demo;
+#[cfg(test)]
+mod energy_tests;
 pub mod interaction;
 pub mod interest;
 pub mod player;
@@ -16,6 +18,7 @@ use interest::{Change, visibility_change};
 use player::{ConnId, Player, PlayerId, PlayerProfile};
 use scene::{ObjectKey, Scene, SceneNpc, SceneObject};
 use shared::collision::{CollisionFlags, CollisionMap};
+use shared::constants::{RUN_DRAIN_PER_TICK, RUN_ENERGY_MAX, RUN_REGEN_PER_TICK};
 use shared::coords::TileCoord;
 use shared::pathfinding::advance;
 use shared::protocol::{ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage};
@@ -177,6 +180,8 @@ impl World {
                 pos,
                 path: VecDeque::new(),
                 run: false,
+                run_energy: profile.run_energy.min(RUN_ENERGY_MAX),
+                sent_energy: None,
                 known: BTreeSet::new(),
                 pending: None,
             },
@@ -192,11 +197,21 @@ impl World {
         });
     }
 
-    /// Stage 3: every player consumes 1 (walk) or 2 (run) tiles of its path, in player-id order.
+    /// Stage 3: every player consumes 1 (walk) or 2 (run) tiles of its path, in player-id order. Covering two tiles
+    /// costs run energy; every other tick returns some. At zero the run stops until asked for again.
     fn stage_movement(&mut self) -> Vec<EntityMove> {
         let mut moves = Vec::new();
         for player in self.players.values_mut() {
-            let n = advance(player.path.make_contiguous(), player.run);
+            let running = player.run && player.run_energy > 0;
+            let n = advance(player.path.make_contiguous(), running);
+            if n == 2 {
+                player.run_energy = player.run_energy.saturating_sub(RUN_DRAIN_PER_TICK);
+                if player.run_energy == 0 {
+                    player.run = false;
+                }
+            } else {
+                player.run_energy = (player.run_energy + RUN_REGEN_PER_TICK).min(RUN_ENERGY_MAX);
+            }
             if n == 0 {
                 continue;
             }
@@ -205,7 +220,7 @@ impl World {
             moves.push(EntityMove {
                 id: player.id.0,
                 steps,
-                run: player.run,
+                run: running,
             });
         }
         moves
@@ -279,6 +294,15 @@ impl World {
                     },
                 });
             }
+            if player.sent_energy != Some(player.run_energy) {
+                player.sent_energy = Some(player.run_energy);
+                out.push(Outbound {
+                    conn: player.conn,
+                    msg: ServerMessage::RunEnergy {
+                        energy: player.run_energy,
+                    },
+                });
+            }
         }
     }
 
@@ -332,6 +356,13 @@ impl World {
         }
     }
 
+    /// Set a player's run energy. Admin/test helper.
+    pub fn set_run_energy(&mut self, id: PlayerId, energy: u16) {
+        if let Some(p) = self.players.get_mut(&id) {
+            p.run_energy = energy.min(RUN_ENERGY_MAX);
+        }
+    }
+
     pub fn player_count(&self) -> usize {
         self.players.len()
     }
@@ -356,6 +387,7 @@ impl World {
             }
             h.tile(p.pos);
             h.u64(p.run as u64);
+            h.u64(u64::from(p.run_energy));
             match p.pending {
                 None => h.u64(0),
                 Some(action) => {
@@ -386,6 +418,7 @@ fn save_of(player: &Player) -> SaveRequest {
         character_id: player.character_id,
         snapshot: CharacterSnapshot {
             position: player.pos,
+            run_energy: player.run_energy,
         },
     }
 }
@@ -446,17 +479,13 @@ mod tests {
         let mut w = TestWorld::new();
         let c = w.join();
         let out = w.step(1);
-        assert_eq!(
-            out,
-            vec![Outbound {
-                conn: c,
-                msg: ServerMessage::Welcome {
-                    player_id: 1,
-                    tick: 1,
-                    position: SPAWN
-                }
-            }]
-        );
+        let welcome = ServerMessage::Welcome {
+            player_id: 1,
+            tick: 1,
+            position: SPAWN,
+        };
+        let energy = ServerMessage::RunEnergy { energy: 10_000 };
+        assert_eq!(out, [welcome, energy].map(|msg| Outbound { conn: c, msg }));
         assert_eq!(w.pos(c), SPAWN);
     }
 
@@ -768,6 +797,8 @@ mod tests {
     fn kinds(out: &[Outbound], conn: ConnId) -> String {
         out.iter()
             .filter(|o| o.conn == conn)
+            // Run energy has its own tests.
+            .filter(|o| !matches!(o.msg, ServerMessage::RunEnergy { .. }))
             .map(|o| match o.msg {
                 ServerMessage::Welcome { .. } => 'W',
                 ServerMessage::Visibility { .. } => 'V',

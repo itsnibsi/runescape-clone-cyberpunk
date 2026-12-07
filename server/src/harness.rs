@@ -5,6 +5,7 @@ use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::scene::Scene;
 use crate::world::{Outbound, World, WorldConfig, WorldInput};
 use shared::collision::CollisionMap;
+use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
 use shared::protocol::ClientMessage;
 
@@ -53,8 +54,18 @@ impl TestWorld {
             character_id,
             name: name.to_string(),
             position,
+            run_energy: RUN_ENERGY_MAX,
         };
         self.queued.push(WorldInput::Join(conn, profile));
+        conn
+    }
+
+    /// Queue a join of a character saved with `run_energy`.
+    pub fn join_with_energy(&mut self, run_energy: u16) -> ConnId {
+        let conn = self.join();
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            profile.run_energy = run_energy;
+        }
         conn
     }
 
