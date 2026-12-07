@@ -4,6 +4,7 @@ extends "res://scripts/ui/placeholders.gd"
 ## let go; the server answers every move, so what it says replaces this either way.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const ItemCounts := preload("res://scripts/item_counts.gd")
 const INVENTORY_SLOTS := 28
 const CELL := 40.0
 ## The mouse may wander this far during a click before it counts as a drag.
@@ -67,12 +68,14 @@ func icon_of(slot: int) -> Texture2D:
 ## What is written on a slot: nothing for a single item, shortened for a great many.
 func count_text(slot: int) -> String:
 	var count: int = items[slot].count if items.has(slot) else 1
-	if count <= 1:
-		return ""
-	if count < 100_000:
-		return str(count)
-	@warning_ignore("integer_division")
-	return "%dK" % (count / 1000) if count < 10_000_000 else "%dM" % (count / 1_000_000)
+	return "" if count <= 1 else ItemCounts.short(count)
+
+## The slot at a screen point, or -1.
+func slot_under(point: Vector2) -> int:
+	return _slot_at(point - _grid.global_position) if get_global_rect().has_point(point) else -1
+
+func dragging() -> bool:
+	return _dragging
 
 ## Where a slot is on screen.
 func slot_rect(slot: int) -> Rect2:
@@ -94,8 +97,6 @@ func _slot_at(point: Vector2) -> int:
 func _on_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_pointer = event.position
-		var over := _slot_at(event.position)
-		_grid.tooltip_text = info(over).name if items.has(over) and not _dragging else ""
 		if _held >= 0 and items.has(_held) and _pointer.distance_to(_from) > DRAG_SLACK:
 			_dragging = true
 		if _dragging:

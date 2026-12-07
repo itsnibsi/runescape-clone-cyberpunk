@@ -19,6 +19,9 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
 - Drop puts the whole stack on your tile. It is yours alone for 1 minute, anyone's for 2 more, then gone.
 - A stackable dropped again on the same tile joins your pile while that pile is still only yours.
 - **Pick up** walks onto the tile. Walking over an item never collects it.
+- Names stand in a column over each tile, newest on top (a left click takes it). Unstackables of a kind share a line
+  (`Scrap steel ×3`), stacks show their size (`Scrip (500)`), and past 6 lines the last says how many more. Labels are
+  not clickable.
 - Spawned items (placed in the area scene) are public and return 1 minute after being picked up.
 - Ground items do not survive a server restart.
 

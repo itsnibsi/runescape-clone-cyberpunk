@@ -24,6 +24,7 @@ const NEEDLE_SOUTH := Color(0.48, 0.50, 0.50)
 const SELF := Color.WHITE
 const NPC := Color(1.0, 0.86, 0.20)
 const PLAYER := Color(0.45, 0.85, 1.0)
+const ITEM := Color(0.92, 0.18, 0.14)
 
 ## A loaded `ContentLibrary`; without one the map stays dark.
 var library: RefCounted
@@ -33,6 +34,7 @@ var _here := Vector2.ZERO
 var _yaw := 0.0
 var _people: Array = []  # [point, is_npc]
 var _flag: Variant = null  # point
+var _heaps: Array = []  # points with items lying on them
 var _energy := 100.0
 var _running := false
 var _pictures := {}  # Vector2i square -> Texture2D, or null where there is no map
@@ -73,14 +75,18 @@ func _add(child: Control, painter: Callable, input: Callable) -> void:
 
 # ---- what the world tells us ----
 
-## `here` and the others are points (see `minimap_math.gd`); `people` holds `[point, is_npc]`.
-func show_state(here: Vector2, yaw: float, people: Array, flag: Variant) -> void:
+## `here` and the others are points (see `minimap_math.gd`); `people` holds `[point, is_npc]`, `heaps` points.
+func show_state(here: Vector2, yaw: float, people: Array, flag: Variant, heaps: Array) -> void:
+	_heaps = heaps
 	_here = here
 	_yaw = yaw
 	_people = people
 	_flag = flag
 	_map.queue_redraw()
 	_compass.queue_redraw()
+
+func heaps() -> Array:
+	return _heaps
 
 func show_run(percent: float, on: bool) -> void:
 	if percent != _energy or on != _running:
@@ -144,6 +150,8 @@ func _draw_map() -> void:
 				var corner := Vector2(square.x, -(square.y + 1)) * Painter.SQUARE - Vector2(_here.x, -_here.y)
 				_map.draw_texture_rect(picture, Rect2(corner, Vector2.ONE * Painter.SQUARE), false)
 	_map.draw_set_transform(Vector2.ZERO)
+	for heap: Vector2 in _heaps:  # under the people
+		_dot(_on_map(heap), ITEM)
 	for person: Array in _people:
 		_dot(_on_map(person[0]), NPC if person[1] else PLAYER)
 	if _flag != null:

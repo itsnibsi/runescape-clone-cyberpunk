@@ -4,6 +4,8 @@
 ## "option", "walk", "examine" or "cancel"; a carried item also has "use" and "drop", and while one is being used the
 ## world offers "useon" entries, which carry the `slot` and the item's name as `using`.
 
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+
 ## Targets whose box the ray passes through, nearest first.
 static func along(targets: Array, origin: Vector3, direction: Vector3, reach: float) -> Array:
 	var hits := []
@@ -47,14 +49,24 @@ static func verb(entry: Dictionary) -> String:
 		"examine": return "Examine"
 		"use": return "Use"
 		"drop": return "Drop"
-		"useon": return "Use %s ->" % entry.using
+		"useon": return "Use"
 	return "Cancel"
+
+## The entry as coloured words, `[text, color]` each: the verb plain, names by what they are.
+static func parts(entry: Dictionary) -> Array:
+	var words := using_parts(entry.using) if entry.kind == "useon" else [[verb(entry), UiTheme.TEXT]]
+	if entry.has("target"):
+		var target: Dictionary = entry.target
+		var tint: Color = {"npc": UiTheme.NAME_NPC, "item": UiTheme.NAME_ITEM}.get(target.kind, UiTheme.NAME_OBJECT)
+		words.append([target.name, tint])
+		if target.level > 0:
+			words.append(["(level-%d)" % target.level, UiTheme.DIM])
+	return words
+
+## The start of a "use on" line, while nothing is under the pointer to use it on.
+static func using_parts(item: String) -> Array:
+	return [["Use", UiTheme.TEXT], [item, UiTheme.NAME_ITEM], ["->", UiTheme.DIM]]
 
 ## The entry as plain text, e.g. "Attack Scav Raider (level-14)".
 static func text(entry: Dictionary) -> String:
-	var line := verb(entry)
-	if entry.has("target"):
-		line += " " + entry.target.name
-		if entry.target.level > 0:
-			line += " (level-%d)" % entry.target.level
-	return line
+	return " ".join(parts(entry).map(func(w: Array) -> String: return w[0]))

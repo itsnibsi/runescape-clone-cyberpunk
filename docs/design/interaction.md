@@ -3,12 +3,17 @@
 Point-and-click: what happens between hovering something and the server doing it.
 
 ## Client
-Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `cursors.gd`, `message_box.gd`). Chat is in `docs/design/interface.md`.
+Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `ui/hover_tip.gd`, `cursors.gd`, `message_box.gd`). Chat is in `docs/design/interface.md`.
 - A **target** is a named object or an NPC. Picking is a ray against a box around each model (no physics). Unnamed
   scenery is never a target.
-- **Menu:** options of everything under the cursor (nearest first), Walk here, an Examine per target, Cancel. Names are
-  amber for people and pale teal for objects; a combat level shows as "(level-N)".
-- **Left click** does the first menu entry if it is an option, else walks. The hover line, cursor and highlight show
+- **Menu:** options of everything under the cursor (nearest first), Walk here, an Examine per target, Cancel. A combat
+  level shows as "(level-N)".
+- **Colours** (`Interaction.parts`, shared by menu and tooltip): verbs plain, people amber, objects pale teal, items
+  orange, levels and the "use on" arrow dim.
+- **Tooltip** beside the pointer says what a left click does, in the world and over carried items. Plain walking says
+  nothing, except while using an item. Hidden under the menu, the `Esc` screen, interface editing, a drag, a camera
+  turn or a pointer outside the game. It never takes the mouse.
+- **Left click** does the first menu entry if it is an option, else walks. The tooltip, cursor and highlight show
   which. Only something with an option lights up; scenery you can merely examine does not. Hovering never marks the
   ground.
 - **Click marks** (`ground_marker.gd`): corner brackets on a walk destination until arrival; on a chosen target,
@@ -30,7 +35,8 @@ Code: `client/scripts/minimap.gd`, `minimap_painter.gd`, `minimap_math.gd`.
   a faint running figure, amber while running is on; click or `R`).
 - Each map square is painted once, 4 pixels per tile, from the same map data as the world. Objects are drawn by shape,
   category and footprint; rails, the crossing boards and dead trees have their own look; unnamed scenery is left off.
-- Dots: you white, townsfolk yellow, other players blue; only those the server shows you (15 tiles).
+- Dots: you white, townsfolk yellow, other players blue, and red for a tile with items (under the people); only what
+  the server shows you (15 tiles).
 
 ## Server
 Code: `server/src/world/interaction.rs`, `scene.rs`; reach rule in `shared::reach`.

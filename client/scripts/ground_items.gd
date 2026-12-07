@@ -1,26 +1,37 @@
 extends Node3D
-## The items lying on the ground that the server has told us of, each shown with its model and offered as a target.
+## The items lying on the ground that the server has told us of, each shown with its model and offered as a target,
+## with their names in a column over each tile.
 
 const Models := preload("res://scripts/models.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const ItemCounts := preload("res://scripts/item_counts.gd")
+## A taller column than this says how many more instead.
+const MAX_LINES := 6
+const FONT_SIZE := 18
+const LINE_HEIGHT := 21.0
 
 ## A loaded `ContentLibrary`.
 var library: RefCounted
 
 var _items := {}  # ground id -> {tile, item, count, def, node}
+var _columns := {}  # tile -> the node holding its labels
 
 func apply(added: Array, removed: PackedInt64Array) -> void:
+	var changed := {}  # tiles whose labels are out of date
 	for id: int in removed:
 		if _items.has(id):
+			changed[_items[id].tile] = true
 			_items[id].node.queue_free()
 			_items.erase(id)
 	for entry: Dictionary in added:
+		changed[Vector2i(entry.x, entry.y)] = true
 		if _items.has(entry.id):
 			_items[entry.id].count = entry.count
 			continue
 		var def: Dictionary = library.item(entry.item) if library != null else {}
 		if def.is_empty():
-			def = {"name": "Unknown item", "examine": "No telling what this was.", "model": ""}
+			def = {"name": "Unknown item", "examine": "No telling what this was.", "model": "", "stackable": false}
 		var node := Models.instance(def.model)
 		# Several on a tile sit a little apart and turned, so each can be seen.
 		var turn: float = entry.id * 2.4
@@ -29,6 +40,63 @@ func apply(added: Array, removed: PackedInt64Array) -> void:
 		node.rotation.y = turn
 		add_child(node)
 		_items[entry.id] = {"tile": tile, "item": entry.item, "count": entry.count, "def": def, "node": node}
+	for tile: Vector2i in changed:
+		_relabel(tile)
+
+## The tiles with something on them.
+func tiles() -> Array:
+	return _columns.keys()
+
+## The names over a tile, top first: newest on top, since a left click takes it. Alike unstackables share a line.
+func lines(tile: Vector2i) -> Array:
+	var ids := at(tile)
+	ids.sort()
+	ids.reverse()
+	var rows := []  # {name, stack, pieces}
+	var alike := {}  # item id -> its row
+	for id: int in ids:
+		var lying: Dictionary = _items[id]
+		if alike.has(lying.item):
+			alike[lying.item].pieces += 1
+			continue
+		var row := {"name": lying.def.name, "stack": lying.count, "pieces": 1}
+		rows.append(row)
+		if not lying.def.stackable:
+			alike[lying.item] = row
+	var texts := rows.map(func(row: Dictionary) -> String:
+		if row.pieces > 1:
+			return "%s ×%d" % [row.name, row.pieces]
+		return row.name if row.stack <= 1 else "%s (%s)" % [row.name, ItemCounts.short(row.stack)])
+	if texts.size() > MAX_LINES:
+		var more := texts.size() - (MAX_LINES - 1)
+		texts.resize(MAX_LINES - 1)
+		texts.append("+ %d more" % more)
+	return texts
+
+func _relabel(tile: Vector2i) -> void:
+	if _columns.has(tile):
+		_columns[tile].queue_free()
+		_columns.erase(tile)
+	var texts := lines(tile)
+	if texts.is_empty():
+		return
+	var column := Node3D.new()
+	column.position = TileSpace.to_world(Vector2(tile)) + Vector3(0.0, 0.35, 0.0)
+	for i in texts.size():
+		# Screen-sized like the name tags over people, and stacked in screen space so zoom does not spread them.
+		var label := Label3D.new()
+		label.text = texts[i]
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		label.fixed_size = true
+		label.pixel_size = 0.0009
+		label.font_size = FONT_SIZE
+		label.outline_size = 6
+		label.modulate = UiTheme.NAME_ITEM
+		label.offset = Vector2(0.0, (texts.size() - 1 - i) * LINE_HEIGHT)
+		column.add_child(label)
+	add_child(column)
+	_columns[tile] = column
 
 func has(id: int) -> bool:
 	return _items.has(id)

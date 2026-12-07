@@ -101,6 +101,15 @@ func covers(point: Vector2) -> bool:
 		return true
 	return _frames.get_children().any(func(w: Control) -> bool: return w.visible and w.covers(point))
 
+## The window drawn on top at a screen point (its front tab), or "".
+func top_at(point: Vector2) -> String:
+	var frames := _frames.get_children()
+	frames.reverse()
+	for window: Control in frames:
+		if window.visible and window.covers(point):
+			return window.active
+	return ""
+
 func done_rect() -> Rect2:
 	return _done_button.get_global_rect() if _bar.visible else Rect2()
 

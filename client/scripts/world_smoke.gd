@@ -4,6 +4,8 @@ extends Node
 ## and entity views for a second player joining and leaving. Prints `WORLD_OK` or `WORLD_FAIL:<reason>`.
 
 const TIMEOUT_MS := 10000
+const UiThemeOf := preload("res://scripts/ui/ui_theme.gd")
+const GroundItemsOf := preload("res://scripts/ground_items.gd")
 const TileSpaceOf := preload("res://scripts/tile_space.gd")
 
 func run(_args: PackedStringArray) -> void:
@@ -735,7 +737,7 @@ func _panels(world: Node3D, conn: Node) -> Variant:
 	for i in 3:
 		await get_tree().process_frame
 
-	# The dev readout: a small list over a dark backing, above the hover line; F1 hides it, typing or not.
+	# The dev readout: a small list over a dark backing, F1 hides it, typing or not.
 	var dev: Control = world.dev_panel
 	var readout: Label = dev.find_children("*", "Label", true, false)[0]
 	if not dev.visible or readout.text.split("\n").size() < 5 or readout.get_theme_font_size("font_size") > 11:
@@ -743,13 +745,10 @@ func _panels(world: Node3D, conn: Node) -> Variant:
 	var backing := dev.get_theme_stylebox("panel") as StyleBoxFlat
 	if backing == null or backing.bg_color.a >= 1.0 or backing.bg_color.v > 0.2:
 		return "the readout has no see-through dark backing"
-	var hover_top: float = world._hover_label.global_position.y
-	if hover_top < dev.get_global_rect().end.y:
-		return "the hover line is at %s, inside the readout %s" % [hover_top, dev.get_global_rect()]
 	_key(world, KEY_F1)
 	await get_tree().process_frame
-	if dev.visible or world._hover_label.global_position.y >= hover_top:
-		return "F1: readout %s, hover line at %s" % [dev.visible, world._hover_label.global_position.y]
+	if dev.visible:
+		return "F1 did not hide the readout"
 	world.chat.activate()
 	_key(world, KEY_F1)
 	if not dev.visible or not world.chat.active():
@@ -767,7 +766,7 @@ func _panels(world: Node3D, conn: Node) -> Variant:
 		for y in range(40, int(screen.size.y), 40):
 			var at := Vector2(x, y)
 			var found: Array = world.targets_at(at)
-			if found.is_empty():
+			if found.is_empty() or not world.pointer_in_world(at):
 				continue
 			var can_use: bool = found.any(func(t: Dictionary) -> bool: return not t.options.is_empty())
 			world.hover_at(at)
@@ -868,6 +867,12 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 	world.menu.choose(texts.find("Drop Scrap steel"))
 	if not await _until(func() -> bool: return world.ground.at(here).size() == 1 and bag.items.size() == 1):
 		return "dropping left %s carried, %s underfoot" % [bag.items, world.ground.at(here)]
+	if world.ground.lines(here) != ["Scrap steel"]:
+		return "one dropped scrap is labelled %s" % [world.ground.lines(here)]
+	await get_tree().process_frame
+	var dot := Vector2(here) + Vector2(0.5, 0.5)
+	if not world.minimap.heaps().has(dot):
+		return "no red dot for the scrap: %s" % [world.minimap.heaps()]
 
 	# On the ground it is a thing with Pick up and Examine, lit on hover; walking about does not collect it.
 	await _walk_to(world, conn, here + Vector2i(-2, 0))
@@ -901,6 +906,8 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 		if world.npcs[id].name == "Mara":
 			mara = id
 	await _walk_to(world, conn, here)
+	world.rig.distance = 26.0  # far enough out that Mara is on screen wherever they have wandered
+	world.rig.set_angles(0.0, deg_to_rad(52.0))
 	world.rig.snap_to(world.views[own].position)
 	for i in 3:
 		await get_tree().process_frame
@@ -909,7 +916,44 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 	var on_mara: Vector2 = world.rig.camera.unproject_position(world.views[mara].position + Vector3(0.0, 1.0, 0.0))
 	world.hover_at(on_mara)
 	if world.hover_text() != "Use Scrap steel -> Mara":
-		return "hovering Mara with scrap says '%s'" % world.hover_text()
+		return "hovering Mara with scrap says '%s' at %s" % [world.hover_text(), on_mara]
+	var tip: Control = world.tooltip
+	var words: Array = [["Use", UiThemeOf.TEXT], ["Scrap steel", UiThemeOf.NAME_ITEM], ["->", UiThemeOf.DIM],
+		["Mara", UiThemeOf.NAME_NPC]]
+	if tip.words() != words:
+		return "the tooltip is coloured %s" % [tip.words()]
+	var by_pointer: Vector2 = tip.get_global_rect().position - on_mara
+	if by_pointer.x < 4.0 or by_pointer.y < 4.0 or by_pointer.length() > 40.0:
+		return "the tooltip is %s from the pointer" % by_pointer
+	for part: Control in [tip] + tip.find_children("*", "Control", true, false):
+		if part.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			return "the tooltip would eat clicks (%s)" % part
+	var screen: Vector2 = world.get_viewport().get_visible_rect().size
+	tip.show_words(words, screen - Vector2(2.0, 2.0))
+	if not Rect2(Vector2.ZERO, screen).encloses(tip.get_global_rect()):
+		return "the tooltip left the screen: %s" % tip.get_global_rect()
+	# Over bare ground the held item is still named; over another carried item, what it would be used on.
+	var bare: Vector2 = world.rig.camera.unproject_position(world.views[own].position + Vector3(-3.0, 0.0, 0.0))
+	world.hover_at(bare)
+	if world.hover_text() != "Use Scrap steel ->":
+		return "using over bare ground says '%s'" % world.hover_text()
+	world.hover_at(bag.slot_rect(slots[1]).get_center())
+	if world.hover_text() != "Use Scrap steel -> Scrap steel":
+		return "using over a carried item says '%s'" % world.hover_text()
+	world.stop_using()
+	world.hover_at(bag.slot_rect(slots[1]).get_center())
+	if world.hover_text() != "Use Scrap steel":
+		return "over a carried item it says '%s'" % world.hover_text()
+	for silent: Variant in [bag.slot_rect(20).get_center(), bare, world.minimap.map_rect().get_center(), null]:
+		world.hover_at(silent)
+		if world.hover_text() != "" or tip.visible:
+			return "over %s it says '%s'" % [silent, world.hover_text()]
+	world.open_menu(on_mara)
+	world.hover_at(on_mara)
+	if tip.visible:
+		return "the tooltip shows over an open menu"
+	world.menu.close()
+	_press(world, bag.slot_rect(slots[0]).get_center(), MOUSE_BUTTON_LEFT)
 	world.open_menu(on_mara)
 	if not world.menu.entry_texts().has("Use Scrap steel -> Mara"):
 		return "the menu while using is %s" % [world.menu.entry_texts()]
@@ -955,6 +999,36 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 	var scrip: int = bag.items.keys().filter(func(s: int) -> bool: return not slots.has(s))[0]
 	if bag.count_text(scrip) != "150K" or bag.count_text(slots[0]) != "":
 		return "counts read '%s' and '%s'" % [bag.count_text(scrip), bag.count_text(slots[0])]
+
+	world.rig.distance = 14.0
+	world.rig.set_angles(0.0, deg_to_rad(52.0))
+	await _walk_to(world, conn, here)
+	for slot: int in [slots[0], slots[1], scrip]:
+		await _pause()
+		conn.drop_item(slot)
+	if not await _until(func() -> bool: return world.ground.at(here).size() == 3):
+		return "the pile is %s" % [world.ground.at(here)]
+	if world.ground.lines(here) != ["Scrip (150K)", "Scrap steel ×2"]:
+		return "the pile is labelled %s" % [world.ground.lines(here)]
+	await get_tree().process_frame
+	if world.minimap.heaps().count(Vector2(here) + Vector2(0.5, 0.5)) != 1:
+		return "the pile has dots %s" % [world.minimap.heaps()]
+
+	var heap: Node3D = GroundItemsOf.new()
+	heap.library = world.ground.library
+	world.add_child(heap)
+	var kinds: PackedInt64Array = heap.library.item_ids()
+	var many := []
+	for i in kinds.size():
+		many.append({"id": i, "x": 1, "y": 1, "item": kinds[i], "count": 1})
+	heap.apply(many, PackedInt64Array())
+	var shown: Array = heap.lines(Vector2i(1, 1))
+	if shown.size() != 6 or shown[5] != "+ %d more" % (kinds.size() - 5):
+		return "a big pile is labelled %s" % [shown]
+	heap.apply([], PackedInt64Array(range(kinds.size())))
+	if not heap.lines(Vector2i(1, 1)).is_empty() or not heap.tiles().is_empty() 			or heap.find_children("*", "Label3D", true, false).any(func(l: Node) -> bool: return not l.get_parent().is_queued_for_deletion()):
+		return "an emptied tile kept its labels"
+	heap.queue_free()
 	return ""
 
 func _walk_to(world: Node3D, conn: Node, tile: Vector2i) -> void:

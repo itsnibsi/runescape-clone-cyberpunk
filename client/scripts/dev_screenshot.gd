@@ -61,17 +61,6 @@ func run(args: PackedStringArray) -> void:
 	for i in 200:
 		world.hover_at(middle)
 	print("HOVER:%.2f ms per frame, %d named objects" % [(Time.get_ticks_usec() - picking) / 200000.0, world.map.targets().size()])
-	if on_mara:
-		for id: int in world.npcs:
-			if world.npcs[id].name != "Mara":
-				continue
-			var at: Vector2 = world.rig.camera.unproject_position(world.views[id].position + Vector3(0.0, 1.0, 0.0))
-			world.messages.add_line("Counting something, and not pleased with the total.")
-			world.set_process(false)  # keep the real mouse from replacing the hover
-			if "--menu" in args:
-				world.open_menu(at)
-			world.hover_at(at)
-		await get_tree().process_frame
 	if "--speech" in args:
 		for id: int in world.npcs:
 			if world.npcs[id].name == "Mara":
@@ -122,6 +111,17 @@ func run(args: PackedStringArray) -> void:
 		var settle := Time.get_ticks_msec() + 1200
 		while Time.get_ticks_msec() < settle:
 			await get_tree().process_frame
+	if on_mara:
+		for id: int in world.npcs:
+			if world.npcs[id].name != "Mara":
+				continue
+			var at: Vector2 = world.rig.camera.unproject_position(world.views[id].position + Vector3(0.0, 1.0, 0.0))
+			world.messages.add_line("Counting something, and not pleased with the total.")
+			world.set_process(false)  # keep the real mouse from replacing the hover
+			if "--menu" in args:
+				world.open_menu(at)
+			world.hover_at(at)
+		await get_tree().process_frame
 	if "--edit" in args:
 		world.windows.set_editing(true)
 		await get_tree().process_frame

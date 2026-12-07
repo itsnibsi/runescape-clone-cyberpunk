@@ -13,6 +13,10 @@ const CHAT_PLAYER := Color(0.62, 0.78, 0.93)
 const CHAT_NPC := Color(1.0, 0.78, 0.30)
 const CHAT_GAME := Color(0.72, 0.76, 0.70)
 const CHAT_FONT_SIZE := 13
+## Names of things, in the right-click menu, the tooltip and over the ground.
+const NAME_NPC := Color(1.0, 0.82, 0.30)
+const NAME_OBJECT := Color(0.55, 0.87, 0.84)
+const NAME_ITEM := Color(1.0, 0.60, 0.36)
 ## Width of a window's frame.
 const BEZEL := 6
 

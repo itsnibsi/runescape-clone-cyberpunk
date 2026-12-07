@@ -25,6 +25,7 @@ const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const HoverTip := preload("res://scripts/ui/hover_tip.gd")
 
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
@@ -70,7 +71,8 @@ var _selected_for := 0.0
 var _answered := false
 
 var _library: RefCounted
-var _hover_label: Label
+var tooltip: PanelContainer  # what a left click would do, by the pointer
+var _pointer_gone := false  # the mouse has left the game window
 var _highlighted: Node3D
 var _highlight: StandardMaterial3D
 
@@ -155,6 +157,12 @@ func _say(text: String) -> bool:
 		return false
 	conn.say(text)
 	return true
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_MOUSE_EXIT:
+		_pointer_gone = true
+	elif what == NOTIFICATION_WM_MOUSE_ENTER:
+		_pointer_gone = false
 
 func _quit() -> void:
 	conn.shutdown()
@@ -284,10 +292,14 @@ func _on_slot_clicked(slot: int) -> void:
 		conn.use_item(from, "slot", slot, 0, 0, false)
 
 func _on_slot_menu(slot: int, at: Vector2) -> void:
-	var def: Dictionary = slot_panels.inventory.info(slot)
-	var target := {"kind": "item", "name": def.name, "examine": def.examine, "level": 0, "slot": slot}
+	var target := _carried(slot)
 	menu.open(at, [{"kind": "use", "target": target}, {"kind": "drop", "target": target},
 		{"kind": "examine", "target": target}, {"kind": "cancel"}])
+
+## The carried item in a slot, as a target.
+func _carried(slot: int) -> Dictionary:
+	var def: Dictionary = slot_panels.inventory.info(slot)
+	return {"kind": "item", "name": def.name, "examine": def.examine, "level": 0, "slot": slot}
 
 func _can_send() -> bool:
 	return conn != null and conn.is_connected_to_server() and conn.own_id() >= 0
@@ -397,26 +409,45 @@ func _remove_view(id: int) -> void:
 		npcs.erase(id)
 
 func _update_hover() -> void:
-	var mouse := get_viewport().get_mouse_position()
-	hover_at(mouse if pointer_in_world(mouse) else null)
+	hover_at(null if _pointer_gone else get_viewport().get_mouse_position())
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
+		tooltip.hide()  # turning the camera
 
 ## Over the menu, a window or the `Esc` screen, or off the game window, nothing in the world is under the pointer.
 func pointer_in_world(point: Vector2) -> bool:
 	return not (menu.visible or settings.visible or windows.covers(point)) \
 		and get_viewport().get_visible_rect().has_point(point)
 
-## Highlight, cursor and the "what a left click does" line for a screen position (null for none).
+## Highlight, cursor and tooltip for a screen position (null for none).
 func hover_at(pos: Variant) -> void:
-	var first: Dictionary = _entries_at(pos)[0]
+	var in_world: bool = pos != null and pointer_in_world(pos)
+	var first: Dictionary = _entries_at(pos if in_world else null)[0]
 	var acting: bool = first.kind == "option" or first.kind == "useon"
-	_hover_label.text = "" if first.kind == "cancel" else Interaction.text(first)
-	if not using.is_empty() and not acting:
-		_hover_label.text = "Use %s ->" % using.name
 	_set_highlight(first.target.node if acting else null)  # scenery with nothing to do stays dark
 	Cursors.show("arrow" if not acting else ("talk" if Interaction.verb(first) == "Talk to" else "use"))
+	var words := []  # plain walking says nothing
+	if acting:
+		words = Interaction.parts(first)
+	elif in_world and not using.is_empty():
+		words = Interaction.using_parts(using.name)
+	elif pos != null and not in_world:
+		words = _inventory_words(pos)
+	tooltip.show_words(words, Vector2.ZERO if pos == null else pos)
+
+## What a left click would do in the inventory at a screen position.
+func _inventory_words(pos: Vector2) -> Array:
+	var bag: Control = slot_panels.inventory
+	if menu.visible or settings.visible or windows.editing() or bag.dragging() or windows.top_at(pos) != "inventory":
+		return []
+	var slot: int = bag.slot_under(pos)
+	if using.is_empty():
+		return Interaction.parts({"kind": "use", "target": _carried(slot)}) if bag.items.has(slot) else []
+	if bag.items.has(slot) and slot != using.slot:
+		return Interaction.parts({"kind": "useon", "using": using.name, "target": _carried(slot)})
+	return Interaction.using_parts(using.name)
 
 func hover_text() -> String:
-	return _hover_label.text
+	return tooltip.text()
 
 ## What is lit under the pointer, or null.
 func highlighted() -> Node3D:
@@ -479,7 +510,8 @@ func _update_minimap(own: int) -> void:
 		if id != own:
 			people.append([conn.entity_position(id) + middle, npcs.has(id)])
 	var flag: Variant = Vector2(destination) + middle if has_destination else null
-	minimap.show_state(conn.entity_position(own) + middle, rig.yaw, people, flag)
+	var heaps: Array = ground.tiles().map(func(tile: Vector2i) -> Vector2: return Vector2(tile) + middle)
+	minimap.show_state(conn.entity_position(own) + middle, rig.yaw, people, flag, heaps)
 
 func _update_status(own: int) -> void:
 	var state := "connected" if conn.is_connected_to_server() else "offline"
@@ -609,6 +641,8 @@ func _build_ui() -> void:
 	add_child(layer)
 	_build_corner(layer)
 	_build_windows(layer)
+	tooltip = HoverTip.new()
+	layer.add_child(tooltip)
 	menu = ContextMenu.new()
 	menu.chosen.connect(perform)
 	layer.add_child(menu)
@@ -632,7 +666,7 @@ func _build_ui() -> void:
 	_banner.visible = false
 	layer.add_child(_banner)
 
-## Top left: the dev readout, and under it what a left click would do.
+## Top left: the dev readout.
 func _build_corner(layer: CanvasLayer) -> void:
 	var corner := VBoxContainer.new()
 	corner.position = Vector2(8.0, 8.0)
@@ -653,11 +687,6 @@ func _build_corner(layer: CanvasLayer) -> void:
 	_status.add_theme_constant_override(&"line_spacing", 0)
 	_status.text = "Dev view (F1)\nstarting..."
 	dev_panel.add_child(_status)
-
-	_hover_label = Label.new()
-	_hover_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
-	_hover_label.add_theme_constant_override(&"outline_size", 5)
-	corner.add_child(_hover_label)
 
 ## The default places are for a 1280 x 720 screen; each window keeps to its corner on others.
 func _build_windows(layer: CanvasLayer) -> void:
