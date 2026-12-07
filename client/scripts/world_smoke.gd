@@ -14,6 +14,9 @@ func run(_args: PackedStringArray) -> void:
 	if not await _until(func() -> bool: return conn.own_id() >= 0 and world.views.has(conn.own_id())):
 		return _fail("no own entity view (%s)" % conn.last_error())
 
+	if world.areas.is_empty() or world.areas[0].find_children("*", "MeshInstance3D", true, false).is_empty():
+		return _fail("no area scene is shown")
+
 	var own: int = conn.own_id()
 	var size: Vector2 = world.get_viewport().get_visible_rect().size
 	var own_tile := _tile(conn.entity_position(own))

@@ -1,21 +1,19 @@
 extends Node3D
-## Dev world view: a tile grid, an orbit camera, click-to-walk and one capsule per entity the server tells us about.
+## Dev world view: the authored areas, an orbit camera, click-to-walk and one capsule per entity the server tells us
+## about.
 ##
-## There is no terrain or collision data on the client yet (that arrives with the map exporter), so this only proves
-## the connection, interest management and tick interpolation end to end. All gameplay state comes from the
-## `GameConnection` node; this script renders it and turns clicks into walk intents.
+## The areas are shown straight from their scenes; the server walks on their export (`content/maps/`). All gameplay
+## state comes from the `GameConnection` node; this script renders it and turns clicks into walk intents.
 ##
 ## `tile_space.gd` maps server tiles to world positions.
 
 const EntityView := preload("res://scripts/entity_view.gd")
 const CameraRig := preload("res://scripts/camera_rig.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
-const GROUND_SHADER := preload("res://scripts/grid.gdshader")
+const AREAS_DIR := "res://areas/"
 
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
-const GROUND_SIZE := 320.0
-const GROUND_CENTER := Vector3(32.0, 0.0, -32.0)
 const ARRIVE_EPSILON := 0.05
 const STATUS_INTERVAL := 0.1
 
@@ -33,6 +31,7 @@ var conn: Node
 var rig: Node3D
 var run_enabled := false
 var views: Dictionary = {}  # entity id -> EntityView
+var areas: Array[Node3D] = []
 var destination := Vector2i.ZERO
 var has_destination := false
 
@@ -45,7 +44,7 @@ var _status_timer := 0.0
 
 func _ready() -> void:
 	_build_environment()
-	_build_ground()
+	_load_areas()
 	_build_markers()
 	_build_ui()
 	rig = CameraRig.new()
@@ -216,16 +215,13 @@ func _build_environment() -> void:
 	sun.shadow_enabled = true
 	add_child(sun)
 
-func _build_ground() -> void:
-	var ground := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(GROUND_SIZE, GROUND_SIZE)
-	ground.mesh = plane
-	ground.position = GROUND_CENTER
-	var material := ShaderMaterial.new()
-	material.shader = GROUND_SHADER
-	ground.material_override = material
-	add_child(ground)
+## Every scene directly under `res://areas/`, the same set the exporter writes for the server.
+func _load_areas() -> void:
+	for file in ResourceLoader.list_directory(AREAS_DIR):
+		if file.ends_with(".tscn"):
+			var area: Node3D = (load(AREAS_DIR + file) as PackedScene).instantiate()
+			add_child(area)
+			areas.append(area)
 
 func _build_markers() -> void:
 	# Hover highlight: a flat translucent amber quad on the tile under the cursor.
