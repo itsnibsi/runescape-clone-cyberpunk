@@ -3,7 +3,8 @@ extends Node
 ## Joins a second player who walks nearby, clicks a destination for the first, and saves what the camera sees.
 ## `--at=x,y` first runs the player to that tile. `--speech` talks to Mara and waits for the answer;
 ## `--select=<name>` chooses that thing's first option just before the picture; `--walk=x,y` sets off just before it, `--run` turns running on first.
-## `--edit` shows the interface being edited, `--esc` the `Esc` screen.
+## `--edit` shows the interface being edited, `--esc` the `Esc` screen. `--chat` has both players talk and leaves
+## a long line typed in the box.
 ## With `--menu` or `--hover` it opens Mara's right-click menu, or hovers them, instead of clicking.
 
 func run(args: PackedStringArray) -> void:
@@ -98,6 +99,18 @@ func run(args: PackedStringArray) -> void:
 			world.perform({"kind": "walk", "tile": Vector2i(int(to[0]), int(to[1]))})
 			for i in 3:
 				await get_tree().process_frame
+	if "--chat" in args:
+		world.messages.add_line("You have nothing to salvage with yet.")
+		peer.say("Evening. Anyone selling scrap? I will take whatever the yard did not want, as long as it is mostly metal.")
+		conn.say("Try the heap by the junction.")
+		var until_said := Time.get_ticks_msec() + 1000
+		while Time.get_ticks_msec() < until_said:
+			peer.poll_events()
+			await get_tree().process_frame
+		world.chat.activate()
+		world.chat.input.insert_text_at_caret("Heading over now. If the crane is still stuck I will go round by the canal, so give me a few minutes")
+		for i in 5:
+			await get_tree().process_frame
 	if "--edit" in args:
 		world.windows.set_editing(true)
 		await get_tree().process_frame

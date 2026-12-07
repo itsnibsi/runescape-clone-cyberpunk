@@ -1,7 +1,7 @@
 # Interface
 
-The windows over the game. Plans: `docs/plans/2026-12-07-ui-windows.md` and `2026-12-07-ui-look.md`. Chat comes next
-(step 9, part 3).
+The windows over the game. Plans: `docs/plans/2026-12-07-ui-windows.md`, `2026-12-07-ui-look.md` and
+`2026-12-07-chat.md`.
 
 Code: `client/scripts/ui/` (`layout.gd` data, `window_manager.gd`, `ui_window.gd`, `window_strip.gd`,
 `settings_screen.gd`, `placeholders.gd`); tests: `client/scripts/ui_smoke.gd` and the window part of `world_smoke.gd`.
@@ -18,8 +18,8 @@ selected, hovered or being edited. No stickers, tape or scanlines. Godot's built
 
 ## Playing and editing
 - Windows have no title bars and, while playing, no controls. Tabs show whenever windows share a frame.
-- `Esc` opens a screen with Resume, Edit interface and Quit game. The game runs on behind it, out of reach. `Esc` first
-  closes a context menu, then leaves editing, then opens or closes the screen.
+- `Esc` opens a screen with Resume, Edit interface and Quit game. The game runs on behind it, out of reach. While chat
+  is active `Esc` only leaves chat; otherwise it leaves editing, then opens or closes the screen.
 - **Editing:** each window gets a handle (move, or drop on another handle to share a frame), a cross (hide) and a corner
   grip (resize). Drag a tab off its row to pull it out. Reset layout and Done are at the top of the screen.
 - A handle sits above its window, or inside its top when the screen edge or another window is in the way. The icon
@@ -27,11 +27,24 @@ selected, hovered or being edited. No stickers, tape or scanlines. Godot's built
 - Moving and resizing snap within 10 px to the screen and other windows; `Alt` places freely.
 - Clicks and scrolling on a window never reach the world.
 
+## Chat
+Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines); rules in `shared::chat`, delivery in
+`server/src/world/chat.rs`.
+
+- `Enter` makes chat active (bringing the window forward if need be). `Enter` or Send sends, clears the box and leaves
+  chat as it was; an empty `Enter` does nothing. `Esc` leaves chat and keeps what was typed.
+- While active, keys belong to the box: no camera or run keys. Clicks still work on the world and the interface.
+- The box wraps and grows to three lines. A message is one line of up to 300 characters, at least 2 ticks after the
+  last; one sent sooner is refused with a game message.
+- A line shows once the server sends it back, to the speaker and to everyone who can see them: in the box with the
+  name, and over the head (4 to 12 s by length).
+- Names: players pale blue, NPCs amber; game messages grey-green. Text is 13 px and never read as markup.
+
 ## Windows
 | id | default | smallest | notes |
 |---|---|---|---|
 | `minimap` | top right | 160 x 160 | up to 480 x 480; never tabbed |
-| `messages` | bottom left | 240 x 80 | keeps 50 lines, scrolls |
+| `messages` | bottom left | 240 x 120 | chat and game messages; keeps 50 lines, scrolls |
 | `inventory` | bottom right | 160 x 220 | 28 empty slots until step 10 |
 | `skills` | tabbed with inventory | 160 x 160 | empty |
 | `strip` | under inventory | 140 x 40 | one icon per window; never hidden or tabbed |

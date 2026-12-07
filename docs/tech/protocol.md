@@ -24,6 +24,8 @@ close.
 intent. The server drops a connection whose outbound queue is full or whose write stalls for 10 s.
 
 ## Version history
+- 10: client adds `Say { text }` (index 8) and server adds `Chat { speaker, name, text }` (index 10). `shared::chat`
+  says what is accepted (one line, up to 300 characters); `Chat` goes to the speaker and to everyone who sees them.
 - 9: client adds `SetLayout { layout }` (index 7) and server adds `Layout { layout }` (index 9): the interface layout,
   text the server stores and never reads (at most `MAX_LAYOUT_BYTES`, 8 KiB; a longer one is ignored). `Layout` follows
   `Welcome` when the character has one (ADR 0011).

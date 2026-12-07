@@ -3,7 +3,7 @@
 Point-and-click: what happens between hovering something and the server doing it.
 
 ## Client
-Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `cursors.gd`, `message_box.gd`).
+Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `cursors.gd`, `message_box.gd`). Chat is in `docs/design/interface.md`.
 - A **target** is a named object or an NPC. Picking is a ray against a box around each model (no physics). Unnamed
   scenery is never a target.
 - **Menu:** options of everything under the cursor (nearest first), Walk here, an Examine per target, Cancel. Names are
@@ -18,7 +18,8 @@ Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `
 Code: `client/scripts/minimap.gd`, `minimap_painter.gd`, `minimap_math.gd`.
 - A window like any other (`docs/design/interface.md`), top-right by default, turning with the camera; a bigger window
   shows more of the town. Left click walks (running if run is on), scroll zooms it. Other buttons do
-  nothing and never reach the world; with a context menu open, a click only closes the menu.
+  nothing and never reach the world; with a context menu open, a left click elsewhere only closes the menu. The menu also closes on any key,
+  right click, scroll, camera drag, the pointer wandering off or the game losing focus, and those still do their job.
 - Round compass inside the top-left corner (red needle north; click to face north), run orb inside the top-right (percentage over
   a faint running figure, amber while running is on; click or `R`).
 - Each map square is painted once, 4 pixels per tile, from the same map data as the world. Objects are drawn by shape,

@@ -33,7 +33,7 @@
   placement and the map format follow the ground). Take up right after the slice, before more areas are built.
 - Ambient chatter (unprompted remarks and two-NPC exchanges): built and removed on the user's call, as likely to get
   repetitive. Commit `ed800e5` has it, with drafted exchanges, if a rarer or event-driven form is ever wanted.
-- Typing in chat must take the keyboard, or WASD would turn the camera as you write (UI framework, step 9).
+- Chat: private, crew and trade channels, filter tabs, friends and ignore lists, history across logins, word filtering.
 - A reduced-flicker setting (CLAUDE.md §7) for lamp and fire wavering, once there is a settings screen.
 - More character builds from the Quaternius packs: today everyone is one of two bodies, repainted.
 
