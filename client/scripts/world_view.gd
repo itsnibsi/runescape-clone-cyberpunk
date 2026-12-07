@@ -375,7 +375,7 @@ func _update_selection(delta: float) -> void:
 	if _selected.is_empty():
 		return
 	if person:
-		target_marker.show_ring(views[_selected.id].position)
+		target_marker.show_brackets(views[_selected.id].position, 0.9, 0.9)  # follows them about
 	else:
 		var box: AABB = _selected.bounds
 		target_marker.show_brackets(box.get_center(), box.size.x + 0.15, box.size.z + 0.15)

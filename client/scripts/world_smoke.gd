@@ -174,6 +174,9 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	await get_tree().process_frame
 	if world.selected_name() != "Mara" or not world.target_marker.visible:
 		return "Mara was not marked ('%s')" % world.selected_name()
+	await get_tree().create_timer(0.3).timeout
+	if absf(world.target_marker.spread() - Vector2(0.45, 0.45).length()) > 0.01:
+		return "Mara's mark is not the square: corners at %s" % world.target_marker.spread()
 	# Their line is in the message box with their name, and over their head.
 	var line := "Forty-one. It was forty-one yesterday."
 	if not await _until(func() -> bool: return world.messages.lines().has("Mara: " + line)):

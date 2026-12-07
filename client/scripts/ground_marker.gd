@@ -1,6 +1,5 @@
 extends Node3D
-## A thin amber mark on the ground showing what was clicked: corner brackets around a tile or an object, or a ring
-## under a person. It never appears from hovering alone. After `restart` the corners slide out from the middle.
+## A thin amber mark on the ground showing what was clicked: corner brackets around a tile, a person or an object. It never appears from hovering alone. After `restart` the corners slide out from the middle.
 
 const COLOR := Color(1.0, 0.72, 0.30, 0.85)
 const LINE := 0.045
@@ -32,18 +31,6 @@ func show_brackets(at: Vector3, width: float, length: float) -> void:
 				_bar(corner, Vector3(-x * arm / 2.0, 0.0, 0.0), Vector3(arm, 0.01, LINE))
 				_bar(corner, Vector3(0.0, 0.0, -z * arm / 2.0), Vector3(LINE, 0.01, arm))
 		_place()
-	position = Vector3(at.x, LIFT, at.z)
-	visible = true
-
-func show_ring(at: Vector3) -> void:
-	if _shape != "ring":
-		_rebuild("ring")
-		var torus := TorusMesh.new()
-		torus.inner_radius = 0.42
-		torus.outer_radius = 0.42 + LINE
-		torus.rings = 40
-		torus.ring_segments = 4
-		_add(self, torus, Vector3.ZERO).scale.y = 0.2
 	position = Vector3(at.x, LIFT, at.z)
 	visible = true
 
