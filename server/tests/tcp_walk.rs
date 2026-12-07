@@ -2,6 +2,7 @@
 
 use server::net::{RunningServer, ServerConfig, start_server};
 use server::world::demo::demo_map;
+use server::world::scene::{Scene, SceneNpc};
 use shared::coords::TileCoord;
 use shared::protocol::{
     ClientMessage, DisconnectReason, FrameBuffer, Hello, HelloReply, LoginReply, PROTOCOL_VERSION,
@@ -510,4 +511,48 @@ fn server_ignores_closed_stdin_without_the_flag() {
         exited.is_none(),
         "must keep running when stdin is /dev/null"
     );
+}
+
+#[tokio::test]
+async fn talking_to_an_npc_over_tcp_walks_there_and_answers() {
+    let scene = Scene {
+        npcs: vec![SceneNpc {
+            npc: 1,
+            name: "Mara".into(),
+            pos: TileCoord::new(35, 32, 0),
+            size: 1,
+            options: vec!["Talk to".into()],
+        }],
+        ..Scene::default()
+    };
+    let server = start(ServerConfig {
+        scene,
+        ..fast_config()
+    })
+    .await;
+    let mut c = Client::connect(server.addr).await;
+    c.join().await;
+    let mara = loop {
+        match c.recv().await.expect("open") {
+            ServerMessage::Visibility { entered, .. } => break entered[0].id,
+            _ => continue,
+        }
+    };
+    c.send(&ClientMessage::InteractNpc {
+        entity: mara,
+        option: 0,
+        run: false,
+    })
+    .await;
+    let (text, speaker) = loop {
+        match c.recv().await.expect("open") {
+            ServerMessage::GameMessage { text, speaker } => break (text, speaker),
+            _ => continue,
+        }
+    };
+    assert_eq!(
+        (text.as_str(), speaker),
+        ("Mara is busy counting.", Some(mara))
+    );
+    server.stop().await;
 }

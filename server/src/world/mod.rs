@@ -4,19 +4,20 @@
 //! [`World::tick`] once per 600 ms and routes the returned [`Outbound`] messages.
 
 pub mod demo;
-mod interaction;
+pub mod interaction;
 pub mod interest;
 pub mod player;
 pub mod scene;
 
 use crate::persist::SaveRequest;
 use crate::persist::snapshot::CharacterSnapshot;
+use interaction::{Order, Target};
 use interest::{Change, visibility_change};
 use player::{ConnId, Player, PlayerId, PlayerProfile};
-use scene::{Scene, SceneNpc};
+use scene::{ObjectKey, Scene, SceneNpc, SceneObject};
 use shared::collision::{CollisionFlags, CollisionMap};
 use shared::coords::TileCoord;
-use shared::pathfinding::{advance, find_path};
+use shared::pathfinding::advance;
 use shared::protocol::{ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -66,6 +67,7 @@ pub struct World {
     by_conn: BTreeMap<ConnId, PlayerId>,
     /// By entity id. They do not move yet.
     npcs: BTreeMap<u32, SceneNpc>,
+    objects: BTreeMap<ObjectKey, SceneObject>,
     /// Next entity id; players and NPCs share the space.
     next_player: u32,
     pathfinds_last_tick: u32,
@@ -87,6 +89,7 @@ impl World {
             by_conn: BTreeMap::new(),
             next_player: npcs.len() as u32 + 1,
             npcs,
+            objects: scene.objects,
             pathfinds_last_tick: 0,
             saves: Vec::new(),
         }
@@ -94,12 +97,13 @@ impl World {
 
     /// Run one full tick over `inputs`, in stage order, and return the messages to send.
     ///
-    /// Stages implemented so far: input queue, movement, outbound sync. The full order is in
+    /// Stages implemented so far: input queue, pending actions, movement, outbound sync. The full order is in
     /// `docs/tech/tick-order.md`.
     pub fn tick(&mut self, inputs: Vec<WorldInput>) -> Vec<Outbound> {
         self.tick += 1;
         let mut out = Vec::new();
         self.stage_input(inputs, &mut out);
+        self.stage_actions(&mut out);
         let moves = self.stage_movement();
         self.stage_autosave();
         self.stage_views(moves, &mut out);
@@ -108,11 +112,11 @@ impl World {
 
     /// Stage 1: apply joins, leaves and intents in arrival order.
     ///
-    /// Each connection gets at most `max_intents_per_player_per_tick` messages handled; the rest are dropped. A
-    /// player's `WalkTo`s only record the latest target, and a single pathfind per player runs afterwards.
+    /// Each connection gets at most `max_intents_per_player_per_tick` messages handled; the rest are dropped. Only a
+    /// player's latest valid order is kept, and a single pathfind per player runs afterwards.
     fn stage_input(&mut self, inputs: Vec<WorldInput>, out: &mut Vec<Outbound>) {
         let mut handled: BTreeMap<ConnId, usize> = BTreeMap::new();
-        let mut walk_targets: BTreeMap<PlayerId, (i32, i32, bool)> = BTreeMap::new();
+        let mut orders: BTreeMap<PlayerId, Order> = BTreeMap::new();
         for input in inputs {
             match input {
                 WorldInput::Join(conn, profile) => self.join(conn, profile, out),
@@ -121,7 +125,7 @@ impl World {
                         if let Some(player) = self.players.remove(&id) {
                             self.saves.push(save_of(&player));
                         }
-                        walk_targets.remove(&id);
+                        orders.remove(&id);
                     }
                 }
                 WorldInput::Intent(conn, msg) => {
@@ -131,27 +135,18 @@ impl World {
                         tracing::debug!(?conn, "intent over per-tick cap dropped");
                         continue;
                     }
-                    let (Some(&id), ClientMessage::WalkTo { x, y, run }) =
-                        (self.by_conn.get(&conn), msg)
-                    else {
+                    let Some(&id) = self.by_conn.get(&conn) else {
                         continue;
                     };
-                    walk_targets.insert(id, (x, y, run));
+                    if let Some(order) = self.order_for(id, &msg) {
+                        orders.insert(id, order);
+                    }
                 }
             }
         }
         self.pathfinds_last_tick = 0;
-        for (id, (x, y, run)) in walk_targets {
-            let player = self
-                .players
-                .get_mut(&id)
-                .expect("targets only for live players");
-            // The plane always comes from the server's idea of the player, never from the client.
-            let target = TileCoord::new(x, y, player.pos.plane);
-            let result = find_path(&self.collision, player.pos, target);
-            self.pathfinds_last_tick += 1;
-            player.path = VecDeque::from(result.steps);
-            player.run = run;
+        for (id, order) in orders {
+            self.obey(id, order);
         }
     }
 
@@ -183,6 +178,7 @@ impl World {
                 path: VecDeque::new(),
                 run: false,
                 known: BTreeSet::new(),
+                pending: None,
             },
         );
         self.by_conn.insert(conn, id);
@@ -332,6 +328,7 @@ impl World {
         if let Some(p) = self.players.get_mut(&id) {
             p.pos = pos;
             p.path.clear();
+            p.pending = None;
         }
     }
 
@@ -359,6 +356,18 @@ impl World {
             }
             h.tile(p.pos);
             h.u64(p.run as u64);
+            match p.pending {
+                None => h.u64(0),
+                Some(action) => {
+                    let (kind, a, x, y) = match action.target {
+                        Target::Npc(id) => (1, id, 0, 0),
+                        Target::Object((id, x, y)) => (2, id, x, y),
+                    };
+                    for v in [kind, a, x as u32, y as u32, u32::from(action.option)] {
+                        h.u64(u64::from(v));
+                    }
+                }
+            }
             h.u64(p.known.len() as u64);
             for k in &p.known {
                 h.u64(*k as u64);

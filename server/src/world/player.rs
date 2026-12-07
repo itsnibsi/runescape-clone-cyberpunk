@@ -1,5 +1,6 @@
 //! Player entity: identity, position and the queued walking path.
 
+use super::interaction::Action;
 use shared::coords::TileCoord;
 use std::collections::{BTreeSet, VecDeque};
 
@@ -44,4 +45,6 @@ pub struct Player {
     pub run: bool,
     /// Entity ids (players and NPCs) this player currently sees, never itself.
     pub known: BTreeSet<u32>,
+    /// What to do once in reach; any new order replaces it.
+    pub pending: Option<Action>,
 }
