@@ -849,6 +849,10 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 	# The item is dragged, not the slot: slot 0 stays where it is and is now empty.
 	var first: Rect2 = bag.slot_rect(0)
 	_drag(world, first.get_center(), bag.slot_rect(5).get_center())
+	# Shown where it was dropped before the server answers: no flick back to the old slot.
+	if not bag.items.has(5) or bag.items.has(0):
+		return "until the server answered, the drag showed %s" % [bag.items.keys()]
+	await _pause()  # and the server's answer agrees
 	if not await _until(func() -> bool: return bag.items.has(5) and not bag.items.has(0)):
 		return "dragging left %s" % [bag.items.keys()]
 	if bag.slot_rect(0) != first:

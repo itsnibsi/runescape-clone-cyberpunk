@@ -7,6 +7,7 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
 
 ## Inventory
 - 28 slots. Slots are fixed; only the items in them are dragged. Onto an empty slot it moves, onto an item they swap.
+  The client shows the move at once; the server answers every move, refused ones too, and its answer wins.
 - A stackable item has one stack, never two, and is not split. Counts over 99,999 read `100K`, then `10M`.
 - Left click is **Use**: the slot is lit and the next click picks another carried item, or a person, usable object or
   ground item. Nothing can be used on anything yet. Any other click ends the selection; `Esc` ends it and does its

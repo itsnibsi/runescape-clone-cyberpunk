@@ -168,6 +168,24 @@ fn items_move_between_slots() {
 }
 
 #[test]
+fn every_move_is_answered_even_a_refused_one() {
+    // The client shows a move before hearing back, so a refusal has to correct it.
+    let mut w = world_with(true, vec![]);
+    let c = joined(&mut w, 32, "::item scrap_steel 1");
+    w.send(c, ClientMessage::MoveItem { from: 5, to: 6 });
+    let out = w.step(1);
+    let items = vec![SlotItem {
+        slot: 0,
+        item: SCRAP,
+        count: 1,
+    }];
+    assert!(out.contains(&Outbound {
+        conn: c,
+        msg: ServerMessage::Inventory { items }
+    }));
+}
+
+#[test]
 fn a_dropped_item_is_private_then_public_then_gone() {
     let mut w = world_with(true, vec![]);
     let owner = joined(&mut w, 32, "::item scrap_steel 1");

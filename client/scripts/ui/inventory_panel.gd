@@ -1,6 +1,7 @@
 extends "res://scripts/ui/placeholders.gd"
 ## The inventory: fixed slots that flow with the window, and the items in them. Only items can be dragged. It shows what
-## the server sent and reports what was clicked; it never changes anything itself.
+## the server sent and reports what was clicked. The one thing it does ahead of the server is show a drag where it was
+## let go; the server answers every move, so what it says replaces this either way.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const INVENTORY_SLOTS := 28
@@ -120,9 +121,19 @@ func _release(over: int) -> void:
 	_grid.queue_redraw()
 	if dragged:
 		if over >= 0 and over != from:
+			_show_moved(from, over)
 			moved.emit(from, over)
 	elif from >= 0 and over == from:
 		clicked.emit(from)
+
+## The same swap the server will make.
+func _show_moved(from: int, to: int) -> void:
+	var taken: Dictionary = items[from]
+	if items.has(to):
+		items[from] = items[to]
+	else:
+		items.erase(from)
+	items[to] = taken
 
 func _paint() -> void:
 	super()
