@@ -1,0 +1,303 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/CorrugatedSteel005/color.jpg" id="c"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/CorrugatedSteel005/normalgl.jpg" id="n"]
+
+[sub_resource type="StandardMaterial3D" id="tin"]
+albedo_color = Color(0.34, 0.38, 0.3, 1)
+roughness = 0.8
+albedo_texture = ExtResource("c")
+normal_enabled = true
+normal_texture = ExtResource("n")
+uv1_triplanar = true
+uv1_scale = Vector3(1.4, 1.4, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="plank"]
+albedo_color = Color(0.42, 0.3, 0.18, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.17, 0.15, 0.13, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="paint"]
+albedo_color = Color(0.3, 0.36, 0.28, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="shade"]
+albedo_color = Color(0.1, 0.42, 0.24, 1)
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.2, 0.55, 0.3, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+albedo_color = Color(1, 0.85, 0.6, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(1, 0.8, 0.5, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="StandardMaterial3D" id="paper"]
+albedo_color = Color(0.82, 0.78, 0.66, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="brass"]
+albedo_color = Color(0.6, 0.46, 0.2, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="m0"]
+size = Vector3(0.98, 0.9, 0.5)
+material = SubResource("tin")
+
+[sub_resource type="BoxMesh" id="m1"]
+size = Vector3(1.02, 0.08, 0.66)
+material = SubResource("plank")
+
+[sub_resource type="BoxMesh" id="m2"]
+size = Vector3(0.08, 2.1, 0.12)
+material = SubResource("plank")
+
+[sub_resource type="BoxMesh" id="m3"]
+size = Vector3(0.08, 2.1, 0.12)
+material = SubResource("plank")
+
+[sub_resource type="BoxMesh" id="m4"]
+size = Vector3(0.92, 0.38, 0.04)
+material = SubResource("paint")
+
+[sub_resource type="BoxMesh" id="m5"]
+size = Vector3(1.02, 0.06, 0.14)
+material = SubResource("iron")
+
+[sub_resource type="BoxMesh" id="m6"]
+size = Vector3(0.9, 0.04, 0.04)
+material = SubResource("iron")
+
+[sub_resource type="CylinderMesh" id="m7"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.6
+radial_segments = 8
+rings = 1
+material = SubResource("iron")
+
+[sub_resource type="CylinderMesh" id="m8"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.6
+radial_segments = 8
+rings = 1
+material = SubResource("iron")
+
+[sub_resource type="CylinderMesh" id="m9"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.6
+radial_segments = 8
+rings = 1
+material = SubResource("iron")
+
+[sub_resource type="CylinderMesh" id="m10"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.6
+radial_segments = 8
+rings = 1
+material = SubResource("iron")
+
+[sub_resource type="CylinderMesh" id="m11"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.6
+radial_segments = 8
+rings = 1
+material = SubResource("iron")
+
+[sub_resource type="CylinderMesh" id="m12"]
+top_radius = 0.06
+bottom_radius = 0.08
+height = 0.03
+radial_segments = 8
+rings = 1
+material = SubResource("brass")
+
+[sub_resource type="CylinderMesh" id="m13"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2
+radial_segments = 8
+rings = 1
+material = SubResource("brass")
+
+[sub_resource type="BoxMesh" id="m14"]
+size = Vector3(0.22, 0.07, 0.12)
+material = SubResource("shade")
+
+[sub_resource type="BoxMesh" id="m15"]
+size = Vector3(0.18, 0.01, 0.08)
+material = SubResource("glow")
+
+[sub_resource type="CylinderMesh" id="m16"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.05
+radial_segments = 8
+rings = 1
+material = SubResource("iron")
+
+[sub_resource type="CylinderMesh" id="m17"]
+top_radius = 0.03
+bottom_radius = 0.018
+height = 0.08
+radial_segments = 8
+rings = 1
+material = SubResource("plank")
+
+[sub_resource type="CylinderMesh" id="m18"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.02
+radial_segments = 8
+rings = 1
+material = SubResource("iron")
+
+[sub_resource type="CylinderMesh" id="m19"]
+top_radius = 0.006
+bottom_radius = 0.008
+height = 0.18
+radial_segments = 8
+rings = 1
+material = SubResource("brass")
+
+[sub_resource type="BoxMesh" id="m20"]
+size = Vector3(0.11, 0.006, 0.08)
+material = SubResource("paper")
+
+[sub_resource type="BoxMesh" id="m21"]
+size = Vector3(0.098, 0.006, 0.09)
+material = SubResource("paper")
+
+[sub_resource type="BoxMesh" id="m22"]
+size = Vector3(0.086, 0.006, 0.1)
+material = SubResource("paper")
+
+[node name="TellerWindow" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.05)
+mesh = SubResource("m0")
+
+[node name="Sill" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, 0.0)
+mesh = SubResource("m1")
+
+[node name="Post0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47, 1.05, -0.05)
+mesh = SubResource("m2")
+
+[node name="Post1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.47, 1.05, -0.05)
+mesh = SubResource("m3")
+
+[node name="Header" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.93, 0.18)
+mesh = SubResource("m4")
+
+[node name="Eave" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.13, -0.05)
+mesh = SubResource("m5")
+
+[node name="Rail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, -0.05)
+mesh = SubResource("m6")
+
+[node name="Bar0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.47, -0.05)
+mesh = SubResource("m7")
+
+[node name="Bar1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 1.47, -0.05)
+mesh = SubResource("m8")
+
+[node name="Bar2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.47, -0.05)
+mesh = SubResource("m9")
+
+[node name="Bar3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 1.47, -0.05)
+mesh = SubResource("m10")
+
+[node name="Bar4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.47, -0.05)
+mesh = SubResource("m11")
+
+[node name="LampFoot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 0.995, 0.17)
+mesh = SubResource("m12")
+
+[node name="LampStem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 1.1, 0.17)
+mesh = SubResource("m13")
+
+[node name="LampShade" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 1.22, 0.17)
+mesh = SubResource("m14")
+
+[node name="LampGlow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 1.181, 0.17)
+mesh = SubResource("m15")
+
+[node name="StampBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.005, 0.18)
+mesh = SubResource("m16")
+
+[node name="StampKnob" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.07, 0.18)
+mesh = SubResource("m17")
+
+[node name="SpikeFoot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.99, 0.14)
+mesh = SubResource("m18")
+
+[node name="Spike" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 1.09, 0.14)
+mesh = SubResource("m19")
+
+[node name="Receipt0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 1.01, 0.14)
+mesh = SubResource("m20")
+
+[node name="Receipt1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 1.025, 0.14)
+mesh = SubResource("m21")
+
+[node name="Receipt2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 1.045, 0.14)
+mesh = SubResource("m22")
+
+[node name="OldSign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 2.035, 0.202)
+pixel_size = 0.0025
+text = "TICKETS"
+font_size = 38
+modulate = Color(0.72, 0.72, 0.6, 0.85)
+outline_size = 0
+shaded = true
+double_sided = false
+
+[node name="Sign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.89, 0.204)
+pixel_size = 0.0025
+text = "DEPOSITS"
+font_size = 64
+modulate = Color(0.9, 0.84, 0.66, 1)
+outline_size = 0
+shaded = true
+double_sided = false
+
+[node name="Lamp" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 1.16, 0.2)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 0.7
+omni_range = 2.2

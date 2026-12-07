@@ -74,3 +74,15 @@ says = [
   "Carry it there. Carry it back. Get paid in paper.",
   "One more and I'm owed a whole lot of nothing.",
 ]
+
+[npc.bank_clerk_odile]
+name = "Odile"
+examine = "Has stamped something while you were looking."
+options = ["Bank", "Talk to"]
+model = "characters/clerk.tscn"
+facing = "east"
+says = [
+  "Your things are safe. I make no claim about what they're worth.",
+  "You'll take a receipt. Everyone takes a receipt.",
+  "We hold scrip. We don't stand behind it.",
+]

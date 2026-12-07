@@ -435,6 +435,7 @@ func _add_npc(id: int, content_id: int) -> void:
 		push_warning("unknown npc %d" % content_id)
 		return
 	_add_view(id, false, def.name, def.model)
+	views[id].stand_facing(def.facing)
 	npcs[id] = def
 
 func _add_view(id: int, mine: bool, display_name: String = "", model := "") -> void:

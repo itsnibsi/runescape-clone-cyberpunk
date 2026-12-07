@@ -79,6 +79,11 @@ func face(point: Vector3) -> void:
 	if Vector2(towards.x, towards.z).length() > 0.001:
 		_facing = atan2(towards.x, towards.z)
 
+## Stand turned this way at once: quarter turns from south, anticlockwise.
+func stand_facing(quarters: int) -> void:
+	_facing = quarters * PI / 2.0
+	rotation.y = _facing
+
 ## Put the entity on a tile (tile indices; the body is centred on the tile) without turning it.
 func snap(tile: Vector2) -> void:
 	position = TileSpace.to_world(tile)

@@ -95,6 +95,19 @@ pub struct NpcDef {
     /// What it says when spoken to, one line at a time.
     #[serde(default)]
     pub says: Vec<String>,
+    /// Which way it stands until it walks somewhere or someone speaks to it.
+    #[serde(default)]
+    pub facing: Facing,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Facing {
+    North,
+    East,
+    #[default]
+    South,
+    West,
 }
 
 /// How an object occupies the grid.

@@ -2,6 +2,7 @@
 //! the game to build the world and by the map tools in the editor.
 
 use godot::prelude::*;
+use shared::content::Facing;
 use shared::content::{ContentError, Defs, IdLock, LOCK_FILE, ObjectShape, load_defs};
 use shared::equipment::GearSlot;
 use shared::map::{MapSquare, load_maps, read_squares};
@@ -117,7 +118,7 @@ impl ContentLibrary {
         }
     }
 
-    /// `{name, examine, options, level (0 for none), size}` of the NPC with content id `id`, or empty.
+    /// `{name, examine, options, level (0 for none), model, size, facing (quarter turns from south, anticlockwise)}` of the NPC with content id `id`, or empty.
     #[func]
     fn npc(&self, id: i64) -> VarDictionary {
         let found = self
@@ -135,6 +136,12 @@ impl ContentLibrary {
             "level" => i64::from(def.combat_level.unwrap_or(0)),
             "model" => def.model.as_str(),
             "size" => i64::from(def.size),
+            "facing" => match def.facing {
+                Facing::South => 0_i64,
+                Facing::East => 1,
+                Facing::North => 2,
+                Facing::West => 3,
+            },
         }
     }
 

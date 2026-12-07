@@ -192,6 +192,15 @@ category = "buildings"
 name = "Lockboxes"
 examine = "Three locks. Two of them work."
 blocks_projectiles = true
+options = ["Bank"]
+
+[object.teller_window]
+model = "teller_window.tscn"
+category = "buildings"
+name = "Ticket window"
+examine = "Still says TICKETS under the paint. Nothing's due."
+options = ["Bank"]
+reach_over = true
 
 [object.cot]
 model = "cot.tscn"

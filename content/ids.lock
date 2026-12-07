@@ -3,8 +3,8 @@ version = 1
 
 [next]
 item = 15
-npc = 8
-object = 33
+npc = 9
+object = 34
 
 [item]
 bin_lid = 11
@@ -23,6 +23,7 @@ spent_cell = 10
 work_gloves = 14
 
 [npc]
+bank_clerk_odile = 8
 canal_fisher = 2
 clinic_medic = 3
 dockhand_mara = 1
@@ -60,6 +61,7 @@ signal_box = 20
 slag_heap = 2
 stall_counter = 30
 strongbox = 31
+teller_window = 33
 timetable = 32
 tyre_stack = 10
 workbench = 21

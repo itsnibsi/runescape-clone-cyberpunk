@@ -202,7 +202,7 @@ mod tests {
         assert_eq!(
             names,
             [
-                "Bel", "Fisher", "Hauler", "Hauler", "Mara", "Medic", "Ostrik", "Watcher"
+                "Bel", "Fisher", "Hauler", "Hauler", "Mara", "Medic", "Odile", "Ostrik", "Watcher"
             ]
         );
         let mara = scene.npcs.iter().find(|n| n.name == "Mara").unwrap();
@@ -211,7 +211,31 @@ mod tests {
         assert_eq!(mara.npc, content.ids.id("npc.dockhand_mara").unwrap());
         let heap = content.ids.id("object.slag_heap").unwrap();
         assert_eq!(scene.objects.keys().filter(|k| k.0 == heap).count(), 3);
-        assert_eq!(scene.objects.len(), 3, "only things with options");
+        assert_eq!(scene.objects.len(), 6, "only things with options");
+
+        // The bank: a window with the clerk behind it, and two lots of lockboxes beside.
+        let id = |key| content.ids.id(key).unwrap();
+        let bankable = |key| scene.objects.keys().filter(|k| k.0 == id(key)).count();
+        assert_eq!(bankable("object.teller_window"), 1);
+        assert_eq!(bankable("object.strongbox"), 2);
+        let odile = scene.npcs.iter().find(|n| n.name == "Odile").unwrap();
+        assert_eq!(odile.options, ["Bank", "Talk to"]);
+        let def = &content.defs.npcs["npc.bank_clerk_odile"];
+        assert_eq!(
+            def.facing,
+            shared::content::Facing::East,
+            "towards the counter"
+        );
+        let front = TileCoord::new(odile.pos.x + 2, odile.pos.y, 0);
+        assert!(shared::reach::across_counter(
+            &map.collision,
+            &scene.counters,
+            front,
+            &odile.footprint()
+        ));
+        // Anyone saved inside the old stall can still walk out.
+        let inside = TileCoord::new(20, 28, 0);
+        assert!(find_path_to(&map.collision, inside, map.spawn, |at| at == map.spawn).reached);
 
         assert_eq!(map.spawn, TileCoord::new(32, 32, 0));
         let reachable = |target: Footprint, standable: bool| {

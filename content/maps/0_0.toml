@@ -1032,6 +1032,12 @@ y = 27
 rot = 2
 
 [[object]]
+key = "object.strongbox"
+x = 22
+y = 27
+rot = 1
+
+[[object]]
 key = "object.yard_lamp"
 x = 24
 y = 27
@@ -1044,19 +1050,13 @@ y = 28
 rot = 3
 
 [[object]]
-key = "object.shed_wall"
-x = 18
+key = "object.awning"
+x = 22
 y = 28
 rot = 1
 
 [[object]]
 key = "object.strongbox"
-x = 19
-y = 28
-rot = 1
-
-[[object]]
-key = "object.awning"
 x = 22
 y = 28
 rot = 1
@@ -1074,7 +1074,7 @@ y = 29
 rot = 1
 
 [[object]]
-key = "object.stall_counter"
+key = "object.teller_window"
 x = 22
 y = 29
 rot = 1
@@ -3094,6 +3094,11 @@ key = "npc.hauler"
 x = 26
 y = 23
 route = [[24, 34], [33, 38], [26, 22]]
+
+[[npc]]
+key = "npc.bank_clerk_odile"
+x = 21
+y = 29
 
 [[npc]]
 key = "npc.clinic_medic"
