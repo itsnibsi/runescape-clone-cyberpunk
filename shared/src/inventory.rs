@@ -1,8 +1,10 @@
-//! A fixed row of slots holding items: the inventory now, the bank and shops later.
+//! A fixed row of slots holding items: the inventory, what is worn and the bank; shops later.
 
 use serde::{Deserialize, Serialize};
 
 pub const INVENTORY_SLOTS: usize = 28;
+/// Everything stacks in a bank, so this many kinds of thing. Slot numbers are sent as a `u8`.
+pub const BANK_SLOTS: usize = 240;
 /// The most one stack holds.
 pub const MAX_STACK: u32 = i32::MAX as u32;
 
@@ -95,6 +97,40 @@ impl Container {
         true
     }
 
+    /// Take up to `count` out of a slot. Returns how many came out.
+    pub fn remove(&mut self, slot: usize, count: u32) -> u32 {
+        let Some(held) = self.slots.get_mut(slot) else {
+            return 0;
+        };
+        let Some(stack) = held else {
+            return 0;
+        };
+        let taken = count.min(stack.count);
+        stack.count -= taken;
+        if stack.count == 0 {
+            *held = None;
+        }
+        taken
+    }
+
+    /// How many more of an item [`Self::add`] would accept.
+    pub fn room_for(&self, item: u32, stackable: bool) -> u32 {
+        let free = self.slots.iter().filter(|s| s.is_none()).count();
+        if !stackable {
+            return free as u32;
+        }
+        match self.slots.iter().flatten().find(|s| s.item == item) {
+            Some(stack) => MAX_STACK.saturating_sub(stack.count),
+            None if free > 0 => MAX_STACK,
+            None => 0,
+        }
+    }
+
+    /// Move everything to the front, keeping its order.
+    pub fn compact(&mut self) {
+        self.slots.sort_by_key(Option::is_none); // stable
+    }
+
     pub fn items(&self) -> Vec<SlotItem> {
         self.slots
             .iter()
@@ -133,6 +169,48 @@ mod tests {
             .iter()
             .map(|s| (s.slot, s.item, s.count))
             .collect()
+    }
+
+    #[test]
+    fn part_of_a_stack_can_be_taken() {
+        let mut c = Container::new(3);
+        c.add(7, 5, true);
+        assert_eq!(c.remove(0, 2), 2);
+        assert_eq!(held(&c), [(0, 7, 3)]);
+        assert_eq!(c.remove(0, u32::MAX), 3, "no more than there is");
+        assert_eq!(held(&c), []);
+        assert_eq!((c.remove(0, 1), c.remove(9, 1)), (0, 0));
+    }
+
+    #[test]
+    fn room_depends_on_whether_it_stacks() {
+        let mut c = Container::new(3);
+        c.add(1, 1, false);
+        assert_eq!(c.room_for(2, false), 2, "a slot each");
+        assert_eq!(c.room_for(2, true), MAX_STACK);
+        c.add(7, MAX_STACK - 4, true);
+        c.add(2, 1, false);
+        assert_eq!(c.room_for(7, true), 4, "what the stack still holds");
+        assert_eq!(c.room_for(9, true), 0, "no slot for a new stack");
+        assert_eq!(c.room_for(9, false), 0);
+    }
+
+    #[test]
+    fn compacting_closes_gaps_and_keeps_the_order() {
+        let mut c = Container::new(5);
+        for (slot, item) in [(1, 8), (3, 9), (4, 7)] {
+            c.put(slot, ItemStack { item, count: 2 });
+        }
+        c.compact();
+        assert_eq!(held(&c), [(0, 8, 2), (1, 9, 2), (2, 7, 2)]);
+        assert!(c.add(5, 1, false), "the freed room is at the end");
+        assert_eq!(c.get(3).map(|s| s.item), Some(5));
+    }
+
+    #[test]
+    fn a_bank_fits_the_slot_numbers_that_are_sent() {
+        assert_eq!(BANK_SLOTS, 240);
+        assert!(BANK_SLOTS <= usize::from(u8::MAX));
     }
 
     #[test]

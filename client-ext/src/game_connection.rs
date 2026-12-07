@@ -204,6 +204,76 @@ impl GameConnection {
         }
     }
 
+    /// Bank `amount` of what is in an inventory slot; 4294967295 is all.
+    #[func]
+    fn deposit(&mut self, slot: i64, amount: i64) {
+        let (Ok(slot), Ok(amount)) = (u8::try_from(slot), u32::try_from(amount)) else {
+            godot_warn!("GameConnection.deposit: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.deposit(slot, amount);
+        }
+    }
+
+    /// Bank what is in a gear slot.
+    #[func]
+    fn deposit_worn(&mut self, slot: i64) {
+        let Ok(slot) = u8::try_from(slot) else {
+            godot_warn!("GameConnection.deposit_worn: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.deposit_worn(slot);
+        }
+    }
+
+    /// Bank everything carried, or everything worn.
+    #[func]
+    fn deposit_all(&mut self, worn: bool) {
+        if let Some(session) = self.ready() {
+            session.deposit_all(worn);
+        }
+    }
+
+    /// Take `amount` of item `item` from a bank slot.
+    #[func]
+    fn withdraw(&mut self, slot: i64, item: i64, amount: i64) {
+        let (Ok(slot), Ok(item), Ok(amount)) = (
+            u8::try_from(slot),
+            u32::try_from(item),
+            u32::try_from(amount),
+        ) else {
+            godot_warn!("GameConnection.withdraw: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.withdraw(slot, item, amount);
+        }
+    }
+
+    /// Move the banked item `item` from one slot to another.
+    #[func]
+    fn bank_move(&mut self, from: i64, to: i64, item: i64) {
+        let (Ok(from), Ok(to), Ok(item)) =
+            (u8::try_from(from), u8::try_from(to), u32::try_from(item))
+        else {
+            godot_warn!("GameConnection.bank_move: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.bank_move(from, to, item);
+        }
+    }
+
+    /// Say that the bank has been closed.
+    #[func]
+    fn bank_close(&mut self) {
+        if let Some(session) = self.ready() {
+            session.bank_close();
+        }
+    }
+
     /// Drop what is in a slot.
     #[func]
     fn drop_item(&mut self, slot: i64) {
@@ -310,6 +380,7 @@ impl GameConnection {
     /// `moved` (`id`, `x`, `y` = the tile it ends on this tick, `steps`, `run`), `message` (`text`, `speaker` or -1),
     /// `chat` (`speaker`, `name`, `text`), `inventory` and `equipment` (`items`: `slot`, `item`, `count`),
     /// `appearance` (`id`, `items`: the item ids that show on that player),
+    /// `bank_opened` and `bank` (`items`, as `inventory`) and `bank_closed`,
     /// `ground` (`added`: `id`, `x`, `y`, `item`, `count`; `removed`: ids),
     /// `run_energy` (`percent`), `layout` (`text`, our saved interface layout) and `disconnected` (`reason`). An `entered` entity has `kind` "player" (with `name`)
     /// or "npc" (with `npc`, its content id).
@@ -380,6 +451,15 @@ impl GameConnection {
                 }
                 ClientEvent::Equipment(items) => {
                     out.push(&vdict! { "type" => "equipment", "items" => &slot_list(items) });
+                }
+                ClientEvent::BankOpened(items) => {
+                    out.push(&vdict! { "type" => "bank_opened", "items" => &slot_list(items) });
+                }
+                ClientEvent::Bank(items) => {
+                    out.push(&vdict! { "type" => "bank", "items" => &slot_list(items) });
+                }
+                ClientEvent::BankClosed => {
+                    out.push(&vdict! { "type" => "bank_closed" });
                 }
                 ClientEvent::Appearance { entity, worn } => {
                     let items: PackedInt64Array = worn.into_iter().map(i64::from).collect();

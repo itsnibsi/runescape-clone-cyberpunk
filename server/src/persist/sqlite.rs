@@ -217,6 +217,7 @@ mod tests {
             layout: String::new(),
             inventory: Vec::new(),
             worn: Vec::new(),
+            bank: Vec::new(),
         }
     }
 

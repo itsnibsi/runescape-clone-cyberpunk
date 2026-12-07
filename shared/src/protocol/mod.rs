@@ -16,7 +16,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 12;
+pub const PROTOCOL_VERSION: u16 = 13;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -91,6 +91,35 @@ pub enum ClientMessage {
     Unequip {
         slot: u8,
     },
+    /// Intent: bank `amount` of what is in this inventory slot, taking more of the same from other slots if it does not
+    /// stack. `u32::MAX` is all of it. This and the five below do nothing unless the bank is open.
+    Deposit {
+        slot: u8,
+        amount: u32,
+    },
+    /// Intent: bank what is in this gear slot.
+    DepositWorn {
+        slot: u8,
+    },
+    /// Intent: bank everything carried, or everything worn.
+    DepositAll {
+        worn: bool,
+    },
+    /// Intent: take `amount` from a bank slot. `item` is what the client saw there: the bank closes up, so a slot alone
+    /// can be stale.
+    Withdraw {
+        slot: u8,
+        item: u32,
+        amount: u32,
+    },
+    /// Intent: move a banked item onto another, swapping, or onto empty space, which puts it last.
+    BankMove {
+        from: u8,
+        to: u8,
+        item: u32,
+    },
+    /// The client has closed the bank.
+    BankClose,
 }
 
 /// What an item is used on.
@@ -180,6 +209,16 @@ pub enum ServerMessage {
         entity: u32,
         worn: Vec<u32>,
     },
+    /// The recipient has reached a bank: what is in theirs (filled slots, no gaps).
+    BankOpened {
+        items: Vec<SlotItem>,
+    },
+    /// The bank's contents after a change, while it is open.
+    Bank {
+        items: Vec<SlotItem>,
+    },
+    /// The server closed the bank.
+    BankClosed,
 }
 
 /// Outcome of a `Login`.

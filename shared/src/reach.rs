@@ -6,6 +6,7 @@
 use crate::collision::CollisionMap;
 use crate::content::ObjectDef;
 use crate::coords::{Direction, TileCoord};
+use std::collections::BTreeSet;
 
 /// The rectangle of tiles a target covers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -59,6 +60,26 @@ pub fn in_reach(map: &CollisionMap, at: TileCoord, target: &Footprint, standable
     })
 }
 
+/// Whether `target` is straight across a counter from `at`, with no wall on either side of it. `counters` are the
+/// tiles of objects that serve this way, so someone can be spoken to over a sill they cannot be walked up to.
+pub fn across_counter(
+    map: &CollisionMap,
+    counters: &BTreeSet<(i32, i32)>,
+    at: TileCoord,
+    target: &Footprint,
+) -> bool {
+    use Direction::*;
+    at.plane == target.plane
+        && [N, E, S, W].into_iter().any(|dir| {
+            let counter = at.offset(dir);
+            let beyond = counter.offset(dir);
+            counters.contains(&(counter.x, counter.y))
+                && target.contains(beyond.x, beyond.y)
+                && !map.wall_between(at, dir)
+                && !map.wall_between(counter, dir)
+        })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -96,6 +117,38 @@ mod tests {
             blocks_walk: true,
             blocks_projectiles: false,
             options: Vec::new(),
+            reach_over: false,
+        }
+    }
+
+    #[test]
+    fn a_counter_is_reached_across_in_a_straight_line() {
+        let mut m = open();
+        m.add(t(10, 10), F::BLOCKED);
+        let counters = std::collections::BTreeSet::from([(10, 10)]);
+        let clerk = one(9, 10);
+        assert!(across_counter(&m, &counters, t(11, 10), &clerk));
+        for not in [t(12, 10), t(11, 11), t(11, 9), t(10, 11)] {
+            assert!(!across_counter(&m, &counters, not, &clerk), "{not:?}");
+        }
+        assert!(
+            !across_counter(&m, &Default::default(), t(11, 10), &clerk),
+            "an ordinary thing in the way does not serve"
+        );
+        let upstairs = TileCoord::new(11, 10, 1);
+        assert!(!across_counter(&m, &counters, upstairs, &clerk));
+    }
+
+    #[test]
+    fn a_wall_on_either_side_of_a_counter_stops_it() {
+        let counters = std::collections::BTreeSet::from([(10, 10)]);
+        for (tile, wall) in [(t(11, 10), F::WALL_W), (t(10, 10), F::WALL_W)] {
+            let mut m = open();
+            m.add(tile, wall);
+            assert!(
+                !across_counter(&m, &counters, t(11, 10), &one(9, 10)),
+                "{tile:?}"
+            );
         }
     }
 

@@ -133,6 +133,9 @@ pub struct ObjectDef {
     pub blocks_projectiles: bool,
     #[serde(default)]
     pub options: Vec<String>,
+    /// A counter: whoever stands straight behind it can be acted on from the other side.
+    #[serde(default)]
+    pub reach_over: bool,
 }
 
 /// A var's type together with its default.

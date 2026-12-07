@@ -11,7 +11,7 @@ use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
 use shared::pathfinding::{find_path, find_path_to};
 use shared::protocol::{ClientMessage, ServerMessage, UseTarget};
-use shared::reach::{Footprint, in_reach};
+use shared::reach::{Footprint, across_counter, in_reach};
 use std::collections::VecDeque;
 
 const CANNOT_REACH: &str = "I can't reach that.";
@@ -21,6 +21,7 @@ const NOTHING: &str = "Nothing interesting happens.";
 enum Outcome {
     Tell(ServerMessage),
     PickUp(u32),
+    OpenBank,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -112,7 +113,10 @@ impl World {
         if found.on_top {
             tile.plane == fp.plane && fp.contains(tile.x, tile.y)
         } else {
+            // Only people are spoken to over a counter; a thing behind one is not.
             in_reach(&self.collision, tile, fp, found.standable)
+                || (found.speaker.is_some()
+                    && across_counter(&self.collision, &self.counters, tile, fp))
         }
     }
 
@@ -233,6 +237,8 @@ impl World {
             player.path = VecDeque::from(path.steps);
             player.run = run;
             player.pending = pending;
+            // Setting off to do something else leaves the bank.
+            player.bank_open = false;
         }
     }
 
@@ -255,6 +261,10 @@ impl World {
                 // One at a time, so that of two reaching for the same thing only the first gets it.
                 Outcome::PickUp(ground) => {
                     self.pick_up(id, ground, out);
+                    continue;
+                }
+                Outcome::OpenBank => {
+                    self.open_bank(id);
                     continue;
                 }
                 Outcome::Tell(msg) => msg,
@@ -327,6 +337,9 @@ impl World {
                 return Some(Outcome::PickUp(id));
             }
             let option = found.options.get(usize::from(action.option))?;
+            if option == "Bank" {
+                return Some(Outcome::OpenBank);
+            }
             tell(
                 reply(option, found.speaker.map(|s| s.1)),
                 found.speaker.map(|s| s.0),

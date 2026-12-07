@@ -3,6 +3,9 @@
 //! No sockets, no tokio, no wall clock. The network layer turns messages into [`WorldInput`]s, calls
 //! [`World::tick`] once per 600 ms and routes the returned [`Outbound`] messages.
 
+mod bank;
+#[cfg(test)]
+mod bank_tests;
 mod chat;
 #[cfg(test)]
 mod chat_tests;
@@ -40,7 +43,7 @@ use shared::constants::{
 };
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
-use shared::inventory::{Container, INVENTORY_SLOTS, SlotItem};
+use shared::inventory::{BANK_SLOTS, Container, INVENTORY_SLOTS, SlotItem};
 use shared::protocol::{
     ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage, UseTarget,
 };
@@ -100,6 +103,8 @@ pub struct World {
     npcs: BTreeMap<u32, Npc>,
     rng: Rng,
     objects: BTreeMap<ObjectKey, SceneObject>,
+    /// Tiles that can be reached across.
+    counters: BTreeSet<(i32, i32)>,
     /// Next entity id; players and NPCs share the space.
     next_player: u32,
     pathfinds_last_tick: u32,
@@ -145,6 +150,7 @@ impl World {
             npcs,
             rng,
             objects: scene.objects,
+            counters: scene.counters,
             pathfinds_last_tick: 0,
             saves: Vec::new(),
             said: Vec::new(),
@@ -178,6 +184,7 @@ impl World {
         self.stage_autosave();
         self.stage_views(moves, &mut out);
         self.stage_item_views(&mut out);
+        self.stage_bank_views(&mut out);
         self.stage_chat(&mut out);
         out
     }
@@ -230,6 +237,16 @@ impl World {
                         self.equip(id, slot);
                     } else if let ClientMessage::Unequip { slot } = msg {
                         self.unequip(id, slot, out);
+                    } else if matches!(
+                        msg,
+                        ClientMessage::Deposit { .. }
+                            | ClientMessage::DepositWorn { .. }
+                            | ClientMessage::DepositAll { .. }
+                            | ClientMessage::Withdraw { .. }
+                            | ClientMessage::BankMove { .. }
+                            | ClientMessage::BankClose
+                    ) {
+                        self.bank_intent(id, &msg, out);
                     } else if let ClientMessage::UseItem {
                         slot,
                         on: UseTarget::Slot(other),
@@ -301,6 +318,10 @@ impl World {
                 worn_dirty: !profile.worn.is_empty(),
                 worn: Container::from_items(GearSlot::ALL.len(), &profile.worn),
                 looks_sent: Vec::new(),
+                bank: Container::from_items(BANK_SLOTS, &profile.bank),
+                bank_open: false,
+                bank_told_open: false,
+                bank_dirty: false,
             },
         );
         self.by_conn.insert(conn, id);
@@ -558,6 +579,7 @@ impl World {
             p.pos = pos;
             p.path.clear();
             p.pending = None;
+            p.bank_open = false;
         }
     }
 
@@ -641,6 +663,16 @@ impl World {
                 }
             }
         }
+        for p in self.players.values() {
+            let banked = p.bank.items();
+            h.u64(banked.len() as u64);
+            h.u64(u64::from(p.bank_open));
+            for s in banked {
+                for v in [u32::from(s.slot), s.item, s.count] {
+                    h.u64(u64::from(v));
+                }
+            }
+        }
         for (&id, lying) in &self.ground {
             h.u64(u64::from(id));
             h.tile(lying.position);
@@ -660,6 +692,7 @@ fn save_of(player: &Player) -> SaveRequest {
             layout: player.layout.clone(),
             inventory: player.inventory.items(),
             worn: player.worn.items(),
+            bank: player.bank.items(),
         },
         audit: Vec::new(),
     }

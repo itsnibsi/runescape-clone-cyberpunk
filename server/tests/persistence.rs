@@ -396,7 +396,7 @@ async fn blocked_saved_position_falls_back_to_the_spawn() {
 
     let store = SqliteStore::open(&db).await.unwrap();
     // The demo map has a fence on x = 40, y 28..=36.
-    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":40,\"y\":30,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[],\"worn\":[]}'")
+    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":40,\"y\":30,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[],\"worn\":[],\"bank\":[]}'")
         .execute(store.pool())
         .await
         .unwrap();
@@ -419,7 +419,7 @@ async fn worn_items_are_there_at_the_next_login() {
     drop(c);
 
     let store = SqliteStore::open(&db).await.unwrap();
-    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":32,\"y\":32,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[],\"worn\":[{\"slot\":5,\"item\":7,\"count\":1}]}'")
+    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":32,\"y\":32,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[],\"worn\":[{\"slot\":5,\"item\":7,\"count\":1}],\"bank\":[]}'")
         .execute(store.pool())
         .await
         .unwrap();
@@ -440,6 +440,41 @@ async fn worn_items_are_there_at_the_next_login() {
         [(5, 7)]
     );
     server.stop().await;
+}
+
+#[tokio::test]
+async fn banked_items_survive_a_login_and_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = db_in(&dir);
+    let server = start(&db).await;
+    let mut c = Client::connect(server.addr).await;
+    c.enter("Bob Smith").await;
+    server.stop().await;
+    drop(c);
+
+    let store = SqliteStore::open(&db).await.unwrap();
+    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":32,\"y\":32,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[],\"worn\":[],\"bank\":[{\"slot\":0,\"item\":7,\"count\":40}]}', schema_version = 6")
+        .execute(store.pool())
+        .await
+        .unwrap();
+    store.pool().close().await;
+
+    // In and out again, so that what is read back has been through a save.
+    for _ in 0..2 {
+        let server = start(&db).await;
+        let mut c = Client::connect(server.addr).await;
+        c.enter("Bob Smith").await;
+        server.stop().await;
+    }
+    let store = SqliteStore::open(&db).await.unwrap();
+    let (data,): (String,) = sqlx::query_as("SELECT data FROM characters")
+        .fetch_one(store.pool())
+        .await
+        .unwrap();
+    assert!(
+        data.contains(r#""bank":[{"slot":0,"item":7,"count":40}]"#),
+        "{data}"
+    );
 }
 
 #[tokio::test]

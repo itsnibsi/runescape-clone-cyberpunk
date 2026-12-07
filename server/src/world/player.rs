@@ -29,6 +29,7 @@ pub struct PlayerProfile {
     pub inventory: Vec<SlotItem>,
     /// By gear slot.
     pub worn: Vec<SlotItem>,
+    pub bank: Vec<SlotItem>,
 }
 
 impl PlayerProfile {
@@ -42,6 +43,7 @@ impl PlayerProfile {
             layout: String::new(),
             inventory: Vec::new(),
             worn: Vec::new(),
+            bank: Vec::new(),
         }
     }
 }
@@ -87,4 +89,11 @@ pub struct Player {
     pub worn_dirty: bool,
     /// What onlookers were last told shows on this player.
     pub looks_sent: Vec<u32>,
+    pub bank: Container,
+    /// They are at a bank and may move things in and out.
+    pub bank_open: bool,
+    /// Whether the client believes it is open.
+    pub bank_told_open: bool,
+    /// The contents changed and the client has not been told.
+    pub bank_dirty: bool,
 }

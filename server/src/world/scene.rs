@@ -6,7 +6,7 @@ use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::map::WorldMap;
 use shared::reach::Footprint;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// How an NPC gets about.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -84,6 +84,8 @@ pub struct ItemSpawn {
 pub struct Scene {
     pub npcs: Vec<SceneNpc>,
     pub objects: BTreeMap<ObjectKey, SceneObject>,
+    /// Tiles of objects that can be reached across (`ObjectDef::reach_over`).
+    pub counters: BTreeSet<(i32, i32)>,
     /// By content id.
     pub items: BTreeMap<u32, ItemInfo>,
     pub spawns: Vec<ItemSpawn>,
@@ -135,6 +137,18 @@ impl Scene {
                 Some(((id, placed.x, placed.y), object))
             })
             .collect();
+        let counters = map
+            .objects
+            .iter()
+            .filter_map(|placed| {
+                let def = content.defs.objects.get(&placed.key)?;
+                def.reach_over
+                    .then(|| Footprint::of_object(def, placed.x, placed.y, placed.rot))
+            })
+            .flat_map(|f| {
+                (f.x..f.x + f.width).flat_map(move |x| (f.y..f.y + f.length).map(move |y| (x, y)))
+            })
+            .collect();
         let items = content
             .defs
             .items
@@ -162,6 +176,7 @@ impl Scene {
         Scene {
             npcs,
             objects,
+            counters,
             items,
             spawns,
         }

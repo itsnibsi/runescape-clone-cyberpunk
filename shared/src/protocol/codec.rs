@@ -417,6 +417,57 @@ mod tests {
         assert_eq!(encode(&looks).unwrap(), [14, 2, 2, 7, 9]);
     }
 
+    /// Protocol 13 appends the bank: client 15 to 20, server 15 to 17.
+    #[test]
+    fn golden_bytes_bank() {
+        use crate::inventory::SlotItem;
+        for (msg, bytes) in [
+            (
+                ClientMessage::Deposit { slot: 3, amount: 5 },
+                vec![15, 3, 5],
+            ),
+            (ClientMessage::DepositWorn { slot: 5 }, vec![16, 5]),
+            (ClientMessage::DepositAll { worn: true }, vec![17, 1]),
+            (
+                ClientMessage::Withdraw {
+                    slot: 200,
+                    item: 7,
+                    amount: u32::MAX,
+                },
+                vec![18, 200, 7, 255, 255, 255, 255, 15],
+            ),
+            (
+                ClientMessage::BankMove {
+                    from: 1,
+                    to: 2,
+                    item: 7,
+                },
+                vec![19, 1, 2, 7],
+            ),
+            (ClientMessage::BankClose, vec![20]),
+        ] {
+            assert_eq!(encode(&msg).unwrap(), bytes);
+            assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), msg);
+        }
+        let items = vec![SlotItem {
+            slot: 0,
+            item: 7,
+            count: 3,
+        }];
+        for (msg, bytes) in [
+            (
+                ServerMessage::BankOpened {
+                    items: items.clone(),
+                },
+                vec![15, 1, 0, 7, 3],
+            ),
+            (ServerMessage::Bank { items }, vec![16, 1, 0, 7, 3]),
+            (ServerMessage::BankClosed, vec![17]),
+        ] {
+            assert_eq!(encode(&msg).unwrap(), bytes);
+        }
+    }
+
     #[test]
     fn sync_with_no_moves_round_trips() {
         let m = ServerMessage::Sync {

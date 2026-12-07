@@ -11,7 +11,7 @@ use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 
 /// Schema written by this build.
-pub const CURRENT_SCHEMA: u32 = 5;
+pub const CURRENT_SCHEMA: u32 = 6;
 
 /// Everything about a character that survives logout. Grows with inventory, skills and vars in later steps; each
 /// addition is a new schema version with a migration step.
@@ -26,6 +26,8 @@ pub struct CharacterSnapshot {
     pub inventory: Vec<SlotItem>,
     /// What is worn, by gear slot (schema 5).
     pub worn: Vec<SlotItem>,
+    /// What is in the bank, with no gaps (schema 6).
+    pub bank: Vec<SlotItem>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
@@ -40,7 +42,13 @@ pub enum SnapshotError {
 pub type Migration = fn(&mut Value) -> Result<(), String>;
 
 /// The steps from schema 1 up to [`CURRENT_SCHEMA`]. Append one when the schema changes.
-pub const MIGRATIONS: &[Migration] = &[add_run_energy, add_layout, add_inventory, add_worn];
+pub const MIGRATIONS: &[Migration] = &[
+    add_run_energy,
+    add_layout,
+    add_inventory,
+    add_worn,
+    add_bank,
+];
 
 fn add_run_energy(value: &mut Value) -> Result<(), String> {
     let fields = value.as_object_mut().ok_or("not an object")?;
@@ -63,6 +71,12 @@ fn add_inventory(value: &mut Value) -> Result<(), String> {
 fn add_worn(value: &mut Value) -> Result<(), String> {
     let fields = value.as_object_mut().ok_or("not an object")?;
     fields.insert("worn".into(), Value::Array(Vec::new()));
+    Ok(())
+}
+
+fn add_bank(value: &mut Value) -> Result<(), String> {
+    let fields = value.as_object_mut().ok_or("not an object")?;
+    fields.insert("bank".into(), Value::Array(Vec::new()));
     Ok(())
 }
 
@@ -116,6 +130,7 @@ mod tests {
             layout: String::new(),
             inventory: Vec::new(),
             worn: Vec::new(),
+            bank: Vec::new(),
         }
     }
 
@@ -148,7 +163,15 @@ mod tests {
         let loaded = CharacterSnapshot::from_stored(4, old).unwrap();
         assert_eq!(loaded.inventory.len(), 1);
         assert!(loaded.worn.is_empty());
-        assert_eq!(CURRENT_SCHEMA, 5);
+    }
+
+    #[test]
+    fn a_save_from_before_the_bank_loads_with_an_empty_one() {
+        let old = r#"{"position":{"x":3,"y":4,"plane":0},"run_energy":12,"layout":"","inventory":[],"worn":[{"slot":0,"item":7,"count":1}]}"#;
+        let loaded = CharacterSnapshot::from_stored(5, old).unwrap();
+        assert_eq!(loaded.worn.len(), 1);
+        assert!(loaded.bank.is_empty());
+        assert_eq!(CURRENT_SCHEMA, 6);
     }
 
     #[test]
@@ -171,6 +194,7 @@ mod tests {
                 layout: String::new(),
                 inventory: Vec::new(),
                 worn: Vec::new(),
+                bank: Vec::new(),
             }
         );
     }
@@ -229,6 +253,7 @@ mod tests {
         v["layout"] = "".into();
         v["inventory"] = Value::Array(Vec::new());
         v["worn"] = Value::Array(Vec::new());
+        v["bank"] = Value::Array(Vec::new());
         Ok(())
     }
 

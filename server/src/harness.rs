@@ -59,6 +59,7 @@ impl TestWorld {
             layout: String::new(),
             inventory: Vec::new(),
             worn: Vec::new(),
+            bank: Vec::new(),
         };
         self.queued.push(WorldInput::Join(conn, profile));
         conn
@@ -74,6 +75,18 @@ impl TestWorld {
                 count: 1,
             });
             profile.worn = worn.collect();
+        }
+        conn
+    }
+
+    /// Queue a join at `position` of a character with `(slot, item, count)` already in the bank.
+    pub fn join_banking(&mut self, position: TileCoord, bank: &[(u8, u32, u32)]) -> ConnId {
+        let conn = self.join_as("Saver", position);
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            let bank = bank
+                .iter()
+                .map(|&(slot, item, count)| SlotItem { slot, item, count });
+            profile.bank = bank.collect();
         }
         conn
     }
