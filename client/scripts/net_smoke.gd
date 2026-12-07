@@ -1,7 +1,8 @@
 extends Node
 ## Headless end-to-end check, run with `-- --quit-after-net-smoke --server=<path to the server binary>`.
 ## Starts the local server, joins, walks 3 tiles east, waits for the interpolated position to arrive and prints
-## `NET_OK:<player_id>:<x>:<y>`. Any problem prints `NET_FAIL:<reason>` and exits with code 1.
+## `NET_OK:<player_id>:<x>:<y>`. Then it stops everything, starts a new server on the same database file, logs in
+## as the same character and checks it stands where it stopped: `PERSIST_OK:<x>:<y>`. Any problem prints `NET_FAIL:<reason>` and exits with code 1.
 
 const TIMEOUT_S := 10.0
 
@@ -13,7 +14,9 @@ func run(args: PackedStringArray) -> void:
 	if conn == null:
 		return _fail("GameConnection class is not registered")
 	add_child(conn)
-	if not conn.start_local(server_path, ":memory:", "Smoke Test"):
+	var db := OS.get_user_data_dir().path_join("net_smoke.db")
+	_remove_db(db)
+	if not conn.start_local(server_path, db, "Smoke Test"):
 		return _fail("start_local failed: " + conn.last_error())
 
 	var welcome := await _wait_for(conn, "welcomed", func(_e): return true)
@@ -29,7 +32,25 @@ func run(args: PackedStringArray) -> void:
 		return _fail("did not arrive at %s, last position %s" % [target, conn.entity_position(conn.own_id())])
 	print("NET_OK:%d:%d:%d" % [welcome.player_id, target.x, target.y])
 	conn.shutdown()
+
+	var again: Node = ClassDB.instantiate("GameConnection")
+	add_child(again)
+	if not again.start_local(server_path, db, "smoke  test"):  # different spelling, same character
+		return _fail("restart failed: " + again.last_error())
+	var back := await _wait_for(again, "welcomed", func(_e): return true)
+	if back.is_empty():
+		return _fail("no welcome after the restart")
+	if Vector2i(back.x, back.y) != target:
+		return _fail("expected to resume at %s, welcomed at (%d, %d)" % [target, back.x, back.y])
+	print("PERSIST_OK:%d:%d" % [back.x, back.y])
+	again.shutdown()
+	_remove_db(db)
 	get_tree().quit(0)
+
+func _remove_db(path: String) -> void:
+	for suffix in ["", "-wal", "-shm"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
 
 func _arg_value(args: PackedStringArray, prefix: String) -> String:
 	for a in args:

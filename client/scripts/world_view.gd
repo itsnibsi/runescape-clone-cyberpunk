@@ -20,6 +20,9 @@ const STATUS_INTERVAL := 0.1
 
 const RUST := Color(0.78, 0.42, 0.16)
 
+## Emitted from `_ready` when the local server could not be started or the login was refused.
+signal start_failed(message: String)
+
 ## Who to log in as, and which database file the local server uses. Set before adding the node to the tree; the
 ## defaults come from `--name=` / `--db=` and then from the user data directory.
 var player_name := ""
@@ -50,6 +53,7 @@ func _ready() -> void:
 	add_child(conn)
 	if not conn.start_local(_server_path(), _db_path(), _player_name()):
 		_show_banner(conn.last_error())
+		start_failed.emit.call_deferred(conn.last_error())
 
 # ---- input ----
 

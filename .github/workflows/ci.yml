@@ -79,9 +79,14 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then server="$server.exe"; fi
           "$GODOT_BIN" --headless --path client -- --quit-after-net-smoke --server="$server" 2>&1 | tee net-smoke.log
           grep -q "NET_OK:" net-smoke.log
+          grep -q "PERSIST_OK:" net-smoke.log
       - name: World smoke test (dev scene, click path, entity views)
         run: |
           server=../target/debug/server
           if [ "$RUNNER_OS" = "Windows" ]; then server="$server.exe"; fi
           "$GODOT_BIN" --headless --path client -- --quit-after-world-smoke --server="$server" 2>&1 | tee world-smoke.log
           grep -q "WORLD_OK" world-smoke.log
+      - name: Login screen smoke test (validation, nothing sent for a bad name)
+        run: |
+          "$GODOT_BIN" --headless --path client -- --quit-after-login-smoke 2>&1 | tee login-smoke.log
+          grep -q "LOGIN_OK" login-smoke.log

@@ -1,5 +1,8 @@
 extends Node
 
+const LoginScreen := preload("res://scripts/login_screen.gd")
+const WorldView := preload("res://scripts/world_view.gd")
+
 ## Smoke modes must never hang a CI job: if one is still running after this long, fail loudly.
 const SMOKE_WATCHDOG_S := 60.0
 
@@ -15,10 +18,36 @@ func _ready() -> void:
 		if arg.begins_with("--screenshot="):
 			_run_smoke("res://scripts/dev_screenshot.gd", args)
 			return
+	if "--quit-after-login-smoke" in args:
+		_run_smoke("res://scripts/login_smoke.gd", args)
+		return
 	var hello = ClassDB.instantiate("Hello")
 	print("EXT_OK:", hello.display_name())
 	if "--quit-after-smoke" in args:
 		get_tree().quit()
+		return
+	# Normal start: `--name=` skips the login screen (handy for a second instance or a quick test).
+	for arg in args:
+		if arg.begins_with("--name="):
+			_enter_world(arg.substr("--name=".length()))
+			return
+	_show_login()
+
+func _show_login(error := "") -> void:
+	var screen: Control = LoginScreen.new()
+	screen.initial_error = error
+	screen.submitted.connect(func(character_name: String) -> void:
+		screen.queue_free()
+		_enter_world(character_name))
+	add_child(screen)
+
+func _enter_world(character_name: String) -> void:
+	var world: Node3D = WorldView.new()
+	world.player_name = character_name
+	world.start_failed.connect(func(message: String) -> void:
+		world.queue_free()
+		_show_login(message))
+	add_child(world)
 
 func _run_smoke(script_path: String, args: PackedStringArray) -> void:
 	get_tree().create_timer(SMOKE_WATCHDOG_S).timeout.connect(func() -> void:
