@@ -27,6 +27,7 @@ fn defs(items: &[&str], npcs: &[&str]) -> Defs {
             size: 1,
             options: Vec::new(),
             says: Vec::new(),
+            facing: Default::default(),
         };
         defs.npcs.insert(format!("npc.{name}"), def);
     }
