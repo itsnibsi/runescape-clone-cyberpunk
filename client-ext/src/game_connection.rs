@@ -149,6 +149,14 @@ impl GameConnection {
         }
     }
 
+    /// Switch between walking and running, also on the way somewhere.
+    #[func]
+    fn set_run(&mut self, run: bool) {
+        if let Some(session) = self.ready() {
+            session.set_run(run);
+        }
+    }
+
     /// Ask to walk up to NPC `entity` and use its `option`th option.
     #[func]
     fn interact_npc(&mut self, entity: i64, option: i64, run: bool) {

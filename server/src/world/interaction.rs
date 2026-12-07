@@ -33,6 +33,14 @@ pub(super) enum Order {
     Act { action: Action, run: bool },
 }
 
+impl Order {
+    pub(super) fn set_run(&mut self, value: bool) {
+        match self {
+            Order::Walk { run, .. } | Order::Act { run, .. } => *run = value,
+        }
+    }
+}
+
 /// What the world knows about a target.
 struct Found<'a> {
     footprint: Footprint,
@@ -281,6 +289,17 @@ mod tests {
         let c = w.join();
         w.step(1);
         (w, c)
+    }
+
+    #[test]
+    fn switching_to_running_on_the_way_keeps_the_pending_action() {
+        let (mut w, c) = beside_mara(40, 32);
+        w.send(c, talk(MARA, false));
+        w.step(1);
+        w.send(c, ClientMessage::SetRun { run: true });
+        w.step(1);
+        assert_eq!(w.pos(c), t(35, 32));
+        assert_eq!(said(&w.step(4), c), answer());
     }
 
     #[test]

@@ -2,7 +2,7 @@ use super::player::ConnId;
 use super::{Outbound, WorldConfig};
 use crate::harness::TestWorld;
 use shared::constants::{RUN_DRAIN_PER_TICK, RUN_ENERGY_MAX, RUN_REGEN_PER_TICK};
-use shared::protocol::ServerMessage;
+use shared::protocol::{ClientMessage, ServerMessage};
 
 fn energies(out: &[Outbound], conn: ConnId) -> Vec<u16> {
     out.iter()
@@ -93,4 +93,33 @@ fn energy_is_saved_and_a_saved_value_is_restored_and_clamped() {
     assert_eq!(energies(&w.step_one(), tired), [165]);
     let broken = w.join_with_energy(u16::MAX);
     assert_eq!(energies(&w.step_one(), broken), [10_000]);
+}
+
+fn set_run(w: &mut TestWorld, c: ConnId, run: bool) {
+    w.send(c, ClientMessage::SetRun { run });
+}
+
+#[test]
+fn running_can_be_switched_on_and_off_on_the_way() {
+    let (mut w, c) = joined();
+    w.walk(c, 50, 32, false);
+    w.step_one();
+    assert_eq!(w.pos(c).x, 33);
+    set_run(&mut w, c, true);
+    w.step_one();
+    assert_eq!(w.pos(c).x, 35);
+    w.step_one();
+    assert_eq!(w.pos(c).x, 37, "it stays on");
+    set_run(&mut w, c, false);
+    w.step_one();
+    assert_eq!(w.pos(c).x, 38);
+}
+
+#[test]
+fn a_switch_in_the_same_tick_as_a_click_is_not_lost() {
+    let (mut w, c) = joined();
+    w.walk(c, 50, 32, false);
+    set_run(&mut w, c, true);
+    w.step_one();
+    assert_eq!(w.pos(c).x, 34);
 }

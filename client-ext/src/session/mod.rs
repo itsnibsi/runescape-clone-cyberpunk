@@ -248,6 +248,11 @@ impl Session {
         });
     }
 
+    /// Switch between walking and running, also on the way somewhere.
+    pub fn set_run(&mut self, run: bool) {
+        self.send(&ClientMessage::SetRun { run });
+    }
+
     /// Ask to walk up to an NPC and use its `option`th option.
     pub fn interact_npc(&mut self, entity: u32, option: u8, run: bool) {
         self.send(&ClientMessage::InteractNpc {

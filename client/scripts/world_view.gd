@@ -82,6 +82,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		open_menu(event.position)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		run_enabled = not run_enabled
+		if _can_send():
+			conn.set_run(run_enabled)
 
 ## The tile under a screen position, or null if the ray misses the ground (sky, or too far away).
 func tile_at_screen(pos: Vector2) -> Variant:

@@ -151,6 +151,19 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	if world.energy >= 100.0:
 		return "running cost no energy"
 	world.run_enabled = false
+
+	# R pressed on the way somewhere takes effect without another click.
+	var from := _tile(conn.entity_position(own))
+	world.perform({"kind": "walk", "tile": from + Vector2i(-14, 0)})
+	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) != from):
+		return "never set off"
+	var before: float = world.energy
+	var key := InputEventKey.new()
+	key.keycode = KEY_R
+	key.pressed = true
+	world.get_viewport().push_input(key, true)
+	if not await _until(func() -> bool: return world.energy < before):
+		return "pressing R on the way did not start a run"
 	return ""
 
 func _press(world: Node3D, at: Vector2, button: MouseButton) -> void:

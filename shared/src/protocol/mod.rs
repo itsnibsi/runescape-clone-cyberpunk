@@ -15,7 +15,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 4;
+pub const PROTOCOL_VERSION: u16 = 5;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -47,6 +47,10 @@ pub enum ClientMessage {
         x: i32,
         y: i32,
         option: u8,
+        run: bool,
+    },
+    /// Intent: switch between walking and running without changing where the player is headed.
+    SetRun {
         run: bool,
     },
 }

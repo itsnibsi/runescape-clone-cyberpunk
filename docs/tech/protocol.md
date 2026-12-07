@@ -24,6 +24,8 @@ close.
 intent. The server drops a connection whose outbound queue is full or whose write stalls for 10 s.
 
 ## Version history
+- 5: client adds `SetRun { run }`: walk or run from the next movement step, keeping the current path and pending action.
+  Appended, but the version moved so that an out-of-date server is refused at the handshake.
 - 4: `EntityState` has `kind` (`Player { name }` or `Npc { npc }`, the content id) instead of `name`; NPCs and players
   share one entity id space. Client adds `InteractNpc { entity, option, run }` and
   `InteractObject { object, x, y, option, run }`; server adds `GameMessage { text, speaker }` and `RunEnergy { energy }`

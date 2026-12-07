@@ -141,7 +141,14 @@ impl World {
                     let Some(&id) = self.by_conn.get(&conn) else {
                         continue;
                     };
-                    if let Some(order) = self.order_for(id, &msg) {
+                    if let ClientMessage::SetRun { run } = msg {
+                        // An order still waiting from earlier in this tick would overwrite the switch.
+                        if let Some(order) = orders.get_mut(&id) {
+                            order.set_run(run);
+                        } else if let Some(player) = self.players.get_mut(&id) {
+                            player.run = run;
+                        }
+                    } else if let Some(order) = self.order_for(id, &msg) {
                         orders.insert(id, order);
                     }
                 }

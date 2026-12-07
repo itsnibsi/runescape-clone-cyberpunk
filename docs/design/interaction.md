@@ -27,6 +27,7 @@ Code: `server/src/world/interaction.rs`, `scene.rs`; reach rule in `shared::reac
 - Wall pieces cannot have options yet; `content-check` refuses them until doors exist.
 
 ## Run energy
+`R` switches between walking and running at once, including on the way somewhere; the destination and any pending action stay.
 Server-held, 0 to 10000 (hundredths of a percent), saved with the character. A tick covering two tiles costs 67; any
 other tick returns 45. At zero the run stops until asked for again, and the client switches its toggle off. Values are
 constants in `shared::constants`. Weight and Parkour do not affect it yet.
