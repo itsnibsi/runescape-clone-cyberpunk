@@ -387,7 +387,7 @@ One small, hand-built area in the **rust-belt starting region**: a rail-junction
 river or canal, and the edge of a forest. Definition of done:
 
 - [ ] Client launches, starts the local server, and logs into a character (simple local account).
-      _Done so far: launches, starts the local server and joins (steps 3-4). Missing: accounts and characters._
+      _Done (steps 3-5): launches, starts the local server, logs in by character name (login screen), characters are created on first login._
 - [ ] Point-and-click movement with pathfinding, walk and run, camera controls, minimap.
       _Done so far: all but the minimap (and run energy)._
 - [ ] Right-click menus, examine, cursor and hover feedback, the 600 ms tick feel with smooth interpolation.
@@ -402,6 +402,7 @@ river or canal, and the edge of a forest. Definition of done:
 - [ ] **One quest** (5–8 steps) using dialogue, choices, items, a small fight and a skill check, all in Luau.
 - [ ] Ground items, XP drops, level-up messages.
 - [ ] Persistence to SQLite: logging out and back in restores everything.
+      _Done so far: position (save on leave, every 100 ticks, on shutdown; survives restart and kill). Inventory, skills and vars join as they are built._
 - [ ] Dev tools (below). Builds on Windows, Linux and macOS.
 
 **The Exchange, multiplayer, crews, Construction, Netrunning and the other regions are after the slice.**
@@ -448,7 +449,8 @@ contradictions or risks you see in this document. Wait for approval.
 
 _One line per system: what it does, where it lives, design doc._
 - `shared`: constants, branding, XP curve (`xp`), tile coords (`coords`), collision flags (`collision`), BFS pathfinding (`pathfinding`), protocol skeleton (`protocol`). `shared/`; docs: `docs/design/pathfinding.md`, `docs/tech/protocol.md`.
-- `server`: headless server; SQLite migrations (`server/src/db.rs`), Luau sandbox spike (`server/src/script.rs`).
+- `server`: headless server; SQLite migrations (`server/migrations/`, opened by `server/src/persist/sqlite.rs`), Luau sandbox spike (`server/src/script.rs`).
+- `server::persist`: repositories (`AccountRepo`, `CharacterRepo`), versioned `CharacterSnapshot`, persistence actor (ordered, coalescing, retrying); `server::online`: who is logged in. Docs: `docs/design/persistence.md`, ADR 0006.
 - `server::world`: deterministic tick state machine (`World::tick`), player walking; `server::tick`: paced tick thread, `NetEvent` handoff, budget warnings; `server::net`: TCP listener, handshake, per-connection tasks (ADR 0004); `server::world::interest`: per-recipient visibility (radius 15, hysteresis 1); `server::harness::TestWorld` steps ticks in tests. Docs: `docs/tech/tick-order.md`.
 - `client-ext`: Rust GDExtension; smoke node `Hello`. `client-ext::session` is the pure-Rust client: `Session` (TCP handshake, reader thread, `ClientEvent`s), `EntityTable` (tick interpolation), `LocalServer` (spawns the server child). `GameConnection` is the polled Godot node over it (ADR 0005); `NameRules` shares the server's name validation with the login screen (`client/scripts/login_screen.gd`). `client/` is the Godot project: `client/scripts/world_view.gd` is the dev world scene (grid ground, orbit camera, click-to-walk, entity views).
 - Versions: `docs/tech/versions.md`. Decisions: `docs/tech/decisions/`.

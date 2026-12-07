@@ -11,12 +11,10 @@ approved before coding (CLAUDE.md §11).
    handshake, walking.
 4. **Client connection and interest management** (`2026-12-06-client-connection-and-interest.md`): client session,
    interpolation, local server launch, dev world scene.
+5. **Accounts, characters and persistence** (`2026-12-06-accounts-and-persistence.md`): name login, SQLite characters, save on
+   leave, autosave and shutdown, login screen.
 
 ## Proposed next, in order
-5. **Accounts, characters and persistence.** Local account and character creation at login, `sqlx` repositories
-   (`AccountRepo`, `CharacterRepo`), save on logout and on an interval, snapshot schema versioning. Closes
-   "logs into a character" and the persistence checkbox for what exists so far (position, later inventory and skills). The
-   item audit log moves to step 10, where items first exist.
 6. **Content pipeline.** TOML definitions (items, NPCs, objects, vars) validated by Rust structs, the `content-check`
    CLI, the numeric-ID lock file, var declarations (varp/varbit style). Everything after this refers to content by
    stable string keys.

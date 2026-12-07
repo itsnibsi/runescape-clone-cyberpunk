@@ -14,3 +14,9 @@
 - Compass control (click to face north), camera zoom/orbit speed settings and rebindable keys (CLAUDE.md §5.1).
 - Per-stage tick timing inside the world (the runner currently times drain, world and route only).
 - Visibility messages could batch with `Sync` once interest filtering is chunk-based.
+- Passwords and the online account service (the `password_hash` column is reserved), several characters per account, a character
+  creation screen, name changes, account deletion.
+- Client retry on `AlreadyLoggedIn` right after a logout (the server releases the name one tick later); today the login screen
+  just shows the message.
+- Immediate saves for economically important events once trades and the Exchange exist (CLAUDE.md §4).
+- A "log out" button and a way back to the login screen without quitting.

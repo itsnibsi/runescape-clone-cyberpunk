@@ -1,6 +1,6 @@
 # Accounts, characters and persistence Implementation Plan (M1 step 5)
 
-Status: **approved 2026-12-07** (all seven open questions answered yes; name limit raised to 16)
+Status: **done 2026-12-07** (all seven open questions answered yes; name limit raised to 16)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax.
@@ -251,3 +251,14 @@ in the snapshot (they join as their systems arrive), Postgres, the audit log, a 
    code. OK?
 6. **Autosave** every 100 ticks (60 s) per player, staggered, plus on logout and shutdown, as CLAUDE.md suggests. OK?
 7. **Login screen** is a minimal dev screen (name field, Play) until the real UI framework in step 9; `--name=` skips it for tests. OK?
+
+## Outcome
+- Done as planned, with these differences: `serde_json` is 1.0.157 (the plan said .156); a rejected login closes the connection
+  (the protocol comment first said it stays open); the client-side Rust and the Godot call sites changed in Task 5's commit
+  because the server no longer accepts a connection without a login, and Task 6 added the screen and smokes.
+- Found along the way: a plain F5 start only printed the extension check and never opened the world view, so the earlier
+  "press F5 to play" note in CLAUDE.md was wrong. The login screen is now the default start.
+- The tests that covered the ordering guarantee passed even with the actor's write-before-load removed; a test for a load right
+  after the database recovers (`a_load_right_after_recovery_writes_pending_saves_first`) now pins it.
+- Not verified by me: interactive feel of the login screen with a real keyboard (focus, Enter), and a real window close
+  during play (the child server should save and exit).

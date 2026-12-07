@@ -1,0 +1,33 @@
+# 0006 Persistence actor, snapshots and login
+
+Status: accepted (2026-12-07)
+
+## Decisions
+- **One persistence actor owns the database** (`server/src/persist/actor.rs`): a tokio task fed by an ordered command queue
+  (load, flush, wake-up, shutdown). The tick thread never does IO. It hands saves over with `PersistHandle::try_save`, which is
+  synchronous and cannot fail the caller.
+- **Saves are coalesced per character** in a shared map (newest wins), so memory is bounded by the number of characters however
+  slow the database is. Before the actor handles *any* command it writes every pending save, so a load queued after a save always
+  sees it. A failing write is logged at `error`, kept, and retried every `retry_interval`; a load that would return a character
+  with an unwritten save is refused rather than answered with stale data.
+- **Characters are versioned JSON snapshots** (`CharacterSnapshot`, `schema_version`) in one `data` column, not a column per
+  field: the snapshot will grow inventory, skills and vars. Older versions migrate forward through `MIGRATIONS`; a newer version
+  or garbage is `Unreadable`, and **an unreadable row is never overwritten** (login is refused with `DataUnreadable`, no
+  replacement character is created).
+- **Repositories are traits** (`AccountRepo`, `CharacterRepo`) with `impl Future + Send` methods so the generic actor can be
+  spawned; `SqliteStore` is the only implementation. Parameterised runtime queries only (ADR 0003).
+- **Login is name only.** `Hello`, then `Login { name }`, then `LoginReply`. One account and one character per name, created on
+  first login. `password_hash` is a nullable column reserved for the online account service. Names follow `shared::names`
+  (3-16 characters, ASCII letters, digits, space, underscore, hyphen, at least one letter); the uniqueness key lowercases and
+  drops spaces, underscores and hyphens, so look-alike names collide. A rejected login closes the connection.
+- **Online guard:** an `OnlineSet` of canonical keys. A claim is taken during login and released by the tick thread only
+  *after* the tick that processed the connection's `Leave` has queued its final save. That ordering plus the actor's
+  write-before-anything rule is what makes logout followed by an immediate login see the fresh position. A relogin in that
+  window can briefly get `AlreadyLoggedIn` and should retry.
+- **Save triggers:** on leave, every 100 ticks per player staggered by connection id (`stage_autosave`, tick stage 7), and for
+  everyone still online when the server stops. A hard kill loses at most one autosave interval.
+- A saved position that is blocked or off the loaded map falls back to the spawn instead of stranding the character.
+- **Protocol 2:** `Login` / `LoginReply` appended; `EntityState` gained `name`, which is a breaking change, so
+  `PROTOCOL_VERSION` is 2.
+- The database path is a CLI value (`--db`, default `rustbloom.db`, `:memory:` allowed); the library default is `:memory:` so
+  tests never write into the working directory. `--autosave-ticks` exists only so the kill test need not wait 60 s.

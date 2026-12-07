@@ -13,6 +13,8 @@
 | postcard | 1.2.0 (`use-std`) | 2.0 is only an RC, see ADR 0002 |
 | serde | 1.x (`derive`) | |
 | thiserror | 2.0.21 | |
+| serde_json | 1.0.157 | character snapshots |
+| tempfile | 3.27.0 (dev only) | temporary database files in tests |
 | rand | 0.10.4 (dev only) | extension trait is `RngExt` in 0.10 |
 | actions/checkout | v7 (Node 24) | v4 used Node 20 |
 | Swatinem/rust-cache | v2 (Node 24) | |

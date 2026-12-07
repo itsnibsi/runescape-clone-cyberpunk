@@ -1,0 +1,35 @@
+# Persistence
+
+How characters are stored and when. Decisions and reasons: `docs/tech/decisions/0006-persistence-actor.md`.
+
+## Data model (`server/migrations/`)
+- `accounts(id, username, username_key UNIQUE, password_hash NULL, created_at, last_login)`: one per canonical name key.
+- `characters(id, account_id, name, name_key UNIQUE, schema_version, data, created_at, updated_at)`: `data` is the JSON snapshot.
+  Times are unix seconds.
+
+## Snapshot versioning
+`CharacterSnapshot` (`server/src/persist/snapshot.rs`) is what survives logout: today only the position. Rules:
+- Every write stores `CURRENT_SCHEMA`. Unknown extra JSON fields are ignored when reading.
+- **To change the snapshot:** bump `CURRENT_SCHEMA`, add a function `fn(&mut serde_json::Value) -> Result<(), String>` that turns
+  schema *n* into *n + 1* to the end of `MIGRATIONS`, and add a fixture test with a hand-written JSON of the old version. Never
+  edit an old step.
+- An older version migrates forward on load. A newer version (`FromFuture`) or unparseable data (`Corrupt`) makes the login fail
+  with `DataUnreadable`; the row is left exactly as it was.
+
+## When saves happen
+| Trigger | Where |
+|---|---|
+| Player leaves (logout, disconnect, dropped connection) | `World` stage 1 |
+| Every 100 ticks per player (`(tick + conn id) % 100 == 0`, so players spread out) | `World::stage_autosave`, stage 7 |
+| Server shutdown, for everyone still in the world | tick runner, then the actor drains |
+Economically important events (trades, Exchange) will save immediately when they exist.
+After a `kill -9` a character is at most one autosave interval (60 s) behind.
+
+## Ordering guarantee
+`try_save` records the snapshot in a shared map first; the actor writes that map before handling any command, including a
+`Load`. The online claim of a leaving player is released only after its final save was recorded. So once a relogin is accepted,
+it loads at least everything the previous session had saved.
+
+## Not here yet
+Inventory, skills and vars in the snapshot (they join as their systems arrive), the item audit log (step 10), passwords,
+several characters per account, Postgres.
