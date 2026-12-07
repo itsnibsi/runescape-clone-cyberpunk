@@ -915,10 +915,10 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 		return "walking by command ended the selection"
 	var on_mara: Vector2 = world.rig.camera.unproject_position(world.views[mara].position + Vector3(0.0, 1.0, 0.0))
 	world.hover_at(on_mara)
-	if world.hover_text() != "Use Scrap steel -> Mara":
+	if world.hover_text() != "Use Scrap steel → Mara":
 		return "hovering Mara with scrap says '%s' at %s" % [world.hover_text(), on_mara]
 	var tip: Control = world.tooltip
-	var words: Array = [["Use", UiThemeOf.TEXT], ["Scrap steel", UiThemeOf.NAME_ITEM], ["->", UiThemeOf.DIM],
+	var words: Array = [["Use", UiThemeOf.TEXT], ["Scrap steel", UiThemeOf.NAME_ITEM], ["→", UiThemeOf.DIM],
 		["Mara", UiThemeOf.NAME_NPC]]
 	if tip.words() != words:
 		return "the tooltip is coloured %s" % [tip.words()]
@@ -935,10 +935,10 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 	# Over bare ground the held item is still named; over another carried item, what it would be used on.
 	var bare: Vector2 = world.rig.camera.unproject_position(world.views[own].position + Vector3(-3.0, 0.0, 0.0))
 	world.hover_at(bare)
-	if world.hover_text() != "Use Scrap steel ->":
+	if world.hover_text() != "Use Scrap steel →":
 		return "using over bare ground says '%s'" % world.hover_text()
 	world.hover_at(bag.slot_rect(slots[1]).get_center())
-	if world.hover_text() != "Use Scrap steel -> Scrap steel":
+	if world.hover_text() != "Use Scrap steel → Scrap steel":
 		return "using over a carried item says '%s'" % world.hover_text()
 	world.stop_using()
 	world.hover_at(bag.slot_rect(slots[1]).get_center())
@@ -955,7 +955,7 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 	world.menu.close()
 	_press(world, bag.slot_rect(slots[0]).get_center(), MOUSE_BUTTON_LEFT)
 	world.open_menu(on_mara)
-	if not world.menu.entry_texts().has("Use Scrap steel -> Mara"):
+	if not world.menu.entry_texts().has("Use Scrap steel → Mara"):
 		return "the menu while using is %s" % [world.menu.entry_texts()]
 	world.menu.close()
 	var nothing := "Nothing interesting happens."

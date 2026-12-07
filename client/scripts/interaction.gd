@@ -65,7 +65,7 @@ static func parts(entry: Dictionary) -> Array:
 
 ## The start of a "use on" line, while nothing is under the pointer to use it on.
 static func using_parts(item: String) -> Array:
-	return [["Use", UiTheme.TEXT], [item, UiTheme.NAME_ITEM], ["->", UiTheme.DIM]]
+	return [["Use", UiTheme.TEXT], [item, UiTheme.NAME_ITEM], ["→", UiTheme.DIM]]
 
 ## The entry as plain text, e.g. "Attack Scav Raider (level-14)".
 static func text(entry: Dictionary) -> String:
