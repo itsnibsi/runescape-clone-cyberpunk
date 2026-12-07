@@ -63,6 +63,8 @@ examine = "Heavier than any argument it has settled."
 value = 18
 weight_g = 2400
 tradeable = true
+actions = ["Equip"]
+wear = { slot = "main_hand", model = "worn/pipe_wrench.tscn" }
 
 [item.plank]
 model = "items/plank.tscn"
@@ -79,3 +81,43 @@ examine = "Best before a date nobody can read."
 value = 5
 weight_g = 90
 tradeable = true
+
+[item.bin_lid]
+model = "items/bin_lid.tscn"
+name = "Bin lid"
+examine = "Not a shield. It has been told this."
+value = 4
+weight_g = 1200
+tradeable = true
+actions = ["Equip"]
+wear = { slot = "off_hand", model = "worn/bin_lid.tscn" }
+
+[item.hard_hat]
+model = "items/hard_hat.tscn"
+name = "Hard hat"
+examine = "Cracked once. Somebody's skull sends its thanks."
+value = 14
+weight_g = 400
+tradeable = true
+actions = ["Wear"]
+wear = { slot = "head", model = "worn/hard_hat.tscn" }
+
+[item.canvas_pack]
+model = "items/canvas_pack.tscn"
+name = "Canvas pack"
+examine = "More patch than pack."
+value = 12
+weight_g = 900
+tradeable = true
+actions = ["Wear"]
+wear = { slot = "back", model = "worn/canvas_pack.tscn" }
+
+[item.work_gloves]
+model = "items/work_gloves.tscn"
+name = "Work gloves"
+examine = "Still shaped like the last owner."
+value = 6
+weight_g = 200
+tradeable = true
+actions = ["Wear"]
+wear = { slot = "hands" }

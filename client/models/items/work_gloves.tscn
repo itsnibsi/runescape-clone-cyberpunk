@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_46rx4"]
+albedo_color = Color(0.36, 0.25, 0.16, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_twvm3"]
+material = SubResource("StandardMaterial3D_46rx4")
+size = Vector3(0.14, 0.05, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d5cbl"]
+albedo_color = Color(0.36, 0.25, 0.16, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_50mxb"]
+material = SubResource("StandardMaterial3D_d5cbl")
+size = Vector3(0.05, 0.04, 0.11)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d8441"]
+albedo_color = Color(0.30600002, 0.2125, 0.136, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_dwm1j"]
+material = SubResource("StandardMaterial3D_d8441")
+size = Vector3(0.14, 0.05, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k8bsf"]
+albedo_color = Color(0.42, 0.38, 0.24, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_p0dw8"]
+material = SubResource("StandardMaterial3D_k8bsf")
+size = Vector3(0.14, 0.055, 0.05)
+
+[node name="WorkGloves" type="Node3D" unique_id=109468702]
+
+[node name="@MeshInstance3D@42" type="MeshInstance3D" parent="." unique_id=1144089764]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.09, 0.03, 0)
+mesh = SubResource("BoxMesh_twvm3")
+
+[node name="@MeshInstance3D@43" type="MeshInstance3D" parent="." unique_id=2039598993]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -0.005, 0.03, 0.03)
+mesh = SubResource("BoxMesh_50mxb")
+
+[node name="@MeshInstance3D@44" type="MeshInstance3D" parent="." unique_id=712789425]
+transform = Transform3D(0.9396926, 0, -0.34202012, 0, 1, 0, 0.34202012, 0, 0.9396926, 0.1, 0.03, -0.03)
+mesh = SubResource("BoxMesh_dwm1j")
+
+[node name="@MeshInstance3D@45" type="MeshInstance3D" parent="." unique_id=526412928]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.112, 0.03, -0.1)
+mesh = SubResource("BoxMesh_p0dw8")

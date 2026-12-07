@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_28kkb"]
+albedo_color = Color(0.42, 0.38, 0.24, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_3wff7"]
+material = SubResource("StandardMaterial3D_28kkb")
+size = Vector3(0.28, 0.14, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_utnwi"]
+albedo_color = Color(0.336, 0.304, 0.192, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_5x38b"]
+material = SubResource("StandardMaterial3D_utnwi")
+size = Vector3(0.2, 0.05, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_emig0"]
+albedo_color = Color(0.36, 0.25, 0.16, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_ub7hf"]
+material = SubResource("StandardMaterial3D_emig0")
+size = Vector3(0.04, 0.02, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q2rry"]
+albedo_color = Color(0.36, 0.25, 0.16, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_qx6pp"]
+material = SubResource("StandardMaterial3D_q2rry")
+size = Vector3(0.04, 0.02, 0.36)
+
+[node name="CanvasPack" type="Node3D" unique_id=1144544217]
+
+[node name="@MeshInstance3D@38" type="MeshInstance3D" parent="." unique_id=650337479]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 0, 0.07, 0)
+mesh = SubResource("BoxMesh_3wff7")
+
+[node name="@MeshInstance3D@39" type="MeshInstance3D" parent="." unique_id=182428249]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 0.01, 0.16, 0.05)
+mesh = SubResource("BoxMesh_5x38b")
+
+[node name="@MeshInstance3D@40" type="MeshInstance3D" parent="." unique_id=2044783106]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, -0.08, 0.145, 0)
+mesh = SubResource("BoxMesh_ub7hf")
+
+[node name="@MeshInstance3D@41" type="MeshInstance3D" parent="." unique_id=625486809]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 0.08, 0.145, -0.04)
+mesh = SubResource("BoxMesh_qx6pp")

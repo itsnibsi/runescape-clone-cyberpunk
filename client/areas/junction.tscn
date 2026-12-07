@@ -3765,3 +3765,23 @@ key = "item.ration_bar"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, -30.5)
 script = ExtResource("item")
 key = "item.scrip"
+
+[node name="Item13" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -19.5)
+script = ExtResource("item")
+key = "item.hard_hat"
+
+[node name="Item14" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, -20.5)
+script = ExtResource("item")
+key = "item.bin_lid"
+
+[node name="Item15" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -20.5)
+script = ExtResource("item")
+key = "item.canvas_pack"
+
+[node name="Item16" type="Node3D" parent="Lying"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -19.5)
+script = ExtResource("item")
+key = "item.work_gloves"

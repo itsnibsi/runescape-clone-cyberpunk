@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_81lna"]
+albedo_color = Color(0.66, 0.67, 0.66, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5ldcy"]
+material = SubResource("StandardMaterial3D_81lna")
+top_radius = 0.23
+bottom_radius = 0.23
+height = 0.035
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_daf47"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2xtgi"]
+material = SubResource("StandardMaterial3D_daf47")
+top_radius = 0.15
+bottom_radius = 0.15
+height = 0.03
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h5fg0"]
+albedo_color = Color(0.14, 0.14, 0.13, 1)
+roughness = 0.75
+
+[sub_resource type="TorusMesh" id="TorusMesh_lpjfm"]
+material = SubResource("StandardMaterial3D_h5fg0")
+inner_radius = 0.045
+outer_radius = 0.07
+rings = 24
+ring_segments = 8
+
+[node name="BinLid" type="Node3D" unique_id=466572280]
+
+[node name="@MeshInstance3D@32" type="MeshInstance3D" parent="." unique_id=1863762776]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+mesh = SubResource("CylinderMesh_5ldcy")
+
+[node name="@MeshInstance3D@33" type="MeshInstance3D" parent="." unique_id=1076886842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, 0)
+mesh = SubResource("CylinderMesh_2xtgi")
+
+[node name="@MeshInstance3D@34" type="MeshInstance3D" parent="." unique_id=1385065783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("TorusMesh_lpjfm")

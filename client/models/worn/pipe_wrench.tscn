@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wvqgc"]
+albedo_color = Color(0.6, 0.17, 0.12, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_lm2s4"]
+material = SubResource("StandardMaterial3D_wvqgc")
+size = Vector3(0.46, 0.05, 0.07)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3ggrl"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_knfdn"]
+material = SubResource("StandardMaterial3D_3ggrl")
+size = Vector3(0.1, 0.06, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a3la6"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_t0fyl"]
+material = SubResource("StandardMaterial3D_a3la6")
+size = Vector3(0.14, 0.06, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rsdck"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_k1nd6"]
+material = SubResource("StandardMaterial3D_rsdck")
+size = Vector3(0.12, 0.06, 0.05)
+
+[node name="PipeWrench" type="Node3D" unique_id=1008342622]
+metadata/bone = "Wrist.R"
+
+[node name="@MeshInstance3D@49" type="MeshInstance3D" parent="." unique_id=2084376407]
+transform = Transform3D(-4.371139e-08, -0.34202012, -0.9396926, 0, 0.9396926, -0.34202012, 1, -1.4950174e-08, -4.1075268e-08, -0.205, 0.975, 0.265)
+mesh = SubResource("BoxMesh_lm2s4")
+
+[node name="@MeshInstance3D@50" type="MeshInstance3D" parent="." unique_id=635525283]
+transform = Transform3D(-4.371139e-08, -0.34202012, -0.9396926, 0, 0.9396926, -0.34202012, 1, -1.4950174e-08, -4.1075268e-08, -0.23319079, 0.96473944, 0.515)
+mesh = SubResource("BoxMesh_knfdn")
+
+[node name="@MeshInstance3D@51" type="MeshInstance3D" parent="." unique_id=1046354270]
+transform = Transform3D(-4.371139e-08, -0.34202012, -0.9396926, 0, 0.9396926, -0.34202012, 1, -1.4950174e-08, -4.1075268e-08, -0.29896927, 0.94079804, 0.58500004)
+mesh = SubResource("BoxMesh_t0fyl")
+
+[node name="@MeshInstance3D@52" type="MeshInstance3D" parent="." unique_id=358145205]
+transform = Transform3D(-4.371139e-08, -0.34202012, -0.9396926, 0, 0.9396926, -0.34202012, 1, -1.4950174e-08, -4.1075268e-08, -0.16741231, 0.98868084, 0.575)
+mesh = SubResource("BoxMesh_k1nd6")

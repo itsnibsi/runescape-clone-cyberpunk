@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pndpe"]
+albedo_color = Color(0.66, 0.67, 0.66, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5uar4"]
+material = SubResource("StandardMaterial3D_pndpe")
+top_radius = 0.23
+bottom_radius = 0.23
+height = 0.03
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dfjvb"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_any6h"]
+material = SubResource("StandardMaterial3D_dfjvb")
+top_radius = 0.15
+bottom_radius = 0.15
+height = 0.03
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a440i"]
+albedo_color = Color(0.14, 0.14, 0.13, 1)
+roughness = 0.75
+
+[sub_resource type="TorusMesh" id="TorusMesh_pdpgp"]
+material = SubResource("StandardMaterial3D_a440i")
+inner_radius = 0.045
+outer_radius = 0.07
+rings = 24
+ring_segments = 8
+
+[node name="BinLid" type="Node3D" unique_id=711442345]
+metadata/bone = "Wrist.L"
+
+[node name="@MeshInstance3D@53" type="MeshInstance3D" parent="." unique_id=321620692]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.3, 0.98, 0.045)
+mesh = SubResource("CylinderMesh_5uar4")
+
+[node name="@MeshInstance3D@54" type="MeshInstance3D" parent="." unique_id=999259497]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.32500002, 0.98, 0.045)
+mesh = SubResource("CylinderMesh_any6h")
+
+[node name="@MeshInstance3D@55" type="MeshInstance3D" parent="." unique_id=692846451]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.35000002, 0.98, 0.045)
+mesh = SubResource("TorusMesh_pdpgp")
