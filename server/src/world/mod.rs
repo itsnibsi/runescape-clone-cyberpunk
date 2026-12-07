@@ -277,7 +277,7 @@ impl World {
             return;
         }
         for player in self.players.values() {
-            if (self.tick + player.conn.0) % every == 0 {
+            if (self.tick + player.conn.0).is_multiple_of(every) {
                 self.saves.push(save_of(player));
             }
         }
