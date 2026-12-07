@@ -60,6 +60,7 @@ async fn main() {
         port: cli.port,
         db_path: cli.db.clone(),
         world,
+        fingerprint: map.fingerprint,
         ..ServerConfig::default()
     };
     let server = match start_server(cfg, map.collision).await {

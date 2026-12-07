@@ -66,6 +66,8 @@ pub enum SessionError {
     Protocol(String),
     #[error("{}", describe_rejection(.0))]
     LoginRejected(LoginRejection),
+    #[error("the maps differ between this client and the server; update both to the same version")]
+    MapsDiffer,
 }
 
 /// Player-facing text for a refused login.
@@ -89,6 +91,8 @@ pub struct ConnectOptions {
     pub handshake_timeout: Duration,
     /// What to announce in `Hello`. Only tests change this.
     pub protocol_version: u16,
+    /// The fingerprint of this client's maps; the server's must match. `None` skips the check.
+    pub fingerprint: Option<u64>,
 }
 
 impl Default for ConnectOptions {
@@ -97,6 +101,7 @@ impl Default for ConnectOptions {
             connect_timeout: Duration::from_secs(5),
             handshake_timeout: Duration::from_secs(5),
             protocol_version: PROTOCOL_VERSION,
+            fingerprint: None,
         }
     }
 }
@@ -197,7 +202,11 @@ impl Session {
         let frame = encode_frame(&login).map_err(|e| SessionError::Protocol(e.to_string()))?;
         stream.write_all(&frame).map_err(io)?;
         match next_message(&mut stream, &mut fb, deadline)? {
-            ServerMessage::LoginReply(LoginReply::Accepted) => {}
+            ServerMessage::LoginReply(LoginReply::Accepted { fingerprint }) => {
+                if opts.fingerprint.is_some_and(|mine| mine != fingerprint) {
+                    return Err(SessionError::MapsDiffer);
+                }
+            }
             ServerMessage::LoginReply(LoginReply::Rejected(reason)) => {
                 return Err(SessionError::LoginRejected(reason));
             }

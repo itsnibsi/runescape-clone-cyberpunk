@@ -104,7 +104,9 @@ impl Client {
         self.send(&ClientMessage::Login { name: name.into() }).await;
         assert_eq!(
             self.recv().await,
-            Some(ServerMessage::LoginReply(LoginReply::Accepted))
+            Some(ServerMessage::LoginReply(LoginReply::Accepted {
+                fingerprint: 0
+            }))
         );
         match self
             .recv()

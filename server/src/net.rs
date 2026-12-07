@@ -63,6 +63,8 @@ pub struct ServerConfig {
     /// SQLite database file (created if missing). `:memory:` gives a private throwaway database.
     pub db_path: PathBuf,
     pub persist: PersistConfig,
+    /// Fingerprint of the maps the world was built from, sent to clients at login.
+    pub fingerprint: u64,
 }
 
 impl Default for ServerConfig {
@@ -76,6 +78,7 @@ impl Default for ServerConfig {
             // Throwaway by default so tests never touch the working directory; `main` passes the real path.
             db_path: PathBuf::from(":memory:"),
             persist: PersistConfig::default(),
+            fingerprint: 0,
         }
     }
 }
@@ -83,6 +86,7 @@ impl Default for ServerConfig {
 /// What a connection task needs to log a player in.
 #[derive(Clone)]
 pub struct LoginContext {
+    pub fingerprint: u64,
     pub persist: PersistHandle,
     pub online: OnlineSet,
     pub spawn: TileCoord,
@@ -128,6 +132,7 @@ pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Res
     let addr = listener.local_addr()?;
     let (events_tx, events_rx) = mpsc::channel(EVENT_QUEUE);
     let login = LoginContext {
+        fingerprint: cfg.fingerprint,
         persist: persist.clone(),
         online: OnlineSet::default(),
         spawn: cfg.world.spawn,
@@ -360,7 +365,9 @@ pub async fn handle_connection<S>(
             return;
         }
     };
-    let accepted = ServerMessage::LoginReply(LoginReply::Accepted);
+    let accepted = ServerMessage::LoginReply(LoginReply::Accepted {
+        fingerprint: login.fingerprint,
+    });
     if write_message(&mut wr, &accepted, cfg.write_timeout)
         .await
         .is_err()
@@ -465,6 +472,7 @@ mod tests {
             .unwrap();
         let (persist, _persistence) = Persistence::start(store);
         let login = LoginContext {
+            fingerprint: 0,
             persist: persist.clone(),
             online: OnlineSet::default(),
             spawn: cfg_world.spawn,
@@ -571,7 +579,9 @@ mod tests {
         slow.login("Slowpoke").await;
         assert_eq!(
             slow.recv().await,
-            Some(ServerMessage::LoginReply(LoginReply::Accepted))
+            Some(ServerMessage::LoginReply(LoginReply::Accepted {
+                fingerprint: 0
+            }))
         );
         // B: a roomy pipe that is read promptly.
         let mut fast = Pipe::open(1 << 16, 2, &stack, NetConfig::default());
@@ -583,7 +593,9 @@ mod tests {
         fast.login("Speedy").await;
         assert_eq!(
             fast.recv().await,
-            Some(ServerMessage::LoginReply(LoginReply::Accepted))
+            Some(ServerMessage::LoginReply(LoginReply::Accepted {
+                fingerprint: 0
+            }))
         );
         assert!(matches!(
             fast.recv().await,
@@ -632,8 +644,8 @@ mod tests {
             write_timeout: Duration::from_millis(100),
             ..NetConfig::default()
         };
-        // The 13-byte pipe holds the 7-byte HelloReply and the 6-byte LoginReply, then blocks the Welcome for good.
-        let mut pipe = Pipe::open(13, 1, &stack, cfg);
+        // The 14-byte pipe holds the 7-byte HelloReply and the 7-byte LoginReply, then blocks the Welcome for good.
+        let mut pipe = Pipe::open(14, 1, &stack, cfg);
         pipe.hello().await;
         pipe.login("Stalled").await;
         eventually("player joined", || stack.handle.player_count() == 1).await;

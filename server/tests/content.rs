@@ -2,7 +2,8 @@
 
 use shared::coords::TileCoord;
 use shared::protocol::{
-    ClientMessage, FrameBuffer, Hello, PROTOCOL_VERSION, ServerMessage, decode, encode_frame,
+    ClientMessage, FrameBuffer, Hello, LoginReply, PROTOCOL_VERSION, ServerMessage, decode,
+    encode_frame,
 };
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
@@ -134,14 +135,20 @@ fn new_characters_start_at_the_map_spawn() {
     BufReader::new(child.stdout.take().unwrap())
         .read_line(&mut line)
         .unwrap();
-    let position = line.trim().strip_prefix("LISTENING ").map(welcome_position);
+    let position = line.trim().strip_prefix("LISTENING ").map(log_in);
     let _ = child.kill();
     let _ = child.wait();
-    assert_eq!(position, Some(TileCoord::new(5, 6, 0)), "{line:?}");
+    let defs = shared::content::load_defs(dir.path()).unwrap();
+    let map = shared::map::load_maps(dir.path(), &defs).ok().unwrap();
+    assert_eq!(
+        position,
+        Some((map.fingerprint, TileCoord::new(5, 6, 0))),
+        "{line:?}"
+    );
 }
 
-/// Log in as a new character and return where the server puts it.
-fn welcome_position(addr: &str) -> TileCoord {
+/// Log in as a new character; returns the map fingerprint sent and where the server puts it.
+fn log_in(addr: &str) -> (u64, TileCoord) {
     let mut stream = TcpStream::connect(addr).unwrap();
     stream
         .set_read_timeout(Some(std::time::Duration::from_secs(5)))
@@ -158,10 +165,15 @@ fn welcome_position(addr: &str) -> TileCoord {
         stream.write_all(&encode_frame(&message).unwrap()).unwrap();
     }
     let mut frames = FrameBuffer::new();
+    let mut sent = 0;
     loop {
         while let Some(frame) = frames.next_frame().unwrap() {
-            if let ServerMessage::Welcome { position, .. } = decode(&frame).unwrap() {
-                return position;
+            match decode(&frame).unwrap() {
+                ServerMessage::LoginReply(LoginReply::Accepted { fingerprint }) => {
+                    sent = fingerprint;
+                }
+                ServerMessage::Welcome { position, .. } => return (sent, position),
+                _ => {}
             }
         }
         let mut buf = [0u8; 1024];

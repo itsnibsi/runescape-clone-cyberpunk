@@ -482,3 +482,20 @@ fn other_players_arrive_with_their_names() {
         })
     });
 }
+
+#[test]
+fn a_client_with_other_maps_is_turned_away_with_a_clear_reason() {
+    let server = TestServer::start();
+    let with = |fingerprint| ConnectOptions {
+        fingerprint,
+        ..ConnectOptions::default()
+    };
+    // The test server's fingerprint is 0 (the default).
+    let refused = Session::connect_with(server.addr(), "Mapless", with(Some(7)));
+    let Err(error @ SessionError::MapsDiffer) = refused else {
+        panic!("expected MapsDiffer");
+    };
+    assert!(error.to_string().contains("maps differ"), "{error}");
+    assert!(Session::connect_with(server.addr(), "Same Maps", with(Some(0))).is_ok());
+    assert!(Session::connect_with(server.addr(), "Not Checking", with(None)).is_ok());
+}

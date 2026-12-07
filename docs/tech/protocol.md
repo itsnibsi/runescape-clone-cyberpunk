@@ -11,7 +11,7 @@ connection. `decode` also rejects trailing bytes after a message.
 1. Client sends `ClientMessage::Hello { protocol_version, client_name }`.
 2. Server answers `HelloReply::Accepted` or `HelloReply::VersionMismatch { server_version }` (via `negotiate`),
    followed by `Disconnect { VersionMismatch }` on a mismatch.
-3. Client sends `Login { name }`; the server answers `LoginReply::Accepted` (then `Welcome` arrives through the tick) or
+3. Client sends `Login { name }`; the server answers `LoginReply::Accepted { fingerprint }` (a client whose maps give another fingerprint leaves; then `Welcome` arrives through the tick) or
    `LoginReply::Rejected(reason)` and closes the connection. `Ping` is answered at any point of the handshake. A `WalkTo`
    or anything else before `Login`, and a `Login` or `Hello` after it, is a protocol error. Login must arrive within the
    same 5 s window as the hello.

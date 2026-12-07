@@ -97,7 +97,8 @@ impl Client {
 
     /// Log in and wait for `Welcome`: `(player_id, position)`.
     async fn enter(&mut self, name: &str) -> (u32, TileCoord) {
-        assert_eq!(self.login(name).await, LoginReply::Accepted);
+        let reply = self.login(name).await;
+        assert!(matches!(reply, LoginReply::Accepted { .. }), "{reply:?}");
         match self.recv().await {
             Some(ServerMessage::Welcome {
                 player_id,
@@ -139,7 +140,7 @@ async fn enter_when_free(addr: SocketAddr, name: &str) -> (Client, u32, TileCoor
     loop {
         let mut c = Client::connect(addr).await;
         match c.login(name).await {
-            LoginReply::Accepted => match c.recv().await {
+            LoginReply::Accepted { .. } => match c.recv().await {
                 Some(ServerMessage::Welcome {
                     player_id,
                     position,
@@ -265,7 +266,7 @@ async fn two_simultaneous_logins_have_exactly_one_winner() {
         let ((a, _ca), (b, _cb)) = tokio::join!(attempt(name.clone()), attempt(name));
         let accepted = [a, b]
             .iter()
-            .filter(|v| **v == LoginReply::Accepted)
+            .filter(|v| matches!(v, LoginReply::Accepted { .. }))
             .count();
         assert_eq!(accepted, 1, "round {round}: {a:?} / {b:?}");
         server.stop().await;

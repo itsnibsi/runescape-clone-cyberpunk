@@ -15,7 +15,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 2;
+pub const PROTOCOL_VERSION: u16 = 3;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -72,7 +72,10 @@ pub enum ServerMessage {
 /// Outcome of a `Login`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LoginReply {
-    Accepted,
+    /// `fingerprint` is the server's `shared::map::WorldMap::fingerprint`; a client with other maps leaves.
+    Accepted {
+        fingerprint: u64,
+    },
     Rejected(LoginRejection),
 }
 

@@ -171,7 +171,7 @@ mod tests {
             visibility(0, 0),
             visibility(1, 1),
             visibility(3, 0),
-            ServerMessage::LoginReply(LoginReply::Accepted),
+            ServerMessage::LoginReply(LoginReply::Accepted { fingerprint: 5 }),
             ServerMessage::LoginReply(LoginReply::Rejected(LoginRejection::InvalidName)),
             ServerMessage::LoginReply(LoginReply::Rejected(LoginRejection::AlreadyLoggedIn)),
             ServerMessage::LoginReply(LoginReply::Rejected(LoginRejection::DataUnreadable)),
@@ -241,10 +241,13 @@ mod tests {
             encode(&ClientMessage::Login { name: "Bob".into() }).unwrap(),
             [3, 3, b'B', b'o', b'b']
         );
-        // index, LoginReply::Accepted
+        // index, Accepted, fingerprint (protocol 3)
         assert_eq!(
-            encode(&ServerMessage::LoginReply(LoginReply::Accepted)).unwrap(),
-            [6, 0]
+            encode(&ServerMessage::LoginReply(LoginReply::Accepted {
+                fingerprint: 5
+            }))
+            .unwrap(),
+            [6, 0, 5]
         );
         // index, Rejected, reason index (AlreadyLoggedIn = 1)
         assert_eq!(
