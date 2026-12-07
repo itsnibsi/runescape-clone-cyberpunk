@@ -9,6 +9,9 @@ mod chat_tests;
 pub mod demo;
 #[cfg(test)]
 mod energy_tests;
+mod equipment;
+#[cfg(test)]
+mod equipment_tests;
 pub mod interaction;
 pub mod interest;
 mod items;
@@ -36,6 +39,7 @@ use shared::constants::{
     step_ticks,
 };
 use shared::coords::TileCoord;
+use shared::equipment::GearSlot;
 use shared::inventory::{Container, INVENTORY_SLOTS, SlotItem};
 use shared::protocol::{
     ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage, UseTarget,
@@ -222,6 +226,10 @@ impl World {
                         self.move_item(id, from, to);
                     } else if let ClientMessage::DropItem { slot } = msg {
                         self.drop_item(id, slot);
+                    } else if let ClientMessage::Equip { slot } = msg {
+                        self.equip(id, slot);
+                    } else if let ClientMessage::Unequip { slot } = msg {
+                        self.unequip(id, slot, out);
                     } else if let ClientMessage::UseItem {
                         slot,
                         on: UseTarget::Slot(other),
@@ -290,6 +298,9 @@ impl World {
                 inventory_dirty: !profile.inventory.is_empty(),
                 inventory: Container::from_items(INVENTORY_SLOTS, &profile.inventory),
                 ground_known: BTreeMap::new(),
+                worn_dirty: !profile.worn.is_empty(),
+                worn: Container::from_items(GearSlot::ALL.len(), &profile.worn),
+                looks_sent: Vec::new(),
             },
         );
         self.by_conn.insert(conn, id);
@@ -378,6 +389,16 @@ impl World {
             .iter()
             .map(|(&id, n)| (id, (n.pos, EntityKind::Npc { npc: n.scene.npc })));
         let entities: BTreeMap<u32, (TileCoord, EntityKind)> = players.chain(npcs).collect();
+        // What shows on each player now, and who differs from what onlookers were last told.
+        let looks: BTreeMap<u32, (Vec<u32>, bool)> = self
+            .players
+            .values()
+            .map(|p| {
+                let now = self.looks_of(p);
+                let changed = now != p.looks_sent;
+                (p.id.0, (now, changed))
+            })
+            .collect();
         let tick = self.tick;
         for (&id, player) in self.players.iter_mut() {
             let mut left = Vec::new();
@@ -405,6 +426,25 @@ impl World {
                     });
                 }
             }
+            // Someone arriving is described if they wear anything; someone already here when it changes.
+            let arrived = entered.iter().map(|e| e.id).filter(|id| {
+                let worn = looks.get(id);
+                worn.is_some_and(|(worn, _)| !worn.is_empty())
+            });
+            let changed = seen_before
+                .iter()
+                .copied()
+                .filter(|id| looks.get(id).is_some_and(|&(_, changed)| changed));
+            let dressed: Vec<Outbound> = arrived
+                .chain(changed)
+                .map(|entity| Outbound {
+                    conn: player.conn,
+                    msg: ServerMessage::Appearance {
+                        entity,
+                        worn: looks[&entity].0.clone(),
+                    },
+                })
+                .collect();
             if !entered.is_empty() || !left.is_empty() {
                 out.push(Outbound {
                     conn: player.conn,
@@ -415,6 +455,7 @@ impl World {
                     },
                 });
             }
+            out.extend(dressed);
             let visible: Vec<EntityMove> = moves
                 .iter()
                 .filter(|m| m.id == id.0 || seen_before.contains(&m.id))
@@ -438,6 +479,9 @@ impl World {
                     },
                 });
             }
+        }
+        for (id, player) in self.players.iter_mut() {
+            player.looks_sent.clone_from(&looks[&id.0].0);
         }
     }
 
@@ -476,6 +520,14 @@ impl World {
         self.players
             .get(&id)
             .map(|p| p.inventory.items())
+            .unwrap_or_default()
+    }
+
+    /// What a player wears, by gear slot.
+    pub fn equipment(&self, id: PlayerId) -> Vec<SlotItem> {
+        self.players
+            .get(&id)
+            .map(|p| p.worn.items())
             .unwrap_or_default()
     }
 
@@ -581,7 +633,7 @@ impl World {
             }
         }
         for p in self.players.values() {
-            for s in p.inventory.items() {
+            for s in p.inventory.items().into_iter().chain(p.worn.items()) {
                 for v in [u32::from(s.slot), s.item, s.count] {
                     h.u64(u64::from(v));
                 }
@@ -605,6 +657,7 @@ fn save_of(player: &Player) -> SaveRequest {
             run_energy: player.run_energy,
             layout: player.layout.clone(),
             inventory: player.inventory.items(),
+            worn: player.worn.items(),
         },
         audit: Vec::new(),
     }

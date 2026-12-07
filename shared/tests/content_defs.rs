@@ -1,4 +1,5 @@
 use shared::content::{ContentError, Defs, VarValue, VarbitDef, load_defs};
+use shared::equipment::GearSlot;
 use std::fs;
 use tempfile::TempDir;
 
@@ -68,13 +69,12 @@ fn each_kind_parses_with_its_defaults() {
 #[test]
 fn stated_values_are_read() {
     let text = format!(
-        "[item.a]\n{NAMED}value = 4\nweight_g = 900\nstackable = true\ntradeable = true\nactions = [\"Drop\"]\n\
+        "[item.a]\n{NAMED}value = 4\nweight_g = 900\nstackable = true\ntradeable = true\n\
          [var.d]\ntype = \"int\"\ndefault = -3\nsync = true\n[var.e]\ntype = \"bool\"\ndefault = true\n"
     );
     let defs = load(&[("a.toml", &text)]).unwrap();
     let item = &defs.items["item.a"];
     assert_eq!((item.value, item.weight_g), (4, 900));
-    assert_eq!(item.actions, ["Drop"]);
     assert_eq!(defs.vars["var.d"].default, VarValue::Int(-3));
     assert!(defs.vars["var.d"].sync);
     assert_eq!(defs.vars["var.e"].default, VarValue::Bool(true));
@@ -158,6 +158,47 @@ fn field_rules_are_enforced() {
             "item.a",
             "added by the client",
         );
+    }
+}
+
+#[test]
+fn wearable_items_say_where_they_go() {
+    let hat = format!(
+        "[item.a]\n{NAMED}actions = [\"Wear\"]\nwear = {{ slot = \"head\", model = \"worn/a.tscn\" }}\n"
+    );
+    let defs = load(&[("a.toml", &hat)]).unwrap();
+    let wear = defs.items["item.a"].wear.as_ref().unwrap();
+    assert_eq!(
+        (wear.slot, wear.model.as_str()),
+        (GearSlot::Head, "worn/a.tscn")
+    );
+    let gloves = format!("[item.a]\n{NAMED}actions = [\"Wear\"]\nwear = {{ slot = \"hands\" }}\n");
+    assert!(load(&[("a.toml", &gloves)]).is_ok(), "gloves do not show");
+}
+
+#[test]
+fn wear_rules_are_enforced() {
+    let gloves = "wear = { slot = \"hands\" }\n";
+    for (fields, needle) in [
+        (gloves.to_string(), "Wear or Equip"),
+        (format!("actions = [\"Eat\"]\n{gloves}"), "Wear or Equip"),
+        (
+            format!("actions = [\"Wear\"]\nstackable = true\n{gloves}"),
+            "stack",
+        ),
+        (
+            "actions = [\"Wear\"]\nwear = { slot = \"head\" }\n".into(),
+            "model",
+        ),
+        (
+            "actions = [\"Wear\"]\nwear = { slot = \"hat\" }\n".into(),
+            "hat",
+        ),
+        ("actions = [\"Eat\"]\n".into(), "nothing handles"),
+        ("actions = [\"Drop\"]\n".into(), "added by the client"),
+        ("actions = [\"Use\"]\n".into(), "added by the client"),
+    ] {
+        assert_one_error(&format!("[item.a]\n{NAMED}{fields}"), "item.a", needle);
     }
 }
 

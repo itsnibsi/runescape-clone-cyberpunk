@@ -201,6 +201,8 @@ impl EntityTable {
             ClientEvent::Message { .. }
             | ClientEvent::Chat { .. }
             | ClientEvent::Inventory(_)
+            | ClientEvent::Equipment(_)
+            | ClientEvent::Appearance { .. }
             | ClientEvent::Ground { .. }
             | ClientEvent::RunEnergy(_)
             | ClientEvent::Layout(_)

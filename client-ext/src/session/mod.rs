@@ -53,6 +53,13 @@ pub enum ClientEvent {
     },
     /// Everything we carry, after joining and on every change.
     Inventory(Vec<SlotItem>),
+    /// What we wear, by gear slot.
+    Equipment(Vec<SlotItem>),
+    /// The item ids that show on another player.
+    Appearance {
+        entity: u32,
+        worn: Vec<u32>,
+    },
     /// Ground items that appeared or changed, and those gone.
     Ground {
         added: Vec<GroundItem>,
@@ -282,6 +289,16 @@ impl Session {
         self.send(&ClientMessage::MoveItem { from, to });
     }
 
+    /// Wear what is in an inventory slot.
+    pub fn equip(&mut self, slot: u8) {
+        self.send(&ClientMessage::Equip { slot });
+    }
+
+    /// Take off what is in a gear slot.
+    pub fn unequip(&mut self, slot: u8) {
+        self.send(&ClientMessage::Unequip { slot });
+    }
+
     /// Drop what is in a slot.
     pub fn drop_item(&mut self, slot: u8) {
         self.send(&ClientMessage::DropItem { slot });
@@ -384,6 +401,10 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             text,
         }],
         ServerMessage::Inventory { items } => vec![ClientEvent::Inventory(items)],
+        ServerMessage::Equipment { items } => vec![ClientEvent::Equipment(items)],
+        ServerMessage::Appearance { entity, worn } => {
+            vec![ClientEvent::Appearance { entity, worn }]
+        }
         ServerMessage::GroundItems { added, removed } => {
             vec![ClientEvent::Ground { added, removed }]
         }

@@ -57,6 +57,10 @@ pub fn missing_models(content_root: &Path, defs: &Defs) -> Vec<String> {
         .iter()
         .filter_map(|(key, npc)| missing(key, &npc.model))
         .collect();
+    for (key, item) in &defs.items {
+        let worn = item.wear.as_ref().filter(|w| !w.model.is_empty());
+        problems.extend(worn.and_then(|w| missing(key, &w.model)));
+    }
     for (key, item) in defs.items.iter().filter(|(_, i)| !i.model.is_empty()) {
         problems.extend(missing(key, &item.model));
         let icon = format!("icons/{}.png", key.trim_start_matches("item."));
@@ -112,6 +116,18 @@ mod tests {
         fs::write(repo.join("client/models/rag.tscn"), "").unwrap();
         fs::write(repo.join("client/icons/rag.png"), "").unwrap();
         assert!(missing_models(&content, &defs).is_empty());
+
+        let hat = format!(
+            "{item}actions = [\"Wear\"]
+wear = {{ slot = \"head\", model = \"worn.tscn\" }}
+"
+        );
+        fs::write(content.join("data/i.toml"), hat).unwrap();
+        let defs = load_defs(&content).unwrap();
+        assert_eq!(
+            missing_models(&content, &defs),
+            ["item.rag: client/models/worn.tscn does not exist"]
+        );
         fs::remove_dir_all(repo).unwrap();
     }
 }

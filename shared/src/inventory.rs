@@ -70,6 +70,17 @@ impl Container {
         true
     }
 
+    /// Put a stack in an empty slot. False if the slot is taken or there is no such slot.
+    pub fn put(&mut self, slot: usize, stack: ItemStack) -> bool {
+        match self.slots.get_mut(slot) {
+            Some(empty @ None) => {
+                *empty = Some(stack);
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// Empty a slot.
     pub fn take(&mut self, slot: usize) -> Option<ItemStack> {
         self.slots.get_mut(slot)?.take()
@@ -171,6 +182,16 @@ mod tests {
         assert_eq!(held(&c), [(1, 1, 1), (2, 2, 1)]);
         assert!(!c.move_item(0, 1), "an empty slot has nothing to move");
         assert!(!c.move_item(1, 1) && !c.move_item(1, 3) && !c.move_item(9, 0));
+    }
+
+    #[test]
+    fn putting_needs_an_empty_slot_that_exists() {
+        let mut c = Container::new(2);
+        let stack = ItemStack { item: 3, count: 1 };
+        assert!(c.put(1, stack));
+        assert!(!c.put(1, ItemStack { item: 4, count: 1 }), "taken");
+        assert!(!c.put(2, stack), "no such slot");
+        assert_eq!(c.get(1), Some(stack));
     }
 
     #[test]

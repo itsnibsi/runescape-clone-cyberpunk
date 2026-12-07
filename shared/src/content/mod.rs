@@ -6,7 +6,9 @@ mod defs;
 mod ids;
 mod load;
 
-pub use defs::{Defs, ItemDef, Kind, NpcDef, ObjectDef, ObjectShape, VarDef, VarValue, VarbitDef};
+pub use defs::{
+    Defs, ItemDef, Kind, NpcDef, ObjectDef, ObjectShape, VarDef, VarValue, VarbitDef, WearDef,
+};
 pub use ids::IdLock;
 pub use load::{ContentError, load_defs};
 use std::path::Path;

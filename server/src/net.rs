@@ -273,6 +273,7 @@ async fn log_in(
         .ok_or(LoginRejection::AlreadyLoggedIn)?;
     let spawn = CharacterSnapshot {
         inventory: Vec::new(),
+        worn: Vec::new(),
         position: login.spawn,
         run_energy: shared::constants::RUN_ENERGY_MAX,
         layout: String::new(),
@@ -383,6 +384,7 @@ pub async fn handle_connection<S>(
     }
     let profile = PlayerProfile {
         inventory: loaded.snapshot.inventory.clone(),
+        worn: loaded.snapshot.worn.clone(),
         character_id: loaded.id,
         name: loaded.name,
         position: loaded.snapshot.position,

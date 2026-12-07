@@ -6,6 +6,7 @@ use server::net::{RunningServer, ServerConfig, start_server};
 use server::world::demo::demo_map;
 use server::world::scene::{ItemInfo, Scene, SceneNpc};
 use shared::coords::TileCoord;
+use shared::equipment::GearSlot;
 use shared::protocol::{DisconnectReason, EntityKind, LoginRejection, PROTOCOL_VERSION};
 use std::net::{SocketAddr, TcpListener};
 use std::process::Command;
@@ -198,6 +199,7 @@ fn an_item_is_given_dropped_and_picked_up_again() {
             name: "scrap_steel".into(),
             stackable: false,
             weight_g: 900,
+            wear: None,
         },
     );
     let server = TestServer::start_with(cfg);
@@ -249,6 +251,7 @@ fn carried_items_survive_a_server_restart() {
             name: "scrip".into(),
             stackable: true,
             weight_g: 0,
+            wear: None,
         };
         cfg.scene.items.insert(4, info);
         cfg
@@ -272,6 +275,64 @@ fn carried_items_survive_a_server_restart() {
         c.wait("the scrip again", |l| carried(l).is_some());
         let items = carried(&c.log).unwrap();
         assert_eq!((items[0].item, items[0].count), (4, 7));
+    }
+    let _ = std::fs::remove_file(&db);
+}
+
+#[test]
+fn gear_is_seen_by_others_and_survives_a_server_restart() {
+    let db = std::env::temp_dir().join(format!("gear-restart-{}.db", std::process::id()));
+    let _ = std::fs::remove_file(&db);
+    let config = || {
+        let mut cfg = ServerConfig {
+            tick_interval: Duration::from_millis(5),
+            db_path: db.clone(),
+            ..ServerConfig::default()
+        };
+        cfg.world.dev = true;
+        let info = ItemInfo {
+            name: "hard_hat".into(),
+            stackable: false,
+            weight_g: 400,
+            wear: Some(GearSlot::Head),
+        };
+        cfg.scene.items.insert(6, info);
+        cfg
+    };
+    let worn = |l: &[ClientEvent]| {
+        l.iter().rev().find_map(|e| match e {
+            ClientEvent::Equipment(items) => Some(items.clone()),
+            _ => None,
+        })
+    };
+    {
+        let server = TestServer::start_with(config());
+        let mut c = Client::connect_as(server.addr(), "Wearer");
+        c.welcomed();
+        c.session.say("::item hard_hat");
+        c.wait("the hat", |l| {
+            l.iter().any(|e| matches!(e, ClientEvent::Inventory(_)))
+        });
+        c.session.equip(0);
+        c.wait("it worn", |l| worn(l).is_some_and(|w| w.len() == 1));
+        let mut other = Client::connect_as(server.addr(), "Onlooker");
+        other.wait("their hat", |l| {
+            l.iter()
+                .any(|e| matches!(e, ClientEvent::Appearance { worn, .. } if worn == &[6]))
+        });
+        c.session.unequip(0);
+        other.wait("it gone", |l| {
+            l.iter()
+                .any(|e| matches!(e, ClientEvent::Appearance { worn, .. } if worn.is_empty()))
+        });
+        c.session.equip(0);
+        c.wait("it worn again", |l| worn(l).is_some_and(|w| w.len() == 1));
+    }
+    {
+        let server = TestServer::start_with(config());
+        let mut c = Client::connect_as(server.addr(), "Wearer");
+        c.wait("still dressed", |l| worn(l).is_some());
+        assert_eq!(worn(&c.log).unwrap()[0].item, 6);
     }
     let _ = std::fs::remove_file(&db);
 }

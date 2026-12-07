@@ -27,6 +27,8 @@ pub struct PlayerProfile {
     /// Saved interface layout, empty for the default.
     pub layout: String,
     pub inventory: Vec<SlotItem>,
+    /// By gear slot.
+    pub worn: Vec<SlotItem>,
 }
 
 impl PlayerProfile {
@@ -39,6 +41,7 @@ impl PlayerProfile {
             run_energy: RUN_ENERGY_MAX,
             layout: String::new(),
             inventory: Vec::new(),
+            worn: Vec::new(),
         }
     }
 }
@@ -78,4 +81,10 @@ pub struct Player {
     pub inventory_dirty: bool,
     /// Ground items the client knows of, with the count it was told.
     pub ground_known: BTreeMap<u32, u32>,
+    /// One slot per `GearSlot`.
+    pub worn: Container,
+    /// The client has not been told of the latest change.
+    pub worn_dirty: bool,
+    /// What onlookers were last told shows on this player.
+    pub looks_sent: Vec<u32>,
 }

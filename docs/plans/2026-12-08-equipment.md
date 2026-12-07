@@ -97,3 +97,21 @@ Bonuses, requirements, comparison tooltips, clothing on the body, attack animati
 ## Done when
 You pick up the hard hat and wrench, put them on, see them while you run, take one off, log out and back in, and the
 other is still on you.
+
+---
+
+# Implementation tasks (inline on `main`, tests first, a commit each)
+1. `shared`: `equipment` (`GearSlot`, 12 slots, which show); `ItemDef.wear {slot, model}` and its checks;
+   `Container::put`; protocol 12 (`Equip`, `Unequip`, `Equipment`, `Appearance`).
+2. `server`: equip, swap, unequip, worn weight, appearance to onlookers, save schema 5 with audit.
+3. `client-ext`: intents, events, wear data in `ContentLibrary`.
+4. Content and art: four items, worn models (each says its bone, body part or hair rule), icons, yard spawns, export.
+5. `client`: gear on the character, Equipment window, item default options.
+6. Docs and screenshots.
+
+## Review focus
+1. Equipping with a stale view (slot emptied or changed) never duplicates or destroys.
+2. A swap with a full inventory works, since the old item takes the slot freed.
+3. Someone walking into view, or out and back, sees the current gear, including none.
+4. A worn item the content no longer has, or that changed slot, loads, is kept and can be unequipped.
+5. Putting the hat on and off repeatedly always brings the same hair back.

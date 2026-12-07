@@ -13,6 +13,7 @@ use crate::session::{ClientEvent, ConnectOptions, DisconnectCause, Session};
 use godot::prelude::*;
 use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
+use shared::inventory::SlotItem;
 use shared::protocol::{EntityKind, UseTarget};
 use std::net::{SocketAddr, ToSocketAddrs};
 use std::path::Path;
@@ -179,6 +180,30 @@ impl GameConnection {
         }
     }
 
+    /// Wear what is in an inventory slot.
+    #[func]
+    fn equip(&mut self, slot: i64) {
+        let Ok(slot) = u8::try_from(slot) else {
+            godot_warn!("GameConnection.equip: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.equip(slot);
+        }
+    }
+
+    /// Take off what is in a gear slot.
+    #[func]
+    fn unequip(&mut self, slot: i64) {
+        let Ok(slot) = u8::try_from(slot) else {
+            godot_warn!("GameConnection.unequip: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.unequip(slot);
+        }
+    }
+
     /// Drop what is in a slot.
     #[func]
     fn drop_item(&mut self, slot: i64) {
@@ -283,7 +308,8 @@ impl GameConnection {
     /// Everything that happened since the last call, in order, as dictionaries with a `type` key:
     /// `welcomed` (`player_id`, `tick`, `x`, `y`, `plane`), `entered` (`id`, `x`, `y`, `name`), `left` (`id`),
     /// `moved` (`id`, `x`, `y` = the tile it ends on this tick, `steps`, `run`), `message` (`text`, `speaker` or -1),
-    /// `chat` (`speaker`, `name`, `text`), `inventory` (`items`: `slot`, `item`, `count`),
+    /// `chat` (`speaker`, `name`, `text`), `inventory` and `equipment` (`items`: `slot`, `item`, `count`),
+    /// `appearance` (`id`, `items`: the item ids that show on that player),
     /// `ground` (`added`: `id`, `x`, `y`, `item`, `count`; `removed`: ids),
     /// `run_energy` (`percent`), `layout` (`text`, our saved interface layout) and `disconnected` (`reason`). An `entered` entity has `kind` "player" (with `name`)
     /// or "npc" (with `npc`, its content id).
@@ -350,15 +376,18 @@ impl GameConnection {
                     });
                 }
                 ClientEvent::Inventory(items) => {
-                    let mut slots: Array<VarDictionary> = Array::new();
-                    for s in items {
-                        slots.push(&vdict! {
-                            "slot" => i64::from(s.slot),
-                            "item" => i64::from(s.item),
-                            "count" => i64::from(s.count),
-                        });
-                    }
-                    out.push(&vdict! { "type" => "inventory", "items" => &slots });
+                    out.push(&vdict! { "type" => "inventory", "items" => &slot_list(items) });
+                }
+                ClientEvent::Equipment(items) => {
+                    out.push(&vdict! { "type" => "equipment", "items" => &slot_list(items) });
+                }
+                ClientEvent::Appearance { entity, worn } => {
+                    let items: PackedInt64Array = worn.into_iter().map(i64::from).collect();
+                    out.push(&vdict! {
+                        "type" => "appearance",
+                        "id" => i64::from(entity),
+                        "items" => &items,
+                    });
                 }
                 ClientEvent::Ground { added, removed } => {
                     let mut appeared: Array<VarDictionary> = Array::new();
@@ -522,6 +551,19 @@ impl GameConnection {
         self.server = None; // then asks the child to exit (and kills it after the grace period)
         self.welcomed = false;
     }
+}
+
+/// Filled slots as `{slot, item, count}`.
+fn slot_list(items: Vec<SlotItem>) -> Array<VarDictionary> {
+    let mut slots: Array<VarDictionary> = Array::new();
+    for s in items {
+        slots.push(&vdict! {
+            "slot" => i64::from(s.slot),
+            "item" => i64::from(s.item),
+            "count" => i64::from(s.count),
+        });
+    }
+    slots
 }
 
 fn describe(cause: &DisconnectCause) -> String {

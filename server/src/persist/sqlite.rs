@@ -216,6 +216,7 @@ mod tests {
             run_energy: shared::constants::RUN_ENERGY_MAX,
             layout: String::new(),
             inventory: Vec::new(),
+            worn: Vec::new(),
         }
     }
 

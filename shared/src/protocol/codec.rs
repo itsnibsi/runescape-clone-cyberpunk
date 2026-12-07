@@ -391,6 +391,32 @@ mod tests {
         assert_eq!(encode(&lying).unwrap(), [12, 1, 1, 64, 64, 0, 7, 3, 1, 9]);
     }
 
+    /// Protocol 12 appends `Equip` (13), `Unequip` (14), `Equipment` (13) and `Appearance` (14).
+    #[test]
+    fn golden_bytes_equipment() {
+        use crate::inventory::SlotItem;
+        for (msg, bytes) in [
+            (ClientMessage::Equip { slot: 3 }, vec![13, 3]),
+            (ClientMessage::Unequip { slot: 5 }, vec![14, 5]),
+        ] {
+            assert_eq!(encode(&msg).unwrap(), bytes);
+            assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), msg);
+        }
+        let worn = ServerMessage::Equipment {
+            items: vec![SlotItem {
+                slot: 5,
+                item: 7,
+                count: 1,
+            }],
+        };
+        assert_eq!(encode(&worn).unwrap(), [13, 1, 5, 7, 1]);
+        let looks = ServerMessage::Appearance {
+            entity: 2,
+            worn: vec![7, 9],
+        };
+        assert_eq!(encode(&looks).unwrap(), [14, 2, 2, 7, 9]);
+    }
+
     #[test]
     fn sync_with_no_moves_round_trips() {
         let m = ServerMessage::Sync {

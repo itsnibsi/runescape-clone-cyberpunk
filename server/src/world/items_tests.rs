@@ -20,6 +20,7 @@ fn scene(spawns: Vec<ItemSpawn>) -> Scene {
         name: name.into(),
         stackable,
         weight_g,
+        wear: None,
     };
     Scene {
         items: [

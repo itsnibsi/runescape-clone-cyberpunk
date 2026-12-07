@@ -396,7 +396,7 @@ async fn blocked_saved_position_falls_back_to_the_spawn() {
 
     let store = SqliteStore::open(&db).await.unwrap();
     // The demo map has a fence on x = 40, y 28..=36.
-    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":40,\"y\":30,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[]}'")
+    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":40,\"y\":30,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[],\"worn\":[]}'")
         .execute(store.pool())
         .await
         .unwrap();
@@ -405,6 +405,40 @@ async fn blocked_saved_position_falls_back_to_the_spawn() {
     let server = start(&db).await;
     let mut c = Client::connect(server.addr).await;
     assert_eq!(c.enter("Bob Smith").await.1, SPAWN);
+    server.stop().await;
+}
+
+#[tokio::test]
+async fn worn_items_are_there_at_the_next_login() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = db_in(&dir);
+    let server = start(&db).await;
+    let mut c = Client::connect(server.addr).await;
+    c.enter("Bob Smith").await;
+    server.stop().await;
+    drop(c);
+
+    let store = SqliteStore::open(&db).await.unwrap();
+    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":32,\"y\":32,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[],\"worn\":[{\"slot\":5,\"item\":7,\"count\":1}]}'")
+        .execute(store.pool())
+        .await
+        .unwrap();
+    store.pool().close().await;
+
+    let server = start(&db).await;
+    let mut c = Client::connect(server.addr).await;
+    c.enter("Bob Smith").await;
+    let items = loop {
+        match c.recv().await {
+            Some(ServerMessage::Equipment { items }) => break items,
+            Some(_) => {}
+            None => panic!("never told what we wear"),
+        }
+    };
+    assert_eq!(
+        items.iter().map(|s| (s.slot, s.item)).collect::<Vec<_>>(),
+        [(5, 7)]
+    );
     server.stop().await;
 }
 

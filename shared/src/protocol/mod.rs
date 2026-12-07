@@ -16,7 +16,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 11;
+pub const PROTOCOL_VERSION: u16 = 12;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -82,6 +82,14 @@ pub enum ClientMessage {
         slot: u8,
         on: UseTarget,
         run: bool,
+    },
+    /// Intent: wear what is in this inventory slot, swapping with what is already worn there.
+    Equip {
+        slot: u8,
+    },
+    /// Intent: take off what is in this gear slot (`GearSlot::index`).
+    Unequip {
+        slot: u8,
     },
 }
 
@@ -161,6 +169,16 @@ pub enum ServerMessage {
     GroundItems {
         added: Vec<GroundItem>,
         removed: Vec<u32>,
+    },
+    /// What the recipient wears (filled slots only, by `GearSlot::index`), after joining and whenever it changes.
+    Equipment {
+        items: Vec<SlotItem>,
+    },
+    /// What shows on a player the recipient can see: item ids. Sent after they come into view wearing something, and
+    /// whenever it changes.
+    Appearance {
+        entity: u32,
+        worn: Vec<u32>,
     },
 }
 

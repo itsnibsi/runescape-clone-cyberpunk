@@ -7,6 +7,7 @@ use crate::world::{Outbound, World, WorldConfig, WorldInput};
 use shared::collision::CollisionMap;
 use shared::constants::{RUN_ENERGY_MAX, TICKS_PER_BEAT};
 use shared::coords::TileCoord;
+use shared::inventory::SlotItem;
 use shared::protocol::ClientMessage;
 
 pub struct TestWorld {
@@ -57,8 +58,23 @@ impl TestWorld {
             run_energy: RUN_ENERGY_MAX,
             layout: String::new(),
             inventory: Vec::new(),
+            worn: Vec::new(),
         };
         self.queued.push(WorldInput::Join(conn, profile));
+        conn
+    }
+
+    /// Queue a join of a character saved wearing `(gear slot, item)` pairs.
+    pub fn join_wearing(&mut self, worn: &[(u8, u32)]) -> ConnId {
+        let conn = self.join();
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            let worn = worn.iter().map(|&(slot, item)| SlotItem {
+                slot,
+                item,
+                count: 1,
+            });
+            profile.worn = worn.collect();
+        }
         conn
     }
 

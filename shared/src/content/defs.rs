@@ -1,5 +1,6 @@
 //! The definition types. Later steps add optional fields.
 
+use crate::equipment::GearSlot;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -45,9 +46,22 @@ pub struct ItemDef {
     pub stackable: bool,
     #[serde(default)]
     pub tradeable: bool,
+    /// The item's own options, the first being what a left click does. Use, Drop and Examine come with every item.
     #[serde(default)]
     pub actions: Vec<String>,
+    #[serde(default)]
+    pub wear: Option<WearDef>,
     /// Scene under `client/models/`, shown on the ground and rendered into the icon.
+    #[serde(default)]
+    pub model: String,
+}
+
+/// Where an item is worn.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WearDef {
+    pub slot: GearSlot,
+    /// Scene under `client/models/` drawn on the character; needed in the slots that show.
     #[serde(default)]
     pub model: String,
 }

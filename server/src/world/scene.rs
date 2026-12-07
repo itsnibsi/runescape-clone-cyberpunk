@@ -3,6 +3,7 @@
 
 use shared::content::Content;
 use shared::coords::TileCoord;
+use shared::equipment::GearSlot;
 use shared::map::WorldMap;
 use shared::reach::Footprint;
 use std::collections::BTreeMap;
@@ -68,6 +69,8 @@ pub struct ItemInfo {
     pub name: String,
     pub stackable: bool,
     pub weight_g: u32,
+    /// Where it is worn, if it can be.
+    pub wear: Option<GearSlot>,
 }
 
 /// An item that lies somewhere and comes back after being picked up.
@@ -141,6 +144,7 @@ impl Scene {
                     name: key.trim_start_matches("item.").to_string(),
                     stackable: def.stackable,
                     weight_g: def.weight_g,
+                    wear: def.wear.as_ref().map(|w| w.slot),
                 };
                 Some((content.ids.id(key)?, info))
             })

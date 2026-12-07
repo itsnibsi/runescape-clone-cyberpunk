@@ -19,7 +19,7 @@ pub const RESPAWN_TICKS: u64 = 100 * TICKS_PER_BEAT;
 /// Carrying this many grams would double what running costs.
 const DOUBLING_WEIGHT_G: u64 = 63_000;
 
-const FULL: &str = "Your inventory is full.";
+pub(super) const FULL: &str = "Your inventory is full.";
 const GONE: &str = "It's gone.";
 
 /// An item on the ground.
@@ -65,10 +65,12 @@ fn tell(player: &Player, text: impl Into<String>, out: &mut Vec<Outbound>) {
 impl World {
     /// What running a stretch costing `cost` empty-handed costs with this player's load.
     pub(super) fn drain_with_load(&self, player: &Player, cost: u16) -> u16 {
+        // Worn things weigh as much as carried ones.
         let carried: u64 = player
             .inventory
             .items()
-            .iter()
+            .into_iter()
+            .chain(player.worn.items())
             .filter_map(|s| {
                 let info = self.item_info.get(&s.item)?;
                 Some(u64::from(info.weight_g) * u64::from(s.count))
@@ -268,6 +270,14 @@ impl World {
                     conn: player.conn,
                     msg: ServerMessage::Inventory {
                         items: player.inventory.items(),
+                    },
+                });
+            }
+            if std::mem::take(&mut player.worn_dirty) {
+                out.push(Outbound {
+                    conn: player.conn,
+                    msg: ServerMessage::Equipment {
+                        items: player.worn.items(),
                     },
                 });
             }

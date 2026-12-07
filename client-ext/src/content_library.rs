@@ -3,6 +3,7 @@
 
 use godot::prelude::*;
 use shared::content::{ContentError, Defs, IdLock, LOCK_FILE, ObjectShape, load_defs};
+use shared::equipment::GearSlot;
 use shared::map::{MapSquare, load_maps, read_squares};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -137,7 +138,16 @@ impl ContentLibrary {
         }
     }
 
-    /// `{key, name, examine, model, stackable}` of the item with content id `id`, or empty.
+    /// The gear slots' names, in slot order.
+    #[func]
+    fn gear_slots(&self) -> PackedStringArray {
+        GearSlot::ALL
+            .iter()
+            .map(|slot| GString::from(slot.label()))
+            .collect()
+    }
+
+    /// `{key, name, examine, model, stackable, actions, worn_model}` of the item with content id `id`, or empty.
     #[func]
     fn item(&self, id: i64) -> VarDictionary {
         let found = self
@@ -154,6 +164,8 @@ impl ContentLibrary {
             "examine" => def.examine.as_str(),
             "model" => def.model.as_str(),
             "stackable" => def.stackable,
+            "actions" => &strings(&def.actions),
+            "worn_model" => def.wear.as_ref().map_or("", |w| w.model.as_str()),
         }
     }
 

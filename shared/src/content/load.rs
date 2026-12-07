@@ -152,6 +152,7 @@ impl Loader {
                 let def: super::ItemDef = parse(value)?;
                 check_text(&def.name, &def.examine)?;
                 check_options(&def.actions)?;
+                check_item_actions(&def)?;
                 if !def.model.is_empty() {
                     check_model(&def.model)?;
                 }
@@ -296,6 +297,36 @@ fn check_options(options: &[String]) -> Result<(), String> {
         if options[..i].contains(option) {
             return Err(format!("option {option:?} is listed twice"));
         }
+    }
+    Ok(())
+}
+
+/// Options every item already has, and the ones the server can carry out.
+const STANDARD_ITEM_OPTIONS: [&str; 2] = ["Use", "Drop"];
+const WEAR_OPTIONS: [&str; 2] = ["Wear", "Equip"];
+
+fn check_item_actions(def: &super::ItemDef) -> Result<(), String> {
+    for action in &def.actions {
+        if STANDARD_ITEM_OPTIONS.contains(&action.as_str()) {
+            return Err(format!("{action:?} is added by the client; remove it"));
+        }
+    }
+    let Some(wear) = &def.wear else {
+        return match def.actions.first() {
+            Some(action) => Err(format!("nothing handles the option {action:?} yet")),
+            None => Ok(()),
+        };
+    };
+    if def.actions.len() != 1 || !WEAR_OPTIONS.contains(&def.actions[0].as_str()) {
+        return Err("something wearable has the one option Wear or Equip".into());
+    }
+    if def.stackable {
+        return Err("something wearable cannot stack yet".into());
+    }
+    if !wear.model.is_empty() {
+        check_model(&wear.model)?;
+    } else if wear.slot.shows() {
+        return Err("this slot shows, so wear needs a model".into());
     }
     Ok(())
 }
