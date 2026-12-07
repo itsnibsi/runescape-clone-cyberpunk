@@ -10,7 +10,7 @@ use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
 
 /// Schema written by this build.
-pub const CURRENT_SCHEMA: u32 = 2;
+pub const CURRENT_SCHEMA: u32 = 3;
 
 /// Everything about a character that survives logout. Grows with inventory, skills and vars in later steps; each
 /// addition is a new schema version with a migration step.
@@ -19,6 +19,8 @@ pub struct CharacterSnapshot {
     pub position: TileCoord,
     /// 0 to `RUN_ENERGY_MAX` (schema 2).
     pub run_energy: u16,
+    /// The client's interface layout, opaque to the server; empty for the default (schema 3).
+    pub layout: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
@@ -33,11 +35,17 @@ pub enum SnapshotError {
 pub type Migration = fn(&mut Value) -> Result<(), String>;
 
 /// The steps from schema 1 up to [`CURRENT_SCHEMA`]. Append one when the schema changes.
-pub const MIGRATIONS: &[Migration] = &[add_run_energy];
+pub const MIGRATIONS: &[Migration] = &[add_run_energy, add_layout];
 
 fn add_run_energy(value: &mut Value) -> Result<(), String> {
     let fields = value.as_object_mut().ok_or("not an object")?;
     fields.insert("run_energy".into(), RUN_ENERGY_MAX.into());
+    Ok(())
+}
+
+fn add_layout(value: &mut Value) -> Result<(), String> {
+    let fields = value.as_object_mut().ok_or("not an object")?;
+    fields.insert("layout".into(), "".into());
     Ok(())
 }
 
@@ -88,6 +96,7 @@ mod tests {
         CharacterSnapshot {
             position: TileCoord::new(x, 7, 0),
             run_energy: shared::constants::RUN_ENERGY_MAX,
+            layout: String::new(),
         }
     }
 
@@ -97,7 +106,15 @@ mod tests {
         let loaded = CharacterSnapshot::from_stored(1, old).unwrap();
         assert_eq!(loaded.position, TileCoord::new(3, 4, 0));
         assert_eq!(loaded.run_energy, 10_000);
-        assert_eq!(CURRENT_SCHEMA, 2);
+    }
+
+    #[test]
+    fn a_save_from_before_layouts_loads_without_one() {
+        let old = r#"{"position":{"x":3,"y":4,"plane":0},"run_energy":12}"#;
+        let loaded = CharacterSnapshot::from_stored(2, old).unwrap();
+        assert_eq!(loaded.run_energy, 12);
+        assert_eq!(loaded.layout, "");
+        assert_eq!(CURRENT_SCHEMA, 3);
     }
 
     #[test]
@@ -117,6 +134,7 @@ mod tests {
             CharacterSnapshot {
                 position: TileCoord::new(40, 33, 0),
                 run_energy: RUN_ENERGY_MAX,
+                layout: String::new(),
             }
         );
     }
@@ -172,6 +190,7 @@ mod tests {
     fn v2_to_v3(v: &mut Value) -> Result<(), String> {
         v["position"]["plane"] = 0.into();
         v["run_energy"] = 0.into();
+        v["layout"] = "".into();
         Ok(())
     }
 

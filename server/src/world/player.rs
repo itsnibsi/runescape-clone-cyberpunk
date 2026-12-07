@@ -23,6 +23,8 @@ pub struct PlayerProfile {
     pub position: TileCoord,
     /// Saved run energy; the world clamps it.
     pub run_energy: u16,
+    /// Saved interface layout, empty for the default.
+    pub layout: String,
 }
 
 impl PlayerProfile {
@@ -33,6 +35,7 @@ impl PlayerProfile {
             name: format!("Player {}", conn.0),
             position,
             run_energy: RUN_ENERGY_MAX,
+            layout: String::new(),
         }
     }
 }
@@ -48,6 +51,8 @@ pub struct Player {
     pub path: VecDeque<TileCoord>,
     pub run: bool,
     pub run_energy: u16,
+    /// The client's interface layout, kept only to be saved.
+    pub layout: String,
     /// The energy the client was last told.
     pub sent_energy: Option<u16>,
     /// Entity ids (players and NPCs) this player currently sees, never itself.

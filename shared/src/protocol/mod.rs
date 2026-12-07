@@ -15,7 +15,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 8;
+pub const PROTOCOL_VERSION: u16 = 9;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -52,6 +52,11 @@ pub enum ClientMessage {
     /// Intent: switch between walking and running without changing where the player is headed.
     SetRun {
         run: bool,
+    },
+    /// Keep this interface layout with the character. The server never reads it; one longer than
+    /// `constants::MAX_LAYOUT_BYTES` is ignored.
+    SetLayout {
+        layout: String,
     },
 }
 
@@ -93,6 +98,10 @@ pub enum ServerMessage {
     /// The recipient's own run energy (0 to `constants::RUN_ENERGY_MAX`), after joining and whenever it changes.
     RunEnergy {
         energy: u16,
+    },
+    /// The recipient's saved interface layout, after `Welcome`. Not sent when there is none.
+    Layout {
+        layout: String,
     },
 }
 

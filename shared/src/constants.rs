@@ -32,6 +32,8 @@ pub const RUN_ENERGY_MAX: u16 = 10_000;
 pub const RUN_DRAIN_PER_BEAT: u16 = 67;
 /// Returned by every beat spent not running, walking included.
 pub const RUN_REGEN_PER_BEAT: u16 = 45;
+/// Largest interface layout the server will keep for a character.
+pub const MAX_LAYOUT_BYTES: usize = 8192;
 /// Inventory size.
 pub const INVENTORY_SLOTS: usize = 28;
 

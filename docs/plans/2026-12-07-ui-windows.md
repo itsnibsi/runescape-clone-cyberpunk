@@ -1,6 +1,6 @@
 # UI windows (M1 step 9, part 1 of 3)
 
-Status: **awaiting approval**. Parts 2 (the worn-hardware look) and 3 (chat) get their own plans.
+Status: **approved 2026-12-07**. Parts 2 (the worn-hardware look) and 3 (chat) get their own plans.
 
 ## Intent
 Arrange the interface the way you like it, neatly, and find it that way next time.

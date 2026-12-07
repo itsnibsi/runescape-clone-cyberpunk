@@ -25,7 +25,8 @@ use player::{ConnId, Player, PlayerId, PlayerProfile};
 use scene::{ObjectKey, Scene, SceneObject};
 use shared::collision::{CollisionFlags, CollisionMap};
 use shared::constants::{
-    RUN_DRAIN_PER_BEAT, RUN_ENERGY_MAX, RUN_REGEN_PER_BEAT, TICKS_PER_BEAT, step_ticks,
+    MAX_LAYOUT_BYTES, RUN_DRAIN_PER_BEAT, RUN_ENERGY_MAX, RUN_REGEN_PER_BEAT, TICKS_PER_BEAT,
+    step_ticks,
 };
 use shared::coords::TileCoord;
 use shared::protocol::{ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage};
@@ -161,7 +162,13 @@ impl World {
                     let Some(&id) = self.by_conn.get(&conn) else {
                         continue;
                     };
-                    if let ClientMessage::SetRun { run } = msg {
+                    if let ClientMessage::SetLayout { layout } = msg {
+                        if layout.len() <= MAX_LAYOUT_BYTES
+                            && let Some(player) = self.players.get_mut(&id)
+                        {
+                            player.layout = layout;
+                        }
+                    } else if let ClientMessage::SetRun { run } = msg {
                         // An order still waiting from earlier in this tick would overwrite the switch.
                         if let Some(order) = orders.get_mut(&id) {
                             order.set_run(run);
@@ -197,6 +204,7 @@ impl World {
         } else {
             profile.position
         };
+        let layout = profile.layout.clone();
         self.players.insert(
             id,
             Player {
@@ -208,6 +216,7 @@ impl World {
                 path: VecDeque::new(),
                 run: false,
                 run_energy: profile.run_energy.min(RUN_ENERGY_MAX),
+                layout: profile.layout,
                 sent_energy: None,
                 known: BTreeSet::new(),
                 pending: None,
@@ -227,6 +236,12 @@ impl World {
                 position: pos,
             },
         });
+        if !layout.is_empty() {
+            out.push(Outbound {
+                conn,
+                msg: ServerMessage::Layout { layout },
+            });
+        }
     }
 
     /// Stage 3, in player-id order: a player who has finished the last step takes the next tile of its path, which
@@ -489,6 +504,7 @@ fn save_of(player: &Player) -> SaveRequest {
         snapshot: CharacterSnapshot {
             position: player.pos,
             run_energy: player.run_energy,
+            layout: player.layout.clone(),
         },
     }
 }
@@ -525,6 +541,7 @@ mod tests {
     use rand::rngs::StdRng;
     use rand::{RngExt, SeedableRng};
     use shared::collision::CollisionFlags;
+    use shared::constants::MAX_LAYOUT_BYTES;
     use shared::protocol::{EntityMove, ServerMessage};
 
     fn t(x: i32, y: i32) -> TileCoord {
@@ -1218,6 +1235,81 @@ mod tests {
             w.world.drain_saves().is_empty(),
             "no autosaves for a player who left"
         );
+    }
+
+    fn layouts_sent(out: &[Outbound]) -> Vec<String> {
+        out.iter()
+            .filter_map(|o| match &o.msg {
+                ServerMessage::Layout { layout } => Some(layout.clone()),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn set_layout(w: &mut TestWorld, c: ConnId, text: &str) {
+        w.send(
+            c,
+            ClientMessage::SetLayout {
+                layout: text.into(),
+            },
+        );
+    }
+
+    fn saved_layout_on_leave(w: &mut TestWorld, c: ConnId) -> String {
+        w.world.drain_saves();
+        w.leave(c);
+        w.step_one();
+        w.world.drain_saves()[0].snapshot.layout.clone()
+    }
+
+    #[test]
+    fn a_layout_is_saved_on_leave() {
+        let mut w = TestWorld::new();
+        let c = w.join();
+        w.step_one();
+        set_layout(&mut w, c, "mine");
+        w.step_one();
+        assert_eq!(saved_layout_on_leave(&mut w, c), "mine");
+    }
+
+    #[test]
+    fn a_saved_layout_is_sent_after_welcome() {
+        let mut w = TestWorld::new();
+        let kept = w.join_with_layout("mine");
+        let out = w.step_one();
+        assert!(matches!(out[0].msg, ServerMessage::Welcome { .. }));
+        assert_eq!(
+            out[1],
+            Outbound {
+                conn: kept,
+                msg: ServerMessage::Layout {
+                    layout: "mine".into()
+                }
+            }
+        );
+        w.join();
+        assert!(
+            layouts_sent(&w.step_one()).is_empty(),
+            "nothing to send for an empty layout"
+        );
+    }
+
+    #[test]
+    fn an_oversize_layout_is_ignored() {
+        let mut w = TestWorld::new();
+        let c = w.join_with_layout("old");
+        w.step_one();
+        set_layout(&mut w, c, &"x".repeat(MAX_LAYOUT_BYTES + 1));
+        w.step_one();
+        assert_eq!(saved_layout_on_leave(&mut w, c), "old");
+
+        let c = w.join();
+        w.step_one();
+        let full = "x".repeat(MAX_LAYOUT_BYTES);
+        set_layout(&mut w, c, &full);
+        w.step_one();
+        assert_eq!(saved_layout_on_leave(&mut w, c), full);
+        assert_eq!(MAX_LAYOUT_BYTES, 8192);
     }
 
     #[test]

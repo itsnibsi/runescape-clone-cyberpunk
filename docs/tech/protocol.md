@@ -24,6 +24,9 @@ close.
 intent. The server drops a connection whose outbound queue is full or whose write stalls for 10 s.
 
 ## Version history
+- 9: client adds `SetLayout { layout }` (index 7) and server adds `Layout { layout }` (index 9): the interface layout,
+  text the server stores and never reads (at most `MAX_LAYOUT_BYTES`, 8 KiB; a longer one is ignored). `Layout` follows
+  `Welcome` when the character has one (ADR 0011).
 - 8: `Overhead` removed again: nobody speaks unprompted, and a `GameMessage` with a `speaker` is shown over their head.
 - 7: server adds `Overhead { entity, text }`: something said aloud by an entity the recipient sees.
 - 6: server ticks are 100 ms instead of 600 ms (`tick` fields count them), and each `EntityMove` carries the single tile

@@ -274,6 +274,7 @@ async fn log_in(
     let spawn = CharacterSnapshot {
         position: login.spawn,
         run_energy: shared::constants::RUN_ENERGY_MAX,
+        layout: String::new(),
     };
     match timeout(cfg.load_timeout, login.persist.load(name.clone(), spawn)).await {
         Ok(Ok(loaded)) => Ok((claim, loaded)),
@@ -384,6 +385,7 @@ pub async fn handle_connection<S>(
         name: loaded.name,
         position: loaded.snapshot.position,
         run_energy: loaded.snapshot.run_energy,
+        layout: loaded.snapshot.layout,
     };
 
     let (tx, mut rx) = mpsc::channel::<ServerMessage>(cfg.outbound_capacity);

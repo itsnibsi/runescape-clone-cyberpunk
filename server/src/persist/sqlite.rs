@@ -182,6 +182,7 @@ mod tests {
         CharacterSnapshot {
             position: TileCoord::new(x, 32, 0),
             run_energy: shared::constants::RUN_ENERGY_MAX,
+            layout: String::new(),
         }
     }
 

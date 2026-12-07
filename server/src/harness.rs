@@ -55,6 +55,7 @@ impl TestWorld {
             name: name.to_string(),
             position,
             run_energy: RUN_ENERGY_MAX,
+            layout: String::new(),
         };
         self.queued.push(WorldInput::Join(conn, profile));
         conn
@@ -65,6 +66,15 @@ impl TestWorld {
         let conn = self.join();
         if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
             profile.run_energy = run_energy;
+        }
+        conn
+    }
+
+    /// Queue a join of a character saved with an interface `layout`.
+    pub fn join_with_layout(&mut self, layout: &str) -> ConnId {
+        let conn = self.join();
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            profile.layout = layout.to_string();
         }
         conn
     }

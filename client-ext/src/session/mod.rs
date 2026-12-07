@@ -330,7 +330,8 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         }
         ServerMessage::HelloReply(_)
         | ServerMessage::Pong { .. }
-        | ServerMessage::LoginReply(_) => Vec::new(),
+        | ServerMessage::LoginReply(_)
+        | ServerMessage::Layout { .. } => Vec::new(),
     }
 }
 

@@ -299,6 +299,27 @@ mod tests {
         }
     }
 
+    /// Protocol 9 appends `ClientMessage::SetLayout` (index 7) and `ServerMessage::Layout` (index 9).
+    #[test]
+    fn golden_bytes_layout() {
+        let set = ClientMessage::SetLayout {
+            layout: "ab".into(),
+        };
+        assert_eq!(encode(&set).unwrap(), [7, 2, b'a', b'b']);
+        let kept = ServerMessage::Layout {
+            layout: "ab".into(),
+        };
+        assert_eq!(encode(&kept).unwrap(), [9, 2, b'a', b'b']);
+        assert_eq!(
+            decode::<ClientMessage>(&encode(&set).unwrap()).unwrap(),
+            set
+        );
+        assert_eq!(
+            decode::<ServerMessage>(&encode(&kept).unwrap()).unwrap(),
+            kept
+        );
+    }
+
     #[test]
     fn sync_with_no_moves_round_trips() {
         let m = ServerMessage::Sync {
