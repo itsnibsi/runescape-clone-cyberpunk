@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://models/low_poly_tree.gd" id="1"]
+
+[node name="PineSmall" type="Node3D"]
+transform = Transform3D(0.72, 0, 0, 0, 0.72, 0, 0, 0, 0.72, 0, 0, 0)
+script = ExtResource("1")
+style = "pine"
+seed_value = 8

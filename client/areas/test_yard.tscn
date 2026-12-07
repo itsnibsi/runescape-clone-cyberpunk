@@ -13,10 +13,10 @@ area = "test_yard"
 [node name="Ground" type="Node3D" parent="."]
 
 [node name="Grass" type="Node3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 script = ExtResource("1")
 surface = "grass"
-size = Vector2i(32, 32)
+size = Vector2i(64, 64)
 
 [node name="Yard" type="Node3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -24)
@@ -25,10 +25,10 @@ surface = "dirt"
 size = Vector2i(24, 20)
 
 [node name="Track" type="Node3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 0)
 script = ExtResource("1")
 surface = "gravel"
-size = Vector2i(3, 17)
+size = Vector2i(3, 33)
 
 [node name="Crossing" type="Node3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -31)
@@ -590,3 +590,3132 @@ script = ExtResource("2")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -34.5)
 script = ExtResource("3")
 key = "npc.dockhand_mara"
+
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="Dressing0" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 25.5, 0, -33.5)
+script = ExtResource("object")
+key = "object.covered_car"
+
+[node name="Dressing1" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, -34.5)
+script = ExtResource("object")
+key = "object.oil_drum"
+
+[node name="Dressing2" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.rusty_drum"
+
+[node name="Dressing3" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 41.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.oil_drum"
+
+[node name="Dressing4" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.crate"
+
+[node name="Dressing5" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 35.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.crate"
+
+[node name="Dressing6" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.crate"
+
+[node name="Dressing7" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.rusty_drum"
+
+[node name="Dressing8" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -28.5)
+script = ExtResource("object")
+key = "object.tyre_stack"
+
+[node name="Dressing9" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.tyre_stack"
+
+[node name="Dressing10" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 36.5, 0, -34.5)
+script = ExtResource("object")
+key = "object.jerrycan"
+
+[node name="Dressing11" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 29.5, 0, -33.5)
+script = ExtResource("object")
+key = "object.jerrycan"
+
+[node name="Dressing12" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.5, 0, -31.5)
+script = ExtResource("object")
+key = "object.rusty_drum"
+
+[node name="Dressing13" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 29.5, 0, -29.5)
+script = ExtResource("object")
+key = "object.oil_drum"
+
+[node name="Dressing14" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.crate"
+
+[node name="Dressing15" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 41.5, 0, -30.5)
+script = ExtResource("object")
+key = "object.tyre_stack"
+
+[node name="Dressing16" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -30.5)
+script = ExtResource("object")
+key = "object.yard_lamp"
+
+[node name="Dressing17" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 37.5, 0, -33.5)
+script = ExtResource("object")
+key = "object.yard_lamp"
+
+[node name="Dressing18" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.yard_lamp"
+
+[node name="Dressing19" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 25.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing20" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.5, 0, -28.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing21" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.5, 0, -29.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing22" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing23" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, -21.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing24" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27.5, 0, -26.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing25" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, -22.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing26" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -21.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing27" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 18.5, 0, -23.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing28" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27.5, 0, -20.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing29" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 23.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing30" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26.5, 0, -23.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing31" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -20.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing32" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing33" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 29.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing34" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 21.5, 0, -28.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing35" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -21.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing36" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24.5, 0, -21.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing37" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 18.5, 0, -20.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing38" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.5, 0, -20.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing39" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24.5, 0, -26.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing40" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.5, 0, -29.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing41" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing42" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing43" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -26.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing44" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, -23.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing45" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 21.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing46" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 0, -22.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing47" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, -26.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing48" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22.5, 0, -29.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing49" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, -21.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing50" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.5, 0, -19.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing51" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, -20.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing52" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 45.5, 0, -20.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing53" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -18.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing54" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.5, 0, -19.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing55" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 36.5, 0, -22.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing56" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 41.5, 0, -22.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing57" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38.5, 0, -22.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing58" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 45.5, 0, -19.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing59" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.5, 0, -23.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing60" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40.5, 0, -19.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing61" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 0, -19.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing62" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.5, 0, -21.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing63" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 45.5, 0, -18.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing64" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 0, -18.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing65" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 42.5, 0, -20.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing66" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 45.5, 0, -21.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing67" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, -19.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing68" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38.5, 0, -19.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing69" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing70" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -44.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing71" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.5, 0, -40.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing72" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.5, 0, -33.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing73" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 18.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing74" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing75" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing76" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -33.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing77" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -40.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing78" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -34.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing79" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19.5, 0, -41.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing80" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.5, 0, -44.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing81" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing82" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing83" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing84" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing85" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -34.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing86" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19.5, 0, -44.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing87" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing88" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, -41.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing89" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 47.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing90" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 44.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing91" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 45.5, 0, -41.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing92" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing93" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 45.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing94" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.5, 0, -41.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing95" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 47.5, 0, -41.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing96" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 45.5, 0, -40.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing97" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing98" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing99" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 44.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing100" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47.5, 0, -44.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing101" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing102" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 46.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing103" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing104" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 23.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing105" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing106" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing107" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing108" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing109" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing110" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing111" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.5, 0, -40.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing112" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.5, 0, -41.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing113" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing114" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 23.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing115" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 23.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing116" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 26.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing117" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing118" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 27.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing119" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing120" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing121" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 21.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing122" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing123" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 40.5, 0, -41.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing124" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Dressing125" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 41.5, 0, -41.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts" type="Node3D" parent="."]
+
+[node name="Outskirts0" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0, -50.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts1" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts2" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 23.5, 0, -9.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts3" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, -28.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts4" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.5, 0, -51.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts5" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 48.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts6" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 62.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts7" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 37.5, 0, -6.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts8" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.5, 0, -51.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts9" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.5, 0, -52.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts10" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44.5, 0, -53.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts11" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18.5, 0, -53.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts12" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts13" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 58.5, 0, -50.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts14" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 51.5, 0, -8.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts15" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -59.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts16" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 61.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts17" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.5, 0, -15.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts18" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 51.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts19" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 36.5, 0, -13.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts20" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts21" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 58.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts22" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts23" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, -50.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts24" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts25" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -61.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts26" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.5, 0, -16.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts27" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.5, 0, -2.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts28" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0, -48.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts29" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -17.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts30" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 57.5, 0, -4.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts31" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50.5, 0, -2.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts32" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 23.5, 0, -52.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts33" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 62.5, 0, -60.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts34" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 53.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts35" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25.5, 0, -14.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts36" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -40.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts37" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, 0, -29.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts38" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.5, 0, -51.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts39" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 49.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts40" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts41" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts42" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40.5, 0, -54.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts43" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 48.5, 0, -33.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts44" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.5, 0, -59.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts45" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, 0, -4.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts46" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.5, 0, -11.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts47" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 55.5, 0, -61.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts48" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.5, 0, -48.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts49" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30.5, 0, -57.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts50" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50.5, 0, -20.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts51" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 49.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts52" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -62.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts53" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.5, 0, -26.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts54" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.5, 0, -53.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts55" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.5, 0, -29.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts56" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.5, 0, -30.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts57" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.5, 0, -4.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts58" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 23.5, 0, -61.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts59" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.5, 0, -49.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts60" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 0, -49.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts61" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, -10.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts62" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40.5, 0, -2.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts63" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.5, 0, -55.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts64" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 32.5, 0, -59.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts65" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 51.5, 0, -58.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts66" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, 0, -61.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts67" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 45.5, 0, -59.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts68" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -62.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts69" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 54.5, 0, -6.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts70" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -57.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts71" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -12.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts72" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.5, 0, -49.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts73" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.5, 0, -10.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts74" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -55.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts75" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.5, 0, -54.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts76" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -52.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts77" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -9.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts78" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0, -58.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts79" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 0, -7.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts80" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.5, 0, -33.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts81" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, -14.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts82" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 50.5, 0, -52.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts83" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts84" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 36.5, 0, -51.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts85" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, -56.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts86" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.5, 0, -11.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts87" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 50.5, 0, -44.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts88" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.5, 0, -52.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts89" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.5, 0, -26.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts90" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts91" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.5, 0, -7.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts92" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 41.5, 0, -61.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts93" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35.5, 0, -61.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts94" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 44.5, 0, -48.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts95" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 26.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts96" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 0, -1.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts97" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 57.5, 0, -32.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts98" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.5, 0, -40.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts99" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 58.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts100" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.5, 0, -17.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts101" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 44.5, 0, -12.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts102" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55.5, 0, -48.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts103" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 56.5, 0, -28.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts104" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48.5, 0, -52.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts105" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 55.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts106" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 51.5, 0, -11.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts107" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 55.5, 0, -41.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts108" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 35.5, 0, -57.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts109" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts110" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 38.5, 0, -57.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts111" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, -51.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts112" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.5, 0, -14.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts113" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 27.5, 0, -6.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts114" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.5, 0, -59.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts115" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts116" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -48.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts117" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 50.5, 0, -6.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts118" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.5, 0, -55.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts119" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -52.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts120" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 0, -40.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts121" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 60.5, 0, -62.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts122" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -58.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts123" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.5, 0, -56.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts124" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, -58.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts125" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts126" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.5, 0, -22.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts127" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 48.5, 0, -60.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts128" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.5, 0, -50.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts129" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 53.5, 0, -58.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts130" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.5, 0, -50.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts131" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.5, 0, -31.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts132" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 49.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts133" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 42.5, 0, -51.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts134" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.5, 0, -6.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts135" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts136" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 61.5, 0, -30.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts137" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 59.5, 0, -53.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts138" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts139" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts140" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 40.5, 0, -51.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts141" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.5, 0, -56.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts142" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -31.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts143" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.5, 0, -2.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts144" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 59.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts145" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 23.5, 0, -49.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts146" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts147" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 46.5, 0, -48.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts148" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0, -52.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts149" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.5, 0, -48.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts150" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts151" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -62.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts152" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts153" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 0, -3.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts154" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -61.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts155" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5, 0, -50.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts156" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 60.5, 0, -40.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts157" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 60.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts158" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.5, 0, -54.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts159" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.5, 0, -29.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts160" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 34.5, 0, -54.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts161" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44.5, 0, -56.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts162" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26.5, 0, -54.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts163" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts164" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.5, 0, -29.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts165" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 29.5, 0, -17.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts166" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44.5, 0, -15.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts167" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27.5, 0, -3.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts168" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 0, -10.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts169" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts170" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 60.5, 0, -5.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts171" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 61.5, 0, -7.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts172" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22.5, 0, -16.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts173" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.5, 0, -58.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts174" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 56.5, 0, -52.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts175" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.5, 0, -9.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts176" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -5.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts177" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40.5, 0, -49.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts178" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.5, 0, -18.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts179" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -49.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts180" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27.5, 0, -56.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts181" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 32.5, 0, -55.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts182" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.5, 0, -57.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts183" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.5, 0, -11.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts184" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts185" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -9.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts186" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 29.5, 0, -60.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts187" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, -12.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts188" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 52.5, 0, -33.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts189" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -62.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts190" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18.5, 0, -14.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts191" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.5, 0, -48.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts192" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -52.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts193" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 48.5, 0, -58.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts194" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.5, 0, -29.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts195" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts196" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.5, 0, -53.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts197" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.5, 0, -60.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts198" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.5, 0, -31.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts199" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -40.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts200" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.5, 0, -1.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts201" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 0, -5.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts202" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.5, 0, -3.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts203" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48.5, 0, -10.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts204" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 51.5, 0, -50.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts205" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 37.5, 0, -55.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts206" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 32.5, 0, -52.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts207" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -56.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts208" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35.5, 0, -8.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts209" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.5, 0, -1.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts210" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 0, -2.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts211" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.5, 0, -7.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts212" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 56.5, 0, -26.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts213" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50.5, 0, -18.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts214" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 23.5, 0, -56.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts215" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 55.5, 0, -1.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts216" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.5, 0, -62.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts217" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.5, 0, -33.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts218" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.5, 0, -26.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts219" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.5, 0, -54.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts220" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 38.5, 0, -1.5)
+script = ExtResource("object")
+key = "object.broadleaf"
+
+[node name="Outskirts221" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -28.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts222" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts223" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 56.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts224" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.5, 0, -28.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts225" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.5, 0, -50.5)
+script = ExtResource("object")
+key = "object.dead_tree"
+
+[node name="Outskirts226" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 58.5, 0, -60.5)
+script = ExtResource("object")
+key = "object.pine_small"
+
+[node name="Outskirts227" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 53.5, 0, -48.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts228" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -36.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts229" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.5, 0, -59.5)
+script = ExtResource("object")
+key = "object.pine"
+
+[node name="Outskirts230" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -23.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts231" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 49.5, 0, -13.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts232" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts233" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 36.5, 0, -4.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts234" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts235" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 31.5, 0, -23.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts236" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 41.5, 0, -51.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts237" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.5, 0, -13.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts238" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 53.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts239" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts240" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0, -51.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts241" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 46.5, 0, -44.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts242" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.5, 0, -52.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts243" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27.5, 0, -13.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts244" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -15.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts245" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.5, 0, -20.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts246" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 58.5, 0, -10.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts247" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 56.5, 0, -8.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts248" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.5, 0, -30.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts249" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -30.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts250" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts251" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, -19.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts252" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.5, 0, -17.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts253" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 41.5, 0, -56.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts254" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts255" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 57.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts256" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.5, 0, -15.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts257" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22.5, 0, -18.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts258" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 52.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts259" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.5, 0, -54.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts260" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 0, -52.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts261" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 34.5, 0, -48.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts262" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 52.5, 0, -17.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts263" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 30.5, 0, -14.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts264" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -22.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts265" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts266" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26.5, 0, -51.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts267" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 54.5, 0, -11.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts268" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts269" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -12.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts270" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.5, 0, -54.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts271" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -14.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts272" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27.5, 0, -23.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts273" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -12.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts274" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -44.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts275" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 57.5, 0, -8.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts276" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.5, 0, -22.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts277" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 33.5, 0, -5.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts278" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -13.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts279" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27.5, 0, -57.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts280" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts281" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 36.5, 0, -12.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts282" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.5, 0, -15.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts283" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.5, 0, -13.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts284" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 51.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts285" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -18.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts286" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34.5, 0, -58.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts287" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts288" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.5, 0, -23.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts289" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 46.5, 0, -26.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts290" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 43.5, 0, -4.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts291" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts292" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 44.5, 0, -18.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts293" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.5, 0, -31.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts294" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.5, 0, -57.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts295" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.5, 0, -4.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts296" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts297" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.5, 0, -17.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts298" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts299" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -14.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts300" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.5, 0, -32.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts301" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 29.5, 0, -21.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts302" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 42.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts303" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 56.5, 0, -32.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts304" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -54.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts305" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47.5, 0, -12.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts306" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 41.5, 0, -13.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts307" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -10.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts308" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 58.5, 0, -17.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts309" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 34.5, 0, -57.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts310" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts311" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 59.5, 0, -17.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts312" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.5, 0, -9.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts313" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -7.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts314" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.5, 0, -8.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts315" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 36.5, 0, -57.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts316" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19.5, 0, -58.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts317" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.5, 0, -19.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts318" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts319" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts320" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0, -34.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts321" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts322" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 45.5, 0, -4.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts323" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 55.5, 0, -32.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts324" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 48.5, 0, -20.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts325" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts326" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -13.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts327" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.5, 0, -53.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts328" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.5, 0, -56.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts329" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.5, 0, -5.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts330" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, -50.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts331" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 41.5, 0, -49.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts332" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48.5, 0, -53.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts333" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.5, 0, -26.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts334" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50.5, 0, -49.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts335" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts336" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 58.5, 0, -4.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts337" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.5, 0, -15.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts338" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -34.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts339" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.5, 0, -21.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts340" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -52.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts341" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.5, 0, -7.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts342" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts343" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.5, 0, -31.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts344" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 50.5, 0, -21.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts345" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 0, -55.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts346" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -12.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts347" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts348" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 53.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts349" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -32.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts350" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 57.5, 0, -40.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts351" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.5, 0, -55.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts352" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40.5, 0, -21.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts353" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24.5, 0, -55.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts354" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38.5, 0, -14.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts355" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.5, 0, -8.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts356" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts357" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 21.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts358" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26.5, 0, -58.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts359" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 42.5, 0, -56.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts360" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27.5, 0, -4.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts361" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts362" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 58.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts363" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31.5, 0, -20.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts364" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22.5, 0, -54.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts365" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 51.5, 0, -32.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts366" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 49.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts367" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -30.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts368" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.5, 0, -5.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts369" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.5, 0, -13.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts370" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts371" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 51.5, 0, -38.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts372" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 45.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts373" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25.5, 0, -21.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts374" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 39.5, 0, -57.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts375" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.5, 0, -6.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts376" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts377" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.5, 0, -58.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts378" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.5, 0, -14.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts379" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, -8.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts380" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 50.5, 0, -11.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts381" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5, 0, -56.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts382" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18.5, 0, -12.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts383" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.5, 0, -13.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts384" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.5, 0, -30.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts385" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 58.5, 0, -48.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts386" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 24.5, 0, -7.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts387" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -49.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts388" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 26.5, 0, -14.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts389" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 53.5, 0, -56.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts390" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 0, -59.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts391" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 29.5, 0, -10.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts392" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22.5, 0, -22.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts393" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 0, -44.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts394" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.5, 0, -14.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts395" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -43.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts396" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.5, 0, -54.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts397" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 54.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts398" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 35.5, 0, -18.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts399" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 25.5, 0, -11.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts400" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 0, -6.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts401" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.5, 0, -53.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts402" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -44.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts403" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31.5, 0, -9.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts404" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.5, 0, -5.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts405" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts406" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.5, 0, -34.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts407" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 39.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts408" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.5, 0, -50.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts409" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -29.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts410" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 31.5, 0, -5.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts411" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.5, 0, -56.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts412" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 49.5, 0, -23.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts413" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 45.5, 0, -49.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts414" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47.5, 0, -9.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts415" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5, 0, -5.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts416" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, -6.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts417" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 44.5, 0, -44.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts418" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 0, -32.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts419" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.5, 0, -57.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts420" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 54.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts421" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.5, 0, -30.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts422" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, -8.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts423" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.5, 0, -6.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts424" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.5, 0, -15.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts425" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -53.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts426" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.5, 0, -24.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts427" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 23.5, 0, -21.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts428" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38.5, 0, -44.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts429" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -56.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts430" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 32.5, 0, -21.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts431" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.5, 0, -33.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts432" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30.5, 0, -16.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts433" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 39.5, 0, -59.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts434" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts435" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts436" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.5, 0, -22.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts437" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.5, 0, -17.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts438" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, -10.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts439" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26.5, 0, -4.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts440" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 51.5, 0, -48.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts441" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.5, 0, -10.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts442" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.5, 0, -11.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts443" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18.5, 0, -41.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts444" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.5, 0, -17.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts445" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 50.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts446" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 56.5, 0, -19.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts447" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts448" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.5, 0, -6.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts449" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.5, 0, -11.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts450" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 49.5, 0, -49.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts451" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts452" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -35.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts453" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.5, 0, -54.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts454" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, -17.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts455" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.5, 0, -59.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts456" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts457" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.5, 0, -44.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts458" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts459" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 0, -9.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts460" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -50.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts461" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 50.5, 0, -41.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts462" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 37.5, 0, -5.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts463" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.5, 0, -55.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts464" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57.5, 0, -57.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts465" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16.5, 0, -36.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts466" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 51.5, 0, -44.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts467" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57.5, 0, -36.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts468" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -7.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts469" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 54.5, 0, -17.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts470" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -23.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts471" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.5, 0, -34.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts472" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.5, 0, -54.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts473" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 21.5, 0, -55.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts474" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -20.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts475" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 57.5, 0, -13.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts476" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.5, 0, -57.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts477" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.5, 0, -5.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts478" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55.5, 0, -13.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts479" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38.5, 0, -55.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts480" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.5, 0, -51.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts481" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.5, 0, -58.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts482" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts483" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts484" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts485" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, -13.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts486" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.5, 0, -11.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts487" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 54.5, 0, -29.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts488" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 54.5, 0, -57.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts489" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts490" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 21.5, 0, -29.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts491" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, -30.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts492" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts493" type="Node3D" parent="Outskirts"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts494" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts495" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -42.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts496" type="Node3D" parent="Outskirts"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 42.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts497" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -26.5)
+script = ExtResource("object")
+key = "object.grass_tuft"
+
+[node name="Outskirts498" type="Node3D" parent="Outskirts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, -25.5)
+script = ExtResource("object")
+key = "object.grass_tuft"

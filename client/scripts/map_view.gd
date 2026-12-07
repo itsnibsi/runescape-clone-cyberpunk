@@ -5,12 +5,15 @@ const TileSpace := preload("res://scripts/tile_space.gd")
 const Surfaces := preload("res://scripts/surfaces.gd")
 const Models := preload("res://scripts/models.gd")
 const SQUARE := 64
+const GROUND_SHADER := preload("res://scripts/ground.gdshader")
+const WATER_SHADER := preload("res://scripts/water.gdshader")
 
 ## A loaded `ContentLibrary`.
 var library: RefCounted
 
 var _loaded := {}  # Vector2i square -> Node3D
 var _centre: Variant = null
+var _noise_texture: Texture2D
 
 ## Load what surrounds `tile` and drop the rest.
 func show_around(tile: Vector2i) -> void:
@@ -41,10 +44,17 @@ func loaded_squares() -> Array:
 func _build(square: Vector2i, data: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Square %d %d" % [square.x, square.y]
-	for surface: String in Surfaces.ALL:
-		var ground := _ground(square, data.rows, surface)
-		if ground != null:
-			root.add_child(ground)
+	var land := _tiles(square, data.rows, "dgcm", 0.0)
+	if land != null:
+		land.material_override = _land_material(square, data.rows)
+		root.add_child(land)
+	var water := _tiles(square, data.rows, Surfaces.ALL.water.letter, 0.004)
+	if water != null:
+		var ripples := ShaderMaterial.new()
+		ripples.shader = WATER_SHADER
+		ripples.set_shader_parameter("noise", _noise())
+		water.material_override = ripples
+		root.add_child(water)
 	for placed: Dictionary in data.objects:
 		var model := Models.instance(library.object(placed.key).get("model", ""))
 		var holder := Node3D.new()
@@ -54,29 +64,65 @@ func _build(square: Vector2i, data: Dictionary) -> Node3D:
 		root.add_child(holder)
 	return root
 
-## One mesh holding every tile of `surface` in the square, or null if it has none.
-func _ground(square: Vector2i, rows: PackedStringArray, surface: String) -> MeshInstance3D:
-	var letter: String = Surfaces.ALL[surface].letter
+## One flat mesh over every tile whose letter is in `letters`, or null if there are none.
+func _tiles(square: Vector2i, rows: PackedStringArray, letters: String, height: float) -> MeshInstance3D:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var tiles := 0
 	for row in rows.size():
 		var y := square.y * SQUARE + SQUARE - 1 - row  # rows run north to south
 		for column in rows[row].length():
-			if rows[row][column] != letter:
+			if not letters.contains(rows[row][column]):
 				continue
 			tiles += 1
 			var x := square.x * SQUARE + column
-			var north_west := Vector3(x, 0.0, -(y + 1))
-			var south_east := Vector3(x + 1, 0.0, -y)
-			var north_east := Vector3(south_east.x, 0.0, north_west.z)
-			var south_west := Vector3(north_west.x, 0.0, south_east.z)
+			var north_west := Vector3(x, height, -(y + 1))
+			var south_east := Vector3(x + 1, height, -y)
+			var north_east := Vector3(south_east.x, height, north_west.z)
+			var south_west := Vector3(north_west.x, height, south_east.z)
 			for corner: Vector3 in [north_west, north_east, south_east, north_west, south_east, south_west]:
 				tool.set_normal(Vector3.UP)
+				tool.set_tangent(Plane(1, 0, 0, 1))
 				tool.add_vertex(corner)
 	if tiles == 0:
 		return null
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = tool.commit()
-	mesh.material_override = Surfaces.material(surface)
 	return mesh
+
+## The blending material for a square's land. Without the textures it falls back to flat dirt.
+func _land_material(square: Vector2i, rows: PackedStringArray) -> Material:
+	var blended := ["dirt", "gravel", "concrete", "grass"]  # the weight map's R, G, B, A
+	for surface: String in blended:
+		if Surfaces.texture(surface, "color") == null:
+			return Surfaces.material("dirt")
+	var weights := Image.create_empty(SQUARE, SQUARE, false, Image.FORMAT_RGBA8)
+	weights.fill(Color(0, 0, 0, 0))
+	for row in rows.size():
+		for column in rows[row].length():
+			for channel in blended.size():
+				if rows[row][column] == Surfaces.ALL[blended[channel]].letter:
+					var one := Color(0, 0, 0, 0)
+					one[channel] = 1.0
+					weights.set_pixel(column, row, one)
+	var material := ShaderMaterial.new()
+	material.shader = GROUND_SHADER
+	material.set_shader_parameter("weights", ImageTexture.create_from_image(weights))
+	material.set_shader_parameter("noise", _noise())
+	for surface: String in blended:
+		material.set_shader_parameter(surface + "_color", Surfaces.texture(surface, "color"))
+		material.set_shader_parameter(surface + "_normal", Surfaces.texture(surface, "normalgl"))
+		material.set_shader_parameter(surface + "_tint", Surfaces.ALL[surface].tint)
+	material.set_shader_parameter("repeat_metres", Surfaces.REPEAT)
+	material.set_shader_parameter("origin", Vector2(square.x * SQUARE, -(square.y + 1) * SQUARE))
+	return material
+
+func _noise() -> Texture2D:
+	if _noise_texture == null:
+		var noise := FastNoiseLite.new()
+		noise.seed = 7
+		noise.frequency = 0.03
+		var image := noise.get_seamless_image(256, 256)
+		image.generate_mipmaps()
+		_noise_texture = ImageTexture.create_from_image(image)
+	return _noise_texture

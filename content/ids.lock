@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 4
 npc = 2
-object = 4
+object = 16
 
 [item]
 raw_canal_fish = 1
@@ -15,6 +15,18 @@ scrip = 3
 dockhand_mara = 1
 
 [object]
+broadleaf = 12
 chain_fence = 1
+covered_car = 4
+crate = 5
+dead_tree = 13
+grass_tuft = 6
+jerrycan = 7
+oil_drum = 8
+pine = 14
+pine_small = 15
+rusty_drum = 9
 shed_wall = 3
 slag_heap = 2
+tyre_stack = 10
+yard_lamp = 11

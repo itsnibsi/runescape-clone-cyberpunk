@@ -333,9 +333,9 @@ Write the world bible in `docs/world/` as it grows. Starting proposal:
 - **Primary sources: CC0 or free-with-permissive-license packs**, e.g. Kenney, Quaternius, Poly Haven and
   ambientCG (textures/HDRIs), and OpenGameArt (check each asset's license). Mixamo animations are free to use
   in games but not CC0, so don't redistribute raw Mixamo files.
-- **Every third-party asset is logged** in `assets/THIRD_PARTY.md` (or `assets/manifest.toml`) with source URL,
+- **Every third-party asset is logged** in `client/assets/third_party/THIRD_PARTY.md` with source URL,
   author, license, and any changes we made. No exceptions; CI fails on unlisted files under
-  `assets/third_party/`.
+  `client/assets/third_party/` (`content-check` does this).
 - **Generate procedurally only where it makes sense:**
   - Item icons rendered automatically from 3D models (consistent angle, lighting and outline).
   - Material and color variants for gear tiers (e.g. scrap → steel → composite → nanoweave).
@@ -366,9 +366,8 @@ Write the world bible in `docs/world/` as it grows. Starting proposal:
   /scripts/server/       Luau server scripts
   /scripts/client/       Luau client scripts
   /maps/                 Exported map data (generated; do not hand-edit)
-/assets/
-  /third_party/          Imported CC0/free assets (+ THIRD_PARTY.md)
-  /source/               Our own source files (.blend etc.)
+/client/assets/third_party/  Imported CC0 assets (+ THIRD_PARTY.md); inside the project so Godot can load them
+/assets/source/          Our own source files (.blend etc.)
 /docs/
   /design/               Systems design docs (skills, combat, economy, ui, …)
   /world/                Lore, regions, factions, area docs
@@ -468,6 +467,7 @@ _One line per system: what it does, where it lives, design doc._
 - Run server: `cargo run -p server -- --port 0 [--db <path>] [--content <dir>] [--exit-on-stdin-close]` (the flag shuts the server down when stdin closes, which is how a client-spawned child dies with its parent; prints `LISTENING 127.0.0.1:<port>` on stdout; `--content` defaults to `content` and the server will not start if it is broken; `--db` is the SQLite file, default `rustbloom.db` in the working directory, `:memory:` for a throwaway one; `RUST_LOG=debug` shows per-tick timing on stderr)
 - Check content (CI too): `cargo run -p content-check`; after adding content `-- --write`; renaming or removing a key: `-- --rename <old> <new>`, `-- --retire <key>` (`docs/design/content.md`).
 - Export maps (CI checks maps and models with `-- --check`; build `client-ext` first): `... --headless --path client -s res://addons/map_export/cli.gd`, or Project > Tools > Export maps in the editor; exporter tests: `... -s res://addons/map_export/export_test.gd`.
+- After adding third-party textures: `... --headless --path client -s res://tools/stylize_textures.gd` (shrinks and flattens them into our look).
 - Icon render: not implemented yet.
 
 ## 14. Open questions for the user

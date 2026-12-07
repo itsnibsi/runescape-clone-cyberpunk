@@ -32,6 +32,7 @@ var rig: Node3D
 var run_enabled := false
 var views: Dictionary = {}  # entity id -> EntityView
 var map: Node3D
+var _backdrop: MeshInstance3D
 var destination := Vector2i.ZERO
 var has_destination := false
 
@@ -45,6 +46,7 @@ var _status_timer := 0.0
 func _ready() -> void:
 	_build_environment()
 	_build_map()
+	_build_backdrop()
 	_build_markers()
 	_build_ui()
 	rig = CameraRig.new()
@@ -93,6 +95,7 @@ func _process(delta: float) -> void:
 	if views.has(own):
 		rig.follow(views[own].position, delta)
 		map.show_around(TileSpace.to_tile(views[own].position))
+		_backdrop.position = Vector3(views[own].position.x, -0.05, views[own].position.z)
 	_update_hover()
 	_update_flag(own)
 	_status_timer += delta
@@ -190,31 +193,57 @@ func _server_path() -> String:
 	var binary := "server.exe" if OS.get_name() == "Windows" else "server"
 	return ProjectSettings.globalize_path("res://").path_join("../target/debug").path_join(binary).simplify_path()
 
+## Late evening: the sun nearly down and orange, cool blue shadows, lamps doing real work, haze to the horizon.
 func _build_environment() -> void:
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.46, 0.50, 0.53)  # overcast
-	sky_material.sky_horizon_color = Color(0.70, 0.68, 0.62)
-	sky_material.ground_horizon_color = Color(0.70, 0.68, 0.62)
-	sky_material.ground_bottom_color = Color(0.30, 0.30, 0.29)
+	sky_material.sky_top_color = Color(0.07, 0.09, 0.17)
+	sky_material.sky_horizon_color = Color(0.50, 0.33, 0.28)
+	sky_material.sky_curve = 0.09
+	sky_material.ground_horizon_color = Color(0.20, 0.14, 0.14)
+	sky_material.ground_bottom_color = Color(0.04, 0.04, 0.05)
 	var sky := Sky.new()
 	sky.sky_material = sky_material
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.40, 0.50, 0.70)
+	env.ambient_light_energy = 0.8
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ssao_enabled = true
+	env.ssao_radius = 0.8
+	env.ssao_intensity = 2.2
+	env.glow_enabled = true
+	env.glow_intensity = 0.7
+	env.glow_hdr_threshold = 1.0
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.68, 0.66, 0.60)
-	env.fog_density = 0.004
+	env.fog_light_color = Color(0.22, 0.17, 0.19)
+	env.fog_density = 0.014
+	env.fog_sky_affect = 0.25
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-55.0, -35.0, 0.0)
-	sun.light_color = Color(1.0, 0.93, 0.82)
-	sun.light_energy = 1.1
+	sun.rotation_degrees = Vector3(-17.0, -58.0, 0.0)
+	sun.light_color = Color(1.0, 0.72, 0.52)
+	sun.light_energy = 0.8
 	sun.shadow_enabled = true
+	sun.shadow_blur = 1.2
+	sun.directional_shadow_max_distance = 60.0
 	add_child(sun)
+
+## Dim land under and beyond the map, so its edge never floats in the sky. Cosmetic: it cannot be walked on.
+func _build_backdrop() -> void:
+	_backdrop = MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(600.0, 600.0)
+	_backdrop.mesh = plane
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.10, 0.10, 0.07)
+	material.roughness = 1.0
+	_backdrop.material_override = material
+	_backdrop.position.y = -0.05
+	add_child(_backdrop)
 
 func _build_map() -> void:
 	map = MapView.new()

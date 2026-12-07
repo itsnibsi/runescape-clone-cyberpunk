@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/Barrel_01/Barrel_01_1k.gltf" id="m"]
+
+[node name="OilDrum" type="Node3D"]
+
+[node name="Drum" parent="." instance=ExtResource("m")]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 0, 0, 0)

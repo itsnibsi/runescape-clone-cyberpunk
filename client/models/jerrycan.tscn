@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/metal_jerrycan_green/metal_jerrycan_green_1k.gltf" id="m"]
+
+[node name="Jerrycan" type="Node3D"]
+
+[node name="Can" parent="." instance=ExtResource("m")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 0.1, 0, 0.05)

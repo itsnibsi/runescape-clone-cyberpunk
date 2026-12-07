@@ -1,15 +1,44 @@
 ## Ground surfaces: the letter used in map files, and how each looks.
 
+const TEXTURES := "res://assets/third_party/ambientcg/"
+## Metres covered by one repeat of a ground texture.
+const REPEAT := 3.0
+
+## `color` is the fallback when the texture is missing; `tint` pulls the photographs towards one palette.
 const ALL := {
-	"dirt": {"letter": "d", "color": Color(0.35, 0.28, 0.21)},
-	"gravel": {"letter": "g", "color": Color(0.40, 0.39, 0.36)},
-	"concrete": {"letter": "c", "color": Color(0.52, 0.51, 0.48)},
-	"grass": {"letter": "m", "color": Color(0.30, 0.36, 0.20)},
-	"water": {"letter": "w", "color": Color(0.19, 0.27, 0.27)},
+	"dirt": {"letter": "d", "color": Color(0.35, 0.28, 0.21), "texture": "Ground103", "tint": Color(0.66, 0.70, 0.70)},
+	"gravel": {"letter": "g", "color": Color(0.40, 0.39, 0.36), "texture": "Gravel022", "tint": Color(0.70, 0.73, 0.74)},
+	"concrete": {"letter": "c", "color": Color(0.52, 0.51, 0.48), "texture": "Concrete034", "tint": Color(0.82, 0.81, 0.78)},
+	"grass": {"letter": "m", "color": Color(0.30, 0.36, 0.20), "texture": "Ground037", "tint": Color(0.80, 0.84, 0.66)},
+	"water": {"letter": "w", "color": Color(0.09, 0.13, 0.12), "texture": "", "tint": Color.WHITE},
 }
 
+## A texture of a surface (`color`, `normalgl` or `roughness`), or null if there is none.
+static func texture(surface: String, kind: String) -> Texture2D:
+	var folder: String = ALL.get(surface, {}).get("texture", "")
+	var path := "%s%s/%s.jpg" % [TEXTURES, folder, kind]
+	if folder.is_empty() or not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
+
+## One surface on its own, textured in world space so neighbouring rectangles line up.
 static func material(surface: String) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = ALL[surface].color if ALL.has(surface) else Color.MAGENTA
-	m.roughness = 0.15 if surface == "water" else 1.0
+	var info: Dictionary = ALL.get(surface, {})
+	var albedo := texture(surface, "color")
+	if albedo == null:
+		m.albedo_color = info.get("color", Color.MAGENTA)
+	else:
+		m.albedo_texture = albedo
+		m.albedo_color = info.tint
+		m.normal_enabled = true
+		m.normal_texture = texture(surface, "normalgl")
+		m.roughness_texture = texture(surface, "roughness")
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+		m.uv1_scale = Vector3.ONE / REPEAT
+	m.roughness = 1.0
+	if surface == "water":
+		m.roughness = 0.08
+		m.metallic = 0.2
 	return m

@@ -34,6 +34,13 @@ func run(args: PackedStringArray) -> void:
 	while Time.get_ticks_msec() < until:
 		peer.poll_events()
 		await get_tree().process_frame
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	for i in 30:
+		await get_tree().process_frame
+	var started := Time.get_ticks_usec()
+	for i in 200:
+		await get_tree().process_frame
+	print("FRAME:%.2f ms average" % ((Time.get_ticks_usec() - started) / 200000.0))
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	print("SHOT:", out_path, " ", image.save_png(out_path), " ", image.get_size())

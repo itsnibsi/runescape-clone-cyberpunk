@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.17, 0.15, 0.13, 1)
+metallic = 0.7
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+albedo_color = Color(1, 0.62, 0.22, 1)
+emission_enabled = true
+emission = Color(1, 0.52, 0.12, 1)
+emission_energy_multiplier = 5.0
+
+[sub_resource type="CylinderMesh" id="pole"]
+top_radius = 0.045
+bottom_radius = 0.07
+height = 3.0
+radial_segments = 8
+material = SubResource("iron")
+
+[sub_resource type="BoxMesh" id="arm"]
+size = Vector3(0.06, 0.06, 0.5)
+material = SubResource("iron")
+
+[sub_resource type="BoxMesh" id="hood"]
+size = Vector3(0.34, 0.14, 0.3)
+material = SubResource("iron")
+
+[sub_resource type="BoxMesh" id="lens"]
+size = Vector3(0.26, 0.04, 0.22)
+material = SubResource("glow")
+
+[node name="YardLamp" type="Node3D"]
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("pole")
+
+[node name="Arm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.97, 0.24)
+mesh = SubResource("arm")
+
+[node name="Hood" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.92, 0.5)
+mesh = SubResource("hood")
+
+[node name="Lens" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.83, 0.5)
+mesh = SubResource("lens")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 0.55)
+light_color = Color(1, 0.58, 0.2, 1)
+light_energy = 5.5
+omni_range = 10.0

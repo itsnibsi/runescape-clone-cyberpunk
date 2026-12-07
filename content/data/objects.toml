@@ -22,3 +22,62 @@ name = "Shed wall"
 examine = "Corrugated tin, patched with other corrugated tin."
 shape = "wall"
 blocks_projectiles = true
+
+[object.oil_drum]
+model = "oil_drum.tscn"
+category = "clutter"
+blocks_projectiles = true
+
+[object.rusty_drum]
+model = "rusty_drum.tscn"
+category = "clutter"
+blocks_projectiles = true
+
+[object.tyre_stack]
+model = "tyre_stack.tscn"
+category = "clutter"
+
+[object.crate]
+model = "crate.tscn"
+category = "clutter"
+
+[object.jerrycan]
+model = "jerrycan.tscn"
+category = "clutter"
+blocks_walk = false
+
+[object.covered_car]
+model = "covered_car.tscn"
+category = "vehicles"
+width = 2
+length = 4
+blocks_projectiles = true
+
+[object.yard_lamp]
+model = "yard_lamp.tscn"
+category = "lights"
+
+[object.grass_tuft]
+model = "grass_tuft.tscn"
+category = "plants"
+blocks_walk = false
+
+[object.pine]
+model = "pine.tscn"
+category = "plants"
+blocks_projectiles = true
+
+[object.pine_small]
+model = "pine_small.tscn"
+category = "plants"
+blocks_projectiles = true
+
+[object.broadleaf]
+model = "broadleaf.tscn"
+category = "plants"
+blocks_projectiles = true
+
+[object.dead_tree]
+model = "dead_tree.tscn"
+category = "plants"
+blocks_projectiles = true

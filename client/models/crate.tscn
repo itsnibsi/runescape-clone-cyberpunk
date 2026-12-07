@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/wooden_crate_02/wooden_crate_02_1k.gltf" id="m"]
+
+[node name="Crate" type="Node3D"]
+
+[node name="Crate" parent="." instance=ExtResource("m")]
+transform = Transform3D(0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, 0.9903, 0, 0, 0)

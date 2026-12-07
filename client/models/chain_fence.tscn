@@ -1,42 +1,40 @@
 [gd_scene format=3]
 
+[ext_resource type="Shader" path="res://models/chain_link.gdshader" id="shader"]
 
-[sub_resource type="StandardMaterial3D" id="post"]
-albedo_color = Color(0.33, 0.3, 0.27, 1)
-roughness = 0.9
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.24, 0.19, 0.15, 1)
+metallic = 0.6
+roughness = 0.7
 
-[sub_resource type="StandardMaterial3D" id="mesh"]
-transparency = 1
-albedo_color = Color(0.55, 0.57, 0.55, 0.35)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="wire"]
+shader = ExtResource("shader")
 
-[sub_resource type="BoxMesh" id="post"]
-size = Vector3(0.08, 1.5, 0.08)
+[sub_resource type="CylinderMesh" id="post"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 1.55
+radial_segments = 6
+material = SubResource("iron")
 
 [sub_resource type="BoxMesh" id="rail"]
-size = Vector3(1.0, 0.06, 0.05)
+size = Vector3(1.0, 0.04, 0.04)
+material = SubResource("iron")
 
-[sub_resource type="BoxMesh" id="link"]
-size = Vector3(1.0, 1.2, 0.02)
+[sub_resource type="QuadMesh" id="panel"]
+size = Vector2(1.0, 1.3)
+material = SubResource("wire")
 
 [node name="ChainFence" type="Node3D"]
 
-[node name="PostWest" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46, 0.75, -0.5)
+[node name="Post" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.48, 0.775, -0.5)
 mesh = SubResource("post")
-surface_material_override/0 = SubResource("post")
-
-[node name="PostEast" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 0.75, -0.5)
-mesh = SubResource("post")
-surface_material_override/0 = SubResource("post")
 
 [node name="Rail" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.42, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -0.5)
 mesh = SubResource("rail")
-surface_material_override/0 = SubResource("post")
 
-[node name="Links" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -0.5)
-mesh = SubResource("link")
-surface_material_override/0 = SubResource("mesh")
+[node name="Wire" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, -0.5)
+mesh = SubResource("panel")

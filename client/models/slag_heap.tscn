@@ -1,61 +1,100 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/CorrugatedSteel005/color.jpg" id="CorrugatedSteel005c"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/CorrugatedSteel005/normalgl.jpg" id="CorrugatedSteel005n"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/Ground103/color.jpg" id="Ground103c"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/Ground103/normalgl.jpg" id="Ground103n"]
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/old_tyre/old_tyre_1k.gltf" id="tyre"]
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/barrel_03/barrel_03_1k.gltf" id="drum"]
 
-[sub_resource type="StandardMaterial3D" id="slag"]
-albedo_color = Color(0.2, 0.18, 0.17, 1)
-roughness = 0.9
+[sub_resource type="StandardMaterial3D" id="scrap"]
+albedo_color = Color(0.50, 0.34, 0.24, 1)
+albedo_texture = ExtResource("CorrugatedSteel005c")
+normal_enabled = true
+normal_texture = ExtResource("CorrugatedSteel005n")
+roughness = 0.75
+metallic = 0.35
+uv1_triplanar = true
+uv1_scale = Vector3(1.6, 1.6, 1.6)
 
-[sub_resource type="StandardMaterial3D" id="rust"]
-albedo_color = Color(0.55, 0.28, 0.13, 1)
-roughness = 0.9
+[sub_resource type="StandardMaterial3D" id="soil"]
+albedo_color = Color(0.36, 0.31, 0.27, 1)
+albedo_texture = ExtResource("Ground103c")
+normal_enabled = true
+normal_texture = ExtResource("Ground103n")
+roughness = 0.75
+metallic = 0.35
+uv1_triplanar = true
+uv1_scale = Vector3(0.8, 0.8, 0.8)
 
-[sub_resource type="StandardMaterial3D" id="steel"]
-albedo_color = Color(0.42, 0.43, 0.44, 1)
-roughness = 0.9
-
-[sub_resource type="CylinderMesh" id="big"]
-top_radius = 0.12
-bottom_radius = 0.98
-height = 1.25
+[sub_resource type="SphereMesh" id="mound"]
+radius = 0.92
+height = 0.75
 radial_segments = 9
-rings = 1
+rings = 3
+is_hemisphere = true
+material = SubResource("soil")
 
-[sub_resource type="CylinderMesh" id="small"]
-top_radius = 0.06
-bottom_radius = 0.55
-height = 0.7
-radial_segments = 9
-rings = 1
+[sub_resource type="SphereMesh" id="lump"]
+radius = 0.46
+height = 0.42
+radial_segments = 7
+rings = 2
+is_hemisphere = true
+material = SubResource("soil")
 
-[sub_resource type="BoxMesh" id="plate"]
-size = Vector3(0.55, 0.08, 0.4)
+[sub_resource type="BoxMesh" id="sheet"]
+size = Vector3(0.6, 0.04, 0.45)
+material = SubResource("scrap")
 
 [sub_resource type="BoxMesh" id="beam"]
-size = Vector3(0.12, 0.12, 0.9)
+size = Vector3(0.09, 0.09, 0.85)
+material = SubResource("scrap")
 
 [node name="SlagHeap" type="Node3D"]
 
 [node name="Mound" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.62, -0.5)
-mesh = SubResource("big")
-surface_material_override/0 = SubResource("slag")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -0.5)
+mesh = SubResource("mound")
 
 [node name="Shoulder" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.35, -0.05)
-mesh = SubResource("small")
-surface_material_override/0 = SubResource("rust")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0, -0.15)
+mesh = SubResource("lump")
 
 [node name="Spill" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.3, -0.95)
-mesh = SubResource("small")
-surface_material_override/0 = SubResource("slag")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0, -0.95)
+mesh = SubResource("lump")
 
-[node name="Plate" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.75, -0.2)
-mesh = SubResource("plate")
-surface_material_override/0 = SubResource("steel")
+[node name="Scrap0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9397, 0.1962, 0.2802, 0, 0.8192, -0.5736, -0.342, 0.539, 0.7698, 0.2, 0.72, -0.35)
+mesh = SubResource("sheet")
 
-[node name="Beam" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.95, -0.7)
+[node name="Scrap1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2588, -0.7399, 0.6209, 0, 0.6428, 0.766, -0.9659, -0.1983, 0.1664, 0.8, 0.62, -0.8)
+mesh = SubResource("sheet")
+
+[node name="Scrap2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.766, 0.1664, 0.6209, 0, 0.9659, -0.2588, -0.6428, -0.1983, -0.7399, 0.55, 0.95, -0.55)
+mesh = SubResource("sheet")
+
+[node name="Scrap3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866, 0.4096, 0.2868, 0, 0.5736, -0.8192, -0.5, 0.7094, 0.4967, 0.6, 0.8, -0.3)
 mesh = SubResource("beam")
-surface_material_override/0 = SubResource("rust")
+
+[node name="Scrap4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.342, -0.539, 0.7698, 0, 0.8192, 0.5736, -0.9397, 0.1962, -0.2802, 0.2, 0.55, -0.85)
+mesh = SubResource("beam")
+
+[node name="Scrap5" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.342, -0.883, -0.3214, 0, 0.342, -0.9397, 0.9397, -0.3214, -0.117, 1.0, 0.3, -0.35)
+mesh = SubResource("sheet")
+
+[node name="Scrap6" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.9397, -0.0594, -0.3368, 0, 0.9848, -0.1736, 0.342, -0.1632, -0.9254, 0.9, 0.5, -0.6)
+mesh = SubResource("beam")
+
+[node name="Tyre" parent="." instance=ExtResource("tyre")]
+transform = Transform3D(0.866, 0.4096, 0.2868, 0, 0.5736, -0.8192, -0.5, 0.7094, 0.4967, 0.15, 0.45, -0.1)
+
+[node name="Drum" parent="." instance=ExtResource("drum")]
+transform = Transform3D(-0.766, 0.6209, 0.1664, 0, 0.2588, -0.9659, -0.6428, -0.7399, -0.1983, 0.7, 0.45, -0.65)

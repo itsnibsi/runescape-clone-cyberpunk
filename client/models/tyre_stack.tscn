@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/old_tyre/old_tyre_1k.gltf" id="m"]
+
+[node name="TyreStack" type="Node3D"]
+
+[node name="Bottom" parent="." instance=ExtResource("m")]
+transform = Transform3D(1.0, 0.0, 0.0, 0, 0.0, -1.0, -0.0, 1.0, 0.0, 0.02, 0.08, 0)
+
+[node name="Middle" parent="." instance=ExtResource("m")]
+transform = Transform3D(0.766, 0.6428, 0.0, 0, 0.0, -1.0, -0.6428, 0.766, 0.0, -0.04, 0.24, 0.03)
+
+[node name="Top" parent="." instance=ExtResource("m")]
+transform = Transform3D(-0.342, 0.9397, 0.0, 0, 0.0, -1.0, -0.9397, -0.342, -0.0, 0.05, 0.4, -0.02)
+
+[node name="Leaning" parent="." instance=ExtResource("m")]
+transform = Transform3D(0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, 0.2588, 0.4, 0.3, 0.15)

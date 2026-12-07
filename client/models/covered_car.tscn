@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/polyhaven/covered_car/covered_car_1k.gltf" id="m"]
+
+[node name="CoveredCar" type="Node3D"]
+
+[node name="Car" parent="." instance=ExtResource("m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0, -1.5)

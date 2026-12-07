@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://models/grass_tuft.gd" id="1"]
+
+[node name="GrassTuft" type="MeshInstance3D"]
+script = ExtResource("1")

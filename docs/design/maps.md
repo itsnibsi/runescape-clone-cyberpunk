@@ -37,7 +37,12 @@ The CI smoke tests walk 3 tiles east and then 3 north from the player start, so 
 3. `cargo run -p content-check -- --write`, then **Reload catalogue** in the dock.
 
 `cli.gd -- --check` fails on a missing model, or one reaching more than a quarter tile past its footprint. In the game a
-missing model shows as a magenta box.
+missing model shows as a magenta box. Models that build their meshes in a script (trees, grass tufts) are not
+bounds-checked: their canopies overhang on purpose.
+
+## Look
+Stylised rather than realistic: modest shapes, small flattened textures (`client/tools/stylize_textures.gd`, run after
+adding third-party art), late-evening light.
 
 ## Rules
 - Quarter turns only, counter-clockwise, about the anchor. A wall goes north, west, south, east.
