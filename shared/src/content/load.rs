@@ -159,6 +159,7 @@ impl Loader {
                 check_text(&def.name, &def.examine)?;
                 check_options(&def.options)?;
                 check_size("size", def.size)?;
+                check_model(&def.model)?;
                 self.defs.npcs.insert(key, def);
             }
             Kind::Object => {

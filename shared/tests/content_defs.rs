@@ -35,11 +35,12 @@ fn assert_one_error(text: &str, key: &str, needle: &str) {
 }
 
 const NAMED: &str = "name = \"N\"\nexamine = \"E\"\n";
+const NPC: &str = "name = \"N\"\nexamine = \"E\"\nmodel = \"n.tscn\"\n";
 
 #[test]
 fn each_kind_parses_with_its_defaults() {
     let text = format!(
-        "[item.a]\n{NAMED}\n[npc.b]\n{NAMED}\n[object.c]\n{NAMED}model = \"c.tscn\"\n\
+        "[item.a]\n{NAMED}\n[npc.b]\n{NPC}\n[object.c]\n{NAMED}model = \"c.tscn\"\n\
          [var.d]\ntype = \"int\"\n[var.e]\ntype = \"bool\"\n[varbit.f]\nvar = \"var.d\"\nlsb = 0\nmsb = 3\n"
     );
     let defs = load(&[("a.toml", &text)]).unwrap();
@@ -82,7 +83,7 @@ fn stated_values_are_read() {
 #[test]
 fn files_in_subfolders_are_read_and_other_files_ignored() {
     let defs = load(&[
-        ("junction/people.toml", &format!("[npc.b]\n{NAMED}")),
+        ("junction/people.toml", &format!("[npc.b]\n{NPC}")),
         ("a.toml", &format!("\u{feff}[item.a]\n{NAMED}")),
         ("notes.txt", "not toml ["),
     ])
@@ -130,7 +131,7 @@ fn field_rules_are_enforced() {
         "item.a",
         "examine",
     );
-    assert_one_error(&format!("[npc.a]\n{NAMED}size = 0\n"), "npc.a", "size");
+    assert_one_error(&format!("[npc.a]\n{NPC}size = 0\n"), "npc.a", "size");
     assert_one_error(
         &format!("[object.a]\n{NAMED}model = \"a.tscn\"\nwidth = 0\n"),
         "object.a",
@@ -147,7 +148,7 @@ fn field_rules_are_enforced() {
         "empty",
     );
     assert_one_error(
-        &format!("[npc.a]\n{NAMED}options = [\"Talk\", \"Talk\"]\n"),
+        &format!("[npc.a]\n{NPC}options = [\"Talk\", \"Talk\"]\n"),
         "npc.a",
         "twice",
     );

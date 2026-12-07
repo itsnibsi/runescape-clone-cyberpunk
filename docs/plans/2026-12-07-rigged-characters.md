@@ -1,6 +1,6 @@
 # Step 8b: rigged characters
 
-Status: waiting for approval.
+Status: built 2026-12-07, awaiting your try-out.
 
 ## Goal
 Players and NPCs are animated people who stand, walk and run, replacing the silhouette figures.
@@ -42,3 +42,8 @@ Customisation, equipment on the body, action animations (talking, salvaging, com
 
 ## Open questions
 None.
+
+## Outcome
+- Frame time 4.2 ms at 1280x720 with three people in view.
+- Beyond the plan: the hover highlight was softened (it washed the characters flat yellow), and only the jacket is
+  repainted, not the backpack, which shares its materials.

@@ -1,5 +1,6 @@
 //! Every file under `client/assets/third_party/` must be listed in its `THIRD_PARTY.md` (CLAUDE.md §8).
 
+use shared::content::Defs;
 use std::fs;
 use std::path::Path;
 
@@ -39,6 +40,20 @@ pub fn problems(content_root: &Path) -> Vec<String> {
         .filter(|entry| !files.iter().any(|file| covers(entry, file)))
         .map(|entry| format!("{LIST}: {entry}: listed but missing"));
     unlisted.chain(missing).collect()
+}
+
+/// NPCs whose model is not in `client/models/` of the repository holding `content_root`. Object models are checked by
+/// the map exporter, which also measures them.
+pub fn missing_models(content_root: &Path, defs: &Defs) -> Vec<String> {
+    let dir = content_root.join("../client/models");
+    if !dir.is_dir() {
+        return Vec::new();
+    }
+    defs.npcs
+        .iter()
+        .filter(|(_, npc)| !dir.join(&npc.model).is_file())
+        .map(|(key, npc)| format!("{key}: client/models/{} does not exist", npc.model))
+        .collect()
 }
 
 /// Relative paths with `/`, leaving out the listing and the files Godot writes beside imports.

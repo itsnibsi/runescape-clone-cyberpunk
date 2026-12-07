@@ -7,7 +7,7 @@
 //! Positions are tile indices; the renderer adds 0.5 to centre on the tile.
 
 use crate::content_library::map_fingerprint;
-use crate::session::entities::EntityTable;
+use crate::session::entities::{EntityTable, Motion};
 use crate::session::launcher::LocalServer;
 use crate::session::{ClientEvent, ConnectOptions, DisconnectCause, Session};
 use godot::prelude::*;
@@ -285,6 +285,19 @@ impl GameConnection {
             .ok()
             .and_then(|id| self.table.position_at(id, Instant::now()))
             .map_or(Vector2::ZERO, |(x, y)| Vector2::new(x, y))
+    }
+
+    /// What entity `id` is visibly doing: 0 standing, 1 walking, 2 running.
+    #[func]
+    fn entity_motion(&self, id: i64) -> i64 {
+        let motion = u32::try_from(id)
+            .ok()
+            .map(|id| self.table.motion_at(id, Instant::now()));
+        match motion {
+            Some(Motion::Walking) => 1,
+            Some(Motion::Running) => 2,
+            _ => 0,
+        }
     }
 
     #[func]

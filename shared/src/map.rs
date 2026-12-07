@@ -414,6 +414,7 @@ blocks_walk = false
 [npc.mara]
 name = "Mara"
 examine = "x"
+model = "mara.tscn"
 "#;
 
     /// A square file: 64x64 with dirt on `ground` (world tiles), plus `extra`.
@@ -699,6 +700,35 @@ examine = "x"
         assert_eq!((map.npcs[0].x, map.npcs[0].y), (12, 22));
         let renamed = OBJECTS.replace("name = \"Mara\"", "name = \"Marra\"");
         assert_ne!(map.fingerprint, print(&renamed).fingerprint);
+    }
+
+    #[test]
+    fn npc_definitions_need_a_model() {
+        for (fields, want) in [
+            ("", "missing field `model`"),
+            (
+                "model = \"../a.tscn\"
+",
+                "model must be",
+            ),
+            (
+                "model = \"a.png\"
+",
+                "model must be",
+            ),
+        ] {
+            let dir = TempDir::new().unwrap();
+            fs::create_dir_all(dir.path().join("data")).unwrap();
+            let text = format!(
+                "[npc.n]
+name = \"N\"
+examine = \"E\"
+{fields}"
+            );
+            fs::write(dir.path().join("data/o.toml"), text).unwrap();
+            let got = load_defs(dir.path()).expect_err(want);
+            assert!(got[0].to_string().contains(want), "{want}: {got:?}");
+        }
     }
 
     #[test]

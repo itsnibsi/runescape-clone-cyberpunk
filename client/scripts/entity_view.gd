@@ -1,21 +1,27 @@
 extends Node3D
-## Any person in the world: the simple figure with a billboard name tag. The player's coat is rust orange, other
-## players' moss green and NPCs' a faded work yellow (CLAUDE.md palette).
+## Any person in the world: an animated character with a billboard name tag. The player's jacket is rust orange and
+## other players' moss green (CLAUDE.md palette); NPCs wear what their model wears.
 
 const TileSpace := preload("res://scripts/tile_space.gd")
-const Figure := preload("res://scripts/figure.gd")
-const SELF_COLOR := Color(0.78, 0.42, 0.16)
-const OTHER_COLOR := Color(0.42, 0.55, 0.30)
-const NPC_COLOR := Color(0.70, 0.56, 0.20)
+const Character := preload("res://scripts/character.gd")
+const PLAYER_MODEL := "characters/traveller.tscn"
+const SELF_COLOR := Color(0.66, 0.32, 0.12)
+const OTHER_COLOR := Color(0.36, 0.45, 0.22)
 const TURN_SPEED := 12.0
 
 var entity_id := 0
 
 var _facing := 0.0
+var _character: Node3D
 
-func setup(id: int, mine: bool, display_name: String = "", npc := false) -> void:
+## `model` is an NPC's model under `client/models/`; empty for a player.
+func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	entity_id = id
-	add_child(Figure.build(SELF_COLOR if mine else (NPC_COLOR if npc else OTHER_COLOR)))
+	_character = Character.new()
+	add_child(_character)
+	var coat: Variant = (SELF_COLOR if mine else OTHER_COLOR) if model.is_empty() else null
+	if not _character.setup(PLAYER_MODEL if model.is_empty() else model, coat):
+		push_warning("no usable character model for entity %d" % id)
 	var tag := Label3D.new()
 	tag.text = "You" if mine else (display_name if not display_name.is_empty() else "Player %d" % id)
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -23,12 +29,12 @@ func setup(id: int, mine: bool, display_name: String = "", npc := false) -> void
 	tag.fixed_size = true
 	tag.pixel_size = 0.0009
 	tag.outline_size = 8
-	tag.position.y = Figure.HEIGHT + 0.35
+	tag.position.y = Character.HEIGHT + 0.3
 	add_child(tag)
 
 ## The box a click has to hit.
 func bounds() -> AABB:
-	return AABB(position - Vector3(0.35, 0.0, 0.35), Vector3(0.7, Figure.HEIGHT, 0.7))
+	return AABB(position - Vector3(0.35, 0.0, 0.35), Vector3(0.7, Character.HEIGHT, 0.7))
 
 ## Turn (over the next frames) towards a world position.
 func face(point: Vector3) -> void:
@@ -47,3 +53,10 @@ func place(tile: Vector2, delta: float) -> void:
 		face(target)
 	rotation.y = lerp_angle(rotation.y, _facing, minf(1.0, TURN_SPEED * delta))
 	position = target
+
+## Animate: 0 standing, 1 walking, 2 running.
+func set_motion(motion: int) -> void:
+	_character.play(motion)
+
+func clip() -> String:
+	return _character.clip()

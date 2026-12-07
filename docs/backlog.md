@@ -26,3 +26,5 @@
 - Rendering performance: 1080p is at the 60 fps limit on a GTX 1070. Batch repeated models (trees, tufts, fence), cull
   distant lamp lights, and measure a release build before the town is built.
 - Look: drifting dust or smoke, a scrap heap that reads as scrap, a sky with clouds, real character models.
+- Character customisation: choosing a body, clothes and colours at creation and later.
+- Action animations (talk, salvage, combat) using the clips the character pack already has.

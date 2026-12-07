@@ -15,3 +15,5 @@ Everything under this folder. `content-check` fails on an unlisted file. All are
 | `polyhaven/metal_jerrycan_green/` | https://polyhaven.com/a/metal_jerrycan_green | Ulan Cabanilla | CC0 | 1K glTF; textures shrunk to 256 px and flattened with `client/tools/stylize_textures.gd` |
 | `polyhaven/old_tyre/` | https://polyhaven.com/a/old_tyre | MP | CC0 | 1K glTF; textures shrunk to 256 px and flattened with `client/tools/stylize_textures.gd` |
 | `polyhaven/wooden_crate_02/` | https://polyhaven.com/a/wooden_crate_02 | James Ray Cock, Jurita Burger | CC0 | 1K glTF; textures shrunk to 256 px and flattened with `client/tools/stylize_textures.gd` |
+| `quaternius/modular_men/` | https://quaternius.com/packs/ultimatemodularcharacters.html | Quaternius | CC0 | `Individual Characters/glTF/Adventurer.gltf` renamed `adventurer.gltf`, and the licence file; repainted at run time by `client/scripts/character.gd` |
+| `quaternius/modular_women/` | https://quaternius.com/packs/ultimatemodularwomen.html | Quaternius | CC0 | `Individual Characters/glTF/Worker.gltf` renamed `worker.gltf`, and the licence file; repainted at run time by `client/scripts/character.gd` |

@@ -2,3 +2,4 @@
 name = "Mara"
 examine = "Counting something, and not pleased with the total."
 options = ["Talk to"]
+model = "characters/worker.tscn"

@@ -17,9 +17,21 @@ use std::time::{Duration, Instant};
 /// Most animation time an entity may have queued; more fast-forwards to the newest steps.
 pub const MAX_BACKLOG: Duration = Duration::from_millis(2 * TICKS_PER_BEAT * TICK_MS);
 
+/// How long after a step ends it still counts as moving, so a slightly late next one does not read as a stop.
+const MOTION_GRACE: Duration = Duration::from_millis(TICK_MS);
+
+/// What an entity is visibly doing, for choosing its animation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Motion {
+    Standing,
+    Walking,
+    Running,
+}
+
 struct Seg {
     to: (f32, f32),
     dur: Duration,
+    run: bool,
 }
 
 struct Entity {
@@ -78,7 +90,11 @@ impl Entity {
         }
         let dur = Duration::from_millis(step_ticks(run) * TICK_MS);
         for &s in steps {
-            self.segs.push_back(Seg { to: xy(s), dur });
+            self.segs.push_back(Seg {
+                to: xy(s),
+                dur,
+                run,
+            });
         }
         self.tile = *steps.last().expect("non-empty");
         self.last_tick = tick;
@@ -89,6 +105,28 @@ impl Entity {
                 self.pos = self.segs.pop_front().expect("len > 1").to;
             }
             self.start = now;
+        }
+    }
+
+    fn motion_at(&self, now: Instant) -> Motion {
+        let of = |seg: &Seg| {
+            if seg.run {
+                Motion::Running
+            } else {
+                Motion::Walking
+            }
+        };
+        let mut left = now.saturating_duration_since(self.start);
+        for seg in &self.segs {
+            if left < seg.dur {
+                return of(seg);
+            }
+            left -= seg.dur;
+        }
+        // Past the last step by `left`.
+        match self.segs.back() {
+            Some(seg) if left < MOTION_GRACE => of(seg),
+            _ => Motion::Standing,
         }
     }
 
@@ -171,6 +209,13 @@ impl EntityTable {
         self.entities.get(&id).map(|e| e.position_at(now))
     }
 
+    /// What entity `id` is visibly doing at `now`.
+    pub fn motion_at(&self, id: u32, now: Instant) -> Motion {
+        self.entities
+            .get(&id)
+            .map_or(Motion::Standing, |e| e.motion_at(now))
+    }
+
     /// The entity's last server position.
     pub fn tile_of(&self, id: u32) -> Option<TileCoord> {
         self.entities.get(&id).map(|e| e.tile)
@@ -229,6 +274,49 @@ mod tests {
         moved(&mut table, 2, 1, &[TileCoord::new(33, 32, 0)], true, t0);
         assert_eq!(table.position_at(1, t0 + MS(150)), Some((32.5, 32.0)));
         assert_eq!(table.position_at(1, t0 + MS(300)), Some((33.0, 32.0)));
+    }
+
+    /// A player (id 1) at (32, 32) that has just been told of one step.
+    fn stepped(run: bool, t0: Instant) -> EntityTable {
+        let mut table = EntityTable::new();
+        table.apply(
+            &ClientEvent::Welcome {
+                player_id: 1,
+                tick: 1,
+                position: TileCoord::new(32, 32, 0),
+            },
+            t0,
+        );
+        moved(&mut table, 2, 1, &[TileCoord::new(33, 32, 0)], run, t0);
+        table
+    }
+
+    #[test]
+    fn motion_follows_the_step_being_drawn() {
+        let t0 = Instant::now();
+        let walking = stepped(false, t0);
+        assert_eq!(walking.motion_at(1, t0 + MS(300)), Motion::Walking);
+        assert_eq!(walking.motion_at(1, t0 + MS(900)), Motion::Standing);
+        let running = stepped(true, t0);
+        assert_eq!(running.motion_at(1, t0 + MS(150)), Motion::Running);
+        assert_eq!(running.motion_at(1, t0 + MS(600)), Motion::Standing);
+        assert_eq!(running.motion_at(99, t0), Motion::Standing);
+    }
+
+    #[test]
+    fn a_late_next_step_does_not_flicker_to_standing() {
+        let t0 = Instant::now();
+        let mut table = stepped(false, t0);
+        assert_eq!(table.motion_at(1, t0 + MS(680)), Motion::Walking);
+        moved(
+            &mut table,
+            8,
+            1,
+            &[TileCoord::new(34, 32, 0)],
+            false,
+            t0 + MS(690),
+        );
+        assert_eq!(table.motion_at(1, t0 + MS(700)), Motion::Walking);
     }
 
     fn moved(

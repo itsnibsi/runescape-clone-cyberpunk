@@ -66,6 +66,8 @@ fn yes() -> bool {
 pub struct NpcDef {
     pub name: String,
     pub examine: String,
+    /// Scene or glTF under `client/models/` with the clips `Idle`, `Walk` and `Run`.
+    pub model: String,
     #[serde(default)]
     pub combat_level: Option<u32>,
     /// Footprint edge in tiles.

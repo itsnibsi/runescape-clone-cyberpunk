@@ -96,9 +96,10 @@ fn run(root: &Path, action: Action) -> Result<(), Vec<String>> {
             };
             let content = Content::load(root).map_err(messages)?;
             let map = load_maps(root, &content.defs).map_err(messages)?;
-            let unlisted = assets::problems(root);
-            if !unlisted.is_empty() {
-                return Err(unlisted);
+            let mut problems = assets::problems(root);
+            problems.extend(assets::missing_models(root, &content.defs));
+            if !problems.is_empty() {
+                return Err(problems);
             }
             let counts: Vec<String> = Kind::ALL
                 .iter()

@@ -20,6 +20,7 @@ fn defs(items: &[&str], npcs: &[&str]) -> Defs {
         let def = NpcDef {
             name: "N".into(),
             examine: "E".into(),
+            model: "n.tscn".into(),
             combat_level: None,
             size: 1,
             options: Vec::new(),

@@ -1,5 +1,5 @@
 extends Node3D
-## Dev world view: the world built from map data, an orbit camera, one figure per entity the server tells us about,
+## Dev world view: the world built from map data, an orbit camera, one person per entity the server tells us about,
 ## and the point-and-click layer (hover, left click, right-click menu).
 ##
 ## The client draws what `content/maps/` says and the server walks on the same files. All gameplay state comes from the
@@ -156,6 +156,7 @@ func _process(delta: float) -> void:
 		_handle_event(event)
 	for id: int in views:
 		views[id].place(conn.entity_position(id), delta)
+		views[id].set_motion(conn.entity_motion(id))
 	var own: int = conn.own_id()
 	if views.has(own):
 		rig.follow(views[own].position, delta)
@@ -196,14 +197,14 @@ func _add_npc(id: int, content_id: int) -> void:
 	if def.is_empty():
 		push_warning("unknown npc %d" % content_id)
 		return
-	_add_view(id, false, def.name, true)
+	_add_view(id, false, def.name, def.model)
 	npcs[id] = def
 
-func _add_view(id: int, mine: bool, display_name: String = "", npc := false) -> void:
+func _add_view(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	if views.has(id):
 		return
 	var view: Node3D = EntityView.new()
-	view.setup(id, mine, display_name, npc)
+	view.setup(id, mine, display_name, model)
 	add_child(view)
 	view.snap(conn.entity_position(id))
 	views[id] = view
@@ -429,7 +430,7 @@ func _build_ui() -> void:
 	menu = ContextMenu.new()
 	menu.chosen.connect(perform)
 	layer.add_child(menu)
-	_highlight = _unshaded(Color(1.0, 0.72, 0.30, 0.10))
+	_highlight = _unshaded(Color(1.0, 0.72, 0.30, 0.035))
 	_highlight.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 
 	_banner = PanelContainer.new()

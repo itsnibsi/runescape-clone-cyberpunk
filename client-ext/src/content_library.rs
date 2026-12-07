@@ -132,6 +132,7 @@ impl ContentLibrary {
             "examine" => def.examine.as_str(),
             "options" => &strings(&def.options),
             "level" => i64::from(def.combat_level.unwrap_or(0)),
+            "model" => def.model.as_str(),
             "size" => i64::from(def.size),
         }
     }

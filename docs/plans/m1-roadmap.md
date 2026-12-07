@@ -24,13 +24,13 @@ approved before coding (CLAUDE.md §11).
 ## Proposed next, in order
 7c. **Yard look pass** (`2026-12-07-yard-look-pass.md`): free art pipeline, stylised look, evening light.
 
-Next: 8b. The first area and the minimap follow it.
+Next: 7d, the first area; the minimap follows it.
 7d. **The first area.** The hand-built rail-junction town with its short area design doc.
 7e. **Minimap.**
 8. **Interaction layer** (`2026-12-07-interaction-layer.md`, done): right-click menus, examine, hover cursors, Mara,
    walk-then-act, run energy.
-8b. **Rigged characters.** A free (CC0) rigged humanoid with idle, walk and run for players and NPCs, on the shared
-    skeleton (CLAUDE.md §8). Replaces the simple figures.
+8b. **Rigged characters** (`2026-12-07-rigged-characters.md`, done): animated CC0 people with idle, walk and run on a
+    shared skeleton, replacing the simple figures.
 9. **UI framework.** Theme and 9-slice "worn diegetic tech" frames, window manager (movable, resizable, lockable,
    tabbed), layout persistence on the server, chat and game messages.
 10. **Items, inventory, equipment, bank, shop, ground items.** 28 slots, stacking and notes, equipment slots, bank tabs,

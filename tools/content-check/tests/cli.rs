@@ -191,3 +191,32 @@ fn third_party_files_and_their_listing_must_match() {
     let (code, _, err) = run(&root, &[]);
     assert_eq!(code, 0, "{err}");
 }
+
+#[test]
+fn an_npc_model_the_client_does_not_have_is_refused() {
+    let repo = TempDir::new().unwrap();
+    let root = repo.path().join("content");
+    fs::create_dir_all(root.join("data")).unwrap();
+    fs::create_dir_all(root.join("maps")).unwrap();
+    fs::create_dir_all(repo.path().join("client/models/characters")).unwrap();
+    fs::write(root.join("maps/0_0.toml"), map()).unwrap();
+    fs::write(
+        root.join("data/a.toml"),
+        "[npc.b]
+name = \"N\"
+examine = \"E\"
+model = \"characters/b.tscn\"
+",
+    )
+    .unwrap();
+    assert_eq!(run(&root, &["--init"]).0, 0);
+    let (code, _, err) = run(&root, &[]);
+    assert_eq!(code, 1);
+    assert!(
+        err.contains("npc.b") && err.contains("characters/b.tscn"),
+        "{err}"
+    );
+    fs::write(repo.path().join("client/models/characters/b.tscn"), "").unwrap();
+    let (code, _, err) = run(&root, &[]);
+    assert_eq!(code, 0, "{err}");
+}

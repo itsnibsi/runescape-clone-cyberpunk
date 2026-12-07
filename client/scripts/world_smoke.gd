@@ -91,6 +91,8 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 			mara = id
 	if mara < 0 or not world.views.has(mara):
 		return "Mara is not in the world"
+	if not await _until(func() -> bool: return world.views[mara].clip() == "Idle" and world.views[own].clip() == "Idle"):
+		return "standing people play %s and %s" % [world.views[mara].clip(), world.views[own].clip()]
 	world.rig.snap_to(world.views[own].position)
 	await get_tree().process_frame
 	var on_mara: Vector2 = world.rig.camera.unproject_position(world.views[mara].position + Vector3(0.0, 1.0, 0.0))
@@ -157,6 +159,8 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	world.perform({"kind": "walk", "tile": from + Vector2i(-14, 0)})
 	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) != from):
 		return "never set off"
+	if not await _until(func() -> bool: return world.views[own].clip() == "Walk"):
+		return "walking plays %s" % world.views[own].clip()
 	var before: float = world.energy
 	var key := InputEventKey.new()
 	key.keycode = KEY_R
@@ -164,6 +168,14 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	world.get_viewport().push_input(key, true)
 	if not await _until(func() -> bool: return world.energy < before):
 		return "pressing R on the way did not start a run"
+	if not await _until(func() -> bool: return world.views[own].clip() == "Run"):
+		return "running plays %s" % world.views[own].clip()
+	if not await _until(func() -> bool: return world.views[own].clip() == "Idle"):
+		return "after arriving it still plays %s" % world.views[own].clip()
+	# Back to where the rest of the checks expect the player.
+	world.perform({"kind": "walk", "tile": from})
+	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == from):
+		return "never came back"
 	return ""
 
 func _press(world: Node3D, at: Vector2, button: MouseButton) -> void:
