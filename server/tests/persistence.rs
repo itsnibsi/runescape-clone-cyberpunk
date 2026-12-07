@@ -416,7 +416,12 @@ fn autosave_bounds_loss_when_the_process_is_killed() {
 
     fn spawn(db: &Path) -> (Child, SocketAddr) {
         let mut child = Command::new(env!("CARGO_BIN_EXE_server"))
-            .args(["--port", "0", "--autosave-ticks", "3", "--db"])
+            .args(["--port", "0", "--autosave-ticks", "3"])
+            .args([
+                "--content",
+                concat!(env!("CARGO_MANIFEST_DIR"), "/../content"),
+            ])
+            .arg("--db")
             .arg(db)
             .stdout(Stdio::piped())
             .stderr(Stdio::null())

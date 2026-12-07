@@ -18,11 +18,13 @@ pub const DEFAULT_GRACE: Duration = Duration::from_secs(3);
 pub enum LaunchError {
     #[error("server binary not found: {0}")]
     NotFound(PathBuf),
+    #[error("game content not found: {0} has no data folder")]
+    ContentNotFound(PathBuf),
     #[error("could not start the server: {0}")]
     Io(String),
     #[error("the server did not report its address in time")]
     Timeout,
-    #[error("the server exited before it was ready (code {0:?})")]
+    #[error("the server exited before it was ready (code {0:?}); its log says why")]
     ExitedEarly(Option<i32>),
     #[error("unexpected server output: {0}")]
     BadOutput(String),
@@ -45,9 +47,19 @@ pub struct LocalServer {
 
 impl LocalServer {
     /// Start `path --port 0 --exit-on-stdin-close` and wait up to `timeout` for its `LISTENING` line.
-    pub fn start(path: &Path, db: &Path, timeout: Duration) -> Result<LocalServer, LaunchError> {
+    pub fn start(
+        path: &Path,
+        content: &Path,
+        db: &Path,
+        timeout: Duration,
+    ) -> Result<LocalServer, LaunchError> {
+        if !content.join("data").is_dir() {
+            return Err(LaunchError::ContentNotFound(content.to_path_buf()));
+        }
         let mut cmd = Command::new(path);
-        cmd.args(["--port", "0", "--exit-on-stdin-close", "--db"])
+        cmd.args(["--port", "0", "--exit-on-stdin-close", "--content"])
+            .arg(content)
+            .arg("--db")
             .arg(db);
         Self::start_command(cmd, timeout)
     }

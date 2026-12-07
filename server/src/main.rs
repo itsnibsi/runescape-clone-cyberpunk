@@ -2,6 +2,7 @@ use server::cli::{USAGE, parse_args};
 use server::net::{ServerConfig, start_server};
 use server::world::WorldConfig;
 use server::world::demo::demo_map;
+use shared::content::{Content, Kind};
 use shared::{branding::DISPLAY_NAME, constants::TICK_MS};
 use tracing_subscriber::EnvFilter;
 
@@ -22,6 +23,26 @@ async fn main() {
         )
         .init();
     tracing::info!("{DISPLAY_NAME} server starting (tick = {TICK_MS} ms)");
+
+    // Checked before anything listens. The definitions get their first user with the map (M1 step 7).
+    let content = match Content::load(&cli.content) {
+        Ok(content) => content,
+        Err(problems) => {
+            for problem in &problems {
+                tracing::error!("{problem}");
+            }
+            tracing::error!(content = %cli.content.display(), "content is not usable; run content-check");
+            std::process::exit(1);
+        }
+    };
+    let count = |kind| content.defs.keys(kind).count();
+    tracing::info!(
+        items = count(Kind::Item),
+        npcs = count(Kind::Npc),
+        objects = count(Kind::Object),
+        vars = count(Kind::Var),
+        "content loaded"
+    );
 
     let mut world = WorldConfig::default();
     if let Some(n) = cli.autosave_ticks {

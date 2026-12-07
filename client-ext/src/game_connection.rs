@@ -53,18 +53,30 @@ impl INode for GameConnection {
 
 #[godot_api]
 impl GameConnection {
-    /// Start the server binary at `server_path` as a child process (using the SQLite file `db_path`, created if
-    /// missing), connect to it and log in as `name`. Returns `false` and sets `last_error()` on failure; a refused
-    /// login leaves no server process behind.
+    /// Start the server binary at `server_path` as a child process (with the content folder `content_path` and the
+    /// SQLite file `db_path`, created if missing), connect to it and log in as `name`. Returns `false` and sets
+    /// `last_error()` on failure; a refused login leaves no server process behind.
     #[func]
-    fn start_local(&mut self, server_path: GString, db_path: GString, name: GString) -> bool {
+    fn start_local(
+        &mut self,
+        server_path: GString,
+        content_path: GString,
+        db_path: GString,
+        name: GString,
+    ) -> bool {
         if self.session.is_some() || self.server.is_some() {
             godot_warn!("GameConnection.start_local: already started");
             return false;
         }
         let path = server_path.to_string();
+        let content = content_path.to_string();
         let db = db_path.to_string();
-        match LocalServer::start(Path::new(&path), Path::new(&db), SERVER_START_TIMEOUT) {
+        match LocalServer::start(
+            Path::new(&path),
+            Path::new(&content),
+            Path::new(&db),
+            SERVER_START_TIMEOUT,
+        ) {
             Ok(server) => {
                 let addr = server.addr();
                 self.server = Some(server);

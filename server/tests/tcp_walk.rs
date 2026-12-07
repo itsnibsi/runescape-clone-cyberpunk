@@ -404,13 +404,15 @@ async fn shutdown_tells_clients() {
     );
 }
 
+const CONTENT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../content");
+
 #[test]
 fn binary_prints_listening_line_and_accepts_connections() {
     use std::io::{BufRead, BufReader};
     use std::process::{Command, Stdio};
 
     let mut child = Command::new(env!("CARGO_BIN_EXE_server"))
-        .args(["--port", "0", "--db", ":memory:"])
+        .args(["--port", "0", "--db", ":memory:", "--content", CONTENT])
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
@@ -443,6 +445,7 @@ fn spawn_server(args: &[&str], stdin: std::process::Stdio) -> std::process::Chil
 
     let mut child = Command::new(env!("CARGO_BIN_EXE_server"))
         .args(args)
+        .args(["--content", CONTENT])
         .stdin(stdin)
         .stdout(Stdio::piped())
         .stderr(Stdio::null())

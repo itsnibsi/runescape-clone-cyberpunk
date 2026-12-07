@@ -51,7 +51,7 @@ func _ready() -> void:
 	add_child(rig)
 	conn = ClassDB.instantiate("GameConnection")
 	add_child(conn)
-	if not conn.start_local(_server_path(), _db_path(), _player_name()):
+	if not conn.start_local(_server_path(), content_path(), _db_path(), _player_name()):
 		_show_banner(conn.last_error())
 		start_failed.emit.call_deferred(conn.last_error())
 
@@ -173,6 +173,13 @@ func _db_path() -> String:
 	if not from_cmdline.is_empty():
 		return from_cmdline
 	return OS.get_user_data_dir().path_join("rustbloom.db")
+
+## The folder with the game data: `--content=`, else `content/` next to the Godot project.
+static func content_path() -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--content="):
+			return arg.substr("--content=".length())
+	return ProjectSettings.globalize_path("res://").path_join("../content").simplify_path()
 
 func _server_path() -> String:
 	for arg in OS.get_cmdline_user_args():

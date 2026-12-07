@@ -399,11 +399,29 @@ fn launcher_times_out_when_nothing_is_printed() {
 fn launcher_reports_missing_binary() {
     let err = LocalServer::start(
         std::path::Path::new("definitely/not/here/server"),
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content"),
         std::path::Path::new(":memory:"),
         WAIT,
     )
     .err();
     assert!(matches!(err, Some(LaunchError::NotFound(_))), "{err:?}");
+}
+
+#[test]
+fn launcher_names_a_missing_content_folder() {
+    let err = LocalServer::start(
+        std::path::Path::new("definitely/not/here/server"),
+        std::path::Path::new("definitely/not/here/content"),
+        std::path::Path::new(":memory:"),
+        WAIT,
+    )
+    .err();
+    assert!(
+        matches!(err, Some(LaunchError::ContentNotFound(_))),
+        "{err:?}"
+    );
+    let text = err.unwrap().to_string();
+    assert!(text.contains("content"), "{text}");
 }
 
 #[test]

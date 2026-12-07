@@ -1,9 +1,12 @@
-//! Command line: `server [--port <n>] [--db <path>] [--exit-on-stdin-close]`.
+//! Command line: `server [--port <n>] [--db <path>] [--content <dir>] [--exit-on-stdin-close]`.
 
 use std::path::PathBuf;
 
 /// Database file used when `--db` is not given (relative to the working directory).
 pub const DEFAULT_DB: &str = "rustbloom.db";
+
+/// Content directory used when `--content` is not given (relative to the working directory).
+pub const DEFAULT_CONTENT: &str = "content";
 
 /// Parsed command line.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -14,11 +17,14 @@ pub struct Cli {
     pub exit_on_stdin_close: bool,
     /// SQLite file holding accounts and characters; created if missing.
     pub db: PathBuf,
+    /// Directory holding `data/` and `ids.lock`.
+    pub content: PathBuf,
     /// Test hook (hidden from the usage text): override the autosave interval, in ticks.
     pub autosave_ticks: Option<u64>,
 }
 
-pub const USAGE: &str = "usage: server [--port <0-65535>] [--db <path>] [--exit-on-stdin-close]";
+pub const USAGE: &str =
+    "usage: server [--port <0-65535>] [--db <path>] [--content <dir>] [--exit-on-stdin-close]";
 
 /// Parse arguments (without the program name).
 pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String> {
@@ -26,6 +32,7 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String>
         port: 0,
         exit_on_stdin_close: false,
         db: PathBuf::from(DEFAULT_DB),
+        content: PathBuf::from(DEFAULT_CONTENT),
         autosave_ticks: None,
     };
     let mut args = args.into_iter();
@@ -43,6 +50,13 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String>
                     return Err("--db needs a non-empty path".into());
                 }
                 cli.db = PathBuf::from(value);
+            }
+            "--content" => {
+                let value = args.next().ok_or("--content needs a value")?;
+                if value.is_empty() {
+                    return Err("--content needs a non-empty path".into());
+                }
+                cli.content = PathBuf::from(value);
             }
             "--autosave-ticks" => {
                 let value = args.next().ok_or("--autosave-ticks needs a value")?;
@@ -75,6 +89,7 @@ mod tests {
                 port: 0,
                 exit_on_stdin_close: false,
                 db: PathBuf::from("rustbloom.db"),
+                content: PathBuf::from("content"),
                 autosave_ticks: None,
             })
         );
@@ -88,6 +103,14 @@ mod tests {
         assert!(parse(&["--db"]).is_err());
         assert!(parse(&["--db", ""]).is_err());
         assert!(parse(&["--autosave-ticks", "x"]).is_err());
+    }
+
+    #[test]
+    fn reads_the_content_directory() {
+        let cli = parse(&["--content", "some dir/content"]).unwrap();
+        assert_eq!(cli.content, PathBuf::from("some dir/content"));
+        assert!(parse(&["--content"]).is_err());
+        assert!(parse(&["--content", ""]).is_err());
     }
 
     #[test]
