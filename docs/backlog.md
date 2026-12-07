@@ -36,3 +36,6 @@
 - Typing in chat must take the keyboard, or WASD would turn the camera as you write (UI framework, step 9).
 - A reduced-flicker setting (CLAUDE.md §7) for lamp and fire wavering, once there is a settings screen.
 - More character builds from the Quaternius packs: today everyone is one of two bodies, repainted.
+
+- Interface: named layout presets, a UI scale slider and key rebinding (they want a fuller settings screen); decide the
+  default layout once the inventory and ability bar exist.

@@ -6,7 +6,11 @@ const WorldView := preload("res://scripts/world_view.gd")
 ## Smoke modes must never hang a CI job: if one is still running after this long, fail loudly.
 const SMOKE_WATCHDOG_S := 60.0
 
+## Below this the interface no longer fits.
+const MIN_WINDOW := Vector2i(1024, 640)
+
 func _ready() -> void:
+	get_window().min_size = MIN_WINDOW
 	var args := OS.get_cmdline_user_args()
 	if "--quit-after-net-smoke" in args:
 		_run_smoke("res://scripts/net_smoke.gd", args)

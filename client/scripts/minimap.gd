@@ -1,7 +1,7 @@
 extends Control
-## The minimap in the top-right corner: a drawn square map that turns with the camera, a round compass on its top-left
-## corner and the run orb on its top-right. It only shows what it is told and reports clicks. A plain frame until the
-## window manager (step 9).
+## The minimap: a drawn map that turns with the camera and fills its window, with a round compass in its top-left
+## corner and the run orb in its top-right. A bigger window shows more of the town. It only shows what it is told and
+## reports clicks.
 
 const MinimapMath := preload("res://scripts/minimap_math.gd")
 const Painter := preload("res://scripts/minimap_painter.gd")
@@ -10,9 +10,8 @@ signal walk_requested(tile: Vector2i)
 signal north_requested
 signal run_requested
 
-const MAP := 200.0
 const CORNER := 22.0  # radius of the compass and the orb
-const MARGIN := 6.0
+const INSET := 2.0
 const MIN_SCALE := 3.0
 const MAX_SCALE := 10.0
 const ZOOM_STEP := 1.15
@@ -49,24 +48,22 @@ class Round extends Control:
 		return point.distance_to(size / 2.0) <= size.x / 2.0
 
 func _init() -> void:
-	var whole := MAP + CORNER * 2.0
-	set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	offset_left = -whole - MARGIN
-	offset_right = -MARGIN
-	offset_top = MARGIN
-	offset_bottom = MARGIN + whole
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_map.position = Vector2(CORNER, CORNER)
-	_map.size = Vector2(MAP, MAP)
 	_map.clip_contents = true
 	_add(_map, _draw_map, _map_input)
-	for corner: Array in [[_compass, 0.0, _draw_compass, north_requested], [_orb, MAP, _draw_orb, run_requested]]:
+	for corner: Array in [[_compass, _draw_compass, north_requested], [_orb, _draw_orb, run_requested]]:
 		var button: Control = corner[0]
-		button.position = Vector2(corner[1], 0.0)
 		button.size = Vector2(CORNER, CORNER) * 2.0
-		_add(button, corner[2], _button_input.bind(button, corner[3]))
+		_add(button, corner[1], _button_input.bind(button, corner[2]))
 	_orb.tooltip_text = "Run (R)"
 	_compass.tooltip_text = "Face north"
+	resized.connect(_arrange)
+
+func _arrange() -> void:
+	_map.size = size
+	_compass.position = Vector2(INSET, INSET)
+	_orb.position = Vector2(size.x - CORNER * 2.0 - INSET, INSET)
+	_map.queue_redraw()
 
 ## `PASS` with accepted clicks: buttons stop here, while a camera drag crossing the map carries on.
 func _add(child: Control, painter: Callable, input: Callable) -> void:
@@ -91,11 +88,6 @@ func show_run(percent: float, on: bool) -> void:
 		_energy = percent
 		_running = on
 		_orb.queue_redraw()
-
-func covers(point: Vector2) -> bool:
-	if map_rect().has_point(point):
-		return true
-	return [_compass, _orb].any(func(c: Control) -> bool: return c.get_global_rect().get_center().distance_to(point) <= CORNER)
 
 func map_rect() -> Rect2:
 	return _map.get_global_rect()
@@ -137,19 +129,17 @@ func _button_input(event: InputEvent, button: Control, pressed_signal: Signal) -
 
 # ---- drawing ----
 
-func _draw() -> void:
-	var frame := Rect2(_map.position, _map.size)
-	draw_rect(frame.grow(4.0), FRAME)
-	draw_rect(frame.grow(4.0), RIM, false, 1.0)
-
 func _draw_map() -> void:
 	_map.draw_rect(Rect2(Vector2.ZERO, _map.size), Painter.VOID)
-	var middle := Vector2i((_here / Painter.SQUARE).floor())
 	# In picture space `y` runs south, so a square's north edge is its smallest `y`.
 	_map.draw_set_transform(_map.size / 2.0, _yaw, Vector2(_scale, _scale))
-	for dx in range(-1, 2):
-		for dy in range(-1, 2):
-			var square := middle + Vector2i(dx, dy)
+	# As many squares as the window's corners reach, however it is turned.
+	var reach := Vector2.ONE * (_map.size.length() / 2.0 / _scale)
+	var first := Vector2i(((_here - reach) / Painter.SQUARE).floor())
+	var last := Vector2i(((_here + reach) / Painter.SQUARE).floor())
+	for x in range(first.x, last.x + 1):
+		for y in range(first.y, last.y + 1):
+			var square := Vector2i(x, y)
 			var picture := _picture(square)
 			if picture != null:
 				var corner := Vector2(square.x, -(square.y + 1)) * Painter.SQUARE - Vector2(_here.x, -_here.y)

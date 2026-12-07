@@ -15,6 +15,8 @@ var yaw := 0.0
 var pitch := deg_to_rad(52.0)
 var distance := 14.0
 var camera: Camera3D
+## Set while a screen is open over the game. Mouse input is blocked by the screen itself; held keys are not.
+var keys_blocked := false
 
 func _ready() -> void:
 	camera = Camera3D.new()
@@ -36,6 +38,8 @@ func follow(target: Vector3, delta: float) -> void:
 	position = position.lerp(target, 1.0 - exp(-FOLLOW_SPEED * delta))
 
 func _process(delta: float) -> void:
+	if keys_blocked:
+		return
 	var turn := clampf(_key_axis(KEY_LEFT, KEY_RIGHT) + _letter_axis(KEY_A, KEY_D), -1.0, 1.0)
 	var tilt := clampf(_key_axis(KEY_DOWN, KEY_UP) + _letter_axis(KEY_S, KEY_W), -1.0, 1.0)
 	if turn != 0.0 or tilt != 0.0:

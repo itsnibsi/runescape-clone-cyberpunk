@@ -17,6 +17,10 @@ const MessageBox := preload("res://scripts/message_box.gd")
 const Cursors := preload("res://scripts/cursors.gd")
 const GroundMarker := preload("res://scripts/ground_marker.gd")
 const Minimap := preload("res://scripts/minimap.gd")
+const WindowManager := preload("res://scripts/ui/window_manager.gd")
+const WindowStrip := preload("res://scripts/ui/window_strip.gd")
+const Placeholder := preload("res://scripts/ui/placeholders.gd")
+const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
@@ -47,7 +51,11 @@ var npcs: Dictionary = {}  # entity id -> NPC definition
 var energy := 100.0  # percent, as last told by the server
 var menu: PanelContainer
 var minimap: Control
-var messages: PanelContainer
+var messages: ScrollContainer
+var windows: Control
+var strip: Control
+var settings: Control
+var last_layout_sent := ""
 var destination_marker: Node3D
 var target_marker: Node3D
 var _selected: Dictionary = {}  # the target an option was chosen on, until it answers
@@ -82,7 +90,11 @@ func _ready() -> void:
 # ---- input ----
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		_escape()
+	elif settings.visible:
+		return
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if menu.visible:
 			menu.close()
 		else:
@@ -91,6 +103,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		open_menu(event.position)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		toggle_run()
+
+## One step back out: editing ends, else the screen closes or opens. An open context menu takes `Esc` before this.
+func _escape() -> void:
+	if windows.editing():
+		windows.set_editing(false)
+	elif settings.visible:
+		settings.close()
+	else:
+		menu.close()
+		settings.open()
+
+func _quit() -> void:
+	conn.shutdown()
+	get_tree().quit()
+
+## Keep what the player arranged. The server sends it back at the next login.
+func _on_layout_changed(text: String) -> void:
+	last_layout_sent = text
+	if _can_send():
+		conn.set_layout(text)
 
 func toggle_run() -> void:
 	run_enabled = not run_enabled
@@ -185,6 +217,9 @@ func _process(delta: float) -> void:
 		rig.follow(views[own].position, delta)
 		map.show_around(TileSpace.to_tile(views[own].position))
 		_backdrop.position = Vector3(views[own].position.x, -0.05, views[own].position.z)
+	rig.keys_blocked = settings.visible
+	for id: String in ["minimap", "messages", "inventory", "skills"]:
+		strip.show_lit(id, windows.is_shown(id))
 	_update_hover()
 	_update_flag(own)
 	_update_selection(delta)
@@ -216,6 +251,8 @@ func _handle_event(event: Dictionary) -> void:
 					views[event.speaker].face(views[conn.own_id()].position)
 			else:
 				messages.add_line(event.text)
+		"layout":
+			windows.apply(event.text)
 		"run_energy":
 			energy = event.percent
 			if energy <= 0.0:
@@ -248,9 +285,12 @@ func _remove_view(id: int) -> void:
 
 func _update_hover() -> void:
 	var mouse := get_viewport().get_mouse_position()
-	# Over the menu or the minimap, or off the window, nothing in the world is hovered.
-	var away: bool = menu.visible or minimap.covers(mouse) or not get_viewport().get_visible_rect().has_point(mouse)
-	hover_at(null if away else mouse)
+	hover_at(mouse if pointer_in_world(mouse) else null)
+
+## Over the menu, a window or the `Esc` screen, or off the game window, nothing in the world is under the pointer.
+func pointer_in_world(point: Vector2) -> bool:
+	return not (menu.visible or settings.visible or windows.covers(point)) \
+		and get_viewport().get_visible_rect().has_point(point)
 
 ## Highlight, cursor and the "what a left click does" line for a screen position (null for none).
 func hover_at(pos: Variant) -> void:
@@ -482,17 +522,17 @@ func _build_ui() -> void:
 	_hover_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_hover_label.add_theme_constant_override(&"outline_size", 5)
 	layer.add_child(_hover_label)
-	messages = MessageBox.new()
-	layer.add_child(messages)
-	minimap = Minimap.new()
-	minimap.library = _library
-	minimap.walk_requested.connect(_on_map_walk)
-	minimap.north_requested.connect(func() -> void: rig.set_angles(0.0, rig.pitch))
-	minimap.run_requested.connect(toggle_run)
-	layer.add_child(minimap)
+	_build_windows(layer)
 	menu = ContextMenu.new()
 	menu.chosen.connect(perform)
 	layer.add_child(menu)
+	settings = SettingsScreen.new()
+	settings.edit_requested.connect(func() -> void:
+		settings.close()
+		windows.set_editing(true))
+	settings.quit_requested.connect(_quit)
+	layer.add_child(settings)
+	layer.move_child(menu, -1)  # a menu is above everything it can open over
 	_highlight = _unshaded(Color(1.0, 0.72, 0.30, 0.035))
 	_highlight.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 
@@ -510,6 +550,28 @@ func _build_ui() -> void:
 	_banner.add_child(_banner_label)
 	_banner.visible = false
 	layer.add_child(_banner)
+
+## The default places are for a 1280 x 720 screen; each window keeps to its corner on others.
+func _build_windows(layer: CanvasLayer) -> void:
+	messages = MessageBox.new()
+	minimap = Minimap.new()
+	minimap.library = _library
+	minimap.walk_requested.connect(_on_map_walk)
+	minimap.north_requested.connect(func() -> void: rig.set_angles(0.0, rig.pitch))
+	minimap.run_requested.connect(toggle_run)
+	windows = WindowManager.new()
+	layer.add_child(windows)
+	windows.changed.connect(_on_layout_changed)
+	var side := Rect2(1060, 368, 212, 300)
+	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1060, 8, 212, 212), Vector2(480, 480))
+	windows.add_window("messages", "Messages", messages, Vector2(240, 80), Rect2(8, 542, 460, 170))
+	windows.add_window("inventory", "Inventory", Placeholder.new(4, 7), Vector2(160, 220), side)
+	windows.add_window("skills", "Skills", Placeholder.new(3, 3), Vector2(160, 160), side)
+	strip = WindowStrip.new()
+	for icon: Array in [["minimap", "Minimap"], ["messages", "Messages"], ["inventory", "Inventory"], ["skills", "Skills"]]:
+		strip.add_icon(icon[0], icon[1])
+	strip.pressed.connect(windows.toggle)
+	windows.add_window("strip", "Windows", strip, Vector2(140, 40), Rect2(1060, 668, 212, 44))
 
 func _show_banner(text: String) -> void:
 	_banner_label.text = text

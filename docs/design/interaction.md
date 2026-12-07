@@ -16,9 +16,10 @@ Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `
 
 ## Minimap
 Code: `client/scripts/minimap.gd`, `minimap_painter.gd`, `minimap_math.gd`.
-- Square, top-right, turning with the camera. Left click walks (running if run is on), scroll zooms it. Other buttons do
+- A window like any other (`docs/design/interface.md`), top-right by default, turning with the camera; a bigger window
+  shows more of the town. Left click walks (running if run is on), scroll zooms it. Other buttons do
   nothing and never reach the world; with a context menu open, a click only closes the menu.
-- Round compass on the top-left corner (red needle north; click to face north), run orb on the top-right (percentage over
+- Round compass inside the top-left corner (red needle north; click to face north), run orb inside the top-right (percentage over
   a faint running figure, amber while running is on; click or `R`).
 - Each map square is painted once, 4 pixels per tile, from the same map data as the world. Objects are drawn by shape,
   category and footprint; rails, the crossing boards and dead trees have their own look; unnamed scenery is left off.

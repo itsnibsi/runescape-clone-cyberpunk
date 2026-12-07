@@ -80,6 +80,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (wrong is String and wrong.is_empty()):
 		return _fail(str(wrong))
 
+	var broken: Variant = await _windows(world, conn)
+	if not (broken is String and broken.is_empty()):
+		return _fail(str(broken))
+
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
 	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Two"):
@@ -299,7 +303,7 @@ func _minimap(world: Node3D, conn: Node) -> Variant:
 	if map.pixels_per_tile() < 3.0:
 		return "the map zooms out to %s" % map.pixels_per_tile()
 	_press(world, up, MOUSE_BUTTON_WHEEL_UP)
-	if not map.covers(up) or map.covers(screen.get_center()):
+	if not world.windows.covers(up) or world.windows.covers(screen.get_center()):
 		return "the map does not know what it covers"
 
 	world.open_menu(screen.get_center())
@@ -323,9 +327,159 @@ func _minimap(world: Node3D, conn: Node) -> Variant:
 	var compass: Rect2 = map.compass_rect()
 	var orb: Rect2 = map.orb_rect()
 	var area: Rect2 = map.map_rect()
-	if not compass.has_point(area.position) or not orb.has_point(Vector2(area.end.x, area.position.y)):
-		return "compass %s and orb %s are not on the corners of %s" % [compass, orb, area]
+	if not _in_top_corners(map):
+		return "compass %s and orb %s are not in the corners of %s" % [compass, orb, area]
 	return ""
+
+func _in_top_corners(map: Control) -> bool:
+	var area: Rect2 = map.map_rect()
+	var compass: Rect2 = map.compass_rect()
+	var orb: Rect2 = map.orb_rect()
+	return area.encloses(compass) and area.encloses(orb) \
+		and compass.position.distance_to(area.position) < 6.0 \
+		and Vector2(orb.end.x, orb.position.y).distance_to(Vector2(area.end.x, area.position.y)) < 6.0
+
+## The interface windows in the game, the Esc screen and editing. Returns what went wrong, or an empty string.
+func _windows(world: Node3D, conn: Node) -> Variant:
+	var windows: Control = world.windows
+	var screen: Rect2 = world.get_viewport().get_visible_rect()
+	windows.reset()
+	await get_tree().process_frame
+	for id: String in ["minimap", "messages", "inventory", "strip"]:
+		if not windows.is_shown(id) or not screen.encloses(windows.window_rect(id)):
+			return "%s is at %s" % [id, windows.window_rect(id)]
+	if windows.window_rect("skills") != windows.window_rect("inventory") or windows.is_shown("skills"):
+		return "skills does not share the inventory's place"
+	if windows.covers(screen.get_center()):
+		return "a window covers the middle of the screen"
+	if get_window().min_size != Vector2i(1024, 640):
+		return "the game window can shrink to %s" % [get_window().min_size]
+
+	# Over a window nothing in the world is hovered, clicked, right clicked or zoomed.
+	var box: Vector2 = windows.window_rect("messages").get_center()
+	if world.pointer_in_world(box) or not world.pointer_in_world(screen.get_center()):
+		return "hover does not know about the windows"
+	var distance: float = world.rig.distance
+	_press(world, box, MOUSE_BUTTON_RIGHT)
+	_press(world, box, MOUSE_BUTTON_LEFT)
+	_press(world, box, MOUSE_BUTTON_WHEEL_UP)
+	if world.menu.visible or world.has_destination or world.rig.distance != distance:
+		return "a click on the messages reached the world"
+
+	# Messages scroll and keep the last 50.
+	for i in 60:
+		world.messages.add_line("Line %d" % i)
+	for i in 3:
+		await get_tree().process_frame
+	var kept: PackedStringArray = world.messages.lines()
+	if kept.size() != 50 or kept[49] != "Line 59":
+		return "%d messages kept, last '%s'" % [kept.size(), kept[-1]]
+	var bar: VScrollBar = world.messages.get_v_scroll_bar()
+	if bar.max_value <= bar.page or bar.value < bar.max_value - bar.page - 1.0:
+		return "the newest message is out of sight (%s of %s)" % [bar.value, bar.max_value]
+
+	# The icon strip hides and shows, and what changes is sent.
+	world.last_layout_sent = ""
+	var icon: Vector2 = world.strip.icon_rect("inventory").get_center()
+	_press(world, icon, MOUSE_BUTTON_LEFT)
+	if windows.is_shown("inventory") or windows.is_shown("skills") != true:
+		return "the inventory icon did not hide it"
+	if world.last_layout_sent != windows.serialize():
+		return "the changed layout was not sent"
+	_press(world, icon, MOUSE_BUTTON_LEFT)
+	if not windows.is_shown("inventory"):
+		return "the inventory icon did not bring it back"
+
+	# A layout from the server is applied.
+	var saved: Dictionary = JSON.parse_string(windows.serialize())
+	saved.hidden = ["messages"]
+	world.last_layout_sent = ""
+	world._handle_event({"type": "layout", "text": JSON.stringify(saved)})
+	if windows.is_shown("messages") or not world.last_layout_sent.is_empty():
+		return "a layout from the server was not applied quietly"
+	windows.reset()
+
+	# Esc: the screen opens, and while it is open the world is out of reach.
+	var settings: Control = world.settings
+	_key(world, KEY_ESCAPE)
+	if not settings.visible:
+		return "Esc did not open the screen"
+	var at: Vector2 = screen.get_center() + Vector2(-250.0, 0.0)
+	_press(world, at, MOUSE_BUTTON_LEFT)
+	_press(world, at, MOUSE_BUTTON_RIGHT)
+	_press(world, at, MOUSE_BUTTON_WHEEL_UP)
+	if world.menu.visible or world.has_destination or world.rig.distance != distance or world.pointer_in_world(at):
+		return "the world was reachable behind the screen"
+	var running: bool = world.run_enabled
+	_key(world, KEY_R)
+	var yaw: float = world.rig.yaw
+	_hold(KEY_A, true)
+	for i in 5:
+		await get_tree().process_frame
+	_hold(KEY_A, false)
+	if world.run_enabled != running or world.rig.yaw != yaw:
+		return "keys moved the camera or toggled run behind the screen"
+	_key(world, KEY_ESCAPE)
+	if settings.visible:
+		return "Esc did not close the screen"
+
+	# Edit interface from the screen; Esc or Done ends it.
+	for ending: String in ["esc", "done"]:
+		_key(world, KEY_ESCAPE)
+		await get_tree().process_frame
+		_press(world, settings.button_rect("Edit interface").get_center(), MOUSE_BUTTON_LEFT)
+		if settings.visible or not windows.editing():
+			return "Edit interface did not start editing"
+		await get_tree().process_frame
+		if not windows.covers(windows.done_rect().get_center()):
+			return "there is no Done button"
+		if ending == "esc":
+			_key(world, KEY_ESCAPE)
+		else:
+			_press(world, windows.done_rect().get_center(), MOUSE_BUTTON_LEFT)
+		if windows.editing() or settings.visible or world.has_destination:
+			return "%s did not just end editing" % ending
+	if windows.done_rect().has_area():
+		return "the edit bar stayed"
+	_key(world, KEY_ESCAPE)
+	await get_tree().process_frame
+	_press(world, settings.button_rect("Resume").get_center(), MOUSE_BUTTON_LEFT)
+	if settings.visible:
+		return "Resume did not close the screen"
+	world.open_menu(screen.get_center())
+	_key(world, KEY_ESCAPE)
+	if world.menu.visible or settings.visible:
+		return "with a menu open, Esc should only close the menu"
+
+	# A minimap of another shape still keeps its buttons in the corners and walks to the clicked tile.
+	var wide: Dictionary = JSON.parse_string(windows.serialize())
+	for frame: Dictionary in wide.frames:
+		if frame.tabs == ["minimap"]:
+			frame.w = 300
+			frame.h = 240
+	windows.apply(JSON.stringify(wide))
+	await get_tree().process_frame
+	var map: Control = world.minimap
+	if windows.window_rect("minimap").size != Vector2(300, 240) or not _in_top_corners(map):
+		return "resized minimap: %s, map %s" % [windows.window_rect("minimap"), map.map_rect()]
+	var own: int = conn.own_id()
+	var from := _tile(conn.entity_position(own))
+	world.rig.set_angles(0.0, deg_to_rad(52.0))
+	await get_tree().process_frame
+	_press(world, map.map_rect().get_center() + Vector2(-3.0 * map.pixels_per_tile(), 0.0), MOUSE_BUTTON_LEFT)
+	if not world.has_destination or world.destination != from + Vector2i(-3, 0):
+		return "the resized map set %s from %s" % [world.destination, from]
+	if not await _until(func() -> bool: return not world.has_destination):
+		return "never arrived from the resized map"
+	windows.reset()
+	return ""
+
+func _key(world: Node3D, code: Key) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.pressed = pressed
+		world.get_viewport().push_input(event, true)
 
 func _hold(key: Key, down: bool) -> void:
 	var event := InputEventKey.new()

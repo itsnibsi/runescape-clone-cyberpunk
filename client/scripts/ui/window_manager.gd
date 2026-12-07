@@ -17,12 +17,41 @@ var _specs := {}  # id -> {title, content, min, max, home}
 var _layout := {"v": Layout.VERSION, "frames": [], "hidden": []}
 var _frames := Control.new()  # one `UiWindow` per layout frame, in the same order
 var _editing := false
+var _bar := PanelContainer.new()  # Reset layout and Done, while editing
+var _done_button: Button
 var _drag := {}  # {kind: "move" | "resize" | "tab", id, from: mouse, rect, before: text}
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frames.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_frames)
+	_build_bar()
+
+func _build_bar() -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = UiWindow.FRAME
+	style.border_color = UiWindow.AMBER
+	style.set_border_width_all(1)
+	style.set_content_margin_all(6.0)
+	_bar.add_theme_stylebox_override(&"panel", style)
+	_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_bar.offset_top = 36.0  # below the dev status line
+	_bar.visible = false
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 8)
+	_bar.add_child(row)
+	_bar_button(row, "Reset layout", reset)
+	_done_button = _bar_button(row, "Done", func() -> void: set_editing(false))
+	add_child(_bar)
+
+func _bar_button(row: HBoxContainer, text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(action)
+	row.add_child(button)
+	return button
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -64,6 +93,7 @@ func set_editing(on: bool) -> void:
 	if not on:
 		_end_drag()
 	_editing = on
+	_bar.visible = on
 	_sync()
 
 func editing() -> bool:
@@ -71,7 +101,12 @@ func editing() -> bool:
 
 ## Whether the interface is under this screen point.
 func covers(point: Vector2) -> bool:
+	if _bar.visible and _bar.get_global_rect().has_point(point):
+		return true
 	return _frames.get_children().any(func(w: Control) -> bool: return w.visible and w.covers(point))
+
+func done_rect() -> Rect2:
+	return _done_button.get_global_rect() if _bar.visible else Rect2()
 
 ## Shown and, where it shares a frame, in front.
 func is_shown(id: String) -> bool:

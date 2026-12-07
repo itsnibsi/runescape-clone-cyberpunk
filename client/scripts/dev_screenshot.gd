@@ -3,6 +3,7 @@ extends Node
 ## Joins a second player who walks nearby, clicks a destination for the first, and saves what the camera sees.
 ## `--at=x,y` first runs the player to that tile. `--speech` talks to Mara and waits for the answer;
 ## `--select=<name>` chooses that thing's first option just before the picture; `--walk=x,y` sets off just before it, `--run` turns running on first.
+## `--edit` shows the interface being edited.
 ## With `--menu` or `--hover` it opens Mara's right-click menu, or hovers them, instead of clicking.
 
 func run(args: PackedStringArray) -> void:
@@ -97,6 +98,9 @@ func run(args: PackedStringArray) -> void:
 			world.perform({"kind": "walk", "tile": Vector2i(int(to[0]), int(to[1]))})
 			for i in 3:
 				await get_tree().process_frame
+	if "--edit" in args:
+		world.windows.set_editing(true)
+		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	print("SHOT:", out_path, " ", image.save_png(out_path), " ", image.get_size())
