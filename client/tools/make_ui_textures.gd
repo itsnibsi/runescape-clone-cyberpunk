@@ -1,0 +1,87 @@
+extends SceneTree
+## Paints the interface's 9-slice textures into `client/ui/`: thin bevelled steel with a little wear. Run after changing
+## the look: `godot --headless --path client -s res://tools/make_ui_textures.gd`, then commit the PNGs.
+## Our own art; the wear is seeded, so the same numbers give the same pictures.
+
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const SIDE := 160
+const OUTLINE := Color(0.035, 0.040, 0.045)
+
+func _initialize() -> void:
+	var steel: Color = UiTheme.STEEL
+	DirAccess.make_dir_recursive_absolute("res://ui")
+	for texture: Array in [
+		["panel", UiTheme.FACE, UiTheme.BEZEL, true],
+		["menu", UiTheme.FACE, 4, false],
+		["button", steel.darkened(0.05), 3, false],
+		["button_hover", steel.lightened(0.10), 3, false],
+		["button_pressed", steel.darkened(0.45), 3, false],
+	]:
+		var path := "res://ui/%s.png" % texture[0]
+		var error := _paint(texture[1], texture[2], texture[3]).save_png(path)
+		print("%s %s" % [path, "ok" if error == OK else "FAILED %d" % error])
+	quit()
+
+## A bevelled frame `bezel` pixels wide round `face`, lit from the top left.
+func _paint(face: Color, bezel: int, screws: bool) -> Image:
+	var image := Image.create_empty(SIDE, SIDE, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var noise := FastNoiseLite.new()
+	noise.seed = 5
+	noise.frequency = 0.09
+	for y in SIDE:
+		for x in SIDE:
+			var depth := mini(mini(x, y), mini(SIDE - 1 - x, SIDE - 1 - y))
+			var corner := mini(x, SIDE - 1 - x) + mini(y, SIDE - 1 - y)
+			if corner < 2:
+				continue  # clipped corners
+			var lit := mini(x, y) <= mini(SIDE - 1 - x, SIDE - 1 - y)  # the top and left sides
+			var color: Color
+			if depth == 0 or corner == 2:
+				color = OUTLINE
+			elif depth < bezel:
+				color = UiTheme.STEEL.darkened(rng.randf() * 0.05) \
+					.darkened(clampf(noise.get_noise_2d(x, y), 0.0, 1.0) * 0.18)
+				if depth == 1:
+					color = color.lightened(0.26) if lit else color.darkened(0.35)
+				elif depth == bezel - 1:
+					color = color.darkened(0.42) if lit else color.lightened(0.14)
+				if depth <= 2 and noise.get_noise_2d(x * 3.1 + 70.0, y * 3.1) > 0.50:
+					color = Color(0.52, 0.55, 0.57)  # nicked down to bright metal
+			elif depth == bezel:
+				color = OUTLINE
+			else:
+				color = face.darkened(clampf(noise.get_noise_2d(x * 0.5, y * 0.5), 0.0, 1.0) * 0.06)
+				color.a = face.a
+			image.set_pixel(x, y, color)
+	if bezel >= 4:
+		_scratch(image, rng, bezel)
+	if screws:
+		for centre: Vector2i in [Vector2i(3, 3), Vector2i(SIDE - 4, 3), Vector2i(3, SIDE - 4), Vector2i(SIDE - 4, SIDE - 4)]:
+			_screw(image, centre)
+	return image
+
+## A few fine scratches along the frame, clear of the corners.
+func _scratch(image: Image, rng: RandomNumberGenerator, bezel: int) -> void:
+	for i in 14:
+		var at := Vector2i(rng.randi_range(16, SIDE - 26), rng.randi_range(2, bezel - 2))
+		var far_side := i % 2 == 1
+		for step in rng.randi_range(3, 9):
+			var p := at + Vector2i(step, step / 4)
+			if far_side:
+				p.y = SIDE - 1 - p.y
+			if i % 4 >= 2:
+				p = Vector2i(p.y, p.x)
+			image.set_pixelv(p, image.get_pixelv(p).lightened(0.18))
+
+func _screw(image: Image, centre: Vector2i) -> void:
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var reach := Vector2(dx, dy).length()
+			if reach > 2.3:
+				continue
+			var color := Color(0.50, 0.53, 0.55) if dx + dy < 0 else Color(0.30, 0.32, 0.34)
+			if reach > 1.7 or dx == dy:  # the rim and the slot
+				color = Color(0.07, 0.08, 0.09)
+			image.set_pixelv(centre + Vector2i(dx, dy), color)

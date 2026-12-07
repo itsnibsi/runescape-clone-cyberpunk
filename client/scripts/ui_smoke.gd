@@ -13,6 +13,9 @@ func run(_args: PackedStringArray) -> void:
 	var wrong: Variant = await _manager()
 	if not (wrong is String and wrong.is_empty()):
 		return _fail(str(wrong))
+	var bare: Variant = _theme()
+	if not (bare is String and bare.is_empty()):
+		return _fail(str(bare))
 	print("UI_OK")
 	get_tree().quit(0)
 
@@ -371,6 +374,29 @@ func _arranged(rects: Dictionary, top: String) -> String:
 	layout.frames.erase(front)
 	layout.frames.append(front)
 	return Layout.serialize(layout)
+
+## The shared look: textured 9-slice panels and buttons, from one theme.
+func _theme() -> Variant:
+	var UiTheme: Script = load("res://scripts/ui/ui_theme.gd")
+	var theme: Theme = UiTheme.theme()
+	if theme != UiTheme.theme():
+		return "a new theme is built on every call"
+	var wanted := [["panel", "PanelContainer"], ["panel", "MenuPanel"], ["panel", "ScreenPanel"],
+		["normal", "Button"], ["hover", "Button"], ["pressed", "Button"], ["normal", "LineEdit"]]
+	for item: Array in wanted:
+		var box := theme.get_stylebox(item[0], item[1]) as StyleBoxTexture if theme.has_stylebox(item[0], item[1]) else null
+		if box == null or box.texture == null:
+			return "%s %s is not textured" % [item[1], item[0]]
+		if box.texture_margin_left <= 0.0 or box.axis_stretch_horizontal != StyleBoxTexture.AXIS_STRETCH_MODE_TILE:
+			return "%s %s would stretch its corners" % [item[1], item[0]]
+	for variation: String in ["MenuPanel", "ScreenPanel"]:
+		if theme.get_type_variation_base(variation) != &"PanelContainer":
+			return "%s is not a panel" % variation
+	if not theme.has_stylebox("scroll", "VScrollBar") or not theme.has_stylebox("grabber", "VScrollBar"):
+		return "the scroll bar is plain"
+	if theme.get_stylebox("panel", "Messages").content_margin_left < 8.0:
+		return "the messages have no padding"
+	return ""
 
 func _button(at: Vector2, pressed: bool) -> void:
 	var event := InputEventMouseButton.new()
