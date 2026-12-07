@@ -33,9 +33,10 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 
 - `Enter` makes chat active (bringing the window forward if need be). `Enter` or Send sends, clears the box and leaves
   chat as it was; an empty `Enter` does nothing. `Esc` leaves chat and keeps what was typed.
-- While active, keys belong to the box: no camera or run keys. Clicks still work on the world and the interface.
-- The box wraps and grows to three lines. A message is one line of up to 300 characters, at least 2 ticks after the
-  last; one sent sooner is refused with a game message.
+- While active, keys belong to the box: no camera or run keys. A left or right click outside the Messages window
+  leaves chat and still does its job; scrolling and turning the camera do not.
+- The box is one line and scrolls sideways; the log wraps. A message is up to 300 characters, at least 2 ticks after
+  the last; one sent sooner is refused with a game message.
 - A line shows once the server sends it back, to the speaker and to everyone who can see them: in the box with the
   name, and over the head (4 to 12 s by length).
 - Names: players pale blue, NPCs amber; game messages grey-green. Text is 13 px and never read as markup.
@@ -44,12 +45,17 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 | id | default | smallest | notes |
 |---|---|---|---|
 | `minimap` | top right | 160 x 160 | up to 480 x 480; never tabbed |
-| `messages` | bottom left | 240 x 120 | chat and game messages; keeps 50 lines, scrolls |
-| `inventory` | bottom right | 160 x 220 | 28 empty slots until step 10 |
-| `skills` | tabbed with inventory | 160 x 160 | empty |
+| `messages` | bottom left | 240 x 80 | chat and game messages; keeps 50 lines, scrolls |
+| `inventory` | bottom right | 160 x 100 | 28 empty 40 px slots until step 10 |
+| `skills` | tabbed with inventory | 160 x 100 | 9 empty 56 px slots |
 | `strip` | under inventory | 140 x 40 | one icon per window; never hidden or tabbed |
 
+Slots never change size: the window decides how many go across, and the rest scroll (`ui/placeholders.gd`).
+
 The minimum game window is 1024 x 640. The default layout is provisional.
+
+**Dev readout:** top left, one fact per row in small type on a see-through backing, above the hover line. `F1` hides
+and shows it. Names and speech over heads are 22 pt, speech wrapping at 640 px.
 
 **Adding a window:** `windows.add_window(id, title, content, min_size, default_rect)` in `world_view.gd`, and an icon in
 the strip. Contents are any `Control`; give it `MOUSE_FILTER_PASS` or `IGNORE` so a camera drag can cross it. Saved

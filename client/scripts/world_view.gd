@@ -55,6 +55,8 @@ var menu: PanelContainer
 var minimap: Control
 var messages: ScrollContainer
 var chat: VBoxContainer
+var dev_panel: PanelContainer  # the F1 readout
+var slot_panels := {}  # window id -> its slot grid
 var windows: Control
 var strip: Control
 var settings: Control
@@ -93,8 +95,18 @@ func _ready() -> void:
 
 # ---- input ----
 
+## A click anywhere but the chat's own window leaves chat, so that game keys are not typed into it. The click goes on
+## to do what it does. Scrolling and turning the camera leave chat alone.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed \
+			and (event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_RIGHT) \
+			and chat.active() and not windows.window_rect("messages").has_point(event.position):
+		chat.deactivate()
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
+		dev_panel.visible = not dev_panel.visible
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		_escape()
 	elif settings.visible or (event is InputEventKey and chat.active()):
 		return
@@ -316,11 +328,15 @@ func hover_at(pos: Variant) -> void:
 	var first: Dictionary = Interaction.entries(targets, tile != null)[0]
 	var acting: bool = first.kind == "option"
 	_hover_label.text = "" if first.kind == "cancel" else Interaction.text(first)
-	_set_highlight(null if targets.is_empty() else (first.target.node if acting else targets[0].node))
+	_set_highlight(first.target.node if acting else null)  # scenery with nothing to do stays dark
 	Cursors.show("arrow" if not acting else ("talk" if Interaction.verb(first) == "Talk to" else "use"))
 
 func hover_text() -> String:
 	return _hover_label.text
+
+## What is lit under the pointer, or null.
+func highlighted() -> Node3D:
+	return _highlighted if is_instance_valid(_highlighted) else null
 
 func _set_highlight(node: Node3D) -> void:
 	if is_instance_valid(_highlighted):
@@ -386,7 +402,7 @@ func _update_status(own: int) -> void:
 	if own >= 0:
 		var p: Vector2 = conn.entity_position(own)
 		where = "%d, %d" % [floori(p.x), floori(p.y)]
-	_status.text = "Dev view | %s | tick %d | tile %s | players in view %d | %s (R) | run energy %d%%" % [
+	_status.text = "Dev view (F1)\n%s\ntick %d\ntile %s\nplayers in view %d\n%s (R)\nrun energy %d%%" % [
 		state, conn.tick(), where, maxi(views.size() - npcs.size() - 1, 0), "run" if run_enabled else "walk",
 		floori(energy)]
 
@@ -527,18 +543,7 @@ func _unshaded(color: Color) -> StandardMaterial3D:
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	_status = Label.new()
-	_status.position = Vector2(12.0, 8.0)
-	_status.add_theme_color_override(&"font_outline_color", Color.BLACK)
-	_status.add_theme_constant_override(&"outline_size", 5)
-	_status.text = "Dev view | starting..."
-	layer.add_child(_status)
-
-	_hover_label = Label.new()
-	_hover_label.position = Vector2(12.0, 34.0)
-	_hover_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
-	_hover_label.add_theme_constant_override(&"outline_size", 5)
-	layer.add_child(_hover_label)
+	_build_corner(layer)
 	_build_windows(layer)
 	menu = ContextMenu.new()
 	menu.chosen.connect(perform)
@@ -563,6 +568,33 @@ func _build_ui() -> void:
 	_banner.visible = false
 	layer.add_child(_banner)
 
+## Top left: the dev readout, and under it what a left click would do.
+func _build_corner(layer: CanvasLayer) -> void:
+	var corner := VBoxContainer.new()
+	corner.position = Vector2(8.0, 8.0)
+	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(corner)
+
+	dev_panel = PanelContainer.new()
+	dev_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dev_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var backing := StyleBoxFlat.new()
+	backing.bg_color = Color(0.03, 0.035, 0.045, 0.7)
+	backing.set_content_margin_all(6.0)
+	backing.set_corner_radius_all(3)
+	dev_panel.add_theme_stylebox_override(&"panel", backing)
+	corner.add_child(dev_panel)
+	_status = Label.new()
+	_status.add_theme_font_size_override(&"font_size", 11)
+	_status.add_theme_constant_override(&"line_spacing", 0)
+	_status.text = "Dev view (F1)\nstarting..."
+	dev_panel.add_child(_status)
+
+	_hover_label = Label.new()
+	_hover_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_hover_label.add_theme_constant_override(&"outline_size", 5)
+	corner.add_child(_hover_label)
+
 ## The default places are for a 1280 x 720 screen; each window keeps to its corner on others.
 func _build_windows(layer: CanvasLayer) -> void:
 	messages = MessageBox.new()
@@ -576,11 +608,12 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows = WindowManager.new()
 	layer.add_child(windows)
 	windows.changed.connect(_on_layout_changed)
-	var side := Rect2(1060, 368, 212, 300)
+	var side := Rect2(1060, 344, 212, 324)
 	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1060, 8, 212, 212), Vector2(480, 480))
-	windows.add_window("messages", "Messages", chat, Vector2(240, 120), Rect2(8, 542, 460, 170))
-	windows.add_window("inventory", "Inventory", Placeholder.new(4, 7), Vector2(160, 220), side)
-	windows.add_window("skills", "Skills", Placeholder.new(3, 3), Vector2(160, 160), side)
+	windows.add_window("messages", "Messages", chat, Vector2(240, 80), Rect2(8, 542, 460, 170))
+	slot_panels = {"inventory": Placeholder.new(28, 40.0), "skills": Placeholder.new(9, 56.0)}
+	windows.add_window("inventory", "Inventory", slot_panels.inventory, Vector2(160, 100), side)
+	windows.add_window("skills", "Skills", slot_panels.skills, Vector2(160, 100), side)
 	strip = WindowStrip.new()
 	for icon: Array in [["minimap", "Minimap"], ["messages", "Messages"], ["inventory", "Inventory"], ["skills", "Skills"]]:
 		strip.add_icon(icon[0], icon[1])

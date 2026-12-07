@@ -9,7 +9,8 @@ Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `
 - **Menu:** options of everything under the cursor (nearest first), Walk here, an Examine per target, Cancel. Names are
   amber for people and pale teal for objects; a combat level shows as "(level-N)".
 - **Left click** does the first menu entry if it is an option, else walks. The hover line, cursor and highlight show
-  which. Hovering never marks the ground.
+  which. Only something with an option lights up; scenery you can merely examine does not. Hovering never marks the
+  ground.
 - **Click marks** (`ground_marker.gd`): corner brackets and the flag on a walk destination until arrival; on a chosen
   target, a ring under a person or brackets round an object until it answers (at least 0.6 s).
 - **Examine** is local: fixed text from the content the client already has.
@@ -18,8 +19,10 @@ Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `
 Code: `client/scripts/minimap.gd`, `minimap_painter.gd`, `minimap_math.gd`.
 - A window like any other (`docs/design/interface.md`), top-right by default, turning with the camera; a bigger window
   shows more of the town. Left click walks (running if run is on), scroll zooms it. Other buttons do
-  nothing and never reach the world; with a context menu open, a left click elsewhere only closes the menu. The menu also closes on any key,
-  right click, scroll, camera drag, the pointer wandering off or the game losing focus, and those still do their job.
+  nothing and never reach the world; with a context menu open, a left click elsewhere only closes the menu. The menu
+  also closes on any key, right click, scroll, camera drag, the pointer wandering off or the game losing focus, and
+  those still do their job.
+- The compass and orb are 32 px and quiet, in the same steel and see-through face as the window frames.
 - Round compass inside the top-left corner (red needle north; click to face north), run orb inside the top-right (percentage over
   a faint running figure, amber while running is on; click or `R`).
 - Each map square is painted once, 4 pixels per tile, from the same map data as the world. Objects are drawn by shape,

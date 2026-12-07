@@ -82,7 +82,7 @@ static func _build() -> Theme:
 	made.set_color("default_color", "ChatLine", TEXT)
 	made.set_font_size("normal_font_size", "ChatLine", CHAT_FONT_SIZE)
 
-	made.set_type_variation("ChatInput", "TextEdit")
+	made.set_type_variation("ChatInput", "LineEdit")
 	var well := box("button_pressed", 6.0, 6.0)
 	well.content_margin_top = 4.0
 	well.content_margin_bottom = 4.0

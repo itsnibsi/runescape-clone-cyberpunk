@@ -8,6 +8,9 @@ const PLAYER_MODEL := "characters/traveller.tscn"
 const SELF_COLOR := Color(0.66, 0.32, 0.12)
 const OTHER_COLOR := Color(0.36, 0.45, 0.22)
 const TURN_SPEED := 12.0
+## Names and speech over heads.
+const FONT_SIZE := 22
+const SPEECH_WIDTH := 640.0
 const SPEECH_SECONDS := 4.0
 const SPEECH_SECONDS_MOST := 12.0
 const SPEECH_COLOR := Color(1.0, 0.84, 0.45)
@@ -33,15 +36,16 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	tag.no_depth_test = true
 	tag.fixed_size = true
 	tag.pixel_size = 0.0009
-	tag.outline_size = 8
+	tag.font_size = FONT_SIZE
+	tag.outline_size = 6
 	tag.position.y = Character.HEIGHT + 0.3
 	add_child(tag)
 	# Over the name tag, in screen space, so it stays readable at any zoom.
 	_speech = tag.duplicate()
 	_speech.text = ""
 	_speech.modulate = SPEECH_COLOR
-	_speech.offset = Vector2(0.0, 34.0)
-	_speech.width = 420.0
+	_speech.offset = Vector2(0.0, 24.0)
+	_speech.width = SPEECH_WIDTH
 	_speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_speech.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_speech.visible = false

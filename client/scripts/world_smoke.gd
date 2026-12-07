@@ -88,6 +88,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (muddled is String and muddled.is_empty()):
 		return _fail(str(muddled))
 
+	var untidy: Variant = await _panels(world, conn)
+	if not (untidy is String and untidy.is_empty()):
+		return _fail(str(untidy))
+
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
 	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Two"):
@@ -331,8 +335,8 @@ func _minimap(world: Node3D, conn: Node) -> Variant:
 	var compass: Rect2 = map.compass_rect()
 	var orb: Rect2 = map.orb_rect()
 	var area: Rect2 = map.map_rect()
-	if compass.size != Vector2(36.0, 36.0) or orb.size != Vector2(36.0, 36.0):
-		return "compass %s and orb %s are not 36 px" % [compass.size, orb.size]
+	if compass.size != Vector2(32.0, 32.0) or orb.size != Vector2(32.0, 32.0):
+		return "compass %s and orb %s are not 32 px" % [compass.size, orb.size]
 	if not _in_top_corners(map):
 		return "compass %s and orb %s are not in the corners of %s" % [compass, orb, area]
 	return ""
@@ -521,7 +525,7 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	var windows: Control = world.windows
 	var settings: Control = world.settings
 	var chat: Control = world.chat
-	var input: TextEdit = chat.input
+	var input: LineEdit = chat.input
 	var own: int = conn.own_id()
 	var screen: Rect2 = world.get_viewport().get_visible_rect()
 	var me := "World Smoke: "
@@ -529,6 +533,10 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	await get_tree().process_frame
 	if chat.active() or input.placeholder_text != "Press Enter to chat…":
 		return "chat starts as active %s, '%s'" % [chat.active(), input.placeholder_text]
+
+	var tall: float = input.size.y
+	if absf(chat.send_button.size.y - tall) > 0.5:
+		return "Send is %s tall, the box %s" % [chat.send_button.size.y, tall]
 
 	# Enter activates; while typing the camera and run keys are only letters.
 	_key(world, KEY_ENTER)
@@ -575,34 +583,52 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	if not chat.active() or input.text != "half":
 		return "the keypad Enter: active %s, text '%s'" % [chat.active(), input.text]
 
-	# Clicks elsewhere, on the world or the interface, keep chat active.
+	# Inside its window chat stays active; so do scrolling and turning the camera anywhere.
+	var log_middle: Vector2 = world.messages.get_global_rect().get_center()
+	var bar: VScrollBar = world.messages.get_v_scroll_bar()
+	var scrolled: float = bar.value
+	_press(world, log_middle, MOUSE_BUTTON_WHEEL_UP)
+	_press(world, log_middle, MOUSE_BUTTON_LEFT)
+	_press(world, bar.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	_press(world, screen.get_center(), MOUSE_BUTTON_WHEEL_UP)
+	_press(world, screen.get_center(), MOUSE_BUTTON_MIDDLE)
+	if not chat.active() or bar.value >= scrolled:
+		return "reading back: chat %s, bar %s from %s" % [chat.active(), bar.value, scrolled]
+
+	# A click anywhere else leaves chat, and still does what it does. Keys are the game's again.
 	var from := _tile(conn.entity_position(own))
 	world.rig.set_angles(0.0, deg_to_rad(52.0))
 	world.rig.snap_to(world.views[own].position)
 	await get_tree().process_frame
 	var ground: Vector3 = world.views[own].position + Vector3(-3.0, 0.0, 0.0)
-	_press(world, world.rig.camera.unproject_position(ground), MOUSE_BUTTON_LEFT)
-	if not chat.active() or not world.has_destination:
-		return "a world click: active %s, walking %s" % [chat.active(), world.has_destination]
-	_press(world, world.minimap.map_rect().get_center() + Vector2(10.0, 0.0), MOUSE_BUTTON_LEFT)
-	for i in 2:
-		_press(world, world.strip.icon_rect("inventory").get_center(), MOUSE_BUTTON_LEFT)
-	if not chat.active():
-		return "the minimap or the strip took the keyboard"
-	for tab: String in ["skills", "inventory"]:
-		_press(world, windows.tab_rect(tab).get_center(), MOUSE_BUTTON_LEFT)
-		if not windows.is_shown(tab) or not chat.active():
-			return "the %s tab: shown %s, chat %s" % [tab, windows.is_shown(tab), chat.active()]
-	var bar: VScrollBar = world.messages.get_v_scroll_bar()
-	var scrolled: float = bar.value
-	_press(world, world.messages.get_global_rect().get_center(), MOUSE_BUTTON_WHEEL_UP)
-	_press(world, world.messages.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
-	_press(world, bar.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
-	if not chat.active() or bar.value >= scrolled:
-		return "reading back: chat %s, bar %s from %s" % [chat.active(), bar.value, scrolled]
+	var elsewhere := {
+		"world": world.rig.camera.unproject_position(ground),
+		"minimap": world.minimap.map_rect().get_center() + Vector2(10.0, 0.0),
+		"strip": world.strip.icon_rect("minimap").get_center(),
+		"tab": windows.tab_rect("inventory").get_center(),
+	}
+	for where: String in elsewhere:
+		chat.activate()
+		_press(world, elsewhere[where], MOUSE_BUTTON_LEFT)
+		if chat.active():
+			return "a click on the %s left chat active" % where
+		if where == "world" and not world.has_destination:
+			return "the click that left chat did not walk"
+	_press(world, elsewhere.strip, MOUSE_BUTTON_LEFT)  # show the minimap again
+	chat.activate()
+	_press(world, screen.get_center(), MOUSE_BUTTON_RIGHT)
+	if chat.active() or not world.menu.visible:
+		return "right click: chat %s, menu %s" % [chat.active(), world.menu.visible]
+	running = world.run_enabled
+	_key(world, KEY_R)
+	if world.run_enabled == running or input.text != "half":
+		return "after clicking away R gave run %s, text '%s'" % [world.run_enabled, input.text]
+	_key(world, KEY_R)
+	await _pause()
 	world.perform({"kind": "walk", "tile": from})
 	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == from and not world.has_destination):
-		return "never came back while chatting"
+		return "never came back after chatting"
+	chat.activate()
 
 	# Send does what Enter does and takes no focus either way.
 	# (The pause also keeps the clicks above out of this tick: the server takes four requests a tick.)
@@ -627,27 +653,24 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	if not await _until(func() -> bool: return world.messages.lines().has(me + "[color=red]x")):
 		return "markup was read: %s" % [world.messages.lines()]
 
-	# A long paste is one line, cut at the limit, in a box three lines tall at most.
+	# A long paste is one line, cut at the limit, in a box that stays one line tall.
 	await _pause()
-	var short: float = input.size.y
 	input.insert_text_at_caret("one\ntwo " + "scrap ".repeat(80))
+	input.text_changed.emit(input.text)
 	for i in 3:
 		await get_tree().process_frame
 	if input.text.contains("\n") or input.text.length() != 300:
 		return "pasted %d characters, line breaks %s" % [input.text.length(), input.text.contains("\n")]
-	var line_height: float = input.get_line_height()
-	if input.size.y < short + line_height * 1.5 or input.size.y > short + line_height * 2.5:
-		return "the box is %s tall, one line was %s of %s" % [input.size.y, short, line_height]
+	if input.size.y != tall or input.get_scroll_offset() == 0.0:
+		return "the box is %s tall (was %s), scrolled %s" % [input.size.y, tall, input.get_scroll_offset()]
 	var long: String = input.text.strip_edges()
 	_key(world, KEY_ENTER)
 	if not await _until(func() -> bool: return world.messages.lines().has(me + long)):
 		return "the long line never came"
 	if world.views[own]._speech_left <= 4.0 or world.views[own]._speech_left > 12.0:
 		return "a long line stays up %s s" % world.views[own]._speech_left
-	for i in 2:
-		await get_tree().process_frame
-	if input.size.y > short + 1.0:
-		return "the box stayed %s tall" % input.size.y
+	if world.views[own]._speech.width < 600.0 or world.views[own]._speech.font_size > 24:
+		return "overhead text: %s wide, size %s" % [world.views[own]._speech.width, world.views[own]._speech.font_size]
 
 	var said: RichTextLabel = world.messages.find_children("*", "RichTextLabel", true, false)[0]
 	if said.get_theme_font_size("normal_font_size") != 13 or input.get_theme_font_size("font_size") != 13:
@@ -685,6 +708,87 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 		return "chat is active while editing"
 	windows.set_editing(false)
 	return ""
+
+## The dev readout, what gets highlighted, and the slot grids. Returns what went wrong, or an empty string.
+func _panels(world: Node3D, conn: Node) -> Variant:
+	var windows: Control = world.windows
+	windows.reset()
+	for i in 3:
+		await get_tree().process_frame
+
+	# The dev readout: a small list over a dark backing, above the hover line; F1 hides it, typing or not.
+	var dev: Control = world.dev_panel
+	var readout: Label = dev.find_children("*", "Label", true, false)[0]
+	if not dev.visible or readout.text.split("\n").size() < 5 or readout.get_theme_font_size("font_size") > 11:
+		return "dev readout: visible %s, '%s'" % [dev.visible, readout.text]
+	var backing := dev.get_theme_stylebox("panel") as StyleBoxFlat
+	if backing == null or backing.bg_color.a >= 1.0 or backing.bg_color.v > 0.2:
+		return "the readout has no see-through dark backing"
+	var hover_top: float = world._hover_label.global_position.y
+	if hover_top < dev.get_global_rect().end.y:
+		return "the hover line is at %s, inside the readout %s" % [hover_top, dev.get_global_rect()]
+	_key(world, KEY_F1)
+	await get_tree().process_frame
+	if dev.visible or world._hover_label.global_position.y >= hover_top:
+		return "F1: readout %s, hover line at %s" % [dev.visible, world._hover_label.global_position.y]
+	world.chat.activate()
+	_key(world, KEY_F1)
+	if not dev.visible or not world.chat.active():
+		return "F1 while typing: readout %s, chat %s" % [dev.visible, world.chat.active()]
+	world.chat.deactivate()
+
+	# Only what can be used lights up; scenery with nothing but examine does not.
+	world.rig.set_angles(0.0, deg_to_rad(52.0))
+	world.rig.snap_to(world.views[conn.own_id()].position)
+	await get_tree().process_frame
+	var screen: Rect2 = world.get_viewport().get_visible_rect()
+	var plain := 0
+	var usable := 0
+	for x in range(40, int(screen.size.x), 40):
+		for y in range(40, int(screen.size.y), 40):
+			var at := Vector2(x, y)
+			var found: Array = world.targets_at(at)
+			if found.is_empty():
+				continue
+			var can_use: bool = found.any(func(t: Dictionary) -> bool: return not t.options.is_empty())
+			world.hover_at(at)
+			if can_use != (world.highlighted() != null):
+				return "%s highlighted %s" % [found.map(func(t: Dictionary) -> String: return t.name), world.highlighted()]
+			usable += int(can_use)
+			plain += int(not can_use)
+	if plain == 0 or usable == 0:
+		return "the hover check saw %d plain and %d usable things" % [plain, usable]
+	world.hover_at(null)
+
+	# Slots keep their size; the window decides how many fit across, and scrolls the rest.
+	for id: String in ["inventory", "skills"]:
+		if not windows.is_shown(id):
+			windows.toggle(id)
+		var grid: Control = world.slot_panels[id]
+		var home: Rect2 = windows.window_rect(id)
+		await _resize(windows, id, home.size)
+		var cell: float = grid.cell
+		var across: int = grid.columns()
+		if across != (4 if id == "inventory" else 3) or grid.get_v_scroll_bar().visible:
+			return "%s at its own size: %d across, scrolling %s" % [id, across, grid.get_v_scroll_bar().visible]
+		await _resize(windows, id, Vector2(home.size.x * 2.0, home.size.y))
+		if grid.columns() <= across or grid.cell != cell:
+			return "%s twice as wide: %d across of %s px" % [id, grid.columns(), grid.cell]
+		await _resize(windows, id, Vector2(home.size.x, 100.0))
+		if not grid.get_v_scroll_bar().visible or grid.cell != cell:
+			return "%s at 100 px tall does not scroll" % id
+		windows.reset()
+	return ""
+
+func _resize(windows: Control, id: String, to: Vector2) -> void:
+	var layout: Dictionary = JSON.parse_string(windows.serialize())
+	for frame: Dictionary in layout.frames:
+		if frame.tabs.has(id):
+			frame.w = to.x
+			frame.h = to.y
+	windows.apply(JSON.stringify(layout))
+	for i in 3:
+		await get_tree().process_frame
 
 ## Longer than the server asks between two messages.
 func _pause() -> void:
