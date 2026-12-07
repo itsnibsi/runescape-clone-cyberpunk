@@ -25,8 +25,8 @@ approved before coding (CLAUDE.md §11).
 7c. **Yard look pass** (`2026-12-07-yard-look-pass.md`): free art pipeline, stylised look, evening light.
 
 Step 9, the UI framework, is built: windows (`2026-12-07-ui-windows.md`), the steel look (`2026-12-07-ui-look.md`) and
-chat (`2026-12-07-chat.md`, awaiting the verdict in play).
-7d. **The first area** (`2026-12-07-first-area.md`, built; awaiting the verdict on the dressing).
+chat (`2026-12-07-chat.md`, done).
+7d. **The first area** (`2026-12-07-first-area.md`, done).
 7e. **Minimap** (`2026-12-07-minimap.md`, done).
 8. **Interaction layer** (`2026-12-07-interaction-layer.md`, done): right-click menus, examine, hover cursors, Mara,
    walk-then-act, run energy.
@@ -35,7 +35,7 @@ chat (`2026-12-07-chat.md`, awaiting the verdict in play).
 9. **UI framework.** Theme and 9-slice "worn diegetic tech" frames, window manager (movable, resizable, lockable,
    tabbed), layout persistence on the server, chat and game messages.
 10. **Items, inventory, equipment, bank, shop, ground items**, in four parts: items, inventory and ground items
-    (`2026-12-07-items-inventory.md`, built); then equipment; bank (tabs, noted items); shop (restock, Scrip). XP drops
+    (`2026-12-07-items-inventory.md`, done); then equipment (`2026-12-08-equipment.md`); bank (tabs, noted items); shop (restock, Scrip). XP drops
     and level-up messages moved to step 12, where XP first appears.
 11. **Luau server scripting.** `mlua` sandbox with instruction budgets, suspendable dialogue and quest scripts, typed
     API (`.d.luau` generation), hot reload in dev builds, dialogue UI.

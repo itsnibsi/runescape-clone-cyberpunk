@@ -43,4 +43,6 @@
 - Resize windows from every edge and corner, not just the bottom-right grip (asked for by the user after step 9, part 1).
 - Client-side prediction beyond inventory drags, where it makes sense (asked for by the user): e.g. Drop and Pick up,
   the run toggle, a chat line, later equipping and banking. The server's answer must always be able to correct it.
+- Gear made or generated to fit our character models, body and leg clothing first (asked for by the user; step 10 only
+  hangs rigid pieces on bones).
 - Real cursor pictures, changing with what a click would do (CLAUDE.md pillar 5); the code-drawn badges were removed.
