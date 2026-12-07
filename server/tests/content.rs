@@ -1,6 +1,11 @@
 //! The real binary loads content before it listens.
 
-use std::io::{BufRead, BufReader, Read};
+use shared::coords::TileCoord;
+use shared::protocol::{
+    ClientMessage, FrameBuffer, Hello, PROTOCOL_VERSION, ServerMessage, decode, encode_frame,
+};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpStream;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
@@ -82,4 +87,85 @@ fn good_content_is_loaded_and_counted() {
         .unwrap();
     assert!(line.starts_with("LISTENING "), "{line:?} {err}");
     assert!(err.contains("content loaded"), "{err}");
+}
+
+/// A minimal good content folder with one open 8x8 area and the player spawn at (5, 6).
+fn tiny_content() -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::create_dir(dir.path().join("data")).unwrap();
+    std::fs::create_dir(dir.path().join("maps")).unwrap();
+    std::fs::write(
+        dir.path().join("data/a.toml"),
+        "[item.a]\nname = \"N\"\nexamine = \"E\"\n",
+    )
+    .unwrap();
+    let mut lock = shared::content::IdLock::default();
+    lock.assign(&shared::content::load_defs(dir.path()).unwrap())
+        .unwrap();
+    std::fs::write(dir.path().join("ids.lock"), lock.to_text()).unwrap();
+    let rows = ["\"dddddddd\""; 8].join(", ");
+    let map = format!(
+        "version = 1\narea = \"a\"\nspawn = {{ x = 5, y = 6 }}\n[ground]\nx = 0\ny = 0\nrows = [{rows}]\n"
+    );
+    std::fs::write(dir.path().join("maps/a.toml"), map).unwrap();
+    dir
+}
+
+#[test]
+fn a_broken_map_stops_startup_and_names_the_file() {
+    let dir = tiny_content();
+    std::fs::write(dir.path().join("maps/a.toml"), "version = 9").unwrap();
+    let (code, out, err) = refused(dir.path());
+    assert_eq!(code, Some(1), "{err}");
+    assert!(!out.contains("LISTENING"), "{out}");
+    assert!(err.contains("maps/a.toml"), "{err}");
+}
+
+#[test]
+fn new_characters_start_at_the_map_spawn() {
+    let dir = tiny_content();
+    let mut child = server(dir.path())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    let mut line = String::new();
+    BufReader::new(child.stdout.take().unwrap())
+        .read_line(&mut line)
+        .unwrap();
+    let position = line.trim().strip_prefix("LISTENING ").map(welcome_position);
+    let _ = child.kill();
+    let _ = child.wait();
+    assert_eq!(position, Some(TileCoord::new(5, 6, 0)), "{line:?}");
+}
+
+/// Log in as a new character and return where the server puts it.
+fn welcome_position(addr: &str) -> TileCoord {
+    let mut stream = TcpStream::connect(addr).unwrap();
+    stream
+        .set_read_timeout(Some(std::time::Duration::from_secs(5)))
+        .unwrap();
+    for message in [
+        ClientMessage::Hello(Hello {
+            protocol_version: PROTOCOL_VERSION,
+            client_name: "test".into(),
+        }),
+        ClientMessage::Login {
+            name: "Newcomer".into(),
+        },
+    ] {
+        stream.write_all(&encode_frame(&message).unwrap()).unwrap();
+    }
+    let mut frames = FrameBuffer::new();
+    loop {
+        while let Some(frame) = frames.next_frame().unwrap() {
+            if let ServerMessage::Welcome { position, .. } = decode(&frame).unwrap() {
+                return position;
+            }
+        }
+        let mut buf = [0u8; 1024];
+        let n = stream.read(&mut buf).unwrap();
+        assert!(n > 0, "closed before Welcome");
+        frames.push(&buf[..n]);
+    }
 }

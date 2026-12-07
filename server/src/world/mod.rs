@@ -998,6 +998,22 @@ mod tests {
     }
 
     #[test]
+    fn characters_saved_off_the_exported_map_start_at_its_spawn() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
+        let defs = shared::content::load_defs(&root).unwrap();
+        let map = shared::map::load_maps(&root, &defs).ok().unwrap();
+        let cfg = WorldConfig {
+            spawn: map.spawn,
+            ..WorldConfig::default()
+        };
+        let mut w = TestWorld::with_map(cfg, map.collision);
+        // On the old endless grid, but outside the yard.
+        let wanderer = w.join_as("Wanderer", t(2, 2));
+        w.step_one();
+        assert_eq!(w.pos(wanderer), map.spawn);
+    }
+
+    #[test]
     fn leave_queues_exactly_one_save_with_the_last_position() {
         let mut w = TestWorld::new();
         let c = w.join_as("Bob Smith", t(32, 32));

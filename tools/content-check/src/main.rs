@@ -1,6 +1,7 @@
 //! Validates `content/` and maintains its id lock. Exit codes: 0 fine, 1 problems found, 2 bad arguments.
 
-use shared::content::{Content, Defs, IdLock, Kind, LOCK_FILE, load_defs};
+use shared::content::{Content, ContentError, Defs, IdLock, Kind, LOCK_FILE, load_defs};
+use shared::map::load_maps;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -88,13 +89,16 @@ fn run(root: &Path, action: Action) -> Result<(), Vec<String>> {
     let prefixed = |message: String| vec![format!("{LOCK_FILE}: {message}")];
     match action {
         Action::Check => {
-            let content = Content::load(root)
-                .map_err(|errors| errors.iter().map(ToString::to_string).collect::<Vec<_>>())?;
+            let messages = |errors: Vec<ContentError>| {
+                errors.iter().map(ToString::to_string).collect::<Vec<_>>()
+            };
+            let content = Content::load(root).map_err(messages)?;
+            let map = load_maps(root, &content.defs).map_err(messages)?;
             let counts: Vec<String> = Kind::ALL
                 .iter()
                 .map(|k| format!("{} {}", content.defs.keys(*k).count(), k.prefix()))
                 .collect();
-            println!("OK: {}", counts.join(", "));
+            println!("OK: {}, {} map", counts.join(", "), map.areas);
         }
         Action::Init | Action::Write => {
             let mut lock = if matches!(action, Action::Init) {

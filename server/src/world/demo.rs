@@ -1,4 +1,4 @@
-//! Hand-written collision map used until the map exporter exists.
+//! Hand-written collision maps for tests. The server itself loads the exported maps (`shared::map`).
 
 use shared::collision::{CollisionFlags, CollisionMap};
 use shared::coords::TileCoord;

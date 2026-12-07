@@ -6,6 +6,15 @@ use tempfile::TempDir;
 const A: &str = "[item.a]\nname = \"N\"\nexamine = \"E\"\n";
 const B: &str = "[item.b]\nname = \"N\"\nexamine = \"E\"\n";
 
+const MAP: &str = "version = 1
+area = \"a\"
+spawn = { x = 0, y = 0 }
+[ground]
+x = 0
+y = 0
+rows = [\"d\"]
+";
+
 /// Exit code, stdout, stderr.
 fn run_args(args: &[&str]) -> (i32, String, String) {
     let out = Command::new(env!("CARGO_BIN_EXE_content-check"))
@@ -28,8 +37,14 @@ fn run(dir: &Path, args: &[&str]) -> (i32, String, String) {
 fn content(data: &str) -> TempDir {
     let dir = TempDir::new().unwrap();
     fs::create_dir(dir.path().join("data")).unwrap();
+    fs::create_dir(dir.path().join("maps")).unwrap();
+    set_map(&dir, MAP);
     set_data(&dir, data);
     dir
+}
+
+fn set_map(dir: &TempDir, map: &str) {
+    fs::write(dir.path().join("maps/a.toml"), map).unwrap();
 }
 
 fn set_data(dir: &TempDir, data: &str) {
@@ -130,4 +145,14 @@ fn the_committed_content_passes() {
     let (code, out, err) = run(&dir, &[]);
     assert_eq!(code, 0, "{err}");
     assert!(out.contains("3 item"), "{out}");
+}
+
+#[test]
+fn check_fails_on_a_broken_map_and_names_it() {
+    let dir = content(A);
+    assert_eq!(run(dir.path(), &["--init"]).0, 0);
+    set_map(&dir, &MAP.replace("version = 1", "version = 9"));
+    let (code, _, err) = run(dir.path(), &[]);
+    assert_eq!(code, 1);
+    assert!(err.contains("maps/a.toml"), "{err}");
 }

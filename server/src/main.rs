@@ -1,10 +1,20 @@
 use server::cli::{USAGE, parse_args};
 use server::net::{ServerConfig, start_server};
 use server::world::WorldConfig;
-use server::world::demo::demo_map;
-use shared::content::{Content, Kind};
+use shared::content::{Content, ContentError, Kind};
+use shared::map::load_maps;
 use shared::{branding::DISPLAY_NAME, constants::TICK_MS};
+use std::path::Path;
 use tracing_subscriber::EnvFilter;
+
+/// Log every problem with the content folder and give up.
+fn unusable(content: &Path, problems: &[ContentError]) -> ! {
+    for problem in problems {
+        tracing::error!("{problem}");
+    }
+    tracing::error!(content = %content.display(), "content is not usable; run content-check");
+    std::process::exit(1);
+}
 
 #[tokio::main]
 async fn main() {
@@ -24,17 +34,9 @@ async fn main() {
         .init();
     tracing::info!("{DISPLAY_NAME} server starting (tick = {TICK_MS} ms)");
 
-    // Checked before anything listens. The definitions get their first user with the map (M1 step 7).
-    let content = match Content::load(&cli.content) {
-        Ok(content) => content,
-        Err(problems) => {
-            for problem in &problems {
-                tracing::error!("{problem}");
-            }
-            tracing::error!(content = %cli.content.display(), "content is not usable; run content-check");
-            std::process::exit(1);
-        }
-    };
+    // Checked before anything listens.
+    let content = Content::load(&cli.content).unwrap_or_else(|e| unusable(&cli.content, &e));
+    let map = load_maps(&cli.content, &content.defs).unwrap_or_else(|e| unusable(&cli.content, &e));
     let count = |kind| content.defs.keys(kind).count();
     tracing::info!(
         items = count(Kind::Item),
@@ -44,7 +46,12 @@ async fn main() {
         "content loaded"
     );
 
-    let mut world = WorldConfig::default();
+    tracing::info!(areas = map.areas, spawn = ?map.spawn, "maps loaded");
+
+    let mut world = WorldConfig {
+        spawn: map.spawn,
+        ..WorldConfig::default()
+    };
     if let Some(n) = cli.autosave_ticks {
         world.autosave_ticks = n;
     }
@@ -55,7 +62,7 @@ async fn main() {
         world,
         ..ServerConfig::default()
     };
-    let server = match start_server(cfg, demo_map()).await {
+    let server = match start_server(cfg, map.collision).await {
         Ok(s) => s,
         Err(e) => {
             tracing::error!(error = %e, "could not start the server");
