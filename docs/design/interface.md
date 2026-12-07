@@ -48,7 +48,7 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 |---|---|---|---|
 | `minimap` | top right | 160 x 160 | up to 480 x 480; never tabbed |
 | `messages` | bottom left | 240 x 80 | chat and game messages; keeps 50 lines, scrolls |
-| `inventory` | bottom right | 160 x 100 | 28 empty 40 px slots until step 10 |
+| `inventory` | bottom right | 160 x 100 | 28 slots of 40 px (`docs/design/items.md`) |
 | `skills` | tabbed with inventory | 160 x 100 | 9 empty 56 px slots |
 | `strip` | under inventory | 140 x 40 | one icon per window; never hidden or tabbed |
 

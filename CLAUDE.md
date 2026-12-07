@@ -360,7 +360,6 @@ Write the world bible in `docs/world/` as it grows. Starting proposal:
 /shared/                 Rust crate: protocol, defs, pathfinding, collision, XP math, constants
 /tools/
   content-check/         Validates all data + scripts, generates ID lock file + .d.luau typings
-  icon-render/           Renders item icons from models
 /content/
   /data/                 TOML definitions (items, npcs, objects, drops, shops, recipes, abilities, implants, vars)
   /scripts/server/       Luau server scripts
@@ -401,8 +400,9 @@ river or canal, and the edge of a forest. Definition of done:
 - [ ] **At least 1 implant** equippable alongside gear, with a passive and an active ability.
 - [ ] **One quest** (5–8 steps) using dialogue, choices, items, a small fight and a skill check, all in Luau.
 - [ ] Ground items, XP drops, level-up messages.
+      _Done so far (step 10, part 1): inventory and ground items. XP and level-ups come with skills._
 - [ ] Persistence to SQLite: logging out and back in restores everything.
-      _Done so far: position and run energy (save on leave, every minute, on shutdown; survives restart and kill). The interface layout too. Inventory, skills and vars join as they are built._
+      _Done so far: position and run energy (save on leave, every minute, on shutdown; survives restart and kill). The interface layout and inventory too. Skills and vars join as they are built._
 - [ ] Dev tools (below). Builds on Windows, Linux and macOS.
 
 **The Exchange, multiplayer, crews, Construction, Netrunning and the other regions are after the slice.**
@@ -458,6 +458,7 @@ _One line per system: what it does, where it lives, design doc._
 - The first area is the rail-junction town (`client/areas/junction.tscn`); design in `docs/world/junction.md`.
 - Interface: movable, resizable, tabbed windows (`client/scripts/ui/`), edited from the `Esc` screen; the layout is saved with the character as text the server never reads; one steel theme (`ui/ui_theme.gd`, textures from `client/tools/make_ui_textures.gd`). Docs: `docs/design/interface.md`, ADR 0011.
 - Chat: `Say` intent, rules in `shared::chat`, heard by those who see the speaker (`server::world::chat`); box in the Messages window (`client/scripts/chat_box.gd`). Docs: `docs/design/interface.md`.
+- Items: slot container `shared::inventory`; carried and ground items, `::item` and the audit log in `server::world::items`; panel `client/scripts/ui/inventory_panel.gd`, ground items `client/scripts/ground_items.gd`; models from `client/tools/make_item_models.gd`, icons from `render_item_icons.gd`. Docs: `docs/design/items.md`, `economy.md`.
 - Minimap: drawn square map from the map files, compass and run orb (`client/scripts/minimap*.gd`). Docs: `docs/design/interaction.md`.
 - Characters: animated CC0 people (`client/scripts/character.gd`, `client/models/characters/`) on one shared skeleton; motion state from `client-ext`. Docs: `docs/design/characters.md`.
 - Versions: `docs/tech/versions.md`. Decisions: `docs/tech/decisions/`.
@@ -468,13 +469,13 @@ _One line per system: what it does, where it lives, design doc._
 - Build extension: `cargo build -p client-ext`
 - Godot smoke test (also the `godot-smoke` CI job): `D:\Tools\Godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe --headless --path client -- --quit-after-smoke`
 - Godot net and world smoke tests (CI too; build first with `cargo build -p client-ext -p server`; the server path is relative to `client/`): `... --headless --path client -- --quit-after-net-smoke --server=../target/debug/server.exe` prints `NET_OK:...` then restarts the server on the same database and prints `PERSIST_OK:...`, `-- --quit-after-world-smoke --server=...` prints `WORLD_OK`, and `-- --quit-after-login-smoke` / `-- --quit-after-ui-smoke` (no server needed) print `LOGIN_OK` / `UI_OK`. All fail within 60 s instead of hanging.
-- Play the dev view: `cargo build -p server -p client-ext`, then open `client/` in Godot and press F5: a login screen asks for a character name (remembered in `user://login.cfg`; `-- --name=<name>` skips it), then the world opens on a database in Godot's user data directory (`-- --db=<path>` overrides) (left click walks or does the first option, right click opens the menu, `R` toggles run, middle-drag, WASD or arrows orbit, scroll zooms; on the minimap, click walks, scroll zooms it, the compass faces north and the orb toggles run; `Enter` chats, `Esc` leaves chat, else opens the screen with Edit interface; `F1` toggles the dev readout). The server path defaults to `target/debug/server[.exe]` and the content folder to `content/`; override with `-- --server=<path>` / `-- --content=<dir>`. A second instance joins its own server, so for two players in one world run `server` yourself and use `GameConnection.connect_to`.
-- Dev screenshot (windowed, opens a window briefly): `... --path client --resolution 1280x720 -- --screenshot=<file.png> --server=../target/debug/server.exe` (`--menu` or `--hover` aims at Mara; `--view=yaw,pitch,distance`; `--at=x,y` goes there first, `--walk=x,y` sets off just before the picture, `--run` turns running on, `--edit` shows interface editing, `--esc` the Esc screen, `--chat` a conversation; also prints frame and hover cost)
-- Run server: `cargo run -p server -- --port 0 [--db <path>] [--content <dir>] [--exit-on-stdin-close]` (the flag shuts the server down when stdin closes, which is how a client-spawned child dies with its parent; prints `LISTENING 127.0.0.1:<port>` on stdout; `--content` defaults to `content` and the server will not start if it is broken; `--db` is the SQLite file, default `rustbloom.db` in the working directory, `:memory:` for a throwaway one; `RUST_LOG=debug` shows per-tick timing on stderr)
+- Play the dev view: `cargo build -p server -p client-ext`, then open `client/` in Godot and press F5: a login screen asks for a character name (remembered in `user://login.cfg`; `-- --name=<name>` skips it), then the world opens on a database in Godot's user data directory (`-- --db=<path>` overrides) (left click walks or does the first option, right click opens the menu, `R` toggles run, middle-drag, WASD or arrows orbit, scroll zooms; on the minimap, click walks, scroll zooms it, the compass faces north and the orb toggles run; `Enter` chats, `Esc` leaves chat, else opens the screen with Edit interface; `F1` toggles the dev readout; in the inventory, drag moves an item, left click uses it, right click lists Use, Drop and Examine; `::item scrip 100` in chat gives items). The server path defaults to `target/debug/server[.exe]` and the content folder to `content/`; override with `-- --server=<path>` / `-- --content=<dir>`. A second instance joins its own server, so for two players in one world run `server` yourself and use `GameConnection.connect_to`.
+- Dev screenshot (windowed, opens a window briefly): `... --path client --resolution 1280x720 -- --screenshot=<file.png> --server=../target/debug/server.exe` (`--menu` or `--hover` aims at Mara; `--view=yaw,pitch,distance`; `--at=x,y` goes there first, `--walk=x,y` sets off just before the picture, `--run` turns running on, `--edit` shows interface editing, `--esc` the Esc screen, `--chat` a conversation, `--items` a full inventory and dropped things; also prints frame and hover cost)
+- Run server: `cargo run -p server -- --port 0 [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]` (`--dev` allows `::item`; the other flag shuts the server down when stdin closes, which is how a client-spawned child dies with its parent; prints `LISTENING 127.0.0.1:<port>` on stdout; `--content` defaults to `content` and the server will not start if it is broken; `--db` is the SQLite file, default `rustbloom.db` in the working directory, `:memory:` for a throwaway one; `RUST_LOG=debug` shows per-tick timing on stderr)
 - Check content (CI too): `cargo run -p content-check`; after adding content `-- --write`; renaming or removing a key: `-- --rename <old> <new>`, `-- --retire <key>` (`docs/design/content.md`).
 - Export maps (CI checks maps and models with `-- --check`; build `client-ext` first): `... --headless --path client -s res://addons/map_export/cli.gd`, or Project > Tools > Export maps in the editor; exporter tests: `... -s res://addons/map_export/export_test.gd`.
 - After adding third-party textures: `... --headless --path client -s res://tools/stylize_textures.gd` (shrinks and flattens them into our look).
-- Icon render: not implemented yet.
+- Item art after adding an item: `... --headless --path client -s res://tools/make_item_models.gd`, `... --path client -s res://tools/render_item_icons.gd` (opens a window), then `... --headless --path client --import`.
 
 ## 14. Open questions for the user
 - Final game title (candidates: **Rustbloom**, **Ashgrid**, **Lowlight**, **Afterlight**; trademark and Steam

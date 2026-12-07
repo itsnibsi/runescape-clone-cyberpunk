@@ -24,6 +24,10 @@ close.
 intent. The server drops a connection whose outbound queue is full or whose write stalls for 10 s.
 
 ## Version history
+- 11: client adds `MoveItem { from, to }` (index 9), `DropItem { slot }`, `PickUp { ground, run }` and
+  `UseItem { slot, on, run }` (12); `on` is another slot, an NPC, an object or a ground item. Server adds
+  `Inventory { items }` (index 11, all filled slots, on joining and on change) and `GroundItems { added, removed }`
+  (12, per recipient). Ground ids are their own space, apart from entities.
 - 10: client adds `Say { text }` (index 8) and server adds `Chat { speaker, name, text }` (index 10). `shared::chat`
   says what is accepted (one line, up to 300 characters); `Chat` goes to the speaker and to everyone who sees them.
 - 9: client adds `SetLayout { layout }` (index 7) and server adds `Layout { layout }` (index 9): the interface layout,

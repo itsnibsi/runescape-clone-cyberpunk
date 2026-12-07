@@ -15,6 +15,8 @@ Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `
   brackets round a person (following them) or an object until it answers (at least 0.6 s). Brackets slide out from the middle
   over 0.18 s on each new click. There is no flag in the world; the minimap still shows one.
 - **Examine** is local: fixed text from the content the client already has.
+- **Ground items** are targets too, with Pick up and Examine, and light up like anything usable. See
+  `docs/design/items.md` for them and for Use.
 
 ## Minimap
 Code: `client/scripts/minimap.gd`, `minimap_painter.gd`, `minimap_math.gd`.

@@ -1,6 +1,6 @@
 # Items, inventory and ground items (M1 step 10, part 1 of 4)
 
-Status: **approved 2026-12-07** (with the corrections folded in below).
+Status: **approved 2026-12-07** (with the corrections folded in below), **built**; awaiting the verdict in play.
 
 Step 10 is built in four parts: this one, then equipment, bank and shop. XP drops and level-up messages move to step 12,
 when something first gives XP.

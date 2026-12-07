@@ -34,8 +34,9 @@ chat (`2026-12-07-chat.md`, awaiting the verdict in play).
     shared skeleton, replacing the simple figures.
 9. **UI framework.** Theme and 9-slice "worn diegetic tech" frames, window manager (movable, resizable, lockable,
    tabbed), layout persistence on the server, chat and game messages.
-10. **Items, inventory, equipment, bank, shop, ground items.** 28 slots, stacking and notes, equipment slots, bank tabs,
-    NPC shop with restock timers, XP drops and level-up messages.
+10. **Items, inventory, equipment, bank, shop, ground items**, in four parts: items, inventory and ground items
+    (`2026-12-07-items-inventory.md`, built); then equipment; bank (tabs, noted items); shop (restock, Scrip). XP drops
+    and level-up messages moved to step 12, where XP first appears.
 11. **Luau server scripting.** `mlua` sandbox with instruction budgets, suspendable dialogue and quest scripts, typed
     API (`.d.luau` generation), hot reload in dev builds, dialogue UI.
 12. **Skills loop.** Salvaging, Fabrication, Fishing, Cooking: gather, craft, XP, level requirements, skill panel.

@@ -8,7 +8,7 @@ How characters are stored and when. Decisions and reasons: `docs/tech/decisions/
   Times are unix seconds.
 
 ## Snapshot versioning
-`CharacterSnapshot` (`server/src/persist/snapshot.rs`) is what survives logout: the position, run energy (since schema 2) and the interface layout (since schema 3, ADR 0011). Rules:
+`CharacterSnapshot` (`server/src/persist/snapshot.rs`) is what survives logout: the position, run energy (since schema 2) and the interface layout (since schema 3, ADR 0011) and the inventory's filled slots (since schema 4). Rules:
 - Every write stores `CURRENT_SCHEMA`. Unknown extra JSON fields are ignored when reading.
 - **To change the snapshot:** bump `CURRENT_SCHEMA`, add a function `fn(&mut serde_json::Value) -> Result<(), String>` that turns
   schema *n* into *n + 1* to the end of `MIGRATIONS`, and add a fixture test with a hand-written JSON of the old version. Never
@@ -22,8 +22,15 @@ How characters are stored and when. Decisions and reasons: `docs/tech/decisions/
 | Player leaves (logout, disconnect, dropped connection) | `World` stage 1 |
 | Every 600 ticks (a minute) per player, offset by connection id so players spread out | `World::stage_autosave`, stage 7 |
 | Server shutdown, for everyone still in the world | tick runner, then the actor drains |
+| Dropping, picking up or being given an item: at once | `World` (`items.rs`) |
 Economically important events (trades, Exchange) will save immediately when they exist.
 After a `kill -9` a character is at most one autosave interval (60 s) behind.
+
+## Item audit log
+`item_audit(id, at, tick, character_id NULL, item, count, reason)`. `count` is positive into a character's hands and
+negative out of them or out of the world. A character's lines are written in the same transaction as the snapshot that
+shows the change; if several saves are merged while the database is slow, every line is kept. Lines with no character
+(`despawn`) are written on their own.
 
 ## Ordering guarantee
 `try_save` records the snapshot in a shared map first; the actor writes that map before handling any command, including a
@@ -31,5 +38,5 @@ After a `kill -9` a character is at most one autosave interval (60 s) behind.
 it loads at least everything the previous session had saved.
 
 ## Not here yet
-Inventory, skills and vars in the snapshot (they join as their systems arrive), the item audit log (step 10), passwords,
+Skills and vars in the snapshot (they join as their systems arrive), passwords,
 several characters per account, Postgres.
