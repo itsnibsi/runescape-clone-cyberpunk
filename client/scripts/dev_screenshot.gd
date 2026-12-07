@@ -14,6 +14,12 @@ func run(args: PackedStringArray) -> void:
 	var conn: Node = world.conn
 	while conn.own_id() < 0 or not world.views.has(conn.own_id()):
 		await get_tree().process_frame
+	# `--view=yaw,pitch,distance` (degrees, degrees, metres) overrides the default camera.
+	for a in args:
+		if a.begins_with("--view="):
+			var v := a.substr("--view=".length()).split_floats(",")
+			world.rig.distance = v[2]
+			world.rig.set_angles(deg_to_rad(v[0]), deg_to_rad(v[1]))
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
 	peer.connect_to("127.0.0.1", conn.server_port(), "Neighbour")

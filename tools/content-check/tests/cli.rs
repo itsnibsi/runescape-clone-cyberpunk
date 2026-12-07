@@ -156,3 +156,38 @@ fn check_fails_on_a_broken_map_and_names_it() {
     assert_eq!(code, 1);
     assert!(err.contains("maps/0_0.toml"), "{err}");
 }
+
+#[test]
+fn third_party_files_and_their_listing_must_match() {
+    // A repository: `content/` with `client/` beside it.
+    let repo = TempDir::new().unwrap();
+    let source = content(A);
+    let root = repo.path().join("content");
+    fs::rename(source.path(), &root).unwrap();
+    assert_eq!(run(&root, &["--init"]).0, 0);
+    let assets = repo.path().join("client/assets/third_party");
+    fs::create_dir_all(assets.join("site/Rock")).unwrap();
+    fs::write(assets.join("site/Rock/rock.jpg"), "x").unwrap();
+    fs::write(assets.join("site/Rock/rock.jpg.import"), "x").unwrap();
+    fs::write(assets.join("site/loose.glb"), "x").unwrap();
+
+    let (code, _, err) = run(&root, &[]);
+    assert_eq!(code, 1);
+    assert!(err.contains("THIRD_PARTY.md"), "{err}");
+
+    let list = "| Path | Source |\n|---|---|\n| `site/Rock/` | u |\n| `site/gone.glb` | u |\n";
+    fs::write(assets.join("THIRD_PARTY.md"), list).unwrap();
+    let (code, _, err) = run(&root, &[]);
+    assert_eq!(code, 1);
+    assert!(err.contains("site/loose.glb: not listed"), "{err}");
+    assert!(err.contains("site/gone.glb: listed but missing"), "{err}");
+    assert!(!err.contains("rock.jpg"), "{err}");
+
+    fs::write(
+        assets.join("THIRD_PARTY.md"),
+        list.replace("site/gone.glb", "site/loose.glb"),
+    )
+    .unwrap();
+    let (code, _, err) = run(&root, &[]);
+    assert_eq!(code, 0, "{err}");
+}

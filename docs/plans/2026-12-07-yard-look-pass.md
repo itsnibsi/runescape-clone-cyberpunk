@@ -1,6 +1,6 @@
 # Yard look pass and asset pipeline (M1 step 7c)
 
-Status: **design, awaiting approval**. The task list is added after approval.
+Status: **approved 2026-12-07**, in progress.
 
 The town moves to 7d and the minimap to 7e.
 
@@ -51,3 +51,22 @@ You press F5 and think it looks like a place.
 ## Left to the builder
 Which packs and pieces, shader details, lamp placement. Examine texts for new named objects are drafts for you to edit;
 most clutter is unnamed scenery.
+
+---
+
+# Implementation plan
+Executed inline on `main`.
+
+## Review focus
+1. A third-party file nobody listed, or a listing with no file: `content-check` fails and names it.
+2. Surface edges: blending must not hide where water starts, since water blocks.
+3. A texture or model that fails to load: a visible fallback, no crash.
+4. Dressing must not change what the smoke tests walk over (3 east, 3 north of the start).
+5. Frame time with the new ground, shadows and models.
+
+## Tasks
+1. **Asset listing check** in `content-check`: every file under `client/assets/third_party/` is covered by a path in
+   backticks in the first column of its `THIRD_PARTY.md` (a folder ends in `/`), and every listed path exists.
+2. **Checkpoint:** a few ambientCG ground sets and Poly Haven models, blended ground shader, new light, a few props.
+   Before and after screenshots, frame time. **Stop for the style verdict.**
+3. After the verdict: the rest of the dressing, water, vegetation, lamps, dust, docs.

@@ -1,5 +1,7 @@
 //! Validates `content/` and maintains its id lock. Exit codes: 0 fine, 1 problems found, 2 bad arguments.
 
+mod assets;
+
 use shared::content::{Content, ContentError, Defs, IdLock, Kind, LOCK_FILE, load_defs};
 use shared::map::load_maps;
 use std::fs;
@@ -94,6 +96,10 @@ fn run(root: &Path, action: Action) -> Result<(), Vec<String>> {
             };
             let content = Content::load(root).map_err(messages)?;
             let map = load_maps(root, &content.defs).map_err(messages)?;
+            let unlisted = assets::problems(root);
+            if !unlisted.is_empty() {
+                return Err(unlisted);
+            }
             let counts: Vec<String> = Kind::ALL
                 .iter()
                 .map(|k| format!("{} {}", content.defs.keys(*k).count(), k.prefix()))
