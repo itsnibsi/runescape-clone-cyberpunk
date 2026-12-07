@@ -39,3 +39,4 @@
 
 - Interface: named layout presets, a UI scale slider and key rebinding (they want a fuller settings screen); decide the
   default layout once the inventory and ability bar exist.
+- Resize windows from every edge and corner, not just the bottom-right grip (asked for by the user after step 9, part 1).
