@@ -2,7 +2,7 @@ extends Node
 ## Dev tool, not a test: `godot --path client -- --screenshot=<file.png> --server=<path>` (windowed, not headless).
 ## Joins a second player who walks nearby, clicks a destination for the first, and saves what the camera sees.
 ## `--at=x,y` first runs the player to that tile. `--speech` talks to Mara and waits for the answer;
-## `--select=<name>` chooses that thing's first option just before the picture; `--walk=x,y` sets off just before it.
+## `--select=<name>` chooses that thing's first option just before the picture; `--walk=x,y` sets off just before it, `--run` turns running on first.
 ## With `--menu` or `--hover` it opens Mara's right-click menu, or hovers them, instead of clicking.
 
 func run(args: PackedStringArray) -> void:
@@ -89,6 +89,8 @@ func run(args: PackedStringArray) -> void:
 					break
 			await get_tree().process_frame
 			await get_tree().process_frame
+	if "--run" in args:
+		world.toggle_run()
 	for a in args:
 		if a.begins_with("--walk="):
 			var to := a.substr("--walk=".length()).split_floats(",")

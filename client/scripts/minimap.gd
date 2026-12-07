@@ -11,7 +11,7 @@ signal north_requested
 signal run_requested
 
 const MAP := 200.0
-const CORNER := 20.0  # radius of the compass and the orb
+const CORNER := 22.0  # radius of the compass and the orb
 const MARGIN := 6.0
 const MIN_SCALE := 3.0
 const MAX_SCALE := 10.0
@@ -21,6 +21,8 @@ const FRAME := Color(0.17, 0.15, 0.13)
 const RIM := Color(0.46, 0.38, 0.28)
 const AMBER := Color(1.0, 0.76, 0.34)
 const RUST := Color(0.78, 0.42, 0.16)
+const NEEDLE_NORTH := Color(0.80, 0.20, 0.14)
+const NEEDLE_SOUTH := Color(0.62, 0.62, 0.60)
 const SELF := Color.WHITE
 const NPC := Color(1.0, 0.86, 0.20)
 const PLAYER := Color(0.45, 0.85, 1.0)
@@ -181,11 +183,16 @@ func _draw_compass() -> void:
 	var centre := _compass.size / 2.0
 	_compass.draw_circle(centre, CORNER, FRAME)
 	_compass.draw_arc(centre, CORNER - 1.0, 0.0, TAU, 40, RIM, 2.0, true)
-	# The "N" is the north end of the needle, with a tail pointing the other way.
+	# Marks for east, south and west turn with the needle; its red end is north.
 	var north := Vector2.UP.rotated(_yaw)
 	var side := north.orthogonal() * 5.0
-	_compass.draw_colored_polygon([centre + side, centre - side, centre - north * 15.0], RUST)
-	_letter(_compass, centre + north * 8.0, "N", 15, SELF)
+	for quarter in range(1, 4):
+		var mark := north.rotated(quarter * PI / 2.0)
+		_compass.draw_line(centre + mark * (CORNER - 7.0), centre + mark * (CORNER - 3.0), RIM, 2.0, true)
+	var reach := north * (CORNER - 4.0)
+	_compass.draw_colored_polygon([centre + side, centre + reach, centre - side], NEEDLE_NORTH)
+	_compass.draw_colored_polygon([centre - side, centre - reach, centre + side], NEEDLE_SOUTH)
+	_compass.draw_circle(centre, 2.5, FRAME)
 
 func _draw_orb() -> void:
 	var centre := _orb.size / 2.0
@@ -195,7 +202,22 @@ func _draw_orb() -> void:
 	if _energy > 0.0:
 		_orb.draw_arc(centre, CORNER - 4.0, -PI / 2.0, -PI / 2.0 + TAU * _energy / 100.0, 40, color, 4.0, true)
 	_orb.draw_arc(centre, CORNER - 1.0, 0.0, TAU, 40, color, 2.0, true)
-	_letter(_orb, centre, str(floori(_energy)), 12, AMBER if _running else SELF)
+	_runner(centre, Color(AMBER, 0.6) if _running else Color(SELF, 0.38))
+	_letter(_orb, centre, "%d%%" % floori(_energy), 11, AMBER if _running else SELF)
+
+## A figure in mid-stride, drawn faint behind the percentage. Points are pixels from the orb's centre.
+func _runner(centre: Vector2, color: Color) -> void:
+	_orb.draw_circle(centre + Vector2(4.0, -11.0), 3.0, color)
+	for limb: Array in [
+		[Vector2(2.0, -7.0), Vector2(-2.0, 2.0)],  # body
+		[Vector2(-8.0, -3.0), Vector2(-4.0, -7.0), Vector2(1.0, -6.0), Vector2(5.0, -1.0), Vector2(10.0, -2.0)],  # arms
+		[Vector2(-2.0, 2.0), Vector2(4.0, 6.0), Vector2(2.0, 13.0)],  # front leg
+		[Vector2(-2.0, 2.0), Vector2(-5.0, 8.0), Vector2(-12.0, 9.0)],  # back leg
+	]:
+		var points := PackedVector2Array()
+		for point: Vector2 in limb:
+			points.append(centre + point)
+		_orb.draw_polyline(points, color, 3.0, true)
 
 func _letter(on: Control, centre: Vector2, text: String, font_size: int, color: Color) -> void:
 	var font := get_theme_default_font()

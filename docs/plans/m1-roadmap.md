@@ -26,7 +26,7 @@ approved before coding (CLAUDE.md §11).
 
 Next: step 9, the UI framework.
 7d. **The first area** (`2026-12-07-first-area.md`, built; awaiting the verdict on the dressing).
-7e. **Minimap** (`2026-12-07-minimap.md`, done; awaiting the verdict).
+7e. **Minimap** (`2026-12-07-minimap.md`, done).
 8. **Interaction layer** (`2026-12-07-interaction-layer.md`, done): right-click menus, examine, hover cursors, Mara,
    walk-then-act, run energy.
 8b. **Rigged characters** (`2026-12-07-rigged-characters.md`, done): animated CC0 people with idle, walk and run on a
