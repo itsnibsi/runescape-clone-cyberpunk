@@ -1,6 +1,8 @@
 # Map format and exporter (M1 step 7a)
 
-Status: **design, awaiting approval**. The task list is added after approval.
+Status: **approved 2026-12-07**, in progress.
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans. Steps use checkbox (`- [ ]`) syntax.
 
 ## Intent
 Areas are Godot scenes. The server gets its map from an export of those scenes, and the client shows the same scenes, so
@@ -68,3 +70,90 @@ new fence is what stops you.
 
 ## Left to the builder
 File field names, piece script names, test yard layout. The loader and export format get ADR 0008.
+
+---
+
+# Implementation plan
+
+**Tech:** existing crates only (`serde`, `toml`), GDScript, Godot 4.7.2. Executed inline, on `main` as before.
+
+## Global constraints
+- Tile `(x, y)` is Godot `(x + 0.5, h, -(y + 0.5))`. North is -z. Only `client/scripts/tile_space.gd` knows this.
+- Tests first; Conventional Commits; `cargo test`, fmt and clippy green before each commit.
+- Export output is LF and byte-stable.
+
+## Review focus
+1. A node dragged off the grid, tilted or scaled: the export fails and names the node, never rounds silently.
+2. A rotated 2x2 object or wall: the server blocks exactly the tiles the editor shows (all four turns tested).
+3. Tiles in a loaded map square that have no ground: blocked, not open.
+4. A character saved on the old endless grid, now off the map: arrives at spawn.
+5. A scene deleted or renamed but its export left behind: `--check` fails.
+
+## Anchoring and the file
+An object node sits on the centre of its anchor tile; a larger footprint extends east and north of it, and turns about it.
+`rot` is quarter turns counter-clockwise (0-3). A wall is on the anchor's north edge at `rot = 0`, then W, S, E. A ground
+node sits on the south-west corner of its rectangle. Exactly one player spawn exists across all maps.
+
+```toml
+version = 1
+area = "test_yard"
+spawn = { x = 32, y = 32 }
+
+[ground]            # x, y: south-west tile. rows: northernmost first.
+x = 16              # . none, d dirt, g gravel, c concrete, m grass, w water
+y = 16
+rows = ["dddd", "ddww"]
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 40
+rot = 0
+
+[[npc]]
+key = "npc.dockhand_mara"
+x = 30
+y = 35
+```
+
+## Tasks
+
+### Task 1: `shared::map`
+**Files:** `shared/src/map.rs`, `shared/src/lib.rs`, `shared/src/content/{defs,load,mod}.rs`.
+**Produces:** `ObjectShape { Solid, Wall }` as `ObjectDef::shape`; `map::load_maps(content_root: &Path, defs: &Defs)
+-> Result<WorldMap, Vec<ContentError>>` with `WorldMap { collision: CollisionMap, spawn: TileCoord, areas: usize }`.
+- [ ] Failing tests: ground, water, off-ground in a loaded square (focus 3); solid footprint and wall edge at `rot` 0-3
+  (focus 2); `blocks_walk = false`; errors for no maps, bad TOML, unknown field, version, unknown key, `rot = 4`, ragged
+  rows, unknown surface, overlapping solids, object off ground, spawn or NPC on a blocked tile, spawn count not one,
+  areas overlapping; a wall object that is not 1x1.
+- [ ] Implement. Commit `feat(shared): map loading and collision`.
+
+### Task 2: Compass fix
+**Files:** `client/scripts/{tile_space,world_view,entity_view,world_smoke}.gd`.
+**Produces:** `TileSpace.to_world(tile: Vector2, height := 0.0) -> Vector3` (tile centre), `TileSpace.to_tile(world) -> Vector2i`.
+- [ ] Failing smoke: clicking above the player on screen, at yaw 0, walks to `own + (0, 3)`.
+- [ ] Implement. Commit `fix(client): north is up and the world is no longer mirrored`.
+
+### Task 3: Authoring nodes, test yard and exporter
+**Files:** `client/addons/map_export/{plugin.cfg,plugin.gd,exporter.gd,cli.gd,export_test.gd}`, `.../nodes/*.gd`,
+`client/areas/test_yard.tscn`, `client/areas/pieces/{slag_heap,chain_fence,shed_wall}.tscn`,
+`content/data/objects.toml` (`shed_wall`, shapes), `content/ids.lock`, `content/maps/test_yard.toml`, CI, `project.godot`.
+**Produces:** `godot --headless --path client -s res://addons/map_export/cli.gd [-- --check]`; exit 0 or 1.
+- [ ] Failing `export_test.gd`: off-grid, tilted and scaled nodes, two spawns, empty key all give errors naming the node
+  (focus 1); a small built scene gives exactly the expected text; `rotation.y` of 90 degrees exports `rot = 1`.
+- [ ] Implement, build the yard, export. `--check` fails on a differing or orphaned file (focus 5). Add both runs to CI.
+  Commit `feat(client): map authoring nodes and exporter`.
+
+### Task 4: Server and `content-check` use maps
+**Files:** `server/src/{main,world/mod,world/demo}.rs`, `tools/content-check/src/main.rs`, test fixtures.
+- [ ] Failing tests: server refuses a broken map naming the file; `content-check` fails on one; a character saved off the
+  map joins at spawn (focus 4).
+- [ ] Implement; `demo_map` goes, `open_map` stays for tests. Commit `feat(server): load the exported maps`.
+
+### Task 5: Client shows the area
+**Files:** `client/scripts/world_view.gd`; remove `grid.gdshader`.
+- [ ] Instance every scene in `res://areas/`; run all smoke tests; take and look at a screenshot.
+  Commit `feat(client): render the authored area`.
+
+### Task 6: Docs
+`docs/design/maps.md` (how to edit and export), ADR 0008, CLAUDE.md §10/§12/§13, roadmap (7a/7b/7c), this outcome.
