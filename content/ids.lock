@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 4
 npc = 2
-object = 3
+object = 4
 
 [item]
 raw_canal_fish = 1
@@ -16,4 +16,5 @@ dockhand_mara = 1
 
 [object]
 chain_fence = 1
+shed_wall = 3
 slag_heap = 2

@@ -73,6 +73,12 @@ jobs:
         run: |
           "$GODOT_BIN" --headless --path client -- --quit-after-smoke 2>&1 | tee smoke.log
           grep -q "EXT_OK:" smoke.log
+      - name: Map exporter tests, and the committed maps match their scenes
+        run: |
+          "$GODOT_BIN" --headless --path client -s res://addons/map_export/export_test.gd 2>&1 | tee export-test.log
+          grep -q "EXPORT_OK" export-test.log
+          "$GODOT_BIN" --headless --path client -s res://addons/map_export/cli.gd -- --check 2>&1 | tee maps.log
+          grep -q "MAPS_OK" maps.log
       - name: Net smoke test (client starts the server, joins and walks)
         # Godot runs with the project folder as its working directory, so the server path is relative to `client/`.
         run: |

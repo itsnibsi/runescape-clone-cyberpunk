@@ -9,3 +9,10 @@ options = ["Salvage"]
 [object.chain_fence]
 name = "Chain-link fence"
 examine = "Keeps out anyone who can't find the hole."
+shape = "wall"
+
+[object.shed_wall]
+name = "Shed wall"
+examine = "Corrugated tin, patched with other corrugated tin."
+shape = "wall"
+blocks_projectiles = true

@@ -1,0 +1,671 @@
+# Generated from the Godot scene of the same name. Do not edit.
+version = 1
+area = "test_yard"
+spawn = { x = 32, y = 32 }
+
+[ground]
+x = 16
+y = 16
+rows = [
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmddddddddddddddddddddddddmmmm",
+  "mmmmddddddddddddddddddddddddmmmm",
+  "mmmmdddwwwwdddddddddddddddddmmmm",
+  "mmmmddwwwwwwddddddddddddddddmmmm",
+  "mmmmddwwwwwwddddddddcccccdddmmmm",
+  "mmmmddwwwwwwddddddddcccccdddmmmm",
+  "mmmmddwwwwwwddddddddcccccdddmmmm",
+  "mmmmddwwwwwwddddddddcccccdddmmmm",
+  "mmmmddddddddddddddddddddddddmmmm",
+  "mmmmddddddddddddddddddddddddmmmm",
+  "mmmmddddggggggggggggggggddddmmmm",
+  "mmmmddddggggggggggggggggddddmmmm",
+  "mmmmddddggggggggggggggggddddmmmm",
+  "mmmmdddddddddddgggddddddddddmmmm",
+  "mmmmdddddddddddgggddddddddddmmmm",
+  "mmmmdddddddddddgggddddddddddmmmm",
+  "mmmmdddddddddddgggddddddddddmmmm",
+  "mmmmdddddddddddgggddddddddddmmmm",
+  "mmmmdddddddddddgggddddddddddmmmm",
+  "mmmmdddddddddddgggddddddddddmmmm",
+  "mmmmmmmmmmmmmmmgggmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmgggmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmgggmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmgggmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmgggmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmgggmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmgggmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmgggmmmmmmmmmmmmmm",
+]
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 24
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 21
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 22
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 23
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 24
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 25
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 26
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 27
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 28
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 29
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 30
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 34
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 35
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 36
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 37
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 38
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 39
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 40
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 41
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 42
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 24
+rot = 2
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 24
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 25
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 25
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 26
+rot = 1
+
+[[object]]
+key = "object.slag_heap"
+x = 27
+y = 26
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 26
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 27
+rot = 1
+
+[[object]]
+key = "object.slag_heap"
+x = 23
+y = 27
+rot = 0
+
+[[object]]
+key = "object.slag_heap"
+x = 39
+y = 27
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 27
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 28
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 28
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 29
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 29
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 30
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 30
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 31
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 31
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 32
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 32
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 33
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 33
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 34
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 34
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 35
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 36
+rot = 1
+
+[[object]]
+key = "object.shed_wall"
+x = 36
+y = 36
+rot = 1
+
+[[object]]
+key = "object.shed_wall"
+x = 36
+y = 36
+rot = 2
+
+[[object]]
+key = "object.shed_wall"
+x = 37
+y = 36
+rot = 2
+
+[[object]]
+key = "object.shed_wall"
+x = 39
+y = 36
+rot = 2
+
+[[object]]
+key = "object.shed_wall"
+x = 40
+y = 36
+rot = 2
+
+[[object]]
+key = "object.shed_wall"
+x = 40
+y = 36
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 36
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 37
+rot = 1
+
+[[object]]
+key = "object.shed_wall"
+x = 36
+y = 37
+rot = 1
+
+[[object]]
+key = "object.shed_wall"
+x = 40
+y = 37
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 37
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 38
+rot = 1
+
+[[object]]
+key = "object.shed_wall"
+x = 36
+y = 38
+rot = 1
+
+[[object]]
+key = "object.shed_wall"
+x = 40
+y = 38
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 38
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 39
+rot = 1
+
+[[object]]
+key = "object.shed_wall"
+x = 36
+y = 39
+rot = 0
+
+[[object]]
+key = "object.shed_wall"
+x = 36
+y = 39
+rot = 1
+
+[[object]]
+key = "object.shed_wall"
+x = 37
+y = 39
+rot = 0
+
+[[object]]
+key = "object.shed_wall"
+x = 38
+y = 39
+rot = 0
+
+[[object]]
+key = "object.shed_wall"
+x = 39
+y = 39
+rot = 0
+
+[[object]]
+key = "object.shed_wall"
+x = 40
+y = 39
+rot = 0
+
+[[object]]
+key = "object.shed_wall"
+x = 40
+y = 39
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 39
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 40
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 40
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 41
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 41
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 42
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 42
+rot = 3
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 20
+y = 43
+rot = 1
+
+[[object]]
+key = "object.chain_fence"
+x = 21
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 22
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 23
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 24
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 25
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 26
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 27
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 28
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 29
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 30
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 31
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 32
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 33
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 34
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 35
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 36
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 37
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 38
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 39
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 40
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 41
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 42
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 43
+rot = 0
+
+[[object]]
+key = "object.chain_fence"
+x = 43
+y = 43
+rot = 3
+
+[[npc]]
+key = "npc.dockhand_mara"
+x = 30
+y = 34
