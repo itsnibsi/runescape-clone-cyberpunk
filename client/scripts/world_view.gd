@@ -21,6 +21,8 @@ const Minimap := preload("res://scripts/minimap.gd")
 const WindowManager := preload("res://scripts/ui/window_manager.gd")
 const WindowStrip := preload("res://scripts/ui/window_strip.gd")
 const Placeholder := preload("res://scripts/ui/placeholders.gd")
+const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
+const GroundItems := preload("res://scripts/ground_items.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
@@ -55,6 +57,8 @@ var messages: ScrollContainer
 var chat: VBoxContainer
 var dev_panel: PanelContainer  # the F1 readout
 var slot_panels := {}  # window id -> its slot grid
+var ground: Node3D  # the items lying about
+var using := {}  # {slot, name, item} while a carried item is selected for use
 var windows: Control
 var strip: Control
 var settings: Control
@@ -81,11 +85,15 @@ func _ready() -> void:
 	_build_backdrop()
 	_build_markers()
 	_build_ui()
+	ground = GroundItems.new()
+	ground.library = _library
+	add_child(ground)
 	rig = CameraRig.new()
 	add_child(rig)
 	conn = ClassDB.instantiate("GameConnection")
 	add_child(conn)
 	chat.max_chars = conn.max_chat_chars()
+	conn.set_dev(OS.is_debug_build())  # `::item` and friends, on our own server only
 	if not conn.start_local(_server_path(), content_path(), _db_path(), _player_name()):
 		_show_banner(conn.last_error())
 		start_failed.emit.call_deferred(conn.last_error())
@@ -99,6 +107,12 @@ func _input(event: InputEvent) -> void:
 			and (event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_RIGHT) \
 			and chat.active() and not windows.window_rect("messages").has_point(event.position):
 		chat.deactivate()
+	# A click on any other part of the interface ends a Use. The world, the inventory and the menu decide for themselves.
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT \
+			and not using.is_empty() and windows.covers(event.position) \
+			and not windows.window_rect("inventory").has_point(event.position) \
+			and not (menu.visible and menu.get_global_rect().has_point(event.position)):
+		stop_using()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
@@ -119,6 +133,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## One step back out: editing ends, else the screen closes or opens.
 func _escape() -> void:
+	stop_using()
 	if windows.editing():
 		windows.set_editing(false)
 	elif settings.visible:
@@ -167,6 +182,7 @@ func tile_at_screen(pos: Vector2) -> Variant:
 ## The things under a screen position, nearest first.
 func targets_at(pos: Vector2) -> Array:
 	var all: Array = map.targets()
+	all.append_array(ground.targets())
 	for id: int in npcs:
 		var def: Dictionary = npcs[id]
 		all.append({"kind": "npc", "name": def.name, "examine": def.examine, "options": def.options,
@@ -176,14 +192,23 @@ func targets_at(pos: Vector2) -> Array:
 
 ## Left click: the first option of what is there, else walk. Returns whether an intent was sent.
 func click_at(pos: Vector2) -> bool:
-	var first: Dictionary = Interaction.entries(targets_at(pos), tile_at_screen(pos) != null)[0]
-	if first.kind == "option":
+	var first: Dictionary = _entries_at(pos)[0]
+	if first.kind == "option" or first.kind == "useon":
 		return perform(first)
+	stop_using()
 	return _walk(tile_at_screen(pos))
+
+## What can be done at a screen position, the left click's choice first.
+func _entries_at(pos: Variant) -> Array:
+	var targets: Array = [] if pos == null else targets_at(pos)
+	var walkable: bool = pos != null and tile_at_screen(pos) != null
+	if using.is_empty():
+		return Interaction.entries(targets, walkable)
+	return Interaction.use_entries(targets, walkable, using.slot, using.name)
 
 func open_menu(pos: Vector2) -> void:
 	var tile: Variant = tile_at_screen(pos)
-	var entries: Array = Interaction.entries(targets_at(pos), tile != null)
+	var entries: Array = _entries_at(pos)
 	for entry: Dictionary in entries:
 		if entry.kind == "walk":
 			entry.tile = tile
@@ -193,24 +218,76 @@ func open_menu(pos: Vector2) -> void:
 func perform(entry: Dictionary) -> bool:
 	match entry.kind:
 		"walk":
+			stop_using()
 			return _walk(entry.tile)
+		"cancel":
+			stop_using()
+		"use":
+			_start_using(entry.target.slot)
+		"drop":
+			if _can_send():
+				conn.drop_item(entry.target.slot)
+				return true
+		"useon":
+			stop_using()
+			if not _can_send():
+				return false
+			var on: Dictionary = entry.target
+			conn.use_item(entry.slot, on.kind, on.id, on.get("x", 0), on.get("y", 0), run_enabled)
+			_mark(on)
+			return true
 		"examine":
 			messages.add_line(entry.target.examine)
 		"option":
 			if not _can_send():
 				return false
 			var target: Dictionary = entry.target
-			if target.kind == "npc":
-				conn.interact_npc(target.id, entry.option, run_enabled)
-			else:
-				conn.interact_object(target.id, target.x, target.y, entry.option, run_enabled)
-			has_destination = false
-			_selected = target
-			target_marker.restart()
-			_selected_for = 0.0
-			_answered = false
+			match target.kind:
+				"npc": conn.interact_npc(target.id, entry.option, run_enabled)
+				"item": conn.pick_up(target.id, run_enabled)
+				_: conn.interact_object(target.id, target.x, target.y, entry.option, run_enabled)
+			_mark(target)
 			return true
 	return false
+
+## Mark what is being walked up to.
+func _mark(target: Dictionary) -> void:
+	has_destination = false
+	_selected = target
+	target_marker.restart()
+	_selected_for = 0.0
+	_answered = false
+
+# ---- the inventory ----
+
+func _start_using(slot: int) -> void:
+	var bag: Control = slot_panels.inventory
+	if not bag.items.has(slot):
+		return
+	using = {"slot": slot, "name": bag.info(slot).name, "item": bag.items[slot].item}
+	bag.selected = slot
+
+func stop_using() -> void:
+	using = {}
+	if slot_panels.has("inventory"):
+		slot_panels.inventory.selected = -1
+
+## Left click: pick the item to use, or what to use the picked one on.
+func _on_slot_clicked(slot: int) -> void:
+	var bag: Control = slot_panels.inventory
+	if using.is_empty():
+		_start_using(slot)
+		return
+	var from: int = using.slot
+	stop_using()
+	if slot != from and bag.items.has(slot) and _can_send():
+		conn.use_item(from, "slot", slot, 0, 0, false)
+
+func _on_slot_menu(slot: int, at: Vector2) -> void:
+	var def: Dictionary = slot_panels.inventory.info(slot)
+	var target := {"kind": "item", "name": def.name, "examine": def.examine, "level": 0, "slot": slot}
+	menu.open(at, [{"kind": "use", "target": target}, {"kind": "drop", "target": target},
+		{"kind": "examine", "target": target}, {"kind": "cancel"}])
 
 func _can_send() -> bool:
 	return conn != null and conn.is_connected_to_server() and conn.own_id() >= 0
@@ -279,6 +356,14 @@ func _handle_event(event: Dictionary) -> void:
 			messages.add_line(event.text, event.name)
 			if views.has(event.speaker):
 				views[event.speaker].say(event.text)
+		"inventory":
+			slot_panels.inventory.show_items(event.items)
+			# What was being used may have gone or moved.
+			var bag: Control = slot_panels.inventory
+			if not using.is_empty() and bag.items.get(using.slot, {}).get("item") != using.item:
+				stop_using()
+		"ground":
+			ground.apply(event.added, event.removed)
 		"layout":
 			windows.apply(event.text)
 		"run_energy":
@@ -322,11 +407,11 @@ func pointer_in_world(point: Vector2) -> bool:
 
 ## Highlight, cursor and the "what a left click does" line for a screen position (null for none).
 func hover_at(pos: Variant) -> void:
-	var targets: Array = [] if pos == null else targets_at(pos)
-	var tile: Variant = null if pos == null else tile_at_screen(pos)
-	var first: Dictionary = Interaction.entries(targets, tile != null)[0]
-	var acting: bool = first.kind == "option"
+	var first: Dictionary = _entries_at(pos)[0]
+	var acting: bool = first.kind == "option" or first.kind == "useon"
 	_hover_label.text = "" if first.kind == "cancel" else Interaction.text(first)
+	if not using.is_empty() and not acting:
+		_hover_label.text = "Use %s ->" % using.name
 	_set_highlight(first.target.node if acting else null)  # scenery with nothing to do stays dark
 	Cursors.show("arrow" if not acting else ("talk" if Interaction.verb(first) == "Talk to" else "use"))
 
@@ -369,6 +454,9 @@ func selected_name() -> String:
 func _update_selection(delta: float) -> void:
 	_selected_for += delta
 	var person: bool = _selected.get("kind", "") == "npc"
+	# Picking up has no reply: the item going is the answer.
+	if _selected.get("kind", "") == "item" and not ground.has(_selected.id):
+		_answered = true
 	if (_answered and _selected_for >= MIN_MARK_SECONDS) or (person and not views.has(_selected.id)):
 		_selected = {}
 	target_marker.visible = false
@@ -587,7 +675,15 @@ func _build_windows(layer: CanvasLayer) -> void:
 	var side := Rect2(1060, 344, 212, 324)
 	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1060, 8, 212, 212), Vector2(480, 480))
 	windows.add_window("messages", "Messages", chat, Vector2(240, 80), Rect2(8, 542, 460, 170))
-	slot_panels = {"inventory": Placeholder.new(28, 40.0), "skills": Placeholder.new(9, 56.0)}
+	var bag := InventoryPanel.new()
+	bag.library = _library
+	bag.moved.connect(func(from: int, to: int) -> void:
+		stop_using()
+		if _can_send():
+			conn.move_item(from, to))
+	bag.clicked.connect(_on_slot_clicked)
+	bag.menu_requested.connect(_on_slot_menu)
+	slot_panels = {"inventory": bag, "skills": Placeholder.new(9, 56.0)}
 	windows.add_window("inventory", "Inventory", slot_panels.inventory, Vector2(160, 100), side)
 	windows.add_window("skills", "Skills", slot_panels.skills, Vector2(160, 100), side)
 	strip = WindowStrip.new()

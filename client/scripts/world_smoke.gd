@@ -4,6 +4,7 @@ extends Node
 ## and entity views for a second player joining and leaving. Prints `WORLD_OK` or `WORLD_FAIL:<reason>`.
 
 const TIMEOUT_MS := 10000
+const TileSpaceOf := preload("res://scripts/tile_space.gd")
 
 func run(_args: PackedStringArray) -> void:
 	get_tree().root.size = Vector2i(1280, 720)  # headless starts at 64x64, smaller than the menu
@@ -98,6 +99,10 @@ func run(_args: PackedStringArray) -> void:
 	var untidy: Variant = await _panels(world, conn)
 	if not (untidy is String and untidy.is_empty()):
 		return _fail(str(untidy))
+
+	var lost: Variant = await _carrying(world, conn)
+	if not (lost is String and lost.is_empty()):
+		return _fail(str(lost))
 
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
@@ -824,6 +829,157 @@ func _resize(windows: Control, id: String, to: Vector2) -> void:
 	windows.apply(JSON.stringify(layout))
 	for i in 3:
 		await get_tree().process_frame
+
+## The inventory, items on the ground and Use. Returns what went wrong, or an empty string.
+func _carrying(world: Node3D, conn: Node) -> Variant:
+	var windows: Control = world.windows
+	var own: int = conn.own_id()
+	windows.reset()
+	for i in 3:
+		await get_tree().process_frame
+	var bag: Control = world.slot_panels.inventory
+	var here := _tile(conn.entity_position(own))
+	await _pause()
+	conn.say("::item scrap_steel 2")
+	if not await _until(func() -> bool: return bag.items.size() == 2):
+		return "the command gave %s" % [bag.items]
+	if bag.icon_of(0) == null:
+		return "scrap has no icon"
+
+	# The item is dragged, not the slot: slot 0 stays where it is and is now empty.
+	var first: Rect2 = bag.slot_rect(0)
+	_drag(world, first.get_center(), bag.slot_rect(5).get_center())
+	if not await _until(func() -> bool: return bag.items.has(5) and not bag.items.has(0)):
+		return "dragging left %s" % [bag.items.keys()]
+	if bag.slot_rect(0) != first:
+		return "the slot moved"
+	if not world.using.is_empty():
+		return "a drag selected the item for use"
+
+	# Right click: Use, Drop, Examine, Cancel.
+	_press(world, bag.slot_rect(5).get_center(), MOUSE_BUTTON_RIGHT)
+	var texts: Array = world.menu.entry_texts()
+	if texts != ["Use Scrap steel", "Drop Scrap steel", "Examine Scrap steel", "Cancel"]:
+		return "the item's menu is %s" % [texts]
+	world.menu.choose(texts.find("Drop Scrap steel"))
+	if not await _until(func() -> bool: return world.ground.at(here).size() == 1 and bag.items.size() == 1):
+		return "dropping left %s carried, %s underfoot" % [bag.items, world.ground.at(here)]
+
+	# On the ground it is a thing with Pick up and Examine, lit on hover; walking about does not collect it.
+	await _walk_to(world, conn, here + Vector2i(-2, 0))
+	world.rig.set_angles(0.0, deg_to_rad(52.0))
+	world.rig.snap_to(world.views[own].position)
+	await get_tree().process_frame
+	var spot: Vector2 = world.rig.camera.unproject_position(TileSpaceOf.to_world(Vector2(here)) + Vector3(0.0, 0.05, 0.0))
+	world.hover_at(spot)
+	if world.hover_text() != "Pick up Scrap steel" or world.highlighted() == null:
+		return "hovering the scrap says '%s'" % world.hover_text()
+	world.open_menu(spot)
+	texts = world.menu.entry_texts()
+	if not (texts.has("Pick up Scrap steel") and texts.has("Examine Scrap steel")):
+		return "its menu is %s" % [texts]
+	world.menu.close()
+	if bag.items.size() != 1:
+		return "walking about picked something up"
+	await _pause()
+	world.click_at(spot)
+	if not await _until(func() -> bool: return bag.items.size() == 2 and world.ground.at(here).is_empty()):
+		return "picking up left %s carried, %s there" % [bag.items, world.ground.at(here)]
+
+	# Left click is Use: the item is lit and the next click says what it is used on.
+	var slots: Array = bag.items.keys()
+	slots.sort()
+	_press(world, bag.slot_rect(slots[0]).get_center(), MOUSE_BUTTON_LEFT)
+	if world.using.get("slot", -1) != slots[0] or bag.selected != slots[0]:
+		return "left click selected %s" % [world.using]
+	var mara := -1
+	for id: int in world.npcs:
+		if world.npcs[id].name == "Mara":
+			mara = id
+	await _walk_to(world, conn, here)
+	world.rig.snap_to(world.views[own].position)
+	for i in 3:
+		await get_tree().process_frame
+	if world.using.is_empty():
+		return "walking by command ended the selection"
+	var on_mara: Vector2 = world.rig.camera.unproject_position(world.views[mara].position + Vector3(0.0, 1.0, 0.0))
+	world.hover_at(on_mara)
+	if world.hover_text() != "Use Scrap steel -> Mara":
+		return "hovering Mara with scrap says '%s'" % world.hover_text()
+	world.open_menu(on_mara)
+	if not world.menu.entry_texts().has("Use Scrap steel -> Mara"):
+		return "the menu while using is %s" % [world.menu.entry_texts()]
+	world.menu.close()
+	var nothing := "Nothing interesting happens."
+	var heard := func() -> int: return Array(world.messages.lines()).count(nothing)
+	var before: int = heard.call()
+	await _pause()
+	_press(world, bag.slot_rect(slots[1]).get_center(), MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return heard.call() == before + 1):
+		return "using one item on another said nothing"
+	if not world.using.is_empty() or bag.selected != -1:
+		return "the selection stayed after using it"
+	await _pause()
+	_press(world, bag.slot_rect(slots[0]).get_center(), MOUSE_BUTTON_LEFT)
+	world.click_at(on_mara)
+	if not world.using.is_empty() or world.selected_name() != "Mara":
+		return "using on Mara: still %s, marked '%s'" % [world.using, world.selected_name()]
+	if not await _until(func() -> bool: return heard.call() == before + 2):
+		return "using on Mara said nothing"
+
+	# Other clicks end the selection: the same item, an empty slot, the minimap, the ground; and Esc.
+	for where: Vector2 in [bag.slot_rect(slots[0]).get_center(), bag.slot_rect(20).get_center(),
+			world.minimap.map_rect().get_center() + Vector2(6.0, 0.0)]:
+		_press(world, bag.slot_rect(slots[0]).get_center(), MOUSE_BUTTON_LEFT)
+		_press(world, where, MOUSE_BUTTON_LEFT)
+		if not world.using.is_empty():
+			return "a click at %s kept the selection" % where
+	_press(world, bag.slot_rect(slots[0]).get_center(), MOUSE_BUTTON_LEFT)
+	world.click_at(world.rig.camera.unproject_position(world.views[own].position + Vector3(-3.0, 0.0, 0.0)))
+	if not world.using.is_empty() or not world.has_destination:
+		return "a click on the ground: using %s, walking %s" % [world.using, world.has_destination]
+	_press(world, bag.slot_rect(slots[0]).get_center(), MOUSE_BUTTON_LEFT)
+	_key(world, KEY_ESCAPE)
+	if not world.using.is_empty() or not world.settings.visible:
+		return "Esc: using %s, screen %s" % [world.using, world.settings.visible]
+	_key(world, KEY_ESCAPE)
+
+	await _pause()
+	conn.say("::item scrip 150000")
+	if not await _until(func() -> bool: return bag.items.size() == 3):
+		return "no scrip"
+	var scrip: int = bag.items.keys().filter(func(s: int) -> bool: return not slots.has(s))[0]
+	if bag.count_text(scrip) != "150K" or bag.count_text(slots[0]) != "":
+		return "counts read '%s' and '%s'" % [bag.count_text(scrip), bag.count_text(slots[0])]
+	return ""
+
+func _walk_to(world: Node3D, conn: Node, tile: Vector2i) -> void:
+	await _pause()
+	conn.walk_to(tile.x, tile.y, false)
+	# Standing still on it, not merely gliding in, so that the camera has stopped too.
+	await _until(func() -> bool: return conn.entity_position(conn.own_id()) == Vector2(tile))
+	for i in 3:
+		await get_tree().process_frame
+
+func _drag(world: Node3D, from: Vector2, to: Vector2) -> void:
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.position = from
+	down.global_position = from
+	world.get_viewport().push_input(down, true)
+	for step in [0.5, 1.0]:
+		var move := InputEventMouseMotion.new()
+		move.position = from.lerp(to, step)
+		move.global_position = move.position
+		move.button_mask = MOUSE_BUTTON_MASK_LEFT
+		world.get_viewport().push_input(move, true)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = to
+	up.global_position = to
+	world.get_viewport().push_input(up, true)
 
 ## Longer than the server asks between two messages.
 func _pause() -> void:

@@ -7,6 +7,7 @@ const Interaction := preload("res://scripts/interaction.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const NPC_NAME := Color(1.0, 0.78, 0.30)
 const OBJECT_NAME := Color(0.55, 0.87, 0.84)
+const ITEM_NAME := Color(1.0, 0.62, 0.36)
 const LEAVE_MARGIN := 40.0
 
 signal chosen(entry: Dictionary)
@@ -85,7 +86,8 @@ func _row(index: int, entry: Dictionary) -> Control:
 	words.add_child(_word(Interaction.verb(entry), UiTheme.TEXT))
 	if entry.has("target"):
 		var target: Dictionary = entry.target
-		words.add_child(_word(target.name, NPC_NAME if target.kind == "npc" else OBJECT_NAME))
+		var tint: Color = {"npc": NPC_NAME, "item": ITEM_NAME}.get(target.kind, OBJECT_NAME)
+		words.add_child(_word(target.name, tint))
 		if target.level > 0:
 			words.add_child(_word("(level-%d)" % target.level, Color(0.8, 0.8, 0.8)))
 	row.add_child(words)

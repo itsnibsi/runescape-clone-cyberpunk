@@ -235,6 +235,48 @@ fn an_item_is_given_dropped_and_picked_up_again() {
 }
 
 #[test]
+fn carried_items_survive_a_server_restart() {
+    let db = std::env::temp_dir().join(format!("items-restart-{}.db", std::process::id()));
+    let _ = std::fs::remove_file(&db);
+    let config = || {
+        let mut cfg = ServerConfig {
+            tick_interval: Duration::from_millis(5),
+            db_path: db.clone(),
+            ..ServerConfig::default()
+        };
+        cfg.world.dev = true;
+        let info = ItemInfo {
+            name: "scrip".into(),
+            stackable: true,
+            weight_g: 0,
+        };
+        cfg.scene.items.insert(4, info);
+        cfg
+    };
+    let carried = |l: &[ClientEvent]| {
+        l.iter().find_map(|e| match e {
+            ClientEvent::Inventory(items) => Some(items.clone()),
+            _ => None,
+        })
+    };
+    {
+        let server = TestServer::start_with(config());
+        let mut c = Client::connect_as(server.addr(), "Keeper");
+        c.welcomed();
+        c.session.say("::item scrip 7");
+        c.wait("the scrip", |l| carried(l).is_some());
+    }
+    {
+        let server = TestServer::start_with(config());
+        let mut c = Client::connect_as(server.addr(), "Keeper");
+        c.wait("the scrip again", |l| carried(l).is_some());
+        let items = carried(&c.log).unwrap();
+        assert_eq!((items[0].item, items[0].count), (4, 7));
+    }
+    let _ = std::fs::remove_file(&db);
+}
+
+#[test]
 fn walk_to_produces_moved_events_ending_at_the_target() {
     let server = TestServer::start();
     let mut c = Client::connect(server.addr());

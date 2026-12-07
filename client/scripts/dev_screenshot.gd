@@ -4,7 +4,7 @@ extends Node
 ## `--at=x,y` first runs the player to that tile. `--speech` talks to Mara and waits for the answer;
 ## `--select=<name>` chooses that thing's first option just before the picture; `--walk=x,y` sets off just before it, `--run` turns running on first.
 ## `--edit` shows the interface being edited, `--esc` the `Esc` screen. `--chat` has both players talk and leaves
-## a long line typed in the box.
+## a long line typed in the box. `--items` fills part of the inventory and drops a few things.
 ## With `--menu` or `--hover` it opens Mara's right-click menu, or hovers them, instead of clicking.
 
 func run(args: PackedStringArray) -> void:
@@ -110,6 +110,17 @@ func run(args: PackedStringArray) -> void:
 		world.chat.activate()
 		world.chat.input.insert_text_at_caret("Heading over now. If the crane is still stuck I will go round by the canal, so give me a few minutes")
 		for i in 5:
+			await get_tree().process_frame
+	if "--items" in args:
+		for command in ["scrap_steel 2", "raw_canal_fish", "scrip 150000", "copper_wire 40", "spent_cell 3", "rag",
+				"empty_tin", "pipe_wrench", "plank", "ration_bar"]:
+			conn.say("::item " + command)
+			for i in 20:
+				await get_tree().process_frame
+		for slot in [3, 9, 10]:
+			conn.drop_item(slot)
+		var settle := Time.get_ticks_msec() + 1200
+		while Time.get_ticks_msec() < settle:
 			await get_tree().process_frame
 	if "--edit" in args:
 		world.windows.set_editing(true)
