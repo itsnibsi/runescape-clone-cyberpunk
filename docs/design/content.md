@@ -51,4 +51,4 @@ may change; ids on `main` may not.
 
 ## Who reads it
 The server loads and checks content before it listens, and refuses to start if anything is wrong. The client and the map
-tools read object definitions and maps through `ContentLibrary` (see `maps.md`). Items and NPCs are not used in the world yet.
+tools read object definitions and maps through `ContentLibrary` (see `maps.md`). The server and client use NPC and object definitions (examine, options; see `interaction.md`); items are not used in the world yet. Wall objects cannot have options yet.

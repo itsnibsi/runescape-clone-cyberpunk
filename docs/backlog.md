@@ -10,6 +10,7 @@
 - Interest management with a chunk grid (8x8) instead of the O(players^2) scan, once player counts grow.
 - Real character kit, terrain and props for the client (placeholder shapes for now); arrives with
   the first real area (M1 step 7c) and the asset pipeline.
+- Menus on other players; tighter click shapes than a box per model; doors (options on wall pieces).
 - Client reconnect after a dropped connection; connecting to a remote server (the node already has `connect_to`).
 - Compass control (click to face north), camera zoom/orbit speed settings and rebindable keys (CLAUDE.md §5.1).
 - Per-stage tick timing inside the world (the runner currently times drain, world and route only).

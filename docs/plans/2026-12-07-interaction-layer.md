@@ -1,6 +1,6 @@
 # Interaction layer (M1 step 8)
 
-Status: **approved 2026-12-07**, in progress.
+Status: **built 2026-12-07**, awaiting your try-out.
 
 ## Intent
 The yard is something you can only walk around. Make it something you can poke at: see what a thing is, choose what to do
@@ -129,3 +129,12 @@ Executed inline on `main`. Tests first for shared and server logic; one commit p
 5. Client library: intents, events, NPC and object definitions (`client-ext`).
 6. Godot: figures, picking, menu, hover and cursors, message box, energy readout, smoke test, screenshot.
 7. Docs.
+
+## Outcome
+- Built as designed. One ruling beyond it: actions on objects have no distance limit (NPCs must be in view), because the
+  client draws objects far beyond the interest radius and they are fixed public data.
+- Frame cost of hover picking: 0.09 ms with 358 named objects (GTX 1070, 1280x720, debug build).
+- Boxes are coarse: clicking the ground under a tree's crown picks the tree. Walking still works, since trees have no
+  options.
+- One commit (`486461e`) went in while some socket tests still expected the old messages; `1d7c6d2` fixes them.
+- Reviewed by the author only.

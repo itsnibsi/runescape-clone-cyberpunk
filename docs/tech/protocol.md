@@ -24,6 +24,10 @@ close.
 intent. The server drops a connection whose outbound queue is full or whose write stalls for 10 s.
 
 ## Version history
+- 4: `EntityState` has `kind` (`Player { name }` or `Npc { npc }`, the content id) instead of `name`; NPCs and players
+  share one entity id space. Client adds `InteractNpc { entity, option, run }` and
+  `InteractObject { object, x, y, option, run }`; server adds `GameMessage { text, speaker }` and `RunEnergy { energy }`
+  (own energy, 0 to 10000, after joining and on change). The fingerprint also covers NPC definitions.
 - 3: `LoginReply::Accepted` carries the map fingerprint.
 
 ## Versioning rules

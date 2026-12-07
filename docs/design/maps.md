@@ -21,7 +21,7 @@ Everything placed is an ordinary node: undo works, and nodes snap to the tile gr
 over earlier ones. To reuse a building, select its nodes, *Save Branch as Scene*, and instance that scene.
 
 - **Player start:** move `PlayerSpawn` (exactly one across all areas).
-- **NPC:** a node with `map_npc_spawn.gd` and a `key` (not visible in the game yet).
+- **NPC:** a node with `map_npc_spawn.gd` and a `key` ; it stands there in the game.
 
 Then **Project > Tools > Export maps** and restart the game. Commit the scene and `content/maps/` together; CI fails if
 they differ. From a terminal: `godot --headless --path client -s res://addons/map_export/cli.gd [-- --check]`, then
@@ -51,7 +51,7 @@ adding third-party art). After sundown: dim blue dusk, with the sodium yard lamp
 - Two areas may share a map square but not a tile of ground.
 
 ## Client and server agreement
-At login the server sends a fingerprint of its maps and object definitions; a client with another one refuses to join.
+At login the server sends a fingerprint of its maps and object and NPC definitions; a client with another one refuses to join.
 The client draws the map square the player is in and its eight neighbours.
 
 ## Not yet

@@ -12,7 +12,7 @@ Code: `shared/src/{coords,collision,pathfinding}.rs`.
 - **Unreachable target:** the path leads to the explored tile with the smallest squared distance to the target;
   ties go to the shorter path, then the earlier-discovered tile. `reached = false`. Another plane gives an empty
   path.
-- **Speed:** walk = 1 tile/tick, run = 2 (`advance`). Run energy and weight are not modelled yet.
+- **Speed:** walk = 1 tile/tick, run = 2 (`advance`). Run energy is in `interaction.md`; weight is not modelled yet.
 - **Limits:** entities are 1x1; no entity-vs-entity blocking, doors or dynamic collision, line of sight.
 - **Performance** (`cargo run --release -p shared --example path_bench`, 1000 iterations each, median per search):
 
