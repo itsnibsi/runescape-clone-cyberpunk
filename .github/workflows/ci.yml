@@ -24,6 +24,7 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
+      - run: cargo run -p content-check
 
   # Linux on every PR; all three OSes on pushes to main. The extension is a per-platform native library, so
   # loading it in the real engine is the only check that its platform entry in the .gdextension file is right.

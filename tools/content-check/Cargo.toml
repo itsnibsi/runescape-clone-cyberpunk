@@ -6,3 +6,6 @@ publish.workspace = true
 
 [dependencies]
 shared.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

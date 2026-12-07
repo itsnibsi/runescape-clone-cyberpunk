@@ -1,0 +1,4 @@
+[npc.dockhand_mara]
+name = "Mara"
+examine = "Counting something, and not pleased with the total."
+options = ["Talk to"]

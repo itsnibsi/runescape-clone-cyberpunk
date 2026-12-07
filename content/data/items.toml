@@ -1,0 +1,23 @@
+[item.scrap_steel]
+name = "Scrap steel"
+examine = "Bent, pitted, and still worth more than most things round here."
+value = 4
+weight_g = 900
+tradeable = true
+actions = ["Drop"]
+
+[item.raw_canal_fish]
+name = "Raw canal fish"
+examine = "The right number of eyes. Round here that's worth mentioning."
+value = 6
+weight_g = 400
+tradeable = true
+actions = ["Drop"]
+
+[item.scrip]
+name = "Scrip"
+examine = "Soft from other people's pockets."
+value = 1
+stackable = true
+tradeable = true
+actions = ["Drop"]

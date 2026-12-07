@@ -1,0 +1,133 @@
+use std::fs;
+use std::path::Path;
+use std::process::Command;
+use tempfile::TempDir;
+
+const A: &str = "[item.a]\nname = \"N\"\nexamine = \"E\"\n";
+const B: &str = "[item.b]\nname = \"N\"\nexamine = \"E\"\n";
+
+/// Exit code, stdout, stderr.
+fn run_args(args: &[&str]) -> (i32, String, String) {
+    let out = Command::new(env!("CARGO_BIN_EXE_content-check"))
+        .args(args)
+        .output()
+        .unwrap();
+    (
+        out.status.code().unwrap(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
+}
+
+fn run(dir: &Path, args: &[&str]) -> (i32, String, String) {
+    let mut all = vec!["--content", dir.to_str().unwrap()];
+    all.extend_from_slice(args);
+    run_args(&all)
+}
+
+fn content(data: &str) -> TempDir {
+    let dir = TempDir::new().unwrap();
+    fs::create_dir(dir.path().join("data")).unwrap();
+    set_data(&dir, data);
+    dir
+}
+
+fn set_data(dir: &TempDir, data: &str) {
+    fs::write(dir.path().join("data/a.toml"), data).unwrap();
+}
+
+fn lock(dir: &TempDir) -> String {
+    fs::read_to_string(dir.path().join("ids.lock")).unwrap()
+}
+
+#[test]
+fn init_then_check_passes() {
+    let dir = content(A);
+    let (code, _, err) = run(dir.path(), &["--init"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(lock(&dir).contains("a = 1"));
+    let (code, out, err) = run(dir.path(), &[]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("1 item"), "{out}");
+}
+
+#[test]
+fn init_never_overwrites_and_nothing_else_creates_the_lock() {
+    let dir = content(A);
+    for args in [&[][..], &["--write"], &["--retire", "item.z"]] {
+        let (code, _, err) = run(dir.path(), args);
+        assert_eq!(code, 1, "{args:?}");
+        assert!(err.contains("ids.lock"), "{err}");
+        assert!(!dir.path().join("ids.lock").exists(), "{args:?}");
+    }
+    fs::write(dir.path().join("ids.lock"), "garbage [").unwrap();
+    for args in [&["--init"][..], &["--write"]] {
+        assert_eq!(run(dir.path(), args).0, 1, "{args:?}");
+        assert_eq!(lock(&dir), "garbage [");
+    }
+}
+
+#[test]
+fn errors_are_listed_and_exit_1() {
+    let dir = content("[item.a]\nname = \"N\"\n[npc.b]\nexamine = \"E\"\n");
+    let (code, _, err) = run(dir.path(), &["--init"]);
+    assert_eq!(code, 1);
+    assert!(err.contains("data/a.toml: item.a: "), "{err}");
+    assert!(err.contains("data/a.toml: npc.b: "), "{err}");
+    assert!(err.contains("2 problems"), "{err}");
+}
+
+#[test]
+fn write_adds_new_keys_only() {
+    let dir = content(A);
+    run(dir.path(), &["--init"]);
+    set_data(&dir, &format!("{A}{B}"));
+    let (code, _, err) = run(dir.path(), &[]);
+    assert_eq!(code, 1);
+    assert!(err.contains("item.b"), "{err}");
+    let (code, out, err) = run(dir.path(), &["--write"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("item.b = 2"), "{out}");
+    assert_eq!(run(dir.path(), &[]).0, 0);
+}
+
+#[test]
+fn rename_and_retire() {
+    let dir = content(A);
+    run(dir.path(), &["--init"]);
+    set_data(&dir, B);
+    let before = lock(&dir);
+    assert_eq!(run(dir.path(), &["--write"]).0, 1);
+    assert_eq!(lock(&dir), before);
+    let (code, _, err) = run(dir.path(), &["--rename", "item.a", "item.b"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(lock(&dir).contains("b = 1"));
+    set_data(&dir, "");
+    let (code, _, err) = run(dir.path(), &["--retire", "item.b"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(lock(&dir).contains("[retired.item]"));
+    assert_eq!(run(dir.path(), &[]).0, 0);
+}
+
+#[test]
+fn bad_arguments_exit_2_with_usage() {
+    for args in [
+        &["--wat"][..],
+        &["--content"],
+        &["--rename", "item.a"],
+        &["--retire"],
+        &["--write", "--init"],
+    ] {
+        let (code, _, err) = run_args(args);
+        assert_eq!(code, 2, "{args:?}");
+        assert!(err.contains("usage:"), "{err}");
+    }
+}
+
+#[test]
+fn the_committed_content_passes() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let (code, out, err) = run(&dir, &[]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("3 item"), "{out}");
+}

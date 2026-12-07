@@ -1,0 +1,11 @@
+[object.slag_heap]
+name = "Slag heap"
+examine = "Everything the junction gave up on, in one pile."
+width = 2
+length = 2
+blocks_projectiles = true
+options = ["Salvage"]
+
+[object.chain_fence]
+name = "Chain-link fence"
+examine = "Keeps out anyone who can't find the hole."

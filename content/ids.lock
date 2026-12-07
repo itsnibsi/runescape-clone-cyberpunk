@@ -1,0 +1,19 @@
+# Numeric content ids. Written by `content-check`; do not edit by hand.
+version = 1
+
+[next]
+item = 4
+npc = 2
+object = 3
+
+[item]
+raw_canal_fish = 1
+scrap_steel = 2
+scrip = 3
+
+[npc]
+dockhand_mara = 1
+
+[object]
+chain_fence = 1
+slag_heap = 2
