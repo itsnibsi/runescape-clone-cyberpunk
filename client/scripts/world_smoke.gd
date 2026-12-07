@@ -589,6 +589,17 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 		_press(world, world.strip.icon_rect("inventory").get_center(), MOUSE_BUTTON_LEFT)
 	if not chat.active():
 		return "the minimap or the strip took the keyboard"
+	for tab: String in ["skills", "inventory"]:
+		_press(world, windows.tab_rect(tab).get_center(), MOUSE_BUTTON_LEFT)
+		if not windows.is_shown(tab) or not chat.active():
+			return "the %s tab: shown %s, chat %s" % [tab, windows.is_shown(tab), chat.active()]
+	var bar: VScrollBar = world.messages.get_v_scroll_bar()
+	var scrolled: float = bar.value
+	_press(world, world.messages.get_global_rect().get_center(), MOUSE_BUTTON_WHEEL_UP)
+	_press(world, world.messages.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	_press(world, bar.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if not chat.active() or bar.value >= scrolled:
+		return "reading back: chat %s, bar %s from %s" % [chat.active(), bar.value, scrolled]
 	world.perform({"kind": "walk", "tile": from})
 	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == from and not world.has_destination):
 		return "never came back while chatting"
