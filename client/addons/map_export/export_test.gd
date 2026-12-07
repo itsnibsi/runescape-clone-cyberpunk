@@ -16,6 +16,7 @@ func _initialize() -> void:
 	_bad_scenes(exporter)
 	_squares(exporter)
 	_models()
+	_palette(exporter)
 	for failure in _failures:
 		print("EXPORT_FAIL:", failure)
 	if _failures.is_empty():
@@ -120,6 +121,51 @@ func _models() -> void:
 		_failures.append("a 2x2 model passed as 1x1")
 	if not check.problem("nothing.tscn", 1, 1).contains("missing"):
 		_failures.append("a missing model passed")
+
+## What the palette places, before any mouse is involved.
+func _palette(exporter: Script) -> void:
+	var ops: Script = load(DIR + "palette/ops.gd")
+	if ops == null:
+		_failures.append("no palette")
+		return
+	# Tile (2, 3) covers x 2..3 and z -4..-3; north is -z.
+	var edges := [Vector3(2.5, 0, -3.9), Vector3(2.1, 0, -3.5), Vector3(2.5, 0, -3.1), Vector3(2.9, 0, -3.5)]
+	for rot in 4:
+		if ops.edge_at(edges[rot]) != rot:
+			_failures.append("edge %d read as %d" % [rot, ops.edge_at(edges[rot])])
+	var along_north: Array = ops.wall_run(edges[0], Vector3(5.5, 0, -9.5))
+	if along_north != [_at(2, 3, 0), _at(3, 3, 0), _at(4, 3, 0), _at(5, 3, 0)]:
+		_failures.append("north wall run: %s" % [along_north])
+	var along_west: Array = ops.wall_run(edges[1], Vector3(7.5, 0, -1.5))
+	if along_west != [_at(2, 3, 1), _at(2, 2, 1), _at(2, 1, 1)]:
+		_failures.append("west wall run: %s" % [along_west])
+	if ops.rect(Vector3(5.2, 0, -1.5), Vector3(2.7, 0, -4.1)) != Rect2i(2, 1, 4, 4):
+		_failures.append("rect: %s" % ops.rect(Vector3(5.2, 0, -1.5), Vector3(2.7, 0, -4.1)))
+
+	var root := _area()
+	var ground: Node3D = ops.new_ground("grass", Rect2i(0, 0, 8, 8))
+	root.add_child(ground)
+	var folder := Node3D.new()
+	root.add_child(folder)
+	var first: Array = ops.new_objects(root, "object.chain_fence", [_at(2, 3, 1)])
+	for node: Node3D in first:
+		folder.add_child(node)
+	# The same spot again adds nothing; another turn or tile does. A repeat within one drag is dropped too.
+	var again: Array = ops.new_objects(root, "object.chain_fence",
+		[_at(2, 3, 1), _at(2, 3, 0), _at(2, 3, 0), _at(3, 3, 1)])
+	if first.size() != 1 or again.size() != 2:
+		_failures.append("duplicates: %d then %d" % [first.size(), again.size()])
+	for node: Node3D in again:
+		folder.add_child(node)
+	var result: Dictionary = exporter.export_areas([root])
+	var written: String = result.files.get("0_0.toml", "")
+	if not result.errors.is_empty() or written.count("[[object]]") != 3 \
+			or not written.contains("x = 2\ny = 3\nrot = 1"):
+		_failures.append("placed pieces export wrongly: %s %s" % [result.errors, written.right(200)])
+	root.free()
+
+func _at(x: int, y: int, rot: int) -> Dictionary:
+	return {"tile": Vector2i(x, y), "rot": rot}
 
 func _bad_scenes(exporter: Script) -> void:
 	_expect_error(exporter, "Nudged", "off the tile grid", func(root: Node3D) -> void:

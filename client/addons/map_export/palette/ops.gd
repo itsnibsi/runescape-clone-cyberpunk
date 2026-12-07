@@ -1,0 +1,71 @@
+## What the palette places, kept free of editor classes so it can be tested headless. Points are positions on the
+## ground plane in the area.
+
+const TileSpace := preload("res://scripts/tile_space.gd")
+const MapObject := preload("res://addons/map_export/nodes/map_object.gd")
+const MapGround := preload("res://addons/map_export/nodes/map_ground.gd")
+
+## The edge of its tile nearest to `point`, as a wall rotation: north, west, south, east.
+static func edge_at(point: Vector3) -> int:
+	var east := point.x - floorf(point.x)
+	var north := -point.z - floorf(-point.z)
+	var distances := [1.0 - north, east, north, 1.0 - east]
+	return distances.find(distances.min())
+
+## A straight run of wall along the edge under `from`, as far as `to` reaches in that direction.
+static func wall_run(from: Vector3, to: Vector3) -> Array:
+	var rot := edge_at(from)
+	var start := TileSpace.to_tile(from)
+	var end := TileSpace.to_tile(to)
+	var horizontal := rot == 0 or rot == 2
+	end = Vector2i(end.x, start.y) if horizontal else Vector2i(start.x, end.y)
+	var step := (end - start).sign()
+	var run: Array = [{"tile": start, "rot": rot}]
+	var tile := start
+	while tile != end:
+		tile += step
+		run.append({"tile": tile, "rot": rot})
+	return run
+
+## The tiles covered by a drag from `a` to `b`.
+static func rect(a: Vector3, b: Vector3) -> Rect2i:
+	var first := TileSpace.to_tile(a)
+	var second := TileSpace.to_tile(b)
+	var low := first.min(second)
+	return Rect2i(low, first.max(second) - low + Vector2i.ONE)
+
+## New object nodes for `placements` (`{tile, rot}`), leaving out any already in the area.
+static func new_objects(area: Node, key: String, placements: Array) -> Array:
+	var taken := {}
+	_collect(area, Transform3D.IDENTITY, area, taken)
+	var nodes: Array = []
+	for placement: Dictionary in placements:
+		var spot := [key, placement.tile, placement.rot]
+		if taken.has(spot):
+			continue
+		taken[spot] = true
+		var node: Node3D = MapObject.new()
+		node.name = key.get_slice(".", 1).to_pascal_case()
+		node.key = key
+		node.position = TileSpace.to_world(Vector2(placement.tile))
+		node.rotation.y = placement.rot * PI / 2.0
+		nodes.append(node)
+	return nodes
+
+static func new_ground(surface: String, tiles: Rect2i) -> Node3D:
+	var node: Node3D = MapGround.new()
+	node.name = surface.capitalize()
+	node.surface = surface
+	node.size = tiles.size
+	node.position = Vector3(tiles.position.x, 0.0, -tiles.position.y)
+	return node
+
+static func _collect(node: Node, parent: Transform3D, area: Node, out: Dictionary) -> void:
+	var here := parent
+	if node != area and node is Node3D:
+		here = parent * (node as Node3D).transform
+	if node.get_script() == MapObject:
+		var rot := posmod(roundi(atan2(-here.basis.x.z, here.basis.x.x) / (PI / 2.0)), 4)
+		out[[node.key, TileSpace.to_tile(here.origin), rot]] = true
+	for child in node.get_children():
+		_collect(child, here, area, out)
