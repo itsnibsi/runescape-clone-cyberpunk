@@ -43,6 +43,10 @@ func run(_args: PackedStringArray) -> void:
 		return _fail("clicking the sky sent a walk intent")
 	world.rig.set_angles(0.0, deg_to_rad(52.0))
 
+	world.hover_at(size / 2.0)
+	if world.destination_marker.visible or world.target_marker.visible:
+		return _fail("hovering marked the ground")
+
 	# At yaw 0 the camera looks north: 3 m to the right on screen is 3 tiles east, 3 m away from the camera
 	# (towards -z) is 3 tiles north. Offsets are taken from the player's body so a mirrored world cannot pass.
 	for leg: Array in [[Vector3(3.0, 0.0, 0.0), Vector2i(3, 0)], [Vector3(0.0, 0.0, -3.0), Vector2i(0, 3)]]:
@@ -55,8 +59,14 @@ func run(_args: PackedStringArray) -> void:
 			return _fail("clicking tile %s did not send an intent" % target)
 		if not world.has_destination or world.destination != target:
 			return _fail("destination flag at %s, expected %s" % [world.destination, target])
+		await get_tree().process_frame
+		if not world.destination_marker.visible or _tile_of(world.destination_marker.position) != target:
+			return _fail("the clicked tile is not marked")
 		if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == target and not world.has_destination):
 			return _fail("never arrived at %s (at %s, flag %s)" % [target, conn.entity_position(own), world.has_destination])
+		await get_tree().process_frame
+		if world.destination_marker.visible:
+			return _fail("the destination stayed marked after arriving")
 		# Let the camera settle on the player before the next click.
 		world.rig.snap_to(world.views[own].position)
 		await get_tree().process_frame
@@ -138,6 +148,9 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 
 	if not world.click_at(on_mara):
 		return "left click on Mara did nothing"
+	await get_tree().process_frame
+	if world.selected_name() != "Mara" or not world.target_marker.visible:
+		return "Mara was not marked ('%s')" % world.selected_name()
 	# Their line is in the message box with their name, and over their head.
 	var line := "Forty-one. It was forty-one yesterday."
 	if not await _until(func() -> bool: return world.messages.lines().has("Mara: " + line)):
@@ -148,11 +161,17 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	if beside.x + beside.y != 1:
 		return "talked from %s" % [_tile(conn.entity_position(own))]
 
+	if not await _until(func() -> bool: return world.selected_name() == "" and not world.target_marker.visible):
+		return "Mara stayed marked after answering"
+
 	var heaps: Array = world.map.targets().filter(func(t: Dictionary) -> bool: return t.name == "Slag heap")
 	if heaps.is_empty() or heaps[0].options != PackedStringArray(["Salvage"]) or heaps[0].id <= 0:
 		return "slag heaps are %s" % [heaps]
 	world.run_enabled = true
 	world.perform({"kind": "option", "option": 0, "target": heaps[0]})
+	await get_tree().process_frame
+	if world.selected_name() != "Slag heap" or not world.target_marker.visible:
+		return "the heap was not marked"
 	if not await _until(func() -> bool: return world.messages.lines().has("You have nothing to salvage with yet.")):
 		return "salvaging got %s" % [world.messages.lines()]
 	if world.energy >= 100.0:
@@ -175,7 +194,10 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 
 	# R pressed on the way somewhere takes effect without another click.
 	var from := _tile(conn.entity_position(own))
+	world.perform({"kind": "option", "option": 0, "target": heaps[0]})
 	world.perform({"kind": "walk", "tile": from + Vector2i(-14, 0)})
+	if world.selected_name() != "":
+		return "walking away kept '%s' selected" % world.selected_name()
 	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) != from):
 		return "never set off"
 	if not await _until(func() -> bool: return world.views[own].clip() == "Walk"):
@@ -212,6 +234,10 @@ func _press(world: Node3D, at: Vector2, button: MouseButton) -> void:
 		event.position = at
 		event.global_position = at
 		world.get_viewport().push_input(event, true)
+
+## The tile under a world position (north is -z).
+func _tile_of(at: Vector3) -> Vector2i:
+	return Vector2i(floori(at.x), floori(-at.z))
 
 func _tile(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x), floori(p.y))

@@ -9,7 +9,9 @@ Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `
 - **Menu:** options of everything under the cursor (nearest first), Walk here, an Examine per target, Cancel. Names are
   amber for people and pale teal for objects; a combat level shows as "(level-N)".
 - **Left click** does the first menu entry if it is an option, else walks. The hover line, cursor and highlight show
-  which.
+  which. Hovering never marks the ground.
+- **Click marks** (`ground_marker.gd`): corner brackets and the flag on a walk destination until arrival; on a chosen
+  target, a ring under a person or brackets round an object until it answers (at least 0.6 s).
 - **Examine** is local: fixed text from the content the client already has.
 
 ## Server

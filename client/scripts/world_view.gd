@@ -15,11 +15,14 @@ const Interaction := preload("res://scripts/interaction.gd")
 const ContextMenu := preload("res://scripts/context_menu.gd")
 const MessageBox := preload("res://scripts/message_box.gd")
 const Cursors := preload("res://scripts/cursors.gd")
+const GroundMarker := preload("res://scripts/ground_marker.gd")
 
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
 const ARRIVE_EPSILON := 0.05
 const STATUS_INTERVAL := 0.1
+## A target answered at once stays marked this long, so the click still registers.
+const MIN_MARK_SECONDS := 0.6
 
 const RUST := Color(0.78, 0.42, 0.16)
 
@@ -43,13 +46,17 @@ var npcs: Dictionary = {}  # entity id -> NPC definition
 var energy := 100.0  # percent, as last told by the server
 var menu: PanelContainer
 var messages: PanelContainer
+var destination_marker: Node3D
+var target_marker: Node3D
+var _selected: Dictionary = {}  # the target an option was chosen on, until it answers
+var _selected_for := 0.0
+var _answered := false
 
 var _library: RefCounted
 var _hover_label: Label
 var _highlighted: Node3D
 var _highlight: StandardMaterial3D
 
-var _hover: MeshInstance3D
 var _flag: Node3D
 var _status: Label
 var _banner: PanelContainer
@@ -134,6 +141,9 @@ func perform(entry: Dictionary) -> bool:
 			else:
 				conn.interact_object(target.id, target.x, target.y, entry.option, run_enabled)
 			has_destination = false
+			_selected = target
+			_selected_for = 0.0
+			_answered = false
 			return true
 	return false
 
@@ -147,6 +157,7 @@ func _walk(tile: Variant) -> bool:
 	conn.walk_to(tile.x, tile.y, run_enabled)
 	destination = tile
 	has_destination = true
+	_selected = {}
 	return true
 
 # ---- per frame ----
@@ -164,6 +175,7 @@ func _process(delta: float) -> void:
 		_backdrop.position = Vector3(views[own].position.x, -0.05, views[own].position.z)
 	_update_hover()
 	_update_flag(own)
+	_update_selection(delta)
 	_status_timer += delta
 	if _status_timer >= STATUS_INTERVAL:
 		_status_timer = 0.0
@@ -182,6 +194,7 @@ func _handle_event(event: Dictionary) -> void:
 		"left":
 			_remove_view(event.id)
 		"message":
+			_answered = true
 			# Someone speaking: their name in the box, the words over their head, and they turn to you.
 			if npcs.has(event.speaker):
 				messages.add_line("%s: %s" % [npcs[event.speaker].name, event.text])
@@ -226,7 +239,7 @@ func _update_hover() -> void:
 	var away := menu.visible or not get_viewport().get_visible_rect().has_point(mouse)
 	hover_at(null if away else mouse)
 
-## Highlight, cursor, tile marker and the "what a left click does" line for a screen position (null for none).
+## Highlight, cursor and the "what a left click does" line for a screen position (null for none).
 func hover_at(pos: Variant) -> void:
 	var targets: Array = [] if pos == null else targets_at(pos)
 	var tile: Variant = null if pos == null else tile_at_screen(pos)
@@ -235,9 +248,6 @@ func hover_at(pos: Variant) -> void:
 	_hover_label.text = "" if first.kind == "cancel" else Interaction.text(first)
 	_set_highlight(null if targets.is_empty() else (first.target.node if acting else targets[0].node))
 	Cursors.show("arrow" if not acting else ("talk" if Interaction.verb(first) == "Talk to" else "use"))
-	_hover.visible = tile != null and not acting
-	if tile != null:
-		_hover.position = TileSpace.to_world(Vector2(tile), 0.02)
 
 func hover_text() -> String:
 	return _hover_label.text
@@ -263,8 +273,29 @@ func _update_flag(own: int) -> void:
 		if here.distance_to(Vector2(goal.x, goal.z)) < ARRIVE_EPSILON:
 			has_destination = false
 	_flag.visible = has_destination
+	destination_marker.visible = false
 	if has_destination:
 		_flag.position = TileSpace.to_world(Vector2(destination))
+		destination_marker.show_brackets(_flag.position, 0.9, 0.9)
+
+## The name of what is marked as being acted on, or "".
+func selected_name() -> String:
+	return _selected.get("name", "")
+
+## Keep the mark on the chosen target: under a person as they move, around an object where it stands.
+func _update_selection(delta: float) -> void:
+	_selected_for += delta
+	var person: bool = _selected.get("kind", "") == "npc"
+	if (_answered and _selected_for >= MIN_MARK_SECONDS) or (person and not views.has(_selected.id)):
+		_selected = {}
+	target_marker.visible = false
+	if _selected.is_empty():
+		return
+	if person:
+		target_marker.show_ring(views[_selected.id].position)
+	else:
+		var box: AABB = _selected.bounds
+		target_marker.show_brackets(box.get_center(), box.size.x + 0.15, box.size.z + 0.15)
 
 func _update_status(own: int) -> void:
 	var state := "connected" if conn.is_connected_to_server() else "offline"
@@ -376,15 +407,10 @@ func _build_map() -> void:
 		push_error("maps: %s" % library.last_error())
 
 func _build_markers() -> void:
-	# Hover highlight: a flat translucent amber quad on the tile under the cursor.
-	_hover = MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1.0, 1.0)
-	_hover.mesh = quad
-	_hover.rotation_degrees.x = -90.0
-	_hover.material_override = _unshaded(Color(RUST.r, RUST.g, RUST.b, 0.35))
-	_hover.visible = false
-	add_child(_hover)
+	destination_marker = GroundMarker.new()
+	add_child(destination_marker)
+	target_marker = GroundMarker.new()
+	add_child(target_marker)
 	# Destination flag: a thin pole with a small pennant.
 	_flag = Node3D.new()
 	var pole := MeshInstance3D.new()
