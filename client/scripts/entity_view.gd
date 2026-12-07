@@ -9,6 +9,7 @@ const SELF_COLOR := Color(0.66, 0.32, 0.12)
 const OTHER_COLOR := Color(0.36, 0.45, 0.22)
 const TURN_SPEED := 12.0
 const SPEECH_SECONDS := 4.0
+const SPEECH_SECONDS_MOST := 12.0
 const SPEECH_COLOR := Color(1.0, 0.84, 0.45)
 
 var entity_id := 0
@@ -46,11 +47,11 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	_speech.visible = false
 	add_child(_speech)
 
-## Float a line over the head for a few seconds; a newer line replaces it.
+## Float a line over the head for a few seconds, longer ones for longer; a newer line replaces it.
 func say(text: String) -> void:
 	_speech.text = text
 	_speech.visible = true
-	_speech_left = SPEECH_SECONDS
+	_speech_left = clampf(SPEECH_SECONDS + (text.length() - 60) * 0.05, SPEECH_SECONDS, SPEECH_SECONDS_MOST)
 
 ## What is floating over the head, or "" for nothing.
 func speech() -> String:

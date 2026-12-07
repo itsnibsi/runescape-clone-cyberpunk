@@ -1,5 +1,7 @@
 extends ScrollContainer
-## Plain game messages, newest last: fills its window and scrolls. A stand-in until the chat (step 9, part 3).
+## The lines of the Messages window, newest last: what people say and what the game tells you. Scrolls.
+
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 const KEPT := 50
 
@@ -20,10 +22,21 @@ func _init() -> void:
 			bar.value = bar.max_value)
 	bar.value_changed.connect(func(value: float) -> void: _follow = value >= bar.max_value - bar.page - 1.0)
 
-func add_line(text: String) -> void:
-	var label := Label.new()
-	label.text = text
+## With a `speaker`, their name leads in its colour; without one it is a game message. `text` is never read as markup.
+func add_line(text: String, speaker := "", speaker_color := UiTheme.CHAT_PLAYER) -> void:
+	var label := RichTextLabel.new()
+	label.theme_type_variation = &"ChatLine"
+	label.fit_content = true
+	label.scroll_active = false
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if speaker.is_empty():
+		label.push_color(UiTheme.CHAT_GAME)
+	else:
+		label.push_color(speaker_color)
+		label.add_text(speaker + ": ")
+		label.pop()
+	label.add_text(text)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rows.add_child(label)
 	while _rows.get_child_count() > KEPT:
@@ -33,6 +46,6 @@ func add_line(text: String) -> void:
 
 func lines() -> PackedStringArray:
 	var out := PackedStringArray()
-	for label: Label in _rows.get_children():
-		out.append(label.text)
+	for label: RichTextLabel in _rows.get_children():
+		out.append(label.get_parsed_text())
 	return out

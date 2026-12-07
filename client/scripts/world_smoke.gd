@@ -84,6 +84,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (broken is String and broken.is_empty()):
 		return _fail(str(broken))
 
+	var muddled: Variant = await _chat(world, conn)
+	if not (muddled is String and muddled.is_empty()):
+		return _fail(str(muddled))
+
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
 	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Two"):
@@ -385,7 +389,7 @@ func _windows(world: Node3D, conn: Node) -> Variant:
 	if bar.max_value <= bar.page or bar.value < bar.max_value - bar.page - 1.0:
 		return "the newest message is out of sight (%s of %s)" % [bar.value, bar.max_value]
 
-	var line: Label = world.messages.find_children("*", "Label", true, false)[0]
+	var line: RichTextLabel = world.messages.find_children("*", "RichTextLabel", true, false)[0]
 	var inset: float = line.get_global_rect().position.x - windows.window_rect("messages").position.x
 	if inset < 14.0:
 		return "message text starts %s px from the window's edge" % inset
@@ -511,6 +515,178 @@ func _windows(world: Node3D, conn: Node) -> Variant:
 		return "never arrived from the resized map"
 	windows.reset()
 	return ""
+
+## Typing, sending, and who gets the keyboard. Returns what went wrong, or an empty string.
+func _chat(world: Node3D, conn: Node) -> Variant:
+	var windows: Control = world.windows
+	var settings: Control = world.settings
+	var chat: Control = world.chat
+	var input: TextEdit = chat.input
+	var own: int = conn.own_id()
+	var screen: Rect2 = world.get_viewport().get_visible_rect()
+	var me := "World Smoke: "
+	windows.reset()
+	await get_tree().process_frame
+	if chat.active() or input.placeholder_text != "Press Enter to chat…":
+		return "chat starts as active %s, '%s'" % [chat.active(), input.placeholder_text]
+
+	# Enter activates; while typing the camera and run keys are only letters.
+	_key(world, KEY_ENTER)
+	if not chat.active():
+		return "Enter did not activate chat"
+	await get_tree().process_frame
+	var yaw: float = world.rig.yaw
+	var running: bool = world.run_enabled
+	_hold(KEY_A, true)
+	for i in 5:
+		await get_tree().process_frame
+	_hold(KEY_A, false)
+	_type(world, "wasd r")
+	if world.rig.yaw != yaw or world.run_enabled != running or input.text != "wasd r":
+		return "typing: yaw %s to %s, run %s, text '%s'" % [yaw, world.rig.yaw, world.run_enabled, input.text]
+
+	# Sent: the box clears and stays active; the line comes back with our name and floats over our head.
+	_key(world, KEY_ENTER)
+	if input.text != "" or not chat.active():
+		return "after sending: '%s', active %s" % [input.text, chat.active()]
+	if not await _until(func() -> bool: return world.messages.lines().has(me + "wasd r")):
+		return "our line never came: %s" % [world.messages.lines()]
+	if world.views[own].speech() != "wasd r":
+		return "over our head: '%s'" % world.views[own].speech()
+	var count: int = world.messages.lines().size()
+	_key(world, KEY_ENTER)
+	await _pause()
+	if world.messages.lines().size() != count or not chat.active():
+		return "an empty Enter did something"
+
+	# Esc leaves, keeping what was typed; only then does it open the screen again.
+	_type(world, "half")
+	_key(world, KEY_ESCAPE)
+	if chat.active() or settings.visible or input.text != "half":
+		return "Esc in chat: active %s, screen %s, text '%s'" % [chat.active(), settings.visible, input.text]
+	_key(world, KEY_ESCAPE)
+	if not settings.visible:
+		return "a second Esc did not open the screen"
+	_key(world, KEY_ENTER)
+	if chat.active():
+		return "chat activated behind the screen"
+	_key(world, KEY_ESCAPE)
+	_key(world, KEY_KP_ENTER)
+	if not chat.active() or input.text != "half":
+		return "the keypad Enter: active %s, text '%s'" % [chat.active(), input.text]
+
+	# Clicks elsewhere, on the world or the interface, keep chat active.
+	var from := _tile(conn.entity_position(own))
+	world.rig.set_angles(0.0, deg_to_rad(52.0))
+	world.rig.snap_to(world.views[own].position)
+	await get_tree().process_frame
+	var ground: Vector3 = world.views[own].position + Vector3(-3.0, 0.0, 0.0)
+	_press(world, world.rig.camera.unproject_position(ground), MOUSE_BUTTON_LEFT)
+	if not chat.active() or not world.has_destination:
+		return "a world click: active %s, walking %s" % [chat.active(), world.has_destination]
+	_press(world, world.minimap.map_rect().get_center() + Vector2(10.0, 0.0), MOUSE_BUTTON_LEFT)
+	for i in 2:
+		_press(world, world.strip.icon_rect("inventory").get_center(), MOUSE_BUTTON_LEFT)
+	if not chat.active():
+		return "the minimap or the strip took the keyboard"
+	world.perform({"kind": "walk", "tile": from})
+	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == from and not world.has_destination):
+		return "never came back while chatting"
+
+	# Send does what Enter does and takes no focus either way.
+	# (The pause also keeps the clicks above out of this tick: the server takes four requests a tick.)
+	await _pause()
+	_press(world, chat.send_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if input.text != "" or not chat.active():
+		return "Send: '%s', active %s" % [input.text, chat.active()]
+	if not await _until(func() -> bool: return world.messages.lines().has(me + "half")):
+		return "Send sent nothing"
+	await _pause()
+	_type(world, "later")
+	_key(world, KEY_ESCAPE)
+	_press(world, chat.send_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if chat.active() or input.text != "":
+		return "Send while inactive: active %s, '%s'" % [chat.active(), input.text]
+
+	# Markup is only text.
+	await _pause()
+	_key(world, KEY_ENTER)
+	input.text = "[color=red]x"
+	_key(world, KEY_ENTER)
+	if not await _until(func() -> bool: return world.messages.lines().has(me + "[color=red]x")):
+		return "markup was read: %s" % [world.messages.lines()]
+
+	# A long paste is one line, cut at the limit, in a box three lines tall at most.
+	await _pause()
+	var short: float = input.size.y
+	input.insert_text_at_caret("one\ntwo " + "scrap ".repeat(80))
+	for i in 3:
+		await get_tree().process_frame
+	if input.text.contains("\n") or input.text.length() != 300:
+		return "pasted %d characters, line breaks %s" % [input.text.length(), input.text.contains("\n")]
+	var line_height: float = input.get_line_height()
+	if input.size.y < short + line_height * 1.5 or input.size.y > short + line_height * 2.5:
+		return "the box is %s tall, one line was %s of %s" % [input.size.y, short, line_height]
+	var long: String = input.text.strip_edges()
+	_key(world, KEY_ENTER)
+	if not await _until(func() -> bool: return world.messages.lines().has(me + long)):
+		return "the long line never came"
+	if world.views[own]._speech_left <= 4.0 or world.views[own]._speech_left > 12.0:
+		return "a long line stays up %s s" % world.views[own]._speech_left
+	for i in 2:
+		await get_tree().process_frame
+	if input.size.y > short + 1.0:
+		return "the box stayed %s tall" % input.size.y
+
+	var said: RichTextLabel = world.messages.find_children("*", "RichTextLabel", true, false)[0]
+	if said.get_theme_font_size("normal_font_size") != 13 or input.get_theme_font_size("font_size") != 13:
+		return "chat text is not 13 px"
+
+	# What could not be sent stays in the box.
+	var send: Callable = chat.send
+	chat.send = func(_text: String) -> bool: return false
+	_type(world, "kept")
+	_key(world, KEY_ENTER)
+	if input.text != "kept":
+		return "an unsent line was lost"
+	chat.send = send
+	input.text = ""
+
+	# Hiding the window gives the keys back; Enter brings it forward again.
+	windows.toggle("messages")
+	await get_tree().process_frame
+	running = world.run_enabled
+	_key(world, KEY_R)
+	if chat.active() or world.run_enabled == running:
+		return "keys stayed in a hidden chat"
+	_key(world, KEY_R)
+	_key(world, KEY_ENTER)
+	await get_tree().process_frame
+	if not windows.is_shown("messages") or not chat.active():
+		return "Enter: shown %s, active %s" % [windows.is_shown("messages"), chat.active()]
+
+	# Editing the interface is not a time to type.
+	windows.set_editing(true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_key(world, KEY_ENTER)
+	if chat.active():
+		return "chat is active while editing"
+	windows.set_editing(false)
+	return ""
+
+## Longer than the server asks between two messages.
+func _pause() -> void:
+	await get_tree().create_timer(0.35).timeout
+
+func _type(world: Node3D, text: String) -> void:
+	for letter in text:
+		for pressed: bool in [true, false]:
+			var event := InputEventKey.new()
+			event.keycode = OS.find_keycode_from_string(letter.to_upper()) if letter != " " else KEY_SPACE
+			event.unicode = letter.unicode_at(0) if pressed else 0
+			event.pressed = pressed
+			world.get_viewport().push_input(event, true)
 
 func _key(world: Node3D, code: Key) -> void:
 	for pressed: bool in [true, false]:

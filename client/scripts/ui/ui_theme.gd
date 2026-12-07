@@ -8,6 +8,11 @@ const DIM := Color(0.60, 0.64, 0.66)
 ## Only for what is selected, hovered or being edited.
 const AMBER := Color(0.93, 0.74, 0.40)
 const OUTLINE := Color(0.035, 0.040, 0.045)
+## Names in the chat, and lines the game says itself.
+const CHAT_PLAYER := Color(0.62, 0.78, 0.93)
+const CHAT_NPC := Color(1.0, 0.78, 0.30)
+const CHAT_GAME := Color(0.72, 0.76, 0.70)
+const CHAT_FONT_SIZE := 13
 ## Width of a window's frame.
 const BEZEL := 6
 
@@ -72,4 +77,27 @@ static func _build() -> Theme:
 	var padding := StyleBoxEmpty.new()
 	padding.set_content_margin_all(8.0)
 	made.set_stylebox("panel", "Messages", padding)
+
+	made.set_type_variation("ChatLine", "RichTextLabel")
+	made.set_color("default_color", "ChatLine", TEXT)
+	made.set_font_size("normal_font_size", "ChatLine", CHAT_FONT_SIZE)
+
+	made.set_type_variation("ChatInput", "TextEdit")
+	var well := box("button_pressed", 6.0, 6.0)
+	well.content_margin_top = 4.0
+	well.content_margin_bottom = 4.0
+	made.set_stylebox("normal", "ChatInput", well)
+	made.set_stylebox("focus", "ChatInput", focus)
+	made.set_color("font_color", "ChatInput", TEXT)
+	made.set_color("font_placeholder_color", "ChatInput", DIM)
+	made.set_color("caret_color", "ChatInput", AMBER)
+	made.set_font_size("font_size", "ChatInput", CHAT_FONT_SIZE)
+
+	made.set_type_variation("ChatSend", "Button")
+	made.set_font_size("font_size", "ChatSend", CHAT_FONT_SIZE)
+	for state: Array in [["normal", "button"], ["hover", "button_hover"], ["pressed", "button_pressed"]]:
+		var slim := box(state[1], 6.0, 8.0)
+		slim.content_margin_top = 3.0
+		slim.content_margin_bottom = 3.0
+		made.set_stylebox(state[0], "ChatSend", slim)
 	return made

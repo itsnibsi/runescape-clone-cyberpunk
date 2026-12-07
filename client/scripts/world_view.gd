@@ -14,6 +14,7 @@ const MapView := preload("res://scripts/map_view.gd")
 const Interaction := preload("res://scripts/interaction.gd")
 const ContextMenu := preload("res://scripts/context_menu.gd")
 const MessageBox := preload("res://scripts/message_box.gd")
+const ChatBox := preload("res://scripts/chat_box.gd")
 const Cursors := preload("res://scripts/cursors.gd")
 const GroundMarker := preload("res://scripts/ground_marker.gd")
 const Minimap := preload("res://scripts/minimap.gd")
@@ -53,6 +54,7 @@ var energy := 100.0  # percent, as last told by the server
 var menu: PanelContainer
 var minimap: Control
 var messages: ScrollContainer
+var chat: VBoxContainer
 var windows: Control
 var strip: Control
 var settings: Control
@@ -84,6 +86,7 @@ func _ready() -> void:
 	add_child(rig)
 	conn = ClassDB.instantiate("GameConnection")
 	add_child(conn)
+	chat.max_chars = conn.max_chat_chars()
 	if not conn.start_local(_server_path(), content_path(), _db_path(), _player_name()):
 		_show_banner(conn.last_error())
 		start_failed.emit.call_deferred(conn.last_error())
@@ -93,8 +96,11 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		_escape()
-	elif settings.visible:
+	elif settings.visible or (event is InputEventKey and chat.active()):
 		return
+	elif event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed \
+			and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
+		_open_chat()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		click_at(event.position)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
@@ -111,6 +117,20 @@ func _escape() -> void:
 	else:
 		menu.close()
 		settings.open()
+
+func _open_chat() -> void:
+	if windows.editing():
+		return
+	if not windows.is_shown("messages"):
+		windows.toggle("messages")
+	chat.activate()
+
+## The line shows up when the server sends it back.
+func _say(text: String) -> bool:
+	if not _can_send():
+		return false
+	conn.say(text)
+	return true
 
 func _quit() -> void:
 	conn.shutdown()
@@ -208,7 +228,9 @@ func _process(delta: float) -> void:
 		rig.follow(views[own].position, delta)
 		map.show_around(TileSpace.to_tile(views[own].position))
 		_backdrop.position = Vector3(views[own].position.x, -0.05, views[own].position.z)
-	rig.keys_blocked = settings.visible
+	if chat.active() and (settings.visible or windows.editing()):
+		chat.deactivate()
+	rig.keys_blocked = settings.visible or chat.active()
 	for id: String in ["minimap", "messages", "inventory", "skills"]:
 		strip.show_lit(id, windows.is_shown(id))
 	_update_hover()
@@ -236,12 +258,16 @@ func _handle_event(event: Dictionary) -> void:
 			_answered = true
 			# Someone speaking: their name in the box, the words over their head, and they turn to you.
 			if npcs.has(event.speaker):
-				messages.add_line("%s: %s" % [npcs[event.speaker].name, event.text])
+				messages.add_line(event.text, npcs[event.speaker].name, UiTheme.CHAT_NPC)
 				views[event.speaker].say(event.text)
 				if views.has(conn.own_id()):
 					views[event.speaker].face(views[conn.own_id()].position)
 			else:
 				messages.add_line(event.text)
+		"chat":
+			messages.add_line(event.text, event.name)
+			if views.has(event.speaker):
+				views[event.speaker].say(event.text)
 		"layout":
 			windows.apply(event.text)
 		"run_energy":
@@ -540,6 +566,8 @@ func _build_ui() -> void:
 ## The default places are for a 1280 x 720 screen; each window keeps to its corner on others.
 func _build_windows(layer: CanvasLayer) -> void:
 	messages = MessageBox.new()
+	chat = ChatBox.new(messages)
+	chat.send = _say
 	minimap = Minimap.new()
 	minimap.library = _library
 	minimap.walk_requested.connect(_walk)
@@ -550,7 +578,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows.changed.connect(_on_layout_changed)
 	var side := Rect2(1060, 368, 212, 300)
 	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1060, 8, 212, 212), Vector2(480, 480))
-	windows.add_window("messages", "Messages", messages, Vector2(240, 80), Rect2(8, 542, 460, 170))
+	windows.add_window("messages", "Messages", chat, Vector2(240, 120), Rect2(8, 542, 460, 170))
 	windows.add_window("inventory", "Inventory", Placeholder.new(4, 7), Vector2(160, 220), side)
 	windows.add_window("skills", "Skills", Placeholder.new(3, 3), Vector2(160, 160), side)
 	strip = WindowStrip.new()
