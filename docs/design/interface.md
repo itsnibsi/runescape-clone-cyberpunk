@@ -1,10 +1,20 @@
 # Interface
 
-The windows over the game. Plan: `docs/plans/2026-12-07-ui-windows.md`. The worn-hardware look and chat come later
-(step 9, parts 2 and 3); today every window has the same plain panel.
+The windows over the game. Plans: `docs/plans/2026-12-07-ui-windows.md` and `2026-12-07-ui-look.md`. Chat comes next
+(step 9, part 3).
 
 Code: `client/scripts/ui/` (`layout.gd` data, `window_manager.gd`, `ui_window.gd`, `window_strip.gd`,
 `settings_screen.gd`, `placeholders.gd`); tests: `client/scripts/ui_smoke.gd` and the window part of `world_smoke.gd`.
+
+## Look
+Quiet, worn steel, after the plain panels of RuneScape 3 with our own art: thin raised frames with a few nicks,
+scratches and tiny corner screws, a dark slightly see-through face, raised tabs, and muted amber only for what is
+selected, hovered or being edited. No stickers, tape or scanlines. Godot's built-in font.
+
+- Colours and the theme: `ui/ui_theme.gd`. Top-level controls set `theme = UiTheme.theme()`; panels pick a variation
+  (`MenuPanel`, `ScreenPanel`, or the plain `PanelContainer`).
+- Textures: 9-slice PNGs in `client/ui/`, painted by `client/tools/make_ui_textures.gd`
+  (`godot --headless --path client -s res://tools/make_ui_textures.gd`, then commit them).
 
 ## Playing and editing
 - Windows have no title bars and, while playing, no controls. Tabs show whenever windows share a frame.

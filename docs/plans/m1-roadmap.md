@@ -24,8 +24,8 @@ approved before coding (CLAUDE.md §11).
 ## Proposed next, in order
 7c. **Yard look pass** (`2026-12-07-yard-look-pass.md`): free art pipeline, stylised look, evening light.
 
-Step 9, the UI framework, is in progress: part 1, windows (`2026-12-07-ui-windows.md`), is built; next the worn-hardware
-look and then chat.
+Step 9, the UI framework, is in progress: part 1, windows (`2026-12-07-ui-windows.md`), and part 2, the steel look
+(`2026-12-07-ui-look.md`), are built; next chat.
 7d. **The first area** (`2026-12-07-first-area.md`, built; awaiting the verdict on the dressing).
 7e. **Minimap** (`2026-12-07-minimap.md`, done).
 8. **Interaction layer** (`2026-12-07-interaction-layer.md`, done): right-click menus, examine, hover cursors, Mara,

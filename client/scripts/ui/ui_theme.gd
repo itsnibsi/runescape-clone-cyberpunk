@@ -65,6 +65,9 @@ static func _build() -> Theme:
 	track.content_margin_right = 3.0
 	made.set_stylebox("scroll", "VScrollBar", track)
 
+	made.set_stylebox("panel", "TooltipPanel", box("menu", 14.0, 7.0))
+	made.set_color("font_color", "TooltipLabel", TEXT)
+
 	made.set_type_variation("Messages", "ScrollContainer")
 	var padding := StyleBoxEmpty.new()
 	padding.set_content_margin_all(8.0)

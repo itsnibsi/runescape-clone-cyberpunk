@@ -392,7 +392,7 @@ func _theme() -> Variant:
 	if theme != UiTheme.theme():
 		return "a new theme is built on every call"
 	var wanted := [["panel", "PanelContainer"], ["panel", "MenuPanel"], ["panel", "ScreenPanel"],
-		["normal", "Button"], ["hover", "Button"], ["pressed", "Button"], ["normal", "LineEdit"]]
+		["normal", "Button"], ["hover", "Button"], ["pressed", "Button"], ["normal", "LineEdit"], ["panel", "TooltipPanel"]]
 	for item: Array in wanted:
 		var box := theme.get_stylebox(item[0], item[1]) as StyleBoxTexture if theme.has_stylebox(item[0], item[1]) else null
 		if box == null or box.texture == null:

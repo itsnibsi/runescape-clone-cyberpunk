@@ -4,9 +4,12 @@ extends Control
 signal edit_requested
 signal quit_requested
 
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+
 var _buttons := {}  # label -> Button
 
 func _init() -> void:
+	theme = UiTheme.theme()
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -20,12 +23,7 @@ func _init() -> void:
 	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(middle)
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.10, 0.09, 0.97)
-	style.border_color = Color(0.46, 0.38, 0.28)
-	style.set_border_width_all(2)
-	style.set_content_margin_all(16.0)
-	panel.add_theme_stylebox_override(&"panel", style)
+	panel.theme_type_variation = &"ScreenPanel"
 	middle.add_child(panel)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override(&"separation", 8)

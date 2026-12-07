@@ -357,6 +357,11 @@ func _windows(world: Node3D, conn: Node) -> Variant:
 	if get_window().min_size != Vector2i(1024, 640):
 		return "the game window can shrink to %s" % [get_window().min_size]
 
+	var settings_panel: Control = world.settings.find_children("*", "PanelContainer", true, false)[0]
+	for panel: Control in [world.menu, settings_panel, world._banner]:
+		if not panel.get_theme_stylebox("panel") is StyleBoxTexture:
+			return "%s does not use the interface theme" % [panel.get_path()]
+
 	# Over a window nothing in the world is hovered, clicked, right clicked or zoomed.
 	var box: Vector2 = windows.window_rect("messages").get_center()
 	if world.pointer_in_world(box) or not world.pointer_in_world(screen.get_center()):

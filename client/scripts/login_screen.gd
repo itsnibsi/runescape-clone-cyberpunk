@@ -1,5 +1,5 @@
 extends Control
-## Minimal dev login: a character name and a Play button, until the real UI framework exists.
+## Minimal dev login: a character name and a Play button.
 ##
 ## Nothing touches the network here. The name is checked with the same rules the server uses, and a valid one is
 ## handed to `main.gd` through `submitted`; the world view does the connecting. The last name used is remembered in
@@ -7,7 +7,7 @@ extends Control
 
 signal submitted(character_name: String)
 
-const RUST := Color(0.78, 0.42, 0.16)
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const CONFIG_PATH := "user://login.cfg"
 
 ## Smoke tests turn this off so they never write to the user's data directory.
@@ -21,9 +21,10 @@ var _error: Label
 var _play: Button
 
 func _ready() -> void:
+	theme = UiTheme.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var backdrop := ColorRect.new()
-	backdrop.color = Color(0.10, 0.10, 0.09)
+	backdrop.color = Color(0.055, 0.060, 0.068)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
 
@@ -31,12 +32,7 @@ func _ready() -> void:
 	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(centre)
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.15, 0.13, 0.12, 0.96)
-	style.border_color = RUST
-	style.set_border_width_all(2)
-	style.set_content_margin_all(24.0)
-	panel.add_theme_stylebox_override(&"panel", style)
+	panel.theme_type_variation = &"ScreenPanel"
 	centre.add_child(panel)
 
 	var box := VBoxContainer.new()
@@ -47,7 +43,7 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = ClassDB.instantiate("Hello").display_name()
 	title.add_theme_font_size_override(&"font_size", 28)
-	title.add_theme_color_override(&"font_color", RUST)
+	title.add_theme_color_override(&"font_color", UiTheme.AMBER)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 

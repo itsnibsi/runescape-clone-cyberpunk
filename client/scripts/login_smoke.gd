@@ -10,6 +10,9 @@ func run(_args: PackedStringArray) -> void:
 	screen.submitted.connect(func(n: String) -> void: accepted.append(n))
 	add_child(screen)
 	await get_tree().process_frame
+	var panel: PanelContainer = screen.find_children("*", "PanelContainer", true, false)[0]
+	if not panel.get_theme_stylebox("panel") is StyleBoxTexture:
+		return _fail("the login panel does not use the interface theme")
 
 	for bad in ["", "ab", "12345", "x".repeat(17), "Bob\n", "a'; DROP"]:
 		if screen.submit_text(bad):

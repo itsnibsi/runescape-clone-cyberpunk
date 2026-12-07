@@ -2,6 +2,7 @@ extends PanelContainer
 ## The right-click menu. It closes when something is chosen, on Escape, or when the pointer wanders off it.
 
 const Interaction := preload("res://scripts/interaction.gd")
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const NPC_NAME := Color(1.0, 0.78, 0.30)
 const OBJECT_NAME := Color(0.55, 0.87, 0.84)
 const LEAVE_MARGIN := 40.0
@@ -12,12 +13,8 @@ var _entries: Array = []
 var _rows := VBoxContainer.new()
 
 func _init() -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.10, 0.09, 0.96)
-	style.border_color = Color(0.45, 0.30, 0.18)
-	style.set_border_width_all(2)
-	style.set_content_margin_all(4.0)
-	add_theme_stylebox_override(&"panel", style)
+	theme = UiTheme.theme()
+	theme_type_variation = &"MenuPanel"
 	_rows.add_theme_constant_override(&"separation", 0)
 	add_child(_rows)
 	visible = false
@@ -63,7 +60,7 @@ func _row(index: int, entry: Dictionary) -> Control:
 	var plain := StyleBoxEmpty.new()
 	plain.set_content_margin_all(3.0)
 	var lit := StyleBoxFlat.new()
-	lit.bg_color = Color(0.45, 0.30, 0.18, 0.55)
+	lit.bg_color = Color(UiTheme.STEEL.lightened(0.15), 0.75)
 	lit.set_content_margin_all(3.0)
 	row.add_theme_stylebox_override(&"panel", plain)
 	row.mouse_entered.connect(func() -> void: row.add_theme_stylebox_override(&"panel", lit))
@@ -74,7 +71,7 @@ func _row(index: int, entry: Dictionary) -> Control:
 			choose(index))
 	var words := HBoxContainer.new()
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	words.add_child(_word(Interaction.verb(entry), Color(0.92, 0.89, 0.82)))
+	words.add_child(_word(Interaction.verb(entry), UiTheme.TEXT))
 	if entry.has("target"):
 		var target: Dictionary = entry.target
 		words.add_child(_word(target.name, NPC_NAME if target.kind == "npc" else OBJECT_NAME))

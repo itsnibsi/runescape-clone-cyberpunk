@@ -21,6 +21,7 @@ const WindowManager := preload("res://scripts/ui/window_manager.gd")
 const WindowStrip := preload("res://scripts/ui/window_strip.gd")
 const Placeholder := preload("res://scripts/ui/placeholders.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
@@ -540,12 +541,7 @@ func _build_ui() -> void:
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_banner.position.y = 48.0
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.10, 0.09, 0.94)
-	style.border_color = RUST
-	style.set_border_width_all(2)
-	style.set_content_margin_all(12.0)
-	_banner.add_theme_stylebox_override(&"panel", style)
+	_banner.theme = UiTheme.theme()
 	_banner_label = Label.new()
 	_banner.add_child(_banner_label)
 	_banner.visible = false
