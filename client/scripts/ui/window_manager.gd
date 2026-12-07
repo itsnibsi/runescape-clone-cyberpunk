@@ -1,0 +1,284 @@
+extends Control
+## Owns the interface windows: where they are, dragging, resizing, tabs and hiding. The layout itself is plain data
+## handled by `layout.gd`; this puts it on screen and reports changes as text to be saved.
+##
+## Covers the whole screen and ignores the mouse; only the windows take clicks.
+
+const Layout := preload("res://scripts/ui/layout.gd")
+const UiWindow := preload("res://scripts/ui/ui_window.gd")
+
+## Default rects are given for this screen and keep their corner on any other.
+const REFERENCE := Vector2(1280, 720)
+
+## The player changed the layout: after a drag is let go, and on showing, hiding, tab changes and reset.
+signal changed(text: String)
+
+var _specs := {}  # id -> {title, content, min, max, home}
+var _layout := {"v": Layout.VERSION, "frames": [], "hidden": []}
+var _frames := Control.new()  # one `UiWindow` per layout frame, in the same order
+var _editing := false
+var _drag := {}  # {kind: "move" | "resize" | "tab", id, from: mouse, rect, before: text}
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frames.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_frames)
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	resized.connect(_sync)
+	_sync()
+
+## Register a window. Windows given the same `default_rect` start out sharing it as tabs.
+func add_window(id: String, title: String, content: Control, min_size: Vector2, default_rect: Rect2,
+		max_size := Vector2.INF) -> void:
+	_specs[id] = {"title": title, "content": content, "min": min_size, "max": max_size, "home": default_rect}
+	_layout = _defaults()
+	_sync()
+
+func apply(text: String) -> void:
+	_drag = {}
+	var mins := {}
+	for id: String in _specs:
+		mins[id] = _specs[id].min
+	_layout = Layout.parse(text, _defaults(), mins)
+	_sync()
+
+func serialize() -> String:
+	return Layout.serialize(_layout)
+
+func reset() -> void:
+	_drag = {}
+	_layout = _defaults()
+	_sync()
+	changed.emit(serialize())
+
+## What a window's icon does: show it, bring its tab forward, or hide it.
+func toggle(id: String) -> void:
+	var before := serialize()
+	Layout.toggle(_layout, id)
+	_sync()
+	_report(before)
+
+func set_editing(on: bool) -> void:
+	if not on:
+		_end_drag()
+	_editing = on
+	_sync()
+
+func editing() -> bool:
+	return _editing
+
+## Whether the interface is under this screen point.
+func covers(point: Vector2) -> bool:
+	return _frames.get_children().any(func(w: Control) -> bool: return w.visible and w.covers(point))
+
+## Shown and, where it shares a frame, in front.
+func is_shown(id: String) -> bool:
+	var window := _window(id)
+	return window != null and window.active == id and not _layout.hidden.has(id)
+
+func window_rect(id: String) -> Rect2:
+	var window := _window(id)
+	return Rect2() if window == null else Rect2(window.position, window.size)
+
+func handle_rect(id: String) -> Rect2:
+	var window := _window(id)
+	return Rect2() if window == null else window.handle_rect()
+
+func close_rect(id: String) -> Rect2:
+	var window := _window(id)
+	return Rect2() if window == null else window.cross_rect()
+
+func grip_rect(id: String) -> Rect2:
+	var window := _window(id)
+	return Rect2() if window == null else window.grip_rect()
+
+func tab_rect(id: String) -> Rect2:
+	var window := _window(id)
+	return Rect2() if window == null else window.tab_rect(id)
+
+# ---- drags ----
+
+func _on_handle(window: Control, at: Vector2) -> void:
+	if _editing:
+		_start_drag("move", window.active, at)
+
+func _on_grip(window: Control, at: Vector2) -> void:
+	if _editing:
+		_start_drag("resize", window.active, at)
+
+func _on_close(window: Control) -> void:
+	if _editing:
+		toggle(window.active)  # it is in front, so this hides it
+
+func _on_tab(id: String, at: Vector2) -> void:
+	var before := serialize()
+	Layout.frame_of(_layout, id).active = id
+	_sync()
+	if _editing:
+		_start_drag("tab", id, at)
+		_drag.before = before
+	else:
+		_report(before)
+
+func _start_drag(kind: String, id: String, at: Vector2) -> void:
+	_drag = {"kind": kind, "id": id, "from": at, "rect": window_rect(id), "before": serialize()}
+	# What is being dragged goes on top.
+	var frame := Layout.frame_of(_layout, id)
+	_layout.frames.erase(frame)
+	_layout.frames.append(frame)
+	var window := _window(id)
+	if window != null:
+		_frames.move_child(window, -1)
+	_drag.top = serialize()
+
+func _input(event: InputEvent) -> void:
+	if _drag.is_empty():
+		return
+	if event is InputEventMouseMotion:
+		# A release the game never saw (focus lost, say) must not leave the window stuck to the mouse.
+		if event.button_mask & MOUSE_BUTTON_MASK_LEFT == 0:
+			_end_drag()
+		else:
+			_drag_to(event.position, event.alt_pressed)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_end_drag(event.position)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_end_drag()
+
+func _drag_to(at: Vector2, free: bool) -> void:
+	var delta: Vector2 = at - _drag.from
+	var rect: Rect2 = _drag.rect
+	var id: String = _drag.id
+	match _drag.kind:
+		"tab":
+			var window := _window(id)
+			if window == null or window.tab_row_rect().has_point(at):
+				return
+			Layout.pull_out(_layout, id, Rect2(rect.position + delta, rect.size), size)
+			_sync()
+			# From here on it is an ordinary move of the new frame.
+			_drag.kind = "move"
+			_drag_to(at, free)
+			return
+		"move":
+			rect.position += delta
+			if not free:
+				rect = Layout.snap_move(rect, _other_rects(id), size)
+			rect.position = rect.position.clamp(Vector2.ZERO, (size - rect.size).max(Vector2.ZERO))
+		"resize":
+			rect.size += delta
+			if not free:
+				rect = Layout.snap_resize(rect, _other_rects(id), size)
+			var limits := _limits(Layout.frame_of(_layout, id))
+			rect.size = rect.size.min(limits[1]).min(size - rect.position).max(limits[0])
+	if delta == Vector2.ZERO:
+		return
+	Layout.frame_of(_layout, id).merge(Layout.anchor(rect, size), true)
+	_sync()
+
+## `at` is where the button was let go, if it was: a move let go on another handle makes tabs.
+func _end_drag(at: Variant = null) -> void:
+	if _drag.is_empty():
+		return
+	var drag := _drag
+	_drag = {}
+	if at != null and drag.kind == "move" and serialize() != drag.top:
+		for window: Control in _frames.get_children():
+			if window.visible and window.active != drag.id and window.handle_rect().has_point(at) \
+					and Layout.join(_layout, drag.id, window.active):
+				_sync()
+				break
+	# Raising alone is not worth saving.
+	if serialize() != drag.top or (drag.kind == "tab" and serialize() != drag.before):
+		changed.emit(serialize())
+
+func _report(before: String) -> void:
+	if serialize() != before:
+		changed.emit(serialize())
+
+func _other_rects(id: String) -> Array:
+	var own := _window(id)
+	return _frames.get_children().filter(func(w: Control) -> bool: return w.visible and w != own) \
+		.map(func(w: Control) -> Rect2: return Rect2(w.position, w.size))
+
+# ---- putting the layout on screen ----
+
+func _defaults() -> Dictionary:
+	var frames := []
+	var homes := {}  # default rect -> frame
+	for id: String in _specs:
+		var home: Rect2 = _specs[id].home
+		if homes.has(home) and not Layout.SOLO.has(id):
+			homes[home].tabs.append(id)
+			continue
+		var frame := Layout.anchor(home, REFERENCE)
+		frame.tabs = [id]
+		frame.active = id
+		frames.append(frame)
+		if not Layout.SOLO.has(id):
+			homes[home] = frame
+	return {"v": Layout.VERSION, "frames": frames, "hidden": []}
+
+## `[smallest, largest]` for a frame: it must suit every window sharing it.
+func _limits(frame: Dictionary) -> Array:
+	var smallest := Vector2.ZERO
+	var largest := Vector2.INF
+	for id: String in frame.tabs:
+		smallest = smallest.max(_specs[id].min)
+		largest = largest.min(_specs[id].max)
+	return [smallest, largest.max(smallest)]
+
+func _window(id: String) -> Control:
+	var frames: Array = _layout.frames
+	for i in mini(frames.size(), _frames.get_child_count()):
+		if frames[i].tabs.has(id):
+			var window := _frames.get_child(i) as Control
+			return window if window.visible else null
+	return null
+
+func _sync() -> void:
+	if not is_inside_tree():
+		return
+	while _frames.get_child_count() < _layout.frames.size():
+		_frames.add_child(_new_window())
+	for i in _layout.frames.size():
+		var frame: Dictionary = _layout.frames[i]
+		var window := _frames.get_child(i)
+		var shown: Array = frame.tabs.filter(func(id: String) -> bool: return not _layout.hidden.has(id))
+		window.visible = not shown.is_empty()
+		for id: String in frame.tabs:
+			var content: Control = _specs[id].content
+			if content.get_parent() == null:
+				window.body.add_child(content)
+				content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			elif content.get_parent() != window.body:
+				content.reparent(window.body, false)
+				content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			content.visible = id == frame.active and shown.has(id)
+		if shown.is_empty():
+			window.active = ""
+			continue
+		var limits := _limits(frame)
+		var wanted := frame.duplicate()
+		wanted.w = minf(wanted.w, limits[1].x)
+		wanted.h = minf(wanted.h, limits[1].y)
+		var closable: bool = not Layout.ALWAYS_SHOWN.has(frame.active)
+		window.show_frame(Layout.place(wanted, size, limits[0]), shown,
+			shown.map(func(id: String) -> String: return _specs[id].title), frame.active, _editing, closable)
+	# Contents have moved out of any frame left over.
+	while _frames.get_child_count() > _layout.frames.size():
+		var spare := _frames.get_child(_frames.get_child_count() - 1)
+		_frames.remove_child(spare)
+		spare.queue_free()
+
+func _new_window() -> Control:
+	var window := UiWindow.new()
+	window.handle_pressed.connect(func(at: Vector2) -> void: _on_handle(window, at))
+	window.grip_pressed.connect(func(at: Vector2) -> void: _on_grip(window, at))
+	window.close_pressed.connect(func() -> void: _on_close(window))
+	window.tab_pressed.connect(_on_tab)
+	return window

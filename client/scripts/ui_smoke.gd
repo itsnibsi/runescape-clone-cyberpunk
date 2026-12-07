@@ -9,6 +9,10 @@ func run(_args: PackedStringArray) -> void:
 	var problem: Variant = _model()
 	if not (problem is String and problem.is_empty()):
 		return _fail(str(problem))
+	get_tree().root.size = Vector2i(SCREEN)  # headless starts at 64x64
+	var wrong: Variant = await _manager()
+	if not (wrong is String and wrong.is_empty()):
+		return _fail(str(wrong))
 	print("UI_OK")
 	get_tree().quit(0)
 
@@ -150,6 +154,202 @@ func _model() -> Variant:
 	if icons.hidden.has("strip"):
 		return "the icon strip was hidden"
 	return ""
+
+const MINIMUM := Vector2(120, 80)
+
+## The window manager, driven by real mouse events.
+func _manager() -> Variant:
+	var manager: Control = load("res://scripts/ui/window_manager.gd").new()
+	add_child(manager)
+	var side := Rect2(1068, 348, 200, 300)
+	for window: Array in [
+		["minimap", Rect2(1048, 12, 220, 220)], ["messages", Rect2(12, 538, 460, 170)],
+		["inventory", side], ["skills", side], ["strip", Rect2(1068, 668, 200, 40)],
+	]:
+		var size := Vector2(160, 40) if window[0] == "strip" else MINIMUM
+		manager.add_window(window[0], window[0].capitalize(), Control.new(), size, window[1], Vector2(480, 480) if window[0] == "minimap" else Vector2.INF)
+	await get_tree().process_frame
+	var sent: Array[String] = []
+	manager.changed.connect(func(text: String) -> void: sent.append(text))
+	var at := func(id: String) -> Rect2: return manager.window_rect(id)
+
+	if at.call("messages") != Rect2(12, 538, 460, 170) or at.call("skills") != side:
+		return "default rects are %s and %s" % [at.call("messages"), at.call("skills")]
+	if not manager.is_shown("inventory") or manager.is_shown("skills"):
+		return "inventory and skills are not tabbed with inventory in front"
+	if manager.covers(SCREEN / 2.0) or not manager.covers(at.call("messages").get_center()):
+		return "the manager does not know what it covers"
+
+	# Locked: nothing moves.
+	var handle: Vector2 = manager.handle_rect("messages").get_center()
+	_drag(handle, handle + Vector2(300, -250))
+	if at.call("messages").position != Vector2(12, 538) or not sent.is_empty():
+		return "a locked window moved to %s" % [at.call("messages")]
+
+	# Editing: it moves, and says so once, on release.
+	manager.set_editing(true)
+	if not manager.editing():
+		return "not editing"
+	handle = manager.handle_rect("messages").get_center()
+	_button(handle, true)
+	_motion(handle + Vector2(150, -100))
+	_motion(handle + Vector2(300, -250))
+	if not sent.is_empty():
+		return "the layout was sent in the middle of a drag"
+	_button(handle + Vector2(300, -250), false)
+	if at.call("messages") != Rect2(312, 288, 460, 170):
+		return "dragged to %s" % [at.call("messages")]
+	if sent != [manager.serialize()]:
+		return "after one drag %d layouts were sent" % sent.size()
+	handle = manager.handle_rect("messages").get_center()
+	_button(handle, true)
+	_button(handle, false)
+	if sent.size() != 1:
+		return "a click on the handle counted as a change"
+
+	# Six pixels from the screen edge snaps; with Alt it stays put.
+	_drag(handle, handle + Vector2(-306, 0))
+	if at.call("messages").position != Vector2(0, 288):
+		return "did not snap: %s" % [at.call("messages")]
+	handle = manager.handle_rect("messages").get_center()
+	_drag(handle, handle + Vector2(6, 0), true)
+	if at.call("messages").position != Vector2(6, 288):
+		return "Alt still snapped: %s" % [at.call("messages")]
+	# Never off the screen.
+	handle = manager.handle_rect("messages").get_center()
+	_drag(handle, handle + Vector2(-500, 900))
+	if at.call("messages").position != Vector2(0, 550):
+		return "dragged off screen to %s" % [at.call("messages")]
+
+	# The grip resizes, down to the minimum and up to a maximum.
+	handle = manager.handle_rect("messages").get_center()
+	_drag(handle, handle + Vector2(300, -300))
+	var grip: Vector2 = manager.grip_rect("messages").get_center()
+	_drag(grip, grip + Vector2(40, 30))
+	if at.call("messages") != Rect2(300, 250, 500, 200):
+		return "resized to %s" % [at.call("messages")]
+	grip = manager.grip_rect("messages").get_center()
+	_drag(grip, grip - Vector2(1000, 1000))
+	if at.call("messages") != Rect2(300, 250, 120, 80):
+		return "shrunk to %s" % [at.call("messages")]
+	grip = manager.grip_rect("minimap").get_center()
+	_drag(grip, grip + Vector2(-100, 600))
+	if at.call("minimap").size.y != 480:
+		return "the minimap grew to %s" % [at.call("minimap")]
+
+	# Dropped on another handle: tabs, which work while locked too.
+	var from: Vector2 = manager.handle_rect("messages").get_center()
+	_drag(from, manager.handle_rect("inventory").get_center())
+	if at.call("messages") != at.call("inventory") or not manager.is_shown("messages") or manager.is_shown("inventory"):
+		return "dropping on a handle made no tabs: %s" % [manager.serialize()]
+	manager.set_editing(false)
+	sent.clear()
+	var tab: Vector2 = manager.tab_rect("inventory").get_center()
+	_button(tab, true)
+	_button(tab, false)
+	if not manager.is_shown("inventory") or manager.is_shown("messages") or sent.size() != 1:
+		return "clicking a tab did not bring it forward"
+	var grouped: Rect2 = at.call("inventory")
+	tab = manager.tab_rect("messages").get_center()
+	_drag(tab, Vector2(500, 300))
+	if at.call("messages") != grouped:
+		return "a locked tab was pulled out"
+	manager.set_editing(true)
+	tab = manager.tab_rect("messages").get_center()
+	_drag(tab, Vector2(500, 300))
+	if at.call("messages") == at.call("inventory") or not at.call("messages").has_point(Vector2(500, 300)):
+		return "the tab was not pulled out: %s and %s" % [at.call("messages"), at.call("inventory")]
+	if not manager.is_shown("messages") or not manager.is_shown("inventory"):
+		return "after pulling out, a window is not shown"
+
+	# A release outside the game ends the drag, and so does a release that never arrived.
+	for release: bool in [true, false]:
+		handle = manager.handle_rect("messages").get_center()
+		_button(handle, true)
+		_motion(handle + Vector2(-60, 40))
+		if release:
+			_motion(Vector2(-300, -300))
+			_button(Vector2(-300, -300), false)
+		else:
+			_motion(handle + Vector2(-60, 40), false, 0)
+		var left: Rect2 = at.call("messages")
+		_motion(Vector2(640, 360), false, 0)
+		_motion(Vector2(700, 400))
+		if at.call("messages") != left or not Rect2(Vector2.ZERO, SCREEN).encloses(left):
+			return "the drag went on after the release (%s): %s" % [release, at.call("messages")]
+		if not release:
+			_button(Vector2(700, 400), false)  # lets Godot's own mouse focus go
+
+	# The cross hides; hidden windows cover nothing; toggling brings it back where it was.
+	var place: Rect2 = at.call("messages")
+	sent.clear()
+	var cross: Vector2 = manager.close_rect("messages").get_center()
+	_button(cross, true)
+	_button(cross, false)
+	if manager.is_shown("messages") or manager.covers(place.get_center()) or sent.size() != 1:
+		return "the cross did not hide the window (%d sent)" % sent.size()
+	manager.toggle("messages")
+	if not manager.is_shown("messages") or at.call("messages") != place or sent.size() != 2:
+		return "it came back as %s" % [at.call("messages")]
+	if manager.close_rect("strip").has_area():
+		return "the icon strip has a cross"
+	manager.toggle("strip")
+	if not manager.is_shown("strip"):
+		return "the icon strip was hidden"
+
+	# A smaller screen keeps everything reachable and forgets nothing.
+	var saved: String = manager.serialize()
+	var before := {}
+	for id: String in ["minimap", "messages", "inventory", "strip"]:
+		before[id] = at.call(id)
+	get_tree().root.size = Vector2i(1024, 640)
+	await get_tree().process_frame
+	for id: String in before:
+		if not Rect2(0, 0, 1024, 640).encloses(at.call(id)):
+			return "on a small screen %s is at %s" % [id, at.call(id)]
+	get_tree().root.size = Vector2i(SCREEN)
+	await get_tree().process_frame
+	for id: String in before:
+		if at.call(id) != before[id]:
+			return "%s did not come back: %s was %s" % [id, at.call(id), before[id]]
+	if manager.serialize() != saved:
+		return "a screen change altered the saved layout"
+
+	# Reset, then what was saved can be applied again.
+	sent.clear()
+	manager.reset()
+	if at.call("messages") != Rect2(12, 538, 460, 170) or manager.is_shown("skills") or sent.size() != 1:
+		return "reset left %s" % [manager.serialize()]
+	manager.apply(saved)
+	if at.call("messages") != before.messages or sent.size() != 1:
+		return "applying a saved layout gave %s" % [at.call("messages")]
+	manager.apply("nonsense")
+	if at.call("messages") != Rect2(12, 538, 460, 170):
+		return "nonsense was applied"
+	manager.queue_free()
+	return ""
+
+func _button(at: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	event.position = at
+	event.global_position = at
+	get_viewport().push_input(event, true)
+
+func _motion(at: Vector2, alt := false, mask := MOUSE_BUTTON_MASK_LEFT) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = at
+	event.global_position = at
+	event.button_mask = mask
+	event.alt_pressed = alt
+	get_viewport().push_input(event, true)
+
+func _drag(from: Vector2, to: Vector2, alt := false) -> void:
+	_button(from, true)
+	_motion(from.lerp(to, 0.5), alt)
+	_motion(to, alt)
+	_button(to, false)
 
 func _fail(reason: String) -> void:
 	print("UI_FAIL:", reason)
