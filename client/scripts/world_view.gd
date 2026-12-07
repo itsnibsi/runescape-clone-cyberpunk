@@ -16,6 +16,7 @@ const ContextMenu := preload("res://scripts/context_menu.gd")
 const MessageBox := preload("res://scripts/message_box.gd")
 const Cursors := preload("res://scripts/cursors.gd")
 const GroundMarker := preload("res://scripts/ground_marker.gd")
+const Minimap := preload("res://scripts/minimap.gd")
 
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
@@ -45,6 +46,7 @@ var has_destination := false
 var npcs: Dictionary = {}  # entity id -> NPC definition
 var energy := 100.0  # percent, as last told by the server
 var menu: PanelContainer
+var minimap: Control
 var messages: PanelContainer
 var destination_marker: Node3D
 var target_marker: Node3D
@@ -88,9 +90,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		open_menu(event.position)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
-		run_enabled = not run_enabled
-		if _can_send():
-			conn.set_run(run_enabled)
+		toggle_run()
+
+func toggle_run() -> void:
+	run_enabled = not run_enabled
+	if _can_send():
+		conn.set_run(run_enabled)
+
+## A click on the minimap is a walk; with a menu open it only closes the menu, like a click in the world.
+func _on_map_walk(tile: Vector2i) -> void:
+	if menu.visible:
+		menu.close()
+	else:
+		_walk(tile)
 
 ## The tile under a screen position, or null if the ray misses the ground (sky, or too far away).
 func tile_at_screen(pos: Vector2) -> Variant:
@@ -176,6 +188,7 @@ func _process(delta: float) -> void:
 	_update_hover()
 	_update_flag(own)
 	_update_selection(delta)
+	_update_minimap(own)
 	_status_timer += delta
 	if _status_timer >= STATUS_INTERVAL:
 		_status_timer = 0.0
@@ -235,8 +248,8 @@ func _remove_view(id: int) -> void:
 
 func _update_hover() -> void:
 	var mouse := get_viewport().get_mouse_position()
-	# Over the menu or off the window, nothing in the world is hovered.
-	var away := menu.visible or not get_viewport().get_visible_rect().has_point(mouse)
+	# Over the menu or the minimap, or off the window, nothing in the world is hovered.
+	var away: bool = menu.visible or minimap.covers(mouse) or not get_viewport().get_visible_rect().has_point(mouse)
 	hover_at(null if away else mouse)
 
 ## Highlight, cursor and the "what a left click does" line for a screen position (null for none).
@@ -296,6 +309,19 @@ func _update_selection(delta: float) -> void:
 	else:
 		var box: AABB = _selected.bounds
 		target_marker.show_brackets(box.get_center(), box.size.x + 0.15, box.size.z + 0.15)
+
+func _update_minimap(own: int) -> void:
+	minimap.show_run(energy, run_enabled)
+	if not views.has(own):
+		return
+	# The minimap measures from tile corners; entity positions are tile indices.
+	var middle := Vector2(0.5, 0.5)
+	var people := []
+	for id: int in views:
+		if id != own:
+			people.append([conn.entity_position(id) + middle, npcs.has(id)])
+	var flag: Variant = Vector2(destination) + middle if has_destination else null
+	minimap.show_state(conn.entity_position(own) + middle, rig.yaw, people, flag)
 
 func _update_status(own: int) -> void:
 	var state := "connected" if conn.is_connected_to_server() else "offline"
@@ -458,6 +484,12 @@ func _build_ui() -> void:
 	layer.add_child(_hover_label)
 	messages = MessageBox.new()
 	layer.add_child(messages)
+	minimap = Minimap.new()
+	minimap.library = _library
+	minimap.walk_requested.connect(_on_map_walk)
+	minimap.north_requested.connect(func() -> void: rig.set_angles(0.0, rig.pitch))
+	minimap.run_requested.connect(toggle_run)
+	layer.add_child(minimap)
 	menu = ContextMenu.new()
 	menu.chosen.connect(perform)
 	layer.add_child(menu)

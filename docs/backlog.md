@@ -12,7 +12,8 @@
   the first real area (M1 step 7c) and the asset pipeline.
 - Menus on other players; tighter click shapes than a box per model; doors (options on wall pieces).
 - Client reconnect after a dropped connection; connecting to a remote server (the node already has `connect_to`).
-- Compass control (click to face north), camera zoom/orbit speed settings and rebindable keys (CLAUDE.md §5.1).
+- Camera zoom/orbit speed settings and rebindable keys (CLAUDE.md §5.1).
+- Minimap: ground textures mixed into the drawn map, icons for banks and shops once they exist, a world map.
 - Per-stage tick timing inside the world (the runner currently times drain, world and route only).
 - Visibility messages could batch with `Sync` once interest filtering is chunk-based.
 - Passwords and the online account service (the `password_hash` column is reserved), several characters per account, a character

@@ -14,6 +14,15 @@ Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `
   target, a ring under a person or brackets round an object until it answers (at least 0.6 s).
 - **Examine** is local: fixed text from the content the client already has.
 
+## Minimap
+Code: `client/scripts/minimap.gd`, `minimap_painter.gd`, `minimap_math.gd`.
+- Square, top-right, turning with the camera. Left click walks (running if run is on), scroll zooms it. Other buttons do
+  nothing and never reach the world; with a context menu open, a click only closes the menu.
+- Round compass on the top-left corner (click to face north), run orb on the top-right (percentage; click or `R`).
+- Each map square is painted once, 4 pixels per tile, from the same map data as the world. Objects are drawn by shape,
+  category and footprint; rails, the crossing boards and dead trees have their own look; unnamed scenery is left off.
+- Dots: you white, townsfolk yellow, other players blue; only those the server shows you (15 tiles).
+
 ## Server
 Code: `server/src/world/interaction.rs`, `scene.rs`; reach rule in `shared::reach`.
 - `Scene` is built at startup from the content and maps: NPC spawns, and objects that have options.

@@ -76,6 +76,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (problem is String and problem.is_empty()):
 		return _fail(str(problem))
 
+	var wrong: Variant = await _minimap(world, conn)
+	if not (wrong is String and wrong.is_empty()):
+		return _fail(str(wrong))
+
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
 	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Two"):
@@ -142,7 +146,7 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	if world.menu.visible or world.messages.lines().size() != said + 1:
 		return "clicking a menu row did not choose it"
 	_press(world, on_mara, MOUSE_BUTTON_RIGHT)
-	_press(world, Vector2(1200.0, 100.0), MOUSE_BUTTON_LEFT)
+	_press(world, Vector2(900.0, 100.0), MOUSE_BUTTON_LEFT)
 	if world.menu.visible or world.has_destination:
 		return "clicking beside the menu should only close it"
 
@@ -217,6 +221,110 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	world.perform({"kind": "walk", "tile": from})
 	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == from):
 		return "never came back"
+	return ""
+
+## The minimap: its geometry, its picture, and what its clicks do. Returns what went wrong, or an empty string.
+func _minimap(world: Node3D, conn: Node) -> Variant:
+	var math: Script = load("res://scripts/minimap_math.gd")
+	var painter: Script = load("res://scripts/minimap_painter.gd")
+	var size := Vector2(200.0, 200.0)
+	var here := Vector2(40.5, 30.5)
+	var north := here + Vector2(0.0, 4.0)
+	# Facing north, north is up; facing west (yaw +90), north is to the right.
+	for wanted: Array in [[0.0, Vector2(100.0, 80.0)], [PI / 2.0, Vector2(120.0, 100.0)]]:
+		var at: Vector2 = math.to_screen(north, here, wanted[0], 5.0, size)
+		if at.distance_to(wanted[1]) > 0.01:
+			return "at yaw %s north is drawn at %s" % [wanted[0], at]
+	for yaw: float in [0.0, 1.0, -2.5, 7.0]:
+		for scale: float in [3.0, 5.0, 9.0]:
+			var point := Vector2(33.25, 41.75)
+			var back: Vector2 = math.to_point(math.to_screen(point, here, yaw, scale, size), here, yaw, scale, size)
+			if back.distance_to(point) > 0.001:
+				return "yaw %s scale %s returns %s" % [yaw, scale, back]
+
+	# The picture: water where the map has water, and a different colour from land.
+	var library: RefCounted = world.map.library
+	var data: Dictionary = library.square(Vector2i(0, 0))
+	var image: Image = painter.paint(Vector2i(0, 0), data, library)
+	if image.get_size() != Vector2i(256, 256):
+		return "the square's picture is %s" % [image.get_size()]
+	var water := 0
+	for row in 64:
+		for column in 64:
+			if data.rows[row][column] == "w":
+				var pixel := image.get_pixel(column * 4 + 2, row * 4 + 2)
+				water += int(pixel.is_equal_approx(image.get_pixel(column * 4 + 1, row * 4 + 1)) and pixel.b > pixel.r)
+	if water == 0:
+		return "no water on the picture"
+
+	var map: Control = world.minimap
+	var screen: Rect2 = world.get_viewport().get_visible_rect()
+	for window: Vector2i in [Vector2i(1600, 900), Vector2i(1280, 720)]:
+		get_tree().root.size = window
+		await get_tree().process_frame
+		screen = world.get_viewport().get_visible_rect()
+		var rect := map.get_global_rect()
+		if not screen.encloses(rect) or screen.end.x - rect.end.x > 24.0 or rect.position.y > 24.0:
+			return "at %s the minimap is at %s" % [window, rect]
+
+	# With the camera turned, a click 3 tiles along the screen's "up" walks 3 tiles that way (west).
+	var own: int = conn.own_id()
+	var from := _tile(conn.entity_position(own))
+	world.rig.set_angles(PI / 2.0, deg_to_rad(52.0))
+	await get_tree().process_frame
+	var centre: Vector2 = map.map_rect().get_center()
+	var up: Vector2 = centre + Vector2(0.0, -3.0 * map.pixels_per_tile())
+	_press(world, up, MOUSE_BUTTON_LEFT)
+	var target := from + Vector2i(-3, 0)
+	if not world.has_destination or world.destination != target:
+		return "a map click from %s set %s, expected %s" % [from, world.destination, target]
+	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == target):
+		return "never walked to %s" % target
+	world.perform({"kind": "walk", "tile": from})
+	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == from and not world.has_destination):
+		return "never came back from the map click"
+
+	# Hover, right click and scroll stay on the map.
+	var distance: float = world.rig.distance
+	var zoom: float = map.pixels_per_tile()
+	world.hover_at(null)
+	_press(world, up, MOUSE_BUTTON_RIGHT)
+	if world.menu.visible:
+		return "right click on the map opened a world menu"
+	_press(world, up, MOUSE_BUTTON_WHEEL_UP)
+	if world.rig.distance != distance or map.pixels_per_tile() <= zoom:
+		return "scrolling the map: camera %s, map %s" % [world.rig.distance, map.pixels_per_tile()]
+	for i in 30:
+		_press(world, up, MOUSE_BUTTON_WHEEL_DOWN)
+	if map.pixels_per_tile() < 3.0:
+		return "the map zooms out to %s" % map.pixels_per_tile()
+	_press(world, up, MOUSE_BUTTON_WHEEL_UP)
+	if not map.covers(up) or map.covers(screen.get_center()):
+		return "the map does not know what it covers"
+
+	world.open_menu(screen.get_center())
+	_press(world, up, MOUSE_BUTTON_LEFT)
+	if world.menu.visible or world.has_destination:
+		return "a map click with a menu open should only close it"
+
+	_press(world, map.compass_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if world.rig.yaw != 0.0 or world.has_destination:
+		return "the compass left yaw at %s" % world.rig.yaw
+	if absf(world.rig.pitch - deg_to_rad(52.0)) > 0.001 or world.rig.distance != distance:
+		return "the compass changed tilt or zoom"
+
+	var running: bool = world.run_enabled
+	_press(world, map.orb_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if world.run_enabled == running or world.has_destination:
+		return "the run orb did not toggle run"
+	_press(world, map.orb_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if world.run_enabled != running:
+		return "the run orb did not toggle back"
+	var compass: Rect2 = map.compass_rect()
+	var orb: Rect2 = map.orb_rect()
+	var area: Rect2 = map.map_rect()
+	if not compass.has_point(area.position) or not orb.has_point(Vector2(area.end.x, area.position.y)):
+		return "compass %s and orb %s are not on the corners of %s" % [compass, orb, area]
 	return ""
 
 func _hold(key: Key, down: bool) -> void:
