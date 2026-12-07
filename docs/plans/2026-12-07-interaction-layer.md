@@ -1,6 +1,6 @@
 # Interaction layer (M1 step 8)
 
-Status: **design, awaiting approval**.
+Status: **approved 2026-12-07**, in progress.
 
 ## Intent
 The yard is something you can only walk around. Make it something you can poke at: see what a thing is, choose what to do
@@ -98,3 +98,34 @@ Exact figure shape, colours, cursor art, message wording for rejects, file layou
 
 Docs to update with the code: new `docs/design/interaction.md`, `tick-order.md`, `protocol.md`, `persistence.md`,
 `content.md`, the roadmap (adds 8b) and CLAUDE.md §10, §12 and §13.
+
+---
+
+# Implementation plan
+Executed inline on `main`. Tests first for shared and server logic; one commit per task.
+
+## Interfaces
+- `shared::reach`: `Footprint { x, y, width, length }` (south-west tile and extents), `Footprint::of_object(def, x, y, rot)`,
+  `in_reach(map, at, footprint, standable) -> bool`. `shared::pathfinding::find_path_to(map, from, nearest_to, goal)`.
+- Protocol 4: `EntityState { id, position, kind }`, `EntityKind::{Player { name }, Npc { npc }}`; appended
+  `ClientMessage::{InteractNpc { entity, option, run }, InteractObject { object, x, y, option, run }}` and
+  `ServerMessage::{GameMessage { text, speaker: Option<u32> }, RunEnergy { energy: u16 }}` (0 to 10000).
+- `server::world::scene::Scene::new(content, world_map)`: NPC spawns and the objects that have options.
+  `World::with_scene(cfg, collision, scene)`; `ServerConfig::scene`. NPC ids come from the entity counter first.
+- Constants: `RUN_ENERGY_MAX` 10000, `RUN_DRAIN_PER_TICK` 67, `RUN_REGEN_PER_TICK` 45.
+
+## Review focus
+1. Choosing an action while running elsewhere redirects at once and drops the old action.
+2. A made-up entity, object, tile or option index is ignored and does not cancel what you were doing.
+3. Spamming actions still costs one pathfind per player per tick.
+4. A save from before this step, or with energy out of range, loads full or clamped.
+5. A menu opened at a screen edge stays on screen.
+
+## Tasks
+1. Reach rules and path-to-goal (`shared`).
+2. Protocol 4, NPCs in the world, walls may not have options, fingerprint covers NPCs, examine texts.
+3. Pending interactions and game messages (`server`).
+4. Run energy and snapshot schema 2.
+5. Client library: intents, events, NPC and object definitions (`client-ext`).
+6. Godot: figures, picking, menu, hover and cursors, message box, energy readout, smoke test, screenshot.
+7. Docs.
