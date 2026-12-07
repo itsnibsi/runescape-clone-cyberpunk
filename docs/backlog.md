@@ -30,3 +30,6 @@
 - Action animations (talk, salvage, combat) using the clips the character pack already has.
 - Height: upper planes (stairs, ladders, roofs that hide, bridges) and terrain height (hills; mostly visual, but picking,
   placement and the map format follow the ground). Take up right after the slice, before more areas are built.
+- Ambient chatter (unprompted remarks and two-NPC exchanges): built and removed on the user's call, as likely to get
+  repetitive. Commit `ed800e5` has it, with drafted exchanges, if a rarer or event-driven form is ever wanted.
+- Typing in chat must take the keyboard, or WASD would turn the camera as you write (UI framework, step 9).

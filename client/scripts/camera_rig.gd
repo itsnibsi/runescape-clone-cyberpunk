@@ -1,5 +1,5 @@
 extends Node3D
-## Orbit camera: middle-mouse drag or arrow keys to orbit, scroll to zoom (clamped). The rig sits on the followed
+## Orbit camera: middle-mouse drag, W A S D or the arrow keys to orbit, scroll to zoom (clamped). The rig sits on the followed
 ## target; the camera hangs behind it at `distance`, tilted down by `pitch`.
 
 const MIN_DISTANCE := 5.0
@@ -36,8 +36,8 @@ func follow(target: Vector3, delta: float) -> void:
 	position = position.lerp(target, 1.0 - exp(-FOLLOW_SPEED * delta))
 
 func _process(delta: float) -> void:
-	var turn := _key_axis(KEY_LEFT, KEY_RIGHT)
-	var tilt := _key_axis(KEY_DOWN, KEY_UP)
+	var turn := clampf(_key_axis(KEY_LEFT, KEY_RIGHT) + _letter_axis(KEY_A, KEY_D), -1.0, 1.0)
+	var tilt := clampf(_key_axis(KEY_DOWN, KEY_UP) + _letter_axis(KEY_S, KEY_W), -1.0, 1.0)
 	if turn != 0.0 or tilt != 0.0:
 		yaw += turn * KEY_YAW_SPEED * delta
 		pitch = clampf(pitch + tilt * KEY_PITCH_SPEED * delta, MIN_PITCH, MAX_PITCH)
@@ -58,6 +58,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _key_axis(negative: Key, positive: Key) -> float:
 	return float(Input.is_key_pressed(positive)) - float(Input.is_key_pressed(negative))
+
+## By position on the keyboard, so the cluster stays together on other layouts.
+func _letter_axis(negative: Key, positive: Key) -> float:
+	return float(Input.is_physical_key_pressed(positive)) - float(Input.is_physical_key_pressed(negative))
 
 func _apply() -> void:
 	# The rig turns by yaw then tilts down by pitch; the camera sits `distance` behind its pivot looking at it.

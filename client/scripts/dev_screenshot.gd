@@ -1,7 +1,7 @@
 extends Node
 ## Dev tool, not a test: `godot --path client -- --screenshot=<file.png> --server=<path>` (windowed, not headless).
 ## Joins a second player who walks nearby, clicks a destination for the first, and saves what the camera sees.
-## `--at=x,y` first runs the player to that tile. `--speech` waits until someone in view is talking.
+## `--at=x,y` first runs the player to that tile. `--speech` talks to Mara and waits for the answer.
 ## With `--menu` or `--hover` it opens Mara's right-click menu, or hovers them, instead of clicking.
 
 func run(args: PackedStringArray) -> void:
@@ -70,6 +70,9 @@ func run(args: PackedStringArray) -> void:
 			world.hover_at(at)
 		await get_tree().process_frame
 	if "--speech" in args:
+		for id: int in world.npcs:
+			if world.npcs[id].name == "Mara":
+				conn.interact_npc(id, 0, false)
 		var give_up := Time.get_ticks_msec() + 90000
 		while Time.get_ticks_msec() < give_up 				and not world.views.values().any(func(v: Node3D) -> bool: return not v.speech().is_empty()):
 			await get_tree().process_frame

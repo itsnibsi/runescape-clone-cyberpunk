@@ -3,9 +3,9 @@
 use crate::harness::TestWorld;
 use crate::world::demo::open_map;
 use crate::world::interest::chebyshev;
-use crate::world::npc::{LINE_BEATS, LINGER_BEATS, REMARK_BEATS};
+use crate::world::npc::LINGER_BEATS;
 use crate::world::player::ConnId;
-use crate::world::scene::{Movement, NpcLife, Scene, SceneExchange, SceneNpc};
+use crate::world::scene::{Movement, NpcLife, Scene, SceneNpc};
 use crate::world::{Outbound, WorldConfig};
 use shared::collision::CollisionFlags;
 use shared::constants::TICKS_PER_BEAT;
@@ -52,27 +52,6 @@ fn world(npcs: Vec<SceneNpc>) -> TestWorld {
 
 fn at(w: &TestWorld, id: u32) -> TileCoord {
     w.world.npc_pos(id).expect("npc exists")
-}
-
-fn heard(out: &[Outbound], conn: ConnId) -> Vec<(u32, String)> {
-    out.iter()
-        .filter(|o| o.conn == conn)
-        .filter_map(|o| match &o.msg {
-            ServerMessage::Overhead { entity, text } => Some((*entity, text.clone())),
-            _ => None,
-        })
-        .collect()
-}
-
-/// Every line `conn` hears over `beats`, with the tick it came on.
-fn listen(w: &mut TestWorld, conn: ConnId, beats: u64) -> Vec<(u64, u32, String)> {
-    let mut lines = Vec::new();
-    for _ in 0..beats * TICKS_PER_BEAT {
-        let out = w.step_one();
-        let tick = w.world.tick_count();
-        lines.extend(heard(&out, conn).into_iter().map(|(e, s)| (tick, e, s)));
-    }
-    lines
 }
 
 fn answered(out: &[Outbound], conn: ConnId) -> bool {
@@ -140,7 +119,7 @@ fn the_same_seed_gives_the_same_town() {
         let scene = Scene {
             npcs: vec![
                 npc(7, 40, 40, moving(Movement::Wander(4))),
-                npc(8, 50, 40, saying(&["One.", "Two.", "Three."])),
+                npc(8, 50, 40, moving(Movement::Wander(2))),
             ],
             ..Scene::default()
         };
@@ -207,82 +186,34 @@ fn two_players_can_address_the_same_npc() {
     assert!(answered(&out, a) && answered(&out, b));
 }
 
+/// `(text, speaker)` of every game message to `conn`.
+fn said(out: &[Outbound], conn: ConnId) -> Vec<(String, Option<u32>)> {
+    out.iter()
+        .filter(|o| o.conn == conn)
+        .filter_map(|o| match &o.msg {
+            ServerMessage::GameMessage { text, speaker } => Some((text.clone(), *speaker)),
+            _ => None,
+        })
+        .collect()
+}
+
 #[test]
-fn remarks_reach_only_those_who_see_the_speaker_and_are_not_constant() {
+fn nobody_speaks_unprompted() {
     let mut w = world(vec![npc(7, 36, 32, saying(&["Late."]))]);
-    let near = w.join();
-    let far = w.join_as("Far", t(100, 32));
-    let mut lines = Vec::new();
-    for _ in 0..400 * TICKS_PER_BEAT {
-        let out = w.step_one();
-        assert!(heard(&out, far).is_empty());
-        let tick = w.world.tick_count();
-        lines.extend(heard(&out, near).into_iter().map(|l| (tick, l)));
-    }
-    assert!(lines.len() >= 3, "{lines:?}");
-    for (_, line) in &lines {
-        assert_eq!(line, &(1, "Late.".to_string()));
-    }
-    for pair in lines.windows(2) {
-        let beats = (pair[1].0 - pair[0].0) / TICKS_PER_BEAT;
-        assert!(
-            (REMARK_BEATS.0..=REMARK_BEATS.1).contains(&beats),
-            "{beats}"
-        );
-    }
-}
-
-fn chatty() -> NpcLife {
-    NpcLife {
-        exchanges: vec![SceneExchange {
-            with: 8,
-            lines: vec!["Well?".into(), "No.".into(), "Right.".into()],
-        }],
-        ..NpcLife::default()
-    }
+    let c = w.join();
+    assert_eq!(said(&w.beats(400), c), vec![]);
 }
 
 #[test]
-fn neighbours_hold_an_exchange_line_by_line() {
-    let mut w = world(vec![
-        npc(7, 36, 32, chatty()),
-        npc(8, 38, 32, NpcLife::default()),
-    ]);
+fn talking_goes_through_the_lines_in_turn_and_only_the_talker_hears() {
+    let mut w = world(vec![npc(7, 33, 32, saying(&["One.", "Two."]))]);
     let c = w.join();
-    let lines = listen(&mut w, c, 130);
-    let said: Vec<(u32, &str)> = lines.iter().map(|l| (l.1, l.2.as_str())).collect();
-    assert_eq!(said[..3], [(1, "Well?"), (2, "No."), (1, "Right.")]);
-    assert_eq!(lines[1].0 - lines[0].0, LINE_BEATS * TICKS_PER_BEAT);
-}
-
-#[test]
-fn nobody_shouts_an_exchange_across_the_town() {
-    let mut life = chatty();
-    life.says = vec!["Alone.".into()];
-    let mut w = world(vec![
-        npc(7, 36, 32, life),
-        npc(8, 46, 32, NpcLife::default()),
-    ]);
-    let c = w.join();
-    let lines = listen(&mut w, c, 400);
-    assert!(
-        !lines.is_empty() && lines.iter().all(|l| l.2 == "Alone."),
-        "{lines:?}"
-    );
-}
-
-#[test]
-fn being_addressed_cuts_an_exchange_short() {
-    let mut w = world(vec![
-        npc(7, 33, 32, chatty()),
-        npc(8, 35, 32, NpcLife::default()),
-    ]);
-    let c = w.join();
-    let mut ticks = 0;
-    while heard(&w.step_one(), c).is_empty() {
-        ticks += 1;
-        assert!(ticks < 200 * TICKS_PER_BEAT, "nobody spoke");
+    let bystander = w.join_as("Bystander", t(30, 30));
+    w.beats(1);
+    for line in ["One.", "Two.", "One."] {
+        w.send(c, talk(1));
+        let out = w.beats(2);
+        assert_eq!(said(&out, c), vec![(line.to_string(), Some(1))]);
+        assert_eq!(said(&out, bystander), vec![]);
     }
-    w.send(c, talk(1));
-    assert!(listen(&mut w, c, 3 * LINE_BEATS).is_empty());
 }

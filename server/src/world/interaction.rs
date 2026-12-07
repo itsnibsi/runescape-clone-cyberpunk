@@ -52,11 +52,10 @@ struct Found<'a> {
     speaker: Option<(u32, &'a str)>,
 }
 
-/// Placeholder answers until dialogue scripts and skills exist.
+/// Placeholder answers until dialogue scripts and skills exist. An NPC with lines of its own says one of those instead.
 fn reply(option: &str, speaker: Option<&str>) -> String {
     match (option, speaker) {
-        ("Talk to", Some("Mara")) => "Mara is busy counting.".into(),
-        ("Talk to", Some(name)) => format!("{name} has nothing to say yet."),
+        ("Talk to", Some(name)) => format!("{name} has nothing to say."),
         ("Salvage", _) => "You have nothing to salvage with yet.".into(),
         _ => "Nothing interesting happens.".into(),
     }
@@ -164,14 +163,22 @@ impl World {
             .filter_map(|player| Some((player.id, self.resolve(player)?)))
             .collect();
         for (id, msg) in done {
-            // Whoever answered stays a while.
+            // Whoever is spoken to says their next line and stays a while.
+            let mut msg = msg;
             if let ServerMessage::GameMessage {
+                text,
                 speaker: Some(speaker),
-                ..
-            } = &msg
+            } = &mut msg
                 && let Some(npc) = self.npcs.get_mut(speaker)
             {
                 npc.linger = LINGER_BEATS * TICKS_PER_BEAT;
+                let talking = self.players.get(&id).and_then(|p| p.pending);
+                let option = talking.and_then(|a| npc.scene.options.get(usize::from(a.option)));
+                if option.is_some_and(|o| o == "Talk to")
+                    && let Some(line) = npc.speak()
+                {
+                    *text = line;
+                }
             }
             if let Some(player) = self.players.get_mut(&id) {
                 player.pending = None;
@@ -259,7 +266,10 @@ mod tests {
                 pos: t(x, y),
                 size: 1,
                 options: vec!["Talk to".into()],
-                life: NpcLife::default(),
+                life: NpcLife {
+                    says: vec!["Mara is busy counting.".into()],
+                    ..NpcLife::default()
+                },
             }],
             ..Scene::default()
         }
@@ -337,16 +347,17 @@ mod tests {
     }
 
     #[test]
-    fn only_mara_is_counting() {
+    fn someone_with_no_lines_says_so() {
         let mut scene = mara_at(33, 32);
         scene.npcs[0].name = "Ostrik".into();
+        scene.npcs[0].life.says.clear();
         let mut w = TestWorld::with_scene(WorldConfig::default(), open_map(), scene);
         let c = w.join();
         w.beats(1);
         w.send(c, talk(MARA, false));
         assert_eq!(
             said(&w.beat(), c),
-            vec![("Ostrik has nothing to say yet.".into(), Some(MARA))]
+            vec![("Ostrik has nothing to say.".into(), Some(MARA))]
         );
     }
 

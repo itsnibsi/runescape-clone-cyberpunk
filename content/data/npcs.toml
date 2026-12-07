@@ -9,15 +9,6 @@ says = [
   "That can't be right. Again.",
 ]
 
-[[npc.dockhand_mara.exchange]]
-with = "npc.hauler"
-lines = [
-  "Where's that one going?",
-  "On the pile.",
-  "The pile's full.",
-  "Then it's going on top.",
-]
-
 [npc.stationmaster_ostrik]
 name = "Ostrik"
 examine = "Has the timetable open. Has had it open for some time."
@@ -29,14 +20,6 @@ says = [
   "Keep off the line, please.",
 ]
 
-[[npc.stationmaster_ostrik.exchange]]
-with = "npc.hauler"
-lines = [
-  "Careful with that. It's due out today.",
-  "Which day's today?",
-  "A train day.",
-]
-
 [npc.shopkeeper_bel]
 name = "Bel"
 examine = "Weighing up your face against your credit."
@@ -46,14 +29,6 @@ says = [
   "Scrip's fine. For now.",
   "Prices as marked. Marks subject to change.",
   "I take scrip. I also take tins.",
-]
-
-[[npc.shopkeeper_bel.exchange]]
-with = "npc.hauler"
-lines = [
-  "You paying in scrip?",
-  "What else would I pay in?",
-  "I was hoping you'd tell me.",
 ]
 
 [npc.signal_watcher]
@@ -98,13 +73,4 @@ says = [
   "My back's filed a complaint.",
   "Carry it there. Carry it back. Get paid in paper.",
   "One more and I'm owed a whole lot of nothing.",
-]
-
-[[npc.hauler.exchange]]
-with = "npc.hauler"
-lines = [
-  "You reckon it's coming?",
-  "Don't.",
-  "I'm only asking.",
-  "Ask when we've been paid.",
 ]

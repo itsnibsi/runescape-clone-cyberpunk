@@ -181,13 +181,15 @@ func _handle_event(event: Dictionary) -> void:
 				_add_view(event.id, false, event.name)
 		"left":
 			_remove_view(event.id)
-		"overhead":
-			if views.has(event.id):
-				views[event.id].say(event.text)
 		"message":
-			messages.add_line(event.text)
-			if views.has(event.speaker) and views.has(conn.own_id()):
-				views[event.speaker].face(views[conn.own_id()].position)
+			# Someone speaking: their name in the box, the words over their head, and they turn to you.
+			if npcs.has(event.speaker):
+				messages.add_line("%s: %s" % [npcs[event.speaker].name, event.text])
+				views[event.speaker].say(event.text)
+				if views.has(conn.own_id()):
+					views[event.speaker].face(views[conn.own_id()].position)
+			else:
+				messages.add_line(event.text)
 		"run_energy":
 			energy = event.percent
 			if energy <= 0.0:

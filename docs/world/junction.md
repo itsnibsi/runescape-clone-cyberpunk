@@ -37,7 +37,7 @@ The starting area, levels 1 to about 20. Salvaging, Fabrication, Fishing, Cookin
 | Forest edge | Trees swallowing the line, a rough patch past them | Room for 3 to 4 fightable NPC types |
 
 ## People (drafts)
-| Who | Role | Moves | Talks about |
+| Who | Role | Moves | Says, when spoken to |
 |---|---|---|---|
 | Mara | Dockhand, keeps the count | Stands at the scales | Totals |
 | Ostrik | Stationmaster, still updates the timetable | Paces the platform | The train being merely late |

@@ -18,19 +18,11 @@ pub enum Movement {
     Route(Vec<TileCoord>),
 }
 
-/// A conversation the NPC can start with one of kind `with` (a content id); the lines alternate.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SceneExchange {
-    pub with: u32,
-    pub lines: Vec<String>,
-}
-
-/// What an NPC does when left to itself.
+/// How an NPC gets about, and what it has to say when spoken to.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NpcLife {
     pub movement: Movement,
     pub says: Vec<String>,
-    pub exchanges: Vec<SceneExchange>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -91,16 +83,6 @@ impl Scene {
                 } else {
                     Movement::Still
                 };
-                let exchanges = def
-                    .exchange
-                    .iter()
-                    .filter_map(|e| {
-                        Some(SceneExchange {
-                            with: content.ids.id(&e.with)?,
-                            lines: e.lines.clone(),
-                        })
-                    })
-                    .collect();
                 Some(SceneNpc {
                     npc: content.ids.id(&spawn.key)?,
                     name: def.name.clone(),
@@ -110,7 +92,6 @@ impl Scene {
                     life: NpcLife {
                         movement,
                         says: def.says.clone(),
-                        exchanges,
                     },
                 })
             })

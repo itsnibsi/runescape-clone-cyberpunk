@@ -12,10 +12,10 @@ are ordered (`BTreeMap`), and there is no wall clock. The one RNG is seeded
 | 2 | Scripts and timers | **partly implemented** | Pending actions (`World::stage_actions`): anyone whose target NPC has moved gets a new path first; then a player in reach of their target, with no step still under way, gets its answer; one with no path left is told it cannot be reached. Luau handlers, timers and queued script resumes are planned |
 | 3 | Movement | **implemented** | A player whose last step is finished takes the next tile of its path: 6 ticks walking, 3 running (`step_ticks`). A character at rest starts on the tick its intent arrived; one mid-step finishes first. Run energy drains or returns here |
 | 4 | Combat | planned | |
-| 5 | NPC AI | **partly implemented** | `World::stage_npcs`, in entity-id order: exchanges and remarks, then a step (a tile per beat) for each NPC that is wandering or on a route and not held by a player or a conversation. Aggression is planned |
+| 5 | NPC AI | **partly implemented** | `World::stage_npcs`, in entity-id order: a step (a tile per beat) for each NPC that is wandering or on a route and not held by a player. Aggression is planned |
 | 6 | World updates | **partly implemented** | Visibility: each player's `known` set is updated from positions after movement (see below). Respawns, ground-item timers and object changes are planned |
 | 7 | Persistence flush scheduling | **implemented** | `World::stage_autosave` queues one save per player every `autosave_ticks` (600) ticks, offset by connection id so saves spread out; leaves queue a save too. The world only collects `SaveRequest`s (`drain_saves`); the tick runner hands them to the persistence actor with a non-blocking `try_save`, so the tick never waits on the database |
-| 8 | Outbound sync | **implemented** | Per recipient, in player-id order: `Visibility` (if anything entered or left), then `Sync` with the visible moves, then `Overhead` for speakers it knows, then `RunEnergy` if it changed. NPCs go through the same interest rule. Stages 6 and 8 run in one pass (`World::stage_views`) |
+| 8 | Outbound sync | **implemented** | Per recipient, in player-id order: `Visibility` (if anything entered or left), then `Sync` with the visible moves, then `RunEnergy` if it changed. NPCs go through the same interest rule. Stages 6 and 8 run in one pass (`World::stage_views`) |
 
 `World::tick(inputs) -> Vec<Outbound>` is pure and synchronous. The tick thread (`server/src/tick.rs`, `TickRunner`; sockets in `server/src/net.rs`, see ADR 0004) owns
 the world and paces it:

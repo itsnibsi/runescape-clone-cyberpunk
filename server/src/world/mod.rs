@@ -20,7 +20,7 @@ use crate::persist::SaveRequest;
 use crate::persist::snapshot::CharacterSnapshot;
 use interaction::{Order, Target};
 use interest::{Change, visibility_change};
-use npc::{Chat, Npc, Rng};
+use npc::{Npc, Rng};
 use player::{ConnId, Player, PlayerId, PlayerProfile};
 use scene::{ObjectKey, Scene, SceneObject};
 use shared::collision::{CollisionFlags, CollisionMap};
@@ -81,9 +81,6 @@ pub struct World {
     /// By entity id.
     npcs: BTreeMap<u32, Npc>,
     rng: Rng,
-    chats: Vec<Chat>,
-    /// `(entity, line)` spoken this tick, for whoever sees the speaker.
-    speech: Vec<(u32, String)>,
     objects: BTreeMap<ObjectKey, SceneObject>,
     /// Next entity id; players and NPCs share the space.
     next_player: u32,
@@ -111,8 +108,6 @@ impl World {
             next_player: npcs.len() as u32 + 1,
             npcs,
             rng,
-            chats: Vec::new(),
-            speech: Vec::new(),
             objects: scene.objects,
             pathfinds_last_tick: 0,
             saves: Vec::new(),
@@ -299,7 +294,6 @@ impl World {
             .map(|(&id, n)| (id, (n.pos, EntityKind::Npc { npc: n.scene.npc })));
         let entities: BTreeMap<u32, (TileCoord, EntityKind)> = players.chain(npcs).collect();
         let tick = self.tick;
-        let speech = std::mem::take(&mut self.speech);
         for (&id, player) in self.players.iter_mut() {
             let mut left = Vec::new();
             let mut entered = Vec::new();
@@ -349,17 +343,6 @@ impl World {
                         moves: visible,
                     },
                 });
-            }
-            for (entity, text) in &speech {
-                if player.known.contains(entity) {
-                    out.push(Outbound {
-                        conn: player.conn,
-                        msg: ServerMessage::Overhead {
-                            entity: *entity,
-                            text: text.clone(),
-                        },
-                    });
-                }
             }
             if player.sent_energy != Some(player.run_energy) {
                 player.sent_energy = Some(player.run_energy);
@@ -452,22 +435,12 @@ impl World {
         h.u64(self.rng.0);
         for n in self.npcs.values() {
             h.tile(n.pos);
-            for v in [n.busy, n.pause, n.stop as u64, n.linger, n.remark_in] {
+            for v in [n.busy, n.pause, n.stop as u64, n.linger, n.line as u64] {
                 h.u64(v);
             }
             h.u64(n.path.len() as u64);
             for &t in &n.path {
                 h.tile(t);
-            }
-        }
-        for c in &self.chats {
-            for v in [
-                c.speakers[0].into(),
-                c.speakers[1].into(),
-                c.next as u64,
-                c.wait,
-            ] {
-                h.u64(v);
             }
         }
         for p in self.players.values() {

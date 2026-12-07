@@ -106,10 +106,6 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	for wanted: String in ["Talk to Mara", "Walk here", "Examine Mara", "Cancel"]:
 		if not texts.has(wanted):
 			return "Mara's menu is %s" % [texts]
-	world._handle_event({"type": "overhead", "id": mara, "text": "Forty-one."})
-	if world.views[mara].speech() != "Forty-one.":
-		return "overheard '%s'" % world.views[mara].speech()
-	world._handle_event({"type": "overhead", "id": 99999, "text": "Nobody."})
 	var stood := _tile(conn.entity_position(own))
 	world.menu.choose(texts.find("Examine Mara"))
 	if world.menu.visible or not world.messages.lines().has("Counting something, and not pleased with the total."):
@@ -142,8 +138,12 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 
 	if not world.click_at(on_mara):
 		return "left click on Mara did nothing"
-	if not await _until(func() -> bool: return world.messages.lines().has("Mara is busy counting.")):
+	# Their line is in the message box with their name, and over their head.
+	var line := "Forty-one. It was forty-one yesterday."
+	if not await _until(func() -> bool: return world.messages.lines().has("Mara: " + line)):
 		return "Mara never answered: %s" % [world.messages.lines()]
+	if world.views[mara].speech() != line:
+		return "over Mara's head: '%s'" % world.views[mara].speech()
 	var beside := (_tile(conn.entity_position(mara)) - _tile(conn.entity_position(own))).abs()
 	if beside.x + beside.y != 1:
 		return "talked from %s" % [_tile(conn.entity_position(own))]
@@ -158,6 +158,20 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	if world.energy >= 100.0:
 		return "running cost no energy"
 	world.run_enabled = false
+
+	# W A S D turn and tilt the camera.
+	world.rig.set_angles(0.0, deg_to_rad(52.0))
+	for press: Array in [[KEY_A, Vector2(-1, 0)], [KEY_D, Vector2(1, 0)], [KEY_W, Vector2(0, 1)], [KEY_S, Vector2(0, -1)]]:
+		var from_angles := Vector2(world.rig.yaw, world.rig.pitch)
+		_hold(press[0], true)
+		for i in 5:
+			await get_tree().process_frame
+		_hold(press[0], false)
+		await get_tree().process_frame
+		var turned: Vector2 = Vector2(world.rig.yaw, world.rig.pitch) - from_angles
+		if turned.dot(press[1]) <= 0.0 or absf(turned.cross(press[1])) > 0.0001:
+			return "%s moved the camera by %s" % [OS.get_keycode_string(press[0]), turned]
+	world.rig.set_angles(0.0, deg_to_rad(52.0))
 
 	# R pressed on the way somewhere takes effect without another click.
 	var from := _tile(conn.entity_position(own))
@@ -182,6 +196,13 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == from):
 		return "never came back"
 	return ""
+
+func _hold(key: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 func _press(world: Node3D, at: Vector2, button: MouseButton) -> void:
 	for pressed: bool in [true, false]:

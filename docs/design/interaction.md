@@ -29,9 +29,8 @@ Code: `server/src/world/interaction.rs`, `scene.rs`; reach rule in `shared::reac
 ## People about town
 Code: `server/src/world/npc.rs`; numbers are constants there.
 - Acting on a mover follows it. It stops once you are within 5 tiles, and stays 8 beats after answering.
-- NPCs make a remark (`says`) every 40 to 100 beats. With an `exchange` partner within 5 tiles they may talk instead, a
-  line every 5 beats; walking up to either cuts it short.
-- Lines float over the speaker (`Overhead`), seen only by players who see them. They do not go to the message box.
+- Talk to gives the next of the NPC's lines (`says`), in order, in the message box and over their head. Only the player
+  talking gets it, and nobody speaks unprompted (tried, and dropped as likely to grate). Real dialogue is step 11.
 
 ## Run energy
 `R` switches between walking and running at once, including on the way somewhere; the destination and any pending action stay.

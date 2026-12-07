@@ -43,11 +43,6 @@ pub enum ClientEvent {
         text: String,
         speaker: Option<u32>,
     },
-    /// Something said aloud, to show over the speaker.
-    Overhead {
-        entity: u32,
-        text: String,
-    },
     /// Our own run energy, 0 to `shared::constants::RUN_ENERGY_MAX`.
     RunEnergy(u16),
     /// The connection ended. Always the last event, and sent exactly once.
@@ -329,7 +324,6 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             vec![ClientEvent::Message { text, speaker }]
         }
         ServerMessage::RunEnergy { energy } => vec![ClientEvent::RunEnergy(energy)],
-        ServerMessage::Overhead { entity, text } => vec![ClientEvent::Overhead { entity, text }],
         ServerMessage::Disconnect { reason: r } => {
             *reason = Some(r);
             Vec::new()

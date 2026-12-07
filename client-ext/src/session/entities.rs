@@ -199,7 +199,6 @@ impl EntityTable {
                 }
             }
             ClientEvent::Message { .. }
-            | ClientEvent::Overhead { .. }
             | ClientEvent::RunEnergy(_)
             | ClientEvent::Disconnected(_) => {}
         }

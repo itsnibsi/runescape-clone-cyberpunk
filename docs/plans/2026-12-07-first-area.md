@@ -130,3 +130,7 @@ As under *Stages* above.
 - Frame time with speech on screen: 10.3 ms at 1920x1080.
 - Also fixed: the exporter tests reported success when one of them crashed.
 - Spoken lines are drafts in `content/data/npcs.toml`. Reviewed by the author only.
+
+## Stage 3 verdict
+- Unprompted talk removed; people speak only when spoken to. This replaces the "overhead talk" goal above.
+- WASD orbits the camera, as well as dragging and the arrows.

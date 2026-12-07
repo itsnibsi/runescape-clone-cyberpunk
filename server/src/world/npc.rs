@@ -1,4 +1,4 @@
-//! NPCs going about their business: standing, wandering or walking a route, and talking where players can read it.
+//! NPCs going about their business: standing, wandering or walking a route, and stopping for a word.
 //!
 //! Everything random comes from the world's seeded generator, drawn in entity-id order, so a seed and an input
 //! sequence always give the same town. Content states times in beats; the world counts ticks.
@@ -21,13 +21,6 @@ pub const NOTICE_RADIUS: i64 = 5;
 pub const LINGER_BEATS: u64 = 8;
 /// Rest between one walk and the next, shortest and longest.
 const PAUSE_BEATS: (u64, u64) = (4, 12);
-/// Quiet between one NPC's remarks, shortest and longest.
-pub const REMARK_BEATS: (u64, u64) = (40, 100);
-/// Furthest apart two NPCs strike up an exchange.
-const EXCHANGE_RADIUS: i64 = 5;
-/// Between one line of an exchange and the next.
-pub const LINE_BEATS: u64 = 5;
-
 /// SplitMix64: small, seedable and the same everywhere, which is all the world needs.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Rng(pub(super) u64);
@@ -69,7 +62,8 @@ pub(super) struct Npc {
     pub(super) stop: usize,
     /// Ticks left standing with whoever just spoke to it.
     pub(super) linger: u64,
-    pub(super) remark_in: u64,
+    /// Which of its lines it says next.
+    pub(super) line: usize,
 }
 
 impl Npc {
@@ -78,11 +72,11 @@ impl Npc {
             pos: scene.pos,
             path: VecDeque::new(),
             busy: 0,
-            // Staggered, so the town does not set off and speak all at once.
+            // Staggered, so the town does not set off all at once.
             pause: rng.ticks((1, PAUSE_BEATS.1)),
             stop: 0,
             linger: 0,
-            remark_in: rng.ticks((5, REMARK_BEATS.0)),
+            line: 0,
             scene,
         }
     }
@@ -96,6 +90,14 @@ impl Npc {
             length: size,
             plane: self.pos.plane,
         }
+    }
+
+    /// Its next line, going round them in order so none comes twice running.
+    pub(super) fn speak(&mut self) -> Option<String> {
+        let says = &self.scene.life.says;
+        let line = says.get(self.line % says.len().max(1))?.clone();
+        self.line = (self.line + 1) % says.len();
+        Some(line)
     }
 
     /// Choose the next walk.
@@ -131,16 +133,6 @@ impl Npc {
     }
 }
 
-/// An exchange under way.
-#[derive(Clone, Debug)]
-pub(super) struct Chat {
-    /// Entity ids; the first starts and they take turns.
-    pub(super) speakers: [u32; 2],
-    pub(super) lines: Vec<String>,
-    pub(super) next: usize,
-    pub(super) wait: u64,
-}
-
 impl World {
     /// Whether a player on the way to talk to `id` has come close enough to be noticed.
     fn addressed(&self, id: u32) -> bool {
@@ -153,34 +145,19 @@ impl World {
         })
     }
 
-    fn chatting(&self, id: u32) -> bool {
-        self.chats.iter().any(|c| c.speakers.contains(&id))
-    }
-
-    /// The NPC AI stage: speech first, then a step for everyone free to take one. Lines spoken land in `speech`.
+    /// The NPC AI stage: a step for everyone free to take one.
     pub(super) fn stage_npcs(&mut self) -> Vec<EntityMove> {
         let ids: Vec<u32> = self.npcs.keys().copied().collect();
-        let busy_with_player: Vec<u32> = ids
-            .iter()
-            .copied()
-            .filter(|&id| self.addressed(id) || self.npcs[&id].linger > 0)
-            .collect();
-        self.chats
-            .retain(|c| !c.speakers.iter().any(|s| busy_with_player.contains(s)));
-        for &id in &ids {
-            self.consider_speaking(id, busy_with_player.contains(&id));
-        }
-        self.advance_chats();
-
         let mut moves = Vec::new();
         for id in ids {
-            let held = busy_with_player.contains(&id) || self.chatting(id);
+            let held = self.addressed(id);
             let Some(npc) = self.npcs.get_mut(&id) else {
                 continue;
             };
             npc.busy = npc.busy.saturating_sub(1);
+            let lingering = npc.linger > 0;
             npc.linger = npc.linger.saturating_sub(1);
-            if held || npc.busy > 0 {
+            if held || lingering || npc.busy > 0 {
                 continue;
             }
             if let Some(step) = npc.path.pop_front() {
@@ -201,73 +178,5 @@ impl World {
             }
         }
         moves
-    }
-
-    /// When an NPC's quiet is over: start an exchange with a free neighbour, or make a remark.
-    fn consider_speaking(&mut self, id: u32, occupied: bool) {
-        let Some(npc) = self.npcs.get_mut(&id) else {
-            return;
-        };
-        npc.remark_in = npc.remark_in.saturating_sub(1);
-        if npc.remark_in > 0 {
-            return;
-        }
-        npc.remark_in = self.rng.ticks(REMARK_BEATS);
-        if occupied || self.chatting(id) {
-            return;
-        }
-        let npc = &self.npcs[&id];
-        let partners: Vec<(u32, usize)> = npc
-            .scene
-            .life
-            .exchanges
-            .iter()
-            .enumerate()
-            .filter_map(|(i, exchange)| {
-                let partner = self.npcs.iter().find(|&(&other, them)| {
-                    other != id
-                        && them.scene.npc == exchange.with
-                        && them.pos.plane == npc.pos.plane
-                        && chebyshev(npc.pos, them.pos) <= EXCHANGE_RADIUS
-                        && them.linger == 0
-                        && !self.addressed(other)
-                        && !self.chatting(other)
-                });
-                partner.map(|(&other, _)| (other, i))
-            })
-            .collect();
-        let says = npc.scene.life.says.len() as u64;
-        // With both to choose from, half the time each.
-        if !partners.is_empty() && (says == 0 || self.rng.between(0, 1) == 0) {
-            let (other, i) = partners[self.rng.between(0, partners.len() as u64 - 1) as usize];
-            self.chats.push(Chat {
-                speakers: [id, other],
-                lines: self.npcs[&id].scene.life.exchanges[i].lines.clone(),
-                next: 0,
-                wait: 0,
-            });
-        } else if says > 0 {
-            let line = self.rng.between(0, says - 1) as usize;
-            self.speech
-                .push((id, self.npcs[&id].scene.life.says[line].clone()));
-        }
-    }
-
-    fn advance_chats(&mut self) {
-        for chat in &mut self.chats {
-            if chat.wait > 0 {
-                chat.wait -= 1;
-            }
-            if chat.wait == 0
-                && let Some(line) = chat.lines.get(chat.next)
-            {
-                self.speech
-                    .push((chat.speakers[chat.next % 2], line.clone()));
-                chat.next += 1;
-                chat.wait = LINE_BEATS * TICKS_PER_BEAT;
-            }
-        }
-        // The last line gets its moment before the two walk off.
-        self.chats.retain(|c| c.next < c.lines.len() || c.wait > 1);
     }
 }
