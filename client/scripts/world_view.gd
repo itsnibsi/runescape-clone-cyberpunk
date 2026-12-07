@@ -22,6 +22,7 @@ const WindowManager := preload("res://scripts/ui/window_manager.gd")
 const WindowStrip := preload("res://scripts/ui/window_strip.gd")
 const Placeholder := preload("res://scripts/ui/placeholders.gd")
 const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
+const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -233,6 +234,15 @@ func perform(entry: Dictionary) -> bool:
 			stop_using()
 		"use":
 			_start_using(entry.target.slot)
+		"wear":
+			stop_using()
+			if _can_send():
+				conn.equip(entry.target.slot)
+				return true
+		"unequip":
+			if _can_send():
+				conn.unequip(entry.target.slot)
+				return true
 		"drop":
 			if _can_send():
 				conn.drop_item(entry.target.slot)
@@ -281,11 +291,12 @@ func stop_using() -> void:
 	if slot_panels.has("inventory"):
 		slot_panels.inventory.selected = -1
 
-## Left click: pick the item to use, or what to use the picked one on.
+## Left click: the item's own first option, Use if it has none; or what to use the picked one on.
 func _on_slot_clicked(slot: int) -> void:
 	var bag: Control = slot_panels.inventory
 	if using.is_empty():
-		_start_using(slot)
+		if bag.items.has(slot):
+			perform(_carried_entries(slot)[0])
 		return
 	var from: int = using.slot
 	stop_using()
@@ -293,9 +304,33 @@ func _on_slot_clicked(slot: int) -> void:
 		conn.use_item(from, "slot", slot, 0, 0, false)
 
 func _on_slot_menu(slot: int, at: Vector2) -> void:
+	menu.open(at, _carried_entries(slot))
+
+## What can be done with a carried item, the left click's choice first.
+func _carried_entries(slot: int) -> Array:
 	var target := _carried(slot)
-	menu.open(at, [{"kind": "use", "target": target}, {"kind": "drop", "target": target},
-		{"kind": "examine", "target": target}, {"kind": "cancel"}])
+	var entries := []
+	for action: String in slot_panels.inventory.info(slot).actions:
+		entries.append({"kind": "wear", "verb": action, "target": target})
+	for kind: String in ["use", "drop", "examine"]:
+		entries.append({"kind": kind, "target": target})
+	entries.append({"kind": "cancel"})
+	return entries
+
+## What can be done with a worn item, the left click's choice first.
+func _worn_entries(slot: int) -> Array:
+	var def: Dictionary = slot_panels.equipment.info(slot)
+	var target := {"kind": "item", "name": def.name, "examine": def.examine, "level": 0, "slot": slot}
+	return [{"kind": "unequip", "target": target}, {"kind": "examine", "target": target}, {"kind": "cancel"}]
+
+## The models that show for these item ids.
+func _worn_models(ids: Array) -> Array:
+	var models := []
+	for id: int in ids:
+		var model: String = _library.item(id).get("worn_model", "") if _library != null else ""
+		if not model.is_empty():
+			models.append(model)
+	return models
 
 ## The carried item in a slot, as a target.
 func _carried(slot: int) -> Dictionary:
@@ -332,7 +367,7 @@ func _process(delta: float) -> void:
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
 	rig.keys_blocked = settings.visible or chat.active()
-	for id: String in ["minimap", "messages", "inventory", "skills"]:
+	for id: String in ["minimap", "messages", "inventory", "equipment", "skills"]:
 		strip.show_lit(id, windows.is_shown(id))
 	_update_hover()
 	_update_destination(own)
@@ -375,6 +410,14 @@ func _handle_event(event: Dictionary) -> void:
 			var bag: Control = slot_panels.inventory
 			if not using.is_empty() and bag.items.get(using.slot, {}).get("item") != using.item:
 				stop_using()
+		"equipment":
+			slot_panels.equipment.show_items(event.items)
+			if views.has(conn.own_id()):
+				var ids: Array = event.items.map(func(i: Dictionary) -> int: return i.item)
+				views[conn.own_id()].wear(_worn_models(ids))
+		"appearance":
+			if views.has(event.id):
+				views[event.id].wear(_worn_models(Array(event.items)))
 		"ground":
 			ground.apply(event.added, event.removed)
 		"layout":
@@ -431,7 +474,7 @@ func hover_at(pos: Variant) -> void:
 	elif in_world and not using.is_empty():
 		words = Interaction.using_parts(using.name)
 	elif pos != null and not in_world:
-		words = _inventory_words(pos)
+		words = _inventory_words(pos) + _equipment_words(pos)
 	tooltip.show_words(words, Vector2.ZERO if pos == null else pos)
 
 ## What a left click would do in the inventory at a screen position.
@@ -441,10 +484,18 @@ func _inventory_words(pos: Vector2) -> Array:
 		return []
 	var slot: int = bag.slot_under(pos)
 	if using.is_empty():
-		return Interaction.parts({"kind": "use", "target": _carried(slot)}) if bag.items.has(slot) else []
+		return Interaction.parts(_carried_entries(slot)[0]) if bag.items.has(slot) else []
 	if bag.items.has(slot) and slot != using.slot:
 		return Interaction.parts({"kind": "useon", "using": using.name, "target": _carried(slot)})
 	return Interaction.using_parts(using.name)
+
+## The same for what is worn.
+func _equipment_words(pos: Vector2) -> Array:
+	var gear: Control = slot_panels.equipment
+	if menu.visible or settings.visible or windows.editing() or windows.top_at(pos) != "equipment":
+		return []
+	var slot: int = gear.slot_under(pos)
+	return Interaction.parts(_worn_entries(slot)[0]) if gear.items.has(slot) else []
 
 func hover_text() -> String:
 	return tooltip.text()
@@ -712,11 +763,17 @@ func _build_windows(layer: CanvasLayer) -> void:
 			conn.move_item(from, to))
 	bag.clicked.connect(_on_slot_clicked)
 	bag.menu_requested.connect(_on_slot_menu)
-	slot_panels = {"inventory": bag, "skills": Placeholder.new(9, 56.0)}
+	var gear := EquipmentPanel.new()
+	gear.library = _library
+	gear.clicked.connect(func(slot: int) -> void: perform(_worn_entries(slot)[0]))
+	gear.menu_requested.connect(func(slot: int, at: Vector2) -> void: menu.open(at, _worn_entries(slot)))
+	slot_panels = {"inventory": bag, "equipment": gear, "skills": Placeholder.new(9, 56.0)}
 	windows.add_window("inventory", "Inventory", slot_panels.inventory, Vector2(160, 100), side)
+	windows.add_window("equipment", "Equipment", slot_panels.equipment, Vector2(160, 100), side)
 	windows.add_window("skills", "Skills", slot_panels.skills, Vector2(160, 100), side)
 	strip = WindowStrip.new()
-	for icon: Array in [["minimap", "Minimap"], ["messages", "Messages"], ["inventory", "Inventory"], ["skills", "Skills"]]:
+	for icon: Array in [["minimap", "Minimap"], ["messages", "Messages"], ["inventory", "Inventory"], ["equipment", "Equipment"],
+			["skills", "Skills"]]:
 		strip.add_icon(icon[0], icon[1])
 	strip.pressed.connect(windows.toggle)
 	windows.add_window("strip", "Windows", strip, Vector2(140, 40), Rect2(1060, 668, 212, 44))

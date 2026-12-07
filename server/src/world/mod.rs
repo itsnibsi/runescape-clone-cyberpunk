@@ -633,7 +633,9 @@ impl World {
             }
         }
         for p in self.players.values() {
-            for s in p.inventory.items().into_iter().chain(p.worn.items()) {
+            let carried = p.inventory.items();
+            h.u64(carried.len() as u64); // so that carried and worn cannot be taken for each other
+            for s in carried.into_iter().chain(p.worn.items()) {
                 for v in [u32::from(s.slot), s.item, s.count] {
                     h.u64(u64::from(v));
                 }

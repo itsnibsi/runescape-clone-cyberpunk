@@ -8,7 +8,7 @@ How characters are stored and when. Decisions and reasons: `docs/tech/decisions/
   Times are unix seconds.
 
 ## Snapshot versioning
-`CharacterSnapshot` (`server/src/persist/snapshot.rs`) is what survives logout: the position, run energy (since schema 2) and the interface layout (since schema 3, ADR 0011) and the inventory's filled slots (since schema 4). Rules:
+`CharacterSnapshot` (`server/src/persist/snapshot.rs`) is what survives logout: the position, run energy (since schema 2) and the interface layout (since schema 3, ADR 0011) the inventory's filled slots (since schema 4) and what is worn (since schema 5). Rules:
 - Every write stores `CURRENT_SCHEMA`. Unknown extra JSON fields are ignored when reading.
 - **To change the snapshot:** bump `CURRENT_SCHEMA`, add a function `fn(&mut serde_json::Value) -> Result<(), String>` that turns
   schema *n* into *n + 1* to the end of `MIGRATIONS`, and add a fixture test with a hand-written JSON of the old version. Never

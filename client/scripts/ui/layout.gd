@@ -106,10 +106,17 @@ static func parse(text: String, defaults: Dictionary, mins := {}) -> Dictionary:
 			"w": maxf(_number(saved.get("w"), usual.w), smallest.x),
 			"h": maxf(_number(saved.get("h"), usual.h), smallest.y),
 		})
-	# Windows the text did not mention come back as they are by default, still grouped.
+	# Windows the text did not mention join one they usually share tabs with, else come back as they are by default.
 	for usual: Dictionary in defaults.frames:
 		var tabs: Array = usual.tabs.filter(func(id: String) -> bool: return missing.has(id))
-		if not tabs.is_empty():
+		var mate: Array = frames.filter(func(f: Dictionary) -> bool:
+			return f.tabs.any(func(id: String) -> bool: return usual.tabs.has(id)))
+		if not tabs.is_empty() and not mate.is_empty():
+			mate[0].tabs.append_array(tabs)
+			for id: String in tabs:
+				mate[0].w = maxf(mate[0].w, mins.get(id, Vector2.ZERO).x)
+				mate[0].h = maxf(mate[0].h, mins.get(id, Vector2.ZERO).y)
+		elif not tabs.is_empty():
 			var frame := usual.duplicate(true)
 			frame.tabs = tabs
 			frame.active = tabs[0]

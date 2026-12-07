@@ -170,7 +170,12 @@ func _draw_tab(tab: Control, title: String, front: bool) -> void:
 	tab.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 1.0)), Color(1.0, 1.0, 1.0, 0.22 if front else 0.08))
 	tab.draw_rect(Rect2(rect.position, Vector2(1.0, rect.size.y)), Color(1.0, 1.0, 1.0, 0.12 if front else 0.05))
 	tab.draw_rect(Rect2(Vector2(rect.end.x - 1.0, rect.position.y), Vector2(1.0, rect.size.y)), Color(0.0, 0.0, 0.0, 0.5))
-	tab.draw_string(get_theme_default_font(), Vector2(2.0, 16.0), title, HORIZONTAL_ALIGNMENT_CENTER, tab.size.x - 4.0, 12,
+	# A long title in a narrow tab is set smaller rather than cut off.
+	var font := get_theme_default_font()
+	var points := 12
+	while points > 9 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > tab.size.x - 4.0:
+		points -= 1
+	tab.draw_string(font, Vector2(2.0, 16.0), title, HORIZONTAL_ALIGNMENT_CENTER, tab.size.x - 4.0, points,
 		UiTheme.TEXT if front else UiTheme.DIM)
 
 func _draw_handle() -> void:

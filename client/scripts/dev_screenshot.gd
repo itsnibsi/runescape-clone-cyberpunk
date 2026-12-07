@@ -5,6 +5,7 @@ extends Node
 ## `--select=<name>` chooses that thing's first option just before the picture; `--walk=x,y` sets off just before it, `--run` turns running on first.
 ## `--edit` shows the interface being edited, `--esc` the `Esc` screen. `--chat` has both players talk and leaves
 ## a long line typed in the box. `--items` fills part of the inventory and drops a few things.
+## `--gear` puts on one of everything wearable and shows the Equipment window.
 ## With `--menu` or `--hover` it opens Mara's right-click menu, or hovers them, instead of clicking.
 
 func run(args: PackedStringArray) -> void:
@@ -80,6 +81,14 @@ func run(args: PackedStringArray) -> void:
 					break
 			await get_tree().process_frame
 			await get_tree().process_frame
+	if "--gear" in args:
+		for name: String in ["pipe_wrench", "hard_hat", "bin_lid", "canvas_pack", "work_gloves"]:
+			conn.say("::item " + name)
+			await get_tree().create_timer(0.35).timeout
+		for slot in 5:
+			conn.equip(slot)
+			await get_tree().create_timer(0.2).timeout
+		world.windows.toggle("equipment")
 	if "--run" in args:
 		world.toggle_run()
 	for a in args:

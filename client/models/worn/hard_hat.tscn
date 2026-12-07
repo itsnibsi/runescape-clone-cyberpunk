@@ -35,21 +35,22 @@ roughness = 0.75
 
 [sub_resource type="BoxMesh" id="BoxMesh_3ymyd"]
 material = SubResource("StandardMaterial3D_ohu2n")
-size = Vector3(0.045, 0.02, 0.24)
+size = Vector3(0.045, 0.02, 0.13)
 
-[node name="HardHat" type="Node3D" unique_id=2001760595]
+[node name="HardHat" type="Node3D" unique_id=2107976332]
 metadata/bone = "Head"
+metadata/fitted = true
 metadata/hair = "trim"
 metadata/brim = 1.765
 
-[node name="@MeshInstance3D@46" type="MeshInstance3D" parent="." unique_id=1263859476]
+[node name="@MeshInstance3D@46" type="MeshInstance3D" parent="." unique_id=637679755]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.765, 0.045)
 mesh = SubResource("ArrayMesh_obx88")
 
-[node name="@MeshInstance3D@47" type="MeshInstance3D" parent="." unique_id=309831613]
+[node name="@MeshInstance3D@47" type="MeshInstance3D" parent="." unique_id=1585980667]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.765, 0.057000004)
 mesh = SubResource("CylinderMesh_1yqr4")
 
-[node name="@MeshInstance3D@48" type="MeshInstance3D" parent="." unique_id=877333804]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.887, 0.045)
+[node name="@MeshInstance3D@48" type="MeshInstance3D" parent="." unique_id=277552909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.883, 0.045)
 mesh = SubResource("BoxMesh_3ymyd")

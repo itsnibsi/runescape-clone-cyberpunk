@@ -1,6 +1,6 @@
 # Equipment (M1 step 10, part 2 of 4)
 
-Status: **approved 2026-12-08**.
+Status: **approved 2026-12-08, built**; awaiting the verdict in play.
 
 ## Intent
 Let the player put things on, see them on the character and have others see them. Combat, implants and the shop build on
@@ -64,7 +64,7 @@ Bonuses, requirements, comparison tooltips, clothing on the body, attack animati
 
 ## Approach
 - **Content:** an item gains an optional `wear` table: `slot`, and a `model` under `client/models/worn/` that carries its
-  own position on the bone; head items also say what happens to hair. An item's `actions` become its own options, first
+  own position on the bone and, for hats, what happens to hair. An item's `actions` become its own options, first
   one default (today they all list only `Drop`, which turns standard). `content-check` rejects a missing model, a
   stackable wearable, a wearable without Wear or Equip, and an option nothing handles yet.
 - **Server owns it.** New intents: equip this inventory slot, unequip this worn slot. Both save the character at once

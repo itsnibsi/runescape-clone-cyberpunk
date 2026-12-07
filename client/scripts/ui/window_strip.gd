@@ -64,6 +64,10 @@ func _draw_icon(on: Control, id: String) -> void:
 		"inventory":
 			on.draw_rect(Rect2(6, 9, 12, 10), color, false, 1.5)
 			on.draw_arc(Vector2(12, 9), 4.0, PI, TAU, 16, color, 1.5, true)
+		"equipment":
+			on.draw_circle(Vector2(12, 7), 3.0, color)
+			on.draw_polyline([Vector2(6, 19), Vector2(7, 13), Vector2(12, 11), Vector2(17, 13), Vector2(18, 19)],
+				color, 1.5, true)
 		"skills":
 			for bar: Rect2 in [Rect2(6, 13, 3, 6), Rect2(11, 9, 3, 10), Rect2(16, 5, 3, 14)]:
 				on.draw_rect(bar, color)

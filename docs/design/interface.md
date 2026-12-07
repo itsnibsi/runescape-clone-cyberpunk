@@ -49,6 +49,7 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 | `minimap` | top right | 160 x 160 | up to 480 x 480; never tabbed |
 | `messages` | bottom left | 240 x 80 | chat and game messages; keeps 50 lines, scrolls |
 | `inventory` | bottom right | 160 x 100 | 28 slots of 40 px (`docs/design/items.md`) |
+| `equipment` | tabbed with inventory | 160 x 100 | gear slots laid out like a body; Gear and Implants tabs |
 | `skills` | tabbed with inventory | 160 x 100 | 9 empty 56 px slots |
 | `strip` | under inventory | 140 x 40 | one icon per window; never hidden or tabbed |
 
@@ -60,8 +61,8 @@ The minimum game window is 1024 x 640. The default layout is provisional.
 and shows it. Names and speech over heads are 22 pt, speech wrapping at 640 px.
 
 **Adding a window:** `windows.add_window(id, title, content, min_size, default_rect)` in `world_view.gd`, and an icon in
-the strip. Contents are any `Control`; give it `MOUSE_FILTER_PASS` or `IGNORE` so a camera drag can cross it. Saved
-layouts that predate the window get its default place.
+the strip. Contents are any `Control`; give it `MOUSE_FILTER_PASS` or `IGNORE` so a camera drag can cross it. In saved
+layouts that predate the window it joins a window it shares tabs with by default, else takes its default place.
 
 ## Layout and saving
 A layout is a list of frames (tabs, front tab, the nearest screen corner, distance from it, size) and the hidden ids.

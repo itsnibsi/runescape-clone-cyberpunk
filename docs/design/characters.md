@@ -10,4 +10,11 @@
   does not read as a stop.
 - **Feet:** each model's `STRIDE` entry is the ground speed its clips were made for, measured from the planted foot. A
   new model needs its own entry, or its clips play unscaled and the feet skate.
-- Not yet: action clips (the pack has Interact, Wave, combat), equipment on the body.
+- **Gear:** `character.gd`'s `wear` takes the worn models; each says in its metadata where it goes
+  (`client/tools/make_item_models.gd` builds them):
+  - `bone`: hung on that bone, placed in the bone's own space (from the wrist: +y down the hand, +z away from the body).
+  - `fitted`: instead placed around the body as the mesh was skinned, for things shaped to it (the hard hat). The bind
+    pose has the arms straight out, so this is no use for hands.
+  - `body_part`: shows a part the build already has. Players' backpack is hidden until a pack is worn.
+  - `hair`: `trim` leaves out the hair wholly above `brim` metres; `hide` leaves out all of it.
+- Not yet: action clips (the pack has Interact, Wave, combat), clothing on the body and legs (backlog).

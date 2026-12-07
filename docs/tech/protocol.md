@@ -24,6 +24,9 @@ close.
 intent. The server drops a connection whose outbound queue is full or whose write stalls for 10 s.
 
 ## Version history
+- 12: client adds `Equip { slot }` (index 13) and `Unequip { slot }` (14, a gear slot). Server adds `Equipment { items }`
+  (index 13, your own, on joining and on change) and `Appearance { entity, worn }` (14): the item ids that show on a
+  player you can see, after they come into view wearing something and on change.
 - 11: client adds `MoveItem { from, to }` (index 9), `DropItem { slot }`, `PickUp { ground, run }` and
   `UseItem { slot, on, run }` (12); `on` is another slot, an NPC, an object or a ground item. Server adds
   `Inventory { items }` (index 11, all filled slots, on joining and on change) and `GroundItems { added, removed }`

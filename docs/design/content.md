@@ -14,12 +14,14 @@ examine = "Bent, pitted, and still worth more than most things round here."
 value = 4
 weight_g = 900
 tradeable = true
-actions = ["Drop"]
 ```
+
+An item's `actions` are its own options, first one default; Use, Drop and Examine come with every item and are not
+listed. Only Wear and Equip do anything yet, on items with a `wear` table (`docs/design/items.md`).
 
 | Kind | Required | Optional (default) |
 |---|---|---|
-| `item` | name, examine | value (0, in Scrip), weight_g (0), stackable (false), tradeable (false), actions ([]), model (none) |
+| `item` | name, examine | value (0, in Scrip), weight_g (0), stackable (false), tradeable (false), actions ([]), model (none), wear (none: slot, model) |
 | `npc` | name, examine, model | combat_level (none), size (1), options ([]), says ([]) |
 | `object` | model | name and examine (both or neither; neither is scenery), category (`misc`), shape (`solid`; or `wall`), width (1), length (1), blocks_walk (true), blocks_projectiles (false), options ([]) |
 | `var` | type: `int` or `bool` | default (0 / false), sync (false) |

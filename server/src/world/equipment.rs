@@ -33,10 +33,10 @@ impl World {
         player.inventory.take(slot);
         let old = player.worn.take(gear.index());
         player.worn.put(gear.index(), stack);
-        let mut changes = vec![(stack.item, -1, "equip")];
+        let mut changes = vec![(stack.item, -i64::from(stack.count), "equip")];
         if let Some(old) = old {
             player.inventory.put(slot, old);
-            changes.push((old.item, 1, "unequip"));
+            changes.push((old.item, i64::from(old.count), "unequip"));
         }
         self.gear_changed(id, &changes);
     }
@@ -59,7 +59,7 @@ impl World {
             });
         }
         player.worn.take(usize::from(slot));
-        self.gear_changed(id, &[(stack.item, 1, "unequip")]);
+        self.gear_changed(id, &[(stack.item, i64::from(stack.count), "unequip")]);
     }
 
     /// Save `id` now, with what moved. `count` is the change to what they carry.

@@ -5,6 +5,8 @@ extends Node3D
 const HEIGHT := 1.86
 const CLIPS := ["Idle", "Walk", "Run"]  # in the order of `GameConnection.entity_motion`
 const BLEND_SECONDS := 0.15
+## Parts of a player's build that are only there when something worn brings them out.
+const SPARE_PARTS := ["Backpack"]
 const SKIN := Color(0.82, 0.60, 0.44)  # warmer than the pack's, which turns grey in the evening light
 
 ## How fast the ground must pass, in m/s, for each model's feet not to skate: measured from its clips.
@@ -18,6 +20,11 @@ const GROUND_SPEED := {"Walk": 1.0 / 0.6, "Run": 2.0 / 0.6}
 var _player: AnimationPlayer
 var _stride := {}
 var _clip := ""
+var _body: Node3D
+var _head: MeshInstance3D
+var _head_mesh: Mesh  # with all its hair
+var _head_paint := []  # the head's repainted surfaces, which a trimmed mesh does not take over
+var _pieces: Array[Node] = []  # one holder per worn thing hung on a bone
 
 ## `coat` repaints the jacket (the traveller's two greens on the body, not the backpack); null leaves it alone.
 func setup(model: String, coat: Variant = null) -> bool:
@@ -29,6 +36,12 @@ func setup(model: String, coat: Variant = null) -> bool:
 	# A painted variant says which build it is, and which of the pack's materials to recolour.
 	_stride = STRIDE.get(body.get_meta("build", model), {})
 	_repaint(body, coat, body.get_meta("paint", {}))
+	_body = body
+	for mesh: MeshInstance3D in body.find_children("*_Head", "MeshInstance3D", true, false):
+		_head = mesh
+		_head_mesh = mesh.mesh
+		for i in mesh.mesh.get_surface_count():
+			_head_paint.append(mesh.get_surface_override_material(i))
 	var players := body.find_children("*", "AnimationPlayer", true, false)
 	if players.is_empty():
 		return false
@@ -50,6 +63,116 @@ func play(motion: int) -> void:
 
 func clip() -> String:
 	return _clip
+
+## Dress in these worn models (paths under `client/models/`), and nothing else. A model's metadata says which `bone`
+## carries it, or which `body_part` of the build it brings out, and what a hat does to `hair`: `trim` above its `brim`,
+## or `hide` it all. A model is placed in its bone's own space, unless it is `fitted` to the body (see `_bind_of`).
+func wear(models: Array) -> void:
+	for holder: Node in _pieces:
+		holder.free()
+	_pieces.clear()
+	for part: String in SPARE_PARTS:
+		_set_part(part, false)
+	var skeletons := _body.find_children("*", "Skeleton3D", true, false)
+	var brim := INF
+	for model: String in models:
+		var scene: PackedScene = load("res://models/" + model)
+		if scene == null or skeletons.is_empty():
+			continue
+		var piece: Node3D = scene.instantiate()
+		if piece.has_meta("body_part"):
+			_set_part(piece.get_meta("body_part"), true)
+			piece.free()
+			continue
+		var skeleton: Skeleton3D = skeletons[0]
+		var bone := skeleton.find_bone(piece.get_meta("bone", ""))
+		if bone < 0:
+			push_warning("%s names no bone of this skeleton" % model)
+			piece.free()
+			continue
+		var holder := BoneAttachment3D.new()
+		holder.bone_name = skeleton.get_bone_name(bone)
+		skeleton.add_child(holder)
+		# A `fitted` model is shaped around the body as it was skinned, so move it with the bone just as the body is.
+		if piece.get_meta("fitted", false):
+			piece.transform = _bind_of(skeleton, bone) * piece.transform
+		holder.add_child(piece)
+		_pieces.append(holder)
+		match piece.get_meta("hair", ""):
+			"trim": brim = minf(brim, piece.get_meta("brim"))
+			"hide": brim = -INF
+	_trim_hair(brim)
+
+## The worn things hung on the body, by their models' names.
+func worn_pieces() -> Array:
+	var names: Array = _pieces.map(func(h: Node) -> String: return h.get_child(0).name)
+	names.sort()
+	return names
+
+func shows_part(part: String) -> bool:
+	var found := _body.find_children(part, "MeshInstance3D", true, false)
+	return not found.is_empty() and (found[0] as MeshInstance3D).visible
+
+func hair_triangles() -> int:
+	if _head == null:
+		return 0
+	var mesh: Mesh = _head.mesh
+	var count := 0
+	for i in mesh.get_surface_count():
+		if _is_hair(mesh, i):
+			@warning_ignore("integer_division")
+			count += (mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	return count
+
+## What the body's skin does to a point before `bone` moves it. This is not quite the skeleton's rest pose.
+func _bind_of(skeleton: Skeleton3D, bone: int) -> Transform3D:
+	var skin := _head.skin if _head != null else null
+	if skin != null:
+		for i in skin.get_bind_count():
+			if skin.get_bind_name(i) == skeleton.get_bone_name(bone) or skin.get_bind_bone(i) == bone:
+				return skin.get_bind_pose(i)
+	return skeleton.get_bone_global_rest(bone).affine_inverse()
+
+func _set_part(part: String, shown: bool) -> void:
+	for mesh: MeshInstance3D in _body.find_children(part, "MeshInstance3D", true, false):
+		mesh.visible = shown
+
+func _is_hair(mesh: Mesh, surface: int) -> bool:
+	var material := mesh.surface_get_material(surface)
+	return material != null and material.resource_name == "Hair"
+
+## Leave out the hair that is wholly above `brim` metres; `INF` puts it all back.
+func _trim_hair(brim: float) -> void:
+	if _head == null:
+		return
+	if brim == INF:
+		_head.mesh = _head_mesh
+		for i in _head_paint.size():
+			_head.set_surface_override_material(i, _head_paint[i])
+		return
+	var source := _head_mesh as ArrayMesh
+	var trimmed := ArrayMesh.new()
+	for i in source.get_surface_count():
+		var arrays := source.surface_get_arrays(i)
+		if _is_hair(source, i):
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			var kept := PackedInt32Array()
+			for t in range(0, indices.size(), 3):
+				if minf(points[indices[t]].y, minf(points[indices[t + 1]].y, points[indices[t + 2]].y)) < brim:
+					kept.append_array(indices.slice(t, t + 3))
+			if kept.is_empty():
+				continue
+			arrays[Mesh.ARRAY_INDEX] = kept
+		trimmed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {},
+			source.surface_get_format(i) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+		var painted: Material = _head_paint[i]
+		trimmed.surface_set_material(trimmed.get_surface_count() - 1,
+			painted if painted != null else source.surface_get_material(i))
+		trimmed.surface_set_name(trimmed.get_surface_count() - 1, source.surface_get_material(i).resource_name)
+	_head.mesh = trimmed
+	for i in trimmed.get_surface_count():
+		_head.set_surface_override_material(i, null)
 
 func _repaint(body: Node3D, coat: Variant, paint: Dictionary) -> void:
 	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):

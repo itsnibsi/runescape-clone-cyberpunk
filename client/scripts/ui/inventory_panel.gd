@@ -5,6 +5,7 @@ extends "res://scripts/ui/placeholders.gd"
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const ItemCounts := preload("res://scripts/item_counts.gd")
+const ItemIcons := preload("res://scripts/ui/item_icons.gd")
 const INVENTORY_SLOTS := 28
 const CELL := 40.0
 ## The mouse may wander this far during a click before it counts as a drag.
@@ -53,7 +54,7 @@ func show_items(list: Array) -> void:
 func info(slot: int) -> Dictionary:
 	var def: Dictionary = library.item(items[slot].item) if library != null else {}
 	if def.is_empty():
-		return {"key": "", "name": "Unknown item", "examine": "No telling what this was.", "model": ""}
+		return {"key": "", "name": "Unknown item", "examine": "No telling what this was.", "model": "", "actions": []}
 	return def
 
 func icon_of(slot: int) -> Texture2D:
@@ -61,8 +62,7 @@ func icon_of(slot: int) -> Texture2D:
 		return null
 	var id: int = items[slot].item
 	if not _icons.has(id):
-		var path := "res://icons/%s.png" % str(info(slot).key).trim_prefix("item.")
-		_icons[id] = load(path) if ResourceLoader.exists(path) else null
+		_icons[id] = ItemIcons.of(info(slot).key)
 	return _icons[id]
 
 ## What is written on a slot: nothing for a single item, shortened for a great many.

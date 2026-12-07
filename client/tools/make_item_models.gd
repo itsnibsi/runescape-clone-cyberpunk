@@ -75,24 +75,26 @@ func _initialize() -> void:
 	for name: String in models:
 		_save(DIR + name + ".tscn", name, models[name])
 
-	# What shows on a character. Parts are placed as on the model standing at rest (it faces +z, its right is -x); the
-	# metadata says which bone carries the piece, or which part of the model it brings out.
+	# What shows on a character. The hat is fitted: placed as around the body the model was skinned with (it faces +z).
+	# Things in a hand are placed from the wrist: +y runs down the hand, +z away from the body, and forwards is -x for
+	# the right hand and +x for the left. The metadata says which bone carries a piece, or which part of the model it
+	# brings out.
 	var head := Vector3(0.0, BRIM, 0.045)
 	_save(WORN_DIR + "hard_hat.tscn", "hard_hat", [
 		["dome", Vector3(0.27, 0.125, 0.30), head, Vector3(0, 0, 0), HAT],
 		["cylinder", Vector3(0.31, 0.014, 0.31), head + Vector3(0.0, 0.0, 0.012), Vector3(0, 0, 0), HAT.darkened(0.15)],
-		["box", Vector3(0.045, 0.02, 0.24), head + Vector3(0.0, 0.122, 0.0), Vector3(0, 0, 0), HAT.darkened(0.15)]],
-		{"bone": "Head", "hair": "trim", "brim": BRIM})
-	# Held by the handle in the right hand, the jaws forward and a little down.
-	var grip := Transform3D(Basis.from_euler(Vector3(deg_to_rad(20.0), deg_to_rad(-90.0), 0.0)), Vector3(-0.205, 0.975, 0.175)) \
-		* Transform3D(Basis.IDENTITY, Vector3(0.14, -0.05, 0.0))
+		["box", Vector3(0.045, 0.02, 0.13), head + Vector3(0.0, 0.118, 0.0), Vector3(0, 0, 0), HAT.darkened(0.15)]],
+		{"bone": "Head", "fitted": true, "hair": "trim", "brim": BRIM})
+	# Held by the end of the handle, the jaws forwards and down.
+	var turn := Basis(Vector3.BACK, deg_to_rad(140.0)) * Basis(Vector3.RIGHT, deg_to_rad(90.0))
+	var grip := Transform3D(turn.scaled_local(Vector3.ONE * 0.8), Vector3(0.0, 0.07, -0.01)) 		* Transform3D(Basis.IDENTITY, Vector3(0.17, -0.05, 0.0))
 	_save(WORN_DIR + "pipe_wrench.tscn", "pipe_wrench", models.pipe_wrench, {"bone": "Wrist.R"}, grip)
 	# Flat against the outside of the left hand.
-	var hand := Vector3(0.30, 0.98, 0.045)
+	var palm := Vector3(0.0, 0.07, 0.05)
 	_save(WORN_DIR + "bin_lid.tscn", "bin_lid", [
-		["cylinder", Vector3(0.46, 0.03, 0.46), hand, Vector3(0, 0, 90), TIN],
-		["cylinder", Vector3(0.30, 0.03, 0.30), hand + Vector3(0.025, 0.0, 0.0), Vector3(0, 0, 90), STEEL],
-		["torus", Vector3(0.14, 0.05, 0.14), hand + Vector3(0.05, 0.0, 0.0), Vector3(0, 0, 90), DARK]],
+		["cylinder", Vector3(0.46, 0.03, 0.46), palm, Vector3(90, 0, 0), TIN],
+		["cylinder", Vector3(0.30, 0.03, 0.30), palm + Vector3(0.0, 0.0, 0.025), Vector3(90, 0, 0), STEEL],
+		["torus", Vector3(0.14, 0.05, 0.14), palm + Vector3(0.0, 0.0, 0.05), Vector3(90, 0, 0), DARK]],
 		{"bone": "Wrist.L"})
 	_save(WORN_DIR + "canvas_pack.tscn", "canvas_pack", [], {"body_part": "Backpack"})
 	quit()

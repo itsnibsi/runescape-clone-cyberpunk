@@ -30,6 +30,8 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	var coat: Variant = (SELF_COLOR if mine else OTHER_COLOR) if model.is_empty() else null
 	if not _character.setup(PLAYER_MODEL if model.is_empty() else model, coat):
 		push_warning("no usable character model for entity %d" % id)
+	elif model.is_empty():
+		_character.wear([])  # a player starts with nothing on, not even the build's own pack
 	var tag := Label3D.new()
 	tag.text = "You" if mine else (display_name if not display_name.is_empty() else "Player %d" % id)
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -88,6 +90,19 @@ func place(tile: Vector2, delta: float) -> void:
 		face(target)
 	rotation.y = lerp_angle(rotation.y, _facing, minf(1.0, TURN_SPEED * delta))
 	position = target
+
+## Dress in these worn models and nothing else (see `character.gd`).
+func wear(models: Array) -> void:
+	_character.wear(models)
+
+func worn_pieces() -> Array:
+	return _character.worn_pieces()
+
+func shows_part(part: String) -> bool:
+	return _character.shows_part(part)
+
+func hair_triangles() -> int:
+	return _character.hair_triangles()
 
 ## Animate: 0 standing, 1 walking, 2 running.
 func set_motion(motion: int) -> void:

@@ -106,6 +106,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (lost is String and lost.is_empty()):
 		return _fail(str(lost))
 
+	var bare: Variant = await _dressing(world, conn)
+	if not (bare is String and bare.is_empty()):
+		return _fail(str(bare))
+
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
 	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Two"):
@@ -419,7 +423,7 @@ func _windows(world: Node3D, conn: Node) -> Variant:
 	world.last_layout_sent = ""
 	var icon: Vector2 = world.strip.icon_rect("inventory").get_center()
 	_press(world, icon, MOUSE_BUTTON_LEFT)
-	if windows.is_shown("inventory") or windows.is_shown("skills") != true:
+	if windows.is_shown("inventory") or windows.is_shown("equipment") != true:
 		return "the inventory icon did not hide it"
 	if world.last_layout_sent != windows.serialize():
 		return "the changed layout was not sent"
@@ -1029,6 +1033,111 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 	if not heap.lines(Vector2i(1, 1)).is_empty() or not heap.tiles().is_empty() 			or heap.find_children("*", "Label3D", true, false).any(func(l: Node) -> bool: return not l.get_parent().is_queued_for_deletion()):
 		return "an emptied tile kept its labels"
 	heap.queue_free()
+	return ""
+
+## Gear: a left click puts it on, it shows on the character, and a left click in Equipment takes it off.
+func _dressing(world: Node3D, conn: Node) -> Variant:
+	var windows: Control = world.windows
+	windows.reset()
+	for i in 3:
+		await get_tree().process_frame
+	var bag: Control = world.slot_panels.inventory
+	var gear: Control = world.slot_panels.equipment
+	var me: Node3D = world.views[conn.own_id()]
+	if me.shows_part("Backpack"):
+		return "a bare character has a backpack"
+	var hair: int = me.hair_triangles()
+	if hair == 0:
+		return "a bare head has no hair"
+
+	var wanted := ["pipe_wrench", "hard_hat", "bin_lid", "canvas_pack", "work_gloves"]
+	var had: int = bag.items.size()
+	for name: String in wanted:
+		await _pause()
+		conn.say("::item " + name)
+	if not await _until(func() -> bool: return bag.items.size() == had + wanted.size()):
+		return "the commands gave %s" % [bag.items]
+	var slot_of := func(label: String) -> int:
+		for slot: int in bag.items:
+			if bag.info(slot).name == label:
+				return slot
+		return -1
+
+	var wrench: int = slot_of.call("Pipe wrench")
+	_press(world, bag.slot_rect(wrench).get_center(), MOUSE_BUTTON_RIGHT)
+	var texts: Array = world.menu.entry_texts()
+	if texts != ["Equip Pipe wrench", "Use Pipe wrench", "Drop Pipe wrench", "Examine Pipe wrench", "Cancel"]:
+		return "the wrench's menu is %s" % [texts]
+	world.menu.close()
+	world.hover_at(bag.slot_rect(wrench).get_center())
+	if world.hover_text() != "Equip Pipe wrench":
+		return "over the wrench it says '%s'" % world.hover_text()
+
+	for label: String in ["Pipe wrench", "Hard hat", "Bin lid", "Canvas pack", "Work gloves"]:
+		await _pause()
+		var count: int = gear.items.size()
+		_press(world, bag.slot_rect(slot_of.call(label)).get_center(), MOUSE_BUTTON_LEFT)
+		if not await _until(func() -> bool: return gear.items.size() == count + 1):
+			return "left click did not put on the %s: %s" % [label, gear.items]
+	if not world.using.is_empty():
+		return "putting gear on left it selected for use"
+	await get_tree().process_frame
+	if me.worn_pieces() != ["BinLid", "HardHat", "PipeWrench"]:
+		return "on the character: %s" % [me.worn_pieces()]
+	if not me.shows_part("Backpack"):
+		return "the pack does not show"
+	var trimmed: int = me.hair_triangles()
+	if trimmed >= hair:
+		return "the hat trimmed nothing (%d of %d)" % [trimmed, hair]
+
+	# The Equipment window shares the inventory's frame; its icon brings it forward.
+	_press(world, world.strip.icon_rect("equipment").get_center(), MOUSE_BUTTON_LEFT)
+	for i in 3:
+		await get_tree().process_frame
+	if not windows.is_shown("equipment"):
+		return "the Equipment icon did not show it"
+	var head := 0
+	var at: Vector2 = gear.slot_rect(head).get_center()
+	world.hover_at(at)
+	if world.hover_text() != "Unequip Hard hat":
+		return "over the worn hat it says '%s'" % world.hover_text()
+	_press(world, at, MOUSE_BUTTON_RIGHT)
+	texts = world.menu.entry_texts()
+	if texts != ["Unequip Hard hat", "Examine Hard hat", "Cancel"]:
+		return "a worn item's menu is %s" % [texts]
+	world.menu.close()
+	# On and off again: the same hair comes back each time.
+	for round in 2:
+		await _pause()
+		_press(world, gear.slot_rect(head).get_center(), MOUSE_BUTTON_LEFT)
+		if not await _until(func() -> bool: return not gear.items.has(head) and slot_of.call("Hard hat") >= 0):
+			return "left click did not take the hat off: %s" % [gear.items]
+		if me.hair_triangles() != hair or me.worn_pieces().has("HardHat"):
+			return "bare headed again: %d of %d hair, %s" % [me.hair_triangles(), hair, me.worn_pieces()]
+		await _pause()
+		conn.equip(slot_of.call("Hard hat"))
+		if not await _until(func() -> bool: return gear.items.has(head)):
+			return "the hat would not go back on"
+		if me.hair_triangles() != trimmed:
+			return "trimmed %d the second time, %d before" % [me.hair_triangles(), trimmed]
+
+	# Someone else sees it.
+	var peer: Node = ClassDB.instantiate("GameConnection")
+	add_child(peer)
+	if not peer.connect_to("127.0.0.1", conn.server_port(), "Onlooker"):
+		return "onlooker could not connect: " + peer.last_error()
+	var seen := []
+	if not await _until(func() -> bool:
+		for event: Dictionary in peer.poll_events():
+			if event.type == "appearance":
+				seen.append(event.items.size())
+		return not seen.is_empty()):
+		return "the onlooker saw nothing worn"
+	if seen[0] != 4:
+		return "the onlooker saw %d things, not 4" % seen[0]
+	peer.shutdown()
+	if not await _until(func() -> bool: return world.views.size() - world.npcs.size() == 1):
+		return "the onlooker did not leave"
 	return ""
 
 func _walk_to(world: Node3D, conn: Node, tile: Vector2i) -> void:

@@ -115,9 +115,10 @@ func _model() -> Variant:
 		return "damaged numbers read as %s" % [repaired]
 	if odd.hidden != ["messages"]:
 		return "hidden read as %s" % [odd.hidden]
-	if _of(odd, "inventory").tabs != ["inventory"] or _of(odd, "minimap").tabs != ["minimap"]:
+	if _of(odd, "inventory").tabs.has("minimap") or _of(odd, "minimap").tabs != ["minimap"]:
 		return "the minimap stayed in a tab group: %s" % [odd.frames]
-	if _of(odd, "skills").tabs != ["skills"]:
+	# A window the text does not know joins a window it usually shares tabs with, wherever that now is.
+	if _of(odd, "skills").tabs != ["inventory", "skills"] or _of(odd, "inventory").active != "inventory":
 		return "a missing window got %s" % [_of(odd, "skills")]
 
 	# Tabs.

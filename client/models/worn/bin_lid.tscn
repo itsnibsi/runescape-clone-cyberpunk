@@ -33,17 +33,17 @@ outer_radius = 0.07
 rings = 24
 ring_segments = 8
 
-[node name="BinLid" type="Node3D" unique_id=711442345]
+[node name="BinLid" type="Node3D" unique_id=821355599]
 metadata/bone = "Wrist.L"
 
-[node name="@MeshInstance3D@53" type="MeshInstance3D" parent="." unique_id=321620692]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.3, 0.98, 0.045)
+[node name="@MeshInstance3D@53" type="MeshInstance3D" parent="." unique_id=413749718]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, 0.05)
 mesh = SubResource("CylinderMesh_5uar4")
 
-[node name="@MeshInstance3D@54" type="MeshInstance3D" parent="." unique_id=999259497]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.32500002, 0.98, 0.045)
+[node name="@MeshInstance3D@54" type="MeshInstance3D" parent="." unique_id=220234720]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, 0.075)
 mesh = SubResource("CylinderMesh_any6h")
 
-[node name="@MeshInstance3D@55" type="MeshInstance3D" parent="." unique_id=692846451]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.35000002, 0.98, 0.045)
+[node name="@MeshInstance3D@55" type="MeshInstance3D" parent="." unique_id=484032884]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, 0.1)
 mesh = SubResource("TorusMesh_pdpgp")
