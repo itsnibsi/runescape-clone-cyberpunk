@@ -7,15 +7,17 @@ Arrange the interface the way you like it, neatly, and find it that way next tim
 
 ## Decided with the user
 - Windows move freely and resize. Snapping is there but optional.
-- No title bars; a small handle only while editing the interface.
+- No title bars. Playing, windows carry no edit controls at all; handles and the rest appear only while editing.
+- Editing is chosen from a settings screen opened with `Esc`.
+- Compass and run orb sit **inside** the minimap, so every window has the same frame.
 - The default layout is undecided.
-- Accepted proposals: one switch for editing; `Alt` places freely; tabs; a strip of icons to show and hide windows;
+- Accepted proposals: `Alt` places freely; tabs; a strip of icons to show and hide windows;
   "Reset layout"; one layout per character, kept on the server; empty inventory and skills panels to try it with.
-- The minimap is a window; compass and run orb stay on its corners; a bigger window shows more of the town.
+- A bigger minimap window shows more of the town.
 
 ## What you get
 ```
- Playing                       Editing
+ Playing                       Editing (from the Esc screen)
 
  +-------------+                  [⠿ ×]            ⠿ drag to move (or onto another's ⠿ to tab)
  | message     |               +------------+      × hide
@@ -23,6 +25,15 @@ Arrange the interface the way you like it, neatly, and find it that way next tim
  +-------------+               +-----------◢+
 ```
 Windows: minimap, messages, inventory, skills (tabbed with inventory) and the icon strip.
+
+```
+ Esc screen              Minimap window           While editing, top of the screen
+ +----------------+      +----------------+
+ | Resume         |      |(N)        (run)|       [ Reset layout ]  [ Done ]
+ | Edit interface |      |       +        |
+ | Quit game      |      |                |
+ +----------------+      +----------------+
+```
 
 ## Not in this step
 The worn-hardware look, chat input, named layout presets, a UI scale slider (it comes with a settings screen), key
@@ -35,12 +46,14 @@ rebinding, real inventory and skills contents.
 - C. Docked split containers: always tidy, but windows cannot be placed freely.
 
 ## Builder's calls (correct any of these)
-- The edit handle sits top-centre, because the minimap's top corners are taken by the compass and orb.
+- The `Esc` screen holds Resume, Edit interface and Quit game. The game keeps running behind it, and it blocks clicks
+  and camera keys. `Esc` first closes a context menu, then leaves editing, then opens or closes the screen.
+- While editing, a small bar at the top of the screen holds Reset layout and Done.
+- The edit handle sits at the top centre of a window.
 - Windows move only by the handle. Clicks and scrolling on a window never reach the world.
 - Snap distance 10 pixels, to screen edges and other windows, when moving and resizing.
 - Dragging a tab off its strip (while editing) pulls it out. The minimap and the icon strip cannot be tabbed.
-- The icon strip can be moved but not hidden; it holds one icon per window, the edit switch, and reset while editing.
-  An icon shows its window, brings its tab forward, or hides it if already in front. Icons are simple drawn shapes.
+- The icon strip can be moved but not hidden; it holds one icon per window. An icon shows its window, brings its tab forward, or hides it if already in front. Icons are simple drawn shapes.
 - The minimap may be any rectangle, 160 to 480 pixels a side.
 - Each window remembers its distance from the nearest screen corner. A smaller screen pushes windows inside it without
   changing what is saved; overlaps are left alone. The game window cannot go below 1024 x 640.
@@ -68,7 +81,7 @@ serialized layout as an opaque string. **Spec:** the design above.
 ## Review focus
 1. A saved layout that is broken, from another build, or names unknown windows: defaults fill in, nothing vanishes (task 3).
 2. A shrunken screen: every shown window stays reachable, and growing back restores it (task 3).
-3. The icon strip can never be hidden or lost, so editing is always reachable (tasks 3, 4).
+3. The icon strip can never be hidden or lost, so a hidden window can always come back (tasks 3, 4).
 4. Letting go of a drag outside the game window ends the drag (task 4).
 5. Hovering or clicking a window does nothing to the world; hidden windows block nothing (task 5).
 
@@ -120,7 +133,7 @@ bottom-right):
 **Files:** create `client/scripts/ui/window_manager.gd`, `ui/ui_window.gd`; extend `ui_smoke.gd`.
 **Consumes:** `layout.gd`.
 **Produces:** `window_manager.gd` (full-screen `Control` that ignores the mouse):
-`add_window(id: String, title: String, content: Control, min_size: Vector2, default_rect: Rect2, bare := false)`,
+`add_window(id: String, title: String, content: Control, min_size: Vector2, default_rect: Rect2)`,
 `apply(text: String)`, `serialize() -> String`, `reset()`, `toggle(id)`, `set_editing(on: bool)`, `editing() -> bool`,
 `covers(point: Vector2) -> bool`, `window_rect(id) -> Rect2`, `is_shown(id) -> bool`, `handle_rect(id) -> Rect2`,
 `grip_rect(id) -> Rect2`; `signal changed(text: String)` on release of a drag and on show, hide, tab and reset.
@@ -128,18 +141,22 @@ bottom-right):
   and `changed` fires once; with `Alt` no snap; the grip resizes and stops at the minimum; dropping on another handle
   makes tabs, shown while locked too; a release outside the screen ends the drag; hidden windows do not `cover`;
   `reset` restores the defaults.
-- [ ] Implement. `bare` windows draw no panel of their own. Commit.
+- [ ] Implement. Every window gets the same panel. Commit.
 
 ## Task 5: the game's windows
-**Files:** create `client/scripts/ui/window_strip.gd`, `ui/placeholders.gd`; modify `minimap.gd` (sizes to its window,
-draws as many map squares as are visible), `message_box.gd` (fills its window, scrolls, keeps 50 lines, always shown),
+**Files:** create `client/scripts/ui/window_strip.gd`, `ui/placeholders.gd`, `ui/settings_screen.gd`; modify `minimap.gd`
+(compass and orb inside the map's top corners, sizes to its window, draws as many map squares as are visible), `message_box.gd` (fills its window, scrolls, keeps 50 lines, always shown),
 `world_view.gd`, `world_smoke.gd`, `dev_screenshot.gd` (`--edit`), `client/project.godot` or `main.gd` (minimum window
 1024x640).
 **Consumes:** task 2's calls and task 4's manager. Window ids: `minimap`, `messages`, `inventory` (28 empty slots),
 `skills`, `strip`.
+**Produces:** `settings_screen.gd` with `open()`, `close()`, signals `edit_requested` and `quit_requested`; the manager
+gains the Reset layout and Done bar, shown while editing.
 - [ ] Failing checks in the world smoke: all five exist inside 1280x720 with the screen centre uncovered; hover and
   right click over messages do nothing in the world; the strip hides and shows inventory; a changed layout is sent and a
-  `layout` event is applied; the minimap resized to 300x240 still walks to the clicked tile.
+  `layout` event is applied; `Esc` opens the screen, which blocks world clicks; Edit interface starts editing and `Esc`
+  or Done ends it; with a context menu open `Esc` only closes the menu; compass and orb lie inside the minimap and
+  still work; the minimap resized to 300x240 still walks to the clicked tile.
 - [ ] Implement; all smoke tests pass.
 - [ ] Screenshots at 1280x720 and 1920x1080, locked and editing; frame time. Update `docs/design/interface.md` (new),
   CLAUDE.md §10, §12 and §13, the roadmap and the backlog. Commit.
