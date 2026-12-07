@@ -1,0 +1,144 @@
+//! The definition types. Later steps add optional fields.
+
+use serde::Deserialize;
+use std::collections::BTreeMap;
+
+/// A kind of definition; also the first half of every key.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Kind {
+    Item,
+    Npc,
+    Object,
+    Var,
+    Varbit,
+}
+
+impl Kind {
+    pub const ALL: [Kind; 5] = [Kind::Item, Kind::Npc, Kind::Object, Kind::Var, Kind::Varbit];
+
+    pub fn prefix(self) -> &'static str {
+        match self {
+            Kind::Item => "item",
+            Kind::Npc => "npc",
+            Kind::Object => "object",
+            Kind::Var => "var",
+            Kind::Varbit => "varbit",
+        }
+    }
+
+    pub fn from_prefix(prefix: &str) -> Option<Kind> {
+        Kind::ALL.into_iter().find(|k| k.prefix() == prefix)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ItemDef {
+    pub name: String,
+    pub examine: String,
+    /// In Scrip.
+    #[serde(default)]
+    pub value: u32,
+    #[serde(default)]
+    pub weight_g: u32,
+    #[serde(default)]
+    pub stackable: bool,
+    #[serde(default)]
+    pub tradeable: bool,
+    #[serde(default)]
+    pub actions: Vec<String>,
+}
+
+fn one() -> u8 {
+    1
+}
+
+fn yes() -> bool {
+    true
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NpcDef {
+    pub name: String,
+    pub examine: String,
+    #[serde(default)]
+    pub combat_level: Option<u32>,
+    /// Footprint edge in tiles.
+    #[serde(default = "one")]
+    pub size: u8,
+    #[serde(default)]
+    pub options: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ObjectDef {
+    pub name: String,
+    pub examine: String,
+    #[serde(default = "one")]
+    pub width: u8,
+    #[serde(default = "one")]
+    pub length: u8,
+    #[serde(default = "yes")]
+    pub blocks_walk: bool,
+    #[serde(default)]
+    pub blocks_projectiles: bool,
+    #[serde(default)]
+    pub options: Vec<String>,
+}
+
+/// A var's type together with its default.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VarValue {
+    Int(i32),
+    Bool(bool),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct VarDef {
+    pub default: VarValue,
+    /// Sent to the client.
+    pub sync: bool,
+}
+
+/// Bits `lsb..=msb` of an int var.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VarbitDef {
+    /// Key of the int var that holds the bits.
+    pub var: String,
+    pub lsb: u8,
+    pub msb: u8,
+}
+
+impl VarbitDef {
+    /// The field's bits, unshifted. `lsb <= msb <= 31` is guaranteed by validation.
+    fn mask(&self) -> u32 {
+        u32::MAX >> (31 - (self.msb - self.lsb))
+    }
+
+    /// The field's value inside `base`.
+    pub fn read(&self, base: i32) -> u32 {
+        (base.cast_unsigned() >> self.lsb) & self.mask()
+    }
+
+    /// `base` with the field replaced, or `None` if `field` does not fit.
+    pub fn write(&self, base: i32, field: u32) -> Option<i32> {
+        if field > self.mask() {
+            return None;
+        }
+        let cleared = base.cast_unsigned() & !(self.mask() << self.lsb);
+        Some((cleared | (field << self.lsb)).cast_signed())
+    }
+}
+
+/// Every definition, by full key (`item.scrap_steel`).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Defs {
+    pub items: BTreeMap<String, ItemDef>,
+    pub npcs: BTreeMap<String, NpcDef>,
+    pub objects: BTreeMap<String, ObjectDef>,
+    pub vars: BTreeMap<String, VarDef>,
+    pub varbits: BTreeMap<String, VarbitDef>,
+}

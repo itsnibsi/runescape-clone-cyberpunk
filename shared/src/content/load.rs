@@ -1,0 +1,279 @@
+//! Reading and validating `<content>/data/**/*.toml`.
+
+use super::{Defs, Kind, VarDef, VarValue, VarbitDef};
+use serde::Deserialize;
+use serde::de::DeserializeOwned;
+use std::collections::BTreeMap;
+use std::fmt;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+/// One problem, with where it is. Paths are relative to the content directory and use `/`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ContentError {
+    pub file: String,
+    pub key: Option<String>,
+    pub message: String,
+}
+
+impl fmt::Display for ContentError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}: ", self.file)?;
+        if let Some(key) = &self.key {
+            write!(f, "{key}: ")?;
+        }
+        f.write_str(&self.message)
+    }
+}
+
+/// Menu entries the client adds to everything, so data must not list them.
+const RESERVED_OPTIONS: [&str; 3] = ["Examine", "Walk here", "Cancel"];
+
+/// Load every definition under `root/data`, reporting all problems at once.
+pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
+    let mut loader = Loader::default();
+    let mut files = Vec::new();
+    loader.find_files(&root.join("data"), "data", &mut files);
+    files.sort();
+    for (label, path) in &files {
+        loader.read_file(label, path);
+    }
+    loader.check_varbits();
+    if loader.errors.is_empty() {
+        Ok(loader.defs)
+    } else {
+        loader.errors.sort_by(|a, b| a.file.cmp(&b.file));
+        Err(loader.errors)
+    }
+}
+
+#[derive(Default)]
+struct Loader {
+    defs: Defs,
+    errors: Vec<ContentError>,
+    /// Every key met, even if its definition was broken, and the file it was first in.
+    seen: BTreeMap<String, String>,
+}
+
+/// A var as written; `default` is checked against `type` afterwards.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawVar {
+    #[serde(rename = "type")]
+    ty: VarType,
+    default: Option<toml::Value>,
+    #[serde(default)]
+    sync: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum VarType {
+    Int,
+    Bool,
+}
+
+impl Loader {
+    fn error(&mut self, file: &str, key: Option<&str>, message: impl Into<String>) {
+        self.errors.push(ContentError {
+            file: file.to_string(),
+            key: key.map(str::to_string),
+            message: message.into(),
+        });
+    }
+
+    fn find_files(&mut self, dir: &Path, label: &str, out: &mut Vec<(String, PathBuf)>) {
+        let entries = match fs::read_dir(dir).and_then(|d| d.collect::<Result<Vec<_>, _>>()) {
+            Ok(entries) => entries,
+            Err(e) => {
+                let message = format!("cannot read directory {}: {e}", dir.display());
+                return self.error(label, None, message);
+            }
+        };
+        for entry in entries {
+            let path = entry.path();
+            let child = format!("{label}/{}", entry.file_name().to_string_lossy());
+            if path.is_dir() {
+                self.find_files(&path, &child, out);
+            } else if path.extension().is_some_and(|e| e == "toml") {
+                out.push((child, path));
+            }
+        }
+    }
+
+    fn read_file(&mut self, file: &str, path: &Path) {
+        let text = match fs::read_to_string(path) {
+            Ok(text) => text,
+            Err(e) => return self.error(file, None, format!("cannot read: {e}")),
+        };
+        let table: toml::Table = match text.trim_start_matches('\u{feff}').parse() {
+            Ok(table) => table,
+            Err(e) => return self.error(file, None, e.to_string().trim_end()),
+        };
+        for (prefix, entries) in table {
+            let Some(kind) = Kind::from_prefix(&prefix) else {
+                let message = "unknown kind (expected item, npc, object, var or varbit)";
+                self.error(file, Some(&prefix), message);
+                continue;
+            };
+            let toml::Value::Table(entries) = entries else {
+                self.error(file, Some(&prefix), "expected a table of definitions");
+                continue;
+            };
+            for (name, value) in entries {
+                self.read_def(file, kind, &name, value);
+            }
+        }
+    }
+
+    fn read_def(&mut self, file: &str, kind: Kind, name: &str, value: toml::Value) {
+        let key = format!("{}.{name}", kind.prefix());
+        if !valid_name(name) {
+            let message = "bad key: use a lowercase letter, then lowercase letters, digits or _";
+            return self.error(file, Some(&key), message);
+        }
+        if let Some(first) = self.seen.get(&key) {
+            let message = format!("already defined in {first}");
+            return self.error(file, Some(&key), message);
+        }
+        self.seen.insert(key.clone(), file.to_string());
+        if !value.is_table() {
+            return self.error(file, Some(&key), "expected a table of fields");
+        }
+        if let Err(message) = self.insert(kind, key.clone(), value) {
+            self.error(file, Some(&key), message);
+        }
+    }
+
+    /// Parse and check one definition on its own.
+    fn insert(&mut self, kind: Kind, key: String, value: toml::Value) -> Result<(), String> {
+        match kind {
+            Kind::Item => {
+                let def: super::ItemDef = parse(value)?;
+                check_text(&def.name, &def.examine)?;
+                check_options(&def.actions)?;
+                self.defs.items.insert(key, def);
+            }
+            Kind::Npc => {
+                let def: super::NpcDef = parse(value)?;
+                check_text(&def.name, &def.examine)?;
+                check_options(&def.options)?;
+                check_size("size", def.size)?;
+                self.defs.npcs.insert(key, def);
+            }
+            Kind::Object => {
+                let def: super::ObjectDef = parse(value)?;
+                check_text(&def.name, &def.examine)?;
+                check_options(&def.options)?;
+                check_size("width", def.width)?;
+                check_size("length", def.length)?;
+                self.defs.objects.insert(key, def);
+            }
+            Kind::Var => {
+                let raw: RawVar = parse(value)?;
+                let default = var_default(&raw.ty, raw.default)?;
+                let sync = raw.sync;
+                self.defs.vars.insert(key, VarDef { default, sync });
+            }
+            Kind::Varbit => {
+                let def: VarbitDef = parse(value)?;
+                if def.msb > 31 {
+                    return Err("msb must be at most 31".into());
+                }
+                if def.lsb > def.msb {
+                    return Err("lsb must not be above msb".into());
+                }
+                self.defs.varbits.insert(key, def);
+            }
+        }
+        Ok(())
+    }
+
+    /// References and overlaps, once every file is in.
+    fn check_varbits(&mut self) {
+        let mut problems = Vec::new();
+        let mut taken: Vec<(&str, &str, &VarbitDef)> = Vec::new();
+        for (key, bit) in &self.defs.varbits {
+            match self.defs.vars.get(&bit.var) {
+                Some(VarDef {
+                    default: VarValue::Int(_),
+                    ..
+                }) => {}
+                Some(_) => problems.push((key.clone(), format!("{} is not an int var", bit.var))),
+                // A var that was declared but broken already has its own error.
+                None if self.seen.contains_key(&bit.var) => {}
+                None => problems.push((key.clone(), format!("no such var {:?}", bit.var))),
+            }
+            let clash = taken.iter().find(|(var, _, other)| {
+                *var == bit.var && bit.lsb <= other.msb && other.lsb <= bit.msb
+            });
+            if let Some((_, other, _)) = clash {
+                problems.push((key.clone(), format!("bits overlap {other}")));
+            }
+            taken.push((&bit.var, key, bit));
+        }
+        for (key, message) in problems {
+            let file = self.seen[&key].clone();
+            self.error(&file, Some(&key), message);
+        }
+    }
+}
+
+fn valid_name(name: &str) -> bool {
+    name.starts_with(|c: char| c.is_ascii_lowercase())
+        && name
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+}
+
+fn parse<T: DeserializeOwned>(value: toml::Value) -> Result<T, String> {
+    value
+        .try_into()
+        .map_err(|e: toml::de::Error| e.to_string().trim_end().replace('\n', " "))
+}
+
+fn check_text(name: &str, examine: &str) -> Result<(), String> {
+    for (field, text) in [("name", name), ("examine", examine)] {
+        if text.trim().is_empty() {
+            return Err(format!("{field} must not be empty"));
+        }
+    }
+    Ok(())
+}
+
+fn check_options(options: &[String]) -> Result<(), String> {
+    for (i, option) in options.iter().enumerate() {
+        if option.trim().is_empty() {
+            return Err("an option is empty".into());
+        }
+        if RESERVED_OPTIONS
+            .iter()
+            .any(|r| r.eq_ignore_ascii_case(option.trim()))
+        {
+            return Err(format!("{option:?} is added by the client; remove it"));
+        }
+        if options[..i].contains(option) {
+            return Err(format!("option {option:?} is listed twice"));
+        }
+    }
+    Ok(())
+}
+
+fn check_size(field: &str, value: u8) -> Result<(), String> {
+    if value == 0 {
+        return Err(format!("{field} must be at least 1"));
+    }
+    Ok(())
+}
+
+fn var_default(ty: &VarType, default: Option<toml::Value>) -> Result<VarValue, String> {
+    match (ty, default) {
+        (VarType::Int, None) => Ok(VarValue::Int(0)),
+        (VarType::Bool, None) => Ok(VarValue::Bool(false)),
+        (VarType::Int, Some(toml::Value::Integer(n))) => i32::try_from(n)
+            .map(VarValue::Int)
+            .map_err(|_| format!("default {n} does not fit in an int var")),
+        (VarType::Bool, Some(toml::Value::Boolean(b))) => Ok(VarValue::Bool(b)),
+        (_, Some(other)) => Err(format!("default {other} does not match the var's type")),
+    }
+}

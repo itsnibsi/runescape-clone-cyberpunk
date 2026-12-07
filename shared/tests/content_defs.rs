@@ -1,0 +1,259 @@
+use shared::content::{ContentError, Defs, VarValue, VarbitDef, load_defs};
+use std::fs;
+use tempfile::TempDir;
+
+fn content(files: &[(&str, &str)]) -> TempDir {
+    let dir = TempDir::new().unwrap();
+    fs::create_dir_all(dir.path().join("data")).unwrap();
+    for (name, text) in files {
+        let path = dir.path().join("data").join(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, text).unwrap();
+    }
+    dir
+}
+
+fn load(files: &[(&str, &str)]) -> Result<Defs, Vec<ContentError>> {
+    load_defs(content(files).path())
+}
+
+fn errors(text: &str) -> Vec<String> {
+    load(&[("a.toml", text)])
+        .expect_err(text)
+        .iter()
+        .map(ToString::to_string)
+        .collect()
+}
+
+/// Exactly one error, naming the file, the key and containing `needle`.
+fn assert_one_error(text: &str, key: &str, needle: &str) {
+    let found = errors(text);
+    assert_eq!(found.len(), 1, "{text}\n{found:?}");
+    let prefix = format!("data/a.toml: {key}: ");
+    assert!(found[0].starts_with(&prefix), "{found:?}");
+    assert!(found[0].contains(needle), "{needle:?} not in {found:?}");
+}
+
+const NAMED: &str = "name = \"N\"\nexamine = \"E\"\n";
+
+#[test]
+fn each_kind_parses_with_its_defaults() {
+    let text = format!(
+        "[item.a]\n{NAMED}\n[npc.b]\n{NAMED}\n[object.c]\n{NAMED}\n\
+         [var.d]\ntype = \"int\"\n[var.e]\ntype = \"bool\"\n[varbit.f]\nvar = \"var.d\"\nlsb = 0\nmsb = 3\n"
+    );
+    let defs = load(&[("a.toml", &text)]).unwrap();
+    let item = &defs.items["item.a"];
+    assert_eq!(
+        (item.value, item.weight_g, item.stackable, item.tradeable),
+        (0, 0, false, false)
+    );
+    assert!(item.actions.is_empty());
+    let npc = &defs.npcs["npc.b"];
+    assert_eq!((npc.combat_level, npc.size), (None, 1));
+    let object = &defs.objects["object.c"];
+    assert_eq!((object.width, object.length), (1, 1));
+    assert_eq!(
+        (object.blocks_walk, object.blocks_projectiles),
+        (true, false)
+    );
+    assert_eq!(defs.vars["var.d"].default, VarValue::Int(0));
+    assert_eq!(defs.vars["var.e"].default, VarValue::Bool(false));
+    assert!(!defs.vars["var.d"].sync);
+    assert_eq!(defs.varbits["varbit.f"].var, "var.d");
+}
+
+#[test]
+fn stated_values_are_read() {
+    let text = format!(
+        "[item.a]\n{NAMED}value = 4\nweight_g = 900\nstackable = true\ntradeable = true\nactions = [\"Drop\"]\n\
+         [var.d]\ntype = \"int\"\ndefault = -3\nsync = true\n[var.e]\ntype = \"bool\"\ndefault = true\n"
+    );
+    let defs = load(&[("a.toml", &text)]).unwrap();
+    let item = &defs.items["item.a"];
+    assert_eq!((item.value, item.weight_g), (4, 900));
+    assert_eq!(item.actions, ["Drop"]);
+    assert_eq!(defs.vars["var.d"].default, VarValue::Int(-3));
+    assert!(defs.vars["var.d"].sync);
+    assert_eq!(defs.vars["var.e"].default, VarValue::Bool(true));
+}
+
+#[test]
+fn files_in_subfolders_are_read_and_other_files_ignored() {
+    let defs = load(&[
+        ("junction/people.toml", &format!("[npc.b]\n{NAMED}")),
+        ("a.toml", &format!("\u{feff}[item.a]\n{NAMED}")),
+        ("notes.txt", "not toml ["),
+    ])
+    .unwrap();
+    assert_eq!((defs.items.len(), defs.npcs.len()), (1, 1));
+}
+
+#[test]
+fn typos_are_rejected_with_file_and_key() {
+    assert_one_error(
+        &format!("[item.a]\n{NAMED}stakable = true\n"),
+        "item.a",
+        "stakable",
+    );
+    assert_one_error("[item.a]\nname = \"N\"\n", "item.a", "examine");
+    assert_one_error(&format!("[item.a]\n{NAMED}value = -1\n"), "item.a", "value");
+    assert_one_error(
+        &format!("[item.a]\n{NAMED}value = 1.5\n"),
+        "item.a",
+        "value",
+    );
+    for bad in ["Scrap Steel", "Scrap", "1st", "_x", "a-b", "é"] {
+        let key = format!("item.{bad}");
+        assert_one_error(&format!("[item.\"{bad}\"]\n{NAMED}"), &key, "key");
+    }
+}
+
+#[test]
+fn unknown_kinds_and_stray_values_are_rejected() {
+    assert_one_error(&format!("[itme.a]\n{NAMED}"), "itme", "unknown kind");
+    assert_one_error("stackable = true\n", "stackable", "unknown kind");
+    assert_one_error("item = 3\n", "item", "table");
+    assert_one_error("[item]\na = 3\n", "item.a", "table");
+}
+
+#[test]
+fn field_rules_are_enforced() {
+    assert_one_error(
+        "[item.a]\nname = \" \"\nexamine = \"E\"\n",
+        "item.a",
+        "name",
+    );
+    assert_one_error(
+        "[item.a]\nname = \"N\"\nexamine = \"\"\n",
+        "item.a",
+        "examine",
+    );
+    assert_one_error(&format!("[npc.a]\n{NAMED}size = 0\n"), "npc.a", "size");
+    assert_one_error(
+        &format!("[object.a]\n{NAMED}width = 0\n"),
+        "object.a",
+        "width",
+    );
+    assert_one_error(
+        &format!("[object.a]\n{NAMED}length = 0\n"),
+        "object.a",
+        "length",
+    );
+    assert_one_error(
+        &format!("[object.a]\n{NAMED}options = [\"\"]\n"),
+        "object.a",
+        "empty",
+    );
+    assert_one_error(
+        &format!("[npc.a]\n{NAMED}options = [\"Talk\", \"Talk\"]\n"),
+        "npc.a",
+        "twice",
+    );
+    for reserved in ["Examine", "Walk here", "cancel"] {
+        assert_one_error(
+            &format!("[item.a]\n{NAMED}actions = [\"{reserved}\"]\n"),
+            "item.a",
+            "added by the client",
+        );
+    }
+}
+
+#[test]
+fn var_rules_are_enforced() {
+    assert_one_error("[var.a]\ntype = \"float\"\n", "var.a", "float");
+    assert_one_error(
+        "[var.a]\ntype = \"int\"\ndefault = true\n",
+        "var.a",
+        "default",
+    );
+    assert_one_error(
+        "[var.a]\ntype = \"bool\"\ndefault = 1\n",
+        "var.a",
+        "default",
+    );
+    assert_one_error(
+        "[var.a]\ntype = \"int\"\ndefault = 3000000000\n",
+        "var.a",
+        "default",
+    );
+    assert_one_error("[var.a]\ntype = \"int\"\nsnyc = true\n", "var.a", "snyc");
+}
+
+#[test]
+fn varbit_rules_are_enforced() {
+    let bit = |var: &str, lsb: u8, msb: u8| format!("var = \"{var}\"\nlsb = {lsb}\nmsb = {msb}\n");
+    let base = "[var.i]\ntype = \"int\"\n[var.b]\ntype = \"bool\"\n";
+    let one = |body: String| format!("{base}[varbit.x]\n{body}");
+    assert_one_error(&one(bit("var.nope", 0, 1)), "varbit.x", "var.nope");
+    assert_one_error(&one(bit("var.b", 0, 1)), "varbit.x", "int");
+    assert_one_error(&one(bit("var.i", 4, 3)), "varbit.x", "msb");
+    assert_one_error(&one(bit("var.i", 0, 32)), "varbit.x", "31");
+    let overlap = format!(
+        "{base}[varbit.x]\n{}[varbit.y]\n{}",
+        bit("var.i", 0, 3),
+        bit("var.i", 3, 5)
+    );
+    assert_one_error(&overlap, "varbit.y", "varbit.x");
+}
+
+#[test]
+fn the_same_key_in_two_files_names_both() {
+    let item = format!("[item.a]\n{NAMED}");
+    let found = load(&[("a.toml", &item), ("b.toml", &item)]).unwrap_err();
+    assert_eq!(found.len(), 1);
+    let text = found[0].to_string();
+    assert!(text.starts_with("data/b.toml: item.a: "), "{text}");
+    assert!(text.contains("data/a.toml"), "{text}");
+}
+
+#[test]
+fn every_problem_is_reported_in_one_run() {
+    let found = load(&[
+        (
+            "a.toml",
+            "[item.a]\nname = \"N\"\n[item.b]\nexamine = \"E\"\n",
+        ),
+        ("b.toml", "this is not toml ["),
+        ("c.toml", "[npc.c]\nname = \"N\"\n"),
+    ])
+    .unwrap_err();
+    let files: Vec<&str> = found.iter().map(|e| e.file.as_str()).collect();
+    assert_eq!(
+        files,
+        ["data/a.toml", "data/a.toml", "data/b.toml", "data/c.toml"],
+        "{found:?}"
+    );
+}
+
+#[test]
+fn a_missing_data_directory_is_an_error_and_an_empty_one_is_not() {
+    let nothing = TempDir::new().unwrap();
+    let found = load_defs(nothing.path()).unwrap_err();
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].file, "data");
+    assert_eq!(load(&[]).unwrap(), Defs::default());
+}
+
+#[test]
+fn varbits_read_and_write_only_their_own_bits() {
+    let bits = |lsb, msb| VarbitDef {
+        var: "var.i".into(),
+        lsb,
+        msb,
+    };
+    let low = bits(0, 0);
+    assert_eq!(low.write(0, 1), Some(1));
+    assert_eq!(low.read(-2), 0);
+    let high = bits(31, 31);
+    assert_eq!(high.write(0, 1), Some(i32::MIN));
+    assert_eq!(high.read(-1), 1);
+    let whole = bits(0, 31);
+    assert_eq!(whole.write(7, u32::MAX), Some(-1));
+    assert_eq!(whole.read(-1), u32::MAX);
+    let middle = bits(4, 7);
+    assert_eq!(middle.write(-1, 0), Some(!0xF0));
+    assert_eq!(middle.write(0x0F, 0xA), Some(0xAF));
+    assert_eq!(middle.read(0x1AF), 0xA);
+    assert_eq!(middle.write(0, 16), None);
+}

@@ -1,6 +1,7 @@
 pub mod branding;
 pub mod collision;
 pub mod constants;
+pub mod content;
 pub mod coords;
 pub mod names;
 pub mod pathfinding;
