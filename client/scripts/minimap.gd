@@ -5,20 +5,20 @@ extends Control
 
 const MinimapMath := preload("res://scripts/minimap_math.gd")
 const Painter := preload("res://scripts/minimap_painter.gd")
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 signal walk_requested(tile: Vector2i)
 signal north_requested
 signal run_requested
 
-const CORNER := 22.0  # radius of the compass and the orb
-const INSET := 2.0
+const CORNER := 18.0  # radius of the compass and the orb
+const INSET := 4.0  # room for their shadow
 const MIN_SCALE := 3.0
 const MAX_SCALE := 10.0
 const ZOOM_STEP := 1.15
 
-const FRAME := Color(0.17, 0.15, 0.13)
-const RIM := Color(0.46, 0.38, 0.28)
-const AMBER := Color(1.0, 0.76, 0.34)
+const FACE := Color(0.07, 0.075, 0.085)
+const TICK := Color(0.62, 0.66, 0.68)
 const RUST := Color(0.78, 0.42, 0.16)
 const NEEDLE_NORTH := Color(0.80, 0.20, 0.14)
 const NEEDLE_SOUTH := Color(0.62, 0.62, 0.60)
@@ -169,34 +169,42 @@ func _picture(square: Vector2i) -> Texture2D:
 		_pictures[square] = null if data.is_empty() else ImageTexture.create_from_image(Painter.paint(square, data, library))
 	return _pictures[square]
 
+## A raised steel dial that stands off the map: a soft shadow, a dark outline, a lit ring and a dark face.
+func _dial(on: Control) -> Vector2:
+	var centre := on.size / 2.0
+	on.draw_circle(centre + Vector2(1.0, 2.0), CORNER + 2.5, Color(0.0, 0.0, 0.0, 0.40))
+	on.draw_circle(centre, CORNER + 1.0, UiTheme.OUTLINE, true, -1.0, true)
+	on.draw_circle(centre, CORNER - 0.5, UiTheme.STEEL.lightened(0.18), true, -1.0, true)
+	on.draw_arc(centre, CORNER - 1.5, PI * 0.75, PI * 1.75, 24, Color(1.0, 1.0, 1.0, 0.45), 1.5, true)
+	on.draw_arc(centre, CORNER - 1.5, -PI * 0.25, PI * 0.75, 24, Color(0.0, 0.0, 0.0, 0.45), 1.5, true)
+	on.draw_circle(centre, CORNER - 3.5, FACE, true, -1.0, true)
+	return centre
+
 func _draw_compass() -> void:
-	var centre := _compass.size / 2.0
-	_compass.draw_circle(centre, CORNER, FRAME)
-	_compass.draw_arc(centre, CORNER - 1.0, 0.0, TAU, 40, RIM, 2.0, true)
+	var centre := _dial(_compass)
 	# Marks for east, south and west turn with the needle; its red end is north.
 	var north := Vector2.UP.rotated(_yaw)
-	var side := north.orthogonal() * 5.0
+	var side := north.orthogonal() * 4.0
 	for quarter in range(1, 4):
 		var mark := north.rotated(quarter * PI / 2.0)
-		_compass.draw_line(centre + mark * (CORNER - 7.0), centre + mark * (CORNER - 3.0), RIM, 2.0, true)
-	var reach := north * (CORNER - 4.0)
+		_compass.draw_line(centre + mark * (CORNER - 8.0), centre + mark * (CORNER - 5.0), TICK, 1.5, true)
+	var reach := north * (CORNER - 5.0)
 	_compass.draw_colored_polygon([centre + side, centre + reach, centre - side], NEEDLE_NORTH)
 	_compass.draw_colored_polygon([centre - side, centre - reach, centre + side], NEEDLE_SOUTH)
-	_compass.draw_circle(centre, 2.5, FRAME)
+	_compass.draw_circle(centre, 2.0, UiTheme.OUTLINE)
 
 func _draw_orb() -> void:
-	var centre := _orb.size / 2.0
-	_orb.draw_circle(centre, CORNER, FRAME)
+	var centre := _dial(_orb)
 	# An arc that empties with the energy; amber while running is on.
-	var color := AMBER if _running else RIM
+	var color := UiTheme.AMBER if _running else TICK
 	if _energy > 0.0:
-		_orb.draw_arc(centre, CORNER - 4.0, -PI / 2.0, -PI / 2.0 + TAU * _energy / 100.0, 40, color, 4.0, true)
-	_orb.draw_arc(centre, CORNER - 1.0, 0.0, TAU, 40, color, 2.0, true)
-	_runner(centre, Color(AMBER, 0.6) if _running else Color(SELF, 0.38))
-	_letter(_orb, centre, "%d%%" % floori(_energy), 11, AMBER if _running else SELF)
+		_orb.draw_arc(centre, CORNER - 5.0, -PI / 2.0, -PI / 2.0 + TAU * _energy / 100.0, 40, color, 3.0, true)
+	_runner(centre, Color(UiTheme.AMBER, 0.55) if _running else Color(SELF, 0.30))
+	_letter(_orb, centre, "%d%%" % floori(_energy), 10, UiTheme.AMBER if _running else SELF)
 
 ## A figure in mid-stride, drawn faint behind the percentage. Points are pixels from the orb's centre.
 func _runner(centre: Vector2, color: Color) -> void:
+	_orb.draw_set_transform(centre * 0.25, 0.0, Vector2(0.75, 0.75))  # shrunk about the centre
 	_orb.draw_circle(centre + Vector2(4.0, -11.0), 3.0, color)
 	for limb: Array in [
 		[Vector2(2.0, -7.0), Vector2(-2.0, 2.0)],  # body
@@ -208,6 +216,7 @@ func _runner(centre: Vector2, color: Color) -> void:
 		for point: Vector2 in limb:
 			points.append(centre + point)
 		_orb.draw_polyline(points, color, 3.0, true)
+	_orb.draw_set_transform(Vector2.ZERO)
 
 func _letter(on: Control, centre: Vector2, text: String, font_size: int, color: Color) -> void:
 	var font := get_theme_default_font()

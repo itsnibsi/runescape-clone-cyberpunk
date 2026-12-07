@@ -327,6 +327,8 @@ func _minimap(world: Node3D, conn: Node) -> Variant:
 	var compass: Rect2 = map.compass_rect()
 	var orb: Rect2 = map.orb_rect()
 	var area: Rect2 = map.map_rect()
+	if compass.size != Vector2(36.0, 36.0) or orb.size != Vector2(36.0, 36.0):
+		return "compass %s and orb %s are not 36 px" % [compass.size, orb.size]
 	if not _in_top_corners(map):
 		return "compass %s and orb %s are not in the corners of %s" % [compass, orb, area]
 	return ""
