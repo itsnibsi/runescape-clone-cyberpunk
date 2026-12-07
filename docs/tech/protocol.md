@@ -11,6 +11,10 @@ connection. `decode` also rejects trailing bytes after a message.
 1. Client sends `ClientMessage::Hello { protocol_version, client_name }`.
 2. Server answers `HelloReply::Accepted` or `HelloReply::VersionMismatch { server_version }` (via `negotiate`),
    followed by `Disconnect { VersionMismatch }` on a mismatch.
+3. Client sends `Login { name }`; the server answers `LoginReply::Accepted` (then `Welcome` arrives through the tick) or
+   `LoginReply::Rejected(reason)` and closes the connection. `Ping` is answered at any point of the handshake. A `WalkTo`
+   or anything else before `Login`, and a `Login` or `Hello` after it, is a protocol error. Login must arrive within the
+   same 5 s window as the hello.
 Nothing else is accepted before an accepted hello: a non-`Hello` first message gets `Disconnect { ProtocolError }` and
 the socket is closed. A valid `Hello` must arrive within 5 s of connecting. After the handshake a second `Hello`, an
 undecodable frame or an oversize length prefix is a protocol error: `Disconnect { ProtocolError }` (best effort), then
@@ -40,5 +44,7 @@ non-empty. `Sync` is per recipient: it carries only movers the recipient sees, p
 `ServerMessage::LoginReply(Accepted | Rejected(InvalidName | AlreadyLoggedIn | DataUnreadable | ServerBusy))` (index 6).
 `EntityState` gained `name`, which is why this is a version bump and not an append. Names follow `shared::names`:
 3-16 characters of ASCII letters, digits, space, underscore and hyphen, at least one letter; `canonical_key` (lowercase,
-no spaces, underscores or hyphens) decides uniqueness. Login handling in the server arrives with the rest of step 5; until
-then the server still ignores `Login` and names entities `Player <id>`.
+no spaces, underscores or hyphens) decides uniqueness. The server validates the name, refuses a character that is already online
+(`AlreadyLoggedIn`), loads it through the persistence actor and refuses an unreadable save (`DataUnreadable`) without
+touching it. A fresh logout followed by an immediate login can briefly see `AlreadyLoggedIn`: the claim is released only
+after the tick thread has handed the final save to persistence, so a client may retry.

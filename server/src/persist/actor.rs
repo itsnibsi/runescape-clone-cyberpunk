@@ -511,6 +511,28 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_load_right_after_recovery_writes_pending_saves_first() {
+        let store = Flaky::new().await;
+        // A long retry interval: only the load itself can push the pending save out in time.
+        let cfg = PersistConfig {
+            retry_interval: Duration::from_secs(30),
+            ..fast()
+        };
+        let (h, p) = Persistence::start_with(store.clone(), cfg);
+        let id = h.load("Bob".into(), at(0)).await.unwrap().id;
+        store.failing.store(true, Ordering::SeqCst);
+        h.try_save(SaveRequest {
+            character_id: id,
+            snapshot: at(88),
+        });
+        assert!(h.flush().await.is_err());
+        store.failing.store(false, Ordering::SeqCst);
+        let again = h.load("Bob".into(), at(0)).await.unwrap();
+        assert_eq!(again.snapshot, at(88));
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
     async fn try_save_never_blocks_even_with_a_full_queue() {
         let store = Flaky::new().await;
         let cfg = PersistConfig { queue: 2, ..fast() };

@@ -7,6 +7,8 @@ const TIMEOUT_MS := 10000
 
 func run(_args: PackedStringArray) -> void:
 	var world: Node3D = load("res://scripts/world_view.gd").new()
+	world.db_path = ":memory:"
+	world.player_name = "World Smoke"
 	add_child(world)
 	var conn: Node = world.conn
 	if not await _until(func() -> bool: return conn.own_id() >= 0 and world.views.has(conn.own_id())):
@@ -37,7 +39,7 @@ func run(_args: PackedStringArray) -> void:
 
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
-	if not peer.connect_to("127.0.0.1", conn.server_port()):
+	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Two"):
 		return _fail("peer could not connect: " + peer.last_error())
 	if not await _until(func() -> bool:
 		peer.poll_events()

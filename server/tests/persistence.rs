@@ -1,0 +1,471 @@
+//! Login and persistence over real sockets and real database files: characters keep their place across logout,
+//! graceful restarts and a killed process, and bad saves or names are handled without harm.
+
+use server::net::{RunningServer, ServerConfig, start_server};
+use server::persist::SqliteStore;
+use server::world::demo::demo_map;
+use shared::coords::TileCoord;
+use shared::protocol::{
+    ClientMessage, FrameBuffer, Hello, LoginRejection, LoginReply, PROTOCOL_VERSION, ServerMessage,
+    decode, encode_frame,
+};
+use std::net::SocketAddr;
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
+use tokio::time::timeout;
+
+const SPAWN: TileCoord = TileCoord::new(32, 32, 0);
+const WAIT: Duration = Duration::from_secs(10);
+
+fn config(db: &Path) -> ServerConfig {
+    ServerConfig {
+        tick_interval: Duration::from_millis(5),
+        db_path: db.to_path_buf(),
+        ..ServerConfig::default()
+    }
+}
+
+async fn start(db: &Path) -> RunningServer {
+    start_server(config(db), demo_map())
+        .await
+        .expect("server starts")
+}
+
+struct Client {
+    stream: TcpStream,
+    fb: FrameBuffer,
+}
+
+impl Client {
+    async fn connect(addr: SocketAddr) -> Client {
+        let stream = TcpStream::connect(addr).await.expect("connect");
+        stream.set_nodelay(true).unwrap();
+        Client {
+            stream,
+            fb: FrameBuffer::new(),
+        }
+    }
+
+    async fn send(&mut self, msg: &ClientMessage) {
+        let _ = self.stream.write_all(&encode_frame(msg).unwrap()).await;
+    }
+
+    async fn recv(&mut self) -> Option<ServerMessage> {
+        timeout(WAIT, async {
+            loop {
+                if let Some(frame) = self.fb.next_frame().expect("valid frame") {
+                    return Some(decode(&frame).expect("valid message"));
+                }
+                let mut buf = [0u8; 1024];
+                match self.stream.read(&mut buf).await {
+                    Ok(0) | Err(_) => return None,
+                    Ok(n) => self.fb.push(&buf[..n]),
+                }
+            }
+        })
+        .await
+        .expect("timed out waiting for the server")
+    }
+
+    async fn expect_closed(&mut self) {
+        while self.recv().await.is_some() {}
+    }
+
+    async fn hello(&mut self) {
+        self.send(&ClientMessage::Hello(Hello {
+            protocol_version: PROTOCOL_VERSION,
+            client_name: "test".into(),
+        }))
+        .await;
+        assert!(matches!(
+            self.recv().await,
+            Some(ServerMessage::HelloReply(_))
+        ));
+    }
+
+    /// Hello, then Login; returns the server's verdict.
+    async fn login(&mut self, name: &str) -> LoginReply {
+        self.hello().await;
+        self.send(&ClientMessage::Login { name: name.into() }).await;
+        match self.recv().await {
+            Some(ServerMessage::LoginReply(r)) => r,
+            other => panic!("expected LoginReply, got {other:?}"),
+        }
+    }
+
+    /// Log in and wait for `Welcome`: `(player_id, position)`.
+    async fn enter(&mut self, name: &str) -> (u32, TileCoord) {
+        assert_eq!(self.login(name).await, LoginReply::Accepted);
+        match self.recv().await {
+            Some(ServerMessage::Welcome {
+                player_id,
+                position,
+                ..
+            }) => (player_id, position),
+            other => panic!("expected Welcome, got {other:?}"),
+        }
+    }
+
+    /// Walk to `(x, 32)` and wait until the server reports the arrival.
+    async fn walk_to(&mut self, id: u32, x: i32, from: i32) {
+        self.send(&ClientMessage::WalkTo {
+            x,
+            y: 32,
+            run: false,
+        })
+        .await;
+        let mut left = (x - from).unsigned_abs() as usize;
+        while left > 0 {
+            match self.recv().await {
+                Some(ServerMessage::Sync { moves, .. }) => {
+                    left -= moves
+                        .iter()
+                        .filter(|m| m.id == id)
+                        .map(|m| m.steps.len())
+                        .sum::<usize>();
+                }
+                Some(ServerMessage::Visibility { .. }) => {}
+                other => panic!("while walking got {other:?}"),
+            }
+        }
+    }
+}
+
+/// Log in, retrying while the previous session of the same character is still being wound down.
+async fn enter_when_free(addr: SocketAddr, name: &str) -> (Client, u32, TileCoord) {
+    let deadline = tokio::time::Instant::now() + WAIT;
+    loop {
+        let mut c = Client::connect(addr).await;
+        match c.login(name).await {
+            LoginReply::Accepted => match c.recv().await {
+                Some(ServerMessage::Welcome {
+                    player_id,
+                    position,
+                    ..
+                }) => return (c, player_id, position),
+                other => panic!("expected Welcome, got {other:?}"),
+            },
+            LoginReply::Rejected(LoginRejection::AlreadyLoggedIn)
+                if tokio::time::Instant::now() < deadline =>
+            {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+            other => panic!("login failed: {other:?}"),
+        }
+    }
+}
+
+fn db_in(dir: &tempfile::TempDir) -> PathBuf {
+    dir.path().join("game.db")
+}
+
+#[tokio::test]
+async fn login_then_welcome_at_spawn_for_a_new_character() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = start(&db_in(&dir)).await;
+    let mut c = Client::connect(server.addr).await;
+    assert_eq!(c.enter("Mara Voss").await, (1, SPAWN));
+    server.stop().await;
+}
+
+#[tokio::test]
+async fn login_before_hello_closes_the_connection() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = start(&db_in(&dir)).await;
+    let mut c = Client::connect(server.addr).await;
+    c.send(&ClientMessage::Login {
+        name: "Bob Smith".into(),
+    })
+    .await;
+    c.expect_closed().await;
+    assert_eq!(server.player_count(), 0);
+    server.stop().await;
+}
+
+#[tokio::test]
+async fn walkto_before_login_closes_the_connection() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = start(&db_in(&dir)).await;
+    let mut c = Client::connect(server.addr).await;
+    c.hello().await;
+    c.send(&ClientMessage::WalkTo {
+        x: 40,
+        y: 32,
+        run: false,
+    })
+    .await;
+    c.expect_closed().await;
+    assert_eq!(server.player_count(), 0);
+    server.stop().await;
+}
+
+#[tokio::test]
+async fn invalid_names_are_rejected_and_the_connection_closes() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = start(&db_in(&dir)).await;
+    let long = "x".repeat(17);
+    let bad = [
+        "",
+        "ab",
+        long.as_str(),
+        "   ",
+        "12345",
+        "bo\u{0301}b",
+        "Bob\n",
+        "a'; DROP",
+        "Ünï",
+        "Bob😀",
+    ];
+    for name in bad {
+        let mut c = Client::connect(server.addr).await;
+        assert_eq!(
+            c.login(name).await,
+            LoginReply::Rejected(LoginRejection::InvalidName),
+            "{name:?}"
+        );
+        c.expect_closed().await;
+    }
+    assert_eq!(server.player_count(), 0);
+    server.stop().await;
+}
+
+#[tokio::test]
+async fn the_same_character_cannot_be_online_twice() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = start(&db_in(&dir)).await;
+    let mut first = Client::connect(server.addr).await;
+    first.enter("Bob Smith").await;
+    for variant in ["Bob Smith", "bob_smith", "BOB-SMITH"] {
+        let mut second = Client::connect(server.addr).await;
+        assert_eq!(
+            second.login(variant).await,
+            LoginReply::Rejected(LoginRejection::AlreadyLoggedIn),
+            "{variant}"
+        );
+        second.expect_closed().await;
+    }
+    assert_eq!(server.player_count(), 1);
+    server.stop().await;
+}
+
+#[tokio::test]
+async fn two_simultaneous_logins_have_exactly_one_winner() {
+    for round in 0..20 {
+        let dir = tempfile::tempdir().unwrap();
+        let server = start(&db_in(&dir)).await;
+        let name = format!("Racer {round}");
+        let addr = server.addr;
+        let attempt = |name: String| async move {
+            let mut c = Client::connect(addr).await;
+            let verdict = c.login(&name).await;
+            (verdict, c)
+        };
+        let ((a, _ca), (b, _cb)) = tokio::join!(attempt(name.clone()), attempt(name));
+        let accepted = [a, b]
+            .iter()
+            .filter(|v| **v == LoginReply::Accepted)
+            .count();
+        assert_eq!(accepted, 1, "round {round}: {a:?} / {b:?}");
+        server.stop().await;
+    }
+}
+
+#[tokio::test]
+async fn position_survives_logout_and_immediate_relogin() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = start(&db_in(&dir)).await;
+    let mut c = Client::connect(server.addr).await;
+    let (id, _) = c.enter("Bob Smith").await;
+    c.walk_to(id, 36, 32).await;
+    drop(c);
+    // Whenever the relogin is accepted, it must see the position the character left at, never a stale one.
+    let (mut c, id, position) = enter_when_free(server.addr, "bob smith").await;
+    assert_eq!(position, TileCoord::new(36, 32, 0));
+    c.walk_to(id, 33, 36).await;
+    drop(c);
+    let (_c, _, position) = enter_when_free(server.addr, "Bob Smith").await;
+    assert_eq!(position, TileCoord::new(33, 32, 0));
+    server.stop().await;
+}
+
+#[tokio::test]
+async fn position_survives_a_graceful_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = db_in(&dir);
+    let server = start(&db).await;
+    let mut c = Client::connect(server.addr).await;
+    let (id, _) = c.enter("Mara Voss").await;
+    c.walk_to(id, 35, 32).await;
+    // Still connected when the server stops: shutdown saves everyone in the world.
+    server.stop().await;
+    drop(c);
+
+    let server = start(&db).await;
+    let mut c = Client::connect(server.addr).await;
+    assert_eq!(c.enter("Mara Voss").await.1, TileCoord::new(35, 32, 0));
+    server.stop().await;
+}
+
+#[tokio::test]
+async fn names_are_visible_to_other_players() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = start(&db_in(&dir)).await;
+    let mut a = Client::connect(server.addr).await;
+    a.enter("Alice").await;
+    let mut b = Client::connect(server.addr).await;
+    b.enter("Bob Smith").await;
+    let seen = loop {
+        match a.recv().await {
+            Some(ServerMessage::Visibility { entered, .. }) if !entered.is_empty() => {
+                break entered;
+            }
+            Some(_) => {}
+            None => panic!("closed"),
+        }
+    };
+    assert_eq!(seen[0].name, "Bob Smith");
+    server.stop().await;
+}
+
+#[tokio::test]
+async fn corrupt_character_row_refuses_login_and_leaves_the_row_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = db_in(&dir);
+    let server = start(&db).await;
+    let mut c = Client::connect(server.addr).await;
+    c.enter("Bob Smith").await;
+    server.stop().await;
+    drop(c);
+
+    let store = SqliteStore::open(&db).await.unwrap();
+    sqlx::query("UPDATE characters SET data = '{this is not json'")
+        .execute(store.pool())
+        .await
+        .unwrap();
+    let before: (String, i64) = sqlx::query_as("SELECT data, updated_at FROM characters")
+        .fetch_one(store.pool())
+        .await
+        .unwrap();
+    store.pool().close().await;
+
+    let server = start(&db).await;
+    for _ in 0..2 {
+        let mut c = Client::connect(server.addr).await;
+        assert_eq!(
+            c.login("Bob Smith").await,
+            LoginReply::Rejected(LoginRejection::DataUnreadable)
+        );
+        c.expect_closed().await;
+    }
+    server.stop().await;
+
+    let store = SqliteStore::open(&db).await.unwrap();
+    let after: (String, i64) = sqlx::query_as("SELECT data, updated_at FROM characters")
+        .fetch_one(store.pool())
+        .await
+        .unwrap();
+    let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM characters")
+        .fetch_one(store.pool())
+        .await
+        .unwrap();
+    assert_eq!(after, before, "the unreadable row was not touched");
+    assert_eq!(count, 1, "no replacement character was created");
+}
+
+#[tokio::test]
+async fn blocked_saved_position_falls_back_to_the_spawn() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = db_in(&dir);
+    let server = start(&db).await;
+    let mut c = Client::connect(server.addr).await;
+    c.enter("Bob Smith").await;
+    server.stop().await;
+    drop(c);
+
+    let store = SqliteStore::open(&db).await.unwrap();
+    // The demo map has a fence on x = 40, y 28..=36.
+    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":40,\"y\":30,\"plane\":0}}'")
+        .execute(store.pool())
+        .await
+        .unwrap();
+    store.pool().close().await;
+
+    let server = start(&db).await;
+    let mut c = Client::connect(server.addr).await;
+    assert_eq!(c.enter("Bob Smith").await.1, SPAWN);
+    server.stop().await;
+}
+
+#[tokio::test]
+async fn unwritable_database_path_fails_startup_clearly() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("missing_dir").join("game.db");
+    let err = start_server(config(&db), demo_map())
+        .await
+        .err()
+        .expect("must not start");
+    assert!(err.to_string().contains("missing_dir"), "{err}");
+}
+
+#[test]
+fn autosave_bounds_loss_when_the_process_is_killed() {
+    use std::io::{BufRead, BufReader};
+    use std::process::{Child, Command, Stdio};
+
+    fn spawn(db: &Path) -> (Child, SocketAddr) {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_server"))
+            .args(["--port", "0", "--autosave-ticks", "3", "--db"])
+            .arg(db)
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .expect("spawn server");
+        let mut line = String::new();
+        BufReader::new(child.stdout.as_mut().unwrap())
+            .read_line(&mut line)
+            .unwrap();
+        let addr = line
+            .trim()
+            .strip_prefix("LISTENING ")
+            .unwrap_or_else(|| panic!("unexpected first line {line:?}"))
+            .parse()
+            .unwrap();
+        (child, addr)
+    }
+
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let db = db_in(&dir);
+
+    let (mut child, addr) = spawn(&db);
+    rt.block_on(async {
+        let mut c = Client::connect(addr).await;
+        let (id, _) = c.enter("Bob Smith").await;
+        c.walk_to(id, 35, 32).await;
+        // A few autosave intervals (3 ticks = 1.8 s each), then the process dies without any chance to save.
+        tokio::time::sleep(Duration::from_millis(4500)).await;
+    });
+    child.kill().expect("kill -9 equivalent");
+    child.wait().unwrap();
+
+    let (mut child, addr) = spawn(&db);
+    let position = rt.block_on(async {
+        let mut c = Client::connect(addr).await;
+        c.enter("Bob Smith").await.1
+    });
+    child.kill().unwrap();
+    child.wait().unwrap();
+    assert_eq!(position, TileCoord::new(35, 32, 0));
+
+    // The database must still open cleanly after the kill.
+    rt.block_on(async {
+        let store = SqliteStore::open(&db).await.unwrap();
+        let (n,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM characters")
+            .fetch_one(store.pool())
+            .await
+            .unwrap();
+        assert_eq!(n, 1);
+    });
+}

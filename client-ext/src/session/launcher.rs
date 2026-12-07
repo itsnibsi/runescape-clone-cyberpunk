@@ -45,9 +45,10 @@ pub struct LocalServer {
 
 impl LocalServer {
     /// Start `path --port 0 --exit-on-stdin-close` and wait up to `timeout` for its `LISTENING` line.
-    pub fn start(path: &Path, timeout: Duration) -> Result<LocalServer, LaunchError> {
+    pub fn start(path: &Path, db: &Path, timeout: Duration) -> Result<LocalServer, LaunchError> {
         let mut cmd = Command::new(path);
-        cmd.args(["--port", "0", "--exit-on-stdin-close"]);
+        cmd.args(["--port", "0", "--exit-on-stdin-close", "--db"])
+            .arg(db);
         Self::start_command(cmd, timeout)
     }
 

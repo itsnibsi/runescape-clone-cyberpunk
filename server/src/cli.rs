@@ -1,21 +1,32 @@
-//! Command line: `server [--port <n>] [--exit-on-stdin-close]`.
+//! Command line: `server [--port <n>] [--db <path>] [--exit-on-stdin-close]`.
+
+use std::path::PathBuf;
+
+/// Database file used when `--db` is not given (relative to the working directory).
+pub const DEFAULT_DB: &str = "rustbloom.db";
 
 /// Parsed command line.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Cli {
     /// 0 asks the OS for a free port.
     pub port: u16,
     /// Shut down when stdin reaches EOF. The client keeps the child's stdin open, so this fires when it dies.
     pub exit_on_stdin_close: bool,
+    /// SQLite file holding accounts and characters; created if missing.
+    pub db: PathBuf,
+    /// Test hook (hidden from the usage text): override the autosave interval, in ticks.
+    pub autosave_ticks: Option<u64>,
 }
 
-pub const USAGE: &str = "usage: server [--port <0-65535>] [--exit-on-stdin-close]";
+pub const USAGE: &str = "usage: server [--port <0-65535>] [--db <path>] [--exit-on-stdin-close]";
 
 /// Parse arguments (without the program name).
 pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String> {
     let mut cli = Cli {
         port: 0,
         exit_on_stdin_close: false,
+        db: PathBuf::from(DEFAULT_DB),
+        autosave_ticks: None,
     };
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
@@ -25,6 +36,21 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String>
                 cli.port = value
                     .parse()
                     .map_err(|_| format!("invalid port {value:?}"))?;
+            }
+            "--db" => {
+                let value = args.next().ok_or("--db needs a value")?;
+                if value.is_empty() {
+                    return Err("--db needs a non-empty path".into());
+                }
+                cli.db = PathBuf::from(value);
+            }
+            "--autosave-ticks" => {
+                let value = args.next().ok_or("--autosave-ticks needs a value")?;
+                cli.autosave_ticks = Some(
+                    value
+                        .parse()
+                        .map_err(|_| format!("invalid tick count {value:?}"))?,
+                );
             }
             "--exit-on-stdin-close" => cli.exit_on_stdin_close = true,
             other => return Err(format!("unknown argument {other:?}")),
@@ -47,9 +73,21 @@ mod tests {
             parse(&[]),
             Ok(Cli {
                 port: 0,
-                exit_on_stdin_close: false
+                exit_on_stdin_close: false,
+                db: PathBuf::from("rustbloom.db"),
+                autosave_ticks: None,
             })
         );
+    }
+
+    #[test]
+    fn reads_the_database_path_and_autosave_override() {
+        let cli = parse(&["--db", "some dir/x.db", "--autosave-ticks", "7"]).unwrap();
+        assert_eq!(cli.db, PathBuf::from("some dir/x.db"));
+        assert_eq!(cli.autosave_ticks, Some(7));
+        assert!(parse(&["--db"]).is_err());
+        assert!(parse(&["--db", ""]).is_err());
+        assert!(parse(&["--autosave-ticks", "x"]).is_err());
     }
 
     #[test]

@@ -8,13 +8,15 @@ func run(args: PackedStringArray) -> void:
 		if a.begins_with("--screenshot="):
 			out_path = a.substr("--screenshot=".length())
 	var world: Node3D = load("res://scripts/world_view.gd").new()
+	world.db_path = ":memory:"
+	world.player_name = "Screenshot"
 	add_child(world)
 	var conn: Node = world.conn
 	while conn.own_id() < 0 or not world.views.has(conn.own_id()):
 		await get_tree().process_frame
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
-	peer.connect_to("127.0.0.1", conn.server_port())
+	peer.connect_to("127.0.0.1", conn.server_port(), "Neighbour")
 	while peer.own_id() < 0:
 		peer.poll_events()
 		await get_tree().process_frame

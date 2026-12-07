@@ -5,9 +5,10 @@ use client_ext::session::{ClientEvent, ConnectOptions, DisconnectCause, Session,
 use server::net::{RunningServer, ServerConfig, start_server};
 use server::world::demo::demo_map;
 use shared::coords::TileCoord;
-use shared::protocol::{DisconnectReason, PROTOCOL_VERSION};
+use shared::protocol::{DisconnectReason, LoginRejection, PROTOCOL_VERSION};
 use std::net::{SocketAddr, TcpListener};
 use std::process::Command;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 use tokio::runtime::Runtime;
 
@@ -61,9 +62,16 @@ struct Client {
 }
 
 impl Client {
+    /// Log in as a fresh, unique character.
     fn connect(addr: SocketAddr) -> Client {
+        static NEXT: AtomicU32 = AtomicU32::new(1);
+        let name = format!("Tester {}", NEXT.fetch_add(1, Ordering::Relaxed));
+        Self::connect_as(addr, &name)
+    }
+
+    fn connect_as(addr: SocketAddr, name: &str) -> Client {
         Client {
-            session: Session::connect(addr, "test").expect("connect"),
+            session: Session::connect(addr, name).expect("connect"),
             log: Vec::new(),
         }
     }
@@ -389,7 +397,12 @@ fn launcher_times_out_when_nothing_is_printed() {
 
 #[test]
 fn launcher_reports_missing_binary() {
-    let err = LocalServer::start(std::path::Path::new("definitely/not/here/server"), WAIT).err();
+    let err = LocalServer::start(
+        std::path::Path::new("definitely/not/here/server"),
+        std::path::Path::new(":memory:"),
+        WAIT,
+    )
+    .err();
     assert!(matches!(err, Some(LaunchError::NotFound(_))), "{err:?}");
 }
 
@@ -406,4 +419,48 @@ fn launcher_reports_child_exiting_early() {
 fn launcher_rejects_a_garbage_address() {
     let err = LocalServer::start_command(fake_command("bad_address"), WAIT).err();
     assert!(matches!(err, Some(LaunchError::BadOutput(_))), "{err:?}");
+}
+
+#[test]
+fn invalid_name_is_rejected_with_a_readable_message() {
+    let server = TestServer::start();
+    let err = Session::connect(server.addr(), "ab").err();
+    assert!(
+        matches!(
+            err,
+            Some(SessionError::LoginRejected(LoginRejection::InvalidName))
+        ),
+        "{err:?}"
+    );
+    let text = err.unwrap().to_string();
+    assert!(text.contains("3-16"), "{text}");
+}
+
+#[test]
+fn a_character_cannot_log_in_twice() {
+    let server = TestServer::start();
+    let mut first = Client::connect_as(server.addr(), "Bob Smith");
+    first.welcomed();
+    let err = Session::connect(server.addr(), "bob_smith").err();
+    assert!(
+        matches!(
+            err,
+            Some(SessionError::LoginRejected(LoginRejection::AlreadyLoggedIn))
+        ),
+        "{err:?}"
+    );
+}
+
+#[test]
+fn other_players_arrive_with_their_names() {
+    let server = TestServer::start();
+    let mut a = Client::connect_as(server.addr(), "Alice");
+    a.welcomed();
+    let mut b = Client::connect_as(server.addr(), "Bob Smith");
+    b.welcomed();
+    a.wait("Bob announced by name", |l| {
+        l.iter().any(|e| {
+            matches!(e, ClientEvent::Entered { entities, .. } if entities.iter().any(|x| x.name == "Bob Smith"))
+        })
+    });
 }

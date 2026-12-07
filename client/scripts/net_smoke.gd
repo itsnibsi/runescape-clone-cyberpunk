@@ -13,7 +13,7 @@ func run(args: PackedStringArray) -> void:
 	if conn == null:
 		return _fail("GameConnection class is not registered")
 	add_child(conn)
-	if not conn.start_local(server_path):
+	if not conn.start_local(server_path, ":memory:", "Smoke Test"):
 		return _fail("start_local failed: " + conn.last_error())
 
 	var welcome := await _wait_for(conn, "welcomed", func(_e): return true)

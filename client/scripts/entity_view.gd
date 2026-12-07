@@ -9,7 +9,7 @@ const HEIGHT := 1.7
 
 var entity_id := 0
 
-func setup(id: int, mine: bool) -> void:
+func setup(id: int, mine: bool, display_name: String = "") -> void:
 	entity_id = id
 	var body := MeshInstance3D.new()
 	var capsule := CapsuleMesh.new()
@@ -31,7 +31,7 @@ func setup(id: int, mine: bool) -> void:
 	nose.material_override = material
 	add_child(nose)
 	var tag := Label3D.new()
-	tag.text = "You" if mine else "Player %d" % id
+	tag.text = "You" if mine else (display_name if not display_name.is_empty() else "Player %d" % id)
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.no_depth_test = true
 	tag.fixed_size = true

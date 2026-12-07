@@ -10,7 +10,7 @@ pub mod launcher;
 use shared::coords::TileCoord;
 use shared::protocol::{
     ClientMessage, DisconnectReason, EntityMove, EntityState, FrameBuffer, Hello, HelloReply,
-    PROTOCOL_VERSION, ServerMessage, decode, encode_frame,
+    LoginRejection, LoginReply, PROTOCOL_VERSION, ServerMessage, decode, encode_frame,
 };
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpStream};
@@ -64,6 +64,22 @@ pub enum SessionError {
     VersionMismatch { server_version: u16 },
     #[error("protocol error during the handshake: {0}")]
     Protocol(String),
+    #[error("{}", describe_rejection(.0))]
+    LoginRejected(LoginRejection),
+}
+
+/// Player-facing text for a refused login.
+pub fn describe_rejection(r: &LoginRejection) -> &'static str {
+    match r {
+        LoginRejection::InvalidName => {
+            "That name is not allowed: use 3-16 letters, digits, spaces, _ or -, with at least one letter."
+        }
+        LoginRejection::AlreadyLoggedIn => "That character is already logged in.",
+        LoginRejection::DataUnreadable => {
+            "This character's save could not be read, so it was left untouched. Please report this."
+        }
+        LoginRejection::ServerBusy => "The server could not log you in right now. Try again.",
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -85,6 +101,46 @@ impl Default for ConnectOptions {
     }
 }
 
+/// What the client calls itself in `Hello` (for server logs).
+const CLIENT_NAME: &str = "rustbloom-client";
+
+/// Read one server message, waiting until `deadline`.
+fn next_message(
+    stream: &mut TcpStream,
+    fb: &mut FrameBuffer,
+    deadline: Instant,
+) -> Result<ServerMessage, SessionError> {
+    let io = |e: std::io::Error| SessionError::Io(e.to_string());
+    loop {
+        if let Some(frame) = fb
+            .next_frame()
+            .map_err(|e| SessionError::Protocol(e.to_string()))?
+        {
+            return decode::<ServerMessage>(&frame)
+                .map_err(|e| SessionError::Protocol(e.to_string()));
+        }
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            return Err(SessionError::Timeout);
+        }
+        stream.set_read_timeout(Some(remaining)).map_err(io)?;
+        let mut buf = [0u8; 1024];
+        match stream.read(&mut buf) {
+            Ok(0) => {
+                return Err(SessionError::Protocol(
+                    "connection closed during the handshake".into(),
+                ));
+            }
+            Ok(n) => fb.push(&buf[..n]),
+            Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {
+                return Err(SessionError::Timeout);
+            }
+            Err(e) if e.kind() == ErrorKind::Interrupted => {}
+            Err(e) => return Err(io(e)),
+        }
+    }
+}
+
 /// A single write may block this long before the connection is considered dead.
 const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 
@@ -94,6 +150,7 @@ pub struct Session {
 }
 
 impl Session {
+    /// Connect and log in as `name` (a character name; created on first use).
     pub fn connect(addr: SocketAddr, name: &str) -> Result<Session, SessionError> {
         Self::connect_with(addr, name, ConnectOptions::default())
     }
@@ -110,41 +167,14 @@ impl Session {
 
         let hello = ClientMessage::Hello(Hello {
             protocol_version: opts.protocol_version,
-            client_name: name.to_owned(),
+            client_name: CLIENT_NAME.to_owned(),
         });
         let frame = encode_frame(&hello).map_err(|e| SessionError::Protocol(e.to_string()))?;
         stream.write_all(&frame).map_err(io)?;
 
         let mut fb = FrameBuffer::new();
         let deadline = Instant::now() + opts.handshake_timeout;
-        let reply = loop {
-            if let Some(frame) = fb
-                .next_frame()
-                .map_err(|e| SessionError::Protocol(e.to_string()))?
-            {
-                break decode::<ServerMessage>(&frame)
-                    .map_err(|e| SessionError::Protocol(e.to_string()))?;
-            }
-            let remaining = deadline.saturating_duration_since(Instant::now());
-            if remaining.is_zero() {
-                return Err(SessionError::Timeout);
-            }
-            stream.set_read_timeout(Some(remaining)).map_err(io)?;
-            let mut buf = [0u8; 1024];
-            match stream.read(&mut buf) {
-                Ok(0) => {
-                    return Err(SessionError::Protocol(
-                        "connection closed during the handshake".into(),
-                    ));
-                }
-                Ok(n) => fb.push(&buf[..n]),
-                Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {
-                    return Err(SessionError::Timeout);
-                }
-                Err(e) if e.kind() == ErrorKind::Interrupted => {}
-                Err(e) => return Err(io(e)),
-            }
-        };
+        let reply = next_message(&mut stream, &mut fb, deadline)?;
         match reply {
             ServerMessage::HelloReply(HelloReply::Accepted { .. }) => {}
             ServerMessage::HelloReply(HelloReply::VersionMismatch { server_version }) => {
@@ -156,6 +186,24 @@ impl Session {
             other => {
                 return Err(SessionError::Protocol(format!(
                     "unexpected first message: {other:?}"
+                )));
+            }
+        }
+
+        // Log in: the server answers `LoginReply`, then `Welcome` arrives through the normal event stream.
+        let login = ClientMessage::Login {
+            name: name.to_owned(),
+        };
+        let frame = encode_frame(&login).map_err(|e| SessionError::Protocol(e.to_string()))?;
+        stream.write_all(&frame).map_err(io)?;
+        match next_message(&mut stream, &mut fb, deadline)? {
+            ServerMessage::LoginReply(LoginReply::Accepted) => {}
+            ServerMessage::LoginReply(LoginReply::Rejected(reason)) => {
+                return Err(SessionError::LoginRejected(reason));
+            }
+            other => {
+                return Err(SessionError::Protocol(format!(
+                    "unexpected message while logging in: {other:?}"
                 )));
             }
         }

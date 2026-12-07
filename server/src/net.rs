@@ -4,17 +4,23 @@
 //! and a reader loop that turns frames into [`NetEvent`]s. Only the tick thread holds the queue's strong sender,
 //! so when it drops a connection (queue full, or a `Leave`) the writer ends and the socket closes.
 
+use crate::online::OnlineSet;
+use crate::persist::snapshot::CharacterSnapshot;
+use crate::persist::{PersistConfig, PersistError, PersistHandle, Persistence, SqliteStore};
 use crate::tick::{NetEvent, TickBudget, TickHandle, TickRunner};
-use crate::world::player::ConnId;
+use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::{World, WorldConfig};
 use serde::de::DeserializeOwned;
 use shared::collision::CollisionMap;
+use shared::coords::TileCoord;
+use shared::names::{canonical_key, validate_name};
 use shared::protocol::{
-    ClientMessage, CodecError, DisconnectReason, FrameBuffer, HelloReply, ServerMessage, decode,
-    encode_frame, negotiate,
+    ClientMessage, CodecError, DisconnectReason, FrameBuffer, HelloReply, LoginRejection,
+    LoginReply, ServerMessage, decode, encode_frame, negotiate,
 };
 use std::io;
 use std::net::SocketAddr;
+use std::path::PathBuf;
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::TcpListener;
@@ -32,6 +38,8 @@ pub struct NetConfig {
     pub write_timeout: Duration,
     /// Per-connection outbound queue length; a full queue drops the connection.
     pub outbound_capacity: usize,
+    /// How long the persistence actor may take to load a character during login.
+    pub load_timeout: Duration,
 }
 
 impl Default for NetConfig {
@@ -40,6 +48,7 @@ impl Default for NetConfig {
             handshake_timeout: Duration::from_secs(5),
             write_timeout: Duration::from_secs(10),
             outbound_capacity: 64,
+            load_timeout: Duration::from_secs(10),
         }
     }
 }
@@ -51,6 +60,9 @@ pub struct ServerConfig {
     pub budget: TickBudget,
     pub net: NetConfig,
     pub world: WorldConfig,
+    /// SQLite database file (created if missing). `:memory:` gives a private throwaway database.
+    pub db_path: PathBuf,
+    pub persist: PersistConfig,
 }
 
 impl Default for ServerConfig {
@@ -61,8 +73,19 @@ impl Default for ServerConfig {
             budget: TickBudget::default(),
             net: NetConfig::default(),
             world: WorldConfig::default(),
+            // Throwaway by default so tests never touch the working directory; `main` passes the real path.
+            db_path: PathBuf::from(":memory:"),
+            persist: PersistConfig::default(),
         }
     }
+}
+
+/// What a connection task needs to log a player in.
+#[derive(Clone)]
+pub struct LoginContext {
+    pub persist: PersistHandle,
+    pub online: OnlineSet,
+    pub spawn: TileCoord,
 }
 
 /// A listener plus a tick thread.
@@ -70,6 +93,7 @@ pub struct RunningServer {
     pub addr: SocketAddr,
     handle: TickHandle,
     shutdown: watch::Sender<bool>,
+    persistence: Persistence,
 }
 
 impl RunningServer {
@@ -86,24 +110,49 @@ impl RunningServer {
     pub async fn stop(self) {
         let _ = self.shutdown.send(true);
         let handle = self.handle;
+        // The tick thread queues a final save for everyone still online, then the actor writes them all.
         let _ = tokio::task::spawn_blocking(move || handle.shutdown()).await;
+        self.persistence.shutdown().await;
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
 }
 
 /// Bind `127.0.0.1:<port>`, start the tick thread and the accept loop.
 pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Result<RunningServer> {
+    // Open the database first: a bad path should fail startup before anything listens.
+    let store = SqliteStore::open(&cfg.db_path)
+        .await
+        .map_err(io::Error::other)?;
+    let (persist, persistence) = Persistence::start_with(store, cfg.persist);
     let listener = TcpListener::bind(("127.0.0.1", cfg.port)).await?;
     let addr = listener.local_addr()?;
     let (events_tx, events_rx) = mpsc::channel(EVENT_QUEUE);
+    let login = LoginContext {
+        persist: persist.clone(),
+        online: OnlineSet::default(),
+        spawn: cfg.world.spawn,
+    };
     let world = World::new(cfg.world, collision);
-    let handle = TickRunner::spawn(world, events_rx, cfg.tick_interval, cfg.budget);
+    let handle = TickRunner::spawn(
+        world,
+        events_rx,
+        cfg.tick_interval,
+        cfg.budget,
+        Some(persist),
+    );
     let (shutdown, shutdown_rx) = watch::channel(false);
-    tokio::spawn(accept_loop(listener, events_tx, shutdown_rx, cfg.net));
+    tokio::spawn(accept_loop(
+        listener,
+        events_tx,
+        shutdown_rx,
+        cfg.net,
+        login,
+    ));
     Ok(RunningServer {
         addr,
         handle,
         shutdown,
+        persistence,
     })
 }
 
@@ -112,6 +161,7 @@ async fn accept_loop(
     events: mpsc::Sender<NetEvent>,
     mut shutdown: watch::Receiver<bool>,
     cfg: NetConfig,
+    login: LoginContext,
 ) {
     let mut next_conn = 1u64;
     loop {
@@ -123,7 +173,13 @@ async fn accept_loop(
                     let conn = ConnId(next_conn);
                     next_conn += 1;
                     tracing::debug!(?conn, %peer, "connection accepted");
-                    tokio::spawn(handle_connection(stream, conn, events.clone(), cfg));
+                    tokio::spawn(handle_connection(
+                        stream,
+                        conn,
+                        events.clone(),
+                        cfg,
+                        login.clone(),
+                    ));
                 }
                 Err(e) => {
                     tracing::warn!(error = %e, "accept failed");
@@ -175,6 +231,57 @@ async fn refuse<W: AsyncWrite + Unpin>(wr: &mut W, reason: DisconnectReason, cfg
     let _ = wr.shutdown().await;
 }
 
+/// Read until the client's `Login`, answering pings on the way. `Ok(None)` on a clean end of stream.
+async fn wait_for_login<R: AsyncRead + Unpin, W: AsyncWrite + Unpin>(
+    rd: &mut R,
+    wr: &mut W,
+    fb: &mut FrameBuffer,
+    cfg: &NetConfig,
+) -> io::Result<Option<String>> {
+    loop {
+        match read_message::<_, ClientMessage>(rd, fb).await? {
+            Some(ClientMessage::Login { name }) => return Ok(Some(name)),
+            Some(ClientMessage::Ping { nonce }) => {
+                write_message(wr, &ServerMessage::Pong { nonce }, cfg.write_timeout).await?;
+            }
+            Some(_) => return Err(io::ErrorKind::InvalidData.into()),
+            None => return Ok(None),
+        }
+    }
+}
+
+/// Validate the name, claim it online and load the character. The claim is returned with the character and must
+/// be kept until the player has left the world.
+async fn log_in(
+    raw_name: &str,
+    login: &LoginContext,
+    cfg: &NetConfig,
+) -> Result<(crate::online::OnlineClaim, crate::persist::LoadedCharacter), LoginRejection> {
+    let name = validate_name(raw_name).map_err(|_| LoginRejection::InvalidName)?;
+    let claim = login
+        .online
+        .claim(&canonical_key(&name))
+        .ok_or(LoginRejection::AlreadyLoggedIn)?;
+    let spawn = CharacterSnapshot {
+        position: login.spawn,
+    };
+    match timeout(cfg.load_timeout, login.persist.load(name.clone(), spawn)).await {
+        Ok(Ok(loaded)) => Ok((claim, loaded)),
+        Ok(Err(PersistError::Unreadable(reason))) => {
+            tracing::error!(%name, %reason, "refusing login: saved character is unreadable");
+            Err(LoginRejection::DataUnreadable)
+        }
+        Ok(Err(e)) => {
+            tracing::error!(%name, error = %e, "login failed");
+            Err(LoginRejection::ServerBusy)
+        }
+        Err(_) => {
+            tracing::error!(%name, "login timed out waiting for the database");
+            Err(LoginRejection::ServerBusy)
+        }
+    }
+}
+
 enum End {
     /// Peer closed cleanly.
     Eof,
@@ -192,6 +299,7 @@ pub async fn handle_connection<S>(
     conn: ConnId,
     events: mpsc::Sender<NetEvent>,
     cfg: NetConfig,
+    login: LoginContext,
 ) where
     S: AsyncRead + AsyncWrite + Send + 'static,
 {
@@ -229,11 +337,52 @@ pub async fn handle_connection<S>(
         return;
     }
 
+    // Login: pings are answered, `Login` ends the phase, anything else is a protocol error.
+    let name = match timeout(
+        cfg.handshake_timeout,
+        wait_for_login(&mut rd, &mut wr, &mut fb, &cfg),
+    )
+    .await
+    {
+        Ok(Ok(Some(name))) => name,
+        Ok(Ok(None)) | Err(_) => return,
+        Ok(Err(_)) => {
+            refuse(&mut wr, DisconnectReason::ProtocolError, &cfg).await;
+            return;
+        }
+    };
+    let (claim, loaded) = match log_in(&name, &login, &cfg).await {
+        Ok(ok) => ok,
+        Err(rejection) => {
+            let reply = ServerMessage::LoginReply(LoginReply::Rejected(rejection));
+            let _ = write_message(&mut wr, &reply, cfg.write_timeout).await;
+            let _ = wr.shutdown().await;
+            return;
+        }
+    };
+    let accepted = ServerMessage::LoginReply(LoginReply::Accepted);
+    if write_message(&mut wr, &accepted, cfg.write_timeout)
+        .await
+        .is_err()
+    {
+        return;
+    }
+    let profile = PlayerProfile {
+        character_id: loaded.id,
+        name: loaded.name,
+        position: loaded.snapshot.position,
+    };
+
     let (tx, mut rx) = mpsc::channel::<ServerMessage>(cfg.outbound_capacity);
     // The reader answers pings through a weak handle so that only the tick thread keeps the queue alive.
     let weak = tx.downgrade();
     if events
-        .send(NetEvent::Connected { conn, outbound: tx })
+        .send(NetEvent::Connected {
+            conn,
+            outbound: tx,
+            profile,
+            claim: Some(claim),
+        })
         .await
         .is_err()
     {
@@ -260,7 +409,9 @@ pub async fn handle_connection<S>(
                         let _ = tx.try_send(ServerMessage::Pong { nonce });
                     }
                 }
-                Ok(Some(ClientMessage::Hello(_))) | Err(_) => break End::Protocol,
+                Ok(Some(ClientMessage::Hello(_) | ClientMessage::Login { .. })) | Err(_) => {
+                    break End::Protocol;
+                }
                 Ok(Some(msg)) => {
                     if events.send(NetEvent::Message { conn, msg }).await.is_err() {
                         break End::ServerGone;
@@ -301,11 +452,36 @@ mod tests {
 
     const WAIT: Duration = Duration::from_secs(5);
 
-    fn stack(cfg_world: WorldConfig) -> (mpsc::Sender<NetEvent>, TickHandle) {
+    struct Stack {
+        events: mpsc::Sender<NetEvent>,
+        handle: TickHandle,
+        login: LoginContext,
+    }
+
+    async fn stack(cfg_world: WorldConfig) -> Stack {
         let (tx, rx) = mpsc::channel(EVENT_QUEUE);
+        let store = SqliteStore::open(std::path::Path::new(":memory:"))
+            .await
+            .unwrap();
+        let (persist, _persistence) = Persistence::start(store);
+        let login = LoginContext {
+            persist: persist.clone(),
+            online: OnlineSet::default(),
+            spawn: cfg_world.spawn,
+        };
         let world = World::new(cfg_world, open_map());
-        let handle = TickRunner::spawn(world, rx, Duration::from_millis(5), TickBudget::default());
-        (tx, handle)
+        let handle = TickRunner::spawn(
+            world,
+            rx,
+            Duration::from_millis(5),
+            TickBudget::default(),
+            Some(persist),
+        );
+        Stack {
+            events: tx,
+            handle,
+            login,
+        }
     }
 
     /// Client end of an in-memory pipe whose server end runs `handle_connection`.
@@ -315,9 +491,15 @@ mod tests {
     }
 
     impl Pipe {
-        fn open(buffer: usize, conn: u64, events: &mpsc::Sender<NetEvent>, cfg: NetConfig) -> Pipe {
+        fn open(buffer: usize, conn: u64, stack: &Stack, cfg: NetConfig) -> Pipe {
             let (client, server) = duplex(buffer);
-            tokio::spawn(handle_connection(server, ConnId(conn), events.clone(), cfg));
+            tokio::spawn(handle_connection(
+                server,
+                ConnId(conn),
+                stack.events.clone(),
+                cfg,
+                stack.login.clone(),
+            ));
             Pipe {
                 stream: client,
                 fb: FrameBuffer::new(),
@@ -337,6 +519,10 @@ mod tests {
                 client_name: "pipe".into(),
             }))
             .await;
+        }
+
+        async fn login(&mut self, name: &str) {
+            self.send(&ClientMessage::Login { name: name.into() }).await;
         }
 
         async fn recv(&mut self) -> Option<ServerMessage> {
@@ -370,30 +556,40 @@ mod tests {
 
     #[tokio::test]
     async fn slow_reader_is_dropped_while_others_keep_ticking() {
-        let (events, handle) = stack(WorldConfig::default());
+        let stack = stack(WorldConfig::default()).await;
         let small_queue = NetConfig {
             outbound_capacity: 2,
             ..NetConfig::default()
         };
         // A: a 64-byte pipe it never reads from, so its writer blocks and its queue fills.
-        let mut slow = Pipe::open(64, 1, &events, small_queue);
+        let mut slow = Pipe::open(64, 1, &stack, small_queue);
         slow.hello().await;
         assert!(matches!(
             slow.recv().await,
             Some(ServerMessage::HelloReply(_))
         ));
+        slow.login("Slowpoke").await;
+        assert_eq!(
+            slow.recv().await,
+            Some(ServerMessage::LoginReply(LoginReply::Accepted))
+        );
         // B: a roomy pipe that is read promptly.
-        let mut fast = Pipe::open(1 << 16, 2, &events, NetConfig::default());
+        let mut fast = Pipe::open(1 << 16, 2, &stack, NetConfig::default());
         fast.hello().await;
         assert!(matches!(
             fast.recv().await,
             Some(ServerMessage::HelloReply(_))
         ));
+        fast.login("Speedy").await;
+        assert_eq!(
+            fast.recv().await,
+            Some(ServerMessage::LoginReply(LoginReply::Accepted))
+        );
         assert!(matches!(
             fast.recv().await,
             Some(ServerMessage::Welcome { .. })
         ));
-        eventually("both joined", || handle.player_count() == 2).await;
+        eventually("both joined", || stack.handle.player_count() == 2).await;
         // Only now does A start walking, so its pipe cannot fill (and A be dropped) before B has joined.
         slow.send(&ClientMessage::WalkTo {
             x: 100,
@@ -408,7 +604,7 @@ mod tests {
         })
         .await;
 
-        eventually("slow player dropped", || handle.player_count() == 1).await;
+        eventually("slow player dropped", || stack.handle.player_count() == 1).await;
         // B still gets all 30 steps of its walk, one per tick.
         let mut steps = 0;
         while steps < 30 {
@@ -426,34 +622,36 @@ mod tests {
         }
         // Reading the slow end now drains what was buffered and then sees the socket closed.
         while slow.recv().await.is_some() {}
-        handle.shutdown();
+        stack.handle.shutdown();
     }
 
     #[tokio::test]
     async fn stalled_write_times_out_and_removes_player() {
-        let (events, handle) = stack(WorldConfig::default());
+        let stack = stack(WorldConfig::default()).await;
         let cfg = NetConfig {
             write_timeout: Duration::from_millis(100),
             ..NetConfig::default()
         };
-        // The 8-byte pipe holds the 7-byte HelloReply, then blocks the 10-byte Welcome for good.
-        let mut pipe = Pipe::open(8, 1, &events, cfg);
+        // The 13-byte pipe holds the 7-byte HelloReply and the 6-byte LoginReply, then blocks the Welcome for good.
+        let mut pipe = Pipe::open(13, 1, &stack, cfg);
         pipe.hello().await;
-        eventually("player joined", || handle.player_count() == 1).await;
+        pipe.login("Stalled").await;
+        eventually("player joined", || stack.handle.player_count() == 1).await;
         eventually("player removed after the write timed out", || {
-            handle.player_count() == 0
+            stack.handle.player_count() == 0
         })
         .await;
-        handle.shutdown();
+        stack.handle.shutdown();
     }
 
     #[tokio::test]
     async fn dropping_the_tick_thread_closes_connections() {
-        let (events, handle) = stack(WorldConfig::default());
-        let mut pipe = Pipe::open(1 << 16, 1, &events, NetConfig::default());
+        let stack = stack(WorldConfig::default()).await;
+        let mut pipe = Pipe::open(1 << 16, 1, &stack, NetConfig::default());
         pipe.hello().await;
-        eventually("player joined", || handle.player_count() == 1).await;
-        handle.shutdown();
+        pipe.login("Doomed").await;
+        eventually("player joined", || stack.handle.player_count() == 1).await;
+        stack.handle.shutdown();
         let mut last = None;
         while let Some(m) = pipe.recv().await {
             last = Some(m);

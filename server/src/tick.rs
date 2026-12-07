@@ -4,6 +4,8 @@
 //! outbound queue the runner fills with `try_send`. The runner never awaits, so a slow socket cannot delay a tick.
 //! The wall clock is used here for pacing and diagnostics only; the world never sees it.
 
+use crate::online::OnlineClaim;
+use crate::persist::PersistHandle;
 use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::{Outbound, World, WorldInput};
 use shared::protocol::{ClientMessage, ServerMessage};
@@ -24,6 +26,10 @@ pub enum NetEvent {
     Connected {
         conn: ConnId,
         outbound: mpsc::Sender<ServerMessage>,
+        /// The logged-in character (loaded by the connection task before this event is sent).
+        profile: PlayerProfile,
+        /// Keeps the character marked online until its last save has been handed to persistence.
+        claim: Option<OnlineClaim>,
     },
     Message {
         conn: ConnId,
@@ -191,6 +197,7 @@ impl TickRunner {
         events: mpsc::Receiver<NetEvent>,
         interval: Duration,
         budget: TickBudget,
+        persist: Option<PersistHandle>,
     ) -> TickHandle {
         let (stop, stop_rx) = std_mpsc::channel();
         let ticks = Arc::new(AtomicU64::new(0));
@@ -205,6 +212,9 @@ impl TickRunner {
             players: players.clone(),
             conns: HashMap::new(),
             dropped: Vec::new(),
+            persist,
+            claims: HashMap::new(),
+            leaving: Vec::new(),
         };
         let thread = std::thread::Builder::new()
             .name("tick".into())
@@ -231,6 +241,10 @@ struct LoopState {
     conns: HashMap<ConnId, mpsc::Sender<ServerMessage>>,
     /// Connections we dropped (full or closed queue); the world is told on the next tick.
     dropped: Vec<ConnId>,
+    persist: Option<PersistHandle>,
+    /// Online claims, released once the tick that processed the connection's `Leave` has queued its save.
+    claims: HashMap<ConnId, OnlineClaim>,
+    leaving: Vec<ConnId>,
 }
 
 impl LoopState {
@@ -255,6 +269,16 @@ impl LoopState {
                 reason: shared::protocol::DisconnectReason::ServerShutdown,
             });
         }
+        // Everyone still in the world is saved where they stand; the persistence actor flushes on its own shutdown.
+        self.submit_saves(self.world.saves_for_all());
+    }
+
+    fn submit_saves(&self, saves: Vec<crate::persist::SaveRequest>) {
+        if let Some(persist) = &self.persist {
+            for save in saves {
+                persist.try_save(save);
+            }
+        }
     }
 
     fn run_one_tick(&mut self) {
@@ -262,6 +286,12 @@ impl LoopState {
         let inputs = self.drain_events();
         let drained = Instant::now();
         let outbound = self.world.tick(inputs);
+        let saves = self.world.drain_saves();
+        self.submit_saves(saves);
+        // Their final saves are queued now, so a relogin can be allowed.
+        for conn in self.leaving.drain(..) {
+            self.claims.remove(&conn);
+        }
         let ticked = Instant::now();
         self.route(outbound);
         let done = Instant::now();
@@ -285,18 +315,27 @@ impl LoopState {
 
     /// Stage 1 input: network events become this tick's input queue, in arrival order.
     fn drain_events(&mut self) -> Vec<WorldInput> {
-        let mut inputs: Vec<WorldInput> = self.dropped.drain(..).map(WorldInput::Leave).collect();
+        let mut inputs: Vec<WorldInput> = Vec::new();
+        for conn in self.dropped.drain(..) {
+            self.leaving.push(conn);
+            inputs.push(WorldInput::Leave(conn));
+        }
         for _ in 0..MAX_EVENTS_PER_TICK {
             let Ok(event) = self.events.try_recv() else {
                 break;
             };
             match event {
-                NetEvent::Connected { conn, outbound } => {
+                NetEvent::Connected {
+                    conn,
+                    outbound,
+                    profile,
+                    claim,
+                } => {
                     self.conns.insert(conn, outbound);
-                    inputs.push(WorldInput::Join(
-                        conn,
-                        PlayerProfile::guest(conn, self.world.spawn()),
-                    ));
+                    if let Some(claim) = claim {
+                        self.claims.insert(conn, claim);
+                    }
+                    inputs.push(WorldInput::Join(conn, profile));
                 }
                 NetEvent::Message { conn, msg } => {
                     if self.conns.contains_key(&conn) {
@@ -305,6 +344,7 @@ impl LoopState {
                 }
                 NetEvent::Disconnected { conn } => {
                     if self.conns.remove(&conn).is_some() {
+                        self.leaving.push(conn);
                         inputs.push(WorldInput::Leave(conn));
                     }
                 }
@@ -334,6 +374,7 @@ mod tests {
     use super::*;
     use crate::world::WorldConfig;
     use crate::world::demo::open_map;
+    use shared::coords::TileCoord;
     use std::io;
     use std::sync::Mutex;
     use tracing_subscriber::fmt::MakeWriter;
@@ -465,7 +506,7 @@ mod tests {
     fn rig() -> Rig {
         let (events, rx) = mpsc::channel(256);
         let world = World::new(WorldConfig::default(), open_map());
-        let handle = TickRunner::spawn(world, rx, MS(5), TickBudget::default());
+        let handle = TickRunner::spawn(world, rx, MS(5), TickBudget::default(), None);
         Rig { events, handle }
     }
 
@@ -484,7 +525,12 @@ mod tests {
         let (tx, rx) = mpsc::channel(capacity);
         let conn = ConnId(id);
         rig.events
-            .blocking_send(NetEvent::Connected { conn, outbound: tx })
+            .blocking_send(NetEvent::Connected {
+                conn,
+                outbound: tx,
+                profile: PlayerProfile::guest(conn, TileCoord::new(32, 32, 0)),
+                claim: None,
+            })
             .unwrap();
         (conn, rx)
     }

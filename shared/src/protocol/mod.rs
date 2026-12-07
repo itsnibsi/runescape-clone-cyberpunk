@@ -76,7 +76,7 @@ pub enum LoginReply {
     Rejected(LoginRejection),
 }
 
-/// Why a login was refused. The connection stays open after a rejection so the client can try another name.
+/// Why a login was refused. The server closes the connection after a rejection; the client reconnects to retry.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LoginRejection {
     /// The name breaks `shared::names` rules.

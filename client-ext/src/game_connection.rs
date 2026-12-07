@@ -53,20 +53,22 @@ impl INode for GameConnection {
 
 #[godot_api]
 impl GameConnection {
-    /// Start the server binary at `server_path` as a child process and connect to it. Returns `false` and sets
-    /// `last_error()` on failure.
+    /// Start the server binary at `server_path` as a child process (using the SQLite file `db_path`, created if
+    /// missing), connect to it and log in as `name`. Returns `false` and sets `last_error()` on failure; a refused
+    /// login leaves no server process behind.
     #[func]
-    fn start_local(&mut self, server_path: GString) -> bool {
+    fn start_local(&mut self, server_path: GString, db_path: GString, name: GString) -> bool {
         if self.session.is_some() || self.server.is_some() {
             godot_warn!("GameConnection.start_local: already started");
             return false;
         }
         let path = server_path.to_string();
-        match LocalServer::start(Path::new(&path), SERVER_START_TIMEOUT) {
+        let db = db_path.to_string();
+        match LocalServer::start(Path::new(&path), Path::new(&db), SERVER_START_TIMEOUT) {
             Ok(server) => {
                 let addr = server.addr();
                 self.server = Some(server);
-                if self.open_session(addr) {
+                if self.open_session(addr, &name.to_string()) {
                     true
                 } else {
                     self.server = None; // stops the child we just started
@@ -80,9 +82,9 @@ impl GameConnection {
         }
     }
 
-    /// Connect to an already running server.
+    /// Connect to an already running server and log in as `name`.
     #[func]
-    fn connect_to(&mut self, host: GString, port: i64) -> bool {
+    fn connect_to(&mut self, host: GString, port: i64, name: GString) -> bool {
         if self.session.is_some() {
             godot_warn!("GameConnection.connect_to: already connected");
             return false;
@@ -96,7 +98,7 @@ impl GameConnection {
             .to_socket_addrs()
             .map(|mut a| a.next())
         {
-            Ok(Some(addr)) => self.open_session(addr),
+            Ok(Some(addr)) => self.open_session(addr, &name.to_string()),
             Ok(None) => {
                 self.last_error = format!("no address for {host}");
                 false
@@ -124,7 +126,7 @@ impl GameConnection {
     }
 
     /// Everything that happened since the last call, in order, as dictionaries with a `type` key:
-    /// `welcomed` (`player_id`, `tick`, `x`, `y`, `plane`), `entered` (`id`, `x`, `y`), `left` (`id`),
+    /// `welcomed` (`player_id`, `tick`, `x`, `y`, `plane`), `entered` (`id`, `x`, `y`, `name`), `left` (`id`),
     /// `moved` (`id`, `x`, `y` = the tile it ends on this tick, `steps`, `run`) and `disconnected` (`reason`).
     /// Never blocks.
     #[func]
@@ -159,6 +161,7 @@ impl GameConnection {
                             "id" => e.id as i64,
                             "x" => e.position.x as i64,
                             "y" => e.position.y as i64,
+                            "name" => e.name.as_str(),
                         });
                     }
                 }
@@ -249,8 +252,8 @@ impl GameConnection {
 }
 
 impl GameConnection {
-    fn open_session(&mut self, addr: SocketAddr) -> bool {
-        match Session::connect(addr, "godot-client") {
+    fn open_session(&mut self, addr: SocketAddr, name: &str) -> bool {
+        match Session::connect(addr, name) {
             Ok(session) => {
                 self.session = Some(session);
                 self.addr = Some(addr);

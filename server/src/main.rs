@@ -1,5 +1,6 @@
 use server::cli::{USAGE, parse_args};
 use server::net::{ServerConfig, start_server};
+use server::world::WorldConfig;
 use server::world::demo::demo_map;
 use shared::{branding::DISPLAY_NAME, constants::TICK_MS};
 use tracing_subscriber::EnvFilter;
@@ -22,8 +23,15 @@ async fn main() {
         .init();
     tracing::info!("{DISPLAY_NAME} server starting (tick = {TICK_MS} ms)");
 
+    let mut world = WorldConfig::default();
+    if let Some(n) = cli.autosave_ticks {
+        world.autosave_ticks = n;
+    }
+    tracing::info!(db = %cli.db.display(), "using database");
     let cfg = ServerConfig {
         port: cli.port,
+        db_path: cli.db.clone(),
+        world,
         ..ServerConfig::default()
     };
     let server = match start_server(cfg, demo_map()).await {

@@ -461,7 +461,7 @@ _One line per system: what it does, where it lives, design doc._
 - Godot net and world smoke tests (CI too; build first with `cargo build -p client-ext -p server`; the server path is relative to `client/`): `... --headless --path client -- --quit-after-net-smoke --server=../target/debug/server.exe` prints `NET_OK:...`, and `-- --quit-after-world-smoke --server=...` prints `WORLD_OK`. Both fail within 60 s instead of hanging.
 - Play the dev view: `cargo build -p server -p client-ext`, then open `client/` in Godot and press F5 (left click walks, `R` toggles run, middle-drag or arrows orbit, scroll zooms). The server path defaults to `target/debug/server[.exe]`; override with `-- --server=<path>`. A second instance joins its own server, so for two players in one world run `server` yourself and use `GameConnection.connect_to`.
 - Dev screenshot (windowed, opens a window briefly): `... --path client --resolution 1280x720 -- --screenshot=<file.png> --server=../target/debug/server.exe`
-- Run server: `cargo run -p server -- --port 0 [--exit-on-stdin-close]` (the flag shuts the server down when stdin closes, which is how a client-spawned child dies with its parent; prints `LISTENING 127.0.0.1:<port>` on stdout; `RUST_LOG=debug` shows per-tick timing on stderr)
+- Run server: `cargo run -p server -- --port 0 [--db <path>] [--exit-on-stdin-close]` (the flag shuts the server down when stdin closes, which is how a client-spawned child dies with its parent; prints `LISTENING 127.0.0.1:<port>` on stdout; `--db` is the SQLite file, default `rustbloom.db` in the working directory, `:memory:` for a throwaway one; `RUST_LOG=debug` shows per-tick timing on stderr)
 - content-check, map export, icon render: not implemented yet.
 
 ## 14. Open questions for the user

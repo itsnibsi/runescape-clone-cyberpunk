@@ -4,10 +4,11 @@ use server::net::{RunningServer, ServerConfig, start_server};
 use server::world::demo::demo_map;
 use shared::coords::TileCoord;
 use shared::protocol::{
-    ClientMessage, DisconnectReason, FrameBuffer, Hello, HelloReply, PROTOCOL_VERSION,
+    ClientMessage, DisconnectReason, FrameBuffer, Hello, HelloReply, LoginReply, PROTOCOL_VERSION,
     ServerMessage, decode, encode_frame,
 };
 use std::net::SocketAddr;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
@@ -86,13 +87,25 @@ impl Client {
         .await;
     }
 
-    /// Handshake, then wait for `Welcome`; returns `(player_id, position)`.
+    /// Handshake and log in as a fresh, unique character; returns `(player_id, position)`.
     async fn join(&mut self) -> (u32, TileCoord) {
+        static NEXT: AtomicU32 = AtomicU32::new(1);
+        let name = format!("Tester {}", NEXT.fetch_add(1, Ordering::Relaxed));
+        self.join_as(&name).await
+    }
+
+    /// Handshake, log in as `name`, then wait for `Welcome`; returns `(player_id, position)`.
+    async fn join_as(&mut self, name: &str) -> (u32, TileCoord) {
         self.hello(PROTOCOL_VERSION).await;
         assert!(matches!(
             self.recv().await,
             Some(ServerMessage::HelloReply(HelloReply::Accepted { .. }))
         ));
+        self.send(&ClientMessage::Login { name: name.into() }).await;
+        assert_eq!(
+            self.recv().await,
+            Some(ServerMessage::LoginReply(LoginReply::Accepted))
+        );
         match self
             .recv()
             .await
@@ -252,6 +265,7 @@ async fn ping_pong_works_without_a_tick() {
     let mut c = Client::connect(server.addr).await;
     c.hello(PROTOCOL_VERSION).await;
     assert!(matches!(c.recv().await, Some(ServerMessage::HelloReply(_))));
+    // Pings are answered during the login phase too, with no tick involved.
     c.send(&ClientMessage::Ping { nonce: 5 }).await;
     assert_eq!(c.recv().await, Some(ServerMessage::Pong { nonce: 5 }));
     server.stop().await;
@@ -396,7 +410,7 @@ fn binary_prints_listening_line_and_accepts_connections() {
     use std::process::{Command, Stdio};
 
     let mut child = Command::new(env!("CARGO_BIN_EXE_server"))
-        .args(["--port", "0"])
+        .args(["--port", "0", "--db", ":memory:"])
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
@@ -463,7 +477,7 @@ fn wait_exit(
 #[test]
 fn server_exits_when_stdin_closes() {
     let mut child = spawn_server(
-        &["--port", "0", "--exit-on-stdin-close"],
+        &["--port", "0", "--db", ":memory:", "--exit-on-stdin-close"],
         std::process::Stdio::piped(),
     );
     assert!(
@@ -480,7 +494,10 @@ fn server_exits_when_stdin_closes() {
 
 #[test]
 fn server_ignores_closed_stdin_without_the_flag() {
-    let mut child = spawn_server(&["--port", "0"], std::process::Stdio::null());
+    let mut child = spawn_server(
+        &["--port", "0", "--db", ":memory:"],
+        std::process::Stdio::null(),
+    );
     let exited = wait_exit(&mut child, Duration::from_secs(1));
     let _ = child.kill();
     let _ = child.wait();

@@ -20,6 +20,11 @@ const STATUS_INTERVAL := 0.1
 
 const RUST := Color(0.78, 0.42, 0.16)
 
+## Who to log in as, and which database file the local server uses. Set before adding the node to the tree; the
+## defaults come from `--name=` / `--db=` and then from the user data directory.
+var player_name := ""
+var db_path := ""
+
 var conn: Node
 var rig: Node3D
 var run_enabled := false
@@ -43,7 +48,7 @@ func _ready() -> void:
 	add_child(rig)
 	conn = ClassDB.instantiate("GameConnection")
 	add_child(conn)
-	if not conn.start_local(_server_path()):
+	if not conn.start_local(_server_path(), _db_path(), _player_name()):
 		_show_banner(conn.last_error())
 
 # ---- input ----
@@ -96,17 +101,17 @@ func _handle_event(event: Dictionary) -> void:
 			_add_view(event.player_id, true)
 			rig.snap_to(views[event.player_id].position)
 		"entered":
-			_add_view(event.id, false)
+			_add_view(event.id, false, event.name)
 		"left":
 			_remove_view(event.id)
 		"disconnected":
 			_show_banner("Disconnected: %s" % event.reason)
 
-func _add_view(id: int, mine: bool) -> void:
+func _add_view(id: int, mine: bool, display_name: String = "") -> void:
 	if views.has(id):
 		return
 	var view: Node3D = EntityView.new()
-	view.setup(id, mine)
+	view.setup(id, mine, display_name)
 	add_child(view)
 	view.snap(conn.entity_position(id))
 	views[id] = view
@@ -144,6 +149,26 @@ func _update_status(own: int) -> void:
 		state, conn.tick(), where, maxi(views.size() - 1, 0), "run" if run_enabled else "walk"]
 
 # ---- scene construction ----
+
+func _cmdline_value(prefix: String) -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with(prefix):
+			return arg.substr(prefix.length())
+	return ""
+
+func _player_name() -> String:
+	if not player_name.is_empty():
+		return player_name
+	var from_cmdline := _cmdline_value("--name=")
+	return from_cmdline if not from_cmdline.is_empty() else "Player"
+
+func _db_path() -> String:
+	if not db_path.is_empty():
+		return db_path
+	var from_cmdline := _cmdline_value("--db=")
+	if not from_cmdline.is_empty():
+		return from_cmdline
+	return OS.get_user_data_dir().path_join("rustbloom.db")
 
 func _server_path() -> String:
 	for arg in OS.get_cmdline_user_args():
