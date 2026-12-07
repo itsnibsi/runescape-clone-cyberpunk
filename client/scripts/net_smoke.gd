@@ -2,10 +2,12 @@ extends Node
 ## Headless end-to-end check, run with `-- --quit-after-net-smoke --server=<path to the server binary>`.
 ## Starts the local server, joins, walks 3 tiles east, waits for the interpolated position to arrive and prints
 ## `NET_OK:<player_id>:<x>:<y>`. Then it stops everything, starts a new server on the same database file, logs in
-## as the same character and checks it stands where it stopped: `PERSIST_OK:<x>:<y>`. Any problem prints `NET_FAIL:<reason>` and exits with code 1.
+## as the same character and checks it stands where it stopped and gets back the interface layout it set:
+## `PERSIST_OK:<x>:<y>`. Any problem prints `NET_FAIL:<reason>` and exits with code 1.
 
 const WorldView := preload("res://scripts/world_view.gd")
 const TIMEOUT_S := 10.0
+const LAYOUT := '{"v":1}'
 
 func run(args: PackedStringArray) -> void:
 	var server_path := _arg_value(args, "--server=")
@@ -23,6 +25,7 @@ func run(args: PackedStringArray) -> void:
 	var welcome := await _wait_for(conn, "welcomed", func(_e): return true)
 	if welcome.is_empty():
 		return _fail("no welcome within %ss" % TIMEOUT_S)
+	conn.set_layout(LAYOUT)
 	var target := Vector2i(welcome.x + 3, welcome.y)
 	conn.walk_to(target.x, target.y, false)
 
@@ -38,9 +41,14 @@ func run(args: PackedStringArray) -> void:
 	add_child(again)
 	if not again.start_local(server_path, WorldView.content_path(), db, "smoke  test"):  # different spelling, same character
 		return _fail("restart failed: " + again.last_error())
-	var back := await _wait_for(again, "welcomed", func(_e): return true)
+	# The layout follows the welcome, often in the same poll, so both are collected together.
+	var seen := {}
+	await _wait_until_events(again, seen, ["welcomed", "layout"])
+	var back: Dictionary = seen.get("welcomed", {})
 	if back.is_empty():
 		return _fail("no welcome after the restart")
+	if seen.get("layout", {}).get("text", "") != LAYOUT:
+		return _fail("layout: expected %s, got %s" % [LAYOUT, seen.get("layout", {})])
 	if Vector2i(back.x, back.y) != target:
 		return _fail("expected to resume at %s, welcomed at (%d, %d)" % [target, back.x, back.y])
 	print("PERSIST_OK:%d:%d" % [back.x, back.y])
@@ -70,6 +78,14 @@ func _wait_for(conn: Node, type: String, pred: Callable) -> Dictionary:
 				return e
 		await get_tree().process_frame
 	return {}
+
+## Poll until an event of every type in `types` has arrived, keeping each in `seen`, or until the timeout.
+func _wait_until_events(conn: Node, seen: Dictionary, types: Array) -> void:
+	var deadline := Time.get_ticks_msec() + int(TIMEOUT_S * 1000)
+	while Time.get_ticks_msec() < deadline and not types.all(func(t): return seen.has(t)):
+		for e in conn.poll_events():
+			seen[e.type] = e
+		await get_tree().process_frame
 
 func _wait_until(conn: Node, cond: Callable) -> bool:
 	var deadline := Time.get_ticks_msec() + int(TIMEOUT_S * 1000)

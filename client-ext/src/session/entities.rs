@@ -200,6 +200,7 @@ impl EntityTable {
             }
             ClientEvent::Message { .. }
             | ClientEvent::RunEnergy(_)
+            | ClientEvent::Layout(_)
             | ClientEvent::Disconnected(_) => {}
         }
     }

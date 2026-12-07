@@ -45,6 +45,8 @@ pub enum ClientEvent {
     },
     /// Our own run energy, 0 to `shared::constants::RUN_ENERGY_MAX`.
     RunEnergy(u16),
+    /// Our saved interface layout, as we once sent it.
+    Layout(String),
     /// The connection ended. Always the last event, and sent exactly once.
     Disconnected(DisconnectCause),
 }
@@ -253,6 +255,13 @@ impl Session {
         self.send(&ClientMessage::SetRun { run });
     }
 
+    /// Keep this interface layout with the character.
+    pub fn set_layout(&mut self, layout: &str) {
+        self.send(&ClientMessage::SetLayout {
+            layout: layout.to_string(),
+        });
+    }
+
     /// Ask to walk up to an NPC and use its `option`th option.
     pub fn interact_npc(&mut self, entity: u32, option: u8, run: bool) {
         self.send(&ClientMessage::InteractNpc {
@@ -324,14 +333,14 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             vec![ClientEvent::Message { text, speaker }]
         }
         ServerMessage::RunEnergy { energy } => vec![ClientEvent::RunEnergy(energy)],
+        ServerMessage::Layout { layout } => vec![ClientEvent::Layout(layout)],
         ServerMessage::Disconnect { reason: r } => {
             *reason = Some(r);
             Vec::new()
         }
         ServerMessage::HelloReply(_)
         | ServerMessage::Pong { .. }
-        | ServerMessage::LoginReply(_)
-        | ServerMessage::Layout { .. } => Vec::new(),
+        | ServerMessage::LoginReply(_) => Vec::new(),
     }
 }
 

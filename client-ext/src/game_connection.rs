@@ -157,6 +157,14 @@ impl GameConnection {
         }
     }
 
+    /// Keep this interface layout with the character.
+    #[func]
+    fn set_layout(&mut self, layout: GString) {
+        if let Some(session) = self.ready() {
+            session.set_layout(&layout.to_string());
+        }
+    }
+
     /// Ask to walk up to NPC `entity` and use its `option`th option.
     #[func]
     fn interact_npc(&mut self, entity: i64, option: i64, run: bool) {
@@ -189,7 +197,7 @@ impl GameConnection {
     /// Everything that happened since the last call, in order, as dictionaries with a `type` key:
     /// `welcomed` (`player_id`, `tick`, `x`, `y`, `plane`), `entered` (`id`, `x`, `y`, `name`), `left` (`id`),
     /// `moved` (`id`, `x`, `y` = the tile it ends on this tick, `steps`, `run`), `message` (`text`, `speaker` or -1),
-    /// `run_energy` (`percent`) and `disconnected` (`reason`). An `entered` entity has `kind` "player" (with `name`)
+    /// `run_energy` (`percent`), `layout` (`text`, our saved interface layout) and `disconnected` (`reason`). An `entered` entity has `kind` "player" (with `name`)
     /// or "npc" (with `npc`, its content id).
     /// Never blocks.
     #[func]
@@ -246,6 +254,9 @@ impl GameConnection {
                         "type" => "run_energy",
                         "percent" => f64::from(energy) * 100.0 / f64::from(RUN_ENERGY_MAX),
                     });
+                }
+                ClientEvent::Layout(layout) => {
+                    out.push(&vdict! { "type" => "layout", "text" => layout.as_str() });
                 }
                 ClientEvent::Left { ids, .. } => {
                     for id in ids {
