@@ -3,6 +3,9 @@
 //! No sockets, no tokio, no wall clock. The network layer turns messages into [`WorldInput`]s, calls
 //! [`World::tick`] once per 600 ms and routes the returned [`Outbound`] messages.
 
+mod chat;
+#[cfg(test)]
+mod chat_tests;
 pub mod demo;
 #[cfg(test)]
 mod energy_tests;
@@ -87,6 +90,8 @@ pub struct World {
     next_player: u32,
     pathfinds_last_tick: u32,
     saves: Vec<SaveRequest>,
+    /// Accepted this tick, not yet delivered.
+    said: Vec<chat::Said>,
 }
 
 impl World {
@@ -112,6 +117,7 @@ impl World {
             objects: scene.objects,
             pathfinds_last_tick: 0,
             saves: Vec::new(),
+            said: Vec::new(),
         }
     }
 
@@ -131,6 +137,7 @@ impl World {
         moves.extend(self.stage_npcs());
         self.stage_autosave();
         self.stage_views(moves, &mut out);
+        self.stage_chat(&mut out);
         out
     }
 
@@ -168,6 +175,8 @@ impl World {
                         {
                             player.layout = layout;
                         }
+                    } else if let ClientMessage::Say { text } = msg {
+                        self.say(id, &text, out);
                     } else if let ClientMessage::SetRun { run } = msg {
                         // An order still waiting from earlier in this tick would overwrite the switch.
                         if let Some(order) = orders.get_mut(&id) {
@@ -225,6 +234,7 @@ impl World {
                 ran: false,
                 half_paid: false,
                 rested: 0,
+                chat_ready: 0,
             },
         );
         self.by_conn.insert(conn, id);
@@ -473,6 +483,7 @@ impl World {
             h.u64(u64::from(p.ran));
             h.u64(u64::from(p.half_paid));
             h.u64(p.rested);
+            h.u64(p.chat_ready);
             match p.pending {
                 None => h.u64(0),
                 Some(action) => {

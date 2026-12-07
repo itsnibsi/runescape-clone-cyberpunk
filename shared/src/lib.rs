@@ -1,4 +1,5 @@
 pub mod branding;
+pub mod chat;
 pub mod collision;
 pub mod constants;
 pub mod content;

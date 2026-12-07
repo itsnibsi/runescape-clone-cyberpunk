@@ -157,6 +157,20 @@ impl GameConnection {
         }
     }
 
+    /// Say something to those nearby.
+    #[func]
+    fn say(&mut self, text: GString) {
+        if let Some(session) = self.ready() {
+            session.say(&text.to_string());
+        }
+    }
+
+    /// The longest chat message the server accepts, in characters.
+    #[func]
+    fn max_chat_chars() -> i64 {
+        shared::chat::MAX_CHAT_CHARS as i64
+    }
+
     /// Keep this interface layout with the character.
     #[func]
     fn set_layout(&mut self, layout: GString) {
@@ -197,6 +211,7 @@ impl GameConnection {
     /// Everything that happened since the last call, in order, as dictionaries with a `type` key:
     /// `welcomed` (`player_id`, `tick`, `x`, `y`, `plane`), `entered` (`id`, `x`, `y`, `name`), `left` (`id`),
     /// `moved` (`id`, `x`, `y` = the tile it ends on this tick, `steps`, `run`), `message` (`text`, `speaker` or -1),
+    /// `chat` (`speaker`, `name`, `text`),
     /// `run_energy` (`percent`), `layout` (`text`, our saved interface layout) and `disconnected` (`reason`). An `entered` entity has `kind` "player" (with `name`)
     /// or "npc" (with `npc`, its content id).
     /// Never blocks.
@@ -247,6 +262,18 @@ impl GameConnection {
                         "type" => "message",
                         "text" => text.as_str(),
                         "speaker" => speaker.map_or(-1, i64::from),
+                    });
+                }
+                ClientEvent::Chat {
+                    speaker,
+                    name,
+                    text,
+                } => {
+                    out.push(&vdict! {
+                        "type" => "chat",
+                        "speaker" => i64::from(speaker),
+                        "name" => name.as_str(),
+                        "text" => text.as_str(),
                     });
                 }
                 ClientEvent::RunEnergy(energy) => {

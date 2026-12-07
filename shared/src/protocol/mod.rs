@@ -15,7 +15,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 9;
+pub const PROTOCOL_VERSION: u16 = 10;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -57,6 +57,10 @@ pub enum ClientMessage {
     /// `constants::MAX_LAYOUT_BYTES` is ignored.
     SetLayout {
         layout: String,
+    },
+    /// Intent: say something to those nearby. See `chat` for what is accepted.
+    Say {
+        text: String,
     },
 }
 
@@ -102,6 +106,12 @@ pub enum ServerMessage {
     /// The recipient's saved interface layout, after `Welcome`. Not sent when there is none.
     Layout {
         layout: String,
+    },
+    /// What a player said, sent to them and to everyone who can see them.
+    Chat {
+        speaker: u32,
+        name: String,
+        text: String,
     },
 }
 

@@ -165,6 +165,24 @@ fn connect_receives_welcome() {
 }
 
 #[test]
+fn what_one_client_says_both_receive_with_the_name() {
+    let server = TestServer::start();
+    let mut a = Client::connect_as(server.addr(), "Talker");
+    let a_id = a.welcomed();
+    let mut b = Client::connect_as(server.addr(), "Listener");
+    let b_id = b.welcomed();
+    a.wait("seeing each other", |l| entered_ids(l).contains(&b_id));
+    a.session.say("anyone selling scrap?");
+    let wanted = ClientEvent::Chat {
+        speaker: a_id,
+        name: "Talker".into(),
+        text: "anyone selling scrap?".into(),
+    };
+    a.wait("own line", |l| l.contains(&wanted));
+    b.wait("their line", |l| l.contains(&wanted));
+}
+
+#[test]
 fn walk_to_produces_moved_events_ending_at_the_target() {
     let server = TestServer::start();
     let mut c = Client::connect(server.addr());

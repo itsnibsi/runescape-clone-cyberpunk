@@ -320,6 +320,30 @@ mod tests {
         );
     }
 
+    /// Protocol 10 appends `ClientMessage::Say` (index 8) and `ServerMessage::Chat` (index 10).
+    #[test]
+    fn golden_bytes_chat() {
+        let say = ClientMessage::Say { text: "Hi".into() };
+        assert_eq!(encode(&say).unwrap(), [8, 2, b'H', b'i']);
+        let heard = ServerMessage::Chat {
+            speaker: 1,
+            name: "Bo".into(),
+            text: "Hi".into(),
+        };
+        assert_eq!(
+            encode(&heard).unwrap(),
+            [10, 1, 2, b'B', b'o', 2, b'H', b'i']
+        );
+        assert_eq!(
+            decode::<ClientMessage>(&encode(&say).unwrap()).unwrap(),
+            say
+        );
+        assert_eq!(
+            decode::<ServerMessage>(&encode(&heard).unwrap()).unwrap(),
+            heard
+        );
+    }
+
     #[test]
     fn sync_with_no_moves_round_trips() {
         let m = ServerMessage::Sync {

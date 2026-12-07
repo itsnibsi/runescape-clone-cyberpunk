@@ -43,6 +43,12 @@ pub enum ClientEvent {
         text: String,
         speaker: Option<u32>,
     },
+    /// What a player said (us included).
+    Chat {
+        speaker: u32,
+        name: String,
+        text: String,
+    },
     /// Our own run energy, 0 to `shared::constants::RUN_ENERGY_MAX`.
     RunEnergy(u16),
     /// Our saved interface layout, as we once sent it.
@@ -255,6 +261,13 @@ impl Session {
         self.send(&ClientMessage::SetRun { run });
     }
 
+    /// Say something to those nearby.
+    pub fn say(&mut self, text: &str) {
+        self.send(&ClientMessage::Say {
+            text: text.to_string(),
+        });
+    }
+
     /// Keep this interface layout with the character.
     pub fn set_layout(&mut self, layout: &str) {
         self.send(&ClientMessage::SetLayout {
@@ -332,6 +345,15 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         ServerMessage::GameMessage { text, speaker } => {
             vec![ClientEvent::Message { text, speaker }]
         }
+        ServerMessage::Chat {
+            speaker,
+            name,
+            text,
+        } => vec![ClientEvent::Chat {
+            speaker,
+            name,
+            text,
+        }],
         ServerMessage::RunEnergy { energy } => vec![ClientEvent::RunEnergy(energy)],
         ServerMessage::Layout { layout } => vec![ClientEvent::Layout(layout)],
         ServerMessage::Disconnect { reason: r } => {

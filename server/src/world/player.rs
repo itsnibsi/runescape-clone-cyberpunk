@@ -68,4 +68,6 @@ pub struct Player {
     pub half_paid: bool,
     /// Ticks rested towards the next beat of returned energy.
     pub rested: u64,
+    /// The first tick on which this player may speak again.
+    pub chat_ready: u64,
 }
