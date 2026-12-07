@@ -16,8 +16,19 @@ func run(_args: PackedStringArray) -> void:
 	var bare: Variant = _theme()
 	if not (bare is String and bare.is_empty()):
 		return _fail(str(bare))
+	var blank: Variant = _icons()
+	if not (blank is String and blank.is_empty()):
+		return _fail(str(blank))
 	print("UI_OK")
 	get_tree().quit(0)
+
+## A drawn icon must stay loaded after the call that drew it, or it comes out as a white square.
+func _icons() -> Variant:
+	var icons: Script = load("res://scripts/ui/item_icons.gd")
+	var first: int = icons.of("item.bin_lid").get_instance_id()
+	if not is_instance_id_valid(first):
+		return "an icon was freed as soon as nothing drawing it held on"
+	return ""
 
 func _frame(tabs: Array, corner: int, x: float, y: float, w: float, h: float) -> Dictionary:
 	return {"tabs": tabs, "active": tabs[0], "corner": corner, "x": x, "y": y, "w": w, "h": h}
