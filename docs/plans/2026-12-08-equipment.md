@@ -1,6 +1,6 @@
 # Equipment (M1 step 10, part 2 of 4)
 
-Status: **approved 2026-12-08, built**; awaiting the verdict in play.
+Status: **approved 2026-12-08, built**; accepted in play.
 
 ## Intent
 Let the player put things on, see them on the character and have others see them. Combat, implants and the shop build on

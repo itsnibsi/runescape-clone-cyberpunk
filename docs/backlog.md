@@ -45,4 +45,6 @@
   the run toggle, a chat line, later equipping and banking. The server's answer must always be able to correct it.
 - Gear made or generated to fit our character models, body and leg clothing first (asked for by the user; step 10 only
   hangs rigid pieces on bones).
+- Rethink how window tabs look and work: the user finds the tabbing a bit off (said after equipment added a third tab
+  beside Inventory and Skills, with Gear and Implants tabs inside it).
 - Real cursor pictures, changing with what a click would do (CLAUDE.md pillar 5); the code-drawn badges were removed.
