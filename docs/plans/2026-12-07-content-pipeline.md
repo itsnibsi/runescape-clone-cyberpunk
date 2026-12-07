@@ -1,6 +1,6 @@
 # Content pipeline Implementation Plan (M1 step 6)
 
-Status: **approved 2026-12-07** (starter text accepted; var values wait for their first writer)
+Status: **done 2026-12-07** (starter text accepted; var values wait for their first writer)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax.
@@ -125,3 +125,12 @@ a client/server content version check (step 8, when the client first reads it).
 1. **Starter text and names:** is this the tone you want?
 2. **Var values:** this step only declares vars. Saving and syncing them waits for the first thing that writes one
    (`::var` or scripting). OK?
+
+## Outcome
+- Done, with these differences: `load_defs` reads definitions alone and `Content::load` adds the verified lock; the lock also
+  records a version and a `next` counter per kind; `--write` refuses while a locked key is missing; `--init` was added to
+  create the lock; the client checks the content folder before starting its server; `.gitattributes` needed no change.
+- Reviewed by the author only (no separate reviewer).
+- Left for later: key lookup in `Defs::contains` is a linear scan (fine at this size); a `.TOML` file (capitals) is ignored
+  silently; reusing a renamed key's old name for a new thing in the same edit cannot be told apart from editing it, so rename
+  first, then add.
