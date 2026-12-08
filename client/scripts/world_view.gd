@@ -575,11 +575,14 @@ func _update_hover() -> void:
 
 ## Over the menu, a window or the `Esc` screen, or off the game window, nothing in the world is under the pointer.
 func pointer_in_world(point: Vector2) -> bool:
-	return not (menu.visible or settings.visible or windows.covers(point) or _over_panel(point)) \
+	return not (menu.visible or settings.visible or windows.covers(point) or _over_panel(point) or _over_dialogue(point)) \
 		and get_viewport().get_visible_rect().has_point(point)
 
 func _over_panel(point: Vector2) -> bool:
 	return _panel() != null and _panel().get_global_rect().has_point(point)
+
+func _over_dialogue(point: Vector2) -> bool:
+	return dialogue.visible and dialogue.get_global_rect().has_point(point)
 
 ## Highlight and tooltip for a screen position (null for none).
 func hover_at(pos: Variant) -> void:
@@ -604,7 +607,7 @@ func hover_at(pos: Variant) -> void:
 			else:
 				var offered: Array = [] if menu.visible else bank.entries_at(pos)
 				words = [] if offered.is_empty() else Interaction.parts(offered[0])
-		elif _panel() == null:
+		elif _panel() == null and not _over_dialogue(pos):
 			words = _inventory_words(pos) + _equipment_words(pos)
 	tooltip.show_words(words, Vector2.ZERO if pos == null else pos, note, scrip)
 

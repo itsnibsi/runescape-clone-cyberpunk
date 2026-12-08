@@ -252,6 +252,11 @@ fn bad_arguments_end_the_script() {
     failure("options()");
     failure("options('1', '2', '3', '4', '5', '6')");
     failure("say(5 + nil)");
+    // More than a screenful would not fit in a network frame for long.
+    failure("say(string.rep('a', 501))");
+    failure("message(string.rep('a', 501))");
+    failure("options(string.rep('a', 501))");
+    assert_eq!(first("say(string.rep('a', 500))"), say(&"a".repeat(500)));
 }
 
 #[test]

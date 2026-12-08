@@ -40,6 +40,7 @@ end)
 - 100,000 interrupts (roughly loop turns and calls) between one request and the next.
 - 100 requests before the script must wait for the player.
 - 32 MiB for all scripts together.
+- 500 characters in one line, message or choice.
 - Past any of these, or on an error, that conversation ends and the server logs why. Everything else carries on.
 
 ## Checking

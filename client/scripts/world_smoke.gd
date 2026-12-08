@@ -245,6 +245,8 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	_key(world, KEY_1)
 	if not await _until(func() -> bool: return world.dialogue.line() == "Crates. Paid for. Not collected."):
 		return "the first choice brought '%s'" % world.dialogue.line()
+	if world.pointer_in_world(world.dialogue.get_global_rect().get_center()):
+		return "the world is still under the pointer over the dialogue"
 	_key(world, KEY_ESCAPE)
 	if world.dialogue.visible or world.settings.visible:
 		return "Esc should close the dialogue and nothing else"

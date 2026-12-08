@@ -1,6 +1,6 @@
 //! Turning what a script yielded into a [`Request`], refusing anything malformed.
 
-use super::{Keys, MAX_OPTIONS, Request, Var};
+use super::{Keys, MAX_OPTIONS, MAX_TEXT, Request, Var};
 use mlua::{MultiValue, Table, Value};
 use shared::inventory::MAX_STACK;
 
@@ -11,6 +11,15 @@ fn text(value: Option<Value>) -> Result<String, String> {
         Some(Value::Number(n)) => Ok(n.to_string()),
         other => Err(format!("expected text, got {}", kind(other.as_ref()))),
     }
+}
+
+/// Text that is shown to a player.
+fn shown(value: Option<Value>) -> Result<String, String> {
+    let text = text(value)?;
+    if text.chars().count() > MAX_TEXT {
+        return Err(format!("more than {MAX_TEXT} characters of text"));
+    }
+    Ok(text)
 }
 
 fn kind(value: Option<&Value>) -> &'static str {
@@ -72,10 +81,10 @@ impl Keys {
         let mut values = values.into_iter();
         let name = text(values.next())?;
         Ok(match name.as_str() {
-            "say" => Request::Say(text(values.next())?),
-            "message" => Request::Message(text(values.next())?),
+            "say" => Request::Say(shown(values.next())?),
+            "message" => Request::Message(shown(values.next())?),
             "options" => {
-                let options: Result<Vec<String>, String> = values.map(|v| text(Some(v))).collect();
+                let options: Result<Vec<String>, String> = values.map(|v| shown(Some(v))).collect();
                 let options = options?;
                 if !(1..=MAX_OPTIONS).contains(&options.len()) {
                     return Err(format!("options takes 1 to {MAX_OPTIONS} choices"));

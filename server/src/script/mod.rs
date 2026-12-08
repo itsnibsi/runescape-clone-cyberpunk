@@ -25,6 +25,8 @@ pub const BUDGET: u64 = 100_000;
 /// For the whole VM.
 pub const MEMORY_LIMIT: usize = 32 * 1024 * 1024;
 pub const MAX_OPTIONS: usize = 5;
+/// Characters in one line, message or choice.
+pub const MAX_TEXT: usize = 500;
 
 /// Globals that reach outside the game or would make two runs differ.
 const REMOVED: [&str; 9] = [
