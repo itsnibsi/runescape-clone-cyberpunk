@@ -13,7 +13,7 @@ river or canal, and the edge of a forest. Definition of done:
 - [ ] Point-and-click movement with pathfinding, walk and run, camera controls, minimap.
       _Done (step 7e): minimap with click to walk, compass and run orb. The other orbs come with their systems._
 - [ ] Right-click menus, examine, cursor and hover feedback, the 600 ms beat with immediate response and smooth interpolation.
-      _Done (step 8): right-click menus, examine, hover highlight and cursors, tick interpolation._
+      _Done (step 8): right-click menus, examine, hover highlight, tick interpolation. Custom cursors are still to come (`docs/backlog.md`)._
 - [ ] RS3-style movable, lockable windows: inventory, equipment (gear + implant tabs), skills, quest
       journal, ability book, 1 ability bar, chat/game messages, minimap and orbs, with saved layout.
       _Done so far (step 9, part 1): the window manager and saved layout, with minimap, messages and empty inventory and skills panels. The steel look is on (part 2), and public chat (part 3). The other windows come with their systems._

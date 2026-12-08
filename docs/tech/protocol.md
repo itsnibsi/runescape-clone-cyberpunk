@@ -79,7 +79,8 @@ Client adds `Buy { slot, item, amount }` (22), `Sell { slot, item, amount }` and
 ## Versioning rules
 - postcard encodes enum variants by **index**, so every message enum is **append-only**: new variants go last;
   never reorder, remove or change a field's type.
-- Anything that cannot follow that rule bumps `PROTOCOL_VERSION`. Clients with another version are refused.
+- Bump `PROTOCOL_VERSION` with every change, appends included, so an out-of-date peer is refused at the handshake.
+- Anything that cannot follow the append-only rule bumps it too. Clients with another version are refused.
 - `golden_bytes` in `codec.rs` pins the encoding; if it fails, either undo the accidental change or bump the
   version and update the bytes deliberately.
 

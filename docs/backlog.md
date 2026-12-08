@@ -52,6 +52,10 @@
 - Real cursor pictures, changing with what a click would do (CLAUDE.md pillar 5); the code-drawn badges were removed.
 - Bank: tabs (left out of the first version on the user's call), search, placeholders, noted items, gear presets.
 
+## Client scripting to come
+The user wants it eventually: interface behaviour in Luau, with an API like the server's and the same typed tooling.
+Panels are GDScript until then.
+
 ## Server scripting to come
 The aim (the user's, 2026-12-08): most game content scriptable eventually, with the basic, core systems built in
 (movement, the tick, item transactions, XP maths, persistence, the protocol). Candidates, each taken up when content

@@ -35,6 +35,7 @@ now and Postgres-ready. Windows, Linux, macOS. Detail: `docs/tech/system-map.md`
 
 - **The server is authoritative.** The client renders and sends intents; the server validates everything. Single-player
   is the same server run as a child process: no separate offline path.
+- **Input feels immediate.** The client may show a result early; the server's answer always wins and can correct it.
 - **Ticks.** A fixed 100 ms tick, in a fixed order, single-threaded and deterministic. Gameplay time is whole ticks;
   content states beats (6 ticks).
 - **Seeded RNG**, so tests and replays reproduce.
@@ -75,7 +76,8 @@ The Exchange, multiplayer, crews, Construction, Netrunning and other regions com
   unless asked.
 - No subagents unless the user asks.
 - Small Conventional Commits (`feat(server): …`). Never commit secrets, local databases or build output.
-- Update the docs (and this brief, if affected) in the same commit as the change.
+- Update the docs (and this brief, if affected) in the same commit as the change. While working on a system, correct
+  what its docs get wrong, and tick milestone boxes only once the user is satisfied in play.
 - Lore, naming, tone and feel are the user's call: propose options with a recommendation, then wait. Technical decisions
   are yours: record why in `docs/tech/decisions/NNNN-<title>.md` and tell the user in one line.
 - Verify before claiming: run the build, tests and `content-check`; for Godot, run headless or the relevant scene.

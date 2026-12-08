@@ -8,6 +8,7 @@ paths:
 Read `docs/design/interface.md` first.
 
 - GDScript is thin presentation glue. Gameplay state comes from server messages; the client sends intents.
+- Answer input at once where it is safe to; the server's reply must always be able to correct what was shown.
 - Spacing and type come from the scale in `client/scripts/ui/ui_theme.gd` (`PAD`, `GAP`, `TIGHT`, `FONT`, the `Title`,
   `Note` and `Card` variations). Add to it there rather than writing a number in a panel.
 - Quiet worn steel: thin frames, dark see-through faces, muted amber only for selected, hovered or edited. No stickers,

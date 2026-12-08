@@ -58,7 +58,7 @@ the chosen versions in `docs/tech/versions.md`.
   tunable). Build it now, even for single player.
 
 ### Client rules
-- The client is a **renderer and an input device**. It predicts nothing that matters, except cosmetic things
-  (a walk animation starts immediately; the destination is marked).
+- The client is a **renderer and an input device**. It should feel responsive despite the tick: it may show a result
+  early (a walk animation, the destination mark, an item dragged to another slot), and the server's answer always wins.
 - Movement **interpolates** between tick positions so it looks smooth while staying tick-true.
 - All gameplay-relevant state comes from server messages.

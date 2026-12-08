@@ -14,7 +14,7 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
 - Each item has its own options (`actions` in content), and the first is what a left click does: **Wear** or **Equip**
   for gear. With none of its own, a left click is Use.
 - **Use**: the slot is lit and the next click picks another carried item, or a person, usable object or
-  ground item. Nothing can be used on anything yet. Any other click ends the selection; `Esc` ends it and does its
+  ground item. Nothing can be used on anything yet (check: `skills.md` says an ingredient used on its station opens the make window; untested in play). Any other click ends the selection; `Esc` ends it and does its
   usual job.
 - Right click: the item's own options, then Use, Drop, Examine.
 - Carried weight makes running cost more: at 63 kg it would cost double, a full load of scrap about 40% more.
