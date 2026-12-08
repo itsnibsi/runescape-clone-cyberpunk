@@ -60,6 +60,7 @@ impl TestWorld {
             inventory: Vec::new(),
             worn: Vec::new(),
             bank: Vec::new(),
+            vars: Vec::new(),
         };
         self.queued.push(WorldInput::Join(conn, profile));
         conn
@@ -108,6 +109,15 @@ impl TestWorld {
         let conn = self.join();
         if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
             profile.run_energy = run_energy;
+        }
+        conn
+    }
+
+    /// Queue a join of a character saved with these `(var, value)` pairs.
+    pub fn join_with_vars(&mut self, vars: &[(u32, i32)]) -> ConnId {
+        let conn = self.join();
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            profile.vars = vars.to_vec();
         }
         conn
     }

@@ -1,0 +1,7 @@
+# Mara's errand: 0 not asked, 1 asked for the plank, 2 plank handed over and the question open, 3 done.
+[var.mara_errand]
+type = "int"
+
+# What you told Mara the number was: 41 or 42.
+[var.mara_told]
+type = "int"

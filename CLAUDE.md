@@ -403,7 +403,7 @@ river or canal, and the edge of a forest. Definition of done:
 - [ ] Ground items, XP drops, level-up messages.
       _Done so far (step 10, parts 1-2): inventory, ground items and equipment. XP and level-ups come with skills._
 - [ ] Persistence to SQLite: logging out and back in restores everything.
-      _Done so far: position and run energy (save on leave, every minute, on shutdown; survives restart and kill). The interface layout, inventory and equipment too. Skills and vars join as they are built._
+      _Done so far: position and run energy (save on leave, every minute, on shutdown; survives restart and kill). The interface layout, inventory, equipment and vars too. Skills join as they are built._
 - [ ] Dev tools (below). Builds on Windows, Linux and macOS.
 
 **The Exchange, multiplayer, crews, Construction, Netrunning and the other regions are after the slice.**

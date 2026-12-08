@@ -5,6 +5,7 @@ version = 1
 item = 15
 npc = 9
 object = 34
+var = 3
 shop = 2
 
 [item]
@@ -67,6 +68,10 @@ timetable = 32
 tyre_stack = 10
 workbench = 21
 yard_lamp = 11
+
+[var]
+mara_errand = 1
+mara_told = 2
 
 [shop]
 junction_stall = 1

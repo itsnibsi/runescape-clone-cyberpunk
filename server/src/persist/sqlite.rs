@@ -218,6 +218,7 @@ mod tests {
             inventory: Vec::new(),
             worn: Vec::new(),
             bank: Vec::new(),
+            vars: Vec::new(),
         }
     }
 

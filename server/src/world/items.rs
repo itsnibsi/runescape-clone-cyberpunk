@@ -52,7 +52,7 @@ pub(super) struct Spawn {
     pub back_at: Option<u64>,
 }
 
-fn tell(player: &Player, text: impl Into<String>, out: &mut Vec<Outbound>) {
+pub(super) fn tell(player: &Player, text: impl Into<String>, out: &mut Vec<Outbound>) {
     out.push(Outbound {
         conn: player.conn,
         msg: ServerMessage::GameMessage {
@@ -181,7 +181,7 @@ impl World {
         self.hands_changed(id, stack.item, i64::from(stack.count), reason);
     }
 
-    /// `::item <name> [count]`, on a dev server.
+    /// `::item <name> [count]` and `::var`, on a dev server.
     pub(super) fn command(&mut self, id: PlayerId, text: &str, out: &mut Vec<Outbound>) {
         let Some(player) = self.players.get_mut(&id) else {
             return;
@@ -190,8 +190,10 @@ impl World {
             return tell(player, "Commands are not available here.", out);
         }
         let mut words = text.split_whitespace();
-        if words.next() != Some("::item") {
-            return tell(player, "Unknown command.", out);
+        match words.next() {
+            Some("::item") => {}
+            Some("::var") => return self.var_command(id, words, out),
+            _ => return tell(player, "Unknown command.", out),
         }
         let usage = "Usage: ::item <name> [count]";
         let Some(name) = words.next() else {

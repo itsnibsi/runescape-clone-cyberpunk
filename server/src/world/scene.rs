@@ -1,7 +1,7 @@
 //! What stands on the map and can be acted on: NPCs and the objects that have options. Built once at startup from
 //! the content and the exported maps; the world never reads files.
 
-use shared::content::Content;
+use shared::content::{Content, VarValue};
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::map::WorldMap;
@@ -79,6 +79,14 @@ pub struct ItemInfo {
     pub tradeable: bool,
 }
 
+/// What the world needs to know of a script variable.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct VarInfo {
+    /// The key without `var.`, as `::var` takes it.
+    pub name: String,
+    pub default: i32,
+}
+
 /// An item that lies somewhere and comes back after being picked up.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ItemSpawn {
@@ -99,6 +107,8 @@ pub struct Scene {
     pub shops: BTreeMap<u32, Vec<(u32, u32)>>,
     /// The item that shops take and pay.
     pub currency: u32,
+    /// By content id.
+    pub vars: BTreeMap<u32, VarInfo>,
 }
 
 impl Scene {
@@ -196,7 +206,23 @@ impl Scene {
                 Some((content.ids.id(key)?, lines.collect()))
             })
             .collect();
+        let vars = content
+            .defs
+            .vars
+            .iter()
+            .filter_map(|(key, def)| {
+                let info = VarInfo {
+                    name: key.trim_start_matches("var.").to_string(),
+                    default: match def.default {
+                        VarValue::Int(n) => n,
+                        VarValue::Bool(b) => i32::from(b),
+                    },
+                };
+                Some((content.ids.id(key)?, info))
+            })
+            .collect();
         Scene {
+            vars,
             shops,
             currency: content.ids.id(CURRENCY_KEY).unwrap_or_default(),
             npcs,

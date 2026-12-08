@@ -30,6 +30,9 @@ mod shop;
 mod shop_tests;
 #[cfg(test)]
 mod timing_tests;
+mod vars;
+#[cfg(test)]
+mod vars_tests;
 
 use crate::persist::AuditEntry;
 use crate::persist::SaveRequest;
@@ -125,6 +128,8 @@ pub struct World {
     shops: BTreeMap<u32, shop::Shop>,
     /// The item that shops take and pay.
     currency: u32,
+    /// By content id.
+    var_info: BTreeMap<u32, scene::VarInfo>,
 }
 
 impl World {
@@ -176,6 +181,7 @@ impl World {
             audit: Vec::new(),
             shops,
             currency: scene.currency,
+            var_info: scene.vars,
         };
         for index in 0..world.spawns.len() {
             world.lay_spawn(index);
@@ -351,6 +357,7 @@ impl World {
                 bank_dirty: false,
                 shop: None,
                 shop_told: None,
+                vars: profile.vars.into_iter().collect(),
             },
         );
         self.by_conn.insert(conn, id);
@@ -697,6 +704,11 @@ impl World {
                     h.u64(u64::from(v));
                 }
             }
+            h.u64(p.vars.len() as u64);
+            for (var, value) in vars_of(p) {
+                h.u64(u64::from(var));
+                h.u64(u64::from(value.cast_unsigned()));
+            }
         }
         for p in self.players.values() {
             let banked = p.bank.items();
@@ -733,6 +745,14 @@ fn scene_npc_keeping(npcs: &BTreeMap<u32, Npc>, id: u32) -> String {
     keeper.map_or_else(|| "The shop".to_string(), |n| n.scene.name.clone())
 }
 
+fn vars_of(player: &Player) -> Vec<(u32, i32)> {
+    player
+        .vars
+        .iter()
+        .map(|(&var, &value)| (var, value))
+        .collect()
+}
+
 fn save_of(player: &Player) -> SaveRequest {
     SaveRequest {
         character_id: player.character_id,
@@ -743,6 +763,7 @@ fn save_of(player: &Player) -> SaveRequest {
             inventory: player.inventory.items(),
             worn: player.worn.items(),
             bank: player.bank.items(),
+            vars: vars_of(player),
         },
         audit: Vec::new(),
     }

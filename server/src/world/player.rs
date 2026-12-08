@@ -30,6 +30,8 @@ pub struct PlayerProfile {
     /// By gear slot.
     pub worn: Vec<SlotItem>,
     pub bank: Vec<SlotItem>,
+    /// `(var, value)` for those not at their default.
+    pub vars: Vec<(u32, i32)>,
 }
 
 impl PlayerProfile {
@@ -44,6 +46,7 @@ impl PlayerProfile {
             inventory: Vec::new(),
             worn: Vec::new(),
             bank: Vec::new(),
+            vars: Vec::new(),
         }
     }
 }
@@ -100,4 +103,6 @@ pub struct Player {
     pub shop: Option<u32>,
     /// The shop whose shelf the client has been sent.
     pub shop_told: Option<u32>,
+    /// Script variables that differ from their default, by content id.
+    pub vars: BTreeMap<u32, i32>,
 }
