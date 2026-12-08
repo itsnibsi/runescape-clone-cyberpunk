@@ -474,3 +474,67 @@ fn gathering_rules_are_enforced() {
     wrong("\"salvaging\"", "\"cooking\"", "gathered");
     assert_one_error(&gathering(HEAP, "Search"), "object.heap", "Salvage");
 }
+
+/// A bench and a recipe made at it, with `recipe` as written.
+fn making(recipe: &str, option: &str) -> String {
+    format!(
+        "[item.scrap]\n{NAMED}\n[item.knife]\n{NAMED}\n[item.ash]\n{NAMED}\n[object.bench]\n{NAMED}\
+         model = \"b.tscn\"\noptions = [\"{option}\"]\n[recipe.knife]\n{recipe}\n"
+    )
+}
+
+const KNIFE: &str = "skill = \"fabrication\"\nlevel = 5\nxp = 20\nstation = \"object.bench\"\n\
+                     inputs = { \"item.scrap\" = 2 }\noutput = \"item.knife\"";
+
+#[test]
+fn recipes_are_read() {
+    let defs = load(&[("a.toml", &making(KNIFE, "Fabricate"))]).unwrap();
+    let recipe = &defs.recipes["recipe.knife"];
+    assert_eq!(
+        (recipe.skill, recipe.level, recipe.xp),
+        (Skill::Fabrication, 5, 20)
+    );
+    assert_eq!(recipe.inputs["item.scrap"], 2);
+    assert_eq!(
+        (recipe.station.as_str(), recipe.output.as_str()),
+        ("object.bench", "item.knife")
+    );
+    assert!(recipe.burns.is_none());
+
+    let meal = KNIFE.replace("fabrication", "cooking")
+        + "\nburns = { item = \"item.ash\", chance = 40, stops = 15 }";
+    let defs = load(&[("a.toml", &making(&meal, "Cook"))]).unwrap();
+    let burns = defs.recipes["recipe.knife"].burns.as_ref().unwrap();
+    assert_eq!(
+        (burns.item.as_str(), burns.chance, burns.stops),
+        ("item.ash", 40, 15)
+    );
+}
+
+#[test]
+fn recipe_rules_are_enforced() {
+    let wrong = |from: &str, to: &str, needle: &str| {
+        let text = making(&KNIFE.replace(from, to), "Fabricate");
+        assert_one_error(&text, "recipe.knife", needle);
+    };
+    wrong("object.bench", "object.anvil", "no such object");
+    wrong("\"item.scrap\" = 2", "\"item.gold\" = 2", "no such item");
+    wrong("\"item.knife\"", "\"item.sword\"", "no such item");
+    wrong("\"item.scrap\" = 2", "\"item.scrap\" = 0", "count");
+    wrong("{ \"item.scrap\" = 2 }", "{}", "needs something");
+    wrong("level = 5", "level = 100", "level");
+    wrong("xp = 20", "xp = 0", "xp");
+    wrong("\"fabrication\"", "\"fishing\"", "not made");
+    assert_one_error(&making(KNIFE, "Search"), "recipe.knife", "Fabricate");
+    let burnt = format!("{KNIFE}\nburns = {{ item = \"item.ash\", chance = 40, stops = 15 }}");
+    assert_one_error(&making(&burnt, "Fabricate"), "recipe.knife", "burns");
+    let meal = burnt.replace("fabrication", "cooking");
+    for (from, to, needle) in [
+        ("item.ash", "item.soot", "no such item"),
+        ("chance = 40", "chance = 0", "chance"),
+        ("stops = 15", "stops = 5", "stops"),
+    ] {
+        let text = making(&meal.replace(from, to), "Cook");
+        assert_one_error(&text, "recipe.knife", needle);
+    }
+}

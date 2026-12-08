@@ -3,6 +3,7 @@
 use super::{Defs, Kind, VarDef, VarValue, VarbitDef};
 use crate::inventory::MAX_STACK;
 use crate::shop::{CURRENCY_KEY, SHOP_SLOTS};
+use crate::skills::Skill;
 use crate::xp::MAX_LEVEL;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -44,6 +45,7 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
     loader.check_varbits();
     loader.check_shops();
     loader.check_gathering();
+    loader.check_recipes();
     if loader.errors.is_empty() {
         Ok(loader.defs)
     } else {
@@ -117,7 +119,8 @@ impl Loader {
         };
         for (prefix, entries) in table {
             let Some(kind) = Kind::from_prefix(&prefix) else {
-                let message = "unknown kind (expected item, npc, object, var, varbit or shop)";
+                let message =
+                    "unknown kind (expected item, npc, object, var, varbit, shop or recipe)";
                 self.error(file, Some(&prefix), message);
                 continue;
             };
@@ -208,6 +211,10 @@ impl Loader {
                     return Err("lsb must not be above msb".into());
                 }
                 self.defs.varbits.insert(key, def);
+            }
+            Kind::Recipe => {
+                let def: super::RecipeDef = parse(value)?;
+                self.defs.recipes.insert(key, def);
             }
             Kind::Shop => {
                 let def: super::ShopDef = parse(value)?;
@@ -307,6 +314,63 @@ impl Loader {
                     key.clone(),
                     "chance is two percentages, 1 to 100, not falling".into(),
                 ));
+            }
+        }
+        for (key, message) in problems {
+            let file = self.seen[&key].clone();
+            self.error(&file, Some(&key), message);
+        }
+    }
+
+    /// What recipes use, make and are made at, once every file is in.
+    fn check_recipes(&mut self) {
+        let mut problems = Vec::new();
+        for (key, recipe) in &self.defs.recipes {
+            let mut wrong = |message: String| problems.push((key.clone(), message));
+            // Something declared but broken already has its own error.
+            let known = |wanted: &str, kind: &str| {
+                wanted.starts_with(kind) && self.seen.contains_key(wanted)
+            };
+            let burnt = recipe.burns.as_ref().map(|b| &b.item);
+            let items = recipe.inputs.keys().chain([&recipe.output]).chain(burnt);
+            for item in items {
+                if !known(item, "item.") {
+                    wrong(format!("no such item {item:?}"));
+                }
+            }
+            if recipe.inputs.is_empty() {
+                wrong("a recipe needs something to make it from".into());
+            }
+            if recipe.inputs.values().any(|&n| n == 0 || n > MAX_STACK) {
+                wrong("an input's count must be at least 1".into());
+            }
+            let station = &recipe.station;
+            match (recipe.skill.make_option(), self.defs.objects.get(station)) {
+                (None, _) => wrong(format!("{} is not made", recipe.skill.name())),
+                (_, None) if !known(station, "object.") => {
+                    wrong(format!("no such object {station:?}"));
+                }
+                (Some(option), Some(def)) if !def.options.iter().any(|o| o == option) => {
+                    wrong(format!("{station} needs the option {option:?}"));
+                }
+                _ => {}
+            }
+            if !(1..=MAX_LEVEL).contains(&recipe.level) {
+                wrong(format!("level must be 1 to {MAX_LEVEL}"));
+            }
+            if recipe.xp == 0 {
+                wrong("xp must be at least 1".into());
+            }
+            if let Some(burns) = &recipe.burns {
+                if recipe.skill != Skill::Cooking {
+                    wrong("only cooking burns".into());
+                }
+                if !(1..=100).contains(&burns.chance) {
+                    wrong("a burn chance is 1 to 100".into());
+                }
+                if burns.stops <= recipe.level {
+                    wrong("burning stops above the recipe's level".into());
+                }
             }
         }
         for (key, message) in problems {

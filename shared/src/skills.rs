@@ -39,6 +39,15 @@ impl Skill {
         skills.find(|s| s.name().to_lowercase() == name)
     }
 
+    /// The option on a station that makes things with this skill, for those that make.
+    pub fn make_option(self) -> Option<&'static str> {
+        match self {
+            Skill::Fabrication => Some("Fabricate"),
+            Skill::Cooking => Some("Cook"),
+            Skill::Salvaging | Skill::Fishing => None,
+        }
+    }
+
     /// The option that gathers with this skill, for those that gather.
     pub fn gather_option(self) -> Option<&'static str> {
         match self {

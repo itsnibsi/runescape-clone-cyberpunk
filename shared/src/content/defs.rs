@@ -14,16 +14,18 @@ pub enum Kind {
     Var,
     Varbit,
     Shop,
+    Recipe,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 6] = [
+    pub const ALL: [Kind; 7] = [
         Kind::Item,
         Kind::Npc,
         Kind::Object,
         Kind::Var,
         Kind::Varbit,
         Kind::Shop,
+        Kind::Recipe,
     ];
 
     pub fn prefix(self) -> &'static str {
@@ -34,6 +36,7 @@ impl Kind {
             Kind::Var => "var",
             Kind::Varbit => "varbit",
             Kind::Shop => "shop",
+            Kind::Recipe => "recipe",
         }
     }
 
@@ -117,6 +120,36 @@ pub struct NpcDef {
     /// It is in the water: it stands on a water tile and nowhere else.
     #[serde(default)]
     pub in_water: bool,
+}
+
+/// Something made at a station out of other things.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RecipeDef {
+    pub skill: Skill,
+    /// Needed to try at all.
+    pub level: u8,
+    /// Gained for each one made.
+    pub xp: u32,
+    /// Key of the object it is made at.
+    pub station: String,
+    /// Item key to how many one takes.
+    pub inputs: BTreeMap<String, u32>,
+    /// Key of what comes out, one at a time.
+    pub output: String,
+    /// What can go wrong over a fire.
+    #[serde(default)]
+    pub burns: Option<BurnDef>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BurnDef {
+    /// Key of what is left.
+    pub item: String,
+    /// Percent chance at the recipe's level, falling evenly to nothing at `stops`.
+    pub chance: u8,
+    pub stops: u8,
 }
 
 /// Something a skill takes from an object or NPC, again and again.
@@ -264,6 +297,7 @@ pub struct Defs {
     pub vars: BTreeMap<String, VarDef>,
     pub varbits: BTreeMap<String, VarbitDef>,
     pub shops: BTreeMap<String, ShopDef>,
+    pub recipes: BTreeMap<String, RecipeDef>,
 }
 
 impl Defs {
@@ -276,6 +310,7 @@ impl Defs {
             Kind::Var => Box::new(self.vars.keys()),
             Kind::Varbit => Box::new(self.varbits.keys()),
             Kind::Shop => Box::new(self.shops.keys()),
+            Kind::Recipe => Box::new(self.recipes.keys()),
         }
     }
 
