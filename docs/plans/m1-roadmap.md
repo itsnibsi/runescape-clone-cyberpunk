@@ -43,7 +43,7 @@ Park ideas in `docs/backlog.md`.
 - Structured logging (`tracing`) with per-tick timing; warn when a tick exceeds its budget.
 
 ## Next
-Agreed order: a UI gallery scene (needs its plan), then moving fishing spots (part 3 of `2026-12-08-skills.md`), then
+Proposed order: a UI gallery scene (needs its plan), then moving fishing spots (part 3 of `2026-12-08-skills.md`), then
 step 13, combat, in playable parts.
 
 The gallery: one runnable scene (F6) listing panels and awkward states (full bank, level 99, long names, sold out, long
