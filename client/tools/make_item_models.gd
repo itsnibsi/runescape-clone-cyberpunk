@@ -96,6 +96,28 @@ func _initialize() -> void:
 			["prism", Vector3(0.20, 0.15, 0.04), Vector3(-0.28, 0.08, 0.0), Vector3(90, 0, -90), LEATHER],
 			["prism", Vector3(0.14, 0.08, 0.03), Vector3(-0.02, 0.09, -0.14), Vector3(90, 0, 0), LEATHER],
 			["sphere", Vector3(0.04, 0.04, 0.04), Vector3(0.14, 0.14, 0.08), Vector3(0, 0, 0), DARK]],
+		"shiv": [["box", Vector3(0.24, 0.015, 0.06), Vector3(0.08, 0.02, 0.0), Vector3(0, 0, 0), STEEL],
+			["prism", Vector3(0.06, 0.10, 0.015), Vector3(0.25, 0.02, 0.0), Vector3(90, 0, -90), STEEL],
+			["box", Vector3(0.17, 0.04, 0.055), Vector3(-0.12, 0.025, 0.0), Vector3(0, 0, 0), DARK],
+			["box", Vector3(0.03, 0.045, 0.06), Vector3(-0.09, 0.025, 0.0), Vector3(0, 0, 0), CLOTH]],
+		"welding_mask": [["box", Vector3(0.28, 0.09, 0.34), Vector3(0.0, 0.05, 0.0), Vector3(0, 15, 0), DARK.lightened(0.12)],
+			["box", Vector3(0.16, 0.02, 0.08), Vector3(0.01, 0.10, -0.04), Vector3(0, 15, 0), STEEL],
+			["box", Vector3(0.12, 0.022, 0.05), Vector3(0.01, 0.105, -0.04), Vector3(0, 15, 0), DARK],
+			["box", Vector3(0.30, 0.03, 0.04), Vector3(-0.04, 0.03, 0.16), Vector3(0, 15, 0), LEATHER]],
+		"cooked_canal_fish": [["sphere", Vector3(0.40, 0.10, 0.16), Vector3(0.0, 0.06, 0.0), Vector3(0, 0, 0), WRAP],
+			["prism", Vector3(0.14, 0.13, 0.03), Vector3(-0.24, 0.06, 0.0), Vector3(90, 0, -90), LEATHER],
+			["box", Vector3(0.025, 0.012, 0.13), Vector3(-0.04, 0.11, 0.0), Vector3(0, 25, 0), LEATHER],
+			["box", Vector3(0.025, 0.012, 0.13), Vector3(0.07, 0.11, 0.0), Vector3(0, 25, 0), LEATHER]],
+		"cooked_eel": [["torus", Vector3(0.32, 0.11, 0.32), Vector3(0.0, 0.04, 0.0), Vector3(0, 0, 0), LEATHER],
+			["sphere", Vector3(0.15, 0.07, 0.09), Vector3(0.13, 0.07, 0.07), Vector3(0, -40, 0), WRAP.darkened(0.2)],
+			["torus", Vector3(0.28, 0.02, 0.28), Vector3(0.0, 0.07, 0.0), Vector3(0, 0, 0), WRAP]],
+		"cooked_mudcarp": [["sphere", Vector3(0.46, 0.13, 0.25), Vector3(0.0, 0.07, 0.0), Vector3(0, 0, 0), WRAP.darkened(0.25)],
+			["prism", Vector3(0.20, 0.15, 0.04), Vector3(-0.28, 0.07, 0.0), Vector3(90, 0, -90), LEATHER.darkened(0.2)],
+			["box", Vector3(0.03, 0.012, 0.20), Vector3(-0.05, 0.138, 0.0), Vector3(0, 25, 0), DARK.lightened(0.15)],
+			["box", Vector3(0.03, 0.012, 0.20), Vector3(0.07, 0.138, 0.0), Vector3(0, 25, 0), DARK.lightened(0.15)]],
+		"burnt_fish": [["sphere", Vector3(0.36, 0.08, 0.14), Vector3(0.0, 0.045, 0.0), Vector3(0, 0, 0), DARK],
+			["prism", Vector3(0.12, 0.11, 0.025), Vector3(-0.21, 0.045, 0.0), Vector3(90, 0, -90), DARK],
+			["box", Vector3(0.07, 0.015, 0.05), Vector3(0.04, 0.085, 0.01), Vector3(0, 30, 0), STEEL.darkened(0.2)]],
 	}
 	for name: String in models:
 		_save(DIR + name + ".tscn", name, models[name])
@@ -115,6 +137,18 @@ func _initialize() -> void:
 	var turn := Basis(Vector3.BACK, deg_to_rad(140.0)) * Basis(Vector3.RIGHT, deg_to_rad(90.0))
 	var grip := Transform3D(turn.scaled_local(Vector3.ONE * 0.8), Vector3(0.0, 0.07, -0.01)) 		* Transform3D(Basis.IDENTITY, Vector3(0.17, -0.05, 0.0))
 	_save(WORN_DIR + "pipe_wrench.tscn", "pipe_wrench", models.pipe_wrench, {"bone": "Wrist.R"}, grip)
+	# Held by the taped end, the blade forwards.
+	var blade := Transform3D(turn, Vector3(0.0, 0.07, -0.01)) * Transform3D(Basis.IDENTITY, Vector3(0.12, -0.025, 0.0))
+	_save(WORN_DIR + "shiv.tscn", "shiv", models.shiv, {"bone": "Wrist.R"}, blade)
+	# Worn down over the face on a head band.
+	_save(WORN_DIR + "welding_mask.tscn", "welding_mask", [
+		["box", Vector3(0.24, 0.26, 0.04), Vector3(0.0, 1.66, 0.205), Vector3(0, 0, 0), DARK.lightened(0.12)],
+		["box", Vector3(0.05, 0.24, 0.10), Vector3(-0.135, 1.66, 0.165), Vector3(0, -18, 0), DARK.lightened(0.08)],
+		["box", Vector3(0.05, 0.24, 0.10), Vector3(0.135, 1.66, 0.165), Vector3(0, 18, 0), DARK.lightened(0.08)],
+		["box", Vector3(0.14, 0.06, 0.012), Vector3(0.0, 1.69, 0.23), Vector3(0, 0, 0), STEEL],
+		["box", Vector3(0.11, 0.035, 0.014), Vector3(0.0, 1.69, 0.232), Vector3(0, 0, 0), DARK],
+		["torus", Vector3(0.30, 0.035, 0.30), Vector3(0.0, 1.76, 0.045), Vector3(0, 0, 0), LEATHER]],
+		{"bone": "Head", "fitted": true})
 	# Flat against the outside of the left hand.
 	var palm := Vector3(0.0, 0.07, 0.05)
 	_save(WORN_DIR + "bin_lid.tscn", "bin_lid", [

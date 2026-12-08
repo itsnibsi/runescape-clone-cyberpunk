@@ -1,0 +1,50 @@
+[recipe.shiv]
+skill = "fabrication"
+level = 1
+xp = 15
+station = "object.workbench"
+inputs = { "item.scrap_steel" = 1 }
+output = "item.shiv"
+
+[recipe.eel_trap]
+skill = "fabrication"
+level = 5
+xp = 75
+station = "object.workbench"
+inputs = { "item.scrap_steel" = 1, "item.copper_wire" = 3 }
+output = "item.eel_trap"
+
+[recipe.welding_mask]
+skill = "fabrication"
+level = 15
+xp = 110
+station = "object.workbench"
+inputs = { "item.spring_steel" = 2, "item.copper_wire" = 2 }
+output = "item.welding_mask"
+
+[recipe.cooked_canal_fish]
+skill = "cooking"
+level = 1
+xp = 15
+station = "object.cookfire"
+inputs = { "item.raw_canal_fish" = 1 }
+output = "item.cooked_canal_fish"
+burns = { item = "item.burnt_fish", chance = 40, stops = 11 }
+
+[recipe.cooked_eel]
+skill = "cooking"
+level = 5
+xp = 22
+station = "object.cookfire"
+inputs = { "item.raw_eel" = 1 }
+output = "item.cooked_eel"
+burns = { item = "item.burnt_fish", chance = 40, stops = 15 }
+
+[recipe.cooked_mudcarp]
+skill = "cooking"
+level = 15
+xp = 40
+station = "object.cookfire"
+inputs = { "item.raw_mudcarp" = 1 }
+output = "item.cooked_mudcarp"
+burns = { item = "item.burnt_fish", chance = 40, stops = 25 }

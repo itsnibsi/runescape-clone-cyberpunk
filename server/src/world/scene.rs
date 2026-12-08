@@ -1,7 +1,7 @@
 //! What stands on the map and can be acted on: NPCs and the objects that have options. Built once at startup from
 //! the content and the exported maps; the world never reads files.
 
-use shared::content::{Content, GatherDef, VarValue};
+use shared::content::{Content, GatherDef, RecipeDef, VarValue};
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::map::WorldMap;
@@ -300,6 +300,20 @@ impl Scene {
                 })
             })
             .collect();
+        let recipes: BTreeMap<u32, Recipe> = content
+            .defs
+            .recipes
+            .iter()
+            .filter_map(|(key, def)| Some((content.ids.id(key)?, recipe(content, def)?)))
+            .collect();
+        unlocks.extend(content.defs.recipes.values().filter_map(|r| {
+            let item = content.defs.items.get(&r.output)?.name.to_lowercase();
+            Some(Unlock {
+                skill: r.skill,
+                level: r.level,
+                name: item,
+            })
+        }));
         unlocks.sort_by(|a, b| (a.level, &a.name).cmp(&(b.level, &b.name)));
         unlocks.dedup();
         Scene {
@@ -312,9 +326,32 @@ impl Scene {
             counters,
             items,
             spawns,
-            recipes: BTreeMap::new(),
+            recipes,
         }
     }
+}
+
+fn recipe(content: &Content, def: &RecipeDef) -> Option<Recipe> {
+    let id = |key: &String| content.ids.id(key);
+    let inputs = def.inputs.iter();
+    let burns = def.burns.as_ref().and_then(|b| {
+        Some(Burn {
+            item: id(&b.item)?,
+            chance: b.chance,
+            stops: b.stops,
+        })
+    });
+    Some(Recipe {
+        skill: def.skill,
+        level: def.level,
+        xp: def.xp,
+        station: id(&def.station)?,
+        inputs: inputs
+            .map(|(key, &n)| Some((id(key)?, n)))
+            .collect::<Option<_>>()?,
+        output: id(&def.output)?,
+        burns,
+    })
 }
 
 fn gather(content: &Content, def: Option<&GatherDef>) -> Option<Gather> {
@@ -361,7 +398,43 @@ mod tests {
         assert_eq!(mara.npc, content.ids.id("npc.dockhand_mara").unwrap());
         let heap = content.ids.id("object.slag_heap").unwrap();
         assert_eq!(scene.objects.keys().filter(|k| k.0 == heap).count(), 3);
-        assert_eq!(scene.objects.len(), 9, "only things with options");
+        assert_eq!(scene.objects.len(), 11, "only things with options");
+
+        // Every rung of both making skills, at a station that stands in the world and offers it.
+        let mut rungs = BTreeSet::new();
+        for recipe in scene.recipes.values() {
+            rungs.insert((recipe.skill, recipe.level));
+            let option = recipe.skill.make_option().unwrap();
+            assert!(
+                scene
+                    .objects
+                    .iter()
+                    .any(|(k, o)| k.0 == recipe.station && o.options.iter().any(|o| o == option)),
+                "{recipe:?}"
+            );
+            assert_eq!(recipe.burns.is_some(), recipe.skill == Skill::Cooking);
+        }
+        let made = [Skill::Fabrication, Skill::Cooking]
+            .into_iter()
+            .flat_map(|skill| [1, 5, 15].map(|level| (skill, level)));
+        assert_eq!(rungs, made.collect());
+        let trap = &scene.recipes[&content.ids.id("recipe.eel_trap").unwrap()];
+        let item = |key| content.ids.id(key).unwrap();
+        let mut inputs = trap.inputs.clone();
+        inputs.sort_unstable();
+        let mut wanted = [(item("item.scrap_steel"), 1), (item("item.copper_wire"), 3)];
+        wanted.sort_unstable();
+        assert_eq!(
+            (inputs, trap.output),
+            (wanted.to_vec(), item("item.eel_trap"))
+        );
+        let opens = |skill, level| {
+            let found = scene.unlocks.iter();
+            let found = found.filter(|u| u.skill == skill && u.level == level);
+            found.map(|u| u.name.as_str()).collect::<Vec<_>>()
+        };
+        assert_eq!(opens(Skill::Fabrication, 5), ["eel trap"]);
+        assert_eq!(opens(Skill::Cooking, 15), ["mudcarp"]);
 
         // Every source of every gathering skill is out there with its tool to be had.
         let placed = scene.objects.values().filter_map(|o| o.gather);

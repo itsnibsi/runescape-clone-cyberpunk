@@ -169,3 +169,55 @@ examine = "Tastes of canal bed. Improves with heat and low expectations."
 value = 18
 weight_g = 900
 tradeable = true
+
+[item.shiv]
+model = "items/shiv.tscn"
+name = "Shiv"
+examine = "Scrap with an opinion and a tape grip."
+value = 6
+weight_g = 300
+tradeable = true
+actions = ["Equip"]
+wear = { slot = "main_hand", model = "worn/shiv.tscn" }
+
+[item.welding_mask]
+model = "items/welding_mask.tscn"
+name = "Welding mask"
+examine = "The world, through a very small, very dark window."
+value = 40
+weight_g = 1100
+tradeable = true
+actions = ["Wear"]
+wear = { slot = "head", model = "worn/welding_mask.tscn" }
+
+[item.cooked_canal_fish]
+model = "items/cooked_canal_fish.tscn"
+name = "Canal fish"
+examine = "Cooked right through. Several times, to be sure."
+value = 9
+weight_g = 300
+tradeable = true
+
+[item.cooked_eel]
+model = "items/cooked_eel.tscn"
+name = "Eel"
+examine = "Smoky, rich, and finally holding still."
+value = 15
+weight_g = 260
+tradeable = true
+
+[item.cooked_mudcarp]
+model = "items/cooked_mudcarp.tscn"
+name = "Mudcarp"
+examine = "The mud is now a crust. People call this a recipe."
+value = 27
+weight_g = 700
+tradeable = true
+
+[item.burnt_fish]
+model = "items/burnt_fish.tscn"
+name = "Burnt fish"
+examine = "Was a fish. Is now a lesson."
+value = 0
+weight_g = 150
+tradeable = true

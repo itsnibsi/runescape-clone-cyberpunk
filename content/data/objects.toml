@@ -143,12 +143,14 @@ category = "salvage"
 name = "Workbench"
 examine = "One leg is a car jack."
 width = 2
+options = ["Fabricate"]
 
 [object.cookfire]
 model = "cookfire.tscn"
 category = "buildings"
 name = "Cookfire"
 examine = "Whatever's in the pot has been in there a while."
+options = ["Cook"]
 
 [object.crossing_boards]
 model = "crossing_boards.tscn"

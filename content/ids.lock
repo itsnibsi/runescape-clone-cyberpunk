@@ -2,15 +2,20 @@
 version = 1
 
 [next]
-item = 21
+item = 27
 npc = 12
 object = 36
 var = 3
 shop = 2
+recipe = 7
 
 [item]
 bin_lid = 11
+burnt_fish = 21
 canvas_pack = 12
+cooked_canal_fish = 22
+cooked_eel = 23
+cooked_mudcarp = 24
 copper_wire = 4
 eel_trap = 15
 empty_tin = 5
@@ -26,8 +31,10 @@ raw_eel = 18
 raw_mudcarp = 19
 scrap_steel = 2
 scrip = 3
+shiv = 25
 spent_cell = 10
 spring_steel = 20
+welding_mask = 26
 work_gloves = 14
 
 [npc]
@@ -86,3 +93,11 @@ mara_told = 2
 
 [shop]
 junction_stall = 1
+
+[recipe]
+cooked_canal_fish = 1
+cooked_eel = 2
+cooked_mudcarp = 3
+eel_trap = 4
+shiv = 5
+welding_mask = 6
