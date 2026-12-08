@@ -6,6 +6,7 @@ use shared::content::Facing;
 use shared::content::{ContentError, Defs, IdLock, LOCK_FILE, ObjectShape, load_defs};
 use shared::equipment::GearSlot;
 use shared::map::{MapSquare, load_maps, read_squares};
+use shared::shop::{CURRENCY_KEY, buy_price, sell_price};
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -154,7 +155,8 @@ impl ContentLibrary {
             .collect()
     }
 
-    /// `{key, name, examine, model, stackable, actions, worn_model}` of the item with content id `id`, or empty.
+    /// `{key, name, examine, model, stackable, actions, worn_model, buy_price, sell_price}` of the item with content
+    /// id `id`, or empty. The prices are a shop's: what it asks, and what it pays (0 if it will not buy).
     #[func]
     fn item(&self, id: i64) -> VarDictionary {
         let found = self
@@ -173,6 +175,22 @@ impl ContentLibrary {
             "stackable" => def.stackable,
             "actions" => &strings(&def.actions),
             "worn_model" => def.wear.as_ref().map_or("", |w| w.model.as_str()),
+            "buy_price" => i64::from(buy_price(def.value)),
+            "sell_price" => if def.tradeable && key != CURRENCY_KEY {
+                i64::from(sell_price(def.value))
+            } else {
+                0
+            },
+        }
+    }
+
+    /// `{name}` of the shop with content id `id`, or empty.
+    #[func]
+    fn shop(&self, id: i64) -> VarDictionary {
+        let mut shops = self.defs.shops.iter();
+        match shops.find(|(key, _)| self.ids.id(key).map(i64::from) == Some(id)) {
+            Some((_, def)) => vdict! { "name" => def.name.as_str() },
+            None => VarDictionary::new(),
         }
     }
 

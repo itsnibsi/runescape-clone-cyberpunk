@@ -96,4 +96,8 @@ pub struct Player {
     pub bank_told_open: bool,
     /// The contents changed and the client has not been told.
     pub bank_dirty: bool,
+    /// The shop being traded at.
+    pub shop: Option<u32>,
+    /// The shop whose shelf the client has been sent.
+    pub shop_told: Option<u32>,
 }

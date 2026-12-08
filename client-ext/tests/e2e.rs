@@ -200,6 +200,8 @@ fn an_item_is_given_dropped_and_picked_up_again() {
             stackable: false,
             weight_g: 900,
             wear: None,
+            value: 0,
+            tradeable: true,
         },
     );
     let server = TestServer::start_with(cfg);
@@ -252,6 +254,8 @@ fn carried_items_survive_a_server_restart() {
             stackable: true,
             weight_g: 0,
             wear: None,
+            value: 0,
+            tradeable: true,
         };
         cfg.scene.items.insert(4, info);
         cfg
@@ -295,6 +299,8 @@ fn gear_is_seen_by_others_and_survives_a_server_restart() {
             stackable: false,
             weight_g: 400,
             wear: Some(GearSlot::Head),
+            value: 0,
+            tradeable: true,
         };
         cfg.scene.items.insert(6, info);
         cfg
@@ -714,5 +720,72 @@ fn talking_to_an_npc_and_running_are_reported_to_the_client() {
         l.iter()
             .any(|e| matches!(e, ClientEvent::RunEnergy(left) if *left < 10_000))
     });
+    rt.block_on(server.stop());
+}
+
+#[test]
+fn buying_and_selling_at_a_shop() {
+    let rt = Runtime::new().unwrap();
+    let item = |name: &str, stackable, value| ItemInfo {
+        name: name.into(),
+        stackable,
+        weight_g: 0,
+        wear: None,
+        value,
+        tradeable: true,
+    };
+    let scene = Scene {
+        npcs: vec![SceneNpc {
+            npc: 1,
+            name: "Bel".into(),
+            pos: t(35, 32),
+            size: 1,
+            options: vec!["Trade".into()],
+            life: server::world::scene::NpcLife {
+                shop: Some(9),
+                ..Default::default()
+            },
+        }],
+        items: [(4, item("scrip", true, 1)), (6, item("hat", false, 14))].into(),
+        shops: [(9, vec![(6, 3)])].into(),
+        currency: 4,
+        ..Scene::default()
+    };
+    let mut cfg = ServerConfig {
+        tick_interval: Duration::from_millis(5),
+        scene,
+        ..ServerConfig::default()
+    };
+    cfg.world.dev = true;
+    let server = rt.block_on(start_server(cfg, demo_map())).unwrap();
+    let mut c = Client::connect(server.addr);
+    c.welcomed();
+    c.wait("Bel", |l| !entered_ids(l).is_empty());
+    let bel = entered_ids(&c.log)[0];
+    c.session.say("::item scrip 20");
+    c.session.interact_npc(bel, 0, false);
+    c.wait("the shop", |l| {
+        l.iter()
+            .any(|e| matches!(e, ClientEvent::ShopOpened { shop: 9, items } if items[0].count == 3))
+    });
+    c.session.buy(0, 6, 1);
+    c.wait("one hat fewer", |l| {
+        l.iter()
+            .any(|e| matches!(e, ClientEvent::Shop(items) if items[0].count == 2))
+    });
+    let holds = |l: &[ClientEvent], item: u32, count: u32| {
+        l.iter().rev().find_map(|e| match e {
+            ClientEvent::Inventory(items) => {
+                Some(items.iter().any(|s| s.item == item && s.count == count))
+            }
+            _ => None,
+        }) == Some(true)
+    };
+    c.wait("the hat paid for", |l| holds(l, 4, 6) && holds(l, 6, 1));
+    c.session.sell(1, 6, 1);
+    c.wait("the hat sold back", |l| holds(l, 4, 13));
+    // Walking off closes it.
+    c.session.walk_to(t(30, 32), false);
+    c.wait("it closed", |l| l.contains(&ClientEvent::ShopClosed));
     rt.block_on(server.stop());
 }

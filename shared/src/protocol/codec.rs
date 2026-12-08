@@ -472,6 +472,52 @@ mod tests {
         }
     }
 
+    /// Protocol 14 appends the shop: client 22 to 24, server 18 to 20.
+    #[test]
+    fn golden_bytes_shop() {
+        use crate::inventory::SlotItem;
+        for (msg, bytes) in [
+            (
+                ClientMessage::Buy {
+                    slot: 3,
+                    item: 7,
+                    amount: 5,
+                },
+                vec![22, 3, 7, 5],
+            ),
+            (
+                ClientMessage::Sell {
+                    slot: 27,
+                    item: 7,
+                    amount: u32::MAX,
+                },
+                vec![23, 27, 7, 255, 255, 255, 255, 15],
+            ),
+            (ClientMessage::ShopClose, vec![24]),
+        ] {
+            assert_eq!(encode(&msg).unwrap(), bytes);
+            assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), msg);
+        }
+        let items = vec![SlotItem {
+            slot: 0,
+            item: 7,
+            count: 0,
+        }];
+        for (msg, bytes) in [
+            (
+                ServerMessage::ShopOpened {
+                    shop: 1,
+                    items: items.clone(),
+                },
+                vec![18, 1, 1, 0, 7, 0],
+            ),
+            (ServerMessage::Shop { items }, vec![19, 1, 0, 7, 0]),
+            (ServerMessage::ShopClosed, vec![20]),
+        ] {
+            assert_eq!(encode(&msg).unwrap(), bytes);
+        }
+    }
+
     #[test]
     fn sync_with_no_moves_round_trips() {
         let m = ServerMessage::Sync {

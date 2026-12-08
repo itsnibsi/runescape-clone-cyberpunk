@@ -91,6 +91,18 @@ impl TestWorld {
         conn
     }
 
+    /// Queue a join at `position` of a character already carrying `(slot, item, count)`.
+    pub fn join_carrying(&mut self, position: TileCoord, items: &[(u8, u32, u32)]) -> ConnId {
+        let conn = self.join_as("Carrier", position);
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            let items = items
+                .iter()
+                .map(|&(slot, item, count)| SlotItem { slot, item, count });
+            profile.inventory = items.collect();
+        }
+        conn
+    }
+
     /// Queue a join of a character saved with `run_energy`.
     pub fn join_with_energy(&mut self, run_energy: u16) -> ConnId {
         let conn = self.join();

@@ -323,3 +323,100 @@ fn npc_lines_are_read_and_checked() {
         "empty line of speech",
     );
 }
+
+const WARES: &str = r#"
+[item.scrip]
+name = "Scrip"
+examine = "Soft."
+value = 1
+stackable = true
+tradeable = true
+
+[item.hat]
+name = "Hat"
+examine = "Hard."
+value = 14
+tradeable = true
+
+[item.keepsake]
+name = "Keepsake"
+examine = "Yours."
+value = 9
+
+[item.fluff]
+name = "Fluff"
+examine = "Free."
+tradeable = true
+"#;
+
+fn keeper(options: &str, shop: &str) -> String {
+    format!(
+        "[npc.bel]\nname = \"Bel\"\nexamine = \"Weighing.\"\nmodel = \"a.tscn\"\noptions = {options}\n{shop}\n"
+    )
+}
+
+#[test]
+fn a_shop_and_its_keeper_load() {
+    let shop = r#"
+[shop.stall]
+name = "Bel's stall"
+stock = [{ item = "item.hat", count = 3 }]
+"#;
+    let npc = keeper("[\"Trade\", \"Talk to\"]", "shop = \"shop.stall\"");
+    let defs = load(&[("data/a.toml", &format!("{WARES}{shop}{npc}"))]).unwrap();
+    let stall = &defs.shops["shop.stall"];
+    assert_eq!(stall.name, "Bel's stall");
+    assert_eq!(
+        (stall.stock[0].item.as_str(), stall.stock[0].count),
+        ("item.hat", 3)
+    );
+    assert_eq!(defs.npcs["npc.bel"].shop.as_deref(), Some("shop.stall"));
+}
+
+#[test]
+fn shop_stock_is_checked() {
+    let line = |item: &str, count: u32| format!("{{ item = \"{item}\", count = {count} }}");
+    let twice = format!("{}, {}", line("item.hat", 1), line("item.hat", 2));
+    for (stock, needle) in [
+        (line("item.nothing", 1), "no such item"),
+        (line("item.keepsake", 1), "cannot be traded"),
+        (line("item.scrip", 1), "money"),
+        (line("item.fluff", 1), "worth nothing"),
+        (line("item.hat", 0), "at least 1"),
+        (twice, "twice"),
+    ] {
+        let text = format!("{WARES}\n[shop.stall]\nname = \"Stall\"\nstock = [{stock}]\n");
+        assert_one_error(&text, "shop.stall", needle);
+    }
+}
+
+#[test]
+fn a_shop_has_no_more_lines_than_it_has_shelves() {
+    let mut text = String::new();
+    let mut stock = Vec::new();
+    for n in 0..41 {
+        text +=
+            &format!("[item.n{n}]\nname = \"N\"\nexamine = \"N\"\nvalue = 2\ntradeable = true\n");
+        stock.push(format!("{{ item = \"item.n{n}\", count = 1 }}"));
+    }
+    text += &format!(
+        "[shop.stall]\nname = \"Stall\"\nstock = [{}]\n",
+        stock.join(", ")
+    );
+    assert_one_error(&text, "shop.stall", "40");
+}
+
+#[test]
+fn trade_and_a_shop_come_together() {
+    let shop = "[shop.stall]\nname = \"Stall\"\nstock = []\n";
+    for (npc, needle) in [
+        (keeper("[\"Trade\"]", ""), "Trade"),
+        (keeper("[\"Talk to\"]", "shop = \"shop.stall\""), "Trade"),
+        (
+            keeper("[\"Trade\"]", "shop = \"shop.gone\""),
+            "no such shop",
+        ),
+    ] {
+        assert_one_error(&format!("{shop}{npc}"), "npc.bel", needle);
+    }
+}

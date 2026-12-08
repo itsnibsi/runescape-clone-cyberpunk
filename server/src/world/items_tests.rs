@@ -21,6 +21,8 @@ fn scene(spawns: Vec<ItemSpawn>) -> Scene {
         stackable,
         weight_g,
         wear: None,
+        value: 0,
+        tradeable: true,
     };
     Scene {
         items: [

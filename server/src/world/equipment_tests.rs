@@ -19,6 +19,8 @@ fn scene() -> Scene {
         stackable: false,
         weight_g,
         wear,
+        value: 0,
+        tradeable: true,
     };
     Scene {
         items: [

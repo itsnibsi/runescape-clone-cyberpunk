@@ -22,6 +22,7 @@ enum Outcome {
     Tell(ServerMessage),
     PickUp(u32),
     OpenBank,
+    OpenShop(u32),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -64,6 +65,7 @@ struct Found<'a> {
     options: &'a [String],
     /// The NPC's entity id and name.
     speaker: Option<(u32, &'a str)>,
+    shop: Option<u32>,
 }
 
 /// Placeholder answers until dialogue scripts and skills exist. An NPC with lines of its own says one of those instead.
@@ -84,6 +86,7 @@ impl World {
                 on_top: false,
                 options: &npc.scene.options,
                 speaker: Some((id, &npc.scene.name)),
+                shop: npc.scene.life.shop,
             }),
             Target::Object(key) => self.objects.get(&key).map(|object| Found {
                 footprint: object.footprint,
@@ -91,6 +94,7 @@ impl World {
                 on_top: false,
                 options: &object.options,
                 speaker: None,
+                shop: None,
             }),
             Target::Ground(id) => self.ground.get(&id).map(|lying| Found {
                 footprint: Footprint {
@@ -104,6 +108,7 @@ impl World {
                 on_top: true,
                 options: &[],
                 speaker: None,
+                shop: None,
             }),
         }
     }
@@ -237,8 +242,9 @@ impl World {
             player.path = VecDeque::from(path.steps);
             player.run = run;
             player.pending = pending;
-            // Setting off to do something else leaves the bank.
+            // Setting off to do something else leaves the bank and the shop.
             player.bank_open = false;
+            player.shop = None;
         }
     }
 
@@ -265,6 +271,10 @@ impl World {
                 }
                 Outcome::OpenBank => {
                     self.open_bank(id);
+                    continue;
+                }
+                Outcome::OpenShop(shop) => {
+                    self.open_shop(id, shop);
                     continue;
                 }
                 Outcome::Tell(msg) => msg,
@@ -339,6 +349,11 @@ impl World {
             let option = found.options.get(usize::from(action.option))?;
             if option == "Bank" {
                 return Some(Outcome::OpenBank);
+            }
+            if option == "Trade"
+                && let Some(shop) = found.shop
+            {
+                return Some(Outcome::OpenShop(shop));
             }
             tell(
                 reply(option, found.speaker.map(|s| s.1)),

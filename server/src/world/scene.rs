@@ -6,6 +6,7 @@ use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::map::WorldMap;
 use shared::reach::Footprint;
+use shared::shop::CURRENCY_KEY;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// How an NPC gets about.
@@ -19,11 +20,13 @@ pub enum Movement {
     Route(Vec<TileCoord>),
 }
 
-/// How an NPC gets about, and what it has to say when spoken to.
+/// How an NPC gets about, what it has to say when spoken to, and what it sells.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NpcLife {
     pub movement: Movement,
     pub says: Vec<String>,
+    /// Content id of the shop it keeps.
+    pub shop: Option<u32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -71,6 +74,9 @@ pub struct ItemInfo {
     pub weight_g: u32,
     /// Where it is worn, if it can be.
     pub wear: Option<GearSlot>,
+    /// In Scrip; what shop prices come from.
+    pub value: u32,
+    pub tradeable: bool,
 }
 
 /// An item that lies somewhere and comes back after being picked up.
@@ -89,6 +95,10 @@ pub struct Scene {
     /// By content id.
     pub items: BTreeMap<u32, ItemInfo>,
     pub spawns: Vec<ItemSpawn>,
+    /// Each shop's own lines as `(item, count)`, by content id.
+    pub shops: BTreeMap<u32, Vec<(u32, u32)>>,
+    /// The item that shops take and pay.
+    pub currency: u32,
 }
 
 impl Scene {
@@ -116,6 +126,7 @@ impl Scene {
                     life: NpcLife {
                         movement,
                         says: def.says.clone(),
+                        shop: def.shop.as_ref().and_then(|key| content.ids.id(key)),
                     },
                 })
             })
@@ -159,6 +170,8 @@ impl Scene {
                     stackable: def.stackable,
                     weight_g: def.weight_g,
                     wear: def.wear.as_ref().map(|w| w.slot),
+                    value: def.value,
+                    tradeable: def.tradeable,
                 };
                 Some((content.ids.id(key)?, info))
             })
@@ -173,7 +186,19 @@ impl Scene {
                 })
             })
             .collect();
+        let shops = content
+            .defs
+            .shops
+            .iter()
+            .filter_map(|(key, def)| {
+                let stock = def.stock.iter();
+                let lines = stock.filter_map(|l| Some((content.ids.id(&l.item)?, l.count)));
+                Some((content.ids.id(key)?, lines.collect()))
+            })
+            .collect();
         Scene {
+            shops,
+            currency: content.ids.id(CURRENCY_KEY).unwrap_or_default(),
             npcs,
             objects,
             counters,

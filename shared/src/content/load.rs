@@ -1,6 +1,8 @@
 //! Reading and validating `<content>/data/**/*.toml`.
 
 use super::{Defs, Kind, VarDef, VarValue, VarbitDef};
+use crate::inventory::MAX_STACK;
+use crate::shop::{CURRENCY_KEY, SHOP_SLOTS};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;
@@ -39,6 +41,7 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
         loader.read_file(label, path);
     }
     loader.check_varbits();
+    loader.check_shops();
     if loader.errors.is_empty() {
         Ok(loader.defs)
     } else {
@@ -112,7 +115,7 @@ impl Loader {
         };
         for (prefix, entries) in table {
             let Some(kind) = Kind::from_prefix(&prefix) else {
-                let message = "unknown kind (expected item, npc, object, var or varbit)";
+                let message = "unknown kind (expected item, npc, object, var, varbit or shop)";
                 self.error(file, Some(&prefix), message);
                 continue;
             };
@@ -204,8 +207,61 @@ impl Loader {
                 }
                 self.defs.varbits.insert(key, def);
             }
+            Kind::Shop => {
+                let def: super::ShopDef = parse(value)?;
+                if def.name.trim().is_empty() {
+                    return Err("name must not be empty".into());
+                }
+                if def.stock.len() > SHOP_SLOTS {
+                    return Err(format!("a shelf holds {SHOP_SLOTS} different things"));
+                }
+                self.defs.shops.insert(key, def);
+            }
         }
         Ok(())
+    }
+
+    /// What shops stock and who keeps them, once every file is in.
+    fn check_shops(&mut self) {
+        let mut problems = Vec::new();
+        for (key, shop) in &self.defs.shops {
+            for (i, line) in shop.stock.iter().enumerate() {
+                let item = &line.item;
+                let wrong = match self.defs.items.get(item) {
+                    // An item that was declared but broken already has its own error.
+                    None if self.seen.contains_key(item) => continue,
+                    None => format!("no such item {item:?}"),
+                    Some(_) if item == CURRENCY_KEY => format!("{item} is the money"),
+                    Some(def) if !def.tradeable => format!("{item} cannot be traded"),
+                    Some(def) if def.value == 0 => format!("{item} is worth nothing"),
+                    Some(_) if line.count == 0 || line.count > MAX_STACK => {
+                        format!("{item}: count must be at least 1")
+                    }
+                    Some(_) if shop.stock[..i].iter().any(|l| &l.item == item) => {
+                        format!("{item} is listed twice")
+                    }
+                    Some(_) => continue,
+                };
+                problems.push((key.clone(), wrong));
+            }
+        }
+        for (key, npc) in &self.defs.npcs {
+            let trades = npc.options.iter().any(|o| o == "Trade");
+            match &npc.shop {
+                Some(shop) if !self.seen.contains_key(shop) => {
+                    problems.push((key.clone(), format!("no such shop {shop:?}")));
+                }
+                shop if shop.is_some() != trades => {
+                    let message = "the Trade option and a shop come together";
+                    problems.push((key.clone(), message.into()));
+                }
+                _ => {}
+            }
+        }
+        for (key, message) in problems {
+            let file = self.seen[&key].clone();
+            self.error(&file, Some(&key), message);
+        }
     }
 
     /// References and overlaps, once every file is in.

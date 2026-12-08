@@ -66,6 +66,15 @@ pub enum ClientEvent {
     Bank(Vec<SlotItem>),
     /// The server closed the bank.
     BankClosed,
+    /// We reached a shop: what is on its shelf.
+    ShopOpened {
+        shop: u32,
+        items: Vec<SlotItem>,
+    },
+    /// The shelf after a change.
+    Shop(Vec<SlotItem>),
+    /// The server closed the shop.
+    ShopClosed,
     /// Ground items that appeared or changed, and those gone.
     Ground {
         added: Vec<GroundItem>,
@@ -340,6 +349,21 @@ impl Session {
         self.send(&ClientMessage::BankClose);
     }
 
+    /// Buy `amount` of `item` from a shelf slot; `u32::MAX` is as many as possible.
+    pub fn buy(&mut self, slot: u8, item: u32, amount: u32) {
+        self.send(&ClientMessage::Buy { slot, item, amount });
+    }
+
+    /// Sell `amount` of `item` from an inventory slot.
+    pub fn sell(&mut self, slot: u8, item: u32, amount: u32) {
+        self.send(&ClientMessage::Sell { slot, item, amount });
+    }
+
+    /// Say that the shop has been closed.
+    pub fn shop_close(&mut self) {
+        self.send(&ClientMessage::ShopClose);
+    }
+
     /// Drop what is in a slot.
     pub fn drop_item(&mut self, slot: u8) {
         self.send(&ClientMessage::DropItem { slot });
@@ -449,6 +473,11 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         ServerMessage::BankOpened { items } => vec![ClientEvent::BankOpened(items)],
         ServerMessage::Bank { items } => vec![ClientEvent::Bank(items)],
         ServerMessage::BankClosed => vec![ClientEvent::BankClosed],
+        ServerMessage::ShopOpened { shop, items } => {
+            vec![ClientEvent::ShopOpened { shop, items }]
+        }
+        ServerMessage::Shop { items } => vec![ClientEvent::Shop(items)],
+        ServerMessage::ShopClosed => vec![ClientEvent::ShopClosed],
         ServerMessage::GroundItems { added, removed } => {
             vec![ClientEvent::Ground { added, removed }]
         }

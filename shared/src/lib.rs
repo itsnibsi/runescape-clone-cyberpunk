@@ -11,4 +11,5 @@ pub mod names;
 pub mod pathfinding;
 pub mod protocol;
 pub mod reach;
+pub mod shop;
 pub mod xp;

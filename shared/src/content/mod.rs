@@ -7,8 +7,8 @@ mod ids;
 mod load;
 
 pub use defs::{
-    Defs, Facing, ItemDef, Kind, NpcDef, ObjectDef, ObjectShape, VarDef, VarValue, VarbitDef,
-    WearDef,
+    Defs, Facing, ItemDef, Kind, NpcDef, ObjectDef, ObjectShape, ShopDef, StockDef, VarDef,
+    VarValue, VarbitDef, WearDef,
 };
 pub use ids::IdLock;
 pub use load::{ContentError, load_defs};

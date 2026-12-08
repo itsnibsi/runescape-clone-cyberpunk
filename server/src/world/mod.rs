@@ -25,6 +25,9 @@ pub mod npc;
 mod npc_tests;
 pub mod player;
 pub mod scene;
+mod shop;
+#[cfg(test)]
+mod shop_tests;
 #[cfg(test)]
 mod timing_tests;
 
@@ -118,6 +121,10 @@ pub struct World {
     spawns: Vec<items::Spawn>,
     /// Log lines that belong to no character's save.
     audit: Vec<AuditEntry>,
+    /// By content id.
+    shops: BTreeMap<u32, shop::Shop>,
+    /// The item that shops take and pay.
+    currency: u32,
 }
 
 impl World {
@@ -130,6 +137,14 @@ impl World {
         let npcs: BTreeMap<u32, Npc> = (1..)
             .zip(scene.npcs)
             .map(|(id, npc)| (id, Npc::new(npc, &mut rng)))
+            .collect();
+        let shops = scene
+            .shops
+            .iter()
+            .map(|(&id, stock)| {
+                let keeper = scene_npc_keeping(&npcs, id);
+                (id, shop::Shop::new(keeper, stock))
+            })
             .collect();
         let spawns: Vec<items::Spawn> = scene
             .spawns
@@ -159,6 +174,8 @@ impl World {
             next_ground: 1,
             spawns,
             audit: Vec::new(),
+            shops,
+            currency: scene.currency,
         };
         for index in 0..world.spawns.len() {
             world.lay_spawn(index);
@@ -181,10 +198,12 @@ impl World {
         let mut moves = self.stage_movement();
         moves.extend(self.stage_npcs());
         self.stage_items();
+        self.stage_shops();
         self.stage_autosave();
         self.stage_views(moves, &mut out);
         self.stage_item_views(&mut out);
         self.stage_bank_views(&mut out);
+        self.stage_shop_views(&mut out);
         self.stage_chat(&mut out);
         out
     }
@@ -248,6 +267,13 @@ impl World {
                             | ClientMessage::BankEquip { .. }
                     ) {
                         self.bank_intent(id, &msg, out);
+                    } else if matches!(
+                        msg,
+                        ClientMessage::Buy { .. }
+                            | ClientMessage::Sell { .. }
+                            | ClientMessage::ShopClose
+                    ) {
+                        self.shop_intent(id, &msg, out);
                     } else if let ClientMessage::UseItem {
                         slot,
                         on: UseTarget::Slot(other),
@@ -323,6 +349,8 @@ impl World {
                 bank_open: false,
                 bank_told_open: false,
                 bank_dirty: false,
+                shop: None,
+                shop_told: None,
             },
         );
         self.by_conn.insert(conn, id);
@@ -581,6 +609,7 @@ impl World {
             p.path.clear();
             p.pending = None;
             p.bank_open = false;
+            p.shop = None;
         }
     }
 
@@ -674,6 +703,15 @@ impl World {
                 }
             }
         }
+        for p in self.players.values() {
+            h.u64(p.shop.map_or(0, u64::from));
+        }
+        for (&id, shop) in &self.shops {
+            h.u64(u64::from(id));
+            for v in shop.state() {
+                h.u64(v);
+            }
+        }
         for (&id, lying) in &self.ground {
             h.u64(u64::from(id));
             h.tile(lying.position);
@@ -682,6 +720,12 @@ impl World {
         }
         h.finish()
     }
+}
+
+/// The name of whoever keeps shop `id`, for its messages.
+fn scene_npc_keeping(npcs: &BTreeMap<u32, Npc>, id: u32) -> String {
+    let keeper = npcs.values().find(|n| n.scene.life.shop == Some(id));
+    keeper.map_or_else(|| "The shop".to_string(), |n| n.scene.name.clone())
 }
 
 fn save_of(player: &Player) -> SaveRequest {

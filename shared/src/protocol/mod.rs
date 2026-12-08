@@ -16,7 +16,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 13;
+pub const PROTOCOL_VERSION: u16 = 14;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -125,6 +125,22 @@ pub enum ClientMessage {
         slot: u8,
         item: u32,
     },
+    /// Intent: buy `amount` from a shelf slot; `u32::MAX` is as many as possible. `item` is what the client saw there:
+    /// the shelf changes under people. This and the two below do nothing unless a shop is open.
+    Buy {
+        slot: u8,
+        item: u32,
+        amount: u32,
+    },
+    /// Intent: sell `amount` of what is in this inventory slot, taking more of the same from other slots if it does not
+    /// stack. `item` is what the client saw there.
+    Sell {
+        slot: u8,
+        item: u32,
+        amount: u32,
+    },
+    /// The client has closed the shop.
+    ShopClose,
 }
 
 /// What an item is used on.
@@ -224,6 +240,18 @@ pub enum ServerMessage {
     },
     /// The server closed the bank.
     BankClosed,
+    /// The recipient has reached shop `shop`: what is on its shelf. A line it keeps but has none of is listed with a
+    /// count of 0.
+    ShopOpened {
+        shop: u32,
+        items: Vec<SlotItem>,
+    },
+    /// The shelf after a change, while the shop is open.
+    Shop {
+        items: Vec<SlotItem>,
+    },
+    /// The server closed the shop.
+    ShopClosed,
 }
 
 /// Outcome of a `Login`.

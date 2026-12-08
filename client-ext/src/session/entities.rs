@@ -205,6 +205,9 @@ impl EntityTable {
             | ClientEvent::BankOpened(_)
             | ClientEvent::Bank(_)
             | ClientEvent::BankClosed
+            | ClientEvent::ShopOpened { .. }
+            | ClientEvent::Shop(_)
+            | ClientEvent::ShopClosed
             | ClientEvent::Appearance { .. }
             | ClientEvent::Ground { .. }
             | ClientEvent::RunEnergy(_)

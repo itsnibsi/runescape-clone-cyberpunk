@@ -35,6 +35,8 @@ fn world() -> TestWorld {
         stackable,
         weight_g: 100,
         wear,
+        value: 0,
+        tradeable: true,
     };
     let window = SceneObject {
         footprint: Footprint {

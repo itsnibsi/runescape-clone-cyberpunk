@@ -1,0 +1,391 @@
+//! Shops: a shelf everyone shares, bought from and sold to for Scrip. A trade changes goods and money together or not
+//! at all, and saves the character at once with its audit lines. A shop's own lines come back after selling, and
+//! whatever else is on the shelf is slowly cleared away.
+
+use super::items::FULL;
+use super::player::PlayerId;
+use super::{Outbound, World, save_of};
+use crate::persist::AuditEntry;
+use shared::inventory::{INVENTORY_SLOTS, MAX_STACK, SlotItem};
+use shared::protocol::{ClientMessage, ServerMessage};
+use shared::shop::{CLEAR_TICKS, RESTOCK_TICKS, SHOP_SLOTS, buy_price, sell_price};
+
+const CANNOT_AFFORD: &str = "You can't afford that.";
+const POCKETS_FULL: &str = "You can't carry any more Scrip.";
+
+/// One shelf slot.
+#[derive(Clone, Debug)]
+pub(super) struct Line {
+    item: u32,
+    count: u32,
+    /// How many the shop keeps of it; 0 for something it was only sold.
+    keeps: u32,
+    /// When the count next moves one towards `keeps`.
+    due: Option<u64>,
+}
+
+impl Line {
+    /// Start, keep or stop the clock after a trade.
+    fn retime(&mut self, before: u32, tick: u64) {
+        let wait = |count: u32| match count.cmp(&self.keeps) {
+            std::cmp::Ordering::Less => Some(RESTOCK_TICKS),
+            std::cmp::Ordering::Greater => Some(CLEAR_TICKS),
+            std::cmp::Ordering::Equal => None,
+        };
+        let now = wait(self.count);
+        // Going further the same way does not put off what was already on its way.
+        if now != wait(before) || self.due.is_none() {
+            self.due = now.map(|w| tick + w);
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub(super) struct Shop {
+    /// Who the messages name.
+    keeper: String,
+    /// Its own lines first, which stay when sold out; then what it has been sold.
+    shelf: Vec<Line>,
+    /// Changed since those looking were last told.
+    dirty: bool,
+}
+
+impl Shop {
+    pub(super) fn new(keeper: String, stock: &[(u32, u32)]) -> Shop {
+        let shelf = stock
+            .iter()
+            .take(SHOP_SLOTS)
+            .map(|&(item, count)| Line {
+                item,
+                count,
+                keeps: count,
+                due: None,
+            })
+            .collect();
+        Shop {
+            keeper,
+            shelf,
+            dirty: false,
+        }
+    }
+
+    fn items(&self) -> Vec<SlotItem> {
+        let slots = self.shelf.iter().enumerate();
+        slots
+            .map(|(slot, line)| SlotItem {
+                slot: slot as u8,
+                item: line.item,
+                count: line.count,
+            })
+            .collect()
+    }
+
+    /// For the world's digest.
+    pub(super) fn state(&self) -> impl Iterator<Item = u64> + '_ {
+        self.shelf.iter().flat_map(|l| {
+            [
+                u64::from(l.item),
+                u64::from(l.count),
+                l.due.unwrap_or_default(),
+            ]
+        })
+    }
+
+    /// Drop the sold-out lines it does not keep.
+    fn tidy(&mut self) {
+        self.shelf.retain(|l| l.count > 0 || l.keeps > 0);
+    }
+}
+
+/// What a trade came to: the audit lines, and why it fell short if it did.
+#[derive(Default)]
+struct Trade {
+    changes: Vec<(u32, i64, &'static str)>,
+    problem: Option<String>,
+}
+
+impl World {
+    /// The player has reached a shopkeeper.
+    pub(super) fn open_shop(&mut self, id: PlayerId, shop: u32) {
+        if let Some(player) = self.players.get_mut(&id)
+            && self.shops.contains_key(&shop)
+        {
+            player.shop = Some(shop);
+        }
+    }
+
+    /// One of the shop messages. All but closing are ignored unless a shop is open.
+    pub(super) fn shop_intent(
+        &mut self,
+        id: PlayerId,
+        msg: &ClientMessage,
+        out: &mut Vec<Outbound>,
+    ) {
+        let Some(player) = self.players.get_mut(&id) else {
+            return;
+        };
+        if matches!(msg, ClientMessage::ShopClose) {
+            // The client has closed it already, so there is nothing to tell.
+            player.shop = None;
+            player.shop_told = None;
+            return;
+        }
+        let Some(shop) = player.shop else {
+            return;
+        };
+        let trade = match *msg {
+            ClientMessage::Buy { slot, item, amount } => {
+                self.buy(id, shop, usize::from(slot), item, amount)
+            }
+            ClientMessage::Sell { slot, item, amount } => {
+                self.sell(id, shop, usize::from(slot), item, amount)
+            }
+            _ => None,
+        };
+        let (Some(trade), Some(player)) = (trade, self.players.get_mut(&id)) else {
+            return;
+        };
+        if let Some(text) = trade.problem {
+            out.push(Outbound {
+                conn: player.conn,
+                msg: ServerMessage::GameMessage {
+                    text,
+                    speaker: None,
+                },
+            });
+        }
+        if trade.changes.is_empty() {
+            return;
+        }
+        player.inventory_dirty = true;
+        let mut save = save_of(player);
+        let (tick, character) = (self.tick, player.character_id);
+        save.audit.extend(
+            trade
+                .changes
+                .iter()
+                .map(|&(item, count, reason)| AuditEntry {
+                    tick,
+                    character_id: Some(character),
+                    item,
+                    count,
+                    reason,
+                }),
+        );
+        self.saves.push(save);
+    }
+
+    /// Buy up to `amount` from a shelf slot. `None` for a request that does not match the shelf.
+    fn buy(
+        &mut self,
+        id: PlayerId,
+        shop: u32,
+        slot: usize,
+        item: u32,
+        amount: u32,
+    ) -> Option<Trade> {
+        let currency = self.currency;
+        let info = self.item_info.get(&item)?;
+        let (price, stackable) = (buy_price(info.value), info.stackable);
+        let player = self.players.get_mut(&id)?;
+        let shop = self.shops.get_mut(&shop)?;
+        let stock = shop.shelf.get(slot).filter(|l| l.item == item)?.count;
+        if amount == 0 || price == 0 {
+            return None;
+        }
+        let mut trade = Trade::default();
+        let want = amount.min(stock);
+        // "All" running out of stock is no surprise, unless there was none to begin with.
+        if stock == 0 || (amount != u32::MAX && stock < amount) {
+            trade.problem = Some(format!("{} has none left.", shop.keeper));
+        }
+        let purse = (0..INVENTORY_SLOTS).find_map(|s| {
+            let stack = player.inventory.get(s).filter(|i| i.item == currency)?;
+            Some((s, stack.count))
+        });
+        let (purse, money) = purse.unwrap_or((0, 0));
+        let mut n = want.min(money / price);
+        if n < want {
+            trade.problem = Some(CANNOT_AFFORD.into());
+        }
+        // Paying may empty the purse and free its slot, so room is counted after paying. Buying fewer can only take
+        // that slot back, so this settles within a few turns.
+        let pay = |n: u32| {
+            let mut after = player.inventory.clone();
+            after.remove(purse, n * price);
+            after
+        };
+        while n > 0 {
+            let room = pay(n).room_for(item, stackable);
+            if room >= n {
+                break;
+            }
+            n = room;
+            trade.problem = Some(FULL.into());
+        }
+        if n > 0 {
+            let mut after = pay(n);
+            if after.add(item, n, stackable) {
+                player.inventory = after;
+                let line = &mut shop.shelf[slot];
+                line.count -= n;
+                line.retime(stock, self.tick);
+                shop.tidy();
+                shop.dirty = true;
+                trade.changes.push((item, i64::from(n), "shop_buy"));
+                trade
+                    .changes
+                    .push((currency, -i64::from(n * price), "shop_buy"));
+            }
+        }
+        Some(trade)
+    }
+
+    /// Sell up to `amount` of what is in an inventory slot. `None` for a request that does not match what is carried.
+    fn sell(
+        &mut self,
+        id: PlayerId,
+        shop: u32,
+        slot: usize,
+        item: u32,
+        amount: u32,
+    ) -> Option<Trade> {
+        let currency = self.currency;
+        let player = self.players.get_mut(&id)?;
+        let shop = self.shops.get_mut(&shop)?;
+        player.inventory.get(slot).filter(|s| s.item == item)?;
+        if amount == 0 {
+            return None;
+        }
+        let refused = |problem: String| {
+            Some(Trade {
+                problem: Some(problem),
+                ..Trade::default()
+            })
+        };
+        let info = self.item_info.get(&item);
+        let Some(info) = info.filter(|i| i.tradeable && item != currency) else {
+            return refused(format!("{} won't buy that.", shop.keeper));
+        };
+        let price = sell_price(info.value);
+        if price == 0 {
+            return refused(format!("{} won't pay for that.", shop.keeper));
+        }
+        let at = shop.shelf.iter().position(|l| l.item == item);
+        if at.is_none() && shop.shelf.len() >= SHOP_SLOTS {
+            return refused(format!("{} has no room for that.", shop.keeper));
+        }
+        let stock = at.map_or(0, |at| shop.shelf[at].count);
+        let slots = (slot..INVENTORY_SLOTS).chain(0..slot);
+        let holding: Vec<(usize, u32)> = slots
+            .filter_map(|s| {
+                let stack = player.inventory.get(s).filter(|i| i.item == item)?;
+                Some((s, stack.count))
+            })
+            .collect();
+        let held: u32 = holding.iter().map(|&(_, count)| count).sum();
+        let mut trade = Trade::default();
+        let mut n = amount.min(held).min(MAX_STACK - stock);
+        let money: u32 = (0..INVENTORY_SLOTS)
+            .filter_map(|s| player.inventory.get(s))
+            .filter(|s| s.item == currency)
+            .map(|s| s.count)
+            .sum();
+        let affordable = MAX_STACK.saturating_sub(money) / price;
+        if affordable < n {
+            n = affordable;
+            trade.problem = Some(POCKETS_FULL.into());
+        }
+        if n == 0 {
+            return Some(trade);
+        }
+        // Worked out on a copy, so that with nowhere to put the pay nothing changes at all.
+        let mut after = player.inventory.clone();
+        let mut left = n;
+        for (s, _) in holding {
+            left -= after.remove(s, left);
+        }
+        if !after.add(currency, n * price, true) {
+            return refused(FULL.into());
+        }
+        player.inventory = after;
+        let at = at.unwrap_or_else(|| {
+            shop.shelf.push(Line {
+                item,
+                count: 0,
+                keeps: 0,
+                due: None,
+            });
+            shop.shelf.len() - 1
+        });
+        let line = &mut shop.shelf[at];
+        line.count += n;
+        line.retime(stock, self.tick);
+        shop.dirty = true;
+        trade.changes.push((item, -i64::from(n), "shop_sell"));
+        trade
+            .changes
+            .push((currency, i64::from(n * price), "shop_sell"));
+        Some(trade)
+    }
+
+    /// Restock and clear whatever is due.
+    pub(super) fn stage_shops(&mut self) {
+        let tick = self.tick;
+        for shop in self.shops.values_mut() {
+            for line in &mut shop.shelf {
+                if line.due.is_none_or(|due| tick < due) {
+                    continue;
+                }
+                let before = line.count;
+                if line.count < line.keeps {
+                    line.count += 1;
+                } else {
+                    line.count -= 1;
+                    self.audit.push(AuditEntry {
+                        tick,
+                        character_id: None,
+                        item: line.item,
+                        count: -1,
+                        reason: "shop_clear",
+                    });
+                }
+                line.due = None;
+                line.retime(before, tick);
+                shop.dirty = true;
+            }
+            shop.tidy();
+        }
+    }
+
+    /// Stage 8: tell each player whose shop opened, closed or changed.
+    pub(super) fn stage_shop_views(&mut self, out: &mut Vec<Outbound>) {
+        for player in self.players.values_mut() {
+            let open = player.shop.and_then(|id| Some((id, self.shops.get(&id)?)));
+            let msg = match (player.shop_told, open) {
+                (told, Some((id, shop))) if told != Some(id) => ServerMessage::ShopOpened {
+                    shop: id,
+                    items: shop.items(),
+                },
+                (Some(_), Some((_, shop))) if shop.dirty => ServerMessage::Shop {
+                    items: shop.items(),
+                },
+                (Some(_), None) => ServerMessage::ShopClosed,
+                _ => continue,
+            };
+            player.shop_told = player.shop;
+            out.push(Outbound {
+                conn: player.conn,
+                msg,
+            });
+        }
+        for shop in self.shops.values_mut() {
+            shop.dirty = false;
+        }
+    }
+
+    /// What is on a shop's shelf.
+    pub fn shelf(&self, shop: u32) -> Vec<SlotItem> {
+        self.shops.get(&shop).map(Shop::items).unwrap_or_default()
+    }
+}

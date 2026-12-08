@@ -12,10 +12,18 @@ pub enum Kind {
     Object,
     Var,
     Varbit,
+    Shop,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 5] = [Kind::Item, Kind::Npc, Kind::Object, Kind::Var, Kind::Varbit];
+    pub const ALL: [Kind; 6] = [
+        Kind::Item,
+        Kind::Npc,
+        Kind::Object,
+        Kind::Var,
+        Kind::Varbit,
+        Kind::Shop,
+    ];
 
     pub fn prefix(self) -> &'static str {
         match self {
@@ -24,6 +32,7 @@ impl Kind {
             Kind::Object => "object",
             Kind::Var => "var",
             Kind::Varbit => "varbit",
+            Kind::Shop => "shop",
         }
     }
 
@@ -98,6 +107,28 @@ pub struct NpcDef {
     /// Which way it stands until it walks somewhere or someone speaks to it.
     #[serde(default)]
     pub facing: Facing,
+    /// Key of the shop it keeps, which its `Trade` option opens.
+    #[serde(default)]
+    pub shop: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ShopDef {
+    /// The title of its window.
+    pub name: String,
+    /// Its own lines, in shelf order.
+    #[serde(default)]
+    pub stock: Vec<StockDef>,
+}
+
+/// One of a shop's own lines.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StockDef {
+    pub item: String,
+    /// How many the shelf holds when full.
+    pub count: u32,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -204,6 +235,7 @@ pub struct Defs {
     pub objects: BTreeMap<String, ObjectDef>,
     pub vars: BTreeMap<String, VarDef>,
     pub varbits: BTreeMap<String, VarbitDef>,
+    pub shops: BTreeMap<String, ShopDef>,
 }
 
 impl Defs {
@@ -215,6 +247,7 @@ impl Defs {
             Kind::Object => Box::new(self.objects.keys()),
             Kind::Var => Box::new(self.vars.keys()),
             Kind::Varbit => Box::new(self.varbits.keys()),
+            Kind::Shop => Box::new(self.shops.keys()),
         }
     }
 

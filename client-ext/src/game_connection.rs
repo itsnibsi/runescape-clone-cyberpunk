@@ -286,6 +286,46 @@ impl GameConnection {
         }
     }
 
+    /// Buy `amount` of item `item` from a shelf slot; 4294967295 is as many as possible.
+    #[func]
+    fn buy(&mut self, slot: i64, item: i64, amount: i64) {
+        let (Ok(slot), Ok(item), Ok(amount)) = (
+            u8::try_from(slot),
+            u32::try_from(item),
+            u32::try_from(amount),
+        ) else {
+            godot_warn!("GameConnection.buy: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.buy(slot, item, amount);
+        }
+    }
+
+    /// Sell `amount` of item `item` from an inventory slot.
+    #[func]
+    fn sell(&mut self, slot: i64, item: i64, amount: i64) {
+        let (Ok(slot), Ok(item), Ok(amount)) = (
+            u8::try_from(slot),
+            u32::try_from(item),
+            u32::try_from(amount),
+        ) else {
+            godot_warn!("GameConnection.sell: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.sell(slot, item, amount);
+        }
+    }
+
+    /// Say that the shop has been closed.
+    #[func]
+    fn shop_close(&mut self) {
+        if let Some(session) = self.ready() {
+            session.shop_close();
+        }
+    }
+
     /// Drop what is in a slot.
     #[func]
     fn drop_item(&mut self, slot: i64) {
@@ -393,6 +433,7 @@ impl GameConnection {
     /// `chat` (`speaker`, `name`, `text`), `inventory` and `equipment` (`items`: `slot`, `item`, `count`),
     /// `appearance` (`id`, `items`: the item ids that show on that player),
     /// `bank_opened` and `bank` (`items`, as `inventory`) and `bank_closed`,
+    /// `shop_opened` (`shop`, `items`), `shop` (`items`) and `shop_closed`,
     /// `ground` (`added`: `id`, `x`, `y`, `item`, `count`; `removed`: ids),
     /// `run_energy` (`percent`), `layout` (`text`, our saved interface layout) and `disconnected` (`reason`). An `entered` entity has `kind` "player" (with `name`)
     /// or "npc" (with `npc`, its content id).
@@ -472,6 +513,19 @@ impl GameConnection {
                 }
                 ClientEvent::BankClosed => {
                     out.push(&vdict! { "type" => "bank_closed" });
+                }
+                ClientEvent::ShopOpened { shop, items } => {
+                    out.push(&vdict! {
+                        "type" => "shop_opened",
+                        "shop" => i64::from(shop),
+                        "items" => &slot_list(items),
+                    });
+                }
+                ClientEvent::Shop(items) => {
+                    out.push(&vdict! { "type" => "shop", "items" => &slot_list(items) });
+                }
+                ClientEvent::ShopClosed => {
+                    out.push(&vdict! { "type" => "shop_closed" });
                 }
                 ClientEvent::Appearance { entity, worn } => {
                     let items: PackedInt64Array = worn.into_iter().map(i64::from).collect();
