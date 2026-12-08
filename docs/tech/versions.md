@@ -5,7 +5,8 @@
 | Rust | 1.98.1 (MSRV 1.95 from sysinfo; 1.94 from gdext/sqlx) | edition 2024 |
 | Godot | 4.7.2-stable | local: `D:\Tools\Godot-4.7.2\` (not committed). 4.8 is still in development |
 | godot (gdext) | 0.5.6, feature `api-4-7` | |
-| mlua | 0.12.3, features `luau`, `vendored` | needs a C++ compiler (MSVC on Windows) |
+| mlua | 0.12.3, features `luau`, `vendored` | needs a C++ compiler (MSVC on Windows); `send` so the world can move to the tick thread |
+| luau-lsp | 1.70.1 | type-checks content scripts in CI (pinned by SHA-256); optional locally |
 | sqlx | 0.9.1, `runtime-tokio`, `sqlite`, `migrate`, `macros` | `macros` only for `migrate!`; no `query!` macros |
 | tokio | 1.54.1 | features: `rt-multi-thread`, `macros`, `net`, `time`, `signal`, `sync` `io-util` |
 | tracing | 0.1.44 | |

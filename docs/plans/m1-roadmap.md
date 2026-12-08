@@ -37,8 +37,9 @@ chat (`2026-12-07-chat.md`, done).
 10. **Items, inventory, equipment, bank, shop, ground items**, in four parts: items, inventory and ground items
     (`2026-12-07-items-inventory.md`, done); then equipment (`2026-12-08-equipment.md`, done); bank (`2026-12-08-bank.md`, done; tabs and noted items later); shop (`2026-12-08-shop.md`, done). XP drops
     and level-up messages moved to step 12, where XP first appears.
-11. **Luau server scripting.** `mlua` sandbox with instruction budgets, suspendable dialogue and quest scripts, typed
-    API (`.d.luau` generation), hot reload in dev builds, dialogue UI.
+11. **Luau server scripting** (`2026-12-08-luau-scripting.md`, done): `mlua` sandbox with instruction budgets,
+    suspendable dialogue scripts, typed API (`.d.luau` generation), hot reload in dev builds, dialogue window, Mara's
+    errand.
 12. **Skills loop.** Salvaging, Fabrication, Fishing, Cooking: gather, craft, XP, level requirements, skill panel.
 13. **Combat.** Ability bar, global cooldown, adrenaline, accuracy and damage, NPC AI (aggro, leash), drop tables, death
     and the recovery cache; Attack, Strength, Defence, Ranged, Constitution.

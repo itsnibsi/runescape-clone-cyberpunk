@@ -141,6 +141,10 @@ pub struct World {
     talks_closed: Vec<PlayerId>,
     /// Numbers the next dialogue line, so an old answer cannot fit a new one.
     next_line: u16,
+    /// Someone asked for the scripts to be reread; the tick runner does it.
+    reload_wanted: bool,
+    /// Told to everyone on the next tick.
+    notices: Vec<String>,
 }
 
 impl World {
@@ -197,6 +201,8 @@ impl World {
             talks: BTreeMap::new(),
             talks_closed: Vec::new(),
             next_line: 0,
+            reload_wanted: false,
+            notices: Vec::new(),
         };
         for index in 0..world.spawns.len() {
             world.lay_spawn(index);
@@ -217,6 +223,7 @@ impl World {
         self.stage_input(inputs, &mut out);
         // Before anything can open a new conversation, or its window would be closed again.
         self.close_talks(&mut out);
+        self.send_notices(&mut out);
         self.stage_actions(&mut out);
         self.stage_dialogue(&mut out);
         let mut moves = self.stage_movement();

@@ -1,6 +1,7 @@
 //! Validates `content/` and maintains its id lock. Exit codes: 0 fine, 1 problems found, 2 bad arguments.
 
 mod assets;
+mod scripts;
 
 use shared::content::{Content, ContentError, Defs, IdLock, Kind, LOCK_FILE, load_defs};
 use shared::map::load_maps;
@@ -11,7 +12,7 @@ use std::process::ExitCode;
 const USAGE: &str = "usage: content-check [--content <dir>] [--init | --write | --rename <old> <new> | --retire <key>]
   (no action)  validate the content and its ids
   --init       create ids.lock (only when there is none)
-  --write      give new keys their ids
+  --write      give new keys their ids and rewrite the script typings
   --rename     move an id to a renamed key (rename it in the data first)
   --retire     park the id of a removed key for good";
 
@@ -96,7 +97,8 @@ fn run(root: &Path, action: Action) -> Result<(), Vec<String>> {
             };
             let content = Content::load(root).map_err(messages)?;
             let map = load_maps(root, &content.defs).map_err(messages)?;
-            let mut problems = assets::problems(root);
+            let mut problems = scripts::problems(root, &content);
+            problems.extend(assets::problems(root));
             problems.extend(assets::missing_models(root, &content.defs));
             if !problems.is_empty() {
                 return Err(problems);
@@ -123,6 +125,7 @@ fn run(root: &Path, action: Action) -> Result<(), Vec<String>> {
             for (key, id) in &added {
                 println!("{key} = {id}");
             }
+            scripts::write_typings(root)?;
             println!("OK: {} new id(s)", added.len());
         }
         Action::Rename(old, new) => {

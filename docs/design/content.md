@@ -31,7 +31,8 @@ listed. Only Wear and Equip do anything yet, on items with a `wear` table (`docs
 - Do not list `Examine`, `Walk here` or `Cancel`: the client adds them.
 - Varbits of one var must not overlap; bits are 0 to 31. A varbit starts with whatever those bits are in the var's default.
 - Unknown fields are errors. All numbers are integers.
-- Vars are only declared so far. Saving and syncing their values arrives with the first thing that writes one.
+- Vars are saved with the character once a script sets them (`scripting.md`). They are not sent to the client yet, and
+  scripts cannot reach varbits yet.
 
 ## Everyday commands
 Run from the repository root.
@@ -39,7 +40,7 @@ Run from the repository root.
 | Task | Do |
 |---|---|
 | Check everything (CI does this) | `cargo run -p content-check` |
-| Add content | write the TOML, then `cargo run -p content-check -- --write` and commit both |
+| Add content | write the TOML, then `cargo run -p content-check -- --write` and commit it with the lock and the script typings |
 | Rename a key | rename it in the TOML, then `-- --rename item.old item.new` |
 | Remove a key | delete it from the TOML, then `-- --retire item.old` |
 

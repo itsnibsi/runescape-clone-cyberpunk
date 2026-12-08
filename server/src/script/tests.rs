@@ -240,8 +240,8 @@ fn every_load_problem_is_reported_with_its_file() {
 
 #[test]
 fn bad_arguments_end_the_script() {
-    assert!(failure("has('item.nothing', 1)").contains("item.nothing"));
-    assert!(failure("var('var.nothing')").contains("var.nothing"));
+    assert!(failure("has('item.' .. 'nothing', 1)").contains("item.nothing"));
+    assert!(failure("var('var.' .. 'nothing')").contains("var.nothing"));
     failure("has('item.plank', 0)");
     failure("has('item.plank', 1.5)");
     failure("exchange{ give = { ['item.plank'] = -1 } }");
@@ -273,4 +273,69 @@ fn sources_are_read_in_path_order() {
             .unwrap()
             .is_empty()
     );
+}
+
+#[test]
+fn the_typings_name_every_key() {
+    let typings = definitions(&content());
+    for line in [
+        r#"type ItemKey = "item.plank" | "item.scrip""#,
+        r#"type NpcKey = "npc.mara""#,
+        r#"declare var: ((key: "var.count") -> number) & ((key: "var.seen") -> boolean)"#,
+    ] {
+        assert!(typings.contains(line), "{line}\n{typings}");
+    }
+    // Every function a script can call is declared.
+    for line in include_str!("prelude.luau").lines() {
+        if let Some(rest) = line.strip_prefix("function ") {
+            let name = rest.split('(').next().unwrap();
+            assert!(
+                typings.contains(&format!("declare function {name}("))
+                    || typings.contains(&format!("declare {name}:")),
+                "{name}"
+            );
+        }
+    }
+    assert!(typings.contains("declare function on_npc("));
+}
+
+#[test]
+fn a_reload_happens_only_when_the_files_change_or_when_asked() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("scripts/server");
+    std::fs::create_dir_all(&root).unwrap();
+    let write = |code: &str| std::fs::write(root.join("a.luau"), code).unwrap();
+    write("on_npc('npc.mara', 'Talk to', function() end)");
+    let mut reloader = Reloader::new(dir.path(), content());
+    assert!(reloader.poll(false).is_none(), "what is already running");
+    assert!(reloader.poll(true).unwrap().is_ok());
+
+    write("on_npc('npc.mara', 'Poke', function() end)");
+    let host = reloader.poll(false).unwrap().ok().unwrap();
+    assert!(host.handles(NPC, "Poke") && !host.handles(NPC, "Talk to"));
+    assert!(reloader.poll(false).is_none());
+
+    write("on_npc(");
+    assert!(reloader.poll(false).unwrap().is_err());
+    assert!(
+        reloader.poll(false).is_none(),
+        "a broken file is reported once"
+    );
+}
+
+#[test]
+fn a_misspelled_key_anywhere_in_a_file_stops_it_loading() {
+    for code in [
+        "local function f() exchange({ take = { ['item.plonk'] = 1 } }) end",
+        "local function f() has(\"item.plonk\") end",
+        "local KEY = 'var.cout'",
+        "local function f() on_npc(\"npc.nobody\", 'Talk to', f) end",
+    ] {
+        let errors = ScriptHost::load(&[source("k.luau", code)], &content());
+        let errors = errors.err().unwrap_or_else(|| panic!("{code}"));
+        assert!(errors[0].starts_with("k.luau: there is no "), "{errors:?}");
+    }
+    // Prose that merely looks a bit like one is left alone.
+    let prose = "local a = \"It's one item. Or var. npc.\" local b = 'item.' local c = 'items.x'";
+    assert!(ScriptHost::load(&[source("p.luau", prose)], &content()).is_ok());
 }

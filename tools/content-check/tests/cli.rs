@@ -220,3 +220,36 @@ model = \"characters/b.tscn\"
     let (code, _, err) = run(&root, &[]);
     assert_eq!(code, 0, "{err}");
 }
+
+#[test]
+fn scripts_are_loaded_and_their_typings_kept_current() {
+    let dir = content(A);
+    run(dir.path(), &["--init"]);
+    let scripts = dir.path().join("scripts/server");
+    fs::create_dir_all(&scripts).unwrap();
+    fs::write(scripts.join("a.luau"), "-- nothing yet").unwrap();
+    let types = dir.path().join("scripts/types/server.d.luau");
+
+    let (code, _, err) = run(dir.path(), &[]);
+    assert_eq!(code, 1);
+    assert!(err.contains("server.d.luau"), "{err}");
+    assert_eq!(run(dir.path(), &["--write"]).0, 0);
+    assert!(fs::read_to_string(&types).unwrap().contains("\"item.a\""));
+    assert_eq!(run(dir.path(), &[]).0, 0);
+    // A checkout that turned the line ends into CRLF is still current.
+    let crlf = fs::read_to_string(&types).unwrap().replace('\n', "\r\n");
+    fs::write(&types, crlf).unwrap();
+    assert_eq!(run(dir.path(), &[]).0, 0);
+
+    fs::write(
+        scripts.join("a.luau"),
+        "on_npc('npc.nobody', 'Talk to', function() end)",
+    )
+    .unwrap();
+    let (code, _, err) = run(dir.path(), &[]);
+    assert_eq!(code, 1);
+    assert!(
+        err.contains("a.luau") && err.contains("npc.nobody"),
+        "{err}"
+    );
+}

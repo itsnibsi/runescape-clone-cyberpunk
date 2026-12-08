@@ -155,6 +155,7 @@ dependencies = [
 name = "content-check"
 version = "0.0.1"
 dependencies = [
+ "server",
  "shared",
  "tempfile",
 ]

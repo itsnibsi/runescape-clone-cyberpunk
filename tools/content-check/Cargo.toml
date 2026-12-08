@@ -6,6 +6,8 @@ publish.workspace = true
 
 [dependencies]
 shared.workspace = true
+# For loading scripts the way the server will, and for their typings.
+server = { path = "../../server" }
 
 [dev-dependencies]
 tempfile.workspace = true

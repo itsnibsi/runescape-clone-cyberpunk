@@ -53,6 +53,37 @@ impl World {
         self.scripts = Some(scripts);
     }
 
+    /// Whether `::reload` was used since the last call.
+    pub fn take_reload_request(&mut self) -> bool {
+        std::mem::take(&mut self.reload_wanted)
+    }
+
+    /// Scripts have been reread. Broken ones are reported and the old keep running.
+    pub fn reload(&mut self, loaded: Result<ScriptHost, Vec<String>>) {
+        match loaded {
+            Ok(scripts) => {
+                self.set_scripts(scripts);
+                tracing::info!("scripts reloaded");
+                self.notices.push("Scripts reloaded.".into());
+            }
+            Err(errors) => {
+                for error in &errors {
+                    tracing::error!("{error}");
+                }
+                let first = errors.first().map_or("unknown problem", String::as_str);
+                self.notices.push(format!("Scripts not reloaded: {first}"));
+            }
+        }
+    }
+
+    pub(super) fn send_notices(&mut self, out: &mut Vec<Outbound>) {
+        for text in std::mem::take(&mut self.notices) {
+            for player in self.players.values() {
+                tell(player, text.clone(), out);
+            }
+        }
+    }
+
     /// Whether a script answers this option of the NPC with entity id `npc`.
     pub(super) fn scripted(&self, npc: u32, option: &str) -> bool {
         let kind = self.npcs.get(&npc).map(|n| n.scene.npc);

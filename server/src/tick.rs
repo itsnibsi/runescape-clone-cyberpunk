@@ -6,6 +6,7 @@
 
 use crate::online::OnlineClaim;
 use crate::persist::PersistHandle;
+use crate::script::Reloader;
 use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::{Outbound, World, WorldInput};
 use shared::protocol::{ClientMessage, ServerMessage};
@@ -229,6 +230,18 @@ impl TickRunner {
         budget: TickBudget,
         persist: Option<PersistHandle>,
     ) -> TickHandle {
+        Self::spawn_reloading(world, events, interval, budget, persist, None)
+    }
+
+    /// [`Self::spawn`], also rereading scripts as they change: for a dev server.
+    pub fn spawn_reloading(
+        world: World,
+        events: mpsc::Receiver<NetEvent>,
+        interval: Duration,
+        budget: TickBudget,
+        persist: Option<PersistHandle>,
+        reloader: Option<Reloader>,
+    ) -> TickHandle {
         let (stop, stop_rx) = std_mpsc::channel();
         let ticks = Arc::new(AtomicU64::new(0));
         let players = Arc::new(AtomicUsize::new(0));
@@ -247,6 +260,7 @@ impl TickRunner {
             persist,
             claims: HashMap::new(),
             leaving: Vec::new(),
+            reloader,
         };
         let thread = std::thread::Builder::new()
             .name("tick".into())
@@ -279,9 +293,25 @@ struct LoopState {
     leaving: Vec<ConnId>,
     /// Only a dev server tells clients how long its ticks take.
     stats: Option<TickStats>,
+    reloader: Option<Reloader>,
 }
 
+/// How often, in ticks, a dev server looks for edited scripts.
+const RELOAD_EVERY: u64 = 10;
+
 impl LoopState {
+    fn reload_scripts(&mut self) {
+        let asked = self.world.take_reload_request();
+        let Some(reloader) = &mut self.reloader else {
+            return;
+        };
+        if (asked || self.world.tick_count().is_multiple_of(RELOAD_EVERY))
+            && let Some(loaded) = reloader.poll(asked)
+        {
+            self.world.reload(loaded);
+        }
+    }
+
     fn run(mut self) {
         let mut schedule = Schedule::new(self.interval, Instant::now());
         loop {
@@ -290,6 +320,7 @@ impl LoopState {
                 Err(std_mpsc::RecvTimeoutError::Timeout) => {}
                 Ok(()) | Err(std_mpsc::RecvTimeoutError::Disconnected) => break,
             }
+            self.reload_scripts();
             self.run_one_tick();
             if let Some(late) = schedule.finish_tick(Instant::now()) {
                 tracing::warn!(

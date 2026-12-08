@@ -7,7 +7,7 @@
 use crate::online::OnlineSet;
 use crate::persist::snapshot::CharacterSnapshot;
 use crate::persist::{PersistConfig, PersistError, PersistHandle, Persistence, SqliteStore};
-use crate::script::ScriptHost;
+use crate::script::{Reloader, ScriptHost};
 use crate::tick::{NetEvent, TickBudget, TickHandle, TickRunner};
 use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::scene::Scene;
@@ -71,6 +71,8 @@ pub struct ServerConfig {
     pub scene: Scene,
     /// Loaded server scripts.
     pub scripts: Option<ScriptHost>,
+    /// Set on a dev server, to pick up edited scripts.
+    pub reload: Option<Reloader>,
 }
 
 impl Default for ServerConfig {
@@ -87,6 +89,7 @@ impl Default for ServerConfig {
             fingerprint: 0,
             scene: Scene::default(),
             scripts: None,
+            reload: None,
         }
     }
 }
@@ -149,12 +152,13 @@ pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Res
     if let Some(scripts) = cfg.scripts {
         world.set_scripts(scripts);
     }
-    let handle = TickRunner::spawn(
+    let handle = TickRunner::spawn_reloading(
         world,
         events_rx,
         cfg.tick_interval,
         cfg.budget,
         Some(persist),
+        cfg.reload,
     );
     let (shutdown, shutdown_rx) = watch::channel(false);
     tokio::spawn(accept_loop(

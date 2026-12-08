@@ -3,9 +3,14 @@
 //! A handler runs as a coroutine. Every API call (`prelude.luau`) yields a [`Request`]; the world carries it out and
 //! resumes the script with an [`Answer`]. Scripts never touch the world themselves. See `docs/design/scripting.md`.
 
+mod reload;
 mod request;
 #[cfg(test)]
 mod tests;
+mod typings;
+
+pub use reload::Reloader;
+pub use typings::{TYPINGS_FILE, definitions};
 
 use mlua::thread::ThreadStatus;
 use mlua::{Function, Lua, MultiValue, Thread, Value, VmState};
@@ -176,6 +181,10 @@ impl ScriptHost {
         let lua = sandbox(content, &used, &registry).map_err(|e| vec![e.to_string()])?;
         let mut errors = Vec::new();
         for source in sources {
+            if let Some(key) = unknown_key(&source.code, content) {
+                errors.push(format!("{}: there is no {key}", source.name));
+                continue;
+            }
             used.store(0, Ordering::Relaxed);
             if let Err(e) = run_file(&lua, source) {
                 errors.push(format!("{}: {e}", source.name));
@@ -313,6 +322,34 @@ fn sandbox(
         }
     });
     Ok(lua)
+}
+
+/// The first quoted `item.`, `npc.` or `var.` key in `code` that the content does not define. Handlers only run when
+/// someone talks, and `luau-lsp` does not check table keys, so a misspelling would otherwise wait for a player.
+fn unknown_key(code: &str, content: &Content) -> Option<String> {
+    let defs = &content.defs;
+    for (at, quote) in code.match_indices(['"', '\'']) {
+        let rest = &code[at + 1..];
+        let Some(end) = rest.find(|c: char| !(c.is_ascii_alphanumeric() || "._".contains(c)))
+        else {
+            continue;
+        };
+        if !rest[end..].starts_with(quote) {
+            continue;
+        }
+        let key = &rest[..end];
+        let known = match key.split_once('.') {
+            Some((_, "")) | None => continue,
+            Some(("item", _)) => defs.items.contains_key(key),
+            Some(("npc", _)) => defs.npcs.contains_key(key),
+            Some(("var", _)) => defs.vars.contains_key(key),
+            Some(_) => continue,
+        };
+        if !known {
+            return Some(key.to_string());
+        }
+    }
+    None
 }
 
 /// Run one file with globals of its own.

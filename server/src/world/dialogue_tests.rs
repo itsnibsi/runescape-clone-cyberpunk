@@ -421,3 +421,58 @@ fn the_same_conversation_leaves_the_same_world() {
     assert_eq!((mid, end), run());
     assert_ne!(mid, end);
 }
+
+fn messages(out: &[Outbound]) -> Vec<String> {
+    out.iter()
+        .filter_map(|o| match &o.msg {
+            ServerMessage::GameMessage { text, .. } => Some(text.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn new_scripts_end_conversations_and_broken_ones_leave_the_old_running() {
+    let mut t = Town::new(None);
+    let c = t.join();
+    t.talk(c);
+
+    t.w.world.reload(Err(vec!["a.luau: oh".into()]));
+    let out = t.w.step(1);
+    assert_eq!(heard(&out, c), []);
+    assert_eq!(messages(&out), ["Scripts not reloaded: a.luau: oh"]);
+    assert_eq!(t.w.world.talks.len(), 1);
+
+    let source = ScriptSource {
+        name: "new.luau".into(),
+        code: "on_npc('npc.dockhand_mara', 'Talk to', function() say('new') end)".into(),
+    };
+    let host = ScriptHost::load(&[source], &t.content);
+    t.w.world.reload(host);
+    let out = t.w.step(1);
+    assert_eq!(heard(&out, c), [Heard::Closed]);
+    assert_eq!(messages(&out), ["Scripts reloaded."]);
+    assert_line(&t.talk(c), "new");
+}
+
+#[test]
+fn only_a_dev_server_takes_the_reload_command() {
+    let mut t = Town::new(None);
+    let c = t.join();
+    assert!(!t.w.world.take_reload_request());
+    t.command(c, "::reload");
+    assert!(t.w.world.take_reload_request());
+    assert!(!t.w.world.take_reload_request());
+
+    let mut w = TestWorld::new();
+    let c = w.join();
+    w.step(1);
+    w.send(
+        c,
+        ClientMessage::Say {
+            text: "::reload".into(),
+        },
+    );
+    w.step(1);
+    assert!(!w.world.take_reload_request());
+}

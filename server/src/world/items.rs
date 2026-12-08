@@ -181,7 +181,7 @@ impl World {
         self.hands_changed(id, stack.item, i64::from(stack.count), reason);
     }
 
-    /// `::item <name> [count]` and `::var`, on a dev server.
+    /// `::item <name> [count]`, `::var` and `::reload`, on a dev server.
     pub(super) fn command(&mut self, id: PlayerId, text: &str, out: &mut Vec<Outbound>) {
         let Some(player) = self.players.get_mut(&id) else {
             return;
@@ -193,6 +193,10 @@ impl World {
         match words.next() {
             Some("::item") => {}
             Some("::var") => return self.var_command(id, words, out),
+            Some("::reload") => {
+                self.reload_wanted = true;
+                return;
+            }
             _ => return tell(player, "Unknown command.", out),
         }
         let usage = "Usage: ::item <name> [count]";

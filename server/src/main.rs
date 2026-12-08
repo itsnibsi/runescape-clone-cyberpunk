@@ -1,6 +1,6 @@
 use server::cli::{USAGE, parse_args};
 use server::net::{ServerConfig, start_server};
-use server::script::{ScriptHost, read_sources};
+use server::script::{Reloader, ScriptHost, read_sources};
 use server::world::WorldConfig;
 use server::world::scene::Scene;
 use shared::content::{Content, ContentError, Kind};
@@ -75,7 +75,12 @@ async fn main() {
     tracing::info!(db = %cli.db.display(), "using database");
     let scene = Scene::new(&content, &map);
     let scripts = load_scripts(&cli.content, &content);
+    // Never on an ordinary server: scripts change only when it is restarted.
+    let reload = cli
+        .dev
+        .then(|| Reloader::new(&cli.content, content.clone()));
     let cfg = ServerConfig {
+        reload,
         scripts: Some(scripts),
         scene,
         port: cli.port,
