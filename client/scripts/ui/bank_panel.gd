@@ -12,8 +12,8 @@ const CloseButton := preload("res://scripts/ui/close_button.gd")
 ## As `shared::inventory::BANK_SLOTS`.
 const BANK_SLOTS := 240
 const CELL := 40.0
-const ACROSS := 8
-const ROWS := 11
+const ACROSS := 12
+const ROWS := 8
 ## Room for the scroll bar beside the grid.
 const BAR := 12.0
 
@@ -75,9 +75,6 @@ func _init(library: RefCounted) -> void:
 		_tabs.append(button)
 	right.add_child(carried)
 	right.add_child(gear)
-	var gap := Control.new()  # keeps the button level with the amounts across the way
-	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(gap)
 	deposit_all.custom_minimum_size.y = 34.0
 	picks.custom_minimum_size.y = 34.0
 	right.add_child(deposit_all)

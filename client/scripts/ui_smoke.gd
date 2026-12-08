@@ -90,6 +90,13 @@ func _refusals() -> Variant:
 			width = panel.size.x
 		elif panel.size.x != width:
 			return "'%s' widens the shop from %s to %s" % [case[2], width, panel.size.x]
+	# Wider than it is tall, and what is carried flows across the same width as the shelf.
+	var across: int = panel.shelf.columns()
+	panel.show_tab(panel.SELL)
+	for i in 3:
+		await get_tree().process_frame
+	if panel.size.x <= panel.size.y or panel.carried.columns() != across or panel.size.x != width:
+		return "the shop is %s, with %d slots across to buy and %d to sell" % [panel.size, across, panel.carried.columns()]
 	panel.queue_free()
 	return ""
 

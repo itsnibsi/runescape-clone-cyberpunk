@@ -34,7 +34,7 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
 ## Bank
 - Opened by **Bank** at Odile, the ticket window or the lockboxes. Walking or acting elsewhere closes it, as do `Esc`
   and the cross.
-- A fixed panel in the middle of the screen: 240 slots, 8 across, on the left; on the right the inventory or the gear,
+- A fixed panel in the middle of the screen: 240 slots, 12 across, on the left; on the right the inventory or the gear,
   by tab. The ordinary Inventory and Equipment windows are shaded (a padlock, the window's name, "Currently
   unavailable") and ignore clicks meanwhile.
 - On the Equipment tab a left click on banked gear puts it on, and what was worn there goes to the bank; other things
@@ -56,7 +56,8 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
   seconds. Whatever else it is sold, including extra of an own line, can be bought back and goes one every minute. A
   full shelf takes only more of what it already has.
 - The shelf resets when the server restarts.
-- The panel has a **Buy** tab (the shelf) and a **Sell** tab (the inventory, four across). A left click only picks. The
+- The panel has a **Buy** tab (the shelf) and a **Sell** tab (the inventory, flowing across the same
+  width as the shelf, 10 slots). A left click only picks. The
   strip below sets how many (`−`, a typed number, `+`, Max), shows the price, the total and your Scrip before and after,
   and its button trades. Amounts stop at what stock, Scrip and room allow.
 - Right click trades 1, 5, 10 or All at once, or asks for a number.

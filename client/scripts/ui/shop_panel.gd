@@ -12,7 +12,9 @@ const ItemCounts := preload("res://scripts/item_counts.gd")
 const SHOP_SLOTS := 40
 const CURRENCY := "item.scrip"
 const CELL := 40.0
-const ACROSS := 8
+const ACROSS := 10
+## The whole shelf shows, and the inventory flows across the same width.
+const ROWS := 4
 ## "All", as the server reads it.
 const ALL := 4294967295
 const BUY := 0
@@ -61,14 +63,14 @@ func _init(library: RefCounted) -> void:
 	shelf.counts_all = true
 	shelf.flush = true
 	carried = InventoryPanel.new()
+	carried.flush = true
 	carried.dim = func(slot: int) -> bool: return carried.info(slot).get("sell_price", 0) <= 0
 	for panel: InventoryPanel in [shelf, carried]:
 		panel.library = library
 	# Both grids get the same room, so the panel keeps its size from tab to tab.
 	var width := ACROSS * CELL - InventoryPanel.GAP * 2.0
-	shelf.custom_minimum_size = Vector2(width, 7 * CELL)
-	carried.custom_minimum_size = Vector2(4 * CELL, 7 * CELL)
-	carried.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	shelf.custom_minimum_size = Vector2(width, ROWS * CELL)
+	carried.custom_minimum_size = shelf.custom_minimum_size
 
 	var all := VBoxContainer.new()
 	all.custom_minimum_size.x = width
