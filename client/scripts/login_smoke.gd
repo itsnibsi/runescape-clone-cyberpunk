@@ -28,6 +28,37 @@ func run(_args: PackedStringArray) -> void:
 		return _fail("expected [Mara Voss], got %s" % [accepted])
 	if not screen.error_text().is_empty():
 		return _fail("error not cleared after a good name")
+	screen.queue_free()
+
+	# Logging in by itself: only when ticked, with a name the server would take, and never from the screen just shown.
+	var path := OS.get_temp_dir().path_join("login_smoke.cfg")
+	DirAccess.remove_absolute(path)
+	var Login: Script = load("res://scripts/login_screen.gd")
+	if Login.auto_name(path) != "":
+		return _fail("logs in by itself with nothing saved")
+	for ticked: bool in [false, true]:
+		var shown: Control = Login.new()
+		shown.config_path = path
+		add_child(shown)
+		shown.auto_box.button_pressed = ticked
+		shown.submit_text("Mara Voss")
+		shown.queue_free()
+		var expected := "Mara Voss" if ticked else ""
+		if Login.auto_name(path) != expected:
+			return _fail("ticked %s, but would log in as '%s'" % [ticked, Login.auto_name(path)])
+	var again: Control = Login.new()
+	again.config_path = path
+	var count: Array[int] = [0]
+	again.submitted.connect(func(_n: String) -> void: count[0] += 1)
+	add_child(again)
+	await get_tree().process_frame
+	if count[0] != 0 or not again.auto_box.button_pressed:
+		return _fail("the screen logged in by itself, or forgot the tick")
+	# Unticking is remembered at once, without having to log in.
+	again.auto_box.button_pressed = false
+	if Login.auto_name(path) != "":
+		return _fail("unticking was not remembered")
+	DirAccess.remove_absolute(path)
 	print("LOGIN_OK")
 	get_tree().quit(0)
 

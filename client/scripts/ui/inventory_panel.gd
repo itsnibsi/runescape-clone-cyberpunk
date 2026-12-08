@@ -98,7 +98,7 @@ func slot_rect(slot: int) -> Rect2:
 
 func _local_rect(slot: int) -> Rect2:
 	var across := columns()
-	var left := floorf(maxf(_grid.size.x - across * cell, 0.0) / 2.0)
+	var left := _left(across)
 	@warning_ignore("integer_division")
 	return Rect2(Vector2(left, 0.0) + Vector2(slot % across, slot / across) * cell, Vector2(cell, cell))
 

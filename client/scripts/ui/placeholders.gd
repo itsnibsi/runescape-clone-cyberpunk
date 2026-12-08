@@ -8,6 +8,8 @@ const GAP := 2.0
 
 ## Side of a slot with its gap, in pixels. It never changes with the window.
 var cell: float
+## Slots start at the very left edge, in line with the text above them, instead of being centred.
+var flush := false
 
 var _count: int
 var _grid := Control.new()
@@ -24,7 +26,11 @@ func _init(count: int, slot: float) -> void:
 	add_child(_grid)
 
 func columns() -> int:
-	return clampi(int(_grid.size.x / cell), 1, _count)
+	return clampi(int((_grid.size.x + (GAP * 2.0 if flush else 0.0)) / cell), 1, _count)
+
+## Where the first column starts: a slot's gap is outside the edge when flush.
+func _left(across: int) -> float:
+	return -GAP if flush else floorf(maxf(_grid.size.x - across * cell, 0.0) / 2.0)
 
 func _flow() -> void:
 	_grid.custom_minimum_size.y = ceili(float(_count) / columns()) * cell
@@ -32,7 +38,7 @@ func _flow() -> void:
 
 func _paint() -> void:
 	var across := columns()
-	var left := floorf(maxf(_grid.size.x - across * cell, 0.0) / 2.0)
+	var left := _left(across)
 	for i in _count:
 		@warning_ignore("integer_division")
 		var at := Vector2(left, 0.0) + Vector2(i % across, i / across) * cell

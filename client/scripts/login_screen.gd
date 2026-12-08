@@ -10,6 +10,11 @@ signal submitted(character_name: String)
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const CONFIG_PATH := "user://login.cfg"
 
+## Where the name and the tick are kept; smoke tests point this elsewhere.
+var config_path := CONFIG_PATH
+## Ticked to go straight in the next time the game starts.
+var auto_box := CheckBox.new()
+
 ## Smoke tests turn this off so they never write to the user's data directory.
 var remember_name := true
 ## Shown under the field when the screen opens (for example why the previous attempt failed).
@@ -64,6 +69,14 @@ func _ready() -> void:
 	_error.text = initial_error
 	box.add_child(_error)
 
+	auto_box.text = "Log in automatically"
+	auto_box.focus_mode = Control.FOCUS_NONE
+	auto_box.button_pressed = remember_name and bool(_config(config_path).get_value("login", "auto", false))
+	auto_box.toggled.connect(func(_on: bool) -> void:
+		if remember_name:
+			_save("auto", auto_box.button_pressed))
+	box.add_child(auto_box)
+
 	_play = Button.new()
 	_play.text = "Play"
 	_play.pressed.connect(_on_play)
@@ -89,17 +102,29 @@ func _on_play() -> bool:
 	var normalized: String = _rules.normalized(_field.text)
 	_error.text = ""
 	if remember_name:
-		_remember(normalized)
+		_save("name", normalized)
+		_save("auto", auto_box.button_pressed)
 	submitted.emit(normalized)
 	return true
 
-func _remembered_name() -> String:
-	var cfg := ConfigFile.new()
-	if cfg.load(CONFIG_PATH) != OK:
+## The name to go straight in with when the game starts, or "" to ask.
+static func auto_name(path := CONFIG_PATH) -> String:
+	var cfg := _config(path)
+	var saved := str(cfg.get_value("login", "name", ""))
+	if not bool(cfg.get_value("login", "auto", false)) or not NameRules.new().problem(saved).is_empty():
 		return ""
-	return str(cfg.get_value("login", "name", ""))
+	return saved
 
-func _remember(character_name: String) -> void:
+func _remembered_name() -> String:
+	return str(_config(config_path).get_value("login", "name", ""))
+
+## What is saved, or nothing at all if there is no file yet.
+static func _config(path: String) -> ConfigFile:
 	var cfg := ConfigFile.new()
-	cfg.set_value("login", "name", character_name)
-	cfg.save(CONFIG_PATH)
+	cfg.load(path)
+	return cfg
+
+func _save(key: String, value: Variant) -> void:
+	var cfg := _config(config_path)
+	cfg.set_value("login", key, value)
+	cfg.save(config_path)

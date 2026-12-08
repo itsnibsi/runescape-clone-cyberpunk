@@ -35,12 +35,17 @@ func _ready() -> void:
 	if "--quit-after-smoke" in args:
 		get_tree().quit()
 		return
-	# Normal start: `--name=` skips the login screen (handy for a second instance or a quick test).
+	# Normal start: `--name=` skips the login screen (handy for a second instance or a quick test), and so does a
+	# ticked "Log in automatically".
 	for arg in args:
 		if arg.begins_with("--name="):
 			_enter_world(arg.substr("--name=".length()))
 			return
-	_show_login()
+	var remembered: String = LoginScreen.auto_name()
+	if remembered.is_empty():
+		_show_login()
+	else:
+		_enter_world(remembered)
 
 func _show_login(error := "") -> void:
 	var screen: Control = LoginScreen.new()
@@ -56,6 +61,9 @@ func _enter_world(character_name: String) -> void:
 	world.start_failed.connect(func(message: String) -> void:
 		world.queue_free()
 		_show_login(message))
+	world.logged_out.connect(func() -> void:
+		world.queue_free()
+		_show_login())
 	add_child(world)
 
 func _run_smoke(script_path: String, args: PackedStringArray, seconds := SMOKE_WATCHDOG_S) -> void:

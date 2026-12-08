@@ -6,6 +6,7 @@ const Models := preload("res://scripts/models.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const ItemCounts := preload("res://scripts/item_counts.gd")
+const OverheadLabel := preload("res://scripts/overhead_label.gd")
 ## A taller column than this says how many more instead.
 const MAX_LINES := 6
 const FONT_SIZE := 18
@@ -84,14 +85,9 @@ func _relabel(tile: Vector2i) -> void:
 	column.position = TileSpace.to_world(Vector2(tile)) + Vector3(0.0, 0.35, 0.0)
 	for i in texts.size():
 		# Screen-sized like the name tags over people, and stacked in screen space so zoom does not spread them.
-		var label := Label3D.new()
+		var label := OverheadLabel.new()
 		label.text = texts[i]
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.no_depth_test = true
-		label.fixed_size = true
-		label.pixel_size = 0.0009
 		label.font_size = FONT_SIZE
-		label.outline_size = 6
 		label.modulate = UiTheme.NAME_ITEM
 		label.offset = Vector2(0.0, (texts.size() - 1 - i) * LINE_HEIGHT)
 		column.add_child(label)

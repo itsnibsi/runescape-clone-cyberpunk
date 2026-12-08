@@ -18,7 +18,7 @@ selected, hovered or being edited. No stickers, tape or scanlines. Godot's built
 
 ## Playing and editing
 - Windows have no title bars and, while playing, no controls. Tabs show whenever windows share a frame.
-- `Esc` opens a screen with Resume, Edit interface and Quit game. The game runs on behind it, out of reach. While chat
+- `Esc` opens a screen with Resume, Edit interface, Log out and Quit game. The game runs on behind it, out of reach. While chat
   is active `Esc` only leaves chat; otherwise it leaves editing, then opens or closes the screen.
 - **Editing:** each window gets a handle (move, or drop on another handle to share a frame), a cross (hide) and a corner
   grip (resize). Drag a tab off its row to pull it out. Reset layout and Done are at the top of the screen.
@@ -26,6 +26,17 @@ selected, hovered or being edited. No stickers, tape or scanlines. Godot's built
   strip is drawn above every window, and the Reset layout and Done bar below them, so nothing can bury a handle.
 - Moving and resizing snap within 10 px to the screen and other windows; `Alt` places freely.
 - Clicks and scrolling on a window never reach the world.
+
+## Logging in
+- "Log in automatically" on the login screen goes straight in when the game next starts, with the remembered name. A
+  failed attempt shows the screen with the error.
+- **Log out** saves, stops the local server and returns to the login screen, which waits to be told.
+- Debug builds print `[login]` lines to Godot's Output panel, timing each step from Play to the first frame.
+
+## Panels laid out in slots
+The bank and shops use the `BoardPanel` theme variation (14 px margin) and `flush` grids, so slot edges line up with the
+text. Their close button is `ui/close_button.gd`. Words over the world (`overhead_label.gd`) keep one pixel size at any
+window height.
 
 ## Chat
 Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines); rules in `shared::chat`, delivery in

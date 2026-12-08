@@ -19,8 +19,80 @@ func run(_args: PackedStringArray) -> void:
 	var blank: Variant = _icons()
 	if not (blank is String and blank.is_empty()):
 		return _fail(str(blank))
+	var crooked: Variant = await _parts()
+	if not (crooked is String and crooked.is_empty()):
+		return _fail(str(crooked))
 	print("UI_OK")
 	get_tree().quit(0)
+
+## Names over the world, shared vegetation meshes, the close button, the shade over a window and the run orb.
+func _parts() -> Variant:
+	# Words over the world are the same size in pixels however tall the window is.
+	var label: Label3D = load("res://scripts/overhead_label.gd").new()
+	add_child(label)
+	for tall: int in [720, 1080, 640]:
+		get_tree().root.size = Vector2i(1280, tall)
+		await get_tree().process_frame
+		if not is_equal_approx(label.pixel_size * tall, 0.648):
+			return "at %d px tall a name has pixel size %f" % [tall, label.pixel_size]
+	label.queue_free()
+	get_tree().root.size = Vector2i(SCREEN)
+
+	# Two of the same plant are drawn from one mesh and material, or they cannot be batched.
+	for model: String in ["pine", "broadleaf", "dead_tree", "grass_tuft"]:
+		var found := []
+		for i in 2:
+			var plant: Node = load("res://models/%s.tscn" % model).instantiate()
+			add_child(plant)
+			var meshes := []
+			for node: Node in [plant] + _internal(plant):
+				if node is MeshInstance3D:
+					meshes.append([node.mesh, node.material_override])
+			found.append(meshes)
+			plant.queue_free()
+		if found[0].is_empty() or found[0] != found[1]:
+			return "two of %s do not share their meshes" % model
+
+	var close: Button = load("res://scripts/ui/close_button.gd").new()
+	var row := HBoxContainer.new()
+	row.add_child(close)
+	var tall_neighbour := Control.new()
+	tall_neighbour.custom_minimum_size = Vector2(10.0, 50.0)
+	row.add_child(tall_neighbour)
+	add_child(row)
+	await get_tree().process_frame
+	if close.size.x != close.size.y:
+		return "the close button is %s" % close.size
+	row.queue_free()
+
+	var veil: Control = load("res://scripts/ui/veil.gd").new(Control.new(), "Equipment")
+	add_child(veil)
+	if veil.notice() != "":
+		return "a window is shaded from the start"
+	veil.set_shut(true)
+	if veil.notice() != "Equipment
+Currently unavailable":
+		return "the shade says '%s'" % veil.notice()
+	veil.set_shut(false)
+	if veil.notice() != "":
+		return "the shade stayed"
+	veil.queue_free()
+
+	var minimap: Control = load("res://scripts/minimap.gd").new()
+	add_child(minimap)
+	minimap.show_run(72.6, false)
+	if minimap.orb_text() != "72":
+		return "the run orb reads '%s'" % minimap.orb_text()
+	minimap.queue_free()
+	return ""
+
+## Every node under `root`, including internal ones, which is how the trees add their parts.
+func _internal(root: Node) -> Array:
+	var all := []
+	for child: Node in root.get_children(true):
+		all.append(child)
+		all.append_array(_internal(child))
+	return all
 
 ## A drawn icon must stay loaded after the call that drew it, or it comes out as a white square.
 func _icons() -> Variant:

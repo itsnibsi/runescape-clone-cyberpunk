@@ -40,6 +40,8 @@ const MIN_MARK_SECONDS := 0.6
 
 ## Emitted from `_ready` when the local server could not be started or the login was refused.
 signal start_failed(message: String)
+## The player chose Log out; the server has stopped.
+signal logged_out
 
 ## Who to log in as, and which database file the local server uses. Set before adding the node to the tree; the
 ## defaults come from `--name=` / `--db=` and then from the user data directory.
@@ -61,6 +63,9 @@ var minimap: Control
 var messages: ScrollContainer
 var chat: VBoxContainer
 var dev_panel: PanelContainer  # the F1 readout
+var _clock := 0  # when logging in began, and its last stage
+var _clock_last := 0
+var _stages_left := 3
 var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
 var shop: ShopPanel
@@ -89,12 +94,15 @@ var _banner_label: Label
 var _status_timer := 0.0
 
 func _ready() -> void:
+	_clock = Time.get_ticks_msec()
+	_clock_last = _clock
 	Cursors.use()
 	_build_environment()
 	_build_map()
 	_build_backdrop()
 	_build_markers()
 	_build_ui()
+	_stage("scene and interface built")
 	ground = GroundItems.new()
 	ground.library = _library
 	add_child(ground)
@@ -109,6 +117,15 @@ func _ready() -> void:
 	if not conn.start_local(_server_path(), content_path(), _db_path(), _player_name()):
 		_show_banner(conn.last_error())
 		start_failed.emit.call_deferred(conn.last_error())
+	_stage("server started and connected")
+
+## Debug builds say how long each part of logging in took, for finding what is slow.
+func _stage(what: String) -> void:
+	if not OS.is_debug_build():
+		return
+	var now := Time.get_ticks_msec()
+	print("[login] %s: %d ms (%d ms since Play)" % [what, now - _clock_last, now - _clock])
+	_clock_last = now
 
 # ---- input ----
 
@@ -180,6 +197,10 @@ func _notification(what: int) -> void:
 		_pointer_gone = true
 	elif what == NOTIFICATION_WM_MOUSE_ENTER:
 		_pointer_gone = false
+
+func _log_out() -> void:
+	conn.shutdown()  # the server saves as it stops
+	logged_out.emit()
 
 func _quit() -> void:
 	conn.shutdown()
@@ -310,15 +331,11 @@ func typing_amount() -> bool:
 ## While one is open the ordinary inventory and gear windows are out of use. Read from what is shown, since one may
 ## close just after the other has opened.
 func _shade_windows() -> void:
-	var notice := ""
-	if bank.visible:
-		notice = "Closed while banking"
-	elif shop.visible:
-		notice = "Closed while trading"
+	var shut := bank.visible or shop.visible
 	for id: String in veils:
-		veils[id].set_notice(notice)
-	slot_panels.inventory.locked = not notice.is_empty()
-	slot_panels.equipment.locked = not notice.is_empty()
+		veils[id].set_shut(shut)
+	slot_panels.inventory.locked = shut
+	slot_panels.equipment.locked = shut
 
 func _open_bank(items: Array) -> void:
 	stop_using()
@@ -423,7 +440,17 @@ func _process(delta: float) -> void:
 	var own: int = conn.own_id()
 	if views.has(own):
 		rig.follow(views[own].position, delta)
+		var first_map := _stages_left == 3
+		if first_map:
+			_stage("server let us in")
 		map.show_around(TileSpace.to_tile(views[own].position))
+		if first_map:
+			_stage("map built")
+			_stages_left = 2
+		elif _stages_left > 0:
+			_stages_left -= 1
+			if _stages_left == 0:
+				_stage("first frame drawn")
 		_backdrop.position = Vector3(views[own].position.x, -0.05, views[own].position.z)
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
@@ -733,6 +760,7 @@ func _build_environment() -> void:
 	sun.shadow_enabled = true
 	sun.shadow_blur = 1.2
 	sun.directional_shadow_max_distance = 60.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS  # four cost far more draws and looked the same
 	add_child(sun)
 
 ## Dim land under and beyond the map, so its edge never floats in the sky. Cosmetic: it cannot be walked on.
@@ -798,6 +826,7 @@ func _build_ui() -> void:
 		settings.close()
 		windows.set_editing(true))
 	settings.quit_requested.connect(_quit)
+	settings.logout_requested.connect(_log_out)
 	layer.add_child(settings)
 	layer.move_child(menu, -1)  # a menu is above everything it can open over
 	_highlight = _unshaded(Color(1.0, 0.72, 0.30, 0.035))
@@ -864,7 +893,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 	gear.clicked.connect(func(slot: int) -> void: perform(_worn_entries(slot)[0]))
 	gear.menu_requested.connect(func(slot: int, at: Vector2) -> void: menu.open(at, _worn_entries(slot)))
 	slot_panels = {"inventory": bag, "equipment": gear, "skills": Placeholder.new(9, 56.0)}
-	veils = {"inventory": Veil.new(bag), "equipment": Veil.new(gear)}
+	veils = {"inventory": Veil.new(bag, "Inventory"), "equipment": Veil.new(gear, "Equipment")}
 	windows.add_window("inventory", "Inventory", veils.inventory, Vector2(160, 100), side)
 	windows.add_window("equipment", "Equipment", veils.equipment, Vector2(160, 100), side)
 	windows.add_window("skills", "Skills", slot_panels.skills, Vector2(160, 100), side)

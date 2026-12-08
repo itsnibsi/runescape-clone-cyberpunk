@@ -130,9 +130,46 @@ func run(_args: PackedStringArray) -> void:
 	if not await _until(func() -> bool: return world.views.size() - world.npcs.size() == 1):
 		return _fail("the second player's view was not removed")
 
-	print("WORLD_OK")
 	world.conn.shutdown()
+	world.queue_free()
+	await get_tree().process_frame
+	var forgotten: Variant = await _logging_out()
+	if not (forgotten is String and forgotten.is_empty()):
+		return _fail(str(forgotten))
+	print("WORLD_OK")
 	get_tree().quit(0)
+
+## Log out from the Esc screen, then back in: the character is where it was left.
+func _logging_out() -> Variant:
+	var path := OS.get_temp_dir().path_join("logout_smoke.db")
+	DirAccess.remove_absolute(path)
+	var left_at := Vector2i.ZERO
+	for visit in 2:
+		var world: Node3D = load("res://scripts/world_view.gd").new()
+		world.db_path = path
+		world.player_name = "Leaver"
+		var gone: Array[bool] = [false]
+		world.logged_out.connect(func() -> void: gone[0] = true)
+		add_child(world)
+		var conn: Node = world.conn
+		if not await _until(func() -> bool: return conn.own_id() >= 0 and world.views.has(conn.own_id())):
+			return "could not log in on visit %d: %s" % [visit, conn.last_error()]
+		if visit == 1:
+			if _tile(conn.entity_position(conn.own_id())) != left_at:
+				return "came back at %s, left at %s" % [_tile(conn.entity_position(conn.own_id())), left_at]
+			conn.shutdown()
+		else:
+			left_at = _tile(conn.entity_position(conn.own_id())) + Vector2i(2, 0)
+			await _walk_to(world, conn, left_at)
+			_key(world, KEY_ESCAPE)
+			await get_tree().process_frame
+			_press(world, world.settings.button_rect("Log out").get_center(), MOUSE_BUTTON_LEFT)
+			if not gone[0] or conn.is_connected_to_server():
+				return "Log out did not log out"
+		world.queue_free()
+		await get_tree().process_frame
+	DirAccess.remove_absolute(path)
+	return ""
 
 ## Mara's menu, examine, hover, talking, salvaging and running. Returns what went wrong, or an empty string.
 func _interaction(world: Node3D, conn: Node) -> Variant:
@@ -364,8 +401,8 @@ func _minimap(world: Node3D, conn: Node) -> Variant:
 	var compass: Rect2 = map.compass_rect()
 	var orb: Rect2 = map.orb_rect()
 	var area: Rect2 = map.map_rect()
-	if compass.size != Vector2(32.0, 32.0) or orb.size != Vector2(32.0, 32.0):
-		return "compass %s and orb %s are not 32 px" % [compass.size, orb.size]
+	if compass.size != Vector2(36.0, 36.0) or orb.size != Vector2(36.0, 36.0):
+		return "compass %s and orb %s are not 36 px" % [compass.size, orb.size]
 	if not _in_top_corners(map):
 		return "compass %s and orb %s are not in the corners of %s" % [compass, orb, area]
 	return ""
@@ -1194,10 +1231,21 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 	if worn == 0:
 		return "nothing is worn to test with"
 	for id: String in ["inventory", "equipment"]:
-		if world.veils[id].notice() != "Closed while banking":
+		if not world.veils[id].notice().ends_with("Currently unavailable"):
 			return "the %s window is not shaded" % id
 	if not bank.carried.is_visible_in_tree() or bank.gear.is_visible_in_tree():
 		return "the bank does not start on its inventory tab"
+	# The title, the slots and the amounts keep one left edge, and the two columns end together.
+	for i in 3:
+		await get_tree().process_frame
+	var left: float = bank.title_label.global_position.x
+	var slot_left: float = bank.grid.slot_rect(0).position.x + bank.grid.GAP
+	if left != slot_left or bank.picks.global_position.x != left:
+		return "bank edges: title %s, slots %s, amounts %s" % [left, slot_left, bank.picks.global_position.x]
+	if bank.deposit_all.get_global_rect().end.y != bank.picks.get_global_rect().end.y:
+		return "the bank's footer is uneven: %s and %s" % [bank.deposit_all.get_global_rect(), bank.picks.get_global_rect()]
+	if bank.close_button.size.x != bank.close_button.size.y:
+		return "the close button is %s" % bank.close_button.size
 
 	# A left click moves the chosen amount, which starts at 1.
 	var at: Vector2 = bank.carried.slot_rect(slot_of.call(bank.carried, "Scrap steel")).get_center()
@@ -1251,13 +1299,17 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 		if bag.items != before or world.menu.visible or not world.using.is_empty():
 			return "the ordinary inventory still answered"
 
-	_press(world, bank.deposit_worn.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
-	if not await _until(func() -> bool: return bank.gear.items.is_empty()):
-		return "Deposit worn left %s" % [bank.gear.items]
+	# Deposit all takes what the shown tab shows.
+	_press(world, bank.tab_button(1).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
 	await _pause()
-	_press(world, bank.deposit_inventory.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	_press(world, bank.deposit_all.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return bank.gear.items.is_empty()):
+		return "Deposit all on the equipment tab left %s" % [bank.gear.items]
+	_press(world, bank.tab_button(0).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	await _pause()
+	_press(world, bank.deposit_all.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
 	if not await _until(func() -> bool: return bank.carried.items.is_empty()):
-		return "Deposit inventory left %s" % [bank.carried.items]
+		return "Deposit all on the inventory tab left %s" % [bank.carried.items]
 
 	# On the equipment tab a click puts banked gear on; other things still come out.
 	await _pause()
@@ -1365,7 +1417,7 @@ func _shopping(world: Node3D, conn: Node) -> Variant:
 		return "the shop is '%s', %d across" % [shop.title(), shop.shelf.columns()]
 	if shop.money_text() != "Scrip: %d" % money or shop.carried.items != bag.items:
 		return "the shop shows '%s' and %s" % [shop.money_text(), shop.carried.items]
-	if world.veils.inventory.notice() != "Closed while trading":
+	if world.veils.inventory.notice() != "Inventory\nCurrently unavailable":
 		return "the inventory window is not shaded"
 
 	var scrap: Vector2 = shop.carried.slot_rect(slot_of.call(shop.carried, "Scrap steel")).get_center()

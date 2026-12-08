@@ -11,7 +11,7 @@ signal walk_requested(tile: Vector2i)
 signal north_requested
 signal run_requested
 
-const CORNER := 16.0  # radius of the compass and the orb
+const CORNER := 18.0  # radius of the compass and the orb
 const INSET := 4.0
 const MIN_SCALE := 3.0
 const MAX_SCALE := 10.0
@@ -93,6 +93,10 @@ func show_run(percent: float, on: bool) -> void:
 		_energy = percent
 		_running = on
 		_orb.queue_redraw()
+
+## The number on the run orb: whole percent of energy.
+func orb_text() -> String:
+	return str(floori(_energy))
 
 func map_rect() -> Rect2:
 	return _map.get_global_rect()
@@ -204,9 +208,9 @@ func _draw_orb() -> void:
 	if _energy > 0.0:
 		_orb.draw_arc(centre, CORNER - 4.0, -PI / 2.0, -PI / 2.0 + TAU * _energy / 100.0, 40, color, 2.0, true)
 	_runner(centre, Color(UiTheme.AMBER, 0.35) if _running else Color(SELF, 0.16))
-	_letter(_orb, centre, "%d%%" % floori(_energy), 9, UiTheme.AMBER if _running else UiTheme.TEXT)
+	_letter(_orb, centre, orb_text(), 13, UiTheme.AMBER if _running else UiTheme.TEXT)
 
-## A figure in mid-stride, drawn faint behind the percentage. Points are pixels from the orb's centre.
+## A figure in mid-stride, drawn faint behind the number. Points are pixels from the orb's centre.
 func _runner(centre: Vector2, color: Color) -> void:
 	_orb.draw_set_transform(centre * 0.35, 0.0, Vector2(0.65, 0.65))  # shrunk about the centre
 	_orb.draw_circle(centre + Vector2(4.0, -11.0), 3.0, color)

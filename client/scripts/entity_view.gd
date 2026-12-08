@@ -4,6 +4,7 @@ extends Node3D
 
 const TileSpace := preload("res://scripts/tile_space.gd")
 const Character := preload("res://scripts/character.gd")
+const OverheadLabel := preload("res://scripts/overhead_label.gd")
 const PLAYER_MODEL := "characters/traveller.tscn"
 const SELF_COLOR := Color(0.66, 0.32, 0.12)
 const OTHER_COLOR := Color(0.36, 0.45, 0.22)
@@ -32,14 +33,9 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 		push_warning("no usable character model for entity %d" % id)
 	elif model.is_empty():
 		_character.wear([])  # a player starts with nothing on, not even the build's own pack
-	var tag := Label3D.new()
+	var tag := OverheadLabel.new()
 	tag.text = "You" if mine else (display_name if not display_name.is_empty() else "Player %d" % id)
-	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.no_depth_test = true
-	tag.fixed_size = true
-	tag.pixel_size = 0.0009
 	tag.font_size = FONT_SIZE
-	tag.outline_size = 6
 	tag.position.y = Character.HEIGHT + 0.3
 	add_child(tag)
 	# Over the name tag, in screen space, so it stays readable at any zoom.

@@ -1,6 +1,6 @@
 extends PanelContainer
 ## The bank, over the middle of the screen: the banked things on the left, and on the right the inventory or the gear,
-## by tab. The tab also says what a click on a banked piece of gear does: withdraw it, or put it on. It
+## by tab, with a button that banks all of what the tab shows. The tab also says what a click on a banked piece of gear does: withdraw it, or put it on. It
 ## shows what the server sent and asks for moves through `conn`; `entries_at` gives what a click would do, left click's
 ## choice first, for the world's right-click menu and tooltip.
 
@@ -8,6 +8,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const AmountRow := preload("res://scripts/ui/amount_row.gd")
+const CloseButton := preload("res://scripts/ui/close_button.gd")
 ## As `shared::inventory::BANK_SLOTS`.
 const BANK_SLOTS := 240
 const CELL := 40.0
@@ -26,9 +27,9 @@ var picks := AmountRow.new()
 var grid: InventoryPanel
 var carried: InventoryPanel
 var gear: EquipmentPanel
-var close_button := _button("×")
-var deposit_inventory := _button("Deposit inventory")
-var deposit_worn := _button("Deposit worn")
+var close_button := CloseButton.new()
+var title_label := Label.new()
+var deposit_all := _button("Deposit all")
 ## 0 the inventory, 1 the equipment.
 var tab := 0
 
@@ -36,12 +37,15 @@ var _tabs: Array[Button] = []
 
 func _init(library: RefCounted) -> void:
 	theme = UiTheme.theme()
+	theme_type_variation = &"BoardPanel"
 	visible = false
 	grid = InventoryPanel.new(BANK_SLOTS)
 	carried = InventoryPanel.new()
 	gear = EquipmentPanel.new(48.0, false)
 	for panel: Control in [grid, carried, gear]:
 		panel.library = library
+	grid.flush = true
+	carried.flush = true
 	grid.custom_minimum_size = Vector2(ACROSS * CELL + BAR, ROWS * CELL)
 	gear.custom_minimum_size = Vector2(4 * CELL, 7 * CELL)
 	carried.custom_minimum_size = Vector2(4 * CELL, 7 * CELL)
@@ -50,10 +54,9 @@ func _init(library: RefCounted) -> void:
 	add_child(all)
 	var head := HBoxContainer.new()
 	all.add_child(head)
-	var title := Label.new()
-	title.text = "Bank"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
+	title_label.text = "Bank"
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title_label)
 	head.add_child(close_button)
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 12)
@@ -62,11 +65,6 @@ func _init(library: RefCounted) -> void:
 	body.add_child(left)
 	left.add_child(grid)
 	left.add_child(picks)
-	var buttons := HBoxContainer.new()
-	buttons.alignment = BoxContainer.ALIGNMENT_END
-	left.add_child(buttons)
-	buttons.add_child(deposit_inventory)
-	buttons.add_child(deposit_worn)
 	var right := VBoxContainer.new()
 	body.add_child(right)
 	var tabs := HBoxContainer.new()
@@ -81,11 +79,16 @@ func _init(library: RefCounted) -> void:
 		_tabs.append(button)
 	right.add_child(carried)
 	right.add_child(gear)
+	var gap := Control.new()  # keeps the button level with the amounts across the way
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_child(gap)
+	deposit_all.custom_minimum_size.y = 34.0
+	picks.custom_minimum_size.y = 34.0
+	right.add_child(deposit_all)
 	show_tab(tab)
 
 	close_button.pressed.connect(dismiss)
-	deposit_inventory.pressed.connect(func() -> void: conn.deposit_all(false))
-	deposit_worn.pressed.connect(func() -> void: conn.deposit_all(true))
+	deposit_all.pressed.connect(func() -> void: conn.deposit_all(tab == 1))
 	grid.moved.connect(func(from: int, to: int) -> void:
 		# The panel shows the move already, so the item to name is the one now at `to`.
 		conn.bank_move(from, to, grid.items[to].item))

@@ -6,6 +6,7 @@ extends PanelContainer
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const AmountRow := preload("res://scripts/ui/amount_row.gd")
+const CloseButton := preload("res://scripts/ui/close_button.gd")
 ## As `shared::shop::SHOP_SLOTS`.
 const SHOP_SLOTS := 40
 const CURRENCY := "item.scrip"
@@ -25,7 +26,7 @@ var conn: Node
 var shelf: InventoryPanel
 var carried: InventoryPanel
 var picks := AmountRow.new()
-var close_button := Button.new()
+var close_button := CloseButton.new()
 
 var _library: RefCounted
 var _title := Label.new()
@@ -34,6 +35,7 @@ var _money := Label.new()
 func _init(library: RefCounted) -> void:
 	_library = library
 	theme = UiTheme.theme()
+	theme_type_variation = &"BoardPanel"
 	visible = false
 	shelf = InventoryPanel.new(SHOP_SLOTS)
 	shelf.fixed = true
@@ -41,6 +43,7 @@ func _init(library: RefCounted) -> void:
 	carried = InventoryPanel.new()
 	for panel: InventoryPanel in [shelf, carried]:
 		panel.library = library
+		panel.flush = true
 	shelf.custom_minimum_size = Vector2(ACROSS * CELL + BAR, ROWS * CELL)
 	carried.custom_minimum_size = Vector2(4 * CELL, 7 * CELL)
 
@@ -50,8 +53,6 @@ func _init(library: RefCounted) -> void:
 	all.add_child(head)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_title)
-	close_button.text = "×"
-	close_button.focus_mode = Control.FOCUS_NONE
 	head.add_child(close_button)
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 12)

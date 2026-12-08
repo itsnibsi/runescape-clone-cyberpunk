@@ -33,14 +33,15 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
 - Opened by **Bank** at Odile, the ticket window or the lockboxes. Walking or acting elsewhere closes it, as do `Esc`
   and the cross.
 - A fixed panel in the middle of the screen: 240 slots, 8 across, on the left; on the right the inventory or the gear,
-  by tab. The ordinary Inventory and Equipment windows are dimmed ("Closed while banking") and ignore clicks meanwhile.
+  by tab. The ordinary Inventory and Equipment windows are shaded (a padlock, the window's name, "Currently
+  unavailable") and ignore clicks meanwhile.
 - On the Equipment tab a left click on banked gear puts it on, and what was worn there goes to the bank; other things
   still withdraw. Right click offers both on either tab.
 - Everything stacks there. It has no gaps: when a stack runs out the rest move up. Dragging onto an item swaps; onto
   empty space puts it last.
 - The bottom row picks what a left click moves (1, 5, 10, All); right click offers those and a typed amount. Of things
   that do not stack, an amount takes that many starting from the one clicked.
-- Worn gear is banked by clicking it. Buttons bank everything carried or worn.
+- Worn gear is banked by clicking it. **Deposit all** banks everything carried or everything worn, whichever tab shows.
 - With too little room, as many as fit move and you are told. Banked things weigh nothing.
 - Every deposit and withdrawal saves at once with a `bank_deposit` or `bank_withdraw` audit line.
 

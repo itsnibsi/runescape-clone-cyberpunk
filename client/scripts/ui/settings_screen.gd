@@ -2,6 +2,7 @@ extends Control
 ## The `Esc` screen. The game carries on behind it, but nothing there can be clicked or scrolled.
 
 signal edit_requested
+signal logout_requested
 signal quit_requested
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -31,6 +32,7 @@ func _init() -> void:
 	for entry: Array in [
 		["Resume", close],
 		["Edit interface", func() -> void: edit_requested.emit()],
+		["Log out", func() -> void: logout_requested.emit()],
 		["Quit game", func() -> void: quit_requested.emit()],
 	]:
 		var button := Button.new()

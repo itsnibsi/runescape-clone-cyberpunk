@@ -43,7 +43,9 @@ static func _build() -> Theme:
 	made.set_color("font_color", "Label", TEXT)
 
 	made.set_stylebox("panel", "PanelContainer", box("panel", 14.0, 10.0))
-	for variation: Array in [["MenuPanel", box("menu", 14.0, 7.0)], ["ScreenPanel", box("panel", 14.0, 22.0)]]:
+	# "BoardPanel" is a panel laid out in slots, like the bank, with more room around them.
+	for variation: Array in [["MenuPanel", box("menu", 14.0, 7.0)], ["ScreenPanel", box("panel", 14.0, 22.0)],
+			["BoardPanel", box("panel", 14.0, 14.0)]]:
 		made.set_type_variation(variation[0], "PanelContainer")
 		made.set_stylebox("panel", variation[0], variation[1])
 
@@ -73,6 +75,13 @@ static func _build() -> Theme:
 	track.content_margin_left = 3.0
 	track.content_margin_right = 3.0
 	made.set_stylebox("scroll", "VScrollBar", track)
+
+	for state: String in ["font_color", "font_pressed_color"]:
+		made.set_color(state, "CheckBox", TEXT)
+	for state: String in ["font_hover_color", "font_hover_pressed_color"]:
+		made.set_color(state, "CheckBox", AMBER)
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		made.set_stylebox(state, "CheckBox", StyleBoxEmpty.new())
 
 	made.set_stylebox("panel", "TooltipPanel", box("menu", 14.0, 7.0))
 	made.set_color("font_color", "TooltipLabel", TEXT)

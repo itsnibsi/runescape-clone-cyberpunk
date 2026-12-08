@@ -6,9 +6,24 @@ extends Node3D
 @export_enum("pine", "broadleaf", "dead") var style := "pine"
 @export var seed_value := 1
 
+## `[style, seed]` -> its parts as `[mesh, transform]`. Trees of one kind share them, so that they are drawn in batches.
+static var _made := {}
+
 var _rng := RandomNumberGenerator.new()
+var _parts := []
 
 func _ready() -> void:
+	var kind := [style, seed_value]
+	if not _made.has(kind):
+		_grow()
+		_made[kind] = _parts
+	for part: Array in _made[kind]:
+		var node := MeshInstance3D.new()
+		node.mesh = part[0]
+		node.transform = part[1]
+		add_child(node, false, Node.INTERNAL_MODE_BACK)
+
+func _grow() -> void:
 	_rng.seed = seed_value
 	var bark := _material(Color(0.20, 0.14, 0.09))
 	match style:
@@ -38,10 +53,7 @@ func _material(color: Color) -> StandardMaterial3D:
 	return m
 
 func _add(mesh: Mesh, at: Transform3D) -> void:
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.transform = at
-	add_child(node, false, Node.INTERNAL_MODE_BACK)
+	_parts.append([mesh, at])
 
 func _limb(material: Material, from: Vector3, to: Vector3, bottom: float, top: float) -> void:
 	var mesh := CylinderMesh.new()
