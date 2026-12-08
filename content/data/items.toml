@@ -121,3 +121,51 @@ weight_g = 200
 tradeable = true
 actions = ["Wear"]
 wear = { slot = "hands" }
+
+[item.pry_bar]
+model = "items/pry_bar.tscn"
+name = "Pry bar"
+examine = "Opens most things, and argues with the rest."
+value = 8
+weight_g = 1500
+tradeable = true
+
+[item.hand_line]
+model = "items/hand_line.tscn"
+name = "Hand line"
+examine = "A hook, some twine, and a toy truck's wheel to wind it on."
+value = 5
+weight_g = 100
+tradeable = true
+
+[item.eel_trap]
+model = "items/eel_trap.tscn"
+name = "Eel trap"
+examine = "One way in. Eels never read the small print."
+value = 12
+weight_g = 800
+tradeable = true
+
+[item.spring_steel]
+model = "items/spring_steel.tscn"
+name = "Spring steel"
+examine = "Still wants to be a wagon spring. Bends back to prove it."
+value = 14
+weight_g = 1200
+tradeable = true
+
+[item.raw_eel]
+model = "items/raw_eel.tscn"
+name = "Raw eel"
+examine = "Still weighing its options."
+value = 10
+weight_g = 350
+tradeable = true
+
+[item.raw_mudcarp]
+model = "items/raw_mudcarp.tscn"
+name = "Raw mudcarp"
+examine = "Tastes of canal bed. Improves with heat and low expectations."
+value = 18
+weight_g = 900
+tradeable = true

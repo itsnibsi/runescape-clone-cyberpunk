@@ -310,19 +310,48 @@ mod tests {
 
         let mut names: Vec<&str> = scene.npcs.iter().map(|n| n.name.as_str()).collect();
         names.sort_unstable();
+        let spots = ["Deep water", "Eel run", "Fishing spot"];
+        let (water, people): (Vec<&str>, Vec<&str>) =
+            names.iter().copied().partition(|n| spots.contains(n));
         assert_eq!(
-            names,
+            people,
             [
                 "Bel", "Fisher", "Hauler", "Hauler", "Mara", "Medic", "Odile", "Ostrik", "Watcher"
             ]
         );
+        assert_eq!(water.len(), 6, "two of each kind");
         let mara = scene.npcs.iter().find(|n| n.name == "Mara").unwrap();
         assert_eq!(mara.pos, TileCoord::new(30, 34, 0));
         assert_eq!(mara.options, ["Talk to"]);
         assert_eq!(mara.npc, content.ids.id("npc.dockhand_mara").unwrap());
         let heap = content.ids.id("object.slag_heap").unwrap();
         assert_eq!(scene.objects.keys().filter(|k| k.0 == heap).count(), 3);
-        assert_eq!(scene.objects.len(), 6, "only things with options");
+        assert_eq!(scene.objects.len(), 9, "only things with options");
+
+        // Every source of every gathering skill is out there with its tool to be had.
+        let placed = scene.objects.values().filter_map(|o| o.gather);
+        let swimming = scene.npcs.iter().filter_map(|n| n.life.gather);
+        let found: BTreeSet<(Skill, u8)> =
+            placed.chain(swimming).map(|g| (g.skill, g.level)).collect();
+        let ladder = [Skill::Salvaging, Skill::Fishing]
+            .into_iter()
+            .flat_map(|skill| [1, 5, 15].map(|level| (skill, level)));
+        assert_eq!(found, ladder.collect());
+        for key in ["item.pry_bar", "item.hand_line"] {
+            let id = content.ids.id(key).unwrap();
+            assert!(scene.spawns.iter().any(|s| s.item == id), "{key}");
+        }
+        for key in [
+            "item.scrap_steel",
+            "item.copper_wire",
+            "item.raw_canal_fish",
+        ] {
+            let id = content.ids.id(key).unwrap();
+            assert!(
+                scene.spawns.iter().all(|s| s.item != id),
+                "{key} is gathered now"
+            );
+        }
 
         // The bank: a window with the clerk behind it, and two lots of lockboxes beside.
         let id = |key| content.ids.id(key).unwrap();
@@ -348,7 +377,7 @@ mod tests {
         let bel = scene.npcs.iter().find(|n| n.name == "Bel").unwrap();
         assert_eq!(bel.options, ["Trade", "Talk to"]);
         let stall = bel.life.shop.unwrap();
-        assert_eq!(scene.shops[&stall].len(), 6);
+        assert_eq!(scene.shops[&stall].len(), 8);
         assert_eq!(scene.currency, id("item.scrip"));
         for key in [
             "item.scrip",

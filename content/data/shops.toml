@@ -7,4 +7,6 @@ stock = [
   { item = "item.hard_hat", count = 3 },
   { item = "item.canvas_pack", count = 3 },
   { item = "item.pipe_wrench", count = 3 },
+  { item = "item.pry_bar", count = 5 },
+  { item = "item.hand_line", count = 5 },
 ]

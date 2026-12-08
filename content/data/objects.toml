@@ -7,6 +7,7 @@ width = 2
 length = 2
 blocks_projectiles = true
 options = ["Salvage"]
+gather = { skill = "salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [50, 90] }
 
 [object.chain_fence]
 model = "chain_fence.tscn"
@@ -226,3 +227,22 @@ examine = "Today's date, in fresh chalk. The arrivals column says DELAYED."
 model = "platform_edge.tscn"
 category = "station"
 blocks_walk = false
+
+[object.cable_spool]
+model = "cable_spool.tscn"
+category = "salvage"
+name = "Cable spool"
+examine = "Wound for a job that never got a date."
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [45, 85] }
+
+[object.derailed_wagon]
+model = "derailed_wagon.tscn"
+category = "salvage"
+name = "Derailed wagon"
+examine = "Left the line some time ago. Gave no reason."
+width = 4
+length = 2
+blocks_projectiles = true
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 15, xp = 35, item = "item.spring_steel", tool = "item.pry_bar", chance = [40, 80] }

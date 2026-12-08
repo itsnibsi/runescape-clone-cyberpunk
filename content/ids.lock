@@ -2,9 +2,9 @@
 version = 1
 
 [next]
-item = 15
-npc = 9
-object = 34
+item = 21
+npc = 12
+object = 36
 var = 3
 shop = 2
 
@@ -12,23 +12,32 @@ shop = 2
 bin_lid = 11
 canvas_pack = 12
 copper_wire = 4
+eel_trap = 15
 empty_tin = 5
+hand_line = 16
 hard_hat = 13
 pipe_wrench = 6
 plank = 7
+pry_bar = 17
 rag = 8
 ration_bar = 9
 raw_canal_fish = 1
+raw_eel = 18
+raw_mudcarp = 19
 scrap_steel = 2
 scrip = 3
 spent_cell = 10
+spring_steel = 20
 work_gloves = 14
 
 [npc]
 bank_clerk_odile = 8
 canal_fisher = 2
 clinic_medic = 3
+deep_water = 9
 dockhand_mara = 1
+eel_run = 10
+fishing_spot = 11
 hauler = 4
 shopkeeper_bel = 5
 signal_watcher = 6
@@ -39,6 +48,7 @@ awning = 25
 bench = 26
 broadleaf = 12
 burn_barrel = 27
+cable_spool = 34
 cargo_stack = 16
 chain_fence = 1
 cookfire = 17
@@ -49,6 +59,7 @@ crossbuck = 22
 crossing_barrier = 23
 crossing_boards = 24
 dead_tree = 13
+derailed_wagon = 35
 grass_tuft = 6
 jerrycan = 7
 oil_drum = 8

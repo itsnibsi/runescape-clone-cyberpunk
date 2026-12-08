@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m1ra0"]
+albedo_color = Color(0.6, 0.17, 0.12, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_dk4sw"]
+material = SubResource("StandardMaterial3D_m1ra0")
+size = Vector3(0.56, 0.04, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_usq58"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_46hx7"]
+material = SubResource("StandardMaterial3D_usq58")
+size = Vector3(0.11, 0.045, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hytse"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_rlt8l"]
+material = SubResource("StandardMaterial3D_hytse")
+size = Vector3(0.07, 0.025, 0.06)
+
+[node name="PryBar" type="Node3D" unique_id=1119216708]
+
+[node name="@MeshInstance3D@46" type="MeshInstance3D" parent="." unique_id=1211629897]
+transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, -0.02, 0.03, 0)
+mesh = SubResource("BoxMesh_dk4sw")
+
+[node name="@MeshInstance3D@47" type="MeshInstance3D" parent="." unique_id=1357404602]
+transform = Transform3D(0.81915206, 0, -0.57357645, 0, 1, 0, 0.57357645, 0, 0.81915206, 0.26, 0.03, -0.09)
+mesh = SubResource("BoxMesh_46hx7")
+
+[node name="@MeshInstance3D@48" type="MeshInstance3D" parent="." unique_id=1738417172]
+transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, -0.29, 0.03, 0.12)
+mesh = SubResource("BoxMesh_rlt8l")

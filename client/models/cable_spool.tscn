@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xlv5s"]
+albedo_color = Color(0.384, 0.272, 0.16000001, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2m34d"]
+material = SubResource("StandardMaterial3D_xlv5s")
+top_radius = 0.43
+bottom_radius = 0.43
+height = 0.09
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v24ok"]
+albedo_color = Color(0.624, 0.35999998, 0.176, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vl31m"]
+material = SubResource("StandardMaterial3D_v24ok")
+top_radius = 0.25
+bottom_radius = 0.25
+height = 0.46
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ka8tg"]
+albedo_color = Color(0.78, 0.45, 0.22, 1)
+roughness = 0.75
+
+[sub_resource type="TorusMesh" id="TorusMesh_iqck3"]
+material = SubResource("StandardMaterial3D_ka8tg")
+inner_radius = 0.25
+outer_radius = 0.31
+rings = 24
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lo27a"]
+albedo_color = Color(0.802, 0.505, 0.298, 1)
+roughness = 0.75
+
+[sub_resource type="TorusMesh" id="TorusMesh_pqp1m"]
+material = SubResource("StandardMaterial3D_lo27a")
+inner_radius = 0.22999999
+outer_radius = 0.29
+rings = 24
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_73pqj"]
+albedo_color = Color(0.48, 0.34, 0.2, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ta6lv"]
+material = SubResource("StandardMaterial3D_73pqj")
+top_radius = 0.43
+bottom_radius = 0.43
+height = 0.09
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y67e6"]
+albedo_color = Color(0.14, 0.14, 0.13, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ba04h"]
+material = SubResource("StandardMaterial3D_y67e6")
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.02
+radial_segments = 12
+
+[node name="CableSpool" type="Node3D" unique_id=234173381]
+
+[node name="@MeshInstance3D@71" type="MeshInstance3D" parent="." unique_id=346271290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("CylinderMesh_2m34d")
+
+[node name="@MeshInstance3D@72" type="MeshInstance3D" parent="." unique_id=1210102208]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+mesh = SubResource("CylinderMesh_vl31m")
+
+[node name="@MeshInstance3D@73" type="MeshInstance3D" parent="." unique_id=1168784743]
+transform = Transform3D(1, 0, 0, 0, 0.9986295, -0.05233596, 0, 0.05233596, 0.9986295, 0, 0.24, 0)
+mesh = SubResource("TorusMesh_iqck3")
+
+[node name="@MeshInstance3D@74" type="MeshInstance3D" parent="." unique_id=529158616]
+transform = Transform3D(0.99939084, -0.034899496, 0, 0.034814484, 0.9969564, 0.06975647, -0.0024344656, -0.06971398, 0.9975641, 0, 0.42, 0)
+mesh = SubResource("TorusMesh_pqp1m")
+
+[node name="@MeshInstance3D@75" type="MeshInstance3D" parent="." unique_id=1461760587]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.59, 0)
+mesh = SubResource("CylinderMesh_ta6lv")
+
+[node name="@MeshInstance3D@76" type="MeshInstance3D" parent="." unique_id=1149444020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0)
+mesh = SubResource("CylinderMesh_ba04h")

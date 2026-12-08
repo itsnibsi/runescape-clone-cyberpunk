@@ -611,6 +611,12 @@ y = 35
 rot = 3
 
 [[object]]
+key = "object.derailed_wagon"
+x = 66
+y = 36
+rot = 0
+
+[[object]]
 key = "object.grass_tuft"
 x = 77
 y = 36

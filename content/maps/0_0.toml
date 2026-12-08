@@ -612,6 +612,12 @@ y = 19
 rot = 0
 
 [[object]]
+key = "object.cable_spool"
+x = 25
+y = 19
+rot = 0
+
+[[object]]
 key = "object.grass_tuft"
 x = 38
 y = 19
@@ -686,6 +692,12 @@ rot = 1
 [[object]]
 key = "object.slag_heap"
 x = 15
+y = 21
+rot = 0
+
+[[object]]
+key = "object.cable_spool"
+x = 28
 y = 21
 rot = 0
 
@@ -3084,6 +3096,36 @@ y = 63
 rot = 2
 
 [[npc]]
+key = "npc.deep_water"
+x = 20
+y = 10
+
+[[npc]]
+key = "npc.deep_water"
+x = 24
+y = 10
+
+[[npc]]
+key = "npc.fishing_spot"
+x = 39
+y = 10
+
+[[npc]]
+key = "npc.fishing_spot"
+x = 45
+y = 10
+
+[[npc]]
+key = "npc.eel_run"
+x = 54
+y = 10
+
+[[npc]]
+key = "npc.eel_run"
+x = 58
+y = 10
+
+[[npc]]
 key = "npc.canal_fisher"
 x = 50
 y = 11
@@ -3135,13 +3177,13 @@ y = 49
 route = [[21, 53], [16, 53], [16, 48], [21, 48]]
 
 [[item]]
-key = "item.plank"
-x = 18
-y = 16
+key = "item.hand_line"
+x = 42
+y = 11
 
 [[item]]
-key = "item.raw_canal_fish"
-x = 27
+key = "item.plank"
+x = 18
 y = 16
 
 [[item]]
@@ -3150,18 +3192,8 @@ x = 24
 y = 17
 
 [[item]]
-key = "item.scrap_steel"
-x = 21
-y = 18
-
-[[item]]
-key = "item.scrap_steel"
-x = 13
-y = 19
-
-[[item]]
-key = "item.scrap_steel"
-x = 17
+key = "item.pry_bar"
+x = 23
 y = 19
 
 [[item]]
@@ -3173,11 +3205,6 @@ y = 20
 key = "item.empty_tin"
 x = 26
 y = 20
-
-[[item]]
-key = "item.copper_wire"
-x = 13
-y = 22
 
 [[item]]
 key = "item.rag"

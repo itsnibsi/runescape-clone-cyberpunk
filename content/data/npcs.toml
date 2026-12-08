@@ -82,3 +82,27 @@ says = [
   "You'll take a receipt. Everyone takes a receipt.",
   "We hold scrip. We don't stand behind it.",
 ]
+
+[npc.fishing_spot]
+name = "Fishing spot"
+examine = "Something down there is interested. Briefly."
+options = ["Fish"]
+model = "spots/fishing_spot.tscn"
+in_water = true
+gather = { skill = "fishing", level = 1, xp = 15, item = "item.raw_canal_fish", tool = "item.hand_line", chance = [50, 90] }
+
+[npc.eel_run]
+name = "Eel run"
+examine = "The water is doing something sinuous."
+options = ["Fish"]
+model = "spots/eel_run.tscn"
+in_water = true
+gather = { skill = "fishing", level = 5, xp = 22, item = "item.raw_eel", tool = "item.eel_trap", chance = [45, 85] }
+
+[npc.deep_water]
+name = "Deep water"
+examine = "Dark enough to hide something worth catching. Or not."
+options = ["Fish"]
+model = "spots/deep_water.tscn"
+in_water = true
+gather = { skill = "fishing", level = 15, xp = 40, item = "item.raw_mudcarp", tool = "item.hand_line", chance = [35, 75] }

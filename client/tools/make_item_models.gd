@@ -1,6 +1,6 @@
 extends SceneTree
-## Builds the simple item models in `res://models/items/`, and what shows on a character in `res://models/worn/`, from a
-## few solid shapes each:
+## Builds the simple item models in `res://models/items/`, what shows on a character in `res://models/worn/`, and a few
+## things that stand in the world, from a few solid shapes each:
 ## `godot --headless --path client -s res://tools/make_item_models.gd`, then commit them.
 
 const DIR := "res://models/items/"
@@ -71,9 +71,35 @@ func _initialize() -> void:
 			["box", Vector3(0.05, 0.04, 0.11), Vector3(-0.005, 0.03, 0.03), Vector3(0, 45, 0), LEATHER],
 			["box", Vector3(0.14, 0.05, 0.20), Vector3(0.10, 0.03, -0.03), Vector3(0, -20, 0), LEATHER.darkened(0.15)],
 			["box", Vector3(0.14, 0.055, 0.05), Vector3(-0.112, 0.03, -0.10), Vector3(0, 12, 0), CANVAS]],
+		"pry_bar": [["box", Vector3(0.56, 0.04, 0.05), Vector3(-0.02, 0.03, 0.0), Vector3(0, 25, 0), RED],
+			["box", Vector3(0.11, 0.045, 0.05), Vector3(0.26, 0.03, -0.09), Vector3(0, -35, 0), STEEL],
+			["box", Vector3(0.07, 0.025, 0.06), Vector3(-0.29, 0.03, 0.12), Vector3(0, 25, 0), STEEL]],
+		"hand_line": [["torus", Vector3(0.26, 0.09, 0.26), Vector3(-0.05, 0.05, 0.0), Vector3(0, 0, 0), WOOD],
+			["torus", Vector3(0.19, 0.05, 0.19), Vector3(-0.05, 0.06, 0.0), Vector3(0, 0, 0), TIN],
+			["box", Vector3(0.20, 0.008, 0.008), Vector3(0.15, 0.04, 0.07), Vector3(0, -20, 0), TIN],
+			["sphere", Vector3(0.05, 0.05, 0.05), Vector3(0.25, 0.04, 0.10), Vector3(0, 0, 0), RED]],
+		"eel_trap": [["torus", Vector3(0.26, 0.03, 0.26), Vector3(-0.20, 0.13, 0.0), Vector3(0, 0, 90), COPPER],
+			["torus", Vector3(0.26, 0.03, 0.26), Vector3(0.0, 0.13, 0.0), Vector3(0, 0, 90), COPPER],
+			["torus", Vector3(0.18, 0.03, 0.18), Vector3(0.20, 0.13, 0.0), Vector3(0, 0, 90), COPPER],
+			["box", Vector3(0.42, 0.014, 0.014), Vector3(0.0, 0.25, 0.0), Vector3(0, 0, -4), STEEL],
+			["box", Vector3(0.42, 0.014, 0.014), Vector3(0.0, 0.02, 0.0), Vector3(0, 0, 4), STEEL],
+			["box", Vector3(0.42, 0.014, 0.014), Vector3(0.0, 0.13, 0.12), Vector3(0, 6, 0), STEEL],
+			["box", Vector3(0.42, 0.014, 0.014), Vector3(0.0, 0.13, -0.12), Vector3(0, -6, 0), STEEL]],
+		"spring_steel": [["box", Vector3(0.52, 0.025, 0.10), Vector3(0.0, 0.03, 0.0), Vector3(0, 20, 0), STEEL.darkened(0.3)],
+			["box", Vector3(0.40, 0.025, 0.10), Vector3(0.0, 0.058, 0.0), Vector3(0, 20, 0), STEEL],
+			["box", Vector3(0.26, 0.025, 0.10), Vector3(0.0, 0.086, 0.0), Vector3(0, 20, 0), STEEL.darkened(0.15)],
+			["box", Vector3(0.05, 0.11, 0.12), Vector3(0.0, 0.06, 0.0), Vector3(0, 20, 0), RUST]],
+		"raw_eel": [["torus", Vector3(0.34, 0.12, 0.34), Vector3(0.0, 0.04, 0.0), Vector3(0, 0, 0), DARK.lightened(0.18)],
+			["sphere", Vector3(0.16, 0.07, 0.09), Vector3(0.14, 0.07, 0.07), Vector3(0, -40, 0), DARK.lightened(0.25)],
+			["sphere", Vector3(0.022, 0.022, 0.022), Vector3(0.18, 0.105, 0.09), Vector3(0, 0, 0), HAT]],
+		"raw_mudcarp": [["sphere", Vector3(0.46, 0.14, 0.26), Vector3(0.0, 0.08, 0.0), Vector3(0, 0, 0), LEATHER.lightened(0.25)],
+			["prism", Vector3(0.20, 0.15, 0.04), Vector3(-0.28, 0.08, 0.0), Vector3(90, 0, -90), LEATHER],
+			["prism", Vector3(0.14, 0.08, 0.03), Vector3(-0.02, 0.09, -0.14), Vector3(90, 0, 0), LEATHER],
+			["sphere", Vector3(0.04, 0.04, 0.04), Vector3(0.14, 0.14, 0.08), Vector3(0, 0, 0), DARK]],
 	}
 	for name: String in models:
 		_save(DIR + name + ".tscn", name, models[name])
+	_props()
 
 	# What shows on a character. The hat is fitted: placed as around the body the model was skinned with (it faces +z).
 	# Things in a hand are placed from the wrist: +y runs down the hand, +z away from the body, and forwards is -x for
@@ -99,6 +125,67 @@ func _initialize() -> void:
 	_save(WORN_DIR + "canvas_pack.tscn", "canvas_pack", [], {"body_part": "Backpack"})
 	quit()
 
+## Things that stand in the world. An object's origin is the middle of its anchor tile, and a bigger footprint runs
+## east (+x) and north (-z).
+func _props() -> void:
+	var spool := [
+		["cylinder", Vector3(0.86, 0.09, 0.86), Vector3(0.0, 0.05, 0.0), Vector3(0, 0, 0), WOOD.darkened(0.2)],
+		["cylinder", Vector3(0.50, 0.46, 0.50), Vector3(0.0, 0.32, 0.0), Vector3(0, 0, 0), COPPER.darkened(0.2)],
+		["torus", Vector3(0.62, 0.12, 0.62), Vector3(0.0, 0.24, 0.0), Vector3(3, 0, 0), COPPER],
+		["torus", Vector3(0.58, 0.12, 0.58), Vector3(0.0, 0.42, 0.0), Vector3(-4, 0, 2), COPPER.lightened(0.1)],
+		["cylinder", Vector3(0.86, 0.09, 0.86), Vector3(0.0, 0.59, 0.0), Vector3(0, 0, 0), WOOD],
+		["cylinder", Vector3(0.16, 0.02, 0.16), Vector3(0.0, 0.64, 0.0), Vector3(0, 0, 0), DARK]]
+	_save("res://models/cable_spool.tscn", "cable_spool", spool)
+
+	# A goods wagon off the line, leaning, one side stripped open.
+	var middle := Vector3(1.5, 0.0, -0.5)
+	var wagon := [
+		["box", Vector3(3.4, 0.14, 1.4), middle + Vector3(0.0, 0.42, 0.0), Vector3(5, 0, 0), DARK],
+		["box", Vector3(3.3, 0.80, 0.09), middle + Vector3(0.0, 0.88, -0.66), Vector3(5, 0, 0), RUST],
+		["box", Vector3(1.2, 0.80, 0.09), middle + Vector3(-1.05, 0.80, 0.64), Vector3(5, 0, 0), RUST.darkened(0.15)],
+		["box", Vector3(0.70, 0.38, 0.09), middle + Vector3(1.28, 0.60, 0.66), Vector3(5, 0, -4), RUST.darkened(0.15)],
+		["box", Vector3(0.09, 0.80, 1.35), middle + Vector3(-1.65, 0.84, 0.0), Vector3(5, 0, 0), RUST.darkened(0.25)],
+		["box", Vector3(0.09, 0.62, 1.35), middle + Vector3(1.65, 0.74, 0.0), Vector3(5, 0, 0), RUST.darkened(0.25)],
+		["box", Vector3(0.90, 0.05, 0.10), middle + Vector3(0.35, 0.58, 0.55), Vector3(5, 12, 6), STEEL],
+		["box", Vector3(0.90, 0.05, 0.10), middle + Vector3(0.45, 0.52, 0.40), Vector3(5, -8, 3), STEEL.darkened(0.2)]]
+	for x: float in [-1.15, -0.55, 0.55, 1.15]:
+		wagon.append(["cylinder", Vector3(0.46, 0.10, 0.46), middle + Vector3(x, 0.23, -0.55), Vector3(90, 0, 0), STEEL.darkened(0.4)])
+	wagon.append(["cylinder", Vector3(0.46, 0.10, 0.46), middle + Vector3(1.0, 0.07, 0.68), Vector3(8, 20, 0), STEEL.darkened(0.4)])
+	_save("res://models/derailed_wagon.tscn", "derailed_wagon", wagon)
+
+	var foam := Color(0.72, 0.80, 0.78)
+	_spot("fishing_spot", foam, 3)
+	_spot("eel_run", Color(0.64, 0.74, 0.52), 4)
+	_spot("deep_water", Color(0.46, 0.62, 0.76), 2)
+
+## Rings on the water with a few bubbles. `still` tells the character code there is nobody here to animate.
+func _spot(name: String, color: Color, count: int) -> void:
+	var root := Node3D.new()
+	root.name = name.to_pascal_case()
+	root.set_meta("still", true)
+	root.set_script(load("res://models/ripple.gd"))
+	for i in count:
+		_add(root, "Ring%d" % i, "torus", Vector3(0.84, 0.05, 0.84), Vector3(0.0, 0.03, 0.0), color)
+	for at: Vector3 in [Vector3(0.10, 0.04, -0.06), Vector3(-0.12, 0.03, 0.08), Vector3(0.02, 0.03, 0.14)]:
+		_add(root, "Bubble", "sphere", Vector3(0.09, 0.07, 0.09), at, color.lightened(0.2))
+	_write("res://models/spots/%s.tscn" % name, root)
+
+func _add(root: Node3D, name: String, shape: String, size: Vector3, at: Vector3, color: Color) -> void:
+	var node := MeshInstance3D.new()
+	node.name = name
+	node.mesh = _mesh(shape, size, color)
+	node.position = at
+	root.add_child(node, true)
+	node.owner = root
+
+func _write(path: String, root: Node3D) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var scene := PackedScene.new()
+	scene.pack(root)
+	var error := ResourceSaver.save(scene, path)
+	print(path, " ", error_string(error))
+	root.free()
+
 func _save(path: String, name: String, parts: Array, meta := {}, place := Transform3D.IDENTITY) -> void:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var root := Node3D.new()
@@ -113,11 +200,7 @@ func _save(path: String, name: String, parts: Array, meta := {}, place := Transf
 		node.transform = place * node.transform
 		root.add_child(node)
 		node.owner = root
-	var scene := PackedScene.new()
-	scene.pack(root)
-	var error := ResourceSaver.save(scene, path)
-	print(path, " ", error_string(error))
-	root.free()
+	_write(path, root)
 
 func _mesh(shape: String, size: Vector3, color: Color) -> Mesh:
 	var material := StandardMaterial3D.new()

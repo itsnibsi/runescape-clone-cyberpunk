@@ -1,7 +1,7 @@
 -- The server script API. Written by `content-check --write`; do not edit.
 
-type ItemKey = "item.bin_lid" | "item.canvas_pack" | "item.copper_wire" | "item.empty_tin" | "item.hard_hat" | "item.pipe_wrench" | "item.plank" | "item.rag" | "item.ration_bar" | "item.raw_canal_fish" | "item.scrap_steel" | "item.scrip" | "item.spent_cell" | "item.work_gloves"
-type NpcKey = "npc.bank_clerk_odile" | "npc.canal_fisher" | "npc.clinic_medic" | "npc.dockhand_mara" | "npc.hauler" | "npc.shopkeeper_bel" | "npc.signal_watcher" | "npc.stationmaster_ostrik"
+type ItemKey = "item.bin_lid" | "item.canvas_pack" | "item.copper_wire" | "item.eel_trap" | "item.empty_tin" | "item.hand_line" | "item.hard_hat" | "item.pipe_wrench" | "item.plank" | "item.pry_bar" | "item.rag" | "item.ration_bar" | "item.raw_canal_fish" | "item.raw_eel" | "item.raw_mudcarp" | "item.scrap_steel" | "item.scrip" | "item.spent_cell" | "item.spring_steel" | "item.work_gloves"
+type NpcKey = "npc.bank_clerk_odile" | "npc.canal_fisher" | "npc.clinic_medic" | "npc.deep_water" | "npc.dockhand_mara" | "npc.eel_run" | "npc.fishing_spot" | "npc.hauler" | "npc.shopkeeper_bel" | "npc.signal_watcher" | "npc.stationmaster_ostrik"
 
 declare function on_npc(npc: NpcKey, option: string, run: (player: { name: string }) -> ()): ()
 declare function say(text: string): ()
