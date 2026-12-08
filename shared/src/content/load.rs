@@ -248,7 +248,8 @@ impl Loader {
         for (key, npc) in &self.defs.npcs {
             let trades = npc.options.iter().any(|o| o == "Trade");
             match &npc.shop {
-                Some(shop) if !self.seen.contains_key(shop) => {
+                // A shop that was declared but broken already has its own error.
+                Some(shop) if !(shop.starts_with("shop.") && self.seen.contains_key(shop)) => {
                     problems.push((key.clone(), format!("no such shop {shop:?}")));
                 }
                 shop if shop.is_some() != trades => {

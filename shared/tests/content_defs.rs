@@ -416,6 +416,8 @@ fn trade_and_a_shop_come_together() {
             keeper("[\"Trade\"]", "shop = \"shop.gone\""),
             "no such shop",
         ),
+        // Something that exists but is not a shop.
+        (keeper("[\"Trade\"]", "shop = \"npc.bel\""), "no such shop"),
     ] {
         assert_one_error(&format!("{shop}{npc}"), "npc.bel", needle);
     }

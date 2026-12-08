@@ -273,7 +273,11 @@ mod tests {
         ] {
             assert!(scene.spawns.iter().all(|s| s.item != id(key)), "{key}");
         }
-        assert_eq!(scene.items[&id("item.empty_tin")].value, 2, "Bel takes tins");
+        assert_eq!(
+            scene.items[&id("item.empty_tin")].value,
+            2,
+            "Bel takes tins"
+        );
 
         // Anyone saved inside the old stall can still walk out.
         let inside = TileCoord::new(20, 28, 0);
