@@ -1,0 +1,10 @@
+[shop.junction_stall]
+name = "Bel's stall"
+stock = [
+  { item = "item.ration_bar", count = 10 },
+  { item = "item.rag", count = 10 },
+  { item = "item.work_gloves", count = 5 },
+  { item = "item.hard_hat", count = 3 },
+  { item = "item.canvas_pack", count = 3 },
+  { item = "item.pipe_wrench", count = 3 },
+]

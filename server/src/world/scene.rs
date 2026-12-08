@@ -258,6 +258,23 @@ mod tests {
             front,
             &odile.footprint()
         ));
+        // Bel keeps the stall. Money is not something to find lying about, nor is what Bel sells for much.
+        let bel = scene.npcs.iter().find(|n| n.name == "Bel").unwrap();
+        assert_eq!(bel.options, ["Trade", "Talk to"]);
+        let stall = bel.life.shop.unwrap();
+        assert_eq!(scene.shops[&stall].len(), 6);
+        assert_eq!(scene.currency, id("item.scrip"));
+        for key in [
+            "item.scrip",
+            "item.hard_hat",
+            "item.canvas_pack",
+            "item.work_gloves",
+            "item.pipe_wrench",
+        ] {
+            assert!(scene.spawns.iter().all(|s| s.item != id(key)), "{key}");
+        }
+        assert_eq!(scene.items[&id("item.empty_tin")].value, 2, "Bel takes tins");
+
         // Anyone saved inside the old stall can still walk out.
         let inside = TileCoord::new(20, 28, 0);
         assert!(find_path_to(&map.collision, inside, map.spawn, |at| at == map.spawn).reached);

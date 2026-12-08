@@ -3746,11 +3746,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, -22.5)
 script = ExtResource("item")
 key = "item.rag"
 
-[node name="Item8" type="Node3D" parent="Lying"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -22.5)
-script = ExtResource("item")
-key = "item.pipe_wrench"
-
 [node name="Item9" type="Node3D" parent="Lying"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -16.5)
 script = ExtResource("item")
@@ -3766,27 +3761,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -31.5)
 script = ExtResource("item")
 key = "item.ration_bar"
 
-[node name="Item12" type="Node3D" parent="Lying"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, -30.5)
-script = ExtResource("item")
-key = "item.scrip"
-
-[node name="Item13" type="Node3D" parent="Lying"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -19.5)
-script = ExtResource("item")
-key = "item.hard_hat"
-
 [node name="Item14" type="Node3D" parent="Lying"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, -20.5)
 script = ExtResource("item")
 key = "item.bin_lid"
-
-[node name="Item15" type="Node3D" parent="Lying"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -20.5)
-script = ExtResource("item")
-key = "item.canvas_pack"
-
-[node name="Item16" type="Node3D" parent="Lying"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -19.5)
-script = ExtResource("item")
-key = "item.work_gloves"

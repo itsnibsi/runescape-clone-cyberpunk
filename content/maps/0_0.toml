@@ -3160,28 +3160,13 @@ x = 13
 y = 19
 
 [[item]]
-key = "item.hard_hat"
-x = 15
-y = 19
-
-[[item]]
 key = "item.scrap_steel"
 x = 17
 y = 19
 
 [[item]]
-key = "item.work_gloves"
-x = 25
-y = 19
-
-[[item]]
 key = "item.bin_lid"
 x = 19
-y = 20
-
-[[item]]
-key = "item.canvas_pack"
-x = 23
 y = 20
 
 [[item]]
@@ -3198,16 +3183,6 @@ y = 22
 key = "item.rag"
 x = 20
 y = 22
-
-[[item]]
-key = "item.pipe_wrench"
-x = 22
-y = 22
-
-[[item]]
-key = "item.scrip"
-x = 31
-y = 30
 
 [[item]]
 key = "item.ration_bar"

@@ -52,7 +52,7 @@ tradeable = true
 model = "items/empty_tin.tscn"
 name = "Empty tin"
 examine = "The label says peaches. The tin says nothing."
-value = 1
+value = 2
 weight_g = 70
 tradeable = true
 

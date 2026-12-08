@@ -23,8 +23,9 @@ says = [
 [npc.shopkeeper_bel]
 name = "Bel"
 examine = "Weighing up your face against your credit."
-options = ["Talk to"]
+options = ["Trade", "Talk to"]
 model = "characters/shopkeeper.tscn"
+shop = "shop.junction_stall"
 says = [
   "Scrip's fine. For now.",
   "Prices as marked. Marks subject to change.",
