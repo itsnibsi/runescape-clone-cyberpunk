@@ -1,6 +1,6 @@
 # UI gallery
 
-Status: **approved.**
+Status: **done**, accepted by the user.
 
 ## Goal
 One scene, run with F6, that shows the panels in their awkward states without starting a server or playing to them.

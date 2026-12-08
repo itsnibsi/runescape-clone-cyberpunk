@@ -43,8 +43,8 @@ Park ideas in `docs/backlog.md`.
 - Structured logging (`tracing`) with per-tick timing; warn when a tick exceeds its budget.
 
 ## Next
-Proposed order: the UI gallery (`2026-12-08-ui-gallery.md`, built, to be tried), then moving fishing spots (part 3 of `2026-12-08-skills.md`), then
-step 13, combat, in playable parts.
+The UI gallery is done (`2026-12-08-ui-gallery.md`). Proposed order from here: moving
+fishing spots (part 3 of `2026-12-08-skills.md`), then step 13, combat, in playable parts.
 
 ## Done
 1. **Workspace scaffold** (`2026-12-06-workspace-scaffold.md`): Cargo workspace, Godot project, CI, ADRs.
