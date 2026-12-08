@@ -926,6 +926,7 @@ fn skill_list(xp: &[u32]) -> Array<VarDictionary> {
         out.push(&vdict! {
             "name" => skill.name(),
             "level" => i64::from(level),
+            "max" => i64::from(MAX_LEVEL),
             "xp" => i64::from(held),
             "floor" => i64::from(xp_for_level(level)),
             "next" => i64::from(next),

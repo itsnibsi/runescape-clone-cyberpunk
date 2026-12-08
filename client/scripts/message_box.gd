@@ -10,7 +10,7 @@ var _rows := VBoxContainer.new()
 var _follow := true  # stay on the newest line
 
 func _init() -> void:
-	theme_type_variation = &"Messages"  # padding round the text, from the interface theme
+	theme_type_variation = &"Padded"  # padding round the text, from the interface theme
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE

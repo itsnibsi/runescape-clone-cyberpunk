@@ -51,15 +51,12 @@ func _init(library: RefCounted) -> void:
 	carried.custom_minimum_size = Vector2(4 * CELL, 7 * CELL)
 
 	var all := VBoxContainer.new()
+	all.add_theme_constant_override(&"separation", UiTheme.GAP)
 	add_child(all)
-	var head := HBoxContainer.new()
-	all.add_child(head)
 	title_label.text = "Bank"
-	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title_label)
-	head.add_child(close_button)
+	all.add_child(UiTheme.header(title_label, close_button))
 	var body := HBoxContainer.new()
-	body.add_theme_constant_override(&"separation", 12)
+	body.add_theme_constant_override(&"separation", UiTheme.PAD)
 	all.add_child(body)
 	var left := VBoxContainer.new()
 	body.add_child(left)
@@ -73,7 +70,6 @@ func _init(library: RefCounted) -> void:
 	for title_of_tab: String in ["Inventory", "Equipment"]:
 		var button := _button(title_of_tab)
 		button.toggle_mode = true
-		button.add_theme_font_size_override(&"font_size", 12)
 		button.pressed.connect(show_tab.bind(_tabs.size()))
 		tabs.add_child(button)
 		_tabs.append(button)

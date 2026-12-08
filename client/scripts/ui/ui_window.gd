@@ -13,7 +13,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const WindowIcons := preload("res://scripts/ui/window_icons.gd")
 
 ## From the window's edge to its content.
-const PADDING := UiTheme.BEZEL + 2.0
+const PADDING := UiTheme.FRAME
 const TAB_HEIGHT := 22.0
 const HANDLE := Vector2(44.0, 20.0)
 ## How far in from a side, and from a corner, a drag resizes.

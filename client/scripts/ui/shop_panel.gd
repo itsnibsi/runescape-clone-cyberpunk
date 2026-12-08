@@ -68,13 +68,9 @@ func _init(library: RefCounted) -> void:
 
 	var all := VBoxContainer.new()
 	all.custom_minimum_size.x = width
-	all.add_theme_constant_override(&"separation", 8)
+	all.add_theme_constant_override(&"separation", UiTheme.GAP)
 	add_child(all)
-	var head := HBoxContainer.new()
-	all.add_child(head)
-	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title_label)
-	head.add_child(close_button)
+	all.add_child(UiTheme.header(title_label, close_button))
 	var tabs := HBoxContainer.new()
 	all.add_child(tabs)
 	for title_of_tab: String in ["Buy", "Sell"]:

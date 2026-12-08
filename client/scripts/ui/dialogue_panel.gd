@@ -33,26 +33,22 @@ func _init() -> void:
 	visible = false
 	custom_minimum_size = Vector2(WIDTH, 0.0)
 	var across := HBoxContainer.new()
-	across.add_theme_constant_override(&"separation", 12)
+	across.add_theme_constant_override(&"separation", UiTheme.PAD)
 	add_child(across)
 	across.add_child(_build_portrait())
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override(&"separation", UiTheme.GAP)
 	across.add_child(right)
-	var head := HBoxContainer.new()
-	right.add_child(head)
 	_name.add_theme_color_override(&"font_color", UiTheme.NAME_NPC)
-	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(_name)
-	head.add_child(close_button)
+	right.add_child(UiTheme.header(_name, close_button))
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(_line)
 	right.add_child(_choices)
 	_hint.text = "Click or press Space to continue"
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_hint.add_theme_color_override(&"font_color", UiTheme.DIM)
-	_hint.add_theme_font_size_override(&"font_size", 12)
+	_hint.theme_type_variation = &"Note"
 	right.add_child(_hint)
 	close_button.pressed.connect(dismiss)
 
@@ -102,7 +98,6 @@ func show_choices(who: String, model: String, seq: int, options: PackedStringArr
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.focus_mode = Control.FOCUS_NONE
-		button.add_theme_font_size_override(&"font_size", 13)
 		button.pressed.connect(func() -> void: chose.emit(_seq, i))
 		_choices.add_child(button)
 

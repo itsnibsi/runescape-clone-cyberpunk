@@ -3,6 +3,7 @@ extends VBoxContainer
 ## keyboard is its own; `Enter` sends and stays, `Esc` leaves and keeps what was typed. A click outside the window also
 ## leaves (`world_view.gd`), so game keys are not typed by accident.
 
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const PROMPT := "Press Enter to chat…"
 
 var input := LineEdit.new()
@@ -23,7 +24,7 @@ func _init(messages: Control) -> void:
 	var margin := MarginContainer.new()
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side: StringName in [&"margin_left", &"margin_right", &"margin_bottom"]:
-		margin.add_theme_constant_override(side, 4)
+		margin.add_theme_constant_override(side, int(UiTheme.PAD - UiTheme.FRAME))
 	add_child(margin)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE

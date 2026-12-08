@@ -35,14 +35,10 @@ func _init(library: RefCounted) -> void:
 	visible = false
 	var all := VBoxContainer.new()
 	all.custom_minimum_size.x = WIDTH
-	all.add_theme_constant_override(&"separation", 8)
+	all.add_theme_constant_override(&"separation", UiTheme.GAP)
 	add_child(all)
-	var head := HBoxContainer.new()
-	all.add_child(head)
-	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title_label)
-	head.add_child(close_button)
-	_list.add_theme_constant_override(&"separation", 4)
+	all.add_child(UiTheme.header(title_label, close_button))
+	_list.add_theme_constant_override(&"separation", UiTheme.TIGHT)
 	all.add_child(_list)
 	all.add_child(HSeparator.new())
 	all.add_child(picks)
@@ -118,7 +114,10 @@ func _add(recipe: Dictionary) -> void:
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(row)
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
+	row.add_theme_constant_override(&"separation", UiTheme.GAP)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, UiTheme.TIGHT)
+	row.offset_left = UiTheme.GAP
+	row.offset_right = -UiTheme.GAP
 	var icon := TextureRect.new()
 	icon.texture = ItemIcons.of(made.key)
 	icon.custom_minimum_size = Vector2(ICON, ICON)

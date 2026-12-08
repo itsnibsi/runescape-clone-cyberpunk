@@ -65,7 +65,8 @@ gather = { skill = "salvaging", level = 5, xp = 20, item = "item.copper_wire", t
 Place it in the area scene (`docs/design/maps.md`). Fishing spots are NPCs, not objects, so that they can move later.
 
 ## Seeing it
-The Skills window lists levels and the total; hovering a skill gives its XP and what is left to the next. XP gains rise
+The Skills window gives each skill a card: level/maximum, the XP to the next level and a thin bar through the current one
+(red at its start, green near the next). The total has its own card; hovering a skill gives its XP. XP gains rise
 beside the minimap, a level-up is a line in Messages naming what it opened, and a working character plays `Interact`.
 
 ## Dev command

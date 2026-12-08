@@ -86,21 +86,32 @@ func _skills() -> Variant:
 	var panel: Control = load("res://scripts/ui/skills_panel.gd").new()
 	add_child(panel)
 	panel.size = Vector2(212, 368)
-	var row := func(name: String, level: int, xp: int, next: int) -> Dictionary:
-		return {"name": name, "level": level, "xp": xp, "floor": 0, "next": next}
-	panel.show_skills([row.call("Salvaging", 5, 400, 512), row.call("Fishing", 1, 0, 83)])
+	var row := func(name: String, level: int, xp: int, floor_xp: int, next: int) -> Dictionary:
+		return {"name": name, "level": level, "max": 99, "xp": xp, "floor": floor_xp, "next": next}
+	panel.show_skills([row.call("Salvaging", 5, 450, 388, 512), row.call("Fishing", 1, 0, 0, 83)])
 	await get_tree().process_frame
 	if panel.level_of("Salvaging") != 5 or panel.total() != 6:
 		return "skills show %d and a total of %d" % [panel.level_of("Salvaging"), panel.total()]
+	var shown := [panel.level_text("Salvaging"), panel.left_text("Salvaging"), panel.total_text()]
+	if shown != ["5/99", "To next level: 62 XP", "6/198"]:
+		return "skills read %s" % [shown]
+	if not is_equal_approx(panel.progress_of("Salvaging"), 0.5) or panel.progress_of("Fishing") != 0.0:
+		return "progress is %s and %s" % [panel.progress_of("Salvaging"), panel.progress_of("Fishing")]
+	var low: Color = panel.bar_color(0.0)
+	var high: Color = panel.bar_color(1.0)
+	if low.r <= low.g or high.g <= high.r:
+		return "the bar goes from %s to %s" % [low, high]
 	if panel.tip_of("Salvaging") != "Salvaging
-XP: 400
+XP: 450
 Next level at: 512
-To go: 112":
+To go: 62":
 		return "the tip reads %s" % panel.tip_of("Salvaging")
-	panel.show_skills([row.call("Salvaging", 99, 14000000, 0)])
+	panel.show_skills([row.call("Salvaging", 99, 14000000, 13034431, 0)])
 	if panel.tip_of("Salvaging") != "Salvaging
 XP: 14,000,000" or panel.total() != 99:
 		return "at the top the tip reads %s" % panel.tip_of("Salvaging")
+	if panel.left_text("Salvaging") != "Max level" or panel.progress_of("Salvaging") != 1.0:
+		return "at the top: %s, %s" % [panel.left_text("Salvaging"), panel.progress_of("Salvaging")]
 	panel.queue_free()
 	var drops: Control = load("res://scripts/ui/xp_drops.gd").new()
 	add_child(drops)
@@ -645,8 +656,13 @@ func _theme() -> Variant:
 			return "%s is not a panel" % variation
 	if not theme.has_stylebox("scroll", "VScrollBar") or not theme.has_stylebox("grabber", "VScrollBar"):
 		return "the scroll bar is plain"
-	if theme.get_stylebox("panel", "Messages").content_margin_left < 8.0:
-		return "the messages have no padding"
+	# Every panel keeps the same distance from its edge to what is in it.
+	var window: float = load("res://scripts/ui/ui_window.gd").PADDING
+	var spacing := [window + theme.get_stylebox("panel", "Padded").content_margin_left,
+		theme.get_stylebox("panel", "BoardPanel").content_margin_left,
+		theme.get_stylebox("panel", "ScreenPanel").content_margin_left]
+	if spacing.any(func(pad: float) -> bool: return pad != 14.0):
+		return "the padding differs from panel to panel: %s" % [spacing]
 	return ""
 
 func _button(at: Vector2, pressed: bool) -> void:

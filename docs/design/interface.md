@@ -35,8 +35,17 @@ selected, hovered or being edited. No stickers, tape or scanlines. Godot's built
 - **Log out** saves, stops the local server and returns to the login screen, which waits to be told.
 - Debug builds print `[login]` lines to Godot's Output panel, timing each step from Play to the first frame.
 
+## Spacing and type
+Every panel uses the scale in `ui/ui_theme.gd`; add to it there rather than writing a number in a panel.
+
+- `PAD` (14 px) from a panel's edge to its content. Windows get it from their frame plus the `Padded` variation.
+- `GAP` (8 px) between a panel's parts; `TIGHT` (4 px) between things that belong together.
+- Text is `FONT` (14); panel titles use the `Title` variation (16), secondary notes `Note` (12, dim). Chat is 13.
+- A panel's top row is `UiTheme.header(title, close_button)`; entries of a list that need telling apart are `Card`s.
+- Small popups (right-click menu, tooltips) are tighter, and slot grids keep their own cell spacing.
+
 ## Panels laid out in slots
-The bank and shops use the `BoardPanel` theme variation (14 px margin) and `flush` grids, so slot edges line up with the
+The bank and shops use the `BoardPanel` theme variation and `flush` grids, so slot edges line up with the
 text. Their close button is `ui/close_button.gd`. Words over the world (`overhead_label.gd`) keep one pixel size at any
 window height.
 
