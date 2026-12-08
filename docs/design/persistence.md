@@ -8,7 +8,7 @@ How characters are stored and when. Decisions and reasons: `docs/tech/decisions/
   Times are unix seconds.
 
 ## Snapshot versioning
-`CharacterSnapshot` (`server/src/persist/snapshot.rs`) is what survives logout: the position, run energy (since schema 2) and the interface layout (since schema 3, ADR 0011) the inventory's filled slots (since schema 4) what is worn (since schema 5), the bank (since schema 6) and script vars that differ from their default (since schema 7; setting one saves at once). Rules:
+`CharacterSnapshot` (`server/src/persist/snapshot.rs`) is what survives logout: the position, run energy (since schema 2) and the interface layout (since schema 3, ADR 0011) the inventory's filled slots (since schema 4) what is worn (since schema 5), the bank (since schema 6) and script vars that differ from their default (since schema 7; setting one saves at once) and XP per skill (since schema 8). Rules:
 - Every write stores `CURRENT_SCHEMA`. Unknown extra JSON fields are ignored when reading.
 - **To change the snapshot:** bump `CURRENT_SCHEMA`, add a function `fn(&mut serde_json::Value) -> Result<(), String>` that turns
   schema *n* into *n + 1* to the end of `MIGRATIONS`, and add a fixture test with a hand-written JSON of the old version. Never
@@ -23,6 +23,7 @@ How characters are stored and when. Decisions and reasons: `docs/tech/decisions/
 | Every 600 ticks (a minute) per player, offset by connection id so players spread out | `World::stage_autosave`, stage 7 |
 | Server shutdown, for everyone still in the world | tick runner, then the actor drains |
 | Dropping, picking up or being given an item: at once | `World` (`items.rs`) |
+| Each item gathered, with its XP: at once | `World` (`skills/work.rs`) |
 | Equipping, unequipping, depositing, withdrawing, buying or selling: at once | `World` (`equipment.rs`, `bank.rs`, `shop.rs`) |
 Economically important events (trades, Exchange) will save immediately when they exist.
 After a `kill -9` a character is at most one autosave interval (60 s) behind.
@@ -39,5 +40,5 @@ shows the change; if several saves are merged while the database is slow, every 
 it loads at least everything the previous session had saved.
 
 ## Not here yet
-Skills and vars in the snapshot (they join as their systems arrive), passwords,
+Passwords,
 several characters per account, Postgres.

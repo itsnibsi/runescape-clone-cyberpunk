@@ -6,14 +6,16 @@ controlled by knowing both columns.
 ## Sources
 | Source | Items | Audit reason |
 |---|---|---|
-| Lying in the yard, returning after a minute | scrap, wire, cell, tin, rag, plank, fish, ration bar, bin lid | `pickup_spawn` |
-| Bought from a shop's own stock | ration bar, rag, work gloves, hard hat, canvas pack, pipe wrench | `shop_buy` |
+| Gathering, with no limit | scrap steel, copper wire, spring steel, raw canal fish, eel, mudcarp | `gather` |
+| Lying about, returning after a minute | cell, tin, rag, plank, ration bar, bin lid, pry bar, hand line | `pickup_spawn` |
+| Bought from a shop's own stock | ration bar, rag, work gloves, hard hat, canvas pack, pipe wrench, pry bar, hand line | `shop_buy` |
 | Selling to a shop | Scrip, half an item's value | `shop_sell` |
 | Mara's errand, once per character | 10 Scrip | `script` |
 | `::item` (dev servers only) | anything | `command` |
 
-Besides that one payment, selling is the only source of Scrip. Collecting the whole yard earns about 15 a minute, with no limit on how long: the
-yard spawns are test supplies, to be revisited when gathering (step 12) exists.
+Besides that one payment, selling is the only source of Scrip. Gathering is now the main supply: Bel pays half an item's
+value (scrap 2, canal fish 3, mudcarp 9, spring steel 7 each) with no limit, and nothing yet uses up what is gathered. That
+changes with Fabrication and Cooking; watch it then. The things still lying about are test supplies.
 
 ## Sinks
 | Sink | Audit reason |

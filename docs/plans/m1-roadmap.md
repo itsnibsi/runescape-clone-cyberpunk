@@ -40,7 +40,7 @@ chat (`2026-12-07-chat.md`, done).
 11. **Luau server scripting** (`2026-12-08-luau-scripting.md`, done): `mlua` sandbox with instruction budgets,
     suspendable dialogue scripts, typed API (`.d.luau` generation), hot reload in dev builds, dialogue window, Mara's
     errand.
-12. **Skills loop.** Salvaging, Fabrication, Fishing, Cooking: gather, craft, XP, level requirements, skill panel.
+12. **Skills loop** (`2026-12-08-skills.md`; part 1, gathering, done). Salvaging, Fabrication, Fishing, Cooking: gather, craft, XP, level requirements, skill panel.
 13. **Combat.** Ability bar, global cooldown, adrenaline, accuracy and damage, NPC AI (aggro, leash), drop tables, death
     and the recovery cache; Attack, Strength, Defence, Ranged, Constitution.
 14. **Implants.** One implant with a passive and an active ability, capacity budget, charge.

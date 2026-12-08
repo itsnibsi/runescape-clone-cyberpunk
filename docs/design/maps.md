@@ -22,7 +22,8 @@ over earlier ones. To reuse a building, select its nodes, *Save Branch as Scene*
 
 - **Player start:** move `PlayerSpawn` (exactly one across all areas).
 - **Item:** a node with `map_item_spawn.gd` and a `key`; it lies there and returns after being picked up.
-- **NPC:** a node with `map_npc_spawn.gd` and a `key`; it stands there in the game. To get it moving, set `wander` (a
+- **NPC:** a node with `map_npc_spawn.gd` and a `key`; it stands there in the game. One defined `in_water` (a fishing
+  spot) goes on a water tile and stays put. To get it moving, set `wander` (a
   radius) or add `map_waypoint.gd` child nodes as a route, walked in child order and looped. `content-check` refuses a
   stop that is blocked or cannot be walked to.
 

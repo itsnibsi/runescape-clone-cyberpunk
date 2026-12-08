@@ -28,6 +28,11 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 17 (skills)
+Server adds `Skills { xp }` (every skill's XP, by `Skill::index`; after joining when there is any, and on change),
+`XpGained { skill, amount }` and `Working { entity, at }` (to the worker and those who see them: on change, and when
+someone already working comes into view; `at` is `None` once they stop).
+
 ### Protocol 16 (conversations)
 Client adds `DialogueContinue { seq }` (index 25), `DialogueChoose { seq, option }` (`option` from 0) and
 `DialogueClose` (27). Server adds `DialogueSay { speaker, seq, text }` (22), `DialogueOptions { speaker, seq, options }`

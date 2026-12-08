@@ -86,7 +86,7 @@ After adding one:
 `content-check` fails if a model or icon is missing.
 
 ## Dev command
-`::item <name> [count]` in chat, e.g. `::item scrip 500`. Only on a server started with `--dev`, which a debug build of
+`::item <name> [count]` in chat (`::setlevel` is in `skills.md`), e.g. `::item scrip 500`. Only on a server started with `--dev`, which a debug build of
 the game does for its own local server.
 
 ## Not yet
