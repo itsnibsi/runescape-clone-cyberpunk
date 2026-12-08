@@ -1,10 +1,11 @@
-# Items, inventory, equipment, bank and ground items
+# Items, inventory, equipment, bank, shops and ground items
 
-Plans: `docs/plans/2026-12-07-items-inventory.md`, `2026-12-08-equipment.md`, `2026-12-08-bank.md`. The shop comes next.
+Plans: `docs/plans/2026-12-07-items-inventory.md`, `2026-12-08-equipment.md`, `2026-12-08-bank.md`, `2026-12-08-shop.md`.
 
 Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `client/scripts/ui/inventory_panel.gd`,
 `client/scripts/ground_items.gd`, `server/src/world/equipment.rs`, `shared::equipment`,
-`client/scripts/ui/equipment_panel.gd`, `server/src/world/bank.rs`, `client/scripts/ui/bank_panel.gd`.
+`client/scripts/ui/equipment_panel.gd`, `server/src/world/bank.rs`, `client/scripts/ui/bank_panel.gd`, `shared::shop`,
+`server/src/world/shop.rs`, `client/scripts/ui/shop_panel.gd` (`ui/amount_row.gd` is shared with the bank).
 
 ## Inventory
 - 28 slots. Slots are fixed; only the items in them are dragged. Onto an empty slot it moves, onto an item they swap.
@@ -42,6 +43,21 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
 - Worn gear is banked by clicking it. Buttons bank everything carried or worn.
 - With too little room, as many as fit move and you are told. Banked things weigh nothing.
 - Every deposit and withdrawal saves at once with a `bank_deposit` or `bank_withdraw` audit line.
+
+## Shops
+- A shop is data in `content/data/shops.toml`; an NPC with the **Trade** option names it with `shop`. The first is
+  Bel's stall in the junction, a general store.
+- It sells at an item's `value` and pays half, rounded down. What would fetch nothing is refused, as are Scrip and
+  untradeable things. Prices do not move with stock.
+- Everyone shares one shelf of 40 slots. A shop's own lines stay listed at 0 when sold out and come back one every 30
+  seconds. Whatever else it is sold, including extra of an own line, can be bought back and goes one every minute. A
+  full shelf takes only more of what it already has.
+- The shelf resets when the server restarts.
+- A left click on the shelf buys the chosen amount (1, 5, 10, All), on the inventory sells it; right click offers each,
+  a typed number and Examine. The tooltip gives the price.
+- With too little Scrip, room or stock, as much as possible goes through and you are told why. Goods and Scrip change
+  together or not at all.
+- Every trade saves at once with `shop_buy` or `shop_sell` audit lines.
 
 ## On the ground
 - Drop puts the whole stack on your tile. It is yours alone for 1 minute, anyone's for 2 more, then gone.

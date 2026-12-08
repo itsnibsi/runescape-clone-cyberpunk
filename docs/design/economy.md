@@ -6,15 +6,20 @@ controlled by knowing both columns.
 ## Sources
 | Source | Items | Audit reason |
 |---|---|---|
-| Lying in the yard, returning after a minute | scrap, wire, cell, tin, rag, wrench, plank, fish, ration bar, 1 Scrip, bin lid, hard hat, canvas pack, work gloves | `pickup_spawn` |
+| Lying in the yard, returning after a minute | scrap, wire, cell, tin, rag, plank, fish, ration bar, bin lid | `pickup_spawn` |
+| Bought from a shop's own stock | ration bar, rag, work gloves, hard hat, canvas pack, pipe wrench | `shop_buy` |
+| Selling to a shop | Scrip, half an item's value | `shop_sell` |
 | `::item` (dev servers only) | anything | `command` |
 
-The yard spawns are test supplies. Revisit them, the free Scrip above all, when gathering (step 12) and the shop exist.
+Selling is the only source of Scrip. Collecting the whole yard earns about 15 a minute, with no limit on how long: the
+yard spawns are test supplies, to be revisited when gathering (step 12) exists.
 
 ## Sinks
 | Sink | Audit reason |
 |---|---|
 | A dropped item timing out | `despawn` |
+| Buying from a shop | `shop_buy` (Scrip, the item's value) |
+| What was sold to a shop being cleared away | `shop_clear` |
 
 `drop` and `pickup` only move an item between hands and ground, `equip` and `unequip` between the inventory and the body,
 `bank_deposit` and `bank_withdraw` between the character and the bank.

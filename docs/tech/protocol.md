@@ -27,6 +27,11 @@ intent. The server drops a connection whose outbound queue is full or whose writ
 - 13: client adds `Deposit { slot, amount }` (index 15), `DepositWorn { slot }`, `DepositAll { worn }`,
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
+
+### Protocol 14 (shops)
+Client adds `Buy { slot, item, amount }` (22), `Sell { slot, item, amount }` and `ShopClose` (24); `u32::MAX` is all, and
+`item` is what the client saw in the slot. Server adds `ShopOpened { shop, items }` (18), `Shop { items }` and
+`ShopClosed` (20); a line the shop keeps but has none of is sent with a count of 0.
 - 12: client adds `Equip { slot }` (index 13) and `Unequip { slot }` (14, a gear slot). Server adds `Equipment { items }`
   (index 13, your own, on joining and on change) and `Appearance { entity, worn }` (14): the item ids that show on a
   player you can see, after they come into view wearing something and on change.

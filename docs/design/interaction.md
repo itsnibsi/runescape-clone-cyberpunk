@@ -47,7 +47,7 @@ Code: `server/src/world/interaction.rs`, `scene.rs`; reach rule in `shared::reac
 - **In reach:** a tile touching a side of the footprint (not a corner) with no wall between; standing inside it only for
   things that do not block. NPCs never block.
 - **Across a counter:** a person (not a thing) is also in reach from straight across an object marked `reach_over`.
-- The option **Bank** opens the bank (`docs/design/items.md`).
+- The option **Bank** opens the bank, and **Trade** the NPC's shop (`docs/design/items.md`).
 - The path goes to the closest in-reach tile. The action fires once you are in reach with no step still under way:
   as the last step ends, or on the next tick if you are already there. With no way there, you walk as near as you can and are told "I can't reach that."
 - A new walk or action replaces the pending one.

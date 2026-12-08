@@ -22,10 +22,11 @@ listed. Only Wear and Equip do anything yet, on items with a `wear` table (`docs
 | Kind | Required | Optional (default) |
 |---|---|---|
 | `item` | name, examine | value (0, in Scrip), weight_g (0), stackable (false), tradeable (false), actions ([]), model (none), wear (none: slot, model) |
-| `npc` | name, examine, model | combat_level (none), size (1), options ([]), says ([]) |
+| `npc` | name, examine, model | combat_level (none), size (1), options ([]), says ([]), facing (`south`), shop (none; comes with the `Trade` option) |
 | `object` | model | name and examine (both or neither; neither is scenery), category (`misc`), shape (`solid`; or `wall`), width (1), length (1), blocks_walk (true), blocks_projectiles (false), options ([]) |
 | `var` | type: `int` or `bool` | default (0 / false), sync (false) |
 | `varbit` | var (key of an `int` var), lsb, msb | |
+| `shop` | name | stock ([]: item and count, at most 40; tradeable, worth something, not Scrip, once each) |
 
 - Do not list `Examine`, `Walk here` or `Cancel`: the client adds them.
 - Varbits of one var must not overlap; bits are 0 to 31. A varbit starts with whatever those bits are in the var's default.

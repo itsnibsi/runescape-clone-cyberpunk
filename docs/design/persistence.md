@@ -23,7 +23,7 @@ How characters are stored and when. Decisions and reasons: `docs/tech/decisions/
 | Every 600 ticks (a minute) per player, offset by connection id so players spread out | `World::stage_autosave`, stage 7 |
 | Server shutdown, for everyone still in the world | tick runner, then the actor drains |
 | Dropping, picking up or being given an item: at once | `World` (`items.rs`) |
-| Equipping, unequipping, depositing or withdrawing: at once | `World` (`equipment.rs`, `bank.rs`) |
+| Equipping, unequipping, depositing, withdrawing, buying or selling: at once | `World` (`equipment.rs`, `bank.rs`, `shop.rs`) |
 Economically important events (trades, Exchange) will save immediately when they exist.
 After a `kill -9` a character is at most one autosave interval (60 s) behind.
 
