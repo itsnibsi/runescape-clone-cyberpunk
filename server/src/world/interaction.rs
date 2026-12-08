@@ -28,6 +28,8 @@ enum Outcome {
     Gather(Target),
     /// Choose what to make at this station.
     OpenMake(ObjectKey),
+    /// The item in this slot has been used on a station that takes it.
+    UseOnStation(u8, ObjectKey),
     /// A script has this option of this NPC (entity id).
     Script(u32, String),
 }
@@ -329,6 +331,10 @@ impl World {
                     self.open_make(id, station);
                     continue;
                 }
+                Outcome::UseOnStation(slot, station) => {
+                    self.use_on_station(id, slot, station, out);
+                    continue;
+                }
                 Outcome::Script(npc, option) => {
                     self.start_talk(id, npc, &option, out);
                     continue;
@@ -399,7 +405,7 @@ impl World {
             if let Some(slot) = action.using {
                 return match action.target {
                     Target::Object(key) if self.is_ingredient(player.id, slot, key.0) => {
-                        Some(Outcome::OpenMake(key))
+                        Some(Outcome::UseOnStation(slot, key))
                     }
                     _ => tell(NOTHING.into(), None),
                 };

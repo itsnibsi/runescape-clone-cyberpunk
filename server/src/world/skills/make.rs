@@ -39,6 +39,39 @@ impl World {
         }
     }
 
+    /// The item in this slot has been used on this station. Where that leaves nothing to choose (it is the only one
+    /// carried, one recipe here takes it and that can be made now), make it. Otherwise open the window.
+    pub(in crate::world) fn use_on_station(
+        &mut self,
+        id: PlayerId,
+        slot: u8,
+        station: ObjectKey,
+        out: &mut Vec<Outbound>,
+    ) {
+        match self.only_use(id, slot, station.0) {
+            Some(recipe) => self.start_making(id, station, recipe, 1, 0, out),
+            None => self.open_make(id, station),
+        }
+    }
+
+    fn only_use(&self, id: PlayerId, slot: u8, station: u32) -> Option<u32> {
+        let inventory = &self.players.get(&id)?.inventory;
+        let item = inventory.get(usize::from(slot))?.item;
+        let carried: u32 = inventory
+            .items()
+            .into_iter()
+            .filter(|s| s.item == item)
+            .map(|s| s.count)
+            .sum();
+        let mut takes = self
+            .recipes
+            .iter()
+            .filter(|(_, r)| r.station == station && r.inputs.iter().any(|i| i.0 == item));
+        let (&recipe, wanted) = takes.next()?;
+        let settled = carried == 1 && takes.next().is_none();
+        (settled && self.make_problem(id, wanted).is_none()).then_some(recipe)
+    }
+
     /// `Make` or `MakeClose`. Making is ignored unless the window of the recipe's station is open.
     pub(in crate::world) fn make_intent(
         &mut self,
@@ -58,7 +91,26 @@ impl World {
         let (Some(station), 1..) = (player.station, amount) else {
             return;
         };
-        let Some(wanted) = self.recipes.get(&recipe).filter(|r| r.station == station.0) else {
+        if self
+            .recipes
+            .get(&recipe)
+            .is_some_and(|r| r.station == station.0)
+        {
+            self.start_making(id, station, recipe, amount, 1, out);
+        }
+    }
+
+    /// Set to work on `amount` of a recipe of this station, or say why not. `lead` is as for `Work::making`.
+    fn start_making(
+        &mut self,
+        id: PlayerId,
+        station: ObjectKey,
+        recipe: u32,
+        amount: u32,
+        lead: u64,
+        out: &mut Vec<Outbound>,
+    ) {
+        let Some(wanted) = self.recipes.get(&recipe) else {
             return;
         };
         let skill = wanted.skill;
@@ -78,7 +130,7 @@ impl World {
         };
         tell(player, start, out);
         player.station = None;
-        player.work = Some(Work::making(station, at, recipe, amount, beats));
+        player.work = Some(Work::making(station, at, recipe, amount, beats, lead));
     }
 
     /// Why `id` cannot make one of these now.

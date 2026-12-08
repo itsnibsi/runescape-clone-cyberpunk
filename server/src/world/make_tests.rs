@@ -427,3 +427,53 @@ fn the_same_run_burns_the_same_things() {
     assert!(burnt > 0 && burnt < 20, "{burnt} of 20 burnt");
     assert_eq!(run(), (burnt, digest));
 }
+
+fn use_on(slot: u8, object: u32) -> ClientMessage {
+    ClientMessage::UseItem {
+        slot,
+        on: UseTarget::Object {
+            object,
+            x: if object == BENCH { 33 } else { 31 },
+            y: 32,
+        },
+        run: false,
+    }
+}
+
+#[test]
+fn using_the_only_one_of_something_with_one_use_there_makes_it_at_once() {
+    let mut w = world(0);
+    let c = carrying(&mut w, &[RAW]);
+    w.send(c, use_on(0, FIRE));
+    let out = w.step(1);
+    assert_eq!(windows(&out, c), []);
+    assert_eq!(texts(&out, c), ["You start cooking."]);
+    assert_eq!(working(&out, c), [Some(t(31, 32))]);
+    w.step(COOKING - 1);
+    assert_eq!(held(&w, c, COOKED), 0, "no sooner than from the window");
+    let out = w.step(1);
+    assert_eq!((held(&w, c, COOKED), working(&out, c)), (1, vec![None]));
+}
+
+#[test]
+fn with_a_choice_to_make_using_something_still_opens_the_window() {
+    // Two of it: how many is a choice.
+    let mut w = world(0);
+    let c = carrying(&mut w, &[RAW, RAW]);
+    w.send(c, use_on(0, FIRE));
+    let out = w.step(1);
+    assert_eq!(
+        (windows(&out, c), working(&out, c)),
+        (vec![Some(FIRE)], vec![])
+    );
+
+    // Two recipes take it: which is a choice, even if only one can be made now.
+    let mut w = world(0);
+    let c = carrying(&mut w, &[SCRAP]);
+    w.send(c, use_on(0, BENCH));
+    let out = w.step(1);
+    assert_eq!(
+        (windows(&out, c), working(&out, c)),
+        (vec![Some(BENCH)], vec![])
+    );
+}

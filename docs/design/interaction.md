@@ -2,6 +2,9 @@
 
 Point-and-click: what happens between hovering something and the server doing it.
 
+**Spare clicks** (the user's idea, a leaning rather than a rule): when what the player means is clear, just do it; when
+there is a real choice, ask rather than assume.
+
 ## Client
 Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `ui/hover_tip.gd`, `cursors.gd` (one plain arrow), `message_box.gd`). Chat is in `docs/design/interface.md`.
 - A **target** is a named object or an NPC. Picking is a ray against a box around each model (no physics). Unnamed

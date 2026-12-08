@@ -34,17 +34,19 @@ pub enum Task {
 }
 
 impl Work {
-    /// Asked for during the input stage, so this tick's turn of the clock must not count.
+    /// `lead` is 1 when asked for during the input stage, so that this tick's turn of the clock does not count, and 0
+    /// after the work stage.
     pub(super) fn making(
         station: ObjectKey,
         at: TileCoord,
         recipe: u32,
         left: u32,
         beats: u64,
+        lead: u64,
     ) -> Work {
         Work {
             target: Target::Object(station),
-            wait: beats * TICKS_PER_BEAT + 1,
+            wait: beats * TICKS_PER_BEAT + lead,
             at,
             task: Task::Make { recipe, left },
         }
