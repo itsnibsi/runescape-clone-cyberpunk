@@ -828,9 +828,7 @@ func _build_ui() -> void:
 		panel.close_button.pressed.connect(_shade_windows)
 		layer.add_child(panel)
 	dialogue = DialoguePanel.new()
-	dialogue.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 8)
-	dialogue.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	dialogue.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	dialogue.pin()
 	dialogue.continued.connect(func(seq: int) -> void:
 		if _can_send():
 			conn.dialogue_continue(seq))

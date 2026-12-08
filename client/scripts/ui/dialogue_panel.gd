@@ -82,6 +82,12 @@ func _build_portrait() -> Control:
 	_portrait.add_child(camera)
 	return frame
 
+## Put it at the bottom centre of its parent; it grows upwards from there.
+func pin() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 8)
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+
 func show_line(who: String, model: String, seq: int, text: String) -> void:
 	_show(who, model, seq)
 	_line.text = text
@@ -118,7 +124,7 @@ func _show(who: String, model: String, seq: int) -> void:
 		if not _person.setup(model):
 			push_warning("no face for %s" % model)
 	visible = true
-	size = Vector2.ZERO  # shrink back after a taller set of choices
+	offset_top = offset_bottom  # shrink back after taller choices, from the top: the bottom edge stays put
 
 func close() -> void:
 	visible = false

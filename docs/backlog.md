@@ -63,3 +63,5 @@ From the user's playtest of 2026-12-08:
 - Login takes about 7 s from the editor (F5). Times per step: interface 59 ms, **server start and connect 5506 ms**,
   login 208 ms, map build 1017 ms, first frame 96 ms. The same server start took about 0.1 s in command-line runs; the
   cause of the difference is not known yet. Starting the server before Play is one option (asked about by the user).
+- Dialogue window: make it movable, ideally edited like the other windows (asked for by the user). At its fixed spot it
+  also covers part of the Messages window.

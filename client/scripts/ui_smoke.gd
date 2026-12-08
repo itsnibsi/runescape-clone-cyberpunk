@@ -72,9 +72,7 @@ func _dialogue() -> Variant:
 		return "the cross asked %s" % [asked]
 	# Five long choices still fit the smallest screen we aim for.
 	get_tree().root.size = Vector2i(1024, 640)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	panel.pin()
 	var long := "A rather long thing to say, long enough that it has to be wrapped onto a second line of its own."
 	panel.show_choices("Mara", "characters/worker.tscn", 9, PackedStringArray([long, long, long, long, long]))
 	for i in 3:
@@ -82,6 +80,22 @@ func _dialogue() -> Variant:
 	var screen := Rect2(Vector2.ZERO, Vector2(1024, 640))
 	if not screen.encloses(panel.get_global_rect()):
 		return "five long choices cover %s" % panel.get_global_rect()
+	# Going back and forth between lines and choices, it stays on the bottom edge and shrinks back for a line.
+	var edges := []
+	var heights := []
+	for step in 6:
+		if step % 2 == 0:
+			panel.show_line("Mara", "characters/worker.tscn", step, "Forty-one.")
+		else:
+			panel.show_choices("Mara", "characters/worker.tscn", step, PackedStringArray(["One?", "Two?", "Three?"]))
+		for i in 3:
+			await get_tree().process_frame
+		edges.append(roundi(panel.get_global_rect().end.y))
+		heights.append(roundi(panel.size.y))
+	if edges.count(640 - 8) != edges.size():
+		return "the dialogue's bottom edge wanders: %s" % [edges]
+	if heights[0] >= heights[1] or heights[2] != heights[0] or heights[4] != heights[0]:
+		return "the dialogue does not shrink back: %s" % [heights]
 	get_tree().root.size = Vector2i(SCREEN)
 	panel.queue_free()
 	return ""
