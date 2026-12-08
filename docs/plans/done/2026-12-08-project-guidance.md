@@ -1,6 +1,6 @@
 # Project guidance: smaller brief, rules that load when needed
 
-Status: **built**; waiting for the new-session check under "Done when". `shared/src/protocol*` was left out of `protocol.md`'s
+Status: **done**; the new-session check passed. `shared/src/protocol*` was left out of `protocol.md`'s
 paths: it matches no file.
 
 ## Goal

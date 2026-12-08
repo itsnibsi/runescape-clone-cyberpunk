@@ -42,6 +42,13 @@ Park ideas in `docs/backlog.md`.
 - `content-check` CLI (also runs in CI).
 - Structured logging (`tracing`) with per-tick timing; warn when a tick exceeds its budget.
 
+## Next
+Agreed order: a UI gallery scene (needs its plan), then moving fishing spots (part 3 of `2026-12-08-skills.md`), then
+step 13, combat, in playable parts.
+
+The gallery: one runnable scene (F6) listing panels and awkward states (full bank, level 99, long names, sold out, long
+choices), using the real panel scripts and real content, with an "all at once" view and a headless check that it loads.
+
 ## Done
 1. **Workspace scaffold** (`2026-12-06-workspace-scaffold.md`): Cargo workspace, Godot project, CI, ADRs.
 2. **Shared core** (`2026-12-06-shared-core.md`): XP curve, coordinates, collision, BFS pathfinding, protocol skeleton.
