@@ -184,12 +184,19 @@ impl ContentLibrary {
         }
     }
 
-    /// `{name}` of the shop with content id `id`, or empty.
+    /// `{name, keeper}` of the shop with content id `id`, or empty. `keeper` is the name of the NPC who keeps it, or "".
     #[func]
     fn shop(&self, id: i64) -> VarDictionary {
         let mut shops = self.defs.shops.iter();
         match shops.find(|(key, _)| self.ids.id(key).map(i64::from) == Some(id)) {
-            Some((_, def)) => vdict! { "name" => def.name.as_str() },
+            Some((key, def)) => {
+                let mut npcs = self.defs.npcs.values();
+                let keeper = npcs.find(|n| n.shop.as_deref() == Some(key.as_str()));
+                vdict! {
+                    "name" => def.name.as_str(),
+                    "keeper" => keeper.map_or("", |n| n.name.as_str()),
+                }
+            }
             None => VarDictionary::new(),
         }
     }

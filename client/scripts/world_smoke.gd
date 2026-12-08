@@ -1411,51 +1411,115 @@ func _shopping(world: Node3D, conn: Node) -> Variant:
 		return "Bel did not open the shop"
 	for i in 3:
 		await get_tree().process_frame
-	if shop.title() != "Bel's stall" or shop.shelf.columns() != 8 or shop.carried.columns() != 4:
+	if shop.title() != "Bel's stall" or shop.shelf.columns() != 8:
 		return "the shop is '%s', %d across" % [shop.title(), shop.shelf.columns()]
-	if shop.money_text() != "Scrip: %d" % money or shop.carried.items != bag.items:
+	if shop.money_text() != "You have %d" % money or shop.carried.items != bag.items:
 		return "the shop shows '%s' and %s" % [shop.money_text(), shop.carried.items]
-	if world.veils.inventory.notice() != "Inventory\nCurrently unavailable":
+	if world.veils.inventory.notice() != "Inventory
+Currently unavailable":
 		return "the inventory window is not shaded"
+	if not shop.shelf.is_visible_in_tree() or shop.carried.is_visible_in_tree() or not shop.trade_button.disabled:
+		return "the shop does not open on Buy with nothing picked"
+	var left: float = shop.title_label.global_position.x
+	if shop.shelf.slot_rect(0).position.x + shop.shelf.GAP != left or shop.name_label.global_position.x != left:
+		return "shop edges: title %s, slots %s, name %s" % [left, shop.shelf.slot_rect(0).position.x, shop.name_label.global_position.x]
+	var size_buying: Vector2 = shop.size
 
+	# Sell: a click only picks. Amounts stay within what is carried, and the totals follow.
+	_press(world, shop.tab_button(1).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	for i in 3:
+		await get_tree().process_frame
+	if shop.shelf.is_visible_in_tree() or shop.carried.columns() != 4 or shop.size != size_buying:
+		return "the Sell tab: %d across, %s against %s" % [shop.carried.columns(), shop.size, size_buying]
 	var scrap: Vector2 = shop.carried.slot_rect(slot_of.call(shop.carried, "Scrap steel")).get_center()
 	world.hover_at(scrap)
-	if world.hover_text() != "Sell 1 Scrap steel 2 Scrip each":
-		return "over carried scrap it says '%s'" % world.hover_text()
+	if world.hover_text() != "Scrap steel" or world.tooltip.note_text() != "2 each":
+		return "over carried scrap it says '%s' / '%s'" % [world.hover_text(), world.tooltip.note_text()]
+	var carried_scrap: int = count_of.call(shop.carried, "Scrap steel")
 	_press(world, scrap, MOUSE_BUTTON_LEFT)
-	if not await _until(func() -> bool: return count_of.call(shop.shelf, "Scrap steel") == 1):
-		return "left click did not sell one: %s" % [shop.shelf.items]
-	if not await _until(func() -> bool: return shop.money_text() == "Scrip: %d" % (money + 2)):
-		return "after selling it reads '%s'" % shop.money_text()
-	_press(world, shop.picks.button(10).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
 	await _pause()
-	_press(world, shop.carried.slot_rect(slot_of.call(shop.carried, "Scrap steel")).get_center(), MOUSE_BUTTON_LEFT)
+	if count_of.call(shop.carried, "Scrap steel") != carried_scrap:
+		return "a click sold without being asked"
+	if shop.name_label.text != "Scrap steel" or shop.quantity != 1 or shop.total_text() != "Total 2" 			or shop.money_text() != "You have %d → %d" % [money, money + 2]:
+		return "picked scrap: '%s' x%d '%s' '%s'" % [shop.name_label.text, shop.quantity, shop.total_text(), shop.money_text()]
+	_press(world, shop.plus_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	_press(world, shop.plus_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	_press(world, shop.minus_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if shop.quantity != 2 or shop.total_text() != "Total 4":
+		return "plus, plus, minus gave %d, '%s'" % [shop.quantity, shop.total_text()]
+	_press(world, shop.max_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if shop.quantity != carried_scrap:
+		return "Max picked %d of %d" % [shop.quantity, carried_scrap]
+	_press(world, shop.trade_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
 	if not await _until(func() -> bool: return count_of.call(shop.carried, "Scrap steel") == 0):
-		return "with 10 chosen scrap is still carried: %s" % [shop.carried.items]
-	money += 2 * (had + 7)
+		return "Sell left %s" % [shop.carried.items]
+	money += 2 * carried_scrap
+	if not await _until(func() -> bool: return shop.money_text() == "You have %d" % money):
+		return "after selling it reads '%s'" % shop.money_text()
+	if shop.name_label.text == "Scrap steel" or not shop.trade_button.disabled:
+		return "what was sold out is still picked"
 
-	_press(world, shop.picks.button(1).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	# What the shop will not buy is dim, says so on hover, cannot be picked and says nothing in chat.
+	var coins: int = slot_of.call(shop.carried, "Scrip")
+	if not shop.carried.is_dimmed(coins):
+		return "Scrip is not dimmed in the shop"
+	var said: int = world.messages.lines().size()
+	var at_coins: Vector2 = shop.carried.slot_rect(coins).get_center()
+	world.hover_at(at_coins)
+	if world.tooltip.note_text() != "Bel won't buy this":
+		return "over Scrip it says '%s'" % world.tooltip.note_text()
+	_press(world, at_coins, MOUSE_BUTTON_LEFT)
+	_press(world, at_coins, MOUSE_BUTTON_RIGHT)
+	if world.menu.entry_texts() != ["Examine Scrip", "Cancel"]:
+		return "Scrip's menu is %s" % [world.menu.entry_texts()]
+	world.menu.close()
+	await _pause()
+	if shop.name_label.text == "Scrip" or world.messages.lines().size() != said:
+		return "Scrip was picked, or something was said"
+
+	# Buy.
+	_press(world, shop.tab_button(0).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	for i in 3:
+		await get_tree().process_frame
 	var hat: int = slot_of.call(shop.shelf, "Hard hat")
 	var at: Vector2 = shop.shelf.slot_rect(hat).get_center()
 	world.hover_at(at)
-	if world.hover_text() != "Buy 1 Hard hat 14 Scrip each":
-		return "over the shelf hat it says '%s'" % world.hover_text()
+	if world.hover_text() != "Hard hat" or world.tooltip.note_text() != "14 each":
+		return "over the shelf hat it says '%s' / '%s'" % [world.hover_text(), world.tooltip.note_text()]
 	_press(world, at, MOUSE_BUTTON_RIGHT)
 	var texts: Array = world.menu.entry_texts()
 	var wanted := ["Buy 1", "Buy 5", "Buy 10", "Buy All", "Buy X…", "Examine"]
 	wanted = wanted.map(func(verb: String) -> String: return verb + " Hard hat") + ["Cancel"]
 	if texts != wanted:
 		return "a shelf item's menu is %s" % [texts]
-	world.menu.close()
+	world.menu.choose(4)
+	await get_tree().process_frame
+	if not shop.typing() or shop.name_label.text != "Hard hat":
+		return "Buy X did not ask for a number"
+	var yaw: float = world.rig.yaw
+	_type(world, "99")
+	var most: int = mini(3, money / 14)
+	if shop.quantity != most:
+		return "typing 99 picked %d, expected %d" % [shop.quantity, most]
+	_key(world, KEY_ENTER)
+	if shop.typing() or world.chat.active() or world.rig.yaw != yaw:
+		return "typing an amount did more than that"
 	if money < 14:
 		return "not enough Scrip to test buying: %d" % money
+	_press(world, shop.minus_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	_press(world, shop.minus_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	_press(world, shop.minus_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if shop.quantity != 1:
+		return "minus went to %d" % shop.quantity
 	var hats: int = count_of.call(shop.carried, "Hard hat")
 	await _pause()
-	_press(world, at, MOUSE_BUTTON_LEFT)
+	_press(world, shop.trade_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
 	if not await _until(func() -> bool: return count_of.call(shop.carried, "Hard hat") == hats + 1):
 		return "the hat was not bought"
-	if shop.shelf.count_text(hat) != "2" or shop.money_text() != "Scrip: %d" % (money - 14):
-		return "after buying: shelf '%s', '%s'" % [shop.shelf.count_text(hat), shop.money_text()]
+	if not await _until(func() -> bool: return shop.shelf.count_text(hat) == "2"):
+		return "after buying the shelf says '%s'" % shop.shelf.count_text(hat)
+	if shop.name_label.text != "Hard hat":
+		return "the pick was lost after buying"
 
 	# The shelf cannot be rearranged.
 	await _pause()

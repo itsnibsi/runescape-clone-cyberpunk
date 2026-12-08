@@ -1,24 +1,39 @@
 extends PanelContainer
-## What a left click would do, in coloured words beside the pointer. It only shows what it is told, and never takes the
-## mouse from what is under it.
+## What a left click would do, in coloured words beside the pointer, with an optional second line such as a price. It
+## only shows what it is told, and never takes the mouse from what is under it.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const ScripMark := preload("res://scripts/ui/scrip_mark.gd")
 ## Clear of the cursor's own picture.
 const OFFSET := Vector2(18.0, 20.0)
 
 var _row := HBoxContainer.new()
 var _words: Array = []  # [text, color]
+var _under := HBoxContainer.new()
+var _mark := ScripMark.new()
+var _note := Label.new()
 
 func _init() -> void:
 	theme = UiTheme.theme()
 	theme_type_variation = &"MenuPanel"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_row)
+	var lines := VBoxContainer.new()
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(lines)
+	lines.add_child(_row)
+	_under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_note.add_theme_color_override(&"font_color", UiTheme.DIM)
+	_under.add_child(_mark)
+	_under.add_child(_note)
+	lines.add_child(_under)
 	visible = false
 
 ## Show `words` by `at`, flipped to the other side where they would leave the screen. No words hides it.
-func show_words(words: Array, at: Vector2) -> void:
+func show_words(words: Array, at: Vector2, note := "", scrip := false) -> void:
+	_note.text = note
+	_mark.visible = scrip
+	_under.visible = not note.is_empty()
 	visible = not words.is_empty()
 	if not visible:
 		return
@@ -36,6 +51,10 @@ func show_words(words: Array, at: Vector2) -> void:
 ## What is shown, as `[text, color]`.
 func words() -> Array:
 	return _words if visible else []
+
+## The second line, or "".
+func note_text() -> String:
+	return _note.text if visible and _under.visible else ""
 
 func text() -> String:
 	return " ".join(words().map(func(w: Array) -> String: return w[0]))

@@ -6,7 +6,7 @@ extends Node
 ## `--edit` shows the interface being edited, `--esc` the `Esc` screen. `--chat` has both players talk and leaves
 ## a long line typed in the box. `--items` fills part of the inventory and drops a few things.
 ## `--gear` puts on one of everything wearable and shows the Equipment window.
-## `--shop` (with `--at=` beside the stall) sells Bel a few things and shows the shop.
+## `--shop` (with `--at=` beside the stall) sells Bel a few things and shows the shop; `--sell` too shows its Sell tab.
 ## `--bank` (with `--at=` beside the ticket window) banks a few things and shows the bank on its equipment tab.
 ## With `--menu` or `--hover` it opens Mara's right-click menu, or hovers them, instead of clicking.
 
@@ -120,7 +120,13 @@ func run(args: PackedStringArray) -> void:
 		for slot in 3:
 			conn.sell(slot, world.shop.carried.items[slot].item, 1)
 			await get_tree().create_timer(0.15).timeout
+		world.shop.select(3)
 		var hat: Vector2 = world.shop.shelf.slot_rect(3).get_center()
+		if "--sell" in args:
+			world.shop.show_tab(1)
+			await get_tree().process_frame
+			world.shop.select(world.shop.carried.items.keys()[0])
+			hat = world.shop.carried.slot_rect(world.shop.carried.items.keys().max()).get_center()
 		get_viewport().warp_mouse(hat)
 		await get_tree().create_timer(0.5).timeout
 	if "--run" in args:

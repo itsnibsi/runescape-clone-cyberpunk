@@ -163,7 +163,7 @@ func _escape() -> void:
 	stop_using()
 	if typing_amount():
 		bank.picks.stop_typing()
-		shop.picks.stop_typing()
+		shop.stop_typing()
 	elif _panel() != null:
 		menu.close()
 		_panel().dismiss()
@@ -323,7 +323,7 @@ func _panel() -> Control:
 	return shop if shop.visible else null
 
 func typing_amount() -> bool:
-	return bank.picks.typing() or shop.picks.typing()
+	return bank.picks.typing() or shop.typing()
 
 ## While one is open the ordinary inventory and gear windows are out of use. Read from what is shown, since one may
 ## close just after the other has opened.
@@ -496,7 +496,7 @@ func _handle_event(event: Dictionary) -> void:
 		"shop_opened":
 			_open_shop(event.shop, event.items)
 		"shop":
-			shop.shelf.show_items(event.items)
+			shop.show_shelf(event.items)
 		"shop_closed":
 			_close_panel(shop)
 		"inventory":
@@ -571,19 +571,25 @@ func hover_at(pos: Variant) -> void:
 	var acting: bool = first.kind == "option" or first.kind == "useon"
 	_set_highlight(first.target.node if acting else null)  # scenery with nothing to do stays dark
 	var words := []  # plain walking says nothing
+	var note := ""
+	var scrip := false
 	if acting:
 		words = Interaction.parts(first)
 	elif in_world and not using.is_empty():
 		words = Interaction.using_parts(using.name)
 	elif pos != null and not in_world:
 		if _over_panel(pos):
-			var offered: Array = [] if menu.visible else _panel().entries_at(pos)
-			words = [] if offered.is_empty() else Interaction.parts(offered[0])
-			if not offered.is_empty() and offered[0].has("note"):
-				words.append([offered[0].note, UiTheme.DIM])
+			if _panel() == shop:
+				var tip: Dictionary = {} if menu.visible else shop.tip_at(pos)
+				words = tip.get("words", [])
+				note = tip.get("note", "")
+				scrip = tip.get("scrip", false)
+			else:
+				var offered: Array = [] if menu.visible else bank.entries_at(pos)
+				words = [] if offered.is_empty() else Interaction.parts(offered[0])
 		elif _panel() == null:
 			words = _inventory_words(pos) + _equipment_words(pos)
-	tooltip.show_words(words, Vector2.ZERO if pos == null else pos)
+	tooltip.show_words(words, Vector2.ZERO if pos == null else pos, note, scrip)
 
 ## What a left click would do in the inventory at a screen position.
 func _inventory_words(pos: Vector2) -> Array:

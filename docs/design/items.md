@@ -54,8 +54,11 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
   seconds. Whatever else it is sold, including extra of an own line, can be bought back and goes one every minute. A
   full shelf takes only more of what it already has.
 - The shelf resets when the server restarts.
-- A left click on the shelf buys the chosen amount (1, 5, 10, All), on the inventory sells it; right click offers each,
-  a typed number and Examine. The tooltip gives the price.
+- The panel has a **Buy** tab (the shelf) and a **Sell** tab (the inventory, four across). A left click only picks. The
+  strip below sets how many (`−`, a typed number, `+`, Max), shows the price, the total and your Scrip before and after,
+  and its button trades. Amounts stop at what stock, Scrip and room allow.
+- Right click trades 1, 5, 10 or All at once, or asks for a number.
+- What the shop will not buy is dimmed, cannot be picked and says so on hover. The tooltip otherwise gives the price.
 - With too little Scrip, room or stock, as much as possible goes through and you are told why. Goods and Scrip change
   together or not at all.
 - Every trade saves at once with `shop_buy` or `shop_sell` audit lines.

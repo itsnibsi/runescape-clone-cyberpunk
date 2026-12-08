@@ -39,6 +39,8 @@ var locked := false:
 var fixed := false
 ## Every count is written, 1 and 0 too, and what there is none of is faded.
 var counts_all := false
+## Says which slots to fade as out of play here, e.g. what a shop will not buy.
+var dim := Callable()
 
 var _held := -1  # the slot the button went down on
 var _from := Vector2.ZERO
@@ -90,6 +92,9 @@ func slot_under(point: Vector2) -> int:
 
 func dragging() -> bool:
 	return _dragging
+
+func is_dimmed(slot: int) -> bool:
+	return items.has(slot) and (items[slot].count == 0 or (dim.is_valid() and dim.call(slot)))
 
 ## Where a slot is on screen.
 func slot_rect(slot: int) -> Rect2:
@@ -161,7 +166,7 @@ func _paint() -> void:
 			_grid.draw_rect(rect.grow(-GAP), UiTheme.AMBER, false, 2.0)
 		if _dragging and slot == _held:
 			continue
-		_draw_item(slot, rect, 0.3 if items[slot].count == 0 else 1.0)
+		_draw_item(slot, rect, 0.3 if is_dimmed(slot) else 1.0)
 		var count := count_text(slot)
 		if not count.is_empty():
 			var at := rect.position + Vector2(3.0, 12.0)
