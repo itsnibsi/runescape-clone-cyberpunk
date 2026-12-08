@@ -114,6 +114,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (broke is String and broke.is_empty()):
 		return _fail(str(broke))
 
+	var unsold: Variant = await _shopping(world, conn)
+	if not (unsold is String and unsold.is_empty()):
+		return _fail(str(unsold))
+
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
 	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Two"):
@@ -1203,7 +1207,7 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 	_press(world, at, MOUSE_BUTTON_LEFT)
 	if not await _until(func() -> bool: return count_of.call(bank.grid, "Scrap steel") == 1):
 		return "left click did not bank one: %s" % [bank.grid.items]
-	_press(world, bank.amount_button(5).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	_press(world, bank.picks.button(5).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
 	await _pause()
 	_press(world, bank.carried.slot_rect(slot_of.call(bank.carried, "Scrap steel")).get_center(), MOUSE_BUTTON_LEFT)
 	if not await _until(func() -> bool: return count_of.call(bank.grid, "Scrap steel") == scrap):
@@ -1218,14 +1222,14 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 		return "a banked item's menu is %s" % [texts]
 	world.menu.choose(4)
 	await get_tree().process_frame
-	if not bank.typing():
+	if not bank.picks.typing():
 		return "Withdraw X asked for nothing"
 	var yaw: float = world.rig.yaw
 	_type(world, "2")
 	_key(world, KEY_ENTER)
 	if not await _until(func() -> bool: return count_of.call(bank.carried, "Scrap steel") == 2):
 		return "typing 2 withdrew %d" % count_of.call(bank.carried, "Scrap steel")
-	if bank.typing() or world.chat.active() or world.rig.yaw != yaw:
+	if bank.picks.typing() or world.chat.active() or world.rig.yaw != yaw:
 		return "typing an amount did more than that"
 
 	# Scrolling over the grid does not zoom the camera.
@@ -1319,6 +1323,124 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 		return "walking off left the bank open"
 	if world.veils.inventory.notice() != "":
 		return "the shade stayed after the bank closed"
+	return ""
+
+## The shop: open it at Bel's, sell and buy by clicking, see prices and the shelf, and close it.
+func _shopping(world: Node3D, conn: Node) -> Variant:
+	var shop: Control = world.shop
+	var bag: Control = world.slot_panels.inventory
+	await _walk_to(world, conn, Vector2i(25, 34))
+	var bel := -1
+	for id: int in world.npcs:
+		if world.npcs[id].name == "Bel":
+			bel = id
+	if bel < 0:
+		return "Bel is nowhere to be seen"
+	var count_of := func(panel: Control, label: String) -> int:
+		var total := 0
+		for slot: int in panel.items:
+			if panel.info(slot).name == label:
+				total += panel.items[slot].count
+		return total
+	var slot_of := func(panel: Control, label: String) -> int:
+		for slot: int in panel.items:
+			if panel.info(slot).name == label:
+				return slot
+		return -1
+	# What the bank checks left behind does not matter: this works with what it adds.
+	var had: int = count_of.call(bag, "Scrap steel")
+	var money: int = count_of.call(bag, "Scrip")
+	await _pause()
+	conn.say("::item scrap_steel 7")
+	if not await _until(func() -> bool: return count_of.call(bag, "Scrap steel") == had + 7):
+		return "no scrap to sell"
+
+	await _pause()
+	conn.interact_npc(bel, 0, false)
+	if not await _until(func() -> bool: return shop.visible):
+		return "Bel did not open the shop"
+	for i in 3:
+		await get_tree().process_frame
+	if shop.title() != "Bel's stall" or shop.shelf.columns() != 8 or shop.carried.columns() != 4:
+		return "the shop is '%s', %d across" % [shop.title(), shop.shelf.columns()]
+	if shop.money_text() != "Scrip: %d" % money or shop.carried.items != bag.items:
+		return "the shop shows '%s' and %s" % [shop.money_text(), shop.carried.items]
+	if world.veils.inventory.notice() != "Closed while trading":
+		return "the inventory window is not shaded"
+
+	var scrap: Vector2 = shop.carried.slot_rect(slot_of.call(shop.carried, "Scrap steel")).get_center()
+	world.hover_at(scrap)
+	if world.hover_text() != "Sell 1 Scrap steel 2 Scrip each":
+		return "over carried scrap it says '%s'" % world.hover_text()
+	_press(world, scrap, MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return count_of.call(shop.shelf, "Scrap steel") == 1):
+		return "left click did not sell one: %s" % [shop.shelf.items]
+	if not await _until(func() -> bool: return shop.money_text() == "Scrip: %d" % (money + 2)):
+		return "after selling it reads '%s'" % shop.money_text()
+	_press(world, shop.picks.button(10).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	await _pause()
+	_press(world, shop.carried.slot_rect(slot_of.call(shop.carried, "Scrap steel")).get_center(), MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return count_of.call(shop.carried, "Scrap steel") == 0):
+		return "with 10 chosen scrap is still carried: %s" % [shop.carried.items]
+	money += 2 * (had + 7)
+
+	_press(world, shop.picks.button(1).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	var hat: int = slot_of.call(shop.shelf, "Hard hat")
+	var at: Vector2 = shop.shelf.slot_rect(hat).get_center()
+	world.hover_at(at)
+	if world.hover_text() != "Buy 1 Hard hat 14 Scrip each":
+		return "over the shelf hat it says '%s'" % world.hover_text()
+	_press(world, at, MOUSE_BUTTON_RIGHT)
+	var texts: Array = world.menu.entry_texts()
+	var wanted := ["Buy 1", "Buy 5", "Buy 10", "Buy All", "Buy X…", "Examine"]
+	wanted = wanted.map(func(verb: String) -> String: return verb + " Hard hat") + ["Cancel"]
+	if texts != wanted:
+		return "a shelf item's menu is %s" % [texts]
+	world.menu.close()
+	if money < 14:
+		return "not enough Scrip to test buying: %d" % money
+	var hats: int = count_of.call(shop.carried, "Hard hat")
+	await _pause()
+	_press(world, at, MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return count_of.call(shop.carried, "Hard hat") == hats + 1):
+		return "the hat was not bought"
+	if shop.shelf.count_text(hat) != "2" or shop.money_text() != "Scrip: %d" % (money - 14):
+		return "after buying: shelf '%s', '%s'" % [shop.shelf.count_text(hat), shop.money_text()]
+
+	# The shelf cannot be rearranged.
+	await _pause()
+	var before: Dictionary = shop.shelf.items.duplicate(true)
+	_drag(world, shop.shelf.slot_rect(0).get_center(), shop.shelf.slot_rect(1).get_center())
+	await _pause()
+	if shop.shelf.items[0].item != before[0].item or shop.shelf.items[1].item != before[1].item:
+		return "the shelf was rearranged"
+
+	# It fits the smallest game window.
+	get_tree().root.size = Vector2i(1024, 640)
+	for i in 3:
+		await get_tree().process_frame
+	var screen := Rect2(Vector2.ZERO, world.get_viewport().get_visible_rect().size)
+	if not screen.encloses(shop.get_global_rect()):
+		return "at 1024 x 640 the shop is at %s" % [shop.get_global_rect()]
+	get_tree().root.size = Vector2i(1280, 720)
+
+	_key(world, KEY_ESCAPE)
+	await _pause()
+	if shop.visible or world.settings.visible or world.veils.inventory.notice() != "":
+		return "Esc did not just close the shop"
+	conn.interact_npc(bel, 0, false)
+	if not await _until(func() -> bool: return shop.visible):
+		return "the shop did not open again"
+	_press(world, shop.close_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if shop.visible or world.veils.inventory.notice() != "":
+		return "the cross did not close it"
+	await _pause()
+	conn.interact_npc(bel, 0, false)
+	if not await _until(func() -> bool: return shop.visible):
+		return "the shop did not open a third time"
+	await _walk_to(world, conn, Vector2i(26, 34))
+	if shop.visible:
+		return "walking off left the shop open"
 	return ""
 
 func _walk_to(world: Node3D, conn: Node, tile: Vector2i) -> void:

@@ -1,5 +1,5 @@
 extends "res://scripts/ui/placeholders.gd"
-## A grid of items, for the inventory and the bank: fixed slots that flow with the window, and the items in them. Only items can be dragged. It shows what
+## A grid of items, for the inventory, the bank and shops: fixed slots that flow with the window, and the items in them. Only items can be dragged. It shows what
 ## the server sent and reports what was clicked. The one thing it does ahead of the server is show a drag where it was
 ## let go; the server answers every move, so what it says replaces this either way.
 
@@ -34,6 +34,11 @@ var locked := false:
 		_held = -1
 		_dragging = false
 		_grid.queue_redraw()
+
+## Nothing can be dragged: a shop's shelf is not the player's to arrange.
+var fixed := false
+## Every count is written, 1 and 0 too, and what there is none of is faded.
+var counts_all := false
 
 var _held := -1  # the slot the button went down on
 var _from := Vector2.ZERO
@@ -75,6 +80,8 @@ func icon_of(slot: int) -> Texture2D:
 ## What is written on a slot: nothing for a single item, shortened for a great many.
 func count_text(slot: int) -> String:
 	var count: int = items[slot].count if items.has(slot) else 1
+	if counts_all and items.has(slot):
+		return ItemCounts.short(count)
 	return "" if count <= 1 else ItemCounts.short(count)
 
 ## The slot at a screen point, or -1.
@@ -106,7 +113,7 @@ func _on_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		_pointer = event.position
-		if _held >= 0 and items.has(_held) and _pointer.distance_to(_from) > DRAG_SLACK:
+		if not fixed and _held >= 0 and items.has(_held) and _pointer.distance_to(_from) > DRAG_SLACK:
 			_dragging = true
 		if _dragging:
 			_grid.queue_redraw()
@@ -154,7 +161,7 @@ func _paint() -> void:
 			_grid.draw_rect(rect.grow(-GAP), UiTheme.AMBER, false, 2.0)
 		if _dragging and slot == _held:
 			continue
-		_draw_item(slot, rect, 1.0)
+		_draw_item(slot, rect, 0.3 if items[slot].count == 0 else 1.0)
 		var count := count_text(slot)
 		if not count.is_empty():
 			var at := rect.position + Vector2(3.0, 12.0)

@@ -24,6 +24,7 @@ const Placeholder := preload("res://scripts/ui/placeholders.gd")
 const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
+const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const Veil := preload("res://scripts/ui/veil.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
@@ -62,7 +63,8 @@ var chat: VBoxContainer
 var dev_panel: PanelContainer  # the F1 readout
 var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
-var veils := {}  # window id -> the shade over it while the bank is open
+var shop: ShopPanel
+var veils := {}  # window id -> the shade over it while the bank or a shop is open
 var ground: Node3D  # the items lying about
 var using := {}  # {slot, name, item} while a carried item is selected for use
 var windows: Control
@@ -102,6 +104,7 @@ func _ready() -> void:
 	add_child(conn)
 	chat.max_chars = conn.max_chat_chars()
 	bank.conn = conn
+	shop.conn = conn
 	conn.set_dev(OS.is_debug_build())  # `::item` and friends, on our own server only
 	if not conn.start_local(_server_path(), content_path(), _db_path(), _player_name()):
 		_show_banner(conn.last_error())
@@ -128,7 +131,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		dev_panel.visible = not dev_panel.visible
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		_escape()
-	elif settings.visible or (event is InputEventKey and (chat.active() or bank.typing())):
+	elif settings.visible or (event is InputEventKey and (chat.active() or typing_amount())):
 		return
 	elif event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed \
 			and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
@@ -140,13 +143,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		toggle_run()
 
-## One step back out: the bank closes or editing ends, else the screen closes or opens.
+## One step back out: the bank or shop closes or editing ends, else the screen closes or opens.
 func _escape() -> void:
 	stop_using()
-	if bank.typing():
-		bank.stop_typing()
-	elif bank.visible:
-		_dismiss_bank()
+	if typing_amount():
+		bank.picks.stop_typing()
+		shop.picks.stop_typing()
+	elif _panel() != null:
+		menu.close()
+		_panel().dismiss()
+		_shade_windows()
 	elif windows.editing():
 		windows.set_editing(false)
 	elif settings.visible:
@@ -248,7 +254,7 @@ func perform(entry: Dictionary) -> bool:
 			if _can_send():
 				conn.equip(entry.target.slot)
 				return true
-		"bank":
+		"panel":
 			if _can_send():
 				entry.run.call()
 				return true
@@ -290,30 +296,47 @@ func _mark(target: Dictionary) -> void:
 	_selected_for = 0.0
 	_answered = false
 
-# ---- the bank ----
+# ---- the bank and shops ----
 
-## While it is open the ordinary inventory and gear windows are out of use.
-func _show_bank(open: bool) -> void:
+## Whichever is open over the middle of the screen, or null.
+func _panel() -> Control:
+	if bank.visible:
+		return bank
+	return shop if shop.visible else null
+
+func typing_amount() -> bool:
+	return bank.picks.typing() or shop.picks.typing()
+
+## While one is open the ordinary inventory and gear windows are out of use. Read from what is shown, since one may
+## close just after the other has opened.
+func _shade_windows() -> void:
+	var notice := ""
+	if bank.visible:
+		notice = "Closed while banking"
+	elif shop.visible:
+		notice = "Closed while trading"
 	for id: String in veils:
-		veils[id].set_notice("Closed while banking" if open else "")
-	slot_panels.inventory.locked = open
-	slot_panels.equipment.locked = open
+		veils[id].set_notice(notice)
+	slot_panels.inventory.locked = not notice.is_empty()
+	slot_panels.equipment.locked = not notice.is_empty()
 
 func _open_bank(items: Array) -> void:
 	stop_using()
 	menu.close()
 	bank.open(items)
-	_show_bank(true)
+	_shade_windows()
 
-func _close_bank() -> void:
+func _open_shop(id: int, items: Array) -> void:
+	stop_using()
 	menu.close()
-	bank.close()
-	_show_bank(false)
+	shop.open(id, items)
+	_shade_windows()
 
-func _dismiss_bank() -> void:
+## The server closed one.
+func _close_panel(panel: Control) -> void:
 	menu.close()
-	bank.dismiss()
-	_show_bank(false)
+	panel.close()
+	_shade_windows()
 
 # ---- the inventory ----
 
@@ -404,7 +427,7 @@ func _process(delta: float) -> void:
 		_backdrop.position = Vector3(views[own].position.x, -0.05, views[own].position.z)
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
-	rig.keys_blocked = settings.visible or chat.active() or bank.typing()
+	rig.keys_blocked = settings.visible or chat.active() or typing_amount()
 	for id: String in ["minimap", "messages", "inventory", "equipment", "skills"]:
 		strip.show_lit(id, windows.is_shown(id))
 	_update_hover()
@@ -447,9 +470,16 @@ func _handle_event(event: Dictionary) -> void:
 		"bank":
 			bank.grid.show_items(event.items)
 		"bank_closed":
-			_close_bank()
+			_close_panel(bank)
+		"shop_opened":
+			_open_shop(event.shop, event.items)
+		"shop":
+			shop.shelf.show_items(event.items)
+		"shop_closed":
+			_close_panel(shop)
 		"inventory":
 			bank.carried.show_items(event.items)
+			shop.show_carried(event.items)
 			slot_panels.inventory.show_items(event.items)
 			# What was being used may have gone or moved.
 			var bag: Control = slot_panels.inventory
@@ -506,11 +536,11 @@ func _update_hover() -> void:
 
 ## Over the menu, a window or the `Esc` screen, or off the game window, nothing in the world is under the pointer.
 func pointer_in_world(point: Vector2) -> bool:
-	return not (menu.visible or settings.visible or windows.covers(point) or _over_bank(point)) \
+	return not (menu.visible or settings.visible or windows.covers(point) or _over_panel(point)) \
 		and get_viewport().get_visible_rect().has_point(point)
 
-func _over_bank(point: Vector2) -> bool:
-	return bank.visible and bank.get_global_rect().has_point(point)
+func _over_panel(point: Vector2) -> bool:
+	return _panel() != null and _panel().get_global_rect().has_point(point)
 
 ## Highlight and tooltip for a screen position (null for none).
 func hover_at(pos: Variant) -> void:
@@ -524,10 +554,12 @@ func hover_at(pos: Variant) -> void:
 	elif in_world and not using.is_empty():
 		words = Interaction.using_parts(using.name)
 	elif pos != null and not in_world:
-		if _over_bank(pos):
-			var offered: Array = [] if menu.visible else bank.entries_at(pos)
+		if _over_panel(pos):
+			var offered: Array = [] if menu.visible else _panel().entries_at(pos)
 			words = [] if offered.is_empty() else Interaction.parts(offered[0])
-		elif not bank.visible:
+			if not offered.is_empty() and offered[0].has("note"):
+				words.append([offered[0].note, UiTheme.DIM])
+		elif _panel() == null:
 			words = _inventory_words(pos) + _equipment_words(pos)
 	tooltip.show_words(words, Vector2.ZERO if pos == null else pos)
 
@@ -747,13 +779,15 @@ func _build_ui() -> void:
 	_build_corner(layer)
 	_build_windows(layer)
 	bank = BankPanel.new(_library)
-	bank.set_anchors_preset(Control.PRESET_CENTER)
-	bank.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	bank.grow_vertical = Control.GROW_DIRECTION_BOTH
-	bank.chosen.connect(perform)
-	bank.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
-	bank.close_button.pressed.connect(_show_bank.bind(false))
-	layer.add_child(bank)
+	shop = ShopPanel.new(_library)
+	for panel: Control in [bank, shop]:
+		panel.set_anchors_preset(Control.PRESET_CENTER)
+		panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+		panel.chosen.connect(perform)
+		panel.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
+		panel.close_button.pressed.connect(_shade_windows)
+		layer.add_child(panel)
 	tooltip = HoverTip.new()
 	layer.add_child(tooltip)
 	menu = ContextMenu.new()
