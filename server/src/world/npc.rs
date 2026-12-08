@@ -34,6 +34,11 @@ impl Rng {
         z ^ (z >> 31)
     }
 
+    /// True this many times in a hundred.
+    pub(super) fn percent(&mut self, chance: u32) -> bool {
+        self.between(1, 100) <= u64::from(chance)
+    }
+
     /// A number in `low..=high`.
     fn between(&mut self, low: u64, high: u64) -> u64 {
         low + self.next() % (high - low + 1)

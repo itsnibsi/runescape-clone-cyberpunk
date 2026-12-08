@@ -39,6 +39,7 @@ fn world() -> TestWorld {
         tradeable: true,
     };
     let window = SceneObject {
+        gather: None,
         footprint: Footprint {
             x: 34,
             y: 32,

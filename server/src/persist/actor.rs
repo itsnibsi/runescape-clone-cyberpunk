@@ -369,6 +369,7 @@ mod tests {
             worn: Vec::new(),
             bank: Vec::new(),
             vars: Vec::new(),
+            skills: Vec::new(),
         }
     }
 

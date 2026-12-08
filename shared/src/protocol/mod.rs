@@ -16,7 +16,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 16;
+pub const PROTOCOL_VERSION: u16 = 17;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -282,6 +282,20 @@ pub enum ServerMessage {
     },
     /// The conversation is over.
     DialogueClosed,
+    /// The recipient's XP in every skill, by `skills::Skill::index`: after joining and whenever it changes.
+    Skills {
+        xp: Vec<u32>,
+    },
+    /// The recipient has just gained XP.
+    XpGained {
+        skill: u8,
+        amount: u32,
+    },
+    /// A player the recipient can see (or the recipient) is working at the thing on tile `at`, or has stopped.
+    Working {
+        entity: u32,
+        at: Option<TileCoord>,
+    },
 }
 
 /// Outcome of a `Login`.

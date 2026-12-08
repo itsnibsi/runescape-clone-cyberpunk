@@ -1,0 +1,327 @@
+use super::demo::open_map;
+use super::player::ConnId;
+use super::scene::{Gather, ItemInfo, NpcLife, Scene, SceneNpc, SceneObject};
+use super::*;
+use crate::harness::TestWorld;
+use shared::collision::CollisionFlags;
+use shared::protocol::{ClientMessage, ServerMessage};
+use shared::reach::Footprint;
+use shared::skills::Skill;
+
+const SCRAP: u32 = 11;
+const BAR: u32 = 12;
+const FISH: u32 = 13;
+const JUNK: u32 = 14;
+const HEAP: u32 = 40;
+/// The spot is the only NPC.
+const SPOT: u32 = 1;
+const TURN: u32 = 4 * TICKS_PER_BEAT as u32;
+
+fn t(x: i32, y: i32) -> TileCoord {
+    TileCoord::new(x, y, 0)
+}
+
+/// A heap east of (32, 32) that needs a bar, and a spot in the water west of it that needs nothing.
+fn world(level: u8, chance: u8) -> TestWorld {
+    let item = |name: &str| ItemInfo {
+        name: name.into(),
+        stackable: false,
+        weight_g: 100,
+        wear: None,
+        value: 1,
+        tradeable: true,
+    };
+    let gather = |skill, level, item, tool| Gather {
+        skill,
+        level,
+        xp: 15,
+        item,
+        tool,
+        chance: [chance, chance],
+    };
+    let heap = SceneObject {
+        footprint: Footprint {
+            x: 33,
+            y: 32,
+            width: 1,
+            length: 1,
+            plane: 0,
+        },
+        standable: false,
+        options: vec!["Salvage".into()],
+        gather: Some(gather(Skill::Salvaging, level, SCRAP, Some(BAR))),
+    };
+    let spot = SceneNpc {
+        npc: 7,
+        name: "Fishing spot".into(),
+        pos: t(31, 32),
+        size: 1,
+        options: vec!["Fish".into()],
+        life: NpcLife {
+            gather: Some(gather(Skill::Fishing, 1, FISH, None)),
+            ..NpcLife::default()
+        },
+    };
+    let scene = Scene {
+        items: [
+            (SCRAP, item("scrap_steel")),
+            (BAR, item("pry_bar")),
+            (FISH, item("raw_eel")),
+            (JUNK, item("junk")),
+        ]
+        .into(),
+        objects: [((HEAP, 33, 32), heap)].into(),
+        npcs: vec![spot],
+        ..Scene::default()
+    };
+    let mut map = open_map();
+    map.add(t(33, 32), CollisionFlags::BLOCKED);
+    map.add(t(31, 32), CollisionFlags::BLOCKED | CollisionFlags::WATER);
+    let cfg = WorldConfig {
+        autosave_ticks: 0,
+        ..WorldConfig::default()
+    };
+    TestWorld::with_scene(cfg, map, scene)
+}
+
+fn salvage(w: &mut TestWorld, conn: ConnId) {
+    let msg = ClientMessage::InteractObject {
+        object: HEAP,
+        x: 33,
+        y: 32,
+        option: 0,
+        run: false,
+    };
+    w.send(conn, msg);
+}
+
+fn fish(w: &mut TestWorld, conn: ConnId) {
+    let msg = ClientMessage::InteractNpc {
+        entity: SPOT,
+        option: 0,
+        run: false,
+    };
+    w.send(conn, msg);
+}
+
+/// A player beside both, carrying a bar.
+fn ready(w: &mut TestWorld) -> ConnId {
+    let c = w.join_carrying(t(32, 32), &[(0, BAR, 1)]);
+    w.step(1);
+    c
+}
+
+fn held(w: &TestWorld, conn: ConnId, item: u32) -> usize {
+    let id = w.world.player_for(conn).unwrap();
+    let inventory = w.world.inventory(id);
+    inventory.iter().filter(|s| s.item == item).count()
+}
+
+fn texts(out: &[Outbound], conn: ConnId) -> Vec<String> {
+    out.iter()
+        .filter(|o| o.conn == conn)
+        .filter_map(|o| match &o.msg {
+            ServerMessage::GameMessage { text, .. } => Some(text.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The `Working` messages `conn` got, as (entity, tile).
+fn working(out: &[Outbound], conn: ConnId) -> Vec<(u32, Option<TileCoord>)> {
+    out.iter()
+        .filter(|o| o.conn == conn)
+        .filter_map(|o| match o.msg {
+            ServerMessage::Working { entity, at } => Some((entity, at)),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn one_comes_out_each_turn_with_xp_and_a_saved_audit_line() {
+    let mut w = world(1, 100);
+    let c = ready(&mut w);
+    let me = w.world.player_for(c).unwrap().0;
+    salvage(&mut w, c);
+    let out = w.step(1);
+    assert_eq!(texts(&out, c), ["You start salvaging."]);
+    assert_eq!(working(&out, c), [(me, Some(t(33, 32)))]);
+    w.step(TURN - 1);
+    assert_eq!(held(&w, c, SCRAP), 0, "not before the turn is up");
+    w.world.drain_saves();
+    let out = w.step(1);
+    assert_eq!(held(&w, c, SCRAP), 1);
+    assert_eq!(texts(&out, c), ["You salvage some scrap steel."]);
+    let save = w.world.drain_saves().pop().unwrap();
+    assert_eq!(save.snapshot.skills, [(0, 15)]);
+    let line = &save.audit[0];
+    assert_eq!((line.item, line.count, line.reason), (SCRAP, 1, "gather"));
+    w.step(TURN);
+    assert_eq!(held(&w, c, SCRAP), 2, "and again");
+}
+
+#[test]
+fn fishing_works_the_same_from_the_bank() {
+    let mut w = world(1, 100);
+    let c = ready(&mut w);
+    fish(&mut w, c);
+    assert_eq!(texts(&w.step(1), c), ["You start fishing."]);
+    let out = w.step(TURN);
+    assert_eq!(held(&w, c, FISH), 1);
+    assert_eq!(texts(&out, c), ["You catch an eel."]);
+    let id = w.world.player_for(c).unwrap();
+    assert_eq!(w.world.level(id, Skill::Fishing), 1);
+    assert_eq!(w.world.level(id, Skill::Salvaging), 1);
+}
+
+#[test]
+fn a_missed_turn_gives_nothing_and_the_same_run_gives_the_same_result() {
+    let run = || {
+        let mut w = world(1, 50);
+        let c = ready(&mut w);
+        salvage(&mut w, c);
+        w.step(1 + 20 * TURN);
+        (held(&w, c, SCRAP), w.world.digest())
+    };
+    let (got, digest) = run();
+    assert!(got > 0 && got < 20, "{got} of 20 turns");
+    assert_eq!(run(), (got, digest));
+}
+
+#[test]
+fn too_low_a_level_no_tool_or_no_room_never_starts() {
+    let mut w = world(5, 100);
+    let c = ready(&mut w);
+    salvage(&mut w, c);
+    let out = w.step(TURN + 1);
+    assert_eq!(
+        texts(&out, c),
+        ["You need a Salvaging level of 5 to do that."]
+    );
+    assert_eq!((held(&w, c, SCRAP), working(&out, c)), (0, Vec::new()));
+
+    let mut w = world(1, 100);
+    let c = w.join_as("Empty", t(32, 32));
+    w.step(1);
+    salvage(&mut w, c);
+    assert_eq!(texts(&w.step(1), c), ["You need a pry bar."]);
+
+    let mut w = world(1, 100);
+    let full: Vec<(u8, u32, u32)> = (0..28)
+        .map(|slot| (slot, if slot == 0 { BAR } else { JUNK }, 1))
+        .collect();
+    let c = w.join_carrying(t(32, 32), &full);
+    w.step(1);
+    salvage(&mut w, c);
+    assert_eq!(texts(&w.step(1), c), ["Your inventory is full."]);
+}
+
+#[test]
+fn a_worn_tool_counts() {
+    let mut w = world(1, 100);
+    let c = w.join_wearing(&[(5, BAR)]);
+    w.step(1);
+    salvage(&mut w, c);
+    w.step(1 + TURN);
+    assert_eq!(held(&w, c, SCRAP), 1);
+}
+
+#[test]
+fn losing_the_tool_stops_it_at_the_next_turn() {
+    let mut w = world(1, 100);
+    let c = ready(&mut w);
+    salvage(&mut w, c);
+    w.step(1);
+    w.send(c, ClientMessage::DropItem { slot: 0 });
+    let out = w.step(TURN);
+    assert_eq!(texts(&out, c), ["You need a pry bar."]);
+    assert_eq!(held(&w, c, SCRAP), 0);
+    let me = w.world.player_for(c).unwrap().0;
+    assert_eq!(working(&out, c), [(me, None)]);
+}
+
+#[test]
+fn filling_the_inventory_stops_it() {
+    let mut w = world(1, 100);
+    let nearly: Vec<(u8, u32, u32)> = (0..27)
+        .map(|slot| (slot, if slot == 0 { BAR } else { JUNK }, 1))
+        .collect();
+    let c = w.join_carrying(t(32, 32), &nearly);
+    w.step(1);
+    salvage(&mut w, c);
+    let out = w.step(1 + TURN);
+    assert_eq!(held(&w, c, SCRAP), 1);
+    assert_eq!(
+        texts(&out, c)[1..],
+        ["You salvage some scrap steel.", "Your inventory is full."]
+    );
+    assert!(texts(&w.step(2 * TURN), c).is_empty());
+}
+
+#[test]
+fn clicking_again_neither_hurries_nor_restarts_it() {
+    let mut w = world(1, 100);
+    let c = ready(&mut w);
+    salvage(&mut w, c);
+    let mut said = Vec::new();
+    for _ in 0..=TURN {
+        said.extend(texts(&w.step(1), c));
+        salvage(&mut w, c);
+    }
+    assert_eq!(held(&w, c, SCRAP), 1);
+    assert_eq!(
+        said,
+        ["You start salvaging.", "You salvage some scrap steel."]
+    );
+}
+
+#[test]
+fn walking_away_or_turning_to_something_else_stops_it() {
+    let mut w = world(1, 100);
+    let c = ready(&mut w);
+    let me = w.world.player_for(c).unwrap().0;
+    salvage(&mut w, c);
+    w.step(1);
+    w.walk(c, 32, 35, false);
+    let out = w.step(3 * TURN);
+    assert_eq!(working(&out, c), [(me, None)]);
+    assert_eq!(held(&w, c, SCRAP), 0);
+
+    salvage(&mut w, c);
+    w.step(30);
+    fish(&mut w, c);
+    w.step(30 + 2 * TURN);
+    assert_eq!(held(&w, c, SCRAP), 0, "left before the first turn");
+    assert!(held(&w, c, FISH) > 0);
+}
+
+#[test]
+fn others_see_who_is_working_when_they_arrive_and_when_it_stops() {
+    let mut w = world(1, 100);
+    let c = ready(&mut w);
+    let me = w.world.player_for(c).unwrap().0;
+    salvage(&mut w, c);
+    w.step(1);
+    let other = w.join_as("Late", t(32, 34));
+    let out = w.step(1);
+    assert_eq!(working(&out, other), [(me, Some(t(33, 32)))]);
+    w.walk(c, 32, 33, false);
+    let out = w.step(1);
+    assert_eq!(working(&out, other), [(me, None)]);
+}
+
+#[test]
+fn two_on_one_heap_each_keep_their_own_time() {
+    let mut w = world(1, 100);
+    let a = ready(&mut w);
+    salvage(&mut w, a);
+    w.step(TURN / 2);
+    let b = w.join_carrying(t(33, 31), &[(0, BAR, 1)]);
+    w.step(1);
+    salvage(&mut w, b);
+    w.step(TURN / 2);
+    assert_eq!((held(&w, a, SCRAP), held(&w, b, SCRAP)), (1, 0));
+    w.step(TURN / 2 + 1);
+    assert_eq!((held(&w, a, SCRAP), held(&w, b, SCRAP)), (1, 1));
+}

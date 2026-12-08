@@ -16,6 +16,8 @@ use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{EntityKind, UseTarget};
+use shared::skills::Skill;
+use shared::xp::{MAX_LEVEL, level_for_xp, xp_for_level};
 use std::net::{SocketAddr, ToSocketAddrs};
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -525,6 +527,12 @@ impl GameConnection {
         }
     }
 
+    /// Every skill with no XP, as the `skills` event lists them: what to show before the server says otherwise.
+    #[func]
+    fn untrained_skills() -> Array<VarDictionary> {
+        skill_list(&[])
+    }
+
     /// Everything that happened since the last call, in order, as dictionaries with a `type` key:
     /// `welcomed` (`player_id`, `tick`, `x`, `y`, `plane`), `entered` (`id`, `x`, `y`, `name`), `left` (`id`),
     /// `moved` (`id`, `x`, `y` = the tile it ends on this tick, `steps`, `run`), `message` (`text`, `speaker` or -1),
@@ -534,6 +542,8 @@ impl GameConnection {
     /// `shop_opened` (`shop`, `items`), `shop` (`items`) and `shop_closed`,
     /// `dialogue_say` (`speaker`, `seq`, `text`), `dialogue_options` (`speaker`, `seq`, `options`) and `dialogue_closed`,
     /// `ground` (`added`: `id`, `x`, `y`, `item`, `count`; `removed`: ids),
+    /// `skills` (`skills`: `name`, `level`, `xp`, `floor` = the XP its level began at, `next` = the XP the next one
+    /// needs, 0 at the top), `xp_gained` (`name`, `amount`), `working` (`id`, `active`, `x`, `y`),
     /// `run_energy` (`percent`), `layout` (`text`, our saved interface layout) and `disconnected` (`reason`). An `entered` entity has `kind` "player" (with `name`)
     /// or "npc" (with `npc`, its content id).
     /// Never blocks.
@@ -674,6 +684,28 @@ impl GameConnection {
                     out.push(
                         &vdict! { "type" => "ground", "added" => &appeared, "removed" => &gone },
                     );
+                }
+                ClientEvent::Skills(xp) => {
+                    out.push(&vdict! { "type" => "skills", "skills" => &skill_list(&xp) });
+                }
+                ClientEvent::XpGained { skill, amount } => {
+                    if let Some(skill) = Skill::ALL.get(usize::from(skill)) {
+                        out.push(&vdict! {
+                            "type" => "xp_gained",
+                            "name" => skill.name(),
+                            "amount" => i64::from(amount),
+                        });
+                    }
+                }
+                ClientEvent::Working { entity, at } => {
+                    let tile = at.unwrap_or(TileCoord::new(0, 0, 0));
+                    out.push(&vdict! {
+                        "type" => "working",
+                        "id" => i64::from(entity),
+                        "active" => at.is_some(),
+                        "x" => i64::from(tile.x),
+                        "y" => i64::from(tile.y),
+                    });
                 }
                 ClientEvent::RunEnergy(energy) => {
                     out.push(&vdict! {
@@ -852,4 +884,26 @@ fn describe(cause: &DisconnectCause) -> String {
         DisconnectCause::Io(e) => format!("network error: {e}"),
         DisconnectCause::Protocol(e) => format!("protocol error: {e}"),
     }
+}
+
+/// The skills as GDScript reads them, from XP by `Skill::index`.
+fn skill_list(xp: &[u32]) -> Array<VarDictionary> {
+    let mut out = Array::new();
+    for skill in Skill::ALL {
+        let held = xp.get(skill.index()).copied().unwrap_or(0);
+        let level = level_for_xp(held);
+        let next = if level < MAX_LEVEL {
+            xp_for_level(level + 1)
+        } else {
+            0
+        };
+        out.push(&vdict! {
+            "name" => skill.name(),
+            "level" => i64::from(level),
+            "xp" => i64::from(held),
+            "floor" => i64::from(xp_for_level(level)),
+            "next" => i64::from(next),
+        });
+    }
+    out
 }

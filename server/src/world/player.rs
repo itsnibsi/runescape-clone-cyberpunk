@@ -1,9 +1,11 @@
 //! Player entity: identity, position and the queued walking path.
 
 use super::interaction::Action;
+use super::skills::Work;
 use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
 use shared::inventory::{Container, SlotItem};
+use shared::skills::Skill;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// In-world player identity. Allocated by the world from a counter and never reused during a session.
@@ -32,6 +34,8 @@ pub struct PlayerProfile {
     pub bank: Vec<SlotItem>,
     /// `(var, value)` for those not at their default.
     pub vars: Vec<(u32, i32)>,
+    /// `(Skill::index, xp)` for those with any.
+    pub skills: Vec<(u8, u32)>,
 }
 
 impl PlayerProfile {
@@ -47,6 +51,7 @@ impl PlayerProfile {
             worn: Vec::new(),
             bank: Vec::new(),
             vars: Vec::new(),
+            skills: Vec::new(),
         }
     }
 }
@@ -105,4 +110,12 @@ pub struct Player {
     pub shop_told: Option<u32>,
     /// Script variables that differ from their default, by content id.
     pub vars: BTreeMap<u32, i32>,
+    /// XP by `Skill::index`.
+    pub skills: [u32; Skill::ALL.len()],
+    /// The client has not been told of the latest change.
+    pub skills_dirty: bool,
+    /// What they are busy at.
+    pub work: Option<Work>,
+    /// What onlookers were last told they are working at.
+    pub work_sent: Option<TileCoord>,
 }

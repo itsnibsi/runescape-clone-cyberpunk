@@ -61,6 +61,7 @@ impl TestWorld {
             worn: Vec::new(),
             bank: Vec::new(),
             vars: Vec::new(),
+            skills: Vec::new(),
         };
         self.queued.push(WorldInput::Join(conn, profile));
         conn
@@ -109,6 +110,15 @@ impl TestWorld {
         let conn = self.join();
         if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
             profile.run_energy = run_energy;
+        }
+        conn
+    }
+
+    /// Queue a join of a character saved with these `(skill, xp)` pairs.
+    pub fn join_with_skills(&mut self, skills: &[(u8, u32)]) -> ConnId {
+        let conn = self.join();
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            profile.skills = skills.to_vec();
         }
         conn
     }

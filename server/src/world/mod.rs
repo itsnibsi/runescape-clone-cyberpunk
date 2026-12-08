@@ -18,6 +18,8 @@ mod energy_tests;
 mod equipment;
 #[cfg(test)]
 mod equipment_tests;
+#[cfg(test)]
+mod gather_tests;
 pub mod interaction;
 pub mod interest;
 mod items;
@@ -31,6 +33,9 @@ pub mod scene;
 mod shop;
 #[cfg(test)]
 mod shop_tests;
+mod skills;
+#[cfg(test)]
+mod skills_tests;
 #[cfg(test)]
 mod timing_tests;
 mod vars;
@@ -57,6 +62,7 @@ use shared::inventory::{BANK_SLOTS, Container, INVENTORY_SLOTS, SlotItem};
 use shared::protocol::{
     ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage, UseTarget,
 };
+use shared::skills::Skill;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// Default cap on client messages handled per player per tick; the rest are dropped.
@@ -134,6 +140,8 @@ pub struct World {
     currency: u32,
     /// By content id.
     var_info: BTreeMap<u32, scene::VarInfo>,
+    /// What levels open, for the message.
+    unlocks: Vec<scene::Unlock>,
     scripts: Option<ScriptHost>,
     /// Conversations under way.
     talks: BTreeMap<PlayerId, dialogue::Talk>,
@@ -197,6 +205,7 @@ impl World {
             shops,
             currency: scene.currency,
             var_info: scene.vars,
+            unlocks: scene.unlocks,
             scripts: None,
             talks: BTreeMap::new(),
             talks_closed: Vec::new(),
@@ -224,6 +233,8 @@ impl World {
         // Before anything can open a new conversation, or its window would be closed again.
         self.close_talks(&mut out);
         self.send_notices(&mut out);
+        // Before new actions, so that work started this tick waits its whole turn.
+        self.stage_work(&mut out);
         self.stage_actions(&mut out);
         self.stage_dialogue(&mut out);
         let mut moves = self.stage_movement();
@@ -235,6 +246,7 @@ impl World {
         self.stage_item_views(&mut out);
         self.stage_bank_views(&mut out);
         self.stage_shop_views(&mut out);
+        self.stage_skill_views(&mut out);
         self.stage_chat(&mut out);
         out
     }
@@ -357,6 +369,12 @@ impl World {
             profile.position
         };
         let layout = profile.layout.clone();
+        let mut skills = [0; Skill::ALL.len()];
+        for (index, xp) in profile.skills {
+            if let Some(held) = skills.get_mut(usize::from(index)) {
+                *held = xp;
+            }
+        }
         self.players.insert(
             id,
             Player {
@@ -391,6 +409,10 @@ impl World {
                 shop: None,
                 shop_told: None,
                 vars: profile.vars.into_iter().collect(),
+                skills_dirty: skills.iter().any(|&xp| xp > 0),
+                skills,
+                work: None,
+                work_sent: None,
             },
         );
         self.by_conn.insert(conn, id);
@@ -489,6 +511,15 @@ impl World {
                 (p.id.0, (now, changed))
             })
             .collect();
+        // The same for what each is working at.
+        let working: BTreeMap<u32, (Option<TileCoord>, bool)> = self
+            .players
+            .values()
+            .map(|p| {
+                let now = p.work.map(|w| w.at);
+                (p.id.0, (now, now != p.work_sent))
+            })
+            .collect();
         let tick = self.tick;
         for (&id, player) in self.players.iter_mut() {
             let mut left = Vec::new();
@@ -535,6 +566,12 @@ impl World {
                     },
                 })
                 .collect();
+            let busy = entered.iter().map(|e| e.id);
+            let busy = busy.filter(|id| working.get(id).is_some_and(|w| w.0.is_some()));
+            // Their own, and those of whoever they already saw, when it changes.
+            let switched = seen_before.iter().copied().chain([id.0]);
+            let switched = switched.filter(|id| working.get(id).is_some_and(|w| w.1));
+            let busy: Vec<u32> = busy.chain(switched).collect();
             if !entered.is_empty() || !left.is_empty() {
                 out.push(Outbound {
                     conn: player.conn,
@@ -546,6 +583,13 @@ impl World {
                 });
             }
             out.extend(dressed);
+            out.extend(busy.into_iter().map(|entity| Outbound {
+                conn: player.conn,
+                msg: ServerMessage::Working {
+                    entity,
+                    at: working[&entity].0,
+                },
+            }));
             let visible: Vec<EntityMove> = moves
                 .iter()
                 .filter(|m| m.id == id.0 || seen_before.contains(&m.id))
@@ -572,6 +616,7 @@ impl World {
         }
         for (id, player) in self.players.iter_mut() {
             player.looks_sent.clone_from(&looks[&id.0].0);
+            player.work_sent = working[&id.0].0;
         }
     }
 
@@ -714,6 +759,7 @@ impl World {
             h.u64(u64::from(p.half_paid));
             h.u64(p.rested);
             h.u64(p.chat_ready);
+            h.u64(p.work.map_or(0, |w| w.wait));
             match p.pending {
                 None => h.u64(0),
                 Some(action) => {
@@ -764,6 +810,11 @@ impl World {
         for p in self.players.values() {
             h.u64(p.shop.map_or(0, u64::from));
         }
+        for p in self.players.values() {
+            for xp in p.skills {
+                h.u64(u64::from(xp));
+            }
+        }
         for (&id, shop) in &self.shops {
             h.u64(u64::from(id));
             for v in shop.state() {
@@ -794,6 +845,11 @@ fn vars_of(player: &Player) -> Vec<(u32, i32)> {
         .collect()
 }
 
+fn skills_of(player: &Player) -> Vec<(u8, u32)> {
+    let all = (0..).zip(player.skills);
+    all.filter(|&(_, xp)| xp > 0).collect()
+}
+
 fn save_of(player: &Player) -> SaveRequest {
     SaveRequest {
         character_id: player.character_id,
@@ -805,6 +861,7 @@ fn save_of(player: &Player) -> SaveRequest {
             worn: player.worn.items(),
             bank: player.bank.items(),
             vars: vars_of(player),
+            skills: skills_of(player),
         },
         audit: Vec::new(),
     }

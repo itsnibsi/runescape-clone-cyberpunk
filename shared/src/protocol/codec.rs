@@ -560,6 +560,21 @@ mod tests {
                 vec![23, 1, 2, 1, 1, b'b'],
             ),
             (ServerMessage::DialogueClosed, vec![24]),
+            (ServerMessage::Skills { xp: vec![5, 0] }, vec![25, 2, 5, 0]),
+            (
+                ServerMessage::XpGained {
+                    skill: 2,
+                    amount: 15,
+                },
+                vec![26, 2, 15],
+            ),
+            (
+                ServerMessage::Working {
+                    entity: 1,
+                    at: None,
+                },
+                vec![27, 1, 0],
+            ),
         ] {
             assert_eq!(encode(&msg).unwrap(), bytes);
         }

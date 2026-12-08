@@ -214,6 +214,9 @@ impl EntityTable {
             | ClientEvent::Appearance { .. }
             | ClientEvent::Ground { .. }
             | ClientEvent::RunEnergy(_)
+            | ClientEvent::Skills(_)
+            | ClientEvent::XpGained { .. }
+            | ClientEvent::Working { .. }
             | ClientEvent::Layout(_)
             | ClientEvent::Pong { .. }
             | ClientEvent::TickStats { .. }

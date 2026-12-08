@@ -1,0 +1,29 @@
+//! Salvaging: prising what is still good out of what was thrown away.
+
+use super::super::items::tell;
+use super::super::player::PlayerId;
+use super::super::scene::Gather;
+use super::super::{Outbound, World};
+
+pub(super) const TURN_BEATS: u64 = 4;
+pub(super) const START: &str = "You start salvaging.";
+
+impl World {
+    /// One try at the heap. Returns whether to carry on.
+    pub(super) fn salvage_turn(
+        &mut self,
+        id: PlayerId,
+        gather: &Gather,
+        out: &mut Vec<Outbound>,
+    ) -> bool {
+        if !self.roll_gather(id, gather) {
+            return true;
+        }
+        let Some(player) = self.players.get(&id) else {
+            return false;
+        };
+        let what = self.spoken_name(gather.item);
+        tell(player, format!("You salvage some {what}."), out);
+        self.take_gathered(id, gather, out)
+    }
+}

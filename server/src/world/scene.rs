@@ -1,12 +1,13 @@
 //! What stands on the map and can be acted on: NPCs and the objects that have options. Built once at startup from
 //! the content and the exported maps; the world never reads files.
 
-use shared::content::{Content, VarValue};
+use shared::content::{Content, GatherDef, VarValue};
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::map::WorldMap;
 use shared::reach::Footprint;
 use shared::shop::CURRENCY_KEY;
+use shared::skills::Skill;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// How an NPC gets about.
@@ -20,6 +21,18 @@ pub enum Movement {
     Route(Vec<TileCoord>),
 }
 
+/// What can be gathered from a thing; items are content ids.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Gather {
+    pub skill: Skill,
+    pub level: u8,
+    pub xp: u32,
+    pub item: u32,
+    pub tool: Option<u32>,
+    /// Percent chance a turn, at `level` and well above it.
+    pub chance: [u8; 2],
+}
+
 /// How an NPC gets about, what it has to say when spoken to, and what it sells.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NpcLife {
@@ -27,6 +40,7 @@ pub struct NpcLife {
     pub says: Vec<String>,
     /// Content id of the shop it keeps.
     pub shop: Option<u32>,
+    pub gather: Option<Gather>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -60,6 +74,7 @@ pub struct SceneObject {
     /// It does not block, so it can be used while standing on it.
     pub standable: bool,
     pub options: Vec<String>,
+    pub gather: Option<Gather>,
 }
 
 /// Objects are found by `(content id, anchor x, anchor y)`.
@@ -94,6 +109,15 @@ pub struct ItemSpawn {
     pub pos: TileCoord,
 }
 
+/// Something a level of a skill lets a character do, for the level-up message.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Unlock {
+    pub skill: Skill,
+    pub level: u8,
+    /// What it gets you, in plain words.
+    pub name: String,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Scene {
     pub npcs: Vec<SceneNpc>,
@@ -109,6 +133,8 @@ pub struct Scene {
     pub currency: u32,
     /// By content id.
     pub vars: BTreeMap<u32, VarInfo>,
+    /// Lowest levels first.
+    pub unlocks: Vec<Unlock>,
 }
 
 impl Scene {
@@ -137,6 +163,7 @@ impl Scene {
                         movement,
                         says: def.says.clone(),
                         shop: def.shop.as_ref().and_then(|key| content.ids.id(key)),
+                        gather: gather(content, def.gather.as_ref()),
                     },
                 })
             })
@@ -154,6 +181,7 @@ impl Scene {
                     footprint: Footprint::of_object(def, placed.x, placed.y, placed.rot),
                     standable: !def.blocks_walk,
                     options: def.options.clone(),
+                    gather: gather(content, def.gather.as_ref()),
                 };
                 Some(((id, placed.x, placed.y), object))
             })
@@ -221,7 +249,27 @@ impl Scene {
                 Some((content.ids.id(key)?, info))
             })
             .collect();
+        let gathered = content
+            .defs
+            .objects
+            .values()
+            .filter_map(|d| d.gather.as_ref());
+        let gathered = gathered.chain(content.defs.npcs.values().filter_map(|d| d.gather.as_ref()));
+        let mut unlocks: Vec<Unlock> = gathered
+            .filter_map(|g| {
+                let item = content.defs.items.get(&g.item)?.name.to_lowercase();
+                Some(Unlock {
+                    skill: g.skill,
+                    level: g.level,
+                    // What is caught is raw only once it is out of the water.
+                    name: item.trim_start_matches("raw ").to_string(),
+                })
+            })
+            .collect();
+        unlocks.sort_by(|a, b| (a.level, &a.name).cmp(&(b.level, &b.name)));
+        unlocks.dedup();
         Scene {
+            unlocks,
             vars,
             shops,
             currency: content.ids.id(CURRENCY_KEY).unwrap_or_default(),
@@ -232,6 +280,18 @@ impl Scene {
             spawns,
         }
     }
+}
+
+fn gather(content: &Content, def: Option<&GatherDef>) -> Option<Gather> {
+    let def = def?;
+    Some(Gather {
+        skill: def.skill,
+        level: def.level,
+        xp: def.xp,
+        item: content.ids.id(&def.item)?,
+        tool: def.tool.as_ref().and_then(|key| content.ids.id(key)),
+        chance: def.chance,
+    })
 }
 
 #[cfg(test)]

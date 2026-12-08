@@ -5,7 +5,7 @@
 
 use super::npc::LINGER_BEATS;
 use super::player::{Player, PlayerId};
-use super::scene::ObjectKey;
+use super::scene::{Gather, ObjectKey};
 use super::{Outbound, World};
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
@@ -23,6 +23,8 @@ enum Outcome {
     PickUp(u32),
     OpenBank,
     OpenShop(u32),
+    /// Start gathering from it.
+    Gather(Target),
     /// A script has this option of this NPC (entity id).
     Script(u32, String),
 }
@@ -68,13 +70,13 @@ struct Found<'a> {
     /// The NPC's entity id and name.
     speaker: Option<(u32, &'a str)>,
     shop: Option<u32>,
+    gather: Option<Gather>,
 }
 
-/// Placeholder answers until dialogue scripts and skills exist. An NPC with lines of its own says one of those instead.
+/// Placeholder answers for options nothing handles yet. An NPC with lines of its own says one of those instead.
 fn reply(option: &str, speaker: Option<&str>) -> String {
     match (option, speaker) {
         ("Talk to", Some(name)) => format!("{name} has nothing to say."),
-        ("Salvage", _) => "You have nothing to salvage with yet.".into(),
         _ => NOTHING.into(),
     }
 }
@@ -89,6 +91,7 @@ impl World {
                 options: &npc.scene.options,
                 speaker: Some((id, &npc.scene.name)),
                 shop: npc.scene.life.shop,
+                gather: npc.scene.life.gather,
             }),
             Target::Object(key) => self.objects.get(&key).map(|object| Found {
                 footprint: object.footprint,
@@ -97,6 +100,7 @@ impl World {
                 options: &object.options,
                 speaker: None,
                 shop: None,
+                gather: object.gather,
             }),
             Target::Ground(id) => self.ground.get(&id).map(|lying| Found {
                 footprint: Footprint {
@@ -111,6 +115,7 @@ impl World {
                 options: &[],
                 speaker: None,
                 shop: None,
+                gather: None,
             }),
         }
     }
@@ -125,6 +130,19 @@ impl World {
                 || (found.speaker.is_some()
                     && across_counter(&self.collision, &self.counters, tile, fp))
         }
+    }
+
+    /// What there is to gather from `target`, and the tile of it nearest to the player.
+    pub(super) fn gatherable(&self, id: PlayerId, target: Target) -> Option<(Gather, TileCoord)> {
+        let player = self.players.get(&id)?;
+        let found = self.find(target)?;
+        let fp = found.footprint;
+        let at = TileCoord::new(
+            player.pos.x.clamp(fp.x, fp.x + fp.width - 1),
+            player.pos.y.clamp(fp.y, fp.y + fp.length - 1),
+            fp.plane,
+        );
+        Some((found.gather?, at))
     }
 
     /// NPCs and ground items are only there for those who can see them.
@@ -211,9 +229,17 @@ impl World {
 
     /// Replace whatever the player was doing with `order`. Exactly one pathfind.
     pub(super) fn obey(&mut self, id: PlayerId, order: Order) {
-        let Some(from) = self.players.get(&id).map(|p| p.pos) else {
+        let Some(player) = self.players.get(&id) else {
             return;
         };
+        let from = player.pos;
+        // Asking again for what is already being done changes nothing, so clicking cannot restart or hurry it.
+        if let Order::Act { action, .. } = order
+            && action.using.is_none()
+            && player.work.is_some_and(|w| w.target == action.target)
+        {
+            return;
+        }
         let (path, run, pending) = match order {
             Order::Walk { x, y, run } => {
                 // The plane always comes from the server's idea of the player, never from the client.
@@ -245,6 +271,7 @@ impl World {
             player.path = VecDeque::from(path.steps);
             player.run = run;
             player.pending = pending;
+            player.work = None;
             // Setting off to do something else leaves the bank and the shop.
             player.bank_open = false;
             player.shop = None;
@@ -278,6 +305,10 @@ impl World {
                 }
                 Outcome::OpenShop(shop) => {
                     self.open_shop(id, shop);
+                    continue;
+                }
+                Outcome::Gather(target) => {
+                    self.start_work(id, target, out);
                     continue;
                 }
                 Outcome::Script(npc, option) => {
@@ -354,6 +385,12 @@ impl World {
                 return Some(Outcome::PickUp(id));
             }
             let option = found.options.get(usize::from(action.option))?;
+            if found
+                .gather
+                .is_some_and(|g| g.skill.gather_option() == Some(option.as_str()))
+            {
+                return Some(Outcome::Gather(action.target));
+            }
             if let Some((npc, _)) = found.speaker
                 && self.scripted(npc, option)
             {
@@ -634,6 +671,7 @@ mod tests {
             map.add(t(x, y), CollisionFlags::BLOCKED);
         }
         let heap = SceneObject {
+            gather: None,
             footprint: Footprint {
                 x: 36,
                 y: 32,
@@ -663,7 +701,7 @@ mod tests {
         );
         assert_eq!(
             said(&w.beats(5), c),
-            vec![("You have nothing to salvage with yet.".into(), None)]
+            vec![("Nothing interesting happens.".into(), None)]
         );
         assert_eq!(w.pos(c), t(35, 32));
     }

@@ -99,6 +99,18 @@ pub enum ClientEvent {
     },
     /// Our own run energy, 0 to `shared::constants::RUN_ENERGY_MAX`.
     RunEnergy(u16),
+    /// Our XP in every skill, by `Skill::index`.
+    Skills(Vec<u32>),
+    /// We gained XP.
+    XpGained {
+        skill: u8,
+        amount: u32,
+    },
+    /// Someone, perhaps us, started working at a tile or stopped.
+    Working {
+        entity: u32,
+        at: Option<TileCoord>,
+    },
     /// Our saved interface layout, as we once sent it.
     Layout(String),
     /// The answer to a ping, with when it arrived.
@@ -558,6 +570,11 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             vec![ClientEvent::Ground { added, removed }]
         }
         ServerMessage::RunEnergy { energy } => vec![ClientEvent::RunEnergy(energy)],
+        ServerMessage::Skills { xp } => vec![ClientEvent::Skills(xp)],
+        ServerMessage::XpGained { skill, amount } => {
+            vec![ClientEvent::XpGained { skill, amount }]
+        }
+        ServerMessage::Working { entity, at } => vec![ClientEvent::Working { entity, at }],
         ServerMessage::Layout { layout } => vec![ClientEvent::Layout(layout)],
         ServerMessage::Disconnect { reason: r } => {
             *reason = Some(r);
