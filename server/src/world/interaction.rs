@@ -23,6 +23,8 @@ enum Outcome {
     PickUp(u32),
     OpenBank,
     OpenShop(u32),
+    /// A script has this option of this NPC (entity id).
+    Script(u32, String),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -230,6 +232,7 @@ impl World {
             }
         };
         self.pathfinds_last_tick += 1;
+        self.end_talk(id);
         let chasing = match pending {
             Some(Action {
                 target: Target::Npc(npc),
@@ -275,6 +278,10 @@ impl World {
                 }
                 Outcome::OpenShop(shop) => {
                     self.open_shop(id, shop);
+                    continue;
+                }
+                Outcome::Script(npc, option) => {
+                    self.start_talk(id, npc, &option, out);
                     continue;
                 }
                 Outcome::Tell(msg) => msg,
@@ -347,6 +354,11 @@ impl World {
                 return Some(Outcome::PickUp(id));
             }
             let option = found.options.get(usize::from(action.option))?;
+            if let Some((npc, _)) = found.speaker
+                && self.scripted(npc, option)
+            {
+                return Some(Outcome::Script(npc, option.clone()));
+            }
             if option == "Bank" {
                 return Some(Outcome::OpenBank);
             }

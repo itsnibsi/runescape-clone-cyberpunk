@@ -1,0 +1,423 @@
+//! Conversations, run against the shipped content and map so that ids and positions are the real ones.
+
+use super::player::ConnId;
+use super::scene::Scene;
+use super::*;
+use crate::harness::TestWorld;
+use crate::script::{ScriptHost, ScriptSource, read_sources};
+use shared::content::Content;
+use shared::coords::TileCoord;
+use shared::protocol::{ClientMessage, ServerMessage, UseTarget};
+use std::path::PathBuf;
+
+/// Beside Mara, who stands at (30, 34).
+const BY_MARA: TileCoord = TileCoord {
+    x: 30,
+    y: 33,
+    plane: 0,
+};
+
+#[derive(Debug, PartialEq)]
+enum Heard {
+    Say(u16, String),
+    Options(u16, Vec<String>),
+    Closed,
+}
+
+struct Town {
+    w: TestWorld,
+    content: Content,
+    scene: Scene,
+}
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content")
+}
+
+impl Town {
+    /// The shipped town running `sources`, or the shipped scripts.
+    fn new(sources: Option<&str>) -> Town {
+        let content = Content::load(&root()).unwrap();
+        let map = shared::map::load_maps(&root(), &content.defs).ok().unwrap();
+        let scene = Scene::new(&content, &map);
+        let sources = match sources {
+            Some(code) => vec![ScriptSource {
+                name: "test.luau".into(),
+                code: code.into(),
+            }],
+            None => read_sources(&root()).unwrap(),
+        };
+        let host = ScriptHost::load(&sources, &content).unwrap();
+        let cfg = WorldConfig {
+            dev: true,
+            autosave_ticks: 0,
+            spawn: BY_MARA,
+            ..WorldConfig::default()
+        };
+        let mut w = TestWorld::with_scene(cfg, map.collision, scene.clone());
+        w.world.set_scripts(host);
+        Town { w, content, scene }
+    }
+
+    fn id(&self, key: &str) -> u32 {
+        self.content.ids.id(key).unwrap()
+    }
+
+    fn npc(&self, name: &str) -> u32 {
+        let at = self.scene.npcs.iter().position(|n| n.name == name);
+        at.unwrap() as u32 + 1
+    }
+
+    fn join(&mut self) -> ConnId {
+        let c = self.w.join();
+        self.w.step(1);
+        c
+    }
+
+    fn command(&mut self, c: ConnId, text: &str) {
+        self.w.send(c, ClientMessage::Say { text: text.into() });
+        self.w.step(1);
+    }
+
+    fn talk(&mut self, c: ConnId) -> Vec<Heard> {
+        let entity = self.npc("Mara");
+        self.send(
+            c,
+            ClientMessage::InteractNpc {
+                entity,
+                option: 0,
+                run: false,
+            },
+        )
+    }
+
+    fn send(&mut self, c: ConnId, msg: ClientMessage) -> Vec<Heard> {
+        self.w.send(c, msg);
+        heard(&self.w.step(2), c)
+    }
+
+    /// Continue past the line just heard.
+    fn on(&mut self, c: ConnId, last: &[Heard]) -> Vec<Heard> {
+        let seq = seq(last);
+        self.send(c, ClientMessage::DialogueContinue { seq })
+    }
+
+    fn pick(&mut self, c: ConnId, last: &[Heard], option: u8) -> Vec<Heard> {
+        let seq = seq(last);
+        self.send(c, ClientMessage::DialogueChoose { seq, option })
+    }
+
+    fn var(&self, c: ConnId, key: &str) -> i32 {
+        let id = self.id(key);
+        let vars = self.w.world.vars(self.w.world.player_for(c).unwrap());
+        vars.iter().find(|v| v.0 == id).map_or(0, |v| v.1)
+    }
+
+    fn carries(&self, c: ConnId) -> Vec<(u32, u32)> {
+        let items = self.w.world.inventory(self.w.world.player_for(c).unwrap());
+        items.iter().map(|s| (s.item, s.count)).collect()
+    }
+}
+
+fn heard(out: &[Outbound], c: ConnId) -> Vec<Heard> {
+    out.iter()
+        .filter(|o| o.conn == c)
+        .filter_map(|o| match &o.msg {
+            ServerMessage::DialogueSay { seq, text, .. } => Some(Heard::Say(*seq, text.clone())),
+            ServerMessage::DialogueOptions { seq, options, .. } => {
+                Some(Heard::Options(*seq, options.clone()))
+            }
+            ServerMessage::DialogueClosed => Some(Heard::Closed),
+            _ => None,
+        })
+        .collect()
+}
+
+fn seq(heard: &[Heard]) -> u16 {
+    match heard.last() {
+        Some(Heard::Say(seq, _) | Heard::Options(seq, _)) => *seq,
+        other => panic!("nothing to answer: {other:?}"),
+    }
+}
+
+#[track_caller]
+fn assert_line(heard: &[Heard], line: &str) {
+    match heard {
+        [Heard::Say(_, text)] => assert_eq!(text, line),
+        other => panic!("expected {line:?}, got {other:?}"),
+    }
+}
+
+#[track_caller]
+fn assert_options(heard: &[Heard], expected: &[&str]) {
+    match heard {
+        [Heard::Options(_, options)] => assert_eq!(options, expected),
+        other => panic!("expected {expected:?}, got {other:?}"),
+    }
+}
+
+const OPENING: [&str; 3] = ["Forty-one what?", "Need a hand?", "I'll leave you to it."];
+const QUESTION: &str = "Ostrik wants to hear forty-two. You're passing. What's the number?";
+
+#[test]
+fn the_errand_from_start_to_remembered_end() {
+    for (answer, reply, later) in [
+        (
+            0,
+            "Good. Somebody should.",
+            "Forty-one. Ostrik's stopped asking me.",
+        ),
+        (
+            1,
+            "Hm. Ostrik will sleep, at least.",
+            "Forty-one. Ostrik says forty-two. I let it stand.",
+        ),
+    ] {
+        let mut t = Town::new(None);
+        let c = t.join();
+        let h = t.talk(c);
+        assert_line(&h, "Forty-one. It was forty-one yesterday.");
+        let h = t.on(c, &h);
+        assert_options(&h, &OPENING);
+        let h = t.pick(c, &h, 0);
+        assert_line(&h, "Crates. Paid for. Not collected.");
+        let h = t.on(c, &h);
+        assert_options(&h, &OPENING);
+        let h = t.pick(c, &h, 1);
+        assert_line(&h, "Bottom one's sitting in a puddle. Find me a plank.");
+        assert_eq!(t.on(c, &h), [Heard::Closed]);
+        assert_eq!(t.var(c, "var.mara_errand"), 1);
+
+        let h = t.talk(c);
+        assert_line(&h, "A plank. Long, flat, not already under something.");
+        t.on(c, &h);
+        assert_eq!(t.carries(c), []);
+
+        t.command(c, "::item plank");
+        t.w.world.drain_saves();
+        let h = t.talk(c);
+        assert_line(&h, "There. Paid, against the cargo. Like the rest of us.");
+        assert_eq!(t.carries(c), [(t.id("item.scrip"), 10)]);
+        let saves = t.w.world.drain_saves();
+        let audit: Vec<(u32, i64, &str)> = saves
+            .iter()
+            .flat_map(|s| &s.audit)
+            .map(|a| (a.item, a.count, a.reason))
+            .collect();
+        let (plank, scrip) = (t.id("item.plank"), t.id("item.scrip"));
+        assert_eq!(audit, [(plank, -1, "script"), (scrip, 10, "script")]);
+        assert_eq!(
+            saves.last().unwrap().snapshot.vars,
+            [(t.id("var.mara_errand"), 2)]
+        );
+        let h = t.on(c, &h);
+        assert_line(&h, QUESTION);
+        let h = t.on(c, &h);
+        assert_options(&h, &["Forty-one.", "Forty-two."]);
+        let h = t.pick(c, &h, answer);
+        assert_line(&h, reply);
+        t.on(c, &h);
+        assert_eq!(t.var(c, "var.mara_errand"), 3);
+
+        // Logged out and back in, Mara still knows.
+        t.w.world.drain_saves();
+        t.w.leave(c);
+        t.w.step(1);
+        let saved = t.w.world.drain_saves().pop().unwrap().snapshot.vars;
+        let c = t.w.join_with_vars(&saved);
+        t.w.step(1);
+        assert_line(&t.talk(c), later);
+    }
+}
+
+#[test]
+fn walking_away_drops_the_conversation_and_the_question_comes_back() {
+    let mut t = Town::new(None);
+    let c = t.join();
+    t.command(c, "::var mara_errand 2");
+    let h = t.talk(c);
+    assert_line(&h, QUESTION);
+    let old = seq(&h);
+    let walk = ClientMessage::WalkTo {
+        x: 30,
+        y: 31,
+        run: false,
+    };
+    assert_eq!(t.send(c, walk), [Heard::Closed]);
+    assert_eq!(t.send(c, ClientMessage::DialogueContinue { seq: old }), []);
+    t.w.beats(4);
+    // Two tiles off now, so there is some walking before Mara answers.
+    let mut h = t.talk(c);
+    h.extend(heard(&t.w.beats(4), c));
+    assert_line(&h, QUESTION);
+}
+
+#[test]
+fn talking_again_mid_conversation_leaves_the_new_one_open() {
+    let mut t = Town::new(None);
+    let c = t.join();
+    t.talk(c);
+    let h = t.talk(c);
+    assert!(
+        matches!(h.as_slice(), [Heard::Closed, Heard::Say(..)]),
+        "{h:?}"
+    );
+}
+
+#[test]
+fn only_the_awaited_answer_moves_things_on() {
+    let mut t = Town::new(None);
+    let c = t.join();
+    let h = t.talk(c);
+    let line = seq(&h);
+    let wrong = line.wrapping_add(1);
+    assert_eq!(
+        t.send(c, ClientMessage::DialogueContinue { seq: wrong }),
+        []
+    );
+    let choose = |seq, option| ClientMessage::DialogueChoose { seq, option };
+    assert_eq!(t.send(c, choose(line, 0)), [], "a line is not a choice");
+    // Space held down: the same continue twice advances once.
+    t.w.send(c, ClientMessage::DialogueContinue { seq: line });
+    let h = t.send(c, ClientMessage::DialogueContinue { seq: line });
+    assert_options(&h, &OPENING);
+    assert_eq!(t.send(c, ClientMessage::DialogueContinue { seq: line }), []);
+    let choices = seq(&h);
+    assert_eq!(
+        t.send(c, ClientMessage::DialogueContinue { seq: choices }),
+        []
+    );
+    assert_eq!(t.send(c, choose(choices, 3)), [], "there are three");
+    // The first choice stands.
+    t.w.send(c, choose(choices, 2));
+    assert_line(&t.send(c, choose(choices, 1)), "Most do.");
+}
+
+#[test]
+fn closing_it_ends_it() {
+    let mut t = Town::new(None);
+    let c = t.join();
+    let h = t.talk(c);
+    assert_eq!(t.send(c, ClientMessage::DialogueClose), []);
+    assert_eq!(t.on(c, &h), []);
+}
+
+#[test]
+fn each_player_has_their_own_conversation() {
+    let mut t = Town::new(None);
+    let a = t.join();
+    let b = t.join();
+    let first = t.talk(a);
+    let other = t.talk(b);
+    assert_ne!(seq(&first), seq(&other));
+    assert_eq!(
+        t.send(b, ClientMessage::DialogueContinue { seq: seq(&first) }),
+        []
+    );
+    assert_options(&t.on(a, &first), &OPENING);
+    assert_options(&t.on(b, &other), &OPENING);
+    t.w.leave(a);
+    t.w.step(1);
+    assert!(t.w.world.talks.len() == 1);
+}
+
+#[test]
+fn a_failing_script_closes_the_window_and_can_be_started_again() {
+    let mut t = Town::new(Some(
+        "on_npc('npc.dockhand_mara', 'Talk to', function() say('one') error('broke') end)",
+    ));
+    let c = t.join();
+    for _ in 0..2 {
+        let h = t.talk(c);
+        assert_line(&h, "one");
+        assert_eq!(t.on(c, &h), [Heard::Closed]);
+    }
+}
+
+#[test]
+fn a_script_that_never_stops_asking_is_ended() {
+    let mut t = Town::new(Some(
+        "on_npc('npc.dockhand_mara', 'Talk to', function() while true do has('item.plank') end end)",
+    ));
+    let c = t.join();
+    assert_eq!(t.talk(c), [Heard::Closed]);
+}
+
+#[test]
+fn an_exchange_happens_whole_or_not_at_all() {
+    let mut t = Town::new(Some(
+        r#"on_npc('npc.dockhand_mara', 'Talk to', function()
+            local short = exchange{ take = { ['item.plank'] = 2 }, give = { ['item.scrip'] = 1 } }
+            local full = exchange{ give = { ['item.hard_hat'] = 1 } }
+            say(tostring(short) .. " " .. tostring(full))
+        end)"#,
+    ));
+    let c = t.join();
+    t.command(c, "::item plank");
+    t.command(c, "::item rag 28");
+    let before = t.carries(c);
+    assert_eq!(before.len(), 28);
+    t.w.world.drain_saves();
+    assert_line(&t.talk(c), "false false");
+    assert_eq!(t.carries(c), before);
+    assert!(t.w.world.drain_saves().is_empty());
+}
+
+#[test]
+fn using_an_item_on_a_scripted_person_does_nothing_special() {
+    let mut t = Town::new(None);
+    let c = t.join();
+    t.command(c, "::item rag");
+    let on = UseTarget::Npc(t.npc("Mara"));
+    t.w.send(
+        c,
+        ClientMessage::UseItem {
+            slot: 0,
+            on,
+            run: false,
+        },
+    );
+    let out = t.w.step(2);
+    assert_eq!(heard(&out, c), []);
+    assert!(out.iter().any(|o| matches!(&o.msg,
+        ServerMessage::GameMessage { text, .. } if text == "Nothing interesting happens.")));
+}
+
+#[test]
+fn someone_being_talked_to_stays_put() {
+    let mut t = Town::new(Some(
+        "on_npc('npc.hauler', 'Talk to', function() say('Later.') end)",
+    ));
+    let hauler = t.npc("Hauler");
+    let from = t.scene.npcs[hauler as usize - 1].pos;
+    let c = t.w.join_as("Near", TileCoord::new(from.x, from.y - 1, 0));
+    t.w.step(1);
+    t.w.send(
+        c,
+        ClientMessage::InteractNpc {
+            entity: hauler,
+            option: 0,
+            run: false,
+        },
+    );
+    assert_line(&heard(&t.w.beats(10), c), "Later.");
+    let at = t.w.world.npcs[&hauler].pos;
+    t.w.beats(60);
+    assert_eq!(t.w.world.npcs[&hauler].pos, at);
+}
+
+#[test]
+fn the_same_conversation_leaves_the_same_world() {
+    let run = || {
+        let mut t = Town::new(None);
+        let c = t.join();
+        let h = t.talk(c);
+        let mid = t.w.digest();
+        let h = t.on(c, &h);
+        t.pick(c, &h, 1);
+        (mid, t.w.digest())
+    };
+    let (mid, end) = run();
+    assert_eq!((mid, end), run());
+    assert_ne!(mid, end);
+}

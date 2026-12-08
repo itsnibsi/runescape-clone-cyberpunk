@@ -78,6 +78,20 @@ pub enum ClientEvent {
     Shop(Vec<SlotItem>),
     /// The server closed the shop.
     ShopClosed,
+    /// An NPC says something; `seq` is what to answer with.
+    DialogueSay {
+        speaker: u32,
+        seq: u16,
+        text: String,
+    },
+    /// Choices to pick from.
+    DialogueOptions {
+        speaker: u32,
+        seq: u16,
+        options: Vec<String>,
+    },
+    /// The server ended the conversation.
+    DialogueClosed,
     /// Ground items that appeared or changed, and those gone.
     Ground {
         added: Vec<GroundItem>,
@@ -397,6 +411,21 @@ impl Session {
         self.send(&ClientMessage::ShopClose);
     }
 
+    /// Read on past a dialogue line.
+    pub fn dialogue_continue(&mut self, seq: u16) {
+        self.send(&ClientMessage::DialogueContinue { seq });
+    }
+
+    /// Pick one of the choices in a conversation.
+    pub fn dialogue_choose(&mut self, seq: u16, option: u8) {
+        self.send(&ClientMessage::DialogueChoose { seq, option });
+    }
+
+    /// Say that the conversation has been closed.
+    pub fn dialogue_close(&mut self) {
+        self.send(&ClientMessage::DialogueClose);
+    }
+
     /// Drop what is in a slot.
     pub fn drop_item(&mut self, slot: u8) {
         self.send(&ClientMessage::DropItem { slot });
@@ -512,6 +541,19 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         }
         ServerMessage::Shop { items } => vec![ClientEvent::Shop(items)],
         ServerMessage::ShopClosed => vec![ClientEvent::ShopClosed],
+        ServerMessage::DialogueSay { speaker, seq, text } => {
+            vec![ClientEvent::DialogueSay { speaker, seq, text }]
+        }
+        ServerMessage::DialogueOptions {
+            speaker,
+            seq,
+            options,
+        } => vec![ClientEvent::DialogueOptions {
+            speaker,
+            seq,
+            options,
+        }],
+        ServerMessage::DialogueClosed => vec![ClientEvent::DialogueClosed],
         ServerMessage::GroundItems { added, removed } => {
             vec![ClientEvent::Ground { added, removed }]
         }

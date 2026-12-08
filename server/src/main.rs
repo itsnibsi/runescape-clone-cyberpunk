@@ -1,5 +1,6 @@
 use server::cli::{USAGE, parse_args};
 use server::net::{ServerConfig, start_server};
+use server::script::{ScriptHost, read_sources};
 use server::world::WorldConfig;
 use server::world::scene::Scene;
 use shared::content::{Content, ContentError, Kind};
@@ -15,6 +16,20 @@ fn unusable(content: &Path, problems: &[ContentError]) -> ! {
     }
     tracing::error!(content = %content.display(), "content is not usable; run content-check");
     std::process::exit(1);
+}
+
+/// The server will not start on scripts that do not load, as with broken content.
+fn load_scripts(dir: &Path, content: &Content) -> ScriptHost {
+    let loaded = read_sources(dir)
+        .map_err(|e| vec![format!("cannot read scripts: {e}")])
+        .and_then(|sources| ScriptHost::load(&sources, content));
+    loaded.unwrap_or_else(|errors| {
+        for error in &errors {
+            tracing::error!("{error}");
+        }
+        tracing::error!("scripts are not usable");
+        std::process::exit(1);
+    })
 }
 
 #[tokio::main]
@@ -59,7 +74,9 @@ async fn main() {
     }
     tracing::info!(db = %cli.db.display(), "using database");
     let scene = Scene::new(&content, &map);
+    let scripts = load_scripts(&cli.content, &content);
     let cfg = ServerConfig {
+        scripts: Some(scripts),
         scene,
         port: cli.port,
         db_path: cli.db.clone(),

@@ -7,6 +7,7 @@
 use crate::online::OnlineSet;
 use crate::persist::snapshot::CharacterSnapshot;
 use crate::persist::{PersistConfig, PersistError, PersistHandle, Persistence, SqliteStore};
+use crate::script::ScriptHost;
 use crate::tick::{NetEvent, TickBudget, TickHandle, TickRunner};
 use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::scene::Scene;
@@ -68,6 +69,8 @@ pub struct ServerConfig {
     pub fingerprint: u64,
     /// NPCs and usable objects on those maps.
     pub scene: Scene,
+    /// Loaded server scripts.
+    pub scripts: Option<ScriptHost>,
 }
 
 impl Default for ServerConfig {
@@ -83,6 +86,7 @@ impl Default for ServerConfig {
             persist: PersistConfig::default(),
             fingerprint: 0,
             scene: Scene::default(),
+            scripts: None,
         }
     }
 }
@@ -141,7 +145,10 @@ pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Res
         online: OnlineSet::default(),
         spawn: cfg.world.spawn,
     };
-    let world = World::with_scene(cfg.world, collision, cfg.scene);
+    let mut world = World::with_scene(cfg.world, collision, cfg.scene);
+    if let Some(scripts) = cfg.scripts {
+        world.set_scripts(scripts);
+    }
     let handle = TickRunner::spawn(
         world,
         events_rx,

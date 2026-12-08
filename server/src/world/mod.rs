@@ -10,6 +10,9 @@ mod chat;
 #[cfg(test)]
 mod chat_tests;
 pub mod demo;
+mod dialogue;
+#[cfg(test)]
+mod dialogue_tests;
 #[cfg(test)]
 mod energy_tests;
 mod equipment;
@@ -37,6 +40,7 @@ mod vars_tests;
 use crate::persist::AuditEntry;
 use crate::persist::SaveRequest;
 use crate::persist::snapshot::CharacterSnapshot;
+use crate::script::ScriptHost;
 use interaction::{Order, Target};
 use interest::{Change, visibility_change};
 use npc::{Npc, Rng};
@@ -130,6 +134,13 @@ pub struct World {
     currency: u32,
     /// By content id.
     var_info: BTreeMap<u32, scene::VarInfo>,
+    scripts: Option<ScriptHost>,
+    /// Conversations under way.
+    talks: BTreeMap<PlayerId, dialogue::Talk>,
+    /// Whose conversation ended this tick without their asking.
+    talks_closed: Vec<PlayerId>,
+    /// Numbers the next dialogue line, so an old answer cannot fit a new one.
+    next_line: u16,
 }
 
 impl World {
@@ -182,6 +193,10 @@ impl World {
             shops,
             currency: scene.currency,
             var_info: scene.vars,
+            scripts: None,
+            talks: BTreeMap::new(),
+            talks_closed: Vec::new(),
+            next_line: 0,
         };
         for index in 0..world.spawns.len() {
             world.lay_spawn(index);
@@ -200,7 +215,10 @@ impl World {
             player.busy = player.busy.saturating_sub(1);
         }
         self.stage_input(inputs, &mut out);
+        // Before anything can open a new conversation, or its window would be closed again.
+        self.close_talks(&mut out);
         self.stage_actions(&mut out);
+        self.stage_dialogue(&mut out);
         let mut moves = self.stage_movement();
         moves.extend(self.stage_npcs());
         self.stage_items();
@@ -230,6 +248,7 @@ impl World {
                             self.saves.push(save_of(&player));
                         }
                         orders.remove(&id);
+                        self.talks.remove(&id);
                     }
                 }
                 WorldInput::Intent(conn, msg) => {
@@ -280,6 +299,13 @@ impl World {
                             | ClientMessage::ShopClose
                     ) {
                         self.shop_intent(id, &msg, out);
+                    } else if matches!(
+                        msg,
+                        ClientMessage::DialogueContinue { .. }
+                            | ClientMessage::DialogueChoose { .. }
+                            | ClientMessage::DialogueClose
+                    ) {
+                        self.dialogue_intent(id, &msg);
                     } else if let ClientMessage::UseItem {
                         slot,
                         on: UseTarget::Slot(other),
@@ -645,6 +671,14 @@ impl World {
     pub fn digest(&self) -> u64 {
         let mut h = Fnv::new();
         h.u64(self.tick);
+        h.u64(u64::from(self.next_line));
+        h.u64(self.talks.len() as u64);
+        for (id, talk) in &self.talks {
+            h.u64(u64::from(id.0));
+            for v in talk.digest() {
+                h.u64(v);
+            }
+        }
         h.u64(self.next_player as u64);
         h.u64(self.rng.0);
         for n in self.npcs.values() {

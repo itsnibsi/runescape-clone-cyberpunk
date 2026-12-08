@@ -392,6 +392,38 @@ impl GameConnection {
         }
     }
 
+    /// Read on past the dialogue line numbered `seq`.
+    #[func]
+    fn dialogue_continue(&mut self, seq: i64) {
+        let Ok(seq) = u16::try_from(seq) else {
+            godot_warn!("GameConnection.dialogue_continue: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.dialogue_continue(seq);
+        }
+    }
+
+    /// Pick option `option`, from 0, of the choices numbered `seq`.
+    #[func]
+    fn dialogue_choose(&mut self, seq: i64, option: i64) {
+        let (Ok(seq), Ok(option)) = (u16::try_from(seq), u8::try_from(option)) else {
+            godot_warn!("GameConnection.dialogue_choose: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.dialogue_choose(seq, option);
+        }
+    }
+
+    /// Say that the conversation has been closed.
+    #[func]
+    fn dialogue_close(&mut self) {
+        if let Some(session) = self.ready() {
+            session.dialogue_close();
+        }
+    }
+
     /// Drop what is in a slot.
     #[func]
     fn drop_item(&mut self, slot: i64) {
@@ -500,6 +532,7 @@ impl GameConnection {
     /// `appearance` (`id`, `items`: the item ids that show on that player),
     /// `bank_opened` and `bank` (`items`, as `inventory`) and `bank_closed`,
     /// `shop_opened` (`shop`, `items`), `shop` (`items`) and `shop_closed`,
+    /// `dialogue_say` (`speaker`, `seq`, `text`), `dialogue_options` (`speaker`, `seq`, `options`) and `dialogue_closed`,
     /// `ground` (`added`: `id`, `x`, `y`, `item`, `count`; `removed`: ids),
     /// `run_energy` (`percent`), `layout` (`text`, our saved interface layout) and `disconnected` (`reason`). An `entered` entity has `kind` "player" (with `name`)
     /// or "npc" (with `npc`, its content id).
@@ -592,6 +625,31 @@ impl GameConnection {
                 }
                 ClientEvent::ShopClosed => {
                     out.push(&vdict! { "type" => "shop_closed" });
+                }
+                ClientEvent::DialogueSay { speaker, seq, text } => {
+                    out.push(&vdict! {
+                        "type" => "dialogue_say",
+                        "speaker" => i64::from(speaker),
+                        "seq" => i64::from(seq),
+                        "text" => text.as_str(),
+                    });
+                }
+                ClientEvent::DialogueOptions {
+                    speaker,
+                    seq,
+                    options,
+                } => {
+                    let options: PackedStringArray =
+                        options.iter().map(|o| GString::from(o.as_str())).collect();
+                    out.push(&vdict! {
+                        "type" => "dialogue_options",
+                        "speaker" => i64::from(speaker),
+                        "seq" => i64::from(seq),
+                        "options" => &options,
+                    });
+                }
+                ClientEvent::DialogueClosed => {
+                    out.push(&vdict! { "type" => "dialogue_closed" });
                 }
                 ClientEvent::Appearance { entity, worn } => {
                     let items: PackedInt64Array = worn.into_iter().map(i64::from).collect();

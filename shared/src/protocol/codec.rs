@@ -525,6 +525,46 @@ mod tests {
         }
     }
 
+    /// Protocol 16 appends conversations: client 25 to 27, server 22 to 24.
+    #[test]
+    fn golden_bytes_dialogue() {
+        for (msg, bytes) in [
+            (ClientMessage::DialogueContinue { seq: 3 }, vec![25, 3]),
+            (
+                ClientMessage::DialogueChoose {
+                    seq: 300,
+                    option: 4,
+                },
+                vec![26, 172, 2, 4],
+            ),
+            (ClientMessage::DialogueClose, vec![27]),
+        ] {
+            assert_eq!(encode(&msg).unwrap(), bytes);
+            assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), msg);
+        }
+        for (msg, bytes) in [
+            (
+                ServerMessage::DialogueSay {
+                    speaker: 1,
+                    seq: 2,
+                    text: "a".into(),
+                },
+                vec![22, 1, 2, 1, b'a'],
+            ),
+            (
+                ServerMessage::DialogueOptions {
+                    speaker: 1,
+                    seq: 2,
+                    options: vec!["b".into()],
+                },
+                vec![23, 1, 2, 1, 1, b'b'],
+            ),
+            (ServerMessage::DialogueClosed, vec![24]),
+        ] {
+            assert_eq!(encode(&msg).unwrap(), bytes);
+        }
+    }
+
     #[test]
     fn sync_with_no_moves_round_trips() {
         let m = ServerMessage::Sync {

@@ -1,0 +1,300 @@
+//! Conversations: running a script handler for a player and carrying out what it asks.
+
+use super::items::tell;
+use super::npc::LINGER_BEATS;
+use super::player::{Player, PlayerId};
+use super::{Outbound, World, save_of};
+use crate::persist::AuditEntry;
+use crate::script::{Answer, Request, Script, ScriptHost, Step};
+use shared::constants::TICKS_PER_BEAT;
+use shared::inventory::Container;
+use shared::protocol::{ClientMessage, ServerMessage};
+
+/// Requests a script may make before it must wait for the player. Each resume has a fresh budget, so without this a
+/// script could keep the tick for ever by asking.
+const MAX_REQUESTS: usize = 100;
+
+/// What the player has been shown and must answer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Waiting {
+    Line,
+    /// This many choices.
+    Choice(usize),
+}
+
+#[derive(Debug)]
+pub(super) struct Talk {
+    /// Entity id.
+    npc: u32,
+    script: Script,
+    seq: u16,
+    waiting: Waiting,
+    /// Arrived this tick; the script reads it in stage 2.
+    answer: Option<Answer>,
+}
+
+impl Talk {
+    pub(super) fn digest(&self) -> [u64; 3] {
+        let waiting = match self.waiting {
+            Waiting::Line => 0,
+            Waiting::Choice(n) => n as u64,
+        };
+        [u64::from(self.npc), u64::from(self.seq), waiting]
+    }
+}
+
+impl World {
+    /// Replace the scripts. Conversations under way belong to the old ones and end.
+    pub fn set_scripts(&mut self, scripts: ScriptHost) {
+        let talking: Vec<PlayerId> = self.talks.keys().copied().collect();
+        for id in talking {
+            self.end_talk(id);
+        }
+        self.scripts = Some(scripts);
+    }
+
+    /// Whether a script answers this option of the NPC with entity id `npc`.
+    pub(super) fn scripted(&self, npc: u32, option: &str) -> bool {
+        let kind = self.npcs.get(&npc).map(|n| n.scene.npc);
+        kind.zip(self.scripts.as_ref())
+            .is_some_and(|(kind, scripts)| scripts.handles(kind, option))
+    }
+
+    pub(super) fn start_talk(
+        &mut self,
+        id: PlayerId,
+        npc: u32,
+        option: &str,
+        out: &mut Vec<Outbound>,
+    ) {
+        let (Some(player), Some(them), Some(scripts)) = (
+            self.players.get(&id),
+            self.npcs.get(&npc),
+            self.scripts.as_ref(),
+        ) else {
+            return;
+        };
+        let Some(script) = scripts.start(them.scene.npc, option, &player.name) else {
+            return;
+        };
+        let talk = Talk {
+            npc,
+            script,
+            seq: 0,
+            waiting: Waiting::Line,
+            answer: None,
+        };
+        self.run_talk(id, talk, Answer::Go, out);
+    }
+
+    /// End a conversation the player did not close themselves.
+    pub(super) fn end_talk(&mut self, id: PlayerId) {
+        if self.talks.remove(&id).is_some() {
+            self.talks_closed.push(id);
+        }
+    }
+
+    pub(super) fn close_talks(&mut self, out: &mut Vec<Outbound>) {
+        for id in std::mem::take(&mut self.talks_closed) {
+            if let Some(player) = self.players.get(&id) {
+                out.push(closed(player));
+            }
+        }
+    }
+
+    /// Stage 1. Only the first answer that fits what was shown counts.
+    pub(super) fn dialogue_intent(&mut self, id: PlayerId, msg: &ClientMessage) {
+        if *msg == ClientMessage::DialogueClose {
+            self.talks.remove(&id);
+            return;
+        }
+        let Some(talk) = self.talks.get_mut(&id) else {
+            return;
+        };
+        let answer = match (msg, talk.waiting) {
+            (&ClientMessage::DialogueContinue { seq }, Waiting::Line) if seq == talk.seq => {
+                Answer::Go
+            }
+            (&ClientMessage::DialogueChoose { seq, option }, Waiting::Choice(n))
+                if seq == talk.seq && usize::from(option) < n =>
+            {
+                Answer::Choice(option)
+            }
+            _ => return,
+        };
+        talk.answer.get_or_insert(answer);
+    }
+
+    /// Stage 2, in player-id order: whoever is being talked to stays, and answered scripts go on.
+    pub(super) fn stage_dialogue(&mut self, out: &mut Vec<Outbound>) {
+        for talk in self.talks.values() {
+            if let Some(npc) = self.npcs.get_mut(&talk.npc) {
+                npc.linger = LINGER_BEATS * TICKS_PER_BEAT;
+            }
+        }
+        let answered: Vec<PlayerId> = self
+            .talks
+            .iter()
+            .filter(|(_, talk)| talk.answer.is_some())
+            .map(|(&id, _)| id)
+            .collect();
+        for id in answered {
+            if let Some(mut talk) = self.talks.remove(&id)
+                && let Some(answer) = talk.answer.take()
+            {
+                self.run_talk(id, talk, answer, out);
+            }
+        }
+    }
+
+    /// Run a script until it shows the player something, keeping it, or ends.
+    fn run_talk(
+        &mut self,
+        id: PlayerId,
+        mut talk: Talk,
+        mut answer: Answer,
+        out: &mut Vec<Outbound>,
+    ) {
+        if let Some(npc) = self.npcs.get_mut(&talk.npc) {
+            npc.linger = LINGER_BEATS * TICKS_PER_BEAT;
+        }
+        let mut failure = Some("asked for too much without waiting".to_string());
+        for _ in 0..MAX_REQUESTS {
+            let Some(scripts) = self.scripts.as_ref() else {
+                return;
+            };
+            let request = match scripts.resume(&mut talk.script, answer) {
+                Step::Ask(request) => request,
+                Step::Finished => {
+                    failure = None;
+                    break;
+                }
+                Step::Failed(why) => {
+                    failure = Some(why);
+                    break;
+                }
+            };
+            answer = match request {
+                Request::Say(text) => {
+                    return self.show(id, talk, Waiting::Line, out, |speaker, seq| {
+                        ServerMessage::DialogueSay { speaker, seq, text }
+                    });
+                }
+                Request::Options(options) => {
+                    let waiting = Waiting::Choice(options.len());
+                    return self.show(id, talk, waiting, out, |speaker, seq| {
+                        ServerMessage::DialogueOptions {
+                            speaker,
+                            seq,
+                            options,
+                        }
+                    });
+                }
+                Request::Message(text) => {
+                    if let Some(player) = self.players.get(&id) {
+                        tell(player, text, out);
+                    }
+                    Answer::Go
+                }
+                Request::Has { item, count } => Answer::Yes(
+                    self.players
+                        .get(&id)
+                        .is_some_and(|p| held(&p.inventory, item) >= u64::from(count)),
+                ),
+                Request::Exchange { take, give } => Answer::Yes(self.exchange(id, &take, &give)),
+                Request::Var { var, default } => Answer::Number(self.var(id, var, default)),
+                Request::SetVar {
+                    var,
+                    value,
+                    default,
+                } => {
+                    self.set_var(id, var, value, default);
+                    Answer::Go
+                }
+            };
+        }
+        if let Some(why) = failure {
+            tracing::error!(npc = talk.npc, "script ended: {why}");
+        }
+        if let Some(player) = self.players.get(&id) {
+            out.push(closed(player));
+        }
+    }
+
+    fn show(
+        &mut self,
+        id: PlayerId,
+        mut talk: Talk,
+        waiting: Waiting,
+        out: &mut Vec<Outbound>,
+        message: impl FnOnce(u32, u16) -> ServerMessage,
+    ) {
+        let Some(player) = self.players.get(&id) else {
+            return;
+        };
+        self.next_line = self.next_line.wrapping_add(1);
+        talk.seq = self.next_line;
+        talk.waiting = waiting;
+        out.push(Outbound {
+            conn: player.conn,
+            msg: message(talk.npc, talk.seq),
+        });
+        self.talks.insert(id, talk);
+    }
+
+    /// Take and give for a script: all of it, saved at once, or nothing.
+    fn exchange(&mut self, id: PlayerId, take: &[(u32, u32)], give: &[(u32, u32)]) -> bool {
+        let Some(player) = self.players.get_mut(&id) else {
+            return false;
+        };
+        let mut inventory = player.inventory.clone();
+        for &(item, count) in take {
+            if held(&inventory, item) < u64::from(count) {
+                return false;
+            }
+            let mut left = count;
+            for slot in inventory.items() {
+                if slot.item == item && left > 0 {
+                    left -= inventory.remove(usize::from(slot.slot), left);
+                }
+            }
+        }
+        for &(item, count) in give {
+            let stackable = self.item_info.get(&item).is_some_and(|i| i.stackable);
+            if !inventory.add(item, count, stackable) {
+                return false;
+            }
+        }
+        if take.is_empty() && give.is_empty() {
+            return true;
+        }
+        player.inventory = inventory;
+        player.inventory_dirty = true;
+        let mut save = save_of(player);
+        let taken = take.iter().map(|&(item, n)| (item, -i64::from(n)));
+        let given = give.iter().map(|&(item, n)| (item, i64::from(n)));
+        save.audit
+            .extend(taken.chain(given).map(|(item, count)| AuditEntry {
+                tick: self.tick,
+                character_id: Some(player.character_id),
+                item,
+                count,
+                reason: "script",
+            }));
+        self.saves.push(save);
+        true
+    }
+}
+
+fn held(inventory: &Container, item: u32) -> u64 {
+    let slots = inventory.items();
+    let of_it = slots.iter().filter(|s| s.item == item);
+    of_it.map(|s| u64::from(s.count)).sum()
+}
+
+fn closed(player: &Player) -> Outbound {
+    Outbound {
+        conn: player.conn,
+        msg: ServerMessage::DialogueClosed,
+    }
+}

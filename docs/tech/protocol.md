@@ -28,6 +28,12 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 16 (conversations)
+Client adds `DialogueContinue { seq }` (index 25), `DialogueChoose { seq, option }` (`option` from 0) and
+`DialogueClose` (27). Server adds `DialogueSay { speaker, seq, text }` (22), `DialogueOptions { speaker, seq, options }`
+and `DialogueClosed` (24). `seq` numbers what was shown; an answer carrying another number is ignored. `speaker` is the
+NPC's entity id. Walking or acting ends a conversation and the server says so.
+
 ### Protocol 15 (dev view)
 Server adds `DevStats { tick_avg_us, tick_max_us }` (index 21): how long the last 10 ticks took, once a second, sent by
 the tick runner and only on a server started with `--dev`. The client also sends the existing `Ping` once a second while

@@ -51,7 +51,7 @@ Code: `server/src/world/interaction.rs`, `scene.rs`; reach rule in `shared::reac
 - The path goes to the closest in-reach tile. The action fires once you are in reach with no step still under way:
   as the last step ends, or on the next tick if you are already there. With no way there, you walk as near as you can and are told "I can't reach that."
 - A new walk or action replaces the pending one.
-- Replies are placeholders in `interaction.rs` until Luau dialogue (step 11) and skills (step 12).
+- A script can take over an NPC's option (`docs/design/scripting.md`); Mara's Talk to does. Other replies are placeholders in `interaction.rs`.
 - Wall pieces cannot have options yet; `content-check` refuses them until doors exist.
 
 ## People about town

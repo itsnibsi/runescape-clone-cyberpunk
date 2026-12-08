@@ -16,7 +16,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 15;
+pub const PROTOCOL_VERSION: u16 = 16;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -141,6 +141,17 @@ pub enum ClientMessage {
     },
     /// The client has closed the shop.
     ShopClose,
+    /// Intent: read on past the line numbered `seq`.
+    DialogueContinue {
+        seq: u16,
+    },
+    /// Intent: pick option `option`, from 0, of the choices numbered `seq`.
+    DialogueChoose {
+        seq: u16,
+        option: u8,
+    },
+    /// The client has closed the conversation.
+    DialogueClose,
 }
 
 /// What an item is used on.
@@ -257,6 +268,20 @@ pub enum ServerMessage {
         tick_avg_us: u32,
         tick_max_us: u32,
     },
+    /// The NPC `speaker` says something. `seq` numbers it, for `DialogueContinue`.
+    DialogueSay {
+        speaker: u32,
+        seq: u16,
+        text: String,
+    },
+    /// Choices in a conversation with `speaker`.
+    DialogueOptions {
+        speaker: u32,
+        seq: u16,
+        options: Vec<String>,
+    },
+    /// The conversation is over.
+    DialogueClosed,
 }
 
 /// Outcome of a `Login`.

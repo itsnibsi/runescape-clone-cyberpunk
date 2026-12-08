@@ -3,11 +3,6 @@ name = "Mara"
 examine = "Counting something, and not pleased with the total."
 options = ["Talk to"]
 model = "characters/worker.tscn"
-says = [
-  "Forty-one. It was forty-one yesterday.",
-  "Paid for. Not collected.",
-  "That can't be right. Again.",
-]
 
 [npc.stationmaster_ostrik]
 name = "Ostrik"
