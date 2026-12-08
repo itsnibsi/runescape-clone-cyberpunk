@@ -51,6 +51,8 @@
   hangs rigid pieces on bones).
 - Real cursor pictures, changing with what a click would do (CLAUDE.md pillar 5); the code-drawn badges were removed.
 - Bank: tabs (left out of the first version on the user's call), search, placeholders, noted items, gear presets.
+- A maximum length for content names (items, NPCs, objects), checked by `content-check`, so that no label or tooltip
+  runs on for a mile (raised by the user). The number is not decided.
 
 ## Client scripting to come
 The user wants it eventually: interface behaviour in Luau, with an API like the server's and the same typed tooling.
