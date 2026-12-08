@@ -106,11 +106,10 @@ func _frame(tabs: Array, corner: int, x: float, y: float, w: float, h: float) ->
 	return {"tabs": tabs, "active": tabs[0], "corner": corner, "x": x, "y": y, "w": w, "h": h}
 
 func _defaults() -> Dictionary:
-	return {"v": 1, "hidden": [], "frames": [
+	return {"v": 1, "frames": [
 		_frame(["minimap"], 1, 12, 12, 220, 220),
 		_frame(["messages"], 2, 12, 12, 460, 170),
-		_frame(["inventory", "skills"], 3, 12, 60, 200, 300),
-		_frame(["strip"], 3, 12, 12, 200, 40),
+		_frame(["inventory", "skills"], 3, 12, 12, 200, 300),
 	]}
 
 ## The frame holding `id`.
@@ -130,7 +129,7 @@ func _all_ids(layout: Dictionary) -> Array:
 
 func _model() -> Variant:
 	var Layout: Script = load("res://scripts/ui/layout.gd")
-	var every := ["inventory", "messages", "minimap", "skills", "strip"]
+	var every := ["inventory", "messages", "minimap", "skills"]
 
 	# Anchoring: a window keeps its distance from the nearest screen corner.
 	var rect := Rect2(1068, 12, 200, 100)
@@ -164,11 +163,17 @@ func _model() -> Variant:
 		var moved: Rect2 = Layout.snap_move(near[0], [other], SCREEN)
 		if moved != Rect2(near[1], near[0].size):
 			return "moving %s snapped to %s, expected %s" % [near[0], moved, near[1]]
-	var sized: Rect2 = Layout.snap_resize(Rect2(100, 100, 391, 191), [other], SCREEN)
+	var sized: Rect2 = Layout.snap_resize(Rect2(100, 100, 391, 191), [other], SCREEN, Vector2i(1, 1))
 	if sized != Rect2(100, 100, 400, 200):
 		return "resizing snapped to %s" % [sized]
-	if Layout.snap_resize(Rect2(100, 100, 380, 170), [other], SCREEN) != Rect2(100, 100, 380, 170):
+	if Layout.snap_resize(Rect2(100, 100, 380, 170), [other], SCREEN, Vector2i(1, 1)) != Rect2(100, 100, 380, 170):
 		return "resizing snapped from 20 px away"
+	# From the left or top it is that side that snaps, and the far one stays.
+	var pulled: Rect2 = Layout.snap_resize(Rect2(706, 8, 194, 292), [other], SCREEN, Vector2i(-1, -1))
+	if pulled != Rect2(700, 0, 200, 300):
+		return "resizing from the top left snapped to %s" % [pulled]
+	if Layout.snap_resize(Rect2(706, 100, 194, 100), [other], SCREEN, Vector2i(1, 0)) != Rect2(706, 100, 194, 100):
+		return "a side that was not being dragged snapped"
 
 	# Reading what was saved: nothing broken may lose a window.
 	var defaults := _defaults()
@@ -178,12 +183,16 @@ func _model() -> Variant:
 			return "'%s' read as %s" % [junk, read]
 	var mine := _defaults()
 	_of(mine, "messages").x = 77.0
-	mine.hidden = ["skills"]
 	var text: String = Layout.serialize(mine)
 	var back: Dictionary = Layout.parse(text, defaults)
-	if _of(back, "messages").x != 77 or back.hidden != ["skills"] or _of(back, "inventory").tabs != ["inventory", "skills"]:
+	if _of(back, "messages").x != 77 or _of(back, "inventory").tabs != ["inventory", "skills"]:
 		return "'%s' read back as %s" % [text, back]
-	var odd: Dictionary = Layout.parse(JSON.stringify({"v": 1, "hidden": ["strip", "ghost", "messages", 4], "frames": [
+	# Layouts saved while windows could be hidden, with the icon strip: everything is shown, the strip is gone.
+	var old: Dictionary = Layout.parse(JSON.stringify({"v": 1, "hidden": ["messages", "skills"], "frames": [
+		_frame(["messages"], 0, 5, 5, 300, 100), _frame(["strip"], 3, 0, 0, 200, 40)]}), defaults)
+	if old.has("hidden") or _all_ids(old) != every or _of(old, "messages").x != 5:
+		return "an old layout read as %s" % [old]
+	var odd: Dictionary = Layout.parse(JSON.stringify({"v": 1, "frames": [
 		{"tabs": ["ghost", "messages", "messages"], "active": "ghost", "corner": 9, "x": "left", "y": -50, "w": 1, "h": null},
 		{"tabs": ["ghost"], "corner": 0, "x": 0, "y": 0, "w": 100, "h": 100},
 		{"tabs": ["inventory", "minimap"], "active": "minimap", "corner": 0, "x": 1, "y": 2, "w": 300, "h": 300},
@@ -196,8 +205,6 @@ func _model() -> Variant:
 		return "damaged frame read as %s" % [repaired]
 	if repaired.x != 12 or repaired.y != 0 or repaired.w != 120 or repaired.h != 170:
 		return "damaged numbers read as %s" % [repaired]
-	if odd.hidden != ["messages"]:
-		return "hidden read as %s" % [odd.hidden]
 	if _of(odd, "inventory").tabs.has("minimap") or _of(odd, "minimap").tabs != ["minimap"]:
 		return "the minimap stayed in a tab group: %s" % [odd.frames]
 	# A window the text does not know joins a window it usually shares tabs with, wherever that now is.
@@ -217,7 +224,7 @@ func _model() -> Variant:
 		return "pulled out to %s" % [Layout.place(_of(tabs, "messages"), SCREEN, small)]
 	if not _of(tabs, "inventory").tabs.has(_of(tabs, "inventory").active):
 		return "the group's front tab is gone"
-	for refused: Array in [["minimap", "inventory"], ["inventory", "minimap"], ["messages", "strip"], ["strip", "messages"], ["inventory", "skills"]]:
+	for refused: Array in [["minimap", "inventory"], ["inventory", "minimap"], ["inventory", "skills"]]:
 		if Layout.join(tabs, refused[0], refused[1]):
 			return "%s joined %s" % refused
 	# A whole group dropped on another window keeps its tabs together.
@@ -225,21 +232,11 @@ func _model() -> Variant:
 	if _of(tabs, "messages").tabs != ["messages", "inventory", "skills"] or _of(tabs, "messages").active != "inventory":
 		return "a group joined as %s" % [_of(tabs, "messages")]
 
-	# The icon's rule: show, bring forward, hide.
-	var icons := _defaults()
-	icons.hidden = ["skills"]
-	Layout.toggle(icons, "skills")
-	if not icons.hidden.is_empty() or _of(icons, "skills").active != "skills":
-		return "showing skills gave %s" % [icons]
-	Layout.toggle(icons, "inventory")
-	if not icons.hidden.is_empty() or _of(icons, "skills").active != "inventory":
-		return "raising inventory gave %s" % [icons]
-	Layout.toggle(icons, "inventory")
-	if icons.hidden != ["inventory"] or _of(icons, "skills").active != "skills":
-		return "hiding inventory gave %s" % [icons]
-	Layout.toggle(icons, "strip")
-	if icons.hidden.has("strip"):
-		return "the icon strip was hidden"
+	# Bringing a window forward puts its tab and its frame in front.
+	var raised := _defaults()
+	Layout.bring_forward(raised, "skills")
+	if _of(raised, "skills").active != "skills" or raised.frames.back() != _of(raised, "skills"):
+		return "bringing skills forward gave %s" % [raised]
 	return ""
 
 const MINIMUM := Vector2(120, 80)
@@ -248,15 +245,13 @@ const MINIMUM := Vector2(120, 80)
 func _manager() -> Variant:
 	var manager: Control = load("res://scripts/ui/window_manager.gd").new()
 	add_child(manager)
-	var side := Rect2(1068, 348, 200, 300)
-	var strip_content := Control.new()
+	var side := Rect2(1068, 396, 200, 312)
 	for window: Array in [
 		["minimap", Rect2(1048, 12, 220, 220)], ["messages", Rect2(12, 538, 460, 170)],
-		["inventory", side], ["skills", side], ["strip", Rect2(1068, 668, 200, 40)],
+		["inventory", side], ["skills", side],
 	]:
-		var size := Vector2(160, 40) if window[0] == "strip" else MINIMUM
-		var content := strip_content if window[0] == "strip" else Control.new()
-		manager.add_window(window[0], window[0].capitalize(), content, size, window[1], Vector2(480, 480) if window[0] == "minimap" else Vector2.INF)
+		manager.add_window(window[0], window[0].capitalize(), Control.new(), MINIMUM, window[1],
+			Vector2(480, 480) if window[0] == "minimap" else Vector2.INF)
 	await get_tree().process_frame
 	var sent: Array[String] = []
 	manager.changed.connect(func(text: String) -> void: sent.append(text))
@@ -320,21 +315,53 @@ func _manager() -> Variant:
 	if at.call("messages").position != Vector2(0, 550):
 		return "dragged off screen to %s" % [at.call("messages")]
 
-	# The grip resizes, down to the minimum and up to a maximum.
+	# Every edge and corner resizes, and the sides not dragged stay where they are.
 	handle = manager.handle_rect("messages").get_center()
 	_drag(handle, handle + Vector2(300, -300))
-	var grip: Vector2 = manager.grip_rect("messages").get_center()
-	_drag(grip, grip + Vector2(40, 30))
-	if at.call("messages") != Rect2(300, 250, 500, 200):
-		return "resized to %s" % [at.call("messages")]
-	grip = manager.grip_rect("messages").get_center()
-	_drag(grip, grip - Vector2(1000, 1000))
-	if at.call("messages") != Rect2(300, 250, 120, 80):
-		return "shrunk to %s" % [at.call("messages")]
-	grip = manager.grip_rect("minimap").get_center()
-	_drag(grip, grip + Vector2(-100, 600))
+	var start := Rect2(300, 250, 460, 170)
+	for case: Array in [
+		[Vector2i(1, 1), Rect2(300, 250, 500, 200)], [Vector2i(-1, -1), Rect2(340, 280, 420, 140)],
+		[Vector2i(1, -1), Rect2(300, 280, 500, 140)], [Vector2i(-1, 1), Rect2(340, 250, 420, 200)],
+		[Vector2i(1, 0), Rect2(300, 250, 500, 170)], [Vector2i(-1, 0), Rect2(340, 250, 420, 170)],
+		[Vector2i(0, 1), Rect2(300, 250, 460, 200)], [Vector2i(0, -1), Rect2(300, 280, 460, 140)],
+	]:
+		manager.apply(_arranged({"messages": start}, "messages"))
+		var edge: Vector2 = manager.resize_rect("messages", case[0]).get_center()
+		_drag(edge, edge + Vector2(40, 30), true)
+		if at.call("messages") != case[1]:
+			return "dragging edge %s gave %s, expected %s" % [case[0], at.call("messages"), case[1]]
+	for case: Array in [
+		[Vector2i(-1, -1), Vector2(1000, 1000), Rect2(640, 340, 120, 80)],
+		[Vector2i(1, 1), Vector2(-1000, -1000), Rect2(300, 250, 120, 80)],
+		[Vector2i(-1, -1), Vector2(-1000, -1000), Rect2(0, 0, 760, 420)],
+	]:
+		manager.apply(_arranged({"messages": start}, "messages"))
+		var corner: Vector2 = manager.resize_rect("messages", case[0]).get_center()
+		_drag(corner, corner + case[1])
+		if at.call("messages") != case[2]:
+			return "past the limit at %s gave %s, expected %s" % [case[0], at.call("messages"), case[2]]
+	var low: Vector2 = manager.resize_rect("minimap", Vector2i(0, 1)).get_center()
+	_drag(low, low + Vector2(0, 600))
 	if at.call("minimap").size.y != 480:
 		return "the minimap grew to %s" % [at.call("minimap")]
+	# Locked, an edge does nothing.
+	manager.set_editing(false)
+	manager.apply(_arranged({"messages": start}, "messages"))
+	var shut: Vector2 = manager.resize_rect("messages", Vector2i(-1, 0)).get_center()
+	_drag(shut, shut + Vector2(-60, 0))
+	if at.call("messages") != start:
+		return "a locked window was resized to %s" % [at.call("messages")]
+	manager.set_editing(true)
+	# Tabs carry words where they fit, and only icons where they do not.
+	manager.apply(_arranged({}, "inventory"))
+	if not manager.tabs_labelled("inventory"):
+		return "two tabs in 200 px have no words"
+	manager.apply(_arranged({"inventory": Rect2(300, 100, 130, 200)}, "inventory"))
+	if manager.tabs_labelled("inventory"):
+		return "two tabs in 130 px still have words"
+	manager.apply(_arranged({"messages": start}, "messages"))
+	handle = manager.handle_rect("messages").get_center()
+	_drag(handle, handle + Vector2(-300, 100), true)
 
 	# Dropped on another handle: tabs, which work while locked too.
 	var from: Vector2 = manager.handle_rect("messages").get_center()
@@ -379,27 +406,10 @@ func _manager() -> Variant:
 		if not release:
 			_button(Vector2(700, 400), false)  # lets Godot's own mouse focus go
 
-	# The cross hides; hidden windows cover nothing; toggling brings it back where it was.
-	var place: Rect2 = at.call("messages")
-	sent.clear()
-	var cross: Vector2 = manager.close_rect("messages").get_center()
-	_button(cross, true)
-	_button(cross, false)
-	if manager.is_shown("messages") or manager.covers(place.get_center()) or sent.size() != 1:
-		return "the cross did not hide the window (%d sent)" % sent.size()
-	manager.toggle("messages")
-	if not manager.is_shown("messages") or at.call("messages") != place or sent.size() != 2:
-		return "it came back as %s" % [at.call("messages")]
-	if manager.close_rect("strip").has_area():
-		return "the icon strip has a cross"
-	manager.toggle("strip")
-	if not manager.is_shown("strip"):
-		return "the icon strip was hidden"
-
 	# A smaller screen keeps everything reachable and forgets nothing.
 	var saved: String = manager.serialize()
 	var before := {}
-	for id: String in ["minimap", "messages", "inventory", "strip"]:
+	for id: String in ["minimap", "messages", "inventory"]:
 		before[id] = at.call(id)
 	get_tree().root.size = Vector2i(1024, 640)
 	await get_tree().process_frame
@@ -426,18 +436,6 @@ func _manager() -> Variant:
 	if at.call("messages") != Rect2(12, 538, 460, 170):
 		return "nonsense was applied"
 
-	# Nothing can bury a way out. A window over the icon strip stays under it.
-	var hits := [0]
-	strip_content.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed:
-			hits[0] += 1)
-	manager.apply(_arranged({"messages": Rect2(0, 0, 1280, 720)}, "messages"))
-	await get_tree().process_frame
-	var on_strip: Vector2 = at.call("strip").get_center()
-	_button(on_strip, true)
-	_button(on_strip, false)
-	if hits[0] != 1:
-		return "a window covering the strip took its clicks"
 	# A window flush under another can still be taken by its handle.
 	manager.set_editing(true)
 	manager.apply(_arranged({"messages": Rect2(300, 300, 200, 100), "inventory": Rect2(300, 400, 200, 120)}, "messages"))
@@ -462,8 +460,6 @@ func _arranged(rects: Dictionary, top: String) -> String:
 	var layout := _defaults()
 	for id: String in rects:
 		_of(layout, id).merge(Layout.anchor(rects[id], SCREEN), true)
-	if rects.has("inventory"):
-		layout.hidden = ["skills"]
 	var front := _of(layout, top)
 	layout.frames.erase(front)
 	layout.frames.append(front)

@@ -1,18 +1,16 @@
-## The window layout as plain data, with no nodes: where each window sits, which share tabs and which are hidden.
+## The window layout as plain data, with no nodes: where each window sits and which share tabs.
 ##
-## A *layout* is `{"v": 1, "frames": [frame], "hidden": [id]}` and a *frame* is
+## A *layout* is `{"v": 1, "frames": [frame]}` and a *frame* is
 ## `{"tabs": [id], "active": id, "corner": 0..3, "x", "y", "w", "h"}`. Corners run top-left, top-right, bottom-left,
 ## bottom-right, and `x`/`y` are the distance in from that corner, so a window stays by its corner when the screen
-## changes size. Every window is in exactly one frame, hidden or not. Later frames are drawn on top.
+## changes size. Every window is in exactly one frame; none can be hidden. Later frames are drawn on top.
 ##
 ## The saved text comes from the server and may be anything, so `parse` repairs or replaces whatever it must.
 
 const VERSION := 1
 const SNAP := 10.0
 ## Windows that never share a frame.
-const SOLO := ["minimap", "strip"]
-## Windows that are never hidden: the icon strip is how the others come back.
-const ALWAYS_SHOWN := ["strip"]
+const SOLO := ["minimap"]
 
 static func anchor(rect: Rect2, screen: Vector2) -> Dictionary:
 	var centre := rect.get_center()
@@ -42,10 +40,15 @@ static func snap_move(rect: Rect2, others: Array, screen: Vector2) -> Rect2:
 		rect.position[axis] += _pull([rect.position[axis], rect.end[axis]], lines)
 	return rect
 
-## The same for the bottom-right corner of a window being resized.
-static func snap_resize(rect: Rect2, others: Array, screen: Vector2) -> Rect2:
+## The same for the sides being dragged to resize: `edges` is -1 for left or top, 1 for right or bottom, 0 for neither.
+static func snap_resize(rect: Rect2, others: Array, screen: Vector2, edges: Vector2i) -> Rect2:
 	for axis in 2:
-		rect.size[axis] += _pull([rect.end[axis]], _lines(others, screen, axis))
+		if edges[axis] > 0:
+			rect.size[axis] += _pull([rect.end[axis]], _lines(others, screen, axis))
+		elif edges[axis] < 0:
+			var shift := _pull([rect.position[axis]], _lines(others, screen, axis))
+			rect.position[axis] += shift
+			rect.size[axis] -= shift
 	return rect
 
 static func _lines(others: Array, screen: Vector2, axis: int) -> Array:
@@ -122,16 +125,7 @@ static func parse(text: String, defaults: Dictionary, mins := {}) -> Dictionary:
 			frame.active = tabs[0]
 			frames.append(frame)
 
-	var hidden := []
-	if data.get("hidden") is Array:
-		for id: Variant in data.hidden:
-			if id is String and not ALWAYS_SHOWN.has(id) and not hidden.has(id) \
-					and frames.any(func(f: Dictionary) -> bool: return f.tabs.has(id)):
-				hidden.append(id)
-	var layout := {"v": VERSION, "frames": frames, "hidden": hidden}
-	for frame: Dictionary in frames:
-		_settle(layout, frame)
-	return layout
+	return {"v": VERSION, "frames": frames}
 
 static func _number(value: Variant, otherwise: float) -> float:
 	return value if value is float and is_finite(value) else otherwise
@@ -151,7 +145,6 @@ static func join(layout: Dictionary, id: String, onto_id: String) -> bool:
 	to.tabs.append_array(from.tabs)
 	to.active = id
 	layout.frames.erase(from)
-	layout.hidden.erase(id)
 	_raise(layout, to)
 	return true
 
@@ -161,36 +154,20 @@ static func pull_out(layout: Dictionary, id: String, at: Rect2, screen: Vector2)
 	if from.is_empty() or from.tabs.size() < 2:
 		return
 	from.tabs.erase(id)
-	_settle(layout, from)
+	if not from.tabs.has(from.active):
+		from.active = from.tabs[0]
 	var frame := anchor(at, screen)
 	frame.tabs = [id]
 	frame.active = id
 	layout.frames.append(frame)
 
-## What a click on a window's icon does: show it, else bring its tab forward, else hide it.
-static func toggle(layout: Dictionary, id: String) -> void:
+## Put a window's tab in front and its frame on top.
+static func bring_forward(layout: Dictionary, id: String) -> void:
 	var frame := frame_of(layout, id)
-	if frame.is_empty():
-		return
-	if layout.hidden.has(id) or frame.active != id:
-		layout.hidden.erase(id)
+	if not frame.is_empty():
 		frame.active = id
 		_raise(layout, frame)
-	elif not ALWAYS_SHOWN.has(id):
-		layout.hidden.append(id)
-		_settle(layout, frame)
 
 static func _raise(layout: Dictionary, frame: Dictionary) -> void:
 	layout.frames.erase(frame)
 	layout.frames.append(frame)
-
-## Keep the front tab one that exists and, if any is, one that is shown.
-static func _settle(layout: Dictionary, frame: Dictionary) -> void:
-	if frame.tabs.has(frame.active) and not layout.hidden.has(frame.active):
-		return
-	for id: String in frame.tabs:
-		if not layout.hidden.has(id):
-			frame.active = id
-			return
-	if not frame.tabs.has(frame.active):
-		frame.active = frame.tabs[0]

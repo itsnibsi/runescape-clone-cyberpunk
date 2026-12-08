@@ -1,0 +1,23 @@
+## The small drawn picture for each window, shown on tabs until the art pass.
+
+## Draw `id`'s picture in a square of `side` pixels at `at`. Shapes are laid out on a 24 x 24 grid.
+static func draw(on: CanvasItem, id: String, at: Vector2, side: float, color: Color) -> void:
+	on.draw_set_transform(at, 0.0, Vector2.ONE * side / 24.0)
+	match id:
+		"minimap":
+			on.draw_arc(Vector2(12, 12), 8.0, 0.0, TAU, 24, color, 2.0, true)
+			on.draw_colored_polygon([Vector2(12, 5), Vector2(16, 14), Vector2(8, 14)], color)
+		"messages":
+			on.draw_rect(Rect2(4, 5, 16, 11), color, false, 2.0)
+			on.draw_colored_polygon([Vector2(7, 16), Vector2(12, 16), Vector2(7, 21)], color)
+		"inventory":
+			on.draw_rect(Rect2(4, 9, 16, 12), color, false, 2.0)
+			on.draw_arc(Vector2(12, 9), 5.0, PI, TAU, 16, color, 2.0, true)
+		"equipment":
+			on.draw_circle(Vector2(12, 6), 4.0, color)
+			on.draw_polyline([Vector2(4, 21), Vector2(6, 13), Vector2(12, 11), Vector2(18, 13), Vector2(20, 21)],
+				color, 2.0, true)
+		"skills":
+			for bar: Rect2 in [Rect2(4, 13, 4, 8), Rect2(10, 8, 4, 13), Rect2(16, 3, 4, 18)]:
+				on.draw_rect(bar, color)
+	on.draw_set_transform(Vector2.ZERO)

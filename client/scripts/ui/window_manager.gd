@@ -1,5 +1,5 @@
 extends Control
-## Owns the interface windows: where they are, dragging, resizing, tabs and hiding. The layout itself is plain data
+## Owns the interface windows: where they are, dragging, resizing and tabs. The layout itself is plain data
 ## handled by `layout.gd`; this puts it on screen and reports changes as text to be saved.
 ##
 ## Covers the whole screen and ignores the mouse; only the windows take clicks.
@@ -11,16 +11,16 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 ## Default rects are given for this screen and keep their corner on any other.
 const REFERENCE := Vector2(1280, 720)
 
-## The player changed the layout: after a drag is let go, and on showing, hiding, tab changes and reset.
+## The player changed the layout: after a drag is let go, and on tab changes and reset.
 signal changed(text: String)
 
 var _specs := {}  # id -> {title, content, min, max, home}
-var _layout := {"v": Layout.VERSION, "frames": [], "hidden": []}
+var _layout := {"v": Layout.VERSION, "frames": []}
 var _frames := Control.new()  # one `UiWindow` per layout frame, in the same order
 var _editing := false
 var _bar := PanelContainer.new()  # Reset layout and Done, while editing
 var _done_button: Button
-var _drag := {}  # {kind: "move" | "resize" | "tab", id, from: mouse, rect, before: text}
+var _drag := {}  # {kind: "move" | "resize" | "tab", id, from: mouse, rect, before: text, edges when resizing}
 
 func _init() -> void:
 	theme = UiTheme.theme()
@@ -78,10 +78,10 @@ func reset() -> void:
 	_sync()
 	changed.emit(serialize())
 
-## What a window's icon does: show it, bring its tab forward, or hide it.
-func toggle(id: String) -> void:
+## Bring a window's tab to the front.
+func show_window(id: String) -> void:
 	var before := serialize()
-	Layout.toggle(_layout, id)
+	Layout.bring_forward(_layout, id)
 	_sync()
 	_report(before)
 
@@ -113,10 +113,10 @@ func top_at(point: Vector2) -> String:
 func done_rect() -> Rect2:
 	return _done_button.get_global_rect() if _bar.visible else Rect2()
 
-## Shown and, where it shares a frame, in front.
+## In front, where it shares a frame.
 func is_shown(id: String) -> bool:
 	var window := _window(id)
-	return window != null and window.active == id and not _layout.hidden.has(id)
+	return window != null and window.active == id
 
 func window_rect(id: String) -> Rect2:
 	var window := _window(id)
@@ -126,18 +126,18 @@ func handle_rect(id: String) -> Rect2:
 	var window := _window(id)
 	return Rect2() if window == null else window.handle_rect()
 
-func close_rect(id: String) -> Rect2:
-	var window := _window(id)
-	return Rect2() if window == null else window.cross_rect()
-
 ## Where the front window's content is drawn.
 func content_rect(id: String) -> Rect2:
 	var window := _window(id)
 	return Rect2() if window == null else window.content_rect()
 
-func grip_rect(id: String) -> Rect2:
+func resize_rect(id: String, edges: Vector2i) -> Rect2:
 	var window := _window(id)
-	return Rect2() if window == null else window.grip_rect()
+	return Rect2() if window == null else window.resize_rect(edges)
+
+func tabs_labelled(id: String) -> bool:
+	var window := _window(id)
+	return window != null and window.tabs_labelled()
 
 func tab_rect(id: String) -> Rect2:
 	var window := _window(id)
@@ -149,13 +149,10 @@ func _on_handle(window: Control, at: Vector2) -> void:
 	if _editing:
 		_start_drag("move", window.active, at)
 
-func _on_grip(window: Control, at: Vector2) -> void:
+func _on_resize(window: Control, edges: Vector2i, at: Vector2) -> void:
 	if _editing:
 		_start_drag("resize", window.active, at)
-
-func _on_close(window: Control) -> void:
-	if _editing:
-		toggle(window.active)  # it is in front, so this hides it
+		_drag.edges = edges
 
 func _on_tab(id: String, at: Vector2) -> void:
 	var before := serialize()
@@ -213,15 +210,33 @@ func _drag_to(at: Vector2, free: bool) -> void:
 				rect = Layout.snap_move(rect, _other_rects(id), size)
 			rect.position = rect.position.clamp(Vector2.ZERO, (size - rect.size).max(Vector2.ZERO))
 		"resize":
-			rect.size += delta
-			if not free:
-				rect = Layout.snap_resize(rect, _other_rects(id), size)
-			var limits := _limits(Layout.frame_of(_layout, id))
-			rect.size = rect.size.min(limits[1]).min(size - rect.position).max(limits[0])
+			rect = _resized(rect, _drag.edges, delta, id, free)
 	if delta == Vector2.ZERO:
 		return
 	Layout.frame_of(_layout, id).merge(Layout.anchor(rect, size), true)
 	_sync()
+
+## `from` with the dragged sides moved by `delta`: within the size limits and the screen, the other sides unmoved.
+func _resized(from: Rect2, edges: Vector2i, delta: Vector2, id: String, free: bool) -> Rect2:
+	var low := from.position + Vector2(delta.x if edges.x < 0 else 0.0, delta.y if edges.y < 0 else 0.0)
+	var high := from.end + Vector2(delta.x if edges.x > 0 else 0.0, delta.y if edges.y > 0 else 0.0)
+	var rect := Rect2(low, high - low)
+	if not free:
+		rect = Layout.snap_resize(rect, _other_rects(id), size, edges)
+	var limits := _limits(Layout.frame_of(_layout, id))
+	for axis in 2:
+		if edges[axis] < 0:
+			var length := maxf(minf(from.end[axis] - rect.position[axis], minf(limits[1][axis], from.end[axis])), limits[0][axis])
+			rect.position[axis] = from.end[axis] - length
+			rect.size[axis] = length
+		elif edges[axis] > 0:
+			var room: float = minf(limits[1][axis], size[axis] - from.position[axis])
+			rect.size[axis] = maxf(minf(rect.size[axis], room), limits[0][axis])
+			rect.position[axis] = from.position[axis]
+		else:
+			rect.position[axis] = from.position[axis]
+			rect.size[axis] = from.size[axis]
+	return rect
 
 ## `at` is where the button was let go, if it was: a move let go on another handle makes tabs.
 func _end_drag(at: Variant = null) -> void:
@@ -264,7 +279,7 @@ func _defaults() -> Dictionary:
 		frames.append(frame)
 		if not Layout.SOLO.has(id):
 			homes[home] = frame
-	return {"v": Layout.VERSION, "frames": frames, "hidden": []}
+	return {"v": Layout.VERSION, "frames": frames}
 
 ## `[smallest, largest]` for a frame: it must suit every window sharing it.
 func _limits(frame: Dictionary) -> Array:
@@ -279,27 +294,18 @@ func _window(id: String) -> Control:
 	var frames: Array = _layout.frames
 	for i in mini(frames.size(), _frames.get_child_count()):
 		if frames[i].tabs.has(id):
-			var window := _frames.get_child(i) as Control
-			return window if window.visible else null
+			return _frames.get_child(i) as Control
 	return null
 
 func _sync() -> void:
 	if not is_inside_tree():
 		return
-	# The icon strip is drawn above everything, so no window can bury the way to bring others back.
-	var strips: Array = _layout.frames.filter(func(f: Dictionary) -> bool:
-		return f.tabs.any(func(id: String) -> bool: return Layout.ALWAYS_SHOWN.has(id)))
-	for frame: Dictionary in strips:
-		_layout.frames.erase(frame)
-		_layout.frames.append(frame)
 	while _frames.get_child_count() < _layout.frames.size():
 		_frames.add_child(_new_window())
 	var rects: Array = _layout.frames.map(_rect_of)
 	for i in _layout.frames.size():
 		var frame: Dictionary = _layout.frames[i]
 		var window := _frames.get_child(i)
-		var shown: Array = frame.tabs.filter(func(id: String) -> bool: return not _layout.hidden.has(id))
-		window.visible = not shown.is_empty()
 		for id: String in frame.tabs:
 			var content: Control = _specs[id].content
 			if content.get_parent() == null:
@@ -308,23 +314,17 @@ func _sync() -> void:
 			elif content.get_parent() != window.body:
 				content.reparent(window.body, false)
 				content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			content.visible = id == frame.active and shown.has(id)
-		if shown.is_empty():
-			window.active = ""
-			continue
-		var closable: bool = not Layout.ALWAYS_SHOWN.has(frame.active)
-		window.show_frame(rects[i], shown, shown.map(func(id: String) -> String: return _specs[id].title),
-			frame.active, _editing, closable, _room_above(i, rects))
+			content.visible = id == frame.active
+		window.show_frame(rects[i], frame.tabs, frame.tabs.map(func(id: String) -> String: return _specs[id].title),
+			frame.active, _editing, _room_above(i, rects))
 	# Contents have moved out of any frame left over.
 	while _frames.get_child_count() > _layout.frames.size():
 		var spare := _frames.get_child(_frames.get_child_count() - 1)
 		_frames.remove_child(spare)
 		spare.queue_free()
 
-## Where a frame goes, or an empty rect if all its windows are hidden.
+## Where a frame goes.
 func _rect_of(frame: Dictionary) -> Rect2:
-	if frame.tabs.all(func(id: String) -> bool: return _layout.hidden.has(id)):
-		return Rect2()
 	var limits := _limits(frame)
 	var wanted := frame.duplicate()
 	wanted.w = minf(wanted.w, limits[1].x)
@@ -346,7 +346,6 @@ func _room_above(i: int, rects: Array) -> bool:
 func _new_window() -> Control:
 	var window := UiWindow.new()
 	window.handle_pressed.connect(func(at: Vector2) -> void: _on_handle(window, at))
-	window.grip_pressed.connect(func(at: Vector2) -> void: _on_grip(window, at))
-	window.close_pressed.connect(func() -> void: _on_close(window))
+	window.resize_pressed.connect(func(edges: Vector2i, at: Vector2) -> void: _on_resize(window, edges, at))
 	window.tab_pressed.connect(_on_tab)
 	return window

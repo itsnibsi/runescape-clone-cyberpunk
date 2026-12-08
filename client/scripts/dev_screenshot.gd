@@ -90,7 +90,7 @@ func run(args: PackedStringArray) -> void:
 		for slot in 5:
 			conn.equip(slot)
 			await get_tree().create_timer(0.2).timeout
-		world.windows.toggle("equipment")
+		world.windows.show_window("equipment")
 	if "--bank" in args:
 		for name: String in ["hard_hat", "bin_lid", "scrap_steel 6", "scrip 400", "copper_wire 12", "work_gloves"]:
 			conn.say("::item " + name)

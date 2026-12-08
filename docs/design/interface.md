@@ -3,7 +3,7 @@
 The windows over the game. Plans: `docs/plans/2026-12-07-ui-windows.md`, `2026-12-07-ui-look.md` and
 `2026-12-07-chat.md`.
 
-Code: `client/scripts/ui/` (`layout.gd` data, `window_manager.gd`, `ui_window.gd`, `window_strip.gd`,
+Code: `client/scripts/ui/` (`layout.gd` data, `window_manager.gd`, `ui_window.gd`, `window_icons.gd`,
 `settings_screen.gd`, `placeholders.gd`); tests: `client/scripts/ui_smoke.gd` and the window part of `world_smoke.gd`.
 
 ## Look
@@ -17,13 +17,15 @@ selected, hovered or being edited. No stickers, tape or scanlines. Godot's built
   (`godot --headless --path client -s res://tools/make_ui_textures.gd`, then commit them).
 
 ## Playing and editing
-- Windows have no title bars and, while playing, no controls. Tabs show whenever windows share a frame.
+- Windows have no title bars and, while playing, no controls. Tabs show whenever windows share a frame: an icon and the
+  name where every tab has room, else icons alone with the name on hover.
+- Windows cannot be hidden, until the window system is rethought. A layout saved with hidden windows shows them all.
 - `Esc` opens a screen with Resume, Edit interface, Log out and Quit game. The game runs on behind it, out of reach. While chat
   is active `Esc` only leaves chat; otherwise it leaves editing, then opens or closes the screen.
-- **Editing:** each window gets a handle (move, or drop on another handle to share a frame), a cross (hide) and a corner
-  grip (resize). Drag a tab off its row to pull it out. Reset layout and Done are at the top of the screen.
-- A handle sits above its window, or inside its top when the screen edge or another window is in the way. The icon
-  strip is drawn above every window, and the Reset layout and Done bar below them, so nothing can bury a handle.
+- **Editing:** each window gets a handle (move, or drop on another handle to share a frame), and any side or corner
+  drags to resize. Drag a tab off its row to pull it out. Reset layout and Done are at the top of the screen.
+- A handle sits above its window, or inside its top when the screen edge or another window is in the way. The Reset
+  layout and Done bar is drawn below the windows, so it cannot bury a handle.
 - Moving and resizing snap within 10 px to the screen and other windows; `Alt` places freely.
 - Clicks and scrolling on a window never reach the world.
 
@@ -62,7 +64,6 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 | `inventory` | bottom right | 160 x 100 | 28 slots of 40 px (`docs/design/items.md`) |
 | `equipment` | tabbed with inventory | 160 x 100 | gear slots laid out like a body; Gear and Implants tabs |
 | `skills` | tabbed with inventory | 160 x 100 | 9 empty 56 px slots |
-| `strip` | under inventory | 140 x 40 | one icon per window; never hidden or tabbed |
 
 Slots never change size: the window decides how many go across, and the rest scroll (`ui/placeholders.gd`).
 
@@ -71,12 +72,12 @@ The minimum game window is 1024 x 640. The default layout is provisional.
 **Dev readout:** top left, one fact per row in small type on a see-through backing. `F1` hides
 and shows it. Names and speech over heads are 22 pt, speech wrapping at 640 px.
 
-**Adding a window:** `windows.add_window(id, title, content, min_size, default_rect)` in `world_view.gd`, and an icon in
-the strip. Contents are any `Control`; give it `MOUSE_FILTER_PASS` or `IGNORE` so a camera drag can cross it. In saved
+**Adding a window:** `windows.add_window(id, title, content, min_size, default_rect)` in `world_view.gd`, and a picture
+in `ui/window_icons.gd`. Contents are any `Control`; give it `MOUSE_FILTER_PASS` or `IGNORE` so a camera drag can cross it. In saved
 layouts that predate the window it joins a window it shares tabs with by default, else takes its default place.
 
 ## Layout and saving
-A layout is a list of frames (tabs, front tab, the nearest screen corner, distance from it, size) and the hidden ids.
+A layout is a list of frames (tabs, front tab, the nearest screen corner, distance from it, size).
 A smaller screen pushes windows inside it without changing what is saved. The client sends the layout after each change
 and the server keeps it with the character without reading it (ADR 0011). Whatever comes back is repaired or replaced by
 defaults, never trusted.

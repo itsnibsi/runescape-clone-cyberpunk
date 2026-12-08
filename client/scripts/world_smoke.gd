@@ -421,7 +421,7 @@ func _windows(world: Node3D, conn: Node) -> Variant:
 	var screen: Rect2 = world.get_viewport().get_visible_rect()
 	windows.reset()
 	await get_tree().process_frame
-	for id: String in ["minimap", "messages", "inventory", "strip"]:
+	for id: String in ["minimap", "messages", "inventory"]:
 		if not windows.is_shown(id) or not screen.encloses(windows.window_rect(id)):
 			return "%s is at %s" % [id, windows.window_rect(id)]
 	if windows.window_rect("skills") != windows.window_rect("inventory") or windows.is_shown("skills"):
@@ -464,24 +464,20 @@ func _windows(world: Node3D, conn: Node) -> Variant:
 	if inset < 14.0:
 		return "message text starts %s px from the window's edge" % inset
 
-	# The icon strip hides and shows, and what changes is sent.
+	# A tab brings its window forward, and what changes is sent.
 	world.last_layout_sent = ""
-	var icon: Vector2 = world.strip.icon_rect("inventory").get_center()
-	_press(world, icon, MOUSE_BUTTON_LEFT)
-	if windows.is_shown("inventory") or windows.is_shown("equipment") != true:
-		return "the inventory icon did not hide it"
-	if world.last_layout_sent != windows.serialize():
-		return "the changed layout was not sent"
-	_press(world, icon, MOUSE_BUTTON_LEFT)
-	if not windows.is_shown("inventory"):
-		return "the inventory icon did not bring it back"
+	_press(world, windows.tab_rect("skills").get_center(), MOUSE_BUTTON_LEFT)
+	if not windows.is_shown("skills") or world.last_layout_sent != windows.serialize():
+		return "the skills tab: shown %s, sent '%s'" % [windows.is_shown("skills"), world.last_layout_sent]
 
 	# A layout from the server is applied.
 	var saved: Dictionary = JSON.parse_string(windows.serialize())
-	saved.hidden = ["messages"]
+	for frame: Dictionary in saved.frames:
+		if frame.tabs.has("messages"):
+			frame.w = 300.0
 	world.last_layout_sent = ""
 	world._handle_event({"type": "layout", "text": JSON.stringify(saved)})
-	if windows.is_shown("messages") or not world.last_layout_sent.is_empty():
+	if windows.window_rect("messages").size.x != 300.0 or not world.last_layout_sent.is_empty():
 		return "a layout from the server was not applied quietly"
 	windows.reset()
 
@@ -674,7 +670,6 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	var elsewhere := {
 		"world": world.rig.camera.unproject_position(ground),
 		"minimap": world.minimap.map_rect().get_center() + Vector2(10.0, 0.0),
-		"strip": world.strip.icon_rect("minimap").get_center(),
 		"tab": windows.tab_rect("inventory").get_center(),
 	}
 	for where: String in elsewhere:
@@ -684,7 +679,6 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 			return "a click on the %s left chat active" % where
 		if where == "world" and not world.has_destination:
 			return "the click that left chat did not walk"
-	_press(world, elsewhere.strip, MOUSE_BUTTON_LEFT)  # show the minimap again
 	chat.activate()
 	_press(world, screen.get_center(), MOUSE_BUTTON_RIGHT)
 	if chat.active() or not world.menu.visible:
@@ -756,13 +750,17 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	chat.send = send
 	input.text = ""
 
-	# Hiding the window gives the keys back; Enter brings it forward again.
-	windows.toggle("messages")
+	# Putting it behind another tab gives the keys back; Enter brings it forward again.
+	var tabbed: Dictionary = JSON.parse_string(windows.serialize())
+	var shared: Array = tabbed.frames.filter(func(f: Dictionary) -> bool: return f.tabs.has("inventory"))
+	tabbed.frames = tabbed.frames.filter(func(f: Dictionary) -> bool: return not f.tabs.has("messages"))
+	shared[0].tabs.append("messages")
+	windows.apply(JSON.stringify(tabbed))
 	await get_tree().process_frame
 	running = world.run_enabled
 	_key(world, KEY_R)
 	if chat.active() or world.run_enabled == running:
-		return "keys stayed in a hidden chat"
+		return "keys stayed in a chat behind a tab"
 	_key(world, KEY_R)
 	_key(world, KEY_ENTER)
 	await get_tree().process_frame
@@ -830,7 +828,7 @@ func _panels(world: Node3D, conn: Node) -> Variant:
 	# Slots keep their size; the window decides how many fit across, and scrolls the rest.
 	for id: String in ["inventory", "skills"]:
 		if not windows.is_shown(id):
-			windows.toggle(id)
+			windows.show_window(id)
 		var grid: Control = world.slot_panels[id]
 		var home: Rect2 = windows.window_rect(id)
 		await _resize(windows, id, home.size)
@@ -1135,12 +1133,12 @@ func _dressing(world: Node3D, conn: Node) -> Variant:
 	if trimmed >= hair:
 		return "the hat trimmed nothing (%d of %d)" % [trimmed, hair]
 
-	# The Equipment window shares the inventory's frame; its icon brings it forward.
-	_press(world, world.strip.icon_rect("equipment").get_center(), MOUSE_BUTTON_LEFT)
+	# The Equipment window shares the inventory's frame; its tab brings it forward.
+	_press(world, windows.tab_rect("equipment").get_center(), MOUSE_BUTTON_LEFT)
 	for i in 3:
 		await get_tree().process_frame
 	if not windows.is_shown("equipment"):
-		return "the Equipment icon did not show it"
+		return "the Equipment tab did not show it"
 	var head := 0
 	var at: Vector2 = gear.slot_rect(head).get_center()
 	world.hover_at(at)

@@ -19,7 +19,6 @@ const Cursors := preload("res://scripts/cursors.gd")
 const GroundMarker := preload("res://scripts/ground_marker.gd")
 const Minimap := preload("res://scripts/minimap.gd")
 const WindowManager := preload("res://scripts/ui/window_manager.gd")
-const WindowStrip := preload("res://scripts/ui/window_strip.gd")
 const Placeholder := preload("res://scripts/ui/placeholders.gd")
 const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
@@ -73,7 +72,6 @@ var veils := {}  # window id -> the shade over it while the bank or a shop is op
 var ground: Node3D  # the items lying about
 var using := {}  # {slot, name, item} while a carried item is selected for use
 var windows: Control
-var strip: Control
 var settings: Control
 var last_layout_sent := ""
 var destination_marker: Node3D
@@ -181,8 +179,7 @@ func _escape() -> void:
 func _open_chat() -> void:
 	if windows.editing():
 		return
-	if not windows.is_shown("messages"):
-		windows.toggle("messages")
+	windows.show_window("messages")
 	chat.activate()
 
 ## The line shows up when the server sends it back.
@@ -455,8 +452,6 @@ func _process(delta: float) -> void:
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
 	rig.keys_blocked = settings.visible or chat.active() or typing_amount()
-	for id: String in ["minimap", "messages", "inventory", "equipment", "skills"]:
-		strip.show_lit(id, windows.is_shown(id))
 	_update_hover()
 	_update_destination(own)
 	_update_selection(delta)
@@ -877,7 +872,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows = WindowManager.new()
 	layer.add_child(windows)
 	windows.changed.connect(_on_layout_changed)
-	var side := Rect2(1060, 344, 212, 324)
+	var side := Rect2(1060, 344, 212, 368)
 	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1060, 8, 212, 212), Vector2(480, 480))
 	windows.add_window("messages", "Messages", chat, Vector2(240, 80), Rect2(8, 542, 460, 170))
 	var bag := InventoryPanel.new()
@@ -897,12 +892,6 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows.add_window("inventory", "Inventory", veils.inventory, Vector2(160, 100), side)
 	windows.add_window("equipment", "Equipment", veils.equipment, Vector2(160, 100), side)
 	windows.add_window("skills", "Skills", slot_panels.skills, Vector2(160, 100), side)
-	strip = WindowStrip.new()
-	for icon: Array in [["minimap", "Minimap"], ["messages", "Messages"], ["inventory", "Inventory"], ["equipment", "Equipment"],
-			["skills", "Skills"]]:
-		strip.add_icon(icon[0], icon[1])
-	strip.pressed.connect(windows.toggle)
-	windows.add_window("strip", "Windows", strip, Vector2(140, 40), Rect2(1060, 668, 212, 44))
 
 func _show_banner(text: String) -> void:
 	_banner_label.text = text
