@@ -18,9 +18,9 @@ skills (step 12) and the quest (step 15) are built on this.
    - "I'll leave you to it." > "Most do."
 2. Talk again without a plank: "A plank. Long, flat, not already under something."
 3. Talk with a plank: you hand it over and get **10 Scrip**. "There. Paid, against the cargo. Like the rest of us."
-4. Mara then asks: "Ostrik wants to hear forty-two. You're passing. What do you tell him?"
+4. Mara then asks: "Ostrik wants to hear forty-two. You're passing. What's the number?"
    - "Forty-one." > "Good. Somebody should."
-   - "Forty-two." > "Hm. He'll sleep, at least."
+   - "Forty-two." > "Hm. Ostrik will sleep, at least."
 5. Later talks open differently depending on that answer. Nothing happens with Ostrik yet.
 
 The plank already lies in the yard and comes back after being taken. The errand is done once per character and is not a
