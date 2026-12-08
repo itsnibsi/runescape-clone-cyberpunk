@@ -1,10 +1,13 @@
 //! Skills: XP, levels and what a level opens. How each skill does its work is in its own module.
 
+mod cooking;
+mod fabrication;
 mod fishing;
+mod make;
 mod salvaging;
 mod work;
 
-pub use work::Work;
+pub use work::{Task, Work};
 
 use super::items::tell;
 use super::player::PlayerId;
@@ -70,11 +73,15 @@ impl World {
             return;
         }
         let mut text = format!("Your {} level is now {now}.", skill.name());
-        let opened: Vec<&str> = self
+        let opened: Vec<String> = self
             .unlocks
             .iter()
             .filter(|u| u.skill == skill && u.level > was && u.level <= now)
-            .map(|u| u.name.as_str())
+            // What is made is counted one by one; the rest is stuff.
+            .map(|u| match skill {
+                Skill::Fabrication => with_article(&u.name),
+                _ => u.name.clone(),
+            })
             .collect();
         if !opened.is_empty() {
             text += &format!(" You can now {} {}.", verb(skill), opened.join(" and "));

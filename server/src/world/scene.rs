@@ -33,6 +33,38 @@ pub struct Gather {
     pub chance: [u8; 2],
 }
 
+/// What is left when something burns, and how often; items are content ids.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Burn {
+    pub item: u32,
+    /// Percent chance at the recipe's level.
+    pub chance: u8,
+    /// The level from which nothing burns.
+    pub stops: u8,
+}
+
+impl Burn {
+    /// The percent chance at `level` of a recipe needing `needed`.
+    pub fn chance_at(&self, level: u8, needed: u8) -> u32 {
+        let span = u32::from(self.stops.saturating_sub(needed)).max(1);
+        let short = u32::from(self.stops.saturating_sub(level)).min(span);
+        u32::from(self.chance) * short / span
+    }
+}
+
+/// Something made at a station; items and the station are content ids.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Recipe {
+    pub skill: Skill,
+    pub level: u8,
+    pub xp: u32,
+    pub station: u32,
+    /// `(item, how many)`.
+    pub inputs: Vec<(u32, u32)>,
+    pub output: u32,
+    pub burns: Option<Burn>,
+}
+
 /// How an NPC gets about, what it has to say when spoken to, and what it sells.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NpcLife {
@@ -135,6 +167,8 @@ pub struct Scene {
     pub vars: BTreeMap<u32, VarInfo>,
     /// Lowest levels first.
     pub unlocks: Vec<Unlock>,
+    /// By content id.
+    pub recipes: BTreeMap<u32, Recipe>,
 }
 
 impl Scene {
@@ -278,6 +312,7 @@ impl Scene {
             counters,
             items,
             spawns,
+            recipes: BTreeMap::new(),
         }
     }
 }

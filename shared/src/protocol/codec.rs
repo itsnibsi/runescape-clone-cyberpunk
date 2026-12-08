@@ -538,6 +538,14 @@ mod tests {
                 vec![26, 172, 2, 4],
             ),
             (ClientMessage::DialogueClose, vec![27]),
+            (
+                ClientMessage::Make {
+                    recipe: 3,
+                    amount: 5,
+                },
+                vec![28, 3, 5],
+            ),
+            (ClientMessage::MakeClose, vec![29]),
         ] {
             assert_eq!(encode(&msg).unwrap(), bytes);
             assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), msg);
@@ -575,6 +583,8 @@ mod tests {
                 },
                 vec![27, 1, 0],
             ),
+            (ServerMessage::MakeOpened { station: 9 }, vec![28, 9]),
+            (ServerMessage::MakeClosed, vec![29]),
         ] {
             assert_eq!(encode(&msg).unwrap(), bytes);
         }

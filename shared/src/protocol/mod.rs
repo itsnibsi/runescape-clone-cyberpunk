@@ -16,7 +16,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 17;
+pub const PROTOCOL_VERSION: u16 = 18;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -152,6 +152,13 @@ pub enum ClientMessage {
     },
     /// The client has closed the conversation.
     DialogueClose,
+    /// Intent: make `amount` of a recipe (content id) at the open station; `u32::MAX` is as many as possible.
+    Make {
+        recipe: u32,
+        amount: u32,
+    },
+    /// The client has closed the make window.
+    MakeClose,
 }
 
 /// What an item is used on.
@@ -296,6 +303,12 @@ pub enum ServerMessage {
         entity: u32,
         at: Option<TileCoord>,
     },
+    /// The recipient has reached a station (object content id) and may choose what to make.
+    MakeOpened {
+        station: u32,
+    },
+    /// The server closed the make window.
+    MakeClosed,
 }
 
 /// Outcome of a `Login`.

@@ -1,0 +1,227 @@
+//! Making things at a station: the window, what stands in the way and the exchange of items. A turn takes the
+//! ingredients and gives the result together or not at all; what a turn does is in the skill's module.
+
+use super::super::items::{FULL, tell};
+use super::super::player::PlayerId;
+use super::super::scene::{ObjectKey, Recipe};
+use super::super::{Outbound, World, save_of};
+use super::work::{Task, Work};
+use super::{cooking, fabrication};
+use crate::persist::AuditEntry;
+use shared::inventory::{Container, INVENTORY_SLOTS};
+use shared::protocol::{ClientMessage, ServerMessage};
+use shared::skills::Skill;
+
+const NO_MATERIALS: &str = "You don't have what you need for that.";
+
+impl World {
+    /// Whether this station has anything to make with the skill behind `option`.
+    pub(in crate::world) fn makes(&self, station: u32, option: &str) -> bool {
+        self.recipes
+            .values()
+            .any(|r| r.station == station && r.skill.make_option() == Some(option))
+    }
+
+    /// Whether the item in this slot goes into something made at this station.
+    pub(in crate::world) fn is_ingredient(&self, id: PlayerId, slot: u8, station: u32) -> bool {
+        let held = self.players.get(&id);
+        let Some(held) = held.and_then(|p| p.inventory.get(usize::from(slot))) else {
+            return false;
+        };
+        self.recipes
+            .values()
+            .any(|r| r.station == station && r.inputs.iter().any(|i| i.0 == held.item))
+    }
+
+    pub(in crate::world) fn open_make(&mut self, id: PlayerId, station: ObjectKey) {
+        if let Some(player) = self.players.get_mut(&id) {
+            player.station = Some(station);
+        }
+    }
+
+    /// `Make` or `MakeClose`. Making is ignored unless the window of the recipe's station is open.
+    pub(in crate::world) fn make_intent(
+        &mut self,
+        id: PlayerId,
+        msg: &ClientMessage,
+        out: &mut Vec<Outbound>,
+    ) {
+        let Some(player) = self.players.get_mut(&id) else {
+            return;
+        };
+        let ClientMessage::Make { recipe, amount } = *msg else {
+            // The client has closed it already, so there is nothing to tell.
+            player.station = None;
+            player.station_told = None;
+            return;
+        };
+        let (Some(station), 1..) = (player.station, amount) else {
+            return;
+        };
+        let Some(wanted) = self.recipes.get(&recipe).filter(|r| r.station == station.0) else {
+            return;
+        };
+        let skill = wanted.skill;
+        let problem = self.make_problem(id, wanted);
+        let Some(at) = self.nearest_tile(id, station) else {
+            return;
+        };
+        let Some(player) = self.players.get_mut(&id) else {
+            return;
+        };
+        if let Some(problem) = problem {
+            return tell(player, problem, out);
+        }
+        let (start, beats) = match skill {
+            Skill::Cooking => (cooking::START, cooking::TURN_BEATS),
+            _ => (fabrication::START, fabrication::TURN_BEATS),
+        };
+        tell(player, start, out);
+        player.station = None;
+        player.work = Some(Work::making(station, at, recipe, amount, beats));
+    }
+
+    /// Why `id` cannot make one of these now.
+    pub(super) fn make_problem(&self, id: PlayerId, recipe: &Recipe) -> Option<String> {
+        let player = self.players.get(&id)?;
+        if self.level(id, recipe.skill) < recipe.level {
+            let (name, level) = (recipe.skill.name(), recipe.level);
+            return Some(format!("You need a {name} level of {level} to do that."));
+        }
+        let Some(without) = without_inputs(&player.inventory, recipe) else {
+            return Some(NO_MATERIALS.into());
+        };
+        // Whatever comes out of it has to have somewhere to go.
+        let burnt = recipe.burns.map(|b| b.item);
+        let full = [Some(recipe.output), burnt]
+            .into_iter()
+            .flatten()
+            .any(|item| !without.clone().add(item, 1, self.stacks(item)));
+        full.then(|| FULL.into())
+    }
+
+    fn stacks(&self, item: u32) -> bool {
+        self.item_info.get(&item).is_some_and(|i| i.stackable)
+    }
+
+    /// Take the ingredients, give `result` and the XP, and save it all at once. False if nothing changed.
+    pub(super) fn craft(
+        &mut self,
+        id: PlayerId,
+        recipe: &Recipe,
+        result: u32,
+        xp: u32,
+        out: &mut Vec<Outbound>,
+    ) -> bool {
+        let stackable = self.stacks(result);
+        let Some(player) = self.players.get_mut(&id) else {
+            return false;
+        };
+        let Some(mut after) = without_inputs(&player.inventory, recipe) else {
+            return false;
+        };
+        if !after.add(result, 1, stackable) {
+            return false;
+        }
+        player.inventory = after;
+        player.inventory_dirty = true;
+        self.add_xp(id, recipe.skill, xp, out);
+        let Some(player) = self.players.get(&id) else {
+            return false;
+        };
+        let mut save = save_of(player);
+        let used = recipe.inputs.iter().map(|&(item, n)| (item, -i64::from(n)));
+        let (tick, character) = (self.tick, player.character_id);
+        save.audit
+            .extend(used.chain([(result, 1)]).map(|(item, count)| AuditEntry {
+                tick,
+                character_id: Some(character),
+                item,
+                count,
+                reason: "craft",
+            }));
+        self.saves.push(save);
+        true
+    }
+
+    /// A turn's work on `recipe`. Returns whether to carry on, and counts down what is left to make.
+    pub(super) fn make_turn(&mut self, id: PlayerId, recipe: u32, out: &mut Vec<Outbound>) -> bool {
+        let Some(recipe) = self.recipes.get(&recipe).cloned() else {
+            return false;
+        };
+        if let Some(problem) = self.make_problem(id, &recipe) {
+            if let Some(player) = self.players.get(&id) {
+                tell(player, problem, out);
+            }
+            return false;
+        }
+        let made = match recipe.skill {
+            Skill::Cooking => self.cook_turn(id, &recipe, out),
+            _ => self.fabricate_turn(id, &recipe, out),
+        };
+        if !made {
+            return false;
+        }
+        let work = self.players.get_mut(&id).and_then(|p| p.work.as_mut());
+        let Some(Work {
+            task: Task::Make { left, .. },
+            ..
+        }) = work
+        else {
+            return false;
+        };
+        // Asking for all counts nothing down.
+        let all = *left == u32::MAX;
+        if !all {
+            *left -= 1;
+            if *left == 0 {
+                return false;
+            }
+        }
+        // Stop at once rather than a turn later. Running out is no surprise to someone who asked for all.
+        let Some(problem) = self.make_problem(id, &recipe) else {
+            return true;
+        };
+        if let Some(player) = self.players.get(&id)
+            && !(all && problem == NO_MATERIALS)
+        {
+            tell(player, problem, out);
+        }
+        false
+    }
+
+    /// Stage 8: tell each player whose make window opened or was closed.
+    pub(in crate::world) fn stage_make_views(&mut self, out: &mut Vec<Outbound>) {
+        for player in self.players.values_mut() {
+            if player.station == player.station_told {
+                continue;
+            }
+            let msg = match player.station {
+                Some((station, ..)) => ServerMessage::MakeOpened { station },
+                None => ServerMessage::MakeClosed,
+            };
+            player.station_told = player.station;
+            out.push(Outbound {
+                conn: player.conn,
+                msg,
+            });
+        }
+    }
+}
+
+/// The inventory with one lot of the recipe's ingredients taken out, if they are all there.
+fn without_inputs(inventory: &Container, recipe: &Recipe) -> Option<Container> {
+    let mut after = inventory.clone();
+    for &(item, count) in &recipe.inputs {
+        let mut left = count;
+        for slot in 0..INVENTORY_SLOTS {
+            if after.get(slot).is_some_and(|s| s.item == item) {
+                left -= after.remove(slot, left);
+            }
+        }
+        if left > 0 {
+            return None;
+        }
+    }
+    Some(after)
+}

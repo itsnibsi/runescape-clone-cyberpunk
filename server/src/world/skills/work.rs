@@ -4,9 +4,9 @@
 use super::super::interaction::Target;
 use super::super::items::{FULL, tell};
 use super::super::player::PlayerId;
-use super::super::scene::Gather;
+use super::super::scene::{Gather, ObjectKey};
 use super::super::{Outbound, World, save_of};
-use super::{fishing, salvaging, with_article};
+use super::{cooking, fabrication, fishing, salvaging, with_article};
 use crate::persist::AuditEntry;
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
@@ -22,24 +22,52 @@ pub struct Work {
     pub wait: u64,
     /// The tile of the thing being worked at, for the animation.
     pub at: TileCoord,
+    pub task: Task,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Task {
+    /// Taking what the target gives.
+    Gather,
+    /// Making `left` more of a recipe at the target; `u32::MAX` is as many as possible.
+    Make { recipe: u32, left: u32 },
+}
+
+impl Work {
+    /// Asked for during the input stage, so this tick's turn of the clock must not count.
+    pub(super) fn making(
+        station: ObjectKey,
+        at: TileCoord,
+        recipe: u32,
+        left: u32,
+        beats: u64,
+    ) -> Work {
+        Work {
+            target: Target::Object(station),
+            wait: beats * TICKS_PER_BEAT + 1,
+            at,
+            task: Task::Make { recipe, left },
+        }
+    }
 }
 
 fn turn_ticks(skill: Skill) -> u64 {
     let beats = match skill {
         Skill::Salvaging => salvaging::TURN_BEATS,
         Skill::Fishing => fishing::TURN_BEATS,
-        // Not gathered; content is checked for this.
-        Skill::Fabrication | Skill::Cooking => 1,
+        Skill::Fabrication => fabrication::TURN_BEATS,
+        Skill::Cooking => cooking::TURN_BEATS,
     };
     beats * TICKS_PER_BEAT
 }
 
 impl World {
-    /// An item as it is spoken of: `raw_eel` is an eel.
+    /// An item as it is spoken of: `raw_eel` and `cooked_eel` are both an eel.
     pub(super) fn spoken_name(&self, item: u32) -> String {
         let name = self.item_info.get(&item).map(|i| i.name.as_str());
         let name = name.unwrap_or("something");
-        name.trim_start_matches("raw_").replace('_', " ")
+        let name = name.trim_start_matches("raw_");
+        name.trim_start_matches("cooked_").replace('_', " ")
     }
 
     /// Why `id` cannot gather this now.
@@ -91,6 +119,7 @@ impl World {
             target,
             wait: turn_ticks(gather.skill),
             at,
+            task: Task::Gather,
         });
     }
 
@@ -101,35 +130,50 @@ impl World {
             if let Some(work) = &mut player.work {
                 work.wait -= 1;
                 if work.wait == 0 {
-                    due.push((player.id, work.target));
+                    due.push((player.id, work.target, work.task));
                 }
             }
         }
-        for (id, target) in due {
-            let Some((gather, _)) = self.gatherable(id, target) else {
+        for (id, target, task) in due {
+            let next = match task {
+                Task::Gather => self.gather_turn(id, target, out),
+                Task::Make { recipe, .. } => {
+                    let skill = self.recipes.get(&recipe).map(|r| r.skill);
+                    skill
+                        .filter(|_| self.make_turn(id, recipe, out))
+                        .map(turn_ticks)
+                }
+            };
+            let Some(wait) = next else {
                 self.stop_work(id);
                 continue;
             };
-            let problem = self.gather_problem(id, &gather);
-            let carry_on = match problem {
-                Some(problem) => {
-                    if let Some(player) = self.players.get(&id) {
-                        tell(player, problem, out);
-                    }
-                    false
-                }
-                None => match gather.skill {
-                    Skill::Salvaging => self.salvage_turn(id, &gather, out),
-                    Skill::Fishing => self.fish_turn(id, &gather, out),
-                    Skill::Fabrication | Skill::Cooking => false,
-                },
-            };
-            if !carry_on {
-                self.stop_work(id);
-            } else if let Some(work) = self.players.get_mut(&id).and_then(|p| p.work.as_mut()) {
-                work.wait = turn_ticks(gather.skill);
+            if let Some(work) = self.players.get_mut(&id).and_then(|p| p.work.as_mut()) {
+                work.wait = wait;
             }
         }
+    }
+
+    /// One turn at a heap or spot. The wait before the next, or `None` to stop.
+    fn gather_turn(
+        &mut self,
+        id: PlayerId,
+        target: Target,
+        out: &mut Vec<Outbound>,
+    ) -> Option<u64> {
+        let (gather, _) = self.gatherable(id, target)?;
+        if let Some(problem) = self.gather_problem(id, &gather) {
+            if let Some(player) = self.players.get(&id) {
+                tell(player, problem, out);
+            }
+            return None;
+        }
+        let carry_on = match gather.skill {
+            Skill::Salvaging => self.salvage_turn(id, &gather, out),
+            Skill::Fishing => self.fish_turn(id, &gather, out),
+            Skill::Fabrication | Skill::Cooking => false,
+        };
+        carry_on.then(|| turn_ticks(gather.skill))
     }
 
     fn stop_work(&mut self, id: PlayerId) {

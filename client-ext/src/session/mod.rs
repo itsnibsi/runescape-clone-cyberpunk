@@ -592,6 +592,8 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             max_us: tick_max_us,
         }],
         ServerMessage::HelloReply(_) | ServerMessage::LoginReply(_) => Vec::new(),
+        // The make window comes with the client's part.
+        ServerMessage::MakeOpened { .. } | ServerMessage::MakeClosed => Vec::new(),
     }
 }
 

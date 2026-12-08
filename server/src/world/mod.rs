@@ -25,6 +25,8 @@ pub mod interest;
 mod items;
 #[cfg(test)]
 mod items_tests;
+#[cfg(test)]
+mod make_tests;
 pub mod npc;
 #[cfg(test)]
 mod npc_tests;
@@ -63,6 +65,7 @@ use shared::protocol::{
     ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage, UseTarget,
 };
 use shared::skills::Skill;
+use skills::Task;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// Default cap on client messages handled per player per tick; the rest are dropped.
@@ -140,6 +143,8 @@ pub struct World {
     currency: u32,
     /// By content id.
     var_info: BTreeMap<u32, scene::VarInfo>,
+    /// By content id.
+    recipes: BTreeMap<u32, scene::Recipe>,
     /// What levels open, for the message.
     unlocks: Vec<scene::Unlock>,
     scripts: Option<ScriptHost>,
@@ -206,6 +211,7 @@ impl World {
             currency: scene.currency,
             var_info: scene.vars,
             unlocks: scene.unlocks,
+            recipes: scene.recipes,
             scripts: None,
             talks: BTreeMap::new(),
             talks_closed: Vec::new(),
@@ -246,6 +252,7 @@ impl World {
         self.stage_item_views(&mut out);
         self.stage_bank_views(&mut out);
         self.stage_shop_views(&mut out);
+        self.stage_make_views(&mut out);
         self.stage_skill_views(&mut out);
         self.stage_chat(&mut out);
         out
@@ -318,6 +325,8 @@ impl World {
                             | ClientMessage::ShopClose
                     ) {
                         self.shop_intent(id, &msg, out);
+                    } else if matches!(msg, ClientMessage::Make { .. } | ClientMessage::MakeClose) {
+                        self.make_intent(id, &msg, out);
                     } else if matches!(
                         msg,
                         ClientMessage::DialogueContinue { .. }
@@ -408,6 +417,8 @@ impl World {
                 bank_dirty: false,
                 shop: None,
                 shop_told: None,
+                station: None,
+                station_told: None,
                 vars: profile.vars.into_iter().collect(),
                 skills_dirty: skills.iter().any(|&xp| xp > 0),
                 skills,
@@ -700,6 +711,7 @@ impl World {
             p.pending = None;
             p.bank_open = false;
             p.shop = None;
+            p.station = None;
         }
     }
 
@@ -809,6 +821,16 @@ impl World {
         }
         for p in self.players.values() {
             h.u64(p.shop.map_or(0, u64::from));
+        }
+        for p in self.players.values() {
+            let (station, x, y) = p.station.unwrap_or_default();
+            for v in [station, x as u32, y as u32] {
+                h.u64(u64::from(v));
+            }
+            if let Some(Task::Make { recipe, left }) = p.work.map(|w| w.task) {
+                h.u64(u64::from(recipe));
+                h.u64(u64::from(left));
+            }
         }
         for p in self.players.values() {
             for xp in p.skills {

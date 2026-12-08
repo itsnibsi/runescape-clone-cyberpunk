@@ -6,6 +6,7 @@
 use super::npc::LINGER_BEATS;
 use super::player::{Player, PlayerId};
 use super::scene::{Gather, ObjectKey};
+use super::skills::Task;
 use super::{Outbound, World};
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
@@ -25,6 +26,8 @@ enum Outcome {
     OpenShop(u32),
     /// Start gathering from it.
     Gather(Target),
+    /// Choose what to make at this station.
+    OpenMake(ObjectKey),
     /// A script has this option of this NPC (entity id).
     Script(u32, String),
 }
@@ -134,15 +137,22 @@ impl World {
 
     /// What there is to gather from `target`, and the tile of it nearest to the player.
     pub(super) fn gatherable(&self, id: PlayerId, target: Target) -> Option<(Gather, TileCoord)> {
-        let player = self.players.get(&id)?;
         let found = self.find(target)?;
-        let fp = found.footprint;
-        let at = TileCoord::new(
+        Some((found.gather?, self.nearest_of(id, found.footprint)?))
+    }
+
+    /// The tile of an object nearest to the player.
+    pub(super) fn nearest_tile(&self, id: PlayerId, object: ObjectKey) -> Option<TileCoord> {
+        self.nearest_of(id, self.find(Target::Object(object))?.footprint)
+    }
+
+    fn nearest_of(&self, id: PlayerId, fp: Footprint) -> Option<TileCoord> {
+        let player = self.players.get(&id)?;
+        Some(TileCoord::new(
             player.pos.x.clamp(fp.x, fp.x + fp.width - 1),
             player.pos.y.clamp(fp.y, fp.y + fp.length - 1),
             fp.plane,
-        );
-        Some((found.gather?, at))
+        ))
     }
 
     /// NPCs and ground items are only there for those who can see them.
@@ -236,7 +246,10 @@ impl World {
         // Asking again for what is already being done changes nothing, so clicking cannot restart or hurry it.
         if let Order::Act { action, .. } = order
             && action.using.is_none()
-            && player.work.is_some_and(|w| w.target == action.target)
+            // At a station, asking again is how to choose something else.
+            && player
+                .work
+                .is_some_and(|w| w.target == action.target && w.task == Task::Gather)
         {
             return;
         }
@@ -275,6 +288,7 @@ impl World {
             // Setting off to do something else leaves the bank and the shop.
             player.bank_open = false;
             player.shop = None;
+            player.station = None;
         }
     }
 
@@ -309,6 +323,10 @@ impl World {
                 }
                 Outcome::Gather(target) => {
                     self.start_work(id, target, out);
+                    continue;
+                }
+                Outcome::OpenMake(station) => {
+                    self.open_make(id, station);
                     continue;
                 }
                 Outcome::Script(npc, option) => {
@@ -378,8 +396,13 @@ impl World {
             };
         };
         if self.reaches(player.pos, &found) {
-            if action.using.is_some() {
-                return tell(NOTHING.into(), None);
+            if let Some(slot) = action.using {
+                return match action.target {
+                    Target::Object(key) if self.is_ingredient(player.id, slot, key.0) => {
+                        Some(Outcome::OpenMake(key))
+                    }
+                    _ => tell(NOTHING.into(), None),
+                };
             }
             if let Target::Ground(id) = action.target {
                 return Some(Outcome::PickUp(id));
@@ -390,6 +413,11 @@ impl World {
                 .is_some_and(|g| g.skill.gather_option() == Some(option.as_str()))
             {
                 return Some(Outcome::Gather(action.target));
+            }
+            if let Target::Object(key) = action.target
+                && self.makes(key.0, option)
+            {
+                return Some(Outcome::OpenMake(key));
             }
             if let Some((npc, _)) = found.speaker
                 && self.scripted(npc, option)

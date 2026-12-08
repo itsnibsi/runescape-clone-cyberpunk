@@ -1,6 +1,7 @@
 //! Player entity: identity, position and the queued walking path.
 
 use super::interaction::Action;
+use super::scene::ObjectKey;
 use super::skills::Work;
 use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
@@ -108,6 +109,10 @@ pub struct Player {
     pub shop: Option<u32>,
     /// The shop whose shelf the client has been sent.
     pub shop_told: Option<u32>,
+    /// The station whose make window is open.
+    pub station: Option<ObjectKey>,
+    /// What the client was last told of it.
+    pub station_told: Option<ObjectKey>,
     /// Script variables that differ from their default, by content id.
     pub vars: BTreeMap<u32, i32>,
     /// XP by `Skill::index`.
