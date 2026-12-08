@@ -46,6 +46,10 @@ Park ideas in `docs/backlog.md`.
 The UI gallery is done (`2026-12-08-ui-gallery.md`). Proposed order from here: moving
 fishing spots (part 3 of `2026-12-08-skills.md`), then step 13, combat, in playable parts.
 
+Approved, waiting for its moment: shared panel parts (tab row, button without keyboard focus, the frame of a
+middle-of-screen panel, an item's name and examine text for menus). Do it first when a fourth middle-of-screen panel
+is wanted or the make window is reworked.
+
 ## Done
 1. **Workspace scaffold** (`2026-12-06-workspace-scaffold.md`): Cargo workspace, Godot project, CI, ADRs.
 2. **Shared core** (`2026-12-06-shared-core.md`): XP curve, coordinates, collision, BFS pathfinding, protocol skeleton.
