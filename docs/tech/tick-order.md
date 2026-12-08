@@ -29,6 +29,8 @@ the world and paces it:
   (removing the sender closes the writer task, which closes the socket); the world gets a `Leave` next tick.
 - Timing: every tick logs `drain_us`, `world_us`, `route_us`, `total_us` and the player count at `debug`; `warn` over
   the soft budget (50 ms), `error` over the hard one (100 ms).
+- A world set up with `dev` also has the runner send each connection the average and worst tick time once a second
+  (`DevStats`). The world never sees these wall-clock figures.
 - Shutdown (`TickHandle::shutdown`, or dropping the handle) stops after the current tick; every live connection gets
   `Disconnect { ServerShutdown }`.
 

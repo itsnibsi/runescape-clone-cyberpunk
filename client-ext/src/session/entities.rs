@@ -212,6 +212,8 @@ impl EntityTable {
             | ClientEvent::Ground { .. }
             | ClientEvent::RunEnergy(_)
             | ClientEvent::Layout(_)
+            | ClientEvent::Pong { .. }
+            | ClientEvent::TickStats { .. }
             | ClientEvent::Disconnected(_) => {}
         }
     }

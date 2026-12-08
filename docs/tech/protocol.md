@@ -28,6 +28,11 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 15 (dev view)
+Server adds `DevStats { tick_avg_us, tick_max_us }` (index 21): how long the last 10 ticks took, once a second, sent by
+the tick runner and only on a server started with `--dev`. The client also sends the existing `Ping` once a second while
+its dev view is open.
+
 ### Protocol 14 (shops)
 Client adds `Buy { slot, item, amount }` (22), `Sell { slot, item, amount }` and `ShopClose` (24); `u32::MAX` is all, and
 `item` is what the client saw in the slot. Server adds `ShopOpened { shop, items }` (18), `Shop { items }` and

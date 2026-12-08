@@ -9,6 +9,7 @@
 use crate::content_library::map_fingerprint;
 use crate::session::entities::{EntityTable, Motion};
 use crate::session::launcher::LocalServer;
+use crate::session::meter::Meter;
 use crate::session::{ClientEvent, ConnectOptions, DisconnectCause, Session};
 use godot::prelude::*;
 use shared::constants::RUN_ENERGY_MAX;
@@ -37,6 +38,13 @@ pub struct GameConnection {
     fingerprint: Option<u64>,
     /// Start the local server with `::` commands allowed.
     dev: bool,
+    /// The ping in flight: its number and when it left.
+    ping: Option<(u32, Instant)>,
+    pings_sent: u32,
+    /// The last round trip, and the server's last tick times, in milliseconds.
+    ping_ms: Option<f64>,
+    tick_ms: Option<(f64, f64)>,
+    meter: Option<Meter>,
 }
 
 #[godot_api]
@@ -53,6 +61,11 @@ impl INode for GameConnection {
             disconnected: false,
             fingerprint: None,
             dev: false,
+            ping: None,
+            pings_sent: 0,
+            ping_ms: None,
+            tick_ms: None,
+            meter: None,
         }
     }
 
@@ -111,6 +124,59 @@ impl GameConnection {
                 self.last_error = format!("could not start the server: {e}");
                 false
             }
+        }
+    }
+
+    /// Time a round trip to the server; `dev_stats` has the answer once it is back.
+    #[func]
+    fn ping(&mut self) {
+        // Quietly nothing until we are in: the dev view asks from the start.
+        if !self.welcomed || self.disconnected {
+            return;
+        }
+        self.pings_sent = self.pings_sent.wrapping_add(1);
+        let nonce = self.pings_sent;
+        if let Some(session) = self.session.as_mut() {
+            session.ping(nonce);
+            self.ping = Some((nonce, Instant::now()));
+        }
+    }
+
+    /// `{ping_ms, tick_avg_ms, tick_max_ms, bytes_sent, bytes_received}` for the dev view. A time not yet known is -1.
+    #[func]
+    fn dev_stats(&self) -> VarDictionary {
+        let (sent, received) = self.session.as_ref().map_or((0, 0), Session::traffic);
+        let (avg, max) = self.tick_ms.unwrap_or((-1.0, -1.0));
+        vdict! {
+            "ping_ms" => self.ping_ms.unwrap_or(-1.0),
+            "tick_avg_ms" => avg,
+            "tick_max_ms" => max,
+            "bytes_sent" => sent as i64,
+            "bytes_received" => received as i64,
+        }
+    }
+
+    /// `{client_cpu, client_mb, server_cpu, server_mb}`: percent of the whole machine since the last call, and memory.
+    /// What cannot be read is -1, as is the server's when it is not our child.
+    #[func]
+    fn process_stats(&mut self) -> VarDictionary {
+        let server = self.server.as_ref().and_then(LocalServer::pid);
+        let mut pids = vec![std::process::id()];
+        pids.extend(server);
+        let usage = self.meter.get_or_insert_with(Meter::default).sample(&pids);
+        let figures = |index: usize| match usage.get(index).copied().flatten() {
+            Some(u) => (
+                f64::from(u.cpu_percent),
+                u.memory_bytes as f64 / 1_048_576.0,
+            ),
+            None => (-1.0, -1.0),
+        };
+        let ((client_cpu, client_mb), (server_cpu, server_mb)) = (figures(0), figures(1));
+        vdict! {
+            "client_cpu" => client_cpu,
+            "client_mb" => client_mb,
+            "server_cpu" => server_cpu,
+            "server_mb" => server_mb,
         }
     }
 
@@ -556,6 +622,15 @@ impl GameConnection {
                         "type" => "run_energy",
                         "percent" => f64::from(energy) * 100.0 / f64::from(RUN_ENERGY_MAX),
                     });
+                }
+                ClientEvent::Pong { nonce, at } => {
+                    if let Some((_, left)) = self.ping.filter(|&(n, _)| n == nonce) {
+                        self.ping_ms = Some(at.duration_since(left).as_secs_f64() * 1000.0);
+                        self.ping = None;
+                    }
+                }
+                ClientEvent::TickStats { avg_us, max_us } => {
+                    self.tick_ms = Some((f64::from(avg_us) / 1000.0, f64::from(max_us) / 1000.0));
                 }
                 ClientEvent::Layout(layout) => {
                     out.push(&vdict! { "type" => "layout", "text" => layout.as_str() });

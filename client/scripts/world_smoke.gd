@@ -777,29 +777,44 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	windows.set_editing(false)
 	return ""
 
-## The dev readout, what gets highlighted, and the slot grids. Returns what went wrong, or an empty string.
+## The dev view, what gets highlighted, and the slot grids. Returns what went wrong, or an empty string.
 func _panels(world: Node3D, conn: Node) -> Variant:
 	var windows: Control = world.windows
 	windows.reset()
 	for i in 3:
 		await get_tree().process_frame
 
-	# The dev readout: a small list over a dark backing, F1 hides it, typing or not.
-	var dev: Control = world.dev_panel
-	var readout: Label = dev.find_children("*", "Label", true, false)[0]
-	if not dev.visible or readout.text.split("\n").size() < 5 or readout.get_theme_font_size("font_size") > 11:
-		return "dev readout: visible %s, '%s'" % [dev.visible, readout.text]
-	var backing := dev.get_theme_stylebox("panel") as StyleBoxFlat
-	if backing == null or backing.bg_color.a >= 1.0 or backing.bg_color.v > 0.2:
-		return "the readout has no see-through dark backing"
+	# The dev view: F1 goes round compact, full and off, typing or not.
+	var dev: Control = world.dev_view
+	var said := func(words: Array) -> bool: return words.all(func(w: String) -> bool: return dev.text().contains(w))
+	if not dev.visible or dev.graphs_shown():
+		return "the dev view does not start compact"
+	if not await _until(func() -> bool: return said.call(["fps", "frame", "ping", "tick"]) and not dev.text().contains("?")):
+		return "the compact view says '%s'" % dev.text()
+	if dev.text().contains("draw calls"):
+		return "the compact view says too much"
+	_key(world, KEY_F1)
+	await get_tree().create_timer(1.3).timeout
+	if not dev.visible or not dev.graphs_shown() 			or not said.call(["draw calls", "triangles", "tile", "NPCs", "items", "nodes", "game cpu", "server cpu"]):
+		return "the full view says '%s'" % dev.text()
+	if dev.text().contains("?"):
+		return "figures are missing from '%s'" % dev.text()
+	get_tree().root.size = Vector2i(1024, 640)
+	for i in 3:
+		await get_tree().process_frame
+	if not Rect2(0, 0, 1024, 640).encloses(dev.get_global_rect()):
+		return "the full view does not fit: %s" % [dev.get_global_rect()]
+	get_tree().root.size = Vector2i(1280, 720)
+	if dev.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		return "the dev view takes clicks"
 	_key(world, KEY_F1)
 	await get_tree().process_frame
 	if dev.visible:
-		return "F1 did not hide the readout"
+		return "a second F1 did not turn it off"
 	world.chat.activate()
 	_key(world, KEY_F1)
-	if not dev.visible or not world.chat.active():
-		return "F1 while typing: readout %s, chat %s" % [dev.visible, world.chat.active()]
+	if not dev.visible or dev.graphs_shown() or not world.chat.active():
+		return "F1 while typing: shown %s, chat %s" % [dev.visible, world.chat.active()]
 	world.chat.deactivate()
 
 	# Only what can be used lights up; scenery with nothing but examine does not.

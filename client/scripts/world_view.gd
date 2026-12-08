@@ -25,6 +25,7 @@ const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const Veil := preload("res://scripts/ui/veil.gd")
+const DevView := preload("res://scripts/dev_view.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -33,7 +34,6 @@ const HoverTip := preload("res://scripts/ui/hover_tip.gd")
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
 const ARRIVE_EPSILON := 0.05
-const STATUS_INTERVAL := 0.1
 ## A target answered at once stays marked this long, so the click still registers.
 const MIN_MARK_SECONDS := 0.6
 
@@ -61,7 +61,7 @@ var menu: PanelContainer
 var minimap: Control
 var messages: ScrollContainer
 var chat: VBoxContainer
-var dev_panel: PanelContainer  # the F1 readout
+var dev_view: DevView  # the F1 overlay
 var _clock := 0  # when logging in began, and its last stage
 var _clock_last := 0
 var _stages_left := 3
@@ -86,10 +86,8 @@ var _pointer_gone := false  # the mouse has left the game window
 var _highlighted: Node3D
 var _highlight: StandardMaterial3D
 
-var _status: Label
 var _banner: PanelContainer
 var _banner_label: Label
-var _status_timer := 0.0
 
 func _ready() -> void:
 	_clock = Time.get_ticks_msec()
@@ -143,7 +141,7 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
-		dev_panel.visible = not dev_panel.visible
+		dev_view.cycle()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		_escape()
 	elif settings.visible or (event is InputEventKey and (chat.active() or typing_amount())):
@@ -456,10 +454,6 @@ func _process(delta: float) -> void:
 	_update_destination(own)
 	_update_selection(delta)
 	_update_minimap(own)
-	_status_timer += delta
-	if _status_timer >= STATUS_INTERVAL:
-		_status_timer = 0.0
-		_update_status(own)
 
 func _handle_event(event: Dictionary) -> void:
 	match event.type:
@@ -678,16 +672,6 @@ func _update_minimap(own: int) -> void:
 	var heaps: Array = ground.tiles().map(func(tile: Vector2i) -> Vector2: return Vector2(tile) + middle)
 	minimap.show_state(conn.entity_position(own) + middle, rig.yaw, people, flag, heaps)
 
-func _update_status(own: int) -> void:
-	var state := "connected" if conn.is_connected_to_server() else "offline"
-	var where := "-"
-	if own >= 0:
-		var p: Vector2 = conn.entity_position(own)
-		where = "%d, %d" % [floori(p.x), floori(p.y)]
-	_status.text = "Dev view (F1)\n%s\ntick %d\ntile %s\nplayers in view %d\n%s (R)\nrun energy %d%%" % [
-		state, conn.tick(), where, maxi(views.size() - npcs.size() - 1, 0), "run" if run_enabled else "walk",
-		floori(energy)]
-
 # ---- scene construction ----
 
 func _cmdline_value(prefix: String) -> String:
@@ -843,27 +827,10 @@ func _build_ui() -> void:
 	_banner.visible = false
 	layer.add_child(_banner)
 
-## Top left: the dev readout.
+## Top left: the dev view.
 func _build_corner(layer: CanvasLayer) -> void:
-	var corner := VBoxContainer.new()
-	corner.position = Vector2(8.0, 8.0)
-	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(corner)
-
-	dev_panel = PanelContainer.new()
-	dev_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dev_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var backing := StyleBoxFlat.new()
-	backing.bg_color = Color(0.03, 0.035, 0.045, 0.7)
-	backing.set_content_margin_all(6.0)
-	backing.set_corner_radius_all(3)
-	dev_panel.add_theme_stylebox_override(&"panel", backing)
-	corner.add_child(dev_panel)
-	_status = Label.new()
-	_status.add_theme_font_size_override(&"font_size", 11)
-	_status.add_theme_constant_override(&"line_spacing", 0)
-	_status.text = "Dev view (F1)\nstarting..."
-	dev_panel.add_child(_status)
+	dev_view = DevView.new(self)
+	layer.add_child(dev_view)
 
 ## The default places are for a 1280 x 720 screen; each window keeps to its corner on others.
 func _build_windows(layer: CanvasLayer) -> void:

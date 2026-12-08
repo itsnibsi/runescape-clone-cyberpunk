@@ -1,5 +1,5 @@
 extends HBoxContainer
-## The row that picks how many a left click moves, in the bank and the shop: 1, 5, 10 or All, and a field for a typed
+## The row that picks how many a left click moves in the bank: 1, 5, 10 or All, and a field for a typed
 ## number that appears when a menu entry asks for one. `entries` builds the menu for something that moves in amounts.
 
 ## "All", as the server reads it.

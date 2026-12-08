@@ -22,6 +22,7 @@
   just shows the message.
 - Immediate saves for economically important events once trades and the Exchange exist (CLAUDE.md §4).
 - Rethink the window system, including hiding and bringing back windows.
+- A dev console, and the tile grid, collision, path, entity id and interest radius overlays (CLAUDE.md §10).
 - A UI scale setting that sizes panels and the words over the world together.
 - More tree variants (each is built once and shared), and `MultiMesh` for vegetation.
 - Baked lighting for fixed lamps, if shadows cost too much. The sun is to move and the world is assembled at run time, so

@@ -1,4 +1,7 @@
-# Playtest fixes (draft for approval)
+# Playtest fixes
+
+Status: **built**, all four parts. Of the shadow changes only the two sun splits stayed: grass shadows cost almost
+nothing. Login timings are waiting on a run from the editor.
 
 ## Goal
 Fix what hand testing of the bank, shop, interface and dev readout turned up, and add auto-login and logout.

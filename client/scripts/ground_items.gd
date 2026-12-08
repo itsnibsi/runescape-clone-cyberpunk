@@ -44,6 +44,10 @@ func apply(added: Array, removed: PackedInt64Array) -> void:
 	for tile: Vector2i in changed:
 		_relabel(tile)
 
+## How many things lie in view.
+func count() -> int:
+	return _items.size()
+
 ## The tiles with something on them.
 func tiles() -> Array:
 	return _columns.keys()

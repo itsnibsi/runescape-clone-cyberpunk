@@ -789,3 +789,32 @@ fn buying_and_selling_at_a_shop() {
     c.wait("it closed", |l| l.contains(&ClientEvent::ShopClosed));
     rt.block_on(server.stop());
 }
+
+/// The dev view's numbers: a ping comes back, bytes are counted both ways, and a dev server reports its tick time.
+#[test]
+fn ping_traffic_and_tick_stats_reach_the_client() {
+    let server = TestServer::start_with(ServerConfig {
+        tick_interval: Duration::from_millis(5),
+        world: server::world::WorldConfig {
+            dev: true,
+            ..Default::default()
+        },
+        ..ServerConfig::default()
+    });
+    let mut client = Client::connect(server.addr());
+    let (sent_before, _) = client.session.traffic();
+    client.session.ping(41);
+    assert!(client.session.traffic().0 > sent_before);
+
+    let deadline = Instant::now() + WAIT;
+    let (mut pong, mut stats) = (false, false);
+    while !(pong && stats) && Instant::now() < deadline {
+        for event in client.session.poll() {
+            pong |= matches!(event, ClientEvent::Pong { nonce: 41, .. });
+            stats |= matches!(event, ClientEvent::TickStats { .. });
+        }
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    assert!(pong && stats, "pong {pong}, stats {stats}");
+    assert!(client.session.traffic().1 > 0);
+}

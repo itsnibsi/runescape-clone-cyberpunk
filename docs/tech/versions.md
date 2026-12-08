@@ -2,7 +2,7 @@
 
 | Item | Version | Notes |
 |---|---|---|
-| Rust | 1.98.1 (MSRV 1.94 from gdext/sqlx) | edition 2024 |
+| Rust | 1.98.1 (MSRV 1.95 from sysinfo; 1.94 from gdext/sqlx) | edition 2024 |
 | Godot | 4.7.2-stable | local: `D:\Tools\Godot-4.7.2\` (not committed). 4.8 is still in development |
 | godot (gdext) | 0.5.6, feature `api-4-7` | |
 | mlua | 0.12.3, features `luau`, `vendored` | needs a C++ compiler (MSVC on Windows) |
@@ -13,6 +13,7 @@
 | postcard | 1.2.0 (`use-std`) | 2.0 is only an RC, see ADR 0002 |
 | serde | 1.x (`derive`) | |
 | thiserror | 2.0.21 | |
+| sysinfo | 0.40.5, no default features, `system` | processor and memory use for the dev view (checked 2026-12-08) |
 | toml | 1.2.3 | content definitions and the id lock (checked 2026-12-07) |
 | serde_json | 1.0.157 | character snapshots |
 | tempfile | 3.27.0 (dev only) | temporary database files in tests |

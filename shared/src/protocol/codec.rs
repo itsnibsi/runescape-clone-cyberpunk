@@ -211,6 +211,13 @@ mod tests {
             [2, 1, 4, 1]
         );
         assert_eq!(encode(&ServerMessage::Pong { nonce: 9 }).unwrap(), [1, 9]);
+        let stats = ServerMessage::DevStats {
+            tick_avg_us: 5,
+            tick_max_us: 300,
+        };
+        let bytes = encode(&stats).unwrap();
+        assert_eq!(bytes[1..], [5, 172, 2]);
+        assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), stats);
     }
 
     /// Variants appended in protocol 1 (after `Disconnect`, index 2): `Welcome` = 3, `Sync` = 4.

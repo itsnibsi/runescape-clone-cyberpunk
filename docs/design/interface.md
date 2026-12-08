@@ -69,8 +69,14 @@ Slots never change size: the window decides how many go across, and the rest scr
 
 The minimum game window is 1024 x 640. The default layout is provisional.
 
-**Dev readout:** top left, one fact per row in small type on a see-through backing. `F1` hides
-and shows it. Names and speech over heads are 22 pt, speech wrapping at 640 px.
+**Dev view** (`dev_view.gd`, `dev_graph.gd`): top left, never takes the mouse. `F1` goes round compact, full and off;
+debug builds start compact, release builds off.
+- Compact: fps, frame time (and what the slowest 1% exceed), server tick time (average and worst), ping.
+- Full adds graphs of frame time (with CPU and GPU render time), server tick and network traffic; draw calls (visible
+  and shadow), triangles, video memory; tile, map square and tick; players, NPCs, ground items, nodes; processor and
+  memory use of the game and its server. GPU load has no portable source, so the GPU is shown in milliseconds.
+
+Names and speech over heads are 22 pt, speech wrapping at 640 px.
 
 **Adding a window:** `windows.add_window(id, title, content, min_size, default_rect)` in `world_view.gd`, and a picture
 in `ui/window_icons.gd`. Contents are any `Control`; give it `MOUSE_FILTER_PASS` or `IGNORE` so a camera drag can cross it. In saved

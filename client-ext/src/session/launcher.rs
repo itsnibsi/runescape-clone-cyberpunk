@@ -121,6 +121,11 @@ impl LocalServer {
         }
     }
 
+    /// The child's process id, while it is running.
+    pub fn pid(&self) -> Option<u32> {
+        self.child.as_ref().map(std::process::Child::id)
+    }
+
     /// Where the server listens.
     pub fn addr(&self) -> SocketAddr {
         self.addr

@@ -5,6 +5,7 @@ extends Node
 ## `--select=<name>` chooses that thing's first option just before the picture; `--walk=x,y` sets off just before it, `--run` turns running on first.
 ## `--edit` shows the interface being edited, `--esc` the `Esc` screen. `--chat` has both players talk and leaves
 ## a long line typed in the box. `--items` fills part of the inventory and drops a few things.
+## `--dev` opens the dev view in full.
 ## `--gear` puts on one of everything wearable and shows the Equipment window.
 ## `--shop` (with `--at=` beside the stall) sells Bel a few things and shows the shop; `--sell` too shows its Sell tab.
 ## `--bank` (with `--at=` beside the ticket window) banks a few things and shows the bank on its equipment tab.
@@ -178,6 +179,9 @@ func run(args: PackedStringArray) -> void:
 		world.menu.close()
 		world.settings.open()
 		await get_tree().process_frame
+	if "--dev" in args:
+		world.dev_view.set_mode(world.dev_view.Mode.FULL)
+		await get_tree().create_timer(8.0).timeout
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	print("SHOT:", out_path, " ", image.save_png(out_path), " ", image.get_size())

@@ -161,6 +161,36 @@ pub fn report_tick(r: &TickReport, budget: &TickBudget) {
     }
 }
 
+/// How many ticks one `DevStats` message covers: a second's worth.
+pub const STATS_TICKS: u32 = 10;
+
+/// Adds up tick durations for the dev view.
+#[derive(Default)]
+pub struct TickStats {
+    count: u32,
+    sum: Duration,
+    max: Duration,
+}
+
+impl TickStats {
+    /// Take in one tick's duration; every [`STATS_TICKS`]th returns the message to send and starts over.
+    pub fn record(&mut self, took: Duration) -> Option<ServerMessage> {
+        self.count += 1;
+        self.sum += took;
+        self.max = self.max.max(took);
+        if self.count < STATS_TICKS {
+            return None;
+        }
+        let micros = |d: Duration| u32::try_from(d.as_micros()).unwrap_or(u32::MAX);
+        let message = ServerMessage::DevStats {
+            tick_avg_us: micros(self.sum / self.count),
+            tick_max_us: micros(self.max),
+        };
+        *self = Self::default();
+        Some(message)
+    }
+}
+
 /// Handle to the running tick thread.
 pub struct TickHandle {
     stop: std_mpsc::Sender<()>,
@@ -202,7 +232,9 @@ impl TickRunner {
         let (stop, stop_rx) = std_mpsc::channel();
         let ticks = Arc::new(AtomicU64::new(0));
         let players = Arc::new(AtomicUsize::new(0));
+        let stats = world.is_dev().then(TickStats::default);
         let state = LoopState {
+            stats,
             world,
             events,
             interval,
@@ -245,6 +277,8 @@ struct LoopState {
     /// Online claims, released once the tick that processed the connection's `Leave` has queued its save.
     claims: HashMap<ConnId, OnlineClaim>,
     leaving: Vec<ConnId>,
+    /// Only a dev server tells clients how long its ticks take.
+    stats: Option<TickStats>,
 }
 
 impl LoopState {
@@ -315,6 +349,11 @@ impl LoopState {
             },
             &self.budget,
         );
+        if let Some(message) = self.stats.as_mut().and_then(|s| s.record(done - started)) {
+            for tx in self.conns.values() {
+                let _ = tx.try_send(message.clone()); // a full queue only misses a reading
+            }
+        }
     }
 
     /// Stage 1 input: network events become this tick's input queue, in arrival order.
@@ -635,6 +674,53 @@ mod tests {
             );
         }
         assert!(saw, "connection was told about the shutdown");
+    }
+
+    #[test]
+    fn tick_stats_report_the_average_and_worst_once_a_second() {
+        let mut stats = TickStats::default();
+        let us = Duration::from_micros;
+        for n in 1..STATS_TICKS {
+            assert_eq!(stats.record(us(100)), None, "tick {n}");
+        }
+        let expected = ServerMessage::DevStats {
+            tick_avg_us: 190,
+            tick_max_us: 1000,
+        };
+        assert_eq!(stats.record(us(1000)), Some(expected));
+        // It starts over, so one slow tick does not stay the worst for ever.
+        for _ in 1..STATS_TICKS {
+            assert_eq!(stats.record(us(50)), None);
+        }
+        let fresh = ServerMessage::DevStats {
+            tick_avg_us: 50,
+            tick_max_us: 50,
+        };
+        assert_eq!(stats.record(us(50)), Some(fresh));
+    }
+
+    fn stats_seen(dev: bool) -> bool {
+        let (events, rx) = mpsc::channel(256);
+        let config = WorldConfig {
+            dev,
+            ..WorldConfig::default()
+        };
+        let world = World::new(config, open_map());
+        let handle = TickRunner::spawn(world, rx, MS(5), TickBudget::default(), None);
+        let r = Rig { events, handle };
+        let (_conn, mut out) = connect(&r, 1, 1024);
+        eventually("enough ticks", || {
+            r.handle.ticks_completed() > u64::from(STATS_TICKS) * 3
+        });
+        r.handle.shutdown();
+        std::iter::from_fn(|| out.try_recv().ok())
+            .any(|m| matches!(m, ServerMessage::DevStats { .. }))
+    }
+
+    #[test]
+    fn only_a_dev_server_sends_tick_stats() {
+        assert!(stats_seen(true));
+        assert!(!stats_seen(false));
     }
 
     #[test]

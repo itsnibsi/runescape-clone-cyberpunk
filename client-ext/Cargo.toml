@@ -12,6 +12,7 @@ shared.workspace = true
 godot.workspace = true
 mlua.workspace = true
 thiserror.workspace = true
+sysinfo.workspace = true
 
 [dev-dependencies]
 server = { path = "../server" }

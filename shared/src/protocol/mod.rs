@@ -16,7 +16,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 14;
+pub const PROTOCOL_VERSION: u16 = 15;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -252,6 +252,11 @@ pub enum ServerMessage {
     },
     /// The server closed the shop.
     ShopClosed,
+    /// How long recent ticks took, in microseconds, once a second. Only a server started with `--dev` sends it.
+    DevStats {
+        tick_avg_us: u32,
+        tick_max_us: u32,
+    },
 }
 
 /// Outcome of a `Login`.

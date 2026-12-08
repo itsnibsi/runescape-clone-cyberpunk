@@ -585,6 +585,11 @@ impl World {
         self.cfg.spawn
     }
 
+    /// Whether this world was set up for development.
+    pub fn is_dev(&self) -> bool {
+        self.cfg.dev
+    }
+
     pub fn tick_count(&self) -> u64 {
         self.tick
     }

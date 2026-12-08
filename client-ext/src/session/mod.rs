@@ -6,6 +6,7 @@
 
 pub mod entities;
 pub mod launcher;
+pub mod meter;
 
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
@@ -16,6 +17,8 @@ use shared::protocol::{
 };
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpStream};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::time::{Duration, Instant};
 use thiserror::Error;
@@ -84,6 +87,16 @@ pub enum ClientEvent {
     RunEnergy(u16),
     /// Our saved interface layout, as we once sent it.
     Layout(String),
+    /// The answer to a ping, with when it arrived.
+    Pong {
+        nonce: u32,
+        at: Instant,
+    },
+    /// How long a dev server's recent ticks took.
+    TickStats {
+        avg_us: u32,
+        max_us: u32,
+    },
     /// The connection ended. Always the last event, and sent exactly once.
     Disconnected(DisconnectCause),
 }
@@ -198,6 +211,9 @@ const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 pub struct Session {
     stream: TcpStream,
     events: Receiver<ClientEvent>,
+    /// Bytes since logging in.
+    sent: u64,
+    received: Arc<AtomicU64>,
 }
 
 impl Session {
@@ -266,11 +282,18 @@ impl Session {
         stream.set_read_timeout(None).map_err(io)?;
         let reader = stream.try_clone().map_err(io)?;
         let (tx, events) = mpsc::channel();
+        let received = Arc::new(AtomicU64::new(0));
+        let counter = received.clone();
         std::thread::Builder::new()
             .name("client-reader".into())
-            .spawn(move || reader_loop(reader, fb, tx))
+            .spawn(move || reader_loop(reader, fb, tx, &counter))
             .map_err(io)?;
-        Ok(Session { stream, events })
+        Ok(Session {
+            stream,
+            events,
+            sent: 0,
+            received,
+        })
     }
 
     /// Everything that arrived since the last call. Never blocks.
@@ -285,6 +308,16 @@ impl Session {
             y: target.y,
             run,
         });
+    }
+
+    /// Ask the server to answer at once, to time the round trip.
+    pub fn ping(&mut self, nonce: u32) {
+        self.send(&ClientMessage::Ping { nonce });
+    }
+
+    /// Bytes sent and received since logging in.
+    pub fn traffic(&self) -> (u64, u64) {
+        (self.sent, self.received.load(Ordering::Relaxed))
     }
 
     /// Switch between walking and running, also on the way somewhere.
@@ -410,6 +443,7 @@ impl Session {
         let Ok(frame) = encode_frame(msg) else {
             return;
         };
+        self.sent += frame.len() as u64;
         if self.stream.write_all(&frame).is_err() {
             // Closing the socket makes the reader thread report the (single) `Disconnected` event.
             let _ = self.stream.shutdown(Shutdown::Both);
@@ -487,13 +521,27 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             *reason = Some(r);
             Vec::new()
         }
-        ServerMessage::HelloReply(_)
-        | ServerMessage::Pong { .. }
-        | ServerMessage::LoginReply(_) => Vec::new(),
+        ServerMessage::Pong { nonce } => vec![ClientEvent::Pong {
+            nonce,
+            at: Instant::now(),
+        }],
+        ServerMessage::DevStats {
+            tick_avg_us,
+            tick_max_us,
+        } => vec![ClientEvent::TickStats {
+            avg_us: tick_avg_us,
+            max_us: tick_max_us,
+        }],
+        ServerMessage::HelloReply(_) | ServerMessage::LoginReply(_) => Vec::new(),
     }
 }
 
-fn reader_loop(mut stream: TcpStream, mut fb: FrameBuffer, tx: Sender<ClientEvent>) {
+fn reader_loop(
+    mut stream: TcpStream,
+    mut fb: FrameBuffer,
+    tx: Sender<ClientEvent>,
+    received: &AtomicU64,
+) {
     let mut reason = None;
     let cause = 'read: loop {
         loop {
@@ -515,7 +563,10 @@ fn reader_loop(mut stream: TcpStream, mut fb: FrameBuffer, tx: Sender<ClientEven
         let mut buf = [0u8; 4096];
         match stream.read(&mut buf) {
             Ok(0) => break reason.map_or(DisconnectCause::Closed, DisconnectCause::Server),
-            Ok(n) => fb.push(&buf[..n]),
+            Ok(n) => {
+                received.fetch_add(n as u64, Ordering::Relaxed);
+                fb.push(&buf[..n]);
+            }
             Err(e) if e.kind() == ErrorKind::Interrupted => {}
             Err(e) => {
                 break reason.map_or(DisconnectCause::Io(e.to_string()), DisconnectCause::Server);
