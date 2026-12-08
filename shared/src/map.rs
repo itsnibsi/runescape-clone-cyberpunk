@@ -160,8 +160,25 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
             }
         }
         for npc in &file.square.npcs {
-            if !defs.npcs.contains_key(&npc.key) {
+            let Some(def) = defs.npcs.get(&npc.key) else {
                 errors.push(error(label, Some(&npc.key), "unknown npc"));
+                continue;
+            };
+            if def.in_water {
+                let tile = collision.get(TileCoord::new(npc.x, npc.y, 0));
+                if !tile.contains(CollisionFlags::WATER) {
+                    errors.push(error(
+                        label,
+                        Some(&npc.key),
+                        "stands in water, and this is not",
+                    ));
+                } else if npc.wander > 0 || !npc.route.is_empty() {
+                    errors.push(error(
+                        label,
+                        Some(&npc.key),
+                        "something in the water stays put",
+                    ));
+                }
             } else if blocked(&collision, npc.x, npc.y) {
                 errors.push(error(label, Some(&npc.key), "stands on a blocked tile"));
             } else if let Some(problem) = movement_problem(&collision, npc) {
@@ -474,6 +491,12 @@ shape = "wall"
 model = "litter.glb"
 blocks_walk = false
 
+[npc.ripple]
+name = "Ripple"
+examine = "x"
+model = "ripple.tscn"
+in_water = true
+
 [npc.mara]
 name = "Mara"
 examine = "x"
@@ -540,6 +563,32 @@ model = "mara.tscn"
                 .collect::<Vec<_>>()
                 .join("\n"),
         }
+    }
+
+    #[test]
+    fn something_in_the_water_stands_only_on_water() {
+        let spawn = |x: i32| {
+            format!(
+                "[[npc]]
+key = \"npc.ripple\"
+x = {x}
+y = 20
+"
+            )
+        };
+        // The second row from the south is open ground; its first tile is made water.
+        let dry = yard(&spawn(12));
+        assert!(errors(&dry).contains("stands in water"), "{}", errors(&dry));
+        let wet = yard(&spawn(10));
+        let row = format!("\"{}{}", ".".repeat(10), "dddddddd");
+        let at = wet.rfind(&row).expect("the south row of the patch");
+        let mut text = wet.clone();
+        text.replace_range(at + 11..at + 12, "w");
+        assert!(
+            load(&[("0_0.toml", &text)]).is_ok(),
+            "{:?}",
+            load(&[("0_0.toml", &text)]).err()
+        );
     }
 
     #[test]

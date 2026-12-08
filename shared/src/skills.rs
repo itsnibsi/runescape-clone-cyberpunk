@@ -1,0 +1,71 @@
+//! The skills that exist. Saves and the protocol refer to a skill by its index, so this list is append-only.
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Skill {
+    Salvaging,
+    Fabrication,
+    Fishing,
+    Cooking,
+}
+
+impl Skill {
+    pub const ALL: [Skill; 4] = [
+        Skill::Salvaging,
+        Skill::Fabrication,
+        Skill::Fishing,
+        Skill::Cooking,
+    ];
+
+    pub fn index(self) -> usize {
+        self as usize
+    }
+
+    /// As the player reads it.
+    pub fn name(self) -> &'static str {
+        match self {
+            Skill::Salvaging => "Salvaging",
+            Skill::Fabrication => "Fabrication",
+            Skill::Fishing => "Fishing",
+            Skill::Cooking => "Cooking",
+        }
+    }
+
+    /// From the lowercase name content and commands use.
+    pub fn from_name(name: &str) -> Option<Skill> {
+        let mut skills = Skill::ALL.into_iter();
+        skills.find(|s| s.name().to_lowercase() == name)
+    }
+
+    /// The option that gathers with this skill, for those that gather.
+    pub fn gather_option(self) -> Option<&'static str> {
+        match self {
+            Skill::Salvaging => Some("Salvage"),
+            Skill::Fishing => Some("Fish"),
+            Skill::Fabrication | Skill::Cooking => None,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn skills_keep_their_numbers() {
+        let names: Vec<&str> = Skill::ALL.iter().map(|s| s.name()).collect();
+        assert_eq!(names, ["Salvaging", "Fabrication", "Fishing", "Cooking"]);
+        for (i, skill) in Skill::ALL.into_iter().enumerate() {
+            assert_eq!(skill.index(), i);
+        }
+    }
+
+    #[test]
+    fn a_skill_is_found_by_its_lowercase_name() {
+        assert_eq!(Skill::from_name("fishing"), Some(Skill::Fishing));
+        assert_eq!(Skill::from_name("Fishing"), None);
+        assert_eq!(Skill::from_name("sailing"), None);
+    }
+}

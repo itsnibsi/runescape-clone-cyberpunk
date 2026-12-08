@@ -3,6 +3,7 @@
 use super::{Defs, Kind, VarDef, VarValue, VarbitDef};
 use crate::inventory::MAX_STACK;
 use crate::shop::{CURRENCY_KEY, SHOP_SLOTS};
+use crate::xp::MAX_LEVEL;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;
@@ -42,6 +43,7 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
     }
     loader.check_varbits();
     loader.check_shops();
+    loader.check_gathering();
     if loader.errors.is_empty() {
         Ok(loader.defs)
     } else {
@@ -257,6 +259,54 @@ impl Loader {
                     problems.push((key.clone(), message.into()));
                 }
                 _ => {}
+            }
+        }
+        for (key, message) in problems {
+            let file = self.seen[&key].clone();
+            self.error(&file, Some(&key), message);
+        }
+    }
+
+    /// What gathering gives and needs, once every file is in.
+    fn check_gathering(&mut self) {
+        let objects = self.defs.objects.iter();
+        let objects = objects.filter_map(|(k, d)| Some((k, d.gather.as_ref()?, &d.options)));
+        let npcs = self.defs.npcs.iter();
+        let npcs = npcs.filter_map(|(k, d)| Some((k, d.gather.as_ref()?, &d.options)));
+        let mut problems = Vec::new();
+        for (key, gather, options) in objects.chain(npcs) {
+            for item in [Some(&gather.item), gather.tool.as_ref()]
+                .into_iter()
+                .flatten()
+            {
+                // An item that was declared but broken already has its own error.
+                if !(item.starts_with("item.") && self.seen.contains_key(item)) {
+                    problems.push((key.clone(), format!("no such item {item:?}")));
+                }
+            }
+            match gather.skill.gather_option() {
+                None => {
+                    let message = format!("{} is not gathered", gather.skill.name());
+                    problems.push((key.clone(), message));
+                }
+                Some(option) if !options.iter().any(|o| o == option) => {
+                    let message = format!("gathering needs the option {option:?}");
+                    problems.push((key.clone(), message));
+                }
+                Some(_) => {}
+            }
+            if !(1..=MAX_LEVEL).contains(&gather.level) {
+                problems.push((key.clone(), format!("level must be 1 to {MAX_LEVEL}")));
+            }
+            if gather.xp == 0 {
+                problems.push((key.clone(), "xp must be at least 1".into()));
+            }
+            let [low, high] = gather.chance;
+            if low == 0 || low > high || high > 100 {
+                problems.push((
+                    key.clone(),
+                    "chance is two percentages, 1 to 100, not falling".into(),
+                ));
             }
         }
         for (key, message) in problems {

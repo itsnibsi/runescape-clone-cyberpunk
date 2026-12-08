@@ -118,6 +118,7 @@ mod tests {
             blocks_projectiles: false,
             options: Vec::new(),
             reach_over: false,
+            gather: None,
         }
     }
 

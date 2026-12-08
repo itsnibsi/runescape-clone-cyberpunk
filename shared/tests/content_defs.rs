@@ -1,5 +1,6 @@
 use shared::content::{ContentError, Defs, VarValue, VarbitDef, load_defs};
 use shared::equipment::GearSlot;
+use shared::skills::Skill;
 use std::fs;
 use tempfile::TempDir;
 
@@ -421,4 +422,55 @@ fn trade_and_a_shop_come_together() {
     ] {
         assert_one_error(&format!("{shop}{npc}"), "npc.bel", needle);
     }
+}
+
+/// An item to gather, a tool for it, and an object that gives it with `gather` as written.
+fn gathering(gather: &str, option: &str) -> String {
+    format!(
+        "[item.scrap]\n{NAMED}\n[item.bar]\n{NAMED}\n[object.heap]\n{NAMED}model = \"h.tscn\"\n\
+         options = [\"{option}\"]\ngather = {{ {gather} }}\n"
+    )
+}
+
+const HEAP: &str = "skill = \"salvaging\", level = 5, xp = 20, item = \"item.scrap\", \
+                    tool = \"item.bar\", chance = [45, 85]";
+
+#[test]
+fn what_can_be_gathered_is_read_from_objects_and_npcs() {
+    let defs = load(&[("a.toml", &gathering(HEAP, "Salvage"))]).unwrap();
+    let gather = defs.objects["object.heap"].gather.as_ref().unwrap();
+    assert_eq!(
+        (gather.skill, gather.level, gather.xp),
+        (Skill::Salvaging, 5, 20)
+    );
+    assert_eq!(gather.item, "item.scrap");
+    assert_eq!(gather.tool.as_deref(), Some("item.bar"));
+    assert_eq!(gather.chance, [45, 85]);
+
+    let spot = format!(
+        "[item.fish]\n{NAMED}\n[npc.spot]\n{NPC}options = [\"Fish\"]\nin_water = true\n\
+         gather = {{ skill = \"fishing\", level = 1, xp = 15, item = \"item.fish\", chance = [50, 90] }}\n"
+    );
+    let defs = load(&[("a.toml", &spot)]).unwrap();
+    let npc = &defs.npcs["npc.spot"];
+    assert!(npc.in_water);
+    assert_eq!(npc.gather.as_ref().unwrap().tool, None);
+}
+
+#[test]
+fn gathering_rules_are_enforced() {
+    let wrong = |from: &str, to: &str, needle: &str| {
+        let text = gathering(&HEAP.replace(from, to), "Salvage");
+        assert_one_error(&text, "object.heap", needle);
+    };
+    wrong("item.scrap", "item.gold", "no such item");
+    wrong("item.bar", "item.drill", "no such item");
+    wrong("level = 5", "level = 0", "level");
+    wrong("level = 5", "level = 100", "level");
+    wrong("xp = 20", "xp = 0", "xp");
+    wrong("[45, 85]", "[45, 101]", "chance");
+    wrong("[45, 85]", "[85, 45]", "chance");
+    wrong("[45, 85]", "[0, 45]", "chance");
+    wrong("\"salvaging\"", "\"cooking\"", "gathered");
+    assert_one_error(&gathering(HEAP, "Search"), "object.heap", "Salvage");
 }

@@ -1,6 +1,7 @@
 //! The definition types. Later steps add optional fields.
 
 use crate::equipment::GearSlot;
+use crate::skills::Skill;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -110,6 +111,30 @@ pub struct NpcDef {
     /// Key of the shop it keeps, which its `Trade` option opens.
     #[serde(default)]
     pub shop: Option<String>,
+    /// What can be gathered from it, as from a fishing spot.
+    #[serde(default)]
+    pub gather: Option<GatherDef>,
+    /// It is in the water: it stands on a water tile and nowhere else.
+    #[serde(default)]
+    pub in_water: bool,
+}
+
+/// Something a skill takes from an object or NPC, again and again.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GatherDef {
+    pub skill: Skill,
+    /// Needed to try at all.
+    pub level: u8,
+    /// Gained for each one.
+    pub xp: u32,
+    /// Key of what comes out.
+    pub item: String,
+    /// Key of what has to be carried or worn.
+    #[serde(default)]
+    pub tool: Option<String>,
+    /// Percent chance a turn brings one, at `level` and 20 levels above it.
+    pub chance: [u8; 2],
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -180,6 +205,9 @@ pub struct ObjectDef {
     /// A counter: whoever stands straight behind it can be acted on from the other side.
     #[serde(default)]
     pub reach_over: bool,
+    /// What can be gathered from it, as from a slag heap.
+    #[serde(default)]
+    pub gather: Option<GatherDef>,
 }
 
 /// A var's type together with its default.

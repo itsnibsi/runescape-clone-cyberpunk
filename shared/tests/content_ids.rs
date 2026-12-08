@@ -29,6 +29,8 @@ fn defs(items: &[&str], npcs: &[&str]) -> Defs {
             says: Vec::new(),
             facing: Default::default(),
             shop: None,
+            gather: None,
+            in_water: false,
         };
         defs.npcs.insert(format!("npc.{name}"), def);
     }
