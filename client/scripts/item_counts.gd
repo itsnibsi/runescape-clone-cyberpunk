@@ -15,6 +15,18 @@ static func short(count: int) -> String:
 		return _tenths(count, 1_000_000_000) + "B"
 	return _tenths(count, 1_000_000_000_000) + "T"
 
+## The colour that goes with `short`'s letter: yellow without one, then white, green, blue and violet.
+static func color(count: int) -> Color:
+	if count < 100_000:
+		return Color(1.0, 0.90, 0.45)
+	if count < 10_000_000:
+		return Color(0.93, 0.94, 0.95)
+	if count < 1_000_000_000:
+		return Color(0.52, 0.87, 0.52)
+	if count < 1_000_000_000_000:
+		return Color(0.50, 0.77, 1.0)
+	return Color(0.80, 0.63, 1.0)
+
 ## 14000000 as 14,000,000.
 static func grouped(number: int) -> String:
 	var digits := str(number)

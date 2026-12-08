@@ -47,6 +47,9 @@ var _amount := LineEdit.new()
 var _each := _price_row("")
 var _total := _price_row("Total")
 var _money := _price_row("You have")
+var _then := Label.new()  # what the purse would hold after the trade
+var _refusal := Label.new()  # why it cannot be traded, in the total's place
+var _before_total := _spacer()
 
 func _init(library: RefCounted) -> void:
 	_library = library
@@ -98,7 +101,13 @@ func _init(library: RefCounted) -> void:
 	_amount.gui_input.connect(_on_amount_input)
 	minus_button.custom_minimum_size.x = 30.0
 	plus_button.custom_minimum_size.x = 30.0
-	all.add_child(_row([minus_button, _amount, plus_button, max_button, _spacer(), _total.row]))
+	_refusal.theme_type_variation = &"Note"
+	_refusal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_refusal.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_refusal.add_theme_color_override(&"font_color", UiTheme.AMBER)
+	all.add_child(_row([minus_button, _amount, plus_button, max_button, _before_total, _total.row, _refusal]))
+	_then.mouse_filter = Control.MOUSE_FILTER_PASS
+	_money.row.add_child(_then)
 	trade_button.custom_minimum_size.x = 96.0
 	all.add_child(_row([_money.row, _spacer(), trade_button]))
 
@@ -171,10 +180,13 @@ func title() -> String:
 	return title_label.text
 
 func total_text() -> String:
-	return _words(_total)
+	return _words(_total) if _total.row.visible else ""
 
 func money_text() -> String:
-	return _words(_money)
+	return ("%s %s" % [_words(_money), _then.text]).strip_edges()
+
+func refusal_text() -> String:
+	return _refusal.text if _refusal.visible else ""
 
 func typing() -> bool:
 	return _amount.has_focus()
@@ -310,7 +322,10 @@ func _refresh() -> void:
 	name_label.add_theme_color_override(&"font_color", UiTheme.NAME_ITEM if picked else UiTheme.DIM)
 	_each.row.visible = picked
 	_each.value.text = "%s each" % ItemCounts.short(price)
-	_total.row.visible = picked
+	_refusal.text = _why_not() if picked and available <= 0 else ""
+	_refusal.visible = not _refusal.text.is_empty()
+	_total.row.visible = picked and not _refusal.visible
+	_before_total.visible = not _refusal.visible  # the words need its room
 	_total.value.text = ItemCounts.short(total)
 	_total.value.tooltip_text = ItemCounts.grouped(total)
 	var money := _scrip()
@@ -318,21 +333,24 @@ func _refresh() -> void:
 	var now := ItemCounts.short(money)
 	var then := ItemCounts.short(after)
 	# A trade too small to change the short form would read "150K → 150K".
-	_money.value.text = now if then == now else "%s → %s" % [now, then]
+	_money.value.text = now
+	_then.text = "" if then == now else "→ " + then
+	_then.visible = not _then.text.is_empty()
+	for shown: Array in [[_each.value, price], [_total.value, total], [_money.value, money], [_then, after]]:
+		shown[0].add_theme_color_override(&"font_color", ItemCounts.color(shown[1]))
 	_money.value.tooltip_text = ItemCounts.grouped(money)
 	if after != money:
 		_money.value.tooltip_text += " → " + ItemCounts.grouped(after)
 	for control: Button in [minus_button, plus_button, max_button, trade_button]:
 		control.disabled = not picked or available <= 0
 	_amount.editable = picked and available > 0
-	trade_button.tooltip_text = _why_not() if picked and available <= 0 else ""
 
 func _why_not() -> String:
 	if tab == SELL:
 		return ""
 	if shelf.items[_picked].count == 0:
 		return "Sold out"
-	return "Not enough Scrip" if _scrip() < shelf.info(_picked).get("buy_price", 0) else "No room to carry it"
+	return "Not enough Scrip" if _scrip() < shelf.info(_picked).get("buy_price", 0) else "No room in inventory"
 
 ## The right-click menu: quick amounts, a typed one and Examine.
 func _quick(verb: String, slot: int, trade: Callable) -> Array:
@@ -392,7 +410,6 @@ static func _price_row(words: String) -> Dictionary:
 	label.add_theme_color_override(&"font_color", UiTheme.DIM)
 	var value := Label.new()
 	value.mouse_filter = Control.MOUSE_FILTER_PASS  # hovering gives the exact figure
-	value.add_theme_color_override(&"font_color", InventoryPanel.COUNT_COLOR)
 	row.add_child(label)
 	row.add_child(ScripMark.new())
 	row.add_child(value)

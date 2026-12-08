@@ -10,7 +10,6 @@ const INVENTORY_SLOTS := 28
 const CELL := 40.0
 ## The mouse may wander this far during a click before it counts as a drag.
 const DRAG_SLACK := 6.0
-const COUNT_COLOR := Color(1.0, 0.90, 0.45)
 
 ## An item was dragged from one slot to another.
 signal moved(from: int, to: int)
@@ -171,7 +170,7 @@ func _paint() -> void:
 		if not count.is_empty():
 			var at := rect.position + Vector2(3.0, 12.0)
 			_grid.draw_string_outline(font, at, count, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
-			_grid.draw_string(font, at, count, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COUNT_COLOR)
+			_grid.draw_string(font, at, count, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ItemCounts.color(items[slot].count))
 	if _dragging and items.has(_held):
 		_draw_item(_held, Rect2(_pointer - Vector2(cell, cell) / 2.0, Vector2(cell, cell)), 0.8)
 

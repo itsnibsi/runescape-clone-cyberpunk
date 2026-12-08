@@ -34,6 +34,9 @@ func run(_args: PackedStringArray) -> void:
 	var garbled: Variant = _counts()
 	if not (garbled is String and garbled.is_empty()):
 		return _fail(str(garbled))
+	var silent: Variant = await _refusals()
+	if not (silent is String and silent.is_empty()):
+		return _fail(str(silent))
 	var cramped: Variant = await _smallest_chat()
 	if not (cramped is String and cramped.is_empty()):
 		return _fail(str(cramped))
@@ -48,6 +51,46 @@ func _counts() -> Variant:
 			[1000000000000, "1T"]]:
 		if counts.short(case[0]) != case[1]:
 			return "%d reads %s, not %s" % [case[0], counts.short(case[0]), case[1]]
+	# A colour for each letter, so the size of a sum shows at a glance.
+	var colors := [99999, 100000, 10000000, 1000000000, 1000000000000].map(counts.color)
+	for i in colors.size():
+		if colors.count(colors[i]) != 1:
+			return "two sizes of number share a colour: %s" % [colors]
+	if counts.color(9999999) != colors[1] or counts.color(999999999) != colors[2]:
+		return "the colour changes within a letter"
+	return ""
+
+## The shop says why it will not sell, where the total would be, without growing.
+func _refusals() -> Variant:
+	var library: RefCounted = ClassDB.instantiate("ContentLibrary")
+	if not library.load(ProjectSettings.globalize_path("res://").path_join("../content")):
+		return "content: %s" % library.last_error()
+	var ids := {}
+	for id: int in library.item_ids():
+		ids[library.item(id).key] = id
+	var panel: Control = load("res://scripts/ui/shop_panel.gd").new(library)
+	add_child(panel)
+	var purse := [{"slot": 0, "item": ids["item.scrip"], "count": 100000}]
+	var packed := purse.duplicate()
+	for slot in range(1, 28):
+		packed.append({"slot": slot, "item": ids["item.rag"], "count": 1})
+	var width := 0.0
+	for case: Array in [[3, purse, ""], [0, purse, "Sold out"], [3, [], "Not enough Scrip"],
+			[3, packed, "No room in inventory"]]:
+		panel.open(0, [{"slot": 0, "item": ids["item.hard_hat"], "count": case[0]}])
+		panel.show_carried(case[1])
+		panel.select(0)
+		for i in 3:
+			await get_tree().process_frame
+		if panel.refusal_text() != case[2]:
+			return "the shop says '%s', not '%s'" % [panel.refusal_text(), case[2]]
+		if panel.total_text().is_empty() == case[2].is_empty():
+			return "with '%s' the total reads '%s'" % [case[2], panel.total_text()]
+		if width == 0.0:
+			width = panel.size.x
+		elif panel.size.x != width:
+			return "'%s' widens the shop from %s to %s" % [case[2], width, panel.size.x]
+	panel.queue_free()
 	return ""
 
 ## At its smallest the Messages window still shows a whole message that has wrapped onto a second line.

@@ -12,6 +12,7 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
   The client shows the move at once; the server answers every move, refused ones too, and its answer wins.
 - A stackable item has one stack, never two, and is not split. Counts over 99,999 read `100K`, then `10M`, `2.1B` and
   `1T`, never rounded up. Shop prices and money read the same way, with the exact figure on hover.
+  The colour goes with the letter: yellow without one, then white (K), green (M), blue (B) and violet (T).
 - Each item has its own options (`actions` in content), and the first is what a left click does: **Wear** or **Equip**
   for gear. With none of its own, a left click is Use.
 - **Use**: the slot is lit and the next click picks another carried item, or a person, usable object or
@@ -59,6 +60,7 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
   strip below sets how many (`−`, a typed number, `+`, Max), shows the price, the total and your Scrip before and after,
   and its button trades. Amounts stop at what stock, Scrip and room allow.
 - Right click trades 1, 5, 10 or All at once, or asks for a number.
+- When something cannot be bought, the total's place says why: Sold out, Not enough Scrip or No room in inventory.
 - What the shop will not buy is dimmed, cannot be picked and says so on hover. The tooltip otherwise gives the price.
 - With too little Scrip, room or stock, as much as possible goes through and you are told why. Goods and Scrip change
   together or not at all.
