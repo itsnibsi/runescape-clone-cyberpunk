@@ -117,3 +117,8 @@ jobs:
         run: |
           "$GODOT_BIN" --headless --path client -- --quit-after-ui-smoke 2>&1 | tee ui-smoke.log
           grep -q "UI_OK" ui-smoke.log
+      - name: UI gallery smoke test (every state builds, and no script errors)
+        run: |
+          "$GODOT_BIN" --headless --path client -- --quit-after-gallery-smoke 2>&1 | tee gallery-smoke.log
+          grep -q "GALLERY_OK" gallery-smoke.log
+          if grep -q "SCRIPT ERROR" gallery-smoke.log; then exit 1; fi

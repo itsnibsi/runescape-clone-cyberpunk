@@ -155,8 +155,10 @@ impl ContentLibrary {
             .collect()
     }
 
-    /// `{key, name, examine, model, stackable, actions, worn_model, buy_price, sell_price}` of the item with content
-    /// id `id`, or empty. The prices are a shop's: what it asks, and what it pays (0 if it will not buy).
+    /// `{key, name, examine, model, stackable, actions, worn_model, wear_slot, buy_price,
+    /// sell_price}` of the item with content
+    /// id `id`, or empty. `wear_slot` is its place in `gear_slots`, or -1. The prices are a shop's: what it asks, and
+    /// what it pays (0 if it will not buy).
     #[func]
     fn item(&self, id: i64) -> VarDictionary {
         let found = self
@@ -175,6 +177,11 @@ impl ContentLibrary {
             "stackable" => def.stackable,
             "actions" => &strings(&def.actions),
             "worn_model" => def.wear.as_ref().map_or("", |w| w.model.as_str()),
+            "wear_slot" => def
+                .wear
+                .as_ref()
+                .and_then(|w| GearSlot::ALL.iter().position(|&slot| slot == w.slot))
+                .map_or(-1, |slot| slot as i64),
             "buy_price" => i64::from(buy_price(def.value)),
             "sell_price" => if def.tradeable && key != CURRENCY_KEY {
                 i64::from(sell_price(def.value))

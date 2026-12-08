@@ -27,6 +27,9 @@ func _ready() -> void:
 	if "--quit-after-ui-smoke" in args:
 		_run_smoke("res://scripts/ui_smoke.gd", args)
 		return
+	if "--quit-after-gallery-smoke" in args:
+		_run_smoke("res://scripts/gallery/gallery_smoke.gd", args)
+		return
 	if "--quit-after-login-smoke" in args:
 		_run_smoke("res://scripts/login_smoke.gd", args)
 		return

@@ -49,6 +49,13 @@ The bank and shops use the `BoardPanel` theme variation and `flush` grids, so sl
 text. Their close button is `ui/close_button.gd`. Words over the world (`overhead_label.gd`) keep one pixel size at any
 window height.
 
+## Gallery
+`client/gallery.tscn` (F6) shows the real panels in awkward states with no server: one at a time on a 1280 x 720 or
+1024 x 640 screen, or all at once. Code: `client/scripts/gallery/`; add a state in `states.gd`. Clicks only write what
+they would send to Output. The inventory and equipment windows have no right-click menu there, as the world view builds
+those. Not in it: minimap, login, `Esc` screen, hover tooltip, XP drops. A panel that gains a request to the server
+needs it in `stand_in.gd`.
+
 ## Chat
 Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines); rules in `shared::chat`, delivery in
 `server/src/world/chat.rs`.
@@ -72,7 +79,7 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 | `messages` | bottom left | 240 x 80 | chat and game messages; keeps 50 lines, scrolls |
 | `inventory` | bottom right | 160 x 100 | 28 slots of 40 px (`docs/design/items.md`) |
 | `equipment` | tabbed with inventory | 160 x 100 | gear slots laid out like a body; Gear and Implants tabs |
-| `skills` | tabbed with inventory | 160 x 100 | out of date: now skill cards (`skills.md`) |
+| `skills` | tabbed with inventory | 160 x 100 | a card per skill and the total (`skills.md`) |
 
 Slots never change size: the window decides how many go across, and the rest scroll (`ui/placeholders.gd`).
 
