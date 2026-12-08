@@ -27,6 +27,8 @@ const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const MakePanel := preload("res://scripts/ui/make_panel.gd")
 const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
+## Room for a message of two lines above the box to type in.
+const MESSAGES_SMALLEST := Vector2(240, 96)
 const Veil := preload("res://scripts/ui/veil.gd")
 const DevView := preload("res://scripts/dev_view.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
@@ -923,7 +925,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows.changed.connect(_on_layout_changed)
 	var side := Rect2(1060, 344, 212, 368)
 	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1060, 8, 212, 212), Vector2(480, 480))
-	windows.add_window("messages", "Messages", chat, Vector2(240, 80), Rect2(8, 542, 460, 170))
+	windows.add_window("messages", "Messages", chat, MESSAGES_SMALLEST, Rect2(8, 542, 460, 170))
 	var bag := InventoryPanel.new()
 	bag.library = _library
 	bag.moved.connect(func(from: int, to: int) -> void:

@@ -10,7 +10,8 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
 ## Inventory
 - 28 slots. Slots are fixed; only the items in them are dragged. Onto an empty slot it moves, onto an item they swap.
   The client shows the move at once; the server answers every move, refused ones too, and its answer wins.
-- A stackable item has one stack, never two, and is not split. Counts over 99,999 read `100K`, then `10M`.
+- A stackable item has one stack, never two, and is not split. Counts over 99,999 read `100K`, then `10M`, `2.1B` and
+  `1T`, never rounded up. Shop prices and money read the same way, with the exact figure on hover.
 - Each item has its own options (`actions` in content), and the first is what a left click does: **Wear** or **Equip**
   for gear. With none of its own, a left click is Use.
 - **Use**: the slot is lit and the next click picks another carried item, or a person, usable object or

@@ -31,8 +31,46 @@ func run(_args: PackedStringArray) -> void:
 	var unmade: Variant = await _making()
 	if not (unmade is String and unmade.is_empty()):
 		return _fail(str(unmade))
+	var garbled: Variant = _counts()
+	if not (garbled is String and garbled.is_empty()):
+		return _fail(str(garbled))
+	var cramped: Variant = await _smallest_chat()
+	if not (cramped is String and cramped.is_empty()):
+		return _fail(str(cramped))
 	print("UI_OK")
 	get_tree().quit(0)
+
+## How many items, and how much money, are written. Shortening never rounds up.
+func _counts() -> Variant:
+	var counts: Script = load("res://scripts/item_counts.gd")
+	for case: Array in [[1000, "1000"], [99999, "99999"], [100000, "100K"], [9999999, "9999K"], [10000000, "10M"],
+			[999999999, "999M"], [1000000000, "1B"], [2147483647, "2.1B"], [999999999999, "999.9B"],
+			[1000000000000, "1T"]]:
+		if counts.short(case[0]) != case[1]:
+			return "%d reads %s, not %s" % [case[0], counts.short(case[0]), case[1]]
+	return ""
+
+## At its smallest the Messages window still shows a whole message that has wrapped onto a second line.
+func _smallest_chat() -> Variant:
+	var messages: Control = load("res://scripts/message_box.gd").new()
+	var chat: Control = load("res://scripts/chat_box.gd").new(messages)
+	var window: Control = load("res://scripts/ui/ui_window.gd").new()
+	window.theme = load("res://scripts/ui/ui_theme.gd").theme()
+	add_child(window)
+	window.body.add_child(chat)
+	var smallest: Vector2 = load("res://scripts/world_view.gd").MESSAGES_SMALLEST
+	window.show_frame(Rect2(Vector2.ZERO, smallest), ["messages"], ["Messages"], "messages", false, false)
+	chat.size = window.body.size
+	messages.add_line("An earlier line.")
+	messages.add_line("and a few words", "Wwwwwwwwwwwwwwww")
+	for i in 5:
+		await get_tree().process_frame
+	var newest: Control = messages.get_child(0).get_child(1)
+	var view: Rect2 = messages.get_global_rect()
+	var whole := view.encloses(newest.get_global_rect())
+	var seen := "%s in %s" % [newest.get_global_rect(), view]
+	window.queue_free()
+	return "" if whole else "the newest message is cut off: %s" % seen
 
 ## The make window over the shipped recipes: what each line says, which are dimmed and what a click asks for.
 func _making() -> Variant:

@@ -21,7 +21,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const SIDE := Vector2(212, 368)
 const SIDE_SMALLEST := Vector2(160, 100)
 const CHAT := Vector2(460, 170)
-const CHAT_SMALLEST := Vector2(240, 80)
+const CHAT_SMALLEST := preload("res://scripts/world_view.gd").MESSAGES_SMALLEST
 
 const HUGE := 2147483647
 ## As long as a character name may be (`shared::names`), in wide letters.

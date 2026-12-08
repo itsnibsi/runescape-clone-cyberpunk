@@ -76,7 +76,7 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 | id | default | smallest | notes |
 |---|---|---|---|
 | `minimap` | top right | 160 x 160 | up to 480 x 480; never tabbed |
-| `messages` | bottom left | 240 x 80 | chat and game messages; keeps 50 lines, scrolls |
+| `messages` | bottom left | 240 x 96 | chat and game messages; keeps 50 lines, scrolls |
 | `inventory` | bottom right | 160 x 100 | 28 slots of 40 px (`docs/design/items.md`) |
 | `equipment` | tabbed with inventory | 160 x 100 | gear slots laid out like a body; Gear and Implants tabs |
 | `skills` | tabbed with inventory | 160 x 100 | a card per skill and the total (`skills.md`) |

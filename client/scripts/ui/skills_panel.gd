@@ -3,6 +3,7 @@ extends ScrollContainer
 ## total. Hovering a skill gives its XP.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const ItemCounts := preload("res://scripts/item_counts.gd")
 const ICON := 22.0
 const BAR := 3.0
 
@@ -65,7 +66,7 @@ func _add_skill(skill: Dictionary) -> void:
 	var left := "Max level"
 	if skill.next > 0:
 		progress = clampf(float(skill.xp - skill.floor) / float(skill.next - skill.floor), 0.0, 1.0)
-		left = "To next level: %s XP" % _grouped(skill.next - skill.xp)
+		left = "To next level: %s XP" % ItemCounts.grouped(skill.next - skill.xp)
 
 	var level := _label("%d/%d" % [skill.level, skill.max], UiTheme.AMBER)
 	var left_label := _label(left, UiTheme.DIM)
@@ -143,17 +144,10 @@ func _paint_bar(on: Control, progress: float) -> void:
 	on.draw_rect(Rect2(Vector2.ZERO, Vector2(on.size.x * progress, on.size.y)), bar_color(progress))
 
 func _tip(skill: Dictionary) -> String:
-	var text: String = "%s\nXP: %s" % [skill.name, _grouped(skill.xp)]
+	var text: String = "%s\nXP: %s" % [skill.name, ItemCounts.grouped(skill.xp)]
 	if skill.next > 0:
-		text += "\nNext level at: %s\nTo go: %s" % [_grouped(skill.next), _grouped(skill.next - skill.xp)]
+		text += "\nNext level at: %s\nTo go: %s" % [ItemCounts.grouped(skill.next), ItemCounts.grouped(skill.next - skill.xp)]
 	return text
-
-## 14000000 as 14,000,000.
-func _grouped(number: int) -> String:
-	var digits := str(number)
-	for at in range(digits.length() - 3, 0, -3):
-		digits = digits.insert(at, ",")
-	return digits
 
 ## A small drawn picture on a 24 x 24 grid, until the art pass.
 func _paint(on: Control, skill: String) -> void:

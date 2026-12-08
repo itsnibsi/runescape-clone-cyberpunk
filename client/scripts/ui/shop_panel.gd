@@ -7,6 +7,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const CloseButton := preload("res://scripts/ui/close_button.gd")
 const ScripMark := preload("res://scripts/ui/scrip_mark.gd")
+const ItemCounts := preload("res://scripts/item_counts.gd")
 ## As `shared::shop::SHOP_SLOTS`.
 const SHOP_SLOTS := 40
 const CURRENCY := "item.scrip"
@@ -206,7 +207,7 @@ func tip_at(point: Vector2) -> Dictionary:
 	var words := [[def.name, UiTheme.NAME_ITEM]]
 	if tab == SELL and price <= 0:
 		return {"words": words, "note": "%s won't buy this" % _keeper, "scrip": false}
-	return {"words": words, "note": "%d each" % price, "scrip": true}
+	return {"words": words, "note": "%s each" % ItemCounts.short(price), "scrip": true}
 
 ## The most that can be traded of what is picked, as the server would work it out.
 func most() -> int:
@@ -308,12 +309,19 @@ func _refresh() -> void:
 	name_label.text = grid.info(_picked).name if picked else "Pick something to %s." % ("buy" if tab == BUY else "sell")
 	name_label.add_theme_color_override(&"font_color", UiTheme.NAME_ITEM if picked else UiTheme.DIM)
 	_each.row.visible = picked
-	_each.value.text = "%d each" % price
+	_each.value.text = "%s each" % ItemCounts.short(price)
 	_total.row.visible = picked
-	_total.value.text = str(total)
+	_total.value.text = ItemCounts.short(total)
+	_total.value.tooltip_text = ItemCounts.grouped(total)
 	var money := _scrip()
 	var after := money - total if tab == BUY else money + total
-	_money.value.text = str(money) if total == 0 else "%d → %d" % [money, after]
+	var now := ItemCounts.short(money)
+	var then := ItemCounts.short(after)
+	# A trade too small to change the short form would read "150K → 150K".
+	_money.value.text = now if then == now else "%s → %s" % [now, then]
+	_money.value.tooltip_text = ItemCounts.grouped(money)
+	if after != money:
+		_money.value.tooltip_text += " → " + ItemCounts.grouped(after)
 	for control: Button in [minus_button, plus_button, max_button, trade_button]:
 		control.disabled = not picked or available <= 0
 	_amount.editable = picked and available > 0
@@ -383,6 +391,7 @@ static func _price_row(words: String) -> Dictionary:
 	label.visible = not words.is_empty()
 	label.add_theme_color_override(&"font_color", UiTheme.DIM)
 	var value := Label.new()
+	value.mouse_filter = Control.MOUSE_FILTER_PASS  # hovering gives the exact figure
 	value.add_theme_color_override(&"font_color", InventoryPanel.COUNT_COLOR)
 	row.add_child(label)
 	row.add_child(ScripMark.new())
