@@ -1,5 +1,5 @@
 extends HBoxContainer
-## The row that picks how many a left click moves in the bank: 1, 5, 10 or All, and a field for a typed
+## The row that picks how many a left click moves in the bank, or makes at a station: 1, 5, 10 or All, and a field for a typed
 ## number that appears when a menu entry asks for one. `entries` builds the menu for something that moves in amounts.
 
 ## "All", as the server reads it.
@@ -13,9 +13,9 @@ var _amounts := {}  # amount -> Button
 var _typed := LineEdit.new()
 var _typed_for := Callable()
 
-func _init() -> void:
+func _init(title := "Amount") -> void:
 	var label := Label.new()
-	label.text = "Amount"
+	label.text = title
 	add_child(label)
 	for n: int in AMOUNTS:
 		var pick := Button.new()

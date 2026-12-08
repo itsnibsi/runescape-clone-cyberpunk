@@ -5,6 +5,7 @@ extends Node
 ## `--select=<name>` chooses that thing's first option just before the picture; `--walk=x,y` sets off just before it, `--run` turns running on first.
 ## `--edit` shows the interface being edited, `--esc` the `Esc` screen. `--chat` has both players talk and leaves
 ## a long line typed in the box. `--items` fills part of the inventory and drops a few things.
+## `--make` (with `--at=` beside the workbench) takes some salvage to it and shows the make window.
 ## `--dev` opens the dev view in full. `--talk` shows Mara's first choices, `--line` their first line.
 ## `--gear` puts on one of everything wearable and shows the Equipment window.
 ## `--shop` (with `--at=` beside the stall) sells Bel a few things and shows the shop; `--sell` too shows its Sell tab.
@@ -157,6 +158,16 @@ func run(args: PackedStringArray) -> void:
 			world.shop.select(world.shop.carried.items.keys()[0])
 			hat = world.shop.carried.slot_rect(world.shop.carried.items.keys().max()).get_center()
 		get_viewport().warp_mouse(hat)
+		await get_tree().create_timer(0.5).timeout
+	if "--make" in args:
+		for command: String in ["::item scrap_steel", "::item copper_wire 5", "::setlevel fabrication 6"]:
+			conn.say(command)
+			await get_tree().create_timer(0.35).timeout
+		var benches: Array = world.map.targets().filter(func(t: Dictionary) -> bool: return t.name == "Workbench")
+		world.perform({"kind": "option", "option": 0, "target": benches[0]})
+		var give_up := Time.get_ticks_msec() + 20000
+		while Time.get_ticks_msec() < give_up and not world.making.visible:
+			await get_tree().process_frame
 		await get_tree().create_timer(0.5).timeout
 	if "--run" in args:
 		world.toggle_run()

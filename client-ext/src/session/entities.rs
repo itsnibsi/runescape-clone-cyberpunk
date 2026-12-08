@@ -208,6 +208,8 @@ impl EntityTable {
             | ClientEvent::ShopOpened { .. }
             | ClientEvent::Shop(_)
             | ClientEvent::ShopClosed
+            | ClientEvent::MakeOpened(_)
+            | ClientEvent::MakeClosed
             | ClientEvent::DialogueSay { .. }
             | ClientEvent::DialogueOptions { .. }
             | ClientEvent::DialogueClosed

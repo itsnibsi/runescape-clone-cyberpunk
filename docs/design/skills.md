@@ -2,18 +2,17 @@
 
 Plan: `docs/plans/2026-12-08-skills.md`. Code: `shared::skills`, `shared::xp`, `server/src/world/skills/` (`mod.rs` XP
 and levels, `work.rs` what a character is busy at, one module per skill), `client/scripts/ui/skills_panel.gd`,
-`xp_drops.gd`.
+`xp_drops.gd`, `ui/make_panel.gd`.
 
-Four skills so far: Salvaging, Fabrication, Fishing and Cooking, levels 1 to 99 on the classic curve. Salvaging and
-Fishing work; **Fabrication and Cooking have no actions yet** (part 2).
+Four skills so far: Salvaging, Fabrication, Fishing and Cooking, levels 1 to 99 on the classic curve.
 
 ## Who supplies whom
 | Skill | Needs | Gives | Supplies |
 |---|---|---|---|
 | Salvaging | pry bar | scrap steel, copper wire, spring steel | Fabrication |
 | Fishing | hand line; eel trap for eels | raw canal fish, eel, mudcarp | Cooking |
-| Fabrication (planned) | the metals | shiv, eel trap, welding mask | Fishing (the trap), combat later |
-| Cooking (planned) | raw fish | cooked fish | healing, with combat |
+| Fabrication | the metals | shiv, eel trap, welding mask | Fishing (the trap), combat later |
+| Cooking | raw fish | cooked fish | healing, with combat |
 
 ## Gathering
 - Click a source: walk up to it, then a turn every 4 beats (2.4 s), each with a chance of one item and its XP, until the
@@ -31,8 +30,29 @@ Fishing work; **Fabrication and Cooking have no actions yet** (part 2).
 | Eel run | 5 | 22 | 45-85 | eel trap |
 | Deep water (west along the canal) | 15 | 40 | 35-75 | hand line |
 
-The pry bar and hand line lie where they are used and Bel sells both. The eel trap cannot be bought, and until
-Fabrication works only `::item eel_trap` gives one.
+The pry bar and hand line lie where they are used and Bel sells both. The eel trap cannot be bought, only made.
+
+## Making
+- Click the workbench (`Fabricate`) or the cookfire (`Cook`), or use an ingredient on it, for the make window: a line per
+  recipe with what it takes, dimmed until the level and ingredients are there.
+- A click on a line makes 1, 5, 10 or All, one per turn: 4 beats at the bench, 3 over the fire. Right click offers every
+  amount and a typed one.
+- A turn takes the ingredients and gives the result together or not at all, and saves at once (`craft` audit lines).
+- It stops when the amount is done or something is missing, or when something else is asked for. Clicking the station
+  again stops it and reopens the window.
+- Cooking can burn: 40% at the recipe's level, falling evenly to nothing at the level in the table. A burnt fish gives no
+  XP.
+
+| Recipe | Takes | Level | XP | Burns until |
+|---|---|---|---|---|
+| Shiv | 1 scrap steel | 1 | 15 | |
+| Eel trap | 1 scrap steel, 3 copper wire | 5 | 75 | |
+| Welding mask | 2 spring steel, 2 copper wire | 15 | 110 | |
+| Canal fish | 1 raw canal fish | 1 | 15 | 11 |
+| Eel | 1 raw eel | 5 | 22 | 15 |
+| Mudcarp | 1 raw mudcarp | 15 | 40 | 25 |
+
+Recipes are `[recipe.*]` tables in `content/data/recipes.toml`; `content-check` checks their items, station and levels.
 
 ## Adding a source
 Give an object, or an NPC that stands in the water (`in_water`), the skill's option (`Salvage` or `Fish`) and a

@@ -394,6 +394,26 @@ impl GameConnection {
         }
     }
 
+    /// Make `amount` of the recipe with content id `recipe` at the open station.
+    #[func]
+    fn make(&mut self, recipe: i64, amount: i64) {
+        let (Ok(recipe), Ok(amount)) = (u32::try_from(recipe), u32::try_from(amount)) else {
+            godot_warn!("GameConnection.make: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.make(recipe, amount);
+        }
+    }
+
+    /// Say that the make window has been closed.
+    #[func]
+    fn make_close(&mut self) {
+        if let Some(session) = self.ready() {
+            session.make_close();
+        }
+    }
+
     /// Read on past the dialogue line numbered `seq`.
     #[func]
     fn dialogue_continue(&mut self, seq: i64) {
@@ -539,7 +559,7 @@ impl GameConnection {
     /// `chat` (`speaker`, `name`, `text`), `inventory` and `equipment` (`items`: `slot`, `item`, `count`),
     /// `appearance` (`id`, `items`: the item ids that show on that player),
     /// `bank_opened` and `bank` (`items`, as `inventory`) and `bank_closed`,
-    /// `shop_opened` (`shop`, `items`), `shop` (`items`) and `shop_closed`,
+    /// `shop_opened` (`shop`, `items`), `shop` (`items`) and `shop_closed`, `make_opened` (`station`) and `make_closed`,
     /// `dialogue_say` (`speaker`, `seq`, `text`), `dialogue_options` (`speaker`, `seq`, `options`) and `dialogue_closed`,
     /// `ground` (`added`: `id`, `x`, `y`, `item`, `count`; `removed`: ids),
     /// `skills` (`skills`: `name`, `level`, `xp`, `floor` = the XP its level began at, `next` = the XP the next one
@@ -635,6 +655,12 @@ impl GameConnection {
                 }
                 ClientEvent::ShopClosed => {
                     out.push(&vdict! { "type" => "shop_closed" });
+                }
+                ClientEvent::MakeOpened(station) => {
+                    out.push(&vdict! { "type" => "make_opened", "station" => i64::from(station) });
+                }
+                ClientEvent::MakeClosed => {
+                    out.push(&vdict! { "type" => "make_closed" });
                 }
                 ClientEvent::DialogueSay { speaker, seq, text } => {
                     out.push(&vdict! {

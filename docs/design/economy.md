@@ -7,6 +7,7 @@ controlled by knowing both columns.
 | Source | Items | Audit reason |
 |---|---|---|
 | Gathering, with no limit | scrap steel, copper wire, spring steel, raw canal fish, eel, mudcarp | `gather` |
+| Making | shiv, eel trap, welding mask, cooked fish, burnt fish | `craft` |
 | Lying about, returning after a minute | cell, tin, rag, plank, ration bar, bin lid, pry bar, hand line | `pickup_spawn` |
 | Bought from a shop's own stock | ration bar, rag, work gloves, hard hat, canvas pack, pipe wrench, pry bar, hand line | `shop_buy` |
 | Selling to a shop | Scrip, half an item's value | `shop_sell` |
@@ -14,12 +15,15 @@ controlled by knowing both columns.
 | `::item` (dev servers only) | anything | `command` |
 
 Besides that one payment, selling is the only source of Scrip. Gathering is now the main supply: Bel pays half an item's
-value (scrap 2, canal fish 3, mudcarp 9, spring steel 7 each) with no limit, and nothing yet uses up what is gathered. That
-changes with Fabrication and Cooking; watch it then. The things still lying about are test supplies.
+value (scrap 2, canal fish 3, mudcarp 9, spring steel 7 each) with no limit. Making uses the materials up but gives
+things worth about half as much again (a welding mask fetches 20 for 16 of salvage, cooked mudcarp 13 for 9), so it
+raises what a trip earns, and nothing yet wears out or eats what is made. Combat should supply those sinks. A burnt fish
+is worth nothing. The things still lying about are test supplies.
 
 ## Sinks
 | Sink | Audit reason |
 |---|---|
+| Ingredients used in making | `craft` |
 | A dropped item timing out | `despawn` |
 | Buying from a shop | `shop_buy` (Scrip, the item's value) |
 | What was sold to a shop being cleared away | `shop_clear` |

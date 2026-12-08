@@ -28,8 +28,58 @@ func run(_args: PackedStringArray) -> void:
 	var untaught: Variant = await _skills()
 	if not (untaught is String and untaught.is_empty()):
 		return _fail(str(untaught))
+	var unmade: Variant = await _making()
+	if not (unmade is String and unmade.is_empty()):
+		return _fail(str(unmade))
 	print("UI_OK")
 	get_tree().quit(0)
+
+## The make window over the shipped recipes: what each line says, which are dimmed and what a click asks for.
+func _making() -> Variant:
+	var library: RefCounted = ClassDB.instantiate("ContentLibrary")
+	var content := ProjectSettings.globalize_path("res://").path_join("../content")
+	if not library.load(content):
+		return "content: %s" % library.last_error()
+	var items := {}
+	var ids := {}
+	for id: int in library.item_ids():
+		ids[library.item(id).key] = id
+	var station := 0
+	for id: int in range(1, 200):
+		var found: Array = library.recipes(id)
+		if not found.is_empty() and found[0].station_name == "Workbench":
+			station = id
+	var panel: Control = load("res://scripts/ui/make_panel.gd").new(library)
+	var asked := []
+	panel.chosen.connect(func(entry: Dictionary) -> void: asked.append(entry))
+	add_child(panel)
+	panel.show_carried([{"slot": 0, "item": ids["item.scrap_steel"], "count": 1}])
+	panel.show_levels({"Fabrication": 5})
+	panel.open(station)
+	await get_tree().process_frame
+	if panel.title() != "Workbench" or panel.names() != ["Shiv", "Eel trap", "Welding mask"]:
+		return "the %s lists %s" % [panel.title(), panel.names()]
+	var notes := [panel.note_of("Shiv"), panel.note_of("Eel trap"), panel.note_of("Welding mask")]
+	if notes != ["1 scrap steel", "3 copper wire, 1 scrap steel", "Fabrication 15"]:
+		return "the lines read %s" % [notes]
+	var dimmed := [panel.is_dimmed("Shiv"), panel.is_dimmed("Eel trap"), panel.is_dimmed("Welding mask")]
+	if dimmed != [false, true, true]:
+		return "dimmed: %s" % [dimmed]
+	panel.picks.button(5).pressed.emit()
+	panel.line("Shiv").pressed.emit()
+	if asked.size() != 1:
+		return "a click asked %d times" % asked.size()
+	var entries: Array = panel.entries("Shiv")
+	if entries[0].verb != "Make 5" or entries.back().kind != "cancel":
+		return "the menu is %s" % [entries.map(func(e: Dictionary) -> String: return e.get("verb", e.kind))]
+	panel.show_levels({"Fabrication": 15})
+	if panel.note_of("Welding mask") != "2 copper wire, 2 spring steel":
+		return "at 15 the mask reads %s" % panel.note_of("Welding mask")
+	panel.close()
+	if panel.visible:
+		return "the make window stayed"
+	panel.queue_free()
+	return ""
 
 ## The skills window and the XP drops.
 func _skills() -> Variant:

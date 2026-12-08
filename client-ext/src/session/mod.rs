@@ -78,6 +78,10 @@ pub enum ClientEvent {
     Shop(Vec<SlotItem>),
     /// The server closed the shop.
     ShopClosed,
+    /// We reached a station (object content id) and may choose what to make.
+    MakeOpened(u32),
+    /// The server closed the make window.
+    MakeClosed,
     /// An NPC says something; `seq` is what to answer with.
     DialogueSay {
         speaker: u32,
@@ -423,6 +427,16 @@ impl Session {
         self.send(&ClientMessage::ShopClose);
     }
 
+    /// Make `amount` of a recipe at the open station; `u32::MAX` is as many as possible.
+    pub fn make(&mut self, recipe: u32, amount: u32) {
+        self.send(&ClientMessage::Make { recipe, amount });
+    }
+
+    /// Say that the make window has been closed.
+    pub fn make_close(&mut self) {
+        self.send(&ClientMessage::MakeClose);
+    }
+
     /// Read on past a dialogue line.
     pub fn dialogue_continue(&mut self, seq: u16) {
         self.send(&ClientMessage::DialogueContinue { seq });
@@ -592,8 +606,8 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             max_us: tick_max_us,
         }],
         ServerMessage::HelloReply(_) | ServerMessage::LoginReply(_) => Vec::new(),
-        // The make window comes with the client's part.
-        ServerMessage::MakeOpened { .. } | ServerMessage::MakeClosed => Vec::new(),
+        ServerMessage::MakeOpened { station } => vec![ClientEvent::MakeOpened(station)],
+        ServerMessage::MakeClosed => vec![ClientEvent::MakeClosed],
     }
 }
 

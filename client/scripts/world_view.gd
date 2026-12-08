@@ -25,6 +25,7 @@ const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
+const MakePanel := preload("res://scripts/ui/make_panel.gd")
 const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
 const Veil := preload("res://scripts/ui/veil.gd")
 const DevView := preload("res://scripts/dev_view.gd")
@@ -70,6 +71,7 @@ var _stages_left := 3
 var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
 var shop: ShopPanel
+var making: MakePanel
 var dialogue: DialoguePanel
 var xp_drops: XpDrops
 var veils := {}  # window id -> the shade over it while the bank or a shop is open
@@ -114,6 +116,7 @@ func _ready() -> void:
 	slot_panels.skills.show_skills(conn.untrained_skills())
 	bank.conn = conn
 	shop.conn = conn
+	making.conn = conn
 	conn.set_dev(OS.is_debug_build())  # `::item` and friends, on our own server only
 	if not conn.start_local(_server_path(), content_path(), _db_path(), _player_name()):
 		_show_banner(conn.last_error())
@@ -163,12 +166,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		toggle_run()
 
-## One step back out: the bank, shop or conversation closes or editing ends, else the screen closes or opens.
+## One step back out: the bank, shop, make window or conversation closes or editing ends, else the screen closes or opens.
 func _escape() -> void:
 	stop_using()
 	if typing_amount():
 		bank.picks.stop_typing()
 		shop.stop_typing()
+		making.picks.stop_typing()
 	elif _panel() != null:
 		menu.close()
 		_panel().dismiss()
@@ -321,18 +325,20 @@ func _mark(target: Dictionary) -> void:
 	_selected_for = 0.0
 	_answered = false
 
-# ---- the bank and shops ----
+# ---- the bank, shops and stations ----
 
 ## Whichever is open over the middle of the screen, or null.
 func _panel() -> Control:
 	if bank.visible:
 		return bank
-	return shop if shop.visible else null
+	if shop.visible:
+		return shop
+	return making if making.visible else null
 
 func typing_amount() -> bool:
-	return bank.picks.typing() or shop.typing()
+	return bank.picks.typing() or shop.typing() or making.picks.typing()
 
-## While one is open the ordinary inventory and gear windows are out of use. Read from what is shown, since one may
+## While the bank or a shop is open the ordinary inventory and gear windows are out of use. Read from what is shown, since one may
 ## close just after the other has opened.
 func _shade_windows() -> void:
 	var shut := bank.visible or shop.visible
@@ -352,6 +358,12 @@ func _open_shop(id: int, items: Array) -> void:
 	menu.close()
 	shop.open(id, items)
 	_shade_windows()
+
+## Making uses what is carried, so the windows stay in use.
+func _open_make(station: int) -> void:
+	stop_using()
+	menu.close()
+	making.open(station)
 
 ## The server closed one.
 func _close_panel(panel: Control) -> void:
@@ -502,6 +514,10 @@ func _handle_event(event: Dictionary) -> void:
 			shop.show_shelf(event.items)
 		"shop_closed":
 			_close_panel(shop)
+		"make_opened":
+			_open_make(event.station)
+		"make_closed":
+			_close_panel(making)
 		"dialogue_say":
 			_answered = true
 			if npcs.has(event.speaker):
@@ -522,6 +538,7 @@ func _handle_event(event: Dictionary) -> void:
 		"inventory":
 			bank.carried.show_items(event.items)
 			shop.show_carried(event.items)
+			making.show_carried(event.items)
 			slot_panels.inventory.show_items(event.items)
 			# What was being used may have gone or moved.
 			var bag: Control = slot_panels.inventory
@@ -542,6 +559,10 @@ func _handle_event(event: Dictionary) -> void:
 			windows.apply(event.text)
 		"skills":
 			slot_panels.skills.show_skills(event.skills)
+			var levels := {}
+			for skill: Dictionary in event.skills:
+				levels[skill.name] = skill.level
+			making.show_levels(levels)
 		"xp_gained":
 			var map_window: Rect2 = windows.window_rect("minimap")
 			xp_drops.add(event.name, event.amount, map_window.position + Vector2(-10.0, 4.0))
@@ -615,10 +636,10 @@ func hover_at(pos: Variant) -> void:
 				words = tip.get("words", [])
 				note = tip.get("note", "")
 				scrip = tip.get("scrip", false)
-			else:
+			elif _panel() == bank:
 				var offered: Array = [] if menu.visible else bank.entries_at(pos)
 				words = [] if offered.is_empty() else Interaction.parts(offered[0])
-		elif _panel() == null and not _over_dialogue(pos):
+		elif _panel() in [null, making] and not _over_dialogue(pos):
 			words = _inventory_words(pos) + _equipment_words(pos)
 	tooltip.show_words(words, Vector2.ZERO if pos == null else pos, note, scrip)
 
@@ -833,7 +854,8 @@ func _build_ui() -> void:
 	_build_windows(layer)
 	bank = BankPanel.new(_library)
 	shop = ShopPanel.new(_library)
-	for panel: Control in [bank, shop]:
+	making = MakePanel.new(_library)
+	for panel: Control in [bank, shop, making]:
 		panel.set_anchors_preset(Control.PRESET_CENTER)
 		panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		panel.grow_vertical = Control.GROW_DIRECTION_BOTH

@@ -1252,6 +1252,26 @@ func _gathering(world: Node3D, conn: Node) -> Variant:
 	if not await _until(func() -> bool: return world.views[own].clip() == "Idle"):
 		return "still working after walking off"
 
+	# The scrap goes to the workbench and comes back a shiv.
+	var benches: Array = world.map.targets().filter(func(t: Dictionary) -> bool: return t.name == "Workbench")
+	if benches.is_empty():
+		return "there is no workbench to be seen"
+	world.perform({"kind": "option", "option": 0, "target": benches[0]})
+	deadline = Time.get_ticks_msec() + 3 * TIMEOUT_MS
+	while Time.get_ticks_msec() < deadline and not world.making.visible:
+		await get_tree().process_frame
+	if not world.making.visible or world.making.title() != "Workbench":
+		return "the workbench did not open: %s" % [world.messages.lines().slice(-3)]
+	if world.making.is_dimmed("Shiv"):
+		return "the shiv is dimmed with scrap in hand"
+	await _pause()
+	_press(world, world.making.line("Shiv").get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return not world.making.visible and world.views[own].clip() == "Interact"):
+		return "choosing the shiv: open %s, clip %s; %s" % [world.making.visible, world.views[own].clip(),
+			world.messages.lines().slice(-3)]
+	if not await _until(func() -> bool: return world.messages.lines().has("You make a shiv.")):
+		return "no shiv: %s" % [world.messages.lines().slice(-3)]
+
 	# In two legs, each short enough to walk within one wait.
 	await _walk_to(world, conn, Vector2i(33, 14))
 	await _walk_to(world, conn, Vector2i(41, 12))

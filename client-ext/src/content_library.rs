@@ -201,6 +201,44 @@ impl ContentLibrary {
         }
     }
 
+    /// What can be made at the object with content id `station`, easiest first: `{id, station_name, skill, level,
+    /// output (item id), inputs: [{item, count, name}]}`.
+    #[func]
+    fn recipes(&self, station: i64) -> VarArray {
+        let id = |key: &str| self.ids.id(key).map(i64::from);
+        let mut found: Vec<_> = self
+            .defs
+            .recipes
+            .iter()
+            .filter(|(_, r)| id(&r.station) == Some(station))
+            .collect();
+        found.sort_by_key(|(key, r)| (r.level, *key));
+        let mut list = VarArray::new();
+        for (key, recipe) in found {
+            let mut inputs = VarArray::new();
+            for (item, &count) in &recipe.inputs {
+                let name = self.defs.items.get(item).map(|i| i.name.to_lowercase());
+                let input = vdict! {
+                    "item" => id(item).unwrap_or(0),
+                    "count" => i64::from(count),
+                    "name" => name.unwrap_or_default().as_str(),
+                };
+                inputs.push(&input.to_variant());
+            }
+            let object = self.defs.objects.get(&recipe.station);
+            let entry = vdict! {
+                "id" => id(key).unwrap_or(0),
+                "station_name" => object.and_then(|o| o.name.as_deref()).unwrap_or(""),
+                "skill" => recipe.skill.name(),
+                "level" => i64::from(recipe.level),
+                "output" => id(&recipe.output).unwrap_or(0),
+                "inputs" => &inputs,
+            };
+            list.push(&entry.to_variant());
+        }
+        list
+    }
+
     /// Every item's content id, in key order.
     #[func]
     fn item_ids(&self) -> PackedInt64Array {
