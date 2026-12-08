@@ -1512,7 +1512,7 @@ func _shopping(world: Node3D, conn: Node) -> Variant:
 		return "Bel did not open the shop"
 	for i in 3:
 		await get_tree().process_frame
-	if shop.title() != "Bel's stall" or shop.shelf.columns() != 10:
+	if shop.title() != "Bel's stall" or shop.shelf.columns() != 12:
 		return "the shop is '%s', %d across" % [shop.title(), shop.shelf.columns()]
 	if shop.money_text() != "You have %d" % money or shop.carried.items != bag.items:
 		return "the shop shows '%s' and %s" % [shop.money_text(), shop.carried.items]
@@ -1530,7 +1530,7 @@ Currently unavailable":
 	_press(world, shop.tab_button(1).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
 	for i in 3:
 		await get_tree().process_frame
-	if shop.shelf.is_visible_in_tree() or shop.carried.columns() != 10 or shop.size != size_buying:
+	if shop.shelf.is_visible_in_tree() or shop.carried.columns() != 12 or shop.size != size_buying:
 		return "the Sell tab: %d across, %s against %s" % [shop.carried.columns(), shop.size, size_buying]
 	var scrap: Vector2 = shop.carried.slot_rect(slot_of.call(shop.carried, "Scrap steel")).get_center()
 	world.hover_at(scrap)

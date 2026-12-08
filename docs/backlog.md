@@ -53,6 +53,8 @@
 - Bank: tabs (left out of the first version on the user's call), search, placeholders, noted items, gear presets.
 - A maximum length for content names (items, NPCs, objects), checked by `content-check`, so that no label or tooltip
   runs on for a mile (raised by the user). The number is not decided.
+- The make window (workbench, cookfire) will need a major rework once there are more recipes. To be decided when the
+  number of things it must list is known (the user's call to wait).
 
 ## Client scripting to come
 The user wants it eventually: interface behaviour in Luau, with an API like the server's and the same typed tooling.

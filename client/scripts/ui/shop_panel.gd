@@ -12,7 +12,7 @@ const ItemCounts := preload("res://scripts/item_counts.gd")
 const SHOP_SLOTS := 40
 const CURRENCY := "item.scrip"
 const CELL := 40.0
-const ACROSS := 10
+const ACROSS := 12
 ## The whole shelf shows, and the inventory flows across the same width.
 const ROWS := 4
 ## "All", as the server reads it.

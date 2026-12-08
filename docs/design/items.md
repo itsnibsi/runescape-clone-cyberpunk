@@ -57,7 +57,7 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
   full shelf takes only more of what it already has.
 - The shelf resets when the server restarts.
 - The panel has a **Buy** tab (the shelf) and a **Sell** tab (the inventory, flowing across the same
-  width as the shelf, 10 slots). A left click only picks. The
+  width as the shelf, 12 slots). A left click only picks. The
   strip below sets how many (`−`, a typed number, `+`, Max), shows the price, the total and your Scrip before and after,
   and its button trades. Amounts stop at what stock, Scrip and room allow.
 - Right click trades 1, 5, 10 or All at once, or asks for a number.

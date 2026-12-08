@@ -13,6 +13,7 @@ Read `docs/design/interface.md` first.
   `Note` and `Card` variations). Add to it there rather than writing a number in a panel.
 - Quiet worn steel: thin frames, dark see-through faces, muted amber only for selected, hovered or edited. No stickers,
   tape or scanlines. Godot's built-in font. Textures come from `client/tools/make_ui_textures.gd`.
+- Panels keep a uniform, landscape default shape: wider rather than taller (the user's wish).
 - Every clickable thing has a clear silhouette, hover feedback, a right-click menu and an examine text.
 - Check: the headless UI smoke test (and world smoke when behaviour changes), and a screenshot you look at when the
   look changes (`docs/tech/commands.md`).

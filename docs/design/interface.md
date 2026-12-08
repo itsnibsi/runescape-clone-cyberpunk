@@ -45,6 +45,9 @@ Every panel uses the scale in `ui/ui_theme.gd`; add to it there rather than writ
 - Small popups (right-click menu, tooltips) are tighter, and slot grids keep their own cell spacing.
 
 ## Panels laid out in slots
+Panels should share a uniform default aspect ratio, wider rather than taller (asked for by the user). The ratio is not
+fixed yet.
+
 The bank and shops use the `BoardPanel` theme variation and `flush` grids, so slot edges line up with the
 text. Their close button is `ui/close_button.gd`. Words over the world (`overhead_label.gd`) keep one pixel size at any
 window height.
