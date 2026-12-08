@@ -140,6 +140,7 @@ scripts **cannot** change authoritative state. They can only read synced vars an
   to the client. Client scripts read synced vars to drive the interface.
 
 ### Data vs. script
+- **Aim:** most game content scriptable over time, with core systems built in (`docs/backlog.md`).
 - **Data** (TOML, validated by Rust structs + a `content-check` CLI): items, NPCs, objects, drop tables, shops,
   skill recipes, abilities, equipment stats, implants, var declarations, regions, music zones.
 - **Scripts:** behavior that cannot be expressed as data.

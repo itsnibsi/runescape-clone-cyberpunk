@@ -52,6 +52,19 @@
 - Real cursor pictures, changing with what a click would do (CLAUDE.md pillar 5); the code-drawn badges were removed.
 - Bank: tabs (left out of the first version on the user's call), search, placeholders, noted items, gear presets.
 
+## Server scripting to come
+The aim (the user's, 2026-12-08): most game content scriptable eventually, with the basic, core systems built in
+(movement, the tick, item transactions, XP maths, persistence, the protocol). Candidates, each taken up when content
+first needs it:
+- Shops: what is on the shelf, prices, who may trade, restocking.
+- Banks: fees, requirements, refusals.
+- Items: using one item on another or on a thing, eating, special actions.
+- Objects: searching, doors, levers, anything with its own rules.
+- Areas and time: entering a place, world events, schedules.
+- NPCs: daily routines, reactions, special attacks, conditional drops.
+- Skills: random events, depletion rules, special resources.
+- Death, respawn and travel.
+
 From the user's playtest of 2026-12-08:
 
 - Shop: lay the panel out wider than tall (the game is for desktop).
