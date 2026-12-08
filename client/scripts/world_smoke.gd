@@ -233,12 +233,21 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	await get_tree().create_timer(0.3).timeout
 	if absf(world.target_marker.spread() - Vector2(0.45, 0.45).length()) > 0.01:
 		return "Mara's mark is not the square: corners at %s" % world.target_marker.spread()
-	# Their line is in the message box with their name, and over their head.
+	# Mara has a script: the dialogue window opens, and the line is in the message box with their name.
 	var line := "Forty-one. It was forty-one yesterday."
-	if not await _until(func() -> bool: return world.messages.lines().has("Mara: " + line)):
+	if not await _until(func() -> bool: return world.dialogue.visible and world.dialogue.line() == line):
 		return "Mara never answered: %s" % [world.messages.lines()]
-	if world.views[mara].speech() != line:
-		return "over Mara's head: '%s'" % world.views[mara].speech()
+	if world.dialogue.speaker() != "Mara" or not world.messages.lines().has("Mara: " + line):
+		return "the dialogue is %s's, and the messages are %s" % [world.dialogue.speaker(), world.messages.lines()]
+	_key(world, KEY_SPACE)
+	if not await _until(func() -> bool: return world.dialogue.choices().size() == 3):
+		return "Space brought %s" % [world.dialogue.choices()]
+	_key(world, KEY_1)
+	if not await _until(func() -> bool: return world.dialogue.line() == "Crates. Paid for. Not collected."):
+		return "the first choice brought '%s'" % world.dialogue.line()
+	_key(world, KEY_ESCAPE)
+	if world.dialogue.visible or world.settings.visible:
+		return "Esc should close the dialogue and nothing else"
 	var beside := (_tile(conn.entity_position(mara)) - _tile(conn.entity_position(own))).abs()
 	if beside.x + beside.y != 1:
 		return "talked from %s" % [_tile(conn.entity_position(own))]

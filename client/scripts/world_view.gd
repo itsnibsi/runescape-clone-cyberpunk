@@ -24,6 +24,7 @@ const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
+const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
 const Veil := preload("res://scripts/ui/veil.gd")
 const DevView := preload("res://scripts/dev_view.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
@@ -68,6 +69,7 @@ var _stages_left := 3
 var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
 var shop: ShopPanel
+var dialogue: DialoguePanel
 var veils := {}  # window id -> the shade over it while the bank or a shop is open
 var ground: Node3D  # the items lying about
 var using := {}  # {slot, name, item} while a carried item is selected for use
@@ -146,6 +148,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_escape()
 	elif settings.visible or (event is InputEventKey and (chat.active() or typing_amount())):
 		return
+	elif event is InputEventKey and event.pressed and not event.echo and dialogue.key(event.keycode):
+		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed \
 			and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
 		_open_chat()
@@ -156,7 +160,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		toggle_run()
 
-## One step back out: the bank or shop closes or editing ends, else the screen closes or opens.
+## One step back out: the bank, shop or conversation closes or editing ends, else the screen closes or opens.
 func _escape() -> void:
 	stop_using()
 	if typing_amount():
@@ -166,6 +170,8 @@ func _escape() -> void:
 		menu.close()
 		_panel().dismiss()
 		_shade_windows()
+	elif dialogue.visible:
+		dialogue.dismiss()
 	elif windows.editing():
 		windows.set_editing(false)
 	elif settings.visible:
@@ -493,6 +499,23 @@ func _handle_event(event: Dictionary) -> void:
 			shop.show_shelf(event.items)
 		"shop_closed":
 			_close_panel(shop)
+		"dialogue_say":
+			_answered = true
+			if npcs.has(event.speaker):
+				var them: Dictionary = npcs[event.speaker]
+				stop_using()
+				menu.close()
+				dialogue.show_line(them.name, them.model, event.seq, event.text)
+				messages.add_line(event.text, them.name, UiTheme.CHAT_NPC)
+				if views.has(conn.own_id()):
+					views[event.speaker].face(views[conn.own_id()].position)
+		"dialogue_options":
+			_answered = true
+			if npcs.has(event.speaker):
+				var them: Dictionary = npcs[event.speaker]
+				dialogue.show_choices(them.name, them.model, event.seq, event.options)
+		"dialogue_closed":
+			dialogue.close()
 		"inventory":
 			bank.carried.show_items(event.items)
 			shop.show_carried(event.items)
@@ -801,6 +824,20 @@ func _build_ui() -> void:
 		panel.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
 		panel.close_button.pressed.connect(_shade_windows)
 		layer.add_child(panel)
+	dialogue = DialoguePanel.new()
+	dialogue.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 8)
+	dialogue.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	dialogue.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	dialogue.continued.connect(func(seq: int) -> void:
+		if _can_send():
+			conn.dialogue_continue(seq))
+	dialogue.chose.connect(func(seq: int, option: int) -> void:
+		if _can_send():
+			conn.dialogue_choose(seq, option))
+	dialogue.dismissed.connect(func() -> void:
+		if _can_send():
+			conn.dialogue_close())
+	layer.add_child(dialogue)
 	tooltip = HoverTip.new()
 	layer.add_child(tooltip)
 	menu = ContextMenu.new()

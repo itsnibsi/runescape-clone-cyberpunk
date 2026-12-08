@@ -22,8 +22,69 @@ func run(_args: PackedStringArray) -> void:
 	var crooked: Variant = await _parts()
 	if not (crooked is String and crooked.is_empty()):
 		return _fail(str(crooked))
+	var mute: Variant = await _dialogue()
+	if not (mute is String and mute.is_empty()):
+		return _fail(str(mute))
 	print("UI_OK")
 	get_tree().quit(0)
+
+## The dialogue window: a line, choices, and what clicks and keys ask for.
+func _dialogue() -> Variant:
+	var panel: Control = load("res://scripts/ui/dialogue_panel.gd").new()
+	add_child(panel)
+	var asked := []
+	panel.continued.connect(func(seq: int) -> void: asked.append(["on", seq]))
+	panel.chose.connect(func(seq: int, option: int) -> void: asked.append(["pick", seq, option]))
+	panel.dismissed.connect(func() -> void: asked.append(["close"]))
+	if panel.visible or panel.key(KEY_SPACE) or panel.key(KEY_1):
+		return "a closed dialogue takes keys"
+	panel.show_line("Mara", "characters/worker.tscn", 7, "Forty-one.")
+	await get_tree().process_frame
+	if not panel.visible or panel.speaker() != "Mara" or panel.line() != "Forty-one." or not panel.choices().is_empty():
+		return "a line shows as %s '%s' %s" % [panel.speaker(), panel.line(), panel.choices()]
+	if not panel.has_face():
+		return "there is no face"
+	if panel.key(KEY_1) or not panel.key(KEY_SPACE) or asked != [["on", 7]]:
+		return "Space on a line asked %s" % [asked]
+	asked.clear()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	panel._gui_input(click)
+	if asked != [["on", 7]]:
+		return "clicking a line asked %s" % [asked]
+	asked.clear()
+	panel.show_choices("Mara", "characters/worker.tscn", 8, PackedStringArray(["One?", "Two?", "Three?"]))
+	await get_tree().process_frame
+	if panel.choices() != PackedStringArray(["1. One?", "2. Two?", "3. Three?"]) or panel.line() != "":
+		return "choices show as %s '%s'" % [panel.choices(), panel.line()]
+	panel._gui_input(click)
+	if panel.key(KEY_SPACE) or panel.key(KEY_4) or not asked.is_empty():
+		return "choices were answered by %s" % [asked]
+	if not panel.key(KEY_2) or not panel.key(KEY_KP_3):
+		return "number keys did nothing"
+	panel.choice_button(0).pressed.emit()
+	if asked != [["pick", 8, 1], ["pick", 8, 2], ["pick", 8, 0]]:
+		return "choosing asked %s" % [asked]
+	asked.clear()
+	panel.close_button.pressed.emit()
+	if panel.visible or asked != [["close"]]:
+		return "the cross asked %s" % [asked]
+	# Five long choices still fit the smallest screen we aim for.
+	get_tree().root.size = Vector2i(1024, 640)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var long := "A rather long thing to say, long enough that it has to be wrapped onto a second line of its own."
+	panel.show_choices("Mara", "characters/worker.tscn", 9, PackedStringArray([long, long, long, long, long]))
+	for i in 3:
+		await get_tree().process_frame
+	var screen := Rect2(Vector2.ZERO, Vector2(1024, 640))
+	if not screen.encloses(panel.get_global_rect()):
+		return "five long choices cover %s" % panel.get_global_rect()
+	get_tree().root.size = Vector2i(SCREEN)
+	panel.queue_free()
+	return ""
 
 ## Names over the world, shared vegetation meshes, the close button, the shade over a window and the run orb.
 func _parts() -> Variant:
