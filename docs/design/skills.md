@@ -71,3 +71,39 @@ beside the minimap, a level-up is a line in Messages naming what it opened, and 
 
 ## Dev command
 `::setlevel <skill> <level>`, e.g. `::setlevel fishing 15`.
+
+## Intended
+From the project brief: what the game is meant to be. The rest of this file describes what exists.
+
+### Skill list
+Levels 1–99 using the **classic RuneScape XP curve formula** (the math is fine to reuse). Total level and
+combat level are shown. Virtual levels above 99 are out of scope for now.
+
+| Category | Skill | RS analogue | Feeds into |
+|---|---|---|---|
+| Combat | Attack, Strength, Defence | same | melee |
+| Combat | Ranged | Ranged | firearms, bows, thrown |
+| Combat | **Netrunning** | Magic | quickhacks: damage, debuffs, utility, teleports via net relays |
+| Combat | Constitution | Constitution | life points, implant capacity |
+| Combat | **Firmware** | Prayer | protection and boost programs run off implant charge; trained by installing scavenged firmware |
+| Combat | **Drones** | Summoning | combat and utility drone companions |
+| Gathering | **Salvaging** | Mining | scrap metal, ore, components from wrecks and slag heaps |
+| Gathering | Woodcutting | same | the forests still exist; wood is valuable |
+| Gathering | Fishing | same | toxic canals to clean coastal waters (risk vs. reward) |
+| Gathering | Hunting | Hunter | mutated and feral fauna, traps |
+| Gathering | Farming | same | allotments, hydroponics bays, rooftop gardens |
+| Gathering | **Excavation** | Archaeology | dig pre-collapse ruins for artifacts, lore and old tech |
+| Artisan | **Fabrication** | Smithing | metal parts, melee weapons, armor plating |
+| Artisan | **Gunsmithing** | Fletching | ranged weapons, ammunition |
+| Artisan | Crafting | same | textiles, leather, light armor, jewelry-equivalents (signal rings, amulet-like chips) |
+| Artisan | Cooking | same | food (healing) |
+| Artisan | **Chemistry** | Herblore | stims, antitoxins, combat boosts |
+| Artisan | **Coding** | Runecrafting | writes quickhack chips that Netrunning consumes |
+| Artisan | **Cybernetics** | (new) | builds and installs implants |
+| Artisan | Construction | same | player hideout (later milestone) |
+| Support | **Parkour** | Agility | courses across rooftops and ruins, shortcuts |
+| Support | **Infiltration** | Thieving | pickpocketing, lockboxes, terminals, stalls |
+| Support | **Bounty Hunting** | Slayer | contracts from fixers |
+
+Keep the dependency web explicit in `docs/design/skills.md`: for each skill, list its inputs, outputs and
+which other skills it supplies.

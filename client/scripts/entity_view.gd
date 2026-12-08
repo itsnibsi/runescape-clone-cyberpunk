@@ -1,6 +1,6 @@
 extends Node3D
 ## Any person in the world: an animated character with a billboard name tag. The player's jacket is rust orange and
-## other players' moss green (CLAUDE.md palette); NPCs wear what their model wears.
+## other players' moss green (palette in docs/world/world.md); NPCs wear what their model wears.
 
 const TileSpace := preload("res://scripts/tile_space.gd")
 const Character := preload("res://scripts/character.gd")

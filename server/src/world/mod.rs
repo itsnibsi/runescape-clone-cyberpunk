@@ -82,7 +82,7 @@ pub struct WorldConfig {
     pub dev: bool,
 }
 
-/// Autosave interval from CLAUDE.md §4 (60 s).
+/// Autosave interval from docs/design/persistence.md (60 s).
 pub const DEFAULT_AUTOSAVE_TICKS: u64 = 100 * TICKS_PER_BEAT;
 
 impl Default for WorldConfig {

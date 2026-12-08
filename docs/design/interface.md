@@ -1,6 +1,6 @@
 # Interface
 
-The windows over the game. Plans: `docs/plans/2026-12-07-ui-windows.md`, `2026-12-07-ui-look.md` and
+The windows over the game. Plans: `docs/plans/done/2026-12-07-ui-windows.md`, `2026-12-07-ui-look.md` and
 `2026-12-07-chat.md`.
 
 Code: `client/scripts/ui/` (`layout.gd` data, `window_manager.gd`, `ui_window.gd`, `window_icons.gd`,
@@ -103,3 +103,36 @@ Code: `client/scripts/ui/dialogue_panel.gd`; what drives it is in `scripting.md`
   and either a line or up to five choices.
 - Click or `Space` reads on; click or `1`-`5` chooses. `Esc`, the cross or walking away ends it.
 - NPC lines are also written to Messages.
+
+## Intended
+From the project brief: what the game is meant to be. The rest of this file describes what exists.
+
+### User interface
+#### Layout system
+- **Movable windows:** every panel (inventory, equipment/implants, skills, quest journal, ability book, ability
+  bars, minimap, chat, XP tracker, combat target info, buff bar) can be dragged, resized, snapped to edges and
+  other windows, and grouped as tabs. A **lock interface** toggle prevents accidental moves.
+- **Layout presets** are saved to the player profile on the server, so they follow the account. Ship a sensible
+  default layout.
+- **Minimap** with compass, plus orbs for life points, adrenaline, implant charge and run energy. Click the
+  minimap to walk.
+- **World overlays:** hitsplats, health bars over heads, overhead text, the destination mark, hover highlights
+  and cursor changes.
+- **Tooltips everywhere**, including item stats and comparisons with equipped gear.
+
+#### Visual style: "worn diegetic tech", kept quiet (decided with the user)
+- Dark steel-grey frames, thin and slightly 3D, with only minor wear: nicks, fine scratches, tiny screws. Takes after
+  RS3's plain panels, with our own art. **No stickers, tape or scanlines.**
+- Dark, slightly see-through faces; muted amber only for what is selected, hovered or being edited.
+- Typography must be legible first: Godot's built-in font; a stylized header font only if one is ever needed.
+- One theme (`client/scripts/ui/ui_theme.gd`) plus 9-slice textures, so every panel shares one look.
+
+#### Implementation
+- Window manager and layout serialization in GDScript or Rust. Window **contents** are Godot scenes whose
+  dynamic behavior comes from **client Luau scripts** bound to synced vars (ClientScript-style).
+- **Accessibility:** UI scale, font size, colorblind-safe hitsplat and highlight palettes, rebindable keys,
+  and reduced-motion and reduced-flicker options.
+
+### Social
+- Chat channels: public, private, crew (clan), trade, game messages. Friends and ignore lists.
+- Crews (clans) with ranks and a crew hall later.

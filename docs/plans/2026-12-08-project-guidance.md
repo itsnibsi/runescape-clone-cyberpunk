@@ -1,5 +1,8 @@
 # Project guidance: smaller brief, rules that load when needed
 
+Status: **built**; waiting for the new-session check under "Done when". `shared/src/protocol*` was left out of `protocol.md`'s
+paths: it matches no file.
+
 ## Goal
 `CLAUDE.md` is about 41,000 characters (roughly 10,000 tokens) and is carried in every request. Cut it to under 10,000
 characters without losing a rule, and make the detail arrive when the work needs it. Superpowers is turned off; this

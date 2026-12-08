@@ -1,4 +1,4 @@
-//! Every file under `client/assets/third_party/` must be listed in its `THIRD_PARTY.md` (CLAUDE.md §8).
+//! Every file under `client/assets/third_party/` must be listed in its `THIRD_PARTY.md` (docs/design/assets.md).
 
 use shared::content::Defs;
 use std::fs;

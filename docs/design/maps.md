@@ -61,3 +61,19 @@ The client draws the map square the player is in and its eight neighbours.
 
 ## Not yet
 Height, upper planes, roofs, doors, instances, downloading maps from a server, draw batching, piece thumbnails.
+
+## Intended
+From the project brief: what the game is meant to be. The rest of this file describes what exists.
+
+### World representation
+- **Tile grid.** `TILE_SIZE` is a constant; pick it so a standard humanoid occupies one tile, and document it.
+- **Planes.** Each region has 4 height planes (0–3), which suits stacked city levels, plus **instances** for
+  interiors, dungeons and quest scenes.
+- **Map squares and chunks.** 64×64-tile map squares made of 8×8 chunks for streaming and interest
+  management.
+- **Collision flags per tile** (walls by direction, blocked, projectile-blocking, water and so on). Pathfinding
+  is BFS/A* on the tile grid with RS-style semantics: walking is 1 tile per beat, running 2 tiles per beat,
+  and the route goes to the nearest reachable tile when the target is blocked.
+- **Areas are built by hand** in the Godot editor. A **map export tool** (an editor plugin plus a CLI) turns
+  Godot scenes into server data: walkability and collision flags, object placements with IDs and rotations,
+  NPC spawns, and region/zone metadata. The server never parses `.tscn` files directly.

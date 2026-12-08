@@ -1,6 +1,6 @@
 //! The saved form of a character: versioned JSON with a forward migration chain.
 //!
-//! Rules (CLAUDE.md §4): a save from an older version migrates forward, never fails; a save from a *newer* version is
+//! Rules (docs/design/persistence.md): a save from an older version migrates forward, never fails; a save from a *newer* version is
 //! refused (`FromFuture`) rather than guessed at; a save that cannot be parsed is `Corrupt`. Callers must never replace
 //! a row they could not read.
 

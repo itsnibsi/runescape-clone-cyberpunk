@@ -34,3 +34,13 @@ is worth nothing. The things still lying about are test supplies.
 
 ## Currency
 **Scrip** is an ordinary stackable item: it takes a slot and can be dropped, and lost.
+
+## Intended
+From the project brief: what the game is meant to be. The rest of this file describes what exists.
+
+### Economy
+- **The Exchange** (Grand Exchange-style): buy and sell offers matched automatically, partial fills, buy limits
+  per item per time window, and a small **tax as an item sink**. Price history per item.
+- NPC shops with stock and restock timers. Player-to-player trade window with two-step confirmation.
+- Currency (proposed): **Scrip**.
+- Inflation control is a design concern. Track item sources and sinks in `docs/design/economy.md`.

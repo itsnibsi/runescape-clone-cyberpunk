@@ -1,6 +1,6 @@
 # Items, inventory, equipment, bank, shops and ground items
 
-Plans: `docs/plans/2026-12-07-items-inventory.md`, `2026-12-08-equipment.md`, `2026-12-08-bank.md`, `2026-12-08-shop.md`.
+Plans: `docs/plans/done/2026-12-07-items-inventory.md`, `2026-12-08-equipment.md`, `2026-12-08-bank.md`, `2026-12-08-shop.md`.
 
 Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `client/scripts/ui/inventory_panel.gd`,
 `client/scripts/ground_items.gd`, `server/src/world/equipment.rs`, `shared::equipment`,
@@ -91,3 +91,24 @@ the game does for its own local server.
 
 ## Not yet
 Bank tabs, search and placeholders, using items on things, eating, noted items, bonuses and requirements, two-handed and stacking gear, trading.
+
+## Intended
+From the project brief: what the game is meant to be. The rest of this file describes what exists.
+
+### Equipment and implants
+- **Gear slots:** head, body, legs, hands, feet, main hand, off hand, back, neck, ring, ammo, pocket.
+- **Implant slots** (a second layer worn *with* gear, not instead of it): neural, ocular, skeletal, arms, legs,
+  circulatory, dermal, and an OS core.
+- Implants have **level requirements** (Cybernetics to install, sometimes Constitution or other skills to use)
+  and a **capacity budget** that grows with Constitution, so a player can't stack every implant.
+- Implants give passives (stat boosts, regen, resistances) and some grant **active abilities that can be
+  placed on the ability bar**.
+- Implants need **charge**, recharged at stations or with consumables. This ties into Firmware.
+- Installed by clinics or ripperdoc NPCs (cost, risk) or by the player with high Cybernetics.
+
+### Inventory, bank, items
+- 28-slot inventory, stackable items, noted (certificate) items for bulk storage.
+- Bank with tabs, search, placeholders, and deposit-all buttons. Gear presets come later.
+- Ground items: private to the dropper for N ticks, then public, then despawn.
+- Every item has: key, name, examine, icon (auto-rendered, `assets.md`), stackable, tradeable, value, weight,
+  equipment data (optional) and actions.

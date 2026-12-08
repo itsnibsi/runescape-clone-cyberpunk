@@ -42,3 +42,16 @@ it loads at least everything the previous session had saved.
 ## Not here yet
 Passwords,
 several characters per account, Postgres.
+
+## Intended
+From the project brief: what the game is meant to be. The rest of this file describes what exists.
+
+### Persistence
+- Repository traits (`CharacterRepo`, `BankRepo`, `ExchangeRepo`, `AccountRepo`, …) with SQLite and Postgres
+  implementations. Use `sqlx` migrations.
+- Save on logout, on an interval (e.g. every 100 beats (a minute) per player, staggered), and **immediately** for
+  economically important events (Exchange trades, player trades).
+- **Item movements are transactional.** A trade or Exchange fill either fully happens or doesn't.
+- Keep an **audit log** of item creation, destruction and transfer (source, reason, tick). This is useful for
+  debugging now and essential for an online economy later.
+- Snapshot schema versioning: a save from an older version must migrate forward, never just fail.

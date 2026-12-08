@@ -1,8 +1,46 @@
 # Milestone 1 roadmap (draft for approval)
 
 Status: **approved 2026-12-06** (step order accepted). The first-session ordering was not recorded in the repo; this
-rebuilds it from CLAUDE.md §10 and what the finished steps showed. Each step gets its own plan in `docs/plans/` and is
-approved before coding (CLAUDE.md §11).
+rebuilds it from the definition of done and what the finished steps showed. Each step gets its own plan in `docs/plans/` and is
+approved before coding (`CLAUDE.md`, "How to work"). Finished plans are in `done/`.
+
+## Definition of done
+One small, hand-built area in the **rust-belt starting region**: a rail-junction town, a salvage yard, a
+river or canal, and the edge of a forest. Definition of done:
+
+- [ ] Client launches, starts the local server, and logs into a character (simple local account).
+      _Done (steps 3-5): launches, starts the local server, logs in by character name (login screen), characters are created on first login._
+- [ ] Point-and-click movement with pathfinding, walk and run, camera controls, minimap.
+      _Done (step 7e): minimap with click to walk, compass and run orb. The other orbs come with their systems._
+- [ ] Right-click menus, examine, cursor and hover feedback, the 600 ms beat with immediate response and smooth interpolation.
+      _Done (step 8): right-click menus, examine, hover highlight and cursors, tick interpolation._
+- [ ] RS3-style movable, lockable windows: inventory, equipment (gear + implant tabs), skills, quest
+      journal, ability book, 1 ability bar, chat/game messages, minimap and orbs, with saved layout.
+      _Done so far (step 9, part 1): the window manager and saved layout, with minimap, messages and empty inventory and skills panels. The steel look is on (part 2), and public chat (part 3). The other windows come with their systems._
+- [ ] Bank and a shop. (Bank tabs are for later.)
+      _Done (step 10, parts 3-4): the bank and Bel's general store._
+- [ ] **4 non-combat skills:** Salvaging → Fabrication (gather → craft loop), Fishing → Cooking.
+      _Done (step 12, parts 1-2): all four, XP, levels, the skills window and the make window._
+- [ ] **Combat:** Attack, Strength, Defence, Ranged, Constitution; ability combat with adrenaline, GCD and
+      ~8 abilities; 3–4 NPC types with drop tables; death and the recovery cache.
+- [ ] **At least 1 implant** equippable alongside gear, with a passive and an active ability.
+- [ ] **One quest** (5–8 steps) using dialogue, choices, items, a small fight and a skill check, all in Luau.
+      _Done so far (step 11): server scripting, dialogue with choices and items, and Mara's errand._
+- [x] Ground items, XP drops, level-up messages.
+      _Done (steps 10 and 12): inventory, ground items, equipment, XP drops and level-up messages._
+- [ ] Persistence to SQLite: logging out and back in restores everything.
+      _Done so far: position and run energy (save on leave, every minute, on shutdown; survives restart and kill). The interface layout, inventory, equipment and vars too. Skill XP too (step 12)._
+- [ ] Dev tools (below). Builds on Windows, Linux and macOS.
+
+**The Exchange, multiplayer, crews, Construction, Netrunning and the other regions are after the slice.**
+Park ideas in `docs/backlog.md`.
+
+### Dev tools (build alongside the slice)
+- Admin commands in dev builds: `::tele`, `::item`, `::setlevel`, `::spawn`, `::var`, `::reload`, `::tick`
+  (step/pause).
+- Debug overlays: tile grid, collision flags, path preview, entity IDs, interest radius, tick timing.
+- `content-check` CLI (also runs in CI).
+- Structured logging (`tracing`) with per-tick timing; warn when a tick exceeds its budget.
 
 ## Done
 1. **Workspace scaffold** (`2026-12-06-workspace-scaffold.md`): Cargo workspace, Godot project, CI, ADRs.
@@ -56,4 +94,4 @@ chat (`2026-12-07-chat.md`, done).
   throwaway spike before step 7's plan would de-risk it.
 - **Art.** Real character models, terrain kits and item icons need the third-party asset pipeline
   (`assets/THIRD_PARTY.md`, CI check). First needed in step 7; the icon renderer in step 10.
-- **Scope check against CLAUDE.md §10.** Everything above maps to a checkbox there; nothing is added beyond the slice.
+- **Scope check against the definition of done.** Everything above maps to a checkbox there; nothing is added beyond the slice.

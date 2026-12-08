@@ -12,7 +12,7 @@
   the first real area (M1 step 7c) and the asset pipeline.
 - Menus on other players; tighter click shapes than a box per model; doors (options on wall pieces).
 - Client reconnect after a dropped connection; connecting to a remote server (the node already has `connect_to`).
-- Camera zoom/orbit speed settings and rebindable keys (CLAUDE.md §5.1).
+- Camera zoom/orbit speed settings and rebindable keys (`docs/design/interaction.md`).
 - Minimap: ground textures mixed into the drawn map, icons for banks and shops once they exist, a world map.
 - Per-stage tick timing inside the world (the runner currently times drain, world and route only).
 - Visibility messages could batch with `Sync` once interest filtering is chunk-based.
@@ -20,9 +20,9 @@
   creation screen, name changes, account deletion.
 - Client retry on `AlreadyLoggedIn` right after a logout (the server releases the name one tick later); today the login screen
   just shows the message.
-- Immediate saves for economically important events once trades and the Exchange exist (CLAUDE.md §4).
+- Immediate saves for economically important events once trades and the Exchange exist (`docs/design/persistence.md`).
 - Rethink the window system, including hiding and bringing back windows.
-- A dev console, and the tile grid, collision, path, entity id and interest radius overlays (CLAUDE.md §10).
+- A dev console, and the tile grid, collision, path, entity id and interest radius overlays (`docs/plans/m1-roadmap.md`).
 - A UI scale setting that sizes panels and the words over the world together.
 - More tree variants (each is built once and shared), and `MultiMesh` for vegetation.
 - Baked lighting for fixed lamps, if shadows cost too much. The sun is to move and the world is assembled at run time, so
@@ -40,7 +40,7 @@
   repetitive. Commit `ed800e5` has it, with drafted exchanges, if a rarer or event-driven form is ever wanted.
 - A reduced-motion setting should also still the opening click brackets.
 - Chat: private, crew and trade channels, filter tabs, friends and ignore lists, history across logins, word filtering.
-- A reduced-flicker setting (CLAUDE.md §7) for lamp and fire wavering, once there is a settings screen.
+- A reduced-flicker setting (`docs/design/interface.md`) for lamp and fire wavering, once there is a settings screen.
 - More character builds from the Quaternius packs: today everyone is one of two bodies, repainted.
 
 - Interface: named layout presets, a UI scale slider and key rebinding (they want a fuller settings screen); decide the

@@ -10,5 +10,5 @@ A deposit or withdrawal changes the bank and the inventory together. In one snap
 happen, with no transaction spanning two repositories. 240 slots add a few kilobytes to a save.
 
 ## When to revisit
-When something has to change a bank while its owner is away, such as the Exchange (CLAUDE.md §4). Moving it to its own
+When something has to change a bank while its owner is away, such as the Exchange (`docs/design/persistence.md`). Moving it to its own
 table then is a save migration.

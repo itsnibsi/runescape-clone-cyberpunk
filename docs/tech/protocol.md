@@ -101,3 +101,14 @@ no spaces, underscores or hyphens) decides uniqueness. The server validates the 
 (`AlreadyLoggedIn`), loads it through the persistence actor and refuses an unreadable save (`DataUnreadable`) without
 touching it. A fresh logout followed by an immediate login can briefly see `AlreadyLoggedIn`: the claim is released only
 after the tick thread has handed the final save to persistence, so a client may retry.
+
+## Intended
+From the project brief: what the game is meant to be. The rest of this file describes what exists.
+
+### Networking
+- Desktop transport: TCP with length-prefixed binary frames, keeping QUIC as a possible upgrade behind a
+  transport trait.
+- Message schema lives in `shared::protocol` and is serialized with a compact binary format (pick one, e.g.
+  `postcard` or `bincode`, and document why). Version the protocol and reject mismatched clients cleanly.
+- Per-tick delta sync: player/NPC movement steps, appearance changes, hitsplats, animations, graphics,
+  overhead text, and inventory/stat/var updates.

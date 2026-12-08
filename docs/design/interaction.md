@@ -64,4 +64,19 @@ Code: `server/src/world/npc.rs`; numbers are constants there.
 `R` switches between walking and running at once, including on the way somewhere; the destination and any pending action stay.
 Server-held, 0 to 10000 (hundredths of a percent), saved with the character. A beat of running (two tiles) costs 67, taken per tile;
 every beat spent not running returns 45. At zero the run stops until asked for again, and the client switches its toggle off. Values are
-constants in `shared::constants`. Weight and Parkour do not affect it yet.
+constants in `shared::constants`. Carried weight raises the cost (`items.md`); Parkour does not affect it yet.
+
+## Intended
+From the project brief: what the game is meant to be. The rest of this file describes what exists.
+
+### Core loop and interaction
+- **Classic point-and-click.** Left-click = walk, or the entity's default option. Right-click = context menu
+  listing every option with a colored entity name and level ("Attack **Scav Raider** (level-14)"), with
+  *Walk here*, *Examine* and *Cancel* always available.
+- Clicking an entity queues the interaction: walk until in range, then perform the action on the next valid
+  tick.
+- Every item, NPC and object has an **examine** text, written in-world in the region's tone.
+- **Run energy** drains while running and regenerates at rest. Weight and agility affect it.
+- **Camera:** orbit with middle-mouse drag, WASD or arrow keys, scroll to zoom (clamped), click the compass to face
+  north. No free-fly camera.
+- Ability keybinds 1–0 and -/= for bar 1; modifier keys for extra bars. **All keys rebindable.**

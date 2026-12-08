@@ -5,7 +5,7 @@ The client serialises its window layout to text. The server stores it in the cha
 back after `Welcome`, without parsing it. It is limited to 8 KiB (`MAX_LAYOUT_BYTES`); a longer one is ignored.
 
 ## Why
-Layouts follow the account (CLAUDE.md §7), but nothing in the game depends on them. Parsing them on the server would tie
+Layouts follow the account (`docs/design/interface.md`), but nothing in the game depends on them. Parsing them on the server would tie
 every new window or field to a protocol and save change. The size limit is all the validation the server needs.
 
 ## Costs

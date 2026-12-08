@@ -55,3 +55,37 @@ end)
 ## Not yet
 `wait_ticks`, `walk_to`, handlers for objects, items and areas, timers, varbits, client-side scripts. Each arrives with
 the first content that needs it.
+
+## Intended
+From the project brief: what the game is meant to be. The rest of this file describes what exists.
+
+### Scripting
+Two script domains share one language and similar API conventions:
+
+**Server scripts** (`content/scripts/server/**/*.luau`): quests, dialogue, NPC behavior hooks, item and object
+interactions ("Search crate", "Use wrench on generator"), skill actions, area triggers, timers and events.
+
+**Client scripts** (`content/scripts/client/**/*.luau`): interface logic (window behavior, tooltips, dynamic
+labels, ability bar rendering rules), cutscene and camera sequences, client-side cosmetic effects. Client
+scripts **cannot** change authoritative state. They can only read synced vars and send intents.
+
+#### Requirements
+- **Sandboxed.** No filesystem, OS or network access. Only the APIs we expose.
+- **Budgeted.** Each script invocation has an instruction or time budget, enforced with Luau interrupts. When
+  a script exceeds it, that script is killed and logged; the server keeps running.
+- **Suspendable.** Quest and dialogue scripts use coroutines: `say(npc, "...")`, `local choice = options(...)`,
+  `wait_ticks(3)` and `walk_to(tile)` suspend until the player responds or the ticks pass.
+- **Typed.** Generate `.d.luau` type definition files for both APIs from Rust so `luau-lsp` type-checks content.
+  Run type-checking in CI.
+- **Hot reload in dev builds.** File change → recompile → swap handlers. Never in production.
+- **Vars, RS varp/varbit-style.** Persistent per-player variables (quest progress, toggles, unlocks) and
+  bit-packed sub-vars. Variables are declared in data files with a name, type, default, and whether they sync
+  to the client. Client scripts read synced vars to drive the interface.
+
+#### Data vs. script
+- **Aim:** most game content scriptable over time, with core systems built in (`docs/backlog.md`).
+- **Data** (TOML, validated by Rust structs + a `content-check` CLI): items, NPCs, objects, drop tables, shops,
+  skill recipes, abilities, equipment stats, implants, var declarations, regions, music zones.
+- **Scripts:** behavior that cannot be expressed as data.
+- Content refers to things by **stable string keys** (`item.scrap_steel`, `npc.dockhand_mara`). Numeric IDs are
+  generated and stored in a lock file so saves and protocol IDs stay stable.
