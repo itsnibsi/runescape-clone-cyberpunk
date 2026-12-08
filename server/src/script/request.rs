@@ -1,0 +1,133 @@
+//! Turning what a script yielded into a [`Request`], refusing anything malformed.
+
+use super::{Keys, MAX_OPTIONS, Request, Var};
+use mlua::{MultiValue, Table, Value};
+use shared::inventory::MAX_STACK;
+
+fn text(value: Option<Value>) -> Result<String, String> {
+    match value {
+        Some(Value::String(s)) => Ok(s.to_string_lossy()),
+        Some(Value::Integer(n)) => Ok(n.to_string()),
+        Some(Value::Number(n)) => Ok(n.to_string()),
+        other => Err(format!("expected text, got {}", kind(other.as_ref()))),
+    }
+}
+
+fn kind(value: Option<&Value>) -> &'static str {
+    value.map_or("nothing", Value::type_name)
+}
+
+fn whole(value: &Value) -> Option<i64> {
+    match *value {
+        Value::Integer(n) => Some(n),
+        Value::Number(n) if n.fract() == 0.0 && n.abs() < 1e15 => Some(n as i64),
+        _ => None,
+    }
+}
+
+fn count(value: Option<Value>) -> Result<u32, String> {
+    value
+        .as_ref()
+        .and_then(whole)
+        .and_then(|n| u32::try_from(n).ok())
+        .filter(|n| (1..=MAX_STACK).contains(n))
+        .ok_or_else(|| "a count must be a whole number of at least 1".into())
+}
+
+impl Keys {
+    fn item(&self, value: Option<Value>) -> Result<u32, String> {
+        let key = text(value)?;
+        let id = self.items.get(&key).copied();
+        id.ok_or_else(|| format!("there is no item {key}"))
+    }
+
+    fn var(&self, value: Option<Value>) -> Result<Var, String> {
+        let key = text(value)?;
+        let var = self.vars.get(&key).copied();
+        var.ok_or_else(|| format!("there is no var {key}"))
+    }
+
+    /// One side of an exchange, `{ [item key] = count }`, in item id order.
+    fn side(&self, value: Value) -> Result<Vec<(u32, u32)>, String> {
+        let table: Table = match value {
+            Value::Nil => return Ok(Vec::new()),
+            Value::Table(table) => table,
+            _ => return Err("take and give are tables of item = count".into()),
+        };
+        let mut side = Vec::new();
+        for pair in table.pairs::<Value, Value>() {
+            let (key, number) = pair.map_err(|e| e.to_string())?;
+            side.push((self.item(Some(key))?, count(Some(number))?));
+        }
+        side.sort_unstable();
+        Ok(side)
+    }
+
+    /// `boolean` is set when the answer to a var must be given as true or false.
+    pub(super) fn request(
+        &self,
+        values: MultiValue,
+        boolean: &mut bool,
+    ) -> Result<Request, String> {
+        let mut values = values.into_iter();
+        let name = text(values.next())?;
+        Ok(match name.as_str() {
+            "say" => Request::Say(text(values.next())?),
+            "message" => Request::Message(text(values.next())?),
+            "options" => {
+                let options: Result<Vec<String>, String> = values.map(|v| text(Some(v))).collect();
+                let options = options?;
+                if !(1..=MAX_OPTIONS).contains(&options.len()) {
+                    return Err(format!("options takes 1 to {MAX_OPTIONS} choices"));
+                }
+                Request::Options(options)
+            }
+            "has" => Request::Has {
+                item: self.item(values.next())?,
+                count: count(values.next())?,
+            },
+            "exchange" => {
+                let Some(Value::Table(trade)) = values.next() else {
+                    return Err("exchange takes { take = ..., give = ... }".into());
+                };
+                for pair in trade.pairs::<Value, Value>() {
+                    let key = text(Some(pair.map_err(|e| e.to_string())?.0))?;
+                    if key != "take" && key != "give" {
+                        return Err(format!("exchange has no {key:?}"));
+                    }
+                }
+                let side = |name| {
+                    let value = trade.get::<Value>(name).map_err(|e| e.to_string())?;
+                    self.side(value)
+                };
+                Request::Exchange {
+                    take: side("take")?,
+                    give: side("give")?,
+                }
+            }
+            "var" => {
+                let var = self.var(values.next())?;
+                *boolean = var.boolean;
+                Request::Var {
+                    var: var.id,
+                    default: var.default,
+                }
+            }
+            "set_var" => {
+                let var = self.var(values.next())?;
+                let given = values.next();
+                let value = match &given {
+                    Some(Value::Boolean(b)) if var.boolean => Some(i32::from(*b)),
+                    Some(v) if !var.boolean => whole(v).and_then(|n| i32::try_from(n).ok()),
+                    _ => None,
+                };
+                Request::SetVar {
+                    var: var.id,
+                    value: value.ok_or("that value does not fit the var's type")?,
+                    default: var.default,
+                }
+            }
+            other => return Err(format!("unknown request {other:?}")),
+        })
+    }
+}

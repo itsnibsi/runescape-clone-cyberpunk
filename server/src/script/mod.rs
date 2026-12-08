@@ -1,0 +1,328 @@
+//! Server scripts: sandboxed Luau that asks the world to do things and waits for the answer.
+//!
+//! A handler runs as a coroutine. Every API call (`prelude.luau`) yields a [`Request`]; the world carries it out and
+//! resumes the script with an [`Answer`]. Scripts never touch the world themselves. See `docs/design/scripting.md`.
+
+mod request;
+#[cfg(test)]
+mod tests;
+
+use mlua::thread::ThreadStatus;
+use mlua::{Function, Lua, MultiValue, Thread, Value, VmState};
+use shared::content::{Content, VarValue};
+use std::collections::BTreeMap;
+use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+
+/// Interrupts (roughly loop turns and calls) a script may use between one answer and its next request.
+pub const BUDGET: u64 = 100_000;
+/// For the whole VM.
+pub const MEMORY_LIMIT: usize = 32 * 1024 * 1024;
+pub const MAX_OPTIONS: usize = 5;
+
+/// Globals that reach outside the game or would make two runs differ.
+const REMOVED: [&str; 9] = [
+    "_G",
+    "collectgarbage",
+    "coroutine",
+    "gcinfo",
+    "getfenv",
+    "loadstring",
+    "os",
+    "require",
+    "setfenv",
+];
+
+pub struct ScriptSource {
+    /// Path under `scripts/server`, with `/`.
+    pub name: String,
+    pub code: String,
+}
+
+/// Every `.luau` file under `<content>/scripts/server`, in path order. No such folder means no scripts.
+pub fn read_sources(content_dir: &Path) -> std::io::Result<Vec<ScriptSource>> {
+    let root = content_dir.join("scripts/server");
+    let mut sources = Vec::new();
+    if root.is_dir() {
+        read_folder(&root, "", &mut sources)?;
+    }
+    sources.sort_by(|a, b| a.name.cmp(&b.name));
+    Ok(sources)
+}
+
+fn read_folder(dir: &Path, under: &str, out: &mut Vec<ScriptSource>) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(dir)? {
+        let entry = entry?;
+        let name = format!("{under}{}", entry.file_name().to_string_lossy());
+        if entry.file_type()?.is_dir() {
+            read_folder(&entry.path(), &format!("{name}/"), out)?;
+        } else if name.ends_with(".luau") {
+            let code = std::fs::read_to_string(entry.path())?;
+            out.push(ScriptSource { name, code });
+        }
+    }
+    Ok(())
+}
+
+/// Something a script wants done. Items and vars are content ids.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Request {
+    Say(String),
+    Options(Vec<String>),
+    Message(String),
+    Has {
+        item: u32,
+        count: u32,
+    },
+    Exchange {
+        take: Vec<(u32, u32)>,
+        give: Vec<(u32, u32)>,
+    },
+    Var {
+        var: u32,
+        default: i32,
+    },
+    SetVar {
+        var: u32,
+        value: i32,
+        default: i32,
+    },
+}
+
+/// What a script is resumed with.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Answer {
+    /// Nothing to report: start, or carry on.
+    Go,
+    Yes(bool),
+    Number(i32),
+    /// Which option, from 0.
+    Choice(u8),
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Step {
+    Ask(Request),
+    Finished,
+    /// The script is over and may not be resumed again.
+    Failed(String),
+}
+
+/// One run of a handler.
+#[derive(Debug)]
+pub struct Script {
+    thread: Thread,
+    /// The handler's argument, until it has started.
+    player: Option<mlua::Table>,
+    /// The next number answered is a boolean var.
+    boolean: bool,
+}
+
+#[derive(Clone, Copy)]
+struct Var {
+    id: u32,
+    default: i32,
+    boolean: bool,
+}
+
+/// What the keys in scripts stand for.
+struct Keys {
+    items: BTreeMap<String, u32>,
+    vars: BTreeMap<String, Var>,
+}
+
+impl Keys {
+    fn new(content: &Content) -> Keys {
+        let defs = &content.defs;
+        let items = defs.items.keys();
+        let items = items.filter_map(|key| Some((key.clone(), content.ids.id(key)?)));
+        let vars = defs.vars.iter().filter_map(|(key, def)| {
+            let (default, boolean) = match def.default {
+                VarValue::Int(n) => (n, false),
+                VarValue::Bool(b) => (i32::from(b), true),
+            };
+            let id = content.ids.id(key)?;
+            let var = Var {
+                id,
+                default,
+                boolean,
+            };
+            Some((key.clone(), var))
+        });
+        Keys {
+            items: items.collect(),
+            vars: vars.collect(),
+        }
+    }
+}
+
+type Handlers = BTreeMap<(u32, String), Function>;
+
+/// The loaded scripts and the VM they live in.
+pub struct ScriptHost {
+    lua: Lua,
+    used: Arc<AtomicU64>,
+    keys: Keys,
+    handlers: Handlers,
+}
+
+impl ScriptHost {
+    /// Run every file so that it registers its handlers. Each failing file is reported.
+    pub fn load(sources: &[ScriptSource], content: &Content) -> Result<ScriptHost, Vec<String>> {
+        let used = Arc::new(AtomicU64::new(0));
+        // `Some` only while loading, which is the only time handlers can be registered.
+        let registry = Arc::new(Mutex::new(Some(Handlers::new())));
+        let lua = sandbox(content, &used, &registry).map_err(|e| vec![e.to_string()])?;
+        let mut errors = Vec::new();
+        for source in sources {
+            used.store(0, Ordering::Relaxed);
+            if let Err(e) = run_file(&lua, source) {
+                errors.push(format!("{}: {e}", source.name));
+            }
+        }
+        let handlers = registry.lock().ok().and_then(|mut r| r.take());
+        if !errors.is_empty() {
+            return Err(errors);
+        }
+        Ok(ScriptHost {
+            lua,
+            used,
+            keys: Keys::new(content),
+            handlers: handlers.unwrap_or_default(),
+        })
+    }
+
+    pub fn handles(&self, npc: u32, option: &str) -> bool {
+        self.handlers.contains_key(&(npc, option.to_string()))
+    }
+
+    /// A run of the handler for an NPC's option, not yet started.
+    pub fn start(&self, npc: u32, option: &str, player: &str) -> Option<Script> {
+        let handler = self.handlers.get(&(npc, option.to_string()))?;
+        let build = || -> mlua::Result<Script> {
+            let table = self.lua.create_table()?;
+            table.set("name", player)?;
+            Ok(Script {
+                thread: self.lua.create_thread(handler.clone())?,
+                player: Some(table),
+                boolean: false,
+            })
+        };
+        build()
+            .inspect_err(|e| tracing::error!(error = %e, "cannot start a script"))
+            .ok()
+    }
+
+    /// Run until the script next asks for something, ends or fails.
+    pub fn resume(&self, script: &mut Script, answer: Answer) -> Step {
+        let step = self.step(script, answer);
+        if let Step::Failed(_) = step {
+            // Let go of whatever it was holding, so that a memory hog does not starve the next script.
+            if let Ok(nothing) = self.lua.create_function(|_, ()| Ok(())) {
+                let _ = script.thread.reset(nothing);
+            }
+            let _ = self.lua.gc_collect();
+        }
+        step
+    }
+
+    fn step(&self, script: &mut Script, answer: Answer) -> Step {
+        self.used.store(0, Ordering::Relaxed);
+        let argument = match (script.player.take(), answer) {
+            (Some(player), _) => Some(Value::Table(player)),
+            (None, Answer::Go) => None,
+            (None, Answer::Yes(yes)) => Some(Value::Boolean(yes)),
+            (None, Answer::Number(n)) if script.boolean => Some(Value::Boolean(n != 0)),
+            (None, Answer::Number(n)) => Some(Value::Number(f64::from(n))),
+            (None, Answer::Choice(n)) => Some(Value::Number(f64::from(n) + 1.0)),
+        };
+        script.boolean = false;
+        let arguments: MultiValue = argument.into_iter().collect();
+        let yielded = script.thread.resume::<MultiValue>(arguments);
+        // `pcall` can swallow the interrupt's error, so the count is what decides.
+        if self.used.load(Ordering::Relaxed) > BUDGET {
+            return Step::Failed("script budget exceeded".into());
+        }
+        match yielded {
+            Err(e) => Step::Failed(e.to_string()),
+            Ok(_) if script.thread.status() != ThreadStatus::Resumable => Step::Finished,
+            Ok(values) => match self.keys.request(values, &mut script.boolean) {
+                Ok(request) => Step::Ask(request),
+                Err(why) => Step::Failed(why),
+            },
+        }
+    }
+}
+
+fn sandbox(
+    content: &Content,
+    used: &Arc<AtomicU64>,
+    registry: &Arc<Mutex<Option<Handlers>>>,
+) -> mlua::Result<Lua> {
+    let lua = Lua::new();
+    lua.load(include_str!("prelude.luau"))
+        .set_name("prelude.luau")
+        .exec()?;
+    let globals = lua.globals();
+    for name in REMOVED {
+        globals.set(name, Value::Nil)?;
+    }
+    let math: mlua::Table = globals.get("math")?;
+    math.set("random", Value::Nil)?;
+    math.set("randomseed", Value::Nil)?;
+
+    // Every NPC's key, with its id and the options it offers.
+    let npcs: BTreeMap<String, (u32, Vec<String>)> = content
+        .defs
+        .npcs
+        .iter()
+        .filter_map(|(key, def)| Some((key.clone(), (content.ids.id(key)?, def.options.clone()))))
+        .collect();
+    let registry = registry.clone();
+    let on_npc =
+        lua.create_function(move |_, (key, option, run): (String, String, Function)| {
+            let fail = |why: String| Err(mlua::Error::runtime(why));
+            let Some((id, options)) = npcs.get(&key) else {
+                return fail(format!("there is no {key}"));
+            };
+            if !options.contains(&option) {
+                return fail(format!("{key} has no option {option:?}"));
+            }
+            let Ok(mut registry) = registry.lock() else {
+                return fail("registry poisoned".into());
+            };
+            let Some(handlers) = registry.as_mut() else {
+                return fail("on_npc only works while loading".into());
+            };
+            if handlers.insert((*id, option.clone()), run).is_some() {
+                return fail(format!("{key} {option:?} already has a handler"));
+            }
+            Ok(())
+        })?;
+    globals.set("on_npc", on_npc)?;
+
+    lua.sandbox(true)?;
+    lua.set_memory_limit(MEMORY_LIMIT)?;
+    let used = used.clone();
+    lua.set_interrupt(move |_| {
+        if used.fetch_add(1, Ordering::Relaxed) >= BUDGET {
+            Err(mlua::Error::runtime("script budget exceeded"))
+        } else {
+            Ok(VmState::Continue)
+        }
+    });
+    Ok(lua)
+}
+
+/// Run one file with globals of its own.
+fn run_file(lua: &Lua, source: &ScriptSource) -> mlua::Result<()> {
+    let globals = lua.create_table()?;
+    let fallback = lua.create_table()?;
+    fallback.set("__index", lua.globals())?;
+    globals.set_metatable(Some(fallback))?;
+    lua.load(&source.code)
+        .set_name(&source.name)
+        .set_environment(globals)
+        .exec()
+}
