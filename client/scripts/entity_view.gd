@@ -15,6 +15,8 @@ const SPEECH_WIDTH := 640.0
 const SPEECH_SECONDS := 4.0
 const SPEECH_SECONDS_MOST := 12.0
 const SPEECH_COLOR := Color(1.0, 0.84, 0.45)
+## The click box of something lying on the water, and how high its name floats.
+const LOW := 0.35
 
 var entity_id := 0
 
@@ -36,7 +38,7 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	var tag := OverheadLabel.new()
 	tag.text = "You" if mine else (display_name if not display_name.is_empty() else "Player %d" % id)
 	tag.font_size = FONT_SIZE
-	tag.position.y = Character.HEIGHT + 0.3
+	tag.position.y = 0.7 if _character.still else Character.HEIGHT + 0.3
 	add_child(tag)
 	# Over the name tag, in screen space, so it stays readable at any zoom.
 	_speech = tag.duplicate()
@@ -67,7 +69,18 @@ func _process(delta: float) -> void:
 
 ## The box a click has to hit.
 func bounds() -> AABB:
+	if _character.still:
+		return AABB(position - Vector3(0.45, 0.0, 0.45), Vector3(0.9, LOW, 0.9))
 	return AABB(position - Vector3(0.35, 0.0, 0.35), Vector3(0.7, Character.HEIGHT, 0.7))
+
+## Work at the thing on this tile (tile indices), or stop with null.
+func set_working(at: Variant) -> void:
+	_character.working = at != null
+	if at != null:
+		face(TileSpace.to_world(at))
+
+func working() -> bool:
+	return _character.working
 
 ## Turn (over the next frames) towards a world position.
 func face(point: Vector3) -> void:

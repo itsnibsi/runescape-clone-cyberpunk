@@ -1,6 +1,6 @@
 extends ScrollContainer
-## Empty slots of one size, as many across as the window fits, scrolling when they do not all show. Stands in for the
-## inventory and the skills until step 10.
+## Empty slots of one size, as many across as the window fits, scrolling when they do not all show. The base of the item
+## grids.
 
 const SLOT := Color(0.0, 0.0, 0.0, 0.28)
 const EDGE := Color(1.0, 1.0, 1.0, 0.055)

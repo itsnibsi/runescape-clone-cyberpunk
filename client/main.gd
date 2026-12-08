@@ -6,7 +6,7 @@ const WorldView := preload("res://scripts/world_view.gd")
 ## Smoke modes must never hang a CI job: if one is still running after this long, fail loudly.
 const SMOKE_WATCHDOG_S := 60.0
 ## The world smoke plays through every system, which takes about a minute by itself.
-const WORLD_WATCHDOG_S := 150.0
+const WORLD_WATCHDOG_S := 240.0
 
 ## Below this the interface no longer fits.
 const MIN_WINDOW := Vector2i(1024, 640)

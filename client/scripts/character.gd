@@ -5,6 +5,8 @@ extends Node3D
 const HEIGHT := 1.86
 const CLIPS := ["Idle", "Walk", "Run"]  # in the order of `GameConnection.entity_motion`
 const BLEND_SECONDS := 0.15
+## Played instead of standing while working at something.
+const WORK_CLIP := "Interact"
 ## Parts of a player's build that are only there when something worn brings them out.
 const SPARE_PARTS := ["Backpack"]
 const SKIN := Color(0.82, 0.60, 0.44)  # warmer than the pack's, which turns grey in the evening light
@@ -16,6 +18,11 @@ const STRIDE := {
 }
 ## How fast the server moves people: a tile per 600 ms walking, two running.
 const GROUND_SPEED := {"Walk": 1.0 / 0.6, "Run": 2.0 / 0.6}
+
+## Standing still means working until this is cleared.
+var working := false
+## The model is a thing rather than a person (a spot on the water): no clips, and it sits low.
+var still := false
 
 var _player: AnimationPlayer
 var _stride := {}
@@ -33,10 +40,13 @@ func setup(model: String, coat: Variant = null) -> bool:
 		return false
 	var body: Node3D = scene.instantiate()
 	add_child(body)
+	_body = body
+	still = body.get_meta("still", false)
+	if still:
+		return true
 	# A painted variant says which build it is, and which of the pack's materials to recolour.
 	_stride = STRIDE.get(body.get_meta("build", model), {})
 	_repaint(body, coat, body.get_meta("paint", {}))
-	_body = body
 	for mesh: MeshInstance3D in body.find_children("*_Head", "MeshInstance3D", true, false):
 		_head = mesh
 		_head_mesh = mesh.mesh
@@ -46,7 +56,7 @@ func setup(model: String, coat: Variant = null) -> bool:
 	if players.is_empty():
 		return false
 	_player = players[0]
-	for clip: String in CLIPS:
+	for clip: String in CLIPS + [WORK_CLIP]:
 		if _player.has_animation(clip):
 			_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	play(0)
@@ -55,6 +65,8 @@ func setup(model: String, coat: Variant = null) -> bool:
 ## 0 standing, 1 walking, 2 running.
 func play(motion: int) -> void:
 	var wanted: String = CLIPS[motion]
+	if working and motion == 0 and _player != null and _player.has_animation(WORK_CLIP):
+		wanted = WORK_CLIP
 	if wanted == _clip or _player == null or not _player.has_animation(wanted):
 		return
 	_clip = wanted

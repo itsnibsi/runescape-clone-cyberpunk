@@ -19,7 +19,8 @@ const Cursors := preload("res://scripts/cursors.gd")
 const GroundMarker := preload("res://scripts/ground_marker.gd")
 const Minimap := preload("res://scripts/minimap.gd")
 const WindowManager := preload("res://scripts/ui/window_manager.gd")
-const Placeholder := preload("res://scripts/ui/placeholders.gd")
+const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
+const XpDrops := preload("res://scripts/ui/xp_drops.gd")
 const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
@@ -70,6 +71,7 @@ var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
 var shop: ShopPanel
 var dialogue: DialoguePanel
+var xp_drops: XpDrops
 var veils := {}  # window id -> the shade over it while the bank or a shop is open
 var ground: Node3D  # the items lying about
 var using := {}  # {slot, name, item} while a carried item is selected for use
@@ -109,6 +111,7 @@ func _ready() -> void:
 	conn = ClassDB.instantiate("GameConnection")
 	add_child(conn)
 	chat.max_chars = conn.max_chat_chars()
+	slot_panels.skills.show_skills(conn.untrained_skills())
 	bank.conn = conn
 	shop.conn = conn
 	conn.set_dev(OS.is_debug_build())  # `::item` and friends, on our own server only
@@ -537,6 +540,14 @@ func _handle_event(event: Dictionary) -> void:
 			ground.apply(event.added, event.removed)
 		"layout":
 			windows.apply(event.text)
+		"skills":
+			slot_panels.skills.show_skills(event.skills)
+		"xp_gained":
+			var map_window: Rect2 = windows.window_rect("minimap")
+			xp_drops.add(event.name, event.amount, map_window.position + Vector2(-10.0, 4.0))
+		"working":
+			if views.has(event.id):
+				views[event.id].set_working(Vector2(event.x, event.y) if event.active else null)
 		"run_energy":
 			energy = event.percent
 			if energy <= 0.0:
@@ -672,6 +683,9 @@ func _update_selection(delta: float) -> void:
 	var person: bool = _selected.get("kind", "") == "npc"
 	# Picking up has no reply: the item going is the answer.
 	if _selected.get("kind", "") == "item" and not ground.has(_selected.id):
+		_answered = true
+	# Nor does asking again for what is already being worked at.
+	if views.has(conn.own_id()) and views[conn.own_id()].working():
 		_answered = true
 	if (_answered and _selected_for >= MIN_MARK_SECONDS) or (person and not views.has(_selected.id)):
 		_selected = {}
@@ -839,6 +853,8 @@ func _build_ui() -> void:
 		if _can_send():
 			conn.dialogue_close())
 	layer.add_child(dialogue)
+	xp_drops = XpDrops.new()
+	layer.add_child(xp_drops)
 	tooltip = HoverTip.new()
 	layer.add_child(tooltip)
 	menu = ContextMenu.new()
@@ -898,7 +914,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 	gear.library = _library
 	gear.clicked.connect(func(slot: int) -> void: perform(_worn_entries(slot)[0]))
 	gear.menu_requested.connect(func(slot: int, at: Vector2) -> void: menu.open(at, _worn_entries(slot)))
-	slot_panels = {"inventory": bag, "equipment": gear, "skills": Placeholder.new(9, 56.0)}
+	slot_panels = {"inventory": bag, "equipment": gear, "skills": SkillsPanel.new()}
 	veils = {"inventory": Veil.new(bag, "Inventory"), "equipment": Veil.new(gear, "Equipment")}
 	windows.add_window("inventory", "Inventory", veils.inventory, Vector2(160, 100), side)
 	windows.add_window("equipment", "Equipment", veils.equipment, Vector2(160, 100), side)

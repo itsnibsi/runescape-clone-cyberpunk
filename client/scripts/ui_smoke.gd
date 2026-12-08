@@ -25,8 +25,44 @@ func run(_args: PackedStringArray) -> void:
 	var mute: Variant = await _dialogue()
 	if not (mute is String and mute.is_empty()):
 		return _fail(str(mute))
+	var untaught: Variant = await _skills()
+	if not (untaught is String and untaught.is_empty()):
+		return _fail(str(untaught))
 	print("UI_OK")
 	get_tree().quit(0)
+
+## The skills window and the XP drops.
+func _skills() -> Variant:
+	var panel: Control = load("res://scripts/ui/skills_panel.gd").new()
+	add_child(panel)
+	panel.size = Vector2(212, 368)
+	var row := func(name: String, level: int, xp: int, next: int) -> Dictionary:
+		return {"name": name, "level": level, "xp": xp, "floor": 0, "next": next}
+	panel.show_skills([row.call("Salvaging", 5, 400, 512), row.call("Fishing", 1, 0, 83)])
+	await get_tree().process_frame
+	if panel.level_of("Salvaging") != 5 or panel.total() != 6:
+		return "skills show %d and a total of %d" % [panel.level_of("Salvaging"), panel.total()]
+	if panel.tip_of("Salvaging") != "Salvaging
+XP: 400
+Next level at: 512
+To go: 112":
+		return "the tip reads %s" % panel.tip_of("Salvaging")
+	panel.show_skills([row.call("Salvaging", 99, 14000000, 0)])
+	if panel.tip_of("Salvaging") != "Salvaging
+XP: 14,000,000" or panel.total() != 99:
+		return "at the top the tip reads %s" % panel.tip_of("Salvaging")
+	panel.queue_free()
+	var drops: Control = load("res://scripts/ui/xp_drops.gd").new()
+	add_child(drops)
+	drops.add("Salvaging", 15, Vector2(1000, 40))
+	drops.add("Fishing", 22, Vector2(1000, 40))
+	if drops.texts() != ["+15 Salvaging", "+22 Fishing"]:
+		return "drops read %s" % [drops.texts()]
+	await get_tree().create_timer(drops.SECONDS + 0.3).timeout
+	if not drops.texts().is_empty():
+		return "drops stayed: %s" % [drops.texts()]
+	drops.queue_free()
+	return ""
 
 ## The dialogue window: a line, choices, and what clicks and keys ask for.
 func _dialogue() -> Variant:

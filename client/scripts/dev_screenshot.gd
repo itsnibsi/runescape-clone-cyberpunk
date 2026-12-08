@@ -9,6 +9,7 @@ extends Node
 ## `--gear` puts on one of everything wearable and shows the Equipment window.
 ## `--shop` (with `--at=` beside the stall) sells Bel a few things and shows the shop; `--sell` too shows its Sell tab.
 ## `--bank` (with `--at=` beside the ticket window) banks a few things and shows the bank on its equipment tab.
+## `--skills` (with `--at=` beside a fishing spot) sets a few levels, fishes and shows the Skills window.
 ## With `--menu` or `--hover` it opens Mara's right-click menu, or hovers them, instead of clicking.
 
 func run(args: PackedStringArray) -> void:
@@ -94,6 +95,23 @@ func run(args: PackedStringArray) -> void:
 		if "--talk" in args:
 			world.dialogue.key(KEY_SPACE)
 		await get_tree().create_timer(0.8).timeout
+	if "--skills" in args:
+		for command in ["::setlevel salvaging 7", "::setlevel fishing 4", "::item hand_line"]:
+			conn.say(command)
+			await get_tree().create_timer(0.35).timeout
+		world.windows.show_window("skills")
+		var nearest := -1
+		var from: Vector3 = world.views[conn.own_id()].position
+		for id: int in world.npcs:
+			if world.npcs[id].name == "Fishing spot" and (nearest < 0 
+					or world.views[id].position.distance_to(from) < world.views[nearest].position.distance_to(from)):
+				nearest = id
+		conn.interact_npc(nearest, 0, false)
+		# Until something is caught, so that the XP drop is in the picture.
+		var give_up := Time.get_ticks_msec() + 40000
+		while Time.get_ticks_msec() < give_up and world.xp_drops.texts().is_empty():
+			await get_tree().process_frame
+		await get_tree().create_timer(0.5).timeout
 	if "--gear" in args:
 		for name: String in ["pipe_wrench", "hard_hat", "bin_lid", "canvas_pack", "work_gloves"]:
 			conn.say("::item " + name)

@@ -130,6 +130,10 @@ func run(_args: PackedStringArray) -> void:
 	if not await _until(func() -> bool: return world.views.size() - world.npcs.size() == 1):
 		return _fail("the second player's view was not removed")
 
+	var idle: Variant = await _gathering(world, conn)
+	if not (idle is String and idle.is_empty()):
+		return _fail(str(idle))
+
 	world.conn.shutdown()
 	world.queue_free()
 	await get_tree().process_frame
@@ -265,7 +269,7 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	await get_tree().process_frame
 	if world.selected_name() != "Slag heap" or not world.target_marker.visible:
 		return "the heap was not marked"
-	if not await _until(func() -> bool: return world.messages.lines().has("You have nothing to salvage with yet.")):
+	if not await _until(func() -> bool: return world.messages.lines().has("You need a pry bar.")):
 		return "salvaging got %s" % [world.messages.lines()]
 	if world.energy >= 100.0:
 		return "running cost no energy"
@@ -852,7 +856,7 @@ func _panels(world: Node3D, conn: Node) -> Variant:
 	world.hover_at(null)
 
 	# Slots keep their size; the window decides how many fit across, and scrolls the rest.
-	for id: String in ["inventory", "skills"]:
+	for id: String in ["inventory"]:
 		if not windows.is_shown(id):
 			windows.show_window(id)
 		var grid: Control = world.slot_panels[id]
@@ -860,7 +864,7 @@ func _panels(world: Node3D, conn: Node) -> Variant:
 		await _resize(windows, id, home.size)
 		var cell: float = grid.cell
 		var across: int = grid.columns()
-		if across != (4 if id == "inventory" else 3) or grid.get_v_scroll_bar().visible:
+		if across != 4 or grid.get_v_scroll_bar().visible:
 			return "%s at its own size: %d across, scrolling %s" % [id, across, grid.get_v_scroll_bar().visible]
 		await _resize(windows, id, Vector2(home.size.x * 2.0, home.size.y))
 		if grid.columns() <= across or grid.cell != cell:
@@ -1210,6 +1214,57 @@ func _dressing(world: Node3D, conn: Node) -> Variant:
 	return ""
 
 ## The bank: open it at Odile's, move things both ways by clicks, menu, buttons and a typed amount, and close it.
+## A heap worked until something comes out, with the animation, XP and a level; and the spots in the canal.
+func _gathering(world: Node3D, conn: Node) -> Variant:
+	var skills: Control = world.slot_panels.skills
+	if skills.level_of("Salvaging") != 1 or skills.total() != 4:
+		return "a new character's skills total %d" % skills.total()
+	await _walk_to(world, conn, Vector2i(25, 17))
+	var own: int = conn.own_id()
+	await _pause()
+	conn.say("::item pry_bar")
+	await _pause()
+	conn.say("::setlevel salvaging 4")
+	if not await _until(func() -> bool: return skills.level_of("Salvaging") == 4):
+		return "setting a level showed %d" % skills.level_of("Salvaging")
+	var heaps: Array = world.map.targets().filter(func(t: Dictionary) -> bool: return t.name == "Slag heap")
+	heaps.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var at: Vector3 = world.views[own].position
+		return a.bounds.get_center().distance_to(at) < b.bounds.get_center().distance_to(at))
+	world.perform({"kind": "option", "option": 0, "target": heaps[0]})
+	if not await _until(func() -> bool: return world.views[own].clip() == "Interact"):
+		return "working looks like %s; %s" % [world.views[own].clip(), world.messages.lines().slice(-3)]
+	# Clicking the same heap again gets no reply, and must not leave it marked.
+	await get_tree().create_timer(0.8).timeout
+	world.perform({"kind": "option", "option": 0, "target": heaps[0]})
+	await get_tree().create_timer(0.9).timeout
+	if world.selected_name() != "":
+		return "the heap stayed marked while being worked"
+	var got := func() -> bool: return world.messages.lines().has("You salvage some scrap steel.")
+	var deadline := Time.get_ticks_msec() + 3 * TIMEOUT_MS
+	while Time.get_ticks_msec() < deadline and not got.call():
+		await get_tree().process_frame
+	if not got.call():
+		return "nothing came out of the heap"
+	if not await _until(func() -> bool: return world.xp_drops.texts().has("+15 Salvaging")):
+		return "no XP drop: %s" % [world.xp_drops.texts()]
+	await _walk_to(world, conn, Vector2i(25, 17))
+	if not await _until(func() -> bool: return world.views[own].clip() == "Idle"):
+		return "still working after walking off"
+
+	# In two legs, each short enough to walk within one wait.
+	await _walk_to(world, conn, Vector2i(33, 14))
+	await _walk_to(world, conn, Vector2i(41, 12))
+	var spot := -1
+	for id: int in world.npcs:
+		if world.npcs[id].name == "Fishing spot":
+			spot = id
+	if spot < 0:
+		return "there is no fishing spot to be seen"
+	if world.views[spot].bounds().size.y > 0.6:
+		return "a spot on the water is as tall as a person"
+	return ""
+
 func _banking(world: Node3D, conn: Node) -> Variant:
 	var bank: Control = world.bank
 	var bag: Control = world.slot_panels.inventory
