@@ -582,14 +582,18 @@ mod tests {
         }
     }
 
-    fn audit(item: u32) -> AuditEntry {
+    fn audit_for(character_id: Option<i64>, item: u32) -> AuditEntry {
         AuditEntry {
             tick: 1,
-            character_id: None,
+            character_id,
             item,
             count: 1,
             reason: "test",
         }
+    }
+
+    fn audit(item: u32) -> AuditEntry {
+        audit_for(None, item)
     }
 
     fn fast() -> PersistConfig {
@@ -803,7 +807,7 @@ mod tests {
         h.try_save(SaveRequest {
             character_id: id,
             snapshot: at(77),
-            audit: vec![audit(1), audit(2)],
+            audit: vec![audit_for(Some(id), 1), audit_for(Some(id), 2)],
         });
         let deadline = Instant::now() + Duration::from_secs(2);
         while store.save_attempts.load(Ordering::SeqCst) == 0 {
@@ -893,7 +897,7 @@ mod tests {
         let id = h.load("Bob".into(), at(0)).await.unwrap().id;
         store.failing.store(true, Ordering::SeqCst);
         h.try_save(SaveRequest {
-            audit: vec![audit(9)],
+            audit: vec![audit_for(Some(id), 9)],
             character_id: id,
             snapshot: at(77),
         });
