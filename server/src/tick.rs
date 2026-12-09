@@ -208,6 +208,9 @@ impl Drop for TickHandle {
             persist.begin_draining();
         }
         let _ = self.stop.send(());
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
     }
 }
 
