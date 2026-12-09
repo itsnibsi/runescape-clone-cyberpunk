@@ -71,6 +71,33 @@ end)
 - Time left is the world's, not the script's: a reload keeps it, or shortens it to a new shorter interval; a timer taken out stops.
 - Nothing is saved. After a restart every timer starts afresh.
 
+## Direction: what scripts own (the user's call, 2026-12-09)
+Content logic lives in scripts, as in RuneScape; the engine keeps primitives. Built in: the tick, pathing, collision,
+item transactions, XP maths, persistence, the protocol, the work loop ("busy until interrupted"). Scripts: skills,
+combat behaviour, quests, doors, ladders, NPC AI, interfaces, puzzles, minigames, area effects and world events.
+
+- **Why:** numbers such as tool, level and chance must be tunable live. Data (TOML) needs a restart; scripts reload.
+- **Gathering and making, the first conversion.** A script declares each source with a table the engine can read, so
+  the unlock messages and skills window still work, and `content-check` still checks its keys:
+
+  ```lua
+  gather("npc.eel_run", {
+      skill = "fishing", level = 5, xp = 22, item = "item.raw_eel",
+      tool = "item.eel_trap", chance = { 45, 85 },
+      -- optional: replaces the default turn, for depletion, random events, a rare catch
+      turn = function(player) ... end,
+  })
+  ```
+
+  The engine keeps the loop and the audited item change; a script may take over the turn with calls like `roll`, `give`,
+  `xp`, `level_of`, `has_tool` and `stop`. Recipes follow the same way.
+- **First needs** (combat brings both): events that act on a player, and a seeded `random`.
+- **Order:** combat part 1 builds those hooks, then gathering moves over as the proof, then recipes, then the rest of
+  the list under "Server scripting to come" in `docs/backlog.md`.
+- Data stays for what exists and is looked up by key: items, NPC and object definitions, shops, var declarations.
+  Whether shop stock and drop tables move to scripts is open.
+- Hot reload of content data is separate and still wanted (`docs/backlog.md`).
+
 ## Not yet
 `wait_ticks`, `walk_to`, handlers for objects, items and areas, world timers, varbits, client-side scripts. Each arrives with
 the first content that needs it.

@@ -59,8 +59,8 @@
 - Run energy: the user is unsure it should exist (run is on by default since 2026-12-09). Options: keep it, drop it
   and let run be free, or tie it to something else. Decide with the world map below.
 - A world map, opened from an icon on the minimap, in place of the run orb if run energy goes (the user's idea).
-- Gathering, making and other skill loops as scripts (hooks per turn, with the plain case still data). See the notes
-  under "Server scripting to come"; first needs player-bound events and `random`, which combat brings.
+- Gathering, making and other skill loops as scripts, numbers included (decided 2026-12-09; the direction and the
+  `gather(...)` shape are in `docs/design/scripting.md`). First needs player-bound events and `random`, which combat brings.
 - Hot reload of content data (TOML) on a dev server, so tuning numbers needs no restart.
 
 ## Client scripting to come
