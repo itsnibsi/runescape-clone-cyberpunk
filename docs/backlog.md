@@ -21,6 +21,9 @@
 - Client retry on `AlreadyLoggedIn` right after a logout (the server releases the name one tick later); today the login screen
   just shows the message.
 - Immediate saves for economically important events once trades and the Exchange exist (`docs/design/persistence.md`).
+- Persistence backpressure: pending character snapshots are coalesced, but pending audit vectors can grow without a
+  limit during a prolonged database outage. Design a bounded backlog and fail-closed policy before scaling player
+  counts or enabling external multiplayer. Never silently discard audit entries or accept untracked economic changes.
 - Rethink the window system, including hiding and bringing back windows.
 - A dev console, and the tile grid, collision, path, entity id and interest radius overlays (`docs/plans/m1-roadmap.md`).
 - A UI scale setting that sizes panels and the words over the world together.
