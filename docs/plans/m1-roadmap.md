@@ -43,8 +43,8 @@ Park ideas in `docs/backlog.md`.
 - Structured logging (`tracing`) with per-tick timing; warn when a tick exceeds its budget.
 
 ## Next
-The UI gallery is done. Moving fishing spots are built (`2026-12-08-moving-spots.md`, awaiting a playtest). Then step
-13, combat (`2026-12-08-combat.md`), behaviour first, then the enemies' area, then art and polish.
+The UI gallery is done. Moving fishing spots are done. Next, three small items (`2026-12-09-polish-facing-notes-water.md`), then step
+13, combat (`2026-12-08-combat.md`, part 1 in `2026-12-09-combat-fight.md`), behaviour first, then the enemies' area, then art and polish.
 
 Approved, waiting for its moment: shared panel parts (tab row, button without keyboard focus, the frame of a
 middle-of-screen panel, an item's name and examine text for menus). Do it first when a fourth middle-of-screen panel

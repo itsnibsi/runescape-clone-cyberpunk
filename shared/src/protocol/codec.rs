@@ -585,6 +585,13 @@ mod tests {
             ),
             (ServerMessage::MakeOpened { station: 9 }, vec![28, 9]),
             (ServerMessage::MakeClosed, vec![29]),
+            (
+                ServerMessage::Facing {
+                    entity: 1,
+                    at: TileCoord::new(33, 32, 0),
+                },
+                vec![30, 1, 66, 64, 0],
+            ),
         ] {
             assert_eq!(encode(&msg).unwrap(), bytes);
         }

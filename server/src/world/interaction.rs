@@ -309,6 +309,11 @@ impl World {
                 player.pending = None;
                 player.path.clear();
             }
+            if !matches!(&outcome, Outcome::Tell(ServerMessage::GameMessage { text, .. }) if text == CANNOT_REACH)
+                && let Some(action) = action
+            {
+                self.turn_towards(id, action.target, out);
+            }
             let mut msg = match outcome {
                 // One at a time, so that of two reaching for the same thing only the first gets it.
                 Outcome::PickUp(ground) => {
@@ -361,6 +366,34 @@ impl World {
                     conn: player.conn,
                     msg,
                 });
+            }
+        }
+    }
+
+    /// The player turns to the target, and an NPC target turns to the player; everyone who sees either is told.
+    fn turn_towards(&self, id: PlayerId, target: Target, out: &mut Vec<Outbound>) {
+        let (Some(player), Some(found)) = (self.players.get(&id), self.find(target)) else {
+            return;
+        };
+        // The nearest tile of what is faced, so a long object is not faced at its corner.
+        let fp = found.footprint;
+        let nearest = TileCoord::new(
+            player.pos.x.clamp(fp.x, fp.x + fp.width - 1),
+            player.pos.y.clamp(fp.y, fp.y + fp.length - 1),
+            fp.plane,
+        );
+        let mut turns = vec![(id.0, nearest)];
+        if let Target::Npc(npc) = target {
+            turns.push((npc, player.pos));
+        }
+        for (entity, at) in turns {
+            for watcher in self.players.values() {
+                if watcher.id == id || watcher.known.contains(&entity) {
+                    out.push(Outbound {
+                        conn: watcher.conn,
+                        msg: ServerMessage::Facing { entity, at },
+                    });
+                }
             }
         }
     }

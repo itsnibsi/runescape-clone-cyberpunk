@@ -25,6 +25,8 @@ Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `
 - **Examine** is local: fixed text from the content the client already has.
 - **Ground items** are targets too, with Pick up and Examine, and light up like anything usable. See
   `docs/design/items.md` for them and for Use.
+- **Facing:** when an action is answered the server sends `Facing` for the actor (towards the nearest tile of the
+  target) and, for an NPC, for the NPC (towards the actor), to everyone who sees them. The client only turns the view.
 
 ## Minimap
 Code: `client/scripts/minimap.gd`, `minimap_painter.gd`, `minimap_math.gd`.

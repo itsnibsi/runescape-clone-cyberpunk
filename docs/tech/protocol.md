@@ -28,6 +28,11 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 19 (facing)
+Server adds `Facing { entity, at }` (30): sent to the actor and to everyone who sees them (or an NPC) when an action is
+answered, never when the target cannot be reached. `at` is the nearest tile of the target's footprint; an NPC acted on
+is told to face the player's tile.
+
 ### Protocol 18 (making)
 Client adds `Make { recipe, amount }` (28; `u32::MAX` is as many as possible, ignored unless that recipe's station window
 is open) and `MakeClose` (29). Server adds `MakeOpened { station }` (28; the station's object id) and `MakeClosed` (29).

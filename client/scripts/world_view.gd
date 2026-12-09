@@ -571,6 +571,9 @@ func _handle_event(event: Dictionary) -> void:
 		"working":
 			if views.has(event.id):
 				views[event.id].set_working(Vector2(event.x, event.y) if event.active else null)
+		"facing":
+			if views.has(event.id):
+				views[event.id].face(TileSpace.to_world(Vector2(event.x, event.y)))
 		"run_energy":
 			energy = event.percent
 			if energy <= 0.0:

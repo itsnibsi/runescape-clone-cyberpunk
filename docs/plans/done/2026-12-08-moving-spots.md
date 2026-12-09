@@ -1,6 +1,6 @@
 # Moving fishing spots (part 3 of `2026-12-08-skills.md`)
 
-Status: **built 2026-12-09**, waiting for a playtest. Play accepted; scripting reworked after review (ADR 0014).
+Status: **done 2026-12-09**. Played and accepted; scripting reworked after review (ADR 0014).
 
 ## Intent
 A fishing spot now and then moves along the canal, so fishing asks for a little attention. It is also the first script

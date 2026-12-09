@@ -733,6 +733,14 @@ impl GameConnection {
                         "y" => i64::from(tile.y),
                     });
                 }
+                ClientEvent::Facing { entity, at } => {
+                    out.push(&vdict! {
+                        "type" => "facing",
+                        "id" => i64::from(entity),
+                        "x" => i64::from(at.x),
+                        "y" => i64::from(at.y),
+                    });
+                }
                 ClientEvent::RunEnergy(energy) => {
                     out.push(&vdict! {
                         "type" => "run_energy",

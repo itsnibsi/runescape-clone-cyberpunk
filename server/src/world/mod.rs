@@ -19,6 +19,8 @@ mod equipment;
 #[cfg(test)]
 mod equipment_tests;
 #[cfg(test)]
+mod facing_tests;
+#[cfg(test)]
 mod gather_tests;
 pub mod interaction;
 pub mod interest;

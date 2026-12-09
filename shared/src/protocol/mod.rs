@@ -16,7 +16,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 18;
+pub const PROTOCOL_VERSION: u16 = 19;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -309,6 +309,11 @@ pub enum ServerMessage {
     },
     /// The server closed the make window.
     MakeClosed,
+    /// Someone the recipient can see (or the recipient) has turned to face the thing on tile `at`.
+    Facing {
+        entity: u32,
+        at: TileCoord,
+    },
 }
 
 /// Outcome of a `Login`.

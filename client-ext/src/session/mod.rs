@@ -115,6 +115,11 @@ pub enum ClientEvent {
         entity: u32,
         at: Option<TileCoord>,
     },
+    /// Someone, perhaps us, turned to face a tile.
+    Facing {
+        entity: u32,
+        at: TileCoord,
+    },
     /// Our saved interface layout, as we once sent it.
     Layout(String),
     /// The answer to a ping, with when it arrived.
@@ -589,6 +594,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             vec![ClientEvent::XpGained { skill, amount }]
         }
         ServerMessage::Working { entity, at } => vec![ClientEvent::Working { entity, at }],
+        ServerMessage::Facing { entity, at } => vec![ClientEvent::Facing { entity, at }],
         ServerMessage::Layout { layout } => vec![ClientEvent::Layout(layout)],
         ServerMessage::Disconnect { reason: r } => {
             *reason = Some(r);

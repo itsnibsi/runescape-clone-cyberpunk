@@ -219,6 +219,7 @@ impl EntityTable {
             | ClientEvent::Skills(_)
             | ClientEvent::XpGained { .. }
             | ClientEvent::Working { .. }
+            | ClientEvent::Facing { .. }
             | ClientEvent::Layout(_)
             | ClientEvent::Pong { .. }
             | ClientEvent::TickStats { .. }
