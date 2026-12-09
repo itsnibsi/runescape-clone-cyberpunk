@@ -56,6 +56,13 @@
 - The make window (workbench, cookfire) will need a major rework once there are more recipes. To be decided when the
   number of things it must list is known (the user's call to wait).
 
+- Run energy: the user is unsure it should exist (run is on by default since 2026-12-09). Options: keep it, drop it
+  and let run be free, or tie it to something else. Decide with the world map below.
+- A world map, opened from an icon on the minimap, in place of the run orb if run energy goes (the user's idea).
+- Gathering, making and other skill loops as scripts (hooks per turn, with the plain case still data). See the notes
+  under "Server scripting to come"; first needs player-bound events and `random`, which combat brings.
+- Hot reload of content data (TOML) on a dev server, so tuning numbers needs no restart.
+
 ## Client scripting to come
 The user wants it eventually: interface behaviour in Luau, with an API like the server's and the same typed tooling.
 Panels are GDScript until then.

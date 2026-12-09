@@ -54,7 +54,7 @@ var db_path := ""
 
 var conn: Node
 var rig: Node3D
-var run_enabled := false
+var run_enabled := true
 var views: Dictionary = {}  # entity id -> EntityView
 var map: Node3D
 var _backdrop: MeshInstance3D

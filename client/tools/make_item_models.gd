@@ -137,6 +137,9 @@ func _initialize() -> void:
 	var turn := Basis(Vector3.BACK, deg_to_rad(140.0)) * Basis(Vector3.RIGHT, deg_to_rad(90.0))
 	var grip := Transform3D(turn.scaled_local(Vector3.ONE * 0.8), Vector3(0.0, 0.07, -0.01)) 		* Transform3D(Basis.IDENTITY, Vector3(0.17, -0.05, 0.0))
 	_save(WORN_DIR + "pipe_wrench.tscn", "pipe_wrench", models.pipe_wrench, {"bone": "Wrist.R"}, grip)
+	# Held by the plain end, the hook forwards.
+	var lever := Transform3D(turn, Vector3(0.0, 0.07, -0.01)) * Transform3D(Basis.IDENTITY, Vector3(0.20, -0.025, 0.0))
+	_save(WORN_DIR + "pry_bar.tscn", "pry_bar", models.pry_bar, {"bone": "Wrist.R"}, lever)
 	# Held by the taped end, the blade forwards.
 	var blade := Transform3D(turn, Vector3(0.0, 0.07, -0.01)) * Transform3D(Basis.IDENTITY, Vector3(0.12, -0.025, 0.0))
 	_save(WORN_DIR + "shiv.tscn", "shiv", models.shiv, {"bone": "Wrist.R"}, blade)

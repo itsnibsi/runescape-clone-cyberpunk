@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0tgpm"]
+albedo_color = Color(0.6, 0.17, 0.12, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_a1ak5"]
+material = SubResource("StandardMaterial3D_0tgpm")
+size = Vector3(0.56, 0.04, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f1obc"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_mt2ae"]
+material = SubResource("StandardMaterial3D_f1obc")
+size = Vector3(0.11, 0.045, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y5xyl"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_u41bw"]
+material = SubResource("StandardMaterial3D_y5xyl")
+size = Vector3(0.07, 0.025, 0.06)
+
+[node name="PryBar" type="Node3D" unique_id=915827182]
+metadata/bone = "Wrist.R"
+
+[node name="@MeshInstance3D@119" type="MeshInstance3D" parent="." unique_id=1127012436]
+transform = Transform3D(-0.9659258, 2.809714e-08, 0.258819, 0.258819, 3.3484866e-08, 0.9659258, 1.8473232e-08, 1, -3.961597e-08, -0.13788801, 0.18570177, -0.005000001)
+mesh = SubResource("BoxMesh_a1ak5")
+
+[node name="@MeshInstance3D@120" type="MeshInstance3D" parent="." unique_id=889501456]
+transform = Transform3D(-0.258819, 2.809714e-08, 0.9659259, 0.9659259, 3.3484866e-08, 0.258819, -2.5071824e-08, 1, -3.5806274e-08, -0.41023135, 0.2967383, -0.004999997)
+mesh = SubResource("BoxMesh_mt2ae")
+
+[node name="@MeshInstance3D@121" type="MeshInstance3D" parent="." unique_id=875359714]
+transform = Transform3D(-0.9659258, 2.809714e-08, 0.258819, 0.258819, 3.3484866e-08, 0.9659258, 1.8473232e-08, 1, -3.961597e-08, 0.14607848, 0.10407444, -0.0050000064)
+mesh = SubResource("BoxMesh_u41bw")

@@ -129,6 +129,8 @@ examine = "Opens most things, and argues with the rest."
 value = 8
 weight_g = 1500
 tradeable = true
+actions = ["Equip"]
+wear = { slot = "main_hand", model = "worn/pry_bar.tscn" }
 
 [item.hand_line]
 model = "items/hand_line.tscn"
