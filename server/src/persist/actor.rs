@@ -471,6 +471,7 @@ mod tests {
         failing: Arc<AtomicBool>,
         writes: Arc<AtomicUsize>,
         record_attempts: Arc<AtomicUsize>,
+        save_attempts: Arc<AtomicUsize>,
     }
 
     impl Flaky {
@@ -481,6 +482,7 @@ mod tests {
                 failing: Arc::default(),
                 writes: Arc::default(),
                 record_attempts: Arc::default(),
+                save_attempts: Arc::default(),
             }
         }
     }
@@ -528,6 +530,7 @@ mod tests {
             audit: &[AuditEntry],
             now: i64,
         ) -> Result<(), StoreError> {
+            self.save_attempts.fetch_add(1, Ordering::SeqCst);
             while self.blocked.load(Ordering::SeqCst) {
                 tokio::time::sleep(Duration::from_millis(1)).await;
             }
@@ -697,13 +700,103 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn save_audit_backpressure_waits_for_durable_records() {
+        let store = Flaky::new().await;
+        let cfg = PersistConfig {
+            max_pending_audit_entries: 2,
+            ..fast()
+        };
+        let (h, p) = Persistence::start_with(store.clone(), cfg);
+        let id = h.load("Bob".into(), at(0)).await.unwrap().id;
+        store.blocked.store(true, Ordering::SeqCst);
+
+        h.try_save(SaveRequest {
+            character_id: id,
+            snapshot: at(77),
+            audit: vec![audit(1), audit(2)],
+        });
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while store.save_attempts.load(Ordering::SeqCst) == 0 {
+            assert!(Instant::now() < deadline, "actor never attempted the character save");
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+
+        let waiting_handle = h.clone();
+        let waiting = tokio::task::spawn_blocking(move || {
+            waiting_handle.try_record(vec![audit(3)]);
+        });
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        assert!(
+            !waiting.is_finished(),
+            "a full audit backlog must apply backpressure"
+        );
+
+        store.blocked.store(false, Ordering::SeqCst);
+        waiting.await.unwrap();
+        h.flush().await.unwrap();
+        assert_eq!(stored_x(&store, id).await, 77);
+        let (count,): (i64,) =
+            sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+                .fetch_one(store.inner.pool())
+                .await
+                .unwrap();
+        assert_eq!(count, 3, "all save and standalone audit entries must be committed");
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn shutdown_releases_a_producer_waiting_for_audit_capacity() {
+        let store = Flaky::new().await;
+        let cfg = PersistConfig {
+            max_pending_audit_entries: 1,
+            ..fast()
+        };
+        let (h, p) = Persistence::start_with(store.clone(), cfg);
+        store.blocked.store(true, Ordering::SeqCst);
+
+        h.try_record(vec![audit(1)]);
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while store.record_attempts.load(Ordering::SeqCst) == 0 {
+            assert!(Instant::now() < deadline, "actor never attempted the first audit write");
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+
+        let waiting_handle = h.clone();
+        let waiting = tokio::task::spawn_blocking(move || {
+            waiting_handle.try_record(vec![audit(2)]);
+        });
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        assert!(
+            !waiting.is_finished(),
+            "the producer should wait while the audit budget is full"
+        );
+
+        // TickHandle::shutdown signals this before joining the tick thread.
+        h.begin_draining();
+        tokio::time::timeout(Duration::from_secs(2), waiting)
+            .await
+            .expect("shutdown did not release the tick thread")
+            .unwrap();
+
+        store.blocked.store(false, Ordering::SeqCst);
+        h.flush().await.unwrap();
+        let (count,): (i64,) =
+            sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+                .fetch_one(store.inner.pool())
+                .await
+                .unwrap();
+        assert_eq!(count, 2, "the final tick's audit entry must not be lost");
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
     async fn failing_store_is_retried_until_the_save_lands() {
         let store = Flaky::new().await;
         let (h, p) = Persistence::start_with(store.clone(), fast());
         let id = h.load("Bob".into(), at(0)).await.unwrap().id;
         store.failing.store(true, Ordering::SeqCst);
         h.try_save(SaveRequest {
-            audit: Vec::new(),
+            audit: vec![audit(9)],
             character_id: id,
             snapshot: at(77),
         });
@@ -719,6 +812,12 @@ mod tests {
             assert!(Instant::now() < deadline, "save never landed");
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
+        let (audit_count,): (i64,) =
+            sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+                .fetch_one(store.inner.pool())
+                .await
+                .unwrap();
+        assert_eq!(audit_count, 1, "audit entry survives a failed save and retry");
         p.shutdown().await;
     }
 
