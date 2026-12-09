@@ -422,6 +422,30 @@ fn to_persist_error(e: StoreError) -> PersistError {
     }
 }
 
+async fn drain_pending<S: AccountRepo + CharacterRepo>(
+    actor: &mut Actor<S>,
+    shutdown_attempts: u32,
+    retry_interval: Duration,
+) {
+    let mut attempts = 0;
+    while !actor.write_pending(true).await {
+        attempts += 1;
+        if attempts >= shutdown_attempts.max(1) {
+            let (lost, lost_audit) = {
+                let queued = actor.pending.lock();
+                (queued.save_entries, queued.audit_entries)
+            };
+            error!(
+                lost,
+                lost_audit, "shutting down with unsaved persistence data"
+            );
+            break;
+        }
+        tokio::time::sleep(retry_interval).await;
+    }
+    actor.pending.close();
+}
+
 async fn run<S>(
     store: S,
     pending: Arc<Pending>,
@@ -453,29 +477,13 @@ async fn run<S>(
                 while let Ok(cmd) = rx.try_recv() {
                     actor.handle(cmd).await;
                 }
-                let mut attempts = 0;
-                while !actor.write_pending(true).await {
-                    attempts += 1;
-                    if attempts >= cfg.shutdown_attempts {
-                        let queued = actor.pending.lock();
-                        let lost = queued.save_entries;
-                        let lost_audit = queued.audit_entries;
-                        error!(
-                            lost,
-                            lost_audit, "shutting down with unsaved persistence data"
-                        );
-                        break;
-                    }
-                    tokio::time::sleep(cfg.retry_interval).await;
-                }
-                actor.pending.close();
+                drain_pending(&mut actor, cfg.shutdown_attempts, cfg.retry_interval).await;
                 return;
             }
             Some(cmd) => actor.handle(cmd).await,
         }
     }
-    actor.write_pending(true).await;
-    actor.pending.close();
+    drain_pending(&mut actor, cfg.shutdown_attempts, cfg.retry_interval).await;
 }
 
 #[cfg(test)]
