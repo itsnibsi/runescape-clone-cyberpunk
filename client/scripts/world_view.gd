@@ -21,6 +21,7 @@ const Minimap := preload("res://scripts/minimap.gd")
 const WindowManager := preload("res://scripts/ui/window_manager.gd")
 const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
 const XpDrops := preload("res://scripts/ui/xp_drops.gd")
+const Notice := preload("res://scripts/ui/notice.gd")
 const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
@@ -76,6 +77,7 @@ var shop: ShopPanel
 var making: MakePanel
 var dialogue: DialoguePanel
 var xp_drops: XpDrops
+var notices: Notice
 var veils := {}  # window id -> the shade over it while the bank or a shop is open
 var ground: Node3D  # the items lying about
 var using := {}  # {slot, name, item} while a carried item is selected for use
@@ -306,7 +308,7 @@ func perform(entry: Dictionary) -> bool:
 			_mark(on)
 			return true
 		"examine":
-			messages.add_line(entry.target.examine)
+			notify(entry.target.examine)
 		"option":
 			if not _can_send():
 				return false
@@ -499,7 +501,7 @@ func _handle_event(event: Dictionary) -> void:
 				if views.has(conn.own_id()):
 					views[event.speaker].face(views[conn.own_id()].position)
 			else:
-				messages.add_line(event.text)
+				notify(event.text)
 		"chat":
 			messages.add_line(event.text, event.name)
 			if views.has(event.speaker):
@@ -580,6 +582,12 @@ func _handle_event(event: Dictionary) -> void:
 				run_enabled = false
 		"disconnected":
 			_show_banner("Disconnected: %s" % event.reason)
+
+## What the game tells you that is not speech: a notice to catch the eye, and a line in Messages to read back.
+## A level gained is the one piece of good news, in amber.
+func notify(text: String) -> void:
+	messages.add_line(text)
+	notices.show_text(text, text.contains(" level is now "))
 
 func _add_npc(id: int, content_id: int) -> void:
 	var def: Dictionary = _library.npc(content_id) if _library != null else {}
@@ -882,6 +890,8 @@ func _build_ui() -> void:
 	layer.add_child(dialogue)
 	xp_drops = XpDrops.new()
 	layer.add_child(xp_drops)
+	notices = Notice.new()
+	layer.add_child(notices)
 	tooltip = HoverTip.new()
 	layer.add_child(tooltip)
 	menu = ContextMenu.new()

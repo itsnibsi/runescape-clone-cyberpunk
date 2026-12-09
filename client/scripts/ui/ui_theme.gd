@@ -133,6 +133,18 @@ static func _build() -> Theme:
 	card.set_content_margin_all(GAP)
 	made.set_stylebox("panel", "Card", card)
 
+	# A short-lived notice: the dark see-through face of a window, with a thin steel edge.
+	made.set_type_variation("Notice", "PanelContainer")
+	var notice := StyleBoxFlat.new()
+	notice.bg_color = FACE
+	notice.border_color = STEEL
+	notice.set_border_width_all(1)
+	notice.set_content_margin(SIDE_LEFT, PAD)
+	notice.set_content_margin(SIDE_RIGHT, PAD)
+	notice.set_content_margin(SIDE_TOP, GAP)
+	notice.set_content_margin(SIDE_BOTTOM, GAP)
+	made.set_stylebox("panel", "Notice", notice)
+
 	made.set_type_variation("ChatLine", "RichTextLabel")
 	made.set_color("default_color", "ChatLine", TEXT)
 	made.set_font_size("normal_font_size", "ChatLine", CHAT_FONT_SIZE)

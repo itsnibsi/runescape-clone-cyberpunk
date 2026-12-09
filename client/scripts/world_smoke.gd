@@ -1246,6 +1246,8 @@ func _gathering(world: Node3D, conn: Node) -> Variant:
 		await get_tree().process_frame
 	if not got.call():
 		return "nothing came out of the heap"
+	if not world.notices.texts().has("You salvage some scrap steel."):
+		return "the catch is not a notice: %s" % [world.notices.texts()]
 	if not await _until(func() -> bool: return world.xp_drops.texts().has("+15 Salvaging")):
 		return "no XP drop: %s" % [world.xp_drops.texts()]
 	await _walk_to(world, conn, Vector2i(25, 17))

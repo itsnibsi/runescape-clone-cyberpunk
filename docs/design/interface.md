@@ -114,6 +114,15 @@ Code: `client/scripts/ui/dialogue_panel.gd`; what drives it is in `scripting.md`
 - Click or `Space` reads on; click or `1`-`5` chooses. `Esc`, the cross or walking away ends it.
 - NPC lines are also written to Messages.
 
+## Notices
+Code: `client/scripts/ui/notice.gd`, fed by `WorldView.notify`.
+- What the game tells you that is not speech (a level you lack, "I can't reach that", a level gained, the examine text of
+  what you clicked) shows as a short notice centred above the action area, 190 px from the bottom, and is also written to
+  Messages. NPC and player speech stays in Messages (and over heads) only.
+- Up to three at once, newest at the bottom; the same words again refresh one notice. 3 s, plus 0.05 s per character over 60,
+  then a 0.4 s fade. Dark see-through face with a thin steel edge (`Notice` in `ui_theme.gd`); only a level gained is amber
+  (picked out by its text, "level is now").
+
 ## Intended
 From the project brief: what the game is meant to be. The rest of this file describes what exists.
 

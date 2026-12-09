@@ -211,6 +211,29 @@ XP: 14,000,000" or panel.total() != 99:
 	if not drops.texts().is_empty():
 		return "drops stayed: %s" % [drops.texts()]
 	drops.queue_free()
+	return await _notices()
+
+## Notices over the action area: they stack to three, repeat as one, and fade.
+func _notices() -> Variant:
+	var notices: Control = load("res://scripts/ui/notice.gd").new()
+	add_child(notices)
+	for text in ["One.", "Two.", "Two.", "Three.", "Four."]:
+		notices.show_text(text)
+	if notices.texts() != ["Two.", "Three.", "Four."]:
+		return "notices read %s" % [notices.texts()]
+	var long := "word ".repeat(40)
+	notices.show_text(long)
+	var shown: Control = notices._stack.get_child(notices._stack.get_child_count() - 1)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if shown.size.x > notices.WIDTH + 2.0 * 40.0 or shown.get_global_rect().end.y > get_viewport().get_visible_rect().size.y:
+		return "a long notice is %s" % [shown.get_global_rect()]
+	if notices.seconds_for("x") != notices.SECONDS or notices.seconds_for("x".repeat(80)) <= notices.SECONDS:
+		return "durations are %s, %s" % [notices.seconds_for("x"), notices.seconds_for("x".repeat(80))]
+	await get_tree().create_timer(notices.seconds_for(long) + notices.FADE + 0.3).timeout
+	if not notices.texts().is_empty():
+		return "notices stayed: %s" % [notices.texts()]
+	notices.queue_free()
 	return ""
 
 ## The dialogue window: a line, choices, and what clicks and keys ask for.
