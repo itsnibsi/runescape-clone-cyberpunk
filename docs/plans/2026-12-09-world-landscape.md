@@ -1,6 +1,6 @@
 # One landscape, and finding your way
 
-Status: **approved 2026-12-09** ("keep working"), with option A below; the marker is built.
+Status: **approved 2026-12-09** ("keep working"), with option A below; the marker is built and the landscape is generated; waiting to be walked.
 
 ## What is wrong now
 The game already joins every area into one world and streams it around you. It still reads as separate blocks because

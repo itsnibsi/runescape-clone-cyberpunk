@@ -423,3 +423,30 @@ model = "world/desk.tscn"
 category = "clutter"
 name = "Desk"
 examine = "A half-written complaint about the weather."
+
+[object.bush]
+model = "world/bush.tscn"
+category = "plants"
+blocks_walk = false
+
+[object.boulder]
+model = "world/boulder.tscn"
+category = "clutter"
+blocks_projectiles = true
+
+[object.reeds]
+model = "world/reeds.tscn"
+category = "plants"
+blocks_walk = false
+
+[object.fallen_log]
+model = "world/fallen_log.tscn"
+category = "plants"
+width = 2
+
+[object.pylon]
+model = "world/pylon.tscn"
+category = "buildings"
+width = 2
+length = 2
+blocks_projectiles = true

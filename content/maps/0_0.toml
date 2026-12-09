@@ -38,9 +38,9 @@ rows = [
   "mmmmmmmmmmmmmmddddcccccdddggggggggggggggggggggggccccccdddddddddd",
   "mmmmmmmmmmmmmmddddddddddddggggggggggggggggggggggccccccdddddddddd",
   "mmmmmmmmmmmmmmddddddddddddggggggggggggggggggggggccccccdddddddddd",
-  "mmmmmmmmmmmmmmddddcccccdddgggggggggggggggdddddddccccccdddddmmmmm",
-  "mmmmmmmmmmmmmmddddcccccdddgggggggggggggggdddddddccccccdddddmmmmm",
-  "mmmmmmmmmmmmmmddddcccccdddgggggggggggggggddddddddddddddddddmmmmm",
+  "ddddddddddddddddddcccccdddgggggggggggggggdddddddccccccdddddmmmmm",
+  "ddddddddddddddddddcccccdddgggggggggggggggdddddddccccccdddddmmmmm",
+  "ddddddddddddddddddcccccdddgggggggggggggggddddddddddddddddddmmmmm",
   "mmmmmmmmmmmmmmddddcccccddgggdddddddddgggdddddddddddddddddddmmmmm",
   "mmmmmmmmmmmmmmdddddddddddgggdddddddddgggdddddddddddddddddddmmmmm",
   "mmmmmmmmdddddddddddddddddgggdddddddddgggdddddddddddddddddddmmmmm",
@@ -1050,12 +1050,6 @@ y = 27
 rot = 0
 
 [[object]]
-key = "object.pine"
-x = 1
-y = 28
-rot = 3
-
-[[object]]
 key = "object.awning"
 x = 22
 y = 28
@@ -1132,12 +1126,6 @@ key = "object.shed_wall"
 x = 53
 y = 29
 rot = 3
-
-[[object]]
-key = "object.dead_tree"
-x = 0
-y = 30
-rot = 0
 
 [[object]]
 key = "object.shed_wall"

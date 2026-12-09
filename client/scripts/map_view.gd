@@ -23,6 +23,8 @@ const BUDGET_USEC := 3000
 
 var _built := {}  # Vector3i (sx, sy, plane) -> Node3D, in the tree or waiting beside it
 var _shown := {}  # Vector3i -> true, for those in the tree
+var _waiting: Array[Vector3i] = []  # built squares to put in the tree, one a frame
+var _stale: Array[Node3D] = []  # squares left far behind, to free one a frame
 var _jobs := {}  # Vector3i -> a half-built square: {input, root, step}
 var _data := {}  # Vector3i -> the library's dictionary for it ({} where there is no map), read on the main thread
 var _defs := {}  # object key -> its definition, with its loaded "scene"
@@ -47,8 +49,16 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 		return
 	var centre := Vector3i(floori(tile.x / float(SQUARE)), floori(tile.y / float(SQUARE)), plane)
 	if centre == _centre:
-		_build_ahead()
+		if not _waiting.is_empty():
+			_attach(_waiting.pop_front())
+		elif not _stale.is_empty():
+			_stale.pop_back().free()
+		else:
+			_build_ahead()
 		return
+	# Walking into the next square, what comes into view is a square away, in the haze: it can arrive over a few frames.
+	# Arriving anywhere else, everything has to be there at once.
+	var walked: bool = _centre != null and centre.z == _centre.z and absi(centre.x - _centre.x) <= 1 and absi(centre.y - _centre.y) <= 1
 	_centre = centre
 	_plane = plane
 	_prepare()
@@ -61,25 +71,32 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 			_targets.erase(key)
 	for key: Vector3i in _built.keys():
 		if not ahead.has(key) and not _shown.has(key):
-			_built[key].free()
+			_stale.append(_built[key])
 			_built.erase(key)
 	for key: Vector3i in _jobs.keys():
 		if not ahead.has(key):
 			_drop(key)
+	_waiting.clear()
 	for key: Vector3i in near:
 		if not _built.has(key) and not _square_data(key).is_empty():
 			# Needed now: finish it at once.
 			while not _step(key):
 				pass
 		if _built.has(key) and not _shown.has(key):
-			var started := Time.get_ticks_usec()
-			add_child(_built[key])
-			_shown[key] = true
-			_targets[key] = _targets_of(_built[key])
-			last_attach_usec = Time.get_ticks_usec() - started
+			if walked:
+				_waiting.append(key)
+			else:
+				_attach(key)
 	for key: Vector3i in ahead:
 		if not _built.has(key) and not _jobs.has(key) and not _square_data(key).is_empty():
 			_jobs[key] = {}
+
+func _attach(key: Vector3i) -> void:
+	var started := Time.get_ticks_usec()
+	add_child(_built[key])
+	_shown[key] = true
+	_targets[key] = _targets_of(_built[key])
+	last_attach_usec = Time.get_ticks_usec() - started
 
 ## Keys of the squares within `reach` of `centre` on every level seen from its level.
 func _around(centre: Vector3i, reach: int) -> Dictionary:
@@ -96,15 +113,17 @@ func _build_ahead() -> void:
 	while not _jobs.is_empty() and Time.get_ticks_usec() - started < BUDGET_USEC:
 		_step(_jobs.keys()[0])
 
-## One piece of the work of building square `key` (its ground, its water, or some of what stands on it); true once it
-## is built. Starts the job if there is none.
+## One piece of the work of building square `key` (reading a neighbour, loading one model, its ground, its water, or
+## some of what stands on it); true once it is built. Starts the job if there is none.
 func _step(key: Vector3i) -> bool:
 	if _built.has(key):
 		return true
 	var started := Time.get_ticks_usec()
 	var job: Dictionary = _jobs.get(key, {})
 	_jobs[key] = job
-	if job.is_empty():
+	if job.is_empty() and _gather_one(key):
+		pass
+	elif job.is_empty():
 		job.input = _build_input(key)
 		job.root = _new_root(job.input)
 		job.step = 0
@@ -134,6 +153,9 @@ func _drop(key: Vector3i) -> void:
 
 ## Squares in the tree go with it; the ones beside it, built or half built, must be freed by hand.
 func _exit_tree() -> void:
+	for square in _stale:
+		square.free()
+	_stale.clear()
 	for key: Vector3i in _jobs.keys():
 		_drop(key)
 	for key: Vector3i in _built.keys():
@@ -143,12 +165,32 @@ func _exit_tree() -> void:
 
 ## Whether every square that should be drawn or ready is; for tests.
 func settled() -> bool:
-	return _centre != null and _jobs.is_empty()
+	return _centre != null and _jobs.is_empty() and _waiting.is_empty()
 
 func _square_data(key: Vector3i) -> Dictionary:
 	if not _data.has(key):
 		_data[key] = library.square(Vector2i(key.x, key.y), key.z)
 	return _data[key]
+
+## Do one piece of the reading square `key` still needs (a square's data, or a model not met before); false once there
+## is nothing left. Both can take milliseconds the first time.
+func _gather_one(key: Vector3i) -> bool:
+	for dx in range(-1, 2):
+		for dy in range(-1, 2):
+			var near := key + Vector3i(dx, dy, 0)
+			if not _data.has(near):
+				_square_data(near)
+				return true
+	for placed: Dictionary in _data[key].get("objects", []):
+		if not _defs.has(placed.key):
+			_load_def(placed.key)
+			return true
+	return false
+
+func _load_def(object_key: String) -> void:
+	var def: Dictionary = library.object(object_key)
+	def.scene = Models.scene(def.get("model", ""))
+	_defs[object_key] = def
 
 ## Everything building square `key` needs: its data, the ground rows around it (for shores) and the definitions of
 ## what stands on it, with their models loaded. Empty when there is no such square.
@@ -163,9 +205,7 @@ func _build_input(key: Vector3i) -> Dictionary:
 			rows[Vector2i(key.x + dx, key.y + dy)] = near.rows if not near.is_empty() else null
 	for placed: Dictionary in data.objects:
 		if not _defs.has(placed.key):
-			var def: Dictionary = library.object(placed.key)
-			def.scene = Models.scene(def.get("model", ""))
-			_defs[placed.key] = def
+			_load_def(placed.key)
 	return {"square": Vector2i(key.x, key.y), "plane": key.z, "data": data, "rows": rows, "defs": _defs.duplicate()}
 
 ## Every named object in the shown squares of the player's own level.
@@ -232,34 +272,57 @@ func _add_object(root: Node3D, input: Dictionary, placed: Dictionary) -> void:
 	holder.add_child(Models.from_scene(def.scene, def.get("model", "")))
 	root.add_child(holder)
 
-## One flat mesh over every tile whose letter is in `letters`, or null if there are none.
+## One flat mesh over every tile whose letter is in `letters`, or null if there are none. A run of such tiles along a
+## row is one quad: the textures are mapped from world position, so the shape of the mesh does not show.
 func _tiles(square: Vector2i, rows: PackedStringArray, letters: String, height: float) -> MeshInstance3D:
-	var tiles := []
+	var runs := []
 	for row in rows.size():
-		for column in rows[row].length():
-			if letters.contains(rows[row][column]):
-				tiles.append(Vector2i(column, row))
-	return _mesh(square, tiles, height)
+		var line := rows[row]
+		var from := -1
+		for column in line.length() + 1:
+			var wanted := column < line.length() and letters.contains(line[column])
+			if wanted and from < 0:
+				from = column
+			elif not wanted and from >= 0:
+				runs.append(Vector3i(from, row, column - from))
+				from = -1
+	return _mesh(square, runs, height)
 
-## One flat mesh over these tiles of a square, given as (column, row) with rows running north to south, or null for none.
-func _mesh(square: Vector2i, tiles: Array, height: float) -> MeshInstance3D:
-	if tiles.is_empty():
+## One flat mesh of these runs of a square, each (column, row, length) with rows running north to south, or null for
+## none.
+func _mesh(square: Vector2i, runs: Array, height: float) -> MeshInstance3D:
+	if runs.is_empty():
 		return null
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for tile: Vector2i in tiles:
-		var x := square.x * SQUARE + tile.x
-		var y := square.y * SQUARE + SQUARE - 1 - tile.y
+	var vertices := PackedVector3Array()
+	vertices.resize(runs.size() * 6)
+	var n := 0
+	for run: Vector3i in runs:
+		var x := square.x * SQUARE + run.x
+		var y := square.y * SQUARE + SQUARE - 1 - run.y
 		var north_west := Vector3(x, height, -(y + 1))
-		var south_east := Vector3(x + 1, height, -y)
+		var south_east := Vector3(x + run.z, height, -y)
 		var north_east := Vector3(south_east.x, height, north_west.z)
 		var south_west := Vector3(north_west.x, height, south_east.z)
 		for corner: Vector3 in [north_west, north_east, south_east, north_west, south_east, south_west]:
-			tool.set_normal(Vector3.UP)
-			tool.set_tangent(Plane(1, 0, 0, 1))
-			tool.add_vertex(corner)
+			vertices[n] = corner
+			n += 1
+	var normals := PackedVector3Array()
+	normals.resize(vertices.size())
+	normals.fill(Vector3.UP)
+	var tangents := PackedFloat32Array()
+	tangents.resize(vertices.size() * 4)
+	for i in vertices.size():
+		tangents[i * 4] = 1.0
+		tangents[i * 4 + 3] = 1.0
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TANGENT] = tangents
+	var built := ArrayMesh.new()
+	built.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mesh := MeshInstance3D.new()
-	mesh.mesh = tool.commit()
+	mesh.mesh = built
 	return mesh
 
 ## The water of a square, with the land tiles touching it (where the shore is drawn), and what the water shader needs to
@@ -267,6 +330,14 @@ func _mesh(square: Vector2i, tiles: Array, height: float) -> MeshInstance3D:
 ## the neighbouring squares so a join has no seam. Null when the square has no water.
 func _water(square: Vector2i, known: Dictionary) -> MeshInstance3D:
 	var rows: PackedStringArray = known[square]
+	# Most squares are dry: find that out without measuring every tile.
+	var wet_near := false
+	for other: Variant in known.values():
+		if other != null and "".join(other).contains(Surfaces.ALL.water.letter):
+			wet_near = true
+			break
+	if not wet_near:
+		return null
 	var size := SQUARE + 2 * SHORE_MARGIN
 	var wet := PackedByteArray()
 	wet.resize(size * size)
@@ -281,16 +352,24 @@ func _water(square: Vector2i, known: Dictionary) -> MeshInstance3D:
 					any = true
 	if not any:
 		return null
-	var tiles := []
+	var runs := []
 	for row in SQUARE:
-		for column in SQUARE:
+		var from := -1
+		for column in SQUARE + 1:
 			var near := false
-			for dy in range(-1, 2):
-				for dx in range(-1, 2):
-					near = near or wet[(row + SHORE_MARGIN + dy) * size + column + SHORE_MARGIN + dx] != 0
-			if near:
-				tiles.append(Vector2i(column, row))
-	var water := _mesh(square, tiles, 0.004)
+			if column < SQUARE:
+				var middle := (row + SHORE_MARGIN) * size + column + SHORE_MARGIN
+				for at: int in [middle - size - 1, middle - size, middle - size + 1, middle - 1, middle, middle + 1,
+						middle + size - 1, middle + size, middle + size + 1]:
+					if wet[at] != 0:
+						near = true
+						break
+			if near and from < 0:
+				from = column
+			elif not near and from >= 0:
+				runs.append(Vector3i(from, row, column - from))
+				from = -1
+	var water := _mesh(square, runs, 0.004)
 	var material := ShaderMaterial.new()
 	material.shader = WATER_SHADER
 	material.render_priority = -10  # behind other transparent things: labels, rings, fishing spots
@@ -338,15 +417,18 @@ func _land_material(square: Vector2i, rows: PackedStringArray) -> Material:
 	if _ground == null:
 		return _flat_ground
 	var blended := ["dirt", "gravel", "concrete", "grass"]
-	var weights := Image.create_empty(SQUARE, SQUARE, false, Image.FORMAT_RGBA8)
-	weights.fill(Color(0, 0, 0, 0))
+	var channels := {}
+	for channel in blended.size():
+		channels[Surfaces.ALL[blended[channel]].letter] = channel
+	var bytes := PackedByteArray()
+	bytes.resize(SQUARE * SQUARE * 4)
 	for row in rows.size():
-		for column in rows[row].length():
-			for channel in blended.size():
-				if rows[row][column] == Surfaces.ALL[blended[channel]].letter:
-					var one := Color(0, 0, 0, 0)
-					one[channel] = 1.0
-					weights.set_pixel(column, row, one)
+		var line := rows[row]
+		for column in line.length():
+			var channel: int = channels.get(line[column], -1)
+			if channel >= 0:
+				bytes[(row * SQUARE + column) * 4 + channel] = 255
+	var weights := Image.create_from_data(SQUARE, SQUARE, false, Image.FORMAT_RGBA8, bytes)
 	var material := _ground.duplicate() as ShaderMaterial
 	material.set_shader_parameter("weights", ImageTexture.create_from_image(weights))
 	material.set_shader_parameter("origin", Vector2(square.x * SQUARE, -(square.y + 1) * SQUARE))

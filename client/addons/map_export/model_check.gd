@@ -5,6 +5,8 @@ const Models := preload("res://scripts/models.gd")
 const Catalogue := preload("res://addons/map_export/catalogue.gd")
 ## How far a model may reach past its footprint, in tiles.
 const SLACK := 0.25
+## Parts that start higher than this are overhead (power lines) and may reach past it: nobody walks into them.
+const OVERHEAD := 5.0
 
 static func check_all() -> PackedStringArray:
 	var errors := PackedStringArray()
@@ -30,6 +32,8 @@ static func problem(model: String, width: int, length: int) -> String:
 	var low := Vector2(-0.5 - SLACK, -(length - 0.5) - SLACK)
 	var high := Vector2(width - 0.5 + SLACK, 0.5 + SLACK)
 	for box in bounds:
+		if box.position.y >= OVERHEAD:
+			continue
 		if box.position.x < low.x or box.position.z < low.y or box.end.x > high.x or box.end.z > high.y:
 			return "model %s sticks out of its %dx%d tiles" % [model, width, length]
 	return ""

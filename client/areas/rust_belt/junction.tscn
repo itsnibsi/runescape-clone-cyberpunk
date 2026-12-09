@@ -134,6 +134,18 @@ script = ExtResource("ground")
 surface = "dirt"
 size = Vector2i(3, 1)
 
+[node name="RoadWest" type="Node3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
+script = ExtResource("ground")
+surface = "dirt"
+size = Vector2i(15, 3)
+
+[node name="RoadEast" type="Node3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 0, -31)
+script = ExtResource("ground")
+surface = "dirt"
+size = Vector2i(22, 3)
+
 [node name="Rails" type="Node3D" parent="."]
 
 [node name="Rail1" type="Node3D" parent="Rails"]
@@ -2252,16 +2264,6 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, -25.5)
 script = ExtResource("object")
 key = "object.pine_small"
 
-[node name="Pine151" type="Node3D" parent="Forest"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.5, 0, -28.5)
-script = ExtResource("object")
-key = "object.pine"
-
-[node name="DeadTree152" type="Node3D" parent="Forest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -30.5)
-script = ExtResource("object")
-key = "object.dead_tree"
-
 [node name="DeadTree153" type="Node3D" parent="Forest"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.5, 0, -31.5)
 script = ExtResource("object")
@@ -2379,21 +2381,6 @@ key = "object.pine"
 
 [node name="PineSmall176" type="Node3D" parent="Forest"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 95.5, 0, -30.5)
-script = ExtResource("object")
-key = "object.pine_small"
-
-[node name="PineSmall177" type="Node3D" parent="Forest"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 90.5, 0, -31.5)
-script = ExtResource("object")
-key = "object.pine_small"
-
-[node name="DeadTree178" type="Node3D" parent="Forest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95.5, 0, -32.5)
-script = ExtResource("object")
-key = "object.dead_tree"
-
-[node name="PineSmall179" type="Node3D" parent="Forest"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 93.5, 0, -33.5)
 script = ExtResource("object")
 key = "object.pine_small"
 

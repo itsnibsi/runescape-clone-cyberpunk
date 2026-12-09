@@ -13,7 +13,8 @@ func _initialize() -> void:
 		quit(1)
 		return
 	for test: Callable in [_exact_output.bind(exporter), _bad_scenes.bind(exporter), _movement.bind(exporter),
-			_squares.bind(exporter), _models, _palette.bind(exporter), _items.bind(exporter), _levels.bind(exporter)]:
+			_squares.bind(exporter), _models, _palette.bind(exporter), _items.bind(exporter), _levels.bind(exporter),
+			_painted.bind(exporter)]:
 		# A script error stops a test and yields null, which must not read as a pass.
 		if test.call() != true:
 			_failures.append("%s did not finish" % test.get_method())
@@ -150,6 +151,23 @@ func _squares(exporter: Script) -> bool:
 		_failures.append("overlap and spawns across areas: %s" % [errors])
 	west.free()
 	clash.free()
+	return true
+
+## Painted ground lands tile for tile, rows north to south, holes left open, and later rectangles paint over it.
+func _painted(exporter: Script) -> bool:
+	var root := _area()
+	var paint: Node3D = load(DIR + "nodes/map_paint.gd").new()
+	paint.rows = PackedStringArray(["m.d", "gcw"])
+	paint.position = Vector3(2, 0, -1)
+	root.add_child(paint)
+	_ground(root, "Over", "dirt", Vector2i(1, 1), Vector3(3, 0, -1))
+	var result: Dictionary = exporter.export_areas([root])
+	if not result.errors.is_empty() or not result.files["0_0.toml"].contains(_rows({1: [2, "gdw"], 2: [2, "m.d"]})):
+		_failures.append("painted ground: %s" % [result.errors])
+	paint.rows = PackedStringArray(["x"])
+	if exporter.export_areas([root]).errors.is_empty():
+		_failures.append("an unknown letter was accepted")
+	root.free()
 	return true
 
 ## An area below ground, and an upper floor inside a ground-level area: each level gets its own files, and the same

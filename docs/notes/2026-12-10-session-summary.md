@@ -1,0 +1,64 @@
+# Catch-up: building the world (9 to 10 December 2026)
+
+Written for Nico to read after sleeping. The "Overnight" section at the bottom is updated as work goes in.
+
+## Where things stood when you went to bed
+
+Committed:
+- **Frame of the world** settled in `docs/world/`: City due east at the Line's end, PvP only inside the Cordon,
+  underground as pockets rather than a basement under every block, uncapped height levels, a reputation word per
+  faction, names decided region by region.
+- **Levels**: any number of floors up or down; ladders, hatches, manholes and stairs run from Luau.
+- **Streaming**: map squares are built ahead of you a little each frame.
+- **Content**: land east to Pleasant Acres (cokeworks, dead highway, streets, the gated estate), a rail yard
+  underground with the Shunter, a clubhouse with an upstairs archive, slag rats and scavengers.
+- **The level crossing quest**, with quest markers in the world and on the minimap.
+- **Your first ten notes**: upstairs view fixed (a backdrop plane was hiding the floor below), popups stay on their
+  target and stack, bigger names, no "You", lockboxes and the second bank removed, `::home`.
+
+Done but not yet committed when this was written: the redrawn landscape (one piece, x -64..575 by y -64..127,
+organic ground, lines that cross it, a power line to steer by) and clearer lighting (haze by distance instead of
+fog over your feet).
+
+## What you asked, and what I made of it
+
+| You said | What it means for the work |
+|---|---|
+| The world is open and fluid, not separate little blocks | Lay out the land as one thing; services only in towns |
+| Build it super well, to our lore | Lore is thin; I follow `docs/world/` and mark anything new as working text |
+| Quality, performance, easy to understand, open world | Measure frame times; explain skills and goals on screen |
+| It leans too post-apocalyptic; it is also cyberpunk | Put working technology in every area (see Overnight) |
+| Keep going until the limit runs out | No waiting for approval overnight; choices are listed here for you to overrule |
+
+## Choices made without you (overrule freely)
+- All names, examine lines and quest text are working drafts. The largest lore call: the crossing deed says the
+  crossing belongs to the junction.
+- The old outskirts scene was replaced by the generated landscape. It had no hand edits.
+- The junction got two short road stubs and lost five trees, to join the roads outside.
+- Fog and light above ground were changed to make the land readable. Constants are at the top of
+  `client/scripts/world_view.gd` (`HAZE_FROM`, `HAZE_TO`, `HAZE`).
+- Quest guidance: option A (a marker), which I had recommended and you did not object to.
+
+## Considered, and left alone
+- **Hills and slopes**: they touch collision, movement and clicking; they deserve their own plan.
+- **A faint trail on the ground** for quests: needs long-distance route finding and walks you through the world.
+- **One huge editor scene**: slow to edit and bad for git; `client/world_overview.tscn` shows all areas together
+  instead.
+- **Building map squares on worker threads**: tried earlier, corrupted rendering resources (ADR 0017).
+
+## Known gaps
+- Only Attack and Constitution could be trained at bedtime: no combat style picker existed.
+- Keeping the deed has no consequence yet.
+- No quest journal.
+- Clubhouse walls hide a strip of floor from the default camera.
+- Milestone 1 boxes stay unticked until you have played them.
+
+## To play
+Close the game, `cargo build -p server -p client-ext`, F5. `::home` returns to the start, `::tele x y [level]`
+jumps, `::var crossing 0` replays the quest, `::setlevel salvaging 5` opens the jammed drawer.
+
+## Overnight
+1. **One landscape, light and smooth streaming** (committed). The land is generated as one piece
+   (`client/tools/make_world.gd`). Walking into a new square used to stall one frame for about 52 ms; the worst frame
+   on a long walk is now 20 ms (ground meshes built in bulk, one square added or freed per frame). All checks and the
+   Godot smoke tests pass.

@@ -1,0 +1,2225 @@
+# Generated from the area scenes. Do not edit.
+version = 2
+square = { x = 4, y = -1 }
+
+[ground]
+rows = [
+  "dddddddddddddddggggggggggggggggggggggggggggggggggggggggddddddddd",
+  "gdddddddddgddgggggggggggggggggggggggggggggggggggggggdgggdddddddd",
+  "ddddddggggdddgggggggggggggggggggggggggggggggggggggggggggdddddddd",
+  "ddddddgggggddggggggggggggggggggggggggggggggggggggggggggggggddddd",
+  "ddddddgggggddgggggggggggggggggggggggggggggggggggggggggggggggdddd",
+  "dddddgggggggddgggggggggggggggggggggggggggggggggggggggggdddggdddd",
+  "dddddggggggdddgggggggggggggggggggggggggggggggggggggggggddddddddd",
+  "dddddgggggggddddggdgggggggggggggggggggggggggggggggggggdddddddddd",
+  "mmddddggggggddddddggggggggggggggggggggggggggggggggdgggdddddddddd",
+  "mmdddddgggggggdddddgggggggggggggggggggggggggggggmddgggdddddddddd",
+  "mddddddggggggggdddddggggggggggggggggggggggggggggddddggdddddddddd",
+  "dddddddddgggggddddddddggggggggggggggggggggggggggdmmmdddddddddddd",
+  "ddddddddddgdddddddddmmddddddggggggggggggggggggggdmmmdddddddggddd",
+  "ddddddddddddddddddddmmddddddggggggggggggggggggggmmdddddddggggddd",
+  "dddddddddddddddmmmgggmmddddggggggggggggggggggggddddddddddggggddd",
+  "dddddddddddddddmmggggggggggggggggggggggggggggggdddddddddgggggddd",
+  "ddddddddddddddmmgggggggggggggcgggggggggggggggggdddddddddgggggddd",
+  "dddddddddggdddddgggggggggggggggggggggggggggggggdddddddddgggdddgg",
+  "dddddddddggdddddgggggggggggggggggggggggggggggggddddddddddddddggg",
+  "ddddddddddddddddggggggggggggggggggggggggggggggggddddddddddddddgg",
+  "ddddddddddddgddgggggggggggggggggggggggggggggggggdddddddddddddddg",
+  "dddddddddddgggdgggggggggggggggggggggggggggggggggdddddddddddddddd",
+  "dddddddddgggggggggggggggggggggggggggggggggggggggdddddddddddddddd",
+  "dddddddddgggggggggggggggggggggggggggggggggggcggggdddddddddddddcd",
+  "dddddddddgggggggggggggggggggggggggggggggggggggggggdddddccccccccc",
+  "ccccdddccdggggggggggggggggggggggggggggggggggggggggggdccccccccccc",
+  "cccccccccccccccggcccgggggggggggggggggccggggggccdcccccccccccccccc",
+  "cccccccccccccccccccccccdccccccccggggcccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccdcccddccccccccccccccccccccccccccc",
+  "ccccccccccdcccccccccccccdcccccddccddcccccccccdccccccddcccmdddmdd",
+  "gdcccccccccccccccccccccccccccccccdddccccccccccccccccddcmmmdddddd",
+  "gddddddddddggcggcccccccccccccccccccccccccccccgggggdddmmmmmmmmmdd",
+  "dddddddddddggggggggggggggggccgggcccccccccccggggggdddmmmmmmmmmmmm",
+  "dddddmmmmddgggggggggggggggggggggggcccccccccgggggddddmmmmmmmmmmmm",
+  "ddddmmmmmddggggggggggggggggggggggccccccccccgggggdddmmmmmmmmmmmmm",
+  "dddmmmmmmmddgggggggggggggggggggggcccccccccgggggdddmmmmmmmmmmmmmm",
+  "dmmmmmmmmmmmggggggggggggggggggggggcccccccggggggmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmggggggggggggggggggggggggcccccgggggmmmmmmmmmmmmmmmmmmm",
+  "dmmmmmmmmmmgggggggggggggggggggggggggcccggggggmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmgggggggggggggggggggggggggggggggggmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmggggggggggggggggggggggggggggggggdmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmgggggggggggggggggggggggggggggggmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmddggggggggggggggggggggggggggggggmmmmmmmmmmmmmmmmmmmm",
+  "dmmmmmmmmmmmddddgggggggggggggggggggggggggggmmmmmmmmmmmmmmmmmmmmm",
+  "dmmmmmdddmmmdddddggggggggggggggggggggggggggmmmmmmmmmmmmmmmmmmmmm",
+  "dmdddddddmmddddddgggggggggggggggggggggggggmmmmmmmmmmmmmmmmmmmmmm",
+  "dddddddddmmdddddddggggggggggggcggggggggggmmmmmmmmmmmmmmmdmmmmmmm",
+  "ddddddddmmddddddddggggggggggggccggggggggmmmmmmmmmmmmmmmmmmmmmmmm",
+  "dmmdddddmmdddddddddggggggggggcccggggggggmmmmmmmmmmmmmmmmmmmmmmmm",
+  "dmmmmdddmmdddddddddgggggggggcccdmggggggmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmdddddddddddggggcgcccccdmmmggmmmmmmmmmmmmmmdmmmmmmmmmmmm",
+  "dmmmmmmmmdddddddddddgggccccccddddmmmmmmmmmmmmmmmmmmddddmmmmmmmmm",
+  "dmmmmmmmmddddddddddgggggcddddddddmmmmmmmmmmmmmmmmmmmdddmmmmmmmmm",
+  "ddmmmmmmmdddddddddddgggmmddddddddmmmmmmmmmmmmmmmmmmmddddmmmmmmmm",
+  "ddddmmmmmmddddddddddggmmmmdddddddmmmmmmmmmmmmmmmmmmmdddddmmmmmmm",
+  "dddddmmmmmmddddddddmmmmmmmdddddddmmmmmmmmmmmmmmmmmmmddddddmmmmmm",
+  "dddddddmdddddddddddmmmmmmmmdddddmmmmmmmmmmmmmmmmmmmmddddddmmmmmm",
+  "ddddddddddddddddddmmmmmmmmmddddmmmmmmmmmmmmmmmmmmmmdddddddmmmmmm",
+  "dddddddddddddddddmmmmmmmmddddddmmmmmmmmmmmmmmmmmmmmddddddmmmmmmm",
+  "ddddddddddddddddmmmmmmmmmdddddmmmmmmmmmmmmmmmmmmmmmddddmmmmmmmmm",
+  "ddddddddddddddddmmmmmmmmmddddddmmmmmmmmmmmmmmmmmmmmddddmmmmmmmmm",
+  "gddddddddddgddddmmmmmmmmdddddddmmmmmmmmmmmmmmmmmmmmddddmmmmmmmmm",
+  "ddddgggddddggdmmmmmmmmmmdddddddmmmmmmmmmmmmmmmmmmmddddmmmmmmmmmm",
+  "ggdggggddddggmmmmmmmmmmmdddddddmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmm",
+]
+
+[[object]]
+key = "object.pine"
+x = 258
+y = -64
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 266
+y = -64
+rot = 1
+
+[[object]]
+key = "object.dead_tree"
+x = 269
+y = -64
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 271
+y = -64
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 272
+y = -64
+rot = 3
+
+[[object]]
+key = "object.pine_small"
+x = 281
+y = -64
+rot = 0
+
+[[object]]
+key = "object.broadleaf"
+x = 292
+y = -64
+rot = 2
+
+[[object]]
+key = "object.broadleaf"
+x = 297
+y = -64
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 298
+y = -64
+rot = 3
+
+[[object]]
+key = "object.pine_small"
+x = 299
+y = -64
+rot = 1
+
+[[object]]
+key = "object.pine_small"
+x = 301
+y = -64
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 308
+y = -64
+rot = 1
+
+[[object]]
+key = "object.pine_small"
+x = 310
+y = -64
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 311
+y = -64
+rot = 0
+
+[[object]]
+key = "object.broadleaf"
+x = 315
+y = -64
+rot = 3
+
+[[object]]
+key = "object.pine_small"
+x = 317
+y = -64
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 272
+y = -63
+rot = 2
+
+[[object]]
+key = "object.dead_tree"
+x = 273
+y = -63
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = 274
+y = -63
+rot = 3
+
+[[object]]
+key = "object.pine_small"
+x = 280
+y = -63
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 288
+y = -63
+rot = 3
+
+[[object]]
+key = "object.pine_small"
+x = 298
+y = -63
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 301
+y = -63
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 302
+y = -63
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 306
+y = -63
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 313
+y = -63
+rot = 0
+
+[[object]]
+key = "object.broadleaf"
+x = 314
+y = -63
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 315
+y = -63
+rot = 0
+
+[[object]]
+key = "object.pine_small"
+x = 317
+y = -63
+rot = 1
+
+[[object]]
+key = "object.pine_small"
+x = 318
+y = -63
+rot = 3
+
+[[object]]
+key = "object.broadleaf"
+x = 262
+y = -62
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 269
+y = -62
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 271
+y = -62
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = 272
+y = -62
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = 276
+y = -62
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 278
+y = -62
+rot = 0
+
+[[object]]
+key = "object.dead_tree"
+x = 279
+y = -62
+rot = 1
+
+[[object]]
+key = "object.pine_small"
+x = 283
+y = -62
+rot = 1
+
+[[object]]
+key = "object.bush"
+x = 291
+y = -62
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 292
+y = -62
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 294
+y = -62
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 295
+y = -62
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 300
+y = -62
+rot = 0
+
+[[object]]
+key = "object.pine_small"
+x = 303
+y = -62
+rot = 3
+
+[[object]]
+key = "object.pine_small"
+x = 305
+y = -62
+rot = 0
+
+[[object]]
+key = "object.pine_small"
+x = 308
+y = -62
+rot = 0
+
+[[object]]
+key = "object.dead_tree"
+x = 314
+y = -62
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 319
+y = -62
+rot = 0
+
+[[object]]
+key = "object.broadleaf"
+x = 266
+y = -61
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 268
+y = -61
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 274
+y = -61
+rot = 0
+
+[[object]]
+key = "object.pine_small"
+x = 276
+y = -61
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 283
+y = -61
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 285
+y = -61
+rot = 3
+
+[[object]]
+key = "object.dead_tree"
+x = 288
+y = -61
+rot = 3
+
+[[object]]
+key = "object.pine_small"
+x = 290
+y = -61
+rot = 1
+
+[[object]]
+key = "object.pine_small"
+x = 295
+y = -61
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 296
+y = -61
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = 300
+y = -61
+rot = 1
+
+[[object]]
+key = "object.bush"
+x = 304
+y = -61
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 306
+y = -61
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 309
+y = -61
+rot = 1
+
+[[object]]
+key = "object.pine_small"
+x = 312
+y = -61
+rot = 1
+
+[[object]]
+key = "object.dead_tree"
+x = 319
+y = -61
+rot = 0
+
+[[object]]
+key = "object.pine_small"
+x = 257
+y = -60
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 260
+y = -60
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 261
+y = -60
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 268
+y = -60
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 270
+y = -60
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 271
+y = -60
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = 283
+y = -60
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 284
+y = -60
+rot = 0
+
+[[object]]
+key = "object.broadleaf"
+x = 287
+y = -60
+rot = 1
+
+[[object]]
+key = "object.bush"
+x = 288
+y = -60
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 299
+y = -60
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 300
+y = -60
+rot = 0
+
+[[object]]
+key = "object.pine_small"
+x = 310
+y = -60
+rot = 0
+
+[[object]]
+key = "object.dead_tree"
+x = 311
+y = -60
+rot = 2
+
+[[object]]
+key = "object.broadleaf"
+x = 313
+y = -60
+rot = 1
+
+[[object]]
+key = "object.bush"
+x = 315
+y = -60
+rot = 3
+
+[[object]]
+key = "object.broadleaf"
+x = 317
+y = -60
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 319
+y = -60
+rot = 3
+
+[[object]]
+key = "object.dead_tree"
+x = 256
+y = -59
+rot = 0
+
+[[object]]
+key = "object.dead_tree"
+x = 261
+y = -59
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 262
+y = -59
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 269
+y = -59
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 270
+y = -59
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 275
+y = -59
+rot = 0
+
+[[object]]
+key = "object.pine_small"
+x = 281
+y = -59
+rot = 3
+
+[[object]]
+key = "object.broadleaf"
+x = 290
+y = -59
+rot = 0
+
+[[object]]
+key = "object.pine_small"
+x = 291
+y = -59
+rot = 1
+
+[[object]]
+key = "object.bush"
+x = 294
+y = -59
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = 297
+y = -59
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 298
+y = -59
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 301
+y = -59
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 303
+y = -59
+rot = 1
+
+[[object]]
+key = "object.dead_tree"
+x = 309
+y = -59
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 310
+y = -59
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 258
+y = -58
+rot = 0
+
+[[object]]
+key = "object.pine_small"
+x = 260
+y = -58
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 264
+y = -58
+rot = 0
+
+[[object]]
+key = "object.dead_tree"
+x = 266
+y = -58
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 273
+y = -58
+rot = 1
+
+[[object]]
+key = "object.pine_small"
+x = 274
+y = -58
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 283
+y = -58
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 284
+y = -58
+rot = 1
+
+[[object]]
+key = "object.pine_small"
+x = 287
+y = -58
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 289
+y = -58
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 294
+y = -58
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 295
+y = -58
+rot = 1
+
+[[object]]
+key = "object.pine_small"
+x = 296
+y = -58
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 297
+y = -58
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 300
+y = -58
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 302
+y = -58
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 303
+y = -58
+rot = 2
+
+[[object]]
+key = "object.dead_tree"
+x = 308
+y = -58
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 310
+y = -58
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 314
+y = -58
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 315
+y = -58
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 316
+y = -58
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 257
+y = -57
+rot = 3
+
+[[object]]
+key = "object.broadleaf"
+x = 259
+y = -57
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 261
+y = -57
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 266
+y = -57
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = 272
+y = -57
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 273
+y = -57
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 274
+y = -57
+rot = 3
+
+[[object]]
+key = "object.broadleaf"
+x = 275
+y = -57
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 280
+y = -57
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 283
+y = -57
+rot = 0
+
+[[object]]
+key = "object.broadleaf"
+x = 285
+y = -57
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 286
+y = -57
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 287
+y = -57
+rot = 1
+
+[[object]]
+key = "object.bush"
+x = 297
+y = -57
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 299
+y = -57
+rot = 3
+
+[[object]]
+key = "object.broadleaf"
+x = 302
+y = -57
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 306
+y = -57
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 308
+y = -57
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 312
+y = -57
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 256
+y = -56
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 257
+y = -56
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 261
+y = -56
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 265
+y = -56
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 266
+y = -56
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 267
+y = -56
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 278
+y = -56
+rot = 2
+
+[[object]]
+key = "object.fallen_log"
+x = 289
+y = -56
+rot = 1
+
+[[object]]
+key = "object.pine_small"
+x = 290
+y = -56
+rot = 1
+
+[[object]]
+key = "object.pine_small"
+x = 294
+y = -56
+rot = 0
+
+[[object]]
+key = "object.dead_tree"
+x = 297
+y = -56
+rot = 2
+
+[[object]]
+key = "object.broadleaf"
+x = 298
+y = -56
+rot = 0
+
+[[object]]
+key = "object.dead_tree"
+x = 299
+y = -56
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 303
+y = -56
+rot = 3
+
+[[object]]
+key = "object.broadleaf"
+x = 304
+y = -56
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 305
+y = -56
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 307
+y = -56
+rot = 0
+
+[[object]]
+key = "object.dead_tree"
+x = 308
+y = -56
+rot = 3
+
+[[object]]
+key = "object.dead_tree"
+x = 313
+y = -56
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 263
+y = -55
+rot = 3
+
+[[object]]
+key = "object.dead_tree"
+x = 264
+y = -55
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 271
+y = -55
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 281
+y = -55
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 285
+y = -55
+rot = 3
+
+[[object]]
+key = "object.fallen_log"
+x = 287
+y = -55
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 288
+y = -55
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 293
+y = -55
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 305
+y = -55
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 307
+y = -55
+rot = 0
+
+[[object]]
+key = "object.pine_small"
+x = 315
+y = -55
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 316
+y = -55
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 279
+y = -54
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 286
+y = -54
+rot = 2
+
+[[object]]
+key = "object.broadleaf"
+x = 293
+y = -54
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 294
+y = -54
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 295
+y = -54
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 296
+y = -54
+rot = 3
+
+[[object]]
+key = "object.pine_small"
+x = 298
+y = -54
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 300
+y = -54
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 304
+y = -54
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 308
+y = -54
+rot = 0
+
+[[object]]
+key = "object.pine_small"
+x = 314
+y = -54
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 316
+y = -54
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 261
+y = -53
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 285
+y = -53
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 290
+y = -53
+rot = 0
+
+[[object]]
+key = "object.dead_tree"
+x = 291
+y = -53
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 293
+y = -53
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 303
+y = -53
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 304
+y = -53
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 305
+y = -53
+rot = 0
+
+[[object]]
+key = "object.fallen_log"
+x = 307
+y = -53
+rot = 2
+
+[[object]]
+key = "object.dead_tree"
+x = 319
+y = -53
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 292
+y = -52
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 298
+y = -52
+rot = 3
+
+[[object]]
+key = "object.broadleaf"
+x = 304
+y = -52
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = 305
+y = -52
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 307
+y = -52
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 311
+y = -52
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 318
+y = -52
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 271
+y = -51
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 290
+y = -51
+rot = 1
+
+[[object]]
+key = "object.dead_tree"
+x = 293
+y = -51
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 295
+y = -51
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 298
+y = -51
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 303
+y = -51
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 304
+y = -51
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 305
+y = -51
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 308
+y = -51
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 309
+y = -51
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 311
+y = -51
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 317
+y = -51
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 287
+y = -50
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 306
+y = -50
+rot = 1
+
+[[object]]
+key = "object.bush"
+x = 308
+y = -50
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 310
+y = -50
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 312
+y = -50
+rot = 0
+
+[[object]]
+key = "object.dead_tree"
+x = 317
+y = -50
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 319
+y = -50
+rot = 2
+
+[[object]]
+key = "object.pine"
+x = 296
+y = -49
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 298
+y = -49
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 301
+y = -49
+rot = 2
+
+[[object]]
+key = "object.fallen_log"
+x = 303
+y = -49
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 306
+y = -49
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 308
+y = -49
+rot = 1
+
+[[object]]
+key = "object.pine_small"
+x = 309
+y = -49
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 313
+y = -49
+rot = 3
+
+[[object]]
+key = "object.dead_tree"
+x = 315
+y = -49
+rot = 0
+
+[[object]]
+key = "object.broadleaf"
+x = 317
+y = -49
+rot = 3
+
+[[object]]
+key = "object.broadleaf"
+x = 319
+y = -49
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 263
+y = -48
+rot = 3
+
+[[object]]
+key = "object.dead_tree"
+x = 265
+y = -48
+rot = 1
+
+[[object]]
+key = "object.pine_small"
+x = 298
+y = -48
+rot = 0
+
+[[object]]
+key = "object.boulder"
+x = 261
+y = -47
+rot = 2
+
+[[object]]
+key = "object.boulder"
+x = 264
+y = -47
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 272
+y = -47
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 298
+y = -47
+rot = 2
+
+[[object]]
+key = "object.broadleaf"
+x = 302
+y = -47
+rot = 3
+
+[[object]]
+key = "object.pine_small"
+x = 304
+y = -47
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 308
+y = -47
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 311
+y = -47
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 299
+y = -46
+rot = 2
+
+[[object]]
+key = "object.broadleaf"
+x = 303
+y = -46
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 309
+y = -46
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 311
+y = -46
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 312
+y = -46
+rot = 1
+
+[[object]]
+key = "object.bush"
+x = 301
+y = -45
+rot = 1
+
+[[object]]
+key = "object.pine"
+x = 303
+y = -45
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 304
+y = -45
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 310
+y = -45
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 287
+y = -44
+rot = 3
+
+[[object]]
+key = "object.pine_small"
+x = 299
+y = -44
+rot = 0
+
+[[object]]
+key = "object.pine"
+x = 302
+y = -44
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 319
+y = -44
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 295
+y = -43
+rot = 1
+
+[[object]]
+key = "object.dead_tree"
+x = 302
+y = -43
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 305
+y = -43
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 306
+y = -43
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 307
+y = -43
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 311
+y = -43
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 315
+y = -43
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 316
+y = -43
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 263
+y = -42
+rot = 0
+
+[[object]]
+key = "object.dead_tree"
+x = 301
+y = -42
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 306
+y = -42
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 308
+y = -42
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 312
+y = -42
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 276
+y = -41
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 302
+y = -41
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 305
+y = -41
+rot = 0
+
+[[object]]
+key = "object.broadleaf"
+x = 316
+y = -41
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 267
+y = -40
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 272
+y = -40
+rot = 1
+
+[[object]]
+key = "object.boulder"
+x = 273
+y = -40
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 304
+y = -40
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 306
+y = -40
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 311
+y = -40
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 315
+y = -40
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 276
+y = -39
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 302
+y = -39
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 303
+y = -39
+rot = 3
+
+[[object]]
+key = "object.boulder"
+x = 262
+y = -38
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 304
+y = -38
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 308
+y = -38
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 311
+y = -38
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 315
+y = -38
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 316
+y = -38
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 306
+y = -37
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 256
+y = -36
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 307
+y = -36
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 314
+y = -36
+rot = 3
+
+[[object]]
+key = "object.boulder"
+x = 277
+y = -35
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 308
+y = -35
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 315
+y = -35
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 317
+y = -35
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 273
+y = -34
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 287
+y = -34
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 310
+y = -34
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 314
+y = -34
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 317
+y = -34
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 260
+y = -33
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 315
+y = -33
+rot = 3
+
+[[object]]
+key = "object.pine_small"
+x = 317
+y = -33
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 318
+y = -33
+rot = 3
+
+[[object]]
+key = "object.pine"
+x = 319
+y = -33
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 311
+y = -32
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 316
+y = -32
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 257
+y = -31
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 313
+y = -31
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 318
+y = -30
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 269
+y = -26
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 297
+y = -26
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 267
+y = -24
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 315
+y = -24
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 257
+y = -22
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 263
+y = -22
+rot = 0
+
+[[object]]
+key = "object.boulder"
+x = 292
+y = -22
+rot = 1
+
+[[object]]
+key = "object.bush"
+x = 266
+y = -21
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 274
+y = -21
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = 307
+y = -21
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 318
+y = -21
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 257
+y = -20
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 278
+y = -20
+rot = 0
+
+[[object]]
+key = "object.boulder"
+x = 257
+y = -19
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 282
+y = -18
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 308
+y = -17
+rot = 3
+
+[[object]]
+key = "object.rusty_drum"
+x = 266
+y = -16
+rot = 3
+
+[[object]]
+key = "object.crate"
+x = 282
+y = -16
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = 257
+y = -15
+rot = 2
+
+[[object]]
+key = "object.dead_tree"
+x = 266
+y = -14
+rot = 0
+
+[[object]]
+key = "object.boulder"
+x = 259
+y = -13
+rot = 3
+
+[[object]]
+key = "object.dead_tree"
+x = 276
+y = -13
+rot = 0
+
+[[object]]
+key = "object.boulder"
+x = 314
+y = -13
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 317
+y = -13
+rot = 1
+
+[[object]]
+key = "object.crate"
+x = 292
+y = -12
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 261
+y = -11
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 315
+y = -11
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 258
+y = -10
+rot = 0
+
+[[object]]
+key = "object.coke_slag"
+x = 278
+y = -10
+rot = 2
+
+[[object]]
+key = "object.coke_slag"
+x = 291
+y = -10
+rot = 0
+
+[[object]]
+key = "object.boulder"
+x = 312
+y = -10
+rot = 0
+
+[[object]]
+key = "object.coke_slag"
+x = 273
+y = -9
+rot = 3
+
+[[object]]
+key = "object.coke_slag"
+x = 282
+y = -9
+rot = 2
+
+[[object]]
+key = "object.coke_slag"
+x = 278
+y = -8
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 282
+y = -8
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 289
+y = -8
+rot = 1
+
+[[object]]
+key = "object.coke_slag"
+x = 302
+y = -8
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = 306
+y = -8
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 310
+y = -8
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 257
+y = -7
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 317
+y = -7
+rot = 2
+
+[[object]]
+key = "object.coke_slag"
+x = 283
+y = -6
+rot = 1
+
+[[object]]
+key = "object.boulder"
+x = 260
+y = -5
+rot = 0
+
+[[object]]
+key = "object.coke_slag"
+x = 275
+y = -5
+rot = 2
+
+[[object]]
+key = "object.coke_slag"
+x = 308
+y = -5
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 312
+y = -5
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 271
+y = -4
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 259
+y = -2
+rot = 1
+
+[[object]]
+key = "object.coke_slag"
+x = 287
+y = -2
+rot = 0
+
+[[object]]
+key = "object.coke_slag"
+x = 293
+y = -2
+rot = 0

@@ -77,6 +77,13 @@ func ground(surface: String, x: int, y: int, width: int, length: int) -> void:
 			if surface != "water":
 				_floor[Vector3i(tx, ty, _level)] = true
 
+## Painted ground with its south-west corner at `(x, y)`; set its `rows` (north to south) before saving. Make it
+## first, so that rectangles of ground go over it.
+func paint(x: int, y: int) -> Node3D:
+	var node := _node("map_paint", "Ground", "Paint")
+	node.position = Vector3(x, 0, -y)
+	return node
+
 ## A building's walls round a rectangle: `key` pieces, every third one a `window` if given, leaving out `doors`
 ## (Vector3i (x, y, side) as in `wall_in`).
 func walls(key: String, x: int, y: int, width: int, length: int, doors: Array = [], window := "") -> void:
@@ -110,7 +117,7 @@ func reserve(x: int, y: int, width: int, length: int) -> void:
 		for ty in range(y, y + length):
 			_taken[Vector3i(tx, ty, _level)] = true
 
-func _tiles_of(key: String, x: int, y: int, rot: int) -> Array:
+func tiles_of(key: String, x: int, y: int, rot: int) -> Array:
 	var def: Dictionary = _library.object(key)
 	var tiles := []
 	for dx in int(def.get("width", 1)):
@@ -123,10 +130,14 @@ func _tiles_of(key: String, x: int, y: int, rot: int) -> Array:
 			tiles.append(Vector2i(x, y) + turned)
 	return tiles
 
+## Whether nothing has been placed on tile `(x, y)` of the current level.
+func is_free(x: int, y: int) -> bool:
+	return not _taken.has(Vector3i(x, y, _level))
+
 ## Put an object down whether or not something is there (rails on gravel, a hedge beside a path).
 func object(key: String, x: int, y: int, rot := 0) -> void:
 	_place(key, x, y, rot)
-	for tile: Vector2i in _tiles_of(key, x, y, rot):
+	for tile: Vector2i in tiles_of(key, x, y, rot):
 		_taken[Vector3i(tile.x, tile.y, _level)] = true
 
 ## A node and nothing else: walls do not claim their tile.
@@ -138,7 +149,7 @@ func _place(key: String, x: int, y: int, rot: int) -> void:
 
 ## `object`, only if every tile it covers is free. Returns whether it was placed.
 func try_object(key: String, x: int, y: int, rot := 0) -> bool:
-	for tile: Vector2i in _tiles_of(key, x, y, rot):
+	for tile: Vector2i in tiles_of(key, x, y, rot):
 		if _taken.has(Vector3i(tile.x, tile.y, _level)):
 			return false
 	object(key, x, y, rot)
@@ -168,7 +179,7 @@ func scatter(preset: String, x: int, y: int, width: int, length: int, thin := 1.
 				var def: Dictionary = _library.object(entry[0])
 				# A wide thing must not reach outside the rectangle, which may be the edge of the ground.
 				var inside := true
-				for tile: Vector2i in _tiles_of(entry[0], at_x, at_y, rot):
+				for tile: Vector2i in tiles_of(entry[0], at_x, at_y, rot):
 					inside = inside and Rect2i(x, y, width, length).has_point(tile)
 				if inside:
 					try_object(entry[0], at_x, at_y, rot)

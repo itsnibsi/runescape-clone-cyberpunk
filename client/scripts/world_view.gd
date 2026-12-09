@@ -21,6 +21,10 @@ const Minimap := preload("res://scripts/minimap.gd")
 const Horizon := preload("res://scripts/horizon.gd")
 ## The dark below ground: background and haze.
 const UNDERGROUND := Color(0.035, 0.03, 0.028)
+## The haze above ground: where it starts and is thickest (metres from the camera), and how thick that is.
+const HAZE_FROM := 28.0
+const HAZE_TO := 170.0
+const HAZE := 0.92
 const SKY_SHADER := preload("res://scripts/sky.gdshader")
 const WindowManager := preload("res://scripts/ui/window_manager.gd")
 const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
@@ -872,7 +876,7 @@ func _build_environment() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.34, 0.43, 0.72)
-	env.ambient_light_energy = 0.55
+	env.ambient_light_energy = 0.75
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.ssao_enabled = true
 	env.ssao_radius = 0.8
@@ -883,9 +887,13 @@ func _build_environment() -> void:
 	env.fog_enabled = true
 	# Far land fades into the sky's horizon colour (`sky.gdshader`, `horizon.gd`), so there is no edge to see.
 	env.fog_light_color = Horizon.HORIZON
-	env.fog_density = 0.013
+	# By depth: clear where you are, thickening into the dusk beyond. (Even fog washed out the ground at your feet.)
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin = HAZE_FROM
+	env.fog_depth_end = HAZE_TO
+	env.fog_density = HAZE
 	env.fog_sky_affect = 0.0
-	env.fog_aerial_perspective = 0.5
+	env.fog_aerial_perspective = 0.35
 	_env = env
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
@@ -893,7 +901,7 @@ func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-17.0, -58.0, 0.0)
 	sun.light_color = Color(0.82, 0.62, 0.70)
-	sun.light_energy = 0.22
+	sun.light_energy = 0.4
 	sun.shadow_enabled = true
 	sun.shadow_blur = 1.2
 	sun.directional_shadow_max_distance = 60.0
@@ -913,9 +921,10 @@ func _set_plane(to: int) -> void:
 	_env.background_mode = Environment.BG_COLOR if below else Environment.BG_SKY
 	_env.background_color = UNDERGROUND
 	_env.fog_light_color = UNDERGROUND if below else Horizon.HORIZON
-	_env.fog_density = 0.06 if below else 0.013
+	_env.fog_mode = Environment.FOG_MODE_EXPONENTIAL if below else Environment.FOG_MODE_DEPTH
+	_env.fog_density = 0.06 if below else HAZE
 	_env.ambient_light_color = Color(0.62, 0.57, 0.5) if below else Color(0.34, 0.43, 0.72)
-	_env.ambient_light_energy = 1.8 if below else 0.55
+	_env.ambient_light_energy = 1.8 if below else 0.75
 	minimap.plane = to
 	for id: int in views:
 		views[id].snap(conn.entity_position(id))

@@ -5,18 +5,18 @@ Areas are Godot scenes in `client/areas/` (and its folders), and they are only f
 Scenes are grouped by region (`client/areas/<region>/<place>.tscn`); file names must be unique across folders. **The server and the game client both read those files**;
 neither reads the scenes.
 
-`client/areas/rust_belt/outskirts.tscn` is the land around the junction (10 more squares), scattered with scenery from a one-off
-seeded script; the scene is now the source of truth, so edit it in Godot. North and north-west: pine and broadleaf woods
-that thicken with distance, a dirt trail north from the town's trail, a camp clearing (burn barrels, cots, crates) and two
-ponds. West: old fields and paddock fences, a dirt road, a couple of wrecks. East: the rail line and canal carry on, a
-scrapyard sprawl (heaps, wrecks, drums, tyres, cargo), then wasteland with ruined shed walls. South: marsh and a dead
-concrete highway with wrecked cars. About 2 000 grass tufts and 1 600 other objects; frame time stays near 5 ms. Replace
-parts of it with real areas as they get built; they must not overlap.
+## The landscape
+Everything above ground is one landscape, x -64..575 by y -64..127 (30 squares plus the junction's), written by
+`client/tools/make_world.gd`. It draws the world, not the squares: biomes are noise-warped blobs around anchor points,
+the road, old road, trail, canal, rail line and eastern river are paths that cross scene borders, places (camp,
+scrapyards, cokeworks, highway, streets, Pleasant Acres, clubhouse, end of the road, a power line) are stamped on top,
+and scenery density follows the biome and a grove noise. The area scenes are only how it is cut for editing:
+`rust_belt/outskirts` (x -64..191), `wasteland`, `cokeworks` (coke slag is level 15 Salvaging), then
+`cul_de_sacs/dead_highway`, `outer_streets`, `pleasant_acres` and `end_of_road` (a washed-out channel closes it). The
+junction town (`rust_belt/junction.tscn`, x 0..95, y 0..63) is hand-built and the generator leaves it alone.
 
-East of those, six squares run along the line (x 192..575, y 0..63): `rust_belt/wasteland.tscn` and `cokeworks.tscn`
-(coke slag is level 15 Salvaging), then `cul_de_sacs/dead_highway`, `outer_streets`, `pleasant_acres` (the gated
-estate: a commissary and the residents' association) and `end_of_road` (a washed-out channel closes it). The
-canal ends at the highway; the dirt road and the rail run through.
+The generated scenes are now the source of truth: edit them in Godot. Running the generator again (with `--force`)
+replaces them and loses hand edits.
 
 Off the ground level: `rust_belt/rail_yard.tscn` (level -1, a manhole in the wasteland leads down; slag rats, and the
 Shunter in the far chamber) and the clubhouse in Pleasant Acres, whose archive is on level 1. The level crossing quest
@@ -30,9 +30,9 @@ edit an area in its own scene. A new area is added to the overview by hand.
 `client/addons/map_export/scatter.gd` builds an area from code: rectangles of ground, placed objects and NPCs, and
 seeded scatter of a preset (wasteland, scrapyard, meadow, treeline, lawn) that leaves reserved tiles alone. `on_level`
 switches the level it draws on, `walls` rings a building and `wall_in` lines every edge of a floor. The result
-is ordinary map nodes. `client/tools/make_east_areas.gd` made the eastern squares with it; it will not overwrite an
-existing scene without `--force`, because after generating, the scene is the source of truth. There is no brush button
-in the palette dock yet.
+is ordinary map nodes, except painted ground: a `map_paint.gd` node holds rows of surface letters (`.` for none), one
+per tile from its south-west corner, for ground too irregular for rectangles. `client/tools/make_world.gd` is built on
+it and will not overwrite an existing scene without `--force`. There is no brush button in the palette dock yet.
 
 ## Editing an area
 Build the extension first (`cargo build -p client-ext`), then open `client/areas/rust_belt/junction.tscn` (the town, `docs/world/junction.md`). North is -z (up in the
@@ -73,7 +73,7 @@ The CI smoke tests walk 3 tiles east and then 3 north from the player start, so 
 
 `cli.gd -- --check` fails on a missing model, or one reaching more than a quarter tile past its footprint. In the game a
 missing model shows as a magenta box. Models that build their meshes in a script (trees, grass tufts) are not
-bounds-checked: their canopies overhang on purpose.
+bounds-checked: their canopies overhang on purpose. Parts more than 5 m up may overhang too (pylon wires).
 
 ## Look
 Stylised rather than realistic: modest shapes, small flattened textures (`client/tools/stylize_textures.gd`, run after
@@ -106,7 +106,9 @@ grid still decides where you can walk.
 ## Client and server agreement
 At login the server sends a fingerprint of its maps and object and NPC definitions; a client with another one refuses to join.
 The client draws the map square the player is in and its eight neighbours, and builds the ring beyond ahead of time, a
-little each frame (ADR 0017).
+little each frame (ADR 0017). Walking into a new square, the ones that come into view are added one a frame and the ones
+left behind freed one a frame; after a teleport everything near is there at once. A headless walk across the landscape
+measured a worst frame of 20 ms (2026-12-10).
 
 ## Levels
 A tile has a level (`plane` in code): 0 is the ground, upper floors count up, below ground counts down, with no cap. Each

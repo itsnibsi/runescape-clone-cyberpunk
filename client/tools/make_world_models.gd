@@ -106,9 +106,54 @@ var MODELS := {
 		["box", Vector3(1.9, 0.5, 1.9), Vector3(0.5, 4.6, -0.5), Vector3.ZERO, "concrete_dark"],
 		["box", Vector3(0.06, 0.9, 0.06), Vector3(0.15, 5.2, -0.2), Vector3(14, 0, -9), "rust"],
 		["box", Vector3(0.06, 0.7, 0.06), Vector3(0.9, 5.1, -0.8), Vector3(-11, 0, 12), "rust"]],
+	"bush": [["box", Vector3(0.62, 0.42, 0.56), Vector3(-0.08, 0.22, 0.02), Vector3(8, 24, 6), "hedge"],
+		["box", Vector3(0.44, 0.40, 0.46), Vector3(0.22, 0.30, -0.12), Vector3(-10, -18, 12), "lawn"],
+		["box", Vector3(0.38, 0.32, 0.36), Vector3(0.02, 0.50, 0.12), Vector3(14, 40, -8), "hedge"]],
+	"boulder": [["box", Vector3(0.80, 0.52, 0.66), Vector3(0.0, 0.18, 0.0), Vector3(6, 22, -9), "rock"],
+		["box", Vector3(0.46, 0.40, 0.50), Vector3(0.22, 0.34, -0.12), Vector3(-14, 48, 11), "rock"],
+		["box", Vector3(0.30, 0.20, 0.34), Vector3(-0.32, 0.08, 0.24), Vector3(8, -30, 5), "rock"]],
+	"reeds": _reeds(),
+	"fallen_log": [["cylinder", Vector3(0.38, 1.9, 0.38), Vector3(0.5, 0.18, 0.0), Vector3(0, 0, 90), "wood_dark"],
+		["cylinder", Vector3(0.14, 0.5, 0.14), Vector3(0.15, 0.34, 0.08), Vector3(30, 0, -25), "wood_dark"],
+		["cylinder", Vector3(0.12, 0.34, 0.12), Vector3(0.95, 0.30, -0.06), Vector3(-35, 0, 20), "wood"]],
+	"pylon": _pylon(),
 	"road_barrier": [["box", Vector3(1.0, 0.5, 0.22), Vector3(0.0, 0.25, -0.38), Vector3.ZERO, "concrete"],
 		["box", Vector3(1.0, 0.2, 0.34), Vector3(0.0, 0.1, -0.38), Vector3.ZERO, "concrete_dark"]],
 }
+
+## A clump of dry reeds, for banks.
+func _reeds() -> Array:
+	var parts := []
+	var stems := [[-0.28, -0.12, 0.9], [-0.12, 0.2, 1.15], [0.05, -0.05, 1.3], [0.2, 0.18, 0.95], [0.3, -0.22, 1.05],
+		[-0.3, 0.26, 0.75], [0.12, -0.3, 0.8], [-0.04, 0.34, 0.7]]
+	for i in stems.size():
+		var stem: Array = stems[i]
+		var lean := Vector3((i % 3 - 1) * 7, 0, (i % 2) * 12 - 6)
+		parts.append(["box", Vector3(0.035, stem[2], 0.035), Vector3(stem[0], stem[2] / 2.0, stem[1]), lean,
+			"lawn" if i % 3 else "wood"])
+		if i % 3 == 0:
+			parts.append(["box", Vector3(0.07, 0.18, 0.07), Vector3(stem[0], stem[2], stem[1]), lean, "wood_dark"])
+	return parts
+
+## A lattice pylon on a 2 x 2 footing carrying the old power line on to the next, 24 tiles east. The wires are above
+## head height, so they may reach past the footing.
+func _pylon() -> Array:
+	var parts := []
+	for x: float in [-0.2, 1.2]:
+		for z: float in [0.2, -1.2]:
+			# Each leg leans in towards the middle.
+			parts.append(["box", Vector3(0.12, 11.0, 0.12), Vector3(lerpf(x, 0.5, 0.3), 5.5, lerpf(z, -0.5, 0.3)),
+				Vector3(signf(z + 0.5) * -2.2, 0, signf(x - 0.5) * 2.2), "iron"])
+			parts.append(["box", Vector3(0.3, 0.2, 0.3), Vector3(x, 0.1, z), Vector3.ZERO, "concrete_dark"])
+	for at: Array in [[3.0, 1.2], [6.0, 0.95], [9.0, 0.7]]:
+		parts.append(["box", Vector3(at[1] * 1.4, 0.07, 0.07), Vector3(0.5, at[0], -0.5 + at[1] / 2.0), Vector3.ZERO, "iron"])
+		parts.append(["box", Vector3(at[1] * 1.4, 0.07, 0.07), Vector3(0.5, at[0], -0.5 - at[1] / 2.0), Vector3.ZERO, "iron"])
+	for y: float in [10.9, 9.9]:
+		parts.append(["box", Vector3(0.14, 0.12, 3.0), Vector3(0.5, y, -0.5), Vector3.ZERO, "iron"])
+	for at: Vector2 in [Vector2(10.75, 0.9), Vector2(10.75, -1.9), Vector2(9.75, 0.9), Vector2(9.75, -1.9)]:
+		parts.append(["box", Vector3(0.1, 0.18, 0.1), Vector3(0.5, at.x, at.y), Vector3.ZERO, "paint_white"])
+		parts.append(["box", Vector3(24.0, 0.035, 0.035), Vector3(12.5, at.x - 0.1, at.y), Vector3.ZERO, "tar"])
+	return parts
 
 # ---- climbing ----
 

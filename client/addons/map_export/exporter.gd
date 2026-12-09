@@ -4,6 +4,7 @@
 
 const MapArea := preload("res://addons/map_export/nodes/map_area.gd")
 const MapGround := preload("res://addons/map_export/nodes/map_ground.gd")
+const MapPaint := preload("res://addons/map_export/nodes/map_paint.gd")
 const MapObject := preload("res://addons/map_export/nodes/map_object.gd")
 const MapNpcSpawn := preload("res://addons/map_export/nodes/map_npc_spawn.gd")
 const MapPlayerSpawn := preload("res://addons/map_export/nodes/map_player_spawn.gd")
@@ -117,6 +118,8 @@ static func _visit(node: Node, parent: Transform3D, found: Dictionary) -> void:
 		here = parent * (node as Node3D).transform
 	if script == MapGround:
 		_add_ground(node, here, found)
+	elif script == MapPaint:
+		_add_paint(node, here, found)
 	elif script == MapObject or script == MapNpcSpawn or script == MapPlayerSpawn or script == MapItemSpawn:
 		_add_standing(node, script, here, found)
 	elif script == MapWaypoint and (node.get_parent() == null or node.get_parent().get_script() != MapNpcSpawn):
@@ -151,6 +154,29 @@ static func _add_ground(node: Node, at: Transform3D, found: Dictionary) -> void:
 	for x in node.size.x:
 		for y in node.size.y:
 			found.ground[corner + Vector3i(x, y, 0)] = Surfaces.ALL[node.surface].letter
+
+## Painted ground: a letter a tile, rows north to south, from the node on the south-west corner.
+static func _add_paint(node: Node, at: Transform3D, found: Dictionary) -> void:
+	if not at.basis.is_equal_approx(Basis.IDENTITY):
+		found.errors.append("%s: ground cannot be rotated or scaled" % node.name)
+		return
+	if not (_whole(at.origin.x) and _whole(at.origin.z) and absf(at.origin.y) < EPSILON):
+		found.errors.append("%s: off the tile grid at %s" % [node.name, at.origin])
+		return
+	var letters := ""
+	for surface: String in Surfaces.ALL:
+		letters += Surfaces.ALL[surface].letter
+	var west := roundi(at.origin.x)
+	var north: int = roundi(-at.origin.z) + node.rows.size() - 1
+	for row in node.rows.size():
+		var line: String = node.rows[row]
+		for column in line.length():
+			if line[column] == ".":
+				continue
+			if not letters.contains(line[column]):
+				found.errors.append("%s: unknown surface letter '%s'" % [node.name, line[column]])
+				return
+			found.ground[Vector3i(west + column, north - row, found.plane)] = line[column]
 
 static func _add_standing(node: Node, script: Variant, at: Transform3D, found: Dictionary) -> void:
 	if not at.basis.get_scale().is_equal_approx(Vector3.ONE):
