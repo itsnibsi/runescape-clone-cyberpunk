@@ -41,6 +41,12 @@ const PALETTE := {
 	"slag_hot": [Color(0.85, 0.32, 0.08), "", 0.8, 1.6, 1.0],
 	"earth": [Color(0.24, 0.20, 0.15), "Ground037", 1.0, 0.0, 0.6],
 	"rock": [Color(0.30, 0.29, 0.27), "Concrete034", 1.0, 0.0, 0.25],
+	"screen": [Color(0.30, 0.74, 0.72), "", 0.4, 0.9, 1.0],
+	"screen_amber": [Color(0.95, 0.66, 0.26), "", 0.4, 0.9, 1.0],
+	"screen_off": [Color(0.07, 0.10, 0.11), "", 0.25, 0.0, 1.0],
+	"led_red": [Color(0.95, 0.16, 0.10), "", 0.5, 2.0, 1.0],
+	"led_green": [Color(0.30, 0.90, 0.40), "", 0.5, 1.6, 1.0],
+	"solar": [Color(0.07, 0.10, 0.19), "", 0.2, 0.0, 1.0],
 }
 
 var _materials := {}
@@ -117,9 +123,98 @@ var MODELS := {
 		["cylinder", Vector3(0.14, 0.5, 0.14), Vector3(0.15, 0.34, 0.08), Vector3(30, 0, -25), "wood_dark"],
 		["cylinder", Vector3(0.12, 0.34, 0.12), Vector3(0.95, 0.30, -0.06), Vector3(-35, 0, 20), "wood"]],
 	"pylon": _pylon(),
+	"terminal": [["box", Vector3(0.62, 0.1, 0.5), Vector3(0.0, 0.05, -0.1), Vector3.ZERO, "concrete_dark"],
+		["box", Vector3(0.46, 1.2, 0.3), Vector3(0.0, 0.7, -0.14), Vector3.ZERO, "steel"],
+		["box", Vector3(0.58, 0.52, 0.16), Vector3(0.0, 1.46, -0.08), Vector3(-12, 0, 0), "iron"],
+		["box", Vector3(0.46, 0.36, 0.02), Vector3(0.0, 1.478, 0.007), Vector3(-12, 0, 0), "screen"],
+		["box", Vector3(0.36, 0.05, 0.16), Vector3(0.0, 1.02, 0.07), Vector3(14, 0, 0), "iron"],
+		["box", Vector3(0.05, 0.05, 0.02), Vector3(0.18, 0.9, 0.02), Vector3.ZERO, "led_green"],
+		["box", Vector3(0.68, 0.05, 0.36), Vector3(0.0, 1.8, -0.1), Vector3(-8, 0, 0), "tin"]],
+	"vending_machine": [["box", Vector3(0.88, 1.8, 0.6), Vector3(0.0, 0.9, -0.12), Vector3.ZERO, "tin_red"],
+		["box", Vector3(0.52, 1.06, 0.03), Vector3(-0.12, 1.12, 0.19), Vector3.ZERO, "screen_off"],
+		["box", Vector3(0.46, 0.06, 0.04), Vector3(-0.12, 1.4, 0.2), Vector3.ZERO, "screen_amber"],
+		["box", Vector3(0.46, 0.06, 0.04), Vector3(-0.12, 1.05, 0.2), Vector3.ZERO, "screen_amber"],
+		["box", Vector3(0.46, 0.06, 0.04), Vector3(-0.12, 0.7, 0.2), Vector3.ZERO, "screen_amber"],
+		["box", Vector3(0.18, 0.24, 0.03), Vector3(0.27, 1.35, 0.19), Vector3.ZERO, "screen"],
+		["box", Vector3(0.14, 0.18, 0.03), Vector3(0.27, 1.02, 0.19), Vector3.ZERO, "iron"],
+		["box", Vector3(0.52, 0.2, 0.05), Vector3(-0.12, 0.36, 0.19), Vector3.ZERO, "void"],
+		["box", Vector3(0.94, 0.12, 0.66), Vector3(0.0, 1.84, -0.12), Vector3.ZERO, "iron"]],
+	"ad_screen": _billboard(),
+	"relay_mast": _relay_mast(),
+	"camera_pole": [["box", Vector3(0.3, 0.16, 0.3), Vector3(0.0, 0.08, 0.0), Vector3.ZERO, "concrete_dark"],
+		["cylinder", Vector3(0.11, 3.5, 0.11), Vector3(0.0, 1.75, 0.0), Vector3.ZERO, "iron"],
+		["box", Vector3(0.44, 0.07, 0.07), Vector3(0.18, 3.42, 0.0), Vector3.ZERO, "iron"],
+		["box", Vector3(0.2, 0.18, 0.34), Vector3(0.36, 3.3, 0.06), Vector3(22, 0, 0), "paint_white"],
+		["box", Vector3(0.1, 0.1, 0.05), Vector3(0.36, 3.23, 0.24), Vector3(22, 0, 0), "void"],
+		["box", Vector3(0.035, 0.035, 0.02), Vector3(0.43, 3.28, 0.245), Vector3(22, 0, 0), "led_red"],
+		["box", Vector3(0.16, 0.28, 0.12), Vector3(-0.08, 1.4, 0.0), Vector3.ZERO, "steel"]],
+	"cable_cabinet": [["box", Vector3(0.9, 0.08, 0.56), Vector3(0.0, 0.04, -0.1), Vector3.ZERO, "concrete_dark"],
+		["box", Vector3(0.8, 1.05, 0.44), Vector3(0.0, 0.6, -0.1), Vector3.ZERO, "plaster_green"],
+		["box", Vector3(0.84, 0.07, 0.5), Vector3(0.0, 1.15, -0.1), Vector3.ZERO, "tin"],
+		["box", Vector3(0.015, 0.9, 0.02), Vector3(0.0, 0.58, 0.125), Vector3.ZERO, "iron"],
+		["box", Vector3(0.04, 0.04, 0.02), Vector3(-0.28, 0.98, 0.125), Vector3.ZERO, "led_green"],
+		["box", Vector3(0.04, 0.04, 0.02), Vector3(-0.2, 0.98, 0.125), Vector3.ZERO, "led_green"],
+		["box", Vector3(0.04, 0.04, 0.02), Vector3(-0.12, 0.98, 0.125), Vector3.ZERO, "led_red"],
+		["box", Vector3(0.06, 0.06, 0.42), Vector3(0.34, 0.04, 0.3), Vector3(0, 18, 0), "tar"]],
+	"solar_array": _solar_array(),
+	"drone": _drone(),
 	"road_barrier": [["box", Vector3(1.0, 0.5, 0.22), Vector3(0.0, 0.25, -0.38), Vector3.ZERO, "concrete"],
 		["box", Vector3(1.0, 0.2, 0.34), Vector3(0.0, 0.1, -0.38), Vector3.ZERO, "concrete_dark"]],
 }
+
+## A screen on two legs over a 3 x 1 footprint, still selling.
+func _billboard() -> Array:
+	var parts := []
+	for x: float in [0.05, 1.95]:
+		parts.append(["box", Vector3(0.14, 2.4, 0.14), Vector3(x, 1.2, -0.1), Vector3.ZERO, "iron"])
+		parts.append(["box", Vector3(0.4, 0.16, 0.4), Vector3(x, 0.08, -0.1), Vector3.ZERO, "concrete_dark"])
+	parts.append(["box", Vector3(2.8, 1.5, 0.14), Vector3(1.0, 2.8, -0.1), Vector3.ZERO, "iron"])
+	parts.append(["box", Vector3(2.6, 1.32, 0.02), Vector3(1.0, 2.8, -0.02), Vector3.ZERO, "screen_off"])
+	# What is left of the picture: some panels still lit, one stuck on another advert.
+	parts.append(["box", Vector3(1.1, 1.32, 0.02), Vector3(0.25, 2.8, -0.01), Vector3.ZERO, "screen"])
+	parts.append(["box", Vector3(0.9, 0.18, 0.02), Vector3(1.6, 3.1, -0.005), Vector3.ZERO, "screen_amber"])
+	parts.append(["box", Vector3(0.62, 0.1, 0.02), Vector3(1.46, 2.8, -0.005), Vector3.ZERO, "screen_amber"])
+	parts.append(["box", Vector3(0.4, 0.4, 0.02), Vector3(0.2, 2.9, 0.0), Vector3.ZERO, "paint_white"])
+	for x: float in [0.4, 1.6]:
+		parts.append(["box", Vector3(0.1, 0.12, 0.22), Vector3(x, 3.62, 0.06), Vector3.ZERO, "lamp"])
+	return parts
+
+## A guyed mast with dishes on a 2 x 2 footing: what the district still talks through.
+func _relay_mast() -> Array:
+	var parts := [["box", Vector3(1.7, 0.2, 1.7), Vector3(0.5, 0.1, -0.5), Vector3.ZERO, "concrete_dark"],
+		["box", Vector3(0.7, 0.9, 0.55), Vector3(0.05, 0.65, -0.05), Vector3.ZERO, "tin"],
+		["box", Vector3(0.05, 0.05, 0.02), Vector3(-0.1, 0.9, 0.235), Vector3.ZERO, "led_green"],
+		["cylinder", Vector3(0.24, 9.5, 0.24), Vector3(0.75, 4.95, -0.75), Vector3.ZERO, "steel"]]
+	for y: float in [3.0, 5.5, 8.0]:
+		parts.append(["box", Vector3(0.9, 0.06, 0.06), Vector3(0.75, y, -0.75), Vector3(0, y * 30.0, 0), "iron"])
+	for at: Array in [[7.2, 0.95, -0.6, 0.0], [6.1, 0.55, -0.55, 80.0], [8.4, 0.7, -0.95, -130.0]]:
+		parts.append(["cylinder", Vector3(0.6, 0.09, 0.6), Vector3(at[1], at[0], at[2]), Vector3(90, at[3], 0), "paint_white"])
+	parts.append(["box", Vector3(0.05, 1.1, 0.05), Vector3(0.75, 10.2, -0.75), Vector3.ZERO, "iron"])
+	parts.append(["box", Vector3(0.16, 0.16, 0.16), Vector3(0.75, 10.8, -0.75), Vector3.ZERO, "led_red"])
+	return parts
+
+## Two patched panels on a frame over a 2 x 1 footprint, tilted south.
+func _solar_array() -> Array:
+	var parts := []
+	for x: float in [0.0, 1.0]:
+		parts.append(["box", Vector3(0.9, 0.05, 0.82), Vector3(x, 0.72, -0.02), Vector3(32, 0, 0), "steel"])
+		parts.append(["box", Vector3(0.82, 0.02, 0.74), Vector3(x, 0.752, 0.0), Vector3(32, 0, 0), "solar"])
+		parts.append(["box", Vector3(0.07, 0.9, 0.07), Vector3(x, 0.45, -0.28), Vector3.ZERO, "iron"])
+		parts.append(["box", Vector3(0.07, 0.5, 0.07), Vector3(x, 0.25, 0.24), Vector3.ZERO, "iron"])
+	parts.append(["box", Vector3(0.34, 0.012, 0.2), Vector3(0.9, 0.80, 0.05), Vector3(32, 24, 0), "paint_white"])
+	parts.append(["box", Vector3(0.28, 0.3, 0.2), Vector3(0.5, 0.15, -0.3), Vector3.ZERO, "tin"])
+	return parts
+
+## A delivery drone that did not make it, one arm bent, its beacon still going.
+func _drone() -> Array:
+	var parts := [["box", Vector3(0.42, 0.18, 0.36), Vector3(0.0, 0.14, 0.0), Vector3(8, 24, -10), "paint_white"],
+		["box", Vector3(0.26, 0.14, 0.24), Vector3(0.12, 0.07, 0.22), Vector3(0, -14, 0), "wood"],
+		["box", Vector3(0.05, 0.05, 0.05), Vector3(-0.04, 0.26, -0.02), Vector3.ZERO, "led_red"]]
+	for at: Array in [[-0.3, 0.2, -0.26, 0.0], [0.3, 0.12, -0.26, 0.0], [-0.3, 0.17, 0.26, 0.0], [0.34, 0.04, 0.2, 40.0]]:
+		parts.append(["box", Vector3(0.3, 0.035, 0.035), Vector3(at[0] * 0.65, at[1], at[2] * 0.65),
+			Vector3(at[3], rad_to_deg(atan2(-at[2], at[0])), 0), "iron"])
+		parts.append(["cylinder", Vector3(0.24, 0.015, 0.24), Vector3(at[0], at[1] + 0.03, at[2]), Vector3(at[3], 0, 0), "tar"])
+	return parts
 
 ## A clump of dry reeds, for banks.
 func _reeds() -> Array:

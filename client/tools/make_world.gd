@@ -281,6 +281,7 @@ func _places() -> void:
 	_streets()
 	_pleasant_acres()
 	_end_of_road()
+	_tech()
 	_wild()
 
 func _rail_line() -> void:
@@ -551,6 +552,38 @@ func _end_of_road() -> void:
 	for y in range(30, 35):
 		_put("object.road_barrier", 563, y, 3)
 	_put("object.covered_car", 558, 31, 1)
+
+## Working tech, patched and still switched on: what makes this a district of the City's time and not only its ruins.
+## Terminals and vending machines stand where people stop, cameras watch the better addresses, and relay masts and
+## adverts line the way.
+func _tech() -> void:
+	var placed := {
+		"object.terminal": [[203, 54], [263, 46], [343, 27], [418, 21], [552, 33]],
+		"object.vending_machine": [[60, 82], [263, 51], [362, 33], [411, 21]],
+		"object.ad_screen": [[-12, 35], [110, 37], [232, 39], [335, 38], [378, 38], [395, 30], [521, 37]],
+		"object.relay_mast": [[-34, 54], [146, 62], [322, 60], [430, 102], [534, 62]],
+		"object.camera_pole": [[346, 38], [395, 17], [421, 21], [476, 31], [483, 31], [556, 36]],
+		"object.cable_cabinet": [[-26, 38], [128, 38], [208, 40], [252, 40], [312, 38], [388, 25], [446, 36]],
+		"object.solar_array": [[-30, 42], [50, 76], [63, 81], [457, 5], [466, 5], [494, 5]],
+		"object.drone": [[-8, -18], [118, 52], [244, 21], [403, 41], [524, 24]],
+	}
+	for key: String in placed:
+		for at: Array in placed[key]:
+			_near(key, at[0], at[1])
+
+	# Inside the estate and the works the ground is spoken for, so these are put exactly.
+	for at: Array in [["object.terminal", 473, 25], ["object.vending_machine", 500, 17], ["object.camera_pole", 465, 17],
+			["object.camera_pole", 498, 17], ["object.solar_array", 292, 53]]:
+		_put(at[0], at[1], at[2])
+
+## `_try` on `(x, y)`, or on the nearest tile where it fits.
+func _near(key: String, x: int, y: int) -> void:
+	for reach in 6:
+		for dx in range(-reach, reach + 1):
+			for dy in range(-reach, reach + 1):
+				if _try(key, x + dx, y + dy):
+					return
+	push_error("nowhere to put %s at %d, %d" % [key, x, y])
 
 ## The power line, and what has moved into the empty country.
 func _wild() -> void:

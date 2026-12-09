@@ -90,337 +90,385 @@ rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 513
-y = 1
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 516
-y = 1
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
 x = 536
 y = 1
 rot = 1
 
 [[object]]
-key = "object.grass_tuft"
-x = 541
-y = 2
+key = "object.bush"
+x = 538
+y = 1
 rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 543
-y = 2
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 546
-y = 2
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 516
-y = 3
-rot = 3
-
-[[object]]
-key = "object.broadleaf"
-x = 539
-y = 3
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 542
-y = 3
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 546
-y = 3
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 549
-y = 3
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 557
-y = 3
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 519
-y = 4
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 551
-y = 4
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 557
-y = 4
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 540
-y = 5
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 558
-y = 5
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 540
-y = 6
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 557
-y = 6
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 519
-y = 7
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 528
-y = 7
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 541
-y = 7
-rot = 1
 
 [[object]]
 key = "object.bush"
-x = 533
-y = 8
+x = 539
+y = 1
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 540
+y = 1
+rot = 1
+
+[[object]]
+key = "object.broadleaf"
+x = 541
+y = 1
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 557
+y = 1
 rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 561
+y = 1
+rot = 0
+
+[[object]]
+key = "object.pine_small"
+x = 538
+y = 2
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 540
+y = 2
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 520
+y = 3
+rot = 3
 
 [[object]]
 key = "object.grass_tuft"
 x = 537
-y = 8
-rot = 1
+y = 3
+rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 540
-y = 8
-rot = 1
+x = 546
+y = 3
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 513
+y = 4
+rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 517
-y = 9
-rot = 3
+x = 523
+y = 4
+rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 522
-y = 9
+x = 555
+y = 4
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 557
+y = 4
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 544
+y = 5
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
 x = 538
+y = 6
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 513
+y = 7
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 518
+y = 7
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 520
+y = 7
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 522
+y = 7
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 540
+y = 7
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 545
+y = 7
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 512
+y = 8
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 535
+y = 8
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 539
+y = 8
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 520
 y = 9
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 513
-y = 10
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 515
-y = 10
+x = 525
+y = 9
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 524
-y = 10
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 525
-y = 10
+x = 556
+y = 9
 rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 512
-y = 11
+x = 517
+y = 10
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 521
+y = 10
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 525
-y = 11
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 544
-y = 11
+x = 528
+y = 10
 rot = 0
 
 [[object]]
 key = "object.grass_tuft"
 x = 551
-y = 11
-rot = 1
-
-[[object]]
-key = "object.bush"
-x = 513
-y = 12
-rot = 3
-
-[[object]]
-key = "object.bush"
-x = 558
-y = 12
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 560
-y = 12
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 513
-y = 13
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 521
-y = 13
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 526
-y = 13
+y = 10
 rot = 0
+
+[[object]]
+key = "object.bush"
+x = 552
+y = 10
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = 515
+y = 11
+rot = 3
 
 [[object]]
 key = "object.grass_tuft"
 x = 528
-y = 13
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 558
-y = 13
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 519
-y = 14
-rot = 3
-
-[[object]]
-key = "object.bush"
-x = 526
-y = 14
+y = 11
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
 x = 547
-y = 14
+y = 11
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 549
+y = 11
 rot = 1
+
+[[object]]
+key = "object.bush"
+x = 516
+y = 12
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 550
+y = 12
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 553
+y = 12
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 517
+y = 13
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 525
+y = 13
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 531
+y = 13
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 532
+y = 13
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 550
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 561
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 521
+y = 14
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 528
+y = 14
+rot = 3
 
 [[object]]
 key = "object.grass_tuft"
 x = 549
 y = 14
-rot = 2
+rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 558
+x = 551
 y = 14
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 513
+x = 560
+y = 14
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 515
 y = 15
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 560
+x = 549
 y = 15
 rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 522
+x = 557
+y = 15
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 561
+y = 15
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 524
 y = 16
 rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 523
+x = 525
 y = 16
 rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 526
+x = 528
 y = 16
 rot = 3
 
 [[object]]
 key = "object.bush"
-x = 554
+x = 550
+y = 16
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 551
+y = 16
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 555
 y = 16
 rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 560
+x = 561
 y = 16
 rot = 0
 
@@ -504,15 +552,9 @@ rot = 0
 
 [[object]]
 key = "object.bush"
-x = 518
+x = 519
 y = 21
 rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 526
-y = 21
-rot = 1
 
 [[object]]
 key = "object.grass_tuft"
@@ -522,19 +564,7 @@ rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 531
-y = 21
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 534
-y = 21
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 549
+x = 536
 y = 21
 rot = 1
 
@@ -545,56 +575,62 @@ y = 21
 rot = 1
 
 [[object]]
-key = "object.bush"
-x = 560
+key = "object.grass_tuft"
+x = 553
 y = 21
-rot = 2
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 527
+y = 22
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 541
+y = 22
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 545
+y = 22
+rot = 3
 
 [[object]]
 key = "object.bush"
-x = 519
+x = 554
 y = 22
-rot = 3
+rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 533
-y = 22
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 534
-y = 22
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 512
+x = 522
 y = 23
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 517
+x = 524
 y = 23
 rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 533
+x = 543
 y = 23
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 534
+x = 544
 y = 23
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 550
+x = 554
 y = 23
 rot = 3
 
@@ -602,125 +638,143 @@ rot = 3
 key = "object.grass_tuft"
 x = 556
 y = 23
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 557
-y = 23
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 534
-y = 24
 rot = 0
 
 [[object]]
 key = "object.bush"
-x = 543
-y = 24
+x = 559
+y = 23
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 552
-y = 24
-rot = 2
-
-[[object]]
-key = "object.bush"
-x = 559
+x = 512
 y = 24
 rot = 1
+
+[[object]]
+key = "object.drone"
+x = 524
+y = 24
+rot = 0
 
 [[object]]
 key = "object.grass_tuft"
 x = 527
-y = 25
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 540
-y = 25
+y = 24
 rot = 3
 
 [[object]]
-key = "object.grass_tuft"
-x = 547
-y = 25
+key = "object.bush"
+x = 554
+y = 24
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 557
+y = 24
 rot = 0
 
 [[object]]
 key = "object.grass_tuft"
 x = 558
+y = 24
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 525
+y = 25
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 526
+y = 25
+rot = 1
+
+[[object]]
+key = "object.bush"
+x = 543
 y = 25
 rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 549
+y = 25
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 556
+y = 25
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 521
+y = 26
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 523
+y = 26
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 526
+y = 26
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 544
+y = 26
+rot = 1
+
+[[object]]
+key = "object.bush"
+x = 558
+y = 26
+rot = 1
 
 [[object]]
 key = "object.grass_tuft"
 x = 561
-y = 25
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 513
-y = 26
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 515
-y = 26
-rot = 1
-
-[[object]]
-key = "object.bush"
-x = 551
-y = 26
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 554
 y = 26
 rot = 2
 
 [[object]]
-key = "object.bush"
-x = 560
-y = 26
-rot = 1
+key = "object.grass_tuft"
+x = 512
+y = 27
+rot = 2
 
 [[object]]
-key = "object.bush"
-x = 515
+key = "object.grass_tuft"
+x = 526
 y = 27
-rot = 1
+rot = 0
 
 [[object]]
 key = "object.grass_tuft"
 x = 528
 y = 27
-rot = 2
+rot = 1
 
 [[object]]
 key = "object.grass_tuft"
 x = 531
 y = 27
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 534
-y = 27
 rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 541
+x = 534
 y = 27
 rot = 3
 
@@ -728,23 +782,17 @@ rot = 3
 key = "object.grass_tuft"
 x = 545
 y = 27
-rot = 3
+rot = 1
 
 [[object]]
 key = "object.grass_tuft"
 x = 548
 y = 27
-rot = 3
+rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 554
-y = 27
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 555
+x = 556
 y = 27
 rot = 3
 
@@ -752,70 +800,106 @@ rot = 3
 key = "object.grass_tuft"
 x = 559
 y = 27
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 514
+y = 28
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 532
+y = 28
 rot = 0
 
 [[object]]
-key = "object.broadleaf"
-x = 531
+key = "object.grass_tuft"
+x = 546
+y = 28
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 548
 y = 28
 rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 541
+x = 554
 y = 28
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 555
+y = 28
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 559
+y = 28
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 515
+y = 29
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 525
+y = 29
 rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 512
+x = 526
+y = 29
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 530
+y = 29
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 537
+y = 29
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 555
+y = 29
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 556
 y = 29
 rot = 0
 
 [[object]]
-key = "object.bush"
-x = 521
-y = 29
-rot = 1
+key = "object.boulder"
+x = 516
+y = 30
+rot = 3
 
 [[object]]
 key = "object.grass_tuft"
 x = 523
-y = 29
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 527
-y = 29
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 554
-y = 29
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 555
-y = 29
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 559
-y = 29
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 517
 y = 30
 rot = 2
 
 [[object]]
-key = "object.bush"
+key = "object.broadleaf"
 x = 531
 y = 30
 rot = 2
@@ -828,15 +912,9 @@ rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 523
+x = 524
 y = 31
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 530
-y = 31
-rot = 0
+rot = 3
 
 [[object]]
 key = "object.covered_car"
@@ -852,15 +930,21 @@ rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 519
-y = 32
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 524
+x = 516
 y = 32
 rot = 0
+
+[[object]]
+key = "object.bush"
+x = 517
+y = 32
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 522
+y = 32
+rot = 3
 
 [[object]]
 key = "object.road_barrier"
@@ -875,16 +959,22 @@ y = 33
 rot = 3
 
 [[object]]
-key = "object.bush"
+key = "object.grass_tuft"
 x = 549
 y = 34
-rot = 3
+rot = 0
 
 [[object]]
 key = "object.grass_tuft"
+x = 550
+y = 34
+rot = 1
+
+[[object]]
+key = "object.terminal"
 x = 551
 y = 34
-rot = 3
+rot = 0
 
 [[object]]
 key = "object.road_barrier"
@@ -894,87 +984,105 @@ rot = 3
 
 [[object]]
 key = "object.bush"
-x = 547
+x = 539
 y = 35
-rot = 3
-
-[[object]]
-key = "object.broadleaf"
-x = 549
-y = 35
-rot = 3
-
-[[object]]
-key = "object.bush"
-x = 550
-y = 35
-rot = 2
-
-[[object]]
-key = "object.bush"
-x = 532
-y = 36
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 534
-y = 36
 rot = 0
 
 [[object]]
 key = "object.bush"
-x = 553
-y = 36
+x = 543
+y = 35
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 555
-y = 36
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 527
-y = 37
-rot = 1
+x = 547
+y = 35
+rot = 2
 
 [[object]]
 key = "object.bush"
-x = 528
-y = 37
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 529
-y = 37
+x = 548
+y = 35
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
+x = 554
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 556
+y = 35
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 549
+y = 36
+rot = 3
+
+[[object]]
+key = "object.pine_small"
+x = 551
+y = 36
+rot = 0
+
+[[object]]
+key = "object.camera_pole"
+x = 556
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 533
+y = 37
+rot = 3
+
+[[object]]
+key = "object.bush"
 x = 534
 y = 37
 rot = 1
 
 [[object]]
+key = "object.pine_small"
+x = 545
+y = 37
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 550
+y = 37
+rot = 1
+
+[[object]]
 key = "object.grass_tuft"
-x = 547
+x = 551
+y = 37
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 552
 y = 37
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 548
+x = 554
 y = 37
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 558
+x = 557
 y = 37
-rot = 3
+rot = 2
 
 [[object]]
 key = "object.grass_tuft"
@@ -983,88 +1091,112 @@ y = 37
 rot = 3
 
 [[object]]
-key = "object.grass_tuft"
-x = 535
+key = "object.ad_screen"
+x = 520
 y = 38
 rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 538
+x = 528
 y = 38
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.bush"
-x = 541
+key = "object.grass_tuft"
+x = 534
 y = 38
-rot = 2
+rot = 3
 
 [[object]]
-key = "object.bush"
-x = 544
+key = "object.grass_tuft"
+x = 546
 y = 38
 rot = 3
 
 [[object]]
 key = "object.broadleaf"
-x = 546
+x = 551
 y = 38
-rot = 2
+rot = 3
 
 [[object]]
-key = "object.pine_small"
-x = 550
+key = "object.grass_tuft"
+x = 556
 y = 38
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 557
+y = 38
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 525
+y = 39
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.bush"
+x = 528
+y = 39
+rot = 0
+
+[[object]]
+key = "object.broadleaf"
+x = 543
+y = 39
+rot = 3
+
+[[object]]
+key = "object.broadleaf"
 x = 551
-y = 38
+y = 39
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 553
+y = 39
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 557
+y = 39
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 520
+y = 40
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 517
-y = 39
-rot = 3
+x = 530
+y = 40
+rot = 0
 
 [[object]]
 key = "object.grass_tuft"
 x = 531
-y = 39
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 540
-y = 39
-rot = 3
-
-[[object]]
-key = "object.broadleaf"
-x = 548
-y = 39
+y = 40
 rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 529
+x = 534
 y = 40
-rot = 1
+rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 537
+x = 543
 y = 40
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 541
-y = 40
-rot = 3
+rot = 2
 
 [[object]]
 key = "object.grass_tuft"
@@ -1073,64 +1205,58 @@ y = 40
 rot = 1
 
 [[object]]
-key = "object.grass_tuft"
-x = 551
+key = "object.pine_small"
+x = 547
 y = 40
-rot = 2
+rot = 3
 
 [[object]]
-key = "object.grass_tuft"
-x = 561
+key = "object.pine_small"
+x = 549
 y = 40
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 520
-y = 41
-rot = 0
-
-[[object]]
-key = "object.boulder"
-x = 522
-y = 41
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 537
-y = 41
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 538
-y = 41
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 539
-y = 41
-rot = 3
-
-[[object]]
-key = "object.broadleaf"
 x = 551
-y = 41
-rot = 2
+y = 40
+rot = 1
 
 [[object]]
 key = "object.grass_tuft"
 x = 552
+y = 40
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 518
 y = 41
 rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 525
+y = 41
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 544
+y = 41
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 556
+y = 41
+rot = 0
 
 [[object]]
 key = "object.grass_tuft"
 x = 558
 y = 41
-rot = 3
+rot = 1
 
 [[object]]
 key = "object.rail"
@@ -1428,339 +1554,411 @@ rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 512
-y = 49
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 520
+x = 513
 y = 49
 rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 538
-y = 49
-rot = 1
-
-[[object]]
-key = "object.boulder"
-x = 541
-y = 49
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 543
-y = 49
-rot = 3
-
-[[object]]
-key = "object.bush"
-x = 545
-y = 49
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 551
-y = 49
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 553
-y = 49
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 556
-y = 49
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 514
-y = 50
-rot = 2
-
-[[object]]
-key = "object.bush"
-x = 539
-y = 50
-rot = 0
-
-[[object]]
-key = "object.boulder"
-x = 541
-y = 50
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 543
-y = 50
-rot = 2
-
-[[object]]
-key = "object.bush"
-x = 545
-y = 50
-rot = 1
 
 [[object]]
 key = "object.grass_tuft"
 x = 515
-y = 51
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 519
-y = 51
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 528
-y = 51
-rot = 1
-
-[[object]]
-key = "object.bush"
-x = 535
-y = 51
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 552
-y = 51
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 557
-y = 51
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 512
-y = 52
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 540
-y = 52
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 543
-y = 52
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 558
-y = 52
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 513
-y = 53
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 517
-y = 53
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 519
-y = 53
+y = 49
 rot = 2
 
 [[object]]
 key = "object.bush"
 x = 531
-y = 53
+y = 49
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 543
+y = 49
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 545
+y = 49
+rot = 0
+
+[[object]]
+key = "object.broadleaf"
+x = 547
+y = 49
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 548
+y = 49
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 555
+y = 49
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 515
+y = 50
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 518
+y = 50
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 523
+y = 50
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 536
+y = 50
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 539
+y = 50
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 542
+y = 50
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
 x = 549
-y = 53
+y = 50
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 561
-y = 53
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 514
-y = 54
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 522
-y = 54
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 548
-y = 54
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 550
-y = 54
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 552
-y = 54
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 555
-y = 54
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 556
-y = 54
+x = 513
+y = 51
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 559
-y = 54
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 515
-y = 55
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 550
-y = 55
-rot = 2
-
-[[object]]
-key = "object.bush"
-x = 518
-y = 57
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 520
-y = 57
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 558
-y = 57
+x = 521
+y = 51
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 556
-y = 58
-rot = 1
-
-[[object]]
-key = "object.bush"
-x = 561
-y = 58
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 515
-y = 59
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 517
-y = 59
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 547
-y = 59
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 558
-y = 59
-rot = 1
-
-[[object]]
-key = "object.bush"
-x = 536
-y = 60
+x = 523
+y = 51
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
 x = 538
+y = 51
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 542
+y = 51
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 547
+y = 52
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 559
+y = 52
+rot = 0
+
+[[object]]
+key = "object.boulder"
+x = 560
+y = 52
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 546
+y = 53
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 549
+y = 53
+rot = 1
+
+[[object]]
+key = "object.bush"
+x = 553
+y = 53
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 555
+y = 53
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 557
+y = 53
+rot = 1
+
+[[object]]
+key = "object.bush"
+x = 516
+y = 54
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 518
+y = 54
+rot = 1
+
+[[object]]
+key = "object.boulder"
+x = 544
+y = 54
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 515
+y = 55
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 517
+y = 55
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 523
+y = 55
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 524
+y = 55
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 535
+y = 55
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 555
+y = 55
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 519
+y = 56
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 522
+y = 56
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 548
+y = 56
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 550
+y = 56
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 555
+y = 56
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 559
+y = 56
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 516
+y = 57
+rot = 0
+
+[[object]]
+key = "object.boulder"
+x = 518
+y = 57
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 537
+y = 57
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 548
+y = 57
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 514
+y = 58
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 545
+y = 58
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 554
+y = 58
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 520
+y = 59
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 522
+y = 59
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 548
+y = 59
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 559
+y = 59
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 519
 y = 60
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 548
+x = 523
 y = 60
 rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 557
+x = 553
 y = 60
+rot = 2
+
+[[object]]
+key = "object.pine_small"
+x = 560
+y = 60
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 517
+y = 61
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 527
+y = 61
 rot = 1
 
 [[object]]
-key = "object.bush"
-x = 556
+key = "object.grass_tuft"
+x = 529
 y = 61
 rot = 0
 
 [[object]]
 key = "object.grass_tuft"
+x = 535
+y = 61
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 555
+y = 61
+rot = 3
+
+[[object]]
+key = "object.pine_small"
 x = 559
 y = 61
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = 512
+y = 62
 rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 517
+x = 515
 y = 62
 rot = 1
+
+[[object]]
+key = "object.relay_mast"
+x = 534
+y = 62
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = 542
+y = 62
+rot = 3
 
 [[object]]
 key = "object.grass_tuft"
@@ -1770,42 +1968,30 @@ rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 559
+x = 557
 y = 62
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 561
-y = 62
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 517
-y = 63
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 525
-y = 63
-rot = 0
+x = 558
+y = 62
+rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 527
+x = 532
 y = 63
-rot = 3
+rot = 0
 
 [[object]]
 key = "object.grass_tuft"
 x = 545
 y = 63
-rot = 3
+rot = 0
 
 [[object]]
-key = "object.bush"
-x = 559
+key = "object.pine_small"
+x = 560
 y = 63
 rot = 2

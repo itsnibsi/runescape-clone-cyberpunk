@@ -2010,13 +2010,19 @@ rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 282
+x = 285
 y = -18
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 308
+x = 305
+y = -18
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 311
 y = -17
 rot = 3
 

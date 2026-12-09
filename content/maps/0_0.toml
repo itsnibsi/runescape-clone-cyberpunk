@@ -288,6 +288,18 @@ y = 12
 rot = 0
 
 [[object]]
+key = "object.solar_array"
+x = 49
+y = 12
+rot = 0
+
+[[object]]
+key = "object.drone"
+x = 58
+y = 12
+rot = 0
+
+[[object]]
 key = "object.rusty_drum"
 x = 53
 y = 13
@@ -1050,6 +1062,12 @@ y = 27
 rot = 0
 
 [[object]]
+key = "object.camera_pole"
+x = 26
+y = 27
+rot = 0
+
+[[object]]
 key = "object.awning"
 x = 22
 y = 28
@@ -1200,6 +1218,12 @@ y = 30
 rot = 3
 
 [[object]]
+key = "object.camera_pole"
+x = 59
+y = 30
+rot = 0
+
+[[object]]
 key = "object.dead_tree"
 x = 4
 y = 31
@@ -1330,6 +1354,12 @@ key = "object.shed_wall"
 x = 53
 y = 34
 rot = 3
+
+[[object]]
+key = "object.cable_cabinet"
+x = 63
+y = 34
+rot = 0
 
 [[object]]
 key = "object.grass_tuft"
@@ -1470,6 +1500,18 @@ y = 36
 rot = 1
 
 [[object]]
+key = "object.terminal"
+x = 27
+y = 36
+rot = 0
+
+[[object]]
+key = "object.vending_machine"
+x = 38
+y = 36
+rot = 0
+
+[[object]]
 key = "object.crate"
 x = 62
 y = 36
@@ -1496,6 +1538,12 @@ rot = 0
 [[object]]
 key = "object.yard_lamp"
 x = 41
+y = 37
+rot = 0
+
+[[object]]
+key = "object.ad_screen"
+x = 42
 y = 37
 rot = 0
 

@@ -1961,14 +1961,14 @@ y = -19
 rot = 2
 
 [[object]]
-key = "object.boulder"
-x = 330
+key = "object.bush"
+x = 365
 y = -18
-rot = 2
+rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 326
+x = 329
 y = -17
 rot = 3
 

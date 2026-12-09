@@ -1937,18 +1937,6 @@ y = -19
 rot = 0
 
 [[object]]
-key = "object.tyre_stack"
-x = 130
-y = -18
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 167
-y = -18
-rot = 1
-
-[[object]]
 key = "object.dead_tree"
 x = 137
 y = -16

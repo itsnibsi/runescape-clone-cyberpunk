@@ -5,1831 +5,1831 @@
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_object.gd" id="3_mhtxq"]
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_npc_spawn.gd" id="4_lch6e"]
 
-[node name="RailYard" type="Node3D" unique_id=1351727541]
+[node name="RailYard" type="Node3D" unique_id=1403618203]
 script = ExtResource("1_hhkta")
 area = "rail_yard"
 plane = -1
 
-[node name="Ground" type="Node3D" parent="." unique_id=1227464083]
+[node name="Ground" type="Node3D" parent="." unique_id=140906881]
 
-[node name="Concrete" type="Node3D" parent="Ground" unique_id=210312803]
+[node name="Concrete" type="Node3D" parent="Ground" unique_id=1550549398]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, -46)
 script = ExtResource("2_pl8xb")
 surface = "concrete"
 size = Vector2i(14, 12)
 
-[node name="Dirt" type="Node3D" parent="Ground" unique_id=196575552]
+[node name="Dirt" type="Node3D" parent="Ground" unique_id=624158064]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170, 0, -49)
 script = ExtResource("2_pl8xb")
 size = Vector2i(30, 4)
 
-[node name="Gravel" type="Node3D" parent="Ground" unique_id=554746659]
+[node name="Gravel" type="Node3D" parent="Ground" unique_id=1535790385]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, -39)
 script = ExtResource("2_pl8xb")
 surface = "gravel"
 size = Vector2i(20, 24)
 
-[node name="Dirt2" type="Node3D" parent="Ground" unique_id=366318061]
+[node name="Dirt2" type="Node3D" parent="Ground" unique_id=1682874856]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 214, 0, -50)
 script = ExtResource("2_pl8xb")
 size = Vector2i(18, 3)
 
-[node name="Gravel2" type="Node3D" parent="Ground" unique_id=1187042878]
+[node name="Gravel2" type="Node3D" parent="Ground" unique_id=896730200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 232, 0, -45)
 script = ExtResource("2_pl8xb")
 surface = "gravel"
 size = Vector2i(14, 14)
 
-[node name="Objects" type="Node3D" parent="." unique_id=639640759]
+[node name="Objects" type="Node3D" parent="." unique_id=1292265261]
 
-[node name="RockWall" type="Node3D" parent="Objects" unique_id=1492701652]
+[node name="RockWall" type="Node3D" parent="Objects" unique_id=1451222839]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall2" type="Node3D" parent="Objects" unique_id=1284764045]
+[node name="RockWall2" type="Node3D" parent="Objects" unique_id=929833240]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 150.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall3" type="Node3D" parent="Objects" unique_id=905554770]
+[node name="RockWall3" type="Node3D" parent="Objects" unique_id=2111181440]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -40.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall4" type="Node3D" parent="Objects" unique_id=667386126]
+[node name="RockWall4" type="Node3D" parent="Objects" unique_id=297179351]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -41.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall5" type="Node3D" parent="Objects" unique_id=1966367587]
+[node name="RockWall5" type="Node3D" parent="Objects" unique_id=1479006179]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -42.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall6" type="Node3D" parent="Objects" unique_id=884674369]
+[node name="RockWall6" type="Node3D" parent="Objects" unique_id=1516916631]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall7" type="Node3D" parent="Objects" unique_id=2117523018]
+[node name="RockWall7" type="Node3D" parent="Objects" unique_id=1452221801]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -44.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall8" type="Node3D" parent="Objects" unique_id=460230006]
+[node name="RockWall8" type="Node3D" parent="Objects" unique_id=1595401356]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall9" type="Node3D" parent="Objects" unique_id=2089799593]
+[node name="RockWall9" type="Node3D" parent="Objects" unique_id=1459433111]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall10" type="Node3D" parent="Objects" unique_id=1598316852]
+[node name="RockWall10" type="Node3D" parent="Objects" unique_id=233167340]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -47.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall11" type="Node3D" parent="Objects" unique_id=966615064]
+[node name="RockWall11" type="Node3D" parent="Objects" unique_id=1003434695]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -48.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall12" type="Node3D" parent="Objects" unique_id=518849509]
+[node name="RockWall12" type="Node3D" parent="Objects" unique_id=1978753469]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall13" type="Node3D" parent="Objects" unique_id=231098097]
+[node name="RockWall13" type="Node3D" parent="Objects" unique_id=827684275]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall14" type="Node3D" parent="Objects" unique_id=33007403]
+[node name="RockWall14" type="Node3D" parent="Objects" unique_id=424443493]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -51.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall15" type="Node3D" parent="Objects" unique_id=1399108156]
+[node name="RockWall15" type="Node3D" parent="Objects" unique_id=1142155863]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall16" type="Node3D" parent="Objects" unique_id=1147260511]
+[node name="RockWall16" type="Node3D" parent="Objects" unique_id=1213423078]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -53.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall17" type="Node3D" parent="Objects" unique_id=985136101]
+[node name="RockWall17" type="Node3D" parent="Objects" unique_id=511552201]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -54.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall18" type="Node3D" parent="Objects" unique_id=2023683046]
+[node name="RockWall18" type="Node3D" parent="Objects" unique_id=1408992385]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall19" type="Node3D" parent="Objects" unique_id=631793565]
+[node name="RockWall19" type="Node3D" parent="Objects" unique_id=721709988]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -56.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall20" type="Node3D" parent="Objects" unique_id=245974449]
+[node name="RockWall20" type="Node3D" parent="Objects" unique_id=1196223391]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall21" type="Node3D" parent="Objects" unique_id=234172758]
+[node name="RockWall21" type="Node3D" parent="Objects" unique_id=312199059]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall22" type="Node3D" parent="Objects" unique_id=1287919381]
+[node name="RockWall22" type="Node3D" parent="Objects" unique_id=1627469350]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -59.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall23" type="Node3D" parent="Objects" unique_id=39339313]
+[node name="RockWall23" type="Node3D" parent="Objects" unique_id=1242173399]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -60.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall24" type="Node3D" parent="Objects" unique_id=379737568]
+[node name="RockWall24" type="Node3D" parent="Objects" unique_id=1825660678]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -61.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall25" type="Node3D" parent="Objects" unique_id=1608182878]
+[node name="RockWall25" type="Node3D" parent="Objects" unique_id=41230475]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall26" type="Node3D" parent="Objects" unique_id=1695134380]
+[node name="RockWall26" type="Node3D" parent="Objects" unique_id=844414984]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 150.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall27" type="Node3D" parent="Objects" unique_id=76238022]
+[node name="RockWall27" type="Node3D" parent="Objects" unique_id=1996809203]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 151.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall28" type="Node3D" parent="Objects" unique_id=1546432438]
+[node name="RockWall28" type="Node3D" parent="Objects" unique_id=460638242]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 151.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall29" type="Node3D" parent="Objects" unique_id=1976241441]
+[node name="RockWall29" type="Node3D" parent="Objects" unique_id=34147558]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 152.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall30" type="Node3D" parent="Objects" unique_id=1468162225]
+[node name="RockWall30" type="Node3D" parent="Objects" unique_id=371974757]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall31" type="Node3D" parent="Objects" unique_id=683423139]
+[node name="RockWall31" type="Node3D" parent="Objects" unique_id=34345121]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 153.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall32" type="Node3D" parent="Objects" unique_id=720350739]
+[node name="RockWall32" type="Node3D" parent="Objects" unique_id=1403222241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall33" type="Node3D" parent="Objects" unique_id=1910417475]
+[node name="RockWall33" type="Node3D" parent="Objects" unique_id=943709321]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 154.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall34" type="Node3D" parent="Objects" unique_id=717841670]
+[node name="RockWall34" type="Node3D" parent="Objects" unique_id=1689757467]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall35" type="Node3D" parent="Objects" unique_id=564425180]
+[node name="RockWall35" type="Node3D" parent="Objects" unique_id=1722560245]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 155.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall36" type="Node3D" parent="Objects" unique_id=29247012]
+[node name="RockWall36" type="Node3D" parent="Objects" unique_id=1144727008]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall37" type="Node3D" parent="Objects" unique_id=139428786]
+[node name="RockWall37" type="Node3D" parent="Objects" unique_id=2079153814]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 156.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall38" type="Node3D" parent="Objects" unique_id=1945744496]
+[node name="RockWall38" type="Node3D" parent="Objects" unique_id=79841820]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall39" type="Node3D" parent="Objects" unique_id=921504106]
+[node name="RockWall39" type="Node3D" parent="Objects" unique_id=483479640]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 157.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall40" type="Node3D" parent="Objects" unique_id=1662701953]
+[node name="RockWall40" type="Node3D" parent="Objects" unique_id=1771045669]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall41" type="Node3D" parent="Objects" unique_id=298687774]
+[node name="RockWall41" type="Node3D" parent="Objects" unique_id=722995034]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 158.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall42" type="Node3D" parent="Objects" unique_id=1458874600]
+[node name="RockWall42" type="Node3D" parent="Objects" unique_id=1195235219]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall43" type="Node3D" parent="Objects" unique_id=1781429109]
+[node name="RockWall43" type="Node3D" parent="Objects" unique_id=1475724349]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 159.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall44" type="Node3D" parent="Objects" unique_id=657428249]
+[node name="RockWall44" type="Node3D" parent="Objects" unique_id=35242035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall45" type="Node3D" parent="Objects" unique_id=139434381]
+[node name="RockWall45" type="Node3D" parent="Objects" unique_id=1568605338]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 160.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall46" type="Node3D" parent="Objects" unique_id=445042079]
+[node name="RockWall46" type="Node3D" parent="Objects" unique_id=1696994904]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall47" type="Node3D" parent="Objects" unique_id=1068434852]
+[node name="RockWall47" type="Node3D" parent="Objects" unique_id=747090712]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 161.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall48" type="Node3D" parent="Objects" unique_id=1694453006]
+[node name="RockWall48" type="Node3D" parent="Objects" unique_id=76749506]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall49" type="Node3D" parent="Objects" unique_id=707434608]
+[node name="RockWall49" type="Node3D" parent="Objects" unique_id=1603893909]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 162.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall50" type="Node3D" parent="Objects" unique_id=1421645269]
+[node name="RockWall50" type="Node3D" parent="Objects" unique_id=1888136665]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall51" type="Node3D" parent="Objects" unique_id=543046294]
+[node name="RockWall51" type="Node3D" parent="Objects" unique_id=365456071]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 163.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall52" type="Node3D" parent="Objects" unique_id=1071898930]
+[node name="RockWall52" type="Node3D" parent="Objects" unique_id=1188693323]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall53" type="Node3D" parent="Objects" unique_id=1390534137]
+[node name="RockWall53" type="Node3D" parent="Objects" unique_id=856844184]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 164.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall54" type="Node3D" parent="Objects" unique_id=1522608904]
+[node name="RockWall54" type="Node3D" parent="Objects" unique_id=125686620]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall55" type="Node3D" parent="Objects" unique_id=550439177]
+[node name="RockWall55" type="Node3D" parent="Objects" unique_id=253454306]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 165.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall56" type="Node3D" parent="Objects" unique_id=1034472582]
+[node name="RockWall56" type="Node3D" parent="Objects" unique_id=92543652]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall57" type="Node3D" parent="Objects" unique_id=1113665541]
+[node name="RockWall57" type="Node3D" parent="Objects" unique_id=175958945]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 166.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall58" type="Node3D" parent="Objects" unique_id=1065672644]
+[node name="RockWall58" type="Node3D" parent="Objects" unique_id=612533036]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 166.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall59" type="Node3D" parent="Objects" unique_id=1225197409]
+[node name="RockWall59" type="Node3D" parent="Objects" unique_id=1806333875]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 167.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall60" type="Node3D" parent="Objects" unique_id=1188489059]
+[node name="RockWall60" type="Node3D" parent="Objects" unique_id=580822639]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall61" type="Node3D" parent="Objects" unique_id=1568571136]
+[node name="RockWall61" type="Node3D" parent="Objects" unique_id=733550542]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 168.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall62" type="Node3D" parent="Objects" unique_id=2128561715]
+[node name="RockWall62" type="Node3D" parent="Objects" unique_id=1464049321]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall63" type="Node3D" parent="Objects" unique_id=543588884]
+[node name="RockWall63" type="Node3D" parent="Objects" unique_id=595512685]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 169.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall64" type="Node3D" parent="Objects" unique_id=433476186]
+[node name="RockWall64" type="Node3D" parent="Objects" unique_id=48255993]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -39.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall65" type="Node3D" parent="Objects" unique_id=699507153]
+[node name="RockWall65" type="Node3D" parent="Objects" unique_id=787919561]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -40.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall66" type="Node3D" parent="Objects" unique_id=1134305256]
+[node name="RockWall66" type="Node3D" parent="Objects" unique_id=661513945]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -41.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall67" type="Node3D" parent="Objects" unique_id=876369164]
+[node name="RockWall67" type="Node3D" parent="Objects" unique_id=333633969]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -42.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall68" type="Node3D" parent="Objects" unique_id=1827345479]
+[node name="RockWall68" type="Node3D" parent="Objects" unique_id=1160378126]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall69" type="Node3D" parent="Objects" unique_id=293184065]
+[node name="RockWall69" type="Node3D" parent="Objects" unique_id=311810045]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -44.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall70" type="Node3D" parent="Objects" unique_id=1898405555]
+[node name="RockWall70" type="Node3D" parent="Objects" unique_id=336407860]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall71" type="Node3D" parent="Objects" unique_id=1967436333]
+[node name="RockWall71" type="Node3D" parent="Objects" unique_id=1606595926]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall72" type="Node3D" parent="Objects" unique_id=1995405742]
+[node name="RockWall72" type="Node3D" parent="Objects" unique_id=1361041303]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -47.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall73" type="Node3D" parent="Objects" unique_id=1188612554]
+[node name="RockWall73" type="Node3D" parent="Objects" unique_id=1235979304]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -48.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall74" type="Node3D" parent="Objects" unique_id=657009364]
+[node name="RockWall74" type="Node3D" parent="Objects" unique_id=1103907240]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -53.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall75" type="Node3D" parent="Objects" unique_id=2106576047]
+[node name="RockWall75" type="Node3D" parent="Objects" unique_id=775708808]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -54.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall76" type="Node3D" parent="Objects" unique_id=1474774669]
+[node name="RockWall76" type="Node3D" parent="Objects" unique_id=1546876690]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall77" type="Node3D" parent="Objects" unique_id=1398999137]
+[node name="RockWall77" type="Node3D" parent="Objects" unique_id=530165703]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -56.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall78" type="Node3D" parent="Objects" unique_id=1061591367]
+[node name="RockWall78" type="Node3D" parent="Objects" unique_id=234211363]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall79" type="Node3D" parent="Objects" unique_id=1069042033]
+[node name="RockWall79" type="Node3D" parent="Objects" unique_id=72796934]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall80" type="Node3D" parent="Objects" unique_id=1184750248]
+[node name="RockWall80" type="Node3D" parent="Objects" unique_id=1889948364]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -59.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall81" type="Node3D" parent="Objects" unique_id=82061048]
+[node name="RockWall81" type="Node3D" parent="Objects" unique_id=1806918991]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -60.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall82" type="Node3D" parent="Objects" unique_id=1538716918]
+[node name="RockWall82" type="Node3D" parent="Objects" unique_id=794345342]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -61.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall83" type="Node3D" parent="Objects" unique_id=2024676422]
+[node name="RockWall83" type="Node3D" parent="Objects" unique_id=976266527]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 169.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall84" type="Node3D" parent="Objects" unique_id=257940843]
+[node name="RockWall84" type="Node3D" parent="Objects" unique_id=301792066]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 169.5, 0, -62.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall85" type="Node3D" parent="Objects" unique_id=1566473224]
+[node name="RockWall85" type="Node3D" parent="Objects" unique_id=1722869759]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 170.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall86" type="Node3D" parent="Objects" unique_id=991184852]
+[node name="RockWall86" type="Node3D" parent="Objects" unique_id=470047664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall87" type="Node3D" parent="Objects" unique_id=251902945]
+[node name="RockWall87" type="Node3D" parent="Objects" unique_id=871705216]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 171.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall88" type="Node3D" parent="Objects" unique_id=968049555]
+[node name="RockWall88" type="Node3D" parent="Objects" unique_id=1767512707]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 171.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall89" type="Node3D" parent="Objects" unique_id=229686015]
+[node name="RockWall89" type="Node3D" parent="Objects" unique_id=716450653]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 172.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall90" type="Node3D" parent="Objects" unique_id=646291092]
+[node name="RockWall90" type="Node3D" parent="Objects" unique_id=1062213453]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 172.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall91" type="Node3D" parent="Objects" unique_id=2025848128]
+[node name="RockWall91" type="Node3D" parent="Objects" unique_id=1272923337]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 173.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall92" type="Node3D" parent="Objects" unique_id=692767471]
+[node name="RockWall92" type="Node3D" parent="Objects" unique_id=1193483360]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 173.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall93" type="Node3D" parent="Objects" unique_id=1114916888]
+[node name="RockWall93" type="Node3D" parent="Objects" unique_id=1204686950]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 174.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall94" type="Node3D" parent="Objects" unique_id=528173864]
+[node name="RockWall94" type="Node3D" parent="Objects" unique_id=1620833902]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 174.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall95" type="Node3D" parent="Objects" unique_id=1679068790]
+[node name="RockWall95" type="Node3D" parent="Objects" unique_id=1823937805]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 175.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall96" type="Node3D" parent="Objects" unique_id=2070329707]
+[node name="RockWall96" type="Node3D" parent="Objects" unique_id=1012680194]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 175.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall97" type="Node3D" parent="Objects" unique_id=109021816]
+[node name="RockWall97" type="Node3D" parent="Objects" unique_id=1896232644]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 176.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall98" type="Node3D" parent="Objects" unique_id=133112883]
+[node name="RockWall98" type="Node3D" parent="Objects" unique_id=1612809520]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall99" type="Node3D" parent="Objects" unique_id=76036569]
+[node name="RockWall99" type="Node3D" parent="Objects" unique_id=762556073]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 177.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall100" type="Node3D" parent="Objects" unique_id=72085482]
+[node name="RockWall100" type="Node3D" parent="Objects" unique_id=825308959]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 177.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall101" type="Node3D" parent="Objects" unique_id=1688681071]
+[node name="RockWall101" type="Node3D" parent="Objects" unique_id=1662142238]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 178.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall102" type="Node3D" parent="Objects" unique_id=862018731]
+[node name="RockWall102" type="Node3D" parent="Objects" unique_id=2006805506]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 178.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall103" type="Node3D" parent="Objects" unique_id=1904421614]
+[node name="RockWall103" type="Node3D" parent="Objects" unique_id=315427401]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 179.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall104" type="Node3D" parent="Objects" unique_id=2027409777]
+[node name="RockWall104" type="Node3D" parent="Objects" unique_id=841544107]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 179.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall105" type="Node3D" parent="Objects" unique_id=737924920]
+[node name="RockWall105" type="Node3D" parent="Objects" unique_id=1690255034]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 180.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall106" type="Node3D" parent="Objects" unique_id=243401018]
+[node name="RockWall106" type="Node3D" parent="Objects" unique_id=1563964182]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall107" type="Node3D" parent="Objects" unique_id=213243084]
+[node name="RockWall107" type="Node3D" parent="Objects" unique_id=1164547679]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 181.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall108" type="Node3D" parent="Objects" unique_id=1143322677]
+[node name="RockWall108" type="Node3D" parent="Objects" unique_id=1954030595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 181.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall109" type="Node3D" parent="Objects" unique_id=72720957]
+[node name="RockWall109" type="Node3D" parent="Objects" unique_id=2120406397]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 182.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall110" type="Node3D" parent="Objects" unique_id=1690503118]
+[node name="RockWall110" type="Node3D" parent="Objects" unique_id=1671644550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 182.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall111" type="Node3D" parent="Objects" unique_id=1635827601]
+[node name="RockWall111" type="Node3D" parent="Objects" unique_id=1943005146]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 183.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall112" type="Node3D" parent="Objects" unique_id=1572240306]
+[node name="RockWall112" type="Node3D" parent="Objects" unique_id=1709808334]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall113" type="Node3D" parent="Objects" unique_id=1370651668]
+[node name="RockWall113" type="Node3D" parent="Objects" unique_id=1510742227]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 184.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall114" type="Node3D" parent="Objects" unique_id=1028379479]
+[node name="RockWall114" type="Node3D" parent="Objects" unique_id=2086176718]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 184.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall115" type="Node3D" parent="Objects" unique_id=741958740]
+[node name="RockWall115" type="Node3D" parent="Objects" unique_id=2029067743]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 185.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall116" type="Node3D" parent="Objects" unique_id=1631396740]
+[node name="RockWall116" type="Node3D" parent="Objects" unique_id=1022848941]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 185.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall117" type="Node3D" parent="Objects" unique_id=2044388062]
+[node name="RockWall117" type="Node3D" parent="Objects" unique_id=1883259531]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 186.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall118" type="Node3D" parent="Objects" unique_id=100833398]
+[node name="RockWall118" type="Node3D" parent="Objects" unique_id=484139695]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 186.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall119" type="Node3D" parent="Objects" unique_id=698265890]
+[node name="RockWall119" type="Node3D" parent="Objects" unique_id=247131895]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 187.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall120" type="Node3D" parent="Objects" unique_id=1415431498]
+[node name="RockWall120" type="Node3D" parent="Objects" unique_id=588411230]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 187.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall121" type="Node3D" parent="Objects" unique_id=1351351705]
+[node name="RockWall121" type="Node3D" parent="Objects" unique_id=147481479]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 188.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall122" type="Node3D" parent="Objects" unique_id=1910068960]
+[node name="RockWall122" type="Node3D" parent="Objects" unique_id=2082865220]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 188.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall123" type="Node3D" parent="Objects" unique_id=1849744954]
+[node name="RockWall123" type="Node3D" parent="Objects" unique_id=328383924]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 189.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall124" type="Node3D" parent="Objects" unique_id=911023952]
+[node name="RockWall124" type="Node3D" parent="Objects" unique_id=1299881141]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 189.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall125" type="Node3D" parent="Objects" unique_id=1025793745]
+[node name="RockWall125" type="Node3D" parent="Objects" unique_id=2081619819]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 190.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall126" type="Node3D" parent="Objects" unique_id=2117311008]
+[node name="RockWall126" type="Node3D" parent="Objects" unique_id=2131158224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall127" type="Node3D" parent="Objects" unique_id=149279205]
+[node name="RockWall127" type="Node3D" parent="Objects" unique_id=1728713278]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 191.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall128" type="Node3D" parent="Objects" unique_id=1461018937]
+[node name="RockWall128" type="Node3D" parent="Objects" unique_id=975015173]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 191.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall129" type="Node3D" parent="Objects" unique_id=1543993039]
+[node name="RockWall129" type="Node3D" parent="Objects" unique_id=1124332867]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 192.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall130" type="Node3D" parent="Objects" unique_id=2093183512]
+[node name="RockWall130" type="Node3D" parent="Objects" unique_id=650989266]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 192.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall131" type="Node3D" parent="Objects" unique_id=1892639991]
+[node name="RockWall131" type="Node3D" parent="Objects" unique_id=735191522]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 193.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall132" type="Node3D" parent="Objects" unique_id=463114230]
+[node name="RockWall132" type="Node3D" parent="Objects" unique_id=262617651]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 193.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall133" type="Node3D" parent="Objects" unique_id=739164344]
+[node name="RockWall133" type="Node3D" parent="Objects" unique_id=538386633]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 194.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall134" type="Node3D" parent="Objects" unique_id=1805881577]
+[node name="RockWall134" type="Node3D" parent="Objects" unique_id=1725796653]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 194.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall135" type="Node3D" parent="Objects" unique_id=1013428774]
+[node name="RockWall135" type="Node3D" parent="Objects" unique_id=1449890074]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 195.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall136" type="Node3D" parent="Objects" unique_id=1431882235]
+[node name="RockWall136" type="Node3D" parent="Objects" unique_id=404686858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 195.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall137" type="Node3D" parent="Objects" unique_id=864959093]
+[node name="RockWall137" type="Node3D" parent="Objects" unique_id=838088243]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 196.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall138" type="Node3D" parent="Objects" unique_id=1932091003]
+[node name="RockWall138" type="Node3D" parent="Objects" unique_id=1226010512]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 196.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall139" type="Node3D" parent="Objects" unique_id=871192931]
+[node name="RockWall139" type="Node3D" parent="Objects" unique_id=484216878]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 197.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall140" type="Node3D" parent="Objects" unique_id=1831138389]
+[node name="RockWall140" type="Node3D" parent="Objects" unique_id=458065993]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 197.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall141" type="Node3D" parent="Objects" unique_id=2074868697]
+[node name="RockWall141" type="Node3D" parent="Objects" unique_id=1352884871]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 198.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall142" type="Node3D" parent="Objects" unique_id=1704433875]
+[node name="RockWall142" type="Node3D" parent="Objects" unique_id=1121419907]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 198.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall143" type="Node3D" parent="Objects" unique_id=1877164563]
+[node name="RockWall143" type="Node3D" parent="Objects" unique_id=441748519]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 199.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall144" type="Node3D" parent="Objects" unique_id=1458056948]
+[node name="RockWall144" type="Node3D" parent="Objects" unique_id=1634335688]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 199.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall145" type="Node3D" parent="Objects" unique_id=1299319529]
+[node name="RockWall145" type="Node3D" parent="Objects" unique_id=1432527861]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 200.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall146" type="Node3D" parent="Objects" unique_id=1224677357]
+[node name="RockWall146" type="Node3D" parent="Objects" unique_id=1472019445]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 200.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall147" type="Node3D" parent="Objects" unique_id=1386057392]
+[node name="RockWall147" type="Node3D" parent="Objects" unique_id=862378672]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 200.5, 0, -47.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall148" type="Node3D" parent="Objects" unique_id=648824510]
+[node name="RockWall148" type="Node3D" parent="Objects" unique_id=1404251943]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 200.5, 0, -48.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall149" type="Node3D" parent="Objects" unique_id=1351693715]
+[node name="RockWall149" type="Node3D" parent="Objects" unique_id=362509559]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 200.5, 0, -53.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall150" type="Node3D" parent="Objects" unique_id=203026572]
+[node name="RockWall150" type="Node3D" parent="Objects" unique_id=880975601]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 200.5, 0, -54.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall151" type="Node3D" parent="Objects" unique_id=830737932]
+[node name="RockWall151" type="Node3D" parent="Objects" unique_id=2035958528]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 200.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall152" type="Node3D" parent="Objects" unique_id=769108198]
+[node name="RockWall152" type="Node3D" parent="Objects" unique_id=388397394]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 200.5, 0, -56.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall153" type="Node3D" parent="Objects" unique_id=1717773433]
+[node name="RockWall153" type="Node3D" parent="Objects" unique_id=57754291]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall154" type="Node3D" parent="Objects" unique_id=1507779501]
+[node name="RockWall154" type="Node3D" parent="Objects" unique_id=2140899459]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 200.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall155" type="Node3D" parent="Objects" unique_id=81996842]
+[node name="RockWall155" type="Node3D" parent="Objects" unique_id=1497697831]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 201.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall156" type="Node3D" parent="Objects" unique_id=1065284683]
+[node name="RockWall156" type="Node3D" parent="Objects" unique_id=1364269082]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 201.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall157" type="Node3D" parent="Objects" unique_id=220464126]
+[node name="RockWall157" type="Node3D" parent="Objects" unique_id=2036005405]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 202.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall158" type="Node3D" parent="Objects" unique_id=413483649]
+[node name="RockWall158" type="Node3D" parent="Objects" unique_id=843427712]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 202.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall159" type="Node3D" parent="Objects" unique_id=809131914]
+[node name="RockWall159" type="Node3D" parent="Objects" unique_id=126403696]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 203.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall160" type="Node3D" parent="Objects" unique_id=647278646]
+[node name="RockWall160" type="Node3D" parent="Objects" unique_id=913157443]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 203.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall161" type="Node3D" parent="Objects" unique_id=736918877]
+[node name="RockWall161" type="Node3D" parent="Objects" unique_id=555791048]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 204.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall162" type="Node3D" parent="Objects" unique_id=1053126695]
+[node name="RockWall162" type="Node3D" parent="Objects" unique_id=1212783706]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 204.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall163" type="Node3D" parent="Objects" unique_id=2080065844]
+[node name="RockWall163" type="Node3D" parent="Objects" unique_id=748318690]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 205.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall164" type="Node3D" parent="Objects" unique_id=1830519796]
+[node name="RockWall164" type="Node3D" parent="Objects" unique_id=1648326937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 205.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall165" type="Node3D" parent="Objects" unique_id=1841664417]
+[node name="RockWall165" type="Node3D" parent="Objects" unique_id=1545812168]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 206.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall166" type="Node3D" parent="Objects" unique_id=404985346]
+[node name="RockWall166" type="Node3D" parent="Objects" unique_id=275453209]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 206.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall167" type="Node3D" parent="Objects" unique_id=528100192]
+[node name="RockWall167" type="Node3D" parent="Objects" unique_id=2016751403]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 207.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall168" type="Node3D" parent="Objects" unique_id=840447956]
+[node name="RockWall168" type="Node3D" parent="Objects" unique_id=1148032298]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 207.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall169" type="Node3D" parent="Objects" unique_id=1573083151]
+[node name="RockWall169" type="Node3D" parent="Objects" unique_id=1129494368]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 208.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall170" type="Node3D" parent="Objects" unique_id=1777713360]
+[node name="RockWall170" type="Node3D" parent="Objects" unique_id=276778115]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 208.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall171" type="Node3D" parent="Objects" unique_id=45320070]
+[node name="RockWall171" type="Node3D" parent="Objects" unique_id=1894013024]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 209.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall172" type="Node3D" parent="Objects" unique_id=1187930001]
+[node name="RockWall172" type="Node3D" parent="Objects" unique_id=1341540748]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 209.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall173" type="Node3D" parent="Objects" unique_id=127217849]
+[node name="RockWall173" type="Node3D" parent="Objects" unique_id=550422292]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 210.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall174" type="Node3D" parent="Objects" unique_id=3225179]
+[node name="RockWall174" type="Node3D" parent="Objects" unique_id=211815990]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 210.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall175" type="Node3D" parent="Objects" unique_id=1429316827]
+[node name="RockWall175" type="Node3D" parent="Objects" unique_id=6383235]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 211.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall176" type="Node3D" parent="Objects" unique_id=552137206]
+[node name="RockWall176" type="Node3D" parent="Objects" unique_id=208266505]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 211.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall177" type="Node3D" parent="Objects" unique_id=2046134942]
+[node name="RockWall177" type="Node3D" parent="Objects" unique_id=126553830]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 212.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall178" type="Node3D" parent="Objects" unique_id=2107219341]
+[node name="RockWall178" type="Node3D" parent="Objects" unique_id=909921617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 212.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall179" type="Node3D" parent="Objects" unique_id=23333359]
+[node name="RockWall179" type="Node3D" parent="Objects" unique_id=1935054476]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 213.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall180" type="Node3D" parent="Objects" unique_id=302183117]
+[node name="RockWall180" type="Node3D" parent="Objects" unique_id=1838138531]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 213.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall181" type="Node3D" parent="Objects" unique_id=1825824574]
+[node name="RockWall181" type="Node3D" parent="Objects" unique_id=1722088799]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 213.5, 0, -47.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall182" type="Node3D" parent="Objects" unique_id=347460500]
+[node name="RockWall182" type="Node3D" parent="Objects" unique_id=1445120737]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 213.5, 0, -48.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall183" type="Node3D" parent="Objects" unique_id=388508148]
+[node name="RockWall183" type="Node3D" parent="Objects" unique_id=360190666]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 213.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall184" type="Node3D" parent="Objects" unique_id=498209665]
+[node name="RockWall184" type="Node3D" parent="Objects" unique_id=1806613995]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 213.5, 0, -53.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall185" type="Node3D" parent="Objects" unique_id=1887020317]
+[node name="RockWall185" type="Node3D" parent="Objects" unique_id=2110735830]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 213.5, 0, -54.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall186" type="Node3D" parent="Objects" unique_id=1901391300]
+[node name="RockWall186" type="Node3D" parent="Objects" unique_id=1236310102]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 213.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall187" type="Node3D" parent="Objects" unique_id=1856696335]
+[node name="RockWall187" type="Node3D" parent="Objects" unique_id=1342969012]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 213.5, 0, -56.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall188" type="Node3D" parent="Objects" unique_id=1524971941]
+[node name="RockWall188" type="Node3D" parent="Objects" unique_id=1359078133]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 213.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall189" type="Node3D" parent="Objects" unique_id=291397718]
+[node name="RockWall189" type="Node3D" parent="Objects" unique_id=1447644318]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 213.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall190" type="Node3D" parent="Objects" unique_id=2037027139]
+[node name="RockWall190" type="Node3D" parent="Objects" unique_id=92615361]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 214.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall191" type="Node3D" parent="Objects" unique_id=1569506723]
+[node name="RockWall191" type="Node3D" parent="Objects" unique_id=475571687]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 214.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall192" type="Node3D" parent="Objects" unique_id=862912927]
+[node name="RockWall192" type="Node3D" parent="Objects" unique_id=4455282]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 215.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall193" type="Node3D" parent="Objects" unique_id=915420353]
+[node name="RockWall193" type="Node3D" parent="Objects" unique_id=2014263173]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 215.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall194" type="Node3D" parent="Objects" unique_id=1606600757]
+[node name="RockWall194" type="Node3D" parent="Objects" unique_id=1346128660]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 216.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall195" type="Node3D" parent="Objects" unique_id=1186520852]
+[node name="RockWall195" type="Node3D" parent="Objects" unique_id=1971672548]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall196" type="Node3D" parent="Objects" unique_id=2036143824]
+[node name="RockWall196" type="Node3D" parent="Objects" unique_id=471767537]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 217.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall197" type="Node3D" parent="Objects" unique_id=734906365]
+[node name="RockWall197" type="Node3D" parent="Objects" unique_id=487555577]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 217.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall198" type="Node3D" parent="Objects" unique_id=521013202]
+[node name="RockWall198" type="Node3D" parent="Objects" unique_id=1468924479]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 218.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall199" type="Node3D" parent="Objects" unique_id=1674160438]
+[node name="RockWall199" type="Node3D" parent="Objects" unique_id=653040733]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 218.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall200" type="Node3D" parent="Objects" unique_id=1417113072]
+[node name="RockWall200" type="Node3D" parent="Objects" unique_id=1128146755]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 219.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall201" type="Node3D" parent="Objects" unique_id=1276727411]
+[node name="RockWall201" type="Node3D" parent="Objects" unique_id=549425153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 219.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall202" type="Node3D" parent="Objects" unique_id=837201016]
+[node name="RockWall202" type="Node3D" parent="Objects" unique_id=1929306778]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 220.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall203" type="Node3D" parent="Objects" unique_id=84265088]
+[node name="RockWall203" type="Node3D" parent="Objects" unique_id=1728114053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 220.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall204" type="Node3D" parent="Objects" unique_id=470121810]
+[node name="RockWall204" type="Node3D" parent="Objects" unique_id=1458066363]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 221.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall205" type="Node3D" parent="Objects" unique_id=897987404]
+[node name="RockWall205" type="Node3D" parent="Objects" unique_id=62219872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 221.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall206" type="Node3D" parent="Objects" unique_id=961787472]
+[node name="RockWall206" type="Node3D" parent="Objects" unique_id=95347316]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 222.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall207" type="Node3D" parent="Objects" unique_id=2087510375]
+[node name="RockWall207" type="Node3D" parent="Objects" unique_id=642242359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 222.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall208" type="Node3D" parent="Objects" unique_id=1105919512]
+[node name="RockWall208" type="Node3D" parent="Objects" unique_id=991324043]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 223.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall209" type="Node3D" parent="Objects" unique_id=1082847318]
+[node name="RockWall209" type="Node3D" parent="Objects" unique_id=427008836]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 223.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall210" type="Node3D" parent="Objects" unique_id=1333452145]
+[node name="RockWall210" type="Node3D" parent="Objects" unique_id=797941029]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 224.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall211" type="Node3D" parent="Objects" unique_id=1785031741]
+[node name="RockWall211" type="Node3D" parent="Objects" unique_id=2061143430]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 224.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall212" type="Node3D" parent="Objects" unique_id=1112370208]
+[node name="RockWall212" type="Node3D" parent="Objects" unique_id=706619773]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 225.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall213" type="Node3D" parent="Objects" unique_id=796556222]
+[node name="RockWall213" type="Node3D" parent="Objects" unique_id=1804704165]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 225.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall214" type="Node3D" parent="Objects" unique_id=1856062958]
+[node name="RockWall214" type="Node3D" parent="Objects" unique_id=2075848696]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 226.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall215" type="Node3D" parent="Objects" unique_id=2051518233]
+[node name="RockWall215" type="Node3D" parent="Objects" unique_id=1226587690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 226.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall216" type="Node3D" parent="Objects" unique_id=2022619908]
+[node name="RockWall216" type="Node3D" parent="Objects" unique_id=152480612]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 227.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall217" type="Node3D" parent="Objects" unique_id=834625042]
+[node name="RockWall217" type="Node3D" parent="Objects" unique_id=2019665314]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 227.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall218" type="Node3D" parent="Objects" unique_id=1869286366]
+[node name="RockWall218" type="Node3D" parent="Objects" unique_id=1262171902]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 228.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall219" type="Node3D" parent="Objects" unique_id=319803489]
+[node name="RockWall219" type="Node3D" parent="Objects" unique_id=1194225900]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 228.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall220" type="Node3D" parent="Objects" unique_id=1485607717]
+[node name="RockWall220" type="Node3D" parent="Objects" unique_id=1088466264]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 229.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall221" type="Node3D" parent="Objects" unique_id=886542317]
+[node name="RockWall221" type="Node3D" parent="Objects" unique_id=1394935549]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 229.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall222" type="Node3D" parent="Objects" unique_id=862162835]
+[node name="RockWall222" type="Node3D" parent="Objects" unique_id=1310516581]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 230.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall223" type="Node3D" parent="Objects" unique_id=301955593]
+[node name="RockWall223" type="Node3D" parent="Objects" unique_id=1007304573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 230.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall224" type="Node3D" parent="Objects" unique_id=456205190]
+[node name="RockWall224" type="Node3D" parent="Objects" unique_id=1615284058]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 231.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall225" type="Node3D" parent="Objects" unique_id=951876414]
+[node name="RockWall225" type="Node3D" parent="Objects" unique_id=14479924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 231.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall226" type="Node3D" parent="Objects" unique_id=330631138]
+[node name="RockWall226" type="Node3D" parent="Objects" unique_id=234514393]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 232.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall227" type="Node3D" parent="Objects" unique_id=874491210]
+[node name="RockWall227" type="Node3D" parent="Objects" unique_id=124881682]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 232.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall228" type="Node3D" parent="Objects" unique_id=2142265270]
+[node name="RockWall228" type="Node3D" parent="Objects" unique_id=1449277445]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 232.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall229" type="Node3D" parent="Objects" unique_id=974647983]
+[node name="RockWall229" type="Node3D" parent="Objects" unique_id=1580603358]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 232.5, 0, -47.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall230" type="Node3D" parent="Objects" unique_id=1129445524]
+[node name="RockWall230" type="Node3D" parent="Objects" unique_id=1124564922]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 232.5, 0, -48.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall231" type="Node3D" parent="Objects" unique_id=544082703]
+[node name="RockWall231" type="Node3D" parent="Objects" unique_id=1278448527]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 232.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall232" type="Node3D" parent="Objects" unique_id=2090551255]
+[node name="RockWall232" type="Node3D" parent="Objects" unique_id=341213932]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 232.5, 0, -53.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall233" type="Node3D" parent="Objects" unique_id=206209799]
+[node name="RockWall233" type="Node3D" parent="Objects" unique_id=646479615]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 232.5, 0, -54.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall234" type="Node3D" parent="Objects" unique_id=784684997]
+[node name="RockWall234" type="Node3D" parent="Objects" unique_id=1158433555]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 232.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall235" type="Node3D" parent="Objects" unique_id=1975633128]
+[node name="RockWall235" type="Node3D" parent="Objects" unique_id=517376222]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 232.5, 0, -56.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall236" type="Node3D" parent="Objects" unique_id=1432157441]
+[node name="RockWall236" type="Node3D" parent="Objects" unique_id=1804909003]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 232.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall237" type="Node3D" parent="Objects" unique_id=1477156940]
+[node name="RockWall237" type="Node3D" parent="Objects" unique_id=450960566]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 232.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall238" type="Node3D" parent="Objects" unique_id=1051820218]
+[node name="RockWall238" type="Node3D" parent="Objects" unique_id=626335944]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 232.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall239" type="Node3D" parent="Objects" unique_id=1329326822]
+[node name="RockWall239" type="Node3D" parent="Objects" unique_id=1822573487]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 233.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall240" type="Node3D" parent="Objects" unique_id=379288799]
+[node name="RockWall240" type="Node3D" parent="Objects" unique_id=1651152093]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall241" type="Node3D" parent="Objects" unique_id=1208778808]
+[node name="RockWall241" type="Node3D" parent="Objects" unique_id=1950743594]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 234.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall242" type="Node3D" parent="Objects" unique_id=682236425]
+[node name="RockWall242" type="Node3D" parent="Objects" unique_id=1526006739]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 234.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall243" type="Node3D" parent="Objects" unique_id=879703560]
+[node name="RockWall243" type="Node3D" parent="Objects" unique_id=1409502858]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 235.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall244" type="Node3D" parent="Objects" unique_id=1339014282]
+[node name="RockWall244" type="Node3D" parent="Objects" unique_id=1685983097]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 235.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall245" type="Node3D" parent="Objects" unique_id=1481647647]
+[node name="RockWall245" type="Node3D" parent="Objects" unique_id=757426729]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 236.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall246" type="Node3D" parent="Objects" unique_id=142005553]
+[node name="RockWall246" type="Node3D" parent="Objects" unique_id=878035133]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 236.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall247" type="Node3D" parent="Objects" unique_id=619600772]
+[node name="RockWall247" type="Node3D" parent="Objects" unique_id=54818065]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 237.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall248" type="Node3D" parent="Objects" unique_id=512891951]
+[node name="RockWall248" type="Node3D" parent="Objects" unique_id=842362156]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 237.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall249" type="Node3D" parent="Objects" unique_id=720447287]
+[node name="RockWall249" type="Node3D" parent="Objects" unique_id=798423712]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 238.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall250" type="Node3D" parent="Objects" unique_id=1710942699]
+[node name="RockWall250" type="Node3D" parent="Objects" unique_id=858374315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall251" type="Node3D" parent="Objects" unique_id=1842601956]
+[node name="RockWall251" type="Node3D" parent="Objects" unique_id=874434176]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 239.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall252" type="Node3D" parent="Objects" unique_id=1157567361]
+[node name="RockWall252" type="Node3D" parent="Objects" unique_id=1353911408]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 239.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall253" type="Node3D" parent="Objects" unique_id=1532893762]
+[node name="RockWall253" type="Node3D" parent="Objects" unique_id=996999985]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 240.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall254" type="Node3D" parent="Objects" unique_id=2059714075]
+[node name="RockWall254" type="Node3D" parent="Objects" unique_id=583939164]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall255" type="Node3D" parent="Objects" unique_id=1214253108]
+[node name="RockWall255" type="Node3D" parent="Objects" unique_id=2114576540]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 241.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall256" type="Node3D" parent="Objects" unique_id=1819400200]
+[node name="RockWall256" type="Node3D" parent="Objects" unique_id=617605072]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 241.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall257" type="Node3D" parent="Objects" unique_id=105152154]
+[node name="RockWall257" type="Node3D" parent="Objects" unique_id=265240461]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 242.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall258" type="Node3D" parent="Objects" unique_id=2016517992]
+[node name="RockWall258" type="Node3D" parent="Objects" unique_id=1226642322]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 242.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall259" type="Node3D" parent="Objects" unique_id=333634836]
+[node name="RockWall259" type="Node3D" parent="Objects" unique_id=360524942]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 243.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall260" type="Node3D" parent="Objects" unique_id=1047702630]
+[node name="RockWall260" type="Node3D" parent="Objects" unique_id=1761835093]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 243.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall261" type="Node3D" parent="Objects" unique_id=662051015]
+[node name="RockWall261" type="Node3D" parent="Objects" unique_id=79716856]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 244.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall262" type="Node3D" parent="Objects" unique_id=42550175]
+[node name="RockWall262" type="Node3D" parent="Objects" unique_id=68765526]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 244.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall263" type="Node3D" parent="Objects" unique_id=1082325265]
+[node name="RockWall263" type="Node3D" parent="Objects" unique_id=1093525578]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 245.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall264" type="Node3D" parent="Objects" unique_id=1675948758]
+[node name="RockWall264" type="Node3D" parent="Objects" unique_id=1908473387]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 245.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall265" type="Node3D" parent="Objects" unique_id=1015749408]
+[node name="RockWall265" type="Node3D" parent="Objects" unique_id=1915597909]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 245.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall266" type="Node3D" parent="Objects" unique_id=1981316155]
+[node name="RockWall266" type="Node3D" parent="Objects" unique_id=865225537]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 245.5, 0, -47.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall267" type="Node3D" parent="Objects" unique_id=1875800530]
+[node name="RockWall267" type="Node3D" parent="Objects" unique_id=1471773670]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 245.5, 0, -48.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall268" type="Node3D" parent="Objects" unique_id=86270475]
+[node name="RockWall268" type="Node3D" parent="Objects" unique_id=1175795626]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 245.5, 0, -49.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall269" type="Node3D" parent="Objects" unique_id=78973131]
+[node name="RockWall269" type="Node3D" parent="Objects" unique_id=1133851962]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 245.5, 0, -50.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall270" type="Node3D" parent="Objects" unique_id=1493139853]
+[node name="RockWall270" type="Node3D" parent="Objects" unique_id=1800985931]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 245.5, 0, -51.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall271" type="Node3D" parent="Objects" unique_id=1044384519]
+[node name="RockWall271" type="Node3D" parent="Objects" unique_id=1768315212]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 245.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall272" type="Node3D" parent="Objects" unique_id=1523157586]
+[node name="RockWall272" type="Node3D" parent="Objects" unique_id=1753612449]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 245.5, 0, -53.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall273" type="Node3D" parent="Objects" unique_id=1797716778]
+[node name="RockWall273" type="Node3D" parent="Objects" unique_id=2007101168]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 245.5, 0, -54.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall274" type="Node3D" parent="Objects" unique_id=1832082092]
+[node name="RockWall274" type="Node3D" parent="Objects" unique_id=1288819044]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 245.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall275" type="Node3D" parent="Objects" unique_id=119465151]
+[node name="RockWall275" type="Node3D" parent="Objects" unique_id=747726309]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 245.5, 0, -56.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall276" type="Node3D" parent="Objects" unique_id=1067533297]
+[node name="RockWall276" type="Node3D" parent="Objects" unique_id=1613936310]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 245.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall277" type="Node3D" parent="Objects" unique_id=1064330802]
+[node name="RockWall277" type="Node3D" parent="Objects" unique_id=876627456]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 245.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="RockWall278" type="Node3D" parent="Objects" unique_id=1459930282]
+[node name="RockWall278" type="Node3D" parent="Objects" unique_id=273453942]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 245.5, 0, -58.5)
 script = ExtResource("3_mhtxq")
 key = "object.rock_wall"
 
-[node name="LadderUp" type="Node3D" parent="Objects" unique_id=1732209759]
+[node name="LadderUp" type="Node3D" parent="Objects" unique_id=758812907]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 206.5, 0, -52.5)
 script = ExtResource("3_mhtxq")
 key = "object.ladder_up"
 
-[node name="Rail" type="Node3D" parent="Objects" unique_id=1461020232]
+[node name="Rail" type="Node3D" parent="Objects" unique_id=1864786706]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 151.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail2" type="Node3D" parent="Objects" unique_id=580232858]
+[node name="Rail2" type="Node3D" parent="Objects" unique_id=1665987436]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail3" type="Node3D" parent="Objects" unique_id=1265414249]
+[node name="Rail3" type="Node3D" parent="Objects" unique_id=1401180184]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail4" type="Node3D" parent="Objects" unique_id=1175403325]
+[node name="Rail4" type="Node3D" parent="Objects" unique_id=2055384829]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail5" type="Node3D" parent="Objects" unique_id=1020805663]
+[node name="Rail5" type="Node3D" parent="Objects" unique_id=1703804471]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail6" type="Node3D" parent="Objects" unique_id=981719303]
+[node name="Rail6" type="Node3D" parent="Objects" unique_id=935286361]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail7" type="Node3D" parent="Objects" unique_id=1462862618]
+[node name="Rail7" type="Node3D" parent="Objects" unique_id=649456978]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail8" type="Node3D" parent="Objects" unique_id=2144424132]
+[node name="Rail8" type="Node3D" parent="Objects" unique_id=410783181]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail9" type="Node3D" parent="Objects" unique_id=524803231]
+[node name="Rail9" type="Node3D" parent="Objects" unique_id=928624326]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail10" type="Node3D" parent="Objects" unique_id=421030021]
+[node name="Rail10" type="Node3D" parent="Objects" unique_id=127167581]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail11" type="Node3D" parent="Objects" unique_id=1924302768]
+[node name="Rail11" type="Node3D" parent="Objects" unique_id=1530524491]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail12" type="Node3D" parent="Objects" unique_id=1295171049]
+[node name="Rail12" type="Node3D" parent="Objects" unique_id=1713457902]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail13" type="Node3D" parent="Objects" unique_id=1361326425]
+[node name="Rail13" type="Node3D" parent="Objects" unique_id=334910494]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail14" type="Node3D" parent="Objects" unique_id=2051080585]
+[node name="Rail14" type="Node3D" parent="Objects" unique_id=1287621542]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail15" type="Node3D" parent="Objects" unique_id=25377796]
+[node name="Rail15" type="Node3D" parent="Objects" unique_id=810835879]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail16" type="Node3D" parent="Objects" unique_id=1025951824]
+[node name="Rail16" type="Node3D" parent="Objects" unique_id=1307063223]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 166.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail17" type="Node3D" parent="Objects" unique_id=623653776]
+[node name="Rail17" type="Node3D" parent="Objects" unique_id=313337786]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail18" type="Node3D" parent="Objects" unique_id=422767426]
+[node name="Rail18" type="Node3D" parent="Objects" unique_id=954789371]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168.5, 0, -43.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail19" type="Node3D" parent="Objects" unique_id=580414571]
+[node name="Rail19" type="Node3D" parent="Objects" unique_id=706496179]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 151.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail20" type="Node3D" parent="Objects" unique_id=2040534785]
+[node name="Rail20" type="Node3D" parent="Objects" unique_id=1950507949]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail21" type="Node3D" parent="Objects" unique_id=1942105084]
+[node name="Rail21" type="Node3D" parent="Objects" unique_id=972272017]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail22" type="Node3D" parent="Objects" unique_id=1824564683]
+[node name="Rail22" type="Node3D" parent="Objects" unique_id=1239705702]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail23" type="Node3D" parent="Objects" unique_id=525608821]
+[node name="Rail23" type="Node3D" parent="Objects" unique_id=1135252288]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail24" type="Node3D" parent="Objects" unique_id=481122765]
+[node name="Rail24" type="Node3D" parent="Objects" unique_id=364385425]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail25" type="Node3D" parent="Objects" unique_id=1250457573]
+[node name="Rail25" type="Node3D" parent="Objects" unique_id=453059638]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail26" type="Node3D" parent="Objects" unique_id=591314385]
+[node name="Rail26" type="Node3D" parent="Objects" unique_id=847920865]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail27" type="Node3D" parent="Objects" unique_id=1545913644]
+[node name="Rail27" type="Node3D" parent="Objects" unique_id=1416182108]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail28" type="Node3D" parent="Objects" unique_id=602143335]
+[node name="Rail28" type="Node3D" parent="Objects" unique_id=619305127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail29" type="Node3D" parent="Objects" unique_id=135433640]
+[node name="Rail29" type="Node3D" parent="Objects" unique_id=714392442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail30" type="Node3D" parent="Objects" unique_id=1821160680]
+[node name="Rail30" type="Node3D" parent="Objects" unique_id=950521639]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail31" type="Node3D" parent="Objects" unique_id=770041579]
+[node name="Rail31" type="Node3D" parent="Objects" unique_id=1955481778]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail32" type="Node3D" parent="Objects" unique_id=613922853]
+[node name="Rail32" type="Node3D" parent="Objects" unique_id=501839686]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail33" type="Node3D" parent="Objects" unique_id=668395461]
+[node name="Rail33" type="Node3D" parent="Objects" unique_id=1654447788]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail34" type="Node3D" parent="Objects" unique_id=1875720041]
+[node name="Rail34" type="Node3D" parent="Objects" unique_id=807893210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 166.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail35" type="Node3D" parent="Objects" unique_id=976061225]
+[node name="Rail35" type="Node3D" parent="Objects" unique_id=365573506]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail36" type="Node3D" parent="Objects" unique_id=2146742805]
+[node name="Rail36" type="Node3D" parent="Objects" unique_id=754059596]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="OverpassPillar" type="Node3D" parent="Objects" unique_id=216918609]
+[node name="OverpassPillar" type="Node3D" parent="Objects" unique_id=1997864018]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.overpass_pillar"
 
-[node name="OverpassPillar2" type="Node3D" parent="Objects" unique_id=1472087567]
+[node name="OverpassPillar2" type="Node3D" parent="Objects" unique_id=1775852365]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.overpass_pillar"
 
-[node name="OverpassPillar3" type="Node3D" parent="Objects" unique_id=1550841156]
+[node name="OverpassPillar3" type="Node3D" parent="Objects" unique_id=1425044521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.overpass_pillar"
 
-[node name="OverpassPillar4" type="Node3D" parent="Objects" unique_id=1517955800]
+[node name="OverpassPillar4" type="Node3D" parent="Objects" unique_id=2067470829]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.overpass_pillar"
 
-[node name="DerailedWagon" type="Node3D" parent="Objects" unique_id=1505120484]
+[node name="DerailedWagon" type="Node3D" parent="Objects" unique_id=1354275304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.5, 0, -60.5)
 script = ExtResource("3_mhtxq")
 key = "object.derailed_wagon"
 
-[node name="DerailedWagon2" type="Node3D" parent="Objects" unique_id=1482838153]
+[node name="DerailedWagon2" type="Node3D" parent="Objects" unique_id=764861608]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.5, 0, -40.5)
 script = ExtResource("3_mhtxq")
 key = "object.derailed_wagon"
 
-[node name="Rail37" type="Node3D" parent="Objects" unique_id=1557873255]
+[node name="Rail37" type="Node3D" parent="Objects" unique_id=649640340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 234.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail38" type="Node3D" parent="Objects" unique_id=1377267853]
+[node name="Rail38" type="Node3D" parent="Objects" unique_id=1223503827]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 235.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail39" type="Node3D" parent="Objects" unique_id=1931097495]
+[node name="Rail39" type="Node3D" parent="Objects" unique_id=1407280265]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 236.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail40" type="Node3D" parent="Objects" unique_id=741891132]
+[node name="Rail40" type="Node3D" parent="Objects" unique_id=1127632442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 237.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail41" type="Node3D" parent="Objects" unique_id=85147970]
+[node name="Rail41" type="Node3D" parent="Objects" unique_id=623949260]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail42" type="Node3D" parent="Objects" unique_id=1056901453]
+[node name="Rail42" type="Node3D" parent="Objects" unique_id=1431499113]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 239.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail43" type="Node3D" parent="Objects" unique_id=829852667]
+[node name="Rail43" type="Node3D" parent="Objects" unique_id=1406275758]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail44" type="Node3D" parent="Objects" unique_id=1792280550]
+[node name="Rail44" type="Node3D" parent="Objects" unique_id=1626004808]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 241.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail45" type="Node3D" parent="Objects" unique_id=1925497774]
+[node name="Rail45" type="Node3D" parent="Objects" unique_id=361090807]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 242.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail46" type="Node3D" parent="Objects" unique_id=727983897]
+[node name="Rail46" type="Node3D" parent="Objects" unique_id=45568362]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 243.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="Rail47" type="Node3D" parent="Objects" unique_id=112174979]
+[node name="Rail47" type="Node3D" parent="Objects" unique_id=2146929765]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 244.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.rail"
 
-[node name="DerailedWagon3" type="Node3D" parent="Objects" unique_id=1719349171]
+[node name="DerailedWagon3" type="Node3D" parent="Objects" unique_id=1877703312]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.5, 0, -47.5)
 script = ExtResource("3_mhtxq")
 key = "object.derailed_wagon"
 
-[node name="YardLamp" type="Node3D" parent="Objects" unique_id=464431053]
+[node name="YardLamp" type="Node3D" parent="Objects" unique_id=658468551]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 201.5, 0, -56.5)
 script = ExtResource("3_mhtxq")
 key = "object.yard_lamp"
 
-[node name="YardLamp2" type="Node3D" parent="Objects" unique_id=1585798049]
+[node name="YardLamp2" type="Node3D" parent="Objects" unique_id=1622917624]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 212.5, 0, -47.5)
 script = ExtResource("3_mhtxq")
 key = "object.yard_lamp"
 
-[node name="YardLamp3" type="Node3D" parent="Objects" unique_id=1519551070]
+[node name="YardLamp3" type="Node3D" parent="Objects" unique_id=2081642423]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.yard_lamp"
 
-[node name="YardLamp4" type="Node3D" parent="Objects" unique_id=379741479]
+[node name="YardLamp4" type="Node3D" parent="Objects" unique_id=2032502517]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 244.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.yard_lamp"
 
-[node name="OilDrum" type="Node3D" parent="Objects" unique_id=1910950258]
+[node name="OilDrum" type="Node3D" parent="Objects" unique_id=1255515915]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 151.5, 0, -61.5)
 script = ExtResource("3_mhtxq")
 key = "object.oil_drum"
 
-[node name="TyreStack" type="Node3D" parent="Objects" unique_id=2058934013]
+[node name="TyreStack" type="Node3D" parent="Objects" unique_id=396979104]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 167.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.tyre_stack"
 
-[node name="RustyDrum" type="Node3D" parent="Objects" unique_id=1680504118]
+[node name="RustyDrum" type="Node3D" parent="Objects" unique_id=1985073658]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 157.5, 0, -42.5)
 script = ExtResource("3_mhtxq")
 key = "object.rusty_drum"
 
-[node name="GrassTuft" type="Node3D" parent="Objects" unique_id=2106169164]
+[node name="GrassTuft" type="Node3D" parent="Objects" unique_id=1367769558]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 167.5, 0, -60.5)
 script = ExtResource("3_mhtxq")
 key = "object.grass_tuft"
 
-[node name="GrassTuft2" type="Node3D" parent="Objects" unique_id=125026364]
+[node name="GrassTuft2" type="Node3D" parent="Objects" unique_id=1618711340]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 154.5, 0, -40.5)
 script = ExtResource("3_mhtxq")
 key = "object.grass_tuft"
 
-[node name="Crate" type="Node3D" parent="Objects" unique_id=213515848]
+[node name="Crate" type="Node3D" parent="Objects" unique_id=270774427]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 163.5, 0, -48.5)
 script = ExtResource("3_mhtxq")
 key = "object.crate"
 
-[node name="CableSpool" type="Node3D" parent="Objects" unique_id=1396615856]
+[node name="CableSpool" type="Node3D" parent="Objects" unique_id=701027044]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 166.5, 0, -59.5)
 script = ExtResource("3_mhtxq")
 key = "object.cable_spool"
 
-[node name="GrassTuft3" type="Node3D" parent="Objects" unique_id=246095683]
+[node name="GrassTuft3" type="Node3D" parent="Objects" unique_id=1806676850]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 155.5, 0, -45.5)
 script = ExtResource("3_mhtxq")
 key = "object.grass_tuft"
 
-[node name="GrassTuft4" type="Node3D" parent="Objects" unique_id=614280906]
+[node name="GrassTuft4" type="Node3D" parent="Objects" unique_id=1477107856]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 151.5, 0, -47.5)
 script = ExtResource("3_mhtxq")
 key = "object.grass_tuft"
 
-[node name="GrassTuft5" type="Node3D" parent="Objects" unique_id=969047250]
+[node name="GrassTuft5" type="Node3D" parent="Objects" unique_id=558370248]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 166.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.grass_tuft"
 
-[node name="GrassTuft6" type="Node3D" parent="Objects" unique_id=1145549016]
+[node name="GrassTuft6" type="Node3D" parent="Objects" unique_id=1001188649]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 168.5, 0, -55.5)
 script = ExtResource("3_mhtxq")
 key = "object.grass_tuft"
 
-[node name="TyreStack2" type="Node3D" parent="Objects" unique_id=374014151]
+[node name="TyreStack2" type="Node3D" parent="Objects" unique_id=1982813903]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 236.5, 0, -57.5)
 script = ExtResource("3_mhtxq")
 key = "object.tyre_stack"
 
-[node name="GrassTuft7" type="Node3D" parent="Objects" unique_id=932154948]
+[node name="GrassTuft7" type="Node3D" parent="Objects" unique_id=1268371905]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 243.5, 0, -53.5)
 script = ExtResource("3_mhtxq")
 key = "object.grass_tuft"
 
-[node name="GrassTuft8" type="Node3D" parent="Objects" unique_id=893570647]
+[node name="GrassTuft8" type="Node3D" parent="Objects" unique_id=717577956]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 235.5, 0, -46.5)
 script = ExtResource("3_mhtxq")
 key = "object.grass_tuft"
 
-[node name="People" type="Node3D" parent="." unique_id=356569718]
+[node name="People" type="Node3D" parent="." unique_id=1181932997]
 
-[node name="SlagRat" type="Node3D" parent="People" unique_id=97629782]
+[node name="SlagRat" type="Node3D" parent="People" unique_id=1826769387]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.5, 0, -51.5)
 script = ExtResource("4_lch6e")
 key = "npc.slag_rat"
 wander = 3
 
-[node name="SlagRat2" type="Node3D" parent="People" unique_id=1476302088]
+[node name="SlagRat2" type="Node3D" parent="People" unique_id=496715214]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.5, 0, -42.5)
 script = ExtResource("4_lch6e")
 key = "npc.slag_rat"
 wander = 3
 
-[node name="SlagRat3" type="Node3D" parent="People" unique_id=1004959088]
+[node name="SlagRat3" type="Node3D" parent="People" unique_id=1970641505]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.5, 0, -59.5)
 script = ExtResource("4_lch6e")
 key = "npc.slag_rat"
 wander = 3
 
-[node name="SlagRat4" type="Node3D" parent="People" unique_id=2128002085]
+[node name="SlagRat4" type="Node3D" parent="People" unique_id=1942794319]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180.5, 0, -50.5)
 script = ExtResource("4_lch6e")
 key = "npc.slag_rat"
 wander = 3
 
-[node name="SlagRat5" type="Node3D" parent="People" unique_id=902779051]
+[node name="SlagRat5" type="Node3D" parent="People" unique_id=1968358132]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 166.5, 0, -60.5)
 script = ExtResource("4_lch6e")
 key = "npc.slag_rat"
 wander = 3
 
-[node name="YardShunter" type="Node3D" parent="People" unique_id=1459022856]
+[node name="YardShunter" type="Node3D" parent="People" unique_id=51823499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240.5, 0, -52.5)
 script = ExtResource("4_lch6e")
 key = "npc.yard_shunter"

@@ -3686,6 +3686,53 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -19.5)
 script = ExtResource("object")
 key = "object.burn_barrel"
 
+[node name="Tech" type="Node3D" parent="."]
+
+[node name="Terminal" type="Node3D" parent="Tech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, -36.5)
+script = ExtResource("object")
+key = "object.terminal"
+
+[node name="VendingMachine" type="Node3D" parent="Tech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, -36.5)
+script = ExtResource("object")
+key = "object.vending_machine"
+
+[node name="AdScreen" type="Node3D" parent="Tech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -37.5)
+script = ExtResource("object")
+key = "object.ad_screen"
+
+[node name="RelayMast" type="Node3D" parent="Tech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.5, 0, -39.5)
+script = ExtResource("object")
+key = "object.relay_mast"
+
+[node name="CameraPole1" type="Node3D" parent="Tech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -27.5)
+script = ExtResource("object")
+key = "object.camera_pole"
+
+[node name="CameraPole2" type="Node3D" parent="Tech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.5, 0, -30.5)
+script = ExtResource("object")
+key = "object.camera_pole"
+
+[node name="LineCabinet" type="Node3D" parent="Tech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.5, 0, -34.5)
+script = ExtResource("object")
+key = "object.cable_cabinet"
+
+[node name="SolarArray" type="Node3D" parent="Tech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0, -12.5)
+script = ExtResource("object")
+key = "object.solar_array"
+
+[node name="Drone" type="Node3D" parent="Tech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.5, 0, -12.5)
+script = ExtResource("object")
+key = "object.drone"
+
 [node name="Lying" type="Node3D" parent="."]
 
 [node name="Item5" type="Node3D" parent="Lying"]

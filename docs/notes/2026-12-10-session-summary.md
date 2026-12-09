@@ -62,3 +62,7 @@ jumps, `::var crossing 0` replays the quest, `::setlevel salvaging 5` opens the 
    (`client/tools/make_world.gd`). Walking into a new square used to stall one frame for about 52 ms; the worst frame
    on a long walk is now 20 ms (ground meshes built in bulk, one square added or freed per frame). All checks and the
    Godot smoke tests pass.
+2. **The cyberpunk half** (committed). Technology that still works, in every area: public terminals whose notices tell
+   you where things are, vending machines that sell ration bars, advertising screens, relay masts, camera poles, line
+   cabinets, solar panels, downed drones, courier drones overhead and air traffic going to and from the City. Little
+   neon. All notice and advert text is a working draft in `content/scripts/server/common/street_tech.luau`.

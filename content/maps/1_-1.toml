@@ -2084,19 +2084,13 @@ rot = 1
 key = "object.grass_tuft"
 x = 64
 y = -18
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 65
-y = -18
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 88
-y = -18
 rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 69
+y = -18
+rot = 0
 
 [[object]]
 key = "object.grass_tuft"
@@ -2106,13 +2100,25 @@ rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 88
-y = -17
+x = 90
+y = -18
 rot = 2
+
+[[object]]
+key = "object.bush"
+x = 71
+y = -17
+rot = 3
 
 [[object]]
 key = "object.grass_tuft"
 x = 92
+y = -17
+rot = 2
+
+[[object]]
+key = "object.tyre_stack"
+x = 96
 y = -17
 rot = 0
 

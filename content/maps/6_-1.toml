@@ -2406,37 +2406,31 @@ rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 388
+x = 419
 y = -18
-rot = 3
+rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 404
-y = -18
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 408
+x = 403
 y = -17
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 411
+x = 414
 y = -17
 rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 417
+x = 420
 y = -17
 rot = 1
 
 [[object]]
 key = "object.bush"
-x = 430
+x = 433
 y = -17
 rot = 1
 

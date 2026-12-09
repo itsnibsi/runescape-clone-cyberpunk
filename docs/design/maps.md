@@ -75,6 +75,12 @@ The CI smoke tests walk 3 tiles east and then 3 north from the player start, so 
 missing model shows as a magenta box. Models that build their meshes in a script (trees, grass tufts) are not
 bounds-checked: their canopies overhang on purpose. Parts more than 5 m up may overhang too (pylon wires).
 
+## Street tech
+Every area has some: public terminals (Read: notices that change with where you are, including where things are),
+vending machines (Buy: a ration bar, 8 Scrip), advertising screens, relay masts, camera poles, line cabinets, solar
+panels and downed drones. The scripts are `content/scripts/server/common/street_tech.luau`. Courier drones and the City's
+air traffic move overhead (`client/scripts/horizon.gd`).
+
 ## Look
 Stylised rather than realistic: modest shapes, small flattened textures (`client/tools/stylize_textures.gd`, run after
 adding third-party art). After sundown: dim blue dusk, with the sodium yard lamps as the main light. Fires and burn barrels smoke and waver

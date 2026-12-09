@@ -3348,75 +3348,69 @@ rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 0
+x = 1
 y = -18
 rot = 3
 
 [[object]]
 key = "object.pine_small"
-x = 1
+x = 2
 y = -18
 rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 10
+x = 11
 y = -18
 rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 16
+x = 17
 y = -18
 rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 19
+x = 20
 y = -18
 rot = 0
 
 [[object]]
-key = "object.bush"
-x = 3
+key = "object.pine_small"
+x = 0
 y = -17
 rot = 3
 
 [[object]]
-key = "object.broadleaf"
-x = 6
-y = -17
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 8
+key = "object.pine"
+x = 2
 y = -17
 rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 18
+x = 10
+y = -17
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 22
 y = -17
 rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 19
+x = 23
 y = -17
 rot = 0
 
 [[object]]
-key = "object.dead_tree"
-x = 29
+key = "object.bush"
+x = 27
 y = -17
 rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 59
-y = -17
-rot = 0
 
 [[object]]
 key = "object.grass_tuft"

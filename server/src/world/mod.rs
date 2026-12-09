@@ -48,6 +48,8 @@ mod skills;
 #[cfg(test)]
 mod skills_tests;
 #[cfg(test)]
+mod street_tests;
+#[cfg(test)]
 mod teleport_tests;
 mod timers;
 #[cfg(test)]

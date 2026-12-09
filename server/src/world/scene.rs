@@ -513,7 +513,7 @@ mod tests {
         assert_eq!(mara.npc, content.ids.id("npc.dockhand_mara").unwrap());
         let heap = content.ids.id("object.slag_heap").unwrap();
         assert_eq!(scene.objects.keys().filter(|k| k.0 == heap).count(), 3);
-        assert_eq!(scene.objects.len(), 9, "only things with options");
+        assert_eq!(scene.objects.len(), 12, "only things with options");
 
         // Every rung of both making skills, at a station that stands in the world and offers it.
         let mut rungs = BTreeSet::new();
