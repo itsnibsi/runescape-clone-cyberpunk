@@ -47,7 +47,7 @@ now and Postgres-ready. Windows, Linux, macOS. Detail: `docs/tech/system-map.md`
 
 ## Milestone 1: vertical slice (the only goal right now)
 A hand-built rust-belt area: rail-junction town, salvage yard, canal and forest edge. The current checklist, implementation
-status and next accepted step live only in `docs/plans/m1-roadmap.md`; do not duplicate or independently maintain them here.
+status and next proposed step live only in `docs/plans/m1-roadmap.md`; do not duplicate or independently maintain them here.
 The Exchange, multiplayer, crews, Construction, Netrunning and other regions come after the slice.
 
 ## How to work
@@ -62,10 +62,10 @@ The Exchange, multiplayer, crews, Construction, Netrunning and other regions com
 
 ## Read first
 | Working on | Read first |
+|---|---|
 | Any code or repository task | `AGENTS.md`, then the relevant path rule in `.claude/rules/` |
 | Quality, planning, reviews or CI | `docs/engineering/quality-bar.md`, `workflow.md` or `quality-gates.md` |
 | Any new system or boundary change | `docs/tech/system-map.md` and the relevant design doc |
-|---|---|
 | Quest, dialogue, examine text, a new area | `docs/world/world.md` |
 | A new system or skill | its `docs/design/` file and `docs/tech/system-map.md` |
 | Running, testing, screenshots | `docs/tech/commands.md` |
