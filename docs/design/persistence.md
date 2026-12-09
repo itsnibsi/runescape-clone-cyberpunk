@@ -1,6 +1,7 @@
 # Persistence
 
-How characters are stored and when. Decisions and reasons: `docs/tech/decisions/0006-persistence-actor.md`.
+How characters are stored and when. Decisions and reasons: `docs/tech/decisions/0006-persistence-actor.md` and
+`docs/tech/decisions/0014-bounded-persistence-backpressure.md`.
 
 ## Data model (`server/migrations/`)
 - `accounts(id, username, username_key UNIQUE, password_hash NULL, created_at, last_login)`: one per canonical name key.
