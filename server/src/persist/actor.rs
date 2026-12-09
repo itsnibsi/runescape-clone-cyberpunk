@@ -798,6 +798,28 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn standalone_audit_entries_survive_a_failed_store_write() {
+        let store = Flaky::new().await;
+        let (h, p) = Persistence::start_with(store.clone(), fast());
+        store.failing.store(true, Ordering::SeqCst);
+
+        h.try_record(vec![audit(12)]);
+        assert!(
+            h.flush().await.is_err(),
+            "flush should report the failed standalone audit write"
+        );
+
+        store.failing.store(false, Ordering::SeqCst);
+        h.flush().await.unwrap();
+        let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+            .fetch_one(store.inner.pool())
+            .await
+            .unwrap();
+        assert_eq!(count, 1, "the failed standalone audit entry must be retried");
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
     async fn save_audit_backpressure_waits_for_durable_records() {
         let store = Flaky::new().await;
         let cfg = PersistConfig {
