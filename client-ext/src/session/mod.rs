@@ -378,6 +378,11 @@ impl Session {
         self.send(&ClientMessage::SetRun { run });
     }
 
+    /// Choose which skill hits train (`combat::STYLES`).
+    pub fn set_combat_style(&mut self, style: u8) {
+        self.send(&ClientMessage::SetCombatStyle { style });
+    }
+
     /// Say something to those nearby.
     pub fn say(&mut self, text: &str) {
         self.send(&ClientMessage::Say {

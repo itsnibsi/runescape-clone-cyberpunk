@@ -10,6 +10,9 @@ use shared::shop::CURRENCY_KEY;
 use shared::skills::Skill;
 use std::collections::{BTreeMap, BTreeSet};
 
+/// The content variable that holds a player's combat style.
+const COMBAT_STYLE_KEY: &str = "var.combat_style";
+
 /// How an NPC gets about.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum Movement {
@@ -206,6 +209,8 @@ pub struct Scene {
     pub currency: u32,
     /// By content id.
     pub vars: BTreeMap<u32, VarInfo>,
+    /// The variable holding which combat style a player chose, if the content has it.
+    pub combat_style: Option<u32>,
     /// Lowest levels first.
     pub unlocks: Vec<Unlock>,
     /// By content id.
@@ -377,6 +382,7 @@ impl Scene {
         Scene {
             unlocks,
             vars,
+            combat_style: content.ids.id(COMBAT_STYLE_KEY),
             shops,
             currency: content.ids.id(CURRENCY_KEY).unwrap_or_default(),
             npcs,

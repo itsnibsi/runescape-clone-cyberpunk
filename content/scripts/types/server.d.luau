@@ -17,5 +17,5 @@ declare function options(first: string, ...: string): number
 declare function message(text: string): ()
 declare function has(item: ItemKey, count: number?): boolean
 declare function exchange(trade: { take: { [ItemKey]: number }?, give: { [ItemKey]: number }? }): boolean
-declare var: ((key: "var.crossing" | "var.mara_errand" | "var.mara_told") -> number)
-declare set_var: ((key: "var.crossing" | "var.mara_errand" | "var.mara_told", value: number) -> ())
+declare var: ((key: "var.combat_style" | "var.crossing" | "var.mara_errand" | "var.mara_told") -> number)
+declare set_var: ((key: "var.combat_style" | "var.crossing" | "var.mara_errand" | "var.mara_told", value: number) -> ())

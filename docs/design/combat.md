@@ -15,7 +15,9 @@ Melee between any two creatures; for now a player against a feral dog. Looks are
 - **Hit chance:** (Attack level + 8) x (accuracy + 64) against (Defence level + 8) x (armour + 64), giving about 49% when
   even. Accuracy, damage and armour are summed over what is worn (`gear` on an item). A hit rolls 0 to the maximum
   hit, `(Strength + 8) x (damage + 64) / 64`: 9 at level 1 with bare hands.
-- **XP:** 4 per 10 damage to Attack, and a third more to Constitution. Only damage actually taken off counts.
+- **XP:** 4 per 10 damage to the chosen style (Attack, Strength or Defence; Attack until chosen), and a third more to
+  Constitution. Only damage actually taken off counts. The choice is made in the Skills window and kept with the
+  character.
 - **Eating:** an item with `heal` has the one option `Eat`. It heals at once, costs the item (audited as `eat`) and
   delays the next swing 2 beats. It is eaten even at full health, silently: a waste is the player's own.
 - **NPCs:** retaliate when hit, chase at a run within `leash` tiles of home, give up past it and walk home, and heal 10%

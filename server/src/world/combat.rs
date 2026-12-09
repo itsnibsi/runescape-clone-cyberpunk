@@ -12,8 +12,8 @@ use super::scene::Fight;
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
 use shared::combat::{
-    EAT_DELAY_BEATS, Levels, UNARMED_SPEED_BEATS, hit_chance_permille, max_health, max_hit,
-    xp_for_damage,
+    EAT_DELAY_BEATS, Levels, STYLES, UNARMED_SPEED_BEATS, hit_chance_permille, max_health, max_hit,
+    style_skill, xp_for_damage,
 };
 use shared::constants::{TICKS_PER_BEAT, step_ticks};
 use shared::coords::TileCoord;
@@ -393,7 +393,8 @@ impl World {
         let mut out = Vec::new();
         if self.players.contains_key(&PlayerId(attacker)) {
             let (style, constitution) = xp_for_damage(damage);
-            self.add_xp(PlayerId(attacker), Skill::Attack, style, &mut out);
+            let trained = self.combat_skill(PlayerId(attacker));
+            self.add_xp(PlayerId(attacker), trained, style, &mut out);
             self.add_xp(
                 PlayerId(attacker),
                 Skill::Constitution,
@@ -404,6 +405,20 @@ impl World {
         }
         if left == damage {
             self.fell(attacker, target);
+        }
+    }
+
+    /// The skill this player's hits train.
+    fn combat_skill(&self, id: PlayerId) -> Skill {
+        style_skill(self.combat_style.map_or(0, |var| self.var(id, var, 0)))
+    }
+
+    /// Choose which skill hits train; a number that is no style is ignored.
+    pub(super) fn set_combat_style(&mut self, id: PlayerId, style: u8) {
+        if let Some(var) = self.combat_style
+            && usize::from(style) < STYLES.len()
+        {
+            self.set_var(id, var, i32::from(style), 0);
         }
     }
 

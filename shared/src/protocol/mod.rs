@@ -16,7 +16,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 23;
+pub const PROTOCOL_VERSION: u16 = 24;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -162,6 +162,10 @@ pub enum ClientMessage {
     /// Intent: eat the food in this inventory slot.
     Eat {
         slot: u8,
+    },
+    /// Intent: train this skill with the hits that follow; an index into `combat::STYLES`, kept with the character.
+    SetCombatStyle {
+        style: u8,
     },
 }
 

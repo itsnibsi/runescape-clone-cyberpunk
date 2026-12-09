@@ -8,6 +8,11 @@ type = "int"
 
 # The level crossing: 0 not met, 1 fined and undecided, 2 appealing, 3 learned where the deed went,
 # 4 deed handed to the association, 5 deed kept for the junction, 6 fine paid.
+# Which skill hits train, an index into `combat::STYLES`: 0 Attack, 1 Strength, 2 Defence. The engine reads it.
+[var.combat_style]
+type = "int"
+sync = true
+
 [var.crossing]
 type = "int"
 sync = true

@@ -747,4 +747,12 @@ mod tests {
             while let Ok(Some(_)) = fb.next_frame() {}
         }
     }
+    /// Protocol 24 appends `ClientMessage::SetCombatStyle`.
+    #[test]
+    fn golden_bytes_combat_style() {
+        let set = ClientMessage::SetCombatStyle { style: 2 };
+        let bytes = encode(&set).unwrap();
+        assert_eq!(bytes[1..], [2]);
+        assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), set);
+    }
 }

@@ -150,6 +150,12 @@ impl ContentLibrary {
         }
     }
 
+    /// The id of a content key such as `var.combat_style`, 0 for one that is not there.
+    #[func]
+    fn id_of(&self, key: GString) -> i64 {
+        i64::from(self.ids.id(&key.to_string()).unwrap_or(0))
+    }
+
     /// Every quest as `{name, var (content id), steps: [{at, having (item id, 0 for none), text, places: [Vector3i
     /// (x, y, level)]}]}`.
     #[func]

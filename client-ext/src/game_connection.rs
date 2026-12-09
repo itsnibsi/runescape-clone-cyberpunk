@@ -236,6 +236,18 @@ impl GameConnection {
         }
     }
 
+    /// Train Attack (0), Strength (1) or Defence (2) with the hits that follow.
+    #[func]
+    fn set_combat_style(&mut self, style: i64) {
+        let Ok(style) = u8::try_from(style) else {
+            godot_warn!("GameConnection.set_combat_style: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.set_combat_style(style);
+        }
+    }
+
     /// Move a carried item to another slot.
     #[func]
     fn move_item(&mut self, from: i64, to: i64) {

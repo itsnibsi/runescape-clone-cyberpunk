@@ -579,6 +579,9 @@ func _handle_event(event: Dictionary) -> void:
 			dialogue.close()
 		"vars":
 			guide.set_vars(event.values)
+			var style_var: int = _library.id_of("var.combat_style")
+			if event.values.has(style_var):
+				slot_panels.skills.show_style(event.values[style_var])
 		"inventory":
 			guide.set_carried(event.items)
 			bank.carried.show_items(event.items)
@@ -1060,7 +1063,11 @@ func _build_windows(layer: CanvasLayer) -> void:
 	gear.library = _library
 	gear.clicked.connect(func(slot: int) -> void: perform(_worn_entries(slot)[0]))
 	gear.menu_requested.connect(func(slot: int, at: Vector2) -> void: menu.open(at, _worn_entries(slot)))
-	slot_panels = {"inventory": bag, "equipment": gear, "skills": SkillsPanel.new()}
+	var skills := SkillsPanel.new()
+	skills.style_chosen.connect(func(style: int) -> void:
+		if _can_send():
+			conn.set_combat_style(style))
+	slot_panels = {"inventory": bag, "equipment": gear, "skills": skills}
 	veils = {"inventory": Veil.new(bag, "Inventory"), "equipment": Veil.new(gear, "Equipment")}
 	windows.add_window("inventory", "Inventory", veils.inventory, Vector2(160, 100), side)
 	windows.add_window("equipment", "Equipment", veils.equipment, Vector2(160, 100), side)

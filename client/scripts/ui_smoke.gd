@@ -193,12 +193,14 @@ func _skills() -> Variant:
 	if low.r <= low.g or high.g <= high.r:
 		return "the bar goes from %s to %s" % [low, high]
 	if panel.tip_of("Salvaging") != "Salvaging
+Pull useful metal and parts out of what was thrown away.
 XP: 450
 Next level at: 512
 To go: 62":
 		return "the tip reads %s" % panel.tip_of("Salvaging")
 	panel.show_skills([row.call("Salvaging", 99, 14000000, 13034431, 0)])
 	if panel.tip_of("Salvaging") != "Salvaging
+Pull useful metal and parts out of what was thrown away.
 XP: 14,000,000" or panel.total() != 99:
 		return "at the top the tip reads %s" % panel.tip_of("Salvaging")
 	if panel.left_text("Salvaging") != "Max level" or panel.progress_of("Salvaging") != 1.0:
@@ -209,6 +211,19 @@ XP: 14,000,000" or panel.total() != 99:
 	panel.show_skills([row.call("Salvaging", 5, 450, 388, 512)])
 	if panel.health_text() != "40/100":
 		return "health reads %s" % panel.health_text()
+	var picked := []
+	panel.style_chosen.connect(func(style: int) -> void: picked.append(style))
+	var strength: Button = panel.style_button(1)
+	if panel.chosen_style() != 0:
+		return "the style starts at %d" % panel.chosen_style()
+	strength.button_pressed = true
+	strength.pressed.emit()
+	panel.show_skills([row.call("Salvaging", 5, 450, 388, 512)])
+	if picked != [1] or panel.chosen_style() != 1 or panel.style_button(1) != strength:
+		return "picking Strength said %s and holds %d" % [picked, panel.chosen_style()]
+	panel.show_style(2)
+	if panel.chosen_style() != 2 or picked != [1]:
+		return "being told Defence gave %d and said %s" % [panel.chosen_style(), picked]
 	panel.queue_free()
 	var drops: Control = load("res://scripts/ui/xp_drops.gd").new()
 	add_child(drops)

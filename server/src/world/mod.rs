@@ -165,6 +165,8 @@ pub struct World {
     currency: u32,
     /// By content id.
     var_info: BTreeMap<u32, scene::VarInfo>,
+    /// The variable holding a player's combat style.
+    combat_style: Option<u32>,
     /// By content id.
     recipes: BTreeMap<u32, scene::Recipe>,
     /// What levels open, for the message.
@@ -242,6 +244,7 @@ impl World {
             shops,
             currency: scene.currency,
             var_info: scene.vars,
+            combat_style: scene.combat_style,
             unlocks: scene.unlocks,
             recipes: scene.recipes,
             scripts: None,
@@ -351,6 +354,8 @@ impl World {
                         self.equip(id, slot);
                     } else if let ClientMessage::Eat { slot } = msg {
                         self.eat(id, slot, out);
+                    } else if let ClientMessage::SetCombatStyle { style } = msg {
+                        self.set_combat_style(id, style);
                     } else if let ClientMessage::Unequip { slot } = msg {
                         self.unequip(id, slot, out);
                     } else if matches!(

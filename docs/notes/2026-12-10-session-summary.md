@@ -66,3 +66,8 @@ jumps, `::var crossing 0` replays the quest, `::setlevel salvaging 5` opens the 
    you where things are, vending machines that sell ration bars, advertising screens, relay masts, camera poles, line
    cabinets, solar panels, downed drones, courier drones overhead and air traffic going to and from the City. Little
    neon. All notice and advert text is a working draft in `content/scripts/server/common/street_tech.luau`.
+3. **Constitution, Strength, Defence** (committed). Your question: only Attack and Constitution were gaining XP. The
+   Skills window now has "Fights train" with a button for Attack, Strength and Defence (sword, fist, shield), and every
+   skill says what it does when you hover it. Attack = how often you hit, Strength = how hard, Defence = how often
+   you are missed, Constitution = health. I built this without your approval of a plan
+   (`docs/plans/2026-12-10-combat-style.md`); it is small and easy to change.

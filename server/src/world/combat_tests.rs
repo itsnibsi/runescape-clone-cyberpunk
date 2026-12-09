@@ -1,6 +1,6 @@
 use super::demo::open_map;
 use super::player::ConnId;
-use super::scene::{Drop, Fight, ItemInfo, NpcLife, Scene, SceneNpc};
+use super::scene::{Drop, Fight, ItemInfo, NpcLife, Scene, SceneNpc, VarInfo};
 use super::*;
 use crate::harness::TestWorld;
 use shared::content::GearDef;
@@ -17,6 +17,9 @@ const HOME: (i32, i32) = (35, 32);
 fn t(x: i32, y: i32) -> TileCoord {
     TileCoord::new(x, y, 0)
 }
+
+/// The variable holding the chosen combat style.
+const STYLE: u32 = 500;
 
 fn dog() -> Fight {
     Fight {
@@ -82,6 +85,16 @@ fn scene(fight: Fight) -> Scene {
     Scene {
         npcs: vec![dog],
         items: [(BONE, item("bone")), (FISH, fish), (CLUB, club)].into(),
+        combat_style: Some(STYLE),
+        vars: [(
+            STYLE,
+            VarInfo {
+                name: "combat_style".into(),
+                default: 0,
+                sync: true,
+            },
+        )]
+        .into(),
         ..Scene::default()
     }
 }
@@ -602,4 +615,59 @@ fn someone_on_the_way_to_a_creature_that_dies_stops_walking() {
     w.step(1);
     let me = &w.world.players[&far_id];
     assert!(me.pending.is_none() && me.path.is_empty());
+}
+
+/// Fight the dog to the end in `style` and return the XP in `(Attack, Strength, Defence, Constitution)`.
+fn trained_by(styles: &[u8]) -> (u32, u32, u32, u32) {
+    let mut w = world_with(dog(), 3);
+    let (c, id) = joined(&mut w);
+    for &style in styles {
+        w.send(c, ClientMessage::SetCombatStyle { style });
+        w.step(1);
+    }
+    attack(&mut w, c);
+    fight_to_the_end(&mut w, c, 200);
+    let xp = |s: Skill| w.world.players[&id].skills[s.index()];
+    (
+        xp(Skill::Attack),
+        xp(Skill::Strength),
+        xp(Skill::Defence),
+        xp(Skill::Constitution) - Skill::Constitution.start_xp(),
+    )
+}
+
+#[test]
+fn a_new_fighter_trains_attack() {
+    let (attack, strength, defence, constitution) = trained_by(&[]);
+    assert!(attack > 0 && constitution > attack);
+    assert_eq!((strength, defence), (0, 0));
+}
+
+#[test]
+fn the_chosen_style_decides_which_skill_hits_train() {
+    let (attack, strength, defence, constitution) = trained_by(&[1]);
+    assert!(strength > 0 && constitution > strength);
+    assert_eq!((attack, defence), (0, 0));
+    let (attack, strength, defence, _) = trained_by(&[2]);
+    assert!(defence > 0);
+    assert_eq!((attack, strength), (0, 0));
+    let (attack, strength, _, _) = trained_by(&[1, 0]);
+    assert!(attack > 0 && strength == 0);
+}
+
+#[test]
+fn an_unknown_style_changes_nothing() {
+    let (attack, strength, defence, _) = trained_by(&[1, 3, 200]);
+    assert!(strength > 0);
+    assert_eq!((attack, defence), (0, 0));
+}
+
+#[test]
+fn the_client_is_told_the_style_it_chose() {
+    let mut w = world_with(dog(), 3);
+    let (c, _) = joined(&mut w);
+    w.send(c, ClientMessage::SetCombatStyle { style: 2 });
+    let told = w.step(2);
+    assert!(told.iter().any(|o| o.conn == c
+        && matches!(&o.msg, ServerMessage::Vars { values } if values.contains(&(STYLE, 2)))));
 }

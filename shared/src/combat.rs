@@ -68,6 +68,18 @@ pub fn max_hit(strength_level: u8, weapon_damage: u32) -> u32 {
     ((u32::from(strength_level) + 8) * (weapon_damage + 64) / 64).max(1)
 }
 
+/// The skill hits train in each combat style, by the style's number: 0 (the default), 1, 2.
+pub const STYLES: [Skill; 3] = [Skill::Attack, Skill::Strength, Skill::Defence];
+
+/// The skill a style trains; a number that is no style trains the default.
+pub fn style_skill(style: i32) -> Skill {
+    usize::try_from(style)
+        .ok()
+        .and_then(|i| STYLES.get(i))
+        .copied()
+        .unwrap_or(STYLES[0])
+}
+
 /// XP for damage dealt, rounded to the nearest point: `(style, constitution)`.
 pub fn xp_for_damage(damage: u32) -> (u32, u32) {
     let tenths = damage * COMBAT_XP_PER_HIT_POINT;
@@ -80,6 +92,15 @@ pub fn xp_for_damage(damage: u32) -> (u32, u32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_style_trains_its_own_skill() {
+        assert_eq!(style_skill(0), Skill::Attack);
+        assert_eq!(style_skill(1), Skill::Strength);
+        assert_eq!(style_skill(2), Skill::Defence);
+        assert_eq!(style_skill(-1), Skill::Attack);
+        assert_eq!(style_skill(3), Skill::Attack);
+    }
 
     #[test]
     fn health_is_ten_a_level() {

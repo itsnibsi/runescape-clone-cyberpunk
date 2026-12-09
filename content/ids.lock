@@ -5,7 +5,7 @@ version = 1
 item = 30
 npc = 21
 object = 71
-var = 4
+var = 5
 shop = 3
 recipe = 7
 quest = 2
@@ -134,6 +134,7 @@ workbench = 21
 yard_lamp = 11
 
 [var]
+combat_style = 4
 crossing = 3
 mara_errand = 1
 mara_told = 2

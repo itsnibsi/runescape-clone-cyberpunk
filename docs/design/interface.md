@@ -163,7 +163,8 @@ From the project brief: what the game is meant to be. The rest of this file desc
 - Crews (clans) with ranks and a crew hall later.
 
 ## XP, health and overhead text
-- **Skills window:** health row, then a 4-column grid of tiles (skill picture from `skill_icon.gd`, level, thin bar to the
+- **Skills window:** health row, then "Fights train" (three picture buttons for Attack, Strength and Defence, the chosen
+  one amber and named), then a 4-column grid of tiles (skill picture from `skill_icon.gd`, level, thin bar to the
   next level; tooltip has level, XP and XP to go), then the total level (a number, no maximum).
 - **XP:** `client/scripts/ui/xp_drops.gd`: one pill per skill at the top centre of the game view (the skill's icon and "+120"); the total
   grows with each gain and the pill fades 3 s after the last. Each gain also shows as "+36 xp", gliding up 90 px from a

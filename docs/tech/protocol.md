@@ -28,6 +28,11 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 24 (combat style)
+Client adds `SetCombatStyle { style }`: 0 Attack, 1 Strength, 2 Defence (`combat::STYLES`), the skill the player's hits
+train from then on. The server ignores any other number, keeps the choice in `var.combat_style` and so sends it back as a
+synced var.
+
 ### Protocol 23 (synced vars)
 Server adds `Vars { values }` (34): `(content id, value)` for the recipient's variables marked `sync = true` in
 `data/vars.toml`, all of them after joining and then each as it changes. The client uses them to show where a quest
