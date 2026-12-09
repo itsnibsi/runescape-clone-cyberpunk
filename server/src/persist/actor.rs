@@ -1,9 +1,9 @@
 //! The persistence actor: the only task that touches the database, fed by an ordered command queue.
 //!
-//! * The tick thread never waits for database IO in the normal case. If the bounded audit backlog fills, it waits
-//!   for a committed write to free capacity. This pauses world ticks rather than dropping audit records or allowing
-//!   memory to grow without bound. Shutdown wakes blocked submissions so the final queue can drain. Saves are
-//!   coalesced per character (newest snapshot wins), but every audit line is retained.
+//! * The tick thread never waits for database IO in the normal case. If the bounded snapshot or audit backlog fills,
+//!   it waits for committed writes to free capacity. This pauses world ticks rather than dropping state or audit
+//!   records, and bounds actor memory during a database outage. Repeated queued saves coalesce to the newest snapshot;
+//!   every audit line is retained. Shutdown wakes blocked submissions so the final tick can finish before draining.
 //! * Ordering: before the actor handles *any* command it writes every pending save. A load queued after a save
 //!   therefore always sees it (logout then immediate login returns the fresh position).
 //! * A failing database is retried every `retry_interval`, logged at `error`, and never drops a save. A load that
@@ -246,7 +246,7 @@ impl PersistHandle {
     }
 
     /// Queue a save. A newer snapshot replaces an unwritten older one, while every audit line is retained. The
-    /// calling tick thread waits if the bounded audit backlog is full; shutdown releases that wait to drain the queue.
+    /// calling tick thread waits if either bounded backlog is full; shutdown releases that wait for the final tick.
     pub fn try_save(&self, req: SaveRequest) {
         let character_id = req.character_id;
         let Some(mut queued) = self.pending.reserve(Some(character_id), req.audit.len()) else {
