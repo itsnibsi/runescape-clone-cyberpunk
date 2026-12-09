@@ -4,15 +4,15 @@ Plan: `docs/plans/2026-12-08-skills.md`. Code: `shared::skills`, `shared::xp`, `
 and levels, `work.rs` what a character is busy at, one module per skill), `client/scripts/ui/skills_panel.gd`,
 `xp_drops.gd`, `ui/make_panel.gd`.
 
-Four skills so far: Salvaging, Fabrication, Fishing and Cooking, levels 1 to 99 on the classic curve.
+Eight skills so far: Salvaging, Fabrication, Fishing and Cooking, and Attack, Strength, Defence and Constitution (`combat.md`), levels 1 to 99 on the classic curve. Constitution starts at 10.
 
 ## Who supplies whom
 | Skill | Needs | Gives | Supplies |
 |---|---|---|---|
 | Salvaging | pry bar | scrap steel, copper wire, spring steel | Fabrication |
 | Fishing | hand line; eel trap for eels | raw canal fish, eel, mudcarp | Cooking |
-| Fabrication | the metals | shiv, eel trap, welding mask | Fishing (the trap), combat later |
-| Cooking | raw fish | cooked fish | healing, with combat |
+| Fabrication | the metals | shiv, eel trap, welding mask | Fishing (the trap), combat (the shiv, the mask) |
+| Cooking | raw fish | cooked fish | healing, eaten in a fight |
 
 ## Gathering
 - Click a source: walk up to it, then a turn every 4 beats (2.4 s), each with a chance of one item and its XP, until the

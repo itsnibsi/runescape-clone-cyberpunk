@@ -1,14 +1,22 @@
 extends PanelContainer
-## The right-click menu. It closes when something is chosen and at anything else: a key, a click elsewhere, scrolling,
-## a camera drag, the pointer wandering off or the game losing focus. Only a left click elsewhere is used up by closing;
-## everything else still does its own job.
+## The right-click menu. It closes when something is chosen and at anything else that does something: a key the game
+## uses, a click elsewhere, scrolling, a camera drag or the pointer wandering off. Keys with no job (Ctrl, Shift, Print
+## Screen) and the game losing focus leave it open, so it can be photographed. Only a left click elsewhere is used up by
+## closing; everything else still does its own job.
 
 const Interaction := preload("res://scripts/interaction.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const LEAVE_MARGIN := 40.0
+## The keys that do something in the game: the screen, chat, run, the dev view and the camera. Pressing one moves or
+## opens something, so a menu pinned to the old picture goes.
+const GAME_KEYS := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_R, KEY_F1,
+	KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
 
 signal chosen(entry: Dictionary)
 
+## Where the last menu was opened (the click that asked for it) and when an entry was last chosen.
+var opened_at := Vector2.ZERO
+var chosen_msec := -10000
 var _entries: Array = []
 var _rows := VBoxContainer.new()
 
@@ -21,6 +29,7 @@ func _init() -> void:
 
 func open(at: Vector2, entries: Array) -> void:
 	_entries = entries
+	opened_at = at
 	for row in _rows.get_children():
 		_rows.remove_child(row)
 		row.queue_free()
@@ -44,13 +53,19 @@ func choose(index: int) -> void:
 	if not visible or index < 0 or index >= _entries.size():
 		return
 	close()
+	chosen_msec = Time.get_ticks_msec()
 	chosen.emit(_entries[index])
+
+## Whether this key press does something in the game.
+static func is_game_key(event: InputEventKey) -> bool:
+	return event.keycode in GAME_KEYS or event.physical_keycode in GAME_KEYS
 
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		close()
+	if event is InputEventKey:
+		if event.pressed and not event.echo and is_game_key(event):
+			close()
 	elif event is InputEventMouseButton and event.pressed:
 		var wheel: bool = event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
 		if wheel or not get_global_rect().has_point(event.position):
@@ -58,10 +73,6 @@ func _input(event: InputEvent) -> void:
 			if event.button_index == MOUSE_BUTTON_LEFT:
 				get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and not get_global_rect().grow(LEAVE_MARGIN).has_point(event.position):
-		close()
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		close()
 
 func _row(index: int, entry: Dictionary) -> Control:

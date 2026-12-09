@@ -28,6 +28,9 @@ func run(_args: PackedStringArray) -> void:
 	var untaught: Variant = await _skills()
 	if not (untaught is String and untaught.is_empty()):
 		return _fail(str(untaught))
+	var unhurt: Variant = await _fighting()
+	if not (unhurt is String and unhurt.is_empty()):
+		return _fail(str(unhurt))
 	var unmade: Variant = await _making()
 	if not (unmade is String and unmade.is_empty()):
 		return _fail(str(unmade))
@@ -181,7 +184,7 @@ func _skills() -> Variant:
 	if panel.level_of("Salvaging") != 5 or panel.total() != 6:
 		return "skills show %d and a total of %d" % [panel.level_of("Salvaging"), panel.total()]
 	var shown := [panel.level_text("Salvaging"), panel.left_text("Salvaging"), panel.total_text()]
-	if shown != ["5/99", "To next level: 62 XP", "6/198"]:
+	if shown != ["5", "To next level: 62 XP", "6"]:
 		return "skills read %s" % [shown]
 	if not is_equal_approx(panel.progress_of("Salvaging"), 0.5) or panel.progress_of("Fishing") != 0.0:
 		return "progress is %s and %s" % [panel.progress_of("Salvaging"), panel.progress_of("Fishing")]
@@ -200,18 +203,70 @@ XP: 14,000,000" or panel.total() != 99:
 		return "at the top the tip reads %s" % panel.tip_of("Salvaging")
 	if panel.left_text("Salvaging") != "Max level" or panel.progress_of("Salvaging") != 1.0:
 		return "at the top: %s, %s" % [panel.left_text("Salvaging"), panel.progress_of("Salvaging")]
+	if panel.health_text() != "-":
+		return "health reads %s before it is told" % panel.health_text()
+	panel.show_health(40, 100)
+	panel.show_skills([row.call("Salvaging", 5, 450, 388, 512)])
+	if panel.health_text() != "40/100":
+		return "health reads %s" % panel.health_text()
 	panel.queue_free()
 	var drops: Control = load("res://scripts/ui/xp_drops.gd").new()
 	add_child(drops)
-	drops.add("Salvaging", 15, Vector2(1000, 40))
-	drops.add("Fishing", 22, Vector2(1000, 40))
-	if drops.texts() != ["+15 Salvaging", "+22 Fishing"]:
+	drops.add("Salvaging", 15)
+	drops.add("Fishing", 22)
+	drops.add("Salvaging", 15)
+	if drops.texts() != ["Salvaging +30", "Fishing +22"]:
 		return "drops read %s" % [drops.texts()]
 	await get_tree().create_timer(drops.SECONDS + 0.3).timeout
 	if not drops.texts().is_empty():
 		return "drops stayed: %s" % [drops.texts()]
 	drops.queue_free()
+	var markup_problem: String = load("res://scripts/markup.gd").check()
+	if not markup_problem.is_empty():
+		return markup_problem
+	var orb: Control = load("res://scripts/minimap.gd").new()
+	add_child(orb)
+	orb.show_health(62, 100)
+	if orb.health_text() != "62":
+		return "health orb reads %s" % orb.health_text()
+	orb.queue_free()
 	return await _notices()
+
+## The health bar over a fighter and the numbers that rise from a hit.
+func _fighting() -> Variant:
+	var view: Node3D = load("res://scripts/entity_view.gd").new()
+	add_child(view)
+	view.setup(7, false, "Dog")
+	if view.health_bar() != -1.0:
+		return "a bar shows over someone unhurt"
+	view.set_health(30, 40)
+	if not is_equal_approx(view.health_bar(), 0.75):
+		return "the bar reads %s, not 0.75" % view.health_bar()
+	view.show_hit(12)
+	view.show_hit(0)
+	if view.hit_count() != 2:
+		return "%d hit numbers, not 2" % view.hit_count()
+	await get_tree().create_timer(view.HIT_SECONDS + 0.3).timeout
+	if view.hit_count() != 0:
+		return "%d hit numbers stayed" % view.hit_count()
+	view.queue_free()
+	var dog: Node3D = load("res://scripts/entity_view.gd").new()
+	add_child(dog)
+	dog.setup(8, false, "Feral dog", "creatures/feral_dog.tscn")
+	if dog.bounds().size.y > 1.0:
+		return "the dog is as tall as a person: %s" % dog.bounds().size
+	dog.set_motion(2)
+	if dog.clip() != "Run":
+		return "the dog runs as '%s'" % dog.clip()
+	dog.attack(Vector3(0.0, 0.0, 5.0))
+	await get_tree().create_timer(0.07).timeout
+	if dog.jolt_distance() <= 0.01:
+		return "a swing does not move the body"
+	await get_tree().create_timer(0.5).timeout
+	if dog.jolt_distance() > 0.001:
+		return "the body stayed %s out of place" % dog.jolt_distance()
+	dog.queue_free()
+	return ""
 
 ## Notices over the action area: they stack to three, repeat as one, and fade.
 func _notices() -> Variant:
@@ -234,6 +289,39 @@ func _notices() -> Variant:
 	if not notices.texts().is_empty():
 		return "notices stayed: %s" % [notices.texts()]
 	notices.queue_free()
+	return await _floating_notices()
+
+## A notice about a thing in the world floats over it and follows it; one about nothing stacks below.
+func _floating_notices() -> Variant:
+	var camera := Camera3D.new()
+	add_child(camera)
+	camera.look_at_from_position(Vector3(0.0, 3.0, 6.0), Vector3(0.0, 0.5, 0.0))
+	var notices: Control = load("res://scripts/ui/notice.gd").new()
+	notices.camera = camera
+	add_child(notices)
+	var spot := [Vector3(0.0, 0.4, 0.0)]
+	notices.show_text("The fish have gone.", false, func() -> Variant: return spot[0])
+	notices.show_text("Level gained.")
+	await get_tree().process_frame
+	var found: Array = notices.floating()
+	if found.size() != 1 or notices.texts().size() != 2:
+		return "floating %s, all %s" % [found, notices.texts()]
+	var home: Vector2 = camera.unproject_position(spot[0])
+	var at: Vector2 = found[0][1]
+	if absf(at.x - home.x) > 2.0 or at.y >= home.y:
+		return "the notice sits at %s, not above %s" % [at, home]
+	spot[0] = Vector3(1.5, 0.4, 0.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var moved: Vector2 = notices.floating()[0][1]
+	if moved.x <= at.x + 5.0:
+		return "the notice did not follow: %s then %s" % [at, moved]
+	spot[0] = null
+	await get_tree().process_frame
+	if not notices.floating().is_empty():
+		return "a notice stayed over something that is gone"
+	notices.queue_free()
+	camera.queue_free()
 	return ""
 
 ## The dialogue window: a line, choices, and what clicks and keys ask for.

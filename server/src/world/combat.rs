@@ -1,0 +1,653 @@
+//! Fighting: who is hitting whom, the rolls, health, drops, and what death does. Players and NPCs are the same kind of
+//! thing here, a [`Creature`] with a target, so any two can fight.
+//!
+//! Every roll comes from the world's seeded generator, in entity-id order. Content states swing speeds in beats.
+
+use super::interaction::{Action, Order, Target};
+use super::interest::chebyshev;
+use super::items::{PRIVATE_TICKS, PUBLIC_TICKS, tell};
+use super::npc::Npc;
+use super::player::{Player, PlayerId};
+use super::scene::Fight;
+use super::{Outbound, World, save_of};
+use crate::persist::AuditEntry;
+use shared::combat::{
+    EAT_DELAY_BEATS, Levels, UNARMED_SPEED_BEATS, hit_chance_permille, max_health, max_hit,
+    xp_for_damage,
+};
+use shared::constants::{TICKS_PER_BEAT, step_ticks};
+use shared::coords::TileCoord;
+use shared::equipment::GearSlot;
+use shared::inventory::ItemStack;
+use shared::pathfinding::{find_path, find_path_to};
+use shared::protocol::{EntityMove, ServerMessage};
+use shared::reach::{Footprint, in_reach};
+use shared::skills::Skill;
+
+/// What every fighter has: health, whom it is fighting, and when it may swing next.
+#[derive(Clone, Debug, Default)]
+pub struct Creature {
+    pub health: u32,
+    /// Entity id.
+    pub target: Option<u32>,
+    /// The first tick on which it may swing again. Changing target does not move it.
+    pub next_swing: u64,
+    /// The last tick on which it hit or was hit; health comes back only after a quiet while.
+    pub last_fight: u64,
+}
+
+/// Something that happened in a fight, told to those who can see it once the tick is over.
+#[derive(Clone, Copy, Debug)]
+pub(super) enum Event {
+    Hit {
+        attacker: u32,
+        target: u32,
+        damage: u32,
+    },
+    Health {
+        entity: u32,
+        current: u32,
+        max: u32,
+    },
+}
+
+/// A dead NPC, waiting to stand at home again.
+#[derive(Clone, Debug)]
+pub(super) struct Respawn {
+    at: u64,
+    id: u32,
+    npc: Npc,
+}
+
+/// What goes into a swing.
+struct Stats {
+    attack: u8,
+    strength: u8,
+    defence: u8,
+    accuracy: u32,
+    damage: u32,
+    armour: u32,
+    speed: u8,
+}
+
+const KNOCKED_OUT: &str = "You black out. You wake at the clinic.";
+const NOT_FOOD: &str = "You can't eat that.";
+const NO_FIGHTING: &str = "You can't fight here.";
+/// Quiet beats before health starts to come back.
+const QUIET_BEATS: u64 = 6;
+/// Percent of maximum health that comes back each beat, out in the world and in a safe zone.
+const REGEN_PERCENT: u32 = 1;
+const REGEN_PERCENT_SAFE: u32 = 10;
+
+fn footprint_of(pos: TileCoord) -> Footprint {
+    Footprint {
+        x: pos.x,
+        y: pos.y,
+        width: 1,
+        length: 1,
+        plane: pos.plane,
+    }
+}
+
+impl World {
+    /// Most health `player` can have.
+    pub(super) fn max_health_of(player: &Player) -> u32 {
+        max_health(Levels::from_xp(&player.skills).constitution)
+    }
+
+    fn max_health_for(&self, id: u32) -> u32 {
+        if let Some(player) = self.players.get(&PlayerId(id)) {
+            Self::max_health_of(player)
+        } else {
+            let npc = self.npcs.get(&id);
+            npc.and_then(|n| n.scene.life.fight.as_ref())
+                .map_or(0, |f| f.health)
+        }
+    }
+
+    fn creature(&self, id: u32) -> Option<&Creature> {
+        match self.players.get(&PlayerId(id)) {
+            Some(p) => Some(&p.creature),
+            None => self.npcs.get(&id).map(|n| &n.creature),
+        }
+    }
+
+    fn creature_mut(&mut self, id: u32) -> Option<&mut Creature> {
+        if self.players.contains_key(&PlayerId(id)) {
+            self.players.get_mut(&PlayerId(id)).map(|p| &mut p.creature)
+        } else {
+            self.npcs.get_mut(&id).map(|n| &mut n.creature)
+        }
+    }
+
+    /// Where a creature stands, if it is in the world.
+    fn creature_pos(&self, id: u32) -> Option<TileCoord> {
+        match self.players.get(&PlayerId(id)) {
+            Some(p) => Some(p.pos),
+            None => self.npcs.get(&id).map(|n| n.pos),
+        }
+    }
+
+    fn footprint_for(&self, id: u32) -> Option<Footprint> {
+        match self.players.get(&PlayerId(id)) {
+            Some(p) => Some(footprint_of(p.pos)),
+            None => self.npcs.get(&id).map(Npc::footprint),
+        }
+    }
+
+    fn stats_of(&self, id: u32) -> Option<Stats> {
+        if let Some(player) = self.players.get(&PlayerId(id)) {
+            let levels = Levels::from_xp(&player.skills);
+            let mut stats = Stats {
+                attack: levels.attack,
+                strength: levels.strength,
+                defence: levels.defence,
+                accuracy: 0,
+                damage: 0,
+                armour: 0,
+                speed: UNARMED_SPEED_BEATS,
+            };
+            for slot in GearSlot::ALL {
+                let worn = player.worn.get(slot.index());
+                let gear = worn.and_then(|s| self.item_info.get(&s.item)?.gear);
+                let Some(gear) = gear else { continue };
+                stats.accuracy += gear.accuracy;
+                stats.damage += gear.damage;
+                stats.armour += gear.armour;
+                if slot == GearSlot::MainHand && gear.speed > 0 {
+                    stats.speed = gear.speed;
+                }
+            }
+            return Some(stats);
+        }
+        let fight = self.npcs.get(&id)?.scene.life.fight.as_ref()?;
+        Some(Stats {
+            attack: fight.attack,
+            strength: fight.strength,
+            defence: fight.defence,
+            accuracy: fight.accuracy,
+            damage: fight.damage,
+            armour: fight.armour,
+            speed: fight.speed,
+        })
+    }
+
+    fn tell_health(&mut self, id: u32) {
+        let (Some(creature), max) = (self.creature(id), self.max_health_for(id)) else {
+            return;
+        };
+        let current = creature.health;
+        self.combat_events.push(Event::Health {
+            entity: id,
+            current,
+            max,
+        });
+    }
+
+    /// A newly joined player's health, from what was saved.
+    pub(super) fn start_health(&mut self, id: PlayerId, saved: Option<u32>) {
+        let Some(player) = self.players.get_mut(&id) else {
+            return;
+        };
+        let max = Self::max_health_of(player);
+        player.creature.health = saved.map_or(max, |h| h.clamp(1, max));
+        self.tell_health(id.0);
+    }
+
+    /// `Attack` has been chosen on an NPC the player has reached.
+    pub(super) fn start_fight(&mut self, id: PlayerId, npc: u32, out: &mut Vec<Outbound>) {
+        let fights = self
+            .npcs
+            .get(&npc)
+            .is_some_and(|n| n.scene.life.fight.is_some());
+        if !fights {
+            return;
+        }
+        let safe = self.in_safe_zone(id.0) || self.in_safe_zone(npc);
+        if let Some(player) = self.players.get_mut(&id) {
+            if safe {
+                player.creature.target = None;
+                return tell(player, NO_FIGHTING, out);
+            }
+            player.creature.target = Some(npc);
+        }
+    }
+
+    fn in_safe_zone(&self, id: u32) -> bool {
+        self.creature_pos(id)
+            .is_some_and(|at| shared::zones::is_safe(&self.cfg.zones, at))
+    }
+
+    /// Eat the food in an inventory slot.
+    pub(super) fn eat(&mut self, id: PlayerId, slot: u8, out: &mut Vec<Outbound>) {
+        let tick = self.tick;
+        let Some(player) = self.players.get_mut(&id) else {
+            return;
+        };
+        let Some(stack) = player.inventory.get(usize::from(slot)) else {
+            return;
+        };
+        let heal = self.item_info.get(&stack.item).map_or(0, |i| i.heal);
+        if heal == 0 {
+            return tell(player, NOT_FOOD, out);
+        }
+        // Eaten even when it does nothing: that is the player's own waste, but it still says so.
+        let max = Self::max_health_of(player);
+        let before = player.creature.health;
+        player.inventory.remove(usize::from(slot), 1);
+        player.creature.health = (before + heal).min(max);
+        let swing = player.creature.next_swing.max(tick);
+        player.creature.next_swing = swing + u64::from(EAT_DELAY_BEATS) * TICKS_PER_BEAT;
+        let healed = player.creature.health - before;
+        let name = self
+            .item_info
+            .get(&stack.item)
+            .map_or("food", |i| i.name.as_str());
+        let line = if healed > 0 {
+            format!("You eat the {name}. It heals {healed}.")
+        } else {
+            format!("You eat the {name}.")
+        };
+        tell(player, line, out);
+        if healed > 0 {
+            self.tell_health(id.0);
+        }
+        self.hands_changed(id, stack.item, -1, "eat");
+    }
+
+    /// Stage 4: everyone with a target who is next to it and ready swings, in entity-id order.
+    pub(super) fn stage_combat(&mut self) {
+        let mut ids: Vec<u32> = self.players.keys().map(|p| p.0).collect();
+        ids.extend(self.npcs.keys());
+        ids.sort_unstable();
+        for &id in &ids {
+            let Some(target) = self.creature(id).and_then(|c| c.target) else {
+                continue;
+            };
+            // No fight survives a step into a safe zone, whoever walked.
+            if self.in_safe_zone(id) || self.in_safe_zone(target) {
+                if let Some(c) = self.creature_mut(id) {
+                    c.target = None;
+                }
+                continue;
+            }
+            let (Some(at), Some(there)) = (self.creature_pos(id), self.footprint_for(target))
+            else {
+                if let Some(c) = self.creature_mut(id) {
+                    c.target = None;
+                }
+                continue;
+            };
+            if !in_reach(&self.collision, at, &there, false) {
+                self.keep_up(id, target);
+                continue;
+            }
+            if self.creature(id).is_some_and(|c| self.tick >= c.next_swing) {
+                self.swing(id, target);
+            }
+        }
+        self.regenerate();
+    }
+
+    /// Once a beat, a player who has been out of a fight for a while heals a little, a lot in a safe zone.
+    fn regenerate(&mut self) {
+        if !self.tick.is_multiple_of(TICKS_PER_BEAT) {
+            return;
+        }
+        let quiet_since = self.tick.saturating_sub(QUIET_BEATS * TICKS_PER_BEAT);
+        let ids: Vec<PlayerId> = self.players.keys().copied().collect();
+        for id in ids {
+            let safe = self.in_safe_zone(id.0);
+            let Some(player) = self.players.get_mut(&id) else {
+                continue;
+            };
+            let max = Self::max_health_of(player);
+            let c = &mut player.creature;
+            if c.health >= max || c.last_fight > quiet_since {
+                continue;
+            }
+            let percent = if safe {
+                REGEN_PERCENT_SAFE
+            } else {
+                REGEN_PERCENT
+            };
+            c.health = (c.health + (max * percent / 100).max(1)).min(max);
+            self.tell_health(id.0);
+        }
+    }
+
+    /// A player whose target has moved off goes after it again; an NPC does so in its own stage.
+    fn keep_up(&mut self, id: u32, target: u32) {
+        let Some(player) = self.players.get(&PlayerId(id)) else {
+            return;
+        };
+        let option = self
+            .npcs
+            .get(&target)
+            .and_then(|n| n.scene.options.iter().position(|o| o == "Attack"));
+        let Some(option) = option else {
+            if let Some(p) = self.players.get_mut(&PlayerId(id)) {
+                p.creature.target = None;
+            }
+            return;
+        };
+        if player.pending.is_none() && player.path.is_empty() {
+            let action = Action {
+                target: Target::Npc(target),
+                option: option as u8,
+                using: None,
+            };
+            let run = player.run;
+            self.obey(PlayerId(id), Order::Act { action, run });
+        }
+    }
+
+    fn swing(&mut self, attacker: u32, target: u32) {
+        let (Some(a), Some(d)) = (self.stats_of(attacker), self.stats_of(target)) else {
+            return;
+        };
+        let tick = self.tick;
+        if let Some(c) = self.creature_mut(attacker) {
+            c.next_swing = tick + u64::from(a.speed) * TICKS_PER_BEAT;
+            c.last_fight = tick;
+        }
+        if let Some(c) = self.creature_mut(target) {
+            c.last_fight = tick;
+        }
+        let chance = hit_chance_permille(a.attack, a.accuracy, d.defence, d.armour);
+        let landed = self.rng.between(1, 1000) <= u64::from(chance);
+        let rolled = if landed {
+            self.rng
+                .between(0, u64::from(max_hit(a.strength, a.damage))) as u32
+        } else {
+            0
+        };
+        let Some(left) = self.creature(target).map(|c| c.health) else {
+            return;
+        };
+        let damage = rolled.min(left);
+        self.combat_events.push(Event::Hit {
+            attacker,
+            target,
+            damage,
+        });
+        // Being hit is an answer: whoever was not fighting turns on the one who hit.
+        // Someone busy, or walking away, is not pulled into it.
+        let free = self
+            .players
+            .get(&PlayerId(target))
+            .is_none_or(|p| p.work.is_none() && p.path.is_empty() && p.pending.is_none());
+        if let Some(c) = self.creature_mut(target)
+            && c.target.is_none()
+            && free
+        {
+            c.target = Some(attacker);
+        }
+        if damage == 0 {
+            return;
+        }
+        if let Some(c) = self.creature_mut(target) {
+            c.health -= damage;
+        }
+        self.tell_health(target);
+        let mut out = Vec::new();
+        if self.players.contains_key(&PlayerId(attacker)) {
+            let (style, constitution) = xp_for_damage(damage);
+            self.add_xp(PlayerId(attacker), Skill::Attack, style, &mut out);
+            self.add_xp(
+                PlayerId(attacker),
+                Skill::Constitution,
+                constitution,
+                &mut out,
+            );
+            self.pending_out.extend(out);
+        }
+        if left == damage {
+            self.fell(attacker, target);
+        }
+    }
+
+    /// `victim` has no health left.
+    fn fell(&mut self, killer: u32, victim: u32) {
+        for p in self.players.values_mut() {
+            if p.creature.target == Some(victim) {
+                p.creature.target = None;
+            }
+            // Nobody keeps walking to something that is gone.
+            if p.pending.is_some_and(|a| a.target == Target::Npc(victim)) {
+                p.pending = None;
+                p.chasing = None;
+                p.path.clear();
+            }
+        }
+        for n in self.npcs.values_mut() {
+            if n.creature.target == Some(victim) {
+                n.creature.target = None;
+            }
+        }
+        if self.players.contains_key(&PlayerId(victim)) {
+            return self.knock_out(PlayerId(victim));
+        }
+        let Some(mut npc) = self.npcs.remove(&victim) else {
+            return;
+        };
+        if let Some(fight) = npc.scene.life.fight.clone() {
+            let owner = self.players.get(&PlayerId(killer)).map(|p| p.character_id);
+            for stack in self.roll_drops(&fight) {
+                self.lay_drop(npc.pos, stack, owner);
+            }
+            let wait = u64::from(fight.respawn) * TICKS_PER_BEAT;
+            npc.creature = Creature {
+                health: fight.health,
+                ..Creature::default()
+            };
+            npc.path.clear();
+            npc.pos = npc.scene.pos;
+            npc.busy = 0;
+            self.respawning.push(Respawn {
+                at: self.tick + wait,
+                id: victim,
+                npc,
+            });
+        }
+        if let Some(player) = self.players.get(&PlayerId(killer)) {
+            self.saves.push(save_of(player));
+        }
+    }
+
+    /// The always table, then one pick from the main table by weight.
+    fn roll_drops(&mut self, fight: &Fight) -> Vec<ItemStack> {
+        let mut stacks = Vec::new();
+        for line in &fight.always {
+            let count = self
+                .rng
+                .between(u64::from(line.count[0]), u64::from(line.count[1]));
+            stacks.push(ItemStack {
+                item: line.item,
+                count: count as u32,
+            });
+        }
+        let total: u64 =
+            fight.main.iter().map(|l| u64::from(l.weight)).sum::<u64>() + u64::from(fight.nothing);
+        if total > 0 {
+            let mut pick = self.rng.between(1, total);
+            for line in &fight.main {
+                if pick <= u64::from(line.weight) {
+                    let count = self
+                        .rng
+                        .between(u64::from(line.count[0]), u64::from(line.count[1]));
+                    stacks.push(ItemStack {
+                        item: line.item,
+                        count: count as u32,
+                    });
+                    break;
+                }
+                pick -= u64::from(line.weight);
+            }
+        }
+        stacks
+    }
+
+    /// A player has lost the fight: back at the clinic with full health. Nothing is lost yet.
+    fn knock_out(&mut self, id: PlayerId) {
+        let clinic = self.cfg.clinic.unwrap_or(self.cfg.spawn);
+        self.teleport(id, clinic);
+        self.jumped.insert(id.0);
+        if let Some(player) = self.players.get_mut(&id) {
+            player.work = None;
+            player.busy = 0;
+            player.chasing = None;
+            player.creature.target = None;
+            player.creature.health = Self::max_health_of(player);
+            self.pending_out.push(Outbound {
+                conn: player.conn,
+                msg: ServerMessage::Teleported { at: clinic },
+            });
+            tell(player, KNOCKED_OUT, &mut self.pending_out);
+        }
+        self.tell_health(id.0);
+    }
+
+    /// One NPC that has a target: give up if it has strayed from home, else close in. `None` if it is not fighting.
+    pub(super) fn fight_ai(&mut self, id: u32, can_step: bool) -> Option<Option<EntityMove>> {
+        let npc = self.npcs.get(&id)?;
+        let target = npc.creature.target?;
+        let leash = i64::from(npc.scene.life.fight.as_ref()?.leash);
+        let (home, here) = (npc.scene.pos, npc.pos);
+        let Some(there) = self.footprint_for(target) else {
+            self.npcs.get_mut(&id)?.creature.target = None;
+            return None;
+        };
+        if chebyshev(home, here) > leash || there.plane != here.plane {
+            let npc = self.npcs.get_mut(&id)?;
+            npc.creature.target = None;
+            npc.path = find_path(&self.collision, here, home).steps.into();
+            return Some(None);
+        }
+        if in_reach(&self.collision, here, &there, false) {
+            self.npcs.get_mut(&id)?.path.clear();
+            return Some(None);
+        }
+        if !can_step {
+            return Some(None);
+        }
+        let goal = TileCoord::new(there.x, there.y, there.plane);
+        let path = find_path_to(&self.collision, here, goal, |t| {
+            in_reach(&self.collision, t, &there, false)
+        });
+        let step = *path.steps.first()?;
+        let npc = self.npcs.get_mut(&id)?;
+        npc.pos = step;
+        npc.path.clear();
+        npc.busy = step_ticks(true);
+        Some(Some(EntityMove {
+            id,
+            steps: vec![step],
+            run: true,
+        }))
+    }
+
+    /// An NPC with nothing to fight heals, and walks home if it is out of its place.
+    pub(super) fn rest_ai(&mut self, id: u32) {
+        let heal_now = self.tick.is_multiple_of(TICKS_PER_BEAT);
+        let Some(npc) = self.npcs.get_mut(&id) else {
+            return;
+        };
+        let Some(fight) = npc.scene.life.fight.as_ref() else {
+            return;
+        };
+        let max = fight.health;
+        let radius = match npc.scene.life.movement {
+            super::scene::Movement::Wander(r) => i64::from(r),
+            _ => 0,
+        };
+        if npc.creature.target.is_none() && npc.path.is_empty() && npc.busy == 0 {
+            let away = chebyshev(npc.scene.pos, npc.pos) > radius;
+            if away {
+                let steps = find_path(&self.collision, npc.pos, npc.scene.pos).steps;
+                npc.path = steps.into();
+            }
+        }
+        if heal_now && npc.creature.target.is_none() && npc.creature.health < max {
+            npc.creature.health = (npc.creature.health + (max / 10).max(1)).min(max);
+            self.tell_health(id);
+        }
+    }
+
+    /// Stage 6: the dead come back.
+    pub(super) fn stage_respawns(&mut self) {
+        let tick = self.tick;
+        let (due, waiting): (Vec<_>, Vec<_>) = std::mem::take(&mut self.respawning)
+            .into_iter()
+            .partition(|r| r.at <= tick);
+        self.respawning = waiting;
+        for r in due {
+            self.npcs.insert(r.id, r.npc);
+        }
+    }
+
+    /// Tell everyone who can see them what happened this tick. Before visibility is updated, so a death is seen.
+    pub(super) fn stage_combat_views(&mut self, out: &mut Vec<Outbound>) {
+        out.append(&mut self.pending_out);
+        let events = std::mem::take(&mut self.combat_events);
+        for player in self.players.values() {
+            let sees = |e: u32| e == player.id.0 || player.known.contains(&e);
+            for event in &events {
+                let msg = match *event {
+                    Event::Hit {
+                        attacker,
+                        target,
+                        damage,
+                    } if sees(attacker) || sees(target) => ServerMessage::Hit {
+                        attacker,
+                        target,
+                        damage,
+                    },
+                    Event::Health {
+                        entity,
+                        current,
+                        max,
+                    } if sees(entity) => ServerMessage::Health {
+                        entity,
+                        current,
+                        max,
+                    },
+                    _ => continue,
+                };
+                out.push(Outbound {
+                    conn: player.conn,
+                    msg,
+                });
+            }
+        }
+    }
+
+    /// Items from a kill, lying where it fell, the killer's alone for a while.
+    pub(super) fn lay_drop(&mut self, at: TileCoord, stack: ItemStack, owner: Option<i64>) {
+        self.lay_owned(at, stack, owner, self.tick + PRIVATE_TICKS, PUBLIC_TICKS);
+        self.audit.push(AuditEntry {
+            tick: self.tick,
+            character_id: owner,
+            item: stack.item,
+            count: i64::from(stack.count),
+            reason: "npc_drop",
+        });
+    }
+
+    /// What fighting adds to the world's digest.
+    pub(super) fn combat_digest(&self) -> Vec<u64> {
+        let mut words = Vec::new();
+        let creatures = self.players.values().map(|p| &p.creature);
+        for c in creatures.chain(self.npcs.values().map(|n| &n.creature)) {
+            words.extend([
+                u64::from(c.health),
+                u64::from(c.target.unwrap_or(0)),
+                c.next_swing,
+            ]);
+        }
+        for r in &self.respawning {
+            words.extend([r.at, u64::from(r.id)]);
+        }
+        words
+    }
+}

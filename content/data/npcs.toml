@@ -106,3 +106,11 @@ options = ["Fish"]
 model = "spots/deep_water.tscn"
 in_water = true
 gather = { skill = "fishing", level = 15, xp = 40, item = "item.raw_mudcarp", tool = "item.hand_line", chance = [35, 75] }
+
+[npc.feral_dog]
+name = "Feral dog"
+examine = "Used to belong to someone. Has since revised the arrangement."
+options = ["Attack"]
+combat_level = 3
+model = "creatures/feral_dog.tscn"
+fight = { health = 40, attack = 3, strength = 3, defence = 2, speed = 4, leash = 8, respawn = 30, drops = { always = [{ item = "item.gnawed_bone" }], main = [{ item = "item.scrap_steel", count = [1, 2], weight = 6 }, { item = "item.copper_wire", count = [1, 3], weight = 3 }], nothing = 3 } }

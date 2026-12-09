@@ -72,6 +72,8 @@ fn world_with(spots: Vec<SceneNpc>, code: &str) -> TestWorld {
         wear: None,
         value: 1,
         tradeable: true,
+        gear: None,
+        heal: 0,
     };
     let scene = Scene {
         items: [(FISH, item)].into(),

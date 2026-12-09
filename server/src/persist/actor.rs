@@ -370,6 +370,7 @@ mod tests {
             bank: Vec::new(),
             vars: Vec::new(),
             skills: Vec::new(),
+            health: None,
         }
     }
 

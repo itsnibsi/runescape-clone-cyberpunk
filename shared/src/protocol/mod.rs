@@ -16,7 +16,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 20;
+pub const PROTOCOL_VERSION: u16 = 21;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -159,6 +159,10 @@ pub enum ClientMessage {
     },
     /// The client has closed the make window.
     MakeClose,
+    /// Intent: eat the food in this inventory slot.
+    Eat {
+        slot: u8,
+    },
 }
 
 /// What an item is used on.
@@ -317,6 +321,18 @@ pub enum ServerMessage {
     /// The recipient was moved straight to `at` (the `::tele` dev command): stand there at once, no walking.
     Teleported {
         at: TileCoord,
+    },
+    /// The health of a creature the recipient can see (or of the recipient), after it changes.
+    Health {
+        entity: u32,
+        current: u32,
+        max: u32,
+    },
+    /// A swing by `attacker` at `target` landed with `damage` (0 is a miss), seen by those who see either.
+    Hit {
+        attacker: u32,
+        target: u32,
+        damage: u32,
     },
 }
 

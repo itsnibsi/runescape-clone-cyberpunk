@@ -2,8 +2,8 @@
 version = 1
 
 [next]
-item = 27
-npc = 12
+item = 28
+npc = 13
 object = 36
 var = 3
 shop = 2
@@ -19,6 +19,7 @@ cooked_mudcarp = 24
 copper_wire = 4
 eel_trap = 15
 empty_tin = 5
+gnawed_bone = 27
 hand_line = 16
 hard_hat = 13
 pipe_wrench = 6
@@ -44,6 +45,7 @@ clinic_medic = 3
 deep_water = 9
 dockhand_mara = 1
 eel_run = 10
+feral_dog = 12
 fishing_spot = 11
 hauler = 4
 shopkeeper_bel = 5

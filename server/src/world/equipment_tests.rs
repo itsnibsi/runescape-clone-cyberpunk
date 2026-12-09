@@ -21,6 +21,8 @@ fn scene() -> Scene {
         wear,
         value: 0,
         tradeable: true,
+        gear: None,
+        heal: 0,
     };
     Scene {
         items: [

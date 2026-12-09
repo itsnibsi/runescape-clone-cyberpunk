@@ -1,5 +1,6 @@
 //! Player entity: identity, position and the queued walking path.
 
+use super::combat::Creature;
 use super::interaction::Action;
 use super::scene::ObjectKey;
 use super::skills::Work;
@@ -37,6 +38,8 @@ pub struct PlayerProfile {
     pub vars: Vec<(u32, i32)>,
     /// `(Skill::index, xp)` for those with any.
     pub skills: Vec<(u8, u32)>,
+    /// Health points; `None` is full.
+    pub health: Option<u32>,
 }
 
 impl PlayerProfile {
@@ -53,6 +56,7 @@ impl PlayerProfile {
             bank: Vec::new(),
             vars: Vec::new(),
             skills: Vec::new(),
+            health: None,
         }
     }
 }
@@ -123,4 +127,6 @@ pub struct Player {
     pub work: Option<Work>,
     /// What onlookers were last told they are working at.
     pub work_sent: Option<TileCoord>,
+    /// Health, and whom they are fighting.
+    pub creature: Creature,
 }

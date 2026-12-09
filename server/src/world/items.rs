@@ -81,7 +81,13 @@ impl World {
     }
 
     /// Save `id` now, with the line that says why their hands changed.
-    fn hands_changed(&mut self, id: PlayerId, item: u32, count: i64, reason: &'static str) {
+    pub(super) fn hands_changed(
+        &mut self,
+        id: PlayerId,
+        item: u32,
+        count: i64,
+        reason: &'static str,
+    ) {
         let Some(player) = self.players.get_mut(&id) else {
             return;
         };
@@ -144,6 +150,25 @@ impl World {
             });
         }
         self.hands_changed(id, stack.item, -i64::from(stack.count), "drop");
+    }
+
+    /// Put a stack on the ground, the owner's alone until `public_at`, then anyone's for `public_for` more ticks.
+    pub(super) fn lay_owned(
+        &mut self,
+        position: TileCoord,
+        stack: ItemStack,
+        owner: Option<i64>,
+        public_at: u64,
+        public_for: u64,
+    ) {
+        self.lay(Lying {
+            position,
+            stack,
+            owner,
+            public_at: if owner.is_some() { public_at } else { 0 },
+            gone_at: Some(public_at + public_for),
+            spawn: None,
+        });
     }
 
     fn lay(&mut self, lying: Lying) {

@@ -546,6 +546,7 @@ mod tests {
                 vec![28, 3, 5],
             ),
             (ClientMessage::MakeClose, vec![29]),
+            (ClientMessage::Eat { slot: 3 }, vec![30, 3]),
         ] {
             assert_eq!(encode(&msg).unwrap(), bytes);
             assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), msg);
@@ -597,6 +598,22 @@ mod tests {
                     at: TileCoord::new(20, 15, 0),
                 },
                 vec![31, 40, 30, 0],
+            ),
+            (
+                ServerMessage::Health {
+                    entity: 2,
+                    current: 40,
+                    max: 100,
+                },
+                vec![32, 2, 40, 100],
+            ),
+            (
+                ServerMessage::Hit {
+                    attacker: 2,
+                    target: 7,
+                    damage: 12,
+                },
+                vec![33, 2, 7, 12],
             ),
         ] {
             assert_eq!(encode(&msg).unwrap(), bytes);

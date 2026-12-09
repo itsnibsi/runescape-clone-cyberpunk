@@ -33,6 +33,10 @@ fn verb(skill: Skill) -> &'static str {
         Skill::Fabrication => "make",
         Skill::Fishing => "catch",
         Skill::Cooking => "cook",
+        Skill::Attack => "fight",
+        Skill::Strength => "hit harder",
+        Skill::Defence => "take a hit",
+        Skill::Constitution => "take more punishment",
     }
 }
 
@@ -123,6 +127,14 @@ impl World {
         };
         player.skills[skill.index()] = xp_for_level(level);
         player.skills_dirty = true;
+        if skill == Skill::Constitution {
+            player.creature.health = World::max_health_of(player);
+            self.combat_events.push(super::combat::Event::Health {
+                entity: id.0,
+                current: player.creature.health,
+                max: player.creature.health,
+            });
+        }
         tell(
             player,
             format!("{} is now level {level}.", skill.name()),

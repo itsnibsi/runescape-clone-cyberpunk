@@ -3182,6 +3182,12 @@ x = 21
 y = 49
 route = [[21, 53], [16, 53], [16, 48], [21, 48]]
 
+[[npc]]
+key = "npc.feral_dog"
+x = 56
+y = 56
+wander = 3
+
 [[item]]
 key = "item.hand_line"
 x = 42

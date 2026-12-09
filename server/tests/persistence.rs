@@ -130,6 +130,7 @@ impl Client {
                 Some(
                     ServerMessage::Visibility { .. }
                     | ServerMessage::RunEnergy { .. }
+                    | ServerMessage::Health { .. }
                     | ServerMessage::GroundItems { .. },
                 ) => {}
                 other => panic!("while walking got {other:?}"),

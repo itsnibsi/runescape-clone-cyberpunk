@@ -18,8 +18,11 @@ func run(_args: PackedStringArray) -> void:
 	if not await _until(func() -> bool: return conn.own_id() >= 0 and world.views.has(conn.own_id())):
 		return _fail("no own entity view (%s)" % conn.last_error())
 
-	# The world is built from the map data: the town's two squares, with their ground and props.
-	var home: Array = [Vector2i(0, 0), Vector2i(1, 0)]
+	# The world is built from the map data: the square we stand in and its eight neighbours (the town and the ground around it).
+	var home: Array = []
+	for sx in range(-1, 2):
+		for sy in range(-1, 2):
+			home.append(Vector2i(sx, sy))
 	if not await _until(func() -> bool: return world.map.loaded_squares() == home):
 		return _fail("loaded squares are %s" % [world.map.loaded_squares()])
 	var meshes: int = world.map.find_children("*", "MeshInstance3D", true, false).size()
@@ -29,7 +32,11 @@ func run(_args: PackedStringArray) -> void:
 	if not world.map.loaded_squares().is_empty():
 		return _fail("far squares were not dropped")
 	world.map.show_around(Vector2i(70, 32))
-	if world.map.loaded_squares() != home:
+	var east: Array = []
+	for sx in range(0, 3):
+		for sy in range(-1, 2):
+			east.append(Vector2i(sx, sy))
+	if world.map.loaded_squares() != east:
 		return _fail("a neighbouring square was not loaded")
 
 	var own: int = conn.own_id()
@@ -569,10 +576,22 @@ func _windows(world: Node3D, conn: Node) -> Variant:
 	_press(world, windows.window_rect("messages").get_center(), MOUSE_BUTTON_LEFT)
 	if world.menu.visible:
 		return "a click on a window left the menu open"
+	# Keys with no job, and losing focus (a screenshot tool takes it), leave the menu be; a key the game uses closes it.
 	world.open_menu(middle)
+	for code in [KEY_CTRL, KEY_SHIFT, KEY_ALT, KEY_META, KEY_PRINT, KEY_CAPSLOCK, KEY_F12, KEY_X]:
+		var idle := InputEventKey.new()
+		idle.keycode = code
+		idle.pressed = true
+		world.menu._input(idle)
 	world.menu.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	if not world.menu.visible:
+		return "a key with no job, or losing focus, closed the menu"
+	var camera_key := InputEventKey.new()
+	camera_key.keycode = KEY_W
+	camera_key.pressed = true
+	world.menu._input(camera_key)
 	if world.menu.visible:
-		return "losing focus left the menu open"
+		return "a camera key left the menu open"
 
 	# A minimap of another shape still keeps its buttons in the corners and walks to the clicked tile.
 	var wide: Dictionary = JSON.parse_string(windows.serialize())
@@ -1223,7 +1242,7 @@ func _dressing(world: Node3D, conn: Node) -> Variant:
 ## A heap worked until something comes out, with the animation, XP and a level; and the spots in the canal.
 func _gathering(world: Node3D, conn: Node) -> Variant:
 	var skills: Control = world.slot_panels.skills
-	if skills.level_of("Salvaging") != 1 or skills.total() != 4:
+	if skills.level_of("Salvaging") != 1 or skills.total() != 17:
 		return "a new character's skills total %d" % skills.total()
 	await _stand_at(world, conn, Vector2i(25, 17))
 	var own: int = conn.own_id()
@@ -1254,7 +1273,7 @@ func _gathering(world: Node3D, conn: Node) -> Variant:
 		return "nothing came out of the heap"
 	if not world.notices.texts().has("You salvage some scrap steel."):
 		return "the catch is not a notice: %s" % [world.notices.texts()]
-	if not await _until(func() -> bool: return world.xp_drops.texts().has("+15 Salvaging")):
+	if not await _until(func() -> bool: return world.xp_drops.texts().has("Salvaging +15")):
 		return "no XP drop: %s" % [world.xp_drops.texts()]
 	await _walk_to(world, conn, Vector2i(25, 17))
 	if not await _until(func() -> bool: return world.views[own].clip() == "Idle"):
@@ -1524,7 +1543,7 @@ func _shopping(world: Node3D, conn: Node) -> Variant:
 		return "the shop shows '%s' and %s" % [shop.money_text(), shop.carried.items]
 	if world.veils.inventory.notice() != "Inventory
 Currently unavailable":
-		return "the inventory window is not shaded"
+		return "the inventory window is not shaded at the shop"
 	if not shop.shelf.is_visible_in_tree() or shop.carried.is_visible_in_tree() or not shop.trade_button.disabled:
 		return "the shop does not open on Buy with nothing picked"
 	var left: float = shop.title_label.global_position.x

@@ -1,16 +1,22 @@
 extends ScrollContainer
-## The Skills window: each skill with its picture, level, XP left and a bar towards the next level, then the
-## total. Hovering a skill gives its XP.
+## The Skills window: health, then a grid of the skills, each a picture with its level and a bar towards the next, then
+## the total. Hovering a skill gives its level and XP.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const ItemCounts := preload("res://scripts/item_counts.gd")
+const SkillIcon := preload("res://scripts/ui/skill_icon.gd")
 const ICON := 22.0
+const TILE_ICON := 24.0
+const COLUMNS := 4
 const BAR := 3.0
 
 var _list := VBoxContainer.new()
+var _grid := GridContainer.new()
 var _rows := {}  # skill name -> {row, level, level label, left label, progress}
 var _total := 0
 var _total_label: Label
+var _health_label: Label
+var _health := Vector2i(-1, -1)
 
 func _init() -> void:
 	theme = UiTheme.theme()
@@ -28,12 +34,36 @@ func show_skills(skills: Array) -> void:
 		child.queue_free()
 	_rows.clear()
 	_total = 0
-	var highest := 0
+	_add_health()
+	_grid = GridContainer.new()
+	_grid.columns = COLUMNS
+	_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_grid.add_theme_constant_override("h_separation", UiTheme.TIGHT)
+	_grid.add_theme_constant_override("v_separation", UiTheme.TIGHT)
+	_list.add_child(_grid)
 	for skill: Dictionary in skills:
 		_add_skill(skill)
 		_total += skill.level
-		highest += skill.max
-	_add_total(highest)
+	_add_total()
+
+## Our health as `current` out of `max`, at the top of the window.
+func show_health(current: int, max_health: int) -> void:
+	_health = Vector2i(current, max_health)
+	if _health_label != null:
+		_health_label.text = health_text()
+
+func health_text() -> String:
+	return "%d/%d" % [_health.x, _health.y] if _health.y > 0 else "-"
+
+func _add_health() -> void:
+	_health_label = _label(health_text(), UiTheme.AMBER)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", UiTheme.GAP)
+	row.add_child(_icon("Constitution"))
+	row.add_child(_line("Health", _health_label))
+	_card(row).tooltip_text = "Health
+Eat food to get it back."
 
 func level_of(skill: String) -> int:
 	return _rows[skill].level if _rows.has(skill) else 0
@@ -42,7 +72,7 @@ func level_text(skill: String) -> String:
 	return _rows[skill].level_label.text if _rows.has(skill) else ""
 
 func left_text(skill: String) -> String:
-	return _rows[skill].left_label.text if _rows.has(skill) else ""
+	return _rows[skill].left if _rows.has(skill) else ""
 
 ## How far through the current level, 0 to 1.
 func progress_of(skill: String) -> float:
@@ -68,35 +98,35 @@ func _add_skill(skill: Dictionary) -> void:
 		progress = clampf(float(skill.xp - skill.floor) / float(skill.next - skill.floor), 0.0, 1.0)
 		left = "To next level: %s XP" % ItemCounts.grouped(skill.next - skill.xp)
 
-	var level := _label("%d/%d" % [skill.level, skill.max], UiTheme.AMBER)
-	var left_label := _label(left, UiTheme.DIM)
-	left_label.theme_type_variation = &"Note"
-	left_label.clip_text = true
-	var top := HBoxContainer.new()
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_theme_constant_override("separation", UiTheme.GAP)
-	top.add_child(_icon(skill.name))
-	top.add_child(_line(skill.name, level))
-
-	var row := VBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", UiTheme.TIGHT)
-	row.add_child(top)
-	row.add_child(left_label)
-
+	# A tile: the picture, the level, and a thin bar towards the next one. The rest is in the tooltip.
+	var level := _label(str(skill.level), UiTheme.AMBER)
+	level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var icon := _icon(skill.name, TILE_ICON)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var tile := VBoxContainer.new()
+	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.add_theme_constant_override("separation", UiTheme.TIGHT)
+	tile.add_child(icon)
+	tile.add_child(level)
 	var bar := Control.new()
 	bar.custom_minimum_size = Vector2(0, BAR)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.draw.connect(_paint_bar.bind(bar, progress))
-	row.add_child(bar)
+	tile.add_child(bar)
 
-	var card := _card(row)
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"Card"
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.mouse_default_cursor_shape = Control.CURSOR_ARROW
+	card.add_child(tile)
+	_grid.add_child(card)
 	card.tooltip_text = _tip(skill)
-	_rows[skill.name] = {"row": card, "level": skill.level, "level_label": level, "left_label": left_label,
-		"progress": progress}
+	_rows[skill.name] = {"row": card, "level": skill.level, "level_label": level, "left": left,
+		"progress": progress, "max": skill.max}
 
-func _add_total(highest: int) -> void:
-	_total_label = _label("%d/%d" % [_total, highest], UiTheme.AMBER)
+func _add_total() -> void:
+	_total_label = _label(str(_total), UiTheme.AMBER)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", UiTheme.GAP)
@@ -131,13 +161,8 @@ func _label(text: String, color: Color) -> Label:
 	label.add_theme_color_override("font_color", color)
 	return label
 
-func _icon(kind: String) -> Control:
-	var icon := Control.new()
-	icon.custom_minimum_size = Vector2(ICON, ICON)
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon.draw.connect(_paint.bind(icon, kind))
-	return icon
+func _icon(kind: String, px := ICON) -> Control:
+	return SkillIcon.new(kind, px)
 
 func _paint_bar(on: Control, progress: float) -> void:
 	on.draw_rect(Rect2(Vector2.ZERO, on.size), Color(0.0, 0.0, 0.0, 0.45))
@@ -148,26 +173,3 @@ func _tip(skill: Dictionary) -> String:
 	if skill.next > 0:
 		text += "\nNext level at: %s\nTo go: %s" % [ItemCounts.grouped(skill.next), ItemCounts.grouped(skill.next - skill.xp)]
 	return text
-
-## A small drawn picture on a 24 x 24 grid, until the art pass.
-func _paint(on: Control, skill: String) -> void:
-	var color := UiTheme.TEXT
-	on.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * ICON / 24.0)
-	match skill:
-		"Salvaging":  # a pry bar
-			on.draw_polyline([Vector2(5, 20), Vector2(17, 8), Vector2(17, 4), Vector2(21, 4)], color, 2.5, true)
-		"Fabrication":  # a hammer
-			on.draw_line(Vector2(6, 20), Vector2(15, 10), color, 2.5, true)
-			on.draw_line(Vector2(11, 5), Vector2(20, 13), color, 5.0, true)
-		"Fishing":  # a hook
-			on.draw_line(Vector2(14, 3), Vector2(14, 15), color, 2.0, true)
-			on.draw_arc(Vector2(10, 15), 4.0, 0.0, PI, 12, color, 2.0, true)
-			on.draw_line(Vector2(6, 15), Vector2(8, 12), color, 2.0, true)
-		"Total":  # rising bars
-			for step in 3:
-				on.draw_rect(Rect2(4 + step * 6, 14 - step * 5, 4, 6 + step * 5), color)
-		"Cooking":  # a pot
-			on.draw_rect(Rect2(5, 11, 14, 9), color, false, 2.0)
-			on.draw_line(Vector2(3, 9), Vector2(21, 9), color, 2.0, true)
-			on.draw_line(Vector2(12, 4), Vector2(12, 7), color, 2.0, true)
-	on.draw_set_transform(Vector2.ZERO)

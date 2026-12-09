@@ -25,6 +25,8 @@ var working := false
 var still := false
 
 var _player: AnimationPlayer
+## A body that animates itself (`set_motion`), like the dog.
+var _creature: Node3D
 var _stride := {}
 var _clip := ""
 var _body: Node3D
@@ -43,6 +45,9 @@ func setup(model: String, coat: Variant = null) -> bool:
 	_body = body
 	still = body.get_meta("still", false)
 	if still:
+		return true
+	if body.has_method("set_motion"):
+		_creature = body
 		return true
 	# A painted variant says which build it is, and which of the pack's materials to recolour.
 	_stride = STRIDE.get(body.get_meta("build", model), {})
@@ -64,6 +69,10 @@ func setup(model: String, coat: Variant = null) -> bool:
 
 ## 0 standing, 1 walking, 2 running.
 func play(motion: int) -> void:
+	if _creature != null:
+		_creature.set_motion(motion)
+		_clip = CLIPS[motion]
+		return
 	var wanted: String = CLIPS[motion]
 	if working and motion == 0 and _player != null and _player.has_animation(WORK_CLIP):
 		wanted = WORK_CLIP
@@ -75,6 +84,12 @@ func play(motion: int) -> void:
 
 func clip() -> String:
 	return _clip
+
+## How tall it stands, in metres: a person, unless its model says otherwise.
+func height() -> float:
+	if still:
+		return 0.35
+	return _body.get_meta("height", HEIGHT) if _body != null else HEIGHT
 
 ## Dress in these worn models (paths under `client/models/`), and nothing else. A model's metadata says which `bone`
 ## carries it, or which `body_part` of the build it brings out, and what a hat does to `hair`: `trim` above its `brim`,

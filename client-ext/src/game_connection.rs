@@ -260,6 +260,18 @@ impl GameConnection {
         }
     }
 
+    /// Eat the food in an inventory slot.
+    #[func]
+    fn eat(&mut self, slot: i64) {
+        let Ok(slot) = u8::try_from(slot) else {
+            godot_warn!("GameConnection.eat: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.eat(slot);
+        }
+    }
+
     /// Take off what is in a gear slot.
     #[func]
     fn unequip(&mut self, slot: i64) {
@@ -714,6 +726,30 @@ impl GameConnection {
                 ClientEvent::Skills(xp) => {
                     out.push(&vdict! { "type" => "skills", "skills" => &skill_list(&xp) });
                 }
+                ClientEvent::Health {
+                    entity,
+                    current,
+                    max,
+                } => {
+                    out.push(&vdict! {
+                        "type" => "health",
+                        "id" => i64::from(entity),
+                        "current" => i64::from(current),
+                        "max" => i64::from(max),
+                    });
+                }
+                ClientEvent::Hit {
+                    attacker,
+                    target,
+                    damage,
+                } => {
+                    out.push(&vdict! {
+                        "type" => "hit",
+                        "attacker" => i64::from(attacker),
+                        "target" => i64::from(target),
+                        "damage" => i64::from(damage),
+                    });
+                }
                 ClientEvent::XpGained { skill, amount } => {
                     if let Some(skill) = Skill::ALL.get(usize::from(skill)) {
                         out.push(&vdict! {
@@ -931,7 +967,7 @@ fn describe(cause: &DisconnectCause) -> String {
 fn skill_list(xp: &[u32]) -> Array<VarDictionary> {
     let mut out = Array::new();
     for skill in Skill::ALL {
-        let held = xp.get(skill.index()).copied().unwrap_or(0);
+        let held = xp.get(skill.index()).copied().unwrap_or(skill.start_xp());
         let level = level_for_xp(held);
         let next = if level < MAX_LEVEL {
             xp_for_level(level + 1)

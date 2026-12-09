@@ -87,7 +87,7 @@ chat (`2026-12-07-chat.md`, done).
     suspendable dialogue scripts, typed API (`.d.luau` generation), hot reload in dev builds, dialogue window, Mara's
     errand.
 12. **Skills loop** (`2026-12-08-skills.md`; parts 1 and 2, gathering and making, done). Salvaging, Fabrication, Fishing, Cooking: gather, craft, XP, level requirements, skill panel.
-13. **Combat.** Ability bar, global cooldown, adrenaline, accuracy and damage, NPC AI (aggro, leash), drop tables, death
+13. **Combat.** Part 1, a fight, is built (`2026-12-09-combat-fight.md`). Ability bar, global cooldown, adrenaline, accuracy and damage, NPC AI (aggro, leash), drop tables, death
     and the recovery cache; Attack, Strength, Defence, Ranged, Constitution.
 14. **Implants.** One implant with a passive and an active ability, capacity budget, charge.
 15. **The quest.** 5-8 steps with dialogue, choices, items, a small fight and a skill check, all in Luau.

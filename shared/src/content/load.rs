@@ -45,6 +45,7 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
     loader.check_varbits();
     loader.check_shops();
     loader.check_gathering();
+    loader.check_drops();
     loader.check_recipes();
     if loader.errors.is_empty() {
         Ok(loader.defs)
@@ -161,6 +162,7 @@ impl Loader {
                 check_text(&def.name, &def.examine)?;
                 check_options(&def.actions)?;
                 check_item_actions(&def)?;
+                check_gear(&def)?;
                 if !def.model.is_empty() {
                     check_model(&def.model)?;
                 }
@@ -173,6 +175,7 @@ impl Loader {
                 check_size("size", def.size)?;
                 check_model(&def.model)?;
                 check_lines(&def.says)?;
+                check_fight(&def)?;
                 self.defs.npcs.insert(key, def);
             }
             Kind::Object => {
@@ -314,6 +317,24 @@ impl Loader {
                     key.clone(),
                     "chance is two percentages, 1 to 100, not falling".into(),
                 ));
+            }
+        }
+        for (key, message) in problems {
+            let file = self.seen[&key].clone();
+            self.error(&file, Some(&key), message);
+        }
+    }
+
+    /// What a drop table gives, once every item is in.
+    fn check_drops(&mut self) {
+        let mut problems = Vec::new();
+        for (key, def) in &self.defs.npcs {
+            let Some(fight) = &def.fight else { continue };
+            let lines = fight.drops.always.iter().chain(&fight.drops.main);
+            for line in lines {
+                if !(line.item.starts_with("item.") && self.seen.contains_key(&line.item)) {
+                    problems.push((key.clone(), format!("no such item {:?}", line.item)));
+                }
             }
         }
         for (key, message) in problems {
@@ -477,6 +498,17 @@ const STANDARD_ITEM_OPTIONS: [&str; 2] = ["Use", "Drop"];
 const WEAR_OPTIONS: [&str; 2] = ["Wear", "Equip"];
 
 fn check_item_actions(def: &super::ItemDef) -> Result<(), String> {
+    let eaten = def.actions.iter().any(|a| a == "Eat");
+    if eaten && def.heal == 0 {
+        return Err("something eaten needs a heal".into());
+    }
+    if def.heal > 0 && def.wear.is_none() {
+        return if def.actions == ["Eat"] {
+            Ok(())
+        } else {
+            Err("food has the one option Eat".into())
+        };
+    }
     for action in &def.actions {
         if STANDARD_ITEM_OPTIONS.contains(&action.as_str()) {
             return Err(format!("{action:?} is added by the client; remove it"));
@@ -519,4 +551,57 @@ fn var_default(ty: &VarType, default: Option<toml::Value>) -> Result<VarValue, S
         (VarType::Bool, Some(toml::Value::Boolean(b))) => Ok(VarValue::Bool(b)),
         (_, Some(other)) => Err(format!("default {other} does not match the var's type")),
     }
+}
+
+/// Fighting stats only on what is worn, and a swing speed only on a main-hand item.
+fn check_gear(def: &super::ItemDef) -> Result<(), String> {
+    let Some(gear) = def.gear else {
+        return Ok(());
+    };
+    let Some(wear) = &def.wear else {
+        return Err("gear stats need the item to be worn".into());
+    };
+    let weapon = wear.slot == crate::equipment::GearSlot::MainHand;
+    if gear.speed != 0 && !weapon {
+        return Err("a speed belongs to a main-hand weapon".into());
+    }
+    if weapon && gear.speed == 0 {
+        return Err("a weapon needs a speed in beats".into());
+    }
+    Ok(())
+}
+
+fn check_fight(def: &super::NpcDef) -> Result<(), String> {
+    let Some(fight) = &def.fight else {
+        return Ok(());
+    };
+    if !def.options.iter().any(|o| o == "Attack") {
+        return Err("a creature that fights needs the option \"Attack\"".into());
+    }
+    for (name, value) in [
+        ("health", u32::from(fight.health > 0)),
+        ("speed", u32::from(fight.speed > 0)),
+        ("leash", u32::from(fight.leash > 0)),
+        ("attack", u32::from(fight.attack > 0)),
+        ("strength", u32::from(fight.strength > 0)),
+        ("defence", u32::from(fight.defence > 0)),
+    ] {
+        if value == 0 {
+            return Err(format!("{name} must be at least 1"));
+        }
+    }
+    let drops = &fight.drops;
+    for line in drops.always.iter().chain(&drops.main) {
+        let [low, high] = line.count;
+        if low == 0 || low > high {
+            return Err("a drop's count is two numbers, from 1, not falling".into());
+        }
+    }
+    if drops.main.iter().any(|line| line.weight == 0) {
+        return Err("a drop's weight must be at least 1".into());
+    }
+    if drops.main.is_empty() && drops.nothing > 0 {
+        return Err("nothing is a weight in the main table, which is empty".into());
+    }
+    Ok(())
 }

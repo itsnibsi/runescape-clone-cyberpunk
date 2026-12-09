@@ -5,18 +5,31 @@ extends Node3D
 const TileSpace := preload("res://scripts/tile_space.gd")
 const Character := preload("res://scripts/character.gd")
 const OverheadLabel := preload("res://scripts/overhead_label.gd")
+const Markup := preload("res://scripts/markup.gd")
 const PLAYER_MODEL := "characters/traveller.tscn"
 const SELF_COLOR := Color(0.66, 0.32, 0.12)
 const OTHER_COLOR := Color(0.36, 0.45, 0.22)
 const TURN_SPEED := 12.0
 ## Names and speech over heads.
-const FONT_SIZE := 22
+const FONT_SIZE := 17
+## Speech is larger than the names, in a colour no name has; a line may start with a colour tag to change it.
+const SPEECH_FONT_SIZE := 24
 const SPEECH_WIDTH := 640.0
 const SPEECH_SECONDS := 4.0
 const SPEECH_SECONDS_MOST := 12.0
 const SPEECH_COLOR := Color(1.0, 0.84, 0.45)
 ## The click box of something lying on the water, and how high its name floats.
 const LOW := 0.35
+## The health bar over a fighter, and the numbers that rise from a hit.
+const BAR_WIDTH := 0.8
+const BAR_THICK := 0.11
+const BAR_SHADER := preload("res://scripts/health_bar.gdshader")
+const LUNGE := 0.3
+const BAR_SECONDS := 8.0
+const HIT_SECONDS := 1.0
+const HIT_RISE := 0.7
+const HIT_COLOR := Color(1.0, 0.45, 0.35)
+const MISS_COLOR := Color(0.7, 0.8, 0.9)
 
 var entity_id := 0
 
@@ -24,6 +37,12 @@ var _facing := 0.0
 var _character: Node3D
 var _speech: Label3D
 var _speech_left := 0.0
+var _bar: MeshInstance3D
+var _fill := 1.0
+var _strike: Tween
+var _bar_left := 0.0
+var _health := Vector2i(-1, -1)
+var _hits := []  # [label, age]
 
 ## `model` is an NPC's model under `client/models/`; empty for a player.
 func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
@@ -38,13 +57,14 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	var tag := OverheadLabel.new()
 	tag.text = "You" if mine else (display_name if not display_name.is_empty() else "Player %d" % id)
 	tag.font_size = FONT_SIZE
-	tag.position.y = 0.7 if _character.still else Character.HEIGHT + 0.3
+	tag.position.y = 0.7 if _character.still else _character.height() + 0.3
 	add_child(tag)
 	# Over the name tag, in screen space, so it stays readable at any zoom.
 	_speech = tag.duplicate()
 	_speech.text = ""
 	_speech.modulate = SPEECH_COLOR
-	_speech.offset = Vector2(0.0, 24.0)
+	_speech.font_size = SPEECH_FONT_SIZE
+	_speech.offset = Vector2(0.0, 20.0)
 	_speech.width = SPEECH_WIDTH
 	_speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_speech.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
@@ -53,9 +73,10 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 
 ## Float a line over the head for a few seconds, longer ones for longer; a newer line replaces it.
 func say(text: String) -> void:
-	_speech.text = text
+	_speech.text = Markup.strip(text)
+	_speech.modulate = Markup.lead_color(text, SPEECH_COLOR)
 	_speech.visible = true
-	_speech_left = clampf(SPEECH_SECONDS + (text.length() - 60) * 0.05, SPEECH_SECONDS, SPEECH_SECONDS_MOST)
+	_speech_left = clampf(SPEECH_SECONDS + (_speech.text.length() - 60) * 0.05, SPEECH_SECONDS, SPEECH_SECONDS_MOST)
 
 ## What is floating over the head, or "" for nothing.
 func speech() -> String:
@@ -66,12 +87,86 @@ func _process(delta: float) -> void:
 		_speech_left -= delta
 		if _speech_left <= 0.0:
 			_speech.visible = false
+	if _bar_left > 0.0:
+		_bar_left -= delta
+		if _bar_left <= 0.0 and _health.x >= _health.y:
+			_bar.visible = false
+	for hit: Array in _hits.duplicate():
+		hit[1] += delta
+		var label: Label3D = hit[0]
+		label.position.y += delta * HIT_RISE / HIT_SECONDS
+		label.modulate.a = 1.0 - hit[1] / HIT_SECONDS
+		if hit[1] >= HIT_SECONDS:
+			label.queue_free()
+			_hits.erase(hit)
+
+## Health as `current` of `max`: a bar over the head while hurt or just hit.
+func set_health(current: int, max_health: int) -> void:
+	if _bar == null:
+		_make_bar()
+	_health = Vector2i(current, max_health)
+	_fill = clampf(float(current) / float(maxi(max_health, 1)), 0.0, 1.0)
+	(_bar.material_override as ShaderMaterial).set_shader_parameter("fill", _fill)
+	if current < max_health:
+		_bar.visible = true
+		_bar_left = BAR_SECONDS
+
+## How full the bar is (0 to 1), or -1 while it is not showing.
+func health_bar() -> float:
+	return _fill if _bar != null and _bar.visible else -1.0
+
+## Swing at something over there: turn to it and lunge.
+func attack(point: Vector3) -> void:
+	face(point)
+	_jolt(Vector3(0.0, 0.0, LUNGE), 0.09, 0.2)
+
+## Take a hit: knocked back a little.
+func flinch() -> void:
+	_jolt(Vector3(0.0, 0.0, -LUNGE * 0.6), 0.06, 0.18)
+
+## How far the body is thrown out of place by a lunge or a flinch.
+func jolt_distance() -> float:
+	return _character.position.length()
+
+func _jolt(offset: Vector3, out_seconds: float, back_seconds: float) -> void:
+	if _strike != null:
+		_strike.kill()
+	_character.position = Vector3.ZERO
+	_strike = create_tween()
+	_strike.tween_property(_character, "position", offset, out_seconds).set_ease(Tween.EASE_OUT)
+	_strike.tween_property(_character, "position", Vector3.ZERO, back_seconds).set_ease(Tween.EASE_IN_OUT)
+
+## A number rises from the head: damage, or 0 for a miss.
+func show_hit(damage: int) -> void:
+	var label := OverheadLabel.new()
+	label.text = str(damage)
+	label.font_size = FONT_SIZE + 4
+	label.modulate = HIT_COLOR if damage > 0 else MISS_COLOR
+	label.position.y = (0.7 if _character.still else _character.height()) + 0.5
+	add_child(label)
+	_hits.append([label, 0.0])
+
+func hit_count() -> int:
+	return _hits.size()
+
+func _make_bar() -> void:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(BAR_WIDTH, BAR_THICK)
+	var material := ShaderMaterial.new()
+	material.shader = BAR_SHADER
+	material.render_priority = 9
+	_bar = MeshInstance3D.new()
+	_bar.mesh = quad
+	_bar.material_override = material
+	_bar.position.y = _character.height() + 0.12 if not _character.still else 0.55
+	_bar.visible = false
+	add_child(_bar)
 
 ## The box a click has to hit.
 func bounds() -> AABB:
 	if _character.still:
 		return AABB(position - Vector3(0.45, 0.0, 0.45), Vector3(0.9, LOW, 0.9))
-	return AABB(position - Vector3(0.35, 0.0, 0.35), Vector3(0.7, Character.HEIGHT, 0.7))
+	return AABB(position - Vector3(0.35, 0.0, 0.35), Vector3(0.7, _character.height(), 0.7))
 
 ## Work at the thing on this tile (tile indices), or stop with null.
 func set_working(at: Variant) -> void:

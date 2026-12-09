@@ -30,6 +30,8 @@ fn world(level: u8, chance: u8) -> TestWorld {
         wear: None,
         value: 1,
         tradeable: true,
+        gear: None,
+        heal: 0,
     };
     let gather = |skill, level, item, tool| Gather {
         skill,

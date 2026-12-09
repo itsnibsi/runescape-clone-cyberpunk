@@ -9,6 +9,9 @@ mod bank_tests;
 mod chat;
 #[cfg(test)]
 mod chat_tests;
+mod combat;
+#[cfg(test)]
+mod combat_tests;
 pub mod demo;
 mod dialogue;
 #[cfg(test)]
@@ -80,6 +83,10 @@ pub const DEFAULT_MAX_INTENTS_PER_TICK: usize = 4;
 
 pub struct WorldConfig {
     pub spawn: TileCoord,
+    /// Where a player who is knocked out wakes; the spawn if unset.
+    pub clinic: Option<TileCoord>,
+    /// Tile rectangles with a rule (`shared::zones`).
+    pub zones: Vec<shared::zones::Zone>,
     pub max_intents_per_player_per_tick: usize,
     /// Every player is autosaved once per this many ticks, staggered by connection id. 0 disables autosave.
     pub autosave_ticks: u64,
@@ -96,6 +103,8 @@ impl Default for WorldConfig {
     fn default() -> Self {
         Self {
             spawn: TileCoord::new(32, 32, 0),
+            clinic: None,
+            zones: Vec::new(),
             max_intents_per_player_per_tick: DEFAULT_MAX_INTENTS_PER_TICK,
             autosave_ticks: DEFAULT_AUTOSAVE_TICKS,
             seed: 1,
@@ -169,6 +178,12 @@ pub struct World {
     timers: BTreeMap<(u32, String), u64>,
     /// NPCs that jumped somewhere else this tick, and so must not be seen to walk there.
     jumped: BTreeSet<u32>,
+    /// What happened in fights this tick, told in stage 8.
+    combat_events: Vec<combat::Event>,
+    /// Messages made outside any stage that has an outbound list, sent with the fight's news.
+    pending_out: Vec<Outbound>,
+    /// NPCs that died and will be back.
+    respawning: Vec<combat::Respawn>,
 }
 
 impl World {
@@ -231,6 +246,9 @@ impl World {
             notices: Vec::new(),
             timers: BTreeMap::new(),
             jumped: BTreeSet::new(),
+            combat_events: Vec::new(),
+            pending_out: Vec::new(),
+            respawning: Vec::new(),
         };
         for index in 0..world.spawns.len() {
             world.lay_spawn(index);
@@ -259,10 +277,14 @@ impl World {
         self.stage_actions(&mut out);
         self.stage_dialogue(&mut out);
         let mut moves = self.stage_movement();
+        self.stage_combat();
         moves.extend(self.stage_npcs());
         self.stage_items();
+        self.stage_respawns();
         self.stage_shops();
         self.stage_autosave();
+        // Before visibility changes, so that a death is seen by those who saw the fight.
+        self.stage_combat_views(&mut out);
         self.stage_views(moves, &mut out);
         self.stage_item_views(&mut out);
         self.stage_bank_views(&mut out);
@@ -320,6 +342,8 @@ impl World {
                         self.drop_item(id, slot);
                     } else if let ClientMessage::Equip { slot } = msg {
                         self.equip(id, slot);
+                    } else if let ClientMessage::Eat { slot } = msg {
+                        self.eat(id, slot, out);
                     } else if let ClientMessage::Unequip { slot } = msg {
                         self.unequip(id, slot, out);
                     } else if matches!(
@@ -393,7 +417,7 @@ impl World {
             profile.position
         };
         let layout = profile.layout.clone();
-        let mut skills = [0; Skill::ALL.len()];
+        let mut skills = Skill::ALL.map(Skill::start_xp);
         for (index, xp) in profile.skills {
             if let Some(held) = skills.get_mut(usize::from(index)) {
                 *held = xp;
@@ -435,12 +459,14 @@ impl World {
                 station: None,
                 station_told: None,
                 vars: profile.vars.into_iter().collect(),
-                skills_dirty: skills.iter().any(|&xp| xp > 0),
+                skills_dirty: skills != Skill::ALL.map(Skill::start_xp),
                 skills,
                 work: None,
                 work_sent: None,
+                creature: combat::Creature::default(),
             },
         );
+        self.start_health(id, profile.health);
         self.by_conn.insert(conn, id);
         out.push(Outbound {
             conn,
@@ -806,6 +832,9 @@ impl World {
             }
             h.u64(left);
         }
+        for word in self.combat_digest() {
+            h.u64(word);
+        }
         for n in self.npcs.values() {
             h.tile(n.pos);
             for v in [n.busy, n.pause, n.stop as u64, n.linger, n.line as u64] {
@@ -930,7 +959,9 @@ fn vars_of(player: &Player) -> Vec<(u32, i32)> {
 
 fn skills_of(player: &Player) -> Vec<(u8, u32)> {
     let all = (0..).zip(player.skills);
-    all.filter(|&(_, xp)| xp > 0).collect()
+    // What differs from a new character's.
+    all.filter(|&(i, xp)| xp != Skill::ALL[usize::from(i)].start_xp())
+        .collect()
 }
 
 fn save_of(player: &Player) -> SaveRequest {
@@ -945,6 +976,8 @@ fn save_of(player: &Player) -> SaveRequest {
             bank: player.bank.items(),
             vars: vars_of(player),
             skills: skills_of(player),
+            health: (player.creature.health < World::max_health_of(player))
+                .then_some(player.creature.health),
         },
         audit: Vec::new(),
     }
@@ -1012,8 +1045,14 @@ mod tests {
             tick: 1,
             position: SPAWN,
         };
+        let health = ServerMessage::Health {
+            entity: 1,
+            current: 100,
+            max: 100,
+        };
         let energy = ServerMessage::RunEnergy { energy: 10_000 };
-        assert_eq!(out, [welcome, energy].map(|msg| Outbound { conn: c, msg }));
+        let all = [welcome, health, energy];
+        assert_eq!(out, all.map(|msg| Outbound { conn: c, msg }));
         assert_eq!(w.pos(c), SPAWN);
     }
 
@@ -1321,8 +1360,13 @@ mod tests {
     fn kinds(out: &[Outbound], conn: ConnId) -> String {
         out.iter()
             .filter(|o| o.conn == conn)
-            // Run energy has its own tests.
-            .filter(|o| !matches!(o.msg, ServerMessage::RunEnergy { .. }))
+            // Run energy and health have their own tests.
+            .filter(|o| {
+                !matches!(
+                    o.msg,
+                    ServerMessage::RunEnergy { .. } | ServerMessage::Health { .. }
+                )
+            })
             .map(|o| match o.msg {
                 ServerMessage::Welcome { .. } => 'W',
                 ServerMessage::Visibility { .. } => 'V',

@@ -105,6 +105,18 @@ pub enum ClientEvent {
     RunEnergy(u16),
     /// Our XP in every skill, by `Skill::index`.
     Skills(Vec<u32>),
+    /// The health of a creature in view, or of us.
+    Health {
+        entity: u32,
+        current: u32,
+        max: u32,
+    },
+    /// A swing landed (or missed, with 0 damage).
+    Hit {
+        attacker: u32,
+        target: u32,
+        damage: u32,
+    },
     /// We gained XP.
     XpGained {
         skill: u8,
@@ -381,6 +393,11 @@ impl Session {
         self.send(&ClientMessage::Equip { slot });
     }
 
+    /// Eat the food in an inventory slot.
+    pub fn eat(&mut self, slot: u8) {
+        self.send(&ClientMessage::Eat { slot });
+    }
+
     /// Take off what is in a gear slot.
     pub fn unequip(&mut self, slot: u8) {
         self.send(&ClientMessage::Unequip { slot });
@@ -594,6 +611,24 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         }
         ServerMessage::RunEnergy { energy } => vec![ClientEvent::RunEnergy(energy)],
         ServerMessage::Skills { xp } => vec![ClientEvent::Skills(xp)],
+        ServerMessage::Health {
+            entity,
+            current,
+            max,
+        } => vec![ClientEvent::Health {
+            entity,
+            current,
+            max,
+        }],
+        ServerMessage::Hit {
+            attacker,
+            target,
+            damage,
+        } => vec![ClientEvent::Hit {
+            attacker,
+            target,
+            damage,
+        }],
         ServerMessage::XpGained { skill, amount } => {
             vec![ClientEvent::XpGained { skill, amount }]
         }

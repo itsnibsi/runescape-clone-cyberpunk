@@ -23,6 +23,8 @@ fn scene(spawns: Vec<ItemSpawn>) -> Scene {
         wear: None,
         value: 0,
         tradeable: true,
+        gear: None,
+        heal: 0,
     };
     Scene {
         items: [

@@ -93,3 +93,17 @@ From the user's playtest of 2026-12-08:
   cause of the difference is not known yet. Starting the server before Play is one option (asked about by the user).
 - Dialogue window: make it movable, ideally edited like the other windows (asked for by the user). At its fixed spot it
   also covers part of the Messages window.
+
+## Open world: streaming areas (decide when the second area is built)
+Idea: the world is a grid of 64 x 64 squares (as now). The server already holds collision and spawns for all of them;
+the client keeps a 3 x 3 ring of square scenes loaded around the player, loads the next ones with
+`ResourceLoader.load_threaded_request` and frees the far ones with some hysteresis, so there are no loading screens
+after the first. Keep authoring as it is (one hand-built scene per area, exported by the map exporter, which already
+refuses overlaps). Add budgets to `map_export -- --check` (triangles, draw calls, lights per square), `visibility_range`
+on far props and fog to hide the streaming edge. Not needed before there is a second area to walk to.
+
+## The world beyond the slice (proposal: `docs/world/world-map.md`)
+Regions, travel and the build order are proposed in `docs/world/world-plan.md` and wait for the user's answers to its
+open questions. Technical work it needs, after Milestone 1: square streaming on a thread, per-square budgets in the map
+check, far landmarks at their true positions (replacing the fixed skyline ring in `horizon.gd`), stairs and lifts
+between planes, the handcar, region data with names shown on entry, and a biome brush in the map palette dock.

@@ -64,8 +64,20 @@ async fn main() {
 
     tracing::info!(squares = map.squares, spawn = ?map.spawn, "maps loaded");
 
+    // The clinic is wherever its medic stands; a knocked-out player wakes there.
+    let clinic = map
+        .npcs
+        .iter()
+        .find(|n| n.key == "npc.clinic_medic")
+        .map(|n| shared::coords::TileCoord::new(n.x, n.y, 0));
+    let zones = shared::zones::load(&cli.content).unwrap_or_else(|e| {
+        eprintln!("{e}");
+        std::process::exit(1);
+    });
     let mut world = WorldConfig {
         spawn: map.spawn,
+        clinic,
+        zones,
         dev: cli.dev,
         ..WorldConfig::default()
     };

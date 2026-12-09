@@ -1,7 +1,7 @@
 //! What stands on the map and can be acted on: NPCs and the objects that have options. Built once at startup from
 //! the content and the exported maps; the world never reads files.
 
-use shared::content::{Content, GatherDef, RecipeDef, VarValue};
+use shared::content::{Content, FightDef, GatherDef, GearDef, RecipeDef, VarValue};
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::map::WorldMap;
@@ -67,6 +67,36 @@ pub struct Recipe {
     pub burns: Option<Burn>,
 }
 
+/// One line of a drop table; the item is a content id.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Drop {
+    pub item: u32,
+    pub count: [u32; 2],
+    pub weight: u32,
+}
+
+/// How a creature fights and what it leaves behind, with items as content ids.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Fight {
+    pub health: u32,
+    pub attack: u8,
+    pub strength: u8,
+    pub defence: u8,
+    pub accuracy: u32,
+    pub damage: u32,
+    pub armour: u32,
+    /// Beats between swings.
+    pub speed: u8,
+    /// Tiles from home it chases before giving up.
+    pub leash: u8,
+    /// Beats from dying to standing at home again.
+    pub respawn: u32,
+    pub always: Vec<Drop>,
+    pub main: Vec<Drop>,
+    /// Weight of the main table's "nothing".
+    pub nothing: u32,
+}
+
 /// How an NPC gets about, what it has to say when spoken to, and what it sells.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NpcLife {
@@ -75,6 +105,7 @@ pub struct NpcLife {
     /// Content id of the shop it keeps.
     pub shop: Option<u32>,
     pub gather: Option<Gather>,
+    pub fight: Option<Fight>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -126,6 +157,10 @@ pub struct ItemInfo {
     /// In Scrip; what shop prices come from.
     pub value: u32,
     pub tradeable: bool,
+    /// What it adds to a fight while worn.
+    pub gear: Option<GearDef>,
+    /// Health restored by eating it.
+    pub heal: u32,
 }
 
 /// What the world needs to know of a script variable.
@@ -203,6 +238,7 @@ impl Scene {
                         says: def.says.clone(),
                         shop: def.shop.as_ref().and_then(|key| content.ids.id(key)),
                         gather: gather(content, def.gather.as_ref()),
+                        fight: def.fight.as_ref().map(|f| fight(content, f)),
                     },
                 })
             })
@@ -249,6 +285,8 @@ impl Scene {
                     wear: def.wear.as_ref().map(|w| w.slot),
                     value: def.value,
                     tradeable: def.tradeable,
+                    gear: def.gear,
+                    heal: def.heal,
                 };
                 Some((content.ids.id(key)?, info))
             })
@@ -359,6 +397,36 @@ fn recipe(content: &Content, def: &RecipeDef) -> Option<Recipe> {
     })
 }
 
+fn fight(content: &Content, def: &FightDef) -> Fight {
+    let lines = |lines: &[shared::content::DropDef]| -> Vec<Drop> {
+        lines
+            .iter()
+            .filter_map(|l| {
+                Some(Drop {
+                    item: content.ids.id(&l.item)?,
+                    count: l.count,
+                    weight: l.weight,
+                })
+            })
+            .collect()
+    };
+    Fight {
+        health: def.health,
+        attack: def.attack,
+        strength: def.strength,
+        defence: def.defence,
+        accuracy: def.accuracy,
+        damage: def.damage,
+        armour: def.armour,
+        speed: def.speed,
+        leash: def.leash,
+        respawn: def.respawn,
+        always: lines(&def.drops.always),
+        main: lines(&def.drops.main),
+        nothing: def.drops.nothing,
+    }
+}
+
 fn gather(content: &Content, def: Option<&GatherDef>) -> Option<Gather> {
     let def = def?;
     Some(Gather {
@@ -393,7 +461,17 @@ mod tests {
         assert_eq!(
             people,
             [
-                "Bel", "Fisher", "Hauler", "Hauler", "Mara", "Medic", "Odile", "Ostrik", "Watcher"
+                "Bel",
+                "Feral dog",
+                "Feral dog",
+                "Fisher",
+                "Hauler",
+                "Hauler",
+                "Mara",
+                "Medic",
+                "Odile",
+                "Ostrik",
+                "Watcher"
             ]
         );
         assert_eq!(water.len(), 6, "two of each kind");

@@ -32,6 +32,8 @@ enum Outcome {
     UseOnStation(u8, ObjectKey),
     /// A script has this option of this NPC (entity id).
     Script(u32, String),
+    /// Start fighting this NPC (entity id).
+    Attack(u32),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -76,6 +78,8 @@ struct Found<'a> {
     speaker: Option<(u32, &'a str)>,
     shop: Option<u32>,
     gather: Option<Gather>,
+    /// It can be fought.
+    fights: bool,
 }
 
 /// Placeholder answers for options nothing handles yet. An NPC with lines of its own says one of those instead.
@@ -97,6 +101,7 @@ impl World {
                 speaker: Some((id, &npc.scene.name)),
                 shop: npc.scene.life.shop,
                 gather: npc.scene.life.gather,
+                fights: npc.scene.life.fight.is_some(),
             }),
             Target::Object(key) => self.objects.get(&key).map(|object| Found {
                 footprint: object.footprint,
@@ -106,6 +111,7 @@ impl World {
                 speaker: None,
                 shop: None,
                 gather: object.gather,
+                fights: false,
             }),
             Target::Ground(id) => self.ground.get(&id).map(|lying| Found {
                 footprint: Footprint {
@@ -121,6 +127,7 @@ impl World {
                 speaker: None,
                 shop: None,
                 gather: None,
+                fights: false,
             }),
         }
     }
@@ -287,6 +294,7 @@ impl World {
             player.run = run;
             player.pending = pending;
             player.work = None;
+            player.creature.target = None;
             // Setting off to do something else leaves the bank and the shop.
             player.bank_open = false;
             player.shop = None;
@@ -342,6 +350,10 @@ impl World {
                 }
                 Outcome::Script(npc, option) => {
                     self.start_talk(id, npc, &option, out);
+                    continue;
+                }
+                Outcome::Attack(npc) => {
+                    self.start_fight(id, npc, out);
                     continue;
                 }
                 Outcome::Tell(msg) => msg,
@@ -452,6 +464,12 @@ impl World {
                 .is_some_and(|g| g.skill.gather_option() == Some(option.as_str()))
             {
                 return Some(Outcome::Gather(action.target));
+            }
+            if option == "Attack"
+                && found.fights
+                && let Some((npc, _)) = found.speaker
+            {
+                return Some(Outcome::Attack(npc));
             }
             if let Target::Object(key) = action.target
                 && self.makes(key.0, option)

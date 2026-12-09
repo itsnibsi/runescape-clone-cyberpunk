@@ -182,7 +182,7 @@ fn wear_rules_are_enforced() {
     let gloves = "wear = { slot = \"hands\" }\n";
     for (fields, needle) in [
         (gloves.to_string(), "Wear or Equip"),
-        (format!("actions = [\"Eat\"]\n{gloves}"), "Wear or Equip"),
+        (format!("actions = [\"Sip\"]\n{gloves}"), "Wear or Equip"),
         (
             format!("actions = [\"Wear\"]\nstackable = true\n{gloves}"),
             "stack",
@@ -195,7 +195,7 @@ fn wear_rules_are_enforced() {
             "actions = [\"Wear\"]\nwear = { slot = \"hat\" }\n".into(),
             "hat",
         ),
-        ("actions = [\"Eat\"]\n".into(), "nothing handles"),
+        ("actions = [\"Sip\"]\n".into(), "nothing handles"),
         ("actions = [\"Drop\"]\n".into(), "added by the client"),
         ("actions = [\"Use\"]\n".into(), "added by the client"),
     ] {
@@ -537,4 +537,88 @@ fn recipe_rules_are_enforced() {
         let text = making(&meal.replace(from, to), "Cook");
         assert_one_error(&text, "recipe.knife", needle);
     }
+}
+
+/// A dog with the fight `fight` and the items its drops can name.
+fn fighter(fight: &str, options: &str) -> String {
+    format!(
+        "[item.bone]\n{NAMED}\n[item.meat]\n{NAMED}\n[npc.dog]\n{NPC}options = [{options}]\nfight = {{ {fight} }}\n"
+    )
+}
+
+const DOG: &str = "health = 30, attack = 3, strength = 3, defence = 2, speed = 4, leash = 8, respawn = 20, \
+    drops = { always = [{ item = \"item.bone\" }], main = [{ item = \"item.meat\", count = [1, 3], weight = 5 }], nothing = 5 }";
+
+#[test]
+fn a_fighting_npc_is_read_with_its_drops() {
+    let defs = load(&[("a.toml", &fighter(DOG, "\"Attack\""))]).unwrap();
+    let fight = defs.npcs["npc.dog"].fight.as_ref().unwrap();
+    assert_eq!((fight.health, fight.speed, fight.leash), (30, 4, 8));
+    assert_eq!((fight.accuracy, fight.armour), (0, 0));
+    assert_eq!(fight.drops.always[0].count, [1, 1]);
+    assert_eq!(fight.drops.main[0].count, [1, 3]);
+    assert_eq!(fight.drops.nothing, 5);
+}
+
+#[test]
+fn a_fighting_npc_needs_the_attack_option_and_sane_numbers() {
+    assert_one_error(&fighter(DOG, "\"Talk to\""), "npc.dog", "Attack");
+    let zero = DOG.replace("health = 30", "health = 0");
+    assert_one_error(&fighter(&zero, "\"Attack\""), "npc.dog", "health");
+    let slow = DOG.replace("speed = 4", "speed = 0");
+    assert_one_error(&fighter(&slow, "\"Attack\""), "npc.dog", "speed");
+}
+
+#[test]
+fn a_bad_drop_table_is_rejected() {
+    let missing = DOG.replace("item.meat", "item.nothing_here");
+    assert_one_error(
+        &fighter(&missing, "\"Attack\""),
+        "npc.dog",
+        "item.nothing_here",
+    );
+    let backwards = DOG.replace("[1, 3]", "[3, 1]");
+    assert_one_error(&fighter(&backwards, "\"Attack\""), "npc.dog", "count");
+    let weightless = DOG.replace("weight = 5", "weight = 0");
+    assert_one_error(&fighter(&weightless, "\"Attack\""), "npc.dog", "weight");
+}
+
+#[test]
+fn gear_stats_and_food_are_read() {
+    let text = "[item.club]\nname = \"C\"\nexamine = \"E\"\nactions = [\"Equip\"]\n\
+        wear = { slot = \"main_hand\", model = \"w.tscn\" }\ngear = { accuracy = 4, damage = 6, speed = 5 }\n\
+        [item.stew]\nname = \"S\"\nexamine = \"E\"\nheal = 120
+actions = [\"Eat\"]\n";
+    let defs = load(&[("a.toml", text)]).unwrap();
+    let gear = defs.items["item.club"].gear.unwrap();
+    assert_eq!(
+        (gear.accuracy, gear.damage, gear.armour, gear.speed),
+        (4, 6, 0, 5)
+    );
+    assert_eq!(defs.items["item.stew"].heal, 120);
+}
+
+#[test]
+fn gear_must_be_worn_and_a_speed_belongs_to_a_weapon() {
+    let loose = "[item.club]\nname = \"C\"\nexamine = \"E\"\ngear = { damage = 6 }\n";
+    assert_one_error(loose, "item.club", "worn");
+    let hat = "[item.hat]\nname = \"C\"\nexamine = \"E\"\nactions = [\"Wear\"]\nwear = { slot = \"head\", model = \"w.tscn\" }\n\
+        gear = { armour = 3, speed = 4 }\n";
+    assert_one_error(hat, "item.hat", "speed");
+}
+
+#[test]
+fn only_food_is_eaten_and_food_is_eaten() {
+    let bare = "[item.pie]
+name = \"P\"
+examine = \"E\"
+actions = [\"Eat\"]
+";
+    assert_one_error(bare, "item.pie", "heal");
+    let silent = "[item.pie]
+name = \"P\"
+examine = \"E\"
+heal = 10
+";
+    assert_one_error(silent, "item.pie", "Eat");
 }

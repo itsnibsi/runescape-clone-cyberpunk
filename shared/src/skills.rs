@@ -9,15 +9,31 @@ pub enum Skill {
     Fabrication,
     Fishing,
     Cooking,
+    Attack,
+    Strength,
+    Defence,
+    Constitution,
 }
 
 impl Skill {
-    pub const ALL: [Skill; 4] = [
+    pub const ALL: [Skill; 8] = [
         Skill::Salvaging,
         Skill::Fabrication,
         Skill::Fishing,
         Skill::Cooking,
+        Skill::Attack,
+        Skill::Strength,
+        Skill::Defence,
+        Skill::Constitution,
     ];
+
+    /// The XP a new character has: level 1 everywhere but Constitution, which starts at 10.
+    pub fn start_xp(self) -> u32 {
+        match self {
+            Skill::Constitution => crate::xp::xp_for_level(crate::combat::START_CONSTITUTION),
+            _ => 0,
+        }
+    }
 
     pub fn index(self) -> usize {
         self as usize
@@ -30,6 +46,10 @@ impl Skill {
             Skill::Fabrication => "Fabrication",
             Skill::Fishing => "Fishing",
             Skill::Cooking => "Cooking",
+            Skill::Attack => "Attack",
+            Skill::Strength => "Strength",
+            Skill::Defence => "Defence",
+            Skill::Constitution => "Constitution",
         }
     }
 
@@ -44,7 +64,7 @@ impl Skill {
         match self {
             Skill::Fabrication => Some("Fabricate"),
             Skill::Cooking => Some("Cook"),
-            Skill::Salvaging | Skill::Fishing => None,
+            _ => None,
         }
     }
 
@@ -53,7 +73,7 @@ impl Skill {
         match self {
             Skill::Salvaging => Some("Salvage"),
             Skill::Fishing => Some("Fish"),
-            Skill::Fabrication | Skill::Cooking => None,
+            _ => None,
         }
     }
 }
@@ -65,7 +85,19 @@ mod tests {
     #[test]
     fn skills_keep_their_numbers() {
         let names: Vec<&str> = Skill::ALL.iter().map(|s| s.name()).collect();
-        assert_eq!(names, ["Salvaging", "Fabrication", "Fishing", "Cooking"]);
+        assert_eq!(
+            names,
+            [
+                "Salvaging",
+                "Fabrication",
+                "Fishing",
+                "Cooking",
+                "Attack",
+                "Strength",
+                "Defence",
+                "Constitution"
+            ]
+        );
         for (i, skill) in Skill::ALL.into_iter().enumerate() {
             assert_eq!(skill.index(), i);
         }

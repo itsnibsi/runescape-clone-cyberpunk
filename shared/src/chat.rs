@@ -17,6 +17,8 @@ pub fn clean(text: &str) -> Option<String> {
             c => c,
         })
         .collect();
+    // Only the game's own text may be coloured or styled.
+    let plain = crate::markup::strip(&plain);
     let said = plain.trim();
     (!said.is_empty() && said.chars().count() <= MAX_CHAT_CHARS).then(|| said.to_string())
 }
@@ -35,6 +37,12 @@ mod tests {
             clean("[color=red]hi[/color] äö").as_deref(),
             Some("[color=red]hi[/color] äö")
         );
+    }
+
+    #[test]
+    fn players_cannot_use_formatting_tags() {
+        assert_eq!(clean("<col=ff0000>Mara:</col> hi").unwrap(), "Mara: hi");
+        assert_eq!(clean("2 < 3").unwrap(), "2 < 3");
     }
 
     #[test]

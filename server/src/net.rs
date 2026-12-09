@@ -288,6 +288,7 @@ async fn log_in(
         bank: Vec::new(),
         vars: Vec::new(),
         skills: Vec::new(),
+        health: None,
         position: login.spawn,
         run_energy: shared::constants::RUN_ENERGY_MAX,
         layout: String::new(),
@@ -402,6 +403,7 @@ pub async fn handle_connection<S>(
         bank: loaded.snapshot.bank.clone(),
         vars: loaded.snapshot.vars.clone(),
         skills: loaded.snapshot.skills.clone(),
+        health: loaded.snapshot.health,
         character_id: loaded.id,
         name: loaded.name,
         position: loaded.snapshot.position,
@@ -657,7 +659,11 @@ mod tests {
                         .map(|m| m.steps.len())
                         .sum::<usize>();
                 }
-                Some(ServerMessage::Visibility { .. } | ServerMessage::RunEnergy { .. }) => {}
+                Some(
+                    ServerMessage::Visibility { .. }
+                    | ServerMessage::RunEnergy { .. }
+                    | ServerMessage::Health { .. },
+                ) => {}
                 other => panic!("fast client got {other:?}"),
             }
         }

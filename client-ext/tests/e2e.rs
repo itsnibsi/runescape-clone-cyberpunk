@@ -202,6 +202,8 @@ fn an_item_is_given_dropped_and_picked_up_again() {
             wear: None,
             value: 0,
             tradeable: true,
+            gear: None,
+            heal: 0,
         },
     );
     let server = TestServer::start_with(cfg);
@@ -256,6 +258,8 @@ fn carried_items_survive_a_server_restart() {
             wear: None,
             value: 0,
             tradeable: true,
+            gear: None,
+            heal: 0,
         };
         cfg.scene.items.insert(4, info);
         cfg
@@ -301,6 +305,8 @@ fn gear_is_seen_by_others_and_survives_a_server_restart() {
             wear: Some(GearSlot::Head),
             value: 0,
             tradeable: true,
+            gear: None,
+            heal: 0,
         };
         cfg.scene.items.insert(6, info);
         cfg
@@ -733,6 +739,8 @@ fn buying_and_selling_at_a_shop() {
         wear: None,
         value,
         tradeable: true,
+        gear: None,
+        heal: 0,
     };
     let scene = Scene {
         npcs: vec![SceneNpc {

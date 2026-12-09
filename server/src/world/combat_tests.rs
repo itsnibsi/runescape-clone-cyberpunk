@@ -1,0 +1,605 @@
+use super::demo::open_map;
+use super::player::ConnId;
+use super::scene::{Drop, Fight, ItemInfo, NpcLife, Scene, SceneNpc};
+use super::*;
+use crate::harness::TestWorld;
+use shared::content::GearDef;
+use shared::equipment::GearSlot;
+use shared::protocol::{ClientMessage, ServerMessage};
+use shared::skills::Skill;
+
+const DOG: u32 = 1;
+const BONE: u32 = 100;
+const FISH: u32 = 101;
+const CLUB: u32 = 102;
+const HOME: (i32, i32) = (35, 32);
+
+fn t(x: i32, y: i32) -> TileCoord {
+    TileCoord::new(x, y, 0)
+}
+
+fn dog() -> Fight {
+    Fight {
+        health: 20,
+        attack: 3,
+        strength: 3,
+        defence: 2,
+        accuracy: 0,
+        damage: 0,
+        armour: 0,
+        speed: 4,
+        leash: 6,
+        respawn: 10,
+        always: vec![Drop {
+            item: BONE,
+            count: [1, 1],
+            weight: 1,
+        }],
+        main: Vec::new(),
+        nothing: 0,
+    }
+}
+
+fn item(name: &str) -> ItemInfo {
+    ItemInfo {
+        name: name.into(),
+        stackable: false,
+        weight_g: 100,
+        wear: None,
+        value: 1,
+        tradeable: true,
+        gear: None,
+        heal: 0,
+    }
+}
+
+fn scene(fight: Fight) -> Scene {
+    let dog = SceneNpc {
+        npc: 9,
+        name: "Dog".into(),
+        pos: t(HOME.0, HOME.1),
+        size: 1,
+        options: vec!["Attack".into()],
+        life: NpcLife {
+            fight: Some(fight),
+            ..NpcLife::default()
+        },
+    };
+    let club = ItemInfo {
+        wear: Some(GearSlot::MainHand),
+        gear: Some(GearDef {
+            accuracy: 0,
+            damage: 40,
+            armour: 0,
+            speed: 3,
+        }),
+        ..item("club")
+    };
+    let fish = ItemInfo {
+        heal: 30,
+        ..item("fish")
+    };
+    Scene {
+        npcs: vec![dog],
+        items: [(BONE, item("bone")), (FISH, fish), (CLUB, club)].into(),
+        ..Scene::default()
+    }
+}
+
+fn world_with(fight: Fight, seed: u64) -> TestWorld {
+    let cfg = WorldConfig {
+        seed,
+        autosave_ticks: 0,
+        clinic: Some(t(30, 30)),
+        ..WorldConfig::default()
+    };
+    TestWorld::with_scene(cfg, open_map(), scene(fight))
+}
+
+fn joined(w: &mut TestWorld) -> (ConnId, PlayerId) {
+    let c = w.join();
+    w.step(1);
+    (c, w.world.player_for(c).unwrap())
+}
+
+fn attack(w: &mut TestWorld, c: ConnId) {
+    w.send(
+        c,
+        ClientMessage::InteractNpc {
+            entity: DOG,
+            option: 0,
+            run: false,
+        },
+    );
+}
+
+/// `(attacker, target, damage)` of every swing in `out`.
+fn swings(out: &[Outbound], conn: ConnId) -> Vec<(u32, u32, u32)> {
+    out.iter()
+        .filter(|o| o.conn == conn)
+        .filter_map(|o| match o.msg {
+            ServerMessage::Hit {
+                attacker,
+                target,
+                damage,
+            } => Some((attacker, target, damage)),
+            _ => None,
+        })
+        .collect()
+}
+
+fn healths(out: &[Outbound], conn: ConnId) -> Vec<(u32, u32, u32)> {
+    out.iter()
+        .filter(|o| o.conn == conn)
+        .filter_map(|o| match o.msg {
+            ServerMessage::Health {
+                entity,
+                current,
+                max,
+            } => Some((entity, current, max)),
+            _ => None,
+        })
+        .collect()
+}
+
+fn health(w: &TestWorld, id: PlayerId) -> u32 {
+    w.world.players[&id].creature.health
+}
+
+#[test]
+fn a_new_character_has_level_10_constitution_and_full_health() {
+    let mut w = world_with(dog(), 1);
+    let (_, id) = joined(&mut w);
+    assert_eq!(w.world.level(id, Skill::Constitution), 10);
+    assert_eq!(health(&w, id), 100);
+}
+
+#[test]
+fn a_saved_health_comes_back_and_a_save_holds_it() {
+    let mut w = world_with(dog(), 1);
+    let c = w.join();
+    w.join_with_health(40);
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    assert_eq!(health(&w, id), 100);
+    let other = w.world.player_for(ConnId(2)).unwrap();
+    assert_eq!(health(&w, other), 40);
+    let save = save_of(&w.world.players[&other]);
+    assert_eq!(save.snapshot.health, Some(40));
+    assert_eq!(save_of(&w.world.players[&id]).snapshot.health, None);
+}
+
+#[test]
+fn attacking_walks_up_and_swings_on_arrival() {
+    let mut w = world_with(dog(), 1);
+    let (c, id) = joined(&mut w);
+    attack(&mut w, c);
+    let out = w.beats(6);
+    let mine: Vec<_> = swings(&out, c)
+        .into_iter()
+        .filter(|s| s.0 == id.0)
+        .collect();
+    assert!(!mine.is_empty());
+    assert_eq!(mine[0].1, DOG);
+    assert_eq!(w.pos(c), t(HOME.0 - 1, HOME.1));
+}
+
+#[test]
+fn the_dog_hits_back_only_once_it_is_hit() {
+    let mut w = world_with(dog(), 1);
+    let (c, id) = joined(&mut w);
+    let quiet = w.beats(10);
+    assert!(swings(&quiet, c).is_empty());
+    attack(&mut w, c);
+    let out = w.beats(20);
+    let back = swings(&out, c)
+        .into_iter()
+        .any(|s| s.0 == DOG && s.1 == id.0);
+    assert!(back, "{:?}", swings(&out, c));
+}
+
+#[test]
+fn swings_come_on_the_weapon_speed() {
+    let mut w = world_with(
+        Fight {
+            health: 100_000,
+            ..dog()
+        },
+        3,
+    );
+    let (c, id) = joined(&mut w);
+    w.world.players.get_mut(&id).unwrap().creature.health = 100_000;
+    w.tele(c, HOME.0 - 1, HOME.1);
+    attack(&mut w, c);
+    let out = w.beats(20);
+    let mine = swings(&out, c).into_iter().filter(|s| s.0 == id.0).count();
+    // Unarmed is one swing every 4 beats: at the start, then 4, 8, 12, 16.
+    assert_eq!(mine, 5);
+}
+
+#[test]
+fn a_club_swings_faster_than_bare_hands() {
+    let mut w = world_with(
+        Fight {
+            health: 100_000,
+            ..dog()
+        },
+        3,
+    );
+    let c = w.join_wearing(&[(GearSlot::MainHand.index() as u8, CLUB)]);
+    w.step(1);
+    w.tele(c, HOME.0 - 1, HOME.1);
+    attack(&mut w, c);
+    let id = w.world.player_for(c).unwrap();
+    let out = w.step(73);
+    let mine = swings(&out, c).into_iter().filter(|s| s.0 == id.0).count();
+    // Speed 3 beats is 18 ticks: at the start, then 3, 6, 9 and 12 beats on.
+    assert_eq!(mine, 5);
+}
+
+/// Fight until the dog is gone or `beats` pass.
+fn fight_to_the_end(w: &mut TestWorld, c: ConnId, beats: u32) -> Vec<Outbound> {
+    let mut all = Vec::new();
+    for _ in 0..beats {
+        all.extend(w.beat());
+        if !w.world.npcs.contains_key(&DOG) {
+            break;
+        }
+        let _ = c;
+    }
+    all
+}
+
+#[test]
+fn a_kill_pays_xp_once_and_drops_once() {
+    let mut w = world_with(Fight { health: 3, ..dog() }, 5);
+    let (c, id) = joined(&mut w);
+    attack(&mut w, c);
+    let out = fight_to_the_end(&mut w, c, 100);
+    assert!(!w.world.npcs.contains_key(&DOG), "the dog should be dead");
+    let xp = |skill: Skill| w.world.players[&id].skills[skill.index()];
+    assert!(xp(Skill::Attack) > 0 && xp(Skill::Constitution) > Skill::Constitution.start_xp());
+    let dropped: Vec<_> = w.world.ground.values().map(|l| l.stack).collect();
+    assert_eq!(dropped.len(), 1);
+    assert_eq!((dropped[0].item, dropped[0].count), (BONE, 1));
+    let kills = healths(&out, c)
+        .iter()
+        .filter(|h| h.0 == DOG && h.1 == 0)
+        .count();
+    assert_eq!(kills, 1);
+    let audit = w.world.drain_audit();
+    assert!(
+        audit
+            .iter()
+            .any(|a| a.item == BONE && a.reason == "npc_drop")
+    );
+    // Nothing more happens afterwards.
+    let later = w.beats(3);
+    assert!(swings(&later, c).is_empty());
+    assert_eq!(w.world.ground.len(), 1);
+}
+
+#[test]
+fn damage_only_pays_for_what_was_left_to_take() {
+    let mut w = world_with(Fight { health: 3, ..dog() }, 5);
+    let (c, id) = joined(&mut w);
+    attack(&mut w, c);
+    let out = fight_to_the_end(&mut w, c, 100);
+    let dealt: u32 = swings(&out, c)
+        .iter()
+        .filter(|s| s.0 == id.0)
+        .map(|s| s.2)
+        .sum();
+    assert!(dealt >= 3);
+    // 3 health taken at most, so at most 1 XP at 4 per 10.
+    assert!(w.world.players[&id].skills[Skill::Attack.index()] <= 1);
+}
+
+#[test]
+fn the_dog_comes_back_at_home_after_its_respawn_time() {
+    let mut w = world_with(Fight { health: 3, ..dog() }, 5);
+    let (c, _) = joined(&mut w);
+    attack(&mut w, c);
+    fight_to_the_end(&mut w, c, 100);
+    assert!(!w.world.npcs.contains_key(&DOG));
+    w.beats(8);
+    assert!(!w.world.npcs.contains_key(&DOG));
+    w.beats(4);
+    let back = &w.world.npcs[&DOG];
+    assert_eq!(back.pos, t(HOME.0, HOME.1));
+    assert_eq!(back.creature.health, 3);
+    assert_eq!(back.creature.target, None);
+}
+
+#[test]
+fn eating_heals_costs_the_food_and_delays_the_next_swing() {
+    let mut w = world_with(
+        Fight {
+            health: 100_000,
+            ..dog()
+        },
+        3,
+    );
+    let c = w.join_carrying(t(HOME.0 - 1, HOME.1), &[(0, FISH, 2)]);
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    w.world.players.get_mut(&id).unwrap().creature.health = 50;
+    w.send(c, ClientMessage::Eat { slot: 0 });
+    let out = w.step(1);
+    assert_eq!(health(&w, id), 80);
+    assert!(healths(&out, c).contains(&(id.0, 80, 100)));
+    let left = w.world.players[&id].inventory.get(0).unwrap();
+    assert_eq!(left.count, 1);
+    let saves = w.world.drain_saves();
+    assert!(
+        saves
+            .iter()
+            .any(|s| s.audit.iter().any(|a| a.reason == "eat"))
+    );
+    // The swing that would have fallen at once now waits two beats.
+    attack(&mut w, c);
+    let out = w.step(11);
+    assert!(swings(&out, c).iter().all(|s| s.0 != id.0));
+    let out = w.step(2);
+    assert!(swings(&out, c).iter().any(|s| s.0 == id.0));
+}
+
+#[test]
+fn food_is_eaten_at_full_health_and_says_so_without_a_fuss() {
+    let mut w = world_with(dog(), 1);
+    let c = w.join_carrying(t(32, 32), &[(0, FISH, 1)]);
+    w.step(1);
+    w.send(c, ClientMessage::Eat { slot: 0 });
+    let out = w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    assert!(w.world.players[&id].inventory.get(0).is_none());
+    assert_eq!(health(&w, id), 100);
+    assert_eq!(game_messages(&out, c), ["You eat the fish."]);
+    assert!(healths(&out, c).is_empty());
+}
+
+#[test]
+fn eating_says_what_it_healed() {
+    let mut w = world_with(dog(), 1);
+    let c = w.join_carrying(t(32, 32), &[(0, FISH, 1)]);
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    w.world.players.get_mut(&id).unwrap().creature.health = 90;
+    w.send(c, ClientMessage::Eat { slot: 0 });
+    let out = w.step(1);
+    assert_eq!(game_messages(&out, c), ["You eat the fish. It heals 10."]);
+}
+
+/// Health lowered just now, as by a hit.
+fn hurt(w: &mut TestWorld, id: PlayerId, to: u32) {
+    let tick = w.world.tick;
+    let c = &mut w.world.players.get_mut(&id).unwrap().creature;
+    c.health = to;
+    c.last_fight = tick;
+}
+
+fn game_messages(out: &[Outbound], conn: ConnId) -> Vec<String> {
+    out.iter()
+        .filter(|o| o.conn == conn)
+        .filter_map(|o| match &o.msg {
+            ServerMessage::GameMessage { text, .. } => Some(text.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+/// A world whose safe zone covers x 0..=34, so the dog at x 35 stands outside it.
+fn zoned_world(seed: u64) -> TestWorld {
+    let cfg = WorldConfig {
+        seed,
+        autosave_ticks: 0,
+        zones: shared::zones::parse(
+            "[[zone]]
+kind = \"safe\"
+min = [0, 0]
+max = [34, 60]
+",
+        )
+        .unwrap(),
+        ..WorldConfig::default()
+    };
+    TestWorld::with_scene(cfg, open_map(), scene(dog()))
+}
+
+#[test]
+fn health_comes_back_slowly_away_from_a_fight() {
+    let mut w = world_with(dog(), 1);
+    let (_, id) = joined(&mut w);
+    hurt(&mut w, id, 50);
+    // Nothing for six quiet beats, then one percent of 100 per beat.
+    w.step(6 * 6 - 1);
+    assert_eq!(health(&w, id), 50);
+    w.step(6 * 10 + 1);
+    assert_eq!(health(&w, id), 60);
+}
+
+#[test]
+fn health_comes_back_fast_in_a_safe_zone() {
+    let mut w = zoned_world(1);
+    let (_, id) = joined(&mut w);
+    hurt(&mut w, id, 10);
+    w.step(6 * 6 - 1);
+    assert_eq!(health(&w, id), 10);
+    w.step(6 * 4 + 1);
+    assert_eq!(health(&w, id), 50);
+    w.step(6 * 10);
+    assert_eq!(health(&w, id), 100);
+}
+
+#[test]
+fn no_regeneration_while_a_fight_goes_on() {
+    let mut w = world_with(
+        Fight {
+            health: 100_000,
+            speed: 100,
+            ..dog()
+        },
+        1,
+    );
+    let c = w.join_carrying(t(HOME.0 - 1, HOME.1), &[]);
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    w.world.players.get_mut(&id).unwrap().creature.health = 50;
+    attack(&mut w, c);
+    for _ in 0..6 * 30 {
+        w.step(1);
+        assert!(health(&w, id) <= 50, "healed during a fight");
+    }
+}
+
+#[test]
+fn nothing_starts_a_fight_inside_a_safe_zone() {
+    let mut w = zoned_world(1);
+    let c = w.join_carrying(t(34, 32), &[]);
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    attack(&mut w, c);
+    let out = w.step(6 * 6);
+    assert!(swings(&out, c).is_empty());
+    assert_eq!(w.world.players[&id].creature.target, None);
+    assert!(
+        game_messages(&out, c)
+            .iter()
+            .any(|m| m.contains("can't fight here"))
+    );
+}
+
+#[test]
+fn something_that_is_not_food_is_not_eaten() {
+    let mut w = world_with(dog(), 1);
+    let c = w.join_carrying(t(32, 32), &[(0, BONE, 1)]);
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    w.world.players.get_mut(&id).unwrap().creature.health = 10;
+    w.send(c, ClientMessage::Eat { slot: 0 });
+    w.step(1);
+    assert_eq!(health(&w, id), 10);
+    assert_eq!(w.world.players[&id].inventory.get(0).unwrap().count, 1);
+}
+
+#[test]
+fn being_knocked_out_wakes_you_at_the_clinic_with_full_health() {
+    let killer = Fight {
+        attack: 99,
+        strength: 99,
+        damage: 500,
+        accuracy: 500,
+        ..dog()
+    };
+    let mut w = world_with(killer, 1);
+    let c = w.join_carrying(t(HOME.0 - 1, HOME.1), &[(0, FISH, 3)]);
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    attack(&mut w, c);
+    for _ in 0..60 {
+        w.beat();
+        if w.pos(c) == t(30, 30) {
+            break;
+        }
+    }
+    assert_eq!(w.pos(c), t(30, 30));
+    assert_eq!(health(&w, id), 100);
+    let me = &w.world.players[&id];
+    assert_eq!(me.creature.target, None);
+    // Nothing was lost.
+    assert_eq!(me.inventory.get(0).unwrap().count, 3);
+    // And the dog has let go.
+    w.beats(6);
+    assert_eq!(w.world.npcs[&DOG].creature.target, None);
+}
+
+#[test]
+fn walking_away_ends_the_fight_and_the_dog_gives_up_at_its_leash() {
+    let mut w = world_with(
+        Fight {
+            health: 100_000,
+            ..dog()
+        },
+        3,
+    );
+    let (c, id) = joined(&mut w);
+    w.world.players.get_mut(&id).unwrap().creature.health = 100_000;
+    w.tele(c, HOME.0 - 1, HOME.1);
+    attack(&mut w, c);
+    w.beats(2);
+    assert_eq!(w.world.npcs[&DOG].creature.target, Some(id.0));
+    w.walk(c, 20, 32, true);
+    w.beats(40);
+    let dog = &w.world.npcs[&DOG];
+    assert_eq!(w.world.players[&id].creature.target, None);
+    assert_eq!(dog.creature.target, None, "it should have given up");
+    w.beats(40);
+    assert_eq!(w.world.npcs[&DOG].pos, t(HOME.0, HOME.1));
+}
+
+#[test]
+fn a_creature_that_gave_up_heals_while_idle() {
+    let mut w = world_with(dog(), 1);
+    let _ = joined(&mut w);
+    w.world.npcs.get_mut(&DOG).unwrap().creature.health = 2;
+    w.beats(12);
+    assert_eq!(w.world.npcs[&DOG].creature.health, 20);
+}
+
+fn play(seed: u64) -> u64 {
+    let mut w = world_with(
+        Fight {
+            health: 60,
+            ..dog()
+        },
+        seed,
+    );
+    let (c, _) = joined(&mut w);
+    attack(&mut w, c);
+    w.beats(40);
+    w.digest()
+}
+
+#[test]
+fn the_same_seed_gives_the_same_fight() {
+    assert_eq!(play(7), play(7));
+    assert_ne!(play(7), play(8));
+}
+
+#[test]
+fn nobody_can_be_attacked_who_is_not_in_sight() {
+    let mut w = world_with(dog(), 1);
+    let (c, id) = joined(&mut w);
+    w.tele(c, 90, 90);
+    w.step(1);
+    attack(&mut w, c);
+    let out = w.beats(10);
+    assert!(swings(&out, c).is_empty());
+    assert_eq!(w.world.players[&id].creature.target, None);
+}
+
+#[test]
+fn someone_on_the_way_to_a_creature_that_dies_stops_walking() {
+    let mut w = world_with(Fight { health: 3, ..dog() }, 5);
+    let (near, _) = joined(&mut w);
+    let far = w.join();
+    w.step(1);
+    w.tele(far, 20, 32);
+    w.step(1);
+    attack(&mut w, near);
+    w.send(
+        far,
+        ClientMessage::InteractNpc {
+            entity: DOG,
+            option: 0,
+            run: false,
+        },
+    );
+    w.beats(1);
+    let far_id = w.world.player_for(far).unwrap();
+    assert!(w.world.players[&far_id].pending.is_some());
+    fight_to_the_end(&mut w, near, 100);
+    w.step(1);
+    let me = &w.world.players[&far_id];
+    assert!(me.pending.is_none() && me.path.is_empty());
+}

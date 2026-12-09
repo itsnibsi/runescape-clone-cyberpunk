@@ -116,3 +116,8 @@ From the project brief: what the game is meant to be. The rest of this file desc
 - Ground items: private to the dropper for N ticks, then public, then despawn.
 - Every item has: key, name, examine, icon (auto-rendered, `assets.md`), stackable, tradeable, value, weight,
   equipment data (optional) and actions.
+
+## Stack limits
+A stack holds at most 2 147 483 647 and every add is checked. A full stack of copper wire would weigh ~43 000 tonnes, so
+weight (run cost) already stops hoarding; real limits on automation are gather rates, the audit log and, with the Exchange,
+trade limits and sinks. Revisit if an item gets real monetary value.

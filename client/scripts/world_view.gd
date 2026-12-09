@@ -18,6 +18,8 @@ const ChatBox := preload("res://scripts/chat_box.gd")
 const Cursors := preload("res://scripts/cursors.gd")
 const GroundMarker := preload("res://scripts/ground_marker.gd")
 const Minimap := preload("res://scripts/minimap.gd")
+const Horizon := preload("res://scripts/horizon.gd")
+const SKY_SHADER := preload("res://scripts/sky.gdshader")
 const WindowManager := preload("res://scripts/ui/window_manager.gd")
 const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
 const XpDrops := preload("res://scripts/ui/xp_drops.gd")
@@ -59,6 +61,7 @@ var run_enabled := true
 var views: Dictionary = {}  # entity id -> EntityView
 var map: Node3D
 var _backdrop: MeshInstance3D
+var _horizon: Node3D
 var destination := Vector2i.ZERO
 var has_destination := false
 var npcs: Dictionary = {}  # entity id -> NPC definition
@@ -88,6 +91,8 @@ var destination_marker: Node3D
 var target_marker: Node3D
 var _selected: Dictionary = {}  # the target an option was chosen on, until it answers
 var _selected_for := 0.0
+## What the player is doing something to, until they do something else: what game messages are about.
+var _acting: Dictionary = {}
 var _answered := false
 
 var _library: RefCounted
@@ -106,6 +111,8 @@ func _ready() -> void:
 	_build_environment()
 	_build_map()
 	_build_backdrop()
+	_horizon = Horizon.new()
+	add_child(_horizon)
 	_build_markers()
 	_build_ui()
 	_stage("scene and interface built")
@@ -114,6 +121,7 @@ func _ready() -> void:
 	add_child(ground)
 	rig = CameraRig.new()
 	add_child(rig)
+	notices.camera = rig.camera
 	conn = ClassDB.instantiate("GameConnection")
 	add_child(conn)
 	chat.max_chars = conn.max_chat_chars()
@@ -283,9 +291,13 @@ func perform(entry: Dictionary) -> bool:
 		"use":
 			_start_using(entry.target.slot)
 		"wear":
+			_acting = {}
 			stop_using()
 			if _can_send():
-				conn.equip(entry.target.slot)
+				if entry.verb == "Eat":
+					conn.eat(entry.target.slot)
+				else:
+					conn.equip(entry.target.slot)
 				return true
 		"panel":
 			if _can_send():
@@ -296,6 +308,7 @@ func perform(entry: Dictionary) -> bool:
 				conn.unequip(entry.target.slot)
 				return true
 		"drop":
+			_acting = {}
 			if _can_send():
 				conn.drop_item(entry.target.slot)
 				return true
@@ -308,7 +321,11 @@ func perform(entry: Dictionary) -> bool:
 			_mark(on)
 			return true
 		"examine":
-			notify(entry.target.examine)
+			# Shown where it was asked for: at the menu's click, or at the pointer.
+			var asked := get_viewport().get_mouse_position()
+			if Time.get_ticks_msec() - menu.chosen_msec < 250:
+				asked = menu.opened_at
+			notify(entry.target.examine, entry.target, asked)
 		"option":
 			if not _can_send():
 				return false
@@ -325,6 +342,7 @@ func perform(entry: Dictionary) -> bool:
 func _mark(target: Dictionary) -> void:
 	has_destination = false
 	_selected = target
+	_acting = target
 	target_marker.restart()
 	_selected_for = 0.0
 	_answered = false
@@ -447,6 +465,7 @@ func _walk(tile: Variant) -> bool:
 	has_destination = true
 	destination_marker.restart()
 	_selected = {}
+	_acting = {}
 	return true
 
 # ---- per frame ----
@@ -472,6 +491,7 @@ func _process(delta: float) -> void:
 			if _stages_left == 0:
 				_stage("first frame drawn")
 		_backdrop.position = Vector3(views[own].position.x, -0.05, views[own].position.z)
+		_horizon.follow(views[own].position, delta)
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
 	rig.keys_blocked = settings.visible or chat.active() or typing_amount()
@@ -501,7 +521,7 @@ func _handle_event(event: Dictionary) -> void:
 				if views.has(conn.own_id()):
 					views[event.speaker].face(views[conn.own_id()].position)
 			else:
-				notify(event.text)
+				notify(event.text, _acting)
 		"chat":
 			messages.add_line(event.text, event.name)
 			if views.has(event.speaker):
@@ -568,8 +588,20 @@ func _handle_event(event: Dictionary) -> void:
 				levels[skill.name] = skill.level
 			making.show_levels(levels)
 		"xp_gained":
-			var map_window: Rect2 = windows.window_rect("minimap")
-			xp_drops.add(event.name, event.amount, map_window.position + Vector2(-10.0, 4.0))
+			xp_drops.add(event.name, event.amount)
+		"health":
+			if views.has(event.id):
+				views[event.id].set_health(event.current, event.max)
+			if event.id == conn.own_id():
+				slot_panels.skills.show_health(event.current, event.max)
+				minimap.show_health(event.current, event.max)
+		"hit":
+			if views.has(event.target):
+				views[event.target].show_hit(event.damage)
+			if views.has(event.attacker) and views.has(event.target):
+				views[event.attacker].attack(views[event.target].position)
+				if event.damage > 0:
+					views[event.target].flinch()
 		"working":
 			if views.has(event.id):
 				views[event.id].set_working(Vector2(event.x, event.y) if event.active else null)
@@ -591,9 +623,29 @@ func _handle_event(event: Dictionary) -> void:
 
 ## What the game tells you that is not speech: a notice to catch the eye, and a line in Messages to read back.
 ## A level gained is the one piece of good news, in amber.
-func notify(text: String) -> void:
+## One about the thing just acted on (`target`, if it is in the world) floats over it.
+func notify(text: String, target: Dictionary = {}, screen_at: Variant = null) -> void:
 	messages.add_line(text)
-	notices.show_text(text, text.contains(" level is now "))
+	if screen_at != null:
+		notices.show_text(text, false, func() -> Variant: return screen_at)
+		return
+	var good_news := text.contains(" level is now ")
+	var in_world: bool = target.get("kind", "") == "npc" or target.has("bounds")
+	if good_news or not in_world:
+		notices.show_text(text, good_news)
+	else:
+		notices.show_text(text, false, _over.bind(target))
+
+## The world point over a target, or null once it has gone.
+func _over(target: Dictionary) -> Variant:
+	var box: AABB
+	if target.kind == "npc":
+		if not views.has(target.id):
+			return null
+		box = views[target.id].bounds()
+	else:
+		box = target.bounds
+	return box.position + Vector3(box.size.x / 2.0, box.size.y, box.size.z / 2.0)
 
 func _add_npc(id: int, content_id: int) -> void:
 	var def: Dictionary = _library.npc(content_id) if _library != null else {}
@@ -790,12 +842,8 @@ func _server_path() -> String:
 
 ## After sundown: a faint afterglow and blue dusk, so the lamps are what lights the ground.
 func _build_environment() -> void:
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.025, 0.035, 0.09)
-	sky_material.sky_horizon_color = Color(0.22, 0.14, 0.19)
-	sky_material.sky_curve = 0.09
-	sky_material.ground_horizon_color = Color(0.09, 0.07, 0.11)
-	sky_material.ground_bottom_color = Color(0.02, 0.02, 0.03)
+	var sky_material := ShaderMaterial.new()
+	sky_material.shader = SKY_SHADER
 	var sky := Sky.new()
 	sky.sky_material = sky_material
 	var env := Environment.new()
@@ -812,9 +860,11 @@ func _build_environment() -> void:
 	env.glow_intensity = 0.7
 	env.glow_hdr_threshold = 1.0
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.08, 0.08, 0.14)
-	env.fog_density = 0.014
-	env.fog_sky_affect = 0.25
+	# Far land fades into the sky's horizon colour (`sky.gdshader`, `horizon.gd`), so there is no edge to see.
+	env.fog_light_color = Horizon.HORIZON
+	env.fog_density = 0.013
+	env.fog_sky_affect = 0.0
+	env.fog_aerial_perspective = 0.5
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
@@ -832,10 +882,10 @@ func _build_environment() -> void:
 func _build_backdrop() -> void:
 	_backdrop = MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(600.0, 600.0)
+	plane.size = Vector2(2400.0, 2400.0)
 	_backdrop.mesh = plane
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.10, 0.10, 0.07)
+	material.albedo_color = Color(0.10, 0.10, 0.085)
 	material.roughness = 1.0
 	_backdrop.material_override = material
 	_backdrop.position.y = -0.05

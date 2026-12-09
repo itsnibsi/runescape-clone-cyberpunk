@@ -28,6 +28,12 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 21 (combat)
+Client adds `Eat { slot }` (30). Server adds `Health { entity, current, max }` (32), sent to the creature itself (if a
+player) and to everyone who sees it when its health changes, and `Hit { attacker, target, damage }` (33) for every swing
+that is rolled (damage 0 is a miss), sent to those who see either side. Fighting is begun with the existing
+`InteractNpc` and an NPC's `Attack` option; a client never states damage or health.
+
 ### Protocol 20 (teleport)
 Server adds `Teleported { at }` (31), sent to a player moved by the `::tele` dev command: the client stands there at once,
 no walking. Onlookers are told nothing new: they see the player leave and, a tick later, come into view at the new tile.

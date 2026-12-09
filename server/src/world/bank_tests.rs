@@ -37,6 +37,8 @@ fn world() -> TestWorld {
         wear,
         value: 0,
         tradeable: true,
+        gear: None,
+        heal: 0,
     };
     let window = SceneObject {
         gather: None,

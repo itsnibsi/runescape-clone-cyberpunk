@@ -15,6 +15,8 @@ fn defs(items: &[&str], npcs: &[&str]) -> Defs {
             actions: Vec::new(),
             wear: None,
             model: String::new(),
+            gear: None,
+            heal: 0,
         };
         defs.items.insert(format!("item.{name}"), def);
     }
@@ -31,6 +33,7 @@ fn defs(items: &[&str], npcs: &[&str]) -> Defs {
             shop: None,
             gather: None,
             in_water: false,
+            fight: None,
         };
         defs.npcs.insert(format!("npc.{name}"), def);
     }

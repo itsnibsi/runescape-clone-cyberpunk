@@ -61,7 +61,8 @@ fn xp_is_gained_told_and_turned_into_levels() {
         }]
     );
     let told = w.step(1);
-    let totals = vec![15, 0, 0, 0];
+    let mut totals = vec![15, 0, 0, 0, 0, 0, 0];
+    totals.push(Skill::Constitution.start_xp());
     assert!(
         told.iter()
             .any(|o| o.msg == ServerMessage::Skills { xp: totals.clone() })
@@ -109,7 +110,8 @@ fn xp_is_saved_and_loaded() {
     let out = w.step(1);
     let id = w.world.player_for(again).unwrap();
     assert_eq!(w.world.level(id, Skill::Salvaging), 5);
-    let totals = vec![400, 0, 0, 0];
+    let mut totals = vec![400, 0, 0, 0, 0, 0, 0];
+    totals.push(Skill::Constitution.start_xp());
     assert!(
         out.iter()
             .any(|o| o.msg == ServerMessage::Skills { xp: totals.clone() })

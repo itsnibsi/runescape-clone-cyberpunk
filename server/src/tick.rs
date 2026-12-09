@@ -21,6 +21,8 @@ use tokio::sync::mpsc;
 pub const MAX_EVENTS_PER_TICK: usize = 8192;
 
 /// What the network layer tells the tick thread.
+// A character arrives once per login; the many small messages after it are what the size matters for.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug)]
 pub enum NetEvent {
     /// A handshaken connection; `outbound` is the queue the runner sends its messages into.

@@ -42,6 +42,8 @@ var _pictures := {}  # Vector2i square -> Texture2D, or null where there is no m
 var _map := Control.new()
 var _compass := Round.new()
 var _orb := Round.new()
+var _life := Round.new()
+var _health := Vector2i(100, 100)
 
 ## A control that is only clickable inside its circle.
 class Round extends Control:
@@ -56,6 +58,11 @@ func _init() -> void:
 		var button: Control = corner[0]
 		button.size = Vector2(CORNER, CORNER) * 2.0
 		_add(button, corner[1], _button_input.bind(button, corner[2]))
+	_life.size = Vector2(CORNER, CORNER) * 2.0
+	_life.mouse_filter = Control.MOUSE_FILTER_PASS
+	_life.draw.connect(_draw_life)
+	add_child(_life)
+	_life.tooltip_text = "Health 100 / 100"
 	_orb.tooltip_text = "Run (R)"
 	_compass.tooltip_text = "Face north"
 	resized.connect(_arrange)
@@ -64,6 +71,7 @@ func _arrange() -> void:
 	_map.size = size
 	_compass.position = Vector2(INSET, INSET)
 	_orb.position = Vector2(size.x - CORNER * 2.0 - INSET, INSET)
+	_life.position = _orb.position + Vector2(0.0, CORNER * 2.0 + INSET)
 	_map.queue_redraw()
 
 ## `PASS` with accepted clicks: buttons stop here, while a camera drag crossing the map carries on.
@@ -93,6 +101,39 @@ func show_run(percent: float, on: bool) -> void:
 		_energy = percent
 		_running = on
 		_orb.queue_redraw()
+
+## Health, always on screen: a red orb under the run orb that fills as health does.
+func show_health(current: int, maximum: int) -> void:
+	if Vector2i(current, maximum) != _health:
+		_health = Vector2i(current, maximum)
+		_life.tooltip_text = "Health %d / %d" % [current, maximum]
+		_life.queue_redraw()
+
+func health_text() -> String:
+	return str(_health.x)
+
+func _draw_life() -> void:
+	var centre := _dial(_life)
+	var share := clampf(float(_health.x) / float(maxi(_health.y, 1)), 0.0, 1.0)
+	var low := share < 0.3
+	var color := Color(0.80, 0.22, 0.18) if low else Color(0.62, 0.30, 0.26)
+	# The fill rises from the bottom of the dial, like a flask.
+	var radius := CORNER - 4.0
+	var top := centre.y + radius - 2.0 * radius * share
+	var points := PackedVector2Array()
+	for step in 25:
+		var a := PI * step / 24.0
+		var y := centre.y + cos(a) * radius
+		if y >= top:
+			points.append(Vector2(centre.x - sin(a) * radius, y))
+	for step in 25:
+		var a := PI * (24 - step) / 24.0
+		var y := centre.y + cos(a) * radius
+		if y >= top:
+			points.append(Vector2(centre.x + sin(a) * radius, y))
+	if points.size() > 2:
+		_life.draw_colored_polygon(points, color)
+	_letter(_life, centre, health_text(), 13, UiTheme.TEXT)
 
 ## The number on the run orb: whole percent of energy.
 func orb_text() -> String:

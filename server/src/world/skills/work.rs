@@ -59,6 +59,7 @@ fn turn_ticks(skill: Skill) -> u64 {
         Skill::Fishing => fishing::TURN_BEATS,
         Skill::Fabrication => fabrication::TURN_BEATS,
         Skill::Cooking => cooking::TURN_BEATS,
+        _ => 0,
     };
     beats * TICKS_PER_BEAT
 }
@@ -173,7 +174,7 @@ impl World {
         let carry_on = match gather.skill {
             Skill::Salvaging => self.salvage_turn(id, &gather, out),
             Skill::Fishing => self.fish_turn(id, &gather, out),
-            Skill::Fabrication | Skill::Cooking => false,
+            _ => false,
         };
         carry_on.then(|| turn_ticks(gather.skill))
     }

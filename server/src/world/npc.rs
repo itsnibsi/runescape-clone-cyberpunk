@@ -4,6 +4,7 @@
 //! sequence always give the same town. Content states times in beats; the world counts ticks.
 
 use super::World;
+use super::combat::Creature;
 use super::interaction::Target;
 use super::interest::chebyshev;
 use super::scene::{Movement, SceneNpc};
@@ -69,6 +70,7 @@ pub(super) struct Npc {
     pub(super) linger: u64,
     /// Which of its lines it says next.
     pub(super) line: usize,
+    pub(super) creature: Creature,
 }
 
 impl Npc {
@@ -82,6 +84,10 @@ impl Npc {
             stop: 0,
             linger: 0,
             line: 0,
+            creature: Creature {
+                health: scene.life.fight.as_ref().map_or(0, |f| f.health),
+                ..Creature::default()
+            },
             scene,
         }
     }
@@ -160,6 +166,15 @@ impl World {
                 continue;
             };
             npc.busy = npc.busy.saturating_sub(1);
+            let can_step = npc.busy == 0;
+            if let Some(step) = self.fight_ai(id, can_step) {
+                moves.extend(step);
+                continue;
+            }
+            self.rest_ai(id);
+            let Some(npc) = self.npcs.get_mut(&id) else {
+                continue;
+            };
             let lingering = npc.linger > 0;
             npc.linger = npc.linger.saturating_sub(1);
             if held || lingering || npc.busy > 0 {

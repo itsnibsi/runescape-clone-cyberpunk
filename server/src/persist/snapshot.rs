@@ -11,7 +11,7 @@ use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 
 /// Schema written by this build.
-pub const CURRENT_SCHEMA: u32 = 8;
+pub const CURRENT_SCHEMA: u32 = 9;
 
 /// Everything about a character that survives logout. Grows with inventory, skills and vars in later steps; each
 /// addition is a new schema version with a migration step.
@@ -32,6 +32,8 @@ pub struct CharacterSnapshot {
     pub vars: Vec<(u32, i32)>,
     /// XP by `Skill::index`, for the skills with any (schema 8).
     pub skills: Vec<(u8, u32)>,
+    /// Health points; `None` is full health (schema 9).
+    pub health: Option<u32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
@@ -54,6 +56,7 @@ pub const MIGRATIONS: &[Migration] = &[
     add_bank,
     add_vars,
     add_skills,
+    add_health,
 ];
 
 fn add_run_energy(value: &mut Value) -> Result<(), String> {
@@ -95,6 +98,12 @@ fn add_vars(value: &mut Value) -> Result<(), String> {
 fn add_skills(value: &mut Value) -> Result<(), String> {
     let fields = value.as_object_mut().ok_or("not an object")?;
     fields.insert("skills".into(), Value::Array(Vec::new()));
+    Ok(())
+}
+
+fn add_health(value: &mut Value) -> Result<(), String> {
+    let fields = value.as_object_mut().ok_or("not an object")?;
+    fields.insert("health".into(), Value::Null);
     Ok(())
 }
 
@@ -151,7 +160,21 @@ mod tests {
             bank: Vec::new(),
             vars: Vec::new(),
             skills: Vec::new(),
+            health: None,
         }
+    }
+
+    #[test]
+    fn a_save_from_before_health_loads_at_full_health() {
+        let old = r#"{"position":{"x":3,"y":4,"plane":0},"run_energy":50,"layout":"","inventory":[],"worn":[],"bank":[],"vars":[],"skills":[[3,83]]}"#;
+        let loaded = CharacterSnapshot::from_stored(8, old).unwrap();
+        assert_eq!((loaded.health, loaded.skills), (None, vec![(3, 83)]));
+        let saved = CharacterSnapshot {
+            health: Some(42),
+            ..snap(1)
+        };
+        let again = CharacterSnapshot::from_stored(CURRENT_SCHEMA, &saved.to_json()).unwrap();
+        assert_eq!(again.health, Some(42));
     }
 
     #[test]
@@ -159,7 +182,7 @@ mod tests {
         let old = r#"{"position":{"x":3,"y":4,"plane":0},"run_energy":50,"layout":"","inventory":[],"worn":[],"bank":[],"vars":[[2,1]]}"#;
         let loaded = CharacterSnapshot::from_stored(7, old).unwrap();
         assert_eq!((loaded.vars, loaded.skills), (vec![(2, 1)], Vec::new()));
-        assert_eq!(CURRENT_SCHEMA, 8);
+        assert_eq!(CURRENT_SCHEMA, 9);
     }
 
     #[test]
@@ -231,6 +254,7 @@ mod tests {
                 bank: Vec::new(),
                 vars: Vec::new(),
                 skills: Vec::new(),
+                health: None,
             }
         );
     }
@@ -292,6 +316,7 @@ mod tests {
         v["bank"] = Value::Array(Vec::new());
         v["vars"] = Value::Array(Vec::new());
         v["skills"] = Value::Array(Vec::new());
+        v["health"] = Value::Null;
         Ok(())
     }
 

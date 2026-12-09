@@ -1,19 +1,62 @@
 # Combat
 
-The intended design, from the project brief. None of it is built yet (roadmap step 13).
+Plans: `docs/plans/2026-12-08-combat.md` (outline) and `2026-12-09-combat-fight.md` (part 1). Code: `shared::combat`
+(the maths), `server/src/world/combat.rs`, `docs/tech/decisions/0015-combat-numbers.md`.
 
-## Combat (RS3-style ability combat)
+## What exists (part 1: a fight)
+Melee between any two creatures; for now a player against a feral dog. Looks are placeholders.
+
+- **Skills:** Attack, Strength, Defence, Constitution (Ranged waits for part 4). Constitution starts at level 10; health is
+  10 per level, so a new character has 100. Health is saved (schema 9); a save without it loads at full health.
+- **Starting a fight:** right click an NPC with an `Attack` option (a `fight` table in its definition), or left click when it
+  is first. The player walks up, then swings the tick they arrive. Reach is orthogonal, like every action.
+- **Swings:** every `speed` beats: unarmed 4, a weapon's own (pry bar 4, shiv 3). Changing target keeps the timer. Walking
+  away or acting on anything else ends the fight.
+- **Hit chance:** (Attack level + 8) x (accuracy + 64) against (Defence level + 8) x (armour + 64), giving about 49% when
+  even. Accuracy, damage and armour are summed over what is worn (`gear` on an item). A hit rolls 0 to the maximum
+  hit, `(Strength + 8) x (damage + 64) / 64`: 9 at level 1 with bare hands.
+- **XP:** 4 per 10 damage to Attack, and a third more to Constitution. Only damage actually taken off counts.
+- **Eating:** an item with `heal` has the one option `Eat`. It heals at once, costs the item (audited as `eat`) and
+  delays the next swing 2 beats. It is eaten even at full health, silently: a waste is the player's own.
+- **NPCs:** retaliate when hit, chase at a run within `leash` tiles of home, give up past it and walk home, and heal 10%
+  a beat while idle. A player who is working or walking away is not pulled into a fight by being hit.
+- **Death of an NPC:** its drops (the `always` table, then one pick from `main` by weight, `nothing` being a weight)
+  fall where it stood, the killer's alone for 100 beats (audit `npc_drop`). It comes back at home after `respawn` beats.
+- **Death of a player:** wake at the clinic (the medic's tile) at full health, fight over, nothing lost. The recovery
+  cache is part 2.
+- **Client:** a health bar over anyone hurt (one shader, `health_bar.gdshader`, so the fill cannot drift from its frame),
+  hit numbers that rise from the target (0 is a miss), and Health in the Skills window. A model that animates itself
+  (`set_motion`) and carries `metadata/height` can stand in for a rigged person.
+- **Dev:** `::setlevel constitution <n>` also fills health.
+
+## Content
+`fight = { health, attack, strength, defence, accuracy, damage, armour, speed, leash, respawn, drops = { always = [...],
+main = [{ item, count = [1, 3], weight }], nothing } }` on an NPC; `gear = { accuracy, damage, armour, speed }` on a
+worn item (`speed` only on a main-hand weapon, and required there); `heal` and `actions = ["Eat"]` on food.
+`content-check` validates all of it.
+
+## Health and safe zones
+- A player who has neither hit nor been hit for 6 beats heals 1% of maximum health (at least 1) each beat; in a safe zone
+  10%. Food heals at once and always says so in chat ("You eat the fish. It heals 30."), even at full health.
+- Safe zones are tile rectangles in `content/zones.toml` (`shared::zones`; not named in the game). No fight may start in
+  one (refused with "You can't fight here.") and any fight ends when either side is inside. The junction town is one.
+- The health orb under the run orb on the minimap always shows health; its tooltip has the numbers.
+
+## Known gaps in part 1
+- Someone who comes into view of a hurt creature sees it unhurt until its health next changes.
+- Game messages for kills and for being knocked out are plain placeholders.
+- The dog is a boxy placeholder built in code (`client/models/feral_dog.gd`) with its own leg swing and tail; people have
+  no attack clip, so a swing is a lunge toward the target and a hit knocks the target back a little. Real models and clips
+  come with the art pass.
+
+## Intended (later parts)
 - **600 ms beat base.** Global cooldown of **3 beats** between abilities. Auto-attacks fire between abilities on
   the weapon's attack speed.
 - **Ability bars:** multiple bars, drag-and-drop from the ability book, with keybinds.
-- **Adrenaline** 0–100%: **basic** abilities build it, **threshold** abilities spend some, and **ultimates** need
+- **Adrenaline** 0-100%: **basic** abilities build it, **threshold** abilities spend some, and **ultimates** need
   and spend a lot. Exact numbers are ours to tune in data, not hardcoded.
 - **Combat triangle:** Melee > Ranged > Netrunning > Melee (affects accuracy and damage taken).
-- Accuracy vs. armor rating → hit chance; damage within a range; crits; bleeds, stuns, binds, DoTs; boss
-  mechanics.
+- Crits; bleeds, stuns, binds, DoTs; boss mechanics.
 - **Firmware** protection programs (Prayer analogue) drain implant charge.
-- Food and stims heal or buff with beat delays. Eating costs a beat of attack timing (RS-like).
-- **Death:** respawn at the nearest clinic. Dropped items sit in a time-limited **recovery cache** at the death
-  location (gravestone-like). There is no full-loot PvP in M1.
-- **NPC AI:** data-driven aggression, aggro range, leash, retreat, attack styles, and special-attack scripts.
-  Drop tables have always, main, tertiary and shared rare tables.
+- **Death:** dropped items sit in a time-limited **recovery cache** at the death location. No full-loot PvP in M1.
+- **NPC AI:** aggression, retreat, attack styles, and special-attack scripts. Drop tables gain tertiary and shared rare tables.

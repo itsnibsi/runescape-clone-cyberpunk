@@ -131,6 +131,7 @@ weight_g = 1500
 tradeable = true
 actions = ["Equip"]
 wear = { slot = "main_hand", model = "worn/pry_bar.tscn" }
+gear = { accuracy = 2, damage = 6, speed = 4 }
 
 [item.hand_line]
 model = "items/hand_line.tscn"
@@ -181,6 +182,7 @@ weight_g = 300
 tradeable = true
 actions = ["Equip"]
 wear = { slot = "main_hand", model = "worn/shiv.tscn" }
+gear = { accuracy = 6, damage = 3, speed = 3 }
 
 [item.welding_mask]
 model = "items/welding_mask.tscn"
@@ -191,6 +193,7 @@ weight_g = 1100
 tradeable = true
 actions = ["Wear"]
 wear = { slot = "head", model = "worn/welding_mask.tscn" }
+gear = { armour = 6 }
 
 [item.cooked_canal_fish]
 model = "items/cooked_canal_fish.tscn"
@@ -199,6 +202,8 @@ examine = "Cooked right through. Several times, to be sure."
 value = 9
 weight_g = 300
 tradeable = true
+heal = 30
+actions = ["Eat"]
 
 [item.cooked_eel]
 model = "items/cooked_eel.tscn"
@@ -207,6 +212,8 @@ examine = "Smoky, rich, and finally holding still."
 value = 15
 weight_g = 260
 tradeable = true
+heal = 50
+actions = ["Eat"]
 
 [item.cooked_mudcarp]
 model = "items/cooked_mudcarp.tscn"
@@ -215,6 +222,8 @@ examine = "The mud is now a crust. People call this a recipe."
 value = 27
 weight_g = 700
 tradeable = true
+heal = 80
+actions = ["Eat"]
 
 [item.burnt_fish]
 model = "items/burnt_fish.tscn"
@@ -222,4 +231,12 @@ name = "Burnt fish"
 examine = "Was a fish. Is now a lesson."
 value = 0
 weight_g = 150
+tradeable = true
+
+[item.gnawed_bone]
+model = "items/plank.tscn"
+name = "Gnawed bone"
+examine = "Chewed by something that wasn't hungry, just thorough."
+value = 4
+weight_g = 200
 tradeable = true

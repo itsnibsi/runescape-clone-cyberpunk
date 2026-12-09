@@ -4,6 +4,14 @@ Areas are Godot scenes in `client/areas/`, and they are only for editing. The ex
 `content/maps/<sx>_<sy>.toml`, one file per 64x64 map square. **The server and the game client both read those files**;
 neither reads the scenes.
 
+`client/areas/outskirts.tscn` is the land around the junction (10 more squares), scattered with scenery from a one-off
+seeded script; the scene is now the source of truth, so edit it in Godot. North and north-west: pine and broadleaf woods
+that thicken with distance, a dirt trail north from the town's trail, a camp clearing (burn barrels, cots, crates) and two
+ponds. West: old fields and paddock fences, a dirt road, a couple of wrecks. East: the rail line and canal carry on, a
+scrapyard sprawl (heaps, wrecks, drums, tyres, cargo), then wasteland with ruined shed walls. South: marsh and a dead
+concrete highway with wrecked cars. About 2 000 grass tufts and 1 600 other objects; frame time stays near 5 ms. Replace
+parts of it with real areas as they get built; they must not overlap.
+
 ## Editing an area
 Build the extension first (`cargo build -p client-ext`), then open `client/areas/junction.tscn` (the town, `docs/world/junction.md`). North is -z (up in the
 top view).
@@ -49,6 +57,15 @@ bounds-checked: their canopies overhang on purpose.
 Stylised rather than realistic: modest shapes, small flattened textures (`client/tools/stylize_textures.gd`, run after
 adding third-party art). After sundown: dim blue dusk, with the sodium yard lamps as the main light. Fires and burn barrels smoke and waver
 (`client/scripts/flicker.gd`); a few lamps waver now and then.
+
+## Horizon and sky
+`sky.gdshader` is the sky (afterglow band, stars, moon, slow clouds); below the horizon it is the horizon colour, and the
+fog uses the same colour (`Horizon.HORIZON`), so far land fades into the sky with no edge. `horizon.gd` follows the
+camera target and holds what lies beyond the map: two rings of hills with a tree line, a megacity skyline due east
+(`CITY_CENTRE`; the rail line leads to it) with flickering windows (`far_lights.gdshader`) and a dome of light, six bats
+and drifting embers. These materials set `disable_fog` and give vertex colours as sRGB, which matters: left linear they
+come out far too light. The flat `_backdrop` plane under everything is 2 400 wide and follows the player. Mist on the
+canal was tried and dropped: it showed square seams against the water meshes.
 
 ## Shores
 Water is one transparent mesh per square (`MapView._water`, `water.gdshader`) over the water tiles and the land tiles

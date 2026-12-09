@@ -107,7 +107,10 @@ func run(args: PackedStringArray) -> void:
 			if world.npcs[id].name == "Fishing spot" and (nearest < 0 
 					or world.views[id].position.distance_to(from) < world.views[nearest].position.distance_to(from)):
 				nearest = id
-		conn.interact_npc(nearest, 0, false)
+		var spot: Dictionary = world.npcs[nearest]
+		world.perform({"kind": "option", "option": 0, "target": {"kind": "npc", "name": spot.name,
+			"examine": spot.examine, "options": spot.options, "level": 0, "id": nearest,
+			"node": world.views[nearest], "bounds": world.views[nearest].bounds()}})
 		# Until something is caught, so that the XP drop is in the picture.
 		var give_up := Time.get_ticks_msec() + 40000
 		while Time.get_ticks_msec() < give_up and world.xp_drops.texts().is_empty():

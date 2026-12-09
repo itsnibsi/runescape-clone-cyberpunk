@@ -67,6 +67,82 @@ pub struct ItemDef {
     /// Scene under `client/models/`, shown on the ground and rendered into the icon.
     #[serde(default)]
     pub model: String,
+    /// What it adds to a fight while worn.
+    #[serde(default)]
+    pub gear: Option<GearDef>,
+    /// Health restored by eating it; 0 for what cannot be eaten.
+    #[serde(default)]
+    pub heal: u32,
+}
+
+/// Fighting stats of a worn item. Only the main hand has a `speed`, in beats.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GearDef {
+    #[serde(default)]
+    pub accuracy: u32,
+    #[serde(default)]
+    pub damage: u32,
+    #[serde(default)]
+    pub armour: u32,
+    #[serde(default)]
+    pub speed: u8,
+}
+
+/// How an NPC fights, and what it leaves behind.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FightDef {
+    pub health: u32,
+    pub attack: u8,
+    pub strength: u8,
+    pub defence: u8,
+    #[serde(default)]
+    pub accuracy: u32,
+    #[serde(default)]
+    pub damage: u32,
+    #[serde(default)]
+    pub armour: u32,
+    /// Beats between swings.
+    pub speed: u8,
+    /// Tiles from home it will chase before giving up.
+    pub leash: u8,
+    /// Beats from dying to standing at home again.
+    pub respawn: u32,
+    #[serde(default)]
+    pub drops: DropsDef,
+}
+
+/// Always everything in `always`; then one pick from `main` by weight, with `nothing` as a weight for no pick.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DropsDef {
+    #[serde(default)]
+    pub always: Vec<DropDef>,
+    #[serde(default)]
+    pub main: Vec<DropDef>,
+    #[serde(default)]
+    pub nothing: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DropDef {
+    pub item: String,
+    /// Fewest and most.
+    #[serde(default = "one_one")]
+    pub count: [u32; 2],
+    /// Share of the main table.
+    #[serde(default = "one_u32")]
+    pub weight: u32,
+}
+
+fn one_one() -> [u32; 2] {
+    [1, 1]
+}
+
+fn one_u32() -> u32 {
+    1
 }
 
 /// Where an item is worn.
@@ -120,6 +196,9 @@ pub struct NpcDef {
     /// It is in the water: it stands on a water tile and nowhere else.
     #[serde(default)]
     pub in_water: bool,
+    /// It can be fought.
+    #[serde(default)]
+    pub fight: Option<FightDef>,
 }
 
 /// Something made at a station out of other things.

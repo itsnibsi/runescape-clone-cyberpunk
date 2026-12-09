@@ -2,6 +2,7 @@ extends ScrollContainer
 ## The lines of the Messages window, newest last: what people say and what the game tells you. Scrolls.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Markup := preload("res://scripts/markup.gd")
 
 const KEPT := 50
 const BREAK := "\u200b"  # an invisible place to wrap
@@ -23,7 +24,7 @@ func _init() -> void:
 			bar.value = bar.max_value)
 	bar.value_changed.connect(func(value: float) -> void: _follow = value >= bar.max_value - bar.page - 1.0)
 
-## With a `speaker`, their name leads in its colour; without one it is a game message. `text` is never read as markup.
+## With a `speaker`, their name leads in its colour; without one it is a game message. `text` may carry markup (`markup.gd`); the server has already stripped it from what players type.
 func add_line(text: String, speaker := "", speaker_color := UiTheme.CHAT_PLAYER) -> void:
 	var label := RichTextLabel.new()
 	label.theme_type_variation = &"ChatLine"
@@ -47,13 +48,27 @@ func _fill(label: RichTextLabel, text: String, speaker: String, speaker_color: C
 	label.set_meta(&"width", label.size.x)
 	label.clear()
 	var lead := "" if speaker.is_empty() else speaker + ": "
-	if lead.is_empty():
-		label.push_color(UiTheme.CHAT_GAME)
-	else:
+	if not lead.is_empty():
 		label.push_color(speaker_color)
 		label.add_text(lead)
 		label.pop()
-	label.add_text(_breakable(label, text, lead))
+	var first := true
+	for span: Dictionary in Markup.spans(text):
+		var tint = span.color if span.color != null else (UiTheme.CHAT_GAME if lead.is_empty() else null)
+		if tint != null:
+			label.push_color(tint)
+		if span.bold:
+			label.push_bold()
+		if span.italic:
+			label.push_italics()
+		label.add_text(_breakable(label, span.text, lead if first else ""))
+		if span.italic:
+			label.pop()
+		if span.bold:
+			label.pop()
+		if tint != null:
+			label.pop()
+		first = false
 
 ## Words wrap whole, but one too long for its room (the first shares its line with the name) may break anywhere, so a
 ## message always starts beside the name and never runs past the edge.

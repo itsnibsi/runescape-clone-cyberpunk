@@ -43,6 +43,9 @@ Every panel uses the scale in `ui/ui_theme.gd`; add to it there rather than writ
 - Text is `FONT` (14); panel titles use the `Title` variation (16), secondary notes `Note` (12, dim). Chat is 13.
 - A panel's top row is `UiTheme.header(title, close_button)`; entries of a list that need telling apart are `Card`s.
 - Small popups (right-click menu, tooltips) are tighter, and slot grids keep their own cell spacing.
+- The right-click menu closes for a click elsewhere, scrolling, a camera drag, the pointer wandering off, and keys the game uses
+  (Esc, Enter, R, F1, the camera keys). Ctrl, Shift, Print Screen and other keys with no job, and losing focus, leave it open so
+  it can be screenshotted.
 
 ## Panels laid out in slots
 Panels should share a uniform default aspect ratio, wider rather than taller (asked for by the user). The ratio is not
@@ -116,11 +119,14 @@ Code: `client/scripts/ui/dialogue_panel.gd`; what drives it is in `scripting.md`
 
 ## Notices
 Code: `client/scripts/ui/notice.gd`, fed by `WorldView.notify`.
-- What the game tells you that is not speech (a level you lack, "I can't reach that", a level gained, the examine text of
-  what you clicked) shows as a short notice centred above the action area, 190 px from the bottom, and is also written to
-  Messages. NPC and player speech stays in Messages (and over heads) only.
+- What the game tells you that is not speech (a level you lack, "I can't reach that", a catch, the examine text of what you
+  clicked) is also written to Messages. NPC and player speech stays in Messages (and over heads) only.
+- **Where:** a notice about the thing you are acting on, or examining, floats over that thing (46 px above its top, projected
+  every frame, so it follows a moving spot and goes when the thing does). What you are acting on is the last thing you chose
+  an option on, until you walk or wear, drop or eat something. Anything else, such as a level gained or food, stacks centred
+  above the action area, 190 px from the bottom. A thing with several notices stacks them upward.
 - Up to three at once, newest at the bottom; the same words again refresh one notice. 3 s, plus 0.05 s per character over 60,
-  then a 0.4 s fade. Dark see-through face with a thin steel edge (`Notice` in `ui_theme.gd`); only a level gained is amber
+  then a 0.4 s fade. Small (14 px) mostly see-through plate, no frame (`Notice` in `ui_theme.gd`); only a level gained is amber
   (picked out by its text, "level is now").
 
 ## Intended
@@ -155,3 +161,15 @@ From the project brief: what the game is meant to be. The rest of this file desc
 ### Social
 - Chat channels: public, private, crew (clan), trade, game messages. Friends and ignore lists.
 - Crews (clans) with ranks and a crew hall later.
+
+## XP, health and overhead text
+- **Skills window:** health row, then a 4-column grid of tiles (skill picture from `skill_icon.gd`, level, thin bar to the
+  next level; tooltip has level, XP and XP to go), then the total level (a number, no maximum).
+- **XP:** `client/scripts/ui/xp_drops.gd`: one pill per skill at the top centre of the game view (the skill's icon and "+120"); the total
+  grows with each gain and the pill fades 3 s after the last. Each gain also shows as "+36 xp", gliding up 90 px from a
+  quarter of the way down the view while it fades.
+- **Health:** an orb under the run orb on the minimap, filling like a flask, red when low; tooltip "Health 62 / 100".
+- **Over heads:** names 17 px white; speech 24 px amber, a colour no name has; no plates. A line starting with a colour tag
+  takes that colour.
+- **Markup** (all game text): `<col=ff0000>`, `<b>`, `<i>` (`shared/src/markup.rs`, `client/scripts/markup.gd`). Chat, notices and
+  over-head speech understand it (the last only a leading colour). The server strips tags from what players type.

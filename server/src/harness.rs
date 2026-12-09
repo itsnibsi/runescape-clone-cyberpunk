@@ -62,6 +62,7 @@ impl TestWorld {
             bank: Vec::new(),
             vars: Vec::new(),
             skills: Vec::new(),
+            health: None,
         };
         self.queued.push(WorldInput::Join(conn, profile));
         conn
@@ -110,6 +111,15 @@ impl TestWorld {
         let conn = self.join();
         if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
             profile.run_energy = run_energy;
+        }
+        conn
+    }
+
+    /// Queue a join of a character saved with this much health.
+    pub fn join_with_health(&mut self, health: u32) -> ConnId {
+        let conn = self.join();
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            profile.health = Some(health);
         }
         conn
     }
