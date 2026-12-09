@@ -350,11 +350,18 @@ impl<S: AccountRepo + CharacterRepo> Actor<S> {
                 error!(character_id = id, error = %e, "saving character failed; will retry");
                 // Put it back, keeping a newer snapshot if one arrived meanwhile, with the older lines first.
                 let mut queued = self.pending.lock();
+                let already_queued = queued.saves.contains_key(&id);
                 let entry = queued
                     .saves
                     .entry(id)
                     .or_insert_with(|| (snapshot, Vec::new()));
                 entry.1.splice(0..0, audit);
+                if already_queued {
+                    // The newer queued snapshot absorbed this in-flight save, so two slots became one.
+                    debug_assert!(queued.save_entries > 0);
+                    queued.save_entries = queued.save_entries.saturating_sub(1);
+                    self.pending.capacity_changed.notify_all();
+                }
                 self.backoff_until = Some(Instant::now() + self.retry_interval);
                 return false;
             }
@@ -693,6 +700,54 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn distinct_character_saves_apply_backpressure_at_the_snapshot_limit() {
+        let store = Flaky::new().await;
+        let cfg = PersistConfig {
+            max_pending_saves: 1,
+            ..fast()
+        };
+        let (h, p) = Persistence::start_with(store.clone(), cfg);
+        let first = h.load("First".into(), at(0)).await.unwrap().id;
+        let second = h.load("Second".into(), at(0)).await.unwrap().id;
+        store.blocked.store(true, Ordering::SeqCst);
+
+        h.try_save(SaveRequest {
+            character_id: first,
+            snapshot: at(11),
+            audit: Vec::new(),
+        });
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while store.save_attempts.load(Ordering::SeqCst) == 0 {
+            assert!(
+                Instant::now() < deadline,
+                "actor never attempted the first character save"
+            );
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+
+        let waiting_handle = h.clone();
+        let waiting = tokio::task::spawn_blocking(move || {
+            waiting_handle.try_save(SaveRequest {
+                character_id: second,
+                snapshot: at(22),
+                audit: Vec::new(),
+            });
+        });
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        assert!(
+            !waiting.is_finished(),
+            "a full snapshot backlog must apply backpressure"
+        );
+
+        store.blocked.store(false, Ordering::SeqCst);
+        waiting.await.unwrap();
+        h.flush().await.unwrap();
+        assert_eq!(stored_x(&store, first).await, 11);
+        assert_eq!(stored_x(&store, second).await, 22);
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
     async fn audit_backpressure_waits_for_durable_records_before_accepting_more() {
         let store = Flaky::new().await;
         let cfg = PersistConfig {
@@ -865,6 +920,60 @@ mod tests {
             audit_count, 1,
             "audit entry survives a failed save and retry"
         );
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn a_failed_inflight_save_merges_with_a_newer_queued_save_without_leaking_capacity() {
+        let store = Flaky::new().await;
+        let cfg = PersistConfig {
+            max_pending_saves: 2,
+            retry_interval: Duration::from_secs(30),
+            ..fast()
+        };
+        let (h, p) = Persistence::start_with(store.clone(), cfg);
+        let id = h.load("Bob".into(), at(0)).await.unwrap().id;
+        store.blocked.store(true, Ordering::SeqCst);
+        store.failing.store(true, Ordering::SeqCst);
+
+        h.try_save(SaveRequest {
+            character_id: id,
+            snapshot: at(77),
+            audit: vec![audit_for(Some(id), 1)],
+        });
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while store.save_attempts.load(Ordering::SeqCst) == 0 {
+            assert!(
+                Instant::now() < deadline,
+                "actor never attempted the first save"
+            );
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+
+        h.try_save(SaveRequest {
+            character_id: id,
+            snapshot: at(88),
+            audit: vec![audit_for(Some(id), 2)],
+        });
+        assert_eq!(h.pending.lock().save_entries, 2);
+
+        store.blocked.store(false, Ordering::SeqCst);
+        assert!(h.flush().await.is_err(), "the first in-flight save should fail");
+        assert_eq!(
+            h.pending.lock().save_entries, 1,
+            "the failed save is coalesced into the newer queued snapshot"
+        );
+
+        store.failing.store(false, Ordering::SeqCst);
+        h.flush().await.unwrap();
+        assert_eq!(stored_x(&store, id).await, 88);
+        assert_eq!(h.pending.lock().save_entries, 0, "all save capacity is released");
+        let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit WHERE character_id = ?")
+            .bind(id)
+            .fetch_one(store.inner.pool())
+            .await
+            .unwrap();
+        assert_eq!(count, 2);
         p.shutdown().await;
     }
 
