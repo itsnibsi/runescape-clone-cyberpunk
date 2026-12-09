@@ -289,3 +289,106 @@ examine = "The way back down, behind a rail somebody bothered to paint."
 width = 2
 length = 3
 options = ["Climb-down"]
+
+# The works east of the junction.
+
+[object.coke_slag]
+model = "world/coke_slag.tscn"
+category = "salvage"
+name = "Coke slag"
+examine = "Years cold, they said. It disagrees in places."
+width = 2
+length = 2
+blocks_projectiles = true
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 15, xp = 38, item = "item.scrap_steel", tool = "item.pry_bar", chance = [55, 92] }
+
+[object.coke_oven]
+model = "world/coke_oven.tscn"
+category = "industry"
+name = "Coke ovens"
+examine = "Three doors. One still warm, which nobody can account for."
+width = 3
+length = 2
+blocks_projectiles = true
+
+[object.chimney]
+model = "world/chimney.tscn"
+category = "industry"
+name = "Chimney"
+examine = "The tallest thing here, and the only thing not leaning."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.overpass_pillar]
+model = "world/overpass_pillar.tscn"
+category = "road"
+name = "Overpass pillar"
+examine = "Still holding up a road that left some time ago."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.road_barrier]
+model = "world/road_barrier.tscn"
+category = "road"
+name = "Road barrier"
+examine = "Poured to stop trucks. Currently stopping nothing in particular."
+shape = "wall"
+
+# Pleasant Acres.
+
+[object.house_beige]
+model = "world/house_beige.tscn"
+category = "buildings"
+name = "House"
+examine = "Beige, as required."
+width = 4
+length = 4
+blocks_projectiles = true
+
+[object.house_green]
+model = "world/house_green.tscn"
+category = "buildings"
+name = "House"
+examine = "Sage. There was a vote."
+width = 4
+length = 4
+blocks_projectiles = true
+
+[object.house_blue]
+model = "world/house_blue.tscn"
+category = "buildings"
+name = "House"
+examine = "The blue has been referred to the committee."
+width = 4
+length = 4
+blocks_projectiles = true
+
+[object.hedge]
+model = "world/hedge.tscn"
+category = "fences"
+name = "Hedge"
+examine = "Trimmed to the millimetre. Someone owns a ruler and has time."
+shape = "wall"
+
+[object.estate_gate]
+model = "world/estate_gate.tscn"
+category = "fences"
+name = "Estate gate"
+examine = "PLEASANT ACRES. A PRIVATE COMMUNITY. The barrier has been up for nine years."
+width = 4
+blocks_walk = false
+
+[object.mailbox]
+model = "world/mailbox.tscn"
+category = "clutter"
+name = "Mailbox"
+examine = "Flag up. No post since the post."
+
+[object.street_lamp]
+model = "world/street_lamp.tscn"
+category = "lights"
+name = "Street lamp"
+examine = "Funded by a special levy. The levy outlived the council."

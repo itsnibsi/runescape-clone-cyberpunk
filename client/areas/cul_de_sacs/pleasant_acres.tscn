@@ -1,0 +1,2723 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/map_export/nodes/map_area.gd" id="1_l6wuj"]
+[ext_resource type="Script" path="res://addons/map_export/nodes/map_ground.gd" id="2_ltk7w"]
+[ext_resource type="Script" path="res://addons/map_export/nodes/map_object.gd" id="3_k7346"]
+[ext_resource type="Script" path="res://addons/map_export/nodes/map_npc_spawn.gd" id="4_k2m4p"]
+
+[node name="PleasantAcres" type="Node3D" unique_id=1236477445]
+script = ExtResource("1_l6wuj")
+area = "pleasant_acres"
+
+[node name="Ground" type="Node3D" parent="." unique_id=2072099661]
+
+[node name="Grass" type="Node3D" parent="Ground" unique_id=665915128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 448, 0, 0)
+script = ExtResource("2_ltk7w")
+surface = "grass"
+size = Vector2i(64, 64)
+
+[node name="Gravel" type="Node3D" parent="Ground" unique_id=734435701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 448, 0, -43)
+script = ExtResource("2_ltk7w")
+surface = "gravel"
+size = Vector2i(64, 5)
+
+[node name="Dirt" type="Node3D" parent="Ground" unique_id=606833895]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 448, 0, -31)
+script = ExtResource("2_ltk7w")
+size = Vector2i(64, 3)
+
+[node name="Concrete" type="Node3D" parent="Ground" unique_id=999378604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 458, 0, -14)
+script = ExtResource("2_ltk7w")
+surface = "concrete"
+size = Vector2i(44, 3)
+
+[node name="Concrete2" type="Node3D" parent="Ground" unique_id=1944866083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 478, 0, -14)
+script = ExtResource("2_ltk7w")
+surface = "concrete"
+size = Vector2i(4, 17)
+
+[node name="Concrete3" type="Node3D" parent="Ground" unique_id=454735460]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 469, 0, -18)
+script = ExtResource("2_ltk7w")
+surface = "concrete"
+size = Vector2i(20, 7)
+
+[node name="Objects" type="Node3D" parent="." unique_id=1236565925]
+
+[node name="Rail" type="Node3D" parent="Objects" unique_id=1831282925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 448.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail2" type="Node3D" parent="Objects" unique_id=1263466555]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 449.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail3" type="Node3D" parent="Objects" unique_id=1767438559]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 450.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail4" type="Node3D" parent="Objects" unique_id=151935540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 451.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail5" type="Node3D" parent="Objects" unique_id=1666079741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 452.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail6" type="Node3D" parent="Objects" unique_id=713004708]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 453.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail7" type="Node3D" parent="Objects" unique_id=2115357563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 454.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail8" type="Node3D" parent="Objects" unique_id=1142917090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 455.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail9" type="Node3D" parent="Objects" unique_id=709416495]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 456.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail10" type="Node3D" parent="Objects" unique_id=356784722]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 457.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail11" type="Node3D" parent="Objects" unique_id=2008824713]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 458.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail12" type="Node3D" parent="Objects" unique_id=586228342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 459.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail13" type="Node3D" parent="Objects" unique_id=1912246293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 460.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail14" type="Node3D" parent="Objects" unique_id=97593654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 461.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail15" type="Node3D" parent="Objects" unique_id=1447427791]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 462.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail16" type="Node3D" parent="Objects" unique_id=1452536557]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 463.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail17" type="Node3D" parent="Objects" unique_id=630857523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 464.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail18" type="Node3D" parent="Objects" unique_id=1165948549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 465.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail19" type="Node3D" parent="Objects" unique_id=639108891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 466.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail20" type="Node3D" parent="Objects" unique_id=1648917508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 467.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail21" type="Node3D" parent="Objects" unique_id=1449848367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 468.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail22" type="Node3D" parent="Objects" unique_id=37234814]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 469.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail23" type="Node3D" parent="Objects" unique_id=1772918413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 470.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail24" type="Node3D" parent="Objects" unique_id=1874053777]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 471.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail25" type="Node3D" parent="Objects" unique_id=291990607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 472.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail26" type="Node3D" parent="Objects" unique_id=1988696110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 473.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail27" type="Node3D" parent="Objects" unique_id=1160263755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 474.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail28" type="Node3D" parent="Objects" unique_id=1291745111]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 475.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail29" type="Node3D" parent="Objects" unique_id=1005952001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 476.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail30" type="Node3D" parent="Objects" unique_id=602293376]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 477.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail31" type="Node3D" parent="Objects" unique_id=1975974291]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 478.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail32" type="Node3D" parent="Objects" unique_id=330505948]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 479.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail33" type="Node3D" parent="Objects" unique_id=268770877]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 480.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail34" type="Node3D" parent="Objects" unique_id=840648900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 481.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail35" type="Node3D" parent="Objects" unique_id=526647333]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 482.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail36" type="Node3D" parent="Objects" unique_id=544341724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 483.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail37" type="Node3D" parent="Objects" unique_id=61456386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 484.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail38" type="Node3D" parent="Objects" unique_id=1529842558]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 485.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail39" type="Node3D" parent="Objects" unique_id=613034955]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 486.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail40" type="Node3D" parent="Objects" unique_id=1090752784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 487.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail41" type="Node3D" parent="Objects" unique_id=1136323067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 488.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail42" type="Node3D" parent="Objects" unique_id=428541917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 489.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail43" type="Node3D" parent="Objects" unique_id=1169930622]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail44" type="Node3D" parent="Objects" unique_id=1697093520]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 491.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail45" type="Node3D" parent="Objects" unique_id=959965651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 492.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail46" type="Node3D" parent="Objects" unique_id=1793902634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 493.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail47" type="Node3D" parent="Objects" unique_id=21900105]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 494.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail48" type="Node3D" parent="Objects" unique_id=1468403685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 495.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail49" type="Node3D" parent="Objects" unique_id=134887499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 496.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail50" type="Node3D" parent="Objects" unique_id=1675725497]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 497.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail51" type="Node3D" parent="Objects" unique_id=19649919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 498.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail52" type="Node3D" parent="Objects" unique_id=511589434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 499.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail53" type="Node3D" parent="Objects" unique_id=1137577865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 500.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail54" type="Node3D" parent="Objects" unique_id=363289837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 501.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail55" type="Node3D" parent="Objects" unique_id=1924050513]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 502.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail56" type="Node3D" parent="Objects" unique_id=1827620476]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 503.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail57" type="Node3D" parent="Objects" unique_id=1765321040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 504.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail58" type="Node3D" parent="Objects" unique_id=526837142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 505.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail59" type="Node3D" parent="Objects" unique_id=432793191]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 506.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail60" type="Node3D" parent="Objects" unique_id=462320692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 507.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail61" type="Node3D" parent="Objects" unique_id=1723303987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 508.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail62" type="Node3D" parent="Objects" unique_id=1610396352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 509.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail63" type="Node3D" parent="Objects" unique_id=1565044940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 510.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Rail64" type="Node3D" parent="Objects" unique_id=765195917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 511.5, 0, -45.5)
+script = ExtResource("3_k7346")
+key = "object.rail"
+
+[node name="Hedge" type="Node3D" parent="Objects" unique_id=1411112437]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 454.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge2" type="Node3D" parent="Objects" unique_id=1575532602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 454.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge3" type="Node3D" parent="Objects" unique_id=1972218539]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 455.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge4" type="Node3D" parent="Objects" unique_id=2057803678]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 455.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge5" type="Node3D" parent="Objects" unique_id=600209754]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 456.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge6" type="Node3D" parent="Objects" unique_id=443097782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 456.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge7" type="Node3D" parent="Objects" unique_id=211295233]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 457.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge8" type="Node3D" parent="Objects" unique_id=274378563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 457.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge9" type="Node3D" parent="Objects" unique_id=630302106]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 458.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge10" type="Node3D" parent="Objects" unique_id=1361289952]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 458.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge11" type="Node3D" parent="Objects" unique_id=1429810047]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 459.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge12" type="Node3D" parent="Objects" unique_id=279378916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 459.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge13" type="Node3D" parent="Objects" unique_id=906487712]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 460.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge14" type="Node3D" parent="Objects" unique_id=1807105574]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 460.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge15" type="Node3D" parent="Objects" unique_id=434503990]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 461.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge16" type="Node3D" parent="Objects" unique_id=153209053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 461.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge17" type="Node3D" parent="Objects" unique_id=1757896456]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 462.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge18" type="Node3D" parent="Objects" unique_id=2134941219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 462.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge19" type="Node3D" parent="Objects" unique_id=1912018494]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 463.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge20" type="Node3D" parent="Objects" unique_id=908313844]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 463.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge21" type="Node3D" parent="Objects" unique_id=2134892022]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 464.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge22" type="Node3D" parent="Objects" unique_id=1035830942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 464.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge23" type="Node3D" parent="Objects" unique_id=652284728]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 465.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge24" type="Node3D" parent="Objects" unique_id=467521903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 465.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge25" type="Node3D" parent="Objects" unique_id=1287859781]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 466.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge26" type="Node3D" parent="Objects" unique_id=1046103942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 466.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge27" type="Node3D" parent="Objects" unique_id=1632597355]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 467.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge28" type="Node3D" parent="Objects" unique_id=620985170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 467.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge29" type="Node3D" parent="Objects" unique_id=1888233393]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 468.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge30" type="Node3D" parent="Objects" unique_id=1734986750]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 468.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge31" type="Node3D" parent="Objects" unique_id=742556115]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 469.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge32" type="Node3D" parent="Objects" unique_id=813522318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 469.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge33" type="Node3D" parent="Objects" unique_id=1814860195]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 470.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge34" type="Node3D" parent="Objects" unique_id=1408128552]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 470.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge35" type="Node3D" parent="Objects" unique_id=584910364]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 471.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge36" type="Node3D" parent="Objects" unique_id=1479950843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 471.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge37" type="Node3D" parent="Objects" unique_id=153795129]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 472.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge38" type="Node3D" parent="Objects" unique_id=1472066364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 472.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge39" type="Node3D" parent="Objects" unique_id=715426328]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 473.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge40" type="Node3D" parent="Objects" unique_id=1253582248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 473.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge41" type="Node3D" parent="Objects" unique_id=1722097317]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 474.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge42" type="Node3D" parent="Objects" unique_id=1541356625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 474.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge43" type="Node3D" parent="Objects" unique_id=252224198]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 475.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge44" type="Node3D" parent="Objects" unique_id=2935846]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 475.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge45" type="Node3D" parent="Objects" unique_id=47731104]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 476.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge46" type="Node3D" parent="Objects" unique_id=2141457905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 476.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge47" type="Node3D" parent="Objects" unique_id=1340304817]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 477.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge48" type="Node3D" parent="Objects" unique_id=246032258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 477.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge49" type="Node3D" parent="Objects" unique_id=1811616744]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 478.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge50" type="Node3D" parent="Objects" unique_id=1613333202]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 479.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge51" type="Node3D" parent="Objects" unique_id=1591558306]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 480.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge52" type="Node3D" parent="Objects" unique_id=815542111]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 481.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge53" type="Node3D" parent="Objects" unique_id=1615533956]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 482.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge54" type="Node3D" parent="Objects" unique_id=2028395983]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 482.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge55" type="Node3D" parent="Objects" unique_id=1893592235]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 483.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge56" type="Node3D" parent="Objects" unique_id=2083787694]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 483.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge57" type="Node3D" parent="Objects" unique_id=33315923]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 484.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge58" type="Node3D" parent="Objects" unique_id=1858177391]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 484.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge59" type="Node3D" parent="Objects" unique_id=1533682058]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 485.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge60" type="Node3D" parent="Objects" unique_id=135161394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 485.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge61" type="Node3D" parent="Objects" unique_id=1204340065]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 486.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge62" type="Node3D" parent="Objects" unique_id=1985977065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 486.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge63" type="Node3D" parent="Objects" unique_id=791560299]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 487.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge64" type="Node3D" parent="Objects" unique_id=148378506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 487.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge65" type="Node3D" parent="Objects" unique_id=1577814763]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 488.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge66" type="Node3D" parent="Objects" unique_id=400549310]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 488.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge67" type="Node3D" parent="Objects" unique_id=1971958367]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 489.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge68" type="Node3D" parent="Objects" unique_id=1152174861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 489.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge69" type="Node3D" parent="Objects" unique_id=159506594]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 490.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge70" type="Node3D" parent="Objects" unique_id=1324243186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge71" type="Node3D" parent="Objects" unique_id=1988319541]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 491.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge72" type="Node3D" parent="Objects" unique_id=558627635]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 491.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge73" type="Node3D" parent="Objects" unique_id=692489192]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 492.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge74" type="Node3D" parent="Objects" unique_id=106564327]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 492.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge75" type="Node3D" parent="Objects" unique_id=286085094]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 493.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge76" type="Node3D" parent="Objects" unique_id=1113691090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 493.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge77" type="Node3D" parent="Objects" unique_id=2025966584]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 494.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge78" type="Node3D" parent="Objects" unique_id=1968796225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 494.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge79" type="Node3D" parent="Objects" unique_id=469057539]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 495.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge80" type="Node3D" parent="Objects" unique_id=1934045742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 495.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge81" type="Node3D" parent="Objects" unique_id=1812616416]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 496.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge82" type="Node3D" parent="Objects" unique_id=1310042810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 496.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge83" type="Node3D" parent="Objects" unique_id=501018489]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 497.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge84" type="Node3D" parent="Objects" unique_id=1416186462]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 497.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge85" type="Node3D" parent="Objects" unique_id=1176989254]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 498.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge86" type="Node3D" parent="Objects" unique_id=1398227402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 498.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge87" type="Node3D" parent="Objects" unique_id=817227926]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 499.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge88" type="Node3D" parent="Objects" unique_id=2046463526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 499.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge89" type="Node3D" parent="Objects" unique_id=1830192732]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 500.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge90" type="Node3D" parent="Objects" unique_id=2057443272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 500.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge91" type="Node3D" parent="Objects" unique_id=762146792]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 501.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge92" type="Node3D" parent="Objects" unique_id=182831577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 501.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge93" type="Node3D" parent="Objects" unique_id=887759743]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 502.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge94" type="Node3D" parent="Objects" unique_id=916395924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 502.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge95" type="Node3D" parent="Objects" unique_id=1404513208]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 503.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge96" type="Node3D" parent="Objects" unique_id=1029860218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 503.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge97" type="Node3D" parent="Objects" unique_id=651368886]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 504.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge98" type="Node3D" parent="Objects" unique_id=1860216299]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 504.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge99" type="Node3D" parent="Objects" unique_id=1500975224]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 505.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge100" type="Node3D" parent="Objects" unique_id=61793438]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 505.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge101" type="Node3D" parent="Objects" unique_id=603101207]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge102" type="Node3D" parent="Objects" unique_id=668958218]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge103" type="Node3D" parent="Objects" unique_id=1652726889]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge104" type="Node3D" parent="Objects" unique_id=1794254379]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge105" type="Node3D" parent="Objects" unique_id=688325966]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -4.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge106" type="Node3D" parent="Objects" unique_id=1115221539]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -4.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge107" type="Node3D" parent="Objects" unique_id=1612359964]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -5.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge108" type="Node3D" parent="Objects" unique_id=1417293423]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -5.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge109" type="Node3D" parent="Objects" unique_id=1929030288]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -6.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge110" type="Node3D" parent="Objects" unique_id=1427520418]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -6.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge111" type="Node3D" parent="Objects" unique_id=1648474531]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -7.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge112" type="Node3D" parent="Objects" unique_id=296333693]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -7.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge113" type="Node3D" parent="Objects" unique_id=236592761]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -8.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge114" type="Node3D" parent="Objects" unique_id=2143523701]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -8.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge115" type="Node3D" parent="Objects" unique_id=707199719]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -9.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge116" type="Node3D" parent="Objects" unique_id=713252192]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -9.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge117" type="Node3D" parent="Objects" unique_id=1533118773]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -10.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge118" type="Node3D" parent="Objects" unique_id=1405840153]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -10.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge119" type="Node3D" parent="Objects" unique_id=2067772616]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -11.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge120" type="Node3D" parent="Objects" unique_id=1622279258]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -11.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge121" type="Node3D" parent="Objects" unique_id=284747381]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -12.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge122" type="Node3D" parent="Objects" unique_id=1193460420]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -12.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge123" type="Node3D" parent="Objects" unique_id=1353185888]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -13.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge124" type="Node3D" parent="Objects" unique_id=1713510668]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -13.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge125" type="Node3D" parent="Objects" unique_id=333131575]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -14.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge126" type="Node3D" parent="Objects" unique_id=1188236578]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -14.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge127" type="Node3D" parent="Objects" unique_id=736127419]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -15.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge128" type="Node3D" parent="Objects" unique_id=1763125456]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -15.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge129" type="Node3D" parent="Objects" unique_id=1382726823]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -16.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge130" type="Node3D" parent="Objects" unique_id=303079500]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -16.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge131" type="Node3D" parent="Objects" unique_id=1909699952]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -17.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge132" type="Node3D" parent="Objects" unique_id=1774876855]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -17.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge133" type="Node3D" parent="Objects" unique_id=922483676]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -18.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge134" type="Node3D" parent="Objects" unique_id=91769277]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -18.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge135" type="Node3D" parent="Objects" unique_id=757019015]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -19.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge136" type="Node3D" parent="Objects" unique_id=865085373]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -19.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge137" type="Node3D" parent="Objects" unique_id=1486030437]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -20.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge138" type="Node3D" parent="Objects" unique_id=1099705322]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -20.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge139" type="Node3D" parent="Objects" unique_id=909462236]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -21.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge140" type="Node3D" parent="Objects" unique_id=559764368]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -21.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge141" type="Node3D" parent="Objects" unique_id=1728897699]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -22.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge142" type="Node3D" parent="Objects" unique_id=1644545492]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -22.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge143" type="Node3D" parent="Objects" unique_id=137914700]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -23.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge144" type="Node3D" parent="Objects" unique_id=95269458]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -23.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge145" type="Node3D" parent="Objects" unique_id=691153251]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -24.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge146" type="Node3D" parent="Objects" unique_id=1728820458]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -24.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge147" type="Node3D" parent="Objects" unique_id=597310086]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -25.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge148" type="Node3D" parent="Objects" unique_id=951243500]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -25.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge149" type="Node3D" parent="Objects" unique_id=1757321903]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -26.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge150" type="Node3D" parent="Objects" unique_id=585001396]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -26.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge151" type="Node3D" parent="Objects" unique_id=891113667]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -27.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge152" type="Node3D" parent="Objects" unique_id=1526750911]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -27.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge153" type="Node3D" parent="Objects" unique_id=1220992031]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="Hedge154" type="Node3D" parent="Objects" unique_id=442688459]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 505.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.hedge"
+
+[node name="EstateGate" type="Node3D" parent="Objects" unique_id=359492851]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 478.5, 0, -28.5)
+script = ExtResource("3_k7346")
+key = "object.estate_gate"
+
+[node name="HouseBeige" type="Node3D" parent="Objects" unique_id=445975271]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 458.5, 0, -19.5)
+script = ExtResource("3_k7346")
+key = "object.house_beige"
+
+[node name="HouseBlue" type="Node3D" parent="Objects" unique_id=434718953]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 461.5, 0, -11.5)
+script = ExtResource("3_k7346")
+key = "object.house_blue"
+
+[node name="Mailbox" type="Node3D" parent="Objects" unique_id=605723671]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 462.5, 0, -18.5)
+script = ExtResource("3_k7346")
+key = "object.mailbox"
+
+[node name="HouseGreen" type="Node3D" parent="Objects" unique_id=1333531785]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 465.5, 0, -19.5)
+script = ExtResource("3_k7346")
+key = "object.house_green"
+
+[node name="HouseBeige2" type="Node3D" parent="Objects" unique_id=724836449]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 468.5, 0, -11.5)
+script = ExtResource("3_k7346")
+key = "object.house_beige"
+
+[node name="Mailbox2" type="Node3D" parent="Objects" unique_id=1364288098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 469.5, 0, -18.5)
+script = ExtResource("3_k7346")
+key = "object.mailbox"
+
+[node name="HouseBlue2" type="Node3D" parent="Objects" unique_id=2101967680]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490.5, 0, -19.5)
+script = ExtResource("3_k7346")
+key = "object.house_blue"
+
+[node name="HouseGreen2" type="Node3D" parent="Objects" unique_id=1816761965]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 493.5, 0, -11.5)
+script = ExtResource("3_k7346")
+key = "object.house_green"
+
+[node name="Mailbox3" type="Node3D" parent="Objects" unique_id=1628749108]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 494.5, 0, -18.5)
+script = ExtResource("3_k7346")
+key = "object.mailbox"
+
+[node name="HouseBeige3" type="Node3D" parent="Objects" unique_id=633809123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 497.5, 0, -19.5)
+script = ExtResource("3_k7346")
+key = "object.house_beige"
+
+[node name="HouseBlue3" type="Node3D" parent="Objects" unique_id=1332256987]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 500.5, 0, -11.5)
+script = ExtResource("3_k7346")
+key = "object.house_blue"
+
+[node name="Mailbox4" type="Node3D" parent="Objects" unique_id=821901049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 501.5, 0, -18.5)
+script = ExtResource("3_k7346")
+key = "object.mailbox"
+
+[node name="Awning" type="Node3D" parent="Objects" unique_id=2107430122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 470.5, 0, -22.5)
+script = ExtResource("3_k7346")
+key = "object.awning"
+
+[node name="Awning2" type="Node3D" parent="Objects" unique_id=1796811554]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 471.5, 0, -22.5)
+script = ExtResource("3_k7346")
+key = "object.awning"
+
+[node name="Awning3" type="Node3D" parent="Objects" unique_id=1758418467]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 472.5, 0, -22.5)
+script = ExtResource("3_k7346")
+key = "object.awning"
+
+[node name="Awning4" type="Node3D" parent="Objects" unique_id=1127193235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 473.5, 0, -22.5)
+script = ExtResource("3_k7346")
+key = "object.awning"
+
+[node name="StallCounter" type="Node3D" parent="Objects" unique_id=1273184334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 472.5, 0, -21.5)
+script = ExtResource("3_k7346")
+key = "object.stall_counter"
+
+[node name="Crate" type="Node3D" parent="Objects" unique_id=1394366588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 470.5, 0, -23.5)
+script = ExtResource("3_k7346")
+key = "object.crate"
+
+[node name="StallCounter2" type="Node3D" parent="Objects" unique_id=217045367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 485.5, 0, -21.5)
+script = ExtResource("3_k7346")
+key = "object.stall_counter"
+
+[node name="Strongbox" type="Node3D" parent="Objects" unique_id=1806437804]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 486.5, 0, -23.5)
+script = ExtResource("3_k7346")
+key = "object.strongbox"
+
+[node name="Bench" type="Node3D" parent="Objects" unique_id=1916426738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 475.5, 0, -24.5)
+script = ExtResource("3_k7346")
+key = "object.bench"
+
+[node name="StreetLamp" type="Node3D" parent="Objects" unique_id=1881438599]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 477.5, 0, -24.5)
+script = ExtResource("3_k7346")
+key = "object.street_lamp"
+
+[node name="StreetLamp2" type="Node3D" parent="Objects" unique_id=438293838]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 482.5, 0, -18.5)
+script = ExtResource("3_k7346")
+key = "object.street_lamp"
+
+[node name="StreetLamp3" type="Node3D" parent="Objects" unique_id=1874359289]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 463.5, 0, -18.5)
+script = ExtResource("3_k7346")
+key = "object.street_lamp"
+
+[node name="StreetLamp4" type="Node3D" parent="Objects" unique_id=469601346]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 496.5, 0, -18.5)
+script = ExtResource("3_k7346")
+key = "object.street_lamp"
+
+[node name="GrassTuft" type="Node3D" parent="Objects" unique_id=1518320484]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 475.5, 0, -4.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft2" type="Node3D" parent="Objects" unique_id=1492569705]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 469.5, 0, -4.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft3" type="Node3D" parent="Objects" unique_id=1822058103]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 503.5, 0, -4.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft4" type="Node3D" parent="Objects" unique_id=204382974]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 459.5, 0, -7.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft5" type="Node3D" parent="Objects" unique_id=1734858511]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 478.5, 0, -8.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft6" type="Node3D" parent="Objects" unique_id=1366600129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 482.5, 0, -8.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft7" type="Node3D" parent="Objects" unique_id=848925661]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 479.5, 0, -8.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft8" type="Node3D" parent="Objects" unique_id=1281134589]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 487.5, 0, -7.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft9" type="Node3D" parent="Objects" unique_id=923197860]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 459.5, 0, -6.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft10" type="Node3D" parent="Objects" unique_id=2141187813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 456.5, 0, -7.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft11" type="Node3D" parent="Objects" unique_id=2069089791]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 479.5, 0, -4.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="DeadTree" type="Node3D" parent="Objects" unique_id=1870885918]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 468.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="PineSmall" type="Node3D" parent="Objects" unique_id=182076880]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 506.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="Pine" type="Node3D" parent="Objects" unique_id=1972691814]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 502.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="DeadTree2" type="Node3D" parent="Objects" unique_id=808165659]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 462.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="GrassTuft12" type="Node3D" parent="Objects" unique_id=1384897616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 451.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="Pine2" type="Node3D" parent="Objects" unique_id=515195117]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 456.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="Pine3" type="Node3D" parent="Objects" unique_id=676602574]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 493.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="Pine4" type="Node3D" parent="Objects" unique_id=1601304083]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 453.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="Broadleaf" type="Node3D" parent="Objects" unique_id=364191404]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 496.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="GrassTuft13" type="Node3D" parent="Objects" unique_id=408024408]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 485.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="DeadTree3" type="Node3D" parent="Objects" unique_id=1475866336]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 450.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="DeadTree4" type="Node3D" parent="Objects" unique_id=212658497]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 456.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="PineSmall2" type="Node3D" parent="Objects" unique_id=613981265]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 455.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="Pine5" type="Node3D" parent="Objects" unique_id=1278925499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 489.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="Pine6" type="Node3D" parent="Objects" unique_id=1316952272]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 459.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="GrassTuft14" type="Node3D" parent="Objects" unique_id=1183286636]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 510.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft15" type="Node3D" parent="Objects" unique_id=270307746]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 463.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall3" type="Node3D" parent="Objects" unique_id=677255013]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 502.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="GrassTuft16" type="Node3D" parent="Objects" unique_id=258606534]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 448.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall4" type="Node3D" parent="Objects" unique_id=1818987212]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 510.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="PineSmall5" type="Node3D" parent="Objects" unique_id=1870235135]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 506.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="Pine7" type="Node3D" parent="Objects" unique_id=1818482536]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 509.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="GrassTuft17" type="Node3D" parent="Objects" unique_id=1921125089]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 469.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="DeadTree5" type="Node3D" parent="Objects" unique_id=268883428]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 465.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="Broadleaf2" type="Node3D" parent="Objects" unique_id=1866090138]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 468.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="Pine8" type="Node3D" parent="Objects" unique_id=921485582]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 501.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="GrassTuft18" type="Node3D" parent="Objects" unique_id=1522999304]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 500.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="Pine9" type="Node3D" parent="Objects" unique_id=2109023607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 473.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="Pine10" type="Node3D" parent="Objects" unique_id=1608460102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 479.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="PineSmall6" type="Node3D" parent="Objects" unique_id=1305066187]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 509.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="GrassTuft19" type="Node3D" parent="Objects" unique_id=1788351663]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 461.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft20" type="Node3D" parent="Objects" unique_id=672927021]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 476.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall7" type="Node3D" parent="Objects" unique_id=425789503]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 507.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="Broadleaf3" type="Node3D" parent="Objects" unique_id=695881972]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 483.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="Broadleaf4" type="Node3D" parent="Objects" unique_id=688289049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 452.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="Pine11" type="Node3D" parent="Objects" unique_id=509417541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 488.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="PineSmall8" type="Node3D" parent="Objects" unique_id=1135323799]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 488.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="Broadleaf5" type="Node3D" parent="Objects" unique_id=2128503659]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 497.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="Pine12" type="Node3D" parent="Objects" unique_id=880578097]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 503.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="GrassTuft21" type="Node3D" parent="Objects" unique_id=161542339]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 490.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="DeadTree6" type="Node3D" parent="Objects" unique_id=294792351]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 507.5, 0, -2.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="Broadleaf6" type="Node3D" parent="Objects" unique_id=1770110356]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 450.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="DeadTree7" type="Node3D" parent="Objects" unique_id=1137021140]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 487.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="GrassTuft22" type="Node3D" parent="Objects" unique_id=1060346752]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 470.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft23" type="Node3D" parent="Objects" unique_id=317238416]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 477.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="Pine13" type="Node3D" parent="Objects" unique_id=903840031]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 463.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="PineSmall9" type="Node3D" parent="Objects" unique_id=1478936833]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 492.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="PineSmall10" type="Node3D" parent="Objects" unique_id=1866959413]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 456.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="GrassTuft24" type="Node3D" parent="Objects" unique_id=1450143011]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 473.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="Broadleaf7" type="Node3D" parent="Objects" unique_id=217951487]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 464.5, 0, -1.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="Broadleaf8" type="Node3D" parent="Objects" unique_id=1480215466]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 481.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="DeadTree8" type="Node3D" parent="Objects" unique_id=1373529759]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 460.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="PineSmall11" type="Node3D" parent="Objects" unique_id=1907275973]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 486.5, 0, -0.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="GrassTuft25" type="Node3D" parent="Objects" unique_id=1369773066]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 472.5, 0, -3.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="Broadleaf9" type="Node3D" parent="Objects" unique_id=714266422]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 507.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="Broadleaf10" type="Node3D" parent="Objects" unique_id=681440339]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 484.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="PineSmall12" type="Node3D" parent="Objects" unique_id=1066073257]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 481.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="GrassTuft26" type="Node3D" parent="Objects" unique_id=100839558]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 455.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall13" type="Node3D" parent="Objects" unique_id=1566640560]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 500.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="GrassTuft27" type="Node3D" parent="Objects" unique_id=573510829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 472.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft28" type="Node3D" parent="Objects" unique_id=1056478107]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 454.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="Broadleaf11" type="Node3D" parent="Objects" unique_id=1969727731]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 511.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="Pine14" type="Node3D" parent="Objects" unique_id=146964148]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 504.5, 0, -61.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="Pine15" type="Node3D" parent="Objects" unique_id=1281709030]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 489.5, 0, -61.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="Pine16" type="Node3D" parent="Objects" unique_id=316797588]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 493.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="Pine17" type="Node3D" parent="Objects" unique_id=1734899622]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 488.5, 0, -61.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="PineSmall14" type="Node3D" parent="Objects" unique_id=1606621367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 452.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="Pine18" type="Node3D" parent="Objects" unique_id=714247062]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 483.5, 0, -61.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="Pine19" type="Node3D" parent="Objects" unique_id=1965034827]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 491.5, 0, -61.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="DeadTree9" type="Node3D" parent="Objects" unique_id=738379393]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 495.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="DeadTree10" type="Node3D" parent="Objects" unique_id=1238181903]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 460.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="GrassTuft29" type="Node3D" parent="Objects" unique_id=180203667]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 496.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft30" type="Node3D" parent="Objects" unique_id=1909851431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 453.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft31" type="Node3D" parent="Objects" unique_id=1213940249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 482.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall15" type="Node3D" parent="Objects" unique_id=1586811870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 461.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="PineSmall16" type="Node3D" parent="Objects" unique_id=676302589]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 501.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="GrassTuft32" type="Node3D" parent="Objects" unique_id=1709141800]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 480.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="DeadTree11" type="Node3D" parent="Objects" unique_id=1481017068]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 510.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="Pine20" type="Node3D" parent="Objects" unique_id=1457114378]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 470.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="Pine21" type="Node3D" parent="Objects" unique_id=863701248]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 465.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="GrassTuft33" type="Node3D" parent="Objects" unique_id=562507953]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 468.5, 0, -61.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft34" type="Node3D" parent="Objects" unique_id=41242931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 495.5, 0, -61.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="DeadTree12" type="Node3D" parent="Objects" unique_id=79420661]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 485.5, 0, -61.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="GrassTuft35" type="Node3D" parent="Objects" unique_id=739499184]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 454.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall17" type="Node3D" parent="Objects" unique_id=872051195]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 503.5, 0, -61.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="DeadTree13" type="Node3D" parent="Objects" unique_id=1889268946]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 448.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="GrassTuft36" type="Node3D" parent="Objects" unique_id=968871016]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 461.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="Broadleaf12" type="Node3D" parent="Objects" unique_id=1681946527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 473.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="PineSmall18" type="Node3D" parent="Objects" unique_id=394656905]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 491.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="Pine22" type="Node3D" parent="Objects" unique_id=479203395]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 452.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="DeadTree14" type="Node3D" parent="Objects" unique_id=1359081154]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 465.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="DeadTree15" type="Node3D" parent="Objects" unique_id=897085175]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 494.5, 0, -61.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="Broadleaf13" type="Node3D" parent="Objects" unique_id=1163153160]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 497.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="Pine23" type="Node3D" parent="Objects" unique_id=1475306990]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 496.5, 0, -61.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="DeadTree16" type="Node3D" parent="Objects" unique_id=1741276518]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 462.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="Pine24" type="Node3D" parent="Objects" unique_id=1912500595]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 506.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="Pine25" type="Node3D" parent="Objects" unique_id=651884465]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 457.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="GrassTuft37" type="Node3D" parent="Objects" unique_id=952620263]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 508.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft38" type="Node3D" parent="Objects" unique_id=893707273]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 497.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall19" type="Node3D" parent="Objects" unique_id=135741139]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 482.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="GrassTuft39" type="Node3D" parent="Objects" unique_id=2047913320]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 470.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft40" type="Node3D" parent="Objects" unique_id=1101127890]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 471.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall20" type="Node3D" parent="Objects" unique_id=377325539]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 471.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="PineSmall21" type="Node3D" parent="Objects" unique_id=864936109]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 483.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="DeadTree17" type="Node3D" parent="Objects" unique_id=842088689]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 478.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="Broadleaf14" type="Node3D" parent="Objects" unique_id=7895776]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 468.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="DeadTree18" type="Node3D" parent="Objects" unique_id=874415474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 448.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="DeadTree19" type="Node3D" parent="Objects" unique_id=113783751]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 477.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="DeadTree20" type="Node3D" parent="Objects" unique_id=1336761704]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 508.5, 0, -61.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="Broadleaf15" type="Node3D" parent="Objects" unique_id=409781919]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 466.5, 0, -61.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="Pine26" type="Node3D" parent="Objects" unique_id=1364941306]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 488.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="DeadTree21" type="Node3D" parent="Objects" unique_id=1212220239]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 475.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="Pine27" type="Node3D" parent="Objects" unique_id=955280074]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 511.5, 0, -61.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="PineSmall22" type="Node3D" parent="Objects" unique_id=866241062]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 476.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="GrassTuft41" type="Node3D" parent="Objects" unique_id=1145722779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 485.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="DeadTree22" type="Node3D" parent="Objects" unique_id=1164082927]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 449.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="GrassTuft42" type="Node3D" parent="Objects" unique_id=1867897138]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 479.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall23" type="Node3D" parent="Objects" unique_id=421311306]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 483.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="Pine28" type="Node3D" parent="Objects" unique_id=75681029]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 453.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="Pine29" type="Node3D" parent="Objects" unique_id=1897702718]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 498.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="GrassTuft43" type="Node3D" parent="Objects" unique_id=304699804]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 474.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall24" type="Node3D" parent="Objects" unique_id=65547966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 510.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="Pine30" type="Node3D" parent="Objects" unique_id=1810702023]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 472.5, 0, -62.5)
+script = ExtResource("3_k7346")
+key = "object.pine"
+
+[node name="PineSmall25" type="Node3D" parent="Objects" unique_id=432794654]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 470.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="DeadTree23" type="Node3D" parent="Objects" unique_id=1972278053]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 467.5, 0, -63.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="DeadTree24" type="Node3D" parent="Objects" unique_id=734324382]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 472.5, 0, -60.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="GrassTuft44" type="Node3D" parent="Objects" unique_id=2086524572]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 452.5, 0, -18.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft45" type="Node3D" parent="Objects" unique_id=1066406279]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 448.5, 0, -29.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft46" type="Node3D" parent="Objects" unique_id=1408010041]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 452.5, 0, -16.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft47" type="Node3D" parent="Objects" unique_id=755255115]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 452.5, 0, -15.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft48" type="Node3D" parent="Objects" unique_id=55834366]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 449.5, 0, -17.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft49" type="Node3D" parent="Objects" unique_id=83056785]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 448.5, 0, -21.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft50" type="Node3D" parent="Objects" unique_id=536660559]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 451.5, 0, -25.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft51" type="Node3D" parent="Objects" unique_id=49263194]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 449.5, 0, -23.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft52" type="Node3D" parent="Objects" unique_id=2098661609]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 511.5, 0, -19.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft53" type="Node3D" parent="Objects" unique_id=1390474574]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 507.5, 0, -24.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft54" type="Node3D" parent="Objects" unique_id=43622017]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 508.5, 0, -20.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft55" type="Node3D" parent="Objects" unique_id=807518686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 508.5, 0, -26.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="DeadTree25" type="Node3D" parent="Objects" unique_id=1882245938]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 508.5, 0, -15.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="GrassTuft56" type="Node3D" parent="Objects" unique_id=1765764346]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 511.5, 0, -23.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft57" type="Node3D" parent="Objects" unique_id=1113229330]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 507.5, 0, -20.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft58" type="Node3D" parent="Objects" unique_id=965347069]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 506.5, 0, -42.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="DeadTree26" type="Node3D" parent="Objects" unique_id=1888712605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 510.5, 0, -37.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="GrassTuft59" type="Node3D" parent="Objects" unique_id=304867526]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 506.5, 0, -35.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft60" type="Node3D" parent="Objects" unique_id=235954107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 454.5, 0, -41.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft61" type="Node3D" parent="Objects" unique_id=1934382471]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 477.5, 0, -40.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft62" type="Node3D" parent="Objects" unique_id=1879549692]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 486.5, 0, -39.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft63" type="Node3D" parent="Objects" unique_id=404858398]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 449.5, 0, -36.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft64" type="Node3D" parent="Objects" unique_id=3527349]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 509.5, 0, -37.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft65" type="Node3D" parent="Objects" unique_id=649248127]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 467.5, 0, -40.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft66" type="Node3D" parent="Objects" unique_id=345401587]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 498.5, 0, -36.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft67" type="Node3D" parent="Objects" unique_id=1865778527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 508.5, 0, -41.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft68" type="Node3D" parent="Objects" unique_id=1322500054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490.5, 0, -35.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft69" type="Node3D" parent="Objects" unique_id=1418027198]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 462.5, 0, -42.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft70" type="Node3D" parent="Objects" unique_id=2049889101]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 468.5, 0, -38.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft71" type="Node3D" parent="Objects" unique_id=779061671]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 465.5, 0, -42.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft72" type="Node3D" parent="Objects" unique_id=627983541]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 474.5, 0, -37.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft73" type="Node3D" parent="Objects" unique_id=1712371329]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 508.5, 0, -37.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft74" type="Node3D" parent="Objects" unique_id=1280249247]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 466.5, 0, -36.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft75" type="Node3D" parent="Objects" unique_id=1316253774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 457.5, 0, -40.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft76" type="Node3D" parent="Objects" unique_id=1628464625]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 485.5, 0, -39.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft77" type="Node3D" parent="Objects" unique_id=1825889986]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 493.5, 0, -35.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft78" type="Node3D" parent="Objects" unique_id=1967664350]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 460.5, 0, -36.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft79" type="Node3D" parent="Objects" unique_id=834421221]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 502.5, 0, -37.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft80" type="Node3D" parent="Objects" unique_id=1203618624]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 504.5, 0, -38.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft81" type="Node3D" parent="Objects" unique_id=1594922949]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 472.5, 0, -38.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft82" type="Node3D" parent="Objects" unique_id=2036001438]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 481.5, 0, -40.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft83" type="Node3D" parent="Objects" unique_id=1338162390]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 459.5, 0, -38.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft84" type="Node3D" parent="Objects" unique_id=1364606506]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 450.5, 0, -36.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft85" type="Node3D" parent="Objects" unique_id=1666869360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 503.5, 0, -35.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft86" type="Node3D" parent="Objects" unique_id=501158634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 465.5, 0, -40.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft87" type="Node3D" parent="Objects" unique_id=402043267]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 499.5, 0, -40.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="Broadleaf16" type="Node3D" parent="Objects" unique_id=41837872]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 483.5, 0, -42.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="GrassTuft88" type="Node3D" parent="Objects" unique_id=1973772451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 468.5, 0, -39.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft89" type="Node3D" parent="Objects" unique_id=1402770027]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 451.5, 0, -42.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft90" type="Node3D" parent="Objects" unique_id=2121219291]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 456.5, 0, -37.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft91" type="Node3D" parent="Objects" unique_id=1986892932]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 449.5, 0, -35.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft92" type="Node3D" parent="Objects" unique_id=571592229]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 467.5, 0, -37.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall26" type="Node3D" parent="Objects" unique_id=1310930833]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 511.5, 0, -36.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="GrassTuft93" type="Node3D" parent="Objects" unique_id=1463925062]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 463.5, 0, -36.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft94" type="Node3D" parent="Objects" unique_id=1242672664]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 494.5, 0, -41.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft95" type="Node3D" parent="Objects" unique_id=1300012203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 460.5, 0, -40.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft96" type="Node3D" parent="Objects" unique_id=873679994]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 465.5, 0, -41.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="Broadleaf17" type="Node3D" parent="Objects" unique_id=930989473]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 498.5, 0, -42.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="GrassTuft97" type="Node3D" parent="Objects" unique_id=392992082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 478.5, 0, -40.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft98" type="Node3D" parent="Objects" unique_id=513210978]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 480.5, 0, -39.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft99" type="Node3D" parent="Objects" unique_id=1206969561]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 498.5, 0, -40.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft100" type="Node3D" parent="Objects" unique_id=1901410971]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 482.5, 0, -39.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft101" type="Node3D" parent="Objects" unique_id=350154077]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 461.5, 0, -37.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft102" type="Node3D" parent="Objects" unique_id=1501591236]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 508.5, 0, -40.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft103" type="Node3D" parent="Objects" unique_id=317366036]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 451.5, 0, -38.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft104" type="Node3D" parent="Objects" unique_id=1325055210]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 474.5, 0, -42.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft105" type="Node3D" parent="Objects" unique_id=762047354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 471.5, 0, -36.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft106" type="Node3D" parent="Objects" unique_id=39298834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 494.5, 0, -37.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft107" type="Node3D" parent="Objects" unique_id=459618358]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 510.5, 0, -41.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft108" type="Node3D" parent="Objects" unique_id=1805266971]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 453.5, 0, -56.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall27" type="Node3D" parent="Objects" unique_id=488174840]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 495.5, 0, -53.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="Broadleaf18" type="Node3D" parent="Objects" unique_id=1030547146]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 499.5, 0, -59.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="GrassTuft109" type="Node3D" parent="Objects" unique_id=1044570661]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490.5, 0, -56.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft110" type="Node3D" parent="Objects" unique_id=1533446972]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 481.5, 0, -48.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft111" type="Node3D" parent="Objects" unique_id=575872457]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 450.5, 0, -54.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft112" type="Node3D" parent="Objects" unique_id=2054381439]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 488.5, 0, -51.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft113" type="Node3D" parent="Objects" unique_id=1592695005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 478.5, 0, -59.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft114" type="Node3D" parent="Objects" unique_id=73344848]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 507.5, 0, -48.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="DeadTree27" type="Node3D" parent="Objects" unique_id=2006304907]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 462.5, 0, -56.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="GrassTuft115" type="Node3D" parent="Objects" unique_id=971909900]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 479.5, 0, -51.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft116" type="Node3D" parent="Objects" unique_id=1343294943]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 460.5, 0, -48.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft117" type="Node3D" parent="Objects" unique_id=653370311]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 506.5, 0, -48.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft118" type="Node3D" parent="Objects" unique_id=1821798704]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 471.5, 0, -51.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall28" type="Node3D" parent="Objects" unique_id=1467124270]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 475.5, 0, -54.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="GrassTuft119" type="Node3D" parent="Objects" unique_id=1308549504]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 502.5, 0, -53.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft120" type="Node3D" parent="Objects" unique_id=924322875]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 511.5, 0, -59.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft121" type="Node3D" parent="Objects" unique_id=628213161]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 480.5, 0, -56.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="Broadleaf19" type="Node3D" parent="Objects" unique_id=348951183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 507.5, 0, -58.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="GrassTuft122" type="Node3D" parent="Objects" unique_id=1931892545]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 456.5, 0, -50.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft123" type="Node3D" parent="Objects" unique_id=1633378147]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 500.5, 0, -50.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft124" type="Node3D" parent="Objects" unique_id=353448759]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 449.5, 0, -54.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft125" type="Node3D" parent="Objects" unique_id=590966738]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 451.5, 0, -51.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="Broadleaf20" type="Node3D" parent="Objects" unique_id=1585000495]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 503.5, 0, -53.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="GrassTuft126" type="Node3D" parent="Objects" unique_id=1400979223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 481.5, 0, -59.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft127" type="Node3D" parent="Objects" unique_id=1385944331]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 460.5, 0, -58.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft128" type="Node3D" parent="Objects" unique_id=1754278838]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 496.5, 0, -57.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="Broadleaf21" type="Node3D" parent="Objects" unique_id=866893998]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490.5, 0, -59.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="GrassTuft129" type="Node3D" parent="Objects" unique_id=1158859500]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 491.5, 0, -53.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft130" type="Node3D" parent="Objects" unique_id=1449944814]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 474.5, 0, -56.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft131" type="Node3D" parent="Objects" unique_id=1148897994]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 509.5, 0, -50.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="DeadTree28" type="Node3D" parent="Objects" unique_id=209693815]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 457.5, 0, -58.5)
+script = ExtResource("3_k7346")
+key = "object.dead_tree"
+
+[node name="Broadleaf22" type="Node3D" parent="Objects" unique_id=406157075]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 457.5, 0, -55.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="Broadleaf23" type="Node3D" parent="Objects" unique_id=1093466883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 480.5, 0, -48.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="GrassTuft132" type="Node3D" parent="Objects" unique_id=1963113527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 459.5, 0, -57.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft133" type="Node3D" parent="Objects" unique_id=789259572]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 464.5, 0, -52.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft134" type="Node3D" parent="Objects" unique_id=844306606]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 459.5, 0, -56.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft135" type="Node3D" parent="Objects" unique_id=316184798]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 491.5, 0, -49.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft136" type="Node3D" parent="Objects" unique_id=1964071035]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 460.5, 0, -49.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft137" type="Node3D" parent="Objects" unique_id=125902026]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 455.5, 0, -57.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft138" type="Node3D" parent="Objects" unique_id=201698104]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 481.5, 0, -49.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft139" type="Node3D" parent="Objects" unique_id=1438126466]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 459.5, 0, -58.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft140" type="Node3D" parent="Objects" unique_id=1059017247]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 471.5, 0, -48.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft141" type="Node3D" parent="Objects" unique_id=1078442653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 508.5, 0, -55.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft142" type="Node3D" parent="Objects" unique_id=1154179172]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 487.5, 0, -49.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall29" type="Node3D" parent="Objects" unique_id=1125322625]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 481.5, 0, -54.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="GrassTuft143" type="Node3D" parent="Objects" unique_id=1713895020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490.5, 0, -49.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft144" type="Node3D" parent="Objects" unique_id=1334485911]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 500.5, 0, -49.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft145" type="Node3D" parent="Objects" unique_id=1837056092]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 448.5, 0, -55.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft146" type="Node3D" parent="Objects" unique_id=187691581]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 457.5, 0, -59.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft147" type="Node3D" parent="Objects" unique_id=692342723]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 457.5, 0, -48.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft148" type="Node3D" parent="Objects" unique_id=1179323056]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 495.5, 0, -55.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="PineSmall30" type="Node3D" parent="Objects" unique_id=1898422109]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 456.5, 0, -52.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="GrassTuft149" type="Node3D" parent="Objects" unique_id=559499776]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 476.5, 0, -59.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft150" type="Node3D" parent="Objects" unique_id=1848936748]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 453.5, 0, -54.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft151" type="Node3D" parent="Objects" unique_id=1193995143]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 455.5, 0, -53.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft152" type="Node3D" parent="Objects" unique_id=1034264112]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 461.5, 0, -59.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft153" type="Node3D" parent="Objects" unique_id=1771047204]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 466.5, 0, -52.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft154" type="Node3D" parent="Objects" unique_id=1445440595]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 487.5, 0, -48.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft155" type="Node3D" parent="Objects" unique_id=1730589788]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 479.5, 0, -50.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft156" type="Node3D" parent="Objects" unique_id=1507491440]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 506.5, 0, -52.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="Broadleaf24" type="Node3D" parent="Objects" unique_id=1169360051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 504.5, 0, -52.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="PineSmall31" type="Node3D" parent="Objects" unique_id=628746122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 462.5, 0, -58.5)
+script = ExtResource("3_k7346")
+key = "object.pine_small"
+
+[node name="GrassTuft157" type="Node3D" parent="Objects" unique_id=1210907109]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 476.5, 0, -56.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft158" type="Node3D" parent="Objects" unique_id=1995417257]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 473.5, 0, -52.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="Broadleaf25" type="Node3D" parent="Objects" unique_id=464374641]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 503.5, 0, -55.5)
+script = ExtResource("3_k7346")
+key = "object.broadleaf"
+
+[node name="GrassTuft159" type="Node3D" parent="Objects" unique_id=554121371]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 497.5, 0, -49.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft160" type="Node3D" parent="Objects" unique_id=493463821]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 498.5, 0, -57.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft161" type="Node3D" parent="Objects" unique_id=2010096426]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 486.5, 0, -55.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft162" type="Node3D" parent="Objects" unique_id=1783623062]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 509.5, 0, -54.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft163" type="Node3D" parent="Objects" unique_id=219886351]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 465.5, 0, -55.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft164" type="Node3D" parent="Objects" unique_id=1063953702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 483.5, 0, -50.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft165" type="Node3D" parent="Objects" unique_id=666855982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 510.5, 0, -59.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft166" type="Node3D" parent="Objects" unique_id=1422951157]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 478.5, 0, -54.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft167" type="Node3D" parent="Objects" unique_id=1197922232]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 456.5, 0, -58.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft168" type="Node3D" parent="Objects" unique_id=1105609777]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 504.5, 0, -59.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft169" type="Node3D" parent="Objects" unique_id=577937637]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 504.5, 0, -49.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="GrassTuft170" type="Node3D" parent="Objects" unique_id=455968409]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 478.5, 0, -56.5)
+script = ExtResource("3_k7346")
+key = "object.grass_tuft"
+
+[node name="People" type="Node3D" parent="." unique_id=1720523009]
+
+[node name="AcresGrocer" type="Node3D" parent="People" unique_id=807673915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 472.5, 0, -22.5)
+script = ExtResource("4_k2m4p")
+key = "npc.acres_grocer"
+
+[node name="AcresTeller" type="Node3D" parent="People" unique_id=687652233]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 485.5, 0, -22.5)
+script = ExtResource("4_k2m4p")
+key = "npc.acres_teller"
+
+[node name="AcresChair" type="Node3D" parent="People" unique_id=1989864343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 476.5, 0, -18.5)
+script = ExtResource("4_k2m4p")
+key = "npc.acres_chair"
+
+[node name="AcresGuard" type="Node3D" parent="People" unique_id=832376642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 477.5, 0, -29.5)
+script = ExtResource("4_k2m4p")
+key = "npc.acres_guard"
+
+[node name="AcresResident" type="Node3D" parent="People" unique_id=1360481328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 464.5, 0, -15.5)
+script = ExtResource("4_k2m4p")
+key = "npc.acres_resident"
+wander = 3
+
+[node name="AcresResident2" type="Node3D" parent="People" unique_id=246139867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 495.5, 0, -15.5)
+script = ExtResource("4_k2m4p")
+key = "npc.acres_resident"
+wander = 3

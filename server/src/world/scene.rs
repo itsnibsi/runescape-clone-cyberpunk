@@ -462,7 +462,11 @@ mod tests {
     fn the_junction_has_its_people_and_heaps_all_reachable() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
         let content = Content::load(&root).unwrap();
-        let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
+        let mut map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
+        // The junction is squares (0, 0) and (1, 0); what lies further out has its own tests.
+        let here = |x: i32, y: i32| (0..128).contains(&x) && (0..64).contains(&y);
+        map.npcs.retain(|n| here(n.x, n.y));
+        map.objects.retain(|o| here(o.x, o.y));
         let scene = Scene::new(&content, &map);
 
         let mut names: Vec<&str> = scene.npcs.iter().map(|n| n.name.as_str()).collect();

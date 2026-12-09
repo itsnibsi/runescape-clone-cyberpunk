@@ -10,3 +10,14 @@ stock = [
   { item = "item.pry_bar", count = 5 },
   { item = "item.hand_line", count = 5 },
 ]
+
+[shop.acres_commissary]
+name = "Estate commissary"
+stock = [
+  { item = "item.ration_bar", count = 20 },
+  { item = "item.rag", count = 10 },
+  { item = "item.empty_tin", count = 5 },
+  { item = "item.copper_wire", count = 10 },
+  { item = "item.hard_hat", count = 2 },
+  { item = "item.work_gloves", count = 3 },
+]

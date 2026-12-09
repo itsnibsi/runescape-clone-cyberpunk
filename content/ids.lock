@@ -3,10 +3,10 @@ version = 1
 
 [next]
 item = 28
-npc = 13
-object = 41
+npc = 18
+object = 53
 var = 3
-shop = 2
+shop = 3
 recipe = 7
 
 [item]
@@ -39,6 +39,11 @@ welding_mask = 26
 work_gloves = 14
 
 [npc]
+acres_chair = 13
+acres_grocer = 14
+acres_guard = 15
+acres_resident = 16
+acres_teller = 17
 bank_clerk_odile = 8
 canal_fisher = 2
 clinic_medic = 3
@@ -60,6 +65,9 @@ burn_barrel = 27
 cable_spool = 34
 cargo_stack = 16
 chain_fence = 1
+chimney = 41
+coke_oven = 42
+coke_slag = 43
 cookfire = 17
 cot = 28
 covered_car = 4
@@ -69,16 +77,24 @@ crossing_barrier = 23
 crossing_boards = 24
 dead_tree = 13
 derailed_wagon = 35
+estate_gate = 44
 grass_tuft = 6
+hedge = 45
+house_beige = 46
+house_blue = 47
+house_green = 48
 jerrycan = 7
 ladder_down = 36
 ladder_up = 37
+mailbox = 49
 manhole = 38
 oil_drum = 8
+overpass_pillar = 50
 pine = 14
 pine_small = 15
 platform_edge = 29
 rail = 18
+road_barrier = 51
 rusty_drum = 9
 scales = 19
 shed_wall = 3
@@ -87,6 +103,7 @@ slag_heap = 2
 stairs_down = 39
 stairs_up = 40
 stall_counter = 30
+street_lamp = 52
 strongbox = 31
 teller_window = 33
 timetable = 32
@@ -99,6 +116,7 @@ mara_errand = 1
 mara_told = 2
 
 [shop]
+acres_commissary = 2
 junction_stall = 1
 
 [recipe]

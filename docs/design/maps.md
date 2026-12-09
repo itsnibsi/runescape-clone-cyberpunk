@@ -13,6 +13,18 @@ scrapyard sprawl (heaps, wrecks, drums, tyres, cargo), then wasteland with ruine
 concrete highway with wrecked cars. About 2 000 grass tufts and 1 600 other objects; frame time stays near 5 ms. Replace
 parts of it with real areas as they get built; they must not overlap.
 
+East of those, six squares run along the line (x 192..575, y 0..63): `rust_belt/wasteland.tscn` and `cokeworks.tscn`
+(coke slag is level 15 Salvaging), then `cul_de_sacs/dead_highway`, `outer_streets`, `pleasant_acres` (the gated
+estate: a commissary, a teller and the residents' association) and `end_of_road` (a washed-out channel closes it). The
+canal ends at the highway; the dirt road and the rail run through.
+
+## Making land from code
+`client/addons/map_export/scatter.gd` builds an area from code: rectangles of ground, placed objects and NPCs, and
+seeded scatter of a preset (wasteland, scrapyard, meadow, treeline, lawn) that leaves reserved tiles alone. The result
+is ordinary map nodes. `client/tools/make_east_areas.gd` made the eastern squares with it; it will not overwrite an
+existing scene without `--force`, because after generating, the scene is the source of truth. There is no brush button
+in the palette dock yet.
+
 ## Editing an area
 Build the extension first (`cargo build -p client-ext`), then open `client/areas/rust_belt/junction.tscn` (the town, `docs/world/junction.md`). North is -z (up in the
 top view).

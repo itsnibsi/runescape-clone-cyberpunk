@@ -51,6 +51,10 @@ func _initialize() -> void:
 		_materials[name] = _material(name)
 	for name: String in MODELS:
 		_save(name, MODELS[name])
+	for house: Array in [["house_beige", "plaster", "shingle"], ["house_green", "plaster_green", "tin_red"],
+			["house_blue", "plaster_blue", "shingle"]]:
+		var made := _house(4, 4, house[1], house[2])
+		_save(house[0], made[0], made[1])
 	quit()
 
 ## Each part: [shape, size, centre, turn in degrees, material]. Shapes: box, cylinder, prism (ridge along x).
@@ -60,6 +64,27 @@ var MODELS := {
 	"manhole": _manhole(),
 	"stairs_up": _stairs(),
 	"stairs_down": _stairwell(),
+	"hedge": _hedge(),
+	"estate_gate": _gate(),
+	"mailbox": [["box", Vector3(0.07, 0.9, 0.07), Vector3(0.0, 0.45, 0.0), Vector3.ZERO, "wood_dark"],
+		["box", Vector3(0.26, 0.22, 0.42), Vector3(0.0, 1.0, 0.0), Vector3.ZERO, "tin"],
+		["box", Vector3(0.03, 0.16, 0.12), Vector3(0.15, 1.07, -0.1), Vector3.ZERO, "tin_red"]],
+	"street_lamp": [["box", Vector3(0.12, 3.4, 0.12), Vector3(0.0, 1.7, 0.0), Vector3.ZERO, "iron"],
+		["box", Vector3(0.5, 0.08, 0.1), Vector3(0.2, 3.4, 0.0), Vector3.ZERO, "iron"],
+		["box", Vector3(0.22, 0.14, 0.18), Vector3(0.4, 3.3, 0.0), Vector3.ZERO, "lamp"]],
+	"coke_slag": _coke_slag(),
+	"coke_oven": _coke_oven(),
+	"chimney": [["box", Vector3(1.7, 0.6, 1.7), Vector3(0.5, 0.3, -0.5), Vector3.ZERO, "concrete_dark"],
+		["cylinder", Vector3(1.2, 9.0, 1.2), Vector3(0.5, 4.8, -0.5), Vector3.ZERO, "brick"],
+		["cylinder", Vector3(1.34, 0.35, 1.34), Vector3(0.5, 9.3, -0.5), Vector3.ZERO, "concrete_dark"],
+		["cylinder", Vector3(1.0, 0.1, 1.0), Vector3(0.5, 9.5, -0.5), Vector3.ZERO, "void"],
+		["cylinder", Vector3(1.28, 0.5, 1.28), Vector3(0.5, 5.6, -0.5), Vector3.ZERO, "rust"]],
+	"overpass_pillar": [["box", Vector3(1.5, 4.4, 1.5), Vector3(0.5, 2.2, -0.5), Vector3.ZERO, "concrete"],
+		["box", Vector3(1.9, 0.5, 1.9), Vector3(0.5, 4.6, -0.5), Vector3.ZERO, "concrete_dark"],
+		["box", Vector3(0.06, 0.9, 0.06), Vector3(0.15, 5.2, -0.2), Vector3(14, 0, -9), "rust"],
+		["box", Vector3(0.06, 0.7, 0.06), Vector3(0.9, 5.1, -0.8), Vector3(-11, 0, 12), "rust"]],
+	"road_barrier": [["box", Vector3(1.0, 0.5, 0.22), Vector3(0.0, 0.25, -0.38), Vector3.ZERO, "concrete"],
+		["box", Vector3(1.0, 0.2, 0.34), Vector3(0.0, 0.1, -0.38), Vector3.ZERO, "concrete_dark"]],
 }
 
 # ---- climbing ----
@@ -123,6 +148,68 @@ func _stairwell() -> Array:
 	parts.append(["box", Vector3(1.97, 0.05, 0.05), Vector3(0.5, 0.95, 0.46), Vector3.ZERO, "steel"])
 	parts.append(["box", Vector3(1.9, 0.04, 0.12), Vector3(0.5, 0.02, -2.44), Vector3.ZERO, "hazard"])
 	return parts
+
+# ---- the estate and the works ----
+
+## A clipped hedge along the north edge of the tile.
+func _hedge() -> Array:
+	return [["box", Vector3(1.0, 1.05, 0.34), Vector3(0.0, 0.53, -0.36), Vector3.ZERO, "hedge"],
+		["box", Vector3(0.96, 0.16, 0.26), Vector3(0.0, 1.13, -0.36), Vector3.ZERO, "hedge"],
+		["box", Vector3(0.1, 0.3, 0.38), Vector3(-0.45, 0.15, -0.36), Vector3.ZERO, "wood_dark"]]
+
+## Two brick posts and a raised barrier over a 4 x 1 gap; it blocks nothing.
+func _gate() -> Array:
+	var parts := []
+	for x: float in [-0.35, 3.35]:
+		parts.append(["box", Vector3(0.3, 2.2, 0.3), Vector3(x, 1.1, 0.0), Vector3.ZERO, "brick"])
+		parts.append(["box", Vector3(0.4, 0.14, 0.4), Vector3(x, 2.25, 0.0), Vector3.ZERO, "concrete"])
+	parts.append(["box", Vector3(3.4, 0.36, 0.08), Vector3(1.5, 2.5, 0.0), Vector3.ZERO, "paint_white"])
+	parts.append(["box", Vector3(0.08, 2.4, 0.08), Vector3(3.2, 2.1, 0.18), Vector3(0, 0, 22), "hazard"])
+	return parts
+
+## A 2 x 2 mound of coke waste, still glowing in places.
+func _coke_slag() -> Array:
+	var parts := [["box", Vector3(1.8, 0.4, 1.8), Vector3(0.5, 0.2, -0.5), Vector3.ZERO, "slag"],
+		["box", Vector3(1.3, 0.45, 1.3), Vector3(0.45, 0.55, -0.55), Vector3(0, 24, 4), "slag"],
+		["box", Vector3(0.75, 0.4, 0.75), Vector3(0.55, 0.9, -0.45), Vector3(7, -33, -6), "slag"]]
+	for at: Vector3 in [Vector3(0.1, 0.52, 0.05), Vector3(1.05, 0.62, -0.7), Vector3(0.5, 1.1, -0.4), Vector3(0.2, 0.8, -1.0)]:
+		parts.append(["box", Vector3(0.2, 0.08, 0.16), at, Vector3(12, 35, 8), "slag_hot"])
+	return parts
+
+## A 3 x 2 bank of coke ovens, doors to the south, one still lit.
+func _coke_oven() -> Array:
+	var parts := [["box", Vector3(2.9, 2.0, 1.8), Vector3(1.0, 1.0, -0.5), Vector3.ZERO, "brick"],
+		["box", Vector3(3.0, 0.2, 1.9), Vector3(1.0, 2.1, -0.5), Vector3.ZERO, "concrete_dark"]]
+	for i in 3:
+		var x := float(i)
+		parts.append(["box", Vector3(0.62, 1.3, 0.06), Vector3(x, 0.7, 0.43), Vector3.ZERO,
+			"slag_hot" if i == 1 else "iron"])
+		parts.append(["box", Vector3(0.74, 0.1, 0.1), Vector3(x, 1.45, 0.43), Vector3.ZERO, "steel"])
+		parts.append(["cylinder", Vector3(0.3, 0.7, 0.3), Vector3(x, 2.5, -0.9), Vector3.ZERO, "rust"])
+	return parts
+
+## A tract house on a w x l footprint, its door to the south. Returns [walls, roof].
+func _house(w: int, l: int, wall: String, roof: String) -> Array:
+	var cx := (w - 1) / 2.0
+	var cz := -(l - 1) / 2.0
+	var wide := w - 0.3
+	var deep := l - 0.3
+	var front := cz + deep / 2.0
+	var parts := [["box", Vector3(wide, 2.5, deep), Vector3(cx, 1.25, cz), Vector3.ZERO, wall],
+		["box", Vector3(wide + 0.08, 0.3, deep + 0.08), Vector3(cx, 0.15, cz), Vector3.ZERO, "concrete_dark"],
+		["box", Vector3(0.8, 1.7, 0.06), Vector3(cx, 0.85, front + 0.02), Vector3.ZERO, "wood_dark"],
+		["box", Vector3(1.1, 0.08, 0.34), Vector3(cx, 1.95, front + 0.17), Vector3.ZERO, "paint_white"]]
+	var side := wide / 2.0 - 0.75
+	for i in [-1, 1]:
+		var glass := "window_lit" if i == 1 and (w + l) % 2 == 0 else "window_dark"
+		parts.append(["box", Vector3(0.85, 0.75, 0.05), Vector3(cx + i * side, 1.45, front + 0.02), Vector3.ZERO, glass])
+		parts.append(["box", Vector3(0.95, 0.08, 0.12), Vector3(cx + i * side, 1.03, front + 0.04), Vector3.ZERO,
+			"paint_white"])
+		parts.append(["box", Vector3(0.05, 0.7, 0.9), Vector3(cx + i * (wide / 2.0 + 0.02), 1.45, cz), Vector3.ZERO,
+			"window_dark"])
+	var top := [["prism", Vector3(wide + 0.3, 1.2, deep + 0.3), Vector3(cx, 3.1, cz), Vector3.ZERO, roof],
+		["box", Vector3(0.35, 0.8, 0.35), Vector3(cx + side, 3.4, cz - 0.4), Vector3.ZERO, "brick"]]
+	return [parts, top]
 
 # ---- building ----
 
