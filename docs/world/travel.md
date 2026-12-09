@@ -1,0 +1,63 @@
+# Travel and connection
+
+The rail line is the spine of the world and of the story: the junction's train has not come. Restoring the Line, piece
+by piece, is how the world opens up. Map: `world-map.md`.
+
+## Lines
+| Line | Route (squares) | Opens | How |
+|---|---|---|---|
+| **The Line** (main) | Grainhold (-10,0), the junction (0,0), Pleasant Acres (7,0), Gatehouse (12,0), City Central (17,0) | in sections | the Line chain (below) |
+| The Grain Spur | the junction to Grainhold, the Line's west end | early (levels 10-20) | the Grainlands' "Spur" quest |
+| The Ore Line | (5,0) north to Halt Nine (5,9), then east to Windward (9,10) | mid (35+) | the Flats' "Ore Line" quest |
+| The Coast Line | City Central south along x 15 to the Stack's causeway (15,-5) | mid (40+) | a City quest; the Stack's permit |
+
+## Before trains: the handcar
+The watcher's "light up the line" is a self-running maintenance handcar. Catching it (a Rust Belt quest at about level
+10) gives the player a **handcar**: pumped along any rail track at running speed, without run energy. It works only on
+track that is not blocked, and each blockage (a fallen bridge, a derailed wagon, a fence) is a quest or a skill task.
+So rail travel opens by play, early, and the world's rail map doubles as its progression map.
+
+## The Line chain (story spine)
+1. The light up the line (Rust Belt): the handcar.
+2. The Spur (Grainlands): clear the line west; Grainhold's station reopens.
+3. Pleasant Acres: the residents' association owns a level crossing and wants a fee, or a favour.
+4. Gatehouse: the City will not let the junction's cargo through without a permit nobody issues.
+5. End of the Line (City): the Line Company wrote the junction's scrip off years ago.
+6. The first train: **the player decides** how the junction answers: the junction takes over the Line, or it is sold
+   to the City's Line Company (decided 2026-12-09). The choice lasts: it changes who runs the stations, the fares, the
+   Salvage Union's and the Line Company's standing with you, and later quests along the Line. Either way a train runs
+   between the junction and the City as a world event. Stations restored by then become **fast travel** for everyone
+   who has finished the chain (a short train ride, not a teleport: you see the world pass).
+
+## Roads, ferries, caravans, the metro
+- **The ring road** (`+`): the old orbital highway, on foot. The Backroads live along it (`regions/backroads.md`).
+- **Ferries** (`:`): from Silt (2,-6) along the coast to Last Light (-8,-6) and the Stack's sea gate (17,-9); a fare in
+  scrip, unlocked by a Shallows quest.
+- **Caravans**: across the Flats between Halt Nine, Windward and the reservoir; ride along as a guard (a short
+  combat event on the way) or pay.
+- **The Deep Line**: metro stations unlock once each, then link to each other (`regions/deep-line.md`).
+- **No free teleports.** A "home" return to the last clinic you used, on a long cooldown, is the only one.
+
+## Far landmarks (the honest skyline)
+A far landmark is a real place, drawn on the horizon **at its true bearing and distance**, so it grows as you approach
+and becomes real geometry once its squares are streamed in. Data proposal: `content/data/landmarks.toml`, one entry
+each with `key`, square position, a silhouette scene, its height, the distance it shows from, and lights.
+
+| Landmark | Square | Silhouette | Seen from |
+|---|---|---|---|
+| The City skyline | (17,1) | towers, spires, a dome of light | east from almost everywhere |
+| The Stack | (15,-8) | a stepped concrete mountain with searchlights | south-east, from the Shallows and the City |
+| The radio mast | (2,8) | a thin mast, red light blinking | north, from the Rust Belt |
+| The Teeth and the Dam | (1,11) | a mountain wall with a notch and a lit dam | north, from the Rust Belt and the Greenway |
+| The wind farm | (9,10) | turbines, slow blades, red tip lights | north-east, from the Cul-de-Sacs and the Greenway |
+| The grain elevator | (-8,-2) | a tall concrete tower | west, from the junction |
+| The Mountain | (8,-2) | a dark hill with circling gulls | east, from the junction |
+| The lighthouse | (-8,-6) | a lit tower sweeping the fog | south-west, from the Shallows |
+| The bloom | (-10,12) | a column of pale haze, glowing faintly | north-west, from the Greenway and the Grainlands |
+
+Today's placeholder skyline in `client/scripts/horizon.gd` is fixed on a ring and never comes closer; it should be
+replaced by the City entry above once the far landmark system exists (`world-plan.md`, milestone 2).
+
+## Death and return
+A knock-out wakes you at the nearest clinic you have visited in that region (the junction's medic, Grainhold's co-op
+nurse, Silt's net-loft surgeon, Gatehouse's clinic, Gate Zero's medic). The recovery cache rules are in `combat.md`.

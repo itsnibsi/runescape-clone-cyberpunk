@@ -102,8 +102,9 @@ after the first. Keep authoring as it is (one hand-built scene per area, exporte
 refuses overlaps). Add budgets to `map_export -- --check` (triangles, draw calls, lights per square), `visibility_range`
 on far props and fog to hide the streaming edge. Not needed before there is a second area to walk to.
 
-## The world beyond the slice (proposal: `docs/world/world-map.md`)
-Regions, travel and the build order are proposed in `docs/world/world-plan.md` and wait for the user's answers to its
-open questions. Technical work it needs, after Milestone 1: square streaming on a thread, per-square budgets in the map
-check, far landmarks at their true positions (replacing the fixed skyline ring in `horizon.gd`), stairs and lifts
-between planes, the handcar, region data with names shown on entry, and a biome brush in the map palette dock.
+## The world beyond the slice (`docs/world/world-map.md`)
+Regions, travel and the build order are in `docs/world/world-plan.md`; its frame was settled on 2026-12-09. Technical
+work it needs, after Milestone 1: square streaming on a thread, per-square budgets in the map check, far landmarks at
+their true positions (replacing the fixed skyline ring in `horizon.gd`), uncapped levels and pockets below ground, stairs, ladders and lifts between planes, the handcar, region data with names
+shown on entry, a biome brush in the map palette dock, faction reputation as a word per faction, and PvP inside the
+Cordon behind a single switch.

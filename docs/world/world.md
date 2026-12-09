@@ -1,7 +1,7 @@
 # World, tone and writing
 
-Proposed; refine with the user. The first area is `junction.md`. The whole-world proposal (map, regions, travel,
-factions, build order, open questions) is `world-map.md` and the files it links.
+Proposed; refine with the user. The first area is `junction.md`. The whole world (map, regions, travel, factions, build
+order) is `world-map.md` and the files it links; its frame was settled on 2026-12-09, names come region by region.
 
 ## World, lore and tone
 Write the world bible in `docs/world/` as it grows. Starting proposal:

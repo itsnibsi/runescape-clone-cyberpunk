@@ -100,8 +100,8 @@ The Exchange, multiplayer, crews, Construction, Netrunning and other regions com
 
 ## Open questions for the user
 - Final game title (**Rustbloom**, **Ashgrid**, **Lowlight**, **Afterlight**; trademark and Steam name check needed).
-- Region names, faction names, and which region the megacities sit in.
-- Whether a dangerous PvP zone exists, and what's lost on death there.
+- Region, place and faction names: decided per region as each is built (the world's frame is settled:
+  `docs/world/world-plan.md`).
 - Currency name ("Scrip" is a placeholder).
 - Whether some skills should go above level 99.
 - Membership/free-to-play split: probably none (no MTX); confirm.
