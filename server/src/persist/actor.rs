@@ -815,7 +815,10 @@ mod tests {
             .fetch_one(store.inner.pool())
             .await
             .unwrap();
-        assert_eq!(count, 1, "the failed standalone audit entry must be retried");
+        assert_eq!(
+            count, 1,
+            "the failed standalone audit entry must be retried"
+        );
         p.shutdown().await;
     }
 
