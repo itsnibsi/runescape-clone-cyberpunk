@@ -6,8 +6,9 @@
 //!   every audit line is retained. Shutdown wakes blocked submissions so the final tick can finish before draining.
 //! * Ordering: before the actor handles *any* command it writes every pending save. A load queued after a save
 //!   therefore always sees it (logout then immediate login returns the fresh position).
-//! * A failing database is retried every `retry_interval`, logged at `error`, and never drops a save. A load that
-//!   would return a character with an unwritten save is refused instead of returning stale data.
+//! * A failing database is retried every `retry_interval` while the actor is running. Shutdown makes the configured
+//!   final attempts and logs any saves or audit entries still unwritten. A load that would return a character with
+//!   an unwritten save is refused instead of returning stale data.
 
 use super::snapshot::{CharacterSnapshot, SnapshotError};
 use super::{AccountRepo, AuditEntry, CharacterRepo, LoadedCharacter, StoreError};
@@ -45,7 +46,7 @@ pub struct PersistConfig {
     pub queue: usize,
     /// How long to wait before retrying after a failed write.
     pub retry_interval: Duration,
-    /// Attempts made to write remaining saves during shutdown before giving up (logged).
+    /// Attempts made to write remaining saves and audit entries during shutdown before giving up (logged).
     pub shutdown_attempts: u32,
     /// Maximum queued or in-flight character snapshots before the tick thread applies backpressure.
     pub max_pending_saves: usize,
@@ -220,8 +221,8 @@ impl Persistence {
         )
     }
 
-    /// Write everything still pending, answer queued commands, then stop. The caller must stop producers first;
-    /// the tick handle opens the drain and joins the tick thread before this method is called.
+    /// Drain pending writes, answer queued commands, then stop. The caller must stop producers first; the tick
+    /// handle opens the drain and joins the tick thread before this method is called. Exhausted retries are logged.
     pub async fn shutdown(self) {
         let _ = self.tx.send(Command::Shutdown).await;
         let _ = self.task.await;
