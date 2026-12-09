@@ -49,6 +49,8 @@ type ItemKey = {items}
 type NpcKey = {npcs}
 
 declare function on_npc(npc: NpcKey, option: string, run: (player: {{ name: string }}) -> ()): ()
+declare function on_npc_timer(npc: NpcKey, name: string, beats: {{ number }}, run: () -> ()): ()
+declare function relocate(): boolean
 declare function say(text: string): ()
 declare function options(first: string, ...: string): number
 declare function message(text: string): ()

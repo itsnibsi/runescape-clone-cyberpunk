@@ -52,8 +52,27 @@ end)
 - A dev server rereads changed scripts within a second, or on `::reload`. Open conversations end. A broken file leaves
   the old scripts running and says so in the Messages window. Content (`data/`) still needs a restart.
 
+## NPC timers
+A script can give a kind of NPC timers that run by themselves (ADR 0014):
+
+```lua
+on_npc_timer("npc.fishing_spot", "move", { 100, 300 }, function()
+    relocate()
+end)
+```
+
+| Call | Does |
+|---|---|
+| `on_npc_timer(npc, name, { shortest, longest }, run)` | Each NPC of that kind runs `run` every shortest-to-longest beats, drawn from the world's generator. An NPC may have several timers, each with its own name and pace |
+| `relocate()` | Moves this NPC to another of its places that nobody is on; returns whether it went. Only for something in the water so far |
+
+- The handler has no player: `say`, `options`, `exchange` and vars end that run, and so does `relocate` in a conversation.
+- The timer is set again before the handler runs, so a failed run costs only that run. Limits are per run.
+- Time left is the world's, not the script's: a reload keeps it, or shortens it to a new shorter interval; a timer taken out stops.
+- Nothing is saved. After a restart every timer starts afresh.
+
 ## Not yet
-`wait_ticks`, `walk_to`, handlers for objects, items and areas, timers, varbits, client-side scripts. Each arrives with
+`wait_ticks`, `walk_to`, handlers for objects, items and areas, world timers, varbits, client-side scripts. Each arrives with
 the first content that needs it.
 
 ## Intended

@@ -28,3 +28,7 @@ end
 function set_var(key, value)
     yield("set_var", key, value)
 end
+
+function relocate()
+    return yield("relocate")
+end

@@ -4,6 +4,8 @@ type ItemKey = "item.bin_lid" | "item.burnt_fish" | "item.canvas_pack" | "item.c
 type NpcKey = "npc.bank_clerk_odile" | "npc.canal_fisher" | "npc.clinic_medic" | "npc.deep_water" | "npc.dockhand_mara" | "npc.eel_run" | "npc.fishing_spot" | "npc.hauler" | "npc.shopkeeper_bel" | "npc.signal_watcher" | "npc.stationmaster_ostrik"
 
 declare function on_npc(npc: NpcKey, option: string, run: (player: { name: string }) -> ()): ()
+declare function on_npc_timer(npc: NpcKey, name: string, beats: { number }, run: () -> ()): ()
+declare function relocate(): boolean
 declare function say(text: string): ()
 declare function options(first: string, ...: string): number
 declare function message(text: string): ()

@@ -6,6 +6,7 @@ use crate::constants::MAP_SQUARE_TILES;
 use crate::content::{ContentError, Defs, ObjectShape};
 use crate::coords::TileCoord;
 use crate::pathfinding::find_path;
+use crate::reach::{Footprint, in_reach};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -165,19 +166,8 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
                 continue;
             };
             if def.in_water {
-                let tile = collision.get(TileCoord::new(npc.x, npc.y, 0));
-                if !tile.contains(CollisionFlags::WATER) {
-                    errors.push(error(
-                        label,
-                        Some(&npc.key),
-                        "stands in water, and this is not",
-                    ));
-                } else if npc.wander > 0 || !npc.route.is_empty() {
-                    errors.push(error(
-                        label,
-                        Some(&npc.key),
-                        "something in the water stays put",
-                    ));
+                if let Some(problem) = water_problem(&collision, npc, def.size) {
+                    errors.push(error(label, Some(&npc.key), problem));
                 }
             } else if blocked(&collision, npc.x, npc.y) {
                 errors.push(error(label, Some(&npc.key), "stands on a blocked tile"));
@@ -212,6 +202,41 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
         }),
         _ => Err(errors),
     }
+}
+
+/// Why something in the water cannot be where this spawn says, if it cannot. Its route stops are the other places it
+/// may be moved to; each must be water that can be reached from the bank.
+fn water_problem(collision: &CollisionMap, npc: &NpcSpawn, size: u8) -> Option<String> {
+    if npc.wander > 0 {
+        return Some("something in the water does not wander".into());
+    }
+    for &(x, y) in std::iter::once(&(npc.x, npc.y)).chain(&npc.route) {
+        if !collision
+            .get(TileCoord::new(x, y, 0))
+            .contains(CollisionFlags::WATER)
+        {
+            return Some(format!("stands in water, and {x}, {y} is not"));
+        }
+        let footprint = Footprint {
+            x,
+            y,
+            width: size.into(),
+            length: size.into(),
+            plane: 0,
+        };
+        let reach = i32::from(size);
+        let banked = (x - 1..=x + reach).any(|bx| {
+            (y - 1..=y + reach).any(|by| {
+                let from = TileCoord::new(bx, by, 0);
+                !collision.get(from).contains(CollisionFlags::BLOCKED)
+                    && in_reach(collision, from, &footprint, false)
+            })
+        });
+        if !banked {
+            return Some(format!("no bank to reach {x}, {y} from"));
+        }
+    }
+    None
 }
 
 /// Why this spawn's wandering or route cannot be walked, if it cannot.
@@ -589,6 +614,30 @@ y = 20
             "{:?}",
             load(&[("0_0.toml", &text)]).err()
         );
+    }
+
+    #[test]
+    fn every_place_of_something_in_the_water_is_water_with_a_bank() {
+        let spawn = "[[npc]]\nkey = \"npc.ripple\"\nx = 12\ny = 22\n";
+        // A block of water with a middle, west of the spawn's column.
+        let flooded = |extra: &str| {
+            let mut text = yard(&format!("{spawn}{extra}"));
+            for (row, from, to) in [(21, 12, 16), (22, 12, 16), (23, 12, 16)] {
+                // The rows are listed from the north.
+                let start = text.find("rows = [").unwrap() + "rows = [".len();
+                let at = start + (63 - row) * (64 + 4) + 1;
+                text.replace_range(at + from..at + to, &"w".repeat(to - from));
+            }
+            text
+        };
+        let good = flooded("route = [[13, 23]]\n");
+        assert!(load(&[("0_0.toml", &good)]).is_ok(), "{}", errors(&good));
+        let dry = errors(&flooded("route = [[17, 22]]\n"));
+        assert!(dry.contains("17, 22 is not"), "{dry}");
+        let cut_off = errors(&flooded("route = [[13, 22]]\n"));
+        assert!(cut_off.contains("no bank to reach 13, 22"), "{cut_off}");
+        let wanders = errors(&flooded("wander = 2\n"));
+        assert!(wanders.contains("does not wander"), "{wanders}");
     }
 
     #[test]

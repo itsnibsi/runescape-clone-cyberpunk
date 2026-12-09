@@ -136,6 +136,7 @@ impl Keys {
                     default: var.default,
                 }
             }
+            "relocate" => Request::Relocate,
             other => return Err(format!("unknown request {other:?}")),
         })
     }

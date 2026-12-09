@@ -19,6 +19,8 @@ pub enum Movement {
     Wander(u8),
     /// To each stop in turn, round and round.
     Route(Vec<TileCoord>),
+    /// Never walks; a script may move it between home and these.
+    Places(Vec<TileCoord>),
 }
 
 /// What can be gathered from a thing; items are content ids.
@@ -179,9 +181,12 @@ impl Scene {
             .iter()
             .filter_map(|spawn| {
                 let def = content.defs.npcs.get(&spawn.key)?;
-                let movement = if !spawn.route.is_empty() {
-                    let stops = spawn.route.iter();
-                    Movement::Route(stops.map(|&(x, y)| TileCoord::new(x, y, 0)).collect())
+                let stops = spawn.route.iter();
+                let stops = stops.map(|&(x, y)| TileCoord::new(x, y, 0)).collect();
+                let movement = if def.in_water && !spawn.route.is_empty() {
+                    Movement::Places(stops)
+                } else if !spawn.route.is_empty() {
+                    Movement::Route(stops)
                 } else if spawn.wander > 0 {
                     Movement::Wander(spawn.wander)
                 } else {
@@ -392,6 +397,19 @@ mod tests {
             ]
         );
         assert_eq!(water.len(), 6, "two of each kind");
+        for npc in &scene.npcs {
+            if spots.contains(&npc.name.as_str()) {
+                let places = match &npc.life.movement {
+                    Movement::Places(places) => places.len(),
+                    _ => 0,
+                };
+                assert_eq!(
+                    places, 2,
+                    "{} at {:?} has somewhere to go",
+                    npc.name, npc.pos
+                );
+            }
+        }
         let mara = scene.npcs.iter().find(|n| n.name == "Mara").unwrap();
         assert_eq!(mara.pos, TileCoord::new(30, 34, 0));
         assert_eq!(mara.options, ["Talk to"]);

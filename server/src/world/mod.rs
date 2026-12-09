@@ -38,6 +38,9 @@ mod shop_tests;
 mod skills;
 #[cfg(test)]
 mod skills_tests;
+mod timers;
+#[cfg(test)]
+mod timers_tests;
 #[cfg(test)]
 mod timing_tests;
 mod vars;
@@ -158,6 +161,10 @@ pub struct World {
     reload_wanted: bool,
     /// Told to everyone on the next tick.
     notices: Vec<String>,
+    /// Ticks left on each NPC timer, by entity id and timer name.
+    timers: BTreeMap<(u32, String), u64>,
+    /// NPCs that jumped somewhere else this tick, and so must not be seen to walk there.
+    jumped: BTreeSet<u32>,
 }
 
 impl World {
@@ -218,6 +225,8 @@ impl World {
             next_line: 0,
             reload_wanted: false,
             notices: Vec::new(),
+            timers: BTreeMap::new(),
+            jumped: BTreeSet::new(),
         };
         for index in 0..world.spawns.len() {
             world.lay_spawn(index);
@@ -239,6 +248,8 @@ impl World {
         // Before anything can open a new conversation, or its window would be closed again.
         self.close_talks(&mut out);
         self.send_notices(&mut out);
+        // Before work, so that nobody gets a turn at something that has just gone.
+        self.stage_timers(&mut out);
         // Before new actions, so that work started this tick waits its whole turn.
         self.stage_work(&mut out);
         self.stage_actions(&mut out);
@@ -536,9 +547,10 @@ impl World {
             let mut left = Vec::new();
             let mut entered = Vec::new();
             for known in player.known.clone() {
-                let gone = entities.get(&known).is_none_or(|(pos, _)| {
-                    visibility_change(true, player.pos, *pos) == Change::Leave
-                });
+                let gone = self.jumped.contains(&known)
+                    || entities.get(&known).is_none_or(|(pos, _)| {
+                        visibility_change(true, player.pos, *pos) == Change::Leave
+                    });
                 if gone {
                     player.known.remove(&known);
                     left.push(known);
@@ -546,8 +558,10 @@ impl World {
             }
             let seen_before: BTreeSet<u32> = player.known.clone();
             for (&other, (pos, kind)) in &entities {
+                // Something that jumped is gone for a tick before it appears again.
                 if other != id.0
                     && !player.known.contains(&other)
+                    && !left.contains(&other)
                     && visibility_change(false, player.pos, *pos) == Change::Enter
                 {
                     player.known.insert(other);
@@ -629,6 +643,7 @@ impl World {
             player.looks_sent.clone_from(&looks[&id.0].0);
             player.work_sent = working[&id.0].0;
         }
+        self.jumped.clear();
     }
 
     /// Stage 7 (persistence flush scheduling): queue the periodic save of each player whose turn it is. A player's
@@ -745,6 +760,15 @@ impl World {
         }
         h.u64(self.next_player as u64);
         h.u64(self.rng.0);
+        h.u64(self.timers.len() as u64);
+        for ((npc, name), &left) in &self.timers {
+            h.u64(u64::from(*npc));
+            h.u64(name.len() as u64);
+            for b in name.bytes() {
+                h.u64(u64::from(b));
+            }
+            h.u64(left);
+        }
         for n in self.npcs.values() {
             h.tile(n.pos);
             for v in [n.busy, n.pause, n.stop as u64, n.linger, n.line as u64] {

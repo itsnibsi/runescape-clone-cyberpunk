@@ -95,6 +95,8 @@ pub enum Request {
         value: i32,
         default: i32,
     },
+    /// Move the NPC whose timer this is to another of its places.
+    Relocate,
 }
 
 /// What a script is resumed with.
@@ -166,12 +168,29 @@ impl Keys {
 
 type Handlers = BTreeMap<(u32, String), Function>;
 
+/// The longest a timer may wait, in beats: about a day and a half.
+const MAX_BEATS: i64 = 200_000;
+
+struct Timer {
+    /// Shortest and longest wait, in beats.
+    beats: (u32, u32),
+    run: Function,
+}
+
+/// What the files registered while loading.
+#[derive(Default)]
+struct Registry {
+    options: Handlers,
+    /// By NPC content id and timer name.
+    timers: BTreeMap<(u32, String), Timer>,
+}
+
 /// The loaded scripts and the VM they live in.
 pub struct ScriptHost {
     lua: Lua,
     used: Arc<AtomicU64>,
     keys: Keys,
-    handlers: Handlers,
+    registry: Registry,
 }
 
 impl ScriptHost {
@@ -179,7 +198,7 @@ impl ScriptHost {
     pub fn load(sources: &[ScriptSource], content: &Content) -> Result<ScriptHost, Vec<String>> {
         let used = Arc::new(AtomicU64::new(0));
         // `Some` only while loading, which is the only time handlers can be registered.
-        let registry = Arc::new(Mutex::new(Some(Handlers::new())));
+        let registry = Arc::new(Mutex::new(Some(Registry::default())));
         let lua = sandbox(content, &used, &registry).map_err(|e| vec![e.to_string()])?;
         let mut errors = Vec::new();
         for source in sources {
@@ -192,7 +211,7 @@ impl ScriptHost {
                 errors.push(format!("{}: {e}", source.name));
             }
         }
-        let handlers = registry.lock().ok().and_then(|mut r| r.take());
+        let registry = registry.lock().ok().and_then(|mut r| r.take());
         if !errors.is_empty() {
             return Err(errors);
         }
@@ -200,17 +219,19 @@ impl ScriptHost {
             lua,
             used,
             keys: Keys::new(content),
-            handlers: handlers.unwrap_or_default(),
+            registry: registry.unwrap_or_default(),
         })
     }
 
     pub fn handles(&self, npc: u32, option: &str) -> bool {
-        self.handlers.contains_key(&(npc, option.to_string()))
+        self.registry
+            .options
+            .contains_key(&(npc, option.to_string()))
     }
 
     /// A run of the handler for an NPC's option, not yet started.
     pub fn start(&self, npc: u32, option: &str, player: &str) -> Option<Script> {
-        let handler = self.handlers.get(&(npc, option.to_string()))?;
+        let handler = self.registry.options.get(&(npc, option.to_string()))?;
         let build = || -> mlua::Result<Script> {
             let table = self.lua.create_table()?;
             table.set("name", player)?;
@@ -223,6 +244,33 @@ impl ScriptHost {
         build()
             .inspect_err(|e| tracing::error!(error = %e, "cannot start a script"))
             .ok()
+    }
+
+    /// The timers of a kind of NPC, in name order, with their shortest and longest wait in beats.
+    pub fn timers(&self, npc: u32) -> impl Iterator<Item = (&str, (u32, u32))> {
+        let from = (npc, String::new());
+        let of_it = self.registry.timers.range(from..);
+        let of_it = of_it.take_while(move |((id, _), _)| *id == npc);
+        of_it.map(|((_, name), timer)| (name.as_str(), timer.beats))
+    }
+
+    pub fn interval(&self, npc: u32, name: &str) -> Option<(u32, u32)> {
+        let timer = self.registry.timers.get(&(npc, name.to_string()))?;
+        Some(timer.beats)
+    }
+
+    /// A run of a timer's handler, not yet started.
+    pub fn start_timer(&self, npc: u32, name: &str) -> Option<Script> {
+        let timer = self.registry.timers.get(&(npc, name.to_string()))?;
+        let thread = self.lua.create_thread(timer.run.clone());
+        let thread = thread
+            .inspect_err(|e| tracing::error!(error = %e, "cannot start a script"))
+            .ok()?;
+        Some(Script {
+            thread,
+            player: None,
+            boolean: false,
+        })
     }
 
     /// Run until the script next asks for something, ends or fails.
@@ -269,7 +317,7 @@ impl ScriptHost {
 fn sandbox(
     content: &Content,
     used: &Arc<AtomicU64>,
-    registry: &Arc<Mutex<Option<Handlers>>>,
+    registry: &Arc<Mutex<Option<Registry>>>,
 ) -> mlua::Result<Lua> {
     let lua = Lua::new();
     lua.load(include_str!("prelude.luau"))
@@ -290,6 +338,42 @@ fn sandbox(
         .iter()
         .filter_map(|(key, def)| Some((key.clone(), (content.ids.id(key)?, def.options.clone()))))
         .collect();
+    let ids: BTreeMap<String, u32> = npcs.iter().map(|(k, v)| (k.clone(), v.0)).collect();
+    let timers = registry.clone();
+    let on_npc_timer = lua.create_function(
+        move |_, (key, name, beats, run): (String, String, Vec<f64>, Function)| {
+            let fail = |why: String| Err(mlua::Error::runtime(why));
+            let Some(&id) = ids.get(&key) else {
+                return fail(format!("there is no {key}"));
+            };
+            if name.is_empty() {
+                return fail("a timer needs a name".into());
+            }
+            let whole = |n: f64| n.fract() == 0.0 && n >= 1.0 && n <= MAX_BEATS as f64;
+            let &[low, high] = beats.as_slice() else {
+                return fail("a timer takes { shortest, longest } in beats".into());
+            };
+            if !whole(low) || !whole(high) || low > high {
+                return fail(format!("{low} to {high} beats is not a wait"));
+            }
+            let Ok(mut registry) = timers.lock() else {
+                return fail("registry poisoned".into());
+            };
+            let Some(registry) = registry.as_mut() else {
+                return fail("on_npc_timer only works while loading".into());
+            };
+            let timer = Timer {
+                beats: (low as u32, high as u32),
+                run,
+            };
+            if registry.timers.insert((id, name.clone()), timer).is_some() {
+                return fail(format!("{key} already has a timer {name:?}"));
+            }
+            Ok(())
+        },
+    )?;
+    globals.set("on_npc_timer", on_npc_timer)?;
+
     let registry = registry.clone();
     let on_npc =
         lua.create_function(move |_, (key, option, run): (String, String, Function)| {
@@ -303,10 +387,14 @@ fn sandbox(
             let Ok(mut registry) = registry.lock() else {
                 return fail("registry poisoned".into());
             };
-            let Some(handlers) = registry.as_mut() else {
+            let Some(registry) = registry.as_mut() else {
                 return fail("on_npc only works while loading".into());
             };
-            if handlers.insert((*id, option.clone()), run).is_some() {
+            if registry
+                .options
+                .insert((*id, option.clone()), run)
+                .is_some()
+            {
                 return fail(format!("{key} {option:?} already has a handler"));
             }
             Ok(())

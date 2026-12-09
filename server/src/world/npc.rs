@@ -40,7 +40,7 @@ impl Rng {
     }
 
     /// A number in `low..=high`.
-    fn between(&mut self, low: u64, high: u64) -> u64 {
+    pub(super) fn between(&mut self, low: u64, high: u64) -> u64 {
         low + self.next() % (high - low + 1)
     }
 
@@ -108,7 +108,7 @@ impl Npc {
     /// Choose the next walk.
     fn set_off(&mut self, collision: &CollisionMap, rng: &mut Rng) {
         match &self.scene.life.movement {
-            Movement::Still => {}
+            Movement::Still | Movement::Places(_) => {}
             Movement::Wander(radius) => {
                 let home = self.scene.pos;
                 let target = TileCoord::new(

@@ -344,3 +344,24 @@ fn a_misspelled_key_anywhere_in_a_file_stops_it_loading() {
     let prose = "local a = \"It's one item. Or var. npc.\" local b = 'item.' local c = 'items.x'";
     assert!(ScriptHost::load(&[source("p.luau", prose)], &content()).is_ok());
 }
+
+#[test]
+fn a_timer_needs_a_real_npc_a_name_a_sensible_range_and_no_twin() {
+    let load = |code: &str| ScriptHost::load(&[source("t.luau", code)], &content());
+    let timer = |npc: &str, name: &str, range: &str| {
+        format!("on_npc_timer(\"{npc}\", \"{name}\", {range}, function() end)")
+    };
+    assert!(load(&timer("npc.mara", "pace", "{ 1, 5 }")).is_ok());
+    for bad in [
+        timer("npc.nobody", "pace", "{ 1, 5 }"),
+        timer("npc.mara", "", "{ 1, 5 }"),
+        timer("npc.mara", "pace", "{ 0, 5 }"),
+        timer("npc.mara", "pace", "{ 5, 1 }"),
+        timer("npc.mara", "pace", "{ 1 }"),
+        timer("npc.mara", "pace", "{ 1.5, 2 }"),
+        timer("npc.mara", "pace", "{ 1, 1000000 }"),
+        timer("npc.mara", "pace", "{ 1, 5 }") + "\n" + &timer("npc.mara", "pace", "{ 1, 5 }"),
+    ] {
+        assert!(load(&bad).is_err(), "{bad}");
+    }
+}

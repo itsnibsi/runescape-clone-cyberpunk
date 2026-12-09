@@ -12,7 +12,7 @@ use shared::protocol::{ClientMessage, ServerMessage};
 
 /// Requests a script may make before it must wait for the player. Each resume has a fresh budget, so without this a
 /// script could keep the tick for ever by asking.
-const MAX_REQUESTS: usize = 100;
+pub(super) const MAX_REQUESTS: usize = 100;
 
 /// What the player has been shown and must answer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -51,6 +51,7 @@ impl World {
             self.end_talk(id);
         }
         self.scripts = Some(scripts);
+        self.arm_timers();
     }
 
     /// Whether `::reload` was used since the last call.
@@ -241,6 +242,10 @@ impl World {
                 } => {
                     self.set_var(id, var, value, default);
                     Answer::Go
+                }
+                Request::Relocate => {
+                    failure = Some("relocate only works in an NPC timer".into());
+                    break;
                 }
             };
         }

@@ -8,6 +8,8 @@ use super::with_article;
 
 pub(super) const TURN_BEATS: u64 = 4;
 pub(super) const START: &str = "You start fishing.";
+/// Said to whoever was fishing a spot that has gone elsewhere.
+pub(in crate::world) const MOVED: &str = "The fish have moved on.";
 
 impl World {
     /// One try at the water. Returns whether to carry on.

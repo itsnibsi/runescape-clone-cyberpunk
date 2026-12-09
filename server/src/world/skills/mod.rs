@@ -2,7 +2,7 @@
 
 mod cooking;
 mod fabrication;
-mod fishing;
+pub(super) mod fishing;
 mod make;
 mod salvaging;
 mod work;
