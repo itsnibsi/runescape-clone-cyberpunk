@@ -47,6 +47,8 @@ pub struct PersistConfig {
     pub retry_interval: Duration,
     /// Attempts made to write remaining saves during shutdown before giving up (logged).
     pub shutdown_attempts: u32,
+    /// Maximum queued or in-flight character snapshots before the tick thread applies backpressure.
+    pub max_pending_saves: usize,
     /// Maximum queued or in-flight audit entries before the tick thread applies backpressure.
     pub max_pending_audit_entries: usize,
 }
@@ -57,6 +59,7 @@ impl Default for PersistConfig {
             queue: 256,
             retry_interval: Duration::from_millis(500),
             shutdown_attempts: 5,
+            max_pending_saves: 4_096,
             max_pending_audit_entries: 16_384,
         }
     }
@@ -78,7 +81,8 @@ enum Command {
 struct Queued {
     saves: BTreeMap<i64, (CharacterSnapshot, Vec<AuditEntry>)>,
     log: Vec<AuditEntry>,
-    /// Includes audit lines currently being written by the actor.
+    /// Includes saves and audit lines currently being written by the actor.
+    save_entries: usize,
     audit_entries: usize,
     /// Once draining starts, submissions may finish without waiting for capacity.
     draining: bool,
@@ -88,6 +92,7 @@ struct Queued {
 struct Pending {
     queued: Mutex<Queued>,
     capacity_changed: Condvar,
+    max_saves: usize,
     max_audit_entries: usize,
 }
 
@@ -98,10 +103,11 @@ impl Queued {
 }
 
 impl Pending {
-    fn new(max_audit_entries: usize) -> Self {
+    fn new(max_saves: usize, max_audit_entries: usize) -> Self {
         Self {
             queued: Mutex::new(Queued::default()),
             capacity_changed: Condvar::new(),
+            max_saves: max_saves.max(1),
             max_audit_entries: max_audit_entries.max(1),
         }
     }
@@ -110,26 +116,44 @@ impl Pending {
         self.queued.lock().unwrap_or_else(|p| p.into_inner())
     }
 
-    /// Reserve audit capacity before taking ownership of the records. A single tick's indivisible batch may exceed
-    /// the configured budget when the queue is otherwise empty; subsequent batches wait for a committed write.
-    fn reserve(&self, count: usize) -> Option<std::sync::MutexGuard<'_, Queued>> {
+    /// Reserve capacity before taking ownership of a save or audit batch. An indivisible audit batch may exceed
+    /// the configured budget when it is the only outstanding batch; later submissions wait for a committed write.
+    /// Repeated saves for a character already in the map coalesce without consuming another save slot.
+    fn reserve(
+        &self,
+        character_id: Option<i64>,
+        audit_count: usize,
+    ) -> Option<std::sync::MutexGuard<'_, Queued>> {
         let mut queued = self.lock();
-        while !queued.closed
-            && !queued.draining
-            && count > 0
-            && queued.audit_entries > 0
-            && queued.audit_entries.saturating_add(count) > self.max_audit_entries
-        {
+        loop {
+            if queued.closed {
+                return None;
+            }
+            let needs_save_slot = character_id
+                .is_some_and(|id| !queued.saves.contains_key(&id));
+            let saves_full = needs_save_slot && queued.save_entries >= self.max_saves;
+            let audit_full = audit_count > 0
+                && queued.audit_entries > 0
+                && queued.audit_entries.saturating_add(audit_count) > self.max_audit_entries;
+            if queued.draining || (!saves_full && !audit_full) {
+                if needs_save_slot {
+                    queued.save_entries = queued.save_entries.saturating_add(1);
+                }
+                queued.audit_entries = queued.audit_entries.saturating_add(audit_count);
+                return Some(queued);
+            }
             queued = self
                 .capacity_changed
                 .wait(queued)
                 .unwrap_or_else(|p| p.into_inner());
         }
-        if queued.closed {
-            return None;
-        }
-        queued.audit_entries = queued.audit_entries.saturating_add(count);
-        Some(queued)
+    }
+
+    fn release_save(&self) {
+        let mut queued = self.lock();
+        debug_assert!(queued.save_entries > 0);
+        queued.save_entries = queued.save_entries.saturating_sub(1);
+        self.capacity_changed.notify_all();
     }
 
     fn release_audit(&self, count: usize) {
@@ -184,7 +208,10 @@ impl Persistence {
         S: AccountRepo + CharacterRepo + Send + Sync + 'static,
     {
         let (tx, rx) = mpsc::channel(cfg.queue.max(1));
-        let pending = Arc::new(Pending::new(cfg.max_pending_audit_entries));
+        let pending = Arc::new(Pending::new(
+            cfg.max_pending_saves,
+            cfg.max_pending_audit_entries,
+        ));
         let task = tokio::spawn(run(store, pending.clone(), rx, cfg));
         (
             PersistHandle {
@@ -223,7 +250,10 @@ impl PersistHandle {
     /// calling tick thread waits if the bounded audit backlog is full; shutdown releases that wait to drain the queue.
     pub fn try_save(&self, req: SaveRequest) {
         let character_id = req.character_id;
-        let Some(mut queued) = self.pending.reserve(req.audit.len()) else {
+        let Some(mut queued) = self
+            .pending
+            .reserve(Some(character_id), req.audit.len())
+        else {
             warn!(
                 character_id,
                 "save queued after the persistence actor stopped"
@@ -244,7 +274,7 @@ impl PersistHandle {
     /// configured audit backlog is full; entries are never dropped to make room.
     pub fn try_record(&self, audit: Vec<AuditEntry>) {
         if !audit.is_empty() {
-            let Some(mut queued) = self.pending.reserve(audit.len()) else {
+            let Some(mut queued) = self.pending.reserve(None, audit.len()) else {
                 warn!("item log queued after the persistence actor stopped");
                 return;
             };
@@ -329,6 +359,7 @@ impl<S: AccountRepo + CharacterRepo> Actor<S> {
                 return false;
             }
             self.pending.release_audit(audit.len());
+            self.pending.release_save();
         }
     }
 
@@ -424,7 +455,7 @@ async fn run<S>(
                     attempts += 1;
                     if attempts >= cfg.shutdown_attempts {
                         let queued = actor.pending.lock();
-                        let lost = queued.saves.len();
+                        let lost = queued.save_entries;
                         let lost_audit = queued.audit_entries;
                         error!(
                             lost,
