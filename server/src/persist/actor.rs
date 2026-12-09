@@ -1009,7 +1009,10 @@ mod tests {
             snapshot: at(88),
             audit: vec![audit_for(Some(id), 8)],
         });
-        assert!(h.flush().await.is_err(), "the initial database write should fail");
+        assert!(
+            h.flush().await.is_err(),
+            "the initial database write should fail"
+        );
 
         store.failing.store(false, Ordering::SeqCst);
         drop(h);
@@ -1017,15 +1020,22 @@ mod tests {
 
         let deadline = Instant::now() + Duration::from_secs(5);
         while stored_x(&store, id).await != 88 {
-            assert!(Instant::now() < deadline, "channel-close drain did not save the character");
+            assert!(
+                Instant::now() < deadline,
+                "channel-close drain did not save the character"
+            );
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
-        let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit WHERE character_id = ?")
-            .bind(id)
-            .fetch_one(store.inner.pool())
-            .await
-            .unwrap();
-        assert_eq!(count, 1, "the audit entry must survive a channel-close drain");
+        let (count,): (i64,) =
+            sqlx::query_as("SELECT COUNT(*) FROM item_audit WHERE character_id = ?")
+                .bind(id)
+                .fetch_one(store.inner.pool())
+                .await
+                .unwrap();
+        assert_eq!(
+            count, 1,
+            "the audit entry must survive a channel-close drain"
+        );
     }
 
     #[tokio::test]
