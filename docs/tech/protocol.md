@@ -14,7 +14,7 @@ connection. `decode` also rejects trailing bytes after a message.
 3. Client sends `Login { name }`; the server answers `LoginReply::Accepted { fingerprint }` (a client whose maps give another fingerprint leaves; then `Welcome` arrives through the tick) or
    `LoginReply::Rejected(reason)` and closes the connection. `Ping` is answered at any point of the handshake. A `WalkTo`
    or anything else before `Login`, and a `Login` or `Hello` after it, is a protocol error. Login must arrive within the
-   same 5 s window as the hello.
+   separate 5 s window, beginning after the accepted hello reply.
 Nothing else is accepted before an accepted hello: a non-`Hello` first message gets `Disconnect { ProtocolError }` and
 the socket is closed. A valid `Hello` must arrive within 5 s of connecting. After the handshake a second `Hello`, an
 undecodable frame or an oversize length prefix is a protocol error: `Disconnect { ProtocolError }` (best effort), then
