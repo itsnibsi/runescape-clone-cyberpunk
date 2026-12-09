@@ -290,13 +290,14 @@ async fn two_simultaneous_logins_have_exactly_one_winner() {
             barrier.wait()
         );
 
+        let first_won = matches!(&a, LoginReply::Accepted { .. });
         assert!(
-            matches!(a, LoginReply::Accepted { .. }) ^ matches!(b, LoginReply::Accepted { .. }),
+            first_won ^ matches!(&b, LoginReply::Accepted { .. }),
             "round {round}: {a:?} / {b:?}"
         );
-        if matches!(a, LoginReply::Accepted { .. }) {
+        if first_won {
             assert!(
-                matches!(b, LoginReply::Rejected(LoginRejection::AlreadyLoggedIn)),
+                matches!(&b, LoginReply::Rejected(LoginRejection::AlreadyLoggedIn)),
                 "round {round}: loser returned {b:?}"
             );
             assert!(
@@ -305,7 +306,7 @@ async fn two_simultaneous_logins_have_exactly_one_winner() {
             );
         } else {
             assert!(
-                matches!(a, LoginReply::Rejected(LoginRejection::AlreadyLoggedIn)),
+                matches!(&a, LoginReply::Rejected(LoginRejection::AlreadyLoggedIn)),
                 "round {round}: loser returned {a:?}"
             );
             assert!(
