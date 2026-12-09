@@ -14,8 +14,6 @@ pub const fn step_ticks(run: bool) -> u64 {
 }
 /// One tile is 1.0 Godot unit (1 m); a ~1.8 m humanoid occupies one tile footprint.
 pub const TILE_SIZE: f32 = 1.0;
-/// Height planes per region.
-pub const PLANES: u8 = 4;
 /// Tiles per chunk edge.
 pub const CHUNK_TILES: u32 = 8;
 /// Tiles per map square edge.
@@ -61,8 +59,7 @@ mod tests {
     }
 
     #[test]
-    fn four_planes_and_28_slots() {
-        assert_eq!(PLANES, 4);
+    fn twenty_eight_slots() {
         assert_eq!(INVENTORY_SLOTS, 28);
     }
 }

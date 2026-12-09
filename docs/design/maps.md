@@ -1,7 +1,7 @@
 # Maps
 
-Areas are Godot scenes in `client/areas/`, and they are only for editing. The exporter turns them into
-`content/maps/<sx>_<sy>.toml`, one file per 64x64 map square. **The server and the game client both read those files**;
+Areas are Godot scenes in `client/areas/` (and its folders), and they are only for editing. The exporter turns them into
+`content/maps/<sx>_<sy>.toml`, one file per 64x64 map square and level (see Levels). **The server and the game client both read those files**;
 neither reads the scenes.
 
 `client/areas/outskirts.tscn` is the land around the junction (10 more squares), scattered with scenery from a one-off
@@ -85,8 +85,22 @@ grid still decides where you can walk.
 At login the server sends a fingerprint of its maps and object and NPC definitions; a client with another one refuses to join.
 The client draws the map square the player is in and its eight neighbours.
 
+## Levels
+A tile has a level (`plane` in code): 0 is the ground, upper floors count up, below ground counts down, with no cap. Each
+level of a map square is its own file: `<sx>_<sy>.toml` for the ground, `<sx>_<sy>.L<level>.toml` for any other (with
+`level` in its `square` line). Collision, paths, reach and sight never cross levels; stairs, ladders and the like move a
+player from one to another (`docs/design/scripting.md`).
+
+- An area **below ground** (a cellar, a tunnel, a dungeon spanning several squares) is its own area scene with `plane`
+  set on its root. Its x and y are those of the ground above it, so a cellar sits under its house.
+- An **upper floor** goes inside the area it belongs to, under a `map_level.gd` node raised by whole storeys of 3 m.
+- The player spawn is always on the ground level.
+- In the game, the client draws the player's level at its storey height and, above ground, the levels under it too, so
+  an upper floor looks out over the street; below ground it draws only the player's level, with no sky or horizon and a
+  close, dark haze (`world_view.gd` `_set_plane`). Only things on the player's own level can be clicked.
+
 ## Not yet
-Height, upper planes, roofs, doors, instances, downloading maps from a server, draw batching, piece thumbnails.
+Height of the ground itself, roofs that hide when you go in, doors, instances, downloading maps from a server, draw batching, piece thumbnails.
 
 ## Intended
 From the project brief: what the game is meant to be. The rest of this file describes what exists.

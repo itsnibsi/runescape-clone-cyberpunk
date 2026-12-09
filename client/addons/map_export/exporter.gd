@@ -1,4 +1,5 @@
-## Turns area scenes into one `content/maps/<sx>_<sy>.toml` per map square. It only records what is placed; the Rust
+## Turns area scenes into one `content/maps/<sx>_<sy>.toml` per map square and level (`<sx>_<sy>.L<level>.toml` off the
+## ground). It only records what is placed; the Rust
 ## side (`shared::map`) works out collision and checks the content keys.
 
 const MapArea := preload("res://addons/map_export/nodes/map_area.gd")
@@ -8,24 +9,39 @@ const MapNpcSpawn := preload("res://addons/map_export/nodes/map_npc_spawn.gd")
 const MapPlayerSpawn := preload("res://addons/map_export/nodes/map_player_spawn.gd")
 const MapWaypoint := preload("res://addons/map_export/nodes/map_waypoint.gd")
 const MapItemSpawn := preload("res://addons/map_export/nodes/map_item_spawn.gd")
+const MapLevel := preload("res://addons/map_export/nodes/map_level.gd")
 
 const AREAS_DIR := "res://areas"
 const Surfaces := preload("res://scripts/surfaces.gd")
 const EPSILON := 0.001
 const SQUARE := 64
 
-## Export every `*.tscn` directly under `res://areas`. With `check`, nothing is written and a missing, differing or
+## Every `*.tscn` under `res://areas` and its folders (one folder per region), sorted.
+static func area_files(dir := AREAS_DIR) -> PackedStringArray:
+	var found := PackedStringArray()
+	for file in DirAccess.get_files_at(dir):
+		if file.ends_with(".tscn"):
+			found.append(dir.path_join(file))
+	for sub in DirAccess.get_directories_at(dir):
+		found.append_array(area_files(dir.path_join(sub)))
+	found.sort()
+	return found
+
+## Export every area scene under `res://areas`. With `check`, nothing is written and a missing, differing or
 ## left-over file is an error. Returns the errors.
 static func export_all(check: bool) -> PackedStringArray:
 	var errors := PackedStringArray()
 	var out_dir := ProjectSettings.globalize_path("res://").path_join("../content/maps").simplify_path()
-	var files := Array(DirAccess.get_files_at(AREAS_DIR)).filter(func(f: String) -> bool: return f.ends_with(".tscn"))
-	files.sort()
+	var files := area_files()
 	if files.is_empty():
 		errors.append("no area scenes in %s" % AREAS_DIR)
 	var roots: Array = []
-	for file: String in files:
-		var path := AREAS_DIR.path_join(file)
+	var names := {}
+	for path: String in files:
+		var file := path.get_file()
+		if names.has(file):
+			errors.append("%s: another area has this name (%s)" % [path, names[file]])
+		names[file] = path
 		var scene := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE) as PackedScene
 		if scene == null:
 			errors.append("%s: cannot load" % path)
@@ -67,7 +83,8 @@ static func export_all(check: bool) -> PackedStringArray:
 
 ## Merge area roots into `{"files": {file name: text}, "errors": PackedStringArray}`.
 static func export_areas(roots: Array) -> Dictionary:
-	var found := {"errors": PackedStringArray(), "ground": {}, "objects": [], "npcs": [], "items": [], "spawn": null}
+	var found := {"errors": PackedStringArray(), "ground": {}, "objects": [], "npcs": [], "items": [], "spawn": null,
+		"plane": 0}
 	for root: Node in roots:
 		if root.get_script() != MapArea:
 			found.errors.append("%s: the root node must be a map area" % root.name)
@@ -77,11 +94,12 @@ static func export_areas(roots: Array) -> Dictionary:
 		# Later nodes paint over earlier ones within an area; two areas may not claim the same tile.
 		var others: Dictionary = found.ground
 		found.ground = {}
+		found.plane = root.plane
 		for child in root.get_children():
 			_visit(child, Transform3D.IDENTITY, found)
-		for tile: Vector2i in found.ground:
+		for tile: Vector3i in found.ground:
 			if others.has(tile):
-				found.errors.append("%s: ground overlaps another area at %s" % [root.area, tile])
+				found.errors.append("%s: ground overlaps another area at %s" % [root.area, Vector2i(tile.x, tile.y)])
 				break
 		others.merge(found.ground)
 		found.ground = others
@@ -91,9 +109,12 @@ static func export_areas(roots: Array) -> Dictionary:
 
 static func _visit(node: Node, parent: Transform3D, found: Dictionary) -> void:
 	var here := parent
+	var script: Variant = node.get_script()
+	if script == MapLevel:
+		_visit_level(node, parent, found)
+		return
 	if node is Node3D:
 		here = parent * (node as Node3D).transform
-	var script: Variant = node.get_script()
 	if script == MapGround:
 		_add_ground(node, here, found)
 	elif script == MapObject or script == MapNpcSpawn or script == MapPlayerSpawn or script == MapItemSpawn:
@@ -102,6 +123,19 @@ static func _visit(node: Node, parent: Transform3D, found: Dictionary) -> void:
 		found.errors.append("%s: a route stop belongs under an NPC" % node.name)
 	for child in node.get_children():
 		_visit(child, here, found)
+
+## A level inside an area: raised (or lowered) by whole storeys and otherwise untouched; what is under it is on its level.
+static func _visit_level(node: Node3D, parent: Transform3D, found: Dictionary) -> void:
+	var at := parent * node.transform
+	if not at.basis.is_equal_approx(Basis.IDENTITY) or absf(at.origin.x) > EPSILON or absf(at.origin.z) > EPSILON:
+		found.errors.append("%s: a level node may only be raised or lowered" % node.name)
+		return
+	var outer: int = found.plane
+	found.plane = node.plane
+	var flat := Transform3D(Basis.IDENTITY, Vector3.ZERO)
+	for child in node.get_children():
+		_visit(child, flat, found)
+	found.plane = outer
 
 static func _add_ground(node: Node, at: Transform3D, found: Dictionary) -> void:
 	if not at.basis.is_equal_approx(Basis.IDENTITY):
@@ -113,10 +147,10 @@ static func _add_ground(node: Node, at: Transform3D, found: Dictionary) -> void:
 	if not Surfaces.ALL.has(node.surface):
 		found.errors.append("%s: unknown surface '%s'" % [node.name, node.surface])
 		return
-	var corner := Vector2i(roundi(at.origin.x), roundi(-at.origin.z))
+	var corner := Vector3i(roundi(at.origin.x), roundi(-at.origin.z), found.plane)
 	for x in node.size.x:
 		for y in node.size.y:
-			found.ground[corner + Vector2i(x, y)] = Surfaces.ALL[node.surface].letter
+			found.ground[corner + Vector3i(x, y, 0)] = Surfaces.ALL[node.surface].letter
 
 static func _add_standing(node: Node, script: Variant, at: Transform3D, found: Dictionary) -> void:
 	if not at.basis.get_scale().is_equal_approx(Vector3.ONE):
@@ -131,6 +165,9 @@ static func _add_standing(node: Node, script: Variant, at: Transform3D, found: D
 		return
 	var tile := Vector2i(floori(at.origin.x), floori(-at.origin.z))
 	if script == MapPlayerSpawn:
+		if found.plane != 0:
+			found.errors.append("%s: the player spawn must be on the ground level" % node.name)
+			return
 		if found.spawn != null:
 			found.errors.append("%s: a second player spawn" % node.name)
 		found.spawn = tile
@@ -138,7 +175,7 @@ static func _add_standing(node: Node, script: Variant, at: Transform3D, found: D
 	if node.key.is_empty():
 		found.errors.append("%s: no content key" % node.name)
 		return
-	var entry := {"key": node.key, "tile": tile, "rot": posmod(roundi(turns), 4)}
+	var entry := {"key": node.key, "tile": tile, "rot": posmod(roundi(turns), 4), "plane": found.plane}
 	if script == MapObject:
 		found.objects.append(entry)
 		return
@@ -167,37 +204,51 @@ static func _before(a: Dictionary, b: Dictionary) -> bool:
 static func _square_of(tile: Vector2i) -> Vector2i:
 	return Vector2i(floori(tile.x / float(SQUARE)), floori(tile.y / float(SQUARE)))
 
+## `(sx, sy, plane)` of an entry or a ground tile.
+static func _key_of(tile: Vector2i, plane: int) -> Vector3i:
+	var square := _square_of(tile)
+	return Vector3i(square.x, square.y, plane)
+
+## The map file of a square on a level; matches `shared::map::file_name_of`.
+static func file_name(square: Vector3i) -> String:
+	if square.z == 0:
+		return "%d_%d.toml" % [square.x, square.y]
+	return "%d_%d.L%d.toml" % [square.x, square.y, square.z]
+
 static func _write(found: Dictionary) -> Dictionary:
 	found.objects.sort_custom(_before)
 	found.npcs.sort_custom(_before)
 	found.items.sort_custom(_before)
 	var squares := {}
-	for tile: Vector2i in found.ground:
-		squares[_square_of(tile)] = true
+	for tile: Vector3i in found.ground:
+		squares[_key_of(Vector2i(tile.x, tile.y), tile.z)] = true
 	for entry: Dictionary in found.objects + found.npcs + found.items:
-		squares[_square_of(entry.tile)] = true
+		squares[_key_of(entry.tile, entry.plane)] = true
 	if found.spawn != null:
-		squares[_square_of(found.spawn)] = true
+		squares[_key_of(found.spawn, 0)] = true
 
 	var files := {}
-	for square: Vector2i in squares:
+	for square: Vector3i in squares:
+		var header := "square = { x = %d, y = %d }" % [square.x, square.y]
+		if square.z != 0:
+			header = "square = { x = %d, y = %d, level = %d }" % [square.x, square.y, square.z]
 		var lines := PackedStringArray([
 			"# Generated from the area scenes. Do not edit.",
 			"version = 2",
-			"square = { x = %d, y = %d }" % [square.x, square.y]])
-		if found.spawn != null and _square_of(found.spawn) == square:
+			header])
+		if found.spawn != null and _key_of(found.spawn, 0) == square:
 			lines.append("spawn = { x = %d, y = %d }" % [found.spawn.x, found.spawn.y])
 		lines.append_array(["", "[ground]", "rows = ["])
-		var corner := square * SQUARE
+		var corner := Vector3i(square.x * SQUARE, square.y * SQUARE, square.z)
 		for y in range(SQUARE - 1, -1, -1):
 			var row := ""
 			for x in SQUARE:
-				row += found.ground.get(corner + Vector2i(x, y), ".")
+				row += found.ground.get(corner + Vector3i(x, y, 0), ".")
 			lines.append("  \"%s\"," % row)
 		lines.append("]")
 		for table: Array in [["object", found.objects], ["npc", found.npcs], ["item", found.items]]:
 			for entry: Dictionary in table[1]:
-				if _square_of(entry.tile) != square:
+				if _key_of(entry.tile, entry.plane) != square:
 					continue
 				lines.append_array(["", "[[%s]]" % table[0], "key = \"%s\"" % entry.key.c_escape(),
 					"x = %d" % entry.tile.x, "y = %d" % entry.tile.y])
@@ -210,5 +261,5 @@ static func _write(found: Dictionary) -> Dictionary:
 					lines.append("wander = %d" % entry.wander)
 				if not entry.route.is_empty():
 					lines.append("route = [%s]" % ", ".join(entry.route))
-		files["%d_%d.toml" % [square.x, square.y]] = "\n".join(lines) + "\n"
+		files[file_name(square)] = "\n".join(lines) + "\n"
 	return files

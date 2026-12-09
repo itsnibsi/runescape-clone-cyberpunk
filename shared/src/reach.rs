@@ -16,12 +16,12 @@ pub struct Footprint {
     pub y: i32,
     pub width: i32,
     pub length: i32,
-    pub plane: u8,
+    pub plane: i16,
 }
 
 impl Footprint {
     /// The tiles an object covers when anchored at `(x, y)` and turned `rot` quarter turns counter-clockwise.
-    pub fn of_object(def: &ObjectDef, x: i32, y: i32, rot: u8) -> Footprint {
+    pub fn of_object(def: &ObjectDef, x: i32, y: i32, rot: u8, plane: i16) -> Footprint {
         // Same turning as the collision derivation in `map`: offsets east and north of the anchor.
         let (w, l) = (i32::from(def.width), i32::from(def.length));
         let (x, y, width, length) = match rot % 4 {
@@ -30,13 +30,12 @@ impl Footprint {
             2 => (x - (w - 1), y - (l - 1), w, l),
             _ => (x, y - (w - 1), l, w),
         };
-        // Maps only have the ground plane so far.
         Footprint {
             x,
             y,
             width,
             length,
-            plane: 0,
+            plane,
         }
     }
 
@@ -156,7 +155,7 @@ mod tests {
     #[test]
     fn footprint_follows_the_rotation_about_the_anchor() {
         let car = object(2, 4);
-        let fp = |rot| Footprint::of_object(&car, 10, 10, rot);
+        let fp = |rot| Footprint::of_object(&car, 10, 10, rot, 0);
         let rect = |x, y, width, length| Footprint {
             x,
             y,

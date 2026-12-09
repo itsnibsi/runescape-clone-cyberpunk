@@ -42,7 +42,7 @@ impl BitOr for CollisionFlags {
 /// Sparse collision data: one 64x64 grid per (map square, plane), loaded on demand.
 #[derive(Default)]
 pub struct CollisionMap {
-    squares: HashMap<(i32, i32, u8), Box<[CollisionFlags]>>,
+    squares: HashMap<(i32, i32, i16), Box<[CollisionFlags]>>,
 }
 
 impl CollisionMap {
@@ -51,7 +51,7 @@ impl CollisionMap {
     }
 
     /// Make map square `(sx, sy)` on `plane` exist with empty flags (no-op if already loaded).
-    pub fn load_square(&mut self, sx: i32, sy: i32, plane: u8) {
+    pub fn load_square(&mut self, sx: i32, sy: i32, plane: i16) {
         self.squares
             .entry((sx, sy, plane))
             .or_insert_with(|| vec![CollisionFlags::EMPTY; SQUARE_AREA].into_boxed_slice());

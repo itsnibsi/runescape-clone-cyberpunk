@@ -215,13 +215,18 @@ impl World {
                 y,
                 option,
                 run,
-            } => (act(Target::Object((object, x, y)), option), run),
+            } => (
+                act(Target::Object((object, x, y, player.pos.plane)), option),
+                run,
+            ),
             ClientMessage::PickUp { ground, run } => (act(Target::Ground(ground), 0), run),
             ClientMessage::UseItem { slot, on, run } => {
                 player.inventory.get(usize::from(slot))?;
                 let target = match on {
                     UseTarget::Npc(entity) => Target::Npc(entity),
-                    UseTarget::Object { object, x, y } => Target::Object((object, x, y)),
+                    UseTarget::Object { object, x, y } => {
+                        Target::Object((object, x, y, player.pos.plane))
+                    }
                     UseTarget::Ground(id) => Target::Ground(id),
                     UseTarget::Slot(_) => return None,
                 };
@@ -768,7 +773,7 @@ mod tests {
             options: vec!["Salvage".into()],
         };
         let scene = Scene {
-            objects: [((3, 36, 32), heap)].into(),
+            objects: [((3, 36, 32, 0), heap)].into(),
             ..Scene::default()
         };
         let mut w = TestWorld::with_scene(WorldConfig::default(), map, scene);

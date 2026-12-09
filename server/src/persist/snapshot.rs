@@ -240,6 +240,19 @@ mod tests {
         );
     }
 
+    /// Levels became signed in protocol 22; stored numbers did not change, so no migration step.
+    #[test]
+    fn a_character_below_ground_round_trips() {
+        let json = r#"{"position":{"x":40,"y":33,"plane":-2}}"#;
+        let snapshot = CharacterSnapshot::from_stored(1, json).unwrap();
+        assert_eq!(snapshot.position, TileCoord::new(40, 33, -2));
+        let stored = snapshot.to_json();
+        assert_eq!(
+            CharacterSnapshot::from_stored(CURRENT_SCHEMA, &stored).unwrap(),
+            snapshot
+        );
+    }
+
     #[test]
     fn hand_written_v1_fixture_loads() {
         let json = r#"{"position":{"x":40,"y":33,"plane":0}}"#;
@@ -286,7 +299,7 @@ mod tests {
             (1, ""),
             (1, "{}"),
             (1, r#"{"position":"here"}"#),
-            (1, r#"{"position":{"x":1,"y":2,"plane":999}}"#),
+            (1, r#"{"position":{"x":1,"y":2,"plane":99999}}"#),
             (0, r#"{"position":{"x":1,"y":2,"plane":0}}"#),
         ] {
             assert!(

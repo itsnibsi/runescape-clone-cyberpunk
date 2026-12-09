@@ -72,7 +72,7 @@ fn world(level: u8, chance: u8) -> TestWorld {
             (JUNK, item("junk")),
         ]
         .into(),
-        objects: [((HEAP, 33, 32), heap)].into(),
+        objects: [((HEAP, 33, 32, 0), heap)].into(),
         npcs: vec![spot],
         ..Scene::default()
     };

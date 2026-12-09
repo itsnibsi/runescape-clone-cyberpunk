@@ -344,7 +344,7 @@ func _minimap(world: Node3D, conn: Node) -> Variant:
 
 	# The picture: water where the map has water, and a different colour from land.
 	var library: RefCounted = world.map.library
-	var data: Dictionary = library.square(Vector2i(0, 0))
+	var data: Dictionary = library.square(Vector2i(0, 0), 0)
 	var image: Image = painter.paint(Vector2i(0, 0), data, library)
 	if image.get_size() != Vector2i(256, 256):
 		return "the square's picture is %s" % [image.get_size()]

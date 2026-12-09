@@ -1,4 +1,4 @@
-//! `::tele <x> <y>` on a dev server: stand anywhere without walking there.
+//! `::tele <x> <y> [level]` on a dev server: stand anywhere without walking there.
 
 use super::demo::open_map;
 use super::player::ConnId;
@@ -14,6 +14,8 @@ fn t(x: i32, y: i32) -> TileCoord {
 fn world(dev: bool) -> TestWorld {
     let mut map = open_map();
     map.add(t(40, 40), CollisionFlags::BLOCKED);
+    map.load_square(0, 0, -1); // a cellar under the start
+    map.load_square(0, 0, 2); // and a roof over it
     let cfg = WorldConfig {
         dev,
         autosave_ticks: 0,
@@ -114,11 +116,22 @@ fn nonsense_and_blocked_tiles_are_refused_and_nothing_moves() {
     let mut w = world(true);
     let c = w.join();
     w.step(1);
-    for bad in ["::tele", "::tele 5", "::tele a b", "::tele 5 5 5"] {
+    for bad in [
+        "::tele",
+        "::tele 5",
+        "::tele a b",
+        "::tele 5 5 x",
+        "::tele 5 5 0 0",
+    ] {
         let out = say(&mut w, c, bad);
-        assert_eq!(texts(&out, c), ["Usage: ::tele <x> <y>"], "{bad}");
+        assert_eq!(texts(&out, c), ["Usage: ::tele <x> <y> [level]"], "{bad}");
     }
-    for blocked in ["::tele 40 40", "::tele 5000 5000"] {
+    for blocked in [
+        "::tele 40 40",
+        "::tele 5000 5000",
+        "::tele 5 5 -3",
+        "::tele 70 5 -1",
+    ] {
         let out = say(&mut w, c, blocked);
         assert_eq!(texts(&out, c), ["You cannot stand there."], "{blocked}");
     }
@@ -134,4 +147,23 @@ fn an_ordinary_server_does_not_have_it() {
     let out = say(&mut w, c, "::tele 20 15");
     assert_eq!(texts(&out, c), ["Commands are not available here."]);
     assert_eq!(w.pos(c), t(32, 32));
+}
+
+#[test]
+fn a_level_takes_you_below_ground_or_up_and_out_of_sight_of_the_street() {
+    let mut w = world(true);
+    let (a, b) = (w.join(), w.join());
+    w.step(2);
+    let mut out = say(&mut w, a, "::tele 20 15 -1");
+    assert_eq!(w.pos(a), TileCoord::new(20, 15, -1));
+    assert_eq!(teleported(&out, a), [TileCoord::new(20, 15, -1)]);
+    out.extend(w.beats(2));
+    let left = out.iter().any(|o| {
+        o.conn == b && matches!(&o.msg, ServerMessage::Visibility { left, .. } if !left.is_empty())
+    });
+    assert!(left, "the street no longer sees them");
+    say(&mut w, a, "::tele 20 15 2");
+    assert_eq!(w.pos(a), TileCoord::new(20, 15, 2));
+    say(&mut w, a, "::tele 21 15");
+    assert_eq!(w.pos(a), TileCoord::new(21, 15, 2), "the level is kept");
 }

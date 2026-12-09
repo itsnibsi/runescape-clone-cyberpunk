@@ -17,7 +17,8 @@ pub struct ContentLibrary {
     defs: Defs,
     /// Empty if the lock file cannot be read; every id then reads as 0.
     ids: IdLock,
-    squares: BTreeMap<(i32, i32), MapSquare>,
+    /// By `(sx, sy, level)`.
+    squares: BTreeMap<(i32, i32, i16), MapSquare>,
     last_error: String,
 }
 
@@ -72,7 +73,10 @@ impl ContentLibrary {
     fn load_squares(&mut self, path: GString) -> bool {
         match read_squares(Path::new(&path.to_string())) {
             Ok(squares) => {
-                self.squares = squares.into_iter().map(|s| (s.square, s)).collect();
+                self.squares = squares
+                    .into_iter()
+                    .map(|s| ((s.square.0, s.square.1, s.level), s))
+                    .collect();
                 true
             }
             Err(e) => {
@@ -256,10 +260,14 @@ impl ContentLibrary {
             .collect()
     }
 
-    /// `{rows: PackedStringArray (north first), objects: [{key, x, y, rot}]}`, or empty if there is no such square.
+    /// `{rows: PackedStringArray (north first), objects: [{key, x, y, rot}]}` of the square at `level` (0 is the
+    /// ground), or empty if there is no such square.
     #[func]
-    fn square(&self, square: Vector2i) -> VarDictionary {
-        let Some(map) = self.squares.get(&(square.x, square.y)) else {
+    fn square(&self, square: Vector2i, level: i64) -> VarDictionary {
+        let Ok(level) = i16::try_from(level) else {
+            return VarDictionary::new();
+        };
+        let Some(map) = self.squares.get(&(square.x, square.y, level)) else {
             return VarDictionary::new();
         };
         let rows: PackedStringArray = map.rows.iter().map(|r| GString::from(r.as_str())).collect();
@@ -273,5 +281,12 @@ impl ContentLibrary {
             });
         }
         vdict! { "rows" => &rows, "objects" => &objects }
+    }
+
+    /// Every level that has at least one square, lowest first.
+    #[func]
+    fn levels(&self) -> PackedInt64Array {
+        let levels: std::collections::BTreeSet<i16> = self.squares.keys().map(|k| k.2).collect();
+        levels.into_iter().map(i64::from).collect()
     }
 }

@@ -36,6 +36,8 @@ pub struct WorldMap {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MapSquare {
     pub square: (i32, i32),
+    /// 0 is the ground; below ground is negative, upper floors positive.
+    pub level: i16,
     pub spawn: Option<(i32, i32)>,
     /// 64 rows of 64 surface letters, northernmost first; `.` is no ground.
     pub rows: Vec<String>,
@@ -52,6 +54,9 @@ pub struct ItemSpawn {
     pub key: String,
     pub x: i32,
     pub y: i32,
+    /// The level of the square it is in.
+    #[serde(skip)]
+    pub plane: i16,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -62,6 +67,9 @@ pub struct Placement {
     pub y: i32,
     /// Quarter turns counter-clockwise.
     pub rot: u8,
+    /// The level of the square it is in.
+    #[serde(skip)]
+    pub plane: i16,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -76,13 +84,16 @@ pub struct NpcSpawn {
     /// Or walks to these tiles in turn, round and round.
     #[serde(default)]
     pub route: Vec<(i32, i32)>,
+    /// The level of the square it is in.
+    #[serde(skip)]
+    pub plane: i16,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct MapFile {
     version: u32,
-    square: Tile,
+    square: SquareId,
     spawn: Option<Tile>,
     ground: Ground,
     #[serde(default, rename = "object")]
@@ -91,6 +102,15 @@ struct MapFile {
     npcs: Vec<NpcSpawn>,
     #[serde(default, rename = "item")]
     items: Vec<ItemSpawn>,
+}
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SquareId {
+    x: i32,
+    y: i32,
+    #[serde(default)]
+    level: i16,
 }
 
 #[derive(Clone, Copy, Deserialize)]
@@ -106,7 +126,8 @@ struct Ground {
     rows: Vec<String>,
 }
 
-type GroundTiles = BTreeMap<(i32, i32), CollisionFlags>;
+/// `(x, y, level)` to flags.
+type GroundTiles = BTreeMap<(i32, i32, i16), CollisionFlags>;
 
 /// Parse every `*.toml` under `content_root/maps`. This checks each file on its own, not the content keys.
 pub fn read_squares(content_root: &Path) -> Result<Vec<MapSquare>, Vec<ContentError>> {
@@ -131,7 +152,7 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
     }
     let mut collision = collision_of(&ground);
 
-    let mut filled: BTreeSet<(i32, i32)> = BTreeSet::new();
+    let mut filled: BTreeSet<(i32, i32, i16)> = BTreeSet::new();
     for file in &files {
         let (label, map) = (&file.label, &file.square);
         add_objects(
@@ -145,18 +166,19 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
         );
     }
 
-    let blocked = |collision: &CollisionMap, x, y| {
+    let blocked = |collision: &CollisionMap, x, y, level| {
         collision
-            .get(TileCoord::new(x, y, 0))
+            .get(TileCoord::new(x, y, level))
             .contains(CollisionFlags::BLOCKED)
     };
     let mut spawn = None;
     for file in &files {
         let label = &file.label;
         if let Some((x, y)) = file.square.spawn {
-            if spawn.replace(TileCoord::new(x, y, 0)).is_some() {
+            let level = file.square.level;
+            if spawn.replace(TileCoord::new(x, y, level)).is_some() {
                 errors.push(error(label, None, "more than one player spawn"));
-            } else if blocked(&collision, x, y) {
+            } else if blocked(&collision, x, y, level) {
                 errors.push(error(label, None, "the player spawn is on a blocked tile"));
             }
         }
@@ -169,7 +191,7 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
                 if let Some(problem) = water_problem(&collision, npc, def.size) {
                     errors.push(error(label, Some(&npc.key), problem));
                 }
-            } else if blocked(&collision, npc.x, npc.y) {
+            } else if blocked(&collision, npc.x, npc.y, npc.plane) {
                 errors.push(error(label, Some(&npc.key), "stands on a blocked tile"));
             } else if let Some(problem) = movement_problem(&collision, npc) {
                 errors.push(error(label, Some(&npc.key), problem));
@@ -178,7 +200,7 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
         for item in &file.square.items {
             if !defs.items.contains_key(&item.key) {
                 errors.push(error(label, Some(&item.key), "unknown item"));
-            } else if blocked(&collision, item.x, item.y) {
+            } else if blocked(&collision, item.x, item.y, item.plane) {
                 errors.push(error(label, Some(&item.key), "lies on a blocked tile"));
             }
         }
@@ -212,7 +234,7 @@ fn water_problem(collision: &CollisionMap, npc: &NpcSpawn, size: u8) -> Option<S
     }
     for &(x, y) in std::iter::once(&(npc.x, npc.y)).chain(&npc.route) {
         if !collision
-            .get(TileCoord::new(x, y, 0))
+            .get(TileCoord::new(x, y, npc.plane))
             .contains(CollisionFlags::WATER)
         {
             return Some(format!("stands in water, and {x}, {y} is not"));
@@ -222,12 +244,12 @@ fn water_problem(collision: &CollisionMap, npc: &NpcSpawn, size: u8) -> Option<S
             y,
             width: size.into(),
             length: size.into(),
-            plane: 0,
+            plane: npc.plane,
         };
         let reach = i32::from(size);
         let banked = (x - 1..=x + reach).any(|bx| {
             (y - 1..=y + reach).any(|by| {
-                let from = TileCoord::new(bx, by, 0);
+                let from = TileCoord::new(bx, by, npc.plane);
                 !collision.get(from).contains(CollisionFlags::BLOCKED)
                     && in_reach(collision, from, &footprint, false)
             })
@@ -247,7 +269,7 @@ fn movement_problem(collision: &CollisionMap, npc: &NpcSpawn) -> Option<String> 
     if npc.wander > MAX_WANDER {
         return Some(format!("wander is at most {MAX_WANDER}"));
     }
-    let tile = |&(x, y): &(i32, i32)| TileCoord::new(x, y, 0);
+    let tile = |&(x, y): &(i32, i32)| TileCoord::new(x, y, npc.plane);
     for stop in &npc.route {
         if collision.get(tile(stop)).contains(CollisionFlags::BLOCKED) {
             return Some(format!(
@@ -353,8 +375,11 @@ fn parse(file_name: &str, text: &str) -> Result<MapSquare, String> {
     if !range.contains(&sx) || !range.contains(&sy) {
         return Err("square is out of range".into());
     }
-    if file_name != format!("{sx}_{sy}.toml") {
-        return Err(format!("square {sx}, {sy} does not match the file name"));
+    let level = file.square.level;
+    if file_name != file_name_of(sx, sy, level) {
+        return Err(format!(
+            "square {sx}, {sy} at level {level} does not match the file name"
+        ));
     }
     let rows = &file.ground.rows;
     if rows.len() != SIZE as usize || rows.iter().any(|r| r.chars().count() != SIZE as usize) {
@@ -378,14 +403,28 @@ fn parse(file_name: &str, text: &str) -> Result<MapSquare, String> {
     if let Some((x, y)) = stray {
         return Err(format!("{x}, {y} is outside this square"));
     }
+    let mut file = file;
+    file.objects.iter_mut().for_each(|o| o.plane = level);
+    file.npcs.iter_mut().for_each(|n| n.plane = level);
+    file.items.iter_mut().for_each(|i| i.plane = level);
     Ok(MapSquare {
         square: (sx, sy),
+        level,
         spawn,
         rows: file.ground.rows,
         objects: file.objects,
         npcs: file.npcs,
         items: file.items,
     })
+}
+
+/// `<sx>_<sy>.toml` for the ground level, `<sx>_<sy>.L<level>.toml` for any other.
+pub fn file_name_of(sx: i32, sy: i32, level: i16) -> String {
+    if level == 0 {
+        format!("{sx}_{sy}.toml")
+    } else {
+        format!("{sx}_{sy}.L{level}.toml")
+    }
 }
 
 fn add_ground(map: &MapSquare, ground: &mut GroundTiles) {
@@ -397,7 +436,7 @@ fn add_ground(map: &MapSquare, ground: &mut GroundTiles) {
                 'w' => CollisionFlags::BLOCKED | CollisionFlags::WATER,
                 _ => CollisionFlags::EMPTY,
             };
-            ground.insert((west + dx as i32, south + dy as i32), flags);
+            ground.insert((west + dx as i32, south + dy as i32, map.level), flags);
         }
     }
 }
@@ -405,19 +444,22 @@ fn add_ground(map: &MapSquare, ground: &mut GroundTiles) {
 /// Every map square with any ground starts fully blocked; ground tiles then get their own flags.
 fn collision_of(ground: &GroundTiles) -> CollisionMap {
     let mut collision = CollisionMap::new();
-    let squares: BTreeSet<(i32, i32)> = ground
+    let squares: BTreeSet<(i32, i32, i16)> = ground
         .keys()
-        .map(|&(x, y)| TileCoord::new(x, y, 0).map_square())
+        .map(|&(x, y, level)| {
+            let (sx, sy) = TileCoord::new(x, y, level).map_square();
+            (sx, sy, level)
+        })
         .collect();
-    for (sx, sy) in squares {
+    for (sx, sy, level) in squares {
         for x in sx * SIZE..(sx + 1) * SIZE {
             for y in sy * SIZE..(sy + 1) * SIZE {
-                collision.set(TileCoord::new(x, y, 0), CollisionFlags::BLOCKED);
+                collision.set(TileCoord::new(x, y, level), CollisionFlags::BLOCKED);
             }
         }
     }
-    for (&(x, y), &flags) in ground {
-        collision.set(TileCoord::new(x, y, 0), flags);
+    for (&(x, y, level), &flags) in ground {
+        collision.set(TileCoord::new(x, y, level), flags);
     }
     collision
 }
@@ -428,7 +470,7 @@ fn add_objects(
     defs: &Defs,
     ground: &GroundTiles,
     collision: &mut CollisionMap,
-    filled: &mut BTreeSet<(i32, i32)>,
+    filled: &mut BTreeSet<(i32, i32, i16)>,
     errors: &mut Vec<ContentError>,
 ) {
     let mut seen = BTreeSet::new();
@@ -450,7 +492,7 @@ fn add_objects(
             continue;
         }
         // Offsets east and north of the anchor, turned counter-clockwise about it.
-        let tiles: Vec<(i32, i32)> = (0..i32::from(def.width))
+        let tiles: Vec<(i32, i32, i16)> = (0..i32::from(def.width))
             .flat_map(|dx| (0..i32::from(def.length)).map(move |dy| (dx, dy)))
             .map(|(dx, dy)| match object.rot {
                 0 => (dx, dy),
@@ -458,7 +500,13 @@ fn add_objects(
                 2 => (-dx, -dy),
                 _ => (dy, -dx),
             })
-            .map(|(dx, dy)| (object.x.saturating_add(dx), object.y.saturating_add(dy)))
+            .map(|(dx, dy)| {
+                (
+                    object.x.saturating_add(dx),
+                    object.y.saturating_add(dy),
+                    map.level,
+                )
+            })
             .collect();
         if tiles.iter().any(|t| !ground.contains_key(t)) {
             fail("is off the ground".into());
@@ -484,8 +532,8 @@ fn add_objects(
         if def.blocks_projectiles {
             flags = flags | CollisionFlags::BLOCK_PROJECTILE;
         }
-        for (x, y) in tiles {
-            collision.add(TileCoord::new(x, y, 0), flags);
+        for (x, y, level) in tiles {
+            collision.add(TileCoord::new(x, y, level), flags);
         }
     }
 }
@@ -526,6 +574,11 @@ in_water = true
 name = "Mara"
 examine = "x"
 model = "mara.tscn"
+
+[item.x]
+model = "x.tscn"
+name = "X"
+examine = "x"
 "#;
 
     /// A square file: 64x64 with dirt on `ground` (world tiles), plus `extra`.
@@ -939,6 +992,59 @@ y = 22
         };
         let found = errors(&yard(&spawn("nothing")));
         assert!(found.contains("unknown item"), "{found}");
+    }
+
+    /// A square below ground: `<sx>_<sy>.L<level>.toml` with `level` in the header.
+    fn below(sx: i32, sy: i32, ground: &[(i32, i32, i32, i32)], extra: &str) -> String {
+        square(sx, sy, ground, extra).replace(
+            &format!("square = {{ x = {sx}, y = {sy} }}"),
+            &format!("square = {{ x = {sx}, y = {sy}, level = -1 }}"),
+        )
+    }
+
+    #[test]
+    fn levels_have_their_own_ground_objects_and_spawns() {
+        let cellar = below(
+            0,
+            0,
+            &[(30, 30, 4, 4)],
+            &(object("heap", 30, 30, 0)
+                + "[[npc]]
+key = \"npc.mara\"
+x = 33
+y = 33
+" + "[[item]]
+key = \"item.x\"
+x = 33
+y = 30
+"),
+        );
+        let map = match load(&[("0_0.toml", &yard("")), ("0_0.L-1.toml", &cellar)]) {
+            Ok(map) => map,
+            Err(e) => panic!("{e:?}"),
+        };
+        let at = |x, y, level| map.collision.get(TileCoord::new(x, y, level));
+        assert_eq!(at(33, 33, -1), F::EMPTY, "cellar floor");
+        assert_eq!(at(33, 33, 0), F::BLOCKED, "no ground above it");
+        assert_eq!(at(12, 22, -1), F::BLOCKED, "the yard is not below");
+        assert_eq!(at(12, 22, 0), F::EMPTY);
+        assert!(at(30, 30, -1).contains(F::BLOCKED), "the heap sits below");
+        assert_eq!(map.objects[0].plane, -1);
+        assert_eq!(map.npcs[0].plane, -1);
+        assert_eq!(map.items[0].plane, -1);
+        assert_eq!(map.spawn.plane, 0);
+    }
+
+    #[test]
+    fn a_level_must_match_its_file_name() {
+        let cellar = below(0, 0, &[(30, 30, 4, 4)], "");
+        for name in ["0_0.toml", "0_0.L-2.toml", "0_0.L1.toml"] {
+            let found = match load(&[(name, &cellar)]) {
+                Ok(_) => panic!("loaded {name}"),
+                Err(e) => format!("{e:?}"),
+            };
+            assert!(found.contains("does not match the file name"), "{found}");
+        }
     }
 
     #[test]

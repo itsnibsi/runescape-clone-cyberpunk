@@ -84,8 +84,8 @@ fn world(burn: u8) -> TestWorld {
         ]
         .into(),
         objects: [
-            ((BENCH, 33, 32), station(33, "Fabricate")),
-            ((FIRE, 31, 32), station(31, "Cook")),
+            ((BENCH, 33, 32, 0), station(33, "Fabricate")),
+            ((FIRE, 31, 32, 0), station(31, "Cook")),
         ]
         .into(),
         recipes: [

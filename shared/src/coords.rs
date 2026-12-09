@@ -43,16 +43,17 @@ impl Direction {
     }
 }
 
-/// A tile in the world: global x/y plus height plane.
+/// A tile in the world: global x/y plus its level (`plane`): 0 is the ground, upper floors count up, below ground counts
+/// down. Levels are not capped.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct TileCoord {
     pub x: i32,
     pub y: i32,
-    pub plane: u8,
+    pub plane: i16,
 }
 
 impl TileCoord {
-    pub const fn new(x: i32, y: i32, plane: u8) -> Self {
+    pub const fn new(x: i32, y: i32, plane: i16) -> Self {
         Self { x, y, plane }
     }
 

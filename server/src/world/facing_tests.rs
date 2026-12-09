@@ -123,7 +123,7 @@ fn a_big_object_is_faced_at_its_nearest_tile() {
         options: vec!["Salvage".into()],
     };
     let scene = Scene {
-        objects: [((3, 36, 32), heap)].into(),
+        objects: [((3, 36, 32, 0), heap)].into(),
         ..Scene::default()
     };
     let mut w = TestWorld::with_scene(WorldConfig::default(), map, scene);

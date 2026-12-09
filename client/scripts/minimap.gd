@@ -37,7 +37,9 @@ var _flag: Variant = null  # point
 var _heaps: Array = []  # points with items lying on them
 var _energy := 100.0
 var _running := false
-var _pictures := {}  # Vector2i square -> Texture2D, or null where there is no map
+var _pictures := {}  # Vector3i (sx, sy, plane) -> Texture2D, or null where there is no map
+## The level drawn: the player's.
+var plane := 0
 
 var _map := Control.new()
 var _compass := Round.new()
@@ -215,10 +217,11 @@ func _dot(at: Vector2, color: Color) -> void:
 func _picture(square: Vector2i) -> Texture2D:
 	if library == null:
 		return null
-	if not _pictures.has(square):
-		var data: Dictionary = library.square(square)
-		_pictures[square] = null if data.is_empty() else ImageTexture.create_from_image(Painter.paint(square, data, library))
-	return _pictures[square]
+	var key := Vector3i(square.x, square.y, plane)
+	if not _pictures.has(key):
+		var data: Dictionary = library.square(square, plane)
+		_pictures[key] = null if data.is_empty() else ImageTexture.create_from_image(Painter.paint(square, data, library))
+	return _pictures[key]
 
 ## Made of the same stuff as the window frames: a dark outline, a thin steel ring and the see-through face.
 func _dial(on: Control) -> Vector2:

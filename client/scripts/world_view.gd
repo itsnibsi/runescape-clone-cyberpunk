@@ -19,6 +19,8 @@ const Cursors := preload("res://scripts/cursors.gd")
 const GroundMarker := preload("res://scripts/ground_marker.gd")
 const Minimap := preload("res://scripts/minimap.gd")
 const Horizon := preload("res://scripts/horizon.gd")
+## The dark below ground: background and haze.
+const UNDERGROUND := Color(0.035, 0.03, 0.028)
 const SKY_SHADER := preload("res://scripts/sky.gdshader")
 const WindowManager := preload("res://scripts/ui/window_manager.gd")
 const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
@@ -62,6 +64,10 @@ var views: Dictionary = {}  # entity id -> EntityView
 var map: Node3D
 var _backdrop: MeshInstance3D
 var _horizon: Node3D
+var _env: Environment
+var _sun: DirectionalLight3D
+## The level the player stands on: 0 the ground, below ground negative.
+var plane := 0
 var destination := Vector2i.ZERO
 var has_destination := false
 var npcs: Dictionary = {}  # entity id -> NPC definition
@@ -240,7 +246,7 @@ func toggle_run() -> void:
 ## The tile under a screen position, or null if the ray misses the ground (sky, or too far away).
 func tile_at_screen(pos: Vector2) -> Variant:
 	var cam: Camera3D = rig.camera
-	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(cam.project_ray_origin(pos), cam.project_ray_normal(pos))
+	var hit: Variant = Plane(Vector3.UP, TileSpace.floor_y).intersects_ray(cam.project_ray_origin(pos), cam.project_ray_normal(pos))
 	if hit == null or (hit as Vector3).distance_to(cam.global_position) > MAX_CLICK_DISTANCE:
 		return null
 	return TileSpace.to_tile(hit)
@@ -477,12 +483,14 @@ func _process(delta: float) -> void:
 		views[id].place(conn.entity_position(id), delta)
 		views[id].set_motion(conn.entity_motion(id))
 	var own: int = conn.own_id()
+	if views.has(own) and conn.entity_plane(own) != plane:
+		_set_plane(conn.entity_plane(own))
 	if views.has(own):
 		rig.follow(views[own].position, delta)
 		var first_map := _stages_left == 3
 		if first_map:
 			_stage("server let us in")
-		map.show_around(TileSpace.to_tile(views[own].position))
+		map.show_around(TileSpace.to_tile(views[own].position), plane)
 		if first_map:
 			_stage("map built")
 			_stages_left = 2
@@ -490,7 +498,7 @@ func _process(delta: float) -> void:
 			_stages_left -= 1
 			if _stages_left == 0:
 				_stage("first frame drawn")
-		_backdrop.position = Vector3(views[own].position.x, -0.05, views[own].position.z)
+		_backdrop.position = Vector3(views[own].position.x, TileSpace.floor_y - 0.05, views[own].position.z)
 		_horizon.follow(views[own].position, delta)
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
@@ -865,6 +873,7 @@ func _build_environment() -> void:
 	env.fog_density = 0.013
 	env.fog_sky_affect = 0.0
 	env.fog_aerial_perspective = 0.5
+	_env = env
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
@@ -877,6 +886,28 @@ func _build_environment() -> void:
 	sun.directional_shadow_max_distance = 60.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS  # four cost far more draws and looked the same
 	add_child(sun)
+	_sun = sun
+
+## Stand on another level: everything sent from now on is drawn at its height. Below ground there is no sky, sun or
+## horizon, only a close, dark haze that the lamps down there have to push back.
+func _set_plane(to: int) -> void:
+	plane = to
+	TileSpace.floor_y = TileSpace.plane_y(to)
+	var below := to < 0
+	_horizon.visible = not below
+	_backdrop.visible = not below
+	_sun.visible = not below
+	_env.background_mode = Environment.BG_COLOR if below else Environment.BG_SKY
+	_env.background_color = UNDERGROUND
+	_env.fog_light_color = UNDERGROUND if below else Horizon.HORIZON
+	_env.fog_density = 0.06 if below else 0.013
+	_env.ambient_light_color = Color(0.42, 0.38, 0.32) if below else Color(0.34, 0.43, 0.72)
+	_env.ambient_light_energy = 0.32 if below else 0.55
+	minimap.plane = to
+	for id: int in views:
+		views[id].snap(conn.entity_position(id))
+	if conn.own_id() in views:
+		rig.snap_to(views[conn.own_id()].position)
 
 ## Dim land under and beyond the map, so its edge never floats in the sky. Cosmetic: it cannot be walked on.
 func _build_backdrop() -> void:

@@ -774,6 +774,7 @@ impl GameConnection {
                         "type" => "teleported",
                         "x" => i64::from(at.x),
                         "y" => i64::from(at.y),
+                        "plane" => i64::from(at.plane),
                     });
                 }
                 ClientEvent::Facing { entity, at } => {
@@ -853,6 +854,15 @@ impl GameConnection {
             Some(Motion::Running) => 2,
             _ => 0,
         }
+    }
+
+    /// The level entity `id` stands on (0 the ground, below ground negative), or 0 for unknown entities.
+    #[func]
+    fn entity_plane(&self, id: i64) -> i64 {
+        u32::try_from(id)
+            .ok()
+            .and_then(|id| self.table.tile_of(id))
+            .map_or(0, |t| i64::from(t.plane))
     }
 
     #[func]

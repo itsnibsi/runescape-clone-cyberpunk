@@ -13,7 +13,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	for test: Callable in [_exact_output.bind(exporter), _bad_scenes.bind(exporter), _movement.bind(exporter),
-			_squares.bind(exporter), _models, _palette.bind(exporter), _items.bind(exporter)]:
+			_squares.bind(exporter), _models, _palette.bind(exporter), _items.bind(exporter), _levels.bind(exporter)]:
 		# A script error stops a test and yields null, which must not read as a pass.
 		if test.call() != true:
 			_failures.append("%s did not finish" % test.get_method())
@@ -150,6 +150,39 @@ func _squares(exporter: Script) -> bool:
 		_failures.append("overlap and spawns across areas: %s" % [errors])
 	west.free()
 	clash.free()
+	return true
+
+## An area below ground, and an upper floor inside a ground-level area: each level gets its own files, and the same
+## tile may have ground on every level.
+func _levels(exporter: Script) -> bool:
+	var street := _area()
+	_ground(street, "Street", "dirt", Vector2i(2, 2), Vector3(0, 0, -2))
+	var upstairs: Node3D = load(DIR + "nodes/map_level.gd").new()
+	upstairs.name = "Upstairs"
+	upstairs.plane = 1
+	upstairs.position = Vector3(0, 3, 0)
+	street.add_child(upstairs)
+	_ground(upstairs, "Floor", "concrete", Vector2i(1, 1), Vector3(0, 0, -2))
+	_add(upstairs, "map_object", "Crate", Vector3(0.5, 0, -1.5)).key = "object.crate"
+	var cellar := _area()
+	cellar.plane = -1
+	_ground(cellar, "Cellar", "concrete", Vector2i(1, 1), Vector3(0, 0, -2))
+	var result: Dictionary = exporter.export_areas([street, cellar])
+	var names: Array = result.files.keys()
+	names.sort()
+	if not result.errors.is_empty() or names != ["0_0.L-1.toml", "0_0.L1.toml", "0_0.toml"]:
+		_failures.append("levels: %s %s" % [names, result.errors])
+	else:
+		var up: String = result.files["0_0.L1.toml"]
+		if not up.contains("square = { x = 0, y = 0, level = 1 }") or not up.contains("key = \"object.crate\""):
+			_failures.append("upper floor is wrong:
+%s" % up)
+		if not result.files["0_0.L-1.toml"].contains("level = -1 }"):
+			_failures.append("cellar is wrong")
+		if result.files["0_0.toml"].contains("object.crate") or result.files["0_0.toml"].contains("level ="):
+			_failures.append("the upper floor leaked onto the street")
+	street.free()
+	cellar.free()
 	return true
 
 ## A model must exist and stay close to the tiles its definition covers.

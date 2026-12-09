@@ -1,5 +1,7 @@
 extends Node3D
-## Draws the world from map data: the map square the player is in and its eight neighbours.
+## Draws the world from map data: the map square the player is in and its eight neighbours, on the player's level
+## (`plane`). Above ground the levels under it are drawn too, so an upper floor looks down on the street; below ground
+## only the player's own level is.
 
 const TileSpace := preload("res://scripts/tile_space.gd")
 const Surfaces := preload("res://scripts/surfaces.gd")
@@ -13,39 +15,47 @@ const SHORE_MARGIN := 3
 ## A loaded `ContentLibrary`.
 var library: RefCounted
 
-var _loaded := {}  # Vector2i square -> Node3D
-var _targets := {}  # Vector2i square -> Array of targets (see interaction.gd)
-var _centre: Variant = null
+var _loaded := {}  # Vector3i (sx, sy, plane) -> Node3D
+var _targets := {}  # Vector3i (sx, sy, plane) -> Array of targets (see interaction.gd)
+var _centre: Variant = null  # Vector3i (sx, sy, plane)
+var _plane := 0
 var _noise_texture: Texture2D
 
-## Load what surrounds `tile` and drop the rest.
-func show_around(tile: Vector2i) -> void:
-	var centre := Vector2i(floori(tile.x / float(SQUARE)), floori(tile.y / float(SQUARE)))
+## Levels drawn when the player stands on `plane`.
+static func planes_seen_from(plane: int) -> Array:
+	return [plane] if plane < 0 else range(0, plane + 1)
+
+## Load what surrounds `tile` on level `plane` and drop the rest.
+func show_around(tile: Vector2i, plane := 0) -> void:
+	var centre := Vector3i(floori(tile.x / float(SQUARE)), floori(tile.y / float(SQUARE)), plane)
 	if library == null or centre == _centre:
 		return
 	_centre = centre
+	_plane = plane
 	var wanted := {}
-	for dx in range(-1, 2):
-		for dy in range(-1, 2):
-			wanted[centre + Vector2i(dx, dy)] = true
-	for square: Vector2i in _loaded.keys():
-		if not wanted.has(square):
-			_loaded[square].free()
-			_loaded.erase(square)
-			_targets.erase(square)
-	for square: Vector2i in wanted:
-		if not _loaded.has(square):
-			var data: Dictionary = library.square(square)
+	for level: int in planes_seen_from(plane):
+		for dx in range(-1, 2):
+			for dy in range(-1, 2):
+				wanted[Vector3i(centre.x + dx, centre.y + dy, level)] = true
+	for key: Vector3i in _loaded.keys():
+		if not wanted.has(key):
+			_loaded[key].free()
+			_loaded.erase(key)
+			_targets.erase(key)
+	for key: Vector3i in wanted:
+		if not _loaded.has(key):
+			var data: Dictionary = library.square(Vector2i(key.x, key.y), key.z)
 			if not data.is_empty():
-				_loaded[square] = _build(square, data)
-				add_child(_loaded[square])
-				_targets[square] = _targets_of(_loaded[square])
+				_loaded[key] = _build(Vector2i(key.x, key.y), key.z, data)
+				add_child(_loaded[key])
+				_targets[key] = _targets_of(_loaded[key])
 
-## Every named object in the loaded squares.
+## Every named object in the loaded squares of the player's own level.
 func targets() -> Array:
 	var all := []
-	for square: Vector2i in _targets:
-		all.append_array(_targets[square])
+	for key: Vector3i in _targets:
+		if key.z == _plane:
+			all.append_array(_targets[key])
 	return all
 
 ## Boxes are measured from the models, so call this once the square is in the tree.
@@ -67,19 +77,24 @@ func _targets_of(root: Node3D) -> Array:
 			found.append(target)
 	return found
 
+## The loaded squares of the player's own level, as Vector2i.
 func loaded_squares() -> Array:
-	var squares := _loaded.keys()
+	var squares := []
+	for key: Vector3i in _loaded:
+		if key.z == _plane:
+			squares.append(Vector2i(key.x, key.y))
 	squares.sort()
 	return squares
 
-func _build(square: Vector2i, data: Dictionary) -> Node3D:
+func _build(square: Vector2i, plane: int, data: Dictionary) -> Node3D:
 	var root := Node3D.new()
-	root.name = "Square %d %d" % [square.x, square.y]
+	root.name = "Square %d %d L%d" % [square.x, square.y, plane]
+	root.position.y = TileSpace.plane_y(plane)
 	var land := _tiles(square, data.rows, "dgcm", 0.0)
 	if land != null:
 		land.material_override = _land_material(square, data.rows)
 		root.add_child(land)
-	var water := _water(square, data.rows)
+	var water := _water(square, plane, data.rows)
 	if water != null:
 		root.add_child(water)
 	for placed: Dictionary in data.objects:
@@ -88,8 +103,8 @@ func _build(square: Vector2i, data: Dictionary) -> Node3D:
 		var holder := Node3D.new()
 		if not String(def.get("name", "")).is_empty():
 			holder.set_meta("target", {"kind": "object", "name": def.name, "examine": def.examine,
-				"options": def.options, "level": 0, "id": def.id, "x": placed.x, "y": placed.y})
-		holder.position = TileSpace.to_world(Vector2(placed.x, placed.y))
+				"options": def.options, "level": 0, "id": def.id, "x": placed.x, "y": placed.y, "plane": plane})
+		holder.position = TileSpace.to_flat(Vector2(placed.x, placed.y))
 		holder.rotation.y = placed.rot * PI / 2.0
 		holder.add_child(model)
 		root.add_child(holder)
@@ -128,7 +143,7 @@ func _mesh(square: Vector2i, tiles: Array, height: float) -> MeshInstance3D:
 ## The water of a square, with the land tiles touching it (where the shore is drawn), and what the water shader needs to
 ## measure its distance from the shore: one texel a tile, `SHORE_MARGIN` tiles beyond the square on every side, read from
 ## the neighbouring squares so a join has no seam. Null when the square has no water.
-func _water(square: Vector2i, rows: PackedStringArray) -> MeshInstance3D:
+func _water(square: Vector2i, plane: int, rows: PackedStringArray) -> MeshInstance3D:
 	var known := {square: rows}
 	var size := SQUARE + 2 * SHORE_MARGIN
 	var wet := PackedByteArray()
@@ -138,7 +153,7 @@ func _water(square: Vector2i, rows: PackedStringArray) -> MeshInstance3D:
 		for cx in size:
 			var x := square.x * SQUARE + cx - SHORE_MARGIN
 			var y := square.y * SQUARE + SQUARE - 1 - (ry - SHORE_MARGIN)
-			if _is_water(known, square, x, y):
+			if _is_water(known, square, plane, x, y):
 				wet[ry * size + cx] = 255
 				if cx >= SHORE_MARGIN and cx < size - SHORE_MARGIN and ry >= SHORE_MARGIN and ry < size - SHORE_MARGIN:
 					any = true
@@ -166,13 +181,13 @@ func _water(square: Vector2i, rows: PackedStringArray) -> MeshInstance3D:
 
 ## Whether tile (x, y) is water. Where there is no map, or the square is not built that far, the nearest tile of this
 ## square decides, so the edge of the map is not a shore.
-func _is_water(known: Dictionary, square: Vector2i, x: int, y: int) -> bool:
+func _is_water(known: Dictionary, square: Vector2i, plane: int, x: int, y: int) -> bool:
 	var at := Vector2i(floori(x / float(SQUARE)), floori(y / float(SQUARE)))
 	if not known.has(at):
-		var data: Dictionary = library.square(at)
+		var data: Dictionary = library.square(at, plane)
 		known[at] = data.rows if not data.is_empty() else null
 	if known[at] == null:
-		return _is_water(known, square, clampi(x, square.x * SQUARE, square.x * SQUARE + SQUARE - 1),
+		return _is_water(known, square, plane, clampi(x, square.x * SQUARE, square.x * SQUARE + SQUARE - 1),
 			clampi(y, square.y * SQUARE, square.y * SQUARE + SQUARE - 1))
 	var rows: PackedStringArray = known[at]
 	var row := SQUARE - 1 - posmod(y, SQUARE)

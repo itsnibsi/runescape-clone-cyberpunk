@@ -64,7 +64,7 @@ fn world() -> TestWorld {
                 ..NpcLife::default()
             },
         }],
-        objects: [((WINDOW, 34, 32), window)].into(),
+        objects: [((WINDOW, 34, 32, 0), window)].into(),
         counters: [(34, 32)].into(),
         items: [
             (SCRAP, item("scrap_steel", false, None)),

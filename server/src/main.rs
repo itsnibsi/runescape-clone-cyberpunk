@@ -69,7 +69,7 @@ async fn main() {
         .npcs
         .iter()
         .find(|n| n.key == "npc.clinic_medic")
-        .map(|n| shared::coords::TileCoord::new(n.x, n.y, 0));
+        .map(|n| shared::coords::TileCoord::new(n.x, n.y, n.plane));
     let zones = shared::zones::load(&cli.content).unwrap_or_else(|e| {
         eprintln!("{e}");
         std::process::exit(1);

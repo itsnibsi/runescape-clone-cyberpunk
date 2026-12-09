@@ -760,7 +760,7 @@ impl World {
         }
     }
 
-    /// `::tele <x> <y>`: stand on that tile of the same plane at once. The player is told, onlookers see them gone for a
+    /// `::tele <x> <y> [level]`: stand on that tile (of the same level unless given) at once. The player is told, onlookers see them gone for a
     /// tick and back, and whatever they were walking to or working at is dropped.
     pub(super) fn tele_command<'a>(
         &mut self,
@@ -770,13 +770,16 @@ impl World {
     ) {
         let x = words.next().and_then(|w| w.parse::<i32>().ok());
         let y = words.next().and_then(|w| w.parse::<i32>().ok());
+        let level = words.next().map(|w| w.parse::<i16>().ok());
         let Some(player) = self.players.get(&id) else {
             return;
         };
-        let (Some(x), Some(y), None) = (x, y, words.next()) else {
-            return items::tell(player, "Usage: ::tele <x> <y>", out);
+        let (Some(x), Some(y), None, Some(level)) =
+            (x, y, words.next(), level.unwrap_or(Some(player.pos.plane)))
+        else {
+            return items::tell(player, "Usage: ::tele <x> <y> [level]", out);
         };
-        let at = TileCoord::new(x, y, player.pos.plane);
+        let at = TileCoord::new(x, y, level);
         if self.collision.get(at).contains(CollisionFlags::BLOCKED) {
             return items::tell(player, "You cannot stand there.", out);
         }
@@ -865,13 +868,14 @@ impl World {
             match p.pending {
                 None => h.u64(0),
                 Some(action) => {
-                    let (kind, a, x, y) = match action.target {
-                        Target::Npc(id) => (1, id, 0, 0),
-                        Target::Object((id, x, y)) => (2, id, x, y),
-                        Target::Ground(id) => (3, id, 0, 0),
+                    let (kind, a, x, y, level) = match action.target {
+                        Target::Npc(id) => (1, id, 0, 0, 0),
+                        Target::Object((id, x, y, level)) => (2, id, x, y, level),
+                        Target::Ground(id) => (3, id, 0, 0, 0),
                     };
                     h.u64(action.using.map_or(0, |s| u64::from(s) + 1));
-                    for v in [kind, a, x as u32, y as u32, u32::from(action.option)] {
+                    let level = u32::from(level as u16);
+                    for v in [kind, a, x as u32, y as u32, level, u32::from(action.option)] {
                         h.u64(u64::from(v));
                     }
                 }
@@ -913,8 +917,8 @@ impl World {
             h.u64(p.shop.map_or(0, u64::from));
         }
         for p in self.players.values() {
-            let (station, x, y) = p.station.unwrap_or_default();
-            for v in [station, x as u32, y as u32] {
+            let (station, x, y, level) = p.station.unwrap_or_default();
+            for v in [station, x as u32, y as u32, u32::from(level as u16)] {
                 h.u64(u64::from(v));
             }
             if let Some(Task::Make { recipe, left }) = p.work.map(|w| w.task) {
@@ -999,7 +1003,7 @@ impl Fnv {
     fn tile(&mut self, t: TileCoord) {
         self.u64(t.x as u32 as u64);
         self.u64(t.y as u32 as u64);
-        self.u64(t.plane as u64);
+        self.u64(t.plane as u16 as u64);
     }
 
     fn finish(&self) -> u64 {

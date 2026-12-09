@@ -143,7 +143,8 @@ pub struct SceneObject {
 }
 
 /// Objects are found by `(content id, anchor x, anchor y)`.
-pub type ObjectKey = (u32, i32, i32);
+/// Content id, anchor x and y, and level.
+pub type ObjectKey = (u32, i32, i32, i16);
 
 /// What the world needs to know of an item.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -217,7 +218,9 @@ impl Scene {
             .filter_map(|spawn| {
                 let def = content.defs.npcs.get(&spawn.key)?;
                 let stops = spawn.route.iter();
-                let stops = stops.map(|&(x, y)| TileCoord::new(x, y, 0)).collect();
+                let stops = stops
+                    .map(|&(x, y)| TileCoord::new(x, y, spawn.plane))
+                    .collect();
                 let movement = if def.in_water && !spawn.route.is_empty() {
                     Movement::Places(stops)
                 } else if !spawn.route.is_empty() {
@@ -230,7 +233,7 @@ impl Scene {
                 Some(SceneNpc {
                     npc: content.ids.id(&spawn.key)?,
                     name: def.name.clone(),
-                    pos: TileCoord::new(spawn.x, spawn.y, 0),
+                    pos: TileCoord::new(spawn.x, spawn.y, spawn.plane),
                     size: def.size,
                     options: def.options.clone(),
                     life: NpcLife {
@@ -253,12 +256,18 @@ impl Scene {
                 }
                 let id = content.ids.id(&placed.key)?;
                 let object = SceneObject {
-                    footprint: Footprint::of_object(def, placed.x, placed.y, placed.rot),
+                    footprint: Footprint::of_object(
+                        def,
+                        placed.x,
+                        placed.y,
+                        placed.rot,
+                        placed.plane,
+                    ),
                     standable: !def.blocks_walk,
                     options: def.options.clone(),
                     gather: gather(content, def.gather.as_ref()),
                 };
-                Some(((id, placed.x, placed.y), object))
+                Some(((id, placed.x, placed.y, placed.plane), object))
             })
             .collect();
         let counters = map
@@ -266,8 +275,9 @@ impl Scene {
             .iter()
             .filter_map(|placed| {
                 let def = content.defs.objects.get(&placed.key)?;
-                def.reach_over
-                    .then(|| Footprint::of_object(def, placed.x, placed.y, placed.rot))
+                def.reach_over.then(|| {
+                    Footprint::of_object(def, placed.x, placed.y, placed.rot, placed.plane)
+                })
             })
             .flat_map(|f| {
                 (f.x..f.x + f.width).flat_map(move |x| (f.y..f.y + f.length).map(move |y| (x, y)))
@@ -297,7 +307,7 @@ impl Scene {
             .filter_map(|spawn| {
                 Some(ItemSpawn {
                     item: content.ids.id(&spawn.key)?,
-                    pos: TileCoord::new(spawn.x, spawn.y, 0),
+                    pos: TileCoord::new(spawn.x, spawn.y, spawn.plane),
                 })
             })
             .collect();
