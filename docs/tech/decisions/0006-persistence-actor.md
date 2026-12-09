@@ -4,12 +4,14 @@ Status: accepted (2026-12-07)
 
 ## Decisions
 - **One persistence actor owns the database** (`server/src/persist/actor.rs`): a tokio task fed by an ordered command queue
-  (load, flush, wake-up, shutdown). The tick thread never does IO. It hands saves over with `PersistHandle::try_save`, which is
-  synchronous and cannot fail the caller.
-- **Saves are coalesced per character** in a shared map (newest wins), so memory is bounded by the number of characters however
-  slow the database is. Before the actor handles *any* command it writes every pending save, so a load queued after a save always
-  sees it. A failing write is logged at `error`, kept, and retried every `retry_interval`; a load that would return a character
-  with an unwritten save is refused rather than answered with stale data.
+  (load, flush, wake-up, shutdown). The world itself performs no database IO. The tick runner submits saves through
+  `PersistHandle::try_save`; normally this hand-off is immediate, but the bounded backlog deliberately applies tick-thread
+  backpressure at its configured capacity (see ADR 0014).
+- **Saves are coalesced per character** in a shared map (newest queued snapshot wins), with explicit limits for pending/in-flight
+  character saves and audit entries. If either limit is reached, the tick thread waits for committed writes to release capacity;
+  state and audit records are not silently discarded to keep the simulation running. Before the actor handles *any* command it
+  writes pending data, so a load queued after a save sees it. A failed write is retained and retried every `retry_interval`;
+  a load that would return a character with an unwritten save is refused rather than answered with stale data.
 - **Characters are versioned JSON snapshots** (`CharacterSnapshot`, `schema_version`) in one `data` column, not a column per
   field: the snapshot will grow inventory, skills and vars. Older versions migrate forward through `MIGRATIONS`; a newer version
   or garbage is `Unreadable`, and **an unreadable row is never overwritten** (login is refused with `DataUnreadable`, no
