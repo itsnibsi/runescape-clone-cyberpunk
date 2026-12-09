@@ -19,9 +19,12 @@ use std::io::{ErrorKind, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpStream};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::mpsc::{self, Receiver, SyncSender};
 use std::time::{Duration, Instant};
 use thiserror::Error;
+
+/// Maximum number of decoded server events waiting for the Godot main thread.
+const CLIENT_EVENT_CAPACITY: usize = 1024;
 
 /// What the server told us, in the order it happened.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -311,7 +314,9 @@ impl Session {
 
         stream.set_read_timeout(None).map_err(io)?;
         let reader = stream.try_clone().map_err(io)?;
-        let (tx, events) = mpsc::channel();
+        // A stalled main thread must not permit unbounded event growth. A full queue blocks this dedicated
+        // reader thread, propagating backpressure through the TCP receive window.
+        let (tx, events) = mpsc::sync_channel(CLIENT_EVENT_CAPACITY);
         let received = Arc::new(AtomicU64::new(0));
         let counter = received.clone();
         std::thread::Builder::new()
@@ -614,7 +619,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
 fn reader_loop(
     mut stream: TcpStream,
     mut fb: FrameBuffer,
-    tx: Sender<ClientEvent>,
+    tx: SyncSender<ClientEvent>,
     received: &AtomicU64,
 ) {
     let mut reason = None;
