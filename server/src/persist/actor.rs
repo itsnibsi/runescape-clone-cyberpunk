@@ -129,8 +129,7 @@ impl Pending {
             if queued.closed {
                 return None;
             }
-            let needs_save_slot = character_id
-                .is_some_and(|id| !queued.saves.contains_key(&id));
+            let needs_save_slot = character_id.is_some_and(|id| !queued.saves.contains_key(&id));
             let saves_full = needs_save_slot && queued.save_entries >= self.max_saves;
             let audit_full = audit_count > 0
                 && queued.audit_entries > 0
@@ -250,10 +249,7 @@ impl PersistHandle {
     /// calling tick thread waits if the bounded audit backlog is full; shutdown releases that wait to drain the queue.
     pub fn try_save(&self, req: SaveRequest) {
         let character_id = req.character_id;
-        let Some(mut queued) = self
-            .pending
-            .reserve(Some(character_id), req.audit.len())
-        else {
+        let Some(mut queued) = self.pending.reserve(Some(character_id), req.audit.len()) else {
             warn!(
                 character_id,
                 "save queued after the persistence actor stopped"
@@ -910,10 +906,7 @@ mod tests {
         store.failing.store(false, Ordering::SeqCst);
         let deadline = Instant::now() + Duration::from_secs(5);
         while stored_x(&store, id).await != 77 {
-            assert!(
-                Instant::now() < deadline,
-                "save never landed"
-            );
+            assert!(Instant::now() < deadline, "save never landed");
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
         let (audit_count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit")
@@ -962,21 +955,30 @@ mod tests {
         assert_eq!(h.pending.lock().save_entries, 2);
 
         store.blocked.store(false, Ordering::SeqCst);
-        assert!(h.flush().await.is_err(), "the first in-flight save should fail");
+        assert!(
+            h.flush().await.is_err(),
+            "the first in-flight save should fail"
+        );
         assert_eq!(
-            h.pending.lock().save_entries, 1,
+            h.pending.lock().save_entries,
+            1,
             "the failed save is coalesced into the newer queued snapshot"
         );
 
         store.failing.store(false, Ordering::SeqCst);
         h.flush().await.unwrap();
         assert_eq!(stored_x(&store, id).await, 88);
-        assert_eq!(h.pending.lock().save_entries, 0, "all save capacity is released");
-        let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit WHERE character_id = ?")
-            .bind(id)
-            .fetch_one(store.inner.pool())
-            .await
-            .unwrap();
+        assert_eq!(
+            h.pending.lock().save_entries,
+            0,
+            "all save capacity is released"
+        );
+        let (count,): (i64,) =
+            sqlx::query_as("SELECT COUNT(*) FROM item_audit WHERE character_id = ?")
+                .bind(id)
+                .fetch_one(store.inner.pool())
+                .await
+                .unwrap();
         assert_eq!(count, 2);
         p.shutdown().await;
     }
