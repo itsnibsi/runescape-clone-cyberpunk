@@ -41,13 +41,14 @@ The persistence actor counts queued **and in-flight** character saves against
 `PersistConfig.max_pending_audit_entries` (16,384 by default). Repeated saves for a character already waiting in
 the queue coalesce to the newest snapshot, but audit entries and standalone item-log entries are retained individually.
 
-When another audit submission would exceed the budget, the tick thread waits until the actor commits records and
-releases capacity. The actor continues retrying database writes independently. This deliberately pauses world
-simulation during a prolonged database outage rather than growing memory without bound or dropping economic history.
-An indivisible submission may exceed the configured budget if it is the only outstanding batch; later submissions
-wait for it to commit. During shutdown, blocked submissions are released so the last tick can finish, after which
-the actor drains the queue using the configured shutdown attempts. Any records still unwritten at that point are
-reported in an error log.
+When a new character save or audit submission would exceed its budget, the tick thread waits until the actor
+commits writes and releases capacity. Repeated saves for a character already waiting in the map replace its snapshot
+without consuming another save slot. The actor continues retrying database writes independently. This deliberately
+pauses world simulation during a prolonged database outage rather than growing memory without bound or dropping
+economic history. A single indivisible audit batch may exceed the configured audit budget if it is the only
+outstanding batch; later submissions wait for it to commit. During shutdown, blocked submissions are released so
+the last tick can finish, after which the actor drains the queue using the configured shutdown attempts. Any records
+still unwritten at that point are reported in an error log.
 
 ## Ordering guarantee
 `try_save` records the snapshot in a shared map first; the actor writes that map before handling any command, including a
