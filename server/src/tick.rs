@@ -202,6 +202,15 @@ pub struct TickHandle {
     persist: Option<PersistHandle>,
 }
 
+impl Drop for TickHandle {
+    fn drop(&mut self) {
+        if let Some(persist) = &self.persist {
+            persist.begin_draining();
+        }
+        let _ = self.stop.send(());
+    }
+}
+
 impl TickHandle {
     /// Ticks completed so far.
     pub fn ticks_completed(&self) -> u64 {
