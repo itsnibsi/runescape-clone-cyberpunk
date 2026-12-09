@@ -231,7 +231,7 @@ impl Persistence {
 
 impl PersistHandle {
     /// Log in: find or create the account and character for `name` (already validated), returning the saved state,
-    /// or `spawn` for a new character. Sees every `try_save` made before this call.
+    /// or `spawn` for a new character. Sees every `submit_save` made before this call.
     pub async fn load(
         &self,
         name: String,
@@ -247,7 +247,7 @@ impl PersistHandle {
 
     /// Queue a save. A newer snapshot replaces an unwritten older one, while every audit line is retained. The
     /// calling tick thread waits if either bounded backlog is full; shutdown releases that wait for the final tick.
-    pub fn try_save(&self, req: SaveRequest) {
+    pub fn submit_save(&self, req: SaveRequest) {
         let character_id = req.character_id;
         let Some(mut queued) = self.pending.reserve(Some(character_id), req.audit.len()) else {
             warn!(
@@ -268,7 +268,7 @@ impl PersistHandle {
 
     /// Queue log lines that belong to no save. The calling tick thread waits for durable writes when the
     /// configured audit backlog is full; entries are never dropped to make room.
-    pub fn try_record(&self, audit: Vec<AuditEntry>) {
+    pub fn submit_audit(&self, audit: Vec<AuditEntry>) {
         if !audit.is_empty() {
             let Some(mut queued) = self.pending.reserve(None, audit.len()) else {
                 warn!("item log queued after the persistence actor stopped");
@@ -624,7 +624,7 @@ mod tests {
         let (h, p) = Persistence::start_with(store, fast());
         let c = h.load("Bob".into(), at(32)).await.unwrap();
         assert!(c.is_new);
-        h.try_save(SaveRequest {
+        h.submit_save(SaveRequest {
             audit: Vec::new(),
             character_id: c.id,
             snapshot: at(50),
@@ -643,7 +643,7 @@ mod tests {
             tasks.push(tokio::spawn(async move {
                 let c = h.load(format!("Player {t}x"), at(0)).await.unwrap();
                 for k in 1..=100 {
-                    h.try_save(SaveRequest {
+                    h.submit_save(SaveRequest {
                         audit: Vec::new(),
                         character_id: c.id,
                         snapshot: at(k),
@@ -669,7 +669,7 @@ mod tests {
         }
         store.blocked.store(true, Ordering::SeqCst);
         for (i, id) in ids.iter().enumerate() {
-            h.try_save(SaveRequest {
+            h.submit_save(SaveRequest {
                 audit: Vec::new(),
                 character_id: *id,
                 snapshot: at(100 + i as i32),
@@ -689,7 +689,7 @@ mod tests {
         let id = h.load("Bob".into(), at(0)).await.unwrap().id;
         store.blocked.store(true, Ordering::SeqCst);
         for i in 1..=10_000 {
-            h.try_save(SaveRequest {
+            h.submit_save(SaveRequest {
                 audit: Vec::new(),
                 character_id: id,
                 snapshot: at(i),
@@ -719,7 +719,7 @@ mod tests {
         let second = h.load("Second".into(), at(0)).await.unwrap().id;
         store.blocked.store(true, Ordering::SeqCst);
 
-        h.try_save(SaveRequest {
+        h.submit_save(SaveRequest {
             character_id: first,
             snapshot: at(11),
             audit: Vec::new(),
@@ -735,7 +735,7 @@ mod tests {
 
         let waiting_handle = h.clone();
         let waiting = tokio::task::spawn_blocking(move || {
-            waiting_handle.try_save(SaveRequest {
+            waiting_handle.submit_save(SaveRequest {
                 character_id: second,
                 snapshot: at(22),
                 audit: Vec::new(),
@@ -765,7 +765,7 @@ mod tests {
         let (h, p) = Persistence::start_with(store.clone(), cfg);
         store.blocked.store(true, Ordering::SeqCst);
 
-        h.try_record(vec![audit(1), audit(2)]);
+        h.submit_audit(vec![audit(1), audit(2)]);
         let deadline = Instant::now() + Duration::from_secs(2);
         while store.record_attempts.load(Ordering::SeqCst) == 0 {
             assert!(
@@ -777,7 +777,7 @@ mod tests {
 
         let waiting_handle = h.clone();
         let waiting = tokio::task::spawn_blocking(move || {
-            waiting_handle.try_record(vec![audit(3)]);
+            waiting_handle.submit_audit(vec![audit(3)]);
         });
         tokio::time::sleep(Duration::from_millis(20)).await;
         assert!(
@@ -803,7 +803,7 @@ mod tests {
         let (h, p) = Persistence::start_with(store.clone(), fast());
         store.failing.store(true, Ordering::SeqCst);
 
-        h.try_record(vec![audit(12)]);
+        h.submit_audit(vec![audit(12)]);
         assert!(
             h.flush().await.is_err(),
             "flush should report the failed standalone audit write"
@@ -833,7 +833,7 @@ mod tests {
         let id = h.load("Bob".into(), at(0)).await.unwrap().id;
         store.blocked.store(true, Ordering::SeqCst);
 
-        h.try_save(SaveRequest {
+        h.submit_save(SaveRequest {
             character_id: id,
             snapshot: at(77),
             audit: vec![audit_for(Some(id), 1), audit_for(Some(id), 2)],
@@ -849,7 +849,7 @@ mod tests {
 
         let waiting_handle = h.clone();
         let waiting = tokio::task::spawn_blocking(move || {
-            waiting_handle.try_record(vec![audit(3)]);
+            waiting_handle.submit_audit(vec![audit(3)]);
         });
         tokio::time::sleep(Duration::from_millis(20)).await;
         assert!(
@@ -882,7 +882,7 @@ mod tests {
         let (h, p) = Persistence::start_with(store.clone(), cfg);
         store.blocked.store(true, Ordering::SeqCst);
 
-        h.try_record(vec![audit(1)]);
+        h.submit_audit(vec![audit(1)]);
         let deadline = Instant::now() + Duration::from_secs(2);
         while store.record_attempts.load(Ordering::SeqCst) == 0 {
             assert!(
@@ -894,7 +894,7 @@ mod tests {
 
         let waiting_handle = h.clone();
         let waiting = tokio::task::spawn_blocking(move || {
-            waiting_handle.try_record(vec![audit(2)]);
+            waiting_handle.submit_audit(vec![audit(2)]);
         });
         tokio::time::sleep(Duration::from_millis(20)).await;
         assert!(
@@ -925,7 +925,7 @@ mod tests {
         let (h, p) = Persistence::start_with(store.clone(), fast());
         let id = h.load("Bob".into(), at(0)).await.unwrap().id;
         store.failing.store(true, Ordering::SeqCst);
-        h.try_save(SaveRequest {
+        h.submit_save(SaveRequest {
             audit: vec![audit_for(Some(id), 9)],
             character_id: id,
             snapshot: at(77),
@@ -966,7 +966,7 @@ mod tests {
         store.blocked.store(true, Ordering::SeqCst);
         store.failing.store(true, Ordering::SeqCst);
 
-        h.try_save(SaveRequest {
+        h.submit_save(SaveRequest {
             character_id: id,
             snapshot: at(77),
             audit: vec![audit_for(Some(id), 1)],
@@ -980,7 +980,7 @@ mod tests {
             tokio::time::sleep(Duration::from_millis(1)).await;
         }
 
-        h.try_save(SaveRequest {
+        h.submit_save(SaveRequest {
             character_id: id,
             snapshot: at(88),
             audit: vec![audit_for(Some(id), 2)],
@@ -1029,7 +1029,7 @@ mod tests {
         );
         let id = h.load("Bob".into(), at(0)).await.unwrap().id;
         store.failing.store(true, Ordering::SeqCst);
-        h.try_save(SaveRequest {
+        h.submit_save(SaveRequest {
             character_id: id,
             snapshot: at(88),
             audit: vec![audit_for(Some(id), 8)],
@@ -1074,7 +1074,7 @@ mod tests {
         let (h, p) = Persistence::start_with(store.clone(), cfg);
         let id = h.load("Bob".into(), at(0)).await.unwrap().id;
         store.failing.store(true, Ordering::SeqCst);
-        h.try_save(SaveRequest {
+        h.submit_save(SaveRequest {
             audit: Vec::new(),
             character_id: id,
             snapshot: at(88),
@@ -1087,7 +1087,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn try_save_never_blocks_even_with_a_full_queue() {
+    async fn repeated_saves_for_one_character_coalesce_while_store_is_blocked() {
+        // This tests per-character coalescing, not the queue capacity. A distinct-character backlog is covered above.
         let store = Flaky::new().await;
         let cfg = PersistConfig { queue: 2, ..fast() };
         let (h, p) = Persistence::start_with(store.clone(), cfg);
@@ -1095,7 +1096,7 @@ mod tests {
         store.blocked.store(true, Ordering::SeqCst);
         let started = Instant::now();
         for i in 0..5_000 {
-            h.try_save(SaveRequest {
+            h.submit_save(SaveRequest {
                 audit: Vec::new(),
                 character_id: id,
                 snapshot: at(i),
@@ -1135,7 +1136,7 @@ mod tests {
             h.load("Bob".into(), at(0)).await,
             Err(PersistError::Unavailable)
         );
-        h.try_save(SaveRequest {
+        h.submit_save(SaveRequest {
             audit: Vec::new(),
             character_id: 1,
             snapshot: at(1),
