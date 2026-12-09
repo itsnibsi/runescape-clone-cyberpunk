@@ -8,6 +8,9 @@ const PER_HEIGHT := 0.648
 func _init() -> void:
 	billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	no_depth_test = true
+	# Words are drawn over everything transparent, water included, whatever the sort order of the moment.
+	render_priority = 10
+	outline_render_priority = 9
 	fixed_size = true
 	outline_size = 6
 

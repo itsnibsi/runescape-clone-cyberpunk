@@ -156,6 +156,7 @@ func _water(square: Vector2i, rows: PackedStringArray) -> MeshInstance3D:
 	var water := _mesh(square, tiles, 0.004)
 	var material := ShaderMaterial.new()
 	material.shader = WATER_SHADER
+	material.render_priority = -10  # behind other transparent things: labels, rings, fishing spots
 	material.set_shader_parameter("noise", _noise())
 	material.set_shader_parameter("shore", ImageTexture.create_from_image(Image.create_from_data(size, size, false, Image.FORMAT_R8, wet)))
 	# World x and z of the mask's north-west corner.
