@@ -267,10 +267,8 @@ async fn two_simultaneous_logins_have_exactly_one_winner() {
         let name = format!("Racer {round}");
 
         // Complete both handshakes before either client attempts to claim the same character.
-        let (mut first, mut second) = tokio::join!(
-            Client::connect(server.addr),
-            Client::connect(server.addr)
-        );
+        let (mut first, mut second) =
+            tokio::join!(Client::connect(server.addr), Client::connect(server.addr));
         tokio::join!(first.hello(), second.hello());
 
         // Release both Login writes together, with the test as the third barrier participant.
@@ -279,9 +277,7 @@ async fn two_simultaneous_logins_have_exactly_one_winner() {
                        name: String,
                        barrier: std::sync::Arc<tokio::sync::Barrier>| async move {
             barrier.wait().await;
-            client
-                .send(&ClientMessage::Login { name })
-                .await;
+            client.send(&ClientMessage::Login { name }).await;
             let verdict = match client.recv().await {
                 Some(ServerMessage::LoginReply(reply)) => reply,
                 other => panic!("expected LoginReply, got {other:?}"),
@@ -295,28 +291,27 @@ async fn two_simultaneous_logins_have_exactly_one_winner() {
         );
 
         assert!(
-            matches!(a, LoginReply::Accepted { .. })
-                ^ matches!(b, LoginReply::Accepted { .. }),
+            matches!(a, LoginReply::Accepted { .. }) ^ matches!(b, LoginReply::Accepted { .. }),
             "round {round}: {a:?} / {b:?}"
         );
         if matches!(a, LoginReply::Accepted { .. }) {
-            assert!(matches!(
-                b,
-                LoginReply::Rejected(LoginRejection::AlreadyLoggedIn)
-            ), "round {round}: loser returned {b:?}");
-            assert!(matches!(
-                ca.recv().await,
-                Some(ServerMessage::Welcome { .. })
-            ), "round {round}: accepted login never entered the world");
+            assert!(
+                matches!(b, LoginReply::Rejected(LoginRejection::AlreadyLoggedIn)),
+                "round {round}: loser returned {b:?}"
+            );
+            assert!(
+                matches!(ca.recv().await, Some(ServerMessage::Welcome { .. })),
+                "round {round}: accepted login never entered the world"
+            );
         } else {
-            assert!(matches!(
-                a,
-                LoginReply::Rejected(LoginRejection::AlreadyLoggedIn)
-            ), "round {round}: loser returned {a:?}");
-            assert!(matches!(
-                cb.recv().await,
-                Some(ServerMessage::Welcome { .. })
-            ), "round {round}: accepted login never entered the world");
+            assert!(
+                matches!(a, LoginReply::Rejected(LoginRejection::AlreadyLoggedIn)),
+                "round {round}: loser returned {a:?}"
+            );
+            assert!(
+                matches!(cb.recv().await, Some(ServerMessage::Welcome { .. })),
+                "round {round}: accepted login never entered the world"
+            );
         }
         assert_eq!(server.player_count(), 1, "round {round}");
         server.stop().await;
