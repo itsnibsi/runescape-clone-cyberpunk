@@ -115,6 +115,10 @@ pub enum ClientEvent {
         entity: u32,
         at: Option<TileCoord>,
     },
+    /// We were moved straight to a tile.
+    Teleported {
+        at: TileCoord,
+    },
     /// Someone, perhaps us, turned to face a tile.
     Facing {
         entity: u32,
@@ -595,6 +599,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         }
         ServerMessage::Working { entity, at } => vec![ClientEvent::Working { entity, at }],
         ServerMessage::Facing { entity, at } => vec![ClientEvent::Facing { entity, at }],
+        ServerMessage::Teleported { at } => vec![ClientEvent::Teleported { at }],
         ServerMessage::Layout { layout } => vec![ClientEvent::Layout(layout)],
         ServerMessage::Disconnect { reason: r } => {
             *reason = Some(r);

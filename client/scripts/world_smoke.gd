@@ -164,7 +164,7 @@ func _logging_out() -> Variant:
 			conn.shutdown()
 		else:
 			left_at = _tile(conn.entity_position(conn.own_id())) + Vector2i(2, 0)
-			await _walk_to(world, conn, left_at)
+			await _stand_at(world, conn, left_at)
 			_key(world, KEY_ESCAPE)
 			await get_tree().process_frame
 			_press(world, world.settings.button_rect("Log out").get_center(), MOUSE_BUTTON_LEFT)
@@ -1085,7 +1085,7 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 
 	world.rig.distance = 14.0
 	world.rig.set_angles(0.0, deg_to_rad(52.0))
-	await _walk_to(world, conn, here)
+	await _stand_at(world, conn, here)
 	for slot: int in [slots[0], slots[1], scrip]:
 		await _pause()
 		conn.drop_item(slot)
@@ -1225,7 +1225,7 @@ func _gathering(world: Node3D, conn: Node) -> Variant:
 	var skills: Control = world.slot_panels.skills
 	if skills.level_of("Salvaging") != 1 or skills.total() != 4:
 		return "a new character's skills total %d" % skills.total()
-	await _walk_to(world, conn, Vector2i(25, 17))
+	await _stand_at(world, conn, Vector2i(25, 17))
 	var own: int = conn.own_id()
 	await _pause()
 	conn.say("::item pry_bar")
@@ -1280,9 +1280,7 @@ func _gathering(world: Node3D, conn: Node) -> Variant:
 	if not await _until(func() -> bool: return world.messages.lines().has("You make a shiv.")):
 		return "no shiv: %s" % [world.messages.lines().slice(-3)]
 
-	# In two legs, each short enough to walk within one wait.
-	await _walk_to(world, conn, Vector2i(33, 14))
-	await _walk_to(world, conn, Vector2i(41, 12))
+	await _stand_at(world, conn, Vector2i(41, 12))
 	var spot := -1
 	for id: int in world.npcs:
 		if world.npcs[id].name == "Fishing spot":
@@ -1296,7 +1294,7 @@ func _gathering(world: Node3D, conn: Node) -> Variant:
 func _banking(world: Node3D, conn: Node) -> Variant:
 	var bank: Control = world.bank
 	var bag: Control = world.slot_panels.inventory
-	await _walk_to(world, conn, Vector2i(25, 29))
+	await _stand_at(world, conn, Vector2i(25, 29))
 	var odile := -1
 	for id: int in world.npcs:
 		if world.npcs[id].name == "Odile":
@@ -1477,7 +1475,7 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 		return "at 1024 x 640 the bank is at %s" % [bank.get_global_rect()]
 	get_tree().root.size = Vector2i(1280, 720)
 
-	await _walk_to(world, conn, Vector2i(26, 29))
+	await _stand_at(world, conn, Vector2i(26, 29))
 	if bank.visible:
 		return "walking off left the bank open"
 	if world.veils.inventory.notice() != "":
@@ -1488,7 +1486,7 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 func _shopping(world: Node3D, conn: Node) -> Variant:
 	var shop: Control = world.shop
 	var bag: Control = world.slot_panels.inventory
-	await _walk_to(world, conn, Vector2i(25, 34))
+	await _stand_at(world, conn, Vector2i(25, 34))
 	var bel := -1
 	for id: int in world.npcs:
 		if world.npcs[id].name == "Bel":
@@ -1661,10 +1659,19 @@ Currently unavailable":
 	conn.interact_npc(bel, 0, false)
 	if not await _until(func() -> bool: return shop.visible):
 		return "the shop did not open a third time"
-	await _walk_to(world, conn, Vector2i(26, 34))
+	await _stand_at(world, conn, Vector2i(26, 34))
 	if shop.visible:
 		return "walking off left the shop open"
 	return ""
+
+## Stand on a tile at once, with the dev command, so a check starts where it means to without a walk there. Walking
+## itself is what `_walk_to` is for.
+func _stand_at(world: Node3D, conn: Node, tile: Vector2i) -> void:
+	await _pause()
+	conn.say("::tele %d %d" % [tile.x, tile.y])
+	await _until(func() -> bool: return conn.entity_position(conn.own_id()) == Vector2(tile))
+	for i in 3:
+		await get_tree().process_frame
 
 func _walk_to(world: Node3D, conn: Node, tile: Vector2i) -> void:
 	await _pause()

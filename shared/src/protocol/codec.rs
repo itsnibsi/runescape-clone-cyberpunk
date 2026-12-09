@@ -592,6 +592,12 @@ mod tests {
                 },
                 vec![30, 1, 66, 64, 0],
             ),
+            (
+                ServerMessage::Teleported {
+                    at: TileCoord::new(20, 15, 0),
+                },
+                vec![31, 40, 30, 0],
+            ),
         ] {
             assert_eq!(encode(&msg).unwrap(), bytes);
         }

@@ -40,6 +40,8 @@ mod shop_tests;
 mod skills;
 #[cfg(test)]
 mod skills_tests;
+#[cfg(test)]
+mod teleport_tests;
 mod timers;
 #[cfg(test)]
 mod timers_tests;
@@ -729,6 +731,39 @@ impl World {
             p.bank_open = false;
             p.shop = None;
             p.station = None;
+        }
+    }
+
+    /// `::tele <x> <y>`: stand on that tile of the same plane at once. The player is told, onlookers see them gone for a
+    /// tick and back, and whatever they were walking to or working at is dropped.
+    pub(super) fn tele_command<'a>(
+        &mut self,
+        id: PlayerId,
+        mut words: impl Iterator<Item = &'a str>,
+        out: &mut Vec<Outbound>,
+    ) {
+        let x = words.next().and_then(|w| w.parse::<i32>().ok());
+        let y = words.next().and_then(|w| w.parse::<i32>().ok());
+        let Some(player) = self.players.get(&id) else {
+            return;
+        };
+        let (Some(x), Some(y), None) = (x, y, words.next()) else {
+            return items::tell(player, "Usage: ::tele <x> <y>", out);
+        };
+        let at = TileCoord::new(x, y, player.pos.plane);
+        if self.collision.get(at).contains(CollisionFlags::BLOCKED) {
+            return items::tell(player, "You cannot stand there.", out);
+        }
+        self.teleport(id, at);
+        self.jumped.insert(id.0);
+        if let Some(player) = self.players.get_mut(&id) {
+            player.work = None;
+            player.busy = 0;
+            player.chasing = None;
+            out.push(Outbound {
+                conn: player.conn,
+                msg: ServerMessage::Teleported { at },
+            });
         }
     }
 

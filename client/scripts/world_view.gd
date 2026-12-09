@@ -573,6 +573,12 @@ func _handle_event(event: Dictionary) -> void:
 		"working":
 			if views.has(event.id):
 				views[event.id].set_working(Vector2(event.x, event.y) if event.active else null)
+		"teleported":
+			var own_id: int = conn.own_id()
+			if views.has(own_id):
+				views[own_id].snap(Vector2(event.x, event.y))
+				rig.snap_to(views[own_id].position)
+			has_destination = false
 		"facing":
 			if views.has(event.id):
 				views[event.id].face(TileSpace.to_world(Vector2(event.x, event.y)))

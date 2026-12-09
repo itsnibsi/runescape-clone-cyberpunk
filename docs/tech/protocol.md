@@ -28,6 +28,10 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 20 (teleport)
+Server adds `Teleported { at }` (31), sent to a player moved by the `::tele` dev command: the client stands there at once,
+no walking. Onlookers are told nothing new: they see the player leave and, a tick later, come into view at the new tile.
+
 ### Protocol 19 (facing)
 Server adds `Facing { entity, at }` (30): sent to the actor and to everyone who sees them (or an NPC) when an action is
 answered, never when the target cannot be reached. `at` is the nearest tile of the target's footprint; an NPC acted on

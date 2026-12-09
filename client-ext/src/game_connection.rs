@@ -733,6 +733,13 @@ impl GameConnection {
                         "y" => i64::from(tile.y),
                     });
                 }
+                ClientEvent::Teleported { at } => {
+                    out.push(&vdict! {
+                        "type" => "teleported",
+                        "x" => i64::from(at.x),
+                        "y" => i64::from(at.y),
+                    });
+                }
                 ClientEvent::Facing { entity, at } => {
                     out.push(&vdict! {
                         "type" => "facing",

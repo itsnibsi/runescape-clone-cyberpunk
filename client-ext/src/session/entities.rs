@@ -175,6 +175,11 @@ impl EntityTable {
                 self.entities
                     .insert(*player_id, Entity::new(*position, *tick, now));
             }
+            ClientEvent::Teleported { at } => {
+                if let Some(own) = self.own {
+                    self.entities.insert(own, Entity::new(*at, self.tick, now));
+                }
+            }
             ClientEvent::Entered { tick, entities } => {
                 self.tick = self.tick.max(*tick);
                 for e in entities {
@@ -380,6 +385,22 @@ mod tests {
         assert_eq!(table.position_at(1, t0), Some((32.0, 32.0)));
         assert_eq!(table.position_at(1, t0 + MS(5000)), Some((32.0, 32.0)));
         assert_eq!(table.position_at(99, t0), None);
+    }
+
+    #[test]
+    fn a_teleport_places_the_player_at_once_even_mid_walk() {
+        let (mut table, t0) = (EntityTable::new(), Instant::now());
+        welcome(&mut table, t0);
+        moved(&mut table, 2, 1, &[t(33, 32), t(34, 32)], false, t0);
+        table.apply(&ClientEvent::Teleported { at: t(10, 20) }, t0 + MS(100));
+        assert_eq!(table.position_at(1, t0 + MS(100)), Some((10.0, 20.0)));
+        assert_eq!(table.position_at(1, t0 + MS(5000)), Some((10.0, 20.0)));
+        assert_eq!(table.own_id(), Some(1));
+        moved(&mut table, 3, 1, &[t(11, 20)], false, t0 + MS(200));
+        assert!(
+            approx(x_at(&table, t0 + MS(800)), 11.0),
+            "walking carries on from there"
+        );
     }
 
     #[test]

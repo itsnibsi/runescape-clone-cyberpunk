@@ -16,7 +16,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 19;
+pub const PROTOCOL_VERSION: u16 = 20;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -312,6 +312,10 @@ pub enum ServerMessage {
     /// Someone the recipient can see (or the recipient) has turned to face the thing on tile `at`.
     Facing {
         entity: u32,
+        at: TileCoord,
+    },
+    /// The recipient was moved straight to `at` (the `::tele` dev command): stand there at once, no walking.
+    Teleported {
         at: TileCoord,
     },
 }
