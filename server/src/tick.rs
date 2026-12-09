@@ -1,7 +1,8 @@
 //! The tick runner: owns the [`World`] on a dedicated thread and paces it at a fixed interval.
 //!
 //! Network tasks talk to it only through channels: they send [`NetEvent`]s in, and every connection has a bounded
-//! outbound queue the runner fills with `try_send`. The runner never awaits, so a slow socket cannot delay a tick.
+//! outbound queue the runner fills with `try_send`. It never waits on socket IO. If persistence audit backpressure
+//! reaches its limit, it pauses ticks until records are committed rather than dropping them.
 //! The wall clock is used here for pacing and diagnostics only; the world never sees it.
 
 use crate::online::OnlineClaim;
@@ -198,6 +199,7 @@ pub struct TickHandle {
     thread: Option<JoinHandle<()>>,
     ticks: Arc<AtomicU64>,
     players: Arc<AtomicUsize>,
+    persist: Option<PersistHandle>,
 }
 
 impl TickHandle {
@@ -213,6 +215,9 @@ impl TickHandle {
 
     /// Stop after the current tick, tell every connection the server is shutting down, and join the thread.
     pub fn shutdown(mut self) {
+        if let Some(persist) = &self.persist {
+            persist.begin_draining();
+        }
         let _ = self.stop.send(());
         if let Some(t) = self.thread.take() {
             let _ = t.join();
@@ -245,6 +250,7 @@ impl TickRunner {
         let (stop, stop_rx) = std_mpsc::channel();
         let ticks = Arc::new(AtomicU64::new(0));
         let players = Arc::new(AtomicUsize::new(0));
+        let shutdown_persist = persist.clone();
         let stats = world.is_dev().then(TickStats::default);
         let state = LoopState {
             stats,
@@ -271,6 +277,7 @@ impl TickRunner {
             thread: Some(thread),
             ticks,
             players,
+            persist: shutdown_persist,
         }
     }
 }
