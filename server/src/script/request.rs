@@ -137,6 +137,16 @@ impl Keys {
                 }
             }
             "relocate" => Request::Relocate,
+            "move_to" => {
+                let bad = || "move_to takes whole numbers x, y and level".to_string();
+                let mut number = || values.next().as_ref().and_then(whole).ok_or_else(bad);
+                let (x, y, level) = (number()?, number()?, number()?);
+                Request::MoveTo {
+                    x: i32::try_from(x).map_err(|_| bad())?,
+                    y: i32::try_from(y).map_err(|_| bad())?,
+                    level: i16::try_from(level).map_err(|_| bad())?,
+                }
+            }
             other => return Err(format!("unknown request {other:?}")),
         })
     }

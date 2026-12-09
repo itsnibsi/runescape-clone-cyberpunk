@@ -23,6 +23,11 @@ name = "Mara"
 examine = "Counting."
 model = "m.tscn"
 options = ["Talk to", "Poke"]
+[object.ladder]
+name = "Ladder"
+examine = "Down."
+model = "l.tscn"
+options = ["Climb-down", "Look"]
 [var.count]
 type = "int"
 default = 5
@@ -30,8 +35,8 @@ default = 5
 type = "bool"
 "#;
     std::fs::write(dir.path().join("data/test.toml"), data).unwrap();
-    let lock = "version = 1\n[next]\nitem = 3\nnpc = 2\nvar = 3\n[item]\nplank = 1\nscrip = 2\n\
-                [npc]\nmara = 1\n[var]\ncount = 1\nseen = 2\n";
+    let lock = "version = 1\n[next]\nitem = 3\nnpc = 2\nobject = 2\nvar = 3\n[item]\nplank = 1\nscrip = 2\n\
+                [npc]\nmara = 1\n[object]\nladder = 1\n[var]\ncount = 1\nseen = 2\n";
     std::fs::write(dir.path().join("ids.lock"), lock).unwrap();
     Content::load(dir.path()).unwrap()
 }
@@ -49,8 +54,17 @@ fn talking(body: &str) -> ScriptHost {
     ScriptHost::load(&[source("t.luau", &code)], &content()).unwrap()
 }
 
+fn ada() -> ScriptPlayer {
+    ScriptPlayer {
+        name: "Ada".into(),
+        x: 10,
+        y: 20,
+        level: 0,
+    }
+}
+
 fn start(host: &ScriptHost) -> Script {
-    host.start(NPC, "Talk to", "Ada").unwrap()
+    host.start(NPC, "Talk to", &ada()).unwrap()
 }
 
 /// The first step of a "Talk to" with `body`.
@@ -146,7 +160,7 @@ fn only_registered_options_are_handled() {
     assert!(host.handles(NPC, "Talk to"));
     assert!(!host.handles(NPC, "Poke"));
     assert!(!host.handles(99, "Talk to"));
-    assert!(host.start(NPC, "Poke", "Ada").is_none());
+    assert!(host.start(NPC, "Poke", &ada()).is_none());
 }
 
 #[test]
@@ -163,7 +177,11 @@ fn runaway_scripts_are_ended_and_the_next_one_still_runs() {
         let mut bad = start(&host);
         let step = host.resume(&mut bad, Answer::Go);
         assert!(matches!(step, Step::Failed(_)), "{body}: {step:?}");
-        let mut good = host.start(NPC, "Talk to", "Bo").unwrap();
+        let bo = ScriptPlayer {
+            name: "Bo".into(),
+            ..ada()
+        };
+        let mut good = host.start(NPC, "Talk to", &bo).unwrap();
         assert_eq!(host.resume(&mut good, Answer::Go), say("fine"), "{body}");
     }
 }
@@ -364,4 +382,100 @@ fn a_timer_needs_a_real_npc_a_name_a_sensible_range_and_no_twin() {
     ] {
         assert!(load(&bad).is_err(), "{bad}");
     }
+}
+
+const LADDER: u32 = 1;
+
+fn ladder() -> ScriptObject {
+    ScriptObject {
+        x: 11,
+        y: 20,
+        level: 0,
+        rot: 1,
+        width: 1,
+        length: 2,
+    }
+}
+
+#[test]
+fn an_object_handler_knows_where_the_player_and_the_object_are_and_can_move_the_player() {
+    let code = r#"
+on_object("object.ladder", "Climb-down", function(player, object)
+    message(player.name .. " at " .. player.x .. "," .. player.y .. "," .. player.level)
+    message(object.x .. "," .. object.y .. "," .. object.level .. " turned " .. object.rot
+        .. " covering " .. object.width .. "x" .. object.length)
+    if move_to(object.x, object.y + 1, object.level - 1) then
+        message("down")
+    end
+end)
+"#;
+    let host = ScriptHost::load(&[source("l.luau", code)], &content()).unwrap();
+    assert!(host.handles_object(LADDER, "Climb-down"));
+    assert!(!host.handles_object(LADDER, "Look"));
+    assert!(
+        !host.handles(LADDER, "Climb-down"),
+        "objects and NPCs are apart"
+    );
+    let mut script = host
+        .start_object(LADDER, "Climb-down", &ada(), &ladder())
+        .unwrap();
+    let message = |text: &str| Step::Ask(Request::Message(text.into()));
+    assert_eq!(
+        host.resume(&mut script, Answer::Go),
+        message("Ada at 10,20,0")
+    );
+    assert_eq!(
+        host.resume(&mut script, Answer::Go),
+        message("11,20,0 turned 1 covering 1x2")
+    );
+    assert_eq!(
+        host.resume(&mut script, Answer::Go),
+        Step::Ask(Request::MoveTo {
+            x: 11,
+            y: 21,
+            level: -1
+        })
+    );
+    assert_eq!(host.resume(&mut script, Answer::Yes(true)), message("down"));
+    assert_eq!(host.resume(&mut script, Answer::Go), Step::Finished);
+}
+
+#[test]
+fn an_object_handler_needs_a_real_object_and_option_and_no_twin() {
+    let load = |code: &str| ScriptHost::load(&[source("o.luau", code)], &content());
+    let empty = "on_object(%, function() end)";
+    for (args, why) in [
+        (
+            "\"object.lader\", \"Climb-down\"",
+            "there is no object.lader",
+        ),
+        ("\"object.ladder\", \"Jump\"", "has no option"),
+    ] {
+        let errors = load(&empty.replace('%', args)).err().unwrap().join("\n");
+        assert!(errors.contains(why), "{errors}");
+    }
+    let twice = "on_object(\"object.ladder\", \"Climb-down\", function() end)\n".repeat(2);
+    let errors = load(&twice).err().unwrap().join("\n");
+    assert!(errors.contains("already has a handler"), "{errors}");
+}
+
+#[test]
+fn move_to_wants_three_whole_numbers() {
+    for call in [
+        "move_to(1, 2)",
+        "move_to(1.5, 2, 0)",
+        "move_to(\"a\", 2, 0)",
+        "move_to(1, 2, 40000)",
+    ] {
+        let why = failure(call);
+        assert!(why.contains("move_to"), "{call}: {why}");
+    }
+    assert_eq!(
+        first("move_to(-3, 4, -2)"),
+        Step::Ask(Request::MoveTo {
+            x: -3,
+            y: 4,
+            level: -2
+        })
+    );
 }

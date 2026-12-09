@@ -25,7 +25,26 @@ end)
 | `exchange({ take = { [item] = n }, give = { [item] = n } })` | All of it or nothing; returns which. Saved and audited at once |
 | `var(key)`, `set_var(key, value)` | Read and write a character's var (`data/vars.toml`); saved at once |
 
-`player.name` is the only thing in `player` so far.
+`player` holds `name`, and `x`, `y` and `level` where the player stands when the handler starts.
+
+## Objects
+```lua
+on_object("object.ladder_down", "Climb-down", function(player, object)
+    if move_to(object.x, object.y - 1, object.level - 1) then
+        message("You climb down into the dark.")
+    end
+end)
+```
+
+| Call | Does |
+|---|---|
+| `on_object(object, option, run)` | Answers that option of every placed object of that kind, once the player has reached it |
+| `move_to(x, y, level)` | Stands the player on that tile at once, on any level; false (and nothing moves) if it is blocked or not mapped. Ends any walk or work, like `::tele` |
+
+`object` holds the placed object's anchor `x`, `y` and `level`, its quarter turns `rot` (counter-clockwise; unturned it
+faces north), and the `width` and `length` it covers once turned. `say` and `options` in an object's handler are the
+player's own lines. Ladders, hatches, manholes and stairs are all in `common/climbing.luau`: a new one needs placing
+only (`docs/design/maps.md`).
 
 ## Rules
 - **Set vars before the line that announces them.** The player can walk away at any `say` or `options`, and the script
@@ -99,7 +118,7 @@ combat behaviour, quests, doors, ladders, NPC AI, interfaces, puzzles, minigames
 - Hot reload of content data is separate and still wanted (`docs/backlog.md`).
 
 ## Not yet
-`wait_ticks`, `walk_to`, handlers for objects, items and areas, world timers, varbits, client-side scripts. Each arrives with
+`wait_ticks`, `walk_to`, handlers for items and areas, world timers, varbits, client-side scripts. Each arrives with
 the first content that needs it.
 
 ## Intended

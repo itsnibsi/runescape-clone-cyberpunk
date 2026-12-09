@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/Concrete034/color.jpg" id="1_rtuxv"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/Concrete034/normalgl.jpg" id="2_s8nn7"]
+
+[resource]
+albedo_color = Color(0.56, 0.55, 0.52, 1)
+albedo_texture = ExtResource("1_rtuxv")
+roughness = 0.9
+normal_enabled = true
+normal_texture = ExtResource("2_s8nn7")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true

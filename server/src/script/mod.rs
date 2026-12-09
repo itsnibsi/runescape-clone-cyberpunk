@@ -97,6 +97,12 @@ pub enum Request {
     },
     /// Move the NPC whose timer this is to another of its places.
     Relocate,
+    /// Stand the player on this tile at once, if it can be stood on; answered yes or no.
+    MoveTo {
+        x: i32,
+        y: i32,
+        level: i16,
+    },
 }
 
 /// What a script is resumed with.
@@ -118,12 +124,33 @@ pub enum Step {
     Failed(String),
 }
 
+/// Who a handler runs for, as the script sees them (`player`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ScriptPlayer {
+    pub name: String,
+    pub x: i32,
+    pub y: i32,
+    pub level: i16,
+}
+
+/// The placed object an object handler runs for (`object`): its anchor, level, quarter turns and the tiles it covers
+/// once turned (`x`, `y` is then not always the south-west corner; see `Footprint::of_object`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ScriptObject {
+    pub x: i32,
+    pub y: i32,
+    pub level: i16,
+    pub rot: u8,
+    pub width: i32,
+    pub length: i32,
+}
+
 /// One run of a handler.
 #[derive(Debug)]
 pub struct Script {
     thread: Thread,
-    /// The handler's argument, until it has started.
-    player: Option<mlua::Table>,
+    /// The handler's arguments, until it has started.
+    player: Option<Vec<Value>>,
     /// The next number answered is a boolean var.
     boolean: bool,
 }
@@ -181,6 +208,8 @@ struct Timer {
 #[derive(Default)]
 struct Registry {
     options: Handlers,
+    /// By object content id and option.
+    objects: Handlers,
     /// By NPC content id and timer name.
     timers: BTreeMap<(u32, String), Timer>,
 }
@@ -229,15 +258,48 @@ impl ScriptHost {
             .contains_key(&(npc, option.to_string()))
     }
 
+    pub fn handles_object(&self, object: u32, option: &str) -> bool {
+        self.registry
+            .objects
+            .contains_key(&(object, option.to_string()))
+    }
+
     /// A run of the handler for an NPC's option, not yet started.
-    pub fn start(&self, npc: u32, option: &str, player: &str) -> Option<Script> {
+    pub fn start(&self, npc: u32, option: &str, player: &ScriptPlayer) -> Option<Script> {
         let handler = self.registry.options.get(&(npc, option.to_string()))?;
+        self.begin(handler, |lua| Ok(vec![player_table(lua, player)?]))
+    }
+
+    /// A run of the handler for an object's option, not yet started.
+    pub fn start_object(
+        &self,
+        object: u32,
+        option: &str,
+        player: &ScriptPlayer,
+        placed: &ScriptObject,
+    ) -> Option<Script> {
+        let handler = self.registry.objects.get(&(object, option.to_string()))?;
+        self.begin(handler, |lua| {
+            let table = lua.create_table()?;
+            table.set("x", placed.x)?;
+            table.set("y", placed.y)?;
+            table.set("level", placed.level)?;
+            table.set("rot", placed.rot)?;
+            table.set("width", placed.width)?;
+            table.set("length", placed.length)?;
+            Ok(vec![player_table(lua, player)?, Value::Table(table)])
+        })
+    }
+
+    fn begin(
+        &self,
+        handler: &Function,
+        arguments: impl FnOnce(&Lua) -> mlua::Result<Vec<Value>>,
+    ) -> Option<Script> {
         let build = || -> mlua::Result<Script> {
-            let table = self.lua.create_table()?;
-            table.set("name", player)?;
             Ok(Script {
                 thread: self.lua.create_thread(handler.clone())?,
-                player: Some(table),
+                player: Some(arguments(&self.lua)?),
                 boolean: false,
             })
         };
@@ -288,16 +350,16 @@ impl ScriptHost {
 
     fn step(&self, script: &mut Script, answer: Answer) -> Step {
         self.used.store(0, Ordering::Relaxed);
-        let argument = match (script.player.take(), answer) {
-            (Some(player), _) => Some(Value::Table(player)),
-            (None, Answer::Go) => None,
-            (None, Answer::Yes(yes)) => Some(Value::Boolean(yes)),
-            (None, Answer::Number(n)) if script.boolean => Some(Value::Boolean(n != 0)),
-            (None, Answer::Number(n)) => Some(Value::Number(f64::from(n))),
-            (None, Answer::Choice(n)) => Some(Value::Number(f64::from(n) + 1.0)),
+        let arguments: Vec<Value> = match (script.player.take(), answer) {
+            (Some(first), _) => first,
+            (None, Answer::Go) => Vec::new(),
+            (None, Answer::Yes(yes)) => vec![Value::Boolean(yes)],
+            (None, Answer::Number(n)) if script.boolean => vec![Value::Boolean(n != 0)],
+            (None, Answer::Number(n)) => vec![Value::Number(f64::from(n))],
+            (None, Answer::Choice(n)) => vec![Value::Number(f64::from(n) + 1.0)],
         };
         script.boolean = false;
-        let arguments: MultiValue = argument.into_iter().collect();
+        let arguments: MultiValue = arguments.into_iter().collect();
         let yielded = script.thread.resume::<MultiValue>(arguments);
         // `pcall` can swallow the interrupt's error, so the count is what decides.
         if self.used.load(Ordering::Relaxed) > BUDGET {
@@ -312,6 +374,44 @@ impl ScriptHost {
             },
         }
     }
+}
+
+fn player_table(lua: &Lua, player: &ScriptPlayer) -> mlua::Result<Value> {
+    let table = lua.create_table()?;
+    table.set("name", player.name.as_str())?;
+    table.set("x", player.x)?;
+    table.set("y", player.y)?;
+    table.set("level", player.level)?;
+    Ok(Value::Table(table))
+}
+
+/// `on_npc` or `on_object`: register a handler for one option of one kind of thing, while loading.
+fn option_registrar(
+    lua: &Lua,
+    name: &'static str,
+    kinds: BTreeMap<String, (u32, Vec<String>)>,
+    registry: Arc<Mutex<Option<Registry>>>,
+    table: fn(&mut Registry) -> &mut Handlers,
+) -> mlua::Result<Function> {
+    lua.create_function(move |_, (key, option, run): (String, String, Function)| {
+        let fail = |why: String| Err(mlua::Error::runtime(why));
+        let Some((id, options)) = kinds.get(&key) else {
+            return fail(format!("there is no {key}"));
+        };
+        if !options.contains(&option) {
+            return fail(format!("{key} has no option {option:?}"));
+        }
+        let Ok(mut registry) = registry.lock() else {
+            return fail("registry poisoned".into());
+        };
+        let Some(registry) = registry.as_mut() else {
+            return fail(format!("{name} only works while loading"));
+        };
+        if table(registry).insert((*id, option.clone()), run).is_some() {
+            return fail(format!("{key} {option:?} already has a handler"));
+        }
+        Ok(())
+    })
 }
 
 fn sandbox(
@@ -374,32 +474,18 @@ fn sandbox(
     )?;
     globals.set("on_npc_timer", on_npc_timer)?;
 
-    let registry = registry.clone();
-    let on_npc =
-        lua.create_function(move |_, (key, option, run): (String, String, Function)| {
-            let fail = |why: String| Err(mlua::Error::runtime(why));
-            let Some((id, options)) = npcs.get(&key) else {
-                return fail(format!("there is no {key}"));
-            };
-            if !options.contains(&option) {
-                return fail(format!("{key} has no option {option:?}"));
-            }
-            let Ok(mut registry) = registry.lock() else {
-                return fail("registry poisoned".into());
-            };
-            let Some(registry) = registry.as_mut() else {
-                return fail("on_npc only works while loading".into());
-            };
-            if registry
-                .options
-                .insert((*id, option.clone()), run)
-                .is_some()
-            {
-                return fail(format!("{key} {option:?} already has a handler"));
-            }
-            Ok(())
-        })?;
+    let on_npc = option_registrar(&lua, "on_npc", npcs, registry.clone(), |r| &mut r.options)?;
     globals.set("on_npc", on_npc)?;
+    let objects: BTreeMap<String, (u32, Vec<String>)> = content
+        .defs
+        .objects
+        .iter()
+        .filter_map(|(key, def)| Some((key.clone(), (content.ids.id(key)?, def.options.clone()))))
+        .collect();
+    let on_object = option_registrar(&lua, "on_object", objects, registry.clone(), |r| {
+        &mut r.objects
+    })?;
+    globals.set("on_object", on_object)?;
 
     lua.sandbox(true)?;
     lua.set_memory_limit(MEMORY_LIMIT)?;
@@ -414,7 +500,7 @@ fn sandbox(
     Ok(lua)
 }
 
-/// The first quoted `item.`, `npc.` or `var.` key in `code` that the content does not define. Handlers only run when
+/// The first quoted `item.`, `npc.`, `object.` or `var.` key in `code` that the content does not define. Handlers only run when
 /// someone talks, and `luau-lsp` does not check table keys, so a misspelling would otherwise wait for a player.
 fn unknown_key(code: &str, content: &Content) -> Option<String> {
     let defs = &content.defs;
@@ -433,6 +519,7 @@ fn unknown_key(code: &str, content: &Content) -> Option<String> {
             Some(("item", _)) => defs.items.contains_key(key),
             Some(("npc", _)) => defs.npcs.contains_key(key),
             Some(("var", _)) => defs.vars.contains_key(key),
+            Some(("object", _)) => defs.objects.contains_key(key),
             Some(_) => continue,
         };
         if !known {

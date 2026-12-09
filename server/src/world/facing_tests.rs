@@ -119,6 +119,7 @@ fn a_big_object_is_faced_at_its_nearest_tile() {
             length: 2,
             plane: 0,
         },
+        rot: 0,
         standable: false,
         options: vec!["Salvage".into()],
     };

@@ -95,6 +95,10 @@ player from one to another (`docs/design/scripting.md`).
   set on its root. Its x and y are those of the ground above it, so a cellar sits under its house.
 - An **upper floor** goes inside the area it belongs to, under a `map_level.gd` node raised by whole storeys of 3 m.
 - The player spawn is always on the ground level.
+- **Between levels** (category `levels` in the palette): a `ladder_down` hatch over a `ladder_up` on the level below
+  (same tile, same turn), or a `manhole` over a `ladder_up`; `stairs_up` (2 x 3, climbing north when unturned) with
+  `stairs_down` at the same anchor and turn on the level above. You arrive in front of a ladder and past the top or at
+  the foot of stairs, so keep those tiles clear. Models: `client/tools/make_world_models.gd`.
 - In the game, the client draws the player's level at its storey height and, above ground, the levels under it too, so
   an upper floor looks out over the street; below ground it draws only the player's level, with no sky or horizon and a
   close, dark haze (`world_view.gd` `_set_plane`). Only things on the player's own level can be clicked.

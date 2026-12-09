@@ -1,0 +1,205 @@
+extends SceneTree
+## Builds the world pieces in `res://models/world/` (ladders, stairs, buildings, fences...) from solid shapes:
+## `godot --headless --path client -s res://tools/make_world_models.gd`, then commit them.
+##
+## Each model is merged into one mesh with one surface per material, and the materials are shared files in
+## `res://models/world/materials/`, so a model costs a draw call per material it uses, not one per part.
+## A model's origin is the middle of its anchor tile; a bigger footprint runs east (+x) and north (-z).
+## Parts named in `ROOF_PARTS` go into a separate `Roof` node, which the game hides when the player is inside.
+
+const DIR := "res://models/world/"
+const MATERIALS := "res://models/world/materials/"
+const TEXTURES := "res://assets/third_party/ambientcg/"
+const STOREY := 3.0
+
+## name: [colour, texture folder or "", roughness, emission energy (0 for none), triplanar scale]
+const PALETTE := {
+	"concrete": [Color(0.56, 0.55, 0.52), "Concrete034", 0.9, 0.0, 0.5],
+	"concrete_dark": [Color(0.34, 0.33, 0.31), "Concrete034", 0.9, 0.0, 0.5],
+	"brick": [Color(0.50, 0.30, 0.22), "Concrete034", 0.9, 0.0, 0.9],
+	"plaster": [Color(0.62, 0.58, 0.50), "Concrete034", 0.9, 0.0, 0.35],
+	"plaster_green": [Color(0.42, 0.48, 0.40), "Concrete034", 0.9, 0.0, 0.35],
+	"plaster_blue": [Color(0.40, 0.45, 0.52), "Concrete034", 0.9, 0.0, 0.35],
+	"steel": [Color(0.40, 0.39, 0.36), "", 0.7, 0.0, 1.0],
+	"iron": [Color(0.17, 0.15, 0.13), "", 0.8, 0.0, 1.0],
+	"rust": [Color(0.55, 0.30, 0.18), "CorrugatedSteel005", 0.85, 0.0, 1.4],
+	"tin": [Color(0.60, 0.55, 0.48), "CorrugatedSteel005", 0.8, 0.0, 1.2],
+	"tin_red": [Color(0.48, 0.20, 0.15), "CorrugatedSteel005", 0.8, 0.0, 1.2],
+	"wood": [Color(0.42, 0.30, 0.19), "", 0.85, 0.0, 1.0],
+	"wood_dark": [Color(0.24, 0.17, 0.11), "", 0.85, 0.0, 1.0],
+	"tar": [Color(0.13, 0.12, 0.12), "", 0.95, 0.0, 1.0],
+	"shingle": [Color(0.30, 0.22, 0.20), "CorrugatedSteel005", 0.9, 0.0, 2.5],
+	"void": [Color(0.02, 0.02, 0.02), "", 1.0, 0.0, 1.0],
+	"window_lit": [Color(1.0, 0.70, 0.36), "", 0.6, 1.3, 1.0],
+	"window_dark": [Color(0.10, 0.12, 0.14), "", 0.3, 0.0, 1.0],
+	"lamp": [Color(1.0, 0.62, 0.25), "", 0.5, 3.0, 1.0],
+	"hazard": [Color(0.70, 0.55, 0.12), "", 0.8, 0.0, 1.0],
+	"paint_white": [Color(0.70, 0.68, 0.62), "", 0.85, 0.0, 1.0],
+	"hedge": [Color(0.20, 0.28, 0.15), "", 1.0, 0.0, 1.0],
+	"lawn": [Color(0.28, 0.34, 0.18), "", 1.0, 0.0, 1.0],
+	"slag": [Color(0.20, 0.17, 0.15), "Gravel022", 1.0, 0.0, 0.8],
+	"slag_hot": [Color(0.85, 0.32, 0.08), "", 0.8, 1.6, 1.0],
+	"earth": [Color(0.24, 0.20, 0.15), "Ground037", 1.0, 0.0, 0.6],
+	"rock": [Color(0.30, 0.29, 0.27), "Concrete034", 1.0, 0.0, 0.25],
+}
+
+var _materials := {}
+
+func _initialize() -> void:
+	DirAccess.make_dir_recursive_absolute(MATERIALS)
+	for name: String in PALETTE:
+		_materials[name] = _material(name)
+	for name: String in MODELS:
+		_save(name, MODELS[name])
+	quit()
+
+## Each part: [shape, size, centre, turn in degrees, material]. Shapes: box, cylinder, prism (ridge along x).
+var MODELS := {
+	"ladder_up": _ladder(STOREY + 0.4, -0.32),
+	"ladder_down": _hatch() + _ladder(0.9, -0.32),
+	"manhole": _manhole(),
+	"stairs_up": _stairs(),
+	"stairs_down": _stairwell(),
+}
+
+# ---- climbing ----
+
+## Two rails and rungs against the north side of the tile, `height` tall.
+func _ladder(height: float, z: float) -> Array:
+	var parts := [["box", Vector3(0.06, height, 0.06), Vector3(-0.22, height / 2.0, z), Vector3.ZERO, "steel"],
+		["box", Vector3(0.06, height, 0.06), Vector3(0.22, height / 2.0, z), Vector3.ZERO, "steel"]]
+	var rung := 0.3
+	while rung < height - 0.1:
+		parts.append(["box", Vector3(0.44, 0.035, 0.035), Vector3(0.0, rung, z), Vector3.ZERO, "iron"])
+		rung += 0.3
+	return parts
+
+## A square opening in the floor with a raised steel lip.
+func _hatch() -> Array:
+	return [["box", Vector3(0.76, 0.02, 0.76), Vector3(0.0, 0.005, 0.0), Vector3.ZERO, "void"],
+		["box", Vector3(0.9, 0.08, 0.08), Vector3(0.0, 0.04, 0.41), Vector3.ZERO, "hazard"],
+		["box", Vector3(0.9, 0.08, 0.08), Vector3(0.0, 0.04, -0.41), Vector3.ZERO, "hazard"],
+		["box", Vector3(0.08, 0.08, 0.74), Vector3(0.41, 0.04, 0.0), Vector3.ZERO, "hazard"],
+		["box", Vector3(0.08, 0.08, 0.74), Vector3(-0.41, 0.04, 0.0), Vector3.ZERO, "hazard"],
+		# The lid, flipped open against the east side.
+		["box", Vector3(0.05, 0.72, 0.72), Vector3(0.47, 0.40, 0.0), Vector3(0, 0, -8), "steel"]]
+
+## A street manhole: the cast lid pulled aside, a black hole and the top of the ladder.
+func _manhole() -> Array:
+	var parts := [["cylinder", Vector3(0.74, 0.02, 0.74), Vector3(0.0, 0.006, 0.05), Vector3.ZERO, "void"],
+		["cylinder", Vector3(0.86, 0.05, 0.86), Vector3(0.0, 0.0, 0.05), Vector3.ZERO, "iron"],
+		["cylinder", Vector3(0.70, 0.04, 0.70), Vector3(0.28, 0.03, 0.30), Vector3(0, 0, 4), "rust"]]
+	return parts + _ladder(0.55, -0.22)
+
+## Ten concrete steps up the 2 x 3 footprint to one storey, with steel stringers and a handrail on the west side.
+func _stairs() -> Array:
+	var parts := []
+	var steps := 10
+	var depth := 3.0 / steps
+	for i in steps:
+		var top := (i + 1) * STOREY / steps
+		parts.append(["box", Vector3(1.8, top, depth), Vector3(0.5, top / 2.0, 0.5 - depth * (i + 0.5)), Vector3.ZERO,
+			"concrete"])
+	var slope := rad_to_deg(atan2(STOREY, 3.0))
+	var length := sqrt(STOREY * STOREY + 9.0)
+	for x: float in [-0.43, 1.43]:
+		parts.append(["box", Vector3(0.06, 0.22, length), Vector3(x, STOREY / 2.0 + 0.1, -1.0), Vector3(slope, 0, 0),
+			"iron"])
+	parts.append(["box", Vector3(0.05, 0.05, length), Vector3(-0.45, STOREY / 2.0 + 0.95, -1.0), Vector3(slope, 0, 0),
+		"steel"])
+	for i in 4:
+		var z := 0.3 - i * 0.9
+		var floor_y := (0.5 - z) / 3.0 * STOREY
+		parts.append(["box", Vector3(0.04, 0.9, 0.04), Vector3(-0.45, floor_y + 0.45, z), Vector3.ZERO, "steel"])
+	return parts
+
+## The top of a staircase on the floor above: a rail round the opening, open at the north end where you step off.
+func _stairwell() -> Array:
+	var parts := []
+	for x: float in [-0.46, 1.46]:
+		parts.append(["box", Vector3(0.05, 0.05, 3.0), Vector3(x, 0.95, -1.0), Vector3.ZERO, "steel"])
+		for z: float in [0.45, -1.0, -2.45]:
+			parts.append(["box", Vector3(0.05, 0.95, 0.05), Vector3(x, 0.475, z), Vector3.ZERO, "steel"])
+	parts.append(["box", Vector3(1.97, 0.05, 0.05), Vector3(0.5, 0.95, 0.46), Vector3.ZERO, "steel"])
+	parts.append(["box", Vector3(1.9, 0.04, 0.12), Vector3(0.5, 0.02, -2.44), Vector3.ZERO, "hazard"])
+	return parts
+
+# ---- building ----
+
+func _material(name: String) -> Material:
+	var path := MATERIALS + name + ".tres"
+	var spec: Array = PALETTE[name]
+	var material := StandardMaterial3D.new()
+	material.albedo_color = spec[0]
+	material.roughness = spec[2]
+	if not String(spec[1]).is_empty():
+		material.albedo_texture = load(TEXTURES + spec[1] + "/color.jpg")
+		material.normal_enabled = true
+		material.normal_texture = load(TEXTURES + spec[1] + "/normalgl.jpg")
+		material.uv1_triplanar = true
+		material.uv1_scale = Vector3.ONE * float(spec[4])
+	if spec[3] > 0.0:
+		material.emission_enabled = true
+		material.emission = spec[0]
+		material.emission_energy_multiplier = spec[3]
+	ResourceSaver.save(material, path)
+	return load(path)
+
+func _save(name: String, parts: Array, roof_parts := []) -> void:
+	var root := Node3D.new()
+	root.name = name.to_pascal_case()
+	var body := MeshInstance3D.new()
+	body.name = "Body"
+	body.mesh = _merge(parts)
+	root.add_child(body)
+	body.owner = root
+	if not roof_parts.is_empty():
+		var roof := MeshInstance3D.new()
+		roof.name = "Roof"
+		roof.mesh = _merge(roof_parts)
+		roof.add_to_group("roof", true)
+		root.add_child(roof)
+		roof.owner = root
+	var scene := PackedScene.new()
+	scene.pack(root)
+	DirAccess.make_dir_recursive_absolute(DIR)
+	var error := ResourceSaver.save(scene, DIR + name + ".tscn")
+	if error != OK:
+		print(name, " ", error_string(error))
+	root.free()
+
+## One mesh, one surface per material, from all the parts.
+func _merge(parts: Array) -> ArrayMesh:
+	var by_material := {}
+	for part: Array in parts:
+		by_material.get_or_add(part[4], []).append(part)
+	var mesh := ArrayMesh.new()
+	var names := by_material.keys()
+	names.sort()
+	for name: String in names:
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for part: Array in by_material[name]:
+			var place := Transform3D(Basis.from_euler(part[3] * (PI / 180.0)), part[2])
+			tool.append_from(_shape(part[0], part[1]), 0, place)
+		tool.set_material(_materials[name])
+		tool.commit(mesh)
+	return mesh
+
+func _shape(shape: String, size: Vector3) -> Mesh:
+	match shape:
+		"cylinder":
+			var cylinder := CylinderMesh.new()
+			cylinder.top_radius = size.x / 2.0
+			cylinder.bottom_radius = size.x / 2.0
+			cylinder.height = size.y
+			cylinder.radial_segments = 12
+			cylinder.rings = 1
+			return cylinder
+		"prism":
+			var prism := PrismMesh.new()
+			prism.size = size
+			return prism
+	var box := BoxMesh.new()
+	box.size = size
+	return box

@@ -3,10 +3,12 @@
 use super::items::tell;
 use super::npc::LINGER_BEATS;
 use super::player::{Player, PlayerId};
+use super::scene::ObjectKey;
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
-use crate::script::{Answer, Request, Script, ScriptHost, Step};
+use crate::script::{Answer, Request, Script, ScriptHost, ScriptObject, ScriptPlayer, Step};
 use shared::constants::TICKS_PER_BEAT;
+use shared::coords::TileCoord;
 use shared::inventory::Container;
 use shared::protocol::{ClientMessage, ServerMessage};
 
@@ -24,7 +26,7 @@ enum Waiting {
 
 #[derive(Debug)]
 pub(super) struct Talk {
-    /// Entity id.
+    /// Entity id of who speaks: the NPC, or for an object's script the player.
     npc: u32,
     script: Script,
     seq: u16,
@@ -106,11 +108,48 @@ impl World {
         ) else {
             return;
         };
-        let Some(script) = scripts.start(them.scene.npc, option, &player.name) else {
+        let Some(script) = scripts.start(them.scene.npc, option, &script_player(player)) else {
             return;
         };
         let talk = Talk {
             npc,
+            script,
+            seq: 0,
+            waiting: Waiting::Line,
+            answer: None,
+        };
+        self.run_talk(id, talk, Answer::Go, out);
+    }
+
+    /// Run the script for an option of a placed object, which the player has reached. Lines it says are the player's.
+    pub(super) fn start_object_script(
+        &mut self,
+        id: PlayerId,
+        key: ObjectKey,
+        option: &str,
+        out: &mut Vec<Outbound>,
+    ) {
+        let (Some(player), Some(object), Some(scripts)) = (
+            self.players.get(&id),
+            self.objects.get(&key),
+            self.scripts.as_ref(),
+        ) else {
+            return;
+        };
+        let placed = ScriptObject {
+            x: key.1,
+            y: key.2,
+            level: key.3,
+            rot: object.rot,
+            width: object.footprint.width,
+            length: object.footprint.length,
+        };
+        let Some(script) = scripts.start_object(key.0, option, &script_player(player), &placed)
+        else {
+            return;
+        };
+        let talk = Talk {
+            npc: id.0,
             script,
             seq: 0,
             waiting: Waiting::Line,
@@ -247,6 +286,9 @@ impl World {
                     failure = Some("relocate only works in an NPC timer".into());
                     break;
                 }
+                Request::MoveTo { x, y, level } => {
+                    Answer::Yes(self.move_player(id, TileCoord::new(x, y, level), out))
+                }
             };
         }
         if let Some(why) = failure {
@@ -319,6 +361,15 @@ impl World {
             }));
         self.saves.push(save);
         true
+    }
+}
+
+fn script_player(player: &Player) -> ScriptPlayer {
+    ScriptPlayer {
+        name: player.name.clone(),
+        x: player.pos.x,
+        y: player.pos.y,
+        level: player.pos.plane,
     }
 }
 

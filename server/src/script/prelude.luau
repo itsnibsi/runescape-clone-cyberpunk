@@ -32,3 +32,7 @@ end
 function relocate()
     return yield("relocate")
 end
+
+function move_to(x, y, level)
+    return yield("move_to", x, y, level)
+end

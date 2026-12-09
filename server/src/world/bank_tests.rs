@@ -49,6 +49,7 @@ fn world() -> TestWorld {
             length: 1,
             plane: 0,
         },
+        rot: 0,
         standable: false,
         options: vec!["Bank".into()],
     };

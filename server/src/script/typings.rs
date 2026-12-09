@@ -21,6 +21,12 @@ pub fn definitions(content: &Content) -> String {
     let defs = &content.defs;
     let items = union(defs.items.keys());
     let npcs = union(defs.npcs.keys());
+    let objects = union(
+        defs.objects
+            .iter()
+            .filter(|(_, d)| !d.options.is_empty())
+            .map(|(k, _)| k),
+    );
     let of_type = |boolean: bool| -> Vec<&String> {
         let vars = defs.vars.iter();
         vars.filter(|(_, def)| matches!(def.default, VarValue::Bool(_)) == boolean)
@@ -47,8 +53,13 @@ pub fn definitions(content: &Content) -> String {
 
 type ItemKey = {items}
 type NpcKey = {npcs}
+type ObjectKey = {objects}
+type Player = {{ name: string, x: number, y: number, level: number }}
+type Placed = {{ x: number, y: number, level: number, rot: number, width: number, length: number }}
 
-declare function on_npc(npc: NpcKey, option: string, run: (player: {{ name: string }}) -> ()): ()
+declare function on_npc(npc: NpcKey, option: string, run: (player: Player) -> ()): ()
+declare function on_object(object: ObjectKey, option: string, run: (player: Player, object: Placed) -> ()): ()
+declare function move_to(x: number, y: number, level: number): boolean
 declare function on_npc_timer(npc: NpcKey, name: string, beats: {{ number }}, run: () -> ()): ()
 declare function relocate(): boolean
 declare function say(text: string): ()

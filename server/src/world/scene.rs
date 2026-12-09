@@ -136,14 +136,15 @@ impl SceneNpc {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SceneObject {
     pub footprint: Footprint,
+    /// Quarter turns counter-clockwise, as placed.
+    pub rot: u8,
     /// It does not block, so it can be used while standing on it.
     pub standable: bool,
     pub options: Vec<String>,
     pub gather: Option<Gather>,
 }
 
-/// Objects are found by `(content id, anchor x, anchor y)`.
-/// Content id, anchor x and y, and level.
+/// Objects are found by content id, anchor x and y, and level.
 pub type ObjectKey = (u32, i32, i32, i16);
 
 /// What the world needs to know of an item.
@@ -263,6 +264,7 @@ impl Scene {
                         placed.rot,
                         placed.plane,
                     ),
+                    rot: placed.rot,
                     standable: !def.blocks_walk,
                     options: def.options.clone(),
                     gather: gather(content, def.gather.as_ref()),

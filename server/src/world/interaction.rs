@@ -32,6 +32,8 @@ enum Outcome {
     UseOnStation(u8, ObjectKey),
     /// A script has this option of this NPC (entity id).
     Script(u32, String),
+    /// A script has this option of this placed object.
+    ObjectScript(ObjectKey, String),
     /// Start fighting this NPC (entity id).
     Attack(u32),
 }
@@ -357,6 +359,10 @@ impl World {
                     self.start_talk(id, npc, &option, out);
                     continue;
                 }
+                Outcome::ObjectScript(object, option) => {
+                    self.start_object_script(id, object, &option, out);
+                    continue;
+                }
                 Outcome::Attack(npc) => {
                     self.start_fight(id, npc, out);
                     continue;
@@ -485,6 +491,14 @@ impl World {
                 && self.scripted(npc, option)
             {
                 return Some(Outcome::Script(npc, option.clone()));
+            }
+            if let Target::Object(key) = action.target
+                && self
+                    .scripts
+                    .as_ref()
+                    .is_some_and(|s| s.handles_object(key.0, option))
+            {
+                return Some(Outcome::ObjectScript(key, option.clone()));
             }
             if option == "Bank" {
                 return Some(Outcome::OpenBank);
@@ -769,6 +783,7 @@ mod tests {
                 length: 2,
                 plane: 0,
             },
+            rot: 0,
             standable: false,
             options: vec!["Salvage".into()],
         };

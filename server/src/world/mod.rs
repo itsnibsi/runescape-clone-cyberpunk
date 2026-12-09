@@ -9,6 +9,8 @@ mod bank_tests;
 mod chat;
 #[cfg(test)]
 mod chat_tests;
+#[cfg(test)]
+mod climb_tests;
 mod combat;
 #[cfg(test)]
 mod combat_tests;
@@ -779,9 +781,26 @@ impl World {
         else {
             return items::tell(player, "Usage: ::tele <x> <y> [level]", out);
         };
-        let at = TileCoord::new(x, y, level);
-        if self.collision.get(at).contains(CollisionFlags::BLOCKED) {
-            return items::tell(player, "You cannot stand there.", out);
+        if !self.move_player(id, TileCoord::new(x, y, level), out)
+            && let Some(player) = self.players.get(&id)
+        {
+            items::tell(player, "You cannot stand there.", out);
+        }
+    }
+
+    /// Stand a player on `at` at once, on any level, if it is a mapped tile that is not blocked. The player is told,
+    /// onlookers see them gone for a tick (and back, if `at` is in sight), and whatever they were walking to or working
+    /// at is dropped. Used by `::tele` and by scripts (`move_to`: ladders, stairs, trapdoors). Whether they moved.
+    pub(super) fn move_player(
+        &mut self,
+        id: PlayerId,
+        at: TileCoord,
+        out: &mut Vec<Outbound>,
+    ) -> bool {
+        if self.collision.get(at).contains(CollisionFlags::BLOCKED)
+            || !self.players.contains_key(&id)
+        {
+            return false;
         }
         self.teleport(id, at);
         self.jumped.insert(id.0);
@@ -794,6 +813,7 @@ impl World {
                 msg: ServerMessage::Teleported { at },
             });
         }
+        true
     }
 
     /// Set a player's run energy. Admin/test helper.

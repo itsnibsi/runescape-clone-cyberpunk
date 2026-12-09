@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/CorrugatedSteel005/color.jpg" id="1_vff6i"]
+[ext_resource type="Texture2D" path="res://assets/third_party/ambientcg/CorrugatedSteel005/normalgl.jpg" id="2_axuqk"]
+
+[resource]
+albedo_color = Color(0.6, 0.55, 0.48, 1)
+albedo_texture = ExtResource("1_vff6i")
+roughness = 0.8
+normal_enabled = true
+normal_texture = ExtResource("2_axuqk")
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+uv1_triplanar = true
