@@ -199,10 +199,9 @@ impl Persistence {
         )
     }
 
-    /// Write everything still pending, answer queued commands, then stop. Handles keep working only as far as
-    /// `try_save` (which then just queues nothing) and report [`PersistError::Unavailable`] for loads.
+    /// Write everything still pending, answer queued commands, then stop. The caller must stop producers first;
+    /// the tick handle opens the drain and joins the tick thread before this method is called.
     pub async fn shutdown(self) {
-        self.pending.begin_draining();
         let _ = self.tx.send(Command::Shutdown).await;
         let _ = self.task.await;
     }
