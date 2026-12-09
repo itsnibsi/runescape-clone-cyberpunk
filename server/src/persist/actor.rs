@@ -190,7 +190,6 @@ pub struct PersistHandle {
 pub struct Persistence {
     tx: mpsc::Sender<Command>,
     task: JoinHandle<()>,
-    pending: Arc<Pending>,
 }
 
 impl Persistence {
@@ -217,7 +216,7 @@ impl Persistence {
                 tx: tx.clone(),
                 pending: pending.clone(),
             },
-            Persistence { tx, task, pending },
+            Persistence { tx, task },
         )
     }
 
