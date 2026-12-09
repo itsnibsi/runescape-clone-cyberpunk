@@ -5,7 +5,7 @@ Status: accepted (2026-12-07)
 ## Decisions
 - **One persistence actor owns the database** (`server/src/persist/actor.rs`): a tokio task fed by an ordered command queue
   (load, flush, wake-up, shutdown). The world itself performs no database IO. The tick runner submits saves through
-  `PersistHandle::try_save`; normally this hand-off is immediate, but the bounded backlog deliberately applies tick-thread
+  `PersistHandle::submit_save`; normally this hand-off is immediate, but the bounded backlog deliberately applies tick-thread
   backpressure at its configured capacity (see ADR 0014).
 - **Saves are coalesced per character** in a shared map (newest queued snapshot wins), with explicit limits for pending/in-flight
   character saves and audit entries. If either limit is reached, the tick thread waits for committed writes to release capacity;
