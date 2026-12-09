@@ -1,8 +1,9 @@
 //! The persistence actor: the only task that touches the database, fed by an ordered command queue.
 //!
-//! * The tick thread never waits on IO: [`PersistHandle::try_save`] is synchronous, never blocks and never fails the
-//!   caller. Saves are coalesced per character in a shared map (newest wins), so memory is bounded by the number of
-//!   characters no matter how slow the database is.
+//! * The tick thread never waits for database IO in the normal case. If the bounded audit backlog fills, it waits
+//!   for a committed write to free capacity. This pauses world ticks rather than dropping audit records or allowing
+//!   memory to grow without bound. Shutdown wakes blocked submissions so the final queue can drain. Saves are
+//!   coalesced per character (newest snapshot wins), but every audit line is retained.
 //! * Ordering: before the actor handles *any* command it writes every pending save. A load queued after a save
 //!   therefore always sees it (logout then immediate login returns the fresh position).
 //! * A failing database is retried every `retry_interval`, logged at `error`, and never drops a save. A load that
@@ -12,7 +13,7 @@ use super::snapshot::{CharacterSnapshot, SnapshotError};
 use super::{AccountRepo, AuditEntry, CharacterRepo, LoadedCharacter, StoreError};
 use shared::names::canonical_key;
 use std::collections::BTreeMap;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinHandle;
@@ -46,6 +47,8 @@ pub struct PersistConfig {
     pub retry_interval: Duration,
     /// Attempts made to write remaining saves during shutdown before giving up (logged).
     pub shutdown_attempts: u32,
+    /// Maximum queued or in-flight audit entries before the tick thread applies backpressure.
+    pub max_pending_audit_entries: usize,
 }
 
 impl Default for PersistConfig {
@@ -54,6 +57,7 @@ impl Default for PersistConfig {
             queue: 256,
             retry_interval: Duration::from_millis(500),
             shutdown_attempts: 5,
+            max_pending_audit_entries: 16_384,
         }
     }
 }
@@ -74,10 +78,18 @@ enum Command {
 struct Queued {
     saves: BTreeMap<i64, (CharacterSnapshot, Vec<AuditEntry>)>,
     log: Vec<AuditEntry>,
+    /// Includes audit lines currently being written by the actor.
+    audit_entries: usize,
+    /// Once draining starts, submissions may finish without waiting for capacity.
+    draining: bool,
+    closed: bool,
 }
 
-#[derive(Default)]
-struct Pending(Mutex<Queued>);
+struct Pending {
+    queued: Mutex<Queued>,
+    capacity_changed: Condvar,
+    max_audit_entries: usize,
+}
 
 impl Queued {
     fn is_empty(&self) -> bool {
@@ -86,8 +98,61 @@ impl Queued {
 }
 
 impl Pending {
+    fn new(max_audit_entries: usize) -> Self {
+        Self {
+            queued: Mutex::new(Queued::default()),
+            capacity_changed: Condvar::new(),
+            max_audit_entries: max_audit_entries.max(1),
+        }
+    }
+
     fn lock(&self) -> std::sync::MutexGuard<'_, Queued> {
-        self.0.lock().unwrap_or_else(|p| p.into_inner())
+        self.queued.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    /// Reserve audit capacity before taking ownership of the records. A single tick's indivisible batch may exceed
+    /// the configured budget when the queue is otherwise empty; subsequent batches wait for a committed write.
+    fn reserve(&self, count: usize) -> Option<std::sync::MutexGuard<'_, Queued>> {
+        let mut queued = self.lock();
+        while !queued.closed
+            && !queued.draining
+            && count > 0
+            && queued.audit_entries > 0
+            && queued.audit_entries.saturating_add(count) > self.max_audit_entries
+        {
+            queued = self
+                .capacity_changed
+                .wait(queued)
+                .unwrap_or_else(|p| p.into_inner());
+        }
+        if queued.closed {
+            return None;
+        }
+        queued.audit_entries = queued.audit_entries.saturating_add(count);
+        Some(queued)
+    }
+
+    fn release_audit(&self, count: usize) {
+        if count == 0 {
+            return;
+        }
+        let mut queued = self.lock();
+        debug_assert!(queued.audit_entries >= count);
+        queued.audit_entries = queued.audit_entries.saturating_sub(count);
+        self.capacity_changed.notify_all();
+    }
+
+    /// Called before stopping the tick thread. Wakes producers blocked by a full queue so the current tick finishes.
+    fn begin_draining(&self) {
+        self.lock().draining = true;
+        self.capacity_changed.notify_all();
+    }
+
+    fn close(&self) {
+        let mut queued = self.lock();
+        queued.draining = true;
+        queued.closed = true;
+        self.capacity_changed.notify_all();
     }
 }
 
@@ -102,6 +167,7 @@ pub struct PersistHandle {
 pub struct Persistence {
     tx: mpsc::Sender<Command>,
     task: JoinHandle<()>,
+    pending: Arc<Pending>,
 }
 
 impl Persistence {
@@ -118,20 +184,25 @@ impl Persistence {
         S: AccountRepo + CharacterRepo + Send + Sync + 'static,
     {
         let (tx, rx) = mpsc::channel(cfg.queue.max(1));
-        let pending = Arc::new(Pending::default());
+        let pending = Arc::new(Pending::new(cfg.max_pending_audit_entries));
         let task = tokio::spawn(run(store, pending.clone(), rx, cfg));
         (
             PersistHandle {
                 tx: tx.clone(),
                 pending,
             },
-            Persistence { tx, task },
+            Persistence {
+                tx,
+                task,
+                pending,
+            },
         )
     }
 
     /// Write everything still pending, answer queued commands, then stop. Handles keep working only as far as
     /// `try_save` (which then just queues nothing) and report [`PersistError::Unavailable`] for loads.
     pub async fn shutdown(self) {
+        self.pending.begin_draining();
         let _ = self.tx.send(Command::Shutdown).await;
         let _ = self.task.await;
     }
@@ -153,27 +224,41 @@ impl PersistHandle {
         rx.await.map_err(|_| PersistError::Unavailable)?
     }
 
-    /// Queue a save. Never blocks and never fails: a newer save for the same character replaces an unwritten older
-    /// one, and a failing database is retried by the actor.
+    /// Queue a save. A newer snapshot replaces an unwritten older one, while every audit line is retained. The
+    /// calling tick thread waits if the bounded audit backlog is full; shutdown releases that wait to drain the queue.
     pub fn try_save(&self, req: SaveRequest) {
-        {
-            let mut queued = self.pending.lock();
-            let entry = queued
-                .saves
-                .entry(req.character_id)
-                .or_insert_with(|| (req.snapshot.clone(), Vec::new()));
-            entry.0 = req.snapshot;
-            entry.1.extend(req.audit);
-        }
+        let character_id = req.character_id;
+        let Some(mut queued) = self.pending.reserve(req.audit.len()) else {
+            warn!(character_id, "save queued after the persistence actor stopped");
+            return;
+        };
+        let entry = queued
+            .saves
+            .entry(character_id)
+            .or_insert_with(|| (req.snapshot.clone(), Vec::new()));
+        entry.0 = req.snapshot;
+        entry.1.extend(req.audit);
+        drop(queued);
         self.wake();
     }
 
-    /// Queue log lines that belong to no save. Never blocks.
+    /// Queue log lines that belong to no save. The calling tick thread waits for durable writes when the
+    /// configured audit backlog is full; entries are never dropped to make room.
     pub fn try_record(&self, audit: Vec<AuditEntry>) {
         if !audit.is_empty() {
-            self.pending.lock().log.extend(audit);
+            let Some(mut queued) = self.pending.reserve(audit.len()) else {
+                warn!("item log queued after the persistence actor stopped");
+                return;
+            };
+            queued.log.extend(audit);
+            drop(queued);
             self.wake();
         }
+    }
+
+    /// Let pending submissions finish while the tick thread exits. The actor is shut down only after it joins.
+    pub(crate) fn begin_draining(&self) {
+        self.pending.begin_draining();
     }
 
     fn wake(&self) {
@@ -218,13 +303,14 @@ impl<S: AccountRepo + CharacterRepo> Actor<S> {
             return self.pending.lock().is_empty();
         }
         let log = std::mem::take(&mut self.pending.lock().log);
-        if !log.is_empty()
-            && let Err(e) = self.store.record(&log, unix_now()).await
-        {
-            error!(error = %e, "writing the item log failed; will retry");
-            self.pending.lock().log.splice(0..0, log);
-            self.backoff_until = Some(Instant::now() + self.retry_interval);
-            return false;
+        if !log.is_empty() {
+            if let Err(e) = self.store.record(&log, unix_now()).await {
+                error!(error = %e, "writing the item log failed; will retry");
+                self.pending.lock().log.splice(0..0, log);
+                self.backoff_until = Some(Instant::now() + self.retry_interval);
+                return false;
+            }
+            self.pending.release_audit(log.len());
         }
         loop {
             let next = self.pending.lock().saves.pop_first();
@@ -244,6 +330,7 @@ impl<S: AccountRepo + CharacterRepo> Actor<S> {
                 self.backoff_until = Some(Instant::now() + self.retry_interval);
                 return false;
             }
+            self.pending.release_audit(audit.len());
         }
     }
 
@@ -338,18 +425,22 @@ async fn run<S>(
                 while !actor.write_pending(true).await {
                     attempts += 1;
                     if attempts >= cfg.shutdown_attempts {
-                        let lost = actor.pending.lock().saves.len();
-                        error!(lost, "shutting down with unsaved characters");
+                        let queued = actor.pending.lock();
+                        let lost = queued.saves.len();
+                        let lost_audit = queued.audit_entries;
+                        error!(lost, lost_audit, "shutting down with unsaved persistence data");
                         break;
                     }
                     tokio::time::sleep(cfg.retry_interval).await;
                 }
+                actor.pending.close();
                 return;
             }
             Some(cmd) => actor.handle(cmd).await,
         }
     }
     actor.write_pending(true).await;
+    actor.pending.close();
 }
 
 #[cfg(test)]
