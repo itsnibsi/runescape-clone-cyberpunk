@@ -83,7 +83,8 @@ grid still decides where you can walk.
 
 ## Client and server agreement
 At login the server sends a fingerprint of its maps and object and NPC definitions; a client with another one refuses to join.
-The client draws the map square the player is in and its eight neighbours.
+The client draws the map square the player is in and its eight neighbours, and builds the ring beyond ahead of time, a
+little each frame (ADR 0017).
 
 ## Levels
 A tile has a level (`plane` in code): 0 is the ground, upper floors count up, below ground counts down, with no cap. Each

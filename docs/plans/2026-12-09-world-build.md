@@ -13,8 +13,8 @@ interactions, mobs, quests; commit incrementally"). Runs alongside the rest of M
 2. **Climbing, in scripts.** `on_object(key, option, fn)` handlers and a `move_to(x, y, level)` call (the engine's
    teleport, checked: walkable, mapped). Ladders, stairs, manholes and trapdoors are objects plus a few lines of Luau.
    `content-check` checks handler keys and that each climb lands on a walkable tile.
-3. **Preloading.** The client prepares squares on worker threads (meshes, materials, model instances) two squares out
-   and attaches them when ready, drops them with hysteresis; square data is read when first needed.
+3. **Preloading.** The client builds squares two out, a few milliseconds a frame on the main thread (ADR 0017), shows
+   them one out, and drops them with hysteresis; square data is read when first needed.
    Target: no frame over 33 ms while running across square edges.
 4. **Areas by place.** Scenes move to `client/areas/<region>/<place>.tscn` (`rust_belt/junction.tscn`,
    `rust_belt/outskirts.tscn`, ...); an area scene states its level; the exporter walks the folders.
