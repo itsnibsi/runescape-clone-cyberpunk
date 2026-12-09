@@ -36,9 +36,10 @@ shows the change; if several saves are merged while the database is slow, every 
 
 ## Audit backpressure
 
-The persistence actor counts queued **and in-flight** audit entries against
-`PersistConfig.max_pending_audit_entries` (16,384 by default). Character snapshots continue to coalesce per
-character, but their audit entries and standalone item-log entries are retained individually.
+The persistence actor counts queued **and in-flight** character saves against
+`PersistConfig.max_pending_saves` (4,096 by default) and audit entries against
+`PersistConfig.max_pending_audit_entries` (16,384 by default). Repeated saves for a character already waiting in
+the queue coalesce to the newest snapshot, but audit entries and standalone item-log entries are retained individually.
 
 When another audit submission would exceed the budget, the tick thread waits until the actor commits records and
 releases capacity. The actor continues retrying database writes independently. This deliberately pauses world
