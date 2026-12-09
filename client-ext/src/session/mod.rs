@@ -655,3 +655,44 @@ fn reader_loop(
     };
     let _ = tx.send(ClientEvent::Disconnected(cause));
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::net::TcpListener;
+
+    #[test]
+    fn reader_applies_backpressure_without_losing_or_reordering_events() {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let mut writer = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let (reader, _) = listener.accept().unwrap();
+        let (tx, events) = mpsc::sync_channel(1);
+        let received = Arc::new(AtomicU64::new(0));
+        let counter = received.clone();
+        let reader = std::thread::spawn(move || {
+            reader_loop(reader, FrameBuffer::new(), tx, &counter);
+        });
+
+        let first = encode_frame(&ServerMessage::Pong { nonce: 1 }).unwrap();
+        let second = encode_frame(&ServerMessage::Pong { nonce: 2 }).unwrap();
+        writer.write_all(&first).unwrap();
+        writer.write_all(&second).unwrap();
+
+        assert!(matches!(
+            events.recv_timeout(Duration::from_secs(2)),
+            Ok(ClientEvent::Pong { nonce: 1, .. })
+        ));
+        assert!(matches!(
+            events.recv_timeout(Duration::from_secs(2)),
+            Ok(ClientEvent::Pong { nonce: 2, .. })
+        ));
+
+        writer.shutdown(Shutdown::Write).unwrap();
+        assert!(matches!(
+            events.recv_timeout(Duration::from_secs(2)),
+            Ok(ClientEvent::Disconnected(DisconnectCause::Closed))
+        ));
+        reader.join().unwrap();
+    }
+}
