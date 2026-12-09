@@ -310,6 +310,14 @@ func _floating_notices() -> Variant:
 	var at: Vector2 = found[0][1]
 	if absf(at.x - home.x) > 2.0 or at.y >= home.y:
 		return "the notice sits at %s, not above %s" % [at, home]
+	# A second line about the same thing stacks clear of the first, with the older one above.
+	notices.show_text("The water is still.", false, func() -> Variant: return spot[0])
+	await get_tree().process_frame
+	var two: Array = notices.floating()
+	if two.size() != 2 or two[0][1].y > two[1][1].y - 20.0:
+		return "two notices over one thing sit at %s" % [two]
+	notices.show_text("The fish have gone.", false, func() -> Variant: return spot[0])
+	await get_tree().process_frame
 	spot[0] = Vector3(1.5, 0.4, 0.0)
 	await get_tree().process_frame
 	await get_tree().process_frame

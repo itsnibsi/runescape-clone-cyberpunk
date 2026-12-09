@@ -28,7 +28,7 @@ const OVER_GAP := 4.0
 const PINNED_GAP := 22.0
 
 var _stack := VBoxContainer.new()
-var _over := []  # [{panel, where: Callable -> Variant (a world point, or null when it is gone), key}]
+var _over := []  # [{panel, where: Callable -> Variant (a world point, or null when it is gone)}]
 
 func _init() -> void:
 	theme = UiTheme.theme()
@@ -73,7 +73,7 @@ func show_text(text: String, lasting := false, where := Callable()) -> void:
 		# Held back until placed, so it is never seen in the corner for a frame.
 		panel.modulate.a = 0.0
 		add_child(panel)
-		_over.append({"panel": panel, "where": where, "key": where.hash()})
+		_over.append({"panel": panel, "where": where})
 		while _over.size() > MAX:
 			var gone: Dictionary = _over.pop_front()
 			gone.panel.queue_free()
@@ -96,9 +96,11 @@ func _process(_delta: float) -> void:
 ## Put each notice over its thing, the older ones of one thing above the newer, and keep them on the screen.
 func _place() -> void:
 	_over = _over.filter(func(held: Dictionary) -> bool: return is_instance_valid(held.panel) and not held.panel.is_queued_for_deletion())
-	var rows := {}
+	var taken := {}  # point -> height already used above it
 	var screen := get_viewport().get_visible_rect().size
-	for held: Dictionary in _over:
+	# Newest first: it sits nearest its thing, and older words about the same one are read above it.
+	for i in range(_over.size() - 1, -1, -1):
+		var held: Dictionary = _over[i]
 		var panel: Control = held.panel
 		var world: Variant = held.where.call()
 		var pinned := world is Vector2  # a point on the screen, such as where an examine was clicked
@@ -106,12 +108,12 @@ func _place() -> void:
 			panel.visible = false
 			continue
 		panel.visible = true
-		var row: int = rows.get(held.key, 0)
-		rows[held.key] = row + 1
 		var from: Vector2 = world if pinned else camera.unproject_position(world)
 		var size := panel.get_combined_minimum_size()
 		panel.size = size
-		var at := Vector2(from.x - size.x / 2.0, from.y - (PINNED_GAP if pinned else OVER) - size.y - row * (size.y + OVER_GAP))
+		var used: float = taken.get(world, 0.0)
+		taken[world] = used + size.y + OVER_GAP
+		var at := Vector2(from.x - size.x / 2.0, from.y - (PINNED_GAP if pinned else OVER) - size.y - used)
 		panel.position = Vector2(clampf(at.x, 4.0, maxf(screen.x - size.x - 4.0, 4.0)), clampf(at.y, 4.0, maxf(screen.y - size.y - 4.0, 4.0)))
 
 ## How long a notice with this text stays.

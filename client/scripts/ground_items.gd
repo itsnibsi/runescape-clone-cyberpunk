@@ -9,8 +9,8 @@ const ItemCounts := preload("res://scripts/item_counts.gd")
 const OverheadLabel := preload("res://scripts/overhead_label.gd")
 ## A taller column than this says how many more instead.
 const MAX_LINES := 6
-const FONT_SIZE := 18
-const LINE_HEIGHT := 21.0
+const FONT_SIZE := 23
+const LINE_HEIGHT := 27.0
 
 ## A loaded `ContentLibrary`.
 var library: RefCounted

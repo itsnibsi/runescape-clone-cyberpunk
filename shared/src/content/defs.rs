@@ -317,6 +317,9 @@ pub struct ObjectDef {
     /// A counter: whoever stands straight behind it can be acted on from the other side.
     #[serde(default)]
     pub reach_over: bool,
+    /// Stands over a hole left in the floor, as the head of a staircase does, so it needs no ground under it.
+    #[serde(default)]
+    pub opening: bool,
     /// What can be gathered from it, as from a slag heap.
     #[serde(default)]
     pub gather: Option<GatherDef>,

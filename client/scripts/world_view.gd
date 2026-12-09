@@ -498,7 +498,8 @@ func _process(delta: float) -> void:
 			_stages_left -= 1
 			if _stages_left == 0:
 				_stage("first frame drawn")
-		_backdrop.position = Vector3(views[own].position.x, TileSpace.floor_y - 0.05, views[own].position.z)
+		# Under the lowest floor drawn: from upstairs the ground below stays in view.
+		_backdrop.position = Vector3(views[own].position.x, minf(TileSpace.floor_y, 0.0) - 0.05, views[own].position.z)
 		_horizon.follow(views[own].position, delta)
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
@@ -631,18 +632,18 @@ func _handle_event(event: Dictionary) -> void:
 
 ## What the game tells you that is not speech: a notice to catch the eye, and a line in Messages to read back.
 ## A level gained is the one piece of good news, in amber.
-## One about the thing just acted on (`target`, if it is in the world) floats over it.
+## One about a thing in the world (`target`) stays over that thing as the camera moves; one asked for about something
+## on screen, such as an item in the bag, stays at `screen_at`.
 func notify(text: String, target: Dictionary = {}, screen_at: Variant = null) -> void:
 	messages.add_line(text)
-	if screen_at != null:
-		notices.show_text(text, false, func() -> Variant: return screen_at)
-		return
 	var good_news := text.contains(" level is now ")
 	var in_world: bool = target.get("kind", "") == "npc" or target.has("bounds")
-	if good_news or not in_world:
-		notices.show_text(text, good_news)
-	else:
+	if in_world and not good_news:
 		notices.show_text(text, false, _over.bind(target))
+	elif screen_at != null:
+		notices.show_text(text, false, func() -> Variant: return screen_at)
+	else:
+		notices.show_text(text, good_news)
 
 ## The world point over a target, or null once it has gone.
 func _over(target: Dictionary) -> Variant:

@@ -174,14 +174,15 @@ func _pleasant_acres() -> void:
 	# The commissary and the strongroom face the street from a small square beside the gate.
 	a.ground("concrete", 469, 18, 20, 7)
 	a.reserve(469, 17, 20, 9)
+	# An awning hangs from a wall, so the commissary is a lean-to: a back and two ends.
 	for x in range(470, 474):
+		a.object("object.house_wall", x, 22, 0)
 		a.object("object.awning", x, 22)
+	a.object("object.house_wall", 470, 22, 1)
+	a.object("object.house_wall", 473, 22, 3)
 	a.object("object.stall_counter", 472, 21)
 	a.npc("npc.acres_grocer", 472, 22)
-	a.object("object.crate", 470, 23)
-	a.object("object.stall_counter", 485, 21)
-	a.npc("npc.acres_teller", 485, 22)
-	a.object("object.strongbox", 486, 23)
+	a.object("object.crate", 470, 22)
 	a.object("object.bench", 475, 24)
 	a.npc("npc.acres_chair", 476, 18)
 	a.npc("npc.acres_guard", 477, 29)
@@ -210,7 +211,11 @@ func _clubhouse(a: RefCounted) -> void:
 	a.object("object.bench", 481, 9)
 	a.object("object.timetable", 476, 4)
 	a.on_level(1)
-	a.ground("concrete", 472, 3, 14, 9)
+	# The floor, left open over the flight (x 473..474, y 5..7) so the stairs below are seen.
+	a.ground("concrete", 472, 3, 14, 2)
+	a.ground("concrete", 472, 5, 1, 3)
+	a.ground("concrete", 475, 5, 11, 3)
+	a.ground("concrete", 472, 8, 14, 4)
 	a.walls("object.house_wall", 472, 3, 14, 9, [], "object.house_window")
 	a.object("object.stairs_down", 473, 5)
 	for x in range(478, 484):

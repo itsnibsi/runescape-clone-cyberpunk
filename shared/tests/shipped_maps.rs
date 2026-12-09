@@ -45,7 +45,7 @@ fn the_places_east_of_the_junction_can_be_walked_to() {
         (440, 32),
         (479, 32),
         (479, 16), // Pleasant Acres, inside the gate
-        (485, 20), // the teller's counter
+        (472, 20), // the commissary counter
         (479, 32),
         (540, 32), // the end of the road
     ];

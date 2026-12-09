@@ -11,7 +11,7 @@ const SELF_COLOR := Color(0.66, 0.32, 0.12)
 const OTHER_COLOR := Color(0.36, 0.45, 0.22)
 const TURN_SPEED := 12.0
 ## Names and speech over heads.
-const FONT_SIZE := 17
+const FONT_SIZE := 23
 ## Speech is larger than the names, in a colour no name has; a line may start with a colour tag to change it.
 const SPEECH_FONT_SIZE := 24
 const SPEECH_WIDTH := 640.0
@@ -55,10 +55,11 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	elif model.is_empty():
 		_character.wear([])  # a player starts with nothing on, not even the build's own pack
 	var tag := OverheadLabel.new()
-	tag.text = "You" if mine else (display_name if not display_name.is_empty() else "Player %d" % id)
+	tag.text = display_name if not display_name.is_empty() else "Player %d" % id
 	tag.font_size = FONT_SIZE
 	tag.position.y = 0.7 if _character.still else _character.height() + 0.3
 	add_child(tag)
+	tag.visible = not mine  # you know who you are
 	# Over the name tag, in screen space, so it stays readable at any zoom.
 	_speech = tag.duplicate()
 	_speech.text = ""

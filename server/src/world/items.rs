@@ -206,7 +206,7 @@ impl World {
         self.hands_changed(id, stack.item, i64::from(stack.count), reason);
     }
 
-    /// `::item <name> [count]`, `::var`, `::setlevel`, `::tele` and `::reload`, on a dev server.
+    /// `::item <name> [count]`, `::var`, `::setlevel`, `::tele`, `::home` and `::reload`, on a dev server.
     pub(super) fn command(&mut self, id: PlayerId, text: &str, out: &mut Vec<Outbound>) {
         let Some(player) = self.players.get_mut(&id) else {
             return;
@@ -220,6 +220,10 @@ impl World {
             Some("::var") => return self.var_command(id, words, out),
             Some("::setlevel") => return self.level_command(id, words, out),
             Some("::tele") => return self.tele_command(id, words, out),
+            Some("::home") => {
+                self.move_player(id, self.cfg.spawn, out);
+                return;
+            }
             Some("::reload") => {
                 self.reload_wanted = true;
                 return;

@@ -3489,16 +3489,6 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.5, 0, -30.5)
 script = ExtResource("object")
 key = "object.stall_counter"
 
-[node name="Strongbox20" type="Node3D" parent="Fittings"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.5, 0, -28.5)
-script = ExtResource("object")
-key = "object.strongbox"
-
-[node name="Strongbox200" type="Node3D" parent="Fittings"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.5, 0, -27.5)
-script = ExtResource("object")
-key = "object.strongbox"
-
 [node name="Cot21" type="Node3D" parent="Fittings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, 0, -34.5)
 script = ExtResource("object")

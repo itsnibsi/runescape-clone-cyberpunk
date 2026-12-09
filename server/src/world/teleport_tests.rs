@@ -67,6 +67,18 @@ fn a_dev_server_moves_you_there_and_tells_you() {
 }
 
 #[test]
+fn home_takes_you_back_to_where_everyone_starts() {
+    let mut w = world(true);
+    let c = w.join();
+    w.step(1);
+    let start = w.pos(c);
+    say(&mut w, c, "::tele 20 15");
+    let out = say(&mut w, c, "::home");
+    assert_eq!(w.pos(c), start);
+    assert_eq!(teleported(&out, c), [start]);
+}
+
+#[test]
 fn it_ends_a_walk_and_whatever_was_under_way() {
     let mut w = world(true);
     let c = w.join();

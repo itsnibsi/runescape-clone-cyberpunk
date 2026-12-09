@@ -15,12 +15,16 @@ parts of it with real areas as they get built; they must not overlap.
 
 East of those, six squares run along the line (x 192..575, y 0..63): `rust_belt/wasteland.tscn` and `cokeworks.tscn`
 (coke slag is level 15 Salvaging), then `cul_de_sacs/dead_highway`, `outer_streets`, `pleasant_acres` (the gated
-estate: a commissary, a teller and the residents' association) and `end_of_road` (a washed-out channel closes it). The
+estate: a commissary and the residents' association) and `end_of_road` (a washed-out channel closes it). The
 canal ends at the highway; the dirt road and the rail run through.
 
 Off the ground level: `rust_belt/rail_yard.tscn` (level -1, a manhole in the wasteland leads down; slag rats, and the
 Shunter in the far chamber) and the clubhouse in Pleasant Acres, whose archive is on level 1. The level crossing quest
 (`content/scripts/server/cul_de_sacs/crossing.luau`) runs through both.
+
+The game joins every area into one world and builds the squares around you as you walk: the scenes are only how it is
+edited. To see all of it at once, open `client/world_overview.tscn` (every area instanced, the rail yard sunk a storey);
+edit an area in its own scene. A new area is added to the overview by hand.
 
 ## Making land from code
 `client/addons/map_export/scatter.gd` builds an area from code: rectangles of ground, placed objects and NPCs, and

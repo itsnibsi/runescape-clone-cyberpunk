@@ -508,7 +508,7 @@ fn add_objects(
                 )
             })
             .collect();
-        if tiles.iter().any(|t| !ground.contains_key(t)) {
+        if !def.opening && tiles.iter().any(|t| !ground.contains_key(t)) {
             fail("is off the ground".into());
             continue;
         }
@@ -559,6 +559,10 @@ blocks_projectiles = true
 model = "fence.tscn"
 category = "fences"
 shape = "wall"
+
+[object.well]
+model = "well.tscn"
+opening = true
 
 [object.litter]
 model = "litter.glb"
@@ -844,6 +848,12 @@ route = [[21, 21]]
         let map = ok(&extra);
         assert_eq!(at(&map, 14, 24), F::WALL_N | F::WALL_W);
         assert_eq!(at(&map, 15, 24), F::EMPTY);
+    }
+
+    #[test]
+    fn an_opening_needs_no_ground_and_still_blocks() {
+        let map = ok(&object("well", 17, 27, 0));
+        assert!(at(&map, 17, 27).contains(F::BLOCKED));
     }
 
     #[test]

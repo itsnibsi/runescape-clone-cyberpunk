@@ -12,7 +12,7 @@
 ## Places
 | Square | Place | For |
 |---|---|---|
-| (7,0) | "Pleasant Acres" | a gated estate on the Line; bank, shop, the residents' association; Infiltration trainer |
+| (7,0) | "Pleasant Acres" | a gated estate on the Line; a commissary, the residents' association; Infiltration trainer |
 | (8,-2) | the Mountain | a landfill hill: Salvaging and Excavation at every level, its own gulls and weather |
 | (6,3) | the drive-in | night market and rest stop on the ring road |
 | (9,2) | the model home | secret: perfectly kept, every day, by something |

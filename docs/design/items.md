@@ -32,7 +32,7 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
 - The Implants tab is empty until implants exist.
 
 ## Bank
-- Opened by **Bank** at Odile, the ticket window or the lockboxes. Walking or acting elsewhere closes it, as do `Esc`
+- Opened by **Bank** at Odile or the ticket window. Walking or acting elsewhere closes it, as do `Esc`
   and the cross.
 - A fixed panel in the middle of the screen: 240 slots, 12 across, on the left; on the right the inventory or the gear,
   by tab. The ordinary Inventory and Equipment windows are shaded (a padlock, the window's name, "Currently

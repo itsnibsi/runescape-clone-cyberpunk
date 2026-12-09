@@ -510,7 +510,7 @@ mod tests {
         assert_eq!(mara.npc, content.ids.id("npc.dockhand_mara").unwrap());
         let heap = content.ids.id("object.slag_heap").unwrap();
         assert_eq!(scene.objects.keys().filter(|k| k.0 == heap).count(), 3);
-        assert_eq!(scene.objects.len(), 11, "only things with options");
+        assert_eq!(scene.objects.len(), 9, "only things with options");
 
         // Every rung of both making skills, at a station that stands in the world and offers it.
         let mut rungs = BTreeSet::new();
@@ -573,11 +573,10 @@ mod tests {
             );
         }
 
-        // The bank: a window with the clerk behind it, and two lots of lockboxes beside.
+        // The bank: a window with the clerk behind it.
         let id = |key| content.ids.id(key).unwrap();
         let bankable = |key| scene.objects.keys().filter(|k| k.0 == id(key)).count();
         assert_eq!(bankable("object.teller_window"), 1);
-        assert_eq!(bankable("object.strongbox"), 2);
         let odile = scene.npcs.iter().find(|n| n.name == "Odile").unwrap();
         assert_eq!(odile.options, ["Bank", "Talk to"]);
         let def = &content.defs.npcs["npc.bank_clerk_odile"];

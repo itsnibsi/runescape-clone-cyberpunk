@@ -189,14 +189,6 @@ category = "buildings"
 name = "Counter"
 examine = "Worn smooth by people leaning on it to argue."
 
-[object.strongbox]
-model = "strongbox.tscn"
-category = "buildings"
-name = "Lockboxes"
-examine = "Three locks. Two of them work."
-blocks_projectiles = true
-options = ["Bank"]
-
 [object.teller_window]
 model = "teller_window.tscn"
 category = "buildings"
@@ -282,6 +274,7 @@ length = 3
 options = ["Climb-up"]
 
 [object.stairs_down]
+opening = true
 model = "world/stairs_down.tscn"
 category = "levels"
 name = "Stairs"

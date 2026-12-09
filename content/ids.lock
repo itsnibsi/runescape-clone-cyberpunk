@@ -45,7 +45,6 @@ acres_chair = 13
 acres_grocer = 14
 acres_guard = 15
 acres_resident = 16
-acres_teller = 17
 bank_clerk_odile = 8
 canal_fisher = 2
 clinic_medic = 3
@@ -114,7 +113,6 @@ stairs_down = 39
 stairs_up = 40
 stall_counter = 30
 street_lamp = 52
-strongbox = 31
 teller_window = 33
 timetable = 32
 tyre_stack = 10
@@ -137,3 +135,9 @@ cooked_mudcarp = 3
 eel_trap = 4
 shiv = 5
 welding_mask = 6
+
+[retired.npc]
+acres_teller = 17
+
+[retired.object]
+strongbox = 31

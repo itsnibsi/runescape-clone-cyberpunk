@@ -139,16 +139,6 @@ says = [
   "It's all in date. Dates are a matter of opinion.",
 ]
 
-[npc.acres_teller]
-name = "Pruitt"
-examine = "Keeps the estate's strongroom and a very short pencil."
-options = ["Bank", "Talk to"]
-model = "characters/clerk.tscn"
-says = [
-  "Same accounts as the ticket office. Better stationery.",
-  "Deposits are noted. Withdrawals are noted twice.",
-]
-
 [npc.acres_guard]
 name = "Gus"
 examine = "The gate is up. Gus guards it anyway."

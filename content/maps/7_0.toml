@@ -1397,12 +1397,6 @@ y = 21
 rot = 0
 
 [[object]]
-key = "object.stall_counter"
-x = 485
-y = 21
-rot = 0
-
-[[object]]
 key = "object.hedge"
 x = 505
 y = 21
@@ -1421,7 +1415,31 @@ y = 22
 rot = 0
 
 [[object]]
+key = "object.crate"
+x = 470
+y = 22
+rot = 0
+
+[[object]]
+key = "object.house_wall"
+x = 470
+y = 22
+rot = 0
+
+[[object]]
+key = "object.house_wall"
+x = 470
+y = 22
+rot = 1
+
+[[object]]
 key = "object.awning"
+x = 471
+y = 22
+rot = 0
+
+[[object]]
+key = "object.house_wall"
 x = 471
 y = 22
 rot = 0
@@ -1433,10 +1451,28 @@ y = 22
 rot = 0
 
 [[object]]
+key = "object.house_wall"
+x = 472
+y = 22
+rot = 0
+
+[[object]]
 key = "object.awning"
 x = 473
 y = 22
 rot = 0
+
+[[object]]
+key = "object.house_wall"
+x = 473
+y = 22
+rot = 0
+
+[[object]]
+key = "object.house_wall"
+x = 473
+y = 22
+rot = 3
 
 [[object]]
 key = "object.hedge"
@@ -1455,18 +1491,6 @@ key = "object.hedge"
 x = 454
 y = 23
 rot = 1
-
-[[object]]
-key = "object.crate"
-x = 470
-y = 23
-rot = 0
-
-[[object]]
-key = "object.strongbox"
-x = 486
-y = 23
-rot = 0
 
 [[object]]
 key = "object.hedge"
@@ -3498,11 +3522,6 @@ y = 18
 [[npc]]
 key = "npc.acres_grocer"
 x = 472
-y = 22
-
-[[npc]]
-key = "npc.acres_teller"
-x = 485
 y = 22
 
 [[npc]]

@@ -1044,12 +1044,6 @@ y = 27
 rot = 2
 
 [[object]]
-key = "object.strongbox"
-x = 22
-y = 27
-rot = 1
-
-[[object]]
 key = "object.yard_lamp"
 x = 24
 y = 27
@@ -1063,12 +1057,6 @@ rot = 3
 
 [[object]]
 key = "object.awning"
-x = 22
-y = 28
-rot = 1
-
-[[object]]
-key = "object.strongbox"
 x = 22
 y = 28
 rot = 1
