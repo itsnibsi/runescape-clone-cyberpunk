@@ -5,7 +5,9 @@
 - Entities larger than 1x1, entity blocking, doors and other dynamic collision, projectile line of sight.
 - `godot --headless --import` segfaulted (exit 139) on Windows with Godot 4.7.2 earlier; it exited 0 during step 4, so
   it may be intermittent. CI still tolerates a non-zero exit. Investigate only if it gets in the way.
-- Network hardening: connection cap and per-IP limits, rate limiting beyond the 4-intents-per-tick cap.
+- Remote multiplayer readiness: the listener is loopback-only today and login is name-only. Before binding a
+  non-loopback interface, add password-backed authentication/account lifecycle, connection caps, per-IP limits,
+  rate limiting beyond the 4-intents-per-tick cap, and deployment/security review.
 - Tick input record/replay file for deterministic replay of a whole session.
 - Interest management with a chunk grid (8x8) instead of the O(players^2) scan, once player counts grow.
 - Real character kit, terrain and props for the client (placeholder shapes for now); arrives with
