@@ -47,6 +47,7 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
     loader.check_gathering();
     loader.check_drops();
     loader.check_recipes();
+    loader.check_quests();
     if loader.errors.is_empty() {
         Ok(loader.defs)
     } else {
@@ -121,7 +122,7 @@ impl Loader {
         for (prefix, entries) in table {
             let Some(kind) = Kind::from_prefix(&prefix) else {
                 let message =
-                    "unknown kind (expected item, npc, object, var, varbit, shop or recipe)";
+                    "unknown kind (expected item, npc, object, var, varbit, shop, recipe or quest)";
                 self.error(file, Some(&prefix), message);
                 continue;
             };
@@ -214,6 +215,21 @@ impl Loader {
                     return Err("lsb must not be above msb".into());
                 }
                 self.defs.varbits.insert(key, def);
+            }
+            Kind::Quest => {
+                let def: super::QuestDef = parse(value)?;
+                if def.name.trim().is_empty() {
+                    return Err("name must not be empty".into());
+                }
+                for step in &def.steps {
+                    if step.at.is_empty() || step.places.is_empty() || step.text.trim().is_empty() {
+                        return Err("a step needs at, places and text".into());
+                    }
+                    if step.places.iter().any(|p| i16::try_from(p[2]).is_err()) {
+                        return Err("a place's level is out of range".into());
+                    }
+                }
+                self.defs.quests.insert(key, def);
             }
             Kind::Recipe => {
                 let def: super::RecipeDef = parse(value)?;
@@ -334,6 +350,38 @@ impl Loader {
             for line in lines {
                 if !(line.item.starts_with("item.") && self.seen.contains_key(&line.item)) {
                     problems.push((key.clone(), format!("no such item {:?}", line.item)));
+                }
+            }
+        }
+        for (key, message) in problems {
+            let file = self.seen[&key].clone();
+            self.error(&file, Some(&key), message);
+        }
+    }
+
+    /// The var each quest follows and the items its steps want.
+    fn check_quests(&mut self) {
+        let mut problems = Vec::new();
+        for (key, quest) in &self.defs.quests {
+            // Something declared but broken already has its own error.
+            let known = |wanted: &str, kind: &str| {
+                wanted.starts_with(kind) && self.seen.contains_key(wanted)
+            };
+            match self.defs.vars.get(&quest.var) {
+                Some(VarDef {
+                    default: VarValue::Int(_),
+                    sync: true,
+                }) => {}
+                Some(_) => {
+                    let message = format!("{} must be an int var with sync = true", quest.var);
+                    problems.push((key.clone(), message));
+                }
+                None if known(&quest.var, "var.") => {}
+                None => problems.push((key.clone(), format!("no such var {:?}", quest.var))),
+            }
+            for item in quest.steps.iter().filter_map(|s| s.having.as_ref()) {
+                if !known(item, "item.") {
+                    problems.push((key.clone(), format!("no such item {item:?}")));
                 }
             }
         }

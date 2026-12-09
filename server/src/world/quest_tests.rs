@@ -162,3 +162,27 @@ fn the_deed_can_be_handed_over_or_kept() {
         assert_eq!(e.count(c, "item.crossing_deed"), deeds);
     }
 }
+
+#[test]
+fn the_client_is_told_of_the_quest_on_arrival_and_as_it_moves() {
+    let mut e = estate(by_marjorie());
+    let var = e.id(STATE);
+    let told = |out: Vec<Outbound>| {
+        let vars = out.into_iter().filter_map(|o| match o.msg {
+            ServerMessage::Vars { values } => Some(values),
+            _ => None,
+        });
+        vars.flatten().filter(|v| v.0 == var).collect::<Vec<_>>()
+    };
+    let c = e.w.join();
+    assert_eq!(told(e.w.step(2)), [(var, 0)], "on arrival");
+    e.set_state(c, var, 2);
+    assert_eq!(told(e.w.step(2)), [(var, 2)]);
+    assert_eq!(told(e.w.step(5)), [], "only once");
+    e.set_state(c, var, 0);
+    assert_eq!(
+        told(e.w.step(2)),
+        [(var, 0)],
+        "back to the start is news too"
+    );
+}

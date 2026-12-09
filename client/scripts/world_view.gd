@@ -36,6 +36,7 @@ const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
 const MESSAGES_SMALLEST := Vector2(240, 96)
 const Veil := preload("res://scripts/ui/veil.gd")
 const DevView := preload("res://scripts/dev_view.gd")
+const QuestGuide := preload("res://scripts/quest_guide.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -87,6 +88,7 @@ var making: MakePanel
 var dialogue: DialoguePanel
 var xp_drops: XpDrops
 var notices: Notice
+var guide: Node3D
 var veils := {}  # window id -> the shade over it while the bank or a shop is open
 var ground: Node3D  # the items lying about
 var using := {}  # {slot, name, item} while a carried item is selected for use
@@ -125,6 +127,9 @@ func _ready() -> void:
 	ground = GroundItems.new()
 	ground.library = _library
 	add_child(ground)
+	guide = QuestGuide.new()
+	guide.quests = _library.quests() if _library != null else []
+	add_child(guide)
 	rig = CameraRig.new()
 	add_child(rig)
 	notices.camera = rig.camera
@@ -568,7 +573,10 @@ func _handle_event(event: Dictionary) -> void:
 				dialogue.show_choices(them.name, them.model, event.seq, event.options)
 		"dialogue_closed":
 			dialogue.close()
+		"vars":
+			guide.set_vars(event.values)
 		"inventory":
+			guide.set_carried(event.items)
 			bank.carried.show_items(event.items)
 			shop.show_carried(event.items)
 			making.show_carried(event.items)
@@ -811,6 +819,10 @@ func _update_minimap(own: int) -> void:
 			people.append([conn.entity_position(id) + middle, npcs.has(id)])
 	var flag: Variant = Vector2(destination) + middle if has_destination else null
 	var heaps: Array = ground.tiles().map(func(tile: Vector2i) -> Vector2: return Vector2(tile) + middle)
+	var goal: Dictionary = guide.objective(plane)
+	guide.show_objective(goal, get_process_delta_time())
+	var point: Variant = null if goal.is_empty() else Vector2(goal.tile) + middle
+	minimap.show_objective(point, "" if goal.is_empty() else goal.text)
 	minimap.show_state(conn.entity_position(own) + middle, rig.yaw, people, flag, heaps)
 
 # ---- scene construction ----

@@ -1,7 +1,7 @@
 extends Node
 ## Dev tool, not a test: `godot --path client -- --screenshot=<file.png> --server=<path>` (windowed, not headless).
 ## Joins a second player who walks nearby, clicks a destination for the first, and saves what the camera sees.
-## `--at=x,y[,level]` first puts the player on that tile (the `::tele` dev command). `--speech` talks to Mara and waits for the answer;
+## `--say="::var crossing 2"` runs a dev command first. `--at=x,y[,level]` first puts the player on that tile (the `::tele` dev command). `--speech` talks to Mara and waits for the answer;
 ## `--select=<name>` chooses that thing's first option just before the picture; `--walk=x,y` sets off just before it, `--run` turns running on first.
 ## `--edit` shows the interface being edited, `--esc` the `Esc` screen. `--chat` has both players talk and leaves
 ## a long line typed in the box. `--items` fills part of the inventory and drops a few things.
@@ -31,6 +31,11 @@ func run(args: PackedStringArray) -> void:
 			var v := a.substr("--view=".length()).split_floats(",")
 			world.rig.distance = v[2]
 			world.rig.set_angles(deg_to_rad(v[0]), deg_to_rad(v[1]))
+	# `--say=` sends a chat line first, as often as given: dev commands that set the scene up.
+	for a in args:
+		if a.begins_with("--say="):
+			conn.say(a.substr("--say=".length()))
+			await get_tree().create_timer(0.5).timeout
 	for a in args:
 		if a.begins_with("--at="):
 			var to := a.substr("--at=".length()).split_floats(",")

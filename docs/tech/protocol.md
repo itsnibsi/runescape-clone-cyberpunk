@@ -28,6 +28,11 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 23 (synced vars)
+Server adds `Vars { values }` (34): `(content id, value)` for the recipient's variables marked `sync = true` in
+`data/vars.toml`, all of them after joining and then each as it changes. The client uses them to show where a quest
+wants it next; it never sets one.
+
 ### Protocol 22 (levels)
 `TileCoord.plane` is now a signed `i16` (a postcard zigzag varint) instead of a `u8`: 0 is the ground, upper floors count
 up and below ground counts down, with no cap. Level 0 encodes as the same single byte as before. `Teleported { at }`

@@ -171,6 +171,8 @@ pub struct VarInfo {
     /// The key without `var.`, as `::var` takes it.
     pub name: String,
     pub default: i32,
+    /// Sent to the client.
+    pub sync: bool,
 }
 
 /// An item that lies somewhere and comes back after being picked up.
@@ -334,6 +336,7 @@ impl Scene {
                         VarValue::Int(n) => n,
                         VarValue::Bool(b) => i32::from(b),
                     },
+                    sync: def.sync,
                 };
                 Some((content.ids.id(key)?, info))
             })

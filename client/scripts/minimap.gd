@@ -16,6 +16,8 @@ const INSET := 4.0
 const MIN_SCALE := 3.0
 const MAX_SCALE := 10.0
 const ZOOM_STEP := 1.15
+## How far inside the rim the arrow to a far goal sits.
+const GOAL_EDGE := 12.0
 
 const TICK := UiTheme.DIM
 const RUST := Color(0.78, 0.42, 0.16)
@@ -35,6 +37,8 @@ var _yaw := 0.0
 var _people: Array = []  # [point, is_npc]
 var _flag: Variant = null  # point
 var _heaps: Array = []  # points with items lying on them
+var _goal: Variant = null  # point the quest wants you at
+var _goal_text := ""
 var _energy := 100.0
 var _running := false
 var _pictures := {}  # Vector3i (sx, sy, plane) -> Texture2D, or null where there is no map
@@ -94,6 +98,14 @@ func show_state(here: Vector2, yaw: float, people: Array, flag: Variant, heaps: 
 	_flag = flag
 	_map.queue_redraw()
 	_compass.queue_redraw()
+
+## The quest's next place (a point, or null) and what to do there. Drawn at the next `show_state`.
+func show_objective(point: Variant, text: String) -> void:
+	_goal = point
+	_goal_text = text
+
+func objective_text() -> String:
+	return _goal_text
 
 func heaps() -> Array:
 	return _heaps
@@ -207,6 +219,30 @@ func _draw_map() -> void:
 		_map.draw_line(foot, foot + Vector2(0.0, -11.0), SELF, 1.0)
 		_map.draw_colored_polygon([foot + Vector2(0.5, -11.0), foot + Vector2(8.0, -8.5), foot + Vector2(0.5, -6.0)], RUST)
 	_dot(_map.size / 2.0, SELF)
+	if _goal != null:
+		_draw_goal()
+
+## A diamond on the place, or, when it is off the map, an arrow on the rim towards it; the words along the bottom.
+func _draw_goal() -> void:
+	var centre := _map.size / 2.0
+	var away := _on_map(_goal) - centre
+	var room := centre - Vector2(GOAL_EDGE, GOAL_EDGE)
+	var fit := minf(room.x / maxf(absf(away.x), 0.001), room.y / maxf(absf(away.y), 0.001))
+	if fit >= 1.0:
+		var at := centre + away
+		_map.draw_colored_polygon([at + Vector2(0, -7), at + Vector2(5, 0), at + Vector2(0, 7), at + Vector2(-5, 0)], UiTheme.AMBER)
+		_map.draw_polyline([at + Vector2(0, -7), at + Vector2(5, 0), at + Vector2(0, 7), at + Vector2(-5, 0), at + Vector2(0, -7)], Color.BLACK, 1.0, true)
+	else:
+		var at := centre + away * fit
+		var ahead := away.normalized()
+		var side := ahead.orthogonal() * 6.0
+		_map.draw_colored_polygon([at + ahead * 9.0, at - ahead * 3.0 + side, at - ahead * 3.0 - side], UiTheme.AMBER)
+	var font := get_theme_default_font()
+	var width := _map.size.x - 12.0
+	var tall := font.get_multiline_string_size(_goal_text, HORIZONTAL_ALIGNMENT_CENTER, width, UiTheme.FONT_SMALL).y
+	var from := Vector2(6.0, _map.size.y - tall - 4.0 + font.get_ascent(UiTheme.FONT_SMALL))
+	_map.draw_multiline_string_outline(font, from, _goal_text, HORIZONTAL_ALIGNMENT_CENTER, width, UiTheme.FONT_SMALL, -1, 4, Color.BLACK)
+	_map.draw_multiline_string(font, from, _goal_text, HORIZONTAL_ALIGNMENT_CENTER, width, UiTheme.FONT_SMALL, -1, UiTheme.AMBER)
 
 func _on_map(point: Vector2) -> Vector2:
 	return MinimapMath.to_screen(point, _here, _yaw, _scale, _map.size)

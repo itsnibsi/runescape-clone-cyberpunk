@@ -105,6 +105,8 @@ pub enum ClientEvent {
     RunEnergy(u16),
     /// Our XP in every skill, by `Skill::index`.
     Skills(Vec<u32>),
+    /// Synced script variables, `(content id, value)`.
+    Vars(Vec<(u32, i32)>),
     /// The health of a creature in view, or of us.
     Health {
         entity: u32,
@@ -611,6 +613,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         }
         ServerMessage::RunEnergy { energy } => vec![ClientEvent::RunEnergy(energy)],
         ServerMessage::Skills { xp } => vec![ClientEvent::Skills(xp)],
+        ServerMessage::Vars { values } => vec![ClientEvent::Vars(values)],
         ServerMessage::Health {
             entity,
             current,

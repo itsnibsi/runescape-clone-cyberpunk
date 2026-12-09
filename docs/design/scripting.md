@@ -155,3 +155,10 @@ scripts **cannot** change authoritative state. They can only read synced vars an
 - **Scripts:** behavior that cannot be expressed as data.
 - Content refers to things by **stable string keys** (`item.scrap_steel`, `npc.dockhand_mara`). Numeric IDs are
   generated and stored in a lock file so saves and protocol IDs stay stable.
+
+## Quest markers
+`content/data/quests.toml` says where each quest wants the player next: for values of its var (which must have
+`sync = true`), optionally only while an item is carried, a few words and one or more `[x, y, level]` places. The client
+marks the first place on the player's level (list the ladder or stairs that lead to the goal after the goal itself),
+else the first, in the world and on the minimap. The first step that fits wins. This is presentation only: the script
+still decides what happens.

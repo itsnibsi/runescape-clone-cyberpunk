@@ -330,6 +330,29 @@ func _floating_notices() -> Variant:
 		return "a notice stayed over something that is gone"
 	notices.queue_free()
 	camera.queue_free()
+	return _quest_guide()
+
+## The quest marker picks the step that fits the var and what is carried, and the way there from this level.
+func _quest_guide() -> Variant:
+	var guide: Node3D = load("res://scripts/quest_guide.gd").new()
+	guide.quests = [{"name": "Q", "var": 7, "steps": [
+		{"at": PackedInt32Array([1, 2]), "having": 5, "text": "Return", "places": [Vector3i(1, 1, 0), Vector3i(2, 2, -1)]},
+		{"at": PackedInt32Array([1]), "having": 0, "text": "Fetch", "places": [Vector3i(3, 3, -1), Vector3i(4, 4, 0)]},
+	]}]
+	if not guide.objective(0).is_empty():
+		return "a marker with nothing started"
+	guide.set_vars({7: 1})
+	if guide.objective(0) != {"tile": Vector2i(4, 4), "level": 0, "text": "Fetch"}:
+		return "from the street: %s" % [guide.objective(0)]
+	if guide.objective(-1).tile != Vector2i(3, 3) or guide.objective(2).tile != Vector2i(3, 3):
+		return "below and above: %s, %s" % [guide.objective(-1), guide.objective(2)]
+	guide.set_carried([{"slot": 0, "item": 5, "count": 1}])
+	if guide.objective(0).text != "Return":
+		return "carrying: %s" % [guide.objective(0)]
+	guide.set_vars({7: 4})
+	if not guide.objective(0).is_empty():
+		return "a marker after the end"
+	guide.free()
 	return ""
 
 ## The dialogue window: a line, choices, and what clicks and keys ask for.

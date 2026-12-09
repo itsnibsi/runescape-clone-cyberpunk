@@ -16,7 +16,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 22;
+pub const PROTOCOL_VERSION: u16 = 23;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -333,6 +333,11 @@ pub enum ServerMessage {
         attacker: u32,
         target: u32,
         damage: u32,
+    },
+    /// The recipient's synced script variables, `(content id, value)`: all of them after joining, then each as it
+    /// changes.
+    Vars {
+        values: Vec<(u32, i32)>,
     },
 }
 

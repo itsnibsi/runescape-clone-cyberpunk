@@ -15,10 +15,11 @@ pub enum Kind {
     Varbit,
     Shop,
     Recipe,
+    Quest,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 7] = [
+    pub const ALL: [Kind; 8] = [
         Kind::Item,
         Kind::Npc,
         Kind::Object,
@@ -26,6 +27,7 @@ impl Kind {
         Kind::Varbit,
         Kind::Shop,
         Kind::Recipe,
+        Kind::Quest,
     ];
 
     pub fn prefix(self) -> &'static str {
@@ -37,6 +39,7 @@ impl Kind {
             Kind::Varbit => "varbit",
             Kind::Shop => "shop",
             Kind::Recipe => "recipe",
+            Kind::Quest => "quest",
         }
     }
 
@@ -370,6 +373,32 @@ impl VarbitDef {
     }
 }
 
+/// A quest as the client shows it: where to go next, by the value of the var its script drives.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct QuestDef {
+    pub name: String,
+    /// A synced int var.
+    pub var: String,
+    /// The first step that fits is the one shown.
+    pub steps: Vec<QuestStepDef>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct QuestStepDef {
+    /// The var's values this step is for.
+    pub at: Vec<i32>,
+    /// Only while this item is carried.
+    #[serde(default)]
+    pub having: Option<String>,
+    /// What to do, in a few words.
+    pub text: String,
+    /// Where, as `[x, y, level]`: the marker goes to the first on the player's level (a ladder or stairs on the way,
+    /// when the goal is on another), else to the first.
+    pub places: Vec<[i32; 3]>,
+}
+
 /// Every definition, by full key (`item.scrap_steel`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Defs {
@@ -380,6 +409,7 @@ pub struct Defs {
     pub varbits: BTreeMap<String, VarbitDef>,
     pub shops: BTreeMap<String, ShopDef>,
     pub recipes: BTreeMap<String, RecipeDef>,
+    pub quests: BTreeMap<String, QuestDef>,
 }
 
 impl Defs {
@@ -393,6 +423,7 @@ impl Defs {
             Kind::Varbit => Box::new(self.varbits.keys()),
             Kind::Shop => Box::new(self.shops.keys()),
             Kind::Recipe => Box::new(self.recipes.keys()),
+            Kind::Quest => Box::new(self.quests.keys()),
         }
     }
 

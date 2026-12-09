@@ -10,3 +10,4 @@ type = "int"
 # 4 deed handed to the association, 5 deed kept for the junction, 6 fine paid.
 [var.crossing]
 type = "int"
+sync = true

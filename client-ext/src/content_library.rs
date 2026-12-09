@@ -150,6 +150,44 @@ impl ContentLibrary {
         }
     }
 
+    /// Every quest as `{name, var (content id), steps: [{at, having (item id, 0 for none), text, places: [Vector3i
+    /// (x, y, level)]}]}`.
+    #[func]
+    fn quests(&self) -> VarArray {
+        let id = |key: &str| i64::from(self.ids.id(key).unwrap_or(0));
+        self.defs
+            .quests
+            .values()
+            .map(|quest| {
+                let steps: VarArray = quest
+                    .steps
+                    .iter()
+                    .map(|step| {
+                        let at: PackedInt32Array = step.at.iter().copied().collect();
+                        let places: VarArray = step
+                            .places
+                            .iter()
+                            .map(|p| Vector3i::new(p[0], p[1], p[2]).to_variant())
+                            .collect();
+                        vdict! {
+                            "at" => &at,
+                            "having" => step.having.as_deref().map_or(0, id),
+                            "text" => step.text.as_str(),
+                            "places" => &places,
+                        }
+                        .to_variant()
+                    })
+                    .collect();
+                vdict! {
+                    "name" => quest.name.as_str(),
+                    "var" => id(&quest.var),
+                    "steps" => &steps,
+                }
+                .to_variant()
+            })
+            .collect()
+    }
+
     /// The gear slots' names, in slot order.
     #[func]
     fn gear_slots(&self) -> PackedStringArray {

@@ -1,0 +1,27 @@
+# Where each quest wants you next (the story itself is in the scripts). Working text.
+# `places` are [x, y, level]; list a way there from other levels after the goal.
+
+[quest.crossing]
+name = "The level crossing"
+var = "var.crossing"
+
+[[quest.crossing.steps]]
+at = [1]
+text = "Answer Marjorie's notice"
+places = [[476, 18, 0], [473, 5, 1], [206, 52, -1]]
+
+[[quest.crossing.steps]]
+at = [2, 3]
+having = "item.crossing_deed"
+text = "Take the deed to Marjorie"
+places = [[476, 18, 0], [473, 5, 1], [206, 52, -1]]
+
+[[quest.crossing.steps]]
+at = [2]
+text = "Search the archive upstairs"
+places = [[480, 11, 1], [473, 5, 0], [206, 52, -1]]
+
+[[quest.crossing.steps]]
+at = [3]
+text = "Get the deed from the Shunter"
+places = [[240, 52, -1], [206, 52, 0], [473, 5, 1]]

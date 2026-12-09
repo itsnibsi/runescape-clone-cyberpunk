@@ -8,6 +8,7 @@ object = 58
 var = 4
 shop = 3
 recipe = 7
+quest = 2
 
 [item]
 bin_lid = 11
@@ -135,6 +136,9 @@ cooked_mudcarp = 3
 eel_trap = 4
 shiv = 5
 welding_mask = 6
+
+[quest]
+crossing = 1
 
 [retired.npc]
 acres_teller = 17

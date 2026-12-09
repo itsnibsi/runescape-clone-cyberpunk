@@ -295,6 +295,7 @@ impl World {
         self.stage_shop_views(&mut out);
         self.stage_make_views(&mut out);
         self.stage_skill_views(&mut out);
+        self.stage_var_views(&mut out);
         self.stage_chat(&mut out);
         out
     }
@@ -464,6 +465,7 @@ impl World {
                 station_told: None,
                 vars: profile.vars.into_iter().collect(),
                 skills_dirty: skills != Skill::ALL.map(Skill::start_xp),
+                vars_dirty: self.synced_vars().collect(),
                 skills,
                 work: None,
                 work_sent: None,

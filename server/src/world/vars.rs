@@ -3,6 +3,7 @@
 use super::items::tell;
 use super::player::PlayerId;
 use super::{Outbound, World, save_of, vars_of};
+use shared::protocol::ServerMessage;
 
 impl World {
     /// A player's variables that differ from their default.
@@ -26,7 +27,38 @@ impl World {
             player.vars.insert(var, value)
         };
         if old.unwrap_or(default) != value {
+            if self.var_info.get(&var).is_some_and(|v| v.sync) {
+                player.vars_dirty.insert(var);
+            }
             self.saves.push(save_of(player));
+        }
+    }
+
+    /// The vars clients are told of.
+    pub(super) fn synced_vars(&self) -> impl Iterator<Item = u32> + '_ {
+        self.var_info
+            .iter()
+            .filter(|(_, v)| v.sync)
+            .map(|(&id, _)| id)
+    }
+
+    /// Stage 8: each player's synced vars that changed.
+    pub(super) fn stage_var_views(&mut self, out: &mut Vec<Outbound>) {
+        for player in self.players.values_mut() {
+            if player.vars_dirty.is_empty() {
+                continue;
+            }
+            let values = std::mem::take(&mut player.vars_dirty)
+                .into_iter()
+                .map(|var| {
+                    let default = self.var_info.get(&var).map_or(0, |v| v.default);
+                    (var, player.vars.get(&var).copied().unwrap_or(default))
+                })
+                .collect();
+            out.push(Outbound {
+                conn: player.conn,
+                msg: ServerMessage::Vars { values },
+            });
         }
     }
 

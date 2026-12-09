@@ -16,6 +16,7 @@ fn world(dev: bool) -> TestWorld {
     let errand = VarInfo {
         name: "errand".into(),
         default: 0,
+        sync: false,
     };
     let scene = Scene {
         vars: [(ERRAND, errand)].into(),

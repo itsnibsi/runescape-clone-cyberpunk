@@ -123,6 +123,8 @@ pub struct Player {
     pub skills: [u32; Skill::ALL.len()],
     /// The client has not been told of the latest change.
     pub skills_dirty: bool,
+    /// Synced vars the client has yet to be told about.
+    pub vars_dirty: BTreeSet<u32>,
     /// What they are busy at.
     pub work: Option<Work>,
     /// What onlookers were last told they are working at.

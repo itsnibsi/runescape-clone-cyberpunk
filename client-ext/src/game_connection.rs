@@ -643,6 +643,13 @@ impl GameConnection {
                 ClientEvent::Inventory(items) => {
                     out.push(&vdict! { "type" => "inventory", "items" => &slot_list(items) });
                 }
+                ClientEvent::Vars(values) => {
+                    let mut vars = VarDictionary::new();
+                    for (var, value) in values {
+                        vars.set(i64::from(var), i64::from(value));
+                    }
+                    out.push(&vdict! { "type" => "vars", "values" => &vars });
+                }
                 ClientEvent::Equipment(items) => {
                     out.push(&vdict! { "type" => "equipment", "items" => &slot_list(items) });
                 }
