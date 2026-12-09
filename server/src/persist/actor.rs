@@ -742,12 +742,14 @@ mod tests {
         waiting.await.unwrap();
         h.flush().await.unwrap();
         assert_eq!(stored_x(&store, id).await, 77);
-        let (count,): (i64,) =
-            sqlx::query_as("SELECT COUNT(*) FROM item_audit")
-                .fetch_one(store.inner.pool())
-                .await
-                .unwrap();
-        assert_eq!(count, 3, "all save and standalone audit entries must be committed");
+        let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+            .fetch_one(store.inner.pool())
+            .await
+            .unwrap();
+        assert_eq!(
+            count, 3,
+            "all save and standalone audit entries must be committed"
+        );
         p.shutdown().await;
     }
 
@@ -790,11 +792,10 @@ mod tests {
 
         store.blocked.store(false, Ordering::SeqCst);
         h.flush().await.unwrap();
-        let (count,): (i64,) =
-            sqlx::query_as("SELECT COUNT(*) FROM item_audit")
-                .fetch_one(store.inner.pool())
-                .await
-                .unwrap();
+        let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+            .fetch_one(store.inner.pool())
+            .await
+            .unwrap();
         assert_eq!(count, 2, "the final tick's audit entry must not be lost");
         p.shutdown().await;
     }
@@ -819,14 +820,20 @@ mod tests {
         store.failing.store(false, Ordering::SeqCst);
         let deadline = Instant::now() + Duration::from_secs(5);
         while stored_x(&store, id).await != 77 {
-            assert!(Instant::now() < deadline, "save never landed");
+            assert!(
+                Instant::now() < deadline,
+                "save never landed"
+            );
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
         let (audit_count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit")
             .fetch_one(store.inner.pool())
             .await
             .unwrap();
-        assert_eq!(audit_count, 1, "audit entry survives a failed save and retry");
+        assert_eq!(
+            audit_count, 1,
+            "audit entry survives a failed save and retry"
+        );
         p.shutdown().await;
     }
 
