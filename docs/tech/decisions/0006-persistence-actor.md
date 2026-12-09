@@ -26,8 +26,9 @@ Status: accepted (2026-12-07)
   *after* the tick that processed the connection's `Leave` has queued its final save. That ordering plus the actor's
   write-before-anything rule is what makes logout followed by an immediate login see the fresh position. A relogin in that
   window can briefly get `AlreadyLoggedIn` and should retry.
-- **Save triggers:** on leave, every 100 ticks per player staggered by connection id (`stage_autosave`, tick stage 7), and for
-  everyone still online when the server stops. A hard kill loses at most one autosave interval.
+- **Save triggers:** on leave, every `autosave_ticks` (600 ticks by default) per player, offset by connection id
+  (`stage_autosave`, tick stage 7), and for everyone still online when the server stops. A hard kill loses at most one
+  autosave interval (60 seconds at the default cadence).
 - A saved position that is blocked or off the loaded map falls back to the spawn instead of stranding the character.
 - **Protocol 2:** `Login` / `LoginReply` appended; `EntityState` gained `name`, which is a breaking change, so
   `PROTOCOL_VERSION` is 2.
