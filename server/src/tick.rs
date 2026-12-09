@@ -664,7 +664,7 @@ mod tests {
     #[test]
     fn unusable_outbound_queue_drops_connection_but_ticking_continues() {
         let r = rig();
-        let (conn, mut rx) = connect(&r, 1, 1); // room for the Welcome only
+        let (conn, mut rx) = connect(&r, 1, 2); // Welcome and RunEnergy; the first movement Sync overflows it
         eventually("joined", || r.handle.player_count() == 1);
         r.events
             .blocking_send(NetEvent::Message {
@@ -676,10 +676,11 @@ mod tests {
                 },
             })
             .unwrap();
-        // Do not read `rx` yet: the Welcome keeps the only slot taken, so the Sync cannot be queued and the runner
-        // drops the connection, which removes the player.
+        // Do not read `rx` yet: Welcome and RunEnergy fill the queue, so the movement Sync cannot be queued.
+        // The runner drops the connection, which removes the player.
         eventually("player removed", || r.handle.player_count() == 0);
         assert!(matches!(rx.try_recv(), Ok(ServerMessage::Welcome { .. })));
+        assert!(matches!(rx.try_recv(), Ok(ServerMessage::RunEnergy { .. })));
         assert!(
             matches!(rx.try_recv(), Err(mpsc::error::TryRecvError::Disconnected)),
             "the runner closed the queue"
