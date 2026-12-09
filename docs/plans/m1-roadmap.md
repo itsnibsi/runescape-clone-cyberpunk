@@ -8,6 +8,10 @@ approved before coding (see `docs/engineering/workflow.md`). Finished plans are 
 One small, hand-built area in the **rust-belt starting region**: a rail-junction town, a salvage yard, a
 river or canal, and the edge of a forest. Definition of done:
 
+A checked box means the entire criterion is implemented and verified, including in-game acceptance where required.
+Italic notes report implementation progress and may describe work that is only partial; they do not mark the whole
+criterion complete.
+
 - [ ] Client launches, starts the local server, and logs into a character (simple local account).
       _Done (steps 3-5): launches, starts the local server, logs in by character name (login screen), characters are created on first login._
 - [ ] Point-and-click movement with pathfinding, walk and run, camera controls, minimap.
@@ -42,7 +46,7 @@ Park ideas in `docs/backlog.md`.
 - `content-check` CLI (also runs in CI).
 - Structured logging (`tracing`) with per-tick timing; warn when a tick exceeds its budget.
 
-## Next accepted step
+## Proposed next step
 The UI gallery is the proposed next task, but it is **not yet approved or active**. Before implementation, write a short plan using `docs/engineering/workflow.md` and obtain approval. Its proposed scope is one runnable scene (F6) listing panels and awkward states (full bank, level 99, long names, sold out, long choices), using the real panel scripts and real content, with an "all at once" view and a headless check that it loads. Moving fishing spots and combat remain subsequent candidates, not parallel commitments.
 
 ## Done
