@@ -1,14 +1,18 @@
-# Milestone 1 roadmap (draft for approval)
+# Milestone 1 roadmap
 
 Status: **approved 2026-12-06** (step order accepted). The first-session ordering was not recorded in the repo; this
 rebuilds it from the definition of done and what the finished steps showed. Each step gets its own plan in `docs/plans/` and is
-approved before coding (`CLAUDE.md`, "How to work"). Finished plans are in `done/`.
+approved before coding (see `docs/engineering/workflow.md`). Finished plans are in `done/`. This file is the sole source of truth for milestone status and next-step sequencing.
 
 ## Definition of done
 One small, hand-built area in the **rust-belt starting region**: a rail-junction town, a salvage yard, a
 river or canal, and the edge of a forest. Definition of done:
 
-- [ ] Client launches, starts the local server, and logs into a character (simple local account).
+A checked box means the entire criterion is implemented and verified, including in-game acceptance where required.
+Italic notes report implementation progress and may describe work that is only partial; they do not mark the whole
+criterion complete.
+
+- [x] Client launches, starts the local server, and logs into a character (simple local account).
       _Done (steps 3-5): launches, starts the local server, logs in by character name (login screen), characters are created on first login._
 - [ ] Point-and-click movement with pathfinding, walk and run, camera controls, minimap.
       _Done (step 7e): minimap with click to walk, compass and run orb. The other orbs come with their systems._
@@ -17,9 +21,9 @@ river or canal, and the edge of a forest. Definition of done:
 - [ ] RS3-style movable, lockable windows: inventory, equipment (gear + implant tabs), skills, quest
       journal, ability book, 1 ability bar, chat/game messages, minimap and orbs, with saved layout.
       _Done so far (step 9, part 1): the window manager and saved layout, with minimap, messages and empty inventory and skills panels. The steel look is on (part 2), and public chat (part 3). The other windows come with their systems._
-- [ ] Bank and a shop. (Bank tabs are for later.)
+- [x] Bank and a shop. (Bank tabs are for later.)
       _Done (step 10, parts 3-4): the bank and Bel's general store._
-- [ ] **4 non-combat skills:** Salvaging → Fabrication (gather → craft loop), Fishing → Cooking.
+- [x] **4 non-combat skills:** Salvaging → Fabrication (gather → craft loop), Fishing → Cooking.
       _Done (step 12, parts 1-2): all four, XP, levels, the skills window and the make window._
 - [ ] **Combat:** Attack, Strength, Defence, Ranged, Constitution; ability combat with adrenaline, GCD and
       ~8 abilities; 3–4 NPC types with drop tables; death and the recovery cache.
@@ -42,12 +46,8 @@ Park ideas in `docs/backlog.md`.
 - `content-check` CLI (also runs in CI).
 - Structured logging (`tracing`) with per-tick timing; warn when a tick exceeds its budget.
 
-## Next
-Proposed order: a UI gallery scene (needs its plan), then moving fishing spots (part 3 of `2026-12-08-skills.md`), then
-step 13, combat, in playable parts.
-
-The gallery: one runnable scene (F6) listing panels and awkward states (full bank, level 99, long names, sold out, long
-choices), using the real panel scripts and real content, with an "all at once" view and a headless check that it loads.
+## Proposed next step
+The UI gallery is the proposed next task, but it is **not yet approved or active**. Before implementation, write a short plan using `docs/engineering/workflow.md` and obtain approval. Its proposed scope is one runnable scene (F6) listing panels and awkward states (full bank, level 99, long names, sold out, long choices), using the real panel scripts and real content, with an "all at once" view and a headless check that it loads. Moving fishing spots and combat remain subsequent candidates, not parallel commitments.
 
 ## Done
 1. **Workspace scaffold** (`2026-12-06-workspace-scaffold.md`): Cargo workspace, Godot project, CI, ADRs.
@@ -66,9 +66,7 @@ choices), using the real panel scripts and real content, with an "all at once" v
 7b. **Data-driven client and map palette** (`2026-12-07-map-data-client-and-palette.md`): piece catalogue, map squares,
     fingerprint at login, palette dock.
 
-## Proposed next, in order
-7c. **Yard look pass** (`2026-12-07-yard-look-pass.md`): free art pipeline, stylised look, evening light.
-
+## Historical implementation sequence
 Step 9, the UI framework, is built: windows (`2026-12-07-ui-windows.md`), the steel look (`2026-12-07-ui-look.md`) and
 chat (`2026-12-07-chat.md`, done).
 7d. **The first area** (`2026-12-07-first-area.md`, done).

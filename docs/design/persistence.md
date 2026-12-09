@@ -1,6 +1,7 @@
 # Persistence
 
-How characters are stored and when. Decisions and reasons: `docs/tech/decisions/0006-persistence-actor.md`.
+How characters are stored and when. Decisions and reasons: `docs/tech/decisions/0006-persistence-actor.md` and
+`docs/tech/decisions/0014-bounded-persistence-backpressure.md`.
 
 ## Data model (`server/migrations/`)
 - `accounts(id, username, username_key UNIQUE, password_hash NULL, created_at, last_login)`: one per canonical name key.
@@ -34,8 +35,24 @@ negative out of them or out of the world. A character's lines are written in the
 shows the change; if several saves are merged while the database is slow, every line is kept. Lines with no character
 (`despawn`) are written on their own.
 
+## Bounded queues and backpressure
+
+The persistence actor counts queued **and in-flight** character saves against
+`PersistConfig.max_pending_saves` (4,096 by default) and audit entries against
+`PersistConfig.max_pending_audit_entries` (16,384 by default). Repeated saves for a character already waiting in
+the queue coalesce to the newest snapshot, but audit entries and standalone item-log entries are retained individually.
+
+When a new character save or audit submission would exceed its budget, the tick thread waits until the actor
+commits writes and releases capacity. Repeated saves for a character already waiting in the map replace its snapshot
+without consuming another save slot. The actor continues retrying database writes independently. This deliberately
+pauses world simulation during a prolonged database outage rather than growing memory without bound or dropping
+economic history. A single indivisible audit batch may exceed the configured audit budget if it is the only
+outstanding batch; later submissions wait for it to commit. During shutdown, blocked submissions are released so
+the last tick can finish, after which the actor drains the queue using the configured shutdown attempts. Any records
+still unwritten at that point are reported in an error log.
+
 ## Ordering guarantee
-`try_save` records the snapshot in a shared map first; the actor writes that map before handling any command, including a
+`submit_save` records the snapshot in a shared map first; the actor writes that map before handling any command, including a
 `Load`. The online claim of a leaving player is released only after its final save was recorded. So once a relogin is accepted,
 it loads at least everything the previous session had saved.
 

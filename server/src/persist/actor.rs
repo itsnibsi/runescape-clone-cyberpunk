@@ -1,18 +1,20 @@
 //! The persistence actor: the only task that touches the database, fed by an ordered command queue.
 //!
-//! * The tick thread never waits on IO: [`PersistHandle::try_save`] is synchronous, never blocks and never fails the
-//!   caller. Saves are coalesced per character in a shared map (newest wins), so memory is bounded by the number of
-//!   characters no matter how slow the database is.
+//! * The tick thread never waits for database IO in the normal case. If the bounded snapshot or audit backlog fills,
+//!   it waits for committed writes to free capacity. This pauses world ticks rather than dropping state or audit
+//!   records, and bounds actor memory during a database outage. Repeated queued saves coalesce to the newest snapshot;
+//!   every audit line is retained. Shutdown wakes blocked submissions so the final tick can finish before draining.
 //! * Ordering: before the actor handles *any* command it writes every pending save. A load queued after a save
 //!   therefore always sees it (logout then immediate login returns the fresh position).
-//! * A failing database is retried every `retry_interval`, logged at `error`, and never drops a save. A load that
-//!   would return a character with an unwritten save is refused instead of returning stale data.
+//! * A failing database is retried every `retry_interval` while the actor is running. Shutdown makes the configured
+//!   final attempts and logs any saves or audit entries still unwritten. A load that would return a character with
+//!   an unwritten save is refused instead of returning stale data.
 
 use super::snapshot::{CharacterSnapshot, SnapshotError};
 use super::{AccountRepo, AuditEntry, CharacterRepo, LoadedCharacter, StoreError};
 use shared::names::canonical_key;
 use std::collections::BTreeMap;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinHandle;
@@ -44,8 +46,12 @@ pub struct PersistConfig {
     pub queue: usize,
     /// How long to wait before retrying after a failed write.
     pub retry_interval: Duration,
-    /// Attempts made to write remaining saves during shutdown before giving up (logged).
+    /// Attempts made to write remaining saves and audit entries during shutdown before giving up (logged).
     pub shutdown_attempts: u32,
+    /// Maximum queued or in-flight character snapshots before the tick thread applies backpressure.
+    pub max_pending_saves: usize,
+    /// Maximum queued or in-flight audit entries before the tick thread applies backpressure.
+    pub max_pending_audit_entries: usize,
 }
 
 impl Default for PersistConfig {
@@ -54,6 +60,8 @@ impl Default for PersistConfig {
             queue: 256,
             retry_interval: Duration::from_millis(500),
             shutdown_attempts: 5,
+            max_pending_saves: 4_096,
+            max_pending_audit_entries: 16_384,
         }
     }
 }
@@ -74,10 +82,20 @@ enum Command {
 struct Queued {
     saves: BTreeMap<i64, (CharacterSnapshot, Vec<AuditEntry>)>,
     log: Vec<AuditEntry>,
+    /// Includes saves and audit lines currently being written by the actor.
+    save_entries: usize,
+    audit_entries: usize,
+    /// Once draining starts, submissions may finish without waiting for capacity.
+    draining: bool,
+    closed: bool,
 }
 
-#[derive(Default)]
-struct Pending(Mutex<Queued>);
+struct Pending {
+    queued: Mutex<Queued>,
+    capacity_changed: Condvar,
+    max_saves: usize,
+    max_audit_entries: usize,
+}
 
 impl Queued {
     fn is_empty(&self) -> bool {
@@ -86,8 +104,79 @@ impl Queued {
 }
 
 impl Pending {
+    fn new(max_saves: usize, max_audit_entries: usize) -> Self {
+        Self {
+            queued: Mutex::new(Queued::default()),
+            capacity_changed: Condvar::new(),
+            max_saves: max_saves.max(1),
+            max_audit_entries: max_audit_entries.max(1),
+        }
+    }
+
     fn lock(&self) -> std::sync::MutexGuard<'_, Queued> {
-        self.0.lock().unwrap_or_else(|p| p.into_inner())
+        self.queued.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    /// Reserve capacity before taking ownership of a save or audit batch. An indivisible audit batch may exceed
+    /// the configured budget when it is the only outstanding batch; later submissions wait for a committed write.
+    /// Repeated saves for a character already in the map coalesce without consuming another save slot.
+    fn reserve(
+        &self,
+        character_id: Option<i64>,
+        audit_count: usize,
+    ) -> Option<std::sync::MutexGuard<'_, Queued>> {
+        let mut queued = self.lock();
+        loop {
+            if queued.closed {
+                return None;
+            }
+            let needs_save_slot = character_id.is_some_and(|id| !queued.saves.contains_key(&id));
+            let saves_full = needs_save_slot && queued.save_entries >= self.max_saves;
+            let audit_full = audit_count > 0
+                && queued.audit_entries > 0
+                && queued.audit_entries.saturating_add(audit_count) > self.max_audit_entries;
+            if queued.draining || (!saves_full && !audit_full) {
+                if needs_save_slot {
+                    queued.save_entries = queued.save_entries.saturating_add(1);
+                }
+                queued.audit_entries = queued.audit_entries.saturating_add(audit_count);
+                return Some(queued);
+            }
+            queued = self
+                .capacity_changed
+                .wait(queued)
+                .unwrap_or_else(|p| p.into_inner());
+        }
+    }
+
+    fn release_save(&self) {
+        let mut queued = self.lock();
+        debug_assert!(queued.save_entries > 0);
+        queued.save_entries = queued.save_entries.saturating_sub(1);
+        self.capacity_changed.notify_all();
+    }
+
+    fn release_audit(&self, count: usize) {
+        if count == 0 {
+            return;
+        }
+        let mut queued = self.lock();
+        debug_assert!(queued.audit_entries >= count);
+        queued.audit_entries = queued.audit_entries.saturating_sub(count);
+        self.capacity_changed.notify_all();
+    }
+
+    /// Called before stopping the tick thread. Wakes producers blocked by a full queue so the current tick finishes.
+    fn begin_draining(&self) {
+        self.lock().draining = true;
+        self.capacity_changed.notify_all();
+    }
+
+    fn close(&self) {
+        let mut queued = self.lock();
+        queued.draining = true;
+        queued.closed = true;
+        self.capacity_changed.notify_all();
     }
 }
 
@@ -118,19 +207,22 @@ impl Persistence {
         S: AccountRepo + CharacterRepo + Send + Sync + 'static,
     {
         let (tx, rx) = mpsc::channel(cfg.queue.max(1));
-        let pending = Arc::new(Pending::default());
+        let pending = Arc::new(Pending::new(
+            cfg.max_pending_saves,
+            cfg.max_pending_audit_entries,
+        ));
         let task = tokio::spawn(run(store, pending.clone(), rx, cfg));
         (
             PersistHandle {
                 tx: tx.clone(),
-                pending,
+                pending: pending.clone(),
             },
             Persistence { tx, task },
         )
     }
 
-    /// Write everything still pending, answer queued commands, then stop. Handles keep working only as far as
-    /// `try_save` (which then just queues nothing) and report [`PersistError::Unavailable`] for loads.
+    /// Drain pending writes, answer queued commands, then stop. The caller must stop producers first; the tick
+    /// handle opens the drain and joins the tick thread before this method is called. Exhausted retries are logged.
     pub async fn shutdown(self) {
         let _ = self.tx.send(Command::Shutdown).await;
         let _ = self.task.await;
@@ -139,7 +231,7 @@ impl Persistence {
 
 impl PersistHandle {
     /// Log in: find or create the account and character for `name` (already validated), returning the saved state,
-    /// or `spawn` for a new character. Sees every `try_save` made before this call.
+    /// or `spawn` for a new character. Sees every `submit_save` made before this call.
     pub async fn load(
         &self,
         name: String,
@@ -153,27 +245,44 @@ impl PersistHandle {
         rx.await.map_err(|_| PersistError::Unavailable)?
     }
 
-    /// Queue a save. Never blocks and never fails: a newer save for the same character replaces an unwritten older
-    /// one, and a failing database is retried by the actor.
-    pub fn try_save(&self, req: SaveRequest) {
-        {
-            let mut queued = self.pending.lock();
-            let entry = queued
-                .saves
-                .entry(req.character_id)
-                .or_insert_with(|| (req.snapshot.clone(), Vec::new()));
-            entry.0 = req.snapshot;
-            entry.1.extend(req.audit);
-        }
+    /// Queue a save. A newer snapshot replaces an unwritten older one, while every audit line is retained. The
+    /// calling tick thread waits if either bounded backlog is full; shutdown releases that wait for the final tick.
+    pub fn submit_save(&self, req: SaveRequest) {
+        let character_id = req.character_id;
+        let Some(mut queued) = self.pending.reserve(Some(character_id), req.audit.len()) else {
+            warn!(
+                character_id,
+                "save queued after the persistence actor stopped"
+            );
+            return;
+        };
+        let entry = queued
+            .saves
+            .entry(character_id)
+            .or_insert_with(|| (req.snapshot.clone(), Vec::new()));
+        entry.0 = req.snapshot;
+        entry.1.extend(req.audit);
+        drop(queued);
         self.wake();
     }
 
-    /// Queue log lines that belong to no save. Never blocks.
-    pub fn try_record(&self, audit: Vec<AuditEntry>) {
+    /// Queue log lines that belong to no save. The calling tick thread waits for durable writes when the
+    /// configured audit backlog is full; entries are never dropped to make room.
+    pub fn submit_audit(&self, audit: Vec<AuditEntry>) {
         if !audit.is_empty() {
-            self.pending.lock().log.extend(audit);
+            let Some(mut queued) = self.pending.reserve(None, audit.len()) else {
+                warn!("item log queued after the persistence actor stopped");
+                return;
+            };
+            queued.log.extend(audit);
+            drop(queued);
             self.wake();
         }
+    }
+
+    /// Let pending submissions finish while the tick thread exits. The actor is shut down only after it joins.
+    pub(crate) fn begin_draining(&self) {
+        self.pending.begin_draining();
     }
 
     fn wake(&self) {
@@ -218,13 +327,14 @@ impl<S: AccountRepo + CharacterRepo> Actor<S> {
             return self.pending.lock().is_empty();
         }
         let log = std::mem::take(&mut self.pending.lock().log);
-        if !log.is_empty()
-            && let Err(e) = self.store.record(&log, unix_now()).await
-        {
-            error!(error = %e, "writing the item log failed; will retry");
-            self.pending.lock().log.splice(0..0, log);
-            self.backoff_until = Some(Instant::now() + self.retry_interval);
-            return false;
+        if !log.is_empty() {
+            if let Err(e) = self.store.record(&log, unix_now()).await {
+                error!(error = %e, "writing the item log failed; will retry");
+                self.pending.lock().log.splice(0..0, log);
+                self.backoff_until = Some(Instant::now() + self.retry_interval);
+                return false;
+            }
+            self.pending.release_audit(log.len());
         }
         loop {
             let next = self.pending.lock().saves.pop_first();
@@ -236,14 +346,23 @@ impl<S: AccountRepo + CharacterRepo> Actor<S> {
                 error!(character_id = id, error = %e, "saving character failed; will retry");
                 // Put it back, keeping a newer snapshot if one arrived meanwhile, with the older lines first.
                 let mut queued = self.pending.lock();
+                let already_queued = queued.saves.contains_key(&id);
                 let entry = queued
                     .saves
                     .entry(id)
                     .or_insert_with(|| (snapshot, Vec::new()));
                 entry.1.splice(0..0, audit);
+                if already_queued {
+                    // The newer queued snapshot absorbed this in-flight save, so two slots became one.
+                    debug_assert!(queued.save_entries > 0);
+                    queued.save_entries = queued.save_entries.saturating_sub(1);
+                    self.pending.capacity_changed.notify_all();
+                }
                 self.backoff_until = Some(Instant::now() + self.retry_interval);
                 return false;
             }
+            self.pending.release_audit(audit.len());
+            self.pending.release_save();
         }
     }
 
@@ -303,6 +422,30 @@ fn to_persist_error(e: StoreError) -> PersistError {
     }
 }
 
+async fn drain_pending<S: AccountRepo + CharacterRepo>(
+    actor: &mut Actor<S>,
+    shutdown_attempts: u32,
+    retry_interval: Duration,
+) {
+    let mut attempts = 0;
+    while !actor.write_pending(true).await {
+        attempts += 1;
+        if attempts >= shutdown_attempts.max(1) {
+            let (lost, lost_audit) = {
+                let queued = actor.pending.lock();
+                (queued.save_entries, queued.audit_entries)
+            };
+            error!(
+                lost,
+                lost_audit, "shutting down with unsaved persistence data"
+            );
+            break;
+        }
+        tokio::time::sleep(retry_interval).await;
+    }
+    actor.pending.close();
+}
+
 async fn run<S>(
     store: S,
     pending: Arc<Pending>,
@@ -334,22 +477,13 @@ async fn run<S>(
                 while let Ok(cmd) = rx.try_recv() {
                     actor.handle(cmd).await;
                 }
-                let mut attempts = 0;
-                while !actor.write_pending(true).await {
-                    attempts += 1;
-                    if attempts >= cfg.shutdown_attempts {
-                        let lost = actor.pending.lock().saves.len();
-                        error!(lost, "shutting down with unsaved characters");
-                        break;
-                    }
-                    tokio::time::sleep(cfg.retry_interval).await;
-                }
+                drain_pending(&mut actor, cfg.shutdown_attempts, cfg.retry_interval).await;
                 return;
             }
             Some(cmd) => actor.handle(cmd).await,
         }
     }
-    actor.write_pending(true).await;
+    drain_pending(&mut actor, cfg.shutdown_attempts, cfg.retry_interval).await;
 }
 
 #[cfg(test)]
@@ -380,6 +514,8 @@ mod tests {
         blocked: Arc<AtomicBool>,
         failing: Arc<AtomicBool>,
         writes: Arc<AtomicUsize>,
+        record_attempts: Arc<AtomicUsize>,
+        save_attempts: Arc<AtomicUsize>,
     }
 
     impl Flaky {
@@ -389,6 +525,8 @@ mod tests {
                 blocked: Arc::default(),
                 failing: Arc::default(),
                 writes: Arc::default(),
+                record_attempts: Arc::default(),
+                save_attempts: Arc::default(),
             }
         }
     }
@@ -406,6 +544,13 @@ mod tests {
 
     impl CharacterRepo for Flaky {
         async fn record(&self, audit: &[AuditEntry], now: i64) -> Result<(), StoreError> {
+            self.record_attempts.fetch_add(1, Ordering::SeqCst);
+            while self.blocked.load(Ordering::SeqCst) {
+                tokio::time::sleep(Duration::from_millis(1)).await;
+            }
+            if self.failing.load(Ordering::SeqCst) {
+                return Err(StoreError::NoSuchCharacter(-1));
+            }
             self.inner.record(audit, now).await
         }
 
@@ -429,6 +574,7 @@ mod tests {
             audit: &[AuditEntry],
             now: i64,
         ) -> Result<(), StoreError> {
+            self.save_attempts.fetch_add(1, Ordering::SeqCst);
             while self.blocked.load(Ordering::SeqCst) {
                 tokio::time::sleep(Duration::from_millis(1)).await;
             }
@@ -438,6 +584,20 @@ mod tests {
             self.writes.fetch_add(1, Ordering::SeqCst);
             self.inner.save(id, snapshot, audit, now).await
         }
+    }
+
+    fn audit_for(character_id: Option<i64>, item: u32) -> AuditEntry {
+        AuditEntry {
+            tick: 1,
+            character_id,
+            item,
+            count: 1,
+            reason: "test",
+        }
+    }
+
+    fn audit(item: u32) -> AuditEntry {
+        audit_for(None, item)
     }
 
     fn fast() -> PersistConfig {
@@ -464,7 +624,7 @@ mod tests {
         let (h, p) = Persistence::start_with(store, fast());
         let c = h.load("Bob".into(), at(32)).await.unwrap();
         assert!(c.is_new);
-        h.try_save(SaveRequest {
+        h.submit_save(SaveRequest {
             audit: Vec::new(),
             character_id: c.id,
             snapshot: at(50),
@@ -483,7 +643,7 @@ mod tests {
             tasks.push(tokio::spawn(async move {
                 let c = h.load(format!("Player {t}x"), at(0)).await.unwrap();
                 for k in 1..=100 {
-                    h.try_save(SaveRequest {
+                    h.submit_save(SaveRequest {
                         audit: Vec::new(),
                         character_id: c.id,
                         snapshot: at(k),
@@ -509,7 +669,7 @@ mod tests {
         }
         store.blocked.store(true, Ordering::SeqCst);
         for (i, id) in ids.iter().enumerate() {
-            h.try_save(SaveRequest {
+            h.submit_save(SaveRequest {
                 audit: Vec::new(),
                 character_id: *id,
                 snapshot: at(100 + i as i32),
@@ -529,7 +689,7 @@ mod tests {
         let id = h.load("Bob".into(), at(0)).await.unwrap().id;
         store.blocked.store(true, Ordering::SeqCst);
         for i in 1..=10_000 {
-            h.try_save(SaveRequest {
+            h.submit_save(SaveRequest {
                 audit: Vec::new(),
                 character_id: id,
                 snapshot: at(i),
@@ -548,13 +708,225 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn distinct_character_saves_apply_backpressure_at_the_snapshot_limit() {
+        let store = Flaky::new().await;
+        let cfg = PersistConfig {
+            max_pending_saves: 1,
+            ..fast()
+        };
+        let (h, p) = Persistence::start_with(store.clone(), cfg);
+        let first = h.load("First".into(), at(0)).await.unwrap().id;
+        let second = h.load("Second".into(), at(0)).await.unwrap().id;
+        store.blocked.store(true, Ordering::SeqCst);
+
+        h.submit_save(SaveRequest {
+            character_id: first,
+            snapshot: at(11),
+            audit: Vec::new(),
+        });
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while store.save_attempts.load(Ordering::SeqCst) == 0 {
+            assert!(
+                Instant::now() < deadline,
+                "actor never attempted the first character save"
+            );
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+
+        let waiting_handle = h.clone();
+        let waiting = tokio::task::spawn_blocking(move || {
+            waiting_handle.submit_save(SaveRequest {
+                character_id: second,
+                snapshot: at(22),
+                audit: Vec::new(),
+            });
+        });
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        assert!(
+            !waiting.is_finished(),
+            "a full snapshot backlog must apply backpressure"
+        );
+
+        store.blocked.store(false, Ordering::SeqCst);
+        waiting.await.unwrap();
+        h.flush().await.unwrap();
+        assert_eq!(stored_x(&store, first).await, 11);
+        assert_eq!(stored_x(&store, second).await, 22);
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn audit_backpressure_waits_for_durable_records_before_accepting_more() {
+        let store = Flaky::new().await;
+        let cfg = PersistConfig {
+            max_pending_audit_entries: 2,
+            ..fast()
+        };
+        let (h, p) = Persistence::start_with(store.clone(), cfg);
+        store.blocked.store(true, Ordering::SeqCst);
+
+        h.submit_audit(vec![audit(1), audit(2)]);
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while store.record_attempts.load(Ordering::SeqCst) == 0 {
+            assert!(
+                Instant::now() < deadline,
+                "actor never attempted the first audit write"
+            );
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+
+        let waiting_handle = h.clone();
+        let waiting = tokio::task::spawn_blocking(move || {
+            waiting_handle.submit_audit(vec![audit(3)]);
+        });
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        assert!(
+            !waiting.is_finished(),
+            "a full audit backlog must apply backpressure"
+        );
+
+        store.blocked.store(false, Ordering::SeqCst);
+        waiting.await.unwrap();
+        h.flush().await.unwrap();
+
+        let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+            .fetch_one(store.inner.pool())
+            .await
+            .unwrap();
+        assert_eq!(count, 3, "all audit entries must be committed");
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn standalone_audit_entries_survive_a_failed_store_write() {
+        let store = Flaky::new().await;
+        let (h, p) = Persistence::start_with(store.clone(), fast());
+        store.failing.store(true, Ordering::SeqCst);
+
+        h.submit_audit(vec![audit(12)]);
+        assert!(
+            h.flush().await.is_err(),
+            "flush should report the failed standalone audit write"
+        );
+
+        store.failing.store(false, Ordering::SeqCst);
+        h.flush().await.unwrap();
+        let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+            .fetch_one(store.inner.pool())
+            .await
+            .unwrap();
+        assert_eq!(
+            count, 1,
+            "the failed standalone audit entry must be retried"
+        );
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn save_audit_backpressure_waits_for_durable_records() {
+        let store = Flaky::new().await;
+        let cfg = PersistConfig {
+            max_pending_audit_entries: 2,
+            ..fast()
+        };
+        let (h, p) = Persistence::start_with(store.clone(), cfg);
+        let id = h.load("Bob".into(), at(0)).await.unwrap().id;
+        store.blocked.store(true, Ordering::SeqCst);
+
+        h.submit_save(SaveRequest {
+            character_id: id,
+            snapshot: at(77),
+            audit: vec![audit_for(Some(id), 1), audit_for(Some(id), 2)],
+        });
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while store.save_attempts.load(Ordering::SeqCst) == 0 {
+            assert!(
+                Instant::now() < deadline,
+                "actor never attempted the character save"
+            );
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+
+        let waiting_handle = h.clone();
+        let waiting = tokio::task::spawn_blocking(move || {
+            waiting_handle.submit_audit(vec![audit(3)]);
+        });
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        assert!(
+            !waiting.is_finished(),
+            "a full audit backlog must apply backpressure"
+        );
+
+        store.blocked.store(false, Ordering::SeqCst);
+        waiting.await.unwrap();
+        h.flush().await.unwrap();
+        assert_eq!(stored_x(&store, id).await, 77);
+        let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+            .fetch_one(store.inner.pool())
+            .await
+            .unwrap();
+        assert_eq!(
+            count, 3,
+            "all save and standalone audit entries must be committed"
+        );
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn shutdown_releases_a_producer_waiting_for_audit_capacity() {
+        let store = Flaky::new().await;
+        let cfg = PersistConfig {
+            max_pending_audit_entries: 1,
+            ..fast()
+        };
+        let (h, p) = Persistence::start_with(store.clone(), cfg);
+        store.blocked.store(true, Ordering::SeqCst);
+
+        h.submit_audit(vec![audit(1)]);
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while store.record_attempts.load(Ordering::SeqCst) == 0 {
+            assert!(
+                Instant::now() < deadline,
+                "actor never attempted the first audit write"
+            );
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+
+        let waiting_handle = h.clone();
+        let waiting = tokio::task::spawn_blocking(move || {
+            waiting_handle.submit_audit(vec![audit(2)]);
+        });
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        assert!(
+            !waiting.is_finished(),
+            "the producer should wait while the audit budget is full"
+        );
+
+        // TickHandle::shutdown signals this before joining the tick thread.
+        h.begin_draining();
+        tokio::time::timeout(Duration::from_secs(2), waiting)
+            .await
+            .expect("shutdown did not release the tick thread")
+            .unwrap();
+
+        store.blocked.store(false, Ordering::SeqCst);
+        h.flush().await.unwrap();
+        let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+            .fetch_one(store.inner.pool())
+            .await
+            .unwrap();
+        assert_eq!(count, 2, "the final tick's audit entry must not be lost");
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
     async fn failing_store_is_retried_until_the_save_lands() {
         let store = Flaky::new().await;
         let (h, p) = Persistence::start_with(store.clone(), fast());
         let id = h.load("Bob".into(), at(0)).await.unwrap().id;
         store.failing.store(true, Ordering::SeqCst);
-        h.try_save(SaveRequest {
-            audit: Vec::new(),
+        h.submit_save(SaveRequest {
+            audit: vec![audit_for(Some(id), 9)],
             character_id: id,
             snapshot: at(77),
         });
@@ -570,7 +942,125 @@ mod tests {
             assert!(Instant::now() < deadline, "save never landed");
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
+        let (audit_count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+            .fetch_one(store.inner.pool())
+            .await
+            .unwrap();
+        assert_eq!(
+            audit_count, 1,
+            "audit entry survives a failed save and retry"
+        );
         p.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn a_failed_inflight_save_merges_with_a_newer_queued_save_without_leaking_capacity() {
+        let store = Flaky::new().await;
+        let cfg = PersistConfig {
+            max_pending_saves: 2,
+            retry_interval: Duration::from_secs(30),
+            ..fast()
+        };
+        let (h, p) = Persistence::start_with(store.clone(), cfg);
+        let id = h.load("Bob".into(), at(0)).await.unwrap().id;
+        store.blocked.store(true, Ordering::SeqCst);
+        store.failing.store(true, Ordering::SeqCst);
+
+        h.submit_save(SaveRequest {
+            character_id: id,
+            snapshot: at(77),
+            audit: vec![audit_for(Some(id), 1)],
+        });
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while store.save_attempts.load(Ordering::SeqCst) == 0 {
+            assert!(
+                Instant::now() < deadline,
+                "actor never attempted the first save"
+            );
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+
+        h.submit_save(SaveRequest {
+            character_id: id,
+            snapshot: at(88),
+            audit: vec![audit_for(Some(id), 2)],
+        });
+        assert_eq!(h.pending.lock().save_entries, 2);
+
+        store.blocked.store(false, Ordering::SeqCst);
+        assert!(
+            h.flush().await.is_err(),
+            "the first in-flight save should fail"
+        );
+        assert_eq!(
+            h.pending.lock().save_entries,
+            1,
+            "the failed save is coalesced into the newer queued snapshot"
+        );
+
+        store.failing.store(false, Ordering::SeqCst);
+        h.flush().await.unwrap();
+        assert_eq!(stored_x(&store, id).await, 88);
+        assert_eq!(
+            h.pending.lock().save_entries,
+            0,
+            "all save capacity is released"
+        );
+        let (count,): (i64,) =
+            sqlx::query_as("SELECT COUNT(*) FROM item_audit WHERE character_id = ?")
+                .bind(id)
+                .fetch_one(store.inner.pool())
+                .await
+                .unwrap();
+        assert_eq!(count, 2);
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn dropping_all_handles_drains_pending_saves_after_database_recovery() {
+        let store = Flaky::new().await;
+        let (h, p) = Persistence::start_with(
+            store.clone(),
+            PersistConfig {
+                retry_interval: Duration::from_millis(10),
+                shutdown_attempts: 5,
+                ..fast()
+            },
+        );
+        let id = h.load("Bob".into(), at(0)).await.unwrap().id;
+        store.failing.store(true, Ordering::SeqCst);
+        h.submit_save(SaveRequest {
+            character_id: id,
+            snapshot: at(88),
+            audit: vec![audit_for(Some(id), 8)],
+        });
+        assert!(
+            h.flush().await.is_err(),
+            "the initial database write should fail"
+        );
+
+        store.failing.store(false, Ordering::SeqCst);
+        drop(h);
+        drop(p); // Closing the command channel must still drain the retained write.
+
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while stored_x(&store, id).await != 88 {
+            assert!(
+                Instant::now() < deadline,
+                "channel-close drain did not save the character"
+            );
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        let (count,): (i64,) =
+            sqlx::query_as("SELECT COUNT(*) FROM item_audit WHERE character_id = ?")
+                .bind(id)
+                .fetch_one(store.inner.pool())
+                .await
+                .unwrap();
+        assert_eq!(
+            count, 1,
+            "the audit entry must survive a channel-close drain"
+        );
     }
 
     #[tokio::test]
@@ -584,7 +1074,7 @@ mod tests {
         let (h, p) = Persistence::start_with(store.clone(), cfg);
         let id = h.load("Bob".into(), at(0)).await.unwrap().id;
         store.failing.store(true, Ordering::SeqCst);
-        h.try_save(SaveRequest {
+        h.submit_save(SaveRequest {
             audit: Vec::new(),
             character_id: id,
             snapshot: at(88),
@@ -597,7 +1087,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn try_save_never_blocks_even_with_a_full_queue() {
+    async fn repeated_saves_for_one_character_coalesce_while_store_is_blocked() {
+        // This tests per-character coalescing, not the queue capacity. A distinct-character backlog is covered above.
         let store = Flaky::new().await;
         let cfg = PersistConfig { queue: 2, ..fast() };
         let (h, p) = Persistence::start_with(store.clone(), cfg);
@@ -605,7 +1096,7 @@ mod tests {
         store.blocked.store(true, Ordering::SeqCst);
         let started = Instant::now();
         for i in 0..5_000 {
-            h.try_save(SaveRequest {
+            h.submit_save(SaveRequest {
                 audit: Vec::new(),
                 character_id: id,
                 snapshot: at(i),
@@ -645,7 +1136,7 @@ mod tests {
             h.load("Bob".into(), at(0)).await,
             Err(PersistError::Unavailable)
         );
-        h.try_save(SaveRequest {
+        h.submit_save(SaveRequest {
             audit: Vec::new(),
             character_id: 1,
             snapshot: at(1),

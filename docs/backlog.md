@@ -5,7 +5,9 @@
 - Entities larger than 1x1, entity blocking, doors and other dynamic collision, projectile line of sight.
 - `godot --headless --import` segfaulted (exit 139) on Windows with Godot 4.7.2 earlier; it exited 0 during step 4, so
   it may be intermittent. CI still tolerates a non-zero exit. Investigate only if it gets in the way.
-- Network hardening: connection cap and per-IP limits, rate limiting beyond the 4-intents-per-tick cap.
+- Remote multiplayer readiness: the listener is loopback-only today and login is name-only. Before binding a
+  non-loopback interface, add password-backed authentication/account lifecycle, connection caps, per-IP limits,
+  rate limiting beyond the 4-intents-per-tick cap, and deployment/security review.
 - Tick input record/replay file for deterministic replay of a whole session.
 - Interest management with a chunk grid (8x8) instead of the O(players^2) scan, once player counts grow.
 - Real character kit, terrain and props for the client (placeholder shapes for now); arrives with
@@ -21,6 +23,9 @@
 - Client retry on `AlreadyLoggedIn` right after a logout (the server releases the name one tick later); today the login screen
   just shows the message.
 - Immediate saves for economically important events once trades and the Exchange exist (`docs/design/persistence.md`).
+- Persistence capacity/load testing: pending character saves and audit entries are now bounded and apply tick
+  backpressure instead of unbounded memory growth or audit loss (see `docs/design/persistence.md`). Simulate
+  prolonged database stalls and tune the 4,096-save / 16,384-audit defaults before enabling external multiplayer.
 - Rethink the window system, including hiding and bringing back windows.
 - A dev console, and the tile grid, collision, path, entity id and interest radius overlays (`docs/plans/m1-roadmap.md`).
 - A UI scale setting that sizes panels and the words over the world together.

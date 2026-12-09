@@ -19,9 +19,12 @@ use std::io::{ErrorKind, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpStream};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::mpsc::{self, Receiver, SyncSender};
 use std::time::{Duration, Instant};
 use thiserror::Error;
+
+/// Maximum number of decoded server events waiting for the Godot main thread.
+const CLIENT_EVENT_CAPACITY: usize = 1024;
 
 /// What the server told us, in the order it happened.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -311,7 +314,9 @@ impl Session {
 
         stream.set_read_timeout(None).map_err(io)?;
         let reader = stream.try_clone().map_err(io)?;
-        let (tx, events) = mpsc::channel();
+        // A stalled main thread must not permit unbounded event growth. A full queue blocks this dedicated
+        // reader thread, propagating backpressure through the TCP receive window.
+        let (tx, events) = mpsc::sync_channel(CLIENT_EVENT_CAPACITY);
         let received = Arc::new(AtomicU64::new(0));
         let counter = received.clone();
         std::thread::Builder::new()
@@ -614,7 +619,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
 fn reader_loop(
     mut stream: TcpStream,
     mut fb: FrameBuffer,
-    tx: Sender<ClientEvent>,
+    tx: SyncSender<ClientEvent>,
     received: &AtomicU64,
 ) {
     let mut reason = None;
@@ -649,4 +654,44 @@ fn reader_loop(
         }
     };
     let _ = tx.send(ClientEvent::Disconnected(cause));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::net::TcpListener;
+
+    #[test]
+    fn reader_applies_backpressure_without_losing_or_reordering_events() {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let mut writer = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let (reader, _) = listener.accept().unwrap();
+        let (tx, events) = mpsc::sync_channel(1);
+        let received = Arc::new(AtomicU64::new(0));
+        let counter = received.clone();
+        let reader = std::thread::spawn(move || {
+            reader_loop(reader, FrameBuffer::new(), tx, &counter);
+        });
+
+        let first = encode_frame(&ServerMessage::Pong { nonce: 1 }).unwrap();
+        let second = encode_frame(&ServerMessage::Pong { nonce: 2 }).unwrap();
+        writer.write_all(&first).unwrap();
+        writer.write_all(&second).unwrap();
+
+        assert!(matches!(
+            events.recv_timeout(Duration::from_secs(2)),
+            Ok(ClientEvent::Pong { nonce: 1, .. })
+        ));
+        assert!(matches!(
+            events.recv_timeout(Duration::from_secs(2)),
+            Ok(ClientEvent::Pong { nonce: 2, .. })
+        ));
+
+        writer.shutdown(Shutdown::Write).unwrap();
+        assert!(matches!(
+            events.recv_timeout(Duration::from_secs(2)),
+            Ok(ClientEvent::Disconnected(DisconnectCause::Closed))
+        ));
+        reader.join().unwrap();
+    }
 }
