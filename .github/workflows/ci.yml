@@ -1,4 +1,14 @@
 name: ci
+
+# CI only needs to read source. Keep the token's permissions minimal.
+permissions:
+  contents: read
+
+# Avoid spending runner time on superseded commits from the same PR/branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
