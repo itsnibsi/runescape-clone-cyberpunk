@@ -35,7 +35,7 @@ negative out of them or out of the world. A character's lines are written in the
 shows the change; if several saves are merged while the database is slow, every line is kept. Lines with no character
 (`despawn`) are written on their own.
 
-## Audit backpressure
+## Bounded queues and backpressure
 
 The persistence actor counts queued **and in-flight** character saves against
 `PersistConfig.max_pending_saves` (4,096 by default) and audit entries against
