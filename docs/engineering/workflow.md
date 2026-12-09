@@ -49,7 +49,7 @@ For a solo contributor, the same standard applies as a self-review: take a fresh
 
 - Active plans live at docs/plans/YYYY-MM-DD-<topic>.md.
 - Move a plan to docs/plans/done/ only after its acceptance criteria are satisfied. Add a short outcome note if implementation differed materially from the plan.
-- docs/plans/m1-roadmap.md is the single source of truth for the current milestone, completed work and next accepted step.
+- docs/plans/m1-roadmap.md is the single source of truth for the current milestone, completed work and next proposed step; proposals do not become accepted scope until the user approves them.
 - Put worthwhile but out-of-scope ideas in docs/backlog.md, with enough context to understand the value. Do not let the backlog become a second roadmap.
 - Keep work in progress small. Finish or explicitly defer the current vertical slice before opening parallel feature threads.
 
