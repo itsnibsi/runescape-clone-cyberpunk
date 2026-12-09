@@ -471,6 +471,7 @@ mod tests {
         blocked: Arc<AtomicBool>,
         failing: Arc<AtomicBool>,
         writes: Arc<AtomicUsize>,
+        record_attempts: Arc<AtomicUsize>,
     }
 
     impl Flaky {
@@ -480,6 +481,7 @@ mod tests {
                 blocked: Arc::default(),
                 failing: Arc::default(),
                 writes: Arc::default(),
+                record_attempts: Arc::default(),
             }
         }
     }
@@ -497,6 +499,13 @@ mod tests {
 
     impl CharacterRepo for Flaky {
         async fn record(&self, audit: &[AuditEntry], now: i64) -> Result<(), StoreError> {
+            self.record_attempts.fetch_add(1, Ordering::SeqCst);
+            while self.blocked.load(Ordering::SeqCst) {
+                tokio::time::sleep(Duration::from_millis(1)).await;
+            }
+            if self.failing.load(Ordering::SeqCst) {
+                return Err(StoreError::NoSuchCharacter(-1));
+            }
             self.inner.record(audit, now).await
         }
 
@@ -528,6 +537,16 @@ mod tests {
             }
             self.writes.fetch_add(1, Ordering::SeqCst);
             self.inner.save(id, snapshot, audit, now).await
+        }
+    }
+
+    fn audit(item: u32) -> AuditEntry {
+        AuditEntry {
+            tick: 1,
+            character_id: None,
+            item,
+            count: 1,
+            reason: "test",
         }
     }
 
@@ -635,6 +654,46 @@ mod tests {
             store.writes.load(Ordering::SeqCst)
         );
         assert_eq!(stored_x(&store, id).await, 10_000);
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn audit_backpressure_waits_for_durable_records_before_accepting_more() {
+        let store = Flaky::new().await;
+        let cfg = PersistConfig {
+            max_pending_audit_entries: 2,
+            ..fast()
+        };
+        let (h, p) = Persistence::start_with(store.clone(), cfg);
+        store.blocked.store(true, Ordering::SeqCst);
+
+        h.try_record(vec![audit(1), audit(2)]);
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while store.record_attempts.load(Ordering::SeqCst) == 0 {
+            assert!(Instant::now() < deadline, "actor never attempted the first audit write");
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+
+        let waiting_handle = h.clone();
+        let waiting = tokio::task::spawn_blocking(move || {
+            waiting_handle.try_record(vec![audit(3)]);
+        });
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        assert!(
+            !waiting.is_finished(),
+            "a full audit backlog must apply backpressure"
+        );
+
+        store.blocked.store(false, Ordering::SeqCst);
+        waiting.await.unwrap();
+        h.flush().await.unwrap();
+
+        let (count,): (i64,) =
+            sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+                .fetch_one(store.inner.pool())
+                .await
+                .unwrap();
+        assert_eq!(count, 3, "all audit entries must be committed");
         p.shutdown().await;
     }
 
