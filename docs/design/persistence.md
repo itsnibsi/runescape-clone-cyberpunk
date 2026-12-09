@@ -52,7 +52,7 @@ the last tick can finish, after which the actor drains the queue using the confi
 still unwritten at that point are reported in an error log.
 
 ## Ordering guarantee
-`try_save` records the snapshot in a shared map first; the actor writes that map before handling any command, including a
+`submit_save` records the snapshot in a shared map first; the actor writes that map before handling any command, including a
 `Load`. The online claim of a leaving player is released only after its final save was recorded. So once a relogin is accepted,
 it loads at least everything the previous session had saved.
 
