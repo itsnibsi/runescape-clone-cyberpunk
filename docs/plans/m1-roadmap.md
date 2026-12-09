@@ -12,7 +12,7 @@ A checked box means the entire criterion is implemented and verified, including 
 Italic notes report implementation progress and may describe work that is only partial; they do not mark the whole
 criterion complete.
 
-- [ ] Client launches, starts the local server, and logs into a character (simple local account).
+- [x] Client launches, starts the local server, and logs into a character (simple local account).
       _Done (steps 3-5): launches, starts the local server, logs in by character name (login screen), characters are created on first login._
 - [ ] Point-and-click movement with pathfinding, walk and run, camera controls, minimap.
       _Done (step 7e): minimap with click to walk, compass and run orb. The other orbs come with their systems._
@@ -21,9 +21,9 @@ criterion complete.
 - [ ] RS3-style movable, lockable windows: inventory, equipment (gear + implant tabs), skills, quest
       journal, ability book, 1 ability bar, chat/game messages, minimap and orbs, with saved layout.
       _Done so far (step 9, part 1): the window manager and saved layout, with minimap, messages and empty inventory and skills panels. The steel look is on (part 2), and public chat (part 3). The other windows come with their systems._
-- [ ] Bank and a shop. (Bank tabs are for later.)
+- [x] Bank and a shop. (Bank tabs are for later.)
       _Done (step 10, parts 3-4): the bank and Bel's general store._
-- [ ] **4 non-combat skills:** Salvaging → Fabrication (gather → craft loop), Fishing → Cooking.
+- [x] **4 non-combat skills:** Salvaging → Fabrication (gather → craft loop), Fishing → Cooking.
       _Done (step 12, parts 1-2): all four, XP, levels, the skills window and the make window._
 - [ ] **Combat:** Attack, Strength, Defence, Ranged, Constitution; ability combat with adrenaline, GCD and
       ~8 abilities; 3–4 NPC types with drop tables; death and the recovery cache.
