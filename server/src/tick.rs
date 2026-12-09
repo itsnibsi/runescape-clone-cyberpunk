@@ -360,7 +360,7 @@ impl LoopState {
     fn submit_saves(&self, saves: Vec<crate::persist::SaveRequest>) {
         if let Some(persist) = &self.persist {
             for save in saves {
-                persist.try_save(save);
+                persist.submit_save(save);
             }
         }
     }
@@ -374,7 +374,7 @@ impl LoopState {
         self.submit_saves(saves);
         let log = self.world.drain_audit();
         if let Some(persist) = &self.persist {
-            persist.try_record(log);
+            persist.submit_audit(log);
         }
         // Their final saves are queued now, so a relogin can be allowed.
         for conn in self.leaving.drain(..) {
