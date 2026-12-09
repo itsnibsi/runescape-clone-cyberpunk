@@ -189,13 +189,9 @@ impl Persistence {
         (
             PersistHandle {
                 tx: tx.clone(),
-                pending,
+                pending: pending.clone(),
             },
-            Persistence {
-                tx,
-                task,
-                pending,
-            },
+            Persistence { tx, task, pending },
         )
     }
 
@@ -228,7 +224,10 @@ impl PersistHandle {
     pub fn try_save(&self, req: SaveRequest) {
         let character_id = req.character_id;
         let Some(mut queued) = self.pending.reserve(req.audit.len()) else {
-            warn!(character_id, "save queued after the persistence actor stopped");
+            warn!(
+                character_id,
+                "save queued after the persistence actor stopped"
+            );
             return;
         };
         let entry = queued
@@ -427,7 +426,10 @@ async fn run<S>(
                         let queued = actor.pending.lock();
                         let lost = queued.saves.len();
                         let lost_audit = queued.audit_entries;
-                        error!(lost, lost_audit, "shutting down with unsaved persistence data");
+                        error!(
+                            lost,
+                            lost_audit, "shutting down with unsaved persistence data"
+                        );
                         break;
                     }
                     tokio::time::sleep(cfg.retry_interval).await;
@@ -672,7 +674,10 @@ mod tests {
         h.try_record(vec![audit(1), audit(2)]);
         let deadline = Instant::now() + Duration::from_secs(2);
         while store.record_attempts.load(Ordering::SeqCst) == 0 {
-            assert!(Instant::now() < deadline, "actor never attempted the first audit write");
+            assert!(
+                Instant::now() < deadline,
+                "actor never attempted the first audit write"
+            );
             tokio::time::sleep(Duration::from_millis(1)).await;
         }
 
@@ -690,11 +695,10 @@ mod tests {
         waiting.await.unwrap();
         h.flush().await.unwrap();
 
-        let (count,): (i64,) =
-            sqlx::query_as("SELECT COUNT(*) FROM item_audit")
-                .fetch_one(store.inner.pool())
-                .await
-                .unwrap();
+        let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+            .fetch_one(store.inner.pool())
+            .await
+            .unwrap();
         assert_eq!(count, 3, "all audit entries must be committed");
         p.shutdown().await;
     }
@@ -717,7 +721,10 @@ mod tests {
         });
         let deadline = Instant::now() + Duration::from_secs(2);
         while store.save_attempts.load(Ordering::SeqCst) == 0 {
-            assert!(Instant::now() < deadline, "actor never attempted the character save");
+            assert!(
+                Instant::now() < deadline,
+                "actor never attempted the character save"
+            );
             tokio::time::sleep(Duration::from_millis(1)).await;
         }
 
@@ -757,7 +764,10 @@ mod tests {
         h.try_record(vec![audit(1)]);
         let deadline = Instant::now() + Duration::from_secs(2);
         while store.record_attempts.load(Ordering::SeqCst) == 0 {
-            assert!(Instant::now() < deadline, "actor never attempted the first audit write");
+            assert!(
+                Instant::now() < deadline,
+                "actor never attempted the first audit write"
+            );
             tokio::time::sleep(Duration::from_millis(1)).await;
         }
 
@@ -812,11 +822,10 @@ mod tests {
             assert!(Instant::now() < deadline, "save never landed");
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
-        let (audit_count,): (i64,) =
-            sqlx::query_as("SELECT COUNT(*) FROM item_audit")
-                .fetch_one(store.inner.pool())
-                .await
-                .unwrap();
+        let (audit_count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+            .fetch_one(store.inner.pool())
+            .await
+            .unwrap();
         assert_eq!(audit_count, 1, "audit entry survives a failed save and retry");
         p.shutdown().await;
     }
