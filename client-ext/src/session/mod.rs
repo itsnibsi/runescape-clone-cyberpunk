@@ -656,7 +656,6 @@ fn reader_loop(
     let _ = tx.send(ClientEvent::Disconnected(cause));
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
