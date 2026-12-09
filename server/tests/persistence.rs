@@ -17,7 +17,8 @@ use tokio::net::TcpStream;
 use tokio::time::timeout;
 
 const SPAWN: TileCoord = TileCoord::new(32, 32, 0);
-const WAIT: Duration = Duration::from_secs(10);
+// Longer than NetConfig::load_timeout (10 s), so tests can observe the server's ServerBusy reply.
+const WAIT: Duration = Duration::from_secs(15);
 
 fn config(db: &Path) -> ServerConfig {
     ServerConfig {
@@ -49,7 +50,10 @@ impl Client {
     }
 
     async fn send(&mut self, msg: &ClientMessage) {
-        let _ = self.stream.write_all(&encode_frame(msg).unwrap()).await;
+        self.stream
+            .write_all(&encode_frame(msg).unwrap())
+            .await
+            .expect("send client message");
     }
 
     async fn recv(&mut self) -> Option<ServerMessage> {
@@ -261,18 +265,60 @@ async fn two_simultaneous_logins_have_exactly_one_winner() {
         let dir = tempfile::tempdir().unwrap();
         let server = start(&db_in(&dir)).await;
         let name = format!("Racer {round}");
-        let addr = server.addr;
-        let attempt = |name: String| async move {
-            let mut c = Client::connect(addr).await;
-            let verdict = c.login(&name).await;
-            (verdict, c)
+
+        // Complete both handshakes before either client attempts to claim the same character.
+        let (mut first, mut second) = tokio::join!(
+            Client::connect(server.addr),
+            Client::connect(server.addr)
+        );
+        tokio::join!(first.hello(), second.hello());
+
+        // Release both Login writes together, with the test as the third barrier participant.
+        let barrier = std::sync::Arc::new(tokio::sync::Barrier::new(3));
+        let attempt = |mut client: Client,
+                       name: String,
+                       barrier: std::sync::Arc<tokio::sync::Barrier>| async move {
+            barrier.wait().await;
+            client
+                .send(&ClientMessage::Login { name })
+                .await;
+            let verdict = match client.recv().await {
+                Some(ServerMessage::LoginReply(reply)) => reply,
+                other => panic!("expected LoginReply, got {other:?}"),
+            };
+            (verdict, client)
         };
-        let ((a, _ca), (b, _cb)) = tokio::join!(attempt(name.clone()), attempt(name));
-        let accepted = [a, b]
-            .iter()
-            .filter(|v| matches!(v, LoginReply::Accepted { .. }))
-            .count();
-        assert_eq!(accepted, 1, "round {round}: {a:?} / {b:?}");
+        let ((a, mut ca), (b, mut cb), _) = tokio::join!(
+            attempt(first, name.clone(), barrier.clone()),
+            attempt(second, name, barrier.clone()),
+            barrier.wait()
+        );
+
+        assert!(
+            matches!(a, LoginReply::Accepted { .. })
+                ^ matches!(b, LoginReply::Accepted { .. }),
+            "round {round}: {a:?} / {b:?}"
+        );
+        if matches!(a, LoginReply::Accepted { .. }) {
+            assert!(matches!(
+                b,
+                LoginReply::Rejected(LoginRejection::AlreadyLoggedIn)
+            ), "round {round}: loser returned {b:?}");
+            assert!(matches!(
+                ca.recv().await,
+                Some(ServerMessage::Welcome { .. })
+            ), "round {round}: accepted login never entered the world");
+        } else {
+            assert!(matches!(
+                a,
+                LoginReply::Rejected(LoginRejection::AlreadyLoggedIn)
+            ), "round {round}: loser returned {a:?}");
+            assert!(matches!(
+                cb.recv().await,
+                Some(ServerMessage::Welcome { .. })
+            ), "round {round}: accepted login never entered the world");
+        }
+        assert_eq!(server.player_count(), 1, "round {round}");
         server.stop().await;
     }
 }
