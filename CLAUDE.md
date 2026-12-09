@@ -46,45 +46,25 @@ now and Postgres-ready. Windows, Linux, macOS. Detail: `docs/tech/system-map.md`
   `docs/tech/versions.md`.
 
 ## Milestone 1: vertical slice (the only goal right now)
-A hand-built rust-belt area: rail-junction town, salvage yard, canal, forest edge. Still unchecked (notes on what is
-done: `docs/plans/m1-roadmap.md`):
-
-- [ ] Launch, start the local server, log into a character. _Built._
-- [ ] Point-and-click movement, walk and run, camera, minimap. _Built._
-- [ ] Right-click menus, examine, cursor and hover feedback, interpolation. _Built, except cursor pictures._
-- [ ] Movable, lockable windows with saved layout: inventory, equipment, skills, quest journal, ability book, ability
-  bar, chat, minimap and orbs. _Journal, ability windows and most orbs wait for their systems._
-- [ ] Bank and a shop. _Built._
-- [ ] 4 non-combat skills: Salvaging → Fabrication, Fishing → Cooking. _Built._
-- [ ] Combat: Attack, Strength, Defence, Ranged, Constitution; ~8 abilities with adrenaline and GCD; 3–4 NPC types with
-  drop tables; death and the recovery cache.
-- [ ] At least 1 implant worn alongside gear, with a passive and an active ability.
-- [ ] One quest (5–8 steps) with dialogue, choices, items, a fight and a skill check, in Luau. _Scripting built._
-- [ ] SQLite persistence restores everything. _Holds for what exists._
-- [ ] Dev tools (admin commands, debug overlays); builds on all three platforms.
-
+A hand-built rust-belt area: rail-junction town, salvage yard, canal and forest edge. The current checklist, implementation
+status and next accepted step live only in `docs/plans/m1-roadmap.md`; do not duplicate or independently maintain them here.
 The Exchange, multiplayer, crews, Construction, Netrunning and other regions come after the slice.
 
 ## How to work
-| Change | Process | Checking |
-|---|---|---|
-| Small (tweak, clear fix) | just do it | it builds and the nearest test passes |
-| Feature | plan of about 40 lines, no code in it; user approves | tests first for game logic |
-| Risky (saves, items, economy, protocol) | same | tests, plus one review of the diff |
-
-- Plans go in `docs/plans/YYYY-MM-DD-<feature>.md` and move to `docs/plans/done/` when finished. Don't read `done/`
-  unless asked.
-- No subagents unless the user asks.
-- Small Conventional Commits (`feat(server): …`). Never commit secrets, local databases or build output.
-- Update the docs (and this brief, if affected) in the same commit as the change. While working on a system, correct
-  what its docs get wrong, and tick milestone boxes only once the user is satisfied in play.
-- Lore, naming, tone and feel are the user's call: propose options with a recommendation, then wait. Technical decisions
-  are yours: record why in `docs/tech/decisions/NNNN-<title>.md` and tell the user in one line.
-- Verify before claiming: run the build, tests and `content-check`; for Godot, run headless or the relevant scene.
+- Read `AGENTS.md` for tool-neutral engineering rules and `docs/engineering/` for the quality bar, workflow and gates.
+- Small fixes can proceed directly; feature and risky work needs a concise plan and user approval before implementation.
+- Keep changes scoped, use focused branches and small Conventional Commits, and never push directly to `main`.
+- Never merge a pull request without explicit user approval. Do not use subagents unless the user asks.
+- Update relevant docs with code. Record durable technical decisions in `docs/tech/decisions/NNNN-<title>.md`.
+- Lore, naming, tone, feel and product scope are the user's call; technical implementation details are yours within the architecture.
+- Verify before claiming. State exactly which builds, tests, smoke checks and visual reviews were and were not performed.
 - Budget: server tick under 50 ms at slice scale, client at 60 fps on mid-range hardware.
 
 ## Read first
 | Working on | Read first |
+| Any code or repository task | `AGENTS.md`, then the relevant path rule in `.claude/rules/` |
+| Quality, planning, reviews or CI | `docs/engineering/quality-bar.md`, `workflow.md` or `quality-gates.md` |
+| Any new system or boundary change | `docs/tech/system-map.md` and the relevant design doc |
 |---|---|
 | Quest, dialogue, examine text, a new area | `docs/world/world.md` |
 | A new system or skill | its `docs/design/` file and `docs/tech/system-map.md` |
