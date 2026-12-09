@@ -992,6 +992,43 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn dropping_all_handles_drains_pending_saves_after_database_recovery() {
+        let store = Flaky::new().await;
+        let (h, p) = Persistence::start_with(
+            store.clone(),
+            PersistConfig {
+                retry_interval: Duration::from_millis(10),
+                shutdown_attempts: 5,
+                ..fast()
+            },
+        );
+        let id = h.load("Bob".into(), at(0)).await.unwrap().id;
+        store.failing.store(true, Ordering::SeqCst);
+        h.try_save(SaveRequest {
+            character_id: id,
+            snapshot: at(88),
+            audit: vec![audit_for(Some(id), 8)],
+        });
+        assert!(h.flush().await.is_err(), "the initial database write should fail");
+
+        store.failing.store(false, Ordering::SeqCst);
+        drop(h);
+        drop(p); // Closing the command channel must still drain the retained write.
+
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while stored_x(&store, id).await != 88 {
+            assert!(Instant::now() < deadline, "channel-close drain did not save the character");
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit WHERE character_id = ?")
+            .bind(id)
+            .fetch_one(store.inner.pool())
+            .await
+            .unwrap();
+        assert_eq!(count, 1, "the audit entry must survive a channel-close drain");
+    }
+
+    #[tokio::test]
     async fn a_load_right_after_recovery_writes_pending_saves_first() {
         let store = Flaky::new().await;
         // A long retry interval: only the load itself can push the pending save out in time.
