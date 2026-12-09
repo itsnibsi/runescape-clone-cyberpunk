@@ -1,10 +1,11 @@
 # Maps
 
 Areas are Godot scenes in `client/areas/` (and its folders), and they are only for editing. The exporter turns them into
-`content/maps/<sx>_<sy>.toml`, one file per 64x64 map square and level (see Levels). **The server and the game client both read those files**;
+`content/maps/<sx>_<sy>.toml`, one file per 64x64 map square and level (see Levels).
+Scenes are grouped by region (`client/areas/<region>/<place>.tscn`); file names must be unique across folders. **The server and the game client both read those files**;
 neither reads the scenes.
 
-`client/areas/outskirts.tscn` is the land around the junction (10 more squares), scattered with scenery from a one-off
+`client/areas/rust_belt/outskirts.tscn` is the land around the junction (10 more squares), scattered with scenery from a one-off
 seeded script; the scene is now the source of truth, so edit it in Godot. North and north-west: pine and broadleaf woods
 that thicken with distance, a dirt trail north from the town's trail, a camp clearing (burn barrels, cots, crates) and two
 ponds. West: old fields and paddock fences, a dirt road, a couple of wrecks. East: the rail line and canal carry on, a
@@ -13,7 +14,7 @@ concrete highway with wrecked cars. About 2 000 grass tufts and 1 600 other obje
 parts of it with real areas as they get built; they must not overlap.
 
 ## Editing an area
-Build the extension first (`cargo build -p client-ext`), then open `client/areas/junction.tscn` (the town, `docs/world/junction.md`). North is -z (up in the
+Build the extension first (`cargo build -p client-ext`), then open `client/areas/rust_belt/junction.tscn` (the town, `docs/world/junction.md`). North is -z (up in the
 top view).
 
 The **Map palette** dock:
