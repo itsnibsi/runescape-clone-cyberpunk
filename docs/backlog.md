@@ -21,9 +21,9 @@
 - Client retry on `AlreadyLoggedIn` right after a logout (the server releases the name one tick later); today the login screen
   just shows the message.
 - Immediate saves for economically important events once trades and the Exchange exist (`docs/design/persistence.md`).
-- Persistence capacity/load testing: the audit backlog is now bounded and applies tick backpressure instead of
-  discarding entries (see `docs/design/persistence.md`). Simulate prolonged database stalls and tune the default
-  16,384-entry budget before enabling external multiplayer.
+- Persistence capacity/load testing: pending character saves and audit entries are now bounded and apply tick
+  backpressure instead of unbounded memory growth or audit loss (see `docs/design/persistence.md`). Simulate
+  prolonged database stalls and tune the 4,096-save / 16,384-audit defaults before enabling external multiplayer.
 - Rethink the window system, including hiding and bringing back windows.
 - A dev console, and the tile grid, collision, path, entity id and interest radius overlays (`docs/plans/m1-roadmap.md`).
 - A UI scale setting that sizes panels and the words over the world together.
