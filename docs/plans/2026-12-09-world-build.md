@@ -1,7 +1,7 @@
 # Building the world
 
-Status: **asked for by the user, 2026-12-09**; steps 1 to 6 are built (step 5 without a dock button; the canal ends at
-the highway) ("build the world scenes, preloading, stairs, scenery, cities,
+Status: **asked for by the user, 2026-12-09**; steps 1 to 9 are built, waiting for play (step 5 without a dock button; the canal ends
+at the highway; climb landings are checked by a test in `shared`, not by `content-check`) ("build the world scenes, preloading, stairs, scenery, cities,
 interactions, mobs, quests; commit incrementally"). Runs alongside the rest of Milestone 1, which stays open. Frame:
 `docs/world/world-plan.md`. Risky parts (protocol, saves) get tests first and a diff review.
 
@@ -13,7 +13,7 @@ interactions, mobs, quests; commit incrementally"). Runs alongside the rest of M
    below ground, with an underground light and no sky).
 2. **Climbing, in scripts.** `on_object(key, option, fn)` handlers and a `move_to(x, y, level)` call (the engine's
    teleport, checked: walkable, mapped). Ladders, stairs, manholes and trapdoors are objects plus a few lines of Luau.
-   `content-check` checks handler keys and that each climb lands on a walkable tile.
+   `content-check` checks handler keys; a test checks that each climb lands on a walkable tile.
 3. **Preloading.** The client builds squares two out, a few milliseconds a frame on the main thread (ADR 0017), shows
    them one out, and drops them with hysteresis; square data is read when first needed.
    Target: no frame over 33 ms while running across square edges.
@@ -32,7 +32,7 @@ interactions, mobs, quests; commit incrementally"). Runs alongside the rest of M
    with dialogue, a choice, items, a fight and a skill check.
 
 ## Checks
-Tests for levels on the wire, in saves, in collision and in climbing; `content-check` for climbs and map levels; the
+Tests for levels on the wire, in saves, in collision and in climbing; tests for climbs and map levels; the
 world smoke walks into the new land, climbs down and back up; screenshots of each new place; frame time measured
 crossing square edges with the dev view.
 

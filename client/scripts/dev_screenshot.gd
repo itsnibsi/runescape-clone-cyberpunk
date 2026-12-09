@@ -1,7 +1,7 @@
 extends Node
 ## Dev tool, not a test: `godot --path client -- --screenshot=<file.png> --server=<path>` (windowed, not headless).
 ## Joins a second player who walks nearby, clicks a destination for the first, and saves what the camera sees.
-## `--at=x,y` first puts the player on that tile (the `::tele` dev command). `--speech` talks to Mara and waits for the answer;
+## `--at=x,y[,level]` first puts the player on that tile (the `::tele` dev command). `--speech` talks to Mara and waits for the answer;
 ## `--select=<name>` chooses that thing's first option just before the picture; `--walk=x,y` sets off just before it, `--run` turns running on first.
 ## `--edit` shows the interface being edited, `--esc` the `Esc` screen. `--chat` has both players talk and leaves
 ## a long line typed in the box. `--items` fills part of the inventory and drops a few things.
@@ -34,7 +34,7 @@ func run(args: PackedStringArray) -> void:
 	for a in args:
 		if a.begins_with("--at="):
 			var to := a.substr("--at=".length()).split_floats(",")
-			conn.say("::tele %d %d" % [int(to[0]), int(to[1])])
+			conn.say("::tele %d %d %d" % [int(to[0]), int(to[1]), int(to[2]) if to.size() > 2 else 0])
 			var give_up := Time.get_ticks_msec() + 30000
 			while Time.get_ticks_msec() < give_up and Vector2(conn.entity_position(conn.own_id())).floor() != Vector2(to[0], to[1]):
 				await get_tree().process_frame

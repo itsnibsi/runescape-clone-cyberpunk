@@ -1,0 +1,1097 @@
+# Generated from the area scenes. Do not edit.
+version = 2
+square = { x = 3, y = 0, level = -1 }
+
+[ground]
+rows = [
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "........................................gggggggggggggg..........",
+  "........cccccccccccccc..................gggggggggggggg..........",
+  "........cccccccccccccc..................gggggggggggggg..........",
+  "........cccccccccccccc..................gggggggggggggg..........",
+  "........cccccccccccccc..................gggggggggggggg..........",
+  "........cccccccccccccc..................gggggggggggggg..........",
+  "ddddddddccccccccccccccddddddddddddddddddgggggggggggggg..........",
+  "ddddddddccccccccccccccddddddddddddddddddgggggggggggggg..........",
+  "ddddddddccccccccccccccddddddddddddddddddgggggggggggggg..........",
+  "ddddddddcccccccccccccc..................gggggggggggggg..........",
+  "........cccccccccccccc..................gggggggggggggg..........",
+  "........cccccccccccccc..................gggggggggggggg..........",
+  "........cccccccccccccc..................gggggggggggggg..........",
+  "........................................gggggggggggggg..........",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+]
+
+[[object]]
+key = "object.rock_wall"
+x = 232
+y = 45
+rot = 1
+
+[[object]]
+key = "object.rock_wall"
+x = 232
+y = 45
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 233
+y = 45
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 234
+y = 45
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 235
+y = 45
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 236
+y = 45
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 237
+y = 45
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 238
+y = 45
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 239
+y = 45
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 240
+y = 45
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 241
+y = 45
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 242
+y = 45
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 243
+y = 45
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 244
+y = 45
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 45
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 45
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 200
+y = 46
+rot = 1
+
+[[object]]
+key = "object.rock_wall"
+x = 200
+y = 46
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 201
+y = 46
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 202
+y = 46
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 203
+y = 46
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 204
+y = 46
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 205
+y = 46
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 206
+y = 46
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 207
+y = 46
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 208
+y = 46
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 209
+y = 46
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 210
+y = 46
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 211
+y = 46
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 212
+y = 46
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 213
+y = 46
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 213
+y = 46
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 232
+y = 46
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 235
+y = 46
+rot = 0
+
+[[object]]
+key = "object.yard_lamp"
+x = 244
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 46
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 200
+y = 47
+rot = 1
+
+[[object]]
+key = "object.yard_lamp"
+x = 212
+y = 47
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 213
+y = 47
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 232
+y = 47
+rot = 1
+
+[[object]]
+key = "object.derailed_wagon"
+x = 238
+y = 47
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 47
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 200
+y = 48
+rot = 1
+
+[[object]]
+key = "object.rock_wall"
+x = 213
+y = 48
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 232
+y = 48
+rot = 1
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 48
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 192
+y = 49
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 193
+y = 49
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 194
+y = 49
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 195
+y = 49
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 196
+y = 49
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 197
+y = 49
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 198
+y = 49
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 199
+y = 49
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 213
+y = 49
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 232
+y = 49
+rot = 1
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 49
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 214
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 215
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 216
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 217
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 218
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 219
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 220
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 221
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 222
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 223
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 224
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 225
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 226
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 227
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 228
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 229
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 230
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 231
+y = 50
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 50
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 51
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 192
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 193
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 194
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 195
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 196
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 197
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 198
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 199
+y = 52
+rot = 0
+
+[[object]]
+key = "object.ladder_up"
+x = 206
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 214
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 215
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 216
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 217
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 218
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 219
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 220
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 221
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 222
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 223
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 224
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 225
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 226
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 227
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 228
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 229
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 230
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 231
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 52
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 200
+y = 53
+rot = 1
+
+[[object]]
+key = "object.rock_wall"
+x = 213
+y = 53
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 232
+y = 53
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 243
+y = 53
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 53
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 200
+y = 54
+rot = 1
+
+[[object]]
+key = "object.rock_wall"
+x = 213
+y = 54
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 232
+y = 54
+rot = 1
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 54
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 200
+y = 55
+rot = 1
+
+[[object]]
+key = "object.rock_wall"
+x = 213
+y = 55
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 232
+y = 55
+rot = 1
+
+[[object]]
+key = "object.rail"
+x = 234
+y = 55
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 235
+y = 55
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 236
+y = 55
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 237
+y = 55
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 238
+y = 55
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 239
+y = 55
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 240
+y = 55
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 241
+y = 55
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 242
+y = 55
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 243
+y = 55
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 244
+y = 55
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 55
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 200
+y = 56
+rot = 1
+
+[[object]]
+key = "object.yard_lamp"
+x = 201
+y = 56
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 213
+y = 56
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 232
+y = 56
+rot = 1
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 56
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 200
+y = 57
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 200
+y = 57
+rot = 1
+
+[[object]]
+key = "object.rock_wall"
+x = 201
+y = 57
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 202
+y = 57
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 203
+y = 57
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 204
+y = 57
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 205
+y = 57
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 206
+y = 57
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 207
+y = 57
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 208
+y = 57
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 209
+y = 57
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 210
+y = 57
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 211
+y = 57
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 212
+y = 57
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 213
+y = 57
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 213
+y = 57
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 232
+y = 57
+rot = 1
+
+[[object]]
+key = "object.yard_lamp"
+x = 233
+y = 57
+rot = 0
+
+[[object]]
+key = "object.tyre_stack"
+x = 236
+y = 57
+rot = 2
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 57
+rot = 3
+
+[[object]]
+key = "object.rock_wall"
+x = 232
+y = 58
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 232
+y = 58
+rot = 1
+
+[[object]]
+key = "object.rock_wall"
+x = 233
+y = 58
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 234
+y = 58
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 235
+y = 58
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 236
+y = 58
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 237
+y = 58
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 238
+y = 58
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 239
+y = 58
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 240
+y = 58
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 241
+y = 58
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 242
+y = 58
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 243
+y = 58
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 244
+y = 58
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 58
+rot = 0
+
+[[object]]
+key = "object.rock_wall"
+x = 245
+y = 58
+rot = 3
+
+[[npc]]
+key = "npc.yard_shunter"
+x = 240
+y = 52
+wander = 3

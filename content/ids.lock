@@ -2,10 +2,10 @@
 version = 1
 
 [next]
-item = 28
-npc = 18
-object = 53
-var = 3
+item = 30
+npc = 21
+object = 58
+var = 4
 shop = 3
 recipe = 7
 
@@ -17,6 +17,7 @@ cooked_canal_fish = 22
 cooked_eel = 23
 cooked_mudcarp = 24
 copper_wire = 4
+crossing_deed = 28
 eel_trap = 15
 empty_tin = 5
 gnawed_bone = 27
@@ -35,6 +36,7 @@ scrip = 3
 shiv = 25
 spent_cell = 10
 spring_steel = 20
+violation_notice = 29
 welding_mask = 26
 work_gloves = 14
 
@@ -53,9 +55,12 @@ eel_run = 10
 feral_dog = 12
 fishing_spot = 11
 hauler = 4
+scavenger = 18
 shopkeeper_bel = 5
 signal_watcher = 6
+slag_rat = 19
 stationmaster_ostrik = 7
+yard_shunter = 20
 
 [object]
 awning = 25
@@ -77,12 +82,16 @@ crossing_barrier = 23
 crossing_boards = 24
 dead_tree = 13
 derailed_wagon = 35
+desk = 53
 estate_gate = 44
+filing_cabinet = 54
 grass_tuft = 6
 hedge = 45
 house_beige = 46
 house_blue = 47
 house_green = 48
+house_wall = 55
+house_window = 56
 jerrycan = 7
 ladder_down = 36
 ladder_up = 37
@@ -95,6 +104,7 @@ pine_small = 15
 platform_edge = 29
 rail = 18
 road_barrier = 51
+rock_wall = 57
 rusty_drum = 9
 scales = 19
 shed_wall = 3
@@ -112,6 +122,7 @@ workbench = 21
 yard_lamp = 11
 
 [var]
+crossing = 3
 mara_errand = 1
 mara_told = 2
 

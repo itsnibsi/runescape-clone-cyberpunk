@@ -1242,12 +1242,6 @@ rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 204
-y = 51
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
 x = 247
 y = 51
 rot = 2
@@ -1271,10 +1265,10 @@ y = 52
 rot = 1
 
 [[object]]
-key = "object.rusty_drum"
-x = 207
+key = "object.manhole"
+x = 206
 y = 52
-rot = 2
+rot = 0
 
 [[object]]
 key = "object.slag_heap"
@@ -1339,12 +1333,6 @@ rot = 3
 [[object]]
 key = "object.oil_drum"
 x = 193
-y = 56
-rot = 2
-
-[[object]]
-key = "object.covered_car"
-x = 206
 y = 56
 rot = 2
 

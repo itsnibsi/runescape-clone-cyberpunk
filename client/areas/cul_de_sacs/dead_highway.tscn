@@ -1,1781 +1,1796 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://addons/map_export/nodes/map_area.gd" id="1_g1fx6"]
-[ext_resource type="Script" path="res://addons/map_export/nodes/map_ground.gd" id="2_8ymhv"]
-[ext_resource type="Script" path="res://addons/map_export/nodes/map_object.gd" id="3_lp3q2"]
+[ext_resource type="Script" path="res://addons/map_export/nodes/map_area.gd" id="1_8ymhv"]
+[ext_resource type="Script" path="res://addons/map_export/nodes/map_ground.gd" id="2_lp3q2"]
+[ext_resource type="Script" path="res://addons/map_export/nodes/map_object.gd" id="3_er8rd"]
+[ext_resource type="Script" path="res://addons/map_export/nodes/map_npc_spawn.gd" id="4_rg5el"]
 
-[node name="DeadHighway" type="Node3D" unique_id=758017370]
-script = ExtResource("1_g1fx6")
+[node name="DeadHighway" type="Node3D" unique_id=1043212863]
+script = ExtResource("1_8ymhv")
 area = "dead_highway"
 
-[node name="Ground" type="Node3D" parent="." unique_id=840660512]
+[node name="Ground" type="Node3D" parent="." unique_id=1146249489]
 
-[node name="Dirt" type="Node3D" parent="Ground" unique_id=1622403796]
+[node name="Dirt" type="Node3D" parent="Ground" unique_id=1014582906]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 320, 0, 0)
-script = ExtResource("2_8ymhv")
+script = ExtResource("2_lp3q2")
 size = Vector2i(64, 64)
 
-[node name="Gravel" type="Node3D" parent="Ground" unique_id=1207327006]
+[node name="Gravel" type="Node3D" parent="Ground" unique_id=709478898]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 320, 0, -43)
-script = ExtResource("2_8ymhv")
+script = ExtResource("2_lp3q2")
 surface = "gravel"
 size = Vector2i(64, 5)
 
-[node name="Dirt2" type="Node3D" parent="Ground" unique_id=2091576362]
+[node name="Dirt2" type="Node3D" parent="Ground" unique_id=487191861]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 320, 0, -31)
-script = ExtResource("2_8ymhv")
+script = ExtResource("2_lp3q2")
 size = Vector2i(64, 3)
 
-[node name="Dirt3" type="Node3D" parent="Ground" unique_id=566728313]
+[node name="Dirt3" type="Node3D" parent="Ground" unique_id=146602257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 320, 0, -11)
-script = ExtResource("2_8ymhv")
+script = ExtResource("2_lp3q2")
 size = Vector2i(64, 3)
 
-[node name="Water" type="Node3D" parent="Ground" unique_id=1071376809]
+[node name="Water" type="Node3D" parent="Ground" unique_id=114774322]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 320, 0, -6)
-script = ExtResource("2_8ymhv")
+script = ExtResource("2_lp3q2")
 surface = "water"
 size = Vector2i(64, 5)
 
-[node name="Concrete" type="Node3D" parent="Ground" unique_id=1230225730]
+[node name="Concrete" type="Node3D" parent="Ground" unique_id=1028012528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 348, 0, 0)
-script = ExtResource("2_8ymhv")
+script = ExtResource("2_lp3q2")
 surface = "concrete"
 size = Vector2i(10, 64)
 
-[node name="Objects" type="Node3D" parent="." unique_id=115202885]
+[node name="Objects" type="Node3D" parent="." unique_id=138821162]
 
-[node name="Rail" type="Node3D" parent="Objects" unique_id=1446854914]
+[node name="Rail" type="Node3D" parent="Objects" unique_id=1564689410]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 320.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail2" type="Node3D" parent="Objects" unique_id=115736039]
+[node name="Rail2" type="Node3D" parent="Objects" unique_id=166817603]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 321.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail3" type="Node3D" parent="Objects" unique_id=1078390487]
+[node name="Rail3" type="Node3D" parent="Objects" unique_id=315888470]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail4" type="Node3D" parent="Objects" unique_id=283047545]
+[node name="Rail4" type="Node3D" parent="Objects" unique_id=804029924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 323.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail5" type="Node3D" parent="Objects" unique_id=1267661175]
+[node name="Rail5" type="Node3D" parent="Objects" unique_id=210580149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 324.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail6" type="Node3D" parent="Objects" unique_id=1480454943]
+[node name="Rail6" type="Node3D" parent="Objects" unique_id=648875209]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 325.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail7" type="Node3D" parent="Objects" unique_id=799604762]
+[node name="Rail7" type="Node3D" parent="Objects" unique_id=1996868824]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 326.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail8" type="Node3D" parent="Objects" unique_id=2114900698]
+[node name="Rail8" type="Node3D" parent="Objects" unique_id=710602732]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 327.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail9" type="Node3D" parent="Objects" unique_id=1582737137]
+[node name="Rail9" type="Node3D" parent="Objects" unique_id=1865778563]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 328.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail10" type="Node3D" parent="Objects" unique_id=902992402]
+[node name="Rail10" type="Node3D" parent="Objects" unique_id=624790819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 329.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail11" type="Node3D" parent="Objects" unique_id=1905968481]
+[node name="Rail11" type="Node3D" parent="Objects" unique_id=1369592848]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 330.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail12" type="Node3D" parent="Objects" unique_id=1739698340]
+[node name="Rail12" type="Node3D" parent="Objects" unique_id=1512672842]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 331.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail13" type="Node3D" parent="Objects" unique_id=1982699041]
+[node name="Rail13" type="Node3D" parent="Objects" unique_id=1236330280]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 332.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail14" type="Node3D" parent="Objects" unique_id=1677027772]
+[node name="Rail14" type="Node3D" parent="Objects" unique_id=1261892148]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 333.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail15" type="Node3D" parent="Objects" unique_id=2050063964]
+[node name="Rail15" type="Node3D" parent="Objects" unique_id=1766280481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 334.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail16" type="Node3D" parent="Objects" unique_id=2095698297]
+[node name="Rail16" type="Node3D" parent="Objects" unique_id=575274520]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 335.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail17" type="Node3D" parent="Objects" unique_id=606399140]
+[node name="Rail17" type="Node3D" parent="Objects" unique_id=327084824]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 336.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail18" type="Node3D" parent="Objects" unique_id=1493184751]
+[node name="Rail18" type="Node3D" parent="Objects" unique_id=1928068094]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 337.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail19" type="Node3D" parent="Objects" unique_id=1307342710]
+[node name="Rail19" type="Node3D" parent="Objects" unique_id=2042922137]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 338.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail20" type="Node3D" parent="Objects" unique_id=129926442]
+[node name="Rail20" type="Node3D" parent="Objects" unique_id=1493250990]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 339.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail21" type="Node3D" parent="Objects" unique_id=2120864191]
+[node name="Rail21" type="Node3D" parent="Objects" unique_id=394904419]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 340.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail22" type="Node3D" parent="Objects" unique_id=1818310213]
+[node name="Rail22" type="Node3D" parent="Objects" unique_id=1739619508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 341.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail23" type="Node3D" parent="Objects" unique_id=1789240013]
+[node name="Rail23" type="Node3D" parent="Objects" unique_id=580699887]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 342.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail24" type="Node3D" parent="Objects" unique_id=1645771139]
+[node name="Rail24" type="Node3D" parent="Objects" unique_id=1320382074]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 343.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail25" type="Node3D" parent="Objects" unique_id=2061383622]
+[node name="Rail25" type="Node3D" parent="Objects" unique_id=2069711045]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 344.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail26" type="Node3D" parent="Objects" unique_id=2015423694]
+[node name="Rail26" type="Node3D" parent="Objects" unique_id=352124117]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 345.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail27" type="Node3D" parent="Objects" unique_id=1106706357]
+[node name="Rail27" type="Node3D" parent="Objects" unique_id=1510231796]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 346.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail28" type="Node3D" parent="Objects" unique_id=617623706]
+[node name="Rail28" type="Node3D" parent="Objects" unique_id=108822366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 347.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail29" type="Node3D" parent="Objects" unique_id=1401660273]
+[node name="Rail29" type="Node3D" parent="Objects" unique_id=1051827241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 348.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail30" type="Node3D" parent="Objects" unique_id=967068894]
+[node name="Rail30" type="Node3D" parent="Objects" unique_id=787301345]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 349.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail31" type="Node3D" parent="Objects" unique_id=115076006]
+[node name="Rail31" type="Node3D" parent="Objects" unique_id=1276970340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 350.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail32" type="Node3D" parent="Objects" unique_id=283235754]
+[node name="Rail32" type="Node3D" parent="Objects" unique_id=122184366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 351.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail33" type="Node3D" parent="Objects" unique_id=1898423772]
+[node name="Rail33" type="Node3D" parent="Objects" unique_id=1406310426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 352.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail34" type="Node3D" parent="Objects" unique_id=1597472250]
+[node name="Rail34" type="Node3D" parent="Objects" unique_id=1132413829]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 353.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail35" type="Node3D" parent="Objects" unique_id=1271344577]
+[node name="Rail35" type="Node3D" parent="Objects" unique_id=958984438]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 354.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail36" type="Node3D" parent="Objects" unique_id=991686782]
+[node name="Rail36" type="Node3D" parent="Objects" unique_id=1033549772]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 355.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail37" type="Node3D" parent="Objects" unique_id=870740169]
+[node name="Rail37" type="Node3D" parent="Objects" unique_id=1651321618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 356.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail38" type="Node3D" parent="Objects" unique_id=1690412258]
+[node name="Rail38" type="Node3D" parent="Objects" unique_id=13814296]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 357.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail39" type="Node3D" parent="Objects" unique_id=2038750434]
+[node name="Rail39" type="Node3D" parent="Objects" unique_id=704143025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 358.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail40" type="Node3D" parent="Objects" unique_id=230525589]
+[node name="Rail40" type="Node3D" parent="Objects" unique_id=6252873]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 359.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail41" type="Node3D" parent="Objects" unique_id=246379667]
+[node name="Rail41" type="Node3D" parent="Objects" unique_id=1126910548]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 360.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail42" type="Node3D" parent="Objects" unique_id=69947646]
+[node name="Rail42" type="Node3D" parent="Objects" unique_id=1138045809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 361.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail43" type="Node3D" parent="Objects" unique_id=1940227169]
+[node name="Rail43" type="Node3D" parent="Objects" unique_id=1812846434]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 362.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail44" type="Node3D" parent="Objects" unique_id=1867710715]
+[node name="Rail44" type="Node3D" parent="Objects" unique_id=2059711023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 363.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail45" type="Node3D" parent="Objects" unique_id=1955541293]
+[node name="Rail45" type="Node3D" parent="Objects" unique_id=1555981983]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 364.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail46" type="Node3D" parent="Objects" unique_id=561565922]
+[node name="Rail46" type="Node3D" parent="Objects" unique_id=1715610573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 365.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail47" type="Node3D" parent="Objects" unique_id=78304221]
+[node name="Rail47" type="Node3D" parent="Objects" unique_id=368459864]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 366.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail48" type="Node3D" parent="Objects" unique_id=286721391]
+[node name="Rail48" type="Node3D" parent="Objects" unique_id=162504298]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 367.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail49" type="Node3D" parent="Objects" unique_id=316845788]
+[node name="Rail49" type="Node3D" parent="Objects" unique_id=1893180166]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 368.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail50" type="Node3D" parent="Objects" unique_id=787110453]
+[node name="Rail50" type="Node3D" parent="Objects" unique_id=136624185]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 369.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail51" type="Node3D" parent="Objects" unique_id=736124560]
+[node name="Rail51" type="Node3D" parent="Objects" unique_id=2003642862]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 370.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail52" type="Node3D" parent="Objects" unique_id=1040849836]
+[node name="Rail52" type="Node3D" parent="Objects" unique_id=1857178651]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 371.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail53" type="Node3D" parent="Objects" unique_id=272134493]
+[node name="Rail53" type="Node3D" parent="Objects" unique_id=1265422896]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 372.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail54" type="Node3D" parent="Objects" unique_id=798363981]
+[node name="Rail54" type="Node3D" parent="Objects" unique_id=285540660]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 373.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail55" type="Node3D" parent="Objects" unique_id=1598061599]
+[node name="Rail55" type="Node3D" parent="Objects" unique_id=1286206116]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 374.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail56" type="Node3D" parent="Objects" unique_id=1882726987]
+[node name="Rail56" type="Node3D" parent="Objects" unique_id=678373879]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 375.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail57" type="Node3D" parent="Objects" unique_id=1576539720]
+[node name="Rail57" type="Node3D" parent="Objects" unique_id=1082486395]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 376.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail58" type="Node3D" parent="Objects" unique_id=722089908]
+[node name="Rail58" type="Node3D" parent="Objects" unique_id=912902897]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 377.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail59" type="Node3D" parent="Objects" unique_id=2007133748]
+[node name="Rail59" type="Node3D" parent="Objects" unique_id=1153026679]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 378.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail60" type="Node3D" parent="Objects" unique_id=1682767652]
+[node name="Rail60" type="Node3D" parent="Objects" unique_id=157186258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 379.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail61" type="Node3D" parent="Objects" unique_id=240865591]
+[node name="Rail61" type="Node3D" parent="Objects" unique_id=810134816]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 380.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail62" type="Node3D" parent="Objects" unique_id=1373694290]
+[node name="Rail62" type="Node3D" parent="Objects" unique_id=1638138754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 381.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail63" type="Node3D" parent="Objects" unique_id=58161875]
+[node name="Rail63" type="Node3D" parent="Objects" unique_id=1749061759]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 382.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="Rail64" type="Node3D" parent="Objects" unique_id=287272446]
+[node name="Rail64" type="Node3D" parent="Objects" unique_id=1647733952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 383.5, 0, -45.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rail"
 
-[node name="RoadBarrier" type="Node3D" parent="Objects" unique_id=996287573]
+[node name="RoadBarrier" type="Node3D" parent="Objects" unique_id=1732084154]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -0.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier2" type="Node3D" parent="Objects" unique_id=488198919]
+[node name="RoadBarrier2" type="Node3D" parent="Objects" unique_id=633663008]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -0.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier3" type="Node3D" parent="Objects" unique_id=1389665725]
+[node name="RoadBarrier3" type="Node3D" parent="Objects" unique_id=610526065]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier4" type="Node3D" parent="Objects" unique_id=297279823]
+[node name="RoadBarrier4" type="Node3D" parent="Objects" unique_id=1827071531]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier5" type="Node3D" parent="Objects" unique_id=977483414]
+[node name="RoadBarrier5" type="Node3D" parent="Objects" unique_id=1238922888]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier6" type="Node3D" parent="Objects" unique_id=1525874544]
+[node name="RoadBarrier6" type="Node3D" parent="Objects" unique_id=1476522536]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier7" type="Node3D" parent="Objects" unique_id=1912658440]
+[node name="RoadBarrier7" type="Node3D" parent="Objects" unique_id=1140940079]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier8" type="Node3D" parent="Objects" unique_id=2056069279]
+[node name="RoadBarrier8" type="Node3D" parent="Objects" unique_id=426344705]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier9" type="Node3D" parent="Objects" unique_id=1391601076]
+[node name="RoadBarrier9" type="Node3D" parent="Objects" unique_id=100751874]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -4.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier10" type="Node3D" parent="Objects" unique_id=1275880293]
+[node name="RoadBarrier10" type="Node3D" parent="Objects" unique_id=435599228]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -4.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier11" type="Node3D" parent="Objects" unique_id=490529102]
+[node name="RoadBarrier11" type="Node3D" parent="Objects" unique_id=926208617]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -19.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier12" type="Node3D" parent="Objects" unique_id=397156639]
+[node name="RoadBarrier12" type="Node3D" parent="Objects" unique_id=1640622784]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -19.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier13" type="Node3D" parent="Objects" unique_id=1612030574]
+[node name="RoadBarrier13" type="Node3D" parent="Objects" unique_id=1275510812]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -20.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier14" type="Node3D" parent="Objects" unique_id=1786569370]
+[node name="RoadBarrier14" type="Node3D" parent="Objects" unique_id=322231150]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -20.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier15" type="Node3D" parent="Objects" unique_id=649057079]
+[node name="RoadBarrier15" type="Node3D" parent="Objects" unique_id=1304508162]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -21.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier16" type="Node3D" parent="Objects" unique_id=1033803549]
+[node name="RoadBarrier16" type="Node3D" parent="Objects" unique_id=349262014]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -21.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier17" type="Node3D" parent="Objects" unique_id=1092104696]
+[node name="RoadBarrier17" type="Node3D" parent="Objects" unique_id=285899344]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -22.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier18" type="Node3D" parent="Objects" unique_id=909125105]
+[node name="RoadBarrier18" type="Node3D" parent="Objects" unique_id=1561521036]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -22.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier19" type="Node3D" parent="Objects" unique_id=1558755578]
+[node name="RoadBarrier19" type="Node3D" parent="Objects" unique_id=1265590963]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -23.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier20" type="Node3D" parent="Objects" unique_id=1826735795]
+[node name="RoadBarrier20" type="Node3D" parent="Objects" unique_id=1793514464]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -23.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier21" type="Node3D" parent="Objects" unique_id=1515968495]
+[node name="RoadBarrier21" type="Node3D" parent="Objects" unique_id=378932782]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -24.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier22" type="Node3D" parent="Objects" unique_id=428209953]
+[node name="RoadBarrier22" type="Node3D" parent="Objects" unique_id=1357123745]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -24.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier23" type="Node3D" parent="Objects" unique_id=2099083278]
+[node name="RoadBarrier23" type="Node3D" parent="Objects" unique_id=183271500]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -25.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier24" type="Node3D" parent="Objects" unique_id=1317055518]
+[node name="RoadBarrier24" type="Node3D" parent="Objects" unique_id=1084239175]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -25.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier25" type="Node3D" parent="Objects" unique_id=1346860829]
+[node name="RoadBarrier25" type="Node3D" parent="Objects" unique_id=1649220906]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -26.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier26" type="Node3D" parent="Objects" unique_id=892290024]
+[node name="RoadBarrier26" type="Node3D" parent="Objects" unique_id=1536101313]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -26.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier27" type="Node3D" parent="Objects" unique_id=718151992]
+[node name="RoadBarrier27" type="Node3D" parent="Objects" unique_id=1796497419]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -27.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier28" type="Node3D" parent="Objects" unique_id=1036987109]
+[node name="RoadBarrier28" type="Node3D" parent="Objects" unique_id=841727013]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -27.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier29" type="Node3D" parent="Objects" unique_id=302227492]
+[node name="RoadBarrier29" type="Node3D" parent="Objects" unique_id=668765084]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -28.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier30" type="Node3D" parent="Objects" unique_id=39407072]
+[node name="RoadBarrier30" type="Node3D" parent="Objects" unique_id=760155825]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -28.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier31" type="Node3D" parent="Objects" unique_id=2135269447]
+[node name="RoadBarrier31" type="Node3D" parent="Objects" unique_id=1725330140]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -36.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier32" type="Node3D" parent="Objects" unique_id=1053709795]
+[node name="RoadBarrier32" type="Node3D" parent="Objects" unique_id=1982336230]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -36.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier33" type="Node3D" parent="Objects" unique_id=272151210]
+[node name="RoadBarrier33" type="Node3D" parent="Objects" unique_id=783094707]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -37.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier34" type="Node3D" parent="Objects" unique_id=1734463831]
+[node name="RoadBarrier34" type="Node3D" parent="Objects" unique_id=966400682]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -37.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier35" type="Node3D" parent="Objects" unique_id=495930321]
+[node name="RoadBarrier35" type="Node3D" parent="Objects" unique_id=2071295061]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -38.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier36" type="Node3D" parent="Objects" unique_id=1829663547]
+[node name="RoadBarrier36" type="Node3D" parent="Objects" unique_id=829860696]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -38.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier37" type="Node3D" parent="Objects" unique_id=1233246991]
+[node name="RoadBarrier37" type="Node3D" parent="Objects" unique_id=1706479602]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -39.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier38" type="Node3D" parent="Objects" unique_id=678403644]
+[node name="RoadBarrier38" type="Node3D" parent="Objects" unique_id=1968160575]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -39.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier39" type="Node3D" parent="Objects" unique_id=260731810]
+[node name="RoadBarrier39" type="Node3D" parent="Objects" unique_id=2021927875]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -40.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier40" type="Node3D" parent="Objects" unique_id=1313377093]
+[node name="RoadBarrier40" type="Node3D" parent="Objects" unique_id=1745062727]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -40.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier41" type="Node3D" parent="Objects" unique_id=33909281]
+[node name="RoadBarrier41" type="Node3D" parent="Objects" unique_id=639149326]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -41.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier42" type="Node3D" parent="Objects" unique_id=1945451832]
+[node name="RoadBarrier42" type="Node3D" parent="Objects" unique_id=1689635633]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -41.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier43" type="Node3D" parent="Objects" unique_id=825749792]
+[node name="RoadBarrier43" type="Node3D" parent="Objects" unique_id=386266414]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -49.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier44" type="Node3D" parent="Objects" unique_id=209973592]
+[node name="RoadBarrier44" type="Node3D" parent="Objects" unique_id=782488829]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -49.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier45" type="Node3D" parent="Objects" unique_id=1865961747]
+[node name="RoadBarrier45" type="Node3D" parent="Objects" unique_id=180516601]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -50.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier46" type="Node3D" parent="Objects" unique_id=1940361924]
+[node name="RoadBarrier46" type="Node3D" parent="Objects" unique_id=642297738]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -50.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier47" type="Node3D" parent="Objects" unique_id=2010099442]
+[node name="RoadBarrier47" type="Node3D" parent="Objects" unique_id=325656649]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -51.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier48" type="Node3D" parent="Objects" unique_id=135195696]
+[node name="RoadBarrier48" type="Node3D" parent="Objects" unique_id=1288315656]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -51.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier49" type="Node3D" parent="Objects" unique_id=973205492]
+[node name="RoadBarrier49" type="Node3D" parent="Objects" unique_id=1042356724]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -52.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier50" type="Node3D" parent="Objects" unique_id=408549701]
+[node name="RoadBarrier50" type="Node3D" parent="Objects" unique_id=721229541]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -52.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier51" type="Node3D" parent="Objects" unique_id=915418536]
+[node name="RoadBarrier51" type="Node3D" parent="Objects" unique_id=1383330816]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -53.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier52" type="Node3D" parent="Objects" unique_id=161827446]
+[node name="RoadBarrier52" type="Node3D" parent="Objects" unique_id=832374733]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -53.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier53" type="Node3D" parent="Objects" unique_id=515238355]
+[node name="RoadBarrier53" type="Node3D" parent="Objects" unique_id=1361728598]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -54.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier54" type="Node3D" parent="Objects" unique_id=82196583]
+[node name="RoadBarrier54" type="Node3D" parent="Objects" unique_id=169396768]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -54.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier55" type="Node3D" parent="Objects" unique_id=998230838]
+[node name="RoadBarrier55" type="Node3D" parent="Objects" unique_id=1359548440]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -55.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier56" type="Node3D" parent="Objects" unique_id=821954790]
+[node name="RoadBarrier56" type="Node3D" parent="Objects" unique_id=565920784]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -55.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier57" type="Node3D" parent="Objects" unique_id=1944404004]
+[node name="RoadBarrier57" type="Node3D" parent="Objects" unique_id=537585340]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -56.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier58" type="Node3D" parent="Objects" unique_id=178407605]
+[node name="RoadBarrier58" type="Node3D" parent="Objects" unique_id=563983106]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -56.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier59" type="Node3D" parent="Objects" unique_id=247886139]
+[node name="RoadBarrier59" type="Node3D" parent="Objects" unique_id=936529086]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -57.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier60" type="Node3D" parent="Objects" unique_id=236879109]
+[node name="RoadBarrier60" type="Node3D" parent="Objects" unique_id=1788370218]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -57.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier61" type="Node3D" parent="Objects" unique_id=144975068]
+[node name="RoadBarrier61" type="Node3D" parent="Objects" unique_id=94147053]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -58.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier62" type="Node3D" parent="Objects" unique_id=2002346228]
+[node name="RoadBarrier62" type="Node3D" parent="Objects" unique_id=1524211419]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -58.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier63" type="Node3D" parent="Objects" unique_id=392322020]
+[node name="RoadBarrier63" type="Node3D" parent="Objects" unique_id=231647585]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -59.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier64" type="Node3D" parent="Objects" unique_id=544846748]
+[node name="RoadBarrier64" type="Node3D" parent="Objects" unique_id=2128433292]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -59.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier65" type="Node3D" parent="Objects" unique_id=516124104]
+[node name="RoadBarrier65" type="Node3D" parent="Objects" unique_id=229306113]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -60.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier66" type="Node3D" parent="Objects" unique_id=1677130670]
+[node name="RoadBarrier66" type="Node3D" parent="Objects" unique_id=347528480]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -60.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier67" type="Node3D" parent="Objects" unique_id=1610462748]
+[node name="RoadBarrier67" type="Node3D" parent="Objects" unique_id=909306966]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier68" type="Node3D" parent="Objects" unique_id=1848408221]
+[node name="RoadBarrier68" type="Node3D" parent="Objects" unique_id=776871597]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier69" type="Node3D" parent="Objects" unique_id=1221790240]
+[node name="RoadBarrier69" type="Node3D" parent="Objects" unique_id=2017189537]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier70" type="Node3D" parent="Objects" unique_id=529158100]
+[node name="RoadBarrier70" type="Node3D" parent="Objects" unique_id=1642403998]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier71" type="Node3D" parent="Objects" unique_id=711081846]
+[node name="RoadBarrier71" type="Node3D" parent="Objects" unique_id=585963946]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 348.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="RoadBarrier72" type="Node3D" parent="Objects" unique_id=1750987754]
+[node name="RoadBarrier72" type="Node3D" parent="Objects" unique_id=476259276]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 357.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.road_barrier"
 
-[node name="OverpassPillar" type="Node3D" parent="Objects" unique_id=1819343933]
+[node name="OverpassPillar" type="Node3D" parent="Objects" unique_id=1621824426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 344.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.overpass_pillar"
 
-[node name="OverpassPillar2" type="Node3D" parent="Objects" unique_id=1173705265]
+[node name="OverpassPillar2" type="Node3D" parent="Objects" unique_id=1294085448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 360.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.overpass_pillar"
 
-[node name="OverpassPillar3" type="Node3D" parent="Objects" unique_id=1764898386]
+[node name="OverpassPillar3" type="Node3D" parent="Objects" unique_id=1534600096]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 344.5, 0, -20.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.overpass_pillar"
 
-[node name="OverpassPillar4" type="Node3D" parent="Objects" unique_id=334189220]
+[node name="OverpassPillar4" type="Node3D" parent="Objects" unique_id=1831869477]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 360.5, 0, -20.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.overpass_pillar"
 
-[node name="OverpassPillar5" type="Node3D" parent="Objects" unique_id=356771398]
+[node name="OverpassPillar5" type="Node3D" parent="Objects" unique_id=1546355663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 344.5, 0, -38.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.overpass_pillar"
 
-[node name="OverpassPillar6" type="Node3D" parent="Objects" unique_id=207596952]
+[node name="OverpassPillar6" type="Node3D" parent="Objects" unique_id=555769643]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 360.5, 0, -38.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.overpass_pillar"
 
-[node name="OverpassPillar7" type="Node3D" parent="Objects" unique_id=564441516]
+[node name="OverpassPillar7" type="Node3D" parent="Objects" unique_id=1294184178]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 344.5, 0, -54.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.overpass_pillar"
 
-[node name="OverpassPillar8" type="Node3D" parent="Objects" unique_id=1867804809]
+[node name="OverpassPillar8" type="Node3D" parent="Objects" unique_id=1160310216]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 360.5, 0, -54.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.overpass_pillar"
 
-[node name="CoveredCar" type="Node3D" parent="Objects" unique_id=450080425]
+[node name="CoveredCar" type="Node3D" parent="Objects" unique_id=661909706]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 350.5, 0, -4.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.covered_car"
 
-[node name="CoveredCar2" type="Node3D" parent="Objects" unique_id=1797328099]
+[node name="CoveredCar2" type="Node3D" parent="Objects" unique_id=237956174]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 353.5, 0, -22.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.covered_car"
 
-[node name="CoveredCar3" type="Node3D" parent="Objects" unique_id=141615222]
+[node name="CoveredCar3" type="Node3D" parent="Objects" unique_id=765698525]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 350.5, 0, -38.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.covered_car"
 
-[node name="CoveredCar4" type="Node3D" parent="Objects" unique_id=882768990]
+[node name="CoveredCar4" type="Node3D" parent="Objects" unique_id=758430242]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 354.5, 0, -52.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.covered_car"
 
-[node name="CoveredCar5" type="Node3D" parent="Objects" unique_id=1939645452]
+[node name="CoveredCar5" type="Node3D" parent="Objects" unique_id=1085374555]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 351.5, 0, -58.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.covered_car"
 
-[node name="Broadleaf" type="Node3D" parent="Objects" unique_id=496189464]
+[node name="Broadleaf" type="Node3D" parent="Objects" unique_id=1152446884]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 372.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="Pine" type="Node3D" parent="Objects" unique_id=1300414089]
+[node name="Pine" type="Node3D" parent="Objects" unique_id=795322330]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 325.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="GrassTuft" type="Node3D" parent="Objects" unique_id=573597078]
+[node name="GrassTuft" type="Node3D" parent="Objects" unique_id=1257363480]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 335.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="DeadTree" type="Node3D" parent="Objects" unique_id=2015926481]
+[node name="DeadTree" type="Node3D" parent="Objects" unique_id=1750708641]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 324.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="DeadTree2" type="Node3D" parent="Objects" unique_id=1774593885]
+[node name="DeadTree2" type="Node3D" parent="Objects" unique_id=2048720924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 368.5, 0, -0.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="Pine2" type="Node3D" parent="Objects" unique_id=2112823435]
+[node name="Pine2" type="Node3D" parent="Objects" unique_id=460680376]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 359.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="GrassTuft2" type="Node3D" parent="Objects" unique_id=259624572]
+[node name="GrassTuft2" type="Node3D" parent="Objects" unique_id=2057712406]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 332.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft3" type="Node3D" parent="Objects" unique_id=1119960640]
+[node name="GrassTuft3" type="Node3D" parent="Objects" unique_id=1083822154]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 375.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="DeadTree3" type="Node3D" parent="Objects" unique_id=606329205]
+[node name="DeadTree3" type="Node3D" parent="Objects" unique_id=2064907357]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 378.5, 0, -0.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="Broadleaf2" type="Node3D" parent="Objects" unique_id=1684449900]
+[node name="Broadleaf2" type="Node3D" parent="Objects" unique_id=1041661673]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 333.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="Pine3" type="Node3D" parent="Objects" unique_id=69226276]
+[node name="Pine3" type="Node3D" parent="Objects" unique_id=1416714925]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 338.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="Broadleaf3" type="Node3D" parent="Objects" unique_id=1572960761]
+[node name="Broadleaf3" type="Node3D" parent="Objects" unique_id=753158001]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 324.5, 0, -0.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="GrassTuft4" type="Node3D" parent="Objects" unique_id=1123335074]
+[node name="GrassTuft4" type="Node3D" parent="Objects" unique_id=2004381331]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 322.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="PineSmall" type="Node3D" parent="Objects" unique_id=1870676245]
+[node name="PineSmall" type="Node3D" parent="Objects" unique_id=1365462180]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 320.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="Pine4" type="Node3D" parent="Objects" unique_id=2101150866]
+[node name="Pine4" type="Node3D" parent="Objects" unique_id=407391742]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 361.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="Pine5" type="Node3D" parent="Objects" unique_id=1411108084]
+[node name="Pine5" type="Node3D" parent="Objects" unique_id=1408800823]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 383.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="GrassTuft5" type="Node3D" parent="Objects" unique_id=1193657543]
+[node name="GrassTuft5" type="Node3D" parent="Objects" unique_id=1006495322]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 362.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft6" type="Node3D" parent="Objects" unique_id=1537757080]
+[node name="GrassTuft6" type="Node3D" parent="Objects" unique_id=382457366]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 321.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="Broadleaf4" type="Node3D" parent="Objects" unique_id=1116220317]
+[node name="Broadleaf4" type="Node3D" parent="Objects" unique_id=2142679393]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 343.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="GrassTuft7" type="Node3D" parent="Objects" unique_id=1954449954]
+[node name="GrassTuft7" type="Node3D" parent="Objects" unique_id=126226351]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 334.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft8" type="Node3D" parent="Objects" unique_id=940121561]
+[node name="GrassTuft8" type="Node3D" parent="Objects" unique_id=965239028]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 378.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="Broadleaf5" type="Node3D" parent="Objects" unique_id=1434665154]
+[node name="Broadleaf5" type="Node3D" parent="Objects" unique_id=2131276848]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 376.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="Pine6" type="Node3D" parent="Objects" unique_id=1337181268]
+[node name="Pine6" type="Node3D" parent="Objects" unique_id=527935278]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 375.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="PineSmall2" type="Node3D" parent="Objects" unique_id=1336918970]
+[node name="PineSmall2" type="Node3D" parent="Objects" unique_id=861094194]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 359.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="Broadleaf6" type="Node3D" parent="Objects" unique_id=985290357]
+[node name="Broadleaf6" type="Node3D" parent="Objects" unique_id=520361354]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 381.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="PineSmall3" type="Node3D" parent="Objects" unique_id=1210038096]
+[node name="PineSmall3" type="Node3D" parent="Objects" unique_id=1745145016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 379.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="PineSmall4" type="Node3D" parent="Objects" unique_id=1820174621]
+[node name="PineSmall4" type="Node3D" parent="Objects" unique_id=614166893]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 369.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="Broadleaf7" type="Node3D" parent="Objects" unique_id=121370970]
+[node name="Broadleaf7" type="Node3D" parent="Objects" unique_id=1333779769]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="Broadleaf8" type="Node3D" parent="Objects" unique_id=304290707]
+[node name="Broadleaf8" type="Node3D" parent="Objects" unique_id=2077509378]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 323.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="GrassTuft9" type="Node3D" parent="Objects" unique_id=976800144]
+[node name="GrassTuft9" type="Node3D" parent="Objects" unique_id=578727681]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 383.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="PineSmall5" type="Node3D" parent="Objects" unique_id=1299189768]
+[node name="PineSmall5" type="Node3D" parent="Objects" unique_id=1645863117]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 336.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="PineSmall6" type="Node3D" parent="Objects" unique_id=1724866115]
+[node name="PineSmall6" type="Node3D" parent="Objects" unique_id=1692832976]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 369.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="GrassTuft10" type="Node3D" parent="Objects" unique_id=1318409689]
+[node name="GrassTuft10" type="Node3D" parent="Objects" unique_id=221094135]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 382.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="Pine7" type="Node3D" parent="Objects" unique_id=849560028]
+[node name="Pine7" type="Node3D" parent="Objects" unique_id=1049763787]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 336.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="Pine8" type="Node3D" parent="Objects" unique_id=1124886402]
+[node name="Pine8" type="Node3D" parent="Objects" unique_id=194278455]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 379.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="DeadTree4" type="Node3D" parent="Objects" unique_id=106828586]
+[node name="DeadTree4" type="Node3D" parent="Objects" unique_id=60781100]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 320.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="GrassTuft11" type="Node3D" parent="Objects" unique_id=1393959294]
+[node name="GrassTuft11" type="Node3D" parent="Objects" unique_id=988011357]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 330.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft12" type="Node3D" parent="Objects" unique_id=1199735892]
+[node name="GrassTuft12" type="Node3D" parent="Objects" unique_id=1031623346]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 364.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="Pine9" type="Node3D" parent="Objects" unique_id=1682722279]
+[node name="Pine9" type="Node3D" parent="Objects" unique_id=1574194259]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 328.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="PineSmall7" type="Node3D" parent="Objects" unique_id=1695939705]
+[node name="PineSmall7" type="Node3D" parent="Objects" unique_id=393658431]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 365.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="DeadTree5" type="Node3D" parent="Objects" unique_id=265252685]
+[node name="DeadTree5" type="Node3D" parent="Objects" unique_id=616118988]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 335.5, 0, -0.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="PineSmall8" type="Node3D" parent="Objects" unique_id=1522435047]
+[node name="PineSmall8" type="Node3D" parent="Objects" unique_id=1780863825]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 327.5, 0, -0.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="PineSmall9" type="Node3D" parent="Objects" unique_id=576081314]
+[node name="PineSmall9" type="Node3D" parent="Objects" unique_id=447656018]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 370.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="Pine10" type="Node3D" parent="Objects" unique_id=286932158]
+[node name="Pine10" type="Node3D" parent="Objects" unique_id=576803239]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 365.5, 0, -0.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="GrassTuft13" type="Node3D" parent="Objects" unique_id=1915884370]
+[node name="GrassTuft13" type="Node3D" parent="Objects" unique_id=1604037101]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 332.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft14" type="Node3D" parent="Objects" unique_id=1947259779]
+[node name="GrassTuft14" type="Node3D" parent="Objects" unique_id=1343980433]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 342.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="Pine11" type="Node3D" parent="Objects" unique_id=1918052898]
+[node name="Pine11" type="Node3D" parent="Objects" unique_id=2074479699]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 329.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="PineSmall10" type="Node3D" parent="Objects" unique_id=1961576854]
+[node name="PineSmall10" type="Node3D" parent="Objects" unique_id=2001346274]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 331.5, 0, -0.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="GrassTuft15" type="Node3D" parent="Objects" unique_id=2100213273]
+[node name="GrassTuft15" type="Node3D" parent="Objects" unique_id=1526617832]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 362.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="PineSmall11" type="Node3D" parent="Objects" unique_id=231648693]
+[node name="PineSmall11" type="Node3D" parent="Objects" unique_id=721071939]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 374.5, 0, -0.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="Pine12" type="Node3D" parent="Objects" unique_id=1173104259]
+[node name="Pine12" type="Node3D" parent="Objects" unique_id=189152266]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 325.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="Pine13" type="Node3D" parent="Objects" unique_id=554693105]
+[node name="Pine13" type="Node3D" parent="Objects" unique_id=618322022]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 373.5, 0, -0.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="DeadTree6" type="Node3D" parent="Objects" unique_id=1621842767]
+[node name="DeadTree6" type="Node3D" parent="Objects" unique_id=79871214]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 372.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="GrassTuft16" type="Node3D" parent="Objects" unique_id=99702708]
+[node name="GrassTuft16" type="Node3D" parent="Objects" unique_id=1406779853]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 343.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="PineSmall12" type="Node3D" parent="Objects" unique_id=1192402008]
+[node name="PineSmall12" type="Node3D" parent="Objects" unique_id=332301845]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 329.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="PineSmall13" type="Node3D" parent="Objects" unique_id=648863701]
+[node name="PineSmall13" type="Node3D" parent="Objects" unique_id=2072465461]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 366.5, 0, -0.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="Pine14" type="Node3D" parent="Objects" unique_id=2054728213]
+[node name="Pine14" type="Node3D" parent="Objects" unique_id=1210796188]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 332.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="PineSmall14" type="Node3D" parent="Objects" unique_id=991288504]
+[node name="PineSmall14" type="Node3D" parent="Objects" unique_id=840282027]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 331.5, 0, -3.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="Pine15" type="Node3D" parent="Objects" unique_id=1837288475]
+[node name="Pine15" type="Node3D" parent="Objects" unique_id=1356390388]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 338.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="Pine16" type="Node3D" parent="Objects" unique_id=1749263752]
+[node name="Pine16" type="Node3D" parent="Objects" unique_id=2142267563]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 322.5, 0, -2.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="PineSmall15" type="Node3D" parent="Objects" unique_id=1921526645]
+[node name="PineSmall15" type="Node3D" parent="Objects" unique_id=2122648852]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 358.5, 0, -1.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="Broadleaf9" type="Node3D" parent="Objects" unique_id=1297892149]
+[node name="Broadleaf9" type="Node3D" parent="Objects" unique_id=392118808]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 320.5, 0, -0.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="GrassTuft17" type="Node3D" parent="Objects" unique_id=1669419800]
+[node name="GrassTuft17" type="Node3D" parent="Objects" unique_id=1957248369]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 375.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft18" type="Node3D" parent="Objects" unique_id=556787064]
+[node name="GrassTuft18" type="Node3D" parent="Objects" unique_id=258557845]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 359.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft19" type="Node3D" parent="Objects" unique_id=765263211]
+[node name="GrassTuft19" type="Node3D" parent="Objects" unique_id=367638297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 360.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="Broadleaf10" type="Node3D" parent="Objects" unique_id=1622548144]
+[node name="Broadleaf10" type="Node3D" parent="Objects" unique_id=1101598603]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 329.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="Broadleaf11" type="Node3D" parent="Objects" unique_id=458766418]
+[node name="Broadleaf11" type="Node3D" parent="Objects" unique_id=737010181]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 345.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="GrassTuft20" type="Node3D" parent="Objects" unique_id=1521630620]
+[node name="GrassTuft20" type="Node3D" parent="Objects" unique_id=1580542938]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 333.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="PineSmall16" type="Node3D" parent="Objects" unique_id=1985925910]
+[node name="PineSmall16" type="Node3D" parent="Objects" unique_id=1994188451]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 382.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="PineSmall17" type="Node3D" parent="Objects" unique_id=842487887]
+[node name="PineSmall17" type="Node3D" parent="Objects" unique_id=311471232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 381.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="PineSmall18" type="Node3D" parent="Objects" unique_id=2030800094]
+[node name="PineSmall18" type="Node3D" parent="Objects" unique_id=1676733591]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 341.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="Broadleaf12" type="Node3D" parent="Objects" unique_id=2143445989]
+[node name="Broadleaf12" type="Node3D" parent="Objects" unique_id=1641330781]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 326.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="Pine17" type="Node3D" parent="Objects" unique_id=2072438419]
+[node name="Pine17" type="Node3D" parent="Objects" unique_id=684370162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="GrassTuft21" type="Node3D" parent="Objects" unique_id=259363313]
+[node name="GrassTuft21" type="Node3D" parent="Objects" unique_id=1579733932]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 331.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="DeadTree7" type="Node3D" parent="Objects" unique_id=648965180]
+[node name="DeadTree7" type="Node3D" parent="Objects" unique_id=2113148772]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 323.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="Pine18" type="Node3D" parent="Objects" unique_id=139260776]
+[node name="Pine18" type="Node3D" parent="Objects" unique_id=672474570]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 383.5, 0, -60.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="PineSmall19" type="Node3D" parent="Objects" unique_id=1285637234]
+[node name="PineSmall19" type="Node3D" parent="Objects" unique_id=726357500]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 363.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="GrassTuft22" type="Node3D" parent="Objects" unique_id=121355121]
+[node name="GrassTuft22" type="Node3D" parent="Objects" unique_id=1209252052]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 325.5, 0, -60.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="Pine19" type="Node3D" parent="Objects" unique_id=1872348732]
+[node name="Pine19" type="Node3D" parent="Objects" unique_id=1023050650]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 374.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="Broadleaf13" type="Node3D" parent="Objects" unique_id=1399269228]
+[node name="Broadleaf13" type="Node3D" parent="Objects" unique_id=1411231693]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 372.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="GrassTuft23" type="Node3D" parent="Objects" unique_id=1458724442]
+[node name="GrassTuft23" type="Node3D" parent="Objects" unique_id=968617228]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 363.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="Pine20" type="Node3D" parent="Objects" unique_id=1910118218]
+[node name="Pine20" type="Node3D" parent="Objects" unique_id=1828925356]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 327.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="Pine21" type="Node3D" parent="Objects" unique_id=1684159682]
+[node name="Pine21" type="Node3D" parent="Objects" unique_id=720543787]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 328.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="GrassTuft24" type="Node3D" parent="Objects" unique_id=994575380]
+[node name="GrassTuft24" type="Node3D" parent="Objects" unique_id=2015769328]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 334.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft25" type="Node3D" parent="Objects" unique_id=1069197470]
+[node name="GrassTuft25" type="Node3D" parent="Objects" unique_id=1065452707]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322.5, 0, -60.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft26" type="Node3D" parent="Objects" unique_id=146669734]
+[node name="GrassTuft26" type="Node3D" parent="Objects" unique_id=1634067293]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 374.5, 0, -60.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft27" type="Node3D" parent="Objects" unique_id=1612518569]
+[node name="GrassTuft27" type="Node3D" parent="Objects" unique_id=232749157]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 378.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="PineSmall20" type="Node3D" parent="Objects" unique_id=775770258]
+[node name="PineSmall20" type="Node3D" parent="Objects" unique_id=1529034154]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 372.5, 0, -60.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="DeadTree8" type="Node3D" parent="Objects" unique_id=1424161]
+[node name="DeadTree8" type="Node3D" parent="Objects" unique_id=1160644948]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 339.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="GrassTuft28" type="Node3D" parent="Objects" unique_id=183405273]
+[node name="GrassTuft28" type="Node3D" parent="Objects" unique_id=337654358]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 361.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="DeadTree9" type="Node3D" parent="Objects" unique_id=1348416620]
+[node name="DeadTree9" type="Node3D" parent="Objects" unique_id=339181373]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 331.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="DeadTree10" type="Node3D" parent="Objects" unique_id=1392860060]
+[node name="DeadTree10" type="Node3D" parent="Objects" unique_id=414567686]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 320.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="PineSmall21" type="Node3D" parent="Objects" unique_id=1224459522]
+[node name="PineSmall21" type="Node3D" parent="Objects" unique_id=214826712]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 358.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="Broadleaf14" type="Node3D" parent="Objects" unique_id=1801918113]
+[node name="Broadleaf14" type="Node3D" parent="Objects" unique_id=1039141783]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 374.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="PineSmall22" type="Node3D" parent="Objects" unique_id=211620228]
+[node name="PineSmall22" type="Node3D" parent="Objects" unique_id=103523358]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 337.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="Pine22" type="Node3D" parent="Objects" unique_id=328316501]
+[node name="Pine22" type="Node3D" parent="Objects" unique_id=894263610]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 367.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="GrassTuft29" type="Node3D" parent="Objects" unique_id=566239923]
+[node name="GrassTuft29" type="Node3D" parent="Objects" unique_id=516442566]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 367.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="Broadleaf15" type="Node3D" parent="Objects" unique_id=394924095]
+[node name="Broadleaf15" type="Node3D" parent="Objects" unique_id=355174477]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 382.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="Pine23" type="Node3D" parent="Objects" unique_id=1611683421]
+[node name="Pine23" type="Node3D" parent="Objects" unique_id=648079482]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 371.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="GrassTuft30" type="Node3D" parent="Objects" unique_id=1644407709]
+[node name="GrassTuft30" type="Node3D" parent="Objects" unique_id=393085371]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="PineSmall23" type="Node3D" parent="Objects" unique_id=1535524059]
+[node name="PineSmall23" type="Node3D" parent="Objects" unique_id=1726538041]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 370.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="GrassTuft31" type="Node3D" parent="Objects" unique_id=1237138652]
+[node name="GrassTuft31" type="Node3D" parent="Objects" unique_id=1110292933]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 327.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="Pine24" type="Node3D" parent="Objects" unique_id=542128509]
+[node name="Pine24" type="Node3D" parent="Objects" unique_id=613817855]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 323.5, 0, -60.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="GrassTuft32" type="Node3D" parent="Objects" unique_id=95184514]
+[node name="GrassTuft32" type="Node3D" parent="Objects" unique_id=1406524409]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 365.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft33" type="Node3D" parent="Objects" unique_id=1613300414]
+[node name="GrassTuft33" type="Node3D" parent="Objects" unique_id=986449163]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 369.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="Broadleaf16" type="Node3D" parent="Objects" unique_id=143103429]
+[node name="Broadleaf16" type="Node3D" parent="Objects" unique_id=327191141]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 372.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="Pine25" type="Node3D" parent="Objects" unique_id=176502053]
+[node name="Pine25" type="Node3D" parent="Objects" unique_id=256469347]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 331.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="DeadTree11" type="Node3D" parent="Objects" unique_id=1501637118]
+[node name="DeadTree11" type="Node3D" parent="Objects" unique_id=161984335]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 330.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="Pine26" type="Node3D" parent="Objects" unique_id=1841911154]
+[node name="Pine26" type="Node3D" parent="Objects" unique_id=1895857382]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 339.5, 0, -60.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="PineSmall24" type="Node3D" parent="Objects" unique_id=1858583918]
+[node name="PineSmall24" type="Node3D" parent="Objects" unique_id=1330627007]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 369.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="PineSmall25" type="Node3D" parent="Objects" unique_id=1535915826]
+[node name="PineSmall25" type="Node3D" parent="Objects" unique_id=1189832815]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 328.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="GrassTuft34" type="Node3D" parent="Objects" unique_id=890965927]
+[node name="GrassTuft34" type="Node3D" parent="Objects" unique_id=2089382666]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 323.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft35" type="Node3D" parent="Objects" unique_id=81423202]
+[node name="GrassTuft35" type="Node3D" parent="Objects" unique_id=772635024]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 370.5, 0, -60.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="Pine27" type="Node3D" parent="Objects" unique_id=864984418]
+[node name="Pine27" type="Node3D" parent="Objects" unique_id=94484790]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 329.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine"
 
-[node name="PineSmall26" type="Node3D" parent="Objects" unique_id=2121491247]
+[node name="PineSmall26" type="Node3D" parent="Objects" unique_id=122490135]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 367.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="GrassTuft36" type="Node3D" parent="Objects" unique_id=71179522]
+[node name="GrassTuft36" type="Node3D" parent="Objects" unique_id=48140181]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 338.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="DeadTree12" type="Node3D" parent="Objects" unique_id=1979256869]
+[node name="DeadTree12" type="Node3D" parent="Objects" unique_id=1568580330]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 382.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="GrassTuft37" type="Node3D" parent="Objects" unique_id=1344613825]
+[node name="GrassTuft37" type="Node3D" parent="Objects" unique_id=2074548350]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 321.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="DeadTree13" type="Node3D" parent="Objects" unique_id=1941927622]
+[node name="DeadTree13" type="Node3D" parent="Objects" unique_id=562802662]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 359.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="Broadleaf17" type="Node3D" parent="Objects" unique_id=1375871026]
+[node name="Broadleaf17" type="Node3D" parent="Objects" unique_id=1099804726]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 368.5, 0, -62.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="PineSmall27" type="Node3D" parent="Objects" unique_id=763455434]
+[node name="PineSmall27" type="Node3D" parent="Objects" unique_id=1065251280]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 332.5, 0, -60.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="DeadTree14" type="Node3D" parent="Objects" unique_id=631010104]
+[node name="DeadTree14" type="Node3D" parent="Objects" unique_id=1851267418]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 325.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="PineSmall28" type="Node3D" parent="Objects" unique_id=597991637]
+[node name="PineSmall28" type="Node3D" parent="Objects" unique_id=1213874709]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 373.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="GrassTuft38" type="Node3D" parent="Objects" unique_id=471071659]
+[node name="GrassTuft38" type="Node3D" parent="Objects" unique_id=701075030]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 362.5, 0, -63.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft39" type="Node3D" parent="Objects" unique_id=1257968367]
+[node name="GrassTuft39" type="Node3D" parent="Objects" unique_id=583894716]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 340.5, 0, -61.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft40" type="Node3D" parent="Objects" unique_id=1796039226]
+[node name="GrassTuft40" type="Node3D" parent="Objects" unique_id=952930805]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 338.5, 0, -15.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft41" type="Node3D" parent="Objects" unique_id=175256344]
+[node name="GrassTuft41" type="Node3D" parent="Objects" unique_id=1571988568]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 327.5, 0, -22.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft42" type="Node3D" parent="Objects" unique_id=494032647]
+[node name="GrassTuft42" type="Node3D" parent="Objects" unique_id=2093100441]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 330.5, 0, -20.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft43" type="Node3D" parent="Objects" unique_id=1521700056]
+[node name="GrassTuft43" type="Node3D" parent="Objects" unique_id=372862475]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 330.5, 0, -26.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft44" type="Node3D" parent="Objects" unique_id=744385092]
+[node name="GrassTuft44" type="Node3D" parent="Objects" unique_id=1212051753]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 333.5, 0, -19.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft45" type="Node3D" parent="Objects" unique_id=1227947473]
+[node name="GrassTuft45" type="Node3D" parent="Objects" unique_id=180177822]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 323.5, 0, -16.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft46" type="Node3D" parent="Objects" unique_id=807965464]
+[node name="GrassTuft46" type="Node3D" parent="Objects" unique_id=1928919549]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 327.5, 0, -16.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="DeadTree15" type="Node3D" parent="Objects" unique_id=484413843]
+[node name="DeadTree15" type="Node3D" parent="Objects" unique_id=234873176]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 325.5, 0, -25.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="GrassTuft47" type="Node3D" parent="Objects" unique_id=849987644]
+[node name="GrassTuft47" type="Node3D" parent="Objects" unique_id=1959268981]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 330.5, 0, -23.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft48" type="Node3D" parent="Objects" unique_id=1263102464]
+[node name="GrassTuft48" type="Node3D" parent="Objects" unique_id=1413419]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 341.5, 0, -24.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft49" type="Node3D" parent="Objects" unique_id=1682820726]
+[node name="GrassTuft49" type="Node3D" parent="Objects" unique_id=1415857171]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 323.5, 0, -22.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft50" type="Node3D" parent="Objects" unique_id=251096613]
+[node name="GrassTuft50" type="Node3D" parent="Objects" unique_id=1562786110]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 327.5, 0, -25.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft51" type="Node3D" parent="Objects" unique_id=1275618423]
+[node name="GrassTuft51" type="Node3D" parent="Objects" unique_id=1581456764]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 377.5, 0, -19.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft52" type="Node3D" parent="Objects" unique_id=1555041998]
+[node name="GrassTuft52" type="Node3D" parent="Objects" unique_id=1458648952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 370.5, 0, -25.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="TyreStack" type="Node3D" parent="Objects" unique_id=1390556228]
+[node name="TyreStack" type="Node3D" parent="Objects" unique_id=601806305]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 366.5, 0, -15.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.tyre_stack"
 
-[node name="GrassTuft53" type="Node3D" parent="Objects" unique_id=590747740]
+[node name="GrassTuft53" type="Node3D" parent="Objects" unique_id=465709257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 376.5, 0, -28.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft54" type="Node3D" parent="Objects" unique_id=820593949]
+[node name="GrassTuft54" type="Node3D" parent="Objects" unique_id=1499953509]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 368.5, 0, -28.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft55" type="Node3D" parent="Objects" unique_id=590551736]
+[node name="GrassTuft55" type="Node3D" parent="Objects" unique_id=1667028245]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 375.5, 0, -21.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="RustyDrum" type="Node3D" parent="Objects" unique_id=1617421434]
+[node name="RustyDrum" type="Node3D" parent="Objects" unique_id=1158686030]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 380.5, 0, -20.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.rusty_drum"
 
-[node name="GrassTuft56" type="Node3D" parent="Objects" unique_id=227897766]
+[node name="GrassTuft56" type="Node3D" parent="Objects" unique_id=1860296026]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 379.5, 0, -18.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft57" type="Node3D" parent="Objects" unique_id=43501026]
+[node name="GrassTuft57" type="Node3D" parent="Objects" unique_id=299349657]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 373.5, 0, -21.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft58" type="Node3D" parent="Objects" unique_id=2019214277]
+[node name="GrassTuft58" type="Node3D" parent="Objects" unique_id=1747707882]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 378.5, 0, -22.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft59" type="Node3D" parent="Objects" unique_id=2095849275]
+[node name="GrassTuft59" type="Node3D" parent="Objects" unique_id=195317313]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 364.5, 0, -15.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft60" type="Node3D" parent="Objects" unique_id=2011094086]
+[node name="GrassTuft60" type="Node3D" parent="Objects" unique_id=164577792]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 379.5, 0, -35.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="Broadleaf18" type="Node3D" parent="Objects" unique_id=505084855]
+[node name="Broadleaf18" type="Node3D" parent="Objects" unique_id=1378984749]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 368.5, 0, -36.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="GrassTuft61" type="Node3D" parent="Objects" unique_id=1574211092]
+[node name="GrassTuft61" type="Node3D" parent="Objects" unique_id=1092836689]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 382.5, 0, -41.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft62" type="Node3D" parent="Objects" unique_id=1356249363]
+[node name="GrassTuft62" type="Node3D" parent="Objects" unique_id=181015979]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 372.5, 0, -42.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft63" type="Node3D" parent="Objects" unique_id=572335449]
+[node name="GrassTuft63" type="Node3D" parent="Objects" unique_id=2069125859]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 372.5, 0, -40.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft64" type="Node3D" parent="Objects" unique_id=143901205]
+[node name="GrassTuft64" type="Node3D" parent="Objects" unique_id=704021828]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 367.5, 0, -35.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="DeadTree16" type="Node3D" parent="Objects" unique_id=407278384]
+[node name="DeadTree16" type="Node3D" parent="Objects" unique_id=2075101049]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 379.5, 0, -39.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="GrassTuft65" type="Node3D" parent="Objects" unique_id=347773564]
+[node name="GrassTuft65" type="Node3D" parent="Objects" unique_id=1915416756]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 364.5, 0, -42.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft66" type="Node3D" parent="Objects" unique_id=503021830]
+[node name="GrassTuft66" type="Node3D" parent="Objects" unique_id=1003284958]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 368.5, 0, -38.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft67" type="Node3D" parent="Objects" unique_id=1321703756]
+[node name="GrassTuft67" type="Node3D" parent="Objects" unique_id=1568228418]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 368.5, 0, -40.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft68" type="Node3D" parent="Objects" unique_id=213551012]
+[node name="GrassTuft68" type="Node3D" parent="Objects" unique_id=934214103]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 380.5, 0, -37.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft69" type="Node3D" parent="Objects" unique_id=1506560784]
+[node name="GrassTuft69" type="Node3D" parent="Objects" unique_id=821739298]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 381.5, 0, -36.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft70" type="Node3D" parent="Objects" unique_id=656495167]
+[node name="GrassTuft70" type="Node3D" parent="Objects" unique_id=2055442895]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 369.5, 0, -40.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft71" type="Node3D" parent="Objects" unique_id=763558171]
+[node name="GrassTuft71" type="Node3D" parent="Objects" unique_id=1080402159]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 367.5, 0, -41.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft72" type="Node3D" parent="Objects" unique_id=1876795866]
+[node name="GrassTuft72" type="Node3D" parent="Objects" unique_id=1656176496]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 380.5, 0, -38.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft73" type="Node3D" parent="Objects" unique_id=1734028582]
+[node name="GrassTuft73" type="Node3D" parent="Objects" unique_id=687429754]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 366.5, 0, -35.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft74" type="Node3D" parent="Objects" unique_id=869855807]
+[node name="GrassTuft74" type="Node3D" parent="Objects" unique_id=2141481769]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 365.5, 0, -35.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft75" type="Node3D" parent="Objects" unique_id=1027540968]
+[node name="GrassTuft75" type="Node3D" parent="Objects" unique_id=1654539510]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 333.5, 0, -59.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft76" type="Node3D" parent="Objects" unique_id=777711764]
+[node name="GrassTuft76" type="Node3D" parent="Objects" unique_id=1244730216]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 333.5, 0, -56.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft77" type="Node3D" parent="Objects" unique_id=1134149805]
+[node name="GrassTuft77" type="Node3D" parent="Objects" unique_id=411995820]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 340.5, 0, -50.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft78" type="Node3D" parent="Objects" unique_id=1462106980]
+[node name="GrassTuft78" type="Node3D" parent="Objects" unique_id=1092762212]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 320.5, 0, -56.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft79" type="Node3D" parent="Objects" unique_id=53882286]
+[node name="GrassTuft79" type="Node3D" parent="Objects" unique_id=143583305]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 340.5, 0, -52.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft80" type="Node3D" parent="Objects" unique_id=336041621]
+[node name="GrassTuft80" type="Node3D" parent="Objects" unique_id=507481716]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 340.5, 0, -58.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft81" type="Node3D" parent="Objects" unique_id=368152123]
+[node name="GrassTuft81" type="Node3D" parent="Objects" unique_id=651144970]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 329.5, 0, -51.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft82" type="Node3D" parent="Objects" unique_id=936623490]
+[node name="GrassTuft82" type="Node3D" parent="Objects" unique_id=1789525832]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 334.5, 0, -54.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="DeadTree17" type="Node3D" parent="Objects" unique_id=1297510790]
+[node name="DeadTree17" type="Node3D" parent="Objects" unique_id=725944477]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 382.5, 0, -50.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.dead_tree"
 
-[node name="GrassTuft83" type="Node3D" parent="Objects" unique_id=1990552566]
+[node name="GrassTuft83" type="Node3D" parent="Objects" unique_id=1944320740]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 372.5, 0, -55.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft84" type="Node3D" parent="Objects" unique_id=1442038789]
+[node name="GrassTuft84" type="Node3D" parent="Objects" unique_id=1753800812]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 381.5, 0, -48.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft85" type="Node3D" parent="Objects" unique_id=838345021]
+[node name="GrassTuft85" type="Node3D" parent="Objects" unique_id=870967716]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 380.5, 0, -53.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft86" type="Node3D" parent="Objects" unique_id=1898430343]
+[node name="GrassTuft86" type="Node3D" parent="Objects" unique_id=1954044448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 367.5, 0, -52.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="PineSmall29" type="Node3D" parent="Objects" unique_id=1286932650]
+[node name="PineSmall29" type="Node3D" parent="Objects" unique_id=730566949]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 375.5, 0, -55.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="GrassTuft87" type="Node3D" parent="Objects" unique_id=460269398]
+[node name="GrassTuft87" type="Node3D" parent="Objects" unique_id=2025717611]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 369.5, 0, -50.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft88" type="Node3D" parent="Objects" unique_id=68681013]
+[node name="GrassTuft88" type="Node3D" parent="Objects" unique_id=436165047]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 381.5, 0, -49.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft89" type="Node3D" parent="Objects" unique_id=1918913914]
+[node name="GrassTuft89" type="Node3D" parent="Objects" unique_id=1796193881]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 381.5, 0, -56.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft90" type="Node3D" parent="Objects" unique_id=1019916060]
+[node name="GrassTuft90" type="Node3D" parent="Objects" unique_id=232160961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 375.5, 0, -58.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft91" type="Node3D" parent="Objects" unique_id=760887169]
+[node name="GrassTuft91" type="Node3D" parent="Objects" unique_id=1924756253]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 374.5, 0, -58.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft92" type="Node3D" parent="Objects" unique_id=1537206203]
+[node name="GrassTuft92" type="Node3D" parent="Objects" unique_id=794398831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 364.5, 0, -59.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft93" type="Node3D" parent="Objects" unique_id=2023540911]
+[node name="GrassTuft93" type="Node3D" parent="Objects" unique_id=630981526]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 371.5, 0, -54.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft94" type="Node3D" parent="Objects" unique_id=1131494531]
+[node name="GrassTuft94" type="Node3D" parent="Objects" unique_id=1117764231]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 365.5, 0, -50.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft95" type="Node3D" parent="Objects" unique_id=349242188]
+[node name="GrassTuft95" type="Node3D" parent="Objects" unique_id=366249940]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 371.5, 0, -50.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft96" type="Node3D" parent="Objects" unique_id=1516112446]
+[node name="GrassTuft96" type="Node3D" parent="Objects" unique_id=1757193845]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 382.5, 0, -55.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft97" type="Node3D" parent="Objects" unique_id=1428493819]
+[node name="GrassTuft97" type="Node3D" parent="Objects" unique_id=1373614239]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 377.5, 0, -56.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft98" type="Node3D" parent="Objects" unique_id=1900932256]
+[node name="GrassTuft98" type="Node3D" parent="Objects" unique_id=39888828]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 376.5, 0, -48.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft99" type="Node3D" parent="Objects" unique_id=78429785]
+[node name="GrassTuft99" type="Node3D" parent="Objects" unique_id=1259731975]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 367.5, 0, -48.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="PineSmall30" type="Node3D" parent="Objects" unique_id=1271881146]
+[node name="PineSmall30" type="Node3D" parent="Objects" unique_id=2102063263]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 371.5, 0, -58.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.pine_small"
 
-[node name="GrassTuft100" type="Node3D" parent="Objects" unique_id=1996162368]
+[node name="GrassTuft100" type="Node3D" parent="Objects" unique_id=1888577670]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 368.5, 0, -54.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft101" type="Node3D" parent="Objects" unique_id=1789815601]
+[node name="GrassTuft101" type="Node3D" parent="Objects" unique_id=1589120754]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 383.5, 0, -55.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="Broadleaf19" type="Node3D" parent="Objects" unique_id=1267913408]
+[node name="Broadleaf19" type="Node3D" parent="Objects" unique_id=1158265084]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 367.5, 0, -57.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.broadleaf"
 
-[node name="GrassTuft102" type="Node3D" parent="Objects" unique_id=661298013]
+[node name="GrassTuft102" type="Node3D" parent="Objects" unique_id=173038612]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 374.5, 0, -52.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
 
-[node name="GrassTuft103" type="Node3D" parent="Objects" unique_id=1090267458]
+[node name="GrassTuft103" type="Node3D" parent="Objects" unique_id=1589964997]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 377.5, 0, -57.5)
-script = ExtResource("3_lp3q2")
+script = ExtResource("3_er8rd")
 key = "object.grass_tuft"
+
+[node name="People" type="Node3D" parent="." unique_id=632762461]
+
+[node name="Scavenger" type="Node3D" parent="People" unique_id=349512445]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 353.5, 0, -12.5)
+script = ExtResource("4_rg5el")
+key = "npc.scavenger"
+wander = 4
+
+[node name="Scavenger2" type="Node3D" parent="People" unique_id=2009171395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 352.5, 0, -54.5)
+script = ExtResource("4_rg5el")
+key = "npc.scavenger"
+wander = 4

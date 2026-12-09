@@ -901,8 +901,8 @@ func _set_plane(to: int) -> void:
 	_env.background_color = UNDERGROUND
 	_env.fog_light_color = UNDERGROUND if below else Horizon.HORIZON
 	_env.fog_density = 0.06 if below else 0.013
-	_env.ambient_light_color = Color(0.42, 0.38, 0.32) if below else Color(0.34, 0.43, 0.72)
-	_env.ambient_light_energy = 0.32 if below else 0.55
+	_env.ambient_light_color = Color(0.62, 0.57, 0.5) if below else Color(0.34, 0.43, 0.72)
+	_env.ambient_light_energy = 1.8 if below else 0.55
 	minimap.plane = to
 	for id: int in views:
 		views[id].snap(conn.entity_position(id))

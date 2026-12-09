@@ -2,9 +2,11 @@ extends Node3D
 ## A lean, ragged dog built from boxes: four legs that swing when it moves, a tail that wags and a body that breathes.
 ## It stands where `character.gd` expects an animated body: `set_motion` takes 0 standing, 1 walking, 2 running.
 
-const FUR := Color(0.33, 0.27, 0.21)
-const DARK := Color(0.16, 0.13, 0.11)
-const BELLY := Color(0.5, 0.42, 0.33)
+@export var fur := Color(0.33, 0.27, 0.21)
+@export var dark := Color(0.16, 0.13, 0.11)
+@export var belly := Color(0.5, 0.42, 0.33)
+## The whole animal, smaller for vermin.
+@export var size := 1.0
 
 var _motion := 0
 var _time := 0.0
@@ -14,27 +16,30 @@ var _tail: Node3D
 var _head: Node3D
 
 func _ready() -> void:
+	var animal := Node3D.new()
+	animal.scale = Vector3.ONE * size
+	add_child(animal)
 	_body = Node3D.new()
 	_body.position.y = 0.52
-	add_child(_body)
-	_box(_body, Vector3(0.0, 0.0, 0.0), Vector3(0.3, 0.3, 0.7), FUR)
-	_box(_body, Vector3(0.0, -0.1, 0.02), Vector3(0.24, 0.12, 0.5), BELLY)
+	animal.add_child(_body)
+	_box(_body, Vector3(0.0, 0.0, 0.0), Vector3(0.3, 0.3, 0.7), fur)
+	_box(_body, Vector3(0.0, -0.1, 0.02), Vector3(0.24, 0.12, 0.5), belly)
 	_head = Node3D.new()
 	_head.position = Vector3(0.0, 0.14, 0.42)
 	_body.add_child(_head)
-	_box(_head, Vector3.ZERO, Vector3(0.2, 0.2, 0.22), FUR)
-	_box(_head, Vector3(0.0, -0.04, 0.17), Vector3(0.11, 0.1, 0.16), DARK)
-	_box(_head, Vector3(-0.08, 0.13, -0.02), Vector3(0.05, 0.1, 0.06), DARK)
-	_box(_head, Vector3(0.08, 0.13, -0.02), Vector3(0.05, 0.1, 0.06), DARK)
+	_box(_head, Vector3.ZERO, Vector3(0.2, 0.2, 0.22), fur)
+	_box(_head, Vector3(0.0, -0.04, 0.17), Vector3(0.11, 0.1, 0.16), dark)
+	_box(_head, Vector3(-0.08, 0.13, -0.02), Vector3(0.05, 0.1, 0.06), dark)
+	_box(_head, Vector3(0.08, 0.13, -0.02), Vector3(0.05, 0.1, 0.06), dark)
 	_tail = Node3D.new()
 	_tail.position = Vector3(0.0, 0.1, -0.35)
 	_body.add_child(_tail)
-	_box(_tail, Vector3(0.0, 0.08, -0.1), Vector3(0.06, 0.06, 0.28), DARK).rotation.x = 0.7
+	_box(_tail, Vector3(0.0, 0.08, -0.1), Vector3(0.06, 0.06, 0.28), dark).rotation.x = 0.7
 	for corner: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1)]:
 		var leg := Node3D.new()
 		leg.position = Vector3(corner.x * 0.1, -0.12, corner.y * 0.27)
 		_body.add_child(leg)
-		_box(leg, Vector3(0.0, -0.18, 0.0), Vector3(0.08, 0.36, 0.08), DARK)
+		_box(leg, Vector3(0.0, -0.18, 0.0), Vector3(0.08, 0.36, 0.08), dark)
 		_legs.append(leg)
 
 func set_motion(motion: int) -> void:

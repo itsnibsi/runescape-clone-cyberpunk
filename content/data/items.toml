@@ -240,3 +240,19 @@ examine = "Chewed by something that wasn't hungry, just thorough."
 value = 4
 weight_g = 200
 tradeable = true
+
+[item.violation_notice]
+model = "items/violation_notice.tscn"
+name = "Violation notice"
+examine = "Offence: standing near a lawn, with intent."
+value = 0
+weight_g = 5
+tradeable = false
+
+[item.crossing_deed]
+model = "items/crossing_deed.tscn"
+name = "Crossing deed"
+examine = "Who owns the level crossing, in writing, with a tea ring on it."
+value = 0
+weight_g = 20
+tradeable = false

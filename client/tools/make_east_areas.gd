@@ -13,6 +13,7 @@ var force := false
 
 func _initialize() -> void:
 	force = "--force" in OS.get_cmdline_user_args()
+	_rail_yard()
 	_wasteland()
 	_cokeworks()
 	_highway()
@@ -54,6 +55,9 @@ func _wasteland() -> void:
 	_rail(a, 3)
 	_treelines(a, 3)
 	a.object("object.derailed_wagon", 214, 49)
+	# The way down to the rail yard.
+	a.object("object.manhole", 206, 52)
+	a.reserve(204, 49, 5, 5)
 	a.scatter("scrapyard", 192, 48, 40, 12)
 	a.scatter("wasteland", 192, 14, 64, 16)
 	a.scatter("wasteland", 192, 35, 64, 8)
@@ -75,6 +79,8 @@ func _cokeworks() -> void:
 	a.object("object.yard_lamp", 267, 55)
 	a.object("object.yard_lamp", 296, 53)
 	a.object("object.burn_barrel", 276, 53)
+	for at: Vector2i in [Vector2i(271, 47), Vector2i(283, 52), Vector2i(295, 47), Vector2i(302, 52)]:
+		a.npc("npc.slag_rat", at.x, at.y, 4)
 	a.scatter("scrapyard", 264, 48, 48, 12, 0.5)
 	a.scatter("treeline", 256, 60, 8, 4)
 	a.scatter("treeline", 312, 60, 8, 4)
@@ -100,6 +106,8 @@ func _highway() -> void:
 		a.object("object.overpass_pillar", 360, y)
 	for at: Array in [[350, 4, 0], [353, 22, 1], [350, 38, 0], [354, 52, 2], [351, 58, 1]]:
 		a.object("object.covered_car", at[0], at[1], at[2])
+	a.npc("npc.scavenger", 353, 12, 4)
+	a.npc("npc.scavenger", 352, 54, 4)
 	_treelines(a, 5)
 	a.scatter("wasteland", 320, 14, 22, 16)
 	a.scatter("wasteland", 364, 14, 20, 16)
@@ -181,6 +189,7 @@ func _pleasant_acres() -> void:
 	a.npc("npc.acres_resident", 495, 15, 3)
 	for at: Vector2i in [Vector2i(477, 24), Vector2i(482, 18), Vector2i(463, 18), Vector2i(496, 18)]:
 		a.object("object.street_lamp", at.x, at.y)
+	_clubhouse(a)
 	a.scatter("lawn", 456, 4, 48, 8)
 	_treelines(a, 7)
 	a.scatter("meadow", 448, 14, 5, 16)
@@ -188,6 +197,61 @@ func _pleasant_acres() -> void:
 	a.scatter("meadow", 448, 35, 64, 8)
 	a.scatter("meadow", 448, 48, 64, 12)
 	_done(a, "cul_de_sacs/pleasant_acres")
+
+## The residents' clubhouse: a hall downstairs, the archive upstairs.
+func _clubhouse(a: RefCounted) -> void:
+	var door := [Vector3i(478, 11, 0), Vector3i(479, 11, 0)]
+	a.ground("concrete", 472, 3, 14, 9)
+	a.ground("concrete", 478, 12, 2, 2)
+	a.reserve(471, 2, 16, 12)
+	a.walls("object.house_wall", 472, 3, 14, 9, door, "object.house_window")
+	a.object("object.stairs_up", 473, 5)
+	a.object("object.desk", 482, 5)
+	a.object("object.bench", 481, 9)
+	a.object("object.timetable", 476, 4)
+	a.on_level(1)
+	a.ground("concrete", 472, 3, 14, 9)
+	a.walls("object.house_wall", 472, 3, 14, 9, [], "object.house_window")
+	a.object("object.stairs_down", 473, 5)
+	for x in range(478, 484):
+		a.object("object.filing_cabinet", x, 11)
+	a.object("object.desk", 481, 7)
+	a.object("object.crate", 484, 10)
+	a.on_level(0)
+
+## The marshalling yard under the embankment: a landing, two passages, a great hall of dead track and the chamber where
+## the Shunter still works. One level down, spanning two squares.
+func _rail_yard() -> void:
+	var a := Scatter.new("rail_yard", 77, -1)
+	a.ground("concrete", 200, 46, 14, 12)  # the landing
+	a.ground("dirt", 170, 49, 30, 4)  # west passage
+	a.ground("gravel", 150, 39, 20, 24)  # great hall
+	a.ground("dirt", 214, 50, 18, 3)  # east passage
+	a.ground("gravel", 232, 45, 14, 14)  # the Shunter's chamber
+	a.wall_in("object.rock_wall")
+	a.object("object.ladder_up", 206, 52)
+	a.reserve(204, 49, 5, 5)
+	# Keep the way through clear.
+	a.reserve(150, 49, 96, 4)
+	for y: int in [43, 57]:
+		for x in range(151, 169):
+			a.object("object.rail", x, y)
+	for at: Vector2i in [Vector2i(153, 46), Vector2i(162, 46), Vector2i(154, 55), Vector2i(163, 55)]:
+		a.object("object.overpass_pillar", at.x, at.y)
+	a.object("object.derailed_wagon", 158, 60)
+	a.object("object.derailed_wagon", 160, 40)
+	for x in range(234, 245):
+		a.object("object.rail", x, 55)
+	a.object("object.derailed_wagon", 238, 47)
+	for at: Vector2i in [Vector2i(201, 56), Vector2i(212, 47), Vector2i(185, 52), Vector2i(151, 52), Vector2i(167, 49),
+			Vector2i(223, 50), Vector2i(233, 57), Vector2i(244, 46), Vector2i(160, 61)]:
+		a.try_object("object.yard_lamp", at.x, at.y)
+	for at: Vector2i in [Vector2i(156, 51), Vector2i(164, 42), Vector2i(152, 59), Vector2i(180, 50), Vector2i(166, 60)]:
+		a.npc("npc.slag_rat", at.x, at.y, 3)
+	a.npc("npc.yard_shunter", 240, 52, 3)
+	a.scatter("scrapyard", 151, 40, 18, 22, 0.5)
+	a.scatter("scrapyard", 233, 46, 12, 12, 0.3)
+	_done(a, "rust_belt/rail_yard")
 
 func _end_of_road() -> void:
 	var a := _begin("end_of_road", 8, "grass", false)

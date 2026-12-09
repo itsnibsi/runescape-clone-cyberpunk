@@ -2,6 +2,7 @@
 //! is a type error. Written by `content-check`.
 
 use shared::content::{Content, VarValue};
+use shared::skills::Skill;
 
 /// Where the typings live, under the content folder.
 pub const TYPINGS_FILE: &str = "scripts/types/server.d.luau";
@@ -21,6 +22,8 @@ pub fn definitions(content: &Content) -> String {
     let defs = &content.defs;
     let items = union(defs.items.keys());
     let npcs = union(defs.npcs.keys());
+    let skills: Vec<String> = Skill::ALL.iter().map(|s| s.name().to_lowercase()).collect();
+    let skills = union(skills.iter());
     let objects = union(
         defs.objects
             .iter()
@@ -60,6 +63,7 @@ type Placed = {{ x: number, y: number, level: number, rot: number, width: number
 declare function on_npc(npc: NpcKey, option: string, run: (player: Player) -> ()): ()
 declare function on_object(object: ObjectKey, option: string, run: (player: Player, object: Placed) -> ()): ()
 declare function move_to(x: number, y: number, level: number): boolean
+declare function level_of(skill: {skills}): number
 declare function on_npc_timer(npc: NpcKey, name: string, beats: {{ number }}, run: () -> ()): ()
 declare function relocate(): boolean
 declare function say(text: string): ()

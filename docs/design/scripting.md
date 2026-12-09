@@ -24,6 +24,7 @@ end)
 | `has(item, count)` | Whether the inventory holds that many (`count` defaults to 1) |
 | `exchange({ take = { [item] = n }, give = { [item] = n } })` | All of it or nothing; returns which. Saved and audited at once |
 | `var(key)`, `set_var(key, value)` | Read and write a character's var (`data/vars.toml`); saved at once |
+| `level_of(skill)` | The character's level in a skill (`"salvaging"`), for skill checks |
 
 `player` holds `name`, and `x`, `y` and `level` where the player stands when the handler starts.
 

@@ -27,6 +27,11 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	# Each part: [shape, size, position, turn in degrees, colour].
 	var models := {
+		"violation_notice": [["box", Vector3(0.24, 0.012, 0.32), Vector3(0.0, 0.012, 0.0), Vector3(0, 14, 0), PAPER.lightened(0.3)],
+			["box", Vector3(0.16, 0.014, 0.05), Vector3(0.01, 0.014, -0.09), Vector3(0, 14, 0), RED]],
+		"crossing_deed": [["box", Vector3(0.28, 0.012, 0.34), Vector3(0.0, 0.012, 0.0), Vector3(0, -10, 0), PAPER],
+			["cylinder", Vector3(0.08, 0.016, 0.08), Vector3(0.06, 0.018, 0.09), Vector3.ZERO, RUST],
+			["box", Vector3(0.2, 0.014, 0.012), Vector3(-0.01, 0.014, -0.08), Vector3(0, -10, 0), DARK]],
 		"scrap_steel": [["box", Vector3(0.42, 0.05, 0.26), Vector3(0.0, 0.05, 0.0), Vector3(0, 15, 6), STEEL],
 			["box", Vector3(0.30, 0.05, 0.12), Vector3(0.05, 0.11, 0.03), Vector3(0, -35, -10), RUST],
 			["cylinder", Vector3(0.07, 0.34, 0.07), Vector3(-0.06, 0.10, -0.07), Vector3(0, 40, 90), STEEL]],

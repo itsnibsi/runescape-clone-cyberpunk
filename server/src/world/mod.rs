@@ -38,6 +38,8 @@ pub mod npc;
 #[cfg(test)]
 mod npc_tests;
 pub mod player;
+#[cfg(test)]
+mod quest_tests;
 pub mod scene;
 mod shop;
 #[cfg(test)]

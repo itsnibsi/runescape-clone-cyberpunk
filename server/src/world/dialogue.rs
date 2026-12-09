@@ -286,6 +286,7 @@ impl World {
                     failure = Some("relocate only works in an NPC timer".into());
                     break;
                 }
+                Request::Level(skill) => Answer::Number(i32::from(self.level(id, skill))),
                 Request::MoveTo { x, y, level } => {
                     Answer::Yes(self.move_player(id, TileCoord::new(x, y, level), out))
                 }

@@ -144,7 +144,7 @@ fn the_committed_content_passes() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let (code, out, err) = run(&dir, &[]);
     assert_eq!(code, 0, "{err}");
-    assert!(out.contains("27 item"), "{out}");
+    assert!(out.contains("29 item"), "{out}");
 }
 
 #[test]

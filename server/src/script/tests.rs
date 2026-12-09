@@ -479,3 +479,12 @@ fn move_to_wants_three_whole_numbers() {
         })
     );
 }
+
+#[test]
+fn level_of_asks_for_a_real_skill() {
+    assert_eq!(
+        first("level_of(\"salvaging\")"),
+        Step::Ask(Request::Level(shared::skills::Skill::Salvaging))
+    );
+    assert!(failure("level_of(\"juggling\")").contains("no skill juggling"));
+}

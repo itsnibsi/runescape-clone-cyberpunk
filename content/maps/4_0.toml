@@ -1581,3 +1581,27 @@ key = "object.pine_small"
 x = 318
 y = 63
 rot = 2
+
+[[npc]]
+key = "npc.slag_rat"
+x = 271
+y = 47
+wander = 4
+
+[[npc]]
+key = "npc.slag_rat"
+x = 295
+y = 47
+wander = 4
+
+[[npc]]
+key = "npc.slag_rat"
+x = 283
+y = 52
+wander = 4
+
+[[npc]]
+key = "npc.slag_rat"
+x = 302
+y = 52
+wander = 4

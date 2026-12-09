@@ -5,3 +5,8 @@ type = "int"
 # What you told Mara the number was: 41 or 42.
 [var.mara_told]
 type = "int"
+
+# The level crossing: 0 not met, 1 fined and undecided, 2 appealing, 3 learned where the deed went,
+# 4 deed handed to the association, 5 deed kept for the junction, 6 fine paid.
+[var.crossing]
+type = "int"

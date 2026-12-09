@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wq15s"]
+albedo_color = Color(0.734, 0.762, 0.622, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_283da"]
+material = SubResource("StandardMaterial3D_wq15s")
+size = Vector3(0.24, 0.012, 0.32)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3vhe3"]
+albedo_color = Color(0.6, 0.17, 0.12, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_s50vf"]
+material = SubResource("StandardMaterial3D_3vhe3")
+size = Vector3(0.16, 0.014, 0.05)
+
+[node name="ViolationNotice" type="Node3D" unique_id=750039206]
+
+[node name="@MeshInstance3D@2" type="MeshInstance3D" parent="." unique_id=784469531]
+transform = Transform3D(0.9702957, 0, 0.2419219, 0, 1, 0, -0.2419219, 0, 0.9702957, 0, 0.012, 0)
+mesh = SubResource("BoxMesh_283da")
+
+[node name="@MeshInstance3D@3" type="MeshInstance3D" parent="." unique_id=1427596555]
+transform = Transform3D(0.9702957, 0, 0.2419219, 0, 1, 0, -0.2419219, 0, 0.9702957, 0.01, 0.014, -0.09)
+mesh = SubResource("BoxMesh_s50vf")

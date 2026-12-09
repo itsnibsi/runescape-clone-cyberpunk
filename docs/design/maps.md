@@ -18,9 +18,14 @@ East of those, six squares run along the line (x 192..575, y 0..63): `rust_belt/
 estate: a commissary, a teller and the residents' association) and `end_of_road` (a washed-out channel closes it). The
 canal ends at the highway; the dirt road and the rail run through.
 
+Off the ground level: `rust_belt/rail_yard.tscn` (level -1, a manhole in the wasteland leads down; slag rats, and the
+Shunter in the far chamber) and the clubhouse in Pleasant Acres, whose archive is on level 1. The level crossing quest
+(`content/scripts/server/cul_de_sacs/crossing.luau`) runs through both.
+
 ## Making land from code
 `client/addons/map_export/scatter.gd` builds an area from code: rectangles of ground, placed objects and NPCs, and
-seeded scatter of a preset (wasteland, scrapyard, meadow, treeline, lawn) that leaves reserved tiles alone. The result
+seeded scatter of a preset (wasteland, scrapyard, meadow, treeline, lawn) that leaves reserved tiles alone. `on_level`
+switches the level it draws on, `walls` rings a building and `wall_in` lines every edge of a floor. The result
 is ordinary map nodes. `client/tools/make_east_areas.gd` made the eastern squares with it; it will not overwrite an
 existing scene without `--force`, because after generating, the scene is the source of truth. There is no brush button
 in the palette dock yet.

@@ -1,14 +1,15 @@
 -- The server script API. Written by `content-check --write`; do not edit.
 
-type ItemKey = "item.bin_lid" | "item.burnt_fish" | "item.canvas_pack" | "item.cooked_canal_fish" | "item.cooked_eel" | "item.cooked_mudcarp" | "item.copper_wire" | "item.eel_trap" | "item.empty_tin" | "item.gnawed_bone" | "item.hand_line" | "item.hard_hat" | "item.pipe_wrench" | "item.plank" | "item.pry_bar" | "item.rag" | "item.ration_bar" | "item.raw_canal_fish" | "item.raw_eel" | "item.raw_mudcarp" | "item.scrap_steel" | "item.scrip" | "item.shiv" | "item.spent_cell" | "item.spring_steel" | "item.welding_mask" | "item.work_gloves"
-type NpcKey = "npc.acres_chair" | "npc.acres_grocer" | "npc.acres_guard" | "npc.acres_resident" | "npc.acres_teller" | "npc.bank_clerk_odile" | "npc.canal_fisher" | "npc.clinic_medic" | "npc.deep_water" | "npc.dockhand_mara" | "npc.eel_run" | "npc.feral_dog" | "npc.fishing_spot" | "npc.hauler" | "npc.shopkeeper_bel" | "npc.signal_watcher" | "npc.stationmaster_ostrik"
-type ObjectKey = "object.cable_spool" | "object.coke_slag" | "object.cookfire" | "object.derailed_wagon" | "object.ladder_down" | "object.ladder_up" | "object.manhole" | "object.slag_heap" | "object.stairs_down" | "object.stairs_up" | "object.strongbox" | "object.teller_window" | "object.workbench"
+type ItemKey = "item.bin_lid" | "item.burnt_fish" | "item.canvas_pack" | "item.cooked_canal_fish" | "item.cooked_eel" | "item.cooked_mudcarp" | "item.copper_wire" | "item.crossing_deed" | "item.eel_trap" | "item.empty_tin" | "item.gnawed_bone" | "item.hand_line" | "item.hard_hat" | "item.pipe_wrench" | "item.plank" | "item.pry_bar" | "item.rag" | "item.ration_bar" | "item.raw_canal_fish" | "item.raw_eel" | "item.raw_mudcarp" | "item.scrap_steel" | "item.scrip" | "item.shiv" | "item.spent_cell" | "item.spring_steel" | "item.violation_notice" | "item.welding_mask" | "item.work_gloves"
+type NpcKey = "npc.acres_chair" | "npc.acres_grocer" | "npc.acres_guard" | "npc.acres_resident" | "npc.acres_teller" | "npc.bank_clerk_odile" | "npc.canal_fisher" | "npc.clinic_medic" | "npc.deep_water" | "npc.dockhand_mara" | "npc.eel_run" | "npc.feral_dog" | "npc.fishing_spot" | "npc.hauler" | "npc.scavenger" | "npc.shopkeeper_bel" | "npc.signal_watcher" | "npc.slag_rat" | "npc.stationmaster_ostrik" | "npc.yard_shunter"
+type ObjectKey = "object.cable_spool" | "object.coke_slag" | "object.cookfire" | "object.derailed_wagon" | "object.filing_cabinet" | "object.ladder_down" | "object.ladder_up" | "object.manhole" | "object.slag_heap" | "object.stairs_down" | "object.stairs_up" | "object.strongbox" | "object.teller_window" | "object.workbench"
 type Player = { name: string, x: number, y: number, level: number }
 type Placed = { x: number, y: number, level: number, rot: number, width: number, length: number }
 
 declare function on_npc(npc: NpcKey, option: string, run: (player: Player) -> ()): ()
 declare function on_object(object: ObjectKey, option: string, run: (player: Player, object: Placed) -> ()): ()
 declare function move_to(x: number, y: number, level: number): boolean
+declare function level_of(skill: "salvaging" | "fabrication" | "fishing" | "cooking" | "attack" | "strength" | "defence" | "constitution"): number
 declare function on_npc_timer(npc: NpcKey, name: string, beats: { number }, run: () -> ()): ()
 declare function relocate(): boolean
 declare function say(text: string): ()
@@ -16,5 +17,5 @@ declare function options(first: string, ...: string): number
 declare function message(text: string): ()
 declare function has(item: ItemKey, count: number?): boolean
 declare function exchange(trade: { take: { [ItemKey]: number }?, give: { [ItemKey]: number }? }): boolean
-declare var: ((key: "var.mara_errand" | "var.mara_told") -> number)
-declare set_var: ((key: "var.mara_errand" | "var.mara_told", value: number) -> ())
+declare var: ((key: "var.crossing" | "var.mara_errand" | "var.mara_told") -> number)
+declare set_var: ((key: "var.crossing" | "var.mara_errand" | "var.mara_told", value: number) -> ())

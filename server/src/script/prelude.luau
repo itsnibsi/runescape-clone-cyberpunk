@@ -29,6 +29,10 @@ function set_var(key, value)
     yield("set_var", key, value)
 end
 
+function level_of(skill)
+    return yield("level_of", skill)
+end
+
 function relocate()
     return yield("relocate")
 end

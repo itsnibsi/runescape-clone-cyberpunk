@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rkv82"]
+albedo_color = Color(0.62, 0.66, 0.46, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_qyec6"]
+material = SubResource("StandardMaterial3D_rkv82")
+size = Vector3(0.28, 0.012, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flyqb"]
+albedo_color = Color(0.52, 0.28, 0.15, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ae8yv"]
+material = SubResource("StandardMaterial3D_flyqb")
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.016
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uowiq"]
+albedo_color = Color(0.14, 0.14, 0.13, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_8g24r"]
+material = SubResource("StandardMaterial3D_uowiq")
+size = Vector3(0.2, 0.014, 0.012)
+
+[node name="CrossingDeed" type="Node3D" unique_id=1605960788]
+
+[node name="@MeshInstance3D@4" type="MeshInstance3D" parent="." unique_id=16970337]
+transform = Transform3D(0.9848077, 0, -0.17364818, 0, 1, 0, 0.17364818, 0, 0.9848077, 0, 0.012, 0)
+mesh = SubResource("BoxMesh_qyec6")
+
+[node name="@MeshInstance3D@5" type="MeshInstance3D" parent="." unique_id=753995620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.018, 0.09)
+mesh = SubResource("CylinderMesh_ae8yv")
+
+[node name="@MeshInstance3D@6" type="MeshInstance3D" parent="." unique_id=1921404568]
+transform = Transform3D(0.9848077, 0, -0.17364818, 0, 1, 0, 0.17364818, 0, 0.9848077, -0.01, 0.014, -0.08)
+mesh = SubResource("BoxMesh_8g24r")

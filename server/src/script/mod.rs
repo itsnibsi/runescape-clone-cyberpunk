@@ -15,6 +15,7 @@ pub use typings::{TYPINGS_FILE, definitions};
 use mlua::thread::ThreadStatus;
 use mlua::{Function, Lua, MultiValue, Thread, Value, VmState};
 use shared::content::{Content, VarValue};
+use shared::skills::Skill;
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -95,6 +96,8 @@ pub enum Request {
         value: i32,
         default: i32,
     },
+    /// The player's level in a skill, answered with a number.
+    Level(Skill),
     /// Move the NPC whose timer this is to another of its places.
     Relocate,
     /// Stand the player on this tile at once, if it can be stood on; answered yes or no.

@@ -21,7 +21,10 @@ const PRESETS := {
 var root: Node3D
 var rng := RandomNumberGenerator.new()
 var _library: RefCounted
-var _taken := {}  # Vector2i tile -> true, for solid or placed things
+var _taken := {}  # Vector3i (x, y, level) -> true, for solid or placed things
+var _floor := {}  # Vector3i (x, y, level) -> true, where ground was laid
+var _level := 0
+var _levels := {}  # level -> its map_level node
 var _folders := {}  # name -> Node3D
 
 func _init(area: String, seed_value: int, plane := 0) -> void:
@@ -31,15 +34,30 @@ func _init(area: String, seed_value: int, plane := 0) -> void:
 	root.name = area.to_pascal_case()
 	root.area = area
 	root.plane = plane
+	_level = plane
+
+## Everything from now on goes on level `plane` of this area: an upper floor under a `map_level` node.
+func on_level(plane: int) -> void:
+	_level = plane
+	if plane != root.plane and not _levels.has(plane):
+		var node: Node3D = (load(Nodes % "map_level") as Script).new()
+		node.name = "Level%d" % plane
+		node.plane = plane
+		node.position.y = plane * 3.0
+		root.add_child(node)
+		node.owner = root
+		_levels[plane] = node
 
 func _folder(name: String) -> Node3D:
-	if not _folders.has(name):
+	var key := "%d/%s" % [_level, name]
+	if not _folders.has(key):
 		var folder := Node3D.new()
 		folder.name = name
-		root.add_child(folder)
+		var parent: Node3D = root if _level == root.plane else _levels[_level]
+		parent.add_child(folder, true)
 		folder.owner = root
-		_folders[name] = folder
-	return _folders[name]
+		_folders[key] = folder
+	return _folders[key]
 
 func _node(script: String, folder: String, name: String) -> Node3D:
 	var node: Node3D = (load(Nodes % script) as Script).new()
@@ -54,12 +72,43 @@ func ground(surface: String, x: int, y: int, width: int, length: int) -> void:
 	node.position = Vector3(x, 0, -y)
 	node.surface = surface
 	node.size = Vector2i(width, length)
+	for tx in range(x, x + width):
+		for ty in range(y, y + length):
+			if surface != "water":
+				_floor[Vector3i(tx, ty, _level)] = true
+
+## A building's walls round a rectangle: `key` pieces, every third one a `window` if given, leaving out `doors`
+## (Vector3i (x, y, side) as in `wall_in`).
+func walls(key: String, x: int, y: int, width: int, length: int, doors: Array = [], window := "") -> void:
+	var edges := []
+	for tx in range(x, x + width):
+		edges.append(Vector3i(tx, y + length - 1, 0))
+		edges.append(Vector3i(tx, y, 2))
+	for ty in range(y, y + length):
+		edges.append(Vector3i(x, ty, 1))
+		edges.append(Vector3i(x + width - 1, ty, 3))
+	for i in edges.size():
+		var edge: Vector3i = edges[i]
+		if not doors.has(edge):
+			_place(window if not window.is_empty() and i % 5 == 2 else key, edge.x, edge.y, edge.z)
+
+## A wall of `key` (a wall-shaped piece) round the edge of everything laid on this level, except where `gaps` (tiles
+## given as Vector3i (x, y, side), side 0 north, 1 west, 2 south, 3 east) leaves a doorway.
+func wall_in(key: String, gaps: Array = []) -> void:
+	var sides := [Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0)]
+	var tiles: Array = _floor.keys().filter(func(t: Vector3i) -> bool: return t.z == _level)
+	tiles.sort()
+	for tile: Vector3i in tiles:
+		for side in 4:
+			var next := tile + Vector3i(sides[side].x, sides[side].y, 0)
+			if not _floor.has(next) and not gaps.has(Vector3i(tile.x, tile.y, side)):
+				_place(key, tile.x, tile.y, side)
 
 ## Keep these tiles clear of scatter.
 func reserve(x: int, y: int, width: int, length: int) -> void:
 	for tx in range(x, x + width):
 		for ty in range(y, y + length):
-			_taken[Vector2i(tx, ty)] = true
+			_taken[Vector3i(tx, ty, _level)] = true
 
 func _tiles_of(key: String, x: int, y: int, rot: int) -> Array:
 	var def: Dictionary = _library.object(key)
@@ -76,17 +125,21 @@ func _tiles_of(key: String, x: int, y: int, rot: int) -> Array:
 
 ## Put an object down whether or not something is there (rails on gravel, a hedge beside a path).
 func object(key: String, x: int, y: int, rot := 0) -> void:
+	_place(key, x, y, rot)
+	for tile: Vector2i in _tiles_of(key, x, y, rot):
+		_taken[Vector3i(tile.x, tile.y, _level)] = true
+
+## A node and nothing else: walls do not claim their tile.
+func _place(key: String, x: int, y: int, rot: int) -> void:
 	var node := _node("map_object", "Objects", key.get_slice(".", 1).to_pascal_case())
 	node.key = key
 	node.position = Vector3(x + 0.5, 0, -(y + 0.5))
 	node.rotation.y = rot * PI / 2.0
-	for tile: Vector2i in _tiles_of(key, x, y, rot):
-		_taken[tile] = true
 
 ## `object`, only if every tile it covers is free. Returns whether it was placed.
 func try_object(key: String, x: int, y: int, rot := 0) -> bool:
 	for tile: Vector2i in _tiles_of(key, x, y, rot):
-		if _taken.has(tile):
+		if _taken.has(Vector3i(tile.x, tile.y, _level)):
 			return false
 	object(key, x, y, rot)
 	return true
@@ -96,7 +149,7 @@ func npc(key: String, x: int, y: int, wander := 0) -> void:
 	node.key = key
 	node.wander = wander
 	node.position = Vector3(x + 0.5, 0, -(y + 0.5))
-	_taken[Vector2i(x, y)] = true
+	_taken[Vector3i(x, y, _level)] = true
 
 ## Scatter a preset over a rectangle, leaving reserved and occupied tiles alone. `thin` scales the density.
 func scatter(preset: String, x: int, y: int, width: int, length: int, thin := 1.0) -> void:

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://models/shunter.gd" id="1_unit"]
+
+[node name="Shunter" type="Node3D"]
+script = ExtResource("1_unit")
+metadata/height = 1.35

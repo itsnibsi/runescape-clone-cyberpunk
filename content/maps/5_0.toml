@@ -2151,3 +2151,15 @@ key = "object.pine_small"
 x = 382
 y = 63
 rot = 0
+
+[[npc]]
+key = "npc.scavenger"
+x = 353
+y = 12
+wander = 4
+
+[[npc]]
+key = "npc.scavenger"
+x = 352
+y = 54
+wander = 4

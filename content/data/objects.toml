@@ -392,3 +392,41 @@ model = "world/street_lamp.tscn"
 category = "lights"
 name = "Street lamp"
 examine = "Funded by a special levy. The levy outlived the council."
+
+# Interiors and tunnels.
+
+[object.rock_wall]
+model = "world/rock_wall.tscn"
+category = "walls"
+name = "Cutting wall"
+examine = "Poured, then patched, then given up on."
+shape = "wall"
+blocks_projectiles = true
+
+[object.house_wall]
+model = "world/house_wall.tscn"
+category = "walls"
+name = "Wall"
+examine = "Painted to code."
+shape = "wall"
+blocks_projectiles = true
+
+[object.house_window]
+model = "world/house_window.tscn"
+category = "walls"
+name = "Window"
+examine = "Clean on both sides. Someone has been busy."
+shape = "wall"
+
+[object.filing_cabinet]
+model = "world/filing_cabinet.tscn"
+category = "clutter"
+name = "Filing cabinet"
+examine = "Forty years of violation notices, filed by lawn."
+options = ["Search"]
+
+[object.desk]
+model = "world/desk.tscn"
+category = "clutter"
+name = "Desk"
+examine = "A half-written complaint about the weather."

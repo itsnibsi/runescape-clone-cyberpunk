@@ -3,6 +3,7 @@
 use super::{Keys, MAX_OPTIONS, MAX_TEXT, Request, Var};
 use mlua::{MultiValue, Table, Value};
 use shared::inventory::MAX_STACK;
+use shared::skills::Skill;
 
 fn text(value: Option<Value>) -> Result<String, String> {
     match value {
@@ -137,6 +138,11 @@ impl Keys {
                 }
             }
             "relocate" => Request::Relocate,
+            "level_of" => {
+                let name = text(values.next())?;
+                let skill = Skill::from_name(&name);
+                Request::Level(skill.ok_or_else(|| format!("there is no skill {name}"))?)
+            }
             "move_to" => {
                 let bad = || "move_to takes whole numbers x, y and level".to_string();
                 let mut number = || values.next().as_ref().and_then(whole).ok_or_else(bad);
