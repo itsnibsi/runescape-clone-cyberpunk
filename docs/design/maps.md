@@ -50,6 +50,14 @@ Stylised rather than realistic: modest shapes, small flattened textures (`client
 adding third-party art). After sundown: dim blue dusk, with the sodium yard lamps as the main light. Fires and burn barrels smoke and waver
 (`client/scripts/flicker.gd`); a few lamps waver now and then.
 
+## Shores
+Water is one transparent mesh per square (`MapView._water`, `water.gdshader`) over the water tiles and the land tiles
+touching them, plus a shore mask: one texel a tile, 3 tiles past the square on every side, read from the neighbouring
+squares so a join has no seam (where there is no map, the edge of the square is not a shore). The shader measures the
+distance to the nearest tile of the other kind, roughens it with noise and a slow lap, and draws shallows, a thin broken
+foam line and a damp film that thins out over about half a tile of bank. Nothing about it reaches the server; the tile
+grid still decides where you can walk.
+
 ## Rules
 - Quarter turns only, counter-clockwise, about the anchor. A wall goes north, west, south, east.
 - A tile with no ground is outside the map. Water blocks walking.

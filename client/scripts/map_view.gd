@@ -7,6 +7,8 @@ const Models := preload("res://scripts/models.gd")
 const SQUARE := 64
 const GROUND_SHADER := preload("res://scripts/ground.gdshader")
 const WATER_SHADER := preload("res://scripts/water.gdshader")
+## Tiles of the shore mask beyond a square on each side; the water shader looks two tiles out.
+const SHORE_MARGIN := 3
 
 ## A loaded `ContentLibrary`.
 var library: RefCounted
@@ -77,12 +79,8 @@ func _build(square: Vector2i, data: Dictionary) -> Node3D:
 	if land != null:
 		land.material_override = _land_material(square, data.rows)
 		root.add_child(land)
-	var water := _tiles(square, data.rows, Surfaces.ALL.water.letter, 0.004)
+	var water := _water(square, data.rows)
 	if water != null:
-		var ripples := ShaderMaterial.new()
-		ripples.shader = WATER_SHADER
-		ripples.set_shader_parameter("noise", _noise())
-		water.material_override = ripples
 		root.add_child(water)
 	for placed: Dictionary in data.objects:
 		var def: Dictionary = library.object(placed.key)
@@ -99,29 +97,86 @@ func _build(square: Vector2i, data: Dictionary) -> Node3D:
 
 ## One flat mesh over every tile whose letter is in `letters`, or null if there are none.
 func _tiles(square: Vector2i, rows: PackedStringArray, letters: String, height: float) -> MeshInstance3D:
+	var tiles := []
+	for row in rows.size():
+		for column in rows[row].length():
+			if letters.contains(rows[row][column]):
+				tiles.append(Vector2i(column, row))
+	return _mesh(square, tiles, height)
+
+## One flat mesh over these tiles of a square, given as (column, row) with rows running north to south, or null for none.
+func _mesh(square: Vector2i, tiles: Array, height: float) -> MeshInstance3D:
+	if tiles.is_empty():
+		return null
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var tiles := 0
-	for row in rows.size():
-		var y := square.y * SQUARE + SQUARE - 1 - row  # rows run north to south
-		for column in rows[row].length():
-			if not letters.contains(rows[row][column]):
-				continue
-			tiles += 1
-			var x := square.x * SQUARE + column
-			var north_west := Vector3(x, height, -(y + 1))
-			var south_east := Vector3(x + 1, height, -y)
-			var north_east := Vector3(south_east.x, height, north_west.z)
-			var south_west := Vector3(north_west.x, height, south_east.z)
-			for corner: Vector3 in [north_west, north_east, south_east, north_west, south_east, south_west]:
-				tool.set_normal(Vector3.UP)
-				tool.set_tangent(Plane(1, 0, 0, 1))
-				tool.add_vertex(corner)
-	if tiles == 0:
-		return null
+	for tile: Vector2i in tiles:
+		var x := square.x * SQUARE + tile.x
+		var y := square.y * SQUARE + SQUARE - 1 - tile.y
+		var north_west := Vector3(x, height, -(y + 1))
+		var south_east := Vector3(x + 1, height, -y)
+		var north_east := Vector3(south_east.x, height, north_west.z)
+		var south_west := Vector3(north_west.x, height, south_east.z)
+		for corner: Vector3 in [north_west, north_east, south_east, north_west, south_east, south_west]:
+			tool.set_normal(Vector3.UP)
+			tool.set_tangent(Plane(1, 0, 0, 1))
+			tool.add_vertex(corner)
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = tool.commit()
 	return mesh
+
+## The water of a square, with the land tiles touching it (where the shore is drawn), and what the water shader needs to
+## measure its distance from the shore: one texel a tile, `SHORE_MARGIN` tiles beyond the square on every side, read from
+## the neighbouring squares so a join has no seam. Null when the square has no water.
+func _water(square: Vector2i, rows: PackedStringArray) -> MeshInstance3D:
+	var known := {square: rows}
+	var size := SQUARE + 2 * SHORE_MARGIN
+	var wet := PackedByteArray()
+	wet.resize(size * size)
+	var any := false
+	for ry in size:
+		for cx in size:
+			var x := square.x * SQUARE + cx - SHORE_MARGIN
+			var y := square.y * SQUARE + SQUARE - 1 - (ry - SHORE_MARGIN)
+			if _is_water(known, square, x, y):
+				wet[ry * size + cx] = 255
+				if cx >= SHORE_MARGIN and cx < size - SHORE_MARGIN and ry >= SHORE_MARGIN and ry < size - SHORE_MARGIN:
+					any = true
+	if not any:
+		return null
+	var tiles := []
+	for row in SQUARE:
+		for column in SQUARE:
+			var near := false
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					near = near or wet[(row + SHORE_MARGIN + dy) * size + column + SHORE_MARGIN + dx] != 0
+			if near:
+				tiles.append(Vector2i(column, row))
+	var water := _mesh(square, tiles, 0.004)
+	var material := ShaderMaterial.new()
+	material.shader = WATER_SHADER
+	material.set_shader_parameter("noise", _noise())
+	material.set_shader_parameter("shore", ImageTexture.create_from_image(Image.create_from_data(size, size, false, Image.FORMAT_R8, wet)))
+	# World x and z of the mask's north-west corner.
+	material.set_shader_parameter("shore_origin", Vector2(square.x * SQUARE - SHORE_MARGIN, -(square.y + 1) * SQUARE - SHORE_MARGIN))
+	water.material_override = material
+	return water
+
+## Whether tile (x, y) is water. Where there is no map, or the square is not built that far, the nearest tile of this
+## square decides, so the edge of the map is not a shore.
+func _is_water(known: Dictionary, square: Vector2i, x: int, y: int) -> bool:
+	var at := Vector2i(floori(x / float(SQUARE)), floori(y / float(SQUARE)))
+	if not known.has(at):
+		var data: Dictionary = library.square(at)
+		known[at] = data.rows if not data.is_empty() else null
+	if known[at] == null:
+		return _is_water(known, square, clampi(x, square.x * SQUARE, square.x * SQUARE + SQUARE - 1),
+			clampi(y, square.y * SQUARE, square.y * SQUARE + SQUARE - 1))
+	var rows: PackedStringArray = known[at]
+	var row := SQUARE - 1 - posmod(y, SQUARE)
+	var column := posmod(x, SQUARE)
+	return row < rows.size() and column < rows[row].length() and rows[row][column] == Surfaces.ALL.water.letter
 
 ## The blending material for a square's land. Without the textures it falls back to flat dirt.
 func _land_material(square: Vector2i, rows: PackedStringArray) -> Material:

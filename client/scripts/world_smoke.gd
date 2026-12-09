@@ -1060,7 +1060,13 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 		if not world.using.is_empty():
 			return "a click at %s kept the selection" % where
 	_press(world, bag.slot_rect(slots[0]).get_center(), MOUSE_BUTTON_LEFT)
-	world.click_at(world.rig.camera.unproject_position(world.views[own].position + Vector3(-3.0, 0.0, 0.0)))
+	# Bare ground: someone wandering past may stand on the first choice.
+	var empty_ground := Vector2.ZERO
+	for offset: Vector3 in [Vector3(-3.0, 0.0, 0.0), Vector3(3.0, 0.0, 0.0), Vector3(0.0, 0.0, 3.0), Vector3(0.0, 0.0, -3.0)]:
+		empty_ground = world.rig.camera.unproject_position(world.views[own].position + offset)
+		if world._entries_at(empty_ground)[0].kind == "walk":
+			break
+	world.click_at(empty_ground)
 	if not world.using.is_empty() or not world.has_destination:
 		return "a click on the ground: using %s, walking %s" % [world.using, world.has_destination]
 	_press(world, bag.slot_rect(slots[0]).get_center(), MOUSE_BUTTON_LEFT)

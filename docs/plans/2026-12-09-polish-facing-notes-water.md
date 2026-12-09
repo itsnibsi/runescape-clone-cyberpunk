@@ -1,6 +1,6 @@
 # Facing, notices, shores
 
-Status: **approved 2026-12-09** (popups above the action area; examine text included). Three items from the 2026-12-09 playtest, each small, each shippable alone. Built before combat part 1
+Status: **built 2026-12-09** (facing and notices committed; shores awaiting your look in play). Popups above the action area, examine text included. Three items from the 2026-12-09 playtest, each small, each shippable alone. Built before combat part 1
 (`2026-12-09-combat-fight.md`), because combat's facing and messages lean on the first two.
 
 ## 1. Always face what you are interacting with (bug)
@@ -30,11 +30,9 @@ so it can be read back. Speech from NPCs and other players stays chat-only.
 
 ## 3. Shores and foam on water (polish)
 Water is a separate flat mesh with hard tile edges (`map_view.gd`, `water.gdshader`), while land blends softly.
-- **A shore mask per square**, built like the land weight map: water tiles 1, others 0, then blurred over about 1.5 tiles
-  on the CPU, reading the neighbouring squares' edge rows so a join has no seam. It is a texture, not geometry.
-- **Water shader:** shallower, lighter and greener near the shore; a thin foam line that drifts in and out slowly with
-  the noise already there; no foam in the deep middle of a wide canal.
-- **Land shader:** a darker, damp band on the bank side of the mask, so the join reads as wet mud instead of a cut.
+- **Built (changed from the draft):** a tile mask per square (3 tiles of margin, read from neighbouring squares), no CPU
+  blur; the water shader measures its distance to the shore exactly from the mask. The water mesh also covers the land
+  tiles touching water, so the shader draws the damp bank itself and the land shader is untouched. Details in `maps.md`.
 - Stays subtle (pillar 2). Reeds, ripples around objects and splashes are not in this step.
 - Check: `content-check` unchanged; a screenshot of the canal in daylight to look at; the F1 render figures stay level.
 
