@@ -54,11 +54,11 @@ pub fn definitions(content: &Content) -> String {
     format!(
         r#"-- The server script API. Written by `content-check --write`; do not edit.
 
-type ItemKey = {items}
-type NpcKey = {npcs}
-type ObjectKey = {objects}
-type Player = {{ name: string, x: number, y: number, level: number }}
-type Placed = {{ x: number, y: number, level: number, rot: number, width: number, length: number }}
+export type ItemKey = {items}
+export type NpcKey = {npcs}
+export type ObjectKey = {objects}
+export type Player = {{ name: string, x: number, y: number, level: number }}
+export type Placed = {{ x: number, y: number, level: number, rot: number, width: number, length: number }}
 
 declare function on_npc(npc: NpcKey, option: string, run: (player: Player) -> ()): ()
 declare function on_object(object: ObjectKey, option: string, run: (player: Player, object: Placed) -> ()): ()

@@ -3,8 +3,13 @@
 
 local WAIT = { 100, 300 }
 
-for _, spot in { "npc.fishing_spot", "npc.eel_run", "npc.deep_water" } :: { NpcKey } do
+-- A call each, not a loop: the type checker widens keys read from a table to plain strings.
+local function drifts(spot: NpcKey)
     on_npc_timer(spot, "move", WAIT, function()
         relocate()
     end)
 end
+
+drifts("npc.fishing_spot")
+drifts("npc.eel_run")
+drifts("npc.deep_water")

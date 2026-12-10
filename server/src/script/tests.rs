@@ -303,7 +303,7 @@ fn the_typings_name_every_key() {
     let typings = definitions(&content());
     for line in [
         r#"type ItemKey = "item.plank" | "item.scrip""#,
-        r#"type NpcKey = "npc.mara""#,
+        r#"export type NpcKey = "npc.mara""#,
         r#"declare var: ((key: "var.count") -> number) & ((key: "var.seen") -> boolean)"#,
     ] {
         assert!(typings.contains(line), "{line}\n{typings}");
