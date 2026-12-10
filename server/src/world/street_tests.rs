@@ -5,11 +5,12 @@ use super::*;
 use crate::harness::TestWorld;
 use crate::script::{ScriptHost, read_sources};
 use shared::content::Content;
-use shared::protocol::ClientMessage;
+use shared::protocol::{ClientMessage, ServerMessage};
 use std::path::PathBuf;
 
-/// The vending machine at the junction stands on (38, 36); the player starts south of it.
-fn buy_with(scrip: u32) -> (u32, u32) {
+/// A character at `at` with `scrip` coins uses the object standing on `(x, y)`; returns what they were told, and the
+/// coins and ration bars they then carry.
+fn use_object(at: (i32, i32), key: &str, x: i32, y: i32, scrip: u32) -> (Vec<String>, u32, u32) {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
     let content = Content::load(&root).unwrap();
     let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
@@ -22,25 +23,47 @@ fn buy_with(scrip: u32) -> (u32, u32) {
     let mut w = TestWorld::with_scene(cfg, map.collision, scene);
     w.world.set_scripts(host);
     let id = |key: &str| content.ids.id(key).unwrap();
-    let c = w.join_carrying(TileCoord::new(38, 35, 0), &[(0, id("item.scrip"), scrip)]);
+    let start = TileCoord::new(at.0, at.1, 0);
+    let c = w.join_carrying(start, &[(0, id("item.scrip"), scrip)]);
     w.step(1);
     w.send(
         c,
         ClientMessage::InteractObject {
-            object: id("object.vending_machine"),
-            x: 38,
-            y: 36,
+            object: id(key),
+            x,
+            y,
             option: 0,
             run: false,
         },
     );
-    w.step(12);
+    let told = w.step(12).into_iter().filter(|o| o.conn == c);
+    let told = told
+        .filter_map(|o| match o.msg {
+            ServerMessage::GameMessage { text, .. } => Some(text),
+            _ => None,
+        })
+        .collect();
     let items = w.world.inventory(w.world.player_for(c).unwrap());
     let count = |key: &str| -> u32 {
         let id = id(key);
         items.iter().filter(|s| s.item == id).map(|s| s.count).sum()
     };
-    (count("item.scrip"), count("item.ration_bar"))
+    (told, count("item.scrip"), count("item.ration_bar"))
+}
+
+/// The vending machine at the junction stands on (38, 36); the player starts south of it.
+fn buy_with(scrip: u32) -> (u32, u32) {
+    let (_, scrip, bars) = use_object((38, 35), "object.vending_machine", 38, 36, scrip);
+    (scrip, bars)
+}
+
+#[test]
+fn the_junction_terminal_says_where_things_are() {
+    let (told, ..) = use_object((27, 35), "object.terminal", 27, 36, 0);
+    assert!(
+        told.iter().any(|t| t.starts_with("JUNCTION NOTICES")),
+        "{told:?}"
+    );
 }
 
 #[test]

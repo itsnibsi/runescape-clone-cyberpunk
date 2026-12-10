@@ -16,7 +16,7 @@ Committed:
 - **Your first ten notes**: upstairs view fixed (a backdrop plane was hiding the floor below), popups stay on their
   target and stack, bigger names, no "You", lockboxes and the second bank removed, `::home`.
 
-Done but not yet committed when this was written: the redrawn landscape (one piece, x -64..575 by y -64..127,
+Being worked on as you left, and since committed: the redrawn landscape (one piece, x -64..575 by y -64..127,
 organic ground, lines that cross it, a power line to steer by) and clearer lighting (haze by distance instead of
 fog over your feet).
 
