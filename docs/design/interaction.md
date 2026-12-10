@@ -19,7 +19,8 @@ Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `
 - **Left click** does the first menu entry if it is an option, else walks. The tooltip and highlight show
   which. Only something with an option lights up; scenery you can merely examine does not. Hovering never marks the
   ground.
-- **Click marks** (`ground_marker.gd`): corner brackets on a walk destination until arrival; on a chosen target,
+- **Click marks** (`ground_marker.gd`): corner brackets on a walk destination until arrival, none on a tile the walk
+  cannot reach (the client asks the shared path finder; the character still walks as near as it can); on a chosen target,
   brackets round a person (following them) or an object until it answers (at least 0.6 s). Brackets slide out from the middle
   over 0.18 s on each new click. There is no flag in the world; the minimap still shows one.
 - **Examine** is local: fixed text from the content the client already has.

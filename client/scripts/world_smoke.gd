@@ -88,6 +88,21 @@ func run(_args: PackedStringArray) -> void:
 		world.rig.snap_to(world.views[own].position)
 		await get_tree().process_frame
 
+	# A tile with no way to it (off every map) is walked towards but never marked.
+	var start: Vector2i = _tile(conn.entity_position(own))
+	if not world._walk(Vector2i(start.x, -1000)):
+		return _fail("the walk off the map was not sent")
+	await get_tree().process_frame
+	if world.has_destination or world.destination_marker.visible:
+		return _fail("an unreachable tile was marked")
+	if not world._walk(start):
+		return _fail("the walk back was not sent")
+	await get_tree().create_timer(0.3).timeout
+	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == start and not world.has_destination):
+		return _fail("never came back to %s (at %s)" % [start, conn.entity_position(own)])
+	world.rig.snap_to(world.views[own].position)
+	await get_tree().process_frame
+
 	# Compared this way so that a script error inside the check (which returns null) cannot pass.
 	var problem: Variant = await _interaction(world, conn)
 	if not (problem is String and problem.is_empty()):

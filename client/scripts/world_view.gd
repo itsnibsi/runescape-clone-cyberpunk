@@ -533,13 +533,15 @@ func _carried(slot: int) -> Dictionary:
 func _can_send() -> bool:
 	return conn != null and conn.is_connected_to_server() and conn.own_id() >= 0
 
-## The mark appears immediately (cosmetic); the entity only moves when the server says so.
+## The mark appears immediately (cosmetic); the entity only moves when the server says so. A tile that cannot be
+## reached gets none: the server still walks as near as it can.
 func _walk(tile: Variant) -> bool:
 	if tile == null or not _can_send():
 		return false
 	conn.walk_to(tile.x, tile.y, run_enabled)
 	destination = tile
-	has_destination = true
+	var own: int = conn.own_id()
+	has_destination = _library == null or _library.can_walk(TileSpace.to_tile(views[own].position), tile, plane) 		if views.has(own) else true
 	destination_marker.restart()
 	_selected = {}
 	_acting = {}
@@ -1084,6 +1086,8 @@ func _build_map() -> void:
 		map.library = library
 		_library = library
 		TileSpace.set_hills(library.hills())
+		if not library.load_collision(path):
+			push_error("maps: %s" % library.last_error())
 	else:
 		push_error("maps: %s" % library.last_error())
 

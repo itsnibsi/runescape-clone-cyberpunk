@@ -2,13 +2,16 @@
 //! the game to build the world and by the map tools in the editor.
 
 use godot::prelude::*;
+use shared::collision::CollisionMap;
 use shared::combat::{AbilityKind, Levels, combat_level, max_hit};
 use shared::constants::{TICK_MS, TICKS_PER_BEAT};
 use shared::content::Facing;
 use shared::content::{ContentError, Defs, IdLock, LOCK_FILE, ObjectShape, load_defs};
+use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::map::HEIGHT_STEP_METRES;
 use shared::map::{MapSquare, load_maps, read_squares};
+use shared::pathfinding::find_path;
 use shared::shop::{CURRENCY_KEY, buy_price, sell_price};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -23,6 +26,8 @@ pub struct ContentLibrary {
     ids: IdLock,
     /// By `(sx, sy, level)`.
     squares: BTreeMap<(i32, i32, i16), MapSquare>,
+    /// What blocks walking, as the server has it. `None` until `load_collision`.
+    collision: Option<CollisionMap>,
     last_error: String,
 }
 
@@ -53,6 +58,7 @@ impl ContentLibrary {
     fn load(&mut self, path: GString) -> bool {
         self.last_error.clear();
         self.squares.clear();
+        self.collision = None;
         let root = path.to_string();
         let root = Path::new(&root);
         self.ids = std::fs::read_to_string(root.join(LOCK_FILE))
@@ -89,6 +95,36 @@ impl ContentLibrary {
                 false
             }
         }
+    }
+
+    /// Build what `can_walk` asks about, from the content under `path` (after `load`). Apart from `load_squares`
+    /// because it checks the maps as the server does, which the editor's tools must not require.
+    #[func]
+    fn load_collision(&mut self, path: GString) -> bool {
+        match load_maps(Path::new(&path.to_string()), &self.defs) {
+            Ok(map) => {
+                self.collision = Some(map.collision);
+                true
+            }
+            Err(e) => {
+                self.collision = None;
+                self.last_error = describe(&e);
+                false
+            }
+        }
+    }
+
+    /// Whether a walk from one tile gets all the way to another, by the server's own path finding. With no
+    /// collision loaded the answer is yes.
+    #[func]
+    fn can_walk(&self, from: Vector2i, to: Vector2i, level: i64) -> bool {
+        let Ok(level) = i16::try_from(level) else {
+            return false;
+        };
+        self.collision.as_ref().is_none_or(|collision| {
+            let from = TileCoord::new(from.x, from.y, level);
+            find_path(collision, from, TileCoord::new(to.x, to.y, level)).reached
+        })
     }
 
     #[func]
