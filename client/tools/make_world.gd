@@ -51,9 +51,13 @@ const TRAIL := [[73, 63], [74, 78], [68, 92], [78, 108], [74, 127]]
 ## The canal runs dead straight past the junction, then turns south and leaves the map.
 const CANAL := [[-64, 8], [361, 8], [368, 5], [373, -3], [373, -28], [367, -45], [370, -64]]
 
+## Footbridges over the canal: the west column of each, three tiles wide. The one at 37 is in the junction scene.
+const BRIDGES := [-32, 128, 226, 300]
+
 const HOUSES := ["object.house_beige", "object.house_green", "object.house_blue"]
 
 var force := false
+var _decks := {}  # bridge west column -> Vector2i(southmost, northmost) water row
 var rng := RandomNumberGenerator.new()
 var _ground := PackedByteArray()
 var _areas := []  # [scatter, paint node, path, x0, x1]
@@ -212,6 +216,8 @@ func _lines() -> void:
 			_taken[Vector2i(x, y)] = true
 	_stroke(CANAL, 4.6, "d", 1.6, 1.0)
 	_stroke(CANAL, 2.4, "w", 0.0, 1.0)
+	for west: int in BRIDGES:
+		_deck(west)
 	# The river that closes the east end: straight through the middle, wandering outside it.
 	for y in range(SOUTH, NORTH):
 		var out := clampf(maxf(-y, y - 63) / 22.0, 0.0, 1.0)
@@ -231,6 +237,28 @@ func _lines() -> void:
 			elif _fine.get_noise_2d(x, y) > -0.1:
 				_lay(x, y, "d")
 			_taken[Vector2i(x, y)] = true
+
+## Pave over the canal at columns `west`..`west + 2` and keep the ends clear; `_bridges` puts the rails on later.
+func _deck(west: int) -> void:
+	var low := 99
+	var high := -99
+	for x in range(west, west + 3):
+		for y in range(0, 18):
+			if _at(x, y) == "w":
+				low = mini(low, y)
+				high = maxi(high, y)
+	_decks[west] = Vector2i(low, high)
+	for x in range(west, west + 3):
+		for y in range(low - 4, high + 5):
+			_lay(x, y, "c" if y >= low - 1 and y <= high + 1 else "d")
+	_reserve(west - 1, low - 4, 5, high - low + 9)
+
+func _bridges() -> void:
+	for west: int in _decks:
+		var water: Vector2i = _decks[west]
+		for y in range(water.x, water.y + 1):
+			_put("object.bridge_rail", west, y, 1)
+			_put("object.bridge_rail", west + 2, y, 3)
 
 # ---- objects ----
 
@@ -272,6 +300,7 @@ func _npc(key: String, x: int, y: int, wander := 0) -> void:
 
 func _places() -> void:
 	_rail_line()
+	_bridges()
 	_west()
 	_camp()
 	_scrapyards()
@@ -437,12 +466,12 @@ func _highway() -> void:
 	for at: Vector2i in [Vector2i(353, 12), Vector2i(352, 54), Vector2i(354, 88), Vector2i(351, -40)]:
 		_npc("npc.scavenger", at.x, at.y, 4)
 
-## A house facing south (its back to the north) or north, on the 4 x 4 tiles whose south-west corner is `(x, y)`.
+## A house facing south (its back to the north) or north, on the 6 x 6 tiles whose south-west corner is `(x, y)`.
 func _house(key: String, x: int, y: int, faces_south: bool) -> void:
 	if faces_south:
 		_put(key, x, y)
 	else:
-		_put(key, x + 3, y + 3, 2)
+		_put(key, x + 5, y + 5, 2)
 
 func _streets() -> void:
 	# The street you walk through.
@@ -451,20 +480,20 @@ func _streets() -> void:
 	_reserve(392, 17, 52, 5)
 	_reserve(415, 12, 5, 22)
 	var n := 0
-	for x: int in [394, 402, 408, 422, 430, 438]:
+	for x: int in [393, 401, 408, 422, 430, 438]:
 		_house(HOUSES[n % 3], x, 22, true)
 		_house(HOUSES[(n + 1) % 3], x, 12, false)
-		_put("object.mailbox", x + 4, 21)
+		_put("object.mailbox", x + 6, 21)
 		n += 1
-	_put("object.street_lamp", 414, 21)
-	_put("object.covered_car", 426, 16)
+	_put("object.street_lamp", 420, 17)
+	_put("object.covered_car", 443, 19, 1)
 	# Further out the estate thins: some houses, more footings.
 	_stroke([[417, 48], [419, 62], [416, 75]], 1.4, "d", 0.6, 1.0)
 	_fill(394, 75, 56, 3, "c")
 	_reserve(394, 74, 56, 5)
 	for at: Array in [[398, 0], [408, 1], [430, 2], [440, 0]]:
 		_house(HOUSES[at[1]], at[0], 79, true)
-		_put("object.mailbox", at[0] + 4, 78)
+		_put("object.mailbox", at[0] + 6, 78)
 	_ruin(421, 79, 6, 5)
 	_ruin(400, 68, 6, 5)
 	_ruin(436, 68, 7, 5)
@@ -495,10 +524,10 @@ func _pleasant_acres() -> void:
 		_put("object.hedge", 505, y, 3)
 	_put("object.estate_gate", 478, 28)
 	var n := 0
-	for x: int in [458, 465, 490, 497]:
+	for x: int in [456, 463, 491, 498]:
 		_house(HOUSES[n % 3], x, 19, true)
-		_house(HOUSES[(n + 2) % 3], x, 8, false)
-		_put("object.mailbox", x + 4, 18)
+		_house(HOUSES[(n + 2) % 3], x, 7, false)
+		_put("object.mailbox", x + 6, 18)
 		n += 1
 	# The commissary faces the street from a small square beside the gate. An awning hangs from a wall, so it is a
 	# lean-to: a back and two ends.

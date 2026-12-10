@@ -59,7 +59,7 @@ func _initialize() -> void:
 		_save(name, MODELS[name])
 	for house: Array in [["house_beige", "plaster", "shingle"], ["house_green", "plaster_green", "tin_red"],
 			["house_blue", "plaster_blue", "shingle"]]:
-		var made := _house(4, 4, house[1], house[2])
+		var made := _house(6, 6, house[1], house[2])
 		_save(house[0], made[0], made[1])
 	quit()
 
@@ -123,13 +123,13 @@ var MODELS := {
 		["cylinder", Vector3(0.14, 0.5, 0.14), Vector3(0.15, 0.34, 0.08), Vector3(30, 0, -25), "wood_dark"],
 		["cylinder", Vector3(0.12, 0.34, 0.12), Vector3(0.95, 0.30, -0.06), Vector3(-35, 0, 20), "wood"]],
 	"pylon": _pylon(),
-	"terminal": [["box", Vector3(0.62, 0.1, 0.5), Vector3(0.0, 0.05, -0.1), Vector3.ZERO, "concrete_dark"],
-		["box", Vector3(0.46, 1.2, 0.3), Vector3(0.0, 0.7, -0.14), Vector3.ZERO, "steel"],
-		["box", Vector3(0.58, 0.52, 0.16), Vector3(0.0, 1.46, -0.08), Vector3(-12, 0, 0), "iron"],
-		["box", Vector3(0.46, 0.36, 0.02), Vector3(0.0, 1.478, 0.007), Vector3(-12, 0, 0), "screen"],
-		["box", Vector3(0.36, 0.05, 0.16), Vector3(0.0, 1.02, 0.07), Vector3(14, 0, 0), "iron"],
-		["box", Vector3(0.05, 0.05, 0.02), Vector3(0.18, 0.9, 0.02), Vector3.ZERO, "led_green"],
-		["box", Vector3(0.68, 0.05, 0.36), Vector3(0.0, 1.8, -0.1), Vector3(-8, 0, 0), "tin"]],
+	"terminal": [["box", Vector3(0.9, 0.12, 0.66), Vector3(0.0, 0.06, -0.1), Vector3.ZERO, "concrete_dark"],
+		["box", Vector3(0.7, 1.4, 0.38), Vector3(0.0, 0.8, -0.14), Vector3.ZERO, "steel"],
+		["box", Vector3(0.94, 0.8, 0.2), Vector3(0.0, 1.88, -0.08), Vector3(-10, 0, 0), "iron"],
+		["box", Vector3(0.78, 0.6, 0.02), Vector3(0.0, 1.899, 0.027), Vector3(-10, 0, 0), "screen"],
+		["box", Vector3(0.54, 0.06, 0.2), Vector3(0.0, 1.26, 0.1), Vector3(14, 0, 0), "iron"],
+		["box", Vector3(0.07, 0.07, 0.02), Vector3(0.27, 1.05, 0.06), Vector3.ZERO, "led_green"],
+		["box", Vector3(1.0, 0.07, 0.56), Vector3(0.0, 2.4, -0.06), Vector3(-7, 0, 0), "tin"]],
 	"vending_machine": [["box", Vector3(0.88, 1.8, 0.6), Vector3(0.0, 0.9, -0.12), Vector3.ZERO, "tin_red"],
 		["box", Vector3(0.52, 1.06, 0.03), Vector3(-0.12, 1.12, 0.19), Vector3.ZERO, "screen_off"],
 		["box", Vector3(0.46, 0.06, 0.04), Vector3(-0.12, 1.4, 0.2), Vector3.ZERO, "screen_amber"],
@@ -158,6 +158,13 @@ var MODELS := {
 		["box", Vector3(0.06, 0.06, 0.42), Vector3(0.34, 0.04, 0.3), Vector3(0, 18, 0), "tar"]],
 	"solar_array": _solar_array(),
 	"drone": _drone(),
+	"bridge_rail": [["box", Vector3(1.0, 0.14, 0.22), Vector3(0.0, 0.07, -0.5), Vector3.ZERO, "concrete_dark"],
+		["box", Vector3(0.09, 1.05, 0.09), Vector3(-0.45, 0.6, -0.5), Vector3.ZERO, "iron"],
+		["box", Vector3(0.09, 1.05, 0.09), Vector3(0.05, 0.6, -0.5), Vector3.ZERO, "iron"],
+		["box", Vector3(1.0, 0.09, 0.11), Vector3(0.0, 1.12, -0.5), Vector3.ZERO, "rust"],
+		["box", Vector3(1.0, 0.06, 0.06), Vector3(0.0, 0.62, -0.5), Vector3.ZERO, "steel"]],
+	"notice_board": _notice_board(),
+	"rail_wagon": _rail_wagon(),
 	"road_barrier": [["box", Vector3(1.0, 0.5, 0.22), Vector3(0.0, 0.25, -0.38), Vector3.ZERO, "concrete"],
 		["box", Vector3(1.0, 0.2, 0.34), Vector3(0.0, 0.1, -0.38), Vector3.ZERO, "concrete_dark"]],
 }
@@ -351,28 +358,74 @@ func _coke_oven() -> Array:
 		parts.append(["cylinder", Vector3(0.3, 0.7, 0.3), Vector3(x, 2.5, -0.9), Vector3.ZERO, "rust"])
 	return parts
 
-## A tract house on a w x l footprint, its door to the south. Returns [walls, roof].
+## A tract house on a w x l footprint, its door to the south. Returns [walls, roof]. Sized for the people who live in it:
+## the door is 2.3 m and the eaves 3.1 m.
 func _house(w: int, l: int, wall: String, roof: String) -> Array:
 	var cx := (w - 1) / 2.0
 	var cz := -(l - 1) / 2.0
 	var wide := w - 0.3
 	var deep := l - 0.3
 	var front := cz + deep / 2.0
-	var parts := [["box", Vector3(wide, 2.5, deep), Vector3(cx, 1.25, cz), Vector3.ZERO, wall],
-		["box", Vector3(wide + 0.08, 0.3, deep + 0.08), Vector3(cx, 0.15, cz), Vector3.ZERO, "concrete_dark"],
-		["box", Vector3(0.8, 1.7, 0.06), Vector3(cx, 0.85, front + 0.02), Vector3.ZERO, "wood_dark"],
-		["box", Vector3(1.1, 0.08, 0.34), Vector3(cx, 1.95, front + 0.17), Vector3.ZERO, "paint_white"]]
-	var side := wide / 2.0 - 0.75
+	var parts := [["box", Vector3(wide, 3.1, deep), Vector3(cx, 1.55, cz), Vector3.ZERO, wall],
+		["box", Vector3(wide + 0.08, 0.35, deep + 0.08), Vector3(cx, 0.175, cz), Vector3.ZERO, "concrete_dark"],
+		["box", Vector3(1.3, 2.4, 0.04), Vector3(cx, 1.2, front + 0.01), Vector3.ZERO, "paint_white"],
+		["box", Vector3(1.1, 2.3, 0.06), Vector3(cx, 1.15, front + 0.02), Vector3.ZERO, "wood_dark"],
+		["box", Vector3(0.1, 0.1, 0.06), Vector3(cx + 0.35, 1.15, front + 0.07), Vector3.ZERO, "iron"],
+		["box", Vector3(1.7, 0.1, 0.5), Vector3(cx, 2.6, front + 0.25), Vector3.ZERO, "paint_white"],
+		["box", Vector3(1.5, 0.14, 0.14), Vector3(cx, 0.07, front + 0.07), Vector3.ZERO, "concrete"]]
+	var side := wide / 2.0 - 1.15
 	for i in [-1, 1]:
-		var glass := "window_lit" if i == 1 and (w + l) % 2 == 0 else "window_dark"
-		parts.append(["box", Vector3(0.85, 0.75, 0.05), Vector3(cx + i * side, 1.45, front + 0.02), Vector3.ZERO, glass])
-		parts.append(["box", Vector3(0.95, 0.08, 0.12), Vector3(cx + i * side, 1.03, front + 0.04), Vector3.ZERO,
-			"paint_white"])
-		parts.append(["box", Vector3(0.05, 0.7, 0.9), Vector3(cx + i * (wide / 2.0 + 0.02), 1.45, cz), Vector3.ZERO,
-			"window_dark"])
-	var top := [["prism", Vector3(wide + 0.3, 1.2, deep + 0.3), Vector3(cx, 3.1, cz), Vector3.ZERO, roof],
-		["box", Vector3(0.35, 0.8, 0.35), Vector3(cx + side, 3.4, cz - 0.4), Vector3.ZERO, "brick"]]
+		var glass := "window_lit" if i == 1 else "window_dark"
+		var at: float = cx + i * side
+		parts.append(["box", Vector3(1.45, 1.25, 0.04), Vector3(at, 1.75, front + 0.01), Vector3.ZERO, "paint_white"])
+		parts.append(["box", Vector3(1.3, 1.1, 0.05), Vector3(at, 1.75, front + 0.02), Vector3.ZERO, glass])
+		parts.append(["box", Vector3(0.07, 1.1, 0.06), Vector3(at, 1.75, front + 0.03), Vector3.ZERO, "paint_white"])
+		parts.append(["box", Vector3(1.6, 0.1, 0.16), Vector3(at, 1.08, front + 0.06), Vector3.ZERO, "paint_white"])
+		for along: float in [-deep / 4.0, deep / 4.0]:
+			parts.append(["box", Vector3(0.05, 1.1, 1.1), Vector3(cx + i * (wide / 2.0 + 0.02), 1.75, cz + along),
+				Vector3.ZERO, "window_dark"])
+	var top := [["prism", Vector3(wide + 0.3, 2.0, deep + 0.3), Vector3(cx, 4.1, cz), Vector3.ZERO, roof],
+		["box", Vector3(0.55, 1.4, 0.55), Vector3(cx + side, 4.6, cz - 0.7), Vector3.ZERO, "brick"]]
 	return [parts, top]
+
+# ---- the station ----
+
+## A roofed board on two posts over a 2 x 1 footprint, thick with paper.
+func _notice_board() -> Array:
+	var parts := []
+	for x: float in [-0.35, 1.35]:
+		parts.append(["box", Vector3(0.13, 2.7, 0.13), Vector3(x, 1.35, 0.0), Vector3.ZERO, "iron"])
+	parts.append(["box", Vector3(1.8, 1.45, 0.1), Vector3(0.5, 1.75, 0.0), Vector3.ZERO, "wood_dark"])
+	parts.append(["box", Vector3(1.95, 0.1, 0.42), Vector3(0.5, 2.72, 0.04), Vector3(6, 0, 0), "rust"])
+	parts.append(["box", Vector3(1.0, 0.2, 0.02), Vector3(0.5, 2.34, 0.06), Vector3.ZERO, "hazard"])
+	for paper: Array in [[0.0, 1.88, 0.42, 0.52, -3], [0.5, 1.95, 0.4, 0.4, 2], [1.0, 1.82, 0.46, 0.62, -1],
+			[0.12, 1.3, 0.5, 0.34, 4], [0.66, 1.34, 0.3, 0.44, -6]]:
+		parts.append(["box", Vector3(paper[2], paper[3], 0.02), Vector3(paper[0], paper[1], 0.06), Vector3(0, 0, paper[4]),
+			"paint_white"])
+	return parts
+
+## A goods wagon off its line, over a 7 x 2 footprint: about 7 m long and 2.8 m high, one side torn open.
+func _rail_wagon() -> Array:
+	var parts := [["box", Vector3(6.7, 0.25, 1.8), Vector3(3.0, 0.85, -0.5), Vector3.ZERO, "iron"]]
+	for x: float in [0.4, 1.6, 4.4, 5.6]:
+		for z: float in [0.25, -1.25]:
+			parts.append(["cylinder", Vector3(0.74, 0.14, 0.74), Vector3(x, 0.37, z), Vector3(90, 0, 0), "tar"])
+			parts.append(["cylinder", Vector3(0.24, 0.18, 0.24), Vector3(x, 0.37, z), Vector3(90, 0, 0), "steel"])
+	# The far side whole, the near one with a gap where the door was.
+	parts.append(["box", Vector3(6.7, 1.8, 0.1), Vector3(3.0, 1.87, -1.35), Vector3.ZERO, "rust"])
+	parts.append(["box", Vector3(2.5, 1.8, 0.1), Vector3(0.9, 1.87, 0.35), Vector3.ZERO, "rust"])
+	parts.append(["box", Vector3(2.3, 1.8, 0.1), Vector3(5.2, 1.87, 0.35), Vector3.ZERO, "rust"])
+	parts.append(["box", Vector3(1.4, 1.5, 0.08), Vector3(3.2, 1.7, 0.42), Vector3(0, 0, -7), "tin_red"])
+	for x: float in [-0.35, 6.35]:
+		parts.append(["box", Vector3(0.1, 1.8, 1.8), Vector3(x, 1.87, -0.5), Vector3.ZERO, "rust"])
+	for x: float in [-0.35, 1.3, 3.0, 4.7, 6.35]:
+		for z: float in [0.4, -1.4]:
+			if x != 3.0 or z < 0.0:
+				parts.append(["box", Vector3(0.12, 1.85, 0.06), Vector3(x, 1.87, z), Vector3.ZERO, "iron"])
+	parts.append(["box", Vector3(6.75, 0.12, 0.14), Vector3(3.0, 2.8, -1.35), Vector3.ZERO, "iron"])
+	parts.append(["box", Vector3(2.6, 0.12, 0.14), Vector3(0.9, 2.8, 0.35), Vector3.ZERO, "iron"])
+	parts.append(["box", Vector3(0.9, 0.5, 0.9), Vector3(1.0, 1.22, -0.6), Vector3(0, 20, 0), "wood"])
+	return parts
 
 # ---- building ----
 

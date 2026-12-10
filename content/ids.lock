@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 30
 npc = 21
-object = 71
+object = 72
 var = 5
 shop = 3
 recipe = 7
@@ -67,6 +67,7 @@ ad_screen = 63
 awning = 25
 bench = 26
 boulder = 58
+bridge_rail = 71
 broadleaf = 12
 burn_barrel = 27
 bush = 59

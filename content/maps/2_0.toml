@@ -56,13 +56,13 @@ rows = [
   "dddddddddddddddddddddddmdddddddgggggddddddgggddddddddddddddddddd",
   "dddddddddddddddddddddddmdddddddddgddddddddgggddddddddddddddddddd",
   "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-  "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-  "wwwwwwwwwwwdwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-  "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "cccwwwwwwwwdwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "cccwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "cccwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "cccwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "cccwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
   "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
   "dddddddddddgggggggggddddddddmmdddmmmdddddddddddddddddddddddddddd",
   "ddddddddddddggggggggddddddddmmmmmmmdddddddddgddddddddddddddddddd",
@@ -72,75 +72,159 @@ rows = [
 
 [[object]]
 key = "object.grass_tuft"
-x = 157
+x = 132
+y = 0
+rot = 3
+
+[[object]]
+key = "object.dead_tree"
+x = 150
+y = 0
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 170
 y = 0
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 169
+x = 173
 y = 0
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 132
-y = 1
 rot = 3
 
 [[object]]
 key = "object.dead_tree"
 x = 188
-y = 1
-rot = 3
+y = 0
+rot = 2
 
 [[object]]
-key = "object.grass_tuft"
-x = 189
+key = "object.tyre_stack"
+x = 141
 y = 2
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 173
-y = 3
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 175
-y = 3
 rot = 3
 
 [[object]]
-key = "object.grass_tuft"
-x = 184
-y = 3
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 185
-y = 13
-rot = 1
-
-[[object]]
-key = "object.bush"
+key = "object.dead_tree"
 x = 171
-y = 14
+y = 2
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 146
+y = 3
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 152
+y = 3
 rot = 2
 
 [[object]]
 key = "object.dead_tree"
-x = 182
-y = 15
+x = 155
+y = 3
 rot = 1
 
 [[object]]
-key = "object.rusty_drum"
-x = 191
-y = 15
+key = "object.grass_tuft"
+x = 153
+y = 4
 rot = 1
+
+[[object]]
+key = "object.bridge_rail"
+x = 128
+y = 6
+rot = 1
+
+[[object]]
+key = "object.bridge_rail"
+x = 130
+y = 6
+rot = 3
+
+[[object]]
+key = "object.bridge_rail"
+x = 128
+y = 7
+rot = 1
+
+[[object]]
+key = "object.bridge_rail"
+x = 130
+y = 7
+rot = 3
+
+[[object]]
+key = "object.bridge_rail"
+x = 128
+y = 8
+rot = 1
+
+[[object]]
+key = "object.bridge_rail"
+x = 130
+y = 8
+rot = 3
+
+[[object]]
+key = "object.bridge_rail"
+x = 128
+y = 9
+rot = 1
+
+[[object]]
+key = "object.bridge_rail"
+x = 130
+y = 9
+rot = 3
+
+[[object]]
+key = "object.bridge_rail"
+x = 128
+y = 10
+rot = 1
+
+[[object]]
+key = "object.bridge_rail"
+x = 130
+y = 10
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 157
+y = 13
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 153
+y = 14
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 154
+y = 14
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 184
+y = 14
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 151
+y = 15
+rot = 0
 
 [[object]]
 key = "object.tyre_stack"
@@ -161,14 +245,50 @@ y = 16
 rot = 3
 
 [[object]]
+key = "object.grass_tuft"
+x = 155
+y = 16
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = 174
+y = 16
+rot = 3
+
+[[object]]
 key = "object.boulder"
 x = 190
+y = 16
+rot = 3
+
+[[object]]
+key = "object.rusty_drum"
+x = 191
 y = 16
 rot = 0
 
 [[object]]
 key = "object.rusty_drum"
+x = 130
+y = 17
+rot = 3
+
+[[object]]
+key = "object.rusty_drum"
 x = 133
+y = 17
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 134
+y = 17
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 139
 y = 17
 rot = 1
 
@@ -192,9 +312,15 @@ rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 164
+x = 160
 y = 17
-rot = 2
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 167
+y = 17
+rot = 0
 
 [[object]]
 key = "object.rusty_drum"
@@ -216,50 +342,26 @@ rot = 0
 
 [[object]]
 key = "object.dead_tree"
-x = 165
-y = 18
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 169
-y = 18
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 177
-y = 18
-rot = 2
-
-[[object]]
-key = "object.boulder"
-x = 179
-y = 18
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 129
-y = 19
-rot = 3
-
-[[object]]
-key = "object.dead_tree"
 x = 162
 y = 19
-rot = 0
+rot = 2
 
 [[object]]
-key = "object.grass_tuft"
-x = 167
+key = "object.bush"
+x = 171
 y = 19
 rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 133
-y = 21
+x = 136
+y = 20
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 138
+y = 20
 rot = 3
 
 [[object]]
@@ -281,10 +383,22 @@ y = 21
 rot = 2
 
 [[object]]
-key = "object.boulder"
-x = 180
+key = "object.dead_tree"
+x = 163
 y = 21
 rot = 0
+
+[[object]]
+key = "object.rusty_drum"
+x = 167
+y = 21
+rot = 3
+
+[[object]]
+key = "object.boulder"
+x = 188
+y = 21
+rot = 3
 
 [[object]]
 key = "object.crate"
@@ -306,15 +420,15 @@ rot = 2
 
 [[object]]
 key = "object.grass_tuft"
-x = 172
+x = 171
 y = 22
-rot = 3
+rot = 0
 
 [[object]]
-key = "object.bush"
-x = 184
+key = "object.boulder"
+x = 185
 y = 22
-rot = 2
+rot = 1
 
 [[object]]
 key = "object.rusty_drum"
@@ -335,28 +449,46 @@ y = 23
 rot = 0
 
 [[object]]
+key = "object.boulder"
+x = 190
+y = 23
+rot = 3
+
+[[object]]
 key = "object.grass_tuft"
-x = 191
+x = 131
+y = 24
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 138
+y = 24
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 143
 y = 24
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 132
-y = 25
-rot = 1
+x = 167
+y = 24
+rot = 3
 
 [[object]]
 key = "object.dead_tree"
-x = 157
-y = 25
-rot = 2
+x = 171
+y = 24
+rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 190
+x = 150
 y = 25
-rot = 3
+rot = 1
 
 [[object]]
 key = "object.yard_lamp"
@@ -383,16 +515,40 @@ y = 26
 rot = 1
 
 [[object]]
-key = "object.tyre_stack"
-x = 142
+key = "object.rusty_drum"
+x = 145
+y = 26
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 160
 y = 26
 rot = 3
 
 [[object]]
-key = "object.grass_tuft"
-x = 169
-y = 27
+key = "object.boulder"
+x = 184
+y = 26
 rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 172
+y = 27
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 173
+y = 27
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 188
+y = 27
+rot = 2
 
 [[object]]
 key = "object.rusty_drum"
@@ -402,81 +558,45 @@ rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 176
-y = 28
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 183
-y = 28
-rot = 1
-
-[[object]]
-key = "object.boulder"
-x = 188
+x = 189
 y = 29
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 149
-y = 32
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 156
-y = 32
 rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 159
-y = 32
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 164
-y = 32
-rot = 3
-
-[[object]]
-key = "object.bush"
-x = 168
-y = 34
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 177
-y = 34
+x = 150
+y = 31
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
 x = 147
-y = 35
-rot = 3
-
-[[object]]
-key = "object.tyre_stack"
-x = 146
-y = 37
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 152
-y = 37
+y = 32
 rot = 0
 
 [[object]]
+key = "object.dead_tree"
+x = 141
+y = 34
+rot = 2
+
+[[object]]
+key = "object.dead_tree"
+x = 139
+y = 35
+rot = 0
+
+[[object]]
+key = "object.dead_tree"
+x = 156
+y = 35
+rot = 1
+
+[[object]]
 key = "object.grass_tuft"
-x = 168
-y = 37
-rot = 3
+x = 173
+y = 36
+rot = 0
 
 [[object]]
 key = "object.cable_cabinet"
@@ -485,64 +605,82 @@ y = 38
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 183
-y = 38
-rot = 2
-
-[[object]]
 key = "object.dead_tree"
-x = 185
-y = 38
+x = 145
+y = 39
 rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 139
+x = 174
 y = 39
-rot = 1
+rot = 2
+
+[[object]]
+key = "object.rusty_drum"
+x = 128
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 135
+y = 40
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 146
+y = 40
+rot = 0
+
+[[object]]
+key = "object.dead_tree"
+x = 182
+y = 40
+rot = 3
 
 [[object]]
 key = "object.grass_tuft"
 x = 187
-y = 39
+y = 40
 rot = 0
 
 [[object]]
-key = "object.dead_tree"
-x = 133
-y = 40
-rot = 3
-
-[[object]]
-key = "object.rusty_drum"
-x = 143
-y = 40
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 144
+key = "object.boulder"
+x = 189
 y = 40
 rot = 2
 
 [[object]]
-key = "object.boulder"
-x = 174
-y = 40
-rot = 3
-
-[[object]]
-key = "object.dead_tree"
-x = 178
-y = 40
+key = "object.rusty_drum"
+x = 136
+y = 41
 rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 149
+x = 148
+y = 41
+rot = 0
+
+[[object]]
+key = "object.boulder"
+x = 170
 y = 41
 rot = 3
+
+[[object]]
+key = "object.rusty_drum"
+x = 176
+y = 41
+rot = 0
+
+[[object]]
+key = "object.rusty_drum"
+x = 190
+y = 41
+rot = 0
 
 [[object]]
 key = "object.rail"
@@ -930,170 +1068,188 @@ rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 130
+x = 190
 y = 49
 rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 140
-y = 49
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 162
-y = 51
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 164
-y = 51
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 169
-y = 51
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 184
-y = 52
-rot = 2
 
 [[object]]
 key = "object.tyre_stack"
-x = 144
-y = 53
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 150
-y = 53
+x = 155
+y = 50
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
-x = 159
-y = 53
+x = 170
+y = 50
+rot = 1
+
+[[object]]
+key = "object.dead_tree"
+x = 173
+y = 50
 rot = 0
 
 [[object]]
-key = "object.rusty_drum"
-x = 161
-y = 54
-rot = 2
-
-[[object]]
 key = "object.grass_tuft"
-x = 134
-y = 55
-rot = 3
-
-[[object]]
-key = "object.rusty_drum"
-x = 141
-y = 56
+x = 189
+y = 50
 rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 179
-y = 56
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 128
-y = 57
-rot = 3
+x = 137
+y = 52
+rot = 1
 
 [[object]]
 key = "object.grass_tuft"
 x = 147
-y = 57
+y = 52
+rot = 0
+
+[[object]]
+key = "object.dead_tree"
+x = 149
+y = 52
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 163
+y = 52
+rot = 2
+
+[[object]]
+key = "object.grass_tuft"
+x = 167
+y = 52
+rot = 1
+
+[[object]]
+key = "object.dead_tree"
+x = 174
+y = 52
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 188
+y = 52
 rot = 3
 
 [[object]]
-key = "object.dead_tree"
-x = 157
-y = 57
-rot = 1
-
-[[object]]
 key = "object.grass_tuft"
-x = 184
-y = 57
-rot = 1
+x = 132
+y = 53
+rot = 2
 
 [[object]]
 key = "object.dead_tree"
-x = 132
-y = 58
-rot = 1
+x = 172
+y = 53
+rot = 2
+
+[[object]]
+key = "object.tyre_stack"
+x = 128
+y = 54
+rot = 2
+
+[[object]]
+key = "object.dead_tree"
+x = 151
+y = 54
+rot = 2
 
 [[object]]
 key = "object.rusty_drum"
-x = 133
-y = 58
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 128
-y = 59
+x = 163
+y = 54
 rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 129
-y = 59
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 138
-y = 59
+x = 190
+y = 54
 rot = 3
 
 [[object]]
 key = "object.grass_tuft"
 x = 148
-y = 59
+y = 55
 rot = 2
 
 [[object]]
-key = "object.rusty_drum"
-x = 132
-y = 60
+key = "object.dead_tree"
+x = 172
+y = 55
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 139
+y = 56
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 167
+y = 56
+rot = 1
+
+[[object]]
+key = "object.grass_tuft"
+x = 161
+y = 57
+rot = 2
+
+[[object]]
+key = "object.dead_tree"
+x = 173
+y = 57
 rot = 0
 
 [[object]]
-key = "object.rusty_drum"
-x = 160
-y = 60
+key = "object.grass_tuft"
+x = 166
+y = 58
 rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 190
+y = 58
+rot = 3
 
 [[object]]
 key = "object.grass_tuft"
 x = 149
-y = 61
-rot = 2
+y = 59
+rot = 1
 
 [[object]]
 key = "object.grass_tuft"
-x = 152
-y = 61
-rot = 3
+x = 150
+y = 60
+rot = 0
 
 [[object]]
 key = "object.dead_tree"
-x = 183
-y = 61
+x = 186
+y = 60
+rot = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = 128
+y = 62
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = 141
+y = 62
 rot = 2
 
 [[object]]
@@ -1103,31 +1259,7 @@ y = 62
 rot = 0
 
 [[object]]
-key = "object.rusty_drum"
-x = 148
-y = 62
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 171
-y = 62
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 153
-y = 63
-rot = 0
-
-[[object]]
 key = "object.dead_tree"
-x = 179
-y = 63
+x = 173
+y = 62
 rot = 2
-
-[[object]]
-key = "object.bush"
-x = 188
-y = 63
-rot = 0

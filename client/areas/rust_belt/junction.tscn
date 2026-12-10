@@ -134,6 +134,12 @@ script = ExtResource("ground")
 surface = "dirt"
 size = Vector2i(3, 1)
 
+[node name="Bridge" type="Node3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 0, -5)
+script = ExtResource("ground")
+surface = "concrete"
+size = Vector2i(3, 7)
+
 [node name="RoadWest" type="Node3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
 script = ExtResource("ground")
@@ -3733,6 +3739,58 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.5, 0, -12.5)
 script = ExtResource("object")
 key = "object.drone"
 
+[node name="Bridge" type="Node3D" parent="."]
+
+[node name="BridgeRail1" type="Node3D" parent="Bridge"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.5, 0, -6.5)
+script = ExtResource("object")
+key = "object.bridge_rail"
+
+[node name="BridgeRail2" type="Node3D" parent="Bridge"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 39.5, 0, -6.5)
+script = ExtResource("object")
+key = "object.bridge_rail"
+
+[node name="BridgeRail3" type="Node3D" parent="Bridge"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.5, 0, -7.5)
+script = ExtResource("object")
+key = "object.bridge_rail"
+
+[node name="BridgeRail4" type="Node3D" parent="Bridge"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 39.5, 0, -7.5)
+script = ExtResource("object")
+key = "object.bridge_rail"
+
+[node name="BridgeRail5" type="Node3D" parent="Bridge"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.5, 0, -8.5)
+script = ExtResource("object")
+key = "object.bridge_rail"
+
+[node name="BridgeRail6" type="Node3D" parent="Bridge"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 39.5, 0, -8.5)
+script = ExtResource("object")
+key = "object.bridge_rail"
+
+[node name="BridgeRail7" type="Node3D" parent="Bridge"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.5, 0, -9.5)
+script = ExtResource("object")
+key = "object.bridge_rail"
+
+[node name="BridgeRail8" type="Node3D" parent="Bridge"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 39.5, 0, -9.5)
+script = ExtResource("object")
+key = "object.bridge_rail"
+
+[node name="BridgeRail9" type="Node3D" parent="Bridge"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.5, 0, -10.5)
+script = ExtResource("object")
+key = "object.bridge_rail"
+
+[node name="BridgeRail10" type="Node3D" parent="Bridge"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 39.5, 0, -10.5)
+script = ExtResource("object")
+key = "object.bridge_rail"
+
 [node name="Lying" type="Node3D" parent="."]
 
 [node name="Item5" type="Node3D" parent="Lying"]
@@ -3781,7 +3839,7 @@ script = ExtResource("object")
 key = "object.derailed_wagon"
 
 [node name="FishingSpot1" type="Node3D" parent="Spawns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 0, -10.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -10.5)
 script = ExtResource("npc")
 key = "npc.fishing_spot"
 

@@ -15,6 +15,9 @@ and scenery density follows the biome and a grove noise. The area scenes are onl
 `cul_de_sacs/dead_highway`, `outer_streets`, `pleasant_acres` and `end_of_road` (a washed-out channel closes it). The
 junction town (`rust_belt/junction.tscn`, x 0..95, y 0..63) is hand-built and the generator leaves it alone.
 
+The canal is crossed by five footbridges (x -32, 37, 128, 226 and 300) and by the highway: a deck is ordinary
+concrete ground painted over the water, with `object.bridge_rail` walls along its sides.
+
 The generated scenes are now the source of truth: edit them in Godot. Running the generator again (with `--force`)
 replaces them and loses hand edits.
 
@@ -63,6 +66,11 @@ they differ. From a terminal: `godot --headless --path client -s res://addons/ma
 `cargo run -p content-check`.
 
 The CI smoke tests walk 3 tiles east and then 3 north from the player start, so keep that clear.
+
+## Size
+A person is 1.86 m and a tile is about a metre; build props to that (a door 2.3 m, a house 6 x 6 tiles, a goods wagon
+7 x 2). A footprint is `width` x `length` in the definition, up to 255 each, and may reach into the next map square.
+It blocks as a solid rectangle: for something you walk into or around the inside of, build it from walls.
 
 ## A new piece
 1. Put the model (`.tscn`, `.glb` or `.gltf`) in `client/models/`. Its origin is the middle of the **anchor tile**; a

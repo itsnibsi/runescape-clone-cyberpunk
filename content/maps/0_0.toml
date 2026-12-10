@@ -57,13 +57,13 @@ rows = [
   "mmmmmmmmdddddddddddddddddddddddmmmmmmgggmmmmmmmmmmmmmmmmmmmmmmmm",
   "dddddddddddddddddddddddddddddddddddddgggdddddddddddddddddddddddd",
   "dddddddddddddddddddddddddddddddddddddgggdddddddddddddddddddddddd",
-  "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "dddddddddddddddddddddddddddddddddddddcccdddddddddddddddddddddddd",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccwwwwwwwwwwwwwwwwwwwwwwww",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcccmmmmmmmmmmmmmmmmmmmmmmmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
@@ -280,6 +280,66 @@ key = "object.grass_tuft"
 x = 58
 y = 5
 rot = 1
+
+[[object]]
+key = "object.bridge_rail"
+x = 37
+y = 6
+rot = 1
+
+[[object]]
+key = "object.bridge_rail"
+x = 39
+y = 6
+rot = 3
+
+[[object]]
+key = "object.bridge_rail"
+x = 37
+y = 7
+rot = 1
+
+[[object]]
+key = "object.bridge_rail"
+x = 39
+y = 7
+rot = 3
+
+[[object]]
+key = "object.bridge_rail"
+x = 37
+y = 8
+rot = 1
+
+[[object]]
+key = "object.bridge_rail"
+x = 39
+y = 8
+rot = 3
+
+[[object]]
+key = "object.bridge_rail"
+x = 37
+y = 9
+rot = 1
+
+[[object]]
+key = "object.bridge_rail"
+x = 39
+y = 9
+rot = 3
+
+[[object]]
+key = "object.bridge_rail"
+x = 37
+y = 10
+rot = 1
+
+[[object]]
+key = "object.bridge_rail"
+x = 39
+y = 10
+rot = 3
 
 [[object]]
 key = "object.tyre_stack"
@@ -3133,9 +3193,9 @@ route = [[22, 10], [26, 10]]
 
 [[npc]]
 key = "npc.fishing_spot"
-x = 39
+x = 34
 y = 10
-route = [[37, 10], [41, 10]]
+route = [[32, 10], [36, 10]]
 
 [[npc]]
 key = "npc.fishing_spot"

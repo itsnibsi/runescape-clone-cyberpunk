@@ -212,10 +212,11 @@ examine = "Built for people waiting. It's had plenty of practice."
 width = 2
 
 [object.timetable]
-model = "timetable.tscn"
+model = "world/notice_board.tscn"
 category = "station"
 name = "Timetable"
 examine = "Today's date, in fresh chalk. The arrivals column says DELAYED."
+width = 2
 
 [object.platform_edge]
 model = "platform_edge.tscn"
@@ -231,11 +232,11 @@ options = ["Salvage"]
 gather = { skill = "salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [45, 85] }
 
 [object.derailed_wagon]
-model = "derailed_wagon.tscn"
+model = "world/rail_wagon.tscn"
 category = "salvage"
 name = "Derailed wagon"
 examine = "Left the line some time ago. Gave no reason."
-width = 4
+width = 7
 length = 2
 blocks_projectiles = true
 options = ["Salvage"]
@@ -337,8 +338,8 @@ model = "world/house_beige.tscn"
 category = "buildings"
 name = "House"
 examine = "Beige, as required."
-width = 4
-length = 4
+width = 6
+length = 6
 blocks_projectiles = true
 
 [object.house_green]
@@ -346,8 +347,8 @@ model = "world/house_green.tscn"
 category = "buildings"
 name = "House"
 examine = "Sage. There was a vote."
-width = 4
-length = 4
+width = 6
+length = 6
 blocks_projectiles = true
 
 [object.house_blue]
@@ -355,8 +356,8 @@ model = "world/house_blue.tscn"
 category = "buildings"
 name = "House"
 examine = "The blue has been referred to the committee."
-width = 4
-length = 4
+width = 6
+length = 6
 blocks_projectiles = true
 
 [object.hedge]
@@ -508,3 +509,10 @@ category = "tech"
 name = "Downed drone"
 examine = "Attempting delivery. Attempting delivery."
 blocks_walk = false
+
+[object.bridge_rail]
+model = "world/bridge_rail.tscn"
+category = "walls"
+name = "Bridge rail"
+examine = "Welded out of whatever was long enough."
+shape = "wall"

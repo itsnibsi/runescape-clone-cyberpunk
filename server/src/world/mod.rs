@@ -6,6 +6,8 @@
 mod bank;
 #[cfg(test)]
 mod bank_tests;
+#[cfg(test)]
+mod bridge_tests;
 mod chat;
 #[cfg(test)]
 mod chat_tests;

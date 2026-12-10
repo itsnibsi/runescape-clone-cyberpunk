@@ -179,22 +179,6 @@ func _props() -> void:
 		["cylinder", Vector3(0.16, 0.02, 0.16), Vector3(0.0, 0.64, 0.0), Vector3(0, 0, 0), DARK]]
 	_save("res://models/cable_spool.tscn", "cable_spool", spool)
 
-	# A goods wagon off the line, leaning, one side stripped open.
-	var middle := Vector3(1.5, 0.0, -0.5)
-	var wagon := [
-		["box", Vector3(3.4, 0.14, 1.4), middle + Vector3(0.0, 0.42, 0.0), Vector3(5, 0, 0), DARK],
-		["box", Vector3(3.3, 0.80, 0.09), middle + Vector3(0.0, 0.88, -0.66), Vector3(5, 0, 0), RUST],
-		["box", Vector3(1.2, 0.80, 0.09), middle + Vector3(-1.05, 0.80, 0.64), Vector3(5, 0, 0), RUST.darkened(0.15)],
-		["box", Vector3(0.70, 0.38, 0.09), middle + Vector3(1.28, 0.60, 0.66), Vector3(5, 0, -4), RUST.darkened(0.15)],
-		["box", Vector3(0.09, 0.80, 1.35), middle + Vector3(-1.65, 0.84, 0.0), Vector3(5, 0, 0), RUST.darkened(0.25)],
-		["box", Vector3(0.09, 0.62, 1.35), middle + Vector3(1.65, 0.74, 0.0), Vector3(5, 0, 0), RUST.darkened(0.25)],
-		["box", Vector3(0.90, 0.05, 0.10), middle + Vector3(0.35, 0.58, 0.55), Vector3(5, 12, 6), STEEL],
-		["box", Vector3(0.90, 0.05, 0.10), middle + Vector3(0.45, 0.52, 0.40), Vector3(5, -8, 3), STEEL.darkened(0.2)]]
-	for x: float in [-1.15, -0.55, 0.55, 1.15]:
-		wagon.append(["cylinder", Vector3(0.46, 0.10, 0.46), middle + Vector3(x, 0.23, -0.55), Vector3(90, 0, 0), STEEL.darkened(0.4)])
-	wagon.append(["cylinder", Vector3(0.46, 0.10, 0.46), middle + Vector3(1.0, 0.07, 0.68), Vector3(8, 20, 0), STEEL.darkened(0.4)])
-	_save("res://models/derailed_wagon.tscn", "derailed_wagon", wagon)
-
 	var foam := Color(0.72, 0.80, 0.78)
 	_spot("fishing_spot", foam, 3)
 	_spot("eel_run", Color(0.64, 0.74, 0.52), 4)
