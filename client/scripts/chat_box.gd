@@ -1,6 +1,6 @@
 extends VBoxContainer
 ## The Messages window: the lines above, the box to type in below. While the box has focus ("chat is active") the
-## keyboard is its own; `Enter` sends and stays, `Esc` leaves and keeps what was typed. A click outside the window also
+## keyboard is its own; `Enter` sends and stays, or leaves when the line is empty; `Esc` leaves and keeps what was typed. A click outside the window also
 ## leaves (`world_view.gd`), so game keys are not typed by accident.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -74,7 +74,11 @@ func _on_input(event: InputEvent) -> void:
 		return
 	if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
 		input.accept_event()
-		if not event.echo:
+		if event.echo:
+			return
+		if _one_line(input.text).strip_edges().is_empty():
+			deactivate()
+		else:
 			submit()
 	elif event.keycode == KEY_ESCAPE:
 		input.accept_event()

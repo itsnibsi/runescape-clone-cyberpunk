@@ -662,8 +662,11 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	var count: int = world.messages.lines().size()
 	_key(world, KEY_ENTER)
 	await _pause()
-	if world.messages.lines().size() != count or not chat.active():
-		return "an empty Enter did something"
+	if world.messages.lines().size() != count or chat.active():
+		return "an empty Enter: %d lines, active %s" % [world.messages.lines().size(), chat.active()]
+	_key(world, KEY_ENTER)
+	if not chat.active():
+		return "Enter did not come back to chat"
 
 	# Esc leaves, keeping what was typed; only then does it open the screen again.
 	_type(world, "half")

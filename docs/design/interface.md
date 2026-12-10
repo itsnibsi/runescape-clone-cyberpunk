@@ -67,7 +67,7 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 `server/src/world/chat.rs`.
 
 - `Enter` makes chat active (bringing the window forward if need be). `Enter` or Send sends, clears the box and leaves
-  chat as it was; an empty `Enter` does nothing. `Esc` leaves chat and keeps what was typed.
+  chat active; `Enter` on an empty line leaves chat. `Esc` leaves chat and keeps what was typed.
 - While active, keys belong to the box: no camera or run keys. A left or right click outside the Messages window
   leaves chat and still does its job; scrolling and turning the camera do not.
 - The prompt in the box shows only while chat is not active. The log wraps by words, but a message always starts beside
