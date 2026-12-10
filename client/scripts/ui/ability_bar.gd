@@ -51,12 +51,12 @@ func _init(shared: AbilityState) -> void:
 	state.changed.connect(refresh)
 	resized.connect(_arrange)
 
-## The saved slots, or every ability in book order where nothing was saved.
+## The saved slots, or where nothing was saved every ability in book order, but for those an implant gives.
 func set_slots(keys: Array) -> void:
 	var fresh := []
 	for i in SLOTS:
 		var key: Variant = keys[i] if i < keys.size() else ""
-		if keys.is_empty() and i < state.list.size():
+		if keys.is_empty() and i < state.list.size() and not AbilityState.of_implant(state.list[i]):
 			key = state.list[i].key
 		fresh.append(key if key is String and not state.by_key(key).is_empty() else "")
 	slots = fresh
@@ -107,11 +107,15 @@ static func tooltip_of(shared: AbilityState, def: Dictionary) -> String:
 	var kind: String = def.kind
 	if def.cost > 0:
 		kind += ", %d%% adrenaline" % def.cost
+	if AbilityState.of_implant(def):
+		kind += ", %d%% charge" % def.charge
 	if def.cooldown > 0.0:
 		kind += ", ready again after %s s" % String.num(def.cooldown, 1)
 	var lines := [def.name, kind, def.description]
 	if shared.locked(def):
 		lines.append("Needs %s %d." % [def.skill, def.level])
+	elif AbilityState.of_implant(def) and not def.id in shared.given:
+		lines.append("Needs an implant fitted.")
 	return "\n".join(lines)
 
 ## As many columns as make the slots largest.
@@ -182,6 +186,8 @@ func _draw_cell(slot: int, cell: Control) -> void:
 		elif wait.x > 2.0:
 			cell.draw_string(font, Vector2(box.position.x, box.get_center().y + 5.0), str(ceili(wait.x)),
 				HORIZONTAL_ALIGNMENT_CENTER, box.size.x, UiTheme.FONT, UiTheme.TEXT)
+		if AbilityState.of_implant(def):
+			edge = Color(UiTheme.CHARGE, 0.8)
 		if state.queued == def.id:
 			edge = UiTheme.AMBER
 	if _flash.has(slot):

@@ -476,3 +476,75 @@ fn only_a_dev_server_takes_the_reload_command() {
     w.step(1);
     assert!(!w.world.take_reload_request());
 }
+
+#[test]
+fn dr_lask_sells_fits_charges_and_takes_out_the_brace() {
+    let mut t = Town::new(None);
+    let c = t.join();
+    let medic = t.npc("Dr. Lask");
+    let at = t.scene.npcs[medic as usize - 1].pos;
+    t.command(c, &format!("::tele {} {}", at.x, at.y - 1));
+    let talk = |t: &mut Town| {
+        t.w.send(
+            c,
+            ClientMessage::InteractNpc {
+                entity: medic,
+                option: 0,
+                run: false,
+            },
+        );
+        let mut h = heard(&t.w.beats(4), c);
+        // Talking again ends whatever was still open.
+        h.retain(|line| *line != Heard::Closed);
+        assert!(!h.is_empty(), "Dr. Lask said nothing");
+        h
+    };
+    let brace = t.id("item.grip_brace");
+    let scrip = t.id("item.scrip");
+    let player = |t: &Town| t.w.world.player_for(c).unwrap();
+    let fitted = |t: &Town| t.w.world.players[&player(t)].implants.items().len();
+
+    // Not enough money: nothing changes.
+    let h = talk(&mut t);
+    let h = t.on(c, &h);
+    assert_options(&h, &["Fit me. (250 scrip)", "Not today."]);
+    let h = t.pick(c, &h, 0);
+    t.on(c, &h);
+    assert_eq!((fitted(&t), t.carries(c)), (0, Vec::new()));
+
+    t.command(c, "::item scrip 300");
+    let h = talk(&mut t);
+    let h = t.on(c, &h);
+    let mut h = t.pick(c, &h, 0);
+    while h != [Heard::Closed] {
+        h = t.on(c, &h);
+    }
+    assert_eq!(fitted(&t), 1);
+    assert_eq!(t.carries(c), [(scrip, 50)]);
+
+    // Spent charge is bought back.
+    let id = player(&t);
+    t.w.world.players.get_mut(&id).unwrap().charge = 40;
+    let h = talk(&mut t);
+    assert_options(
+        &h,
+        &[
+            "Charge the brace. (40 scrip)",
+            "Take it out.",
+            "Never mind.",
+        ],
+    );
+    t.pick(c, &h, 0);
+    assert_eq!(t.w.world.players[&id].charge, 100);
+    assert_eq!(t.carries(c), [(scrip, 10)]);
+
+    // Out it comes, and fitting it again is free.
+    let h = talk(&mut t);
+    t.pick(c, &h, 1);
+    assert_eq!(fitted(&t), 0);
+    assert!(t.carries(c).contains(&(brace, 1)));
+    let h = talk(&mut t);
+    assert_options(&h, &["Fit the brace.", "Never mind."]);
+    t.pick(c, &h, 0);
+    assert_eq!(fitted(&t), 1);
+}

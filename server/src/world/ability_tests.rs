@@ -26,7 +26,7 @@ fn ability(name: &str, kind: AbilityKind) -> AbilityDef {
         name: name.into(),
         description: name.into(),
         kind,
-        skill: Skill::Strength,
+        skill: Some(Skill::Strength),
         level: 10,
         cooldown: 0,
         hits: Vec::new(),
@@ -35,6 +35,8 @@ fn ability(name: &str, kind: AbilityKind) -> AbilityDef {
         stun: 0,
         guard: None,
         heal: 0,
+        charge: 0,
+        sure: 0,
     }
 }
 

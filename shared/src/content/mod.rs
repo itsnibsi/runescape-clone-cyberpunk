@@ -8,8 +8,8 @@ mod load;
 
 pub use defs::{
     AbilityDef, BleedDef, BurnDef, Defs, DropDef, DropsDef, Facing, FightDef, GatherDef, GearDef,
-    GuardDef, ItemDef, Kind, NpcDef, ObjectDef, ObjectShape, QuestDef, QuestStepDef, RecipeDef,
-    ShopDef, StockDef, VarDef, VarValue, VarbitDef, WearDef,
+    GuardDef, ImplantDef, ItemDef, Kind, NpcDef, ObjectDef, ObjectShape, QuestDef, QuestStepDef,
+    RecipeDef, ShopDef, StockDef, VarDef, VarValue, VarbitDef, WearDef,
 };
 pub use ids::IdLock;
 pub use load::{ContentError, load_defs};

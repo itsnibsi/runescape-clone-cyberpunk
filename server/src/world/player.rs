@@ -35,6 +35,9 @@ pub struct PlayerProfile {
     /// By gear slot.
     pub worn: Vec<SlotItem>,
     pub bank: Vec<SlotItem>,
+    /// By implant slot.
+    pub implants: Vec<SlotItem>,
+    pub charge: u8,
     /// `(var, value)` for those not at their default.
     pub vars: Vec<(u32, i32)>,
     /// `(Skill::index, xp)` for those with any.
@@ -56,6 +59,8 @@ impl PlayerProfile {
             inventory: Vec::new(),
             worn: Vec::new(),
             bank: Vec::new(),
+            implants: Vec::new(),
+            charge: shared::implant::CHARGE_MAX,
             vars: Vec::new(),
             skills: Vec::new(),
             health: None,
@@ -154,6 +159,13 @@ pub struct Player {
     pub cooldowns: BTreeMap<u32, u64>,
     /// A wait has started that the client has not been told of.
     pub waits_dirty: bool,
+    pub implants: Container,
+    /// Implant charge, 0 to 100.
+    pub charge: u8,
+    /// The client has not been told of the latest change.
+    pub implants_dirty: bool,
+    /// What the client was last told.
+    pub charge_sent: Option<u8>,
     pub cache: Option<RecoveryCache>,
     /// The client has not been told of the latest change.
     pub cache_dirty: bool,

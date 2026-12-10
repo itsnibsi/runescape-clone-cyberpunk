@@ -24,6 +24,8 @@ end)
 | `has(item, count)` | Whether the inventory holds that many (`count` defaults to 1) |
 | `exchange({ take = { [item] = n }, give = { [item] = n } })` | All of it or nothing; returns which. Saved and audited at once |
 | `var(key)`, `set_var(key, value)` | Read and write a character's var (`data/vars.toml`); saved at once |
+| `fit_implant(item)`, `remove_implant(item)` | Move one between the inventory and its implant slot; return whether they could. Saved and audited at once |
+| `fitted(item)`, `charge()`, `recharge()` | Whether it is fitted; the implant charge (0-100); fill it (false if full) |
 | `level_of(skill)` | The character's level in a skill (`"salvaging"`), for skill checks |
 
 `player` holds `name`, and `x`, `y` and `level` where the player stands when the handler starts.

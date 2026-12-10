@@ -48,3 +48,11 @@ station = "object.cookfire"
 inputs = { "item.raw_mudcarp" = 1 }
 output = "item.cooked_mudcarp"
 burns = { item = "item.burnt_fish", chance = 40, stops = 25 }
+
+[recipe.charge_cell]
+skill = "fabrication"
+level = 3
+xp = 25
+station = "object.workbench"
+inputs = { "item.spent_cell" = 1, "item.copper_wire" = 2 }
+output = "item.charge_cell"

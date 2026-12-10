@@ -53,6 +53,8 @@ pub(super) fn item(name: &str) -> ItemInfo {
         tradeable: true,
         gear: None,
         heal: 0,
+        implant: None,
+        charge: 0,
     }
 }
 
@@ -80,6 +82,8 @@ pub(super) fn scene(fight: Fight) -> Scene {
     };
     let fish = ItemInfo {
         heal: 30,
+        implant: None,
+        charge: 0,
         ..item("fish")
     };
     Scene {

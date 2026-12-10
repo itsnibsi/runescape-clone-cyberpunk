@@ -29,7 +29,19 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
 - Worn items weigh as much as carried ones. Nothing worn gives bonuses or has requirements yet.
 - Head, main hand, off hand and back show on the character, to others too (`docs/design/characters.md`).
 - Equipping and unequipping save the character at once, with `equip` and `unequip` audit lines.
-- The Implants tab is empty until implants exist.
+
+## Implants
+A second layer worn **with** gear, in eight slots of their own: neural, ocular, skeletal, arms, legs, circulatory,
+dermal and OS core. They stay in you through a death.
+- There is one so far, the **Refit Grip Brace** (arms, load 2): accuracy +6% always, and the ability **Clamp**
+  (`combat.md`). Dr. Lask sells it fitted for 250 scrip, takes it out for free and fits it again for free.
+- **Capacity** is 5 + Constitution / 3. Every implant has a load; one that would go over cannot be fitted.
+- **Charge** is 0 to 100 and saved. A **charge cell** (right click, Charge) restores 50 and is never wasted on a full
+  charge. It is made at the workbench: Fabrication 3, a spent cell and 2 copper wire. Dr. Lask recharges for 40 scrip.
+- The **Implants tab** of the Equipment window shows the slots, load and charge; a **charge orb** sits under the
+  compass while something is fitted.
+- **Content:** `implant = { slot, load, accuracy, ability }` on an item; `charge = n` and `actions = ["Charge"]` on a
+  cell. Fitting and removing save at once, with `implant_fit` and `implant_remove` audit lines (`charge` for a cell).
 
 ## Bank
 - Opened by **Bank** at Odile or the ticket window. Walking or acting elsewhere closes it, as do `Esc`

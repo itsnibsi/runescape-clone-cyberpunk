@@ -1,9 +1,10 @@
 extends VBoxContainer
-## What is worn, laid out roughly like a body, and a tab for implants (none until they exist). It shows what the server
-## sent and reports what was clicked.
+## What is worn, laid out roughly like a body, and a tab for implants. It shows what the server sent and reports
+## what was clicked.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const ItemIcons := preload("res://scripts/ui/item_icons.gd")
+const ImplantsPage := preload("res://scripts/ui/implants_page.gd")
 const GAP := 2.0
 ## Gear slot (its place in the server's order) -> column and row.
 const PLACES := [Vector2i(1, 0), Vector2i(1, 2), Vector2i(1, 3), Vector2i(0, 4), Vector2i(1, 4), Vector2i(0, 2),
@@ -15,7 +16,12 @@ signal clicked(slot: int)
 signal menu_requested(slot: int, at: Vector2)
 
 ## A loaded `ContentLibrary`.
-var library: RefCounted
+var library: RefCounted:
+	set(value):
+		library = value
+		implants.library = value
+## The Implants tab.
+var implants: ImplantsPage
 var items := {}  # gear slot -> {item, count}
 
 var _tabs: Array[Button] = []
@@ -29,6 +35,7 @@ var locked := false
 
 func _init(cell := 48.0, tabbed := true) -> void:
 	_cell = cell
+	implants = ImplantsPage.new(cell)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -43,12 +50,12 @@ func _init(cell := 48.0, tabbed := true) -> void:
 	_grid.draw.connect(_paint)
 	_grid.gui_input.connect(_on_input)
 	scroll.add_child(_grid)
-	var implants := Label.new()
-	implants.text = "No implants."
-	implants.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	implants.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	implants.add_theme_color_override(&"font_color", UiTheme.DIM)
-	_pages = [scroll, implants]
+	var fitted := ScrollContainer.new()
+	fitted.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	fitted.mouse_filter = Control.MOUSE_FILTER_PASS
+	implants.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fitted.add_child(implants)
+	_pages = [scroll, fitted]
 	for page: Control in _pages:
 		page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		add_child(page)

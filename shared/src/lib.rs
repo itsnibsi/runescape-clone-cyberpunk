@@ -7,6 +7,7 @@ pub mod constants;
 pub mod content;
 pub mod coords;
 pub mod equipment;
+pub mod implant;
 pub mod inventory;
 pub mod map;
 pub mod markup;

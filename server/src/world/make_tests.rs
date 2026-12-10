@@ -43,6 +43,8 @@ fn world(burn: u8) -> TestWorld {
         tradeable: true,
         gear: None,
         heal: 0,
+        implant: None,
+        charge: 0,
     };
     let station = |x, option: &str| SceneObject {
         footprint: Footprint {

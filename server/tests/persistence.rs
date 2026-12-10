@@ -131,6 +131,7 @@ impl Client {
                     ServerMessage::Visibility { .. }
                     | ServerMessage::RunEnergy { .. }
                     | ServerMessage::Health { .. }
+                    | ServerMessage::Charge { .. }
                     | ServerMessage::Vars { .. }
                     | ServerMessage::GroundItems { .. },
                 ) => {}
@@ -398,7 +399,7 @@ async fn blocked_saved_position_falls_back_to_the_spawn() {
 
     let store = SqliteStore::open(&db).await.unwrap();
     // The demo map has a fence on x = 40, y 28..=36.
-    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":40,\"y\":30,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[],\"worn\":[],\"bank\":[],\"vars\":[],\"skills\":[]}'")
+    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":40,\"y\":30,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[],\"worn\":[],\"bank\":[],\"vars\":[],\"skills\":[],\"implants\":[],\"charge\":100}'")
         .execute(store.pool())
         .await
         .unwrap();
@@ -421,7 +422,7 @@ async fn worn_items_are_there_at_the_next_login() {
     drop(c);
 
     let store = SqliteStore::open(&db).await.unwrap();
-    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":32,\"y\":32,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[],\"worn\":[{\"slot\":5,\"item\":7,\"count\":1}],\"bank\":[],\"vars\":[],\"skills\":[]}'")
+    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":32,\"y\":32,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[],\"worn\":[{\"slot\":5,\"item\":7,\"count\":1}],\"bank\":[],\"vars\":[],\"skills\":[],\"implants\":[],\"charge\":100}'")
         .execute(store.pool())
         .await
         .unwrap();

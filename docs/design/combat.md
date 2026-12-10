@@ -69,6 +69,9 @@ Melee between any two creatures; for now a player against a feral dog. Looks are
 - **Effects:** extra swings, bleeds (a part every 2 beats; they pay XP like any hit), a hobble (the target cannot
   swing), a guard (less damage taken) and a heal. Bleeds and hobbles follow only if a swing landed.
 - **Opened by level**, in Attack, Strength, Defence or Constitution. Any weapon or bare hands. NPCs have none yet.
+- **From an implant:** **Clamp** (the Grip Brace) costs 15% charge and no adrenaline: the next hit within 5 beats
+  cannot miss and takes at least 1 off. It starts the global cooldown but does not hold back the ordinary swing. Its
+  kind is `implant`, with `charge` and `sure` (beats) and no skill. It is not on a fresh bar: drag it from the book.
 - **Content:** `content/data/abilities.toml`: `ability.*` with `name`, `description`, `kind`, `skill`, `level`,
   `cooldown` (beats) and any of `hits` (percent of the largest ordinary hit, one swing each), `accuracy`, `bleed`,
   `stun`, `guard`, `heal`. `content-check` validates them. The eight and their numbers are first drafts to tune in play.

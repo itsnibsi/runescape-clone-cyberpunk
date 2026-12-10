@@ -101,6 +101,10 @@ pub enum ClientEvent {
         added: Vec<GroundItem>,
         removed: Vec<u32>,
     },
+    /// Our fitted implants, by implant slot.
+    Implants(Vec<SlotItem>),
+    /// Our implant charge, 0 to 100.
+    Charge(u8),
     /// Our own run energy, 0 to `shared::constants::RUN_ENERGY_MAX`.
     RunEnergy(u16),
     /// Our XP in every skill, by `Skill::index`.
@@ -434,6 +438,11 @@ impl Session {
         self.send(&ClientMessage::Eat { slot });
     }
 
+    /// Use up the charge cell in this inventory slot.
+    pub fn use_cell(&mut self, slot: u8) {
+        self.send(&ClientMessage::UseCell { slot });
+    }
+
     /// Take off what is in a gear slot.
     pub fn unequip(&mut self, slot: u8) {
         self.send(&ClientMessage::Unequip { slot });
@@ -650,6 +659,8 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         ServerMessage::GroundItems { added, removed } => {
             vec![ClientEvent::Ground { added, removed }]
         }
+        ServerMessage::Implants { items } => vec![ClientEvent::Implants(items)],
+        ServerMessage::Charge { percent } => vec![ClientEvent::Charge(percent)],
         ServerMessage::RunEnergy { energy } => vec![ClientEvent::RunEnergy(energy)],
         ServerMessage::Skills { xp } => vec![ClientEvent::Skills(xp)],
         ServerMessage::Vars { values } => vec![ClientEvent::Vars(values)],

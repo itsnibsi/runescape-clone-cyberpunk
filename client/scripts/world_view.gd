@@ -370,10 +370,10 @@ func perform(entry: Dictionary) -> bool:
 			_acting = {}
 			stop_using()
 			if _can_send():
-				if entry.verb == "Eat":
-					conn.eat(entry.target.slot)
-				else:
-					conn.equip(entry.target.slot)
+				match entry.verb:
+					"Eat": conn.eat(entry.target.slot)
+					"Charge": conn.use_cell(entry.target.slot)
+					_: conn.equip(entry.target.slot)
 				return true
 		"panel":
 			if _can_send():
@@ -515,6 +515,18 @@ func _worn_entries(slot: int) -> Array:
 	var def: Dictionary = slot_panels.equipment.info(slot)
 	var target := {"kind": "item", "name": def.name, "examine": def.examine, "level": 0, "slot": slot}
 	return [{"kind": "unequip", "target": target}, {"kind": "examine", "target": target}, {"kind": "cancel"}]
+
+## What can be done with a fitted implant: only a look at it. Dr. Lask takes them out.
+func _implant_entries(slot: int) -> Array:
+	var def: Dictionary = slot_panels.equipment.implants.info(slot)
+	var target := {"kind": "item", "name": def.name, "examine": def.examine, "level": 0, "slot": slot}
+	return [{"kind": "examine", "target": target}, {"kind": "cancel"}]
+
+## The charge orb and the ability bar follow what is fitted and what is left in it.
+func _show_charge() -> void:
+	var page: Control = slot_panels.equipment.implants
+	minimap.show_charge(page.charge, not page.items.is_empty())
+	abilities.set_charge(page.charge)
 
 ## The models that show for these item ids.
 func _worn_models(ids: Array) -> Array:
@@ -692,6 +704,14 @@ func _handle_event(event: Dictionary) -> void:
 				levels[skill.name] = skill.level
 			making.show_levels(levels)
 			abilities.set_levels(levels)
+			slot_panels.equipment.implants.show_constitution(levels.get("Constitution", 10))
+		"implants":
+			slot_panels.equipment.implants.show_items(event.items)
+			abilities.set_given(event.items.map(func(i: Dictionary) -> int: return _library.item(i.item).get("gives", 0)))
+			_show_charge()
+		"charge":
+			slot_panels.equipment.implants.show_charge(event.percent)
+			_show_charge()
 		"adrenaline":
 			abilities.set_adrenaline(event.percent)
 			minimap.show_adrenaline(event.percent)
@@ -870,12 +890,16 @@ func _inventory_words(pos: Vector2) -> Array:
 		return Interaction.parts({"kind": "useon", "using": using.name, "target": _carried(slot)})
 	return Interaction.using_parts(using.name)
 
-## What eating the item under the pointer would give: its full amount, and what of it there is room for now.
+## What eating or using up the item under the pointer would give: its full amount, and for food what of it there is
+## room for now.
 func _heal_note(pos: Vector2) -> String:
 	var bag: Control = slot_panels.inventory
 	if not using.is_empty() or _inventory_words(pos).is_empty():
 		return ""
-	var heal: int = bag.info(bag.slot_under(pos)).get("heal", 0)
+	var def: Dictionary = bag.info(bag.slot_under(pos))
+	if def.get("charge", 0) > 0:
+		return "Restores %d%% implant charge" % def.charge
+	var heal: int = def.get("heal", 0)
 	return "" if heal == 0 else "Heals %d (%d now)" % [heal, clampi(_health.y - _health.x, 0, heal)]
 
 ## The same for what is worn.
@@ -883,6 +907,9 @@ func _equipment_words(pos: Vector2) -> Array:
 	var gear: Control = slot_panels.equipment
 	if menu.visible or settings.visible or windows.editing() or windows.top_at(pos) != "equipment":
 		return []
+	var implant: int = gear.implants.slot_under(pos)
+	if implant >= 0:
+		return Interaction.parts(_implant_entries(implant)[0])
 	var slot: int = gear.slot_under(pos)
 	return Interaction.parts(_worn_entries(slot)[0]) if gear.items.has(slot) else []
 
@@ -1212,6 +1239,8 @@ func _build_windows(layer: CanvasLayer) -> void:
 	gear.library = _library
 	gear.clicked.connect(func(slot: int) -> void: perform(_worn_entries(slot)[0]))
 	gear.menu_requested.connect(func(slot: int, at: Vector2) -> void: menu.open(at, _worn_entries(slot)))
+	gear.implants.menu_requested.connect(func(slot: int, at: Vector2) -> void:
+		menu.open(at, _implant_entries(slot)))
 	var skills := SkillsPanel.new()
 	character = CharacterPanel.new()
 	character.style_chosen.connect(func(style: int) -> void:

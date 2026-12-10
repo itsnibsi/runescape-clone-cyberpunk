@@ -2,6 +2,7 @@
 
 use crate::combat::AbilityKind;
 use crate::equipment::GearSlot;
+use crate::implant::ImplantSlot;
 use crate::skills::Skill;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -80,6 +81,27 @@ pub struct ItemDef {
     /// Health restored by eating it; 0 for what cannot be eaten.
     #[serde(default)]
     pub heal: u32,
+    /// Set for what can be fitted as an implant.
+    #[serde(default)]
+    pub implant: Option<ImplantDef>,
+    /// Implant charge restored by using it up.
+    #[serde(default)]
+    pub charge: u8,
+}
+
+/// Where an implant goes and what it does there.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ImplantDef {
+    pub slot: ImplantSlot,
+    /// What it takes of the capacity.
+    pub load: u8,
+    /// Percent added to the chance to hit.
+    #[serde(default)]
+    pub accuracy: u32,
+    /// The ability it gives while fitted.
+    #[serde(default)]
+    pub ability: Option<String>,
 }
 
 /// Fighting stats of a worn item. Only the main hand has a `speed`, in beats.
@@ -429,8 +451,10 @@ pub struct AbilityDef {
     /// What it does, for the ability book.
     pub description: String,
     pub kind: AbilityKind,
-    /// The skill whose level opens it.
-    pub skill: Skill,
+    /// The skill whose level opens it; none for what an implant gives.
+    #[serde(default)]
+    pub skill: Option<Skill>,
+    #[serde(default = "one")]
     pub level: u8,
     /// Its own wait, in beats, on top of the global one.
     #[serde(default)]
@@ -451,6 +475,12 @@ pub struct AbilityDef {
     /// Percentage of maximum health restored.
     #[serde(default)]
     pub heal: u32,
+    /// Percent of implant charge it spends.
+    #[serde(default)]
+    pub charge: u8,
+    /// Beats within which the next hit cannot miss.
+    #[serde(default)]
+    pub sure: u32,
 }
 
 /// Damage that follows a hit: `percent` of the largest ordinary hit, spread over `beats`.

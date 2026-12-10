@@ -40,3 +40,23 @@ end
 function move_to(x, y, level)
     return yield("move_to", x, y, level)
 end
+
+function fit_implant(item)
+    return yield("fit_implant", item)
+end
+
+function remove_implant(item)
+    return yield("remove_implant", item)
+end
+
+function fitted(item)
+    return yield("fitted", item)
+end
+
+function recharge()
+    return yield("recharge")
+end
+
+function charge()
+    return yield("charge")
+end

@@ -69,7 +69,8 @@ func _draw_row(key: String, row: Control) -> void:
 	var def := state.by_key(key)
 	if def.is_empty():
 		return
-	var open := not state.locked(def)
+	var implant := AbilityState.of_implant(def)
+	var open: bool = not state.locked(def) and (not implant or def.id in state.given)
 	if _hover == key:
 		row.draw_rect(Rect2(Vector2.ZERO, row.size), Color(UiTheme.STEEL, 0.5))
 	AbilityIcon.draw(row, key, Vector2(UiTheme.TIGHT, (ROW - ICON) / 2.0), ICON,
@@ -79,6 +80,8 @@ func _draw_row(key: String, row: Control) -> void:
 	row.draw_string(font, Vector2(left, 15.0), def.name, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT,
 		UiTheme.TEXT if open else UiTheme.DIM)
 	var note := "%s · %s %d" % [def.kind, def.skill, def.level]
+	if implant:
+		note = "%s · %s" % [def.kind, "%d%% charge" % def.charge if open else "not fitted"]
 	row.draw_string(font, Vector2(left, 29.0), note, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL, UiTheme.DIM)
 
 func _on_input(event: InputEvent, key: String, row: Control) -> void:

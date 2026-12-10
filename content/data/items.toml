@@ -259,3 +259,23 @@ examine = "Who owns the level crossing, in writing, with a tea ring on it."
 value = 0
 weight_g = 20
 tradeable = false
+
+[item.grip_brace]
+model = "items/grip_brace.tscn"
+name = "Refit Grip Brace"
+examine = "Somebody else's arm wore it first. Dr. Lask cleaned it. Mostly."
+value = 100
+weight_g = 600
+tradeable = true
+implant = { slot = "arms", load = 2, accuracy = 6, ability = "ability.clamp" }
+
+[item.charge_cell]
+model = "items/charge_cell.tscn"
+name = "Charge cell"
+examine = "Wound by hand and taped twice. Holds most of what you put in."
+value = 8
+weight_g = 55
+stackable = true
+tradeable = true
+charge = 50
+actions = ["Charge"]

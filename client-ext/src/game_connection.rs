@@ -321,6 +321,18 @@ impl GameConnection {
         }
     }
 
+    /// Use up the charge cell in this inventory slot.
+    #[func]
+    fn use_cell(&mut self, slot: i64) {
+        let Ok(slot) = u8::try_from(slot) else {
+            godot_warn!("GameConnection.use_cell: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.use_cell(slot);
+        }
+    }
+
     /// Take off what is in a gear slot.
     #[func]
     fn unequip(&mut self, slot: i64) {
@@ -914,6 +926,12 @@ impl GameConnection {
                         "x" => i64::from(at.x),
                         "y" => i64::from(at.y),
                     });
+                }
+                ClientEvent::Implants(items) => {
+                    out.push(&vdict! { "type" => "implants", "items" => &slot_list(items) });
+                }
+                ClientEvent::Charge(percent) => {
+                    out.push(&vdict! { "type" => "charge", "percent" => i64::from(percent) });
                 }
                 ClientEvent::RunEnergy(energy) => {
                     out.push(&vdict! {

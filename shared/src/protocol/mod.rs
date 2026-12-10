@@ -17,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 26;
+pub const PROTOCOL_VERSION: u16 = 27;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -175,6 +175,10 @@ pub enum ClientMessage {
     /// Intent: use the ability with this content id, at once or as soon as it can be.
     UseAbility {
         ability: u32,
+    },
+    /// Intent: use up the charge cell in this inventory slot.
+    UseCell {
+        slot: u8,
     },
 }
 
@@ -401,6 +405,14 @@ pub enum ServerMessage {
         entity: u32,
         effect: Effect,
         ticks: u32,
+    },
+    /// The recipient's fitted implants, by implant slot, when they change.
+    Implants {
+        items: Vec<SlotItem>,
+    },
+    /// The recipient's implant charge, 0 to 100: on joining and whenever it changes.
+    Charge {
+        percent: u8,
     },
 }
 

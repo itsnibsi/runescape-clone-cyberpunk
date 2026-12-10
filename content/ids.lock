@@ -2,19 +2,20 @@
 version = 1
 
 [next]
-item = 30
+item = 32
 npc = 21
 object = 72
 var = 6
 shop = 3
-recipe = 7
+recipe = 8
 quest = 3
-ability = 9
+ability = 10
 
 [item]
 bin_lid = 11
 burnt_fish = 21
 canvas_pack = 12
+charge_cell = 30
 cooked_canal_fish = 22
 cooked_eel = 23
 cooked_mudcarp = 24
@@ -23,6 +24,7 @@ crossing_deed = 28
 eel_trap = 15
 empty_tin = 5
 gnawed_bone = 27
+grip_brace = 31
 hand_line = 16
 hard_hat = 13
 pipe_wrench = 6
@@ -147,6 +149,7 @@ acres_commissary = 2
 junction_stall = 1
 
 [recipe]
+charge_cell = 7
 cooked_canal_fish = 1
 cooked_eel = 2
 cooked_mudcarp = 3
@@ -160,6 +163,7 @@ errand = 2
 
 [ability]
 brace = 1
+clamp = 9
 gash = 2
 haymaker = 3
 hobble = 4

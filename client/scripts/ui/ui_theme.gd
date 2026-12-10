@@ -14,6 +14,8 @@ const OUTLINE := Color("120f0d")
 const LIFE := Color("c83a2a")
 const ADRENALINE := Color("ffb040")
 const RUN := Color("e8d060")
+## Implant charge, and what spends it.
+const CHARGE := Color("5af0d0")
 ## Names in the chat, and lines the game says itself.
 const CHAT_PLAYER := Color("9cc4e4")
 const CHAT_NPC := Color("ffe060")

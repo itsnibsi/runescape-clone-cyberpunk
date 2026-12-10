@@ -70,3 +70,10 @@ kind = "ultimate"
 skill = "constitution"
 level = 20
 heal = 35
+
+[ability.clamp]
+name = "Clamp"
+description = "The brace locks your grip: your next hit within a few moments cannot miss."
+kind = "implant"
+charge = 15
+sure = 5

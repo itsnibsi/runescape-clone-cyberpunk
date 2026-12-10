@@ -9,6 +9,7 @@ use shared::content::Facing;
 use shared::content::{ContentError, Defs, IdLock, LOCK_FILE, ObjectShape, load_defs};
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
+use shared::implant::{ImplantSlot, capacity};
 use shared::map::HEIGHT_STEP_METRES;
 use shared::map::{MapSquare, load_maps, read_squares};
 use shared::pathfinding::find_path;
@@ -146,13 +147,18 @@ impl ContentLibrary {
     #[func]
     fn abilities(&self) -> VarArray {
         let mut list: Vec<_> = self.defs.abilities.iter().collect();
-        list.sort_by_key(|(_, a)| (a.kind.cost(), a.level, a.name.clone()));
+        // Implant abilities come last: they are not there for everybody.
+        list.sort_by_key(|(_, a)| {
+            let implant = a.kind == AbilityKind::Implant;
+            (implant, a.kind.cost(), a.level, a.name.clone())
+        });
         list.into_iter()
             .map(|(key, def)| {
                 let kind = match def.kind {
                     AbilityKind::Basic => "Basic",
                     AbilityKind::Threshold => "Threshold",
                     AbilityKind::Ultimate => "Ultimate",
+                    AbilityKind::Implant => "Implant",
                 };
                 let beats = u64::from(def.cooldown) * TICKS_PER_BEAT;
                 vdict! {
@@ -161,7 +167,8 @@ impl ContentLibrary {
                     "name" => def.name.as_str(),
                     "description" => def.description.as_str(),
                     "kind" => kind,
-                    "skill" => def.skill.name(),
+                    "skill" => def.skill.map_or("", |s| s.name()),
+                    "charge" => i64::from(def.charge),
                     "level" => i64::from(def.level),
                     "cooldown" => Duration::from_millis(beats * TICK_MS).as_secs_f64(),
                     "cost" => i64::from(def.kind.cost()),
@@ -325,6 +332,21 @@ impl ContentLibrary {
             .collect()
     }
 
+    /// The implant slots' names, in the order implants are stored by.
+    #[func]
+    fn implant_slots(&self) -> PackedStringArray {
+        ImplantSlot::ALL
+            .iter()
+            .map(|slot| GString::from(slot.label()))
+            .collect()
+    }
+
+    /// The load of implants a Constitution level can carry.
+    #[func]
+    fn implant_capacity(&self, constitution: i64) -> i64 {
+        i64::from(capacity(u8::try_from(constitution).unwrap_or(0)))
+    }
+
     /// `{key, name, examine, model, stackable, actions, worn_model, wear_slot, buy_price,
     /// sell_price}` of the item with content
     /// id `id`, or empty. `wear_slot` is its place in `gear_slots`, or -1. The prices are a shop's: what it asks, and
@@ -346,6 +368,11 @@ impl ContentLibrary {
             "model" => def.model.as_str(),
             "stackable" => def.stackable,
             "heal" => i64::from(def.heal),
+            "charge" => i64::from(def.charge),
+            "implant_slot" => def.implant.as_ref().map_or(-1, |i| i.slot.index() as i64),
+            "load" => def.implant.as_ref().map_or(0, |i| i64::from(i.load)),
+            "gives" => def.implant.as_ref().and_then(|i| i.ability.as_deref())
+                .and_then(|a| self.ids.id(a)).map_or(0, i64::from),
             "actions" => &strings(&def.actions),
             "worn_model" => def.wear.as_ref().map_or("", |w| w.model.as_str()),
             "wear_slot" => def

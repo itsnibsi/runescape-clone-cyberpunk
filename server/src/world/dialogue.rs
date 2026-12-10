@@ -287,6 +287,13 @@ impl World {
                     break;
                 }
                 Request::Level(skill) => Answer::Number(i32::from(self.level(id, skill))),
+                Request::FitImplant(item) => Answer::Yes(self.fit_implant(id, item)),
+                Request::RemoveImplant(item) => Answer::Yes(self.remove_implant(id, item)),
+                Request::Fitted(item) => Answer::Yes(self.has_fitted(id, item)),
+                Request::Recharge => Answer::Yes(self.recharge(id)),
+                Request::Charge => {
+                    Answer::Number(self.players.get(&id).map_or(0, |p| i32::from(p.charge)))
+                }
                 Request::MoveTo { x, y, level } => {
                     Answer::Yes(self.move_player(id, TileCoord::new(x, y, level), out))
                 }

@@ -77,6 +77,24 @@ func _ability_presses() -> Variant:
 	state.refused()
 	if state.queued != 1 or state.armed != 2:
 		return "a refusal does not put back what the server said"
+	return _implant_presses()
+
+## An implant's ability needs its implant and charge: without them a press waits for nothing.
+func _implant_presses() -> String:
+	var state: RefCounted = load("res://scripts/ui/ability_state.gd").new()
+	var def := {"id": 3, "key": "c", "kind": "Implant", "skill": "", "level": 1, "cost": 0, "charge": 15}
+	state.list = [def]
+	state.press(3)
+	if state.affordable(def) or state.queued != 0 or state.armed != 0:
+		return "an ability nothing gives can be used"
+	state.set_given([3])
+	state.set_charge(10)
+	if state.affordable(def):
+		return "an implant ability needs no charge"
+	state.set_charge(15)
+	state.press(3)
+	if state.queued != 3:
+		return "a charged implant ability is not next"
 	return ""
 
 ## How many items, and how much money, are written. Shortening never rounds up.
@@ -181,7 +199,7 @@ func _making() -> Variant:
 	panel.show_levels({"Fabrication": 5})
 	panel.open(station)
 	await get_tree().process_frame
-	if panel.title() != "Workbench" or panel.names() != ["Shiv", "Eel trap", "Welding mask"]:
+	if panel.title() != "Workbench" or panel.names() != ["Shiv", "Charge cell", "Eel trap", "Welding mask"]:
 		return "the %s lists %s" % [panel.title(), panel.names()]
 	var notes := [panel.note_of("Shiv"), panel.note_of("Eel trap"), panel.note_of("Welding mask")]
 	if notes != ["1 scrap steel", "3 copper wire, 1 scrap steel", "Fabrication 15"]:

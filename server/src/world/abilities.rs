@@ -4,7 +4,7 @@ use super::combat::Event;
 use super::interaction::{Action, Target};
 use super::player::PlayerId;
 use super::{Outbound, World};
-use shared::combat::{BLEED_EVERY_BEATS, GLOBAL_COOLDOWN_BEATS, max_hit};
+use shared::combat::{AbilityKind, BLEED_EVERY_BEATS, GLOBAL_COOLDOWN_BEATS, max_hit};
 use shared::constants::TICKS_PER_BEAT;
 use shared::content::AbilityDef;
 use shared::protocol::{Effect, ServerMessage};
@@ -22,6 +22,7 @@ pub struct Bleed {
 
 const NO_TARGET: &str = "You are not fighting anything.";
 const NOT_READY: &str = "Not ready yet.";
+const NOT_FITTED: &str = "You have nothing fitted that does that.";
 
 const fn ticks(beats: u32) -> u64 {
     beats as u64 * TICKS_PER_BEAT
@@ -53,7 +54,9 @@ impl World {
         };
         let ready = player.cooldowns.get(&ability).copied().unwrap_or(0);
         let soon = self.tick + ticks(u32::from(GLOBAL_COOLDOWN_BEATS));
-        player.adrenaline >= def.kind.cost() && ready <= soon
+        let implant = def.kind != AbilityKind::Implant
+            || (self.gives_ability(player, ability) && player.charge >= def.charge);
+        implant && player.adrenaline >= def.kind.cost() && ready <= soon
     }
 
     /// Stage 1: take a press, or say why not. Pressing what is already waiting calls it off.
@@ -67,10 +70,16 @@ impl World {
         let waiting = [player.queued, player.armed].contains(&Some(ability));
         let soon = self.ready_soon(id, ability);
         let fighting = self.opponent(id).is_some();
+        let implant = def.kind == AbilityKind::Implant;
+        let unmet = def.skill.filter(|&skill| self.level(id, skill) < def.level);
         let why = if waiting {
             None
-        } else if self.level(id, def.skill) < def.level {
-            Some(format!("Needs {} {}.", def.skill.name(), def.level))
+        } else if let Some(skill) = unmet {
+            Some(format!("Needs {} {}.", skill.name(), def.level))
+        } else if implant && !self.gives_ability(player, ability) {
+            Some(NOT_FITTED.to_string())
+        } else if implant && player.charge < def.charge {
+            Some(format!("Needs {}% charge.", def.charge))
         } else if !def.hits.is_empty() && !fighting {
             Some(NO_TARGET.to_string())
         } else if soon || fighting {
@@ -120,7 +129,7 @@ impl World {
         (!waiting).then(|| (ability, def.clone()))
     }
 
-    /// Use a waiting ability that needs no target. Whether that was this creature's swing.
+    /// Use a waiting ability that needs no target. Whether that was this creature's swing; an implant's is not.
     pub(super) fn use_self_ability(&mut self, id: u32) -> bool {
         let Some((ability, def)) = self.usable(PlayerId(id)) else {
             return false;
@@ -129,7 +138,7 @@ impl World {
             return false;
         }
         self.use_ability(PlayerId(id), ability, &def, None);
-        true
+        def.kind != AbilityKind::Implant
     }
 
     /// Use the waiting ability on `target`, which is in reach, if it is ready.
@@ -178,7 +187,18 @@ impl World {
             return;
         };
         let tick = self.tick;
-        self.commit(id.0, speed);
+        let implant = def.kind == AbilityKind::Implant;
+        if implant {
+            // It starts the global cooldown and leaves the swing timer alone.
+            if let Some(player) = self.players.get_mut(&id) {
+                player.creature.ready_at = tick + ticks(u32::from(GLOBAL_COOLDOWN_BEATS));
+                player.creature.sure_until = tick + ticks(def.sure);
+                player.charge = player.charge.saturating_sub(def.charge);
+                player.waits_dirty = true;
+            }
+        } else {
+            self.commit(id.0, speed);
+        }
         let max = self.max_health_for(id.0);
         let Some(player) = self.players.get_mut(&id) else {
             return;

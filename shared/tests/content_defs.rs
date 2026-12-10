@@ -608,6 +608,19 @@ fn gear_must_be_worn_and_a_speed_belongs_to_a_weapon() {
 }
 
 #[test]
+fn implants_and_charge_cells_are_whole() {
+    let cell = format!("[item.cell]\n{NAMED}charge = 50\n");
+    assert_one_error(&cell, "item.cell", "Charge");
+    let implant = |rest: &str| format!("[item.arm]\n{NAMED}{rest}\n");
+    let weightless = implant("implant = { slot = \"arms\", load = 0 }");
+    assert_one_error(&weightless, "item.arm", "load");
+    let stacked = implant("stackable = true\nimplant = { slot = \"arms\", load = 1 }");
+    assert_one_error(&stacked, "item.arm", "stack");
+    let lost = implant("implant = { slot = \"arms\", load = 1, ability = \"ability.none\" }");
+    assert_one_error(&lost, "item.arm", "ability.none");
+}
+
+#[test]
 fn only_food_is_eaten_and_food_is_eaten() {
     let bare = "[item.pie]
 name = \"P\"

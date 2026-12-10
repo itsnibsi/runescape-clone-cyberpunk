@@ -66,6 +66,11 @@ declare function move_to(x: number, y: number, level: number): boolean
 declare function level_of(skill: {skills}): number
 declare function on_npc_timer(npc: NpcKey, name: string, beats: {{ number }}, run: () -> ()): ()
 declare function relocate(): boolean
+declare function fit_implant(item: ItemKey): boolean
+declare function remove_implant(item: ItemKey): boolean
+declare function fitted(item: ItemKey): boolean
+declare function recharge(): boolean
+declare function charge(): number
 declare function say(text: string): ()
 declare function options(first: string, ...: string): number
 declare function message(text: string): ()

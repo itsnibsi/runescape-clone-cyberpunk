@@ -37,6 +37,9 @@ mod equipment_tests;
 mod facing_tests;
 #[cfg(test)]
 mod gather_tests;
+#[cfg(test)]
+mod implant_tests;
+mod implants;
 pub mod interaction;
 pub mod interest;
 mod items;
@@ -88,6 +91,7 @@ use shared::constants::{
 use shared::content::AbilityDef;
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
+use shared::implant::{CHARGE_MAX, ImplantSlot};
 use shared::inventory::{BANK_SLOTS, Container, INVENTORY_SLOTS, SlotItem};
 use shared::protocol::{
     ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage, UseTarget,
@@ -317,6 +321,7 @@ impl World {
         self.stage_item_views(&mut out);
         self.stage_cache_views(&mut out);
         self.stage_ability_views(&mut out);
+        self.stage_implant_views(&mut out);
         self.stage_bank_views(&mut out);
         self.stage_shop_views(&mut out);
         self.stage_make_views(&mut out);
@@ -377,6 +382,8 @@ impl World {
                         self.equip(id, slot);
                     } else if let ClientMessage::Eat { slot } = msg {
                         self.eat(id, slot, out);
+                    } else if let ClientMessage::UseCell { slot } = msg {
+                        self.use_cell(id, slot, out);
                     } else if let ClientMessage::UseAbility { ability } = msg {
                         presses.insert(id, ability);
                     } else if let ClientMessage::SetCombatStyle { style } = msg {
@@ -515,6 +522,10 @@ impl World {
                 queued_sent: Some((None, None)),
                 cooldowns: BTreeMap::new(),
                 waits_dirty: false,
+                implants_dirty: !profile.implants.is_empty(),
+                implants: Container::from_items(ImplantSlot::ALL.len(), &profile.implants),
+                charge: profile.charge.min(CHARGE_MAX),
+                charge_sent: None,
                 cache_dirty: profile.cache.is_some(),
                 cache: profile.cache,
             },
@@ -944,6 +955,10 @@ impl World {
             }
             h.tile(p.pos);
             h.u64(u64::from(p.adrenaline));
+            h.u64(u64::from(p.charge));
+            for s in p.implants.items() {
+                h.u64(u64::from(s.item));
+            }
             h.u64(p.last_ability);
             h.u64(u64::from(p.queued.unwrap_or(0)));
             h.u64(u64::from(p.armed.unwrap_or(0)));
@@ -1081,6 +1096,8 @@ fn save_of(player: &Player) -> SaveRequest {
             health: (player.creature.health < World::max_health_of(player))
                 .then_some(player.creature.health),
             cache: player.cache.clone(),
+            implants: player.implants.items(),
+            charge: player.charge,
         },
         audit: Vec::new(),
     }
@@ -1154,7 +1171,8 @@ mod tests {
             max: 100,
         };
         let energy = ServerMessage::RunEnergy { energy: 10_000 };
-        let all = [welcome, health, energy];
+        let charge = ServerMessage::Charge { percent: 100 };
+        let all = [welcome, health, energy, charge];
         assert_eq!(out, all.map(|msg| Outbound { conn: c, msg }));
         assert_eq!(w.pos(c), SPAWN);
     }
@@ -1463,11 +1481,13 @@ mod tests {
     fn kinds(out: &[Outbound], conn: ConnId) -> String {
         out.iter()
             .filter(|o| o.conn == conn)
-            // Run energy and health have their own tests.
+            // Run energy, health and charge have their own tests.
             .filter(|o| {
                 !matches!(
                     o.msg,
-                    ServerMessage::RunEnergy { .. } | ServerMessage::Health { .. }
+                    ServerMessage::RunEnergy { .. }
+                        | ServerMessage::Health { .. }
+                        | ServerMessage::Charge { .. }
                 )
             })
             .map(|o| match o.msg {

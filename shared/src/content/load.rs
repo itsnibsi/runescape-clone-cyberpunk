@@ -47,6 +47,7 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
     loader.check_gathering();
     loader.check_drops();
     loader.check_recipes();
+    loader.check_implants();
     loader.check_quests();
     if loader.errors.is_empty() {
         Ok(loader.defs)
@@ -402,6 +403,30 @@ impl Loader {
         }
     }
 
+    /// The abilities implants give, once every file is in.
+    fn check_implants(&mut self) {
+        let mut problems = Vec::new();
+        for (key, item) in &self.defs.items {
+            let Some(wanted) = item.implant.as_ref().and_then(|i| i.ability.as_ref()) else {
+                continue;
+            };
+            let wrong = match self.defs.abilities.get(wanted) {
+                Some(def) if def.kind == crate::combat::AbilityKind::Implant => continue,
+                Some(_) => format!("{wanted} is not an implant's ability"),
+                // An ability that was declared but broken already has its own error.
+                None if wanted.starts_with("ability.") && self.seen.contains_key(wanted) => {
+                    continue;
+                }
+                None => format!("no such ability {wanted:?}"),
+            };
+            problems.push((key.clone(), wrong));
+        }
+        for (key, message) in problems {
+            let file = self.seen[&key].clone();
+            self.error(&file, Some(&key), message);
+        }
+    }
+
     /// What recipes use, make and are made at, once every file is in.
     fn check_recipes(&mut self) {
         let mut problems = Vec::new();
@@ -557,6 +582,24 @@ const STANDARD_ITEM_OPTIONS: [&str; 2] = ["Use", "Drop"];
 const WEAR_OPTIONS: [&str; 2] = ["Wear", "Equip"];
 
 fn check_item_actions(def: &super::ItemDef) -> Result<(), String> {
+    if let Some(implant) = &def.implant {
+        if implant.load == 0 {
+            return Err("an implant has a load of at least 1".into());
+        }
+        if def.stackable || def.wear.is_some() || def.heal > 0 || def.charge > 0 {
+            return Err("an implant does not stack, and is neither worn nor used up".into());
+        }
+    }
+    let charged = def.actions.iter().any(|a| a == "Charge");
+    if charged || def.charge > 0 {
+        let whole =
+            def.actions == ["Charge"] && (1..=crate::implant::CHARGE_MAX).contains(&def.charge);
+        return if whole && def.wear.is_none() && def.heal == 0 {
+            Ok(())
+        } else {
+            Err("a charge cell has the one option Charge and a charge of 1 to 100".into())
+        };
+    }
     let eaten = def.actions.iter().any(|a| a == "Eat");
     if eaten && def.heal == 0 {
         return Err("something eaten needs a heal".into());
@@ -613,8 +656,16 @@ fn var_default(ty: &VarType, default: Option<toml::Value>) -> Result<VarValue, S
 }
 
 fn check_ability(def: &super::AbilityDef) -> Result<(), String> {
+    use crate::combat::AbilityKind;
     if def.name.trim().is_empty() || def.description.trim().is_empty() {
         return Err("name and description must not be empty".into());
+    }
+    if def.kind == AbilityKind::Implant {
+        if def.skill.is_some() || !(1..=crate::implant::CHARGE_MAX).contains(&def.charge) {
+            return Err("an implant's ability takes 1 to 100 charge and no skill".into());
+        }
+    } else if def.charge > 0 || def.sure > 0 {
+        return Err("charge and sure belong to implant abilities".into());
     }
     let combat = [
         Skill::Attack,
@@ -622,7 +673,7 @@ fn check_ability(def: &super::AbilityDef) -> Result<(), String> {
         Skill::Defence,
         Skill::Constitution,
     ];
-    if !combat.contains(&def.skill) {
+    if def.kind != AbilityKind::Implant && !def.skill.is_some_and(|s| combat.contains(&s)) {
         return Err("an ability is opened by a combat skill".into());
     }
     if !(1..=MAX_LEVEL).contains(&def.level) {
@@ -632,8 +683,8 @@ fn check_ability(def: &super::AbilityDef) -> Result<(), String> {
         if def.accuracy > 0 || def.bleed.is_some() || def.stun > 0 {
             return Err("accuracy, bleed and stun need hits".into());
         }
-        if def.guard.is_none() && def.heal == 0 {
-            return Err("an ability needs hits, a guard or a heal".into());
+        if def.guard.is_none() && def.heal == 0 && def.sure == 0 {
+            return Err("an ability needs hits, a guard, a heal or a sure hit".into());
         }
     }
     if def.hits.len() > 4 || def.hits.iter().any(|&p| !(1..=1000).contains(&p)) {

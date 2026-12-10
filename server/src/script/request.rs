@@ -137,6 +137,11 @@ impl Keys {
                     default: var.default,
                 }
             }
+            "fit_implant" => Request::FitImplant(self.item(values.next())?),
+            "remove_implant" => Request::RemoveImplant(self.item(values.next())?),
+            "fitted" => Request::Fitted(self.item(values.next())?),
+            "recharge" => Request::Recharge,
+            "charge" => Request::Charge,
             "relocate" => Request::Relocate,
             "level_of" => {
                 let name = text(values.next())?;

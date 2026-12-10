@@ -43,11 +43,6 @@ name = "Dr. Lask"
 examine = "Clean hands. Everything else is negotiable."
 options = ["Talk to"]
 model = "characters/medic.tscn"
-says = [
-  "Out of gauze. Don't tell anyone.",
-  "If it still bends, it isn't broken.",
-  "Boil it first. Whatever it is.",
-]
 
 [npc.canal_fisher]
 name = "Fisher"

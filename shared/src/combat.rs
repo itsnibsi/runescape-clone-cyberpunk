@@ -38,13 +38,15 @@ pub enum AbilityKind {
     Basic,
     Threshold,
     Ultimate,
+    /// From a fitted implant: it spends charge, and neither needs nor builds adrenaline.
+    Implant,
 }
 
 impl AbilityKind {
     /// Adrenaline that has to be held to use it.
     pub fn cost(self) -> u8 {
         match self {
-            AbilityKind::Basic => 0,
+            AbilityKind::Basic | AbilityKind::Implant => 0,
             AbilityKind::Threshold => ADRENALINE_THRESHOLD,
             AbilityKind::Ultimate => ADRENALINE_ULTIMATE,
         }

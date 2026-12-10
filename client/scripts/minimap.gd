@@ -52,6 +52,8 @@ var _compass := Round.new()
 var _orb := Round.new()
 var _life := Round.new()
 var _rush := Round.new()
+var _cell := Round.new()
+var _charge := 100
 var _adrenaline := 0
 var _health := Vector2i(100, 100)
 
@@ -78,6 +80,12 @@ func _init() -> void:
 	_rush.draw.connect(_draw_rush)
 	add_child(_rush)
 	_rush.tooltip_text = "Adrenaline 0%"
+	# Implant charge, shown while something is fitted.
+	_cell.size = Vector2(CORNER, CORNER) * 2.0
+	_cell.mouse_filter = Control.MOUSE_FILTER_PASS
+	_cell.draw.connect(_draw_charge)
+	_cell.visible = false
+	add_child(_cell)
 	_orb.tooltip_text = "Run (R)"
 	_compass.tooltip_text = "Face north"
 	resized.connect(_arrange)
@@ -88,6 +96,8 @@ func _arrange() -> void:
 	_orb.position = Vector2(size.x - CORNER * 2.0 - INSET, INSET)
 	_life.position = _orb.position + Vector2(0.0, CORNER * 2.0 + INSET)
 	_rush.position = _life.position + Vector2(0.0, CORNER * 2.0 + INSET)
+	# Under the compass: the right side is full at the smallest size.
+	_cell.position = _compass.position + Vector2(0.0, CORNER * 2.0 + INSET)
 	_map.queue_redraw()
 
 ## `PASS` with accepted clicks: buttons stop here, while a camera drag crossing the map carries on.
@@ -152,6 +162,23 @@ func show_adrenaline(percent: int) -> void:
 
 func adrenaline_text() -> String:
 	return str(_adrenaline)
+
+## Implant charge, under the compass: a teal ring that opens as it is spent.
+func show_charge(percent: int, fitted: bool) -> void:
+	_charge = percent
+	_cell.visible = fitted
+	_cell.tooltip_text = "Implant charge %d%%" % percent
+	_cell.queue_redraw()
+
+## What the charge orb reads, or "" while it is hidden.
+func charge_text() -> String:
+	return str(_charge) if _cell.visible else ""
+
+func _draw_charge() -> void:
+	var centre := _dial(_cell)
+	if _charge > 0:
+		_cell.draw_arc(centre, CORNER - 4.0, -PI / 2.0, -PI / 2.0 + TAU * _charge / 100.0, 40, UiTheme.CHARGE, 2.0, true)
+	_letter(_cell, centre, str(_charge), 13, UiTheme.TEXT)
 
 func _draw_rush() -> void:
 	var centre := _dial(_rush)

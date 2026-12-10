@@ -767,6 +767,22 @@ mod tests {
         assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), set);
     }
 
+    /// Protocol 27 appends implants.
+    #[test]
+    fn golden_bytes_implants() {
+        let cell = ClientMessage::UseCell { slot: 2 };
+        let bytes = encode(&cell).unwrap();
+        assert_eq!(bytes[1..], [2]);
+        assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), cell);
+        for msg in [
+            ServerMessage::Implants { items: Vec::new() },
+            ServerMessage::Charge { percent: 85 },
+        ] {
+            let bytes = encode(&msg).unwrap();
+            assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), msg);
+        }
+    }
+
     /// Protocol 26 appends abilities.
     #[test]
     fn golden_bytes_abilities() {

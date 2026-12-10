@@ -8,6 +8,7 @@ extends Node
 ## `--make` (with `--at=` beside the workbench) takes some salvage to it and shows the make window.
 ## `--journal` shows the quest journal. `--commands` opens the help window. `--dev` opens the dev view in full. `--talk` shows Mara's first choices, `--line` their first line.
 ## `--gear` puts on one of everything wearable and shows the Equipment window.
+## `--implant` (with `--at=` beside Dr. Lask) buys the brace, uses Clamp and shows the Implants tab.
 ## `--shop` (with `--at=` beside the stall) sells Bel a few things and shows the shop; `--sell` too shows its Sell tab.
 ## `--bank` (with `--at=` beside the ticket window) banks a few things and shows the bank on its equipment tab.
 ## `--skills` (with `--at=` beside a fishing spot) sets a few levels, fishes and shows the Skills window.
@@ -129,6 +130,27 @@ func run(args: PackedStringArray) -> void:
 			conn.equip(slot)
 			await get_tree().create_timer(0.2).timeout
 		world.windows.show_window("equipment")
+	if "--implant" in args:
+		conn.say("::item scrip 400")
+		await get_tree().create_timer(0.5).timeout
+		for id: int in world.npcs:
+			if world.npcs[id].name == "Dr. Lask":
+				conn.interact_npc(id, 0, false)
+		# Through what they say to the choice, and take the first.
+		var page: Control = world.slot_panels.equipment.implants
+		var give_up := Time.get_ticks_msec() + 30000
+		while Time.get_ticks_msec() < give_up and page.items.is_empty():
+			await get_tree().create_timer(0.4).timeout
+			if world.dialogue.visible:
+				world.dialogue.key(KEY_1)
+				world.dialogue.key(KEY_SPACE)
+		world.windows.show_window("equipment")
+		world.slot_panels.equipment.show_tab(1)
+		for def: Dictionary in world.abilities.list:
+			if def.key == "ability.clamp":
+				world.ability_bar.place(def.key, 0)
+				world.abilities.press(def.id)
+		await get_tree().create_timer(2.0).timeout
 	if "--cache" in args:
 		for name: String in ["scrap_steel", "scrip 400", "copper_wire 12", "::die"]:
 			conn.say(name if name.begins_with("::") else "::item " + name)

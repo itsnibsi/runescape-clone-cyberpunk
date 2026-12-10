@@ -45,6 +45,8 @@ pub struct Creature {
     pub guarded_until: u64,
     pub guard_percent: u32,
     pub bleed: Option<Bleed>,
+    /// Until this tick its next hit cannot miss.
+    pub sure_until: u64,
 }
 
 /// Something that happened in a fight, told to those who can see it once the tick is over.
@@ -84,6 +86,8 @@ pub(super) struct Stats {
     pub(super) damage: u32,
     armour: u32,
     pub(super) speed: u8,
+    /// Percent added to the chance to hit.
+    pub(super) boost: u32,
 }
 
 const KNOCKED_OUT: &str = "You black out. You wake at the clinic.";
@@ -162,6 +166,7 @@ impl World {
                 damage: 0,
                 armour: 0,
                 speed: UNARMED_SPEED_BEATS,
+                boost: self.implant_boost(player),
             };
             for slot in GearSlot::ALL {
                 let worn = player.worn.get(slot.index());
@@ -185,6 +190,7 @@ impl World {
             damage: fight.damage,
             armour: fight.armour,
             speed: fight.speed,
+            boost: 0,
         })
     }
 
@@ -412,10 +418,18 @@ impl World {
             c.last_fight = tick;
         }
         let chance = hit_chance_permille(a.attack, a.accuracy + bonus, d.defence, d.armour);
-        let landed = self.rng.between(1, 1000) <= u64::from(chance);
+        let chance = (chance * (100 + a.boost) / 100).min(1000);
+        let sure = self.creature(attacker).is_some_and(|c| tick < c.sure_until);
+        if sure && let Some(c) = self.creature_mut(attacker) {
+            c.sure_until = 0;
+        }
+        // Rolled either way, so that what follows draws the same numbers.
+        let landed = self.rng.between(1, 1000) <= u64::from(chance) || sure;
         let rolled = if landed {
             let most = max_hit(a.strength, a.damage) * power / 100;
-            self.rng.between(0, u64::from(most)) as u32
+            // A sure hit takes something off.
+            let least = u64::from(sure && most > 0);
+            self.rng.between(least, u64::from(most)) as u32
         } else {
             0
         };
@@ -770,6 +784,7 @@ impl World {
                 c.ready_at,
                 c.stunned_until,
                 c.guarded_until,
+                c.sure_until,
                 c.bleed.map_or(0, |b| u64::from(b.left) << 32 | b.next),
             ]);
         }

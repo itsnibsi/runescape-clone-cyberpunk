@@ -96,6 +96,16 @@ pub enum Request {
         value: i32,
         default: i32,
     },
+    /// Fit one of this item from the inventory; answered yes or no.
+    FitImplant(u32),
+    /// Take this fitted item out into the inventory; answered yes or no.
+    RemoveImplant(u32),
+    /// Whether this item is fitted.
+    Fitted(u32),
+    /// Fill the implant charge; answered no if it was full.
+    Recharge,
+    /// The implant charge, answered with a number.
+    Charge,
     /// The player's level in a skill, answered with a number.
     Level(Skill),
     /// Move the NPC whose timer this is to another of its places.

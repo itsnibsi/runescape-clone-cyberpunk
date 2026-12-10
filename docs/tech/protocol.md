@@ -28,6 +28,11 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 27 (implants)
+Client adds `UseCell { slot }`: use up the charge cell in that inventory slot. Server adds, to the player alone,
+`Implants { items }` (fitted implants by implant slot, when they change and on joining with any) and
+`Charge { percent }` (on joining, then each change). An implant's ability is used with `UseAbility`.
+
 ### Protocol 26 (abilities)
 Client adds `UseAbility { ability }` (content id): use it at once or as soon as it can be. Server adds, to the player
 alone, `Adrenaline { percent }` (0 on joining, then each change), `Cooldowns { global, abilities }` (ticks left, when a

@@ -34,6 +34,8 @@ fn world_stocking(lines: Vec<(u32, u32)>) -> TestWorld {
         tradeable,
         gear: None,
         heal: 0,
+        implant: None,
+        charge: 0,
     };
     let scene = Scene {
         npcs: vec![SceneNpc {

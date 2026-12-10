@@ -16,6 +16,10 @@ var adrenaline := 0
 var queued := 0
 ## The id shown as armed, waiting for adrenaline or its cooldown, or 0.
 var armed := 0
+## Implant charge, 0 to 100.
+var charge := 100
+## The ids of the abilities that fitted implants give.
+var given: Array = []
 
 var _confirmed := [0, 0]
 var _levels := {}  # skill name -> level
@@ -45,9 +49,22 @@ func set_levels(levels: Dictionary) -> void:
 func locked(def: Dictionary) -> bool:
 	return int(_levels.get(def.skill, 1)) < def.level
 
+static func of_implant(def: Dictionary) -> bool:
+	return def.get("kind", "") == "Implant"
+
 ## Whether it could be used but for a wait.
 func affordable(def: Dictionary) -> bool:
+	if of_implant(def):
+		return def.id in given and charge >= def.charge
 	return not locked(def) and adrenaline >= def.cost
+
+func set_charge(percent: int) -> void:
+	charge = percent
+	changed.emit()
+
+func set_given(ids: Array) -> void:
+	given = ids
+	changed.emit()
 
 func press(id: int) -> void:
 	var def := by_id(id)
@@ -57,7 +74,8 @@ func press(id: int) -> void:
 		queued = 0
 	elif id == armed:
 		armed = 0
-	elif not locked(def):
+	# An implant's never waits for what it lacks: the server says what is wrong.
+	elif not locked(def) and (affordable(def) or not of_implant(def)):
 		if affordable(def) and wait(id).x <= SHORT_WAIT:
 			queued = id
 		else:

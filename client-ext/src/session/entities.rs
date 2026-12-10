@@ -221,6 +221,8 @@ impl EntityTable {
             | ClientEvent::Appearance { .. }
             | ClientEvent::Ground { .. }
             | ClientEvent::RunEnergy(_)
+            | ClientEvent::Implants(_)
+            | ClientEvent::Charge(_)
             | ClientEvent::Skills(_)
             | ClientEvent::Vars(_)
             | ClientEvent::Health { .. }

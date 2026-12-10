@@ -29,6 +29,10 @@ static func draw(on: CanvasItem, key: String, at: Vector2, side: float, color: C
 			on.draw_arc(Vector2(12, 12), 9.0, -PI * 0.3, PI * 1.4, 20, color, 2.0, true)
 			on.draw_line(Vector2(12, 8), Vector2(12, 16), color, 3.0, true)
 			on.draw_line(Vector2(8, 12), Vector2(16, 12), color, 3.0, true)
+		"ability.clamp":  # two jaws closed on a bar
+			on.draw_polyline([Vector2(18, 4), Vector2(6, 4), Vector2(6, 10), Vector2(11, 10)], color, 2.5, true)
+			on.draw_polyline([Vector2(18, 20), Vector2(6, 20), Vector2(6, 14), Vector2(11, 14)], color, 2.5, true)
+			on.draw_line(Vector2(9, 12), Vector2(22, 12), color, 3.0, true)
 		_:
 			on.draw_circle(Vector2(12, 12), 6.0, color, false, 2.0, true)
 	on.draw_set_transform(Vector2.ZERO)

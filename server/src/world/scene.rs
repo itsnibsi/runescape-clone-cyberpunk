@@ -5,6 +5,7 @@ use shared::content::AbilityDef;
 use shared::content::{Content, FightDef, GatherDef, GearDef, RecipeDef, VarValue};
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
+use shared::implant::ImplantSlot;
 use shared::map::WorldMap;
 use shared::reach::Footprint;
 use shared::shop::CURRENCY_KEY;
@@ -169,6 +170,20 @@ pub struct ItemInfo {
     pub gear: Option<GearDef>,
     /// Health restored by eating it.
     pub heal: u32,
+    pub implant: Option<Implant>,
+    /// Implant charge restored by using it up.
+    pub charge: u8,
+}
+
+/// What a fitted implant is to the world.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Implant {
+    pub slot: ImplantSlot,
+    pub load: u8,
+    /// Percent added to the chance to hit.
+    pub accuracy: u32,
+    /// By content id.
+    pub ability: Option<u32>,
 }
 
 /// What the world needs to know of a script variable.
@@ -313,6 +328,13 @@ impl Scene {
                     tradeable: def.tradeable,
                     gear: def.gear,
                     heal: def.heal,
+                    implant: def.implant.as_ref().map(|i| Implant {
+                        slot: i.slot,
+                        load: i.load,
+                        accuracy: i.accuracy,
+                        ability: i.ability.as_ref().and_then(|key| content.ids.id(key)),
+                    }),
+                    charge: def.charge,
                 };
                 Some((content.ids.id(key)?, info))
             })
@@ -390,10 +412,12 @@ impl Scene {
             .iter()
             .filter_map(|(key, def)| Some((content.ids.id(key)?, def.clone())))
             .collect();
-        unlocks.extend(abilities.values().map(|a| Unlock {
-            skill: a.skill,
-            level: a.level,
-            name: a.name.clone(),
+        unlocks.extend(abilities.values().filter_map(|a| {
+            Some(Unlock {
+                skill: a.skill?,
+                level: a.level,
+                name: a.name.clone(),
+            })
         }));
         unlocks.sort_by(|a, b| (a.level, &a.name).cmp(&(b.level, &b.name)));
         unlocks.dedup();
@@ -558,6 +582,8 @@ mod tests {
         let made = [Skill::Fabrication, Skill::Cooking]
             .into_iter()
             .flat_map(|skill| [1, 5, 15].map(|level| (skill, level)));
+        // And the charge cell.
+        let made = made.chain([(Skill::Fabrication, 3)]);
         assert_eq!(rungs, made.collect());
         let trap = &scene.recipes[&content.ids.id("recipe.eel_trap").unwrap()];
         let item = |key| content.ids.id(key).unwrap();

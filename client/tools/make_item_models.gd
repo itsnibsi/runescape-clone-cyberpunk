@@ -22,6 +22,7 @@ const RED := Color(0.60, 0.17, 0.12)
 const HAT := Color(0.80, 0.58, 0.12)
 const CANVAS := Color(0.42, 0.38, 0.24)
 const LEATHER := Color(0.36, 0.25, 0.16)
+const TEAL := Color(0.35, 0.94, 0.82)
 
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
@@ -123,6 +124,16 @@ func _initialize() -> void:
 		"burnt_fish": [["sphere", Vector3(0.36, 0.08, 0.14), Vector3(0.0, 0.045, 0.0), Vector3(0, 0, 0), DARK],
 			["prism", Vector3(0.12, 0.11, 0.025), Vector3(-0.21, 0.045, 0.0), Vector3(90, 0, -90), DARK],
 			["box", Vector3(0.07, 0.015, 0.05), Vector3(0.04, 0.085, 0.01), Vector3(0, 30, 0), STEEL.darkened(0.2)]],
+		"grip_brace": [["cylinder", Vector3(0.16, 0.34, 0.16), Vector3(-0.02, 0.09, 0.0), Vector3(0, 20, 90), STEEL],
+			["cylinder", Vector3(0.18, 0.05, 0.18), Vector3(-0.14, 0.09, 0.044), Vector3(0, 20, 90), LEATHER],
+			["cylinder", Vector3(0.18, 0.05, 0.18), Vector3(0.09, 0.09, -0.04), Vector3(0, 20, 90), LEATHER],
+			["box", Vector3(0.30, 0.04, 0.05), Vector3(-0.02, 0.19, 0.0), Vector3(0, 20, 0), DARK],
+			["box", Vector3(0.07, 0.045, 0.055), Vector3(0.02, 0.20, -0.015), Vector3(0, 20, 0), TEAL],
+			["box", Vector3(0.10, 0.04, 0.12), Vector3(0.20, 0.05, -0.08), Vector3(0, 20, 0), RUST]],
+		"charge_cell": [["cylinder", Vector3(0.14, 0.32, 0.14), Vector3(0.0, 0.07, 0.0), Vector3(0, 30, 90), DARK],
+			["cylinder", Vector3(0.145, 0.10, 0.145), Vector3(0.0, 0.07, 0.0), Vector3(0, 30, 90), TEAL],
+			["torus", Vector3(0.17, 0.02, 0.17), Vector3(-0.07, 0.07, 0.04), Vector3(0, 30, 90), COPPER],
+			["cylinder", Vector3(0.06, 0.37, 0.06), Vector3(0.0, 0.07, 0.0), Vector3(0, 30, 90), TIN]],
 	}
 	for name: String in models:
 		_save(DIR + name + ".tscn", name, models[name])

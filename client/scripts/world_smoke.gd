@@ -1762,7 +1762,7 @@ func _abilities(world: Node3D, conn: Node) -> Variant:
 	windows.show_window("abilities")
 	for i in 3:
 		await get_tree().process_frame
-	if world.abilities.list.size() != 8 or bar.slots[0] != "ability.haymaker" or bar.slots[8] != "":
+	if world.abilities.list.size() != 9 or bar.slots[0] != "ability.haymaker" or bar.slots[8] != "":
 		return "the bar starts with %s" % [bar.slots]
 	if not get_viewport().get_visible_rect().encloses(windows.window_rect("bar")):
 		return "the ability bar is at %s" % windows.window_rect("bar")

@@ -286,6 +286,8 @@ async fn log_in(
         inventory: Vec::new(),
         worn: Vec::new(),
         bank: Vec::new(),
+        implants: Vec::new(),
+        charge: shared::implant::CHARGE_MAX,
         vars: Vec::new(),
         skills: Vec::new(),
         health: None,
@@ -402,6 +404,8 @@ pub async fn handle_connection<S>(
         inventory: loaded.snapshot.inventory.clone(),
         worn: loaded.snapshot.worn.clone(),
         bank: loaded.snapshot.bank.clone(),
+        implants: loaded.snapshot.implants.clone(),
+        charge: loaded.snapshot.charge,
         vars: loaded.snapshot.vars.clone(),
         skills: loaded.snapshot.skills.clone(),
         health: loaded.snapshot.health,
@@ -599,7 +603,8 @@ mod tests {
     async fn slow_reader_is_dropped_while_others_keep_ticking() {
         let stack = stack(WorldConfig::default()).await;
         let small_queue = NetConfig {
-            outbound_capacity: 4,
+            // Room for what joining says, and no more than a few ticks of walking.
+            outbound_capacity: 5,
             ..NetConfig::default()
         };
         // A: a 64-byte pipe it never reads from, so its writer blocks and its queue fills.
@@ -664,7 +669,8 @@ mod tests {
                 Some(
                     ServerMessage::Visibility { .. }
                     | ServerMessage::RunEnergy { .. }
-                    | ServerMessage::Health { .. },
+                    | ServerMessage::Health { .. }
+                    | ServerMessage::Charge { .. },
                 ) => {}
                 other => panic!("fast client got {other:?}"),
             }
