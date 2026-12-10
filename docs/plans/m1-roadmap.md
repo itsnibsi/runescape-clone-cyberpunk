@@ -32,6 +32,7 @@ river or canal, and the edge of a forest. Definition of done:
 - [x] Persistence to SQLite: logging out and back in restores everything.
       _Done so far: position and run energy (save on leave, every minute, on shutdown; survives restart and kill). The interface layout, inventory, equipment and vars too. Skill XP too (step 12)._
 - [ ] Dev tools (below). Builds on Windows, Linux and macOS.
+      _CI builds and smoke-tests all three (2026-12-11). `::spawn`, `::tick` and the overlays are missing._
 
 **The Exchange, multiplayer, crews, Construction, Netrunning and the other regions are after the slice.**
 Park ideas in `docs/backlog.md`.

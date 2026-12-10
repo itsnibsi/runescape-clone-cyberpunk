@@ -56,7 +56,7 @@ done: `docs/plans/m1-roadmap.md`):
   drop tables; death and the recovery cache. _Melee, abilities, death, the cache and four enemy types are done;
   Ranged and aggression are not._
 - [ ] At least 1 implant worn alongside gear, with a passive and an active ability.
-- [ ] Dev tools (admin commands, debug overlays); builds on all three platforms.
+- [ ] Dev tools (admin commands, debug overlays); builds on all three platforms. _CI is green on all three._
 
 The Exchange, multiplayer, crews, Construction, Netrunning and other regions come after the slice.
 
