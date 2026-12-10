@@ -68,7 +68,7 @@ jumps, `::var crossing 0` replays the quest, `::setlevel salvaging 5` opens the 
    Skills window now has "Fights train" with a button for Attack, Strength and Defence (sword, fist, shield), and every
    skill says what it does when you hover it. Attack = how often you hit, Strength = how hard, Defence = how often
    you are missed, Constitution = health. I built this without your approval of a plan
-   (`docs/plans/2026-12-10-combat-style.md`); it is small and easy to change.
+   (`docs/plans/done/2026-12-10-combat-style.md`); it is small and easy to change.
 4. **Quest journal** (committed). A fourth tab beside the inventory: each quest with what to do now, or, if you have
    not started it, where to go. Mara's errand is now in it too, with a marker like the crossing quest. With both quests under way, the marker
    shows the crossing's step; the journal shows both.

@@ -1,6 +1,6 @@
 # Health regeneration, health display and feedback polish (2026-12-09)
 
-Status: built, waiting for you to play it. Follows `2026-12-09-combat-fight.md`. Mockups: `D:\Dev\Projects\rustbloom-mockups\`.
+Status: **done, tried in play 2026-12-11.** Earlier: built, waiting for you to play it. Follows `2026-12-09-combat-fight.md`. Mockups: `D:\Dev\Projects\rustbloom-mockups\`.
 
 ## Chosen by the user
 - Health shown always as an **orb under the minimap**, beside the run orb (number inside, tooltip "Health 62 / 100").

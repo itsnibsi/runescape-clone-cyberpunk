@@ -1,6 +1,6 @@
 # Building the world
 
-Status: **asked for by the user, 2026-12-09**; steps 1 to 9 are built, waiting for play (step 5 without a dock button; the canal ends
+Status: **done, tried in play 2026-12-11.** Earlier: **asked for by the user, 2026-12-09**; steps 1 to 9 are built, waiting for play (step 5 without a dock button; the canal ends
 at the highway; climb landings are checked by a test in `shared`, not by `content-check`) ("build the world scenes, preloading, stairs, scenery, cities,
 interactions, mobs, quests; commit incrementally"). Runs alongside the rest of Milestone 1, which stays open. Frame:
 `docs/world/world-plan.md`. Risky parts (protocol, saves) get tests first and a diff review.

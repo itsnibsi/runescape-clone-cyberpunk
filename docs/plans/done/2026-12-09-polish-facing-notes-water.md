@@ -1,6 +1,6 @@
 # Facing, notices, shores
 
-Status: **built 2026-12-09** (facing and notices committed; shores awaiting your look in play). Popups above the action area, examine text included. Three items from the 2026-12-09 playtest, each small, each shippable alone. Built before combat part 1
+Status: **done, tried in play 2026-12-11.** Earlier: **built 2026-12-09** (facing and notices committed; shores awaiting your look in play). Popups above the action area, examine text included. Three items from the 2026-12-09 playtest, each small, each shippable alone. Built before combat part 1
 (`2026-12-09-combat-fight.md`), because combat's facing and messages lean on the first two.
 
 ## 1. Always face what you are interacting with (bug)

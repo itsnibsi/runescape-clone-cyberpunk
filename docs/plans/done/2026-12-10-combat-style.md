@@ -1,6 +1,6 @@
 # Combat style: choosing what a fight trains
 
-Status: **built overnight 2026-12-10 without prior approval** (the user asked for work to continue); waiting to be tried.
+Status: **done, tried in play 2026-12-11.** Earlier: **built overnight 2026-12-10 without prior approval** (the user asked for work to continue); waiting to be tried.
 
 - **Problem:** only Attack (and Constitution) gained XP, so Strength and Defence could not be trained and nothing said
   what any of them do.

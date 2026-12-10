@@ -49,19 +49,13 @@ now and Postgres-ready. Windows, Linux, macOS. Detail: `docs/tech/system-map.md`
 A hand-built rust-belt area: rail-junction town, salvage yard, canal, forest edge. Still unchecked (notes on what is
 done: `docs/plans/m1-roadmap.md`):
 
-- [ ] Launch, start the local server, log into a character. _Built._
-- [ ] Point-and-click movement, walk and run, camera, minimap. _Built._
 - [ ] Right-click menus, examine, cursor and hover feedback, interpolation. _Built, except cursor pictures._
 - [ ] Movable, lockable windows with saved layout: inventory, equipment, skills, quest journal, ability book, ability
-  bar, chat, minimap and orbs. _Ability windows and most orbs wait for their systems._
-- [ ] Bank and a shop. _Built._
-- [ ] 4 non-combat skills: Salvaging → Fabrication, Fishing → Cooking. _Built._
+  bar, chat, minimap and orbs. _The implant tab and charge orb wait for implants._
 - [ ] Combat: Attack, Strength, Defence, Ranged, Constitution; ~8 abilities with adrenaline and GCD; 3–4 NPC types with
-  drop tables; death and the recovery cache. _A fight (feral dog), death and the recovery cache are done; abilities and
-  the other enemies are not._
+  drop tables; death and the recovery cache. _Melee, abilities, death, the cache and four enemy types are done;
+  Ranged and aggression are not._
 - [ ] At least 1 implant worn alongside gear, with a passive and an active ability.
-- [ ] One quest (5–8 steps) with dialogue, choices, items, a fight and a skill check, in Luau. _Scripting built._
-- [ ] SQLite persistence restores everything. _Holds for what exists._
 - [ ] Dev tools (admin commands, debug overlays); builds on all three platforms.
 
 The Exchange, multiplayer, crews, Construction, Netrunning and other regions come after the slice.
