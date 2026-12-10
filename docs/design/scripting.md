@@ -158,7 +158,8 @@ scripts **cannot** change authoritative state. They can only read synced vars an
 
 ## Quest markers
 `content/data/quests.toml` says where each quest wants the player next: for values of its var (which must have
-`sync = true`), optionally only while an item is carried, a few words and one or more `[x, y, level]` places. The client
+`sync = true`), optionally only while an item is carried, a few words and one or more `[x, y, level]` places. A quest's `start`
+line tells the journal where to take it up while its var is 0; any other value with no step reads as complete. The client
 marks the first place on the player's level (list the ladder or stairs that lead to the goal after the goal itself),
 else the first, in the world and on the minimap. The first step that fits wins. This is presentation only: the script
 still decides what happens.

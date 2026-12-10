@@ -503,6 +503,8 @@ func _process(delta: float) -> void:
 		if first_map:
 			_stage("server let us in")
 		map.show_around(TileSpace.to_tile(views[own].position), plane)
+		var back: Vector3 = rig.camera.global_position - views[own].global_position
+		map.cut_walls(TileSpace.to_tile(views[own].position), Vector2(back.x, -back.z))
 		if first_map:
 			_stage("map built")
 			_stages_left = 2

@@ -134,6 +134,10 @@ player from one to another (`docs/design/scripting.md`).
   an upper floor looks out over the street; below ground it draws only the player's level, with no sky or horizon and a
   close, dark haze (`world_view.gd` `_set_plane`). Only things on the player's own level can be clicked.
 
+## Indoors
+When walls stand on at least three sides of the player (within 12 tiles), the room's walls on the camera's side are
+lowered to a kerb and raised again outside (`client/scripts/cutaway.gd`, presentation only).
+
 ## Not yet
 Height of the ground itself, roofs that hide when you go in, doors, instances, downloading maps from a server, draw batching, piece thumbnails.
 

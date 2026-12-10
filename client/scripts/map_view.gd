@@ -6,6 +6,9 @@ extends Node3D
 const TileSpace := preload("res://scripts/tile_space.gd")
 const Surfaces := preload("res://scripts/surfaces.gd")
 const Models := preload("res://scripts/models.gd")
+const Cutaway := preload("res://scripts/cutaway.gd")
+## How much of a wall stays standing when it is cut away.
+const CUT_HEIGHT := 0.12
 const SQUARE := 64
 const GROUND_SHADER := preload("res://scripts/ground.gdshader")
 const WATER_SHADER := preload("res://scripts/water.gdshader")
@@ -32,6 +35,8 @@ var _ground: Material  # the blending ground material every square copies, or nu
 var _flat_ground: Material  # what is used then
 var _targets := {}  # Vector3i -> Array of targets (see interaction.gd), for squares in the tree
 var _centre: Variant = null  # Vector3i (sx, sy, plane)
+var _walls := {}  # Vector3i square key -> {edge (see cutaway.gd) -> holder node}, for squares in the tree
+var _cut_for: Array = []  # what the walls were last lowered for
 var _plane := 0
 var _noise_texture: Texture2D
 ## The longest single build step and the last square's attach, in microseconds, for the dev view and screenshots.
@@ -69,6 +74,7 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 			remove_child(_built[key])
 			_shown.erase(key)
 			_targets.erase(key)
+			_walls.erase(key)
 	for key: Vector3i in _built.keys():
 		if not ahead.has(key) and not _shown.has(key):
 			_stale.append(_built[key])
@@ -96,6 +102,13 @@ func _attach(key: Vector3i) -> void:
 	add_child(_built[key])
 	_shown[key] = true
 	_targets[key] = _targets_of(_built[key])
+	var walls := {}
+	for holder: Node in _built[key].get_children():
+		if holder.has_meta("edge"):
+			walls[holder.get_meta("edge")] = holder
+			holder.scale.y = 1.0
+	_walls[key] = walls
+	_cut_for = []
 	last_attach_usec = Time.get_ticks_usec() - started
 
 ## Keys of the squares within `reach` of `centre` on every level seen from its level.
@@ -208,6 +221,32 @@ func _build_input(key: Vector3i) -> Dictionary:
 			_load_def(placed.key)
 	return {"square": Vector2i(key.x, key.y), "plane": key.z, "data": data, "rows": rows, "defs": _defs.duplicate()}
 
+## Lower the walls between the camera and a player indoors on `tile`; `to_camera` is x east, y north.
+func cut_walls(tile: Vector2i, to_camera: Vector2) -> void:
+	# The camera's side only matters in coarse steps, so turning it does not redo this every frame.
+	var wanted := [tile, _plane, Vector2i((to_camera.normalized() / Cutaway.LEAN).round())]
+	if wanted == _cut_for:
+		return
+	_cut_for = wanted
+	var holders := {}
+	for key: Vector3i in _walls:
+		if key.z == _plane:
+			holders.merge(_walls[key])
+	var down := Cutaway.lowered(holders, tile, to_camera)
+	for edge: Vector3i in holders:
+		var holder: Node3D = holders[edge]
+		var height := CUT_HEIGHT if down.has(edge) else 1.0
+		if holder.scale.y == height:
+			continue
+		holder.scale.y = height
+		# A lowered wall must not still catch the pointer at full height.
+		if holder.has_meta("target"):
+			var target: Dictionary = holder.get_meta("target")
+			if target.has("bounds"):
+				var full: AABB = target.get("full", target.bounds)
+				target.full = full
+				target.bounds = AABB(full.position, Vector3(full.size.x, full.size.y * height, full.size.z))
+
 ## Every named object in the shown squares of the player's own level.
 func targets() -> Array:
 	var all := []
@@ -267,6 +306,8 @@ func _add_object(root: Node3D, input: Dictionary, placed: Dictionary) -> void:
 	if not String(def.get("name", "")).is_empty():
 		holder.set_meta("target", {"kind": "object", "name": def.name, "examine": def.examine,
 			"options": def.options, "level": 0, "id": def.id, "x": placed.x, "y": placed.y, "plane": input.plane})
+	if def.get("wall", false):
+		holder.set_meta("edge", Cutaway.edge(placed.x, placed.y, placed.rot))
 	holder.position = TileSpace.to_flat(Vector2(placed.x, placed.y))
 	holder.rotation.y = placed.rot * PI / 2.0
 	holder.add_child(Models.from_scene(def.scene, def.get("model", "")))

@@ -35,6 +35,7 @@ fog over your feet).
   crossing belongs to the junction.
 - The old outskirts scene was replaced by the generated landscape. It had no hand edits.
 - The junction got two short road stubs and lost five trees, to join the roads outside.
+- Quest start hints and Mara's journal entry are new working text (`content/data/quests.toml`).
 - Fog and light above ground were changed to make the land readable. Constants are at the top of
   `client/scripts/world_view.gd` (`HAZE_FROM`, `HAZE_TO`, `HAZE`).
 - Quest guidance: option A (a marker), which I had recommended and you did not object to.
@@ -48,7 +49,6 @@ fog over your feet).
 
 ## Known gaps
 - Keeping the deed has no consequence yet.
-- Clubhouse walls hide a strip of floor from the default camera.
 - Milestone 1 boxes stay unticked until you have played them.
 
 ## To play
@@ -70,4 +70,6 @@ jumps, `::var crossing 0` replays the quest, `::setlevel salvaging 5` opens the 
    you are missed, Constitution = health. I built this without your approval of a plan
    (`docs/plans/2026-12-10-combat-style.md`); it is small and easy to change.
 4. **Quest journal** (committed). A fourth tab beside the inventory: each quest with what to do now, or, if you have
-   not started it, where to go. Mara's errand is now in it too, with a marker like the crossing quest.
+   not started it, where to go. Mara's errand is now in it too, with a marker like the crossing quest. With both quests under way, the marker
+   shows the crossing's step; the journal shows both.
+5. **Indoors** (committed). Walls between you and the camera drop to a kerb while you are inside a building.

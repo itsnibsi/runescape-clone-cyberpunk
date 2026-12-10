@@ -31,6 +31,9 @@ func run(_args: PackedStringArray) -> void:
 	var unwritten: Variant = await _journal()
 	if not (unwritten is String and unwritten.is_empty()):
 		return _fail(str(unwritten))
+	var walled: Variant = _cutaway()
+	if not (walled is String and walled.is_empty()):
+		return _fail(str(walled))
 	var unhurt: Variant = await _fighting()
 	if not (unhurt is String and unhurt.is_empty()):
 		return _fail(str(unhurt))
@@ -193,6 +196,28 @@ func _journal() -> Variant:
 			return "the journal reads %s, not %s" % [panel.lines(), case[2]]
 	panel.queue_free()
 	guide.free()
+	return ""
+
+## Indoors the walls towards the camera come down; out of doors none do.
+func _cutaway() -> Variant:
+	var cutaway: GDScript = load("res://scripts/cutaway.gd")
+	# A room over tiles 0..5 by 0..3 with a door in the north side.
+	var walls := {}
+	for x in 6:
+		walls[cutaway.edge(x, 0, 2)] = true
+		if x != 2:
+			walls[cutaway.edge(x, 3, 0)] = true
+	for y in 4:
+		walls[cutaway.edge(0, y, 1)] = true
+		walls[cutaway.edge(5, y, 3)] = true
+	var from_south: Dictionary = cutaway.lowered(walls, Vector2i(2, 1), Vector2(0, -1))
+	if from_south.size() != 6 or not from_south.has(cutaway.edge(0, 0, 2)) or from_south.has(cutaway.edge(0, 3, 0)):
+		return "from the south %s come down" % [from_south.keys()]
+	var from_east: Dictionary = cutaway.lowered(walls, Vector2i(2, 1), Vector2(1, 0))
+	if from_east.size() != 4 or not from_east.has(cutaway.edge(5, 2, 3)):
+		return "from the east %s come down" % [from_east.keys()]
+	if not cutaway.lowered(walls, Vector2i(2, 8), Vector2(0, -1)).is_empty():
+		return "walls come down for someone outside"
 	return ""
 
 ## The skills window and the XP drops.
