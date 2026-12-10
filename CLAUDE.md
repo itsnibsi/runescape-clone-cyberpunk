@@ -57,8 +57,8 @@ done: `docs/plans/m1-roadmap.md`):
 - [ ] Bank and a shop. _Built._
 - [ ] 4 non-combat skills: Salvaging → Fabrication, Fishing → Cooking. _Built._
 - [ ] Combat: Attack, Strength, Defence, Ranged, Constitution; ~8 abilities with adrenaline and GCD; 3–4 NPC types with
-  drop tables; death and the recovery cache. _Part 1, a fight with a feral dog, is built (waiting for play); abilities, the
-  recovery cache and the other enemies are not._
+  drop tables; death and the recovery cache. _A fight (feral dog), death and the recovery cache are done; abilities and
+  the other enemies are not._
 - [ ] At least 1 implant worn alongside gear, with a passive and an active ability.
 - [ ] One quest (5–8 steps) with dialogue, choices, items, a fight and a skill check, in Luau. _Scripting built._
 - [ ] SQLite persistence restores everything. _Holds for what exists._

@@ -63,7 +63,7 @@ enum Command {
     Flush(oneshot::Sender<Result<(), PersistError>>),
     Load {
         name: String,
-        spawn: CharacterSnapshot,
+        spawn: Box<CharacterSnapshot>,
         reply: oneshot::Sender<Result<LoadedCharacter, PersistError>>,
     },
     Shutdown,
@@ -147,7 +147,11 @@ impl PersistHandle {
     ) -> Result<LoadedCharacter, PersistError> {
         let (reply, rx) = oneshot::channel();
         self.tx
-            .send(Command::Load { name, spawn, reply })
+            .send(Command::Load {
+                name,
+                spawn: Box::new(spawn),
+                reply,
+            })
             .await
             .map_err(|_| PersistError::Unavailable)?;
         rx.await.map_err(|_| PersistError::Unavailable)?
@@ -262,7 +266,7 @@ impl<S: AccountRepo + CharacterRepo> Actor<S> {
             }
             Command::Load { name, spawn, reply } => {
                 self.write_pending(true).await;
-                let result = self.load(&name, spawn).await;
+                let result = self.load(&name, *spawn).await;
                 let _ = reply.send(result);
             }
             Command::Shutdown => {}
@@ -371,6 +375,7 @@ mod tests {
             vars: Vec::new(),
             skills: Vec::new(),
             health: None,
+            cache: None,
         }
     }
 

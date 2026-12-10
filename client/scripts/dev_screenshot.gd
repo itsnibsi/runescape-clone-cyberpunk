@@ -129,6 +129,13 @@ func run(args: PackedStringArray) -> void:
 			conn.equip(slot)
 			await get_tree().create_timer(0.2).timeout
 		world.windows.show_window("equipment")
+	if "--cache" in args:
+		for name: String in ["scrap_steel", "scrip 400", "copper_wire 12", "::die"]:
+			conn.say(name if name.begins_with("::") else "::item " + name)
+			await get_tree().create_timer(0.35).timeout
+		var fell: Vector2i = world.cache.tile()
+		conn.say("::tele %d %d" % [fell.x + 1, fell.y - 1])
+		await get_tree().create_timer(1.0).timeout
 	if "--bank" in args:
 		for name: String in ["hard_hat", "bin_lid", "scrap_steel 6", "scrip 400", "copper_wire 12", "work_gloves"]:
 			conn.say("::item " + name)

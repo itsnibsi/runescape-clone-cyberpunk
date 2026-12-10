@@ -519,8 +519,13 @@ fn being_knocked_out_wakes_you_at_the_clinic_with_full_health() {
     assert_eq!(health(&w, id), 100);
     let me = &w.world.players[&id];
     assert_eq!(me.creature.target, None);
-    // Nothing was lost.
-    assert_eq!(me.inventory.get(0).unwrap().count, 3);
+    // What was carried waits where they fell.
+    assert_eq!(me.inventory.get(0), None);
+    let cache = me.cache.as_ref().unwrap();
+    assert_eq!(
+        (cache.position, cache.items[0].count),
+        (t(HOME.0 - 1, HOME.1), 3)
+    );
     // And the dog has let go.
     w.beats(6);
     assert_eq!(w.world.npcs[&DOG].creature.target, None);

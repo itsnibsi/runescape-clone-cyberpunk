@@ -8,7 +8,7 @@ use shared::collision::CollisionMap;
 use shared::constants::{RUN_ENERGY_MAX, TICKS_PER_BEAT};
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
-use shared::protocol::ClientMessage;
+use shared::protocol::{ClientMessage, RecoveryCache};
 
 pub struct TestWorld {
     pub world: World,
@@ -63,8 +63,9 @@ impl TestWorld {
             vars: Vec::new(),
             skills: Vec::new(),
             health: None,
+            cache: None,
         };
-        self.queued.push(WorldInput::Join(conn, profile));
+        self.queued.push(WorldInput::Join(conn, Box::new(profile)));
         conn
     }
 
@@ -124,6 +125,15 @@ impl TestWorld {
         conn
     }
 
+    /// Queue a join of a character saved with a recovery cache.
+    pub fn join_with_cache(&mut self, cache: RecoveryCache) -> ConnId {
+        let conn = self.join();
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            profile.cache = Some(cache);
+        }
+        conn
+    }
+
     /// Queue a join of a character saved with these `(skill, xp)` pairs.
     pub fn join_with_skills(&mut self, skills: &[(u8, u32)]) -> ConnId {
         let conn = self.join();
@@ -154,7 +164,7 @@ impl TestWorld {
     /// Queue a second join for an existing connection (the world must ignore it).
     pub fn queued_join_again(&mut self, conn: ConnId) {
         let profile = PlayerProfile::guest(conn, self.spawn);
-        self.queued.push(WorldInput::Join(conn, profile));
+        self.queued.push(WorldInput::Join(conn, Box::new(profile)));
     }
 
     pub fn send(&mut self, conn: ConnId, msg: ClientMessage) {

@@ -9,9 +9,10 @@ use serde_json::Value;
 use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
+use shared::protocol::RecoveryCache;
 
 /// Schema written by this build.
-pub const CURRENT_SCHEMA: u32 = 9;
+pub const CURRENT_SCHEMA: u32 = 10;
 
 /// Everything about a character that survives logout. Grows with inventory, skills and vars in later steps; each
 /// addition is a new schema version with a migration step.
@@ -34,6 +35,8 @@ pub struct CharacterSnapshot {
     pub skills: Vec<(u8, u32)>,
     /// Health points; `None` is full health (schema 9).
     pub health: Option<u32>,
+    /// What waits where the character was knocked out (schema 10).
+    pub cache: Option<RecoveryCache>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
@@ -57,6 +60,7 @@ pub const MIGRATIONS: &[Migration] = &[
     add_vars,
     add_skills,
     add_health,
+    add_cache,
 ];
 
 fn add_run_energy(value: &mut Value) -> Result<(), String> {
@@ -104,6 +108,12 @@ fn add_skills(value: &mut Value) -> Result<(), String> {
 fn add_health(value: &mut Value) -> Result<(), String> {
     let fields = value.as_object_mut().ok_or("not an object")?;
     fields.insert("health".into(), Value::Null);
+    Ok(())
+}
+
+fn add_cache(value: &mut Value) -> Result<(), String> {
+    let fields = value.as_object_mut().ok_or("not an object")?;
+    fields.insert("cache".into(), Value::Null);
     Ok(())
 }
 
@@ -161,7 +171,25 @@ mod tests {
             vars: Vec::new(),
             skills: Vec::new(),
             health: None,
+            cache: None,
         }
+    }
+
+    #[test]
+    fn a_save_from_before_the_recovery_cache_loads_without_one() {
+        let old = r#"{"position":{"x":3,"y":4,"plane":0},"run_energy":50,"layout":"","inventory":[],"worn":[],"bank":[],"vars":[],"skills":[],"health":12}"#;
+        let loaded = CharacterSnapshot::from_stored(9, old).unwrap();
+        assert_eq!((loaded.health, loaded.cache), (Some(12), None));
+        let saved = CharacterSnapshot {
+            cache: Some(RecoveryCache {
+                position: TileCoord::new(1, 2, -1),
+                items: vec![shared::inventory::ItemStack { item: 3, count: 4 }],
+                ticks_left: 77,
+            }),
+            ..snap(1)
+        };
+        let again = CharacterSnapshot::from_stored(CURRENT_SCHEMA, &saved.to_json()).unwrap();
+        assert_eq!(again, saved);
     }
 
     #[test]
@@ -182,7 +210,7 @@ mod tests {
         let old = r#"{"position":{"x":3,"y":4,"plane":0},"run_energy":50,"layout":"","inventory":[],"worn":[],"bank":[],"vars":[[2,1]]}"#;
         let loaded = CharacterSnapshot::from_stored(7, old).unwrap();
         assert_eq!((loaded.vars, loaded.skills), (vec![(2, 1)], Vec::new()));
-        assert_eq!(CURRENT_SCHEMA, 9);
+        assert_eq!(CURRENT_SCHEMA, 10);
     }
 
     #[test]
@@ -268,6 +296,7 @@ mod tests {
                 vars: Vec::new(),
                 skills: Vec::new(),
                 health: None,
+                cache: None,
             }
         );
     }
@@ -330,6 +359,7 @@ mod tests {
         v["vars"] = Value::Array(Vec::new());
         v["skills"] = Value::Array(Vec::new());
         v["health"] = Value::Null;
+        v["cache"] = Value::Null;
         Ok(())
     }
 

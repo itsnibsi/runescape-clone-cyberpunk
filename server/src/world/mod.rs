@@ -8,6 +8,9 @@ mod bank;
 mod bank_tests;
 #[cfg(test)]
 mod bridge_tests;
+mod cache;
+#[cfg(test)]
+mod cache_tests;
 mod chat;
 #[cfg(test)]
 mod chat_tests;
@@ -127,7 +130,7 @@ impl Default for WorldConfig {
 /// One entry of a tick's input queue, in arrival order.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum WorldInput {
-    Join(ConnId, PlayerProfile),
+    Join(ConnId, Box<PlayerProfile>),
     Intent(ConnId, ClientMessage),
     Leave(ConnId),
 }
@@ -296,6 +299,7 @@ impl World {
         self.stage_combat();
         moves.extend(self.stage_npcs());
         self.stage_items();
+        self.stage_caches();
         self.stage_respawns();
         self.stage_shops();
         self.stage_playtime();
@@ -304,6 +308,7 @@ impl World {
         self.stage_combat_views(&mut out);
         self.stage_views(moves, &mut out);
         self.stage_item_views(&mut out);
+        self.stage_cache_views(&mut out);
         self.stage_bank_views(&mut out);
         self.stage_shop_views(&mut out);
         self.stage_make_views(&mut out);
@@ -322,7 +327,7 @@ impl World {
         let mut orders: BTreeMap<PlayerId, Order> = BTreeMap::new();
         for input in inputs {
             match input {
-                WorldInput::Join(conn, profile) => self.join(conn, profile, out),
+                WorldInput::Join(conn, profile) => self.join(conn, *profile, out),
                 WorldInput::Leave(conn) => {
                     if let Some(id) = self.by_conn.remove(&conn) {
                         if let Some(player) = self.players.remove(&id) {
@@ -487,6 +492,8 @@ impl World {
                 work: None,
                 work_sent: None,
                 creature: combat::Creature::default(),
+                cache_dirty: profile.cache.is_some(),
+                cache: profile.cache,
             },
         );
         self.start_health(id, profile.health);
@@ -928,6 +935,7 @@ impl World {
                         Target::Npc(id) => (1, id, 0, 0, 0),
                         Target::Object((id, x, y, level)) => (2, id, x, y, level),
                         Target::Ground(id) => (3, id, 0, 0, 0),
+                        Target::Cache(owner) => (4, owner.0, 0, 0, 0),
                     };
                     h.u64(action.using.map_or(0, |s| u64::from(s) + 1));
                     let level = u32::from(level as u16);
@@ -987,6 +995,9 @@ impl World {
                 h.u64(u64::from(xp));
             }
         }
+        for word in self.cache_digest() {
+            h.u64(word);
+        }
         for (&id, shop) in &self.shops {
             h.u64(u64::from(id));
             for v in shop.state() {
@@ -1038,6 +1049,7 @@ fn save_of(player: &Player) -> SaveRequest {
             skills: skills_of(player),
             health: (player.creature.health < World::max_health_of(player))
                 .then_some(player.creature.health),
+            cache: player.cache.clone(),
         },
         audit: Vec::new(),
     }

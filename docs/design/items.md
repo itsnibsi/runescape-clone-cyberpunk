@@ -77,6 +77,9 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
 - Spawned items (placed in the area scene) are public and return 1 minute after being picked up.
 - Ground items do not survive a server restart.
 
+## The recovery cache
+What a knocked-out player carried waits where they fell: `combat.md`.
+
 ## Content
 An item is a table in `content/data/items.toml` with a `model` under `client/models/`. Gear also has
 `wear = { slot, model }`, whose model (under `client/models/worn/`) is needed in the slots that show.

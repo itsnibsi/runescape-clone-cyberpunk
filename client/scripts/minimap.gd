@@ -27,6 +27,7 @@ const SELF := Color.WHITE
 const NPC := Color(1.0, 0.86, 0.20)
 const PLAYER := Color(0.45, 0.85, 1.0)
 const ITEM := Color(0.92, 0.18, 0.14)
+const CACHE := Color(0.30, 0.92, 0.86)
 
 ## A loaded `ContentLibrary`; without one the map stays dark.
 var library: RefCounted
@@ -39,6 +40,7 @@ var _flag: Variant = null  # point
 var _heaps: Array = []  # points with items lying on them
 var _goal: Variant = null  # point the quest wants you at
 var _goal_text := ""
+var _cache: Variant = null  # point of our recovery cache
 var _energy := 100.0
 var _running := false
 var _pictures := {}  # Vector3i (sx, sy, plane) -> Texture2D, or null where there is no map
@@ -103,6 +105,13 @@ func show_state(here: Vector2, yaw: float, people: Array, flag: Variant, heaps: 
 func show_objective(point: Variant, text: String) -> void:
 	_goal = point
 	_goal_text = text
+
+## Our recovery cache (a point, or null). Drawn at the next `show_state`.
+func show_cache(point: Variant) -> void:
+	_cache = point
+
+func cache_point() -> Variant:
+	return _cache
 
 func objective_text() -> String:
 	return _goal_text
@@ -219,6 +228,8 @@ func _draw_map() -> void:
 		_map.draw_line(foot, foot + Vector2(0.0, -11.0), SELF, 1.0)
 		_map.draw_colored_polygon([foot + Vector2(0.5, -11.0), foot + Vector2(8.0, -8.5), foot + Vector2(0.5, -6.0)], RUST)
 	_dot(_map.size / 2.0, SELF)
+	if _cache != null:
+		_draw_cache()
 	if _goal != null:
 		_draw_goal()
 
@@ -243,6 +254,16 @@ func _draw_goal() -> void:
 	var from := Vector2(6.0, _map.size.y - tall - 4.0 + font.get_ascent(UiTheme.FONT_SMALL))
 	_map.draw_multiline_string_outline(font, from, _goal_text, HORIZONTAL_ALIGNMENT_CENTER, width, UiTheme.FONT_SMALL, -1, 4, Color.BLACK)
 	_map.draw_multiline_string(font, from, _goal_text, HORIZONTAL_ALIGNMENT_CENTER, width, UiTheme.FONT_SMALL, -1, UiTheme.AMBER)
+
+## A square on the cache, kept on the rim while it is off the map.
+func _draw_cache() -> void:
+	var centre := _map.size / 2.0
+	var away := _on_map(_cache) - centre
+	var room := centre - Vector2(GOAL_EDGE, GOAL_EDGE)
+	var fit := minf(room.x / maxf(absf(away.x), 0.001), room.y / maxf(absf(away.y), 0.001))
+	var square := Rect2(centre + away * minf(fit, 1.0) - Vector2(4.0, 4.0), Vector2(8.0, 8.0))
+	_map.draw_rect(square.grow(1.5), Color.BLACK)
+	_map.draw_rect(square, CACHE)
 
 func _on_map(point: Vector2) -> Vector2:
 	return MinimapMath.to_screen(point, _here, _yaw, _scale, _map.size)

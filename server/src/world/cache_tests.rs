@@ -1,0 +1,312 @@
+//! Death and the recovery cache: nothing is duplicated, and nothing is lost without a line saying why.
+
+use super::cache::{CACHE_TICKS, CACHE_WARNING_TICKS};
+use super::demo::open_map;
+use super::player::{ConnId, PlayerId};
+use super::scene::{ItemInfo, Scene};
+use super::*;
+use crate::harness::TestWorld;
+use crate::persist::SaveRequest;
+use shared::equipment::GearSlot;
+use shared::inventory::ItemStack;
+use shared::protocol::{ClientMessage, RecoveryCache, ServerMessage};
+
+const BONE: u32 = 100;
+const COIN: u32 = 101;
+const CLUB: u32 = 102;
+const CLINIC: (i32, i32) = (30, 30);
+const FIELD: (i32, i32) = (40, 32);
+
+fn t(x: i32, y: i32) -> TileCoord {
+    TileCoord::new(x, y, 0)
+}
+
+fn stack(item: u32, count: u32) -> ItemStack {
+    ItemStack { item, count }
+}
+
+fn item(name: &str, stackable: bool) -> ItemInfo {
+    ItemInfo {
+        name: name.into(),
+        stackable,
+        weight_g: 100,
+        wear: None,
+        value: 1,
+        tradeable: true,
+        gear: None,
+        heal: 0,
+    }
+}
+
+fn world() -> TestWorld {
+    let club = ItemInfo {
+        wear: Some(GearSlot::MainHand),
+        ..item("club", false)
+    };
+    let scene = Scene {
+        items: [
+            (BONE, item("bone", false)),
+            (COIN, item("coin", true)),
+            (CLUB, club),
+        ]
+        .into(),
+        ..Scene::default()
+    };
+    let cfg = WorldConfig {
+        autosave_ticks: 0,
+        clinic: Some(t(CLINIC.0, CLINIC.1)),
+        dev: true,
+        ..WorldConfig::default()
+    };
+    TestWorld::with_scene(cfg, open_map(), scene)
+}
+
+/// Someone out in the field carrying two bones and fifty coins, with a club in hand.
+fn carrier(w: &mut TestWorld) -> (ConnId, PlayerId) {
+    let c = w.join_carrying(
+        t(FIELD.0, FIELD.1),
+        &[(0, BONE, 1), (1, COIN, 50), (5, BONE, 1)],
+    );
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    let worn = &mut w.world.players.get_mut(&id).unwrap().worn;
+    assert!(worn.put(GearSlot::MainHand as usize, stack(CLUB, 1)));
+    w.world.drain_saves();
+    (c, id)
+}
+
+fn cache(w: &TestWorld, id: PlayerId) -> Option<&RecoveryCache> {
+    w.world.players[&id].cache.as_ref()
+}
+
+fn carried(w: &TestWorld, id: PlayerId) -> Vec<(u32, u32)> {
+    let items = w.world.inventory(id);
+    items.into_iter().map(|s| (s.item, s.count)).collect()
+}
+
+fn audit(saves: &[SaveRequest]) -> Vec<(u32, i64, &'static str)> {
+    saves
+        .iter()
+        .flat_map(|s| &s.audit)
+        .map(|a| (a.item, a.count, a.reason))
+        .collect()
+}
+
+fn said(out: &[Outbound]) -> Vec<String> {
+    out.iter()
+        .filter_map(|o| match &o.msg {
+            ServerMessage::GameMessage { text, .. } => Some(text.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+fn told_cache(out: &[Outbound], conn: ConnId) -> Vec<Option<RecoveryCache>> {
+    out.iter()
+        .filter(|o| o.conn == conn)
+        .filter_map(|o| match &o.msg {
+            ServerMessage::RecoveryCache { cache } => Some(cache.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+fn recover(w: &mut TestWorld, c: ConnId) {
+    w.send(c, ClientMessage::RecoverCache { run: true });
+}
+
+#[test]
+fn dying_moves_the_bag_into_a_cache_and_leaves_what_is_worn() {
+    let mut w = world();
+    let (c, id) = carrier(&mut w);
+    w.world.knock_out(id);
+    let out = w.step(1);
+    assert_eq!(w.pos(c), t(CLINIC.0, CLINIC.1));
+    assert!(carried(&w, id).is_empty());
+    assert_eq!(w.world.equipment(id).len(), 1);
+    let held = cache(&w, id).unwrap();
+    assert_eq!(held.position, t(FIELD.0, FIELD.1));
+    assert_eq!(held.items, vec![stack(BONE, 2), stack(COIN, 50)]);
+    assert!(held.ticks_left >= CACHE_TICKS - 1);
+    assert_eq!(told_cache(&out, c).len(), 1);
+    let saves = w.world.drain_saves();
+    assert_eq!(saves.len(), 1, "bag and cache change in one save");
+    assert!(saves[0].snapshot.inventory.is_empty());
+    assert_eq!(saves[0].snapshot.cache.as_ref().unwrap().items.len(), 2);
+    assert_eq!(
+        audit(&saves),
+        vec![
+            (BONE, -1, "cache_store"),
+            (COIN, -50, "cache_store"),
+            (BONE, -1, "cache_store"),
+        ]
+    );
+}
+
+#[test]
+fn dying_empty_handed_leaves_no_cache() {
+    let mut w = world();
+    let c = w.join();
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    w.world.knock_out(id);
+    let out = w.step(1);
+    assert_eq!(cache(&w, id), None);
+    assert!(told_cache(&out, c).is_empty());
+}
+
+#[test]
+fn dying_again_gathers_both_loads_at_the_new_spot_with_a_fresh_clock() {
+    let mut w = world();
+    let (_, id) = carrier(&mut w);
+    w.world.knock_out(id);
+    w.step(100);
+    let me = w.world.players.get_mut(&id).unwrap();
+    assert!(me.inventory.add(COIN, 7, true));
+    me.pos = t(20, 20);
+    w.world.knock_out(id);
+    let held = cache(&w, id).unwrap();
+    assert_eq!(held.position, t(20, 20));
+    assert_eq!(held.items, vec![stack(COIN, 57), stack(BONE, 2)]);
+    assert_eq!(held.ticks_left, CACHE_TICKS);
+}
+
+#[test]
+fn dying_again_empty_handed_leaves_the_old_cache_as_it_is() {
+    let mut w = world();
+    let (_, id) = carrier(&mut w);
+    w.world.knock_out(id);
+    w.step(100);
+    let before = cache(&w, id).cloned();
+    w.world.knock_out(id);
+    assert_eq!(cache(&w, id).cloned(), before);
+}
+
+#[test]
+fn walking_back_and_recovering_returns_everything() {
+    let mut w = world();
+    let (c, id) = carrier(&mut w);
+    w.world.knock_out(id);
+    w.step(1);
+    w.world.drain_saves();
+    recover(&mut w, c);
+    let out = w.beats(20);
+    let at = w.pos(c);
+    assert!(
+        (at.x - FIELD.0).abs() + (at.y - FIELD.1).abs() <= 1,
+        "{at:?}"
+    );
+    assert_eq!(carried(&w, id), vec![(BONE, 1), (BONE, 1), (COIN, 50)]);
+    assert_eq!(cache(&w, id), None);
+    assert_eq!(told_cache(&out, c), vec![None]);
+    let saves = w.world.drain_saves();
+    assert_eq!(
+        audit(&saves),
+        vec![(BONE, 2, "cache_take"), (COIN, 50, "cache_take")]
+    );
+    assert_eq!(saves.last().unwrap().snapshot.cache, None);
+}
+
+#[test]
+fn what_does_not_fit_stays_in_the_cache() {
+    let mut w = world();
+    let (c, id) = carrier(&mut w);
+    w.world.knock_out(id);
+    let me = w.world.players.get_mut(&id).unwrap();
+    assert!(me.inventory.add(CLUB, 27, false));
+    recover(&mut w, c);
+    let out = w.beats(20);
+    let held = cache(&w, id).unwrap();
+    assert_eq!(held.items, vec![stack(BONE, 1), stack(COIN, 50)]);
+    assert_eq!(carried(&w, id).len(), 28);
+    assert!(said(&out).iter().any(|m| m.contains("still in the cache")));
+}
+
+#[test]
+fn the_cache_warns_then_is_lost_when_its_time_runs_out() {
+    let mut w = world();
+    let (c, id) = carrier(&mut w);
+    w.world.knock_out(id);
+    w.step(1);
+    w.world.drain_saves();
+    let out = w.step(CACHE_TICKS - CACHE_WARNING_TICKS);
+    assert!(said(&out).iter().any(|m| m.contains("one minute")));
+    assert!(cache(&w, id).is_some());
+    let out = w.step(CACHE_WARNING_TICKS);
+    assert_eq!(cache(&w, id), None);
+    assert_eq!(told_cache(&out, c), vec![None]);
+    assert!(said(&out).iter().any(|m| m.contains("gone")));
+    let saves = w.world.drain_saves();
+    assert_eq!(
+        audit(&saves),
+        vec![(BONE, -2, "cache_lost"), (COIN, -50, "cache_lost")]
+    );
+    assert_eq!(saves.last().unwrap().snapshot.cache, None);
+}
+
+#[test]
+fn the_clock_stops_while_you_are_logged_out() {
+    let mut w = world();
+    let (c, id) = carrier(&mut w);
+    w.world.knock_out(id);
+    w.step(100);
+    w.world.drain_saves();
+    w.leave(c);
+    w.step(1);
+    let saved = w.world.drain_saves().pop().unwrap().snapshot.cache.unwrap();
+    w.step(CACHE_TICKS * 2);
+    let again = w.join_with_cache(saved.clone());
+    let out = w.step(1);
+    let id = w.world.player_for(again).unwrap();
+    let held = cache(&w, id).unwrap();
+    assert!(saved.ticks_left - held.ticks_left <= 1);
+    assert_eq!(held.items, saved.items);
+    assert_eq!(told_cache(&out, again).len(), 1, "told on joining");
+}
+
+#[test]
+fn nobody_else_is_told_of_it_or_can_take_it() {
+    let mut w = world();
+    let (c, id) = carrier(&mut w);
+    let other = w.join_as("Other", t(FIELD.0, FIELD.1));
+    w.step(1);
+    let other_id = w.world.player_for(other).unwrap();
+    w.world.knock_out(id);
+    recover(&mut w, other);
+    let out = w.beats(3);
+    assert!(told_cache(&out, other).is_empty());
+    assert_eq!(told_cache(&out, c).len(), 1);
+    assert!(carried(&w, other_id).is_empty());
+    assert!(cache(&w, id).is_some());
+}
+
+#[test]
+fn the_cache_is_part_of_the_digest() {
+    let build = |die: bool| {
+        let mut w = world();
+        let (_, id) = carrier(&mut w);
+        if die {
+            w.world.knock_out(id);
+        }
+        w.step(1);
+        let me = &w.world.players[&id];
+        (w.digest(), me.cache.is_some())
+    };
+    assert_eq!(build(true), build(true));
+    assert_ne!(build(true).0, build(false).0);
+}
+
+#[test]
+fn die_is_a_dev_command_that_loses_the_fight_for_you() {
+    let mut w = world();
+    let (c, id) = carrier(&mut w);
+    w.send(
+        c,
+        ClientMessage::Say {
+            text: "::die".into(),
+        },
+    );
+    w.step(1);
+    assert_eq!(w.pos(c), t(CLINIC.0, CLINIC.1));
+    assert!(cache(&w, id).is_some());
+}

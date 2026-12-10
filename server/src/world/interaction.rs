@@ -22,6 +22,8 @@ const NOTHING: &str = "Nothing interesting happens.";
 enum Outcome {
     Tell(ServerMessage),
     PickUp(u32),
+    /// Take what fits out of their recovery cache.
+    Recover,
     OpenBank,
     OpenShop(u32),
     /// Start gathering from it.
@@ -44,6 +46,8 @@ pub enum Target {
     Object(ObjectKey),
     /// A ground item, by ground id.
     Ground(u32),
+    /// A player's own recovery cache.
+    Cache(PlayerId),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -131,6 +135,25 @@ impl World {
                 gather: None,
                 fights: false,
             }),
+            Target::Cache(owner) => {
+                let at = self.players.get(&owner)?.cache.as_ref()?.position;
+                Some(Found {
+                    footprint: Footprint {
+                        x: at.x,
+                        y: at.y,
+                        width: 1,
+                        length: 1,
+                        plane: at.plane,
+                    },
+                    standable: true,
+                    on_top: false,
+                    options: &[],
+                    speaker: None,
+                    shop: None,
+                    gather: None,
+                    fights: false,
+                })
+            }
         }
     }
 
@@ -175,6 +198,7 @@ impl World {
                 .ground
                 .get(&id)
                 .is_some_and(|l| l.visible_to(player, self.tick)),
+            Target::Cache(owner) => owner == player.id && player.cache.is_some(),
         }
     }
 
@@ -222,6 +246,7 @@ impl World {
                 run,
             ),
             ClientMessage::PickUp { ground, run } => (act(Target::Ground(ground), 0), run),
+            ClientMessage::RecoverCache { run } => (act(Target::Cache(id), 0), run),
             ClientMessage::UseItem { slot, on, run } => {
                 player.inventory.get(usize::from(slot))?;
                 let target = match on {
@@ -247,7 +272,7 @@ impl World {
         let found = self.find(action.target)?;
         // A ground item has no list of options, and using an item needs none.
         let chosen = action.using.is_some()
-            || matches!(action.target, Target::Ground(_))
+            || matches!(action.target, Target::Ground(_) | Target::Cache(_))
             || usize::from(action.option) < found.options.len();
         let valid = found.footprint.plane == player.pos.plane && chosen;
         valid.then_some(Order::Act { action, run })
@@ -333,6 +358,10 @@ impl World {
                 // One at a time, so that of two reaching for the same thing only the first gets it.
                 Outcome::PickUp(ground) => {
                     self.pick_up(id, ground, out);
+                    continue;
+                }
+                Outcome::Recover => {
+                    self.recover_cache(id, out);
                     continue;
                 }
                 Outcome::OpenBank => {
@@ -468,6 +497,9 @@ impl World {
             }
             if let Target::Ground(id) = action.target {
                 return Some(Outcome::PickUp(id));
+            }
+            if let Target::Cache(_) = action.target {
+                return Some(Outcome::Recover);
             }
             let option = found.options.get(usize::from(action.option))?;
             if found

@@ -12,7 +12,7 @@ use crate::session::launcher::LocalServer;
 use crate::session::meter::Meter;
 use crate::session::{ClientEvent, ConnectOptions, DisconnectCause, Session};
 use godot::prelude::*;
-use shared::constants::RUN_ENERGY_MAX;
+use shared::constants::{RUN_ENERGY_MAX, TICK_MS};
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{EntityKind, UseTarget};
@@ -514,6 +514,14 @@ impl GameConnection {
         }
     }
 
+    /// Walk to our recovery cache and take what fits.
+    #[func]
+    fn recover_cache(&mut self, run: bool) {
+        if let Some(session) = self.ready() {
+            session.recover_cache(run);
+        }
+    }
+
     /// Use the item in `slot` on `kind` "slot" or "npc" or "item" (a ground item) with `id`, or on the "object" with
     /// content id `id` anchored at `(x, y)`.
     #[func]
@@ -807,6 +815,27 @@ impl GameConnection {
                         "x" => i64::from(tile.x),
                         "y" => i64::from(tile.y),
                     });
+                }
+                ClientEvent::Cache(cache) => {
+                    let mut event = vdict! { "type" => "cache", "present" => cache.is_some() };
+                    if let Some(cache) = cache {
+                        let items: VarArray = cache
+                            .items
+                            .iter()
+                            .map(|s| {
+                                vdict! { "item" => i64::from(s.item), "count" => i64::from(s.count) }
+                                    .to_variant()
+                            })
+                            .collect();
+                        let ticks = u64::from(cache.ticks_left);
+                        let seconds = Duration::from_millis(ticks * TICK_MS).as_secs_f64();
+                        event.set("x", i64::from(cache.position.x));
+                        event.set("y", i64::from(cache.position.y));
+                        event.set("plane", i64::from(cache.position.plane));
+                        event.set("seconds", seconds);
+                        event.set("items", &items);
+                    }
+                    out.push(&event);
                 }
                 ClientEvent::Teleported { at } => {
                     out.push(&vdict! {

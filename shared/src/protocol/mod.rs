@@ -9,6 +9,7 @@ pub mod codec;
 pub mod handshake;
 
 use crate::coords::TileCoord;
+use crate::inventory::ItemStack;
 use crate::inventory::SlotItem;
 use serde::{Deserialize, Serialize};
 
@@ -16,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 24;
+pub const PROTOCOL_VERSION: u16 = 25;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -167,6 +168,10 @@ pub enum ClientMessage {
     SetCombatStyle {
         style: u8,
     },
+    /// Intent: walk to your recovery cache and take what fits.
+    RecoverCache {
+        run: bool,
+    },
 }
 
 /// What an item is used on.
@@ -186,6 +191,16 @@ pub struct GroundItem {
     pub position: TileCoord,
     pub item: u32,
     pub count: u32,
+}
+
+/// What a knocked-out player was carrying, waiting where they fell. Only its owner knows of it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RecoveryCache {
+    pub position: TileCoord,
+    /// Not slots: how much of each thing.
+    pub items: Vec<ItemStack>,
+    /// Ticks of its owner's time in the world until the contents are lost.
+    pub ticks_left: u32,
 }
 
 /// Messages sent by the server.
@@ -342,6 +357,11 @@ pub enum ServerMessage {
     /// changes.
     Vars {
         values: Vec<(u32, i32)>,
+    },
+    /// The recipient's recovery cache: after joining if there is one, and whenever its contents change; `None` once it
+    /// is gone. The client counts `ticks_left` down itself.
+    RecoveryCache {
+        cache: Option<RecoveryCache>,
     },
 }
 

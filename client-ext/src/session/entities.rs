@@ -228,6 +228,7 @@ impl EntityTable {
             | ClientEvent::XpGained { .. }
             | ClientEvent::Working { .. }
             | ClientEvent::Facing { .. }
+            | ClientEvent::Cache(_)
             | ClientEvent::Layout(_)
             | ClientEvent::Pong { .. }
             | ClientEvent::TickStats { .. }

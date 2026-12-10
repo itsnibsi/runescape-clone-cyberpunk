@@ -221,6 +221,7 @@ mod tests {
             vars: Vec::new(),
             skills: Vec::new(),
             health: None,
+            cache: None,
         }
     }
 

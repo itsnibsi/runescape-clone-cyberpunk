@@ -12,8 +12,8 @@ use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{
     ClientMessage, DisconnectReason, EntityMove, EntityState, FrameBuffer, GroundItem, Hello,
-    HelloReply, LoginRejection, LoginReply, PROTOCOL_VERSION, ServerMessage, UseTarget, decode,
-    encode_frame,
+    HelloReply, LoginRejection, LoginReply, PROTOCOL_VERSION, RecoveryCache, ServerMessage,
+    UseTarget, decode, encode_frame,
 };
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpStream};
@@ -129,6 +129,8 @@ pub enum ClientEvent {
         entity: u32,
         at: Option<TileCoord>,
     },
+    /// Our recovery cache as it now is; `None` once it is gone.
+    Cache(Option<RecoveryCache>),
     /// We were moved straight to a tile.
     Teleported {
         at: TileCoord,
@@ -495,6 +497,11 @@ impl Session {
         self.send(&ClientMessage::PickUp { ground, run });
     }
 
+    /// Walk to our recovery cache and take what fits.
+    pub fn recover_cache(&mut self, run: bool) {
+        self.send(&ClientMessage::RecoverCache { run });
+    }
+
     /// Use a carried item on something.
     pub fn use_item(&mut self, slot: u8, on: UseTarget, run: bool) {
         self.send(&ClientMessage::UseItem { slot, on, run });
@@ -643,6 +650,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         ServerMessage::Working { entity, at } => vec![ClientEvent::Working { entity, at }],
         ServerMessage::Facing { entity, at } => vec![ClientEvent::Facing { entity, at }],
         ServerMessage::Teleported { at } => vec![ClientEvent::Teleported { at }],
+        ServerMessage::RecoveryCache { cache } => vec![ClientEvent::Cache(cache)],
         ServerMessage::Layout { layout } => vec![ClientEvent::Layout(layout)],
         ServerMessage::Disconnect { reason: r } => {
             *reason = Some(r);

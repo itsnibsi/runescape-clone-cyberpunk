@@ -7,6 +7,7 @@ use super::skills::Work;
 use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
 use shared::inventory::{Container, SlotItem};
+use shared::protocol::RecoveryCache;
 use shared::skills::Skill;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -40,6 +41,7 @@ pub struct PlayerProfile {
     pub skills: Vec<(u8, u32)>,
     /// Health points; `None` is full.
     pub health: Option<u32>,
+    pub cache: Option<RecoveryCache>,
 }
 
 impl PlayerProfile {
@@ -57,6 +59,7 @@ impl PlayerProfile {
             vars: Vec::new(),
             skills: Vec::new(),
             health: None,
+            cache: None,
         }
     }
 }
@@ -135,4 +138,7 @@ pub struct Player {
     pub work_sent: Option<TileCoord>,
     /// Health, and whom they are fighting.
     pub creature: Creature,
+    pub cache: Option<RecoveryCache>,
+    /// The client has not been told of the latest change.
+    pub cache_dirty: bool,
 }

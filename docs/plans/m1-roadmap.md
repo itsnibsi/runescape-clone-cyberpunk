@@ -43,9 +43,9 @@ Park ideas in `docs/backlog.md`.
 - Structured logging (`tracing`) with per-tick timing; warn when a tick exceeds its budget.
 
 ## Next
-Step 13, combat (`2026-12-08-combat.md`): part 1 (`2026-12-09-combat-fight.md`) is built and waiting for play. Part 2, death
-and the recovery cache, comes after terrain height (`2026-12-10-terrain-height.md`: parts 1 and 2 built, waiting to be
-walked).
+Step 13, combat (`2026-12-08-combat.md`): part 1, a fight, is done. Part 2, death and the recovery cache
+(`done/2026-12-10-combat-death.md`), is done. Part 3, abilities, is next. Terrain height parts 1 and 2
+are done; dressing and bridges you walk under (parts 3 and 4 of `2026-12-10-terrain-height.md`) are not built.
 
 Approved, waiting for its moment: shared panel parts (tab row, button without keyboard focus, the frame of a
 middle-of-screen panel, an item's name and examine text for menus). Do it first when a fourth middle-of-screen panel
@@ -88,7 +88,7 @@ chat (`2026-12-07-chat.md`, done).
     suspendable dialogue scripts, typed API (`.d.luau` generation), hot reload in dev builds, dialogue window, Mara's
     errand.
 12. **Skills loop** (`2026-12-08-skills.md`; parts 1 and 2, gathering and making, done). Salvaging, Fabrication, Fishing, Cooking: gather, craft, XP, level requirements, skill panel.
-13. **Combat.** Part 1, a fight, is built (`2026-12-09-combat-fight.md`). Ability bar, global cooldown, adrenaline, accuracy and damage, NPC AI (aggro, leash), drop tables, death
+13. **Combat.** Part 1, a fight, is done (`2026-12-09-combat-fight.md`). Ability bar, global cooldown, adrenaline, accuracy and damage, NPC AI (aggro, leash), drop tables, death
     and the recovery cache; Attack, Strength, Defence, Ranged, Constitution.
 14. **Implants.** One implant with a passive and an active ability, capacity budget, charge.
 15. **The quest.** 5-8 steps with dialogue, choices, items, a small fight and a skill check, all in Luau.

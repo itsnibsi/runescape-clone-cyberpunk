@@ -46,6 +46,7 @@ const QuestBook := preload("res://scripts/ui/quest_book.gd")
 const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
 const HelpPanel := preload("res://scripts/ui/help_panel.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
+const RecoveryCache := preload("res://scripts/recovery_cache.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const HoverTip := preload("res://scripts/ui/hover_tip.gd")
@@ -108,6 +109,7 @@ var notices: Notice
 var guide: Node3D
 var veils := {}  # window id -> the shade over it while the bank or a shop is open
 var ground: Node3D  # the items lying about
+var cache: Node3D  # what we dropped when knocked out
 var using := {}  # {slot, name, item} while a carried item is selected for use
 var windows: Control
 var settings: Control
@@ -144,6 +146,9 @@ func _ready() -> void:
 	ground = GroundItems.new()
 	ground.library = _library
 	add_child(ground)
+	cache = RecoveryCache.new()
+	cache.library = _library
+	add_child(cache)
 	guide = QuestGuide.new()
 	guide.quests = _library.quests() if _library != null else []
 	add_child(guide)
@@ -311,6 +316,7 @@ func tile_at_screen(pos: Vector2) -> Variant:
 func targets_at(pos: Vector2) -> Array:
 	var all: Array = map.targets()
 	all.append_array(ground.targets())
+	all.append_array(cache.targets())
 	for id: int in npcs:
 		var def: Dictionary = npcs[id]
 		all.append({"kind": "npc", "name": def.name, "examine": def.examine, "options": def.options,
@@ -395,6 +401,7 @@ func perform(entry: Dictionary) -> bool:
 			match target.kind:
 				"npc": conn.interact_npc(target.id, entry.option, run_enabled)
 				"item": conn.pick_up(target.id, run_enabled)
+				"cache": conn.recover_cache(run_enabled)
 				_: conn.interact_object(target.id, target.x, target.y, entry.option, run_enabled)
 			_mark(target)
 			return true
@@ -562,6 +569,7 @@ func _process(delta: float) -> void:
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
 	rig.keys_blocked = settings.visible or chat.active() or typing_amount()
+	cache.update(delta, plane)
 	_update_hover()
 	_update_destination(own)
 	_update_selection(delta)
@@ -659,6 +667,8 @@ func _handle_event(event: Dictionary) -> void:
 				views[event.id].wear(_worn_models(Array(event.items)))
 		"ground":
 			ground.apply(event.added, event.removed)
+		"cache":
+			cache.apply(event)
 		"layout":
 			windows.apply(event.text)
 		"skills":
@@ -794,6 +804,8 @@ func hover_at(pos: Variant) -> void:
 	var scrip := false
 	if acting:
 		words = Interaction.parts(first)
+		if first.target.kind == "cache":
+			note = cache.note()
 	elif in_world and not using.is_empty():
 		words = Interaction.using_parts(using.name)
 	elif pos != null and not in_world:
@@ -911,6 +923,7 @@ func _update_minimap(own: int) -> void:
 	guide.show_objective(goal, get_process_delta_time())
 	var point: Variant = null if goal.is_empty() else Vector2(goal.tile) + middle
 	minimap.show_objective(point, "" if goal.is_empty() else goal.text)
+	minimap.show_cache(Vector2(cache.tile()) + middle if cache.there() else null)
 	minimap.show_state(conn.entity_position(own) + middle, rig.yaw, people, flag, heaps)
 
 # ---- scene construction ----

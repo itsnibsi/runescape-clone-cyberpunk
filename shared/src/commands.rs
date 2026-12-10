@@ -1,7 +1,7 @@
 //! The developer chat commands a dev server answers to, listed once for the help window.
 
 /// `(name, arguments, what it does)`. The server handles each in `World::command`.
-pub const COMMANDS: [(&str, &str, &str); 7] = [
+pub const COMMANDS: [(&str, &str, &str); 8] = [
     (
         "::tele",
         "<place> | <x> <y> [level]",
@@ -29,6 +29,11 @@ pub const COMMANDS: [(&str, &str, &str); 7] = [
         "Read or set quest state: ::var crossing 0 or ::var mara_errand 0 starts one over.",
     ),
     ("::reload", "", "Reload the server's scripts."),
+    (
+        "::die",
+        "",
+        "Be knocked out where you stand, to try the recovery cache.",
+    ),
 ];
 
 /// Places `::tele` knows by name, for testing: `(name, x, y, level)`.

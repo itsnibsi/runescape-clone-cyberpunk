@@ -3,6 +3,7 @@
 //!
 //! Every roll comes from the world's seeded generator, in entity-id order. Content states swing speeds in beats.
 
+use super::cache::LEFT;
 use super::interaction::{Action, Order, Target};
 use super::interest::chebyshev;
 use super::items::{PRIVATE_TICKS, PUBLIC_TICKS, tell};
@@ -510,8 +511,16 @@ impl World {
         stacks
     }
 
-    /// A player has lost the fight: back at the clinic with full health. Nothing is lost yet.
-    fn knock_out(&mut self, id: PlayerId) {
+    /// A player has lost the fight: what they carried is left where they fell, and they wake at the clinic with full
+    /// health.
+    pub(super) fn knock_out(&mut self, id: PlayerId) {
+        // Whoever was after them is done.
+        for n in self.npcs.values_mut() {
+            if n.creature.target == Some(id.0) {
+                n.creature.target = None;
+            }
+        }
+        let lines = self.leave_cache(id);
         let clinic = self.cfg.clinic.unwrap_or(self.cfg.spawn);
         self.teleport(id, clinic);
         self.jumped.insert(id.0);
@@ -526,6 +535,13 @@ impl World {
                 msg: ServerMessage::Teleported { at: clinic },
             });
             tell(player, KNOCKED_OUT, &mut self.pending_out);
+            if !lines.is_empty() {
+                tell(player, LEFT, &mut self.pending_out);
+            }
+            // After the move, so the save has them at the clinic and the cache where they fell.
+            let mut save = save_of(player);
+            save.audit = lines;
+            self.saves.push(save);
         }
         self.tell_health(id.0);
     }

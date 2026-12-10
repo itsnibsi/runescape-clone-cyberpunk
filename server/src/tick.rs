@@ -411,7 +411,7 @@ impl LoopState {
                     if let Some(claim) = claim {
                         self.claims.insert(conn, claim);
                     }
-                    inputs.push(WorldInput::Join(conn, profile));
+                    inputs.push(WorldInput::Join(conn, Box::new(profile)));
                 }
                 NetEvent::Message { conn, msg } => {
                     if self.conns.contains_key(&conn) {

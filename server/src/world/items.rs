@@ -207,7 +207,7 @@ impl World {
         self.hands_changed(id, stack.item, i64::from(stack.count), reason);
     }
 
-    /// `::item <name> [count]`, `::var`, `::setlevel`, `::tele`, `::home`, `::run` and `::reload`, on a dev server.
+    /// `::item <name> [count]`, `::var`, `::setlevel`, `::tele`, `::home`, `::run`, `::die` and `::reload`, on a dev server.
     pub(super) fn command(&mut self, id: PlayerId, text: &str, out: &mut Vec<Outbound>) {
         let Some(player) = self.players.get_mut(&id) else {
             return;
@@ -218,6 +218,7 @@ impl World {
         let mut words = text.split_whitespace();
         match words.next() {
             Some("::item") => {}
+            Some("::die") => return self.knock_out(id),
             Some("::var") => return self.var_command(id, words, out),
             Some("::setlevel") => return self.level_command(id, words, out),
             Some("::tele") => return self.tele_command(id, words, out),

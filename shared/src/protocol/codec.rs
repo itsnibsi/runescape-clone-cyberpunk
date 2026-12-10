@@ -89,6 +89,8 @@ impl FrameBuffer {
 mod tests {
     use super::super::*;
     use super::*;
+    use crate::inventory::ItemStack;
+    use crate::protocol::RecoveryCache;
     use rand::rngs::StdRng;
     use rand::{RngExt, SeedableRng};
 
@@ -98,6 +100,7 @@ mod tests {
                 protocol_version: PROTOCOL_VERSION,
                 client_name: "abc".into(),
             }),
+            ClientMessage::RecoverCache { run: true },
             ClientMessage::Ping { nonce: 7 },
             ClientMessage::Ping { nonce: u32::MAX },
             ClientMessage::WalkTo {
@@ -157,6 +160,14 @@ mod tests {
             ServerMessage::HelloReply(HelloReply::Accepted { server_version: 1 }),
             ServerMessage::HelloReply(HelloReply::VersionMismatch { server_version: 1 }),
             ServerMessage::Pong { nonce: 9 },
+            ServerMessage::RecoveryCache { cache: None },
+            ServerMessage::RecoveryCache {
+                cache: Some(RecoveryCache {
+                    position: TileCoord::new(3, -4, -1),
+                    items: vec![ItemStack { item: 5, count: 6 }],
+                    ticks_left: 600,
+                }),
+            },
             ServerMessage::Disconnect {
                 reason: DisconnectReason::VersionMismatch,
             },

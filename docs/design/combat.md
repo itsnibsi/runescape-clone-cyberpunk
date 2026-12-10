@@ -1,9 +1,10 @@
 # Combat
 
-Plans: `docs/plans/2026-12-08-combat.md` (outline) and `2026-12-09-combat-fight.md` (part 1). Code: `shared::combat`
-(the maths), `server/src/world/combat.rs`, `docs/tech/decisions/0015-combat-numbers.md`.
+Plans: `docs/plans/2026-12-08-combat.md` (outline), `done/2026-12-09-combat-fight.md` (part 1) and
+`done/2026-12-10-combat-death.md` (part 2). Code: `shared::combat`
+(the maths), `server/src/world/combat.rs`, `server/src/world/cache.rs` (death), `docs/tech/decisions/0015-combat-numbers.md`.
 
-## What exists (part 1: a fight)
+## What exists (parts 1 and 2: a fight, and death)
 Melee between any two creatures; for now a player against a feral dog. Looks are placeholders.
 
 - **Skills:** Attack, Strength, Defence, Constitution (Ranged waits for part 4). Constitution starts at level 10; health is
@@ -28,12 +29,26 @@ Melee between any two creatures; for now a player against a feral dog. Looks are
   a beat while idle. A player who is working or walking away is not pulled into a fight by being hit.
 - **Death of an NPC:** its drops (the `always` table, then one pick from `main` by weight, `nothing` being a weight)
   fall where it stood, the killer's alone for 100 beats (audit `npc_drop`). It comes back at home after `respawn` beats.
-- **Death of a player:** wake at the clinic (the medic's tile) at full health, fight over, nothing lost. The recovery
-  cache is part 2.
+- **Death of a player:** wake at the clinic (the medic's tile) at full health, fight over. Worn gear stays on;
+  everything carried goes into a recovery cache (below).
 - **Client:** a health bar over anyone hurt (one shader, `health_bar.gdshader`, so the fill cannot drift from its frame),
   hit numbers that rise from the target (0 is a miss), and Health in the Skills window. A model that animates itself
   (`set_motion`) and carries `metadata/height` can stand in for a rigged person.
 - **Dev:** `::setlevel constitution <n>` also fills health.
+
+## The recovery cache
+- It stands on the tile where you fell. Only you are told of it. Left click or **Recover** walks over and takes what
+  fits; the rest stays and the clock keeps running.
+- It lasts 10 minutes **in the world**: the clock stops while you are logged out and survives server restarts. You are
+  warned at one minute; at zero the contents are gone.
+- One at a time. Dying again carrying something moves the old contents into the new cache at the new spot, with a fresh
+  10 minutes. Dying with an empty bag leaves the old one where and as it is.
+- It is part of the character's save (schema 10), so bag and cache change together. Audit: `cache_store`,
+  `cache_take`, `cache_lost`.
+- Client: a placeholder locker with a beacon (`recovery_cache.gd`), a square on the minimap (held on the rim when far,
+  whatever level it is on), and a tooltip with the time left and what is inside.
+- Dev: `::die` knocks you out where you stand.
+- Quest items go in too. The crossing's deed can be had again (the Shunter always drops it).
 
 ## Content
 `fight = { health, attack, strength, defence, accuracy, damage, armour, speed, leash, respawn, drops = { always = [...],
@@ -48,7 +63,7 @@ worn item (`speed` only on a main-hand weapon, and required there); `heal` and `
   one (refused with "You can't fight here.") and any fight ends when either side is inside. The junction town is one.
 - The health orb under the run orb on the minimap always shows health; its tooltip has the numbers.
 
-## Known gaps in part 1
+## Known gaps
 - Someone who comes into view of a hurt creature sees it unhurt until its health next changes.
 - Game messages for kills and for being knocked out are plain placeholders.
 - The dog is a boxy placeholder built in code (`client/models/feral_dog.gd`) with its own leg swing and tail; people have
@@ -64,5 +79,5 @@ worn item (`speed` only on a main-hand weapon, and required there); `heal` and `
 - **Combat triangle:** Melee > Ranged > Netrunning > Melee (affects accuracy and damage taken).
 - Crits; bleeds, stuns, binds, DoTs; boss mechanics.
 - **Firmware** protection programs (Prayer analogue) drain implant charge.
-- **Death:** dropped items sit in a time-limited **recovery cache** at the death location. No full-loot PvP in M1.
+- **Death:** no full-loot PvP in M1.
 - **NPC AI:** aggression, retreat, attack styles, and special-attack scripts. Drop tables gain tertiary and shared rare tables.

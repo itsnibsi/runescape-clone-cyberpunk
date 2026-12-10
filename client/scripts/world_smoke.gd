@@ -141,6 +141,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (idle is String and idle.is_empty()):
 		return _fail(str(idle))
 
+	var dead: Variant = await _dying(world, conn)
+	if not (dead is String and dead.is_empty()):
+		return _fail(str(dead))
+
 	world.conn.shutdown()
 	world.queue_free()
 	await get_tree().process_frame
@@ -1706,6 +1710,31 @@ Currently unavailable":
 
 ## Stand on a tile at once, with the dev command, so a check starts where it means to without a walk there. Walking
 ## itself is what `_walk_to` is for.
+## Knocked out: the bag stays behind in a cache, which the minimap marks and a click empties again.
+func _dying(world: Node3D, conn: Node) -> Variant:
+	var bag: Control = world.slot_panels.inventory
+	await _stand_at(world, conn, Vector2i(25, 17))
+	var held: int = bag.items.size()
+	if held == 0:
+		return "nothing is carried to lose"
+	await _pause()
+	conn.say("::die")
+	if not await _until(func() -> bool: return world.cache.there() and bag.items.is_empty()):
+		return "dying left %d things carried; %s" % [bag.items.size(), world.messages.lines().slice(-3)]
+	await get_tree().process_frame
+	if world.minimap.cache_point() != Vector2(25.5, 17.5):
+		return "the cache is marked at %s" % [world.minimap.cache_point()]
+	await _stand_at(world, conn, Vector2i(25, 19))
+	var found: Array = world.cache.targets()
+	if found.size() != 1 or not world.cache.note().contains("left: "):
+		return "the cache offers %s, noted %s" % [found, world.cache.note()]
+	world.perform({"kind": "option", "option": 0, "target": found[0]})
+	if not await _until(func() -> bool: return not world.cache.there()):
+		return "recovering left the cache; %s" % [world.messages.lines().slice(-3)]
+	if not await _until(func() -> bool: return bag.items.size() == held):
+		return "%d of %d things came back" % [bag.items.size(), held]
+	return ""
+
 func _stand_at(world: Node3D, conn: Node, tile: Vector2i) -> void:
 	await _pause()
 	conn.say("::tele %d %d" % [tile.x, tile.y])

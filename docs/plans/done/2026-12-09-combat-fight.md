@@ -1,6 +1,6 @@
 # Combat part 1: a fight
 
-Status: **approved 2026-12-09; built, waiting for you to play it** (then move to `done/`). Part 1 of `2026-12-08-combat.md`. Design: `docs/design/combat.md`.
+Status: **done: played and accepted 2026-12-10.** Part 1 of `2026-12-08-combat.md`. Design: `docs/design/combat.md`.
 Risky (saves, items, protocol): tests first, one review of the diff at the end.
 
 ## Playable result
