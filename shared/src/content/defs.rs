@@ -383,8 +383,22 @@ pub struct QuestDef {
     /// Where to take it up, for the journal while the var is still 0.
     #[serde(default)]
     pub start: String,
+    /// Who asked, for the journal.
+    #[serde(default)]
+    pub giver: String,
+    /// What has happened, for the journal: every line whose values hold the var's is shown, in order.
+    #[serde(default)]
+    pub log: Vec<QuestLogDef>,
     /// The first step that fits is the one shown.
     pub steps: Vec<QuestStepDef>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct QuestLogDef {
+    /// The var's values at which this has happened.
+    pub at: Vec<i32>,
+    pub text: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]

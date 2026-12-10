@@ -89,6 +89,8 @@ pub struct Player {
     pub half_paid: bool,
     /// `::run`: running costs nothing. Not saved.
     pub endless_run: bool,
+    /// Ticks in the world towards the next minute of `var.playtime`.
+    pub played: u64,
     /// Ticks rested towards the next beat of returned energy.
     pub rested: u64,
     /// The first tick on which this player may speak again.

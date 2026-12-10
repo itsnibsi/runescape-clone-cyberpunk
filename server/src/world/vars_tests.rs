@@ -91,3 +91,22 @@ fn saved_vars_come_back_and_are_part_of_the_digest() {
     assert_eq!(kept, [(ERRAND, 1)]);
     assert_ne!(one, build(2).1);
 }
+
+#[test]
+fn a_minute_in_the_world_is_counted() {
+    let cfg = WorldConfig {
+        autosave_ticks: 0,
+        ..WorldConfig::default()
+    };
+    let scene = super::scene::Scene {
+        playtime: Some(7),
+        ..Default::default()
+    };
+    let mut w = crate::harness::TestWorld::with_scene(cfg, super::demo::open_map(), scene);
+    let c = w.join();
+    w.beats(99);
+    let id = w.world.player_for(c).unwrap();
+    assert_eq!(w.world.var(id, 7, 0), 0);
+    w.beats(2);
+    assert_eq!(w.world.var(id, 7, 0), 1);
+}

@@ -3,7 +3,11 @@
 use super::items::tell;
 use super::player::PlayerId;
 use super::{Outbound, World, save_of, vars_of};
+use shared::constants::TICKS_PER_BEAT;
 use shared::protocol::ServerMessage;
+
+/// A minute of beats.
+const MINUTE: u64 = 100 * TICKS_PER_BEAT;
 
 impl World {
     /// A player's variables that differ from their default.
@@ -31,6 +35,25 @@ impl World {
                 player.vars_dirty.insert(var);
             }
             self.saves.push(save_of(player));
+        }
+    }
+
+    /// Stage 6: a minute more for everyone who has been here that long.
+    pub(super) fn stage_playtime(&mut self) {
+        let Some(var) = self.playtime else {
+            return;
+        };
+        let mut due = Vec::new();
+        for player in self.players.values_mut() {
+            player.played += 1;
+            if player.played == MINUTE {
+                player.played = 0;
+                due.push(player.id);
+            }
+        }
+        for id in due {
+            let minutes = self.var(id, var, 0).saturating_add(1);
+            self.set_var(id, var, minutes, 0);
         }
     }
 

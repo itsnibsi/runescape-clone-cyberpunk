@@ -17,6 +17,9 @@ static func draw(on: CanvasItem, id: String, at: Vector2, side: float, color: Co
 			on.draw_circle(Vector2(12, 6), 4.0, color)
 			on.draw_polyline([Vector2(4, 21), Vector2(6, 13), Vector2(12, 11), Vector2(18, 13), Vector2(20, 21)],
 				color, 2.0, true)
+		"character":
+			on.draw_circle(Vector2(12, 8), 5.0, color, false, 2.0, true)
+			on.draw_arc(Vector2(12, 24), 9.0, PI * 1.15, PI * 1.85, 16, color, 2.0, true)
 		"journal":
 			on.draw_rect(Rect2(5, 3, 14, 18), color, false, 2.0)
 			for line in 3:

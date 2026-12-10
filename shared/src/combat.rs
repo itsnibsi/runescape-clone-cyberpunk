@@ -68,16 +68,34 @@ pub fn max_hit(strength_level: u8, weapon_damage: u32) -> u32 {
     ((u32::from(strength_level) + 8) * (weapon_damage + 64) / 64).max(1)
 }
 
-/// The skill hits train in each combat style, by the style's number: 0 (the default), 1, 2.
-pub const STYLES: [Skill; 3] = [Skill::Attack, Skill::Strength, Skill::Defence];
+/// The skills hits train in each combat style, by the style's number: 0 (the default) Attack, 1 Strength, 2 Defence,
+/// 3 Controlled, which shares the XP between all three.
+pub const STYLES: [&[Skill]; 4] = [
+    &[Skill::Attack],
+    &[Skill::Strength],
+    &[Skill::Defence],
+    &[Skill::Attack, Skill::Strength, Skill::Defence],
+];
 
-/// The skill a style trains; a number that is no style trains the default.
-pub fn style_skill(style: i32) -> Skill {
+/// What a style trains; a number that is no style trains the default.
+pub fn style_skills(style: i32) -> &'static [Skill] {
     usize::try_from(style)
         .ok()
         .and_then(|i| STYLES.get(i))
         .copied()
         .unwrap_or(STYLES[0])
+}
+
+/// `total` cut into `parts` shares that differ by one at most; the odd points start at share `first`.
+pub fn share(total: u32, parts: u32, first: u32, index: u32) -> u32 {
+    total / parts + u32::from((index + parts - first % parts) % parts < total % parts)
+}
+
+/// One number for how dangerous a fighter is.
+pub fn combat_level(levels: Levels) -> u32 {
+    let guard = u32::from(levels.defence) + u32::from(levels.constitution);
+    let blows = u32::from(levels.attack) + u32::from(levels.strength);
+    (guard * 250 + blows * 325) / 1000
 }
 
 /// XP for damage dealt, rounded to the nearest point: `(style, constitution)`.
@@ -95,11 +113,33 @@ mod tests {
 
     #[test]
     fn each_style_trains_its_own_skill() {
-        assert_eq!(style_skill(0), Skill::Attack);
-        assert_eq!(style_skill(1), Skill::Strength);
-        assert_eq!(style_skill(2), Skill::Defence);
-        assert_eq!(style_skill(-1), Skill::Attack);
-        assert_eq!(style_skill(3), Skill::Attack);
+        assert_eq!(style_skills(0), [Skill::Attack]);
+        assert_eq!(style_skills(1), [Skill::Strength]);
+        assert_eq!(style_skills(2), [Skill::Defence]);
+        assert_eq!(style_skills(3).len(), 3);
+        assert_eq!(style_skills(-1), [Skill::Attack]);
+        assert_eq!(style_skills(4), [Skill::Attack]);
+    }
+
+    #[test]
+    fn shares_add_up_and_the_odd_points_move_round() {
+        for first in 0..3 {
+            let shares: Vec<u32> = (0..3).map(|i| share(4, 3, first, i)).collect();
+            assert_eq!(shares.iter().sum::<u32>(), 4, "{shares:?}");
+            assert_eq!(shares[first as usize], 2, "{shares:?}");
+        }
+    }
+
+    #[test]
+    fn combat_level_at_known_levels() {
+        let levels = |attack, strength, defence, constitution| Levels {
+            attack,
+            strength,
+            defence,
+            constitution,
+        };
+        assert_eq!(combat_level(levels(1, 1, 1, 10)), 3);
+        assert_eq!(combat_level(levels(99, 99, 99, 99)), 113);
     }
 
     #[test]

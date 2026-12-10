@@ -656,8 +656,16 @@ fn the_chosen_style_decides_which_skill_hits_train() {
 }
 
 #[test]
+fn controlled_shares_the_xp_between_all_three() {
+    let (alone, ..) = trained_by(&[0]);
+    let (attack, strength, defence, _) = trained_by(&[3]);
+    assert_eq!(attack + strength + defence, alone);
+    assert!(attack > 0 && strength > 0 && defence > 0);
+}
+
+#[test]
 fn an_unknown_style_changes_nothing() {
-    let (attack, strength, defence, _) = trained_by(&[1, 3, 200]);
+    let (attack, strength, defence, _) = trained_by(&[1, 4, 200]);
     assert!(strength > 0);
     assert_eq!((attack, defence), (0, 0));
 }

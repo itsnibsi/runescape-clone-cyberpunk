@@ -29,8 +29,8 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
 ### Protocol 24 (combat style)
-Client adds `SetCombatStyle { style }`: 0 Attack, 1 Strength, 2 Defence (`combat::STYLES`), the skill the player's hits
-train from then on. The server ignores any other number, keeps the choice in `var.combat_style` and so sends it back as a
+Client adds `SetCombatStyle { style }`: 0 Attack, 1 Strength, 2 Defence, 3 Controlled (all three, shared; added later
+with no change on the wire) (`combat::STYLES`), what the player's hits train from then on. The server ignores any other number, keeps the choice in `var.combat_style` and so sends it back as a
 synced var.
 
 ### Protocol 23 (synced vars)

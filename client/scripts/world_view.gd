@@ -42,6 +42,7 @@ const Veil := preload("res://scripts/ui/veil.gd")
 const DevView := preload("res://scripts/dev_view.gd")
 const QuestGuide := preload("res://scripts/quest_guide.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
+const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
 const HelpPanel := preload("res://scripts/ui/help_panel.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
@@ -88,6 +89,9 @@ var _clock := 0  # when logging in began, and its last stage
 var _clock_last := 0
 var _stages_left := 3
 var journal: Control
+var character: Control
+var _levels := {}  # skill name -> level
+var _worn_ids: Array = []
 var help: Control
 var _health := Vector2i.ZERO  # own current and maximum
 var slot_panels := {}  # window id -> its slot grid
@@ -600,7 +604,10 @@ func _handle_event(event: Dictionary) -> void:
 			journal.show_quests(guide.journal())
 			var style_var: int = _library.id_of("var.combat_style")
 			if event.values.has(style_var):
-				slot_panels.skills.show_style(event.values[style_var])
+				character.show_style(event.values[style_var])
+			var played_var: int = _library.id_of("var.playtime")
+			if event.values.has(played_var):
+				character.show_playtime(event.values[played_var])
 		"inventory":
 			guide.set_carried(event.items)
 			journal.show_quests(guide.journal())
@@ -615,6 +622,8 @@ func _handle_event(event: Dictionary) -> void:
 		"equipment":
 			bank.gear.show_items(event.items)
 			slot_panels.equipment.show_items(event.items)
+			_worn_ids = event.items.map(func(i: Dictionary) -> int: return i.item)
+			_show_figures()
 			if views.has(conn.own_id()):
 				var ids: Array = event.items.map(func(i: Dictionary) -> int: return i.item)
 				views[conn.own_id()].wear(_worn_models(ids))
@@ -627,6 +636,9 @@ func _handle_event(event: Dictionary) -> void:
 			windows.apply(event.text)
 		"skills":
 			slot_panels.skills.show_skills(event.skills)
+			for skill: Dictionary in event.skills:
+				_levels[skill.name] = skill.level
+			_show_figures()
 			var levels := {}
 			for skill: Dictionary in event.skills:
 				levels[skill.name] = skill.level
@@ -639,6 +651,7 @@ func _handle_event(event: Dictionary) -> void:
 			if event.id == conn.own_id():
 				_health = Vector2i(event.current, event.max)
 				slot_panels.skills.show_health(event.current, event.max)
+				character.show_health(event.current, event.max)
 				minimap.show_health(event.current, event.max)
 		"hit":
 			if views.has(event.target):
@@ -665,6 +678,12 @@ func _handle_event(event: Dictionary) -> void:
 				run_enabled = false
 		"disconnected":
 			_show_banner("Disconnected: %s" % event.reason)
+
+func _show_figures() -> void:
+	if _library == null or _levels.is_empty():
+		return
+	character.show_figures(_library.combat_figures(_levels.get("Attack", 1), _levels.get("Strength", 1),
+		_levels.get("Defence", 1), _levels.get("Constitution", 1), PackedInt64Array(_worn_ids)))
 
 ## What the game tells you that is not speech: a notice to catch the eye, and a line in Messages to read back.
 ## A level gained is the one piece of good news, in amber.
@@ -1105,7 +1124,8 @@ func _build_windows(layer: CanvasLayer) -> void:
 	gear.clicked.connect(func(slot: int) -> void: perform(_worn_entries(slot)[0]))
 	gear.menu_requested.connect(func(slot: int, at: Vector2) -> void: menu.open(at, _worn_entries(slot)))
 	var skills := SkillsPanel.new()
-	skills.style_chosen.connect(func(style: int) -> void:
+	character = CharacterPanel.new()
+	character.style_chosen.connect(func(style: int) -> void:
 		if _can_send():
 			conn.set_combat_style(style))
 	slot_panels = {"inventory": bag, "equipment": gear, "skills": skills}
@@ -1113,6 +1133,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows.add_window("inventory", "Inventory", veils.inventory, Vector2(160, 100), side)
 	windows.add_window("equipment", "Equipment", veils.equipment, Vector2(160, 100), side)
 	windows.add_window("skills", "Skills", slot_panels.skills, Vector2(160, 100), side)
+	windows.add_window("character", "Character", character, Vector2(160, 100), side)
 	journal = JournalPanel.new()
 	windows.add_window("journal", "Journal", journal, Vector2(160, 100), side)
 

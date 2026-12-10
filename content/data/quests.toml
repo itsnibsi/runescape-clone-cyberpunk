@@ -5,6 +5,31 @@
 name = "The level crossing"
 var = "var.crossing"
 start = "Marjorie runs Pleasant Acres, far east along the road. Go and be noticed."
+giver = "Marjorie, Pleasant Acres"
+
+[[quest.crossing.log]]
+at = [1, 2, 3, 4, 5, 6]
+text = "Marjorie fined me for walking on a lawn."
+
+[[quest.crossing.log]]
+at = [2, 3, 4, 5]
+text = "I appealed. It turns on who owns the level crossing, and the deed is meant to be in the archive upstairs in the clubhouse. The drawer may need Salvaging 5."
+
+[[quest.crossing.log]]
+at = [3, 4, 5]
+text = "The deed was signed out to the marshalling yard, under the embankment west of the cokeworks, and never came back."
+
+[[quest.crossing.log]]
+at = [4]
+text = "I handed Marjorie the deed. The notice is withdrawn and the finder's fee was 120 Scrip."
+
+[[quest.crossing.log]]
+at = [5]
+text = "The deed stays with the junction. There will be a meeting."
+
+[[quest.crossing.log]]
+at = [6]
+text = "I paid the 25 Scrip. Marjorie would still hear an appeal."
 
 [[quest.crossing.steps]]
 at = [1]
@@ -31,6 +56,23 @@ places = [[240, 52, -1], [206, 52, 0], [473, 5, 1]]
 name = "Mara's count"
 var = "var.mara_errand"
 start = "Mara, on the junction square, is one short of something."
+giver = "Mara, the junction square"
+
+[[quest.errand.log]]
+at = [1, 2, 3]
+text = "Mara counts forty-one crates: paid for, not collected. The bottom one is sitting in a puddle."
+
+[[quest.errand.log]]
+at = [2, 3]
+text = "I brought her a plank to stand it on. She paid 10 Scrip, against the cargo."
+
+[[quest.errand.log]]
+at = [2]
+text = "Stationmaster Ostrik wants to hear forty-two. Mara wants my number."
+
+[[quest.errand.log]]
+at = [3]
+text = "I gave Mara my number."
 
 [[quest.errand.steps]]
 at = [1]

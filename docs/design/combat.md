@@ -10,6 +10,9 @@ Melee between any two creatures; for now a player against a feral dog. Looks are
   10 per level, so a new character has 100. Health is saved (schema 9); a save without it loads at full health.
 - **Starting a fight:** right click an NPC with an `Attack` option (a `fight` table in its definition), or left click when it
   is first. The player walks up, then swings the tick they arrive. Reach is orthogonal, like every action.
+- **Style:** chosen in the Character window. Attack, Strength or Defence gets the XP, or Controlled shares it between
+  the three (the odd points move round). Constitution gains either way. Combat level is
+  `(defence + constitution) / 4 + (attack + strength) x 0.325`, rounded down.
 - **Swings:** every `speed` beats: unarmed 4, a weapon's own (pry bar 4, shiv 3). Changing target keeps the timer. Walking
   away or acting on anything else ends the fight.
 - **Hit chance:** (Attack level + 8) x (accuracy + 64) against (Defence level + 8) x (armour + 64), giving about 49% when

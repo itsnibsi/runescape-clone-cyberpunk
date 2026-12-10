@@ -172,6 +172,7 @@ pub struct World {
     var_info: BTreeMap<u32, scene::VarInfo>,
     /// The variable holding a player's combat style.
     combat_style: Option<u32>,
+    playtime: Option<u32>,
     /// By content id.
     recipes: BTreeMap<u32, scene::Recipe>,
     /// What levels open, for the message.
@@ -250,6 +251,7 @@ impl World {
             currency: scene.currency,
             var_info: scene.vars,
             combat_style: scene.combat_style,
+            playtime: scene.playtime,
             unlocks: scene.unlocks,
             recipes: scene.recipes,
             scripts: None,
@@ -296,6 +298,7 @@ impl World {
         self.stage_items();
         self.stage_respawns();
         self.stage_shops();
+        self.stage_playtime();
         self.stage_autosave();
         // Before visibility changes, so that a death is seen by those who saw the fight.
         self.stage_combat_views(&mut out);
@@ -460,6 +463,7 @@ impl World {
                 ran: false,
                 half_paid: false,
                 endless_run: false,
+                played: 0,
                 rested: 0,
                 chat_ready: 0,
                 inventory_dirty: !profile.inventory.is_empty(),

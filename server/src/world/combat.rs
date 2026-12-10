@@ -13,7 +13,7 @@ use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
 use shared::combat::{
     EAT_DELAY_BEATS, Levels, STYLES, UNARMED_SPEED_BEATS, hit_chance_permille, max_health, max_hit,
-    style_skill, xp_for_damage,
+    share, style_skills, xp_for_damage,
 };
 use shared::constants::{TICKS_PER_BEAT, step_ticks};
 use shared::coords::TileCoord;
@@ -393,8 +393,15 @@ impl World {
         let mut out = Vec::new();
         if self.players.contains_key(&PlayerId(attacker)) {
             let (style, constitution) = xp_for_damage(damage);
-            let trained = self.combat_skill(PlayerId(attacker));
-            self.add_xp(PlayerId(attacker), trained, style, &mut out);
+            let trained = self.combat_skills(PlayerId(attacker));
+            let parts = trained.len() as u32;
+            let first = (self.tick % u64::from(parts)) as u32;
+            for (index, &skill) in (0..).zip(trained) {
+                let part = share(style, parts, first, index);
+                if part > 0 {
+                    self.add_xp(PlayerId(attacker), skill, part, &mut out);
+                }
+            }
             self.add_xp(
                 PlayerId(attacker),
                 Skill::Constitution,
@@ -408,9 +415,9 @@ impl World {
         }
     }
 
-    /// The skill this player's hits train.
-    fn combat_skill(&self, id: PlayerId) -> Skill {
-        style_skill(self.combat_style.map_or(0, |var| self.var(id, var, 0)))
+    /// What this player's hits train.
+    fn combat_skills(&self, id: PlayerId) -> &'static [Skill] {
+        style_skills(self.combat_style.map_or(0, |var| self.var(id, var, 0)))
     }
 
     /// Choose which skill hits train; a number that is no style is ignored.

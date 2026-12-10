@@ -86,7 +86,8 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 | `inventory` | bottom right | 160 x 100 | 28 slots of 40 px (`docs/design/items.md`) |
 | `equipment` | tabbed with inventory | 160 x 100 | gear slots laid out like a body; Gear and Implants tabs |
 | `skills` | tabbed with inventory | 160 x 100 | a card per skill and the total (`skills.md`) |
-| `journal` | tabbed with inventory | 160 x 100 | each quest: what to do now, where to start it, or Complete. Under way first. From `content/data/quests.toml` and the synced vars |
+| `character` | tabbed with inventory | 160 x 100 | combat level, health, max hit, accuracy, armour, time played; fighting style |
+| `journal` | tabbed with inventory | 160 x 100 | each quest: who asked, what has happened (`log`), then what to do now, where to start it, or Complete. Under way first. From `content/data/quests.toml` and the synced vars |
 
 Slots never change size: the window decides how many go across, and the rest scroll (`ui/placeholders.gd`).
 
@@ -169,9 +170,10 @@ From the project brief: what the game is meant to be. The rest of this file desc
 - Crews (clans) with ranks and a crew hall later.
 
 ## XP, health and overhead text
-- **Skills window:** health row, then "Fights train" (three picture buttons for Attack, Strength and Defence, the chosen
-  one amber and named), then a 4-column grid of tiles (skill picture from `skill_icon.gd`, level, thin bar to the
+- **Skills window:** health row, then a 4-column grid of tiles (skill picture from `skill_icon.gd`, level, thin bar to the
   next level; tooltip has level, XP and XP to go), then the total level (a number, no maximum).
+- **Character window:** `ui/character_panel.gd`; time played is `var.playtime`, a minute at a time, saved with the
+  character. The style buttons are Attack, Strength, Defence and Controlled.
 - **XP:** `client/scripts/ui/xp_drops.gd`: one pill per skill at the top centre of the game view (the skill's icon and "+120"); the total
   grows with each gain and the pill fades 3 s after the last. Each gain also shows as "+36 xp", gliding up 90 px from a
   quarter of the way down the view while it fades.

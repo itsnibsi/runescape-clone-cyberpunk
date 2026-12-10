@@ -2,6 +2,7 @@
 //! the game to build the world and by the map tools in the editor.
 
 use godot::prelude::*;
+use shared::combat::{Levels, combat_level, max_hit};
 use shared::content::Facing;
 use shared::content::{ContentError, Defs, IdLock, LOCK_FILE, ObjectShape, load_defs};
 use shared::equipment::GearSlot;
@@ -158,6 +159,46 @@ impl ContentLibrary {
 
     /// Every quest as `{name, var (content id), steps: [{at, having (item id, 0 for none), text, places: [Vector3i
     /// (x, y, level)]}]}`.
+    /// What the character window says about fighting with these levels and worn items:
+    /// `{level, max_hit, accuracy, armour}`.
+    #[func]
+    fn combat_figures(
+        &self,
+        attack: i64,
+        strength: i64,
+        defence: i64,
+        constitution: i64,
+        worn: PackedInt64Array,
+    ) -> VarDictionary {
+        let level = |n: i64| u8::try_from(n).unwrap_or(1);
+        let levels = Levels {
+            attack: level(attack),
+            strength: level(strength),
+            defence: level(defence),
+            constitution: level(constitution),
+        };
+        let (mut accuracy, mut damage, mut armour) = (0, 0, 0);
+        for &id in worn.as_slice() {
+            let gear = self
+                .defs
+                .items
+                .iter()
+                .find(|(key, _)| self.ids.id(key).map(i64::from) == Some(id))
+                .and_then(|(_, def)| def.gear);
+            if let Some(gear) = gear {
+                accuracy += gear.accuracy;
+                damage += gear.damage;
+                armour += gear.armour;
+            }
+        }
+        vdict! {
+            "level" => i64::from(combat_level(levels)),
+            "max_hit" => i64::from(max_hit(levels.strength, damage)),
+            "accuracy" => i64::from(accuracy),
+            "armour" => i64::from(armour),
+        }
+    }
+
     #[func]
     fn quests(&self) -> VarArray {
         let id = |key: &str| i64::from(self.ids.id(key).unwrap_or(0));
@@ -184,8 +225,18 @@ impl ContentLibrary {
                         .to_variant()
                     })
                     .collect();
+                let log: VarArray = quest
+                    .log
+                    .iter()
+                    .map(|line| {
+                        let at: PackedInt32Array = line.at.iter().copied().collect();
+                        vdict! { "at" => &at, "text" => line.text.as_str() }.to_variant()
+                    })
+                    .collect();
                 vdict! {
                     "name" => quest.name.as_str(),
+                    "giver" => quest.giver.as_str(),
+                    "log" => &log,
                     "var" => id(&quest.var),
                     "start" => quest.start.as_str(),
                     "steps" => &steps,

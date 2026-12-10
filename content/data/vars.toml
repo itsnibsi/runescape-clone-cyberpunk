@@ -17,3 +17,8 @@ sync = true
 [var.crossing]
 type = "int"
 sync = true
+
+# Minutes this character has been in the world. The engine counts it.
+[var.playtime]
+type = "int"
+sync = true

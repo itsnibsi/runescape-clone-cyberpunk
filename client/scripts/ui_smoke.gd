@@ -29,6 +29,8 @@ func run(_args: PackedStringArray) -> void:
 	if not (untaught is String and untaught.is_empty()):
 		return _fail(str(untaught))
 	var unwritten: Variant = await _journal()
+	if unwritten == "":
+		unwritten = await _character()
 	if not (unwritten is String and unwritten.is_empty()):
 		return _fail(str(unwritten))
 	var walled: Variant = _cutaway()
@@ -178,6 +180,30 @@ func _making() -> Variant:
 	panel.queue_free()
 	return ""
 
+## The character window: its figures, and the choice of what fights train.
+func _character() -> Variant:
+	var panel: Control = load("res://scripts/ui/character_panel.gd").new()
+	add_child(panel)
+	panel.show_figures({"level": 3, "max_hit": 9, "accuracy": 2, "armour": 0})
+	panel.show_playtime(61)
+	var shown := [panel.figure("Combat level"), panel.figure("Accuracy"), panel.figure("Time played")]
+	if shown != ["3", "+2", "1 h 1 min"]:
+		return "the character window reads %s" % [shown]
+	var picked := []
+	panel.style_chosen.connect(func(style: int) -> void: picked.append(style))
+	if panel.chosen_style() != 0:
+		return "the style starts at %d" % panel.chosen_style()
+	var controlled: Button = panel.style_button(3)
+	controlled.button_pressed = true
+	controlled.pressed.emit()
+	if picked != [3] or panel.chosen_style() != 3:
+		return "picking Controlled said %s and holds %d" % [picked, panel.chosen_style()]
+	panel.show_style(2)
+	if panel.chosen_style() != 2 or picked != [3]:
+		return "being told Defence gave %d and said %s" % [panel.chosen_style(), picked]
+	panel.queue_free()
+	return ""
+
 ## The quest journal reads each quest's state from the vars and what is carried.
 func _journal() -> Variant:
 	var guide: Node3D = load("res://scripts/quest_guide.gd").new()
@@ -259,19 +285,6 @@ XP: 14,000,000" or panel.total() != 99:
 	panel.show_skills([row.call("Salvaging", 5, 450, 388, 512)])
 	if panel.health_text() != "40/100":
 		return "health reads %s" % panel.health_text()
-	var picked := []
-	panel.style_chosen.connect(func(style: int) -> void: picked.append(style))
-	var strength: Button = panel.style_button(1)
-	if panel.chosen_style() != 0:
-		return "the style starts at %d" % panel.chosen_style()
-	strength.button_pressed = true
-	strength.pressed.emit()
-	panel.show_skills([row.call("Salvaging", 5, 450, 388, 512)])
-	if picked != [1] or panel.chosen_style() != 1 or panel.style_button(1) != strength:
-		return "picking Strength said %s and holds %d" % [picked, panel.chosen_style()]
-	panel.show_style(2)
-	if panel.chosen_style() != 2 or picked != [1]:
-		return "being told Defence gave %d and said %s" % [panel.chosen_style(), picked]
 	panel.queue_free()
 	var drops: Control = load("res://scripts/ui/xp_drops.gd").new()
 	add_child(drops)

@@ -5,7 +5,7 @@ version = 1
 item = 30
 npc = 21
 object = 72
-var = 5
+var = 6
 shop = 3
 recipe = 7
 quest = 3
@@ -139,6 +139,7 @@ combat_style = 4
 crossing = 3
 mara_errand = 1
 mara_told = 2
+playtime = 5
 
 [shop]
 acres_commissary = 2

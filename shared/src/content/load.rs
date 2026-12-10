@@ -221,6 +221,13 @@ impl Loader {
                 if def.name.trim().is_empty() {
                     return Err("name must not be empty".into());
                 }
+                if def
+                    .log
+                    .iter()
+                    .any(|l| l.at.is_empty() || l.text.trim().is_empty())
+                {
+                    return Err("a log line needs at and text".into());
+                }
                 for step in &def.steps {
                     if step.at.is_empty() || step.places.is_empty() || step.text.trim().is_empty() {
                         return Err("a step needs at, places and text".into());
