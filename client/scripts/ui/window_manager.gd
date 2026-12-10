@@ -72,9 +72,21 @@ func apply(text: String) -> void:
 func serialize() -> String:
 	return Layout.serialize(_layout)
 
+## The ability keys on the bar, empty if none were ever chosen.
+func bar_slots() -> Array:
+	return _layout.get("bar", [])
+
+func set_bar_slots(keys: Array) -> void:
+	_layout["bar"] = keys.duplicate()
+	changed.emit(serialize())
+
+## Windows go back where they started; what is on the ability bar stays.
 func reset() -> void:
 	_drag = {}
+	var bar := bar_slots()
 	_layout = _defaults()
+	if not bar.is_empty():
+		_layout["bar"] = bar
 	_sync()
 	changed.emit(serialize())
 

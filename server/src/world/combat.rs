@@ -3,6 +3,7 @@
 //!
 //! Every roll comes from the world's seeded generator, in entity-id order. Content states swing speeds in beats.
 
+use super::abilities::Bleed;
 use super::cache::LEFT;
 use super::interaction::{Action, Order, Target};
 use super::interest::chebyshev;
@@ -13,15 +14,16 @@ use super::scene::Fight;
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
 use shared::combat::{
-    EAT_DELAY_BEATS, Levels, STYLES, UNARMED_SPEED_BEATS, hit_chance_permille, max_health, max_hit,
-    share, style_skills, xp_for_damage,
+    ADRENALINE_AUTO, ADRENALINE_DRAIN, ADRENALINE_MAX, EAT_DELAY_BEATS, GLOBAL_COOLDOWN_BEATS,
+    Levels, STYLES, UNARMED_SPEED_BEATS, hit_chance_permille, max_health, max_hit, share,
+    style_skills, xp_for_damage,
 };
 use shared::constants::{TICKS_PER_BEAT, step_ticks};
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::inventory::ItemStack;
 use shared::pathfinding::{find_path, find_path_to};
-use shared::protocol::{EntityMove, ServerMessage};
+use shared::protocol::{Effect, EntityMove, ServerMessage};
 use shared::reach::{Footprint, in_reach};
 use shared::skills::Skill;
 
@@ -35,6 +37,14 @@ pub struct Creature {
     pub next_swing: u64,
     /// The last tick on which it hit or was hit; health comes back only after a quiet while.
     pub last_fight: u64,
+    /// The first tick on which an ability may be used: every swing starts the global cooldown.
+    pub ready_at: u64,
+    /// Until this tick it cannot swing.
+    pub stunned_until: u64,
+    /// Until this tick it takes `guard_percent` less damage.
+    pub guarded_until: u64,
+    pub guard_percent: u32,
+    pub bleed: Option<Bleed>,
 }
 
 /// Something that happened in a fight, told to those who can see it once the tick is over.
@@ -50,6 +60,11 @@ pub(super) enum Event {
         current: u32,
         max: u32,
     },
+    Effect {
+        entity: u32,
+        effect: Effect,
+        ticks: u32,
+    },
 }
 
 /// A dead NPC, waiting to stand at home again.
@@ -61,19 +76,19 @@ pub(super) struct Respawn {
 }
 
 /// What goes into a swing.
-struct Stats {
+pub(super) struct Stats {
     attack: u8,
-    strength: u8,
+    pub(super) strength: u8,
     defence: u8,
     accuracy: u32,
-    damage: u32,
+    pub(super) damage: u32,
     armour: u32,
-    speed: u8,
+    pub(super) speed: u8,
 }
 
 const KNOCKED_OUT: &str = "You black out. You wake at the clinic.";
 const NOT_FOOD: &str = "You can't eat that.";
-const NO_FIGHTING: &str = "You can't fight here.";
+pub(super) const NO_FIGHTING: &str = "You can't fight here.";
 /// Quiet beats before health starts to come back.
 const QUIET_BEATS: u64 = 6;
 /// Percent of maximum health that comes back each beat, out in the world and in a safe zone.
@@ -96,7 +111,7 @@ impl World {
         max_health(Levels::from_xp(&player.skills).constitution)
     }
 
-    fn max_health_for(&self, id: u32) -> u32 {
+    pub(super) fn max_health_for(&self, id: u32) -> u32 {
         if let Some(player) = self.players.get(&PlayerId(id)) {
             Self::max_health_of(player)
         } else {
@@ -106,14 +121,14 @@ impl World {
         }
     }
 
-    fn creature(&self, id: u32) -> Option<&Creature> {
+    pub(super) fn creature(&self, id: u32) -> Option<&Creature> {
         match self.players.get(&PlayerId(id)) {
             Some(p) => Some(&p.creature),
             None => self.npcs.get(&id).map(|n| &n.creature),
         }
     }
 
-    fn creature_mut(&mut self, id: u32) -> Option<&mut Creature> {
+    pub(super) fn creature_mut(&mut self, id: u32) -> Option<&mut Creature> {
         if self.players.contains_key(&PlayerId(id)) {
             self.players.get_mut(&PlayerId(id)).map(|p| &mut p.creature)
         } else {
@@ -136,7 +151,7 @@ impl World {
         }
     }
 
-    fn stats_of(&self, id: u32) -> Option<Stats> {
+    pub(super) fn stats_of(&self, id: u32) -> Option<Stats> {
         if let Some(player) = self.players.get(&PlayerId(id)) {
             let levels = Levels::from_xp(&player.skills);
             let mut stats = Stats {
@@ -173,7 +188,7 @@ impl World {
         })
     }
 
-    fn tell_health(&mut self, id: u32) {
+    pub(super) fn tell_health(&mut self, id: u32) {
         let (Some(creature), max) = (self.creature(id), self.max_health_for(id)) else {
             return;
         };
@@ -237,8 +252,10 @@ impl World {
         let before = player.creature.health;
         player.inventory.remove(usize::from(slot), 1);
         player.creature.health = (before + heal).min(max);
-        let swing = player.creature.next_swing.max(tick);
-        player.creature.next_swing = swing + u64::from(EAT_DELAY_BEATS) * TICKS_PER_BEAT;
+        let delay = u64::from(EAT_DELAY_BEATS) * TICKS_PER_BEAT;
+        player.creature.next_swing = player.creature.next_swing.max(tick) + delay;
+        player.creature.ready_at = player.creature.ready_at.max(tick) + delay;
+        player.waits_dirty = true;
         let healed = player.creature.health - before;
         let name = self
             .item_info
@@ -261,7 +278,12 @@ impl World {
         let mut ids: Vec<u32> = self.players.keys().map(|p| p.0).collect();
         ids.extend(self.npcs.keys());
         ids.sort_unstable();
+        self.stage_bleeds(&ids);
         for &id in &ids {
+            self.drop_stale_abilities(id);
+            if self.use_self_ability(id) {
+                continue;
+            }
             let Some(target) = self.creature(id).and_then(|c| c.target) else {
                 continue;
             };
@@ -283,7 +305,16 @@ impl World {
                 self.keep_up(id, target);
                 continue;
             }
-            if self.creature(id).is_some_and(|c| self.tick >= c.next_swing) {
+            if self
+                .creature(id)
+                .is_some_and(|c| self.tick < c.stunned_until)
+            {
+                continue;
+            }
+            // What is waiting takes the place of the next ordinary swing.
+            if self.chosen_ability(PlayerId(id)).is_some() {
+                self.use_queued_ability(id, target);
+            } else if self.creature(id).is_some_and(|c| self.tick >= c.next_swing) {
                 self.swing(id, target);
             }
         }
@@ -304,6 +335,9 @@ impl World {
             };
             let max = Self::max_health_of(player);
             let c = &mut player.creature;
+            if c.last_fight.max(player.last_ability) <= quiet_since {
+                player.adrenaline = player.adrenaline.saturating_sub(ADRENALINE_DRAIN);
+            }
             if c.health >= max || c.last_fight > quiet_since {
                 continue;
             }
@@ -343,35 +377,48 @@ impl World {
         }
     }
 
+    /// An ordinary attack.
     fn swing(&mut self, attacker: u32, target: u32) {
-        let (Some(a), Some(d)) = (self.stats_of(attacker), self.stats_of(target)) else {
+        let Some(speed) = self.stats_of(attacker).map(|s| s.speed) else {
             return;
+        };
+        self.commit(attacker, speed);
+        if let Some(player) = self.players.get_mut(&PlayerId(attacker)) {
+            player.adrenaline = (player.adrenaline + ADRENALINE_AUTO).min(ADRENALINE_MAX);
+        }
+        self.strike(attacker, target, 100, 0);
+    }
+
+    /// `id` has just acted: the next swing and the next ability wait from now.
+    pub(super) fn commit(&mut self, id: u32, speed: u8) {
+        let tick = self.tick;
+        if let Some(c) = self.creature_mut(id) {
+            c.next_swing = tick + u64::from(speed) * TICKS_PER_BEAT;
+            c.ready_at = tick + u64::from(GLOBAL_COOLDOWN_BEATS) * TICKS_PER_BEAT;
+        }
+        if let Some(player) = self.players.get_mut(&PlayerId(id)) {
+            player.waits_dirty = true;
+        }
+    }
+
+    /// One blow, at `power` percent of the largest ordinary hit and with `bonus` added to its accuracy. Whether it
+    /// landed.
+    pub(super) fn strike(&mut self, attacker: u32, target: u32, power: u32, bonus: u32) -> bool {
+        let (Some(a), Some(d)) = (self.stats_of(attacker), self.stats_of(target)) else {
+            return false;
         };
         let tick = self.tick;
         if let Some(c) = self.creature_mut(attacker) {
-            c.next_swing = tick + u64::from(a.speed) * TICKS_PER_BEAT;
             c.last_fight = tick;
         }
-        if let Some(c) = self.creature_mut(target) {
-            c.last_fight = tick;
-        }
-        let chance = hit_chance_permille(a.attack, a.accuracy, d.defence, d.armour);
+        let chance = hit_chance_permille(a.attack, a.accuracy + bonus, d.defence, d.armour);
         let landed = self.rng.between(1, 1000) <= u64::from(chance);
         let rolled = if landed {
-            self.rng
-                .between(0, u64::from(max_hit(a.strength, a.damage))) as u32
+            let most = max_hit(a.strength, a.damage) * power / 100;
+            self.rng.between(0, u64::from(most)) as u32
         } else {
             0
         };
-        let Some(left) = self.creature(target).map(|c| c.health) else {
-            return;
-        };
-        let damage = rolled.min(left);
-        self.combat_events.push(Event::Hit {
-            attacker,
-            target,
-            damage,
-        });
         // Being hit is an answer: whoever was not fighting turns on the one who hit.
         // Someone busy, or walking away, is not pulled into it.
         let free = self
@@ -384,11 +431,33 @@ impl World {
         {
             c.target = Some(attacker);
         }
+        self.hurt(attacker, target, rolled);
+        landed
+    }
+
+    /// `raw` damage from `attacker` reaches `target`: what is taken off, the XP for it, and the end of whoever has
+    /// nothing left.
+    pub(super) fn hurt(&mut self, attacker: u32, target: u32, raw: u32) {
+        let tick = self.tick;
+        let Some(c) = self.creature_mut(target) else {
+            return;
+        };
+        c.last_fight = tick;
+        let raw = if tick < c.guarded_until {
+            (raw * (100 - c.guard_percent)).div_ceil(100)
+        } else {
+            raw
+        };
+        let left = c.health;
+        let damage = raw.min(left);
+        c.health -= damage;
+        self.combat_events.push(Event::Hit {
+            attacker,
+            target,
+            damage,
+        });
         if damage == 0 {
             return;
-        }
-        if let Some(c) = self.creature_mut(target) {
-            c.health -= damage;
         }
         self.tell_health(target);
         let mut out = Vec::new();
@@ -528,8 +597,16 @@ impl World {
             player.work = None;
             player.busy = 0;
             player.chasing = None;
-            player.creature.target = None;
-            player.creature.health = Self::max_health_of(player);
+            player.creature = Creature {
+                health: Self::max_health_of(player),
+                last_fight: player.creature.last_fight,
+                next_swing: player.creature.next_swing,
+                ready_at: player.creature.ready_at,
+                ..Creature::default()
+            };
+            player.adrenaline = 0;
+            player.queued = None;
+            player.armed = None;
             self.pending_out.push(Outbound {
                 conn: player.conn,
                 msg: ServerMessage::Teleported { at: clinic },
@@ -650,6 +727,15 @@ impl World {
                         current,
                         max,
                     },
+                    Event::Effect {
+                        entity,
+                        effect,
+                        ticks,
+                    } if sees(entity) => ServerMessage::Effect {
+                        entity,
+                        effect,
+                        ticks,
+                    },
                     _ => continue,
                 };
                 out.push(Outbound {
@@ -681,6 +767,10 @@ impl World {
                 u64::from(c.health),
                 u64::from(c.target.unwrap_or(0)),
                 c.next_swing,
+                c.ready_at,
+                c.stunned_until,
+                c.guarded_until,
+                c.bleed.map_or(0, |b| u64::from(b.left) << 32 | b.next),
             ]);
         }
         for r in &self.respawning {

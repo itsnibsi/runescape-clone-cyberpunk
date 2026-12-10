@@ -87,6 +87,8 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 | `equipment` | tabbed with inventory | 160 x 100 | gear slots laid out like a body; Gear and Implants tabs |
 | `skills` | tabbed with inventory | 160 x 100 | a card per skill and the total (`skills.md`) |
 | `character` | tabbed with inventory | 160 x 100 | combat level, health, max hit, accuracy, armour, time played; fighting style |
+| `abilities` | tabbed with inventory | 160 x 100 | every ability and what opens it (`combat.md`); rows drag to the bar |
+| `bar` | bottom, right of messages | 220 x 60 | 12 ability slots and the adrenaline meter; wraps to fit; never tabbed |
 | `journal` | tabbed with inventory | 160 x 100 | every quest by name: red not started, yellow under way, green finished. Pressing one opens the quest book, a window in the middle of the screen with who asked, what has happened (`log`) and what is next. From `content/data/quests.toml` and the synced vars |
 
 Slots never change size: the window decides how many go across, and the rest scroll (`ui/placeholders.gd`).
@@ -112,7 +114,8 @@ in `ui/window_icons.gd`. Contents are any `Control`; give it `MOUSE_FILTER_PASS`
 layouts that predate the window it joins a window it shares tabs with by default, else takes its default place.
 
 ## Layout and saving
-A layout is a list of frames (tabs, front tab, the nearest screen corner, distance from it, size).
+A layout is a list of frames (tabs, front tab, the nearest screen corner, distance from it, size), and which ability is
+in each slot of the bar (`bar`, which Reset layout leaves alone).
 A smaller screen pushes windows inside it without changing what is saved. The client sends the layout after each change
 and the server keeps it with the character without reading it (ADR 0011). Whatever comes back is repaired or replaced by
 defaults, never trusted.
@@ -177,6 +180,10 @@ From the project brief: what the game is meant to be. The rest of this file desc
 - **XP:** `client/scripts/ui/xp_drops.gd`: one pill per skill at the top centre of the game view (the skill's icon and "+120"); the total
   grows with each gain and the pill fades 3 s after the last. Each gain also shows as "+36 xp", gliding up 90 px from a
   quarter of the way down the view while it fades.
+- **Adrenaline:** an orb under the health orb, and a thin meter along the top of the ability bar marked at 50%.
+- **Ability bar** (`ui/ability_bar.gd`, its own window, never tabbed) and **Abilities** window (`ui/ability_book.gd`,
+  in the side group), both showing `ui/ability_state.gd`. A slot shows its key, the level that opens it if locked, a
+  shade that sinks as a wait runs out (with seconds when long), an amber edge when hovered or next, and amber corners when armed.
 - **Health:** an orb under the run orb on the minimap, filling like a flask, red when low; tooltip "Health 62 / 100".
 - **Over heads:** names 17 px white; speech 24 px amber, a colour no name has; no plates. A line starting with a colour tag
   takes that colour.

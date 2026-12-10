@@ -33,10 +33,8 @@ fn verb(skill: Skill) -> &'static str {
         Skill::Fabrication => "make",
         Skill::Fishing => "catch",
         Skill::Cooking => "cook",
-        Skill::Attack => "fight",
-        Skill::Strength => "hit harder",
-        Skill::Defence => "take a hit",
-        Skill::Constitution => "take more punishment",
+        // The combat skills open abilities.
+        Skill::Attack | Skill::Strength | Skill::Defence | Skill::Constitution => "use",
     }
 }
 

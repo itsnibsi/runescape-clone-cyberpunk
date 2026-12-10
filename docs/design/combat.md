@@ -1,10 +1,11 @@
 # Combat
 
 Plans: `docs/plans/2026-12-08-combat.md` (outline), `done/2026-12-09-combat-fight.md` (part 1) and
-`done/2026-12-10-combat-death.md` (part 2). Code: `shared::combat`
-(the maths), `server/src/world/combat.rs`, `server/src/world/cache.rs` (death), `docs/tech/decisions/0015-combat-numbers.md`.
+`done/2026-12-10-combat-death.md` (part 2) and
+`2026-12-10-abilities.md` (part 3). Code: `shared::combat`
+(the maths), `server/src/world/combat.rs`, `server/src/world/abilities.rs`, `server/src/world/cache.rs` (death), `docs/tech/decisions/0015-combat-numbers.md`.
 
-## What exists (parts 1 and 2: a fight, and death)
+## What exists (parts 1 to 3: a fight, death and abilities)
 Melee between any two creatures; for now a player against a feral dog. Looks are placeholders.
 
 - **Skills:** Attack, Strength, Defence, Constitution (Ranged waits for part 4). Constitution starts at level 10; health is
@@ -50,6 +51,29 @@ Melee between any two creatures; for now a player against a feral dog. Looks are
 - Dev: `::die` knocks you out where you stand.
 - Quest items go in too. The crossing's deed can be had again (the Shunter always drops it).
 
+## Abilities
+- **Bar and book:** twelve slots on keys 1 to 0, - and =, and a window listing every ability. Drag from the book to the
+  bar or between slots; right click for Use, Add to bar or Remove, and Examine. The arrangement is saved with the
+  interface layout.
+- **A press is the swing:** it hits instead of the next ordinary attack and restarts the swing timer. Every swing,
+  ordinary or not, starts the **global cooldown** of 3 beats, so pressing just after a swing waits it out.
+- **Next:** a press during the global cooldown, or while walking up, is kept (the latest only) and used when it can be.
+- **Armed:** in a fight, pressing one that lacks adrenaline, or whose own wait is longer than the global one, arms it.
+  Ordinary swings and other abilities carry on; once it can be used it goes first, ahead of what is next. One at a time.
+- **Taking it back:** press it again. Ending the fight disarms; walking off or doing something else also drops one that
+  needs a target.
+- **Refused, with the reason over the slot:** level too low, nothing to fight, or (out of a fight) not enough adrenaline
+  or not ready. Abilities that hit nothing (Brace, Second wind) need no target.
+- **Adrenaline** 0 to 100: an ordinary swing builds 2, a basic ability 10, a threshold needs and spends 50, an ultimate
+  100. After 6 beats with no blow and no ability it drains 5 a beat. Knocked out, it is gone. Not saved.
+- **Effects:** extra swings, bleeds (a part every 2 beats; they pay XP like any hit), a hobble (the target cannot
+  swing), a guard (less damage taken) and a heal. Bleeds and hobbles follow only if a swing landed.
+- **Opened by level**, in Attack, Strength, Defence or Constitution. Any weapon or bare hands. NPCs have none yet.
+- **Content:** `content/data/abilities.toml`: `ability.*` with `name`, `description`, `kind`, `skill`, `level`,
+  `cooldown` (beats) and any of `hits` (percent of the largest ordinary hit, one swing each), `accuracy`, `bleed`,
+  `stun`, `guard`, `heal`. `content-check` validates them. The eight and their numbers are first drafts to tune in play.
+- **Dev:** `::adrenaline 100`.
+
 ## Content
 `fight = { health, attack, strength, defence, accuracy, damage, armour, speed, leash, respawn, drops = { always = [...],
 main = [{ item, count = [1, 3], weight }], nothing } }` on an NPC; `gear = { accuracy, damage, armour, speed }` on a
@@ -71,11 +95,8 @@ worn item (`speed` only on a main-hand weapon, and required there); `heal` and `
   come with the art pass.
 
 ## Intended (later parts)
-- **600 ms beat base.** Global cooldown of **3 beats** between abilities. Auto-attacks fire between abilities on
-  the weapon's attack speed.
-- **Ability bars:** multiple bars, drag-and-drop from the ability book, with keybinds.
-- **Adrenaline** 0-100%: **basic** abilities build it, **threshold** abilities spend some, and **ultimates** need
-  and spend a lot. Exact numbers are ours to tune in data, not hardcoded.
+- **Ability bars:** several, with rebindable keys.
+- Weapon-specific and area abilities.
 - **Combat triangle:** Melee > Ranged > Netrunning > Melee (affects accuracy and damage taken).
 - Crits; bleeds, stuns, binds, DoTs; boss mechanics.
 - **Firmware** protection programs (Prayer analogue) drain implant charge.

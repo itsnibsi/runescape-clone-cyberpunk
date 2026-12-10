@@ -1,0 +1,34 @@
+## The small drawn picture of each ability, until the art pass, on a 24 x 24 grid like the skill pictures.
+
+## Draw the ability `key` in a square of `side` pixels at `at`.
+static func draw(on: CanvasItem, key: String, at: Vector2, side: float, color: Color) -> void:
+	on.draw_set_transform(at, 0.0, Vector2.ONE * side / 24.0)
+	match key:
+		"ability.haymaker":  # a fist swung wide
+			on.draw_arc(Vector2(12, 14), 9.0, PI * 0.95, PI * 1.75, 16, color, 2.0, true)
+			on.draw_rect(Rect2(13, 6, 8, 8), color)
+		"ability.jab":  # a straight point
+			on.draw_line(Vector2(3, 12), Vector2(19, 12), color, 2.5, true)
+			on.draw_colored_polygon([Vector2(22, 12), Vector2(15, 7), Vector2(15, 17)], color)
+		"ability.one_two":  # two blows
+			on.draw_rect(Rect2(4, 5, 7, 7), color)
+			on.draw_rect(Rect2(13, 12, 7, 7), color)
+		"ability.gash":  # a cut and a drop
+			on.draw_line(Vector2(4, 4), Vector2(17, 15), color, 2.5, true)
+			on.draw_circle(Vector2(17, 19), 3.0, color)
+		"ability.brace":  # a shield
+			on.draw_polyline([Vector2(5, 5), Vector2(19, 5), Vector2(19, 13), Vector2(12, 20), Vector2(5, 13),
+				Vector2(5, 5)], color, 2.5, true)
+		"ability.hobble":  # a leg and a strike across it
+			on.draw_polyline([Vector2(9, 3), Vector2(9, 18), Vector2(16, 18)], color, 3.0, true)
+			on.draw_line(Vector2(3, 15), Vector2(18, 8), color, 2.0, true)
+		"ability.sledge":  # a hammer head coming down
+			on.draw_line(Vector2(6, 21), Vector2(14, 10), color, 2.5, true)
+			on.draw_line(Vector2(9, 4), Vector2(21, 13), color, 6.0, true)
+		"ability.second_wind":  # a cross in a turning arrow
+			on.draw_arc(Vector2(12, 12), 9.0, -PI * 0.3, PI * 1.4, 20, color, 2.0, true)
+			on.draw_line(Vector2(12, 8), Vector2(12, 16), color, 3.0, true)
+			on.draw_line(Vector2(8, 12), Vector2(16, 12), color, 3.0, true)
+		_:
+			on.draw_circle(Vector2(12, 12), 6.0, color, false, 2.0, true)
+	on.draw_set_transform(Vector2.ZERO)

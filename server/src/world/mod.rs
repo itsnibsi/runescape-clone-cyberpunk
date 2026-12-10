@@ -3,6 +3,9 @@
 //! No sockets, no tokio, no wall clock. The network layer turns messages into [`WorldInput`]s, calls
 //! [`World::tick`] once per 600 ms and routes the returned [`Outbound`] messages.
 
+mod abilities;
+#[cfg(test)]
+mod ability_tests;
 mod bank;
 #[cfg(test)]
 mod bank_tests;
@@ -82,6 +85,7 @@ use shared::constants::{
     MAX_LAYOUT_BYTES, RUN_DRAIN_PER_BEAT, RUN_ENERGY_MAX, RUN_REGEN_PER_BEAT, TICKS_PER_BEAT,
     step_ticks,
 };
+use shared::content::AbilityDef;
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::inventory::{BANK_SLOTS, Container, INVENTORY_SLOTS, SlotItem};
@@ -201,6 +205,8 @@ pub struct World {
     pending_out: Vec<Outbound>,
     /// NPCs that died and will be back.
     respawning: Vec<combat::Respawn>,
+    /// By content id.
+    abilities: BTreeMap<u32, AbilityDef>,
 }
 
 impl World {
@@ -268,6 +274,7 @@ impl World {
             combat_events: Vec::new(),
             pending_out: Vec::new(),
             respawning: Vec::new(),
+            abilities: scene.abilities,
         };
         for index in 0..world.spawns.len() {
             world.lay_spawn(index);
@@ -309,6 +316,7 @@ impl World {
         self.stage_views(moves, &mut out);
         self.stage_item_views(&mut out);
         self.stage_cache_views(&mut out);
+        self.stage_ability_views(&mut out);
         self.stage_bank_views(&mut out);
         self.stage_shop_views(&mut out);
         self.stage_make_views(&mut out);
@@ -325,6 +333,8 @@ impl World {
     fn stage_input(&mut self, inputs: Vec<WorldInput>, out: &mut Vec<Outbound>) {
         let mut handled: BTreeMap<ConnId, usize> = BTreeMap::new();
         let mut orders: BTreeMap<PlayerId, Order> = BTreeMap::new();
+        // Heard after the orders, so that a press sent with an attack has a target.
+        let mut presses: BTreeMap<PlayerId, u32> = BTreeMap::new();
         for input in inputs {
             match input {
                 WorldInput::Join(conn, profile) => self.join(conn, *profile, out),
@@ -367,6 +377,8 @@ impl World {
                         self.equip(id, slot);
                     } else if let ClientMessage::Eat { slot } = msg {
                         self.eat(id, slot, out);
+                    } else if let ClientMessage::UseAbility { ability } = msg {
+                        presses.insert(id, ability);
                     } else if let ClientMessage::SetCombatStyle { style } = msg {
                         self.set_combat_style(id, style);
                     } else if let ClientMessage::Unequip { slot } = msg {
@@ -421,6 +433,9 @@ impl World {
         self.pathfinds_last_tick = 0;
         for (id, order) in orders {
             self.obey(id, order);
+        }
+        for (id, ability) in presses {
+            self.press_ability(id, ability);
         }
     }
 
@@ -492,6 +507,14 @@ impl World {
                 work: None,
                 work_sent: None,
                 creature: combat::Creature::default(),
+                adrenaline: 0,
+                last_ability: 0,
+                adrenaline_sent: Some(0),
+                queued: None,
+                armed: None,
+                queued_sent: Some((None, None)),
+                cooldowns: BTreeMap::new(),
+                waits_dirty: false,
                 cache_dirty: profile.cache.is_some(),
                 cache: profile.cache,
             },
@@ -920,6 +943,14 @@ impl World {
                 h.u64(b as u64);
             }
             h.tile(p.pos);
+            h.u64(u64::from(p.adrenaline));
+            h.u64(p.last_ability);
+            h.u64(u64::from(p.queued.unwrap_or(0)));
+            h.u64(u64::from(p.armed.unwrap_or(0)));
+            for (&ability, &ready) in &p.cooldowns {
+                h.u64(u64::from(ability));
+                h.u64(ready);
+            }
             h.u64(p.run as u64);
             h.u64(u64::from(p.run_energy));
             h.u64(p.busy);

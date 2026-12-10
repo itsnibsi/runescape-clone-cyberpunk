@@ -226,6 +226,11 @@ impl EntityTable {
             | ClientEvent::Health { .. }
             | ClientEvent::Hit { .. }
             | ClientEvent::XpGained { .. }
+            | ClientEvent::Adrenaline(_)
+            | ClientEvent::Cooldowns { .. }
+            | ClientEvent::AbilityQueued { .. }
+            | ClientEvent::AbilityRefused { .. }
+            | ClientEvent::Effect { .. }
             | ClientEvent::Working { .. }
             | ClientEvent::Facing { .. }
             | ClientEvent::Cache(_)

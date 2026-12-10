@@ -320,6 +320,11 @@ impl World {
             }) => self.npcs.get(&npc).map(|n| n.pos),
             _ => None,
         };
+        // An ability meant for a target is dropped by setting off to do anything but fight.
+        let fighting = pending.is_some_and(|a| self.attacked_by(a).is_some());
+        if !fighting {
+            self.drop_targeted_ability(id);
+        }
         if let Some(player) = self.players.get_mut(&id) {
             player.chasing = chasing;
             player.path = VecDeque::from(path.steps);

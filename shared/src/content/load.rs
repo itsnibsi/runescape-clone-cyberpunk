@@ -121,8 +121,7 @@ impl Loader {
         };
         for (prefix, entries) in table {
             let Some(kind) = Kind::from_prefix(&prefix) else {
-                let message =
-                    "unknown kind (expected item, npc, object, var, varbit, shop, recipe or quest)";
+                let message = "unknown kind (expected item, npc, object, var, varbit, shop, recipe, quest or ability)";
                 self.error(file, Some(&prefix), message);
                 continue;
             };
@@ -215,6 +214,11 @@ impl Loader {
                     return Err("lsb must not be above msb".into());
                 }
                 self.defs.varbits.insert(key, def);
+            }
+            Kind::Ability => {
+                let def: super::AbilityDef = parse(value)?;
+                check_ability(&def)?;
+                self.defs.abilities.insert(key, def);
             }
             Kind::Quest => {
                 let def: super::QuestDef = parse(value)?;
@@ -606,6 +610,50 @@ fn var_default(ty: &VarType, default: Option<toml::Value>) -> Result<VarValue, S
         (VarType::Bool, Some(toml::Value::Boolean(b))) => Ok(VarValue::Bool(b)),
         (_, Some(other)) => Err(format!("default {other} does not match the var's type")),
     }
+}
+
+fn check_ability(def: &super::AbilityDef) -> Result<(), String> {
+    if def.name.trim().is_empty() || def.description.trim().is_empty() {
+        return Err("name and description must not be empty".into());
+    }
+    let combat = [
+        Skill::Attack,
+        Skill::Strength,
+        Skill::Defence,
+        Skill::Constitution,
+    ];
+    if !combat.contains(&def.skill) {
+        return Err("an ability is opened by a combat skill".into());
+    }
+    if !(1..=MAX_LEVEL).contains(&def.level) {
+        return Err(format!("level must be 1 to {MAX_LEVEL}"));
+    }
+    if def.hits.is_empty() {
+        if def.accuracy > 0 || def.bleed.is_some() || def.stun > 0 {
+            return Err("accuracy, bleed and stun need hits".into());
+        }
+        if def.guard.is_none() && def.heal == 0 {
+            return Err("an ability needs hits, a guard or a heal".into());
+        }
+    }
+    if def.hits.len() > 4 || def.hits.iter().any(|&p| !(1..=1000).contains(&p)) {
+        return Err("hits are up to four percentages, 1 to 1000".into());
+    }
+    if let Some(b) = def.bleed
+        && (!(1..=1000).contains(&b.percent)
+            || b.beats < u32::from(crate::combat::BLEED_EVERY_BEATS))
+    {
+        return Err("a bleed needs a percentage of 1 to 1000 and at least 2 beats".into());
+    }
+    if let Some(g) = def.guard
+        && (!(1..=100).contains(&g.percent) || g.beats == 0)
+    {
+        return Err("a guard needs a percentage of 1 to 100 and a length".into());
+    }
+    if def.heal > 100 {
+        return Err("a heal is at most 100 percent".into());
+    }
+    Ok(())
 }
 
 /// Fighting stats only on what is worn, and a swing speed only on a main-hand item.

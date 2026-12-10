@@ -9,6 +9,7 @@ var = 6
 shop = 3
 recipe = 7
 quest = 3
+ability = 9
 
 [item]
 bin_lid = 11
@@ -156,6 +157,16 @@ welding_mask = 6
 [quest]
 crossing = 1
 errand = 2
+
+[ability]
+brace = 1
+gash = 2
+haymaker = 3
+hobble = 4
+jab = 5
+one_two = 6
+second_wind = 7
+sledge = 8
 
 [retired.npc]
 acres_teller = 17

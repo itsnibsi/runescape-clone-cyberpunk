@@ -8,20 +8,20 @@ use shared::equipment::GearSlot;
 use shared::protocol::{ClientMessage, ServerMessage};
 use shared::skills::Skill;
 
-const DOG: u32 = 1;
-const BONE: u32 = 100;
-const FISH: u32 = 101;
+pub(super) const DOG: u32 = 1;
+pub(super) const BONE: u32 = 100;
+pub(super) const FISH: u32 = 101;
 const CLUB: u32 = 102;
-const HOME: (i32, i32) = (35, 32);
+pub(super) const HOME: (i32, i32) = (35, 32);
 
-fn t(x: i32, y: i32) -> TileCoord {
+pub(super) fn t(x: i32, y: i32) -> TileCoord {
     TileCoord::new(x, y, 0)
 }
 
 /// The variable holding the chosen combat style.
-const STYLE: u32 = 500;
+pub(super) const STYLE: u32 = 500;
 
-fn dog() -> Fight {
+pub(super) fn dog() -> Fight {
     Fight {
         health: 20,
         attack: 3,
@@ -43,7 +43,7 @@ fn dog() -> Fight {
     }
 }
 
-fn item(name: &str) -> ItemInfo {
+pub(super) fn item(name: &str) -> ItemInfo {
     ItemInfo {
         name: name.into(),
         stackable: false,
@@ -56,7 +56,7 @@ fn item(name: &str) -> ItemInfo {
     }
 }
 
-fn scene(fight: Fight) -> Scene {
+pub(super) fn scene(fight: Fight) -> Scene {
     let dog = SceneNpc {
         npc: 9,
         name: "Dog".into(),
@@ -115,7 +115,7 @@ fn joined(w: &mut TestWorld) -> (ConnId, PlayerId) {
     (c, w.world.player_for(c).unwrap())
 }
 
-fn attack(w: &mut TestWorld, c: ConnId) {
+pub(super) fn attack(w: &mut TestWorld, c: ConnId) {
     w.send(
         c,
         ClientMessage::InteractNpc {
@@ -127,7 +127,7 @@ fn attack(w: &mut TestWorld, c: ConnId) {
 }
 
 /// `(attacker, target, damage)` of every swing in `out`.
-fn swings(out: &[Outbound], conn: ConnId) -> Vec<(u32, u32, u32)> {
+pub(super) fn swings(out: &[Outbound], conn: ConnId) -> Vec<(u32, u32, u32)> {
     out.iter()
         .filter(|o| o.conn == conn)
         .filter_map(|o| match o.msg {
@@ -141,7 +141,7 @@ fn swings(out: &[Outbound], conn: ConnId) -> Vec<(u32, u32, u32)> {
         .collect()
 }
 
-fn healths(out: &[Outbound], conn: ConnId) -> Vec<(u32, u32, u32)> {
+pub(super) fn healths(out: &[Outbound], conn: ConnId) -> Vec<(u32, u32, u32)> {
     out.iter()
         .filter(|o| o.conn == conn)
         .filter_map(|o| match o.msg {
@@ -155,7 +155,7 @@ fn healths(out: &[Outbound], conn: ConnId) -> Vec<(u32, u32, u32)> {
         .collect()
 }
 
-fn health(w: &TestWorld, id: PlayerId) -> u32 {
+pub(super) fn health(w: &TestWorld, id: PlayerId) -> u32 {
     w.world.players[&id].creature.health
 }
 

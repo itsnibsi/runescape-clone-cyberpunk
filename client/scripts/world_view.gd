@@ -44,6 +44,9 @@ const QuestGuide := preload("res://scripts/quest_guide.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
 const QuestBook := preload("res://scripts/ui/quest_book.gd")
 const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
+const AbilityState := preload("res://scripts/ui/ability_state.gd")
+const AbilityBar := preload("res://scripts/ui/ability_bar.gd")
+const AbilityBook := preload("res://scripts/ui/ability_book.gd")
 const HelpPanel := preload("res://scripts/ui/help_panel.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
 const RecoveryCache := preload("res://scripts/recovery_cache.gd")
@@ -92,6 +95,9 @@ var _clock_last := 0
 var _stages_left := 3
 var journal: Control
 var character: Control
+var abilities := AbilityState.new()
+var ability_bar: AbilityBar
+var ability_book: AbilityBook
 var _levels := {}  # skill name -> level
 var _worn_ids: Array = []
 var help: Control
@@ -216,6 +222,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		open_menu(event.position)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		toggle_run()
+	elif event is InputEventKey and event.pressed and not event.echo and AbilityBar.KEYS.has(event.keycode):
+		ability_bar.press_slot(AbilityBar.KEYS.find(event.keycode))
 
 ## One step back out: the bank, shop, make window or conversation closes or editing ends, else the screen closes or opens.
 func _escape() -> void:
@@ -671,6 +679,7 @@ func _handle_event(event: Dictionary) -> void:
 			cache.apply(event)
 		"layout":
 			windows.apply(event.text)
+			ability_bar.set_slots(windows.bar_slots())
 		"skills":
 			slot_panels.skills.show_skills(event.skills)
 			for skill: Dictionary in event.skills:
@@ -680,6 +689,20 @@ func _handle_event(event: Dictionary) -> void:
 			for skill: Dictionary in event.skills:
 				levels[skill.name] = skill.level
 			making.show_levels(levels)
+			abilities.set_levels(levels)
+		"adrenaline":
+			abilities.set_adrenaline(event.percent)
+			minimap.show_adrenaline(event.percent)
+		"cooldowns":
+			abilities.set_waits(event.global, event.abilities)
+		"ability_queued":
+			abilities.set_queued(event.next, event.armed)
+		"ability_refused":
+			abilities.refused()
+			_refuse_ability(event.ability, event.why)
+		"effect":
+			if views.has(event.id):
+				views[event.id].show_effect(event.word, event.seconds)
 		"xp_gained":
 			xp_drops.add(event.name, event.amount)
 		"health":
@@ -715,6 +738,16 @@ func _handle_event(event: Dictionary) -> void:
 				run_enabled = false
 		"disconnected":
 			_show_banner("Disconnected: %s" % event.reason)
+
+## Why a press did nothing, said over the slot it was made on.
+func _refuse_ability(id: int, why: String) -> void:
+	var slot: int = ability_bar.slots.find(abilities.by_id(id).get("key", ""))
+	if slot < 0:
+		notices.show_text(why)
+		return
+	var rect: Rect2 = ability_bar.cell_rect(slot)
+	var over := Vector2(rect.get_center().x, rect.position.y)
+	notices.show_text(why, false, func() -> Variant: return over)
 
 func _show_figures() -> void:
 	if _library == null or _levels.is_empty():
@@ -1188,6 +1221,42 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows.add_window("character", "Character", character, Vector2(160, 100), side)
 	journal = JournalPanel.new()
 	windows.add_window("journal", "Journal", journal, Vector2(160, 100), side)
+	_build_abilities(side)
+
+## The bar sits along the bottom, between the messages and the side windows; the book shares their tabs.
+func _build_abilities(side: Rect2) -> void:
+	ability_bar = AbilityBar.new(abilities)
+	ability_book = AbilityBook.new(abilities)
+	windows.add_window("bar", "Ability bar", ability_bar, Vector2(220, 60), Rect2(478, 648, 500, 64))
+	windows.add_window("abilities", "Abilities", ability_book, Vector2(160, 100), side)
+	abilities.load_from(_library)
+	ability_bar.set_slots([])
+	abilities.pressed.connect(func(id: int) -> void:
+		if _can_send():
+			conn.use_ability(id))
+	ability_bar.arranged.connect(windows.set_bar_slots)
+	ability_bar.menu_requested.connect(func(slot: int, at: Vector2) -> void:
+		menu.open(at, _ability_entries(ability_bar.slots[slot], slot)))
+	ability_book.menu_requested.connect(func(key: String, at: Vector2) -> void:
+		menu.open(at, _ability_entries(key, -1)))
+	ability_book.clicked.connect(func(key: String) -> void: perform(_ability_entries(key, -1)[0]))
+
+## What can be done with an ability, in the book (`slot` -1) or on the bar; the left click's choice first.
+func _ability_entries(key: String, slot: int) -> Array:
+	var def: Dictionary = abilities.by_key(key)
+	var target := {"kind": "item", "name": def.name, "examine": def.description, "level": 0}
+	var waiting: bool = def.id == abilities.queued or def.id == abilities.armed
+	var entries := [{"kind": "panel", "verb": "Unqueue" if waiting else "Use", "target": target,
+		"run": func() -> void: abilities.press(def.id)}]
+	if slot >= 0:
+		entries.append({"kind": "panel", "verb": "Remove", "target": target,
+			"run": func() -> void: ability_bar.remove(slot)})
+	elif not ability_bar.slots.has(key) and ability_bar.slots.has(""):
+		entries.append({"kind": "panel", "verb": "Add to bar", "target": target,
+			"run": func() -> void: ability_bar.add(key)})
+	entries.append({"kind": "examine", "target": target})
+	entries.append({"kind": "cancel"})
+	return entries
 
 func _show_banner(text: String) -> void:
 	_banner_label.text = text

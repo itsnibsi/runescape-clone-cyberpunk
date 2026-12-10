@@ -11,8 +11,8 @@ pub mod meter;
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{
-    ClientMessage, DisconnectReason, EntityMove, EntityState, FrameBuffer, GroundItem, Hello,
-    HelloReply, LoginRejection, LoginReply, PROTOCOL_VERSION, RecoveryCache, ServerMessage,
+    ClientMessage, DisconnectReason, Effect, EntityMove, EntityState, FrameBuffer, GroundItem,
+    Hello, HelloReply, LoginRejection, LoginReply, PROTOCOL_VERSION, RecoveryCache, ServerMessage,
     UseTarget, decode, encode_frame,
 };
 use std::io::{ErrorKind, Read, Write};
@@ -118,6 +118,28 @@ pub enum ClientEvent {
         attacker: u32,
         target: u32,
         damage: u32,
+    },
+    /// Our adrenaline, 0 to 100.
+    Adrenaline(u8),
+    /// Waits that have just started, as ticks left: the global one, and `(ability, ticks)`.
+    Cooldowns {
+        global: u32,
+        abilities: Vec<(u32, u32)>,
+    },
+    /// The abilities waiting to be used.
+    AbilityQueued {
+        next: Option<u32>,
+        armed: Option<u32>,
+    },
+    AbilityRefused {
+        ability: u32,
+        why: String,
+    },
+    /// Something an ability put on a creature in view, or on us.
+    Effect {
+        entity: u32,
+        effect: Effect,
+        ticks: u32,
     },
     /// We gained XP.
     XpGained {
@@ -385,6 +407,11 @@ impl Session {
         self.send(&ClientMessage::SetCombatStyle { style });
     }
 
+    /// Use the ability with this content id.
+    pub fn use_ability(&mut self, ability: u32) {
+        self.send(&ClientMessage::UseAbility { ability });
+    }
+
     /// Say something to those nearby.
     pub fn say(&mut self, text: &str) {
         self.send(&ClientMessage::Say {
@@ -643,6 +670,25 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             attacker,
             target,
             damage,
+        }],
+        ServerMessage::Adrenaline { percent } => vec![ClientEvent::Adrenaline(percent)],
+        ServerMessage::Cooldowns { global, abilities } => {
+            vec![ClientEvent::Cooldowns { global, abilities }]
+        }
+        ServerMessage::AbilityQueued { next, armed } => {
+            vec![ClientEvent::AbilityQueued { next, armed }]
+        }
+        ServerMessage::AbilityRefused { ability, why } => {
+            vec![ClientEvent::AbilityRefused { ability, why }]
+        }
+        ServerMessage::Effect {
+            entity,
+            effect,
+            ticks,
+        } => vec![ClientEvent::Effect {
+            entity,
+            effect,
+            ticks,
         }],
         ServerMessage::XpGained { skill, amount } => {
             vec![ClientEvent::XpGained { skill, amount }]

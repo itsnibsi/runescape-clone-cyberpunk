@@ -2,7 +2,8 @@
 //! the game to build the world and by the map tools in the editor.
 
 use godot::prelude::*;
-use shared::combat::{Levels, combat_level, max_hit};
+use shared::combat::{AbilityKind, Levels, combat_level, max_hit};
+use shared::constants::{TICK_MS, TICKS_PER_BEAT};
 use shared::content::Facing;
 use shared::content::{ContentError, Defs, IdLock, LOCK_FILE, ObjectShape, load_defs};
 use shared::equipment::GearSlot;
@@ -11,6 +12,7 @@ use shared::map::{MapSquare, load_maps, read_squares};
 use shared::shop::{CURRENCY_KEY, buy_price, sell_price};
 use std::collections::BTreeMap;
 use std::path::Path;
+use std::time::Duration;
 
 #[derive(GodotClass)]
 #[class(tool, init, base = RefCounted)]
@@ -100,6 +102,37 @@ impl ContentLibrary {
             .objects
             .keys()
             .map(|key| GString::from(key.as_str()))
+            .collect()
+    }
+
+    /// Every ability as `{id, key, name, description, kind, skill, level, cooldown (seconds), cost, targeted}`: the
+    /// basic ones first, each kind by level.
+    #[func]
+    fn abilities(&self) -> VarArray {
+        let mut list: Vec<_> = self.defs.abilities.iter().collect();
+        list.sort_by_key(|(_, a)| (a.kind.cost(), a.level, a.name.clone()));
+        list.into_iter()
+            .map(|(key, def)| {
+                let kind = match def.kind {
+                    AbilityKind::Basic => "Basic",
+                    AbilityKind::Threshold => "Threshold",
+                    AbilityKind::Ultimate => "Ultimate",
+                };
+                let beats = u64::from(def.cooldown) * TICKS_PER_BEAT;
+                vdict! {
+                    "id" => i64::from(self.ids.id(key).unwrap_or(0)),
+                    "key" => key.as_str(),
+                    "name" => def.name.as_str(),
+                    "description" => def.description.as_str(),
+                    "kind" => kind,
+                    "skill" => def.skill.name(),
+                    "level" => i64::from(def.level),
+                    "cooldown" => Duration::from_millis(beats * TICK_MS).as_secs_f64(),
+                    "cost" => i64::from(def.kind.cost()),
+                    "targeted" => !def.hits.is_empty(),
+                }
+                .to_variant()
+            })
             .collect()
     }
 

@@ -138,6 +138,22 @@ pub struct Player {
     pub work_sent: Option<TileCoord>,
     /// Health, and whom they are fighting.
     pub creature: Creature,
+    /// 0 to 100, built by fighting and spent by abilities. Not saved.
+    pub adrenaline: u8,
+    /// The last tick on which an ability was used: adrenaline holds for a while after it, as after a blow.
+    pub last_ability: u64,
+    /// What the client was last told.
+    pub adrenaline_sent: Option<u8>,
+    /// The ability to use as soon as it can be.
+    pub queued: Option<u32>,
+    /// One pressed before it had its adrenaline or its cooldown. Only while fighting.
+    pub armed: Option<u32>,
+    /// What the client was last told of those two; `None` to tell it again.
+    pub queued_sent: Option<(Option<u32>, Option<u32>)>,
+    /// By ability: the first tick on which it may be used again.
+    pub cooldowns: BTreeMap<u32, u64>,
+    /// A wait has started that the client has not been told of.
+    pub waits_dirty: bool,
     pub cache: Option<RecoveryCache>,
     /// The client has not been told of the latest change.
     pub cache_dirty: bool,

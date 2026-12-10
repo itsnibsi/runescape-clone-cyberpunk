@@ -46,6 +46,9 @@ var _strike: Tween
 var _bar_left := 0.0
 var _health := Vector2i(-1, -1)
 var _hits := []  # [label, age]
+var _effects := {}  # word -> seconds left
+var _effect_label: Label3D
+var _tag_height := 0.0
 
 ## `model` is an NPC's model under `client/models/`; empty for a player.
 func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
@@ -63,6 +66,7 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	tag.position.y = 0.7 if _character.still else _character.height() + 0.3
 	add_child(tag)
 	tag.visible = not mine  # you know who you are
+	_tag_height = tag.position.y
 	# Over the name tag, in screen space, so it stays readable at any zoom.
 	_speech = tag.duplicate()
 	_speech.text = ""
@@ -95,6 +99,11 @@ func _process(delta: float) -> void:
 		_bar_left -= delta
 		if _bar_left <= 0.0 and _health.x >= _health.y:
 			_bar.visible = false
+	for word: String in _effects.keys():
+		_effects[word] -= delta
+		if _effects[word] <= 0.0:
+			_effects.erase(word)
+			_write_effects()
 	for hit: Array in _hits.duplicate():
 		hit[1] += delta
 		var label: Label3D = hit[0]
@@ -114,6 +123,25 @@ func set_health(current: int, max_health: int) -> void:
 	if current < max_health:
 		_bar.visible = true
 		_bar_left = BAR_SECONDS
+
+## `word` is true of them for the next `seconds`: floated over the name until art says it better.
+func show_effect(word: String, seconds: float) -> void:
+	if _effect_label == null:
+		_effect_label = OverheadLabel.new()
+		_effect_label.font_size = SPEECH_FONT_SIZE - 8
+		_effect_label.modulate = Color(1.0, 0.72, 0.30)
+		_effect_label.position.y = _tag_height
+		_effect_label.offset = Vector2(0.0, -22.0)
+		add_child(_effect_label)
+	_effects[word] = seconds
+	_write_effects()
+
+func effects_text() -> String:
+	return _effect_label.text if _effect_label != null and _effect_label.visible else ""
+
+func _write_effects() -> void:
+	_effect_label.text = "  ".join(_effects.keys())
+	_effect_label.visible = not _effects.is_empty()
 
 ## How full the bar is (0 to 1), or -1 while it is not showing.
 func health_bar() -> float:

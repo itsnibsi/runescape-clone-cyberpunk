@@ -15,6 +15,7 @@ use godot::prelude::*;
 use shared::constants::{RUN_ENERGY_MAX, TICK_MS};
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
+use shared::protocol::Effect;
 use shared::protocol::{EntityKind, UseTarget};
 use shared::skills::Skill;
 use shared::xp::{MAX_LEVEL, level_for_xp, xp_for_level};
@@ -24,6 +25,10 @@ use std::time::{Duration, Instant};
 
 /// How long to wait for a freshly started local server to report its port.
 const SERVER_START_TIMEOUT: Duration = Duration::from_secs(10);
+
+fn seconds_of(ticks: u32) -> f64 {
+    Duration::from_millis(u64::from(ticks) * TICK_MS).as_secs_f64()
+}
 
 #[derive(GodotClass)]
 #[class(base = Node)]
@@ -245,6 +250,18 @@ impl GameConnection {
         };
         if let Some(session) = self.ready() {
             session.set_combat_style(style);
+        }
+    }
+
+    /// Use the ability with this content id.
+    #[func]
+    fn use_ability(&mut self, ability: i64) {
+        let Ok(ability) = u32::try_from(ability) else {
+            godot_warn!("GameConnection.use_ability: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.use_ability(ability);
         }
     }
 
@@ -795,6 +812,51 @@ impl GameConnection {
                         "attacker" => i64::from(attacker),
                         "target" => i64::from(target),
                         "damage" => i64::from(damage),
+                    });
+                }
+                ClientEvent::Adrenaline(percent) => {
+                    out.push(&vdict! { "type" => "adrenaline", "percent" => i64::from(percent) });
+                }
+                ClientEvent::Cooldowns { global, abilities } => {
+                    let mut waits = VarDictionary::new();
+                    for (ability, ticks) in abilities {
+                        waits.set(i64::from(ability), seconds_of(ticks));
+                    }
+                    out.push(&vdict! {
+                        "type" => "cooldowns",
+                        "global" => seconds_of(global),
+                        "abilities" => &waits,
+                    });
+                }
+                ClientEvent::AbilityQueued { next, armed } => {
+                    out.push(&vdict! {
+                        "type" => "ability_queued",
+                        "next" => next.map_or(0, i64::from),
+                        "armed" => armed.map_or(0, i64::from),
+                    });
+                }
+                ClientEvent::AbilityRefused { ability, why } => {
+                    out.push(&vdict! {
+                        "type" => "ability_refused",
+                        "ability" => i64::from(ability),
+                        "why" => why.as_str(),
+                    });
+                }
+                ClientEvent::Effect {
+                    entity,
+                    effect,
+                    ticks,
+                } => {
+                    let word = match effect {
+                        Effect::Bleeding => "Bleeding",
+                        Effect::Stunned => "Hobbled",
+                        Effect::Guarding => "Braced",
+                    };
+                    out.push(&vdict! {
+                        "type" => "effect",
+                        "id" => i64::from(entity),
+                        "word" => word,
+                        "seconds" => seconds_of(ticks),
                     });
                 }
                 ClientEvent::XpGained { skill, amount } => {

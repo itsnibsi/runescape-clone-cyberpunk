@@ -1,0 +1,72 @@
+# Combat abilities. `hits` and `bleed.percent` are percentages of the largest ordinary hit; times are in beats.
+
+[ability.haymaker]
+name = "Haymaker"
+description = "One heavy swing, harder than usual."
+kind = "basic"
+skill = "strength"
+level = 1
+hits = [130]
+
+[ability.jab]
+name = "Jab"
+description = "A quick, careful blow that is much likelier to land."
+kind = "basic"
+skill = "attack"
+level = 1
+hits = [100]
+accuracy = 64
+
+[ability.one_two]
+name = "One-two"
+description = "Two lighter blows."
+kind = "basic"
+skill = "attack"
+level = 10
+cooldown = 8
+hits = [70, 70]
+
+[ability.gash]
+name = "Gash"
+description = "A cut that goes on bleeding for a while."
+kind = "basic"
+skill = "strength"
+level = 10
+cooldown = 14
+hits = [80]
+bleed = { percent = 100, beats = 10 }
+
+[ability.brace]
+name = "Brace"
+description = "Cover up and take half the damage for a few moments."
+kind = "basic"
+skill = "defence"
+level = 5
+cooldown = 25
+guard = { percent = 50, beats = 5 }
+
+[ability.hobble]
+name = "Hobble"
+description = "A blow to the legs that leaves your target unable to strike back for a while."
+kind = "threshold"
+skill = "defence"
+level = 15
+cooldown = 20
+hits = [100]
+stun = 5
+
+[ability.sledge]
+name = "Sledge"
+description = "Everything you have, behind one blow."
+kind = "threshold"
+skill = "strength"
+level = 20
+hits = [250]
+
+[ability.second_wind]
+name = "Second wind"
+description = "Catch your breath and get back a good part of your health."
+kind = "ultimate"
+skill = "constitution"
+level = 20
+heal = 35

@@ -1,5 +1,6 @@
 //! The definition types. Later steps add optional fields.
 
+use crate::combat::AbilityKind;
 use crate::equipment::GearSlot;
 use crate::skills::Skill;
 use serde::Deserialize;
@@ -16,10 +17,11 @@ pub enum Kind {
     Shop,
     Recipe,
     Quest,
+    Ability,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 8] = [
+    pub const ALL: [Kind; 9] = [
         Kind::Item,
         Kind::Npc,
         Kind::Object,
@@ -28,6 +30,7 @@ impl Kind {
         Kind::Shop,
         Kind::Recipe,
         Kind::Quest,
+        Kind::Ability,
     ];
 
     pub fn prefix(self) -> &'static str {
@@ -40,6 +43,7 @@ impl Kind {
             Kind::Shop => "shop",
             Kind::Recipe => "recipe",
             Kind::Quest => "quest",
+            Kind::Ability => "ability",
         }
     }
 
@@ -416,6 +420,55 @@ pub struct QuestStepDef {
     pub places: Vec<[i32; 3]>,
 }
 
+/// Something a fighter does on purpose, from the ability bar. `kind` says what it does to adrenaline; the rest are its
+/// effects, from a fixed set.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AbilityDef {
+    pub name: String,
+    /// What it does, for the ability book.
+    pub description: String,
+    pub kind: AbilityKind,
+    /// The skill whose level opens it.
+    pub skill: Skill,
+    pub level: u8,
+    /// Its own wait, in beats, on top of the global one.
+    #[serde(default)]
+    pub cooldown: u32,
+    /// One swing for each, as a percentage of the largest ordinary hit. Without any, it needs no target.
+    #[serde(default)]
+    pub hits: Vec<u32>,
+    /// Added to the accuracy of its swings.
+    #[serde(default)]
+    pub accuracy: u32,
+    #[serde(default)]
+    pub bleed: Option<BleedDef>,
+    /// Beats the target cannot swing for.
+    #[serde(default)]
+    pub stun: u32,
+    #[serde(default)]
+    pub guard: Option<GuardDef>,
+    /// Percentage of maximum health restored.
+    #[serde(default)]
+    pub heal: u32,
+}
+
+/// Damage that follows a hit: `percent` of the largest ordinary hit, spread over `beats`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BleedDef {
+    pub percent: u32,
+    pub beats: u32,
+}
+
+/// Damage taken is cut by `percent` for `beats`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GuardDef {
+    pub percent: u32,
+    pub beats: u32,
+}
+
 /// Every definition, by full key (`item.scrap_steel`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Defs {
@@ -427,6 +480,7 @@ pub struct Defs {
     pub shops: BTreeMap<String, ShopDef>,
     pub recipes: BTreeMap<String, RecipeDef>,
     pub quests: BTreeMap<String, QuestDef>,
+    pub abilities: BTreeMap<String, AbilityDef>,
 }
 
 impl Defs {
@@ -441,6 +495,7 @@ impl Defs {
             Kind::Shop => Box::new(self.shops.keys()),
             Kind::Recipe => Box::new(self.recipes.keys()),
             Kind::Quest => Box::new(self.quests.keys()),
+            Kind::Ability => Box::new(self.abilities.keys()),
         }
     }
 

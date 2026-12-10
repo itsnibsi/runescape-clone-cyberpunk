@@ -28,6 +28,13 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 26 (abilities)
+Client adds `UseAbility { ability }` (content id): use it at once or as soon as it can be. Server adds, to the player
+alone, `Adrenaline { percent }` (0 on joining, then each change), `Cooldowns { global, abilities }` (ticks left, when a
+wait starts; the client counts down), `AbilityQueued { next, armed }` (what is waiting, each or `None`) and
+`AbilityRefused { ability, why }`; and to those who can see the creature, `Effect { entity, effect, ticks }`
+(`Bleeding`, `Stunned`, `Guarding`).
+
 ### Protocol 25 (recovery cache)
 Client adds `RecoverCache { run }`: walk to your own cache and take what fits. Server adds `RecoveryCache { cache }`,
 sent to its owner only, after joining and whenever its contents change: `None`, or the tile, how much of each item and

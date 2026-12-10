@@ -1,6 +1,6 @@
 extends Control
 ## The minimap: a drawn map that turns with the camera and fills its window, with a round compass in its top-left
-## corner and the run orb in its top-right. A bigger window shows more of the town. It only shows what it is told and
+## corner and the run, health and adrenaline orbs down its right side. A bigger window shows more of the town. It only shows what it is told and
 ## reports clicks.
 
 const MinimapMath := preload("res://scripts/minimap_math.gd")
@@ -51,6 +51,8 @@ var _map := Control.new()
 var _compass := Round.new()
 var _orb := Round.new()
 var _life := Round.new()
+var _rush := Round.new()
+var _adrenaline := 0
 var _health := Vector2i(100, 100)
 
 ## A control that is only clickable inside its circle.
@@ -71,6 +73,11 @@ func _init() -> void:
 	_life.draw.connect(_draw_life)
 	add_child(_life)
 	_life.tooltip_text = "Health 100 / 100"
+	_rush.size = Vector2(CORNER, CORNER) * 2.0
+	_rush.mouse_filter = Control.MOUSE_FILTER_PASS
+	_rush.draw.connect(_draw_rush)
+	add_child(_rush)
+	_rush.tooltip_text = "Adrenaline 0%"
 	_orb.tooltip_text = "Run (R)"
 	_compass.tooltip_text = "Face north"
 	resized.connect(_arrange)
@@ -80,6 +87,7 @@ func _arrange() -> void:
 	_compass.position = Vector2(INSET, INSET)
 	_orb.position = Vector2(size.x - CORNER * 2.0 - INSET, INSET)
 	_life.position = _orb.position + Vector2(0.0, CORNER * 2.0 + INSET)
+	_rush.position = _life.position + Vector2(0.0, CORNER * 2.0 + INSET)
 	_map.queue_redraw()
 
 ## `PASS` with accepted clicks: buttons stop here, while a camera drag crossing the map carries on.
@@ -134,6 +142,23 @@ func show_health(current: int, maximum: int) -> void:
 
 func health_text() -> String:
 	return str(_health.x)
+
+## Adrenaline, under the health orb: an amber ring that closes as it builds.
+func show_adrenaline(percent: int) -> void:
+	if percent != _adrenaline:
+		_adrenaline = percent
+		_rush.tooltip_text = "Adrenaline %d%%" % percent
+		_rush.queue_redraw()
+
+func adrenaline_text() -> String:
+	return str(_adrenaline)
+
+func _draw_rush() -> void:
+	var centre := _dial(_rush)
+	if _adrenaline > 0:
+		_rush.draw_arc(centre, CORNER - 4.0, -PI / 2.0, -PI / 2.0 + TAU * _adrenaline / 100.0, 40,
+			Color(0.78, 0.55, 0.20), 2.0, true)
+	_letter(_rush, centre, adrenaline_text(), 13, UiTheme.TEXT)
 
 func _draw_life() -> void:
 	var centre := _dial(_life)

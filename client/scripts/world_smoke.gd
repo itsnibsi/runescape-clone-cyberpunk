@@ -141,6 +141,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (idle is String and idle.is_empty()):
 		return _fail(str(idle))
 
+	var unskilled: Variant = await _abilities(world, conn)
+	if not (unskilled is String and unskilled.is_empty()):
+		return _fail(str(unskilled))
+
 	var dead: Variant = await _dying(world, conn)
 	if not (dead is String and dead.is_empty()):
 		return _fail(str(dead))
@@ -1735,6 +1739,50 @@ func _dying(world: Node3D, conn: Node) -> Variant:
 		return "%d of %d things came back" % [bag.items.size(), held]
 	return ""
 
+## The bar fills from the book, a drag rearranges it and is saved, and a press is answered.
+func _abilities(world: Node3D, conn: Node) -> Variant:
+	var windows: Control = world.windows
+	var bar: Control = world.ability_bar
+	windows.reset()
+	windows.show_window("abilities")
+	for i in 3:
+		await get_tree().process_frame
+	if world.abilities.list.size() != 8 or bar.slots[0] != "ability.haymaker" or bar.slots[8] != "":
+		return "the bar starts with %s" % [bar.slots]
+	if not get_viewport().get_visible_rect().encloses(windows.window_rect("bar")):
+		return "the ability bar is at %s" % windows.window_rect("bar")
+	_drag(world, world.ability_book.row_rect("ability.brace").get_center(), bar.cell_rect(11).get_center())
+	await get_tree().process_frame
+	if bar.slots[11] != "ability.brace" or windows.bar_slots() != bar.slots:
+		return "dragging Brace to the last slot gave %s, saved %s" % [bar.slots, windows.bar_slots()]
+	if world.last_layout_sent != windows.serialize():
+		return "the bar's arrangement was not sent"
+	await _stand_at(world, conn, Vector2i(25, 17))
+	await _pause()
+	_key(world, KEY_1)  # Haymaker, with nothing to hit
+	if not await _until(func() -> bool: return world.notices.texts().has("You are not fighting anything.")):
+		return "an ability with no target was not refused: %s" % [world.notices.texts()]
+	await _pause()
+	conn.say("::setlevel defence 5")
+	if not await _until(func() -> bool: return not world.abilities.locked(world.abilities.by_key("ability.brace"))):
+		return "level 5 does not open Brace"
+	await _pause()
+	_key(world, KEY_EQUAL)
+	var me: Node3D = world.views[conn.own_id()]
+	if not await _until(func() -> bool: return world.abilities.adrenaline == 10):
+		return "Brace gave %d adrenaline; %s" % [world.abilities.adrenaline, world.notices.texts()]
+	if world.minimap.adrenaline_text() != "10":
+		return "the adrenaline orb reads %s" % world.minimap.adrenaline_text()
+	if not await _until(func() -> bool: return me.effects_text() == "Braced"):
+		return "bracing shows '%s'" % me.effects_text()
+	var id: int = world.abilities.by_key("ability.brace").id
+	if world.abilities.wait(id).x <= 3.0 or world.abilities.queued != 0:
+		return "after Brace: wait %s, waiting %d" % [world.abilities.wait(id), world.abilities.queued]
+	windows.reset()
+	if bar.slots[11] != "ability.brace" or windows.bar_slots() != bar.slots:
+		return "resetting the layout lost the bar"
+	return ""
+
 func _stand_at(world: Node3D, conn: Node, tile: Vector2i) -> void:
 	await _pause()
 	conn.say("::tele %d %d" % [tile.x, tile.y])
@@ -1761,6 +1809,7 @@ func _drag(world: Node3D, from: Vector2, to: Vector2) -> void:
 		var move := InputEventMouseMotion.new()
 		move.position = from.lerp(to, step)
 		move.global_position = move.position
+		move.relative = (to - from) * 0.5  # Godot's own drags start on how far the mouse has moved
 		move.button_mask = MOUSE_BUTTON_MASK_LEFT
 		world.get_viewport().push_input(move, true)
 	var up := InputEventMouseButton.new()

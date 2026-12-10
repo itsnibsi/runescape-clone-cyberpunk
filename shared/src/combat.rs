@@ -16,6 +16,49 @@ pub const UNARMED_SPEED_BEATS: u8 = 4;
 /// How far eating pushes back the next swing, in beats.
 pub const EAT_DELAY_BEATS: u8 = 2;
 
+/// After any swing or ability, how long before the next ability, in beats.
+pub const GLOBAL_COOLDOWN_BEATS: u8 = 3;
+/// Adrenaline is a percentage.
+pub const ADRENALINE_MAX: u8 = 100;
+/// What an ordinary swing builds.
+pub const ADRENALINE_AUTO: u8 = 2;
+/// What a basic ability builds, and what the other kinds need and spend.
+pub const ADRENALINE_BASIC: u8 = 10;
+pub const ADRENALINE_THRESHOLD: u8 = 50;
+pub const ADRENALINE_ULTIMATE: u8 = 100;
+/// Adrenaline lost each beat once a fight has gone quiet.
+pub const ADRENALINE_DRAIN: u8 = 5;
+/// A bleed does its damage in parts this many beats apart.
+pub const BLEED_EVERY_BEATS: u8 = 2;
+
+/// How an ability stands to adrenaline.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AbilityKind {
+    Basic,
+    Threshold,
+    Ultimate,
+}
+
+impl AbilityKind {
+    /// Adrenaline that has to be held to use it.
+    pub fn cost(self) -> u8 {
+        match self {
+            AbilityKind::Basic => 0,
+            AbilityKind::Threshold => ADRENALINE_THRESHOLD,
+            AbilityKind::Ultimate => ADRENALINE_ULTIMATE,
+        }
+    }
+
+    /// Adrenaline after using it, from `held`, which is at least its cost.
+    pub fn after(self, held: u8) -> u8 {
+        match self {
+            AbilityKind::Basic => held.saturating_add(ADRENALINE_BASIC).min(ADRENALINE_MAX),
+            _ => held.saturating_sub(self.cost()),
+        }
+    }
+}
+
 /// Most health a creature of this Constitution level can have.
 pub fn max_health(constitution: u8) -> u32 {
     u32::from(constitution) * HEALTH_PER_LEVEL

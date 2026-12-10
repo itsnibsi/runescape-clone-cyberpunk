@@ -3,14 +3,15 @@
 ## A *layout* is `{"v": 1, "frames": [frame]}` and a *frame* is
 ## `{"tabs": [id], "active": id, "corner": 0..3, "x", "y", "w", "h"}`. Corners run top-left, top-right, bottom-left,
 ## bottom-right, and `x`/`y` are the distance in from that corner, so a window stays by its corner when the screen
-## changes size. Every window is in exactly one frame; none can be hidden. Later frames are drawn on top.
+## changes size. Every window is in exactly one frame; none can be hidden. Later frames are drawn on top. A layout may
+## also hold `bar`, the ability keys on the ability bar by slot.
 ##
 ## The saved text comes from the server and may be anything, so `parse` repairs or replaces whatever it must.
 
 const VERSION := 1
 const SNAP := 10.0
 ## Windows that never share a frame.
-const SOLO := ["minimap"]
+const SOLO := ["minimap", "bar"]
 
 static func anchor(rect: Rect2, screen: Vector2) -> Dictionary:
 	var centre := rect.get_center()
@@ -125,7 +126,11 @@ static func parse(text: String, defaults: Dictionary, mins := {}) -> Dictionary:
 			frame.active = tabs[0]
 			frames.append(frame)
 
-	return {"v": VERSION, "frames": frames}
+	var out := {"v": VERSION, "frames": frames}
+	# Which ability sits in which slot of the bar travels with the layout.
+	if data.get("bar") is Array:
+		out["bar"] = data.bar.slice(0, 12).map(func(key: Variant) -> String: return key if key is String else "")
+	return out
 
 static func _number(value: Variant, otherwise: float) -> float:
 	return value if value is float and is_finite(value) else otherwise

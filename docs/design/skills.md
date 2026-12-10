@@ -1,6 +1,6 @@
 # Skills
 
-Plan: `docs/plans/2026-12-08-skills.md`. Code: `shared::skills`, `shared::xp`, `server/src/world/skills/` (`mod.rs` XP
+Plan: `docs/plans/done/2026-12-08-skills.md`. Code: `shared::skills`, `shared::xp`, `server/src/world/skills/` (`mod.rs` XP
 and levels, `work.rs` what a character is busy at, one module per skill), `client/scripts/ui/skills_panel.gd`,
 `xp_drops.gd`, `ui/make_panel.gd`.
 

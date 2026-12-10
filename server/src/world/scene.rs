@@ -1,6 +1,7 @@
 //! What stands on the map and can be acted on: NPCs and the objects that have options. Built once at startup from
 //! the content and the exported maps; the world never reads files.
 
+use shared::content::AbilityDef;
 use shared::content::{Content, FightDef, GatherDef, GearDef, RecipeDef, VarValue};
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
@@ -219,6 +220,8 @@ pub struct Scene {
     pub unlocks: Vec<Unlock>,
     /// By content id.
     pub recipes: BTreeMap<u32, Recipe>,
+    /// By content id.
+    pub abilities: BTreeMap<u32, AbilityDef>,
 }
 
 impl Scene {
@@ -381,6 +384,17 @@ impl Scene {
                 name: item,
             })
         }));
+        let abilities: BTreeMap<u32, AbilityDef> = content
+            .defs
+            .abilities
+            .iter()
+            .filter_map(|(key, def)| Some((content.ids.id(key)?, def.clone())))
+            .collect();
+        unlocks.extend(abilities.values().map(|a| Unlock {
+            skill: a.skill,
+            level: a.level,
+            name: a.name.clone(),
+        }));
         unlocks.sort_by(|a, b| (a.level, &a.name).cmp(&(b.level, &b.name)));
         unlocks.dedup();
         Scene {
@@ -396,6 +410,7 @@ impl Scene {
             items,
             spawns,
             recipes,
+            abilities,
         }
     }
 }

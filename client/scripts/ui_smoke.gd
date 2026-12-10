@@ -44,6 +44,9 @@ func run(_args: PackedStringArray) -> void:
 	var unmade: Variant = await _making()
 	if not (unmade is String and unmade.is_empty()):
 		return _fail(str(unmade))
+	var twice: Variant = _ability_presses()
+	if not (twice is String and twice.is_empty()):
+		return _fail(str(twice))
 	var garbled: Variant = _counts()
 	if not (garbled is String and garbled.is_empty()):
 		return _fail(str(garbled))
@@ -55,6 +58,26 @@ func run(_args: PackedStringArray) -> void:
 		return _fail(str(cramped))
 	print("UI_OK")
 	get_tree().quit(0)
+
+## A press shows at once: next if it can be used, armed if not, and pressing it again takes it back.
+func _ability_presses() -> Variant:
+	var state: RefCounted = load("res://scripts/ui/ability_state.gd").new()
+	state.list = [{"id": 1, "key": "a", "skill": "Strength", "level": 1, "cost": 0},
+		{"id": 2, "key": "b", "skill": "Strength", "level": 1, "cost": 50}]
+	state.press(2)
+	state.press(1)
+	if state.queued != 1 or state.armed != 2:
+		return "a press shows next %d, armed %d" % [state.queued, state.armed]
+	state.press(1)
+	state.press(2)
+	if state.queued != 0 or state.armed != 0:
+		return "pressing again leaves next %d, armed %d" % [state.queued, state.armed]
+	state.set_queued(1, 2)
+	state.press(1)
+	state.refused()
+	if state.queued != 1 or state.armed != 2:
+		return "a refusal does not put back what the server said"
+	return ""
 
 ## How many items, and how much money, are written. Shortening never rounds up.
 func _counts() -> Variant:

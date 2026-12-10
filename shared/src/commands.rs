@@ -1,7 +1,7 @@
 //! The developer chat commands a dev server answers to, listed once for the help window.
 
 /// `(name, arguments, what it does)`. The server handles each in `World::command`.
-pub const COMMANDS: [(&str, &str, &str); 8] = [
+pub const COMMANDS: [(&str, &str, &str); 9] = [
     (
         "::tele",
         "<place> | <x> <y> [level]",
@@ -22,6 +22,11 @@ pub const COMMANDS: [(&str, &str, &str); 8] = [
         "::setlevel",
         "<skill> <level>",
         "Set a skill from 1 to 99: salvaging, fishing, attack, constitution...",
+    ),
+    (
+        "::adrenaline",
+        "<0-100>",
+        "Set your adrenaline, to try the abilities that spend it.",
     ),
     (
         "::var",

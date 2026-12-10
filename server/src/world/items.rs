@@ -220,6 +220,16 @@ impl World {
             Some("::item") => {}
             Some("::die") => return self.knock_out(id),
             Some("::var") => return self.var_command(id, words, out),
+            Some("::adrenaline") => {
+                let usage = "Usage: ::adrenaline <0-100>";
+                let Some(Ok(to)) = words.next().map(str::parse::<u8>) else {
+                    return tell(player, usage, out);
+                };
+                player.adrenaline = to.min(shared::combat::ADRENALINE_MAX);
+                // It holds for a few beats before draining, as if from a fight.
+                player.last_ability = self.tick;
+                return;
+            }
             Some("::setlevel") => return self.level_command(id, words, out),
             Some("::tele") => return self.tele_command(id, words, out),
             Some("::home") => {

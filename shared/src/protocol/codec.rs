@@ -766,4 +766,36 @@ mod tests {
         assert_eq!(bytes[1..], [2]);
         assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), set);
     }
+
+    /// Protocol 26 appends abilities.
+    #[test]
+    fn golden_bytes_abilities() {
+        let press = ClientMessage::UseAbility { ability: 3 };
+        let bytes = encode(&press).unwrap();
+        assert_eq!(bytes[1..], [3]);
+        assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), press);
+        for msg in [
+            ServerMessage::Adrenaline { percent: 50 },
+            ServerMessage::Cooldowns {
+                global: 18,
+                abilities: vec![(2, 60)],
+            },
+            ServerMessage::AbilityQueued {
+                next: Some(4),
+                armed: None,
+            },
+            ServerMessage::AbilityRefused {
+                ability: 4,
+                why: "Not ready yet.".into(),
+            },
+            ServerMessage::Effect {
+                entity: 1,
+                effect: crate::protocol::Effect::Stunned,
+                ticks: 30,
+            },
+        ] {
+            let bytes = encode(&msg).unwrap();
+            assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), msg);
+        }
+    }
 }

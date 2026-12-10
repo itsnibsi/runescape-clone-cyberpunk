@@ -17,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 25;
+pub const PROTOCOL_VERSION: u16 = 26;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -172,6 +172,18 @@ pub enum ClientMessage {
     RecoverCache {
         run: bool,
     },
+    /// Intent: use the ability with this content id, at once or as soon as it can be.
+    UseAbility {
+        ability: u32,
+    },
+}
+
+/// Something lasting that an ability put on a creature.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Effect {
+    Bleeding,
+    Stunned,
+    Guarding,
 }
 
 /// What an item is used on.
@@ -362,6 +374,33 @@ pub enum ServerMessage {
     /// is gone. The client counts `ticks_left` down itself.
     RecoveryCache {
         cache: Option<RecoveryCache>,
+    },
+    /// The recipient's adrenaline, 0 to 100, whenever it changes; it is 0 on joining.
+    Adrenaline {
+        percent: u8,
+    },
+    /// The recipient's waits, as ticks left, when one starts: the global one, and `(ability, ticks)` for those abilities
+    /// still waiting on their own. The client counts down itself.
+    Cooldowns {
+        global: u32,
+        abilities: Vec<(u32, u32)>,
+    },
+    /// What is waiting to be used, when that changes: `next` goes as soon as it can; `armed` is waiting for adrenaline
+    /// or its own cooldown, and goes first once it has them.
+    AbilityQueued {
+        next: Option<u32>,
+        armed: Option<u32>,
+    },
+    /// A press that did nothing, and why.
+    AbilityRefused {
+        ability: u32,
+        why: String,
+    },
+    /// `effect` is on a creature the recipient can see (or on the recipient) for `ticks` more.
+    Effect {
+        entity: u32,
+        effect: Effect,
+        ticks: u32,
     },
 }
 

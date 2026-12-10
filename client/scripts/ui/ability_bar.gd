@@ -1,0 +1,234 @@
+extends Control
+## The ability bar: twelve slots, keys 1 to 0, - and =, with adrenaline along the top. Slots fill by dragging from the
+## ability book or from one another; which ability is where is saved with the interface layout.
+
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const AbilityIcon := preload("res://scripts/ui/ability_icon.gd")
+const AbilityState := preload("res://scripts/ui/ability_state.gd")
+
+const SLOTS := 12
+const KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
+const KEY_NAMES := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="]
+const MAX_CELL := 44.0
+const METER := 6.0
+const METER_COLOR := Color(0.78, 0.55, 0.20)
+## How long a slot stays lit after a press.
+const FLASH := 0.15
+
+## A right click on a filled slot.
+signal menu_requested(slot: int, at: Vector2)
+## Which ability is where has been changed by the player's hand.
+signal arranged(keys: Array)
+
+var state: AbilityState
+var slots: Array = []  # ability key or "" for each slot
+
+var _cells: Array = []
+var _flash := {}  # slot -> seconds left
+var _hover := -1
+var _busy := false  # something was moving on the last frame
+
+func _init(shared: AbilityState) -> void:
+	state = shared
+	theme = UiTheme.theme()
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	slots.resize(SLOTS)
+	slots.fill("")
+	for i in SLOTS:
+		var cell := Control.new()
+		cell.mouse_filter = Control.MOUSE_FILTER_PASS
+		cell.draw.connect(_draw_cell.bind(i, cell))
+		cell.gui_input.connect(_on_cell_input.bind(i, cell))
+		cell.mouse_entered.connect(func() -> void:
+			_hover = i
+			cell.queue_redraw())
+		cell.mouse_exited.connect(func() -> void:
+			_hover = -1
+			cell.queue_redraw())
+		cell.set_drag_forwarding(_drag_from.bind(i), _can_drop, _drop.bind(i))
+		add_child(cell)
+		_cells.append(cell)
+	state.changed.connect(refresh)
+	resized.connect(_arrange)
+
+## The saved slots, or every ability in book order where nothing was saved.
+func set_slots(keys: Array) -> void:
+	var fresh := []
+	for i in SLOTS:
+		var key: Variant = keys[i] if i < keys.size() else ""
+		if keys.is_empty() and i < state.list.size():
+			key = state.list[i].key
+		fresh.append(key if key is String and not state.by_key(key).is_empty() else "")
+	slots = fresh
+	refresh()
+
+## Put `key` in `slot`. It is on the bar once: whatever was there takes its old place.
+func place(key: String, slot: int) -> void:
+	var from := slots.find(key)
+	if from == slot:
+		return
+	if from >= 0:
+		slots[from] = slots[slot]
+	slots[slot] = key
+	refresh()
+	arranged.emit(slots.duplicate())
+
+func remove(slot: int) -> void:
+	slots[slot] = ""
+	refresh()
+	arranged.emit(slots.duplicate())
+
+## Put `key` in the first empty slot, if it is not on the bar and there is one.
+func add(key: String) -> void:
+	var free := slots.find("")
+	if free >= 0 and not slots.has(key):
+		place(key, free)
+
+func press_slot(slot: int) -> void:
+	var def := state.by_key(slots[slot])
+	if def.is_empty():
+		return
+	_flash[slot] = FLASH
+	state.press(def.id)
+	refresh()
+
+func cell_rect(slot: int) -> Rect2:
+	return _cells[slot].get_global_rect()
+
+func refresh() -> void:
+	for i in SLOTS:
+		var def := state.by_key(slots[i])
+		_cells[i].tooltip_text = "" if def.is_empty() else tooltip_of(state, def)
+		_cells[i].queue_redraw()
+	queue_redraw()
+
+## An ability in words, for the bar and the book.
+static func tooltip_of(shared: AbilityState, def: Dictionary) -> String:
+	var kind: String = def.kind
+	if def.cost > 0:
+		kind += ", %d%% adrenaline" % def.cost
+	if def.cooldown > 0.0:
+		kind += ", ready again after %s s" % String.num(def.cooldown, 1)
+	var lines := [def.name, kind, def.description]
+	if shared.locked(def):
+		lines.append("Needs %s %d." % [def.skill, def.level])
+	return "\n".join(lines)
+
+## As many columns as make the slots largest.
+func _arrange() -> void:
+	var room := (size - Vector2(0.0, METER + UiTheme.TIGHT)).max(Vector2.ONE)
+	var best := 0.0
+	var across := SLOTS
+	for columns: int in [12, 6, 4, 3, 2]:
+		var side := minf(minf(room.x / columns, room.y / ceilf(float(SLOTS) / columns)), MAX_CELL)
+		if side > best:
+			best = side
+			across = columns
+	best = floorf(best)
+	var left := floorf((size.x - best * across) / 2.0)
+	for i in SLOTS:
+		@warning_ignore("integer_division")
+		var at := Vector2(left + (i % across) * best, METER + UiTheme.TIGHT + (i / across) * best)
+		_cells[i].position = at
+		_cells[i].size = Vector2(best, best)
+	refresh()
+
+func _process(delta: float) -> void:
+	var moving := not _flash.is_empty()
+	for slot: int in _flash.keys():
+		_flash[slot] -= delta
+		if _flash[slot] <= 0.0:
+			_flash.erase(slot)
+	for i in SLOTS:
+		var def := state.by_key(slots[i])
+		if not def.is_empty() and state.wait(def.id).x > 0.0:
+			moving = true
+	# One more frame after the last wait ends, to wipe its shade.
+	if moving or _busy:
+		for cell: Control in _cells:
+			cell.queue_redraw()
+	_busy = moving
+
+func _draw() -> void:
+	var first: Control = _cells[0]
+	var last: Control = _cells[SLOTS - 1]
+	var left := first.position.x
+	var width := last.position.x + last.size.x - left
+	if first.position.y != last.position.y:
+		left = 0.0
+		width = size.x
+	var track := Rect2(left + 2.0, 0.0, width - 4.0, METER)
+	draw_rect(track, Color(0.0, 0.0, 0.0, 0.45))
+	draw_rect(Rect2(track.position, Vector2(track.size.x * state.adrenaline / 100.0, METER)), METER_COLOR)
+	# Where a threshold ability becomes possible.
+	draw_rect(Rect2(track.position.x + track.size.x / 2.0, 0.0, 1.0, METER), Color(1.0, 1.0, 1.0, 0.35))
+
+func _draw_cell(slot: int, cell: Control) -> void:
+	var box := Rect2(Vector2.ZERO, cell.size).grow(-2.0)
+	var font := get_theme_default_font()
+	cell.draw_rect(box, Color(0.0, 0.0, 0.0, 0.35))
+	var def := state.by_key(slots[slot])
+	var edge := Color(1.0, 1.0, 1.0, 0.07)
+	if not def.is_empty():
+		var tint := UiTheme.TEXT if state.affordable(def) else Color(UiTheme.DIM, 0.35)
+		AbilityIcon.draw(cell, def.key, box.position + box.size * 0.14, box.size.x * 0.72, tint)
+		var wait := state.wait(def.id)
+		if wait.x > 0.0:
+			var high := box.size.y * clampf(wait.x / maxf(wait.y, 0.01), 0.0, 1.0)
+			cell.draw_rect(Rect2(box.position.x, box.end.y - high, box.size.x, high), Color(0.0, 0.0, 0.0, 0.6))
+		if state.locked(def):
+			cell.draw_string(font, Vector2(box.position.x, box.end.y - 3.0), str(def.level),
+				HORIZONTAL_ALIGNMENT_RIGHT, box.size.x - 3.0, UiTheme.FONT_SMALL, UiTheme.DIM)
+		elif wait.x > 2.0:
+			cell.draw_string(font, Vector2(box.position.x, box.get_center().y + 5.0), str(ceili(wait.x)),
+				HORIZONTAL_ALIGNMENT_CENTER, box.size.x, UiTheme.FONT, UiTheme.TEXT)
+		if state.queued == def.id:
+			edge = UiTheme.AMBER
+	if _flash.has(slot):
+		cell.draw_rect(box, Color(1.0, 1.0, 1.0, 0.18))
+	if _hover == slot and not def.is_empty():
+		edge = UiTheme.AMBER
+	cell.draw_rect(box, edge, false, 1.0)
+	# Armed: only the corners, since it is not next yet.
+	if not def.is_empty() and state.armed == def.id:
+		for x: float in [box.position.x, box.end.x - 7.0]:
+			for y: float in [box.position.y, box.end.y - 2.0]:
+				cell.draw_rect(Rect2(x, y, 7.0, 2.0), UiTheme.AMBER)
+		for x: float in [box.position.x, box.end.x - 2.0]:
+			for y: float in [box.position.y, box.end.y - 7.0]:
+				cell.draw_rect(Rect2(x, y, 2.0, 7.0), UiTheme.AMBER)
+	cell.draw_string(font, box.position + Vector2(3.0, 11.0), KEY_NAMES[slot], HORIZONTAL_ALIGNMENT_LEFT, -1, 10,
+		UiTheme.DIM)
+
+## A click uses it when the button comes up where it went down, so that a drag does not.
+func _on_cell_input(event: InputEvent, slot: int, cell: Control) -> void:
+	if not event is InputEventMouseButton:
+		return
+	if event.button_index == MOUSE_BUTTON_LEFT:
+		cell.accept_event()
+		if event.pressed:
+			_flash[slot] = FLASH
+			cell.queue_redraw()
+		elif Rect2(Vector2.ZERO, cell.size).has_point(event.position) and not get_viewport().gui_is_dragging():
+			press_slot(slot)
+	elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed and slots[slot] != "":
+		cell.accept_event()
+		menu_requested.emit(slot, event.global_position)
+
+func _drag_from(_at: Vector2, slot: int) -> Variant:
+	if slots[slot] == "":
+		return null
+	_cells[slot].set_drag_preview(preview_of(slots[slot]))
+	return {"ability": slots[slot]}
+
+func _can_drop(_at: Vector2, data: Variant) -> bool:
+	return data is Dictionary and data.has("ability")
+
+func _drop(_at: Vector2, data: Variant, slot: int) -> void:
+	place(data.ability, slot)
+
+static func preview_of(key: String) -> Control:
+	var preview := Control.new()
+	preview.draw.connect(func() -> void:
+		AbilityIcon.draw(preview, key, Vector2(-16.0, -16.0), 32.0, UiTheme.AMBER))
+	return preview

@@ -1,0 +1,305 @@
+//! Abilities: a press, the wait for it to be usable, and what it does. Swings and damage are `combat`'s.
+
+use super::combat::Event;
+use super::interaction::{Action, Target};
+use super::player::PlayerId;
+use super::{Outbound, World};
+use shared::combat::{BLEED_EVERY_BEATS, GLOBAL_COOLDOWN_BEATS, max_hit};
+use shared::constants::TICKS_PER_BEAT;
+use shared::content::AbilityDef;
+use shared::protocol::{Effect, ServerMessage};
+
+/// Damage still to come out of a creature.
+#[derive(Clone, Copy, Debug)]
+pub struct Bleed {
+    /// Entity id of whoever cut, who gets the XP.
+    pub by: u32,
+    pub left: u32,
+    /// How many more times it will bite.
+    parts: u32,
+    pub next: u64,
+}
+
+const NO_TARGET: &str = "You are not fighting anything.";
+const NOT_READY: &str = "Not ready yet.";
+
+const fn ticks(beats: u32) -> u64 {
+    beats as u64 * TICKS_PER_BEAT
+}
+
+impl World {
+    /// The NPC that carrying out `action` would start a fight with.
+    pub(super) fn attacked_by(&self, action: Action) -> Option<u32> {
+        let Target::Npc(id) = action.target else {
+            return None;
+        };
+        let npc = self.npcs.get(&id)?;
+        let option = npc.scene.options.get(usize::from(action.option))?;
+        (option == "Attack" && npc.scene.life.fight.is_some()).then_some(id)
+    }
+
+    /// Whom `id` is fighting, or is on the way to fight.
+    fn opponent(&self, id: PlayerId) -> Option<u32> {
+        let player = self.players.get(&id)?;
+        let coming = || player.pending.and_then(|a| self.attacked_by(a));
+        player.creature.target.or_else(coming)
+    }
+
+    /// Whether `ability` has its adrenaline, and its own wait ends within a global cooldown from now.
+    fn ready_soon(&self, id: PlayerId, ability: u32) -> bool {
+        let (Some(player), Some(def)) = (self.players.get(&id), self.abilities.get(&ability))
+        else {
+            return false;
+        };
+        let ready = player.cooldowns.get(&ability).copied().unwrap_or(0);
+        let soon = self.tick + ticks(u32::from(GLOBAL_COOLDOWN_BEATS));
+        player.adrenaline >= def.kind.cost() && ready <= soon
+    }
+
+    /// Stage 1: take a press, or say why not. Pressing what is already waiting calls it off.
+    pub(super) fn press_ability(&mut self, id: PlayerId, ability: u32) {
+        let Some(def) = self.abilities.get(&ability) else {
+            return;
+        };
+        let Some(player) = self.players.get(&id) else {
+            return;
+        };
+        let waiting = [player.queued, player.armed].contains(&Some(ability));
+        let soon = self.ready_soon(id, ability);
+        let fighting = self.opponent(id).is_some();
+        let why = if waiting {
+            None
+        } else if self.level(id, def.skill) < def.level {
+            Some(format!("Needs {} {}.", def.skill.name(), def.level))
+        } else if !def.hits.is_empty() && !fighting {
+            Some(NO_TARGET.to_string())
+        } else if soon || fighting {
+            None
+        } else if player.adrenaline < def.kind.cost() {
+            Some(format!("Needs {}% adrenaline.", def.kind.cost()))
+        } else {
+            Some(NOT_READY.to_string())
+        };
+        let Some(player) = self.players.get_mut(&id) else {
+            return;
+        };
+        if let Some(why) = why {
+            self.pending_out.push(Outbound {
+                conn: player.conn,
+                msg: ServerMessage::AbilityRefused { ability, why },
+            });
+            return;
+        }
+        // Told again even if nothing changes: the client has shown the press.
+        player.queued_sent = None;
+        if waiting {
+            player.queued = player.queued.filter(|&a| a != ability);
+            player.armed = player.armed.filter(|&a| a != ability);
+        } else if soon {
+            player.queued = Some(ability);
+        } else {
+            player.armed = Some(ability);
+        }
+    }
+
+    /// The waiting ability that is to be used next: the armed one once it can be, else the queued one. While there is
+    /// one, ordinary swings are held back for it.
+    pub(super) fn chosen_ability(&self, id: PlayerId) -> Option<u32> {
+        let player = self.players.get(&id)?;
+        let waiting = [player.armed, player.queued].into_iter().flatten();
+        waiting.into_iter().find(|&a| self.ready_soon(id, a))
+    }
+
+    /// The chosen ability, if it can be used on this tick.
+    fn usable(&self, id: PlayerId) -> Option<(u32, AbilityDef)> {
+        let player = self.players.get(&id)?;
+        let ability = self.chosen_ability(id)?;
+        let ready = player.cooldowns.get(&ability).copied().unwrap_or(0);
+        let waiting = self.tick < player.creature.ready_at.max(ready);
+        let def = self.abilities.get(&ability)?;
+        (!waiting).then(|| (ability, def.clone()))
+    }
+
+    /// Use a waiting ability that needs no target. Whether that was this creature's swing.
+    pub(super) fn use_self_ability(&mut self, id: u32) -> bool {
+        let Some((ability, def)) = self.usable(PlayerId(id)) else {
+            return false;
+        };
+        if !def.hits.is_empty() {
+            return false;
+        }
+        self.use_ability(PlayerId(id), ability, &def, None);
+        true
+    }
+
+    /// Use the waiting ability on `target`, which is in reach, if it is ready.
+    pub(super) fn use_queued_ability(&mut self, id: u32, target: u32) {
+        if let Some((ability, def)) = self.usable(PlayerId(id)) {
+            self.use_ability(PlayerId(id), ability, &def, Some(target));
+        }
+    }
+
+    /// With no fight on, nothing stays armed, and what was meant for a target is dropped.
+    pub(super) fn drop_stale_abilities(&mut self, id: u32) {
+        let id = PlayerId(id);
+        let Some(player) = self.players.get(&id) else {
+            return;
+        };
+        if (player.queued.is_none() && player.armed.is_none()) || self.opponent(id).is_some() {
+            return;
+        }
+        let keep = |a: Option<u32>| a.filter(|&a| !self.is_targeted(a) && self.ready_soon(id, a));
+        let (queued, armed) = (keep(player.queued), keep(player.armed));
+        if let Some(player) = self.players.get_mut(&id) {
+            player.queued = queued;
+            player.armed = armed;
+        }
+    }
+
+    fn is_targeted(&self, ability: u32) -> bool {
+        let def = self.abilities.get(&ability);
+        def.is_some_and(|d| !d.hits.is_empty())
+    }
+
+    pub(super) fn drop_targeted_ability(&mut self, id: PlayerId) {
+        let Some(player) = self.players.get(&id) else {
+            return;
+        };
+        let keep = |a: Option<u32>| a.filter(|&a| !self.is_targeted(a));
+        let (queued, armed) = (keep(player.queued), keep(player.armed));
+        if let Some(player) = self.players.get_mut(&id) {
+            player.queued = queued;
+            player.armed = armed;
+        }
+    }
+
+    fn use_ability(&mut self, id: PlayerId, ability: u32, def: &AbilityDef, target: Option<u32>) {
+        let Some(speed) = self.stats_of(id.0).map(|s| s.speed) else {
+            return;
+        };
+        let tick = self.tick;
+        self.commit(id.0, speed);
+        let max = self.max_health_for(id.0);
+        let Some(player) = self.players.get_mut(&id) else {
+            return;
+        };
+        if player.armed == Some(ability) {
+            player.armed = None;
+        } else {
+            player.queued = None;
+        }
+        player.last_ability = tick;
+        player.adrenaline = def.kind.after(player.adrenaline);
+        if def.cooldown > 0 {
+            player.cooldowns.insert(ability, tick + ticks(def.cooldown));
+        }
+        if let Some(guard) = def.guard {
+            player.creature.guarded_until = tick + ticks(guard.beats);
+            player.creature.guard_percent = guard.percent;
+            self.show_effect(id.0, Effect::Guarding, guard.beats);
+        }
+        if def.heal > 0
+            && let Some(player) = self.players.get_mut(&id)
+        {
+            let healed = player.creature.health + max * def.heal / 100;
+            player.creature.health = healed.min(max);
+            self.tell_health(id.0);
+        }
+        let Some(target) = target else {
+            return;
+        };
+        let mut landed = false;
+        for &power in &def.hits {
+            landed |= self.strike(id.0, target, power, def.accuracy);
+        }
+        // Nothing follows a miss, or a blow that finished it.
+        if !landed || self.creature(target).is_none() {
+            return;
+        }
+        if let Some(bleed) = def.bleed
+            && let Some(a) = self.stats_of(id.0)
+        {
+            let every = u32::from(BLEED_EVERY_BEATS);
+            let bleed_for = Bleed {
+                by: id.0,
+                left: max_hit(a.strength, a.damage) * bleed.percent / 100,
+                parts: (bleed.beats / every).max(1),
+                next: tick + ticks(every),
+            };
+            if let Some(c) = self.creature_mut(target) {
+                c.bleed = Some(bleed_for);
+                self.show_effect(target, Effect::Bleeding, bleed.beats);
+            }
+        }
+        if def.stun > 0
+            && let Some(c) = self.creature_mut(target)
+        {
+            c.stunned_until = tick + ticks(def.stun);
+            self.show_effect(target, Effect::Stunned, def.stun);
+        }
+    }
+
+    fn show_effect(&mut self, entity: u32, effect: Effect, beats: u32) {
+        let ticks = beats * TICKS_PER_BEAT as u32;
+        self.combat_events.push(Event::Effect {
+            entity,
+            effect,
+            ticks,
+        });
+    }
+
+    /// Every bleed that is due bites, in entity-id order.
+    pub(super) fn stage_bleeds(&mut self, ids: &[u32]) {
+        let tick = self.tick;
+        for &id in ids {
+            let Some(c) = self.creature_mut(id) else {
+                continue;
+            };
+            let Some(mut bleed) = c.bleed.filter(|b| tick >= b.next) else {
+                continue;
+            };
+            let part = bleed.left.div_ceil(bleed.parts);
+            bleed.left -= part;
+            bleed.parts -= 1;
+            bleed.next = tick + ticks(u32::from(BLEED_EVERY_BEATS));
+            // A small one runs out of damage before it runs out of time.
+            c.bleed = (bleed.parts > 0 && bleed.left > 0).then_some(bleed);
+            self.hurt(bleed.by, id, part);
+        }
+    }
+
+    /// Stage 8: adrenaline, the waits and what is waiting, to whom they belong.
+    pub(super) fn stage_ability_views(&mut self, out: &mut Vec<Outbound>) {
+        let tick = self.tick;
+        for player in self.players.values_mut() {
+            let conn = player.conn;
+            let mut tell = |msg| out.push(Outbound { conn, msg });
+            if player.adrenaline_sent != Some(player.adrenaline) {
+                player.adrenaline_sent = Some(player.adrenaline);
+                tell(ServerMessage::Adrenaline {
+                    percent: player.adrenaline,
+                });
+            }
+            if std::mem::take(&mut player.waits_dirty) {
+                player.cooldowns.retain(|_, ready| *ready > tick);
+                let left = |at: u64| at.saturating_sub(tick) as u32;
+                tell(ServerMessage::Cooldowns {
+                    global: left(player.creature.ready_at),
+                    abilities: player
+                        .cooldowns
+                        .iter()
+                        .map(|(&a, &t)| (a, left(t)))
+                        .collect(),
+                });
+            }
+            let waiting = (player.queued, player.armed);
+            if player.queued_sent != Some(waiting) {
+                player.queued_sent = Some(waiting);
+                tell(ServerMessage::AbilityQueued {
+                    next: waiting.0,
+                    armed: waiting.1,
+                });
+            }
+        }
+    }
+}
