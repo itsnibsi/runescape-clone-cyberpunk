@@ -56,7 +56,13 @@ func _initialize() -> void:
 	for name: String in PALETTE:
 		_materials[name] = _material(name)
 	for name: String in MODELS:
-		_save(name, MODELS[name])
+		if name == "pylon":
+			# The wires and arms get a mesh of their own: overhead parts may reach past the footprint.
+			var high := func(part: Array) -> bool: return part[2].y > 9.0
+			_save(name, MODELS[name].filter(func(part: Array) -> bool: return not high.call(part)),
+				MODELS[name].filter(high), "Overhead")
+		else:
+			_save(name, MODELS[name])
 	for house: Array in [["house_beige", "plaster", "shingle"], ["house_green", "plaster_green", "tin_red"],
 			["house_blue", "plaster_blue", "shingle"]]:
 		var made := _house(6, 6, house[1], house[2])
@@ -371,7 +377,7 @@ func _house(w: int, l: int, wall: String, roof: String) -> Array:
 		["box", Vector3(1.3, 2.4, 0.04), Vector3(cx, 1.2, front + 0.01), Vector3.ZERO, "paint_white"],
 		["box", Vector3(1.1, 2.3, 0.06), Vector3(cx, 1.15, front + 0.02), Vector3.ZERO, "wood_dark"],
 		["box", Vector3(0.1, 0.1, 0.06), Vector3(cx + 0.35, 1.15, front + 0.07), Vector3.ZERO, "iron"],
-		["box", Vector3(1.7, 0.1, 0.5), Vector3(cx, 2.6, front + 0.25), Vector3.ZERO, "paint_white"],
+		["box", Vector3(1.7, 0.1, 0.4), Vector3(cx, 2.6, front + 0.19), Vector3.ZERO, "paint_white"],
 		["box", Vector3(1.5, 0.14, 0.14), Vector3(cx, 0.07, front + 0.07), Vector3.ZERO, "concrete"]]
 	var side := wide / 2.0 - 1.15
 	for i in [-1, 1]:
@@ -448,7 +454,8 @@ func _material(name: String) -> Material:
 	ResourceSaver.save(material, path)
 	return load(path)
 
-func _save(name: String, parts: Array, roof_parts := []) -> void:
+## `upper_parts` become a second mesh; named `Roof`, it is hidden when you are under it.
+func _save(name: String, parts: Array, upper_parts := [], upper := "Roof") -> void:
 	var root := Node3D.new()
 	root.name = name.to_pascal_case()
 	var body := MeshInstance3D.new()
@@ -456,13 +463,14 @@ func _save(name: String, parts: Array, roof_parts := []) -> void:
 	body.mesh = _merge(parts)
 	root.add_child(body)
 	body.owner = root
-	if not roof_parts.is_empty():
-		var roof := MeshInstance3D.new()
-		roof.name = "Roof"
-		roof.mesh = _merge(roof_parts)
-		roof.add_to_group("roof", true)
-		root.add_child(roof)
-		roof.owner = root
+	if not upper_parts.is_empty():
+		var above := MeshInstance3D.new()
+		above.name = upper
+		above.mesh = _merge(upper_parts)
+		if upper == "Roof":
+			above.add_to_group("roof", true)
+		root.add_child(above)
+		above.owner = root
 	var scene := PackedScene.new()
 	scene.pack(root)
 	DirAccess.make_dir_recursive_absolute(DIR)
