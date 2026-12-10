@@ -6,13 +6,13 @@
 local AHEAD = { [0] = { 0, 1 }, [1] = { -1, 0 }, [2] = { 0, -1 }, [3] = { 1, 0 } }
 
 -- The tile `steps` ahead of the anchor (negative: behind it).
-local function ahead(object, steps)
+local function ahead(object: Placed, steps: number)
     local d = AHEAD[object.rot]
     return object.x + d[1] * steps, object.y + d[2] * steps
 end
 
 -- Its length along the way it faces, before turning.
-local function run_of(object)
+local function run_of(object: Placed): number
     if object.rot % 2 == 0 then
         return object.length
     end
