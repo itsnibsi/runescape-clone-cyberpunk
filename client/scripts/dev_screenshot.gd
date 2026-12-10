@@ -228,6 +228,7 @@ func run(args: PackedStringArray) -> void:
 		await get_tree().process_frame
 	if "--journal" in args:
 		world.windows.show_window("journal")
+		world.quest_book.show_quest("The level crossing")
 		await get_tree().create_timer(0.3).timeout
 	if "--commands" in args:
 		world.help.open()

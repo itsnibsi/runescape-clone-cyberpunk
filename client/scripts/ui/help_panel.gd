@@ -1,4 +1,4 @@
-extends Control
+extends "res://scripts/ui/board.gd"
 ## The help window: the developer chat commands on the left, the controls on the right. `F2`, `::help` or the `Esc`
 ## screen opens it. Pressing a command puts it in the chat line.
 
@@ -7,8 +7,6 @@ signal command_picked(text: String)
 ## A place to go to was pressed (developer builds).
 signal place_picked(place: String)
 
-const UiTheme := preload("res://scripts/ui/ui_theme.gd")
-const CloseButton := preload("res://scripts/ui/close_button.gd")
 const SIZE := Vector2(760, 568)
 const KEYS := [
 	["Left click", "Walk there, or do the first thing offered"],
@@ -23,42 +21,15 @@ const KEYS := [
 	["F2", "This window"],
 ]
 
-var _panel := PanelContainer.new()
 var _commands := VBoxContainer.new()
 var _buttons := {}  # command name -> Button
 
 func _init() -> void:
-	theme = UiTheme.theme()
-	visible = false
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var middle := CenterContainer.new()
-	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(middle)
-	_panel.theme_type_variation = &"BoardPanel"
-	_panel.custom_minimum_size = SIZE
-	_panel.gui_input.connect(_on_panel_input)
-	middle.add_child(_panel)
-	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override(&"separation", UiTheme.GAP)
-	_panel.add_child(rows)
-
-	var top := HBoxContainer.new()
-	var title := Label.new()
-	title.text = "Help"
-	title.theme_type_variation = &"Title"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(title)
-	var shut := CloseButton.new()
-	shut.pressed.connect(close)
-	top.add_child(shut)
-	rows.add_child(top)
-
+	super("Help", SIZE)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override(&"separation", UiTheme.PAD)
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rows.add_child(columns)
+	body.add_child(columns)
 	_column(columns, "Chat commands", _commands)
 	var keys := VBoxContainer.new()
 	_column(columns, "Controls", keys)
@@ -97,18 +68,6 @@ func show_places(places: PackedStringArray) -> void:
 	_commands.add_child(flow)
 	_commands.move_child(flow, 0)
 	_commands.move_child(_commands.get_child(_commands.get_child_count() - 1), 0)
-
-func open() -> void:
-	visible = true
-
-func close() -> void:
-	visible = false
-
-func toggle() -> void:
-	visible = not visible
-
-func covers(point: Vector2) -> bool:
-	return visible and _panel.get_global_rect().has_point(point)
 
 func command_button(name_of: String) -> Button:
 	return _buttons.get(name_of)
@@ -149,8 +108,3 @@ func _note(text: String) -> Label:
 	label.theme_type_variation = &"Note"
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return label
-
-## The wheel is passed up by default even from a control that stops the mouse; it ends here.
-func _on_panel_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		_panel.accept_event()

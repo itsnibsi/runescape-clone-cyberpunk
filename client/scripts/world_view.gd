@@ -42,6 +42,7 @@ const Veil := preload("res://scripts/ui/veil.gd")
 const DevView := preload("res://scripts/dev_view.gd")
 const QuestGuide := preload("res://scripts/quest_guide.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
+const QuestBook := preload("res://scripts/ui/quest_book.gd")
 const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
 const HelpPanel := preload("res://scripts/ui/help_panel.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
@@ -93,6 +94,7 @@ var character: Control
 var _levels := {}  # skill name -> level
 var _worn_ids: Array = []
 var help: Control
+var quest_book: Control
 var _health := Vector2i.ZERO  # own current and maximum
 var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
@@ -143,7 +145,7 @@ func _ready() -> void:
 	guide = QuestGuide.new()
 	guide.quests = _library.quests() if _library != null else []
 	add_child(guide)
-	journal.show_quests(guide.journal())
+	_show_journal()
 	rig = CameraRig.new()
 	add_child(rig)
 	notices.camera = rig.camera
@@ -217,6 +219,8 @@ func _escape() -> void:
 		making.picks.stop_typing()
 	elif help.visible and not settings.visible:
 		help.close()
+	elif quest_book.visible and not settings.visible:
+		quest_book.close()
 	elif _panel() != null:
 		menu.close()
 		_panel().dismiss()
@@ -601,7 +605,7 @@ func _handle_event(event: Dictionary) -> void:
 			dialogue.close()
 		"vars":
 			guide.set_vars(event.values)
-			journal.show_quests(guide.journal())
+			_show_journal()
 			var style_var: int = _library.id_of("var.combat_style")
 			if event.values.has(style_var):
 				character.show_style(event.values[style_var])
@@ -610,7 +614,7 @@ func _handle_event(event: Dictionary) -> void:
 				character.show_playtime(event.values[played_var])
 		"inventory":
 			guide.set_carried(event.items)
-			journal.show_quests(guide.journal())
+			_show_journal()
 			bank.carried.show_items(event.items)
 			shop.show_carried(event.items)
 			making.show_carried(event.items)
@@ -685,6 +689,11 @@ func _show_figures() -> void:
 	character.show_figures(_library.combat_figures(_levels.get("Attack", 1), _levels.get("Strength", 1),
 		_levels.get("Defence", 1), _levels.get("Constitution", 1), PackedInt64Array(_worn_ids)))
 
+func _show_journal() -> void:
+	var entries: Array = guide.journal()
+	journal.show_quests(entries)
+	quest_book.show_quests(entries)
+
 ## What the game tells you that is not speech: a notice to catch the eye, and a line in Messages to read back.
 ## A level gained is the one piece of good news, in amber.
 ## One about a thing in the world (`target`) stays over that thing as the camera moves; one asked for about something
@@ -742,7 +751,7 @@ func _update_hover() -> void:
 
 ## Over the menu, a window or the `Esc` screen, or off the game window, nothing in the world is under the pointer.
 func pointer_in_world(point: Vector2) -> bool:
-	return not (menu.visible or settings.visible or windows.covers(point) or help.covers(point) or _over_panel(point) or _over_dialogue(point)) \
+	return not (menu.visible or settings.visible or windows.covers(point) or help.covers(point) or quest_book.covers(point) or _over_panel(point) or _over_dialogue(point)) \
 		and get_viewport().get_visible_rect().has_point(point)
 
 func _over_panel(point: Vector2) -> bool:
@@ -1068,6 +1077,11 @@ func _build_ui() -> void:
 	settings.quit_requested.connect(_quit)
 	settings.logout_requested.connect(_log_out)
 	layer.add_child(settings)
+	quest_book = QuestBook.new()
+	layer.add_child(quest_book)
+	journal.picked.connect(func(quest: String) -> void:
+		help.close()
+		quest_book.show_quest(quest))
 	help = HelpPanel.new()
 	help.place_picked.connect(func(place: String) -> void: _say("::tele " + place))
 	help.command_picked.connect(func(text: String) -> void:

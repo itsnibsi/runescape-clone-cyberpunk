@@ -1,10 +1,18 @@
 extends ScrollContainer
-## The Journal window: each quest with who asked, what has happened, and what to do now or where to take it up.
+## The Journal window's list: every quest by name, coloured by where it stands. Pressing one opens it in the quest book.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
+## Not started, under way, finished.
+const COLORS := {"new": Color(0.9, 0.38, 0.32), "active": Color(0.93, 0.76, 0.3), "done": Color(0.45, 0.8, 0.42)}
+const ABOUT := {"new": "Not started", "active": "Under way", "done": "Finished"}
+
+## A quest was pressed.
+signal picked(quest: String)
+
 var _list := VBoxContainer.new()
 var _entries: Array = []
+var _buttons := {}  # quest name -> Button
 
 func _init() -> void:
 	theme = UiTheme.theme()
@@ -23,38 +31,27 @@ func show_quests(entries: Array) -> void:
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
+	_buttons.clear()
 	for entry: Dictionary in entries:
-		var card := PanelContainer.new()
-		card.theme_type_variation = &"Card"
-		card.mouse_filter = Control.MOUSE_FILTER_PASS
-		var box := VBoxContainer.new()
-		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_theme_constant_override("separation", UiTheme.TIGHT)
-		box.add_child(_wrapped(entry.name, UiTheme.AMBER if entry.state == "active" else UiTheme.TEXT, UiTheme.FONT))
-		if entry.giver != "":
-			box.add_child(_wrapped("For " + entry.giver, UiTheme.DIM, UiTheme.FONT_SMALL))
-		for line: String in entry.log:
-			box.add_child(_wrapped(line, UiTheme.DIM, UiTheme.FONT_SMALL))
-		var now: String = "Now: " + entry.text if entry.state == "active" else entry.text
-		box.add_child(_wrapped(now, UiTheme.TEXT if entry.state == "active" else UiTheme.DIM, UiTheme.FONT_SMALL))
-		card.add_child(box)
-		_list.add_child(card)
+		var button := Button.new()
+		button.text = entry.name
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.tooltip_text = "%s\n%s" % [entry.name, ABOUT[entry.state]]
+		for style: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color"]:
+			button.add_theme_color_override(style, COLORS[entry.state])
+		button.pressed.connect(func() -> void: picked.emit(entry.name))
+		_list.add_child(button)
+		_buttons[entry.name] = button
 
-## What the window says, a line a quest; for tests.
+## What the window knows, a line a quest; for tests.
 func lines() -> PackedStringArray:
 	var out := PackedStringArray()
 	for entry: Dictionary in _entries:
 		out.append("%s: %s" % [entry.name, entry.text])
 	return out
 
-## What has happened in each quest, for tests.
-func log_of(index: int) -> PackedStringArray:
-	return _entries[index].log
-
-func _wrapped(text: String, color: Color, size_px: int) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_font_size_override("font_size", size_px)
-	return label
+func quest_button(quest: String) -> Button:
+	return _buttons.get(quest)

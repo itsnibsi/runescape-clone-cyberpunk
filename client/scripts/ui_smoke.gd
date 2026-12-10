@@ -220,6 +220,23 @@ func _journal() -> Variant:
 		panel.show_quests(guide.journal())
 		if panel.lines() != PackedStringArray([case[2]]):
 			return "the journal reads %s, not %s" % [panel.lines(), case[2]]
+	guide.quests[0].merge({"giver": "Mara", "log": [{"at": PackedInt32Array([1]), "text": "She asked."}]})
+	guide.set_vars({7: 1})
+	panel.show_quests(guide.journal())
+	var book: Control = load("res://scripts/ui/quest_book.gd").new()
+	add_child(book)
+	book.show_quests(guide.journal())
+	panel.picked.connect(book.show_quest)
+	if book.visible:
+		return "the quest book opened by itself"
+	panel.quest_button("Errand").pressed.emit()
+	var wanted_page := PackedStringArray(["Errand", "Under way. For Mara.", "She asked.", "Next: Find it"])
+	if not book.visible or book.page() != wanted_page:
+		return "the quest book shows %s: %s" % [book.visible, book.page()]
+	var colour: Color = panel.quest_button("Errand").get_theme_color("font_color")
+	if colour != panel.COLORS["active"]:
+		return "a quest under way is %s" % colour
+	book.queue_free()
 	panel.queue_free()
 	guide.free()
 	return ""

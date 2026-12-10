@@ -87,7 +87,7 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 | `equipment` | tabbed with inventory | 160 x 100 | gear slots laid out like a body; Gear and Implants tabs |
 | `skills` | tabbed with inventory | 160 x 100 | a card per skill and the total (`skills.md`) |
 | `character` | tabbed with inventory | 160 x 100 | combat level, health, max hit, accuracy, armour, time played; fighting style |
-| `journal` | tabbed with inventory | 160 x 100 | each quest: who asked, what has happened (`log`), then what to do now, where to start it, or Complete. Under way first. From `content/data/quests.toml` and the synced vars |
+| `journal` | tabbed with inventory | 160 x 100 | every quest by name: red not started, yellow under way, green finished. Pressing one opens the quest book, a window in the middle of the screen with who asked, what has happened (`log`) and what is next. From `content/data/quests.toml` and the synced vars |
 
 Slots never change size: the window decides how many go across, and the rest scroll (`ui/placeholders.gd`).
 
