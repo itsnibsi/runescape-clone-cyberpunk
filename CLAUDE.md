@@ -53,7 +53,7 @@ done: `docs/plans/m1-roadmap.md`):
 - [ ] Point-and-click movement, walk and run, camera, minimap. _Built._
 - [ ] Right-click menus, examine, cursor and hover feedback, interpolation. _Built, except cursor pictures._
 - [ ] Movable, lockable windows with saved layout: inventory, equipment, skills, quest journal, ability book, ability
-  bar, chat, minimap and orbs. _Journal, ability windows and most orbs wait for their systems._
+  bar, chat, minimap and orbs. _Ability windows and most orbs wait for their systems._
 - [ ] Bank and a shop. _Built._
 - [ ] 4 non-combat skills: Salvaging → Fabrication, Fishing → Cooking. _Built._
 - [ ] Combat: Attack, Strength, Defence, Ranged, Constitution; ~8 abilities with adrenaline and GCD; 3–4 NPC types with

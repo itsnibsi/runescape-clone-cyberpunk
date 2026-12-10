@@ -1,13 +1,18 @@
 //! The developer chat commands a dev server answers to, listed once for the help window.
 
 /// `(name, arguments, what it does)`. The server handles each in `World::command`.
-pub const COMMANDS: [(&str, &str, &str); 6] = [
+pub const COMMANDS: [(&str, &str, &str); 7] = [
     (
         "::tele",
-        "<x> <y> [level]",
-        "Jump to a tile. Level -1 is below ground, 1 upstairs; left out, you stay on yours.",
+        "<place> | <x> <y> [level]",
+        "Jump to a place or a tile. Level -1 is below ground, 1 upstairs; left out, you stay on yours.",
     ),
     ("::home", "", "Jump back to where a new character starts."),
+    (
+        "::run",
+        "",
+        "Turn endless run energy on or off, until you log out.",
+    ),
     (
         "::item",
         "<name> [count]",
@@ -24,4 +29,16 @@ pub const COMMANDS: [(&str, &str, &str); 6] = [
         "Read or set quest state: ::var crossing 0 or ::var mara_errand 0 starts one over.",
     ),
     ("::reload", "", "Reload the server's scripts."),
+];
+
+/// Places `::tele` knows by name, for testing: `(name, x, y, level)`.
+pub const PLACES: [(&str, i32, i32, i16); 8] = [
+    ("junction", 32, 32, 0),
+    ("salvage", 20, 17, 0),
+    ("canal", 40, 13, 0),
+    ("dog", 56, 53, 0),
+    ("cokeworks", 280, 45, 0),
+    ("highway", 345, 30, 0),
+    ("acres", 473, 22, 0),
+    ("railyard", 207, 52, -1),
 ];

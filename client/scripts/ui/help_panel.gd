@@ -4,6 +4,8 @@ extends Control
 
 ## A command was pressed; `text` is what to start the chat line with.
 signal command_picked(text: String)
+## A place to go to was pressed (developer builds).
+signal place_picked(place: String)
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const CloseButton := preload("res://scripts/ui/close_button.gd")
@@ -76,6 +78,25 @@ func show_commands(commands: Array) -> void:
 		_commands.add_child(button)
 		_commands.add_child(_note(command.does))
 		_buttons[command.name] = button
+
+## Buttons that go straight to a named place, above the commands.
+func show_places(places: PackedStringArray) -> void:
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override(&"h_separation", UiTheme.TIGHT)
+	flow.add_theme_constant_override(&"v_separation", UiTheme.TIGHT)
+	for place: String in places:
+		var button := Button.new()
+		button.text = place
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.pressed.connect(func() -> void:
+			close()
+			place_picked.emit(place))
+		flow.add_child(button)
+	_commands.add_child(_note("Go to"))
+	_commands.add_child(flow)
+	_commands.move_child(flow, 0)
+	_commands.move_child(_commands.get_child(_commands.get_child_count() - 1), 0)
 
 func open() -> void:
 	visible = true

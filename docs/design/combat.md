@@ -18,7 +18,8 @@ Melee between any two creatures; for now a player against a feral dog. Looks are
 - **XP:** 4 per 10 damage to the chosen style (Attack, Strength or Defence; Attack until chosen), and a third more to
   Constitution. Only damage actually taken off counts. The choice is made in the Skills window and kept with the
   character.
-- **Eating:** an item with `heal` has the one option `Eat`. It heals at once, costs the item (audited as `eat`) and
+- **Eating:** an item with `heal` has the one option `Eat` (the ration bar and cooked fish); its tooltip in the bag gives
+  the full amount and what there is room for now. It heals at once, costs the item (audited as `eat`) and
   delays the next swing 2 beats. It is eaten even at full health, silently: a waste is the player's own.
 - **NPCs:** retaliate when hit, chase at a run within `leash` tiles of home, give up past it and walk home, and heal 10%
   a beat while idle. A player who is working or walking away is not pulled into a fight by being hit.

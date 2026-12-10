@@ -248,6 +248,15 @@ impl GameConnection {
         }
     }
 
+    /// The names `::tele` knows.
+    #[func]
+    fn places() -> PackedStringArray {
+        shared::commands::PLACES
+            .iter()
+            .map(|place| GString::from(place.0))
+            .collect()
+    }
+
     /// The developer chat commands as `{name, args, does}`.
     #[func]
     fn commands() -> VarArray {

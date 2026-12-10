@@ -5,6 +5,7 @@ use super::interest::{Change, visibility_change};
 use super::player::{Player, PlayerId};
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
+use shared::constants::RUN_ENERGY_MAX;
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
 use shared::inventory::{INVENTORY_SLOTS, ItemStack, MAX_STACK};
@@ -206,7 +207,7 @@ impl World {
         self.hands_changed(id, stack.item, i64::from(stack.count), reason);
     }
 
-    /// `::item <name> [count]`, `::var`, `::setlevel`, `::tele`, `::home` and `::reload`, on a dev server.
+    /// `::item <name> [count]`, `::var`, `::setlevel`, `::tele`, `::home`, `::run` and `::reload`, on a dev server.
     pub(super) fn command(&mut self, id: PlayerId, text: &str, out: &mut Vec<Outbound>) {
         let Some(player) = self.players.get_mut(&id) else {
             return;
@@ -223,6 +224,16 @@ impl World {
             Some("::home") => {
                 self.move_player(id, self.cfg.spawn, out);
                 return;
+            }
+            Some("::run") => {
+                player.endless_run = !player.endless_run;
+                let state = if player.endless_run {
+                    player.run_energy = RUN_ENERGY_MAX;
+                    "on"
+                } else {
+                    "off"
+                };
+                return tell(player, format!("Endless run is {state}."), out);
             }
             Some("::reload") => {
                 self.reload_wanted = true;

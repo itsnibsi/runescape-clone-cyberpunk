@@ -74,6 +74,7 @@ use npc::{Npc, Rng};
 use player::{ConnId, Player, PlayerId, PlayerProfile};
 use scene::{ObjectKey, Scene, SceneObject};
 use shared::collision::{CollisionFlags, CollisionMap};
+use shared::commands::PLACES;
 use shared::constants::{
     MAX_LAYOUT_BYTES, RUN_DRAIN_PER_BEAT, RUN_ENERGY_MAX, RUN_REGEN_PER_BEAT, TICKS_PER_BEAT,
     step_ticks,
@@ -458,6 +459,7 @@ impl World {
                 busy: 0,
                 ran: false,
                 half_paid: false,
+                endless_run: false,
                 rested: 0,
                 chat_ready: 0,
                 inventory_dirty: !profile.inventory.is_empty(),
@@ -528,7 +530,9 @@ impl World {
                     // The two tiles of a beat share its cost; the second takes the odd point.
                     let cost = costs[&player.id][usize::from(player.half_paid)];
                     player.half_paid = !player.half_paid;
-                    player.run_energy = player.run_energy.saturating_sub(cost);
+                    if !player.endless_run {
+                        player.run_energy = player.run_energy.saturating_sub(cost);
+                    }
                     if player.run_energy == 0 {
                         player.run = false;
                     }
@@ -785,7 +789,16 @@ impl World {
         mut words: impl Iterator<Item = &'a str>,
         out: &mut Vec<Outbound>,
     ) {
-        let x = words.next().and_then(|w| w.parse::<i32>().ok());
+        let first = words.next();
+        if let Some(&(_, x, y, level)) = PLACES.iter().find(|p| first == Some(p.0)) {
+            if !self.move_player(id, TileCoord::new(x, y, level), out)
+                && let Some(player) = self.players.get(&id)
+            {
+                items::tell(player, "You cannot stand there.", out);
+            }
+            return;
+        }
+        let x = first.and_then(|w| w.parse::<i32>().ok());
         let y = words.next().and_then(|w| w.parse::<i32>().ok());
         let level = words.next().map(|w| w.parse::<i16>().ok());
         let Some(player) = self.players.get(&id) else {
@@ -794,7 +807,11 @@ impl World {
         let (Some(x), Some(y), None, Some(level)) =
             (x, y, words.next(), level.unwrap_or(Some(player.pos.plane)))
         else {
-            return items::tell(player, "Usage: ::tele <x> <y> [level]", out);
+            return items::tell(
+                player,
+                "Usage: ::tele <place>, or ::tele <x> <y> [level]",
+                out,
+            );
         };
         if !self.move_player(id, TileCoord::new(x, y, level), out)
             && let Some(player) = self.players.get(&id)

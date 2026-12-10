@@ -81,6 +81,8 @@ examine = "Best before a date nobody can read."
 value = 5
 weight_g = 90
 tradeable = true
+heal = 20
+actions = ["Eat"]
 
 [item.bin_lid]
 model = "items/bin_lid.tscn"
@@ -231,6 +233,7 @@ name = "Burnt fish"
 examine = "Was a fish. Is now a lesson."
 value = 0
 weight_g = 150
+stackable = true
 tradeable = true
 
 [item.gnawed_bone]

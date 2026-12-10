@@ -23,3 +23,45 @@ fn every_listed_command_is_known_to_the_server() {
         assert!(!unknown, "{name}");
     }
 }
+
+#[test]
+fn every_named_place_can_be_stood_on_in_the_shipped_map() {
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
+    let content = shared::content::Content::load(&root).unwrap();
+    let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
+    for (name, x, y, level) in shared::commands::PLACES {
+        let at = shared::coords::TileCoord::new(x, y, level);
+        let flags = map.collision.get(at);
+        assert!(
+            !flags.contains(shared::collision::CollisionFlags::BLOCKED),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn endless_run_costs_nothing() {
+    let cfg = WorldConfig {
+        dev: true,
+        autosave_ticks: 0,
+        ..WorldConfig::default()
+    };
+    let mut w = TestWorld::with_map(cfg, super::demo::open_map());
+    let c = w.join_with_energy(10);
+    w.step(1);
+    w.send(
+        c,
+        ClientMessage::Say {
+            text: "::run".into(),
+        },
+    );
+    w.step(1);
+    let from = w.pos(c);
+    w.walk(c, from.x + 8, from.y, true);
+    let out = w.beats(6);
+    assert_ne!(w.pos(c), from);
+    let spent = out.iter().any(|o| {
+        matches!(&o.msg, ServerMessage::RunEnergy { energy } if *energy < shared::constants::RUN_ENERGY_MAX)
+    });
+    assert!(!spent);
+}

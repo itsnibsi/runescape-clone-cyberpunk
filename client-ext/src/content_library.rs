@@ -224,6 +224,7 @@ impl ContentLibrary {
             "examine" => def.examine.as_str(),
             "model" => def.model.as_str(),
             "stackable" => def.stackable,
+            "heal" => i64::from(def.heal),
             "actions" => &strings(&def.actions),
             "worn_model" => def.wear.as_ref().map_or("", |w| w.model.as_str()),
             "wear_slot" => def

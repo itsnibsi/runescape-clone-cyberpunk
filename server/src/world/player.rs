@@ -87,6 +87,8 @@ pub struct Player {
     pub ran: bool,
     /// The first of a beat's two running tiles has been paid for.
     pub half_paid: bool,
+    /// `::run`: running costs nothing. Not saved.
+    pub endless_run: bool,
     /// Ticks rested towards the next beat of returned energy.
     pub rested: u64,
     /// The first tick on which this player may speak again.

@@ -136,7 +136,11 @@ fn nonsense_and_blocked_tiles_are_refused_and_nothing_moves() {
         "::tele 5 5 0 0",
     ] {
         let out = say(&mut w, c, bad);
-        assert_eq!(texts(&out, c), ["Usage: ::tele <x> <y> [level]"], "{bad}");
+        assert_eq!(
+            texts(&out, c),
+            ["Usage: ::tele <place>, or ::tele <x> <y> [level]"],
+            "{bad}"
+        );
     }
     for blocked in [
         "::tele 40 40",

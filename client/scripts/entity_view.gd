@@ -34,6 +34,9 @@ const MISS_COLOR := Color(0.7, 0.8, 0.9)
 var entity_id := 0
 
 var _facing := 0.0
+## What it was last told to face. A walk still being drawn turns it along the way, so it turns back on arrival.
+var _look: Variant = null
+var _stood := false  # has stood still facing `_look`
 var _character: Node3D
 var _speech: Label3D
 var _speech_left := 0.0
@@ -180,6 +183,11 @@ func working() -> bool:
 
 ## Turn (over the next frames) towards a world position.
 func face(point: Vector3) -> void:
+	_look = point
+	_stood = false
+	_turn_to(point)
+
+func _turn_to(point: Vector3) -> void:
 	var towards := point - position
 	if Vector2(towards.x, towards.z).length() > 0.001:
 		_facing = atan2(towards.x, towards.z)
@@ -197,7 +205,12 @@ func snap(tile: Vector2) -> void:
 func place(tile: Vector2, delta: float) -> void:
 	var target := TileSpace.to_world(tile)
 	if Vector2(target.x - position.x, target.z - position.z).length() > 0.001:
-		face(target)
+		if _stood:
+			_look = null  # setting off again
+		_turn_to(target)
+	elif _look != null:
+		_stood = true
+		_turn_to(_look)
 	rotation.y = lerp_angle(rotation.y, _facing, minf(1.0, TURN_SPEED * delta))
 	position = target
 

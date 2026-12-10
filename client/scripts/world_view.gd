@@ -89,6 +89,7 @@ var _clock_last := 0
 var _stages_left := 3
 var journal: Control
 var help: Control
+var _health := Vector2i.ZERO  # own current and maximum
 var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
 var shop: ShopPanel
@@ -147,6 +148,8 @@ func _ready() -> void:
 	chat.max_chars = conn.max_chat_chars()
 	slot_panels.skills.show_skills(conn.untrained_skills())
 	help.show_commands(conn.commands())
+	if OS.is_debug_build():
+		help.show_places(conn.places())
 	bank.conn = conn
 	shop.conn = conn
 	making.conn = conn
@@ -634,6 +637,7 @@ func _handle_event(event: Dictionary) -> void:
 			if views.has(event.id):
 				views[event.id].set_health(event.current, event.max)
 			if event.id == conn.own_id():
+				_health = Vector2i(event.current, event.max)
 				slot_panels.skills.show_health(event.current, event.max)
 				minimap.show_health(event.current, event.max)
 		"hit":
@@ -753,6 +757,7 @@ func hover_at(pos: Variant) -> void:
 				words = [] if offered.is_empty() else Interaction.parts(offered[0])
 		elif _panel() in [null, making] and not _over_dialogue(pos):
 			words = _inventory_words(pos) + _equipment_words(pos)
+			note = _heal_note(pos)
 	tooltip.show_words(words, Vector2.ZERO if pos == null else pos, note, scrip)
 
 ## What a left click would do in the inventory at a screen position.
@@ -766,6 +771,14 @@ func _inventory_words(pos: Vector2) -> Array:
 	if bag.items.has(slot) and slot != using.slot:
 		return Interaction.parts({"kind": "useon", "using": using.name, "target": _carried(slot)})
 	return Interaction.using_parts(using.name)
+
+## What eating the item under the pointer would give: its full amount, and what of it there is room for now.
+func _heal_note(pos: Vector2) -> String:
+	var bag: Control = slot_panels.inventory
+	if not using.is_empty() or _inventory_words(pos).is_empty():
+		return ""
+	var heal: int = bag.info(bag.slot_under(pos)).get("heal", 0)
+	return "" if heal == 0 else "Heals %d (%d now)" % [heal, clampi(_health.y - _health.x, 0, heal)]
 
 ## The same for what is worn.
 func _equipment_words(pos: Vector2) -> Array:
@@ -1037,6 +1050,7 @@ func _build_ui() -> void:
 	settings.logout_requested.connect(_log_out)
 	layer.add_child(settings)
 	help = HelpPanel.new()
+	help.place_picked.connect(func(place: String) -> void: _say("::tele " + place))
 	help.command_picked.connect(func(text: String) -> void:
 		_open_chat()
 		chat.input.text = text
