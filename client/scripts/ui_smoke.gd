@@ -28,6 +28,9 @@ func run(_args: PackedStringArray) -> void:
 	var untaught: Variant = await _skills()
 	if not (untaught is String and untaught.is_empty()):
 		return _fail(str(untaught))
+	var unwritten: Variant = await _journal()
+	if not (unwritten is String and unwritten.is_empty()):
+		return _fail(str(unwritten))
 	var unhurt: Variant = await _fighting()
 	if not (unhurt is String and unhurt.is_empty()):
 		return _fail(str(unhurt))
@@ -170,6 +173,26 @@ func _making() -> Variant:
 	if panel.visible:
 		return "the make window stayed"
 	panel.queue_free()
+	return ""
+
+## The quest journal reads each quest's state from the vars and what is carried.
+func _journal() -> Variant:
+	var guide: Node3D = load("res://scripts/quest_guide.gd").new()
+	guide.quests = [{"name": "Errand", "var": 7, "start": "Ask Mara.", "steps": [
+		{"at": PackedInt32Array([1]), "having": 3, "text": "Give it over", "places": [Vector3i.ZERO]},
+		{"at": PackedInt32Array([1]), "having": 0, "text": "Find it", "places": [Vector3i.ZERO]}]}]
+	var panel: Control = load("res://scripts/ui/journal_panel.gd").new()
+	add_child(panel)
+	var wanted := [[0, [], "Errand: Ask Mara."], [1, [], "Errand: Find it"], [1, [{"item": 3}], "Errand: Give it over"],
+		[3, [], "Errand: Complete"]]
+	for case: Array in wanted:
+		guide.set_vars({7: case[0]})
+		guide.set_carried(case[1])
+		panel.show_quests(guide.journal())
+		if panel.lines() != PackedStringArray([case[2]]):
+			return "the journal reads %s, not %s" % [panel.lines(), case[2]]
+	panel.queue_free()
+	guide.free()
 	return ""
 
 ## The skills window and the XP drops.

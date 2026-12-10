@@ -63,6 +63,22 @@ func objective(plane: int) -> Dictionary:
 			return {"tile": Vector2i(place.x, place.y), "level": place.z, "text": step.text}
 	return {}
 
+## Every quest as `{name, state: "new" | "active" | "done", text}`, those under way first. A quest with nothing left to
+## say once begun is done.
+func journal() -> Array:
+	var entries := {"active": [], "new": [], "done": []}
+	for quest: Dictionary in quests:
+		var value: int = _vars.get(quest.var, 0)
+		var state := "new" if value == 0 else "done"
+		var text: String = quest.start if value == 0 else "Complete"
+		for step: Dictionary in quest.steps:
+			if step.at.has(value) and (step.having == 0 or _carried.has(step.having)):
+				state = "active"
+				text = step.text
+				break
+		entries[state].append({"name": quest.name, "state": state, "text": text})
+	return entries.active + entries["new"] + entries.done
+
 ## Stand the marker where `found` (from `objective`) says.
 func show_objective(found: Dictionary, delta: float) -> void:
 	visible = not found.is_empty()

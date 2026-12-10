@@ -41,6 +41,7 @@ const MESSAGES_SMALLEST := Vector2(240, 96)
 const Veil := preload("res://scripts/ui/veil.gd")
 const DevView := preload("res://scripts/dev_view.gd")
 const QuestGuide := preload("res://scripts/quest_guide.gd")
+const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -85,6 +86,7 @@ var dev_view: DevView  # the F1 overlay
 var _clock := 0  # when logging in began, and its last stage
 var _clock_last := 0
 var _stages_left := 3
+var journal: Control
 var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
 var shop: ShopPanel
@@ -134,6 +136,7 @@ func _ready() -> void:
 	guide = QuestGuide.new()
 	guide.quests = _library.quests() if _library != null else []
 	add_child(guide)
+	journal.show_quests(guide.journal())
 	rig = CameraRig.new()
 	add_child(rig)
 	notices.camera = rig.camera
@@ -579,11 +582,13 @@ func _handle_event(event: Dictionary) -> void:
 			dialogue.close()
 		"vars":
 			guide.set_vars(event.values)
+			journal.show_quests(guide.journal())
 			var style_var: int = _library.id_of("var.combat_style")
 			if event.values.has(style_var):
 				slot_panels.skills.show_style(event.values[style_var])
 		"inventory":
 			guide.set_carried(event.items)
+			journal.show_quests(guide.journal())
 			bank.carried.show_items(event.items)
 			shop.show_carried(event.items)
 			making.show_carried(event.items)
@@ -1072,6 +1077,8 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows.add_window("inventory", "Inventory", veils.inventory, Vector2(160, 100), side)
 	windows.add_window("equipment", "Equipment", veils.equipment, Vector2(160, 100), side)
 	windows.add_window("skills", "Skills", slot_panels.skills, Vector2(160, 100), side)
+	journal = JournalPanel.new()
+	windows.add_window("journal", "Journal", journal, Vector2(160, 100), side)
 
 func _show_banner(text: String) -> void:
 	_banner_label.text = text

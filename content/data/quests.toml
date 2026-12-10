@@ -4,6 +4,7 @@
 [quest.crossing]
 name = "The level crossing"
 var = "var.crossing"
+start = "Marjorie runs Pleasant Acres, far east along the road. Go and be noticed."
 
 [[quest.crossing.steps]]
 at = [1]
@@ -25,3 +26,24 @@ places = [[480, 11, 1], [473, 5, 0], [206, 52, -1]]
 at = [3]
 text = "Get the deed from the Shunter"
 places = [[240, 52, -1], [206, 52, 0], [473, 5, 1]]
+
+[quest.errand]
+name = "Mara's count"
+var = "var.mara_errand"
+start = "Mara, on the junction square, is one short of something."
+
+[[quest.errand.steps]]
+at = [1]
+having = "item.plank"
+text = "Give Mara the plank"
+places = [[30, 34, 0]]
+
+[[quest.errand.steps]]
+at = [1]
+text = "Find Mara a plank"
+places = [[18, 16, 0]]
+
+[[quest.errand.steps]]
+at = [2]
+text = "Answer Mara's question"
+places = [[30, 34, 0]]

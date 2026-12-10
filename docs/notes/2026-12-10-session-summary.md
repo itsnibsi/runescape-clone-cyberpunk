@@ -47,9 +47,7 @@ fog over your feet).
 - **Building map squares on worker threads**: tried earlier, corrupted rendering resources (ADR 0017).
 
 ## Known gaps
-- Only Attack and Constitution could be trained at bedtime: no combat style picker existed.
 - Keeping the deed has no consequence yet.
-- No quest journal.
 - Clubhouse walls hide a strip of floor from the default camera.
 - Milestone 1 boxes stay unticked until you have played them.
 
@@ -71,3 +69,5 @@ jumps, `::var crossing 0` replays the quest, `::setlevel salvaging 5` opens the 
    skill says what it does when you hover it. Attack = how often you hit, Strength = how hard, Defence = how often
    you are missed, Constitution = health. I built this without your approval of a plan
    (`docs/plans/2026-12-10-combat-style.md`); it is small and easy to change.
+4. **Quest journal** (committed). A fourth tab beside the inventory: each quest with what to do now, or, if you have
+   not started it, where to go. Mara's errand is now in it too, with a marker like the crossing quest.

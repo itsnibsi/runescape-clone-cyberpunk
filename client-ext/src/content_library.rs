@@ -187,6 +187,7 @@ impl ContentLibrary {
                 vdict! {
                     "name" => quest.name.as_str(),
                     "var" => id(&quest.var),
+                    "start" => quest.start.as_str(),
                     "steps" => &steps,
                 }
                 .to_variant()

@@ -380,6 +380,9 @@ pub struct QuestDef {
     pub name: String,
     /// A synced int var.
     pub var: String,
+    /// Where to take it up, for the journal while the var is still 0.
+    #[serde(default)]
+    pub start: String,
     /// The first step that fits is the one shown.
     pub steps: Vec<QuestStepDef>,
 }

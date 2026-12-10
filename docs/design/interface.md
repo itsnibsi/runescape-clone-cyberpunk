@@ -86,6 +86,7 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 | `inventory` | bottom right | 160 x 100 | 28 slots of 40 px (`docs/design/items.md`) |
 | `equipment` | tabbed with inventory | 160 x 100 | gear slots laid out like a body; Gear and Implants tabs |
 | `skills` | tabbed with inventory | 160 x 100 | a card per skill and the total (`skills.md`) |
+| `journal` | tabbed with inventory | 160 x 100 | each quest: what to do now, where to start it, or Complete. Under way first. From `content/data/quests.toml` and the synced vars |
 
 Slots never change size: the window decides how many go across, and the rest scroll (`ui/placeholders.gd`).
 
