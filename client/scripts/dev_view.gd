@@ -129,22 +129,25 @@ func _write() -> void:
 		total += took
 	var average := total / maxi(_frames.size(), 1)
 	var slow: float = sorted[int((sorted.size() - 1) * 0.99)] if not sorted.is_empty() else 0.0
-	_numbers.text = "%d fps   frame %.1f ms (1%% over %.1f)\nserver tick %s / %s ms   ping %s ms" % [
+	var conn: Node = _world.conn
+	var place := "tile ?"
+	var at := Vector2i.ZERO
+	if conn.own_id() >= 0:
+		at = Vector2i(conn.entity_position(conn.own_id()).floor())
+		place = "tile %d, %d   level %d   square %d, %d" % [at.x, at.y, conn.entity_plane(conn.own_id()),
+			floori(at.x / 64.0), floori(at.y / 64.0)]
+	_numbers.text = "%d fps   frame %.1f ms (1%% over %.1f)\nserver tick %s / %s ms   ping %s ms\n%s" % [
 		Engine.get_frames_per_second(), average, slow,
-		_known(stats.tick_avg_ms, "%.2f"), _known(stats.tick_max_ms, "%.2f"), _known(stats.ping_ms, "%.1f")]
+		_known(stats.tick_avg_ms, "%.2f"), _known(stats.tick_max_ms, "%.2f"), _known(stats.ping_ms, "%.1f"), place]
 	if mode != Mode.FULL:
 		return
 	for graph: Control in [_frame_graph, _tick_graph, _net_graph]:
 		graph.refresh()
 	var vp := get_viewport().get_viewport_rid()
 	var info := func(type: int, what: int) -> int: return RenderingServer.viewport_get_render_info(vp, type, what)
-	var conn: Node = _world.conn
-	var tile := "?"
-	var square := "?"
-	if conn.own_id() >= 0:
-		var at := Vector2i(conn.entity_position(conn.own_id()).floor())
-		tile = "%d, %d" % [at.x, at.y]
-		square = "%d, %d" % [floori(at.x / 64.0), floori(at.y / 64.0)]
+	var mouse := get_viewport().get_mouse_position()
+	var under: Variant = _world.tile_at_screen(mouse) if _world.pointer_in_world(mouse) else null
+	var rig: Node3D = _world.rig
 	_details.text = "\n".join(PackedStringArray([
 		"draw calls %d, shadows %d" % [
 			info.call(RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
@@ -152,7 +155,10 @@ func _write() -> void:
 		"triangles %d   video memory %d MB" % [
 			info.call(RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576],
-		"tile %s   square %s   tick %d" % [tile, square, conn.tick()],
+		"pointer %s   tick %d" % ["-" if under == null else "%d, %d" % [under.x, under.y], conn.tick()],
+		"camera %.0f, %.0f, %.0f (turn, tilt, distance)" % [rad_to_deg(rig.yaw), rad_to_deg(rig.pitch), rig.distance],
+		"squares drawn %d   slowest build step %.1f ms" % [_world.map.loaded_squares().size(),
+			_world.map.worst_step_usec / 1000.0],
 		"players %d   NPCs %d   items %d   nodes %d" % [
 			maxi(_world.views.size() - _world.npcs.size(), 0), _world.npcs.size(), _world.ground.count(),
 			Performance.get_monitor(Performance.OBJECT_NODE_COUNT)],

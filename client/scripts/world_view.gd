@@ -42,6 +42,7 @@ const Veil := preload("res://scripts/ui/veil.gd")
 const DevView := preload("res://scripts/dev_view.gd")
 const QuestGuide := preload("res://scripts/quest_guide.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
+const HelpPanel := preload("res://scripts/ui/help_panel.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -87,6 +88,7 @@ var _clock := 0  # when logging in began, and its last stage
 var _clock_last := 0
 var _stages_left := 3
 var journal: Control
+var help: Control
 var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
 var shop: ShopPanel
@@ -144,6 +146,7 @@ func _ready() -> void:
 	add_child(conn)
 	chat.max_chars = conn.max_chat_chars()
 	slot_panels.skills.show_skills(conn.untrained_skills())
+	help.show_commands(conn.commands())
 	bank.conn = conn
 	shop.conn = conn
 	making.conn = conn
@@ -180,6 +183,8 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
 		dev_view.cycle()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F2:
+		help.toggle()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		_escape()
 	elif settings.visible or (event is InputEventKey and (chat.active() or typing_amount())):
@@ -203,6 +208,8 @@ func _escape() -> void:
 		bank.picks.stop_typing()
 		shop.stop_typing()
 		making.picks.stop_typing()
+	elif help.visible and not settings.visible:
+		help.close()
 	elif _panel() != null:
 		menu.close()
 		_panel().dismiss()
@@ -225,6 +232,9 @@ func _open_chat() -> void:
 
 ## The line shows up when the server sends it back.
 func _say(text: String) -> bool:
+	if text == "::help":  # ours to answer
+		help.open()
+		return true
 	if not _can_send():
 		return false
 	conn.say(text)
@@ -709,7 +719,7 @@ func _update_hover() -> void:
 
 ## Over the menu, a window or the `Esc` screen, or off the game window, nothing in the world is under the pointer.
 func pointer_in_world(point: Vector2) -> bool:
-	return not (menu.visible or settings.visible or windows.covers(point) or _over_panel(point) or _over_dialogue(point)) \
+	return not (menu.visible or settings.visible or windows.covers(point) or help.covers(point) or _over_panel(point) or _over_dialogue(point)) \
 		and get_viewport().get_visible_rect().has_point(point)
 
 func _over_panel(point: Vector2) -> bool:
@@ -1020,9 +1030,19 @@ func _build_ui() -> void:
 	settings.edit_requested.connect(func() -> void:
 		settings.close()
 		windows.set_editing(true))
+	settings.help_requested.connect(func() -> void:
+		settings.close()
+		help.open())
 	settings.quit_requested.connect(_quit)
 	settings.logout_requested.connect(_log_out)
 	layer.add_child(settings)
+	help = HelpPanel.new()
+	help.command_picked.connect(func(text: String) -> void:
+		_open_chat()
+		chat.input.text = text
+		chat.input.caret_column = text.length())
+	layer.add_child(help)
+	layer.move_child(settings, -1)  # the Esc screen covers it
 	layer.move_child(menu, -1)  # a menu is above everything it can open over
 	_highlight = _unshaded(Color(1.0, 0.72, 0.30, 0.035))
 	_highlight.blend_mode = BaseMaterial3D.BLEND_MODE_ADD

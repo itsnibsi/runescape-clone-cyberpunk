@@ -64,6 +64,11 @@ func submit() -> void:
 		return
 	input.clear()
 
+## Put `text` in the line and send it, as if typed.
+func submit_text(text: String) -> void:
+	input.text = text
+	submit()
+
 func _on_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed):
 		return

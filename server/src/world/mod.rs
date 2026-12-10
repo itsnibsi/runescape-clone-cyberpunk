@@ -16,6 +16,8 @@ mod climb_tests;
 mod combat;
 #[cfg(test)]
 mod combat_tests;
+#[cfg(test)]
+mod command_tests;
 pub mod demo;
 mod dialogue;
 #[cfg(test)]

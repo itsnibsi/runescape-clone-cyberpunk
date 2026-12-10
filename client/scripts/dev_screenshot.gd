@@ -6,7 +6,7 @@ extends Node
 ## `--edit` shows the interface being edited, `--esc` the `Esc` screen. `--chat` has both players talk and leaves
 ## a long line typed in the box. `--items` fills part of the inventory and drops a few things.
 ## `--make` (with `--at=` beside the workbench) takes some salvage to it and shows the make window.
-## `--journal` shows the quest journal. `--dev` opens the dev view in full. `--talk` shows Mara's first choices, `--line` their first line.
+## `--journal` shows the quest journal. `--commands` opens the help window. `--dev` opens the dev view in full. `--talk` shows Mara's first choices, `--line` their first line.
 ## `--gear` puts on one of everything wearable and shows the Equipment window.
 ## `--shop` (with `--at=` beside the stall) sells Bel a few things and shows the shop; `--sell` too shows its Sell tab.
 ## `--bank` (with `--at=` beside the ticket window) banks a few things and shows the bank on its equipment tab.
@@ -229,6 +229,9 @@ func run(args: PackedStringArray) -> void:
 	if "--journal" in args:
 		world.windows.show_window("journal")
 		await get_tree().create_timer(0.3).timeout
+	if "--commands" in args:
+		world.help.open()
+		await get_tree().create_timer(0.2).timeout
 	if "--dev" in args:
 		world.dev_view.set_mode(world.dev_view.Mode.FULL)
 		await get_tree().create_timer(8.0).timeout

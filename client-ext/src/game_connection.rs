@@ -248,6 +248,17 @@ impl GameConnection {
         }
     }
 
+    /// The developer chat commands as `{name, args, does}`.
+    #[func]
+    fn commands() -> VarArray {
+        shared::commands::COMMANDS
+            .iter()
+            .map(|&(name, args, does)| {
+                vdict! { "name" => name, "args" => args, "does" => does }.to_variant()
+            })
+            .collect()
+    }
+
     /// Move a carried item to another slot.
     #[func]
     fn move_item(&mut self, from: i64, to: i64) {

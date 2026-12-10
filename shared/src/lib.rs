@@ -2,6 +2,7 @@ pub mod branding;
 pub mod chat;
 pub mod collision;
 pub mod combat;
+pub mod commands;
 pub mod constants;
 pub mod content;
 pub mod coords;

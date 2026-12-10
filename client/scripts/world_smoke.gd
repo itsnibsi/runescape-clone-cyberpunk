@@ -823,13 +823,13 @@ func _panels(world: Node3D, conn: Node) -> Variant:
 	var said := func(words: Array) -> bool: return words.all(func(w: String) -> bool: return dev.text().contains(w))
 	if not dev.visible or dev.graphs_shown():
 		return "the dev view does not start compact"
-	if not await _until(func() -> bool: return said.call(["fps", "frame", "ping", "tick"]) and not dev.text().contains("?")):
+	if not await _until(func() -> bool: return said.call(["fps", "frame", "ping", "tick", "level", "square"]) and not dev.text().contains("?")):
 		return "the compact view says '%s'" % dev.text()
 	if dev.text().contains("draw calls"):
 		return "the compact view says too much"
 	_key(world, KEY_F1)
 	await get_tree().create_timer(1.3).timeout
-	if not dev.visible or not dev.graphs_shown() 			or not said.call(["draw calls", "triangles", "tile", "NPCs", "items", "nodes", "game cpu", "server cpu"]):
+	if not dev.visible or not dev.graphs_shown() 			or not said.call(["draw calls", "triangles", "tile", "pointer", "camera", "NPCs", "items", "nodes", "game cpu", "server cpu"]):
 		return "the full view says '%s'" % dev.text()
 	if dev.text().contains("?"):
 		return "figures are missing from '%s'" % dev.text()
@@ -849,6 +849,24 @@ func _panels(world: Node3D, conn: Node) -> Variant:
 	_key(world, KEY_F1)
 	if not dev.visible or dev.graphs_shown() or not world.chat.active():
 		return "F1 while typing: shown %s, chat %s" % [dev.visible, world.chat.active()]
+	world.chat.deactivate()
+
+	# Help: F2 opens it and Esc shuts it; a command goes into the chat line.
+	var help: Control = world.help
+	_key(world, KEY_F2)
+	await get_tree().process_frame
+	if not help.visible or help.command_button("::tele") == null:
+		return "F2: shown %s, ::tele listed %s" % [help.visible, help.command_button("::tele") != null]
+	_key(world, KEY_ESCAPE)
+	if help.visible or world.settings.visible:
+		return "Esc over help: help %s, menu %s" % [help.visible, world.settings.visible]
+	world.chat.submit_text("::help")
+	if not help.visible:
+		return "::help did not open the help window"
+	help.command_button("::tele").pressed.emit()
+	if help.visible or not world.chat.active() or world.chat.input.text != "::tele ":
+		return "picking ::tele: help %s, chat %s '%s'" % [help.visible, world.chat.active(), world.chat.input.text]
+	world.chat.input.clear()
 	world.chat.deactivate()
 
 	# Only what can be used lights up; scenery with nothing but examine does not.
