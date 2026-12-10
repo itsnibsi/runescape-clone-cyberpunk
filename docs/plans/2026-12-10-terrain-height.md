@@ -1,6 +1,6 @@
 # Terrain height: hills, pits and bridges
 
-Status: **approved 2026-12-10 (moderate relief; dramatic may come later).** Part 1 built, waiting to be walked.
+Status: **approved 2026-12-10 (moderate relief; dramatic may come later).** Parts 1 and 2 built, waiting to be walked.
 
 ## What you get
 Ground that rises and falls: embankments, slag heaps you can walk up, a sunken canal with banks, quarry pits, ridges,

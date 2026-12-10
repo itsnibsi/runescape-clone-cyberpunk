@@ -14,7 +14,7 @@ func _initialize() -> void:
 		return
 	for test: Callable in [_exact_output.bind(exporter), _bad_scenes.bind(exporter), _movement.bind(exporter),
 			_squares.bind(exporter), _models, _palette.bind(exporter), _items.bind(exporter), _levels.bind(exporter),
-			_painted.bind(exporter)]:
+			_painted.bind(exporter), _shaping.bind(exporter)]:
 		# A script error stops a test and yields null, which must not read as a pass.
 		if test.call() != true:
 			_failures.append("%s did not finish" % test.get_method())
@@ -202,6 +202,63 @@ func _levels(exporter: Script) -> bool:
 	street.free()
 	cellar.free()
 	return true
+
+## Hills add up first; then flattening and ramps override them, in the order they are placed. Heights are written in
+## quarter metres.
+func _shaping(exporter: Script) -> bool:
+	var root := _area()
+	_ground(root, "Floor", "dirt", Vector2i(64, 64), Vector3.ZERO)
+	# Placed before the hill it levels: flattening still comes after every hill.
+	var level := _add(root, "map_hill", "Level", Vector3(10, 0, -10))
+	level.mode = "flatten"
+	level.size = Vector2i(4, 2)
+	level.skirt = 2.0
+	level.height = 1.0
+	var hill := _add(root, "map_hill", "Hill", Vector3(12, 0, -11))
+	hill.radius = 3.0
+	hill.top = 1.0
+	hill.height = 4.0
+	var ramp := _add(root, "map_hill", "Ramp", Vector3(30, 0, -30))
+	ramp.mode = "ramp"
+	ramp.size = Vector2i(4, 2)
+	ramp.height = -2.0
+	ramp.end_height = 0.0
+	var side := _add(root, "map_hill", "Side", Vector3(40, 0, -40))
+	side.mode = "ramp"
+	side.size = Vector2i(2, 2)
+	side.along = "north"
+	side.end_height = 1.0
+	side.height = 0.0
+	var result: Dictionary = exporter.export_areas([root])
+	if not result.errors.is_empty():
+		_failures.append("shaping: %s" % [result.errors])
+		root.free()
+		return true
+	var heights := _heights_of(result.files["0_0.toml"])
+	# [x, y, quarter metres]
+	for want: Array in [[10, 10, 4], [14, 12, 4], [12, 11, 4], [15, 11, 2], [16, 11, 0], [30, 30, -8], [32, 31, -4],
+			[34, 32, 0], [29, 30, 0], [31, 33, 0], [40, 40, 0], [41, 41, 2], [42, 42, 4]]:
+		var got: int = heights[63 - want[1]][want[0]]
+		if got != want[2]:
+			_failures.append("height at %d, %d is %d, not %d" % [want[0], want[1], got, want[2]])
+	root.free()
+	_expect_error(exporter, "Thin", "wider than the top", func(area: Node3D) -> void:
+		_add(area, "map_hill", "Thin", Vector3(2, 0, -2)).top = 20.0)
+	_expect_error(exporter, "Round", "needs a size", func(area: Node3D) -> void:
+		_add(area, "map_hill", "Round", Vector3(2, 0, -2)).mode = "ramp")
+	return true
+
+## The `[heights]` rows of a map file, northernmost first.
+func _heights_of(text: String) -> Array:
+	var rows := []
+	for line in text.get_slice("[heights]
+rows = [
+", 1).split("
+"):
+		if not line.begins_with("  ["):
+			break
+		rows.append(JSON.parse_string(line.strip_edges().trim_suffix(",")).map(func(v: float) -> int: return int(v)))
+	return rows
 
 ## A model must exist and stay close to the tiles its definition covers.
 func _models() -> bool:

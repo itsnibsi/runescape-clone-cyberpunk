@@ -4,10 +4,11 @@ extends SceneTree
 ## A one-off starting point: the scenes are the source of truth afterwards, so an existing one is left alone.
 ##
 ## In order: the ground by biome (borders warped by noise, never straight), the lines that cross everything (roads,
-## rail, canal, river), the places stamped on them, and last the plants and litter, in groves and clearings. The junction
-## (x 0..95, y 0..63) is hand-made and left alone.
+## rail, canal, river), the places stamped on them, the plants and litter, in groves and clearings, and last the relief:
+## hills and hollows wherever nothing needs level ground. The junction (x 0..95, y 0..63) is hand-made and left alone.
 
 const Scatter := preload("res://addons/map_export/scatter.gd")
+const Catalogue := preload("res://addons/map_export/catalogue.gd")
 const DIR := "res://areas/"
 
 const WEST := -64
@@ -54,6 +55,20 @@ const CANAL := [[-64, 8], [361, 8], [368, 5], [373, -3], [373, -28], [367, -45],
 ## Footbridges over the canal: the west column of each, three tiles wide. The one at 37 is in the junction scene.
 const BRIDGES := [-32, 128, 226, 300]
 
+## How the ground of each biome rolls: [chance of a rise or hollow, lowest, highest metres].
+const RELIEF := {
+	"forest": [0.75, -1.0, 2.5], "meadow": [0.6, -1.0, 2.0], "fields": [0.35, -0.5, 1.0], "scrap": [0.6, -1.5, 2.0],
+	"waste": [0.8, -2.0, 2.5], "industrial": [0.45, -1.5, 2.0], "suburb": [0.3, -0.5, 1.0],
+}
+## Spoil heaps and knuckles of rock too steep to climb: [x, y, radius, top, metres].
+const CRAGS := [
+	[163, -45, 5, 3, 3.5], [248, 97, 6, 4, 4.0], [322, -50, 5, 3, 3.5], [92, 114, 6, 3, 4.5], [-50, 76, 5, 3, 3.5],
+]
+## The old quarry in the waste south of the road: a pit with cliffs for sides, and the one ramp down into it from the east.
+const QUARRY := Rect2i(236, -57, 18, 12)
+const QUARRY_RAMP := Rect2i(253, -53, 12, 4)
+const QUARRY_DEPTH := 3.0
+
 const HOUSES := ["object.house_beige", "object.house_green", "object.house_blue"]
 
 var force := false
@@ -62,6 +77,7 @@ var rng := RandomNumberGenerator.new()
 var _ground := PackedByteArray()
 var _areas := []  # [scatter, paint node, path, x0, x1]
 var _taken := {}  # Vector2i -> true: kept clear of the dressing
+var _level := {}  # Vector2i corner -> true: the ground stays at height 0 here
 var _warp := _noise(11, 0.016)
 var _patch := _noise(23, 0.037)
 var _grove := _noise(37, 0.045)
@@ -79,6 +95,7 @@ func _initialize() -> void:
 	_lines()
 	_places()
 	_dress()
+	_relief()
 	_save()
 	_rail_yard()
 	quit()
@@ -694,6 +711,129 @@ func _dress() -> void:
 					if not (tree and under == "g"):
 						_try(entry[0], x, y, rng.randi_range(0, 3))
 					break
+
+# ---- relief ----
+
+## Every corner of these tiles stays level.
+func _keep_level(x: int, y: int, width := 1, length := 1) -> void:
+	for tx in range(x, x + width + 1):
+		for ty in range(y, y + length + 1):
+			_level[Vector2i(tx, ty)] = true
+
+## Water and its banks, what is laid or built on level ground, and where people stand.
+func _find_level() -> void:
+	_keep_level(-3, -3, JUNCTION.size.x + 6, JUNCTION.size.y + 6)
+	# The rim of the map meets the flat land beyond it.
+	for side: Rect2i in [Rect2i(WEST, SOUTH, WIDE, 2), Rect2i(WEST, NORTH - 2, WIDE, 2), Rect2i(WEST, SOUTH, 2, TALL),
+			Rect2i(EAST - 2, SOUTH, 2, TALL)]:
+		_keep_level(side.position.x, side.position.y, side.size.x, side.size.y)
+	for x in range(WEST, EAST):
+		for y in range(SOUTH, NORTH):
+			match _at(x, y):
+				"w":
+					_keep_level(x - 2, y - 2, 5, 5)
+				"c":
+					_keep_level(x, y)
+	for x in range(WEST, 564):
+		_keep_level(x, roundi(_course(ROAD, x)) - 2, 1, 5)
+	_keep_level(WEST, 42, 564 - WEST, 7)  # the line
+	_keep_level(343, SOUTH, 19, TALL)  # the highway
+	_keep_level(454, 0, 52, 32)  # Pleasant Acres
+	_keep_level(50, 75, 14, 12)  # the camp
+	for entry: Array in _areas:
+		_level_under(entry[0], entry[0].root)
+
+## Walls and anything wider than a tile need level ground; people and what lies about are kept on it too.
+func _level_under(area: RefCounted, node: Node) -> void:
+	var script: Script = node.get_script()
+	if script != null and script.resource_path.ends_with("map_level.gd"):
+		return  # upper floors
+	if script != null and "key" in node:
+		var at := Vector2i(floori(node.position.x), floori(-node.position.z))
+		if script.resource_path.ends_with("map_object.gd"):
+			var def: Dictionary = Catalogue.library().object(node.key)
+			if def.wall or def.width * def.length > 1:
+				for tile: Vector2i in area.tiles_of(node.key, at.x, at.y, posmod(roundi(node.rotation.y / (PI / 2.0)), 4)):
+					_keep_level(tile.x, tile.y)
+		else:
+			_keep_level(at.x - 1, at.y - 1, 3, 3)
+	for child in node.get_children():
+		_level_under(area, child)
+
+## Whether every corner within `radius` of `at` may be raised.
+func _can_shape(at: Vector2i, radius: int) -> bool:
+	for x in range(at.x - radius, at.x + radius + 1):
+		for y in range(at.y - radius, at.y + radius + 1):
+			if Vector2(x - at.x, y - at.y).length() < radius and _level.has(Vector2i(x, y)):
+				return false
+	return true
+
+func _shape(x: int, y: int) -> Node3D:
+	var node := _area(x)._node("map_hill", "Relief", "Hill") as Node3D
+	node.position = Vector3(x, 0, -y)
+	return node
+
+func _hill(at: Vector2i, radius: float, top: float, height: float) -> void:
+	var node := _shape(at.x, at.y)
+	node.radius = radius
+	node.top = top
+	node.height = height
+
+func _relief() -> void:
+	_find_level()
+	# Its own generator, so that changing the relief moves nothing else.
+	var roll := RandomNumberGenerator.new()
+	roll.seed = 4207
+	_quarry()
+	for crag: Array in CRAGS:
+		_crag(Vector2i(crag[0], crag[1]), crag[2], crag[3], crag[4])
+	# One chance in each patch of country. Slopes are gentle enough that two overlapping stay walkable.
+	for cell_x in range(WEST, EAST, 14):
+		for cell_y in range(SOUTH, NORTH, 14):
+			var at := Vector2i(cell_x + roll.randi_range(2, 11), cell_y + roll.randi_range(2, 11))
+			var spec: Array = RELIEF[_biome(at.x, at.y)]
+			var chance := roll.randf()
+			var height := snappedf(roll.randf_range(spec[1], spec[2]), 0.25)
+			var wide := roll.randi_range(8, 13)
+			if chance > spec[0] or absf(height) < 0.5:
+				continue
+			# Shrunk until it fits between what must stay level; its height shrinks with it.
+			for radius in range(wide, 4, -1):
+				if _can_shape(at, radius):
+					var top := roundi(radius * 0.25)
+					var most := (radius - top) * 0.3
+					_hill(at, radius, top, snappedf(clampf(height, -most, most), 0.25))
+					break
+
+## On `near`, or as close to it as there is room.
+func _crag(near: Vector2i, radius: int, top: int, height: float) -> void:
+	for reach in 14:
+		for dx in range(-reach, reach + 1):
+			for dy in range(-reach, reach + 1):
+				var at := near + Vector2i(dx, dy)
+				if _inside(at.x, at.y) and _can_shape(at, radius + 1):
+					_hill(at, radius, top, height)
+					_keep_level(at.x - radius, at.y - radius, radius * 2, radius * 2)  # nothing else piles on it
+					return
+	push_error("no room for the crag near %s" % near)
+
+func _quarry() -> void:
+	for x in range(QUARRY.position.x, QUARRY_RAMP.end.x + 1):
+		for y in range(QUARRY.position.y, QUARRY.end.y + 1):
+			if _level.has(Vector2i(x, y)):
+				push_error("the quarry runs into level ground at %d, %d" % [x, y])
+				return
+	var pit := _shape(QUARRY.position.x, QUARRY.position.y)
+	pit.mode = "flatten"
+	pit.size = QUARRY.size
+	pit.height = -QUARRY_DEPTH
+	var ramp := _shape(QUARRY_RAMP.position.x, QUARRY_RAMP.position.y)
+	ramp.mode = "ramp"
+	ramp.size = QUARRY_RAMP.size
+	ramp.height = -QUARRY_DEPTH
+	ramp.end_height = 0.0
+	_keep_level(QUARRY.position.x - 12, QUARRY.position.y - 12, QUARRY.size.x + QUARRY_RAMP.size.x + 24,
+		QUARRY.size.y + 24)  # nothing rolls into it
 
 # ---- writing ----
 

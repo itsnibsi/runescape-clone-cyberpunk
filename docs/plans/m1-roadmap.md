@@ -44,7 +44,8 @@ Park ideas in `docs/backlog.md`.
 
 ## Next
 Step 13, combat (`2026-12-08-combat.md`): part 1 (`2026-12-09-combat-fight.md`) is built and waiting for play. Part 2, death
-and the recovery cache, comes after terrain height (`2026-12-10-terrain-height.md`, waiting for approval).
+and the recovery cache, comes after terrain height (`2026-12-10-terrain-height.md`: parts 1 and 2 built, waiting to be
+walked).
 
 Approved, waiting for its moment: shared panel parts (tab row, button without keyboard focus, the frame of a
 middle-of-screen panel, an item's name and examine text for menus). Do it first when a fourth middle-of-screen panel

@@ -88,7 +88,7 @@ static func export_all(check: bool) -> PackedStringArray:
 ## Merge area roots into `{"files": {file name: text}, "errors": PackedStringArray}`.
 static func export_areas(roots: Array) -> Dictionary:
 	var found := {"errors": PackedStringArray(), "ground": {}, "objects": [], "npcs": [], "items": [], "spawn": null,
-		"plane": 0, "hills": {}}
+		"plane": 0, "hills": {}, "shapes": []}
 	for root: Node in roots:
 		if root.get_script() != MapArea:
 			found.errors.append("%s: the root node must be a map area" % root.name)
@@ -109,6 +109,7 @@ static func export_areas(roots: Array) -> Dictionary:
 		found.ground = others
 	if found.ground.is_empty():
 		found.errors.append("there is no ground")
+	_shape(found)
 	return {"files": _write(found) if found.errors.is_empty() else {}, "errors": found.errors}
 
 static func _visit(node: Node, parent: Transform3D, found: Dictionary) -> void:
@@ -183,26 +184,60 @@ static func _add_paint(node: Node, at: Transform3D, found: Dictionary) -> void:
 				return
 			found.ground[Vector3i(west + column, north - row, found.plane)] = line[column]
 
-## Corners to metres, summed over every hill.
-static func _add_hill(node: Node, at: Transform3D, found: Dictionary) -> void:
+static func _add_hill(node: Node3D, at: Transform3D, found: Dictionary) -> void:
+	var problem := ""
 	if not (_whole(at.origin.x) and _whole(at.origin.z) and absf(at.origin.y) < EPSILON):
-		found.errors.append("%s: off the tile grid at %s" % [node.name, at.origin])
+		problem = "off the tile grid at %s" % at.origin
+	elif not at.basis.is_equal_approx(Basis.IDENTITY):
+		problem = "ground shapes cannot be rotated or scaled"
+	elif found.plane != 0:
+		problem = "only the ground level has hills"
+	elif node.size == Vector2i.ZERO and node.mode == "ramp":
+		problem = "a ramp needs a size"
+	elif node.size == Vector2i.ZERO and (node.radius <= node.top or node.top < 0.0):
+		problem = "the radius must be wider than the top"
+	elif node.size != Vector2i.ZERO and (node.size.x < 1 or node.size.y < 1 or node.skirt < 0.0):
+		problem = "a rectangle needs a size of at least one tile each way and no negative skirt"
+	if not problem.is_empty():
+		found.errors.append("%s: %s" % [node.name, problem])
 		return
-	if found.plane != 0:
-		found.errors.append("%s: only the ground level has hills" % node.name)
-		return
-	if node.radius <= node.top or node.top < 0.0:
-		found.errors.append("%s: the radius must be wider than the top" % node.name)
-		return
-	var middle := Vector2i(roundi(at.origin.x), roundi(-at.origin.z))
-	var reach := ceili(node.radius)
-	for x in range(middle.x - reach, middle.x + reach + 1):
-		for y in range(middle.y - reach, middle.y + reach + 1):
-			var out := Vector2(x - middle.x, y - middle.y).length()
-			var part := clampf((node.radius - out) / (node.radius - node.top), 0.0, 1.0)
-			if part > 0.0:
-				var corner := Vector2i(x, y)
-				found.hills[corner] = found.hills.get(corner, 0.0) + node.height * part
+	found.shapes.append({"node": node, "at": Vector2i(roundi(at.origin.x), roundi(-at.origin.z))})
+
+## Work out the corner heights in metres: every hill summed, then flattening and ramps over them in scene order.
+static func _shape(found: Dictionary) -> void:
+	for raising: bool in [true, false]:
+		for shape: Dictionary in found.shapes:
+			if (shape.node.mode == "raise") == raising:
+				_apply(shape.node, shape.at, found.hills)
+
+static func _apply(node: Node3D, at: Vector2i, hills: Dictionary) -> void:
+	var circle: bool = node.size == Vector2i.ZERO
+	var reach := ceili(node.radius if circle else node.skirt)
+	var first := at - Vector2i(reach, reach)
+	var last: Vector2i = at + Vector2i(reach, reach) + node.size
+	for x in range(first.x, last.x + 1):
+		for y in range(first.y, last.y + 1):
+			# How much of the shape's effect this corner takes, from 0 to 1.
+			var part := 0.0
+			if circle:
+				var out := Vector2(x - at.x, y - at.y).length()
+				part = clampf((node.radius - out) / (node.radius - node.top), 0.0, 1.0)
+			else:
+				var out := Vector2(maxi(maxi(at.x - x, x - at.x - node.size.x), 0),
+					maxi(maxi(at.y - y, y - at.y - node.size.y), 0)).length()
+				if out == 0.0:
+					part = 1.0
+				elif out < node.skirt:
+					part = 1.0 - out / node.skirt
+			if part <= 0.0:
+				continue
+			var corner := Vector2i(x, y)
+			var before: float = hills.get(corner, 0.0)
+			var height: float = node.height
+			if node.mode == "ramp":
+				var run: float = (x - at.x) / float(node.size.x) if node.along == "east" else (y - at.y) / float(node.size.y)
+				height = lerpf(node.height, node.end_height, clampf(run, 0.0, 1.0))
+			hills[corner] = before + height * part if node.mode == "raise" else lerpf(before, height, part)
 
 static func _add_standing(node: Node, script: Variant, at: Transform3D, found: Dictionary) -> void:
 	if not at.basis.get_scale().is_equal_approx(Vector3.ONE):

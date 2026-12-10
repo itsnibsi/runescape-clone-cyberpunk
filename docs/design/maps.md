@@ -147,7 +147,7 @@ When walls stand on at least three sides of the player (within 12 tiles), the ro
 lowered to a kerb and raised again outside (`client/scripts/cutaway.gd`, presentation only).
 
 ## Not yet
-Height of the ground itself, roofs that hide when you go in, doors, instances, downloading maps from a server, draw batching, piece thumbnails.
+Cliff faces and banks (terrain part 3), decks over and under (part 4), roofs that hide when you go in, doors, instances, downloading maps from a server, draw batching, piece thumbnails.
 
 ## Intended
 From the project brief: what the game is meant to be. The rest of this file describes what exists.
@@ -172,5 +172,11 @@ from its neighbours). Each tile is two triangles split north-west to south-east.
 - A tile whose corners differ by more than 4 steps (1 m) is blocked: that is a cliff.
 - Water must be at height 0. Walls and objects larger than a tile need level ground; single-tile things stand at the
   height of the tile's middle.
-- Authoring: `map_hill.gd` nodes (position on a tile corner; `radius`, `top`, `height`, negative for a pit). Hills add up.
+- Authoring: `map_hill.gd` nodes on a tile corner. `mode` `raise` adds `height` metres (negative digs; hills add up),
+  `flatten` pulls the ground to `height`, `ramp` runs from `height` to `end_height` going `along` east or north.
+  A circle is `radius` and `top`; setting `size` makes a rectangle from the node east and north, fading over `skirt`
+  tiles (0 leaves a cliff). Flatten and ramp are applied after every hill, in scene order (area files sorted by path).
+- `make_world.gd` places the relief last: rolling ground by biome, a few crags and the quarry (x 236..264, y -57..-45),
+  keeping water and its banks, roads, the line, concrete, anything large or walled, people, Pleasant Acres, the camp and
+  the map's rim level.
 - Upper floors stand on top of the ground's height; below ground is flat.
