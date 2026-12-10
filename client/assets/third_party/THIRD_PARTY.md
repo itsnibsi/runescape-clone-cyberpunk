@@ -1,6 +1,7 @@
 # Third-party assets
 
-Everything under this folder. `content-check` fails on an unlisted file. All are CC0 1.0; credit is not required.
+Everything under this folder. `content-check` fails on an unlisted file. Models and textures are CC0 1.0 (no credit needed); fonts are SIL Open Font License 1.1, whose text
+ships beside each.
 
 | Path | Source | Author | License | Changes |
 |---|---|---|---|---|
@@ -17,3 +18,6 @@ Everything under this folder. `content-check` fails on an unlisted file. All are
 | `polyhaven/wooden_crate_02/` | https://polyhaven.com/a/wooden_crate_02 | James Ray Cock, Jurita Burger | CC0 | 1K glTF; textures shrunk to 256 px and flattened with `client/tools/stylize_textures.gd` |
 | `quaternius/modular_men/` | https://quaternius.com/packs/ultimatemodularcharacters.html | Quaternius | CC0 | `Individual Characters/glTF/Adventurer.gltf` renamed `adventurer.gltf`, and the licence file; repainted at run time by `client/scripts/character.gd` |
 | `quaternius/modular_women/` | https://quaternius.com/packs/ultimatemodularwomen.html | Quaternius | CC0 | `Individual Characters/glTF/Worker.gltf` renamed `worker.gltf`, and the licence file; repainted at run time by `client/scripts/character.gd` |
+| `fonts/barlow_condensed/` | https://github.com/google/fonts/tree/main/ofl/barlowcondensed | The Barlow Project Authors | OFL 1.1 | SemiBold only; unchanged |
+| `fonts/ibm_plex_mono/` | https://github.com/google/fonts/tree/main/ofl/ibmplexmono | IBM Corp. | OFL 1.1 | Regular only; unchanged |
+| `fonts/inter/` | https://github.com/google/fonts/tree/main/ofl/inter | The Inter Project Authors | OFL 1.1 | The variable font, renamed `Inter.ttf` |

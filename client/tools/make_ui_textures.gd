@@ -5,7 +5,7 @@ extends SceneTree
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const SIDE := 160
-const OUTLINE := Color(0.035, 0.040, 0.045)
+const OUTLINE := UiTheme.OUTLINE
 
 func _initialize() -> void:
 	var steel: Color = UiTheme.STEEL
@@ -48,7 +48,7 @@ func _paint(face: Color, bezel: int, screws: bool) -> Image:
 				elif depth == bezel - 1:
 					color = color.darkened(0.42) if lit else color.lightened(0.14)
 				if depth <= 2 and noise.get_noise_2d(x * 3.1 + 70.0, y * 3.1) > 0.50:
-					color = Color(0.52, 0.55, 0.57)  # nicked down to bright metal
+					color = UiTheme.HIGHLIGHT.lightened(0.25)  # nicked down to bright metal
 			elif depth == bezel:
 				color = OUTLINE
 			else:
@@ -81,7 +81,7 @@ func _screw(image: Image, centre: Vector2i) -> void:
 			var reach := Vector2(dx, dy).length()
 			if reach > 2.3:
 				continue
-			var color := Color(0.50, 0.53, 0.55) if dx + dy < 0 else Color(0.30, 0.32, 0.34)
+			var color := UiTheme.HIGHLIGHT.lightened(0.2) if dx + dy < 0 else UiTheme.STEEL
 			if reach > 1.7 or dx == dy:  # the rim and the slot
-				color = Color(0.07, 0.08, 0.09)
+				color = UiTheme.OUTLINE
 			image.set_pixelv(centre + Vector2i(dx, dy), color)

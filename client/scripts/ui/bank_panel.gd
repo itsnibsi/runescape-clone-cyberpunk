@@ -77,6 +77,9 @@ func _init(library: RefCounted) -> void:
 	right.add_child(gear)
 	deposit_all.custom_minimum_size.y = 34.0
 	picks.custom_minimum_size.y = 34.0
+	# Both footers sit at the bottom, whatever the rows above them come to in this font.
+	for footer: Control in [picks, deposit_all]:
+		footer.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	right.add_child(deposit_all)
 	show_tab(tab)
 

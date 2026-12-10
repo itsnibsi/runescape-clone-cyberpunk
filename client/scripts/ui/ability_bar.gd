@@ -11,7 +11,7 @@ const KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KE
 const KEY_NAMES := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="]
 const MAX_CELL := 44.0
 const METER := 6.0
-const METER_COLOR := Color(0.78, 0.55, 0.20)
+const METER_COLOR := UiTheme.ADRENALINE
 ## How long a slot stays lit after a press.
 const FLASH := 0.15
 

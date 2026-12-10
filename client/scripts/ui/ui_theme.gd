@@ -1,21 +1,28 @@
 ## The interface's look in one place: its colours and the theme built from the textures in `res://ui/`
 ## (painted by `tools/make_ui_textures.gd`). Top-level controls set `theme = UiTheme.theme()` on themselves.
 
-const STEEL := Color(0.235, 0.250, 0.265)
-const FACE := Color(0.095, 0.102, 0.110, 0.94)
-const TEXT := Color(0.90, 0.91, 0.90)
-const DIM := Color(0.60, 0.64, 0.66)
+# The tokens of the style tile in `docs/concept/ui-look-and-feel.pdf`.
+const STEEL := Color("4a443c")
+const HIGHLIGHT := Color("6a6258")
+const FACE := Color("1d1a17", 0.94)
+const TEXT := Color("ede5d6")
+const DIM := Color("b3a998")
 ## Only for what is selected, hovered or being edited.
-const AMBER := Color(0.93, 0.74, 0.40)
-const OUTLINE := Color(0.035, 0.040, 0.045)
+const AMBER := Color("ffbe6a")
+const OUTLINE := Color("120f0d")
+## The vital figures.
+const LIFE := Color("c83a2a")
+const ADRENALINE := Color("ffb040")
+const RUN := Color("e8d060")
 ## Names in the chat, and lines the game says itself.
-const CHAT_PLAYER := Color(0.62, 0.78, 0.93)
-const CHAT_NPC := Color(1.0, 0.78, 0.30)
-const CHAT_GAME := Color(0.72, 0.76, 0.70)
+const CHAT_PLAYER := Color("9cc4e4")
+const CHAT_NPC := Color("ffe060")
+## Amber phosphor, as on a terminal.
+const CHAT_GAME := Color("ffbe6a")
 ## Names of things, in the right-click menu, the tooltip and over the ground.
-const NAME_NPC := Color(1.0, 0.82, 0.30)
-const NAME_OBJECT := Color(0.55, 0.87, 0.84)
-const NAME_ITEM := Color(1.0, 0.60, 0.36)
+const NAME_NPC := Color("ffe060")
+const NAME_OBJECT := Color("6ad8e0")
+const NAME_ITEM := Color("ffa04a")
 ## Width of a window's frame.
 const BEZEL := 6
 ## From a window's edge to its content area (`ui_window.gd`).
@@ -27,11 +34,16 @@ const PAD := 14
 const GAP := 8
 const TIGHT := 4
 ## The type scale: panel titles, everything else, and secondary notes.
-const FONT_TITLE := 16
+const FONT_TITLE := 18
 const FONT := 14
 const FONT_SMALL := 12
 ## Chat is a size down, to fit more lines.
 const CHAT_FONT_SIZE := 13
+
+## Inter for menus and body text, Barlow Condensed for titles, IBM Plex Mono for what a screen says (chat).
+const FONT_BODY := preload("res://assets/third_party/fonts/inter/Inter.ttf")
+const FONT_HEADER := preload("res://assets/third_party/fonts/barlow_condensed/BarlowCondensed-SemiBold.ttf")
+const FONT_SCREEN := preload("res://assets/third_party/fonts/ibm_plex_mono/IBMPlexMono-Regular.ttf")
 
 static var _theme: Theme
 
@@ -61,9 +73,11 @@ static func box(name: String, texture_margin: float, content_margin: float) -> S
 
 static func _build() -> Theme:
 	var made := Theme.new()
+	made.default_font = FONT_BODY
 	made.default_font_size = FONT
 	made.set_color("font_color", "Label", TEXT)
 	made.set_type_variation("Title", "Label")
+	made.set_font("font", "Title", FONT_HEADER)
 	made.set_font_size("font_size", "Title", FONT_TITLE)
 	made.set_type_variation("Note", "Label")
 	made.set_font_size("font_size", "Note", FONT_SMALL)
@@ -146,6 +160,7 @@ static func _build() -> Theme:
 
 	made.set_type_variation("ChatLine", "RichTextLabel")
 	made.set_color("default_color", "ChatLine", TEXT)
+	made.set_font("normal_font", "ChatLine", FONT_SCREEN)
 	made.set_font_size("normal_font_size", "ChatLine", CHAT_FONT_SIZE)
 
 	made.set_type_variation("ChatInput", "LineEdit")

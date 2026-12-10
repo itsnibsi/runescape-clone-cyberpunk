@@ -9,7 +9,9 @@ Code: `client/scripts/ui/` (`layout.gd` data, `window_manager.gd`, `ui_window.gd
 ## Look
 Quiet, worn steel, after the plain panels of RuneScape 3 with our own art: thin raised frames with a few nicks,
 scratches and tiny corner screws, a dark slightly see-through face, raised tabs, and muted amber only for what is
-selected, hovered or being edited. No stickers, tape or scanlines. Godot's built-in font.
+selected, hovered or being edited. No stickers, tape or scanlines. Colours and fonts follow the style tile in
+`docs/concept/ui-look-and-feel.pdf`: warm dark bezels and off-white text; Inter for menus and body, Barlow Condensed
+for panel titles, IBM Plex Mono for chat and messages (`client/assets/third_party/fonts/`, OFL).
 
 - Colours and the theme: `ui/ui_theme.gd`. Top-level controls set `theme = UiTheme.theme()`; panels pick a variation
   (`MenuPanel`, `ScreenPanel`, or the plain `PanelContainer`).
@@ -40,7 +42,7 @@ Every panel uses the scale in `ui/ui_theme.gd`; add to it there rather than writ
 
 - `PAD` (14 px) from a panel's edge to its content. Windows get it from their frame plus the `Padded` variation.
 - `GAP` (8 px) between a panel's parts; `TIGHT` (4 px) between things that belong together.
-- Text is `FONT` (14); panel titles use the `Title` variation (16), secondary notes `Note` (12, dim). Chat is 13.
+- Text is `FONT` (14); panel titles use the `Title` variation (18), secondary notes `Note` (12, dim). Chat is 13.
 - A panel's top row is `UiTheme.header(title, close_button)`; entries of a list that need telling apart are `Card`s.
 - Small popups (right-click menu, tooltips) are tighter, and slot grids keep their own cell spacing.
 - The right-click menu closes for a click elsewhere, scrolling, a camera drag, the pointer wandering off, and keys the game uses
@@ -159,7 +161,7 @@ From the project brief: what the game is meant to be. The rest of this file desc
 - Dark steel-grey frames, thin and slightly 3D, with only minor wear: nicks, fine scratches, tiny screws. Takes after
   RS3's plain panels, with our own art. **No stickers, tape or scanlines.**
 - Dark, slightly see-through faces; muted amber only for what is selected, hovered or being edited.
-- Typography must be legible first: Godot's built-in font; a stylized header font only if one is ever needed.
+- Typography must be legible first: Inter; the condensed and monospaced faces only for titles and screen text.
 - One theme (`client/scripts/ui/ui_theme.gd`) plus 9-slice textures, so every panel shares one look.
 
 #### Implementation
