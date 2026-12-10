@@ -54,6 +54,10 @@ static func ground(at: Vector2) -> float:
 static func ground_under(tile: Vector2) -> float:
 	return 0.0 if below else ground(tile + Vector2(0.5, 0.5))
 
+## The height of what is stood on at world `(x, z)`, on the player's level.
+static func surface(x: float, z: float) -> float:
+	return floor_y + (0.0 if below else ground(Vector2(x, -z)))
+
 ## Height at which level `plane` is drawn. Below ground only the player's own level is drawn, at the ground's height.
 static func plane_y(plane: int) -> float:
 	return maxf(plane, 0) * STOREY

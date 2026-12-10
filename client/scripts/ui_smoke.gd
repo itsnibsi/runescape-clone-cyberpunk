@@ -217,12 +217,38 @@ func _ground() -> Variant:
 	var found := [space.corner(1, 1), space.ground(Vector2(1, 1)), space.ground(Vector2(0.5, 1)),
 		space.ground(Vector2(0.75, 0.75)), space.ground(Vector2(0.25, 0.25)), space.ground(Vector2(63, 0)),
 		space.ground(Vector2(64, 0))]
+	var adrift := _marker_on(space)
 	space.set_hills([])
+	if adrift.is_empty():
+		space.floor_y = 3.0  # an upper floor
+		adrift = _marker_on(space)
+		space.floor_y = 0.0
+	if not adrift.is_empty():
+		return adrift
 	if found != [2.0, 2.0, 1.0, 1.0, 0.0, 1.0, 0.0]:
 		return "the ground reads %s" % [found]
 	if space.hilly or space.ground(Vector2(1, 1)) != 0.0:
 		return "flat ground is not flat again"
 	return ""
+
+## Every corner of the click mark and the middle of every arm lie just over the ground, up a slope or upstairs.
+func _marker_on(space: GDScript) -> String:
+	var marker: Node3D = load("res://scripts/ground_marker.gd").new()
+	marker.show_brackets(Vector3(0.6, 0.0, -0.6), 0.5, 0.5)
+	var found := ""
+	var parts := []
+	for corner: Node3D in marker.get_children():
+		parts.append(marker.position + corner.position)
+		for bar: Node3D in corner.get_children():
+			parts.append(marker.position + corner.position + bar.position)
+	for at: Vector3 in parts:
+		var over: float = at.y - space.floor_y - space.ground(Vector2(at.x, -at.z))
+		if over < 0.0 or over > 0.1:
+			found = "the click mark is %.2f over the ground at %s" % [over, at]
+	if parts.size() != 12:
+		found = "the click mark has %d parts" % parts.size()
+	marker.free()
+	return found
 
 ## The quest journal reads each quest's state from the vars and what is carried.
 func _journal() -> Variant:
