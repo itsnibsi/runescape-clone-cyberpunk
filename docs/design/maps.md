@@ -164,3 +164,13 @@ From the project brief: what the game is meant to be. The rest of this file desc
 - **Areas are built by hand** in the Godot editor. A **map export tool** (an editor plugin plus a CLI) turns
   Godot scenes into server data: walkability and collision flags, object placements with IDs and rotations,
   NPC spawns, and region/zone metadata. The server never parses `.tscn` files directly.
+
+## Heights
+Ground-level squares may carry `[heights] rows`, 64 rows of 64 whole numbers, north to south like the ground: the
+height of each tile's south-west corner in quarter metres (missing means flat; a square's north and east edges come
+from its neighbours). Each tile is two triangles split north-west to south-east.
+- A tile whose corners differ by more than 4 steps (1 m) is blocked: that is a cliff.
+- Water must be at height 0. Walls and objects larger than a tile need level ground; single-tile things stand at the
+  height of the tile's middle.
+- Authoring: `map_hill.gd` nodes (position on a tile corner; `radius`, `top`, `height`, negative for a pit). Hills add up.
+- Upper floors stand on top of the ground's height; below ground is flat.

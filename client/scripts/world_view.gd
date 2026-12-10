@@ -95,6 +95,8 @@ var _levels := {}  # skill name -> level
 var _worn_ids: Array = []
 var help: Control
 var quest_book: Control
+const RAY_STEP := 0.25
+const RAY_REACH := 150.0
 var _health := Vector2i.ZERO  # own current and maximum
 var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
@@ -276,10 +278,31 @@ func toggle_run() -> void:
 	if _can_send():
 		conn.set_run(run_enabled)
 
+## Where a ray from the camera meets the ground the player stands on, or null.
+func _ground_hit(from: Vector3, along: Vector3) -> Variant:
+	if not TileSpace.hilly or TileSpace.below:
+		return Plane(Vector3.UP, TileSpace.floor_y).intersects_ray(from, along)
+	var above := func(at: Vector3) -> float: return at.y - TileSpace.floor_y - TileSpace.ground(Vector2(at.x, -at.z))
+	var near := 0.0
+	var far := 0.0
+	# Walk along the ray until it is under the ground, then close in on where it went through.
+	while above.call(from + along * far) > 0.0:
+		near = far
+		far += RAY_STEP
+		if far > RAY_REACH:
+			return null
+	for i in 8:
+		var middle := (near + far) / 2.0
+		if above.call(from + along * middle) > 0.0:
+			near = middle
+		else:
+			far = middle
+	return from + along * far
+
 ## The tile under a screen position, or null if the ray misses the ground (sky, or too far away).
 func tile_at_screen(pos: Vector2) -> Variant:
 	var cam: Camera3D = rig.camera
-	var hit: Variant = Plane(Vector3.UP, TileSpace.floor_y).intersects_ray(cam.project_ray_origin(pos), cam.project_ray_normal(pos))
+	var hit: Variant = _ground_hit(cam.project_ray_origin(pos), cam.project_ray_normal(pos))
 	if hit == null or (hit as Vector3).distance_to(cam.global_position) > MAX_CLICK_DISTANCE:
 		return null
 	return TileSpace.to_tile(hit)
@@ -534,7 +557,7 @@ func _process(delta: float) -> void:
 			if _stages_left == 0:
 				_stage("first frame drawn")
 		# Under the lowest floor drawn: from upstairs the ground below stays in view.
-		_backdrop.position = Vector3(views[own].position.x, minf(TileSpace.floor_y, 0.0) - 0.05, views[own].position.z)
+		_backdrop.position = Vector3(views[own].position.x, minf(TileSpace.floor_y, 0.0) + TileSpace.lowest - 0.05, views[own].position.z)
 		_horizon.follow(views[own].position, delta)
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
@@ -975,6 +998,7 @@ func _build_environment() -> void:
 func _set_plane(to: int) -> void:
 	plane = to
 	TileSpace.floor_y = TileSpace.plane_y(to)
+	TileSpace.below = to < 0
 	var below := to < 0
 	_horizon.visible = not below
 	_backdrop.visible = not below
@@ -1013,6 +1037,7 @@ func _build_map() -> void:
 	if library.load(path) and library.load_squares(path):
 		map.library = library
 		_library = library
+		TileSpace.set_hills(library.hills())
 	else:
 		push_error("maps: %s" % library.last_error())
 

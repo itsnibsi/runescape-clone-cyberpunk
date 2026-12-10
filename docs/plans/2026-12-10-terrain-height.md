@@ -1,6 +1,6 @@
 # Terrain height: hills, pits and bridges
 
-Status: **draft, needs your approval.** No code until then.
+Status: **approved 2026-12-10 (moderate relief; dramatic may come later).** Part 1 built, waiting to be walked.
 
 ## What you get
 Ground that rises and falls: embankments, slag heaps you can walk up, a sunken canal with banks, quarry pits, ridges,
@@ -9,8 +9,7 @@ walk both over and under.
 
 ## How it works (as RuneScape does it)
 - Every tile corner has a height, in steps of 0.25 m, written in the map file. Missing means flat, so old maps stay valid.
-- **The server stays two-dimensional.** A tile edge with too big a drop becomes a blocked edge, derived in `shared::map`
-  like walls are. No protocol or save change.
+- **The server stays two-dimensional.** A tile too steep to stand on is blocked, derived in `shared::map`. No protocol or save change.
 - The client draws the ground to the heights and stands everything on it: people, objects, items, labels, markers.
 - Clicking tests the ray against the ground itself instead of a flat plane.
 - Buildings need level ground under them; `content-check` refuses a footprint that is not.

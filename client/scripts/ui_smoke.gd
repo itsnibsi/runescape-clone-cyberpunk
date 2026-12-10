@@ -31,6 +31,8 @@ func run(_args: PackedStringArray) -> void:
 	var unwritten: Variant = await _journal()
 	if unwritten == "":
 		unwritten = await _character()
+	if unwritten == "":
+		unwritten = _ground()
 	if not (unwritten is String and unwritten.is_empty()):
 		return _fail(str(unwritten))
 	var walled: Variant = _cutaway()
@@ -202,6 +204,24 @@ func _character() -> Variant:
 	if panel.chosen_style() != 2 or picked != [3]:
 		return "being told Defence gave %d and said %s" % [panel.chosen_style(), picked]
 	panel.queue_free()
+	return ""
+
+## The ground's height between its corners, and that it is the same either side of a map square's edge.
+func _ground() -> Variant:
+	var space: GDScript = load("res://scripts/tile_space.gd")
+	var corners := PackedFloat32Array()
+	corners.resize(64 * 64)
+	corners[1 * 64 + 1] = 2.0  # the corner shared by tiles (0, 0), (1, 0), (0, 1) and (1, 1)
+	corners[63] = 1.0
+	space.set_hills([{"square": Vector2i.ZERO, "heights": corners}])
+	var found := [space.corner(1, 1), space.ground(Vector2(1, 1)), space.ground(Vector2(0.5, 1)),
+		space.ground(Vector2(0.75, 0.75)), space.ground(Vector2(0.25, 0.25)), space.ground(Vector2(63, 0)),
+		space.ground(Vector2(64, 0))]
+	space.set_hills([])
+	if found != [2.0, 2.0, 1.0, 1.0, 0.0, 1.0, 0.0]:
+		return "the ground reads %s" % [found]
+	if space.hilly or space.ground(Vector2(1, 1)) != 0.0:
+		return "flat ground is not flat again"
 	return ""
 
 ## The quest journal reads each quest's state from the vars and what is carried.

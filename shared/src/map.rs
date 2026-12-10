@@ -3,7 +3,7 @@
 
 use crate::collision::{CollisionFlags, CollisionMap};
 use crate::constants::MAP_SQUARE_TILES;
-use crate::content::{ContentError, Defs, ObjectShape};
+use crate::content::{ContentError, Defs, ObjectDef, ObjectShape};
 use crate::coords::TileCoord;
 use crate::pathfinding::find_path;
 use crate::reach::{Footprint, in_reach};
@@ -18,6 +18,10 @@ const FORMAT_VERSION: u32 = 2;
 const SQUARE_LIMIT: i32 = 1 << 14;
 const SIZE: i32 = MAP_SQUARE_TILES as i32;
 const MAX_WANDER: u8 = 16;
+/// How many metres one step of height is.
+pub const HEIGHT_STEP_METRES: f32 = 0.25;
+/// The most a tile's corners may differ, in steps, for it to be walked on: a metre across a metre.
+const MAX_SLOPE_STEPS: i32 = 4;
 
 /// Every map, merged into what the server needs.
 pub struct WorldMap {
@@ -41,6 +45,9 @@ pub struct MapSquare {
     pub spawn: Option<(i32, i32)>,
     /// 64 rows of 64 surface letters, northernmost first; `.` is no ground.
     pub rows: Vec<String>,
+    /// The height in steps of the south-west corner of every tile, 64 rows of 64 like `rows`; empty where the square
+    /// is flat. Only the ground level has them.
+    pub heights: Vec<Vec<i16>>,
     /// Anchored in this square; coordinates are world tiles.
     pub objects: Vec<Placement>,
     pub npcs: Vec<NpcSpawn>,
@@ -96,6 +103,7 @@ struct MapFile {
     square: SquareId,
     spawn: Option<Tile>,
     ground: Ground,
+    heights: Option<Heights>,
     #[serde(default, rename = "object")]
     objects: Vec<Placement>,
     #[serde(default, rename = "npc")]
@@ -124,6 +132,12 @@ struct Tile {
 #[serde(deny_unknown_fields)]
 struct Ground {
     rows: Vec<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Heights {
+    rows: Vec<Vec<i16>>,
 }
 
 /// `(x, y, level)` to flags.
@@ -165,6 +179,8 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
             &mut errors,
         );
     }
+
+    apply_heights(&files, defs, &ground, &mut collision, &mut errors);
 
     let blocked = |collision: &CollisionMap, x, y, level| {
         collision
@@ -392,6 +408,19 @@ fn parse(file_name: &str, text: &str) -> Result<MapSquare, String> {
     {
         return Err(format!("unknown surface {other:?}"));
     }
+    let heights = file
+        .heights
+        .as_ref()
+        .map(|h| h.rows.clone())
+        .unwrap_or_default();
+    if !heights.is_empty() {
+        if level != 0 {
+            return Err("only the ground level has heights".into());
+        }
+        if heights.len() != SIZE as usize || heights.iter().any(|r| r.len() != SIZE as usize) {
+            return Err("heights must be 64 rows of 64".into());
+        }
+    }
     let spawn = file.spawn.map(|t| (t.x, t.y));
     let outside = |x: i32, y: i32| (x.div_euclid(SIZE), y.div_euclid(SIZE)) != (sx, sy);
     let stray = spawn
@@ -412,6 +441,7 @@ fn parse(file_name: &str, text: &str) -> Result<MapSquare, String> {
         level,
         spawn,
         rows: file.ground.rows,
+        heights,
         objects: file.objects,
         npcs: file.npcs,
         items: file.items,
@@ -425,6 +455,93 @@ pub fn file_name_of(sx: i32, sy: i32, level: i16) -> String {
     } else {
         format!("{sx}_{sy}.L{level}.toml")
     }
+}
+
+/// Block the tiles too steep to stand on, and refuse water or buildings on a slope.
+fn apply_heights(
+    files: &[Loaded],
+    defs: &Defs,
+    ground: &GroundTiles,
+    collision: &mut CollisionMap,
+    errors: &mut Vec<ContentError>,
+) {
+    // Corner (x, y) is the south-west one of tile (x, y); those not given are 0.
+    let mut corners: BTreeMap<(i32, i32), i16> = BTreeMap::new();
+    for file in files {
+        let map = &file.square;
+        let (west, south) = (map.square.0 * SIZE, map.square.1 * SIZE);
+        for (dy, row) in map.heights.iter().rev().enumerate() {
+            for (dx, &height) in row.iter().enumerate().filter(|(_, h)| **h != 0) {
+                corners.insert((west + dx as i32, south + dy as i32), height);
+            }
+        }
+    }
+    if corners.is_empty() {
+        return;
+    }
+    let tile = |x: i32, y: i32| {
+        [(0, 0), (1, 0), (0, 1), (1, 1)].map(|(dx, dy)| {
+            let corner = (x.saturating_add(dx), y.saturating_add(dy));
+            i32::from(corners.get(&corner).copied().unwrap_or(0))
+        })
+    };
+    let mut wet_slopes = 0;
+    for (&(x, y, level), &flags) in ground {
+        if level != 0 {
+            continue;
+        }
+        let heights = tile(x, y);
+        let low = heights.into_iter().min().unwrap_or(0);
+        let high = heights.into_iter().max().unwrap_or(0);
+        if flags.contains(CollisionFlags::WATER) {
+            if (low, high) != (0, 0) && wet_slopes == 0 {
+                let message = format!("water at {x}, {y} must lie flat at height 0");
+                errors.push(error("maps", None, message));
+                wet_slopes += 1;
+            }
+        } else if high - low > MAX_SLOPE_STEPS {
+            collision.add(TileCoord::new(x, y, 0), CollisionFlags::BLOCKED);
+        }
+    }
+    for file in files.iter().filter(|f| f.square.level == 0) {
+        for object in &file.square.objects {
+            let Some(def) = defs.objects.get(&object.key) else {
+                continue;
+            };
+            let large = u32::from(def.width) * u32::from(def.length) > 1;
+            if def.shape != ObjectShape::Wall && !large {
+                continue;
+            }
+            let heights: Vec<i32> = footprint_of(object, def, 0)
+                .into_iter()
+                .flat_map(|(x, y, _)| tile(x, y))
+                .collect();
+            if heights.iter().any(|h| *h != heights[0]) {
+                let message = format!("at {}, {}: stands on uneven ground", object.x, object.y);
+                errors.push(error(&file.label, Some(&object.key), message));
+            }
+        }
+    }
+}
+
+/// The tiles an object covers: offsets east and north of its anchor, turned counter-clockwise about it.
+fn footprint_of(object: &Placement, def: &ObjectDef, level: i16) -> Vec<(i32, i32, i16)> {
+    (0..i32::from(def.width))
+        .flat_map(|dx| (0..i32::from(def.length)).map(move |dy| (dx, dy)))
+        .map(|(dx, dy)| match object.rot {
+            0 => (dx, dy),
+            1 => (-dy, dx),
+            2 => (-dx, -dy),
+            _ => (dy, -dx),
+        })
+        .map(|(dx, dy)| {
+            (
+                object.x.saturating_add(dx),
+                object.y.saturating_add(dy),
+                level,
+            )
+        })
+        .collect()
 }
 
 fn add_ground(map: &MapSquare, ground: &mut GroundTiles) {
@@ -491,23 +608,7 @@ fn add_objects(
             fail("placed twice".into());
             continue;
         }
-        // Offsets east and north of the anchor, turned counter-clockwise about it.
-        let tiles: Vec<(i32, i32, i16)> = (0..i32::from(def.width))
-            .flat_map(|dx| (0..i32::from(def.length)).map(move |dy| (dx, dy)))
-            .map(|(dx, dy)| match object.rot {
-                0 => (dx, dy),
-                1 => (-dy, dx),
-                2 => (-dx, -dy),
-                _ => (dy, -dx),
-            })
-            .map(|(dx, dy)| {
-                (
-                    object.x.saturating_add(dx),
-                    object.y.saturating_add(dy),
-                    map.level,
-                )
-            })
-            .collect();
+        let tiles = footprint_of(object, def, map.level);
         if !def.opening && tiles.iter().any(|t| !ground.contains_key(t)) {
             fail("is off the ground".into());
             continue;
@@ -1117,5 +1218,101 @@ examine = \"E\"
             let got = load_defs(dir.path()).err().unwrap();
             assert!(got[0].to_string().contains(want), "{want}: {got:?}");
         }
+    }
+
+    /// A `[heights]` table raising these corners (local to the square) of an otherwise flat square.
+    fn heights(corners: &[(usize, usize, i16)]) -> String {
+        let mut rows = vec![vec![0i16; 64]; 64];
+        for &(x, y, h) in corners {
+            rows[63 - y][x] = h;
+        }
+        format!(
+            "
+[heights]
+rows = {rows:?}
+"
+        )
+    }
+
+    fn walkable(map: &WorldMap, x: i32, y: i32) -> bool {
+        !map.collision
+            .get(TileCoord::new(x, y, 0))
+            .contains(F::BLOCKED)
+    }
+
+    #[test]
+    fn a_tile_too_steep_to_stand_on_is_blocked() {
+        // A rise of a metre across a tile can be walked; more cannot.
+        let map = ok(&heights(&[(12, 22, 4), (15, 25, 5)]));
+        for (x, y) in [(11, 21), (12, 21), (11, 22), (12, 22)] {
+            assert!(walkable(&map, x, y), "{x}, {y}");
+        }
+        for (x, y) in [(14, 24), (15, 24), (14, 25), (15, 25)] {
+            assert!(!walkable(&map, x, y), "{x}, {y}");
+        }
+        assert!(walkable(&map, 13, 23));
+    }
+
+    #[test]
+    fn a_square_gets_its_far_corners_from_its_neighbour() {
+        let west = square(0, 0, &[(60, 20, 4, 4)], "spawn = { x = 60, y = 20 }");
+        let east = square(1, 0, &[(64, 20, 4, 4)], "") + &heights(&[(0, 22, 8)]);
+        let map = load(&[("0_0.toml", &west), ("1_0.toml", &east)])
+            .ok()
+            .unwrap();
+        assert!(!walkable(&map, 63, 22));
+        assert!(walkable(&map, 62, 22));
+    }
+
+    #[test]
+    fn water_lies_flat_at_ground_level() {
+        let wet = yard("").replacen("dddddddd", "wddddddd", 1);
+        // The first of them is the north-west tile of the patch, at 10, 27.
+        let text = wet + &heights(&[(10, 27, 1)]);
+        assert!(errors(&text).contains("water"), "{}", errors(&text));
+    }
+
+    #[test]
+    fn buildings_need_level_ground_and_small_things_do_not() {
+        let slope = heights(&[(13, 23, 2)]);
+        let litter = "
+[[object]]
+key = \"object.litter\"
+x = 12
+y = 22
+rot = 0
+";
+        ok(&format!("{litter}{slope}"));
+        for key in ["object.heap", "object.fence"] {
+            let text = yard(&format!(
+                "
+[[object]]
+key = \"{key}\"
+x = 12
+y = 22
+rot = 0
+{slope}"
+            ));
+            assert!(errors(&text).contains("uneven"), "{}", errors(&text));
+        }
+    }
+
+    #[test]
+    fn heights_are_64_rows_of_64_on_the_ground_level_only() {
+        let short = yard(
+            "
+[heights]
+rows = [[0, 1]]
+",
+        );
+        assert!(errors(&short).contains("64"), "{}", errors(&short));
+        let upstairs = yard("").replace("x = 0, y = 0 }", "x = 0, y = 0, level = 1 }")
+            + &heights(&[(12, 22, 1)]);
+        let upstairs = upstairs.replace("spawn = { x = 11, y = 21 }", "");
+        let message = match load(&[("0_0.toml", &yard("")), ("0_0.L1.toml", &upstairs)]) {
+            Ok(_) => panic!("loaded"),
+            Err(e) => format!("{e:?}"),
+        };
+        assert!(message.contains("ground level"), "{message}");
     }
 }

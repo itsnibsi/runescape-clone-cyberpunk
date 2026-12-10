@@ -32,8 +32,10 @@ pub const COMMANDS: [(&str, &str, &str); 7] = [
 ];
 
 /// Places `::tele` knows by name, for testing: `(name, x, y, level)`.
-pub const PLACES: [(&str, i32, i32, i16); 8] = [
+pub const PLACES: [(&str, i32, i32, i16); 10] = [
     ("junction", 32, 32, 0),
+    ("hill", 28, 73, 0),
+    ("pit", 6, 36, 0),
     ("salvage", 20, 17, 0),
     ("canal", 40, 13, 0),
     ("dog", 56, 53, 0),

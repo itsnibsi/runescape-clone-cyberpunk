@@ -11,6 +11,9 @@ const MapPlayerSpawn := preload("res://addons/map_export/nodes/map_player_spawn.
 const MapWaypoint := preload("res://addons/map_export/nodes/map_waypoint.gd")
 const MapItemSpawn := preload("res://addons/map_export/nodes/map_item_spawn.gd")
 const MapLevel := preload("res://addons/map_export/nodes/map_level.gd")
+const MapHill := preload("res://addons/map_export/nodes/map_hill.gd")
+## Metres in one step of height, as `shared::map` reads them.
+const HEIGHT_STEP := 0.25
 
 const AREAS_DIR := "res://areas"
 const Surfaces := preload("res://scripts/surfaces.gd")
@@ -85,7 +88,7 @@ static func export_all(check: bool) -> PackedStringArray:
 ## Merge area roots into `{"files": {file name: text}, "errors": PackedStringArray}`.
 static func export_areas(roots: Array) -> Dictionary:
 	var found := {"errors": PackedStringArray(), "ground": {}, "objects": [], "npcs": [], "items": [], "spawn": null,
-		"plane": 0}
+		"plane": 0, "hills": {}}
 	for root: Node in roots:
 		if root.get_script() != MapArea:
 			found.errors.append("%s: the root node must be a map area" % root.name)
@@ -120,6 +123,8 @@ static func _visit(node: Node, parent: Transform3D, found: Dictionary) -> void:
 		_add_ground(node, here, found)
 	elif script == MapPaint:
 		_add_paint(node, here, found)
+	elif script == MapHill:
+		_add_hill(node, here, found)
 	elif script == MapObject or script == MapNpcSpawn or script == MapPlayerSpawn or script == MapItemSpawn:
 		_add_standing(node, script, here, found)
 	elif script == MapWaypoint and (node.get_parent() == null or node.get_parent().get_script() != MapNpcSpawn):
@@ -177,6 +182,27 @@ static func _add_paint(node: Node, at: Transform3D, found: Dictionary) -> void:
 				found.errors.append("%s: unknown surface letter '%s'" % [node.name, line[column]])
 				return
 			found.ground[Vector3i(west + column, north - row, found.plane)] = line[column]
+
+## Corners to metres, summed over every hill.
+static func _add_hill(node: Node, at: Transform3D, found: Dictionary) -> void:
+	if not (_whole(at.origin.x) and _whole(at.origin.z) and absf(at.origin.y) < EPSILON):
+		found.errors.append("%s: off the tile grid at %s" % [node.name, at.origin])
+		return
+	if found.plane != 0:
+		found.errors.append("%s: only the ground level has hills" % node.name)
+		return
+	if node.radius <= node.top or node.top < 0.0:
+		found.errors.append("%s: the radius must be wider than the top" % node.name)
+		return
+	var middle := Vector2i(roundi(at.origin.x), roundi(-at.origin.z))
+	var reach := ceili(node.radius)
+	for x in range(middle.x - reach, middle.x + reach + 1):
+		for y in range(middle.y - reach, middle.y + reach + 1):
+			var out := Vector2(x - middle.x, y - middle.y).length()
+			var part := clampf((node.radius - out) / (node.radius - node.top), 0.0, 1.0)
+			if part > 0.0:
+				var corner := Vector2i(x, y)
+				found.hills[corner] = found.hills.get(corner, 0.0) + node.height * part
 
 static func _add_standing(node: Node, script: Variant, at: Transform3D, found: Dictionary) -> void:
 	if not at.basis.get_scale().is_equal_approx(Vector3.ONE):
@@ -241,6 +267,24 @@ static func file_name(square: Vector3i) -> String:
 		return "%d_%d.toml" % [square.x, square.y]
 	return "%d_%d.L%d.toml" % [square.x, square.y, square.z]
 
+## The `[heights]` table of the square whose south-west corner is `corner`, or nothing for a flat one.
+static func _heights(hills: Dictionary, corner: Vector3i) -> PackedStringArray:
+	var rows := PackedStringArray()
+	var any := false
+	for y in range(SQUARE - 1, -1, -1):
+		var row := PackedStringArray()
+		for x in SQUARE:
+			var steps := roundi(hills.get(Vector2i(corner.x + x, corner.y + y), 0.0) / HEIGHT_STEP)
+			any = any or steps != 0
+			row.append(str(steps))
+		rows.append("  [%s]," % ",".join(row))
+	if not any:
+		return PackedStringArray()
+	var table := PackedStringArray(["", "[heights]", "rows = ["])
+	table.append_array(rows)
+	table.append("]")
+	return table
+
 static func _write(found: Dictionary) -> Dictionary:
 	found.objects.sort_custom(_before)
 	found.npcs.sort_custom(_before)
@@ -272,6 +316,8 @@ static func _write(found: Dictionary) -> Dictionary:
 				row += found.ground.get(corner + Vector3i(x, y, 0), ".")
 			lines.append("  \"%s\"," % row)
 		lines.append("]")
+		if square.z == 0:
+			lines.append_array(_heights(found.hills, corner))
 		for table: Array in [["object", found.objects], ["npc", found.npcs], ["item", found.items]]:
 			for entry: Dictionary in table[1]:
 				if _key_of(entry.tile, entry.plane) != square:

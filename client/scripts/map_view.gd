@@ -290,7 +290,9 @@ func _new_root(input: Dictionary) -> Node3D:
 	return root
 
 func _add_land(root: Node3D, input: Dictionary) -> void:
-	var land := _tiles(input.square, input.data.rows, "dgcm", 0.0)
+	var square: Vector2i = input.square
+	var sloped: bool = input.plane >= 0 and _slopes(square)
+	var land: MeshInstance3D = _hills(square, input.data.rows, "dgcm") if sloped else _tiles(square, input.data.rows, "dgcm", 0.0)
 	if land != null:
 		land.material_override = _land_material(input.square, input.data.rows)
 		root.add_child(land)
@@ -308,10 +310,41 @@ func _add_object(root: Node3D, input: Dictionary, placed: Dictionary) -> void:
 			"options": def.options, "level": 0, "id": def.id, "x": placed.x, "y": placed.y, "plane": input.plane})
 	if def.get("wall", false):
 		holder.set_meta("edge", Cutaway.edge(placed.x, placed.y, placed.rot))
-	holder.position = TileSpace.to_flat(Vector2(placed.x, placed.y))
+	var lift := TileSpace.ground(Vector2(placed.x + 0.5, placed.y + 0.5)) if input.plane >= 0 else 0.0
+	holder.position = TileSpace.to_flat(Vector2(placed.x, placed.y), lift)
 	holder.rotation.y = placed.rot * PI / 2.0
 	holder.add_child(Models.from_scene(def.scene, def.get("model", "")))
 	root.add_child(holder)
+
+## Whether any corner of this square's tiles is off the level; the far edges belong to the neighbours.
+func _slopes(square: Vector2i) -> bool:
+	for dx in 2:
+		for dy in 2:
+			if TileSpace.heights.has(square + Vector2i(dx, dy)):
+				return true
+	return false
+
+## The same ground as `_tiles`, two triangles a tile with its corners at their heights, split as
+## `TileSpace.ground` reads them.
+func _hills(square: Vector2i, rows: PackedStringArray, letters: String) -> MeshInstance3D:
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	for row in rows.size():
+		var line := rows[row]
+		for column in line.length():
+			if not letters.contains(line[column]):
+				continue
+			var x := square.x * SQUARE + column
+			var y := square.y * SQUARE + SQUARE - 1 - row
+			for corner: Vector2i in [Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 0),
+					Vector2i(0, 0)]:
+				var at := Vector2i(x, y) + corner
+				vertices.append(Vector3(at.x, TileSpace.corner(at.x, at.y), -at.y))
+				# From the slope either side of the corner, so the light runs smoothly over the tiles.
+				var east := TileSpace.corner(at.x + 1, at.y) - TileSpace.corner(at.x - 1, at.y)
+				var north := TileSpace.corner(at.x, at.y + 1) - TileSpace.corner(at.x, at.y - 1)
+				normals.append(Vector3(-east, 2.0, north).normalized())
+	return _mesh_of(vertices, normals)
 
 ## One flat mesh over every tile whose letter is in `letters`, or null if there are none. A run of such tiles along a
 ## row is one quad: the textures are mapped from world position, so the shape of the mesh does not show.
@@ -350,6 +383,12 @@ func _mesh(square: Vector2i, runs: Array, height: float) -> MeshInstance3D:
 	var normals := PackedVector3Array()
 	normals.resize(vertices.size())
 	normals.fill(Vector3.UP)
+	return _mesh_of(vertices, normals)
+
+## A mesh of these triangles, or null for none.
+func _mesh_of(vertices: PackedVector3Array, normals: PackedVector3Array) -> MeshInstance3D:
+	if vertices.is_empty():
+		return null
 	var tangents := PackedFloat32Array()
 	tangents.resize(vertices.size() * 4)
 	for i in vertices.size():

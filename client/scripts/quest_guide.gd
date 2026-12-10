@@ -90,5 +90,5 @@ func show_objective(found: Dictionary, delta: float) -> void:
 	if not visible:
 		return
 	_time += delta
-	position = TileSpace.to_flat(Vector2(found.tile), TileSpace.plane_y(found.level) + HEIGHT + sin(_time * 3.0) * BOB)
+	position = TileSpace.to_flat(Vector2(found.tile), TileSpace.plane_y(found.level) + (0.0 if found.level < 0 else TileSpace.ground(Vector2(found.tile) + Vector2(0.5, 0.5))) + HEIGHT + sin(_time * 3.0) * BOB)
 	_label.text = found.text

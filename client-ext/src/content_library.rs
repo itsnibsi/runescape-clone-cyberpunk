@@ -6,6 +6,7 @@ use shared::combat::{Levels, combat_level, max_hit};
 use shared::content::Facing;
 use shared::content::{ContentError, Defs, IdLock, LOCK_FILE, ObjectShape, load_defs};
 use shared::equipment::GearSlot;
+use shared::map::HEIGHT_STEP_METRES;
 use shared::map::{MapSquare, load_maps, read_squares};
 use shared::shop::{CURRENCY_KEY, buy_price, sell_price};
 use std::collections::BTreeMap;
@@ -378,6 +379,27 @@ impl ContentLibrary {
             });
         }
         vdict! { "rows" => &rows, "objects" => &objects }
+    }
+
+    /// The ground squares that are not flat, as `{square, heights}`: the height in metres of the south-west corner of
+    /// every tile, a row at a time from the south, so that index `y * 64 + x` is tile (x, y)'s.
+    #[func]
+    fn hills(&self) -> VarArray {
+        self.squares
+            .values()
+            .filter(|map| !map.heights.is_empty())
+            .map(|map| {
+                let heights: PackedFloat32Array = map
+                    .heights
+                    .iter()
+                    .rev()
+                    .flatten()
+                    .map(|&h| f32::from(h) * HEIGHT_STEP_METRES)
+                    .collect();
+                let square = Vector2i::new(map.square.0, map.square.1);
+                vdict! { "square" => square, "heights" => &heights }.to_variant()
+            })
+            .collect()
     }
 
     /// Every level that has at least one square, lowest first.
