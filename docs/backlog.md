@@ -108,3 +108,9 @@ work it needs, after Milestone 1: square streaming on a thread, per-square budge
 their true positions (replacing the fixed skyline ring in `horizon.gd`), uncapped levels and pockets below ground, stairs, ladders and lifts between planes, the handcar, region data with names
 shown on entry, a biome brush in the map palette dock, faction reputation as a word per faction, and PvP inside the
 Cordon behind a single switch.
+
+From the design books (`docs/plans/2026-12-11-design-books.md`): world map, friends and trading, chat tabs, settings and
+accessibility, bank tabs and search, saved layouts, XP tracker, loading screens, accounts.
+
+Terrain height parts 3 and 4 (cliff faces, bank dressing, bridges to walk under;
+`docs/plans/done/2026-12-10-terrain-height.md`).

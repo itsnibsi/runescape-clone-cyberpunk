@@ -1,6 +1,6 @@
 # Using the two design books
 
-Status: **proposed, not approved**. Sources: `docs/concept/ui-look-and-feel.pdf` (14 screens) and
+Status: **approved 2026-12-11**, with every recommendation below. Item 1 (theme) is built. Sources: `docs/concept/ui-look-and-feel.pdf` (14 screens) and
 `docs/concept/concept-art-book.pdf` (13 plates). They are direction, not specification.
 
 ## Recommended: look now, systems when their step comes
@@ -16,15 +16,15 @@ Status: **proposed, not approved**. Sources: `docs/concept/ui-look-and-feel.pdf`
 6. **Art** (with the area and character work): the junction at dusk with the signal tower seen from everywhere, one
    signature prop per named person, per-region palettes, the eight-step material ladder.
 
-## A clash with the interface rules (user decides)
+## Interface rules (decided 2026-12-11)
 `.claude/rules/ui.md` says no scanlines and Godot's built-in font; the book wants scanlines and three fonts.
-**Recommended:** take the colours, window anatomy and fonts, leave out scanlines, and update the rule.
+Colours and fonts are taken, scanlines are not, and the rule is updated.
 
 ## Backlog, not Milestone 1
 World map, friends, trading, chat tabs, settings and accessibility, bank tabs and search, saved layouts, XP tracker,
 loading screens, sign-in with accounts.
 
-## Where the books disagree with the game (user decides)
+## Where the books disagree with the game (decided 2026-12-11: as recommended)
 | Topic | Books | Game now | Recommended |
 |---|---|---|---|
 | Death | keep 3 best items, 120 scrip fee, about 14 min | keep worn gear, cache 10 min | keep ours |

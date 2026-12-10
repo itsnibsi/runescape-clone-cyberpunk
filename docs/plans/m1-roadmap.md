@@ -44,11 +44,11 @@ Park ideas in `docs/backlog.md`.
 - Structured logging (`tracing`) with per-tick timing; warn when a tick exceeds its budget.
 
 ## Next
-What is built passed in play (`done/2026-12-11-playthrough.md`). Next: the theme, then implants. The design books are proposed in `2026-12-11-design-books.md`.
+What is built passed in play (`done/2026-12-11-playthrough.md`). The theme is in; next is implants (`2026-12-11-implants.md`, waiting for approval). The design books are proposed in `2026-12-11-design-books.md`.
 Step 13, combat (`2026-12-08-combat.md`): part 1, a fight, is done. Part 2, death and the recovery cache
 (`done/2026-12-10-combat-death.md`), is done. Part 3, abilities
 (`done/2026-12-10-abilities.md`), is done. Next is part 4: Ranged, aggression, guards. Terrain height parts 1 and 2
-are done; dressing and bridges you walk under (parts 3 and 4 of `2026-12-10-terrain-height.md`) are not built.
+are done; dressing and bridges you walk under (parts 3 and 4 of `done/2026-12-10-terrain-height.md`) are not built.
 
 Approved, waiting for its moment: shared panel parts (tab row, button without keyboard focus, the frame of a
 middle-of-screen panel, an item's name and examine text for menus). Do it first when a fourth middle-of-screen panel
