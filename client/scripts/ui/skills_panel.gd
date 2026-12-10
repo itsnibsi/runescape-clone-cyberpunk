@@ -22,7 +22,7 @@ const ABOUT := {
 }
 
 var _list := VBoxContainer.new()
-var _grid := GridContainer.new()
+var _grid: GridContainer  # made by `show_skills`
 var _rows := {}  # skill name -> {row, level, level label, left label, progress}
 var _total := 0
 var _total_label: Label

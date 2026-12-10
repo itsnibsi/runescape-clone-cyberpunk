@@ -11,19 +11,10 @@ struct ClientExtension;
 #[gdextension]
 unsafe impl ExtensionLibrary for ClientExtension {}
 
-/// Smoke-test node proving the extension loads.
+/// Proves the extension loads, and gives the game's name. Reference counted, so asking leaves nothing behind.
 #[derive(GodotClass)]
-#[class(base = Node)]
-pub struct Hello {
-    base: Base<Node>,
-}
-
-#[godot_api]
-impl INode for Hello {
-    fn init(base: Base<Node>) -> Self {
-        Self { base }
-    }
-}
+#[class(init, base = RefCounted)]
+pub struct Hello {}
 
 #[godot_api]
 impl Hello {
