@@ -61,7 +61,8 @@ fn buy_with(scrip: u32) -> (u32, u32) {
 fn the_junction_terminal_says_where_things_are() {
     let (told, ..) = use_object((27, 35), "object.terminal", 27, 36, 0);
     assert!(
-        told.iter().any(|t| t.starts_with("JUNCTION NOTICES")),
+        told.iter()
+            .any(|t| t.starts_with("BRAKEMAN'S CROSS NOTICES")),
         "{told:?}"
     );
 }

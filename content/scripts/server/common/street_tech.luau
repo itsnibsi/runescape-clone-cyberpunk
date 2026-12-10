@@ -2,7 +2,7 @@
 
 on_object("object.terminal", "Read", function(player, object)
     if object.x < 96 then
-        message("JUNCTION NOTICES. Bank: the ticket office, west of the square. Goods: Bel's stall, north of it.")
+        message("BRAKEMAN'S CROSS NOTICES. Bank: the ticket office, west of the square. Goods: Bel's stall, north of it.")
         message("Salvage in the yard, south of the square. Fish off the canal bank. Dogs north of the rails: do not feed.")
     elseif object.x < 256 then
         message("LINE WORKS. East: the cokeworks. A manhole by the wagons goes down to the old marshalling yard.")

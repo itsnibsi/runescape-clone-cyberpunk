@@ -39,7 +39,7 @@ says = [
 ]
 
 [npc.clinic_medic]
-name = "Medic"
+name = "Dr. Lask"
 examine = "Clean hands. Everything else is negotiable."
 options = ["Talk to"]
 model = "characters/medic.tscn"

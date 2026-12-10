@@ -1,6 +1,8 @@
-# The junction (first area)
+# Brakeman's Cross (first area)
 
-Working label "the junction"; the town's real name is still open. Names of people below are drafts.
+The town is **Brakeman's Cross**, in **Cinder Valley** (the Rust Belt), and its salvage yard is **Pell's Yard** (decided
+2026-12-11, from `docs/concept/`). "The junction" stays as a working label in code and docs. The medic is
+**Dr. Lask**, who will also fit implants. Other names of people below are drafts.
 
 ## Premise
 The town lives on loading salvage onto a freight train, and the train has not come. People were paid in scrip **against
@@ -46,7 +48,7 @@ The starting area, levels 1 to about 20. Salvaging, Fabrication, Fishing, Cookin
 | Odile | Bank clerk: a receipt for everything, a guarantee for nothing | Stays at the window | Receipts |
 | The watcher | Insists they saw a light up the line | Circles the foot of the signal box | The light |
 | Two haulers | Carry loads from yard to platform | A set route | Their backs, their pay |
-| Medic | Runs the clinic | Stays near it | What they are out of |
+| Dr. Lask (medic) | Runs the clinic, fits implants | Stays near it | What they are out of |
 | Canal fisher | Fishes, sells nothing | Wanders the bank | The water |
 
 ## Look

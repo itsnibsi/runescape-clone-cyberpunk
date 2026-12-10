@@ -55,8 +55,8 @@ places = [[240, 52, -1], [206, 52, 0], [473, 5, 1]]
 [quest.errand]
 name = "Mara's count"
 var = "var.mara_errand"
-start = "Mara, on the junction square, is one short of something."
-giver = "Mara, the junction square"
+start = "Mara, on the square in Brakeman's Cross, is one short of something."
+giver = "Mara, Brakeman's Cross"
 
 [[quest.errand.log]]
 at = [1, 2, 3]

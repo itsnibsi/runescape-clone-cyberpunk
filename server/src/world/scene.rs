@@ -507,13 +507,13 @@ mod tests {
             people,
             [
                 "Bel",
+                "Dr. Lask",
                 "Feral dog",
                 "Feral dog",
                 "Fisher",
                 "Hauler",
                 "Hauler",
                 "Mara",
-                "Medic",
                 "Odile",
                 "Ostrik",
                 "Watcher"
