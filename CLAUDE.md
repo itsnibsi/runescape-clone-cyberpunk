@@ -50,12 +50,9 @@ A hand-built rust-belt area: rail-junction town, salvage yard, canal, forest edg
 done: `docs/plans/m1-roadmap.md`):
 
 - [ ] Right-click menus, examine, cursor and hover feedback, interpolation. _Built, except cursor pictures._
-- [ ] Movable, lockable windows with saved layout: inventory, equipment, skills, quest journal, ability book, ability
-  bar, chat, minimap and orbs. _The implant tab and charge orb wait for implants._
 - [ ] Combat: Attack, Strength, Defence, Ranged, Constitution; ~8 abilities with adrenaline and GCD; 3–4 NPC types with
   drop tables; death and the recovery cache. _Melee, abilities, death, the cache and four enemy types are done;
   Ranged and aggression are not._
-- [ ] At least 1 implant worn alongside gear, with a passive and an active ability.
 - [ ] Dev tools (admin commands, debug overlays); builds on all three platforms. _CI is green on all three._
 
 The Exchange, multiplayer, crews, Construction, Netrunning and other regions come after the slice.

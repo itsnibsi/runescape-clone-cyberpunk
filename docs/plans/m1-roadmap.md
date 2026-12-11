@@ -14,16 +14,17 @@ river or canal, and the edge of a forest. Definition of done:
       _Done (step 7e): minimap with click to walk, compass and run orb. The other orbs come with their systems._
 - [ ] Right-click menus, examine, cursor and hover feedback, the 600 ms beat with immediate response and smooth interpolation.
       _Done (step 8): right-click menus, examine, hover highlight, tick interpolation. Custom cursors are still to come (`docs/backlog.md`)._
-- [ ] RS3-style movable, lockable windows: inventory, equipment (gear + implant tabs), skills, quest
+- [x] RS3-style movable, lockable windows: inventory, equipment (gear + implant tabs), skills, quest
       journal, ability book, 1 ability bar, chat/game messages, minimap and orbs, with saved layout.
-      _Done so far (step 9, part 1): the window manager and saved layout, with minimap, messages and empty inventory and skills panels. The steel look is on (part 2), and public chat (part 3). The other windows come with their systems._
+      _Done so far (step 9, part 1): the window manager and saved layout, with minimap, messages and empty inventory and skills panels. The steel look is on (part 2), and public chat (part 3). All of them are in, with the implant tab and charge orb; passed in play._
 - [x] Bank and a shop. (Bank tabs are for later.)
       _Done (step 10, parts 3-4): the bank and Bel's general store._
 - [x] **4 non-combat skills:** Salvaging → Fabrication (gather → craft loop), Fishing → Cooking.
       _Done (step 12, parts 1-2): all four, XP, levels, the skills window and the make window._
 - [ ] **Combat:** Attack, Strength, Defence, Ranged, Constitution; ability combat with adrenaline, GCD and
       ~8 abilities; 3–4 NPC types with drop tables; death and the recovery cache.
-- [ ] **At least 1 implant** equippable alongside gear, with a passive and an active ability.
+- [x] **At least 1 implant** equippable alongside gear, with a passive and an active ability.
+      _Done (step 14): the Grip Brace and Clamp, from Dr. Lask; passed in play 2026-12-11._
 - [x] **One quest** (5–8 steps) using dialogue, choices, items, a small fight and a skill check, all in Luau.
       _Done so far (step 11): server scripting, dialogue with choices and items, and Mara's
       errand. The level crossing (choice, items, fight, Salvaging check) is built too; both played and passed 2026-12-11._
@@ -45,7 +46,7 @@ Park ideas in `docs/backlog.md`.
 - Structured logging (`tracing`) with per-tick timing; warn when a tick exceeds its budget.
 
 ## Next
-What is built passed in play (`done/2026-12-11-playthrough.md`). The theme is in; implants (`2026-12-11-implants.md`) are built and waiting to be tried. The design books are proposed in `2026-12-11-design-books.md`.
+What is built passed in play (`done/2026-12-11-playthrough.md`). The theme is in; implants (`done/2026-12-11-implants.md`) are done. The design books are proposed in `2026-12-11-design-books.md`.
 Step 13, combat (`2026-12-08-combat.md`): part 1, a fight, is done. Part 2, death and the recovery cache
 (`done/2026-12-10-combat-death.md`), is done. Part 3, abilities
 (`done/2026-12-10-abilities.md`), is done. Next is part 4: Ranged, aggression, guards. Terrain height parts 1 and 2
