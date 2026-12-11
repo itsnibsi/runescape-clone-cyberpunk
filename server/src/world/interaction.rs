@@ -175,11 +175,16 @@ impl World {
         if attack { self.range_of(id.0) } else { 0 }
     }
 
+    /// Whether the action can be carried out from `tile`. No shot is taken from safe ground, so someone shooting
+    /// steps off it first; at a target that is itself on it, the shot is lined up anyway and refused with the reason.
     fn within(&self, tile: TileCoord, found: &Found<'_>, range: u8) -> bool {
-        match range {
-            0 => self.reaches(tile, found),
-            range => line_of_fire(&self.collision, tile, &found.footprint, range),
+        if range == 0 {
+            return self.reaches(tile, found);
         }
+        let fp = &found.footprint;
+        let safe = |at| shared::zones::is_safe(&self.cfg.zones, at);
+        line_of_fire(&self.collision, tile, fp, range)
+            && (!safe(tile) || safe(TileCoord::new(fp.x, fp.y, fp.plane)))
     }
 
     /// What there is to gather from `target`, and the tile of it nearest to the player.

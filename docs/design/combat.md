@@ -43,7 +43,8 @@ Any two creatures can fight; creatures are all melee. Looks are placeholders.
 - With the gun, the Ranged level decides both how often and how hard, and damage pays Ranged and Constitution; the
   style choice waits for a blade again. Combat level counts the better of Attack + Strength or twice Ranged.
 - **Line of fire** (`shared::reach::line_of_fire`): within range with every tile the line touches clear. Objects with
-  `blocks_projectiles` stop it; water, low things and fences do not. Out of range or blocked, you walk until you can.
+  `blocks_projectiles` stop it; water, low things and fences do not. Out of range or blocked, you walk until you can,
+  and off safe ground first.
 - **Ammunition:** each shot takes one nail for good (audit `shot`, saved at once). With none, there is no fight and chat
   says so; being bitten then does not turn you back into it.
 - **Abilities:** **Double tap** (two lighter shots) and **Pin** (the target cannot swing for 5 beats) need the gun; the

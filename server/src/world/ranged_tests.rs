@@ -374,3 +374,39 @@ fn one_piece_of_scrap_makes_fifteen_nails() {
         "{out:?}"
     );
 }
+
+/// The dog is 3 tiles from the spawn; ground up to `x` = 32 is safe.
+fn world_with_a_safe_edge() -> TestWorld {
+    let mut w = world(tough());
+    w.world.cfg.zones = shared::zones::parse(
+        "[[zone]]
+kind = \"safe\"
+min = [0, 0]
+max = [32, 60]
+",
+    )
+    .unwrap();
+    w
+}
+
+#[test]
+fn from_safe_ground_you_step_out_before_you_shoot() {
+    let mut w = world_with_a_safe_edge();
+    let (c, id) = armed(&mut w, 100);
+    attack(&mut w, c);
+    let out = w.beats(8);
+    assert_eq!(said(&out, c), Vec::<String>::new());
+    assert_eq!(w.pos(c), t(33, 32));
+    assert!(shots(&out, c, id.0) > 0);
+}
+
+#[test]
+fn a_creature_on_safe_ground_is_still_refused_with_the_reason() {
+    let mut w = world_with_a_safe_edge();
+    w.world.cfg.zones[0].max = [40, 60];
+    let (c, id) = armed(&mut w, 100);
+    attack(&mut w, c);
+    let out = w.beats(8);
+    assert_eq!(said(&out, c), ["You can't fight here."]);
+    assert_eq!(shots(&out, c, id.0), 0);
+}
