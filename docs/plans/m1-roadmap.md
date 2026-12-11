@@ -21,8 +21,9 @@ river or canal, and the edge of a forest. Definition of done:
       _Done (step 10, parts 3-4): the bank and Bel's general store._
 - [x] **4 non-combat skills:** Salvaging → Fabrication (gather → craft loop), Fishing → Cooking.
       _Done (step 12, parts 1-2): all four, XP, levels, the skills window and the make window._
-- [ ] **Combat:** Attack, Strength, Defence, Ranged, Constitution; ability combat with adrenaline, GCD and
+- [x] **Combat:** Attack, Strength, Defence, Ranged, Constitution; ability combat with adrenaline, GCD and
       ~8 abilities; 3–4 NPC types with drop tables; death and the recovery cache.
+      _Done (step 13, four parts), with aggression and the Yard Guard; passed in play 2026-12-11._
 - [x] **At least 1 implant** equippable alongside gear, with a passive and an active ability.
       _Done (step 14): the Grip Brace and Clamp, from Dr. Lask; passed in play 2026-12-11._
 - [x] **One quest** (5–8 steps) using dialogue, choices, items, a small fight and a skill check, all in Luau.
@@ -47,9 +48,10 @@ Park ideas in `docs/backlog.md`.
 
 ## Next
 What is built passed in play (`done/2026-12-11-playthrough.md`). The theme is in; implants (`done/2026-12-11-implants.md`) are done. The design books are proposed in `2026-12-11-design-books.md`.
-Step 13, combat (`2026-12-08-combat.md`): part 1, a fight, is done. Part 2, death and the recovery cache
+Step 13, combat (`done/2026-12-08-combat.md`), is done: part 1, a fight, is done. Part 2, death and the recovery cache
 (`done/2026-12-10-combat-death.md`), is done. Part 3, abilities
-(`done/2026-12-10-abilities.md`), is done. Part 4 (`2026-12-11-combat-ranged.md`): Ranged, aggression and the Yard Guard are built and await play. Terrain height parts 1 and 2
+(`done/2026-12-10-abilities.md`), is done. Part 4
+(`done/2026-12-11-combat-ranged.md`), Ranged, aggression and the Yard Guard, is done. Terrain height parts 1 and 2
 are done; dressing and bridges you walk under (parts 3 and 4 of `done/2026-12-10-terrain-height.md`) are not built.
 
 Approved, waiting for its moment: shared panel parts (tab row, button without keyboard focus, the frame of a
