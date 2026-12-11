@@ -55,8 +55,8 @@ each with `key`, square position, a silhouette scene, its height, the distance i
 | The lighthouse | (-8,-6) | a lit tower sweeping the fog | south-west, from the Shallows |
 | The bloom | (-10,12) | a column of pale haze, glowing faintly | north-west, from the Greenway and the Grainlands |
 
-Today's placeholder skyline in `client/scripts/horizon.gd` is fixed on a ring and never comes closer; it should be
-replaced by the City entry above once the far landmark system exists (`world-plan.md`, milestone 2).
+Built so far (`client/scripts/horizon.gd`): the City and the Mountain, on their true bearings and larger as you near
+them. Their positions are constants there; the data file waits for more landmarks. Neither turns into real geometry yet.
 
 ## Death and return
 A knock-out wakes you at the nearest clinic you have visited in that region (the junction's medic, Grainhold's co-op

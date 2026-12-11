@@ -14,6 +14,7 @@ ladders between levels, the buried rail yard, and squares built ahead of the pla
       energy, between the junction and Pleasant Acres. At least one blockage cleared by a skill.
 - [ ] **Honest landmarks.** The City and the Mountain stand at their true places, grow as you near them, and replace
       the placeholder skyline.
+      _Built 2026-12-11; to be judged in play._
 - [ ] **A reason to go.** Quests or work out east that the junction cannot give. _To be proposed; the user's call._
 - [ ] **A second town.** Pleasant Acres holds up as a place: a bank or a way to bank, a shop, a clinic to wake at.
 - [ ] **Interface from the design books** (approved earlier): target box, hits by kind, low-life warning, effect

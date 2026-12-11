@@ -1,14 +1,26 @@
 extends Node3D
-## Everything past the edge of the map: far hills and a tree line, a glowing megacity skyline in the east (the line leads
-## there), a seam-free ground colour, and a few living touches: bats, drifting embers, courier drones and the City's air
-## traffic. All of it follows the camera's target, so nothing is ever approached. The sky itself is `sky.gdshader`.
+## Everything past the edge of the map: far hills and a tree line, the far landmarks, a seam-free ground colour, and a
+## few living touches: bats, drifting embers, courier drones and the City's air traffic. It all follows the camera's
+## target, so nothing is reached; but a landmark is a real place (`docs/world/travel.md`), drawn on its true bearing and
+## larger the nearer you are to it. The sky itself is `sky.gdshader`.
 ## Colours are matched to the sky's horizon and the fog so the land fades into the glow without a line.
 
 const HORIZON := Color(0.30, 0.18, 0.21)
 const RING := 430.0
 const SEED := 20261209
-const CITY_CENTRE := 0.0  # radians round the ring from +x (east)
-const CITY_SPAN := 0.62
+const CITY_SPAN := 0.62  # radians of the ring, seen from the junction
+## Where the landmarks stand, in tiles east and north: the middles of their map squares.
+const CITY_AT := Vector2(17 * 64 + 32, 1 * 64 + 32)
+const MOUNTAIN_AT := Vector2(8 * 64 + 32, -2 * 64 + 32)
+## Where their sizes are drawn for: the junction's square.
+const SEEN_FROM := Vector2(32, 32)
+## How far a landmark may shrink and grow from that size.
+const SMALLEST := 0.6
+const LARGEST := 2.6
+const CITY_RING := RING + 10.0
+## In front of the City, which is further off, and of the hills.
+const MOUNTAIN_RING := RING - 5.0
+const GULLS := 7
 const BATS := 6
 ## Courier drones low overhead and the City's air traffic far off: how many, and how long their straight lanes are.
 const DRONES := 3
@@ -18,6 +30,8 @@ const FLYER_LANE := 700.0
 const SHADER_LIGHTS := preload("res://scripts/far_lights.gdshader")
 
 var _bats: Array = []  # [node, radius, height, speed, phase, wobble]
+var _landmarks: Array = []  # [node, where it really is, how far out it is drawn]
+var _gulls: Array = []  # [node, radius, height, speed, phase]
 var _crossing: Array = []  # [node, start along x, z, height, speed, lane length, beacon or null]
 var _clock := 0.0
 var _embers: GPUParticles3D
@@ -28,14 +42,35 @@ func _ready() -> void:
 	_hills(rng, RING + 40.0, 18.0, 40.0, HORIZON * Color(0.50, 0.50, 0.62), 0.0, 3.0)
 	_hills(rng, RING, 8.0, 24.0, HORIZON * Color(0.28, 0.28, 0.38), 0.0, 4.5)
 	_skyline(rng)
+	_mountain(rng)
 	_make_bats(rng)
 	_make_traffic(rng)
 	_make_embers()
 
-## Follow the camera's target: only position, so the far things stay far.
+## The bearing of a landmark (radians from east, towards north) and how large to draw it, seen from a tile.
+static func placement(landmark: Vector2, from: Vector2) -> Dictionary:
+	var to := landmark - from
+	var size := SEEN_FROM.distance_to(landmark) / maxf(to.length(), 1.0)
+	return {"bearing": to.angle(), "scale": clampf(size, SMALLEST, LARGEST)}
+
+## Follow the camera's target: the far things stay far, and only the landmarks turn and grow with where it is.
 func follow(target: Vector3, delta: float) -> void:
 	position = Vector3(target.x, 0.0, target.z)
 	_clock += delta
+	for landmark: Array in _landmarks:
+		var seen := placement(landmark[1], Vector2(target.x, -target.z))
+		var node: Node3D = landmark[0]
+		node.position = Vector3(cos(seen.bearing), 0.0, -sin(seen.bearing)) * landmark[2]
+		node.rotation.y = seen.bearing
+		node.scale = Vector3.ONE * seen.scale
+	for gull: Array in _gulls:
+		var angle: float = gull[4] + _clock * gull[3]
+		var node: Node3D = gull[0]
+		node.position = Vector3(cos(angle) * gull[1] * 0.4, gull[2] + sin(_clock * 0.8 + gull[4]) * 3.0, sin(angle) * gull[1])
+		node.rotation.y = -angle
+		var flap: float = sin(_clock * 3.0 + gull[4] * 5.0) * 0.45
+		node.get_child(0).rotation.z = flap
+		node.get_child(1).rotation.z = -flap
 	for bat: Array in _bats:
 		var angle: float = bat[4] + _clock * bat[3]
 		var node: Node3D = bat[0]
@@ -69,7 +104,14 @@ func _material(additive := false) -> StandardMaterial3D:
 		m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	return m
 
-func _mesh(verts: PackedVector3Array, colors: PackedColorArray, indices: PackedInt32Array, material: Material) -> void:
+## A node for a landmark's parts, which are built as if it stood due east, `ring` out.
+func _landmark(at: Vector2, ring: float) -> Node3D:
+	var node := Node3D.new()
+	add_child(node)
+	_landmarks.append([node, at, ring])
+	return node
+
+func _mesh(verts: PackedVector3Array, colors: PackedColorArray, indices: PackedInt32Array, material: Material) -> MeshInstance3D:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
@@ -83,6 +125,12 @@ func _mesh(verts: PackedVector3Array, colors: PackedColorArray, indices: PackedI
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.extra_cull_margin = 4000.0
 	add_child(node)
+	return node
+
+## Move a mesh built out on the ring under its landmark.
+func _hang(part: Node3D, on: Node3D, ring: float) -> void:
+	part.reparent(on, false)
+	part.position = Vector3(-ring, 0.0, 0.0)
 
 ## A ring of low hills with a ragged tree line on top, from `low` to `high` tall.
 func _hills(rng: RandomNumberGenerator, radius: float, low: float, high: float, color: Color, base: float, jag: float) -> void:
@@ -115,14 +163,15 @@ func _skyline(rng: RandomNumberGenerator) -> void:
 	var lights := PackedVector3Array()
 	var light_colors := PackedColorArray()
 	var light_indices := PackedInt32Array()
-	var radius := RING + 10.0
-	var a := CITY_CENTRE - CITY_SPAN / 2.0
-	var end := CITY_CENTRE + CITY_SPAN / 2.0
+	var city := _landmark(CITY_AT, CITY_RING)
+	var radius := CITY_RING
+	var a := -CITY_SPAN / 2.0
+	var end := CITY_SPAN / 2.0
 	while a < end:
 		var width := rng.randf_range(5.0, 14.0)
 		var da := width / radius
 		# Taller in the middle, so the skyline has a heart.
-		var middle := 1.0 - absf((a - CITY_CENTRE) / (CITY_SPAN / 2.0))
+		var middle := 1.0 - absf(a / (CITY_SPAN / 2.0))
 		var h := rng.randf_range(18.0, 46.0) + middle * rng.randf_range(10.0, 70.0)
 		var shade := rng.randf_range(0.7, 1.0)
 		var body := Color(0.055, 0.05, 0.085) * shade
@@ -155,7 +204,7 @@ func _skyline(rng: RandomNumberGenerator) -> void:
 				var tint := Color(1.0, 0.72, 0.34) if warm else Color(0.45, 0.85, 0.95)
 				_window(lights, light_colors, light_indices, at, (right - left).normalized(), 1.1, Color(tint, rng.randf()))
 		a += da + rng.randf_range(0.0, 0.004)
-	_mesh(verts, colors, indices, _material())
+	_hang(_mesh(verts, colors, indices, _material()), city, radius)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = lights
@@ -171,7 +220,8 @@ func _skyline(rng: RandomNumberGenerator) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.extra_cull_margin = 4000.0
 	add_child(node)
-	_glow(radius + 15.0)
+	_hang(node, city, radius)
+	_hang(_glow(radius + 15.0), city, radius)
 
 func _window(verts: PackedVector3Array, colors: PackedColorArray, indices: PackedInt32Array, at: Vector3, along: Vector3, size: float, color: Color) -> void:
 	var k := verts.size()
@@ -183,15 +233,15 @@ func _window(verts: PackedVector3Array, colors: PackedColorArray, indices: Packe
 	indices.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
 
 ## The dome of light over the city: warm at the rooftops, fading up into the sky.
-func _glow(radius: float) -> void:
+func _glow(radius: float) -> MeshInstance3D:
 	var verts := PackedVector3Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
 	var steps := 24
 	var span := CITY_SPAN * 1.6
 	for i in steps + 1:
-		var a := CITY_CENTRE - span / 2.0 + span * i / steps
-		var edge := 1.0 - absf((a - CITY_CENTRE) / (span / 2.0))
+		var a := -span / 2.0 + span * i / steps
+		var edge := 1.0 - absf(a / (span / 2.0))
 		var x := cos(a) * radius
 		var z := sin(a) * radius
 		verts.append(Vector3(x, 0.0, z))
@@ -201,7 +251,36 @@ func _glow(radius: float) -> void:
 	for i in steps:
 		var k := i * 2
 		indices.append_array([k, k + 1, k + 2, k + 1, k + 3, k + 2])
-	_mesh(verts, colors, indices, _material(true))
+	return _mesh(verts, colors, indices, _material(true))
+
+# ---- the Mountain ----
+
+## A dark hill with gulls turning over it.
+func _mountain(rng: RandomNumberGenerator) -> void:
+	var mountain := _landmark(MOUNTAIN_AT, MOUNTAIN_RING)
+	var verts := PackedVector3Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	var steps := 48
+	var body := HORIZON * Color(0.22, 0.22, 0.32)
+	for i in steps + 1:
+		var t := i * 2.0 / steps - 1.0  # -1 to 1 across it
+		var height := 62.0 * pow(maxf(cos(t * PI / 2.0), 0.0), 1.5) * (1.0 + 0.12 * sin(t * 9.0)) + rng.randf() * 3.0
+		verts.append(Vector3(MOUNTAIN_RING, -30.0, t * 75.0))
+		verts.append(Vector3(MOUNTAIN_RING, height, t * 75.0))
+		colors.append(Color(HORIZON, 1.0))
+		colors.append(Color(body, 1.0))
+	for i in steps:
+		var k := i * 2
+		indices.append_array([k, k + 1, k + 2, k + 1, k + 3, k + 2])
+	_hang(_mesh(verts, colors, indices, _material()), mountain, MOUNTAIN_RING)
+	var pale := _light(Color(0.62, 0.58, 0.62), 0.0)
+	for i in GULLS:
+		var gull := _winged(pale, 3.2)
+		mountain.add_child(gull)
+		var way := 1.0 if rng.randf() < 0.5 else -1.0
+		_gulls.append([gull, rng.randf_range(16.0, 42.0), rng.randf_range(62.0, 88.0), way * rng.randf_range(0.12, 0.25),
+			rng.randf() * TAU])
 
 # ---- life ----
 
@@ -211,21 +290,27 @@ func _make_bats(rng: RandomNumberGenerator) -> void:
 	material.albedo_color = Color(0.02, 0.02, 0.04)
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for i in BATS:
-		var bat := Node3D.new()
-		for side in [-1.0, 1.0]:
-			var wing := MeshInstance3D.new()
-			var mesh := ArrayMesh.new()
-			var arrays := []
-			arrays.resize(Mesh.ARRAY_MAX)
-			arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3(side * 0.9, 0.1, -0.25), Vector3(side * 0.5, 0.0, 0.3)])
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-			wing.mesh = mesh
-			wing.material_override = material
-			wing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			bat.add_child(wing)
+		var bat := _winged(material, 1.0)
 		add_child(bat)
 		var dir := 1.0 if rng.randf() < 0.5 else -1.0
 		_bats.append([bat, rng.randf_range(18.0, 75.0), rng.randf_range(11.0, 26.0), dir * rng.randf_range(0.10, 0.22), rng.randf() * TAU, 0.0])
+
+## Two flapping triangles, `span` times a bat's size.
+func _winged(material: Material, span: float) -> Node3D:
+	var body := Node3D.new()
+	for side in [-1.0, 1.0]:
+		var wing := MeshInstance3D.new()
+		var mesh := ArrayMesh.new()
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3(side * 0.9, 0.1, -0.25) * span,
+			Vector3(side * 0.5, 0.0, 0.3) * span])
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		wing.mesh = mesh
+		wing.material_override = material
+		wing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		body.add_child(wing)
+	return body
 
 func _make_traffic(rng: RandomNumberGenerator) -> void:
 	var dark := _light(Color(0.05, 0.05, 0.07), 0.0)

@@ -59,6 +59,9 @@ func run(_args: PackedStringArray) -> void:
 	var forgetful: Variant = await _settings()
 	if not (forgetful is String and forgetful.is_empty()):
 		return _fail(str(forgetful))
+	var adrift := _landmarks()
+	if not adrift.is_empty():
+		return _fail(adrift)
 	print("UI_OK")
 	get_tree().quit(0)
 
@@ -92,6 +95,18 @@ func _settings() -> Variant:
 	plain.free()
 	panel.queue_free()
 	await get_tree().process_frame
+	return ""
+
+## A far landmark stands on its true bearing and grows as you near it.
+func _landmarks() -> String:
+	var horizon: Script = load("res://scripts/horizon.gd")
+	var home: Dictionary = horizon.placement(horizon.CITY_AT, horizon.SEEN_FROM)
+	var nearer: Dictionary = horizon.placement(horizon.CITY_AT, Vector2(473, 22))
+	if absf(home.bearing) > 0.1 or not is_equal_approx(home.scale, 1.0) or nearer.scale < 1.5:
+		return "the City from the junction %s, from the Acres %s" % [home, nearer]
+	var south: Dictionary = horizon.placement(horizon.MOUNTAIN_AT, Vector2(473, 22))
+	if south.bearing > -0.7 or south.scale > horizon.LARGEST:
+		return "the Mountain from the Acres %s" % [south]
 	return ""
 
 ## A press shows at once: next if it can be used, armed if not, and pressing it again takes it back.
