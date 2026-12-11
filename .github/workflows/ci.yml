@@ -78,7 +78,9 @@ jobs:
           curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/${asset}"
           got=$(python3 -c "import hashlib; print(hashlib.sha512(open('godot.zip','rb').read()).hexdigest())")
           if [ "$got" != "$sha" ]; then echo "checksum mismatch: $got"; exit 1; fi
-          mkdir godot && unzip -q godot.zip -d godot
+          mkdir godot
+          # Some Windows runner images come without unzip; they all have 7-Zip.
+          if command -v unzip >/dev/null; then unzip -q godot.zip -d godot; else 7z x -ogodot godot.zip >/dev/null; fi
           chmod +x "godot/$binary"
           echo "GODOT_BIN=$PWD/godot/$binary" >> "$GITHUB_ENV"
       - name: Import project (generates the extension list)
