@@ -1,4 +1,4 @@
-# Combat abilities. `hits` and `bleed.percent` are percentages of the largest ordinary hit; times are in beats.
+# Combat abilities. An ability with hits needs a gun if it is opened by Ranged, and melee otherwise. `hits` and `bleed.percent` are percentages of the largest ordinary hit; times are in beats.
 
 [ability.haymaker]
 name = "Haymaker"
@@ -77,3 +77,22 @@ description = "The brace locks your grip: your next hit within a few moments can
 kind = "implant"
 charge = 15
 sure = 5
+
+[ability.double_tap]
+name = "Double tap"
+description = "Two quick, lighter shots, a nail each."
+kind = "basic"
+skill = "ranged"
+level = 1
+cooldown = 8
+hits = [65, 65]
+
+[ability.pin]
+name = "Pin"
+description = "A shot that nails your target down, unable to strike back for a while."
+kind = "threshold"
+skill = "ranged"
+level = 10
+cooldown = 20
+hits = [100]
+stun = 5

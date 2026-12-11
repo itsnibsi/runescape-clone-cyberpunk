@@ -164,6 +164,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (dead is String and dead.is_empty()):
 		return _fail(str(dead))
 
+	var holstered: Variant = await _shooting(world, conn)
+	if not (holstered is String and holstered.is_empty()):
+		return _fail(str(holstered))
+
 	world.conn.shutdown()
 	world.queue_free()
 	await get_tree().process_frame
@@ -1286,7 +1290,7 @@ func _dressing(world: Node3D, conn: Node) -> Variant:
 ## A heap worked until something comes out, with the animation, XP and a level; and the spots in the canal.
 func _gathering(world: Node3D, conn: Node) -> Variant:
 	var skills: Control = world.slot_panels.skills
-	if skills.level_of("Salvaging") != 1 or skills.total() != 17:
+	if skills.level_of("Salvaging") != 1 or skills.total() != 18:
 		return "a new character's skills total %d" % skills.total()
 	await _stand_at(world, conn, Vector2i(25, 17))
 	var own: int = conn.own_id()
@@ -1762,7 +1766,7 @@ func _abilities(world: Node3D, conn: Node) -> Variant:
 	windows.show_window("abilities")
 	for i in 3:
 		await get_tree().process_frame
-	if world.abilities.list.size() != 9 or bar.slots[0] != "ability.haymaker" or bar.slots[8] != "":
+	if world.abilities.list.size() != 11 or bar.slots[0] != "ability.haymaker" or bar.slots[8] != "ability.double_tap" or bar.slots[10] != "":
 		return "the bar starts with %s" % [bar.slots]
 	if not get_viewport().get_visible_rect().encloses(windows.window_rect("bar")):
 		return "the ability bar is at %s" % windows.window_rect("bar")
@@ -1796,6 +1800,50 @@ func _abilities(world: Node3D, conn: Node) -> Variant:
 	windows.reset()
 	if bar.slots[11] != "ability.brace" or windows.bar_slots() != bar.slots:
 		return "resetting the layout lost the bar"
+	return ""
+
+## A gun and nails, a dog at range: a nail is drawn flying, the pile goes down, and the bar knows what is held.
+func _shooting(world: Node3D, conn: Node) -> Variant:
+	var bag: Control = world.slot_panels.inventory
+	var gear: Control = world.slot_panels.equipment
+	var slot_of := func(wanted: String) -> int:
+		for slot: int in bag.items:
+			if bag.info(slot).name == wanted:
+				return slot
+		return -1
+	await _stand_at(world, conn, Vector2i(56, 53))
+	conn.say("::item nail_gun")
+	await _pause()
+	conn.say("::item nails 100")
+	if not await _until(func() -> bool: return slot_of.call("Nail gun") >= 0 and slot_of.call("Nails") >= 0):
+		return "no gun and nails to be had: %s" % [bag.items]
+	await _pause()
+	conn.equip(slot_of.call("Nail gun"))
+	await _pause()
+	conn.equip(slot_of.call("Nails"))
+	var ammo: int = gear.items.size()
+	if not await _until(func() -> bool: return gear.items.size() >= ammo + 1 and world.abilities.gun and slot_of.call("Nails") < 0):
+		return "the gun and nails would not go on: %s" % [gear.items]
+	var abilities: RefCounted = world.abilities
+	if not abilities.suits(abilities.by_key("ability.double_tap")) or abilities.suits(abilities.by_key("ability.haymaker")):
+		return "with a gun the bar still offers blows"
+	var dog := [-1]
+	if not await _until(func() -> bool:
+			for id: int in world.npcs:
+				if world.npcs[id].name == "Feral dog" and world.views.has(id):
+					dog[0] = id
+			return dog[0] >= 0):
+		return "no dog to shoot at"
+	var me: Node3D = world.views[conn.own_id()]
+	await _pause()
+	conn.interact_npc(dog[0], 0, false)
+	var nails_left := func() -> int:
+		for slot: int in gear.items:
+			if gear.info(slot).name == "Nails":
+				return gear.items[slot].count
+		return 0
+	if not await _until(func() -> bool: return me.shots_shown > 0 and nails_left.call() < 100):
+		return "no shot: %d drawn, %d nails, %s" % [me.shots_shown, nails_left.call(), world.notices.texts()]
 	return ""
 
 func _stand_at(world: Node3D, conn: Node, tile: Vector2i) -> void:

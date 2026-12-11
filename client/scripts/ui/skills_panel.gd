@@ -19,6 +19,7 @@ const ABOUT := {
 	"Strength": "How hard your hits can be.",
 	"Defence": "How often others miss you.",
 	"Constitution": "Your health: 10 for each level. Trained by dealing damage.",
+	"Ranged": "How often your shots land and how hard. Trained by fighting with a gun.",
 }
 
 var _list := VBoxContainer.new()

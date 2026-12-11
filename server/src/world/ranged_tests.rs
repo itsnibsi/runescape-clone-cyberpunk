@@ -1,0 +1,376 @@
+use super::combat_tests::{DOG, HOME, attack, dog, health, scene, swings, t};
+use super::demo::open_map;
+use super::player::{ConnId, PlayerId};
+use super::scene::{Fight, ItemInfo, Recipe, SceneObject};
+use super::*;
+use crate::harness::TestWorld;
+use shared::collision::CollisionFlags;
+use shared::combat::AbilityKind;
+use shared::content::{AbilityDef, GearDef};
+use shared::equipment::GearSlot;
+use shared::inventory::ItemStack;
+use shared::protocol::{ClientMessage, ServerMessage};
+use shared::reach::Footprint;
+use shared::skills::Skill;
+
+const GUN: u32 = 200;
+const NAILS: u32 = 201;
+const SCRAP: u32 = 202;
+const BENCH: u32 = 40;
+const MAKE_NAILS: u32 = 50;
+const HAYMAKER: u32 = 1;
+const DOUBLE_TAP: u32 = 2;
+
+/// A dog that outlasts the test.
+fn tough() -> Fight {
+    Fight {
+        health: 100_000,
+        ..dog()
+    }
+}
+
+fn ability(skill: Skill, hits: &[u32]) -> AbilityDef {
+    AbilityDef {
+        name: skill.name().into(),
+        description: "x".into(),
+        kind: AbilityKind::Basic,
+        skill: Some(skill),
+        level: 1,
+        cooldown: 0,
+        hits: hits.to_vec(),
+        accuracy: 1_000_000,
+        bleed: None,
+        stun: 0,
+        guard: None,
+        heal: 0,
+        charge: 0,
+        sure: 0,
+    }
+}
+
+fn world_on(fight: Fight, map: CollisionMap) -> TestWorld {
+    let item = |name: &str| ItemInfo {
+        name: name.into(),
+        stackable: false,
+        weight_g: 10,
+        wear: None,
+        value: 1,
+        tradeable: true,
+        gear: None,
+        heal: 0,
+        implant: None,
+        charge: 0,
+    };
+    let gun = ItemInfo {
+        wear: Some(GearSlot::MainHand),
+        gear: Some(GearDef {
+            speed: 4,
+            range: 7,
+            ..GearDef::default()
+        }),
+        ..item("nail_gun")
+    };
+    let nails = ItemInfo {
+        stackable: true,
+        wear: Some(GearSlot::Ammo),
+        ..item("nails")
+    };
+    let mut scene = scene(fight);
+    scene
+        .items
+        .extend([(GUN, gun), (NAILS, nails), (SCRAP, item("scrap_steel"))]);
+    scene.abilities = [
+        (HAYMAKER, ability(Skill::Strength, &[100])),
+        (DOUBLE_TAP, ability(Skill::Ranged, &[65, 65])),
+    ]
+    .into();
+    scene.objects = [(
+        (BENCH, 31, 32, 0),
+        SceneObject {
+            footprint: Footprint {
+                x: 31,
+                y: 32,
+                width: 1,
+                length: 1,
+                plane: 0,
+            },
+            rot: 0,
+            standable: false,
+            options: vec!["Fabricate".into()],
+            gather: None,
+        },
+    )]
+    .into();
+    scene.recipes = [(
+        MAKE_NAILS,
+        Recipe {
+            skill: Skill::Fabrication,
+            level: 1,
+            xp: 10,
+            station: BENCH,
+            inputs: vec![(SCRAP, 1)],
+            output: NAILS,
+            count: 15,
+            burns: None,
+        },
+    )]
+    .into();
+    let cfg = WorldConfig {
+        seed: 3,
+        autosave_ticks: 0,
+        clinic: Some(t(30, 30)),
+        dev: true,
+        ..WorldConfig::default()
+    };
+    TestWorld::with_scene(cfg, map, scene)
+}
+
+fn world(fight: Fight) -> TestWorld {
+    world_on(fight, open_map())
+}
+
+/// A player at the default spawn, three tiles west of the dog, wearing the gun and `nails` nails.
+fn armed(w: &mut TestWorld, nails: u32) -> (ConnId, PlayerId) {
+    let c = w.join_wearing(&[(GearSlot::MainHand.index() as u8, GUN)]);
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    if nails > 0 {
+        let worn = &mut w.world.players.get_mut(&id).unwrap().worn;
+        worn.put(
+            GearSlot::Ammo.index(),
+            ItemStack {
+                item: NAILS,
+                count: nails,
+            },
+        );
+    }
+    (c, id)
+}
+
+fn nails_worn(w: &TestWorld, id: PlayerId) -> u32 {
+    let held = w.world.players[&id].worn.get(GearSlot::Ammo.index());
+    held.map_or(0, |s| s.count)
+}
+
+/// Shots `by` made, from what `c` was told.
+fn shots(out: &[Outbound], c: ConnId, by: u32) -> usize {
+    let mine = out.iter().filter(|o| o.conn == c);
+    mine.filter(|o| matches!(o.msg, ServerMessage::Shot { attacker, .. } if attacker == by))
+        .count()
+}
+
+fn said(out: &[Outbound], c: ConnId) -> Vec<String> {
+    out.iter()
+        .filter(|o| o.conn == c)
+        .filter_map(|o| match &o.msg {
+            ServerMessage::GameMessage { text, .. } => Some(text.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+fn xp(w: &TestWorld, id: PlayerId, skill: Skill) -> u32 {
+    w.world.players[&id].skills[skill.index()]
+}
+
+#[test]
+fn a_gun_shoots_from_where_you_stand_and_each_shot_costs_a_nail() {
+    let mut w = world(tough());
+    let (c, id) = armed(&mut w, 100);
+    attack(&mut w, c);
+    let out = w.beats(12);
+    assert_eq!(w.pos(c), t(32, 32));
+    let fired = shots(&out, c, id.0);
+    assert!(fired >= 2, "{fired}");
+    let mine = swings(&out, c).iter().filter(|s| s.0 == id.0).count();
+    assert_eq!(fired, mine);
+    assert_eq!(nails_worn(&w, id), 100 - fired as u32);
+}
+
+#[test]
+fn shooting_trains_ranged_and_constitution_only() {
+    let mut w = world(tough());
+    let (c, id) = armed(&mut w, 500);
+    let before = xp(&w, id, Skill::Constitution);
+    attack(&mut w, c);
+    w.beats(60);
+    assert!(xp(&w, id, Skill::Ranged) > 0);
+    assert!(xp(&w, id, Skill::Constitution) > before);
+    assert_eq!(xp(&w, id, Skill::Attack), 0);
+    assert_eq!(xp(&w, id, Skill::Strength), 0);
+}
+
+#[test]
+fn out_of_range_you_walk_until_you_can_shoot() {
+    let mut w = world(tough());
+    let (c, id) = armed(&mut w, 100);
+    w.tele(c, HOME.0 - 12, HOME.1);
+    attack(&mut w, c);
+    let out = w.beats(14);
+    assert_eq!(w.pos(c), t(HOME.0 - 7, HOME.1));
+    assert!(shots(&out, c, id.0) > 0);
+}
+
+#[test]
+fn behind_something_tall_you_walk_to_a_clear_line() {
+    let mut map = open_map();
+    map.add(
+        t(34, 32),
+        CollisionFlags::BLOCKED | CollisionFlags::BLOCK_PROJECTILE,
+    );
+    let mut w = world_on(tough(), map);
+    let (c, id) = armed(&mut w, 100);
+    attack(&mut w, c);
+    let first = w.step(1);
+    assert_eq!(shots(&first, c, id.0), 0);
+    let out = w.beats(8);
+    assert!(shots(&out, c, id.0) > 0);
+    assert_ne!(w.pos(c), t(32, 32));
+}
+
+#[test]
+fn with_no_nails_there_is_no_fight_and_it_says_why() {
+    let mut w = world(tough());
+    let (c, id) = armed(&mut w, 0);
+    attack(&mut w, c);
+    let out = w.beats(12);
+    assert_eq!(said(&out, c), ["You have no nails."]);
+    assert!(swings(&out, c).is_empty());
+    assert_eq!(health(&w, id), 100);
+}
+
+#[test]
+fn the_last_nail_ends_the_fight_and_is_said_once_though_the_dog_keeps_biting() {
+    let mut w = world(tough());
+    let (c, id) = armed(&mut w, 2);
+    attack(&mut w, c);
+    let out = w.beats(60);
+    assert_eq!(shots(&out, c, id.0), 2);
+    assert_eq!(nails_worn(&w, id), 0);
+    assert_eq!(said(&out, c), ["You have no nails."]);
+    assert!(swings(&out, c).iter().any(|s| s.0 == DOG));
+}
+
+#[test]
+fn the_dog_comes_at_you_and_you_go_on_shooting_up_close() {
+    let mut w = world(tough());
+    let (c, id) = armed(&mut w, 200);
+    attack(&mut w, c);
+    w.beats(10);
+    let out = w.beats(20);
+    assert!(swings(&out, c).iter().any(|s| s.0 == DOG));
+    assert!(shots(&out, c, id.0) >= 3);
+    assert_eq!(w.pos(c), t(32, 32));
+}
+
+#[test]
+fn a_melee_ability_is_refused_with_a_gun_and_a_ranged_one_without() {
+    let mut w = world(tough());
+    let (c, _) = armed(&mut w, 100);
+    attack(&mut w, c);
+    w.step(1);
+    w.send(c, ClientMessage::UseAbility { ability: HAYMAKER });
+    let out = w.step(1);
+    assert!(
+        out.iter().any(|o| matches!(&o.msg, ServerMessage::AbilityRefused { why, .. } if why == "Not with a gun.")),
+        "{out:?}"
+    );
+
+    let mut w = world(tough());
+    let c = w.join();
+    w.step(1);
+    w.send(
+        c,
+        ClientMessage::UseAbility {
+            ability: DOUBLE_TAP,
+        },
+    );
+    let out = w.step(1);
+    assert!(
+        out.iter().any(
+            |o| matches!(&o.msg, ServerMessage::AbilityRefused { why, .. } if why == "Needs a gun.")
+        ),
+        "{out:?}"
+    );
+}
+
+#[test]
+fn double_tap_fires_two_nails() {
+    let mut w = world(tough());
+    let (c, id) = armed(&mut w, 100);
+    attack(&mut w, c);
+    w.step(1);
+    let before = nails_worn(&w, id);
+    w.send(
+        c,
+        ClientMessage::UseAbility {
+            ability: DOUBLE_TAP,
+        },
+    );
+    let out = w.beats(3);
+    assert_eq!(shots(&out, c, id.0), 2);
+    assert_eq!(nails_worn(&w, id), before - 2);
+}
+
+#[test]
+fn nails_put_on_join_the_pile_and_come_off_whole() {
+    let mut w = world(tough());
+    let c = w.join_carrying(t(32, 32), &[(0, NAILS, 20)]);
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    w.send(c, ClientMessage::Equip { slot: 0 });
+    w.step(1);
+    assert_eq!(nails_worn(&w, id), 20);
+    let more = ItemStack {
+        item: NAILS,
+        count: 5,
+    };
+    w.world.players.get_mut(&id).unwrap().inventory.put(3, more);
+    w.send(c, ClientMessage::Equip { slot: 3 });
+    w.step(1);
+    assert_eq!(nails_worn(&w, id), 25);
+    assert!(w.world.players[&id].inventory.items().is_empty());
+    w.send(
+        c,
+        ClientMessage::Unequip {
+            slot: GearSlot::Ammo.index() as u8,
+        },
+    );
+    w.step(1);
+    assert_eq!(nails_worn(&w, id), 0);
+    let held = w.world.players[&id].inventory.items();
+    assert_eq!((held.len(), held[0].count), (1, 25));
+}
+
+#[test]
+fn one_piece_of_scrap_makes_fifteen_nails() {
+    let mut w = world(tough());
+    let c = w.join_carrying(t(32, 32), &[(0, SCRAP, 1), (1, SCRAP, 1)]);
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    w.send(
+        c,
+        ClientMessage::InteractObject {
+            object: BENCH,
+            x: 31,
+            y: 32,
+            option: 0,
+            run: false,
+        },
+    );
+    w.step(1);
+    w.send(
+        c,
+        ClientMessage::Make {
+            recipe: MAKE_NAILS,
+            amount: u32::MAX,
+        },
+    );
+    let out = w.beats(12);
+    let held = w.world.players[&id].inventory.items();
+    assert_eq!((held.len(), held[0].item, held[0].count), (1, NAILS, 30));
+    assert!(
+        said(&out, c).contains(&"You make nails.".to_string()),
+        "{out:?}"
+    );
+}

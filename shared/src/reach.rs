@@ -3,9 +3,10 @@
 //! A tile is in reach when it touches one side of the target's footprint (not a corner) with no wall between. A target
 //! that does not block (litter, say) can also be reached while standing on it.
 
-use crate::collision::CollisionMap;
+use crate::collision::{CollisionFlags, CollisionMap};
 use crate::content::ObjectDef;
 use crate::coords::{Direction, TileCoord};
+use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
 /// The rectangle of tiles a target covers.
@@ -59,6 +60,60 @@ pub fn in_reach(map: &CollisionMap, at: TileCoord, target: &Footprint, standable
     })
 }
 
+/// Whether someone on `at` can shoot `target`: within `range` tiles of its nearest tile, not standing in it, and
+/// with a clear line. The line takes every tile it touches; at a corner both ways round must be clear, so it reads the
+/// same from either end.
+pub fn line_of_fire(map: &CollisionMap, at: TileCoord, target: &Footprint, range: u8) -> bool {
+    if at.plane != target.plane || target.contains(at.x, at.y) {
+        return false;
+    }
+    let end = TileCoord::new(
+        at.x.clamp(target.x, target.x + target.width - 1),
+        at.y.clamp(target.y, target.y + target.length - 1),
+        at.plane,
+    );
+    let (dx, dy) = (end.x - at.x, end.y - at.y);
+    let (nx, ny) = (i64::from(dx.abs()), i64::from(dy.abs()));
+    if nx.max(ny) > i64::from(range) {
+        return false;
+    }
+    use Direction::*;
+    let across = if dx > 0 { E } else { W };
+    let up = if dy > 0 { N } else { S };
+    let solid = CollisionFlags::BLOCKED | CollisionFlags::BLOCK_PROJECTILE;
+    let step = |from: TileCoord, dir| {
+        let next = from.offset(dir);
+        map.shot_crosses(from, dir) && (next == end || !map.get(next).contains(solid))
+    };
+    let (mut tile, mut ix, mut iy) = (at, 0, 0);
+    while ix < nx || iy < ny {
+        // Which edge the line meets first: the next one across, the next one up, or both at a corner.
+        let order = ((1 + 2 * ix) * ny).cmp(&((1 + 2 * iy) * nx));
+        let clear = match order {
+            Ordering::Less => step(tile, across),
+            Ordering::Greater => step(tile, up),
+            Ordering::Equal => {
+                step(tile, across)
+                    && step(tile.offset(across), up)
+                    && step(tile, up)
+                    && step(tile.offset(up), across)
+            }
+        };
+        if !clear {
+            return false;
+        }
+        if order != Ordering::Greater {
+            tile = tile.offset(across);
+            ix += 1;
+        }
+        if order != Ordering::Less {
+            tile = tile.offset(up);
+            iy += 1;
+        }
+    }
+    true
+}
+
 /// Whether `target` is straight across a counter from `at`, with no wall on either side of it. `counters` are the
 /// tiles of objects that serve this way, so someone can be spoken to over a sill they cannot be walked up to.
 pub fn across_counter(
@@ -83,6 +138,81 @@ pub fn across_counter(
 mod tests {
     use super::*;
     use crate::collision::CollisionFlags as F;
+
+    #[test]
+    fn a_shot_carries_to_its_range_and_no_further() {
+        let m = open();
+        assert!(line_of_fire(&m, t(10, 10), &one(17, 10), 7));
+        assert!(line_of_fire(&m, t(10, 10), &one(17, 17), 7));
+        assert!(!line_of_fire(&m, t(10, 10), &one(18, 10), 7));
+        assert!(!line_of_fire(&m, t(10, 10), &one(10, 10), 7));
+        assert!(!line_of_fire(
+            &m,
+            TileCoord::new(10, 10, 1),
+            &one(12, 10),
+            7
+        ));
+    }
+
+    #[test]
+    fn tall_things_stop_a_shot_and_low_ones_do_not() {
+        for (flags, clear) in [
+            (F::BLOCKED | F::BLOCK_PROJECTILE, false),
+            (F::BLOCKED, true),
+            (F::BLOCKED | F::WATER, true),
+            (F::WALL_W | F::BLOCK_PROJECTILE, false),
+            (F::WALL_E | F::BLOCK_PROJECTILE, false),
+            (F::WALL_W, true),
+            (F::WALL_N | F::BLOCK_PROJECTILE, true),
+        ] {
+            let mut m = open();
+            m.add(t(13, 10), flags);
+            assert_eq!(
+                line_of_fire(&m, t(10, 10), &one(16, 10), 7),
+                clear,
+                "{flags:?}"
+            );
+            assert_eq!(
+                line_of_fire(&m, t(16, 10), &one(10, 10), 7),
+                clear,
+                "{flags:?} back"
+            );
+        }
+    }
+
+    #[test]
+    fn what_is_shot_at_does_not_hide_itself() {
+        let mut m = open();
+        m.add(t(13, 10), F::BLOCKED | F::BLOCK_PROJECTILE);
+        assert!(line_of_fire(&m, t(10, 10), &one(13, 10), 7));
+    }
+
+    #[test]
+    fn a_slanting_shot_reads_the_same_from_both_ends() {
+        for bx in 9..=17 {
+            for by in 9..=14 {
+                let mut m = open();
+                m.add(t(bx, by), F::BLOCKED | F::BLOCK_PROJECTILE);
+                for end in [t(16, 13), t(14, 12), t(13, 13)] {
+                    if [t(10, 10), end].contains(&t(bx, by)) {
+                        continue;
+                    }
+                    assert_eq!(
+                        line_of_fire(&m, t(10, 10), &one(end.x, end.y), 7),
+                        line_of_fire(&m, end, &one(10, 10), 7),
+                        "block {bx},{by} to {end:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_shot_does_not_slip_past_a_corner() {
+        let mut m = open();
+        m.add(t(11, 10), F::BLOCKED | F::BLOCK_PROJECTILE);
+        assert!(!line_of_fire(&m, t(10, 10), &one(12, 12), 7));
+    }
 
     fn t(x: i32, y: i32) -> TileCoord {
         TileCoord::new(x, y, 0)

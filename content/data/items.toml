@@ -279,3 +279,25 @@ stackable = true
 tradeable = true
 charge = 50
 actions = ["Charge"]
+
+[item.nail_gun]
+model = "items/nail_gun.tscn"
+name = "Nail gun"
+examine = "Built to hold a roof on. The safety guard is long gone."
+value = 40
+weight_g = 2400
+tradeable = true
+actions = ["Equip"]
+wear = { slot = "main_hand", model = "worn/nail_gun.tscn" }
+gear = { accuracy = 4, damage = 4, speed = 4, range = 7 }
+
+[item.nails]
+model = "items/nails.tscn"
+name = "Nails"
+examine = "Mostly straight. The bent ones fly in interesting directions."
+value = 1
+weight_g = 5
+stackable = true
+tradeable = true
+actions = ["Equip"]
+wear = { slot = "ammo" }

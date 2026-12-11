@@ -104,7 +104,8 @@ pub struct ImplantDef {
     pub ability: Option<String>,
 }
 
-/// Fighting stats of a worn item. Only the main hand has a `speed`, in beats.
+/// Fighting stats of a worn item. Only the main hand has a `speed`, in beats, and a `range`: a weapon with one shoots
+/// what is worn in the ammo slot, that many tiles.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GearDef {
@@ -116,6 +117,8 @@ pub struct GearDef {
     pub armour: u32,
     #[serde(default)]
     pub speed: u8,
+    #[serde(default)]
+    pub range: u8,
 }
 
 /// How an NPC fights, and what it leaves behind.
@@ -243,11 +246,18 @@ pub struct RecipeDef {
     pub station: String,
     /// Item key to how many one takes.
     pub inputs: BTreeMap<String, u32>,
-    /// Key of what comes out, one at a time.
+    /// Key of what comes out.
     pub output: String,
+    /// How many come out of one turn; more than one only of what stacks.
+    #[serde(default = "one_made")]
+    pub count: u32,
     /// What can go wrong over a fire.
     #[serde(default)]
     pub burns: Option<BurnDef>,
+}
+
+fn one_made() -> u32 {
+    1
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]

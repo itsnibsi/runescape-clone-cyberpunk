@@ -199,7 +199,7 @@ func _making() -> Variant:
 	panel.show_levels({"Fabrication": 5})
 	panel.open(station)
 	await get_tree().process_frame
-	if panel.title() != "Workbench" or panel.names() != ["Shiv", "Charge cell", "Eel trap", "Welding mask"]:
+	if panel.title() != "Workbench" or panel.names() != ["Nails", "Shiv", "Charge cell", "Nail gun", "Eel trap", "Welding mask"]:
 		return "the %s lists %s" % [panel.title(), panel.names()]
 	var notes := [panel.note_of("Shiv"), panel.note_of("Eel trap"), panel.note_of("Welding mask")]
 	if notes != ["1 scrap steel", "3 copper wire, 1 scrap steel", "Fabrication 15"]:

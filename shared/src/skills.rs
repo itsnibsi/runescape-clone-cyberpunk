@@ -13,10 +13,11 @@ pub enum Skill {
     Strength,
     Defence,
     Constitution,
+    Ranged,
 }
 
 impl Skill {
-    pub const ALL: [Skill; 8] = [
+    pub const ALL: [Skill; 9] = [
         Skill::Salvaging,
         Skill::Fabrication,
         Skill::Fishing,
@@ -25,6 +26,7 @@ impl Skill {
         Skill::Strength,
         Skill::Defence,
         Skill::Constitution,
+        Skill::Ranged,
     ];
 
     /// The XP a new character has: level 1 everywhere but Constitution, which starts at 10.
@@ -50,6 +52,7 @@ impl Skill {
             Skill::Strength => "Strength",
             Skill::Defence => "Defence",
             Skill::Constitution => "Constitution",
+            Skill::Ranged => "Ranged",
         }
     }
 
@@ -95,7 +98,8 @@ mod tests {
                 "Attack",
                 "Strength",
                 "Defence",
-                "Constitution"
+                "Constitution",
+                "Ranged"
             ]
         );
         for (i, skill) in Skill::ALL.into_iter().enumerate() {

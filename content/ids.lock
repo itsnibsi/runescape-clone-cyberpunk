@@ -2,14 +2,14 @@
 version = 1
 
 [next]
-item = 32
+item = 34
 npc = 21
 object = 72
 var = 6
 shop = 3
-recipe = 8
+recipe = 10
 quest = 3
-ability = 10
+ability = 12
 
 [item]
 bin_lid = 11
@@ -27,6 +27,8 @@ gnawed_bone = 27
 grip_brace = 31
 hand_line = 16
 hard_hat = 13
+nail_gun = 32
+nails = 33
 pipe_wrench = 6
 plank = 7
 pry_bar = 17
@@ -154,6 +156,8 @@ cooked_canal_fish = 1
 cooked_eel = 2
 cooked_mudcarp = 3
 eel_trap = 4
+nail_gun = 8
+nails = 9
 shiv = 5
 welding_mask = 6
 
@@ -164,11 +168,13 @@ errand = 2
 [ability]
 brace = 1
 clamp = 9
+double_tap = 10
 gash = 2
 haymaker = 3
 hobble = 4
 jab = 5
 one_two = 6
+pin = 11
 second_wind = 7
 sledge = 8
 

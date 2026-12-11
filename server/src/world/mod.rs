@@ -53,6 +53,8 @@ mod npc_tests;
 pub mod player;
 #[cfg(test)]
 mod quest_tests;
+#[cfg(test)]
+mod ranged_tests;
 pub mod scene;
 mod shop;
 #[cfg(test)]

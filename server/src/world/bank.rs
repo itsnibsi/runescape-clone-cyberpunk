@@ -6,7 +6,7 @@ use super::player::{Player, PlayerId};
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
 use shared::equipment::GearSlot;
-use shared::inventory::{Container, INVENTORY_SLOTS, ItemStack};
+use shared::inventory::{Container, INVENTORY_SLOTS, ItemStack, MAX_STACK};
 use shared::protocol::{ClientMessage, ServerMessage};
 
 const BANK_FULL: &str = "Your bank is full.";
@@ -134,8 +134,25 @@ impl World {
                 };
                 // Worked out on a copy, so that with no room for what comes off nothing changes at all.
                 let mut bank = player.bank.clone();
-                bank.remove(slot, 1);
-                let old = player.worn.get(gear.index());
+                // All the ammunition comes out together, as much as fits on the pile; of anything else, one.
+                let stackable = self.item_info.get(&item).is_some_and(|i| i.stackable);
+                let mut old = player.worn.get(gear.index());
+                let same = old.filter(|o| stackable && o.item == item);
+                let already = same.map_or(0, |o| o.count);
+                let taken = if stackable {
+                    let held = bank.get(slot).map_or(0, |s| s.count);
+                    held.min(MAX_STACK - already)
+                } else {
+                    1
+                };
+                if taken == 0 {
+                    return;
+                }
+                bank.remove(slot, taken);
+                let count = already + taken;
+                if same.is_some() {
+                    old = None;
+                }
                 if let Some(old) = old
                     && !bank.add(old.item, old.count, true)
                 {
@@ -144,9 +161,9 @@ impl World {
                     bank.compact();
                     player.bank = bank;
                     player.worn.take(gear.index());
-                    player.worn.put(gear.index(), ItemStack { item, count: 1 });
-                    changes.push((item, 1, "bank_withdraw"));
-                    changes.push((item, -1, "equip"));
+                    player.worn.put(gear.index(), ItemStack { item, count });
+                    changes.push((item, i64::from(taken), "bank_withdraw"));
+                    changes.push((item, -i64::from(taken), "equip"));
                     if let Some(old) = old {
                         changes.push((old.item, i64::from(old.count), "unequip"));
                         changes.push((old.item, -i64::from(old.count), "bank_deposit"));

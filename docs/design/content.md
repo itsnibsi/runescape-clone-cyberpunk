@@ -26,7 +26,8 @@ listed. Only Wear and Equip do anything yet, on items with a `wear` table (`docs
 | `object` | model | name and examine (both or neither; neither is scenery), category (`misc`), shape (`solid`; or `wall`), width (1), length (1), blocks_walk (true), blocks_projectiles (false), options ([]) |
 | `var` | type: `int` or `bool` | default (0 / false), sync (false) |
 | `varbit` | var (key of an `int` var), lsb, msb | |
-| `ability` | name, description, kind (`basic`, `threshold`, `ultimate`), skill, level | cooldown (0, beats), hits ([]), accuracy (0), bleed, stun (0), guard, heal (0); `combat.md` |
+| `ability` | name, description, kind (`basic`, `threshold`, `ultimate`), skill, level (a hitting ability opened by `ranged` needs a gun, any other needs there not to be one) | cooldown (0, beats), hits ([]), accuracy (0), bleed, stun (0), guard, heal (0); `combat.md` |
+| `recipe` | skill, level, xp, station, inputs, output | count (1; more only of what stacks), burns |
 | `shop` | name | stock ([]: item and count, at most 40; tradeable, worth something, not Scrip, once each) |
 
 - Do not list `Examine`, `Walk here` or `Cancel`: the client adds them.

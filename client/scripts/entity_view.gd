@@ -24,6 +24,11 @@ const LOW := 0.35
 const BAR_WIDTH := 0.8
 const BAR_THICK := 0.11
 const BAR_SHADER := preload("res://scripts/health_bar.gdshader")
+const NAIL_LENGTH := 0.35
+const NAIL_HEIGHT := 1.0
+## Metres a second: quick, but slow enough to be seen.
+const NAIL_SPEED := 28.0
+const NAIL_COLOR := Color(0.9, 0.88, 0.8)
 const LUNGE := 0.3
 const BAR_SECONDS := 8.0
 const HIT_SECONDS := 1.0
@@ -42,6 +47,8 @@ var _speech: Label3D
 var _speech_left := 0.0
 var _bar: MeshInstance3D
 var _fill := 1.0
+## How many nails have been sent from here, for the smoke test.
+var shots_shown := 0
 var _strike: Tween
 var _bar_left := 0.0
 var _health := Vector2i(-1, -1)
@@ -151,6 +158,30 @@ func health_bar() -> float:
 func attack(point: Vector3) -> void:
 	face(point)
 	_jolt(Vector3(0.0, 0.0, LUNGE), 0.09, 0.2)
+
+## Fire at `point`: turn to it, kick back, and send a nail there.
+func shoot(point: Vector3) -> void:
+	face(point)
+	_jolt(Vector3(0.0, 0.0, -LUNGE * 0.3), 0.04, 0.12)
+	var nail := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = Vector3(0.03, 0.03, NAIL_LENGTH)
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = NAIL_COLOR
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shape.material = paint
+	nail.mesh = shape
+	nail.top_level = true
+	add_child(nail)
+	var from := global_position + Vector3.UP * NAIL_HEIGHT
+	var to := point + Vector3.UP * NAIL_HEIGHT
+	nail.global_position = from
+	if not from.is_equal_approx(to):
+		nail.look_at(to)
+	var flight := nail.create_tween()
+	flight.tween_property(nail, "global_position", to, from.distance_to(to) / NAIL_SPEED)
+	flight.tween_callback(nail.queue_free)
+	shots_shown += 1
 
 ## Take a hit: knocked back a little.
 func flinch() -> void:

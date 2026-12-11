@@ -33,6 +33,14 @@ static func draw(on: CanvasItem, key: String, at: Vector2, side: float, color: C
 			on.draw_polyline([Vector2(18, 4), Vector2(6, 4), Vector2(6, 10), Vector2(11, 10)], color, 2.5, true)
 			on.draw_polyline([Vector2(18, 20), Vector2(6, 20), Vector2(6, 14), Vector2(11, 14)], color, 2.5, true)
 			on.draw_line(Vector2(9, 12), Vector2(22, 12), color, 3.0, true)
+		"ability.double_tap":  # two nails in flight
+			for y: float in [8.0, 16.0]:
+				on.draw_line(Vector2(4, y), Vector2(19, y), color, 2.0, true)
+				on.draw_line(Vector2(4, y - 3.0), Vector2(4, y + 3.0), color, 2.0, true)
+		"ability.pin":  # a nail through a boot
+			on.draw_line(Vector2(12, 2), Vector2(12, 21), color, 2.5, true)
+			on.draw_line(Vector2(8, 3), Vector2(16, 3), color, 2.5, true)
+			on.draw_polyline([Vector2(5, 12), Vector2(5, 19), Vector2(20, 19)], color, 2.0, true)
 		_:
 			on.draw_circle(Vector2(12, 12), 6.0, color, false, 2.0, true)
 	on.draw_set_transform(Vector2.ZERO)

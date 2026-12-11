@@ -143,14 +143,15 @@ impl ContentLibrary {
     }
 
     /// Every ability as `{id, key, name, description, kind, skill, level, cooldown (seconds), cost, targeted}`: the
-    /// basic ones first, each kind by level.
+    /// melee ones before the ranged, then the basic ones first, each kind by level.
     #[func]
     fn abilities(&self) -> VarArray {
         let mut list: Vec<_> = self.defs.abilities.iter().collect();
         // Implant abilities come last: they are not there for everybody.
         list.sort_by_key(|(_, a)| {
             let implant = a.kind == AbilityKind::Implant;
-            (implant, a.kind.cost(), a.level, a.name.clone())
+            let ranged = a.skill == Some(shared::skills::Skill::Ranged);
+            (implant, ranged, a.kind.cost(), a.level, a.name.clone())
         });
         list.into_iter()
             .map(|(key, def)| {
@@ -245,6 +246,7 @@ impl ContentLibrary {
         strength: i64,
         defence: i64,
         constitution: i64,
+        ranged: i64,
         worn: PackedInt64Array,
     ) -> VarDictionary {
         let level = |n: i64| u8::try_from(n).unwrap_or(1);
@@ -253,8 +255,9 @@ impl ContentLibrary {
             strength: level(strength),
             defence: level(defence),
             constitution: level(constitution),
+            ranged: level(ranged),
         };
-        let (mut accuracy, mut damage, mut armour) = (0, 0, 0);
+        let (mut accuracy, mut damage, mut armour, mut gun) = (0, 0, 0, false);
         for &id in worn.as_slice() {
             let gear = self
                 .defs
@@ -266,11 +269,13 @@ impl ContentLibrary {
                 accuracy += gear.accuracy;
                 damage += gear.damage;
                 armour += gear.armour;
+                gun |= gear.range > 0;
             }
         }
         vdict! {
             "level" => i64::from(combat_level(levels)),
-            "max_hit" => i64::from(max_hit(levels.strength, damage)),
+            "max_hit" => i64::from(max_hit(if gun { levels.ranged } else { levels.strength }, damage)),
+            "gun" => gun,
             "accuracy" => i64::from(accuracy),
             "armour" => i64::from(armour),
         }
@@ -367,6 +372,7 @@ impl ContentLibrary {
             "examine" => def.examine.as_str(),
             "model" => def.model.as_str(),
             "stackable" => def.stackable,
+            "gun" => def.gear.is_some_and(|g| g.range > 0),
             "heal" => i64::from(def.heal),
             "charge" => i64::from(def.charge),
             "implant_slot" => def.implant.as_ref().map_or(-1, |i| i.slot.index() as i64),

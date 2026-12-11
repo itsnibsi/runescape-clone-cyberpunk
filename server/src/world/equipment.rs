@@ -5,6 +5,7 @@ use super::player::{Player, PlayerId};
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
 use shared::equipment::GearSlot;
+use shared::inventory::{ItemStack, MAX_STACK};
 use shared::protocol::ServerMessage;
 
 impl World {
@@ -31,8 +32,18 @@ impl World {
             return;
         };
         player.inventory.take(slot);
-        let old = player.worn.take(gear.index());
-        player.worn.put(gear.index(), stack);
+        let mut old = player.worn.take(gear.index());
+        // More of the same ammunition goes on the pile.
+        let mut worn = stack;
+        if let Some(same) = old.filter(|o| gear == GearSlot::Ammo && o.item == stack.item) {
+            worn.count = same.count.saturating_add(stack.count).min(MAX_STACK);
+            let over = same.count.saturating_add(stack.count) - worn.count;
+            old = (over > 0).then_some(ItemStack {
+                item: stack.item,
+                count: over,
+            });
+        }
+        player.worn.put(gear.index(), worn);
         let mut changes = vec![(stack.item, -i64::from(stack.count), "equip")];
         if let Some(old) = old {
             player.inventory.put(slot, old);
@@ -49,7 +60,8 @@ impl World {
         let Some(stack) = player.worn.get(usize::from(slot)) else {
             return;
         };
-        if !player.inventory.add(stack.item, stack.count, false) {
+        let stackable = self.item_info.get(&stack.item).is_some_and(|i| i.stackable);
+        if !player.inventory.add(stack.item, stack.count, stackable) {
             return out.push(Outbound {
                 conn: player.conn,
                 msg: ServerMessage::GameMessage {

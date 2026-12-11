@@ -3,6 +3,7 @@ extends VBoxContainer
 ## what was clicked.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const ItemCounts := preload("res://scripts/item_counts.gd")
 const ItemIcons := preload("res://scripts/ui/item_icons.gd")
 const ImplantsPage := preload("res://scripts/ui/implants_page.gd")
 const GAP := 2.0
@@ -140,6 +141,10 @@ func _paint() -> void:
 				_grid.draw_texture_rect(icon, rect.grow(-3.0), false)
 			else:
 				_grid.draw_rect(rect.grow(-10.0), Color(1.0, 0.0, 1.0))
+			var held: int = items[slot].count
+			if held > 1:
+				_grid.draw_string(font, rect.position + Vector2(3.0, 11.0), ItemCounts.short(held),
+					HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL, ItemCounts.color(held))
 		elif slot < names.size():
 			var lines := names[slot].split(" ")
 			var top := rect.get_center().y - (lines.size() - 1) * 5.0 + 3.0

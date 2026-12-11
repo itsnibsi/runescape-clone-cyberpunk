@@ -20,7 +20,8 @@ impl World {
         let Some(player) = self.players.get(&id) else {
             return false;
         };
-        let what = with_article(&self.spoken_name(recipe.output));
+        let name = self.spoken_name(recipe.output);
+        let what = with_article(&name);
         tell(player, format!("You make {what}."), out);
         self.craft(id, recipe, recipe.output, recipe.xp, out)
     }

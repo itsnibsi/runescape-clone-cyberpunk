@@ -77,6 +77,7 @@ pub(super) fn scene(fight: Fight) -> Scene {
             damage: 40,
             armour: 0,
             speed: 3,
+            range: 0,
         }),
         ..item("club")
     };

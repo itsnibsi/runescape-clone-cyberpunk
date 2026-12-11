@@ -73,6 +73,7 @@ pub struct Levels {
     pub strength: u8,
     pub defence: u8,
     pub constitution: u8,
+    pub ranged: u8,
 }
 
 impl Levels {
@@ -84,6 +85,7 @@ impl Levels {
             strength: level(Skill::Strength),
             defence: level(Skill::Defence),
             constitution: level(Skill::Constitution).max(1),
+            ranged: level(Skill::Ranged),
         }
     }
 }
@@ -139,7 +141,9 @@ pub fn share(total: u32, parts: u32, first: u32, index: u32) -> u32 {
 /// One number for how dangerous a fighter is.
 pub fn combat_level(levels: Levels) -> u32 {
     let guard = u32::from(levels.defence) + u32::from(levels.constitution);
-    let blows = u32::from(levels.attack) + u32::from(levels.strength);
+    // Whichever way they fight best.
+    let melee = u32::from(levels.attack) + u32::from(levels.strength);
+    let blows = melee.max(2 * u32::from(levels.ranged));
     (guard * 250 + blows * 325) / 1000
 }
 
@@ -182,9 +186,15 @@ mod tests {
             strength,
             defence,
             constitution,
+            ranged: 1,
         };
         assert_eq!(combat_level(levels(1, 1, 1, 10)), 3);
         assert_eq!(combat_level(levels(99, 99, 99, 99)), 113);
+        let marksman = Levels {
+            ranged: 99,
+            ..levels(1, 1, 99, 99)
+        };
+        assert_eq!(combat_level(marksman), 113);
     }
 
     #[test]
@@ -237,7 +247,8 @@ mod tests {
                 attack: 1,
                 strength: 1,
                 defence: 1,
-                constitution: 10
+                constitution: 10,
+                ranged: 1
             }
         );
     }

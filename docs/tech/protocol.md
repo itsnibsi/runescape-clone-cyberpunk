@@ -28,6 +28,10 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 28 (Ranged)
+Server adds `Shot { attacker, target }` (the last message in the list), before the `Hit` of every shot, to those who see
+either. `Skills { xp }` has one more entry, Ranged, at the end.
+
 ### Protocol 27 (implants)
 Client adds `UseCell { slot }`: use up the charge cell in that inventory slot. Server adds, to the player alone,
 `Implants { items }` (fitted implants by implant slot, when they change and on joining with any) and

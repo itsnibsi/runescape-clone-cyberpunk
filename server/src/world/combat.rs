@@ -24,7 +24,7 @@ use shared::equipment::GearSlot;
 use shared::inventory::ItemStack;
 use shared::pathfinding::{find_path, find_path_to};
 use shared::protocol::{Effect, EntityMove, ServerMessage};
-use shared::reach::{Footprint, in_reach};
+use shared::reach::{Footprint, in_reach, line_of_fire};
 use shared::skills::Skill;
 
 /// What every fighter has: health, whom it is fighting, and when it may swing next.
@@ -57,6 +57,10 @@ pub(super) enum Event {
         target: u32,
         damage: u32,
     },
+    Shot {
+        attacker: u32,
+        target: u32,
+    },
     Health {
         entity: u32,
         current: u32,
@@ -88,8 +92,11 @@ pub(super) struct Stats {
     pub(super) speed: u8,
     /// Percent added to the chance to hit.
     pub(super) boost: u32,
+    /// How far it shoots; 0 fights hand to hand.
+    pub(super) range: u8,
 }
 
+const NO_NAILS: &str = "You have no nails.";
 const KNOCKED_OUT: &str = "You black out. You wake at the clinic.";
 const NOT_FOOD: &str = "You can't eat that.";
 pub(super) const NO_FIGHTING: &str = "You can't fight here.";
@@ -167,6 +174,7 @@ impl World {
                 armour: 0,
                 speed: UNARMED_SPEED_BEATS,
                 boost: self.implant_boost(player),
+                range: 0,
             };
             for slot in GearSlot::ALL {
                 let worn = player.worn.get(slot.index());
@@ -177,7 +185,13 @@ impl World {
                 stats.armour += gear.armour;
                 if slot == GearSlot::MainHand && gear.speed > 0 {
                     stats.speed = gear.speed;
+                    stats.range = gear.range;
                 }
+            }
+            // With a gun, one skill decides both how often and how hard.
+            if stats.range > 0 {
+                stats.attack = levels.ranged;
+                stats.strength = levels.ranged;
             }
             return Some(stats);
         }
@@ -191,7 +205,62 @@ impl World {
             armour: fight.armour,
             speed: fight.speed,
             boost: 0,
+            range: 0,
         })
+    }
+
+    /// How far `id` shoots; 0 if it fights hand to hand.
+    pub(super) fn range_of(&self, id: u32) -> u8 {
+        self.stats_of(id).map_or(0, |s| s.range)
+    }
+
+    /// Whether `id` is a player holding a gun with nothing to put in it.
+    fn out_of_ammo(&self, id: u32) -> bool {
+        let Some(player) = self.players.get(&PlayerId(id)) else {
+            return false;
+        };
+        self.range_of(id) > 0 && player.worn.get(GearSlot::Ammo.index()).is_none()
+    }
+
+    /// Whether `id` can reach `target` from where it stands, with what it holds.
+    fn can_hit(&self, id: u32, at: TileCoord, there: &Footprint) -> bool {
+        match self.range_of(id) {
+            0 => in_reach(&self.collision, at, there, false),
+            range => line_of_fire(&self.collision, at, there, range),
+        }
+    }
+
+    /// Drop the fight of a player with nothing to shoot, and say why.
+    fn stop_for_ammo(&mut self, id: PlayerId) {
+        if let Some(player) = self.players.get_mut(&id) {
+            player.creature.target = None;
+            player.armed = None;
+            player.queued = None;
+            tell(player, NO_NAILS, &mut self.pending_out);
+        }
+    }
+
+    /// One of what is in the ammo slot leaves with the shot. False if there was none.
+    fn spend_ammo(&mut self, id: PlayerId) -> bool {
+        let Some(player) = self.players.get_mut(&id) else {
+            return false;
+        };
+        let slot = GearSlot::Ammo.index();
+        let Some(held) = player.worn.get(slot) else {
+            return false;
+        };
+        player.worn.remove(slot, 1);
+        player.worn_dirty = true;
+        let mut save = save_of(player);
+        save.audit.push(AuditEntry {
+            tick: self.tick,
+            character_id: Some(player.character_id),
+            item: held.item,
+            count: -1,
+            reason: "shot",
+        });
+        self.saves.push(save);
+        true
     }
 
     pub(super) fn tell_health(&mut self, id: u32) {
@@ -226,10 +295,15 @@ impl World {
             return;
         }
         let safe = self.in_safe_zone(id.0) || self.in_safe_zone(npc);
+        let empty = self.out_of_ammo(id.0);
         if let Some(player) = self.players.get_mut(&id) {
             if safe {
                 player.creature.target = None;
                 return tell(player, NO_FIGHTING, out);
+            }
+            if empty {
+                player.creature.target = None;
+                return tell(player, NO_NAILS, out);
             }
             player.creature.target = Some(npc);
         }
@@ -307,7 +381,11 @@ impl World {
                 }
                 continue;
             };
-            if !in_reach(&self.collision, at, &there, false) {
+            if self.out_of_ammo(id) {
+                self.stop_for_ammo(PlayerId(id));
+                continue;
+            }
+            if !self.can_hit(id, at, &there) {
                 self.keep_up(id, target);
                 continue;
             }
@@ -414,6 +492,12 @@ impl World {
             return false;
         };
         let tick = self.tick;
+        if a.range > 0 && self.players.contains_key(&PlayerId(attacker)) {
+            if !self.spend_ammo(PlayerId(attacker)) {
+                return false;
+            }
+            self.combat_events.push(Event::Shot { attacker, target });
+        }
         if let Some(c) = self.creature_mut(attacker) {
             c.last_fight = tick;
         }
@@ -434,11 +518,12 @@ impl World {
             0
         };
         // Being hit is an answer: whoever was not fighting turns on the one who hit.
-        // Someone busy, or walking away, is not pulled into it.
+        // Someone busy, or walking away, or with an empty gun, is not pulled into it.
         let free = self
             .players
             .get(&PlayerId(target))
-            .is_none_or(|p| p.work.is_none() && p.path.is_empty() && p.pending.is_none());
+            .is_none_or(|p| p.work.is_none() && p.path.is_empty() && p.pending.is_none())
+            && !self.out_of_ammo(target);
         if let Some(c) = self.creature_mut(target)
             && c.target.is_none()
             && free
@@ -501,6 +586,9 @@ impl World {
 
     /// What this player's hits train.
     fn combat_skills(&self, id: PlayerId) -> &'static [Skill] {
+        if self.range_of(id.0) > 0 {
+            return &[Skill::Ranged];
+        }
         style_skills(self.combat_style.map_or(0, |var| self.var(id, var, 0)))
     }
 
@@ -732,6 +820,9 @@ impl World {
                         target,
                         damage,
                     },
+                    Event::Shot { attacker, target } if sees(attacker) || sees(target) => {
+                        ServerMessage::Shot { attacker, target }
+                    }
                     Event::Health {
                         entity,
                         current,

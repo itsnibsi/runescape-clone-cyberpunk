@@ -17,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 27;
+pub const PROTOCOL_VERSION: u16 = 28;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -413,6 +413,11 @@ pub enum ServerMessage {
     /// The recipient's implant charge, 0 to 100: on joining and whenever it changes.
     Charge {
         percent: u8,
+    },
+    /// `attacker` has shot at `target`; the `Hit` that follows says what it did.
+    Shot {
+        attacker: u32,
+        target: u32,
     },
 }
 

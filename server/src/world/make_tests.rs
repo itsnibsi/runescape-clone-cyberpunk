@@ -66,6 +66,7 @@ fn world(burn: u8) -> TestWorld {
         station,
         inputs: inputs.to_vec(),
         output,
+        count: 1,
         burns: None,
     };
     let mut meal = recipe(Skill::Cooking, 1, FIRE, &[(RAW, 1)], COOKED);

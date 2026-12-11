@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mbkbb"]
+albedo_color = Color(0.8, 0.58, 0.12, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_mubti"]
+material = SubResource("StandardMaterial3D_mbkbb")
+size = Vector3(0.3, 0.11, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flxwt"]
+albedo_color = Color(0.14, 0.14, 0.13, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_gb4q1"]
+material = SubResource("StandardMaterial3D_flxwt")
+size = Vector3(0.07, 0.15, 0.065)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2f3im"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_ntbe0"]
+material = SubResource("StandardMaterial3D_2f3im")
+size = Vector3(0.11, 0.05, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yt6nu"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_3m6i7"]
+material = SubResource("StandardMaterial3D_yt6nu")
+size = Vector3(0.06, 0.1, 0.05)
+
+[node name="NailGun" type="Node3D" unique_id=1056090467]
+metadata/bone = "Wrist.R"
+
+[node name="@MeshInstance3D@133" type="MeshInstance3D" parent="." unique_id=1566016060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.17, 0)
+mesh = SubResource("BoxMesh_mubti")
+
+[node name="@MeshInstance3D@134" type="MeshInstance3D" parent="." unique_id=813001120]
+transform = Transform3D(0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0, 0, 1, 0.01, 0.08, 0)
+mesh = SubResource("BoxMesh_gb4q1")
+
+[node name="@MeshInstance3D@135" type="MeshInstance3D" parent="." unique_id=1637712212]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.18, 0)
+mesh = SubResource("BoxMesh_ntbe0")
+
+[node name="@MeshInstance3D@136" type="MeshInstance3D" parent="." unique_id=888428207]
+transform = Transform3D(0.9702957, 0.2419219, 0, -0.2419219, 0.9702957, 0, 0, 0, 1, -0.16, 0.08, 0)
+mesh = SubResource("BoxMesh_3m6i7")

@@ -123,6 +123,10 @@ pub enum ClientEvent {
         target: u32,
         damage: u32,
     },
+    Shot {
+        attacker: u32,
+        target: u32,
+    },
     /// Our adrenaline, 0 to 100.
     Adrenaline(u8),
     /// Waits that have just started, as ticks left: the global one, and `(ability, ticks)`.
@@ -673,6 +677,9 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             current,
             max,
         }],
+        ServerMessage::Shot { attacker, target } => {
+            vec![ClientEvent::Shot { attacker, target }]
+        }
         ServerMessage::Hit {
             attacker,
             target,

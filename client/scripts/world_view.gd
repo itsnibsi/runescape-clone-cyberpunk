@@ -100,6 +100,8 @@ var ability_bar: AbilityBar
 var ability_book: AbilityBook
 var _levels := {}  # skill name -> level
 var _worn_ids: Array = []
+## Entity ids whose next hit has been shown as a shot.
+var _shooters := {}
 var help: Control
 var quest_book: Control
 const RAY_STEP := 0.25
@@ -680,6 +682,7 @@ func _handle_event(event: Dictionary) -> void:
 			bank.gear.show_items(event.items)
 			slot_panels.equipment.show_items(event.items)
 			_worn_ids = event.items.map(func(i: Dictionary) -> int: return i.item)
+			abilities.set_gun(_library != null and _worn_ids.any(func(id: int) -> bool: return _library.item(id).get("gun", false)))
 			_show_figures()
 			if views.has(conn.own_id()):
 				var ids: Array = event.items.map(func(i: Dictionary) -> int: return i.item)
@@ -735,11 +738,17 @@ func _handle_event(event: Dictionary) -> void:
 				slot_panels.skills.show_health(event.current, event.max)
 				character.show_health(event.current, event.max)
 				minimap.show_health(event.current, event.max)
+		"shot":
+			if views.has(event.attacker) and views.has(event.target):
+				views[event.attacker].shoot(views[event.target].position)
+				_shooters[event.attacker] = true
 		"hit":
 			if views.has(event.target):
 				views[event.target].show_hit(event.damage)
 			if views.has(event.attacker) and views.has(event.target):
-				views[event.attacker].attack(views[event.target].position)
+				# A shot is already shown; only a blow lunges.
+				if not _shooters.erase(event.attacker):
+					views[event.attacker].attack(views[event.target].position)
 				if event.damage > 0:
 					views[event.target].flinch()
 		"working":
@@ -775,7 +784,8 @@ func _show_figures() -> void:
 	if _library == null or _levels.is_empty():
 		return
 	character.show_figures(_library.combat_figures(_levels.get("Attack", 1), _levels.get("Strength", 1),
-		_levels.get("Defence", 1), _levels.get("Constitution", 1), PackedInt64Array(_worn_ids)))
+		_levels.get("Defence", 1), _levels.get("Constitution", 1), _levels.get("Ranged", 1),
+		PackedInt64Array(_worn_ids)))
 
 func _show_journal() -> void:
 	var entries: Array = guide.journal()

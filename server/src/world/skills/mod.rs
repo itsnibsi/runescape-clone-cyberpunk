@@ -16,8 +16,11 @@ use shared::protocol::ServerMessage;
 use shared::skills::Skill;
 use shared::xp::{MAX_LEVEL, clamp_xp, level_for_xp, xp_for_level};
 
-/// "an eel", "a pry bar".
+/// "an eel", "a pry bar", "nails".
 fn with_article(name: &str) -> String {
+    if name.ends_with('s') {
+        return name.into();
+    }
     let article = if name.starts_with(['a', 'e', 'i', 'o', 'u']) {
         "an"
     } else {
@@ -34,7 +37,9 @@ fn verb(skill: Skill) -> &'static str {
         Skill::Fishing => "catch",
         Skill::Cooking => "cook",
         // The combat skills open abilities.
-        Skill::Attack | Skill::Strength | Skill::Defence | Skill::Constitution => "use",
+        Skill::Attack | Skill::Strength | Skill::Defence | Skill::Constitution | Skill::Ranged => {
+            "use"
+        }
     }
 }
 

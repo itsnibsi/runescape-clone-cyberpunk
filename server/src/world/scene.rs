@@ -71,6 +71,8 @@ pub struct Recipe {
     /// `(item, how many)`.
     pub inputs: Vec<(u32, u32)>,
     pub output: u32,
+    /// How many one turn gives.
+    pub count: u32,
     pub burns: Option<Burn>,
 }
 
@@ -458,6 +460,7 @@ fn recipe(content: &Content, def: &RecipeDef) -> Option<Recipe> {
             .map(|(key, &n)| Some((id(key)?, n)))
             .collect::<Option<_>>()?,
         output: id(&def.output)?,
+        count: def.count,
         burns,
     })
 }
@@ -651,7 +654,7 @@ mod tests {
         let bel = scene.npcs.iter().find(|n| n.name == "Bel").unwrap();
         assert_eq!(bel.options, ["Trade", "Talk to"]);
         let stall = bel.life.shop.unwrap();
-        assert_eq!(scene.shops[&stall].len(), 8);
+        assert_eq!(scene.shops[&stall].len(), 10);
         assert_eq!(scene.currency, id("item.scrip"));
         for key in [
             "item.scrip",

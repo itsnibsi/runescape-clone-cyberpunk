@@ -26,7 +26,10 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
 - **Equip** (hands) or **Wear** (the rest) puts an item on. A filled slot swaps: the old item takes the inventory slot
   the new one left, so it always fits.
 - In the Equipment window a left click is **Unequip**, to the first free slot; with none, "Your inventory is full."
-- Worn items weigh as much as carried ones. Nothing worn gives bonuses or has requirements yet.
+- Worn items weigh as much as carried ones. Fighting bonuses are the `gear` table (`combat.md`); nothing has
+  requirements yet.
+- **Ammunition** (the ammo slot) is the one thing that stacks when worn: more of the same goes on the pile, and it comes
+  off, or out of the bank, all together.
 - Head, main hand, off hand and back show on the character, to others too (`docs/design/characters.md`).
 - Equipping and unequipping save the character at once, with `equip` and `unequip` audit lines.
 

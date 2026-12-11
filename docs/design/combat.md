@@ -2,13 +2,13 @@
 
 Plans: `docs/plans/2026-12-08-combat.md` (outline), `done/2026-12-09-combat-fight.md` (part 1) and
 `done/2026-12-10-combat-death.md` (part 2) and
-`2026-12-10-abilities.md` (part 3). Code: `shared::combat`
+`2026-12-10-abilities.md` (part 3), then `2026-12-11-combat-ranged.md` (part 4). Code: `shared::combat`
 (the maths), `server/src/world/combat.rs`, `server/src/world/abilities.rs`, `server/src/world/cache.rs` (death), `docs/tech/decisions/0015-combat-numbers.md`.
 
-## What exists (parts 1 to 3: a fight, death and abilities)
-Melee between any two creatures; for now a player against a feral dog. Looks are placeholders.
+## What exists (a fight, death, abilities and Ranged)
+Any two creatures can fight; creatures are all melee. Looks are placeholders.
 
-- **Skills:** Attack, Strength, Defence, Constitution (Ranged waits for part 4). Constitution starts at level 10; health is
+- **Skills:** Attack, Strength, Defence, Constitution and Ranged. Constitution starts at level 10; health is
   10 per level, so a new character has 100. Health is saved (schema 9); a save without it loads at full health.
 - **Starting a fight:** right click an NPC with an `Attack` option (a `fight` table in its definition), or left click when it
   is first. The player walks up, then swings the tick they arrive. Reach is orthogonal, like every action.
@@ -36,6 +36,19 @@ Melee between any two creatures; for now a player against a feral dog. Looks are
   hit numbers that rise from the target (0 is a miss), and Health in the Skills window. A model that animates itself
   (`set_motion`) and carries `metadata/height` can stand in for a rigged person.
 - **Dev:** `::setlevel constitution <n>` also fills health.
+
+## Ranged
+- **Nail gun** (main hand, speed 4, accuracy 4, damage 4, range 7) and **Nails** (ammo slot). Both are made at the
+  workbench (the gun at Fabrication 3; 15 nails from one scrap steel), and Bel sells both.
+- With the gun, the Ranged level decides both how often and how hard, and damage pays Ranged and Constitution; the
+  style choice waits for a blade again. Combat level counts the better of Attack + Strength or twice Ranged.
+- **Line of fire** (`shared::reach::line_of_fire`): within range with every tile the line touches clear. Objects with
+  `blocks_projectiles` stop it; water, low things and fences do not. Out of range or blocked, you walk until you can.
+- **Ammunition:** each shot takes one nail for good (audit `shot`, saved at once). With none, there is no fight and chat
+  says so; being bitten then does not turn you back into it.
+- **Abilities:** **Double tap** (two lighter shots) and **Pin** (the target cannot swing for 5 beats) need the gun; the
+  melee blows are refused with it. Brace, Second wind and Clamp work with either.
+- Client: a placeholder gun in the hand and a nail drawn from shooter to target.
 
 ## The recovery cache
 - It stands on the tile where you fell. Only you are told of it. Left click or **Recover** walks over and takes what
@@ -98,6 +111,8 @@ worn item (`speed` only on a main-hand weapon, and required there); `heal` and `
   come with the art pass.
 
 ## Intended (later parts)
+- Aggression and the Yard Guard (part 4, second half).
+- A ranged style choice, recovering ammunition, creatures that shoot.
 - **Ability bars:** several, with rebindable keys.
 - Weapon-specific and area abilities.
 - **Combat triangle:** Melee > Ranged > Netrunning > Melee (affects accuracy and damage taken).

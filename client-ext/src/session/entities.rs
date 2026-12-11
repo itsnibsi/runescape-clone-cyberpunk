@@ -207,6 +207,7 @@ impl EntityTable {
             | ClientEvent::Chat { .. }
             | ClientEvent::Inventory(_)
             | ClientEvent::Equipment(_)
+            | ClientEvent::Shot { .. }
             | ClientEvent::BankOpened(_)
             | ClientEvent::Bank(_)
             | ClientEvent::BankClosed

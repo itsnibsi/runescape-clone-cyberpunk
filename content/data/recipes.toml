@@ -56,3 +56,20 @@ xp = 25
 station = "object.workbench"
 inputs = { "item.spent_cell" = 1, "item.copper_wire" = 2 }
 output = "item.charge_cell"
+
+[recipe.nails]
+skill = "fabrication"
+level = 1
+xp = 10
+station = "object.workbench"
+inputs = { "item.scrap_steel" = 1 }
+output = "item.nails"
+count = 15
+
+[recipe.nail_gun]
+skill = "fabrication"
+level = 3
+xp = 50
+station = "object.workbench"
+inputs = { "item.scrap_steel" = 3, "item.copper_wire" = 2 }
+output = "item.nail_gun"

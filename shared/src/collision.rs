@@ -107,6 +107,19 @@ impl CollisionMap {
         wall_on_edge(self, from, dir)
     }
 
+    /// Whether a shot crosses the edge of one orthogonal step from `from`: only a wall on a tile that stops
+    /// projectiles stops it, so a fence is shot through and a shed wall is not.
+    pub fn shot_crosses(&self, from: TileCoord, dir: Direction) -> bool {
+        let Some((leave, enter)) = edge_flags(dir) else {
+            return false;
+        };
+        let stops = |t: TileCoord, wall| {
+            self.get(t)
+                .contains(wall | CollisionFlags::BLOCK_PROJECTILE)
+        };
+        !stops(from, leave) && !stops(from.offset(dir), enter)
+    }
+
     /// Copy the flags of the `size` x `size` tiles whose south-west corner is `origin` into a [`FlagWindow`].
     ///
     /// Copies whole row spans per map square instead of probing tile by tile, so one search pays a handful of
@@ -193,14 +206,22 @@ fn step_legal(src: &impl FlagSource, from: TileCoord, dir: Direction) -> bool {
     }
 }
 
+/// The wall flags of the edge an orthogonal step crosses: on the tile left and on the tile entered.
+fn edge_flags(dir: Direction) -> Option<(CollisionFlags, CollisionFlags)> {
+    use CollisionFlags as F;
+    match dir {
+        Direction::N => Some((F::WALL_N, F::WALL_S)),
+        Direction::E => Some((F::WALL_E, F::WALL_W)),
+        Direction::S => Some((F::WALL_S, F::WALL_N)),
+        Direction::W => Some((F::WALL_W, F::WALL_E)),
+        _ => None,
+    }
+}
+
 /// A wall between two tiles may be recorded on either of them.
 fn wall_on_edge(src: &impl FlagSource, from: TileCoord, dir: Direction) -> bool {
-    let (leave, enter) = match dir {
-        Direction::N => (CollisionFlags::WALL_N, CollisionFlags::WALL_S),
-        Direction::E => (CollisionFlags::WALL_E, CollisionFlags::WALL_W),
-        Direction::S => (CollisionFlags::WALL_S, CollisionFlags::WALL_N),
-        Direction::W => (CollisionFlags::WALL_W, CollisionFlags::WALL_E),
-        _ => return false,
+    let Some((leave, enter)) = edge_flags(dir) else {
+        return false;
     };
     src.flags_at(from).contains(leave) || src.flags_at(from.offset(dir)).contains(enter)
 }

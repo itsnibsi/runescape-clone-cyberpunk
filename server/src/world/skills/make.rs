@@ -144,11 +144,11 @@ impl World {
             return Some(NO_MATERIALS.into());
         };
         // Whatever comes out of it has to have somewhere to go.
-        let burnt = recipe.burns.map(|b| b.item);
-        let full = [Some(recipe.output), burnt]
+        let burnt = recipe.burns.map(|b| (b.item, 1));
+        let full = [Some((recipe.output, recipe.count)), burnt]
             .into_iter()
             .flatten()
-            .any(|item| !without.clone().add(item, 1, self.stacks(item)));
+            .any(|(item, count)| !without.clone().add(item, count, self.stacks(item)));
         full.then(|| FULL.into())
     }
 
@@ -165,6 +165,12 @@ impl World {
         xp: u32,
         out: &mut Vec<Outbound>,
     ) -> bool {
+        // What goes wrong over a fire comes out one at a time.
+        let made = if result == recipe.output {
+            recipe.count
+        } else {
+            1
+        };
         let stackable = self.stacks(result);
         let Some(player) = self.players.get_mut(&id) else {
             return false;
@@ -172,7 +178,7 @@ impl World {
         let Some(mut after) = without_inputs(&player.inventory, recipe) else {
             return false;
         };
-        if !after.add(result, 1, stackable) {
+        if !after.add(result, made, stackable) {
             return false;
         }
         player.inventory = after;
@@ -184,8 +190,9 @@ impl World {
         let mut save = save_of(player);
         let used = recipe.inputs.iter().map(|&(item, n)| (item, -i64::from(n)));
         let (tick, character) = (self.tick, player.character_id);
+        let given = (result, i64::from(made));
         save.audit
-            .extend(used.chain([(result, 1)]).map(|(item, count)| AuditEntry {
+            .extend(used.chain([given]).map(|(item, count)| AuditEntry {
                 tick,
                 character_id: Some(character),
                 item,

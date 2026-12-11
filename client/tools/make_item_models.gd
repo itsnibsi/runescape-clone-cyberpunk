@@ -134,6 +134,15 @@ func _initialize() -> void:
 			["cylinder", Vector3(0.145, 0.10, 0.145), Vector3(0.0, 0.07, 0.0), Vector3(0, 30, 90), TEAL],
 			["torus", Vector3(0.17, 0.02, 0.17), Vector3(-0.07, 0.07, 0.04), Vector3(0, 30, 90), COPPER],
 			["cylinder", Vector3(0.06, 0.37, 0.06), Vector3(0.0, 0.07, 0.0), Vector3(0, 30, 90), TIN]],
+		"nails": [["cylinder", Vector3(0.025, 0.30, 0.025), Vector3(0.0, 0.03, -0.08), Vector3(0, 20, 90), STEEL],
+			["cylinder", Vector3(0.07, 0.02, 0.07), Vector3(0.14, 0.035, -0.13), Vector3(0, 20, 90), STEEL],
+			["cylinder", Vector3(0.025, 0.30, 0.025), Vector3(0.02, 0.03, 0.02), Vector3(0, -30, 90), TIN],
+			["cylinder", Vector3(0.07, 0.02, 0.07), Vector3(0.15, 0.035, 0.095), Vector3(0, -30, 90), TIN],
+			["cylinder", Vector3(0.025, 0.30, 0.025), Vector3(-0.03, 0.03, 0.11), Vector3(0, 10, 90), STEEL],
+			["cylinder", Vector3(0.07, 0.02, 0.07), Vector3(0.12, 0.035, 0.084), Vector3(0, 10, 90), STEEL]],
+		"nail_gun": [["box", Vector3(0.34, 0.09, 0.14), Vector3(0.0, 0.05, -0.03), Vector3(0, 0, 0), HAT],
+			["box", Vector3(0.08, 0.07, 0.18), Vector3(-0.09, 0.04, 0.11), Vector3(0, 15, 0), DARK],
+			["box", Vector3(0.12, 0.05, 0.05), Vector3(0.22, 0.05, -0.04), Vector3(0, 0, 0), STEEL]],
 	}
 	for name: String in models:
 		_save(DIR + name + ".tscn", name, models[name])
@@ -156,6 +165,13 @@ func _initialize() -> void:
 	# Held by the plain end, the hook forwards.
 	var lever := Transform3D(turn, Vector3(0.0, 0.07, -0.01)) * Transform3D(Basis.IDENTITY, Vector3(0.20, -0.025, 0.0))
 	_save(WORN_DIR + "pry_bar.tscn", "pry_bar", models.pry_bar, {"bone": "Wrist.R"}, lever)
+	# Held by the pistol grip, the nose forwards and the magazine ahead of the fingers.
+	_save(WORN_DIR + "nail_gun.tscn", "nail_gun", [
+		["box", Vector3(0.30, 0.11, 0.09), Vector3(-0.08, 0.17, 0.0), Vector3(0, 0, 0), HAT],
+		["box", Vector3(0.07, 0.15, 0.065), Vector3(0.01, 0.08, 0.0), Vector3(0, 0, 12), DARK],
+		["box", Vector3(0.11, 0.05, 0.05), Vector3(-0.28, 0.18, 0.0), Vector3(0, 0, 0), STEEL],
+		["box", Vector3(0.06, 0.10, 0.05), Vector3(-0.16, 0.08, 0.0), Vector3(0, 0, -14), STEEL]],
+		{"bone": "Wrist.R"})
 	# Held by the taped end, the blade forwards.
 	var blade := Transform3D(turn, Vector3(0.0, 0.07, -0.01)) * Transform3D(Basis.IDENTITY, Vector3(0.12, -0.025, 0.0))
 	_save(WORN_DIR + "shiv.tscn", "shiv", models.shiv, {"bone": "Wrist.R"}, blade)

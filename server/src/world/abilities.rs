@@ -8,6 +8,7 @@ use shared::combat::{AbilityKind, BLEED_EVERY_BEATS, GLOBAL_COOLDOWN_BEATS, max_
 use shared::constants::TICKS_PER_BEAT;
 use shared::content::AbilityDef;
 use shared::protocol::{Effect, ServerMessage};
+use shared::skills::Skill;
 
 /// Damage still to come out of a creature.
 #[derive(Clone, Copy, Debug)]
@@ -22,6 +23,8 @@ pub struct Bleed {
 
 const NO_TARGET: &str = "You are not fighting anything.";
 const NOT_READY: &str = "Not ready yet.";
+const NEEDS_GUN: &str = "Needs a gun.";
+const NOT_WITH_GUN: &str = "Not with a gun.";
 const NOT_FITTED: &str = "You have nothing fitted that does that.";
 
 const fn ticks(beats: u32) -> u64 {
@@ -56,7 +59,12 @@ impl World {
         let soon = self.tick + ticks(u32::from(GLOBAL_COOLDOWN_BEATS));
         let implant = def.kind != AbilityKind::Implant
             || (self.gives_ability(player, ability) && player.charge >= def.charge);
-        implant && player.adrenaline >= def.kind.cost() && ready <= soon
+        implant && self.suits(id, def) && player.adrenaline >= def.kind.cost() && ready <= soon
+    }
+
+    /// Whether what `id` holds can do this: a blow opened by Ranged needs a gun, any other needs there not to be one.
+    fn suits(&self, id: PlayerId, def: &AbilityDef) -> bool {
+        def.hits.is_empty() || (def.skill == Some(Skill::Ranged)) == (self.range_of(id.0) > 0)
     }
 
     /// Stage 1: take a press, or say why not. Pressing what is already waiting calls it off.
@@ -76,6 +84,9 @@ impl World {
             None
         } else if let Some(skill) = unmet {
             Some(format!("Needs {} {}.", skill.name(), def.level))
+        } else if !self.suits(id, def) {
+            let gun = def.skill == Some(Skill::Ranged);
+            Some(if gun { NEEDS_GUN } else { NOT_WITH_GUN }.to_string())
         } else if implant && !self.gives_ability(player, ability) {
             Some(NOT_FITTED.to_string())
         } else if implant && player.charge < def.charge {

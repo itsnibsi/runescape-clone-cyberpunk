@@ -20,6 +20,8 @@ var armed := 0
 var charge := 100
 ## The ids of the abilities that fitted implants give.
 var given: Array = []
+## Whether a gun is held: Ranged blows need one, and the rest need there not to be.
+var gun := false
 
 var _confirmed := [0, 0]
 var _levels := {}  # skill name -> level
@@ -52,11 +54,19 @@ func locked(def: Dictionary) -> bool:
 static func of_implant(def: Dictionary) -> bool:
 	return def.get("kind", "") == "Implant"
 
+## Whether what is held can do it.
+func suits(def: Dictionary) -> bool:
+	return not def.get("targeted", false) or (def.skill == "Ranged") == gun
+
 ## Whether it could be used but for a wait.
 func affordable(def: Dictionary) -> bool:
 	if of_implant(def):
 		return def.id in given and charge >= def.charge
-	return not locked(def) and adrenaline >= def.cost
+	return not locked(def) and suits(def) and adrenaline >= def.cost
+
+func set_gun(held: bool) -> void:
+	gun = held
+	changed.emit()
 
 func set_charge(percent: int) -> void:
 	charge = percent
@@ -75,7 +85,7 @@ func press(id: int) -> void:
 	elif id == armed:
 		armed = 0
 	# An implant's never waits for what it lacks: the server says what is wrong.
-	elif not locked(def) and (affordable(def) or not of_implant(def)):
+	elif not locked(def) and suits(def) and (affordable(def) or not of_implant(def)):
 		if affordable(def) and wait(id).x <= SHORT_WAIT:
 			queued = id
 		else:

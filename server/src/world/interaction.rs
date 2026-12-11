@@ -12,7 +12,7 @@ use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
 use shared::pathfinding::{find_path, find_path_to};
 use shared::protocol::{ClientMessage, ServerMessage, UseTarget};
-use shared::reach::{Footprint, across_counter, in_reach};
+use shared::reach::{Footprint, across_counter, in_reach, line_of_fire};
 use std::collections::VecDeque;
 
 const CANNOT_REACH: &str = "I can't reach that.";
@@ -169,6 +169,19 @@ impl World {
         }
     }
 
+    /// How far off `action` can be carried out by shooting; 0 for anything that has to be walked up to.
+    fn shooting_range(&self, id: PlayerId, action: Action) -> u8 {
+        let attack = action.using.is_none() && self.attacked_by(action).is_some();
+        if attack { self.range_of(id.0) } else { 0 }
+    }
+
+    fn within(&self, tile: TileCoord, found: &Found<'_>, range: u8) -> bool {
+        match range {
+            0 => self.reaches(tile, found),
+            range => line_of_fire(&self.collision, tile, &found.footprint, range),
+        }
+    }
+
     /// What there is to gather from `target`, and the tile of it nearest to the player.
     pub(super) fn gatherable(&self, id: PlayerId, target: Target) -> Option<(Gather, TileCoord)> {
         let found = self.find(target)?;
@@ -305,8 +318,9 @@ impl World {
                     return;
                 };
                 let near = TileCoord::new(found.footprint.x, found.footprint.y, from.plane);
+                let range = self.shooting_range(id, action);
                 let path = find_path_to(&self.collision, from, near, |tile| {
-                    self.reaches(tile, &found)
+                    self.within(tile, &found, range)
                 });
                 (path, run, Some(action))
             }
@@ -491,7 +505,7 @@ impl World {
                 _ => None,
             };
         };
-        if self.reaches(player.pos, &found) {
+        if self.within(player.pos, &found, self.shooting_range(player.id, action)) {
             if let Some(slot) = action.using {
                 return match action.target {
                     Target::Object(key) if self.is_ingredient(player.id, slot, key.0) => {

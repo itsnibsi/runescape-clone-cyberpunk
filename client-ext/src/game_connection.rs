@@ -814,6 +814,13 @@ impl GameConnection {
                         "max" => i64::from(max),
                     });
                 }
+                ClientEvent::Shot { attacker, target } => {
+                    out.push(&vdict! {
+                        "type" => "shot",
+                        "attacker" => i64::from(attacker),
+                        "target" => i64::from(target),
+                    });
+                }
                 ClientEvent::Hit {
                     attacker,
                     target,

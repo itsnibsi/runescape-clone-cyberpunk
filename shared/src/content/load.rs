@@ -466,6 +466,12 @@ impl Loader {
             if recipe.xp == 0 {
                 wrong("xp must be at least 1".into());
             }
+            let stacks = self.defs.items.get(&recipe.output).map(|i| i.stackable);
+            if recipe.count == 0 || recipe.count > MAX_STACK {
+                wrong("a recipe makes at least 1".into());
+            } else if recipe.count > 1 && stacks == Some(false) {
+                wrong("only what stacks is made more than one at a time".into());
+            }
             if let Some(burns) = &recipe.burns {
                 if recipe.skill != Skill::Cooking {
                     wrong("only cooking burns".into());
@@ -625,8 +631,9 @@ fn check_item_actions(def: &super::ItemDef) -> Result<(), String> {
     if def.actions.len() != 1 || !WEAR_OPTIONS.contains(&def.actions[0].as_str()) {
         return Err("something wearable has the one option Wear or Equip".into());
     }
-    if def.stackable {
-        return Err("something wearable cannot stack yet".into());
+    // What is shot is worn as a pile; nothing else is.
+    if def.stackable != (wear.slot == crate::equipment::GearSlot::Ammo) {
+        return Err("ammunition stacks, and nothing else worn does".into());
     }
     if !wear.model.is_empty() {
         check_model(&wear.model)?;
@@ -672,6 +679,7 @@ fn check_ability(def: &super::AbilityDef) -> Result<(), String> {
         Skill::Strength,
         Skill::Defence,
         Skill::Constitution,
+        Skill::Ranged,
     ];
     if def.kind != AbilityKind::Implant && !def.skill.is_some_and(|s| combat.contains(&s)) {
         return Err("an ability is opened by a combat skill".into());
@@ -707,6 +715,9 @@ fn check_ability(def: &super::AbilityDef) -> Result<(), String> {
     Ok(())
 }
 
+/// Shooting never reaches past what a player can see.
+const MAX_RANGE: u8 = 10;
+
 /// Fighting stats only on what is worn, and a swing speed only on a main-hand item.
 fn check_gear(def: &super::ItemDef) -> Result<(), String> {
     let Some(gear) = def.gear else {
@@ -721,6 +732,12 @@ fn check_gear(def: &super::ItemDef) -> Result<(), String> {
     }
     if weapon && gear.speed == 0 {
         return Err("a weapon needs a speed in beats".into());
+    }
+    if gear.range != 0 && !weapon {
+        return Err("a range belongs to a main-hand weapon".into());
+    }
+    if gear.range > MAX_RANGE {
+        return Err(format!("a range is at most {MAX_RANGE} tiles"));
     }
     Ok(())
 }

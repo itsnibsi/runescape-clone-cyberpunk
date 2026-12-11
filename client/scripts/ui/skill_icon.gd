@@ -39,6 +39,10 @@ func _draw() -> void:
 		"Constitution":  # a cross
 			on.draw_line(Vector2(12, 4), Vector2(12, 20), color, 3.5, true)
 			on.draw_line(Vector2(4, 12), Vector2(20, 12), color, 3.5, true)
+		"Ranged":  # a sight
+			on.draw_arc(Vector2(12, 12), 7.0, 0.0, TAU, 24, color, 2.0, true)
+			for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+				on.draw_line(Vector2(12, 12) + way * 4.0, Vector2(12, 12) + way * 10.0, color, 2.0, true)
 		"Total":  # rising bars
 			for step in 3:
 				on.draw_rect(Rect2(4 + step * 6, 14 - step * 5, 4, 6 + step * 5), color)
