@@ -47,8 +47,9 @@ now and Postgres-ready. Windows, Linux, macOS. Detail: `docs/tech/system-map.md`
 
 ## Milestones
 **1, the vertical slice, is complete (2026-12-11):** a hand-built rust-belt area with a rail-junction town, salvage yard,
-canal and forest edge (`docs/plans/m1-roadmap.md`). **2 is not yet agreed**; the proposed order is in
-`docs/world/world-plan.md`. Until it is, anything new goes into `docs/backlog.md`.
+canal and forest edge (`docs/plans/m1-roadmap.md`).
+**2, East along the Line to Pleasant Acres, is the current goal:** definition of done in `docs/plans/m2-roadmap.md`.
+The Exchange, multiplayer, crews, Construction, Netrunning and other regions come later.
 
 ## How to work
 | Change | Process | Checking |

@@ -1,0 +1,29 @@
+# Milestone 2: East along the Line to Pleasant Acres
+
+Status: **direction approved 2026-12-11**; the handcar quest and what there is to do out east are still to be agreed.
+Background: `docs/world/world-plan.md`, `travel.md`.
+
+## Already built
+Six squares east (dead highway, cokeworks, outer streets, Pleasant Acres), the level crossing quest, stairs and
+ladders between levels, the buried rail yard, and squares built ahead of the player (ADR 0017).
+
+## Definition of done
+- [ ] **The journey does not hitch.** Junction to Pleasant Acres at a run with no frame over 16.7 ms in play.
+      _The 60 ms hill step is fixed (headless worst now 16 ms). To be judged from an F5 run._
+- [ ] **The handcar.** Got by a quest ("the light up the line"), pumped along the rail at running speed without run
+      energy, between the junction and Pleasant Acres. At least one blockage cleared by a skill.
+- [ ] **Honest landmarks.** The City and the Mountain stand at their true places, grow as you near them, and replace
+      the placeholder skyline.
+- [ ] **A reason to go.** Quests or work out east that the junction cannot give. _To be proposed; the user's call._
+- [ ] **A second town.** Pleasant Acres holds up as a place: a bank or a way to bank, a shop, a clinic to wake at.
+- [ ] **Interface from the design books** (approved earlier): target box, hits by kind, low-life warning, effect
+      strip, level-up banner naming the unlock, next unlock on a skill, quest-started banner, locked dialogue options.
+
+## Order
+1. Landmarks (client only; positions are settled in `travel.md`).
+2. Interface items that need no server change, then those that do (hits by kind, locked options).
+3. Handcar plan (a new way of moving: protocol change, so planned and reviewed).
+4. Quest proposals, then the quests.
+
+## Not in this milestone
+The Exchange, multiplayer, crews, other regions. Park ideas in `docs/backlog.md`.
