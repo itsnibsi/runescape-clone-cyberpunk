@@ -1,6 +1,6 @@
 # Cursor pictures and the last dev tools
 
-Status: **proposed**. Closes the last two Milestone 1 boxes. No protocol, save or content format change.
+Status: **approved 2026-12-11**; parts 2 and 3 are built, part 1 waits for the pack to be downloaded. Closes the last two Milestone 1 boxes. No protocol, save or content format change.
 
 ## Part 1: cursor pictures
 - The pointer shows what a left click would do; the tooltip stays as it is.
@@ -26,6 +26,7 @@ Status: **proposed**. Closes the last two Milestone 1 boxes. No protocol, save o
 - Path: the shared path finder's route from you to the tile under the pointer. NPC routes are not shown.
 - IDs: entity id over each player, NPC and ground item.
 - Interest: the 15-tile square the server sends, and the 16-tile edge where things are dropped.
+- A Settings window (`Esc` > Settings) switches them too, with tick and spawn buttons (asked for on approval).
 - Tick timing: the `F1` view already shows average, worst and a graph. Nothing more; per-stage timing stays in the
   backlog.
 
