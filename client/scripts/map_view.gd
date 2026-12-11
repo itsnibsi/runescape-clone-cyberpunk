@@ -325,26 +325,40 @@ func _slopes(square: Vector2i) -> bool:
 	return false
 
 ## The same ground as `_tiles`, two triangles a tile with its corners at their heights, split as
-## `TileSpace.ground` reads them.
+## `TileSpace.ground` reads them. One vertex a corner, shared by the tiles round it: a square is built in one step, so
+## the work here is what a frame waits for.
 func _hills(square: Vector2i, rows: PackedStringArray, letters: String) -> MeshInstance3D:
+	var west := square.x * SQUARE
+	var south := square.y * SQUARE
+	# Every corner's height once, with one more all round for the slopes at the edges.
+	const WIDE := SQUARE + 3
+	var heights := PackedFloat32Array()
+	heights.resize(WIDE * WIDE)
+	for y in WIDE:
+		for x in WIDE:
+			heights[y * WIDE + x] = TileSpace.corner(west + x - 1, south + y - 1)
+	const SIDE := SQUARE + 1
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
+	vertices.resize(SIDE * SIDE)
+	normals.resize(SIDE * SIDE)
+	for y in SIDE:
+		for x in SIDE:
+			var at := (y + 1) * WIDE + x + 1
+			vertices[y * SIDE + x] = Vector3(west + x, heights[at], -(south + y))
+			# From the slope either side of the corner, so the light runs smoothly over the tiles.
+			normals[y * SIDE + x] = Vector3(heights[at - 1] - heights[at + 1], 2.0,
+				heights[at + WIDE] - heights[at - WIDE]).normalized()
+	var indices := PackedInt32Array()
 	for row in rows.size():
 		var line := rows[row]
 		for column in line.length():
 			if not letters.contains(line[column]):
 				continue
-			var x := square.x * SQUARE + column
-			var y := square.y * SQUARE + SQUARE - 1 - row
-			for corner: Vector2i in [Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 0),
-					Vector2i(0, 0)]:
-				var at := Vector2i(x, y) + corner
-				vertices.append(Vector3(at.x, TileSpace.corner(at.x, at.y), -at.y))
-				# From the slope either side of the corner, so the light runs smoothly over the tiles.
-				var east := TileSpace.corner(at.x + 1, at.y) - TileSpace.corner(at.x - 1, at.y)
-				var north := TileSpace.corner(at.x, at.y + 1) - TileSpace.corner(at.x, at.y - 1)
-				normals.append(Vector3(-east, 2.0, north).normalized())
-	return _mesh_of(vertices, normals)
+			var sw := (SQUARE - 1 - row) * SIDE + column
+			var nw := sw + SIDE
+			indices.append_array([nw, nw + 1, sw + 1, nw, sw + 1, sw])
+	return _mesh_of(vertices, normals, indices)
 
 ## One flat mesh over every tile whose letter is in `letters`, or null if there are none. A run of such tiles along a
 ## row is one quad: the textures are mapped from world position, so the shape of the mesh does not show.
@@ -386,7 +400,7 @@ func _mesh(square: Vector2i, runs: Array, height: float) -> MeshInstance3D:
 	return _mesh_of(vertices, normals)
 
 ## A mesh of these triangles, or null for none.
-func _mesh_of(vertices: PackedVector3Array, normals: PackedVector3Array) -> MeshInstance3D:
+func _mesh_of(vertices: PackedVector3Array, normals: PackedVector3Array, indices := PackedInt32Array()) -> MeshInstance3D:
 	if vertices.is_empty():
 		return null
 	var tangents := PackedFloat32Array()
@@ -399,6 +413,8 @@ func _mesh_of(vertices: PackedVector3Array, normals: PackedVector3Array) -> Mesh
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_TANGENT] = tangents
+	if not indices.is_empty():
+		arrays[Mesh.ARRAY_INDEX] = indices
 	var built := ArrayMesh.new()
 	built.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mesh := MeshInstance3D.new()
