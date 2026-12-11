@@ -56,8 +56,43 @@ func run(_args: PackedStringArray) -> void:
 	var cramped: Variant = await _smallest_chat()
 	if not (cramped is String and cramped.is_empty()):
 		return _fail(str(cramped))
+	var forgetful: Variant = await _settings()
+	if not (forgetful is String and forgetful.is_empty()):
+		return _fail(str(forgetful))
 	print("UI_OK")
 	get_tree().quit(0)
+
+## The Settings window says what was picked and shows what it is told; what it sets is remembered.
+func _settings() -> Variant:
+	var path := "user://ui_smoke_settings.cfg"
+	DirAccess.remove_absolute(path)
+	var preferences: Script = load("res://scripts/preferences.gd")
+	preferences.new(path).write("overlays", "grid", true)
+	var kept: RefCounted = preferences.new(path)
+	DirAccess.remove_absolute(path)
+	if not kept.read("overlays", "grid", false) or kept.read("overlays", "path", false):
+		return "a setting is not remembered"
+	if kept.read("overlays", "grid", 3) != 3:
+		return "a setting of the wrong kind is not ignored"
+	var panel: Control = load("res://scripts/ui/options_panel.gd").new({"grid": "Tile grid"}, true)
+	var said := []
+	panel.overlay_toggled.connect(func(name: String, on: bool) -> void: said.append([name, on]))
+	panel.command_pressed.connect(func(text: String) -> void: said.append(text))
+	add_child(panel)
+	panel.refresh(2, ["grid"])
+	if not said.is_empty() or not panel.overlay_box("grid").button_pressed or not panel.dev_view_button(2).button_pressed:
+		return "showing what is set: said %s" % [said]
+	panel.overlay_box("grid").button_pressed = false
+	panel.command_button("::tick pause").pressed.emit()
+	if said != [["grid", false], "::tick pause"]:
+		return "the Settings window said %s" % [said]
+	var plain: Control = load("res://scripts/ui/options_panel.gd").new({"grid": "Tile grid"}, false)
+	if plain.pages() != ["Display"]:
+		return "a release build has the pages %s" % [plain.pages()]
+	plain.free()
+	panel.queue_free()
+	await get_tree().process_frame
+	return ""
 
 ## A press shows at once: next if it can be used, armed if not, and pressing it again takes it back.
 func _ability_presses() -> Variant:

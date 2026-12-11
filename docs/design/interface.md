@@ -6,6 +6,13 @@ The windows over the game. Plans: `docs/plans/done/2026-12-07-ui-windows.md`, `2
 Code: `client/scripts/ui/` (`layout.gd` data, `window_manager.gd`, `ui_window.gd`, `window_icons.gd`,
 `settings_screen.gd`, `placeholders.gd`); tests: `client/scripts/ui_smoke.gd` and the window part of `world_smoke.gd`.
 
+## Settings window
+`Esc` > Settings: pages listed on the left, the chosen one on the right (`ui/options_panel.gd`). What it sets belongs
+to the computer, not the character: `scripts/preferences.gd` keeps it in `user://settings.cfg` (smoke tests and
+screenshots use none). **Display** chooses the `F1` figures. **Developer** (developer builds) switches the debug
+overlays (`dev_overlays.gd`: grid, collision, path to the pointer, entity ids, interest radius; also
+`::show <name> | off`), holds, steps and resumes the server's ticks, and removes spawned creatures.
+
 ## Look
 Quiet, worn steel, after the plain panels of RuneScape 3 with our own art: thin raised frames with a few nicks,
 scratches and tiny corner screws, a dark slightly see-through face, raised tabs, and muted amber only for what is

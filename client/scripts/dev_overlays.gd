@@ -1,0 +1,222 @@
+extends Node3D
+## Debug pictures laid over the world, each switched on its own: the tile grid, what blocks, the path to the pointer,
+## entity ids and how far the server shows things. All from what the client already has; the server is not asked.
+
+signal changed
+
+const TileSpace := preload("res://scripts/tile_space.gd")
+
+## `name -> what the settings screen calls it`, in the order shown.
+const NAMES := {
+	"grid": "Tile grid",
+	"collision": "Collision",
+	"path": "Path to the pointer",
+	"ids": "Entity ids",
+	"interest": "Interest radius",
+}
+
+## `CollisionFlags` in `shared`, as the bits come.
+const BLOCKED := 1
+const WALLS := {  # bit -> the edge's two corners, from the tile's south-west one
+	2: [Vector2(0, 1), Vector2(1, 1)], 4: [Vector2(1, 0), Vector2(1, 1)],
+	8: [Vector2(0, 0), Vector2(1, 0)], 16: [Vector2(0, 0), Vector2(0, 1)],
+}
+const CORNERS := {32: Vector2(1, 1), 64: Vector2(1, 0), 128: Vector2(0, 0), 256: Vector2(0, 1)}
+const WATER := 1024
+
+## Tiles drawn each way from the player.
+const REACH := 17
+## Clear of the ground, so the lines are not lost in it.
+const LIFT := 0.06
+const WALL_HEIGHT := 0.9
+
+var _on := {}  # name -> true
+var _meshes := {}  # name -> MeshInstance3D
+var _built := {}  # name -> what it was last built for
+var _labels := {}  # key -> Label3D
+
+func _init() -> void:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.vertex_color_use_as_albedo = true
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for name: String in ["grid", "collision", "path", "interest"]:
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = ImmediateMesh.new()
+		mesh.material_override = material
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mesh)
+		_meshes[name] = mesh
+
+func is_on(name: String) -> bool:
+	return _on.has(name)
+
+func set_on(name: String, on: bool) -> void:
+	if not NAMES.has(name) or on == _on.has(name):
+		return
+	if on:
+		_on[name] = true
+	else:
+		_on.erase(name)
+		_built.erase(name)
+		if _meshes.has(name):
+			_meshes[name].mesh.clear_surfaces()
+		if name == "ids":
+			_label({})
+	changed.emit()
+
+func shown() -> Array:
+	return NAMES.keys().filter(is_on)
+
+## Called each frame. `library` is the loaded `ContentLibrary`; `own` the player's tile, `pointer` the tile under the
+## mouse or null, `ids` what to write where, as `key -> [text, world position]`.
+func update(library: RefCounted, own: Vector2i, level: int, pointer: Variant, ids: Dictionary) -> void:
+	var here := [own, level]
+	if is_on("grid") and _built.get("grid") != here:
+		_built.grid = here
+		_grid(own)
+	if is_on("collision") and _built.get("collision") != here and library != null:
+		_built.collision = here
+		_collision(library, own, level)
+	if is_on("interest") and _built.get("interest") != here and library != null:
+		_built.interest = here
+		_interest(library.interest_radius(), own)
+	var route := [own, level, pointer]
+	if is_on("path") and _built.get("path") != route and library != null:
+		_built.path = route
+		_path(library, own, level, pointer)
+	if is_on("ids"):
+		_label(ids)
+
+## A point on the ground, in tiles east and north (whole numbers are corners).
+static func _point(at: Vector2, lift := LIFT) -> Vector3:
+	return Vector3(at.x, TileSpace.surface(at.x, -at.y) + lift, -at.y)
+
+func _begin(name: String, kind: Mesh.PrimitiveType) -> ImmediateMesh:
+	var mesh: ImmediateMesh = _meshes[name].mesh
+	mesh.surface_begin(kind)
+	return mesh
+
+static func _line(mesh: ImmediateMesh, from: Vector2, to: Vector2, colour: Color, lift := LIFT) -> void:
+	mesh.surface_set_color(colour)
+	mesh.surface_add_vertex(_point(from, lift))
+	mesh.surface_set_color(colour)
+	mesh.surface_add_vertex(_point(to, lift))
+
+static func _quad(mesh: ImmediateMesh, corners: Array, colour: Color) -> void:
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		mesh.surface_set_color(colour)
+		mesh.surface_add_vertex(corners[i])
+
+func _grid(own: Vector2i) -> void:
+	_meshes.grid.mesh.clear_surfaces()
+	var mesh := _begin("grid", Mesh.PRIMITIVE_LINES)
+	var colour := Color(1.0, 1.0, 1.0, 0.28)
+	var low := own - Vector2i(REACH, REACH)
+	var high := own + Vector2i(REACH + 1, REACH + 1)
+	# A tile at a time, so the lines follow the ground.
+	for x in range(low.x, high.x + 1):
+		for y in range(low.y, high.y):
+			_line(mesh, Vector2(x, y), Vector2(x, y + 1), colour)
+	for y in range(low.y, high.y + 1):
+		for x in range(low.x, high.x):
+			_line(mesh, Vector2(x, y), Vector2(x + 1, y), colour)
+	mesh.surface_end()
+
+func _collision(library: RefCounted, own: Vector2i, level: int) -> void:
+	_meshes.collision.mesh.clear_surfaces()
+	var quads := []  # [corners, colour]
+	for x in range(own.x - REACH, own.x + REACH + 1):
+		for y in range(own.y - REACH, own.y + REACH + 1):
+			var flags: int = library.collision_flags(Vector2i(x, y), level)
+			if flags == 0:
+				continue
+			var base := Vector2(x, y)
+			if flags & (BLOCKED | WATER):
+				var colour := Color(0.2, 0.5, 1.0, 0.32) if flags & WATER else Color(1.0, 0.2, 0.15, 0.32)
+				quads.append([[_point(base + Vector2(0.06, 0.06)), _point(base + Vector2(0.94, 0.06)),
+					_point(base + Vector2(0.94, 0.94)), _point(base + Vector2(0.06, 0.94))], colour])
+			var wall := Color(1.0, 0.85, 0.2, 0.55)
+			for bit: int in WALLS:
+				if flags & bit:
+					var from: Vector2 = base + WALLS[bit][0]
+					var to: Vector2 = base + WALLS[bit][1]
+					quads.append([[_point(from), _point(to), _point(to, WALL_HEIGHT), _point(from, WALL_HEIGHT)], wall])
+			for bit: int in CORNERS:
+				if flags & bit:
+					var at: Vector2 = base + CORNERS[bit]
+					var side := Vector2(0.08, 0.0)
+					quads.append([[_point(at - side), _point(at + side), _point(at + side, WALL_HEIGHT),
+						_point(at - side, WALL_HEIGHT)], wall])
+	if quads.is_empty():
+		return
+	var mesh := _begin("collision", Mesh.PRIMITIVE_TRIANGLES)
+	for quad: Array in quads:
+		_quad(mesh, quad[0], quad[1])
+	mesh.surface_end()
+
+## The square things come into view in, and the larger one they are dropped beyond.
+func _interest(radius: Vector2i, own: Vector2i) -> void:
+	_meshes.interest.mesh.clear_surfaces()
+	var mesh := _begin("interest", Mesh.PRIMITIVE_LINES)
+	for ring: Array in [[radius.x, Color(0.3, 1.0, 0.5, 0.9)], [radius.y, Color(0.3, 1.0, 0.5, 0.45)]]:
+		var low := own - Vector2i(ring[0], ring[0])
+		var high := own + Vector2i(ring[0] + 1, ring[0] + 1)
+		for x in range(low.x, high.x):
+			_line(mesh, Vector2(x, low.y), Vector2(x + 1, low.y), ring[1])
+			_line(mesh, Vector2(x, high.y), Vector2(x + 1, high.y), ring[1])
+		for y in range(low.y, high.y):
+			_line(mesh, Vector2(low.x, y), Vector2(low.x, y + 1), ring[1])
+			_line(mesh, Vector2(high.x, y), Vector2(high.x, y + 1), ring[1])
+	mesh.surface_end()
+
+func _path(library: RefCounted, own: Vector2i, level: int, pointer: Variant) -> void:
+	_meshes.path.mesh.clear_surfaces()
+	if pointer == null:
+		return
+	var steps: PackedVector2Array = library.path(own, pointer, level)
+	if steps.is_empty():
+		return
+	var mesh := _begin("path", Mesh.PRIMITIVE_LINES)
+	var colour := Color(0.35, 0.85, 1.0, 0.95)
+	var middle := Vector2(0.5, 0.5)
+	var from := Vector2(own) + middle
+	for step in steps:
+		var to := step + middle
+		_line(mesh, from, to, colour, LIFT * 2.0)
+		# A mark on each tile walked through.
+		_line(mesh, to - Vector2(0.1, 0.0), to + Vector2(0.1, 0.0), colour, LIFT * 2.0)
+		_line(mesh, to - Vector2(0.0, 0.1), to + Vector2(0.0, 0.1), colour, LIFT * 2.0)
+		from = to
+	mesh.surface_end()
+
+func _label(ids: Dictionary) -> void:
+	for key: Variant in _labels.keys():
+		if not ids.has(key):
+			_labels[key].queue_free()
+			_labels.erase(key)
+	for key: Variant in ids:
+		var label: Label3D = _labels.get(key)
+		if label == null:
+			label = Label3D.new()
+			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			label.no_depth_test = true
+			label.fixed_size = true
+			label.pixel_size = 0.0008
+			label.font_size = 22
+			label.offset = Vector2(0.0, -20.0)  # under the feet, clear of the names overhead
+			label.outline_size = 8
+			label.modulate = Color(0.6, 1.0, 0.7)
+			add_child(label)
+			_labels[key] = label
+		label.text = ids[key][0]
+		label.position = ids[key][1]
+
+## What the id labels say now, for the smoke test.
+func label_texts() -> Array:
+	return _labels.values().map(func(l: Label3D) -> String: return l.text)
+
+## How many surfaces a picture has, for the smoke test.
+func drawn(name: String) -> int:
+	return _meshes[name].mesh.get_surface_count()

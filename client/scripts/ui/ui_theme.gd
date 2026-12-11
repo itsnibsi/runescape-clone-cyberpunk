@@ -73,6 +73,19 @@ static func box(name: String, texture_margin: float, content_margin: float) -> S
 	style.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
 	return style
 
+## A small sunk square with a steel edge, ticked in amber.
+static func _check_box(ticked: bool) -> ImageTexture:
+	var image := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+	image.fill(STEEL.lightened(0.35))
+	image.fill_rect(Rect2i(1, 1, 14, 14), Color(0.03, 0.035, 0.045))
+	if ticked:
+		# Two strokes, two pixels thick.
+		for step in 4:
+			image.fill_rect(Rect2i(3 + step, 7 + step, 2, 2), AMBER)
+		for step in 6:
+			image.fill_rect(Rect2i(7 + step, 9 - step, 2, 2), AMBER)
+	return ImageTexture.create_from_image(image)
+
 static func _build() -> Theme:
 	var made := Theme.new()
 	made.default_font = FONT_BODY
@@ -130,6 +143,10 @@ static func _build() -> Theme:
 		made.set_color(state, "CheckBox", AMBER)
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 		made.set_stylebox(state, "CheckBox", StyleBoxEmpty.new())
+	# The engine's own boxes are too dark to see on our faces.
+	made.set_icon("unchecked", "CheckBox", _check_box(false))
+	made.set_icon("checked", "CheckBox", _check_box(true))
+	made.set_constant("h_separation", "CheckBox", GAP)
 
 	made.set_stylebox("panel", "TooltipPanel", box("menu", 14.0, 7.0))
 	made.set_color("font_color", "TooltipLabel", TEXT)

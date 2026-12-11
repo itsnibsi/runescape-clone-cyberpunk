@@ -48,6 +48,13 @@ func apply(added: Array, removed: PackedInt64Array) -> void:
 func count() -> int:
 	return _items.size()
 
+## The ground ids lying on each tile, for the debug overlay.
+func ids_by_tile() -> Dictionary:
+	var found := {}
+	for tile: Vector2i in _columns:
+		found[tile] = at(tile)
+	return found
+
 ## The tiles with something on them.
 func tiles() -> Array:
 	return _columns.keys()

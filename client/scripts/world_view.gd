@@ -40,6 +40,9 @@ const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
 const MESSAGES_SMALLEST := Vector2(240, 96)
 const Veil := preload("res://scripts/ui/veil.gd")
 const DevView := preload("res://scripts/dev_view.gd")
+const DevOverlays := preload("res://scripts/dev_overlays.gd")
+const OptionsPanel := preload("res://scripts/ui/options_panel.gd")
+const Preferences := preload("res://scripts/preferences.gd")
 const QuestGuide := preload("res://scripts/quest_guide.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
 const QuestBook := preload("res://scripts/ui/quest_book.gd")
@@ -90,6 +93,9 @@ var minimap: Control
 var messages: ScrollContainer
 var chat: VBoxContainer
 var dev_view: DevView  # the F1 overlay
+var overlays: DevOverlays  # developer builds only draw anything
+var options: OptionsPanel  # the Settings window
+var preferences: Preferences
 var _clock := 0  # when logging in began, and its last stage
 var _clock_last := 0
 var _stages_left := 3
@@ -171,6 +177,9 @@ func _ready() -> void:
 	help.show_commands(conn.commands())
 	if OS.is_debug_build():
 		help.show_places(conn.places())
+		help.show_commands([{"name": "::show", "args": "<%s> | off" % "|".join(DevOverlays.NAMES.keys()),
+			"does": "Switch a debug overlay on or off. Also under Settings in the Esc screen."}])
+	_apply_preferences()
 	bank.conn = conn
 	shop.conn = conn
 	making.conn = conn
@@ -207,6 +216,8 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
 		dev_view.cycle()
+		_remember_dev_view()
+		options.refresh(dev_view.mode, overlays.shown())
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F2:
 		help.toggle()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
@@ -236,6 +247,8 @@ func _escape() -> void:
 		making.picks.stop_typing()
 	elif help.visible and not settings.visible:
 		help.close()
+	elif options.visible and not settings.visible:
+		options.close()
 	elif quest_book.visible and not settings.visible:
 		quest_book.close()
 	elif _panel() != null:
@@ -252,6 +265,56 @@ func _escape() -> void:
 		menu.close()
 		settings.open()
 
+## `::show <overlay> | off`.
+func _show_command(what: String) -> void:
+	if what == "off":
+		for name: String in overlays.shown():
+			overlays.set_on(name, false)
+	elif DevOverlays.NAMES.has(what):
+		overlays.set_on(what, not overlays.is_on(what))
+	else:
+		messages.add_line("Usage: ::show <%s> | off" % "|".join(DevOverlays.NAMES.keys()))
+		return
+	options.refresh(dev_view.mode, overlays.shown())
+
+func open_options() -> void:
+	settings.close()
+	help.close()
+	options.refresh(dev_view.mode, overlays.shown())
+	options.open()
+
+## Smoke tests and screenshots start from the defaults and leave the player's own settings alone.
+func _apply_preferences() -> void:
+	var scripted := Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool:
+		return a.begins_with("--screenshot=") or a.begins_with("--quit-after"))
+	preferences = Preferences.new("" if scripted else Preferences.DEFAULT_PATH)
+	dev_view.set_mode(preferences.read("display", "dev_view", int(dev_view.mode)))
+	if OS.is_debug_build():
+		for name: String in DevOverlays.NAMES:
+			overlays.set_on(name, preferences.read("overlays", name, false))
+	overlays.changed.connect(func() -> void:
+		for name: String in DevOverlays.NAMES:
+			preferences.write("overlays", name, overlays.is_on(name)))
+
+func _remember_dev_view() -> void:
+	preferences.write("display", "dev_view", int(dev_view.mode))
+
+func _draw_overlays() -> void:
+	var own: int = conn.own_id()
+	if overlays.shown().is_empty() or not views.has(own):
+		return
+	var mouse := get_viewport().get_mouse_position()
+	var pointer: Variant = tile_at_screen(mouse) if overlays.is_on("path") and pointer_in_world(mouse) else null
+	var ids := {}
+	if overlays.is_on("ids"):
+		for id: int in views:
+			ids[id] = [str(id), views[id].position + Vector3.UP * 0.05]
+		for tile: Vector2i in ground.ids_by_tile():
+			var there: Array = ground.ids_by_tile()[tile]
+			ids[tile] = [" ".join(there.map(func(g: int) -> String: return "g%d" % g)),
+				TileSpace.to_world(Vector2(tile), 0.05)]
+	overlays.update(_library, TileSpace.to_tile(views[own].position), plane, pointer, ids)
+
 func _open_chat() -> void:
 	if windows.editing():
 		return
@@ -262,6 +325,9 @@ func _open_chat() -> void:
 func _say(text: String) -> bool:
 	if text == "::help":  # ours to answer
 		help.open()
+		return true
+	if OS.is_debug_build() and (text == "::show" or text.begins_with("::show ")):  # ours too
+		_show_command(text.trim_prefix("::show").strip_edges())
 		return true
 	if not _can_send():
 		return false
@@ -564,6 +630,7 @@ func _walk(tile: Variant) -> bool:
 # ---- per frame ----
 
 func _process(delta: float) -> void:
+	_draw_overlays()
 	for event: Dictionary in conn.poll_events():
 		_handle_event(event)
 	for id: int in views:
@@ -849,7 +916,7 @@ func _update_hover() -> void:
 
 ## Over the menu, a window or the `Esc` screen, or off the game window, nothing in the world is under the pointer.
 func pointer_in_world(point: Vector2) -> bool:
-	return not (menu.visible or settings.visible or windows.covers(point) or help.covers(point) or quest_book.covers(point) or _over_panel(point) or _over_dialogue(point)) \
+	return not (menu.visible or settings.visible or windows.covers(point) or help.covers(point) or options.covers(point) or quest_book.covers(point) or _over_panel(point) or _over_dialogue(point)) \
 		and get_viewport().get_visible_rect().has_point(point)
 
 func _over_panel(point: Vector2) -> bool:
@@ -1188,7 +1255,17 @@ func _build_ui() -> void:
 		help.open())
 	settings.quit_requested.connect(_quit)
 	settings.logout_requested.connect(_log_out)
+	settings.settings_requested.connect(open_options)
 	layer.add_child(settings)
+	overlays = DevOverlays.new()
+	add_child(overlays)
+	options = OptionsPanel.new(DevOverlays.NAMES, OS.is_debug_build())
+	options.dev_view_picked.connect(func(mode: int) -> void:
+		dev_view.set_mode(mode)
+		_remember_dev_view())
+	options.overlay_toggled.connect(overlays.set_on)
+	options.command_pressed.connect(func(text: String) -> void: _say(text))
+	layer.add_child(options)
 	quest_book = QuestBook.new()
 	layer.add_child(quest_book)
 	journal.picked.connect(func(quest: String) -> void:

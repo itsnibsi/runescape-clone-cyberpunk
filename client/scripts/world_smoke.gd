@@ -124,6 +124,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (untidy is String and untidy.is_empty()):
 		return _fail(str(untidy))
 
+	var crude: Variant = await _dev_tools(world, conn)
+	if not (crude is String and crude.is_empty()):
+		return _fail(str(crude))
+
 	var lost: Variant = await _carrying(world, conn)
 	if not (lost is String and lost.is_empty()):
 		return _fail(str(lost))
@@ -844,6 +848,57 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 		return "chat is active while editing"
 	windows.set_editing(false)
 	return ""
+
+## The overlays by command and from the Settings window, and holding the server's ticks.
+func _dev_tools(world: Node3D, conn: Node) -> Variant:
+	var overlays: Node3D = world.overlays
+	world.chat.submit_text("::show grid")
+	world.chat.submit_text("::show interest")
+	if not await _until(func() -> bool: return overlays.drawn("grid") == 1 and overlays.drawn("interest") == 1):
+		return "::show drew grid %d, interest %d" % [overlays.drawn("grid"), overlays.drawn("interest")]
+	_key(world, KEY_ESCAPE)
+	await get_tree().process_frame
+	_press(world, world.settings.button_rect("Settings").get_center(), MOUSE_BUTTON_LEFT)
+	await get_tree().process_frame
+	var options: Control = world.options
+	if not options.visible or world.settings.visible or not options.overlay_box("grid").button_pressed:
+		return "Settings from the Esc screen: shown %s" % options.visible
+	options.show_page("Developer")
+	for name: String in ["collision", "ids", "path"]:
+		options.overlay_box(name).button_pressed = true
+	options.overlay_box("grid").button_pressed = false
+	if overlays.is_on("grid") or overlays.drawn("grid") != 0:
+		return "unticking the grid left it drawn"
+	if not await _until(func() -> bool: return overlays.drawn("collision") == 1 and not overlays.label_texts().is_empty()):
+		return "collision %d, ids %s" % [overlays.drawn("collision"), overlays.label_texts()]
+	# The headless run has no pointer, so give the path one, and read it before the next frame takes it away.
+	var here := _tile(conn.entity_position(conn.own_id()))
+	overlays.update(world._library, here, world.plane, here + Vector2i(3, 0), {})
+	if overlays.drawn("path") != 1:
+		return "no path was drawn to a tile three east"
+	options.command_button("::tick pause").pressed.emit()
+	if not await _until(func() -> bool: return _said(world, "Ticks held")):
+		return "pausing was not answered"
+	options.command_button("::tick resume").pressed.emit()
+	if not await _until(func() -> bool: return _said(world, "Ticks running again.")):
+		return "resuming was not answered"
+	_key(world, KEY_ESCAPE)
+	if options.visible or world.settings.visible:
+		return "Esc over Settings: shown %s, menu %s" % [options.visible, world.settings.visible]
+	var before: int = world.npcs.size()
+	world.chat.submit_text("::spawn slag_rat 2")
+	if not await _until(func() -> bool: return world.npcs.size() == before + 2):
+		return "::spawn made %d" % (world.npcs.size() - before)
+	world.chat.submit_text("::spawn clear")
+	if not await _until(func() -> bool: return world.npcs.size() == before):
+		return "::spawn clear left %d" % (world.npcs.size() - before)
+	world.chat.submit_text("::show off")
+	if not overlays.shown().is_empty():
+		return "::show off left %s" % [overlays.shown()]
+	return ""
+
+static func _said(world: Node3D, start: String) -> bool:
+	return Array(world.messages.lines()).any(func(l: String) -> bool: return l.begins_with(start))
 
 ## The dev view, what gets highlighted, and the slot grids. Returns what went wrong, or an empty string.
 func _panels(world: Node3D, conn: Node) -> Variant:

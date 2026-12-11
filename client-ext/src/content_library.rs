@@ -4,7 +4,7 @@
 use godot::prelude::*;
 use shared::collision::CollisionMap;
 use shared::combat::{AbilityKind, Levels, combat_level, max_hit};
-use shared::constants::{TICK_MS, TICKS_PER_BEAT};
+use shared::constants::{INTEREST_HYSTERESIS, INTEREST_RADIUS, TICK_MS, TICKS_PER_BEAT};
 use shared::content::Facing;
 use shared::content::{ContentError, Defs, IdLock, LOCK_FILE, ObjectShape, load_defs};
 use shared::coords::TileCoord;
@@ -126,6 +126,39 @@ impl ContentLibrary {
             let from = TileCoord::new(from.x, from.y, level);
             find_path(collision, from, TileCoord::new(to.x, to.y, level)).reached
         })
+    }
+
+    /// The collision flags of a tile as the bits of `shared::collision::CollisionFlags`, for the debug overlay.
+    /// 0 with no collision loaded.
+    #[func]
+    fn collision_flags(&self, tile: Vector2i, level: i64) -> i64 {
+        let Ok(level) = i16::try_from(level) else {
+            return 0;
+        };
+        self.collision.as_ref().map_or(0, |collision| {
+            i64::from(collision.get(TileCoord::new(tile.x, tile.y, level)).0)
+        })
+    }
+
+    /// The tiles a walk would go through, by the server's own path finding, without the one it starts on.
+    #[func]
+    fn path(&self, from: Vector2i, to: Vector2i, level: i64) -> PackedVector2Array {
+        let (Some(collision), Ok(level)) = (&self.collision, i16::try_from(level)) else {
+            return PackedVector2Array::new();
+        };
+        let from = TileCoord::new(from.x, from.y, level);
+        find_path(collision, from, TileCoord::new(to.x, to.y, level))
+            .steps
+            .iter()
+            .map(|t| Vector2::new(t.x as f32, t.y as f32))
+            .collect()
+    }
+
+    /// How many tiles away something comes into view, and how far before it is dropped again.
+    #[func]
+    fn interest_radius() -> Vector2i {
+        let enter = INTEREST_RADIUS;
+        Vector2i::new(enter, enter + INTEREST_HYSTERESIS)
     }
 
     #[func]

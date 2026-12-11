@@ -22,7 +22,10 @@
   just shows the message.
 - Immediate saves for economically important events once trades and the Exchange exist (`docs/design/persistence.md`).
 - Rethink the window system, including hiding and bringing back windows.
-- A dev console, and the tile grid, collision, path, entity id and interest radius overlays (`docs/plans/m1-roadmap.md`).
+- A dev console.
+- More on the Settings window (the user's wish for "a comprehensive settings screen for all kinds of stuff"). It has
+  Display (the developer figures) and Developer pages. Candidates: window mode, vsync and frame cap, shadow quality,
+  interface scale, key rebinding, camera zoom and turn speed, reduced motion and flicker, chat options, sound.
 - A UI scale setting that sizes panels and the words over the world together.
 - More tree variants (each is built once and shared), and `MultiMesh` for vegetation.
 - Baked lighting for fixed lamps, if shadows cost too much. The sun is to move and the world is assembled at run time, so

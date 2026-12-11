@@ -3,7 +3,8 @@ extends Node
 ## Joins a second player who walks nearby, clicks a destination for the first, and saves what the camera sees.
 ## `--say="::var crossing 2"` runs a dev command first. `--at=x,y[,level]` first puts the player on that tile (the `::tele` dev command). `--speech` talks to Mara and waits for the answer;
 ## `--select=<name>` chooses that thing's first option just before the picture; `--walk=x,y` sets off just before it, `--run` turns running on first.
-## `--edit` shows the interface being edited, `--esc` the `Esc` screen. `--chat` has both players talk and leaves
+## `--edit` shows the interface being edited, `--esc` the `Esc` screen, `--settings` the Settings window on its Developer
+## page, `--show=grid,path,...` switches debug overlays on. `--chat` has both players talk and leaves
 ## a long line typed in the box. `--items` fills part of the inventory and drops a few things.
 ## `--make` (with `--at=` beside the workbench) takes some salvage to it and shows the make window.
 ## `--journal` shows the quest journal. `--commands` opens the help window. `--dev` opens the dev view in full. `--talk` shows Mara's first choices, `--line` their first line.
@@ -259,6 +260,15 @@ func run(args: PackedStringArray) -> void:
 		world.windows.show_window("journal")
 		world.quest_book.show_quest("The level crossing")
 		await get_tree().create_timer(0.3).timeout
+	for arg: String in args:
+		if arg.begins_with("--show="):
+			for name in arg.trim_prefix("--show=").split(","):
+				world.overlays.set_on(name, true)
+			await get_tree().create_timer(0.5).timeout
+	if "--settings" in args:
+		world.open_options()
+		world.options.show_page("Developer")
+		await get_tree().create_timer(0.2).timeout
 	if "--commands" in args:
 		world.help.open()
 		await get_tree().create_timer(0.2).timeout
