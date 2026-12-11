@@ -207,7 +207,7 @@ impl World {
         self.hands_changed(id, stack.item, i64::from(stack.count), reason);
     }
 
-    /// `::item <name> [count]`, `::var`, `::setlevel`, `::tele`, `::home`, `::run`, `::die` and `::reload`, on a dev server.
+    /// `::item <name> [count]`, `::var`, `::setlevel`, `::tele`, `::home`, `::run`, `::die`, `::spawn` and `::reload`, on a dev server.
     pub(super) fn command(&mut self, id: PlayerId, text: &str, out: &mut Vec<Outbound>) {
         let Some(player) = self.players.get_mut(&id) else {
             return;
@@ -219,6 +219,9 @@ impl World {
         match words.next() {
             Some("::item") => {}
             Some("::die") => return self.knock_out(id),
+            Some("::spawn") => return self.spawn_command(id, words, out),
+            // The tick runner answers this one before the world sees it.
+            Some("::tick") => return tell(player, "There is no tick loop to hold here.", out),
             Some("::var") => return self.var_command(id, words, out),
             Some("::adrenaline") => {
                 let usage = "Usage: ::adrenaline <0-100>";

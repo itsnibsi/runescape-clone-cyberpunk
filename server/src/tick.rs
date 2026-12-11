@@ -194,6 +194,32 @@ impl TickStats {
     }
 }
 
+/// Most ticks one `::tick step` runs: a minute's worth.
+const MOST_STEPS: u32 = 600;
+
+/// What `::tick` asks of the loop. It is the runner's business: the world never knows it was held.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TickCommand {
+    Pause,
+    Step(u32),
+    Resume,
+}
+
+impl TickCommand {
+    /// The words after `::tick`; `None` if they make no sense.
+    fn parse<'a>(mut words: impl Iterator<Item = &'a str>) -> Option<Self> {
+        match words.next()? {
+            "pause" => Some(Self::Pause),
+            "resume" => Some(Self::Resume),
+            "step" => match words.next() {
+                None => Some(Self::Step(1)),
+                Some(n) => n.parse().ok().map(|n: u32| Self::Step(n.min(MOST_STEPS))),
+            },
+            _ => None,
+        }
+    }
+}
+
 /// Handle to the running tick thread.
 pub struct TickHandle {
     stop: std_mpsc::Sender<()>,
@@ -263,6 +289,9 @@ impl TickRunner {
             claims: HashMap::new(),
             leaving: Vec::new(),
             reloader,
+            inputs: Vec::new(),
+            paused: false,
+            steps: 0,
         };
         let thread = std::thread::Builder::new()
             .name("tick".into())
@@ -296,6 +325,11 @@ struct LoopState {
     /// Only a dev server tells clients how long its ticks take.
     stats: Option<TickStats>,
     reloader: Option<Reloader>,
+    /// Waiting for the next tick that runs.
+    inputs: Vec<WorldInput>,
+    /// Held by `::tick pause`: no tick runs unless `steps` says so.
+    paused: bool,
+    steps: u32,
 }
 
 /// How often, in ticks, a dev server looks for edited scripts.
@@ -350,7 +384,14 @@ impl LoopState {
 
     fn run_one_tick(&mut self) {
         let started = Instant::now();
-        let inputs = self.drain_events();
+        self.drain_events();
+        if self.paused {
+            if self.steps == 0 {
+                return;
+            }
+            self.steps -= 1;
+        }
+        let inputs = std::mem::take(&mut self.inputs);
         let drained = Instant::now();
         let outbound = self.world.tick(inputs);
         let saves = self.world.drain_saves();
@@ -389,12 +430,13 @@ impl LoopState {
         }
     }
 
-    /// Stage 1 input: network events become this tick's input queue, in arrival order.
-    fn drain_events(&mut self) -> Vec<WorldInput> {
-        let mut inputs: Vec<WorldInput> = Vec::new();
-        for conn in self.dropped.drain(..) {
+    /// Stage 1 input: network events join the input queue of the next tick, in arrival order. `::tick` is answered
+    /// here, since a held world hears nothing.
+    fn drain_events(&mut self) {
+        for conn in std::mem::take(&mut self.dropped) {
             self.leaving.push(conn);
-            inputs.push(WorldInput::Leave(conn));
+            self.inputs.push(WorldInput::Leave(conn));
+            self.resume();
         }
         for _ in 0..MAX_EVENTS_PER_TICK {
             let Ok(event) = self.events.try_recv() else {
@@ -411,22 +453,80 @@ impl LoopState {
                     if let Some(claim) = claim {
                         self.claims.insert(conn, claim);
                     }
-                    inputs.push(WorldInput::Join(conn, Box::new(profile)));
+                    self.inputs.push(WorldInput::Join(conn, Box::new(profile)));
                 }
                 NetEvent::Message { conn, msg } => {
-                    if self.conns.contains_key(&conn) {
-                        inputs.push(WorldInput::Intent(conn, msg));
+                    if !self.conns.contains_key(&conn) {
+                        continue;
                     }
+                    if self.world.is_dev()
+                        && let ClientMessage::Say { text } = &msg
+                    {
+                        let mut words = text.split_whitespace();
+                        if words.next() == Some("::tick") {
+                            self.tick_command(conn, TickCommand::parse(words));
+                            continue;
+                        }
+                    }
+                    self.queue_intent(conn, msg);
                 }
                 NetEvent::Disconnected { conn } => {
                     if self.conns.remove(&conn).is_some() {
                         self.leaving.push(conn);
-                        inputs.push(WorldInput::Leave(conn));
+                        self.inputs.push(WorldInput::Leave(conn));
+                        self.resume();
                     }
                 }
             }
         }
-        inputs
+    }
+
+    /// A tick takes only so many intents from one connection. While held, the oldest make way for new ones, so that
+    /// the last click is the one that counts.
+    fn queue_intent(&mut self, conn: ConnId, msg: ClientMessage) {
+        if self.paused {
+            let theirs = |i: &WorldInput| matches!(i, WorldInput::Intent(c, _) if *c == conn);
+            if self.inputs.iter().filter(|i| theirs(i)).count() >= self.world.intent_cap()
+                && let Some(oldest) = self.inputs.iter().position(theirs)
+            {
+                self.inputs.remove(oldest);
+            }
+        }
+        self.inputs.push(WorldInput::Intent(conn, msg));
+    }
+
+    fn tick_command(&mut self, conn: ConnId, command: Option<TickCommand>) {
+        let at = self.world.tick_count();
+        let text = match command {
+            Some(TickCommand::Pause) => {
+                self.paused = true;
+                self.steps = 0;
+                format!("Ticks held after tick {at}.")
+            }
+            Some(TickCommand::Step(n)) => {
+                self.paused = true;
+                self.steps = n;
+                format!("Running {n} from tick {at}.")
+            }
+            Some(TickCommand::Resume) => {
+                self.resume();
+                "Ticks running again.".to_string()
+            }
+            None => "Usage: ::tick pause | step [ticks] | resume".to_string(),
+        };
+        if let Some(tx) = self.conns.get(&conn) {
+            // A full queue only misses the answer.
+            let _ = tx.try_send(ServerMessage::GameMessage {
+                text,
+                speaker: None,
+            });
+        }
+    }
+
+    /// Also when anyone leaves: nobody should come back to a world that is standing still.
+    fn resume(&mut self) {
+        self.paused = false;
+        self.steps = 0;
     }
 
     /// Send each message with `try_send`. A full or closed queue drops the connection: removing the sender
@@ -771,6 +871,119 @@ mod tests {
             .unwrap();
         eventually("some ticks", || r.handle.ticks_completed() >= 5);
         assert_eq!(r.handle.player_count(), 0);
+        r.handle.shutdown();
+    }
+
+    // ---- `::tick` ----
+
+    fn dev_rig() -> Rig {
+        let (events, rx) = mpsc::channel(256);
+        let config = WorldConfig {
+            dev: true,
+            ..WorldConfig::default()
+        };
+        let world = World::new(config, open_map());
+        let handle = TickRunner::spawn(world, rx, MS(2), TickBudget::default(), None);
+        Rig { events, handle }
+    }
+
+    fn send(r: &Rig, conn: ConnId, msg: ClientMessage) {
+        r.events
+            .blocking_send(NetEvent::Message { conn, msg })
+            .unwrap();
+    }
+
+    fn command(r: &Rig, conn: ConnId, text: &str) {
+        send(r, conn, ClientMessage::Say { text: text.into() });
+    }
+
+    fn walk(x: i32) -> ClientMessage {
+        ClientMessage::WalkTo {
+            x,
+            y: 32,
+            run: false,
+        }
+    }
+
+    /// Ticks completed once the count has stopped moving.
+    fn settled(r: &Rig) -> u64 {
+        let mut last = r.handle.ticks_completed();
+        eventually("the ticks to stop", || {
+            std::thread::sleep(MS(40));
+            let now = r.handle.ticks_completed();
+            std::mem::replace(&mut last, now) == now
+        });
+        last
+    }
+
+    #[test]
+    fn a_paused_loop_runs_only_the_ticks_it_is_stepped() {
+        let r = dev_rig();
+        let (conn, _rx) = connect(&r, 1, 1024);
+        eventually("joined", || r.handle.player_count() == 1);
+        command(&r, conn, "::tick pause");
+        let held = settled(&r);
+        command(&r, conn, "::tick step 7");
+        assert_eq!(settled(&r), held + 7);
+        command(&r, conn, "::tick step");
+        assert_eq!(settled(&r), held + 8);
+        command(&r, conn, "::tick resume");
+        eventually("ticking again", || r.handle.ticks_completed() > held + 30);
+        r.handle.shutdown();
+    }
+
+    #[test]
+    fn what_is_sent_while_paused_waits_for_the_next_tick_and_the_newest_is_kept() {
+        let r = dev_rig();
+        let (conn, mut rx) = connect(&r, 1, 1024);
+        eventually("joined", || r.handle.player_count() == 1);
+        command(&r, conn, "::tick pause");
+        settled(&r);
+        while rx.try_recv().is_ok() {}
+        // More than a tick takes from one player: the last click must not be the one thrown away.
+        for x in [20, 21, 22, 23, 24, 25, 34] {
+            send(&r, conn, walk(x));
+        }
+        settled(&r);
+        let moved = |rx: &mut mpsc::Receiver<ServerMessage>| {
+            std::iter::from_fn(|| rx.try_recv().ok())
+                .filter_map(|m| match m {
+                    ServerMessage::Sync { moves, .. } => Some(moves),
+                    _ => None,
+                })
+                .flatten()
+                .flat_map(|m| m.steps)
+                .collect::<Vec<_>>()
+        };
+        assert!(moved(&mut rx).is_empty(), "nothing moves while held");
+        command(&r, conn, "::tick step");
+        settled(&r);
+        assert_eq!(moved(&mut rx), vec![TileCoord::new(33, 32, 0)]);
+        r.handle.shutdown();
+    }
+
+    #[test]
+    fn leaving_ends_a_pause() {
+        let r = dev_rig();
+        let (conn, _rx) = connect(&r, 1, 1024);
+        eventually("joined", || r.handle.player_count() == 1);
+        command(&r, conn, "::tick pause");
+        settled(&r);
+        r.events
+            .blocking_send(NetEvent::Disconnected { conn })
+            .unwrap();
+        eventually("player left", || r.handle.player_count() == 0);
+        r.handle.shutdown();
+    }
+
+    #[test]
+    fn only_a_dev_server_pauses() {
+        let r = rig();
+        let (conn, _rx) = connect(&r, 1, 1024);
+        eventually("joined", || r.handle.player_count() == 1);
+        command(&r, conn, "::tick pause");
+        let before = r.handle.ticks_completed();
+        eventually("still ticking", || r.handle.ticks_completed() > before + 20);
         r.handle.shutdown();
     }
 }

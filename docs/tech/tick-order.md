@@ -25,6 +25,9 @@ the world and paces it:
   back.
 - Before each tick the runner drains up to `MAX_EVENTS_PER_TICK` (8192) `NetEvent`s with `try_recv`; that list, in
   arrival order, is the input queue. Connections it dropped last tick are added as `Leave`s first.
+- On a dev server, `::tick pause | step [n] | resume` is answered by the runner and never reaches the world. While
+  held, events are still read, nothing ticks (no autosave either), each connection keeps its newest 4 messages for the
+  next tick, and anyone leaving ends the pause.
 - After the tick it routes `Outbound`s with `try_send`. A full or closed per-connection queue drops that connection
   (removing the sender closes the writer task, which closes the socket); the world gets a `Leave` next tick.
 - Timing: every tick logs `drain_us`, `world_us`, `route_us`, `total_us` and the player count at `debug`; `warn` over

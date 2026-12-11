@@ -2,7 +2,7 @@
 //! the content and the exported maps; the world never reads files.
 
 use shared::content::AbilityDef;
-use shared::content::{Content, FightDef, GatherDef, GearDef, RecipeDef, VarValue};
+use shared::content::{Content, FightDef, GatherDef, GearDef, NpcDef, RecipeDef, VarValue};
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::implant::ImplantSlot;
@@ -245,6 +245,8 @@ pub struct Scene {
     pub recipes: BTreeMap<u32, Recipe>,
     /// By content id.
     pub abilities: BTreeMap<u32, AbilityDef>,
+    /// Every NPC that can stand on land, by key without `npc.`, for `::spawn`.
+    pub bestiary: BTreeMap<String, SceneNpc>,
 }
 
 impl Scene {
@@ -268,23 +270,8 @@ impl Scene {
                 } else {
                     Movement::Still
                 };
-                Some(SceneNpc {
-                    npc: content.ids.id(&spawn.key)?,
-                    name: def.name.clone(),
-                    pos: TileCoord::new(spawn.x, spawn.y, spawn.plane),
-                    size: def.size,
-                    options: def.options.clone(),
-                    life: NpcLife {
-                        movement,
-                        says: def.says.clone(),
-                        shop: def.shop.as_ref().and_then(|key| content.ids.id(key)),
-                        gather: gather(content, def.gather.as_ref()),
-                        fight: def
-                            .fight
-                            .as_ref()
-                            .map(|f| fight(content, f, def.combat_level.unwrap_or(0))),
-                    },
-                })
+                let pos = TileCoord::new(spawn.x, spawn.y, spawn.plane);
+                scene_npc(content, &spawn.key, def, pos, movement)
             })
             .collect();
         let objects = map
@@ -446,8 +433,53 @@ impl Scene {
             spawns,
             recipes,
             abilities,
+            bestiary: bestiary(content),
         }
     }
+}
+
+fn scene_npc(
+    content: &Content,
+    key: &str,
+    def: &NpcDef,
+    pos: TileCoord,
+    movement: Movement,
+) -> Option<SceneNpc> {
+    Some(SceneNpc {
+        npc: content.ids.id(key)?,
+        name: def.name.clone(),
+        pos,
+        size: def.size,
+        options: def.options.clone(),
+        life: NpcLife {
+            movement,
+            says: def.says.clone(),
+            shop: def.shop.as_ref().and_then(|key| content.ids.id(key)),
+            gather: gather(content, def.gather.as_ref()),
+            fight: def
+                .fight
+                .as_ref()
+                .map(|f| fight(content, f, def.combat_level.unwrap_or(0))),
+        },
+    })
+}
+
+/// How far a spawned creature that fights roams from where it was made.
+const SPAWNED_ROAM: u8 = 4;
+
+/// Templates for `::spawn`. Their position is filled in when one is made.
+fn bestiary(content: &Content) -> BTreeMap<String, SceneNpc> {
+    let defs = content.defs.npcs.iter().filter(|(_, def)| !def.in_water);
+    defs.filter_map(|(key, def)| {
+        let movement = if def.fight.is_some() {
+            Movement::Wander(SPAWNED_ROAM)
+        } else {
+            Movement::Still
+        };
+        let npc = scene_npc(content, key, def, TileCoord::new(0, 0, 0), movement)?;
+        Some((key.strip_prefix("npc.")?.to_string(), npc))
+    })
+    .collect()
 }
 
 fn recipe(content: &Content, def: &RecipeDef) -> Option<Recipe> {

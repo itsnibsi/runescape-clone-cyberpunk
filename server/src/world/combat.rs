@@ -677,7 +677,7 @@ impl World {
     }
 
     /// `victim` has no health left.
-    fn fell(&mut self, killer: u32, victim: u32) {
+    pub(super) fn fell(&mut self, killer: u32, victim: u32) {
         for p in self.players.values_mut() {
             if p.creature.target == Some(victim) {
                 p.creature.target = None;
@@ -713,6 +713,7 @@ impl World {
                     self.lay_drop(npc.pos, stack, owner);
                 }
             }
+            let spawned = self.spawned.remove(&victim);
             let wait = u64::from(fight.respawn) * TICKS_PER_BEAT;
             npc.creature = Creature {
                 health: fight.health,
@@ -721,11 +722,14 @@ impl World {
             npc.path.clear();
             npc.pos = npc.scene.pos;
             npc.busy = 0;
-            self.respawning.push(Respawn {
-                at: self.tick + wait,
-                id: victim,
-                npc,
-            });
+            // One made to order is gone for good.
+            if !spawned {
+                self.respawning.push(Respawn {
+                    at: self.tick + wait,
+                    id: victim,
+                    npc,
+                });
+            }
         }
         if let Some(player) = self.players.get(&PlayerId(killer)) {
             self.saves.push(save_of(player));

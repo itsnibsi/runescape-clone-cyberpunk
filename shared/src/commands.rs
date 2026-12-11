@@ -1,7 +1,7 @@
 //! The developer chat commands a dev server answers to, listed once for the help window.
 
 /// `(name, arguments, what it does)`. The server handles each in `World::command`.
-pub const COMMANDS: [(&str, &str, &str); 9] = [
+pub const COMMANDS: [(&str, &str, &str); 11] = [
     (
         "::tele",
         "<place> | <x> <y> [level]",
@@ -34,6 +34,16 @@ pub const COMMANDS: [(&str, &str, &str); 9] = [
         "Read or set quest state: ::var crossing 0 or ::var mara_errand 0 starts one over.",
     ),
     ("::reload", "", "Reload the server's scripts."),
+    (
+        "::spawn",
+        "<npc> [count] | clear",
+        "Make creatures beside you: feral_dog, slag_rat... They do not come back; clear removes them.",
+    ),
+    (
+        "::tick",
+        "pause | step [ticks] | resume",
+        "Hold the server's ticks and run them by hand. A beat is 6 ticks.",
+    ),
     (
         "::die",
         "",

@@ -64,6 +64,9 @@ mod shop_tests;
 mod skills;
 #[cfg(test)]
 mod skills_tests;
+mod spawn;
+#[cfg(test)]
+mod spawn_tests;
 #[cfg(test)]
 mod street_tests;
 #[cfg(test)]
@@ -85,7 +88,7 @@ use interaction::{Order, Target};
 use interest::{Change, visibility_change};
 use npc::{Npc, Rng};
 use player::{ConnId, Player, PlayerId, PlayerProfile};
-use scene::{ObjectKey, Scene, SceneObject};
+use scene::{ObjectKey, Scene, SceneNpc, SceneObject};
 use shared::collision::{CollisionFlags, CollisionMap};
 use shared::commands::PLACES;
 use shared::constants::{
@@ -215,6 +218,10 @@ pub struct World {
     respawning: Vec<combat::Respawn>,
     /// By content id.
     abilities: BTreeMap<u32, AbilityDef>,
+    /// What `::spawn` can make, by name.
+    bestiary: BTreeMap<String, SceneNpc>,
+    /// Entity ids of the NPCs it made.
+    spawned: BTreeSet<u32>,
 }
 
 impl World {
@@ -283,6 +290,8 @@ impl World {
             pending_out: Vec::new(),
             respawning: Vec::new(),
             abilities: scene.abilities,
+            bestiary: scene.bestiary,
+            spawned: BTreeSet::new(),
         };
         for index in 0..world.spawns.len() {
             world.lay_spawn(index);
@@ -797,6 +806,11 @@ impl World {
     }
 
     /// Whether this world was set up for development.
+    /// Most messages one tick takes from one connection.
+    pub fn intent_cap(&self) -> usize {
+        self.cfg.max_intents_per_player_per_tick
+    }
+
     pub fn is_dev(&self) -> bool {
         self.cfg.dev
     }
