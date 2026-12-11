@@ -1,6 +1,6 @@
 # Cursor pictures and the last dev tools
 
-Status: **approved 2026-12-11**; parts 2 and 3 are built, part 1 waits for the pack to be downloaded. Closes the last two Milestone 1 boxes. No protocol, save or content format change.
+Status: **approved 2026-12-11**; parts 2 and 3 are built and accepted; part 1 moved to `docs/backlog.md`. No protocol, save or content format change.
 
 ## Part 1: cursor pictures
 - The pointer shows what a left click would do; the tooltip stays as it is.

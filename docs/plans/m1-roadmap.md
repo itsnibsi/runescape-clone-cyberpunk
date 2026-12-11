@@ -1,6 +1,6 @@
 # Milestone 1 roadmap (draft for approval)
 
-Status: **approved 2026-12-06** (step order accepted). The first-session ordering was not recorded in the repo; this
+**Milestone 1 is complete (2026-12-11).** Status: **approved 2026-12-06** (step order accepted). The first-session ordering was not recorded in the repo; this
 rebuilds it from the definition of done and what the finished steps showed. Each step gets its own plan in `docs/plans/` and is
 approved before coding (`CLAUDE.md`, "How to work"). Finished plans are in `done/`.
 
@@ -12,8 +12,9 @@ river or canal, and the edge of a forest. Definition of done:
       _Done (steps 3-5): launches, starts the local server, logs in by character name (login screen), characters are created on first login._
 - [x] Point-and-click movement with pathfinding, walk and run, camera controls, minimap.
       _Done (step 7e): minimap with click to walk, compass and run orb. The other orbs come with their systems._
-- [ ] Right-click menus, examine, cursor and hover feedback, the 600 ms beat with immediate response and smooth interpolation.
-      _Done (step 8): right-click menus, examine, hover highlight, tick interpolation. Custom cursors are still to come (`docs/backlog.md`)._
+- [x] Right-click menus, examine, cursor and hover feedback, the 600 ms beat with immediate response and smooth interpolation.
+      _Done (step 8): right-click menus, examine, hover highlight, tick interpolation. Accepted 2026-12-11 with cursor pictures
+      moved to `docs/backlog.md`._
 - [x] RS3-style movable, lockable windows: inventory, equipment (gear + implant tabs), skills, quest
       journal, ability book, 1 ability bar, chat/game messages, minimap and orbs, with saved layout.
       _Done so far (step 9, part 1): the window manager and saved layout, with minimap, messages and empty inventory and skills panels. The steel look is on (part 2), and public chat (part 3). All of them are in, with the implant tab and charge orb; passed in play._
@@ -33,8 +34,9 @@ river or canal, and the edge of a forest. Definition of done:
       _Done (steps 10 and 12): inventory, ground items, equipment, XP drops and level-up messages._
 - [x] Persistence to SQLite: logging out and back in restores everything.
       _Done so far: position and run energy (save on leave, every minute, on shutdown; survives restart and kill). The interface layout, inventory, equipment and vars too. Skill XP too (step 12)._
-- [ ] Dev tools (below). Builds on Windows, Linux and macOS.
-      _CI builds and smoke-tests all three (2026-12-11). `::spawn`, `::tick` and the overlays are built; not yet tried in play._
+- [x] Dev tools (below). Builds on Windows, Linux and macOS.
+      _CI builds and smoke-tests all three. `::spawn`, `::tick`, the overlays and the Settings window accepted 2026-12-11
+      (`done/2026-12-11-cursors-and-dev-tools.md`)._
 
 **The Exchange, multiplayer, crews, Construction, Netrunning and the other regions are after the slice.**
 Park ideas in `docs/backlog.md`.

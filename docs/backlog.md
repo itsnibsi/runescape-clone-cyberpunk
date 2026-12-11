@@ -53,6 +53,8 @@
 - Gear made or generated to fit our character models, body and leg clothing first (asked for by the user; step 10 only
   hangs rigid pieces on bones).
 - Real cursor pictures, changing with what a click would do (CLAUDE.md pillar 5); the code-drawn badges were removed.
+  Planned with Kenney's CC0 Cursor Pack (`docs/plans/done/2026-12-11-cursors-and-dev-tools.md`, part 1); moved here
+  2026-12-11. The pack has to be downloaded by hand: the site refuses automated downloads.
 - Bank: tabs (left out of the first version on the user's call), search, placeholders, noted items, gear presets.
 - A maximum length for content names (items, NPCs, objects), checked by `content-check`, so that no label or tooltip
   runs on for a mile (raised by the user). The number is not decided.

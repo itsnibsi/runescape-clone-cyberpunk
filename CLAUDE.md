@@ -24,7 +24,7 @@ lore, characters, art, text and audio are our own. Megacities, but also forests,
 ### Hard rules (anti-goals)
 - **No pay-to-win and no microtransactions** of any kind: no loot boxes, paid boosts or premium currency.
 - **No neon overload.** If a scene reads as "generic synthwave", it's wrong.
-- **No feature creep before the vertical slice.** Anything outside Milestone 1 goes into `docs/backlog.md`.
+- **No feature creep.** Anything outside the current milestone goes into `docs/backlog.md`.
 - **No RuneScape assets or content:** art, models, maps, music, sounds, quest text, dialogue, descriptions or lore.
 - **But don't over-avoid RuneScape.** Generic terms and mechanics are fine where they fit (bank, quest, examine, run
   energy, drop table, adrenaline, 28 slots, a 600 ms beat, the classic XP curve). Rename only when ours is better.
@@ -45,14 +45,10 @@ now and Postgres-ready. Windows, Linux, macOS. Detail: `docs/tech/system-map.md`
 - **Verify versions** against docs or crates.io before adding or upgrading a dependency; record them in
   `docs/tech/versions.md`.
 
-## Milestone 1: vertical slice (the only goal right now)
-A hand-built rust-belt area: rail-junction town, salvage yard, canal, forest edge. Still unchecked (notes on what is
-done: `docs/plans/m1-roadmap.md`):
-
-- [ ] Right-click menus, examine, cursor and hover feedback, interpolation. _Built, except cursor pictures._
-- [ ] Dev tools (admin commands, debug overlays); builds on all three platforms. _CI is green on all three._
-
-The Exchange, multiplayer, crews, Construction, Netrunning and other regions come after the slice.
+## Milestones
+**1, the vertical slice, is complete (2026-12-11):** a hand-built rust-belt area with a rail-junction town, salvage yard,
+canal and forest edge (`docs/plans/m1-roadmap.md`). **2 is not yet agreed**; the proposed order is in
+`docs/world/world-plan.md`. Until it is, anything new goes into `docs/backlog.md`.
 
 ## How to work
 | Change | Process | Checking |
