@@ -108,7 +108,7 @@ examine = "Used to belong to someone. Has since revised the arrangement."
 options = ["Attack"]
 combat_level = 3
 model = "creatures/feral_dog.tscn"
-fight = { health = 40, attack = 3, strength = 3, defence = 2, speed = 4, leash = 8, respawn = 30, drops = { always = [{ item = "item.gnawed_bone" }], main = [{ item = "item.scrap_steel", count = [1, 2], weight = 6 }, { item = "item.copper_wire", count = [1, 3], weight = 3 }], nothing = 3 } }
+fight = { health = 40, attack = 3, strength = 3, defence = 2, speed = 4, leash = 8, respawn = 30, sight = 4, drops = { always = [{ item = "item.gnawed_bone" }], main = [{ item = "item.scrap_steel", count = [1, 2], weight = 6 }, { item = "item.copper_wire", count = [1, 3], weight = 3 }], nothing = 3 } }
 
 # Pleasant Acres (working names).
 
@@ -171,7 +171,7 @@ examine = "Strips cars for a living. Not always empty ones."
 options = ["Attack"]
 combat_level = 9
 model = "characters/hauler.tscn"
-fight = { health = 80, attack = 9, strength = 8, defence = 7, speed = 4, leash = 7, respawn = 50, drops = { main = [{ item = "item.scrip", count = [4, 18], weight = 5 }, { item = "item.ration_bar", weight = 3 }, { item = "item.scrap_steel", count = [1, 3], weight = 3 }], nothing = 2 } }
+fight = { health = 80, attack = 9, strength = 8, defence = 7, speed = 4, leash = 7, respawn = 50, sight = 4, drops = { main = [{ item = "item.scrip", count = [4, 18], weight = 5 }, { item = "item.ration_bar", weight = 3 }, { item = "item.scrap_steel", count = [1, 3], weight = 3 }], nothing = 2 } }
 
 [npc.yard_shunter]
 name = "Shunter"
@@ -179,4 +179,18 @@ examine = "A maintenance unit still clearing the line. You are on it."
 options = ["Attack"]
 combat_level = 15
 model = "creatures/shunter.tscn"
-fight = { health = 150, attack = 13, strength = 13, defence = 12, speed = 6, leash = 9, respawn = 100, drops = { always = [{ item = "item.crossing_deed" }], main = [{ item = "item.copper_wire", count = [3, 6], weight = 4 }, { item = "item.spent_cell", count = [1, 2], weight = 3 }, { item = "item.scrip", count = [20, 40], weight = 3 }] } }
+fight = { health = 150, attack = 13, strength = 13, defence = 12, speed = 6, leash = 9, respawn = 100, sight = 4, drops = { always = [{ item = "item.crossing_deed" }], main = [{ item = "item.copper_wire", count = [3, 6], weight = 4 }, { item = "item.spent_cell", count = [1, 2], weight = 3 }, { item = "item.scrip", count = [20, 40], weight = 3 }] } }
+
+# Brakeman's Cross keeps its own watch. Guards cannot be attacked.
+
+[npc.yard_guard]
+name = "Yard Guard"
+examine = "Paid in scrip like everyone else. Still turns up."
+options = ["Talk to"]
+model = "characters/watcher.tscn"
+says = [
+  "Dogs stay that side. That's the whole job.",
+  "No train, no relief. So I'm the shift.",
+  "Walk where I can see you.",
+]
+fight = { health = 300, attack = 25, strength = 18, defence = 25, speed = 4, leash = 8, respawn = 100, sight = 5, guard = true }

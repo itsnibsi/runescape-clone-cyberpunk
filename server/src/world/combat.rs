@@ -15,8 +15,8 @@ use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
 use shared::combat::{
     ADRENALINE_AUTO, ADRENALINE_DRAIN, ADRENALINE_MAX, EAT_DELAY_BEATS, GLOBAL_COOLDOWN_BEATS,
-    Levels, STYLES, UNARMED_SPEED_BEATS, hit_chance_permille, max_health, max_hit, share,
-    style_skills, xp_for_damage,
+    Levels, STYLES, UNARMED_SPEED_BEATS, combat_level, hit_chance_permille, max_health, max_hit,
+    share, style_skills, xp_for_damage,
 };
 use shared::constants::{TICKS_PER_BEAT, step_ticks};
 use shared::coords::TileCoord;
@@ -47,6 +47,11 @@ pub struct Creature {
     pub bleed: Option<Bleed>,
     /// Until this tick its next hit cannot miss.
     pub sure_until: u64,
+    /// Damage taken from players and from guards since it was last whole, to say whose kill it is.
+    pub from_players: u32,
+    pub from_guards: u32,
+    /// Entity id of the last player to hurt it.
+    pub last_player: Option<u32>,
 }
 
 /// Something that happened in a fight, told to those who can see it once the tick is over.
@@ -309,7 +314,57 @@ impl World {
         }
     }
 
-    fn in_safe_zone(&self, id: u32) -> bool {
+    /// An NPC that watches, and has nothing to fight, goes for the nearest it can see: a guard for creatures that start
+    /// fights, anything else for players not too far above it. Only within its leash, and never on safe ground.
+    pub(super) fn look_around(&mut self, id: u32) {
+        let Some(npc) = self.npcs.get(&id) else {
+            return;
+        };
+        let Some(fight) = npc.scene.life.fight.as_ref() else {
+            return;
+        };
+        if fight.sight == 0 || npc.creature.target.is_some() {
+            return;
+        }
+        let (home, here) = (npc.scene.pos, npc.pos);
+        let leash = i64::from(fight.leash);
+        if chebyshev(home, here) > leash || self.in_safe_zone(id) {
+            return;
+        }
+        let candidates: Vec<(u32, TileCoord)> = if fight.guard {
+            let hunts = |f: &Fight| f.sight > 0 && !f.guard;
+            let creatures = self.npcs.iter();
+            creatures
+                .filter(|(_, n)| n.scene.life.fight.as_ref().is_some_and(hunts))
+                .map(|(&other, n)| (other, n.pos))
+                .collect()
+        } else {
+            let players = self.players.values();
+            players
+                .filter(|p| combat_level(Levels::from_xp(&p.skills)) <= fight.level * 2)
+                .map(|p| (p.id.0, p.pos))
+                .collect()
+        };
+        let sees = |there: TileCoord| {
+            there.plane == here.plane
+                && chebyshev(here, there) <= i64::from(fight.sight)
+                && chebyshev(home, there) <= leash
+                && !shared::zones::is_safe(&self.cfg.zones, there)
+                && (there == here
+                    || line_of_fire(&self.collision, here, &footprint_of(there), fight.sight))
+        };
+        let seen = candidates.into_iter().filter(|&(_, there)| sees(there));
+        let nearest = seen.min_by_key(|&(other, there)| (chebyshev(here, there), other));
+        if let Some((target, _)) = nearest
+            && let Some(npc) = self.npcs.get_mut(&id)
+        {
+            npc.creature.target = Some(target);
+            npc.path.clear();
+            npc.linger = 0;
+        }
+    }
+
+    pub(super) fn in_safe_zone(&self, id: u32) -> bool {
         self.creature_pos(id)
             .is_some_and(|at| shared::zones::is_safe(&self.cfg.zones, at))
     }
@@ -559,6 +614,7 @@ impl World {
             return;
         }
         self.tell_health(target);
+        self.credit(attacker, target, damage);
         let mut out = Vec::new();
         if self.players.contains_key(&PlayerId(attacker)) {
             let (style, constitution) = xp_for_damage(damage);
@@ -581,6 +637,25 @@ impl World {
         }
         if left == damage {
             self.fell(attacker, target);
+        }
+    }
+
+    /// Remember who hurt an NPC: a kill that was mostly a guard's work leaves nothing.
+    fn credit(&mut self, attacker: u32, target: u32, damage: u32) {
+        let player = self.players.contains_key(&PlayerId(attacker));
+        let guard = self
+            .npcs
+            .get(&attacker)
+            .and_then(|n| n.scene.life.fight.as_ref())
+            .is_some_and(|f| f.guard);
+        let Some(npc) = self.npcs.get_mut(&target) else {
+            return;
+        };
+        if player {
+            npc.creature.from_players += damage;
+            npc.creature.last_player = Some(attacker);
+        } else if guard {
+            npc.creature.from_guards += damage;
         }
     }
 
@@ -626,9 +701,17 @@ impl World {
             return;
         };
         if let Some(fight) = npc.scene.life.fight.clone() {
-            let owner = self.players.get(&PlayerId(killer)).map(|p| p.character_id);
-            for stack in self.roll_drops(&fight) {
-                self.lay_drop(npc.pos, stack, owner);
+            // The drop is the killer's, or the player's whom a guard helped out.
+            let by = if self.players.contains_key(&PlayerId(killer)) {
+                Some(killer)
+            } else {
+                npc.creature.last_player
+            };
+            let owner = by.and_then(|p| self.players.get(&PlayerId(p)).map(|p| p.character_id));
+            if npc.creature.from_guards <= npc.creature.from_players {
+                for stack in self.roll_drops(&fight) {
+                    self.lay_drop(npc.pos, stack, owner);
+                }
             }
             let wait = u64::from(fight.respawn) * TICKS_PER_BEAT;
             npc.creature = Creature {
@@ -787,6 +870,11 @@ impl World {
         }
         if heal_now && npc.creature.target.is_none() && npc.creature.health < max {
             npc.creature.health = (npc.creature.health + (max / 10).max(1)).min(max);
+            if npc.creature.health == max {
+                npc.creature.from_players = 0;
+                npc.creature.from_guards = 0;
+                npc.creature.last_player = None;
+            }
             self.tell_health(id);
         }
     }
@@ -876,6 +964,8 @@ impl World {
                 c.stunned_until,
                 c.guarded_until,
                 c.sure_until,
+                u64::from(c.from_players) << 32 | u64::from(c.from_guards),
+                u64::from(c.last_player.unwrap_or(0)),
                 c.bleed.map_or(0, |b| u64::from(b.left) << 32 | b.next),
             ]);
         }

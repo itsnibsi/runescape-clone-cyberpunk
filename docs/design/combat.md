@@ -5,7 +5,7 @@ Plans: `docs/plans/2026-12-08-combat.md` (outline), `done/2026-12-09-combat-figh
 `2026-12-10-abilities.md` (part 3), then `2026-12-11-combat-ranged.md` (part 4). Code: `shared::combat`
 (the maths), `server/src/world/combat.rs`, `server/src/world/abilities.rs`, `server/src/world/cache.rs` (death), `docs/tech/decisions/0015-combat-numbers.md`.
 
-## What exists (a fight, death, abilities and Ranged)
+## What exists (a fight, death, abilities, Ranged, aggression and guards)
 Any two creatures can fight; creatures are all melee. Looks are placeholders.
 
 - **Skills:** Attack, Strength, Defence, Constitution and Ranged. Constitution starts at level 10; health is
@@ -51,6 +51,15 @@ Any two creatures can fight; creatures are all melee. Looks are placeholders.
   melee blows are refused with it. Brace, Second wind and Clamp work with either.
 - Client: a placeholder gun in the hand and a nail drawn from shooter to target.
 
+## Aggression and guards
+- A creature with `sight` goes for the nearest player it can see within that many tiles (a clear line, as for a shot),
+  unless their combat level is more than twice its own. Only players within its `leash` of home, never on safe ground,
+  and never from safe ground. The feral dog, scavenger and Shunter have a sight of 4; slag rats wait to be hit.
+- The **Yard Guard** (`guard = true`, two posts on the line between Brakeman's Cross and the dogs) watches 5 tiles for
+  creatures that have a sight. Players cannot attack it, and it never goes for them.
+- **Kills with help:** XP is only for your own damage. A creature that took more damage from guards than from players
+  drops nothing; otherwise the drops are the player's, even if the guard struck last. Healing to full forgets the count.
+
 ## The recovery cache
 - It stands on the tile where you fell. Only you are told of it. Left click or **Recover** walks over and takes what
   fits; the rest stays and the clock keeps running.
@@ -92,8 +101,8 @@ Any two creatures can fight; creatures are all melee. Looks are placeholders.
 - **Dev:** `::adrenaline 100`.
 
 ## Content
-`fight = { health, attack, strength, defence, accuracy, damage, armour, speed, leash, respawn, drops = { always = [...],
-main = [{ item, count = [1, 3], weight }], nothing } }` on an NPC; `gear = { accuracy, damage, armour, speed }` on a
+`fight = { health, attack, strength, defence, accuracy, damage, armour, speed, leash, respawn, sight, guard,
+drops = { always = [...], main = [{ item, count = [1, 3], weight }], nothing } }` on an NPC; `gear = { accuracy, damage, armour, speed }` on a
 worn item (`speed` only on a main-hand weapon, and required there); `heal` and `actions = ["Eat"]` on food.
 `content-check` validates all of it.
 
@@ -112,7 +121,6 @@ worn item (`speed` only on a main-hand weapon, and required there); `heal` and `
   come with the art pass.
 
 ## Intended (later parts)
-- Aggression and the Yard Guard (part 4, second half).
 - A ranged style choice, recovering ammunition, creatures that shoot.
 - **Ability bars:** several, with rebindable keys.
 - Weapon-specific and area abilities.
@@ -120,4 +128,4 @@ worn item (`speed` only on a main-hand weapon, and required there); `heal` and `
 - Crits; bleeds, stuns, binds, DoTs; boss mechanics.
 - **Firmware** protection programs (Prayer analogue) drain implant charge.
 - **Death:** no full-loot PvP in M1.
-- **NPC AI:** aggression, retreat, attack styles, and special-attack scripts. Drop tables gain tertiary and shared rare tables.
+- **NPC AI:** retreat, attack styles, and special-attack scripts. Drop tables gain tertiary and shared rare tables.

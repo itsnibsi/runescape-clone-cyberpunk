@@ -1957,6 +1957,11 @@ y = 63
 rot = 1
 
 [[npc]]
+key = "npc.yard_guard"
+x = 68
+y = 46
+
+[[npc]]
 key = "npc.feral_dog"
 x = 66
 y = 57

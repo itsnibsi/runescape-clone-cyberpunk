@@ -52,7 +52,7 @@ done: `docs/plans/m1-roadmap.md`):
 - [ ] Right-click menus, examine, cursor and hover feedback, interpolation. _Built, except cursor pictures._
 - [ ] Combat: Attack, Strength, Defence, Ranged, Constitution; ~8 abilities with adrenaline and GCD; 3–4 NPC types with
   drop tables; death and the recovery cache. _Melee, abilities, death, the cache and four enemy types are done;
-  Ranged is built and awaits play; aggression is not._
+  Ranged, aggression and the Yard Guard are built and await play._
 - [ ] Dev tools (admin commands, debug overlays); builds on all three platforms. _CI is green on all three._
 
 The Exchange, multiplayer, crews, Construction, Netrunning and other regions come after the slice.

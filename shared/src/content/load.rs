@@ -746,8 +746,18 @@ fn check_fight(def: &super::NpcDef) -> Result<(), String> {
     let Some(fight) = &def.fight else {
         return Ok(());
     };
-    if !def.options.iter().any(|o| o == "Attack") {
+    let attackable = def.options.iter().any(|o| o == "Attack");
+    if fight.guard && attackable {
+        return Err("a guard cannot have the option \"Attack\"".into());
+    }
+    if !fight.guard && !attackable {
         return Err("a creature that fights needs the option \"Attack\"".into());
+    }
+    if fight.guard && fight.sight == 0 {
+        return Err("a guard needs a sight of at least 1".into());
+    }
+    if !fight.guard && fight.sight > 0 && def.combat_level.is_none() {
+        return Err("a creature with sight needs a combat_level".into());
     }
     for (name, value) in [
         ("health", u32::from(fight.health > 0)),

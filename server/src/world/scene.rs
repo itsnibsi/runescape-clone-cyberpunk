@@ -100,6 +100,12 @@ pub struct Fight {
     pub leash: u8,
     /// Beats from dying to standing at home again.
     pub respawn: u32,
+    /// Tiles it watches for someone to go for; 0 only fights back.
+    pub sight: u8,
+    /// Its combat level: players far above it are left alone.
+    pub level: u32,
+    /// It watches for creatures that start fights, not for players.
+    pub guard: bool,
     pub always: Vec<Drop>,
     pub main: Vec<Drop>,
     /// Weight of the main table's "nothing".
@@ -273,7 +279,10 @@ impl Scene {
                         says: def.says.clone(),
                         shop: def.shop.as_ref().and_then(|key| content.ids.id(key)),
                         gather: gather(content, def.gather.as_ref()),
-                        fight: def.fight.as_ref().map(|f| fight(content, f)),
+                        fight: def
+                            .fight
+                            .as_ref()
+                            .map(|f| fight(content, f, def.combat_level.unwrap_or(0))),
                     },
                 })
             })
@@ -465,7 +474,7 @@ fn recipe(content: &Content, def: &RecipeDef) -> Option<Recipe> {
     })
 }
 
-fn fight(content: &Content, def: &FightDef) -> Fight {
+fn fight(content: &Content, def: &FightDef, level: u32) -> Fight {
     let lines = |lines: &[shared::content::DropDef]| -> Vec<Drop> {
         lines
             .iter()
@@ -489,6 +498,9 @@ fn fight(content: &Content, def: &FightDef) -> Fight {
         speed: def.speed,
         leash: def.leash,
         respawn: def.respawn,
+        sight: def.sight,
+        level,
+        guard: def.guard,
         always: lines(&def.drops.always),
         main: lines(&def.drops.main),
         nothing: def.drops.nothing,
@@ -543,7 +555,9 @@ mod tests {
                 "Mara",
                 "Odile",
                 "Ostrik",
-                "Watcher"
+                "Watcher",
+                "Yard Guard",
+                "Yard Guard"
             ]
         );
         assert_eq!(water.len(), 6, "two of each kind");

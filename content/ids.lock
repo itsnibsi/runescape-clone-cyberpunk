@@ -3,7 +3,7 @@ version = 1
 
 [next]
 item = 34
-npc = 21
+npc = 22
 object = 72
 var = 6
 shop = 3
@@ -65,6 +65,7 @@ shopkeeper_bel = 5
 signal_watcher = 6
 slag_rat = 19
 stationmaster_ostrik = 7
+yard_guard = 21
 yard_shunter = 20
 
 [object]

@@ -570,6 +570,19 @@ fn a_fighting_npc_needs_the_attack_option_and_sane_numbers() {
 }
 
 #[test]
+fn a_guard_is_not_attackable_and_a_creature_that_watches_states_its_level() {
+    let guard = format!("{DOG}, sight = 5, guard = true");
+    let defs = load(&[("a.toml", &fighter(&guard, "\"Talk to\""))]).unwrap();
+    assert!(defs.npcs["npc.dog"].fight.as_ref().unwrap().guard);
+    assert_one_error(&fighter(&guard, "\"Attack\""), "npc.dog", "Attack");
+    let blind = format!("{DOG}, guard = true");
+    assert_one_error(&fighter(&blind, "\"Talk to\""), "npc.dog", "sight");
+    // `NPC` states no combat level.
+    let hunter = format!("{DOG}, sight = 4");
+    assert_one_error(&fighter(&hunter, "\"Attack\""), "npc.dog", "combat_level");
+}
+
+#[test]
 fn a_bad_drop_table_is_rejected() {
     let missing = DOG.replace("item.meat", "item.nothing_here");
     assert_one_error(

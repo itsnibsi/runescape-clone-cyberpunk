@@ -167,6 +167,7 @@ impl World {
             };
             npc.busy = npc.busy.saturating_sub(1);
             let can_step = npc.busy == 0;
+            self.look_around(id);
             if let Some(step) = self.fight_ai(id, can_step) {
                 moves.extend(step);
                 continue;

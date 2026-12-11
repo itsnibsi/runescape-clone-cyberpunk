@@ -3329,6 +3329,11 @@ y = 39
 route = [[34, 38], [48, 38]]
 
 [[npc]]
+key = "npc.yard_guard"
+x = 58
+y = 46
+
+[[npc]]
 key = "npc.signal_watcher"
 x = 21
 y = 49

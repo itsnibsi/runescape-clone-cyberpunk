@@ -164,6 +164,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (dead is String and dead.is_empty()):
 		return _fail(str(dead))
 
+	var unguarded: Variant = await _guarded(world, conn)
+	if not (unguarded is String and unguarded.is_empty()):
+		return _fail(str(unguarded))
+
 	var holstered: Variant = await _shooting(world, conn)
 	if not (holstered is String and holstered.is_empty()):
 		return _fail(str(holstered))
@@ -1801,6 +1805,27 @@ func _abilities(world: Node3D, conn: Node) -> Variant:
 	if bar.slots[11] != "ability.brace" or windows.bar_slots() != bar.slots:
 		return "resetting the layout lost the bar"
 	return ""
+
+## A dog starts a fight by the forest edge, in sight of a Yard Guard, and the guard ends it.
+func _guarded(world: Node3D, conn: Node) -> Variant:
+	await _stand_at(world, conn, Vector2i(58, 50))
+	var me: Node3D = world.views[conn.own_id()]
+	# The dog is wandering, so it may be a while before it sees anyone.
+	var deadline := Time.get_ticks_msec() + 4 * TIMEOUT_MS
+	var dog := -1
+	var guarded := false
+	while Time.get_ticks_msec() < deadline:
+		for id: int in world.npcs:
+			if not world.views.has(id):
+				continue
+			if world.npcs[id].name == "Yard Guard" and world.views[id]._strike != null:
+				guarded = true
+			elif dog < 0 and me.hit_count() > 0 and world.npcs[id].name == "Feral dog" and world.views[id]._strike != null:
+				dog = id
+		if guarded and dog >= 0 and not world.views.has(dog):
+			return ""
+		await get_tree().process_frame
+	return "bitten by dog %d, guard struck %s, dog still there %s" % [dog, guarded, world.views.has(dog)]
 
 ## A gun and nails, a dog at range: a nail is drawn flying, the pile goes down, and the bar knows what is held.
 func _shooting(world: Node3D, conn: Node) -> Variant:

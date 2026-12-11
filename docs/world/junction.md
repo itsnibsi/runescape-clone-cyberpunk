@@ -49,6 +49,7 @@ The starting area, levels 1 to about 20. Salvaging, Fabrication, Fishing, Cookin
 | The watcher | Insists they saw a light up the line | Circles the foot of the signal box | The light |
 | Two haulers | Carry loads from yard to platform | A set route | Their backs, their pay |
 | Dr. Lask (medic) | Runs the clinic, fits implants | Stays near it | What they are out of |
+| Yard Guard (two) | Keeps the dogs off the town; cannot be attacked | Posts on the line, north-east | The dogs, the missing relief |
 | Canal fisher | Fishes, sells nothing | Wanders the bank | The water |
 
 ## Look

@@ -141,6 +141,12 @@ pub struct FightDef {
     pub leash: u8,
     /// Beats from dying to standing at home again.
     pub respawn: u32,
+    /// Tiles it watches for someone to go for; 0 only fights back.
+    #[serde(default)]
+    pub sight: u8,
+    /// It watches for creatures that start fights, not for players, and players cannot attack it.
+    #[serde(default)]
+    pub guard: bool,
     #[serde(default)]
     pub drops: DropsDef,
 }

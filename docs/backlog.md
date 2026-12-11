@@ -114,3 +114,6 @@ accessibility, bank tabs and search, saved layouts, XP tracker, loading screens,
 
 Terrain height parts 3 and 4 (cliff faces, bank dressing, bridges to walk under;
 `docs/plans/done/2026-12-10-terrain-height.md`).
+
+Left out of combat part 4: a scripted special attack, incursions, the combat triangle, a ranged style choice, recovering
+nails, creatures that shoot.

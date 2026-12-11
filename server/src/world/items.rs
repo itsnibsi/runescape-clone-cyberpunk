@@ -29,7 +29,7 @@ pub(super) struct Lying {
     pub position: TileCoord,
     pub stack: ItemStack,
     /// The character it is private to, until `public_at`.
-    owner: Option<i64>,
+    pub(super) owner: Option<i64>,
     public_at: u64,
     /// When a dropped item vanishes; spawned ones stay.
     gone_at: Option<u64>,
