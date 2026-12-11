@@ -1864,23 +1864,31 @@ func _abilities(world: Node3D, conn: Node) -> Variant:
 ## A dog starts a fight by the forest edge, in sight of a Yard Guard, and the guard ends it.
 func _guarded(world: Node3D, conn: Node) -> Variant:
 	await _stand_at(world, conn, Vector2i(58, 50))
-	var me: Node3D = world.views[conn.own_id()]
-	# The dog is wandering, so it may be a while before it sees anyone.
-	var deadline := Time.get_ticks_msec() + 4 * TIMEOUT_MS
-	var dog := -1
+	# A dog made beside us, since the wild one wanders over only when it likes. A made one does not come back.
+	var before: Array = world.npcs.keys()
+	conn.say("::spawn feral_dog")
+	var made := func() -> Array:
+		return world.npcs.keys().filter(func(id: int) -> bool: return not id in before and world.npcs[id].name == "Feral dog")
+	if not await _until(func() -> bool: return not made.call().is_empty()):
+		return "no dog was made"
+	var dog: int = made.call()[0]
+	var bitten := false
 	var guarded := false
+	var deadline := Time.get_ticks_msec() + 3 * TIMEOUT_MS
 	while Time.get_ticks_msec() < deadline:
 		for id: int in world.npcs:
 			if not world.views.has(id):
 				continue
-			if world.npcs[id].name == "Yard Guard" and world.views[id]._strike != null:
-				guarded = true
-			elif dog < 0 and me.hit_count() > 0 and world.npcs[id].name == "Feral dog" and world.views[id]._strike != null:
-				dog = id
-		if guarded and dog >= 0 and not world.views.has(dog):
+			# A view keeps its last strike, so only one under way says who is fighting now.
+			var strike: Tween = world.views[id]._strike
+			if strike == null or not strike.is_running():
+				continue
+			guarded = guarded or world.npcs[id].name == "Yard Guard"
+			bitten = bitten or id == dog
+		if bitten and guarded and not world.views.has(dog):
 			return ""
 		await get_tree().process_frame
-	return "bitten by dog %d, guard struck %s, dog still there %s" % [dog, guarded, world.views.has(dog)]
+	return "dog bit %s, guard struck %s, dog still there %s" % [bitten, guarded, world.views.has(dog)]
 
 ## A gun and nails, a dog at range: a nail is drawn flying, the pile goes down, and the bar knows what is held.
 func _shooting(world: Node3D, conn: Node) -> Variant:
