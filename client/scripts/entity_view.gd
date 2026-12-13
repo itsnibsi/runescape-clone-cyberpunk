@@ -242,16 +242,11 @@ func set_working(at: Variant) -> void:
 	if at != null:
 		face(TileSpace.to_world(at))
 
-## On a Line drone (or off it): it is drawn under the character.
+## On a Line tram (or off it): the tram itself is the world view's, round whoever it carries.
 func set_riding(on: bool) -> void:
-	if on and _drone == null:
-		_drone = Models.instance("world/line_drone.tscn")
-		add_child(_drone)
-	elif not on and _drone != null:
-		_drone.queue_free()
-		_drone = null
+	riding = on
 
-var _drone: Node3D
+var riding := false
 
 func working() -> bool:
 	return _character.working

@@ -33,6 +33,9 @@ const Notice := preload("res://scripts/ui/notice.gd")
 const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
+const DeparturesPanel := preload("res://scripts/ui/departures_panel.gd")
+const RideOverlay := preload("res://scripts/ui/ride_overlay.gd")
+const TramFleet := preload("res://scripts/tram_fleet.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const MakePanel := preload("res://scripts/ui/make_panel.gd")
 const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
@@ -120,6 +123,11 @@ const RAY_REACH := 150.0
 var _health := Vector2i.ZERO  # own current and maximum
 var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
+var departures: DeparturesPanel
+var ride_overlay: RideOverlay
+var trams: TramFleet
+## Where the tram we are on started and how long its ride is (in tiles), for the progress bar.
+var _ride := {}
 var shop: ShopPanel
 var making: MakePanel
 var dialogue: DialoguePanel
@@ -257,6 +265,8 @@ func _escape() -> void:
 		options.close()
 	elif quest_book.visible and not settings.visible:
 		quest_book.close()
+	elif departures.visible:
+		departures.close()
 	elif _panel() != null:
 		menu.close()
 		_panel().dismiss()
@@ -455,7 +465,7 @@ func _entries_at(pos: Variant) -> Array:
 		return Interaction.entries(targets, walkable)
 	return Interaction.use_entries(targets, walkable, using.slot, using.name)
 
-## We are on a Line drone: carried to the end of the line, taking no orders.
+## We are on a Line tram: carried to the end of the line, taking no orders.
 var riding := false
 
 func open_menu(pos: Vector2) -> void:
@@ -657,10 +667,22 @@ func _can_send() -> bool:
 
 ## The mark appears immediately (cosmetic); the entity only moves when the server says so. A tile that cannot be
 ## reached gets none: the server still walks as near as it can.
+## The trams: those aboard follow their riders, a tram now and then passes, and the ride overlay's bar moves.
+func _update_trams(delta: float) -> void:
+	var own: int = conn.own_id()
+	if not views.has(own):
+		return
+	var here := Vector2(TileSpace.to_tile(views[own].position))
+	trams.update(views, here, plane == 0 and not riding, delta)
+	if not _ride.is_empty():
+		var gone: float = absf(here.x - _ride.from.x) + absf(here.y - _ride.from.y)
+		ride_overlay.progress(gone / _ride.steps)
+
 func _walk(tile: Variant) -> bool:
-	# A rider takes no orders; the drone is carrying them to the end of the line.
+	# A rider takes no orders; the tram is carrying them to the end of the line.
 	if tile == null or riding or not _can_send():
 		return false
+	departures.close()
 	conn.walk_to(tile.x, tile.y, run_enabled)
 	destination = tile
 	var own: int = conn.own_id()
@@ -681,6 +703,7 @@ func _process(delta: float) -> void:
 		views[id].place(conn.entity_position(id), delta)
 		views[id].set_motion(conn.entity_motion(id))
 	var own: int = conn.own_id()
+	_update_trams(delta)
 	if views.has(own) and conn.entity_plane(own) != plane:
 		_set_plane(conn.entity_plane(own))
 	if views.has(own):
@@ -868,8 +891,23 @@ func _handle_event(event: Dictionary) -> void:
 		"riding":
 			if event.id == conn.own_id():
 				riding = event.on
+				if event.on:
+					departures.close()
+				else:
+					_ride = {}
+					ride_overlay.end()
 			if views.has(event.id):
 				views[event.id].set_riding(event.on)
+			trams.riding(event.id, event.on, views.get(event.id))
+		"departures":
+			stop_using()
+			menu.close()
+			departures.open(event.stops)
+		"ride_started":
+			trams.called(event.id, Vector2(event.x, event.y), Vector2(event.ahead_x, event.ahead_y))
+			if event.id == conn.own_id():
+				_ride = {"from": Vector2(event.x, event.y), "steps": maxf(event.steps, 1.0)}
+				ride_overlay.begin(event.to)
 		"working":
 			if views.has(event.id):
 				views[event.id].set_working(Vector2(event.x, event.y) if event.active else null)
@@ -959,6 +997,7 @@ func _add_view(id: int, mine: bool, display_name: String = "", model := "") -> v
 	views[id] = view
 
 func _remove_view(id: int) -> void:
+	trams.gone(id)
 	if views.has(id):
 		views[id].queue_free()
 		views.erase(id)
@@ -1280,6 +1319,18 @@ func _build_ui() -> void:
 		panel.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
 		panel.close_button.pressed.connect(_shade_windows)
 		layer.add_child(panel)
+	departures = DeparturesPanel.new()
+	departures.set_anchors_preset(Control.PRESET_CENTER)
+	departures.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	departures.grow_vertical = Control.GROW_DIRECTION_BOTH
+	departures.ride.connect(func(stop: int) -> void:
+		if _can_send():
+			conn.ride(stop))
+	layer.add_child(departures)
+	ride_overlay = RideOverlay.new()
+	layer.add_child(ride_overlay)
+	trams = TramFleet.new()
+	add_child(trams)
 	dialogue = DialoguePanel.new()
 	dialogue.pin()
 	dialogue.continued.connect(func(seq: int) -> void:

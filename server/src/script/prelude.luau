@@ -37,10 +37,6 @@ function relocate()
     return yield("relocate")
 end
 
-function ride(station)
-    return yield("ride", station)
-end
-
 function move_to(x, y, level)
     return yield("move_to", x, y, level)
 end

@@ -372,6 +372,10 @@ pub struct ObjectDef {
     /// is, it is gone for that player: not drawn, and no longer in the way.
     #[serde(default)]
     pub cleared_by: Option<String>,
+    /// A Line station's departures board: the name of the stop it stands at. The rail tile nearest to it is where the
+    /// tram stops.
+    #[serde(default)]
+    pub stop: Option<String>,
 }
 
 /// A var's type together with its default.

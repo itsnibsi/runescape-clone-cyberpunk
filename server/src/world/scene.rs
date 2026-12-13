@@ -220,10 +220,27 @@ pub struct Unlock {
     pub name: String,
 }
 
+/// Where the Line tram stops: a departures board and the rail tile nearest to it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LineStop {
+    /// Content id of the board object (its key's id).
+    pub object: u32,
+    pub board: (i32, i32, i16),
+    pub rail: (i32, i32, i16),
+    /// Index into `Scene::stop_names`.
+    pub name: usize,
+}
+
+/// How far from its board the tram's rail tile may be.
+pub const STOP_REACH: i32 = 5;
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Scene {
-    /// Tiles of track the Line drones run on, as `(x, y, level)`: `rail` objects that do not block walking.
+    /// Tiles of track the Line trams run on, as `(x, y, level)`: `rail` objects that do not block walking.
     pub rails: BTreeSet<(i32, i32, i16)>,
+    /// The Line's stops, by board.
+    pub stops: Vec<LineStop>,
+    pub stop_names: Vec<String>,
     pub npcs: Vec<SceneNpc>,
     pub objects: BTreeMap<ObjectKey, SceneObject>,
     /// Tiles of objects that can be reached across (`ObjectDef::reach_over`).
@@ -301,7 +318,7 @@ impl Scene {
                 Some(((id, placed.x, placed.y, placed.plane), object))
             })
             .collect();
-        let rails = map
+        let rails: BTreeSet<(i32, i32, i16)> = map
             .objects
             .iter()
             .filter(|placed| {
@@ -407,8 +424,41 @@ impl Scene {
             .into_iter()
             .map(|(skill, level, name)| Unlock { skill, level, name })
             .collect();
+        let mut stop_names = Vec::new();
+        let stops = map
+            .objects
+            .iter()
+            .filter_map(|placed| {
+                let def = content.defs.objects.get(&placed.key)?;
+                let name = def.stop.clone()?;
+                let board = (placed.x, placed.y, placed.plane);
+                let rail = rails
+                    .iter()
+                    .filter(|r| r.2 == board.2)
+                    .map(|&r| {
+                        (
+                            i64::from(r.0 - board.0).pow(2) + i64::from(r.1 - board.1).pow(2),
+                            r,
+                        )
+                    })
+                    .filter(|&(_, r)| {
+                        (r.0 - board.0).abs() <= STOP_REACH && (r.1 - board.1).abs() <= STOP_REACH
+                    })
+                    .min()?
+                    .1;
+                stop_names.push(name);
+                Some(LineStop {
+                    object: content.ids.id(&placed.key)?,
+                    board,
+                    rail,
+                    name: stop_names.len() - 1,
+                })
+            })
+            .collect();
         Scene {
             rails,
+            stops,
+            stop_names,
             unlocks,
             vars,
             combat_style: content.ids.id(COMBAT_STYLE_KEY),
@@ -546,24 +596,24 @@ mod tests {
     use shared::pathfinding::find_path_to;
     use shared::reach::in_reach;
 
-    /// The shipped map's track runs unbroken between the drone stations, the junction's to Pleasant Acres'.
+    /// The shipped map's track runs unbroken between the Line's stops, the junction's to Pleasant Acres'.
     #[test]
-    fn the_line_is_one_piece_between_the_drone_stations() {
+    fn the_line_is_one_piece_between_the_stops() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
         let content = Content::load(&root).unwrap();
         let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
         let scene = Scene::new(&content, &map);
-        let station = |key: &str| {
+        let stop = |key: &str| {
             let id = content.ids.id(key).unwrap();
-            *scene.objects.keys().find(|k| k.0 == id).unwrap()
+            scene.stops.iter().find(|s| s.object == id).unwrap().rail
         };
-        let (_, west, y, level) = station("object.drone_junction");
-        let (_, east, east_y, _) = station("object.drone_acres");
+        let (west, y, level) = stop("object.station_junction");
+        let (east, east_y, _) = stop("object.station_acres");
         assert_eq!(y, east_y, "on one line");
         for at in west..=east {
             assert!(scene.rails.contains(&(at, y, level)), "no track at {at}");
         }
-        let (_, middle, ..) = station("object.drone_cokeworks");
+        let (middle, ..) = stop("object.station_cokeworks");
         assert!((west..east).contains(&middle));
     }
 
@@ -597,6 +647,8 @@ mod tests {
                 "Mara",
                 "Odile",
                 "Ostrik",
+                "Passenger",
+                "Passenger",
                 "Watcher",
                 "Yard Guard",
                 "Yard Guard"

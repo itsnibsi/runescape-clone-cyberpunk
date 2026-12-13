@@ -19,10 +19,15 @@ rows = PackedStringArray("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddmmmmmmmmmmmmmmmmm
 
 [node name="Objects" type="Node3D" parent="." unique_id=1708228655]
 
-[node name="DroneCokeworks" type="Node3D" parent="Objects"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 282.5, 0, -45.5)
+[node name="StationCokeworks" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 282.5, 0, -43.5)
 script = ExtResource("3_y74bj")
-key = "object.drone_cokeworks"
+key = "object.station_cokeworks"
+
+[node name="PlatformCokeworks" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 277.5, 0, -43.5)
+script = ExtResource("3_y74bj")
+key = "object.platform_soot"
 
 [node name="Rail" type="Node3D" parent="Objects" unique_id=313680836]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256.5, 0, -45.5)
@@ -5561,3 +5566,20 @@ script = ExtResource("5_jqkru")
 height = -2.0
 radius = 10.0
 top = 3.0
+
+[node name="PlatformHand" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 279.5, 0, -43.5)
+script = ExtResource("4_jskvs")
+key = "npc.cokeworks_hand"
+
+[node name="PlatformPassenger1" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 284.5, 0, -43.5)
+script = ExtResource("4_jskvs")
+key = "npc.line_passenger"
+wander = 1
+
+[node name="PlatformPassenger2" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 286.5, 0, -44.5)
+script = ExtResource("4_jskvs")
+key = "npc.line_passenger"
+wander = 1

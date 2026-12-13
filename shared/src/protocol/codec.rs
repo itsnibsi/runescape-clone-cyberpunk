@@ -767,7 +767,35 @@ mod tests {
         assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), set);
     }
 
-    /// Protocol 29 appends riding; protocol 30 takes `GetOff` away again (the Line drones carry you to the end).
+    /// Protocol 31 appends the Line tram's messages.
+    #[test]
+    fn golden_bytes_tram() {
+        let ride = ClientMessage::Ride { stop: 5 };
+        let bytes = encode(&ride).unwrap();
+        assert_eq!(bytes[1..], [5]);
+        assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), ride);
+        for msg in [
+            ServerMessage::Departures {
+                stops: vec![Stop {
+                    object: 9,
+                    name: "The cokeworks".into(),
+                    distance: 240,
+                }],
+            },
+            ServerMessage::RideStarted {
+                entity: 3,
+                at: TileCoord::new(40, 45, 0),
+                ahead: TileCoord::new(41, 45, 0),
+                to: "Pleasant Acres".into(),
+                steps: 433,
+            },
+        ] {
+            let bytes = encode(&msg).unwrap();
+            assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), msg);
+        }
+    }
+
+    /// Protocol 29 appends riding; protocol 30 takes `GetOff` away again.
     #[test]
     fn golden_bytes_riding() {
         let on = ServerMessage::Riding {

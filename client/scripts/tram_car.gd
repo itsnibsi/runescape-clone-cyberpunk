@@ -1,0 +1,107 @@
+extends Node3D
+## One Line tram car in the world. It pulls in to a stop, opens its doors and waits, then carries whoever boards it
+## (following their view) and, once they are out, pulls away and goes. Nothing here is the server's: the rider's place
+## and times come from it, and this only draws them.
+
+const Tram := preload("res://models/world/tram.tscn")
+
+enum State { ARRIVING, WAITING, CARRYING, LEAVING, PASSING }
+
+const PULL_IN_FROM := 16.0
+const PULL_IN_SECONDS := 1.6
+const DOOR_SECONDS := 0.4
+const LEAVE_SECONDS := 4.0
+const PASSING_SPEED := 9.0
+
+var state := State.WAITING
+## The tile centre it stops at and the way it faces, as world positions.
+var stop := Vector3.ZERO
+var heading := Vector3.FORWARD
+var _car: Node3D
+var _clock := 0.0
+var _doors := 0.0
+var _speed := 0.0
+var _life := 0.0
+
+func _init() -> void:
+	_car = Tram.instantiate()
+	add_child(_car)
+
+## Pulling in to `at` heading `towards` (both tile centres in the world).
+func arrive(at: Vector3, towards: Vector3) -> void:
+	stop = at
+	heading = _flat(towards - at)
+	_face()
+	position = stop - heading * PULL_IN_FROM
+	state = State.ARRIVING
+	_clock = 0.0
+
+## Already carrying someone (seen from afar, or joined mid-ride).
+func carry_now(at: Vector3, yaw: float) -> void:
+	position = at
+	rotation.y = yaw
+	state = State.CARRYING
+
+## Running past, with nobody aboard, along `direction`.
+func pass_by(from: Vector3, direction: Vector3) -> void:
+	heading = _flat(direction)
+	position = from
+	_face()
+	state = State.PASSING
+	_speed = PASSING_SPEED
+	_life = 0.0
+
+## Their ride is over: open up and pull away.
+func release() -> void:
+	if state == State.CARRYING or state == State.WAITING:
+		heading = Vector3(sin(rotation.y), 0.0, cos(rotation.y))
+		state = State.LEAVING
+		_speed = 0.0
+		_clock = 0.0
+
+## Whether it is standing open at its stop, ready for someone to step aboard.
+func is_open() -> bool:
+	return state == State.WAITING
+
+## Carry on at the rider's view: its position and facing.
+func follow(view: Node3D) -> void:
+	if state == State.WAITING and view.position.distance_to(stop) < 0.15:
+		state = State.CARRYING
+	if state == State.CARRYING:
+		position = view.position
+		rotation.y = view.rotation.y
+
+func _flat(v: Vector3) -> Vector3:
+	v.y = 0.0
+	return v.normalized() if v.length() > 0.001 else Vector3.FORWARD
+
+func _face() -> void:
+	rotation.y = atan2(heading.x, heading.z)
+
+func _process(delta: float) -> void:
+	match state:
+		State.ARRIVING:
+			_clock += delta
+			var along := clampf(_clock / PULL_IN_SECONDS, 0.0, 1.0)
+			# Brakes hard at the end: fast to start with, slow into the stop.
+			position = stop - heading * PULL_IN_FROM * pow(1.0 - along, 2.0)
+			if along >= 1.0:
+				state = State.WAITING
+		State.WAITING:
+			_doors = minf(_doors + delta / DOOR_SECONDS, 1.0)
+		State.CARRYING:
+			_doors = maxf(_doors - delta / DOOR_SECONDS, 0.0)
+		State.LEAVING:
+			_clock += delta
+			_doors = maxf(_doors - delta / DOOR_SECONDS, 0.0)
+			_speed = minf(_speed + delta * 3.0, 11.0)
+			position += heading * _speed * delta
+			if _clock >= LEAVE_SECONDS:
+				queue_free()
+		State.PASSING:
+			_life += delta
+			position += heading * _speed * delta
+			if _life >= 14.0:
+				queue_free()
+	if _car.has_method("open_doors"):
+		_car.open_doors(_doors)

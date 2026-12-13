@@ -250,6 +250,7 @@ mod tests {
             opening: false,
             gather: None,
             cleared_by: None,
+            stop: None,
         }
     }
 

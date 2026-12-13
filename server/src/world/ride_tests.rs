@@ -1,13 +1,14 @@
-//! The Line drones: a ride from one station to another along rail tiles, three times as fast as running, with no run
-//! energy and no orders taken on the way. Run against the shipped content and scripts on a hand-built map: open ground,
-//! a rail along y 24 from x 5 to 60, and a drone at each of the junction (12), the cokeworks (30) and Acres (50).
+//! The Line trams: a departures board lists the stops, `Ride` calls a tram that pulls in, carries the rider the whole way
+//! along the rail (slowly at each end, three times running speed between) and lets them out on the platform. Run on a
+//! hand-built map: open ground, a rail along y 24 from x 5 to 60, and a board two tiles north of the rail at the
+//! junction (12), the cokeworks (30) and Acres (50); then once against the shipped map and content.
 
 use super::player::ConnId;
-use super::scene::{Scene, SceneObject};
+use super::scene::{LineStop, Scene, SceneObject};
 use super::*;
 use crate::harness::TestWorld;
-use crate::script::{ScriptHost, read_sources};
 use shared::collision::CollisionMap;
+use shared::constants::{RIDE_ALIGHT_TICKS, RIDE_BOARD_TICKS, ride_step_ticks};
 use shared::content::Content;
 use shared::protocol::{ClientMessage, ServerMessage};
 use shared::reach::Footprint;
@@ -22,9 +23,15 @@ fn t(x: i32, y: i32) -> TileCoord {
 }
 
 const RAIL_Y: i32 = 24;
+const BOARD_Y: i32 = 22;
 const JUNCTION: i32 = 12;
 const COKEWORKS: i32 = 30;
 const ACRES: i32 = 50;
+const STOPS: [(&str, &str, i32); 3] = [
+    ("object.station_junction", "The junction", JUNCTION),
+    ("object.station_cokeworks", "The cokeworks", COKEWORKS),
+    ("object.station_acres", "Pleasant Acres", ACRES),
+];
 
 struct Line {
     w: TestWorld,
@@ -45,68 +52,64 @@ fn line(cut: bool) -> Line {
             scene.rails.insert((x, RAIL_Y, 0));
         }
     }
-    for (key, x) in [
-        ("object.drone_junction", JUNCTION),
-        ("object.drone_cokeworks", COKEWORKS),
-        ("object.drone_acres", ACRES),
-    ] {
-        let def = content.defs.objects[key].clone();
+    for (name, (key, stop, x)) in STOPS.iter().enumerate() {
+        let def = content.defs.objects[*key].clone();
+        let object = content.ids.id(key).unwrap();
         scene.objects.insert(
-            (content.ids.id(key).unwrap(), x, RAIL_Y, 0),
+            (object, *x, BOARD_Y, 0),
             SceneObject {
-                footprint: Footprint::of_object(&def, x, RAIL_Y, 0, 0),
+                footprint: Footprint::of_object(&def, *x, BOARD_Y, 0, 0),
                 rot: 0,
                 standable: !def.blocks_walk,
                 options: def.options.clone(),
                 gather: None,
             },
         );
+        scene.stops.push(LineStop {
+            object,
+            board: (*x, BOARD_Y, 0),
+            rail: (*x, RAIL_Y, 0),
+            name,
+        });
+        scene.stop_names.push((*stop).into());
     }
     let cfg = WorldConfig {
         dev: true,
         autosave_ticks: 0,
-        spawn: t(20, 20),
+        spawn: t(JUNCTION + 1, BOARD_Y),
         ..WorldConfig::default()
     };
-    let mut w = TestWorld::with_scene(cfg, map, scene);
-    let host = ScriptHost::load(&read_sources(&root()).unwrap(), &content).unwrap();
-    w.world.set_scripts(host);
-    Line { w, content }
+    Line {
+        w: TestWorld::with_scene(cfg, map, scene),
+        content,
+    }
 }
 
 impl Line {
-    /// Walk to the junction's drone and ask to ride; the menu is on screen afterwards. Everyone's messages since.
-    fn ask(&mut self, c: ConnId) -> (u16, Vec<Outbound>) {
-        let object = self.content.ids.id("object.drone_junction").unwrap();
+    fn board(&self, key: &str) -> u32 {
+        self.content.ids.id(key).unwrap()
+    }
+
+    /// Read the junction's departures board.
+    fn read(&mut self, c: ConnId) -> Vec<Outbound> {
+        let object = self.board("object.station_junction");
         self.w.send(
             c,
             ClientMessage::InteractObject {
                 object,
                 x: JUNCTION,
-                y: RAIL_Y,
+                y: BOARD_Y,
                 option: 0,
                 run: true,
             },
         );
-        let out = self.w.beats(12);
-        let seq = out
-            .iter()
-            .filter(|o| o.conn == c)
-            .find_map(|o| match o.msg {
-                ServerMessage::DialogueOptions { seq, .. } => Some(seq),
-                _ => None,
-            })
-            .expect("the ride menu");
-        (seq, out)
+        self.w.beats(2)
     }
 
-    /// Ask, then pick the nth destination (0 the cokeworks, 1 Acres, 2 stay).
-    fn ride(&mut self, c: ConnId, pick: u8) -> Vec<Outbound> {
-        let (seq, mut out) = self.ask(c);
-        self.w
-            .send(c, ClientMessage::DialogueChoose { seq, option: pick });
-        out.extend(self.w.step(2));
-        out
+    fn ride(&mut self, c: ConnId, key: &str) -> Vec<Outbound> {
+        let stop = self.board(key);
+        self.w.send(c, ClientMessage::Ride { stop });
+        self.w.step(1)
     }
 
     fn riding(&self, c: ConnId) -> bool {
@@ -114,11 +117,41 @@ impl Line {
     }
 }
 
+fn stops_of(out: &[Outbound], c: ConnId) -> Vec<(String, u16)> {
+    out.iter()
+        .filter(|o| o.conn == c)
+        .find_map(|o| match &o.msg {
+            ServerMessage::Departures { stops } => {
+                Some(stops.iter().map(|s| (s.name.clone(), s.distance)).collect())
+            }
+            _ => None,
+        })
+        .unwrap_or_default()
+}
+
 fn riding_told(out: &[Outbound], to: ConnId) -> Vec<(u32, bool)> {
     out.iter()
         .filter(|o| o.conn == to)
         .filter_map(|o| match o.msg {
             ServerMessage::Riding { entity, on } => Some((entity, on)),
+            _ => None,
+        })
+        .collect()
+}
+
+type Called = (TileCoord, TileCoord, String, u16);
+
+fn started_told(out: &[Outbound], to: ConnId) -> Vec<Called> {
+    out.iter()
+        .filter(|o| o.conn == to)
+        .filter_map(|o| match &o.msg {
+            ServerMessage::RideStarted {
+                at,
+                ahead,
+                to,
+                steps,
+                ..
+            } => Some((*at, *ahead, to.clone(), *steps)),
             _ => None,
         })
         .collect()
@@ -134,119 +167,158 @@ fn told(out: &[Outbound], c: ConnId) -> Vec<String> {
         .collect()
 }
 
+/// Ticks a ride of `steps` tiles takes from the call to the last step landing.
+fn ride_ticks(steps: u32) -> u64 {
+    RIDE_BOARD_TICKS + (0..steps).map(|s| ride_step_ticks(s, steps)).sum::<u64>()
+}
+
 #[test]
-fn a_ride_takes_a_tile_a_tick_which_is_three_times_running_and_costs_no_energy() {
+fn the_board_lists_the_other_stops_with_their_distance_along_the_track() {
+    let mut l = line(false);
+    let c = l.w.join();
+    l.w.step(1);
+    let out = l.read(c);
+    assert_eq!(
+        stops_of(&out, c),
+        [
+            ("The cokeworks".to_string(), 18),
+            ("Pleasant Acres".to_string(), 38)
+        ]
+    );
+}
+
+#[test]
+fn a_stop_past_a_cut_in_the_track_is_left_off_the_list() {
+    let mut l = line(true);
+    let c = l.w.join();
+    l.w.step(1);
+    let out = l.read(c);
+    assert_eq!(stops_of(&out, c), [("The cokeworks".to_string(), 18)]);
+}
+
+#[test]
+fn a_ride_waits_for_the_tram_then_takes_the_eased_time_and_lets_you_out_on_the_platform() {
+    let mut l = line(false);
+    let rider = l.w.join();
+    l.w.step(1);
+    l.read(rider);
+    let start = l.w.pos(rider);
+    l.ride(rider, "object.station_acres");
+    assert!(l.riding(rider));
+    // The tram pulls in first: nobody moves until it has.
+    l.w.step(RIDE_BOARD_TICKS as u32 - 3);
+    assert_eq!(l.w.pos(rider), start, "still on the platform");
+    // Then the ride: the hop aboard and the 38 tiles of track.
+    let steps = 39;
+    let mut trail = Vec::new();
+    // (Eighteen ticks of the call and the wait have gone already.)
+    for _ in 0..ride_ticks(steps) - (RIDE_BOARD_TICKS - 2) {
+        l.w.step(1);
+        trail.push(l.w.pos(rider));
+    }
+    assert_eq!(l.w.pos(rider), t(ACRES, RAIL_Y), "at the stop");
+    assert!(trail.iter().all(|p| p.y == RAIL_Y || *p == start));
+    assert!(
+        l.riding(rider),
+        "the doors are open and they are still aboard"
+    );
+    l.w.step(RIDE_ALIGHT_TICKS as u32 + 1);
+    assert!(!l.riding(rider), "and then let out");
+    l.w.beats(2);
+    assert_eq!(
+        l.w.pos(rider),
+        t(ACRES, RAIL_Y - 1),
+        "onto the platform, between the board and the rail"
+    );
+}
+
+#[test]
+fn the_ride_costs_no_run_energy() {
     let mut l = line(false);
     let rider = l.w.join();
     l.w.step(1);
     let id = l.w.world.player_for(rider).unwrap();
-    l.w.world.set_run_energy(id, 0);
-    l.ride(rider, 1);
-    assert!(l.riding(rider));
-    let start = l.w.pos(rider);
-    assert!((JUNCTION..=JUNCTION + 2).contains(&start.x), "{start:?}");
-    let mut seen = Vec::new();
-    let mut energy = Vec::new();
-    for _ in 0..(ACRES - JUNCTION) + 2 {
-        l.w.step(1);
-        seen.push(l.w.pos(rider));
-        energy.push(l.w.world.run_energy(id));
-    }
-    assert!(seen.iter().all(|p| p.y == RAIL_Y), "never left the rail");
-    assert!(
-        seen.windows(2).all(|w| w[1].x - w[0].x <= 1),
-        "no tile skipped"
-    );
-    assert_eq!(
-        l.w.pos(rider),
-        t(ACRES, RAIL_Y),
-        "38 tiles at one tick each"
-    );
-    assert!(!l.riding(rider), "and the ride is over");
-    assert!(energy.windows(2).all(|w| w[1] >= w[0]), "it cost nothing");
+    l.w.world.set_run_energy(id, 5000);
+    l.read(rider);
+    let before = l.w.world.run_energy(id);
+    l.ride(rider, "object.station_cokeworks");
+    l.w.step(ride_ticks(19) as u32);
+    assert!(l.w.world.run_energy(id) >= before);
 }
 
 #[test]
-fn onlookers_and_the_rider_are_told_when_it_starts_and_ends() {
+fn onlookers_and_the_rider_are_told_what_was_called_and_when_it_ends() {
     let mut l = line(false);
-    let watcher = l.w.join_as("Watcher", t(14, 20));
+    let watcher = l.w.join_as("Watcher", t(JUNCTION + 3, BOARD_Y));
     let rider = l.w.join();
     l.w.step(1);
     let id = l.w.world.player_for(rider).unwrap().0;
-    let out = l.ride(rider, 0);
+    l.read(rider);
+    let out = l.ride(rider, "object.station_cokeworks");
+    let want = [(
+        t(JUNCTION, RAIL_Y),
+        t(JUNCTION + 1, RAIL_Y),
+        "The cokeworks".to_string(),
+        19,
+    )];
+    assert_eq!(started_told(&out, rider), want);
+    assert_eq!(started_told(&out, watcher), want);
     assert_eq!(riding_told(&out, rider), [(id, true)]);
     assert_eq!(riding_told(&out, watcher), [(id, true)]);
-    let out = l.w.beats(6);
-    assert_eq!(
-        riding_told(&out, rider),
-        [(id, false)],
-        "{:?}",
-        l.w.pos(rider)
-    );
-    assert_eq!(l.w.pos(rider), t(COKEWORKS, RAIL_Y));
+    let out = l.w.beats(20);
+    assert_eq!(riding_told(&out, rider), [(id, false)]);
+    assert_eq!(riding_told(&out, watcher), [(id, false)]);
 }
 
 #[test]
-fn staying_put_does_not_ride() {
+fn a_rider_takes_no_orders_until_they_are_out() {
     let mut l = line(false);
     let rider = l.w.join();
     l.w.step(1);
-    l.ride(rider, 2);
-    assert!(!l.riding(rider));
-    assert!(l.w.pos(rider).x < JUNCTION + 2, "and went nowhere");
-}
-
-#[test]
-fn a_rider_takes_no_orders_until_the_end_of_the_line() {
-    let mut l = line(false);
-    let rider = l.w.join();
-    l.w.step(1);
-    l.ride(rider, 1);
+    l.read(rider);
+    l.ride(rider, "object.station_acres");
+    l.w.step(30);
     l.w.walk(rider, 12, 20, true);
     let out = l.w.step(2);
     assert!(l.riding(rider));
-    assert!(l.w.pos(rider).y == RAIL_Y, "the walk was ignored");
+    assert_eq!(l.w.pos(rider).y, RAIL_Y, "the walk was ignored");
     assert!(!told(&out, rider).is_empty(), "and they were told");
-    l.w.beats(10);
-    assert_eq!(l.w.pos(rider), t(ACRES, RAIL_Y));
 }
 
 #[test]
-fn a_cut_in_the_track_refuses_the_ride_and_says_so() {
+fn calling_a_tram_away_from_any_board_is_refused() {
+    let mut l = line(false);
+    let rider = l.w.join_as("Far", t(20, 10));
+    l.w.step(1);
+    let out = l.ride(rider, "object.station_acres");
+    assert!(!l.riding(rider));
+    assert!(told(&out, rider).iter().any(|m| m.contains("board")));
+}
+
+#[test]
+fn riding_to_where_you_are_or_past_a_cut_is_refused() {
     let mut l = line(true);
     let rider = l.w.join();
     l.w.step(1);
-    let out = l.ride(rider, 1);
-    assert!(!l.riding(rider));
-    assert_eq!(l.w.pos(rider), t(JUNCTION, RAIL_Y));
-    assert!(told(&out, rider).iter().any(|m| m.contains("line")));
-    // The cokeworks is still on this side of the cut.
-    l.ride(rider, 0);
-    assert!(l.riding(rider));
+    let out = l.ride(rider, "object.station_junction");
+    assert!(!l.riding(rider) && !told(&out, rider).is_empty());
+    let out = l.ride(rider, "object.station_acres");
+    assert!(!l.riding(rider) && !told(&out, rider).is_empty());
+    l.ride(rider, "object.station_cokeworks");
+    assert!(l.riding(rider), "the cokeworks is on this side of the cut");
 }
 
 #[test]
-fn riding_to_where_you_already_are_is_refused() {
-    let mut l = line(false);
-    let rider = l.w.join_as("Here", t(JUNCTION, RAIL_Y));
-    l.w.step(1);
-    let id = l.w.world.player_for(rider).unwrap();
-    let station = l.content.ids.id("object.drone_junction").unwrap();
-    let mut out = Vec::new();
-    assert!(!l.w.world.ride(id, station, &mut out));
-    assert!(!l.riding(rider));
-}
-
-#[test]
-fn a_save_made_on_the_way_is_made_at_the_station() {
+fn a_save_made_on_the_way_is_made_on_the_destination_platform() {
     let mut l = line(false);
     let rider = l.w.join();
     l.w.step(1);
-    l.ride(rider, 1);
-    l.w.step(5);
+    l.read(rider);
+    l.ride(rider, "object.station_acres");
+    l.w.step(30);
     assert!(l.riding(rider));
     let save = l.w.world.saves_for_all().remove(0);
-    assert_eq!(save.snapshot.position, t(ACRES, RAIL_Y));
+    assert_eq!(save.snapshot.position, t(ACRES, RAIL_Y - 1));
 }
 
 #[test]
@@ -254,14 +326,15 @@ fn being_moved_ends_the_ride() {
     let mut l = line(false);
     let rider = l.w.join();
     l.w.step(1);
-    l.ride(rider, 1);
+    l.read(rider);
+    l.ride(rider, "object.station_acres");
     let id = l.w.world.player_for(rider).unwrap();
-    l.w.world.teleport(id, t(20, 20));
+    l.w.world.teleport(id, t(20, 10));
     assert!(!l.riding(rider));
     l.w.beats(10);
     assert_eq!(
         l.w.pos(rider),
-        t(20, 20),
+        t(20, 10),
         "and it does not go on without them"
     );
 }
@@ -271,8 +344,46 @@ fn the_ride_is_part_of_the_digest() {
     let mut l = line(false);
     let rider = l.w.join();
     l.w.step(1);
+    l.read(rider);
     let before = l.w.digest();
-    l.ride(rider, 1);
-    l.w.step(3);
+    l.ride(rider, "object.station_acres");
+    l.w.step(RIDE_BOARD_TICKS as u32 + 6);
     assert_ne!(before, l.w.digest());
+}
+
+/// The shipped map and content: from the junction's board you can ride to each other stop.
+#[test]
+fn the_shipped_stops_all_ride_to_each_other() {
+    let content = Content::load(&root()).unwrap();
+    let map = shared::map::load_maps(&root(), &content.defs).ok().unwrap();
+    let scene = Scene::new(&content, &map);
+    assert_eq!(scene.stops.len(), 3, "three stops with a rail beside each");
+    let cfg = WorldConfig {
+        dev: true,
+        autosave_ticks: 0,
+        spawn: t(41, 42),
+        ..WorldConfig::default()
+    };
+    let mut w = TestWorld::with_scene(cfg, map.collision, scene);
+    let c = w.join();
+    w.step(1);
+    let board = content.ids.id("object.station_junction").unwrap();
+    w.send(
+        c,
+        ClientMessage::InteractObject {
+            object: board,
+            x: 41,
+            y: 43,
+            option: 0,
+            run: true,
+        },
+    );
+    let out = w.beats(3);
+    let listed = stops_of(&out, c);
+    let names: Vec<&str> = listed.iter().map(|s| s.0.as_str()).collect();
+    assert_eq!(names, ["The cokeworks", "Pleasant Acres"]);
+    let acres = content.ids.id("object.station_acres").unwrap();
+    w.send(c, ClientMessage::Ride { stop: acres });
+    w.step(2);
+    assert!(w.world.is_riding(w.world.player_for(c).unwrap()));
 }

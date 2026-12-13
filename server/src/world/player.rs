@@ -172,8 +172,15 @@ pub struct Player {
     /// On a Line drone: three times running speed along the rail, free of run energy, taking no orders. Never saved:
     /// a save made on the way is made at the station they are going to.
     pub riding: bool,
-    /// The station a ride is going to.
+    /// Where a ride lets its rider out onto the platform (also where a save made on the way puts them).
     pub ride_to: Option<TileCoord>,
+    /// Tiles of the ride taken and in all, for the pulling away and the braking.
+    pub ride_taken: u32,
+    pub ride_total: u32,
+    /// Ticks the doors have been open at the end of the ride.
+    pub ride_exit: u64,
+    /// The rail tile it began at, the stop's name and the tiles to go: told to everyone who sees them, once.
+    pub ride_announce: Option<(TileCoord, TileCoord, String, u16)>,
     /// What onlookers were last told.
     pub ride_sent: bool,
 }

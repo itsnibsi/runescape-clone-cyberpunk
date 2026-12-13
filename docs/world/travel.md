@@ -11,17 +11,19 @@ by piece, is how the world opens up. Map: `world-map.md`.
 | The Ore Line | (5,0) north to Halt Nine (5,9), then east to Windward (9,10) | mid (35+) | the Flats' "Ore Line" quest |
 | The Coast Line | City Central south along x 15 to the Stack's causeway (15,-5) | mid (40+) | a City quest; the Stack's permit |
 
-## Before trains: the Line drones
-Self-driving maintenance pods run on the rails between **stations**, one at each place worth a stop (decided 2026-12-13):
-the junction's platform, the cokeworks and Pleasant Acres so far. A drone is free and open to everyone from the start,
-with no quest and no item. Pick a station from the pod's menu and it carries you there along the real rail, at three
-times running speed, in plain sight: the world passes, you take no orders and nothing can be done on the way. More
-stations are added wherever a place has value or purpose enough; a station is one object def, one placement on the track
-and a line in `content/scripts/server/line/drones.luau`. A track that is cut stops the ride: later stations that need a
-repaired line can be gated by the same rule.
+## Before trains: the Line trams
+A maintenance tram runs on call between **stops**, one at each place worth a stop (decided 2026-12-13): the junction's
+platform, the cokeworks and Pleasant Acres so far. Free and open to everyone from the start, with no quest and no item.
+Every stop looks alike and says so: a platform with a canopy, benches and lamps, a sign that says LINE and the stop's
+name, and a **departures board**. Read the board, pick a stop, and a tram pulls in, opens its doors, takes you there along
+the real rail at three times running speed (slowly out of and into the stops), and lets you out on the platform. You see
+the world pass and take no orders on the way. Each platform is dressed to its place (rust at the junction, coke dust at the
+cokeworks, swept paint at Pleasant Acres) and has someone working it and people waiting. A tram now and then runs past
+empty, so the track is seen in use. More stops go wherever a place has enough value or purpose: one board object, one
+platform object and their placement on the track. A cut in the track leaves the stops past it off the board.
 
 ## The Line chain (story spine)
-1. The light up the line (Rust Belt): who is sending the drones (a story, not a gate; to be written).
+1. The light up the line (Rust Belt): who is sending the trams (a story, not a gate; to be written).
 2. The Spur (Grainlands): clear the line west; Grainhold's station reopens.
 3. Pleasant Acres: the residents' association owns a level crossing and wants a fee, or a favour.
 4. Gatehouse: the City will not let the junction's cargo through without a permit nobody issues.
@@ -29,7 +31,7 @@ repaired line can be gated by the same rule.
 6. The first train: **the player decides** how the junction answers: the junction takes over the Line, or it is sold
    to the City's Line Company (decided 2026-12-09). The choice lasts: it changes who runs the stations, the fares, the
    Salvage Union's and the Line Company's standing with you, and later quests along the Line. Either way a train runs
-   between the junction and the City as a world event. Trains join the drones; the drones stay.
+   between the junction and the City as a world event. Trains join the trams; the trams stay.
 
 ## Roads, ferries, caravans, the metro
 - **The ring road** (`+`): the old orbital highway, on foot. The Backroads live along it (`regions/backroads.md`).

@@ -10,9 +10,10 @@ ladders between levels, the buried rail yard, and squares built ahead of the pla
 ## Definition of done
 - [ ] **The journey does not hitch.** Junction to Pleasant Acres at a run with no frame over 16.7 ms in play.
       _The 60 ms hill step is fixed (headless worst now 16 ms). To be judged from an F5 run._
-- [ ] **The Line drones** (built 2026-12-13, to be judged in play; `2026-12-13-line-drones.md`). Self-driving rail pods
-      at stations (the junction, the cokeworks, Pleasant Acres), free and open to all, three times running speed, no
-      orders while riding. More stations wherever a place is worth one.
+- [ ] **The Line trams** (built 2026-12-13, to be judged in play; `2026-12-13-line-trams.md`). Stations with a
+      departures board and a platform (the junction, the cokeworks, Pleasant Acres), a called tram that pulls in, carries
+      you at three times running speed and lets you out; free, open to all, passing trams and people on the platforms.
+      More stations wherever a place is worth one.
 - [ ] **Honest landmarks.** The City and the Mountain stand at their true places, grow as you near them, and replace
       the placeholder skyline.
       _Built 2026-12-11; to be judged in play._
@@ -25,7 +26,7 @@ ladders between levels, the buried rail yard, and squares built ahead of the pla
 ## Order
 1. Landmarks (client only; positions are settled in `travel.md`).
 2. Interface items that need no server change, then those that do (hits by kind, locked options).
-3. Line drones (a new way of moving: protocol change, so planned and reviewed).
+3. Line trams (a new way of moving: protocol change, so planned and reviewed).
 4. Quest proposals, then the quests.
 
 ## Not in this milestone

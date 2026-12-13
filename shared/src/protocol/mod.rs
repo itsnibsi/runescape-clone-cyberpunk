@@ -17,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 30;
+pub const PROTOCOL_VERSION: u16 = 31;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -179,6 +179,10 @@ pub enum ClientMessage {
     /// Intent: use up the charge cell in this inventory slot.
     UseCell {
         slot: u8,
+    },
+    /// Intent: ride the Line tram to the stop whose departures board has this content id, from the board you stand by.
+    Ride {
+        stop: u32,
     },
 }
 
@@ -419,12 +423,36 @@ pub enum ServerMessage {
         attacker: u32,
         target: u32,
     },
-    /// `entity` has set off on a Line drone (`on`) or arrived: sent to them and to everyone who sees them, and
+    /// `entity` has set off on a Line tram (`on`) or arrived: sent to them and to everyone who sees them, and
     /// about those who are riding when they come into view.
     Riding {
         entity: u32,
         on: bool,
     },
+    /// The recipient has opened a departures board: where the Line goes from here.
+    Departures {
+        stops: Vec<Stop>,
+    },
+    /// `entity` has called a tram to the stop at `at` (its first step is towards `ahead`) and will ride `steps` tiles to
+    /// the stop called `to`: sent to them and to everyone who sees them, just before their `Riding { on: true }`. The
+    /// tram pulls in for `RIDE_BOARD_TICKS` before the first step.
+    RideStarted {
+        entity: u32,
+        at: TileCoord,
+        ahead: TileCoord,
+        to: String,
+        steps: u16,
+    },
+}
+
+/// A place the Line goes to.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Stop {
+    /// Content id of its departures board, to ride to it.
+    pub object: u32,
+    pub name: String,
+    /// Tiles of track from here.
+    pub distance: u16,
 }
 
 /// Outcome of a `Login`.

@@ -523,6 +523,18 @@ y = 38
 rot = 0
 
 [[object]]
+key = "object.platform_soot"
+x = 277
+y = 43
+rot = 0
+
+[[object]]
+key = "object.station_cokeworks"
+x = 282
+y = 43
+rot = 0
+
+[[object]]
 key = "object.rail"
 x = 256
 y = 45
@@ -675,12 +687,6 @@ rot = 0
 [[object]]
 key = "object.rail"
 x = 281
-y = 45
-rot = 0
-
-[[object]]
-key = "object.drone_cokeworks"
-x = 282
 y = 45
 rot = 0
 
@@ -1067,6 +1073,23 @@ key = "object.crate"
 x = 259
 y = 63
 rot = 0
+
+[[npc]]
+key = "npc.cokeworks_hand"
+x = 279
+y = 43
+
+[[npc]]
+key = "npc.line_passenger"
+x = 284
+y = 43
+wander = 1
+
+[[npc]]
+key = "npc.line_passenger"
+x = 286
+y = 44
+wander = 1
 
 [[npc]]
 key = "npc.slag_rat"

@@ -194,3 +194,38 @@ says = [
   "Walk where I can see you.",
 ]
 fight = { health = 300, attack = 25, strength = 18, defence = 25, speed = 4, leash = 8, respawn = 100, sight = 5, guard = true }
+
+# The Line's platforms: someone who works one and the people waiting. Draft lines; tone is the user's call.
+[npc.line_passenger]
+name = "Passenger"
+examine = "Waiting for a tram that comes when called. Waiting anyway."
+options = ["Talk to"]
+model = "characters/traveller.tscn"
+says = [
+  "Is it coming, or is that the wind?",
+  "They say it's free. Free is how it starts.",
+  "Mind the gap. I'm minding the gap.",
+  "I had a cart of onions for the other end. Had.",
+]
+
+[npc.cokeworks_hand]
+name = "Platform hand"
+examine = "Sweeps coke dust off the edge line. It is back by lunch."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+says = [
+  "Wipe your boots. Not that it helps.",
+  "The board's by the post. Tram comes when you ask.",
+  "Line's black from here to the gate. So is everything.",
+]
+
+[npc.acres_platform_warden]
+name = "Platform warden"
+examine = "Carries a clipboard and an expression."
+options = ["Talk to"]
+model = "characters/clerk.tscn"
+says = [
+  "Platform use is subject to Association bylaw 14(c).",
+  "Please queue. Yes, you are the queue.",
+  "The timetable has been approved. It has not been consulted.",
+]

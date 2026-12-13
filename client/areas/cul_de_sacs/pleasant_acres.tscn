@@ -6940,7 +6940,29 @@ script = ExtResource("7_scf7k")
 height = -0.5
 radius = 9.0
 
-[node name="DroneAcres" type="Node3D" parent="Objects"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 473.5, 0, -45.5)
+[node name="StationAcres" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 473.5, 0, -43.5)
 script = ExtResource("3_jgtys")
-key = "object.drone_acres"
+key = "object.station_acres"
+
+[node name="PlatformAcres" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 468.5, 0, -43.5)
+script = ExtResource("3_jgtys")
+key = "object.platform_clean"
+
+[node name="PlatformWarden" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 470.5, 0, -43.5)
+script = ExtResource("4_1xwic")
+key = "npc.acres_platform_warden"
+
+[node name="PlatformPassenger1" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 476.5, 0, -43.5)
+script = ExtResource("4_1xwic")
+key = "npc.line_passenger"
+wander = 1
+
+[node name="PlatformPassenger2" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 478.5, 0, -44.5)
+script = ExtResource("4_1xwic")
+key = "npc.line_passenger"
+wander = 1

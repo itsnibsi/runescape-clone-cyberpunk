@@ -9,7 +9,7 @@
 //! server position.
 
 use super::ClientEvent;
-use shared::constants::{RIDE_STEP_TICKS, TICK_MS, TICKS_PER_BEAT, step_ticks};
+use shared::constants::{RIDE_STEP_TICKS, TICK_MS, TICKS_PER_BEAT, ride_step_ticks, step_ticks};
 use shared::coords::TileCoord;
 use std::collections::{BTreeMap, VecDeque};
 use std::time::{Duration, Instant};
@@ -46,8 +46,11 @@ struct Entity {
     segs: VecDeque<Seg>,
     /// Newest tick applied to this entity; older or repeated ticks are ignored.
     last_tick: u64,
-    /// On a Line drone: its steps take [`RIDE_STEP_TICKS`] and it is carried, not animated.
+    /// On a Line tram: it is carried, not animated, at [`RIDE_STEP_TICKS`] a tile but for the pulling away and braking.
     riding: bool,
+    /// Tiles of the ride taken, and in all (0 if not told: no easing).
+    ride_taken: u32,
+    ride_total: u32,
 }
 
 fn xy(t: TileCoord) -> (f32, f32) {
@@ -63,6 +66,8 @@ impl Entity {
             segs: VecDeque::new(),
             last_tick: tick,
             riding: false,
+            ride_taken: 0,
+            ride_total: 0,
         }
     }
 
@@ -94,13 +99,17 @@ impl Entity {
         if self.segs.is_empty() {
             self.start = now;
         }
-        let ticks = if self.riding {
-            RIDE_STEP_TICKS
-        } else {
-            step_ticks(run)
-        };
-        let dur = Duration::from_millis(ticks * TICK_MS);
         for &s in steps {
+            let ticks = if self.riding && self.ride_total > 0 {
+                let ticks = ride_step_ticks(self.ride_taken, self.ride_total);
+                self.ride_taken += 1;
+                ticks
+            } else if self.riding {
+                RIDE_STEP_TICKS
+            } else {
+                step_ticks(run)
+            };
+            let dur = Duration::from_millis(ticks * TICK_MS);
             self.segs.push_back(Seg {
                 to: xy(s),
                 dur,
@@ -220,6 +229,16 @@ impl EntityTable {
             ClientEvent::Riding { entity, on } => {
                 if let Some(e) = self.entities.get_mut(entity) {
                     e.riding = *on;
+                    if !*on {
+                        e.ride_taken = 0;
+                        e.ride_total = 0;
+                    }
+                }
+            }
+            ClientEvent::RideStarted { entity, steps, .. } => {
+                if let Some(e) = self.entities.get_mut(entity) {
+                    e.ride_taken = 0;
+                    e.ride_total = u32::from(*steps);
                 }
             }
             ClientEvent::Message { .. }
@@ -231,6 +250,7 @@ impl EntityTable {
             | ClientEvent::Bank(_)
             | ClientEvent::BankClosed
             | ClientEvent::ShopOpened { .. }
+            | ClientEvent::Departures(_)
             | ClientEvent::Shop(_)
             | ClientEvent::ShopClosed
             | ClientEvent::MakeOpened(_)

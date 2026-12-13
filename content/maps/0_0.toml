@@ -2054,6 +2054,18 @@ y = 43
 rot = 0
 
 [[object]]
+key = "object.platform_rust"
+x = 36
+y = 43
+rot = 0
+
+[[object]]
+key = "object.station_junction"
+x = 41
+y = 43
+rot = 0
+
+[[object]]
 key = "object.rail"
 x = 0
 y = 45
@@ -2290,12 +2302,6 @@ rot = 0
 [[object]]
 key = "object.rail"
 x = 39
-y = 45
-rot = 0
-
-[[object]]
-key = "object.drone_junction"
-x = 40
 y = 45
 rot = 0
 
@@ -3333,6 +3339,18 @@ key = "npc.stationmaster_ostrik"
 x = 40
 y = 39
 route = [[34, 38], [48, 38]]
+
+[[npc]]
+key = "npc.line_passenger"
+x = 37
+y = 43
+wander = 1
+
+[[npc]]
+key = "npc.line_passenger"
+x = 45
+y = 43
+wander = 1
 
 [[npc]]
 key = "npc.yard_guard"

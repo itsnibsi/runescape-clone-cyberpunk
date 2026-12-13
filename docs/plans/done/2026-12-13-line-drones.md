@@ -1,6 +1,6 @@
 # Line drones: stations instead of the handcar
 
-Status: **approved 2026-12-13 and built, to be judged in play**. Your answers: show the ride, at two or three times running
+Status: **superseded by `2026-12-13-line-trams.md`**; its rule (free, open, a tile a tick) stays. Was: approved and built. Your answers: show the ride, at two or three times running
 speed in real time (built at three: a tile a tick), not a fixed 5 s, and no skip yet; the names stay; stations wherever a place
 has enough value or purpose; free; the wreck goes. Localization is on the backlog. Built: no `Ride` intent (the pod is an
 object whose option runs a station script and a dialogue choice), protocol 30 only removes `GetOff`, save schema 14.

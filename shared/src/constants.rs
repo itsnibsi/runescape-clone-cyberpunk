@@ -12,8 +12,22 @@ pub const fn step_ticks(run: bool) -> u64 {
         TICKS_PER_BEAT
     }
 }
-/// Ticks one tile of a Line drone's ride takes: three times as fast as running.
+/// Ticks one tile of a Line tram's ride takes at speed: three times as fast as running.
 pub const RIDE_STEP_TICKS: u64 = 1;
+/// Tiles at each end of a ride that take two ticks each: the tram pulling away and braking.
+pub const RIDE_EASE_TILES: u32 = 4;
+/// Ticks the tram takes to pull in and open its doors before a ride begins.
+pub const RIDE_BOARD_TICKS: u64 = 20;
+/// Ticks the doors stay open at the end of a ride before the rider is let out.
+pub const RIDE_ALIGHT_TICKS: u64 = 10;
+/// Ticks the `step`th tile (from 0) of a ride of `total` tiles takes.
+pub const fn ride_step_ticks(step: u32, total: u32) -> u64 {
+    if step < RIDE_EASE_TILES || step + RIDE_EASE_TILES >= total {
+        RIDE_STEP_TICKS * 2
+    } else {
+        RIDE_STEP_TICKS
+    }
+}
 /// One tile is 1.0 Godot unit (1 m); a ~1.8 m humanoid occupies one tile footprint.
 pub const TILE_SIZE: f32 = 1.0;
 /// Tiles per chunk edge.

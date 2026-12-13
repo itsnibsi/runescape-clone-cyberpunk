@@ -28,12 +28,15 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
-### Protocol 30 (Line drones)
-Server adds `Riding { entity, on }` (the last message in the list; protocol 29), to the rider and everyone who sees them
-when it changes, and about riders who come into view. It means a Line drone has set off with them (`on`) or they have
-arrived. Riding is not a message of its own: it is a station script's `ride()` after a dialogue choice. Protocol 30
-removes the handcar's `GetOff` (a rider cannot step off) and never shipped the cargo bed's messages. While riding, every
-order is refused with a game message.
+### Protocol 31 (Line trams)
+Client adds `Ride { stop }` (the content id of the departures board to ride to; the rider must stand within 4 tiles of
+a board). Server adds `Departures { stops: [Stop { object, name, distance }] }` (the answer to the board's *Departures*
+option: only stops with an unbroken track from here) and `RideStarted { entity, at, ahead, to, steps }` (a tram has been
+called to the rail tile `at`, heading for `ahead`, for a ride of `steps` tiles to the stop called `to`; sent to the
+rider and everyone who sees them just before `Riding { on: true }`). `Riding { entity, on }` is protocol 29's. The tram
+pulls in for `RIDE_BOARD_TICKS`, then every tile takes `RIDE_STEP_TICKS` but the first and last `RIDE_EASE_TILES`
+(`ride_step_ticks`), the doors stay open `RIDE_ALIGHT_TICKS`, and every order from a rider is refused with a game
+message until they are out. Protocol 30 had removed the handcar's `GetOff` and never shipped the cargo bed.
 ### Protocol 28 (Ranged)
 Server adds `Shot { attacker, target }` (the last message in the list), before the `Hit` of every shot, to those who see
 either. `Skills { xp }` has one more entry, Ranged, at the end.

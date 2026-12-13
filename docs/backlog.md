@@ -110,7 +110,7 @@ on far props and fog to hide the streaming edge. Not needed before there is a se
 ## The world beyond the slice (`docs/world/world-map.md`)
 Regions, travel and the build order are in `docs/world/world-plan.md`; its frame was settled on 2026-12-09. Technical
 work it needs, after Milestone 1: square streaming on a thread, per-square budgets in the map check, far landmarks at
-their true positions (replacing the fixed skyline ring in `horizon.gd`), uncapped levels and pockets below ground, stairs, ladders and lifts between planes, the Line drones, region data with names
+their true positions (replacing the fixed skyline ring in `horizon.gd`), uncapped levels and pockets below ground, stairs, ladders and lifts between planes, the Line trams, region data with names
 shown on entry, a biome brush in the map palette dock, faction reputation as a word per faction, and PvP inside the
 Cordon behind a single switch.
 
@@ -123,8 +123,9 @@ Terrain height parts 3 and 4 (cliff faces, bank dressing, bridges to walk under;
 Left out of combat part 4: a scripted special attack, incursions, the combat triangle, a ranged style choice, recovering
 nails, creatures that shoot.
 
-## Travel and text (from the Line drones, 2026-12-13)
-- A proper station list panel for the drones. The ride menu is a dialogue choice, so it holds about four destinations.
-- A trip skip or a fade, if watching 40 seconds of rail gets old. The ride is at three times running speed, shown live.
+## Travel and text (from the Line trams, 2026-12-13)
+- A trip skip, if watching 40 seconds of rail gets old. The ride is at three times running speed, shown live.
+- Tram sounds, a fare (with the Exchange), shared scheduled trams for multiplayer (the called car is per rider).
+- Passing trams run along the row y 45 by a constant in `tram_fleet.gd`; read the rails from the map when a second line exists.
 - Localization, done thoroughly: every player-facing string (content TOML, Luau scripts, the client's GDScript and the
   server's messages) needs a key and a table before a second language. Decide the scheme before the next big text pass.

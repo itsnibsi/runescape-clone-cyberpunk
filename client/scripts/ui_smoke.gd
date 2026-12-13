@@ -127,6 +127,37 @@ func _readouts() -> Variant:
 	banner._process(Banner.SECONDS + 0.1)
 	if banner.text() != "Two|more":
 		return "the next banner is %s" % banner.text()
+	var board: PanelContainer = load("res://scripts/ui/departures_panel.gd").new()
+	add_child(board)
+	var asked := []
+	board.ride.connect(func(stop: int) -> void: asked.append(stop))
+	board.open([{"object": 7, "name": "The cokeworks", "distance": 240}])
+	if not board.visible or board.names() != ["The cokeworks"]:
+		return "the departures board lists %s" % [board.names()]
+	board.button("The cokeworks").pressed.emit()
+	if asked != [7] or board.visible:
+		return "riding from the board asked %s and left it %s" % [asked, board.visible]
+	var overlay: PanelContainer = load("res://scripts/ui/ride_overlay.gd").new()
+	add_child(overlay)
+	overlay.begin("Pleasant Acres")
+	if overlay.text() != "Line tram. Next stop: Pleasant Acres":
+		return "the ride overlay says '%s'" % overlay.text()
+	overlay.end()
+	if overlay.text() != "":
+		return "the ride overlay stayed up"
+	var fleet: Node3D = load("res://scripts/tram_fleet.gd").new()
+	add_child(fleet)
+	fleet.called(5, Vector2(40, 45), Vector2(41, 45))
+	if fleet.riders() != 1:
+		return "a called tram is not in the fleet"
+	var rider := Node3D.new()
+	fleet.riding(5, false, rider)
+	fleet.riding(6, true, rider)
+	if fleet.riders() != 1:
+		return "the fleet has %d trams after one left and one was seen" % fleet.riders()
+	fleet.gone(6)
+	if fleet.riders() != 0:
+		return "a tram stayed after its rider left view"
 	var hud: Control = load("res://scripts/ui/combat_hud.gd").new()
 	add_child(hud)
 	var dog := {"name": "Feral dog", "level": 3, "current": 12, "max": 40, "effects": "Bleeding"}

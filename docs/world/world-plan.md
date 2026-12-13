@@ -30,14 +30,14 @@ spawns, death and messaging. Far landmarks: `content/data/landmarks.toml` (`trav
 3. **Far landmarks** drawn at their true bearing and distance, replaced by real geometry once streamed in.
 4. **Levels and pockets** (`world-map.md`): uncapped levels above and below the surface, pockets of any size, and
    stairs, ladders, shafts and lifts between levels.
-5. **The Line drones**: self-driving pods on rail tiles between stations, which the server moves like a fast walk along the track.
+5. **The Line trams**: self-driving cars on rail tiles between stops, which the server moves like a fast walk along the track.
 6. **Region data** as above.
 
 ## Milestone order
 | # | What | Proves |
 |---|---|---|
 | 1 | **The junction slice** (now): the junction, its outskirts, the first fights, one quest | the game |
-| 2 | **East along the Line to Pleasant Acres** (squares 2 to 8 along y = 0): the dead highway, the cokeworks, the Cul-de-Sacs' near edge, the Line drones, the first far landmarks (the City, the Mountain); the Rust Belt's first pockets below ground | streaming, travel by rail, honest landmarks, a second town, levels |
+| 2 | **East along the Line to Pleasant Acres** (squares 2 to 8 along y = 0): the dead highway, the cokeworks, the Cul-de-Sacs' near edge, the Line trams, the first far landmarks (the City, the Mountain); the Rust Belt's first pockets below ground | streaming, travel by rail, honest landmarks, a second town, levels |
 | 3 | **The Grainlands** and the Spur | a second starting area, Farming, region data and names on entry |
 | 4 | **The Shallows near shore and Silt**, the ferry | water travel, deep Fishing, a coastal palette |
 | 5 | **Gatehouse and City Central**, the Exchange | the economy, the Line chain's end, the City's planes |

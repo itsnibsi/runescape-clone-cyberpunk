@@ -321,6 +321,18 @@ impl GameConnection {
         }
     }
 
+    /// Call a tram to the stop whose board has this content id.
+    #[func]
+    fn ride(&mut self, stop: i64) {
+        let Ok(stop) = u32::try_from(stop) else {
+            godot_warn!("GameConnection.ride: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.ride(stop);
+        }
+    }
+
     /// Use up the charge cell in this inventory slot.
     #[func]
     fn use_cell(&mut self, slot: i64) {
@@ -902,6 +914,38 @@ impl GameConnection {
                         "type" => "riding",
                         "id" => i64::from(entity),
                         "on" => on,
+                    });
+                }
+                ClientEvent::Departures(stops) => {
+                    let stops: VarArray = stops
+                        .iter()
+                        .map(|s| {
+                            vdict! {
+                                "object" => i64::from(s.object),
+                                "name" => s.name.as_str(),
+                                "distance" => i64::from(s.distance),
+                            }
+                            .to_variant()
+                        })
+                        .collect();
+                    out.push(&vdict! { "type" => "departures", "stops" => &stops });
+                }
+                ClientEvent::RideStarted {
+                    entity,
+                    at,
+                    ahead,
+                    to,
+                    steps,
+                } => {
+                    out.push(&vdict! {
+                        "type" => "ride_started",
+                        "id" => i64::from(entity),
+                        "x" => i64::from(at.x),
+                        "y" => i64::from(at.y),
+                        "ahead_x" => i64::from(ahead.x),
+                        "ahead_y" => i64::from(ahead.y),
+                        "to" => to.as_str(),
+                        "steps" => i64::from(steps),
                     });
                 }
                 ClientEvent::Cache(cache) => {

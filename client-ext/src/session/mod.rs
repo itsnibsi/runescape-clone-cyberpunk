@@ -13,7 +13,7 @@ use shared::inventory::SlotItem;
 use shared::protocol::{
     ClientMessage, DisconnectReason, Effect, EntityMove, EntityState, FrameBuffer, GroundItem,
     Hello, HelloReply, LoginRejection, LoginReply, PROTOCOL_VERSION, RecoveryCache, ServerMessage,
-    UseTarget, decode, encode_frame,
+    Stop, UseTarget, decode, encode_frame,
 };
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpStream};
@@ -159,10 +159,20 @@ pub enum ClientEvent {
         entity: u32,
         at: Option<TileCoord>,
     },
-    /// Someone, perhaps us, set off on a Line drone or arrived.
+    /// Someone, perhaps us, set off on a Line tram or arrived.
     Riding {
         entity: u32,
         on: bool,
+    },
+    /// We opened a departures board.
+    Departures(Vec<Stop>),
+    /// Someone called a tram to `at`, to ride `steps` tiles to the stop called `to`.
+    RideStarted {
+        entity: u32,
+        at: TileCoord,
+        ahead: TileCoord,
+        to: String,
+        steps: u16,
     },
     /// Our recovery cache as it now is; `None` once it is gone.
     Cache(Option<RecoveryCache>),
@@ -447,6 +457,11 @@ impl Session {
         self.send(&ClientMessage::Eat { slot });
     }
 
+    /// Call a tram to the stop whose board has this content id.
+    pub fn ride(&mut self, stop: u32) {
+        self.send(&ClientMessage::Ride { stop });
+    }
+
     /// Use up the charge cell in this inventory slot.
     pub fn use_cell(&mut self, slot: u8) {
         self.send(&ClientMessage::UseCell { slot });
@@ -718,6 +733,20 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         }
         ServerMessage::Working { entity, at } => vec![ClientEvent::Working { entity, at }],
         ServerMessage::Riding { entity, on } => vec![ClientEvent::Riding { entity, on }],
+        ServerMessage::Departures { stops } => vec![ClientEvent::Departures(stops)],
+        ServerMessage::RideStarted {
+            entity,
+            at,
+            ahead,
+            to,
+            steps,
+        } => vec![ClientEvent::RideStarted {
+            entity,
+            at,
+            ahead,
+            to,
+            steps,
+        }],
         ServerMessage::Facing { entity, at } => vec![ClientEvent::Facing { entity, at }],
         ServerMessage::Teleported { at } => vec![ClientEvent::Teleported { at }],
         ServerMessage::RecoveryCache { cache } => vec![ClientEvent::Cache(cache)],

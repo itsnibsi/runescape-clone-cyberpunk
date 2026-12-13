@@ -1,4 +1,6 @@
 extends Node
+
+const TileSpaceOf := preload("res://scripts/tile_space.gd")
 ## Dev tool, not a test: `godot --path client -- --screenshot=<file.png> --server=<path>` (windowed, not headless).
 ## Joins a second player who walks nearby, clicks a destination for the first, and saves what the camera sees.
 ## `--say="::var crossing 2"` runs a dev command first. `--at=x,y[,level]` first puts the player on that tile (the `::tele` dev command). `--speech` talks to Mara and waits for the answer;
@@ -207,6 +209,16 @@ func run(args: PackedStringArray) -> void:
 		while Time.get_ticks_msec() < give_up and not world.making.visible:
 			await get_tree().process_frame
 		await get_tree().create_timer(0.5).timeout
+	if "--tram" in args:
+		# A tram standing at the stop below the player (the Line runs along y 45), doors open.
+		var stood := Vector2(TileSpaceOf.to_tile(world.views[conn.own_id()].position))
+		world.trams.called(9999, Vector2(stood.x, 45), Vector2(stood.x + 1, 45))
+		await get_tree().create_timer(2.4).timeout
+	if "--departures" in args:
+		world.departures.open([{"object": 1, "name": "The cokeworks", "distance": 240},
+			{"object": 2, "name": "Pleasant Acres", "distance": 433}])
+		world.ride_overlay.begin("The cokeworks")
+		world.ride_overlay.progress(0.4)
 	if "--run" in args:
 		world.toggle_run()
 	for a in args:
