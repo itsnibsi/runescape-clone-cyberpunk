@@ -62,6 +62,7 @@ export type Placed = {{ x: number, y: number, level: number, rot: number, width:
 
 declare function on_npc(npc: NpcKey, option: string, run: (player: Player) -> ()): ()
 declare function on_object(object: ObjectKey, option: string, run: (player: Player, object: Placed) -> ()): ()
+declare function board(): boolean
 declare function move_to(x: number, y: number, level: number): boolean
 declare function level_of(skill: {skills}): number
 declare function on_npc_timer(npc: NpcKey, name: string, beats: {{ number }}, run: () -> ()): ()

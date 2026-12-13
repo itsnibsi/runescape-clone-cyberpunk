@@ -39,6 +39,9 @@ mod equipment_tests;
 mod facing_tests;
 #[cfg(test)]
 mod gather_tests;
+mod handcar;
+#[cfg(test)]
+mod handcar_tests;
 #[cfg(test)]
 mod implant_tests;
 mod implants;
@@ -167,6 +170,10 @@ pub struct World {
     npcs: BTreeMap<u32, Npc>,
     rng: Rng,
     objects: BTreeMap<ObjectKey, SceneObject>,
+    /// Track the handcar runs on.
+    rails: BTreeSet<(i32, i32, i16)>,
+    /// What stops the handcar until a var is set.
+    stoppers: Vec<scene::Stopper>,
     /// Tiles that can be reached across.
     counters: BTreeSet<(i32, i32)>,
     /// Next entity id; players and NPCs share the space.
@@ -262,6 +269,8 @@ impl World {
             npcs,
             rng,
             objects: scene.objects,
+            rails: scene.rails,
+            stoppers: scene.stoppers,
             counters: scene.counters,
             pathfinds_last_tick: 0,
             saves: Vec::new(),
@@ -399,6 +408,8 @@ impl World {
                         self.use_cell(id, slot, out);
                     } else if let ClientMessage::UseAbility { ability } = msg {
                         presses.insert(id, ability);
+                    } else if matches!(msg, ClientMessage::GetOff) {
+                        self.get_off(id);
                     } else if let ClientMessage::SetCombatStyle { style } = msg {
                         self.set_combat_style(id, style);
                     } else if let ClientMessage::Unequip { slot } = msg {
@@ -452,7 +463,11 @@ impl World {
         }
         self.pathfinds_last_tick = 0;
         for (id, order) in orders {
-            self.obey(id, order);
+            if self.is_riding(id) {
+                self.ride_order(id, order, out);
+            } else {
+                self.obey(id, order);
+            }
         }
         for (id, ability) in presses {
             self.press_ability(id, ability);
@@ -541,6 +556,8 @@ impl World {
                 charge_sent: None,
                 cache_dirty: profile.cache.is_some(),
                 cache: profile.cache,
+                riding: false,
+                ride_sent: false,
             },
         );
         self.start_health(id, profile.health);
@@ -580,11 +597,12 @@ impl World {
             if player.busy == 0
                 && let Some(step) = player.path.pop_front()
             {
-                let running = player.run && player.run_energy > 0;
+                // A handcar always runs, and nothing pays for it.
+                let running = player.riding || (player.run && player.run_energy > 0);
                 player.busy = step_ticks(running);
-                player.ran = running;
+                player.ran = running && !player.riding;
                 player.pos = step;
-                if running {
+                if player.ran {
                     // The two tiles of a beat share its cost; the second takes the odd point.
                     let cost = costs[&player.id][usize::from(player.half_paid)];
                     player.half_paid = !player.half_paid;
@@ -651,6 +669,12 @@ impl World {
                 (p.id.0, (now, now != p.work_sent))
             })
             .collect();
+        // And whether each is on a handcar.
+        let riding: BTreeMap<u32, (bool, bool)> = self
+            .players
+            .values()
+            .map(|p| (p.id.0, (p.riding, p.riding != p.ride_sent)))
+            .collect();
         let tick = self.tick;
         for (&id, player) in self.players.iter_mut() {
             let mut left = Vec::new();
@@ -706,6 +730,25 @@ impl World {
             let switched = seen_before.iter().copied().chain([id.0]);
             let switched = switched.filter(|id| working.get(id).is_some_and(|w| w.1));
             let busy: Vec<u32> = busy.chain(switched).collect();
+            let on_cars: Vec<Outbound> = entered
+                .iter()
+                .map(|e| e.id)
+                .filter(|id| riding.get(id).is_some_and(|r| r.0))
+                .chain(
+                    seen_before
+                        .iter()
+                        .copied()
+                        .chain([id.0])
+                        .filter(|id| riding.get(id).is_some_and(|r| r.1)),
+                )
+                .map(|entity| Outbound {
+                    conn: player.conn,
+                    msg: ServerMessage::Riding {
+                        entity,
+                        on: riding[&entity].0,
+                    },
+                })
+                .collect();
             if !entered.is_empty() || !left.is_empty() {
                 out.push(Outbound {
                     conn: player.conn,
@@ -717,6 +760,7 @@ impl World {
                 });
             }
             out.extend(dressed);
+            out.extend(on_cars);
             out.extend(busy.into_iter().map(|entity| Outbound {
                 conn: player.conn,
                 msg: ServerMessage::Working {
@@ -751,6 +795,7 @@ impl World {
         for (id, player) in self.players.iter_mut() {
             player.looks_sent.clone_from(&looks[&id.0].0);
             player.work_sent = working[&id.0].0;
+            player.ride_sent = riding[&id.0].0;
         }
         self.jumped.clear();
     }
@@ -838,6 +883,7 @@ impl World {
             p.pos = pos;
             p.path.clear();
             p.pending = None;
+            p.riding = false;
             p.bank_open = false;
             p.shop = None;
             p.station = None;
@@ -985,6 +1031,7 @@ impl World {
                 h.u64(ready);
             }
             h.u64(p.run as u64);
+            h.u64(p.riding as u64);
             h.u64(u64::from(p.run_energy));
             h.u64(p.busy);
             h.u64(u64::from(p.ran));

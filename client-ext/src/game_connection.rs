@@ -321,6 +321,14 @@ impl GameConnection {
         }
     }
 
+    /// Step off the handcar.
+    #[func]
+    fn get_off(&mut self) {
+        if let Some(session) = self.ready() {
+            session.get_off();
+        }
+    }
+
     /// Use up the charge cell in this inventory slot.
     #[func]
     fn use_cell(&mut self, slot: i64) {
@@ -644,7 +652,7 @@ impl GameConnection {
     /// `dialogue_say` (`speaker`, `seq`, `text`), `dialogue_options` (`speaker`, `seq`, `options`) and `dialogue_closed`,
     /// `ground` (`added`: `id`, `x`, `y`, `item`, `count`; `removed`: ids),
     /// `skills` (`skills`: `name`, `level`, `xp`, `floor` = the XP its level began at, `next` = the XP the next one
-    /// needs, 0 at the top), `xp_gained` (`name`, `amount`), `working` (`id`, `active`, `x`, `y`),
+    /// needs, 0 at the top), `xp_gained` (`name`, `amount`), `working` (`id`, `active`, `x`, `y`), `riding` (`id`, `on`),
     /// `run_energy` (`percent`), `layout` (`text`, our saved interface layout) and `disconnected` (`reason`). An `entered` entity has `kind` "player" (with `name`)
     /// or "npc" (with `npc`, its content id).
     /// Never blocks.
@@ -895,6 +903,13 @@ impl GameConnection {
                         "active" => at.is_some(),
                         "x" => i64::from(tile.x),
                         "y" => i64::from(tile.y),
+                    });
+                }
+                ClientEvent::Riding { entity, on } => {
+                    out.push(&vdict! {
+                        "type" => "riding",
+                        "id" => i64::from(entity),
+                        "on" => on,
                     });
                 }
                 ClientEvent::Cache(cache) => {

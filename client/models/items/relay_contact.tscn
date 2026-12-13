@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ievxp"]
+albedo_color = Color(0.78, 0.45, 0.22, 1)
+roughness = 0.75
+
+[sub_resource type="TorusMesh" id="TorusMesh_pk2un"]
+material = SubResource("StandardMaterial3D_ievxp")
+inner_radius = 0.14500001
+outer_radius = 0.18
+rings = 24
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e018l"]
+albedo_color = Color(0.663, 0.3825, 0.187, 1)
+roughness = 0.75
+
+[sub_resource type="TorusMesh" id="TorusMesh_5uj2i"]
+material = SubResource("StandardMaterial3D_e018l")
+inner_radius = 0.11500001
+outer_radius = 0.15
+rings = 24
+ring_segments = 8
+
+[node name="CopperWire" type="Node3D" unique_id=1530280955]
+
+[node name="@MeshInstance3D@11" type="MeshInstance3D" parent="." unique_id=157181236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("TorusMesh_pk2un")
+
+[node name="@MeshInstance3D@12" type="MeshInstance3D" parent="." unique_id=206927015]
+transform = Transform3D(1, 0, 0, 0, 0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0.02, 0.09, 0.01)
+mesh = SubResource("TorusMesh_5uj2i")

@@ -19,6 +19,11 @@ rows = PackedStringArray("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddmmmmmmmmmmmmmmmmm
 
 [node name="Objects" type="Node3D" parent="." unique_id=1708228655]
 
+[node name="LineWreck" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 289.5, 0, -45.5)
+script = ExtResource("3_y74bj")
+key = "object.line_wreck"
+
 [node name="Rail" type="Node3D" parent="Objects" unique_id=313680836]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256.5, 0, -45.5)
 script = ExtResource("3_y74bj")

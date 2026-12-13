@@ -22,3 +22,13 @@ sync = true
 [var.playtime]
 type = "int"
 sync = true
+
+# The light up the line: 0 not met, 1 the watcher has asked for a relay contact, 2 the handcar runs.
+[var.handcar]
+type = "int"
+sync = true
+
+# Set once the wreck across the line has been cut clear. The wreck is gone for that character.
+[var.line_cleared]
+type = "int"
+sync = true

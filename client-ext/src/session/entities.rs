@@ -235,6 +235,7 @@ impl EntityTable {
             | ClientEvent::AbilityRefused { .. }
             | ClientEvent::Effect { .. }
             | ClientEvent::Working { .. }
+            | ClientEvent::Riding { .. }
             | ClientEvent::Facing { .. }
             | ClientEvent::Cache(_)
             | ClientEvent::Layout(_)

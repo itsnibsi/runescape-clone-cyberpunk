@@ -2294,6 +2294,12 @@ y = 45
 rot = 0
 
 [[object]]
+key = "object.handcar"
+x = 40
+y = 45
+rot = 0
+
+[[object]]
 key = "object.rail"
 x = 40
 y = 45

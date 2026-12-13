@@ -169,6 +169,20 @@ impl TestWorld {
         conn
     }
 
+    /// Queue a join of a character carrying `(slot, item, count)` and saved with these `(var, value)` pairs.
+    pub fn join_carrying_with_vars(
+        &mut self,
+        position: TileCoord,
+        items: &[(u8, u32, u32)],
+        vars: &[(u32, i32)],
+    ) -> ConnId {
+        let conn = self.join_carrying(position, items);
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            profile.vars = vars.to_vec();
+        }
+        conn
+    }
+
     /// Queue a join of a character saved with an interface `layout`.
     pub fn join_with_layout(&mut self, layout: &str) -> ConnId {
         let conn = self.join();

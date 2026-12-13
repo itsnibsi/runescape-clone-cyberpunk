@@ -226,7 +226,7 @@ impl ContentLibrary {
             .collect()
     }
 
-    /// `{key, id, name, examine, options, model, category, width, length, wall}`, or an empty dictionary for an
+    /// `{key, id, name, examine, options, model, category, width, length, wall, cleared_by (a var id, or 0)}`, or an empty dictionary for an
     /// unknown key. Scenery has an empty name.
     #[func]
     fn object(&self, key: GString) -> VarDictionary {
@@ -245,6 +245,11 @@ impl ContentLibrary {
             "width" => i64::from(def.width),
             "length" => i64::from(def.length),
             "wall" => def.shape == ObjectShape::Wall,
+            "cleared_by" => def
+                .cleared_by
+                .as_deref()
+                .and_then(|var| self.ids.id(var))
+                .map_or(0, i64::from),
         }
     }
 

@@ -449,8 +449,11 @@ func _entries_at(pos: Variant) -> Array:
 	var targets: Array = [] if pos == null else targets_at(pos)
 	var walkable: bool = pos != null and tile_at_screen(pos) != null
 	if using.is_empty():
-		return Interaction.entries(targets, walkable)
+		return Interaction.entries(targets, walkable, riding)
 	return Interaction.use_entries(targets, walkable, using.slot, using.name)
+
+## We are on a handcar: the menu can step us off.
+var riding := false
 
 func open_menu(pos: Vector2) -> void:
 	var tile: Variant = tile_at_screen(pos)
@@ -468,6 +471,10 @@ func perform(entry: Dictionary) -> bool:
 			return _walk(entry.tile)
 		"cancel":
 			stop_using()
+		"getoff":
+			if _can_send():
+				conn.get_off()
+				return true
 		"use":
 			_start_using(entry.target.slot)
 		"wear":
@@ -763,6 +770,7 @@ func _handle_event(event: Dictionary) -> void:
 		"dialogue_closed":
 			dialogue.close()
 		"vars":
+			map.apply_vars(event.values)
 			guide.set_vars(event.values)
 			_show_journal()
 			_announce_quests()
@@ -857,6 +865,11 @@ func _handle_event(event: Dictionary) -> void:
 					views[event.attacker].attack(views[event.target].position)
 				if event.damage > 0:
 					views[event.target].flinch()
+		"riding":
+			if event.id == conn.own_id():
+				riding = event.on
+			if views.has(event.id):
+				views[event.id].set_riding(event.on)
 		"working":
 			if views.has(event.id):
 				views[event.id].set_working(Vector2(event.x, event.y) if event.active else null)

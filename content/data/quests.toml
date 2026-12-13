@@ -89,3 +89,28 @@ places = [[18, 16, 0]]
 at = [2]
 text = "Answer Mara's question"
 places = [[30, 34, 0]]
+
+[quest.handcar]
+name = "The light up the line"
+var = "var.handcar"
+start = "The watcher at the junction's signal box has seen a lamp moving up the line."
+giver = "The watcher, Brakeman's Cross"
+
+[[quest.handcar.log]]
+at = [1]
+text = "The watcher saw a light up the line. The maintenance handcar on the siding is seized and wants a relay contact: spring steel and wire, made at a workbench (Fabrication 10)."
+
+[[quest.handcar.log]]
+at = [2]
+text = "The handcar runs. The line east is mine to ride, as far as the next wreck."
+
+[[quest.handcar.steps]]
+at = [1]
+having = "item.relay_contact"
+text = "Clip the relay contact into the handcar"
+places = [[40, 45, 0]]
+
+[[quest.handcar.steps]]
+at = [1]
+text = "Make a relay contact at the workbench"
+places = [[21, 23, 0]]

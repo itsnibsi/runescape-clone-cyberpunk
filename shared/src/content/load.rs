@@ -45,6 +45,7 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
     loader.check_varbits();
     loader.check_shops();
     loader.check_gathering();
+    loader.check_cleared();
     loader.check_drops();
     loader.check_recipes();
     loader.check_implants();
@@ -297,6 +298,23 @@ impl Loader {
                     problems.push((key.clone(), message.into()));
                 }
                 _ => {}
+            }
+        }
+        for (key, message) in problems {
+            let file = self.seen[&key].clone();
+            self.error(&file, Some(&key), message);
+        }
+    }
+
+    /// An object that a var clears needs a synced var, or the client could not hide it.
+    fn check_cleared(&mut self) {
+        let mut problems = Vec::new();
+        for (key, def) in &self.defs.objects {
+            let Some(var) = &def.cleared_by else { continue };
+            match self.defs.vars.get(var) {
+                Some(v) if v.sync => {}
+                Some(_) => problems.push((key.clone(), format!("{var} must be sync = true"))),
+                None => problems.push((key.clone(), format!("no such var {var:?}"))),
             }
         }
         for (key, message) in problems {

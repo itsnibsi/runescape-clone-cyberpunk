@@ -169,4 +169,8 @@ pub struct Player {
     pub cache: Option<RecoveryCache>,
     /// The client has not been told of the latest change.
     pub cache_dirty: bool,
+    /// On a handcar: running speed along the rail, free of run energy. Never saved.
+    pub riding: bool,
+    /// What onlookers were last told.
+    pub ride_sent: bool,
 }

@@ -159,6 +159,11 @@ pub enum ClientEvent {
         entity: u32,
         at: Option<TileCoord>,
     },
+    /// Someone, perhaps us, boarded a handcar or stepped off.
+    Riding {
+        entity: u32,
+        on: bool,
+    },
     /// Our recovery cache as it now is; `None` once it is gone.
     Cache(Option<RecoveryCache>),
     /// We were moved straight to a tile.
@@ -442,6 +447,11 @@ impl Session {
         self.send(&ClientMessage::Eat { slot });
     }
 
+    /// Step off the handcar.
+    pub fn get_off(&mut self) {
+        self.send(&ClientMessage::GetOff);
+    }
+
     /// Use up the charge cell in this inventory slot.
     pub fn use_cell(&mut self, slot: u8) {
         self.send(&ClientMessage::UseCell { slot });
@@ -712,6 +722,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             vec![ClientEvent::XpGained { skill, amount }]
         }
         ServerMessage::Working { entity, at } => vec![ClientEvent::Working { entity, at }],
+        ServerMessage::Riding { entity, on } => vec![ClientEvent::Riding { entity, on }],
         ServerMessage::Facing { entity, at } => vec![ClientEvent::Facing { entity, at }],
         ServerMessage::Teleported { at } => vec![ClientEvent::Teleported { at }],
         ServerMessage::RecoveryCache { cache } => vec![ClientEvent::Cache(cache)],

@@ -2,13 +2,13 @@
 version = 1
 
 [next]
-item = 34
+item = 35
 npc = 22
-object = 72
-var = 6
+object = 74
+var = 8
 shop = 3
-recipe = 10
-quest = 3
+recipe = 11
+quest = 4
 ability = 12
 
 [item]
@@ -37,6 +37,7 @@ ration_bar = 9
 raw_canal_fish = 1
 raw_eel = 18
 raw_mudcarp = 19
+relay_contact = 34
 scrap_steel = 2
 scrip = 3
 shiv = 25
@@ -100,6 +101,7 @@ estate_gate = 44
 fallen_log = 60
 filing_cabinet = 54
 grass_tuft = 6
+handcar = 72
 hedge = 45
 house_beige = 46
 house_blue = 47
@@ -109,6 +111,7 @@ house_window = 56
 jerrycan = 7
 ladder_down = 36
 ladder_up = 37
+line_wreck = 73
 mailbox = 49
 manhole = 38
 oil_drum = 8
@@ -143,6 +146,8 @@ yard_lamp = 11
 [var]
 combat_style = 4
 crossing = 3
+handcar = 6
+line_cleared = 7
 mara_errand = 1
 mara_told = 2
 playtime = 5
@@ -159,12 +164,14 @@ cooked_mudcarp = 3
 eel_trap = 4
 nail_gun = 8
 nails = 9
+relay_contact = 10
 shiv = 5
 welding_mask = 6
 
 [quest]
 crossing = 1
 errand = 2
+handcar = 3
 
 [ability]
 brace = 1

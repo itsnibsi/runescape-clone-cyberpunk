@@ -73,3 +73,11 @@ xp = 50
 station = "object.workbench"
 inputs = { "item.scrap_steel" = 3, "item.copper_wire" = 2 }
 output = "item.nail_gun"
+
+[recipe.relay_contact]
+skill = "fabrication"
+level = 10
+xp = 60
+station = "object.workbench"
+inputs = { "item.spring_steel" = 1, "item.copper_wire" = 2 }
+output = "item.relay_contact"

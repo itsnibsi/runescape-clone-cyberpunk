@@ -143,6 +143,7 @@ impl Keys {
             "recharge" => Request::Recharge,
             "charge" => Request::Charge,
             "relocate" => Request::Relocate,
+            "board" => Request::Board,
             "level_of" => {
                 let name = text(values.next())?;
                 let skill = Skill::from_name(&name);

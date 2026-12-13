@@ -28,6 +28,11 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 29 (handcar)
+Client adds `GetOff` (steps off the handcar where it stands). Server adds `Riding { entity, on }` (the last message in
+the list), to the rider and everyone who sees them when it changes, and about riders who come into view. Boarding is
+not a message: it is a script's `board()` on the handcar object. Orders other than walking are refused while riding.
+
 ### Protocol 28 (Ranged)
 Server adds `Shot { attacker, target }` (the last message in the list), before the `Hit` of every shot, to those who see
 either. `Skills { xp }` has one more entry, Ranged, at the end.

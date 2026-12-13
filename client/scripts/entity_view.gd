@@ -6,6 +6,7 @@ const TileSpace := preload("res://scripts/tile_space.gd")
 const Character := preload("res://scripts/character.gd")
 const OverheadLabel := preload("res://scripts/overhead_label.gd")
 const Markup := preload("res://scripts/markup.gd")
+const Models := preload("res://scripts/models.gd")
 const PLAYER_MODEL := "characters/traveller.tscn"
 const SELF_COLOR := Color(0.66, 0.32, 0.12)
 const OTHER_COLOR := Color(0.36, 0.45, 0.22)
@@ -240,6 +241,17 @@ func set_working(at: Variant) -> void:
 	_character.working = at != null
 	if at != null:
 		face(TileSpace.to_world(at))
+
+## On a handcar (or off it): it is drawn under the character, which sits to the pump.
+func set_riding(on: bool) -> void:
+	if on and _handcar == null:
+		_handcar = Models.instance("world/handcar.tscn")
+		add_child(_handcar)
+	elif not on and _handcar != null:
+		_handcar.queue_free()
+		_handcar = null
+
+var _handcar: Node3D
 
 func working() -> bool:
 	return _character.working

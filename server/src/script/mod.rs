@@ -108,6 +108,8 @@ pub enum Request {
     Charge,
     /// The player's level in a skill, answered with a number.
     Level(Skill),
+    /// Climb onto the handcar at the player's tile, which must be on the track; answered yes or no.
+    Board,
     /// Move the NPC whose timer this is to another of its places.
     Relocate,
     /// Stand the player on this tile at once, if it can be stood on; answered yes or no.

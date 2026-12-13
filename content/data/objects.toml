@@ -516,3 +516,22 @@ category = "walls"
 name = "Bridge rail"
 examine = "Welded out of whatever was long enough."
 shape = "wall"
+
+# The handcar and what stops it. Rails are the `rail` objects that do not block walking.
+[object.handcar]
+model = "world/handcar.tscn"
+category = "vehicles"
+name = "Handcar"
+examine = "A maintenance handcar: two seats, a pump handle and a lamp with a mind of its own."
+blocks_walk = false
+options = ["Board"]
+
+[object.line_wreck]
+model = "world/line_wreck.tscn"
+category = "rail"
+name = "Wreck on the line"
+examine = "Sleepers, rail and a wagon's worth of regret, folded across the track. Low enough to step over, not to roll over."
+width = 3
+blocks_walk = false
+options = ["Cut clear"]
+cleared_by = "var.line_cleared"

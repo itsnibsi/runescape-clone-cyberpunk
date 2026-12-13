@@ -721,6 +721,12 @@ y = 45
 rot = 0
 
 [[object]]
+key = "object.line_wreck"
+x = 289
+y = 45
+rot = 0
+
+[[object]]
 key = "object.rail"
 x = 289
 y = 45

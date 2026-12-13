@@ -767,6 +767,21 @@ mod tests {
         assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), set);
     }
 
+    /// Protocol 29 appends the handcar.
+    #[test]
+    fn golden_bytes_handcar() {
+        let off = ClientMessage::GetOff;
+        let bytes = encode(&off).unwrap();
+        assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), off);
+        let on = ServerMessage::Riding {
+            entity: 7,
+            on: true,
+        };
+        let bytes = encode(&on).unwrap();
+        assert_eq!(bytes[1..], [7, 1]);
+        assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), on);
+    }
+
     /// Protocol 27 appends implants.
     #[test]
     fn golden_bytes_implants() {

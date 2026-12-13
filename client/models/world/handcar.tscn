@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="frame"]
+albedo_color = Color(0.36, 0.33, 0.28, 1)
+roughness = 0.8
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="paint"]
+albedo_color = Color(0.7, 0.5, 0.15, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="deck"]
+size = Vector3(0.95, 0.12, 0.7)
+material = SubResource("frame")
+
+[sub_resource type="BoxMesh" id="rock"]
+size = Vector3(0.08, 0.9, 0.08)
+material = SubResource("paint")
+
+[sub_resource type="BoxMesh" id="grip"]
+size = Vector3(0.08, 0.08, 0.6)
+material = SubResource("paint")
+
+[sub_resource type="CylinderMesh" id="wheel"]
+top_radius = 0.17
+bottom_radius = 0.17
+height = 0.08
+material = SubResource("frame")
+
+[node name="Handcar" type="Node3D"]
+
+[node name="Deck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("deck")
+
+[node name="Pump" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("rock")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+mesh = SubResource("grip")
+
+[node name="WheelA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.33, 0.17, 0.33)
+mesh = SubResource("wheel")
+
+[node name="WheelB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.33, 0.17, 0.33)
+mesh = SubResource("wheel")
+
+[node name="WheelC" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.33, 0.17, -0.33)
+mesh = SubResource("wheel")
+
+[node name="WheelD" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.33, 0.17, -0.33)
+mesh = SubResource("wheel")

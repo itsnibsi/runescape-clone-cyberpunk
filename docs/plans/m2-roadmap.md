@@ -10,7 +10,7 @@ ladders between levels, the buried rail yard, and squares built ahead of the pla
 ## Definition of done
 - [ ] **The journey does not hitch.** Junction to Pleasant Acres at a run with no frame over 16.7 ms in play.
       _The 60 ms hill step is fixed (headless worst now 16 ms). To be judged from an F5 run._
-- [ ] **The handcar.** Got by a quest ("the light up the line"), pumped along the rail at running speed without run
+- [ ] **The handcar** (built 2026-12-13, to be judged in play). Got by a quest ("the light up the line"), pumped along the rail at running speed without run
       energy, between the junction and Pleasant Acres. At least one blockage cleared by a skill.
 - [ ] **Honest landmarks.** The City and the Mountain stand at their true places, grow as you near them, and replace
       the placeholder skyline.
