@@ -17,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 32;
+pub const PROTOCOL_VERSION: u16 = 33;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -429,8 +429,11 @@ pub enum ServerMessage {
         entity: u32,
         on: bool,
     },
-    /// The recipient has opened a departures board: where the Line goes from here.
+    /// The recipient has opened the departures board of the stop `name` at `(x, y)`: every stop the Line reaches from here.
     Departures {
+        name: String,
+        x: i32,
+        y: i32,
         stops: Vec<Stop>,
     },
     /// `entity` has called a tram to the stop at `at` (its first step is towards `ahead`) and will ride `steps` tiles to
@@ -488,6 +491,11 @@ pub struct Stop {
     pub name: String,
     /// Tiles of track from here.
     pub distance: u16,
+    /// Where its board stands, for drawing the map.
+    pub x: i32,
+    pub y: i32,
+    /// The character has walked to it, so a tram will go there. Unfound stops are drawn but cannot be ridden to.
+    pub known: bool,
 }
 
 /// Outcome of a `Login`.

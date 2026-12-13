@@ -215,8 +215,8 @@ func run(args: PackedStringArray) -> void:
 		world.trams.called(9999, Vector2(stood.x, 45), Vector2(stood.x + 1, 45))
 		await get_tree().create_timer(2.4).timeout
 	if "--departures" in args:
-		world.departures.open([{"object": 1, "name": "The cokeworks", "distance": 240},
-			{"object": 2, "name": "Pleasant Acres", "distance": 433}])
+		world.departures.open([{"object": 1, "name": "The cokeworks", "distance": 240, "x": 300, "y": 45, "known": true},
+			{"object": 2, "name": "Pleasant Acres", "distance": 433, "x": 520, "y": 60, "known": false}], Vector2i(40, 45), "The junction")
 		world.ride_overlay.begin("The cokeworks")
 		world.ride_overlay.progress(0.4)
 	if "--run" in args:

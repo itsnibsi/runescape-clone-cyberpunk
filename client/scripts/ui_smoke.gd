@@ -131,9 +131,12 @@ func _readouts() -> Variant:
 	add_child(board)
 	var asked := []
 	board.ride.connect(func(stop: int) -> void: asked.append(stop))
-	board.open([{"object": 7, "name": "The cokeworks", "distance": 240}])
-	if not board.visible or board.names() != ["The cokeworks"]:
+	board.open([{"object": 7, "name": "The cokeworks", "distance": 240, "x": 300, "y": 40, "known": true},
+		{"object": 8, "name": "Pleasant Acres", "distance": 433, "x": 520, "y": 60, "known": false}], Vector2i(40, 45), "The junction")
+	if not board.visible or board.names().size() != 2:
 		return "the departures board lists %s" % [board.names()]
+	if not board.button("Pleasant Acres").disabled or board.button("The cokeworks").disabled:
+		return "an unvisited stop must be unclickable and a found one clickable"
 	board.button("The cokeworks").pressed.emit()
 	if asked != [7] or board.visible:
 		return "riding from the board asked %s and left it %s" % [asked, board.visible]
@@ -328,7 +331,7 @@ func _making() -> Variant:
 	panel.show_levels({"Fabrication": 5})
 	panel.open(station)
 	await get_tree().process_frame
-	if panel.title() != "Workbench" or panel.names() != ["Nails", "Shiv", "Charge cell", "Nail gun", "Eel trap", "Welding mask"]:
+	if panel.title() != "Workbench" or panel.names() != ["Nails", "Shiv", "Charge cell", "Nail gun", "Eel trap", "Pipe length", "Welding mask"]:
 		return "the %s lists %s" % [panel.title(), panel.names()]
 	var notes := [panel.note_of("Shiv"), panel.note_of("Eel trap"), panel.note_of("Welding mask")]
 	if notes != ["1 scrap steel", "3 copper wire, 1 scrap steel", "Fabrication 15"]:

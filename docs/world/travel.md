@@ -21,6 +21,9 @@ the world pass and take no orders on the way. Each platform is dressed to its pl
 cokeworks, swept paint at Pleasant Acres) and has someone working it and people waiting. A tram now and then runs past
 empty, so the track is seen in use. More stops go wherever a place has enough value or purpose: one board object, one
 platform object and their placement on the track. A cut in the track leaves the stops past it off the board.
+**Stops are found on foot** (decided 2026-12-13, like lodestones): a stop is a destination only once the character has
+stood within 4 tiles of its board, riding does not count, and the board is a map of the line with unfound stops drawn
+hollow and not clickable. Saves from before it know every stop (`known_stops` null, schema 15).
 
 ## The Line chain (story spine)
 1. The light up the line (Rust Belt): who is sending the trams (a story, not a gate; to be written).

@@ -121,7 +121,7 @@ fn stops_of(out: &[Outbound], c: ConnId) -> Vec<(String, u16)> {
     out.iter()
         .filter(|o| o.conn == c)
         .find_map(|o| match &o.msg {
-            ServerMessage::Departures { stops } => {
+            ServerMessage::Departures { stops, .. } => {
                 Some(stops.iter().map(|s| (s.name.clone(), s.distance)).collect())
             }
             _ => None,
@@ -386,4 +386,72 @@ fn the_shipped_stops_all_ride_to_each_other() {
     w.send(c, ClientMessage::Ride { stop: acres });
     w.step(2);
     assert!(w.world.is_riding(w.world.player_for(c).unwrap()));
+}
+
+/// What the junction's board says about each stop's `known` flag, after reading it.
+fn known_of(out: &[Outbound], c: ConnId) -> Vec<(String, bool)> {
+    out.iter()
+        .filter(|o| o.conn == c)
+        .find_map(|o| match &o.msg {
+            ServerMessage::Departures { stops, .. } => {
+                Some(stops.iter().map(|s| (s.name.clone(), s.known)).collect())
+            }
+            _ => None,
+        })
+        .unwrap_or_default()
+}
+
+#[test]
+fn standing_by_a_board_on_foot_finds_that_stop_and_says_so() {
+    let mut l = line(false);
+    let c = l.w.join_knowing_stops(&[]);
+    let out = l.w.step(2);
+    assert_eq!(told(&out, c), ["Line station found: The junction."]);
+    // Once only.
+    assert!(told(&l.w.step(3), c).is_empty());
+    let id = l.w.world.player_for(c).unwrap();
+    let junction = l.board("object.station_junction");
+    assert!(l.w.world.players[&id].known_stops.contains(&junction));
+}
+
+#[test]
+fn a_stop_not_walked_to_is_listed_but_refused_and_a_found_one_rides() {
+    let mut l = line(false);
+    let cokeworks = l.board("object.station_cokeworks");
+    let c = l.w.join_knowing_stops(&[]);
+    l.w.step(1);
+    let out = l.read(c);
+    assert_eq!(
+        known_of(&out, c),
+        [
+            ("The cokeworks".to_string(), false),
+            ("Pleasant Acres".to_string(), false)
+        ]
+    );
+    let out = l.ride(c, "object.station_cokeworks");
+    assert!(!l.riding(c));
+    assert!(told(&out, c)[0].contains("not been to that stop"));
+    // Walk there (a guest who knows it already stands in for the walk).
+    let d = l.w.join_knowing_stops(&[cokeworks]);
+    l.w.step(1);
+    l.read(d);
+    l.ride(d, "object.station_cokeworks");
+    assert!(l.riding(d));
+}
+
+#[test]
+fn riding_past_a_board_finds_nothing_and_the_found_set_is_saved() {
+    let mut l = line(false);
+    let acres = l.board("object.station_acres");
+    let junction = l.board("object.station_junction");
+    let c = l.w.join_knowing_stops(&[acres]);
+    l.w.step(1);
+    l.read(c);
+    l.ride(c, "object.station_acres");
+    l.w.step(ride_ticks(39) as u32 - 5);
+    let id = l.w.world.player_for(c).unwrap();
+    // The cokeworks board is passed at speed: not found.
+    let known = &l.w.world.players[&id].known_stops;
+    assert!(!known.contains(&l.board("object.station_cokeworks")));
+    assert!(known.contains(&junction) && known.contains(&acres));
 }

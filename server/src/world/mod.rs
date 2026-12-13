@@ -332,6 +332,7 @@ impl World {
         self.stage_dialogue(&mut out);
         let mut moves = self.stage_movement();
         self.end_rides();
+        self.stage_stations(&mut out);
         self.stage_combat();
         moves.extend(self.stage_npcs());
         self.stage_items();
@@ -556,6 +557,10 @@ impl World {
                 implants_dirty: !profile.implants.is_empty(),
                 implants: Container::from_items(ImplantSlot::ALL.len(), &profile.implants),
                 charge: profile.charge.min(CHARGE_MAX),
+                known_stops: match &profile.known_stops {
+                    Some(known) => known.iter().copied().collect(),
+                    None => self.stops.iter().map(|s| s.object).collect(),
+                },
                 charge_sent: None,
                 cache_dirty: profile.cache.is_some(),
                 cache: profile.cache,
@@ -1203,6 +1208,7 @@ fn save_of(player: &Player) -> SaveRequest {
             cache: player.cache.clone(),
             implants: player.implants.items(),
             charge: player.charge,
+            known_stops: Some(player.known_stops.iter().copied().collect()),
         },
         audit: Vec::new(),
     }

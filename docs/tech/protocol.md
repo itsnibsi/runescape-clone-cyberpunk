@@ -28,6 +28,12 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 33 (stops found on foot)
+`Departures` is now `{ name, x, y, stops: [Stop { object, name, distance, x, y, known }] }`: `name`, `x` and `y` are this
+board's own, and each stop carries its board's tile (for the client's map) and `known`, whether the character has walked
+to it. Unknown stops are still listed (reachable ones only) so the map shows where to go, but `Ride` to one is refused
+with a game message. The server finds a stop when a player on foot (not riding) stands within 4 tiles of its board.
+
 ### Protocol 32 (hit kinds, locked options)
 Server adds `HitKinded { attacker, target, damage, kind }` and `DialogueChoices { speaker, seq, options: [DialogueOption
 { text, locked }] }`, and sends them instead of `Hit` and `DialogueOptions`, which stay in the enum unused (indexes are

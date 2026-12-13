@@ -933,7 +933,7 @@ impl GameConnection {
                         "on" => on,
                     });
                 }
-                ClientEvent::Departures(stops) => {
+                ClientEvent::Departures { name, x, y, stops } => {
                     let stops: VarArray = stops
                         .iter()
                         .map(|s| {
@@ -941,11 +941,20 @@ impl GameConnection {
                                 "object" => i64::from(s.object),
                                 "name" => s.name.as_str(),
                                 "distance" => i64::from(s.distance),
+                                "x" => i64::from(s.x),
+                                "y" => i64::from(s.y),
+                                "known" => s.known,
                             }
                             .to_variant()
                         })
                         .collect();
-                    out.push(&vdict! { "type" => "departures", "stops" => &stops });
+                    out.push(&vdict! {
+                        "type" => "departures",
+                        "name" => name.as_str(),
+                        "x" => i64::from(x),
+                        "y" => i64::from(y),
+                        "stops" => &stops,
+                    });
                 }
                 ClientEvent::RideStarted {
                     entity,

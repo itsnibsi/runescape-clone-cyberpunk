@@ -62,12 +62,22 @@ impl TestWorld {
             bank: Vec::new(),
             implants: Vec::new(),
             charge: shared::implant::CHARGE_MAX,
+            known_stops: None,
             vars: Vec::new(),
             skills: Vec::new(),
             health: None,
             cache: None,
         };
         self.queued.push(WorldInput::Join(conn, Box::new(profile)));
+        conn
+    }
+
+    /// Queue a join of a character who has walked to only these Line stops (by board id).
+    pub fn join_knowing_stops(&mut self, stops: &[u32]) -> ConnId {
+        let conn = self.join();
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            profile.known_stops = Some(stops.to_vec());
+        }
         conn
     }
 

@@ -832,10 +832,16 @@ mod tests {
         assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), ride);
         for msg in [
             ServerMessage::Departures {
+                name: "The junction".into(),
+                x: 40,
+                y: -12,
                 stops: vec![Stop {
                     object: 9,
                     name: "The cokeworks".into(),
                     distance: 240,
+                    x: 300,
+                    y: 45,
+                    known: true,
                 }],
             },
             ServerMessage::RideStarted {

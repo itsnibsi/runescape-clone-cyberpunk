@@ -166,7 +166,12 @@ pub enum ClientEvent {
         on: bool,
     },
     /// We opened a departures board.
-    Departures(Vec<Stop>),
+    Departures {
+        name: String,
+        x: i32,
+        y: i32,
+        stops: Vec<Stop>,
+    },
     /// Someone called a tram to `at`, to ride `steps` tiles to the stop called `to`.
     RideStarted {
         entity: u32,
@@ -763,7 +768,9 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         }
         ServerMessage::Working { entity, at } => vec![ClientEvent::Working { entity, at }],
         ServerMessage::Riding { entity, on } => vec![ClientEvent::Riding { entity, on }],
-        ServerMessage::Departures { stops } => vec![ClientEvent::Departures(stops)],
+        ServerMessage::Departures { name, x, y, stops } => {
+            vec![ClientEvent::Departures { name, x, y, stops }]
+        }
         ServerMessage::RideStarted {
             entity,
             at,

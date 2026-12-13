@@ -902,7 +902,7 @@ func _handle_event(event: Dictionary) -> void:
 		"departures":
 			stop_using()
 			menu.close()
-			departures.open(event.stops)
+			departures.open(event.stops, Vector2i(event.x, event.y), event.name)
 		"ride_started":
 			trams.called(event.id, Vector2(event.x, event.y), Vector2(event.ahead_x, event.ahead_y))
 			if event.id == conn.own_id():

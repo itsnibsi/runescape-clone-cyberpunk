@@ -10,21 +10,22 @@ ladders between levels, the buried rail yard, and squares built ahead of the pla
 ## Definition of done
 - [ ] **The journey does not hitch.** Junction to Pleasant Acres at a run with no frame over 16.7 ms in play.
       _The 60 ms hill step is fixed (headless worst now 16 ms). To be judged from an F5 run._
-- [ ] **The Line trams** (built 2026-12-13, to be judged in play; `2026-12-13-line-trams.md`). Stations with a
+- [x] **The Line trams** (built 2026-12-13, judged in play 2026-12-13; `2026-12-13-line-trams.md`). Stations with a
       departures board and a platform (the junction, the cokeworks, Pleasant Acres), a called tram that pulls in, carries
       you at three times running speed and lets you out; free, open to all, passing trams and people on the platforms.
-      More stations wherever a place is worth one.
-- [ ] **Honest landmarks.** The City and the Mountain stand at their true places, grow as you near them, and replace
+      More stations wherever a place is worth one. **Stops are found on foot** (built 2026-12-13, protocol 33,
+      `2026-12-13-station-discovery.md`): the board is a map; unfound stops are hollow and cannot be ridden to.
+- [x] **Honest landmarks.** The City and the Mountain stand at their true places, grow as you near them, and replace
       the placeholder skyline.
-      _Built 2026-12-11; to be judged in play._
-- [ ] **A reason to go.** Quests or work out east that the junction cannot give.
+      _Built 2026-12-11; judged in play 2026-12-13._
+- [x] **A reason to go.** Quests or work out east that the junction cannot give.
       _Built 2026-12-13 (`2026-12-13-acres-quests.md`): the level crossing, the cokeworks job board (Foreman Odum;
-      pipe lengths need Fabrication 12), "The model home" (Gus, the Hostess); to be judged in play._
-- [ ] **A second town.** Pleasant Acres holds up as a place: a bank or a way to bank, a shop, a clinic to wake at.
-      _Built 2026-12-13 (Walt's credit union hatch, Dell's commissary, Nurse Pruitt; nearest-clinic respawn); to be judged in play._
+      pipe lengths need Fabrication 12), "The model home" (Gus, the Hostess); judged in play 2026-12-13._
+- [x] **A second town.** Pleasant Acres holds up as a place: a bank or a way to bank, a shop, a clinic to wake at.
+      _Built 2026-12-13 (Walt's credit union hatch, Dell's commissary, Nurse Pruitt; nearest-clinic respawn); judged in play 2026-12-13._
 - [ ] **Interface from the design books** (approved earlier): target box, hits by kind, low-life warning, effect
       strip, level-up banner naming the unlock, next unlock on a skill, quest-started banner, locked dialogue options.
-      _Built 2026-12-13; hits by kind and locked options too (protocol 32), to be judged in play._
+      _Built 2026-12-13; hits by kind and locked options too (protocol 32); the interface style and rework are still open._
 
 ## Order
 1. Landmarks (client only; positions are settled in `travel.md`).

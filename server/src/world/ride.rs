@@ -17,6 +17,8 @@ const BOARD_REACH: i32 = 4;
 
 const UNDER_WAY: &str = "The tram is on its way. Nothing to do but hold on.";
 const NO_BOARD: &str = "Use a departures board to call a tram.";
+const NOT_FOUND: &str =
+    "You have not been to that stop. Walk there first; the tram only goes where you have been.";
 const LINE_CUT: &str = "The board blinks at you. The line does not go that way.";
 
 impl World {
@@ -71,6 +73,7 @@ impl World {
         else {
             return;
         };
+        let known = self.players.get(&id).map(|p| &p.known_stops);
         let stops = self
             .stops
             .iter()
@@ -81,12 +84,20 @@ impl World {
                     object: s.object,
                     name: self.stop_names[s.name].clone(),
                     distance: u16::try_from(distance).unwrap_or(u16::MAX),
+                    x: s.board.0,
+                    y: s.board.1,
+                    known: known.is_some_and(|k| k.contains(&s.object)),
                 })
             })
             .collect();
         out.push(Outbound {
             conn,
-            msg: ServerMessage::Departures { stops },
+            msg: ServerMessage::Departures {
+                name: self.stop_names[here.name].clone(),
+                x: here.board.0,
+                y: here.board.1,
+                stops,
+            },
         });
     }
 
@@ -120,6 +131,9 @@ impl World {
         else {
             return refuse(LINE_CUT);
         };
+        if !player.known_stops.contains(&there.object) {
+            return refuse(NOT_FOUND);
+        }
         let line = self.line_between(&here, there);
         if line.is_empty() {
             return refuse(LINE_CUT);
@@ -160,6 +174,35 @@ impl World {
             player.station = None;
         }
         true
+    }
+
+    /// Stage: a player on foot beside a departures board has found that stop; it is theirs to ride to from then on.
+    pub(super) fn stage_stations(&mut self, out: &mut Vec<Outbound>) {
+        let mut found = Vec::new();
+        for player in self.players.values() {
+            if player.riding {
+                continue;
+            }
+            if let Some(stop) = self
+                .board_near(player.pos)
+                .filter(|s| !player.known_stops.contains(&s.object))
+            {
+                found.push((player.id, stop));
+            }
+        }
+        for (id, stop) in found {
+            let text = format!("Line station found: {}.", self.stop_names[stop.name]);
+            if let Some(player) = self.players.get_mut(&id) {
+                player.known_stops.insert(stop.object);
+                out.push(Outbound {
+                    conn: player.conn,
+                    msg: ServerMessage::GameMessage {
+                        text,
+                        speaker: None,
+                    },
+                });
+            }
+        }
     }
 
     /// Riders that have reached the end of the line wait with the doors open, then step out onto the platform.
