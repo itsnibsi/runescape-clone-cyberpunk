@@ -2,13 +2,13 @@
 version = 1
 
 [next]
-item = 35
-npc = 27
+item = 37
+npc = 29
 object = 83
-var = 8
+var = 10
 shop = 3
-recipe = 11
-quest = 4
+recipe = 12
+quest = 5
 ability = 12
 
 [item]
@@ -29,6 +29,7 @@ hand_line = 16
 hard_hat = 13
 nail_gun = 32
 nails = 33
+pipe_length = 35
 pipe_wrench = 6
 plank = 7
 pry_bar = 17
@@ -39,6 +40,7 @@ raw_eel = 18
 raw_mudcarp = 19
 scrap_steel = 2
 scrip = 3
+service_tag = 36
 shiv = 25
 spent_cell = 10
 spring_steel = 20
@@ -57,6 +59,7 @@ acres_resident = 16
 bank_clerk_odile = 8
 canal_fisher = 2
 clinic_medic = 3
+coke_foreman = 27
 cokeworks_hand = 23
 deep_water = 9
 dockhand_mara = 1
@@ -65,6 +68,7 @@ feral_dog = 12
 fishing_spot = 11
 hauler = 4
 line_passenger = 24
+model_home_hostess = 28
 scavenger = 18
 shopkeeper_bel = 5
 signal_watcher = 6
@@ -152,10 +156,12 @@ workbench = 21
 yard_lamp = 11
 
 [var]
+coke_jobs = 8
 combat_style = 4
 crossing = 3
 mara_errand = 1
 mara_told = 2
+model_home = 9
 playtime = 5
 
 [shop]
@@ -170,12 +176,14 @@ cooked_mudcarp = 3
 eel_trap = 4
 nail_gun = 8
 nails = 9
+pipe_length = 11
 shiv = 5
 welding_mask = 6
 
 [quest]
 crossing = 1
 errand = 2
+model_home = 4
 
 [ability]
 brace = 1

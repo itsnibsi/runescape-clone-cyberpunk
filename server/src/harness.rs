@@ -160,6 +160,20 @@ impl TestWorld {
         conn
     }
 
+    /// Queue a join at `position` carrying `items` with these `(skill, xp)` pairs.
+    pub fn join_carrying_with_skills(
+        &mut self,
+        position: TileCoord,
+        items: &[(u8, u32, u32)],
+        skills: &[(u8, u32)],
+    ) -> ConnId {
+        let conn = self.join_carrying(position, items);
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            profile.skills = skills.to_vec();
+        }
+        conn
+    }
+
     /// Queue a join of a character saved with these `(var, value)` pairs.
     pub fn join_with_vars(&mut self, vars: &[(u32, i32)]) -> ConnId {
         let conn = self.join();

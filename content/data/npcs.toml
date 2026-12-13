@@ -253,3 +253,17 @@ says = [
   "Please queue. Yes, you are the queue.",
   "The timetable has been approved. It has not been consulted.",
 ]
+
+[npc.coke_foreman]
+name = "Foreman Odum"
+examine = "Runs the cokeworks floor. Counts slag by the barrow and workers by the shift."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+says = ["Jobs are on the board. The board is me."]
+
+[npc.model_home_hostess]
+name = "Hostess"
+examine = "A household unit in a faded apron. The apron is painted on."
+options = ["Talk to"]
+model = "characters/clerk.tscn"
+says = ["Welcome home."]

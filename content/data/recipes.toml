@@ -74,3 +74,11 @@ station = "object.workbench"
 inputs = { "item.scrap_steel" = 3, "item.copper_wire" = 2 }
 output = "item.nail_gun"
 
+
+[recipe.pipe_length]
+skill = "fabrication"
+level = 12
+xp = 40
+station = "object.workbench"
+inputs = { "item.scrap_steel" = 2 }
+output = "item.pipe_length"

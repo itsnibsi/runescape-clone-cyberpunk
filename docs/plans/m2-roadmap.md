@@ -17,7 +17,9 @@ ladders between levels, the buried rail yard, and squares built ahead of the pla
 - [ ] **Honest landmarks.** The City and the Mountain stand at their true places, grow as you near them, and replace
       the placeholder skyline.
       _Built 2026-12-11; to be judged in play._
-- [ ] **A reason to go.** Quests or work out east that the junction cannot give. _To be proposed; the user's call._
+- [ ] **A reason to go.** Quests or work out east that the junction cannot give.
+      _Built 2026-12-13 (`2026-12-13-acres-quests.md`): the level crossing, the cokeworks job board (Foreman Odum;
+      pipe lengths need Fabrication 12), "The model home" (Gus, the Hostess); to be judged in play._
 - [ ] **A second town.** Pleasant Acres holds up as a place: a bank or a way to bank, a shop, a clinic to wake at.
       _Built 2026-12-13 (Walt's credit union hatch, Dell's commissary, Nurse Pruitt; nearest-clinic respawn); to be judged in play._
 - [ ] **Interface from the design books** (approved earlier): target box, hits by kind, low-life warning, effect

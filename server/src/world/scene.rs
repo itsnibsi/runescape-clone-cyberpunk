@@ -724,8 +724,8 @@ mod tests {
         let made = [Skill::Fabrication, Skill::Cooking]
             .into_iter()
             .flat_map(|skill| [1, 5, 15].map(|level| (skill, level)));
-        // And the charge cell.
-        let made = made.chain([(Skill::Fabrication, 3)]);
+        // And the charge cell and the pipe length.
+        let made = made.chain([(Skill::Fabrication, 3), (Skill::Fabrication, 12)]);
         assert_eq!(rungs, made.collect());
         let trap = &scene.recipes[&content.ids.id("recipe.eel_trap").unwrap()];
         let item = |key| content.ids.id(key).unwrap();

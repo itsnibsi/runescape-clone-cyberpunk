@@ -30,5 +30,5 @@ new recruits.
 ## Quest hooks
 1. **Violation notice**: the association fines you for walking on a lawn; paying it opens the estate, appealing it
    opens the archive.
-2. **The model home**: someone mows, dusts and sets the table every morning; the Line Company built the estate.
+2. **The model home** (built 2026-12-13, working text): someone mows, dusts and sets the table every morning; the Line Company built the estate.
 3. **The Mountain moves**: the landfill shifted in a storm and exposed a corporate dumping site that should not exist.

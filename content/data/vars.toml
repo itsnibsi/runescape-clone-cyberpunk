@@ -23,3 +23,12 @@ sync = true
 type = "int"
 sync = true
 
+
+# Jobs done for the cokeworks foreman. Only his talk reads it.
+[var.coke_jobs]
+type = "int"
+
+# The model home: 0 not heard of, 1 asked to look, 2 met the Hostess, 3 opened her panel and have the tag, 4 reported.
+[var.model_home]
+type = "int"
+sync = true

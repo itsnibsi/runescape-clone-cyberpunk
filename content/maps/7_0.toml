@@ -2861,3 +2861,8 @@ key = "npc.line_passenger"
 x = 478
 y = 44
 wander = 1
+
+[[npc]]
+key = "npc.model_home_hostess"
+x = 493
+y = 17

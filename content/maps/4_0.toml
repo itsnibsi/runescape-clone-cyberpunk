@@ -1114,3 +1114,14 @@ key = "npc.slag_rat"
 x = 302
 y = 52
 wander = 4
+
+[[npc]]
+key = "npc.coke_foreman"
+x = 275
+y = 41
+
+[[object]]
+key = "object.workbench"
+x = 272
+y = 41
+rot = 0
