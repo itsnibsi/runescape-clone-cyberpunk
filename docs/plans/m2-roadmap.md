@@ -19,6 +19,7 @@ ladders between levels, the buried rail yard, and squares built ahead of the pla
 - [ ] **A second town.** Pleasant Acres holds up as a place: a bank or a way to bank, a shop, a clinic to wake at.
 - [ ] **Interface from the design books** (approved earlier): target box, hits by kind, low-life warning, effect
       strip, level-up banner naming the unlock, next unlock on a skill, quest-started banner, locked dialogue options.
+      _Built 2026-12-13, except hits by kind and locked options (both need the server to say more)._
 
 ## Order
 1. Landmarks (client only; positions are settled in `travel.md`).

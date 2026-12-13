@@ -265,6 +265,13 @@ func run(args: PackedStringArray) -> void:
 			for name in arg.trim_prefix("--show=").split(","):
 				world.overlays.set_on(name, true)
 			await get_tree().create_timer(0.5).timeout
+	if "--fight" in args:  # a dog at our side, then the readouts as they look badly hurt
+		conn.say("::spawn feral_dog")
+		await get_tree().create_timer(3.0).timeout
+		world.set_process(false)
+		world.banner.announce("Fishing level 15", "You can now catch eel.")
+		world.combat_hud.show_self("Guarding", 18, 100, Vector2(640, 648), 0.1)
+		await get_tree().create_timer(1.0).timeout
 	if "--settings" in args:
 		world.open_options()
 		world.options.show_page("Developer")

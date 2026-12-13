@@ -143,6 +143,10 @@ func show_effect(word: String, seconds: float) -> void:
 	_effects[word] = seconds
 	_write_effects()
 
+## `(current, max)`, or `(-1, -1)` before the server has said.
+func health() -> Vector2i:
+	return _health
+
 func effects_text() -> String:
 	return _effect_label.text if _effect_label != null and _effect_label.visible else ""
 

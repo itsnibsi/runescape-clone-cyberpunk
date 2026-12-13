@@ -40,6 +40,8 @@ const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
 const MESSAGES_SMALLEST := Vector2(240, 96)
 const Veil := preload("res://scripts/ui/veil.gd")
 const DevView := preload("res://scripts/dev_view.gd")
+const Banner := preload("res://scripts/ui/banner.gd")
+const CombatHud := preload("res://scripts/ui/combat_hud.gd")
 const DevOverlays := preload("res://scripts/dev_overlays.gd")
 const OptionsPanel := preload("res://scripts/ui/options_panel.gd")
 const Preferences := preload("res://scripts/preferences.gd")
@@ -93,6 +95,9 @@ var minimap: Control
 var messages: ScrollContainer
 var chat: VBoxContainer
 var dev_view: DevView  # the F1 overlay
+var banner: Banner  # levels gained and quests begun
+var combat_hud: CombatHud
+var _quest_states := {}  # quest name -> its journal state, once the server has told us our vars
 var overlays: DevOverlays  # developer builds only draw anything
 var options: OptionsPanel  # the Settings window
 var preferences: Preferences
@@ -173,6 +178,7 @@ func _ready() -> void:
 	conn = ClassDB.instantiate("GameConnection")
 	add_child(conn)
 	chat.max_chars = conn.max_chat_chars()
+	slot_panels.skills.unlocks = _library.unlocks() if _library != null else []
 	slot_panels.skills.show_skills(conn.untrained_skills())
 	help.show_commands(conn.commands())
 	if OS.is_debug_build():
@@ -314,6 +320,36 @@ func _draw_overlays() -> void:
 			ids[tile] = [" ".join(there.map(func(g: int) -> String: return "g%d" % g)),
 				TileSpace.to_world(Vector2(tile), 0.05)]
 	overlays.update(_library, TileSpace.to_tile(views[own].position), plane, pointer, ids)
+
+## The target box, what is true of us and the low health rim, from what the views already know.
+func _draw_combat(delta: float) -> void:
+	var shown := {}
+	if views.has(combat_hud.target) and npcs.has(combat_hud.target):
+		var def: Dictionary = npcs[combat_hud.target]
+		var health: Vector2i = views[combat_hud.target].health()
+		shown = {"name": def.name, "level": def.level, "current": health.x, "max": health.y,
+			"effects": views[combat_hud.target].effects_text()}
+	combat_hud.show_target(shown, delta)
+	var own: int = conn.own_id()
+	var bar: Rect2 = windows.window_rect("bar")
+	combat_hud.show_self(views[own].effects_text() if views.has(own) else "", _health.x, _health.y,
+		Vector2(bar.get_center().x, bar.position.y), delta)
+
+## A blow or shot between us and a creature makes it the target. One we are hitting counts over one hitting us.
+func _engage(attacker: int, target: int) -> void:
+	var own: int = conn.own_id()
+	if attacker == own and npcs.has(target):
+		combat_hud.engage(target)
+	elif target == own and npcs.has(attacker) and (combat_hud.target < 0 or combat_hud.target == attacker):
+		combat_hud.engage(attacker)
+
+## A quest that has left "new" since we last looked has just been begun.
+func _announce_quests() -> void:
+	var first := _quest_states.is_empty()
+	for entry: Dictionary in guide.journal():
+		if not first and _quest_states.get(entry.name) == "new" and entry.state != "new":
+			banner.announce("New quest: %s" % entry.name, entry.text if entry.state == "active" else "")
+		_quest_states[entry.name] = entry.state
 
 func _open_chat() -> void:
 	if windows.editing():
@@ -631,6 +667,7 @@ func _walk(tile: Variant) -> bool:
 
 func _process(delta: float) -> void:
 	_draw_overlays()
+	_draw_combat(delta)
 	for event: Dictionary in conn.poll_events():
 		_handle_event(event)
 	for id: int in views:
@@ -728,6 +765,7 @@ func _handle_event(event: Dictionary) -> void:
 		"vars":
 			guide.set_vars(event.values)
 			_show_journal()
+			_announce_quests()
 			var style_var: int = _library.id_of("var.combat_style")
 			if event.values.has(style_var):
 				character.show_style(event.values[style_var])
@@ -810,6 +848,7 @@ func _handle_event(event: Dictionary) -> void:
 				views[event.attacker].shoot(views[event.target].position)
 				_shooters[event.attacker] = true
 		"hit":
+			_engage(event.attacker, event.target)
 			if views.has(event.target):
 				views[event.target].show_hit(event.damage)
 			if views.has(event.attacker) and views.has(event.target):
@@ -865,14 +904,17 @@ func _show_journal() -> void:
 ## on screen, such as an item in the bag, stays at `screen_at`.
 func notify(text: String, target: Dictionary = {}, screen_at: Variant = null) -> void:
 	messages.add_line(text)
-	var good_news := text.contains(" level is now ")
+	var level_up := Banner.level_up(text)
+	if not level_up.is_empty():
+		banner.announce(level_up[0], level_up[1])
+		return
 	var in_world: bool = target.get("kind", "") == "npc" or target.has("bounds")
-	if in_world and not good_news:
+	if in_world:
 		notices.show_text(text, false, _over.bind(target))
 	elif screen_at != null:
 		notices.show_text(text, false, func() -> Variant: return screen_at)
 	else:
-		notices.show_text(text, good_news)
+		notices.show_text(text)
 
 ## The world point over a target, or null once it has gone.
 func _over(target: Dictionary) -> Variant:
@@ -1259,6 +1301,11 @@ func _build_ui() -> void:
 	layer.add_child(settings)
 	overlays = DevOverlays.new()
 	add_child(overlays)
+	combat_hud = CombatHud.new()
+	layer.add_child(combat_hud)
+	layer.move_child(combat_hud, 0)  # under every window and menu
+	banner = Banner.new()
+	layer.add_child(banner)
 	options = OptionsPanel.new(DevOverlays.NAMES, OS.is_debug_build())
 	options.dev_view_picked.connect(func(mode: int) -> void:
 		dev_view.set_mode(mode)

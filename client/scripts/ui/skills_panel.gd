@@ -22,6 +22,9 @@ const ABOUT := {
 	"Ranged": "How often your shots land and how hard. Trained by fighting with a gun.",
 }
 
+## As `ContentLibrary.unlocks()` gives them: what each level opens.
+var unlocks: Array = []
+
 var _list := VBoxContainer.new()
 var _grid: GridContainer  # made by `show_skills`
 var _rows := {}  # skill name -> {row, level, level label, left label, progress}
@@ -183,4 +186,18 @@ func _tip(skill: Dictionary) -> String:
 	var text: String = "%s\n%s\nXP: %s" % [skill.name, ABOUT.get(skill.name, ""), ItemCounts.grouped(skill.xp)]
 	if skill.next > 0:
 		text += "\nNext level at: %s\nTo go: %s" % [ItemCounts.grouped(skill.next), ItemCounts.grouped(skill.next - skill.xp)]
+	var ahead := next_unlock(skill.name, skill.level)
+	if not ahead.is_empty():
+		text += "\n" + ahead
 	return text
+
+## "At level 5: copper wire", the first thing a higher level opens, or "".
+func next_unlock(skill: String, level: int) -> String:
+	var names := PackedStringArray()
+	var at := 0
+	for unlock: Dictionary in unlocks:
+		if unlock.skill != skill or unlock.level <= level or (at > 0 and unlock.level != at):
+			continue
+		at = unlock.level
+		names.append(unlock.name)
+	return "" if names.is_empty() else "At level %d: %s" % [at, ", ".join(names)]

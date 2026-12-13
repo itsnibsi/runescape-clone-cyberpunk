@@ -1932,6 +1932,9 @@ func _shooting(world: Node3D, conn: Node) -> Variant:
 		return 0
 	if not await _until(func() -> bool: return me.shots_shown > 0 and nails_left.call() < 100):
 		return "no shot: %d drawn, %d nails, %s" % [me.shots_shown, nails_left.call(), world.notices.texts()]
+	# What we shoot at is the target, with its name and level.
+	if not await _until(func() -> bool: return world.combat_hud.target_text().begins_with("Feral dog (level-")):
+		return "the dog we shot at is not in the target box: '%s'" % world.combat_hud.target_text()
 	return ""
 
 func _stand_at(world: Node3D, conn: Node, tile: Vector2i) -> void:

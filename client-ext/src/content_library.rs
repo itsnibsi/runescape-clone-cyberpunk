@@ -161,6 +161,19 @@ impl ContentLibrary {
         Vector2i::new(enter, enter + INTEREST_HYSTERESIS)
     }
 
+    /// What levels open, as `{skill, level, name}`, lowest levels first.
+    #[func]
+    fn unlocks(&self) -> VarArray {
+        self.defs
+            .unlocks()
+            .into_iter()
+            .map(|(skill, level, name)| {
+                vdict! { "skill" => skill.name(), "level" => i64::from(level), "name" => name.as_str() }
+                    .to_variant()
+            })
+            .collect()
+    }
+
     #[func]
     fn last_error(&self) -> GString {
         GString::from(self.last_error.as_str())

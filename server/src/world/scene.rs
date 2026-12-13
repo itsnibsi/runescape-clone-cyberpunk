@@ -373,52 +373,24 @@ impl Scene {
                 Some((content.ids.id(key)?, info))
             })
             .collect();
-        let gathered = content
-            .defs
-            .objects
-            .values()
-            .filter_map(|d| d.gather.as_ref());
-        let gathered = gathered.chain(content.defs.npcs.values().filter_map(|d| d.gather.as_ref()));
-        let mut unlocks: Vec<Unlock> = gathered
-            .filter_map(|g| {
-                let item = content.defs.items.get(&g.item)?.name.to_lowercase();
-                Some(Unlock {
-                    skill: g.skill,
-                    level: g.level,
-                    // What is caught is raw only once it is out of the water.
-                    name: item.trim_start_matches("raw ").to_string(),
-                })
-            })
-            .collect();
         let recipes: BTreeMap<u32, Recipe> = content
             .defs
             .recipes
             .iter()
             .filter_map(|(key, def)| Some((content.ids.id(key)?, recipe(content, def)?)))
             .collect();
-        unlocks.extend(content.defs.recipes.values().filter_map(|r| {
-            let item = content.defs.items.get(&r.output)?.name.to_lowercase();
-            Some(Unlock {
-                skill: r.skill,
-                level: r.level,
-                name: item,
-            })
-        }));
         let abilities: BTreeMap<u32, AbilityDef> = content
             .defs
             .abilities
             .iter()
             .filter_map(|(key, def)| Some((content.ids.id(key)?, def.clone())))
             .collect();
-        unlocks.extend(abilities.values().filter_map(|a| {
-            Some(Unlock {
-                skill: a.skill?,
-                level: a.level,
-                name: a.name.clone(),
-            })
-        }));
-        unlocks.sort_by(|a, b| (a.level, &a.name).cmp(&(b.level, &b.name)));
-        unlocks.dedup();
+        let unlocks = content
+            .defs
+            .unlocks()
+            .into_iter()
+            .map(|(skill, level, name)| Unlock { skill, level, name })
+            .collect();
         Scene {
             unlocks,
             vars,

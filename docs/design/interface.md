@@ -13,6 +13,17 @@ screenshots use none). **Display** chooses the `F1` figures. **Developer** (deve
 overlays (`dev_overlays.gd`: grid, collision, path to the pointer, entity ids, interest radius; also
 `::show <name> | off`), holds, steps and resumes the server's ticks, and removes spawned creatures.
 
+## Reading a fight and good news
+- **Target box** (`ui/combat_hud.gd`), top middle: the creature you hit, or that hits you, with its level, health and
+  effects. It goes after 8 quiet seconds or when the creature does.
+- **Effects on you** (Bleeding, Stunned, Guarding) sit above the ability bar. At a quarter health or less a red rim
+  breathes slowly round the screen.
+- **Banner** (`ui/banner.gd`): a level gained (naming what it opens) or a quest begun, one at a time, high in the
+  middle. The same words stay in Messages.
+- A skill's tooltip names the first thing a higher level opens (`Defs::unlocks`, shared with the server's level-up
+  message).
+- Not yet: hits shown by kind, and dialogue options shown greyed when locked (both need the server to say more).
+
 ## Look
 Quiet, worn steel, after the plain panels of RuneScape 3 with our own art: thin raised frames with a few nicks,
 scratches and tiny corner screws, a dark slightly see-through face, raised tabs, and muted amber only for what is

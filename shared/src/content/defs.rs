@@ -530,6 +530,31 @@ pub struct Defs {
 }
 
 impl Defs {
+    /// What levels open, as `(skill, level, name)` in plain words, lowest levels first.
+    pub fn unlocks(&self) -> Vec<(Skill, u8, String)> {
+        let name = |key: &str| Some(self.items.get(key)?.name.to_lowercase());
+        let gathered = self.objects.values().filter_map(|d| d.gather.as_ref());
+        let gathered = gathered.chain(self.npcs.values().filter_map(|d| d.gather.as_ref()));
+        let mut found: Vec<(Skill, u8, String)> = gathered
+            .filter_map(|g| {
+                // What is caught is raw only once it is out of the water.
+                let name = name(&g.item)?;
+                Some((
+                    g.skill,
+                    g.level,
+                    name.trim_start_matches("raw ").to_string(),
+                ))
+            })
+            .collect();
+        let made = self.recipes.values();
+        found.extend(made.filter_map(|r| Some((r.skill, r.level, name(&r.output)?))));
+        let abilities = self.abilities.values();
+        found.extend(abilities.filter_map(|a| Some((a.skill?, a.level, a.name.clone()))));
+        found.sort_by(|a, b| (a.1, &a.2).cmp(&(b.1, &b.2)));
+        found.dedup();
+        found
+    }
+
     /// The keys of one kind, in order.
     pub fn keys(&self, kind: Kind) -> Box<dyn Iterator<Item = &String> + '_> {
         match kind {

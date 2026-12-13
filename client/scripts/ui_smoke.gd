@@ -62,6 +62,9 @@ func run(_args: PackedStringArray) -> void:
 	var adrift := _landmarks()
 	if not adrift.is_empty():
 		return _fail(adrift)
+	var unread: Variant = await _readouts()
+	if not (unread is String and unread.is_empty()):
+		return _fail(str(unread))
 	print("UI_OK")
 	get_tree().quit(0)
 
@@ -107,6 +110,49 @@ func _landmarks() -> String:
 	var south: Dictionary = horizon.placement(horizon.MOUNTAIN_AT, Vector2(473, 22))
 	if south.bearing > -0.7 or south.scale > horizon.LARGEST:
 		return "the Mountain from the Acres %s" % [south]
+	return ""
+
+## The banner, the target box, the low health warning and what a level opens next.
+func _readouts() -> Variant:
+	var Banner: Script = load("res://scripts/ui/banner.gd")
+	var told: Array = Banner.level_up("Your Fishing level is now 15. You can now catch eel.")
+	if told != ["Fishing level 15", "You can now catch eel."] or not Banner.level_up("You can't reach that.").is_empty():
+		return "a level up reads %s" % [told]
+	var banner: Control = Banner.new()
+	add_child(banner)
+	banner.announce("One", "")
+	banner.announce("Two", "more")
+	if banner.text() != "One|":
+		return "the banner shows %s" % banner.text()
+	banner._process(Banner.SECONDS + 0.1)
+	if banner.text() != "Two|more":
+		return "the next banner is %s" % banner.text()
+	var hud: Control = load("res://scripts/ui/combat_hud.gd").new()
+	add_child(hud)
+	var dog := {"name": "Feral dog", "level": 3, "current": 12, "max": 40, "effects": "Bleeding"}
+	hud.engage(7)
+	hud.show_target(dog, 0.1)
+	if hud.target_text() != "Feral dog (level-3) 12/40 Bleeding":
+		return "the target box says '%s'" % hud.target_text()
+	hud.show_target(dog, hud.FORGET_SECONDS + 0.1)
+	if hud.target_text() != "" or hud.target != -1:
+		return "a quiet target stayed"
+	hud.show_self("Guarding", 25, 100, Vector2(600, 600), 0.1)
+	if not hud.warning():
+		return "no warning at a quarter health"
+	hud.show_self("", 26, 100, Vector2(600, 600), 0.1)
+	if hud.warning() or hud.is_low(0, 100):
+		return "a warning when not badly hurt"
+	var skills: Control = load("res://scripts/ui/skills_panel.gd").new()
+	skills.unlocks = [{"skill": "Fishing", "level": 5, "name": "carp"}, {"skill": "Fishing", "level": 15, "name": "eel"},
+		{"skill": "Cooking", "level": 6, "name": "stew"}]
+	var ahead: String = skills.next_unlock("Fishing", 5)
+	if ahead != "At level 15: eel" or skills.next_unlock("Fishing", 15) != "":
+		return "next unlock reads '%s'" % ahead
+	skills.free()
+	banner.queue_free()
+	hud.queue_free()
+	await get_tree().process_frame
 	return ""
 
 ## A press shows at once: next if it can be used, armed if not, and pressing it again takes it back.
