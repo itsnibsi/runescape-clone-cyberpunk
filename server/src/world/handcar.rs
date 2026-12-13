@@ -53,10 +53,21 @@ impl World {
         true
     }
 
+    /// A rider opens the cargo bed.
+    pub(super) fn open_cargo_riding(&mut self, id: PlayerId) {
+        if self.is_riding(id) {
+            self.open_cargo(id);
+        }
+    }
+
     pub(super) fn get_off(&mut self, id: PlayerId) {
         if let Some(player) = self.players.get_mut(&id) {
             player.riding = false;
             player.path.clear();
+            // Off the handcar the bed is only reached at it.
+            if player.bank_is_cargo {
+                player.bank_open = false;
+            }
         }
     }
 
@@ -114,6 +125,7 @@ impl World {
                 let path = self.ride_path(id, player.pos, x, y);
                 self.pathfinds_last_tick += 1;
                 if let Some(player) = self.players.get_mut(&id) {
+                    player.bank_open = false;
                     player.path = path.into();
                     player.pending = None;
                     player.chasing = None;

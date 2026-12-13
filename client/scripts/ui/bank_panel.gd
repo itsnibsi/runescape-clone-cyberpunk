@@ -11,6 +11,8 @@ const AmountRow := preload("res://scripts/ui/amount_row.gd")
 const CloseButton := preload("res://scripts/ui/close_button.gd")
 ## As `shared::inventory::BANK_SLOTS`.
 const BANK_SLOTS := 240
+## As `shared::inventory::CARGO_SLOTS`.
+const CARGO_SLOTS := 12
 const CELL := 40.0
 const ACROSS := 12
 const ROWS := 8
@@ -32,6 +34,8 @@ var title_label := Label.new()
 var deposit_all := _button("Deposit all")
 ## 0 the inventory, 1 the equipment.
 var tab := 0
+## It is the handcar's cargo bed that is open: a few slots, and nothing worn.
+var cargo := false
 
 var _tabs: Array[Button] = []
 
@@ -105,9 +109,24 @@ func _gui_input(event: InputEvent) -> void:
 
 ## The server says the bank is open, with this in it.
 func open(items: Array) -> void:
+	_set_cargo(false)
 	grid.show_items(items)
 	grid.scroll_vertical = 0
 	visible = true
+
+## The server says the cargo bed is open, with this on it.
+func open_cargo(items: Array) -> void:
+	_set_cargo(true)
+	grid.show_items(items)
+	visible = true
+
+func _set_cargo(on: bool) -> void:
+	cargo = on
+	title_label.text = "Cargo bed" if on else "Bank"
+	grid.set_slots(CARGO_SLOTS if on else BANK_SLOTS)
+	for button: Button in _tabs:
+		button.visible = not on
+	show_tab(0)
 
 func close() -> void:
 	picks.stop_typing()
@@ -143,7 +162,7 @@ func _banked_entries(slot: int) -> Array:
 	var item: int = grid.items[slot].item
 	var def := grid.info(slot)
 	var entries := picks.entries("Withdraw", _target(def), func(n: int) -> void: conn.withdraw(slot, item, n))
-	if not def.actions.is_empty():  # gear: its first option is Wear or Equip
+	if not cargo and not def.actions.is_empty():  # gear: its first option is Wear or Equip
 		var wear := {"kind": "panel", "verb": def.actions[0], "target": _target(def),
 			"run": func() -> void: conn.bank_equip(slot, item)}
 		# First, so a left click does it, on the equipment tab; else just above Examine.

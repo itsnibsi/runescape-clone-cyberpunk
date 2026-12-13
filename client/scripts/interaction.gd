@@ -28,6 +28,7 @@ static func entries(targets: Array, can_walk: bool, riding := false) -> Array:
 	if can_walk:
 		list.append({"kind": "walk"})
 	if riding:
+		list.append({"kind": "cargo"})
 		list.append({"kind": "getoff"})
 	for target: Dictionary in targets:
 		list.append({"kind": "examine", "target": target})
@@ -50,6 +51,7 @@ static func verb(entry: Dictionary) -> String:
 		"option": return entry.target.options[entry.option]
 		"walk": return "Walk here"
 		"getoff": return "Get off"
+		"cargo": return "Cargo"
 		"examine": return "Examine"
 		"use": return "Use"
 		"drop": return "Drop"

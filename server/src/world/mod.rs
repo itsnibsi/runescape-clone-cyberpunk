@@ -102,7 +102,7 @@ use shared::content::AbilityDef;
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::implant::{CHARGE_MAX, ImplantSlot};
-use shared::inventory::{BANK_SLOTS, Container, INVENTORY_SLOTS, SlotItem};
+use shared::inventory::{BANK_SLOTS, CARGO_SLOTS, Container, INVENTORY_SLOTS, SlotItem};
 use shared::protocol::{
     ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage, UseTarget,
 };
@@ -410,6 +410,8 @@ impl World {
                         presses.insert(id, ability);
                     } else if matches!(msg, ClientMessage::GetOff) {
                         self.get_off(id);
+                    } else if matches!(msg, ClientMessage::OpenCargo) {
+                        self.open_cargo_riding(id);
                     } else if let ClientMessage::SetCombatStyle { style } = msg {
                         self.set_combat_style(id, style);
                     } else if let ClientMessage::Unequip { slot } = msg {
@@ -531,6 +533,8 @@ impl World {
                 bank_open: false,
                 bank_told_open: false,
                 bank_dirty: false,
+                bank_is_cargo: false,
+                cargo: Container::from_items(CARGO_SLOTS, &profile.cargo),
                 shop: None,
                 shop_told: None,
                 station: None,
@@ -1086,7 +1090,7 @@ impl World {
             let banked = p.bank.items();
             h.u64(banked.len() as u64);
             h.u64(u64::from(p.bank_open));
-            for s in banked {
+            for s in banked.into_iter().chain(p.cargo.items()) {
                 for v in [u32::from(s.slot), s.item, s.count] {
                     h.u64(u64::from(v));
                 }
@@ -1160,6 +1164,7 @@ fn save_of(player: &Player) -> SaveRequest {
             inventory: player.inventory.items(),
             worn: player.worn.items(),
             bank: player.bank.items(),
+            cargo: player.cargo.items(),
             vars: vars_of(player),
             skills: skills_of(player),
             health: (player.creature.health < World::max_health_of(player))

@@ -228,6 +228,7 @@ impl EntityTable {
             | ClientEvent::Equipment(_)
             | ClientEvent::Shot { .. }
             | ClientEvent::BankOpened(_)
+            | ClientEvent::CargoOpened(_)
             | ClientEvent::Bank(_)
             | ClientEvent::BankClosed
             | ClientEvent::ShopOpened { .. }

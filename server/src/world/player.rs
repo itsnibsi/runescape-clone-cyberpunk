@@ -35,6 +35,7 @@ pub struct PlayerProfile {
     /// By gear slot.
     pub worn: Vec<SlotItem>,
     pub bank: Vec<SlotItem>,
+    pub cargo: Vec<SlotItem>,
     /// By implant slot.
     pub implants: Vec<SlotItem>,
     pub charge: u8,
@@ -59,6 +60,7 @@ impl PlayerProfile {
             inventory: Vec::new(),
             worn: Vec::new(),
             bank: Vec::new(),
+            cargo: Vec::new(),
             implants: Vec::new(),
             charge: shared::implant::CHARGE_MAX,
             vars: Vec::new(),
@@ -121,6 +123,10 @@ pub struct Player {
     pub bank_told_open: bool,
     /// The contents changed and the client has not been told.
     pub bank_dirty: bool,
+    /// What is open is the cargo bed, not the bank.
+    pub bank_is_cargo: bool,
+    /// The handcar's cargo bed.
+    pub cargo: Container,
     /// The shop being traded at.
     pub shop: Option<u32>,
     /// The shop whose shelf the client has been sent.

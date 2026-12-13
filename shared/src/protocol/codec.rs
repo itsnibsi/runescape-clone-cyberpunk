@@ -782,6 +782,24 @@ mod tests {
         assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), on);
     }
 
+    /// Protocol 30 appends the cargo bed.
+    #[test]
+    fn golden_bytes_cargo() {
+        let open = ClientMessage::OpenCargo;
+        let bytes = encode(&open).unwrap();
+        assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), open);
+        let opened = ServerMessage::CargoOpened {
+            items: vec![SlotItem {
+                slot: 0,
+                item: 7,
+                count: 3,
+            }],
+        };
+        let bytes = encode(&opened).unwrap();
+        assert_eq!(bytes[1..], [1, 0, 7, 3]);
+        assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), opened);
+    }
+
     /// Protocol 27 appends implants.
     #[test]
     fn golden_bytes_implants() {

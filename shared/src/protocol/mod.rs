@@ -17,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 29;
+pub const PROTOCOL_VERSION: u16 = 30;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -182,6 +182,9 @@ pub enum ClientMessage {
     },
     /// Intent: step off the handcar where you stand.
     GetOff,
+    /// Intent: open the cargo bed. Only while riding; at the handcar itself it is the object's *Cargo* option. Then the
+    /// bank messages work on it, except those that touch what is worn.
+    OpenCargo,
 }
 
 /// Something lasting that an ability put on a creature.
@@ -426,6 +429,11 @@ pub enum ServerMessage {
     Riding {
         entity: u32,
         on: bool,
+    },
+    /// The recipient has opened their cargo bed: what is on it (filled slots, no gaps). While it is open its
+    /// contents are sent as `Bank`, and the server closes it with `BankClosed`.
+    CargoOpened {
+        items: Vec<SlotItem>,
     },
 }
 

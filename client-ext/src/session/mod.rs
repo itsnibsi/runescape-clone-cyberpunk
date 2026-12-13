@@ -69,6 +69,8 @@ pub enum ClientEvent {
     Bank(Vec<SlotItem>),
     /// The server closed the bank.
     BankClosed,
+    /// We opened the cargo bed: what is on it.
+    CargoOpened(Vec<SlotItem>),
     /// We reached a shop: what is on its shelf.
     ShopOpened {
         shop: u32,
@@ -452,6 +454,11 @@ impl Session {
         self.send(&ClientMessage::GetOff);
     }
 
+    /// Open the cargo bed while riding.
+    pub fn open_cargo(&mut self) {
+        self.send(&ClientMessage::OpenCargo);
+    }
+
     /// Use up the charge cell in this inventory slot.
     pub fn use_cell(&mut self, slot: u8) {
         self.send(&ClientMessage::UseCell { slot });
@@ -652,6 +659,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         ServerMessage::BankOpened { items } => vec![ClientEvent::BankOpened(items)],
         ServerMessage::Bank { items } => vec![ClientEvent::Bank(items)],
         ServerMessage::BankClosed => vec![ClientEvent::BankClosed],
+        ServerMessage::CargoOpened { items } => vec![ClientEvent::CargoOpened(items)],
         ServerMessage::ShopOpened { shop, items } => {
             vec![ClientEvent::ShopOpened { shop, items }]
         }

@@ -372,6 +372,7 @@ mod tests {
             inventory: Vec::new(),
             worn: Vec::new(),
             bank: Vec::new(),
+            cargo: Vec::new(),
             implants: Vec::new(),
             charge: shared::implant::CHARGE_MAX,
             vars: Vec::new(),

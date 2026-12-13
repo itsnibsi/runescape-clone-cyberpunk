@@ -329,6 +329,14 @@ impl GameConnection {
         }
     }
 
+    /// Open the cargo bed, while riding.
+    #[func]
+    fn open_cargo(&mut self) {
+        if let Some(session) = self.ready() {
+            session.open_cargo();
+        }
+    }
+
     /// Use up the charge cell in this inventory slot.
     #[func]
     fn use_cell(&mut self, slot: i64) {
@@ -647,7 +655,7 @@ impl GameConnection {
     /// `moved` (`id`, `x`, `y` = the tile it ends on this tick, `steps`, `run`), `message` (`text`, `speaker` or -1),
     /// `chat` (`speaker`, `name`, `text`), `inventory` and `equipment` (`items`: `slot`, `item`, `count`),
     /// `appearance` (`id`, `items`: the item ids that show on that player),
-    /// `bank_opened` and `bank` (`items`, as `inventory`) and `bank_closed`,
+    /// `cargo_opened` (`items`), `bank_opened` and `bank` (`items`, as `inventory`) and `bank_closed`,
     /// `shop_opened` (`shop`, `items`), `shop` (`items`) and `shop_closed`, `make_opened` (`station`) and `make_closed`,
     /// `dialogue_say` (`speaker`, `seq`, `text`), `dialogue_options` (`speaker`, `seq`, `options`) and `dialogue_closed`,
     /// `ground` (`added`: `id`, `x`, `y`, `item`, `count`; `removed`: ids),
@@ -732,6 +740,9 @@ impl GameConnection {
                 }
                 ClientEvent::BankOpened(items) => {
                     out.push(&vdict! { "type" => "bank_opened", "items" => &slot_list(items) });
+                }
+                ClientEvent::CargoOpened(items) => {
+                    out.push(&vdict! { "type" => "cargo_opened", "items" => &slot_list(items) });
                 }
                 ClientEvent::Bank(items) => {
                     out.push(&vdict! { "type" => "bank", "items" => &slot_list(items) });

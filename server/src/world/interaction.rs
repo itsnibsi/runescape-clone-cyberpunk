@@ -25,6 +25,7 @@ enum Outcome {
     /// Take what fits out of their recovery cache.
     Recover,
     OpenBank,
+    OpenCargo,
     OpenShop(u32),
     /// Start gathering from it.
     Gather(Target),
@@ -392,6 +393,10 @@ impl World {
                     self.open_bank(id);
                     continue;
                 }
+                Outcome::OpenCargo => {
+                    self.open_cargo(id);
+                    continue;
+                }
                 Outcome::OpenShop(shop) => {
                     self.open_shop(id, shop);
                     continue;
@@ -558,6 +563,9 @@ impl World {
             }
             if option == "Bank" {
                 return Some(Outcome::OpenBank);
+            }
+            if option == "Cargo" {
+                return Some(Outcome::OpenCargo);
             }
             if option == "Trade"
                 && let Some(shop) = found.shop

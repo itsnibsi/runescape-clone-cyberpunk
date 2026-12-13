@@ -524,7 +524,7 @@ category = "vehicles"
 name = "Handcar"
 examine = "A maintenance handcar: two seats, a pump handle and a lamp with a mind of its own."
 blocks_walk = false
-options = ["Board"]
+options = ["Board", "Cargo"]
 
 [object.line_wreck]
 model = "world/line_wreck.tscn"

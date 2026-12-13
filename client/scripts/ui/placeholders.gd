@@ -25,6 +25,11 @@ func _init(count: int, slot: float) -> void:
 	_grid.draw.connect(_paint)
 	add_child(_grid)
 
+## Show this many slots instead.
+func set_slots(count: int) -> void:
+	_count = count
+	_flow()
+
 func columns() -> int:
 	return clampi(int((_grid.size.x + (GAP * 2.0 if flush else 0.0)) / cell), 1, _count)
 

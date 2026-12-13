@@ -475,6 +475,10 @@ func perform(entry: Dictionary) -> bool:
 			if _can_send():
 				conn.get_off()
 				return true
+		"cargo":
+			if _can_send():
+				conn.open_cargo()
+				return true
 		"use":
 			_start_using(entry.target.slot)
 		"wear":
@@ -561,6 +565,12 @@ func _open_bank(items: Array) -> void:
 	stop_using()
 	menu.close()
 	bank.open(items)
+	_shade_windows()
+
+func _open_cargo(items: Array) -> void:
+	stop_using()
+	menu.close()
+	bank.open_cargo(items)
 	_shade_windows()
 
 func _open_shop(id: int, items: Array) -> void:
@@ -738,6 +748,8 @@ func _handle_event(event: Dictionary) -> void:
 				views[event.speaker].say(event.text)
 		"bank_opened":
 			_open_bank(event.items)
+		"cargo_opened":
+			_open_cargo(event.items)
 		"bank":
 			bank.grid.show_items(event.items)
 		"bank_closed":

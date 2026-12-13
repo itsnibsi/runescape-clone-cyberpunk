@@ -1,6 +1,7 @@
 # Handcar cargo
 
-Status: **proposed**. Risky (items, saves, protocol), so tests first and one review of the diff. The handcar is half again
+Status: **approved and built 2026-12-13, to be judged in play** (12 slots; the Cargo option on the handcar and in a rider's menu).
+Old status: proposed. Risky (items, saves, protocol), so tests first and one review of the diff. The handcar is half again
 as fast as running (done). This gives it a second reason to exist: hauling.
 
 ## The problem

@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 pub const INVENTORY_SLOTS: usize = 28;
 /// Everything stacks in a bank, so this many kinds of thing. Slot numbers are sent as a `u8`.
 pub const BANK_SLOTS: usize = 240;
+/// The handcar's cargo bed.
+pub const CARGO_SLOTS: usize = 12;
 /// The most one stack holds.
 pub const MAX_STACK: u32 = i32::MAX as u32;
 

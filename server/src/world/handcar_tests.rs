@@ -32,7 +32,10 @@ fn line() -> Line {
     let content = Content::load(&root()).unwrap();
     let mut map = CollisionMap::new();
     map.load_square(0, 0, 0);
-    let mut scene = Scene::default();
+    let mut scene = Scene {
+        currency: content.ids.id("item.scrip").unwrap(),
+        ..Scene::default()
+    };
     for x in 5..=60 {
         scene.rails.insert((x, RAIL_Y, 0));
     }
@@ -276,4 +279,221 @@ fn the_ride_is_part_of_the_digest() {
     l.w.send(rider, ClientMessage::GetOff);
     l.w.step(1);
     assert_ne!(on, l.w.digest());
+}
+
+// The cargo bed.
+
+const CARGO_ITEM: u32 = 100;
+
+fn cargo_of(l: &Line, c: ConnId) -> Vec<(u32, u32)> {
+    let id = id_of(l, c);
+    l.w.world
+        .cargo(id)
+        .iter()
+        .map(|s| (s.item, s.count))
+        .collect()
+}
+
+fn carried_of(l: &Line, c: ConnId) -> Vec<(u32, u32)> {
+    let id = id_of(l, c);
+    l.w.world
+        .inventory(id)
+        .iter()
+        .map(|s| (s.item, s.count))
+        .collect()
+}
+
+impl Line {
+    /// A rider carrying these `(slot, item, count)`.
+    fn rider_carrying(&mut self, items: &[(u8, u32, u32)]) -> ConnId {
+        let vars = [self.var("var.handcar", 2)];
+        let c = self.w.join_carrying_with_vars(t(20, 20), items, &vars);
+        self.w.step(1);
+        self.board(c);
+        c
+    }
+
+    fn opened(out: &[Outbound], c: ConnId) -> bool {
+        out.iter()
+            .any(|o| o.conn == c && matches!(o.msg, ServerMessage::CargoOpened { .. }))
+    }
+}
+
+#[test]
+fn a_rider_opens_the_bed_and_things_go_both_ways_with_an_audit() {
+    let mut l = line();
+    let rider = l.rider_carrying(&[(0, CARGO_ITEM, 5), (1, CARGO_ITEM + 1, 2)]);
+    assert!(l.riding(rider));
+    l.w.send(rider, ClientMessage::OpenCargo);
+    let out = l.w.step(2);
+    assert!(Line::opened(&out, rider));
+    l.w.world.drain_saves();
+
+    l.w.send(rider, ClientMessage::Deposit { slot: 0, amount: 3 });
+    l.w.step(1);
+    assert_eq!(cargo_of(&l, rider), vec![(CARGO_ITEM, 3)]);
+    assert_eq!(
+        carried_of(&l, rider),
+        vec![(CARGO_ITEM, 2), (CARGO_ITEM + 1, 2)]
+    );
+    let saves = l.w.world.drain_saves();
+    assert_eq!(saves.len(), 1, "a move saves at once");
+    assert_eq!(saves[0].snapshot.cargo.len(), 1);
+    let lines: Vec<_> = saves[0]
+        .audit
+        .iter()
+        .map(|a| (a.item, a.count, a.reason))
+        .collect();
+    assert_eq!(lines, vec![(CARGO_ITEM, -3, "cargo_deposit")]);
+
+    l.w.send(
+        rider,
+        ClientMessage::Withdraw {
+            slot: 0,
+            item: CARGO_ITEM,
+            amount: u32::MAX,
+        },
+    );
+    l.w.step(1);
+    assert!(cargo_of(&l, rider).is_empty());
+    let total: u32 = carried_of(&l, rider)
+        .iter()
+        .filter(|s| s.0 == CARGO_ITEM)
+        .map(|s| s.1)
+        .sum();
+    assert_eq!(total, 5, "nothing lost or made");
+    let saves = l.w.world.drain_saves();
+    assert_eq!(
+        saves[0]
+            .audit
+            .iter()
+            .map(|a| (a.count, a.reason))
+            .collect::<Vec<_>>(),
+        vec![(3, "cargo_withdraw")]
+    );
+}
+
+#[test]
+fn the_bed_is_opened_only_riding_or_at_the_handcar() {
+    let mut l = line();
+    let vars = [l.var("var.handcar", 2)];
+    let walker =
+        l.w.join_carrying_with_vars(t(20, 20), &[(0, CARGO_ITEM, 5)], &vars);
+    l.w.step(1);
+    l.w.send(walker, ClientMessage::OpenCargo);
+    let out = l.w.step(2);
+    assert!(!Line::opened(&out, walker), "not riding");
+    l.w.send(walker, ClientMessage::Deposit { slot: 0, amount: 5 });
+    l.w.step(1);
+    assert!(
+        cargo_of(&l, walker).is_empty(),
+        "and nothing goes in unopened"
+    );
+
+    let object = l.content.ids.id("object.handcar").unwrap();
+    l.w.send(
+        walker,
+        ClientMessage::InteractObject {
+            object,
+            x: 12,
+            y: RAIL_Y,
+            option: 1,
+            run: true,
+        },
+    );
+    let out = l.w.beats(12);
+    assert!(Line::opened(&out, walker), "the handcar's own Cargo option");
+    assert!(!l.riding(walker), "which does not board it");
+}
+
+#[test]
+fn getting_off_or_setting_off_closes_the_bed() {
+    let mut l = line();
+    let rider = l.rider_carrying(&[(0, CARGO_ITEM, 5)]);
+    l.w.send(rider, ClientMessage::OpenCargo);
+    l.w.step(2);
+    l.w.send(rider, ClientMessage::GetOff);
+    let out = l.w.step(2);
+    assert!(
+        out.iter()
+            .any(|o| o.conn == rider && matches!(o.msg, ServerMessage::BankClosed))
+    );
+    l.w.send(rider, ClientMessage::Deposit { slot: 0, amount: 5 });
+    l.w.step(1);
+    assert!(cargo_of(&l, rider).is_empty());
+}
+
+#[test]
+fn the_bed_holds_twelve_kinds_and_says_when_full() {
+    let mut l = line();
+    let items: Vec<(u8, u32, u32)> = (0..13u8)
+        .map(|i| (i, CARGO_ITEM + u32::from(i), 1))
+        .collect();
+    let rider = l.rider_carrying(&items);
+    l.w.send(rider, ClientMessage::OpenCargo);
+    l.w.step(2);
+    let mut said = Vec::new();
+    for slot in 0..13u8 {
+        l.w.send(rider, ClientMessage::Deposit { slot, amount: 1 });
+        said.extend(told(&l.w.step(1), rider));
+    }
+    assert_eq!(cargo_of(&l, rider).len(), 12);
+    assert_eq!(carried_of(&l, rider), vec![(CARGO_ITEM + 12, 1)]);
+    assert!(said.iter().any(|m| m.contains("cargo bed is full")));
+}
+
+#[test]
+fn scrip_and_worn_gear_stay_off_the_bed() {
+    let mut l = line();
+    let scrip = l.content.ids.id("item.scrip").unwrap();
+    let rider = l.rider_carrying(&[(0, scrip, 40), (1, CARGO_ITEM, 1)]);
+    l.w.send(rider, ClientMessage::OpenCargo);
+    l.w.step(2);
+    l.w.send(
+        rider,
+        ClientMessage::Deposit {
+            slot: 0,
+            amount: 40,
+        },
+    );
+    let said = told(&l.w.step(1), rider);
+    assert!(said.iter().any(|m| m.contains("Scrip")));
+    l.w.send(rider, ClientMessage::DepositAll { worn: false });
+    l.w.step(1);
+    assert_eq!(
+        cargo_of(&l, rider),
+        vec![(CARGO_ITEM, 1)],
+        "all but the Scrip"
+    );
+    assert_eq!(carried_of(&l, rider), vec![(scrip, 40)]);
+    l.w.send(rider, ClientMessage::DepositAll { worn: true });
+    l.w.send(rider, ClientMessage::DepositWorn { slot: 0 });
+    l.w.send(
+        rider,
+        ClientMessage::BankEquip {
+            slot: 0,
+            item: CARGO_ITEM,
+        },
+    );
+    l.w.step(1);
+    assert_eq!(
+        cargo_of(&l, rider),
+        vec![(CARGO_ITEM, 1)],
+        "nothing worn is touched"
+    );
+}
+
+#[test]
+fn the_bed_is_saved_and_part_of_the_digest() {
+    let mut l = line();
+    let rider = l.rider_carrying(&[(0, CARGO_ITEM, 5)]);
+    let before = l.w.digest();
+    l.w.send(rider, ClientMessage::OpenCargo);
+    l.w.step(2);
+    l.w.send(rider, ClientMessage::Deposit { slot: 0, amount: 5 });
+    l.w.step(1);
+    assert_ne!(before, l.w.digest());
+    let save = l.w.world.saves_for_all().remove(0);
+    assert_eq!(save.snapshot.cargo.len(), 1);
+    assert_eq!(save.snapshot.cargo[0].count, 5);
 }

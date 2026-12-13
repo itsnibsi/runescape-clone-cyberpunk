@@ -33,6 +33,12 @@ Client adds `GetOff` (steps off the handcar where it stands). Server adds `Ridin
 the list), to the rider and everyone who sees them when it changes, and about riders who come into view. Boarding is
 not a message: it is a script's `board()` on the handcar object. Orders other than walking are refused while riding.
 
+
+### Protocol 30 (cargo bed)
+Client adds `OpenCargo` (only while riding; at the handcar it is the object's *Cargo* option). Server adds
+`CargoOpened { items }`; while the bed is open its contents come as `Bank` and the server closes it with `BankClosed`.
+The bank messages then act on the 12-slot bed, except `DepositWorn`, `DepositAll { worn: true }` and `BankEquip`, which
+are ignored, and Scrip, which is refused. Audit reasons are `cargo_deposit` and `cargo_withdraw`.
 ### Protocol 28 (Ranged)
 Server adds `Shot { attacker, target }` (the last message in the list), before the `Hit` of every shot, to those who see
 either. `Skills { xp }` has one more entry, Ranged, at the end.
