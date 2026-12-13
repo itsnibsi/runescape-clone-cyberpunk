@@ -27,9 +27,9 @@ static func entries(targets: Array, can_walk: bool, riding := false) -> Array:
 			list.append({"kind": "option", "target": target, "option": i})
 	if can_walk:
 		list.append({"kind": "walk"})
-	if riding:
-		list.append({"kind": "cargo"})
-		list.append({"kind": "getoff"})
+	if riding and targets.is_empty():  # only on bare ground: a rider's menu on a thing is that thing's
+		list.append({"kind": "cargo", "target": {"name": "Cargo bed", "kind": "object", "level": 0}})
+		list.append({"kind": "getoff", "target": {"name": "Handcar", "kind": "object", "level": 0}})
 	for target: Dictionary in targets:
 		list.append({"kind": "examine", "target": target})
 	list.append({"kind": "cancel"})
@@ -51,7 +51,7 @@ static func verb(entry: Dictionary) -> String:
 		"option": return entry.target.options[entry.option]
 		"walk": return "Walk here"
 		"getoff": return "Get off"
-		"cargo": return "Cargo"
+		"cargo": return "Open"
 		"examine": return "Examine"
 		"use": return "Use"
 		"drop": return "Drop"
