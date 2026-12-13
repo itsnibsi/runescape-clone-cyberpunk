@@ -95,8 +95,8 @@ use scene::{ObjectKey, Scene, SceneNpc, SceneObject};
 use shared::collision::{CollisionFlags, CollisionMap};
 use shared::commands::PLACES;
 use shared::constants::{
-    MAX_LAYOUT_BYTES, RUN_DRAIN_PER_BEAT, RUN_ENERGY_MAX, RUN_REGEN_PER_BEAT, TICKS_PER_BEAT,
-    step_ticks,
+    MAX_LAYOUT_BYTES, RIDE_STEP_TICKS, RUN_DRAIN_PER_BEAT, RUN_ENERGY_MAX, RUN_REGEN_PER_BEAT,
+    TICKS_PER_BEAT, step_ticks,
 };
 use shared::content::AbilityDef;
 use shared::coords::TileCoord;
@@ -599,7 +599,11 @@ impl World {
             {
                 // A handcar always runs, and nothing pays for it.
                 let running = player.riding || (player.run && player.run_energy > 0);
-                player.busy = step_ticks(running);
+                player.busy = if player.riding {
+                    RIDE_STEP_TICKS
+                } else {
+                    step_ticks(running)
+                };
                 player.ran = running && !player.riding;
                 player.pos = step;
                 if player.ran {

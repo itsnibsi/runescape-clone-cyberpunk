@@ -13,7 +13,7 @@ by piece, is how the world opens up. Map: `world-map.md`.
 
 ## Before trains: the handcar
 The watcher's "light up the line" is a self-running maintenance handcar. Catching it (a Rust Belt quest at about level
-10) gives the player a **handcar**: pumped along any rail track at running speed, without run energy. It works only on
+10) gives the player a **handcar**: pumped along any rail track at a speed half again that of running, without run energy. It works only on
 track that is not blocked, and each blockage (a fallen bridge, a derailed wagon, a fence) is a quest or a skill task.
 So rail travel opens by play, early, and the world's rail map doubles as its progression map.
 

@@ -9,7 +9,7 @@
 //! server position.
 
 use super::ClientEvent;
-use shared::constants::{TICK_MS, TICKS_PER_BEAT, step_ticks};
+use shared::constants::{RIDE_STEP_TICKS, TICK_MS, TICKS_PER_BEAT, step_ticks};
 use shared::coords::TileCoord;
 use std::collections::{BTreeMap, VecDeque};
 use std::time::{Duration, Instant};
@@ -26,12 +26,15 @@ pub enum Motion {
     Standing,
     Walking,
     Running,
+    /// On a handcar: carried along, not walking.
+    Riding,
 }
 
 struct Seg {
     to: (f32, f32),
     dur: Duration,
     run: bool,
+    ride: bool,
 }
 
 struct Entity {
@@ -43,6 +46,8 @@ struct Entity {
     segs: VecDeque<Seg>,
     /// Newest tick applied to this entity; older or repeated ticks are ignored.
     last_tick: u64,
+    /// On a handcar: its steps take [`RIDE_STEP_TICKS`] and it is carried, not animated.
+    riding: bool,
 }
 
 fn xy(t: TileCoord) -> (f32, f32) {
@@ -57,6 +62,7 @@ impl Entity {
             start: now,
             segs: VecDeque::new(),
             last_tick: tick,
+            riding: false,
         }
     }
 
@@ -88,12 +94,18 @@ impl Entity {
         if self.segs.is_empty() {
             self.start = now;
         }
-        let dur = Duration::from_millis(step_ticks(run) * TICK_MS);
+        let ticks = if self.riding {
+            RIDE_STEP_TICKS
+        } else {
+            step_ticks(run)
+        };
+        let dur = Duration::from_millis(ticks * TICK_MS);
         for &s in steps {
             self.segs.push_back(Seg {
                 to: xy(s),
                 dur,
                 run,
+                ride: self.riding,
             });
         }
         self.tile = *steps.last().expect("non-empty");
@@ -110,7 +122,9 @@ impl Entity {
 
     fn motion_at(&self, now: Instant) -> Motion {
         let of = |seg: &Seg| {
-            if seg.run {
+            if seg.ride {
+                Motion::Riding
+            } else if seg.run {
                 Motion::Running
             } else {
                 Motion::Walking
@@ -203,6 +217,11 @@ impl EntityTable {
                     }
                 }
             }
+            ClientEvent::Riding { entity, on } => {
+                if let Some(e) = self.entities.get_mut(entity) {
+                    e.riding = *on;
+                }
+            }
             ClientEvent::Message { .. }
             | ClientEvent::Chat { .. }
             | ClientEvent::Inventory(_)
@@ -235,7 +254,6 @@ impl EntityTable {
             | ClientEvent::AbilityRefused { .. }
             | ClientEvent::Effect { .. }
             | ClientEvent::Working { .. }
-            | ClientEvent::Riding { .. }
             | ClientEvent::Facing { .. }
             | ClientEvent::Cache(_)
             | ClientEvent::Layout(_)
@@ -342,6 +360,27 @@ mod tests {
         assert_eq!(running.motion_at(1, t0 + MS(150)), Motion::Running);
         assert_eq!(running.motion_at(1, t0 + MS(600)), Motion::Standing);
         assert_eq!(running.motion_at(99, t0), Motion::Standing);
+        // A rider's steps take two ticks and are carried, not walked.
+        let mut rider = EntityTable::new();
+        rider.apply(
+            &ClientEvent::Welcome {
+                player_id: 1,
+                tick: 1,
+                position: TileCoord::new(32, 32, 0),
+            },
+            t0,
+        );
+        rider.apply(
+            &ClientEvent::Riding {
+                entity: 1,
+                on: true,
+            },
+            t0,
+        );
+        moved(&mut rider, 2, 1, &[TileCoord::new(33, 32, 0)], true, t0);
+        assert_eq!(rider.motion_at(1, t0 + MS(100)), Motion::Riding);
+        assert_eq!(rider.position_at(1, t0 + MS(100)), Some((32.5, 32.0)));
+        assert_eq!(rider.position_at(1, t0 + MS(200)), Some((33.0, 32.0)));
     }
 
     #[test]

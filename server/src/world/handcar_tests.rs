@@ -175,7 +175,7 @@ fn a_finished_quest_boards_at_once_and_everyone_who_sees_is_told() {
 }
 
 #[test]
-fn a_rider_walks_only_the_rail_and_at_running_speed_without_tiring() {
+fn a_rider_walks_only_the_rail_and_half_again_as_fast_as_running_without_tiring() {
     let mut l = line();
     let rider = l.rider(&[("var.handcar", 2)]);
     let id = l.w.world.player_for(rider).unwrap();
@@ -185,13 +185,13 @@ fn a_rider_walks_only_the_rail_and_at_running_speed_without_tiring() {
     l.w.walk(rider, 30, 20, false);
     let mut seen = Vec::new();
     let mut energy = Vec::new();
-    for _ in 0..(18 * 3 + 2) {
+    for _ in 0..(18 * 2 + 2) {
         l.w.step(1);
         seen.push(l.w.pos(rider));
         energy.push(l.w.world.run_energy(id_of(&l, rider)));
     }
     assert!(seen.iter().all(|p| p.y == RAIL_Y), "never left the rail");
-    assert_eq!(l.w.pos(rider), t(30, RAIL_Y), "18 tiles in 18 half beats");
+    assert_eq!(l.w.pos(rider), t(30, RAIL_Y), "18 tiles at two ticks each");
     assert!(
         energy.windows(2).all(|w| w[1] >= w[0]),
         "and it cost nothing"
