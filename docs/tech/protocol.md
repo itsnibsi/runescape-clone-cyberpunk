@@ -28,6 +28,14 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 32 (hit kinds, locked options)
+Server adds `HitKinded { attacker, target, damage, kind }` and `DialogueChoices { speaker, seq, options: [DialogueOption
+{ text, locked }] }`, and sends them instead of `Hit` and `DialogueOptions`, which stay in the enum unused (indexes are
+fixed). `HitKind` is `Hit`, `Miss` (damage 0), `Guarded` (a guard took something off a blow), `Sure` (an ability's sure
+hit) and `OverTime` (bleeding: damage with no swing); append-only. `locked` is the reason an option cannot be chosen:
+the server ignores a `DialogueChoose` for it, so the client greying it out is only a courtesy. Option numbers do not
+change when others are locked.
+
 ### Protocol 31 (Line trams)
 Client adds `Ride { stop }` (the content id of the departures board to ride to; the rider must stand within 4 tiles of
 a board). Server adds `Departures { stops: [Stop { object, name, distance }] }` (the answer to the board's *Departures*
@@ -75,7 +83,7 @@ may now move the player to another level; nothing on another level is ever sent.
 
 ### Protocol 21 (combat)
 Client adds `Eat { slot }` (30). Server adds `Health { entity, current, max }` (32), sent to the creature itself (if a
-player) and to everyone who sees it when its health changes, and `Hit { attacker, target, damage }` (33) for every swing
+player) and to everyone who sees it when its health changes, and `Hit { attacker, target, damage }` (33; protocol 32 sends `HitKinded` instead) for every swing
 that is rolled (damage 0 is a miss), sent to those who see either side. Fighting is begun with the existing
 `InteractNpc` and an NPC's `Attack` option; a client never states damage or health.
 

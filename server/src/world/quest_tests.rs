@@ -76,7 +76,7 @@ impl Estate {
                     lines.push(text.clone());
                     Some(ClientMessage::DialogueContinue { seq: *seq })
                 }
-                ServerMessage::DialogueOptions { seq, .. } => Some(ClientMessage::DialogueChoose {
+                ServerMessage::DialogueChoices { seq, .. } => Some(ClientMessage::DialogueChoose {
                     seq: *seq,
                     option: *picks.next().expect("an unexpected choice"),
                 }),

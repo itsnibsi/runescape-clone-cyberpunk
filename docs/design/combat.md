@@ -33,7 +33,7 @@ Any two creatures can fight; creatures are all melee. Looks are placeholders.
 - **Death of a player:** wake at the clinic (the medic's tile) at full health, fight over. Worn gear stays on;
   everything carried goes into a recovery cache (below).
 - **Client:** a health bar over anyone hurt (one shader, `health_bar.gdshader`, so the fill cannot drift from its frame),
-  hit numbers that rise from the target (0 is a miss), and Health in the Skills window. A model that animates itself
+  hit numbers that rise from the target, drawn by kind (`HitKind`): a plain number, `-` for a miss, `[n]` guarded, `n!` sure, `~n` over time, each in its own colour, and Health in the Skills window. A model that animates itself
   (`set_motion`) and carries `metadata/height` can stand in for a rigged person.
 - **Dev:** `::setlevel constitution <n>` also fills health.
 

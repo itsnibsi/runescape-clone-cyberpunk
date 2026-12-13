@@ -19,7 +19,7 @@ end)
 | Call | Does |
 |---|---|
 | `say(text)` | The NPC says a line; waits for the player to read on |
-| `options(a, b, ...)` | Offers 1 to 5 choices; waits, then returns the number picked, from 1 |
+| `options(a, b, ...)` | Offers 1 to 5 choices; waits, then returns the number picked, from 1. A choice may be `{ text = "...", locked = "Needs Smithing 20" }`: it is shown dim with the reason and cannot be picked; the numbering does not change |
 | `message(text)` | A line in the Messages window, from the game |
 | `has(item, count)` | Whether the inventory holds that many (`count` defaults to 1) |
 | `exchange({ take = { [item] = n }, give = { [item] = n } })` | All of it or nothing; returns which. Saved and audited at once |

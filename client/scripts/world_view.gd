@@ -789,7 +789,7 @@ func _handle_event(event: Dictionary) -> void:
 			_answered = true
 			if npcs.has(event.speaker):
 				var them: Dictionary = npcs[event.speaker]
-				dialogue.show_choices(them.name, them.model, event.seq, event.options)
+				dialogue.show_choices(them.name, them.model, event.seq, event.options, event.locked)
 		"dialogue_closed":
 			dialogue.close()
 		"vars":
@@ -881,7 +881,7 @@ func _handle_event(event: Dictionary) -> void:
 		"hit":
 			_engage(event.attacker, event.target)
 			if views.has(event.target):
-				views[event.target].show_hit(event.damage)
+				views[event.target].show_hit(event.damage, event.kind)
 			if views.has(event.attacker) and views.has(event.target):
 				# A shot is already shown; only a blow lunges.
 				if not _shooters.erase(event.attacker):
@@ -1339,6 +1339,7 @@ func _build_ui() -> void:
 	dialogue.chose.connect(func(seq: int, option: int) -> void:
 		if _can_send():
 			conn.dialogue_choose(seq, option))
+	dialogue.refused.connect(func(reason: String) -> void: messages.add_line(reason, "", UiTheme.CHAT_GAME))
 	dialogue.dismissed.connect(func() -> void:
 		if _can_send():
 			conn.dialogue_close())

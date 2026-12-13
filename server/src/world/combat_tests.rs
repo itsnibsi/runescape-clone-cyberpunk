@@ -5,7 +5,7 @@ use super::*;
 use crate::harness::TestWorld;
 use shared::content::GearDef;
 use shared::equipment::GearSlot;
-use shared::protocol::{ClientMessage, ServerMessage};
+use shared::protocol::{ClientMessage, HitKind, ServerMessage};
 use shared::skills::Skill;
 
 pub(super) const DOG: u32 = 1;
@@ -136,14 +136,27 @@ pub(super) fn attack(w: &mut TestWorld, c: ConnId) {
 
 /// `(attacker, target, damage)` of every swing in `out`.
 pub(super) fn swings(out: &[Outbound], conn: ConnId) -> Vec<(u32, u32, u32)> {
+    let all = kinds(out, conn).into_iter();
+    all.map(|(attacker, target, damage, _)| (attacker, target, damage))
+        .collect()
+}
+
+/// `(attacker, target, damage, kind)` of every swing in `out`. The server never sends the plain `Hit` any more.
+pub(super) fn kinds(out: &[Outbound], conn: ConnId) -> Vec<(u32, u32, u32, HitKind)> {
+    assert!(
+        !out.iter()
+            .any(|o| matches!(o.msg, ServerMessage::Hit { .. })),
+        "a plain Hit was sent"
+    );
     out.iter()
         .filter(|o| o.conn == conn)
         .filter_map(|o| match o.msg {
-            ServerMessage::Hit {
+            ServerMessage::HitKinded {
                 attacker,
                 target,
                 damage,
-            } => Some((attacker, target, damage)),
+                kind,
+            } => Some((attacker, target, damage, kind)),
             _ => None,
         })
         .collect()
@@ -691,4 +704,52 @@ fn the_client_is_told_the_style_it_chose() {
     let told = w.step(2);
     assert!(told.iter().any(|o| o.conn == c
         && matches!(&o.msg, ServerMessage::Vars { values } if values.contains(&(STYLE, 2)))));
+}
+
+fn long_fight(w: &mut TestWorld, c: ConnId) -> Vec<(u32, u32, u32, HitKind)> {
+    attack(w, c);
+    kinds(&w.beats(60), c)
+}
+
+#[test]
+fn a_swing_that_misses_is_a_miss_and_one_that_lands_is_a_hit() {
+    let mut w = world_with(
+        Fight {
+            health: 100_000,
+            ..dog()
+        },
+        1,
+    );
+    let (c, id) = joined(&mut w);
+    let mine: Vec<_> = long_fight(&mut w, c)
+        .into_iter()
+        .filter(|s| s.0 == id.0)
+        .collect();
+    let misses = mine.iter().filter(|s| s.3 == HitKind::Miss).count();
+    let hits = mine.iter().filter(|s| s.3 == HitKind::Hit).count();
+    assert!(misses > 0 && hits > 0, "{mine:?}");
+    assert!(mine.iter().all(|s| (s.3 == HitKind::Miss) <= (s.2 == 0)));
+    assert!(
+        mine.iter()
+            .all(|s| s.3 == HitKind::Miss || s.3 == HitKind::Hit)
+    );
+}
+
+#[test]
+fn a_sure_hit_is_told_as_one_and_only_once() {
+    let mut w = world_with(
+        Fight {
+            health: 100_000,
+            ..dog()
+        },
+        1,
+    );
+    let (c, id) = joined(&mut w);
+    w.world.players.get_mut(&id).unwrap().creature.sure_until = u64::MAX;
+    let mine: Vec<_> = long_fight(&mut w, c)
+        .into_iter()
+        .filter(|s| s.0 == id.0)
+        .collect();
+    assert_eq!(mine[0].3, HitKind::Sure, "{mine:?}");
+    assert!(mine[1..].iter().all(|s| s.3 != HitKind::Sure), "{mine:?}");
 }

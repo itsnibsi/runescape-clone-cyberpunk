@@ -552,9 +552,22 @@ func _fighting() -> Variant:
 	if not is_equal_approx(view.health_bar(), 0.75):
 		return "the bar reads %s, not 0.75" % view.health_bar()
 	view.show_hit(12)
-	view.show_hit(0)
-	if view.hit_count() != 2:
-		return "%d hit numbers, not 2" % view.hit_count()
+	view.show_hit(0, "miss")
+	view.show_hit(5, "guarded")
+	view.show_hit(9, "sure")
+	view.show_hit(3, "over_time")
+	if view.hit_count() != 5:
+		return "%d hit numbers, not 5" % view.hit_count()
+	var looks := []
+	for kind in ["hit", "miss", "guarded", "sure", "over_time"]:
+		looks.append(view.hit_look(7, kind))
+	var texts := looks.map(func(l: Array) -> String: return l[0])
+	if texts != ["7", "-", "[7]", "7!", "~7"]:
+		return "hit kinds read as %s" % [texts]
+	var colours := looks.map(func(l: Array) -> Color: return l[1])
+	for i in colours.size():
+		if colours.count(colours[i]) != 1:
+			return "two kinds of hit share a colour: %s" % [colours]
 	await get_tree().create_timer(view.HIT_SECONDS + 0.3).timeout
 	if view.hit_count() != 0:
 		return "%d hit numbers stayed" % view.hit_count()
@@ -702,6 +715,23 @@ func _dialogue() -> Variant:
 	panel.choice_button(0).pressed.emit()
 	if asked != [["pick", 8, 1], ["pick", 8, 2], ["pick", 8, 0]]:
 		return "choosing asked %s" % [asked]
+	asked.clear()
+	# A locked choice shows its reason, cannot be taken by click or key, and says why instead.
+	var refusals := []
+	panel.refused.connect(func(why: String) -> void: refusals.append(why))
+	panel.show_choices("Mara", "characters/worker.tscn", 10, PackedStringArray(["Open", "Shut", "Wait"]),
+			PackedStringArray(["", "Needs a key.", ""]))
+	await get_tree().process_frame
+	if panel.choices() != PackedStringArray(["1. Open", "2. Shut  (Needs a key.)", "3. Wait"]):
+		return "a locked choice shows as %s" % [panel.choices()]
+	if panel.choice_button(1).get_theme_color(&"font_color") == panel.choice_button(0).get_theme_color(&"font_color"):
+		return "a locked choice is not dimmed"
+	panel.choice_button(1).pressed.emit()
+	panel.key(KEY_2)
+	if not asked.is_empty() or refusals != ["Needs a key.", "Needs a key."]:
+		return "a locked choice asked %s and refused %s" % [asked, refusals]
+	if not panel.key(KEY_3) or asked != [["pick", 10, 2]]:
+		return "the choice after a locked one asked %s" % [asked]
 	asked.clear()
 	panel.close_button.pressed.emit()
 	if panel.visible or asked != [["close"]]:

@@ -1,6 +1,6 @@
 //! Turning what a script yielded into a [`Request`], refusing anything malformed.
 
-use super::{Keys, MAX_OPTIONS, MAX_TEXT, Request, Var};
+use super::{Choice, Keys, MAX_OPTIONS, MAX_TEXT, Request, Var};
 use mlua::{MultiValue, Table, Value};
 use shared::inventory::MAX_STACK;
 use shared::skills::Skill;
@@ -21,6 +21,35 @@ fn shown(value: Option<Value>) -> Result<String, String> {
         return Err(format!("more than {MAX_TEXT} characters of text"));
     }
     Ok(text)
+}
+
+/// An option: plain text, or `{ text = ..., locked = reason }`.
+fn choice(value: Value) -> Result<Choice, String> {
+    let Value::Table(table) = value else {
+        return Ok(Choice {
+            text: shown(Some(value))?,
+            locked: None,
+        });
+    };
+    for pair in table.pairs::<Value, Value>() {
+        let key = text(Some(pair.map_err(|e| e.to_string())?.0))?;
+        if key != "text" && key != "locked" {
+            return Err(format!("an option has no {key:?}"));
+        }
+    }
+    let get = |name| table.get::<Value>(name).map_err(|e| e.to_string());
+    let locked = match get("locked")? {
+        Value::Nil => None,
+        why => match shown(Some(why))? {
+            // An empty reason would read as an open option on the client.
+            why if why.is_empty() => return Err("a locked option needs a reason".into()),
+            why => Some(why),
+        },
+    };
+    Ok(Choice {
+        text: shown(Some(get("text")?))?,
+        locked,
+    })
 }
 
 fn kind(value: Option<&Value>) -> &'static str {
@@ -85,7 +114,7 @@ impl Keys {
             "say" => Request::Say(shown(values.next())?),
             "message" => Request::Message(shown(values.next())?),
             "options" => {
-                let options: Result<Vec<String>, String> = values.map(|v| shown(Some(v))).collect();
+                let options: Result<Vec<Choice>, String> = values.map(choice).collect();
                 let options = options?;
                 if !(1..=MAX_OPTIONS).contains(&options.len()) {
                     return Err(format!("options takes 1 to {MAX_OPTIONS} choices"));

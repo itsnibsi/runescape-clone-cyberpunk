@@ -13,6 +13,8 @@ const NUMBERS := [[KEY_1, KEY_KP_1], [KEY_2, KEY_KP_2], [KEY_3, KEY_KP_3], [KEY_
 
 signal continued(seq: int)
 signal chose(seq: int, option: int)
+## A locked choice was tried: nothing is sent, and this says why.
+signal refused(reason: String)
 ## The player closed it, so the server is to be told.
 signal dismissed
 
@@ -90,15 +92,26 @@ func show_line(who: String, model: String, seq: int, text: String) -> void:
 	_line.visible = true
 	_hint.visible = true
 
-func show_choices(who: String, model: String, seq: int, options: PackedStringArray) -> void:
+## `locked` is parallel to `options`: empty for a choice that can be taken, else why it cannot. A locked choice is
+## shown dim with its reason beside it; the server ignores it too.
+func show_choices(who: String, model: String, seq: int, options: PackedStringArray, locked := PackedStringArray()) -> void:
 	_show(who, model, seq)
 	for i in options.size():
+		var why := locked[i] if i < locked.size() else ""
 		var button := Button.new()
 		button.text = "%d. %s" % [i + 1, options[i]]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.focus_mode = Control.FOCUS_NONE
-		button.pressed.connect(func() -> void: chose.emit(_seq, i))
+		if why.is_empty():
+			button.pressed.connect(func() -> void: chose.emit(_seq, i))
+		else:
+			button.text += "  (%s)" % why
+			for state in [&"font_color", &"font_hover_color", &"font_pressed_color"]:
+				button.add_theme_color_override(state, UiTheme.DIM.darkened(0.35))
+			button.tooltip_text = why
+			button.set_meta(&"locked", why)
+			button.pressed.connect(func() -> void: refused.emit(why))
 		_choices.add_child(button)
 
 func _show(who: String, model: String, seq: int) -> void:
@@ -137,7 +150,7 @@ func key(code: Key) -> bool:
 		return true
 	for i in _choices.get_child_count():
 		if code in NUMBERS[i]:
-			chose.emit(_seq, i)
+			_choices.get_child(i).pressed.emit()
 			return true
 	return false
 

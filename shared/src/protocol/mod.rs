@@ -17,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 31;
+pub const PROTOCOL_VERSION: u16 = 32;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -443,6 +443,41 @@ pub enum ServerMessage {
         to: String,
         steps: u16,
     },
+    /// Like `Hit`, and what the server sends instead of it: says what sort of blow it was.
+    HitKinded {
+        attacker: u32,
+        target: u32,
+        damage: u32,
+        kind: HitKind,
+    },
+    /// Like `DialogueOptions`, and what the server sends instead of it: an option may be locked.
+    DialogueChoices {
+        speaker: u32,
+        seq: u16,
+        options: Vec<DialogueOption>,
+    },
+}
+
+/// What sort of blow a hit was, for how it is drawn. Append-only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum HitKind {
+    /// An ordinary blow that landed.
+    Hit,
+    /// The swing missed (`damage` is 0).
+    Miss,
+    /// A guard took part of it off.
+    Guarded,
+    /// An ability's sure hit.
+    Sure,
+    /// Poison, bleeding and the like: damage that arrives without a swing.
+    OverTime,
+}
+
+/// One choice in a conversation. A locked one is shown but cannot be chosen; `locked` says why.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DialogueOption {
+    pub text: String,
+    pub locked: Option<String>,
 }
 
 /// A place the Line goes to.

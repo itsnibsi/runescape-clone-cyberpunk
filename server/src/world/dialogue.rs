@@ -10,18 +10,24 @@ use crate::script::{Answer, Request, Script, ScriptHost, ScriptObject, ScriptPla
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
 use shared::inventory::Container;
-use shared::protocol::{ClientMessage, ServerMessage};
+use shared::protocol::{ClientMessage, DialogueOption, ServerMessage};
 
 /// Requests a script may make before it must wait for the player. Each resume has a fresh budget, so without this a
 /// script could keep the tick for ever by asking.
 pub(super) const MAX_REQUESTS: usize = 100;
 
+// The locked options of one choice are the bits of a `u8`.
+const _: () = assert!(crate::script::MAX_OPTIONS <= 8);
+
 /// What the player has been shown and must answer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Waiting {
     Line,
-    /// This many choices.
-    Choice(usize),
+    /// This many choices, of which those whose bit is set in `locked` (bit 0 is the first) cannot be chosen.
+    Choice {
+        count: usize,
+        locked: u8,
+    },
 }
 
 #[derive(Debug)]
@@ -39,7 +45,7 @@ impl Talk {
     pub(super) fn digest(&self) -> [u64; 3] {
         let waiting = match self.waiting {
             Waiting::Line => 0,
-            Waiting::Choice(n) => n as u64,
+            Waiting::Choice { count, locked } => count as u64 | u64::from(locked) << 8,
         };
         [u64::from(self.npc), u64::from(self.seq), waiting]
     }
@@ -186,8 +192,8 @@ impl World {
             (&ClientMessage::DialogueContinue { seq }, Waiting::Line) if seq == talk.seq => {
                 Answer::Go
             }
-            (&ClientMessage::DialogueChoose { seq, option }, Waiting::Choice(n))
-                if seq == talk.seq && usize::from(option) < n =>
+            (&ClientMessage::DialogueChoose { seq, option }, Waiting::Choice { count, locked })
+                if seq == talk.seq && usize::from(option) < count && locked >> option & 1 == 0 =>
             {
                 Answer::Choice(option)
             }
@@ -252,12 +258,24 @@ impl World {
                     });
                 }
                 Request::Options(options) => {
-                    let waiting = Waiting::Choice(options.len());
+                    let locked = (0..options.len())
+                        .filter(|&i| options[i].locked.is_some())
+                        .fold(0u8, |mask, i| mask | 1 << i);
+                    let waiting = Waiting::Choice {
+                        count: options.len(),
+                        locked,
+                    };
                     return self.show(id, talk, waiting, out, |speaker, seq| {
-                        ServerMessage::DialogueOptions {
+                        ServerMessage::DialogueChoices {
                             speaker,
                             seq,
-                            options,
+                            options: options
+                                .into_iter()
+                                .map(|c| DialogueOption {
+                                    text: c.text,
+                                    locked: c.locked,
+                                })
+                                .collect(),
                         }
                     });
                 }

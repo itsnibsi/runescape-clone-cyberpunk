@@ -758,6 +758,62 @@ mod tests {
             while let Ok(Some(_)) = fb.next_frame() {}
         }
     }
+    /// Protocol 32 appends `HitKinded` and `DialogueChoices` after `RideStarted`, and the kinds in their own order.
+    #[test]
+    fn golden_bytes_hit_kinds_and_choices() {
+        let last = encode(&ServerMessage::RideStarted {
+            entity: 0,
+            at: TileCoord::new(0, 0, 0),
+            ahead: TileCoord::new(0, 0, 0),
+            to: String::new(),
+            steps: 0,
+        })
+        .unwrap()[0];
+        let hit = ServerMessage::HitKinded {
+            attacker: 2,
+            target: 7,
+            damage: 12,
+            kind: HitKind::Guarded,
+        };
+        assert_eq!(encode(&hit).unwrap(), vec![last + 1, 2, 7, 12, 2]);
+        let choices = ServerMessage::DialogueChoices {
+            speaker: 1,
+            seq: 2,
+            options: vec![
+                DialogueOption {
+                    text: "b".into(),
+                    locked: None,
+                },
+                DialogueOption {
+                    text: "c".into(),
+                    locked: Some("d".into()),
+                },
+            ],
+        };
+        assert_eq!(
+            encode(&choices).unwrap(),
+            vec![last + 2, 1, 2, 2, 1, b'b', 0, 1, b'c', 1, 1, b'd']
+        );
+        for (i, kind) in [
+            HitKind::Hit,
+            HitKind::Miss,
+            HitKind::Guarded,
+            HitKind::Sure,
+            HitKind::OverTime,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            assert_eq!(encode(&kind).unwrap(), vec![i as u8]);
+        }
+        for msg in [hit, choices] {
+            assert_eq!(
+                decode::<ServerMessage>(&encode(&msg).unwrap()).unwrap(),
+                msg
+            );
+        }
+    }
+
     /// Protocol 24 appends `ClientMessage::SetCombatStyle`.
     #[test]
     fn golden_bytes_combat_style() {

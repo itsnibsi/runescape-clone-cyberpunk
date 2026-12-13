@@ -11,9 +11,9 @@ pub mod meter;
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{
-    ClientMessage, DisconnectReason, Effect, EntityMove, EntityState, FrameBuffer, GroundItem,
-    Hello, HelloReply, LoginRejection, LoginReply, PROTOCOL_VERSION, RecoveryCache, ServerMessage,
-    Stop, UseTarget, decode, encode_frame,
+    ClientMessage, DialogueOption, DisconnectReason, Effect, EntityMove, EntityState, FrameBuffer,
+    GroundItem, Hello, HelloReply, HitKind, LoginRejection, LoginReply, PROTOCOL_VERSION,
+    RecoveryCache, ServerMessage, Stop, UseTarget, decode, encode_frame,
 };
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpStream};
@@ -92,7 +92,7 @@ pub enum ClientEvent {
     DialogueOptions {
         speaker: u32,
         seq: u16,
-        options: Vec<String>,
+        options: Vec<DialogueOption>,
     },
     /// The server ended the conversation.
     DialogueClosed,
@@ -117,11 +117,12 @@ pub enum ClientEvent {
         current: u32,
         max: u32,
     },
-    /// A swing landed (or missed, with 0 damage).
+    /// A swing landed (or missed, with 0 damage), and what sort of blow it was.
     Hit {
         attacker: u32,
         target: u32,
         damage: u32,
+        kind: HitKind,
     },
     Shot {
         attacker: u32,
@@ -670,7 +671,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         ServerMessage::DialogueSay { speaker, seq, text } => {
             vec![ClientEvent::DialogueSay { speaker, seq, text }]
         }
-        ServerMessage::DialogueOptions {
+        ServerMessage::DialogueChoices {
             speaker,
             seq,
             options,
@@ -678,6 +679,19 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             speaker,
             seq,
             options,
+        }],
+        // The server no longer sends these; read as the newer ones.
+        ServerMessage::DialogueOptions {
+            speaker,
+            seq,
+            options,
+        } => vec![ClientEvent::DialogueOptions {
+            speaker,
+            seq,
+            options: options
+                .into_iter()
+                .map(|text| DialogueOption { text, locked: None })
+                .collect(),
         }],
         ServerMessage::DialogueClosed => vec![ClientEvent::DialogueClosed],
         ServerMessage::GroundItems { added, removed } => {
@@ -700,6 +714,17 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         ServerMessage::Shot { attacker, target } => {
             vec![ClientEvent::Shot { attacker, target }]
         }
+        ServerMessage::HitKinded {
+            attacker,
+            target,
+            damage,
+            kind,
+        } => vec![ClientEvent::Hit {
+            attacker,
+            target,
+            damage,
+            kind,
+        }],
         ServerMessage::Hit {
             attacker,
             target,
@@ -708,6 +733,11 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             attacker,
             target,
             damage,
+            kind: if damage == 0 {
+                HitKind::Miss
+            } else {
+                HitKind::Hit
+            },
         }],
         ServerMessage::Adrenaline { percent } => vec![ClientEvent::Adrenaline(percent)],
         ServerMessage::Cooldowns { global, abilities } => {

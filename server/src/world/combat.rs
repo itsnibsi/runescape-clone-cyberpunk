@@ -23,7 +23,7 @@ use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::inventory::ItemStack;
 use shared::pathfinding::{find_path, find_path_to};
-use shared::protocol::{Effect, EntityMove, ServerMessage};
+use shared::protocol::{Effect, EntityMove, HitKind, ServerMessage};
 use shared::reach::{Footprint, in_reach, line_of_fire};
 use shared::skills::Skill;
 
@@ -61,6 +61,7 @@ pub(super) enum Event {
         attacker: u32,
         target: u32,
         damage: u32,
+        kind: HitKind,
     },
     Shot {
         attacker: u32,
@@ -585,23 +586,35 @@ impl World {
         {
             c.target = Some(attacker);
         }
-        self.hurt(attacker, target, rolled);
+        let kind = match (landed, sure) {
+            (false, _) => HitKind::Miss,
+            (true, true) => HitKind::Sure,
+            (true, false) => HitKind::Hit,
+        };
+        self.hurt(attacker, target, rolled, kind);
         landed
     }
 
     /// `raw` damage from `attacker` reaches `target`: what is taken off, the XP for it, and the end of whoever has
     /// nothing left.
-    pub(super) fn hurt(&mut self, attacker: u32, target: u32, raw: u32) {
+    /// `kind` is how it was dealt; a guard that took something off makes an ordinary or sure blow `Guarded`.
+    pub(super) fn hurt(&mut self, attacker: u32, target: u32, raw: u32, kind: HitKind) {
         let tick = self.tick;
         let Some(c) = self.creature_mut(target) else {
             return;
         };
         c.last_fight = tick;
-        let raw = if tick < c.guarded_until {
+        let guarded = tick < c.guarded_until;
+        let after = if guarded {
             (raw * (100 - c.guard_percent)).div_ceil(100)
         } else {
             raw
         };
+        let kind = match kind {
+            HitKind::Hit | HitKind::Sure if after < raw => HitKind::Guarded,
+            other => other,
+        };
+        let raw = after;
         let left = c.health;
         let damage = raw.min(left);
         c.health -= damage;
@@ -609,6 +622,7 @@ impl World {
             attacker,
             target,
             damage,
+            kind,
         });
         if damage == 0 {
             return;
@@ -907,10 +921,12 @@ impl World {
                         attacker,
                         target,
                         damage,
-                    } if sees(attacker) || sees(target) => ServerMessage::Hit {
+                        kind,
+                    } if sees(attacker) || sees(target) => ServerMessage::HitKinded {
                         attacker,
                         target,
                         damage,
+                        kind,
                     },
                     Event::Shot { attacker, target } if sees(attacker) || sees(target) => {
                         ServerMessage::Shot { attacker, target }

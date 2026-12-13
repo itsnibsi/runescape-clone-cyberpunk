@@ -4,6 +4,7 @@ export type ItemKey = "item.bin_lid" | "item.burnt_fish" | "item.canvas_pack" | 
 export type NpcKey = "npc.acres_chair" | "npc.acres_grocer" | "npc.acres_guard" | "npc.acres_platform_warden" | "npc.acres_resident" | "npc.bank_clerk_odile" | "npc.canal_fisher" | "npc.clinic_medic" | "npc.cokeworks_hand" | "npc.deep_water" | "npc.dockhand_mara" | "npc.eel_run" | "npc.feral_dog" | "npc.fishing_spot" | "npc.hauler" | "npc.line_passenger" | "npc.scavenger" | "npc.shopkeeper_bel" | "npc.signal_watcher" | "npc.slag_rat" | "npc.stationmaster_ostrik" | "npc.yard_guard" | "npc.yard_shunter"
 export type ObjectKey = "object.ad_screen" | "object.cable_spool" | "object.coke_slag" | "object.cookfire" | "object.derailed_wagon" | "object.filing_cabinet" | "object.ladder_down" | "object.ladder_up" | "object.manhole" | "object.slag_heap" | "object.stairs_down" | "object.stairs_up" | "object.station_acres" | "object.station_cokeworks" | "object.station_junction" | "object.teller_window" | "object.terminal" | "object.vending_machine" | "object.workbench"
 export type Player = { name: string, x: number, y: number, level: number }
+export type Option = { text: string, locked: string? }
 export type Placed = { x: number, y: number, level: number, rot: number, width: number, length: number }
 
 declare function on_npc(npc: NpcKey, option: string, run: (player: Player) -> ()): ()
@@ -18,7 +19,7 @@ declare function fitted(item: ItemKey): boolean
 declare function recharge(): boolean
 declare function charge(): number
 declare function say(text: string): ()
-declare function options(first: string, ...: string): number
+declare function options(first: string | Option, ...: string | Option): number
 declare function message(text: string): ()
 declare function has(item: ItemKey, count: number?): boolean
 declare function exchange(trade: { take: { [ItemKey]: number }?, give: { [ItemKey]: number }? }): boolean

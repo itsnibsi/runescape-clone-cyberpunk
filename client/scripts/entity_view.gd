@@ -36,6 +36,10 @@ const HIT_SECONDS := 1.0
 const HIT_RISE := 0.7
 const HIT_COLOR := Color(1.0, 0.45, 0.35)
 const MISS_COLOR := Color(0.7, 0.8, 0.9)
+## How each kind of blow is drawn. Colour is never the only cue: each has its own shape of text, too.
+const GUARDED_COLOR := Color(0.55, 0.75, 1.0)
+const SURE_COLOR := Color(1.0, 0.8, 0.3)
+const OVER_TIME_COLOR := Color(0.6, 0.85, 0.35)
 
 var entity_id := 0
 
@@ -204,12 +208,26 @@ func _jolt(offset: Vector3, out_seconds: float, back_seconds: float) -> void:
 	_strike.tween_property(_character, "position", offset, out_seconds).set_ease(Tween.EASE_OUT)
 	_strike.tween_property(_character, "position", Vector3.ZERO, back_seconds).set_ease(Tween.EASE_IN_OUT)
 
-## A number rises from the head: damage, or 0 for a miss.
-func show_hit(damage: int) -> void:
+## What a hit of this kind reads as: its text and colour. A miss is a dash, so it is not mistaken for a 0 that landed.
+static func hit_look(damage: int, kind: String) -> Array:
+	match kind:
+		"miss":
+			return ["-", MISS_COLOR]
+		"guarded":
+			return ["[%d]" % damage, GUARDED_COLOR]
+		"sure":
+			return ["%d!" % damage, SURE_COLOR]
+		"over_time":
+			return ["~%d" % damage, OVER_TIME_COLOR]
+	return [str(damage), HIT_COLOR]
+
+## A number rises from the head: what a blow did, drawn by its kind.
+func show_hit(damage: int, kind := "hit") -> void:
+	var look := hit_look(damage, kind)
 	var label := OverheadLabel.new()
-	label.text = str(damage)
+	label.text = look[0]
 	label.font_size = FONT_SIZE + 4
-	label.modulate = HIT_COLOR if damage > 0 else MISS_COLOR
+	label.modulate = look[1]
 	label.position.y = (0.7 if _character.still else _character.height()) + 0.5
 	add_child(label)
 	_hits.append([label, 0.0])
