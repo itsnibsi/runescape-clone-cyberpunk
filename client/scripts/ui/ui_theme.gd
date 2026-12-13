@@ -4,6 +4,13 @@
 # The tokens of the style tile in `docs/concept/ui-look-and-feel.pdf`.
 const STEEL := Color("4a443c")
 const HIGHLIGHT := Color("6a6258")
+## The window frame's gradient (top to bottom), the bar across a window's top, and the near-black well of a text field.
+const BEZEL_TOP := Color("2e2a25")
+const BEZEL_BOTTOM := Color("1d1a17")
+const TITLE_BAR := Color("24211d")
+const SCREEN := Color("100e0c")
+## The small caps of a window's title.
+const LABEL := Color("c8b89a")
 const FACE := Color("1d1a17", 0.94)
 const TEXT := Color("ede5d6")
 const DIM := Color("b3a998")
@@ -26,7 +33,7 @@ const NAME_NPC := Color("ffe060")
 const NAME_OBJECT := Color("6ad8e0")
 const NAME_ITEM := Color("ffa04a")
 ## Width of a window's frame.
-const BEZEL := 6
+const BEZEL := 5
 ## From a window's edge to its content area (`ui_window.gd`).
 const FRAME := BEZEL + 2.0
 
@@ -73,6 +80,28 @@ static func box(name: String, texture_margin: float, content_margin: float) -> S
 	style.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
 	return style
 
+## A screen set into the hardware: near black with a thin edge, for chat, search and amounts.
+static func inset(margin_x: float, margin_y: float) -> StyleBoxFlat:
+	var well := StyleBoxFlat.new()
+	well.bg_color = SCREEN
+	well.border_color = STEEL.darkened(0.25)
+	well.set_border_width_all(1)
+	well.content_margin_left = margin_x
+	well.content_margin_right = margin_x
+	well.content_margin_top = margin_y
+	well.content_margin_bottom = margin_y
+	return well
+
+## A dashed outline, for the slot something is dragged from and the one it would land on.
+static func draw_dashed(canvas: CanvasItem, rect: Rect2, color: Color, dash := 4.0) -> void:
+	for side: Array in [[rect.position, Vector2.RIGHT, rect.size.x], [rect.position + Vector2(0.0, rect.size.y), Vector2.RIGHT, rect.size.x],
+			[rect.position, Vector2.DOWN, rect.size.y], [rect.position + Vector2(rect.size.x, 0.0), Vector2.DOWN, rect.size.y]]:
+		var along := 0.0
+		while along < side[2]:
+			var from: Vector2 = side[0] + side[1] * along
+			canvas.draw_line(from, from + side[1] * minf(dash, side[2] - along), color, 1.0)
+			along += dash * 2.0
+
 ## A small sunk square with a steel edge, ticked in amber.
 static func _check_box(ticked: bool) -> ImageTexture:
 	var image := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
@@ -117,7 +146,7 @@ static func _build() -> Theme:
 	made.set_color("font_hover_color", "Button", AMBER)
 	made.set_color("font_pressed_color", "Button", AMBER)
 
-	made.set_stylebox("normal", "LineEdit", box("button_pressed", 6.0, 8.0))
+	made.set_stylebox("normal", "LineEdit", inset(8.0, 4.0))
 	var focus := StyleBoxFlat.new()
 	focus.draw_center = false
 	focus.border_color = AMBER
@@ -166,6 +195,10 @@ static func _build() -> Theme:
 	card.set_content_margin_all(GAP)
 	made.set_stylebox("panel", "Card", card)
 
+	# The area that holds lines of text or a list, sunk like a screen.
+	made.set_type_variation("Inset", "PanelContainer")
+	made.set_stylebox("panel", "Inset", inset(0.0, 0.0))
+
 	# A short-lived notice: a small, mostly see-through plate with no frame, so it does not hide the view.
 	made.set_type_variation("Notice", "PanelContainer")
 	var notice := StyleBoxFlat.new()
@@ -183,10 +216,7 @@ static func _build() -> Theme:
 	made.set_font_size("normal_font_size", "ChatLine", CHAT_FONT_SIZE)
 
 	made.set_type_variation("ChatInput", "LineEdit")
-	var well := box("button_pressed", 6.0, 6.0)
-	well.content_margin_top = 4.0
-	well.content_margin_bottom = 4.0
-	made.set_stylebox("normal", "ChatInput", well)
+	made.set_stylebox("normal", "ChatInput", inset(6.0, 4.0))
 	made.set_stylebox("focus", "ChatInput", focus)
 	made.set_color("font_color", "ChatInput", TEXT)
 	made.set_color("font_placeholder_color", "ChatInput", DIM)

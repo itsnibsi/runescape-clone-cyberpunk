@@ -17,18 +17,19 @@ var max_chars := 300:
 
 func _init(messages: Control) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override(&"separation", 0)
+	add_theme_constant_override(&"separation", UiTheme.TIGHT)
+	# The lines sit in a screen set into the window; the text keeps its own padding inside it.
+	var well := PanelContainer.new()
+	well.theme_type_variation = &"Inset"
+	well.mouse_filter = Control.MOUSE_FILTER_PASS
+	well.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	messages.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_child(messages)
+	well.add_child(messages)
+	add_child(well)
 
-	var margin := MarginContainer.new()
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side: StringName in [&"margin_left", &"margin_right", &"margin_bottom"]:
-		margin.add_theme_constant_override(side, int(UiTheme.PAD - UiTheme.FRAME))
-	add_child(margin)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_child(row)
+	add_child(row)
 
 	input.theme_type_variation = &"ChatInput"
 	input.placeholder_text = PROMPT

@@ -300,7 +300,13 @@ func _limits(frame: Dictionary) -> Array:
 	for id: String in frame.tabs:
 		smallest = smallest.max(_specs[id].min)
 		largest = largest.min(_specs[id].max)
+	if _titled(frame):
+		smallest.y += UiWindow.BAR_EXTRA
 	return [smallest, largest.max(smallest)]
+
+## Whether a frame shows its window's title: one window alone that is not a fixed piece of the screen like the minimap.
+func _titled(frame: Dictionary) -> bool:
+	return frame.tabs.size() == 1 and not Layout.SOLO.has(frame.tabs[0])
 
 func _window(id: String) -> Control:
 	var frames: Array = _layout.frames
@@ -328,7 +334,7 @@ func _sync() -> void:
 				content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			content.visible = id == frame.active
 		window.show_frame(rects[i], frame.tabs, frame.tabs.map(func(id: String) -> String: return _specs[id].title),
-			frame.active, _editing, _room_above(i, rects))
+			frame.active, _editing, _room_above(i, rects), _titled(frame))
 	# Contents have moved out of any frame left over.
 	while _frames.get_child_count() > _layout.frames.size():
 		var spare := _frames.get_child(_frames.get_child_count() - 1)

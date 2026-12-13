@@ -14,7 +14,7 @@ const WindowIcons := preload("res://scripts/ui/window_icons.gd")
 
 ## From the window's edge to its content.
 const PADDING := UiTheme.FRAME
-const TAB_HEIGHT := 22.0
+const TAB_HEIGHT := 20.0
 const HANDLE := Vector2(44.0, 20.0)
 ## How far in from a side, and from a corner, a drag resizes.
 const EDGE := 6.0
@@ -24,6 +24,8 @@ const EDGES := [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)
 	Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]
 const TAB_ICON := 15.0
 const TAB_TEXT := 12
+## What a window with a title bar gives up to it, over plain padding.
+const BAR_EXTRA := UiTheme.BEZEL - 2.0 + TAB_HEIGHT + 4.0 - PADDING
 
 ## Where the windows' contents go; the manager parents them here.
 var body := Control.new()
@@ -36,6 +38,8 @@ var _handle := Control.new()
 var _sizers := {}  # edges -> Control
 var _editing := false
 var _labelled := true  # whether the tabs have room for words
+var _bar := false  # a row across the top: tabs, or the title of a window alone in its frame
+var _alone := false  # the row is one title, not tabs
 var _panel: StyleBox
 
 func _init() -> void:
@@ -81,29 +85,33 @@ func _left_press(part: Control, event: InputEvent) -> bool:
 	return event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 
 ## `tabs` are the ids sharing this frame, `titles` their names.
-func show_frame(rect: Rect2, tabs: Array, titles: Array, front: String, editing: bool, room_above: bool) -> void:
+## A window alone in its frame shows its title in the bar when `titled`.
+func show_frame(rect: Rect2, tabs: Array, titles: Array, front: String, editing: bool, room_above: bool, titled := false) -> void:
 	position = rect.position
 	size = rect.size
 	active = front
 	_editing = editing
 	if tabs != _tabs:
 		_build_tabs(tabs, titles)
-	var top := UiTheme.BEZEL - 2.0 + TAB_HEIGHT if tabs.size() > 1 else 0.0
-	_tab_row.visible = tabs.size() > 1
+	_alone = tabs.size() == 1
+	_bar = tabs.size() > 1 or titled
+	var top := UiTheme.BEZEL - 2.0 + TAB_HEIGHT if _bar else 0.0
+	_tab_row.visible = _bar
 	# The tab row sits in the top of the frame; without one the content starts at the padding.
 	_tab_row.position = Vector2(UiTheme.BEZEL, UiTheme.BEZEL - 2.0)
 	_tab_row.size = Vector2(size.x - UiTheme.BEZEL * 2.0, TAB_HEIGHT)
 	var width := floorf(_tab_row.size.x / maxi(tabs.size(), 1))
 	var font := get_theme_default_font()
-	_labelled = titles.all(func(title: String) -> bool:
+	_labelled = _alone or titles.all(func(title: String) -> bool:
 		return TAB_ICON + 4.0 + font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, TAB_TEXT).x <= width - 6.0)
 	for i in _tab_row.get_child_count():
 		var tab := _tab_row.get_child(i) as Control
 		tab.tooltip_text = "" if _labelled else str(titles[i])
+		tab.mouse_filter = Control.MOUSE_FILTER_PASS if _alone else Control.MOUSE_FILTER_STOP
 		tab.position = Vector2(i * width, 0.0)
 		tab.size = Vector2(width, TAB_HEIGHT)
 		tab.queue_redraw()
-	var head := top + 4.0 if tabs.size() > 1 else PADDING
+	var head := top + 4.0 if _bar else PADDING
 	body.position = Vector2(PADDING, head)
 	body.size = (size - Vector2(PADDING * 2.0, head + PADDING)).max(Vector2.ZERO)
 	# The handle sits above the window, or just inside its top when there is no clear room.
@@ -143,8 +151,14 @@ func _build_tabs(tabs: Array, titles: Array) -> void:
 		tab.draw.connect(func() -> void:
 			_draw_tab(tab, id, title, id == active))
 		tab.gui_input.connect(func(event: InputEvent) -> void:
-			if _left_press(tab, event):
+			if _left_press(tab, event) and not _alone:
 				tab_pressed.emit(id, event.global_position))
+		tab.mouse_entered.connect(func() -> void:
+			tab.set_meta(&"hot", true)
+			tab.queue_redraw())
+		tab.mouse_exited.connect(func() -> void:
+			tab.set_meta(&"hot", false)
+			tab.queue_redraw())
 		_tab_row.add_child(tab)
 
 # ---- rects, on screen; the handle and edges also answer while locked, where they would be ----
@@ -182,26 +196,39 @@ func _draw() -> void:
 	if _panel == null:
 		_panel = UiTheme.theme().get_stylebox("panel", "PanelContainer")
 	draw_style_box(_panel, Rect2(Vector2.ZERO, size))
+	if _bar:
+		var strip := Rect2(_tab_row.position, _tab_row.size)
+		draw_rect(strip, UiTheme.TITLE_BAR)
+		draw_rect(Rect2(strip.position + Vector2(0.0, strip.size.y), Vector2(strip.size.x, 1.0)), UiTheme.OUTLINE)
+		if _alone:
+			# A screw at each end of the title, as on the style tile.
+			for x: float in [strip.position.x + 7.0, strip.end.x - 7.0]:
+				draw_circle(Vector2(x, strip.get_center().y), 1.8, UiTheme.STEEL.lightened(0.15))
 	if _editing:
 		draw_rect(Rect2(Vector2.ZERO, size).grow(-0.5), UiTheme.AMBER, false, 1.0)
 		for x: float in [0.0, size.x - 5.0]:
 			for y: float in [0.0, size.y - 5.0]:
 				draw_rect(Rect2(x, y, 5.0, 5.0), UiTheme.AMBER)
 
-## A raised steel tab; the one in front stands taller and brighter.
+## A tab on the title bar: the one in front is bright with an amber line under it. A window alone shows its title in
+## small mono capitals.
 func _draw_tab(tab: Control, id: String, title: String, front: bool) -> void:
-	var rect := Rect2(Vector2(1.0, 0.0 if front else 2.0), Vector2(tab.size.x - 2.0, tab.size.y - (0.0 if front else 2.0)))
-	tab.draw_rect(rect, UiTheme.STEEL if front else UiTheme.STEEL.darkened(0.45))
-	tab.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 1.0)), Color(1.0, 1.0, 1.0, 0.22 if front else 0.08))
-	tab.draw_rect(Rect2(rect.position, Vector2(1.0, rect.size.y)), Color(1.0, 1.0, 1.0, 0.12 if front else 0.05))
-	tab.draw_rect(Rect2(Vector2(rect.end.x - 1.0, rect.position.y), Vector2(1.0, rect.size.y)), Color(0.0, 0.0, 0.0, 0.5))
-	var color := UiTheme.TEXT if front else UiTheme.DIM
+	if _alone:
+		tab.draw_string(UiTheme.FONT_SCREEN, Vector2(16.0, 14.0), title.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, TAB_TEXT, UiTheme.LABEL)
+		return
+	var hot: bool = tab.get_meta(&"hot", false)
+	if front:
+		tab.draw_rect(Rect2(1.0, 0.0, tab.size.x - 2.0, tab.size.y), Color(1.0, 1.0, 1.0, 0.07))
+		tab.draw_rect(Rect2(1.0, tab.size.y - 2.0, tab.size.x - 2.0, 2.0), UiTheme.AMBER)
+	elif hot:
+		tab.draw_rect(Rect2(1.0, 0.0, tab.size.x - 2.0, tab.size.y), Color(1.0, 1.0, 1.0, 0.04))
+	var color := UiTheme.TEXT if front else (UiTheme.TEXT if hot else UiTheme.DIM)
 	var font := get_theme_default_font()
 	var words := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, TAB_TEXT).x + 4.0 if _labelled else 0.0
 	var left := floorf((tab.size.x - TAB_ICON - words) / 2.0)
-	WindowIcons.draw(tab, id, Vector2(left, floorf((tab.size.y - TAB_ICON) / 2.0)), TAB_ICON, color)
+	WindowIcons.draw(tab, id, Vector2(left, floorf((tab.size.y - TAB_ICON) / 2.0) - 1.0), TAB_ICON, color)
 	if _labelled:
-		tab.draw_string(font, Vector2(left + TAB_ICON + 4.0, 16.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, TAB_TEXT, color)
+		tab.draw_string(font, Vector2(left + TAB_ICON + 4.0, 14.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, TAB_TEXT, color)
 
 func _draw_handle() -> void:
 	_draw_button(_handle)

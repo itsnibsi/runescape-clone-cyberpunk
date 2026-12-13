@@ -1010,7 +1010,7 @@ func _manager() -> Variant:
 
 	# Contents sit inside the frame, and tabs are drawn inside it too.
 	var framed: Rect2 = at.call("messages")
-	if not framed.grow(-8.0).encloses(manager.content_rect("messages")):
+	if not framed.grow(-7.0).encloses(manager.content_rect("messages")):
 		return "the content of %s covers the frame: %s" % [framed, manager.content_rect("messages")]
 	var tabbed: Rect2 = at.call("inventory")
 	for id: String in ["inventory", "skills"]:
@@ -1074,9 +1074,11 @@ func _manager() -> Variant:
 		_drag(edge, edge + Vector2(40, 30), true)
 		if at.call("messages") != case[1]:
 			return "dragging edge %s gave %s, expected %s" % [case[0], at.call("messages"), case[1]]
+	# A window alone in its frame also needs room for its title bar.
+	var bar: float = load("res://scripts/ui/ui_window.gd").BAR_EXTRA
 	for case: Array in [
-		[Vector2i(-1, -1), Vector2(1000, 1000), Rect2(640, 340, 120, 80)],
-		[Vector2i(1, 1), Vector2(-1000, -1000), Rect2(300, 250, 120, 80)],
+		[Vector2i(-1, -1), Vector2(1000, 1000), Rect2(640, 340 - bar, 120, 80 + bar)],
+		[Vector2i(1, 1), Vector2(-1000, -1000), Rect2(300, 250, 120, 80 + bar)],
 		[Vector2i(-1, -1), Vector2(-1000, -1000), Rect2(0, 0, 760, 420)],
 	]:
 		manager.apply(_arranged({"messages": start}, "messages"))
@@ -1216,13 +1218,18 @@ func _theme() -> Variant:
 	if theme != UiTheme.theme():
 		return "a new theme is built on every call"
 	var wanted := [["panel", "PanelContainer"], ["panel", "MenuPanel"], ["panel", "ScreenPanel"],
-		["normal", "Button"], ["hover", "Button"], ["pressed", "Button"], ["normal", "LineEdit"], ["panel", "TooltipPanel"]]
+		["normal", "Button"], ["hover", "Button"], ["pressed", "Button"], ["panel", "TooltipPanel"]]
 	for item: Array in wanted:
 		var box := theme.get_stylebox(item[0], item[1]) as StyleBoxTexture if theme.has_stylebox(item[0], item[1]) else null
 		if box == null or box.texture == null:
 			return "%s %s is not textured" % [item[1], item[0]]
 		if box.texture_margin_left <= 0.0 or box.axis_stretch_horizontal != StyleBoxTexture.AXIS_STRETCH_MODE_TILE:
 			return "%s %s would stretch its corners" % [item[1], item[0]]
+	# Text fields and lists of text are screens set into the frame: near black, not textured.
+	for item: Array in [["normal", "LineEdit"], ["normal", "ChatInput"], ["panel", "Inset"]]:
+		var well := theme.get_stylebox(item[0], item[1]) as StyleBoxFlat
+		if well == null or well.bg_color != UiTheme.SCREEN:
+			return "%s %s is not a screen inset" % [item[1], item[0]]
 	for variation: String in ["MenuPanel", "ScreenPanel"]:
 		if theme.get_type_variation_base(variation) != &"PanelContainer":
 			return "%s is not a panel" % variation

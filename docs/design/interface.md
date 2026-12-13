@@ -25,9 +25,15 @@ overlays (`dev_overlays.gd`: grid, collision, path to the pointer, entity ids, i
 - Not yet: hits shown by kind, and dialogue options shown greyed when locked (both need the server to say more).
 
 ## Look
-Quiet, worn steel, after the plain panels of RuneScape 3 with our own art: thin raised frames with a few nicks,
-scratches and tiny corner screws, a dark slightly see-through face, raised tabs, and muted amber only for what is
-selected, hovered or being edited. No stickers, tape or scanlines. Colours and fonts follow the style tile in
+Quiet, worn steel, after the plain panels of RuneScape 3 with our own art: a thin frame (a 2 px steel border round a
+dark bezel that darkens downward, `BEZEL` 5 px) with a few nicks, scratches and tiny corner screws, a dark slightly
+see-through face, and muted amber only for what is selected, hovered or being edited. Each window has a 20 px **title
+bar** (`ui_window.gd`): a window alone in its frame shows its name in small mono capitals between two screws, and a
+frame of several windows shows its tabs there (the front one bright with an amber line under it). The minimap and ability
+bar (`Layout.SOLO`) have no bar. Chat, text fields and the search boxes are **insets**: near black with a thin edge
+(`Inset`, `LineEdit`, `ChatInput` in `ui_theme.gd`). While dragging an item the slot it left is outlined dashed in
+grey and the slot it would land on dashed in amber. The look follows the book's style tile, with the departures decided
+in `docs/plans/2026-12-13-interface-restyle-and-windows.md`. No stickers, tape or scanlines. Colours and fonts follow the style tile in
 `docs/concept/ui-look-and-feel.pdf`: warm dark bezels and off-white text; Inter for menus and body, Barlow Condensed
 for panel titles, IBM Plex Mono for chat and messages (`client/assets/third_party/fonts/`, OFL).
 
@@ -37,7 +43,7 @@ for panel titles, IBM Plex Mono for chat and messages (`client/assets/third_part
   (`godot --headless --path client -s res://tools/make_ui_textures.gd`, then commit them).
 
 ## Playing and editing
-- Windows have no title bars and, while playing, no controls. Tabs show whenever windows share a frame: an icon and the
+- Windows have title bars and, while playing, no controls (yet). Tabs show whenever windows share a frame: an icon and the
   name where every tab has room, else icons alone with the name on hover.
 - Windows cannot be hidden, until the window system is rethought. A layout saved with hidden windows shows them all.
 - `Esc` opens a screen with Resume, Edit interface, Log out and Quit game. The game runs on behind it, out of reach. While chat

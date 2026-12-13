@@ -1425,7 +1425,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows.changed.connect(_on_layout_changed)
 	var side := Rect2(1060, 344, 212, 368)
 	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1060, 8, 212, 212), Vector2(480, 480))
-	windows.add_window("messages", "Messages", chat, MESSAGES_SMALLEST, Rect2(8, 542, 460, 170))
+	windows.add_window("messages", "Messages", chat, MESSAGES_SMALLEST, Rect2(8, 522, 460, 190))
 	var bag := InventoryPanel.new()
 	bag.library = _library
 	bag.moved.connect(func(from: int, to: int) -> void:
