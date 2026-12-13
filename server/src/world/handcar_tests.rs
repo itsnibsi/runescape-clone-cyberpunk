@@ -268,7 +268,32 @@ fn being_moved_or_leaving_ends_the_ride() {
     l.w.step(1);
     let again = l.w.join_as("Again", t(12, RAIL_Y));
     l.w.step(1);
-    assert!(!l.riding(again), "a ride is never saved");
+    assert!(
+        !l.riding(again),
+        "a profile that was not riding does not ride"
+    );
+}
+
+#[test]
+fn a_ride_is_saved_and_resumed_on_the_rail_only() {
+    let mut l = line();
+    l.rider(&[("var.handcar", 2)]);
+    let save = l.w.world.saves_for_all().remove(0);
+    assert!(save.snapshot.riding);
+    let pos = save.snapshot.position;
+
+    // Logging in again on the same rail tile, they are riding and are told so.
+    let again = l.w.join_as("Again", pos);
+    l.w.queued_riding();
+    let out = l.w.step(2);
+    assert!(l.riding(again), "back on the handcar");
+    assert!(riding_told(&out, again).contains(&(id_of(&l, again).0, true)));
+
+    // Logging in on ground that is not rail, they are on foot.
+    let off_rail = l.w.join_as("Off", t(20, 20));
+    l.w.queued_riding();
+    l.w.step(2);
+    assert!(!l.riding(off_rail));
 }
 
 #[test]

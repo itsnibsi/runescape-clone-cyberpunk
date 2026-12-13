@@ -36,6 +36,8 @@ pub struct PlayerProfile {
     pub worn: Vec<SlotItem>,
     pub bank: Vec<SlotItem>,
     pub cargo: Vec<SlotItem>,
+    /// Was on a handcar; it counts only if the saved tile is still a rail.
+    pub riding: bool,
     /// By implant slot.
     pub implants: Vec<SlotItem>,
     pub charge: u8,
@@ -61,6 +63,7 @@ impl PlayerProfile {
             worn: Vec::new(),
             bank: Vec::new(),
             cargo: Vec::new(),
+            riding: false,
             implants: Vec::new(),
             charge: shared::implant::CHARGE_MAX,
             vars: Vec::new(),

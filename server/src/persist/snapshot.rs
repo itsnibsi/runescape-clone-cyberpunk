@@ -13,7 +13,7 @@ use shared::inventory::SlotItem;
 use shared::protocol::RecoveryCache;
 
 /// Schema written by this build.
-pub const CURRENT_SCHEMA: u32 = 12;
+pub const CURRENT_SCHEMA: u32 = 13;
 
 /// Everything about a character that survives logout. Grows with inventory, skills and vars in later steps; each
 /// addition is a new schema version with a migration step.
@@ -44,6 +44,8 @@ pub struct CharacterSnapshot {
     pub charge: u8,
     /// What is on the handcar's cargo bed, with no gaps (schema 12).
     pub cargo: Vec<SlotItem>,
+    /// Whether they were on a handcar (schema 13).
+    pub riding: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
@@ -70,6 +72,7 @@ pub const MIGRATIONS: &[Migration] = &[
     add_cache,
     add_implants,
     add_cargo,
+    add_riding,
 ];
 
 fn add_run_energy(value: &mut Value) -> Result<(), String> {
@@ -132,6 +135,12 @@ fn add_cargo(value: &mut Value) -> Result<(), String> {
     Ok(())
 }
 
+fn add_riding(value: &mut Value) -> Result<(), String> {
+    let fields = value.as_object_mut().ok_or("not an object")?;
+    fields.insert("riding".into(), false.into());
+    Ok(())
+}
+
 fn add_implants(value: &mut Value) -> Result<(), String> {
     let fields = value.as_object_mut().ok_or("not an object")?;
     fields.insert("implants".into(), Value::Array(Vec::new()));
@@ -191,6 +200,7 @@ mod tests {
             worn: Vec::new(),
             bank: Vec::new(),
             cargo: Vec::new(),
+            riding: false,
             vars: Vec::new(),
             skills: Vec::new(),
             health: None,
@@ -198,6 +208,13 @@ mod tests {
             implants: Vec::new(),
             charge: CHARGE_MAX,
         }
+    }
+
+    #[test]
+    fn a_save_from_before_riding_was_saved_loads_on_foot() {
+        let old = r#"{"position":{"x":3,"y":4,"plane":0},"run_energy":50,"layout":"","inventory":[],"worn":[],"bank":[],"vars":[],"skills":[],"health":null,"cache":null,"implants":[],"charge":100,"cargo":[]}"#;
+        let loaded = CharacterSnapshot::from_stored(12, old).unwrap();
+        assert!(!loaded.riding);
     }
 
     #[test]
@@ -261,7 +278,7 @@ mod tests {
         let old = r#"{"position":{"x":3,"y":4,"plane":0},"run_energy":50,"layout":"","inventory":[],"worn":[],"bank":[],"vars":[[2,1]]}"#;
         let loaded = CharacterSnapshot::from_stored(7, old).unwrap();
         assert_eq!((loaded.vars, loaded.skills), (vec![(2, 1)], Vec::new()));
-        assert_eq!(CURRENT_SCHEMA, 12);
+        assert_eq!(CURRENT_SCHEMA, 13);
     }
 
     #[test]
@@ -345,6 +362,7 @@ mod tests {
                 worn: Vec::new(),
                 bank: Vec::new(),
                 cargo: Vec::new(),
+                riding: false,
                 vars: Vec::new(),
                 skills: Vec::new(),
                 health: None,
@@ -417,6 +435,7 @@ mod tests {
         v["implants"] = Value::Array(Vec::new());
         v["charge"] = 100.into();
         v["cargo"] = Value::Array(Vec::new());
+        v["riding"] = false.into();
         Ok(())
     }
 

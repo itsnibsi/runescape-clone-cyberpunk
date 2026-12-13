@@ -560,7 +560,7 @@ impl World {
                 charge_sent: None,
                 cache_dirty: profile.cache.is_some(),
                 cache: profile.cache,
-                riding: false,
+                riding: profile.riding && self.rails.contains(&(pos.x, pos.y, pos.plane)),
                 ride_sent: false,
             },
         );
@@ -1165,6 +1165,7 @@ fn save_of(player: &Player) -> SaveRequest {
             worn: player.worn.items(),
             bank: player.bank.items(),
             cargo: player.cargo.items(),
+            riding: player.riding,
             vars: vars_of(player),
             skills: skills_of(player),
             health: (player.creature.health < World::max_health_of(player))
