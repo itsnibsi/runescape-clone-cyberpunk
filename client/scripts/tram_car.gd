@@ -63,13 +63,12 @@ func release() -> void:
 func is_open() -> bool:
 	return state == State.WAITING
 
-## Carry on at the rider's view: its position and facing.
+## Carry on at the rider's place. The car keeps the way it was standing, whichever way the rider turns inside it.
 func follow(view: Node3D) -> void:
 	if state == State.WAITING and view.position.distance_to(stop) < 0.15:
 		state = State.CARRYING
 	if state == State.CARRYING:
 		position = view.position
-		rotation.y = view.rotation.y
 
 func _flat(v: Vector3) -> Vector3:
 	v.y = 0.0
