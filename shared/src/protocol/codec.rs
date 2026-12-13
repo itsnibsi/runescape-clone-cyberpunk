@@ -767,12 +767,9 @@ mod tests {
         assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), set);
     }
 
-    /// Protocol 29 appends the handcar.
+    /// Protocol 29 appends riding; protocol 30 takes `GetOff` away again (the Line drones carry you to the end).
     #[test]
-    fn golden_bytes_handcar() {
-        let off = ClientMessage::GetOff;
-        let bytes = encode(&off).unwrap();
-        assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), off);
+    fn golden_bytes_riding() {
         let on = ServerMessage::Riding {
             entity: 7,
             on: true,
@@ -780,24 +777,6 @@ mod tests {
         let bytes = encode(&on).unwrap();
         assert_eq!(bytes[1..], [7, 1]);
         assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), on);
-    }
-
-    /// Protocol 30 appends the cargo bed.
-    #[test]
-    fn golden_bytes_cargo() {
-        let open = ClientMessage::OpenCargo;
-        let bytes = encode(&open).unwrap();
-        assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), open);
-        let opened = ServerMessage::CargoOpened {
-            items: vec![SlotItem {
-                slot: 0,
-                item: 7,
-                count: 3,
-            }],
-        };
-        let bytes = encode(&opened).unwrap();
-        assert_eq!(bytes[1..], [1, 0, 7, 3]);
-        assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), opened);
     }
 
     /// Protocol 27 appends implants.

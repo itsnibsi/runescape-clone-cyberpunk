@@ -39,9 +39,6 @@ mod equipment_tests;
 mod facing_tests;
 #[cfg(test)]
 mod gather_tests;
-mod handcar;
-#[cfg(test)]
-mod handcar_tests;
 #[cfg(test)]
 mod implant_tests;
 mod implants;
@@ -60,6 +57,9 @@ pub mod player;
 mod quest_tests;
 #[cfg(test)]
 mod ranged_tests;
+mod ride;
+#[cfg(test)]
+mod ride_tests;
 pub mod scene;
 mod shop;
 #[cfg(test)]
@@ -102,7 +102,7 @@ use shared::content::AbilityDef;
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::implant::{CHARGE_MAX, ImplantSlot};
-use shared::inventory::{BANK_SLOTS, CARGO_SLOTS, Container, INVENTORY_SLOTS, SlotItem};
+use shared::inventory::{BANK_SLOTS, Container, INVENTORY_SLOTS, SlotItem};
 use shared::protocol::{
     ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage, UseTarget,
 };
@@ -170,10 +170,8 @@ pub struct World {
     npcs: BTreeMap<u32, Npc>,
     rng: Rng,
     objects: BTreeMap<ObjectKey, SceneObject>,
-    /// Track the handcar runs on.
+    /// Track the Line drones run on.
     rails: BTreeSet<(i32, i32, i16)>,
-    /// What stops the handcar until a var is set.
-    stoppers: Vec<scene::Stopper>,
     /// Tiles that can be reached across.
     counters: BTreeSet<(i32, i32)>,
     /// Next entity id; players and NPCs share the space.
@@ -270,7 +268,6 @@ impl World {
             rng,
             objects: scene.objects,
             rails: scene.rails,
-            stoppers: scene.stoppers,
             counters: scene.counters,
             pathfinds_last_tick: 0,
             saves: Vec::new(),
@@ -329,6 +326,7 @@ impl World {
         self.stage_actions(&mut out);
         self.stage_dialogue(&mut out);
         let mut moves = self.stage_movement();
+        self.end_rides();
         self.stage_combat();
         moves.extend(self.stage_npcs());
         self.stage_items();
@@ -408,10 +406,6 @@ impl World {
                         self.use_cell(id, slot, out);
                     } else if let ClientMessage::UseAbility { ability } = msg {
                         presses.insert(id, ability);
-                    } else if matches!(msg, ClientMessage::GetOff) {
-                        self.get_off(id);
-                    } else if matches!(msg, ClientMessage::OpenCargo) {
-                        self.open_cargo_riding(id);
                     } else if let ClientMessage::SetCombatStyle { style } = msg {
                         self.set_combat_style(id, style);
                     } else if let ClientMessage::Unequip { slot } = msg {
@@ -466,7 +460,7 @@ impl World {
         self.pathfinds_last_tick = 0;
         for (id, order) in orders {
             if self.is_riding(id) {
-                self.ride_order(id, order, out);
+                self.ride_order(id, out);
             } else {
                 self.obey(id, order);
             }
@@ -533,8 +527,6 @@ impl World {
                 bank_open: false,
                 bank_told_open: false,
                 bank_dirty: false,
-                bank_is_cargo: false,
-                cargo: Container::from_items(CARGO_SLOTS, &profile.cargo),
                 shop: None,
                 shop_told: None,
                 station: None,
@@ -560,7 +552,8 @@ impl World {
                 charge_sent: None,
                 cache_dirty: profile.cache.is_some(),
                 cache: profile.cache,
-                riding: profile.riding && self.rails.contains(&(pos.x, pos.y, pos.plane)),
+                riding: false,
+                ride_to: None,
                 ride_sent: false,
             },
         );
@@ -601,7 +594,7 @@ impl World {
             if player.busy == 0
                 && let Some(step) = player.path.pop_front()
             {
-                // A handcar always runs, and nothing pays for it.
+                // A drone always runs, and nothing pays for it.
                 let running = player.riding || (player.run && player.run_energy > 0);
                 player.busy = if player.riding {
                     RIDE_STEP_TICKS
@@ -892,6 +885,7 @@ impl World {
             p.path.clear();
             p.pending = None;
             p.riding = false;
+            p.ride_to = None;
             p.bank_open = false;
             p.shop = None;
             p.station = None;
@@ -1090,7 +1084,7 @@ impl World {
             let banked = p.bank.items();
             h.u64(banked.len() as u64);
             h.u64(u64::from(p.bank_open));
-            for s in banked.into_iter().chain(p.cargo.items()) {
+            for s in banked {
                 for v in [u32::from(s.slot), s.item, s.count] {
                     h.u64(u64::from(v));
                 }
@@ -1158,14 +1152,13 @@ fn save_of(player: &Player) -> SaveRequest {
     SaveRequest {
         character_id: player.character_id,
         snapshot: CharacterSnapshot {
-            position: player.pos,
+            // Saved on the way, they wake at the station they were going to.
+            position: player.ride_to.unwrap_or(player.pos),
             run_energy: player.run_energy,
             layout: player.layout.clone(),
             inventory: player.inventory.items(),
             worn: player.worn.items(),
             bank: player.bank.items(),
-            cargo: player.cargo.items(),
-            riding: player.riding,
             vars: vars_of(player),
             skills: skills_of(player),
             health: (player.creature.health < World::max_health_of(player))

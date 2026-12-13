@@ -2294,7 +2294,7 @@ y = 45
 rot = 0
 
 [[object]]
-key = "object.handcar"
+key = "object.drone_junction"
 x = 40
 y = 45
 rot = 0

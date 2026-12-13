@@ -28,8 +28,8 @@ The Salvage Union (local branch, three members and a stamp), the Line Company (a
 and worse at the forest edge.
 
 ## Quest hooks
-1. **The light up the line**: the watcher's light is a maintenance handcar running on its own; following it is the first
-   step east and the start of the Line chain (`travel.md`).
+1. **The light up the line**: the watcher's light is a maintenance drone running on its own. The Line drones themselves
+   are open to everyone (`travel.md`); this quest is for the story of who is still sending them, and is not yet written.
 2. **Mara's count**: the cargo tally doesn't add up; someone has been selling it piece by piece to the Fringe.
 3. **The yard under the yard**: a haulier fell through into the buried rail yard and came back with a locomotive's
    nameplate and a story.

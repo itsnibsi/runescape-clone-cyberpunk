@@ -26,7 +26,7 @@ pub enum Motion {
     Standing,
     Walking,
     Running,
-    /// On a handcar: carried along, not walking.
+    /// On a Line drone: carried along, not walking.
     Riding,
 }
 
@@ -46,7 +46,7 @@ struct Entity {
     segs: VecDeque<Seg>,
     /// Newest tick applied to this entity; older or repeated ticks are ignored.
     last_tick: u64,
-    /// On a handcar: its steps take [`RIDE_STEP_TICKS`] and it is carried, not animated.
+    /// On a Line drone: its steps take [`RIDE_STEP_TICKS`] and it is carried, not animated.
     riding: bool,
 }
 
@@ -228,7 +228,6 @@ impl EntityTable {
             | ClientEvent::Equipment(_)
             | ClientEvent::Shot { .. }
             | ClientEvent::BankOpened(_)
-            | ClientEvent::CargoOpened(_)
             | ClientEvent::Bank(_)
             | ClientEvent::BankClosed
             | ClientEvent::ShopOpened { .. }
@@ -361,7 +360,7 @@ mod tests {
         assert_eq!(running.motion_at(1, t0 + MS(150)), Motion::Running);
         assert_eq!(running.motion_at(1, t0 + MS(600)), Motion::Standing);
         assert_eq!(running.motion_at(99, t0), Motion::Standing);
-        // A rider's steps take two ticks and are carried, not walked.
+        // A rider's steps take one tick and are carried, not walked.
         let mut rider = EntityTable::new();
         rider.apply(
             &ClientEvent::Welcome {
@@ -380,8 +379,8 @@ mod tests {
         );
         moved(&mut rider, 2, 1, &[TileCoord::new(33, 32, 0)], true, t0);
         assert_eq!(rider.motion_at(1, t0 + MS(100)), Motion::Riding);
-        assert_eq!(rider.position_at(1, t0 + MS(100)), Some((32.5, 32.0)));
-        assert_eq!(rider.position_at(1, t0 + MS(200)), Some((33.0, 32.0)));
+        assert_eq!(rider.position_at(1, t0 + MS(50)), Some((32.5, 32.0)));
+        assert_eq!(rider.position_at(1, t0 + MS(100)), Some((33.0, 32.0)));
     }
 
     #[test]

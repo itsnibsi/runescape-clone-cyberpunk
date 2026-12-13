@@ -37,8 +37,8 @@ function relocate()
     return yield("relocate")
 end
 
-function board()
-    return yield("board")
+function ride(station)
+    return yield("ride", station)
 end
 
 function move_to(x, y, level)

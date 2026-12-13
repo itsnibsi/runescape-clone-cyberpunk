@@ -131,10 +131,12 @@ func _readouts() -> Variant:
 	add_child(hud)
 	var dog := {"name": "Feral dog", "level": 3, "current": 12, "max": 40, "effects": "Bleeding"}
 	hud.engage(7)
-	hud.show_target(dog, 0.1)
+	hud.show_target(dog, Vector2(640, 300), 0.1)
 	if hud.target_text() != "Feral dog (level-3) 12/40 Bleeding":
 		return "the target box says '%s'" % hud.target_text()
-	hud.show_target(dog, hud.FORGET_SECONDS + 0.1)
+	if hud._box.position.y + hud._box.size.y > 300.0:
+		return "the target box is not over the target's head"
+	hud.show_target(dog, Vector2(640, 300), hud.FORGET_SECONDS + 0.1)
 	if hud.target_text() != "" or hud.target != -1:
 		return "a quiet target stayed"
 	hud.show_self("Guarding", 25, 100, Vector2(600, 600), 0.1)
@@ -295,7 +297,7 @@ func _making() -> Variant:
 	panel.show_levels({"Fabrication": 5})
 	panel.open(station)
 	await get_tree().process_frame
-	if panel.title() != "Workbench" or panel.names() != ["Nails", "Shiv", "Charge cell", "Nail gun", "Eel trap", "Relay contact", "Welding mask"]:
+	if panel.title() != "Workbench" or panel.names() != ["Nails", "Shiv", "Charge cell", "Nail gun", "Eel trap", "Welding mask"]:
 		return "the %s lists %s" % [panel.title(), panel.names()]
 	var notes := [panel.note_of("Shiv"), panel.note_of("Eel trap"), panel.note_of("Welding mask")]
 	if notes != ["1 scrap steel", "3 copper wire, 1 scrap steel", "Fabrication 15"]:

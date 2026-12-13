@@ -2155,6 +2155,12 @@ y = 45
 rot = 0
 
 [[object]]
+key = "object.drone_acres"
+x = 473
+y = 45
+rot = 0
+
+[[object]]
 key = "object.rail"
 x = 473
 y = 45

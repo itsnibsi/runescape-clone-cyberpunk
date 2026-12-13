@@ -1,6 +1,6 @@
 # The handcar, and a reason to go east
 
-Status: **handcar built 2026-12-13, to be judged in play; reasons to go east still to do**. Built as option A, with
+Status: **superseded by `2026-12-13-line-drones.md`; the handcar and its cargo bed were removed.** Was: **handcar built 2026-12-13, to be judged in play; reasons to go east still to do**. Built as option A, with
 these changes: `GetOff` is a client message (the menu needs it, so "nothing else changes on the wire" no longer holds);
 the relay room under the signal box is not built, so the handcar waits on the siding at the platform (x 40) and the
 part is made at the existing workbench; the wreck lies across the line in the cokeworks (x 289 to 291, Salvaging 20 and

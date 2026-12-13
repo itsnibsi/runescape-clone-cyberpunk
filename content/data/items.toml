@@ -302,10 +302,3 @@ tradeable = true
 actions = ["Equip"]
 wear = { slot = "ammo" }
 
-[item.relay_contact]
-model = "items/relay_contact.tscn"
-name = "Relay contact"
-examine = "A bent strip of spring steel and copper that makes one thing touch another, on purpose."
-value = 0
-weight_g = 60
-tradeable = false

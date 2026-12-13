@@ -10,8 +10,6 @@ use shared::inventory::{Container, INVENTORY_SLOTS, ItemStack, MAX_STACK};
 use shared::protocol::{ClientMessage, ServerMessage};
 
 const BANK_FULL: &str = "Your bank is full.";
-const NO_SCRIP: &str = "Scrip stays in your pocket.";
-const CARGO_FULL: &str = "The cargo bed is full.";
 
 /// Move up to `amount` of the item in slot `first` of `from` into the bank, going on to the other slots holding it.
 /// Returns the item, how many moved, and whether the bank had no room for the rest.
@@ -46,15 +44,6 @@ impl World {
     pub(super) fn open_bank(&mut self, id: PlayerId) {
         if let Some(player) = self.players.get_mut(&id) {
             player.bank_open = true;
-            player.bank_is_cargo = false;
-        }
-    }
-
-    /// The player has opened the cargo bed.
-    pub(super) fn open_cargo(&mut self, id: PlayerId) {
-        if let Some(player) = self.players.get_mut(&id) {
-            player.bank_open = true;
-            player.bank_is_cargo = true;
         }
     }
 
@@ -77,55 +66,22 @@ impl World {
         if !player.bank_open {
             return;
         }
-        let cargo = player.bank_is_cargo;
-        // The cargo bed takes things from the inventory and gives them back, and has no part in what is worn.
-        if cargo
-            && matches!(
-                msg,
-                ClientMessage::DepositWorn { .. }
-                    | ClientMessage::DepositAll { worn: true }
-                    | ClientMessage::BankEquip { .. }
-            )
-        {
-            return;
-        }
-        let (full_text, deposit_reason, withdraw_reason) = if cargo {
-            (CARGO_FULL, "cargo_deposit", "cargo_withdraw")
-        } else {
-            (BANK_FULL, "bank_deposit", "bank_withdraw")
-        };
         let gear = GearSlot::ALL.len();
         // `(item, change to what is carried or worn, reason)`.
         let mut changes: Vec<(u32, i64, &'static str)> = Vec::new();
         let mut problem = None;
         match *msg {
             ClientMessage::Deposit { slot, amount } => {
-                let store = if cargo {
-                    &mut player.cargo
-                } else {
-                    &mut player.bank
-                };
-                // Scrip is carried, not hauled.
-                let barred = cargo
-                    && player
-                        .inventory
-                        .get(usize::from(slot))
-                        .is_some_and(|s| s.item == self.currency);
-                let put = if barred {
-                    problem = Some(NO_SCRIP);
-                    None
-                } else {
-                    put_away(
-                        &mut player.inventory,
-                        INVENTORY_SLOTS,
-                        usize::from(slot),
-                        amount,
-                        store,
-                    )
-                };
+                let put = put_away(
+                    &mut player.inventory,
+                    INVENTORY_SLOTS,
+                    usize::from(slot),
+                    amount,
+                    &mut player.bank,
+                );
                 if let Some((item, moved, full)) = put {
-                    changes.push((item, -i64::from(moved), deposit_reason));
-                    problem = full.then_some(full_text);
+                    changes.push((item, -i64::from(moved), "bank_deposit"));
+                    problem = full.then_some(BANK_FULL);
                 }
             }
             ClientMessage::DepositWorn { .. } | ClientMessage::DepositAll { .. } => {
@@ -144,32 +100,18 @@ impl World {
                         continue;
                     };
                     // No more than this slot holds, so nothing else is taken along.
-                    if cargo && stack.item == self.currency {
-                        problem = Some(NO_SCRIP);
-                        continue;
-                    }
-                    let store = if cargo {
-                        &mut player.cargo
-                    } else {
-                        &mut player.bank
-                    };
-                    let put = put_away(from, size, slot, stack.count, store);
+                    let put = put_away(from, size, slot, stack.count, &mut player.bank);
                     if let Some((item, moved, full)) = put {
-                        changes.push((item, -i64::from(moved), deposit_reason));
+                        changes.push((item, -i64::from(moved), "bank_deposit"));
                         if full {
-                            problem = Some(full_text);
+                            problem = Some(BANK_FULL);
                         }
                     }
                 }
             }
             ClientMessage::Withdraw { slot, item, amount } => {
                 let slot = usize::from(slot);
-                let store = if cargo {
-                    &mut player.cargo
-                } else {
-                    &mut player.bank
-                };
-                let Some(stack) = store.get(slot).filter(|s| s.item == item) else {
+                let Some(stack) = player.bank.get(slot).filter(|s| s.item == item) else {
                     return;
                 };
                 let stackable = self.item_info.get(&item).is_some_and(|i| i.stackable);
@@ -177,9 +119,9 @@ impl World {
                 let fits = want.min(player.inventory.room_for(item, stackable));
                 problem = (fits < want).then_some(FULL);
                 if fits > 0 && player.inventory.add(item, fits, stackable) {
-                    store.remove(slot, fits);
-                    store.compact();
-                    changes.push((item, i64::from(fits), withdraw_reason));
+                    player.bank.remove(slot, fits);
+                    player.bank.compact();
+                    changes.push((item, i64::from(fits), "bank_withdraw"));
                 }
             }
             ClientMessage::BankEquip { slot, item } => {
@@ -230,15 +172,10 @@ impl World {
             }
             ClientMessage::BankMove { from, to, item } => {
                 let from = usize::from(from);
-                let store = if cargo {
-                    &mut player.cargo
-                } else {
-                    &mut player.bank
-                };
-                if store.get(from).is_some_and(|s| s.item == item)
-                    && store.move_item(from, usize::from(to))
+                if player.bank.get(from).is_some_and(|s| s.item == item)
+                    && player.bank.move_item(from, usize::from(to))
                 {
-                    store.compact();
+                    player.bank.compact();
                 }
                 // Answered even when refused: the client has already shown the move.
                 player.bank_dirty = true;
@@ -287,19 +224,12 @@ impl World {
         for player in self.players.values_mut() {
             let dirty = std::mem::take(&mut player.bank_dirty);
             let msg = match (player.bank_told_open, player.bank_open) {
-                (false, true) if player.bank_is_cargo => ServerMessage::CargoOpened {
-                    items: player.cargo.items(),
-                },
                 (false, true) => ServerMessage::BankOpened {
                     items: player.bank.items(),
                 },
                 (true, false) => ServerMessage::BankClosed,
                 (true, true) if dirty => ServerMessage::Bank {
-                    items: if player.bank_is_cargo {
-                        player.cargo.items()
-                    } else {
-                        player.bank.items()
-                    },
+                    items: player.bank.items(),
                 },
                 _ => continue,
             };
@@ -316,14 +246,6 @@ impl World {
         self.players
             .get(&id)
             .map(|p: &Player| p.bank.items())
-            .unwrap_or_default()
-    }
-
-    /// What a player has on the cargo bed.
-    pub fn cargo(&self, id: PlayerId) -> Vec<shared::inventory::SlotItem> {
-        self.players
-            .get(&id)
-            .map(|p: &Player| p.cargo.items())
             .unwrap_or_default()
     }
 }

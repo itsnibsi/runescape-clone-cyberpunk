@@ -180,11 +180,6 @@ pub enum ClientMessage {
     UseCell {
         slot: u8,
     },
-    /// Intent: step off the handcar where you stand.
-    GetOff,
-    /// Intent: open the cargo bed. Only while riding; at the handcar itself it is the object's *Cargo* option. Then the
-    /// bank messages work on it, except those that touch what is worn.
-    OpenCargo,
 }
 
 /// Something lasting that an ability put on a creature.
@@ -424,16 +419,11 @@ pub enum ServerMessage {
         attacker: u32,
         target: u32,
     },
-    /// `entity` has boarded a handcar (`on`) or stepped off it: sent to them and to everyone who sees them, and
+    /// `entity` has set off on a Line drone (`on`) or arrived: sent to them and to everyone who sees them, and
     /// about those who are riding when they come into view.
     Riding {
         entity: u32,
         on: bool,
-    },
-    /// The recipient has opened their cargo bed: what is on it (filled slots, no gaps). While it is open its
-    /// contents are sent as `Bank`, and the server closes it with `BankClosed`.
-    CargoOpened {
-        items: Vec<SlotItem>,
     },
 }
 

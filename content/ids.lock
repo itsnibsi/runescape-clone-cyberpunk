@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 35
 npc = 22
-object = 74
+object = 77
 var = 8
 shop = 3
 recipe = 11
@@ -37,7 +37,6 @@ ration_bar = 9
 raw_canal_fish = 1
 raw_eel = 18
 raw_mudcarp = 19
-relay_contact = 34
 scrap_steel = 2
 scrip = 3
 shiv = 25
@@ -97,11 +96,13 @@ dead_tree = 13
 derailed_wagon = 35
 desk = 53
 drone = 66
+drone_acres = 74
+drone_cokeworks = 75
+drone_junction = 76
 estate_gate = 44
 fallen_log = 60
 filing_cabinet = 54
 grass_tuft = 6
-handcar = 72
 hedge = 45
 house_beige = 46
 house_blue = 47
@@ -111,7 +112,6 @@ house_window = 56
 jerrycan = 7
 ladder_down = 36
 ladder_up = 37
-line_wreck = 73
 mailbox = 49
 manhole = 38
 oil_drum = 8
@@ -146,8 +146,6 @@ yard_lamp = 11
 [var]
 combat_style = 4
 crossing = 3
-handcar = 6
-line_cleared = 7
 mara_errand = 1
 mara_told = 2
 playtime = 5
@@ -164,14 +162,12 @@ cooked_mudcarp = 3
 eel_trap = 4
 nail_gun = 8
 nails = 9
-relay_contact = 10
 shiv = 5
 welding_mask = 6
 
 [quest]
 crossing = 1
 errand = 2
-handcar = 3
 
 [ability]
 brace = 1
@@ -186,8 +182,23 @@ pin = 11
 second_wind = 7
 sledge = 8
 
+[retired.item]
+relay_contact = 34
+
 [retired.npc]
 acres_teller = 17
 
 [retired.object]
+handcar = 72
+line_wreck = 73
 strongbox = 31
+
+[retired.var]
+handcar = 6
+line_cleared = 7
+
+[retired.recipe]
+relay_contact = 10
+
+[retired.quest]
+handcar = 3

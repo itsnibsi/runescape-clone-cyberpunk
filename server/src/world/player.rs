@@ -35,9 +35,6 @@ pub struct PlayerProfile {
     /// By gear slot.
     pub worn: Vec<SlotItem>,
     pub bank: Vec<SlotItem>,
-    pub cargo: Vec<SlotItem>,
-    /// Was on a handcar; it counts only if the saved tile is still a rail.
-    pub riding: bool,
     /// By implant slot.
     pub implants: Vec<SlotItem>,
     pub charge: u8,
@@ -62,8 +59,6 @@ impl PlayerProfile {
             inventory: Vec::new(),
             worn: Vec::new(),
             bank: Vec::new(),
-            cargo: Vec::new(),
-            riding: false,
             implants: Vec::new(),
             charge: shared::implant::CHARGE_MAX,
             vars: Vec::new(),
@@ -126,10 +121,6 @@ pub struct Player {
     pub bank_told_open: bool,
     /// The contents changed and the client has not been told.
     pub bank_dirty: bool,
-    /// What is open is the cargo bed, not the bank.
-    pub bank_is_cargo: bool,
-    /// The handcar's cargo bed.
-    pub cargo: Container,
     /// The shop being traded at.
     pub shop: Option<u32>,
     /// The shop whose shelf the client has been sent.
@@ -178,8 +169,11 @@ pub struct Player {
     pub cache: Option<RecoveryCache>,
     /// The client has not been told of the latest change.
     pub cache_dirty: bool,
-    /// On a handcar: running speed along the rail, free of run energy. Never saved.
+    /// On a Line drone: three times running speed along the rail, free of run energy, taking no orders. Never saved:
+    /// a save made on the way is made at the station they are going to.
     pub riding: bool,
+    /// The station a ride is going to.
+    pub ride_to: Option<TileCoord>,
     /// What onlookers were last told.
     pub ride_sent: bool,
 }

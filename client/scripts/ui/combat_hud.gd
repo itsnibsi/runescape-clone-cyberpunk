@@ -44,9 +44,6 @@ func _init() -> void:
 	add_child(_edge)
 
 	_box.theme_type_variation = &"Notice"
-	_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_box.offset_top = 10.0
 	_box.custom_minimum_size.x = WIDTH
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override(&"separation", UiTheme.TIGHT)
@@ -83,8 +80,8 @@ func forget() -> void:
 	_box.visible = false
 
 ## Each frame. `shown` is the target's `{name, level, current, max, effects}`, or empty if it is gone; health is -1
-## until the server has said it.
-func show_target(shown: Dictionary, delta: float) -> void:
+## until the server has said it. The box floats over the screen point `above` (over the target's head), kept on screen.
+func show_target(shown: Dictionary, above: Vector2, delta: float) -> void:
 	_quiet += delta
 	if target < 0 or shown.is_empty() or _quiet > FORGET_SECONDS:
 		forget()
@@ -100,6 +97,10 @@ func show_target(shown: Dictionary, delta: float) -> void:
 		_bar.queue_redraw()
 	_effects.text = shown.effects
 	_effects.visible = not shown.effects.is_empty()
+	_box.reset_size()
+	var room := get_viewport_rect().size - _box.size
+	var at := above - Vector2(_box.size.x / 2.0, _box.size.y + UiTheme.GAP)
+	_box.position = Vector2(clampf(at.x, 0.0, maxf(room.x, 0.0)), clampf(at.y, 0.0, maxf(room.y, 0.0))).floor()
 
 ## What is true of us, over the point `above`; and the rim while health is low.
 func show_self(effects: String, current: int, max_health: int, above: Vector2, delta: float) -> void:

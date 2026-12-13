@@ -294,7 +294,7 @@ impl World {
                 Request::Charge => {
                     Answer::Number(self.players.get(&id).map_or(0, |p| i32::from(p.charge)))
                 }
-                Request::Board => Answer::Yes(self.board(id)),
+                Request::Ride(station) => Answer::Yes(self.ride(id, station, out)),
                 Request::MoveTo { x, y, level } => {
                     Answer::Yes(self.move_player(id, TileCoord::new(x, y, level), out))
                 }

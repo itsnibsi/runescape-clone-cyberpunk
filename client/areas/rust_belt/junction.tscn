@@ -3834,10 +3834,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, -21.5)
 script = ExtResource("object")
 key = "object.cable_spool"
 
-[node name="Handcar" type="Node3D" parent="Salvage"]
+[node name="DroneJunction" type="Node3D" parent="Salvage"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0, -45.5)
 script = ExtResource("object")
-key = "object.handcar"
+key = "object.drone_junction"
 
 [node name="DerailedWagon" type="Node3D" parent="Salvage"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.5, 0, -36.5)

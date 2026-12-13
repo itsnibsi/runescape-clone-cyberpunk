@@ -679,6 +679,12 @@ y = 45
 rot = 0
 
 [[object]]
+key = "object.drone_cokeworks"
+x = 282
+y = 45
+rot = 0
+
+[[object]]
 key = "object.rail"
 x = 282
 y = 45
@@ -717,12 +723,6 @@ rot = 0
 [[object]]
 key = "object.rail"
 x = 288
-y = 45
-rot = 0
-
-[[object]]
-key = "object.line_wreck"
-x = 289
 y = 45
 rot = 0
 

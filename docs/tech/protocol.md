@@ -28,17 +28,12 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
-### Protocol 29 (handcar)
-Client adds `GetOff` (steps off the handcar where it stands). Server adds `Riding { entity, on }` (the last message in
-the list), to the rider and everyone who sees them when it changes, and about riders who come into view. Boarding is
-not a message: it is a script's `board()` on the handcar object. Orders other than walking are refused while riding.
-
-
-### Protocol 30 (cargo bed)
-Client adds `OpenCargo` (only while riding; at the handcar it is the object's *Cargo* option). Server adds
-`CargoOpened { items }`; while the bed is open its contents come as `Bank` and the server closes it with `BankClosed`.
-The bank messages then act on the 12-slot bed, except `DepositWorn`, `DepositAll { worn: true }` and `BankEquip`, which
-are ignored, and Scrip, which is refused. Audit reasons are `cargo_deposit` and `cargo_withdraw`.
+### Protocol 30 (Line drones)
+Server adds `Riding { entity, on }` (the last message in the list; protocol 29), to the rider and everyone who sees them
+when it changes, and about riders who come into view. It means a Line drone has set off with them (`on`) or they have
+arrived. Riding is not a message of its own: it is a station script's `ride()` after a dialogue choice. Protocol 30
+removes the handcar's `GetOff` (a rider cannot step off) and never shipped the cargo bed's messages. While riding, every
+order is refused with a game message.
 ### Protocol 28 (Ranged)
 Server adds `Shot { attacker, target }` (the last message in the list), before the `Hit` of every shot, to those who see
 either. `Skills { xp }` has one more entry, Ranged, at the end.

@@ -11,14 +11,17 @@ by piece, is how the world opens up. Map: `world-map.md`.
 | The Ore Line | (5,0) north to Halt Nine (5,9), then east to Windward (9,10) | mid (35+) | the Flats' "Ore Line" quest |
 | The Coast Line | City Central south along x 15 to the Stack's causeway (15,-5) | mid (40+) | a City quest; the Stack's permit |
 
-## Before trains: the handcar
-The watcher's "light up the line" is a self-running maintenance handcar. Catching it (a Rust Belt quest at about level
-10) gives the player a **handcar**: pumped along any rail track at a speed half again that of running, without run energy. It works only on
-track that is not blocked, and each blockage (a fallen bridge, a derailed wagon, a fence) is a quest or a skill task.
-So rail travel opens by play, early, and the world's rail map doubles as its progression map.
+## Before trains: the Line drones
+Self-driving maintenance pods run on the rails between **stations**, one at each place worth a stop (decided 2026-12-13):
+the junction's platform, the cokeworks and Pleasant Acres so far. A drone is free and open to everyone from the start,
+with no quest and no item. Pick a station from the pod's menu and it carries you there along the real rail, at three
+times running speed, in plain sight: the world passes, you take no orders and nothing can be done on the way. More
+stations are added wherever a place has value or purpose enough; a station is one object def, one placement on the track
+and a line in `content/scripts/server/line/drones.luau`. A track that is cut stops the ride: later stations that need a
+repaired line can be gated by the same rule.
 
 ## The Line chain (story spine)
-1. The light up the line (Rust Belt): the handcar.
+1. The light up the line (Rust Belt): who is sending the drones (a story, not a gate; to be written).
 2. The Spur (Grainlands): clear the line west; Grainhold's station reopens.
 3. Pleasant Acres: the residents' association owns a level crossing and wants a fee, or a favour.
 4. Gatehouse: the City will not let the junction's cargo through without a permit nobody issues.
@@ -26,8 +29,7 @@ So rail travel opens by play, early, and the world's rail map doubles as its pro
 6. The first train: **the player decides** how the junction answers: the junction takes over the Line, or it is sold
    to the City's Line Company (decided 2026-12-09). The choice lasts: it changes who runs the stations, the fares, the
    Salvage Union's and the Line Company's standing with you, and later quests along the Line. Either way a train runs
-   between the junction and the City as a world event. Stations restored by then become **fast travel** for everyone
-   who has finished the chain (a short train ride, not a teleport: you see the world pass).
+   between the junction and the City as a world event. Trains join the drones; the drones stay.
 
 ## Roads, ferries, caravans, the metro
 - **The ring road** (`+`): the old orbital highway, on foot. The Backroads live along it (`regions/backroads.md`).

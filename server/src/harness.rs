@@ -60,8 +60,6 @@ impl TestWorld {
             inventory: Vec::new(),
             worn: Vec::new(),
             bank: Vec::new(),
-            cargo: Vec::new(),
-            riding: false,
             implants: Vec::new(),
             charge: shared::implant::CHARGE_MAX,
             vars: Vec::new(),
@@ -71,13 +69,6 @@ impl TestWorld {
         };
         self.queued.push(WorldInput::Join(conn, Box::new(profile)));
         conn
-    }
-
-    /// Mark the join queued last as saved on a handcar.
-    pub fn queued_riding(&mut self) {
-        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
-            profile.riding = true;
-        }
     }
 
     /// Queue a join of a character saved wearing `(gear slot, item)` pairs.

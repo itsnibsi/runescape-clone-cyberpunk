@@ -517,21 +517,28 @@ name = "Bridge rail"
 examine = "Welded out of whatever was long enough."
 shape = "wall"
 
-# The handcar and what stops it. Rails are the `rail` objects that do not block walking.
-[object.handcar]
-model = "world/handcar.tscn"
+# The Line drones: self-driving rail pods, one at each station. Rails are the `rail` objects that do not block walking.
+# One def per station, so each can say where it stands; the ride menu is in `scripts/server/line/drones.luau`.
+[object.drone_junction]
+model = "world/line_drone.tscn"
 category = "vehicles"
-name = "Handcar"
-examine = "A maintenance handcar: two seats, a pump handle and a lamp with a mind of its own."
+name = "Line drone"
+examine = "A maintenance pod on the rails, patched in three colours. It drives itself, which is more than the timetable does."
 blocks_walk = false
-options = ["Board", "Cargo"]
+options = ["Ride"]
 
-[object.line_wreck]
-model = "world/line_wreck.tscn"
-category = "rail"
-name = "Wreck on the line"
-examine = "Sleepers, rail and a wagon's worth of regret, folded across the track. Low enough to step over, not to roll over."
-width = 3
+[object.drone_cokeworks]
+model = "world/line_drone.tscn"
+category = "vehicles"
+name = "Line drone"
+examine = "A maintenance pod on the rails, patched in three colours. It drives itself, which is more than the timetable does."
 blocks_walk = false
-options = ["Cut clear"]
-cleared_by = "var.line_cleared"
+options = ["Ride"]
+
+[object.drone_acres]
+model = "world/line_drone.tscn"
+category = "vehicles"
+name = "Line drone"
+examine = "A maintenance pod on the rails, patched in three colours. It drives itself, which is more than the timetable does."
+blocks_walk = false
+options = ["Ride"]

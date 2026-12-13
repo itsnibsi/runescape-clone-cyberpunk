@@ -220,19 +220,10 @@ pub struct Unlock {
     pub name: String,
 }
 
-/// Something on the line that stops the handcar until the character's var is set.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Stopper {
-    /// Content id of the var.
-    pub var: u32,
-    pub footprint: Footprint,
-}
-
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Scene {
-    /// Tiles of track the handcar runs on, as `(x, y, level)`: `rail` objects that do not block walking.
+    /// Tiles of track the Line drones run on, as `(x, y, level)`: `rail` objects that do not block walking.
     pub rails: BTreeSet<(i32, i32, i16)>,
-    pub stoppers: Vec<Stopper>,
     pub npcs: Vec<SceneNpc>,
     pub objects: BTreeMap<ObjectKey, SceneObject>,
     /// Tiles of objects that can be reached across (`ObjectDef::reach_over`).
@@ -322,17 +313,6 @@ impl Scene {
                 let f = Footprint::of_object(def, placed.x, placed.y, placed.rot, placed.plane);
                 (f.x..f.x + f.width)
                     .flat_map(move |x| (f.y..f.y + f.length).map(move |y| (x, y, placed.plane)))
-            })
-            .collect();
-        let stoppers = map
-            .objects
-            .iter()
-            .filter_map(|placed| {
-                let def = content.defs.objects.get(&placed.key)?;
-                let var = content.ids.id(def.cleared_by.as_deref()?)?;
-                let footprint =
-                    Footprint::of_object(def, placed.x, placed.y, placed.rot, placed.plane);
-                Some(Stopper { var, footprint })
             })
             .collect();
         let counters = map
@@ -429,7 +409,6 @@ impl Scene {
             .collect();
         Scene {
             rails,
-            stoppers,
             unlocks,
             vars,
             combat_style: content.ids.id(COMBAT_STYLE_KEY),
@@ -567,22 +546,25 @@ mod tests {
     use shared::pathfinding::find_path_to;
     use shared::reach::in_reach;
 
-    /// The shipped map's track runs unbroken from the handcar at the junction to Pleasant Acres, with the wreck on it.
+    /// The shipped map's track runs unbroken between the drone stations, the junction's to Pleasant Acres'.
     #[test]
-    fn the_line_is_one_piece_from_the_junction_to_pleasant_acres() {
+    fn the_line_is_one_piece_between_the_drone_stations() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
         let content = Content::load(&root).unwrap();
         let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
         let scene = Scene::new(&content, &map);
-        let handcar = content.ids.id("object.handcar").unwrap();
-        let (_, x, y, level) = *scene.objects.keys().find(|k| k.0 == handcar).unwrap();
-        for at in x..=476 {
+        let station = |key: &str| {
+            let id = content.ids.id(key).unwrap();
+            *scene.objects.keys().find(|k| k.0 == id).unwrap()
+        };
+        let (_, west, y, level) = station("object.drone_junction");
+        let (_, east, east_y, _) = station("object.drone_acres");
+        assert_eq!(y, east_y, "on one line");
+        for at in west..=east {
             assert!(scene.rails.contains(&(at, y, level)), "no track at {at}");
         }
-        assert_eq!(scene.stoppers.len(), 1, "one wreck");
-        let wreck = scene.stoppers[0].footprint;
-        assert_eq!((wreck.y, wreck.width), (y, 3), "across the track");
-        assert!((x..476).contains(&wreck.x));
+        let (_, middle, ..) = station("object.drone_cokeworks");
+        assert!((west..east).contains(&middle));
     }
 
     /// The shipped content: the junction's people and heaps, all reachable from the player start.
@@ -659,8 +641,8 @@ mod tests {
         let made = [Skill::Fabrication, Skill::Cooking]
             .into_iter()
             .flat_map(|skill| [1, 5, 15].map(|level| (skill, level)));
-        // And the charge cell and the handcar's relay contact.
-        let made = made.chain([(Skill::Fabrication, 3), (Skill::Fabrication, 10)]);
+        // And the charge cell.
+        let made = made.chain([(Skill::Fabrication, 3)]);
         assert_eq!(rungs, made.collect());
         let trap = &scene.recipes[&content.ids.id("recipe.eel_trap").unwrap()];
         let item = |key| content.ids.id(key).unwrap();

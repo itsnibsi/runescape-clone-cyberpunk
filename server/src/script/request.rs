@@ -51,6 +51,12 @@ impl Keys {
         id.ok_or_else(|| format!("there is no item {key}"))
     }
 
+    fn object(&self, value: Option<Value>) -> Result<u32, String> {
+        let key = text(value)?;
+        let id = self.objects.get(&key).copied();
+        id.ok_or_else(|| format!("there is no object {key}"))
+    }
+
     fn var(&self, value: Option<Value>) -> Result<Var, String> {
         let key = text(value)?;
         let var = self.vars.get(&key).copied();
@@ -143,7 +149,7 @@ impl Keys {
             "recharge" => Request::Recharge,
             "charge" => Request::Charge,
             "relocate" => Request::Relocate,
-            "board" => Request::Board,
+            "ride" => Request::Ride(self.object(values.next())?),
             "level_of" => {
                 let name = text(values.next())?;
                 let skill = Skill::from_name(&name);

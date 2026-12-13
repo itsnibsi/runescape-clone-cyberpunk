@@ -20,16 +20,13 @@ static func along(targets: Array, origin: Vector3, direction: Vector3, reach: fl
 
 ## The menu for `targets` (nearest first): their options, Walk here, an Examine each, Cancel. The first entry is what a
 ## left click does.
-static func entries(targets: Array, can_walk: bool, riding := false) -> Array:
+static func entries(targets: Array, can_walk: bool) -> Array:
 	var list := []
 	for target: Dictionary in targets:
 		for i in target.options.size():
 			list.append({"kind": "option", "target": target, "option": i})
 	if can_walk:
 		list.append({"kind": "walk"})
-	if riding and targets.is_empty():  # only on bare ground: a rider's menu on a thing is that thing's
-		list.append({"kind": "cargo", "target": {"name": "Cargo bed", "kind": "object", "level": 0}})
-		list.append({"kind": "getoff", "target": {"name": "Handcar", "kind": "object", "level": 0}})
 	for target: Dictionary in targets:
 		list.append({"kind": "examine", "target": target})
 	list.append({"kind": "cancel"})
@@ -50,8 +47,6 @@ static func verb(entry: Dictionary) -> String:
 	match entry.kind:
 		"option": return entry.target.options[entry.option]
 		"walk": return "Walk here"
-		"getoff": return "Get off"
-		"cargo": return "Open"
 		"examine": return "Examine"
 		"use": return "Use"
 		"drop": return "Drop"

@@ -368,7 +368,7 @@ pub struct ObjectDef {
     /// What can be gathered from it, as from a slag heap.
     #[serde(default)]
     pub gather: Option<GatherDef>,
-    /// The key of a synced var. Until it is set the object stands where it was placed and stops the handcar; once it
+    /// The key of a synced var. Until it is set the object stands where it was placed; once it
     /// is, it is gone for that player: not drawn, and no longer in the way.
     #[serde(default)]
     pub cleared_by: Option<String>,

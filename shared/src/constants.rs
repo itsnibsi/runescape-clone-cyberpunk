@@ -12,8 +12,8 @@ pub const fn step_ticks(run: bool) -> u64 {
         TICKS_PER_BEAT
     }
 }
-/// Ticks one tile of handcar movement takes: half again as fast as running.
-pub const RIDE_STEP_TICKS: u64 = 2;
+/// Ticks one tile of a Line drone's ride takes: three times as fast as running.
+pub const RIDE_STEP_TICKS: u64 = 1;
 /// One tile is 1.0 Godot unit (1 m); a ~1.8 m humanoid occupies one tile footprint.
 pub const TILE_SIZE: f32 = 1.0;
 /// Tiles per chunk edge.

@@ -1,14 +1,14 @@
 -- The server script API. Written by `content-check --write`; do not edit.
 
-export type ItemKey = "item.bin_lid" | "item.burnt_fish" | "item.canvas_pack" | "item.charge_cell" | "item.cooked_canal_fish" | "item.cooked_eel" | "item.cooked_mudcarp" | "item.copper_wire" | "item.crossing_deed" | "item.eel_trap" | "item.empty_tin" | "item.gnawed_bone" | "item.grip_brace" | "item.hand_line" | "item.hard_hat" | "item.nail_gun" | "item.nails" | "item.pipe_wrench" | "item.plank" | "item.pry_bar" | "item.rag" | "item.ration_bar" | "item.raw_canal_fish" | "item.raw_eel" | "item.raw_mudcarp" | "item.relay_contact" | "item.scrap_steel" | "item.scrip" | "item.shiv" | "item.spent_cell" | "item.spring_steel" | "item.violation_notice" | "item.welding_mask" | "item.work_gloves"
+export type ItemKey = "item.bin_lid" | "item.burnt_fish" | "item.canvas_pack" | "item.charge_cell" | "item.cooked_canal_fish" | "item.cooked_eel" | "item.cooked_mudcarp" | "item.copper_wire" | "item.crossing_deed" | "item.eel_trap" | "item.empty_tin" | "item.gnawed_bone" | "item.grip_brace" | "item.hand_line" | "item.hard_hat" | "item.nail_gun" | "item.nails" | "item.pipe_wrench" | "item.plank" | "item.pry_bar" | "item.rag" | "item.ration_bar" | "item.raw_canal_fish" | "item.raw_eel" | "item.raw_mudcarp" | "item.scrap_steel" | "item.scrip" | "item.shiv" | "item.spent_cell" | "item.spring_steel" | "item.violation_notice" | "item.welding_mask" | "item.work_gloves"
 export type NpcKey = "npc.acres_chair" | "npc.acres_grocer" | "npc.acres_guard" | "npc.acres_resident" | "npc.bank_clerk_odile" | "npc.canal_fisher" | "npc.clinic_medic" | "npc.deep_water" | "npc.dockhand_mara" | "npc.eel_run" | "npc.feral_dog" | "npc.fishing_spot" | "npc.hauler" | "npc.scavenger" | "npc.shopkeeper_bel" | "npc.signal_watcher" | "npc.slag_rat" | "npc.stationmaster_ostrik" | "npc.yard_guard" | "npc.yard_shunter"
-export type ObjectKey = "object.ad_screen" | "object.cable_spool" | "object.coke_slag" | "object.cookfire" | "object.derailed_wagon" | "object.filing_cabinet" | "object.handcar" | "object.ladder_down" | "object.ladder_up" | "object.line_wreck" | "object.manhole" | "object.slag_heap" | "object.stairs_down" | "object.stairs_up" | "object.teller_window" | "object.terminal" | "object.vending_machine" | "object.workbench"
+export type ObjectKey = "object.ad_screen" | "object.cable_spool" | "object.coke_slag" | "object.cookfire" | "object.derailed_wagon" | "object.drone_acres" | "object.drone_cokeworks" | "object.drone_junction" | "object.filing_cabinet" | "object.ladder_down" | "object.ladder_up" | "object.manhole" | "object.slag_heap" | "object.stairs_down" | "object.stairs_up" | "object.teller_window" | "object.terminal" | "object.vending_machine" | "object.workbench"
 export type Player = { name: string, x: number, y: number, level: number }
 export type Placed = { x: number, y: number, level: number, rot: number, width: number, length: number }
 
 declare function on_npc(npc: NpcKey, option: string, run: (player: Player) -> ()): ()
 declare function on_object(object: ObjectKey, option: string, run: (player: Player, object: Placed) -> ()): ()
-declare function board(): boolean
+declare function ride(station: ObjectKey): boolean
 declare function move_to(x: number, y: number, level: number): boolean
 declare function level_of(skill: "salvaging" | "fabrication" | "fishing" | "cooking" | "attack" | "strength" | "defence" | "constitution" | "ranged"): number
 declare function on_npc_timer(npc: NpcKey, name: string, beats: { number }, run: () -> ()): ()
@@ -23,5 +23,5 @@ declare function options(first: string, ...: string): number
 declare function message(text: string): ()
 declare function has(item: ItemKey, count: number?): boolean
 declare function exchange(trade: { take: { [ItemKey]: number }?, give: { [ItemKey]: number }? }): boolean
-declare var: ((key: "var.combat_style" | "var.crossing" | "var.handcar" | "var.line_cleared" | "var.mara_errand" | "var.mara_told" | "var.playtime") -> number)
-declare set_var: ((key: "var.combat_style" | "var.crossing" | "var.handcar" | "var.line_cleared" | "var.mara_errand" | "var.mara_told" | "var.playtime", value: number) -> ())
+declare var: ((key: "var.combat_style" | "var.crossing" | "var.mara_errand" | "var.mara_told" | "var.playtime") -> number)
+declare set_var: ((key: "var.combat_style" | "var.crossing" | "var.mara_errand" | "var.mara_told" | "var.playtime", value: number) -> ())

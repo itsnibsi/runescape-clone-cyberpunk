@@ -324,12 +324,15 @@ func _draw_overlays() -> void:
 ## The target box, what is true of us and the low health rim, from what the views already know.
 func _draw_combat(delta: float) -> void:
 	var shown := {}
+	var above := Vector2.ZERO
 	if views.has(combat_hud.target) and npcs.has(combat_hud.target):
 		var def: Dictionary = npcs[combat_hud.target]
 		var health: Vector2i = views[combat_hud.target].health()
 		shown = {"name": def.name, "level": def.level, "current": health.x, "max": health.y,
 			"effects": views[combat_hud.target].effects_text()}
-	combat_hud.show_target(shown, delta)
+		var view: Node3D = views[combat_hud.target]
+		above = rig.camera.unproject_position(view.position + Vector3.UP * (view.bounds().size.y + 0.4))
+	combat_hud.show_target(shown, above, delta)
 	var own: int = conn.own_id()
 	var bar: Rect2 = windows.window_rect("bar")
 	combat_hud.show_self(views[own].effects_text() if views.has(own) else "", _health.x, _health.y,
@@ -449,10 +452,10 @@ func _entries_at(pos: Variant) -> Array:
 	var targets: Array = [] if pos == null else targets_at(pos)
 	var walkable: bool = pos != null and tile_at_screen(pos) != null
 	if using.is_empty():
-		return Interaction.entries(targets, walkable, riding)
+		return Interaction.entries(targets, walkable)
 	return Interaction.use_entries(targets, walkable, using.slot, using.name)
 
-## We are on a handcar: the menu can step us off.
+## We are on a Line drone: carried to the end of the line, taking no orders.
 var riding := false
 
 func open_menu(pos: Vector2) -> void:
@@ -471,14 +474,6 @@ func perform(entry: Dictionary) -> bool:
 			return _walk(entry.tile)
 		"cancel":
 			stop_using()
-		"getoff":
-			if _can_send():
-				conn.get_off()
-				return true
-		"cargo":
-			if _can_send():
-				conn.open_cargo()
-				return true
 		"use":
 			_start_using(entry.target.slot)
 		"wear":
@@ -565,12 +560,6 @@ func _open_bank(items: Array) -> void:
 	stop_using()
 	menu.close()
 	bank.open(items)
-	_shade_windows()
-
-func _open_cargo(items: Array) -> void:
-	stop_using()
-	menu.close()
-	bank.open_cargo(items)
 	_shade_windows()
 
 func _open_shop(id: int, items: Array) -> void:
@@ -669,7 +658,8 @@ func _can_send() -> bool:
 ## The mark appears immediately (cosmetic); the entity only moves when the server says so. A tile that cannot be
 ## reached gets none: the server still walks as near as it can.
 func _walk(tile: Variant) -> bool:
-	if tile == null or not _can_send():
+	# A rider takes no orders; the drone is carrying them to the end of the line.
+	if tile == null or riding or not _can_send():
 		return false
 	conn.walk_to(tile.x, tile.y, run_enabled)
 	destination = tile
@@ -748,8 +738,6 @@ func _handle_event(event: Dictionary) -> void:
 				views[event.speaker].say(event.text)
 		"bank_opened":
 			_open_bank(event.items)
-		"cargo_opened":
-			_open_cargo(event.items)
 		"bank":
 			bank.grid.show_items(event.items)
 		"bank_closed":

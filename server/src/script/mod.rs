@@ -108,8 +108,9 @@ pub enum Request {
     Charge,
     /// The player's level in a skill, answered with a number.
     Level(Skill),
-    /// Climb onto the handcar at the player's tile, which must be on the track; answered yes or no.
-    Board,
+    /// Ride the Line to the drone station with this object id, from the player's tile, which must be on the track;
+    /// answered yes or no.
+    Ride(u32),
     /// Move the NPC whose timer this is to another of its places.
     Relocate,
     /// Stand the player on this tile at once, if it can be stood on; answered yes or no.
@@ -180,6 +181,7 @@ struct Var {
 /// What the keys in scripts stand for.
 struct Keys {
     items: BTreeMap<String, u32>,
+    objects: BTreeMap<String, u32>,
     vars: BTreeMap<String, Var>,
 }
 
@@ -188,6 +190,8 @@ impl Keys {
         let defs = &content.defs;
         let items = defs.items.keys();
         let items = items.filter_map(|key| Some((key.clone(), content.ids.id(key)?)));
+        let objects = defs.objects.keys();
+        let objects = objects.filter_map(|key| Some((key.clone(), content.ids.id(key)?)));
         let vars = defs.vars.iter().filter_map(|(key, def)| {
             let (default, boolean) = match def.default {
                 VarValue::Int(n) => (n, false),
@@ -203,6 +207,7 @@ impl Keys {
         });
         Keys {
             items: items.collect(),
+            objects: objects.collect(),
             vars: vars.collect(),
         }
     }

@@ -6939,3 +6939,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 507, 0, -71)
 script = ExtResource("7_scf7k")
 height = -0.5
 radius = 9.0
+
+[node name="DroneAcres" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 473.5, 0, -45.5)
+script = ExtResource("3_jgtys")
+key = "object.drone_acres"
