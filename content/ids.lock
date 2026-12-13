@@ -3,7 +3,7 @@ version = 1
 
 [next]
 item = 35
-npc = 25
+npc = 27
 object = 83
 var = 8
 shop = 3
@@ -48,8 +48,10 @@ work_gloves = 14
 
 [npc]
 acres_chair = 13
+acres_clerk = 25
 acres_grocer = 14
 acres_guard = 15
+acres_nurse = 26
 acres_platform_warden = 22
 acres_resident = 16
 bank_clerk_odile = 8

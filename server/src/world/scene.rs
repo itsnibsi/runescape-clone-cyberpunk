@@ -617,6 +617,37 @@ mod tests {
         assert!((west..east).contains(&middle));
     }
 
+    /// Pleasant Acres has a clinic and a bank of its own, and both can be walked up to from its tram stop.
+    #[test]
+    fn pleasant_acres_has_a_clinic_and_a_bank_within_reach_of_its_stop() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
+        let content = Content::load(&root).unwrap();
+        let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
+        let scene = Scene::new(&content, &map);
+        let mut clinics: Vec<_> = map
+            .npcs
+            .iter()
+            .filter(|n| content.defs.npcs[&n.key].clinic)
+            .map(|n| n.key.as_str())
+            .collect();
+        clinics.sort_unstable();
+        assert_eq!(clinics, ["npc.acres_nurse", "npc.clinic_medic"]);
+        let clerk = scene.npcs.iter().find(|n| n.name == "Walt").unwrap();
+        assert_eq!(clerk.options, ["Bank", "Talk to"]);
+        let acres = content.ids.id("object.station_acres").unwrap();
+        let from = scene.stops.iter().find(|s| s.object == acres).unwrap();
+        let start = TileCoord::new(from.rail.0, from.rail.1 - 2, from.rail.2);
+        for name in ["Walt", "Nurse Pruitt"] {
+            let npc = scene.npcs.iter().find(|n| n.name == name).unwrap();
+            let target = npc.footprint();
+            let goal = TileCoord::new(target.x, target.y, target.plane);
+            let found = find_path_to(&map.collision, start, goal, |at| {
+                in_reach(&map.collision, at, &target, false)
+            });
+            assert!(found.reached, "{name} at {:?}", npc.pos);
+        }
+    }
+
     /// The shipped content: the junction's people and heaps, all reachable from the player start.
     #[test]
     fn the_junction_has_its_people_and_heaps_all_reachable() {

@@ -19,6 +19,7 @@ ladders between levels, the buried rail yard, and squares built ahead of the pla
       _Built 2026-12-11; to be judged in play._
 - [ ] **A reason to go.** Quests or work out east that the junction cannot give. _To be proposed; the user's call._
 - [ ] **A second town.** Pleasant Acres holds up as a place: a bank or a way to bank, a shop, a clinic to wake at.
+      _Built 2026-12-13 (Walt's credit union hatch, Dell's commissary, Nurse Pruitt; nearest-clinic respawn); to be judged in play._
 - [ ] **Interface from the design books** (approved earlier): target box, hits by kind, low-life warning, effect
       strip, level-up banner naming the unlock, next unlock on a skill, quest-started banner, locked dialogue options.
       _Built 2026-12-13; hits by kind and locked options too (protocol 32), to be judged in play._

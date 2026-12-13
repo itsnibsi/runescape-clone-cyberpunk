@@ -30,7 +30,7 @@ Any two creatures can fight; creatures are all melee. Looks are placeholders.
   a beat while idle. A player who is working or walking away is not pulled into a fight by being hit.
 - **Death of an NPC:** its drops (the `always` table, then one pick from `main` by weight, `nothing` being a weight)
   fall where it stood, the killer's alone for 100 beats (audit `npc_drop`). It comes back at home after `respawn` beats.
-- **Death of a player:** wake at the clinic (the medic's tile) at full health, fight over. Worn gear stays on;
+- **Death of a player:** wake at the nearest clinic (the tile of a placed NPC marked `clinic = true`, on the same level if there is one, ties to the lower coordinates; the spawn if there is none) at full health, fight over. Worn gear stays on;
   everything carried goes into a recovery cache (below).
 - **Client:** a health bar over anyone hurt (one shader, `health_bar.gdshader`, so the fill cannot drift from its frame),
   hit numbers that rise from the target, drawn by kind (`HitKind`): a plain number, `-` for a miss, `[n]` guarded, `n!` sure, `~n` over time, each in its own colour, and Health in the Skills window. A model that animates itself

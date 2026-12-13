@@ -79,6 +79,21 @@ pub(super) enum Event {
     },
 }
 
+/// Where someone who fell at `from` wakes: the nearest clinic on their level, else the nearest on any, else `spawn`.
+/// Ties go to the lower coordinates, so the same fall always has the same answer.
+pub(super) fn wake_at(clinics: &[TileCoord], spawn: TileCoord, from: TileCoord) -> TileCoord {
+    let key = |c: &TileCoord| {
+        (
+            c.plane != from.plane,
+            chebyshev(*c, from),
+            c.plane,
+            c.x,
+            c.y,
+        )
+    };
+    clinics.iter().copied().min_by_key(key).unwrap_or(spawn)
+}
+
 /// A dead NPC, waiting to stand at home again.
 #[derive(Clone, Debug)]
 pub(super) struct Respawn {
@@ -793,7 +808,8 @@ impl World {
             }
         }
         let lines = self.leave_cache(id);
-        let clinic = self.cfg.clinic.unwrap_or(self.cfg.spawn);
+        let fell = self.players.get(&id).map_or(self.cfg.spawn, |p| p.pos);
+        let clinic = wake_at(&self.cfg.clinics, self.cfg.spawn, fell);
         self.teleport(id, clinic);
         self.jumped.insert(id.0);
         if let Some(player) = self.players.get_mut(&id) {

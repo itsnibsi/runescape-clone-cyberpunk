@@ -2826,6 +2826,16 @@ x = 476
 y = 18
 
 [[npc]]
+key = "npc.acres_clerk"
+x = 479
+y = 18
+
+[[npc]]
+key = "npc.acres_nurse"
+x = 476
+y = 23
+
+[[npc]]
 key = "npc.acres_grocer"
 x = 471
 y = 21

@@ -1,3 +1,4 @@
+use super::combat::wake_at;
 use super::demo::open_map;
 use super::player::ConnId;
 use super::scene::{Drop, Fight, ItemInfo, NpcLife, Scene, SceneNpc, VarInfo};
@@ -108,10 +109,14 @@ pub(super) fn scene(fight: Fight) -> Scene {
 }
 
 fn world_with(fight: Fight, seed: u64) -> TestWorld {
+    world_with_clinics(fight, seed, vec![t(30, 30)])
+}
+
+fn world_with_clinics(fight: Fight, seed: u64, clinics: Vec<TileCoord>) -> TestWorld {
     let cfg = WorldConfig {
         seed,
         autosave_ticks: 0,
-        clinic: Some(t(30, 30)),
+        clinics,
         ..WorldConfig::default()
     };
     TestWorld::with_scene(cfg, open_map(), scene(fight))
@@ -752,4 +757,56 @@ fn a_sure_hit_is_told_as_one_and_only_once() {
         .collect();
     assert_eq!(mine[0].3, HitKind::Sure, "{mine:?}");
     assert!(mine[1..].iter().all(|s| s.3 != HitKind::Sure), "{mine:?}");
+}
+
+fn killer() -> Fight {
+    Fight {
+        attack: 99,
+        strength: 99,
+        damage: 500,
+        accuracy: 500,
+        ..dog()
+    }
+}
+
+/// Where a player knocked out beside the dog wakes, with these clinics.
+fn wakes_at(clinics: Vec<TileCoord>) -> TileCoord {
+    let mut w = world_with_clinics(killer(), 1, clinics.clone());
+    let c = w.join_carrying(t(HOME.0 - 1, HOME.1), &[]);
+    w.step(1);
+    attack(&mut w, c);
+    for _ in 0..60 {
+        w.beat();
+        if clinics.contains(&w.pos(c)) {
+            break;
+        }
+    }
+    w.pos(c)
+}
+
+#[test]
+fn being_knocked_out_wakes_you_at_the_nearest_clinic() {
+    let (far, near) = (t(30, 30), t(HOME.0 + 2, HOME.1 + 2));
+    assert_eq!(wakes_at(vec![far, near]), near);
+    assert_eq!(wakes_at(vec![near, far]), near);
+    assert_eq!(wakes_at(vec![far]), far);
+}
+
+#[test]
+fn clinics_the_same_distance_away_always_pick_the_same_one() {
+    // Three tiles from the fall, either side.
+    let (a, b) = (t(HOME.0 - 4, HOME.1), t(HOME.0 + 2, HOME.1));
+    assert_eq!(wakes_at(vec![a, b]), wakes_at(vec![b, a]));
+}
+
+#[test]
+fn wake_at_prefers_the_same_level_then_the_nearest_then_the_spawn() {
+    let spawn = t(1, 1);
+    let up = |x, y| TileCoord::new(x, y, 1);
+    let from = t(10, 10);
+    assert_eq!(wake_at(&[], spawn, from), spawn);
+    // A far clinic on the same level beats a near one on another.
+    assert_eq!(wake_at(&[up(11, 10), t(40, 10)], spawn, from), t(40, 10));
+    // With none on the level, the nearest anywhere.
+    assert_eq!(wake_at(&[up(50, 10), up(12, 10)], spawn, from), up(12, 10));
 }

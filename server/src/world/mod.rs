@@ -115,8 +115,8 @@ pub const DEFAULT_MAX_INTENTS_PER_TICK: usize = 4;
 
 pub struct WorldConfig {
     pub spawn: TileCoord,
-    /// Where a player who is knocked out wakes; the spawn if unset.
-    pub clinic: Option<TileCoord>,
+    /// Where a player who is knocked out may wake: the nearest of these, else the spawn.
+    pub clinics: Vec<TileCoord>,
     /// Tile rectangles with a rule (`shared::zones`).
     pub zones: Vec<shared::zones::Zone>,
     pub max_intents_per_player_per_tick: usize,
@@ -135,7 +135,7 @@ impl Default for WorldConfig {
     fn default() -> Self {
         Self {
             spawn: TileCoord::new(32, 32, 0),
-            clinic: None,
+            clinics: Vec::new(),
             zones: Vec::new(),
             max_intents_per_player_per_tick: DEFAULT_MAX_INTENTS_PER_TICK,
             autosave_ticks: DEFAULT_AUTOSAVE_TICKS,

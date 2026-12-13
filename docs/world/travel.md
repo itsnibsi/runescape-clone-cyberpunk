@@ -63,5 +63,5 @@ Built so far (`client/scripts/horizon.gd`): the City and the Mountain, on their 
 them. Their positions are constants there; the data file waits for more landmarks. Neither turns into real geometry yet.
 
 ## Death and return
-A knock-out wakes you at the nearest clinic you have visited in that region (the junction's medic, Grainhold's co-op
+A knock-out wakes you at the nearest clinic you have visited in that region (built so far: the nearest clinic placed, visited or not, with the junction's medic and Pleasant Acres' nurse as the two) (the junction's medic, Grainhold's co-op
 nurse, Silt's net-loft surgeon, Gatehouse's clinic, Gate Zero's medic). The recovery cache rules are in `combat.md`.

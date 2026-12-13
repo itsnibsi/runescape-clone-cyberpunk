@@ -56,7 +56,7 @@ fn world() -> TestWorld {
     };
     let cfg = WorldConfig {
         autosave_ticks: 0,
-        clinic: Some(t(CLINIC.0, CLINIC.1)),
+        clinics: vec![t(CLINIC.0, CLINIC.1)],
         dev: true,
         ..WorldConfig::default()
     };

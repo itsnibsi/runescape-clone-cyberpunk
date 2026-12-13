@@ -118,7 +118,7 @@ fn world_on(fight: Fight, map: CollisionMap) -> TestWorld {
     let cfg = WorldConfig {
         seed: 3,
         autosave_ticks: 0,
-        clinic: Some(t(30, 30)),
+        clinics: vec![t(30, 30)],
         dev: true,
         ..WorldConfig::default()
     };

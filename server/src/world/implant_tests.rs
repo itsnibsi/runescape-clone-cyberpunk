@@ -54,7 +54,7 @@ fn world_with(fight: Fight) -> TestWorld {
     let cfg = WorldConfig {
         seed: 7,
         autosave_ticks: 0,
-        clinic: Some(t(30, 30)),
+        clinics: vec![t(30, 30)],
         dev: true,
         ..WorldConfig::default()
     };

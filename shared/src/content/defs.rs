@@ -237,6 +237,9 @@ pub struct NpcDef {
     /// It can be fought.
     #[serde(default)]
     pub fight: Option<FightDef>,
+    /// A knocked-out player may wake where this one stands: the nearest such place is theirs.
+    #[serde(default)]
+    pub clinic: bool,
 }
 
 /// Something made at a station out of other things.

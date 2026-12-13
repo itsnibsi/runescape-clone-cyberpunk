@@ -49,7 +49,7 @@ fn world(npcs: &[(Fight, TileCoord)], map: CollisionMap) -> TestWorld {
     let cfg = WorldConfig {
         seed: 3,
         autosave_ticks: 0,
-        clinic: Some(t(10, 10)),
+        clinics: vec![t(10, 10)],
         ..WorldConfig::default()
     };
     TestWorld::with_scene(cfg, map, scene)

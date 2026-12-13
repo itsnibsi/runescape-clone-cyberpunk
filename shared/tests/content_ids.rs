@@ -36,6 +36,7 @@ fn defs(items: &[&str], npcs: &[&str]) -> Defs {
             gather: None,
             in_water: false,
             fight: None,
+            clinic: false,
         };
         defs.npcs.insert(format!("npc.{name}"), def);
     }
