@@ -6571,6 +6571,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 511.5, 0, -127.5)
 script = ExtResource("3_jgtys")
 key = "object.broadleaf"
 
+[node name="StationAcres" type="Node3D" parent="Objects" unique_id=811436970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 473.5, 0, -43.5)
+script = ExtResource("3_jgtys")
+key = "object.station_acres"
+
+[node name="PlatformAcres" type="Node3D" parent="Objects" unique_id=136515281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 468.5, 0, -43.5)
+script = ExtResource("3_jgtys")
+key = "object.platform_clean"
+
 [node name="People" type="Node3D" parent="." unique_id=1964243425]
 
 [node name="AcresGrocer" type="Node3D" parent="People" unique_id=508585266]
@@ -6599,6 +6609,38 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 495.5, 0, -15.5)
 script = ExtResource("4_1xwic")
 key = "npc.acres_resident"
 wander = 3
+
+[node name="PlatformWarden" type="Node3D" parent="People" unique_id=598497686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 470.5, 0, -43.5)
+script = ExtResource("4_1xwic")
+key = "npc.acres_platform_warden"
+
+[node name="PlatformPassenger1" type="Node3D" parent="People" unique_id=1208475328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 476.5, 0, -43.5)
+script = ExtResource("4_1xwic")
+key = "npc.line_passenger"
+wander = 1
+
+[node name="PlatformPassenger2" type="Node3D" parent="People" unique_id=731339908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 478.5, 0, -44.5)
+script = ExtResource("4_1xwic")
+key = "npc.line_passenger"
+wander = 1
+
+[node name="ActresClerk" type="Node3D" parent="People" unique_id=783370395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 479.5, 0, -18.5)
+script = ExtResource("4_1xwic")
+key = "npc.acres_clerk"
+
+[node name="AcresNurse" type="Node3D" parent="People" unique_id=874810648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 476.5, 0, -23.5)
+script = ExtResource("4_1xwic")
+key = "npc.acres_nurse"
+
+[node name="ModelHomeHostess" type="Node3D" parent="People" unique_id=1383047200]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 493.5, 0, -17.5)
+script = ExtResource("4_1xwic")
+key = "npc.model_home_hostess"
 
 [node name="Level1" type="Node3D" parent="." unique_id=1395725636]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -6939,30 +6981,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 507, 0, -71)
 script = ExtResource("7_scf7k")
 height = -0.5
 radius = 9.0
-
-[node name="StationAcres" type="Node3D" parent="Objects"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 473.5, 0, -43.5)
-script = ExtResource("3_jgtys")
-key = "object.station_acres"
-
-[node name="PlatformAcres" type="Node3D" parent="Objects"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 468.5, 0, -43.5)
-script = ExtResource("3_jgtys")
-key = "object.platform_clean"
-
-[node name="PlatformWarden" type="Node3D" parent="People"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 470.5, 0, -43.5)
-script = ExtResource("4_1xwic")
-key = "npc.acres_platform_warden"
-
-[node name="PlatformPassenger1" type="Node3D" parent="People"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 476.5, 0, -43.5)
-script = ExtResource("4_1xwic")
-key = "npc.line_passenger"
-wander = 1
-
-[node name="PlatformPassenger2" type="Node3D" parent="People"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 478.5, 0, -44.5)
-script = ExtResource("4_1xwic")
-key = "npc.line_passenger"
-wander = 1

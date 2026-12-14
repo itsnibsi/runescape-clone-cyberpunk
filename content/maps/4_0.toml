@@ -523,6 +523,12 @@ y = 38
 rot = 0
 
 [[object]]
+key = "object.workbench"
+x = 272
+y = 41
+rot = 0
+
+[[object]]
 key = "object.platform_soot"
 x = 277
 y = 43
@@ -1075,6 +1081,11 @@ y = 63
 rot = 0
 
 [[npc]]
+key = "npc.coke_foreman"
+x = 275
+y = 41
+
+[[npc]]
 key = "npc.cokeworks_hand"
 x = 279
 y = 43
@@ -1114,14 +1125,3 @@ key = "npc.slag_rat"
 x = 302
 y = 52
 wander = 4
-
-[[npc]]
-key = "npc.coke_foreman"
-x = 275
-y = 41
-
-[[object]]
-key = "object.workbench"
-x = 272
-y = 41
-rot = 0

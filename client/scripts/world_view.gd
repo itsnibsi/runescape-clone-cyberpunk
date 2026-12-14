@@ -19,6 +19,7 @@ const Cursors := preload("res://scripts/cursors.gd")
 const GroundMarker := preload("res://scripts/ground_marker.gd")
 const Minimap := preload("res://scripts/minimap.gd")
 const Horizon := preload("res://scripts/horizon.gd")
+const AreaLook := preload("res://scripts/area_look.gd")
 ## The dark below ground: background and haze.
 const UNDERGROUND := Color(0.035, 0.03, 0.028)
 ## The haze above ground: where it starts and is thickest (metres from the camera), and how thick that is.
@@ -89,6 +90,7 @@ var views: Dictionary = {}  # entity id -> EntityView
 var map: Node3D
 var _backdrop: MeshInstance3D
 var _horizon: Node3D
+var _studio := false  # standing in a studio square (`area_look.gd`): no sky, skyline or drifting things
 var _env: Environment
 var _sun: DirectionalLight3D
 ## The level the player stands on: 0 the ground, below ground negative.
@@ -769,6 +771,10 @@ func _process(delta: float) -> void:
 		# Under the lowest floor drawn: from upstairs the ground below stays in view.
 		_backdrop.position = Vector3(views[own].position.x, minf(TileSpace.floor_y, 0.0) + TileSpace.lowest - 0.05, views[own].position.z)
 		_horizon.follow(views[own].position, delta)
+		var in_studio := AreaLook.is_studio(TileSpace.to_tile(views[own].position))
+		if in_studio != _studio:
+			_studio = in_studio
+			_set_plane(plane)  # redraws the background and haze for the new look
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
 	rig.keys_blocked = settings.visible or chat.active() or typing_amount()
@@ -1312,16 +1318,16 @@ func _set_plane(to: int) -> void:
 	TileSpace.floor_y = TileSpace.plane_y(to)
 	TileSpace.below = to < 0
 	var below := to < 0
-	_horizon.visible = not below
-	_backdrop.visible = not below
+	_horizon.visible = not below and not _studio
+	_backdrop.visible = not below and not _studio
 	_sun.visible = not below
-	_env.background_mode = Environment.BG_COLOR if below else Environment.BG_SKY
-	_env.background_color = UNDERGROUND
-	_env.fog_light_color = UNDERGROUND if below else Horizon.HORIZON
+	_env.background_mode = Environment.BG_COLOR if below or _studio else Environment.BG_SKY
+	_env.background_color = AreaLook.STUDIO_BACKGROUND if _studio and not below else UNDERGROUND
+	_env.fog_light_color = UNDERGROUND if below else (AreaLook.STUDIO_BACKGROUND if _studio else Horizon.HORIZON)
 	_env.fog_mode = Environment.FOG_MODE_EXPONENTIAL if below else Environment.FOG_MODE_DEPTH
 	_env.fog_density = 0.06 if below else HAZE
-	_env.ambient_light_color = Color(0.62, 0.57, 0.5) if below else Color(0.34, 0.43, 0.72)
-	_env.ambient_light_energy = 1.8 if below else 0.75
+	_env.ambient_light_color = Color(0.62, 0.57, 0.5) if below else (AreaLook.STUDIO_AMBIENT if _studio else Color(0.34, 0.43, 0.72))
+	_env.ambient_light_energy = 1.8 if below else (1.0 if _studio else 0.75)
 	minimap.plane = to
 	for id: int in views:
 		views[id].snap(conn.entity_position(id))
@@ -1494,7 +1500,11 @@ func _build_ui() -> void:
 ## Top left: the dev view.
 func _build_corner(layer: CanvasLayer) -> void:
 	dev_view = DevView.new(self)
-	layer.add_child(dev_view)
+	# On a layer of its own above the interface: the F1 readout is never covered by a window, menu or the Esc screen.
+	var top := CanvasLayer.new()
+	top.layer = layer.layer + 50
+	add_child(top)
+	top.add_child(dev_view)
 
 ## The default places are for a 1280 x 720 screen; each window keeps to its corner on others.
 func _build_windows(layer: CanvasLayer) -> void:

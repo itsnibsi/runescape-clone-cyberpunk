@@ -19,12 +19,12 @@ rows = PackedStringArray("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddmmmmmmmmmmmmmmmmm
 
 [node name="Objects" type="Node3D" parent="." unique_id=1708228655]
 
-[node name="StationCokeworks" type="Node3D" parent="Objects"]
+[node name="StationCokeworks" type="Node3D" parent="Objects" unique_id=1794740976]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 282.5, 0, -43.5)
 script = ExtResource("3_y74bj")
 key = "object.station_cokeworks"
 
-[node name="PlatformCokeworks" type="Node3D" parent="Objects"]
+[node name="PlatformCokeworks" type="Node3D" parent="Objects" unique_id=1655496163]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 277.5, 0, -43.5)
 script = ExtResource("3_y74bj")
 key = "object.platform_soot"
@@ -5469,6 +5469,11 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 316.
 script = ExtResource("3_y74bj")
 key = "object.pine"
 
+[node name="Workbench" type="Node3D" parent="Objects" unique_id=1478964226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 272.5, 0, -41.5)
+script = ExtResource("3_y74bj")
+key = "object.workbench"
+
 [node name="People" type="Node3D" parent="." unique_id=822727009]
 
 [node name="SlagRat" type="Node3D" parent="People" unique_id=1275042588]
@@ -5506,6 +5511,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.5, 0, -106.5)
 script = ExtResource("4_jskvs")
 key = "npc.feral_dog"
 wander = 5
+
+[node name="PlatformHand" type="Node3D" parent="People" unique_id=1309288185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 279.5, 0, -43.5)
+script = ExtResource("4_jskvs")
+key = "npc.cokeworks_hand"
+
+[node name="PlatformPassenger1" type="Node3D" parent="People" unique_id=978382616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 284.5, 0, -43.5)
+script = ExtResource("4_jskvs")
+key = "npc.line_passenger"
+wander = 1
+
+[node name="PlatformPassenger2" type="Node3D" parent="People" unique_id=1932502084]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 286.5, 0, -44.5)
+script = ExtResource("4_jskvs")
+key = "npc.line_passenger"
+wander = 1
+
+[node name="CokeForeman" type="Node3D" parent="People" unique_id=1814969102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 275.5, 0, -41.5)
+script = ExtResource("4_jskvs")
+key = "npc.coke_foreman"
 
 [node name="Relief" type="Node3D" parent="." unique_id=855045174]
 
@@ -5566,20 +5593,3 @@ script = ExtResource("5_jqkru")
 height = -2.0
 radius = 10.0
 top = 3.0
-
-[node name="PlatformHand" type="Node3D" parent="People"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 279.5, 0, -43.5)
-script = ExtResource("4_jskvs")
-key = "npc.cokeworks_hand"
-
-[node name="PlatformPassenger1" type="Node3D" parent="People"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 284.5, 0, -43.5)
-script = ExtResource("4_jskvs")
-key = "npc.line_passenger"
-wander = 1
-
-[node name="PlatformPassenger2" type="Node3D" parent="People"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 286.5, 0, -44.5)
-script = ExtResource("4_jskvs")
-key = "npc.line_passenger"
-wander = 1

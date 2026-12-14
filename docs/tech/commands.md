@@ -37,5 +37,6 @@ not `npc:`.)
 The arena: `::tele arena` (or `--at=arena`) stands you in an empty flat square at x 0..63, y 512..575 (square 0, 8), far from the
 world, made by `client/tools/make_arena.gd` into `client/areas/dev/arena.tscn`. Nothing is in it until you spawn it
 (`::spawn`, `::item`, ...). It is not yet kept out of release builds (there is no release pipeline; do it when there is one).
-Exporting the maps now also rewrites `content/maps/4_0.toml` and `7_0.toml`, dropping Foreman Odum and the cokeworks workbench,
-which were added to the files and not the scenes: do not run the exporter over them until the scenes are brought up to date.
+The arena is a "studio" (`client/scripts/area_look.gd`, a table by map square for now, per region once regions are data): a flat
+grey floor on an even grey background, neutral light, and no sky, skyline, drones, bats or embers. Exporting the maps is safe
+again: the cokeworks and Pleasant Acres scenes now hold the NPCs and workbench that had only been written into the map files.

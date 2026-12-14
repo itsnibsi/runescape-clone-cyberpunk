@@ -65,6 +65,8 @@ func submit() -> void:
 	if text.is_empty() or not send.is_valid() or not send.call(text):
 		return
 	input.clear()
+	# Sent: the box lets go, so that the next keys are the game's again (asked for 2026-12-14; it used to keep focus).
+	deactivate()
 
 ## Put `text` in the line and send it, as if typed.
 func submit_text(text: String) -> void:

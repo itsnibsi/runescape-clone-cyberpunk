@@ -2821,6 +2821,11 @@ y = 15
 wander = 3
 
 [[npc]]
+key = "npc.model_home_hostess"
+x = 493
+y = 17
+
+[[npc]]
 key = "npc.acres_chair"
 x = 476
 y = 18
@@ -2831,14 +2836,14 @@ x = 479
 y = 18
 
 [[npc]]
-key = "npc.acres_nurse"
-x = 476
-y = 23
-
-[[npc]]
 key = "npc.acres_grocer"
 x = 471
 y = 21
+
+[[npc]]
+key = "npc.acres_nurse"
+x = 476
+y = 23
 
 [[npc]]
 key = "npc.acres_guard"
@@ -2861,8 +2866,3 @@ key = "npc.line_passenger"
 x = 478
 y = 44
 wander = 1
-
-[[npc]]
-key = "npc.model_home_hostess"
-x = 493
-y = 17

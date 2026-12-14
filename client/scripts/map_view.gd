@@ -5,6 +5,7 @@ extends Node3D
 
 const TileSpace := preload("res://scripts/tile_space.gd")
 const Surfaces := preload("res://scripts/surfaces.gd")
+const AreaLook := preload("res://scripts/area_look.gd")
 const Models := preload("res://scripts/models.gd")
 const Cutaway := preload("res://scripts/cutaway.gd")
 ## How much of a wall stays standing when it is cut away.
@@ -532,6 +533,8 @@ func _prepare() -> void:
 
 ## The blending material for a square's land. Without the textures it falls back to flat dirt.
 func _land_material(square: Vector2i, rows: PackedStringArray) -> Material:
+	if AreaLook.is_studio_square(square):
+		return AreaLook.floor_material()
 	if _ground == null:
 		return _flat_ground
 	var blended := ["dirt", "gravel", "concrete", "grass"]

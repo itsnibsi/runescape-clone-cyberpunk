@@ -692,16 +692,19 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	if world.rig.yaw != yaw or world.run_enabled != running or input.text != "wasd r":
 		return "typing: yaw %s to %s, run %s, text '%s'" % [yaw, world.rig.yaw, world.run_enabled, input.text]
 
-	# Sent: the box clears and stays active; the line comes back with our name and floats over our head.
+	# Sent: the box clears and lets go of the keys; the line comes back with our name and floats over our head.
 	_key(world, KEY_ENTER)
-	if input.text != "" or not chat.active():
+	if input.text != "" or chat.active():
 		return "after sending: '%s', active %s" % [input.text, chat.active()]
 	if not await _until(func() -> bool: return world.messages.lines().has(me + "wasd r")):
 		return "our line never came: %s" % [world.messages.lines()]
 	if world.views[own].speech() != "wasd r":
 		return "over our head: '%s'" % world.views[own].speech()
 	var count: int = world.messages.lines().size()
-	_key(world, KEY_ENTER)
+	_key(world, KEY_ENTER)  # opens chat again (sending let go of it) ...
+	if not chat.active():
+		return "Enter after sending did not open chat"
+	_key(world, KEY_ENTER)  # ... and Enter on an empty line leaves it
 	await _pause()
 	if world.messages.lines().size() != count or chat.active():
 		return "an empty Enter: %d lines, active %s" % [world.messages.lines().size(), chat.active()]
@@ -776,11 +779,12 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	# (The pause also keeps the clicks above out of this tick: the server takes four requests a tick.)
 	await _pause()
 	_press(world, chat.send_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
-	if input.text != "" or not chat.active():
+	if input.text != "" or chat.active():
 		return "Send: '%s', active %s" % [input.text, chat.active()]
 	if not await _until(func() -> bool: return world.messages.lines().has(me + "half")):
 		return "Send sent nothing"
 	await _pause()
+	_key(world, KEY_ENTER)  # sending let go of chat: open it again to type
 	_type(world, "later")
 	_key(world, KEY_ESCAPE)
 	_press(world, chat.send_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
@@ -797,6 +801,7 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 
 	# A long paste is one line, cut at the limit, in a box that stays one line tall.
 	await _pause()
+	_key(world, KEY_ENTER)  # chat let go after sending
 	input.insert_text_at_caret("one\ntwo " + "scrap ".repeat(80))
 	input.text_changed.emit(input.text)
 	for i in 3:
@@ -821,6 +826,7 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	# What could not be sent stays in the box.
 	var send: Callable = chat.send
 	chat.send = func(_text: String) -> bool: return false
+	_key(world, KEY_ENTER)  # chat let go after sending
 	_type(world, "kept")
 	_key(world, KEY_ENTER)
 	if input.text != "kept":
