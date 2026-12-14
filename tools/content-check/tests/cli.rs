@@ -1,3 +1,7 @@
+#![allow(
+    clippy::unwrap_used,
+    reason = "test code: a panic is the failure report"
+)]
 use std::fs;
 use std::path::Path;
 use std::process::Command;

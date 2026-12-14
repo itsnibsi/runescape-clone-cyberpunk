@@ -1,4 +1,8 @@
 //! Real-socket tests: handshake, walking over TCP, and hostile or broken clients.
+#![allow(
+    clippy::unwrap_used,
+    reason = "test code: a panic is the failure report"
+)]
 
 use server::net::{RunningServer, ServerConfig, start_server};
 use server::world::demo::demo_map;

@@ -237,7 +237,7 @@ mod tests {
     fn snap(x: i32) -> CharacterSnapshot {
         CharacterSnapshot {
             position: TileCoord::new(x, 7, 0),
-            run_energy: shared::constants::RUN_ENERGY_MAX,
+            run_energy: RUN_ENERGY_MAX,
             layout: String::new(),
             inventory: Vec::new(),
             worn: Vec::new(),

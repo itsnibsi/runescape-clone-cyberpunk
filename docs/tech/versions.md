@@ -6,6 +6,7 @@
 | Godot | 4.8-stable (CI pinned; local `GODOT` must name the 4.8 console exe) | `project.godot` says `"4.8"`; the API level stays 4.7 until `gdext` adds `api-4-8` (ADR 0025) |
 | godot (gdext) | 0.5.6, feature `api-4-7` | Latest on crates.io; `compatibility_minimum = 4.7` runs on 4.8 |
 | mlua | 0.12.3, features `luau`, `vendored` | needs a C++ compiler (MSVC on Windows); `send` so the world can move to the tick thread |
+| cargo-deny | 0.22.3 | advisories, licences, bans, sources (`deny.toml`); CI job `deny` (pinned by SHA-256); optional locally |
 | luau-lsp | 1.71.0 | type-checks content scripts in CI (pinned by SHA-256); optional locally |
 | cargo-nextest | 0.9.152 | isolated Rust test runner in CI (pinned by SHA-256); paired with `cargo test --doc` |
 | insta | 1.49.0 (dev only) | snapshot testing for shared data, schemas, and diagnostics |
@@ -18,7 +19,7 @@
 | tracing | 0.1.44 | |
 | tracing-subscriber | 0.3.23, feature `env-filter` | `RUST_LOG` filtering; logs go to stderr |
 | postcard | 1.2.0 (`use-std`) | 2.0 is only an RC, see ADR 0002 |
-| serde | 1.0.229 (`derive`) | |
+| serde | 1.0.230 (`derive`) | 1.0.229 was yanked (found by cargo-deny, 2026-12-15) |
 | thiserror | 2.0.21 | |
 | sysinfo | 0.40.5, no default features, `system` | processor and memory use for the dev view (checked 2026-12-08) |
 | toml | 1.2.3 | content definitions and the id lock (checked 2026-12-07) |

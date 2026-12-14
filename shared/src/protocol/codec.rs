@@ -908,7 +908,7 @@ mod tests {
             },
             ServerMessage::Effect {
                 entity: 1,
-                effect: crate::protocol::Effect::Stunned,
+                effect: Effect::Stunned,
                 ticks: 30,
             },
         ] {

@@ -1,4 +1,8 @@
 //! The client session against the real server (in-process, real TCP), and the local server launcher.
+#![allow(
+    clippy::unwrap_used,
+    reason = "test code: a panic is the failure report"
+)]
 
 use client_ext::session::launcher::{LaunchError, LocalServer, StopOutcome};
 use client_ext::session::{ClientEvent, ConnectOptions, DisconnectCause, Session, SessionError};

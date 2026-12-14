@@ -137,7 +137,7 @@ pub fn report_tick(r: &TickReport, budget: &TickBudget) {
         BudgetStatus::Ok => {
             tracing::debug!(
                 tick, players, drain_us, world_us, route_us, total_us, "tick"
-            )
+            );
         }
         BudgetStatus::OverSoft => {
             tracing::warn!(
@@ -148,7 +148,7 @@ pub fn report_tick(r: &TickReport, budget: &TickBudget) {
                 route_us,
                 total_us,
                 "tick over soft budget"
-            )
+            );
         }
         BudgetStatus::OverHard => {
             tracing::error!(
@@ -159,7 +159,7 @@ pub fn report_tick(r: &TickReport, budget: &TickBudget) {
                 route_us,
                 total_us,
                 "tick over hard budget"
-            )
+            );
         }
     }
 }

@@ -719,7 +719,7 @@ impl World {
             })
             .collect();
         let tick = self.tick;
-        for (&id, player) in self.players.iter_mut() {
+        for (&id, player) in &mut self.players {
             let mut left = Vec::new();
             let mut entered = Vec::new();
             for known in player.known.clone() {
@@ -840,7 +840,7 @@ impl World {
                 });
             }
         }
-        for (id, player) in self.players.iter_mut() {
+        for (id, player) in &mut self.players {
             player.looks_sent.clone_from(&looks[&id.0].0);
             player.work_sent = working[&id.0].0;
             player.ride_sent = riding[&id.0].0;
@@ -1535,7 +1535,7 @@ mod tests {
     /// Scripted random play: same seed = same inputs.
     fn play(seed: u64, ticks: u32) -> u64 {
         let mut rng = StdRng::seed_from_u64(seed);
-        let mut w = TestWorld::with_map(WorldConfig::default(), super::demo::demo_map());
+        let mut w = TestWorld::with_map(WorldConfig::default(), demo::demo_map());
         let conns = [w.join(), w.join(), w.join()];
         for _ in 0..ticks {
             for &c in &conns {
@@ -1859,7 +1859,7 @@ mod tests {
 
     #[test]
     fn unusable_saved_positions_fall_back_to_the_spawn() {
-        let mut w = TestWorld::with_map(WorldConfig::default(), super::demo::demo_map());
+        let mut w = TestWorld::with_map(WorldConfig::default(), demo::demo_map());
         let blocked = w.join_as("Blocked", t(40, 30)); // the demo fence
         let unloaded = w.join_as("Unloaded", t(100_000, 100_000));
         let other_plane = w.join_as("Roof", TileCoord::new(32, 32, 2)); // plane 2 is not loaded

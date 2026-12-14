@@ -1,5 +1,9 @@
 //! Login and persistence over real sockets and real database files: characters keep their place across logout,
 //! graceful restarts and a killed process, and bad saves or names are handled without harm.
+#![allow(
+    clippy::unwrap_used,
+    reason = "test code: a panic is the failure report"
+)]
 
 use server::net::{RunningServer, ServerConfig, start_server};
 use server::persist::SqliteStore;

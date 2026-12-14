@@ -258,7 +258,7 @@ mod tests {
     fn a_counter_is_reached_across_in_a_straight_line() {
         let mut m = open();
         m.add(t(10, 10), F::BLOCKED);
-        let counters = std::collections::BTreeSet::from([(10, 10)]);
+        let counters = BTreeSet::from([(10, 10)]);
         let clerk = one(9, 10);
         assert!(across_counter(&m, &counters, t(11, 10), &clerk));
         for not in [t(12, 10), t(11, 11), t(11, 9), t(10, 11)] {
@@ -274,7 +274,7 @@ mod tests {
 
     #[test]
     fn a_wall_on_either_side_of_a_counter_stops_it() {
-        let counters = std::collections::BTreeSet::from([(10, 10)]);
+        let counters = BTreeSet::from([(10, 10)]);
         for (tile, wall) in [(t(11, 10), F::WALL_W), (t(10, 10), F::WALL_W)] {
             let mut m = open();
             m.add(tile, wall);

@@ -210,7 +210,7 @@ mod tests {
     #[test]
     fn a_bank_fits_the_slot_numbers_that_are_sent() {
         assert_eq!(BANK_SLOTS, 240);
-        assert!(BANK_SLOTS <= usize::from(u8::MAX));
+        assert!(u8::try_from(BANK_SLOTS).is_ok());
     }
 
     #[test]

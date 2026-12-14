@@ -28,7 +28,7 @@ pub fn create(root: &Path, kind: &str, name: &str) -> Result<Vec<String>, String
     let content = root.join("content");
     let taken = defined_keys(&content.join("data"));
     let key = format!("{kind}.{name}");
-    let mut clashes = vec![key.clone()];
+    let mut clashes = vec![key];
     if kind == "quest" {
         clashes.push(format!("var.{name}"));
     }

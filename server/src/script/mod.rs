@@ -664,9 +664,8 @@ fn require_function(lua: &Lua, modules: Arc<Mutex<Modules>>) -> mlua::Result<Fun
             return fail("modules poisoned".into());
         };
         modules.loading.pop();
-        let table = match ran? {
-            Value::Table(table) => table,
-            _ => return fail(format!("{name} must return a table")),
+        let Value::Table(table) = ran? else {
+            return fail(format!("{name} must return a table"));
         };
         table.set_readonly(true);
         modules.loaded.insert(file, table.clone());

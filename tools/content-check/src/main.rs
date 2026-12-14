@@ -1,4 +1,5 @@
 //! Validates `content/` and maintains its id lock. Exit codes: 0 fine, 1 problems found, 2 bad arguments.
+#![forbid(unsafe_code)]
 
 mod assets;
 mod diag;
@@ -135,8 +136,7 @@ fn lock_problem(message: impl Into<String>) -> Diagnostic {
 fn read_lock(root: &Path) -> Result<IdLock, Vec<Diagnostic>> {
     let text = fs::read_to_string(root.join(LOCK_FILE))
         .map_err(|e| vec![lock_problem(format!("cannot read: {e}"))])?;
-    IdLock::parse(&text)
-        .map_err(|errors| errors.iter().map(|e| lock_problem(e.to_string())).collect())
+    IdLock::parse(&text).map_err(|errors| errors.iter().map(|e| lock_problem(e.clone())).collect())
 }
 
 /// Replace the lock in one step, so an interrupted run cannot leave half a file.

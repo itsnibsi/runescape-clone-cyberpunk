@@ -187,7 +187,7 @@ fn each_change_is_saved_at_once_with_its_audit_lines() {
     assert_eq!(saves.len(), 1);
     assert_eq!(saves[0].snapshot.worn.len(), 1);
     assert_eq!(saves[0].snapshot.inventory.len(), 1);
-    let lines = |s: &crate::persist::SaveRequest| {
+    let lines = |s: &SaveRequest| {
         let audit = s.audit.iter();
         audit
             .map(|a| (a.item, a.count, a.reason))
@@ -219,7 +219,7 @@ fn worn_things_still_weigh() {
         }
         w.walk(c, 42, 32, true);
         w.beats(3);
-        shared::constants::RUN_ENERGY_MAX - w.world.saves_for_all()[0].snapshot.run_energy
+        RUN_ENERGY_MAX - w.world.saves_for_all()[0].snapshot.run_energy
     };
     assert!(cost(true) > cost(false), "{} {}", cost(true), cost(false));
 }

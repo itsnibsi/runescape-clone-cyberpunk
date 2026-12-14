@@ -102,7 +102,7 @@ fn a_minute_in_the_world_is_counted() {
         playtime: Some(7),
         ..Default::default()
     };
-    let mut w = crate::harness::TestWorld::with_scene(cfg, super::demo::open_map(), scene);
+    let mut w = TestWorld::with_scene(cfg, open_map(), scene);
     let c = w.join();
     w.beats(99);
     let id = w.world.player_for(c).unwrap();

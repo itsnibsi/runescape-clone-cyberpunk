@@ -1,4 +1,8 @@
 //! The real binary loads content before it listens.
+#![allow(
+    clippy::unwrap_used,
+    reason = "test code: a panic is the failure report"
+)]
 
 use shared::coords::TileCoord;
 use shared::protocol::{

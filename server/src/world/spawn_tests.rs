@@ -63,7 +63,7 @@ fn spawned_creatures_stand_on_free_tiles_beside_you() {
     assert_eq!(tiles.len(), 3, "one to a tile");
     for (_, at) in made {
         assert_ne!(at, here);
-        assert!(super::interest::chebyshev(at, here) <= 2);
+        assert!(interest::chebyshev(at, here) <= 2);
     }
 }
 

@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 use server::cli::{USAGE, parse_args};
 use server::net::{ServerConfig, start_server};
 use server::script::{Reloader, ScriptHost, read_sources};

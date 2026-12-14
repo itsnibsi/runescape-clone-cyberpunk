@@ -1,5 +1,6 @@
 //! Runs the scenario library: `scenarios [--json] [--verbose] [--content <dir>] [--dir <scenarios>] [name...]`.
 //! Each scenario runs twice and must replay identically. Exit code 1 if any fails.
+#![forbid(unsafe_code)]
 
 use server::scenario::{load_dir, run};
 use std::path::PathBuf;

@@ -585,7 +585,7 @@ impl Run {
                 (on == 0).then(|| format!("{worn} is not worn or fitted"))
             }
             Expect::Xp { skill, at_least } => {
-                let index = Skill::ALL.iter().position(|s| s == skill).unwrap() as u8;
+                let index = skill.index() as u8;
                 let got = snap
                     .skills
                     .iter()
@@ -677,7 +677,7 @@ pub fn run(root: &Path, scenario: &Scenario) -> Result<Outcome, String> {
         .start
         .skills
         .iter()
-        .map(|(s, xp)| (Skill::ALL.iter().position(|a| a == s).unwrap() as u8, *xp))
+        .map(|(s, xp)| (s.index() as u8, *xp))
         .collect();
     let mut vars = Vec::new();
     for (k, value) in &scenario.start.vars {

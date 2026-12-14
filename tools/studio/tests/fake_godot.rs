@@ -1,4 +1,8 @@
 //! Runs `godot::run` against a stand-in "Godot" that prints a scripted log.
+#![allow(
+    clippy::unwrap_used,
+    reason = "test code: a panic is the failure report"
+)]
 
 use std::path::{Path, PathBuf};
 use studio::godot::{Mode, run};

@@ -1,3 +1,7 @@
+#![allow(
+    clippy::unwrap_used,
+    reason = "test code: a panic is the failure report"
+)]
 use shared::content::{Content, Defs, IdLock, ItemDef, NpcDef};
 use std::fs;
 use tempfile::TempDir;

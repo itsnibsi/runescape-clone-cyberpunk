@@ -166,7 +166,7 @@ fn the_same_seed_gives_the_same_moves() {
     };
     let (first, second) = (play(), play());
     assert_eq!(first, second);
-    let mut places = first.0.clone();
+    let mut places = first.0;
     places.dedup();
     assert!(places.len() > 3, "it gets about: {places:?}");
 }

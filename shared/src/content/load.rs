@@ -523,7 +523,7 @@ impl Loader {
                 }
             }
             if !quest.stages.is_empty() {
-                let mut used = std::collections::BTreeMap::new();
+                let mut used = BTreeMap::new();
                 for (name, value) in &quest.stages {
                     let plain = name.starts_with(|c: char| c.is_ascii_lowercase())
                         && name

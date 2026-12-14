@@ -346,7 +346,7 @@ pub async fn handle_connection<S>(
     .await
     {
         Ok(Ok(Some(ClientMessage::Hello(h)))) => h,
-        Ok(Ok(Some(_))) | Ok(Err(_)) => {
+        Ok(Ok(Some(_)) | Err(_)) => {
             refuse(&mut wr, DisconnectReason::ProtocolError, &cfg).await;
             return;
         }

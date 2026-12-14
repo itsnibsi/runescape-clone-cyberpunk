@@ -1,4 +1,8 @@
 //! The shipped maps hang together: the places in them can be walked to, and every ladder and staircase lands somewhere.
+#![allow(
+    clippy::unwrap_used,
+    reason = "test code: a panic is the failure report"
+)]
 
 use shared::collision::CollisionFlags;
 use shared::content::Content;

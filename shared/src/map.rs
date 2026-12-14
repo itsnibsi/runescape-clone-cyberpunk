@@ -761,7 +761,7 @@ y = 20
         let wet = yard(&spawn(10));
         let row = format!("\"{}{}", ".".repeat(10), "dddddddd");
         let at = wet.rfind(&row).expect("the south row of the patch");
-        let mut text = wet.clone();
+        let mut text = wet;
         text.replace_range(at + 11..at + 12, "w");
         assert!(
             load(&[("0_0.toml", &text)]).is_ok(),

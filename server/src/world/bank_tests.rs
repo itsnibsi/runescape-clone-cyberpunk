@@ -138,7 +138,7 @@ fn withdraw(w: &mut TestWorld, c: ConnId, slot: u8, item: u32, amount: u32) -> V
     send(w, c, ClientMessage::Withdraw { slot, item, amount })
 }
 
-fn list(items: Vec<shared::inventory::SlotItem>) -> Vec<(u8, u32, u32)> {
+fn list(items: Vec<SlotItem>) -> Vec<(u8, u32, u32)> {
     items.iter().map(|s| (s.slot, s.item, s.count)).collect()
 }
 
@@ -428,7 +428,7 @@ fn every_deposit_and_withdrawal_saves_at_once_with_its_audit_line() {
     assert_eq!(saves.len(), 1);
     assert_eq!(list(saves[0].snapshot.bank.clone()), [(0, SCRIP, 3)]);
     assert_eq!(list(saves[0].snapshot.inventory.clone()), [(0, SCRIP, 2)]);
-    let lines = |s: &crate::persist::SaveRequest| -> Vec<(u32, i64, &str)> {
+    let lines = |s: &SaveRequest| -> Vec<(u32, i64, &str)> {
         s.audit
             .iter()
             .map(|a| (a.item, a.count, a.reason))

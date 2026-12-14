@@ -1,3 +1,7 @@
+#![allow(
+    clippy::unwrap_used,
+    reason = "test code: a panic is the failure report"
+)]
 use shared::content::{ContentError, Defs, VarValue, VarbitDef, load_defs};
 use shared::equipment::GearSlot;
 use shared::skills::Skill;

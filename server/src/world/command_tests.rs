@@ -13,7 +13,7 @@ fn every_listed_command_is_known_to_the_server() {
             autosave_ticks: 0,
             ..WorldConfig::default()
         };
-        let mut w = TestWorld::with_map(cfg, super::demo::open_map());
+        let mut w = TestWorld::with_map(cfg, demo::open_map());
         let c = w.join();
         w.step(1);
         w.send(c, ClientMessage::Say { text: name.into() });
@@ -31,9 +31,9 @@ fn the_arena_is_a_flat_empty_square_all_open_to_walk() {
     let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
     for x in 0..64 {
         for y in 512..576 {
-            let at = shared::coords::TileCoord::new(x, y, 0);
+            let at = TileCoord::new(x, y, 0);
             assert!(
-                map.collision.get(at) == shared::collision::CollisionFlags::EMPTY,
+                map.collision.get(at) == CollisionFlags::EMPTY,
                 "something at {x}, {y} in the arena"
             );
         }
@@ -45,13 +45,10 @@ fn every_named_place_can_be_stood_on_in_the_shipped_map() {
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
     let content = shared::content::Content::load(&root).unwrap();
     let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
-    for (name, x, y, level) in shared::commands::PLACES {
-        let at = shared::coords::TileCoord::new(x, y, level);
+    for (name, x, y, level) in PLACES {
+        let at = TileCoord::new(x, y, level);
         let flags = map.collision.get(at);
-        assert!(
-            !flags.contains(shared::collision::CollisionFlags::BLOCKED),
-            "{name}"
-        );
+        assert!(!flags.contains(CollisionFlags::BLOCKED), "{name}");
     }
 }
 
@@ -62,7 +59,7 @@ fn endless_run_costs_nothing() {
         autosave_ticks: 0,
         ..WorldConfig::default()
     };
-    let mut w = TestWorld::with_map(cfg, super::demo::open_map());
+    let mut w = TestWorld::with_map(cfg, demo::open_map());
     let c = w.join_with_energy(10);
     w.step(1);
     w.send(
@@ -76,8 +73,8 @@ fn endless_run_costs_nothing() {
     w.walk(c, from.x + 8, from.y, true);
     let out = w.beats(6);
     assert_ne!(w.pos(c), from);
-    let spent = out.iter().any(|o| {
-        matches!(&o.msg, ServerMessage::RunEnergy { energy } if *energy < shared::constants::RUN_ENERGY_MAX)
-    });
+    let spent = out
+        .iter()
+        .any(|o| matches!(&o.msg, ServerMessage::RunEnergy { energy } if *energy < RUN_ENERGY_MAX));
     assert!(!spent);
 }
