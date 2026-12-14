@@ -1,6 +1,6 @@
 # 0021: One Rust CLI (`studio`), with tool pins read from `ci.yml`
 
-Status: accepted 2026-12-14. Part of Milestone 3 (`docs/plans/2026-12-14-studio-cli-and-schemas.md`).
+Status: accepted 2026-12-14. Part of Milestone 3 (`docs/plans/done/2026-12-14-studio-cli-and-schemas.md`).
 
 ## Decision
 Developer and CI checks live in one cross-platform crate, `tools/studio` (binary `studio`): `check`, `build`, `doctor`, `godot <mode>`.

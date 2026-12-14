@@ -1,6 +1,6 @@
 # 0022: Diagnostic codes by category, and schemas generated from the loader's types
 
-Status: accepted 2026-12-14. Part of Milestone 3 (`docs/plans/2026-12-14-studio-cli-and-schemas.md`, part 2b).
+Status: accepted 2026-12-14. Part of Milestone 3 (`docs/plans/done/2026-12-14-studio-cli-and-schemas.md`, part 2b).
 
 ## Decision
 - `content-check --json` and `studio check --json` print one JSON document. Every problem has a code `RB-CONTENT-nnn`, a category,

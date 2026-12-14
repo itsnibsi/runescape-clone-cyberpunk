@@ -1,0 +1,1 @@
+{"ok":false,"tools":[{"found":"1.100.1","name":"rust","pin":"1.100.1","status":"ok"},{"found":"4.7.2","name":"godot","pin":"4.8","status":"warn"},{"found":null,"name":"taplo","pin":"0.10.0","status":"miss"}]}

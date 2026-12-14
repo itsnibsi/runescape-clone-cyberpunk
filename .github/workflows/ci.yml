@@ -131,6 +131,10 @@ jobs:
           grep -q "EXPORT_OK" export-test.log
           "$GODOT_BIN" --headless --path client -s res://addons/map_export/cli.gd -- --check 2>&1 | tee maps.log
           grep -q "MAPS_OK" maps.log
+      - name: Jig diagnostics model tests
+        run: |
+          "$GODOT_BIN" --headless --path client -s res://addons/jig/model_test.gd 2>&1 | tee jig.log
+          grep -q "JIG_TEST_OK" jig.log
       - name: Net smoke test (client starts the server, joins and walks)
         # Godot runs with the project folder as its working directory, so the server path is relative to `client/`.
         run: |
