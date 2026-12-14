@@ -25,7 +25,7 @@
 - A dev console.
 - More on the Settings window (the user's wish for "a comprehensive settings screen for all kinds of stuff"). It has
   Display (the developer figures) and Developer pages. Candidates: window mode, vsync and frame cap, shadow quality,
-  interface scale, key rebinding, camera zoom and turn speed, reduced motion and flicker, chat options, sound.
+  interface scale, camera zoom and turn speed, colour-blind palettes, chat options, sound. (Key rebinding, reduced motion and flicker are built.)
 - A UI scale setting that sizes panels and the words over the world together.
 - More tree variants (each is built once and shared), and `MultiMesh` for vegetation.
 - Baked lighting for fixed lamps, if shadows cost too much. The sun is to move and the world is assembled at run time, so
@@ -41,9 +41,7 @@
   placement and the map format follow the ground). Take up right after the slice, before more areas are built.
 - Ambient chatter (unprompted remarks and two-NPC exchanges): built and removed on the user's call, as likely to get
   repetitive. Commit `ed800e5` has it, with drafted exchanges, if a rarer or event-driven form is ever wanted.
-- A reduced-motion setting should also still the opening click brackets.
 - Chat: private, crew and trade channels, filter tabs, friends and ignore lists, history across logins, word filtering.
-- A reduced-flicker setting (`docs/design/interface.md`) for lamp and fire wavering, once there is a settings screen.
 - More character builds from the Quaternius packs: today everyone is one of two bodies, repainted.
 
 - Interface: named layout presets, a UI scale slider and key rebinding (they want a fuller settings screen); decide the

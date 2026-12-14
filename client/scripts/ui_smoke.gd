@@ -125,6 +125,25 @@ func _settings() -> Variant:
 	get_viewport().push_input(press.call(KEY_ESCAPE), true)
 	if binds.keys("run")[1] != 0 or controls.key_button("run", 1).text != "—":
 		return "Esc did not leave a key alone"
+	var heard := []
+	controls.accessibility_toggled.connect(func(name: String, on: bool) -> void: heard.append([name, on]))
+	controls.access_box("reduced_flicker").button_pressed = true
+	controls.show_accessibility(false, false)
+	if heard != [["reduced_flicker", true]] or controls.access_box("reduced_flicker").button_pressed:
+		return "the accessibility boxes said %s" % [heard]
+	var Access: Script = load("res://scripts/ui/accessibility.gd")
+	var mark: Node3D = load("res://scripts/ground_marker.gd").new()
+	add_child(mark)
+	mark.show_brackets(Vector3.ZERO, 1.0, 1.0)
+	mark.restart()
+	var closed: float = mark.spread()
+	Access.reduced_motion = true
+	mark.restart()
+	var open: float = mark.spread()
+	Access.reduced_motion = false
+	mark.queue_free()
+	if closed != 0.0 or open <= 0.0:
+		return "reduced motion: marks start %s wide, or %s" % [closed, open]
 	binds.reset()
 	controls.queue_free()
 	var panel: Control = load("res://scripts/ui/options_panel.gd").new({"grid": "Tile grid"}, true)
@@ -140,7 +159,7 @@ func _settings() -> Variant:
 	if said != [["grid", false], "::tick pause"]:
 		return "the Settings window said %s" % [said]
 	var plain: Control = load("res://scripts/ui/options_panel.gd").new({"grid": "Tile grid"}, false)
-	if plain.pages() != ["Display"]:
+	if plain.pages() != ["Display", "Accessibility"]:
 		return "a release build has the pages %s" % [plain.pages()]
 	plain.free()
 	panel.queue_free()

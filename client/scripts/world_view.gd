@@ -49,6 +49,7 @@ const DevOverlays := preload("res://scripts/dev_overlays.gd")
 const OptionsPanel := preload("res://scripts/ui/options_panel.gd")
 const Preferences := preload("res://scripts/preferences.gd")
 const Keybinds := preload("res://scripts/ui/keybinds.gd")
+const Accessibility := preload("res://scripts/ui/accessibility.gd")
 const QuestGuide := preload("res://scripts/quest_guide.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
 const QuestBook := preload("res://scripts/ui/quest_book.gd")
@@ -333,6 +334,15 @@ func _apply_preferences() -> void:
 	options.click_through_toggled.connect(func(on: bool) -> void:
 		windows.set_click_through(on)
 		preferences.write("display", "click_through", on))
+	Accessibility.reduced_motion = preferences.read("access", "reduced_motion", false)
+	Accessibility.reduced_flicker = preferences.read("access", "reduced_flicker", false)
+	options.show_accessibility(Accessibility.reduced_motion, Accessibility.reduced_flicker)
+	options.accessibility_toggled.connect(func(name: String, on: bool) -> void:
+		if name == "reduced_motion":
+			Accessibility.reduced_motion = on
+		else:
+			Accessibility.reduced_flicker = on
+		preferences.write("access", name, on))
 
 func _remember_dev_view() -> void:
 	preferences.write("display", "dev_view", int(dev_view.mode))

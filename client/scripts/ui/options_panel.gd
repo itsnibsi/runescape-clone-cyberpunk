@@ -7,6 +7,8 @@ signal dev_view_picked(mode: int)
 ## Window face opacity picked, from `UiTheme.MIN_OPACITY` to 1.
 signal opacity_changed(value: float)
 signal click_through_toggled(on: bool)
+## `name` is `reduced_motion` or `reduced_flicker`.
+signal accessibility_toggled(name: String, on: bool)
 signal overlay_toggled(name: String, on: bool)
 ## A developer command to send, such as `::tick pause`.
 signal command_pressed(text: String)
@@ -29,6 +31,7 @@ var _commands := {}  # command -> Button
 var _opacity := HSlider.new()
 var _opacity_label := Label.new()
 var _through := CheckBox.new()
+var _access := {}  # setting name -> CheckBox
 var _binds: Variant  # the `Keybinds` being changed, once the Controls page is built
 var _key_buttons := {}  # "action:index" -> Button
 var _waiting := ""  # the key button waiting for a press, as "action:index"
@@ -99,6 +102,23 @@ func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null)
 		_dev_view[mode] = button
 	display.add_child(modes)
 
+	var access := _page("Accessibility")
+	access.add_child(_heading("Motion and light"))
+	for entry: Array in [
+		["reduced_motion", "Reduce motion", "Click marks, experience gains and the like appear where they end up instead of sliding there."],
+		["reduced_flicker", "Reduce flicker", "Lamps and fires burn steadily instead of wavering."],
+	]:
+		var box := CheckBox.new()
+		box.text = entry[1]
+		box.tooltip_text = entry[2]
+		box.focus_mode = Control.FOCUS_NONE
+		box.toggled.connect(func(on: bool) -> void: accessibility_toggled.emit(entry[0], on))
+		access.add_child(box)
+		_access[entry[0]] = box
+	var later := Label.new()
+	later.text = "Colour-blind palettes: not yet."
+	later.add_theme_color_override(&"font_color", UiTheme.DIM)
+	access.add_child(later)
 	if binds != null:
 		show_controls(binds)
 	if developer:
@@ -217,6 +237,14 @@ func _input(event: InputEvent) -> void:
 		else:
 			_notice.text = "%s was taken from: %s." % [_binds.key_name(key), lost]
 	_show_keys()
+
+## Show the accessibility settings as they are now, without saying that anything was picked.
+func show_accessibility(reduced_motion: bool, reduced_flicker: bool) -> void:
+	_access.reduced_motion.set_pressed_no_signal(reduced_motion)
+	_access.reduced_flicker.set_pressed_no_signal(reduced_flicker)
+
+func access_box(name: String) -> CheckBox:
+	return _access.get(name)
 
 func opacity_slider() -> HSlider:
 	return _opacity

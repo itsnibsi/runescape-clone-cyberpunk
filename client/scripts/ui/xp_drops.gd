@@ -4,6 +4,7 @@ extends Control
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const SkillIcon := preload("res://scripts/ui/skill_icon.gd")
+const Accessibility := preload("res://scripts/ui/accessibility.gd")
 const FONT_SIZE := 18
 const SECONDS := 3.0
 const FADE := 0.6
@@ -92,7 +93,8 @@ func _glide(amount: int) -> void:
 	_gliding += 1
 	label.position = at
 	var tween := label.create_tween()
-	tween.tween_property(label, "position:y", at.y - GLIDE_RISE, GLIDE).set_ease(Tween.EASE_OUT)
+	if not Accessibility.reduced_motion:
+		tween.tween_property(label, "position:y", at.y - GLIDE_RISE, GLIDE).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(label, "modulate:a", 0.0, GLIDE * 0.5).set_delay(GLIDE * 0.5)
 	tween.tween_callback(label.queue_free)
 
