@@ -843,6 +843,11 @@
       "additionalProperties": false,
       "description": "A quest as the client shows it: where to go next, by the value of the var its script drives.",
       "properties": {
+        "difficulty": {
+          "default": "",
+          "description": "How hard, for the journal header.",
+          "type": "string"
+        },
         "done": {
           "description": "How it can end, for the quest-complete card: what is listed as the reward at each ending.",
           "items": {
@@ -855,6 +860,11 @@
           "description": "Who asked, for the journal.",
           "type": "string"
         },
+        "length": {
+          "default": "",
+          "description": "How long, for the journal header.",
+          "type": "string"
+        },
         "log": {
           "description": "What has happened, for the journal: every line whose values hold the var's is shown, in order.",
           "items": {
@@ -864,6 +874,28 @@
         },
         "name": {
           "type": "string"
+        },
+        "region": {
+          "default": "",
+          "description": "Where it is, for the journal header.",
+          "type": "string"
+        },
+        "requires": {
+          "default": [],
+          "description": "What it asks for first, as text, for the journal header.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "stages": {
+          "additionalProperties": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "default": {},
+          "description": "Names for the var's values, as `name = value`; typed as `Stage.<quest>.<name>` in scripts. When any are given,\nevery value the log, steps and endings use must have one.",
+          "type": "object"
         },
         "start": {
           "default": "",
@@ -878,13 +910,13 @@
           "type": "array"
         },
         "var": {
-          "description": "A synced int var.",
+          "default": "",
+          "description": "A synced int var. Left out, it is `var.` and the quest's own name, declared for you.",
           "type": "string"
         }
       },
       "required": [
         "name",
-        "var",
         "steps"
       ],
       "type": "object"

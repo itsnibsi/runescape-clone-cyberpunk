@@ -709,3 +709,43 @@ fn errors_carry_a_category_and_a_line() {
         (ErrorKind::Reference, Some(5))
     );
 }
+
+const Q_STEPS: &str = "[[quest.q.steps]]\nat = [1]\ntext = \"Go\"\nplaces = [[1, 1, 0]]\n";
+
+#[test]
+fn a_quest_without_a_var_gets_a_synced_int_var_of_its_own_name() {
+    let text = format!("[quest.q]\nname = \"Q\"\n{Q_STEPS}");
+    let defs = load(&[("a.toml", &text)]).unwrap();
+    assert_eq!(defs.quests["quest.q"].var, "var.q");
+    let var = &defs.vars["var.q"];
+    assert!(var.sync && var.default == VarValue::Int(0));
+}
+
+#[test]
+fn a_quest_names_its_stages_and_its_metadata() {
+    let text = format!(
+        "[quest.q]\nname = \"Q\"\nregion = \"Acres\"\ndifficulty = \"novice\"\nlength = \"short\"\n\
+         requires = [\"Salvaging 5\"]\n[quest.q.stages]\nnot_started = 0\nasked = 1\nended = 2\n{Q_STEPS}\
+         [[quest.q.done]]\nat = [2]\n"
+    );
+    let quest = &load(&[("a.toml", &text)]).unwrap().quests["quest.q"];
+    assert_eq!(quest.stages["asked"], 1);
+    assert_eq!(quest.region, "Acres");
+    assert_eq!(quest.requires, ["Salvaging 5"]);
+}
+
+#[test]
+fn a_quest_value_without_a_declared_stage_is_an_error() {
+    let text = format!(
+        "[quest.q]\nname = \"Q\"\n[quest.q.stages]\nasked = 1\n{Q_STEPS}[[quest.q.done]]\nat = [2]\n"
+    );
+    assert_one_error(&text, "quest.q", "no stage named for 2");
+}
+
+#[test]
+fn a_stage_name_is_a_plain_identifier_and_values_are_not_shared() {
+    let text = format!("[quest.q]\nname = \"Q\"\n[quest.q.stages]\n\"Not Ok\" = 1\n{Q_STEPS}");
+    assert_one_error(&text, "quest.q", "stage name");
+    let text = format!("[quest.q]\nname = \"Q\"\n[quest.q.stages]\na = 1\nb = 1\n{Q_STEPS}");
+    assert_one_error(&text, "quest.q", "share");
+}

@@ -482,6 +482,23 @@ impl Loader {
 
     /// The var each quest follows and the items its steps want.
     fn check_quests(&mut self) {
+        // A quest with no var of its own gets one, named like the quest.
+        let bare: Vec<String> = (self.defs.quests.iter())
+            .filter(|(_, q)| q.var.is_empty())
+            .map(|(key, _)| key.clone())
+            .collect();
+        for key in bare {
+            let var = format!("var.{}", key.trim_start_matches("quest."));
+            let default = VarValue::Int(0);
+            let made = VarDef {
+                default,
+                sync: true,
+            };
+            self.defs.vars.entry(var.clone()).or_insert(made);
+            let file = self.seen[&key].clone();
+            self.seen.entry(var.clone()).or_insert(file);
+            self.defs.quests.get_mut(&key).expect("listed above").var = var;
+        }
         let mut problems = Vec::new();
         for (key, quest) in &self.defs.quests {
             // Something declared but broken already has its own error.
@@ -503,6 +520,33 @@ impl Loader {
             for item in quest.steps.iter().filter_map(|s| s.having.as_ref()) {
                 if !known(item, "item.") {
                     problems.push((key.clone(), format!("no such item {item:?}")));
+                }
+            }
+            if !quest.stages.is_empty() {
+                let mut used = std::collections::BTreeMap::new();
+                for (name, value) in &quest.stages {
+                    let plain = name.starts_with(|c: char| c.is_ascii_lowercase())
+                        && name
+                            .chars()
+                            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+                    if !plain {
+                        problems.push((
+                            key.clone(),
+                            format!("stage name {name:?} must be lower_snake_case"),
+                        ));
+                    }
+                    if let Some(other) = used.insert(*value, name) {
+                        let message = format!("stages {other} and {name} share the value {value}");
+                        problems.push((key.clone(), message));
+                    }
+                }
+                let wanted = (quest.log.iter().flat_map(|l| &l.at))
+                    .chain(quest.steps.iter().flat_map(|s| &s.at))
+                    .chain(quest.done.iter().flat_map(|d| &d.at));
+                let missing: std::collections::BTreeSet<i32> =
+                    wanted.filter(|v| !used.contains_key(*v)).copied().collect();
+                for value in missing {
+                    problems.push((key.clone(), format!("no stage named for {value}")));
                 }
             }
             // An ending is a state after the last step: positive, and with no step of its own.

@@ -449,8 +449,25 @@ impl VarbitDef {
 #[serde(deny_unknown_fields)]
 pub struct QuestDef {
     pub name: String,
-    /// A synced int var.
+    /// A synced int var. Left out, it is `var.` and the quest's own name, declared for you.
+    #[serde(default)]
     pub var: String,
+    /// Names for the var's values, as `name = value`; typed as `Stage.<quest>.<name>` in scripts. When any are given,
+    /// every value the log, steps and endings use must have one.
+    #[serde(default)]
+    pub stages: BTreeMap<String, i32>,
+    /// Where it is, for the journal header.
+    #[serde(default)]
+    pub region: String,
+    /// How hard, for the journal header.
+    #[serde(default)]
+    pub difficulty: String,
+    /// How long, for the journal header.
+    #[serde(default)]
+    pub length: String,
+    /// What it asks for first, as text, for the journal header.
+    #[serde(default)]
+    pub requires: Vec<String>,
     /// Where to take it up, for the journal while the var is still 0.
     #[serde(default)]
     pub start: String,

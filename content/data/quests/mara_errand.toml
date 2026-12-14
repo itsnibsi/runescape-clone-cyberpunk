@@ -3,6 +3,15 @@ name = "Mara's count"
 var = "var.mara_errand"
 start = "Mara, on the square in Brakeman's Cross, is one short of something."
 giver = "Mara, Brakeman's Cross"
+region = "Brakeman's Cross"
+difficulty = "Novice"
+length = "Short"
+
+[quest.errand.stages]
+not_started = 0
+asked = 1
+plank_given = 2
+done = 3
 
 [[quest.errand.log]]
 at = [1, 2, 3]

@@ -51,6 +51,29 @@ pub fn definitions(content: &Content) -> String {
         read.push("((key: never) -> number)".into());
         write.push("((key: never, value: number) -> ())".into());
     }
+    // `Stage.<quest>.<name>`: the quest var's named values.
+    let stages: Vec<String> = defs
+        .quests
+        .iter()
+        .filter(|(_, quest)| !quest.stages.is_empty())
+        .map(|(key, quest)| {
+            let names: Vec<String> = quest
+                .stages
+                .keys()
+                .map(|n| format!("{n}: number"))
+                .collect();
+            format!(
+                "{}: {{ {} }}",
+                key.trim_start_matches("quest."),
+                names.join(", ")
+            )
+        })
+        .collect();
+    let stages = if stages.is_empty() {
+        "{}".into()
+    } else {
+        format!("{{ {} }}", stages.join(", "))
+    };
     format!(
         r#"-- The server script API. Written by `content-check --write`; do not edit.
 
@@ -79,6 +102,7 @@ declare function has(item: ItemKey, count: number?): boolean
 declare function exchange(trade: {{ take: {{ [ItemKey]: number }}?, give: {{ [ItemKey]: number }}? }}): boolean
 declare var: {}
 declare set_var: {}
+declare Stage: {stages}
 "#,
         read.join(" & "),
         write.join(" & "),

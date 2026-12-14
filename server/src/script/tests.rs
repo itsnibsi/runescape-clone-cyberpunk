@@ -31,12 +31,23 @@ options = ["Climb-down", "Look"]
 [var.count]
 type = "int"
 default = 5
+sync = true
 [var.seen]
 type = "bool"
+[quest.tally]
+name = "Tally"
+var = "var.count"
+[quest.tally.stages]
+not_started = 0
+counted = 5
+[[quest.tally.steps]]
+at = [0]
+text = "Count"
+places = [[1, 1, 0]]
 "#;
     std::fs::write(dir.path().join("data/test.toml"), data).unwrap();
-    let lock = "version = 1\n[next]\nitem = 3\nnpc = 2\nobject = 2\nvar = 3\n[item]\nplank = 1\nscrip = 2\n\
-                [npc]\nmara = 1\n[object]\nladder = 1\n[var]\ncount = 1\nseen = 2\n";
+    let lock = "version = 1\n[next]\nitem = 3\nnpc = 2\nobject = 2\nvar = 3\nquest = 2\n[item]\nplank = 1\nscrip = 2\n\
+                [npc]\nmara = 1\n[object]\nladder = 1\n[var]\ncount = 1\nseen = 2\n[quest]\ntally = 1\n";
     std::fs::write(dir.path().join("ids.lock"), lock).unwrap();
     Content::load(dir.path()).unwrap()
 }
@@ -294,6 +305,19 @@ fn sources_are_read_in_path_order() {
         read_sources(&dir.path().join("nowhere"))
             .unwrap()
             .is_empty()
+    );
+}
+
+#[test]
+fn quest_stages_are_constants_in_scripts_and_typings() {
+    let host = talking("say(tostring(Stage.tally.counted))");
+    let mut s = start(&host);
+    assert_eq!(host.resume(&mut s, Answer::Go), say("5"));
+    let typings = definitions(&content());
+    assert!(typings.contains("declare Stage: {"), "{typings}");
+    assert!(
+        typings.contains("tally: { counted: number, not_started: number }"),
+        "{typings}"
     );
 }
 

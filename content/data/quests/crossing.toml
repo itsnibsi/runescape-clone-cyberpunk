@@ -3,6 +3,19 @@ name = "The level crossing"
 var = "var.crossing"
 start = "Marjorie runs Pleasant Acres, far east along the road. Go and be noticed."
 giver = "Marjorie, Pleasant Acres"
+region = "Pleasant Acres"
+difficulty = "Novice"
+length = "Short"
+requires = ["Salvaging 5, to open the archive drawer"]
+
+[quest.crossing.stages]
+not_started = 0
+fined = 1
+appealing = 2
+deed_traced = 3
+handed_over = 4
+kept = 5
+fine_paid = 6
 
 [[quest.crossing.log]]
 at = [1, 2, 3, 4, 5, 6]

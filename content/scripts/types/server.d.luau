@@ -25,3 +25,4 @@ declare function has(item: ItemKey, count: number?): boolean
 declare function exchange(trade: { take: { [ItemKey]: number }?, give: { [ItemKey]: number }? }): boolean
 declare var: ((key: "var.coke_jobs" | "var.combat_style" | "var.crossing" | "var.mara_errand" | "var.mara_told" | "var.model_home" | "var.playtime") -> number)
 declare set_var: ((key: "var.coke_jobs" | "var.combat_style" | "var.crossing" | "var.mara_errand" | "var.mara_told" | "var.model_home" | "var.playtime", value: number) -> ())
+declare Stage: { crossing: { appealing: number, deed_traced: number, fine_paid: number, fined: number, handed_over: number, kept: number, not_started: number }, errand: { asked: number, done: number, not_started: number, plank_given: number } }

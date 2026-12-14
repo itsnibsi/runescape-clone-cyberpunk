@@ -464,6 +464,21 @@ fn sandbox(
     for name in REMOVED {
         globals.set(name, Value::Nil)?;
     }
+    // Stage.<quest>.<name>: the named values of each quest's var.
+    let stage = lua.create_table()?;
+    for (key, quest) in content
+        .defs
+        .quests
+        .iter()
+        .filter(|(_, q)| !q.stages.is_empty())
+    {
+        let names = lua.create_table()?;
+        for (name, value) in &quest.stages {
+            names.set(name.as_str(), *value)?;
+        }
+        stage.set(key.trim_start_matches("quest."), names)?;
+    }
+    globals.set("Stage", stage)?;
     let math: mlua::Table = globals.get("math")?;
     math.set("random", Value::Nil)?;
     math.set("randomseed", Value::Nil)?;
