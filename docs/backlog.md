@@ -136,3 +136,15 @@ nails, creatures that shoot.
 - **Sound for the cards:** a chime for a level and a stamp or buzz for a finished quest, once there is an audio system (`level_card.gd` and `quest_card.gd` are where it would go).
 - **Quest card per-region house style** (hoa notice, rail board, scrap sign) and a pulse on the Skills tile at a level-up: after each region's tone is decided.
 - **Quest map pointer:** a "show me" marker for a quest's next step. Needs the world map. (Asked for 2026-12-14, parked.)
+
+## Jig follow-ups (parked 2026-12-14, until M3 is done)
+- **Watch scenarios play out:** `studio watch <scenario>` and a Watch button in the Jig dock start the dev server with the
+  scenario's fixture and seed. A driver in the server plays the steps as real intents for the logged-in character at the
+  100 ms tick, so the client renders it as a normal session. Needs: the scenario runner turned into a tick-by-tick stepper,
+  a speed multiplier on top of `::tick pause|step|resume`, and a client that is the character with input locked (a
+  spectator view comes later). A watched run can differ from the CI run (the live world's RNG and tick history), so
+  start it on a fresh server with the scenario's seed.
+- **Scenarios tab in the Jig dock:** list, run all or one (`studio test --scenarios --json`), a step-by-step timeline
+  view of a failure, double click opens the TOML. The runner should report the failing step's line in the file first.
+- **Scenario negative path:** inventory full (a `salvage_inventory_full` scenario), and a stronger `combat_basic` that
+  proves the dog dies.
