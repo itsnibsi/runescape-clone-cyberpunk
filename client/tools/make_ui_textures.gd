@@ -53,9 +53,9 @@ func _paint(face: Color, bezel: int, screws: bool, dark: bool) -> Image:
 				color = UiTheme.BEZEL_TOP.lerp(UiTheme.BEZEL_BOTTOM, float(y) / SIDE) \
 					.darkened(clampf(noise.get_noise_2d(x, y), 0.0, 1.0) * 0.12)
 				if depth == 1:
-					color = Color("5a534d") if lit else Color("3d3834")
+					color = Color("5a534d") if lit else Color("2a2623")
 				elif depth == 2:
-					color = Color("4a4643") if lit else Color("34302c")
+					color = Color("4a4643") if lit else Color("24211e")
 				if depth <= 2 and noise.get_noise_2d(x * 3.1 + 70.0, y * 3.1) > 0.58:
 					color = UiTheme.STEEL.lightened(0.3)  # nicked down to bare metal
 			elif depth < bezel:
