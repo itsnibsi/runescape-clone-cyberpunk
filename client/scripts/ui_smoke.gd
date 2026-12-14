@@ -562,6 +562,20 @@ XP: 14,000,000" or panel.total() != 99:
 	vitals.set_fitted(true)
 	if vitals.vitals_text() != "62 0% 100%" or "62 / 100" not in vitals._get_tooltip(vitals.vitals()[0][1].get_center()):
 		return "with an implant the vitals read '%s'" % vitals.vitals_text()
+	# The padlock ends the strip: clear of the bars, it reports a click and says what it would do.
+	var pad: Rect2 = vitals.lock_global_rect()
+	if pad.size.x <= 0.0 or vitals.vitals().any(func(bar: Array) -> bool: return bar[1].intersects(vitals.lock_rect())):
+		return "the padlock is %s, among the bars %s" % [pad, vitals.vitals()]
+	var presses := [0]
+	vitals.lock_pressed.connect(func() -> void: presses[0] += 1)
+	_button(pad.get_center(), true)
+	_button(pad.get_center(), false)
+	var says := func() -> Array: return vitals.tip_at(pad.get_center()).map(func(part: Array) -> String: return part[0])
+	if presses[0] != 1 or says.call() != ["Lock ", "interface (Ctrl+L)"]:
+		return "the padlock: %d presses, says %s" % [presses[0], says.call()]
+	vitals.set_locked(true)
+	if says.call() != ["Unlock ", "interface (Ctrl+L)"]:
+		return "the shut padlock says %s" % [says.call()]
 	vitals.queue_free()
 	var dial: Control = load("res://scripts/minimap.gd").new()
 	dial.size = Vector2(200.0, 200.0)
@@ -1302,7 +1316,7 @@ func _ribbon(manager: Control, sent: Array[String]) -> Variant:
 	var at := func(id: String) -> Rect2: return manager.window_rect(id)
 	var home: Rect2 = at.call("messages")
 
-	if manager.ribbon.ids() != ["messages", "inventory", "skills", "options", "lock"]:
+	if manager.ribbon.ids() != ["messages", "inventory", "skills", "options"]:
 		return "the ribbon has %s" % [manager.ribbon.ids()]
 	var ribbon_rect: Rect2 = Rect2(manager.ribbon.position, manager.ribbon.size)
 	if not Rect2(Vector2.ZERO, SCREEN).encloses(ribbon_rect):
@@ -1380,13 +1394,13 @@ func _ribbon(manager: Control, sent: Array[String]) -> Variant:
 	var locks: Array[bool] = []
 	manager.locked_changed.connect(func(on: bool) -> void: locks.append(on))
 	sent.clear()
-	click.call(manager.ribbon_rect("lock").get_center())
+	manager.set_locked(true)
 	if not manager.locked() or locks != [true] or sent.size() != 1 or not JSON.parse_string(sent.back()).get("locked", false):
 		return "the padlock did not lock: %s, told %s, saved %d" % [manager.locked(), locks, sent.size()]
 	if manager.content_rect("messages").size.y <= bare.size.y or manager.close_rect("skills").has_area():
 		return "locked, messages is %s (was %s), and skills has a cross: %s" % [manager.content_rect("messages"), bare, manager.close_rect("skills")]
-	if manager.tab_rect("inventory").has_area() == false or manager.ribbon.standing("lock") != 2:
-		return "a tabbed frame lost its tabs, or the padlock is not lit"
+	if manager.tab_rect("inventory").has_area() == false:
+		return "a tabbed frame lost its tabs"
 	click.call(manager.ribbon_rect("skills").get_center())  # skills is in front: locked, it stays
 	if manager.is_closed("skills"):
 		return "the ribbon put a window away while locked"
@@ -1405,10 +1419,6 @@ func _ribbon(manager: Control, sent: Array[String]) -> Variant:
 	manager.set_editing(false)
 	if manager.content_rect("messages").size.y != bare.size.y:
 		return "unlocked, messages is %s, not %s" % [manager.content_rect("messages"), bare]
-	click.call(manager.ribbon_rect("lock").get_center())
-	var padlock: Array = manager.ribbon.tip_at(manager.ribbon_rect("lock").get_center()).map(func(part: Array) -> String: return part[0])
-	if padlock != ["Unlock ", "interface (Ctrl+L)"]:
-		return "the padlock says %s" % [padlock]
 	manager.set_locked(false)
 
 	# Click through frees one part of the Messages window (its lines): never the title bar, the frame or the rest of

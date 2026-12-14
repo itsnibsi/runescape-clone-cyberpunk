@@ -57,7 +57,7 @@ the tooltip. Health, adrenaline and implant charge are bars on the ability bar.
   `Esc` screen), which is always there. A button opens its window, brings it forward if it is a tab behind, or puts it
   away if it is in front (lit with an amber line when in front, dim when put away). Hovering a ribbon button or a
   title bar's cross shows what a click does ("Close inventory") at the pointer, at once. The minimap and ability bar are fixed and have no button or cross.
-- **Lock:** the padlock at the right-hand edge of the ribbon (lit when locked) or `Ctrl+L`. Locked, a window alone in its frame loses its
+- **Lock:** the padlock at the right-hand end of the ability bar's vitals strip (lit when locked) or `Ctrl+L`. Locked, a window alone in its frame loses its
   title bar and every cross goes; tabbed frames keep their tab row. Nothing can be dragged, and the ribbon only opens
   windows and brings tabs forward (it will not put one away). Editing the interface unlocks. Saved in the layout
   (`locked`); Reset layout keeps it.

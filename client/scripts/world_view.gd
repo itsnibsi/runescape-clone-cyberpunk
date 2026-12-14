@@ -851,6 +851,7 @@ func _handle_event(event: Dictionary) -> void:
 		"layout":
 			windows.apply(event.text)
 			ability_bar.set_slots(windows.bar_slots())
+			ability_bar.set_locked(windows.locked())
 		"skills":
 			slot_panels.skills.show_skills(event.skills)
 			for skill: Dictionary in event.skills:
@@ -1055,6 +1056,8 @@ func hover_at(pos: Variant) -> void:
 		words = Interaction.using_parts(using.name)
 	elif pos != null and not in_world:
 		var window_tip: Array = [] if menu.visible else windows.tip_at(pos)
+		if window_tip.is_empty() and not menu.visible:
+			window_tip = ability_bar.tip_at(pos)
 		if not window_tip.is_empty():
 			words = window_tip
 		elif _over_panel(pos):
@@ -1522,6 +1525,8 @@ func _build_abilities(side: Rect2) -> void:
 		if _can_send():
 			conn.use_ability(id))
 	ability_bar.arranged.connect(windows.set_bar_slots)
+	ability_bar.lock_pressed.connect(func() -> void: windows.set_locked(not windows.locked()))
+	windows.locked_changed.connect(ability_bar.set_locked)
 	ability_bar.menu_requested.connect(func(slot: int, at: Vector2) -> void:
 		menu.open(at, _ability_entries(ability_bar.slots[slot], slot)))
 	ability_book.menu_requested.connect(func(key: String, at: Vector2) -> void:

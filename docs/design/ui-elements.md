@@ -13,7 +13,8 @@ Status: **Built** (in the game), **Planned** (in the RS3-blend or restyle plan),
 | Window frame and title bar | normal, editing (grips and handle), locked (single-window title bar hidden) | Built |
 | Tab row (windows sharing a frame) | front, behind, hovered, labelled or icon-only | Built |
 | Cross (put away) | normal, hovered, hidden while locked or editing | Built |
-| Ribbon button | window in front, behind, put away, hovered; menu; padlock locked or unlocked | Built |
+| Ribbon button | window in front, behind, put away, hovered; menu | Built |
+| Padlock (end of the ability bar's vitals strip) | locked, unlocked, hovered | Built |
 | Resize edges and corners, move handle | hidden, shown while editing | Built |
 | Snap guide and size readout while dragging | none, snapping | Planned (window system, plan 12-13) |
 | Layout presets (Default plus saved slots) | current, other | Planned |

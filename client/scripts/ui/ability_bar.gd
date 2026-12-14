@@ -5,6 +5,7 @@ extends Control
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const AbilityIcon := preload("res://scripts/ui/ability_icon.gd")
 const AbilityState := preload("res://scripts/ui/ability_state.gd")
+const WindowIcons := preload("res://scripts/ui/window_icons.gd")
 
 const SLOTS := 12
 const KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
@@ -21,6 +22,8 @@ const FLASH := 0.15
 signal menu_requested(slot: int, at: Vector2)
 ## Which ability is where has been changed by the player's hand.
 signal arranged(keys: Array)
+## The padlock at the end of the vitals strip was clicked.
+signal lock_pressed
 
 var state: AbilityState
 var slots: Array = []  # ability key or "" for each slot
@@ -31,6 +34,8 @@ var _hover := -1
 var _busy := false  # something was moving on the last frame
 var _health := Vector2i(100, 100)
 var _fitted := false  # an implant is fitted, so its charge shows
+var _locked := false  # the interface is locked: the padlock shows shut
+var _lock_hot := false
 
 func _init(shared: AbilityState) -> void:
 	state = shared
@@ -96,6 +101,30 @@ func press_slot(slot: int) -> void:
 	state.press(def.id)
 	refresh()
 
+## Whether the interface is locked, as the padlock shows it.
+func set_locked(on: bool) -> void:
+	if on != _locked:
+		_locked = on
+		queue_redraw()
+
+## The padlock: a square at the right-hand end of the vitals strip, in this control's own space.
+func lock_rect() -> Rect2:
+	var last: Control = _cells[SLOTS - 1]
+	var right := last.position.x + last.size.x
+	if _cells[0].position.y != last.position.y:
+		right = size.x
+	return Rect2(right - VITALS, 0.0, VITALS, VITALS)
+
+## The padlock on screen.
+func lock_global_rect() -> Rect2:
+	return Rect2(get_global_rect().position + lock_rect().position, lock_rect().size)
+
+## What a click on the padlock at a screen point does, as `[text, colour]` parts for the pointer's tip, or none.
+func tip_at(point: Vector2) -> Array:
+	if not visible or not lock_global_rect().has_point(point):
+		return []
+	return [["Unlock " if _locked else "Lock ", UiTheme.TEXT], ["interface (Ctrl+L)", UiTheme.LABEL]]
+
 ## Health, as the server last said it.
 func set_health(current: int, maximum: int) -> void:
 	if Vector2i(current, maximum) != _health:
@@ -130,6 +159,7 @@ func vitals() -> Array:
 	var weight := 0.0
 	for bar: Array in bars:
 		weight += bar[5]
+	width -= VITALS + UiTheme.TIGHT  # the padlock takes the right-hand end
 	var room := width - 4.0 - UiTheme.TIGHT * (bars.size() - 1)
 	var x := left + 2.0
 	var shown := []
@@ -142,6 +172,17 @@ func vitals() -> Array:
 ## What the vitals read, as "health adrenaline charge", for tests.
 func vitals_text() -> String:
 	return " ".join(vitals().map(func(bar: Array) -> String: return bar[2]))
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var over := lock_rect().has_point(event.position)
+		if over != _lock_hot:
+			_lock_hot = over
+			queue_redraw()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and lock_rect().has_point(event.position):
+		accept_event()
+		if event.pressed:
+			lock_pressed.emit()
 
 func _get_tooltip(at_position: Vector2) -> String:
 	for bar: Array in vitals():
@@ -212,6 +253,11 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var font := get_theme_default_font()
+	var pad := lock_rect()
+	if _locked or _lock_hot:
+		draw_rect(pad, Color(1.0, 1.0, 1.0, 0.08 if _locked else 0.05))
+	WindowIcons.draw(self, "lock" if _locked else "unlock", pad.position + (pad.size - Vector2(12.0, 12.0)) / 2.0, 12.0,
+		UiTheme.TEXT if _locked or _lock_hot else Color(UiTheme.DIM, 0.8))
 	for bar: Array in vitals():
 		var track: Rect2 = bar[1]
 		draw_rect(track, Color(0.0, 0.0, 0.0, 0.45))

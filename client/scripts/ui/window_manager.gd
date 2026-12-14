@@ -45,7 +45,6 @@ func _init() -> void:
 	add_child(ribbon)
 	ribbon.window_pressed.connect(toggle_window)
 	ribbon.menu_pressed.connect(menu_requested.emit)
-	ribbon.lock_pressed.connect(func() -> void: set_locked(not locked()))
 
 func _build_bar() -> void:
 	_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -478,7 +477,7 @@ func _sync_ribbon() -> void:
 			var standing := Ribbon.Standing.CLOSED if is_closed(id) \
 				else (Ribbon.Standing.FRONT if is_shown(id) else Ribbon.Standing.BEHIND)
 			windows.append({"id": id, "title": _specs[id].title, "standing": standing})
-	ribbon.show_windows(windows, locked())
+	ribbon.show_windows(windows)
 	ribbon.place(size)
 
 ## Where a frame goes.
