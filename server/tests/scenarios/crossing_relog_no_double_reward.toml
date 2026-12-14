@@ -1,0 +1,28 @@
+name = "crossing_relog_no_double_reward"
+description = "Save and reload mid-quest keeps the state, and asking again pays nothing twice."
+seed = 1
+
+[start]
+at = [476, 17, 0]
+items = { "item.crossing_deed" = 1 }
+vars = { "var.crossing" = 3 }
+
+[[step]]
+do = "talk"
+npc = "Marjorie"
+picks = [0]
+
+[[step]]
+do = "relog"
+
+[[step]]
+do = "talk"
+npc = "Marjorie"
+
+[[expect]]
+var = "var.crossing"
+eq = 4
+
+[[expect]]
+item = "item.scrip"
+count = 120

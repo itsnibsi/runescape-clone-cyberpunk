@@ -1,0 +1,21 @@
+name = "salvage_loop"
+description = "A pry bar and a slag heap yield scrap steel and Salvaging XP."
+seed = 1
+
+[start]
+at = [25, 18, 0]
+items = { "item.pry_bar" = 1 }
+
+[[step]]
+do = "interact"
+object = "object.slag_heap"
+at = [22, 16]
+wait = 120
+
+[[expect]]
+item = "item.scrap_steel"
+at_least = 1
+
+[[expect]]
+skill = "salvaging"
+at_least = 15

@@ -1,0 +1,27 @@
+name = "cooking_loop"
+description = "Three raw fish on the cookfire become cooked or burnt, and Cooking XP."
+seed = 1
+
+[start]
+at = [44, 17, 0]
+items = { "item.raw_canal_fish" = 3 }
+
+[[step]]
+do = "interact"
+object = "object.cookfire"
+at = [44, 14]
+wait = 40
+
+[[step]]
+do = "make"
+recipe = "recipe.cooked_canal_fish"
+amount = 3
+wait = 150
+
+[[expect]]
+item = "item.raw_canal_fish"
+count = 0
+
+[[expect]]
+skill = "cooking"
+at_least = 15

@@ -1,0 +1,20 @@
+name = "fishing_loop"
+description = "A hand line at a canal fishing spot catches fish and Fishing XP."
+seed = 1
+
+[start]
+at = [36, 12, 0]
+items = { "item.hand_line" = 1 }
+
+[[step]]
+do = "use_npc"
+npc = "Fishing spot"
+wait = 150
+
+[[expect]]
+item = "item.raw_canal_fish"
+at_least = 1
+
+[[expect]]
+skill = "fishing"
+at_least = 15

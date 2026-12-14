@@ -1,0 +1,22 @@
+name = "tram_journey"
+description = "Reading the junction board and riding to the cokeworks."
+seed = 1
+
+[start]
+at = [41, 44, 0]
+
+[[step]]
+do = "interact"
+object = "object.station_junction"
+at = [41, 43]
+
+[[step]]
+do = "ride"
+stop = "object.station_cokeworks"
+wait = 1500
+
+[[expect]]
+said = "RIDE to The cokeworks"
+
+[[expect]]
+pos = [282, 44]

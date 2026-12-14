@@ -1,0 +1,22 @@
+name = "implant_clamp"
+description = "Dr. Lask fits a grip brace; its Clamp ability then costs 15 charge."
+seed = 1
+
+[start]
+at = [49, 34, 0]
+items = { "item.grip_brace" = 1 }
+
+[[step]]
+do = "talk"
+npc = "Dr. Lask"
+picks = [0]
+
+[[step]]
+do = "ability"
+ability = "ability.clamp"
+
+[[expect]]
+worn = "item.grip_brace"
+
+[[expect]]
+charge = 85

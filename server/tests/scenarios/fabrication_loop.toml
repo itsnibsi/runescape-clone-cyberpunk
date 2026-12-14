@@ -1,0 +1,31 @@
+name = "fabrication_loop"
+description = "Two shivs at the workbench from two scrap steel."
+seed = 1
+
+[start]
+at = [24, 25, 0]
+items = { "item.scrap_steel" = 2 }
+
+[[step]]
+do = "interact"
+object = "object.workbench"
+at = [21, 23]
+wait = 40
+
+[[step]]
+do = "make"
+recipe = "recipe.shiv"
+amount = 2
+wait = 120
+
+[[expect]]
+item = "item.shiv"
+count = 2
+
+[[expect]]
+item = "item.scrap_steel"
+count = 0
+
+[[expect]]
+skill = "fabrication"
+at_least = 30

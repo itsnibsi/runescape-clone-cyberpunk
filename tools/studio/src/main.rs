@@ -3,6 +3,9 @@ use studio::{check, doctor, find_root, godot, play};
 
 const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio check [--ci] [--json]               fmt, clippy, tests, content-check, and the optional tool checks
+  studio test                                 cargo test --workspace
+  studio test --scenarios [--json] [--verbose] [name...]
+                                              run the scenario library (each twice; timelines on failure)
   studio build                                build the server and the client extension
   studio doctor [--strict] [--json]           installed tool versions against the pins in .github/workflows/ci.yml
   studio play [--godot <exe>] [game args]     build, then start the game as F5 does
@@ -33,6 +36,24 @@ fn main() -> ExitCode {
             check::run_all_json(&root, &check::check_steps(&root), flag("--ci"))
         }
         Some("check") => check::run_all(&root, &check::check_steps(&root), flag("--ci")),
+        Some("test") if flag("--scenarios") => {
+            let mut cmd = std::process::Command::new("cargo");
+            cmd.args(["run", "-q", "-p", "server", "--bin", "scenarios", "--"])
+                .arg("--content")
+                .arg(root.join("content"))
+                .arg("--dir")
+                .arg(root.join("server/tests/scenarios"))
+                .args(args[1..].iter().filter(|a| *a != "--scenarios"))
+                .current_dir(&root);
+            !cmd.status().is_ok_and(|s| s.success())
+        }
+        Some("test") => {
+            let status = std::process::Command::new("cargo")
+                .args(["test", "--workspace"])
+                .current_dir(&root)
+                .status();
+            !status.is_ok_and(|s| s.success())
+        }
         Some("build") => check::run_all(&root, &check::build_steps(), false),
         Some("doctor") => doctor::run(&root, flag("--strict"), flag("--json")),
         Some("edit") => play::edit(&root, &args[1..]),

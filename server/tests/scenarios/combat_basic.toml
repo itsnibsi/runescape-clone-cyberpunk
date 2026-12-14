@@ -1,0 +1,16 @@
+name = "combat_basic"
+description = "A trained fighter attacks a feral dog and earns combat XP."
+seed = 1
+
+[start]
+at = [54, 56, 0]
+skills = { attack = 5000, strength = 5000, defence = 5000 }
+
+[[step]]
+do = "use_npc"
+npc = "Feral dog"
+wait = 600
+
+[[expect]]
+skill = "attack"
+at_least = 5001

@@ -1,0 +1,34 @@
+name = "recovery_cache"
+description = "Dying moves the bag into a cache; recovering it gives everything back."
+seed = 1
+
+[start]
+at = [40, 40, 0]
+items = { "item.scrap_steel" = 3 }
+
+[[step]]
+do = "say"
+text = "::die"
+
+[[step]]
+do = "wait"
+ticks = 30
+
+[[expect]]
+after = 2
+cache = true
+
+[[expect]]
+after = 2
+item = "item.scrap_steel"
+count = 0
+
+[[step]]
+do = "recover_cache"
+
+[[expect]]
+cache = false
+
+[[expect]]
+item = "item.scrap_steel"
+count = 3

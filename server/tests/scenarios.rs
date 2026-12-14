@@ -29,3 +29,19 @@ fn every_scenario_passes_and_replays_identically() {
         assert_eq!(a.snapshot, b.snapshot, "{}: final save differs", s.name);
     }
 }
+
+#[test]
+fn a_wrong_expectation_fails_and_unknown_keys_are_refused() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
+    let wrong = server::scenario::parse(
+        "name = \"w\"\n[start]\nat = [32, 32, 0]\n[[expect]]\nitem = \"item.scrip\"\nat_least = 1\n",
+    )
+    .unwrap();
+    let outcome = run(&root, &wrong).unwrap();
+    assert!(!outcome.passed());
+    let unknown = server::scenario::parse(
+        "name = \"u\"\n[start]\nat = [32, 32, 0]\n[[expect]]\nitem = \"item.nope\"\nat_least = 1\n",
+    )
+    .unwrap();
+    assert!(run(&root, &unknown).is_err());
+}

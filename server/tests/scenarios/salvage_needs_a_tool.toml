@@ -1,0 +1,16 @@
+name = "salvage_needs_a_tool"
+description = "Negative path: without a pry bar the heap gives nothing."
+seed = 1
+
+[start]
+at = [25, 18, 0]
+
+[[step]]
+do = "interact"
+object = "object.slag_heap"
+at = [22, 16]
+wait = 60
+
+[[expect]]
+item = "item.scrap_steel"
+count = 0

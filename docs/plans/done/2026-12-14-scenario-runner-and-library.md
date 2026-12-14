@@ -1,6 +1,6 @@
 # Jig 1: Deterministic Scenario Runner and core scenario library
 
-Status: **approved 2026-12-14, in progress.** Done: `server::scenario` (TOML format, runner, `[tick/beat]` timeline, final-save snapshot), `server/tests/scenarios/` with four `crossing` scenarios, a twice-run determinism test. Left: SQLite save/reload and disconnect steps, `studio test --scenarios` with `--json`, the other library scenarios. Part of [m3-jig.md](m3-jig.md) (Priority 0 — Critical).
+Status: **done 2026-12-14** (library: 17 scenarios in `server/tests/scenarios/`; `studio test --scenarios`; `relog` step saves to and loads from in-memory SQLite). Not covered: an inventory-full negative path. Done: `server::scenario` (TOML format, runner, `[tick/beat]` timeline, final-save snapshot), `server/tests/scenarios/` with four `crossing` scenarios, a twice-run determinism test. Left: SQLite save/reload and disconnect steps, `studio test --scenarios` with `--json`, the other library scenarios. Part of [m3-jig.md](m3-jig.md) (Priority 0 — Critical).
 Goal: turn `server::harness::TestWorld` into a repeatable, data-driven Scenario Runner executing against the real game server, and build the baseline gameplay regression library.
 
 ## Scope

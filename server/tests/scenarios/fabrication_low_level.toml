@@ -1,0 +1,26 @@
+name = "fabrication_low_level"
+description = "Negative path: an eel trap needs Fabrication 5, so nothing is made or spent."
+seed = 1
+
+[start]
+at = [24, 25, 0]
+items = { "item.scrap_steel" = 1, "item.copper_wire" = 3 }
+
+[[step]]
+do = "interact"
+object = "object.workbench"
+at = [21, 23]
+wait = 40
+
+[[step]]
+do = "make"
+recipe = "recipe.eel_trap"
+wait = 60
+
+[[expect]]
+item = "item.eel_trap"
+count = 0
+
+[[expect]]
+item = "item.scrap_steel"
+count = 1

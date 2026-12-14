@@ -1,0 +1,45 @@
+name = "bank_persistence"
+description = "Items banked survive a logout and come back out of the bank."
+seed = 1
+
+[start]
+at = [23, 31, 0]
+items = { "item.scrap_steel" = 5 }
+
+[[step]]
+do = "interact"
+object = "object.teller_window"
+at = [22, 29]
+wait = 40
+
+[[step]]
+do = "deposit"
+item = "item.scrap_steel"
+
+[[step]]
+do = "relog"
+
+[[expect]]
+after = 3
+banked = "item.scrap_steel"
+count = 5
+
+[[expect]]
+after = 3
+item = "item.scrap_steel"
+count = 0
+
+[[step]]
+do = "interact"
+object = "object.teller_window"
+at = [22, 29]
+wait = 40
+
+[[step]]
+do = "withdraw"
+item = "item.scrap_steel"
+amount = 5
+
+[[expect]]
+item = "item.scrap_steel"
+count = 5

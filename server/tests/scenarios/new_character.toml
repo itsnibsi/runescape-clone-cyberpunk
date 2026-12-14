@@ -1,0 +1,17 @@
+name = "new_character"
+description = "A new character stands at the spawn with level 1 skills and Constitution 10."
+seed = 1
+
+[start]
+at = [32, 32, 0]
+
+[[step]]
+do = "wait"
+ticks = 12
+
+[[expect]]
+pos = [32, 32]
+
+[[expect]]
+skill = "constitution"
+at_least = 1154
