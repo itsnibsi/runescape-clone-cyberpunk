@@ -1,16 +1,22 @@
 extends Control
-## The UI gallery (run `res://gallery.tscn` with F6): the real panels in their awkward states, with no server. One at a
-## time, a state stands where the game would put it on a screen of a chosen size; all at once, they are laid out at
-## actual size on a sheet that scrolls. Choosing a state again builds it afresh.
+## The UI gallery: the real panels in their awkward states, with no server.
 
 const States := preload("res://scripts/gallery/states.gd")
 const StandIn := preload("res://scripts/gallery/stand_in.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const UiWindow := preload("res://scripts/ui/ui_window.gd")
 const ContextMenu := preload("res://scripts/context_menu.gd")
+const Accessibility := preload("res://scripts/ui/accessibility.gd")
 
-const SCREENS := [Vector2i(1920, 1000), Vector2i(1280, 720), Vector2i(1024, 640)]
-const LIST_WIDTH := 330.0
+## The gallery's stage. The Jig **UI** tab (`addons/jig/ui_atlas.gd`) is its front end: it starts this scene in the
+## embedded game window and sends it commands over the debugger channel (`addons/jig/gallery_model.gd`). Run on its
+## own (F6) it shows the first state. One at a time, a state stands where the game would put it on the 1920 x 1080
+## screen; all at once, they are laid out at actual size on a sheet that scrolls. Choosing a state again builds it afresh.
+
+const GalleryModel := preload("res://addons/jig/gallery_model.gd")
+
+## The one supported screen until 1.0.
+const SCREEN := Vector2i(1920, 1080)
 ## From a window to the screen's edge in the default layout.
 const MARGIN := 8.0
 ## What the side windows share a frame with, and so have tabs for.
@@ -19,20 +25,19 @@ const BACKGROUND := Color(0.22, 0.24, 0.22)
 
 ## The states, or empty if content would not load.
 var states: Array = []
-var stage := SubViewport.new()
+## Where a single state stands, filling the window.
+var stage := Control.new()
 ## The panel on the stage, and what holds it (its window, or the panel itself).
 var shown: Control
 
 var _source: States  # kept, or the callables in `states` would point at nothing
 var _conn := StandIn.new()
-var _names := ItemList.new()
-var _sizes := OptionButton.new()
-var _all_button := CheckButton.new()
-var _single := ScrollContainer.new()
+var _caption := Label.new()
 var _sheet := ScrollContainer.new()
 var _flow := HFlowContainer.new()
 var _menu: PanelContainer
 var _sheet_menu := ContextMenu.new()
+var _stepping := false
 
 func _ready() -> void:
 	theme = UiTheme.theme()
@@ -42,76 +47,119 @@ func _ready() -> void:
 	back.color = BACKGROUND
 	add_child(back)
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	var across := HBoxContainer.new()
-	add_child(across)
-	across.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	across.add_child(_build_side())
-	for view: ScrollContainer in [_single, _sheet]:
-		view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		across.add_child(view)
-	var holder := SubViewportContainer.new()
-	_single.add_child(holder)
-	stage.gui_embed_subwindows = true  # so that tooltips show on the stage
-	holder.add_child(stage)
-	var ground := ColorRect.new()
-	ground.color = BACKGROUND.darkened(0.2)
-	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stage.add_child(ground)
-	ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(stage)
+	stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_caption.position = Vector2(MARGIN, MARGIN)
+	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_caption.add_theme_color_override(&"font_color", UiTheme.AMBER)
+	add_child(_caption)
 	_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_flow.add_theme_constant_override(&"h_separation", UiTheme.PAD)
 	_flow.add_theme_constant_override(&"v_separation", UiTheme.PAD)
 	_sheet.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_sheet.add_child(_flow)
+	_flow.custom_minimum_size.x = SCREEN.x - 16
 	_sheet.visible = false
+	add_child(_sheet)
 	add_child(_sheet_menu)
 	_sheet_menu.chosen.connect(_perform)
-	set_screen(0)
 
 	var library: RefCounted = ClassDB.instantiate("ContentLibrary")
 	var content := ProjectSettings.globalize_path("res://").path_join("../content")
 	if library == null or not library.load(content):
 		var why: String = "build client-ext first" if library == null else library.last_error()
 		push_error("the gallery cannot load content: %s" % why)
-		_names.add_item("No content: %s" % why)
+		_caption.text = "No content: %s" % why
 		return
 	_source = States.new(library, _conn)
 	states = _source.list()
-	for state: Dictionary in states:
-		_names.add_item(state.name)
-	if DisplayServer.get_name() != "headless":
-		get_window().size = Vector2i(SCREENS[0].x + int(LIST_WIDTH) + 16, SCREENS[0].y + 16)
-		get_window().move_to_center()
-		_names.select(0)
+	if EngineDebugger.is_active():
+		EngineDebugger.register_message_capture(GalleryModel.CHANNEL, _on_message)
+		EngineDebugger.send_message(GalleryModel.message(GalleryModel.REP_STATES),
+			[states.map(func(s: Dictionary) -> String: return s.name)])
+	elif DisplayServer.get_name() != "headless":
 		show_state(0)
 
-func _build_side() -> Control:
-	var side := VBoxContainer.new()
-	side.custom_minimum_size.x = LIST_WIDTH
-	_all_button.text = "All at once"
-	_all_button.focus_mode = Control.FOCUS_NONE
-	_all_button.toggled.connect(show_all)
-	side.add_child(_all_button)
-	for screen: Vector2i in SCREENS:
-		_sizes.add_item("Screen %d x %d" % [screen.x, screen.y])
-	_sizes.item_selected.connect(set_screen)
-	side.add_child(_sizes)
-	_names.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_names.allow_reselect = true
-	_names.item_selected.connect(func(index: int) -> void:
-		_all_button.button_pressed = false
-		show_state(index))
-	side.add_child(_names)
-	return side
+## A command from the Jig tab. `command` is what follows `jig_gallery:`. True so the debugger knows it was taken.
+func _on_message(command: String, data: Array) -> bool:
+	match command:
+		GalleryModel.CMD_STATE:
+			show_named(str(data[0]))
+		GalleryModel.CMD_ALL:
+			_report_broken(show_all(true))
+		GalleryModel.CMD_RESTART:
+			if _sheet.visible:
+				_report_broken(show_all(true))
+			elif shown != null:
+				show_state(shown.get_meta(&"state"))
+		GalleryModel.CMD_PAUSE:
+			get_tree().paused = bool(data[0])
+		GalleryModel.CMD_STEP:
+			_step()
+		GalleryModel.CMD_SPEED:
+			Engine.time_scale = float(data[0])
+		GalleryModel.CMD_REDUCED:
+			Accessibility.reduced_motion = bool(data[0])
+		GalleryModel.CMD_SHEET:
+			_export_sheet(str(data[0]))
+		_:
+			return false
+	return true
 
-func set_screen(index: int) -> void:
-	stage.size = SCREENS[index]
-	(stage.get_parent() as Control).custom_minimum_size = Vector2(SCREENS[index])
-	(stage.get_parent() as Control).size = Vector2(SCREENS[index])
-	# A window is placed by hand; the others are anchored and follow the screen by themselves.
-	if shown != null and states[shown.get_meta(&"state")].has("size"):
-		_place(shown, states[shown.get_meta(&"state")])
+func _report_broken(broken: PackedStringArray) -> void:
+	if EngineDebugger.is_active():
+		EngineDebugger.send_message(GalleryModel.message(GalleryModel.REP_BROKEN), [Array(broken)])
+
+func show_named(state_name: String) -> bool:
+	for index in states.size():
+		if states[index].name == state_name:
+			show_all(false)
+			return show_state(index)
+	return false
+
+## One frame at a time while paused.
+func _step() -> void:
+	if _stepping:
+		return
+	_stepping = true
+	var was := get_tree().paused
+	get_tree().paused = false
+	await get_tree().process_frame
+	get_tree().paused = was
+	_stepping = false
+
+## Every state, one PNG: what the sheet shows, on a viewport as tall as it needs. Reports `[path, ok]` when done.
+func _export_sheet(path: String) -> void:
+	var port := SubViewport.new()
+	port.size = Vector2i(SCREEN.x, 64)
+	port.transparent_bg = false
+	port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	port.gui_embed_subwindows = true
+	var ground := ColorRect.new()
+	ground.color = BACKGROUND
+	port.add_child(ground)
+	ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var flow := HFlowContainer.new()
+	flow.theme = UiTheme.theme()
+	flow.custom_minimum_size.x = SCREEN.x - 16
+	flow.add_theme_constant_override(&"h_separation", UiTheme.PAD)
+	flow.add_theme_constant_override(&"v_separation", UiTheme.PAD)
+	flow.position = Vector2(8, 8)
+	port.add_child(flow)
+	add_child(port)
+	var broken := _fill_cells(flow, null)
+	for i in 3:
+		await get_tree().process_frame
+	port.size = Vector2i(SCREEN.x, mini(int(flow.get_combined_minimum_size().y) + 16, 16384))
+	for i in 3:
+		await get_tree().process_frame
+	var ok := port.get_texture().get_image().save_png(path) == OK and broken.is_empty()
+	port.queue_free()
+	if EngineDebugger.is_active():
+		EngineDebugger.send_message(GalleryModel.message(GalleryModel.REP_SHEET), [path, ok])
+		_report_broken(broken)
 
 ## Put one state on the stage. False if it did not build.
 func show_state(index: int) -> bool:
@@ -120,6 +168,7 @@ func show_state(index: int) -> bool:
 	var built := _build(state)
 	if built.is_empty():
 		return false
+	_caption.text = state.name
 	shown = built[0]
 	shown.set_meta(&"state", index)
 	_place(shown, state)  # before it enters the tree and is filled, as the world view does
@@ -133,12 +182,16 @@ func show_state(index: int) -> bool:
 
 ## Lay every state out on the sheet, or go back to the stage. Returns the names of those that did not build.
 func show_all(on: bool) -> PackedStringArray:
-	var broken := PackedStringArray()
 	_sheet.visible = on
-	_single.visible = not on
 	_clear()
 	if not on:
-		return broken
+		return PackedStringArray()
+	_caption.text = "All at once"
+	return _fill_cells(_flow, _sheet_menu)
+
+## A titled cell per state in `flow`. Names the states that did not build.
+func _fill_cells(flow: Container, menu: PanelContainer) -> PackedStringArray:
+	var broken := PackedStringArray()
 	for state: Dictionary in states:
 		var built := _build(state)
 		if built.is_empty():
@@ -152,8 +205,9 @@ func show_all(on: bool) -> PackedStringArray:
 		holder.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		holder.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		cell.add_child(holder)
-		_flow.add_child(cell)
-		_connect_menu(built[1], _sheet_menu)
+		flow.add_child(cell)
+		if menu != null:
+			_connect_menu(built[1], menu)
 		var filled: Variant = built[2].call()
 		if not (filled is bool and filled):
 			broken.append(state.name)
@@ -203,7 +257,7 @@ func _framed(panel: Control, state: Dictionary) -> Control:
 
 ## Where the game puts it.
 func _place(holder: Control, state: Dictionary) -> void:
-	var screen := Vector2(stage.size)
+	var screen := Vector2(SCREEN)
 	match state.place:
 		"side":
 			holder.position = screen - state.size - Vector2(MARGIN, MARGIN)

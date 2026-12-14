@@ -7,6 +7,8 @@ const Dock := preload("res://addons/jig/dock.gd")
 const Overview := preload("res://addons/jig/overview.gd")
 const Explorer := preload("res://addons/jig/explorer.gd")
 const QuestLab := preload("res://addons/jig/quest_lab.gd")
+const UiAtlas := preload("res://addons/jig/ui_atlas.gd")
+const GalleryLink := preload("res://addons/jig/gallery_link.gd")
 const QuestModel := preload("res://addons/jig/quest_model.gd")
 const ExplorerModel := preload("res://addons/jig/explorer_model.gd")
 const Model := preload("res://addons/jig/diagnostics_model.gd")
@@ -16,6 +18,8 @@ var _bridge: Node
 var _overview: Control
 var _explorer: Control
 var _quest_lab: Control
+var _ui_atlas: Control
+var _gallery_link: EditorDebuggerPlugin
 
 func _enter_tree() -> void:
 	var settings := EditorInterface.get_editor_settings()
@@ -37,11 +41,20 @@ func _enter_tree() -> void:
 	_quest_lab = QuestLab.new()
 	_quest_lab.bridge = _bridge
 	dock.add_tab("Quests", _quest_lab)
+	_gallery_link = GalleryLink.new()
+	add_debugger_plugin(_gallery_link)
+	_ui_atlas = UiAtlas.new()
+	_ui_atlas.link = _gallery_link
+	_ui_atlas.open_script.connect(_edit_script)
+	dock.add_tab("UI", _ui_atlas)
 	add_control_to_bottom_panel(dock, "Jig")
 	if "--quit-after-jig-smoke" in OS.get_cmdline_user_args():
 		_smoke.call_deferred()
 
 func _exit_tree() -> void:
+	if _gallery_link:
+		remove_debugger_plugin(_gallery_link)
+		_gallery_link = null
 	if dock:
 		remove_control_from_bottom_panel(dock)
 		dock.queue_free()

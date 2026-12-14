@@ -5,6 +5,7 @@ extends SceneTree
 const Model := preload("res://addons/jig/diagnostics_model.gd")
 const Explorer := preload("res://addons/jig/explorer_model.gd")
 const Quests := preload("res://addons/jig/quest_model.gd")
+const GalleryModel := preload("res://addons/jig/gallery_model.gd")
 const DIR := "res://addons/jig/fixtures/"
 
 var _failures: Array[String] = []
@@ -20,6 +21,7 @@ func _init() -> void:
 	_explorer()
 	_explorer_ordering()
 	_quests()
+	_gallery()
 	if _failures.is_empty():
 		print("JIG_TEST_OK")
 		quit(0)
@@ -206,3 +208,26 @@ func _quests() -> void:
 	var node: Dictionary = {"value": 3, "place": [240, 52, -1]}
 	_eq(Quests.playtest_args({"var": "var.crossing"}, node, "/g"), PackedStringArray(["play", "--godot", "/g", "--cmd=::tele 240 52 -1;::var crossing 3"]), "playtest: args")
 	_eq(Quests.playtest_args({"var": "var.crossing"}, {"value": 0, "place": null}, "/g")[3], "--cmd=::var crossing 0", "playtest: no place")
+
+func _gallery() -> void:
+	var names := ["Inventory: empty", "Inventory: full, smallest window", "Bank: all slots", "Shop: no money", "Workbench: nothing carried"]
+	_eq(GalleryModel.group_of(names[1]), "Inventory", "gallery: group")
+	_eq(GalleryModel.group_of("Plain"), "Plain", "gallery: group without a colon")
+	_eq(GalleryModel.filter(names, "").size(), 5, "gallery: empty search keeps all")
+	_eq(GalleryModel.filter(names, "FULL inv"), [names[1]], "gallery: words in any order and case")
+	_eq(GalleryModel.filter(names, "zzz"), [], "gallery: nothing found")
+	var groups := GalleryModel.grouped(names)
+	_eq(groups.map(func(g: Dictionary) -> String: return g.group), ["Inventory", "Bank", "Shop", "Workbench"], "gallery: groups in first-seen order")
+	_eq(groups[0].names.size(), 2, "gallery: two inventory states")
+	var rows := GalleryModel.rows(names, "", [names[2]])
+	_eq(rows.size(), 9, "gallery: 4 headers and 5 states")
+	_eq(rows[0], {"text": "Inventory (2)", "name": "", "header": true}, "gallery: header row")
+	_eq(rows[4].text.begins_with("x  "), true, "gallery: broken state is marked")
+	_eq(GalleryModel.rows(names, "", [], {"Inventory": true}).size(), 7, "gallery: collapsed group hides its states")
+	_eq(GalleryModel.neighbour(names, "", names[4], 1), names[0], "gallery: next wraps")
+	_eq(GalleryModel.neighbour(names, "", names[0], -1), names[4], "gallery: previous wraps")
+	_eq(GalleryModel.neighbour(names, "inventory", "Bank: all slots", 1), names[0], "gallery: from outside the filter, first")
+	_eq(GalleryModel.neighbour(names, "zzz", names[0], 1), "", "gallery: no neighbour in an empty list")
+	_eq(GalleryModel.script_for("Bank: all slots"), "res://scripts/ui/bank_panel.gd", "gallery: panel script")
+	_eq(GalleryModel.script_for("Workbench: x"), "res://scripts/ui/make_panel.gd", "gallery: station falls back to make panel")
+	_eq(GalleryModel.message("state"), "jig_gallery:state", "gallery: message name")
