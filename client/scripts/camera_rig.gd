@@ -1,6 +1,8 @@
 extends Node3D
-## Orbit camera: middle-mouse drag, W A S D or the arrow keys to orbit, scroll to zoom (clamped). The rig sits on the followed
+## Orbit camera: middle-mouse drag, W A S D or the arrow keys (as set in `keybinds.gd`) to orbit, scroll to zoom (clamped). The rig sits on the followed
 ## target; the camera hangs behind it at `distance`, tilted down by `pitch`.
+
+const Keybinds := preload("res://scripts/ui/keybinds.gd")
 
 const MIN_DISTANCE := 5.0
 const MAX_DISTANCE := 32.0
@@ -40,8 +42,9 @@ func follow(target: Vector3, delta: float) -> void:
 func _process(delta: float) -> void:
 	if keys_blocked:
 		return
-	var turn := clampf(_key_axis(KEY_LEFT, KEY_RIGHT) + _letter_axis(KEY_A, KEY_D), -1.0, 1.0)
-	var tilt := clampf(_key_axis(KEY_DOWN, KEY_UP) + _letter_axis(KEY_S, KEY_W), -1.0, 1.0)
+	var binds: Variant = Keybinds.current
+	var turn := float(binds.held("turn_right")) - float(binds.held("turn_left"))
+	var tilt := float(binds.held("tilt_up")) - float(binds.held("tilt_down"))
 	if turn != 0.0 or tilt != 0.0:
 		yaw += turn * KEY_YAW_SPEED * delta
 		pitch = clampf(pitch + tilt * KEY_PITCH_SPEED * delta, MIN_PITCH, MAX_PITCH)
@@ -59,13 +62,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		yaw -= event.relative.x * MOUSE_SENSITIVITY
 		pitch = clampf(pitch + event.relative.y * MOUSE_SENSITIVITY, MIN_PITCH, MAX_PITCH)
 		_apply()
-
-func _key_axis(negative: Key, positive: Key) -> float:
-	return float(Input.is_key_pressed(positive)) - float(Input.is_key_pressed(negative))
-
-## By position on the keyboard, so the cluster stays together on other layouts.
-func _letter_axis(negative: Key, positive: Key) -> float:
-	return float(Input.is_physical_key_pressed(positive)) - float(Input.is_physical_key_pressed(negative))
 
 func _apply() -> void:
 	# The rig turns by yaw then tilts down by pitch; the camera sits `distance` behind its pivot looking at it.

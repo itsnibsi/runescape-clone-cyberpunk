@@ -48,6 +48,7 @@ const CombatHud := preload("res://scripts/ui/combat_hud.gd")
 const DevOverlays := preload("res://scripts/dev_overlays.gd")
 const OptionsPanel := preload("res://scripts/ui/options_panel.gd")
 const Preferences := preload("res://scripts/preferences.gd")
+const Keybinds := preload("res://scripts/ui/keybinds.gd")
 const QuestGuide := preload("res://scripts/quest_guide.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
 const QuestBook := preload("res://scripts/ui/quest_book.gd")
@@ -105,6 +106,7 @@ var _quest_states := {}  # quest name -> its journal state, once the server has 
 var overlays: DevOverlays  # developer builds only draw anything
 var options: OptionsPanel  # the Settings window
 var preferences: Preferences
+var binds: RefCounted = Keybinds.new()  # which keys do what
 var _clock := 0  # when logging in began, and its last stage
 var _clock_last := 0
 var _stages_left := 3
@@ -163,6 +165,7 @@ var _banner: PanelContainer
 var _banner_label: Label
 
 func _ready() -> void:
+	Keybinds.current = binds
 	_clock = Time.get_ticks_msec()
 	_clock_last = _clock
 	Cursors.use()
@@ -252,12 +255,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		click_at(event.position)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		open_menu(event.position)
-	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_L and event.ctrl_pressed:
+	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("lock", event):
 		windows.set_locked(not windows.locked())
-	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("run", event):
 		toggle_run()
-	elif event is InputEventKey and event.pressed and not event.echo and AbilityBar.KEYS.has(event.keycode):
-		ability_bar.press_slot(AbilityBar.KEYS.find(event.keycode))
+	elif event is InputEventKey and event.pressed and not event.echo and binds.slot_of(event) >= 0:
+		ability_bar.press_slot(binds.slot_of(event))
 
 ## One step back out: the bank, shop, make window or conversation closes or editing ends, else the screen closes or opens.
 func _escape() -> void:
@@ -311,6 +314,7 @@ func _apply_preferences() -> void:
 	var scripted := Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool:
 		return a.begins_with("--screenshot=") or a.begins_with("--quit-after"))
 	preferences = Preferences.new("" if scripted else Preferences.DEFAULT_PATH)
+	binds.use(preferences)
 	dev_view.set_mode(preferences.read("display", "dev_view", int(dev_view.mode)))
 	if OS.is_debug_build():
 		for name: String in DevOverlays.NAMES:
@@ -1431,7 +1435,7 @@ func _build_ui() -> void:
 	layer.move_child(combat_hud, 0)  # under every window and menu
 	banner = Banner.new()
 	layer.add_child(banner)
-	options = OptionsPanel.new(DevOverlays.NAMES, OS.is_debug_build())
+	options = OptionsPanel.new(DevOverlays.NAMES, OS.is_debug_build(), binds)
 	options.dev_view_picked.connect(func(mode: int) -> void:
 		dev_view.set_mode(mode)
 		_remember_dev_view())
@@ -1533,6 +1537,7 @@ func _build_abilities(side: Rect2) -> void:
 		if _can_send():
 			conn.use_ability(id))
 	ability_bar.arranged.connect(windows.set_bar_slots)
+	binds.changed.connect(ability_bar.refresh)
 	ability_bar.lock_pressed.connect(func() -> void: windows.set_locked(not windows.locked()))
 	windows.locked_changed.connect(ability_bar.set_locked)
 	ability_bar.menu_requested.connect(func(slot: int, at: Vector2) -> void:

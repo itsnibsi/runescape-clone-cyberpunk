@@ -29,9 +29,13 @@ var _commands := {}  # command -> Button
 var _opacity := HSlider.new()
 var _opacity_label := Label.new()
 var _through := CheckBox.new()
+var _binds: Variant  # the `Keybinds` being changed, once the Controls page is built
+var _key_buttons := {}  # "action:index" -> Button
+var _waiting := ""  # the key button waiting for a press, as "action:index"
+var _notice := Label.new()
 
-## `overlays` is `name -> title`; `developer` adds the Developer page.
-func _init(overlays: Dictionary = {}, developer := false) -> void:
+## `overlays` is `name -> title`; `developer` adds the Developer page; `binds` (a `keybinds.gd`) adds Controls.
+func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null) -> void:
 	super("Settings", SIZE)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override(&"separation", UiTheme.PAD)
@@ -95,6 +99,8 @@ func _init(overlays: Dictionary = {}, developer := false) -> void:
 		_dev_view[mode] = button
 	display.add_child(modes)
 
+	if binds != null:
+		show_controls(binds)
 	if developer:
 		var dev := _page("Developer")
 		dev.add_child(_heading("Overlays"))
@@ -131,6 +137,86 @@ func show_window_settings(opacity: float, click_through: bool) -> void:
 	_opacity.set_value_no_signal(opacity * 100.0)
 	_opacity_label.text = "%d%%" % roundi(opacity * 100.0)
 	_through.set_pressed_no_signal(click_through)
+
+## Build the Controls page for `binds` (a `keybinds.gd`): one row per action, two keys each. A click on a key waits for
+## the next press; `Esc` leaves it, `Backspace` or `Delete` clears it.
+func show_controls(binds: Variant) -> void:
+	_binds = binds
+	var page := _page("Controls")
+	page.add_child(_heading("Keys"))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override(&"h_separation", UiTheme.GAP)
+	grid.add_theme_constant_override(&"v_separation", UiTheme.TIGHT)
+	for action: Dictionary in _binds.ACTIONS:
+		var title := Label.new()
+		title.text = action.title
+		title.custom_minimum_size.x = 240.0
+		grid.add_child(title)
+		for index in _binds.PER_ACTION:
+			var tag := "%s:%d" % [action.id, index]
+			var button := _button("", func() -> void: _wait_for_key(tag))
+			button.custom_minimum_size.x = 84.0
+			grid.add_child(button)
+			_key_buttons[tag] = button
+	scroll.add_child(grid)
+	page.add_child(scroll)
+	_notice.add_theme_color_override(&"font_color", UiTheme.DIM)
+	page.add_child(_notice)
+	var row := HBoxContainer.new()
+	var reset := _button("Reset keys", func() -> void:
+		_waiting = ""
+		_binds.reset()
+		_notice.text = "Keys are back to their defaults.")
+	reset.tooltip_text = "Every key on this page back to how it started."
+	row.add_child(reset)
+	page.add_child(row)
+	_binds.changed.connect(_show_keys)
+	_show_keys()
+
+## The key button for `action`'s `index`th key, for tests.
+func key_button(action: String, index: int) -> Button:
+	return _key_buttons.get("%s:%d" % [action, index])
+
+func notice_text() -> String:
+	return _notice.text
+
+func _wait_for_key(tag: String) -> void:
+	_waiting = tag
+	_notice.text = "Press the new key. Esc keeps the old one, Backspace clears it."
+	_show_keys()
+
+func _show_keys() -> void:
+	for tag: String in _key_buttons:
+		var parts := tag.split(":")
+		var key: int = _binds.keys(parts[0])[int(parts[1])]
+		_key_buttons[tag].text = "Press a key…" if tag == _waiting else ("—" if key == 0 else _binds.key_name(key))
+
+## While a key button waits, the next key press is its answer and goes no further.
+func _input(event: InputEvent) -> void:
+	if _waiting.is_empty() or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode in [KEY_CTRL, KEY_SHIFT, KEY_ALT, KEY_META]:
+		return
+	get_viewport().set_input_as_handled()
+	var tag := _waiting
+	_waiting = ""
+	var parts := tag.split(":")
+	if event.keycode == KEY_ESCAPE:
+		_notice.text = ""
+	else:
+		var key: int = 0 if event.keycode in [KEY_BACKSPACE, KEY_DELETE] else (event.keycode if event.keycode != KEY_NONE else event.physical_keycode)
+		var lost: String = _binds.set_key(parts[0], int(parts[1]), key)
+		if lost == "fixed":
+			_notice.text = "%s has a fixed job and cannot be used." % _binds.key_name(key)
+		elif lost.is_empty():
+			_notice.text = ""
+		else:
+			_notice.text = "%s was taken from: %s." % [_binds.key_name(key), lost]
+	_show_keys()
 
 func opacity_slider() -> HSlider:
 	return _opacity

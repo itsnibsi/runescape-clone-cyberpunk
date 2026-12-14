@@ -13,6 +13,11 @@ screenshots use none). **Display** sets window opacity, click-through for the me
 overlays (`dev_overlays.gd`: grid, collision, path to the pointer, entity ids, interest radius; also
 `::show <name> | off`), holds, steps and resumes the server's ticks, and removes spawned creatures.
 
+**Controls page:** every key is listed (run, lock with `Ctrl`, camera turn and tilt, the twelve ability slots), two per
+action. Click one and press the new key: `Esc` keeps the old, `Backspace` or `Delete` clears it, a key held by another
+action moves to this one and the page says so. Reset keys restores the defaults. Kept on the machine (ADR 0018). Fixed
+and not listed: `Esc`, `Enter`, `F1`, `F2`, `Space`, `Tab`. The Interface scale slider on Display is a disabled placeholder.
+
 ## Reading a fight and good news
 - **Target box** (`ui/combat_hud.gd`), top middle: the creature you hit, or that hits you, with its level, health and
   effects. It goes after 8 quiet seconds or when the creature does.

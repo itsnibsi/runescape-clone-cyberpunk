@@ -80,6 +80,53 @@ func _settings() -> Variant:
 		return "a setting is not remembered"
 	if kept.read("overlays", "grid", 3) != 3:
 		return "a setting of the wrong kind is not ignored"
+	# Keys: each does one thing, a choice is remembered, and the Controls page takes the next press.
+	var Keybinds: Script = load("res://scripts/ui/keybinds.gd")
+	var keys_path := "user://ui_smoke_keys.cfg"
+	DirAccess.remove_absolute(keys_path)
+	var binds: RefCounted = Keybinds.new(preferences.new(keys_path))
+	var press := func(code: Key, ctrl := false) -> InputEventKey:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = true
+		event.ctrl_pressed = ctrl
+		return event
+	if not binds.matches("run", press.call(KEY_R)) or binds.matches("lock", press.call(KEY_L)) \
+			or not binds.matches("lock", press.call(KEY_L, true)) or binds.slot_of(press.call(KEY_MINUS)) != 10:
+		return "the default keys are wrong"
+	if binds.set_key("run", 0, KEY_ESCAPE) != "fixed" or binds.keys("run")[0] != KEY_R:
+		return "a fixed key was given away"
+	var taken: String = binds.set_key("slot_1", 0, KEY_R)
+	if taken != "Toggle run" or binds.keys("run") != [0, 0] or binds.matches("run", press.call(KEY_R)) or binds.slot_of(press.call(KEY_R)) != 0:
+		return "taking a key did not move it: '%s', run %s" % [taken, binds.keys("run")]
+	binds.set_key("run", 1, KEY_T)
+	var again: RefCounted = Keybinds.new(preferences.new(keys_path))
+	DirAccess.remove_absolute(keys_path)
+	if again.keys("slot_1") != [KEY_R, 0] or again.keys("run") != [0, KEY_T]:
+		return "the keys were not remembered: %s, %s" % [again.keys("slot_1"), again.keys("run")]
+	binds.reset()
+	if binds.keys("run") != [KEY_R, 0] or binds.keys("slot_1") != [KEY_1, 0]:
+		return "reset did not bring the keys back"
+	var controls: Control = load("res://scripts/ui/options_panel.gd").new({}, false, binds)
+	add_child(controls)
+	controls.show_page("Controls")
+	controls.key_button("run", 0).pressed.emit()
+	if controls.key_button("run", 0).text != "Press a key…":
+		return "a key button did not wait: '%s'" % controls.key_button("run", 0).text
+	get_viewport().push_input(press.call(KEY_G), true)
+	if binds.keys("run")[0] != KEY_G or controls.key_button("run", 0).text != "G":
+		return "the next key was not taken: %s, '%s'" % [binds.keys("run"), controls.key_button("run", 0).text]
+	controls.key_button("run", 0).pressed.emit()
+	get_viewport().push_input(press.call(KEY_1), true)
+	if binds.keys("run")[0] != KEY_1 or binds.keys("slot_1")[0] != 0 or not "Ability slot 1" in controls.notice_text():
+		return "a key taken from another was not said: '%s'" % controls.notice_text()
+	controls.key_button("run", 1).pressed.emit()
+	get_viewport().push_input(press.call(KEY_ESCAPE), true)
+	if binds.keys("run")[1] != 0 or controls.key_button("run", 1).text != "—":
+		return "Esc did not leave a key alone"
+	binds.reset()
+	controls.queue_free()
 	var panel: Control = load("res://scripts/ui/options_panel.gd").new({"grid": "Tile grid"}, true)
 	var said := []
 	panel.overlay_toggled.connect(func(name: String, on: bool) -> void: said.append([name, on]))

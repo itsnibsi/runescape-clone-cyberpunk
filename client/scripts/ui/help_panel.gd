@@ -11,7 +11,7 @@ const SIZE := Vector2(760, 568)
 const KEYS := [
 	["Left click", "Walk there, or do the first thing offered"],
 	["Right click", "Everything you can do there"],
-	["R", "Run or walk"],
+	["R", "Run or walk (keys can be changed in Settings > Controls)"],
 	["W A S D, arrows", "Turn and tilt the camera (or drag with the middle button)"],
 	["Scroll", "Zoom; on the minimap, zoom the map"],
 	["Minimap", "Click to walk; the compass faces north"],

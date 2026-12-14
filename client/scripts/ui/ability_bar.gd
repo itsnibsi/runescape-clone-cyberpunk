@@ -6,10 +6,9 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const AbilityIcon := preload("res://scripts/ui/ability_icon.gd")
 const AbilityState := preload("res://scripts/ui/ability_state.gd")
 const WindowIcons := preload("res://scripts/ui/window_icons.gd")
+const Keybinds := preload("res://scripts/ui/keybinds.gd")
 
 const SLOTS := 12
-const KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
-const KEY_NAMES := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="]
 const MAX_CELL := 48.0
 ## Height of the strip of vitals above the slots.
 const VITALS := 16.0
@@ -317,7 +316,7 @@ func _draw_cell(slot: int, cell: Control) -> void:
 		for x: float in [box.position.x, box.end.x - 2.0]:
 			for y: float in [box.position.y, box.end.y - 7.0]:
 				cell.draw_rect(Rect2(x, y, 2.0, 7.0), UiTheme.AMBER)
-	cell.draw_string(font, box.position + Vector2(3.0, 11.0), KEY_NAMES[slot], HORIZONTAL_ALIGNMENT_LEFT, -1, 10,
+	cell.draw_string(font, box.position + Vector2(3.0, 11.0), Keybinds.current.slot_label(slot), HORIZONTAL_ALIGNMENT_LEFT, -1, 10,
 		UiTheme.DIM)
 
 ## A click uses it when the button comes up where it went down, so that a drag does not.

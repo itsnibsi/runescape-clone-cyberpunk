@@ -6,11 +6,12 @@ extends PanelContainer
 
 const Interaction := preload("res://scripts/interaction.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Keybinds := preload("res://scripts/ui/keybinds.gd")
 const LEAVE_MARGIN := 40.0
 ## The keys that do something in the game: the screen, chat, run, the dev view and the camera. Pressing one moves or
 ## opens something, so a menu pinned to the old picture goes.
-const GAME_KEYS := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_R, KEY_L, KEY_F1,
-	KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
+const GAME_KEYS := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_F1]
+
 
 signal chosen(entry: Dictionary)
 
@@ -62,7 +63,7 @@ func choose(index: int) -> void:
 
 ## Whether this key press does something in the game.
 static func is_game_key(event: InputEventKey) -> bool:
-	return event.keycode in GAME_KEYS or event.physical_keycode in GAME_KEYS
+	return event.keycode in GAME_KEYS or event.physical_keycode in GAME_KEYS or Keybinds.current.is_game_key(event)
 
 func _input(event: InputEvent) -> void:
 	if not visible:
