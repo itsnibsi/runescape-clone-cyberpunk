@@ -12,12 +12,60 @@ use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+/// What sort of problem it is. Tools map these to stable diagnostic codes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ErrorKind {
+    /// A file that cannot be read or is not valid TOML.
+    Syntax,
+    /// A definition that is the wrong shape, or has a value that is not allowed.
+    Definition,
+    /// A key that is badly formed or defined twice.
+    Key,
+    /// A definition pointing at something that is missing or unsuitable.
+    Reference,
+    /// A map file.
+    Map,
+    /// The id lock.
+    Lock,
+}
+
 /// One problem, with where it is. Paths are relative to the content directory and use `/`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ContentError {
+    pub kind: ErrorKind,
     pub file: String,
     pub key: Option<String>,
+    /// 1-based line of the problem, or of the key's header, when it can be found.
+    pub line: Option<u32>,
     pub message: String,
+}
+
+impl ContentError {
+    pub fn new(kind: ErrorKind, file: &str, key: Option<&str>, message: impl Into<String>) -> Self {
+        ContentError {
+            kind,
+            file: file.to_string(),
+            key: key.map(str::to_string),
+            line: None,
+            message: message.into(),
+        }
+    }
+}
+
+/// The line of `[key]`, `[key.sub]` or `[[key.sub]]` in a TOML text.
+fn header_line(text: &str, key: &str) -> Option<u32> {
+    let line = text.lines().position(|line| {
+        let line = line.trim_start().trim_start_matches('[').trim_start();
+        line.strip_prefix(key)
+            .is_some_and(|rest| rest.starts_with([']', '.', ' ']))
+    })?;
+    u32::try_from(line + 1).ok()
+}
+
+/// The 1-based line holding byte `offset`.
+fn line_at(text: &str, offset: usize) -> Option<u32> {
+    let before = text.get(..offset.min(text.len()))?;
+    u32::try_from(before.matches('\n').count() + 1).ok()
 }
 
 impl fmt::Display for ContentError {
@@ -54,6 +102,7 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
         Ok(loader.defs)
     } else {
         loader.errors.sort_by(|a, b| a.file.cmp(&b.file));
+        loader.find_lines(root);
         Err(loader.errors)
     }
 }
@@ -86,11 +135,32 @@ enum VarType {
 
 impl Loader {
     fn error(&mut self, file: &str, key: Option<&str>, message: impl Into<String>) {
-        self.errors.push(ContentError {
-            file: file.to_string(),
-            key: key.map(str::to_string),
-            message: message.into(),
-        });
+        self.error_of(ErrorKind::Definition, file, key, message);
+    }
+
+    fn error_of(
+        &mut self,
+        kind: ErrorKind,
+        file: &str,
+        key: Option<&str>,
+        message: impl Into<String>,
+    ) {
+        self.errors
+            .push(ContentError::new(kind, file, key, message));
+    }
+
+    /// Give errors on a key the line of its header, reading each file once.
+    fn find_lines(&mut self, root: &Path) {
+        let mut texts: BTreeMap<String, Option<String>> = BTreeMap::new();
+        for error in &mut self.errors {
+            let (Some(key), None) = (&error.key, error.line) else {
+                continue;
+            };
+            let text = texts
+                .entry(error.file.clone())
+                .or_insert_with(|| fs::read_to_string(root.join(&error.file)).ok());
+            error.line = text.as_deref().and_then(|text| header_line(text, key));
+        }
     }
 
     fn find_files(&mut self, dir: &Path, label: &str, out: &mut Vec<(String, PathBuf)>) {
@@ -98,7 +168,7 @@ impl Loader {
             Ok(entries) => entries,
             Err(e) => {
                 let message = format!("cannot read directory {}: {e}", dir.display());
-                return self.error(label, None, message);
+                return self.error_of(ErrorKind::Syntax, label, None, message);
             }
         };
         for entry in entries {
@@ -115,11 +185,20 @@ impl Loader {
     fn read_file(&mut self, file: &str, path: &Path) {
         let text = match fs::read_to_string(path) {
             Ok(text) => text,
-            Err(e) => return self.error(file, None, format!("cannot read: {e}")),
+            Err(e) => {
+                return self.error_of(ErrorKind::Syntax, file, None, format!("cannot read: {e}"));
+            }
         };
-        let table: toml::Table = match text.trim_start_matches('\u{feff}').parse() {
+        let text = text.trim_start_matches('\u{feff}');
+        let table: toml::Table = match text.parse() {
             Ok(table) => table,
-            Err(e) => return self.error(file, None, e.to_string().trim_end()),
+            Err(e) => {
+                self.error_of(ErrorKind::Syntax, file, None, e.to_string().trim_end());
+                if let Some(error) = self.errors.last_mut() {
+                    error.line = e.span().and_then(|span| line_at(text, span.start));
+                }
+                return;
+            }
         };
         for (prefix, entries) in table {
             let Some(kind) = Kind::from_prefix(&prefix) else {
@@ -141,11 +220,11 @@ impl Loader {
         let key = format!("{}.{name}", kind.prefix());
         if !valid_name(name) {
             let message = "bad key: use a lowercase letter, then lowercase letters, digits or _";
-            return self.error(file, Some(&key), message);
+            return self.error_of(ErrorKind::Key, file, Some(&key), message);
         }
         if let Some(first) = self.seen.get(&key) {
             let message = format!("already defined in {first}");
-            return self.error(file, Some(&key), message);
+            return self.error_of(ErrorKind::Key, file, Some(&key), message);
         }
         self.seen.insert(key.clone(), file.to_string());
         if !value.is_table() {
@@ -302,7 +381,7 @@ impl Loader {
         }
         for (key, message) in problems {
             let file = self.seen[&key].clone();
-            self.error(&file, Some(&key), message);
+            self.error_of(ErrorKind::Reference, &file, Some(&key), message);
         }
     }
 
@@ -319,7 +398,7 @@ impl Loader {
         }
         for (key, message) in problems {
             let file = self.seen[&key].clone();
-            self.error(&file, Some(&key), message);
+            self.error_of(ErrorKind::Reference, &file, Some(&key), message);
         }
     }
 
@@ -367,7 +446,7 @@ impl Loader {
         }
         for (key, message) in problems {
             let file = self.seen[&key].clone();
-            self.error(&file, Some(&key), message);
+            self.error_of(ErrorKind::Reference, &file, Some(&key), message);
         }
     }
 
@@ -385,7 +464,7 @@ impl Loader {
         }
         for (key, message) in problems {
             let file = self.seen[&key].clone();
-            self.error(&file, Some(&key), message);
+            self.error_of(ErrorKind::Reference, &file, Some(&key), message);
         }
     }
 
@@ -431,7 +510,7 @@ impl Loader {
         }
         for (key, message) in problems {
             let file = self.seen[&key].clone();
-            self.error(&file, Some(&key), message);
+            self.error_of(ErrorKind::Reference, &file, Some(&key), message);
         }
     }
 
@@ -455,7 +534,7 @@ impl Loader {
         }
         for (key, message) in problems {
             let file = self.seen[&key].clone();
-            self.error(&file, Some(&key), message);
+            self.error_of(ErrorKind::Reference, &file, Some(&key), message);
         }
     }
 
@@ -518,7 +597,7 @@ impl Loader {
         }
         for (key, message) in problems {
             let file = self.seen[&key].clone();
-            self.error(&file, Some(&key), message);
+            self.error_of(ErrorKind::Reference, &file, Some(&key), message);
         }
     }
 
@@ -547,7 +626,7 @@ impl Loader {
         }
         for (key, message) in problems {
             let file = self.seen[&key].clone();
-            self.error(&file, Some(&key), message);
+            self.error_of(ErrorKind::Reference, &file, Some(&key), message);
         }
     }
 }

@@ -2,7 +2,7 @@ use std::process::ExitCode;
 use studio::{check, doctor, find_root, godot};
 
 const USAGE: &str = "usage:
-  studio check [--ci]                         fmt, clippy, tests, content-check, and the optional tool checks
+  studio check [--ci] [--json]               fmt, clippy, tests, content-check, and the optional tool checks
   studio build                                build the server and the client extension
   studio doctor [--strict]                    installed tool versions against the pins in .github/workflows/ci.yml
   studio godot <mode> [args] [--timeout=N]    mode: scripts|smoke|ui|login|gallery|world|shot (shot <abs .png> [game args])";
@@ -15,6 +15,9 @@ fn main() -> ExitCode {
     };
     let flag = |name: &str| args[1..].iter().any(|a| a == name);
     let failed = match args.first().map(String::as_str) {
+        Some("check") if flag("--json") => {
+            check::run_all_json(&root, &check::check_steps(), flag("--ci"))
+        }
         Some("check") => check::run_all(&root, &check::check_steps(), flag("--ci")),
         Some("build") => check::run_all(&root, &check::build_steps(), false),
         Some("doctor") => doctor::run(&root, flag("--strict")),

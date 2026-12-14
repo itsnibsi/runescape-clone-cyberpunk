@@ -680,3 +680,32 @@ fn a_quest_ending_lists_its_rewards_and_is_not_a_step() {
         "at",
     );
 }
+
+fn first_error(text: &str) -> ContentError {
+    load(&[("a.toml", text)]).expect_err(text).remove(0)
+}
+
+#[test]
+fn errors_carry_a_category_and_a_line() {
+    use shared::content::ErrorKind;
+    // A syntax error knows its line from the parser.
+    let syntax = first_error("[item.a]\nname = \n");
+    assert_eq!((syntax.kind, syntax.line), (ErrorKind::Syntax, Some(2)));
+    // A broken definition is found by its header, also when it is not the first.
+    let broken = first_error(&format!("[item.a]\n{NAMED}\n[npc.b]\nexamine = \"E\"\n"));
+    assert_eq!((broken.kind, broken.line), (ErrorKind::Definition, Some(5)));
+    // Duplicates and bad keys are about the key.
+    let bad_key = first_error(&format!("[item.Bad]\n{NAMED}"));
+    assert_eq!((bad_key.kind, bad_key.line), (ErrorKind::Key, Some(1)));
+    // An unknown kind has no definition of its own, so no header to find.
+    assert_eq!(first_error("[wat.a]\nx = 1\n").kind, ErrorKind::Definition);
+    // A reference to something that is not there is found after every file is in.
+    let text = format!(
+        "[item.a]\n{NAMED}\n[shop.s]\nname = \"S\"\nstock = [{{ item = \"item.zzz\", count = 1 }}]\n"
+    );
+    let dangling = first_error(&text);
+    assert_eq!(
+        (dangling.kind, dangling.line),
+        (ErrorKind::Reference, Some(5))
+    );
+}

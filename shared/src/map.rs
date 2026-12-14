@@ -3,7 +3,7 @@
 
 use crate::collision::{CollisionFlags, CollisionMap};
 use crate::constants::MAP_SQUARE_TILES;
-use crate::content::{ContentError, Defs, ObjectDef, ObjectShape};
+use crate::content::{ContentError, Defs, ErrorKind, ObjectDef, ObjectShape};
 use crate::coords::TileCoord;
 use crate::pathfinding::find_path;
 use crate::reach::{Footprint, in_reach};
@@ -332,11 +332,7 @@ fn fingerprint(files: &[Loaded], defs: &Defs) -> u64 {
 }
 
 fn error(file: &str, key: Option<&str>, message: impl Into<String>) -> ContentError {
-    ContentError {
-        file: file.to_string(),
-        key: key.map(str::to_string),
-        message: message.into(),
-    }
+    ContentError::new(ErrorKind::Map, file, key, message)
 }
 
 struct Loaded {

@@ -1,16 +1,19 @@
 //! Validates `content/` and maintains its id lock. Exit codes: 0 fine, 1 problems found, 2 bad arguments.
 
 mod assets;
+mod diag;
 mod scripts;
 
-use shared::content::{Content, ContentError, Defs, IdLock, Kind, LOCK_FILE, load_defs};
+use diag::{Category, Diagnostic, from_errors};
+use shared::content::{Content, Defs, IdLock, Kind, LOCK_FILE, load_defs};
 use shared::map::load_maps;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: content-check [--content <dir>] [--init | --write | --rename <old> <new> | --retire <key>]
+const USAGE: &str = "usage: content-check [--content <dir>] [--json] [--init | --write | --rename <old> <new> | --retire <key>]
   (no action)  validate the content and its ids
+  --json       print one JSON document (ok, output, diagnostics with RB-CONTENT-* codes) instead of text
   --init       create ids.lock (only when there is none)
   --write      give new keys their ids and rewrite the script typings
   --rename     move an id to a renamed key (rename it in the data first)
@@ -24,8 +27,15 @@ enum Action {
     Retire(String),
 }
 
-fn parse_args(args: impl IntoIterator<Item = String>) -> Result<(PathBuf, Action), String> {
+struct Options {
+    root: PathBuf,
+    action: Action,
+    json: bool,
+}
+
+fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Options, String> {
     let mut root = PathBuf::from("content");
+    let mut json = false;
     let mut action = None;
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
@@ -33,6 +43,10 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<(PathBuf, Action
         let next = match arg.as_str() {
             "--content" => {
                 root = PathBuf::from(value()?);
+                continue;
+            }
+            "--json" => {
+                json = true;
                 continue;
             }
             "--init" => Action::Init,
@@ -45,19 +59,46 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<(PathBuf, Action
             return Err("only one action at a time".into());
         }
     }
-    Ok((root, action.unwrap_or(Action::Check)))
+    Ok(Options {
+        root,
+        action: action.unwrap_or(Action::Check),
+        json,
+    })
 }
 
 fn main() -> ExitCode {
-    let (root, action) = match parse_args(std::env::args().skip(1)) {
+    let Options { root, action, json } = match parse_args(std::env::args().skip(1)) {
         Ok(parsed) => parsed,
         Err(e) => {
             eprintln!("{e}\n{USAGE}");
             return ExitCode::from(2);
         }
     };
-    match run(&root, action) {
-        Ok(()) => ExitCode::SUCCESS,
+    let result = run(&root, action);
+    if json {
+        let (ok, output, problems) = match &result {
+            Ok(lines) => (true, lines.as_slice(), &[][..]),
+            Err(problems) => (false, &[][..], problems.as_slice()),
+        };
+        let document = serde_json::json!({
+            "ok": ok,
+            "output": output,
+            "diagnostics": problems.iter().map(Diagnostic::json).collect::<Vec<_>>(),
+        });
+        println!("{document}");
+        return if ok {
+            ExitCode::SUCCESS
+        } else {
+            ExitCode::FAILURE
+        };
+    }
+    match result {
+        Ok(lines) => {
+            for line in lines {
+                println!("{line}");
+            }
+            ExitCode::SUCCESS
+        }
         Err(problems) => {
             for problem in &problems {
                 eprintln!("{problem}");
@@ -69,34 +110,37 @@ fn main() -> ExitCode {
     }
 }
 
-fn definitions(root: &Path) -> Result<Defs, Vec<String>> {
-    load_defs(root).map_err(|errors| errors.iter().map(ToString::to_string).collect())
+fn definitions(root: &Path) -> Result<Defs, Vec<Diagnostic>> {
+    load_defs(root).map_err(from_errors)
 }
 
-fn read_lock(root: &Path) -> Result<IdLock, Vec<String>> {
+fn lock_problem(message: impl Into<String>) -> Diagnostic {
+    Diagnostic::new(Category::Lock, message).in_file(LOCK_FILE)
+}
+
+fn read_lock(root: &Path) -> Result<IdLock, Vec<Diagnostic>> {
     let text = fs::read_to_string(root.join(LOCK_FILE))
-        .map_err(|e| vec![format!("{LOCK_FILE}: cannot read: {e}")])?;
+        .map_err(|e| vec![lock_problem(format!("cannot read: {e}"))])?;
     IdLock::parse(&text)
-        .map_err(|errors| errors.iter().map(|e| format!("{LOCK_FILE}: {e}")).collect())
+        .map_err(|errors| errors.iter().map(|e| lock_problem(e.to_string())).collect())
 }
 
 /// Replace the lock in one step, so an interrupted run cannot leave half a file.
-fn write_lock(root: &Path, lock: &IdLock) -> Result<(), Vec<String>> {
+fn write_lock(root: &Path, lock: &IdLock) -> Result<(), Vec<Diagnostic>> {
     let temp = root.join(format!("{LOCK_FILE}.tmp"));
     fs::write(&temp, lock.to_text())
         .and_then(|()| fs::rename(&temp, root.join(LOCK_FILE)))
-        .map_err(|e| vec![format!("{LOCK_FILE}: cannot write: {e}")])
+        .map_err(|e| vec![lock_problem(format!("cannot write: {e}"))])
 }
 
-fn run(root: &Path, action: Action) -> Result<(), Vec<String>> {
-    let prefixed = |message: String| vec![format!("{LOCK_FILE}: {message}")];
+/// The lines to print on success, or what is wrong.
+fn run(root: &Path, action: Action) -> Result<Vec<String>, Vec<Diagnostic>> {
+    let mut out = Vec::new();
+    let prefixed = |message: String| vec![lock_problem(message)];
     match action {
         Action::Check => {
-            let messages = |errors: Vec<ContentError>| {
-                errors.iter().map(ToString::to_string).collect::<Vec<_>>()
-            };
-            let content = Content::load(root).map_err(messages)?;
-            let map = load_maps(root, &content.defs).map_err(messages)?;
+            let content = Content::load(root).map_err(from_errors)?;
+            let map = load_maps(root, &content.defs).map_err(from_errors)?;
             let mut problems = scripts::problems(root, &content);
             problems.extend(assets::problems(root));
             problems.extend(assets::missing_models(root, &content.defs));
@@ -107,7 +151,11 @@ fn run(root: &Path, action: Action) -> Result<(), Vec<String>> {
                 .iter()
                 .map(|k| format!("{} {}", content.defs.keys(*k).count(), k.prefix()))
                 .collect();
-            println!("OK: {}, {} map square", counts.join(", "), map.squares);
+            out.push(format!(
+                "OK: {}, {} map square",
+                counts.join(", "),
+                map.squares
+            ));
         }
         Action::Init | Action::Write => {
             let mut lock = if matches!(action, Action::Init) {
@@ -122,25 +170,23 @@ fn run(root: &Path, action: Action) -> Result<(), Vec<String>> {
                 .assign(&definitions(root)?)
                 .map_err(|errors| errors.into_iter().flat_map(prefixed).collect::<Vec<_>>())?;
             write_lock(root, &lock)?;
-            for (key, id) in &added {
-                println!("{key} = {id}");
-            }
+            out.extend(added.iter().map(|(key, id)| format!("{key} = {id}")));
             scripts::write_typings(root)?;
-            println!("OK: {} new id(s)", added.len());
+            out.push(format!("OK: {} new id(s)", added.len()));
         }
         Action::Rename(old, new) => {
             let mut lock = read_lock(root)?;
             lock.rename(&definitions(root)?, &old, &new)
                 .map_err(prefixed)?;
             write_lock(root, &lock)?;
-            println!("OK: {old} is now {new}");
+            out.push(format!("OK: {old} is now {new}"));
         }
         Action::Retire(key) => {
             let mut lock = read_lock(root)?;
             lock.retire(&definitions(root)?, &key).map_err(prefixed)?;
             write_lock(root, &lock)?;
-            println!("OK: retired {key}");
+            out.push(format!("OK: retired {key}"));
         }
     }
-    Ok(())
+    Ok(out)
 }

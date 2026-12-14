@@ -12,7 +12,7 @@ pub use defs::{
     RecipeDef, ShopDef, StockDef, VarDef, VarValue, VarbitDef, WearDef,
 };
 pub use ids::IdLock;
-pub use load::{ContentError, load_defs};
+pub use load::{ContentError, ErrorKind, load_defs};
 use std::path::Path;
 
 /// File name of the id lock inside the content directory.
@@ -32,11 +32,7 @@ impl Content {
         let errors = |messages: Vec<String>| {
             messages
                 .into_iter()
-                .map(|message| ContentError {
-                    file: LOCK_FILE.to_string(),
-                    key: None,
-                    message,
-                })
+                .map(|message| ContentError::new(ErrorKind::Lock, LOCK_FILE, None, message))
                 .collect::<Vec<_>>()
         };
         let text = std::fs::read_to_string(root.join(LOCK_FILE))

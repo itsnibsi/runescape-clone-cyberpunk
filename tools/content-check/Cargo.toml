@@ -7,8 +7,10 @@ license.workspace = true
 
 [dependencies]
 shared.workspace = true
+serde_json.workspace = true
 # For loading scripts the way the server will, and for their typings.
 server = { path = "../../server" }
 
 [dev-dependencies]
 tempfile.workspace = true
+serde_json.workspace = true

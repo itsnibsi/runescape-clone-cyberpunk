@@ -1,6 +1,6 @@
 # Commands
 
-Keep this current. `cargo run -q -p studio -- check` runs the format, lint, test and content checks in one go (plus `taplo`, `stylua` and `luau-lsp` when installed; `--ci` makes a missing one a failure). `studio build` builds the server and client extension; `studio doctor` compares installed tool versions with the pins in `.github/workflows/ci.yml`. The former `tools/check.ps1` and `tools/godot.ps1` are gone.
+Keep this current. `cargo run -q -p studio -- check` runs the format, lint, test and content checks in one go (plus `taplo`, `stylua` and `luau-lsp` when installed; `--ci` makes a missing one a failure; `--json` prints one JSON document instead: `{ok, steps: [{name, status ok|fail|skip, output, diagnostics?}]}`, with the `content-check` step's diagnostics inline). `studio build` builds the server and client extension; `studio doctor` compares installed tool versions with the pins in `.github/workflows/ci.yml`. The former `tools/check.ps1` and `tools/godot.ps1` are gone.
 
 - Test all: `cargo test --workspace`; lint: `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings`
 - Build extension: `cargo build -p client-ext`
@@ -17,10 +17,29 @@ Keep this current. `cargo run -q -p studio -- check` runs the format, lint, test
 - Dev screenshot (windowed, opens a window briefly): `... --path client --resolution 1920x1000 -- --screenshot=<file.png> --server=../target/debug/server.exe` (`--menu` or `--hover` aims at Mara; `--view=yaw,pitch,distance`; `--at=x,y[,level]` goes there first, `--walk=x,y` sets off just before the picture, `--run` turns running on, `--edit` shows interface editing, `--esc` the Esc screen, `--chat` a conversation, `--items` a full inventory and dropped things, `--gear` everything worn, `--bank` or `--shop` (`--sell` for its Sell tab) those panels, `--talk` or `--line` Mara's conversation, with `--at=` beside them, `--skills` (with `--at=41,12`) fishing and the Skills window, `--make` (with `--at=22,22`) the make window, `--cache` (with `--at=` out in the open) a recovery cache, `--journal` the quest journal, `--commands` the help window, `--settings` the Settings window (`--page=Display` picks its page), `--opacity=0.5` half-solid window faces, `--show=grid,ids` overlays, `--dev` the full dev view; also prints frame and hover cost)
 - Run server: `cargo run -p server -- --port 0 [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]` (`--dev` allows `::item`, `::var`, `::setlevel`, `::xp`, `::tele`, `::home`, `::run`, `::spawn`, `::tick` and `::reload` and rereads edited scripts; the other flag shuts the server down when stdin closes, which is how a client-spawned child dies with its parent; prints `LISTENING 127.0.0.1:<port>` on stdout; `--content` defaults to `content` and the server will not start if it is broken; `--db` is the SQLite file, default `rustbloom.db` in the working directory, `:memory:` for a throwaway one; `RUST_LOG=debug` shows per-tick timing on stderr)
 - Type-check scripts (CI too; `luau-lsp` 1.70.1): `luau-lsp analyze --definitions=@server=content/scripts/types/server.d.luau content/scripts/server`
-- Check content and scripts (CI too): `cargo run -p content-check`; after adding content `-- --write`; renaming or removing a key: `-- --rename <old> <new>`, `-- --retire <key>` (`docs/design/content.md`).
+- Check content and scripts (CI too): `cargo run -p content-check`; after adding content `-- --write`; renaming or removing a key: `-- --rename <old> <new>`, `-- --retire <key>` (`docs/design/content.md`). `--json` prints one document `{ok, output, diagnostics}` on stdout instead of text (exit codes unchanged; bad arguments stay a usage error, exit 2). Diagnostic codes below.
 - Export maps (CI checks maps and models with `-- --check`; build `client-ext` first): `... --headless --path client -s res://addons/map_export/cli.gd`, or Project > Tools > Export maps in the editor; exporter tests: `... -s res://addons/map_export/export_test.gd`.
 - After adding third-party textures: `... --headless --path client -s res://tools/stylize_textures.gd` (shrinks and flattens them into our look).
 - Item art after adding an item: `... --headless --path client -s res://tools/make_item_models.gd`, `... --path client -s res://tools/render_item_icons.gd` (opens a window), then `... --headless --path client --import`.
+
+## Diagnostic codes (`content-check --json`)
+Each diagnostic has `code`, `severity` (always `error` for now), `category`, `file`, `key` and `line` (each null when unknown), `message`
+and `action`. A code never changes meaning; new ones go at the end. `line` is the parser's line for syntax errors, else the line of the
+key's `[kind.name]` header.
+
+| Code | Category | Meaning |
+|---|---|---|
+| `RB-CONTENT-001` | syntax | a data file cannot be read or is not valid TOML |
+| `RB-CONTENT-002` | (unused) | reserved |
+| `RB-CONTENT-003` | key | a key that is badly formed or defined twice |
+| `RB-CONTENT-004` | definition | wrong shape, unknown kind, or a value that is not allowed |
+| `RB-CONTENT-005` | reference | points at something missing or unsuitable (item, var, shop, station, ...) |
+| `RB-CONTENT-006` | map | a map file under `content/maps/` |
+| `RB-CONTENT-007` | lock | `ids.lock` unreadable, out of step with the data, or refused an edit |
+| `RB-CONTENT-008` | script | a server script fails to load |
+| `RB-CONTENT-009` | typings | `server.d.luau` out of date (`--write`) |
+| `RB-CONTENT-010` | assets | `client/assets/third_party/` and its `THIRD_PARTY.md` disagree |
+| `RB-CONTENT-011` | models | an NPC or item model or icon is missing under `client/` |
 
 Dev screenshots: `--screenshot=` is saved relative to the directory you launch from, not to `client/`, so give an
 **absolute path** (a `../target/...` path silently wrote nothing). Run one screenshot at a time with a timeout, and check
