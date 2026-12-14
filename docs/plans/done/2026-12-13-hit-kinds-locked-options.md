@@ -1,6 +1,6 @@
 # Hits by kind and locked dialogue options
 
-Status: **approved and built 2026-12-13; to be judged in play, then moved to `done/`.** Closes the last two items of "Interface from the design books"
+Status: **done** (approved and built 2026-12-13, judged in play, moved to `done/` 2026-12-14). Closes the last two items of "Interface v1"
 (`m2-roadmap.md`). Protocol change, so: tests first, `PROTOCOL_VERSION` 31 to 32, one review of the diff.
 
 ## 1. Hits by kind

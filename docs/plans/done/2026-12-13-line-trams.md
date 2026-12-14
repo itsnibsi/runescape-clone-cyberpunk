@@ -1,6 +1,6 @@
 # The Line trams: stations and cars that belong to the world
 
-Status: **approved 2026-12-13 and built, to be judged in play**. Your answers: yes to passing trams, attendants and
+Status: **done** (approved and built 2026-12-13, judged in play 2026-12-13, moved to `done/` 2026-12-14). Your answers: yes to passing trams, attendants and
 passengers, the platform places and the visible rider; no ticket inspector (travel stays quick and simple). Built as planned,
 with: no `StationOpened` message (the board answers with `Departures`), `Ride` valid within 4 tiles of any board, the rider
 steps onto the rail with the doors open, and the exit is a walk onto the platform. Drafts to change: the names and lines of

@@ -112,7 +112,7 @@ their true positions (replacing the fixed skyline ring in `horizon.gd`), uncappe
 shown on entry, a biome brush in the map palette dock, faction reputation as a word per faction, and PvP inside the
 Cordon behind a single switch.
 
-From the design books (`docs/plans/2026-12-11-design-books.md`): world map, friends and trading, chat tabs, settings and
+Interface ideas, not scheduled (the UI is being rebuilt): death screen presentation, world map, friends and trading, chat tabs, settings and
 accessibility, bank tabs and search, saved layouts, XP tracker, loading screens, accounts.
 
 Terrain height parts 3 and 4 (cliff faces, bank dressing, bridges to walk under;

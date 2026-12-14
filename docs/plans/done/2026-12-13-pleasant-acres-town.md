@@ -1,6 +1,6 @@
 # Pleasant Acres as a second town
 
-Status: **approved as recommended and built 2026-12-13; to be judged in play (`::tele acres`, `::die`).** Closes "A second town" in `m2-roadmap.md`. Names and tone are
+Status: **done** (approved and built 2026-12-13, judged in play 2026-12-13, moved to `done/` 2026-12-14). Closes "A second town" in `m2-roadmap.md`. Names and tone are
 yours (section 3); the rest is technical. Not a protocol change.
 
 ## What is already there

@@ -1,6 +1,6 @@
 # Stations are discovered on foot
 
-Status: **approved and built 2026-12-13** (range 4 tiles; the board is a map, unfound stops hollow, by your answer). Your answer: no quest needed to use the trams, but each station must be visited before it can be
+Status: **done** (approved and built 2026-12-13, judged in play, moved to `done/` 2026-12-14) (range 4 tiles; the board is a map, unfound stops hollow, by your answer). Your answer: no quest needed to use the trams, but each station must be visited before it can be
 a destination, like lodestones, so nobody skips the world. This replaces the handcar quest (dropped).
 Risky class (saves and protocol): tests first, one review of the diff.
 
