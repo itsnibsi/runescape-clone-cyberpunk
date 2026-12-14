@@ -1035,7 +1035,9 @@ func hover_at(pos: Variant) -> void:
 	elif in_world and not using.is_empty():
 		words = Interaction.using_parts(using.name)
 	elif pos != null and not in_world:
-		if _over_panel(pos):
+		if windows.ribbon.covers(pos):
+			words = [] if menu.visible else windows.ribbon.tip_at(pos)
+		elif _over_panel(pos):
 			if _panel() == shop:
 				var tip: Dictionary = {} if menu.visible else shop.tip_at(pos)
 				words = tip.get("words", [])
@@ -1423,7 +1425,10 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows = WindowManager.new()
 	layer.add_child(windows)
 	windows.changed.connect(_on_layout_changed)
-	var side := Rect2(1060, 344, 212, 368)
+	windows.menu_requested.connect(func() -> void:
+		menu.close()
+		settings.close() if settings.visible else settings.open())
+	var side := Rect2(1060, 344, 212, 328)  # ends above the ribbon
 	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1060, 8, 212, 212), Vector2(480, 480))
 	windows.add_window("messages", "Messages", chat, MESSAGES_SMALLEST, Rect2(8, 522, 460, 190))
 	var bag := InventoryPanel.new()

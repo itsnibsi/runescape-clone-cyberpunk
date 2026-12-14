@@ -7,12 +7,15 @@ extends Control
 const Layout := preload("res://scripts/ui/layout.gd")
 const UiWindow := preload("res://scripts/ui/ui_window.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Ribbon := preload("res://scripts/ui/ribbon.gd")
 
 ## Default rects are given for this screen and keep their corner on any other.
 const REFERENCE := Vector2(1280, 720)
 
 ## The player changed the layout: after a drag is let go, and on tab changes and reset.
 signal changed(text: String)
+## The game menu button on the ribbon was pressed.
+signal menu_requested
 
 var _specs := {}  # id -> {title, content, min, max, home}
 var _layout := {"v": Layout.VERSION, "frames": []}
@@ -20,6 +23,9 @@ var _frames := Control.new()  # one `UiWindow` per layout frame, in the same ord
 var _editing := false
 var _bar := PanelContainer.new()  # Reset layout and Done, while editing
 var _done_button: Button
+## The row of window buttons by the bottom right corner.
+var ribbon := Ribbon.new()
+var _stash := Control.new()  # where the contents of windows put away wait, out of sight
 var _drag := {}  # {kind: "move" | "resize" | "tab", id, from: mouse, rect, before: text, edges when resizing}
 
 func _init() -> void:
@@ -28,6 +34,12 @@ func _init() -> void:
 	_frames.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_bar()
 	add_child(_frames)
+	_stash.visible = false
+	_stash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_stash)
+	add_child(ribbon)
+	ribbon.window_pressed.connect(toggle_window)
+	ribbon.menu_pressed.connect(menu_requested.emit)
 
 func _build_bar() -> void:
 	_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -90,12 +102,33 @@ func reset() -> void:
 	_sync()
 	changed.emit(serialize())
 
-## Bring a window's tab to the front.
+## Bring a window's tab to the front, opening it first if it was put away.
 func show_window(id: String) -> void:
 	var before := serialize()
+	Layout.reopen(_layout, id)
 	Layout.bring_forward(_layout, id)
 	_sync()
 	_report(before)
+
+## Put a window away. Windows that are fixed pieces of the screen (`Layout.SOLO`) stay.
+func close_window(id: String) -> void:
+	var before := serialize()
+	if _specs.has(id) and Layout.close(_layout, id):
+		_sync()
+		_report(before)
+
+## What a ribbon button does: open a window that is put away, bring one forward that is behind another, and put away
+## one that is already in front.
+func toggle_window(id: String) -> void:
+	if not _specs.has(id):
+		return
+	if is_closed(id) or not is_shown(id):
+		show_window(id)
+	else:
+		close_window(id)
+
+func is_closed(id: String) -> bool:
+	return Layout.is_closed(_layout, id)
 
 func set_editing(on: bool) -> void:
 	if not on:
@@ -109,7 +142,7 @@ func editing() -> bool:
 
 ## Whether the interface is under this screen point.
 func covers(point: Vector2) -> bool:
-	if _bar.visible and _bar.get_global_rect().has_point(point):
+	if (_bar.visible and _bar.get_global_rect().has_point(point)) or ribbon.covers(point):
 		return true
 	return _frames.get_children().any(func(w: Control) -> bool: return w.visible and w.covers(point))
 
@@ -121,6 +154,15 @@ func top_at(point: Vector2) -> String:
 		if window.visible and window.covers(point):
 			return window.active
 	return ""
+
+## The ribbon's button for a window (`Ribbon.MENU` for the game menu), on screen.
+func ribbon_rect(id: String) -> Rect2:
+	return ribbon.button_rect(id)
+
+## The cross on a window's title bar, on screen, or an empty rect.
+func close_rect(id: String) -> Rect2:
+	var window := _window(id)
+	return Rect2() if window == null or window.active != id else window.close_rect()
 
 func done_rect() -> Rect2:
 	return _done_button.get_global_rect() if _bar.visible else Rect2()
@@ -334,12 +376,35 @@ func _sync() -> void:
 				content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			content.visible = id == frame.active
 		window.show_frame(rects[i], frame.tabs, frame.tabs.map(func(id: String) -> String: return _specs[id].title),
-			frame.active, _editing, _room_above(i, rects), _titled(frame))
+			frame.active, _editing, _room_above(i, rects), _titled(frame), _closable(frame))
+	# What is put away waits out of sight, and out of the frames that are about to be freed.
+	for id: String in _specs:
+		var content: Control = _specs[id].content
+		if is_closed(id) and content.get_parent() != _stash:
+			if content.get_parent() == null:
+				_stash.add_child(content)
+			else:
+				content.reparent(_stash, false)
+	_sync_ribbon()
 	# Contents have moved out of any frame left over.
 	while _frames.get_child_count() > _layout.frames.size():
 		var spare := _frames.get_child(_frames.get_child_count() - 1)
 		_frames.remove_child(spare)
 		spare.queue_free()
+
+## Whether a frame's title bar has a cross: when none of its windows is a fixed piece of the screen.
+func _closable(frame: Dictionary) -> bool:
+	return not frame.tabs.any(func(id: String) -> bool: return Layout.SOLO.has(id))
+
+func _sync_ribbon() -> void:
+	var windows := []
+	for id: String in Ribbon.ORDER:
+		if _specs.has(id):
+			var standing := Ribbon.Standing.CLOSED if is_closed(id) \
+				else (Ribbon.Standing.FRONT if is_shown(id) else Ribbon.Standing.BEHIND)
+			windows.append({"id": id, "title": _specs[id].title, "standing": standing})
+	ribbon.show_windows(windows)
+	ribbon.place(size)
 
 ## Where a frame goes.
 func _rect_of(frame: Dictionary) -> Rect2:
@@ -366,4 +431,5 @@ func _new_window() -> Control:
 	window.handle_pressed.connect(func(at: Vector2) -> void: _on_handle(window, at))
 	window.resize_pressed.connect(func(edges: Vector2i, at: Vector2) -> void: _on_resize(window, edges, at))
 	window.tab_pressed.connect(_on_tab)
+	window.close_pressed.connect(close_window)
 	return window

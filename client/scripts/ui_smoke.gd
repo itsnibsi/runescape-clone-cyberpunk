@@ -981,6 +981,53 @@ func _model() -> Variant:
 	Layout.bring_forward(raised, "skills")
 	if _of(raised, "skills").active != "skills" or raised.frames.back() != _of(raised, "skills"):
 		return "bringing skills forward gave %s" % [raised]
+
+	# Closing: a window put away leaves its frame, which goes if it was alone; the fixed pieces cannot be closed.
+	var shut := _defaults()
+	if Layout.close(shut, "minimap") or Layout.close(shut, "ghost") or Layout.is_closed(shut, "minimap"):
+		return "the minimap or a window that does not exist was closed"
+	if not Layout.close(shut, "messages") or not Layout.is_closed(shut, "messages") or _of(shut, "messages") != {}:
+		return "closing messages gave %s" % [shut]
+	if not Layout.close(shut, "inventory") or _of(shut, "skills").tabs != ["skills"] or _of(shut, "skills").active != "skills":
+		return "closing the front tab gave %s" % [shut]
+	# It comes back in front, beside what it shared a frame with, else alone where it was.
+	if not Layout.reopen(shut, "inventory") or _of(shut, "skills").tabs != ["skills", "inventory"] \
+			or _of(shut, "skills").active != "inventory" or shut.frames.back() != _of(shut, "skills"):
+		return "reopening inventory gave %s" % [shut]
+	if not Layout.reopen(shut, "messages") or _of(shut, "messages").tabs != ["messages"] \
+			or _of(shut, "messages").x != 12 or _of(shut, "messages").corner != 2 or shut.has("closed"):
+		return "reopening messages gave %s" % [shut]
+	if Layout.reopen(shut, "messages"):
+		return "an open window was reopened"
+	var alone := _defaults()
+	Layout.close(alone, "skills")
+	Layout.close(alone, "inventory")
+	Layout.reopen(alone, "skills")
+	Layout.reopen(alone, "inventory")
+	# Skills left beside inventory and returned while it was away, so it has a frame of its own; so has inventory.
+	if _of(alone, "inventory").tabs != ["inventory"] or _of(alone, "skills").tabs != ["skills"]:
+		return "two windows closed from one frame came back as %s" % [alone]
+	# What is closed is saved and read back, and nothing in it may lose or duplicate a window.
+	var away := _defaults()
+	Layout.close(away, "skills")
+	Layout.close(away, "messages")
+	var kept: Dictionary = Layout.parse(Layout.serialize(away), defaults)
+	if not Layout.is_closed(kept, "skills") or not Layout.is_closed(kept, "messages") or _all_ids(kept) != ["inventory", "minimap"]:
+		return "closed windows were lost: %s" % [kept]
+	var spoiled: Dictionary = Layout.parse(JSON.stringify({"v": 1, "closed": {
+		"minimap": {"corner": 0}, "ghost": {}, "skills": "x", "messages": {"corner": 9, "x": "no", "y": -4, "with": 5}},
+		"frames": [_frame(["inventory"], 3, 12, 12, 200, 300), _frame(["minimap"], 1, 12, 12, 220, 220)]}), defaults)
+	if _all_ids(spoiled) != ["inventory", "minimap", "skills"] or Layout.is_closed(spoiled, "skills") \
+			or Layout.is_closed(spoiled, "minimap") or Layout.is_closed(spoiled, "ghost") or not Layout.is_closed(spoiled, "messages"):
+		return "a damaged closed list read as %s" % [spoiled]
+	var fixed: Dictionary = spoiled.closed.messages
+	if fixed.corner != 3 or fixed.x != 12 or fixed.y != 0 or fixed.with != "":
+		return "a damaged closed entry read as %s" % [fixed]
+	# A window both shown and listed as closed is shown.
+	var both: Dictionary = Layout.parse(JSON.stringify({"v": 1, "closed": {"inventory": {}}, "frames": [
+		_frame(["inventory"], 3, 12, 12, 200, 300)]}), defaults)
+	if Layout.is_closed(both, "inventory") or _of(both, "inventory").is_empty():
+		return "a shown window was also closed: %s" % [both]
 	return ""
 
 const MINIMUM := Vector2(120, 80)
@@ -1197,7 +1244,94 @@ func _manager() -> Variant:
 	_drag(handle, handle + Vector2(-200, 200))
 	if not manager.editing() or at.call("messages").position != Vector2(340, 260):
 		return "the bar buried a handle: %s" % [at.call("messages")]
+	var stuck: Variant = await _ribbon(manager, sent)
+	if stuck != "":
+		return stuck
 	manager.queue_free()
+	return ""
+
+## The ribbon and putting windows away, driven by real clicks.
+func _ribbon(manager: Control, sent: Array[String]) -> Variant:
+	var click := func(at: Vector2) -> void:
+		_button(at, true)
+		_button(at, false)
+	manager.set_editing(false)
+	manager.reset()
+	await get_tree().process_frame
+	sent.clear()
+	var at := func(id: String) -> Rect2: return manager.window_rect(id)
+	var home: Rect2 = at.call("messages")
+
+	if manager.ribbon.ids() != ["messages", "inventory", "skills", "options"]:
+		return "the ribbon has %s" % [manager.ribbon.ids()]
+	var ribbon_rect: Rect2 = Rect2(manager.ribbon.position, manager.ribbon.size)
+	if not Rect2(Vector2.ZERO, SCREEN).encloses(ribbon_rect):
+		return "the ribbon is at %s" % [ribbon_rect]
+	if ribbon_rect.end.distance_to(SCREEN) > 20.0 or not manager.covers(ribbon_rect.get_center()):
+		return "the ribbon is not by the bottom right corner, or lets clicks through: %s" % [ribbon_rect]
+	var ribbon_standing: Array = ["messages", "inventory", "skills"].map(func(id: String) -> int: return manager.ribbon.standing(id))
+	if ribbon_standing != [2, 2, 1]:
+		return "the ribbon shows %s for messages, inventory and skills" % [ribbon_standing]
+
+	# A window behind another comes forward; the one in front is put away; a put-away one comes back in front.
+	click.call(manager.ribbon_rect("skills").get_center())
+	if not manager.is_shown("skills") or sent.size() != 1 or manager.ribbon.standing("inventory") != 1:
+		return "the skills button gave front %s, saved %d times" % [manager.is_shown("skills"), sent.size()]
+	click.call(manager.ribbon_rect("skills").get_center())
+	if not manager.is_closed("skills") or manager.is_shown("skills") or at.call("skills") != Rect2() \
+			or not manager.is_shown("inventory") or manager.ribbon.standing("skills") != 0:
+		return "pressing skills in front did not put it away"
+	var saved: Dictionary = JSON.parse_string(sent.back())
+	if not saved.get("closed", {}).has("skills"):
+		return "putting skills away saved '%s'" % [sent.back()]
+	# It survives being saved and read back (a new session), and the other windows do not move.
+	manager.apply(manager.serialize())
+	if not manager.is_closed("skills") or at.call("messages") != home:
+		return "a layout with skills away was read back with skills %s" % [manager.is_closed("skills")]
+	click.call(manager.ribbon_rect("skills").get_center())
+	if manager.is_closed("skills") or not manager.is_shown("skills") or at.call("skills") != at.call("inventory"):
+		return "the skills button did not bring it back beside inventory"
+
+	# The cross on the title bar does the same, and only the window in front has one.
+	var cross: Rect2 = manager.close_rect("skills")
+	if not cross.has_area() or manager.close_rect("inventory").has_area() or not at.call("skills").encloses(cross):
+		return "the cross is at %s, inventory's at %s" % [cross, manager.close_rect("inventory")]
+	click.call(cross.get_center())
+	if not manager.is_closed("skills"):
+		return "the cross did not put skills away"
+	manager.show_window("skills")  # what opening chat does for messages
+	if manager.is_closed("skills") or not manager.is_shown("skills"):
+		return "showing a window did not open it"
+
+	# A window alone in its frame leaves it, and comes back where it was.
+	click.call(manager.ribbon_rect("messages").get_center())
+	if not manager.is_closed("messages") or manager.covers(home.get_center()) or manager.ribbon.standing("messages") != 0:
+		return "putting messages away left it at %s" % [at.call("messages")]
+	click.call(manager.ribbon_rect("messages").get_center())
+	if at.call("messages") != home:
+		return "messages came back at %s, not %s" % [at.call("messages"), home]
+
+	# The fixed pieces stay, with no cross.
+	manager.close_window("minimap")
+	if manager.is_closed("minimap") or manager.close_rect("minimap").has_area() or manager.ribbon.ids().has("minimap"):
+		return "the minimap can be put away"
+	var asked := [0]
+	manager.menu_requested.connect(func() -> void: asked[0] += 1)
+	click.call(manager.ribbon_rect("options").get_center())
+	if asked[0] != 1:
+		return "the menu button asked %d times" % asked[0]
+	var tip: Array = manager.ribbon.tip_at(manager.ribbon_rect("skills").get_center())
+	if tip.map(func(part: Array) -> String: return part[0]) != ["Close ", "skills"]:
+		return "the skills button says %s" % [tip]
+	manager.close_window("skills")
+	tip = manager.ribbon.tip_at(manager.ribbon_rect("skills").get_center())
+	if tip.map(func(part: Array) -> String: return part[0]) != ["Open ", "skills"]:
+		return "the button of a window put away says %s" % [tip]
+
+	# Resetting brings everything back.
+	manager.reset()
+	if manager.is_closed("skills") or at.call("messages") != home:
+		return "reset left a window away"
 	return ""
 
 ## A saved layout with the default windows, some moved to the given rects; `top` is drawn above the rest.

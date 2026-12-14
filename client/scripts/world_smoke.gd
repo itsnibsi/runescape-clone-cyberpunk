@@ -990,7 +990,7 @@ func _panels(world: Node3D, conn: Node) -> Variant:
 		await _resize(windows, id, home.size)
 		var cell: float = grid.cell
 		var across: int = grid.columns()
-		if across != 4 or grid.get_v_scroll_bar().visible:
+		if across != 5 or grid.get_v_scroll_bar().visible:
 			return "%s at its own size: %d across, scrolling %s" % [id, across, grid.get_v_scroll_bar().visible]
 		await _resize(windows, id, Vector2(home.size.x * 2.0, home.size.y))
 		if grid.columns() <= across or grid.cell != cell:

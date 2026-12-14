@@ -50,7 +50,15 @@ tooltip.
 ## Playing and editing
 - Windows have title bars and, while playing, no controls (yet). Tabs show whenever windows share a frame: an icon and the
   name where every tab has room, else icons alone with the name on hover.
-- Windows cannot be hidden, until the window system is rethought. A layout saved with hidden windows shows them all.
+- **Ribbon** (`ui/ribbon.gd`, owned by the window manager): a slim framed row of buttons by the bottom right corner,
+  below the side group: Messages, Inventory, Equipment, Skills, Character, Abilities, Journal, then the game menu (the
+  `Esc` screen), which is always there. A button opens its window, brings it forward if it is a tab behind, or puts it
+  away if it is in front (lit with an amber line when in front, dim when put away). Hovering shows what a click does
+  ("Close inventory") at the pointer, at once. The minimap and ability bar are fixed and have no button or cross.
+- **Putting a window away:** the ribbon, or the cross at the right of a title bar (not while editing, where the corner
+  grip is). The layout remembers the frame it left (`closed` in `layout.gd`: where it was and a window it shared it
+  with), so it comes back as a tab of that window if that is showing, else alone where it was. Reset layout brings
+  everything back. Layouts saved with the older `hidden` list still show everything.
 - `Esc` opens a screen with Resume, Edit interface, Log out and Quit game. The game runs on behind it, out of reach. While chat
   is active `Esc` only leaves chat; otherwise it leaves editing, then opens or closes the screen.
 - **Editing:** each window gets a handle (move, or drop on another handle to share a frame), and any side or corner
@@ -114,7 +122,7 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 |---|---|---|---|
 | `minimap` | top right | 160 x 160 | up to 480 x 480; never tabbed |
 | `messages` | bottom left | 240 x 96 | chat and game messages; keeps 50 lines, scrolls |
-| `inventory` | bottom right | 160 x 100 | 28 slots of 40 px (`docs/design/items.md`) |
+| `inventory` | bottom right, above the ribbon | 160 x 100 | 28 slots of 40 px (`docs/design/items.md`) |
 | `equipment` | tabbed with inventory | 160 x 100 | gear slots laid out like a body; Gear and Implants tabs (`items.md`) |
 | `skills` | tabbed with inventory | 160 x 100 | a card per skill and the total (`skills.md`) |
 | `character` | tabbed with inventory | 160 x 100 | combat level, health, max hit, accuracy, armour, time played; fighting style |
@@ -145,8 +153,8 @@ in `ui/window_icons.gd`. Contents are any `Control`; give it `MOUSE_FILTER_PASS`
 layouts that predate the window it joins a window it shares tabs with by default, else takes its default place.
 
 ## Layout and saving
-A layout is a list of frames (tabs, front tab, the nearest screen corner, distance from it, size), and which ability is
-in each slot of the bar (`bar`, which Reset layout leaves alone).
+A layout is a list of frames (tabs, front tab, the nearest screen corner, distance from it, size), the windows put away
+(`closed`), and which ability is in each slot of the bar (`bar`, which Reset layout leaves alone).
 A smaller screen pushes windows inside it without changing what is saved. The client sends the layout after each change
 and the server keeps it with the character without reading it (ADR 0011). Whatever comes back is repaired or replaced by
 defaults, never trusted.

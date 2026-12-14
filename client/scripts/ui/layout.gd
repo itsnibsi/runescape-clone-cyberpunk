@@ -110,6 +110,7 @@ static func parse(text: String, defaults: Dictionary, mins := {}) -> Dictionary:
 			"w": maxf(_number(saved.get("w"), usual.w), smallest.x),
 			"h": maxf(_number(saved.get("h"), usual.h), smallest.y),
 		})
+	var closed := _read_closed(data.get("closed"), missing)
 	# Windows the text did not mention join one they usually share tabs with, else come back as they are by default.
 	for usual: Dictionary in defaults.frames:
 		var tabs: Array = usual.tabs.filter(func(id: String) -> bool: return missing.has(id))
@@ -127,10 +128,33 @@ static func parse(text: String, defaults: Dictionary, mins := {}) -> Dictionary:
 			frames.append(frame)
 
 	var out := {"v": VERSION, "frames": frames}
+	if not closed.is_empty():
+		out["closed"] = closed
 	# Which ability sits in which slot of the bar travels with the layout.
 	if data.get("bar") is Array:
 		out["bar"] = data.bar.slice(0, 12).map(func(key: Variant) -> String: return key if key is String else "")
 	return out
+
+## The valid part of a saved `closed`; those windows leave `missing`, so they are not brought back.
+static func _read_closed(saved: Variant, missing: Dictionary) -> Dictionary:
+	var closed := {}
+	if not saved is Dictionary:
+		return closed
+	for id: Variant in saved:
+		if not (id is String and missing.has(id) and not SOLO.has(id) and saved[id] is Dictionary):
+			continue
+		var usual: Dictionary = missing[id]
+		var entry: Dictionary = saved[id]
+		closed[id] = {
+			"corner": int(clampf(_number(entry.get("corner"), usual.corner), 0, 3)),
+			"x": maxf(_number(entry.get("x"), usual.x), 0.0),
+			"y": maxf(_number(entry.get("y"), usual.y), 0.0),
+			"w": maxf(_number(entry.get("w"), usual.w), 0.0),
+			"h": maxf(_number(entry.get("h"), usual.h), 0.0),
+			"with": entry.get("with") if entry.get("with") is String else "",
+		}
+		missing.erase(id)
+	return closed
 
 static func _number(value: Variant, otherwise: float) -> float:
 	return value if value is float and is_finite(value) else otherwise
@@ -176,3 +200,42 @@ static func bring_forward(layout: Dictionary, id: String) -> void:
 static func _raise(layout: Dictionary, frame: Dictionary) -> void:
 	layout.frames.erase(frame)
 	layout.frames.append(frame)
+
+## Whether `id` is put away.
+static func is_closed(layout: Dictionary, id: String) -> bool:
+	return layout.get("closed", {}).has(id)
+
+## Put a window away, remembering the frame it left. A frame left with no windows goes. Returns whether anything changed.
+static func close(layout: Dictionary, id: String) -> bool:
+	var frame := frame_of(layout, id)
+	if frame.is_empty() or SOLO.has(id):
+		return false
+	var others: Array = frame.tabs.filter(func(other: String) -> bool: return other != id)
+	if not layout.has("closed"):
+		layout["closed"] = {}
+	layout.closed[id] = {"corner": frame.corner, "x": frame.x, "y": frame.y, "w": frame.w, "h": frame.h,
+		"with": "" if others.is_empty() else others[0]}
+	frame.tabs = others
+	if others.is_empty():
+		layout.frames.erase(frame)
+	elif frame.active == id:
+		frame.active = others[0]
+	return true
+
+## Bring a closed window back, in front: into the frame of the window it shared one with if that is showing, else into
+## a frame of its own where it was. Returns whether anything changed.
+static func reopen(layout: Dictionary, id: String) -> bool:
+	if not is_closed(layout, id):
+		return false
+	var entry: Dictionary = layout.closed[id]
+	layout.closed.erase(id)
+	if layout.closed.is_empty():
+		layout.erase("closed")
+	var mate := frame_of(layout, entry.get("with", ""))
+	if mate.is_empty():
+		layout.frames.append({"tabs": [id], "active": id, "corner": entry.corner, "x": entry.x, "y": entry.y,
+			"w": entry.w, "h": entry.h})
+	else:
+		mate.tabs.append(id)
+		bring_forward(layout, id)
+	return true

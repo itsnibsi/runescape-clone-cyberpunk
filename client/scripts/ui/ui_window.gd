@@ -8,6 +8,8 @@ signal handle_pressed(at: Vector2)
 ## `edges` says which sides: -1 left or top, 1 right or bottom, 0 neither.
 signal resize_pressed(edges: Vector2i, at: Vector2)
 signal tab_pressed(id: String, at: Vector2)
+## The cross on the title bar: put away the window in front.
+signal close_pressed(id: String)
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const WindowIcons := preload("res://scripts/ui/window_icons.gd")
@@ -22,6 +24,8 @@ const CORNER := 12.0
 ## Sides first, so that the corners lie over their ends.
 const EDGES := [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1),
 	Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]
+## The cross at the right end of the title bar.
+const CLOSE_WIDTH := 20.0
 const TAB_ICON := 15.0
 const TAB_TEXT := 12
 ## What a window with a title bar gives up to it, over plain padding.
@@ -40,6 +44,8 @@ var _editing := false
 var _labelled := true  # whether the tabs have room for words
 var _bar := false  # a row across the top: tabs, or the title of a window alone in its frame
 var _alone := false  # the row is one title, not tabs
+var _closable := false  # the bar has a cross
+var _close := Control.new()
 
 func _init() -> void:
 	# `PASS` and accepted clicks: nothing reaches the world, while a camera drag crossing a window carries on.
@@ -64,6 +70,15 @@ func _init() -> void:
 				resize_pressed.emit(edges, event.global_position))
 		add_child(sizer)
 		_sizers[edges] = sizer
+	_close.visible = false
+	_close.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_close.draw.connect(_draw_close)
+	_close.mouse_entered.connect(_close.queue_redraw)
+	_close.mouse_exited.connect(_close.queue_redraw)
+	_close.gui_input.connect(func(event: InputEvent) -> void:
+		if _left_press(_close, event):
+			close_pressed.emit(active))
+	add_child(_close)
 	_handle.draw.connect(_draw_handle)
 	_handle.visible = false
 	add_child(_handle)
@@ -84,8 +99,9 @@ func _left_press(part: Control, event: InputEvent) -> bool:
 	return event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 
 ## `tabs` are the ids sharing this frame, `titles` their names.
-## A window alone in its frame shows its title in the bar when `titled`.
-func show_frame(rect: Rect2, tabs: Array, titles: Array, front: String, editing: bool, room_above: bool, titled := false) -> void:
+## A window alone in its frame shows its title in the bar when `titled`. The bar has a cross when `closable`.
+func show_frame(rect: Rect2, tabs: Array, titles: Array, front: String, editing: bool, room_above: bool, titled := false,
+		closable := false) -> void:
 	position = rect.position
 	size = rect.size
 	active = front
@@ -94,11 +110,16 @@ func show_frame(rect: Rect2, tabs: Array, titles: Array, front: String, editing:
 		_build_tabs(tabs, titles)
 	_alone = tabs.size() == 1
 	_bar = tabs.size() > 1 or titled
+	_closable = _bar and closable
 	var top := UiTheme.BEZEL + TAB_HEIGHT if _bar else 0.0
 	_tab_row.visible = _bar
 	# The tab row sits in the top of the frame; without one the content starts at the padding.
 	_tab_row.position = Vector2(UiTheme.BEZEL, UiTheme.BEZEL)
-	_tab_row.size = Vector2(size.x - UiTheme.BEZEL * 2.0, TAB_HEIGHT)
+	_tab_row.size = Vector2(size.x - UiTheme.BEZEL * 2.0 - (CLOSE_WIDTH if _closable else 0.0), TAB_HEIGHT)
+	_close.visible = _closable and not editing  # the corner grip takes its place while editing
+	_close.position = Vector2(size.x - UiTheme.BEZEL - CLOSE_WIDTH, UiTheme.BEZEL)
+	_close.size = Vector2(CLOSE_WIDTH, TAB_HEIGHT)
+	_close.queue_redraw()
 	var width := floorf(_tab_row.size.x / maxi(tabs.size(), 1))
 	var font := get_theme_default_font()
 	_labelled = _alone or titles.all(func(title: String) -> bool:
@@ -178,6 +199,10 @@ func tab_rect(id: String) -> Rect2:
 	var tab := _tab_row.get_child(i) as Control
 	return Rect2(position + _tab_row.position + tab.position, tab.size)
 
+## The cross on the title bar, on screen, or an empty rect if there is none.
+func close_rect() -> Rect2:
+	return Rect2(position + _close.position, _close.size) if _close.visible else Rect2()
+
 func tab_row_rect() -> Rect2:
 	return Rect2(position + _tab_row.position, _tab_row.size) if _tab_row.visible else Rect2()
 
@@ -197,12 +222,12 @@ func _draw() -> void:
 	draw_texture_rect(UiTheme.window_body(), whole.grow(-2.0), false)
 	draw_style_box(UiTheme.window_frame(), whole)
 	if _bar:
-		var strip := Rect2(_tab_row.position, _tab_row.size)
+		var strip := Rect2(_tab_row.position, Vector2(size.x - UiTheme.BEZEL * 2.0, TAB_HEIGHT))
 		draw_rect(strip, UiTheme.TITLE_BAR)
 		draw_rect(Rect2(strip.position + Vector2(0.0, strip.size.y), Vector2(strip.size.x, 1.0)), UiTheme.OUTLINE)
 		if _alone:
 			# A screw at each end of the title, as on the style tile.
-			for x: float in [strip.position.x + 7.0, strip.end.x - 7.0]:
+			for x: float in [strip.position.x + 7.0, _tab_row.position.x + _tab_row.size.x - 7.0]:
 				draw_circle(Vector2(x, strip.get_center().y), 1.8, UiTheme.STEEL.lightened(0.15))
 	if _editing:
 		draw_rect(Rect2(Vector2.ZERO, size).grow(-0.5), UiTheme.AMBER, false, 1.0)
@@ -229,6 +254,13 @@ func _draw_tab(tab: Control, id: String, title: String, front: bool) -> void:
 	WindowIcons.draw(tab, id, Vector2(left, floorf((tab.size.y - TAB_ICON) / 2.0) - 1.0), TAB_ICON, color)
 	if _labelled:
 		tab.draw_string(font, Vector2(left + TAB_ICON + 4.0, 14.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, TAB_TEXT, color)
+
+func _draw_close() -> void:
+	var hot := _close.get_global_rect().has_point(get_global_mouse_position())
+	var centre := _close.size / 2.0 - Vector2(0.0, 1.0)
+	var color := UiTheme.AMBER if hot else UiTheme.DIM
+	for along: Vector2 in [Vector2(1, 1), Vector2(1, -1)]:
+		_close.draw_line(centre - along * 3.5, centre + along * 3.5, color, 1.5, true)
 
 func _draw_handle() -> void:
 	_draw_button(_handle)
