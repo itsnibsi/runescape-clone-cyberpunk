@@ -44,6 +44,24 @@ func _init(overlays: Dictionary = {}, developer := false) -> void:
 	columns.add_child(_holder)
 
 	var display := _page("Display")
+	display.add_child(_heading("Interface scale"))
+	var scale_row := HBoxContainer.new()
+	scale_row.add_theme_constant_override(&"separation", UiTheme.GAP)
+	var scale := HSlider.new()
+	scale.min_value = 75.0
+	scale.max_value = 200.0
+	scale.step = 5.0
+	scale.value = 100.0
+	scale.editable = false  # a place held for it: nothing scales yet
+	scale.custom_minimum_size.x = 200.0
+	scale.focus_mode = Control.FOCUS_NONE
+	scale.tooltip_text = "Not available yet: the size of the whole interface, 75% to 200%."
+	var scale_label := Label.new()
+	scale_label.text = "100%  (not in use yet)"
+	scale_label.add_theme_color_override(&"font_color", UiTheme.DIM)
+	scale_row.add_child(scale)
+	scale_row.add_child(scale_label)
+	display.add_child(scale_row)
 	display.add_child(_heading("Window opacity"))
 	var fade := HBoxContainer.new()
 	fade.add_theme_constant_override(&"separation", UiTheme.GAP)

@@ -1203,6 +1203,7 @@ func _manager() -> Variant:
 	# Locked, an edge does nothing.
 	manager.set_editing(false)
 	manager.apply(_arranged({"messages": start}, "messages"))
+	manager.set_locked(true)
 	var shut: Vector2 = manager.resize_rect("messages", Vector2i(-1, 0)).get_center()
 	_drag(shut, shut + Vector2(-60, 0))
 	if at.call("messages") != start:
@@ -1233,6 +1234,7 @@ func _manager() -> Variant:
 		return "clicking a tab did not bring it forward"
 	var grouped: Rect2 = at.call("inventory")
 	tab = manager.tab_rect("messages").get_center()
+	manager.set_locked(true)
 	_drag(tab, Vector2(500, 300))
 	if at.call("messages") != grouped:
 		return "a locked tab was pulled out"
@@ -1307,6 +1309,45 @@ func _manager() -> Variant:
 	_drag(handle, handle + Vector2(-200, 200))
 	if not manager.editing() or at.call("messages").position != Vector2(340, 260):
 		return "the bar buried a handle: %s" % [at.call("messages")]
+	# Unlocked, the title bar of a window alone moves it with no editing: lines and a readout show while it goes, and
+	# snapping to the screen's edge puts a line there.
+	manager.set_editing(false)
+	manager.apply(_arranged({"messages": Rect2(300, 300, 300, 160)}, "messages"))
+	manager.set_locked(false)
+	await get_tree().process_frame
+	var title: Vector2 = manager.tab_rect("messages").get_center()
+	if not title.is_finite() or manager.tab_rect("messages").size.x <= 0.0:
+		return "a window alone has no title bar to drag: %s" % [manager.tab_rect("messages")]
+	_button(title, true)
+	_motion(title + Vector2(-150, 0))
+	_motion(title + Vector2(-296, 0))
+	if not manager.guide_lines().any(func(line: Dictionary) -> bool: return line.axis == 0 and line.at == 0.0) \
+			or not manager.readout_text().begins_with("0, 300"):
+		return "no line or readout while snapped to the edge: %s, '%s'" % [manager.guide_lines(), manager.readout_text()]
+	_button(title + Vector2(-296, 0), false)
+	if at.call("messages").position != Vector2(0, 300) or not manager.guide_lines().is_empty() or manager.readout_text() != "":
+		return "after the title drag it is at %s, lines %s" % [at.call("messages"), manager.guide_lines()]
+	manager.set_locked(true)
+	title = manager.tab_rect("messages").get_center()
+	if manager.tab_rect("messages").has_area():
+		return "a locked window alone still has a title bar"
+	manager.set_locked(false)
+
+	# Saved arrangements: kept in the layout text, bringing back where windows were and leaving the lock and the bar be.
+	manager.apply(_arranged({"messages": Rect2(300, 300, 300, 160)}, "messages"))
+	manager.set_bar_slots(["strike"])
+	if manager.slot_saved("1") or manager.load_slot("1"):
+		return "an empty layout slot loaded"
+	manager.save_slot("1")
+	title = manager.tab_rect("messages").get_center()
+	_drag(title, title + Vector2(0, -150), true)
+	if at.call("messages").position == Vector2(300, 300):
+		return "the window did not move before loading the slot"
+	manager.apply(manager.serialize())
+	if not manager.slot_saved("1") or not manager.load_slot("1") or at.call("messages") != Rect2(300, 300, 300, 160) \
+			or manager.bar_slots() != ["strike"]:
+		return "layout slot 1 brought back %s, bar %s" % [at.call("messages"), manager.bar_slots()]
+	manager.set_bar_slots([])
 	var stuck: Variant = await _ribbon(manager, sent)
 	if stuck != "":
 		return stuck

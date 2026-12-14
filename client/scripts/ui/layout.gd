@@ -14,6 +14,8 @@
 
 const VERSION := 1
 const SNAP := 10.0
+## Named arrangements saved beside the live one (slots "1" to "3"), each just `frames` and `closed`.
+const SLOTS := ["1", "2", "3"]
 ## Windows that never share a frame.
 const SOLO := ["minimap", "bar"]
 
@@ -55,6 +57,22 @@ static func snap_resize(rect: Rect2, others: Array, screen: Vector2, edges: Vect
 			rect.position[axis] += shift
 			rect.size[axis] -= shift
 	return rect
+
+## The lines a rect's sides lie on after snapping, as `{axis, at}`: the screen's edges and the sides of `others`. `edges`
+## limits it to the sides being dragged when resizing (`Vector2i.ZERO` means every side).
+static func guides(rect: Rect2, others: Array, screen: Vector2, edges := Vector2i.ZERO) -> Array:
+	var found := []
+	for axis in 2:
+		var sides := []
+		if edges == Vector2i.ZERO or edges[axis] < 0:
+			sides.append(rect.position[axis])
+		if edges == Vector2i.ZERO or edges[axis] > 0:
+			sides.append(rect.end[axis])
+		for side: float in sides:
+			for line: float in _lines(others, screen, axis):
+				if absf(line - side) < 0.5 and not found.any(func(g: Dictionary) -> bool: return g.axis == axis and g.at == line):
+					found.append({"axis": axis, "at": line})
+	return found
 
 static func _lines(others: Array, screen: Vector2, axis: int) -> Array:
 	var lines := [0.0, screen[axis]]
@@ -136,10 +154,29 @@ static func parse(text: String, defaults: Dictionary, mins := {}) -> Dictionary:
 		out["closed"] = closed
 	if data.get("locked") is bool and data.locked:
 		out["locked"] = true
+	var slots := _read_slots(data.get("slots"), defaults, mins)
+	if not slots.is_empty():
+		out["slots"] = slots
 	# Which ability sits in which slot of the bar travels with the layout.
 	if data.get("bar") is Array:
 		out["bar"] = data.bar.slice(0, 12).map(func(key: Variant) -> String: return key if key is String else "")
 	return out
+
+## The saved arrangements that still make sense, each repaired like a layout and cut down to its windows.
+static func _read_slots(saved: Variant, defaults: Dictionary, mins: Dictionary) -> Dictionary:
+	var slots := {}
+	if not saved is Dictionary:
+		return slots
+	for name: String in SLOTS:
+		if saved.get(name) is Dictionary and saved[name].get("frames") is Array:
+			var inner := {"v": VERSION, "frames": saved[name].frames}
+			if saved[name].get("closed") is Dictionary:
+				inner["closed"] = saved[name].closed
+			var read := parse(JSON.stringify(inner), defaults, mins)
+			slots[name] = {"v": VERSION, "frames": read.frames}
+			if read.has("closed"):
+				slots[name]["closed"] = read.closed
+	return slots
 
 ## The valid part of a saved `closed`; those windows leave `missing`, so they are not brought back.
 static func _read_closed(saved: Variant, missing: Dictionary) -> Dictionary:

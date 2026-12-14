@@ -67,8 +67,14 @@ the tooltip. Health, adrenaline and implant charge are bars on the ability bar.
   everything back. Layouts saved with the older `hidden` list still show everything.
 - `Esc` opens a screen with Resume, Edit interface, Log out and Quit game. The game runs on behind it, out of reach. While chat
   is active `Esc` only leaves chat; otherwise it leaves editing, then opens or closes the screen.
-- **Editing:** each window gets a handle (move, or drop on another handle to share a frame), and any side or corner
-  drags to resize. Drag a tab off its row to pull it out. Reset layout and Done are at the top of the screen.
+- **Unlocked** (the default), no editing mode is needed: the title bar of a window alone in its frame moves it, any side
+  or corner resizes it, and a tab dragged off its row pulls its window out. Locked, none of that works.
+- **Editing** (Esc screen, Edit interface) adds a handle on each window (move, or drop on another handle to share a
+  frame), shows the grips, and shows Reset layout, Layouts 1 to 3 and Done at the top of the screen. A layout slot
+  holds where windows are, which share tabs and which are put away (not the ability bar or the lock): click an empty
+  one to save into it, click a full one to bring it back, right click to save over it. They travel in the layout text.
+- While a window is dragged, amber lines show where its sides lie on the screen's edge or another window's, and a
+  readout above it gives its place and size.
 - A handle sits above its window, or inside its top when the screen edge or another window is in the way. The Reset
   layout and Done bar is drawn below the windows, so it cannot bury a handle.
 - Moving and resizing snap within 10 px to the screen and other windows; `Alt` places freely.

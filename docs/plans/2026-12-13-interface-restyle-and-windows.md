@@ -1,6 +1,6 @@
 # Interface: restyle, then the window system and settings
 
-Status: **approved 2026-12-13; hover brackets (screen-space, amber, thin) and 48 px ability slots built 2026-12-14; the concept book it compares to was removed 2026-12-14, so "the book" below is history. Step 1 (restyle A) built and the frame judged right by the user; step 2 part built (menu caption, orb rings); ability bar, larger slots and hover brackets remain.** Compared by eye: the 15 pages of
+Status: **approved 2026-12-13; window system built 2026-12-14 (title-bar drag and edge resize while unlocked, snap guides and readout, three layout slots; the Interface scale slider is a disabled placeholder); hover brackets (screen-space, amber, thin) and 48 px ability slots built 2026-12-14; the concept book it compares to was removed 2026-12-14, so "the book" below is history. Step 1 (restyle A) built and the frame judged right by the user; step 2 part built (menu caption, orb rings); ability bar, larger slots and hover brackets remain.** Compared by eye: the 15 pages of
 `docs/concept/ui-look-and-feel.pdf` against 1600 x 900 screenshots of the current client (HUD, right-click menu, Edit
 interface, Settings, bank, skills; `target/concept/now-*.png`, see `docs/tech/commands.md`). The book is direction, not
 specification: where it is worse for play, we do better (marked **Better than the book**).

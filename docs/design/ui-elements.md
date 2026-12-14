@@ -16,7 +16,8 @@ Status: **Built** (in the game), **Planned** (in the RS3-blend or restyle plan),
 | Ribbon button | window in front, behind, put away, hovered; menu | Built |
 | Padlock (end of the ability bar's vitals strip) | locked, unlocked, hovered | Built |
 | Resize edges and corners, move handle | hidden, shown while editing | Built |
-| Snap guide and size readout while dragging | none, snapping | Planned (window system, plan 12-13) |
+| Snap guide and size readout while dragging | none, snapping | Built |
+| Layout slot button (edit bar) | empty, saved | Built |
 | Layout presets (Default plus saved slots) | current, other | Planned |
 | Window opacity, click-through chat | settings | Planned |
 

@@ -31,6 +31,11 @@ var _stash := Control.new()  # where the contents of windows put away wait, out 
 var _click_through := false  # the setting: the Messages window lets clicks by while nobody is chatting
 var _chatting := false
 var _through_parts := {}  # window id -> the part of it that click-through frees
+var _guides := Control.new()  # amber lines where a dragged window's sides lie on another's
+var _guide_lines: Array = []
+var _readout := PanelContainer.new()  # position and size of the window being dragged
+var _readout_text := Label.new()
+var _slot_buttons := {}  # layout slot name -> Button, in the edit bar
 var _drag := {}  # {kind: "move" | "resize" | "tab", id, from: mouse, rect, before: text, edges when resizing}
 
 func _init() -> void:
@@ -42,6 +47,7 @@ func _init() -> void:
 	_stash.visible = false
 	_stash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stash)
+	_build_guides()
 	add_child(ribbon)
 	ribbon.window_pressed.connect(toggle_window)
 	ribbon.menu_pressed.connect(menu_requested.emit)
@@ -55,6 +61,7 @@ func _build_bar() -> void:
 	row.add_theme_constant_override(&"separation", 8)
 	_bar.add_child(row)
 	_bar_button(row, "Reset layout", reset)
+	_build_slot_buttons(row)
 	_done_button = _bar_button(row, "Done", func() -> void: set_editing(false))
 	add_child(_bar)
 
@@ -102,9 +109,12 @@ func reset() -> void:
 	_drag = {}
 	var bar := bar_slots()
 	var was_locked := locked()
+	var slots: Dictionary = _layout.get("slots", {})
 	_layout = _defaults()
 	if not bar.is_empty():
 		_layout["bar"] = bar
+	if not slots.is_empty():
+		_layout["slots"] = slots
 	if was_locked:
 		_layout["locked"] = true
 	_sync()
@@ -269,6 +279,115 @@ func tab_rect(id: String) -> Rect2:
 	var window := _window(id)
 	return Rect2() if window == null else window.tab_rect(id)
 
+# ---- saved arrangements ----
+
+## Whether layout slot `name` ("1" to "3") holds an arrangement.
+func slot_saved(name: String) -> bool:
+	return _layout.get("slots", {}).has(name)
+
+## Keep the windows as they are now in slot `name`: where they sit, which share tabs and which are put away (not the
+## ability bar's contents or the lock).
+func save_slot(name: String) -> void:
+	if not Layout.SLOTS.has(name):
+		return
+	var slots: Dictionary = _layout.get("slots", {})
+	slots[name] = _arrangement()
+	_layout["slots"] = slots
+	_refresh_slots()
+	changed.emit(serialize())
+
+## Put the windows as slot `name` has them. Returns whether it was saved.
+func load_slot(name: String) -> bool:
+	if not slot_saved(name):
+		return false
+	var keep := {}
+	for key: String in ["bar", "locked", "slots"]:
+		if _layout.has(key):
+			keep[key] = _layout[key]
+	var mins := {}
+	for id: String in _specs:
+		mins[id] = _specs[id].min
+	var saved: Dictionary = _layout.slots[name]
+	_layout = Layout.parse(JSON.stringify(saved), _defaults(), mins)
+	_layout.merge(keep, true)
+	_sync()
+	changed.emit(serialize())
+	return true
+
+func _arrangement() -> Dictionary:
+	var out := {"v": Layout.VERSION, "frames": _layout.frames.duplicate(true)}
+	if _layout.has("closed"):
+		out["closed"] = _layout.closed.duplicate(true)
+	return out
+
+func _build_slot_buttons(row: HBoxContainer) -> void:
+	var label := Label.new()
+	label.text = "Layouts"
+	row.add_child(label)
+	for name: String in Layout.SLOTS:
+		var button := Button.new()
+		button.focus_mode = Control.FOCUS_NONE
+		button.pressed.connect(func() -> void:
+			if not load_slot(name):
+				save_slot(name))
+		button.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+				button.accept_event()
+				save_slot(name))
+		row.add_child(button)
+		_slot_buttons[name] = button
+	_refresh_slots()
+
+func _refresh_slots() -> void:
+	for name: String in _slot_buttons:
+		var button: Button = _slot_buttons[name]
+		var saved := slot_saved(name)
+		button.text = "%s %s" % [name, "●" if saved else "○"]
+		button.tooltip_text = ("Click to use layout %s; right click to save the windows as they are now over it" if saved \
+			else "Click to save the windows as they are now as layout %s") % name
+
+# ---- guides and the readout while dragging ----
+
+func _build_guides() -> void:
+	_guides.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_guides.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_guides.draw.connect(func() -> void:
+		for line: Dictionary in _guide_lines:
+			var color := Color(UiTheme.AMBER, 0.7)
+			if line.axis == 0:
+				_guides.draw_line(Vector2(line.at, 0.0), Vector2(line.at, size.y), color, 1.0)
+			else:
+				_guides.draw_line(Vector2(0.0, line.at), Vector2(size.x, line.at), color, 1.0))
+	add_child(_guides)
+	_readout.theme_type_variation = &"MenuPanel"
+	_readout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_readout_text.theme_type_variation = &"Note"
+	_readout_text.add_theme_color_override(&"font_color", UiTheme.AMBER)
+	_readout.add_child(_readout_text)
+	_readout.visible = false
+	add_child(_readout)
+
+## While a window is dragged: lines where its sides lie on the screen's edge or another window's, and its place and size.
+func _show_guides(rect: Rect2, id: String, edges: Vector2i) -> void:
+	_guide_lines = Layout.guides(rect, _other_rects(id), size, edges)
+	_guides.queue_redraw()
+	_readout_text.text = "%d, %d   %d × %d" % [rect.position.x, rect.position.y, rect.size.x, rect.size.y]
+	_readout.visible = true
+	_readout.size = _readout.get_combined_minimum_size()
+	_readout.position = (rect.position - Vector2(0.0, _readout.size.y + 4.0)).clamp(Vector2.ZERO, (size - _readout.size).max(Vector2.ZERO))
+
+## The lines now showing, as `{axis, at}`, for tests.
+func guide_lines() -> Array:
+	return _guide_lines
+
+func readout_text() -> String:
+	return _readout_text.text if _readout.visible else ""
+
+func _clear_guides() -> void:
+	_guide_lines = []
+	_guides.queue_redraw()
+	_readout.visible = false
+
 # ---- drags ----
 
 func _on_handle(window: Control, at: Vector2) -> void:
@@ -276,15 +395,20 @@ func _on_handle(window: Control, at: Vector2) -> void:
 		_start_drag("move", window.active, at)
 
 func _on_resize(window: Control, edges: Vector2i, at: Vector2) -> void:
-	if _editing:
+	if not locked():
 		_start_drag("resize", window.active, at)
 		_drag.edges = edges
+
+## The title bar of a window alone in its frame: unlocked, it moves the window.
+func _on_title(window: Control, at: Vector2) -> void:
+	if not locked():
+		_start_drag("move", window.active, at)
 
 func _on_tab(id: String, at: Vector2) -> void:
 	var before := serialize()
 	Layout.frame_of(_layout, id).active = id
 	_sync()
-	if _editing:
+	if not locked():
 		_start_drag("tab", id, at)
 		_drag.before = before
 	else:
@@ -339,6 +463,7 @@ func _drag_to(at: Vector2, free: bool) -> void:
 			rect = _resized(rect, _drag.edges, delta, id, free)
 	if delta == Vector2.ZERO:
 		return
+	_show_guides(rect, id, _drag.get("edges", Vector2i.ZERO))
 	Layout.frame_of(_layout, id).merge(Layout.anchor(rect, size), true)
 	_sync()
 
@@ -370,6 +495,7 @@ func _end_drag(at: Variant = null) -> void:
 		return
 	var drag := _drag
 	_drag = {}
+	_clear_guides()
 	if at != null and drag.kind == "move" and serialize() != drag.top:
 		for window: Control in _frames.get_children():
 			if window.visible and window.active != drag.id and window.handle_rect().has_point(at) \
@@ -449,7 +575,7 @@ func _sync() -> void:
 				content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			content.visible = id == frame.active
 		window.show_frame(rects[i], frame.tabs, frame.tabs.map(func(id: String) -> String: return _specs[id].title),
-			frame.active, _editing, _room_above(i, rects), _titled(frame), _closable(frame))
+			frame.active, _editing, _room_above(i, rects), _titled(frame), _closable(frame), not locked())
 	# What is put away waits out of sight, and out of the frames that are about to be freed.
 	for id: String in _specs:
 		var content: Control = _specs[id].content
@@ -505,5 +631,6 @@ func _new_window() -> Control:
 	window.handle_pressed.connect(func(at: Vector2) -> void: _on_handle(window, at))
 	window.resize_pressed.connect(func(edges: Vector2i, at: Vector2) -> void: _on_resize(window, edges, at))
 	window.tab_pressed.connect(_on_tab)
+	window.title_pressed.connect(func(at: Vector2) -> void: _on_title(window, at))
 	window.close_pressed.connect(close_window)
 	return window

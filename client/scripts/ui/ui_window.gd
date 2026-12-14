@@ -1,6 +1,6 @@
 extends Control
 ## One frame on screen: the shared panel, a row of tabs when windows share it, the front window's content, and the
-## handle and resizing edges that work while editing. It draws and reports presses; `window_manager.gd` decides.
+## handle (while editing) and resizing edges (while unlocked). It draws and reports presses; `window_manager.gd` decides.
 ##
 ## Everything is placed by hand rather than by containers, so rects are right as soon as they are set.
 
@@ -8,6 +8,8 @@ signal handle_pressed(at: Vector2)
 ## `edges` says which sides: -1 left or top, 1 right or bottom, 0 neither.
 signal resize_pressed(edges: Vector2i, at: Vector2)
 signal tab_pressed(id: String, at: Vector2)
+## The title of a window alone in its frame: a drag from here moves it.
+signal title_pressed(at: Vector2)
 ## The cross on the title bar: put away the window in front.
 signal close_pressed(id: String)
 
@@ -101,9 +103,10 @@ func _left_press(part: Control, event: InputEvent) -> bool:
 	return event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 
 ## `tabs` are the ids sharing this frame, `titles` their names.
-## A window alone in its frame shows its title in the bar when `titled`. The bar has a cross when `closable`.
+## A window alone in its frame shows its title in the bar when `titled`. The bar has a cross when `closable`. When
+## `movable` (unlocked) the title bar moves the window and the edges resize it.
 func show_frame(rect: Rect2, tabs: Array, titles: Array, front: String, editing: bool, room_above: bool, titled := false,
-		closable := false) -> void:
+		closable := false, movable := false) -> void:
 	position = rect.position
 	size = rect.size
 	active = front
@@ -129,7 +132,8 @@ func show_frame(rect: Rect2, tabs: Array, titles: Array, front: String, editing:
 	for i in _tab_row.get_child_count():
 		var tab := _tab_row.get_child(i) as Control
 		tab.tooltip_text = "" if _labelled else str(titles[i])
-		tab.mouse_filter = Control.MOUSE_FILTER_PASS if _alone else Control.MOUSE_FILTER_STOP
+		tab.mouse_filter = Control.MOUSE_FILTER_STOP
+		tab.mouse_default_cursor_shape = Control.CURSOR_MOVE if _alone and movable else Control.CURSOR_ARROW
 		tab.position = Vector2(i * width, 0.0)
 		tab.size = Vector2(width, TAB_HEIGHT)
 		tab.queue_redraw()
@@ -145,7 +149,7 @@ func show_frame(rect: Rect2, tabs: Array, titles: Array, front: String, editing:
 		var area := _sizer_area(edges)
 		sizer.position = area.position
 		sizer.size = area.size
-		sizer.visible = editing
+		sizer.visible = movable
 	queue_redraw()
 
 func _sizer_area(edges: Vector2i) -> Rect2:
@@ -173,8 +177,11 @@ func _build_tabs(tabs: Array, titles: Array) -> void:
 		tab.draw.connect(func() -> void:
 			_draw_tab(tab, id, title, id == active))
 		tab.gui_input.connect(func(event: InputEvent) -> void:
-			if _left_press(tab, event) and not _alone:
-				tab_pressed.emit(id, event.global_position))
+			if _left_press(tab, event):
+				if _alone:
+					title_pressed.emit(event.global_position)
+				else:
+					tab_pressed.emit(id, event.global_position))
 		tab.mouse_entered.connect(func() -> void:
 			tab.set_meta(&"hot", true)
 			tab.queue_redraw())
