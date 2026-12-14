@@ -23,9 +23,9 @@ ladders between levels, the buried rail yard, and squares built ahead of the pla
       pipe lengths need Fabrication 12), "The model home" (Gus, the Hostess); judged in play 2026-12-13._
 - [x] **A second town.** Pleasant Acres holds up as a place: a bank or a way to bank, a shop, a clinic to wake at.
       _Built 2026-12-13 (Walt's credit union hatch, Dell's commissary, Nurse Pruitt; nearest-clinic respawn); judged in play 2026-12-13._
-- [ ] **Interface from the design books** (approved earlier): target box, hits by kind, low-life warning, effect
+- [x] **Interface from the design books** (approved earlier; UI v1 marked finished 2026-12-14): target box, hits by kind, low-life warning, effect
       strip, level-up banner naming the unlock, next unlock on a skill, quest-started banner, locked dialogue options.
-      _Built 2026-12-13; hits by kind and locked options too (protocol 32); the interface style and rework are still open._
+      _Built 2026-12-13/14; UI v1 plans moved to `done/`. Evolution into composable widgets and Theme Type Variations moves to Milestone 3 (UI Atlas v2)._
 
 ## Order
 1. Landmarks (client only; positions are settled in `travel.md`).

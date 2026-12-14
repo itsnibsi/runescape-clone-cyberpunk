@@ -1,6 +1,6 @@
 # Combat feedback, XP ring, quest pins, abilities grid
 
-Status: **approved 2026-12-14. All four parts built (to be judged in play). Part 3 leaves the quest page's header block and requirements ticks in `docs/backlog.md`: the quest data has no giver region, difficulty, length or requirements yet.** Decisions below are the user's answers. No server or
+Status: **finished 2026-12-14 (UI v1 closed by user; moved to `done/`).** All four parts built 2026-12-14; part 3's quest header/requirements fields (`region`, `difficulty`, `length`, `requires`) join `quests.toml` in Bloombench Phase 2. Decisions below are the user's answers. No server or
 protocol change except where marked. Four parts, each shippable alone, built in this order. Each: UI smoke test, gallery
 state, a screenshot looked at. Everything here may be changed later (nothing is final).
 

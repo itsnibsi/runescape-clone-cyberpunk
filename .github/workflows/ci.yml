@@ -6,7 +6,12 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
-  GODOT_VERSION: 4.7.2
+  RUST_VERSION: "1.100.1"
+  GODOT_VERSION: "4.8"
+  NEXTEST_VERSION: "0.9.152"
+  LUAU_LSP_VERSION: "1.71.0"
+  STYLUA_VERSION: "v2.7.0"
+  TAPLO_VERSION: "0.10.0"
 
 jobs:
   rust:
@@ -17,17 +22,38 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@v1
         with:
+          toolchain: ${{ env.RUST_VERSION }}
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - name: Install cargo-nextest (checksum pinned)
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux)
+              asset="cargo-nextest-${NEXTEST_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+              sha="d039b43c3e0958441b6ad0a39c8884d018b3d2e8fb9928f209074b1100b5e17a" ;;
+            Windows)
+              asset="cargo-nextest-${NEXTEST_VERSION}-x86_64-pc-windows-msvc.tar.gz"
+              sha="0384fc89a5a547d4fd5e183fcc101d31dba2837feafd8e64d5ea003a0ddb1941" ;;
+            macOS)
+              asset="cargo-nextest-${NEXTEST_VERSION}-universal-apple-darwin.tar.gz"
+              sha="2fadf57df4243e691f088ee3bff4f4ab9af16da0c95a1db84b5cb1685e098a76" ;;
+          esac
+          curl -fsSL -o nextest.tar.gz "https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-${NEXTEST_VERSION}/${asset}"
+          got=$(python3 -c "import hashlib; print(hashlib.sha256(open('nextest.tar.gz','rb').read()).hexdigest())")
+          if [ "$got" != "$sha" ]; then echo "checksum mismatch: $got"; exit 1; fi
+          mkdir -p "$HOME/.cargo/bin"
+          tar -xzf nextest.tar.gz -C "$HOME/.cargo/bin"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
+      - run: cargo nextest run --workspace
+      - run: cargo test --doc --workspace
       - run: cargo run -p content-check
 
-  # Type errors in content scripts: misspelled calls, keys and var types. The typings themselves are checked for
-  # staleness by `content-check` above.
+  # Type errors and formatting across Luau scripts and TOML files.
   luau-types:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -35,12 +61,25 @@ jobs:
       - uses: actions/checkout@v7
       - name: Download luau-lsp (checksum pinned)
         run: |
-          curl -fsSL -o luau-lsp.zip https://github.com/JohnnyMorganz/luau-lsp/releases/download/1.70.1/luau-lsp-linux-x86_64.zip
-          echo "1a2ea1ae4f98f8946cefd970a4b54853e11ab4775e6932faa7f60cf920346567  luau-lsp.zip" | sha256sum -c -
+          curl -fsSL -o luau-lsp.zip "https://github.com/JohnnyMorganz/luau-lsp/releases/download/${LUAU_LSP_VERSION}/luau-lsp-linux-x86_64.zip"
+          echo "8da6ed202c577bca5907ba40d43eb8f50c8807f427a866622c8831fdc11418c2  luau-lsp.zip" | sha256sum -c -
           unzip -q luau-lsp.zip -d "$RUNNER_TEMP/luau-lsp"
           chmod +x "$RUNNER_TEMP/luau-lsp/luau-lsp"
+      - name: Download StyLua and Taplo (checksum pinned)
+        run: |
+          curl -fsSL -o stylua.zip "https://github.com/JohnnyMorganz/StyLua/releases/download/${STYLUA_VERSION}/stylua-linux-x86_64.zip"
+          echo "0614b17b21f02f8ac6f39723c5a2f1920c3421ecefa4e5a79e0e7a871d821849  stylua.zip" | sha256sum -c -
+          unzip -q stylua.zip -d "$RUNNER_TEMP/tools"
+          curl -fsSL -o taplo.gz "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/taplo-linux-x86_64.gz"
+          echo "8fe196b894ccf9072f98d4e1013a180306e17d244830b03986ee5e8eabeb6156  taplo.gz" | sha256sum -c -
+          gzip -dc taplo.gz > "$RUNNER_TEMP/tools/taplo"
+          chmod +x "$RUNNER_TEMP/tools/stylua" "$RUNNER_TEMP/tools/taplo"
       - name: Type-check server scripts
         run: '"$RUNNER_TEMP/luau-lsp/luau-lsp" analyze --definitions=@server=content/scripts/types/server.d.luau content/scripts/server'
+      - name: Check Luau and TOML formatting
+        run: |
+          "$RUNNER_TEMP/tools/stylua" --check content/scripts/server
+          "$RUNNER_TEMP/tools/taplo" fmt --check
 
   # Linux on every PR; all three OSes on pushes to main. The extension is a per-platform native library, so
   # loading it in the real engine is the only check that its platform entry in the .gdextension file is right.
@@ -56,23 +95,25 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
       - uses: Swatinem/rust-cache@v2
       - run: cargo build -p client-ext -p server
       - name: Download Godot (checksum pinned)
         run: |
           case "$RUNNER_OS" in
             Linux)
-              asset=Godot_v4.7.2-stable_linux.x86_64.zip
-              sha=9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
-              binary=Godot_v4.7.2-stable_linux.x86_64 ;;
+              asset=Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+              sha=3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+              binary=Godot_v${GODOT_VERSION}-stable_linux.x86_64 ;;
             Windows)
-              asset=Godot_v4.7.2-stable_win64.exe.zip
-              sha=83decd58fdf67b9d657958a1ae6bf1929c20785315a81effe245874cdc57acb709bf868e00778a96984338c1b29dafdb453c6847747694621c6ecf5da2259993
-              binary=Godot_v4.7.2-stable_win64_console.exe ;;
+              asset=Godot_v${GODOT_VERSION}-stable_win64.exe.zip
+              sha=77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a
+              binary=Godot_v${GODOT_VERSION}-stable_win64_console.exe ;;
             macOS)
-              asset=Godot_v4.7.2-stable_macos.universal.zip
-              sha=38aa16e5bba2083941fc5b3e54be0089bd4cc35e32415f5b9fd9a8a6a7b9818255d44532ea8ef94b5aef56c4b407c2d634fa4f657e4ebe681ebbf59b7bac69ca
+              asset=Godot_v${GODOT_VERSION}-stable_macos.universal.zip
+              sha=17bfb243272f764d2b29e3748f102ea9a4115b8f2dd40d88b951415b996d158b70dd79f9df3236bab06084ae06123e5374b098a4f84e6b070904f17c9e9eb5f8
               binary=Godot.app/Contents/MacOS/Godot ;;
           esac
           curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/${asset}"
