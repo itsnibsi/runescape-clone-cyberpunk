@@ -82,7 +82,9 @@ func _input(event: InputEvent) -> void:
 ## The small caption over the options, as on the style tile.
 func _header() -> Control:
 	var caption := Control.new()
-	caption.custom_minimum_size = Vector2(0.0, 18.0)
+	# Wide enough for its own text, so a menu of short options still holds the caption.
+	var caption_width := UiTheme.tracked_width(UiTheme.FONT_SCREEN, "CHOOSE OPTION", 10) + 6.0
+	caption.custom_minimum_size = Vector2(caption_width, 18.0)
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.draw.connect(func() -> void:
 		UiTheme.draw_tracked(caption, UiTheme.FONT_SCREEN, Vector2(3.0, 12.0), "CHOOSE OPTION", 10, UiTheme.LABEL)

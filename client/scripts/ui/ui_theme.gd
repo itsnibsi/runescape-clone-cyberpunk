@@ -136,6 +136,13 @@ static func draw_tracked(canvas: CanvasItem, font: Font, at: Vector2, text: Stri
 		canvas.draw_string(font, at, letter, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 		at.x += font.get_char_size(letter.unicode_at(0), size).x + tracking
 
+## How wide `draw_tracked` makes this text, so a container can be given room for it.
+static func tracked_width(font: Font, text: String, size: int, tracking := 1.5) -> float:
+	var width := 0.0
+	for letter in text:
+		width += font.get_char_size(letter.unicode_at(0), size).x + tracking
+	return width
+
 ## A screen set into the hardware: near black with a thin edge, for chat, search and amounts.
 static func inset(margin_x: float, margin_y: float) -> StyleBoxFlat:
 	var well := StyleBoxFlat.new()
