@@ -1,0 +1,24 @@
+name = "crossing_pay_the_fine"
+description = "Paying the 25 Scrip takes the Scrip and the notice, and settles the quest at 6."
+seed = 1
+
+[start]
+at = [476, 17, 0]
+items = { "item.scrip" = 25 }
+
+[[step]]
+do = "talk"
+npc = "Marjorie"
+picks = [0]
+
+[[expect]]
+var = "var.crossing"
+eq = 6
+
+[[expect]]
+item = "item.scrip"
+count = 0
+
+[[expect]]
+item = "item.violation_notice"
+count = 0

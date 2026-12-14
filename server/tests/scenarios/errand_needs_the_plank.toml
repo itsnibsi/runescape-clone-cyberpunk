@@ -1,0 +1,19 @@
+name = "errand_needs_the_plank"
+description = "Negative path: Mara pays and moves on only for a plank."
+seed = 1
+
+[start]
+at = [30, 35, 0]
+vars = { "var.mara_errand" = 1 }
+
+[[step]]
+do = "talk"
+npc = "Mara"
+
+[[expect]]
+var = "var.mara_errand"
+eq = 1
+
+[[expect]]
+item = "item.scrip"
+count = 0

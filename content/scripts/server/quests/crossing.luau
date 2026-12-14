@@ -1,9 +1,12 @@
 -- The level crossing (working text). Marjorie fines you; appealing sends you to the archive upstairs in the clubhouse,
 -- the archive to the rail yard, and the deed the Shunter carries comes back to Marjorie, or doesn't.
--- var.crossing: 0 not met, 1 fined, 2 appealing, 3 deed traced, 4 handed over, 5 kept, 6 fine paid.
+-- Stages: Stage.crossing.* (not_started, fined, appealing, deed_traced, handed_over, kept, fine_paid).
+
+local Quest = require("../shared/quest")
+local crossing_quest = Quest.bind("var.crossing")
 
 local function appeal()
-    set_var("var.crossing", 2)
+    crossing_quest.set(Stage.crossing.appealing)
     say("Appeals require precedent. The archive is upstairs in the clubhouse.")
     say("Find the deed to the crossing. If we own it, you owe. We own it. Obviously.")
 end
@@ -19,7 +22,7 @@ local function decide()
             say("Twenty-five. We don't do instalments. We did, once.")
             return
         end
-        set_var("var.crossing", 6)
+        crossing_quest.set(Stage.crossing.fine_paid)
         say("Paid in full. Your compliance is noted.")
     elseif pick == 2 then
         appeal()
@@ -42,41 +45,43 @@ local function settle()
             say("Make some room. The finder's fee is largely coins.")
             return
         end
-        set_var("var.crossing", 4)
+        crossing_quest.set(Stage.crossing.handed_over)
         message("Marjorie files the deed somewhere final and pays you 120 Scrip.")
         say("Your notice is withdrawn. Don't tell the committee.")
     else
         exchange({ take = take })
-        set_var("var.crossing", 5)
+        crossing_quest.set(Stage.crossing.kept)
         say("Then there will be a meeting. A long one.")
     end
 end
 
 on_npc("npc.acres_chair", "Talk to", function()
-    local crossing = var("var.crossing")
-    if crossing == 0 then
+    local crossing = crossing_quest.get()
+    if crossing == Stage.crossing.not_started then
         say("You walked on the lawn. It's been recorded.")
         if not exchange({ give = { ["item.violation_notice"] = 1 } }) then
             say("Your hands are full. Come back when you can be served.")
             return
         end
-        set_var("var.crossing", 1)
+        crossing_quest.set(Stage.crossing.fined)
         decide()
-    elseif crossing == 1 then
+    elseif crossing == Stage.crossing.fined then
         say("Your notice is outstanding. In the bad sense.")
         decide()
-    elseif crossing == 6 then
+    elseif crossing == Stage.crossing.fine_paid then
         say("Paid up. A model visitor, provisionally.")
         if options("Contest it anyway.", "Good.") == 1 then
             appeal()
         end
-    elseif (crossing == 2 or crossing == 3) and has("item.crossing_deed") then
+    elseif
+        (crossing == Stage.crossing.appealing or crossing == Stage.crossing.deed_traced) and has("item.crossing_deed")
+    then
         settle()
-    elseif crossing == 2 then
+    elseif crossing == Stage.crossing.appealing then
         say("The archive. Upstairs. Don't rearrange anything.")
-    elseif crossing == 3 then
+    elseif crossing == Stage.crossing.deed_traced then
         say("Signed out to the marshalling yard? Then fetch it. The yard's machine never filed leave.")
-    elseif crossing == 4 then
+    elseif crossing == Stage.crossing.handed_over then
         say("The crossing is maintained to standard. Ours.")
     else
         say("Item one: the junction. Items two to nine: also the junction.")
@@ -84,15 +89,15 @@ on_npc("npc.acres_chair", "Talk to", function()
 end)
 
 on_object("object.filing_cabinet", "Search", function()
-    local crossing = var("var.crossing")
-    if crossing == 3 then
+    local crossing = crossing_quest.get()
+    if crossing == Stage.crossing.deed_traced then
         message("The card says: the marshalling yard, under the embankment west of the cokeworks.")
-    elseif crossing ~= 2 then
+    elseif crossing ~= Stage.crossing.appealing then
         message("Violation notices, filed by lawn.")
     elseif level_of("salvaging") < 5 then
         message("The drawer marked CROSSING is jammed. Prying it open needs Salvaging 5.")
     else
-        set_var("var.crossing", 3)
+        crossing_quest.set(Stage.crossing.deed_traced)
         message(
             "You ease the drawer off its runner. The deed was signed out to the marshalling yard and never returned."
         )

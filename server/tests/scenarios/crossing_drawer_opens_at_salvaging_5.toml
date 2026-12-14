@@ -1,0 +1,19 @@
+name = "crossing_drawer_opens_at_salvaging_5"
+description = "Happy path: with Salvaging 5 the archive drawer opens and traces the deed."
+seed = 1
+
+[start]
+at = [478, 10, 1]
+vars = { "var.crossing" = 2 }
+
+[start.skills]
+salvaging = 400
+
+[[step]]
+do = "interact"
+object = "object.filing_cabinet"
+at = [478, 11]
+
+[[expect]]
+var = "var.crossing"
+eq = 3

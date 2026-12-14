@@ -1,6 +1,6 @@
 # Jig 2b: Quest Lab & the Level Crossing vertical slice
 
-Status: **approved 2026-12-14, in progress.** Done: stage maps, journal metadata, implied var, `Stage.*` constants and typings (`log`/`steps`/`done` values checked against stages). `shared/quest.luau` (`errand` uses it), reload now waits for open conversations (`script_revision`). Next: Quest Graph, Simulator, timeline, playtest, slice scenarios. Part of [m3-jig.md](m3-jig.md) (Priority 0 — Critical). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-content-layout-and-explorer.md`.
+Status: **approved 2026-12-14, in progress.** Done: stage maps, journal metadata, implied var, `Stage.*` constants and typings (`log`/`steps`/`done` values checked against stages). `shared/quest.luau` (`errand` uses it), reload now waits for open conversations (`script_revision`). Slice acceptance scenarios for `crossing` and `errand` are in `server/tests/scenarios/`; both quests use `Quest.bind`. Next: Quest Graph, Simulator, timeline, playtest. Part of [m3-jig.md](m3-jig.md) (Priority 0 — Critical). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-content-layout-and-explorer.md`.
 Goal: deliver the **Level Crossing vertical slice** (`jig.md` §13–14) — structured quest metadata, read-only Quest Graph visualization, Quest Simulator, event timeline, and safe script hot reload.
 
 ## Scope

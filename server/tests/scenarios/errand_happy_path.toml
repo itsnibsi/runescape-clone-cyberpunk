@@ -1,0 +1,36 @@
+name = "errand_happy_path"
+description = "Mara's count: ask, bring a plank, tell her 42. Paid 10 Scrip once."
+seed = 1
+
+[start]
+at = [30, 35, 0]
+
+[[step]]
+do = "talk"
+npc = "Mara"
+picks = [1]
+
+[[step]]
+do = "say"
+text = "::item plank 1"
+
+[[step]]
+do = "talk"
+npc = "Mara"
+picks = [1]
+
+[[expect]]
+var = "var.mara_errand"
+eq = 3
+
+[[expect]]
+var = "var.mara_told"
+eq = 42
+
+[[expect]]
+item = "item.scrip"
+count = 10
+
+[[expect]]
+item = "item.plank"
+count = 0

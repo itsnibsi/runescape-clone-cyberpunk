@@ -1,0 +1,19 @@
+name = "crossing_hand_over_needs_the_deed"
+description = "Negative path: appealing without the deed in hand moves nothing and pays nothing."
+seed = 1
+
+[start]
+at = [476, 17, 0]
+vars = { "var.crossing" = 2 }
+
+[[step]]
+do = "talk"
+npc = "Marjorie"
+
+[[expect]]
+var = "var.crossing"
+eq = 2
+
+[[expect]]
+item = "item.scrip"
+count = 0

@@ -1,0 +1,20 @@
+name = "crossing_cannot_pay_short"
+description = "Ten Scrip does not pay a 25 Scrip fine: nothing is taken and the quest stays at 1."
+seed = 1
+
+[start]
+at = [476, 17, 0]
+items = { "item.scrip" = 10 }
+
+[[step]]
+do = "talk"
+npc = "Marjorie"
+picks = [0]
+
+[[expect]]
+var = "var.crossing"
+eq = 1
+
+[[expect]]
+item = "item.scrip"
+count = 10

@@ -1,0 +1,23 @@
+name = "crossing_finished_pays_nothing_again"
+description = "Talking to Marjorie again after handing over the deed neither pays nor moves the quest."
+seed = 1
+
+[start]
+at = [476, 17, 0]
+vars = { "var.crossing" = 4 }
+
+[[step]]
+do = "talk"
+npc = "Marjorie"
+
+[[step]]
+do = "talk"
+npc = "Marjorie"
+
+[[expect]]
+var = "var.crossing"
+eq = 4
+
+[[expect]]
+item = "item.scrip"
+count = 0

@@ -1,0 +1,16 @@
+name = "crossing_pay_then_appeal"
+description = "After paying, Marjorie still hears an appeal: the quest goes from 6 back to 2."
+seed = 1
+
+[start]
+at = [476, 17, 0]
+vars = { "var.crossing" = 6 }
+
+[[step]]
+do = "talk"
+npc = "Marjorie"
+picks = [0]
+
+[[expect]]
+var = "var.crossing"
+eq = 2
