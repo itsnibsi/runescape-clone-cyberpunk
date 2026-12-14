@@ -1,13 +1,13 @@
 # Commands
 
-Keep this current. `tools/check.ps1` runs the format, lint, test and content checks in one go.
+Keep this current. `cargo run -q -p studio -- check` runs the format, lint, test and content checks in one go (plus `taplo`, `stylua` and `luau-lsp` when installed; `--ci` makes a missing one a failure). `studio build` builds the server and client extension; `studio doctor` compares installed tool versions with the pins in `.github/workflows/ci.yml`. `tools/check.ps1` and `tools/godot.ps1` are deprecated shims into it.
 
 - Test all: `cargo test --workspace`; lint: `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings`
 - Build extension: `cargo build -p client-ext`
-- **Fast Godot checks while iterating:** `pwsh tools/godot.ps1 <mode>` with `scripts` (every script compiles, ~2 s: run this
+- **Fast Godot checks while iterating:** `cargo run -q -p studio -- godot <mode>` with `scripts` (every script compiles, ~2 s: run this
   first after editing GDScript), `ui`, `login`, `gallery`, `world` (needs the server built), `smoke`, or `shot <absolute .png>
   [game args]`. It watches Godot's output and stops at the first `SCRIPT ERROR`, parse error or `*_FAIL` (seconds, not the
-  60 s / 240 s watchdog), prints one `ok` line on success, and the last 25 lines on failure. `GODOT` overrides the exe path.
+  60 s / 240 s watchdog), prints one `ok` line on success, and the last 25 lines on failure. `GODOT` names the Godot console exe (else `godot` on PATH); `--timeout=N` overrides the time limit.
   The raw commands below are what it runs.
 - Godot smoke test (also the `godot-smoke` CI job): `D:\Tools\Godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe --headless --path client -- --quit-after-smoke`
 - Godot net and world smoke tests (CI too; build first with `cargo build -p client-ext -p server`; the server path is relative to `client/`): `... --headless --path client -- --quit-after-net-smoke --server=../target/debug/server.exe` prints `NET_OK:...` then restarts the server on the same database and prints `PERSIST_OK:...`, `-- --quit-after-world-smoke --server=...` prints `WORLD_OK`, and `-- --quit-after-login-smoke` / `-- --quit-after-ui-smoke` (no server needed) print `LOGIN_OK` / `UI_OK`. All fail instead of hanging: after 60 s, the world smoke after 240 s.
@@ -27,12 +27,12 @@ Dev screenshots: `--screenshot=` is saved relative to the directory you launch f
 the file exists before the next. Last checked 2026-12-13: all of `--items --gear`, `--menu`, `--edit`, `--settings`,
 `--esc`, `--bank`, `--talk`, `--skills --at=41,12` work at 1600x900.
 
-Cropped, small pictures (cheaper to look at; `docs/plans/2026-12-14-dev-tools-overhaul.md`): `pwsh tools/godot.ps1 shot <abs.png>
+Cropped, small pictures (cheaper to look at; `docs/plans/2026-12-14-dev-tools-overhaul.md`): `cargo run -q -p studio -- godot shot <abs.png>
 [flags]`. `--crop=x,y,w,h` saves that part of the screen; `--around=self|npc/<key>|ui/<window>|x,y` a box around that, grown by
 `--pad=<px>` (80) and at least `--min=<w>x<h>` (320x240); `--window=WxH` sizes the window (default 1920x1080). `--at=<place>` also
 takes a named place (`--at=arena`), `--cmd="::spawn feral_dog;::hurt 5"` sends commands after `--at=` (`;` between). The result line
-gives the size saved. (PowerShell cuts flag values at a colon and joins commas with a space; the script mends both, so write `npc/`,
-not `npc:`.)
+gives the size saved. (PowerShell splits unquoted `--at=41,12` and `--cmd=::spawn dog`; quote such arguments, e.g. `"--at=41,12"`.
+`studio` itself does no argument repair, and the `.ps1` shims no longer repair them either.)
 
 The arena: `::tele arena` (or `--at=arena`) stands you in an empty flat square at x 0..63, y 512..575 (square 0, 8), far from the
 world, made by `client/tools/make_arena.gd` into `client/areas/dev/arena.tscn`. Nothing is in it until you spawn it

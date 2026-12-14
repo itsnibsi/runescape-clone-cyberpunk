@@ -1,0 +1,350 @@
+//! Runs Godot for one check and stops at the first sign of trouble, instead of waiting for a watchdog.
+
+use std::io::{BufRead, BufReader};
+use std::path::Path;
+use std::process::{Command, Stdio};
+use std::sync::mpsc;
+use std::time::{Duration, Instant};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    Scripts,
+    Smoke,
+    Ui,
+    Login,
+    Gallery,
+    World,
+    Shot,
+}
+
+impl Mode {
+    pub const ALL: [Mode; 7] = [
+        Mode::Scripts,
+        Mode::Smoke,
+        Mode::Ui,
+        Mode::Login,
+        Mode::Gallery,
+        Mode::World,
+        Mode::Shot,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Mode::Scripts => "scripts",
+            Mode::Smoke => "smoke",
+            Mode::Ui => "ui",
+            Mode::Login => "login",
+            Mode::Gallery => "gallery",
+            Mode::World => "world",
+            Mode::Shot => "shot",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Mode> {
+        Mode::ALL.into_iter().find(|m| m.name() == text)
+    }
+}
+
+/// What to pass to Godot, the line that means success, and how long to wait for it.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Spec {
+    pub args: Vec<String>,
+    pub ok_marker: Option<&'static str>,
+    pub limit_secs: u64,
+    pub headed: bool,
+}
+
+fn server_arg() -> String {
+    let exe = if cfg!(windows) { ".exe" } else { "" };
+    format!("--server=../target/debug/server{exe}")
+}
+
+fn strings(parts: &[&str]) -> Vec<String> {
+    parts.iter().map(|s| (*s).to_string()).collect()
+}
+
+/// `rest` is everything after the mode. For `shot` its first entry is the picture path.
+pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
+    let quit = |flag: &str| strings(&["--", flag]);
+    let headless = |args: Vec<String>, ok: &'static str, limit_secs: u64| Spec {
+        args,
+        ok_marker: Some(ok),
+        limit_secs,
+        headed: false,
+    };
+    Ok(match mode {
+        Mode::Scripts => headless(
+            strings(&["-s", "res://tools/check_scripts.gd"]),
+            "SCRIPTS_OK",
+            60,
+        ),
+        Mode::Smoke => headless(quit("--quit-after-smoke"), "EXT_OK", 60),
+        Mode::Ui => headless(quit("--quit-after-ui-smoke"), "UI_OK", 90),
+        Mode::Login => headless(quit("--quit-after-login-smoke"), "LOGIN_OK", 90),
+        Mode::Gallery => headless(quit("--quit-after-gallery-smoke"), "GALLERY_OK", 90),
+        Mode::World => {
+            let mut args = quit("--quit-after-world-smoke");
+            args.push(server_arg());
+            headless(args, "WORLD_OK", 260)
+        }
+        Mode::Shot => {
+            let mut window = "1920x1080".to_string();
+            let mut others = Vec::new();
+            for arg in rest {
+                match arg.strip_prefix("--window=") {
+                    Some(size) => window = size.to_string(),
+                    None => others.push(arg.clone()),
+                }
+            }
+            let Some(path) = others.first() else {
+                return Err("shot needs an absolute .png path".to_string());
+            };
+            let mut args = vec!["--resolution".to_string(), window, "--".to_string()];
+            args.push(format!("--screenshot={path}"));
+            args.push(server_arg());
+            args.extend(others[1..].iter().cloned());
+            Spec {
+                args,
+                ok_marker: None,
+                limit_secs: 90,
+                headed: true,
+            }
+        }
+    })
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Verdict {
+    Ok,
+    Bad,
+}
+
+/// Judges one output line. Trouble wins over success when a line is both.
+pub fn classify(line: &str, ok_marker: Option<&str>) -> Option<Verdict> {
+    let bad = line.contains("SCRIPT ERROR")
+        || line.contains("Parse Error")
+        || line.starts_with("ERROR:")
+        || line.contains("_FAIL");
+    if bad {
+        return Some(Verdict::Bad);
+    }
+    match ok_marker {
+        Some(marker) if line.contains(marker) => Some(Verdict::Ok),
+        _ => None,
+    }
+}
+
+pub struct Outcome {
+    pub ok: bool,
+    /// Lines to print, the verdict last. On failure the last 25 output lines come first, indented.
+    pub output: Vec<String>,
+}
+
+/// Where Godot is: the `GODOT` environment variable, else `godot` on the path.
+pub fn godot_binary() -> String {
+    std::env::var("GODOT")
+        .ok()
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| "godot".to_string())
+}
+
+fn fail(mode: Mode, seen: &[String], verdict: String) -> Outcome {
+    let start = seen.len().saturating_sub(25);
+    let mut output: Vec<String> = seen[start..].iter().map(|l| format!("  {l}")).collect();
+    output.push(format!("FAIL  {} {verdict}", mode.name()));
+    Outcome { ok: false, output }
+}
+
+fn pump(stream: impl std::io::Read + Send + 'static, tx: mpsc::Sender<String>) {
+    std::thread::spawn(move || {
+        for line in BufReader::new(stream).lines().map_while(Result::ok) {
+            if tx.send(line).is_err() {
+                break;
+            }
+        }
+    });
+}
+
+pub fn run(
+    binary: &str,
+    root: &Path,
+    mode: Mode,
+    rest: &[String],
+    timeout_secs: Option<u64>,
+) -> Outcome {
+    let spec = match spec(mode, rest) {
+        Ok(spec) => spec,
+        Err(message) => return fail(mode, &[], format!("({message})")),
+    };
+    let limit = timeout_secs.unwrap_or(spec.limit_secs);
+    let mut command = Command::new(binary);
+    command.arg("--path").arg(root.join("client"));
+    if !spec.headed {
+        command.arg("--headless");
+    }
+    command
+        .args(&spec.args)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    let mut child = match command.spawn() {
+        Ok(child) => child,
+        Err(error) => {
+            return fail(
+                mode,
+                &[],
+                format!(
+                    "(cannot start `{binary}`: {error}; set GODOT to the Godot console executable)"
+                ),
+            );
+        }
+    };
+    let (tx, rx) = mpsc::channel();
+    if let Some(out) = child.stdout.take() {
+        pump(out, tx.clone());
+    }
+    if let Some(err) = child.stderr.take() {
+        pump(err, tx.clone());
+    }
+    drop(tx);
+
+    let clock = Instant::now();
+    let secs = || clock.elapsed().as_secs();
+    let mut seen: Vec<String> = Vec::new();
+    let outcome = loop {
+        match rx.recv_timeout(Duration::from_millis(50)) {
+            Ok(line) => {
+                seen.push(line.clone());
+                match classify(&line, spec.ok_marker) {
+                    Some(Verdict::Bad) => {
+                        break fail(mode, &seen, format!("(first error after {} s)", secs()));
+                    }
+                    Some(Verdict::Ok) => {
+                        break Outcome {
+                            ok: true,
+                            output: vec![format!("ok    {}  {line} ({} s)", mode.name(), secs())],
+                        };
+                    }
+                    None => {}
+                }
+            }
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                if secs() > limit {
+                    break fail(mode, &seen, format!("(no result in {limit} s)"));
+                }
+            }
+            Err(mpsc::RecvTimeoutError::Disconnected) => {
+                let code = child.wait().ok().and_then(|s| s.code());
+                if mode == Mode::Shot && code == Some(0) {
+                    let marked: Vec<&String> = seen
+                        .iter()
+                        .filter(|l| l.contains("CROP:") || l.contains("SHOT:"))
+                        .collect();
+                    let tail: Vec<&str> = marked[marked.len().saturating_sub(2)..]
+                        .iter()
+                        .map(|l| l.as_str())
+                        .collect();
+                    break Outcome {
+                        ok: true,
+                        output: vec![format!("ok    shot ({} s) {}", secs(), tail.join(" "))],
+                    };
+                }
+                let shown = code.map_or("a signal".to_string(), |c| c.to_string());
+                break fail(mode, &seen, format!("(exited with {shown} and no result)"));
+            }
+        }
+    };
+    let _ = child.kill();
+    let _ = child.wait();
+    outcome
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rest(parts: &[&str]) -> Vec<String> {
+        strings(parts)
+    }
+
+    #[test]
+    fn modes_round_trip_by_name() {
+        for mode in Mode::ALL {
+            assert_eq!(Mode::parse(mode.name()), Some(mode));
+        }
+        assert_eq!(Mode::parse("arena"), None);
+    }
+
+    #[test]
+    fn classify_spots_trouble_and_success() {
+        assert_eq!(
+            classify("SCRIPT ERROR: Parse Error: x", None),
+            Some(Verdict::Bad)
+        );
+        assert_eq!(classify("ERROR: boom", None), Some(Verdict::Bad));
+        assert_eq!(classify("an ERROR: in the middle", None), None);
+        assert_eq!(
+            classify("SMOKE_FAIL: x", Some("EXT_OK")),
+            Some(Verdict::Bad)
+        );
+        assert_eq!(
+            classify("EXT_OK:Rustbloom", Some("EXT_OK")),
+            Some(Verdict::Ok)
+        );
+        assert_eq!(classify("EXT_OK:Rustbloom", None), None);
+        assert_eq!(
+            classify("EXT_OK and _FAIL", Some("EXT_OK")),
+            Some(Verdict::Bad)
+        );
+    }
+
+    #[test]
+    fn headless_modes_have_their_markers_and_limits() {
+        let world = spec(Mode::World, &[]).unwrap();
+        assert_eq!(world.ok_marker, Some("WORLD_OK"));
+        assert_eq!(world.limit_secs, 260);
+        assert_eq!(
+            world.args[..2],
+            strings(&["--", "--quit-after-world-smoke"])[..]
+        );
+        assert!(world.args[2].starts_with("--server=../target/debug/server"));
+        let scripts = spec(Mode::Scripts, &[]).unwrap();
+        assert_eq!(
+            scripts.args,
+            strings(&["-s", "res://tools/check_scripts.gd"])
+        );
+        assert!(!scripts.headed);
+    }
+
+    #[test]
+    fn shot_passes_flags_through_and_takes_the_window() {
+        let spec = spec(
+            Mode::Shot,
+            &rest(&[
+                "/tmp/a.png",
+                "--at=41,12",
+                "--window=800x600",
+                "--cmd=::spawn dog",
+                "--crop=1,2,3,4",
+            ]),
+        )
+        .unwrap();
+        assert!(spec.headed);
+        assert_eq!(spec.ok_marker, None);
+        assert_eq!(
+            spec.args[..3],
+            strings(&["--resolution", "800x600", "--"])[..]
+        );
+        assert_eq!(spec.args[3], "--screenshot=/tmp/a.png");
+        assert_eq!(
+            spec.args[5..],
+            strings(&["--at=41,12", "--cmd=::spawn dog", "--crop=1,2,3,4"])[..]
+        );
+    }
+
+    #[test]
+    fn shot_defaults_to_1080p_and_needs_a_path() {
+        let spec = spec(Mode::Shot, &rest(&["/tmp/a.png"])).unwrap();
+        assert_eq!(spec.args[1], "1920x1080");
+        assert!(super::spec(Mode::Shot, &rest(&["--window=800x600"])).is_err());
+    }
+}

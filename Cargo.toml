@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["shared", "server", "client-ext", "tools/content-check"]
+members = ["shared", "server", "client-ext", "tools/content-check", "tools/studio"]
 
 [workspace.package]
 edition = "2024"

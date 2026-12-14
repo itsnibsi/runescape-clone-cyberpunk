@@ -1,21 +1,39 @@
-# Bloombench 0b: Unified `tools/studio` CLI and TOML schemas
+# Bloombench 0b: `tools/studio` CLI (2a) and diagnostics + schemas (2b)
 
-Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-bloombench.md](m3-bloombench.md) (Priority 0 — Critical). Depends on `done/2026-12-14-studio-toolchain-pins.md`.
-Goal: replace split PowerShell/loose tool invocations (`tools/check.ps1`, `tools/godot.ps1`, `content-check`) with one cross-platform Rust CLI crate (`tools/studio`) used identically by developers, Godot Bloombench, and CI.
+Status: **approved 2026-12-14. 2a built, waiting for the user to try it in play (ADR 0021); 2b not started.** Part of [m3-bloombench.md](m3-bloombench.md) item 2 (Priority 0).
+Depends on `done/2026-12-14-studio-toolchain-pins.md`. Split in two so each lands and is checked on its own:
+**2a** is a faithful port (no new behaviour), **2b** adds new output formats on top of it.
 
-## Scope
-- **New workspace member `tools/studio` (binary `studio`):**
-  - Never use the placeholder `"Rustbloom"` in crate or binary names (`CLAUDE.md`).
-  - Subcommands: `doctor` (checks pinned Rust, Godot, `luau-lsp`, `taplo`, `stylua`, `nextest` versions), `check` (`fmt`, `clippy`, `content-check`, `taplo`, `luau-lsp`, `stylua`, map check), `test` (`nextest` + doctests + Godot smoke modes), `godot` (`scripts|ui|login|gallery|world|smoke|shot|arena`), `export-maps`, and `build` (`server` + `client-ext`).
-  - Port the PowerShell error-fast-stop log watcher and `--crop` / `--around` argument handling from `tools/godot.ps1` into cross-platform Rust so Linux and macOS developers get the same fast checks.
-  - Keep `tools/check.ps1` and `tools/godot.ps1` temporarily as thin deprecated shims calling `cargo run -p studio -- ...` until workflows migrate.
-- **Machine-readable diagnostics:**
-  - Add `--json` output and stable error codes (`RB-CONTENT-001`, etc.) with file, line/key, category, and suggested action to `content-check` (shared library or integrated into `studio check`).
-- **TOML schemas for Taplo:**
-  - Generate JSON Schemas for `content/data/*.toml` (`items`, `npcs`, `objects`, `quests`, `recipes`, `shops`, `abilities`, `vars`) and `content/zones.toml` from `shared::content` definitions (`schemars` or explicit schema generator, snapshot-tested with `insta`).
-  - Configure `taplo.toml` so editors get field autocomplete, enum values, and descriptions without duplicating Rust's semantic validation.
+## 2a. The CLI (port the PowerShell, same output)
+- New workspace member `tools/studio`, binary `studio` (no "Rustbloom" in names). Run as `cargo run -q -p studio -- <cmd>`.
+- Subcommands, each keeping today's one-line-per-step output and exit code 0/1:
+  - `check`: `fmt`, `clippy`, `test`, `content-check` exactly as `tools/check.ps1` does. `taplo`, `stylua` and `luau-lsp` steps
+    run when installed and are skipped with a visible `skip` line when not; `--ci` makes a missing tool a failure.
+  - `godot scripts|smoke|ui|login|gallery|world|shot`: port of `tools/godot.ps1` (fail-fast on the first error line,
+    per-mode time limit, last 25 lines on failure, `--window`, `--crop`, `--around` pass-through). Rust receives clean
+    arguments, so the PowerShell colon/comma repair code is simply dropped.
+  - `doctor`: reports Rust, Godot, nextest, taplo, stylua, luau-lsp against the pins. The pins are read from the `env:` block
+    of `.github/workflows/ci.yml`, so there is one source and no new file to drift.
+  - `build`: `cargo build -p server -p client-ext`.
+- Godot binary: `GODOT` env var, else `godot` on PATH, else a clear error. The hard-coded `D:\Tools\...` path goes away
+  (you set `GODOT` once; I will tell you the exact line).
+- `tools/check.ps1` and `tools/godot.ps1` become one-line shims into `studio`, removed once nothing calls them.
+- **Not in 2a:** `export-maps`, `arena`, nextest-first `test` (CI keeps its own steps for now). CI is switched to `studio`
+  in a later small commit, after it has run green on both Windows and Linux locally and in a PR.
+
+## 2b. Diagnostics and schemas (after 2a is approved in use)
+- `content-check --json` and `studio check --json`: stable codes (`RB-CONTENT-001`...), file, line or key, category, suggested action.
+  Existing messages get codes; the code list lives in `docs/tech/commands.md`.
+- JSON Schemas for `content/data/*.toml` and `content/zones.toml`, generated from the `shared::content` types
+  (`schemars` if the version checks out, else a small explicit generator), `insta` snapshots, wired into `taplo.toml`.
+  Schemas cover shape, enums and descriptions only; semantic validation stays in Rust.
 
 ## Tests and checking
-- CLI unit/integration tests for `studio` subcommands, exit codes, and `--json` diagnostic schema.
-- `insta` snapshot tests for generated JSON Schemas and formatted diagnostic output.
-- Verify CI calls `studio` commands cleanly on Windows and Linux; update `docs/tech/commands.md` and `docs/tech/system-map.md`.
+- Unit tests on the pure parts: the Godot output classifier (ok / fail / timeout lines), per-mode specs, CI env parsing for
+  `doctor`, `--crop`/`--around` pass-through. Integration test: `studio` against a fake "godot" script that prints a
+  scripted log, checking verdict and exit code.
+- Manual proof for 2a: `studio check` and `studio godot scripts|ui|world` give the same results as the PowerShell scripts
+  on this machine; then Linux through a CI PR.
+- 2b: snapshot tests for schemas and diagnostics; a deliberately broken TOML shows its code and line.
+- Docs in the same commits: `docs/tech/commands.md`, `docs/tech/system-map.md`, `CLAUDE.md` Commands section.
+- Decision record: ADR for "one Rust CLI, pins read from ci.yml".
