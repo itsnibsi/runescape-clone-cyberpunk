@@ -129,7 +129,7 @@ window height.
 The Jig **UI** tab (`client/addons/jig/ui_atlas.gd`) is the gallery's front end: a grouped, searchable list of states, Open stage /
 Stop / Restart, One or All at once, Previous / Next, Pause / Step / Speed, Reduced motion, a contact-sheet PNG
 (`client/.godot/jig/gallery_sheet.png`, also `studio godot gallery --sheet <png>`) and Open panel script. The stage is `client/gallery.tscn`, run in the embedded game
-window (the panels are game scripts, not `@tool`; ADR 0024) and driven over the debugger channel (`gallery_link.gd`,
+window, which shows the 1920 x 1080 screen centred and scrolls when the window is smaller (the panels are game scripts, not `@tool`; ADR 0024) and driven over the debugger channel (`gallery_link.gd`,
 `gallery_model.gd`). F6 on the scene alone shows the first state. It shows the real panels in awkward states with no server, at
 1920 x 1080 only. Code: `client/scripts/gallery/`; add a state in `states.gd`. Clicks only write what they would send to
 Output. The inventory and equipment windows have no right-click menu there, as the world view builds those. Not in it:
