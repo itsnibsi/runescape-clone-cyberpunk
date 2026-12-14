@@ -9,11 +9,7 @@ name = "Ostrik"
 examine = "Has the timetable open. Has had it open for some time."
 options = ["Talk to"]
 model = "characters/stationmaster.tscn"
-says = [
-  "Delayed. Not cancelled. Delayed.",
-  "Signal's clear. Any minute now.",
-  "Keep off the line, please.",
-]
+says = ["Delayed. Not cancelled. Delayed.", "Signal's clear. Any minute now.", "Keep off the line, please."]
 
 [npc.shopkeeper_bel]
 name = "Bel"
@@ -21,22 +17,14 @@ examine = "Weighing up your face against your credit."
 options = ["Trade", "Talk to"]
 model = "characters/shopkeeper.tscn"
 shop = "shop.junction_stall"
-says = [
-  "Scrip's fine. For now.",
-  "Prices as marked. Marks subject to change.",
-  "I take scrip. I also take tins.",
-]
+says = ["Scrip's fine. For now.", "Prices as marked. Marks subject to change.", "I take scrip. I also take tins."]
 
 [npc.signal_watcher]
 name = "Watcher"
 examine = "Hasn't blinked since you got here."
 options = ["Talk to"]
 model = "characters/watcher.tscn"
-says = [
-  "There was a light. Up the line.",
-  "Two nights ago. Maybe three.",
-  "I know what a headlamp looks like.",
-]
+says = ["There was a light. Up the line.", "Two nights ago. Maybe three.", "I know what a headlamp looks like."]
 
 [npc.clinic_medic]
 name = "Dr. Lask"
@@ -51,9 +39,9 @@ examine = "Patient, or asleep. Hard to say."
 options = ["Talk to"]
 model = "characters/fisher.tscn"
 says = [
-  "Something big down there. Or a fridge.",
-  "Water's greener today. Good sign, probably.",
-  "Nothing on a timetable down here.",
+    "Something big down there. Or a fridge.",
+    "Water's greener today. Good sign, probably.",
+    "Nothing on a timetable down here.",
 ]
 
 [npc.hauler]
@@ -62,9 +50,9 @@ examine = "Walks like the load is still there."
 options = ["Talk to"]
 model = "characters/hauler.tscn"
 says = [
-  "My back's filed a complaint.",
-  "Carry it there. Carry it back. Get paid in paper.",
-  "One more and I'm owed a whole lot of nothing.",
+    "My back's filed a complaint.",
+    "Carry it there. Carry it back. Get paid in paper.",
+    "One more and I'm owed a whole lot of nothing.",
 ]
 
 [npc.bank_clerk_odile]
@@ -74,9 +62,9 @@ options = ["Bank", "Talk to"]
 model = "characters/clerk.tscn"
 facing = "east"
 says = [
-  "Your things are safe. I make no claim about what they're worth.",
-  "You'll take a receipt. Everyone takes a receipt.",
-  "We hold scrip. We don't stand behind it.",
+    "Your things are safe. I make no claim about what they're worth.",
+    "You'll take a receipt. Everyone takes a receipt.",
+    "We hold scrip. We don't stand behind it.",
 ]
 
 [npc.fishing_spot]
@@ -85,7 +73,10 @@ examine = "Something down there is interested. Briefly."
 options = ["Fish"]
 model = "spots/fishing_spot.tscn"
 in_water = true
-gather = { skill = "fishing", level = 1, xp = 15, item = "item.raw_canal_fish", tool = "item.hand_line", chance = [50, 90] }
+gather = { skill = "fishing", level = 1, xp = 15, item = "item.raw_canal_fish", tool = "item.hand_line", chance = [
+    50,
+    90,
+] }
 
 [npc.eel_run]
 name = "Eel run"
@@ -101,7 +92,10 @@ examine = "Dark enough to hide something worth catching. Or not."
 options = ["Fish"]
 model = "spots/deep_water.tscn"
 in_water = true
-gather = { skill = "fishing", level = 15, xp = 40, item = "item.raw_mudcarp", tool = "item.hand_line", chance = [35, 75] }
+gather = { skill = "fishing", level = 15, xp = 40, item = "item.raw_mudcarp", tool = "item.hand_line", chance = [
+    35,
+    75,
+] }
 
 [npc.feral_dog]
 name = "Feral dog"
@@ -109,7 +103,18 @@ examine = "Used to belong to someone. Has since revised the arrangement."
 options = ["Attack"]
 combat_level = 3
 model = "creatures/feral_dog.tscn"
-fight = { health = 40, attack = 3, strength = 3, defence = 2, speed = 4, leash = 8, respawn = 30, sight = 4, drops = { always = [{ item = "item.gnawed_bone" }], main = [{ item = "item.scrap_steel", count = [1, 2], weight = 6 }, { item = "item.copper_wire", count = [1, 3], weight = 3 }], nothing = 3 } }
+fight = { health = 40, attack = 3, strength = 3, defence = 2, speed = 4, leash = 8, respawn = 30, sight = 4, drops = { always = [
+    { item = "item.gnawed_bone" },
+], main = [
+    { item = "item.scrap_steel", count = [
+        1,
+        2,
+    ], weight = 6 },
+    { item = "item.copper_wire", count = [
+        1,
+        3,
+    ], weight = 3 },
+], nothing = 3 } }
 
 # Pleasant Acres (working names).
 
@@ -119,9 +124,9 @@ examine = "Chair of the residents' association. Has not stopped chairing since."
 options = ["Talk to"]
 model = "characters/clerk.tscn"
 says = [
-  "Welcome to Pleasant Acres. Please don't.",
-  "Visitors keep to the paths. There is a path for visitors.",
-  "The minutes are very clear on this.",
+    "Welcome to Pleasant Acres. Please don't.",
+    "Visitors keep to the paths. There is a path for visitors.",
+    "The minutes are very clear on this.",
 ]
 
 [npc.acres_grocer]
@@ -130,10 +135,7 @@ examine = "Runs the commissary. Rounds down, apologises to the committee."
 options = ["Trade", "Talk to"]
 model = "characters/shopkeeper.tscn"
 shop = "shop.acres_commissary"
-says = [
-  "Residents' prices on request. You're not one.",
-  "It's all in date. Dates are a matter of opinion.",
-]
+says = ["Residents' prices on request. You're not one.", "It's all in date. Dates are a matter of opinion."]
 
 [npc.acres_nurse]
 name = "Nurse Pruitt"
@@ -142,9 +144,9 @@ options = ["Talk to"]
 model = "characters/medic.tscn"
 clinic = true
 says = [
-  "Form 7-B, please. Never mind, I'll fill it in. Hold still.",
-  "The Association covers residents. You are covered by a blanket.",
-  "Everything heals eventually. The paperwork takes longer.",
+    "Form 7-B, please. Never mind, I'll fill it in. Hold still.",
+    "The Association covers residents. You are covered by a blanket.",
+    "Everything heals eventually. The paperwork takes longer.",
 ]
 
 [npc.acres_clerk]
@@ -153,9 +155,9 @@ examine = "Keeps the credit union's hatch. Every fee has a committee's name on i
 options = ["Bank", "Talk to"]
 model = "characters/clerk.tscn"
 says = [
-  "Your things are safe. The fee for saying so is also safe.",
-  "Deposits are welcome. Withdrawals are noted at the next meeting.",
-  "Interest accrues. We have not said to whom.",
+    "Your things are safe. The fee for saying so is also safe.",
+    "Deposits are welcome. Withdrawals are noted at the next meeting.",
+    "Interest accrues. We have not said to whom.",
 ]
 
 [npc.acres_guard]
@@ -163,10 +165,7 @@ name = "Gus"
 examine = "The gate is up. Gus guards it anyway."
 options = ["Talk to"]
 model = "characters/watcher.tscn"
-says = [
-  "Barrier's broken. I'm the barrier.",
-  "Purpose of visit? I only have to ask.",
-]
+says = ["Barrier's broken. I'm the barrier.", "Purpose of visit? I only have to ask."]
 
 [npc.acres_resident]
 name = "Resident"
@@ -174,9 +173,9 @@ examine = "Mowing something that is not grass any more."
 options = ["Talk to"]
 model = "characters/hauler.tscn"
 says = [
-  "We had a heron. It was fined.",
-  "Nobody left. They were just very late renewing.",
-  "Keep off the lawn. All of them.",
+    "We had a heron. It was fined.",
+    "Nobody left. They were just very late renewing.",
+    "Keep off the lawn. All of them.",
 ]
 
 # Creatures of the eastern line.
@@ -187,7 +186,13 @@ examine = "Warm to the touch, you imagine. Don't."
 options = ["Attack"]
 combat_level = 2
 model = "creatures/slag_rat.tscn"
-fight = { health = 25, attack = 2, strength = 2, defence = 1, speed = 4, leash = 6, respawn = 25, drops = { main = [{ item = "item.copper_wire", count = [1, 2], weight = 4 }, { item = "item.rag", weight = 3 }], nothing = 5 } }
+fight = { health = 25, attack = 2, strength = 2, defence = 1, speed = 4, leash = 6, respawn = 25, drops = { main = [
+    { item = "item.copper_wire", count = [
+        1,
+        2,
+    ], weight = 4 },
+    { item = "item.rag", weight = 3 },
+], nothing = 5 } }
 
 [npc.scavenger]
 name = "Scavenger"
@@ -195,7 +200,17 @@ examine = "Strips cars for a living. Not always empty ones."
 options = ["Attack"]
 combat_level = 9
 model = "characters/hauler.tscn"
-fight = { health = 80, attack = 9, strength = 8, defence = 7, speed = 4, leash = 7, respawn = 50, sight = 4, drops = { main = [{ item = "item.scrip", count = [4, 18], weight = 5 }, { item = "item.ration_bar", weight = 3 }, { item = "item.scrap_steel", count = [1, 3], weight = 3 }], nothing = 2 } }
+fight = { health = 80, attack = 9, strength = 8, defence = 7, speed = 4, leash = 7, respawn = 50, sight = 4, drops = { main = [
+    { item = "item.scrip", count = [
+        4,
+        18,
+    ], weight = 5 },
+    { item = "item.ration_bar", weight = 3 },
+    { item = "item.scrap_steel", count = [
+        1,
+        3,
+    ], weight = 3 },
+], nothing = 2 } }
 
 [npc.yard_shunter]
 name = "Shunter"
@@ -203,7 +218,22 @@ examine = "A maintenance unit still clearing the line. You are on it."
 options = ["Attack"]
 combat_level = 15
 model = "creatures/shunter.tscn"
-fight = { health = 150, attack = 13, strength = 13, defence = 12, speed = 6, leash = 9, respawn = 100, sight = 4, drops = { always = [{ item = "item.crossing_deed" }], main = [{ item = "item.copper_wire", count = [3, 6], weight = 4 }, { item = "item.spent_cell", count = [1, 2], weight = 3 }, { item = "item.scrip", count = [20, 40], weight = 3 }] } }
+fight = { health = 150, attack = 13, strength = 13, defence = 12, speed = 6, leash = 9, respawn = 100, sight = 4, drops = { always = [
+    { item = "item.crossing_deed" },
+], main = [
+    { item = "item.copper_wire", count = [
+        3,
+        6,
+    ], weight = 4 },
+    { item = "item.spent_cell", count = [
+        1,
+        2,
+    ], weight = 3 },
+    { item = "item.scrip", count = [
+        20,
+        40,
+    ], weight = 3 },
+] } }
 
 # Brakeman's Cross keeps its own watch. Guards cannot be attacked.
 
@@ -213,9 +243,9 @@ examine = "Paid in scrip like everyone else. Still turns up."
 options = ["Talk to"]
 model = "characters/watcher.tscn"
 says = [
-  "Dogs stay that side. That's the whole job.",
-  "No train, no relief. So I'm the shift.",
-  "Walk where I can see you.",
+    "Dogs stay that side. That's the whole job.",
+    "No train, no relief. So I'm the shift.",
+    "Walk where I can see you.",
 ]
 fight = { health = 300, attack = 25, strength = 18, defence = 25, speed = 4, leash = 8, respawn = 100, sight = 5, guard = true }
 
@@ -226,10 +256,10 @@ examine = "Waiting for a tram that comes when called. Waiting anyway."
 options = ["Talk to"]
 model = "characters/traveller.tscn"
 says = [
-  "Is it coming, or is that the wind?",
-  "They say it's free. Free is how it starts.",
-  "Mind the gap. I'm minding the gap.",
-  "I had a cart of onions for the other end. Had.",
+    "Is it coming, or is that the wind?",
+    "They say it's free. Free is how it starts.",
+    "Mind the gap. I'm minding the gap.",
+    "I had a cart of onions for the other end. Had.",
 ]
 
 [npc.cokeworks_hand]
@@ -238,9 +268,9 @@ examine = "Sweeps coke dust off the edge line. It is back by lunch."
 options = ["Talk to"]
 model = "characters/worker.tscn"
 says = [
-  "Wipe your boots. Not that it helps.",
-  "The board's by the post. Tram comes when you ask.",
-  "Line's black from here to the gate. So is everything.",
+    "Wipe your boots. Not that it helps.",
+    "The board's by the post. Tram comes when you ask.",
+    "Line's black from here to the gate. So is everything.",
 ]
 
 [npc.acres_platform_warden]
@@ -249,9 +279,9 @@ examine = "Carries a clipboard and an expression."
 options = ["Talk to"]
 model = "characters/clerk.tscn"
 says = [
-  "Platform use is subject to Association bylaw 14(c).",
-  "Please queue. Yes, you are the queue.",
-  "The timetable has been approved. It has not been consulted.",
+    "Platform use is subject to Association bylaw 14(c).",
+    "Please queue. Yes, you are the queue.",
+    "The timetable has been approved. It has not been consulted.",
 ]
 
 [npc.coke_foreman]
