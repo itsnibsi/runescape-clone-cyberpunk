@@ -22,10 +22,11 @@ action moves to this one and the page says so. Reset keys restores the defaults.
 and not listed: `Esc`, `Enter`, `F1`, `F2`, `Space`, `Tab`. The Interface scale slider on Display is a disabled placeholder.
 
 ## Reading a fight and good news
-- **Enemy strip** (`ui/combat_hud.gd`), top middle by default: one small row with the creature's name, level and a
-  bar with the number inside, and a second row for its effects only while it has any. Draggable, with its own padlock
-  (separate from the interface lock; both kept in `settings.cfg`). It goes at once when the creature does, and after 4
-  quiet seconds (the server sends no "fight over" message; a protocol message would make this exact).
+- **Enemy strip** (`ui/combat_hud.gd`): a small plate over the fought creature's head (its own overhead name and bar step
+  aside): name, level, and a bar with the number inside; a second row for effects only while it has any. It is not
+  movable. Health is full with no number until the server reports it (it does so only once the creature is hurt). It goes
+  at once when the creature does, and after 4 quiet seconds (the server sends no "fight over" message; a protocol
+  message would make this exact).
 - **Effects on you** (Bleeding, Stunned, Guarding and so on) are small icons above the ability bar, each with its
   seconds left under it and what it does in the tooltip (`ui/effect_icons.gd`). At a quarter health or less a red rim
   breathes slowly round the screen.

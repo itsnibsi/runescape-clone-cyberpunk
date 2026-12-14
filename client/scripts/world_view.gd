@@ -48,6 +48,7 @@ const CombatHud := preload("res://scripts/ui/combat_hud.gd")
 const DevOverlays := preload("res://scripts/dev_overlays.gd")
 const OptionsPanel := preload("res://scripts/ui/options_panel.gd")
 const Preferences := preload("res://scripts/preferences.gd")
+const HitBadge := preload("res://scripts/hit_badge.gd")
 const Keybinds := preload("res://scripts/ui/keybinds.gd")
 const Accessibility := preload("res://scripts/ui/accessibility.gd")
 const QuestGuide := preload("res://scripts/quest_guide.gd")
@@ -127,6 +128,7 @@ var quest_book: Control
 const RAY_STEP := 0.25
 const RAY_REACH := 150.0
 var _health := Vector2i.ZERO  # own current and maximum
+var _targeted := -1  # the one whose name and bar the enemy strip stands in for
 var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
 var departures: DeparturesPanel
@@ -164,6 +166,9 @@ var _highlight: StandardMaterial3D
 
 var _banner: PanelContainer
 var _banner_label: Label
+
+func _exit_tree() -> void:
+	HitBadge.release()
 
 func _ready() -> void:
 	Keybinds.current = binds
@@ -316,7 +321,6 @@ func _apply_preferences() -> void:
 		return a.begins_with("--screenshot=") or a.begins_with("--quit-after"))
 	preferences = Preferences.new("" if scripted else Preferences.DEFAULT_PATH)
 	binds.use(preferences)
-	combat_hud.use_preferences(preferences)
 	dev_view.set_mode(preferences.read("display", "dev_view", int(dev_view.mode)))
 	if OS.is_debug_build():
 		for name: String in DevOverlays.NAMES:
@@ -367,12 +371,22 @@ func _draw_overlays() -> void:
 ## The enemy strip, what is true of us and the low health rim, from what the views already know.
 func _draw_combat(delta: float) -> void:
 	var shown := {}
+	var head := Vector2.ZERO
 	if views.has(combat_hud.target) and npcs.has(combat_hud.target):
 		var def: Dictionary = npcs[combat_hud.target]
-		var health: Vector2i = views[combat_hud.target].health()
+		var view: Node3D = views[combat_hud.target]
+		var health: Vector2i = view.health()
 		shown = {"name": def.name, "level": def.level, "current": health.x, "max": health.y,
-			"effects": views[combat_hud.target].effects_text()}
-	combat_hud.show_target(shown, delta)
+			"effects": view.effects_text()}
+		head = rig.camera.unproject_position(view.position + Vector3.UP * (view.bounds().size.y + 0.1))
+	combat_hud.show_target(shown, head, delta)
+	var fought: int = combat_hud.target if combat_hud.strip_rect().size != Vector2.ZERO else -1
+	if fought != _targeted:
+		if views.has(_targeted):
+			views[_targeted].set_targeted(false)
+		if views.has(fought):
+			views[fought].set_targeted(true)
+		_targeted = fought
 	var own: int = conn.own_id()
 	var bar: Rect2 = windows.window_rect("bar")
 	combat_hud.show_self(views[own].effects() if views.has(own) else {}, _health.x, _health.y,

@@ -40,6 +40,10 @@ static func shape(kind: String) -> PackedVector2Array:
 				out.append(Vector2.from_angle(TAU * (i + 0.5) / 8.0) * 0.52)
 	return out
 
+## Let go of the drawn textures (on the way out, so the renderer is not left holding them).
+static func release() -> void:
+	_made.clear()
+
 static func texture(kind: String) -> Texture2D:
 	if not _made.has(kind):
 		_made[kind] = _draw(kind)

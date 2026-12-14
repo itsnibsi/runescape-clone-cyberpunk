@@ -250,23 +250,24 @@ func _readouts() -> Variant:
 	add_child(hud)
 	var dog := {"name": "Feral dog", "level": 3, "current": 12, "max": 40, "effects": "Bleeding"}
 	hud.engage(7)
-	hud.show_target(dog, 0.1)
+	hud.show_target(dog, Vector2(640, 300), 0.1)
+	if hud._name.get_parent() == null or hud._name.text != "Feral dog":
+		return "the strip has no name in it"
 	if hud.target_text() != "Feral dog (level-3) 12/40 Bleeding":
 		return "the enemy strip says '%s'" % hud.target_text()
 	if hud.strip_rect().size.y > 80.0 or hud.strip_rect().size.x > 260.0:
 		return "the enemy strip is too big: %s" % hud.strip_rect().size
-	hud.move_strip(Vector2(100, 200))
-	if hud.strip_rect().position != Vector2(100, 200):
-		return "the strip did not move: %s" % hud.strip_rect().position
-	hud.set_locked(true)
-	hud.move_strip(Vector2(300, 300))
-	if hud.strip_rect().position != Vector2(100, 200):
-		return "a locked strip moved to %s" % hud.strip_rect().position
-	hud.show_target({}, 0.0)
+	if hud.strip_rect().end.y > 300.0 or absf(hud.strip_rect().get_center().x - 640.0) > 1.0:
+		return "the enemy strip is not over the target's head: %s" % hud.strip_rect()
+	var unhurt := {"name": "Feral dog", "level": 3, "current": -1, "max": -1, "effects": ""}
+	hud.show_target(unhurt, Vector2(640, 300), 0.1)
+	if hud.target_text() != "Feral dog (level-3)" or hud._fill != 1.0:
+		return "an unhurt target shows '%s' at %s" % [hud.target_text(), hud._fill]
+	hud.show_target({}, Vector2.ZERO, 0.0)
 	if hud.target_text() != "" or hud.target != -1:
 		return "the strip stayed after its target was gone"
 	hud.engage(7)
-	hud.show_target(dog, hud.QUIET_SECONDS + 0.1)
+	hud.show_target(dog, Vector2(640, 300), hud.QUIET_SECONDS + 0.1)
 	if hud.target_text() != "" or hud.target != -1:
 		return "a quiet target stayed"
 	hud.show_self({"Guarding": 4.2, "Bleeding": 1.0}, 25, 100, Vector2(600, 600), 0.1)

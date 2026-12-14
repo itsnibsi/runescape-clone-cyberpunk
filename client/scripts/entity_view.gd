@@ -67,6 +67,7 @@ var _effects := {}  # word -> seconds left
 var _effect_label: Label3D
 var _tag_height := 0.0
 var _tag: Label3D
+var _targeted := false
 
 ## `model` is an NPC's model under `client/models/`; empty for a player.
 func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
@@ -146,8 +147,15 @@ func set_health(current: int, max_health: int) -> void:
 		_show_bar(true)
 		_bar_left = BAR_SECONDS
 
+## Being the one fought: the enemy strip over the head says the name and health, so the name and bar here step aside.
+func set_targeted(on: bool) -> void:
+	_targeted = on
+	_tag.visible = not on
+	if _bar != null:
+		_bar.visible = not on and _bar_left > 0.0
+
 func _show_bar(on: bool) -> void:
-	_bar.visible = on
+	_bar.visible = on and not _targeted
 	var lift := BAR_CLEARANCE if on else 0.0
 	_tag.offset.y = lift
 	_speech.offset.y = 20.0 + lift

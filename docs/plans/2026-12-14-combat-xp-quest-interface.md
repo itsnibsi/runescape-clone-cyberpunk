@@ -9,8 +9,7 @@ state, a screenshot looked at. Everything here may be changed later (nothing is 
   upwards. Shape by kind (hit, miss, guarded, sure, over time) as well as colour. Bigger than today's numbers.
   Simultaneous hits fan out so they do not overprint. Lifetime about 1.2 s.
 - **Enemy info strip** (replaces the big target box): one row, about 200 x 34: name, level badge with attack-style icon,
-  a bar with the number inside. Effect icons in a second row only while the target has any. Draggable; its **own
-  padlock**, separate from the interface lock. **Hides at once** when the target dies or despawns, or the server ends
+  a bar with the number inside. Effect icons in a second row only while the target has any. Changed on playing: not movable, it stands over the target's head (no drag, no padlock). **Hides at once** when the target dies or despawns, or the server ends
   your combat with it (one idle beat); no lingering, no fade.
 - **Overhead bar:** bar only, no name (name and level live on the strip), so the two never overlap. Keeps its 8 s
   after a creature is hurt. The large bar variant goes.
