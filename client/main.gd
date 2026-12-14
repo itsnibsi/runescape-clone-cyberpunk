@@ -27,6 +27,10 @@ func _ready() -> void:
 	if "--quit-after-ui-smoke" in args:
 		_run_smoke("res://scripts/ui_smoke.gd", args)
 		return
+	for arg in args:
+		if arg.begins_with("--gallery-sheet="):
+			_run_smoke("res://scripts/gallery/gallery_sheet.gd", args)
+			return
 	if "--quit-after-gallery-smoke" in args:
 		_run_smoke("res://scripts/gallery/gallery_smoke.gd", args)
 		return

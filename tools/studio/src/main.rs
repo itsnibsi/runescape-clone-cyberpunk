@@ -14,7 +14,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio doctor [--strict] [--json]           installed tool versions against the pins in .github/workflows/ci.yml
   studio play [--godot <exe>] [game args]     build, then start the game as F5 does
   studio edit [--godot <exe>]                 open the Godot editor on the client project
-  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|smoke|ui|login|gallery|world|shot (shot <abs .png> [game args])";
+  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|smoke|ui|login|gallery|world|shot (shot <abs .png> [game args]; gallery --sheet <abs .png> draws the contact sheet)";
 
 fn main() -> ExitCode {
     let all: Vec<String> = std::env::args().skip(1).collect();

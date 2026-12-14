@@ -98,7 +98,21 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
         Mode::Smoke => headless(quit("--quit-after-smoke"), "EXT_OK", 60),
         Mode::Ui => headless(quit("--quit-after-ui-smoke"), "UI_OK", 90),
         Mode::Login => headless(quit("--quit-after-login-smoke"), "LOGIN_OK", 90),
-        Mode::Gallery => headless(quit("--quit-after-gallery-smoke"), "GALLERY_OK", 90),
+        // `--sheet <png>` draws every state to one picture, which needs a window; plain `gallery` is the headless check.
+        Mode::Gallery => match rest.iter().position(|a| a == "--sheet") {
+            None => headless(quit("--quit-after-gallery-smoke"), "GALLERY_OK", 90),
+            Some(at) => {
+                let Some(path) = rest.get(at + 1) else {
+                    return Err("--sheet needs an absolute .png path".to_string());
+                };
+                Spec {
+                    args: vec!["--".to_string(), format!("--gallery-sheet={path}")],
+                    ok_marker: Some("GALLERY_SHEET_OK"),
+                    limit_secs: 120,
+                    headed: true,
+                }
+            }
+        },
         Mode::World => {
             let mut args = quit("--quit-after-world-smoke");
             args.push(server_arg());
@@ -312,6 +326,17 @@ mod tests {
             classify("EXT_OK and _FAIL", Some("EXT_OK")),
             Some(Verdict::Bad)
         );
+    }
+
+    #[test]
+    fn gallery_sheet_is_windowed_and_needs_a_path() {
+        let plain = spec(Mode::Gallery, &[]).unwrap();
+        assert!(!plain.headed);
+        let sheet = spec(Mode::Gallery, &rest(&["--sheet", "C:/x.png"])).unwrap();
+        assert!(sheet.headed);
+        assert_eq!(sheet.ok_marker, Some("GALLERY_SHEET_OK"));
+        assert_eq!(sheet.args, strings(&["--", "--gallery-sheet=C:/x.png"]));
+        assert!(spec(Mode::Gallery, &rest(&["--sheet"])).is_err());
     }
 
     #[test]

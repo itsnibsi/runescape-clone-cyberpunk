@@ -103,7 +103,7 @@ func _on_message(command: String, data: Array) -> bool:
 		GalleryModel.CMD_REDUCED:
 			Accessibility.reduced_motion = bool(data[0])
 		GalleryModel.CMD_SHEET:
-			_export_sheet(str(data[0]))
+			_sheet_and_report(str(data[0]))
 		_:
 			return false
 	return true
@@ -130,8 +130,17 @@ func _step() -> void:
 	get_tree().paused = was
 	_stepping = false
 
-## Every state, one PNG: what the sheet shows, on a viewport as tall as it needs. Reports `[path, ok]` when done.
-func _export_sheet(path: String) -> void:
+func _sheet_and_report(path: String) -> void:
+	var ok: bool = await export_sheet(path)
+	if EngineDebugger.is_active():
+		EngineDebugger.send_message(GalleryModel.message(GalleryModel.REP_SHEET), [path, ok])
+		_report_broken(sheet_broken)
+
+## The states that did not build in the last `export_sheet`.
+var sheet_broken := PackedStringArray()
+
+## Every state, one PNG: what the sheet shows, on a viewport as tall as it needs. True if it was saved and every state built.
+func export_sheet(path: String) -> bool:
 	var port := SubViewport.new()
 	port.size = Vector2i(SCREEN.x, 64)
 	port.transparent_bg = false
@@ -149,17 +158,15 @@ func _export_sheet(path: String) -> void:
 	flow.position = Vector2(8, 8)
 	port.add_child(flow)
 	add_child(port)
-	var broken := _fill_cells(flow, null)
+	sheet_broken = _fill_cells(flow, null)
 	for i in 3:
 		await get_tree().process_frame
 	port.size = Vector2i(SCREEN.x, mini(int(flow.get_combined_minimum_size().y) + 16, 16384))
 	for i in 3:
 		await get_tree().process_frame
-	var ok := port.get_texture().get_image().save_png(path) == OK and broken.is_empty()
+	var saved := port.get_texture().get_image().save_png(path) == OK
 	port.queue_free()
-	if EngineDebugger.is_active():
-		EngineDebugger.send_message(GalleryModel.message(GalleryModel.REP_SHEET), [path, ok])
-		_report_broken(broken)
+	return saved and sheet_broken.is_empty()
 
 ## Put one state on the stage. False if it did not build.
 func show_state(index: int) -> bool:
