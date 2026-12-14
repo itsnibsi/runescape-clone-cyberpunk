@@ -214,10 +214,12 @@ dependencies = [
 name = "content-check"
 version = "0.0.1"
 dependencies = [
+ "insta",
  "serde_json",
  "server",
  "shared",
  "tempfile",
+ "toml",
 ]
 
 [[package]]

@@ -2,8 +2,10 @@
 
 mod assets;
 mod diag;
+mod index;
 mod schemas;
 mod scripts;
+mod semantic;
 
 use diag::{Category, Diagnostic, from_errors};
 use shared::content::{Content, Defs, IdLock, Kind, LOCK_FILE, load_defs};
@@ -15,6 +17,7 @@ use std::process::ExitCode;
 const USAGE: &str = "usage: content-check [--content <dir>] [--json] [--init | --write | --rename <old> <new> | --retire <key>]
   (no action)  validate the content and its ids
   --json       print one JSON document (ok, output, diagnostics with RB-CONTENT-* codes, counts) instead of text
+  --index      print the content index (every definition, its file, and what refers to it) as JSON
   --init       create ids.lock (only when there is none)
   --write      give new keys their ids and rewrite the script typings and the schemas
   --rename     move an id to a renamed key (rename it in the data first)
@@ -22,6 +25,7 @@ const USAGE: &str = "usage: content-check [--content <dir>] [--json] [--init | -
 
 enum Action {
     Check,
+    Index,
     Init,
     Write,
     Rename(String, String),
@@ -50,6 +54,7 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Options, String>
                 json = true;
                 continue;
             }
+            "--index" => Action::Index,
             "--init" => Action::Init,
             "--write" => Action::Write,
             "--rename" => Action::Rename(value()?, value()?),
@@ -155,6 +160,8 @@ fn run(
             problems.extend(schemas::problems(root));
             problems.extend(assets::problems(root));
             problems.extend(assets::missing_models(root, &content.defs));
+            problems.extend(semantic::icon_formats(root, &content.defs));
+            problems.extend(semantic::recipe_cycles(&content.defs));
             if !problems.is_empty() {
                 return Err(problems);
             }
@@ -176,6 +183,12 @@ fn run(
                 counts.join(", "),
                 map.squares
             ));
+        }
+        Action::Index => {
+            let content = Content::load(root).map_err(from_errors)?;
+            let index = index::build(root, &content)
+                .map_err(|e| vec![Diagnostic::new(Category::Syntax, e)])?;
+            out.push(index.to_string());
         }
         Action::Init | Action::Write => {
             let mut lock = if matches!(action, Action::Init) {

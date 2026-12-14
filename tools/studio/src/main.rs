@@ -7,6 +7,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio test --scenarios [--json] [--verbose] [name...]
                                               run the scenario library (each twice; timelines on failure)
   studio build                                build the server and the client extension
+  studio content-index [--json]               every definition, its file and what refers to it, as JSON (for Jig)
   studio doctor [--strict] [--json]           installed tool versions against the pins in .github/workflows/ci.yml
   studio play [--godot <exe>] [game args]     build, then start the game as F5 does
   studio edit [--godot <exe>]                 open the Godot editor on the client project
@@ -55,6 +56,13 @@ fn main() -> ExitCode {
             !status.is_ok_and(|s| s.success())
         }
         Some("build") => check::run_all(&root, &check::build_steps(), false),
+        Some("content-index") => {
+            let status = std::process::Command::new("cargo")
+                .args(["run", "-q", "-p", "content-check", "--", "--index"])
+                .current_dir(&root)
+                .status();
+            !status.is_ok_and(|s| s.success())
+        }
         Some("doctor") => doctor::run(&root, flag("--strict"), flag("--json")),
         Some("edit") => play::edit(&root, &args[1..]),
         Some("play") => play::run(&root, &args[1..]),

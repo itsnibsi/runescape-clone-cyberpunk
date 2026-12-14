@@ -477,3 +477,14 @@ fn without_a_schemas_folder_nothing_is_checked() {
     fs::remove_dir_all(dir.path().join("schemas")).unwrap();
     assert_eq!(run(dir.path(), &[]).0, 0);
 }
+
+#[test]
+fn the_index_says_where_each_definition_is() {
+    let dir = content(A);
+    run(dir.path(), &["--init"]);
+    let (code, out, err) = run(dir.path(), &["--index"]);
+    assert_eq!(code, 0, "{err}");
+    let index: serde_json::Value = serde_json::from_str(out.trim()).unwrap();
+    assert_eq!(index["version"], 1);
+    assert_eq!(index["definitions"]["item.a"]["file"], "data/a.toml");
+}

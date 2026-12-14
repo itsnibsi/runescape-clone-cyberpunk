@@ -1,0 +1,44 @@
+---
+source: tools/content-check/src/index.rs
+expression: "serde_json::to_string_pretty(&index).unwrap()"
+---
+{
+  "definitions": {
+    "item.plank": {
+      "file": "data/sub/a.toml",
+      "id": 1,
+      "kind": "item",
+      "name": "Plank"
+    },
+    "item.table": {
+      "file": "data/sub/a.toml",
+      "id": 2,
+      "kind": "item",
+      "name": "Table"
+    },
+    "object.bench": {
+      "file": "data/sub/a.toml",
+      "id": 1,
+      "kind": "object",
+      "name": "Bench"
+    },
+    "recipe.table": {
+      "file": "data/sub/a.toml",
+      "id": 1,
+      "kind": "recipe"
+    }
+  },
+  "used_by": {
+    "item.plank": [
+      "recipe.table",
+      "script:quests/q.luau"
+    ],
+    "item.table": [
+      "recipe.table"
+    ],
+    "object.bench": [
+      "recipe.table"
+    ]
+  },
+  "version": 1
+}

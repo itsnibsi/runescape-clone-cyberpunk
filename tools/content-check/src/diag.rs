@@ -18,6 +18,7 @@ pub enum Category {
     Assets,
     Models,
     Schema,
+    Cycle,
 }
 
 impl Category {
@@ -34,6 +35,7 @@ impl Category {
             Category::Assets => "RB-CONTENT-010",
             Category::Models => "RB-CONTENT-011",
             Category::Schema => "RB-CONTENT-012",
+            Category::Cycle => "RB-CONTENT-013",
         }
     }
 
@@ -50,6 +52,7 @@ impl Category {
             Category::Assets => "assets",
             Category::Models => "models",
             Category::Schema => "schema",
+            Category::Cycle => "cycle",
         }
     }
 
@@ -72,6 +75,7 @@ impl Category {
             Category::Assets => {
                 "List the file in THIRD_PARTY.md, or remove the entry (docs/design/assets.md)."
             }
+            Category::Cycle => "Break the loop: an item cannot be made, even in part, from itself.",
             Category::Models => {
                 "Add the model or icon under client/ (render the icons), or fix the path."
             }
@@ -192,6 +196,7 @@ mod tests {
             (Category::Assets, "RB-CONTENT-010"),
             (Category::Models, "RB-CONTENT-011"),
             (Category::Schema, "RB-CONTENT-012"),
+            (Category::Cycle, "RB-CONTENT-013"),
         ];
         for (category, code) in all {
             assert_eq!(category.code(), code);

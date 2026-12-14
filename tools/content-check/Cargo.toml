@@ -8,9 +8,11 @@ license.workspace = true
 [dependencies]
 shared = { workspace = true, features = ["schema"] }
 serde_json.workspace = true
+toml.workspace = true
 # For loading scripts the way the server will, and for their typings.
 server = { path = "../../server" }
 
 [dev-dependencies]
+insta.workspace = true
 tempfile.workspace = true
 serde_json.workspace = true
