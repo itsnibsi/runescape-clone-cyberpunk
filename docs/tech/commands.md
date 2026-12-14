@@ -26,3 +26,16 @@ Dev screenshots: `--screenshot=` is saved relative to the directory you launch f
 **absolute path** (a `../target/...` path silently wrote nothing). Run one screenshot at a time with a timeout, and check
 the file exists before the next. Last checked 2026-12-13: all of `--items --gear`, `--menu`, `--edit`, `--settings`,
 `--esc`, `--bank`, `--talk`, `--skills --at=41,12` work at 1600x900.
+
+Cropped, small pictures (cheaper to look at; `docs/plans/2026-12-14-dev-tools-overhaul.md`): `pwsh tools/godot.ps1 shot <abs.png>
+[flags]`. `--crop=x,y,w,h` saves that part of the screen; `--around=self|npc/<key>|ui/<window>|x,y` a box around that, grown by
+`--pad=<px>` (80) and at least `--min=<w>x<h>` (320x240); `--window=WxH` sizes the window (default 1920x1080). `--at=<place>` also
+takes a named place (`--at=arena`), `--cmd="::spawn feral_dog;::hurt 5"` sends commands after `--at=` (`;` between). The result line
+gives the size saved. (PowerShell cuts flag values at a colon and joins commas with a space; the script mends both, so write `npc/`,
+not `npc:`.)
+
+The arena: `::tele arena` (or `--at=arena`) stands you in an empty flat square at x 0..63, y 512..575 (square 0, 8), far from the
+world, made by `client/tools/make_arena.gd` into `client/areas/dev/arena.tscn`. Nothing is in it until you spawn it
+(`::spawn`, `::item`, ...). It is not yet kept out of release builds (there is no release pipeline; do it when there is one).
+Exporting the maps now also rewrites `content/maps/4_0.toml` and `7_0.toml`, dropping Foreman Odum and the cokeworks workbench,
+which were added to the files and not the scenes: do not run the exporter over them until the scenes are brought up to date.

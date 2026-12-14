@@ -16,6 +16,10 @@ const TileSpaceOf := preload("res://scripts/tile_space.gd")
 ## `--bank` (with `--at=` beside the ticket window) banks a few things and shows the bank on its equipment tab.
 ## `--skills` (with `--at=` beside a fishing spot) sets a few levels, fishes and shows the Skills window.
 ## With `--menu` or `--hover` it opens Mara's right-click menu, or hovers them, instead of clicking.
+## `--cmd="::spawn feral_dog;::hit"` sends commands like `--say=`, but after `--at=` (`;` between them).
+## Saving only part of the picture (far fewer pixels to look at): `--crop=x,y,w,h` is that rectangle of the screen;
+## `--around=self`, `--around=npc/feral_dog` (the nearest), `--around=ui/<window>` or `--around=<tileX>,<tileY>` is a box
+## around that, grown by `--pad=<px>` (default 80) and never smaller than `--min=<w>x<h>` (default 320x240).
 
 func run(args: PackedStringArray) -> void:
 	var out_path := ""
@@ -41,13 +45,28 @@ func run(args: PackedStringArray) -> void:
 			conn.say(a.substr("--say=".length()))
 			await get_tree().create_timer(0.5).timeout
 	for a in args:
-		if a.begins_with("--at="):
+		if a.begins_with("--at=") and not a.substr("--at=".length())[0].is_valid_int():
+			# A place by name (`--at=arena`): the server knows where; wait until we have moved.
+			var from_here: Vector2 = conn.entity_position(conn.own_id())
+			conn.say("::tele " + a.substr("--at=".length()))
+			var give_up := Time.get_ticks_msec() + 30000
+			while Time.get_ticks_msec() < give_up and Vector2(conn.entity_position(conn.own_id())).distance_to(from_here) < 3.0:
+				await get_tree().process_frame
+			await get_tree().create_timer(0.6).timeout
+			world.rig.snap_to(world.views[conn.own_id()].position)
+		elif a.begins_with("--at="):
 			var to := a.substr("--at=".length()).split_floats(",")
 			conn.say("::tele %d %d %d" % [int(to[0]), int(to[1]), int(to[2]) if to.size() > 2 else 0])
 			var give_up := Time.get_ticks_msec() + 30000
 			while Time.get_ticks_msec() < give_up and Vector2(conn.entity_position(conn.own_id())).floor() != Vector2(to[0], to[1]):
 				await get_tree().process_frame
 			world.rig.snap_to(world.views[conn.own_id()].position)
+	# `--cmd="::spawn feral_dog;::tele arena"` sends chat commands in order, after any `--at=` (`;` between them).
+	for a in args:
+		if a.begins_with("--cmd="):
+			for command in a.substr("--cmd=".length()).split(";"):
+				conn.say(command.strip_edges())
+				await get_tree().create_timer(0.5).timeout
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
 	peer.connect_to("127.0.0.1", conn.server_port(), "Neighbour")
@@ -310,7 +329,61 @@ func run(args: PackedStringArray) -> void:
 		await get_tree().create_timer(8.0).timeout
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
+	var part := _crop_of(args, world, conn, image.get_size())
+	print("CROP:", part)
+	if part.has_area():
+		image = image.get_region(part)
 	print("SHOT:", out_path, " ", image.save_png(out_path), " ", image.get_size())
 	peer.shutdown()
 	conn.shutdown()
 	get_tree().quit(0)
+
+## The part of the picture asked for with `--crop=` or `--around=`, or an empty rectangle for all of it.
+func _crop_of(args: PackedStringArray, world: Node3D, conn: Node, whole: Vector2i) -> Rect2i:
+	var pad := 80.0
+	var least := Vector2(320.0, 240.0)
+	var around := ""
+	for a in args:
+		if a.begins_with("--crop="):
+			var v := a.substr("--crop=".length()).split_floats(",")
+			return Rect2i(Vector2i(int(v[0]), int(v[1])), Vector2i(int(v[2]), int(v[3]))).intersection(Rect2i(Vector2i.ZERO, whole))
+		if a.begins_with("--pad="):
+			pad = float(a.substr("--pad=".length()))
+		if a.begins_with("--min="):
+			var m := a.substr("--min=".length()).split("x")
+			least = Vector2(float(m[0]), float(m[1]))
+		if a.begins_with("--around="):
+			around = a.substr("--around=".length())
+	if around.is_empty():
+		return Rect2i()
+	var box := Rect2()
+	var camera: Camera3D = world.rig.camera
+	if around.begins_with("ui/"):
+		box = world.windows.window_rect(around.trim_prefix("ui/"))
+	elif around == "self" or around.begins_with("npc/"):
+		var view: Node3D = null
+		if around == "self":
+			view = world.views[conn.own_id()]
+		else:
+			var wanted := around.trim_prefix("npc/").replace("_", " ").to_lower()
+			var from: Vector3 = world.views[conn.own_id()].position
+			for id: int in world.npcs:
+				if world.npcs[id].name.to_lower() == wanted and world.views.has(id) \
+						and (view == null or world.views[id].position.distance_to(from) < view.position.distance_to(from)):
+					view = world.views[id]
+		if view == null:
+			push_warning("--around=%s: nothing like that in view, saving the whole picture" % around)
+			return Rect2i()
+		var feet := camera.unproject_position(view.position)
+		var head := camera.unproject_position(view.position + Vector3.UP * view.bounds().size.y)
+		box = Rect2(feet, Vector2.ZERO).expand(head)
+	else:
+		var at := around.split_floats(",")
+		if at.size() >= 2:
+			box = Rect2(camera.unproject_position(TileSpaceOf.to_world(Vector2(at[0] + 0.5, at[1] + 0.5), 0.0)), Vector2.ZERO)
+	if box.size == Vector2.ZERO and box.position == Vector2.ZERO:
+		return Rect2i()
+	box = box.grow(pad)
+	var grow := (least - box.size).max(Vector2.ZERO)
+	box = box.grow_individual(grow.x / 2.0, grow.y / 2.0, grow.x / 2.0, grow.y / 2.0)
+	return Rect2i(box).intersection(Rect2i(Vector2i.ZERO, whole))
