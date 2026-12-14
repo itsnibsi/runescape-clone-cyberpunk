@@ -444,6 +444,19 @@ pub struct QuestDef {
     pub log: Vec<QuestLogDef>,
     /// The first step that fits is the one shown.
     pub steps: Vec<QuestStepDef>,
+    /// How it can end, for the quest-complete card: what is listed as the reward at each ending.
+    #[serde(default)]
+    pub done: Vec<QuestDoneDef>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct QuestDoneDef {
+    /// The var's values that are this ending: values with no step.
+    pub at: Vec<i32>,
+    /// The rewards shown, as text. The scripts grant the real things.
+    #[serde(default)]
+    pub rewards: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]

@@ -143,6 +143,31 @@ fn a_dev_server_sets_levels() {
 }
 
 #[test]
+fn a_dev_server_grants_xp_the_real_way() {
+    let mut w = world(true);
+    let (c, id) = joined(&mut w);
+    // Level-ups are announced as in play.
+    assert_eq!(
+        command(&mut w, c, "::xp fishing 83"),
+        ["Your Fishing level is now 2."]
+    );
+    assert_eq!(w.world.level(id, Skill::Fishing), 2);
+    for bad in ["::xp", "::xp fishing", "::xp fishing x"] {
+        assert_eq!(command(&mut w, c, bad), ["Usage: ::xp <skill> <amount>"]);
+    }
+    assert_eq!(
+        command(&mut w, c, "::xp sailing 3"),
+        ["No such skill: sailing"]
+    );
+    let mut w = world(false);
+    let (c, _) = joined(&mut w);
+    assert!(
+        !command(&mut w, c, "::xp fishing 83")
+            .contains(&"Your Fishing level is now 2.".to_string())
+    );
+}
+
+#[test]
 fn the_level_command_refuses_nonsense_and_ordinary_servers() {
     let mut w = world(true);
     let (c, _) = joined(&mut w);

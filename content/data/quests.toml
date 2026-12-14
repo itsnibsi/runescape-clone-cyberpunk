@@ -1,5 +1,6 @@
 # Where each quest wants you next (the story itself is in the scripts). Working text.
 # `places` are [x, y, level]; list a way there from other levels after the goal.
+# `done` lists, per ending (var values with no step), the rewards the quest-complete card shows; the scripts grant them.
 
 [quest.crossing]
 name = "The level crossing"
@@ -128,3 +129,11 @@ at = [3]
 having = "item.service_tag"
 text = "Take the tag to Gus"
 places = [[477, 29, 0]]
+
+[[quest.crossing.done]]
+at = [4]
+rewards = ["120 Scrip"]
+
+[[quest.model_home.done]]
+at = [4]
+rewards = ["50 Scrip"]

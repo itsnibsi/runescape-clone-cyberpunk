@@ -414,6 +414,14 @@ impl Loader {
                     problems.push((key.clone(), format!("no such item {item:?}")));
                 }
             }
+            // An ending is a state after the last step: positive, and with no step of its own.
+            for value in quest.done.iter().flat_map(|d| &d.at) {
+                if *value < 1 {
+                    problems.push((key.clone(), format!("an ending at {value} must be 1 or more")));
+                } else if quest.steps.iter().any(|s| s.at.contains(value)) {
+                    problems.push((key.clone(), format!("an ending at {value} still has a step")));
+                }
+            }
         }
         for (key, message) in problems {
             let file = self.seen[&key].clone();
