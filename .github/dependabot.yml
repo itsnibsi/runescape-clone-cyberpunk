@@ -1,0 +1,19 @@
+# Monthly, grouped update proposals. A merge still follows CLAUDE.md: verify the version, record it in
+# docs/tech/versions.md, and (for CI tools) update the checksum and the studio doctor pin.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      cargo-minor:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

@@ -4,6 +4,15 @@ on:
     branches: [main]
   pull_request:
 
+# A newer push to the same branch or PR cancels the run it replaces.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# The workflow only reads the repository.
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
   RUST_VERSION: "1.100.1"
@@ -12,6 +21,7 @@ env:
   LUAU_LSP_VERSION: "1.71.0"
   STYLUA_VERSION: "v2.7.0"
   TAPLO_VERSION: "0.10.0"
+  DENY_VERSION: "0.22.3"
 
 jobs:
   rust:
@@ -20,6 +30,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@v1
@@ -49,6 +60,24 @@ jobs:
       - run: cargo nextest run --workspace
       - run: cargo test --doc --workspace
       - run: cargo run -p content-check
+
+  # Dependencies: RustSec advisories, licences (permissive only), bans and sources (deny.toml).
+  deny:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - name: Download cargo-deny (checksum pinned)
+        run: |
+          asset="cargo-deny-${DENY_VERSION}-x86_64-unknown-linux-musl"
+          curl -fsSL -o deny.tar.gz "https://github.com/EmbarkStudios/cargo-deny/releases/download/${DENY_VERSION}/${asset}.tar.gz"
+          echo "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  deny.tar.gz" | sha256sum -c -
+          tar -xzf deny.tar.gz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/${asset}" >> "$GITHUB_PATH"
+      - run: cargo-deny check
 
   # Type errors and formatting across Luau scripts and TOML files.
   luau-types:
