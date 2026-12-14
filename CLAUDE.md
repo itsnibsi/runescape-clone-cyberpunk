@@ -79,6 +79,7 @@ The Exchange, multiplayer, crews, Construction, Netrunning and other regions com
 
 ## Commands
 - All checks (fmt, clippy, tests, content): `pwsh tools/check.ps1`
+- Godot checks, failing fast on the first script error: `pwsh tools/godot.ps1 scripts|ui|world|shot` (`docs/tech/commands.md`)
 - Build to play: `cargo build -p server -p client-ext`, then F5 in Godot on `client/`
 - One crate's tests: `cargo test -p <crate>`
 - After adding content: `cargo run -p content-check -- --write`
