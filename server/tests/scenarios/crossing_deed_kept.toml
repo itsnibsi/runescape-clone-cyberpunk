@@ -1,0 +1,25 @@
+name = "crossing_deed_kept"
+description = "Keeping the deed instead of handing it over ends the quest differently and pays nothing."
+seed = 1
+
+[start]
+at = [476, 17, 0]
+items = { "item.crossing_deed" = 1 }
+vars = { "var.crossing" = 3 }
+
+[[step]]
+do = "talk"
+npc = "Marjorie"
+picks = [1]
+
+[[expect]]
+var = "var.crossing"
+eq = 5
+
+[[expect]]
+item = "item.crossing_deed"
+count = 1
+
+[[expect]]
+item = "item.scrip"
+count = 0

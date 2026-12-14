@@ -1,0 +1,19 @@
+name = "crossing_appeal"
+description = "Appealing Marjorie's notice opens the crossing quest."
+seed = 1
+
+[start]
+at = [476, 17, 0]
+
+[[step]]
+do = "talk"
+npc = "Marjorie"
+picks = [1]
+
+[[expect]]
+var = "var.crossing"
+eq = 2
+
+[[expect]]
+item = "item.violation_notice"
+count = 1

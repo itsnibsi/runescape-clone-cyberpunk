@@ -1,0 +1,16 @@
+name = "crossing_drawer_needs_salvaging"
+description = "Negative path: without Salvaging the archive drawer does not advance the quest."
+seed = 1
+
+[start]
+at = [478, 10, 1]
+vars = { "var.crossing" = 2 }
+
+[[step]]
+do = "interact"
+object = "object.filing_cabinet"
+at = [478, 11]
+
+[[expect]]
+var = "var.crossing"
+eq = 2

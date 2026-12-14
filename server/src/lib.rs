@@ -4,6 +4,7 @@ pub mod harness;
 pub mod net;
 pub mod online;
 pub mod persist;
+pub mod scenario;
 pub mod script;
 pub mod tick;
 pub mod world;

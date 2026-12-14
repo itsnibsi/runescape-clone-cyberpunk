@@ -216,6 +216,11 @@ impl TestWorld {
         conn
     }
 
+    /// The most recently queued input, for adjusting a join before it runs.
+    pub fn queued_last_mut(&mut self) -> Option<&mut WorldInput> {
+        self.queued.last_mut()
+    }
+
     /// Queue a second join for an existing connection (the world must ignore it).
     pub fn queued_join_again(&mut self, conn: ConnId) {
         let profile = PlayerProfile::guest(conn, self.spawn);

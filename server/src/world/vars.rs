@@ -21,7 +21,7 @@ impl World {
     }
 
     /// Set a variable and save at once: it records what an exchange has already paid for.
-    pub(super) fn set_var(&mut self, id: PlayerId, var: u32, value: i32, default: i32) {
+    pub fn set_var(&mut self, id: PlayerId, var: u32, value: i32, default: i32) {
         let Some(player) = self.players.get_mut(&id) else {
             return;
         };
