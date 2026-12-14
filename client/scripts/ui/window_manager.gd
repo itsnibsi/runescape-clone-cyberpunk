@@ -181,6 +181,17 @@ func top_at(point: Vector2) -> String:
 			return window.active
 	return ""
 
+## What a click at a screen point would do, for the tip beside the pointer: `[text, colour]` parts, or none. Covers the
+## ribbon's buttons and the cross on a title bar.
+func tip_at(point: Vector2) -> Array:
+	var tip := ribbon.tip_at(point)
+	if not tip.is_empty():
+		return tip
+	for window: Control in _frames.get_children():
+		if window.visible and window.close_rect().has_point(point):
+			return [["Close ", UiTheme.TEXT], [str(_specs[window.active].title).to_lower(), UiTheme.LABEL]]
+	return []
+
 ## The ribbon's button for a window (`Ribbon.MENU` for the game menu), on screen.
 func ribbon_rect(id: String) -> Rect2:
 	return ribbon.button_rect(id)

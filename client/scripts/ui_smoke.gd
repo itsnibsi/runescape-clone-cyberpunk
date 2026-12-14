@@ -1280,7 +1280,7 @@ func _ribbon(manager: Control, sent: Array[String]) -> Variant:
 	var at := func(id: String) -> Rect2: return manager.window_rect(id)
 	var home: Rect2 = at.call("messages")
 
-	if manager.ribbon.ids() != ["messages", "inventory", "skills", "lock", "options"]:
+	if manager.ribbon.ids() != ["messages", "inventory", "skills", "options", "lock"]:
 		return "the ribbon has %s" % [manager.ribbon.ids()]
 	var ribbon_rect: Rect2 = Rect2(manager.ribbon.position, manager.ribbon.size)
 	if not Rect2(Vector2.ZERO, SCREEN).encloses(ribbon_rect):
@@ -1328,6 +1328,11 @@ func _ribbon(manager: Control, sent: Array[String]) -> Variant:
 	click.call(manager.ribbon_rect("messages").get_center())
 	if at.call("messages") != home:
 		return "messages came back at %s, not %s" % [at.call("messages"), home]
+
+	# The cross says what it does, beside the pointer.
+	var cross_tip: Array = manager.tip_at(manager.close_rect("skills").get_center()).map(func(part: Array) -> String: return part[0])
+	if cross_tip != ["Close ", "skills"]:
+		return "the cross says %s" % [cross_tip]
 
 	# The fixed pieces stay, with no cross.
 	manager.close_window("minimap")

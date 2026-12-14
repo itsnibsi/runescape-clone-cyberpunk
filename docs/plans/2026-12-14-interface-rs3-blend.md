@@ -11,6 +11,7 @@ Layout conventions are genre standard: we take them and none of the art, icons, 
   hidden flag is saved in the layout (opaque text, ADR 0011, no server change). Replaces the Esc-screen window list.
 - **Vitals as bars on the ability bar:** health, adrenaline and implant charge. The orbs for those three go. **Run energy
   stays an orb on the minimap**, with the compass, the world map button and a clock.
+- **Padlock** at the ribbon's right-hand edge, a narrower button set off by a thin line (built).
 - **Slim headers**, hidden while the layout is locked (the window's name then shows only on hover). Lock is a padlock on
   the ribbon, also `Ctrl+L`.
 - **Window opacity** slider and **click-through chat** (clicks pass through the Messages window to the world) in

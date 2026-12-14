@@ -24,6 +24,8 @@ overlays (`dev_overlays.gd`: grid, collision, path to the pointer, entity ids, i
   message).
 - Not yet: hits shown by kind, and dialogue options shown greyed when locked (both need the server to say more).
 
+What each kind of panel is made of (states, menus, banks, maps, settings and so on) is catalogued in `ui-elements.md`.
+
 ## Look
 Quiet, worn steel, after the plain panels of RuneScape 3 with our own art: a thin rounded frame (a 3 px steel border, `BEZEL`) with a
 few nicks and tiny corner screws, a soft drop shadow, a warm brown-grey face that darkens from top (#2e2a25) to bottom
@@ -53,9 +55,9 @@ tooltip.
 - **Ribbon** (`ui/ribbon.gd`, owned by the window manager): a slim framed row of buttons by the bottom right corner,
   below the side group: Messages, Inventory, Equipment, Skills, Character, Abilities, Journal, then the game menu (the
   `Esc` screen), which is always there. A button opens its window, brings it forward if it is a tab behind, or puts it
-  away if it is in front (lit with an amber line when in front, dim when put away). Hovering shows what a click does
-  ("Close inventory") at the pointer, at once. The minimap and ability bar are fixed and have no button or cross.
-- **Lock:** the padlock on the ribbon (lit when locked) or `Ctrl+L`. Locked, a window alone in its frame loses its
+  away if it is in front (lit with an amber line when in front, dim when put away). Hovering a ribbon button or a
+  title bar's cross shows what a click does ("Close inventory") at the pointer, at once. The minimap and ability bar are fixed and have no button or cross.
+- **Lock:** the padlock at the right-hand edge of the ribbon (lit when locked) or `Ctrl+L`. Locked, a window alone in its frame loses its
   title bar and every cross goes; tabbed frames keep their tab row. Nothing can be dragged, and the ribbon only opens
   windows and brings tabs forward (it will not put one away). Editing the interface unlocks. Saved in the layout
   (`locked`); Reset layout keeps it.

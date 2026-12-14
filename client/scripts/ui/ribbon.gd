@@ -14,11 +14,13 @@ const WindowIcons := preload("res://scripts/ui/window_icons.gd")
 
 ## Left to right. The windows of the side group follow the messages, as they sit on the screen.
 const ORDER := ["messages", "inventory", "equipment", "skills", "character", "abilities", "journal"]
-## The padlock, between the windows and the menu: its picture is `lock` or `unlock`.
+## The padlock, at the right-hand edge after the menu: its picture is `lock` or `unlock`.
 const LOCK := "lock"
-## The button that opens the game menu (`Esc`), always last and always there.
+## The button that opens the game menu (`Esc`), always there, after the windows.
 const MENU := "options"
 const CELL := Vector2(26.0, 26.0)
+## The padlock is a narrower button at the right-hand edge, set off from the rest by a thin line.
+const LOCK_WIDTH := 22.0
 const ICON := 16.0
 ## From the screen's right and bottom edges, as the other windows are by default.
 const MARGIN := 8.0
@@ -38,17 +40,17 @@ func _init() -> void:
 		_hot = -1
 		queue_redraw())
 
-## `windows` is `[{id, title, standing}]` in the order to show; the padlock (lit when `locked`) and the menu button are
-## added after them, so a screen with nothing to open still has its menu.
+## `windows` is `[{id, title, standing}]` in the order to show; the menu button and then the padlock (lit when `locked`)
+## are added after them, so a screen with nothing to open still has its menu.
 func show_windows(windows: Array, locked := false) -> void:
 	var made := windows.duplicate(true)
+	made.append({"id": MENU, "title": "Game menu", "standing": Standing.BEHIND})
 	made.append({"id": LOCK, "title": "Interface", "standing": Standing.FRONT if locked else Standing.BEHIND,
 		"icon": "lock" if locked else "unlock"})
-	made.append({"id": MENU, "title": "Game menu", "standing": Standing.BEHIND})
 	if made == _entries:
 		return
 	_entries = made
-	size = Vector2(_entries.size() * CELL.x + PADDING * 2.0, CELL.y + PADDING * 2.0)
+	size = Vector2(_cell(_entries.size()).x + PADDING, CELL.y + PADDING * 2.0)
 	queue_redraw()
 
 ## Put the ribbon by the bottom right corner of a screen this size.
@@ -59,7 +61,7 @@ func place(screen: Vector2) -> void:
 func button_rect(id: String) -> Rect2:
 	for i in _entries.size():
 		if _entries[i].id == id:
-			return Rect2(position + _cell(i), CELL)
+			return Rect2(position + _cell(i), _cell_size(i))
 	return Rect2()
 
 ## The ids with a button, left to right.
@@ -88,12 +90,19 @@ func tip_at(point: Vector2) -> Array:
 	var verb := "Close " if entry.standing == Standing.FRONT else ("Show " if entry.standing == Standing.BEHIND else "Open ")
 	return [[verb, UiTheme.TEXT], [str(entry.title).to_lower(), UiTheme.LABEL]]
 
+func _cell_size(i: int) -> Vector2:
+	return Vector2(LOCK_WIDTH if i < _entries.size() and _entries[i].id == LOCK else CELL.x, CELL.y)
+
+## Where button `i` starts, inside the ribbon; `_entries.size()` gives where the last one ends.
 func _cell(i: int) -> Vector2:
-	return Vector2(PADDING + i * CELL.x, PADDING)
+	var x := PADDING
+	for before in i:
+		x += _cell_size(before).x
+	return Vector2(x, PADDING)
 
 func _index_at(local: Vector2) -> int:
 	for i in _entries.size():
-		if Rect2(_cell(i), CELL).has_point(local):
+		if Rect2(_cell(i), _cell_size(i)).has_point(local):
 			return i
 	return -1
 
@@ -122,7 +131,9 @@ func _draw() -> void:
 	draw_style_box(UiTheme.window_frame(), whole)
 	for i in _entries.size():
 		var entry: Dictionary = _entries[i]
-		var cell := Rect2(_cell(i), CELL)
+		var cell := Rect2(_cell(i), _cell_size(i))
+		if entry.id == LOCK:
+			draw_rect(Rect2(cell.position.x - 1.0, cell.position.y + 4.0, 1.0, cell.size.y - 8.0), Color(UiTheme.OUTLINE, 0.9))
 		var front: bool = entry.standing == Standing.FRONT
 		var hot := i == _hot
 		if front or hot:
@@ -130,4 +141,4 @@ func _draw() -> void:
 		if front:
 			draw_rect(Rect2(cell.position.x + 3.0, cell.end.y - 3.0, cell.size.x - 6.0, 2.0), UiTheme.AMBER)
 		var color := UiTheme.TEXT if entry.standing != Standing.CLOSED or hot else Color(UiTheme.DIM, 0.55)
-		WindowIcons.draw(self, entry.get("icon", entry.id), cell.position + (CELL - Vector2(ICON, ICON)) / 2.0 - Vector2(0.0, 1.0), ICON, color)
+		WindowIcons.draw(self, entry.get("icon", entry.id), cell.position + (cell.size - Vector2(ICON, ICON)) / 2.0 - Vector2(0.0, 1.0), ICON, color)

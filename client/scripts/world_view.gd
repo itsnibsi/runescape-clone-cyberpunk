@@ -1037,8 +1037,9 @@ func hover_at(pos: Variant) -> void:
 	elif in_world and not using.is_empty():
 		words = Interaction.using_parts(using.name)
 	elif pos != null and not in_world:
-		if windows.ribbon.covers(pos):
-			words = [] if menu.visible else windows.ribbon.tip_at(pos)
+		var window_tip: Array = [] if menu.visible else windows.tip_at(pos)
+		if not window_tip.is_empty():
+			words = window_tip
 		elif _over_panel(pos):
 			if _panel() == shop:
 				var tip: Dictionary = {} if menu.visible else shop.tip_at(pos)
