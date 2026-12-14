@@ -129,3 +129,6 @@ nails, creatures that shoot.
 - Passing trams run along the row y 45 by a constant in `tram_fleet.gd`; read the rails from the map when a second line exists.
 - Localization, done thoroughly: every player-facing string (content TOML, Luau scripts, the client's GDScript and the
   server's messages) needs a key and a table before a second language. Decide the scheme before the next big text pass.
+- Staged new-player interface: a new character starts with only the minimap, chat, ability bar and a ribbon holding
+  Inventory and Options; story beats or first use add the rest. Needs a saved "unlocked windows" var (diff review). See
+  `docs/plans/2026-12-14-interface-rs3-blend.md`.

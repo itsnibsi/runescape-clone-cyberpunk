@@ -1,0 +1,55 @@
+# Interface: blending the concept book with the RS3 layout conventions
+
+Status: **decisions made 2026-12-14; approved to build.** Adds to `2026-12-13-interface-restyle-and-windows.md`
+(still the plan for the restyle, window system and settings). Sources: `docs/design/interface.md`, the concept book, and
+the RS3 interface page (https://runescape.wiki/w/Interface; read second-hand in part, so check details when building).
+Layout conventions are genre standard: we take them and none of the art, icons, wording or exact proportions.
+
+## Decided
+- **Ribbon:** a slim row of window icons at the bottom right edge, by the side group (inventory, skills and so on). Click
+  an icon to open, bring forward or close that window; hover gives its name. Open windows show lit, hidden ones dim. The
+  hidden flag is saved in the layout (opaque text, ADR 0011, no server change). Replaces the Esc-screen window list.
+- **Vitals as bars on the ability bar:** health, adrenaline and implant charge. The orbs for those three go. **Run energy
+  stays an orb on the minimap**, with the compass, the world map button and a clock.
+- **Slim headers**, hidden while the layout is locked (the window's name then shows only on hover). Lock is a padlock on
+  the ribbon, also `Ctrl+L`.
+- **Window opacity** slider and **click-through chat** (clicks pass through the Messages window to the world) in
+  Settings > Display.
+- **Tooltips:** "+ N more options" hint on items and things with several right-click options, plus the teal "Use X -> Y".
+- **Context menu:** names coloured by kind (NPC yellow, object teal, item orange); unusable options grey with the reason.
+- **Minimap is square** (decided). **Clock** shows the real time. The ribbon always has an Options icon.
+- **Not now:** the staged new-player UI (to `docs/backlog.md`; it needs a saved "unlocked windows" var and a diff review).
+
+## Changes to the existing design
+- "Windows cannot be hidden" in `interface.md` is replaced by the ribbon. Plan 12-13 had a title-bar close button plus an
+  Esc list; the close button stays (hidden when locked), the list goes.
+- Orbs section of `interface.md` and the orb rings built on 12-12/13 are replaced, except run.
+- The bar's own window grows: vitals strip above the slots (health and charge left, adrenaline across the 50% mark).
+
+## Checked against RS3: also worth having
+| RS3 has | Verdict |
+|---|---|
+| Logout / Options reachable at once | Ribbon's Options icon opens the Esc screen; Log out stays inside it. |
+| Buff and debuff bar with hover text | Effects row becomes icons with timers and descriptions (step 3). |
+| Clock on the minimap | Yes: real time (decided). |
+| World map button | Button reserved now, greyed until the map exists (backlog). |
+| Home teleport button | Not needed: no home teleport in our design. |
+| Several action bars, bar switching keys | Backlog until we have more than 12 abilities. |
+| Keybinds rebindable | Already in plan 12-13 step 4. |
+| Help buttons on windows | Backlog (fits the staged UI later). |
+| Layout sharing by username, 4 presets | Presets planned; sharing backlog. |
+| Square or round minimap | Square (decided); no setting. |
+| Prayer / summoning bars | Not ours; implant charge takes the slot. |
+
+## Steps (each: UI smoke test, gallery state, a screenshot)
+1. Ribbon, hide and restore, saved hidden flag.
+2. Padlock, lock behaviour, slim headers hidden when locked.
+3. Vitals bars on the ability bar, orbs removed (run stays), effect icons with timers.
+4. Minimap: compass, world map button (greyed), clock.
+5. Opacity slider, click-through chat.
+6. Context-menu name colours, "+ N more options" tooltips.
+7. Resume plan 12-13: ability bar slot size, hover brackets, window system, settings.
+
+## Risks
+The ribbon and bars take room at 1024 x 640 (wrap or scroll; check in the gallery). Opacity touches every panel face.
+Click-through chat must still allow scrolling and selecting when chat is active.
