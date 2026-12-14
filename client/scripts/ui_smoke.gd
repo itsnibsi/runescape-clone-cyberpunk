@@ -144,6 +144,15 @@ func _settings() -> Variant:
 	mark.queue_free()
 	if closed != 0.0 or open <= 0.0:
 		return "reduced motion: marks start %s wide, or %s" % [closed, open]
+	# The window keeps its size whichever page shows, and fits a 1024 x 640 screen.
+	controls.open()
+	var sizes := []
+	for page: String in controls.pages():
+		controls.show_page(page)
+		await get_tree().process_frame
+		sizes.append(controls._panel.size)
+	if sizes.any(func(one: Vector2) -> bool: return one != sizes[0]) or sizes[0].x > 1024.0 or sizes[0].y > 640.0:
+		return "the Settings window changes with the page or is too big: %s" % [sizes]
 	binds.reset()
 	controls.queue_free()
 	var panel: Control = load("res://scripts/ui/options_panel.gd").new({"grid": "Tile grid"}, true)

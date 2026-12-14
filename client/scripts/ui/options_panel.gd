@@ -13,7 +13,8 @@ signal overlay_toggled(name: String, on: bool)
 ## A developer command to send, such as `::tick pause`.
 signal command_pressed(text: String)
 
-const SIZE := Vector2(620, 400)
+## Fixed whatever the page: sized for a 1080p screen, and still inside 1024 x 640.
+const SIZE := Vector2(900, 600)
 const PAGES_WIDTH := 150.0
 const DEV_VIEW := ["Off", "Short", "Full"]
 const TICKS := [
@@ -164,9 +165,17 @@ func show_controls(binds: Variant) -> void:
 	_binds = binds
 	var page := _page("Controls")
 	page.add_child(_heading("Keys"))
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_notice.add_theme_color_override(&"font_color", UiTheme.DIM)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", UiTheme.GAP)
+	var reset := _button("Reset keys", func() -> void:
+		_waiting = ""
+		_binds.reset()
+		_notice.text = "Keys are back to their defaults.")
+	reset.tooltip_text = "Every key on this page back to how it started."
+	row.add_child(reset)
+	row.add_child(_notice)
+	page.add_child(row)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override(&"h_separation", UiTheme.GAP)
@@ -174,26 +183,15 @@ func show_controls(binds: Variant) -> void:
 	for action: Dictionary in _binds.ACTIONS:
 		var title := Label.new()
 		title.text = action.title
-		title.custom_minimum_size.x = 240.0
+		title.custom_minimum_size.x = 320.0
 		grid.add_child(title)
 		for index in _binds.PER_ACTION:
 			var tag := "%s:%d" % [action.id, index]
 			var button := _button("", func() -> void: _wait_for_key(tag))
-			button.custom_minimum_size.x = 84.0
+			button.custom_minimum_size.x = 96.0
 			grid.add_child(button)
 			_key_buttons[tag] = button
-	scroll.add_child(grid)
-	page.add_child(scroll)
-	_notice.add_theme_color_override(&"font_color", UiTheme.DIM)
-	page.add_child(_notice)
-	var row := HBoxContainer.new()
-	var reset := _button("Reset keys", func() -> void:
-		_waiting = ""
-		_binds.reset()
-		_notice.text = "Keys are back to their defaults.")
-	reset.tooltip_text = "Every key on this page back to how it started."
-	row.add_child(reset)
-	page.add_child(row)
+	page.add_child(grid)
 	_binds.changed.connect(_show_keys)
 	_show_keys()
 
@@ -277,8 +275,13 @@ func _page(name: String) -> VBoxContainer:
 	_tabs[name] = tab
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override(&"separation", UiTheme.GAP)
-	_holder.add_child(page)
-	_pages[name] = page
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# A page that is longer than the window scrolls; it never makes the window grow.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(page)
+	_holder.add_child(scroll)
+	_pages[name] = scroll
 	return page
 
 func _heading(text: String) -> Label:
