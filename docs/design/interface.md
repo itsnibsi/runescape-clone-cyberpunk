@@ -40,7 +40,8 @@ for panel titles, IBM Plex Mono for chat and messages (`client/assets/third_part
 - Colours and the theme: `ui/ui_theme.gd`. Top-level controls set `theme = UiTheme.theme()`; panels pick a variation
   (`MenuPanel`, `ScreenPanel`, or the plain `PanelContainer`).
 - Textures: 9-slice PNGs in `client/ui/`, painted by `client/tools/make_ui_textures.gd`
-  (`godot --headless --path client -s res://tools/make_ui_textures.gd`, then commit them).
+  (`godot --headless --path client -s res://tools/make_ui_textures.gd`, then `godot --headless --import --path client`, then
+  commit the PNGs). Without the import a new texture loads as nothing ("No loader found") and its frame is simply not drawn.
 
 ## Playing and editing
 - Windows have title bars and, while playing, no controls (yet). Tabs show whenever windows share a frame: an icon and the
