@@ -1502,9 +1502,9 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows.menu_requested.connect(func() -> void:
 		menu.close()
 		settings.close() if settings.visible else settings.open())
-	var side := Rect2(1060, 344, 212, 328)  # ends above the ribbon
-	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1060, 8, 212, 212), Vector2(480, 480))
-	windows.add_window("messages", "Messages", chat, MESSAGES_SMALLEST, Rect2(8, 522, 460, 190))
+	var side := Rect2(1700, 624, 212, 328)  # the bag and its tabs, bottom right, ending above the ribbon
+	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1652, 8, 260, 260), Vector2(480, 480))
+	windows.add_window("messages", "Messages", chat, MESSAGES_SMALLEST, Rect2(8, 740, 620, 252))
 	windows.set_through_part("messages", chat.well)  # click-through frees the lines only, not the title bar or the box to type in
 	var bag := InventoryPanel.new()
 	bag.library = _library
@@ -1539,7 +1539,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 func _build_abilities(side: Rect2) -> void:
 	ability_bar = AbilityBar.new(abilities)
 	ability_book = AbilityBook.new(abilities)
-	windows.add_window("bar", "Ability bar", ability_bar, Vector2(220, 76), Rect2(470, 630, 588, 82))
+	windows.add_window("bar", "Ability bar", ability_bar, Vector2(220, 76), Rect2(666, 910, 588, 82))
 	windows.add_window("abilities", "Abilities", ability_book, Vector2(160, 100), side)
 	abilities.load_from(_library)
 	ability_bar.set_slots([])

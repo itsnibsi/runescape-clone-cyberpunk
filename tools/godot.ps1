@@ -19,7 +19,7 @@ $spec = switch ($Mode) {
     'login'   { @{ args = @('--', '--quit-after-login-smoke'); ok = 'LOGIN_OK'; limit = 90 } }
     'gallery' { @{ args = @('--', '--quit-after-gallery-smoke'); ok = 'GALLERY_OK'; limit = 90 } }
     'world'   { @{ args = @('--', '--quit-after-world-smoke', $server); ok = 'WORLD_OK'; limit = 260 } }
-    'shot'    { @{ args = @('--resolution', '1280x720', '--', "--screenshot=$($Rest[0])", $server) + $Rest[1..99]; ok = $null; limit = 90; headed = $true } }
+    'shot'    { @{ args = @('--resolution', '1920x1000', '--', "--screenshot=$($Rest[0])", $server) + $Rest[1..99]; ok = $null; limit = 90; headed = $true } }
 }
 if ($TimeoutSeconds -gt 0) { $spec.limit = $TimeoutSeconds }
 $arguments = @('--path', (Join-Path $root 'client'))

@@ -1178,6 +1178,7 @@ const MINIMUM := Vector2(120, 80)
 ## The window manager, driven by real mouse events.
 func _manager() -> Variant:
 	var manager: Control = load("res://scripts/ui/window_manager.gd").new()
+	manager.reference = SCREEN
 	add_child(manager)
 	var side := Rect2(1068, 396, 200, 312)
 	for window: Array in [

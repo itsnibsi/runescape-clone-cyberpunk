@@ -116,7 +116,7 @@ text. Their close button is `ui/close_button.gd`. Words over the world (`overhea
 window height.
 
 ## Gallery
-`client/gallery.tscn` (F6) shows the real panels in awkward states with no server: one at a time on a 1280 x 720 or
+`client/gallery.tscn` (F6) shows the real panels in awkward states with no server: one at a time on a 1920 x 1000, 1280 x 720 or
 1024 x 640 screen, or all at once. Code: `client/scripts/gallery/`; add a state in `states.gd`. Clicks only write what
 they would send to Output. The inventory and equipment windows have no right-click menu there, as the world view builds
 those. Not in it: minimap, login, `Esc` screen, hover tooltip, XP drops. A panel that gains a request to the server
@@ -139,6 +139,10 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 - Names: players pale blue, NPCs amber; game messages grey-green. Text is 13 px and never read as markup.
 
 ## Windows
+Default places are drawn for a 1080p screen with the game window maximized: 1920 x 1000 (`WindowManager.REFERENCE`, the screen less
+about 80 px for the task bar and title bar), each kept to its corner on other sizes: minimap 260 x 260 top right, messages
+620 x 252 bottom left, the ability bar 588 x 82 bottom centre, the bag and its tabs 212 x 328 bottom right above the ribbon.
+
 | id | default | smallest | notes |
 |---|---|---|---|
 | `minimap` | top right | 160 x 160 | up to 480 x 480; never tabbed |

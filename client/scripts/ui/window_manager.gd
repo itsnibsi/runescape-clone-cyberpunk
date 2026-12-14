@@ -9,8 +9,9 @@ const UiWindow := preload("res://scripts/ui/ui_window.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Ribbon := preload("res://scripts/ui/ribbon.gd")
 
-## Default rects are given for this screen and keep their corner on any other.
-const REFERENCE := Vector2(1280, 720)
+## Default rects are given for this screen and keep their corner on any other: a 1080p screen with the window maximized,
+## less about 80 px for the task bar and the title bar.
+const REFERENCE := Vector2(1920, 1000)
 
 ## The player changed the layout: after a drag is let go, and on tab changes and reset.
 signal changed(text: String)
@@ -19,6 +20,8 @@ signal menu_requested
 ## The player locked or unlocked the interface.
 signal locked_changed(on: bool)
 
+## What the default rects were drawn for; a test of a smaller screen changes it.
+var reference := REFERENCE
 var _specs := {}  # id -> {title, content, min, max, home}
 var _layout := {"v": Layout.VERSION, "frames": []}
 var _frames := Control.new()  # one `UiWindow` per layout frame, in the same order
@@ -529,7 +532,7 @@ func _defaults() -> Dictionary:
 		if homes.has(home) and not Layout.SOLO.has(id):
 			homes[home].tabs.append(id)
 			continue
-		var frame := Layout.anchor(home, REFERENCE)
+		var frame := Layout.anchor(home, reference)
 		frame.tabs = [id]
 		frame.active = id
 		frames.append(frame)

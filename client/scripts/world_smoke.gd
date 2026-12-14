@@ -9,7 +9,7 @@ const GroundItemsOf := preload("res://scripts/ground_items.gd")
 const TileSpaceOf := preload("res://scripts/tile_space.gd")
 
 func run(_args: PackedStringArray) -> void:
-	get_tree().root.size = Vector2i(1280, 720)  # headless starts at 64x64, smaller than the menu
+	get_tree().root.size = Vector2i(1920, 1000)  # headless starts at 64x64, smaller than the menu
 	var world: Node3D = load("res://scripts/world_view.gd").new()
 	world.db_path = ":memory:"
 	world.player_name = "World Smoke"
@@ -933,7 +933,7 @@ func _panels(world: Node3D, conn: Node) -> Variant:
 		await get_tree().process_frame
 	if not Rect2(0, 0, 1024, 640).encloses(dev.get_global_rect()):
 		return "the full view does not fit: %s" % [dev.get_global_rect()]
-	get_tree().root.size = Vector2i(1280, 720)
+	get_tree().root.size = Vector2i(1920, 1000)
 	if dev.mouse_filter != Control.MOUSE_FILTER_IGNORE:
 		return "the dev view takes clicks"
 	_key(world, KEY_F1)
@@ -1605,7 +1605,7 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 	var screen := Rect2(Vector2.ZERO, world.get_viewport().get_visible_rect().size)
 	if not screen.encloses(bank.get_global_rect()):
 		return "at 1024 x 640 the bank is at %s" % [bank.get_global_rect()]
-	get_tree().root.size = Vector2i(1280, 720)
+	get_tree().root.size = Vector2i(1920, 1000)
 
 	await _stand_at(world, conn, Vector2i(26, 29))
 	if bank.visible:
@@ -1775,7 +1775,7 @@ Currently unavailable":
 	var screen := Rect2(Vector2.ZERO, world.get_viewport().get_visible_rect().size)
 	if not screen.encloses(shop.get_global_rect()):
 		return "at 1024 x 640 the shop is at %s" % [shop.get_global_rect()]
-	get_tree().root.size = Vector2i(1280, 720)
+	get_tree().root.size = Vector2i(1920, 1000)
 
 	_key(world, KEY_ESCAPE)
 	await _pause()
