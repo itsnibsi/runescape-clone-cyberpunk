@@ -40,11 +40,15 @@ static func place(frame: Dictionary, screen: Vector2, min_size: Vector2) -> Rect
 		screen.y - frame.y - size.y if corner >= 2 else float(frame.y))
 	return Rect2(at.clamp(Vector2.ZERO, screen - size), size)
 
-## Pull a window being moved flush with the screen or another window, if a side is within `SNAP` of it.
+## Pull a window being moved flush with the screen or another window, if a side is within `SNAP` of it, or its middle onto
+## the middle of the screen.
 static func snap_move(rect: Rect2, others: Array, screen: Vector2) -> Rect2:
 	for axis in 2:
 		var lines := _lines(others, screen, axis)
-		rect.position[axis] += _pull([rect.position[axis], rect.end[axis]], lines)
+		var shift := _pull([rect.position[axis], rect.end[axis]], lines)
+		if shift == 0.0:  # no side caught anything: the window's own middle may catch the screen's
+			shift = _pull([rect.get_center()[axis]], [screen[axis] / 2.0])
+		rect.position[axis] += shift
 	return rect
 
 ## The same for the sides being dragged to resize: `edges` is -1 for left or top, 1 for right or bottom, 0 for neither.
@@ -72,6 +76,10 @@ static func guides(rect: Rect2, others: Array, screen: Vector2, edges := Vector2
 			for line: float in _lines(others, screen, axis):
 				if absf(line - side) < 0.5 and not found.any(func(g: Dictionary) -> bool: return g.axis == axis and g.at == line):
 					found.append({"axis": axis, "at": line})
+	if edges == Vector2i.ZERO:  # a window's middle on the screen's middle
+		for axis in 2:
+			if absf(rect.get_center()[axis] - screen[axis] / 2.0) < 0.5 and not found.any(func(g: Dictionary) -> bool: return g.axis == axis and g.at == screen[axis] / 2.0):
+				found.append({"axis": axis, "at": screen[axis] / 2.0})
 	return found
 
 static func _lines(others: Array, screen: Vector2, axis: int) -> Array:

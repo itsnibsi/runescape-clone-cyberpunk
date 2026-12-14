@@ -1525,7 +1525,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 func _build_abilities(side: Rect2) -> void:
 	ability_bar = AbilityBar.new(abilities)
 	ability_book = AbilityBook.new(abilities)
-	windows.add_window("bar", "Ability bar", ability_bar, Vector2(220, 76), Rect2(470, 636, 588, 76))
+	windows.add_window("bar", "Ability bar", ability_bar, Vector2(220, 76), Rect2(470, 630, 588, 82))
 	windows.add_window("abilities", "Abilities", ability_book, Vector2(160, 100), side)
 	abilities.load_from(_library)
 	ability_bar.set_slots([])

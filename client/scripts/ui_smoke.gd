@@ -562,6 +562,11 @@ XP: 14,000,000" or panel.total() != 99:
 	vitals.set_fitted(true)
 	if vitals.vitals_text() != "62 0% 100%" or "62 / 100" not in vitals._get_tooltip(vitals.vitals()[0][1].get_center()):
 		return "with an implant the vitals read '%s'" % vitals.vitals_text()
+	# The same gap above the bars as below the slots.
+	var last_cell: Control = vitals._cells[11]
+	var below: float = vitals.size.y - (last_cell.position.y + last_cell.size.y - vitals.BOX_MARGIN)
+	if absf(vitals.vitals()[0][1].position.y - below) > 1.0 or vitals.vitals()[0][1].position.y != vitals.INSET + floorf((vitals.size.y - vitals.INSET * 2.0 - vitals.VITALS - 4.0 + vitals.BOX_MARGIN * 2.0 - last_cell.size.y) / 2.0):
+		return "the bar's gaps differ: %s above, %s below" % [vitals.vitals()[0][1].position.y, below]
 	# The padlock ends the strip: clear of the bars, it reports a click and says what it would do.
 	var pad: Rect2 = vitals.lock_global_rect()
 	if pad.size.x <= 0.0 or vitals.vitals().any(func(bar: Array) -> bool: return bar[1].intersects(vitals.lock_rect())):
@@ -953,7 +958,7 @@ func _model() -> Variant:
 	# Snapping: within 10 px, to other windows and to the screen.
 	var other := Rect2(500, 300, 200, 100)
 	for near: Array in [
-		[Rect2(291, 300, 200, 100), Vector2(300, 300)],  # 9 px short of its left side
+		[Rect2(291, 300, 200, 100), Vector2(300, 310)],  # 9 px short of its left side; its middle is 10 px short of the screen's
 		[Rect2(289, 150, 200, 100), Vector2(289, 150)],  # 11 px: left alone
 		[Rect2(709, 305, 200, 100), Vector2(700, 300)],  # right side, tops level
 		[Rect2(9, 611, 200, 100), Vector2(0, 620)],  # screen edges
@@ -1327,6 +1332,18 @@ func _manager() -> Variant:
 	_button(title + Vector2(-296, 0), false)
 	if at.call("messages").position != Vector2(0, 300) or not manager.guide_lines().is_empty() or manager.readout_text() != "":
 		return "after the title drag it is at %s, lines %s" % [at.call("messages"), manager.guide_lines()]
+	# Centred on the game view, a window's middle is marked in earnest, and a moment before that only faintly.
+	manager.apply(_arranged({"messages": Rect2(300, 300, 300, 160)}, "messages"))
+	manager.set_locked(false)
+	title = manager.tab_rect("messages").get_center()
+	_button(title, true)
+	_motion(title + Vector2(100, 0))
+	_motion(title + Vector2(194, 0))  # 494..794: its middle, 644, is 4 px off 640
+	if not manager.guide_lines().any(func(line: Dictionary) -> bool: return line.axis == 0 and line.at == 640.0 and not line.has("faint")):
+		return "no line on the middle of the game view: %s" % [manager.guide_lines()]
+	_button(title + Vector2(194, 0), false)
+	if at.call("messages").get_center().x != 640.0:
+		return "the window did not centre: %s" % [at.call("messages")]
 	manager.set_locked(true)
 	title = manager.tab_rect("messages").get_center()
 	if manager.tab_rect("messages").has_area():

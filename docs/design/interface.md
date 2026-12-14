@@ -77,7 +77,8 @@ the tooltip. Health, adrenaline and implant charge are bars on the ability bar.
   readout above it gives its place and size.
 - A handle sits above its window, or inside its top when the screen edge or another window is in the way. The Reset
   layout and Done bar is drawn below the windows, so it cannot bury a handle.
-- Moving and resizing snap within 10 px to the screen and other windows; `Alt` places freely.
+- Moving and resizing snap within 10 px to the screen and other windows; `Alt` places freely. The middle of the game view
+  is marked while dragging (faint, brighter when the window's own middle lines up with it, and a move snaps to it).
 - Clicks and scrolling on a window never reach the world.
 
 ## Logging in

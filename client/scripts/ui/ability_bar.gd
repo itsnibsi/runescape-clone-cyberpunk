@@ -13,6 +13,10 @@ const KEY_NAMES := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="]
 const MAX_CELL := 48.0
 ## Height of the strip of vitals above the slots.
 const VITALS := 16.0
+## The space round everything, inside the window's own padding: the same above the bars, below the slots and at both
+## sides, measured to what is drawn (a slot's cell reaches 2 px beyond its box).
+const INSET := 4.0
+const BOX_MARGIN := 2.0
 ## The column at the right-hand end that holds the padlock.
 const LOCK_COLUMN := 20.0
 ## Health at or under this share is drawn brighter, so it is noticed without flashing.
@@ -38,6 +42,7 @@ var _health := Vector2i(100, 100)
 var _fitted := false  # an implant is fitted, so its charge shows
 var _locked := false  # the interface is locked: the padlock shows shut
 var _lock_hot := false
+var _top := INSET  # where the vitals strip starts
 
 func _init(shared: AbilityState) -> void:
 	state = shared
@@ -159,16 +164,16 @@ func vitals() -> Array:
 	# edges fall on the slots' edges.
 	var first: Control = _cells[0]
 	var last: Control = _cells[SLOTS - 1]
-	var left := first.position.x + 2.0
-	var width := last.position.x + last.size.x - first.position.x - 4.0
+	var left := first.position.x + BOX_MARGIN
+	var width := last.position.x + last.size.x - first.position.x - BOX_MARGIN * 2.0
 	if first.position.y != last.position.y:
-		left = 2.0
-		width = size.x - LOCK_COLUMN - UiTheme.TIGHT - 4.0
+		left = INSET
+		width = size.x - LOCK_COLUMN - UiTheme.TIGHT - INSET * 2.0
 	var step := (width + UiTheme.TIGHT) / bars.size()
 	var shown := []
 	for i in bars.size():
 		var bar: Array = bars[i]
-		shown.append([bar[0], Rect2(left + step * i, 0.0, step - UiTheme.TIGHT, VITALS), bar[1], bar[2], bar[3], bar[4]])
+		shown.append([bar[0], Rect2(left + step * i, _top, step - UiTheme.TIGHT, VITALS), bar[1], bar[2], bar[3], bar[4]])
 	return shown
 
 ## What the vitals read, as "health adrenaline charge", for tests.
@@ -220,7 +225,8 @@ static func tooltip_of(shared: AbilityState, def: Dictionary) -> String:
 
 ## As many columns as make the slots largest.
 func _arrange() -> void:
-	var room := (size - Vector2(LOCK_COLUMN + UiTheme.TIGHT, VITALS + UiTheme.TIGHT)).max(Vector2.ONE)
+	var room := Vector2(size.x - (INSET - BOX_MARGIN) * 2.0 - LOCK_COLUMN - UiTheme.TIGHT,
+		size.y - INSET * 2.0 - VITALS - UiTheme.TIGHT + BOX_MARGIN * 2.0).max(Vector2.ONE)
 	var best := 0.0
 	var across := SLOTS
 	for columns: int in [12, 6, 4, 3, 2]:
@@ -229,10 +235,13 @@ func _arrange() -> void:
 			best = side
 			across = columns
 	best = floorf(best)
-	var left := floorf((size.x - best * across) / 2.0)
+	var rows := ceili(float(SLOTS) / across)
+	var left := INSET - BOX_MARGIN + floorf((room.x - best * across) / 2.0)
+	# Room to spare up and down is shared, so the gap above the bars matches the gap below the slots.
+	_top = INSET + floorf(maxf(room.y - best * rows, 0.0) / 2.0)
 	for i in SLOTS:
 		@warning_ignore("integer_division")
-		var at := Vector2(left + (i % across) * best, VITALS + UiTheme.TIGHT + (i / across) * best)
+		var at := Vector2(left + (i % across) * best, _top + VITALS + UiTheme.TIGHT - BOX_MARGIN + (i / across) * best)
 		_cells[i].position = at
 		_cells[i].size = Vector2(best, best)
 	refresh()
@@ -266,7 +275,7 @@ func _draw() -> void:
 		draw_rect(Rect2(track.position, Vector2(track.size.x * bar[4], track.size.y)), Color(bar[5], 0.9))
 		draw_rect(track, Color(1.0, 1.0, 1.0, 0.07), false, 1.0)
 		if bar[0] == "adrenaline":  # where a threshold ability becomes possible
-			draw_rect(Rect2(track.position.x + track.size.x / 2.0, 0.0, 1.0, VITALS), Color(1.0, 1.0, 1.0, 0.35))
+			draw_rect(Rect2(track.position.x + track.size.x / 2.0, track.position.y, 1.0, VITALS), Color(1.0, 1.0, 1.0, 0.35))
 		var extent := font.get_string_size(bar[2], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL)
 		var at := Vector2(track.get_center().x - extent.x / 2.0, track.get_center().y - extent.y / 2.0 + font.get_ascent(UiTheme.FONT_SMALL))
 		draw_string_outline(font, at, bar[2], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL, 3, Color.BLACK)

@@ -353,7 +353,7 @@ func _build_guides() -> void:
 	_guides.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_guides.draw.connect(func() -> void:
 		for line: Dictionary in _guide_lines:
-			var color := Color(UiTheme.AMBER, 0.7)
+			var color := Color(UiTheme.AMBER, 0.2 if line.get("faint", false) else 0.7)
 			if line.axis == 0:
 				_guides.draw_line(Vector2(line.at, 0.0), Vector2(line.at, size.y), color, 1.0)
 			else:
@@ -370,6 +370,10 @@ func _build_guides() -> void:
 ## While a window is dragged: lines where its sides lie on the screen's edge or another window's, and its place and size.
 func _show_guides(rect: Rect2, id: String, edges: Vector2i) -> void:
 	_guide_lines = Layout.guides(rect, _other_rects(id), size, edges)
+	# The middle of the game view is always marked, faintly until something lines up with it.
+	for axis in 2:
+		if not _guide_lines.any(func(g: Dictionary) -> bool: return g.axis == axis and g.at == size[axis] / 2.0):
+			_guide_lines.append({"axis": axis, "at": size[axis] / 2.0, "faint": true})
 	_guides.queue_redraw()
 	_readout_text.text = "%d, %d   %d × %d" % [rect.position.x, rect.position.y, rect.size.x, rect.size.y]
 	_readout.visible = true
