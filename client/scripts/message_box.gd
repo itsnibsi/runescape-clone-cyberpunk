@@ -54,7 +54,7 @@ func _fill(label: RichTextLabel, text: String, speaker: String, speaker_color: C
 		label.pop()
 	var first := true
 	for span: Dictionary in Markup.spans(text):
-		var tint = span.color if span.color != null else (UiTheme.CHAT_GAME if lead.is_empty() else null)
+		var tint: Variant = span.color if span.color != null else (UiTheme.CHAT_GAME if lead.is_empty() else null)
 		if tint != null:
 			label.push_color(tint)
 		if span.bold:

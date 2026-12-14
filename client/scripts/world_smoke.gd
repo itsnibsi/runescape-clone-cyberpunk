@@ -42,7 +42,7 @@ func run(_args: PackedStringArray) -> void:
 	var own: int = conn.own_id()
 	var size: Vector2 = world.get_viewport().get_visible_rect().size
 	var own_tile := _tile(conn.entity_position(own))
-	var centre = world.tile_at_screen(size / 2.0)
+	var centre: Variant = world.tile_at_screen(size / 2.0)
 	if centre != own_tile:
 		return _fail("screen centre is %s, player stands on %s" % [centre, own_tile])
 

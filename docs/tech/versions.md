@@ -1,9 +1,9 @@
-# Verified versions (2026-12-14)
+# Verified versions (2026-12-15)
 
 | Item | Version | Notes |
 |---|---|---|
 | Rust | 1.100.1 (CI pinned; MSRV 1.95 from sysinfo; 1.94 from gdext/sqlx) | edition 2024 |
-| Godot | 4.8-stable (CI pinned; local dev on 4.8 too, `GODOT` points at it) | `project.godot` keeps `"4.7"` until `gdext` adds `api-4-8` |
+| Godot | 4.8-stable (CI pinned; local `GODOT` must name the 4.8 console exe) | `project.godot` says `"4.8"`; the API level stays 4.7 until `gdext` adds `api-4-8` (ADR 0025) |
 | godot (gdext) | 0.5.6, feature `api-4-7` | Latest on crates.io; `compatibility_minimum = 4.7` runs on 4.8 |
 | mlua | 0.12.3, features `luau`, `vendored` | needs a C++ compiler (MSVC on Windows); `send` so the world can move to the tick thread |
 | luau-lsp | 1.71.0 | type-checks content scripts in CI (pinned by SHA-256); optional locally |

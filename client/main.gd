@@ -37,7 +37,7 @@ func _ready() -> void:
 	if "--quit-after-login-smoke" in args:
 		_run_smoke("res://scripts/login_smoke.gd", args)
 		return
-	var hello = ClassDB.instantiate("Hello")
+	var hello: Object = ClassDB.instantiate("Hello")
 	print("EXT_OK:", hello.display_name())
 	if "--quit-after-smoke" in args:
 		get_tree().quit()
