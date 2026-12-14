@@ -137,6 +137,16 @@ func _readouts() -> Variant:
 		return "the departures board lists %s" % [board.names()]
 	if not board.button("Pleasant Acres").disabled or board.button("The cokeworks").disabled:
 		return "an unvisited stop must be unclickable and a found one clickable"
+	# The route is level or bends at 45 degrees, never at another angle.
+	var Board: Script = load("res://scripts/ui/departures_panel.gd")
+	if Board.route(Vector2(0, 50), Vector2(200, 50)).size() != 2:
+		return "a level route has a bend"
+	var stepped: PackedVector2Array = Board.route(Vector2(0, 50), Vector2(200, 100))
+	if stepped.size() != 4 or stepped[3] != Vector2(200, 100) or stepped[1].y != 50.0 or stepped[2].y != 100.0 \
+			or absf(stepped[2].x - stepped[1].x) != 50.0 or stepped[1].x != 75.0:
+		return "a stepped route is %s" % [stepped]
+	if Board.route(Vector2(0, 0), Vector2(20, 100)).size() != 2 or Board.route(Vector2(200, 100), Vector2(0, 50))[1].x != 125.0:
+		return "a steep or backward route is wrong"
 	board.button("The cokeworks").pressed.emit()
 	if asked != [7] or board.visible:
 		return "riding from the board asked %s and left it %s" % [asked, board.visible]

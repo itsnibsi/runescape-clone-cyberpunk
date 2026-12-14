@@ -28,6 +28,8 @@ const ADRENALINE := Color("ffb040")
 const RUN := Color("e8d060")
 ## Implant charge, and what spends it.
 const CHARGE := Color("5af0d0")
+## The Line's colour on its maps: a rusted orange, so amber stays for what is hovered or chosen.
+const LINE := Color("c8623a")
 ## Names in the chat, and lines the game says itself.
 const CHAT_PLAYER := Color("9cc4e4")
 const CHAT_NPC := Color("ffe060")

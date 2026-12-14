@@ -22,8 +22,9 @@ cokeworks, swept paint at Pleasant Acres) and has someone working it and people 
 empty, so the track is seen in use. More stops go wherever a place has enough value or purpose: one board object, one
 platform object and their placement on the track. A cut in the track leaves the stops past it off the board.
 **Stops are found on foot** (decided 2026-12-13, like lodestones): a stop is a destination only once the character has
-stood within 4 tiles of its board, riding does not count, and the board is a map of the line with unfound stops drawn
-hollow and not clickable. Saves from before it know every stop (`known_stops` null, schema 15).
+stood within 4 tiles of its board, riding does not count, and the board is a transit map (`ui/departures_panel.gd`): one
+rust-orange route, level or bending at 45 degrees, a ring at each stop, "you are here" on this board's stop, and unfound
+stops and the stretch of line leading to them dimmed, labelled "not visited yet" and not clickable. Saves from before it know every stop (`known_stops` null, schema 15).
 
 ## The Line chain (story spine)
 1. The light up the line (Rust Belt): who is sending the trams (a story, not a gate; to be written).
