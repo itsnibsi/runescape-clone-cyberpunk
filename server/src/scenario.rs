@@ -246,6 +246,8 @@ struct Run {
     scene: Scene,
     conn: ConnId,
     timeline: Vec<Event>,
+    /// Var keys by content id, to read `VARS` lines.
+    var_keys: BTreeMap<u32, String>,
     /// Opened on the first relog.
     db: Option<(tokio::runtime::Runtime, SqliteStore, i64)>,
 }
@@ -274,10 +276,19 @@ impl Run {
             let out = self.w.step_one();
             let conn = self.conn;
             for o in out.into_iter().filter(|o| o.conn == conn) {
-                if let Some(line) = describe(&o.msg) {
+                if let Some(line) = describe(&o.msg, &self.var_keys) {
                     self.log(line);
                 }
                 heard.push(o.msg);
+            }
+            // What each script resume cost, of the `BUDGET` interrupts it is allowed.
+            let costs = self.w.world.take_script_costs();
+            if let Some(most) = costs.iter().max() {
+                let total: u64 = costs.iter().sum();
+                let (runs, budget) = (costs.len(), crate::script::BUDGET);
+                self.log(format!(
+                    "SCRIPT {runs} resume(s), {total} interrupts, most {most}/{budget}"
+                ));
             }
         }
         heard
@@ -601,11 +612,19 @@ impl Run {
 }
 
 /// A timeline line for what the player is told, if it is worth recording.
-fn describe(msg: &ServerMessage) -> Option<String> {
+fn describe(msg: &ServerMessage, var_keys: &BTreeMap<u32, String>) -> Option<String> {
     match msg {
         ServerMessage::DialogueSay { text, .. } => Some(format!("SAY {text}")),
         ServerMessage::GameMessage { text, .. } => Some(format!("MSG {text}")),
-        ServerMessage::Vars { values } => Some(format!("VARS {values:?}")),
+        ServerMessage::Vars { values } => {
+            let named: Vec<String> = (values.iter())
+                .map(|(id, v)| match var_keys.get(id) {
+                    Some(key) => format!("{key}={v}"),
+                    None => format!("#{id}={v}"),
+                })
+                .collect();
+            Some(format!("VARS {}", named.join(" ")))
+        }
         ServerMessage::Inventory { items } => Some(format!(
             "INV {}",
             items
@@ -668,12 +687,16 @@ pub fn run(root: &Path, scenario: &Scenario) -> Result<Outcome, String> {
     if let Some(WorldInput::Join(_, profile)) = w.queued_last_mut() {
         profile.vars = vars;
     }
+    let var_keys = (content.defs.vars.keys())
+        .filter_map(|k| Some((content.ids.id(k)?, k.clone())))
+        .collect();
     let mut run = Run {
         w,
         content,
         scene,
         conn,
         timeline: Vec::new(),
+        var_keys,
         db: None,
     };
     run.step(1);

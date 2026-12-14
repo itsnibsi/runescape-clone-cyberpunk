@@ -129,7 +129,7 @@ fn mentions(value: &toml::Value, known: &BTreeSet<&str>, out: &mut BTreeSet<Stri
 }
 
 /// Known keys written as a quoted string in script code.
-fn quoted_keys(code: &str, known: &BTreeSet<&str>, out: &mut BTreeSet<String>) {
+pub(crate) fn quoted_keys(code: &str, known: &BTreeSet<&str>, out: &mut BTreeSet<String>) {
     for (at, quote) in code.match_indices(['"', '\'']) {
         let rest = &code[at + 1..];
         let end = rest

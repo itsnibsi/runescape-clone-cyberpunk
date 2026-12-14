@@ -322,6 +322,19 @@ fn quest_stages_are_constants_in_scripts_and_typings() {
 }
 
 #[test]
+fn each_resume_records_the_interrupts_it_used() {
+    let host = talking("say('a') say('b')");
+    assert!(host.take_costs().is_empty());
+    let mut s = start(&host);
+    host.resume(&mut s, Answer::Go);
+    host.resume(&mut s, Answer::Go);
+    let costs = host.take_costs();
+    assert_eq!(costs.len(), 2);
+    assert!(costs.iter().all(|c| *c > 0 && *c < BUDGET), "{costs:?}");
+    assert!(host.take_costs().is_empty());
+}
+
+#[test]
 fn the_typings_name_every_key() {
     let typings = definitions(&content());
     for line in [

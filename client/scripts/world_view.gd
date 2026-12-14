@@ -113,6 +113,7 @@ var banner: Banner  # quests begun
 var quest_card: Control  # a quest finished
 var level_card: Control  # a level gained
 var combat_hud: CombatHud
+var _startup_commands: Array = []  # `--cmd="::tele 476 17;::var crossing 2"`, sent once when in the world (dev builds)
 var _quest_states := {}  # quest name -> its journal state, once the server has told us our vars
 var overlays: DevOverlays  # developer builds only draw anything
 var options: OptionsPanel  # the Settings window
@@ -182,6 +183,9 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	Keybinds.current = binds
+	if OS.is_debug_build():
+		for command in _cmdline_value("--cmd=").split(";", false):
+			_startup_commands.append(command.strip_edges())
 	_clock = Time.get_ticks_msec()
 	_clock_last = _clock
 	Cursors.use()
@@ -724,6 +728,16 @@ func _carried(slot: int) -> Dictionary:
 	var def: Dictionary = slot_panels.inventory.info(slot)
 	return {"kind": "item", "name": def.name, "examine": def.examine, "level": 0, "slot": slot}
 
+## `--cmd=` after `--` sets a scene up for a playtest (Jig's Quest Lab uses it): the chat commands go out once, in
+## order, as soon as we are in. Only debug builds read it, and the server only obeys them when it is a dev server.
+func _send_startup_commands() -> void:
+	if _startup_commands.is_empty() or not _can_send():
+		return
+	var commands := _startup_commands
+	_startup_commands = []
+	for command: String in commands:
+		conn.say(command)
+
 func _can_send() -> bool:
 	return conn != null and conn.is_connected_to_server() and conn.own_id() >= 0
 
@@ -757,6 +771,7 @@ func _walk(tile: Variant) -> bool:
 # ---- per frame ----
 
 func _process(delta: float) -> void:
+	_send_startup_commands()
 	_draw_overlays()
 	_draw_combat(delta)
 	for event: Dictionary in conn.poll_events():

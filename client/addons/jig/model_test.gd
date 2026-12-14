@@ -4,6 +4,7 @@ extends SceneTree
 
 const Model := preload("res://addons/jig/diagnostics_model.gd")
 const Explorer := preload("res://addons/jig/explorer_model.gd")
+const Quests := preload("res://addons/jig/quest_model.gd")
 const DIR := "res://addons/jig/fixtures/"
 
 var _failures: Array[String] = []
@@ -18,6 +19,7 @@ func _init() -> void:
 	_doctor()
 	_explorer()
 	_explorer_ordering()
+	_quests()
 	if _failures.is_empty():
 		print("JIG_TEST_OK")
 		quit(0)
@@ -152,3 +154,46 @@ func _explorer_ordering() -> void:
 	var rows := Explorer.rows(shared, true)
 	_eq(rows.map(func(r: Dictionary) -> String: return r.get("header", r.get("key"))), ["a.toml", "item.b", "item.a", "b.toml", "item.c"], "group: order within a file is the order given")
 
+
+func _quests() -> void:
+	var graph := Quests.parse_graph(_fixture("quests.json"))
+	_eq(graph.error, "", "quests: no error")
+	_eq(graph.quests.size(), 3, "quests: count")
+	_eq(graph.quests[0].key, "quest.crossing", "quests: sorted, crossing first")
+	var crossing: Dictionary = graph.quests[0]
+	_eq(crossing.nodes.size(), 7, "quests: crossing has 7 stages")
+	_eq(Quests.node_label(crossing.nodes[2]), "2  appealing", "quests: node label")
+	_eq(int(crossing.nodes[2].written_by[0].line), 9, "quests: appealing is written at line 9")
+	_eq(Quests.site_path({"file": "quests/crossing.luau", "line": 9}, "/r"), "/r/content/scripts/server/quests/crossing.luau", "quests: site path")
+	_eq(Quests.parse_graph("nope").error != "", true, "quests: not JSON")
+	_eq(Quests.parse_graph('{"version": 9, "quests": {}}').error != "", true, "quests: wrong version")
+	_eq(Quests.layout(5, Vector2(100, 50), Vector2(10, 10), 330), [Vector2(0, 0), Vector2(110, 0), Vector2(220, 0), Vector2(0, 60), Vector2(110, 60)], "quests: layout wraps")
+	var made := {"nodes": [{"value": 1}, {"value": 2}], "edges": [{"from": 1, "to": 2}, {"from": 1, "to": 2}, {"from": 2, "to": 9}]}
+	_eq(Quests.edge_indices(made), [[0, 1]], "quests: edges between nodes, once")
+	var texts := {"a": 'vars = { "var.crossing" = 3 }', "b": 'var = "var.crossing_other"', "c": "x"}
+	_eq(Quests.scenarios_for(crossing, texts), ["a"], "quests: scenarios that touch the var")
+	_eq(Quests.run_args(["a", "b"]), PackedStringArray(["test", "--scenarios", "--json", "a", "b"]), "quests: run args")
+
+	var run := Quests.parse_run(_fixture("scenario_run.json"))
+	_eq(run.error, "", "run: no error")
+	_eq(run.runs.size(), 1, "run: one scenario")
+	_eq(run.runs[0].ok, true, "run: it passed")
+	var events := Quests.quest_events(run.runs[0].timeline, crossing)
+	var kinds := events.map(func(e: Dictionary) -> String: return e.kind)
+	_eq("INV" in kinds, false, "run: inventory lines are left out")
+	_eq("SCRIPT" in kinds, true, "run: script cost is kept")
+	var stages := events.filter(func(e: Dictionary) -> bool: return e.kind in ["QUEST_STARTED", "STAGE", "QUEST_COMPLETED"])
+	_eq(stages.map(func(e: Dictionary) -> String: return e.text), ["1  fined", "6  fine_paid"], "run: the quest's own stages, named")
+	_eq(stages[0].kind, "QUEST_STARTED", "run: first move is QUEST_STARTED")
+	_eq(Quests.heaviest(run.runs[0].timeline).budget, 100000, "run: the budget")
+	_eq(Quests.heaviest(run.runs[0].timeline).most > 0, true, "run: the heaviest resume")
+	_eq(Quests.parse_event("[14/2] VARS var.crossing=1 var.x=-2").kind, "VARS", "event: kind")
+	_eq(Quests.var_changes(Quests.parse_event("[14/2] VARS var.crossing=1 var.x=-2")), {"var.crossing": 1, "var.x": -2}, "event: var changes")
+	_eq(Quests.parse_event("junk"), {}, "event: junk")
+	var ending := {"var": "var.q", "nodes": [{"value": 0, "name": null, "ending": null}, {"value": 1, "name": "asked", "ending": null}, {"value": 2, "name": "done", "ending": {"rewards": []}}]}
+	var seen := Quests.quest_events([{"tick": 1, "beat": 0, "kind": "VARS", "text": "var.q=2"}], ending)
+	_eq(seen[0].kind, "QUEST_COMPLETED", "run: an ending completes the quest")
+
+	var node: Dictionary = {"value": 3, "place": [240, 52, -1]}
+	_eq(Quests.playtest_args({"var": "var.crossing"}, node, "/g"), PackedStringArray(["play", "--godot", "/g", "--cmd=::tele 240 52 -1;::var crossing 3"]), "playtest: args")
+	_eq(Quests.playtest_args({"var": "var.crossing"}, {"value": 0, "place": null}, "/g")[3], "--cmd=::var crossing 0", "playtest: no place")

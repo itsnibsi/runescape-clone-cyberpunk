@@ -8,6 +8,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
                                               run the scenario library (each twice; timelines on failure)
   studio build                                build the server and the client extension
   studio content-index [--json]               every definition, its file and what refers to it, as JSON (for Jig)
+  studio quest-graph                          one graph per quest (stages, script sites, edges), as JSON (for Jig)
   studio new <item|npc|object|recipe|quest> <name>
                                               starter content that passes content-check (a quest is data + script + scenario)
   studio doctor [--strict] [--json]           installed tool versions against the pins in .github/workflows/ci.yml
@@ -61,6 +62,13 @@ fn main() -> ExitCode {
         Some("content-index") => {
             let status = std::process::Command::new("cargo")
                 .args(["run", "-q", "-p", "content-check", "--", "--index"])
+                .current_dir(&root)
+                .status();
+            !status.is_ok_and(|s| s.success())
+        }
+        Some("quest-graph") => {
+            let status = std::process::Command::new("cargo")
+                .args(["run", "-q", "-p", "content-check", "--", "--quests"])
                 .current_dir(&root)
                 .status();
             !status.is_ok_and(|s| s.success())

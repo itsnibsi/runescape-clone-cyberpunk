@@ -68,6 +68,14 @@ impl World {
         self.script_revision
     }
 
+    /// What each script resume cost since the last call, in interrupts (see `ScriptHost::take_costs`).
+    pub fn take_script_costs(&self) -> Vec<u64> {
+        self.scripts
+            .as_ref()
+            .map(ScriptHost::take_costs)
+            .unwrap_or_default()
+    }
+
     /// Whether `::reload` was used since the last call.
     pub fn take_reload_request(&mut self) -> bool {
         std::mem::take(&mut self.reload_wanted)

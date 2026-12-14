@@ -248,7 +248,12 @@ pub struct ScriptHost {
     used: Arc<AtomicU64>,
     keys: Keys,
     registry: Registry,
+    /// Interrupts each recent resume used, oldest first, for the Quest Lab; at most `KEPT_COSTS`.
+    costs: Mutex<Vec<u64>>,
 }
+
+/// How many resume costs are kept when nobody collects them.
+const KEPT_COSTS: usize = 256;
 
 impl ScriptHost {
     /// Run every file so that it registers its handlers. Each failing file is reported.
@@ -285,7 +290,16 @@ impl ScriptHost {
             used,
             keys: Keys::new(content),
             registry: registry.unwrap_or_default(),
+            costs: Mutex::new(Vec::new()),
         })
+    }
+
+    /// The interrupts each resume used since the last call, oldest first (of `BUDGET` allowed to each).
+    pub fn take_costs(&self) -> Vec<u64> {
+        self.costs
+            .lock()
+            .map(|mut c| std::mem::take(&mut *c))
+            .unwrap_or_default()
     }
 
     pub fn handles(&self, npc: u32, option: &str) -> bool {
@@ -374,6 +388,12 @@ impl ScriptHost {
     /// Run until the script next asks for something, ends or fails.
     pub fn resume(&self, script: &mut Script, answer: Answer) -> Step {
         let step = self.step(script, answer);
+        if let Ok(mut costs) = self.costs.lock() {
+            if costs.len() >= KEPT_COSTS {
+                costs.remove(0);
+            }
+            costs.push(self.used.load(Ordering::Relaxed).min(BUDGET));
+        }
         if let Step::Failed(_) = step {
             // Let go of whatever it was holding, so that a memory hog does not starve the next script.
             if let Ok(nothing) = self.lua.create_function(|_, ()| Ok(())) {

@@ -6,6 +6,8 @@ const Bridge := preload("res://addons/jig/bridge.gd")
 const Dock := preload("res://addons/jig/dock.gd")
 const Overview := preload("res://addons/jig/overview.gd")
 const Explorer := preload("res://addons/jig/explorer.gd")
+const QuestLab := preload("res://addons/jig/quest_lab.gd")
+const QuestModel := preload("res://addons/jig/quest_model.gd")
 const ExplorerModel := preload("res://addons/jig/explorer_model.gd")
 const Model := preload("res://addons/jig/diagnostics_model.gd")
 
@@ -13,6 +15,7 @@ var dock: Dock
 var _bridge: Node
 var _overview: Control
 var _explorer: Control
+var _quest_lab: Control
 
 func _enter_tree() -> void:
 	var settings := EditorInterface.get_editor_settings()
@@ -31,6 +34,9 @@ func _enter_tree() -> void:
 	_explorer = Explorer.new()
 	_explorer.bridge = _bridge
 	dock.add_tab("Content", _explorer)
+	_quest_lab = QuestLab.new()
+	_quest_lab.bridge = _bridge
+	dock.add_tab("Quests", _quest_lab)
 	add_control_to_bottom_panel(dock, "Jig")
 	if "--quit-after-jig-smoke" in OS.get_cmdline_user_args():
 		_smoke.call_deferred()
@@ -49,6 +55,8 @@ func _edit_script(path: String, line: int) -> void:
 ## `studio godot plugin`: the plugin loaded, and the bridge can run `studio` and the model can read its answer.
 func _smoke() -> void:
 	var problem := _explorer_problem()
+	if problem == "":
+		problem = _quest_lab_problem()
 	if problem != "":
 		print("JIG_PLUGIN_FAIL: explorer: ", problem)
 		get_tree().quit(1)
@@ -97,4 +105,20 @@ func _explorer_problem() -> String:
 	explorer._follow("recipe.shiv")
 	if explorer._current_key() != "recipe.shiv":
 		return "following a reference in a grouped list ended on %s" % explorer._current_key()
+	return ""
+
+## The Quests tab shows a committed graph: the quests, a stage with the scripts that write it, and a scenario run.
+func _quest_lab_problem() -> String:
+	var lab: Control = _quest_lab
+	lab._scenario_texts = {"crossing_pay_the_fine": 'vars = { "var.crossing" = 6 }'}
+	lab._show_graph(QuestModel.parse_graph(FileAccess.get_file_as_string("res://addons/jig/fixtures/quests.json")), "")
+	if lab._list.item_count != 3 or lab._current().key != "quest.crossing":
+		return "expected 3 quests starting on crossing, got %d on %s" % [lab._list.item_count, lab._current().get("key", "?")]
+	lab._graph.selected = 2
+	lab._show_node()
+	if lab._written.item_count != 1 or lab._written.get_item_text(0) != "quests/crossing.luau:9":
+		return "appealing is written by %d sites" % lab._written.item_count
+	lab._show_run(QuestModel.parse_run(FileAccess.get_file_as_string("res://addons/jig/fixtures/scenario_run.json")))
+	if lab._events.item_count < 4:
+		return "the run shows %d rows" % lab._events.item_count
 	return ""

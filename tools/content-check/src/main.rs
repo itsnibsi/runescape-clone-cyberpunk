@@ -3,6 +3,7 @@
 mod assets;
 mod diag;
 mod index;
+mod quest;
 mod schemas;
 mod scripts;
 mod semantic;
@@ -18,6 +19,7 @@ const USAGE: &str = "usage: content-check [--content <dir>] [--json] [--init | -
   (no action)  validate the content and its ids
   --json       print one JSON document (ok, output, diagnostics with RB-CONTENT-* codes, counts) instead of text
   --index      print the content index (every definition, its file, and what refers to it) as JSON
+  --quests     print one graph per quest (stages, script sites, advance edges) as JSON
   --init       create ids.lock (only when there is none)
   --write      give new keys their ids and rewrite the script typings and the schemas
   --rename     move an id to a renamed key (rename it in the data first)
@@ -26,6 +28,7 @@ const USAGE: &str = "usage: content-check [--content <dir>] [--json] [--init | -
 enum Action {
     Check,
     Index,
+    Quests,
     Init,
     Write,
     Rename(String, String),
@@ -55,6 +58,7 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Options, String>
                 continue;
             }
             "--index" => Action::Index,
+            "--quests" => Action::Quests,
             "--init" => Action::Init,
             "--write" => Action::Write,
             "--rename" => Action::Rename(value()?, value()?),
@@ -189,6 +193,12 @@ fn run(
             let index = index::build(root, &content)
                 .map_err(|e| vec![Diagnostic::new(Category::Syntax, e)])?;
             out.push(index.to_string());
+        }
+        Action::Quests => {
+            let content = Content::load(root).map_err(from_errors)?;
+            let graph = quest::build(root, &content)
+                .map_err(|e| vec![Diagnostic::new(Category::Syntax, e)])?;
+            out.push(graph.to_string());
         }
         Action::Init | Action::Write => {
             let mut lock = if matches!(action, Action::Init) {
