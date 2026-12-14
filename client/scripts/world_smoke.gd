@@ -240,6 +240,8 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 		world.hover_at(on_mara)
 		return world.hover_text() == "Talk to Mara" and world.tooltip.more_text() == "+ 2 more options"):
 		return "hovering Mara says '%s'" % world.hover_text()
+	if not world.hover_frame.box().has_point(on_mara):
+		return "no brackets round Mara: %s" % [world.hover_frame.box()]
 	world.open_menu(on_mara)
 	var texts: Array = world.menu.entry_texts()
 	for wanted: String in ["Talk to Mara", "Walk here", "Examine Mara", "Cancel"]:

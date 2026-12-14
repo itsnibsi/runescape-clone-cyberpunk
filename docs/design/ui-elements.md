@@ -47,7 +47,7 @@ Status: **Built** (in the game), **Planned** (in the RS3-blend or restyle plan),
 | Banner | level gained, quest begun | Built |
 | Notices | over the thing acted on, or stacked above the bar; fading | Built |
 | Chat | input row, lines coloured by speaker kind, active or idle | Built; channel tabs and unread counts Backlog |
-| Destination mark, hover highlight | shown, fading | Built (hover brackets Planned) |
+| Destination mark, hover highlight | shown, fading | Built |
 
 ## Panels
 | Element | States | Status |

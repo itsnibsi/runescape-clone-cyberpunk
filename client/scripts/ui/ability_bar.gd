@@ -10,7 +10,7 @@ const WindowIcons := preload("res://scripts/ui/window_icons.gd")
 const SLOTS := 12
 const KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
 const KEY_NAMES := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="]
-const MAX_CELL := 44.0
+const MAX_CELL := 48.0
 ## Height of the strip of vitals above the slots.
 const VITALS := 16.0
 ## Health at or under this share is drawn brighter, so it is noticed without flashing.

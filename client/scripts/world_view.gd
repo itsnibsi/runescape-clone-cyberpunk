@@ -61,6 +61,7 @@ const RecoveryCache := preload("res://scripts/recovery_cache.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const HoverTip := preload("res://scripts/ui/hover_tip.gd")
+const HoverFrame := preload("res://scripts/ui/hover_frame.gd")
 
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
@@ -152,6 +153,7 @@ var _acting: Dictionary = {}
 var _answered := false
 
 var _library: RefCounted
+var hover_frame: Control  # corner brackets round what is under the pointer
 var tooltip: PanelContainer  # what a left click would do, by the pointer
 var _pointer_gone := false  # the mouse has left the game window
 var _highlighted: Node3D
@@ -1043,6 +1045,10 @@ func hover_at(pos: Variant) -> void:
 	var first: Dictionary = _entries_at(pos if in_world else null)[0]
 	var acting: bool = first.kind == "option" or first.kind == "useon"
 	_set_highlight(first.target.node if acting else null)  # scenery with nothing to do stays dark
+	if acting and first.target.has("bounds"):
+		hover_frame.show_bounds(first.target.bounds, rig.camera)
+	else:
+		hover_frame.clear()
 	var words := []  # plain walking says nothing
 	var note := ""
 	var scrip := false
@@ -1371,6 +1377,8 @@ func _build_ui() -> void:
 		panel.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
 		panel.close_button.pressed.connect(_shade_windows)
 		layer.add_child(panel)
+	hover_frame = HoverFrame.new()
+	layer.add_child(hover_frame)
 	departures = DeparturesPanel.new()
 	departures.set_anchors_preset(Control.PRESET_CENTER)
 	departures.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -1517,7 +1525,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 func _build_abilities(side: Rect2) -> void:
 	ability_bar = AbilityBar.new(abilities)
 	ability_book = AbilityBook.new(abilities)
-	windows.add_window("bar", "Ability bar", ability_bar, Vector2(220, 76), Rect2(478, 636, 500, 76))
+	windows.add_window("bar", "Ability bar", ability_bar, Vector2(220, 76), Rect2(470, 636, 588, 76))
 	windows.add_window("abilities", "Abilities", ability_book, Vector2(160, 100), side)
 	abilities.load_from(_library)
 	ability_bar.set_slots([])
