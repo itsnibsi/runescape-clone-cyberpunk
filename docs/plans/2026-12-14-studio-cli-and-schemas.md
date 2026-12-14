@@ -1,6 +1,6 @@
 # Bloombench 0b: Unified `tools/studio` CLI and TOML schemas
 
-Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-bloombench.md](m3-bloombench.md) (Priority 0 — Critical). Depends on `2026-12-14-studio-toolchain-pins.md`.
+Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-bloombench.md](m3-bloombench.md) (Priority 0 — Critical). Depends on `done/2026-12-14-studio-toolchain-pins.md`.
 Goal: replace split PowerShell/loose tool invocations (`tools/check.ps1`, `tools/godot.ps1`, `content-check`) with one cross-platform Rust CLI crate (`tools/studio`) used identically by developers, Godot Bloombench, and CI.
 
 ## Scope

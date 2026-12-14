@@ -1,6 +1,6 @@
 # Bloombench 0a: Toolchain pins, test crates, and CI
 
-Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-bloombench.md](m3-bloombench.md) (Priority 0 — Critical).
+Status: **done 2026-12-14; CI green on PR #2 (all three OSes, nextest, taplo, stylua, luau-lsp, Godot 4.8 smoke). Left for later: the bootstrap check moves to `studio doctor` (studio CLI plan); the local Godot stays 4.7.2 until you upgrade it.** Part of [m3-bloombench.md](m3-bloombench.md) (Priority 0 — Critical).
 Goal: update pinned versions to current stable releases and standardize Rust/TOML/Luau/Godot test tooling before building Bloombench on top.
 
 ## Scope

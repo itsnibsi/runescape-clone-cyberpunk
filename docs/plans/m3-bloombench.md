@@ -23,7 +23,7 @@ Phases 0–2 are gated on proving one end-to-end creator workflow on **The level
 ## Separated work items (in priority order)
 
 ### Priority 0 — Critical (Foundation & Vertical Slice)
-1. [ ] **Toolchain pins & test crates** (`2026-12-14-studio-toolchain-pins.md`) — Godot 4.8, Rust latest, `cargo-nextest`, `insta`, `proptest`, `taplo`, `stylua`, `luau-lsp`, CI matrix.
+1. [x] **Toolchain pins & test crates** (`done/2026-12-14-studio-toolchain-pins.md`) — Godot 4.8, Rust latest, `cargo-nextest`, `insta`, `proptest`, `taplo`, `stylua`, `luau-lsp`, CI matrix.
 2. [ ] **`tools/studio` CLI & TOML schemas** (`2026-12-14-studio-cli-and-schemas.md`) — unified Rust CLI replacing loose PowerShell wrappers, `--json` diagnostics (`RB-CONTENT-*`), Taplo schemas.
 3. [ ] **Bloombench `EditorPlugin` shell** (`2026-12-14-bloombench-plugin-shell.md`) — Godot editor dock, dashboard, clickable file/line diagnostics, `studio` bridge.
 4. [ ] **Deterministic Scenario Runner & library** (`2026-12-14-scenario-runner-and-library.md`) — `TestWorld` test clock, seeded RNG, isolated SQLite fixtures, core CI gameplay scenarios.
