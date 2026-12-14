@@ -97,7 +97,7 @@ static func window_shadow() -> StyleBoxFlat:
 		_shadow.draw_center = false
 		_shadow.shadow_color = Color(0.0, 0.0, 0.0, 0.3)
 		_shadow.shadow_size = 5
-		_shadow.shadow_offset = Vector2(0.0, 1.0)
+		_shadow.shadow_offset = Vector2.ZERO  # a shifted hole would leave a bare row under the window
 		_shadow.set_corner_radius_all(6)
 	return _shadow
 
