@@ -11,6 +11,7 @@ pub enum Mode {
     Scripts,
     Jig,
     Plugin,
+    UiLive,
     Smoke,
     Ui,
     Login,
@@ -20,10 +21,11 @@ pub enum Mode {
 }
 
 impl Mode {
-    pub const ALL: [Mode; 9] = [
+    pub const ALL: [Mode; 10] = [
         Mode::Scripts,
         Mode::Jig,
         Mode::Plugin,
+        Mode::UiLive,
         Mode::Smoke,
         Mode::Ui,
         Mode::Login,
@@ -37,6 +39,7 @@ impl Mode {
             Mode::Scripts => "scripts",
             Mode::Jig => "jig",
             Mode::Plugin => "plugin",
+            Mode::UiLive => "ui-live",
             Mode::Smoke => "smoke",
             Mode::Ui => "ui",
             Mode::Login => "login",
@@ -94,6 +97,12 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
             strings(&["--editor", "--", "--quit-after-jig-smoke"]),
             "JIG_PLUGIN_OK",
             120,
+        ),
+        // The same editor, which starts the gallery stage as a game and talks to it over the debugger channel.
+        Mode::UiLive => headless(
+            strings(&["--editor", "--", "--quit-after-jig-live-smoke"]),
+            "JIG_LIVE_OK",
+            150,
         ),
         Mode::Smoke => headless(quit("--quit-after-smoke"), "EXT_OK", 60),
         Mode::Ui => headless(quit("--quit-after-ui-smoke"), "UI_OK", 90),

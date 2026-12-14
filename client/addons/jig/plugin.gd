@@ -51,6 +51,8 @@ func _enter_tree() -> void:
 	add_control_to_bottom_panel(dock, "Jig")
 	if "--quit-after-jig-smoke" in OS.get_cmdline_user_args():
 		_smoke.call_deferred()
+	elif "--quit-after-jig-live-smoke" in OS.get_cmdline_user_args():
+		_live_smoke.call_deferred()
 
 func _exit_tree() -> void:
 	if _gallery_link:
@@ -155,3 +157,27 @@ func _ui_atlas_problem() -> String:
 	atlas._search.text = ""
 	atlas._refill()
 	return ""
+
+## `studio godot ui-live`: the tab starts the stage as a game, the stage reports its states over the debugger channel, and
+## the tab can build them all. Prints JIG_LIVE_OK or JIG_LIVE_FAIL.
+func _live_smoke() -> void:
+	get_tree().create_timer(60.0).timeout.connect(func() -> void:
+		print("JIG_LIVE_FAIL: no answer from the stage in 60 s")
+		get_tree().quit(1))
+	var atlas: Control = _ui_atlas
+	_gallery_link.reported.connect(func(report: String, _data: Array) -> void:
+		if report == GalleryModel.REP_STATES:
+			if atlas._names.is_empty():
+				print("JIG_LIVE_FAIL: the stage reported no states")
+				get_tree().quit(1)
+				return
+			_gallery_link.send(GalleryModel.CMD_ALL)
+		elif report == GalleryModel.REP_BROKEN:
+			var broken: Array = _data[0]
+			if broken.is_empty():
+				print("JIG_LIVE_OK: %d states" % atlas._names.size())
+				get_tree().quit(0)
+			else:
+				print("JIG_LIVE_FAIL: did not build: ", broken)
+				get_tree().quit(1))
+	atlas._open_stage()
