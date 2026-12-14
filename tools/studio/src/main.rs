@@ -8,6 +8,8 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
                                               run the scenario library (each twice; timelines on failure)
   studio build                                build the server and the client extension
   studio content-index [--json]               every definition, its file and what refers to it, as JSON (for Jig)
+  studio new <item|npc|object|recipe|quest> <name>
+                                              starter content that passes content-check (a quest is data + script + scenario)
   studio doctor [--strict] [--json]           installed tool versions against the pins in .github/workflows/ci.yml
   studio play [--godot <exe>] [game args]     build, then start the game as F5 does
   studio edit [--godot <exe>]                 open the Godot editor on the client project
@@ -62,6 +64,29 @@ fn main() -> ExitCode {
                 .current_dir(&root)
                 .status();
             !status.is_ok_and(|s| s.success())
+        }
+        Some("new") => {
+            let (Some(kind), Some(name)) = (args.get(1), args.get(2)) else {
+                eprintln!("{USAGE}");
+                return ExitCode::from(2);
+            };
+            match studio::new::create(&root, kind, name) {
+                Err(why) => {
+                    eprintln!("studio: {why}");
+                    true
+                }
+                Ok(files) => {
+                    for file in &files {
+                        println!("created {file}");
+                    }
+                    // Ids and the script typings follow the new keys.
+                    let status = std::process::Command::new("cargo")
+                        .args(["run", "-q", "-p", "content-check", "--", "--write"])
+                        .current_dir(&root)
+                        .status();
+                    !status.is_ok_and(|s| s.success())
+                }
+            }
         }
         Some("doctor") => doctor::run(&root, flag("--strict"), flag("--json")),
         Some("edit") => play::edit(&root, &args[1..]),

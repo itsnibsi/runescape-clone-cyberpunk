@@ -3,6 +3,7 @@ extends SceneTree
 ## Run: godot --headless --path client -s res://addons/jig/model_test.gd  (prints JIG_TEST_OK or JIG_TEST_FAIL)
 
 const Model := preload("res://addons/jig/diagnostics_model.gd")
+const Explorer := preload("res://addons/jig/explorer_model.gd")
 const DIR := "res://addons/jig/fixtures/"
 
 var _failures: Array[String] = []
@@ -15,6 +16,7 @@ func _init() -> void:
 	_paths_and_targets()
 	_external_command()
 	_doctor()
+	_explorer()
 	if _failures.is_empty():
 		print("JIG_TEST_OK")
 		quit(0)
@@ -102,3 +104,28 @@ func _doctor() -> void:
 	_eq(d.tools[2].found, "", "doctor: null found is empty")
 	_eq(d.tools[2].status, "miss", "doctor: status")
 	_eq(Model.parse_doctor("nope").error != "", true, "doctor: prose is an error")
+
+func _explorer() -> void:
+	var index := Explorer.parse_index(_fixture("index.json"))
+	_eq(index.error, "", "index: no error")
+	_eq(index.entries.size(), 7, "index: entries")
+	_eq(Explorer.kinds(index.entries), ["item", "npc", "object", "recipe", "shop"], "index: kinds sorted")
+	_eq(index.entries[0].key, "item.ration_bar", "index: entries sorted by key")
+	_eq(index.entries[0].name, "Ration bar", "index: name")
+	_eq(Explorer.filter(index.entries, "", "").size(), 7, "filter: none")
+	_eq(Explorer.filter(index.entries, "item", "").size(), 3, "filter: by kind")
+	_eq(Explorer.filter(index.entries, "", "MATERIALS").size(), 1, "filter: text matches the file, any case")
+	_eq(Explorer.filter(index.entries, "", "bel").size(), 2, "filter: text matches key and name")
+	_eq(Explorer.filter(index.entries, "npc", "shiv").size(), 0, "filter: both apply")
+	_eq(Explorer.used_by(index, "item.scrap_steel"), ["recipe.shiv", "script:quests/foreman_odum.luau"], "used by")
+	_eq(Explorer.used_by(index, "npc.shopkeeper_bel"), [], "used by nothing")
+	_eq(Explorer.uses(index, "recipe.shiv"), ["item.scrap_steel", "item.shiv", "object.workbench"], "uses")
+	_eq(Explorer.reference_path(index, "recipe.shiv", "D:/p"), "D:/p/content/data/recipes/fabrication.toml", "path of a definition")
+	_eq(Explorer.reference_path(index, "script:quests/q.luau", "D:/p"), "D:/p/content/scripts/server/quests/q.luau", "path of a script")
+	_eq(Explorer.reference_path(index, "item.nothing", "D:/p"), "", "unknown key has no path")
+	_eq(Explorer.parse_index("error: cargo").error != "", true, "index: prose is an error")
+	_eq(Explorer.parse_index('{"version":9,"definitions":{},"used_by":{}}').error != "", true, "index: other version refused")
+	_eq(Explorer.name_problem("lost_dog"), "", "name: fine")
+	_eq(Explorer.name_problem("Lost Dog") != "", true, "name: spaces and capitals refused")
+	_eq(Explorer.name_problem("") != "", true, "name: empty refused")
+	_eq(Explorer.new_args("quest", "lost_dog"), PackedStringArray(["new", "quest", "lost_dog"]), "new: args")

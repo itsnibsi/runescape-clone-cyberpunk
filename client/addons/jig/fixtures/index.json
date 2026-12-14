@@ -1,0 +1,65 @@
+{
+ "definitions": {
+  "item.ration_bar": {
+   "file": "data/items/food.toml",
+   "id": 9,
+   "kind": "item",
+   "name": "Ration bar"
+  },
+  "item.scrap_steel": {
+   "file": "data/items/materials.toml",
+   "id": 2,
+   "kind": "item",
+   "name": "Scrap steel"
+  },
+  "item.shiv": {
+   "file": "data/items/gear.toml",
+   "id": 25,
+   "kind": "item",
+   "name": "Shiv"
+  },
+  "npc.shopkeeper_bel": {
+   "file": "data/npcs/junction.toml",
+   "id": 5,
+   "kind": "npc",
+   "name": "Bel"
+  },
+  "object.workbench": {
+   "file": "data/objects/junction.toml",
+   "id": 21,
+   "kind": "object",
+   "name": "Workbench"
+  },
+  "recipe.shiv": {
+   "file": "data/recipes/fabrication.toml",
+   "id": 5,
+   "kind": "recipe"
+  },
+  "shop.junction_stall": {
+   "file": "data/shops.toml",
+   "id": 1,
+   "kind": "shop",
+   "name": "Bel's stall"
+  }
+ },
+ "used_by": {
+  "item.ration_bar": [
+   "script:objects/street_tech.luau",
+   "shop.junction_stall"
+  ],
+  "item.scrap_steel": [
+   "recipe.shiv",
+   "script:quests/foreman_odum.luau"
+  ],
+  "item.shiv": [
+   "recipe.shiv"
+  ],
+  "object.workbench": [
+   "recipe.shiv"
+  ],
+  "shop.junction_stall": [
+   "npc.shopkeeper_bel"
+  ]
+ },
+ "version": 1
+}

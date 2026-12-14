@@ -4,6 +4,7 @@ extends VBoxContainer
 ## Nothing here waits on `studio`: buttons show a running state at once and the result arrives by signal.
 
 const Model := preload("res://addons/jig/diagnostics_model.gd")
+const Opener := preload("res://addons/jig/opener.gd")
 const CACHE := "res://.godot/jig_last_check.json"
 const EDITOR_SETTING := "jig/external_editor"
 
@@ -260,13 +261,9 @@ func _open_selected() -> void:
 			_open_external(path, row.line)
 
 func _open_external(path: String, line: int) -> void:
-	var settings := EditorInterface.get_editor_settings()
-	var template: String = settings.get_setting(EDITOR_SETTING) if settings.has_setting(EDITOR_SETTING) else Model.DEFAULT_EDITOR
-	var spec := Model.external_command(template, path, line, OS.get_name() == "Windows")
-	if spec.is_empty():
-		OS.shell_open(path)
-	elif OS.create_process(spec[0], PackedStringArray(spec[1])) < 0:
-		_status.text = "Could not start `%s`; change %s in Editor Settings." % [spec[0], EDITOR_SETTING]
+	var problem := Opener.open_external(path, line)
+	if problem != "":
+		_status.text = problem
 
 # --- remembering the last check -------------------------------------------------------------------------------
 

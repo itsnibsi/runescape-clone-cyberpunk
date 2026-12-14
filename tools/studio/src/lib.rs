@@ -3,6 +3,7 @@
 pub mod check;
 pub mod doctor;
 pub mod godot;
+pub mod new;
 pub mod play;
 
 use std::path::{Path, PathBuf};
