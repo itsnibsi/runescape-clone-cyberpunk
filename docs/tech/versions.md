@@ -32,4 +32,4 @@
 Local Godot smoke test (after `cargo build -p client-ext`):
 `<Godot console binary> --headless --path client -- --quit-after-smoke` prints `EXT_OK:<display name>`.
 
-CI runs the full smoke suite (`godot-smoke` job) on Godot 4.8-stable (pinned by SHA-512): Linux on PRs, all three OSes on pushes to `main`.
+CI runs the full smoke suite (`godot-smoke` job) on Godot 4.8-stable (pinned by SHA-512): Linux on PRs, Linux and Windows on pushes to `main`. macOS is not in CI (ADR 0020).

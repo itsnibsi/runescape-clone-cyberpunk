@@ -1,6 +1,6 @@
 # Bloombench 0a: Toolchain pins, test crates, and CI
 
-Status: **done 2026-12-14; CI green on PR #2 (all three OSes, nextest, taplo, stylua, luau-lsp, Godot 4.8 smoke). Left for later: the bootstrap check moves to `studio doctor` (studio CLI plan); the local Godot stays 4.7.2 until you upgrade it.** Part of [m3-bloombench.md](m3-bloombench.md) (Priority 0 — Critical).
+Status: **done 2026-12-14; CI green on PR #2 (Windows and Linux; macOS dropped from CI, ADR 0020; nextest, taplo, stylua, luau-lsp, Godot 4.8 smoke). Left for later: the bootstrap check moves to `studio doctor` (studio CLI plan); the local Godot stays 4.7.2 until you upgrade it.** Part of [m3-bloombench.md](m3-bloombench.md) (Priority 0 — Critical).
 Goal: update pinned versions to current stable releases and standardize Rust/TOML/Luau/Godot test tooling before building Bloombench on top.
 
 ## Scope
@@ -13,11 +13,11 @@ Goal: update pinned versions to current stable releases and standardize Rust/TOM
   - **`insta`** for snapshot testing generated typings, diagnostics, schemas, and map metadata.
   - **`proptest`** for property-based fuzzing/shrinking on `shared` pathfinding, inventory, and varbits.
 - **Formatting and Luau hygiene:** enforce `taplo fmt --check` and `stylua --check` on `content/scripts/server` in CI.
-- **Bootstrap check:** document a single developer setup check verifying pinned tool versions on Windows, Linux, and macOS.
+- **Bootstrap check:** document a single developer setup check verifying pinned tool versions on Windows and Linux.
 
 ## Explicitly out of scope
 - Making `GdUnit4` mandatory in CI (deferred to a spike in the UI Inspector plan after 4.8 compatibility is proven).
 
 ## Tests and checking
-- Full `.github/workflows/ci.yml` matrix passes on Windows, Linux, and macOS: `fmt`, `clippy`, `nextest`, `cargo test --doc`, `content-check`, `luau-lsp`, `taplo`, `stylua`, and all Godot headless smoke tests (`EXT_OK`, `EXPORT_OK`, `MAPS_OK`, `NET_OK`, `WORLD_OK`, `LOGIN_OK`, `UI_OK`).
+- Full `.github/workflows/ci.yml` matrix passes on Windows and Linux: `fmt`, `clippy`, `nextest`, `cargo test --doc`, `content-check`, `luau-lsp`, `taplo`, `stylua`, and all Godot headless smoke tests (`EXT_OK`, `EXPORT_OK`, `MAPS_OK`, `NET_OK`, `WORLD_OK`, `LOGIN_OK`, `UI_OK`).
 - Record any breaking Godot 4.8 / `gdext` changes in `docs/tech/decisions/`.

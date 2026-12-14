@@ -33,7 +33,7 @@ One line per system: what it does, where it lives, design doc. Keep it current.
 | Shared code | Rust crate `shared` used by the server **and** the client GDExtension | Protocol, data definitions, pathfinding, collision formats, constants, XP math |
 | Scripting | **Luau on both sides** via `mlua` (feature `luau`) | Server scripts = content; client scripts = interfaces/cutscenes (RuneTek RuneScript/ClientScript split) |
 | Persistence | **`sqlx`, SQLite now, Postgres-ready** | Repository traits; same migrations for both backends where possible |
-| Platforms | Windows, Linux, macOS | CI builds for all three |
+| Platforms | Windows, Linux, macOS | CI builds and tests Windows and Linux; macOS is untested until it is re-added (ADR 0020) |
 
 **Always verify current versions** of Godot, `gdext`, `mlua`, `sqlx`, `tokio`, etc. before adding or upgrading
 dependencies. Don't rely on remembered version numbers or APIs; check the docs or crates.io, and record

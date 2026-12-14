@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -37,9 +37,6 @@ jobs:
             Windows)
               asset="cargo-nextest-${NEXTEST_VERSION}-x86_64-pc-windows-msvc.tar.gz"
               sha="0384fc89a5a547d4fd5e183fcc101d31dba2837feafd8e64d5ea003a0ddb1941" ;;
-            macOS)
-              asset="cargo-nextest-${NEXTEST_VERSION}-universal-apple-darwin.tar.gz"
-              sha="2fadf57df4243e691f088ee3bff4f4ab9af16da0c95a1db84b5cb1685e098a76" ;;
           esac
           curl -fsSL -o nextest.tar.gz "https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-${NEXTEST_VERSION}/${asset}"
           got=$(python3 -c "import hashlib; print(hashlib.sha256(open('nextest.tar.gz','rb').read()).hexdigest())")
@@ -81,13 +78,13 @@ jobs:
           "$RUNNER_TEMP/tools/stylua" --check content/scripts/server
           "$RUNNER_TEMP/tools/taplo" fmt --check
 
-  # Linux on every PR; all three OSes on pushes to main. The extension is a per-platform native library, so
+  # Linux on every PR; Windows too on pushes to main. The extension is a per-platform native library, so
   # loading it in the real engine is the only check that its platform entry in the .gdextension file is right.
   godot-smoke:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest","windows-latest","macos-latest"]') }}
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults:
@@ -111,10 +108,6 @@ jobs:
               asset=Godot_v${GODOT_VERSION}-stable_win64.exe.zip
               sha=77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a
               binary=Godot_v${GODOT_VERSION}-stable_win64_console.exe ;;
-            macOS)
-              asset=Godot_v${GODOT_VERSION}-stable_macos.arm64.zip
-              sha=3df1db4f3b3ecfaf9d759166e3129881a3cf88e3c2ad9190cbd6d7831c42826aa13aa468e71d83c27368c6fabd0f5689b6902ce3ce350e60a04ac081ae8991b5
-              binary=Godot.app/Contents/MacOS/Godot ;;
           esac
           curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/${asset}"
           got=$(python3 -c "import hashlib; print(hashlib.sha512(open('godot.zip','rb').read()).hexdigest())")

@@ -18,4 +18,4 @@ Goal: replace split PowerShell/loose tool invocations (`tools/check.ps1`, `tools
 ## Tests and checking
 - CLI unit/integration tests for `studio` subcommands, exit codes, and `--json` diagnostic schema.
 - `insta` snapshot tests for generated JSON Schemas and formatted diagnostic output.
-- Verify CI calls `studio` commands cleanly on Windows, Linux, and macOS; update `docs/tech/commands.md` and `docs/tech/system-map.md`.
+- Verify CI calls `studio` commands cleanly on Windows and Linux; update `docs/tech/commands.md` and `docs/tech/system-map.md`.
