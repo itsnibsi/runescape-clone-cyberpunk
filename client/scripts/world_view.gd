@@ -247,6 +247,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		click_at(event.position)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		open_menu(event.position)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_L and event.ctrl_pressed:
+		windows.set_locked(not windows.locked())
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		toggle_run()
 	elif event is InputEventKey and event.pressed and not event.echo and AbilityBar.KEYS.has(event.keycode):
@@ -1425,6 +1427,8 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows = WindowManager.new()
 	layer.add_child(windows)
 	windows.changed.connect(_on_layout_changed)
+	windows.locked_changed.connect(func(on: bool) -> void:
+		notify("Interface locked." if on else "Interface unlocked."))
 	windows.menu_requested.connect(func() -> void:
 		menu.close()
 		settings.close() if settings.visible else settings.open())

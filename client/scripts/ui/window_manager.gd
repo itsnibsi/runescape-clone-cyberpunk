@@ -16,6 +16,8 @@ const REFERENCE := Vector2(1280, 720)
 signal changed(text: String)
 ## The game menu button on the ribbon was pressed.
 signal menu_requested
+## The player locked or unlocked the interface.
+signal locked_changed(on: bool)
 
 var _specs := {}  # id -> {title, content, min, max, home}
 var _layout := {"v": Layout.VERSION, "frames": []}
@@ -40,6 +42,7 @@ func _init() -> void:
 	add_child(ribbon)
 	ribbon.window_pressed.connect(toggle_window)
 	ribbon.menu_pressed.connect(menu_requested.emit)
+	ribbon.lock_pressed.connect(func() -> void: set_locked(not locked()))
 
 func _build_bar() -> void:
 	_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -92,13 +95,16 @@ func set_bar_slots(keys: Array) -> void:
 	_layout["bar"] = keys.duplicate()
 	changed.emit(serialize())
 
-## Windows go back where they started; what is on the ability bar stays.
+## Windows go back where they started; what is on the ability bar stays, and so does the lock.
 func reset() -> void:
 	_drag = {}
 	var bar := bar_slots()
+	var was_locked := locked()
 	_layout = _defaults()
 	if not bar.is_empty():
 		_layout["bar"] = bar
+	if was_locked:
+		_layout["locked"] = true
 	_sync()
 	changed.emit(serialize())
 
@@ -124,13 +130,33 @@ func toggle_window(id: String) -> void:
 		return
 	if is_closed(id) or not is_shown(id):
 		show_window(id)
-	else:
+	elif not locked():
 		close_window(id)
 
 func is_closed(id: String) -> bool:
 	return Layout.is_closed(_layout, id)
 
+## Locked, nothing is moved, resized, regrouped or put away by hand, and a window alone in its frame has no title bar.
+## The ribbon still opens windows and brings tabs forward.
+func locked() -> bool:
+	return Layout.is_locked(_layout)
+
+func set_locked(on: bool) -> void:
+	if on == locked():
+		return
+	if on:
+		set_editing(false)
+		_layout["locked"] = true
+	else:
+		_layout.erase("locked")
+	_sync()
+	changed.emit(serialize())
+	locked_changed.emit(on)
+
+## Editing means unlocked: asking to edit unlocks.
 func set_editing(on: bool) -> void:
+	if on:
+		set_locked(false)
 	if not on:
 		_end_drag()
 	_editing = on
@@ -346,9 +372,10 @@ func _limits(frame: Dictionary) -> Array:
 		smallest.y += UiWindow.BAR_EXTRA
 	return [smallest, largest.max(smallest)]
 
-## Whether a frame shows its window's title: one window alone that is not a fixed piece of the screen like the minimap.
+## Whether a frame shows its window's title: one window alone that is not a fixed piece of the screen like the minimap,
+## and not while the interface is locked.
 func _titled(frame: Dictionary) -> bool:
-	return frame.tabs.size() == 1 and not Layout.SOLO.has(frame.tabs[0])
+	return frame.tabs.size() == 1 and not Layout.SOLO.has(frame.tabs[0]) and not locked()
 
 func _window(id: String) -> Control:
 	var frames: Array = _layout.frames
@@ -392,9 +419,9 @@ func _sync() -> void:
 		_frames.remove_child(spare)
 		spare.queue_free()
 
-## Whether a frame's title bar has a cross: when none of its windows is a fixed piece of the screen.
+## Whether a frame's title bar has a cross: when none of its windows is a fixed piece of the screen, and not while locked.
 func _closable(frame: Dictionary) -> bool:
-	return not frame.tabs.any(func(id: String) -> bool: return Layout.SOLO.has(id))
+	return not locked() and not frame.tabs.any(func(id: String) -> bool: return Layout.SOLO.has(id))
 
 func _sync_ribbon() -> void:
 	var windows := []
@@ -403,7 +430,7 @@ func _sync_ribbon() -> void:
 			var standing := Ribbon.Standing.CLOSED if is_closed(id) \
 				else (Ribbon.Standing.FRONT if is_shown(id) else Ribbon.Standing.BEHIND)
 			windows.append({"id": id, "title": _specs[id].title, "standing": standing})
-	ribbon.show_windows(windows)
+	ribbon.show_windows(windows, locked())
 	ribbon.place(size)
 
 ## Where a frame goes.

@@ -132,3 +132,4 @@ nails, creatures that shoot.
 - Staged new-player interface: a new character starts with only the minimap, chat, ability bar and a ribbon holding
   Inventory and Options; story beats or first use add the rest. Needs a saved "unlocked windows" var (diff review). See
   `docs/plans/2026-12-14-interface-rs3-blend.md`.
+- More Pleasant Acres quests (and XP rewards once scripts can award XP): a separate plan, after the interface work.

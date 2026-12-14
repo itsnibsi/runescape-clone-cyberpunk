@@ -54,7 +54,7 @@ with names and speech over heads following it. Needs a short technical check of 
 behave under Godot's content scale; the result goes in an ADR. Rebinding first needs one input map, as keys are
 hard-coded in `world_view.gd`.
 
-## Order (each: UI smoke test, gallery state, a screenshot beside the book page)
+## Order (each: UI smoke test, gallery state, a screenshot; the book is a catalogue of elements, not a page to match)
 1. Restyle A: frame, title bar and tab row, insets, states (items 1, 2, 3, 7).
 2. Restyle B: right-click menu, orbs, ability bar, hover brackets and wording (4, 5, 6, 10).
 3. Window system: title-bar drag, hide and restore, lock, snap guides and readouts, layouts.

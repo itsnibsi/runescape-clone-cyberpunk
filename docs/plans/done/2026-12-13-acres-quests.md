@@ -1,6 +1,6 @@
 # Reasons to go east: quest proposals
 
-Status: **approved 2026-12-13 and built (quests 2 and 3), to be judged in play; names are drafts (Foreman Odum, the Hostess, Gus, the Line Co. Estates tag).** Correction: quest 1 below is the existing level crossing quest (`crossing.luau`), so nothing was built for it; scripts cannot award XP yet and Infiltration does not exist, so rewards are Scrip and a lore item only. Closes "A reason to go" in `m2-roadmap.md`. No code in
+Status: **approved 2026-12-13 and built (quests 2 and 3), judged fine by the user 2026-12-14; more quests come in a separate plan; names are drafts (Foreman Odum, the Hostess, Gus, the Line Co. Estates tag).** Correction: quest 1 below is the existing level crossing quest (`crossing.luau`), so nothing was built for it; scripts cannot award XP yet and Infiltration does not exist, so rewards are Scrip and a lore item only. Closes "A reason to go" in `m2-roadmap.md`. No code in
 this plan. The quests are Luau scripts and content like "Mara's count"; none needs a protocol change.
 Sources: `regions/cul-de-sacs.md` (hooks 1 to 3), `regions/rust-belt.md`, `factions.md`.
 

@@ -6,6 +6,7 @@ extends Control
 ## The ids it knows, and their order, are `ORDER`; a window that is not registered with the manager gets no button.
 
 signal window_pressed(id: String)
+signal lock_pressed
 signal menu_pressed
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -13,6 +14,8 @@ const WindowIcons := preload("res://scripts/ui/window_icons.gd")
 
 ## Left to right. The windows of the side group follow the messages, as they sit on the screen.
 const ORDER := ["messages", "inventory", "equipment", "skills", "character", "abilities", "journal"]
+## The padlock, between the windows and the menu: its picture is `lock` or `unlock`.
+const LOCK := "lock"
 ## The button that opens the game menu (`Esc`), always last and always there.
 const MENU := "options"
 const CELL := Vector2(26.0, 26.0)
@@ -25,7 +28,7 @@ const PADDING := UiTheme.FRAME
 ## How a window stands. Closed is put away; behind is open under another tab.
 enum Standing { CLOSED, BEHIND, FRONT }
 
-var _entries: Array = []  # {id, title, standing}
+var _entries: Array = []  # {id, title, standing, icon}
 var _hot := -1
 
 func _init() -> void:
@@ -35,10 +38,12 @@ func _init() -> void:
 		_hot = -1
 		queue_redraw())
 
-## `windows` is `[{id, title, standing}]` in the order to show; the menu button is added after them. The ribbon is empty
-## of windows if none are given, so a screen with nothing to open still has its menu.
-func show_windows(windows: Array) -> void:
+## `windows` is `[{id, title, standing}]` in the order to show; the padlock (lit when `locked`) and the menu button are
+## added after them, so a screen with nothing to open still has its menu.
+func show_windows(windows: Array, locked := false) -> void:
 	var made := windows.duplicate(true)
+	made.append({"id": LOCK, "title": "Interface", "standing": Standing.FRONT if locked else Standing.BEHIND,
+		"icon": "lock" if locked else "unlock"})
 	made.append({"id": MENU, "title": "Game menu", "standing": Standing.BEHIND})
 	if made == _entries:
 		return
@@ -78,6 +83,8 @@ func tip_at(point: Vector2) -> Array:
 	var entry: Dictionary = _entries[i]
 	if entry.id == MENU:
 		return [["Open ", UiTheme.TEXT], ["game menu", UiTheme.LABEL]]
+	if entry.id == LOCK:
+		return [["Unlock " if entry.standing == Standing.FRONT else "Lock ", UiTheme.TEXT], ["interface (Ctrl+L)", UiTheme.LABEL]]
 	var verb := "Close " if entry.standing == Standing.FRONT else ("Show " if entry.standing == Standing.BEHIND else "Open ")
 	return [[verb, UiTheme.TEXT], [str(entry.title).to_lower(), UiTheme.LABEL]]
 
@@ -103,6 +110,8 @@ func _gui_input(event: InputEvent) -> void:
 			if i >= 0:
 				if _entries[i].id == MENU:
 					menu_pressed.emit()
+				elif _entries[i].id == LOCK:
+					lock_pressed.emit()
 				else:
 					window_pressed.emit(_entries[i].id)
 
@@ -121,4 +130,4 @@ func _draw() -> void:
 		if front:
 			draw_rect(Rect2(cell.position.x + 3.0, cell.end.y - 3.0, cell.size.x - 6.0, 2.0), UiTheme.AMBER)
 		var color := UiTheme.TEXT if entry.standing != Standing.CLOSED or hot else Color(UiTheme.DIM, 0.55)
-		WindowIcons.draw(self, entry.id, cell.position + (CELL - Vector2(ICON, ICON)) / 2.0 - Vector2(0.0, 1.0), ICON, color)
+		WindowIcons.draw(self, entry.get("icon", entry.id), cell.position + (CELL - Vector2(ICON, ICON)) / 2.0 - Vector2(0.0, 1.0), ICON, color)

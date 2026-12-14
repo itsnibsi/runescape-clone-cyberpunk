@@ -5,7 +5,7 @@ const TileSpaceOf := preload("res://scripts/tile_space.gd")
 ## Joins a second player who walks nearby, clicks a destination for the first, and saves what the camera sees.
 ## `--say="::var crossing 2"` runs a dev command first. `--at=x,y[,level]` first puts the player on that tile (the `::tele` dev command). `--speech` talks to Mara and waits for the answer;
 ## `--select=<name>` chooses that thing's first option just before the picture; `--walk=x,y` sets off just before it, `--run` turns running on first.
-## `--edit` shows the interface being edited, `--esc` the `Esc` screen, `--settings` the Settings window on its Developer
+## `--edit` shows the interface being edited, `--lock` the interface locked, `--esc` the `Esc` screen, `--settings` the Settings window on its Developer
 ## page, `--show=grid,path,...` switches debug overlays on. `--chat` has both players talk and leaves
 ## a long line typed in the box. `--items` fills part of the inventory and drops a few things.
 ## `--make` (with `--at=` beside the workbench) takes some salvage to it and shows the make window.
@@ -263,6 +263,9 @@ func run(args: PackedStringArray) -> void:
 		await get_tree().process_frame
 	if "--edit" in args:
 		world.windows.set_editing(true)
+		await get_tree().process_frame
+	if "--lock" in args:
+		world.windows.set_locked(true)
 		await get_tree().process_frame
 	if "--esc" in args:
 		world.menu.close()

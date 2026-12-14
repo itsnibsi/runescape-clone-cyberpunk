@@ -1023,6 +1023,14 @@ func _model() -> Variant:
 	var fixed: Dictionary = spoiled.closed.messages
 	if fixed.corner != 3 or fixed.x != 12 or fixed.y != 0 or fixed.with != "":
 		return "a damaged closed entry read as %s" % [fixed]
+	# The lock is saved, and only a real true counts.
+	var frozen := _defaults()
+	frozen["locked"] = true
+	if not Layout.is_locked(Layout.parse(Layout.serialize(frozen), defaults)) or Layout.is_locked(defaults):
+		return "the lock was not kept"
+	for odd_lock: Variant in ["yes", 1, null, [], false]:
+		if Layout.is_locked(Layout.parse(JSON.stringify({"v": 1, "locked": odd_lock, "frames": frozen.frames}), defaults)):
+			return "%s locked the layout" % [odd_lock]
 	# A window both shown and listed as closed is shown.
 	var both: Dictionary = Layout.parse(JSON.stringify({"v": 1, "closed": {"inventory": {}}, "frames": [
 		_frame(["inventory"], 3, 12, 12, 200, 300)]}), defaults)
@@ -1262,7 +1270,7 @@ func _ribbon(manager: Control, sent: Array[String]) -> Variant:
 	var at := func(id: String) -> Rect2: return manager.window_rect(id)
 	var home: Rect2 = at.call("messages")
 
-	if manager.ribbon.ids() != ["messages", "inventory", "skills", "options"]:
+	if manager.ribbon.ids() != ["messages", "inventory", "skills", "lock", "options"]:
 		return "the ribbon has %s" % [manager.ribbon.ids()]
 	var ribbon_rect: Rect2 = Rect2(manager.ribbon.position, manager.ribbon.size)
 	if not Rect2(Vector2.ZERO, SCREEN).encloses(ribbon_rect):
@@ -1327,6 +1335,44 @@ func _ribbon(manager: Control, sent: Array[String]) -> Variant:
 	tip = manager.ribbon.tip_at(manager.ribbon_rect("skills").get_center())
 	if tip.map(func(part: Array) -> String: return part[0]) != ["Open ", "skills"]:
 		return "the button of a window put away says %s" % [tip]
+
+	# Locked: no title bars on single windows, no crosses, nothing put away from the ribbon, no editing; and unlocking
+	# is what editing asks for.
+	manager.reset()
+	var bare: Rect2 = manager.content_rect("messages")
+	var locks: Array[bool] = []
+	manager.locked_changed.connect(func(on: bool) -> void: locks.append(on))
+	sent.clear()
+	click.call(manager.ribbon_rect("lock").get_center())
+	if not manager.locked() or locks != [true] or sent.size() != 1 or not JSON.parse_string(sent.back()).get("locked", false):
+		return "the padlock did not lock: %s, told %s, saved %d" % [manager.locked(), locks, sent.size()]
+	if manager.content_rect("messages").size.y <= bare.size.y or manager.close_rect("skills").has_area():
+		return "locked, messages is %s (was %s), and skills has a cross: %s" % [manager.content_rect("messages"), bare, manager.close_rect("skills")]
+	if manager.tab_rect("inventory").has_area() == false or manager.ribbon.standing("lock") != 2:
+		return "a tabbed frame lost its tabs, or the padlock is not lit"
+	click.call(manager.ribbon_rect("skills").get_center())  # skills is in front: locked, it stays
+	if manager.is_closed("skills"):
+		return "the ribbon put a window away while locked"
+	click.call(manager.ribbon_rect("inventory").get_center())  # but a tab behind can still be brought forward
+	if not manager.is_shown("inventory"):
+		return "the ribbon would not bring a tab forward while locked"
+	manager.apply(manager.serialize())
+	if not manager.locked():
+		return "the lock was lost on reading the layout back"
+	manager.reset()
+	if not manager.locked():
+		return "reset layout undid the lock"
+	manager.set_editing(true)
+	if manager.locked() or not manager.editing() or locks != [true, false]:
+		return "editing did not unlock: locked %s, told %s" % [manager.locked(), locks]
+	manager.set_editing(false)
+	if manager.content_rect("messages").size.y != bare.size.y:
+		return "unlocked, messages is %s, not %s" % [manager.content_rect("messages"), bare]
+	click.call(manager.ribbon_rect("lock").get_center())
+	var padlock: Array = manager.ribbon.tip_at(manager.ribbon_rect("lock").get_center()).map(func(part: Array) -> String: return part[0])
+	if padlock != ["Unlock ", "interface (Ctrl+L)"]:
+		return "the padlock says %s" % [padlock]
+	manager.set_locked(false)
 
 	# Resetting brings everything back.
 	manager.reset()

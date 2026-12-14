@@ -3,8 +3,12 @@
 ## A *layout* is `{"v": 1, "frames": [frame]}` and a *frame* is
 ## `{"tabs": [id], "active": id, "corner": 0..3, "x", "y", "w", "h"}`. Corners run top-left, top-right, bottom-left,
 ## bottom-right, and `x`/`y` are the distance in from that corner, so a window stays by its corner when the screen
-## changes size. Every window is in exactly one frame; none can be hidden. Later frames are drawn on top. A layout may
-## also hold `bar`, the ability keys on the ability bar by slot.
+## changes size. Every window is in exactly one frame, or is *closed*. Later frames are drawn on top. A layout may also hold
+## `bar`, the ability keys on the ability bar by slot; `closed`, `{id: {corner, x, y, w, h, with}}`, the windows put
+## away (by the ribbon or a title bar's cross), each with the frame it left and a window it shared that frame with
+## (`SOLO` windows cannot be closed); and `locked`, true when the arrangement is frozen: nothing is moved, resized,
+## regrouped or put away by hand, and a window alone in a frame loses its title bar. (`hidden`, an older key, is
+## ignored: such layouts show everything.)
 ##
 ## The saved text comes from the server and may be anything, so `parse` repairs or replaces whatever it must.
 
@@ -130,6 +134,8 @@ static func parse(text: String, defaults: Dictionary, mins := {}) -> Dictionary:
 	var out := {"v": VERSION, "frames": frames}
 	if not closed.is_empty():
 		out["closed"] = closed
+	if data.get("locked") is bool and data.locked:
+		out["locked"] = true
 	# Which ability sits in which slot of the bar travels with the layout.
 	if data.get("bar") is Array:
 		out["bar"] = data.bar.slice(0, 12).map(func(key: Variant) -> String: return key if key is String else "")
@@ -200,6 +206,9 @@ static func bring_forward(layout: Dictionary, id: String) -> void:
 static func _raise(layout: Dictionary, frame: Dictionary) -> void:
 	layout.frames.erase(frame)
 	layout.frames.append(frame)
+
+static func is_locked(layout: Dictionary) -> bool:
+	return layout.get("locked") is bool and layout.locked
 
 ## Whether `id` is put away.
 static func is_closed(layout: Dictionary, id: String) -> bool:

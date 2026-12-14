@@ -12,7 +12,8 @@ Read `docs/design/interface.md` first.
 - Spacing and type come from the scale in `client/scripts/ui/ui_theme.gd` (`PAD`, `GAP`, `TIGHT`, `FONT`, the `Title`,
   `Note` and `Card` variations). Add to it there rather than writing a number in a panel.
 - Quiet worn steel: thin frames, dark see-through faces, muted amber only for selected, hovered or edited. No stickers,
-  tape or scanlines. Colours and the three fonts are in `ui_theme.gd`, from `docs/concept/ui-look-and-feel.pdf`.
+  tape or scanlines. Colours and the three fonts are in `ui_theme.gd`. The concept books (`docs/concept/`) are now only a
+  catalogue of interface elements to draw on when building a new kind of panel; no side-by-side checks against them.
   Textures come from `client/tools/make_ui_textures.gd`.
 - Panels keep a uniform, landscape default shape: wider rather than taller (the user's wish).
 - Every clickable thing has a clear silhouette, hover feedback, a right-click menu and an examine text.

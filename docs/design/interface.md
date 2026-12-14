@@ -55,6 +55,10 @@ tooltip.
   `Esc` screen), which is always there. A button opens its window, brings it forward if it is a tab behind, or puts it
   away if it is in front (lit with an amber line when in front, dim when put away). Hovering shows what a click does
   ("Close inventory") at the pointer, at once. The minimap and ability bar are fixed and have no button or cross.
+- **Lock:** the padlock on the ribbon (lit when locked) or `Ctrl+L`. Locked, a window alone in its frame loses its
+  title bar and every cross goes; tabbed frames keep their tab row. Nothing can be dragged, and the ribbon only opens
+  windows and brings tabs forward (it will not put one away). Editing the interface unlocks. Saved in the layout
+  (`locked`); Reset layout keeps it.
 - **Putting a window away:** the ribbon, or the cross at the right of a title bar (not while editing, where the corner
   grip is). The layout remembers the frame it left (`closed` in `layout.gd`: where it was and a window it shared it
   with), so it comes back as a tab of that window if that is showing, else alone where it was. Reset layout brings
