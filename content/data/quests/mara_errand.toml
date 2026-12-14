@@ -1,0 +1,46 @@
+[quest.errand]
+name = "Mara's count"
+var = "var.mara_errand"
+start = "Mara, on the square in Brakeman's Cross, is one short of something."
+giver = "Mara, Brakeman's Cross"
+
+[[quest.errand.log]]
+at = [1, 2, 3]
+text = "Mara counts forty-one crates: paid for, not collected. The bottom one is sitting in a puddle."
+
+[[quest.errand.log]]
+at = [2, 3]
+text = "I brought her a plank to stand it on. She paid 10 Scrip, against the cargo."
+
+[[quest.errand.log]]
+at = [2]
+text = "Stationmaster Ostrik wants to hear forty-two. Mara wants my number."
+
+[[quest.errand.log]]
+at = [3]
+text = "I gave Mara my number."
+
+[[quest.errand.steps]]
+at = [1]
+having = "item.plank"
+text = "Give Mara the plank"
+places = [[30, 34, 0]]
+
+[[quest.errand.steps]]
+at = [1]
+text = "Find Mara a plank"
+places = [[18, 16, 0]]
+
+[[quest.errand.steps]]
+at = [2]
+text = "Answer Mara's question"
+places = [[30, 34, 0]]
+
+# Mara's errand: 0 not asked, 1 asked for the plank, 2 plank handed over and the question open, 3 done.
+[var.mara_errand]
+type = "int"
+sync = true
+
+# What you told Mara the number was: 41 or 42.
+[var.mara_told]
+type = "int"

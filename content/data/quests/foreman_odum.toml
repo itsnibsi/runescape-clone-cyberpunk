@@ -1,0 +1,3 @@
+# Jobs done for the cokeworks foreman. Only his talk reads it.
+[var.coke_jobs]
+type = "int"

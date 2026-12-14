@@ -3,6 +3,13 @@
 Definitions live in `content/data/**/*.toml`; numeric ids live in `content/ids.lock`. Code, scripts and maps refer to content
 by key (`item.scrap_steel`). The loader is `shared::content`.
 
+Layout: shared definitions sit in flat files by kind (`items.toml`, `npcs.toml`, ...); engine-wide vars are in
+`core/vars.toml`. Each quest has one file, `quests/<name>.toml`, holding its `[quest.*]` journal and marker tables, its
+`[var.*]`, and any item only that quest uses; the script of the same name is `scripts/server/quests/<name>.luau`. Any file
+may hold any kind, so this is convention, not a rule the loader checks.
+Quest tables: `places` are `[x, y, level]`; list a way there from other levels after the goal. `done` lists, per ending
+(var values with no step), the rewards the quest-complete card shows; the scripts grant them.
+
 ## Format
 The table header gives the kind and name. Names are a lowercase letter followed by lowercase letters, digits or `_`. Files
 and folders may be arranged any way (by region, by system); a key may be defined only once.

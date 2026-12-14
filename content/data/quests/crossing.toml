@@ -1,0 +1,74 @@
+[quest.crossing]
+name = "The level crossing"
+var = "var.crossing"
+start = "Marjorie runs Pleasant Acres, far east along the road. Go and be noticed."
+giver = "Marjorie, Pleasant Acres"
+
+[[quest.crossing.log]]
+at = [1, 2, 3, 4, 5, 6]
+text = "Marjorie fined me for walking on a lawn."
+
+[[quest.crossing.log]]
+at = [2, 3, 4, 5]
+text = "I appealed. It turns on who owns the level crossing, and the deed is meant to be in the archive upstairs in the clubhouse. The drawer may need Salvaging 5."
+
+[[quest.crossing.log]]
+at = [3, 4, 5]
+text = "The deed was signed out to the marshalling yard, under the embankment west of the cokeworks, and never came back."
+
+[[quest.crossing.log]]
+at = [4]
+text = "I handed Marjorie the deed. The notice is withdrawn and the finder's fee was 120 Scrip."
+
+[[quest.crossing.log]]
+at = [5]
+text = "The deed stays with the junction. There will be a meeting."
+
+[[quest.crossing.log]]
+at = [6]
+text = "I paid the 25 Scrip. Marjorie would still hear an appeal."
+
+[[quest.crossing.steps]]
+at = [1]
+text = "Answer Marjorie's notice"
+places = [[476, 18, 0], [473, 5, 1], [206, 52, -1]]
+
+[[quest.crossing.steps]]
+at = [2, 3]
+having = "item.crossing_deed"
+text = "Take the deed to Marjorie"
+places = [[476, 18, 0], [473, 5, 1], [206, 52, -1]]
+
+[[quest.crossing.steps]]
+at = [2]
+text = "Search the archive upstairs"
+places = [[480, 11, 1], [473, 5, 0], [206, 52, -1]]
+
+[[quest.crossing.steps]]
+at = [3]
+text = "Get the deed from the Shunter"
+places = [[240, 52, -1], [206, 52, 0], [473, 5, 1]]
+
+[[quest.crossing.done]]
+at = [4]
+rewards = ["120 Scrip"]
+
+[var.crossing]
+type = "int"
+sync = true
+
+[item.violation_notice]
+model = "items/violation_notice.tscn"
+name = "Violation notice"
+examine = "Offence: standing near a lawn, with intent."
+value = 0
+weight_g = 5
+tradeable = false
+
+[item.crossing_deed]
+model = "items/crossing_deed.tscn"
+name = "Crossing deed"
+examine = "Who owns the level crossing, in writing, with a tea ring on it."
+value = 0
+weight_g = 20
+tradeable = false

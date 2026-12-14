@@ -35,7 +35,7 @@ fog over your feet).
   crossing belongs to the junction.
 - The old outskirts scene was replaced by the generated landscape. It had no hand edits.
 - The junction got two short road stubs and lost five trees, to join the roads outside.
-- Quest start hints and Mara's journal entry are new working text (`content/data/quests.toml`).
+- Quest start hints and Mara's journal entry are new working text (`content/data/quests/<name>.toml`).
 - Fog and light above ground were changed to make the land readable. Constants are at the top of
   `client/scripts/world_view.gd` (`HAZE_FROM`, `HAZE_TO`, `HAZE`).
 - Quest guidance: option A (a marker), which I had recommended and you did not object to.

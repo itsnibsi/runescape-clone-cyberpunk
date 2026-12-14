@@ -28,7 +28,7 @@ end)
 | `message(text)` | A line in the Messages window, from the game |
 | `has(item, count)` | Whether the inventory holds that many (`count` defaults to 1) |
 | `exchange({ take = { [item] = n }, give = { [item] = n } })` | All of it or nothing; returns which. Saved and audited at once |
-| `var(key)`, `set_var(key, value)` | Read and write a character's var (`data/vars.toml`); saved at once |
+| `var(key)`, `set_var(key, value)` | Read and write a character's var (the `[var.*]` tables (`data/core/vars.toml`, or the quest's own file in `data/quests/`)); saved at once |
 | `fit_implant(item)`, `remove_implant(item)` | Move one between the inventory and its implant slot; return whether they could. Saved and audited at once |
 | `fitted(item)`, `charge()`, `recharge()` | Whether it is fitted; the implant charge (0-100); fill it (false if full) |
 | `level_of(skill)` | The character's level in a skill (`"salvaging"`), for skill checks |
@@ -164,7 +164,7 @@ scripts **cannot** change authoritative state. They can only read synced vars an
   generated and stored in a lock file so saves and protocol IDs stay stable.
 
 ## Quest markers
-`content/data/quests.toml` says where each quest wants the player next: for values of its var (which must have
+`content/data/quests/<name>.toml` says where each quest wants the player next: for values of its var (which must have
 `sync = true`), optionally only while an item is carried, a few words and one or more `[x, y, level]` places. A quest's `start`
 line tells the journal where to take it up while its var is 0; any other value with no step reads as complete. The client
 marks the first place on the player's level (list the ladder or stairs that lead to the goal after the goal itself),

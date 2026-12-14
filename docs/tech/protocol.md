@@ -79,7 +79,7 @@ synced var.
 
 ### Protocol 23 (synced vars)
 Server adds `Vars { values }` (34): `(content id, value)` for the recipient's variables marked `sync = true` in
-`data/vars.toml`, all of them after joining and then each as it changes. The client uses them to show where a quest
+the `[var.*]` tables (`data/core/vars.toml`, or the quest's own file in `data/quests/`), all of them after joining and then each as it changes. The client uses them to show where a quest
 wants it next; it never sets one.
 
 ### Protocol 22 (levels)

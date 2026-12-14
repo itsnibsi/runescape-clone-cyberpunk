@@ -1,6 +1,6 @@
 extends Node3D
 ## Where the quest in hand wants you next: an amber marker over the spot, with a few words. It works out the step from
-## the quest's data (`content/data/quests.toml`), the vars the server sends and what is carried; the minimap shows the
+## the quest's data (`content/data/quests/<name>.toml`), the vars the server sends and what is carried; the minimap shows the
 ## same place. When the goal is on another level, the data names the ladder or stairs on the way.
 
 const TileSpace := preload("res://scripts/tile_space.gd")
