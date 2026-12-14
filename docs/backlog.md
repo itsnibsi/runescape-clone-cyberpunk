@@ -131,3 +131,5 @@ nails, creatures that shoot.
   Inventory and Options; story beats or first use add the rest. Needs a saved "unlocked windows" var (diff review). See
   `docs/plans/2026-12-14-interface-rs3-blend.md`.
 - More Pleasant Acres quests (and XP rewards once scripts can award XP): a separate plan, after the interface work.
+
+- **Quest map pointer:** a "show me" marker for a quest's next step. Needs the world map. (Asked for 2026-12-14, parked.)

@@ -41,7 +41,7 @@ Status: **Built** (in the game), **Planned** (in the RS3-blend or restyle plan),
 | Vitals | health, adrenaline, implant charge as bars on the ability bar; run as an orb on the minimap | Built (2026-12-14); effect icons with timers above the bar |
 | Ability bar | slots, adrenaline meter, wraps to fit | Built |
 | Effects strip | helpful, harmful, implant, with time left | Built; icons with timers Planned |
-| Target box | name and level, health, effects | Built |
+| Enemy strip | name, level, health bar with number, effects | Built |
 | Hits over heads | damage, critical, blocked, heal, bleed, miss | Built |
 | Low life warning | off, red rim breathing | Built |
 | XP drops | per skill, grouped by tick | Built |

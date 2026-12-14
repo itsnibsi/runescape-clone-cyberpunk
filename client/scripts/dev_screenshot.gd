@@ -287,7 +287,10 @@ func run(args: PackedStringArray) -> void:
 		world.banner.announce("Fishing level 15", "You can now catch eel.")
 		world.combat_hud.show_self({"Guarding": 6.0, "Bleeding": 3.0}, 18, 100, Vector2(640, 636), 0.1)
 		world.ability_bar.set_health(18, 100)
-		await get_tree().create_timer(1.0).timeout
+		for id: int in world.views:  # every kind of blow on everyone, to see the splats
+			for kind: String in ["hit", "miss", "guarded", "sure", "over_time"]:
+				world.views[id].show_hit(7, kind)
+		await get_tree().create_timer(0.3).timeout
 	for arg: String in args:  # --opacity=0.5 draws the windows' faces half solid
 		if arg.begins_with("--opacity="):
 			world.windows.set_opacity(float(arg.trim_prefix("--opacity=")))

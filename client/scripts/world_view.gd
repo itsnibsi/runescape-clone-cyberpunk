@@ -316,6 +316,7 @@ func _apply_preferences() -> void:
 		return a.begins_with("--screenshot=") or a.begins_with("--quit-after"))
 	preferences = Preferences.new("" if scripted else Preferences.DEFAULT_PATH)
 	binds.use(preferences)
+	combat_hud.use_preferences(preferences)
 	dev_view.set_mode(preferences.read("display", "dev_view", int(dev_view.mode)))
 	if OS.is_debug_build():
 		for name: String in DevOverlays.NAMES:
@@ -363,18 +364,15 @@ func _draw_overlays() -> void:
 				TileSpace.to_world(Vector2(tile), 0.05)]
 	overlays.update(_library, TileSpace.to_tile(views[own].position), plane, pointer, ids)
 
-## The target box, what is true of us and the low health rim, from what the views already know.
+## The enemy strip, what is true of us and the low health rim, from what the views already know.
 func _draw_combat(delta: float) -> void:
 	var shown := {}
-	var above := Vector2.ZERO
 	if views.has(combat_hud.target) and npcs.has(combat_hud.target):
 		var def: Dictionary = npcs[combat_hud.target]
 		var health: Vector2i = views[combat_hud.target].health()
 		shown = {"name": def.name, "level": def.level, "current": health.x, "max": health.y,
 			"effects": views[combat_hud.target].effects_text()}
-		var view: Node3D = views[combat_hud.target]
-		above = rig.camera.unproject_position(view.position + Vector3.UP * (view.bounds().size.y + 0.4))
-	combat_hud.show_target(shown, above, delta)
+	combat_hud.show_target(shown, delta)
 	var own: int = conn.own_id()
 	var bar: Rect2 = windows.window_rect("bar")
 	combat_hud.show_self(views[own].effects() if views.has(own) else {}, _health.x, _health.y,
