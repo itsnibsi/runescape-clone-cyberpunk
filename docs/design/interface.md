@@ -34,9 +34,9 @@ bar** (`ui_window.gd`): a window alone in its frame shows its name in small mono
 frame of several windows shows its tabs there (the front one bright with an amber line under it). The minimap and ability
 bar (`Layout.SOLO`) have no bar. Chat, text fields and the search boxes are **insets**: near black with a thin edge
 (`Inset`, `LineEdit`, `ChatInput` in `ui_theme.gd`). While dragging an item the slot it left is outlined dashed in
-grey and the slot it would land on dashed in amber. The look follows the book's style tile, with the departures decided
-in `docs/plans/2026-12-13-interface-restyle-and-windows.md`. No stickers, tape or scanlines. Colours and fonts follow the style tile in
-`docs/concept/ui-look-and-feel.pdf`: warm dark bezels and off-white text; Inter for menus and body, Barlow Condensed
+grey and the slot it would land on dashed in amber. The look is decided in
+`docs/plans/2026-12-13-interface-restyle-and-windows.md` and `docs/plans/2026-12-14-interface-rs3-blend.md`. No stickers,
+tape or scanlines. Colours and fonts are in `ui_theme.gd`: warm dark bezels and off-white text; Inter for menus and body, Barlow Condensed
 for panel titles, IBM Plex Mono for chat and messages (`client/assets/third_party/fonts/`, OFL).
 
 - Colours and the theme: `ui/ui_theme.gd`. Top-level controls set `theme = UiTheme.theme()`; panels pick a variation

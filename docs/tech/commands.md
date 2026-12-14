@@ -17,11 +17,6 @@ Keep this current. `tools/check.ps1` runs the format, lint, test and content che
 - After adding third-party textures: `... --headless --path client -s res://tools/stylize_textures.gd` (shrinks and flattens them into our look).
 - Item art after adding an item: `... --headless --path client -s res://tools/make_item_models.gd`, `... --path client -s res://tools/render_item_icons.gd` (opens a window), then `... --headless --path client --import`.
 
-## Concept book pages as images
-`scoop install poppler` provides `pdftoppm`. Render a book to `target/concept/` (ignored by git), then open the PNGs:
-`pdftoppm -r 80 -png docs/concept/ui-look-and-feel.pdf target/concept/ui` (15 pages: `ui-01.png` is screen 01 (HUD), `ui-02`
-the style tile, `ui-03` onward screens 02 to 14); the same for `concept-art-book.pdf` (15 pages). Raise `-r` to read small
-text. Claude Code's own PDF reader needs a restart after installing poppler to see it on the path.
 Dev screenshots: `--screenshot=` is saved relative to the directory you launch from, not to `client/`, so give an
 **absolute path** (a `../target/...` path silently wrote nothing). Run one screenshot at a time with a timeout, and check
 the file exists before the next. Last checked 2026-12-13: all of `--items --gear`, `--menu`, `--edit`, `--settings`,

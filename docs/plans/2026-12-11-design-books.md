@@ -1,6 +1,6 @@
 # Using the two design books
 
-Status: **approved 2026-12-11**, with every recommendation below. Item 1 (theme) is built. Sources: `docs/concept/ui-look-and-feel.pdf` (14 screens) and
+Status: **approved 2026-12-11; the books themselves were removed from the repo on 2026-12-14 (kept only as a list of interface element types, `docs/design/ui-elements.md`)**, with every recommendation below. Item 1 (theme) is built. Sources: `docs/concept/ui-look-and-feel.pdf` (14 screens) and
 `docs/concept/concept-art-book.pdf` (13 plates). They are direction, not specification.
 
 ## Recommended: look now, systems when their step comes

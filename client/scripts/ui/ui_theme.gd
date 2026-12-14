@@ -1,7 +1,7 @@
 ## The interface's look in one place: its colours and the theme built from the textures in `res://ui/`
 ## (painted by `tools/make_ui_textures.gd`). Top-level controls set `theme = UiTheme.theme()` on themselves.
 
-# The tokens of the style tile in `docs/concept/ui-look-and-feel.pdf`.
+# The colour tokens (from the style tile of the original concept book, since removed; these constants are the truth).
 const STEEL := Color("4a443c")
 const HIGHLIGHT := Color("6a6258")
 ## The window frame's gradient (top to bottom), the bar across a window's top, and the near-black well of a text field.

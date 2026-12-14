@@ -1,7 +1,7 @@
 # Brakeman's Cross (first area)
 
 The town is **Brakeman's Cross**, in **Cinder Valley** (the Rust Belt), and its salvage yard is **Pell's Yard** (decided
-2026-12-11, from `docs/concept/`). "The junction" stays as a working label in code and docs. The medic is
+2026-12-11, from the concept books, since removed). "The junction" stays as a working label in code and docs. The medic is
 **Dr. Lask**, who will also fit implants. Other names of people below are drafts.
 
 ## Premise
