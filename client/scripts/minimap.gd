@@ -1,6 +1,6 @@
 extends Control
 ## The minimap: a drawn map that turns with the camera and fills its window, with a round compass in its top-left
-## corner and the run, health and adrenaline orbs down its right side. A bigger window shows more of the town. It only shows what it is told and
+## corner and the run orb opposite. A bigger window shows more of the town. It only shows what it is told and
 ## reports clicks.
 
 const MinimapMath := preload("res://scripts/minimap_math.gd")
@@ -13,6 +13,7 @@ signal run_requested
 
 const CORNER := 18.0  # radius of the compass and the orb
 const INSET := 4.0
+const CLOCK := Vector2(CORNER * 2.0, 20.0)
 const MIN_SCALE := 3.0
 const MAX_SCALE := 10.0
 const ZOOM_STEP := 1.15
@@ -50,12 +51,9 @@ var plane := 0
 var _map := Control.new()
 var _compass := Round.new()
 var _orb := Round.new()
-var _life := Round.new()
-var _rush := Round.new()
-var _cell := Round.new()
-var _charge := 100
-var _adrenaline := 0
-var _health := Vector2i(100, 100)
+var _atlas := Round.new()  # the world map button, dim until there is a world map
+var _clock := Control.new()
+var _minute := -1
 
 ## A control that is only clickable inside its circle.
 class Round extends Control:
@@ -70,22 +68,17 @@ func _init() -> void:
 		var button: Control = corner[0]
 		button.size = Vector2(CORNER, CORNER) * 2.0
 		_add(button, corner[1], _button_input.bind(button, corner[2]))
-	_life.size = Vector2(CORNER, CORNER) * 2.0
-	_life.mouse_filter = Control.MOUSE_FILTER_PASS
-	_life.draw.connect(_draw_life)
-	add_child(_life)
-	_life.tooltip_text = "Health 100 / 100"
-	_rush.size = Vector2(CORNER, CORNER) * 2.0
-	_rush.mouse_filter = Control.MOUSE_FILTER_PASS
-	_rush.draw.connect(_draw_rush)
-	add_child(_rush)
-	_rush.tooltip_text = "Adrenaline 0%"
-	# Implant charge, shown while something is fitted.
-	_cell.size = Vector2(CORNER, CORNER) * 2.0
-	_cell.mouse_filter = Control.MOUSE_FILTER_PASS
-	_cell.draw.connect(_draw_charge)
-	_cell.visible = false
-	add_child(_cell)
+	# The world map does not exist yet: the button holds its place and says so.
+	_atlas.size = Vector2(CORNER, CORNER) * 2.0
+	_atlas.mouse_filter = Control.MOUSE_FILTER_PASS
+	_atlas.draw.connect(_draw_atlas)
+	_atlas.tooltip_text = "World map (not built yet)"
+	add_child(_atlas)
+	_clock.size = CLOCK
+	_clock.mouse_filter = Control.MOUSE_FILTER_PASS
+	_clock.draw.connect(_draw_clock)
+	_clock.tooltip_text = "Local time"
+	add_child(_clock)
 	_orb.tooltip_text = "Run (R)"
 	_compass.tooltip_text = "Face north"
 	resized.connect(_arrange)
@@ -94,10 +87,8 @@ func _arrange() -> void:
 	_map.size = size
 	_compass.position = Vector2(INSET, INSET)
 	_orb.position = Vector2(size.x - CORNER * 2.0 - INSET, INSET)
-	_life.position = _orb.position + Vector2(0.0, CORNER * 2.0 + INSET)
-	_rush.position = _life.position + Vector2(0.0, CORNER * 2.0 + INSET)
-	# Under the compass: the right side is full at the smallest size.
-	_cell.position = _compass.position + Vector2(0.0, CORNER * 2.0 + INSET)
+	_atlas.position = _compass.position + Vector2(0.0, CORNER * 2.0 + INSET)
+	_clock.position = Vector2(size.x - CLOCK.x - INSET, _orb.position.y + CORNER * 2.0 + INSET)
 	_map.queue_redraw()
 
 ## `PASS` with accepted clicks: buttons stop here, while a camera drag crossing the map carries on.
@@ -143,37 +134,6 @@ func show_run(percent: float, on: bool) -> void:
 		_running = on
 		_orb.queue_redraw()
 
-## Health, always on screen: a red orb under the run orb that fills as health does.
-func show_health(current: int, maximum: int) -> void:
-	if Vector2i(current, maximum) != _health:
-		_health = Vector2i(current, maximum)
-		_life.tooltip_text = "Health %d / %d" % [current, maximum]
-		_life.queue_redraw()
-
-func health_text() -> String:
-	return str(_health.x)
-
-## Adrenaline, under the health orb: an amber ring that closes as it builds.
-func show_adrenaline(percent: int) -> void:
-	if percent != _adrenaline:
-		_adrenaline = percent
-		_rush.tooltip_text = "Adrenaline %d%%" % percent
-		_rush.queue_redraw()
-
-func adrenaline_text() -> String:
-	return str(_adrenaline)
-
-## Implant charge, under the compass: a teal ring that opens as it is spent.
-func show_charge(percent: int, fitted: bool) -> void:
-	_charge = percent
-	_cell.visible = fitted
-	_cell.tooltip_text = "Implant charge %d%%" % percent
-	_cell.queue_redraw()
-
-## What the charge orb reads, or "" while it is hidden.
-func charge_text() -> String:
-	return str(_charge) if _cell.visible else ""
-
 ## A gauge: a dark disc, a faint full track and a ring of `share` in the stat's own colour, as on the style tile.
 func _ring(on: Control, centre: Vector2, share: float, color: Color) -> void:
 	on.draw_circle(centre, CORNER - 1.0, Color(UiTheme.OUTLINE, 0.85))
@@ -181,26 +141,23 @@ func _ring(on: Control, centre: Vector2, share: float, color: Color) -> void:
 	if share > 0.0:
 		on.draw_arc(centre, CORNER - 4.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(share, 0.0, 1.0), 40, color, 3.0, true)
 
-func _draw_charge() -> void:
-	var centre := _dial(_cell)
-	_ring(_cell, centre, _charge / 100.0, UiTheme.CHARGE)
-	_letter(_cell, centre, str(_charge), 13, UiTheme.TEXT)
-
-func _draw_rush() -> void:
-	var centre := _dial(_rush)
-	_ring(_rush, centre, _adrenaline / 100.0, UiTheme.ADRENALINE)
-	_letter(_rush, centre, adrenaline_text(), 13, UiTheme.TEXT)
-
-func _draw_life() -> void:
-	var centre := _dial(_life)
-	var share := clampf(float(_health.x) / float(maxi(_health.y, 1)), 0.0, 1.0)
-	# Brighter when badly hurt, so it is noticed without flashing.
-	_ring(_life, centre, share, UiTheme.LIFE.lightened(0.25) if share < 0.3 else UiTheme.LIFE)
-	_letter(_life, centre, health_text(), 13, UiTheme.TEXT)
-
 ## The number on the run orb: whole percent of energy.
 func orb_text() -> String:
 	return str(floori(_energy))
+
+## The time on this computer, as the clock plate reads it.
+func clock_text() -> String:
+	var now := Time.get_time_dict_from_system()
+	return "%02d:%02d" % [now.hour, now.minute]
+
+func _process(_delta: float) -> void:
+	var minute: int = Time.get_time_dict_from_system().minute
+	if minute != _minute:
+		_minute = minute
+		_clock.queue_redraw()
+
+func atlas_rect() -> Rect2:
+	return _atlas.get_global_rect()
 
 func map_rect() -> Rect2:
 	return _map.get_global_rect()
@@ -328,6 +285,25 @@ func _dial(on: Control) -> Vector2:
 	on.draw_arc(centre, CORNER - 1.5, PI * 0.75, PI * 1.75, 24, Color(1.0, 1.0, 1.0, 0.16), 1.0, true)
 	on.draw_circle(centre, CORNER - 3.0, UiTheme.FACE, true, -1.0, true)
 	return centre
+
+## A folded map, faint: the button is not in use yet.
+func _draw_atlas() -> void:
+	var centre := _dial(_atlas)
+	var dim := Color(UiTheme.DIM, 0.55)
+	var left := centre + Vector2(-8.0, -7.0)
+	var folds := PackedVector2Array([left, left + Vector2(5.0, 2.0), left + Vector2(11.0, -2.0), left + Vector2(16.0, 0.0),
+		left + Vector2(16.0, 12.0), left + Vector2(11.0, 14.0), left + Vector2(5.0, 16.0), left + Vector2(0.0, 14.0), left])
+	_atlas.draw_polyline(folds, dim, 1.5, true)
+	_atlas.draw_line(left + Vector2(5.0, 2.0), left + Vector2(5.0, 16.0), dim, 1.0)
+	_atlas.draw_line(left + Vector2(11.0, -2.0), left + Vector2(11.0, 14.0), dim, 1.0)
+
+## The same steel and see-through face as the dials, with the time in it.
+func _draw_clock() -> void:
+	var box := Rect2(Vector2.ZERO, _clock.size)
+	_clock.draw_rect(box, UiTheme.OUTLINE)
+	_clock.draw_rect(box.grow(-1.0), UiTheme.STEEL)
+	_clock.draw_rect(box.grow(-2.0), UiTheme.FACE)
+	_letter(_clock, box.get_center(), clock_text(), UiTheme.FONT_SMALL, UiTheme.TEXT)
 
 func _draw_compass() -> void:
 	var centre := _dial(_compass)

@@ -107,6 +107,8 @@ var preferences: Preferences
 var _clock := 0  # when logging in began, and its last stage
 var _clock_last := 0
 var _stages_left := 3
+## Over everything until the first complete frame: before it the camera has no player and shows the bare scene.
+var _cover: CanvasLayer
 var journal: Control
 var character: Control
 var abilities := AbilityState.new()
@@ -169,6 +171,7 @@ func _ready() -> void:
 	add_child(_horizon)
 	_build_markers()
 	_build_ui()
+	_build_cover()
 	_stage("scene and interface built")
 	ground = GroundItems.new()
 	ground.library = _library
@@ -313,6 +316,17 @@ func _apply_preferences() -> void:
 	overlays.changed.connect(func() -> void:
 		for name: String in DevOverlays.NAMES:
 			preferences.write("overlays", name, overlays.is_on(name)))
+	var opacity: float = clampf(preferences.read("display", "window_opacity", 1.0), UiTheme.MIN_OPACITY, 1.0)
+	var through: bool = preferences.read("display", "click_through", false)
+	windows.set_opacity(opacity)
+	windows.set_click_through(through)
+	options.show_window_settings(opacity, through)
+	options.opacity_changed.connect(func(value: float) -> void:
+		windows.set_opacity(value)
+		preferences.write("display", "window_opacity", value))
+	options.click_through_toggled.connect(func(on: bool) -> void:
+		windows.set_click_through(on)
+		preferences.write("display", "click_through", on))
 
 func _remember_dev_view() -> void:
 	preferences.write("display", "dev_view", int(dev_view.mode))
@@ -347,7 +361,7 @@ func _draw_combat(delta: float) -> void:
 	combat_hud.show_target(shown, above, delta)
 	var own: int = conn.own_id()
 	var bar: Rect2 = windows.window_rect("bar")
-	combat_hud.show_self(views[own].effects_text() if views.has(own) else "", _health.x, _health.y,
+	combat_hud.show_self(views[own].effects() if views.has(own) else {}, _health.x, _health.y,
 		Vector2(bar.get_center().x, bar.position.y), delta)
 
 ## A blow or shot between us and a creature makes it the target. One we are hitting counts over one hitting us.
@@ -647,7 +661,7 @@ func _implant_entries(slot: int) -> Array:
 ## The charge orb and the ability bar follow what is fitted and what is left in it.
 func _show_charge() -> void:
 	var page: Control = slot_panels.equipment.implants
-	minimap.show_charge(page.charge, not page.items.is_empty())
+	ability_bar.set_fitted(not page.items.is_empty())
 	abilities.set_charge(page.charge)
 
 ## The models that show for these item ids.
@@ -723,12 +737,14 @@ func _process(delta: float) -> void:
 			_stages_left -= 1
 			if _stages_left == 0:
 				_stage("first frame drawn")
+				_cover.queue_free()
 		# Under the lowest floor drawn: from upstairs the ground below stays in view.
 		_backdrop.position = Vector3(views[own].position.x, minf(TileSpace.floor_y, 0.0) + TileSpace.lowest - 0.05, views[own].position.z)
 		_horizon.follow(views[own].position, delta)
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
 	rig.keys_blocked = settings.visible or chat.active() or typing_amount()
+	windows.set_chatting(chat.active())
 	cache.update(delta, plane)
 	_update_hover()
 	_update_destination(own)
@@ -855,7 +871,6 @@ func _handle_event(event: Dictionary) -> void:
 			_show_charge()
 		"adrenaline":
 			abilities.set_adrenaline(event.percent)
-			minimap.show_adrenaline(event.percent)
 		"cooldowns":
 			abilities.set_waits(event.global, event.abilities)
 		"ability_queued":
@@ -875,7 +890,7 @@ func _handle_event(event: Dictionary) -> void:
 				_health = Vector2i(event.current, event.max)
 				slot_panels.skills.show_health(event.current, event.max)
 				character.show_health(event.current, event.max)
-				minimap.show_health(event.current, event.max)
+				ability_bar.set_health(event.current, event.max)
 		"shot":
 			if views.has(event.attacker) and views.has(event.target):
 				views[event.attacker].shoot(views[event.target].position)
@@ -1030,8 +1045,10 @@ func hover_at(pos: Variant) -> void:
 	var words := []  # plain walking says nothing
 	var note := ""
 	var scrip := false
+	var more := ""  # "+ N more options", when the right-click menu has others
 	if acting:
 		words = Interaction.parts(first)
+		more = Interaction.more_hint(_entries_at(pos))
 		if first.target.kind == "cache":
 			note = cache.note()
 	elif in_world and not using.is_empty():
@@ -1051,8 +1068,9 @@ func hover_at(pos: Variant) -> void:
 				words = [] if offered.is_empty() else Interaction.parts(offered[0])
 		elif _panel() in [null, making] and not _over_dialogue(pos):
 			words = _inventory_words(pos) + _equipment_words(pos)
+			more = _inventory_more(pos)
 			note = _heal_note(pos)
-	tooltip.show_words(words, Vector2.ZERO if pos == null else pos, note, scrip)
+	tooltip.show_words(words, Vector2.ZERO if pos == null else pos, note, scrip, more)
 
 ## What a left click would do in the inventory at a screen position.
 func _inventory_words(pos: Vector2) -> Array:
@@ -1061,10 +1079,18 @@ func _inventory_words(pos: Vector2) -> Array:
 		return []
 	var slot: int = bag.slot_under(pos)
 	if using.is_empty():
-		return Interaction.parts(_carried_entries(slot)[0]) if bag.items.has(slot) else []
+		if not bag.items.has(slot):
+			return []
+		return Interaction.parts(_carried_entries(slot)[0])
 	if bag.items.has(slot) and slot != using.slot:
 		return Interaction.parts({"kind": "useon", "using": using.name, "target": _carried(slot)})
 	return Interaction.using_parts(using.name)
+
+## The hint for the item under the pointer in the inventory, when it has other right-click options.
+func _inventory_more(pos: Vector2) -> String:
+	if _inventory_words(pos).is_empty() or not using.is_empty():
+		return ""
+	return Interaction.more_hint(_carried_entries(slot_panels.inventory.slot_under(pos)))
 
 ## What eating or using up the item under the pointer would give: its full amount, and for food what of it there is
 ## room for now.
@@ -1308,6 +1334,24 @@ func _unshaded(color: Color) -> StandardMaterial3D:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	return m
 
+func _build_cover() -> void:
+	_cover = CanvasLayer.new()
+	_cover.layer = 100
+	var shade := ColorRect.new()
+	shade.color = Color(0.03, 0.035, 0.04)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var words := Label.new()
+	words.text = "Loading..."
+	words.theme = UiTheme.theme()
+	words.add_theme_color_override(&"font_color", UiTheme.DIM)
+	words.set_anchors_preset(Control.PRESET_FULL_RECT)
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	shade.add_child(words)
+	_cover.add_child(shade)
+	add_child(_cover)
+
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -1436,6 +1480,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 	var side := Rect2(1060, 344, 212, 328)  # ends above the ribbon
 	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1060, 8, 212, 212), Vector2(480, 480))
 	windows.add_window("messages", "Messages", chat, MESSAGES_SMALLEST, Rect2(8, 522, 460, 190))
+	windows.set_through_part("messages", chat.well)  # click-through frees the lines only, not the title bar or the box to type in
 	var bag := InventoryPanel.new()
 	bag.library = _library
 	bag.moved.connect(func(from: int, to: int) -> void:
@@ -1469,7 +1514,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 func _build_abilities(side: Rect2) -> void:
 	ability_bar = AbilityBar.new(abilities)
 	ability_book = AbilityBook.new(abilities)
-	windows.add_window("bar", "Ability bar", ability_bar, Vector2(220, 60), Rect2(478, 648, 500, 64))
+	windows.add_window("bar", "Ability bar", ability_bar, Vector2(220, 76), Rect2(478, 636, 500, 76))
 	windows.add_window("abilities", "Abilities", ability_book, Vector2(160, 100), side)
 	abilities.load_from(_library)
 	ability_bar.set_slots([])

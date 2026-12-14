@@ -74,7 +74,8 @@ func _run_smoke(script_path: String, args: PackedStringArray, seconds := SMOKE_W
 		print("SMOKE_FAIL:watchdog after %ss" % seconds)
 		get_tree().quit(1))
 	var script: Script = load(script_path)
-	if script == null:
+	# A script with a parse error loads but cannot be instantiated: fail now, not at the watchdog.
+	if script == null or not script.can_instantiate():
 		print("SMOKE_FAIL:cannot load ", script_path)
 		get_tree().quit(1)
 		return

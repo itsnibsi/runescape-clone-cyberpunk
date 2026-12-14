@@ -9,14 +9,15 @@ Code: `client/scripts/ui/` (`layout.gd` data, `window_manager.gd`, `ui_window.gd
 ## Settings window
 `Esc` > Settings: pages listed on the left, the chosen one on the right (`ui/options_panel.gd`). What it sets belongs
 to the computer, not the character: `scripts/preferences.gd` keeps it in `user://settings.cfg` (smoke tests and
-screenshots use none). **Display** chooses the `F1` figures. **Developer** (developer builds) switches the debug
+screenshots use none). **Display** sets window opacity, click-through for the message lines, and the `F1` figures. **Developer** (developer builds) switches the debug
 overlays (`dev_overlays.gd`: grid, collision, path to the pointer, entity ids, interest radius; also
 `::show <name> | off`), holds, steps and resumes the server's ticks, and removes spawned creatures.
 
 ## Reading a fight and good news
 - **Target box** (`ui/combat_hud.gd`), top middle: the creature you hit, or that hits you, with its level, health and
   effects. It goes after 8 quiet seconds or when the creature does.
-- **Effects on you** (Bleeding, Stunned, Guarding) sit above the ability bar. At a quarter health or less a red rim
+- **Effects on you** (Bleeding, Stunned, Guarding and so on) are small icons above the ability bar, each with its
+  seconds left under it and what it does in the tooltip (`ui/effect_icons.gd`). At a quarter health or less a red rim
   breathes slowly round the screen.
 - **Banner** (`ui/banner.gd`): a level gained (naming what it opens) or a quest begun, one at a time, high in the
   middle. The same words stay in Messages.
@@ -45,9 +46,8 @@ for panel titles, IBM Plex Mono for chat and messages (`client/assets/third_part
   (`godot --headless --path client -s res://tools/make_ui_textures.gd`, then `godot --headless --import --path client`, then
   commit the PNGs). Without the import a new texture loads as nothing ("No loader found") and its frame is simply not drawn.
 
-The right-click menu opens with a small "CHOOSE OPTION" caption. The minimap's orbs (run, health, adrenaline, implant
-charge) are rings on a dark disc, each in its token colour from `ui_theme.gd`, with the figure inside and its name in the
-tooltip.
+The right-click menu opens with a small "CHOOSE OPTION" caption. The minimap's run orb is a ring on a dark disc in its token colour from `ui_theme.gd`, with the figure inside and its name in
+the tooltip. Health, adrenaline and implant charge are bars on the ability bar.
 
 ## Playing and editing
 - Windows have title bars and, while playing, no controls (yet). Tabs show whenever windows share a frame: an icon and the
@@ -194,7 +194,7 @@ From the project brief: what the game is meant to be. The rest of this file desc
   other windows, and grouped as tabs. A **lock interface** toggle prevents accidental moves.
 - **Layout presets** are saved to the player profile on the server, so they follow the account. Ship a sensible
   default layout.
-- **Minimap** with compass, plus orbs for life points, adrenaline, implant charge and run energy. Click the
+- **Minimap** with compass, plus an orb for run energy. Click the
   minimap to walk.
 - **World overlays:** hitsplats, health bars over heads, overhead text, the destination mark, hover highlights
   and cursor changes.
@@ -225,11 +225,12 @@ From the project brief: what the game is meant to be. The rest of this file desc
 - **XP:** `client/scripts/ui/xp_drops.gd`: one pill per skill at the top centre of the game view (the skill's icon and "+120"); the total
   grows with each gain and the pill fades 3 s after the last. Each gain also shows as "+36 xp", gliding up 90 px from a
   quarter of the way down the view while it fades.
-- **Adrenaline:** an orb under the health orb, and a thin meter along the top of the ability bar marked at 50%.
+- **Adrenaline:** a bar in the strip along the top of the ability bar, marked at 50%.
 - **Ability bar** (`ui/ability_bar.gd`, its own window, never tabbed) and **Abilities** window (`ui/ability_book.gd`,
   in the side group), both showing `ui/ability_state.gd`. A slot shows its key, the level that opens it if locked, a
   shade that sinks as a wait runs out (with seconds when long), an amber edge when hovered or next, and amber corners when armed.
-- **Health:** an orb under the run orb on the minimap, filling like a flask, red when low; tooltip "Health 62 / 100".
+- **Health:** a bar at the left of the ability bar's strip, red and brighter when low; tooltip "Health 62 / 100". Implant
+  charge is a teal bar at its right end, shown only while an implant is fitted.
 - **Over heads:** names 17 px white; speech 24 px amber, a colour no name has; no plates. A line starting with a colour tag
   takes that colour.
 - **Markup** (all game text): `<col=ff0000>`, `<b>`, `<i>` (`shared/src/markup.rs`, `client/scripts/markup.gd`). Chat, notices and

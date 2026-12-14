@@ -152,6 +152,10 @@ func show_effect(word: String, seconds: float) -> void:
 func health() -> Vector2i:
 	return _health
 
+## What is true of this one: word -> seconds left.
+func effects() -> Dictionary:
+	return _effects.duplicate()
+
 func effects_text() -> String:
 	return _effect_label.text if _effect_label != null and _effect_label.visible else ""
 

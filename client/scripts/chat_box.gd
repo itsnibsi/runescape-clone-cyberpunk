@@ -6,6 +6,8 @@ extends VBoxContainer
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const PROMPT := "Press Enter to chat…"
 
+## The screen the lines sit in: the part of the window that can let clicks through.
+var well := PanelContainer.new()
 var input := LineEdit.new()
 var send_button := Button.new()
 ## Sends a message and returns whether it left. The box is only cleared when it did.
@@ -19,7 +21,6 @@ func _init(messages: Control) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override(&"separation", UiTheme.TIGHT)
 	# The lines sit in a screen set into the window; the text keeps its own padding inside it.
-	var well := PanelContainer.new()
 	well.theme_type_variation = &"Inset"
 	well.mouse_filter = Control.MOUSE_FILTER_PASS
 	well.size_flags_vertical = Control.SIZE_EXPAND_FILL

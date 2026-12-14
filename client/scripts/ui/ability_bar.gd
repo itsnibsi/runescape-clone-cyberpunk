@@ -1,5 +1,5 @@
 extends Control
-## The ability bar: twelve slots, keys 1 to 0, - and =, with adrenaline along the top. Slots fill by dragging from the
+## The ability bar: twelve slots, keys 1 to 0, - and =, with health, adrenaline and implant charge in a strip along the top. Slots fill by dragging from the
 ## ability book or from one another; which ability is where is saved with the interface layout.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -10,8 +10,10 @@ const SLOTS := 12
 const KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
 const KEY_NAMES := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="]
 const MAX_CELL := 44.0
-const METER := 6.0
-const METER_COLOR := UiTheme.ADRENALINE
+## Height of the strip of vitals above the slots.
+const VITALS := 16.0
+## Health at or under this share is drawn brighter, so it is noticed without flashing.
+const HURT := 0.3
 ## How long a slot stays lit after a press.
 const FLASH := 0.15
 
@@ -27,6 +29,8 @@ var _cells: Array = []
 var _flash := {}  # slot -> seconds left
 var _hover := -1
 var _busy := false  # something was moving on the last frame
+var _health := Vector2i(100, 100)
+var _fitted := false  # an implant is fitted, so its charge shows
 
 func _init(shared: AbilityState) -> void:
 	state = shared
@@ -92,6 +96,59 @@ func press_slot(slot: int) -> void:
 	state.press(def.id)
 	refresh()
 
+## Health, as the server last said it.
+func set_health(current: int, maximum: int) -> void:
+	if Vector2i(current, maximum) != _health:
+		_health = Vector2i(current, maximum)
+		queue_redraw()
+
+## Whether an implant is fitted; the charge bar shows only then.
+func set_fitted(fitted: bool) -> void:
+	if fitted != _fitted:
+		_fitted = fitted
+		queue_redraw()
+
+## The vitals strip: `[name, rect, text, tooltip, share, color]` for each bar, health then adrenaline then charge.
+func vitals() -> Array:
+	var health_share := clampf(float(_health.x) / float(maxi(_health.y, 1)), 0.0, 1.0)
+	var bars := [
+		["health", str(_health.x), "Health %d / %d" % [_health.x, _health.y], health_share,
+			UiTheme.LIFE.lightened(0.25) if health_share < HURT else UiTheme.LIFE, 3.0],
+		["adrenaline", "%d%%" % state.adrenaline, "Adrenaline %d%%" % state.adrenaline, state.adrenaline / 100.0,
+			UiTheme.ADRENALINE, 4.0],
+	]
+	if _fitted:
+		bars.append(["charge", "%d%%" % state.charge, "Implant charge %d%%" % state.charge, state.charge / 100.0,
+			UiTheme.CHARGE, 3.0])
+	var first: Control = _cells[0]
+	var last: Control = _cells[SLOTS - 1]
+	var left := first.position.x
+	var width := last.position.x + last.size.x - left
+	if first.position.y != last.position.y:
+		left = 0.0
+		width = size.x
+	var weight := 0.0
+	for bar: Array in bars:
+		weight += bar[5]
+	var room := width - 4.0 - UiTheme.TIGHT * (bars.size() - 1)
+	var x := left + 2.0
+	var shown := []
+	for bar: Array in bars:
+		var wide: float = room * bar[5] / weight
+		shown.append([bar[0], Rect2(x, 0.0, wide, VITALS), bar[1], bar[2], bar[3], bar[4]])
+		x += wide + UiTheme.TIGHT
+	return shown
+
+## What the vitals read, as "health adrenaline charge", for tests.
+func vitals_text() -> String:
+	return " ".join(vitals().map(func(bar: Array) -> String: return bar[2]))
+
+func _get_tooltip(at_position: Vector2) -> String:
+	for bar: Array in vitals():
+		if bar[1].has_point(at_position):
+			return bar[3]
+	return ""
+
 func cell_rect(slot: int) -> Rect2:
 	return _cells[slot].get_global_rect()
 
@@ -120,7 +177,7 @@ static func tooltip_of(shared: AbilityState, def: Dictionary) -> String:
 
 ## As many columns as make the slots largest.
 func _arrange() -> void:
-	var room := (size - Vector2(0.0, METER + UiTheme.TIGHT)).max(Vector2.ONE)
+	var room := (size - Vector2(0.0, VITALS + UiTheme.TIGHT)).max(Vector2.ONE)
 	var best := 0.0
 	var across := SLOTS
 	for columns: int in [12, 6, 4, 3, 2]:
@@ -132,7 +189,7 @@ func _arrange() -> void:
 	var left := floorf((size.x - best * across) / 2.0)
 	for i in SLOTS:
 		@warning_ignore("integer_division")
-		var at := Vector2(left + (i % across) * best, METER + UiTheme.TIGHT + (i / across) * best)
+		var at := Vector2(left + (i % across) * best, VITALS + UiTheme.TIGHT + (i / across) * best)
 		_cells[i].position = at
 		_cells[i].size = Vector2(best, best)
 	refresh()
@@ -154,18 +211,18 @@ func _process(delta: float) -> void:
 	_busy = moving
 
 func _draw() -> void:
-	var first: Control = _cells[0]
-	var last: Control = _cells[SLOTS - 1]
-	var left := first.position.x
-	var width := last.position.x + last.size.x - left
-	if first.position.y != last.position.y:
-		left = 0.0
-		width = size.x
-	var track := Rect2(left + 2.0, 0.0, width - 4.0, METER)
-	draw_rect(track, Color(0.0, 0.0, 0.0, 0.45))
-	draw_rect(Rect2(track.position, Vector2(track.size.x * state.adrenaline / 100.0, METER)), METER_COLOR)
-	# Where a threshold ability becomes possible.
-	draw_rect(Rect2(track.position.x + track.size.x / 2.0, 0.0, 1.0, METER), Color(1.0, 1.0, 1.0, 0.35))
+	var font := get_theme_default_font()
+	for bar: Array in vitals():
+		var track: Rect2 = bar[1]
+		draw_rect(track, Color(0.0, 0.0, 0.0, 0.45))
+		draw_rect(Rect2(track.position, Vector2(track.size.x * bar[4], track.size.y)), Color(bar[5], 0.9))
+		draw_rect(track, Color(1.0, 1.0, 1.0, 0.07), false, 1.0)
+		if bar[0] == "adrenaline":  # where a threshold ability becomes possible
+			draw_rect(Rect2(track.position.x + track.size.x / 2.0, 0.0, 1.0, VITALS), Color(1.0, 1.0, 1.0, 0.35))
+		var extent := font.get_string_size(bar[2], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL)
+		var at := Vector2(track.get_center().x - extent.x / 2.0, track.get_center().y - extent.y / 2.0 + font.get_ascent(UiTheme.FONT_SMALL))
+		draw_string_outline(font, at, bar[2], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL, 3, Color.BLACK)
+		draw_string(font, at, bar[2], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL, UiTheme.TEXT)
 
 func _draw_cell(slot: int, cell: Control) -> void:
 	var box := Rect2(Vector2.ZERO, cell.size).grow(-2.0)

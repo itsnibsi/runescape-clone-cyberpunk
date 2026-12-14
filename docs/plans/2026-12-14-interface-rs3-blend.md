@@ -1,6 +1,6 @@
 # Interface: blending the concept book with the RS3 layout conventions
 
-Status: **decisions made 2026-12-14; approved to build. Steps 1 and 2 built (ribbon, put away and bring back, crosses, tips; padlock, `Ctrl+L`, title bars gone while locked); to be judged in play.** Adds to `2026-12-13-interface-restyle-and-windows.md`
+Status: **decisions made 2026-12-14; approved to build. Steps 1 to 5 built, and step 6 in part (the "+ N more options" hint; names were already coloured) (ribbon, put away and bring back, crosses, tips; padlock, `Ctrl+L`, title bars gone while locked; vitals bars and effect icons; minimap world map button and clock; window opacity and click-through chat); to be judged in play.** Adds to `2026-12-13-interface-restyle-and-windows.md`
 (still the plan for the restyle, window system and settings). Sources: `docs/design/interface.md`, the concept book, and
 the RS3 interface page (https://runescape.wiki/w/Interface; read second-hand in part, so check details when building).
 Layout conventions are genre standard: we take them and none of the art, icons, wording or exact proportions.
@@ -15,9 +15,11 @@ Layout conventions are genre standard: we take them and none of the art, icons, 
 - **Slim headers**, hidden while the layout is locked (the window's name then shows only on hover). Lock is a padlock on
   the ribbon, also `Ctrl+L`.
 - **Window opacity** slider and **click-through chat** (clicks pass through the Messages window to the world) in
-  Settings > Display.
+  Settings > Display. Built: opacity fades the window faces, the ribbon, item slots and the chat well (not frames, text,
+  icons or text fields), 25% to 100%; click-through is off by default and frees only the message lines (not the title bar, frame,
+  box to type in or Send), only while the Messages window is alone in its frame; the lines are solid while chatting or editing the layout. Both are saved in `user://settings.cfg`.
 - **Tooltips:** "+ N more options" hint on items and things with several right-click options, plus the teal "Use X -> Y".
-- **Context menu:** names coloured by kind (NPC yellow, object teal, item orange); unusable options grey with the reason.
+- **Context menu:** names coloured by kind (NPC yellow, object teal, item orange). Unusable options stay as they are and the server explains the refusal in chat (no greying).
 - **Minimap is square** (decided). **Clock** shows the real time. The ribbon always has an Options icon.
 - **Not now:** the staged new-player UI (to `docs/backlog.md`; it needs a saved "unlocked windows" var and a diff review).
 
@@ -25,7 +27,8 @@ Layout conventions are genre standard: we take them and none of the art, icons, 
 - "Windows cannot be hidden" in `interface.md` is replaced by the ribbon. Plan 12-13 had a title-bar close button plus an
   Esc list; the close button stays (hidden when locked), the list goes.
 - Orbs section of `interface.md` and the orb rings built on 12-12/13 are replaced, except run.
-- The bar's own window grows: vitals strip above the slots (health and charge left, adrenaline across the 50% mark).
+- The bar's own window grows: a strip above the slots with health, adrenaline (across the 50% mark) and, while an
+  implant is fitted, charge, left to right. Built so, rather than health and charge together on the left.
 
 ## Checked against RS3: also worth having
 | RS3 has | Verdict |
@@ -48,7 +51,7 @@ Layout conventions are genre standard: we take them and none of the art, icons, 
 3. Vitals bars on the ability bar, orbs removed (run stays), effect icons with timers.
 4. Minimap: compass, world map button (greyed), clock.
 5. Opacity slider, click-through chat.
-6. Context-menu name colours, "+ N more options" tooltips.
+6. Context-menu name colours, "+ N more options" tooltips. Greying unusable options dropped: the server refuses with a message instead.
 7. Resume plan 12-13: ability bar slot size, hover brackets, window system, settings.
 
 ## Risks

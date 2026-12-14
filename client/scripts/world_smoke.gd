@@ -160,6 +160,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (idle is String and idle.is_empty()):
 		return _fail(str(idle))
 
+	var through: Variant = await _click_through(world)
+	if not (through is String and through.is_empty()):
+		return _fail(str(through))
+
 	var unskilled: Variant = await _abilities(world, conn)
 	if not (unskilled is String and unskilled.is_empty()):
 		return _fail(str(unskilled))
@@ -234,7 +238,7 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 
 	if not await _until(func() -> bool:
 		world.hover_at(on_mara)
-		return world.hover_text() == "Talk to Mara"):
+		return world.hover_text() == "Talk to Mara" and world.tooltip.more_text() == "+ 2 more options"):
 		return "hovering Mara says '%s'" % world.hover_text()
 	world.open_menu(on_mara)
 	var texts: Array = world.menu.entry_texts()
@@ -1817,6 +1821,47 @@ func _dying(world: Node3D, conn: Node) -> Variant:
 		return "%d of %d things came back" % [bag.items.size(), held]
 	return ""
 
+## With click-through on, the lines of the Messages window take no mouse while nobody is chatting: the GUI finds nothing
+## under the pointer there and the world does. The title bar and the box to type in stay solid.
+func _click_through(world: Node3D) -> Variant:
+	var windows: Control = world.windows
+	windows.reset()
+	var rect: Rect2 = windows.window_rect("messages")
+	var lines: Rect2 = world.chat.well.get_global_rect()
+	var spots := {"lines": lines.get_center(), "input": world.chat.input.get_global_rect().get_center(),
+		"send": world.chat.send_button.get_global_rect().get_center(), "title": rect.position + Vector2(40.0, 10.0)}
+	var hover := func(spot: Vector2) -> Control:
+		var motion := InputEventMouseMotion.new()
+		motion.position = spot
+		motion.global_position = spot
+		world.get_viewport().push_input(motion)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		return world.get_viewport().gui_get_hovered_control()
+	for name: String in spots:
+		if world.pointer_in_world(spots[name]):
+			return "the %s was open to the world before click-through" % name
+	var solid: Control = await hover.call(spots.lines)
+	if solid == null:
+		return "the lines did not take the pointer before click-through"
+	world.options.click_through_box().button_pressed = true
+	await get_tree().process_frame
+	if not world.pointer_in_world(spots.lines):
+		return "click-through left the pointer on the lines"
+	var open: Control = await hover.call(spots.lines)
+	if open != null and lines.encloses(open.get_global_rect()):
+		return "the GUI still finds %s under the lines" % open
+	for name: String in ["input", "send", "title"]:
+		if world.pointer_in_world(spots[name]):
+			return "click-through freed the %s" % name
+		if await hover.call(spots[name]) == null:
+			return "the %s no longer takes the pointer under click-through" % name
+	world.options.click_through_box().button_pressed = false
+	await get_tree().process_frame
+	if world.pointer_in_world(spots.lines):
+		return "turning click-through off left the lines see-through"
+	return ""
+
 ## The bar fills from the book, a drag rearranges it and is saved, and a press is answered.
 func _abilities(world: Node3D, conn: Node) -> Variant:
 	var windows: Control = world.windows
@@ -1849,8 +1894,8 @@ func _abilities(world: Node3D, conn: Node) -> Variant:
 	var me: Node3D = world.views[conn.own_id()]
 	if not await _until(func() -> bool: return world.abilities.adrenaline == 10):
 		return "Brace gave %d adrenaline; %s" % [world.abilities.adrenaline, world.notices.texts()]
-	if world.minimap.adrenaline_text() != "10":
-		return "the adrenaline orb reads %s" % world.minimap.adrenaline_text()
+	if not bar.vitals_text().contains(" 10%"):
+		return "the vitals read '%s'" % bar.vitals_text()
 	if not await _until(func() -> bool: return me.effects_text() == "Braced"):
 		return "bracing shows '%s'" % me.effects_text()
 	var id: int = world.abilities.by_key("ability.brace").id

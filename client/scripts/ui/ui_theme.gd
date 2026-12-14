@@ -104,11 +104,33 @@ static func window_shadow() -> StyleBoxFlat:
 	return _shadow
 
 static var _body: GradientTexture2D
+## How solid window faces are, from `MIN_OPACITY` to 1 (Settings > Display).
+static var window_opacity := 1.0
+const MIN_OPACITY := 0.25
+
+## Faces only: frames, text and icons stay as they are.
+static func set_window_opacity(value: float) -> void:
+	window_opacity = clampf(value, MIN_OPACITY, 1.0)
+	if _body != null:
+		_body.gradient.colors = _body_colors()
+	for face: StyleBoxFlat in _faded:
+		face.bg_color.a = _faded[face] * window_opacity
+
+## Dark faces that follow the opacity: the item slots and the chat well. Box -> its alpha at full opacity.
+static var _faded := {}
+
+static func _fading(face: StyleBoxFlat) -> StyleBoxFlat:
+	_faded[face] = face.bg_color.a
+	face.bg_color.a *= window_opacity
+	return face
+
+static func _body_colors() -> PackedColorArray:
+	return PackedColorArray([Color(BEZEL_TOP, 0.96 * window_opacity), Color(BEZEL_BOTTOM, 0.96 * window_opacity)])
 
 static func window_body() -> GradientTexture2D:
 	if _body == null:
 		var gradient := Gradient.new()
-		gradient.colors = PackedColorArray([Color(BEZEL_TOP, 0.96), Color(BEZEL_BOTTOM, 0.96)])
+		gradient.colors = _body_colors()
 		_body = GradientTexture2D.new()
 		_body.gradient = gradient
 		_body.fill_from = Vector2(0.0, 0.0)
@@ -130,6 +152,7 @@ static func slot_box() -> StyleBoxFlat:
 		_slot.border_color = SLOT_EDGE
 		_slot.set_border_width_all(1)
 		_slot.set_corner_radius_all(3)
+		_fading(_slot)
 	return _slot
 
 ## Capitals with room between the letters, as the style tile sets window titles.
@@ -262,7 +285,7 @@ static func _build() -> Theme:
 
 	# The area that holds lines of text or a list, sunk like a screen.
 	made.set_type_variation("Inset", "PanelContainer")
-	made.set_stylebox("panel", "Inset", inset(0.0, 0.0))
+	made.set_stylebox("panel", "Inset", _fading(inset(0.0, 0.0)))
 
 	# A short-lived notice: a small, mostly see-through plate with no frame, so it does not hide the view.
 	made.set_type_variation("Notice", "PanelContainer")

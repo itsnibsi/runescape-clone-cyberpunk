@@ -4,6 +4,9 @@ extends "res://scripts/ui/board.gd"
 
 ## `0` off, `1` short, `2` full.
 signal dev_view_picked(mode: int)
+## Window face opacity picked, from `UiTheme.MIN_OPACITY` to 1.
+signal opacity_changed(value: float)
+signal click_through_toggled(on: bool)
 signal overlay_toggled(name: String, on: bool)
 ## A developer command to send, such as `::tick pause`.
 signal command_pressed(text: String)
@@ -23,6 +26,9 @@ var _holder := MarginContainer.new()
 var _dev_view := {}  # mode -> Button
 var _boxes := {}  # overlay name -> CheckBox
 var _commands := {}  # command -> Button
+var _opacity := HSlider.new()
+var _opacity_label := Label.new()
+var _through := CheckBox.new()
 
 ## `overlays` is `name -> title`; `developer` adds the Developer page.
 func _init(overlays: Dictionary = {}, developer := false) -> void:
@@ -38,6 +44,28 @@ func _init(overlays: Dictionary = {}, developer := false) -> void:
 	columns.add_child(_holder)
 
 	var display := _page("Display")
+	display.add_child(_heading("Window opacity"))
+	var fade := HBoxContainer.new()
+	fade.add_theme_constant_override(&"separation", UiTheme.GAP)
+	_opacity.min_value = UiTheme.MIN_OPACITY * 100.0
+	_opacity.max_value = 100.0
+	_opacity.step = 5.0
+	_opacity.value = 100.0
+	_opacity.custom_minimum_size.x = 200.0
+	_opacity.focus_mode = Control.FOCUS_NONE
+	_opacity.tooltip_text = "How solid the window backgrounds are. Text and frames stay as they are."
+	_opacity.value_changed.connect(func(percent: float) -> void:
+		_opacity_label.text = "%d%%" % percent
+		opacity_changed.emit(percent / 100.0))
+	_opacity_label.text = "100%"
+	fade.add_child(_opacity)
+	fade.add_child(_opacity_label)
+	display.add_child(fade)
+	_through.text = "Click through the message lines"
+	_through.tooltip_text = "Clicks on the lines in the Messages window pass to the world until you start to chat (Enter). The title bar, the box to type in and Send stay solid."
+	_through.focus_mode = Control.FOCUS_NONE
+	_through.toggled.connect(func(on: bool) -> void: click_through_toggled.emit(on))
+	display.add_child(_through)
 	display.add_child(_heading("Developer figures (F1)"))
 	var modes := HBoxContainer.new()
 	var group := ButtonGroup.new()
@@ -79,6 +107,18 @@ func refresh(dev_view_mode: int, overlays_on: Array) -> void:
 	_dev_view[dev_view_mode].set_pressed_no_signal(true)
 	for name: String in _boxes:
 		_boxes[name].set_pressed_no_signal(overlays_on.has(name))
+
+## Show the window settings as they are now, without saying that anything was picked.
+func show_window_settings(opacity: float, click_through: bool) -> void:
+	_opacity.set_value_no_signal(opacity * 100.0)
+	_opacity_label.text = "%d%%" % roundi(opacity * 100.0)
+	_through.set_pressed_no_signal(click_through)
+
+func opacity_slider() -> HSlider:
+	return _opacity
+
+func click_through_box() -> CheckBox:
+	return _through
 
 func show_page(name: String) -> void:
 	for page: String in _pages:

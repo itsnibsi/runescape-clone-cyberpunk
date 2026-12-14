@@ -35,8 +35,8 @@ Status: **Built** (in the game), **Planned** (in the RS3-blend or restyle plan),
 ## Heads-up display
 | Element | States | Status |
 |---|---|---|
-| Minimap | compass, run orb, click to walk, scroll to zoom | Built; world map button and clock Planned |
-| Vitals | health, adrenaline, implant charge as bars on the ability bar; run as an orb on the minimap | Planned (orbs for the three exist now) |
+| Minimap | compass, run orb, click to walk, scroll to zoom | Built: world map button (dim, holds its place) under the compass, local-time clock under the run orb |
+| Vitals | health, adrenaline, implant charge as bars on the ability bar; run as an orb on the minimap | Built (2026-12-14); effect icons with timers above the bar |
 | Ability bar | slots, adrenaline meter, wraps to fit | Built |
 | Effects strip | helpful, harmful, implant, with time left | Built; icons with timers Planned |
 | Target box | name and level, health, effects | Built |

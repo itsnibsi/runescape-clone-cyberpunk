@@ -3,6 +3,7 @@ extends Control
 ## the edges of the screen when you are badly hurt. It only shows what it is told.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const EffectIcons := preload("res://scripts/ui/effect_icons.gd")
 
 const WIDTH := 240.0
 const BAR := 8.0
@@ -19,8 +20,8 @@ var _name := Label.new()
 var _bar := Control.new()
 var _health := Label.new()
 var _effects := Label.new()
-var _own := PanelContainer.new()
-var _own_label := Label.new()
+## The icons for what is true of us.
+var own := EffectIcons.new()
 var _edge := Panel.new()
 var _quiet := 0.0
 var _fill := 1.0
@@ -62,13 +63,7 @@ func _init() -> void:
 	_box.visible = false
 	add_child(_box)
 
-	_own.theme_type_variation = &"Notice"
-	_own.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_own_label.add_theme_color_override(&"font_color", UiTheme.AMBER)
-	_own_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_own.add_child(_own_label)
-	_own.visible = false
-	add_child(_own)
+	add_child(own)
 
 ## Something happened between us and `id`: it is the target from now.
 func engage(id: int) -> void:
@@ -102,13 +97,11 @@ func show_target(shown: Dictionary, above: Vector2, delta: float) -> void:
 	var at := above - Vector2(_box.size.x / 2.0, _box.size.y + UiTheme.GAP)
 	_box.position = Vector2(clampf(at.x, 0.0, maxf(room.x, 0.0)), clampf(at.y, 0.0, maxf(room.y, 0.0))).floor()
 
-## What is true of us, over the point `above`; and the rim while health is low.
-func show_self(effects: String, current: int, max_health: int, above: Vector2, delta: float) -> void:
-	_own.visible = not effects.is_empty()
-	if _own.visible:
-		_own_label.text = effects
-		_own.reset_size()
-		_own.position = (above - Vector2(_own.size.x / 2.0, _own.size.y + UiTheme.GAP)).floor()
+## What is true of us (`{word: seconds}`) as icons over the point `above`; and the rim while health is low.
+func show_self(effects: Dictionary, current: int, max_health: int, above: Vector2, delta: float) -> void:
+	own.show_effects(effects)
+	if own.visible:
+		own.position = (above - Vector2(own.size.x / 2.0, own.size.y + UiTheme.GAP)).floor()
 	var hurt := is_low(current, max_health)
 	_edge.visible = hurt
 	if hurt:

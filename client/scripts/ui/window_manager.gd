@@ -28,6 +28,9 @@ var _done_button: Button
 ## The row of window buttons by the bottom right corner.
 var ribbon := Ribbon.new()
 var _stash := Control.new()  # where the contents of windows put away wait, out of sight
+var _click_through := false  # the setting: the Messages window lets clicks by while nobody is chatting
+var _chatting := false
+var _through_parts := {}  # window id -> the part of it that click-through frees
 var _drag := {}  # {kind: "move" | "resize" | "tab", id, from: mouse, rect, before: text, edges when resizing}
 
 func _init() -> void:
@@ -138,6 +141,39 @@ func is_closed(id: String) -> bool:
 
 ## Locked, nothing is moved, resized, regrouped or put away by hand, and a window alone in its frame has no title bar.
 ## The ribbon still opens windows and brings tabs forward.
+## Settings > Display: how solid the windows' faces are.
+func set_opacity(value: float) -> void:
+	UiTheme.set_window_opacity(value)
+	for window: Control in _frames.get_children():
+		window.queue_redraw()
+	ribbon.queue_redraw()
+
+func set_click_through(on: bool) -> void:
+	_click_through = on
+	_apply_through()
+
+## Told each frame whether chat is open; a window that is see-through while it is not becomes solid when it is.
+func set_chatting(on: bool) -> void:
+	if on != _chatting:
+		_chatting = on
+		_apply_through()
+
+## `part` of window `id` is what click-through frees: its other parts and its frame stay solid.
+func set_through_part(id: String, part: Control) -> void:
+	_through_parts[id] = part
+	_apply_through()
+
+func _apply_through() -> void:
+	for i in mini(_layout.frames.size(), _frames.get_child_count()):
+		var tabs: Array = _layout.frames[i].tabs
+		var part: Control = _through_parts.get(tabs[0]) if tabs.size() == 1 else null
+		var on := part != null and _click_through and not _chatting and not _editing
+		_frames.get_child(i).set_through(on, part if on else null)
+
+func is_through(id: String) -> bool:
+	var window := _window(id)
+	return window != null and window.is_through()
+
 func locked() -> bool:
 	return Layout.is_locked(_layout)
 
@@ -429,6 +465,7 @@ func _sync() -> void:
 		var spare := _frames.get_child(_frames.get_child_count() - 1)
 		_frames.remove_child(spare)
 		spare.queue_free()
+	_apply_through()
 
 ## Whether a frame's title bar has a cross: when none of its windows is a fixed piece of the screen, and not while locked.
 func _closable(frame: Dictionary) -> bool:

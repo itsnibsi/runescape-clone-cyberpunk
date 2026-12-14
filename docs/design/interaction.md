@@ -39,6 +39,8 @@ Code: `client/scripts/minimap.gd`, `minimap_painter.gd`, `minimap_math.gd`.
 - The compass and orb are 32 px and quiet, in the same steel and see-through face as the window frames.
 - Round compass inside the top-left corner (red needle north; click to face north), run orb inside the top-right (percentage over
   a faint running figure, amber while running is on; click or `R`).
+- Under the compass a dim folded-map button (the world map, not built yet; its tooltip says so); under the run orb a plate
+  with the computer's local time, `HH:MM`.
 - Each map square is painted once, 4 pixels per tile, from the same map data as the world. Objects are drawn by shape,
   category and footprint; rails, the crossing boards and dead trees have their own look; unnamed scenery is left off.
 - Dots: you white, townsfolk yellow, other players blue, and red for a tile with items (under the people); only what

@@ -111,7 +111,7 @@ worn item (`speed` only on a main-hand weapon, and required there); `heal` and `
   10%. Food heals at once and always says so in chat ("You eat the fish. It heals 30."), even at full health.
 - Safe zones are tile rectangles in `content/zones.toml` (`shared::zones`; not named in the game). No fight may start in
   one (refused with "You can't fight here.") and any fight ends when either side is inside. The junction town is one.
-- The health orb under the run orb on the minimap always shows health; its tooltip has the numbers.
+- The health bar on the ability bar always shows health; its tooltip has the numbers.
 
 ## Known gaps
 - Someone who comes into view of a hurt creature sees it unhurt until its health next changes.

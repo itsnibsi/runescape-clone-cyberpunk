@@ -46,6 +46,8 @@ var _bar := false  # a row across the top: tabs, or the title of a window alone 
 var _alone := false  # the row is one title, not tabs
 var _closable := false  # the bar has a cross
 var _close := Control.new()
+var _through := false
+var _hole: Control  # the part of this window that takes no mouse while it is see-through
 
 func _init() -> void:
 	# `PASS` and accepted clicks: nothing reaches the world, while a camera drag crossing a window carries on.
@@ -89,7 +91,7 @@ func _init() -> void:
 	_handle.tooltip_text = "Drag to move, or onto another handle to share it"
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
+	if event is InputEventMouseButton and not _in_hole(get_global_mouse_position()):
 		accept_event()
 
 func _left_press(part: Control, event: InputEvent) -> bool:
@@ -209,7 +211,27 @@ func tab_row_rect() -> Rect2:
 func content_rect() -> Rect2:
 	return Rect2(position + body.position, body.size)
 
+## While see-through, `part` of this window takes no mouse: clicks, wheel and hover reach what is behind it. The title
+## bar, frame and the rest of the content stay solid.
+func set_through(on: bool, part: Control = null) -> void:
+	if on == _through and (not on or part == _hole):
+		return
+	if _hole != null and is_instance_valid(_hole):
+		_hole.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
+	_through = on and part != null
+	_hole = part if _through else null
+	if _through:
+		_hole.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+
+func is_through() -> bool:
+	return _through
+
+func _in_hole(point: Vector2) -> bool:
+	return _through and is_instance_valid(_hole) and _hole.is_visible_in_tree() and _hole.get_global_rect().has_point(point)
+
 func covers(point: Vector2) -> bool:
+	if _in_hole(point):
+		return false
 	if Rect2(position, size).has_point(point):
 		return true
 	return _editing and handle_rect().has_point(point)

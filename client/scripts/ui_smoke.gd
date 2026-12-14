@@ -183,12 +183,18 @@ func _readouts() -> Variant:
 	hud.show_target(dog, Vector2(640, 300), hud.FORGET_SECONDS + 0.1)
 	if hud.target_text() != "" or hud.target != -1:
 		return "a quiet target stayed"
-	hud.show_self("Guarding", 25, 100, Vector2(600, 600), 0.1)
+	hud.show_self({"Guarding": 4.2, "Bleeding": 1.0}, 25, 100, Vector2(600, 600), 0.1)
 	if not hud.warning():
 		return "no warning at a quarter health"
-	hud.show_self("", 26, 100, Vector2(600, 600), 0.1)
+	if not hud.own.visible or hud.own.texts() != ["Bleeding 1", "Guarding 5"]:
+		return "the effect icons read %s" % [hud.own.texts()]
+	if "Bleeding" not in hud.own._get_tooltip(Vector2(4.0, 4.0)):
+		return "the first effect icon says '%s'" % hud.own._get_tooltip(Vector2(4.0, 4.0))
+	hud.show_self({}, 26, 100, Vector2(600, 600), 0.1)
 	if hud.warning() or hud.is_low(0, 100):
 		return "a warning when not badly hurt"
+	if hud.own.visible:
+		return "effect icons stayed with nothing in effect"
 	var skills: Control = load("res://scripts/ui/skills_panel.gd").new()
 	skills.unlocks = [{"skill": "Fishing", "level": 5, "name": "carp"}, {"skill": "Fishing", "level": 15, "name": "eel"},
 		{"skill": "Cooking", "level": 6, "name": "stew"}]
@@ -546,12 +552,28 @@ XP: 14,000,000" or panel.total() != 99:
 	var markup_problem: String = load("res://scripts/markup.gd").check()
 	if not markup_problem.is_empty():
 		return markup_problem
-	var orb: Control = load("res://scripts/minimap.gd").new()
-	add_child(orb)
-	orb.show_health(62, 100)
-	if orb.health_text() != "62":
-		return "health orb reads %s" % orb.health_text()
-	orb.queue_free()
+	var vitals: Control = load("res://scripts/ui/ability_bar.gd").new(load("res://scripts/ui/ability_state.gd").new())
+	vitals.size = Vector2(500.0, 76.0)
+	add_child(vitals)
+	vitals._arrange()
+	vitals.set_health(62, 100)
+	if vitals.vitals_text() != "62 0%":
+		return "the vitals read '%s'" % vitals.vitals_text()
+	vitals.set_fitted(true)
+	if vitals.vitals_text() != "62 0% 100%" or "62 / 100" not in vitals._get_tooltip(vitals.vitals()[0][1].get_center()):
+		return "with an implant the vitals read '%s'" % vitals.vitals_text()
+	vitals.queue_free()
+	var dial: Control = load("res://scripts/minimap.gd").new()
+	dial.size = Vector2(200.0, 200.0)
+	add_child(dial)
+	dial._arrange()
+	var clock := RegEx.create_from_string("^[0-2][0-9]:[0-5][0-9]$")
+	if clock.search(dial.clock_text()) == null:
+		return "the minimap clock reads '%s'" % dial.clock_text()
+	if dial._atlas.tooltip_text.is_empty() or dial._atlas.position.y <= dial._compass.position.y \
+			or dial._clock.position.y <= dial._orb.position.y:
+		return "the world map button or clock is out of place: %s, %s" % [dial._atlas.position, dial._clock.position]
+	dial.queue_free()
 	return await _notices()
 
 ## The health bar over a fighter and the numbers that rise from a hit.
@@ -1388,6 +1410,64 @@ func _ribbon(manager: Control, sent: Array[String]) -> Variant:
 	if padlock != ["Unlock ", "interface (Ctrl+L)"]:
 		return "the padlock says %s" % [padlock]
 	manager.set_locked(false)
+
+	# Click through frees one part of the Messages window (its lines): never the title bar, the frame or the rest of
+	# the content, and only while nobody is chatting or editing.
+	var UiThemeScript: Script = load("res://scripts/ui/ui_theme.gd")
+	var lines := Control.new()
+	lines.anchor_right = 1.0
+	lines.anchor_bottom = 0.7
+	manager._specs["messages"].content.add_child(lines)
+	manager.set_through_part("messages", lines)
+	await get_tree().process_frame
+	var content: Rect2 = manager.content_rect("messages")
+	var inside := content.position + Vector2(content.size.x / 2.0, content.size.y * 0.3)
+	var typing := content.position + Vector2(content.size.x / 2.0, content.size.y * 0.9)
+	var title: Vector2 = manager.window_rect("messages").position + Vector2(40.0, 10.0)
+	if manager.is_through("messages") or not manager.covers(inside):
+		return "the messages lines were see-through before it was asked"
+	manager.set_click_through(true)
+	if not manager.is_through("messages") or manager.covers(inside) or manager.top_at(inside) != "":
+		return "click-through left the lines solid: covers %s" % manager.covers(inside)
+	if not manager.covers(typing) or not manager.covers(title) or manager.top_at(typing) != "messages":
+		return "click-through freed more than the lines: input %s, title bar %s" % [manager.covers(typing), manager.covers(title)]
+	if manager.is_through("skills") or not manager.covers(at.call("inventory").get_center()):
+		return "click-through reached another window"
+	manager.set_chatting(true)
+	if manager.is_through("messages") or not manager.covers(inside):
+		return "the lines let clicks by while chatting"
+	manager.set_chatting(false)
+	manager.set_editing(true)
+	if manager.is_through("messages"):
+		return "the lines let clicks by while editing"
+	manager.set_editing(false)
+	if not manager.is_through("messages"):
+		return "click-through did not come back after editing"
+	manager.set_click_through(false)
+	if manager.is_through("messages") or not manager.covers(inside):
+		return "turning click-through off left the lines see-through"
+	# Opacity changes the faces and nothing below the floor.
+	manager.set_opacity(0.5)
+	var face: Color = UiThemeScript.window_body().gradient.colors[0]
+	if not is_equal_approx(face.a, 0.96 * 0.5):
+		return "a half-opaque face has alpha %s" % face.a
+	manager.set_opacity(0.0)
+	if not is_equal_approx(UiThemeScript.window_opacity, UiThemeScript.MIN_OPACITY):
+		return "opacity went below its floor: %s" % UiThemeScript.window_opacity
+	manager.set_opacity(1.0)
+	var plain: Variant = load("res://scripts/ui/options_panel.gd").new()
+	add_child(plain)
+	var heard := []
+	plain.opacity_changed.connect(func(value: float) -> void: heard.append(value))
+	plain.click_through_toggled.connect(func(on: bool) -> void: heard.append(on))
+	plain.show_window_settings(0.6, true)
+	if not heard.is_empty() or not plain.click_through_box().button_pressed or not is_equal_approx(plain.opacity_slider().value, 60.0):
+		return "showing the window settings said '%s' or set them wrong" % [heard]
+	plain.opacity_slider().value = 80.0
+	plain.click_through_box().button_pressed = false
+	if heard.size() != 2 or not is_equal_approx(heard[0], 0.8) or heard[1] != false:
+		return "picking the window settings said %s" % [heard]
+	plain.queue_free()
 
 	# Resetting brings everything back.
 	manager.reset()

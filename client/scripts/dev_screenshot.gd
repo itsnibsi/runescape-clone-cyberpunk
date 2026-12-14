@@ -285,11 +285,19 @@ func run(args: PackedStringArray) -> void:
 		await get_tree().create_timer(3.0).timeout
 		world.set_process(false)
 		world.banner.announce("Fishing level 15", "You can now catch eel.")
-		world.combat_hud.show_self("Guarding", 18, 100, Vector2(640, 648), 0.1)
+		world.combat_hud.show_self({"Guarding": 6.0, "Bleeding": 3.0}, 18, 100, Vector2(640, 636), 0.1)
+		world.ability_bar.set_health(18, 100)
 		await get_tree().create_timer(1.0).timeout
+	for arg: String in args:  # --opacity=0.5 draws the windows' faces half solid
+		if arg.begins_with("--opacity="):
+			world.windows.set_opacity(float(arg.trim_prefix("--opacity=")))
+			world.options.show_window_settings(float(arg.trim_prefix("--opacity=")), false)
 	if "--settings" in args:
 		world.open_options()
 		world.options.show_page("Developer")
+		for arg: String in args:
+			if arg.begins_with("--page="):
+				world.options.show_page(arg.trim_prefix("--page="))
 		await get_tree().create_timer(0.2).timeout
 	if "--commands" in args:
 		world.help.open()
