@@ -68,7 +68,7 @@ gather = { skill = "salvaging", level = 5, xp = 20, item = "item.copper_wire", t
 Place it in the area scene (`docs/design/maps.md`). Fishing spots are NPCs, not objects, so that they can move.
 
 ## Moving spots
-Every 1 to 3 minutes (`content/scripts/server/junction/fishing_spots.luau`) each spot moves to another of its places,
+Every 1 to 3 minutes (`content/scripts/server/skills/fishing_spots.luau`) each spot moves to another of its places,
 watched or not. Each has two more places besides home, set as route stops in the area scene, and never goes where
 another NPC stands. Whoever was fishing it stops with "The fish have moved on."; whoever was still on the way follows it
 if it is in view. Others see it vanish and, a tick later, appear.

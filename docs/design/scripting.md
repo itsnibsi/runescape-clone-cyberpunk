@@ -7,6 +7,11 @@ may do), `server/src/world/vars.rs`. Why it works this way: ADR 0013.
 Files are `content/scripts/server/**/*.luau`. Each registers handlers while loading; a handler runs when a player
 reaches the NPC and picks that option, and replaces the built-in reply.
 
+Folders are by kind: `quests/`, `npcs/`, `objects/`, `skills/`, and `shared/`. A file in `shared/` is a module, not a
+script: it runs only when another file calls `require("shared/name")`, once, and must return a table. Every caller gets
+the same read-only table. Modules cannot require themselves in a loop, and nothing outside `shared/` resolves, so
+`require` cannot reach the disk.
+
 ```lua
 on_npc("npc.dockhand_mara", "Talk to", function(player)
     say("Forty-one. It was forty-one yesterday.")
@@ -46,7 +51,7 @@ end)
 
 `object` holds the placed object's anchor `x`, `y` and `level`, its quarter turns `rot` (counter-clockwise; unturned it
 faces north), and the `width` and `length` it covers once turned. `say` and `options` in an object's handler are the
-player's own lines. Ladders, hatches, manholes and stairs are all in `common/climbing.luau`: a new one needs placing
+player's own lines. Ladders, hatches, manholes and stairs are all in `objects/climbing.luau`: a new one needs placing
 only (`docs/design/maps.md`).
 
 ## Rules

@@ -1,4 +1,4 @@
-//! The level crossing quest (`scripts/server/cul_de_sacs/crossing.luau`), run against the shipped content, scripts
+//! The level crossing quest (`scripts/server/quests/crossing.luau`), run against the shipped content, scripts
 //! and map.
 
 use super::player::ConnId;

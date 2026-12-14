@@ -251,7 +251,7 @@ gather = { skill = "salvaging", level = 15, xp = 35, item = "item.spring_steel",
     80,
 ] }
 
-# Ways between levels. What they do is in scripts/server/common/climbing.luau.
+# Ways between levels. What they do is in scripts/server/objects/climbing.luau.
 
 [object.ladder_up]
 model = "world/ladder_up.tscn"

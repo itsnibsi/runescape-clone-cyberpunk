@@ -23,7 +23,7 @@ replaces them and loses hand edits.
 
 Off the ground level: `rust_belt/rail_yard.tscn` (level -1, a manhole in the wasteland leads down; slag rats, and the
 Shunter in the far chamber) and the clubhouse in Pleasant Acres, whose archive is on level 1. The level crossing quest
-(`content/scripts/server/cul_de_sacs/crossing.luau`) runs through both.
+(`content/scripts/server/quests/crossing.luau`) runs through both.
 
 The game joins every area into one world and builds the squares around you as you walk: the scenes are only how it is
 edited. To see all of it at once, open `client/world_overview.tscn` (every area instanced, the rail yard sunk a storey);
@@ -86,7 +86,7 @@ bounds-checked: their canopies overhang on purpose. Parts more than 5 m up may o
 ## Street tech
 Every area has some: public terminals (Read: notices that change with where you are, including where things are),
 vending machines (Buy: a ration bar, 8 Scrip), advertising screens, relay masts, camera poles, line cabinets, solar
-panels and downed drones. The scripts are `content/scripts/server/common/street_tech.luau`. Courier drones and the City's
+panels and downed drones. The scripts are `content/scripts/server/objects/street_tech.luau`. Courier drones and the City's
 air traffic move overhead (`client/scripts/horizon.gd`).
 
 ## Look

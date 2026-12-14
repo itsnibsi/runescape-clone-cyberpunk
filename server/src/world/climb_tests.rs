@@ -1,4 +1,4 @@
-//! Ladders and stairs: object options answered by `scripts/server/common/climbing.luau`, which moves the player
+//! Ladders and stairs: object options answered by `scripts/server/objects/climbing.luau`, which moves the player
 //! between levels with `move_to`. Run against the shipped content and scripts, on a hand-built map.
 
 use super::player::ConnId;

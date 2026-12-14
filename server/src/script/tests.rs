@@ -204,7 +204,6 @@ fn nothing_dangerous_or_unrepeatable_is_there() {
         "getfenv",
         "setfenv",
         "coroutine",
-        "require",
         "collectgarbage",
         "gcinfo",
         "_G",
@@ -515,4 +514,57 @@ fn a_malformed_locked_option_is_refused() {
     failure("options({ text = 'a', other = 1 })");
     failure("options({ text = 'a', locked = '' })");
     failure("options({ text = 'a', locked = string.rep('a', 501) })");
+}
+
+fn loaded(files: &[(&str, &str)]) -> Result<ScriptHost, Vec<String>> {
+    let sources: Vec<ScriptSource> = files.iter().map(|(n, c)| source(n, c)).collect();
+    ScriptHost::load(&sources, &content())
+}
+
+#[test]
+fn a_script_can_require_a_shared_module() {
+    let host = loaded(&[
+        (
+            "shared/greet.luau",
+            "return { hello = function() return 'hi' end }",
+        ),
+        (
+            "t.luau",
+            "local g = require('shared/greet')\n\
+             on_npc('npc.mara', 'Talk to', function() say(g.hello()) end)",
+        ),
+    ])
+    .unwrap();
+    assert!(host.handles(NPC, "Talk to"));
+    let mut script = host.start(NPC, "Talk to", &ada()).unwrap();
+    assert_eq!(host.resume(&mut script, Answer::Go), say("hi"));
+}
+
+#[test]
+fn modules_are_cycle_checked_frozen_and_confined() {
+    let errors = |files: &[(&str, &str)]| loaded(files).err().unwrap().join("\n");
+    let cycle = errors(&[
+        ("shared/a.luau", "return require('shared/b')"),
+        ("shared/b.luau", "return require('shared/a')"),
+        ("t.luau", "require('shared/a')"),
+    ]);
+    assert!(cycle.contains("require cycle"), "{cycle}");
+    // Only shared modules resolve: not other scripts, not paths.
+    for name in ["quests/q", "../ids.lock", "shared/../t", "shared/nope"] {
+        let e = errors(&[
+            ("quests/q.luau", "return {}"),
+            ("t.luau", &format!("require('{name}')")),
+        ]);
+        assert!(e.contains("there is no module"), "{name}: {e}");
+    }
+    let e = errors(&[
+        ("shared/m.luau", "return { n = 1 }"),
+        ("t.luau", "require('shared/m').n = 2"),
+    ]);
+    assert!(e.contains("t.luau"), "{e}");
+    let e = errors(&[
+        ("shared/m.luau", "return 5"),
+        ("t.luau", "require('shared/m')"),
+    ]);
+    assert!(e.contains("must return a table"), "{e}");
 }

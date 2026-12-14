@@ -1,4 +1,4 @@
-//! Street tech (`scripts/server/common/street_tech.luau`), run against the shipped content, scripts and map.
+//! Street tech (`scripts/server/objects/street_tech.luau`), run against the shipped content, scripts and map.
 
 use super::scene::Scene;
 use super::*;

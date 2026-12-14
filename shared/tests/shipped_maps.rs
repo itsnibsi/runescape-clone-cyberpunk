@@ -69,7 +69,7 @@ fn every_ladder_and_staircase_lands_on_open_ground() {
     let (content, map) = shipped();
     let mut climbs = 0;
     for placed in &map.objects {
-        // As `scripts/server/common/climbing.luau`: steps ahead of the anchor, and levels climbed.
+        // As `scripts/server/objects/climbing.luau`: steps ahead of the anchor, and levels climbed.
         let def = &content.defs.objects[&placed.key];
         let turned = Footprint::of_object(def, placed.x, placed.y, placed.rot, placed.plane);
         let run = if placed.rot % 2 == 0 {

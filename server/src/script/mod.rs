@@ -30,7 +30,7 @@ pub const MAX_OPTIONS: usize = 5;
 pub const MAX_TEXT: usize = 500;
 
 /// Globals that reach outside the game or would make two runs differ.
-const REMOVED: [&str; 9] = [
+const REMOVED: [&str; 8] = [
     "_G",
     "collectgarbage",
     "coroutine",
@@ -38,7 +38,6 @@ const REMOVED: [&str; 9] = [
     "getfenv",
     "loadstring",
     "os",
-    "require",
     "setfenv",
 ];
 
@@ -257,9 +256,17 @@ impl ScriptHost {
         let used = Arc::new(AtomicU64::new(0));
         // `Some` only while loading, which is the only time handlers can be registered.
         let registry = Arc::new(Mutex::new(Some(Registry::default())));
-        let lua = sandbox(content, &used, &registry).map_err(|e| vec![e.to_string()])?;
+        let modules = Arc::new(Mutex::new(Modules::new(sources)));
+        let lua = sandbox(content, &used, &registry, &modules).map_err(|e| vec![e.to_string()])?;
         let mut errors = Vec::new();
         for source in sources {
+            // Shared modules run when a script requires them, once.
+            if is_module(&source.name) {
+                if let Some(key) = unknown_key(&source.code, content) {
+                    errors.push(format!("{}: there is no {key}", source.name));
+                }
+                continue;
+            }
             if let Some(key) = unknown_key(&source.code, content) {
                 errors.push(format!("{}: there is no {key}", source.name));
                 continue;
@@ -447,6 +454,7 @@ fn sandbox(
     content: &Content,
     used: &Arc<AtomicU64>,
     registry: &Arc<Mutex<Option<Registry>>>,
+    modules: &Arc<Mutex<Modules>>,
 ) -> mlua::Result<Lua> {
     let lua = Lua::new();
     lua.load(include_str!("prelude.luau"))
@@ -515,6 +523,7 @@ fn sandbox(
         &mut r.objects
     })?;
     globals.set("on_object", on_object)?;
+    globals.set("require", require_function(&lua, modules.clone())?)?;
 
     lua.sandbox(true)?;
     lua.set_memory_limit(MEMORY_LIMIT)?;
@@ -558,14 +567,84 @@ fn unknown_key(code: &str, content: &Content) -> Option<String> {
     None
 }
 
+/// Files under `shared/` are modules: `require("shared/name")` is the only way in.
+fn is_module(name: &str) -> bool {
+    name.starts_with("shared/")
+}
+
+/// The shared modules: their code, what they returned, and the ones being loaded right now.
+struct Modules {
+    code: BTreeMap<String, String>,
+    loaded: BTreeMap<String, mlua::Table>,
+    loading: Vec<String>,
+}
+
+impl Modules {
+    fn new(sources: &[ScriptSource]) -> Modules {
+        Modules {
+            code: sources
+                .iter()
+                .filter(|s| is_module(&s.name))
+                .map(|s| (s.name.clone(), s.code.clone()))
+                .collect(),
+            loaded: BTreeMap::new(),
+            loading: Vec::new(),
+        }
+    }
+}
+
+/// `require("shared/name")`: runs the module once, with the same sandbox, and hands every caller the same frozen
+/// table. Only names the content folder holds resolve, so a path cannot reach the disk, and a cycle is an error.
+fn require_function(lua: &Lua, modules: Arc<Mutex<Modules>>) -> mlua::Result<Function> {
+    lua.create_function(move |lua, name: String| {
+        let fail = |why: String| Err(mlua::Error::runtime(why));
+        let file = format!("{name}.luau");
+        let (code, file) = {
+            let Ok(mut modules) = modules.lock() else {
+                return fail("modules poisoned".into());
+            };
+            if let Some(done) = modules.loaded.get(&file) {
+                return Ok(done.clone());
+            }
+            if modules.loading.contains(&file) {
+                let path = modules.loading.join(" -> ");
+                return fail(format!("require cycle: {path} -> {file}"));
+            }
+            let Some(code) = modules.code.get(&file).cloned() else {
+                return fail(format!("there is no module {name:?} (only shared/...)"));
+            };
+            modules.loading.push(file.clone());
+            (code, file)
+        };
+        let ran = run_code(lua, &file, &code, true);
+        let Ok(mut modules) = modules.lock() else {
+            return fail("modules poisoned".into());
+        };
+        modules.loading.pop();
+        let table = match ran? {
+            Value::Table(table) => table,
+            _ => return fail(format!("{name} must return a table")),
+        };
+        table.set_readonly(true);
+        modules.loaded.insert(file, table.clone());
+        Ok(table)
+    })
+}
+
 /// Run one file with globals of its own.
 fn run_file(lua: &Lua, source: &ScriptSource) -> mlua::Result<()> {
+    run_code(lua, &source.name, &source.code, false).map(drop)
+}
+
+fn run_code(lua: &Lua, name: &str, code: &str, module: bool) -> mlua::Result<Value> {
     let globals = lua.create_table()?;
     let fallback = lua.create_table()?;
     fallback.set("__index", lua.globals())?;
     globals.set_metatable(Some(fallback))?;
-    lua.load(&source.code)
-        .set_name(&source.name)
-        .set_environment(globals)
-        .exec()
+    let chunk = lua.load(code).set_name(name).set_environment(globals);
+    if module {
+        chunk.eval()
+    } else {
+        chunk.exec().map(|()| Value::Nil)
+    }
 }
