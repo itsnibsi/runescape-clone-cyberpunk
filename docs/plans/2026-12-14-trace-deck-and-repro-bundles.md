@@ -1,6 +1,12 @@
+---
+status: proposed
+milestone: m3
+depends: [2026-12-14-dev-tools-overhaul.md]
+updated: 2026-12-15
+---
 # Jig 5a: Trace Deck — commands, live inspector, tick timeline, and repro bundles
 
-Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 2 — Medium). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-dev-tools-overhaul.md`.
+Status: Waiting for approval.
 Goal: unify developer console commands, live runtime inspection, 100 ms tick / 600 ms beat tracing, and one-command bug reproduction bundles.
 
 ## Scope
@@ -18,3 +24,6 @@ Goal: unify developer console commands, live runtime inspection, 100 ms tick / 6
 ## Tests and checking
 - Server tests for dev-only command gating and `::trace capture` bundle schema completeness.
 - Replay test verifying a captured bundle reproduces the exact final world state and event log via `studio replay`.
+
+## Log
+- 2026-12-15 (status before the spring clean): **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 2 — Medium). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-dev-tools-overhaul.md`.

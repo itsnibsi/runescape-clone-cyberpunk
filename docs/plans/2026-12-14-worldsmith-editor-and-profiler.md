@@ -1,6 +1,12 @@
+---
+status: proposed
+milestone: m3
+depends: [2026-12-14-worldsmith-anchors-and-doctor.md]
+updated: 2026-12-15
+---
 # Jig 4b: Worldsmith — editor hierarchy, templates, and route profiler
 
-Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 1 — High). Depends on `2026-12-14-worldsmith-anchors-and-doctor.md`.
+Status: Waiting for approval.
 Goal: streamline area authoring on top of `client/addons/map_export/` and give Worldsmith a dedicated dual-clock profiler (16.67 ms client frame vs 100 ms server tick) automating the East-along-the-Line performance budget.
 
 ## Scope

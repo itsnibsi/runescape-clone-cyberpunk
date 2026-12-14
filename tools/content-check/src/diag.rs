@@ -1,4 +1,4 @@
-//! One problem found by the checker, with a stable code. The code list is in `docs/tech/commands.md`.
+//! One problem found by the checker, with a stable code. The code list is in `docs/design/content.md`.
 
 use serde_json::{Value, json};
 use shared::content::{ContentError, ErrorKind};

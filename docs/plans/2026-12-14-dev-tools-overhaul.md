@@ -1,9 +1,15 @@
+---
+status: in-progress
+milestone: m3
+depends: []
+updated: 2026-12-15
+---
 # Developer tools overhaul: the arena, bookmarks, commands, flags, cropped screenshots
 
-Status: **approved 2026-12-14. Steps 1 (crop flags) and 2 (the arena, square 0,8, `::tele arena`, `--at=arena`, `--cmd`) built; release exclusion waits for a release pipeline; steps 3 to 5 not started.** Asked for by the user while building the enemy strip: visual checks
+Status: Steps 1-2 built; 3-5 (bookmarks, command palette, flags) not started; release exclusion waits for a release pipeline.
 cost a login, a world build and a full 1080p screenshot each time, and the surroundings add noise. Everything here is
 developer-only (a dev server, a debug client); nothing reaches a release build or a player's save. Nothing is final.
-Builds on `done/2026-12-11-cursors-and-dev-tools.md` (`::spawn`, `::tick`, overlays) and `docs/tech/commands.md`.
+Builds on `done/2026-12-11-cursors-and-dev-tools.md` (`::spawn`, `::tick`, overlays) and `docs/tech/godot-tools.md`.
 
 ## Goals
 - Look at the thing being worked on in seconds, on a small cropped picture, with no world around it.
@@ -51,7 +57,7 @@ named for what a task needs; more arrive with the feature that wants them (see t
 - **Look at things:** `::cam yaw|pitch|zoom <n>` sets the camera (also as flags below), `::time <hour>` the light.
 - **Kits:** `::kit <name>` a named bundle (items, levels) from `dev/kits.toml`, so a test starts from a known state.
 - `::help [word]` is generated from one command table (name, usage, one line, owner), and a test fails if a command is
-  missing from it or from `commands.md`.
+  missing from it or from `godot-tools.md`.
 
 ## 5. More flags
 On the client's dev runs (`dev_screenshot.gd` and play from the editor), all optional:
@@ -60,7 +66,7 @@ On the client's dev runs (`dev_screenshot.gd` and play from the editor), all opt
 - `--cam=yaw,pitch,zoom`: where the camera stands. `--seed=<n>`: world RNG seed, so a shot repeats exactly.
 - `--no-ui` / `--only=<window,...>`: hide the interface or show only some windows, for clean pictures of the world or a panel.
 - `studio godot arena [commands]` is shorthand for a cropped shot in the arena; `studio godot shot ...` passes
-  every new flag through. Documented in `commands.md` with one example of each.
+  every new flag through. Documented in `godot-tools.md` with one example of each.
 
 ## 6. The command idea
 Read as: **each feature plan gets a "Dev tools" line naming the commands and flags it needs**, built in the same step as
@@ -78,7 +84,7 @@ command that appends a line to `docs/backlog.md`, say so; it is small and can jo
 ## Tests and checking
 Server tests first for commands (accepted on a dev server, refused elsewhere, bad arguments, limits) and bookmarks (save,
 reload, clash, unwalkable tile). `content-check` and the exporter check the arena is excluded from release. A world
-smoke teleports to the arena and back. `studio check`. Docs: `commands.md`, `system-map.md`, this plan moved to
+smoke teleports to the arena and back. `studio check`. Docs: `godot-tools.md`, `system-map.md`, this plan moved to
 `done/` when finished.
 
 ## Risks and open questions
@@ -86,3 +92,6 @@ smoke teleports to the arena and back. `studio check`. Docs: `commands.md`, `sys
 - `::hit` needs a server event with no damage behind it; keep it clearly marked dev-only so it can never be sent by a
   normal path (a test checks that).
 - Scope: step 1 and 2 stand alone and can be approved and built first, then 3 to 5 as the features ask.
+
+## Log
+- 2026-12-15 (status before the spring clean): **approved 2026-12-14. Steps 1 (crop flags) and 2 (the arena, square 0,8, `::tele arena`, `--at=arena`, `--cmd`) built; release exclusion waits for a release pipeline; steps 3 to 5 not started.** Asked for by the user while building the enemy strip: visual checks

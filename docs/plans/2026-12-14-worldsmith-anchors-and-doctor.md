@@ -1,6 +1,12 @@
+---
+status: proposed
+milestone: m3
+depends: [2026-12-14-dev-tools-overhaul.md]
+updated: 2026-12-15
+---
 # Jig 4a: Worldsmith — named spatial anchors and World Doctor
 
-Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 1 — High). Depends on `2026-12-14-jig-plugin-shell.md` and `2026-12-14-dev-tools-overhaul.md` Steps 3–5.
+Status: Waiting for approval.
 Goal: establish stable named spatial anchors across the world and build **World Doctor** to catch structural world/map bugs automatically before manual playtesting.
 
 ## Scope
@@ -19,3 +25,6 @@ Goal: establish stable named spatial anchors across the world and build **World 
 ## Tests and checking
 - Rust tests on intentional broken test map fixtures verifying World Doctor catches blocked entrances, NPC-in-wall spawns, unreachable interactables, and broken tram routes.
 - `studio world-doctor` passes on all committed `content/maps/` squares and runs in CI.
+
+## Log
+- 2026-12-15 (status before the spring clean): **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 1 — High). Depends on `2026-12-14-jig-plugin-shell.md` and `2026-12-14-dev-tools-overhaul.md` Steps 3–5.

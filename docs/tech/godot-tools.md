@@ -1,0 +1,75 @@
+# Playing, dev commands, screenshots and Godot runs
+
+Section index: Playing · In-game dev commands · Places · Screenshots · The arena · UI gallery · Raw Godot runs ·
+Maps and art. `$GODOT` is the Godot console exe; `...` below means `$GODOT`.
+
+## Playing
+`cargo build -p server -p client-ext`, then open `client/` in Godot and press F5. A login screen asks for a name
+(remembered in `user://login.cfg`; "Log in automatically" or `-- --name=<name>` skips it); the world opens on a
+database in Godot's user data directory (`-- --db=<path>` overrides). The server path defaults to
+`target/debug/server[.exe]`, content to `content/` (`-- --server=`, `-- --content=`). A second instance joins its own
+server; for two players in one world run `server` yourself and use `GameConnection.connect_to`.
+
+Controls: left click walks or does the first option, right click opens the menu, `R` toggles run, middle-drag, WASD or
+arrows orbit, scroll zooms. Minimap: click walks, scroll zooms, the compass faces north, the orb toggles run. `Enter`
+chats, `Esc` leaves chat or opens the Esc screen (Edit interface). `F1` cycles the dev view (compact, full, off); `F2`,
+`::help` or Esc > Help lists dev commands. Inventory: drag moves, left click does the first option, right click lists
+all. Equipment: left click takes off. Keys `1` to `0`, `-`, `=` use the ability bar.
+
+## In-game dev commands (dev server, `--dev`)
+- Items and stats: `::item scrip 100`, `::item nail_gun`, `::setlevel fishing 15` (`constitution` also heals), `::xp`,
+  `::adrenaline 100`, `::run` (endless run energy), `::die` (try the recovery cache).
+- Moving: `::tele 25 17 [level]`, `::tele <place>`, `::home`.
+- Quests: `::var mara_errand 0` replays Mara's errand; `::var crossing 0` the level crossing (Marjorie, `::tele 476 17`).
+- World: `::spawn feral_dog 3`, `::spawn clear`; `::tick pause|step 6|resume`; `::show grid|collision|path|ids|interest|off`
+  (also in Esc > Settings); `::reload` (edited scripts are also picked up within a second).
+- Once at login (debug builds): `-- --cmd="::tele 476 17;::var crossing 2"` (the Quests tab's Playtest uses it).
+
+## Places
+Named for `::tele` and `--at=`: junction, salvage, canal, dog, cokeworks, highway, acres, railyard, arena (also buttons
+in the help window). Bank: ticket office west of the square; Bel's stall just north. Pry bar in the salvage yard, hand
+line on the canal bank; workbench in the salvage yard, cookfire by the canal. Feral dogs around (56, 56) and (66, 57).
+Line stops: junction (board at 41, 43), cokeworks (282, 43), Pleasant Acres (473, 43); rail on y 45, right click
+Departures.
+
+## Screenshots
+Prefer the cropped kind (cheaper to look at): `studio godot shot <absolute.png> [flags]`.
+- `--crop=x,y,w,h`; `--around=self|npc/<key>|ui/<window>|x,y` with `--pad=<px>` (80) and `--min=<w>x<h>` (320x240);
+  `--window=WxH` (default 1920x1080); `--at=<place>|x,y[,level]`; `--cmd="::spawn feral_dog;::hurt 5"`.
+- Scene flags: `--menu`/`--hover` (aim at Mara), `--view=yaw,pitch,distance`, `--walk=x,y`, `--run`, `--edit`, `--esc`,
+  `--chat`, `--items`, `--gear`, `--bank`, `--shop` (`--sell`), `--talk`/`--line`, `--skills` (`--at=41,12`), `--make`
+  (`--at=22,22`), `--cache`, `--journal`, `--commands`, `--settings` (`--page=Display`), `--opacity=0.5`,
+  `--show=grid,ids`, `--dev`, `--tram`, `--departures`. Also prints frame and hover cost.
+- Raw: `... --path client --resolution 1920x1080 -- --screenshot=<file.png> --server=../target/debug/server.exe [flags]`.
+- Give an **absolute path** (relative ones are saved from the launch directory; `../target/...` silently wrote
+  nothing). One screenshot at a time, with a timeout; check the file exists before the next. In PowerShell, quote
+  arguments with commas or spaces (`"--at=41,12"`); `studio` does no argument repair.
+
+## The arena
+`::tele arena` (or `--at=arena`): an empty flat square at x 0..63, y 512..575 (square 0, 8), made by
+`client/tools/make_arena.gd` into `client/areas/dev/arena.tscn`. Nothing is in it until you spawn it. It is a "studio"
+look (`client/scripts/area_look.gd`): grey floor and background, neutral light, no sky or effects. Not yet kept out of
+release builds (there is no release pipeline; do it when there is one).
+
+## UI gallery
+Build `client-ext` first; no server needed. The Jig **UI** tab, then Open stage (or `client/gallery.tscn` with F6).
+Contact sheet of every state: `studio godot gallery --sheet <absolute.png>` (`GALLERY_SHEET_OK`).
+
+## Raw Godot runs (what `studio godot` and CI run)
+All print a marker and fail instead of hanging (60 s; the world smoke 240 s). Build `client-ext` (and `server` for the
+net and world ones) first; the server path is relative to `client/`.
+| Run | Marker |
+|---|---|
+| `... --headless --path client -- --quit-after-smoke` | `EXT_OK:<name>` |
+| `... --headless --path client -- --quit-after-net-smoke --server=../target/debug/server.exe` | `NET_OK`, `PERSIST_OK` |
+| `... -- --quit-after-world-smoke --server=...` | `WORLD_OK` |
+| `... -- --quit-after-login-smoke` / `--quit-after-ui-smoke` / `--quit-after-gallery-smoke` | `LOGIN_OK` / `UI_OK` / `GALLERY_OK` |
+| `... --headless --path client -s res://addons/jig/model_test.gd` | `JIG_TEST_OK` |
+
+## Maps and art
+- Export maps (build `client-ext` first): `... --headless --path client -s res://addons/map_export/cli.gd`, or
+  Project > Tools > Export maps; `-- --check` (CI) checks maps and models match. Exporter tests:
+  `... -s res://addons/map_export/export_test.gd`.
+- After adding third-party textures: `... --headless --path client -s res://tools/stylize_textures.gd`.
+- Item art after adding an item: `... --headless --path client -s res://tools/make_item_models.gd`, then
+  `... --path client -s res://tools/render_item_icons.gd` (opens a window), then `... --headless --path client --import`.

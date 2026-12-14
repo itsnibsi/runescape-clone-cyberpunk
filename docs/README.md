@@ -1,0 +1,38 @@
+# Docs map
+
+Read `STATUS.md` first, then only the one file below that answers your question. Find code through
+`tech/system-map.md` (one line per system: what, where, which doc) rather than by browsing. Big files have a
+section index at the top: read that section, not the whole file. `plans/done/` and `archive/` are history: don't
+read them unless asked.
+
+| File | Answers | Read when |
+|---|---|---|
+| `STATUS.md` | Where we are, what's next, what waits for the user | every session, first |
+| `backlog.md` | Parked work, by area | something is out of scope; parking an idea |
+| **tech/** | | |
+| `tech/system-map.md` | Every system: what it does, its code, its doc | finding code; adding a system |
+| `tech/commands.md` | The commands you use daily | running, testing, checking |
+| `tech/godot-tools.md` | Raw Godot runs, screenshots, map export, art pipeline | screenshots, exporting maps, item art |
+| `tech/quality.md` | The code bar: lints, tests, review, what CI runs | writing or reviewing code |
+| `tech/tick-order.md` | The fixed order of one server tick | touching `World::tick` or timing |
+| `tech/protocol.md` | Wire messages and framing | changing `shared/src/protocol/` |
+| `tech/versions.md` | Pinned toolchain and crate versions | adding or upgrading a dependency |
+| `tech/decisions/` | Why things are the way they are (ADRs, numbered) | before reopening a decision |
+| **design/** (one per system) | | |
+| `design/interface.md` | Windows, panels, theme, gallery | client UI work |
+| `design/ui-elements.md` | Element kinds and their states | a new panel or widget |
+| `design/interaction.md` | Hover, click, menus, walking to things | input and cursor behaviour |
+| `design/items.md` / `economy.md` | Inventory, equipment, bank, shops; sinks and sources | item or price changes |
+| `design/skills.md` / `combat.md` | Skills, XP, recipes; combat maths | gameplay numbers |
+| `design/content.md` / `scripting.md` | Content TOML, keys, ids; Luau API and sandbox | content or scripts |
+| `design/maps.md` / `pathfinding.md` | Areas, export, squares; collision and paths | world building |
+| `design/persistence.md` | Saves, migrations, audit | anything stored |
+| `design/assets.md` / `characters.md` | Art look, pipeline, licences; character kit | art and models |
+| **world/** (lore; tone and names are the user's call) | | |
+| `world/world.md` | Tone, look, the short version | any text, quest or area |
+| `world/world-map.md` / `world-plan.md` | The whole map; how we build it | a new region |
+| `world/junction.md`, `regions/<name>.md` | One place in detail | working in that place |
+| `world/factions.md` / `travel.md` | Factions; the Line and travel | quests, dialogue, travel |
+| **plans/** | | |
+| `plans/m3-jig.md` | The current milestone's items | choosing the next piece of work |
+| `plans/YYYY-MM-DD-*.md` | One feature: status in frontmatter (`studio plans` lists them) | working on that feature |

@@ -1,6 +1,12 @@
+---
+status: proposed
+milestone: m3
+depends: []
+updated: 2026-12-15
+---
 # Jig 5b: Simulation Lab — Combat, Loot, and Progression Labs
 
-Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 2 — Medium). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-jig-plugin-shell.md`.
+Status: Waiting for approval.
 Goal: build quantitative balance and progression analysis tools on top of the real server simulation (`TestWorld` / Scenario Runner) so combat, drops, and skill loops can be tuned with data.
 
 ## Scope
@@ -20,3 +26,6 @@ Goal: build quantitative balance and progression analysis tools on top of the re
 ## Tests and checking
 - Deterministic tests for Combat Lab, Loot Lab, and Progression Lab confirming identical seeds yield identical reports and Loot Lab frequencies converge within expected statistical bounds on known tables.
 - Snapshot tests on `--json` simulation report outputs.
+
+## Log
+- 2026-12-15 (status before the spring clean): **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 2 — Medium). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-jig-plugin-shell.md`.

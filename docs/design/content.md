@@ -66,3 +66,31 @@ may change; ids on `main` may not.
 ## Who reads it
 The server loads and checks content before it listens, and refuses to start if anything is wrong. The client and the map
 tools read object definitions and maps through `ContentLibrary` (see `maps.md`). The server and client use NPC and object definitions (examine, options; see `interaction.md`); items are carried and lie on the ground (`items.md`). An NPC's `model` is a scene or glTF under `client/models/` with the clips `Idle`, `Walk` and `Run` (see `characters.md`); `content-check` refuses one that does not exist. Wall objects cannot have options yet.
+
+## Schemas for the content TOML
+`content/schemas/data.schema.json` (any file under `content/data/`) and `zones.schema.json` are generated from the Rust types by
+`cargo run -p content-check -- --write` and must be committed with the change (a plain check fails when stale). `studio check` validates
+the real content against them with `taplo check --schema`. In an editor with Even Better TOML, associate them in the workspace
+settings: `"evenBetterToml.schema.associations": {"content/data/.*\\.toml": "content/schemas/data.schema.json", "content/zones\\.toml": "content/schemas/zones.schema.json"}`
+(ADR 0022). By hand: `taplo check --schema file:///<abs path>/content/schemas/data.schema.json "content/data/**/*.toml"`.
+
+## Diagnostic codes (`content-check --json`)
+Each diagnostic has `code`, `severity` (always `error` for now), `category`, `file`, `key` and `line` (each null when unknown), `message`
+and `action`. A code never changes meaning; new ones go at the end. `line` is the parser's line for syntax errors, else the line of the
+key's `[kind.name]` header.
+
+| Code | Category | Meaning |
+|---|---|---|
+| `RB-CONTENT-001` | syntax | a data file cannot be read or is not valid TOML |
+| `RB-CONTENT-002` | (unused) | reserved |
+| `RB-CONTENT-003` | key | a key that is badly formed or defined twice |
+| `RB-CONTENT-004` | definition | wrong shape, unknown kind, or a value that is not allowed |
+| `RB-CONTENT-005` | reference | points at something missing or unsuitable (item, var, shop, station, ...) |
+| `RB-CONTENT-006` | map | a map file under `content/maps/` |
+| `RB-CONTENT-007` | lock | `ids.lock` unreadable, out of step with the data, or refused an edit |
+| `RB-CONTENT-008` | script | a server script fails to load |
+| `RB-CONTENT-009` | typings | `server.d.luau` out of date (`--write`) |
+| `RB-CONTENT-010` | assets | `client/assets/third_party/` and its `THIRD_PARTY.md` disagree |
+| `RB-CONTENT-011` | models | an NPC or item model or icon is missing under `client/`, or an icon is not a 64 x 64 RGBA PNG |
+| `RB-CONTENT-012` | schema | `content/schemas/*.schema.json` out of date (`--write`) |
+| `RB-CONTENT-013` | cycle | recipes that make an item from itself, however indirectly |

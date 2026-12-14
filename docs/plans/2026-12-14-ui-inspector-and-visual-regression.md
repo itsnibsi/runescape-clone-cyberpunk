@@ -1,6 +1,12 @@
+---
+status: proposed
+milestone: m3
+depends: [2026-12-14-ui-atlas-v2-widgets.md]
+updated: 2026-12-15
+---
 # Jig 3b: Runtime UI Inspector and visual regression testing
 
-Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 1 — High). Depends on `2026-12-14-ui-atlas-v2-widgets.md`.
+Status: Waiting for approval.
 Goal: make UI layout bugs immediately visible in live play and catch visual/scaling regressions automatically in CI.
 
 ## Scope
@@ -11,7 +17,7 @@ Goal: make UI layout bugs immediately visible in live play and catch visual/scal
 - **Visual regression & resolution stress tests (`studio test --ui-snapshots`):**
   - Capture deterministic reference screenshots from Gallery v2 (`inventory_empty`, `inventory_full`, `equipment_selected`, `quest_journal_active`, `dialogue_locked_choice`, `bank_many_items`, `chat_long_message`, etc.) via `studio godot shot` under a controlled reference setup.
   - Compare against approved references with configurable pixel/perceptual tolerance and output diff images as CI artifacts on failure.
-  - Test both the supported `1920×1080` target and desktop scaling/resolution stress profiles (`jig.md` §6.5) plus long-text overflow cases.
+  - Test both the supported `1920×1080` target and desktop scaling/resolution stress profiles (Jig proposal §6.5) plus long-text overflow cases.
 - **GdUnit4 compatibility spike:**
   - Evaluate `GdUnit4` on pinned Godot 4.8 in an isolated check before deciding whether to adopt it for scene interaction tests alongside `studio godot ui`.
 

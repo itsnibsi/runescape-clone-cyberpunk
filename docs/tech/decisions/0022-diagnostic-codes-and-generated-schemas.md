@@ -20,5 +20,5 @@ Status: accepted 2026-12-14. Part of Milestone 3 (`docs/plans/done/2026-12-14-st
   absolute file URL is built by `studio` at run time.
 
 ## Consequences
-- Editor integration needs `#:schema` or an Even Better TOML association (see `docs/tech/commands.md`).
+- Editor integration needs `#:schema` or an Even Better TOML association (see `docs/design/content.md`).
 - Only shape is checked by taplo; cross-file rules ("no such item") stay in the Rust loader.

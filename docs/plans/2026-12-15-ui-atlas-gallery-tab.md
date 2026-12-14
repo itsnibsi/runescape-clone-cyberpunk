@@ -1,6 +1,12 @@
+---
+status: playtest
+milestone: m3
+depends: [2026-12-14-ui-atlas-v2-widgets.md]
+updated: 2026-12-15
+---
 # Jig 3a, session 1: the UI Atlas gallery as a Jig tab
 
-Status: **approved 2026-12-15; steps 1 to 5 built (the contact sheet also as `studio godot gallery --sheet`, checked by eye 2026-12-15); the stage link was run live in a headless editor on a copy of the project (`studio godot ui-live`: 38 states reported and built); not yet clicked through in your own editor.** First slice of [2026-12-14-ui-atlas-v2-widgets.md](2026-12-14-ui-atlas-v2-widgets.md)
+Status: Steps 1-5 built; click through it in your own editor. Unfinished restart report on branch wip/gallery-restart-report.
 (m3-jig item 7). Editor tooling plus a small client change; no protocol, save or server change.
 
 ## Goal
@@ -29,7 +35,7 @@ Making ~40 UI scripts `@tool` would run game code in the editor and is the wrong
 4. **Gallery controls from the v2 plan** that need the stage: Pause / Step / Speed (`Engine.time_scale`), Reduced Motion,
    and a **contact sheet** export (every state, 1920 x 1080 stage, one PNG under `.godot/jig/`), also as
    `studio godot gallery --sheet <png>` so the user and CI get the same image.
-5. **Docs** in the same commit as each step: `docs/design/interface.md` (Gallery), `docs/tech/commands.md`, `docs/jig.md`
+5. **Docs** in the same commit as each step: `docs/design/interface.md` (Gallery), `docs/tech/commands.md`, `docs/plans/m3-jig.md`
    pointer, this plan's checkboxes. Backlog anything that falls outside.
 
 ## Decisions to apply
@@ -46,3 +52,6 @@ card, combat HUD). The gallery tab is the place those get verified, so it goes f
 `studio godot gallery` (every state builds at 1920 x 1080 and all at once), `studio godot plugin` (the tab loads, the model
 answers a committed fixture), `studio godot jig` (model tests), `studio check`. A contact sheet looked at by eye before I
 call it done; milestone boxes tick only when you are satisfied in play.
+
+## Log
+- 2026-12-15 (status before the spring clean): **approved 2026-12-15; steps 1 to 5 built (the contact sheet also as `studio godot gallery --sheet`, checked by eye 2026-12-15); the stage link was run live in a headless editor on a copy of the project (`studio godot ui-live`: 38 states reported and built); not yet clicked through in your own editor.** First slice of [2026-12-14-ui-atlas-v2-widgets.md](2026-12-14-ui-atlas-v2-widgets.md)

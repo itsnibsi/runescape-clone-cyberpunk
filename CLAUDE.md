@@ -30,7 +30,7 @@ lore, characters, art, text and audio are our own. Megacities, but also forests,
   energy, drop table, adrenaline, 28 slots, a 600 ms beat, the classic XP curve). Rename only when ours is better.
 
 ## Architecture rules (never break these)
-Godot 4.7 client (thin GDScript, Rust GDExtension), headless Rust server, `shared` crate for both, Luau scripts, SQLite
+Godot 4.8 client (thin GDScript, Rust GDExtension on API level 4.7), headless Rust server, `shared` crate for both, Luau scripts, SQLite
 now and Postgres-ready. Windows, Linux, macOS. Detail: `docs/tech/system-map.md`.
 
 - **The server is authoritative.** The client renders and sends intents; the server validates everything. Single-player
@@ -46,28 +46,36 @@ now and Postgres-ready. Windows, Linux, macOS. Detail: `docs/tech/system-map.md`
   `docs/tech/versions.md`.
 
 ## Milestones
-**1, the vertical slice, is complete (2026-12-11):** a hand-built rust-belt area with a rail-junction town, salvage yard,
-canal and forest edge (`docs/plans/m1-roadmap.md`).
-**2, East along the Line to Pleasant Acres, is complete (2026-12-14):** `docs/plans/m2-roadmap.md`.
-**3, Jig (the studio and editor tooling), is the current goal:** `docs/plans/m3-jig.md`.
+1 (vertical slice) and 2 (east along the Line to Pleasant Acres) are complete (`docs/plans/done/m1-roadmap.md`,
+`m2-roadmap.md`). **3, Jig (studio and editor tooling), is the current goal:** `docs/plans/m3-jig.md`.
 The Exchange, multiplayer, crews, Construction, Netrunning and other regions come later.
+
+## Sessions: find things cheaply
+- **Start with `docs/STATUS.md`** (the session-start hook prints its top, the branch and `git status`). It says
+  what's next and what waits for the user. End a working session with `/handoff`.
+- `docs/README.md` maps every doc to the question it answers; `docs/tech/system-map.md` maps every system to its code.
+  Go from there straight to the file. Don't browse folders or read docs "for context".
+- For a doc over ~8 KB, grep its `^#` headings first and read only the section you need.
+- Path rules in `.claude/rules/` load with the files they cover; they name the one doc to read first.
+- Skills: `/plan` (write a plan for approval), `/verify` (proportionate checks), `/handoff` (update STATUS, commit).
 
 ## How to work
 | Change | Process | Checking |
 |---|---|---|
-| Small (tweak, clear fix) | just do it | it builds and the nearest test passes |
-| Feature | plan of about 40 lines, no code in it; user approves | tests first for game logic |
-| Risky (saves, items, economy, protocol) | same | tests, plus one review of the diff |
+| Small (tweak, clear fix) | just do it | `studio check --changed` |
+| Feature | `/plan`: about 40 lines, no code; user approves | tests first for game logic; `studio check` |
+| Risky (saves, items, economy, protocol) | same | tests, `studio check`, one review of the diff |
 
-- Plans go in `docs/plans/YYYY-MM-DD-<feature>.md` and move to `docs/plans/done/` when finished. Don't read `done/`
-  unless asked.
+- The code bar (lints, error handling, tests, review): `docs/tech/quality.md`.
+- Plans go in `docs/plans/YYYY-MM-DD-<feature>.md` with frontmatter status, and move to `docs/plans/done/` when
+  finished. Don't read `done/` or `docs/archive/` unless asked.
 - No subagents unless the user asks.
 - Small Conventional Commits (`feat(server): …`). Never commit secrets, local databases or build output.
 - Update the docs (and this brief, if affected) in the same commit as the change. While working on a system, correct
   what its docs get wrong, and tick milestone boxes only once the user is satisfied in play.
 - Lore, naming, tone and feel are the user's call: propose options with a recommendation, then wait. Technical decisions
   are yours: record why in `docs/tech/decisions/NNNN-<title>.md` and tell the user in one line.
-- Verify before claiming: run the build, tests and `content-check`; for Godot, run headless or the relevant scene.
+- Verify before claiming: run the checks above; for Godot, `studio godot <mode>` or the relevant scene.
 - Budget: server tick under 50 ms at slice scale, client at 60 fps on mid-range hardware.
 
 ## Read first
@@ -75,15 +83,16 @@ The Exchange, multiplayer, crews, Construction, Netrunning and other regions com
 |---|---|
 | Quest, dialogue, examine text, a new area | `docs/world/world.md` |
 | A new system or skill | its `docs/design/` file and `docs/tech/system-map.md` |
-| Running, testing, screenshots | `docs/tech/commands.md` |
+| Commands (check, test, build) / playing, screenshots, Godot | `docs/tech/commands.md` / `docs/tech/godot-tools.md` |
 | Why something is the way it is | `docs/tech/decisions/` |
 
-## Commands
-- All checks (fmt, clippy, tests, content, plus taplo/stylua/luau-lsp when installed): `cargo run -q -p studio -- check`
-- Godot checks, failing fast on the first script error: `cargo run -q -p studio -- godot scripts|ui|world|shot` (`docs/tech/commands.md`; `studio doctor` lists tool versions)
-- Build to play: `cargo build -p server -p client-ext`, then F5 in Godot on `client/`
-- One crate's tests: `cargo test -p <crate>`
+## Commands (`studio` = `cargo run -q -p studio --`)
+- Quick check of what the diff touches: `studio check --changed`; everything (CI's set): `studio check`
+- Godot, failing fast on the first script error: `studio godot scripts|ui|world|shot`; tool versions: `studio doctor`
+- Build to play: `studio build`, then F5 in Godot on `client/`
+- One crate's tests: `cargo test -p <crate>`; scenarios: `studio test --scenarios`
 - After adding content: `cargo run -p content-check -- --write`
+- Plans and their status: `studio plans`
 
 ## Open questions for the user
 - Final game title (**Rustbloom**, **Ashgrid**, **Lowlight**, **Afterlight**; trademark and Steam name check needed).

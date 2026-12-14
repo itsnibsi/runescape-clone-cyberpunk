@@ -1,7 +1,13 @@
+---
+status: playtest
+milestone: m3
+depends: []
+updated: 2026-12-15
+---
 # Jig 2b: Quest Lab & the Level Crossing vertical slice
 
-Status: **approved 2026-12-14, in progress.** Done: stage maps, journal metadata, implied var, `Stage.*` constants and typings (`log`/`steps`/`done` values checked against stages). `shared/quest.luau` (`errand` uses it), reload now waits for open conversations (`script_revision`). Slice acceptance scenarios for `crossing` and `errand` are in `server/tests/scenarios/`; both quests use `Quest.bind`. Quests tab in Jig (`quest_lab.gd`): graph from `studio quest-graph`, script sites, scenario runs with a quest-event timeline and script cost, playtest on a stage (`--cmd=`). Runs also draw amber arrows for the stage moves they made (this session). Parked in `docs/backlog.md` (2026-12-15): saving a run as a scenario file, a fixture editor, a fuller playtest fixture. Left: your sign-off in play (briefly tried 2026-12-15: scenarios ran, stage blocks showed). Part of [m3-jig.md](m3-jig.md) (Priority 0 — Critical). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-content-layout-and-explorer.md`.
-Goal: deliver the **Level Crossing vertical slice** (`jig.md` §13–14) — structured quest metadata, read-only Quest Graph visualization, Quest Simulator, event timeline, and safe script hot reload.
+Status: Built and tested; waits for your sign-off in play. Follow-ups parked in the backlog.
+Goal: deliver the **Level Crossing vertical slice** (Jig proposal §13–14) — structured quest metadata, read-only Quest Graph visualization, Quest Simulator, event timeline, and safe script hot reload.
 
 ## Scope
 - **Quest representation & metadata (`content/data/quests/*.toml` + `shared::content` + `server.d.luau`):**
@@ -21,3 +27,6 @@ Goal: deliver the **Level Crossing vertical slice** (`jig.md` §13–14) — str
 ## Tests and checking
 - Vertical slice acceptance on **The level crossing** (`crossing`) and **Mara's count** (`errand`): happy path, missing item, insufficient Salvaging (< 5), both endings (4 and 5), pay-then-appeal (6→2), repeated interaction (no duplicate 120 Scrip), and save/reload mid-quest.
 - `server::script` unit test verifying suspended coroutines are not corrupted across `::reload`.
+
+## Log
+- 2026-12-15 (status before the spring clean): **approved 2026-12-14, in progress.** Done: stage maps, journal metadata, implied var, `Stage.*` constants and typings (`log`/`steps`/`done` values checked against stages). `shared/quest.luau` (`errand` uses it), reload now waits for open conversations (`script_revision`). Slice acceptance scenarios for `crossing` and `errand` are in `server/tests/scenarios/`; both quests use `Quest.bind`. Quests tab in Jig (`quest_lab.gd`): graph from `studio quest-graph`, script sites, scenario runs with a quest-event timeline and script cost, playtest on a stage (`--cmd=`). Runs also draw amber arrows for the stage moves they made (this session). Parked in `docs/backlog.md` (2026-12-15): saving a run as a scenario file, a fixture editor, a fuller playtest fixture. Left: your sign-off in play (briefly tried 2026-12-15: scenarios ran, stage blocks showed). Part of [m3-jig.md](m3-jig.md) (Priority 0 — Critical). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-content-layout-and-explorer.md`.

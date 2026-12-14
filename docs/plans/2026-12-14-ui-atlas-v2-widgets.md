@@ -1,6 +1,12 @@
+---
+status: proposed
+milestone: m3
+depends: []
+updated: 2026-12-15
+---
 # Jig 3a: UI Atlas v2 — widgets, Theme Type Variations, and Gallery
 
-Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 1 — High). Depends on `2026-12-14-jig-plugin-shell.md`.
+Status: Waiting for approval (its first slice is the gallery tab plan).
 Goal: evolve the finished UI v1 system (`ui_theme.gd` and existing panels) into **UI v2** built from Godot Theme Type Variations, composable widget primitives, and an expanded Component Gallery.
 
 ## Scope
