@@ -52,7 +52,7 @@ on_npc("npc.model_home_hostess", "Talk to", function()
         say("The table is laid for four. It has been laid for four for some time.")
     end
     while true do
-        local panel = { text = "Open her service panel.", locked = "Needs Fabrication 10" }
+        local panel: string | Option = { text = "Open her service panel.", locked = "Needs Fabrication 10" }
         if level_of("fabrication") >= 10 then
             panel = "Open her service panel."
         end
@@ -66,7 +66,9 @@ on_npc("npc.model_home_hostess", "Talk to", function()
                 say("It is only a panel. Please do mind the apron.")
             elseif exchange({ give = { ["item.service_tag"] = 1 } }) then
                 set_var("var.model_home", 3)
-                message("Behind the panel is a brass tag: LINE CO. ESTATES, UNIT 14. A monthly invoice is clipped to it.")
+                message(
+                    "Behind the panel is a brass tag: LINE CO. ESTATES, UNIT 14. A monthly invoice is clipped to it."
+                )
                 say("Do you need the tag? It is the only one I have. The family will want her... me... tidy.")
                 return
             else

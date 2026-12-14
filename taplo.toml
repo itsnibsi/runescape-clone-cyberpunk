@@ -1,0 +1,8 @@
+include = ["**/*.toml"]
+exclude = ["target/**", ".godot/**", "content/maps/**"]
+
+[formatting]
+align_entries = false
+array_auto_expand = true
+column_width = 120
+indent_string = "    "

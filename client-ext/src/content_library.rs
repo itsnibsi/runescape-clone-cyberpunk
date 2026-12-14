@@ -371,8 +371,11 @@ impl ContentLibrary {
                     .iter()
                     .map(|end| {
                         let at: PackedInt32Array = end.at.iter().copied().collect();
-                        let rewards: PackedStringArray =
-                            end.rewards.iter().map(|r| GString::from(r.as_str())).collect();
+                        let rewards: PackedStringArray = end
+                            .rewards
+                            .iter()
+                            .map(|r| GString::from(r.as_str()))
+                            .collect();
                         vdict! { "at" => &at, "rewards" => &rewards }.to_variant()
                     })
                     .collect();

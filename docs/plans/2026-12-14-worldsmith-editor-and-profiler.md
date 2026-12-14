@@ -1,0 +1,19 @@
+# Bloombench 4b: Worldsmith — editor hierarchy, templates, and route profiler
+
+Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-bloombench.md](m3-bloombench.md) (Priority 1 — High). Depends on `2026-12-14-worldsmith-anchors-and-doctor.md`.
+Goal: streamline area authoring on top of `client/addons/map_export/` and give Worldsmith a dedicated dual-clock profiler (16.67 ms client frame vs 100 ms server tick) automating the East-along-the-Line performance budget.
+
+## Scope
+- **World viewport hierarchy & authoring conveniences (extending `map_export` inside Bloombench `World` tab):**
+  - Searchable region/square hierarchy (`Junction`, `Cokeworks`, `Pleasant Acres` grouped by Terrain, Buildings, Props, NPCs, Interactables, Spawns, Navigation).
+  - Multi-select, copy/paste object arrangements, category filters, undo/redo integration, and reusable **placement templates** (salvage yard, fishing spot, cookfire, workbench, general store, bank, clinic, tram platform, enemy encounter).
+  - Never replace `content/maps/*.toml` or `map_export`'s single source of truth.
+- **Unified visual debug layers:**
+  - Expose existing overlays (`grid`, `collision`, `path`, `ids`, `interest`) plus new layers (`terrain height`, `spawn & aggro/leash radius`, `chunk state`, `streaming timings`) from one toggle panel in both the editor and dev client (`dev_overlays.gd`).
+- **Dual-clock World Performance Profiler (`studio bench-route`):**
+  - Track **Client frame budget (`<= 16.67 ms` at 60 FPS)** separately from **Server tick budget (`<= 50 ms` inside the 100 ms tick)**, recording chunk gen/load time, active objects, collision/nav build cost, draw calls, memory, and worst frame time.
+  - Ship the repeatable **Junction-to-Pleasant-Acres benchmark** (walking/running + tram + 3×3 square streaming) outputting a structured trace + pass/fail budget report.
+
+## Tests and checking
+- Editor smoke check verifying hierarchy, overlay toggles, and template placement work cleanly with `map_export`.
+- Automated run of `studio bench-route junction_to_acres` producing a JSON summary and trace without errors.

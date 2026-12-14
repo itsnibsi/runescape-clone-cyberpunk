@@ -1,7 +1,9 @@
 -- The cokeworks job board (working text): Foreman Odum buys what the works needs, any time, as often as you like.
 -- var.coke_jobs counts jobs done; only his talk reads it.
 
-local JOBS = {
+type Job = { name: string, take: { [ItemKey]: number }, pay: number, level: number }
+
+local JOBS: { Job } = {
     { name = "Slag run: 5 scrap steel", take = { ["item.scrap_steel"] = 5 }, pay = 30, level = 0 },
     { name = "Wire loom: 6 copper wire", take = { ["item.copper_wire"] = 6 }, pay = 24, level = 0 },
     { name = "Pipe run: 3 pipe lengths", take = { ["item.pipe_length"] = 3 }, pay = 66, level = 12 },
@@ -19,7 +21,7 @@ local function remark(done)
     end
 end
 
-local function job(j)
+local function job(j: Job)
     if not exchange({ take = j.take, give = { ["item.scrip"] = j.pay } }) then
         say("Not all of it. I count; it's most of the job.")
         return
@@ -33,7 +35,7 @@ end
 on_npc("npc.coke_foreman", "Talk to", function()
     say("Jobs are on the board. The board is me. What are you carrying?")
     while true do
-        local choices = {}
+        local choices: { string | Option } = {}
         for _, j in JOBS do
             if level_of("fabrication") < j.level then
                 table.insert(choices, { text = j.name, locked = "Needs Fabrication " .. j.level })

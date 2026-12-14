@@ -1,6 +1,6 @@
 # Celebrating level-ups and finished quests
 
-Status: **approved and built 2026-12-14 (to be judged in play): billboard quest card, RS3-style level-up badge with sparks, finished quests off the tracker. Left out: the Skills tile pulse and a gallery state.** Client only, plus a little quest data. No protocol or save change.
+Status: **finished 2026-12-14 (UI v1 closed by user; moved to `done/`).** Billboard quest card and RS3-style level-up badge with sparks built 2026-12-14; Skills tile pulse and gallery states roll into UI Atlas v2. Client only, plus a little quest data. No protocol or save change.
 Everything here may be changed later.
 
 ## Today

@@ -1,6 +1,6 @@
 # Interface: blending the concept book with the RS3 layout conventions
 
-Status: **decisions made 2026-12-14; approved to build. Steps 1 to 5 built, and step 6 in part (the "+ N more options" hint; names were already coloured) (ribbon, put away and bring back, crosses, tips; padlock, `Ctrl+L`, title bars gone while locked; vitals bars and effect icons; minimap world map button and clock; window opacity and click-through chat); to be judged in play.** Adds to `2026-12-13-interface-restyle-and-windows.md`
+Status: **finished 2026-12-14 (UI v1 closed by user; moved to `done/`).** Steps 1 to 5 and step 6 in part built 2026-12-14; remaining widget/settings polish rolls into Bloombench UI Atlas v2. Adds to `done/2026-12-13-interface-restyle-and-windows.md`
 (still the plan for the restyle, window system and settings). Sources: `docs/design/interface.md`, the concept book, and
 the RS3 interface page (https://runescape.wiki/w/Interface; read second-hand in part, so check details when building).
 Layout conventions are genre standard: we take them and none of the art, icons, wording or exact proportions.
