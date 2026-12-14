@@ -17,6 +17,7 @@ func _init() -> void:
 	_external_command()
 	_doctor()
 	_explorer()
+	_explorer_ordering()
 	if _failures.is_empty():
 		print("JIG_TEST_OK")
 		quit(0)
@@ -122,6 +123,7 @@ func _explorer() -> void:
 	_eq(Explorer.uses(index, "recipe.shiv"), ["item.scrap_steel", "item.shiv", "object.workbench"], "uses")
 	_eq(Explorer.reference_path(index, "recipe.shiv", "D:/p"), "D:/p/content/data/recipes/fabrication.toml", "path of a definition")
 	_eq(Explorer.reference_path(index, "script:quests/q.luau", "D:/p"), "D:/p/content/scripts/server/quests/q.luau", "path of a script")
+	_eq(Explorer.reference_path(index, "map:20_0", "D:/p"), "D:/p/content/maps/20_0.toml", "path of a map square")
 	_eq(Explorer.reference_path(index, "item.nothing", "D:/p"), "", "unknown key has no path")
 	_eq(Explorer.parse_index("error: cargo").error != "", true, "index: prose is an error")
 	_eq(Explorer.parse_index('{"version":9,"definitions":{},"used_by":{}}').error != "", true, "index: other version refused")
@@ -129,3 +131,24 @@ func _explorer() -> void:
 	_eq(Explorer.name_problem("Lost Dog") != "", true, "name: spaces and capitals refused")
 	_eq(Explorer.name_problem("") != "", true, "name: empty refused")
 	_eq(Explorer.new_args("quest", "lost_dog"), PackedStringArray(["new", "quest", "lost_dog"]), "new: args")
+
+func _explorer_ordering() -> void:
+	var index := Explorer.parse_index(_fixture("index.json"))
+	var keys := func(entries: Array) -> Array:
+		return entries.map(func(e: Dictionary) -> String: return e.key)
+	_eq(keys.call(Explorer.sort_entries(index.entries, "key", index)).size(), 7, "sort: keeps every entry")
+	_eq(keys.call(Explorer.sort_entries(index.entries, "name", index)), ["npc.shopkeeper_bel", "shop.junction_stall", "item.ration_bar", "item.scrap_steel", "item.shiv", "object.workbench", "recipe.shiv"], "sort: name, unnamed last")
+	_eq(keys.call(Explorer.sort_entries(index.entries, "id", index)), ["shop.junction_stall", "item.scrap_steel", "npc.shopkeeper_bel", "recipe.shiv", "item.ration_bar", "object.workbench", "item.shiv"], "sort: id, ties by key")
+	_eq(keys.call(Explorer.sort_entries(index.entries, "file", index)), ["item.ration_bar", "item.shiv", "item.scrap_steel", "npc.shopkeeper_bel", "object.workbench", "recipe.shiv", "shop.junction_stall"], "sort: file")
+	_eq(keys.call(Explorer.sort_entries(index.entries, "used", index)), ["item.ration_bar", "item.scrap_steel", "item.shiv", "object.workbench", "shop.junction_stall", "npc.shopkeeper_bel", "recipe.shiv"], "sort: most used first, ties by key")
+	_eq(keys.call(Explorer.sort_entries(index.entries, "nonsense", index)).size(), 7, "sort: unknown mode is key order")
+	_eq(keys.call(Explorer.unreferenced(index.entries, index)), ["npc.shopkeeper_bel", "recipe.shiv"], "unreferenced")
+	var grouped := Explorer.rows(Explorer.sort_entries(index.entries, "key", index), true)
+	_eq(grouped.size(), 7 + 7, "group: a header for each of the 7 files")
+	_eq(grouped[0], {"header": "data/items/food.toml"}, "group: first header")
+	_eq(grouped[1].key, "item.ration_bar", "group: its entry follows")
+	_eq(Explorer.rows(index.entries, false).size(), 7, "no grouping, no headers")
+	var shared := [{"key": "item.b", "file": "a.toml"}, {"key": "item.a", "file": "a.toml"}, {"key": "item.c", "file": "b.toml"}]
+	var rows := Explorer.rows(shared, true)
+	_eq(rows.map(func(r: Dictionary) -> String: return r.get("header", r.get("key"))), ["a.toml", "item.b", "item.a", "b.toml", "item.c"], "group: order within a file is the order given")
+

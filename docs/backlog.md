@@ -148,3 +148,7 @@ nails, creatures that shoot.
   view of a failure, double click opens the TOML. The runner should report the failing step's line in the file first.
 - **Scenario negative path:** inventory full (a `salvage_inventory_full` scenario), and a stronger `combat_basic` that
   proves the dog dies.
+- **Content Explorer grid view and previews:** a List/Grid toggle remembered per kind (Items default to Grid; kinds
+  without previews keep the list and the button is disabled). Items can use `client/icons/` already; NPCs and objects need
+  a thumbnail render step like `render_item_icons.gd`, cached. Godot's `ItemList` icon mode is the cheap way to build it.
+  (Asked about 2026-12-14; the list with sorting, "Unused" and "By file" is what shipped.)

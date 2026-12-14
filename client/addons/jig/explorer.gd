@@ -16,6 +16,10 @@ var _new: MenuButton
 var _status: Label
 var _kind: OptionButton
 var _search: LineEdit
+var _sort: OptionButton
+var _unused: CheckBox
+var _group: CheckBox
+var _count: Label
 var _list: ItemList
 var _shown: Array = []
 var _title: Label
@@ -80,6 +84,28 @@ func _build() -> void:
 	_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_search.text_changed.connect(func(_t: String) -> void: _refill())
 	filters.add_child(_search)
+	var options := HBoxContainer.new()
+	left.add_child(options)
+	_sort = OptionButton.new()
+	_sort.tooltip_text = "Order of the list"
+	for mode: String in Model.SORTS:
+		_sort.add_item("Sort: " + Model.SORTS[mode])
+	_sort.item_selected.connect(func(_i: int) -> void: _refill())
+	options.add_child(_sort)
+	_group = CheckBox.new()
+	_group.text = "By file"
+	_group.tooltip_text = "Group the list under the file each definition is in"
+	_group.toggled.connect(func(_on: bool) -> void: _refill())
+	options.add_child(_group)
+	_unused = CheckBox.new()
+	_unused.text = "Unused"
+	_unused.tooltip_text = "Only what no definition, script or map refers to. Quests, vars and abilities the engine reads show here too."
+	_unused.toggled.connect(func(_on: bool) -> void: _refill())
+	options.add_child(_unused)
+	_count = Label.new()
+	_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	options.add_child(_count)
 	_list = ItemList.new()
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_list.item_selected.connect(func(_i: int) -> void: _show_selected())
@@ -193,16 +219,27 @@ func _kind_filter() -> String:
 
 func _refill() -> void:
 	var keep := _current_key()
-	_shown = Model.filter(_index.entries, _kind_filter(), _search.text)
+	var entries := Model.filter(_index.entries, _kind_filter(), _search.text)
+	if _unused.button_pressed:
+		entries = Model.unreferenced(entries, _index)
+	entries = Model.sort_entries(entries, Model.SORTS.keys()[maxi(_sort.selected, 0)], _index)
+	_shown = Model.rows(entries, _group.button_pressed)
 	_list.clear()
-	for entry: Dictionary in _shown:
-		var label: String = entry.key if entry.name == "" else "%s   %s" % [entry.key, entry.name]
-		_list.add_item(label)
+	for row: Dictionary in _shown:
+		if row.has("header"):
+			_list.add_item(row.header)
+			var at := _list.item_count - 1
+			_list.set_item_disabled(at, true)
+			_list.set_item_selectable(at, false)
+			_list.set_item_custom_fg_color(at, Color(0.55, 0.65, 0.8))
+			continue
+		_list.add_item(row.key if row.name == "" else "%s   %s" % [row.key, row.name])
+	_count.text = "%d of %d" % [entries.size(), _index.entries.size()]
 	_select(keep)
 
 func _select(key: String) -> void:
 	for i in _shown.size():
-		if _shown[i].key == key:
+		if _shown[i].get("key", "") == key and key != "":
 			_list.select(i)
 			_list.ensure_current_is_visible()
 			_show_selected()
@@ -212,7 +249,7 @@ func _select(key: String) -> void:
 
 func _current_key() -> String:
 	var picked := _list.get_selected_items()
-	return "" if picked.is_empty() else _shown[picked[0]].key
+	return "" if picked.is_empty() else _shown[picked[0]].get("key", "")
 
 # --- one definition ------------------------------------------------------------------------------------------
 
@@ -256,9 +293,10 @@ func _fill(list: ItemList, keys: Array) -> void:
 func _follow(ref: String) -> void:
 	if ref.begins_with("script:"):
 		return _open_ref(ref)
-	if _kind_filter() != "" or _search.text != "":
+	if _kind_filter() != "" or _search.text != "" or _unused.button_pressed:
 		_kind.select(0)
 		_search.text = ""
+		_unused.button_pressed = false
 		_refill()
 	_select(ref)
 

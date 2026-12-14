@@ -84,4 +84,17 @@ func _explorer_problem() -> String:
 	explorer._follow("recipe.shiv")
 	if explorer._current_key() != "recipe.shiv" or explorer._uses.item_count != 3:
 		return "following recipe.shiv ended on %s" % explorer._current_key()
+	explorer._unused.button_pressed = true
+	if explorer._list.item_count != 2:
+		return "unused shows %d, expected 2" % explorer._list.item_count
+	explorer._unused.button_pressed = false
+	explorer._search.text = ""
+	explorer._group.button_pressed = true
+	if explorer._list.item_count != 14 or not explorer._list.is_item_disabled(0):
+		return "grouped list has %d rows, or a selectable header" % explorer._list.item_count
+	explorer._sort.select(4)
+	explorer._refill()
+	explorer._follow("recipe.shiv")
+	if explorer._current_key() != "recipe.shiv":
+		return "following a reference in a grouped list ended on %s" % explorer._current_key()
 	return ""

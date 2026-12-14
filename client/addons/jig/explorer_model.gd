@@ -7,6 +7,8 @@ const Model := preload("res://addons/jig/diagnostics_model.gd")
 
 ## The index shape this reads (`content-check --index`).
 const VERSION := 1
+## How the list can be ordered, with the words the picker shows.
+const SORTS := {"key": "Key", "name": "Name", "file": "File", "id": "Id", "used": "Most used"}
 ## What `studio new` can make.
 const NEW_KINDS := ["item", "npc", "object", "recipe", "quest"]
 
@@ -59,7 +61,7 @@ static func filter(entries: Array, kind: String, text: String) -> Array:
 			out.append(entry)
 	return out
 
-## What refers to `key`: definition keys, and `script:<path>` for scripts.
+## What refers to `key`: definition keys, `script:<path>` for scripts and `map:<square>` for placements.
 static func used_by(index: Dictionary, key: String) -> Array:
 	return index.used_by.get(key, [])
 
@@ -72,10 +74,12 @@ static func uses(index: Dictionary, key: String) -> Array:
 	out.sort()
 	return out
 
-## The file to open for a key or a `script:<path>` reference, or "".
+## The file to open for a key, a `script:<path>` or a `map:<square>` reference, or "".
 static func reference_path(index: Dictionary, ref: String, root: String) -> String:
 	if ref.begins_with("script:"):
 		return root.path_join("content/scripts/server").path_join(ref.trim_prefix("script:"))
+	if ref.begins_with("map:"):
+		return root.path_join("content/maps").path_join(ref.trim_prefix("map:") + ".toml")
 	for entry: Dictionary in index.entries:
 		if entry.key == ref:
 			return Model.resolve_path(entry, root)
@@ -90,3 +94,50 @@ static func name_problem(name: String) -> String:
 
 static func new_args(kind: String, name: String) -> PackedStringArray:
 	return PackedStringArray(["new", kind, name])
+
+## `entries` in the order `mode` (a key of `SORTS`) says; anything else is by key. Ties go by key.
+static func sort_entries(entries: Array, mode: String, index: Dictionary) -> Array:
+	var out := entries.duplicate()
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var order := 0
+		match mode:
+			"name":
+				# Definitions without a name sort after the named ones.
+				var na: String = a.name.to_lower()
+				var nb: String = b.name.to_lower()
+				if (na == "") != (nb == ""):
+					return nb == ""
+				order = _compare(na, nb)
+			"file":
+				order = _compare(a.file, b.file)
+			"id":
+				order = _compare(a.id, b.id)
+			"used":
+				order = _compare(used_by(index, b.key).size(), used_by(index, a.key).size())
+		return order < 0 if order != 0 else a.key < b.key)
+	return out
+
+## Entries nothing refers to. Some are fine (a quest, an ability the engine reads), so this is a hint, not a fault.
+static func unreferenced(entries: Array, index: Dictionary) -> Array:
+	return entries.filter(func(e: Dictionary) -> bool: return used_by(index, e.key).is_empty())
+
+## The list's rows: the entries, with `{header: file}` before each file's first entry when `group` is on. Files are in
+## name order; inside a file the entries keep the order they were given in.
+static func rows(entries: Array, group: bool) -> Array:
+	if not group:
+		return entries.duplicate()
+	var files := {}
+	for entry: Dictionary in entries:
+		if not files.has(entry.file):
+			files[entry.file] = []
+		files[entry.file].append(entry)
+	var names := files.keys()
+	names.sort()
+	var out := []
+	for file: String in names:
+		out.append({"header": file})
+		out.append_array(files[file])
+	return out
+
+static func _compare(a: Variant, b: Variant) -> int:
+	return -1 if a < b else (1 if a > b else 0)

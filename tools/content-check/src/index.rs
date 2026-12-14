@@ -51,6 +51,27 @@ pub fn build(root: &Path, content: &Content) -> Result<Value, String> {
             }
         }
     }
+    // Placements: what the generated map squares put in the world.
+    if let Ok(squares) = fs::read_dir(root.join("maps")) {
+        for path in squares.flatten().map(|e| e.path()) {
+            let Some(stem) = path.file_stem().and_then(|s| s.to_str()) else {
+                continue;
+            };
+            if path.extension().is_none_or(|e| e != "toml") {
+                continue;
+            }
+            let text = fs::read_to_string(&path).map_err(|e| format!("{stem}: {e}"))?;
+            let table: toml::Table = text.parse().map_err(|e| format!("maps/{stem}: {e}"))?;
+            let mut found = BTreeSet::new();
+            mentions(&toml::Value::Table(table), &known, &mut found);
+            for target in found {
+                used_by
+                    .entry(target)
+                    .or_default()
+                    .insert(format!("map:{stem}"));
+            }
+        }
+    }
     for source in read_sources(root).map_err(|e| format!("scripts: {e}"))? {
         let mut found = BTreeSet::new();
         quoted_keys(&source.code, &known, &mut found);
@@ -153,6 +174,12 @@ output = "item.table"
         fs::create_dir_all(dir.path().join("data/sub")).unwrap();
         fs::create_dir_all(dir.path().join("scripts/server/quests")).unwrap();
         fs::write(dir.path().join("data/sub/a.toml"), DATA).unwrap();
+        fs::create_dir_all(dir.path().join("maps")).unwrap();
+        fs::write(
+            dir.path().join("maps/0_0.toml"),
+            "version = 2\n[[object]]\nkey = \"object.bench\"\n",
+        )
+        .unwrap();
         fs::write(
             dir.path().join("scripts/server/quests/q.luau"),
             "give('item.plank')\ngive(\"item.nothing\")",

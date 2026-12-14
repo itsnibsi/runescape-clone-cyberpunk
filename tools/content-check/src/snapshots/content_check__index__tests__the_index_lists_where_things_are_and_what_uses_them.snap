@@ -37,6 +37,7 @@ expression: "serde_json::to_string_pretty(&index).unwrap()"
       "recipe.table"
     ],
     "object.bench": [
+      "map:0_0",
       "recipe.table"
     ]
   },
