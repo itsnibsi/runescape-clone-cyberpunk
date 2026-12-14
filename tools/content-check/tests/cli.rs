@@ -277,6 +277,25 @@ fn json_for_a_clean_check_is_ok_with_no_diagnostics() {
 }
 
 #[test]
+fn json_for_a_clean_check_has_counts_by_kind() {
+    let dir = content(A);
+    run(dir.path(), &["--init"]);
+    let (_, json) = run_json(dir.path(), &[]);
+    let counts = json["counts"].as_object().expect("counts object");
+    for key in ["item", "npc", "object", "quest", "map_square"] {
+        assert!(counts[key].is_u64(), "{key} missing in {counts:?}");
+    }
+    assert!(counts["item"].as_u64().unwrap() >= 1);
+}
+
+#[test]
+fn json_for_other_actions_has_no_counts() {
+    let dir = content(A);
+    let (_, json) = run_json(dir.path(), &["--init"]);
+    assert!(json.get("counts").is_none());
+}
+
+#[test]
 fn json_diagnostics_have_code_category_file_key_line_and_action() {
     let dir = content("[item.a]\nname = \"N\"\n[npc.b]\nexamine = \"E\"\n");
     let (code, json) = run_json(dir.path(), &["--init"]);

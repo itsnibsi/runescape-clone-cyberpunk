@@ -14,7 +14,7 @@ use std::process::ExitCode;
 
 const USAGE: &str = "usage: content-check [--content <dir>] [--json] [--init | --write | --rename <old> <new> | --retire <key>]
   (no action)  validate the content and its ids
-  --json       print one JSON document (ok, output, diagnostics with RB-CONTENT-* codes) instead of text
+  --json       print one JSON document (ok, output, diagnostics with RB-CONTENT-* codes, counts) instead of text
   --init       create ids.lock (only when there is none)
   --write      give new keys their ids and rewrite the script typings and the schemas
   --rename     move an id to a renamed key (rename it in the data first)
@@ -75,17 +75,21 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    let result = run(&root, action);
+    let mut counts = None;
+    let result = run(&root, action, &mut counts);
     if json {
         let (ok, output, problems) = match &result {
             Ok(lines) => (true, lines.as_slice(), &[][..]),
             Err(problems) => (false, &[][..], problems.as_slice()),
         };
-        let document = serde_json::json!({
+        let mut document = serde_json::json!({
             "ok": ok,
             "output": output,
             "diagnostics": problems.iter().map(Diagnostic::json).collect::<Vec<_>>(),
         });
+        if let Some(counts) = counts.filter(|_| ok) {
+            document["counts"] = counts;
+        }
         println!("{document}");
         return if ok {
             ExitCode::SUCCESS
@@ -134,8 +138,13 @@ fn write_lock(root: &Path, lock: &IdLock) -> Result<(), Vec<Diagnostic>> {
         .map_err(|e| vec![lock_problem(format!("cannot write: {e}"))])
 }
 
-/// The lines to print on success, or what is wrong.
-fn run(root: &Path, action: Action) -> Result<Vec<String>, Vec<Diagnostic>> {
+/// The lines to print on success, or what is wrong. A clean check also leaves its `counts`
+/// (definitions per kind, plus `map_square`) for `--json`.
+fn run(
+    root: &Path,
+    action: Action,
+    json_counts: &mut Option<serde_json::Value>,
+) -> Result<Vec<String>, Vec<Diagnostic>> {
     let mut out = Vec::new();
     let prefixed = |message: String| vec![lock_problem(message)];
     match action {
@@ -153,6 +162,15 @@ fn run(root: &Path, action: Action) -> Result<Vec<String>, Vec<Diagnostic>> {
                 .iter()
                 .map(|k| format!("{} {}", content.defs.keys(*k).count(), k.prefix()))
                 .collect();
+            let mut by_kind = serde_json::Map::new();
+            for kind in Kind::ALL {
+                by_kind.insert(
+                    kind.prefix().to_string(),
+                    content.defs.keys(kind).count().into(),
+                );
+            }
+            by_kind.insert("map_square".to_string(), map.squares.into());
+            *json_counts = Some(by_kind.into());
             out.push(format!(
                 "OK: {}, {} map square",
                 counts.join(", "),
