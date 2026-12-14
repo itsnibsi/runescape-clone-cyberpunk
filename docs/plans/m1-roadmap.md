@@ -1,4 +1,4 @@
-# Milestone 1 roadmap (draft for approval)
+# Milestone 1 roadmap
 
 **Milestone 1 is complete (2026-12-11).** Status: **approved 2026-12-06** (step order accepted). The first-session ordering was not recorded in the repo; this
 rebuilds it from the definition of done and what the finished steps showed. Each step gets its own plan in `docs/plans/` and is

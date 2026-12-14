@@ -1,6 +1,6 @@
 # Milestone 2: East along the Line to Pleasant Acres
 
-Status: **direction approved 2026-12-11**; the handcar quest and what there is to do out east are still to be agreed.
+**Milestone 2 is complete (2026-12-14).** Direction approved 2026-12-11; the handcar quest was dropped (stations are found on foot instead).
 Background: `docs/world/world-plan.md`, `travel.md`.
 
 ## Already built
@@ -8,8 +8,8 @@ Six squares east (dead highway, cokeworks, outer streets, Pleasant Acres), the l
 ladders between levels, the buried rail yard, and squares built ahead of the player (ADR 0017).
 
 ## Definition of done
-- [ ] **The journey does not hitch.** Junction to Pleasant Acres at a run with no frame over 16.7 ms in play.
-      _The 60 ms hill step is fixed (headless worst now 16 ms). To be judged from an F5 run._
+- [x] **The journey does not hitch.** Junction to Pleasant Acres at a run with no frame over 16.7 ms in play.
+      _The 60 ms hill step is fixed (headless worst now 16 ms). Judged from an F5 run, 2026-12-14._
 - [x] **The Line trams** (built 2026-12-13, judged in play 2026-12-13; `done/2026-12-13-line-trams.md`). Stations with a
       departures board and a platform (the junction, the cokeworks, Pleasant Acres), a called tram that pulls in, carries
       you at three times running speed and lets you out; free, open to all, passing trams and people on the platforms.
