@@ -571,11 +571,20 @@ XP: 14,000,000" or panel.total() != 99:
 	_button(pad.get_center(), true)
 	_button(pad.get_center(), false)
 	var says := func() -> Array: return vitals.tip_at(pad.get_center()).map(func(part: Array) -> String: return part[0])
-	if presses[0] != 1 or says.call() != ["Lock ", "interface (Ctrl+L)"]:
+	if presses[0] != 1 or says.call() != ["Lock ", "interface and bar (Ctrl+L)"]:
 		return "the padlock: %d presses, says %s" % [presses[0], says.call()]
 	vitals.set_locked(true)
-	if says.call() != ["Unlock ", "interface (Ctrl+L)"]:
+	if says.call() != ["Unlock ", "interface and bar (Ctrl+L)"]:
 		return "the shut padlock says %s" % [says.call()]
+	# Locked, the abilities stay where they are.
+	vitals.slots[0] = "strike"
+	vitals.remove(0)
+	vitals.place("dash", 1)
+	if vitals.slots[0] != "strike" or vitals.slots[1] != "" or vitals._can_drop(Vector2.ZERO, {"ability": "dash"}):
+		return "a locked bar changed: %s" % [vitals.slots]
+	vitals.set_locked(false)
+	if not vitals._can_drop(Vector2.ZERO, {"ability": "dash"}):
+		return "an unlocked bar will not take a drop"
 	vitals.queue_free()
 	var dial: Control = load("res://scripts/minimap.gd").new()
 	dial.size = Vector2(200.0, 200.0)

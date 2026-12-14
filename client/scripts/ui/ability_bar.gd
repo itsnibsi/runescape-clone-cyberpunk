@@ -13,6 +13,8 @@ const KEY_NAMES := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="]
 const MAX_CELL := 48.0
 ## Height of the strip of vitals above the slots.
 const VITALS := 16.0
+## The column at the right-hand end that holds the padlock.
+const LOCK_COLUMN := 20.0
 ## Health at or under this share is drawn brighter, so it is noticed without flashing.
 const HURT := 0.3
 ## How long a slot stays lit after a press.
@@ -73,6 +75,8 @@ func set_slots(keys: Array) -> void:
 
 ## Put `key` in `slot`. It is on the bar once: whatever was there takes its old place.
 func place(key: String, slot: int) -> void:
+	if _locked:
+		return
 	var from := slots.find(key)
 	if from == slot:
 		return
@@ -83,6 +87,8 @@ func place(key: String, slot: int) -> void:
 	arranged.emit(slots.duplicate())
 
 func remove(slot: int) -> void:
+	if _locked:
+		return
 	slots[slot] = ""
 	refresh()
 	arranged.emit(slots.duplicate())
@@ -101,19 +107,19 @@ func press_slot(slot: int) -> void:
 	state.press(def.id)
 	refresh()
 
-## Whether the interface is locked, as the padlock shows it.
+## Whether the interface is locked: the padlock shows shut and abilities stay where they are.
+func is_locked() -> bool:
+	return _locked
+
+## Lock or unlock, as the padlock shows it.
 func set_locked(on: bool) -> void:
 	if on != _locked:
 		_locked = on
 		queue_redraw()
 
-## The padlock: a square at the right-hand end of the vitals strip, in this control's own space.
+## The padlock: a square in its own column at the very end of the bar, centred up and down, in this control's own space.
 func lock_rect() -> Rect2:
-	var last: Control = _cells[SLOTS - 1]
-	var right := last.position.x + last.size.x
-	if _cells[0].position.y != last.position.y:
-		right = size.x
-	return Rect2(right - VITALS, 0.0, VITALS, VITALS)
+	return Rect2(size.x - LOCK_COLUMN, floorf((size.y - LOCK_COLUMN) / 2.0), LOCK_COLUMN, LOCK_COLUMN)
 
 ## The padlock on screen.
 func lock_global_rect() -> Rect2:
@@ -123,7 +129,7 @@ func lock_global_rect() -> Rect2:
 func tip_at(point: Vector2) -> Array:
 	if not visible or not lock_global_rect().has_point(point):
 		return []
-	return [["Unlock " if _locked else "Lock ", UiTheme.TEXT], ["interface (Ctrl+L)", UiTheme.LABEL]]
+	return [["Unlock " if _locked else "Lock ", UiTheme.TEXT], ["interface and bar (Ctrl+L)", UiTheme.LABEL]]
 
 ## Health, as the server last said it.
 func set_health(current: int, maximum: int) -> void:
@@ -142,31 +148,27 @@ func vitals() -> Array:
 	var health_share := clampf(float(_health.x) / float(maxi(_health.y, 1)), 0.0, 1.0)
 	var bars := [
 		["health", str(_health.x), "Health %d / %d" % [_health.x, _health.y], health_share,
-			UiTheme.LIFE.lightened(0.25) if health_share < HURT else UiTheme.LIFE, 3.0],
+			UiTheme.LIFE.lightened(0.25) if health_share < HURT else UiTheme.LIFE],
 		["adrenaline", "%d%%" % state.adrenaline, "Adrenaline %d%%" % state.adrenaline, state.adrenaline / 100.0,
-			UiTheme.ADRENALINE, 4.0],
+			UiTheme.ADRENALINE],
 	]
 	if _fitted:
 		bars.append(["charge", "%d%%" % state.charge, "Implant charge %d%%" % state.charge, state.charge / 100.0,
-			UiTheme.CHARGE, 3.0])
+			UiTheme.CHARGE])
+	# Equal widths, spanning the slots; with one row of slots two bars take six each and three take four each, so their
+	# edges fall on the slots' edges.
 	var first: Control = _cells[0]
 	var last: Control = _cells[SLOTS - 1]
-	var left := first.position.x
-	var width := last.position.x + last.size.x - left
+	var left := first.position.x + 2.0
+	var width := last.position.x + last.size.x - first.position.x - 4.0
 	if first.position.y != last.position.y:
-		left = 0.0
-		width = size.x
-	var weight := 0.0
-	for bar: Array in bars:
-		weight += bar[5]
-	width -= VITALS + UiTheme.TIGHT  # the padlock takes the right-hand end
-	var room := width - 4.0 - UiTheme.TIGHT * (bars.size() - 1)
-	var x := left + 2.0
+		left = 2.0
+		width = size.x - LOCK_COLUMN - UiTheme.TIGHT - 4.0
+	var step := (width + UiTheme.TIGHT) / bars.size()
 	var shown := []
-	for bar: Array in bars:
-		var wide: float = room * bar[5] / weight
-		shown.append([bar[0], Rect2(x, 0.0, wide, VITALS), bar[1], bar[2], bar[3], bar[4]])
-		x += wide + UiTheme.TIGHT
+	for i in bars.size():
+		var bar: Array = bars[i]
+		shown.append([bar[0], Rect2(left + step * i, 0.0, step - UiTheme.TIGHT, VITALS), bar[1], bar[2], bar[3], bar[4]])
 	return shown
 
 ## What the vitals read, as "health adrenaline charge", for tests.
@@ -218,7 +220,7 @@ static func tooltip_of(shared: AbilityState, def: Dictionary) -> String:
 
 ## As many columns as make the slots largest.
 func _arrange() -> void:
-	var room := (size - Vector2(0.0, VITALS + UiTheme.TIGHT)).max(Vector2.ONE)
+	var room := (size - Vector2(LOCK_COLUMN + UiTheme.TIGHT, VITALS + UiTheme.TIGHT)).max(Vector2.ONE)
 	var best := 0.0
 	var across := SLOTS
 	for columns: int in [12, 6, 4, 3, 2]:
@@ -325,13 +327,13 @@ func _on_cell_input(event: InputEvent, slot: int, cell: Control) -> void:
 		menu_requested.emit(slot, event.global_position)
 
 func _drag_from(_at: Vector2, slot: int) -> Variant:
-	if slots[slot] == "":
+	if slots[slot] == "" or _locked:
 		return null
 	_cells[slot].set_drag_preview(preview_of(slots[slot]))
 	return {"ability": slots[slot]}
 
 func _can_drop(_at: Vector2, data: Variant) -> bool:
-	return data is Dictionary and data.has("ability")
+	return not _locked and data is Dictionary and data.has("ability")
 
 func _drop(_at: Vector2, data: Variant, slot: int) -> void:
 	place(data.ability, slot)

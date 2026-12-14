@@ -1548,7 +1548,9 @@ func _ability_entries(key: String, slot: int) -> Array:
 	var waiting: bool = def.id == abilities.queued or def.id == abilities.armed
 	var entries := [{"kind": "panel", "verb": "Unqueue" if waiting else "Use", "target": target,
 		"run": func() -> void: abilities.press(def.id)}]
-	if slot >= 0:
+	if ability_bar.is_locked():
+		pass  # the bar is locked: nothing is added or taken off
+	elif slot >= 0:
 		entries.append({"kind": "panel", "verb": "Remove", "target": target,
 			"run": func() -> void: ability_bar.remove(slot)})
 	elif not ability_bar.slots.has(key) and ability_bar.slots.has(""):
