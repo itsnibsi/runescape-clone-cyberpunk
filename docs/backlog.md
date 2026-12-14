@@ -152,3 +152,9 @@ nails, creatures that shoot.
   without previews keep the list and the button is disabled). Items can use `client/icons/` already; NPCs and objects need
   a thumbnail render step like `render_item_icons.gd`, cached. Godot's `ItemList` icon mode is the cheap way to build it.
   (Asked about 2026-12-14; the list with sorting, "Unused" and "By file" is what shipped.)
+- **Quest Lab: save a run as a scenario:** a button in the Quests tab that writes the run's fixture and steps to
+  `server/tests/scenarios/<name>.toml` (parked 2026-12-15). The runner has no record of the steps a player took in a
+  playtest, so this starts from a scenario that already exists.
+- **Quest Lab: fixture editor and a fuller playtest:** set levels, items and the starting stage in the tab and run them
+  as a scenario or as a playtest. Today the playtest only sets the var and teleports to the stage's first step place
+  (`--cmd=`). Also: keep the amber "moves seen" arrows between sessions (parked 2026-12-15).
