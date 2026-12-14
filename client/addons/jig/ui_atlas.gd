@@ -156,6 +156,8 @@ func _on_report(report: String, data: Array) -> void:
 			_status.text = "%d of %d states did not build: %s" % [_broken.size(), _names.size(), ", ".join(_broken)] \
 				if not _broken.is_empty() else "All %d states build." % _names.size()
 			_refill()
+		Model.REP_RESTARTED:
+			_status.text = "Rebuilt: %s (%s)" % [data[0], Time.get_time_string_from_system()]
 		Model.REP_SHEET:
 			_status.text = ("Sheet saved: %s" % data[0]) if data[1] else "The sheet drew, but some states did not build."
 			if data[1]:

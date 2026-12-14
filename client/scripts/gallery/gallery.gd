@@ -25,7 +25,8 @@ const BACKGROUND := Color(0.22, 0.24, 0.22)
 
 ## The states, or empty if content would not load.
 var states: Array = []
-## Where a single state stands, filling the window.
+## Where a single state stands: a canvas of the 1920 x 1080 screen, centred in the window and scrolled when the window
+## is smaller. Panels are placed on it as the game places them on the screen.
 var stage := Control.new()
 ## The panel on the stage, and what holds it (its window, or the panel itself).
 var shown: Control
@@ -33,6 +34,7 @@ var shown: Control
 var _source: States  # kept, or the callables in `states` would point at nothing
 var _conn := StandIn.new()
 var _caption := Label.new()
+var _single := ScrollContainer.new()
 var _sheet := ScrollContainer.new()
 var _flow := HFlowContainer.new()
 var _menu: PanelContainer
@@ -47,9 +49,20 @@ func _ready() -> void:
 	back.color = BACKGROUND
 	add_child(back)
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(stage)
-	stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_single.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_single)
+	var centred := CenterContainer.new()
+	centred.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	centred.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_single.add_child(centred)
+	stage.custom_minimum_size = Vector2(SCREEN)
+	stage.clip_contents = true
+	centred.add_child(stage)
+	var ground := ColorRect.new()  # the screen's own extent, so its edges can be seen
+	ground.color = BACKGROUND.darkened(0.2)
+	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.add_child(ground)
+	ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_caption.position = Vector2(MARGIN, MARGIN)
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_caption.add_theme_color_override(&"font_color", UiTheme.AMBER)
@@ -57,10 +70,8 @@ func _ready() -> void:
 	_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_flow.add_theme_constant_override(&"h_separation", UiTheme.PAD)
 	_flow.add_theme_constant_override(&"v_separation", UiTheme.PAD)
-	_sheet.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_sheet.add_child(_flow)
-	_flow.custom_minimum_size.x = SCREEN.x - 16
+	_sheet.add_child(_flow)  # wraps to the window's width; scrolls sideways only for a cell wider than it
 	_sheet.visible = false
 	add_child(_sheet)
 	add_child(_sheet_menu)
@@ -94,6 +105,7 @@ func _on_message(command: String, data: Array) -> bool:
 				_report_broken(show_all(true))
 			elif shown != null:
 				show_state(shown.get_meta(&"state"))
+			_send(GalleryModel.REP_RESTARTED, [_caption.text])
 		GalleryModel.CMD_PAUSE:
 			get_tree().paused = bool(data[0])
 		GalleryModel.CMD_STEP:
@@ -107,6 +119,10 @@ func _on_message(command: String, data: Array) -> bool:
 		_:
 			return false
 	return true
+
+func _send(report: String, data: Array) -> void:
+	if EngineDebugger.is_active():
+		EngineDebugger.send_message(GalleryModel.message(report), data)
 
 func _report_broken(broken: PackedStringArray) -> void:
 	if EngineDebugger.is_active():
@@ -190,6 +206,7 @@ func show_state(index: int) -> bool:
 ## Lay every state out on the sheet, or go back to the stage. Returns the names of those that did not build.
 func show_all(on: bool) -> PackedStringArray:
 	_sheet.visible = on
+	_single.visible = not on
 	_clear()
 	if not on:
 		return PackedStringArray()
