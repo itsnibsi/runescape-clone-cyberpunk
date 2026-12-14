@@ -132,4 +132,7 @@ nails, creatures that shoot.
   `docs/plans/2026-12-14-interface-rs3-blend.md`.
 - More Pleasant Acres quests (and XP rewards once scripts can award XP): a separate plan, after the interface work.
 
+- **Quest page header and requirements:** giver, region, difficulty and length, and requirements with ticks (red when unmet) on the quest page. Needs that data in `quests.toml` first. (Part of the approved journal rework, 2026-12-14; the rest is built.)
+- **Sound for the cards:** a chime for a level and a stamp or buzz for a finished quest, once there is an audio system (`level_card.gd` and `quest_card.gd` are where it would go).
+- **Quest card per-region house style** (hoa notice, rail board, scrap sign) and a pulse on the Skills tile at a level-up: after each region's tone is decided.
 - **Quest map pointer:** a "show me" marker for a quest's next step. Needs the world map. (Asked for 2026-12-14, parked.)

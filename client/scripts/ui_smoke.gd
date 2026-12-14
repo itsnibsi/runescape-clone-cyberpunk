@@ -558,6 +558,131 @@ func _journal() -> Variant:
 	var colour: Color = panel.quest_button("Errand").get_theme_color("font_color")
 	if colour != panel.COLORS["active"]:
 		return "a quest under way is %s" % colour
+	# Filters, search, sort and pins.
+	guide.quests.append({"name": "Alpha", "var": 8, "start": "Ask Ben.", "steps": []})
+	panel.show_quests(guide.journal())
+	if panel.shown() != ["Errand", "Alpha"]:
+		return "the journal lists %s" % [panel.shown()]
+	panel.set_filter("new")
+	if panel.shown() != ["Alpha"]:
+		return "the not-started filter shows %s" % [panel.shown()]
+	panel.set_filter("all")
+	panel.set_by_name(true)
+	if panel.shown() != ["Alpha", "Errand"]:
+		return "sorted by name: %s" % [panel.shown()]
+	panel.set_search("err")
+	if panel.shown() != ["Errand"]:
+		return "searching 'err' shows %s" % [panel.shown()]
+	panel.set_search("zzz")
+	if not panel.shown().is_empty():
+		return "searching 'zzz' shows %s" % [panel.shown()]
+	panel.set_search("")
+	var pressed: Array = []
+	panel.pin_toggled.connect(func(q: String) -> void: pressed.append(q))
+	panel.pin_button("Errand").pressed.emit()
+	if pressed != ["Errand"]:
+		return "the pin button said %s" % [pressed]
+	var tracker: Control = load("res://scripts/ui/tracker_panel.gd").new()
+	add_child(tracker)
+	tracker.size = Vector2(260, 330)
+	tracker.show_quests(guide.journal(), [])
+	if not tracker.lines().is_empty():
+		return "an empty tracker lists %s" % [tracker.lines()]
+	tracker.show_quests(guide.journal(), ["Alpha", "Errand"])
+	if tracker.lines() != PackedStringArray(["1 Alpha: Ask Ben. (open)", "2 Errand: Find it"]):
+		return "the tracker reads %s" % [tracker.lines()]
+	tracker.open_card("Errand")
+	if tracker.open_quest() != "Errand" or tracker.lines()[0].ends_with("(open)"):
+		return "opening a card left %s" % [tracker.lines()]
+	tracker.show_quests(guide.journal(), ["Errand"])
+	if tracker.open_quest() != "Errand" or tracker.lines().size() != 1:
+		return "unpinning another left %s" % [tracker.lines()]
+	tracker.show_quests(guide.journal(), [])
+	tracker.show_quests(guide.journal(), ["Alpha"])
+	if tracker.open_quest() != "Alpha":
+		return "the first pinned card should open, not %s" % tracker.open_quest()
+	if not is_equal_approx(tracker.progress_of({"state": "active", "step": 2, "steps": 4}), 0.25):
+		return "the tracker bar is wrong"
+	var unpinned: Array = []
+	tracker.unpinned.connect(func(q: String) -> void: unpinned.append(q))
+	tracker.card("Alpha").find_children("*", "Button", true, false)[0].pressed.emit()
+	if unpinned != ["Alpha"]:
+		return "the tracker cross said %s" % [unpinned]
+	# The quest in hand first: the guide puts the open card's quest ahead of the rest.
+	guide.quests.append({"name": "Beta", "var": 9, "start": "", "steps": [
+		{"at": PackedInt32Array([1]), "having": 0, "text": "Do beta", "places": [Vector3i(5, 5, 0)]}]})
+	guide.set_vars({7: 1, 9: 1})
+	if guide.objective(0, "Beta").text != "Do beta" or guide.objective(0).text != "Find it":
+		return "the guide's preferred quest: %s / %s" % [guide.objective(0, "Beta"), guide.objective(0)]
+	tracker.queue_free()
+	# A finished quest: the ending and rewards come from the data; a step missing its item is still a step.
+	guide.quests[0].merge({"done": [{"at": PackedInt32Array([3]), "rewards": PackedStringArray(["10 Scrip"])}]})
+	guide.quests[0].log.append({"at": PackedInt32Array([3]), "text": "It is done."})
+	guide.set_vars({7: 3})
+	var finished: Dictionary = guide.journal().filter(func(e: Dictionary) -> bool: return e.name == "Errand")[0]
+	if finished.state != "done" or finished.ending != "It is done." or finished.rewards != PackedStringArray(["10 Scrip"]):
+		return "a finished quest reads %s" % [finished]
+	guide.quests.append({"name": "Fetch", "var": 10, "start": "", "steps": [
+		{"at": PackedInt32Array([1]), "having": 4, "text": "Bring it", "places": [Vector3i.ZERO]}]})
+	guide.set_vars({10: 1})
+	guide.set_carried([])
+	var fetch: Dictionary = guide.journal().filter(func(e: Dictionary) -> bool: return e.name == "Fetch")[0]
+	if fetch.state != "active" or fetch.text != "Bring it":
+		return "dropping the item finished the quest: %s" % [fetch]
+	var billboard: Control = load("res://scripts/ui/quest_card.gd").new()
+	add_child(billboard)
+	billboard.size = Vector2(1920, 1080)
+	billboard.show_quest(finished)
+	billboard.show_quest(fetch.merged({"name": "Second", "ending": "", "rewards": PackedStringArray()}, true))
+	if billboard.text() != "Errand|It is done.|10 Scrip" or billboard.waiting() != 1:
+		return "the quest card reads '%s', %d waiting" % [billboard.text(), billboard.waiting()]
+	billboard.close()
+	if billboard.quest() != "Second" or billboard.waiting() != 0:
+		return "the next card is %s" % billboard.quest()
+	billboard.close()
+	if billboard.visible or billboard.text() != "":
+		return "the quest card stayed up"
+	billboard.queue_free()
+	# A finished quest has no card on the tracker, even if still pinned.
+	var done_tracker: Control = load("res://scripts/ui/tracker_panel.gd").new()
+	add_child(done_tracker)
+	done_tracker.show_quests(guide.journal(), ["Errand", "Fetch"])
+	if done_tracker.lines() != PackedStringArray(["1 Fetch: Bring it (open)"]):
+		return "the tracker lists %s" % [done_tracker.lines()]
+	done_tracker.queue_free()
+	# The level-up card: levels of one skill together are one card, others wait, and what opens is listed.
+	var lift: Control = load("res://scripts/ui/level_card.gd").new()
+	lift.unlocks = [{"skill": "Fishing", "level": 5, "name": "eel"}, {"skill": "Fishing", "level": 6, "name": "carp"},
+		{"skill": "Salvaging", "level": 5, "name": "wire"}]
+	add_child(lift)
+	lift.size = Vector2(1920, 1080)
+	lift.announce("Fishing", 5)
+	lift.announce("Salvaging", 5)
+	if lift.text() != "Fishing|5|4" or lift.waiting() != 1 or lift.opens() != PackedStringArray(["Level 5: eel"]):
+		return "the level card reads '%s', %d waiting, opens %s" % [lift.text(), lift.waiting(), lift.opens()]
+	lift.announce("Fishing", 6)
+	if lift.text() != "Fishing|6|4" or lift.opens() != PackedStringArray(["Level 5: eel", "Level 6: carp"]) or lift.waiting() != 1:
+		return "two levels together read '%s', opens %s" % [lift.text(), lift.opens()]
+	if lift.waits_for_click():
+		return "a plain level waits for a click"
+	lift.dismiss()
+	if lift.text() != "Salvaging|5|4" or lift.waiting() != 0:
+		return "the next level card is '%s'" % lift.text()
+	lift.dismiss()
+	lift.announce("Attack", 99)
+	if not lift.waits_for_click():
+		return "level 99 does not wait for a click"
+	lift.dismiss()
+	if lift.visible:
+		return "the level card stayed up"
+	lift.queue_free()
+	# Pins travel with the layout and survive a hostile one.
+	var Layout: Script = load("res://scripts/ui/layout.gd")
+	var kept: Dictionary = Layout.parse(JSON.stringify({"v": 1, "frames": [], "pins": ["A", 3, "B"]}), {"v": 1, "frames": []})
+	if kept.get("pins") != ["A", "B"]:
+		return "saved pins read %s" % [kept.get("pins")]
+	if Layout.parse(JSON.stringify({"v": 1, "frames": [], "pins": "x"}), {"v": 1, "frames": []}).has("pins"):
+		return "a bad pins entry was kept"
 	book.queue_free()
 	panel.queue_free()
 	guide.free()
@@ -627,15 +752,55 @@ XP: 14,000,000" or panel.total() != 99:
 	panel.queue_free()
 	var drops: Control = load("res://scripts/ui/xp_drops.gd").new()
 	add_child(drops)
+	drops.set_skills([row.call("Salvaging", 5, 450, 388, 512)])
 	drops.add("Salvaging", 15)
 	drops.add("Fishing", 22)
 	drops.add("Salvaging", 15)
 	if drops.texts() != ["Salvaging +30", "Fishing +22"]:
 		return "drops read %s" % [drops.texts()]
-	await get_tree().create_timer(drops.SECONDS + 0.3).timeout
+	var ring: Dictionary = drops.ring_of("Salvaging")
+	if ring.level != "5" or not is_equal_approx(ring.progress, 0.5):
+		return "the Salvaging ring reads %s" % [ring]
+	if drops.ring_of("Fishing").level != "":
+		return "an unknown skill's ring reads %s" % [drops.ring_of("Fishing")]
+	drops.set_skills([row.call("Fishing", 2, 100, 83, 174)])
+	if drops.ring_of("Fishing").level != "2":
+		return "the ring did not follow the skills: %s" % [drops.ring_of("Fishing")]
+	await get_tree().create_timer(drops.GLIDE * 0.3).timeout
+	if drops.gliding() != 3:
+		return "%d gains floating, not 3" % drops.gliding()
+	await get_tree().create_timer(drops.RING_SECONDS + 0.3).timeout
 	if not drops.texts().is_empty():
 		return "drops stayed: %s" % [drops.texts()]
 	drops.queue_free()
+
+	# The abilities book: tabs by style, a grid, the detail of the one pointed at.
+	var shared: RefCounted = load("res://scripts/ui/ability_state.gd").new()
+	var def := func(id: int, key: String, name: String, skill: String, level: int, kind := "Basic") -> Dictionary:
+		return {"id": id, "key": key, "name": name, "description": "Does it.", "kind": kind, "skill": skill,
+			"level": level, "cooldown": 3.0, "cost": 0, "targeted": false, "charge": 20}
+	shared.list = [def.call(1, "ability.jab", "Jab", "Attack", 1), def.call(2, "ability.one_two", "One-two", "Attack", 10),
+		def.call(3, "ability.brace", "Brace", "Defence", 5), def.call(4, "ability.clamp", "Clamp", "", 1, "Implant")]
+	var book: Control = load("res://scripts/ui/ability_book.gd").new(shared)
+	add_child(book)
+	book.size = Vector2(212, 328)
+	shared.set_levels({"Attack": 1, "Defence": 1})
+	await get_tree().process_frame
+	if book.tabs() != ["Attack", "Defence", "Implants"] or book.current_tab() != "Attack":
+		return "the book's tabs are %s on %s" % [book.tabs(), book.current_tab()]
+	if book.keys_shown() != ["ability.jab", "ability.one_two"]:
+		return "the Attack tab shows %s" % [book.keys_shown()]
+	book.show_ability("ability.clamp")
+	if book.current_tab() != "Implants" or book.keys_shown() != ["ability.clamp"]:
+		return "the implant tab shows %s" % [book.keys_shown()]
+	book.select_tab("Attack")
+	book._show_detail("ability.one_two")
+	if book.detail()[0] != "One-two" or "Needs Attack 10." not in book.detail()[1]:
+		return "the detail strip reads %s" % [book.detail()]
+	book._show_detail("")
+	if book.detail()[1] != book.HINT:
+		return "the strip does not hint: %s" % [book.detail()]
+	book.queue_free()
 	var markup_problem: String = load("res://scripts/markup.gd").check()
 	if not markup_problem.is_empty():
 		return markup_problem
@@ -961,8 +1126,7 @@ func _parts() -> Variant:
 	if veil.notice() != "":
 		return "a window is shaded from the start"
 	veil.set_shut(true)
-	if veil.notice() != "Equipment
-Currently unavailable":
+	if veil.notice() != "Equipment\nCurrently unavailable":
 		return "the shade says '%s'" % veil.notice()
 	veil.set_shut(false)
 	if veil.notice() != "":

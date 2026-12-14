@@ -30,8 +30,15 @@ and not listed: `Esc`, `Enter`, `F1`, `F2`, `Space`, `Tab`. The Interface scale 
 - **Effects on you** (Bleeding, Stunned, Guarding and so on) are small icons above the ability bar, each with its
   seconds left under it and what it does in the tooltip (`ui/effect_icons.gd`). At a quarter health or less a red rim
   breathes slowly round the screen.
-- **Banner** (`ui/banner.gd`): a level gained (naming what it opens) or a quest begun, one at a time, high in the
-  middle. The same words stay in Messages.
+- **Banner** (`ui/banner.gd`): a quest begun, one at a time, high in the middle. The same words stay in Messages.
+- **Level-up card** (`ui/level_card.gd`): a LEVEL UP plaque with the skill's ring and the new level under it, sparks
+  thrown up behind, and what the level opens listed below; about 5 s, a click dismisses. Levels of one skill gained
+  together are one card ("14 to 17"), other skills queue. Milestones (10, 25, 50, 75, 99) burn longer with more
+  sparks; 99 waits for a click. Reduced motion: no sparks. The skill's XP ring swells once.
+- **Quest-complete card** (`ui/quest_card.gd`): a wide billboard in a worn bezel: the quest's name as the headline,
+  the ending (the quest's last log line) as tagline, rewards as tags (`[[quest.<key>.done]]` in `quests.toml`, text
+  only: the scripts grant the real things). It flickers on, waits for Continue, Enter, Space or Esc, and several
+  queue. A quest done at login shows nothing. A finished quest also comes off the tracker and cannot be pinned.
 - A skill's tooltip names the first thing a higher level opens (`Defs::unlocks`, shared with the server's level-up
   message).
 - Not yet: hits shown by kind, and dialogue options shown greyed when locked (both need the server to say more).
@@ -154,9 +161,10 @@ about 80 px for the task bar and title bar), each kept to its corner on other si
 | `equipment` | tabbed with inventory | 160 x 100 | gear slots laid out like a body; Gear and Implants tabs (`items.md`) |
 | `skills` | tabbed with inventory | 160 x 100 | a card per skill and the total (`skills.md`) |
 | `character` | tabbed with inventory | 160 x 100 | combat level, health, max hit, accuracy, armour, time played; fighting style |
-| `abilities` | tabbed with inventory | 160 x 100 | every ability and what opens it (`combat.md`); rows drag to the bar |
+| `abilities` | tabbed with inventory | 160 x 100 | tabs by style (one per skill the abilities train, then Implants), a grid of icons, locked ones dimmed with the level that opens them in the corner, and a strip below with the detail (cost, cooldown, effect, what it needs) of the one under the pointer (`combat.md`); cells drag to the bar, click uses, right click lists options |
 | `bar` | bottom, right of messages | 220 x 60 | 12 ability slots and the adrenaline meter; wraps to fit; never tabbed |
-| `journal` | tabbed with inventory | 160 x 100 | every quest by name: red not started, yellow under way, green finished. Pressing one opens the quest book, a window in the middle of the screen with who asked, what has happened (`log`) and what is next. From `content/data/quests.toml` and the synced vars |
+| `journal` | tabbed with inventory | 160 x 100 | every quest by name: red not started, yellow under way, green finished, with a filter (All, Not started, Active, Done), a sort (status or A-Z), a search, the next step under each quest under way and a pin toggle. Pressing one opens the quest book, a window in the middle of the screen with who asked, what has happened (`log`) and what is next. From `content/data/quests.toml` and the synced vars |
+| `tracker` | own frame under the minimap | 160 x 100 | a card for each pinned quest (coloured stripe, number badge); one card open (title, next step, bar through the steps, who it is for), the rest one line. Press a card to open it, press the open one for the quest book, the cross unpins. The open card's quest is the one the minimap diamond and the world marker point at. A quest is pinned when begun; the journal list and the quest book have a pin toggle; no cap. Pins are saved in the layout text (`pins`) |
 
 Slots never change size: the window decides how many go across, and the rest scroll (`ui/placeholders.gd`).
 

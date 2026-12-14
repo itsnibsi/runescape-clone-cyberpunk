@@ -107,15 +107,28 @@ func set_bar_slots(keys: Array) -> void:
 	_layout["bar"] = keys.duplicate()
 	changed.emit(serialize())
 
+## The quests pinned to the tracker, by name.
+func pins() -> Array:
+	return _layout.get("pins", [])
+
+func set_pins(names: Array) -> void:
+	if names == pins():
+		return
+	_layout["pins"] = names.duplicate()
+	changed.emit(serialize())
+
 ## Windows go back where they started; what is on the ability bar stays, and so does the lock.
 func reset() -> void:
 	_drag = {}
+	var kept_pins := pins()
 	var bar := bar_slots()
 	var was_locked := locked()
 	var slots: Dictionary = _layout.get("slots", {})
 	_layout = _defaults()
 	if not bar.is_empty():
 		_layout["bar"] = bar
+	if not kept_pins.is_empty():
+		_layout["pins"] = kept_pins
 	if not slots.is_empty():
 		_layout["slots"] = slots
 	if was_locked:

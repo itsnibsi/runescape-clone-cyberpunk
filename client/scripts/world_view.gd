@@ -55,6 +55,9 @@ const Accessibility := preload("res://scripts/ui/accessibility.gd")
 const QuestGuide := preload("res://scripts/quest_guide.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
 const QuestBook := preload("res://scripts/ui/quest_book.gd")
+const TrackerPanel := preload("res://scripts/ui/tracker_panel.gd")
+const QuestCard := preload("res://scripts/ui/quest_card.gd")
+const LevelCard := preload("res://scripts/ui/level_card.gd")
 const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
 const AbilityState := preload("res://scripts/ui/ability_state.gd")
 const AbilityBar := preload("res://scripts/ui/ability_bar.gd")
@@ -104,7 +107,9 @@ var minimap: Control
 var messages: ScrollContainer
 var chat: VBoxContainer
 var dev_view: DevView  # the F1 overlay
-var banner: Banner  # levels gained and quests begun
+var banner: Banner  # quests begun
+var quest_card: Control  # a quest finished
+var level_card: Control  # a level gained
 var combat_hud: CombatHud
 var _quest_states := {}  # quest name -> its journal state, once the server has told us our vars
 var overlays: DevOverlays  # developer builds only draw anything
@@ -117,6 +122,7 @@ var _stages_left := 3
 ## Over everything until the first complete frame: before it the camera has no player and shows the bare scene.
 var _cover: CanvasLayer
 var journal: Control
+var tracker: Control
 var character: Control
 var abilities := AbilityState.new()
 var ability_bar: AbilityBar
@@ -408,6 +414,14 @@ func _announce_quests() -> void:
 	for entry: Dictionary in guide.journal():
 		if not first and _quest_states.get(entry.name) == "new" and entry.state != "new":
 			banner.announce("New quest: %s" % entry.name, entry.text if entry.state == "active" else "")
+			# A quest just begun is pinned; after that it is up to the player.
+			var pins: Array = windows.pins().duplicate()
+			if not pins.has(entry.name):
+				pins.append(entry.name)
+				windows.set_pins(pins)
+		if not first and _quest_states.get(entry.name, "new") != "done" and entry.state == "done":
+			quest_card.show_quest(entry)
+			messages.add_line("Quest complete: %s." % entry.name, "", UiTheme.AMBER)
 		_quest_states[entry.name] = entry.state
 
 func _open_chat() -> void:
@@ -886,8 +900,10 @@ func _handle_event(event: Dictionary) -> void:
 			windows.apply(event.text)
 			ability_bar.set_slots(windows.bar_slots())
 			ability_bar.set_locked(windows.locked())
+			_show_pins()
 		"skills":
 			slot_panels.skills.show_skills(event.skills)
+			xp_drops.set_skills(event.skills)
 			for skill: Dictionary in event.skills:
 				_levels[skill.name] = skill.level
 			_show_figures()
@@ -1000,6 +1016,28 @@ func _show_journal() -> void:
 	var entries: Array = guide.journal()
 	journal.show_quests(entries)
 	quest_book.show_quests(entries)
+	_show_pins()
+
+## Pin or unpin a quest on the tracker.
+func toggle_pin(quest: String) -> void:
+	var pins: Array = windows.pins().duplicate()
+	if pins.has(quest):
+		pins.erase(quest)
+	else:
+		pins.append(quest)
+	windows.set_pins(pins)
+	_show_pins()
+
+func _show_pins() -> void:
+	var entries: Array = guide.journal()
+	# A finished quest has nothing left to follow: it comes off the tracker.
+	var open_pins: Array = windows.pins().filter(func(name: String) -> bool:
+		return not entries.any(func(e: Dictionary) -> bool: return e.name == name and e.state == "done"))
+	if open_pins != windows.pins():
+		windows.set_pins(open_pins)
+	journal.set_pins(open_pins)
+	quest_book.set_pins(open_pins)
+	tracker.show_quests(entries, open_pins)
 
 ## What the game tells you that is not speech: a notice to catch the eye, and a line in Messages to read back.
 ## A level gained is the one piece of good news, in amber.
@@ -1009,7 +1047,9 @@ func notify(text: String, target: Dictionary = {}, screen_at: Variant = null) ->
 	messages.add_line(text)
 	var level_up := Banner.level_up(text)
 	if not level_up.is_empty():
-		banner.announce(level_up[0], level_up[1])
+		var gained: Array = String(level_up[0]).rsplit(" level ", true, 1)
+		level_card.announce(gained[0], int(gained[1]))
+		xp_drops.pulse(gained[0])
 		return
 	var in_world: bool = target.get("kind", "") == "npc" or target.has("bounds")
 	if in_world:
@@ -1062,7 +1102,7 @@ func _update_hover() -> void:
 
 ## Over the menu, a window or the `Esc` screen, or off the game window, nothing in the world is under the pointer.
 func pointer_in_world(point: Vector2) -> bool:
-	return not (menu.visible or settings.visible or windows.covers(point) or help.covers(point) or options.covers(point) or quest_book.covers(point) or _over_panel(point) or _over_dialogue(point)) \
+	return not (menu.visible or settings.visible or windows.covers(point) or help.covers(point) or options.covers(point) or quest_book.covers(point) or quest_card.covers(point) or level_card.covers(point) or _over_panel(point) or _over_dialogue(point)) \
 		and get_viewport().get_visible_rect().has_point(point)
 
 func _over_panel(point: Vector2) -> bool:
@@ -1224,7 +1264,7 @@ func _update_minimap(own: int) -> void:
 			people.append([conn.entity_position(id) + middle, npcs.has(id)])
 	var flag: Variant = Vector2(destination) + middle if has_destination else null
 	var heaps: Array = ground.tiles().map(func(tile: Vector2i) -> Vector2: return Vector2(tile) + middle)
-	var goal: Dictionary = guide.objective(plane)
+	var goal: Dictionary = guide.objective(plane, tracker.open_quest())
 	guide.show_objective(goal, get_process_delta_time())
 	var point: Variant = null if goal.is_empty() else Vector2(goal.tile) + middle
 	minimap.show_objective(point, "" if goal.is_empty() else goal.text)
@@ -1438,6 +1478,7 @@ func _build_ui() -> void:
 	layer.add_child(dialogue)
 	xp_drops = XpDrops.new()
 	layer.add_child(xp_drops)
+	xp_drops.tips = slot_panels.skills.tip_of
 	notices = Notice.new()
 	layer.add_child(notices)
 	tooltip = HoverTip.new()
@@ -1463,6 +1504,11 @@ func _build_ui() -> void:
 	layer.move_child(combat_hud, 0)  # under every window and menu
 	banner = Banner.new()
 	layer.add_child(banner)
+	level_card = LevelCard.new()
+	level_card.unlocks = slot_panels.skills.unlocks
+	layer.add_child(level_card)
+	quest_card = QuestCard.new()
+	layer.add_child(quest_card)
 	options = OptionsPanel.new(DevOverlays.NAMES, OS.is_debug_build(), binds)
 	options.dev_view_picked.connect(func(mode: int) -> void:
 		dev_view.set_mode(mode)
@@ -1472,6 +1518,7 @@ func _build_ui() -> void:
 	layer.add_child(options)
 	quest_book = QuestBook.new()
 	layer.add_child(quest_book)
+	quest_book.pin_toggled.connect(toggle_pin)
 	journal.picked.connect(func(quest: String) -> void:
 		help.close()
 		quest_book.show_quest(quest))
@@ -1555,6 +1602,13 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows.add_window("character", "Character", character, Vector2(160, 100), side)
 	journal = JournalPanel.new()
 	windows.add_window("journal", "Journal", journal, Vector2(160, 100), side)
+	tracker = TrackerPanel.new()
+	windows.add_window("tracker", "Tracker", tracker, Vector2(160, 100), Rect2(1652, 276, 260, 330))
+	journal.pin_toggled.connect(toggle_pin)
+	tracker.unpinned.connect(toggle_pin)
+	tracker.book_requested.connect(func(quest: String) -> void:
+		help.close()
+		quest_book.show_quest(quest))
 	_build_abilities(side)
 
 ## The bar sits along the bottom, between the messages and the side windows; the book shares their tabs.

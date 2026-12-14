@@ -230,7 +230,7 @@ func _draw_map() -> void:
 	if _goal != null:
 		_draw_goal()
 
-## A diamond on the place, or, when it is off the map, an arrow on the rim towards it; the words along the bottom.
+## A diamond on the place, or, when it is off the map, an arrow on the rim towards it. The words are in the Tracker.
 func _draw_goal() -> void:
 	var centre := _map.size / 2.0
 	var away := _on_map(_goal) - centre
@@ -245,12 +245,6 @@ func _draw_goal() -> void:
 		var ahead := away.normalized()
 		var side := ahead.orthogonal() * 6.0
 		_map.draw_colored_polygon([at + ahead * 9.0, at - ahead * 3.0 + side, at - ahead * 3.0 - side], UiTheme.AMBER)
-	var font := get_theme_default_font()
-	var width := _map.size.x - 12.0
-	var tall := font.get_multiline_string_size(_goal_text, HORIZONTAL_ALIGNMENT_CENTER, width, UiTheme.FONT_SMALL).y
-	var from := Vector2(6.0, _map.size.y - tall - 4.0 + font.get_ascent(UiTheme.FONT_SMALL))
-	_map.draw_multiline_string_outline(font, from, _goal_text, HORIZONTAL_ALIGNMENT_CENTER, width, UiTheme.FONT_SMALL, -1, 4, Color.BLACK)
-	_map.draw_multiline_string(font, from, _goal_text, HORIZONTAL_ALIGNMENT_CENTER, width, UiTheme.FONT_SMALL, -1, UiTheme.AMBER)
 
 ## A square on the cache, kept on the rim while it is off the map.
 func _draw_cache() -> void:

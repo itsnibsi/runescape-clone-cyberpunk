@@ -6,7 +6,7 @@
 ## changes size. Every window is in exactly one frame, or is *closed*. Later frames are drawn on top. A layout may also hold
 ## `bar`, the ability keys on the ability bar by slot; `closed`, `{id: {corner, x, y, w, h, with}}`, the windows put
 ## away (by the ribbon or a title bar's cross), each with the frame it left and a window it shared that frame with
-## (`SOLO` windows cannot be closed); and `locked`, true when the arrangement is frozen: nothing is moved, resized,
+## (`SOLO` windows cannot be closed); and `pins`, the names of the quests pinned to the tracker; and `locked`, true when the arrangement is frozen: nothing is moved, resized,
 ## regrouped or put away by hand, and a window alone in a frame loses its title bar. (`hidden`, an older key, is
 ## ignored: such layouts show everything.)
 ##
@@ -165,6 +165,9 @@ static func parse(text: String, defaults: Dictionary, mins := {}) -> Dictionary:
 	var slots := _read_slots(data.get("slots"), defaults, mins)
 	if not slots.is_empty():
 		out["slots"] = slots
+	# The quests pinned to the tracker travel with the layout.
+	if data.get("pins") is Array:
+		out["pins"] = data.pins.filter(func(name: Variant) -> bool: return name is String).slice(0, 64)
 	# Which ability sits in which slot of the bar travels with the layout.
 	if data.get("bar") is Array:
 		out["bar"] = data.bar.slice(0, 12).map(func(key: Variant) -> String: return key if key is String else "")

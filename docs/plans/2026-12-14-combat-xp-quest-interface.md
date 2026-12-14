@@ -1,6 +1,6 @@
 # Combat feedback, XP ring, quest pins, abilities grid
 
-Status: **approved 2026-12-14. Part 1 built (to be judged in play); parts 2 to 4 not started.** Decisions below are the user's answers. No server or
+Status: **approved 2026-12-14. All four parts built (to be judged in play). Part 3 leaves the quest page's header block and requirements ticks in `docs/backlog.md`: the quest data has no giver region, difficulty, length or requirements yet.** Decisions below are the user's answers. No server or
 protocol change except where marked. Four parts, each shippable alone, built in this order. Each: UI smoke test, gallery
 state, a screenshot looked at. Everything here may be changed later (nothing is final).
 
@@ -17,8 +17,8 @@ state, a screenshot looked at. Everything here may be changed later (nothing is 
 ## 2. XP ring (replaces globes and drops as separate things)
 - The skill globe becomes a **ring that fills toward the next level**, skill icon and **level inside**; hover shows
   XP, XP to next level, next unlock.
-- The **+XP floaters rise below the ring.** Hide delays differ: each floater about 2.5 s, the ring about 6 s after your
-  last XP, so the ring does not keep popping in and out.
+- The **+XP floaters rise below the ring.** Hide delays differ: each floater about 2.5 s, the ring about 10 s after your
+  last XP and never while hovered, so the ring does not keep popping in and out.
 
 ## 3. Quest pins and tracker
 - **Pin** (not "focus"): a toggle on every quest, in the journal overview page and on the tracker card. Set
@@ -41,5 +41,4 @@ The raised track bed, tunnels and fade-out travel (a world and protocol plan, wi
 new-player UI; scaling.
 
 ## Risks
-The tracker and strip add windows to the default layout drawn for 1920 x 1080: check them at 1280 x 720 and
-1024 x 640 in the gallery. The ring touches the minimap area and the skills window.
+Only 1920 x 1080 is supported until 1.0: do not check smaller sizes. The ring touches the minimap area and the skills window.
