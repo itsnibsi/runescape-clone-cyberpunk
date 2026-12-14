@@ -173,6 +173,12 @@ pub fn diagnostics_of(stdout: &str) -> Option<Vec<Value>> {
     document.get("diagnostics")?.as_array().cloned()
 }
 
+/// The `counts` object of a clean `content-check --json` document, if `stdout` is one.
+pub fn counts_of(stdout: &str) -> Option<Value> {
+    let document: Value = serde_json::from_str(stdout.trim()).ok()?;
+    document.get("counts").filter(|c| c.is_object()).cloned()
+}
+
 fn step_json(
     name: &str,
     status: &str,
@@ -199,7 +205,15 @@ pub fn run_step_json(root: &Path, step: &Step, ci: bool) -> (Value, bool) {
             let status = if ci { "fail" } else { "skip" };
             (step_json(step.name, status, &output, None), ci)
         }
-        Exec::Ran { ok: true, .. } => (step_json(step.name, "ok", &[], None), false),
+        Exec::Ran {
+            ok: true, stdout, ..
+        } => {
+            let mut entry = step_json(step.name, "ok", &[], None);
+            if let Some(counts) = step.diagnostics.then(|| counts_of(&stdout)).flatten() {
+                entry["counts"] = counts;
+            }
+            (entry, false)
+        }
         Exec::Ran { stdout, stderr, .. } => {
             // A step that reports diagnostics only gets them when it got as far as printing them.
             let diagnostics = step.diagnostics.then(|| diagnostics_of(&stdout)).flatten();
@@ -331,6 +345,15 @@ mod tests {
         assert_eq!(found[0]["code"], "RB-CONTENT-004");
         assert_eq!(diagnostics_of("error: could not compile"), None);
         assert_eq!(diagnostics_of(r#"{"ok":true}"#), None);
+    }
+
+    #[test]
+    fn counts_are_read_from_a_clean_content_check_document() {
+        let doc = r#"{"ok":true,"output":[],"diagnostics":[],"counts":{"item":35,"npc":27}}"#;
+        assert_eq!(counts_of(doc).unwrap()["item"], 35);
+        assert_eq!(counts_of(r#"{"ok":true,"counts":3}"#), None);
+        assert_eq!(counts_of(r#"{"ok":false,"diagnostics":[]}"#), None);
+        assert_eq!(counts_of("not json"), None);
     }
 
     #[test]

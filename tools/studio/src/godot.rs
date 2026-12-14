@@ -9,6 +9,8 @@ use std::time::{Duration, Instant};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
     Scripts,
+    Jig,
+    Plugin,
     Smoke,
     Ui,
     Login,
@@ -18,8 +20,10 @@ pub enum Mode {
 }
 
 impl Mode {
-    pub const ALL: [Mode; 7] = [
+    pub const ALL: [Mode; 9] = [
         Mode::Scripts,
+        Mode::Jig,
+        Mode::Plugin,
         Mode::Smoke,
         Mode::Ui,
         Mode::Login,
@@ -31,6 +35,8 @@ impl Mode {
     pub fn name(self) -> &'static str {
         match self {
             Mode::Scripts => "scripts",
+            Mode::Jig => "jig",
+            Mode::Plugin => "plugin",
             Mode::Smoke => "smoke",
             Mode::Ui => "ui",
             Mode::Login => "login",
@@ -54,7 +60,7 @@ pub struct Spec {
     pub headed: bool,
 }
 
-fn server_arg() -> String {
+pub fn server_arg() -> String {
     let exe = if cfg!(windows) { ".exe" } else { "" };
     format!("--server=../target/debug/server{exe}")
 }
@@ -77,6 +83,17 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
             strings(&["-s", "res://tools/check_scripts.gd"]),
             "SCRIPTS_OK",
             60,
+        ),
+        Mode::Jig => headless(
+            strings(&["-s", "res://addons/jig/model_test.gd"]),
+            "JIG_TEST_OK",
+            60,
+        ),
+        // A headless editor, so the plugins listed in project.godot load; the plugin prints the marker and quits.
+        Mode::Plugin => headless(
+            strings(&["--editor", "--", "--quit-after-jig-smoke"]),
+            "JIG_PLUGIN_OK",
+            120,
         ),
         Mode::Smoke => headless(quit("--quit-after-smoke"), "EXT_OK", 60),
         Mode::Ui => headless(quit("--quit-after-ui-smoke"), "UI_OK", 90),
@@ -313,6 +330,20 @@ mod tests {
             strings(&["-s", "res://tools/check_scripts.gd"])
         );
         assert!(!scripts.headed);
+    }
+
+    #[test]
+    fn the_jig_modes_test_the_model_and_load_the_plugin_in_a_headless_editor() {
+        let model = spec(Mode::Jig, &[]).unwrap();
+        assert_eq!(
+            model.args,
+            strings(&["-s", "res://addons/jig/model_test.gd"])
+        );
+        assert_eq!(model.ok_marker, Some("JIG_TEST_OK"));
+        let plugin = spec(Mode::Plugin, &[]).unwrap();
+        assert_eq!(plugin.args[0], "--editor");
+        assert_eq!(plugin.ok_marker, Some("JIG_PLUGIN_OK"));
+        assert!(!plugin.headed);
     }
 
     #[test]

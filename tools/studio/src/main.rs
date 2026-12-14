@@ -1,15 +1,29 @@
 use std::process::ExitCode;
-use studio::{check, doctor, find_root, godot};
+use studio::{check, doctor, find_root, godot, play};
 
-const USAGE: &str = "usage:
+const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio check [--ci] [--json]               fmt, clippy, tests, content-check, and the optional tool checks
   studio build                                build the server and the client extension
-  studio doctor [--strict]                    installed tool versions against the pins in .github/workflows/ci.yml
-  studio godot <mode> [args] [--timeout=N]    mode: scripts|smoke|ui|login|gallery|world|shot (shot <abs .png> [game args])";
+  studio doctor [--strict] [--json]           installed tool versions against the pins in .github/workflows/ci.yml
+  studio play [--godot <exe>] [game args]     build, then start the game as F5 does
+  studio edit [--godot <exe>]                 open the Godot editor on the client project
+  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|smoke|ui|login|gallery|world|shot (shot <abs .png> [game args])";
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let Some(root) = find_root() else {
+    let all: Vec<String> = std::env::args().skip(1).collect();
+    let (given, args) = match studio::split_root(&all) {
+        Ok(parts) => parts,
+        Err(why) => {
+            eprintln!("studio: {why}");
+            return ExitCode::from(2);
+        }
+    };
+    let args = args.to_vec();
+    let found = match given {
+        Some(dir) => studio::find_root_from(&dir),
+        None => find_root(),
+    };
+    let Some(root) = found else {
         eprintln!("studio: run it from inside the project folder");
         return ExitCode::from(2);
     };
@@ -20,7 +34,9 @@ fn main() -> ExitCode {
         }
         Some("check") => check::run_all(&root, &check::check_steps(&root), flag("--ci")),
         Some("build") => check::run_all(&root, &check::build_steps(), false),
-        Some("doctor") => doctor::run(&root, flag("--strict")),
+        Some("doctor") => doctor::run(&root, flag("--strict"), flag("--json")),
+        Some("edit") => play::edit(&root, &args[1..]),
+        Some("play") => play::run(&root, &args[1..]),
         Some("godot") => {
             let Some(mode) = args.get(1).and_then(|m| godot::Mode::parse(m)) else {
                 eprintln!("{USAGE}");

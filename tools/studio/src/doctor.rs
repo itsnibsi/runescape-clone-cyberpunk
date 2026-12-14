@@ -83,16 +83,75 @@ fn version_output(program: &str, args: &[&str]) -> Option<String> {
     ))
 }
 
-/// Prints one line per tool. Returns true when `strict` and anything is not exactly the pin.
-pub fn run(root: &Path, strict: bool) -> bool {
-    let ci = root.join(".github").join("workflows").join("ci.yml");
-    let Ok(text) = std::fs::read_to_string(&ci) else {
-        println!("FAIL  doctor (cannot read {})", ci.display());
-        return true;
+/// One tool's verdict, for the text report and for `--json`.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Row {
+    pub name: &'static str,
+    pub pin: Option<String>,
+    pub found: Option<String>,
+    /// `ok`, `warn` (differs, unreadable or no pin in ci.yml) or `miss`.
+    pub status: &'static str,
+    pub line: String,
+}
+
+impl Row {
+    pub fn unhappy(&self) -> bool {
+        self.status != "ok"
+    }
+}
+
+/// Judges one tool. `pin` is `None` when ci.yml has no entry for it.
+pub fn row(label: &'static str, key: &str, pin: Option<&str>, output: Option<&str>) -> Row {
+    let Some(pin) = pin else {
+        return Row {
+            name: label,
+            pin: None,
+            found: None,
+            status: "warn",
+            line: format!("warn  {label} (no {key} in ci.yml)"),
+        };
     };
+    let pin = pin.strip_prefix('v').unwrap_or(pin);
+    let (status, found, line) = match judge(output, pin) {
+        Status::Ok(v) => ("ok", Some(v.clone()), format!("ok    {label} {v}")),
+        Status::Differs { found, pin } => (
+            "warn",
+            Some(found.clone()),
+            format!("warn  {label} {found} (pin {pin})"),
+        ),
+        Status::Unreadable => (
+            "warn",
+            None,
+            format!("warn  {label} (version not readable, pin {pin})"),
+        ),
+        Status::Missing => ("miss", None, format!("miss  {label} (pin {pin})")),
+    };
+    Row {
+        name: label,
+        pin: Some(pin.to_string()),
+        found,
+        status,
+        line,
+    }
+}
+
+/// `{ok, tools: [{name, pin, found, status}]}`; `ok` is true when every tool is exactly its pin.
+pub fn rows_json(rows: &[Row]) -> serde_json::Value {
+    serde_json::json!({
+        "ok": rows.iter().all(|r| !r.unhappy()),
+        "tools": rows.iter().map(|r| serde_json::json!({
+            "name": r.name, "pin": r.pin, "found": r.found, "status": r.status,
+        })).collect::<Vec<_>>(),
+    })
+}
+
+/// Looks at every tool, or says why it cannot (ci.yml unreadable).
+pub fn rows(root: &Path) -> Result<Vec<Row>, String> {
+    let ci = root.join(".github").join("workflows").join("ci.yml");
+    let text = std::fs::read_to_string(&ci).map_err(|_| format!("cannot read {}", ci.display()))?;
     let pins = parse_env_block(&text);
     let godot = crate::godot::godot_binary();
-    let tools: [(&str, &str, &str, Vec<&str>); 6] = [
+    let tools: [(&'static str, &str, &str, Vec<&str>); 6] = [
         ("rust", "RUST_VERSION", "rustc", vec!["--version"]),
         ("godot", "GODOT_VERSION", godot.as_str(), vec!["--version"]),
         (
@@ -110,33 +169,40 @@ pub fn run(root: &Path, strict: bool) -> bool {
             vec!["--version"],
         ),
     ];
-    let mut unhappy = false;
-    for (label, key, program, args) in tools {
-        let Some((_, pin)) = pins.iter().find(|(k, _)| k == key) else {
-            println!("warn  {label} (no {key} in ci.yml)");
-            unhappy = true;
-            continue;
-        };
-        let pin = pin.strip_prefix('v').unwrap_or(pin);
-        let output = version_output(program, &args);
-        let line = match judge(output.as_deref(), pin) {
-            Status::Ok(v) => format!("ok    {label} {v}"),
-            Status::Differs { found, pin } => {
-                unhappy = true;
-                format!("warn  {label} {found} (pin {pin})")
+    Ok(tools
+        .into_iter()
+        .map(|(label, key, program, args)| {
+            let pin = pins.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str());
+            row(label, key, pin, version_output(program, &args).as_deref())
+        })
+        .collect())
+}
+
+/// Prints one line per tool, or one JSON document with `json`. Returns true when `strict` and
+/// anything is not exactly the pin, or when the pins cannot be read.
+pub fn run(root: &Path, strict: bool, json: bool) -> bool {
+    let rows = match rows(root) {
+        Ok(rows) => rows,
+        Err(why) => {
+            if json {
+                println!(
+                    "{}",
+                    serde_json::json!({ "ok": false, "error": why, "tools": [] })
+                );
+            } else {
+                println!("FAIL  doctor ({why})");
             }
-            Status::Unreadable => {
-                unhappy = true;
-                format!("warn  {label} (version not readable, pin {pin})")
-            }
-            Status::Missing => {
-                unhappy = true;
-                format!("miss  {label} (pin {pin})")
-            }
-        };
-        println!("{line}");
+            return true;
+        }
+    };
+    if json {
+        println!("{}", rows_json(&rows));
+    } else {
+        for row in &rows {
+            println!("{}", row.line);
+        }
     }
-    strict && unhappy
+    strict && rows.iter().any(Row::unhappy)
 }
 
 #[cfg(test)]
@@ -190,5 +256,34 @@ mod tests {
         );
         assert_eq!(judge(Some("gibberish"), "1.0.0"), Status::Unreadable);
         assert_eq!(judge(None, "1.0.0"), Status::Missing);
+    }
+
+    #[test]
+    fn rows_say_what_is_wrong_and_json_follows() {
+        let ok = row(
+            "stylua",
+            "STYLUA_VERSION",
+            Some("v2.7.0"),
+            Some("stylua 2.7.0"),
+        );
+        assert_eq!((ok.status, ok.line.as_str()), ("ok", "ok    stylua 2.7.0"));
+        let old = row("godot", "GODOT_VERSION", Some("4.8"), Some("4.7.2.stable"));
+        assert_eq!(old.line, "warn  godot 4.7.2 (pin 4.8)");
+        let gone = row("taplo", "TAPLO_VERSION", Some("0.10.0"), None);
+        assert_eq!(
+            (gone.status, gone.line.as_str()),
+            ("miss", "miss  taplo (pin 0.10.0)")
+        );
+        let unpinned = row("rust", "RUST_VERSION", None, Some("rustc 1.100.1"));
+        assert_eq!(unpinned.line, "warn  rust (no RUST_VERSION in ci.yml)");
+
+        let all = rows_json(&[ok, old, gone]);
+        assert_eq!(all["ok"], false);
+        assert_eq!(all["tools"][0]["found"], "2.7.0");
+        assert_eq!(all["tools"][1]["pin"], "4.8");
+        assert_eq!(all["tools"][2]["status"], "miss");
+        assert!(all["tools"][2]["found"].is_null());
+        let fine = row("stylua", "K", Some("2.7.0"), Some("stylua 2.7.0"));
+        assert_eq!(rows_json(&[fine])["ok"], true);
     }
 }
