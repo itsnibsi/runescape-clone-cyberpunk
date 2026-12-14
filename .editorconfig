@@ -1,0 +1,21 @@
+# Editors write what git stores (.gitattributes: eol=lf), so Windows checkouts stay free of CRLF noise.
+root = true
+
+[*]
+end_of_line = lf
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{gd,tscn,tres,godot,cfg}]
+indent_style = tab
+
+[*.{rs,toml,luau,md,json,yml,yaml,sh}]
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml,json}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
