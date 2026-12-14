@@ -1,6 +1,6 @@
 # Jig 2a: Scripts layout, semantic validation, and Content Explorer
 
-Status: **built 2026-12-14, waiting for the user to try it in play.** Differences from the text below: the layout went further (themed files per kind), `New Quest` has no `Quest.bind` yet (that is the Quest Lab plan), and the index is `content-check --index` / `studio content-index`. Part of [m3-jig.md](m3-jig.md) (Priority 0 — Critical). Depends on `2026-12-14-jig-plugin-shell.md`.
+Status: **done 2026-12-14, accepted in play.** Differences from the text below: the layout went further (themed files per kind), `New Quest` has no `Quest.bind` yet (that is the Quest Lab plan), and the index is `content-check --index` / `studio content-index`. Part of [m3-jig.md](../m3-jig.md) (Priority 0 — Critical). Depends on `2026-12-14-jig-plugin-shell.md` (done).
 Goal: clean up `content/scripts/server/` organization by category, upgrade `content-check` into a game-aware semantic validator, and build the Jig Content Explorer dock.
 
 ## Scope

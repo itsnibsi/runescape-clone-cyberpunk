@@ -27,7 +27,7 @@ Phases 0–2 are gated on proving one end-to-end creator workflow on **The level
 2. [x] **`tools/studio` CLI & TOML schemas** (`done/2026-12-14-studio-cli-and-schemas.md`) — unified Rust CLI replacing loose PowerShell wrappers, `--json` diagnostics (`RB-CONTENT-*`), Taplo schemas.
 3. [x] **Jig `EditorPlugin` shell** (`done/2026-12-14-jig-plugin-shell.md`) — Godot editor dock, dashboard, clickable file/line diagnostics, `studio` bridge.
 4. [x] **Deterministic Scenario Runner & library** (`2026-12-14-scenario-runner-and-library.md`) — `TestWorld` test clock, seeded RNG, isolated SQLite fixtures, core CI gameplay scenarios.
-5. [ ] **Scripts layout, semantic check & Content Explorer** (`2026-12-14-content-layout-and-explorer.md`) — category-based `content/scripts/server/` + `shared/` `require`, deep `content-check`, Content Explorer + dependency graph + templates.
+5. [x] **Scripts layout, semantic check & Content Explorer** (`done/2026-12-14-content-layout-and-explorer.md`) — category-based `content/scripts/server/` + `shared/` `require`, deep `content-check`, Content Explorer + dependency graph + templates.
 6. [ ] **Quest Lab vertical slice** (`2026-12-14-quest-lab-vertical-slice.md`) — `quests.toml` stage aliases & metadata, read-only Quest Graph, Quest Simulator, event timeline, safe `::reload`.
 
 ### Priority 1 — High (UI v2 & Worldsmith)
