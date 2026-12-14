@@ -30,6 +30,7 @@ var _run_note: Label
 var _written_sites: Array = []
 var _read_sites: Array = []
 var _scenario_names: Array = []
+var _observed := {}  # quest key -> [from value, to value] pairs seen in runs this session
 var _loaded := false
 
 func _ready() -> void:
@@ -239,7 +240,7 @@ func _show_quest() -> void:
 	_facts.text = "   ".join(parts)
 	_open_quest.disabled = false
 	_run.disabled = false
-	_graph.set_quest(quest)
+	_graph.set_quest(quest, _observed.get(quest.key, []))
 	_scenario_names = Model.scenarios_for(quest, _scenario_texts)
 	_scenarios.clear()
 	for name: String in _scenario_names:
@@ -303,6 +304,7 @@ func _show_run(run: Dictionary) -> void:
 	var quest := _current()
 	_events.clear()
 	var failed := 0
+	var seen: Array = _observed.get(quest.get("key", ""), [])
 	for entry: Dictionary in run.runs:
 		var head := "%s  %s" % ["ok" if entry.ok else "FAIL", entry.name]
 		_events.add_item(head)
@@ -312,14 +314,21 @@ func _show_run(run: Dictionary) -> void:
 		for failure: String in entry.failures:
 			_events.add_item("      " + failure)
 		failed += 0 if entry.ok else 1
-		for event: Dictionary in Model.quest_events(entry.timeline, quest):
+		var events := Model.quest_events(entry.timeline, quest)
+		for edge: Array in Model.observed_edges(events, Model.start_value(entry.timeline, quest.var)):
+			if edge not in seen:
+				seen.append(edge)
+		for event: Dictionary in events:
 			_events.add_item("      [%d/%d] %s  %s" % [event.tick, event.beat, event.kind, event.text])
 			if event.kind in ["QUEST_STARTED", "STAGE", "QUEST_COMPLETED"]:
 				_events.set_item_custom_fg_color(_events.item_count - 1, Color(1, 0.8, 0.3))
 		var cost := Model.heaviest(entry.timeline)
 		if cost.budget > 0:
 			_events.add_item("      heaviest script resume: %d of %d interrupts" % [cost.most, cost.budget])
-	_run_note.text = "%d run, %d failed" % [run.runs.size(), failed]
+	if not quest.is_empty():
+		_observed[quest.key] = seen
+		_graph.set_seen(seen)
+	_run_note.text = "%d run, %d failed. Amber arrows are moves these runs made." % [run.runs.size(), failed]
 
 func _start_playtest() -> void:
 	var quest := _current()

@@ -44,13 +44,20 @@ static func layout(count: int, box: Vector2, gap: Vector2, width: float) -> Arra
 
 ## Edges as [from index, to index] into `nodes`, for the edges whose ends are both nodes.
 static func edge_indices(quest: Dictionary) -> Array:
+	var pairs := []
+	for edge: Dictionary in quest.edges:
+		pairs.append([int(edge.from), int(edge.to)])
+	return indices(quest, pairs)
+
+## [from value, to value] pairs as [from index, to index] into `nodes`; pairs with an end that is no node, or repeats, drop out.
+static func indices(quest: Dictionary, pairs: Array) -> Array:
 	var index := {}
 	for i in quest.nodes.size():
 		index[int(quest.nodes[i].value)] = i
 	var out := []
-	for edge: Dictionary in quest.edges:
-		var a: Variant = index.get(int(edge.from))
-		var b: Variant = index.get(int(edge.to))
+	for pair: Array in pairs:
+		var a: Variant = index.get(int(pair[0]))
+		var b: Variant = index.get(int(pair[1]))
 		if a != null and b != null and [a, b] not in out:
 			out.append([a, b])
 	return out
@@ -127,7 +134,7 @@ static func quest_events(timeline: Array, quest: Dictionary) -> Array:
 		if node.get("ending") != null:
 			endings[int(node.value)] = true
 	var out := []
-	var last := 0
+	var last := start_value(timeline, quest.var)
 	for event: Dictionary in timeline:
 		match event.kind:
 			"VARS":
@@ -142,11 +149,32 @@ static func quest_events(timeline: Array, quest: Dictionary) -> Array:
 				elif last == 0 and value > 0:
 					kind = "QUEST_STARTED"
 				last = value
-				out.append({"tick": event.tick, "beat": event.beat, "kind": kind, "text": "%d  %s" % [value, label]})
+				out.append({"tick": event.tick, "beat": event.beat, "kind": kind, "value": value, "text": "%d  %s" % [value, label]})
 			"INV", "CHARGE":
 				continue
 			_:
 				out.append(event)
+	return out
+
+## The var's value in the first `VARS` event: where the character starts (the server sends them all on joining).
+static func start_value(timeline: Array, var_key: String) -> int:
+	for event: Dictionary in timeline:
+		var changes := var_changes(event)
+		if changes.has(var_key):
+			return int(changes[var_key])
+	return 0
+
+## The moves a run made, as [from, to] in order and each once, given `quest_events` and the value it started at.
+static func observed_edges(events: Array, start: int) -> Array:
+	var out := []
+	var at := start
+	for event: Dictionary in events:
+		if not event.has("value"):
+			continue
+		var edge := [at, int(event.value)]
+		at = int(event.value)
+		if edge[0] != edge[1] and edge not in out:
+			out.append(edge)
 	return out
 
 ## What a script cost, from a `SCRIPT n resume(s), t interrupts, most m/b` event: {runs, total, most, budget}.

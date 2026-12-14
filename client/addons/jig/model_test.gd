@@ -170,6 +170,7 @@ func _quests() -> void:
 	_eq(Quests.layout(5, Vector2(100, 50), Vector2(10, 10), 330), [Vector2(0, 0), Vector2(110, 0), Vector2(220, 0), Vector2(0, 60), Vector2(110, 60)], "quests: layout wraps")
 	var made := {"nodes": [{"value": 1}, {"value": 2}], "edges": [{"from": 1, "to": 2}, {"from": 1, "to": 2}, {"from": 2, "to": 9}]}
 	_eq(Quests.edge_indices(made), [[0, 1]], "quests: edges between nodes, once")
+	_eq(Quests.indices(made, [[2, 1], [1, 5]]), [[1, 0]], "quests: value pairs as indices")
 	var texts := {"a": 'vars = { "var.crossing" = 3 }', "b": 'var = "var.crossing_other"', "c": "x"}
 	_eq(Quests.scenarios_for(crossing, texts), ["a"], "quests: scenarios that touch the var")
 	_eq(Quests.run_args(["a", "b"]), PackedStringArray(["test", "--scenarios", "--json", "a", "b"]), "quests: run args")
@@ -191,8 +192,16 @@ func _quests() -> void:
 	_eq(Quests.var_changes(Quests.parse_event("[14/2] VARS var.crossing=1 var.x=-2")), {"var.crossing": 1, "var.x": -2}, "event: var changes")
 	_eq(Quests.parse_event("junk"), {}, "event: junk")
 	var ending := {"var": "var.q", "nodes": [{"value": 0, "name": null, "ending": null}, {"value": 1, "name": "asked", "ending": null}, {"value": 2, "name": "done", "ending": {"rewards": []}}]}
-	var seen := Quests.quest_events([{"tick": 1, "beat": 0, "kind": "VARS", "text": "var.q=2"}], ending)
+	var seen := Quests.quest_events([{"tick": 1, "beat": 0, "kind": "VARS", "text": "var.q=0"}, {"tick": 5, "beat": 0, "kind": "VARS", "text": "var.q=2"}], ending)
 	_eq(seen[0].kind, "QUEST_COMPLETED", "run: an ending completes the quest")
+	# The first VARS is where the character starts, not a move.
+	var mid := Quests.quest_events([{"tick": 1, "beat": 0, "kind": "VARS", "text": "var.q=1"}, {"tick": 5, "beat": 0, "kind": "VARS", "text": "var.q=2"}], ending)
+	_eq(mid.size(), 1, "run: a start mid-quest is no event")
+	_eq(Quests.observed_edges(mid, 1), [[1, 2]], "run: observed edge from the start value")
+	var two := [{"kind": "STAGE", "value": 2}, {"kind": "SAY"}, {"kind": "QUEST_COMPLETED", "value": 4}, {"kind": "STAGE", "value": 2}]
+	_eq(Quests.observed_edges(two, 1), [[1, 2], [2, 4], [4, 2]], "run: observed edges in order")
+	_eq(Quests.observed_edges(two + two, 1), [[1, 2], [2, 4], [4, 2]], "run: each edge once")
+	_eq(Quests.start_value([Quests.parse_event("[1/0] VARS var.q=3 var.z=1")], "var.q"), 3, "run: start value")
 
 	var node: Dictionary = {"value": 3, "place": [240, 52, -1]}
 	_eq(Quests.playtest_args({"var": "var.crossing"}, node, "/g"), PackedStringArray(["play", "--godot", "/g", "--cmd=::tele 240 52 -1;::var crossing 3"]), "playtest: args")
