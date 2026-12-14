@@ -204,6 +204,10 @@ pub struct World {
     /// What levels open, for the message.
     unlocks: Vec<scene::Unlock>,
     scripts: Option<ScriptHost>,
+    /// Reloaded scripts held back until no conversation is open.
+    pending_scripts: Option<ScriptHost>,
+    /// Counts script sets swapped in, from 1 for the first.
+    script_revision: u32,
     /// Conversations under way.
     talks: BTreeMap<PlayerId, dialogue::Talk>,
     /// Whose conversation ended this tick without their asking.
@@ -290,6 +294,8 @@ impl World {
             unlocks: scene.unlocks,
             recipes: scene.recipes,
             scripts: None,
+            pending_scripts: None,
+            script_revision: 0,
             talks: BTreeMap::new(),
             talks_closed: Vec::new(),
             next_line: 0,
@@ -323,6 +329,7 @@ impl World {
         self.stage_input(inputs, &mut out);
         // Before anything can open a new conversation, or its window would be closed again.
         self.close_talks(&mut out);
+        self.apply_pending_scripts();
         self.send_notices(&mut out);
         // Before work, so that nobody gets a turn at something that has just gone.
         self.stage_timers(&mut out);

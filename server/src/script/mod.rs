@@ -613,7 +613,15 @@ impl Modules {
 fn require_function(lua: &Lua, modules: Arc<Mutex<Modules>>) -> mlua::Result<Function> {
     lua.create_function(move |lua, name: String| {
         let fail = |why: String| Err(mlua::Error::runtime(why));
-        let file = format!("{name}.luau");
+        // `luau-lsp` reads paths from the requiring file, so `../shared/x` is `shared/x` here too.
+        let mut plain = name.as_str();
+        while let Some(rest) = plain
+            .strip_prefix("../")
+            .or_else(|| plain.strip_prefix("./"))
+        {
+            plain = rest;
+        }
+        let file = format!("{plain}.luau");
         let (code, file) = {
             let Ok(mut modules) = modules.lock() else {
                 return fail("modules poisoned".into());

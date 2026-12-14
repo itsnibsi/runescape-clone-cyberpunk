@@ -433,7 +433,7 @@ fn messages(out: &[Outbound]) -> Vec<String> {
 }
 
 #[test]
-fn new_scripts_end_conversations_and_broken_ones_leave_the_old_running() {
+fn new_scripts_wait_for_open_conversations_and_broken_ones_leave_the_old_running() {
     let mut t = Town::new(None);
     let c = t.join();
     t.talk(c);
@@ -450,10 +450,45 @@ fn new_scripts_end_conversations_and_broken_ones_leave_the_old_running() {
     };
     let host = ScriptHost::load(&[source], &t.content);
     t.w.world.reload(host);
+    // The conversation is not touched, and the new scripts are held back.
     let out = t.w.step(1);
-    assert_eq!(heard(&out, c), [Heard::Closed]);
+    assert_eq!(heard(&out, c), []);
+    assert_eq!(
+        messages(&out),
+        ["Scripts reload when open conversations end."]
+    );
+    assert_eq!(t.w.world.talks.len(), 1);
+
+    // The swap follows once no conversation is open.
+    let open = *t.w.world.talks.keys().next().unwrap();
+    t.w.world.end_talk(open);
+    let out = t.w.step(1);
     assert_eq!(messages(&out), ["Scripts reloaded."]);
     assert_line(&t.talk(c), "new");
+}
+
+#[test]
+fn a_newer_reload_replaces_one_still_waiting() {
+    let mut t = Town::new(None);
+    let c = t.join();
+    t.talk(c);
+    let load = |text: &str| {
+        let code = format!("on_npc('npc.dockhand_mara', 'Talk to', function() say('{text}') end)");
+        ScriptHost::load(
+            &[ScriptSource {
+                name: "n.luau".into(),
+                code,
+            }],
+            &t.content,
+        )
+    };
+    let (one, two) = (load("one"), load("two"));
+    t.w.world.reload(one);
+    t.w.world.reload(two);
+    let open = *t.w.world.talks.keys().next().unwrap();
+    t.w.world.end_talk(open);
+    t.w.step(1);
+    assert_line(&t.talk(c), "two");
 }
 
 #[test]

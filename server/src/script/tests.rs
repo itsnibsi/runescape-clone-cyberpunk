@@ -565,6 +565,15 @@ fn a_script_can_require_a_shared_module() {
 }
 
 #[test]
+fn a_module_may_be_required_by_a_relative_path_as_luau_lsp_reads_it() {
+    for name in ["../shared/greet", "./shared/greet", "../../shared/greet"] {
+        let code = format!("require('{name}')");
+        let host = loaded(&[("shared/greet.luau", "return {}"), ("quests/t.luau", &code)]);
+        assert!(host.is_ok(), "{name}: {:?}", host.err());
+    }
+}
+
+#[test]
 fn modules_are_cycle_checked_frozen_and_confined() {
     let errors = |files: &[(&str, &str)]| loaded(files).err().unwrap().join("\n");
     let cycle = errors(&[

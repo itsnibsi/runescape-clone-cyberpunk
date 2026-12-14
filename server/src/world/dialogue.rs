@@ -59,7 +59,13 @@ impl World {
             self.end_talk(id);
         }
         self.scripts = Some(scripts);
+        self.script_revision += 1;
         self.arm_timers();
+    }
+
+    /// Which set of scripts is running: 1 for the first, one more at each swap.
+    pub fn script_revision(&self) -> u32 {
+        self.script_revision
     }
 
     /// Whether `::reload` was used since the last call.
@@ -71,9 +77,18 @@ impl World {
     pub fn reload(&mut self, loaded: Result<ScriptHost, Vec<String>>) {
         match loaded {
             Ok(scripts) => {
-                self.set_scripts(scripts);
-                tracing::info!("scripts reloaded");
-                self.notices.push("Scripts reloaded.".into());
+                // Never swap code under a conversation: its coroutine belongs to the old scripts.
+                if self.talks.is_empty() {
+                    self.set_scripts(scripts);
+                    tracing::info!("scripts reloaded");
+                    self.notices.push("Scripts reloaded.".into());
+                } else {
+                    if self.pending_scripts.is_none() {
+                        self.notices
+                            .push("Scripts reload when open conversations end.".into());
+                    }
+                    self.pending_scripts = Some(scripts);
+                }
             }
             Err(errors) => {
                 for error in &errors {
@@ -82,6 +97,17 @@ impl World {
                 let first = errors.first().map_or("unknown problem", String::as_str);
                 self.notices.push(format!("Scripts not reloaded: {first}"));
             }
+        }
+    }
+
+    /// Swap in scripts that were held back for a conversation, once none is open.
+    pub(super) fn apply_pending_scripts(&mut self) {
+        if self.talks.is_empty()
+            && let Some(scripts) = self.pending_scripts.take()
+        {
+            self.set_scripts(scripts);
+            tracing::info!("scripts reloaded");
+            self.notices.push("Scripts reloaded.".into());
         }
     }
 
