@@ -1,6 +1,6 @@
-# Bloombench 5a: Trace Deck — commands, live inspector, tick timeline, and repro bundles
+# Jig 5a: Trace Deck — commands, live inspector, tick timeline, and repro bundles
 
-Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-bloombench.md](m3-bloombench.md) (Priority 2 — Medium). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-dev-tools-overhaul.md`.
+Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 2 — Medium). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-dev-tools-overhaul.md`.
 Goal: unify developer console commands, live runtime inspection, 100 ms tick / 600 ms beat tracing, and one-command bug reproduction bundles.
 
 ## Scope
@@ -8,7 +8,7 @@ Goal: unify developer console commands, live runtime inspection, 100 ms tick / 6
   - Organize commands by family (`World`, `Items`, `NPCs`, `Skills`, `Quests`, `Vars`, `Scripts`, `Time`, `Perf`, `UI`) with autocomplete, argument suggestions, history, named presets, permission guards (dev-only), and copyable bug-report output.
   - Add missing families (`::world inspect`, `::script inspect`, `::trace capture`, `::ui reset`, `::tick step` beat/tick shorthands).
 - **Live Entity, Player, and Tile Inspector:**
-  - Click any NPC, player, or tile in a dev session (or attach from Bloombench `Trace` tab) to inspect live stats, AI/leash/aggro state, content definition + script links, inventory/implants/vars, or tile height/collision/nav/chunk data.
+  - Click any NPC, player, or tile in a dev session (or attach from Jig `Trace` tab) to inspect live stats, AI/leash/aggro state, content definition + script links, inventory/implants/vars, or tile height/collision/nav/chunk data.
 - **Tick & Beat Timeline (`100 ms` ticks, `600 ms` beats):**
   - Tag `tracing` spans and gameplay events with `tick_id`, `beat_id`, `entity_id`, `quest_id`, `script_rev`, `interaction_id`, `chunk`, and `correlation_id` (linking `interact -> dialogue -> Luau -> item -> var -> SQLite` in one trace).
   - Render expandable per-subsystem tick breakdowns (`Input`, `Players`, `NPC AI`, `Combat`, `Interaction`, `Pathfinding`, `World`, `Persistence`) in Trace Deck, extending `dev_view.gd` / `dev_graph.gd`.

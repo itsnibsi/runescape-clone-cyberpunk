@@ -46,11 +46,11 @@ Godot Engine+1
 
 ## **2. Recommended architecture**
 
-I would call the suite **Bloombench** for now.
+I would call the suite **Jig** for now.
 
 An integrated workbench inside the Godot editor, backed by Rust tools and connected to the running game.
 
-# **Bloombench**
+# **Jig**
 
 PROPOSED STUDIO TOOLCHAIN
 
@@ -82,7 +82,7 @@ Tick timing, frame performance, events and entity inspection.
 
 Shared foundation
 
-The same validation, compilation, scenario execution and diagnostics used by Bloombench are available from the terminal and CI.
+The same validation, compilation, scenario execution and diagnostics used by Jig are available from the terminal and CI.
 
 ### **The most important architectural decision**
 
@@ -103,7 +103,7 @@ The system should look approximately like this:
 ```
                  GODOT EDITOR
                       |
-                  BLOOMBENCH
+                     JIG
                       |
           +-----------+-----------+
           |           |           |
@@ -323,7 +323,7 @@ Suggested action:
 
 I'd also make diagnostics clickable, so clicking an error opens the exact file and line.
 
-The tool should support multiple output formats, including JSON for Bloombench and CI integration.
+The tool should support multiple output formats, including JSON for Jig and CI integration.
 
 ### **3.3 TOML authoring experience**
 
@@ -1412,7 +1412,7 @@ The important thing is that **the same tools support both isolated testing and r
 
 I'd treat this as a dedicated tooling milestone, rather than scattering tool development randomly among gameplay tasks.
 
-# **Milestone 3 — Bloombench**
+# **Milestone 3 — Jig**
 
 Proposed direction
 
@@ -1438,7 +1438,7 @@ Build:
 - TOML schemas and Taplo configuration.
 - Luau LSP, static analysis and formatting configuration.
 - Machine-readable diagnostics.
-- Godot plugin skeleton with one main Bloombench dock.
+- Godot plugin skeleton with one main Jig dock.
 - CI integration across Windows, Linux and macOS.
 
 A developer should be able to run something conceptually like:
@@ -1644,7 +1644,7 @@ There is one thing I'd do before attempting the entire tool suite.
 
 Build the first complete version around an existing Rustbloom quest: **Level Crossing**.
 
-## **The first Bloombench vertical slice**
+## **The first Jig vertical slice**
 
 A small but complete creator workflow using actual game content.
 
@@ -1702,7 +1702,7 @@ My suggested new plans would be:
 
 | Plan                       | Scope                                                     |
 | -------------------------- | --------------------------------------------------------- |
-| `bloombench-foundation.md` | CLI, version checks, editor plugin shell and diagnostics  |
+| `jig-foundation.md` | CLI, version checks, editor plugin shell and diagnostics  |
 | `scenario-test-harness.md` | Deterministic server testing and reproducible scenarios   |
 | `content-explorer.md`      | Content browser, dependency graph and semantic validation |
 | `quest-lab.md`             | Quest visualization, testing and debugging                |
@@ -1719,7 +1719,7 @@ Imagine opening Rustbloom tomorrow, long after these tools are implemented.
 
 You open Godot and see:
 
-**RUSTBLOOM / BLOOMBENCH**
+**RUSTBLOOM / JIG**
 
 Development
 

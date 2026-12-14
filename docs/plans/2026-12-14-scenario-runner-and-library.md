@@ -1,6 +1,6 @@
-# Bloombench 1: Deterministic Scenario Runner and core scenario library
+# Jig 1: Deterministic Scenario Runner and core scenario library
 
-Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-bloombench.md](m3-bloombench.md) (Priority 0 — Critical).
+Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 0 — Critical).
 Goal: turn `server::harness::TestWorld` into a repeatable, data-driven Scenario Runner executing against the real game server, and build the baseline gameplay regression library.
 
 ## Scope
@@ -12,7 +12,7 @@ Goal: turn `server::harness::TestWorld` into a repeatable, data-driven Scenario 
   - Define scenario fixtures (character skills, starting inventory/gear/implants, vars, world position/anchor, RNG seed), ordered player/server actions (walk, interact, dialogue choice, equip, ability, save/reload, disconnect), and assertions (inventory, XP, vars, entities, events).
   - Emit a structured **Scenario Event Timeline** (`[tick/beat] EVENT_TYPE ...`, entity/quest/item/script revision IDs) in human and `--json` formats for CI and Quest/Simulation Labs.
 - **Core scenario library (`server/tests/scenarios/` or `content/tests/scenarios/`):**
-  - Cover the foundational loops from `bloombench.md` §7.3: `new_character`, `salvage_loop`, `fabrication_loop`, `fishing_loop`, `cooking_loop`, `crossing_quest` (happy + negative paths), `tram_journey`, `combat_basic`, `recovery_cache`, `implant_clamp`, and `bank_persistence`.
+  - Cover the foundational loops from `jig.md` §7.3: `new_character`, `salvage_loop`, `fabrication_loop`, `fishing_loop`, `cooking_loop`, `crossing_quest` (happy + negative paths), `tram_journey`, `combat_basic`, `recovery_cache`, `implant_clamp`, and `bank_persistence`.
 
 ## Tests and checking
 - Determinism property/unit test: running every scenario twice with the same seed produces byte-identical event timelines and final SQLite/player snapshots.

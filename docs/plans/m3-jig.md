@@ -1,14 +1,14 @@
-# Milestone 3: Bloombench (`tools/studio` & Godot Editor Suite)
+# Milestone 3: Jig (`tools/studio` & Godot Editor Suite)
 
 Status: **direction approved 2026-12-14; individual feature plans below wait for per-step approval before coding.**
-Source of truth: [docs/bloombench.md](../bloombench.md), adapted to the project's settled architecture and decisions below.
+Source of truth: [docs/jig.md](../jig.md), adapted to the project's settled architecture and decisions below.
 Predecessor work: close out remaining [m2-roadmap.md](m2-roadmap.md) F5 performance verification and Steps 3–5 of [2026-12-14-dev-tools-overhaul.md](2026-12-14-dev-tools-overhaul.md) alongside Phase 0.
 
-## Settled overrides over `docs/bloombench.md` (2026-12-14)
+## Settled overrides over `docs/jig.md` (2026-12-14)
 - **Toolchain pins:** upgrade to latest stable versions across the stack (Godot 4.8, Rust 1.100.1+, `gdext`, `cargo-nextest`, `insta`, `proptest`, `taplo`, `luau-lsp`, `stylua`), verified before pinning (`docs/tech/versions.md`).
 - **Tick clock:** keep the **100 ms fixed server tick / 600 ms (6-tick) beat** (ADR 0010, `shared/src/constants.rs`), not a 600 ms tick. All Scenario Runner clocks and Trace Deck timelines measure 100 ms ticks grouped by 6-tick beats.
 - **Unified CLI (`tools/studio`):** wrap `content-check`, the former PowerShell check and Godot scripts, and CI/dev checks into one cross-platform Rust CLI (`tools/studio`, binary `studio`), keeping `CLAUDE.md`'s rule against `"Rustbloom"` in crate/binary names.
-- **UI v1 finished -> UI Atlas is UI v2:** existing M2 UI plans (`done/2026-12-13-interface-restyle-and-windows.md`, `done/2026-12-14-interface-rs3-blend.md`, `done/2026-12-14-combat-xp-quest-interface.md`, `done/2026-12-14-celebrations.md`) are marked finished as UI v1. Bloombench UI Atlas evolves `ui_theme.gd` and panels into UI v2 (Theme Type Variations + composable widgets + Gallery/Inspector/regression).
+- **UI v1 finished -> UI Atlas is UI v2:** existing M2 UI plans (`done/2026-12-13-interface-restyle-and-windows.md`, `done/2026-12-14-interface-rs3-blend.md`, `done/2026-12-14-combat-xp-quest-interface.md`, `done/2026-12-14-celebrations.md`) are marked finished as UI v1. Jig UI Atlas evolves `ui_theme.gd` and panels into UI v2 (Theme Type Variations + composable widgets + Gallery/Inspector/regression).
 - **Content & scripts layout:** reorganize `content/scripts/server/` by **category** (`quests/`, `npcs/`, `objects/`, `skills/`, `shared/`), and co-locate per-quest definitions in `content/data/quests/<name>.toml` (keeping `content/data/core/vars.toml` for engine globals, and leaving `client/` paths intact).
 - **Quest representation:** keep authoritative Luau + persisted `i32` vars (no SQLite schema/migration change needed yet). Extend `quests` TOML with optional named `[quest.<k>.stages]` mapped to `i32`, auto-implied `var.<k>` when `var` is omitted, journal metadata (`region`, `difficulty`, `length`, `requires`), typed `Stage.<k>.*` in `server.d.luau`, and a clean `shared/quest.luau` (`Quest.bind` + stage-dispatch table) convention.
 
@@ -24,8 +24,8 @@ Phases 0–2 are gated on proving one end-to-end creator workflow on **The level
 
 ### Priority 0 — Critical (Foundation & Vertical Slice)
 1. [x] **Toolchain pins & test crates** (`done/2026-12-14-studio-toolchain-pins.md`) — Godot 4.8, Rust latest, `cargo-nextest`, `insta`, `proptest`, `taplo`, `stylua`, `luau-lsp`, CI matrix.
-2. [ ] **`tools/studio` CLI & TOML schemas** (`2026-12-14-studio-cli-and-schemas.md`) — unified Rust CLI replacing loose PowerShell wrappers, `--json` diagnostics (`RB-CONTENT-*`), Taplo schemas.
-3. [ ] **Bloombench `EditorPlugin` shell** (`2026-12-14-bloombench-plugin-shell.md`) — Godot editor dock, dashboard, clickable file/line diagnostics, `studio` bridge.
+2. [x] **`tools/studio` CLI & TOML schemas** (`done/2026-12-14-studio-cli-and-schemas.md`) — unified Rust CLI replacing loose PowerShell wrappers, `--json` diagnostics (`RB-CONTENT-*`), Taplo schemas.
+3. [x] **Jig `EditorPlugin` shell** (`done/2026-12-14-jig-plugin-shell.md`) — Godot editor dock, dashboard, clickable file/line diagnostics, `studio` bridge.
 4. [ ] **Deterministic Scenario Runner & library** (`2026-12-14-scenario-runner-and-library.md`) — `TestWorld` test clock, seeded RNG, isolated SQLite fixtures, core CI gameplay scenarios.
 5. [ ] **Scripts layout, semantic check & Content Explorer** (`2026-12-14-content-layout-and-explorer.md`) — category-based `content/scripts/server/` + `shared/` `require`, deep `content-check`, Content Explorer + dependency graph + templates.
 6. [ ] **Quest Lab vertical slice** (`2026-12-14-quest-lab-vertical-slice.md`) — `quests.toml` stage aliases & metadata, read-only Quest Graph, Quest Simulator, event timeline, safe `::reload`.
@@ -43,7 +43,7 @@ Phases 0–2 are gated on proving one end-to-end creator workflow on **The level
 ### Priority 3 — Later (Phase 6, park until Phases 0–5 prove out)
 - Simple structured dialogue/objective visual editing, reusable dialogue/world composition templates, batch TOML editing, standalone asset catalog viewer, localization string audits, full multi-resolution UI visual regression suite.
 
-## Explicitly NOT in Milestone 3 (`bloombench.md` §13)
+## Explicitly NOT in Milestone 3 (`jig.md` §13)
 - No node-based visual scripting language competing with Luau.
 - No standalone external map editor replacing `client/addons/map_export`.
 - No rewrite of the TOML + Rust + Luau + SQLite content/simulation architecture.

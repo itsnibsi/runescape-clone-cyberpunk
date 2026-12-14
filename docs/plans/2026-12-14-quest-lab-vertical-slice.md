@@ -1,7 +1,7 @@
-# Bloombench 2b: Quest Lab & the Level Crossing vertical slice
+# Jig 2b: Quest Lab & the Level Crossing vertical slice
 
-Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-bloombench.md](m3-bloombench.md) (Priority 0 — Critical). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-content-layout-and-explorer.md`.
-Goal: deliver the **Level Crossing vertical slice** (`bloombench.md` §13–14) — structured quest metadata, read-only Quest Graph visualization, Quest Simulator, event timeline, and safe script hot reload.
+Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 0 — Critical). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-content-layout-and-explorer.md`.
+Goal: deliver the **Level Crossing vertical slice** (`jig.md` §13–14) — structured quest metadata, read-only Quest Graph visualization, Quest Simulator, event timeline, and safe script hot reload.
 
 ## Scope
 - **Quest representation & metadata (`content/data/quests/*.toml` + `shared::content` + `server.d.luau`):**
@@ -10,7 +10,7 @@ Goal: deliver the **Level Crossing vertical slice** (`bloombench.md` §13–14) 
   - Add optional named stage maps `[quest.<key>.stages]` (e.g. `not_started = 0`, `appealing = 2`, `handed_over = 4`) plus journal header metadata (`region`, `difficulty`, `length`, `requires` — completing the parked journal rework from `done/2026-12-14-combat-xp-quest-interface.md`).
   - Generate typed stage constants into `server.d.luau` (`Stage.crossing.appealing`), and validate in `content-check` that every `log`/`steps`/`done` `at` value matches a declared stage.
   - Ship `content/scripts/server/shared/quest.luau` (`Quest.bind` + clean stage-handler dispatch table) alongside Luau conventions (`--!strict` via `.luaurc`, dialogue vs progression separation, idempotent transitions, authoritative checks).
-- **Quest Lab tab in Bloombench:**
+- **Quest Lab tab in Jig:**
   - **Read-only Quest Graph:** automatically built from quest TOML stages/steps/done + static Luau references (`on_npc`, `on_object`, stage-handler tables, `has`, `level_of`, `exchange`) + recorded simulator transitions (no separate visual quest engine). Clicking a node jumps to its TOML/Luau line.
   - **Quest Simulator & Dialogue Preview:** configure a character fixture (levels, inventory, starting stage, RNG seed), run happy/negative scenarios against `studio` / `TestWorld`, and step through dialogue choices, skill checks, and inventory/var deltas live.
   - **Timeline & Luau budget telemetry:** display the executed event sequence (`QUEST_STARTED`, `DIALOGUE_OPENED`, `CHOICE_SELECTED`, `SKILL_CHECK`, `QUEST_COMPLETED`), script execution duration, interrupt budget usage, and errors.

@@ -1,7 +1,7 @@
-# Bloombench 2a: Scripts layout, semantic validation, and Content Explorer
+# Jig 2a: Scripts layout, semantic validation, and Content Explorer
 
-Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-bloombench.md](m3-bloombench.md) (Priority 0 — Critical). Depends on `2026-12-14-bloombench-plugin-shell.md`.
-Goal: clean up `content/scripts/server/` organization by category, upgrade `content-check` into a game-aware semantic validator, and build the Bloombench Content Explorer dock.
+Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 0 — Critical). Depends on `2026-12-14-jig-plugin-shell.md`.
+Goal: clean up `content/scripts/server/` organization by category, upgrade `content-check` into a game-aware semantic validator, and build the Jig Content Explorer dock.
 
 ## Scope
 - **Category-first `content/scripts/server/` & co-located `content/data/` layout:**
@@ -12,7 +12,7 @@ Goal: clean up `content/scripts/server/` organization by category, upgrade `cont
   - Validate cross-references everywhere: items in recipes/shops/drops/quest steps/done rewards, NPCs in spawns/scripts, skills in recipes/gathers/abilities, circular recipe dependencies, and missing descriptions/examine text.
   - Validate asset integrity: `THIRD_PARTY.md` coverage, missing icons/models, and icon/texture dimensions/formats.
   - Emit structured index JSON (`studio content-index --json`) containing definitions, locations, and reverse dependencies.
-- **Content Explorer tab in Bloombench (`client/addons/bloombench/`):**
+- **Content Explorer tab in Jig (`client/addons/jig/`):**
   - Searchable browser across all categories (Items, NPCs, Skills, Recipes, Combat, Equipment, Drops, Quests, World Objects, Variables).
   - Detail inspector showing properties, icon/3D preview link, file/ID, and **reverse dependency graph** (where obtained, which NPCs drop it, which recipes consume it, which quests/shops reference it).
   - Content creation templates (`New Item`, `New NPC`, `New Recipe`, `New Quest`, `New World Object`): `New Quest` generates a self-contained 2-file bundle (`content/data/quests/<name>.toml` + `content/scripts/server/quests/<name>.luau` using `Quest.bind` and a stage-handler table), assigns IDs (`content-check --write`), and adds a starter scenario fixture.

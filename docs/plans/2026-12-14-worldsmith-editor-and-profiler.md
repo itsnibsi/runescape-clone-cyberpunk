@@ -1,10 +1,10 @@
-# Bloombench 4b: Worldsmith — editor hierarchy, templates, and route profiler
+# Jig 4b: Worldsmith — editor hierarchy, templates, and route profiler
 
-Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-bloombench.md](m3-bloombench.md) (Priority 1 — High). Depends on `2026-12-14-worldsmith-anchors-and-doctor.md`.
+Status: **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 1 — High). Depends on `2026-12-14-worldsmith-anchors-and-doctor.md`.
 Goal: streamline area authoring on top of `client/addons/map_export/` and give Worldsmith a dedicated dual-clock profiler (16.67 ms client frame vs 100 ms server tick) automating the East-along-the-Line performance budget.
 
 ## Scope
-- **World viewport hierarchy & authoring conveniences (extending `map_export` inside Bloombench `World` tab):**
+- **World viewport hierarchy & authoring conveniences (extending `map_export` inside Jig `World` tab):**
   - Searchable region/square hierarchy (`Junction`, `Cokeworks`, `Pleasant Acres` grouped by Terrain, Buildings, Props, NPCs, Interactables, Spawns, Navigation).
   - Multi-select, copy/paste object arrangements, category filters, undo/redo integration, and reusable **placement templates** (salvage yard, fishing spot, cookfire, workbench, general store, bank, clinic, tram platform, enemy encounter).
   - Never replace `content/maps/*.toml` or `map_export`'s single source of truth.

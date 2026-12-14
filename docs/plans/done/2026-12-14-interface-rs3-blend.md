@@ -1,6 +1,6 @@
 # Interface: blending the concept book with the RS3 layout conventions
 
-Status: **finished 2026-12-14 (UI v1 closed by user; moved to `done/`).** Steps 1 to 5 and step 6 in part built 2026-12-14; remaining widget/settings polish rolls into Bloombench UI Atlas v2. Adds to `done/2026-12-13-interface-restyle-and-windows.md`
+Status: **finished 2026-12-14 (UI v1 closed by user; moved to `done/`).** Steps 1 to 5 and step 6 in part built 2026-12-14; remaining widget/settings polish rolls into Jig UI Atlas v2. Adds to `done/2026-12-13-interface-restyle-and-windows.md`
 (still the plan for the restyle, window system and settings). Sources: `docs/design/interface.md`, the concept book, and
 the RS3 interface page (https://runescape.wiki/w/Interface; read second-hand in part, so check details when building).
 Layout conventions are genre standard: we take them and none of the art, icons, wording or exact proportions.

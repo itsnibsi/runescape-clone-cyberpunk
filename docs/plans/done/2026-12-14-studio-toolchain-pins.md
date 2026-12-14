@@ -1,7 +1,7 @@
-# Bloombench 0a: Toolchain pins, test crates, and CI
+# Jig 0a: Toolchain pins, test crates, and CI
 
-Status: **done 2026-12-14; CI green on PR #2 (Windows and Linux; macOS dropped from CI, ADR 0020; nextest, taplo, stylua, luau-lsp, Godot 4.8 smoke). Left for later: the bootstrap check moves to `studio doctor` (studio CLI plan); the local Godot stays 4.7.2 until you upgrade it.** Part of [m3-bloombench.md](m3-bloombench.md) (Priority 0 — Critical).
-Goal: update pinned versions to current stable releases and standardize Rust/TOML/Luau/Godot test tooling before building Bloombench on top.
+Status: **done 2026-12-14; CI green on PR #2 (Windows and Linux; macOS dropped from CI, ADR 0020; nextest, taplo, stylua, luau-lsp, Godot 4.8 smoke). Left for later: the bootstrap check moves to `studio doctor` (studio CLI plan); the local Godot stays 4.7.2 until you upgrade it.** Part of [m3-jig.md](m3-jig.md) (Priority 0 — Critical).
+Goal: update pinned versions to current stable releases and standardize Rust/TOML/Luau/Godot test tooling before building Jig on top.
 
 ## Scope
 - **Verify and pin latest versions** (recording exact versions and checksums in `docs/tech/versions.md`):

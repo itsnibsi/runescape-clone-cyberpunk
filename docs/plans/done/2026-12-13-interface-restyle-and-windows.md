@@ -1,6 +1,6 @@
 # Interface: restyle, then the window system and settings
 
-Status: **finished 2026-12-14 (UI v1 closed by user; moved to `done/`).** Remaining unbuilt bits (interface scale check and item tooltip stat comparison) roll into Bloombench UI Atlas v2 (`m3-bloombench.md`). History: key rebinding (Controls page, ADR 0018), window system (title-bar drag/resize, snap guides, layout slots), hover brackets, 48 px ability slots, restyle A, menu caption, and orb rings built 2026-12-13/14. Compared by eye: the 15 pages of
+Status: **finished 2026-12-14 (UI v1 closed by user; moved to `done/`).** Remaining unbuilt bits (interface scale check and item tooltip stat comparison) roll into Jig UI Atlas v2 (`m3-jig.md`). History: key rebinding (Controls page, ADR 0018), window system (title-bar drag/resize, snap guides, layout slots), hover brackets, 48 px ability slots, restyle A, menu caption, and orb rings built 2026-12-13/14. Compared by eye: the 15 pages of
 `docs/concept/ui-look-and-feel.pdf` against 1600 x 900 screenshots of the current client (HUD, right-click menu, Edit
 interface, Settings, bank, skills; `target/concept/now-*.png`, see `docs/tech/commands.md`). The book is direction, not
 specification: where it is worse for play, we do better (marked **Better than the book**).
