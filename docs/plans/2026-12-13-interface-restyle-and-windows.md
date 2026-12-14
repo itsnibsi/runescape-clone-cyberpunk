@@ -1,6 +1,6 @@
 # Interface: restyle, then the window system and settings
 
-Status: **approved 2026-12-13. Step 1 (restyle A) built; not yet judged in play.** Compared by eye: the 15 pages of
+Status: **approved 2026-12-13. Step 1 (restyle A) built and the frame judged right by the user; step 2 part built (menu caption, orb rings); ability bar, larger slots and hover brackets remain.** Compared by eye: the 15 pages of
 `docs/concept/ui-look-and-feel.pdf` against 1600 x 900 screenshots of the current client (HUD, right-click menu, Edit
 interface, Settings, bank, skills; `target/concept/now-*.png`, see `docs/tech/commands.md`). The book is direction, not
 specification: where it is worse for play, we do better (marked **Better than the book**).

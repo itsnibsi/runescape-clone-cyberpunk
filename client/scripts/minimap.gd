@@ -174,40 +174,28 @@ func show_charge(percent: int, fitted: bool) -> void:
 func charge_text() -> String:
 	return str(_charge) if _cell.visible else ""
 
+## A gauge: a dark disc, a faint full track and a ring of `share` in the stat's own colour, as on the style tile.
+func _ring(on: Control, centre: Vector2, share: float, color: Color) -> void:
+	on.draw_circle(centre, CORNER - 1.0, Color(UiTheme.OUTLINE, 0.85))
+	on.draw_arc(centre, CORNER - 4.0, 0.0, TAU, 40, Color(color, 0.22), 3.0, true)
+	if share > 0.0:
+		on.draw_arc(centre, CORNER - 4.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(share, 0.0, 1.0), 40, color, 3.0, true)
+
 func _draw_charge() -> void:
 	var centre := _dial(_cell)
-	if _charge > 0:
-		_cell.draw_arc(centre, CORNER - 4.0, -PI / 2.0, -PI / 2.0 + TAU * _charge / 100.0, 40, UiTheme.CHARGE, 2.0, true)
+	_ring(_cell, centre, _charge / 100.0, UiTheme.CHARGE)
 	_letter(_cell, centre, str(_charge), 13, UiTheme.TEXT)
 
 func _draw_rush() -> void:
 	var centre := _dial(_rush)
-	if _adrenaline > 0:
-		_rush.draw_arc(centre, CORNER - 4.0, -PI / 2.0, -PI / 2.0 + TAU * _adrenaline / 100.0, 40,
-			Color(0.78, 0.55, 0.20), 2.0, true)
+	_ring(_rush, centre, _adrenaline / 100.0, UiTheme.ADRENALINE)
 	_letter(_rush, centre, adrenaline_text(), 13, UiTheme.TEXT)
 
 func _draw_life() -> void:
 	var centre := _dial(_life)
 	var share := clampf(float(_health.x) / float(maxi(_health.y, 1)), 0.0, 1.0)
-	var low := share < 0.3
-	var color := Color(0.80, 0.22, 0.18) if low else Color(0.62, 0.30, 0.26)
-	# The fill rises from the bottom of the dial, like a flask.
-	var radius := CORNER - 4.0
-	var top := centre.y + radius - 2.0 * radius * share
-	var points := PackedVector2Array()
-	for step in 25:
-		var a := PI * step / 24.0
-		var y := centre.y + cos(a) * radius
-		if y >= top:
-			points.append(Vector2(centre.x - sin(a) * radius, y))
-	for step in 25:
-		var a := PI * (24 - step) / 24.0
-		var y := centre.y + cos(a) * radius
-		if y >= top:
-			points.append(Vector2(centre.x + sin(a) * radius, y))
-	if points.size() > 2:
-		_life.draw_colored_polygon(points, color)
+	# Brighter when badly hurt, so it is noticed without flashing.
+	_ring(_life, centre, share, UiTheme.LIFE.lightened(0.25) if share < 0.3 else UiTheme.LIFE)
 	_letter(_life, centre, health_text(), 13, UiTheme.TEXT)
 
 ## The number on the run orb: whole percent of energy.
@@ -357,9 +345,7 @@ func _draw_compass() -> void:
 func _draw_orb() -> void:
 	var centre := _dial(_orb)
 	# An arc that empties with the energy; amber while running is on.
-	var color := UiTheme.AMBER if _running else TICK
-	if _energy > 0.0:
-		_orb.draw_arc(centre, CORNER - 4.0, -PI / 2.0, -PI / 2.0 + TAU * _energy / 100.0, 40, color, 2.0, true)
+	_ring(_orb, centre, _energy / 100.0, UiTheme.RUN)
 	_runner(centre, Color(UiTheme.AMBER, 0.35) if _running else Color(SELF, 0.16))
 	_letter(_orb, centre, orb_text(), 13, UiTheme.AMBER if _running else UiTheme.TEXT)
 

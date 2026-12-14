@@ -24,7 +24,11 @@ func _init() -> void:
 	theme = UiTheme.theme()
 	theme_type_variation = &"MenuPanel"
 	_rows.add_theme_constant_override(&"separation", 0)
-	add_child(_rows)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override(&"separation", 0)
+	stack.add_child(_header())
+	stack.add_child(_rows)
+	add_child(stack)
 	visible = false
 
 func open(at: Vector2, entries: Array) -> void:
@@ -74,6 +78,16 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and not get_global_rect().grow(LEAVE_MARGIN).has_point(event.position):
 		close()
+
+## The small caption over the options, as on the style tile.
+func _header() -> Control:
+	var caption := Control.new()
+	caption.custom_minimum_size = Vector2(0.0, 18.0)
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.draw.connect(func() -> void:
+		UiTheme.draw_tracked(caption, UiTheme.FONT_SCREEN, Vector2(3.0, 12.0), "CHOOSE OPTION", 10, UiTheme.LABEL)
+		caption.draw_rect(Rect2(0.0, 16.0, caption.size.x, 1.0), UiTheme.OUTLINE))
+	return caption
 
 func _row(index: int, entry: Dictionary) -> Control:
 	var row := PanelContainer.new()

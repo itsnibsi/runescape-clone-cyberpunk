@@ -43,6 +43,10 @@ for panel titles, IBM Plex Mono for chat and messages (`client/assets/third_part
   (`godot --headless --path client -s res://tools/make_ui_textures.gd`, then `godot --headless --import --path client`, then
   commit the PNGs). Without the import a new texture loads as nothing ("No loader found") and its frame is simply not drawn.
 
+The right-click menu opens with a small "CHOOSE OPTION" caption. The minimap's orbs (run, health, adrenaline, implant
+charge) are rings on a dark disc, each in its token colour from `ui_theme.gd`, with the figure inside and its name in the
+tooltip.
+
 ## Playing and editing
 - Windows have title bars and, while playing, no controls (yet). Tabs show whenever windows share a frame: an icon and the
   name where every tab has room, else icons alone with the name on hover.
