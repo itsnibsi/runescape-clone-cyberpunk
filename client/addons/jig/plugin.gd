@@ -8,6 +8,7 @@ const Overview := preload("res://addons/jig/overview.gd")
 const Explorer := preload("res://addons/jig/explorer.gd")
 const QuestLab := preload("res://addons/jig/quest_lab.gd")
 const UiAtlas := preload("res://addons/jig/ui_atlas.gd")
+const GalleryModel := preload("res://addons/jig/gallery_model.gd")
 const GalleryLink := preload("res://addons/jig/gallery_link.gd")
 const QuestModel := preload("res://addons/jig/quest_model.gd")
 const ExplorerModel := preload("res://addons/jig/explorer_model.gd")
@@ -70,8 +71,10 @@ func _smoke() -> void:
 	var problem := _explorer_problem()
 	if problem == "":
 		problem = _quest_lab_problem()
+	if problem == "":
+		problem = _ui_atlas_problem()
 	if problem != "":
-		print("JIG_PLUGIN_FAIL: explorer: ", problem)
+		print("JIG_PLUGIN_FAIL: ", problem)
 		get_tree().quit(1)
 		return
 	_bridge.finished.connect(func(id: String, result: Dictionary) -> void:
@@ -134,4 +137,21 @@ func _quest_lab_problem() -> String:
 	lab._show_run(QuestModel.parse_run(FileAccess.get_file_as_string("res://addons/jig/fixtures/scenario_run.json")))
 	if lab._events.item_count < 4:
 		return "the run shows %d rows" % lab._events.item_count
+	return ""
+
+## The UI tab lists what a stage reports, grouped, marks what did not build, and filters.
+func _ui_atlas_problem() -> String:
+	var atlas: Control = _ui_atlas
+	atlas._on_report(GalleryModel.REP_STATES, [["Inventory: empty", "Inventory: full", "Bank: all slots"]])
+	if atlas._list.item_count != 5:
+		return "ui: expected 2 headers and 3 states, got %d rows" % atlas._list.item_count
+	atlas._on_report(GalleryModel.REP_BROKEN, [["Bank: all slots"]])
+	if not atlas._list.get_item_text(4).begins_with("x  "):
+		return "ui: a state that did not build is not marked"
+	atlas._search.text = "bank"
+	atlas._refill()
+	if atlas._list.item_count != 2:
+		return "ui: search for bank shows %d rows" % atlas._list.item_count
+	atlas._search.text = ""
+	atlas._refill()
 	return ""
