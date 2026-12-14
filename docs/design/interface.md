@@ -25,9 +25,9 @@ overlays (`dev_overlays.gd`: grid, collision, path to the pointer, entity ids, i
 - Not yet: hits shown by kind, and dialogue options shown greyed when locked (both need the server to say more).
 
 ## Look
-Quiet, worn steel, after the plain panels of RuneScape 3 with our own art: a thin frame (a 2 px steel border round a
-dark bezel that darkens downward, `BEZEL` 5 px) with a few nicks, scratches and tiny corner screws, a dark slightly
-see-through face, and muted amber only for what is selected, hovered or being edited. Each window has a 20 px **title
+Quiet, worn steel, after the plain panels of RuneScape 3 with our own art: a thin rounded frame (a 3 px steel border, `BEZEL`) with a
+few nicks and tiny corner screws, a soft drop shadow, a warm brown-grey face that darkens from top (#2e2a25) to bottom
+(#1d1a17) with darker rounded slots set into it (sampled from the style tile), and muted amber only for what is selected, hovered or being edited. Each window has a 20 px **title
 bar** (`ui_window.gd`): a window alone in its frame shows its name in small mono capitals between two screws, and a
 frame of several windows shows its tabs there (the front one bright with an amber line under it). The minimap and ability
 bar (`Layout.SOLO`) have no bar. Chat, text fields and the search boxes are **insets**: near black with a thin edge

@@ -25,7 +25,7 @@ const EDGES := [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)
 const TAB_ICON := 15.0
 const TAB_TEXT := 12
 ## What a window with a title bar gives up to it, over plain padding.
-const BAR_EXTRA := UiTheme.BEZEL - 2.0 + TAB_HEIGHT + 4.0 - PADDING
+const BAR_EXTRA := UiTheme.BEZEL + TAB_HEIGHT + 4.0 - PADDING
 
 ## Where the windows' contents go; the manager parents them here.
 var body := Control.new()
@@ -40,7 +40,6 @@ var _editing := false
 var _labelled := true  # whether the tabs have room for words
 var _bar := false  # a row across the top: tabs, or the title of a window alone in its frame
 var _alone := false  # the row is one title, not tabs
-var _panel: StyleBox
 
 func _init() -> void:
 	# `PASS` and accepted clicks: nothing reaches the world, while a camera drag crossing a window carries on.
@@ -95,10 +94,10 @@ func show_frame(rect: Rect2, tabs: Array, titles: Array, front: String, editing:
 		_build_tabs(tabs, titles)
 	_alone = tabs.size() == 1
 	_bar = tabs.size() > 1 or titled
-	var top := UiTheme.BEZEL - 2.0 + TAB_HEIGHT if _bar else 0.0
+	var top := UiTheme.BEZEL + TAB_HEIGHT if _bar else 0.0
 	_tab_row.visible = _bar
 	# The tab row sits in the top of the frame; without one the content starts at the padding.
-	_tab_row.position = Vector2(UiTheme.BEZEL, UiTheme.BEZEL - 2.0)
+	_tab_row.position = Vector2(UiTheme.BEZEL, UiTheme.BEZEL)
 	_tab_row.size = Vector2(size.x - UiTheme.BEZEL * 2.0, TAB_HEIGHT)
 	var width := floorf(_tab_row.size.x / maxi(tabs.size(), 1))
 	var font := get_theme_default_font()
@@ -193,9 +192,10 @@ func covers(point: Vector2) -> bool:
 # ---- drawing ----
 
 func _draw() -> void:
-	if _panel == null:
-		_panel = UiTheme.theme().get_stylebox("panel", "PanelContainer")
-	draw_style_box(_panel, Rect2(Vector2.ZERO, size))
+	var whole := Rect2(Vector2.ZERO, size)
+	draw_style_box(UiTheme.window_shadow(), whole)
+	draw_texture_rect(UiTheme.window_body(), whole.grow(-2.0), false)
+	draw_style_box(UiTheme.window_frame(), whole)
 	if _bar:
 		var strip := Rect2(_tab_row.position, _tab_row.size)
 		draw_rect(strip, UiTheme.TITLE_BAR)
@@ -214,7 +214,7 @@ func _draw() -> void:
 ## small mono capitals.
 func _draw_tab(tab: Control, id: String, title: String, front: bool) -> void:
 	if _alone:
-		tab.draw_string(UiTheme.FONT_SCREEN, Vector2(16.0, 14.0), title.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, TAB_TEXT, UiTheme.LABEL)
+		UiTheme.draw_tracked(tab, UiTheme.FONT_SCREEN, Vector2(16.0, 14.0), title.to_upper(), TAB_TEXT, UiTheme.LABEL)
 		return
 	var hot: bool = tab.get_meta(&"hot", false)
 	if front:

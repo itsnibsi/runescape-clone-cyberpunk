@@ -1010,7 +1010,7 @@ func _manager() -> Variant:
 
 	# Contents sit inside the frame, and tabs are drawn inside it too.
 	var framed: Rect2 = at.call("messages")
-	if not framed.grow(-7.0).encloses(manager.content_rect("messages")):
+	if not framed.grow(-5.0).encloses(manager.content_rect("messages")):
 		return "the content of %s covers the frame: %s" % [framed, manager.content_rect("messages")]
 	var tabbed: Rect2 = at.call("inventory")
 	for id: String in ["inventory", "skills"]:
