@@ -1,0 +1,117 @@
+[npc.dockhand_mara]
+name = "Mara"
+examine = "Counting something, and not pleased with the total."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+
+[npc.stationmaster_ostrik]
+name = "Ostrik"
+examine = "Has the timetable open. Has had it open for some time."
+options = ["Talk to"]
+model = "characters/stationmaster.tscn"
+says = ["Delayed. Not cancelled. Delayed.", "Signal's clear. Any minute now.", "Keep off the line, please."]
+
+[npc.shopkeeper_bel]
+name = "Bel"
+examine = "Weighing up your face against your credit."
+options = ["Trade", "Talk to"]
+model = "characters/shopkeeper.tscn"
+shop = "shop.junction_stall"
+says = ["Scrip's fine. For now.", "Prices as marked. Marks subject to change.", "I take scrip. I also take tins."]
+
+[npc.signal_watcher]
+name = "Watcher"
+examine = "Hasn't blinked since you got here."
+options = ["Talk to"]
+model = "characters/watcher.tscn"
+says = ["There was a light. Up the line.", "Two nights ago. Maybe three.", "I know what a headlamp looks like."]
+
+[npc.clinic_medic]
+name = "Dr. Lask"
+examine = "Clean hands. Everything else is negotiable."
+options = ["Talk to"]
+clinic = true
+model = "characters/medic.tscn"
+
+[npc.canal_fisher]
+name = "Fisher"
+examine = "Patient, or asleep. Hard to say."
+options = ["Talk to"]
+model = "characters/fisher.tscn"
+says = [
+    "Something big down there. Or a fridge.",
+    "Water's greener today. Good sign, probably.",
+    "Nothing on a timetable down here.",
+]
+
+[npc.hauler]
+name = "Hauler"
+examine = "Walks like the load is still there."
+options = ["Talk to"]
+model = "characters/hauler.tscn"
+says = [
+    "My back's filed a complaint.",
+    "Carry it there. Carry it back. Get paid in paper.",
+    "One more and I'm owed a whole lot of nothing.",
+]
+
+[npc.bank_clerk_odile]
+name = "Odile"
+examine = "Has stamped something while you were looking."
+options = ["Bank", "Talk to"]
+model = "characters/clerk.tscn"
+facing = "east"
+says = [
+    "Your things are safe. I make no claim about what they're worth.",
+    "You'll take a receipt. Everyone takes a receipt.",
+    "We hold scrip. We don't stand behind it.",
+]
+
+[npc.yard_shunter]
+name = "Shunter"
+examine = "A maintenance unit still clearing the line. You are on it."
+options = ["Attack"]
+combat_level = 15
+model = "creatures/shunter.tscn"
+fight = { health = 150, attack = 13, strength = 13, defence = 12, speed = 6, leash = 9, respawn = 100, sight = 4, drops = { always = [
+    { item = "item.crossing_deed" },
+], main = [
+    { item = "item.copper_wire", count = [
+        3,
+        6,
+    ], weight = 4 },
+    { item = "item.spent_cell", count = [
+        1,
+        2,
+    ], weight = 3 },
+    { item = "item.scrip", count = [
+        20,
+        40,
+    ], weight = 3 },
+] } }
+
+# Brakeman's Cross keeps its own watch. Guards cannot be attacked.
+[npc.yard_guard]
+name = "Yard Guard"
+examine = "Paid in scrip like everyone else. Still turns up."
+options = ["Talk to"]
+model = "characters/watcher.tscn"
+says = [
+    "Dogs stay that side. That's the whole job.",
+    "No train, no relief. So I'm the shift.",
+    "Walk where I can see you.",
+]
+fight = { health = 300, attack = 25, strength = 18, defence = 25, speed = 4, leash = 8, respawn = 100, sight = 5, guard = true }
+
+# The Line's platforms: someone who works one and the people waiting. Draft lines; tone is the user's call.
+[npc.line_passenger]
+name = "Passenger"
+examine = "Waiting for a tram that comes when called. Waiting anyway."
+options = ["Talk to"]
+model = "characters/traveller.tscn"
+says = [
+    "Is it coming, or is that the wind?",
+    "They say it's free. Free is how it starts.",
+    "Mind the gap. I'm minding the gap.",
+    "I had a cart of onions for the other end. Had.",
+]

@@ -1,0 +1,72 @@
+[item.raw_canal_fish]
+model = "items/raw_canal_fish.tscn"
+name = "Raw canal fish"
+examine = "The right number of eyes. Round here that's worth mentioning."
+value = 6
+weight_g = 400
+tradeable = true
+
+[item.ration_bar]
+model = "items/ration_bar.tscn"
+name = "Ration bar"
+examine = "Best before a date nobody can read."
+value = 5
+weight_g = 90
+tradeable = true
+heal = 20
+actions = ["Eat"]
+
+[item.raw_eel]
+model = "items/raw_eel.tscn"
+name = "Raw eel"
+examine = "Still weighing its options."
+value = 10
+weight_g = 350
+tradeable = true
+
+[item.raw_mudcarp]
+model = "items/raw_mudcarp.tscn"
+name = "Raw mudcarp"
+examine = "Tastes of canal bed. Improves with heat and low expectations."
+value = 18
+weight_g = 900
+tradeable = true
+
+[item.cooked_canal_fish]
+model = "items/cooked_canal_fish.tscn"
+name = "Canal fish"
+examine = "Cooked right through. Several times, to be sure."
+value = 9
+weight_g = 300
+tradeable = true
+heal = 30
+actions = ["Eat"]
+
+[item.cooked_eel]
+model = "items/cooked_eel.tscn"
+name = "Eel"
+examine = "Smoky, rich, and finally holding still."
+value = 15
+weight_g = 260
+tradeable = true
+heal = 50
+actions = ["Eat"]
+
+[item.cooked_mudcarp]
+model = "items/cooked_mudcarp.tscn"
+name = "Mudcarp"
+examine = "The mud is now a crust. People call this a recipe."
+value = 27
+weight_g = 700
+tradeable = true
+heal = 80
+actions = ["Eat"]
+
+[item.burnt_fish]
+model = "items/burnt_fish.tscn"
+name = "Burnt fish"
+examine = "Was a fish. Is now a lesson."
+value = 0
+weight_g = 150
+stackable = true
+tradeable = true

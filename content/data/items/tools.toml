@@ -1,0 +1,47 @@
+[item.pipe_wrench]
+model = "items/pipe_wrench.tscn"
+name = "Pipe wrench"
+examine = "Heavier than any argument it has settled."
+value = 18
+weight_g = 2400
+tradeable = true
+actions = ["Equip"]
+wear = { slot = "main_hand", model = "worn/pipe_wrench.tscn" }
+
+[item.pry_bar]
+model = "items/pry_bar.tscn"
+name = "Pry bar"
+examine = "Opens most things, and argues with the rest."
+value = 8
+weight_g = 1500
+tradeable = true
+actions = ["Equip"]
+wear = { slot = "main_hand", model = "worn/pry_bar.tscn" }
+gear = { accuracy = 2, damage = 6, speed = 4 }
+
+[item.hand_line]
+model = "items/hand_line.tscn"
+name = "Hand line"
+examine = "A hook, some twine, and a toy truck's wheel to wind it on."
+value = 5
+weight_g = 100
+tradeable = true
+
+[item.eel_trap]
+model = "items/eel_trap.tscn"
+name = "Eel trap"
+examine = "One way in. Eels never read the small print."
+value = 12
+weight_g = 800
+tradeable = true
+
+[item.nail_gun]
+model = "items/nail_gun.tscn"
+name = "Nail gun"
+examine = "Built to hold a roof on. The safety guard is long gone."
+value = 40
+weight_g = 2400
+tradeable = true
+actions = ["Equip"]
+wear = { slot = "main_hand", model = "worn/nail_gun.tscn" }
+gear = { accuracy = 4, damage = 4, speed = 4, range = 7 }

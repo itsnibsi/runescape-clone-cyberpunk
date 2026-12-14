@@ -1,0 +1,186 @@
+[object.slag_heap]
+model = "slag_heap.tscn"
+category = "salvage"
+name = "Slag heap"
+examine = "Everything the junction gave up on, in one pile."
+width = 2
+length = 2
+blocks_projectiles = true
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
+    50,
+    90,
+] }
+
+[object.chain_fence]
+model = "chain_fence.tscn"
+category = "fences"
+name = "Chain-link fence"
+examine = "Keeps out anyone who can't find the hole."
+shape = "wall"
+
+[object.shed_wall]
+model = "shed_wall.tscn"
+category = "walls"
+name = "Shed wall"
+examine = "Corrugated tin, patched with other corrugated tin."
+shape = "wall"
+blocks_projectiles = true
+
+[object.oil_drum]
+model = "oil_drum.tscn"
+category = "clutter"
+name = "Oil drum"
+examine = "Empty, but it remembers what it held."
+blocks_projectiles = true
+
+[object.rusty_drum]
+model = "rusty_drum.tscn"
+category = "clutter"
+name = "Rusted drum"
+examine = "More rust than drum at this point."
+blocks_projectiles = true
+
+[object.tyre_stack]
+model = "tyre_stack.tscn"
+category = "clutter"
+name = "Tyre stack"
+examine = "No two match. None would pass inspection."
+
+[object.crate]
+model = "crate.tscn"
+category = "clutter"
+name = "Crate"
+examine = "Stencilled for somewhere that stopped taking deliveries."
+
+[object.jerrycan]
+model = "jerrycan.tscn"
+category = "clutter"
+name = "Jerrycan"
+examine = "Something sloshes. Probably not what the label says."
+blocks_walk = false
+
+[object.covered_car]
+model = "covered_car.tscn"
+category = "vehicles"
+name = "Covered car"
+examine = "Someone still believes they'll get it running."
+width = 2
+length = 4
+blocks_projectiles = true
+
+[object.yard_lamp]
+model = "yard_lamp.tscn"
+category = "lights"
+name = "Yard lamp"
+examine = "Sodium orange. It hums when the grid is feeling generous."
+
+[object.cargo_stack]
+model = "cargo_stack.tscn"
+category = "cargo"
+name = "Cargo"
+examine = "Weighed, tagged and paid for. All it needs is somewhere to go."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.signal_box]
+model = "signal_box.tscn"
+category = "buildings"
+name = "Signal box"
+examine = "Every lever is greased. Somebody hasn't given up."
+width = 4
+length = 4
+blocks_projectiles = true
+
+[object.scales]
+model = "scales.tscn"
+category = "buildings"
+name = "Scales"
+examine = "Accurate. People have checked, repeatedly."
+width = 2
+
+[object.workbench]
+model = "workbench.tscn"
+category = "salvage"
+name = "Workbench"
+examine = "One leg is a car jack."
+width = 2
+options = ["Fabricate"]
+
+[object.cookfire]
+model = "cookfire.tscn"
+category = "buildings"
+name = "Cookfire"
+examine = "Whatever's in the pot has been in there a while."
+options = ["Cook"]
+
+[object.crossing_boards]
+model = "crossing_boards.tscn"
+category = "rail"
+name = "Level crossing"
+examine = "Look both ways. Out of habit."
+blocks_walk = false
+
+[object.crossing_barrier]
+model = "crossing_barrier.tscn"
+category = "rail"
+name = "Barrier"
+examine = "Stuck halfway. Neither stopping anyone nor letting them through with dignity."
+
+[object.crossbuck]
+model = "crossbuck.tscn"
+category = "rail"
+name = "Crossing sign"
+examine = "Warns of trains. Someone has added a question mark."
+
+[object.burn_barrel]
+model = "burn_barrel.tscn"
+category = "lights"
+name = "Burn barrel"
+examine = "Warm on one side. People take turns."
+blocks_projectiles = true
+
+[object.awning]
+model = "awning.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.stall_counter]
+model = "stall_counter.tscn"
+category = "buildings"
+name = "Counter"
+examine = "Worn smooth by people leaning on it to argue."
+
+[object.teller_window]
+model = "teller_window.tscn"
+category = "buildings"
+name = "Ticket window"
+examine = "Still says TICKETS under the paint. Nothing's due."
+options = ["Bank"]
+reach_over = true
+
+[object.cot]
+model = "cot.tscn"
+category = "buildings"
+name = "Cot"
+examine = "The sheet is clean. The mattress has history."
+width = 2
+
+[object.bench]
+model = "bench.tscn"
+category = "station"
+name = "Bench"
+examine = "Built for people waiting. It's had plenty of practice."
+width = 2
+
+[object.cable_spool]
+model = "cable_spool.tscn"
+category = "salvage"
+name = "Cable spool"
+examine = "Wound for a job that never got a date."
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [
+    45,
+    85,
+] }

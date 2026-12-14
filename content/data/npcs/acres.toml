@@ -1,0 +1,79 @@
+# Pleasant Acres (working names).
+
+[npc.acres_chair]
+name = "Marjorie"
+examine = "Chair of the residents' association. Has not stopped chairing since."
+options = ["Talk to"]
+model = "characters/clerk.tscn"
+says = [
+    "Welcome to Pleasant Acres. Please don't.",
+    "Visitors keep to the paths. There is a path for visitors.",
+    "The minutes are very clear on this.",
+]
+
+[npc.acres_grocer]
+name = "Dell"
+examine = "Runs the commissary. Rounds down, apologises to the committee."
+options = ["Trade", "Talk to"]
+model = "characters/shopkeeper.tscn"
+shop = "shop.acres_commissary"
+says = ["Residents' prices on request. You're not one.", "It's all in date. Dates are a matter of opinion."]
+
+[npc.acres_nurse]
+name = "Nurse Pruitt"
+examine = "The estate's nurse. Needs a form before treating you, and treats you anyway."
+options = ["Talk to"]
+model = "characters/medic.tscn"
+clinic = true
+says = [
+    "Form 7-B, please. Never mind, I'll fill it in. Hold still.",
+    "The Association covers residents. You are covered by a blanket.",
+    "Everything heals eventually. The paperwork takes longer.",
+]
+
+[npc.acres_clerk]
+name = "Walt"
+examine = "Keeps the credit union's hatch. Every fee has a committee's name on it."
+options = ["Bank", "Talk to"]
+model = "characters/clerk.tscn"
+says = [
+    "Your things are safe. The fee for saying so is also safe.",
+    "Deposits are welcome. Withdrawals are noted at the next meeting.",
+    "Interest accrues. We have not said to whom.",
+]
+
+[npc.acres_guard]
+name = "Gus"
+examine = "The gate is up. Gus guards it anyway."
+options = ["Talk to"]
+model = "characters/watcher.tscn"
+says = ["Barrier's broken. I'm the barrier.", "Purpose of visit? I only have to ask."]
+
+[npc.acres_resident]
+name = "Resident"
+examine = "Mowing something that is not grass any more."
+options = ["Talk to"]
+model = "characters/hauler.tscn"
+says = [
+    "We had a heron. It was fined.",
+    "Nobody left. They were just very late renewing.",
+    "Keep off the lawn. All of them.",
+]
+
+[npc.acres_platform_warden]
+name = "Platform warden"
+examine = "Carries a clipboard and an expression."
+options = ["Talk to"]
+model = "characters/clerk.tscn"
+says = [
+    "Platform use is subject to Association bylaw 14(c).",
+    "Please queue. Yes, you are the queue.",
+    "The timetable has been approved. It has not been consulted.",
+]
+
+[npc.model_home_hostess]
+name = "Hostess"
+examine = "A household unit in a faded apron. The apron is painted on."
+options = ["Talk to"]
+model = "characters/clerk.tscn"
+says = ["Welcome home."]

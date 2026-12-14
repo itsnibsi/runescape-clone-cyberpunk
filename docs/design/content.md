@@ -3,7 +3,8 @@
 Definitions live in `content/data/**/*.toml`; numeric ids live in `content/ids.lock`. Code, scripts and maps refer to content
 by key (`item.scrap_steel`). The loader is `shared::content`.
 
-Layout: shared definitions sit in flat files by kind (`items.toml`, `npcs.toml`, ...); engine-wide vars are in
+Layout: definitions are grouped in a folder per kind, in files by theme (`items/food.toml`, `npcs/acres.toml`,
+`objects/climbing.toml`, `recipes/cooking.toml`; abilities and shops are still single files); engine-wide vars are in
 `core/vars.toml`. Each quest has one file, `quests/<name>.toml`, holding its `[quest.*]` journal and marker tables, its
 `[var.*]`, and any item only that quest uses; the script of the same name is `scripts/server/quests/<name>.luau`. Any file
 may hold any kind, so this is convention, not a rule the loader checks.

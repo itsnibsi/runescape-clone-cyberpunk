@@ -96,7 +96,7 @@ dermal and OS core. They stay in you through a death.
 What a knocked-out player carried waits where they fell: `combat.md`.
 
 ## Content
-An item is a table in `content/data/items.toml` with a `model` under `client/models/`. Gear also has
+An item is a table in `content/data/items/` with a `model` under `client/models/`. Gear also has
 `wear = { slot, model }`, whose model (under `client/models/worn/`) is needed in the slots that show.
 
 After adding one:

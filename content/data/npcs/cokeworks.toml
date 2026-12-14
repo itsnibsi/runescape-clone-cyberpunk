@@ -1,0 +1,17 @@
+[npc.cokeworks_hand]
+name = "Platform hand"
+examine = "Sweeps coke dust off the edge line. It is back by lunch."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+says = [
+    "Wipe your boots. Not that it helps.",
+    "The board's by the post. Tram comes when you ask.",
+    "Line's black from here to the gate. So is everything.",
+]
+
+[npc.coke_foreman]
+name = "Foreman Odum"
+examine = "Runs the cokeworks floor. Counts slag by the barrow and workers by the shift."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+says = ["Jobs are on the board. The board is me."]

@@ -1,0 +1,52 @@
+[object.grass_tuft]
+model = "grass_tuft.tscn"
+category = "plants"
+blocks_walk = false
+
+[object.pine]
+model = "pine.tscn"
+category = "plants"
+name = "Pine"
+examine = "Grew up while nobody was looking."
+blocks_projectiles = true
+
+[object.pine_small]
+model = "pine_small.tscn"
+category = "plants"
+name = "Young pine"
+examine = "Born after the collapse. Seems fine about it."
+blocks_projectiles = true
+
+[object.broadleaf]
+model = "broadleaf.tscn"
+category = "plants"
+name = "Broadleaf"
+examine = "Its roots are slowly winning an argument with the concrete."
+blocks_projectiles = true
+
+[object.dead_tree]
+model = "dead_tree.tscn"
+category = "plants"
+name = "Dead tree"
+examine = "Whatever was in the soil, it drank first."
+blocks_projectiles = true
+
+[object.bush]
+model = "world/bush.tscn"
+category = "plants"
+blocks_walk = false
+
+[object.boulder]
+model = "world/boulder.tscn"
+category = "clutter"
+blocks_projectiles = true
+
+[object.reeds]
+model = "world/reeds.tscn"
+category = "plants"
+blocks_walk = false
+
+[object.fallen_log]
+model = "world/fallen_log.tscn"
+category = "plants"
+width = 2

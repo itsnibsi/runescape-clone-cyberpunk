@@ -1,0 +1,70 @@
+[item.bin_lid]
+model = "items/bin_lid.tscn"
+name = "Bin lid"
+examine = "Not a shield. It has been told this."
+value = 4
+weight_g = 1200
+tradeable = true
+actions = ["Equip"]
+wear = { slot = "off_hand", model = "worn/bin_lid.tscn" }
+
+[item.hard_hat]
+model = "items/hard_hat.tscn"
+name = "Hard hat"
+examine = "Cracked once. Somebody's skull sends its thanks."
+value = 14
+weight_g = 400
+tradeable = true
+actions = ["Wear"]
+wear = { slot = "head", model = "worn/hard_hat.tscn" }
+
+[item.canvas_pack]
+model = "items/canvas_pack.tscn"
+name = "Canvas pack"
+examine = "More patch than pack."
+value = 12
+weight_g = 900
+tradeable = true
+actions = ["Wear"]
+wear = { slot = "back", model = "worn/canvas_pack.tscn" }
+
+[item.work_gloves]
+model = "items/work_gloves.tscn"
+name = "Work gloves"
+examine = "Still shaped like the last owner."
+value = 6
+weight_g = 200
+tradeable = true
+actions = ["Wear"]
+wear = { slot = "hands" }
+
+[item.shiv]
+model = "items/shiv.tscn"
+name = "Shiv"
+examine = "Scrap with an opinion and a tape grip."
+value = 6
+weight_g = 300
+tradeable = true
+actions = ["Equip"]
+wear = { slot = "main_hand", model = "worn/shiv.tscn" }
+gear = { accuracy = 6, damage = 3, speed = 3 }
+
+[item.welding_mask]
+model = "items/welding_mask.tscn"
+name = "Welding mask"
+examine = "The world, through a very small, very dark window."
+value = 40
+weight_g = 1100
+tradeable = true
+actions = ["Wear"]
+wear = { slot = "head", model = "worn/welding_mask.tscn" }
+gear = { armour = 6 }
+
+[item.grip_brace]
+model = "items/grip_brace.tscn"
+name = "Refit Grip Brace"
+examine = "Somebody else's arm wore it first. Dr. Lask cleaned it. Mostly."
+value = 100
+weight_g = 600
+tradeable = true
+implant = { slot = "arms", load = 2, accuracy = 6, ability = "ability.clamp" }

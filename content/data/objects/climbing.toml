@@ -1,0 +1,41 @@
+# Ways between levels. What they do is in scripts/server/objects/climbing.luau.
+
+[object.ladder_up]
+model = "world/ladder_up.tscn"
+category = "levels"
+name = "Ladder"
+examine = "Bolted to the wall. The bolts are the newest part."
+options = ["Climb-up"]
+
+[object.ladder_down]
+model = "world/ladder_down.tscn"
+category = "levels"
+name = "Hatch"
+examine = "A square of dark with a ladder sticking out of it."
+options = ["Climb-down"]
+
+[object.manhole]
+model = "world/manhole.tscn"
+category = "levels"
+name = "Manhole"
+examine = "Somebody already lifted the lid. Somebody always has."
+options = ["Climb-down"]
+
+[object.stairs_up]
+model = "world/stairs_up.tscn"
+category = "levels"
+name = "Stairs"
+examine = "Poured concrete. Built to outlast whatever was upstairs."
+width = 2
+length = 3
+options = ["Climb-up"]
+
+[object.stairs_down]
+opening = true
+model = "world/stairs_down.tscn"
+category = "levels"
+name = "Stairs"
+examine = "The way back down, behind a rail somebody bothered to paint."
+width = 2
+length = 3
+options = ["Climb-down"]

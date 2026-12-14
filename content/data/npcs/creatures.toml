@@ -1,0 +1,52 @@
+# Creatures of the eastern line.
+
+[npc.feral_dog]
+name = "Feral dog"
+examine = "Used to belong to someone. Has since revised the arrangement."
+options = ["Attack"]
+combat_level = 3
+model = "creatures/feral_dog.tscn"
+fight = { health = 40, attack = 3, strength = 3, defence = 2, speed = 4, leash = 8, respawn = 30, sight = 4, drops = { always = [
+    { item = "item.gnawed_bone" },
+], main = [
+    { item = "item.scrap_steel", count = [
+        1,
+        2,
+    ], weight = 6 },
+    { item = "item.copper_wire", count = [
+        1,
+        3,
+    ], weight = 3 },
+], nothing = 3 } }
+
+[npc.slag_rat]
+name = "Slag rat"
+examine = "Warm to the touch, you imagine. Don't."
+options = ["Attack"]
+combat_level = 2
+model = "creatures/slag_rat.tscn"
+fight = { health = 25, attack = 2, strength = 2, defence = 1, speed = 4, leash = 6, respawn = 25, drops = { main = [
+    { item = "item.copper_wire", count = [
+        1,
+        2,
+    ], weight = 4 },
+    { item = "item.rag", weight = 3 },
+], nothing = 5 } }
+
+[npc.scavenger]
+name = "Scavenger"
+examine = "Strips cars for a living. Not always empty ones."
+options = ["Attack"]
+combat_level = 9
+model = "characters/hauler.tscn"
+fight = { health = 80, attack = 9, strength = 8, defence = 7, speed = 4, leash = 7, respawn = 50, sight = 4, drops = { main = [
+    { item = "item.scrip", count = [
+        4,
+        18,
+    ], weight = 5 },
+    { item = "item.ration_bar", weight = 3 },
+    { item = "item.scrap_steel", count = [
+        1,
+        3,
+    ], weight = 3 },
+], nothing = 2 } }

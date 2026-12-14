@@ -1,0 +1,15 @@
+[item.scrip]
+model = "items/scrip.tscn"
+name = "Scrip"
+examine = "Soft from other people's pockets."
+value = 1
+stackable = true
+tradeable = true
+
+[item.gnawed_bone]
+model = "items/plank.tscn"
+name = "Gnawed bone"
+examine = "Chewed by something that wasn't hungry, just thorough."
+value = 4
+weight_g = 200
+tradeable = true
