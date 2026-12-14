@@ -1,12 +1,16 @@
-# Milestone 1 roadmap (draft for approval)
+# Milestone 1 roadmap
 
 **Milestone 1 is complete (2026-12-11).** Status: **approved 2026-12-06** (step order accepted). The first-session ordering was not recorded in the repo; this
 rebuilds it from the definition of done and what the finished steps showed. Each step gets its own plan in `docs/plans/` and is
-approved before coding (`CLAUDE.md`, "How to work"). Finished plans are in `done/`.
+approved before coding (see `docs/engineering/workflow.md`). Finished plans are in `done/`. This file is the sole source of truth for milestone status and next-step sequencing.
 
 ## Definition of done
 One small, hand-built area in the **rust-belt starting region**: a rail-junction town, a salvage yard, a
 river or canal, and the edge of a forest. Definition of done:
+
+A checked box means the entire criterion is implemented and verified, including in-game acceptance where required.
+Italic notes report implementation progress and may describe work that is only partial; they do not mark the whole
+criterion complete.
 
 - [x] Client launches, starts the local server, and logs into a character (simple local account).
       _Done (steps 3-5): launches, starts the local server, logs in by character name (login screen), characters are created on first login._
@@ -77,9 +81,7 @@ is wanted or the make window is reworked.
 7b. **Data-driven client and map palette** (`2026-12-07-map-data-client-and-palette.md`): piece catalogue, map squares,
     fingerprint at login, palette dock.
 
-## Proposed next, in order
-7c. **Yard look pass** (`2026-12-07-yard-look-pass.md`): free art pipeline, stylised look, evening light.
-
+## Historical implementation sequence
 Step 9, the UI framework, is built: windows (`2026-12-07-ui-windows.md`), the steel look (`2026-12-07-ui-look.md`) and
 chat (`2026-12-07-chat.md`, done).
 7d. **The first area** (`2026-12-07-first-area.md`, done).
