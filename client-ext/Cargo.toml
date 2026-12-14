@@ -3,6 +3,7 @@ name = "client-ext"
 edition.workspace = true
 version.workspace = true
 publish.workspace = true
+license.workspace = true
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -10,7 +11,6 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 shared.workspace = true
 godot.workspace = true
-mlua.workspace = true
 thiserror.workspace = true
 sysinfo.workspace = true
 

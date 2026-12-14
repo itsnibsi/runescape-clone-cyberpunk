@@ -59,7 +59,7 @@ On the client's dev runs (`dev_screenshot.gd` and play from the editor), all opt
 - `--wait=<seconds>` how long to settle before the shot (default as now); `--at=<place|mark|x,y>` now also takes names.
 - `--cam=yaw,pitch,zoom`: where the camera stands. `--seed=<n>`: world RNG seed, so a shot repeats exactly.
 - `--no-ui` / `--only=<window,...>`: hide the interface or show only some windows, for clean pictures of the world or a panel.
-- `tools/godot.ps1 arena [commands]` is shorthand for a cropped shot in the arena; `tools/godot.ps1 shot ...` passes
+- `studio godot arena [commands]` is shorthand for a cropped shot in the arena; `studio godot shot ...` passes
   every new flag through. Documented in `commands.md` with one example of each.
 
 ## 6. The command idea
@@ -71,14 +71,14 @@ command that appends a line to `docs/backlog.md`, say so; it is small and can jo
 1. Crop flags (`--crop`, `--around`, `--window`). Check: a cropped shot of the enemy strip.
 2. The arena square, `::tele arena`, `--at=arena`, the release exclusion, smoke test.
 3. `::hit`, `::hurt`, `::heal`, `::effect`, `::clear`, and the help table; bookmarks.
-4. `--cmd`, `--wait`, `--cam`, `--seed`, `--no-ui` / `--only`, `godot.ps1 arena`.
+4. `--cmd`, `--wait`, `--cam`, `--seed`, `--no-ui` / `--only`, `studio godot arena`.
 5. `::xp` and `::quest` arrive with the XP ring and the quest tracker (parts 2 and 3 of
    `2026-12-14-combat-xp-quest-interface.md`), which are then checked in the arena.
 
 ## Tests and checking
 Server tests first for commands (accepted on a dev server, refused elsewhere, bad arguments, limits) and bookmarks (save,
 reload, clash, unwalkable tile). `content-check` and the exporter check the arena is excluded from release. A world
-smoke teleports to the arena and back. `tools/check.ps1`. Docs: `commands.md`, `system-map.md`, this plan moved to
+smoke teleports to the arena and back. `studio check`. Docs: `commands.md`, `system-map.md`, this plan moved to
 `done/` when finished.
 
 ## Risks and open questions

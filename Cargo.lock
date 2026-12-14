@@ -176,7 +176,6 @@ name = "client-ext"
 version = "0.0.1"
 dependencies = [
  "godot",
- "mlua",
  "rand",
  "server",
  "shared",

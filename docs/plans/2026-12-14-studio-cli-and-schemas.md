@@ -7,9 +7,9 @@ Depends on `done/2026-12-14-studio-toolchain-pins.md`. Split in two so each land
 ## 2a. The CLI (port the PowerShell, same output)
 - New workspace member `tools/studio`, binary `studio` (no "Rustbloom" in names). Run as `cargo run -q -p studio -- <cmd>`.
 - Subcommands, each keeping today's one-line-per-step output and exit code 0/1:
-  - `check`: `fmt`, `clippy`, `test`, `content-check` exactly as `tools/check.ps1` does. `taplo`, `stylua` and `luau-lsp` steps
+  - `check`: `fmt`, `clippy`, `test`, `content-check` exactly as the old `tools/check.ps1` did. `taplo`, `stylua` and `luau-lsp` steps
     run when installed and are skipped with a visible `skip` line when not; `--ci` makes a missing tool a failure.
-  - `godot scripts|smoke|ui|login|gallery|world|shot`: port of `tools/godot.ps1` (fail-fast on the first error line,
+  - `godot scripts|smoke|ui|login|gallery|world|shot`: port of the old `tools/godot.ps1` (fail-fast on the first error line,
     per-mode time limit, last 25 lines on failure, `--window`, `--crop`, `--around` pass-through). Rust receives clean
     arguments, so the PowerShell colon/comma repair code is simply dropped.
   - `doctor`: reports Rust, Godot, nextest, taplo, stylua, luau-lsp against the pins. The pins are read from the `env:` block
@@ -17,7 +17,7 @@ Depends on `done/2026-12-14-studio-toolchain-pins.md`. Split in two so each land
   - `build`: `cargo build -p server -p client-ext`.
 - Godot binary: `GODOT` env var, else `godot` on PATH, else a clear error. The hard-coded `D:\Tools\...` path goes away
   (you set `GODOT` once; I will tell you the exact line).
-- `tools/check.ps1` and `tools/godot.ps1` become one-line shims into `studio`, removed once nothing calls them.
+- `tools/check.ps1` and `tools/godot.ps1` were shims for a short while, then deleted (2026-12-14).
 - **Not in 2a:** `export-maps`, `arena`, nextest-first `test` (CI keeps its own steps for now). CI is switched to `studio`
   in a later small commit, after it has run green on both Windows and Linux locally and in a PR.
 

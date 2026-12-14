@@ -4,7 +4,7 @@ Status: accepted 2026-12-14. Part of Milestone 3 (`docs/plans/2026-12-14-studio-
 
 ## Decision
 Developer and CI checks live in one cross-platform crate, `tools/studio` (binary `studio`): `check`, `build`, `doctor`, `godot <mode>`.
-`tools/check.ps1` and `tools/godot.ps1` are one-line shims until nothing calls them. The tool pins stay in the `env:` block of
+The PowerShell scripts `tools/check.ps1` and `tools/godot.ps1` were replaced (shims first, then deleted). The tool pins stay in the `env:` block of
 `.github/workflows/ci.yml`; `studio doctor` reads them from there. `studio` uses only the standard library.
 
 ## Why
