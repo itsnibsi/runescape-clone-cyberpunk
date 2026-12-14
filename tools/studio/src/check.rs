@@ -97,6 +97,8 @@ pub fn check_steps(root: &Path) -> Vec<Step> {
             ],
             true,
         ),
+        // Advisories, licences, bans and sources for every dependency (`deny.toml`).
+        step("deny", "cargo-deny", &["check"], true),
     ]
 }
 
@@ -274,7 +276,8 @@ mod tests {
                 "taplo-schema",
                 "taplo-zones",
                 "stylua",
-                "luau-lsp"
+                "luau-lsp",
+                "deny"
             ]
         );
         assert!(

@@ -1,9 +1,12 @@
 //! `studio`: one cross-platform entry point for the checks developers and CI run.
+#![forbid(unsafe_code)]
 
+pub mod changed;
 pub mod check;
 pub mod doctor;
 pub mod godot;
 pub mod new;
+pub mod plans;
 pub mod play;
 
 use std::path::{Path, PathBuf};

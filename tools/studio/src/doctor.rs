@@ -151,7 +151,7 @@ pub fn rows(root: &Path) -> Result<Vec<Row>, String> {
     let text = std::fs::read_to_string(&ci).map_err(|_| format!("cannot read {}", ci.display()))?;
     let pins = parse_env_block(&text);
     let godot = crate::godot::godot_binary();
-    let tools: [(&'static str, &str, &str, Vec<&str>); 6] = [
+    let tools: [(&'static str, &str, &str, Vec<&str>); 7] = [
         ("rust", "RUST_VERSION", "rustc", vec!["--version"]),
         ("godot", "GODOT_VERSION", godot.as_str(), vec!["--version"]),
         (
@@ -166,6 +166,12 @@ pub fn rows(root: &Path) -> Result<Vec<Row>, String> {
             "luau-lsp",
             "LUAU_LSP_VERSION",
             "luau-lsp",
+            vec!["--version"],
+        ),
+        (
+            "cargo-deny",
+            "DENY_VERSION",
+            "cargo-deny",
             vec!["--version"],
         ),
     ];

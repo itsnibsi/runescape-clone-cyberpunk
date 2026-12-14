@@ -1,8 +1,10 @@
+#![forbid(unsafe_code)]
 use std::process::ExitCode;
 use studio::{check, doctor, find_root, godot, play};
 
 const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio check [--ci] [--json]               fmt, clippy, tests, content-check, and the optional tool checks
+  studio check --changed [--json]             only the checks the working tree's changes can affect
   studio test                                 cargo test --workspace
   studio test --scenarios [--json] [--verbose] [name...]
                                               run the scenario library (each twice; timelines on failure)
@@ -11,6 +13,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio quest-graph                          one graph per quest (stages, script sites, edges), as JSON (for Jig)
   studio new <item|npc|object|recipe|quest> <name>
                                               starter content that passes content-check (a quest is data + script + scenario)
+  studio plans [--open]                       every plan in docs/plans with its frontmatter status
   studio doctor [--strict] [--json]           installed tool versions against the pins in .github/workflows/ci.yml
   studio play [--godot <exe>] [game args]     build, then start the game as F5 does
   studio edit [--godot <exe>]                 open the Godot editor on the client project
@@ -36,6 +39,39 @@ fn main() -> ExitCode {
     };
     let flag = |name: &str| args[1..].iter().any(|a| a == name);
     let failed = match args.first().map(String::as_str) {
+        Some("check") if flag("--changed") => match studio::changed::changed_paths(&root) {
+            Err(why) => {
+                eprintln!("studio: {why}");
+                true
+            }
+            Ok(paths) => {
+                let scope = studio::changed::scope(&paths);
+                if scope.is_empty() && !flag("--json") {
+                    println!(
+                        "ok    nothing to check ({} changed files, none checkable)",
+                        paths.len()
+                    );
+                }
+                let steps = studio::changed::steps(&root, &scope);
+                if flag("--json") {
+                    check::run_all_json(&root, &steps, flag("--ci"))
+                } else {
+                    check::run_all(&root, &steps, flag("--ci"))
+                }
+            }
+        },
+        Some("plans") => match studio::plans::list(&root) {
+            Err(why) => {
+                eprintln!("studio: {why}");
+                true
+            }
+            Ok(plans) => {
+                for line in studio::plans::render(&plans, flag("--open")) {
+                    println!("{line}");
+                }
+                false
+            }
+        },
         Some("check") if flag("--json") => {
             check::run_all_json(&root, &check::check_steps(&root), flag("--ci"))
         }
