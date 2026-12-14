@@ -25,6 +25,6 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - 434 untyped GDScript loop variables; then make `untyped_declaration` an error.
 
 ## Last session (2026-12-15)
-Spring clean (`plans/2026-12-15-spring-clean.md`): docs map, this file, plan frontmatter, archived the Jig
-proposal and old notes, split commands, path rules, project skills and hooks, `studio plans` and
-`studio check --changed`, workspace lints, CI hardening.
+Spring clean done (`plans/done/2026-12-15-spring-clean.md`). New this session: `studio plans`,
+`studio check --changed`, `/plan` `/verify` `/handoff`, workspace lints, cargo-deny, the rust-analyzer LSP plugin
+(active from the next session). Restart the terminal and Godot editor so `GODOT` (now 4.8) is picked up.

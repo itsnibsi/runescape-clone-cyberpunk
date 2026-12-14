@@ -56,6 +56,8 @@ The Exchange, multiplayer, crews, Construction, Netrunning and other regions com
 - `docs/README.md` maps every doc to the question it answers; `docs/tech/system-map.md` maps every system to its code.
   Go from there straight to the file. Don't browse folders or read docs "for context".
 - For a doc over ~8 KB, grep its `^#` headings first and read only the section you need.
+- Rust: use the LSP tool (definition, references, hover; `rust-analyzer-lsp` plugin) instead of reading whole files
+  to follow a symbol.
 - Path rules in `.claude/rules/` load with the files they cover; they name the one doc to read first.
 - Skills: `/plan` (write a plan for approval), `/verify` (proportionate checks), `/handoff` (update STATUS, commit).
 

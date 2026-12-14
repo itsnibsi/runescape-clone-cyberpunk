@@ -1,10 +1,12 @@
 ---
-status: in-progress
+status: done
 milestone: none
 depends: []
 updated: 2026-12-15
 ---
 # Spring clean: docs, plans and session workflow
+
+Status: Done 2026-12-15 (approved and widened by the user to cover code quality too).
 
 Goal: a session finds what it needs in 1 to 3 reads, the process stays the same, and nothing gets read by accident.
 Docs and config only, except steps 6 and 7 (small `studio` additions, tests first). One commit per step.
@@ -55,3 +57,12 @@ Docs and config only, except steps 6 and 7 (small `studio` additions, tests firs
 
 ## Checking
 Links checked by a grep for dead `docs/` paths; `studio check` passes; steps 6 and 7 tested.
+
+## Log
+- 2026-12-15: all steps built, and more: `docs/STATUS.md`, `docs/README.md`, plan frontmatter, archive, split
+  commands (`godot-tools.md`), regrouped backlog, `tech/quality.md`; rules for tools, addons, CI, plans; skills
+  `/plan`, `/verify`, `/handoff`; session-start and format hooks; `studio plans`, `studio check --changed`;
+  workspace lints, `forbid(unsafe_code)`, cargo-deny (found a yanked serde), CI concurrency, permissions, timeouts,
+  Dependabot; `.editorconfig` and 45 CRLF files fixed; `GODOT` pointed at 4.8 (ADR 0025); rust-analyzer LSP plugin.
+  Line endings needed no renormalise: the index was LF, only working copies were CRLF.
+- Left as debt (backlog > Code quality): the numeric casts audit and typing 434 GDScript loop variables.

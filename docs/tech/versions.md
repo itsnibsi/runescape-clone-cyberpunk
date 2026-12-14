@@ -6,6 +6,7 @@
 | Godot | 4.8-stable (CI pinned; local `GODOT` must name the 4.8 console exe) | `project.godot` says `"4.8"`; the API level stays 4.7 until `gdext` adds `api-4-8` (ADR 0025) |
 | godot (gdext) | 0.5.6, feature `api-4-7` | Latest on crates.io; `compatibility_minimum = 4.7` runs on 4.8 |
 | mlua | 0.12.3, features `luau`, `vendored` | needs a C++ compiler (MSVC on Windows); `send` so the world can move to the tick thread |
+| rust-analyzer | toolchain component (`rustup component add rust-analyzer`) | for the project's `rust-analyzer-lsp` Claude Code plugin (`.claude/settings.json`) |
 | cargo-deny | 0.22.3 | advisories, licences, bans, sources (`deny.toml`); CI job `deny` (pinned by SHA-256); optional locally |
 | luau-lsp | 1.71.0 | type-checks content scripts in CI (pinned by SHA-256); optional locally |
 | cargo-nextest | 0.9.152 | isolated Rust test runner in CI (pinned by SHA-256); paired with `cargo test --doc` |
