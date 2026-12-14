@@ -6,7 +6,7 @@ updated: 2026-12-15
 ---
 # Jig 3a, session 1: the UI Atlas gallery as a Jig tab
 
-Status: Steps 1-5 built; click through it in your own editor. Unfinished restart report on branch wip/gallery-restart-report.
+Status: Steps 1-5 built; click through it in your own editor.
 (m3-jig item 7). Editor tooling plus a small client change; no protocol, save or server change.
 
 ## Goal
