@@ -64,6 +64,9 @@ func _enter_world(character_name: String) -> void:
 	world.start_failed.connect(func(message: String) -> void:
 		world.queue_free()
 		_show_login(message))
+	world.connection_lost.connect(func(message: String) -> void:
+		world.queue_free()
+		_show_login(message))
 	world.logged_out.connect(func() -> void:
 		world.queue_free()
 		_show_login())

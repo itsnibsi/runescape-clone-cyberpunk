@@ -80,6 +80,8 @@ const MIN_MARK_SECONDS := 0.6
 signal start_failed(message: String)
 ## The player chose Log out; the server has stopped.
 signal logged_out
+## The server went away mid-play: the player is sent back to the login screen with the reason.
+signal connection_lost(message: String)
 
 ## Who to log in as, and which database file the local server uses. Set before adding the node to the tree; the
 ## defaults come from `--name=` / `--db=` and then from the user data directory.
@@ -993,7 +995,7 @@ func _handle_event(event: Dictionary) -> void:
 			if energy <= 0.0:
 				run_enabled = false
 		"disconnected":
-			_show_banner("Disconnected: %s" % event.reason)
+			connection_lost.emit("Disconnected: %s" % event.reason)
 
 ## Why a press did nothing, said over the slot it was made on.
 func _refuse_ability(id: int, why: String) -> void:
