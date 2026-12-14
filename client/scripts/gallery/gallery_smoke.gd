@@ -9,13 +9,13 @@ func run(_args: PackedStringArray) -> void:
 	await get_tree().process_frame
 	if gallery.states.is_empty():
 		return _fail("no states")
-	var bounds := Rect2(Vector2.ZERO, Vector2(gallery.SCREEN))
 	for index in gallery.states.size():
 		var title: String = gallery.states[index].name
 		if not gallery.show_state(index):
 			return _fail("'%s' did not build" % title)
 		for i in 3:
 			await get_tree().process_frame
+		var bounds: Rect2 = gallery.stage.get_global_rect()
 		var rect: Rect2 = gallery.shown.get_global_rect()
 		if not gallery.shown.is_visible_in_tree() or rect.size.x <= 0.0 or rect.size.y <= 0.0:
 			return _fail("'%s' shows nothing" % title)

@@ -17,6 +17,7 @@ const CMD_SHEET := "sheet"  # [absolute .png path]
 ## Stage to tab.
 const REP_STATES := "states"  # [[name, ...]] once the stage is ready
 const REP_BROKEN := "broken"  # [[name, ...]] states that did not build in the last All at once or sheet
+const REP_RESTARTED := "restarted"  # [what was rebuilt]
 const REP_SHEET := "sheet_done"  # [path, ok]
 
 const SPEEDS := [0.25, 0.5, 1.0, 2.0]
