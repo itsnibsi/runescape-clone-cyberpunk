@@ -10,6 +10,12 @@ serde.workspace = true
 postcard.workspace = true
 toml.workspace = true
 thiserror.workspace = true
+schemars = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+
+[features]
+# JSON Schemas of the content files (`content-check` turns it on).
+schema = ["dep:schemars", "dep:serde_json"]
 
 [dev-dependencies]
 rand.workspace = true

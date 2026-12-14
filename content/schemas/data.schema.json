@@ -1,0 +1,1255 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "AbilityDef": {
+      "additionalProperties": false,
+      "description": "Something a fighter does on purpose, from the ability bar. `kind` says what it does to adrenaline; the rest are its\neffects, from a fixed set.",
+      "properties": {
+        "accuracy": {
+          "default": 0,
+          "description": "Added to the accuracy of its swings.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "bleed": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/BleedDef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "charge": {
+          "default": 0,
+          "description": "Percent of implant charge it spends.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "cooldown": {
+          "default": 0,
+          "description": "Its own wait, in beats, on top of the global one.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "description": {
+          "description": "What it does, for the ability book.",
+          "type": "string"
+        },
+        "guard": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/GuardDef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "heal": {
+          "default": 0,
+          "description": "Percentage of maximum health restored.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "hits": {
+          "default": [],
+          "description": "One swing for each, as a percentage of the largest ordinary hit. Without any, it needs no target.",
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "$ref": "#/definitions/AbilityKind"
+        },
+        "level": {
+          "default": 1,
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "skill": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Skill"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The skill whose level opens it; none for what an implant gives."
+        },
+        "stun": {
+          "default": 0,
+          "description": "Beats the target cannot swing for.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sure": {
+          "default": 0,
+          "description": "Beats within which the next hit cannot miss.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "AbilityKind": {
+      "description": "How an ability stands to adrenaline.",
+      "oneOf": [
+        {
+          "enum": [
+            "basic",
+            "threshold",
+            "ultimate"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "implant",
+          "description": "From a fitted implant: it spends charge, and neither needs nor builds adrenaline.",
+          "type": "string"
+        }
+      ]
+    },
+    "BleedDef": {
+      "additionalProperties": false,
+      "description": "Damage that follows a hit: `percent` of the largest ordinary hit, spread over `beats`.",
+      "properties": {
+        "beats": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "percent": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "percent",
+        "beats"
+      ],
+      "type": "object"
+    },
+    "BurnDef": {
+      "additionalProperties": false,
+      "properties": {
+        "chance": {
+          "description": "Percent chance at the recipe's level, falling evenly to nothing at `stops`.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "item": {
+          "description": "Key of what is left.",
+          "type": "string"
+        },
+        "stops": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "item",
+        "chance",
+        "stops"
+      ],
+      "type": "object"
+    },
+    "DropDef": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "default": [
+            1,
+            1
+          ],
+          "description": "Fewest and most.",
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "item": {
+          "type": "string"
+        },
+        "weight": {
+          "default": 1,
+          "description": "Share of the main table.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "item"
+      ],
+      "type": "object"
+    },
+    "DropsDef": {
+      "additionalProperties": false,
+      "description": "Always everything in `always`; then one pick from `main` by weight, with `nothing` as a weight for no pick.",
+      "properties": {
+        "always": {
+          "items": {
+            "$ref": "#/definitions/DropDef"
+          },
+          "type": "array"
+        },
+        "main": {
+          "items": {
+            "$ref": "#/definitions/DropDef"
+          },
+          "type": "array"
+        },
+        "nothing": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "Facing": {
+      "enum": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "type": "string"
+    },
+    "FightDef": {
+      "additionalProperties": false,
+      "description": "How an NPC fights, and what it leaves behind.",
+      "properties": {
+        "accuracy": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "armour": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "attack": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "damage": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "defence": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "drops": {
+          "$ref": "#/definitions/DropsDef"
+        },
+        "guard": {
+          "default": false,
+          "description": "It watches for creatures that start fights, not for players, and players cannot attack it.",
+          "type": "boolean"
+        },
+        "health": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "leash": {
+          "description": "Tiles from home it will chase before giving up.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "respawn": {
+          "description": "Beats from dying to standing at home again.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sight": {
+          "default": 0,
+          "description": "Tiles it watches for someone to go for; 0 only fights back.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "speed": {
+          "description": "Beats between swings.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "strength": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "health",
+        "attack",
+        "strength",
+        "defence",
+        "speed",
+        "leash",
+        "respawn"
+      ],
+      "type": "object"
+    },
+    "GatherDef": {
+      "additionalProperties": false,
+      "description": "Something a skill takes from an object or NPC, again and again.",
+      "properties": {
+        "chance": {
+          "description": "Percent chance a turn brings one, at `level` and 20 levels above it.",
+          "items": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "item": {
+          "description": "Key of what comes out.",
+          "type": "string"
+        },
+        "level": {
+          "description": "Needed to try at all.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "skill": {
+          "$ref": "#/definitions/Skill"
+        },
+        "tool": {
+          "default": null,
+          "description": "Key of what has to be carried or worn.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "xp": {
+          "description": "Gained for each one.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "skill",
+        "level",
+        "xp",
+        "item",
+        "chance"
+      ],
+      "type": "object"
+    },
+    "GearDef": {
+      "additionalProperties": false,
+      "description": "Fighting stats of a worn item. Only the main hand has a `speed`, in beats, and a `range`: a weapon with one shoots\nwhat is worn in the ammo slot, that many tiles.",
+      "properties": {
+        "accuracy": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "armour": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "damage": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "range": {
+          "default": 0,
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "speed": {
+          "default": 0,
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "GearSlot": {
+      "enum": [
+        "head",
+        "body",
+        "legs",
+        "hands",
+        "feet",
+        "main_hand",
+        "off_hand",
+        "back",
+        "neck",
+        "ring",
+        "ammo",
+        "pocket"
+      ],
+      "type": "string"
+    },
+    "GuardDef": {
+      "additionalProperties": false,
+      "description": "Damage taken is cut by `percent` for `beats`.",
+      "properties": {
+        "beats": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "percent": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "percent",
+        "beats"
+      ],
+      "type": "object"
+    },
+    "ImplantDef": {
+      "additionalProperties": false,
+      "description": "Where an implant goes and what it does there.",
+      "properties": {
+        "ability": {
+          "default": null,
+          "description": "The ability it gives while fitted.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "accuracy": {
+          "default": 0,
+          "description": "Percent added to the chance to hit.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "load": {
+          "description": "What it takes of the capacity.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "slot": {
+          "$ref": "#/definitions/ImplantSlot"
+        }
+      },
+      "required": [
+        "slot",
+        "load"
+      ],
+      "type": "object"
+    },
+    "ImplantSlot": {
+      "enum": [
+        "neural",
+        "ocular",
+        "skeletal",
+        "arms",
+        "legs",
+        "circulatory",
+        "dermal",
+        "os_core"
+      ],
+      "type": "string"
+    },
+    "ItemDef": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "default": [],
+          "description": "The item's own options, the first being what a left click does. Use, Drop and Examine come with every item.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "charge": {
+          "default": 0,
+          "description": "Implant charge restored by using it up.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "examine": {
+          "type": "string"
+        },
+        "gear": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/GearDef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What it adds to a fight while worn."
+        },
+        "heal": {
+          "default": 0,
+          "description": "Health restored by eating it; 0 for what cannot be eaten.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "implant": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ImplantDef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Set for what can be fitted as an implant."
+        },
+        "model": {
+          "default": "",
+          "description": "Scene under `client/models/`, shown on the ground and rendered into the icon.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "stackable": {
+          "default": false,
+          "type": "boolean"
+        },
+        "tradeable": {
+          "default": false,
+          "type": "boolean"
+        },
+        "value": {
+          "default": 0,
+          "description": "In Scrip.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "wear": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/WearDef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weight_g": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "examine"
+      ],
+      "type": "object"
+    },
+    "NpcDef": {
+      "additionalProperties": false,
+      "properties": {
+        "clinic": {
+          "default": false,
+          "description": "A knocked-out player may wake where this one stands: the nearest such place is theirs.",
+          "type": "boolean"
+        },
+        "combat_level": {
+          "default": null,
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "examine": {
+          "type": "string"
+        },
+        "facing": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Facing"
+            }
+          ],
+          "description": "Which way it stands until it walks somewhere or someone speaks to it."
+        },
+        "fight": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/FightDef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "It can be fought."
+        },
+        "gather": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/GatherDef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What can be gathered from it, as from a fishing spot."
+        },
+        "in_water": {
+          "default": false,
+          "description": "It is in the water: it stands on a water tile and nowhere else.",
+          "type": "boolean"
+        },
+        "model": {
+          "description": "Scene or glTF under `client/models/` with the clips `Idle`, `Walk` and `Run`.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "options": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "says": {
+          "default": [],
+          "description": "What it says when spoken to, one line at a time.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "shop": {
+          "default": null,
+          "description": "Key of the shop it keeps, which its `Trade` option opens.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "default": 1,
+          "description": "Footprint edge in tiles.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "examine",
+        "model"
+      ],
+      "type": "object"
+    },
+    "ObjectDef": {
+      "additionalProperties": false,
+      "properties": {
+        "blocks_projectiles": {
+          "default": false,
+          "type": "boolean"
+        },
+        "blocks_walk": {
+          "default": true,
+          "type": "boolean"
+        },
+        "category": {
+          "default": "misc",
+          "description": "Groups the map palette.",
+          "type": "string"
+        },
+        "cleared_by": {
+          "default": null,
+          "description": "The key of a synced var. Until it is set the object stands where it was placed; once it\nis, it is gone for that player: not drawn, and no longer in the way.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "examine": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gather": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/GatherDef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What can be gathered from it, as from a slag heap."
+        },
+        "length": {
+          "default": 1,
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "model": {
+          "description": "Scene or glTF under `client/models/`, built around the anchor tile.",
+          "type": "string"
+        },
+        "name": {
+          "default": null,
+          "description": "With `examine`: what the player sees. An object with neither is scenery, with no menu.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "opening": {
+          "default": false,
+          "description": "Stands over a hole left in the floor, as the head of a staircase does, so it needs no ground under it.",
+          "type": "boolean"
+        },
+        "options": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reach_over": {
+          "default": false,
+          "description": "A counter: whoever stands straight behind it can be acted on from the other side.",
+          "type": "boolean"
+        },
+        "shape": {
+          "$ref": "#/definitions/ObjectShape"
+        },
+        "stop": {
+          "default": null,
+          "description": "A Line station's departures board: the name of the stop it stands at. The rail tile nearest to it is where the\ntram stops.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "width": {
+          "default": 1,
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "type": "object"
+    },
+    "ObjectShape": {
+      "description": "How an object occupies the grid.",
+      "oneOf": [
+        {
+          "const": "solid",
+          "description": "Fills its `width` x `length` footprint.",
+          "type": "string"
+        },
+        {
+          "const": "wall",
+          "description": "Sits on one edge of a single tile.",
+          "type": "string"
+        }
+      ]
+    },
+    "QuestDef": {
+      "additionalProperties": false,
+      "description": "A quest as the client shows it: where to go next, by the value of the var its script drives.",
+      "properties": {
+        "done": {
+          "description": "How it can end, for the quest-complete card: what is listed as the reward at each ending.",
+          "items": {
+            "$ref": "#/definitions/QuestDoneDef"
+          },
+          "type": "array"
+        },
+        "giver": {
+          "default": "",
+          "description": "Who asked, for the journal.",
+          "type": "string"
+        },
+        "log": {
+          "description": "What has happened, for the journal: every line whose values hold the var's is shown, in order.",
+          "items": {
+            "$ref": "#/definitions/QuestLogDef"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "start": {
+          "default": "",
+          "description": "Where to take it up, for the journal while the var is still 0.",
+          "type": "string"
+        },
+        "steps": {
+          "description": "The first step that fits is the one shown.",
+          "items": {
+            "$ref": "#/definitions/QuestStepDef"
+          },
+          "type": "array"
+        },
+        "var": {
+          "description": "A synced int var.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "var",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "QuestDoneDef": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "description": "The var's values that are this ending: values with no step.",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "rewards": {
+          "default": [],
+          "description": "The rewards shown, as text. The scripts grant the real things.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "type": "object"
+    },
+    "QuestLogDef": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "description": "The var's values at which this has happened.",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "text"
+      ],
+      "type": "object"
+    },
+    "QuestStepDef": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "description": "The var's values this step is for.",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "having": {
+          "default": null,
+          "description": "Only while this item is carried.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "places": {
+          "description": "Where, as `[x, y, level]`: the marker goes to the first on the player's level (a ladder or stairs on the way,\nwhen the goal is on another), else to the first.",
+          "items": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "text": {
+          "description": "What to do, in a few words.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "text",
+        "places"
+      ],
+      "type": "object"
+    },
+    "RawVar": {
+      "additionalProperties": false,
+      "description": "A var as written; `default` is checked against `type` afterwards.",
+      "properties": {
+        "default": {
+          "default": null,
+          "description": "Starts as this; must match the type. Defaults to 0 or false.",
+          "type": [
+            "integer",
+            "boolean"
+          ]
+        },
+        "sync": {
+          "default": false,
+          "description": "Sent to the client.",
+          "type": "boolean"
+        },
+        "type": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/VarType"
+            }
+          ],
+          "description": "`int` or `bool`."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "RecipeDef": {
+      "additionalProperties": false,
+      "description": "Something made at a station out of other things.",
+      "properties": {
+        "burns": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/BurnDef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What can go wrong over a fire."
+        },
+        "count": {
+          "default": 1,
+          "description": "How many come out of one turn; more than one only of what stacks.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": "Item key to how many one takes.",
+          "type": "object"
+        },
+        "level": {
+          "description": "Needed to try at all.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "output": {
+          "description": "Key of what comes out.",
+          "type": "string"
+        },
+        "skill": {
+          "$ref": "#/definitions/Skill"
+        },
+        "station": {
+          "description": "Key of the object it is made at.",
+          "type": "string"
+        },
+        "xp": {
+          "description": "Gained for each one made.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "skill",
+        "level",
+        "xp",
+        "station",
+        "inputs",
+        "output"
+      ],
+      "type": "object"
+    },
+    "ShopDef": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "The title of its window.",
+          "type": "string"
+        },
+        "stock": {
+          "description": "Its own lines, in shelf order.",
+          "items": {
+            "$ref": "#/definitions/StockDef"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "Skill": {
+      "enum": [
+        "salvaging",
+        "fabrication",
+        "fishing",
+        "cooking",
+        "attack",
+        "strength",
+        "defence",
+        "constitution",
+        "ranged"
+      ],
+      "type": "string"
+    },
+    "StockDef": {
+      "additionalProperties": false,
+      "description": "One of a shop's own lines.",
+      "properties": {
+        "count": {
+          "description": "How many the shelf holds when full.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "item": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "item",
+        "count"
+      ],
+      "type": "object"
+    },
+    "VarType": {
+      "enum": [
+        "int",
+        "bool"
+      ],
+      "type": "string"
+    },
+    "VarbitDef": {
+      "additionalProperties": false,
+      "description": "Bits `lsb..=msb` of an int var.",
+      "properties": {
+        "lsb": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "msb": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "var": {
+          "description": "Key of the int var that holds the bits.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "var",
+        "lsb",
+        "msb"
+      ],
+      "type": "object"
+    },
+    "WearDef": {
+      "additionalProperties": false,
+      "description": "Where an item is worn.",
+      "properties": {
+        "model": {
+          "default": "",
+          "description": "Scene under `client/models/` drawn on the character; needed in the slots that show.",
+          "type": "string"
+        },
+        "slot": {
+          "$ref": "#/definitions/GearSlot"
+        }
+      },
+      "required": [
+        "slot"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Definitions under content/data. Generated by `content-check --write`; do not edit.",
+  "properties": {
+    "ability": {
+      "additionalProperties": {
+        "$ref": "#/definitions/AbilityDef"
+      },
+      "description": "`[ability.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
+      "type": "object"
+    },
+    "item": {
+      "additionalProperties": {
+        "$ref": "#/definitions/ItemDef"
+      },
+      "description": "`[item.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
+      "type": "object"
+    },
+    "npc": {
+      "additionalProperties": {
+        "$ref": "#/definitions/NpcDef"
+      },
+      "description": "`[npc.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
+      "type": "object"
+    },
+    "object": {
+      "additionalProperties": {
+        "$ref": "#/definitions/ObjectDef"
+      },
+      "description": "`[object.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
+      "type": "object"
+    },
+    "quest": {
+      "additionalProperties": {
+        "$ref": "#/definitions/QuestDef"
+      },
+      "description": "`[quest.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
+      "type": "object"
+    },
+    "recipe": {
+      "additionalProperties": {
+        "$ref": "#/definitions/RecipeDef"
+      },
+      "description": "`[recipe.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
+      "type": "object"
+    },
+    "shop": {
+      "additionalProperties": {
+        "$ref": "#/definitions/ShopDef"
+      },
+      "description": "`[shop.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
+      "type": "object"
+    },
+    "var": {
+      "additionalProperties": {
+        "$ref": "#/definitions/RawVar"
+      },
+      "description": "`[var.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
+      "type": "object"
+    },
+    "varbit": {
+      "additionalProperties": {
+        "$ref": "#/definitions/VarbitDef"
+      },
+      "description": "`[varbit.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
+      "type": "object"
+    }
+  },
+  "title": "Content data",
+  "type": "object"
+}

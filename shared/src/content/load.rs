@@ -116,19 +116,31 @@ struct Loader {
 }
 
 /// A var as written; `default` is checked against `type` afterwards.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct RawVar {
+pub(super) struct RawVar {
+    /// `int` or `bool`.
     #[serde(rename = "type")]
     ty: VarType,
+    /// Starts as this; must match the type. Defaults to 0 or false.
+    #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(schema_with = "default_schema"))]
     default: Option<toml::Value>,
+    /// Sent to the client.
     #[serde(default)]
     sync: bool,
 }
 
+#[cfg(feature = "schema")]
+fn default_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+    schemars::json_schema!({ "type": ["integer", "boolean"] })
+}
+
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]
-enum VarType {
+pub(super) enum VarType {
     Int,
     Bool,
 }

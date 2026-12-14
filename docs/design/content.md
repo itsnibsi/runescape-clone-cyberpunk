@@ -42,7 +42,7 @@ Run from the repository root.
 | Task | Do |
 |---|---|
 | Check everything (CI does this) | `cargo run -p content-check` |
-| Add content | write the TOML, then `cargo run -p content-check -- --write` and commit it with the lock and the script typings |
+| Add content | write the TOML, then `cargo run -p content-check -- --write` and commit it with the lock, the script typings and the schemas (`content/schemas/`) |
 | Rename a key | rename it in the TOML, then `-- --rename item.old item.new` |
 | Remove a key | delete it from the TOML, then `-- --retire item.old` |
 

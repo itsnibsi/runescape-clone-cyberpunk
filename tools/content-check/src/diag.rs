@@ -17,6 +17,7 @@ pub enum Category {
     Typings,
     Assets,
     Models,
+    Schema,
 }
 
 impl Category {
@@ -32,6 +33,7 @@ impl Category {
             Category::Typings => "RB-CONTENT-009",
             Category::Assets => "RB-CONTENT-010",
             Category::Models => "RB-CONTENT-011",
+            Category::Schema => "RB-CONTENT-012",
         }
     }
 
@@ -47,12 +49,16 @@ impl Category {
             Category::Typings => "typings",
             Category::Assets => "assets",
             Category::Models => "models",
+            Category::Schema => "schema",
         }
     }
 
     /// What to do about it, in one line.
     pub fn action(self) -> &'static str {
         match self {
+            Category::Schema => {
+                "Run `cargo run -p content-check -- --write` to regenerate the schemas."
+            }
             Category::Syntax => "Fix the TOML syntax at the line shown.",
             Category::Definition => "Fix the definition so it matches docs/design/content.md.",
             Category::Key => "Use a lowercase key (letters, digits, _) and define it only once.",
@@ -185,6 +191,7 @@ mod tests {
             (Category::Typings, "RB-CONTENT-009"),
             (Category::Assets, "RB-CONTENT-010"),
             (Category::Models, "RB-CONTENT-011"),
+            (Category::Schema, "RB-CONTENT-012"),
         ];
         for (category, code) in all {
             assert_eq!(category.code(), code);

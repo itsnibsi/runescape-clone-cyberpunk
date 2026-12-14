@@ -10,7 +10,8 @@
 | cargo-nextest | 0.9.152 | isolated Rust test runner in CI (pinned by SHA-256); paired with `cargo test --doc` |
 | insta | 1.49.0 (dev only) | snapshot testing for shared data, schemas, and diagnostics |
 | proptest | 1.12.0 (dev only) | property-based testing and shrinking |
-| taplo | 0.10.0 | TOML formatting (`taplo.toml`) and schema checks in CI (pinned by SHA-256) |
+| schemars | 1.2.3 (optional, `shared` feature `schema`) | JSON Schemas of the content TOML, made by `content-check`; not in the server or client builds |
+| taplo | 0.10.0 | TOML formatting (`taplo.toml`) and schema checks (`studio check` passes `--schema`; `[[rule]]` in `taplo.toml` cannot associate schemas) (pinned by SHA-256) |
 | StyLua | 2.7.0 | Luau formatting (`.stylua.toml`) checked in CI (pinned by SHA-256) |
 | sqlx | 0.9.1, `runtime-tokio`, `sqlite`, `migrate`, `macros` | `macros` only for `migrate!`; no `query!` macros |
 | tokio | 1.54.1 | features: `rt-multi-thread`, `macros`, `net`, `time`, `signal`, `sync`, `io-util` |

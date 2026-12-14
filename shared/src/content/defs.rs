@@ -53,6 +53,7 @@ impl Kind {
     }
 }
 
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ItemDef {
@@ -90,6 +91,7 @@ pub struct ItemDef {
 }
 
 /// Where an implant goes and what it does there.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ImplantDef {
@@ -106,6 +108,7 @@ pub struct ImplantDef {
 
 /// Fighting stats of a worn item. Only the main hand has a `speed`, in beats, and a `range`: a weapon with one shoots
 /// what is worn in the ammo slot, that many tiles.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GearDef {
@@ -122,6 +125,7 @@ pub struct GearDef {
 }
 
 /// How an NPC fights, and what it leaves behind.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FightDef {
@@ -152,6 +156,7 @@ pub struct FightDef {
 }
 
 /// Always everything in `always`; then one pick from `main` by weight, with `nothing` as a weight for no pick.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DropsDef {
@@ -163,6 +168,7 @@ pub struct DropsDef {
     pub nothing: u32,
 }
 
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DropDef {
@@ -184,6 +190,7 @@ fn one_u32() -> u32 {
 }
 
 /// Where an item is worn.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct WearDef {
@@ -205,6 +212,7 @@ fn yes() -> bool {
     true
 }
 
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NpcDef {
@@ -243,6 +251,7 @@ pub struct NpcDef {
 }
 
 /// Something made at a station out of other things.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RecipeDef {
@@ -269,6 +278,7 @@ fn one_made() -> u32 {
     1
 }
 
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BurnDef {
@@ -280,6 +290,7 @@ pub struct BurnDef {
 }
 
 /// Something a skill takes from an object or NPC, again and again.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GatherDef {
@@ -297,6 +308,7 @@ pub struct GatherDef {
     pub chance: [u8; 2],
 }
 
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ShopDef {
@@ -308,6 +320,7 @@ pub struct ShopDef {
 }
 
 /// One of a shop's own lines.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StockDef {
@@ -316,6 +329,7 @@ pub struct StockDef {
     pub count: u32,
 }
 
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Facing {
@@ -327,6 +341,7 @@ pub enum Facing {
 }
 
 /// How an object occupies the grid.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ObjectShape {
@@ -337,6 +352,7 @@ pub enum ObjectShape {
     Wall,
 }
 
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ObjectDef {
@@ -396,6 +412,7 @@ pub struct VarDef {
 }
 
 /// Bits `lsb..=msb` of an int var.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct VarbitDef {
@@ -427,6 +444,7 @@ impl VarbitDef {
 }
 
 /// A quest as the client shows it: where to go next, by the value of the var its script drives.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct QuestDef {
@@ -449,6 +467,7 @@ pub struct QuestDef {
     pub done: Vec<QuestDoneDef>,
 }
 
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct QuestDoneDef {
@@ -459,6 +478,7 @@ pub struct QuestDoneDef {
     pub rewards: Vec<String>,
 }
 
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct QuestLogDef {
@@ -467,6 +487,7 @@ pub struct QuestLogDef {
     pub text: String,
 }
 
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct QuestStepDef {
@@ -484,6 +505,7 @@ pub struct QuestStepDef {
 
 /// Something a fighter does on purpose, from the ability bar. `kind` says what it does to adrenaline; the rest are its
 /// effects, from a fixed set.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AbilityDef {
@@ -524,6 +546,7 @@ pub struct AbilityDef {
 }
 
 /// Damage that follows a hit: `percent` of the largest ordinary hit, spread over `beats`.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BleedDef {
@@ -532,6 +555,7 @@ pub struct BleedDef {
 }
 
 /// Damage taken is cut by `percent` for `beats`.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GuardDef {

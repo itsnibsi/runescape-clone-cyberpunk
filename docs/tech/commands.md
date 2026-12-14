@@ -22,6 +22,13 @@ Keep this current. `cargo run -q -p studio -- check` runs the format, lint, test
 - After adding third-party textures: `... --headless --path client -s res://tools/stylize_textures.gd` (shrinks and flattens them into our look).
 - Item art after adding an item: `... --headless --path client -s res://tools/make_item_models.gd`, `... --path client -s res://tools/render_item_icons.gd` (opens a window), then `... --headless --path client --import`.
 
+## Schemas for the content TOML
+`content/schemas/data.schema.json` (any file under `content/data/`) and `zones.schema.json` are generated from the Rust types by
+`cargo run -p content-check -- --write` and must be committed with the change (a plain check fails when stale). `studio check` validates
+the real content against them with `taplo check --schema`. In an editor with Even Better TOML, associate them in the workspace
+settings: `"evenBetterToml.schema.associations": {"content/data/.*\\.toml": "content/schemas/data.schema.json", "content/zones\\.toml": "content/schemas/zones.schema.json"}`
+(ADR 0022). By hand: `taplo check --schema file:///<abs path>/content/schemas/data.schema.json "content/data/**/*.toml"`.
+
 ## Diagnostic codes (`content-check --json`)
 Each diagnostic has `code`, `severity` (always `error` for now), `category`, `file`, `key` and `line` (each null when unknown), `message`
 and `action`. A code never changes meaning; new ones go at the end. `line` is the parser's line for syntax errors, else the line of the
@@ -40,6 +47,7 @@ key's `[kind.name]` header.
 | `RB-CONTENT-009` | typings | `server.d.luau` out of date (`--write`) |
 | `RB-CONTENT-010` | assets | `client/assets/third_party/` and its `THIRD_PARTY.md` disagree |
 | `RB-CONTENT-011` | models | an NPC or item model or icon is missing under `client/` |
+| `RB-CONTENT-012` | schema | `content/schemas/*.schema.json` out of date (`--write`) |
 
 Dev screenshots: `--screenshot=` is saved relative to the directory you launch from, not to `client/`, so give an
 **absolute path** (a `../target/...` path silently wrote nothing). Run one screenshot at a time with a timeout, and check

@@ -418,3 +418,43 @@ fn json_covers_argument_errors_and_actions_too() {
     assert_eq!(code, 1);
     assert_eq!(json["diagnostics"][0]["code"], "RB-CONTENT-007");
 }
+
+#[test]
+fn schemas_are_written_with_the_ids_and_kept_current() {
+    let dir = content(A);
+    assert_eq!(run(dir.path(), &["--init"]).0, 0);
+    let data = dir.path().join("schemas/data.schema.json");
+    let zones = dir.path().join("schemas/zones.schema.json");
+    let text = fs::read_to_string(&data).unwrap();
+    let schema: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(
+        schema["definitions"]["ItemDef"]["additionalProperties"],
+        false
+    );
+    assert!(fs::read_to_string(&zones).unwrap().contains("\"min\""));
+    assert_eq!(run(dir.path(), &[]).0, 0);
+
+    // A schema that no longer matches the types is stale, like the script typings.
+    fs::write(&data, text.replace("ItemDef", "ItemDefs")).unwrap();
+    let (code, json) = run_json(dir.path(), &[]);
+    assert_eq!(code, 1);
+    let d = &json["diagnostics"][0];
+    assert_eq!(d["code"], "RB-CONTENT-012");
+    assert_eq!(d["category"], "schema");
+    assert_eq!(d["file"], "schemas/data.schema.json");
+    // A line-ending change from a checkout does not count.
+    fs::write(&data, text.replace('\n', "\r\n")).unwrap();
+    assert_eq!(run(dir.path(), &[]).0, 0);
+    fs::write(&data, "{}").unwrap();
+    assert_eq!(run(dir.path(), &["--write"]).0, 0);
+    assert_eq!(fs::read_to_string(&data).unwrap(), text);
+    assert_eq!(run(dir.path(), &[]).0, 0);
+}
+
+#[test]
+fn without_a_schemas_folder_nothing_is_checked() {
+    let dir = content(A);
+    assert_eq!(run(dir.path(), &["--init"]).0, 0);
+    fs::remove_dir_all(dir.path().join("schemas")).unwrap();
+    assert_eq!(run(dir.path(), &[]).0, 0);
+}

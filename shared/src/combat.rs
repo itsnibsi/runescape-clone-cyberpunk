@@ -32,6 +32,7 @@ pub const ADRENALINE_DRAIN: u8 = 5;
 pub const BLEED_EVERY_BEATS: u8 = 2;
 
 /// How an ability stands to adrenaline.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum AbilityKind {

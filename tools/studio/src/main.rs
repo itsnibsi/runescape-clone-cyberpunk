@@ -16,9 +16,9 @@ fn main() -> ExitCode {
     let flag = |name: &str| args[1..].iter().any(|a| a == name);
     let failed = match args.first().map(String::as_str) {
         Some("check") if flag("--json") => {
-            check::run_all_json(&root, &check::check_steps(), flag("--ci"))
+            check::run_all_json(&root, &check::check_steps(&root), flag("--ci"))
         }
-        Some("check") => check::run_all(&root, &check::check_steps(), flag("--ci")),
+        Some("check") => check::run_all(&root, &check::check_steps(&root), flag("--ci")),
         Some("build") => check::run_all(&root, &check::build_steps(), false),
         Some("doctor") => doctor::run(&root, flag("--strict")),
         Some("godot") => {

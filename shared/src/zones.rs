@@ -7,6 +7,7 @@ use std::path::Path;
 
 pub const ZONES_FILE: &str = "zones.toml";
 
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum ZoneKind {
@@ -14,6 +15,7 @@ pub enum ZoneKind {
 }
 
 /// Tiles `min..=max` on every plane.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Zone {
@@ -22,11 +24,19 @@ pub struct Zone {
     pub max: [i32; 2],
 }
 
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ZoneFile {
     #[serde(default)]
     zone: Vec<Zone>,
+}
+
+/// The JSON Schema of `zones.toml`.
+#[cfg(feature = "schema")]
+pub fn schema() -> schemars::Schema {
+    let settings = schemars::generate::SchemaSettings::draft07();
+    settings.into_generator().into_root_schema_for::<ZoneFile>()
 }
 
 impl Zone {

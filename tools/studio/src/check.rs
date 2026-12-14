@@ -24,7 +24,14 @@ fn step(name: &'static str, program: &'static str, args: &[&str], optional: bool
     }
 }
 
-pub fn check_steps() -> Vec<Step> {
+/// `file:///D:/dir/file` or `file:///home/dir/file`, which is how taplo wants a schema on the command line.
+pub fn file_url(path: &Path) -> String {
+    let text = path.to_string_lossy().replace('\\', "/");
+    format!("file:///{}", text.trim_start_matches('/'))
+}
+
+pub fn check_steps(root: &Path) -> Vec<Step> {
+    let schema = |file: &str| file_url(&root.join("content/schemas").join(file));
     vec![
         step("fmt", "cargo", &["fmt", "--all", "--", "--check"], false),
         step(
@@ -51,6 +58,29 @@ pub fn check_steps() -> Vec<Step> {
             )
         },
         step("taplo", "taplo", &["fmt", "--check"], true),
+        // The schemas are made by content-check from the types that read the files; shape and spelling only.
+        Step {
+            args: [
+                "check",
+                "--schema",
+                &schema("data.schema.json"),
+                "content/data/**/*.toml",
+            ]
+            .map(String::from)
+            .to_vec(),
+            ..step("taplo-schema", "taplo", &[], true)
+        },
+        Step {
+            args: [
+                "check",
+                "--schema",
+                &schema("zones.schema.json"),
+                "content/zones.toml",
+            ]
+            .map(String::from)
+            .to_vec(),
+            ..step("taplo-zones", "taplo", &[], true)
+        },
         step(
             "stylua",
             "stylua",
@@ -218,7 +248,7 @@ mod tests {
 
     #[test]
     fn check_matches_the_old_script_and_ci() {
-        let names: Vec<&str> = check_steps().iter().map(|s| s.name).collect();
+        let names: Vec<&str> = check_steps(Path::new(".")).iter().map(|s| s.name).collect();
         assert_eq!(
             names,
             [
@@ -227,12 +257,24 @@ mod tests {
                 "test",
                 "content-check",
                 "taplo",
+                "taplo-schema",
+                "taplo-zones",
                 "stylua",
                 "luau-lsp"
             ]
         );
-        assert!(check_steps().iter().take(4).all(|s| !s.optional));
-        assert!(check_steps().iter().skip(4).all(|s| s.optional));
+        assert!(
+            check_steps(Path::new("."))
+                .iter()
+                .take(4)
+                .all(|s| !s.optional)
+        );
+        assert!(
+            check_steps(Path::new("."))
+                .iter()
+                .skip(4)
+                .all(|s| s.optional)
+        );
     }
 
     #[test]
@@ -267,6 +309,18 @@ mod tests {
         let (lines, bad) = run_step(Path::new("."), &missing, false);
         assert!(bad);
         assert!(lines[0].starts_with("FAIL  ghost (cannot start"));
+    }
+
+    #[test]
+    fn file_urls_work_for_windows_and_unix_paths() {
+        assert_eq!(
+            file_url(Path::new("D:\\Dev\\p\\x.json")),
+            "file:///D:/Dev/p/x.json"
+        );
+        assert_eq!(
+            file_url(Path::new("/home/p/x.json")),
+            "file:///home/p/x.json"
+        );
     }
 
     #[test]
@@ -309,7 +363,7 @@ mod tests {
 
     #[test]
     fn only_content_check_asks_for_diagnostics() {
-        let with: Vec<&str> = check_steps()
+        let with: Vec<&str> = check_steps(Path::new("."))
             .iter()
             .filter(|s| s.diagnostics)
             .map(|s| s.name)

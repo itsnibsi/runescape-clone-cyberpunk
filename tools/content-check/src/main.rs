@@ -2,6 +2,7 @@
 
 mod assets;
 mod diag;
+mod schemas;
 mod scripts;
 
 use diag::{Category, Diagnostic, from_errors};
@@ -15,7 +16,7 @@ const USAGE: &str = "usage: content-check [--content <dir>] [--json] [--init | -
   (no action)  validate the content and its ids
   --json       print one JSON document (ok, output, diagnostics with RB-CONTENT-* codes) instead of text
   --init       create ids.lock (only when there is none)
-  --write      give new keys their ids and rewrite the script typings
+  --write      give new keys their ids and rewrite the script typings and the schemas
   --rename     move an id to a renamed key (rename it in the data first)
   --retire     park the id of a removed key for good";
 
@@ -142,6 +143,7 @@ fn run(root: &Path, action: Action) -> Result<Vec<String>, Vec<Diagnostic>> {
             let content = Content::load(root).map_err(from_errors)?;
             let map = load_maps(root, &content.defs).map_err(from_errors)?;
             let mut problems = scripts::problems(root, &content);
+            problems.extend(schemas::problems(root));
             problems.extend(assets::problems(root));
             problems.extend(assets::missing_models(root, &content.defs));
             if !problems.is_empty() {
@@ -172,6 +174,7 @@ fn run(root: &Path, action: Action) -> Result<Vec<String>, Vec<Diagnostic>> {
             write_lock(root, &lock)?;
             out.extend(added.iter().map(|(key, id)| format!("{key} = {id}")));
             scripts::write_typings(root)?;
+            schemas::write(root)?;
             out.push(format!("OK: {} new id(s)", added.len()));
         }
         Action::Rename(old, new) => {

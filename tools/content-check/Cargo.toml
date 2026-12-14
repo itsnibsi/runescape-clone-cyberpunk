@@ -6,7 +6,7 @@ publish.workspace = true
 license.workspace = true
 
 [dependencies]
-shared.workspace = true
+shared = { workspace = true, features = ["schema"] }
 serde_json.workspace = true
 # For loading scripts the way the server will, and for their typings.
 server = { path = "../../server" }

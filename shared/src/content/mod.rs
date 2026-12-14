@@ -5,6 +5,8 @@
 mod defs;
 mod ids;
 mod load;
+#[cfg(feature = "schema")]
+pub mod schema;
 
 pub use defs::{
     AbilityDef, BleedDef, BurnDef, Defs, DropDef, DropsDef, Facing, FightDef, GatherDef, GearDef,
