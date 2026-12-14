@@ -5,7 +5,9 @@ extends Node3D
 const TileSpace := preload("res://scripts/tile_space.gd")
 const Character := preload("res://scripts/character.gd")
 const OverheadLabel := preload("res://scripts/overhead_label.gd")
+const HitBadge := preload("res://scripts/hit_badge.gd")
 const Markup := preload("res://scripts/markup.gd")
+const Models := preload("res://scripts/models.gd")
 const PLAYER_MODEL := "characters/traveller.tscn"
 const SELF_COLOR := Color(0.66, 0.32, 0.12)
 const OTHER_COLOR := Color(0.36, 0.45, 0.22)
@@ -31,10 +33,18 @@ const NAIL_SPEED := 28.0
 const NAIL_COLOR := Color(0.9, 0.88, 0.8)
 const LUNGE := 0.3
 const BAR_SECONDS := 8.0
-const HIT_SECONDS := 1.0
+## While the bar shows, the name and what is said lift this many pixels, so they never sit on it at any zoom.
+const BAR_CLEARANCE := 18.0
+const HIT_SECONDS := 1.2
 const HIT_RISE := 0.7
-const HIT_COLOR := Color(1.0, 0.45, 0.35)
-const MISS_COLOR := Color(0.7, 0.8, 0.9)
+## Where a splat starts, as a share of the body's height: the waist.
+const HIT_START := 0.5
+const HIT_FONT_SIZE := 34
+## The badge's texture is drawn at this share of the number's pixel size.
+const HIT_BADGE_SCALE := 1.0
+## Blows landing together fan out round the waist instead of printing over each other (pixels, up is positive).
+const HIT_FAN := [Vector2(0, 0), Vector2(-34, 14), Vector2(34, 14), Vector2(0, 40)]
+const HIT_TOGETHER := 0.35
 
 var entity_id := 0
 
@@ -56,6 +66,8 @@ var _hits := []  # [label, age]
 var _effects := {}  # word -> seconds left
 var _effect_label: Label3D
 var _tag_height := 0.0
+var _tag: Label3D
+var _targeted := false
 
 ## `model` is an NPC's model under `client/models/`; empty for a player.
 func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
@@ -74,6 +86,7 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	add_child(tag)
 	tag.visible = not mine  # you know who you are
 	_tag_height = tag.position.y
+	_tag = tag
 	# Over the name tag, in screen space, so it stays readable at any zoom.
 	_speech = tag.duplicate()
 	_speech.text = ""
@@ -105,7 +118,7 @@ func _process(delta: float) -> void:
 	if _bar_left > 0.0:
 		_bar_left -= delta
 		if _bar_left <= 0.0 and _health.x >= _health.y:
-			_bar.visible = false
+			_show_bar(false)
 	for word: String in _effects.keys():
 		_effects[word] -= delta
 		if _effects[word] <= 0.0:
@@ -113,11 +126,14 @@ func _process(delta: float) -> void:
 			_write_effects()
 	for hit: Array in _hits.duplicate():
 		hit[1] += delta
-		var label: Label3D = hit[0]
-		label.position.y += delta * HIT_RISE / HIT_SECONDS
-		label.modulate.a = 1.0 - hit[1] / HIT_SECONDS
+		var holder: Node3D = hit[0]
+		holder.position.y += delta * HIT_RISE / HIT_SECONDS
+		# Solid for most of its life, then gone.
+		var alpha := clampf((1.0 - hit[1] / HIT_SECONDS) / 0.4, 0.0, 1.0)
+		hit[2].modulate.a = alpha
+		hit[3].modulate.a = alpha
 		if hit[1] >= HIT_SECONDS:
-			label.queue_free()
+			holder.queue_free()
 			_hits.erase(hit)
 
 ## Health as `current` of `max`: a bar over the head while hurt or just hit.
@@ -128,8 +144,23 @@ func set_health(current: int, max_health: int) -> void:
 	_fill = clampf(float(current) / float(maxi(max_health, 1)), 0.0, 1.0)
 	(_bar.material_override as ShaderMaterial).set_shader_parameter("fill", _fill)
 	if current < max_health:
-		_bar.visible = true
+		_show_bar(true)
 		_bar_left = BAR_SECONDS
+
+## Being the one fought: the enemy strip over the head says the name and health, so the name and bar here step aside.
+func set_targeted(on: bool) -> void:
+	_targeted = on
+	_tag.visible = not on
+	if _bar != null:
+		_bar.visible = not on and _bar_left > 0.0
+
+func _show_bar(on: bool) -> void:
+	_bar.visible = on and not _targeted
+	var lift := BAR_CLEARANCE if on else 0.0
+	_tag.offset.y = lift
+	_speech.offset.y = 20.0 + lift
+	if _effect_label != null:
+		_effect_label.offset.y = -22.0 + lift
 
 ## `word` is true of them for the next `seconds`: floated over the name until art says it better.
 func show_effect(word: String, seconds: float) -> void:
@@ -138,7 +169,7 @@ func show_effect(word: String, seconds: float) -> void:
 		_effect_label.font_size = SPEECH_FONT_SIZE - 8
 		_effect_label.modulate = Color(1.0, 0.72, 0.30)
 		_effect_label.position.y = _tag_height
-		_effect_label.offset = Vector2(0.0, -22.0)
+		_effect_label.offset = Vector2(0.0, -22.0 + (BAR_CLEARANCE if _bar != null and _bar.visible else 0.0))
 		add_child(_effect_label)
 	_effects[word] = seconds
 	_write_effects()
@@ -146,6 +177,10 @@ func show_effect(word: String, seconds: float) -> void:
 ## `(current, max)`, or `(-1, -1)` before the server has said.
 func health() -> Vector2i:
 	return _health
+
+## What is true of this one: word -> seconds left.
+func effects() -> Dictionary:
+	return _effects.duplicate()
 
 func effects_text() -> String:
 	return _effect_label.text if _effect_label != null and _effect_label.visible else ""
@@ -203,15 +238,41 @@ func _jolt(offset: Vector3, out_seconds: float, back_seconds: float) -> void:
 	_strike.tween_property(_character, "position", offset, out_seconds).set_ease(Tween.EASE_OUT)
 	_strike.tween_property(_character, "position", Vector3.ZERO, back_seconds).set_ease(Tween.EASE_IN_OUT)
 
-## A number rises from the head: damage, or 0 for a miss.
-func show_hit(damage: int) -> void:
-	var label := OverheadLabel.new()
-	label.text = str(damage)
-	label.font_size = FONT_SIZE + 4
-	label.modulate = HIT_COLOR if damage > 0 else MISS_COLOR
-	label.position.y = (0.7 if _character.still else _character.height()) + 0.5
-	add_child(label)
-	_hits.append([label, 0.0])
+## What a hit of this kind reads as: its number and the colour of its badge. A miss is a dash, so it is not mistaken for
+## a 0 that landed; every kind also has a badge shape of its own (`hit_badge.gd`).
+static func hit_look(damage: int, kind: String) -> Array:
+	return ["-" if kind == "miss" else str(damage), HitBadge.fill(kind)]
+
+## A badge with a number in it rises from the waist: what a blow did, drawn by its kind.
+func show_hit(damage: int, kind := "hit") -> void:
+	var look := hit_look(damage, kind)
+	var together := 0
+	for hit: Array in _hits:
+		if hit[1] < HIT_TOGETHER:
+			together += 1
+	var fan: Vector2 = HIT_FAN[together % HIT_FAN.size()]
+	var holder := Node3D.new()
+	holder.position.y = (0.4 if _character.still else _character.height() * HIT_START)
+	var badge := Sprite3D.new()
+	badge.texture = HitBadge.texture(kind)
+	badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	badge.no_depth_test = true
+	badge.fixed_size = true
+	badge.render_priority = 10
+	badge.offset = fan / HIT_BADGE_SCALE
+	var number := OverheadLabel.new()
+	number.text = look[0]
+	number.font_size = HIT_FONT_SIZE
+	number.modulate = Color.WHITE
+	number.outline_modulate = HitBadge.EDGE
+	number.render_priority = 12
+	number.outline_render_priority = 11
+	number.offset = fan
+	holder.add_child(badge)
+	holder.add_child(number)
+	add_child(holder)
+	badge.pixel_size = number.pixel_size * HIT_BADGE_SCALE  # set after entering the tree, where the label has fitted itself
+	_hits.append([holder, 0.0, badge, number])
 
 func hit_count() -> int:
 	return _hits.size()
@@ -240,6 +301,12 @@ func set_working(at: Variant) -> void:
 	_character.working = at != null
 	if at != null:
 		face(TileSpace.to_world(at))
+
+## On a Line tram (or off it): the tram itself is the world view's, round whoever it carries.
+func set_riding(on: bool) -> void:
+	riding = on
+
+var riding := false
 
 func working() -> bool:
 	return _character.working

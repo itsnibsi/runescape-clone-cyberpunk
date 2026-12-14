@@ -249,6 +249,8 @@ mod tests {
             reach_over: false,
             opening: false,
             gather: None,
+            cleared_by: None,
+            stop: None,
         }
     }
 

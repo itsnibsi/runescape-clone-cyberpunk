@@ -110,6 +110,30 @@ impl World {
         }
     }
 
+    /// `::xp <skill> <amount>`, on a dev server: XP the real way, with the gain event and any level-up.
+    pub(super) fn xp_command<'a>(
+        &mut self,
+        id: PlayerId,
+        mut words: impl Iterator<Item = &'a str>,
+        out: &mut Vec<Outbound>,
+    ) {
+        let name = words.next();
+        let amount = words.next().and_then(|w| w.parse::<u32>().ok());
+        let Some(player) = self.players.get_mut(&id) else {
+            return;
+        };
+        let (Some(name), Some(amount)) = (name, amount) else {
+            return tell(player, "Usage: ::xp <skill> <amount>", out);
+        };
+        let Some(skill) = Skill::from_name(name) else {
+            return tell(player, format!("No such skill: {name}"), out);
+        };
+        self.add_xp(id, skill, amount, out);
+        if let Some(player) = self.players.get(&id) {
+            self.saves.push(save_of(player));
+        }
+    }
+
     /// `::setlevel <skill> <level>`, on a dev server.
     pub(super) fn level_command<'a>(
         &mut self,

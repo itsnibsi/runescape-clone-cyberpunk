@@ -79,7 +79,7 @@ The Skills window gives each skill a card: level/maximum, the XP to the next lev
 beside the minimap, a level-up is a line in Messages naming what it opened, and a working character plays `Interact`.
 
 ## Dev command
-`::setlevel <skill> <level>`, e.g. `::setlevel fishing 15`.
+`::setlevel <skill> <level>`, e.g. `::setlevel fishing 15`. `::xp <skill> <amount>` grants XP the real way (gain event, level-up message), for trying the XP ring.
 
 ## Intended
 From the project brief: what the game is meant to be. The rest of this file describes what exists.

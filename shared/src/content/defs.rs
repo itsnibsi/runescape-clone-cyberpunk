@@ -237,6 +237,9 @@ pub struct NpcDef {
     /// It can be fought.
     #[serde(default)]
     pub fight: Option<FightDef>,
+    /// A knocked-out player may wake where this one stands: the nearest such place is theirs.
+    #[serde(default)]
+    pub clinic: bool,
 }
 
 /// Something made at a station out of other things.
@@ -368,6 +371,14 @@ pub struct ObjectDef {
     /// What can be gathered from it, as from a slag heap.
     #[serde(default)]
     pub gather: Option<GatherDef>,
+    /// The key of a synced var. Until it is set the object stands where it was placed; once it
+    /// is, it is gone for that player: not drawn, and no longer in the way.
+    #[serde(default)]
+    pub cleared_by: Option<String>,
+    /// A Line station's departures board: the name of the stop it stands at. The rail tile nearest to it is where the
+    /// tram stops.
+    #[serde(default)]
+    pub stop: Option<String>,
 }
 
 /// A var's type together with its default.
@@ -433,6 +444,19 @@ pub struct QuestDef {
     pub log: Vec<QuestLogDef>,
     /// The first step that fits is the one shown.
     pub steps: Vec<QuestStepDef>,
+    /// How it can end, for the quest-complete card: what is listed as the reward at each ending.
+    #[serde(default)]
+    pub done: Vec<QuestDoneDef>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct QuestDoneDef {
+    /// The var's values that are this ending: values with no step.
+    pub at: Vec<i32>,
+    /// The rewards shown, as text. The scripts grant the real things.
+    #[serde(default)]
+    pub rewards: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]

@@ -2,6 +2,7 @@ extends Node3D
 ## A thin amber mark on the ground showing what was clicked: corner brackets around a tile, a person or an object. It never appears from hovering alone. After `restart` the corners slide out from the middle.
 
 const TileSpace := preload("res://scripts/tile_space.gd")
+const Accessibility := preload("res://scripts/ui/accessibility.gd")
 const COLOR := Color(1.0, 0.72, 0.30, 0.85)
 const LINE := 0.045
 const LIFT := 0.03
@@ -37,7 +38,7 @@ func show_brackets(at: Vector3, width: float, length: float) -> void:
 
 ## Close the corners up, to open again: called when something new is clicked.
 func restart() -> void:
-	_age = 0.0
+	_age = OPEN_SECONDS if Accessibility.reduced_motion else 0.0
 	_place()
 
 ## How far the corners are from the middle of the mark.

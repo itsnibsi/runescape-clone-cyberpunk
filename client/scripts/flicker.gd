@@ -1,6 +1,8 @@
 extends Node
 ## Makes the parent light waver: a fire all the time, a tired lamp only now and then. Gentle on purpose, never a strobe.
 
+const Accessibility := preload("res://scripts/ui/accessibility.gd")
+
 @export var depth := 0.25  ## Share of the light's energy that can drop away.
 @export var speed := 9.0
 @export var now_and_then := false  ## Steady most of the time, with an occasional spell of wavering.
@@ -21,6 +23,9 @@ func _ready() -> void:
 	_noise.seed = hash(_light.global_position)
 
 func _process(delta: float) -> void:
+	if Accessibility.reduced_flicker:
+		_light.light_energy = _base
+		return
 	_time += delta
 	var strength := 1.0
 	if now_and_then:

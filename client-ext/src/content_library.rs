@@ -226,7 +226,7 @@ impl ContentLibrary {
             .collect()
     }
 
-    /// `{key, id, name, examine, options, model, category, width, length, wall}`, or an empty dictionary for an
+    /// `{key, id, name, examine, options, model, category, width, length, wall, cleared_by (a var id, or 0)}`, or an empty dictionary for an
     /// unknown key. Scenery has an empty name.
     #[func]
     fn object(&self, key: GString) -> VarDictionary {
@@ -245,6 +245,11 @@ impl ContentLibrary {
             "width" => i64::from(def.width),
             "length" => i64::from(def.length),
             "wall" => def.shape == ObjectShape::Wall,
+            "cleared_by" => def
+                .cleared_by
+                .as_deref()
+                .and_then(|var| self.ids.id(var))
+                .map_or(0, i64::from),
         }
     }
 
@@ -281,7 +286,7 @@ impl ContentLibrary {
         i64::from(self.ids.id(&key.to_string()).unwrap_or(0))
     }
 
-    /// Every quest as `{name, var (content id), steps: [{at, having (item id, 0 for none), text, places: [Vector3i
+    /// Every quest as `{name, giver, log, done: [{at, rewards}], var (content id), steps: [{at, having (item id, 0 for none), text, places: [Vector3i
     /// (x, y, level)]}]}`.
     /// What the character window says about fighting with these levels and worn items:
     /// `{level, max_hit, accuracy, armour}`.
@@ -361,10 +366,24 @@ impl ContentLibrary {
                         vdict! { "at" => &at, "text" => line.text.as_str() }.to_variant()
                     })
                     .collect();
+                let done: VarArray = quest
+                    .done
+                    .iter()
+                    .map(|end| {
+                        let at: PackedInt32Array = end.at.iter().copied().collect();
+                        let rewards: PackedStringArray = end
+                            .rewards
+                            .iter()
+                            .map(|r| GString::from(r.as_str()))
+                            .collect();
+                        vdict! { "at" => &at, "rewards" => &rewards }.to_variant()
+                    })
+                    .collect();
                 vdict! {
                     "name" => quest.name.as_str(),
                     "giver" => quest.giver.as_str(),
                     "log" => &log,
+                    "done" => &done,
                     "var" => id(&quest.var),
                     "start" => quest.start.as_str(),
                     "steps" => &steps,

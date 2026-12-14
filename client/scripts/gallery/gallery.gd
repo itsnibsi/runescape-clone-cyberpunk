@@ -9,7 +9,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const UiWindow := preload("res://scripts/ui/ui_window.gd")
 const ContextMenu := preload("res://scripts/context_menu.gd")
 
-const SCREENS := [Vector2i(1280, 720), Vector2i(1024, 640)]
+const SCREENS := [Vector2i(1920, 1000), Vector2i(1280, 720), Vector2i(1024, 640)]
 const LIST_WIDTH := 330.0
 ## From a window to the screen's edge in the default layout.
 const MARGIN := 8.0

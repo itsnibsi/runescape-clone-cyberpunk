@@ -16,7 +16,7 @@ use shared::constants::{RUN_ENERGY_MAX, TICK_MS};
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::Effect;
-use shared::protocol::{EntityKind, UseTarget};
+use shared::protocol::{EntityKind, HitKind, UseTarget};
 use shared::skills::Skill;
 use shared::xp::{MAX_LEVEL, level_for_xp, xp_for_level};
 use std::net::{SocketAddr, ToSocketAddrs};
@@ -318,6 +318,18 @@ impl GameConnection {
         };
         if let Some(session) = self.ready() {
             session.eat(slot);
+        }
+    }
+
+    /// Call a tram to the stop whose board has this content id.
+    #[func]
+    fn ride(&mut self, stop: i64) {
+        let Ok(stop) = u32::try_from(stop) else {
+            godot_warn!("GameConnection.ride: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.ride(stop);
         }
     }
 
@@ -644,7 +656,7 @@ impl GameConnection {
     /// `dialogue_say` (`speaker`, `seq`, `text`), `dialogue_options` (`speaker`, `seq`, `options`) and `dialogue_closed`,
     /// `ground` (`added`: `id`, `x`, `y`, `item`, `count`; `removed`: ids),
     /// `skills` (`skills`: `name`, `level`, `xp`, `floor` = the XP its level began at, `next` = the XP the next one
-    /// needs, 0 at the top), `xp_gained` (`name`, `amount`), `working` (`id`, `active`, `x`, `y`),
+    /// needs, 0 at the top), `xp_gained` (`name`, `amount`), `working` (`id`, `active`, `x`, `y`), `riding` (`id`, `on`),
     /// `run_energy` (`percent`), `layout` (`text`, our saved interface layout) and `disconnected` (`reason`). An `entered` entity has `kind` "player" (with `name`)
     /// or "npc" (with `npc`, its content id).
     /// Never blocks.
@@ -763,13 +775,21 @@ impl GameConnection {
                     seq,
                     options,
                 } => {
-                    let options: PackedStringArray =
-                        options.iter().map(|o| GString::from(o.as_str())).collect();
+                    let texts: PackedStringArray = options
+                        .iter()
+                        .map(|o| GString::from(o.text.as_str()))
+                        .collect();
+                    // Empty for an open option, else why it is locked.
+                    let locked: PackedStringArray = options
+                        .iter()
+                        .map(|o| GString::from(o.locked.as_deref().unwrap_or("")))
+                        .collect();
                     out.push(&vdict! {
                         "type" => "dialogue_options",
                         "speaker" => i64::from(speaker),
                         "seq" => i64::from(seq),
-                        "options" => &options,
+                        "options" => &texts,
+                        "locked" => &locked,
                     });
                 }
                 ClientEvent::DialogueClosed => {
@@ -825,12 +845,21 @@ impl GameConnection {
                     attacker,
                     target,
                     damage,
+                    kind,
                 } => {
+                    let kind = match kind {
+                        HitKind::Hit => "hit",
+                        HitKind::Miss => "miss",
+                        HitKind::Guarded => "guarded",
+                        HitKind::Sure => "sure",
+                        HitKind::OverTime => "over_time",
+                    };
                     out.push(&vdict! {
                         "type" => "hit",
                         "attacker" => i64::from(attacker),
                         "target" => i64::from(target),
                         "damage" => i64::from(damage),
+                        "kind" => kind,
                     });
                 }
                 ClientEvent::Adrenaline(percent) => {
@@ -895,6 +924,54 @@ impl GameConnection {
                         "active" => at.is_some(),
                         "x" => i64::from(tile.x),
                         "y" => i64::from(tile.y),
+                    });
+                }
+                ClientEvent::Riding { entity, on } => {
+                    out.push(&vdict! {
+                        "type" => "riding",
+                        "id" => i64::from(entity),
+                        "on" => on,
+                    });
+                }
+                ClientEvent::Departures { name, x, y, stops } => {
+                    let stops: VarArray = stops
+                        .iter()
+                        .map(|s| {
+                            vdict! {
+                                "object" => i64::from(s.object),
+                                "name" => s.name.as_str(),
+                                "distance" => i64::from(s.distance),
+                                "x" => i64::from(s.x),
+                                "y" => i64::from(s.y),
+                                "known" => s.known,
+                            }
+                            .to_variant()
+                        })
+                        .collect();
+                    out.push(&vdict! {
+                        "type" => "departures",
+                        "name" => name.as_str(),
+                        "x" => i64::from(x),
+                        "y" => i64::from(y),
+                        "stops" => &stops,
+                    });
+                }
+                ClientEvent::RideStarted {
+                    entity,
+                    at,
+                    ahead,
+                    to,
+                    steps,
+                } => {
+                    out.push(&vdict! {
+                        "type" => "ride_started",
+                        "id" => i64::from(entity),
+                        "x" => i64::from(at.x),
+                        "y" => i64::from(at.y),
+                        "ahead_x" => i64::from(ahead.x),
+                        "ahead_y" => i64::from(ahead.y),
+                        "to" => to.as_str(),
+                        "steps" => i64::from(steps),
                     });
                 }
                 ClientEvent::Cache(cache) => {

@@ -7,19 +7,38 @@ extends Control
 const Layout := preload("res://scripts/ui/layout.gd")
 const UiWindow := preload("res://scripts/ui/ui_window.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Ribbon := preload("res://scripts/ui/ribbon.gd")
 
-## Default rects are given for this screen and keep their corner on any other.
-const REFERENCE := Vector2(1280, 720)
+## Default rects are given for this screen and keep their corner on any other: a 1080p screen with the window maximized,
+## less about 80 px for the task bar and the title bar.
+const REFERENCE := Vector2(1920, 1000)
 
 ## The player changed the layout: after a drag is let go, and on tab changes and reset.
 signal changed(text: String)
+## The game menu button on the ribbon was pressed.
+signal menu_requested
+## The player locked or unlocked the interface.
+signal locked_changed(on: bool)
 
+## What the default rects were drawn for; a test of a smaller screen changes it.
+var reference := REFERENCE
 var _specs := {}  # id -> {title, content, min, max, home}
 var _layout := {"v": Layout.VERSION, "frames": []}
 var _frames := Control.new()  # one `UiWindow` per layout frame, in the same order
 var _editing := false
 var _bar := PanelContainer.new()  # Reset layout and Done, while editing
 var _done_button: Button
+## The row of window buttons by the bottom right corner.
+var ribbon := Ribbon.new()
+var _stash := Control.new()  # where the contents of windows put away wait, out of sight
+var _click_through := false  # the setting: the Messages window lets clicks by while nobody is chatting
+var _chatting := false
+var _through_parts := {}  # window id -> the part of it that click-through frees
+var _guides := Control.new()  # amber lines where a dragged window's sides lie on another's
+var _guide_lines: Array = []
+var _readout := PanelContainer.new()  # position and size of the window being dragged
+var _readout_text := Label.new()
+var _slot_buttons := {}  # layout slot name -> Button, in the edit bar
 var _drag := {}  # {kind: "move" | "resize" | "tab", id, from: mouse, rect, before: text, edges when resizing}
 
 func _init() -> void:
@@ -28,6 +47,13 @@ func _init() -> void:
 	_frames.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_bar()
 	add_child(_frames)
+	_stash.visible = false
+	_stash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_stash)
+	_build_guides()
+	add_child(ribbon)
+	ribbon.window_pressed.connect(toggle_window)
+	ribbon.menu_pressed.connect(menu_requested.emit)
 
 func _build_bar() -> void:
 	_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -38,6 +64,7 @@ func _build_bar() -> void:
 	row.add_theme_constant_override(&"separation", 8)
 	_bar.add_child(row)
 	_bar_button(row, "Reset layout", reset)
+	_build_slot_buttons(row)
 	_done_button = _bar_button(row, "Done", func() -> void: set_editing(false))
 	add_child(_bar)
 
@@ -80,24 +107,117 @@ func set_bar_slots(keys: Array) -> void:
 	_layout["bar"] = keys.duplicate()
 	changed.emit(serialize())
 
-## Windows go back where they started; what is on the ability bar stays.
+## The quests pinned to the tracker, by name.
+func pins() -> Array:
+	return _layout.get("pins", [])
+
+func set_pins(names: Array) -> void:
+	if names == pins():
+		return
+	_layout["pins"] = names.duplicate()
+	changed.emit(serialize())
+
+## Windows go back where they started; what is on the ability bar stays, and so does the lock.
 func reset() -> void:
 	_drag = {}
+	var kept_pins := pins()
 	var bar := bar_slots()
+	var was_locked := locked()
+	var slots: Dictionary = _layout.get("slots", {})
 	_layout = _defaults()
 	if not bar.is_empty():
 		_layout["bar"] = bar
+	if not kept_pins.is_empty():
+		_layout["pins"] = kept_pins
+	if not slots.is_empty():
+		_layout["slots"] = slots
+	if was_locked:
+		_layout["locked"] = true
 	_sync()
 	changed.emit(serialize())
 
-## Bring a window's tab to the front.
+## Bring a window's tab to the front, opening it first if it was put away.
 func show_window(id: String) -> void:
 	var before := serialize()
+	Layout.reopen(_layout, id)
 	Layout.bring_forward(_layout, id)
 	_sync()
 	_report(before)
 
+## Put a window away. Windows that are fixed pieces of the screen (`Layout.SOLO`) stay.
+func close_window(id: String) -> void:
+	var before := serialize()
+	if _specs.has(id) and Layout.close(_layout, id):
+		_sync()
+		_report(before)
+
+## What a ribbon button does: open a window that is put away, bring one forward that is behind another, and put away
+## one that is already in front.
+func toggle_window(id: String) -> void:
+	if not _specs.has(id):
+		return
+	if is_closed(id) or not is_shown(id):
+		show_window(id)
+	elif not locked():
+		close_window(id)
+
+func is_closed(id: String) -> bool:
+	return Layout.is_closed(_layout, id)
+
+## Locked, nothing is moved, resized, regrouped or put away by hand, and a window alone in its frame has no title bar.
+## The ribbon still opens windows and brings tabs forward.
+## Settings > Display: how solid the windows' faces are.
+func set_opacity(value: float) -> void:
+	UiTheme.set_window_opacity(value)
+	for window: Control in _frames.get_children():
+		window.queue_redraw()
+	ribbon.queue_redraw()
+
+func set_click_through(on: bool) -> void:
+	_click_through = on
+	_apply_through()
+
+## Told each frame whether chat is open; a window that is see-through while it is not becomes solid when it is.
+func set_chatting(on: bool) -> void:
+	if on != _chatting:
+		_chatting = on
+		_apply_through()
+
+## `part` of window `id` is what click-through frees: its other parts and its frame stay solid.
+func set_through_part(id: String, part: Control) -> void:
+	_through_parts[id] = part
+	_apply_through()
+
+func _apply_through() -> void:
+	for i in mini(_layout.frames.size(), _frames.get_child_count()):
+		var tabs: Array = _layout.frames[i].tabs
+		var part: Control = _through_parts.get(tabs[0]) if tabs.size() == 1 else null
+		var on := part != null and _click_through and not _chatting and not _editing
+		_frames.get_child(i).set_through(on, part if on else null)
+
+func is_through(id: String) -> bool:
+	var window := _window(id)
+	return window != null and window.is_through()
+
+func locked() -> bool:
+	return Layout.is_locked(_layout)
+
+func set_locked(on: bool) -> void:
+	if on == locked():
+		return
+	if on:
+		set_editing(false)
+		_layout["locked"] = true
+	else:
+		_layout.erase("locked")
+	_sync()
+	changed.emit(serialize())
+	locked_changed.emit(on)
+
+## Editing means unlocked: asking to edit unlocks.
 func set_editing(on: bool) -> void:
+	if on:
+		set_locked(false)
 	if not on:
 		_end_drag()
 	_editing = on
@@ -109,7 +229,7 @@ func editing() -> bool:
 
 ## Whether the interface is under this screen point.
 func covers(point: Vector2) -> bool:
-	if _bar.visible and _bar.get_global_rect().has_point(point):
+	if (_bar.visible and _bar.get_global_rect().has_point(point)) or ribbon.covers(point):
 		return true
 	return _frames.get_children().any(func(w: Control) -> bool: return w.visible and w.covers(point))
 
@@ -121,6 +241,26 @@ func top_at(point: Vector2) -> String:
 		if window.visible and window.covers(point):
 			return window.active
 	return ""
+
+## What a click at a screen point would do, for the tip beside the pointer: `[text, colour]` parts, or none. Covers the
+## ribbon's buttons and the cross on a title bar.
+func tip_at(point: Vector2) -> Array:
+	var tip := ribbon.tip_at(point)
+	if not tip.is_empty():
+		return tip
+	for window: Control in _frames.get_children():
+		if window.visible and window.close_rect().has_point(point):
+			return [["Close ", UiTheme.TEXT], [str(_specs[window.active].title).to_lower(), UiTheme.LABEL]]
+	return []
+
+## The ribbon's button for a window (`Ribbon.MENU` for the game menu), on screen.
+func ribbon_rect(id: String) -> Rect2:
+	return ribbon.button_rect(id)
+
+## The cross on a window's title bar, on screen, or an empty rect.
+func close_rect(id: String) -> Rect2:
+	var window := _window(id)
+	return Rect2() if window == null or window.active != id else window.close_rect()
 
 func done_rect() -> Rect2:
 	return _done_button.get_global_rect() if _bar.visible else Rect2()
@@ -155,6 +295,119 @@ func tab_rect(id: String) -> Rect2:
 	var window := _window(id)
 	return Rect2() if window == null else window.tab_rect(id)
 
+# ---- saved arrangements ----
+
+## Whether layout slot `name` ("1" to "3") holds an arrangement.
+func slot_saved(name: String) -> bool:
+	return _layout.get("slots", {}).has(name)
+
+## Keep the windows as they are now in slot `name`: where they sit, which share tabs and which are put away (not the
+## ability bar's contents or the lock).
+func save_slot(name: String) -> void:
+	if not Layout.SLOTS.has(name):
+		return
+	var slots: Dictionary = _layout.get("slots", {})
+	slots[name] = _arrangement()
+	_layout["slots"] = slots
+	_refresh_slots()
+	changed.emit(serialize())
+
+## Put the windows as slot `name` has them. Returns whether it was saved.
+func load_slot(name: String) -> bool:
+	if not slot_saved(name):
+		return false
+	var keep := {}
+	for key: String in ["bar", "locked", "slots"]:
+		if _layout.has(key):
+			keep[key] = _layout[key]
+	var mins := {}
+	for id: String in _specs:
+		mins[id] = _specs[id].min
+	var saved: Dictionary = _layout.slots[name]
+	_layout = Layout.parse(JSON.stringify(saved), _defaults(), mins)
+	_layout.merge(keep, true)
+	_sync()
+	changed.emit(serialize())
+	return true
+
+func _arrangement() -> Dictionary:
+	var out := {"v": Layout.VERSION, "frames": _layout.frames.duplicate(true)}
+	if _layout.has("closed"):
+		out["closed"] = _layout.closed.duplicate(true)
+	return out
+
+func _build_slot_buttons(row: HBoxContainer) -> void:
+	var label := Label.new()
+	label.text = "Layouts"
+	row.add_child(label)
+	for name: String in Layout.SLOTS:
+		var button := Button.new()
+		button.focus_mode = Control.FOCUS_NONE
+		button.pressed.connect(func() -> void:
+			if not load_slot(name):
+				save_slot(name))
+		button.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+				button.accept_event()
+				save_slot(name))
+		row.add_child(button)
+		_slot_buttons[name] = button
+	_refresh_slots()
+
+func _refresh_slots() -> void:
+	for name: String in _slot_buttons:
+		var button: Button = _slot_buttons[name]
+		var saved := slot_saved(name)
+		button.text = "%s %s" % [name, "●" if saved else "○"]
+		button.tooltip_text = ("Click to use layout %s; right click to save the windows as they are now over it" if saved \
+			else "Click to save the windows as they are now as layout %s") % name
+
+# ---- guides and the readout while dragging ----
+
+func _build_guides() -> void:
+	_guides.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_guides.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_guides.draw.connect(func() -> void:
+		for line: Dictionary in _guide_lines:
+			var color := Color(UiTheme.AMBER, 0.2 if line.get("faint", false) else 0.7)
+			if line.axis == 0:
+				_guides.draw_line(Vector2(line.at, 0.0), Vector2(line.at, size.y), color, 1.0)
+			else:
+				_guides.draw_line(Vector2(0.0, line.at), Vector2(size.x, line.at), color, 1.0))
+	add_child(_guides)
+	_readout.theme_type_variation = &"MenuPanel"
+	_readout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_readout_text.theme_type_variation = &"Note"
+	_readout_text.add_theme_color_override(&"font_color", UiTheme.AMBER)
+	_readout.add_child(_readout_text)
+	_readout.visible = false
+	add_child(_readout)
+
+## While a window is dragged: lines where its sides lie on the screen's edge or another window's, and its place and size.
+func _show_guides(rect: Rect2, id: String, edges: Vector2i) -> void:
+	_guide_lines = Layout.guides(rect, _other_rects(id), size, edges)
+	# The middle of the game view is always marked, faintly until something lines up with it.
+	for axis in 2:
+		if not _guide_lines.any(func(g: Dictionary) -> bool: return g.axis == axis and g.at == size[axis] / 2.0):
+			_guide_lines.append({"axis": axis, "at": size[axis] / 2.0, "faint": true})
+	_guides.queue_redraw()
+	_readout_text.text = "%d, %d   %d × %d" % [rect.position.x, rect.position.y, rect.size.x, rect.size.y]
+	_readout.visible = true
+	_readout.size = _readout.get_combined_minimum_size()
+	_readout.position = (rect.position - Vector2(0.0, _readout.size.y + 4.0)).clamp(Vector2.ZERO, (size - _readout.size).max(Vector2.ZERO))
+
+## The lines now showing, as `{axis, at}`, for tests.
+func guide_lines() -> Array:
+	return _guide_lines
+
+func readout_text() -> String:
+	return _readout_text.text if _readout.visible else ""
+
+func _clear_guides() -> void:
+	_guide_lines = []
+	_guides.queue_redraw()
+	_readout.visible = false
+
 # ---- drags ----
 
 func _on_handle(window: Control, at: Vector2) -> void:
@@ -162,15 +415,20 @@ func _on_handle(window: Control, at: Vector2) -> void:
 		_start_drag("move", window.active, at)
 
 func _on_resize(window: Control, edges: Vector2i, at: Vector2) -> void:
-	if _editing:
+	if not locked():
 		_start_drag("resize", window.active, at)
 		_drag.edges = edges
+
+## The title bar of a window alone in its frame: unlocked, it moves the window.
+func _on_title(window: Control, at: Vector2) -> void:
+	if not locked():
+		_start_drag("move", window.active, at)
 
 func _on_tab(id: String, at: Vector2) -> void:
 	var before := serialize()
 	Layout.frame_of(_layout, id).active = id
 	_sync()
-	if _editing:
+	if not locked():
 		_start_drag("tab", id, at)
 		_drag.before = before
 	else:
@@ -225,6 +483,7 @@ func _drag_to(at: Vector2, free: bool) -> void:
 			rect = _resized(rect, _drag.edges, delta, id, free)
 	if delta == Vector2.ZERO:
 		return
+	_show_guides(rect, id, _drag.get("edges", Vector2i.ZERO))
 	Layout.frame_of(_layout, id).merge(Layout.anchor(rect, size), true)
 	_sync()
 
@@ -256,6 +515,7 @@ func _end_drag(at: Variant = null) -> void:
 		return
 	var drag := _drag
 	_drag = {}
+	_clear_guides()
 	if at != null and drag.kind == "move" and serialize() != drag.top:
 		for window: Control in _frames.get_children():
 			if window.visible and window.active != drag.id and window.handle_rect().has_point(at) \
@@ -285,7 +545,7 @@ func _defaults() -> Dictionary:
 		if homes.has(home) and not Layout.SOLO.has(id):
 			homes[home].tabs.append(id)
 			continue
-		var frame := Layout.anchor(home, REFERENCE)
+		var frame := Layout.anchor(home, reference)
 		frame.tabs = [id]
 		frame.active = id
 		frames.append(frame)
@@ -300,7 +560,14 @@ func _limits(frame: Dictionary) -> Array:
 	for id: String in frame.tabs:
 		smallest = smallest.max(_specs[id].min)
 		largest = largest.min(_specs[id].max)
+	if _titled(frame):
+		smallest.y += UiWindow.BAR_EXTRA
 	return [smallest, largest.max(smallest)]
+
+## Whether a frame shows its window's title: one window alone that is not a fixed piece of the screen like the minimap,
+## and not while the interface is locked.
+func _titled(frame: Dictionary) -> bool:
+	return frame.tabs.size() == 1 and not Layout.SOLO.has(frame.tabs[0]) and not locked()
 
 func _window(id: String) -> Control:
 	var frames: Array = _layout.frames
@@ -328,12 +595,36 @@ func _sync() -> void:
 				content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			content.visible = id == frame.active
 		window.show_frame(rects[i], frame.tabs, frame.tabs.map(func(id: String) -> String: return _specs[id].title),
-			frame.active, _editing, _room_above(i, rects))
+			frame.active, _editing, _room_above(i, rects), _titled(frame), _closable(frame), not locked())
+	# What is put away waits out of sight, and out of the frames that are about to be freed.
+	for id: String in _specs:
+		var content: Control = _specs[id].content
+		if is_closed(id) and content.get_parent() != _stash:
+			if content.get_parent() == null:
+				_stash.add_child(content)
+			else:
+				content.reparent(_stash, false)
+	_sync_ribbon()
 	# Contents have moved out of any frame left over.
 	while _frames.get_child_count() > _layout.frames.size():
 		var spare := _frames.get_child(_frames.get_child_count() - 1)
 		_frames.remove_child(spare)
 		spare.queue_free()
+	_apply_through()
+
+## Whether a frame's title bar has a cross: when none of its windows is a fixed piece of the screen, and not while locked.
+func _closable(frame: Dictionary) -> bool:
+	return not locked() and not frame.tabs.any(func(id: String) -> bool: return Layout.SOLO.has(id))
+
+func _sync_ribbon() -> void:
+	var windows := []
+	for id: String in Ribbon.ORDER:
+		if _specs.has(id):
+			var standing := Ribbon.Standing.CLOSED if is_closed(id) \
+				else (Ribbon.Standing.FRONT if is_shown(id) else Ribbon.Standing.BEHIND)
+			windows.append({"id": id, "title": _specs[id].title, "standing": standing})
+	ribbon.show_windows(windows)
+	ribbon.place(size)
 
 ## Where a frame goes.
 func _rect_of(frame: Dictionary) -> Rect2:
@@ -360,4 +651,6 @@ func _new_window() -> Control:
 	window.handle_pressed.connect(func(at: Vector2) -> void: _on_handle(window, at))
 	window.resize_pressed.connect(func(edges: Vector2i, at: Vector2) -> void: _on_resize(window, edges, at))
 	window.tab_pressed.connect(_on_tab)
+	window.title_pressed.connect(func(at: Vector2) -> void: _on_title(window, at))
+	window.close_pressed.connect(close_window)
 	return window

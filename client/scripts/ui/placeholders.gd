@@ -2,8 +2,7 @@ extends ScrollContainer
 ## Empty slots of one size, as many across as the window fits, scrolling when they do not all show. The base of the item
 ## grids.
 
-const SLOT := Color(0.0, 0.0, 0.0, 0.28)
-const EDGE := Color(1.0, 1.0, 1.0, 0.055)
+const SlotLook := preload("res://scripts/ui/ui_theme.gd")
 const GAP := 2.0
 
 ## Side of a slot with its gap, in pixels. It never changes with the window.
@@ -25,6 +24,11 @@ func _init(count: int, slot: float) -> void:
 	_grid.draw.connect(_paint)
 	add_child(_grid)
 
+## Show this many slots instead.
+func set_slots(count: int) -> void:
+	_count = count
+	_flow()
+
 func columns() -> int:
 	return clampi(int((_grid.size.x + (GAP * 2.0 if flush else 0.0)) / cell), 1, _count)
 
@@ -43,5 +47,4 @@ func _paint() -> void:
 		@warning_ignore("integer_division")
 		var at := Vector2(left, 0.0) + Vector2(i % across, i / across) * cell
 		var slot := Rect2(at, Vector2(cell, cell)).grow(-GAP)
-		_grid.draw_rect(slot, SLOT)
-		_grid.draw_rect(slot, EDGE, false, 1.0)
+		_grid.draw_style_box(SlotLook.slot_box(), slot)

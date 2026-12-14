@@ -4,11 +4,17 @@ extends "res://scripts/ui/board.gd"
 
 ## `0` off, `1` short, `2` full.
 signal dev_view_picked(mode: int)
+## Window face opacity picked, from `UiTheme.MIN_OPACITY` to 1.
+signal opacity_changed(value: float)
+signal click_through_toggled(on: bool)
+## `name` is `reduced_motion` or `reduced_flicker`.
+signal accessibility_toggled(name: String, on: bool)
 signal overlay_toggled(name: String, on: bool)
 ## A developer command to send, such as `::tick pause`.
 signal command_pressed(text: String)
 
-const SIZE := Vector2(620, 400)
+## Fixed whatever the page: sized for a 1080p screen, and still inside 1024 x 640.
+const SIZE := Vector2(900, 600)
 const PAGES_WIDTH := 150.0
 const DEV_VIEW := ["Off", "Short", "Full"]
 const TICKS := [
@@ -23,9 +29,17 @@ var _holder := MarginContainer.new()
 var _dev_view := {}  # mode -> Button
 var _boxes := {}  # overlay name -> CheckBox
 var _commands := {}  # command -> Button
+var _opacity := HSlider.new()
+var _opacity_label := Label.new()
+var _through := CheckBox.new()
+var _access := {}  # setting name -> CheckBox
+var _binds: Variant  # the `Keybinds` being changed, once the Controls page is built
+var _key_buttons := {}  # "action:index" -> Button
+var _waiting := ""  # the key button waiting for a press, as "action:index"
+var _notice := Label.new()
 
-## `overlays` is `name -> title`; `developer` adds the Developer page.
-func _init(overlays: Dictionary = {}, developer := false) -> void:
+## `overlays` is `name -> title`; `developer` adds the Developer page; `binds` (a `keybinds.gd`) adds Controls.
+func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null) -> void:
 	super("Settings", SIZE)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override(&"separation", UiTheme.PAD)
@@ -38,6 +52,46 @@ func _init(overlays: Dictionary = {}, developer := false) -> void:
 	columns.add_child(_holder)
 
 	var display := _page("Display")
+	display.add_child(_heading("Interface scale"))
+	var scale_row := HBoxContainer.new()
+	scale_row.add_theme_constant_override(&"separation", UiTheme.GAP)
+	var scale := HSlider.new()
+	scale.min_value = 75.0
+	scale.max_value = 200.0
+	scale.step = 5.0
+	scale.value = 100.0
+	scale.editable = false  # a place held for it: nothing scales yet
+	scale.custom_minimum_size.x = 200.0
+	scale.focus_mode = Control.FOCUS_NONE
+	scale.tooltip_text = "Not available yet: the size of the whole interface, 75% to 200%."
+	var scale_label := Label.new()
+	scale_label.text = "100%  (not in use yet)"
+	scale_label.add_theme_color_override(&"font_color", UiTheme.DIM)
+	scale_row.add_child(scale)
+	scale_row.add_child(scale_label)
+	display.add_child(scale_row)
+	display.add_child(_heading("Window opacity"))
+	var fade := HBoxContainer.new()
+	fade.add_theme_constant_override(&"separation", UiTheme.GAP)
+	_opacity.min_value = UiTheme.MIN_OPACITY * 100.0
+	_opacity.max_value = 100.0
+	_opacity.step = 5.0
+	_opacity.value = 100.0
+	_opacity.custom_minimum_size.x = 200.0
+	_opacity.focus_mode = Control.FOCUS_NONE
+	_opacity.tooltip_text = "How solid the window backgrounds are. Text and frames stay as they are."
+	_opacity.value_changed.connect(func(percent: float) -> void:
+		_opacity_label.text = "%d%%" % percent
+		opacity_changed.emit(percent / 100.0))
+	_opacity_label.text = "100%"
+	fade.add_child(_opacity)
+	fade.add_child(_opacity_label)
+	display.add_child(fade)
+	_through.text = "Click through the message lines"
+	_through.tooltip_text = "Clicks on the lines in the Messages window pass to the world until you start to chat (Enter). The title bar, the box to type in and Send stay solid."
+	_through.focus_mode = Control.FOCUS_NONE
+	_through.toggled.connect(func(on: bool) -> void: click_through_toggled.emit(on))
+	display.add_child(_through)
 	display.add_child(_heading("Developer figures (F1)"))
 	var modes := HBoxContainer.new()
 	var group := ButtonGroup.new()
@@ -49,6 +103,25 @@ func _init(overlays: Dictionary = {}, developer := false) -> void:
 		_dev_view[mode] = button
 	display.add_child(modes)
 
+	var access := _page("Accessibility")
+	access.add_child(_heading("Motion and light"))
+	for entry: Array in [
+		["reduced_motion", "Reduce motion", "Click marks, experience gains and the like appear where they end up instead of sliding there."],
+		["reduced_flicker", "Reduce flicker", "Lamps and fires burn steadily instead of wavering."],
+	]:
+		var box := CheckBox.new()
+		box.text = entry[1]
+		box.tooltip_text = entry[2]
+		box.focus_mode = Control.FOCUS_NONE
+		box.toggled.connect(func(on: bool) -> void: accessibility_toggled.emit(entry[0], on))
+		access.add_child(box)
+		_access[entry[0]] = box
+	var later := Label.new()
+	later.text = "Colour-blind palettes: not yet."
+	later.add_theme_color_override(&"font_color", UiTheme.DIM)
+	access.add_child(later)
+	if binds != null:
+		show_controls(binds)
 	if developer:
 		var dev := _page("Developer")
 		dev.add_child(_heading("Overlays"))
@@ -80,6 +153,103 @@ func refresh(dev_view_mode: int, overlays_on: Array) -> void:
 	for name: String in _boxes:
 		_boxes[name].set_pressed_no_signal(overlays_on.has(name))
 
+## Show the window settings as they are now, without saying that anything was picked.
+func show_window_settings(opacity: float, click_through: bool) -> void:
+	_opacity.set_value_no_signal(opacity * 100.0)
+	_opacity_label.text = "%d%%" % roundi(opacity * 100.0)
+	_through.set_pressed_no_signal(click_through)
+
+## Build the Controls page for `binds` (a `keybinds.gd`): one row per action, two keys each. A click on a key waits for
+## the next press; `Esc` leaves it, `Backspace` or `Delete` clears it.
+func show_controls(binds: Variant) -> void:
+	_binds = binds
+	var page := _page("Controls")
+	page.add_child(_heading("Keys"))
+	_notice.add_theme_color_override(&"font_color", UiTheme.DIM)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", UiTheme.GAP)
+	var reset := _button("Reset keys", func() -> void:
+		_waiting = ""
+		_binds.reset()
+		_notice.text = "Keys are back to their defaults.")
+	reset.tooltip_text = "Every key on this page back to how it started."
+	row.add_child(reset)
+	row.add_child(_notice)
+	page.add_child(row)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override(&"h_separation", UiTheme.GAP)
+	grid.add_theme_constant_override(&"v_separation", UiTheme.TIGHT)
+	for action: Dictionary in _binds.ACTIONS:
+		var title := Label.new()
+		title.text = action.title
+		title.custom_minimum_size.x = 320.0
+		grid.add_child(title)
+		for index in _binds.PER_ACTION:
+			var tag := "%s:%d" % [action.id, index]
+			var button := _button("", func() -> void: _wait_for_key(tag))
+			button.custom_minimum_size.x = 96.0
+			grid.add_child(button)
+			_key_buttons[tag] = button
+	page.add_child(grid)
+	_binds.changed.connect(_show_keys)
+	_show_keys()
+
+## The key button for `action`'s `index`th key, for tests.
+func key_button(action: String, index: int) -> Button:
+	return _key_buttons.get("%s:%d" % [action, index])
+
+func notice_text() -> String:
+	return _notice.text
+
+func _wait_for_key(tag: String) -> void:
+	_waiting = tag
+	_notice.text = "Press the new key. Esc keeps the old one, Backspace clears it."
+	_show_keys()
+
+func _show_keys() -> void:
+	for tag: String in _key_buttons:
+		var parts := tag.split(":")
+		var key: int = _binds.keys(parts[0])[int(parts[1])]
+		_key_buttons[tag].text = "Press a key…" if tag == _waiting else ("—" if key == 0 else _binds.key_name(key))
+
+## While a key button waits, the next key press is its answer and goes no further.
+func _input(event: InputEvent) -> void:
+	if _waiting.is_empty() or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode in [KEY_CTRL, KEY_SHIFT, KEY_ALT, KEY_META]:
+		return
+	get_viewport().set_input_as_handled()
+	var tag := _waiting
+	_waiting = ""
+	var parts := tag.split(":")
+	if event.keycode == KEY_ESCAPE:
+		_notice.text = ""
+	else:
+		var key: int = 0 if event.keycode in [KEY_BACKSPACE, KEY_DELETE] else (event.keycode if event.keycode != KEY_NONE else event.physical_keycode)
+		var lost: String = _binds.set_key(parts[0], int(parts[1]), key)
+		if lost == "fixed":
+			_notice.text = "%s has a fixed job and cannot be used." % _binds.key_name(key)
+		elif lost.is_empty():
+			_notice.text = ""
+		else:
+			_notice.text = "%s was taken from: %s." % [_binds.key_name(key), lost]
+	_show_keys()
+
+## Show the accessibility settings as they are now, without saying that anything was picked.
+func show_accessibility(reduced_motion: bool, reduced_flicker: bool) -> void:
+	_access.reduced_motion.set_pressed_no_signal(reduced_motion)
+	_access.reduced_flicker.set_pressed_no_signal(reduced_flicker)
+
+func access_box(name: String) -> CheckBox:
+	return _access.get(name)
+
+func opacity_slider() -> HSlider:
+	return _opacity
+
+func click_through_box() -> CheckBox:
+	return _through
+
 func show_page(name: String) -> void:
 	for page: String in _pages:
 		_pages[page].visible = page == name
@@ -105,8 +275,13 @@ func _page(name: String) -> VBoxContainer:
 	_tabs[name] = tab
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override(&"separation", UiTheme.GAP)
-	_holder.add_child(page)
-	_pages[name] = page
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# A page that is longer than the window scrolls; it never makes the window grow.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(page)
+	_holder.add_child(scroll)
+	_pages[name] = scroll
 	return page
 
 func _heading(text: String) -> Label:

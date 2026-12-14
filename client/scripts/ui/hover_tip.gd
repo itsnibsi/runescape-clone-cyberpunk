@@ -12,6 +12,7 @@ var _words: Array = []  # [text, color]
 var _under := HBoxContainer.new()
 var _mark := ScripMark.new()
 var _note := Label.new()
+var _more := Label.new()
 
 func _init() -> void:
 	theme = UiTheme.theme()
@@ -24,13 +25,18 @@ func _init() -> void:
 	lines.add_child(_row)
 	_under.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_note.add_theme_color_override(&"font_color", UiTheme.DIM)
+	_more.theme_type_variation = &"Note"
+	_more.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lines.add_child(_more)
 	_under.add_child(_mark)
 	_under.add_child(_note)
 	lines.add_child(_under)
 	visible = false
 
 ## Show `words` by `at`, flipped to the other side where they would leave the screen. No words hides it.
-func show_words(words: Array, at: Vector2, note := "", scrip := false) -> void:
+func show_words(words: Array, at: Vector2, note := "", scrip := false, more := "") -> void:
+	_more.text = more
+	_more.visible = not more.is_empty()
 	_note.text = note
 	_mark.visible = scrip
 	_under.visible = not note.is_empty()
@@ -51,6 +57,10 @@ func show_words(words: Array, at: Vector2, note := "", scrip := false) -> void:
 ## What is shown, as `[text, color]`.
 func words() -> Array:
 	return _words if visible else []
+
+## The "+ N more options" hint, or "".
+func more_text() -> String:
+	return _more.text if visible and _more.visible else ""
 
 ## The second line, or "".
 func note_text() -> String:

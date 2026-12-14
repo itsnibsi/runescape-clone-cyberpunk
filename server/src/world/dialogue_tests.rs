@@ -124,9 +124,10 @@ fn heard(out: &[Outbound], c: ConnId) -> Vec<Heard> {
         .filter(|o| o.conn == c)
         .filter_map(|o| match &o.msg {
             ServerMessage::DialogueSay { seq, text, .. } => Some(Heard::Say(*seq, text.clone())),
-            ServerMessage::DialogueOptions { seq, options, .. } => {
-                Some(Heard::Options(*seq, options.clone()))
-            }
+            ServerMessage::DialogueChoices { seq, options, .. } => Some(Heard::Options(
+                *seq,
+                options.iter().map(|o| o.text.clone()).collect(),
+            )),
             ServerMessage::DialogueClosed => Some(Heard::Closed),
             _ => None,
         })
@@ -547,4 +548,68 @@ fn dr_lask_sells_fits_charges_and_takes_out_the_brace() {
     assert_options(&h, &["Fit the brace.", "Never mind."]);
     t.pick(c, &h, 0);
     assert_eq!(fitted(&t), 1);
+}
+
+const LOCKED_SCRIPT: &str = r#"on_npc('npc.dockhand_mara', 'Talk to', function()
+    local pick = options("Open", { text = "Shut", locked = "Needs a key." }, "Wait")
+    say("picked " .. pick)
+end)"#;
+
+fn locked_flags(out: &[Outbound], c: ConnId) -> Vec<Option<String>> {
+    let sent: Vec<_> = out
+        .iter()
+        .filter(|o| o.conn == c)
+        .filter_map(|o| match &o.msg {
+            ServerMessage::DialogueChoices { options, .. } => Some(options),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(sent.len(), 1, "{sent:?}");
+    sent[0].iter().map(|o| o.locked.clone()).collect()
+}
+
+#[test]
+fn a_locked_option_is_shown_with_its_reason() {
+    let mut t = Town::new(Some(LOCKED_SCRIPT));
+    let c = t.join();
+    let entity = t.npc("Mara");
+    t.w.send(
+        c,
+        ClientMessage::InteractNpc {
+            entity,
+            option: 0,
+            run: false,
+        },
+    );
+    let out = t.w.step(2);
+    assert_eq!(
+        locked_flags(&out, c),
+        [None, Some("Needs a key.".to_string()), None]
+    );
+    assert_options(&heard(&out, c), &["Open", "Shut", "Wait"]);
+}
+
+#[test]
+fn a_locked_option_cannot_be_chosen_and_the_others_keep_their_numbers() {
+    let mut t = Town::new(Some(LOCKED_SCRIPT));
+    let c = t.join();
+    let h = t.talk(c);
+    // Even a client that sends it is ignored, and the conversation stays where it was.
+    assert_eq!(t.pick(c, &h, 1), []);
+    assert_line(&t.pick(c, &h, 2), "picked 3");
+}
+
+#[test]
+fn a_refused_choice_does_not_use_up_the_answer() {
+    let mut t = Town::new(Some(LOCKED_SCRIPT));
+    let c = t.join();
+    let h = t.talk(c);
+    t.w.send(
+        c,
+        ClientMessage::DialogueChoose {
+            seq: seq(&h),
+            option: 1,
+        },
+    );
+    assert_line(&t.pick(c, &h, 0), "picked 1");
 }

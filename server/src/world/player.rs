@@ -38,6 +38,8 @@ pub struct PlayerProfile {
     /// By implant slot.
     pub implants: Vec<SlotItem>,
     pub charge: u8,
+    /// Line stops walked to, by board id; `None` knows them all (an old save, a guest).
+    pub known_stops: Option<Vec<u32>>,
     /// `(var, value)` for those not at their default.
     pub vars: Vec<(u32, i32)>,
     /// `(Skill::index, xp)` for those with any.
@@ -61,6 +63,7 @@ impl PlayerProfile {
             bank: Vec::new(),
             implants: Vec::new(),
             charge: shared::implant::CHARGE_MAX,
+            known_stops: None,
             vars: Vec::new(),
             skills: Vec::new(),
             health: None,
@@ -162,6 +165,8 @@ pub struct Player {
     pub implants: Container,
     /// Implant charge, 0 to 100.
     pub charge: u8,
+    /// Line stops this character has walked to, by board id.
+    pub known_stops: BTreeSet<u32>,
     /// The client has not been told of the latest change.
     pub implants_dirty: bool,
     /// What the client was last told.
@@ -169,4 +174,18 @@ pub struct Player {
     pub cache: Option<RecoveryCache>,
     /// The client has not been told of the latest change.
     pub cache_dirty: bool,
+    /// On a Line drone: three times running speed along the rail, free of run energy, taking no orders. Never saved:
+    /// a save made on the way is made at the station they are going to.
+    pub riding: bool,
+    /// Where a ride lets its rider out onto the platform (also where a save made on the way puts them).
+    pub ride_to: Option<TileCoord>,
+    /// Tiles of the ride taken and in all, for the pulling away and the braking.
+    pub ride_taken: u32,
+    pub ride_total: u32,
+    /// Ticks the doors have been open at the end of the ride.
+    pub ride_exit: u64,
+    /// The rail tile it began at, the stop's name and the tiles to go: told to everyone who sees them, once.
+    pub ride_announce: Option<(TileCoord, TileCoord, String, u16)>,
+    /// What onlookers were last told.
+    pub ride_sent: bool,
 }

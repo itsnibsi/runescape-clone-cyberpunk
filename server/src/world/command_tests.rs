@@ -25,6 +25,22 @@ fn every_listed_command_is_known_to_the_server() {
 }
 
 #[test]
+fn the_arena_is_a_flat_empty_square_all_open_to_walk() {
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
+    let content = shared::content::Content::load(&root).unwrap();
+    let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
+    for x in 0..64 {
+        for y in 512..576 {
+            let at = shared::coords::TileCoord::new(x, y, 0);
+            assert!(
+                map.collision.get(at) == shared::collision::CollisionFlags::EMPTY,
+                "something at {x}, {y} in the arena"
+            );
+        }
+    }
+}
+
+#[test]
 fn every_named_place_can_be_stood_on_in_the_shipped_map() {
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
     let content = shared::content::Content::load(&root).unwrap();

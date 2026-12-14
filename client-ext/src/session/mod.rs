@@ -11,9 +11,9 @@ pub mod meter;
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{
-    ClientMessage, DisconnectReason, Effect, EntityMove, EntityState, FrameBuffer, GroundItem,
-    Hello, HelloReply, LoginRejection, LoginReply, PROTOCOL_VERSION, RecoveryCache, ServerMessage,
-    UseTarget, decode, encode_frame,
+    ClientMessage, DialogueOption, DisconnectReason, Effect, EntityMove, EntityState, FrameBuffer,
+    GroundItem, Hello, HelloReply, HitKind, LoginRejection, LoginReply, PROTOCOL_VERSION,
+    RecoveryCache, ServerMessage, Stop, UseTarget, decode, encode_frame,
 };
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpStream};
@@ -92,7 +92,7 @@ pub enum ClientEvent {
     DialogueOptions {
         speaker: u32,
         seq: u16,
-        options: Vec<String>,
+        options: Vec<DialogueOption>,
     },
     /// The server ended the conversation.
     DialogueClosed,
@@ -117,11 +117,12 @@ pub enum ClientEvent {
         current: u32,
         max: u32,
     },
-    /// A swing landed (or missed, with 0 damage).
+    /// A swing landed (or missed, with 0 damage), and what sort of blow it was.
     Hit {
         attacker: u32,
         target: u32,
         damage: u32,
+        kind: HitKind,
     },
     Shot {
         attacker: u32,
@@ -158,6 +159,26 @@ pub enum ClientEvent {
     Working {
         entity: u32,
         at: Option<TileCoord>,
+    },
+    /// Someone, perhaps us, set off on a Line tram or arrived.
+    Riding {
+        entity: u32,
+        on: bool,
+    },
+    /// We opened a departures board.
+    Departures {
+        name: String,
+        x: i32,
+        y: i32,
+        stops: Vec<Stop>,
+    },
+    /// Someone called a tram to `at`, to ride `steps` tiles to the stop called `to`.
+    RideStarted {
+        entity: u32,
+        at: TileCoord,
+        ahead: TileCoord,
+        to: String,
+        steps: u16,
     },
     /// Our recovery cache as it now is; `None` once it is gone.
     Cache(Option<RecoveryCache>),
@@ -442,6 +463,11 @@ impl Session {
         self.send(&ClientMessage::Eat { slot });
     }
 
+    /// Call a tram to the stop whose board has this content id.
+    pub fn ride(&mut self, stop: u32) {
+        self.send(&ClientMessage::Ride { stop });
+    }
+
     /// Use up the charge cell in this inventory slot.
     pub fn use_cell(&mut self, slot: u8) {
         self.send(&ClientMessage::UseCell { slot });
@@ -650,7 +676,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         ServerMessage::DialogueSay { speaker, seq, text } => {
             vec![ClientEvent::DialogueSay { speaker, seq, text }]
         }
-        ServerMessage::DialogueOptions {
+        ServerMessage::DialogueChoices {
             speaker,
             seq,
             options,
@@ -658,6 +684,19 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             speaker,
             seq,
             options,
+        }],
+        // The server no longer sends these; read as the newer ones.
+        ServerMessage::DialogueOptions {
+            speaker,
+            seq,
+            options,
+        } => vec![ClientEvent::DialogueOptions {
+            speaker,
+            seq,
+            options: options
+                .into_iter()
+                .map(|text| DialogueOption { text, locked: None })
+                .collect(),
         }],
         ServerMessage::DialogueClosed => vec![ClientEvent::DialogueClosed],
         ServerMessage::GroundItems { added, removed } => {
@@ -680,6 +719,17 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         ServerMessage::Shot { attacker, target } => {
             vec![ClientEvent::Shot { attacker, target }]
         }
+        ServerMessage::HitKinded {
+            attacker,
+            target,
+            damage,
+            kind,
+        } => vec![ClientEvent::Hit {
+            attacker,
+            target,
+            damage,
+            kind,
+        }],
         ServerMessage::Hit {
             attacker,
             target,
@@ -688,6 +738,11 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             attacker,
             target,
             damage,
+            kind: if damage == 0 {
+                HitKind::Miss
+            } else {
+                HitKind::Hit
+            },
         }],
         ServerMessage::Adrenaline { percent } => vec![ClientEvent::Adrenaline(percent)],
         ServerMessage::Cooldowns { global, abilities } => {
@@ -712,6 +767,23 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             vec![ClientEvent::XpGained { skill, amount }]
         }
         ServerMessage::Working { entity, at } => vec![ClientEvent::Working { entity, at }],
+        ServerMessage::Riding { entity, on } => vec![ClientEvent::Riding { entity, on }],
+        ServerMessage::Departures { name, x, y, stops } => {
+            vec![ClientEvent::Departures { name, x, y, stops }]
+        }
+        ServerMessage::RideStarted {
+            entity,
+            at,
+            ahead,
+            to,
+            steps,
+        } => vec![ClientEvent::RideStarted {
+            entity,
+            at,
+            ahead,
+            to,
+            steps,
+        }],
         ServerMessage::Facing { entity, at } => vec![ClientEvent::Facing { entity, at }],
         ServerMessage::Teleported { at } => vec![ClientEvent::Teleported { at }],
         ServerMessage::RecoveryCache { cache } => vec![ClientEvent::Cache(cache)],

@@ -58,6 +58,7 @@ export type ItemKey = {items}
 export type NpcKey = {npcs}
 export type ObjectKey = {objects}
 export type Player = {{ name: string, x: number, y: number, level: number }}
+export type Option = {{ text: string, locked: string? }}
 export type Placed = {{ x: number, y: number, level: number, rot: number, width: number, length: number }}
 
 declare function on_npc(npc: NpcKey, option: string, run: (player: Player) -> ()): ()
@@ -72,7 +73,7 @@ declare function fitted(item: ItemKey): boolean
 declare function recharge(): boolean
 declare function charge(): number
 declare function say(text: string): ()
-declare function options(first: string, ...: string): number
+declare function options(first: string | Option, ...: string | Option): number
 declare function message(text: string): ()
 declare function has(item: ItemKey, count: number?): boolean
 declare function exchange(trade: {{ take: {{ [ItemKey]: number }}?, give: {{ [ItemKey]: number }}? }}): boolean

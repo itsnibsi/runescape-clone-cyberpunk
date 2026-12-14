@@ -52,7 +52,7 @@ pub const COMMANDS: [(&str, &str, &str); 11] = [
 ];
 
 /// Places `::tele` knows by name, for testing: `(name, x, y, level)`.
-pub const PLACES: [(&str, i32, i32, i16); 10] = [
+pub const PLACES: [(&str, i32, i32, i16); 11] = [
     ("junction", 32, 32, 0),
     ("hill", 28, 73, 0),
     ("pit", 6, 36, 0),
@@ -63,4 +63,6 @@ pub const PLACES: [(&str, i32, i32, i16); 10] = [
     ("highway", 345, 30, 0),
     ("acres", 473, 22, 0),
     ("railyard", 207, 52, -1),
+    // The test arena: a flat, empty square far from the world (`client/tools/make_arena.gd`).
+    ("arena", 32, 544, 0),
 ];

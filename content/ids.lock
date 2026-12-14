@@ -2,13 +2,13 @@
 version = 1
 
 [next]
-item = 34
-npc = 22
-object = 72
-var = 6
+item = 37
+npc = 29
+object = 83
+var = 10
 shop = 3
-recipe = 10
-quest = 3
+recipe = 12
+quest = 5
 ability = 12
 
 [item]
@@ -29,6 +29,7 @@ hand_line = 16
 hard_hat = 13
 nail_gun = 32
 nails = 33
+pipe_length = 35
 pipe_wrench = 6
 plank = 7
 pry_bar = 17
@@ -39,6 +40,7 @@ raw_eel = 18
 raw_mudcarp = 19
 scrap_steel = 2
 scrip = 3
+service_tag = 36
 shiv = 25
 spent_cell = 10
 spring_steel = 20
@@ -48,18 +50,25 @@ work_gloves = 14
 
 [npc]
 acres_chair = 13
+acres_clerk = 25
 acres_grocer = 14
 acres_guard = 15
+acres_nurse = 26
+acres_platform_warden = 22
 acres_resident = 16
 bank_clerk_odile = 8
 canal_fisher = 2
 clinic_medic = 3
+coke_foreman = 27
+cokeworks_hand = 23
 deep_water = 9
 dockhand_mara = 1
 eel_run = 10
 feral_dog = 12
 fishing_spot = 11
 hauler = 4
+line_passenger = 24
+model_home_hostess = 28
 scavenger = 18
 shopkeeper_bel = 5
 signal_watcher = 6
@@ -115,7 +124,10 @@ oil_drum = 8
 overpass_pillar = 50
 pine = 14
 pine_small = 15
+platform_clean = 77
 platform_edge = 29
+platform_rust = 78
+platform_soot = 79
 pylon = 61
 rail = 18
 reeds = 62
@@ -131,6 +143,9 @@ solar_array = 68
 stairs_down = 39
 stairs_up = 40
 stall_counter = 30
+station_acres = 80
+station_cokeworks = 81
+station_junction = 82
 street_lamp = 52
 teller_window = 33
 terminal = 69
@@ -141,10 +156,12 @@ workbench = 21
 yard_lamp = 11
 
 [var]
+coke_jobs = 8
 combat_style = 4
 crossing = 3
 mara_errand = 1
 mara_told = 2
+model_home = 9
 playtime = 5
 
 [shop]
@@ -159,12 +176,14 @@ cooked_mudcarp = 3
 eel_trap = 4
 nail_gun = 8
 nails = 9
+pipe_length = 11
 shiv = 5
 welding_mask = 6
 
 [quest]
 crossing = 1
 errand = 2
+model_home = 4
 
 [ability]
 brace = 1
@@ -179,8 +198,26 @@ pin = 11
 second_wind = 7
 sledge = 8
 
+[retired.item]
+relay_contact = 34
+
 [retired.npc]
 acres_teller = 17
 
 [retired.object]
+drone_acres = 74
+drone_cokeworks = 75
+drone_junction = 76
+handcar = 72
+line_wreck = 73
 strongbox = 31
+
+[retired.var]
+handcar = 6
+line_cleared = 7
+
+[retired.recipe]
+relay_contact = 10
+
+[retired.quest]
+handcar = 3

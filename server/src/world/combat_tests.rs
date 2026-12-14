@@ -1,3 +1,4 @@
+use super::combat::wake_at;
 use super::demo::open_map;
 use super::player::ConnId;
 use super::scene::{Drop, Fight, ItemInfo, NpcLife, Scene, SceneNpc, VarInfo};
@@ -5,7 +6,7 @@ use super::*;
 use crate::harness::TestWorld;
 use shared::content::GearDef;
 use shared::equipment::GearSlot;
-use shared::protocol::{ClientMessage, ServerMessage};
+use shared::protocol::{ClientMessage, HitKind, ServerMessage};
 use shared::skills::Skill;
 
 pub(super) const DOG: u32 = 1;
@@ -108,10 +109,14 @@ pub(super) fn scene(fight: Fight) -> Scene {
 }
 
 fn world_with(fight: Fight, seed: u64) -> TestWorld {
+    world_with_clinics(fight, seed, vec![t(30, 30)])
+}
+
+fn world_with_clinics(fight: Fight, seed: u64, clinics: Vec<TileCoord>) -> TestWorld {
     let cfg = WorldConfig {
         seed,
         autosave_ticks: 0,
-        clinic: Some(t(30, 30)),
+        clinics,
         ..WorldConfig::default()
     };
     TestWorld::with_scene(cfg, open_map(), scene(fight))
@@ -136,14 +141,27 @@ pub(super) fn attack(w: &mut TestWorld, c: ConnId) {
 
 /// `(attacker, target, damage)` of every swing in `out`.
 pub(super) fn swings(out: &[Outbound], conn: ConnId) -> Vec<(u32, u32, u32)> {
+    let all = kinds(out, conn).into_iter();
+    all.map(|(attacker, target, damage, _)| (attacker, target, damage))
+        .collect()
+}
+
+/// `(attacker, target, damage, kind)` of every swing in `out`. The server never sends the plain `Hit` any more.
+pub(super) fn kinds(out: &[Outbound], conn: ConnId) -> Vec<(u32, u32, u32, HitKind)> {
+    assert!(
+        !out.iter()
+            .any(|o| matches!(o.msg, ServerMessage::Hit { .. })),
+        "a plain Hit was sent"
+    );
     out.iter()
         .filter(|o| o.conn == conn)
         .filter_map(|o| match o.msg {
-            ServerMessage::Hit {
+            ServerMessage::HitKinded {
                 attacker,
                 target,
                 damage,
-            } => Some((attacker, target, damage)),
+                kind,
+            } => Some((attacker, target, damage, kind)),
             _ => None,
         })
         .collect()
@@ -691,4 +709,104 @@ fn the_client_is_told_the_style_it_chose() {
     let told = w.step(2);
     assert!(told.iter().any(|o| o.conn == c
         && matches!(&o.msg, ServerMessage::Vars { values } if values.contains(&(STYLE, 2)))));
+}
+
+fn long_fight(w: &mut TestWorld, c: ConnId) -> Vec<(u32, u32, u32, HitKind)> {
+    attack(w, c);
+    kinds(&w.beats(60), c)
+}
+
+#[test]
+fn a_swing_that_misses_is_a_miss_and_one_that_lands_is_a_hit() {
+    let mut w = world_with(
+        Fight {
+            health: 100_000,
+            ..dog()
+        },
+        1,
+    );
+    let (c, id) = joined(&mut w);
+    let mine: Vec<_> = long_fight(&mut w, c)
+        .into_iter()
+        .filter(|s| s.0 == id.0)
+        .collect();
+    let misses = mine.iter().filter(|s| s.3 == HitKind::Miss).count();
+    let hits = mine.iter().filter(|s| s.3 == HitKind::Hit).count();
+    assert!(misses > 0 && hits > 0, "{mine:?}");
+    assert!(mine.iter().all(|s| (s.3 == HitKind::Miss) <= (s.2 == 0)));
+    assert!(
+        mine.iter()
+            .all(|s| s.3 == HitKind::Miss || s.3 == HitKind::Hit)
+    );
+}
+
+#[test]
+fn a_sure_hit_is_told_as_one_and_only_once() {
+    let mut w = world_with(
+        Fight {
+            health: 100_000,
+            ..dog()
+        },
+        1,
+    );
+    let (c, id) = joined(&mut w);
+    w.world.players.get_mut(&id).unwrap().creature.sure_until = u64::MAX;
+    let mine: Vec<_> = long_fight(&mut w, c)
+        .into_iter()
+        .filter(|s| s.0 == id.0)
+        .collect();
+    assert_eq!(mine[0].3, HitKind::Sure, "{mine:?}");
+    assert!(mine[1..].iter().all(|s| s.3 != HitKind::Sure), "{mine:?}");
+}
+
+fn killer() -> Fight {
+    Fight {
+        attack: 99,
+        strength: 99,
+        damage: 500,
+        accuracy: 500,
+        ..dog()
+    }
+}
+
+/// Where a player knocked out beside the dog wakes, with these clinics.
+fn wakes_at(clinics: Vec<TileCoord>) -> TileCoord {
+    let mut w = world_with_clinics(killer(), 1, clinics.clone());
+    let c = w.join_carrying(t(HOME.0 - 1, HOME.1), &[]);
+    w.step(1);
+    attack(&mut w, c);
+    for _ in 0..60 {
+        w.beat();
+        if clinics.contains(&w.pos(c)) {
+            break;
+        }
+    }
+    w.pos(c)
+}
+
+#[test]
+fn being_knocked_out_wakes_you_at_the_nearest_clinic() {
+    let (far, near) = (t(30, 30), t(HOME.0 + 2, HOME.1 + 2));
+    assert_eq!(wakes_at(vec![far, near]), near);
+    assert_eq!(wakes_at(vec![near, far]), near);
+    assert_eq!(wakes_at(vec![far]), far);
+}
+
+#[test]
+fn clinics_the_same_distance_away_always_pick_the_same_one() {
+    // Three tiles from the fall, either side.
+    let (a, b) = (t(HOME.0 - 4, HOME.1), t(HOME.0 + 2, HOME.1));
+    assert_eq!(wakes_at(vec![a, b]), wakes_at(vec![b, a]));
+}
+
+#[test]
+fn wake_at_prefers_the_same_level_then_the_nearest_then_the_spawn() {
+    let spawn = t(1, 1);
+    let up = |x, y| TileCoord::new(x, y, 1);
+    let from = t(10, 10);
+    assert_eq!(wake_at(&[], spawn, from), spawn);
+    // A far clinic on the same level beats a near one on another.
+    assert_eq!(wake_at(&[up(11, 10), t(40, 10)], spawn, from), t(40, 10));
+    // With none on the level, the nearest anywhere.
+    assert_eq!(wake_at(&[up(50, 10), up(12, 10)], spawn, from), up(12, 10));
 }

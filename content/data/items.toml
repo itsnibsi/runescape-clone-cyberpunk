@@ -301,3 +301,19 @@ stackable = true
 tradeable = true
 actions = ["Equip"]
 wear = { slot = "ammo" }
+
+
+[item.pipe_length]
+model = "items/pipe_length.tscn"
+name = "Pipe length"
+examine = "Two metres of steel with the right bore. The cokeworks never has enough."
+value = 12
+weight_g = 1800
+tradeable = true
+
+[item.service_tag]
+model = "items/service_tag.tscn"
+name = "Service tag"
+examine = "Brass, stamped LINE CO. ESTATES, UNIT 14. Warm, as though it were still working."
+value = 0
+weight_g = 30

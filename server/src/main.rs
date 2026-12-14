@@ -64,19 +64,20 @@ async fn main() {
 
     tracing::info!(squares = map.squares, spawn = ?map.spawn, "maps loaded");
 
-    // The clinic is wherever its medic stands; a knocked-out player wakes there.
-    let clinic = map
+    // A clinic is wherever a placed NPC marked `clinic` stands; a knocked-out player wakes at the nearest.
+    let clinics: Vec<_> = map
         .npcs
         .iter()
-        .find(|n| n.key == "npc.clinic_medic")
-        .map(|n| shared::coords::TileCoord::new(n.x, n.y, n.plane));
+        .filter(|n| content.defs.npcs.get(&n.key).is_some_and(|d| d.clinic))
+        .map(|n| shared::coords::TileCoord::new(n.x, n.y, n.plane))
+        .collect();
     let zones = shared::zones::load(&cli.content).unwrap_or_else(|e| {
         eprintln!("{e}");
         std::process::exit(1);
     });
     let mut world = WorldConfig {
         spawn: map.spawn,
-        clinic,
+        clinics,
         zones,
         dev: cli.dev,
         ..WorldConfig::default()

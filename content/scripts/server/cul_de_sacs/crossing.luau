@@ -93,7 +93,9 @@ on_object("object.filing_cabinet", "Search", function()
         message("The drawer marked CROSSING is jammed. Prying it open needs Salvaging 5.")
     else
         set_var("var.crossing", 3)
-        message("You ease the drawer off its runner. The deed was signed out to the marshalling yard and never returned.")
+        message(
+            "You ease the drawer off its runner. The deed was signed out to the marshalling yard and never returned."
+        )
         message("The yard is under the embankment, west of the cokeworks. Look for a manhole.")
     end
 end)

@@ -1,17 +1,25 @@
 extends Control
-## The ability bar: twelve slots, keys 1 to 0, - and =, with adrenaline along the top. Slots fill by dragging from the
+## The ability bar: twelve slots, keys 1 to 0, - and =, with health, adrenaline and implant charge in a strip along the top. Slots fill by dragging from the
 ## ability book or from one another; which ability is where is saved with the interface layout.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const AbilityIcon := preload("res://scripts/ui/ability_icon.gd")
 const AbilityState := preload("res://scripts/ui/ability_state.gd")
+const WindowIcons := preload("res://scripts/ui/window_icons.gd")
+const Keybinds := preload("res://scripts/ui/keybinds.gd")
 
 const SLOTS := 12
-const KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
-const KEY_NAMES := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="]
-const MAX_CELL := 44.0
-const METER := 6.0
-const METER_COLOR := UiTheme.ADRENALINE
+const MAX_CELL := 48.0
+## Height of the strip of vitals above the slots.
+const VITALS := 16.0
+## The space round everything, inside the window's own padding: the same above the bars, below the slots and at both
+## sides, measured to what is drawn (a slot's cell reaches 2 px beyond its box).
+const INSET := 4.0
+const BOX_MARGIN := 2.0
+## The column at the right-hand end that holds the padlock.
+const LOCK_COLUMN := 20.0
+## Health at or under this share is drawn brighter, so it is noticed without flashing.
+const HURT := 0.3
 ## How long a slot stays lit after a press.
 const FLASH := 0.15
 
@@ -19,6 +27,8 @@ const FLASH := 0.15
 signal menu_requested(slot: int, at: Vector2)
 ## Which ability is where has been changed by the player's hand.
 signal arranged(keys: Array)
+## The padlock at the end of the vitals strip was clicked.
+signal lock_pressed
 
 var state: AbilityState
 var slots: Array = []  # ability key or "" for each slot
@@ -27,6 +37,11 @@ var _cells: Array = []
 var _flash := {}  # slot -> seconds left
 var _hover := -1
 var _busy := false  # something was moving on the last frame
+var _health := Vector2i(100, 100)
+var _fitted := false  # an implant is fitted, so its charge shows
+var _locked := false  # the interface is locked: the padlock shows shut
+var _lock_hot := false
+var _top := INSET  # where the vitals strip starts
 
 func _init(shared: AbilityState) -> void:
 	state = shared
@@ -64,6 +79,8 @@ func set_slots(keys: Array) -> void:
 
 ## Put `key` in `slot`. It is on the bar once: whatever was there takes its old place.
 func place(key: String, slot: int) -> void:
+	if _locked:
+		return
 	var from := slots.find(key)
 	if from == slot:
 		return
@@ -74,6 +91,8 @@ func place(key: String, slot: int) -> void:
 	arranged.emit(slots.duplicate())
 
 func remove(slot: int) -> void:
+	if _locked:
+		return
 	slots[slot] = ""
 	refresh()
 	arranged.emit(slots.duplicate())
@@ -91,6 +110,91 @@ func press_slot(slot: int) -> void:
 	_flash[slot] = FLASH
 	state.press(def.id)
 	refresh()
+
+## Whether the interface is locked: the padlock shows shut and abilities stay where they are.
+func is_locked() -> bool:
+	return _locked
+
+## Lock or unlock, as the padlock shows it.
+func set_locked(on: bool) -> void:
+	if on != _locked:
+		_locked = on
+		queue_redraw()
+
+## The padlock: a square in its own column at the very end of the bar, centred up and down, in this control's own space.
+func lock_rect() -> Rect2:
+	return Rect2(size.x - LOCK_COLUMN, floorf((size.y - LOCK_COLUMN) / 2.0), LOCK_COLUMN, LOCK_COLUMN)
+
+## The padlock on screen.
+func lock_global_rect() -> Rect2:
+	return Rect2(get_global_rect().position + lock_rect().position, lock_rect().size)
+
+## What a click on the padlock at a screen point does, as `[text, colour]` parts for the pointer's tip, or none.
+func tip_at(point: Vector2) -> Array:
+	if not visible or not lock_global_rect().has_point(point):
+		return []
+	return [["Unlock " if _locked else "Lock ", UiTheme.TEXT], ["interface and bar (Ctrl+L)", UiTheme.LABEL]]
+
+## Health, as the server last said it.
+func set_health(current: int, maximum: int) -> void:
+	if Vector2i(current, maximum) != _health:
+		_health = Vector2i(current, maximum)
+		queue_redraw()
+
+## Whether an implant is fitted; the charge bar shows only then.
+func set_fitted(fitted: bool) -> void:
+	if fitted != _fitted:
+		_fitted = fitted
+		queue_redraw()
+
+## The vitals strip: `[name, rect, text, tooltip, share, color]` for each bar, health then adrenaline then charge.
+func vitals() -> Array:
+	var health_share := clampf(float(_health.x) / float(maxi(_health.y, 1)), 0.0, 1.0)
+	var bars := [
+		["health", str(_health.x), "Health %d / %d" % [_health.x, _health.y], health_share,
+			UiTheme.LIFE.lightened(0.25) if health_share < HURT else UiTheme.LIFE],
+		["adrenaline", "%d%%" % state.adrenaline, "Adrenaline %d%%" % state.adrenaline, state.adrenaline / 100.0,
+			UiTheme.ADRENALINE],
+	]
+	if _fitted:
+		bars.append(["charge", "%d%%" % state.charge, "Implant charge %d%%" % state.charge, state.charge / 100.0,
+			UiTheme.CHARGE])
+	# Equal widths, spanning the slots; with one row of slots two bars take six each and three take four each, so their
+	# edges fall on the slots' edges.
+	var first: Control = _cells[0]
+	var last: Control = _cells[SLOTS - 1]
+	var left := first.position.x + BOX_MARGIN
+	var width := last.position.x + last.size.x - first.position.x - BOX_MARGIN * 2.0
+	if first.position.y != last.position.y:
+		left = INSET
+		width = size.x - LOCK_COLUMN - UiTheme.TIGHT - INSET * 2.0
+	var step := (width + UiTheme.TIGHT) / bars.size()
+	var shown := []
+	for i in bars.size():
+		var bar: Array = bars[i]
+		shown.append([bar[0], Rect2(left + step * i, _top, step - UiTheme.TIGHT, VITALS), bar[1], bar[2], bar[3], bar[4]])
+	return shown
+
+## What the vitals read, as "health adrenaline charge", for tests.
+func vitals_text() -> String:
+	return " ".join(vitals().map(func(bar: Array) -> String: return bar[2]))
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var over := lock_rect().has_point(event.position)
+		if over != _lock_hot:
+			_lock_hot = over
+			queue_redraw()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and lock_rect().has_point(event.position):
+		accept_event()
+		if event.pressed:
+			lock_pressed.emit()
+
+func _get_tooltip(at_position: Vector2) -> String:
+	for bar: Array in vitals():
+		if bar[1].has_point(at_position):
+			return bar[3]
+	return ""
 
 func cell_rect(slot: int) -> Rect2:
 	return _cells[slot].get_global_rect()
@@ -120,7 +224,8 @@ static func tooltip_of(shared: AbilityState, def: Dictionary) -> String:
 
 ## As many columns as make the slots largest.
 func _arrange() -> void:
-	var room := (size - Vector2(0.0, METER + UiTheme.TIGHT)).max(Vector2.ONE)
+	var room := Vector2(size.x - (INSET - BOX_MARGIN) * 2.0 - LOCK_COLUMN - UiTheme.TIGHT,
+		size.y - INSET * 2.0 - VITALS - UiTheme.TIGHT + BOX_MARGIN * 2.0).max(Vector2.ONE)
 	var best := 0.0
 	var across := SLOTS
 	for columns: int in [12, 6, 4, 3, 2]:
@@ -129,10 +234,13 @@ func _arrange() -> void:
 			best = side
 			across = columns
 	best = floorf(best)
-	var left := floorf((size.x - best * across) / 2.0)
+	var rows := ceili(float(SLOTS) / across)
+	var left := INSET - BOX_MARGIN + floorf((room.x - best * across) / 2.0)
+	# Room to spare up and down is shared, so the gap above the bars matches the gap below the slots.
+	_top = INSET + floorf(maxf(room.y - best * rows, 0.0) / 2.0)
 	for i in SLOTS:
 		@warning_ignore("integer_division")
-		var at := Vector2(left + (i % across) * best, METER + UiTheme.TIGHT + (i / across) * best)
+		var at := Vector2(left + (i % across) * best, _top + VITALS + UiTheme.TIGHT - BOX_MARGIN + (i / across) * best)
 		_cells[i].position = at
 		_cells[i].size = Vector2(best, best)
 	refresh()
@@ -154,18 +262,23 @@ func _process(delta: float) -> void:
 	_busy = moving
 
 func _draw() -> void:
-	var first: Control = _cells[0]
-	var last: Control = _cells[SLOTS - 1]
-	var left := first.position.x
-	var width := last.position.x + last.size.x - left
-	if first.position.y != last.position.y:
-		left = 0.0
-		width = size.x
-	var track := Rect2(left + 2.0, 0.0, width - 4.0, METER)
-	draw_rect(track, Color(0.0, 0.0, 0.0, 0.45))
-	draw_rect(Rect2(track.position, Vector2(track.size.x * state.adrenaline / 100.0, METER)), METER_COLOR)
-	# Where a threshold ability becomes possible.
-	draw_rect(Rect2(track.position.x + track.size.x / 2.0, 0.0, 1.0, METER), Color(1.0, 1.0, 1.0, 0.35))
+	var font := get_theme_default_font()
+	var pad := lock_rect()
+	if _locked or _lock_hot:
+		draw_rect(pad, Color(1.0, 1.0, 1.0, 0.08 if _locked else 0.05))
+	WindowIcons.draw(self, "lock" if _locked else "unlock", pad.position + (pad.size - Vector2(12.0, 12.0)) / 2.0, 12.0,
+		UiTheme.TEXT if _locked or _lock_hot else Color(UiTheme.DIM, 0.8))
+	for bar: Array in vitals():
+		var track: Rect2 = bar[1]
+		draw_rect(track, Color(0.0, 0.0, 0.0, 0.45))
+		draw_rect(Rect2(track.position, Vector2(track.size.x * bar[4], track.size.y)), Color(bar[5], 0.9))
+		draw_rect(track, Color(1.0, 1.0, 1.0, 0.07), false, 1.0)
+		if bar[0] == "adrenaline":  # where a threshold ability becomes possible
+			draw_rect(Rect2(track.position.x + track.size.x / 2.0, track.position.y, 1.0, VITALS), Color(1.0, 1.0, 1.0, 0.35))
+		var extent := font.get_string_size(bar[2], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL)
+		var at := Vector2(track.get_center().x - extent.x / 2.0, track.get_center().y - extent.y / 2.0 + font.get_ascent(UiTheme.FONT_SMALL))
+		draw_string_outline(font, at, bar[2], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL, 3, Color.BLACK)
+		draw_string(font, at, bar[2], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL, UiTheme.TEXT)
 
 func _draw_cell(slot: int, cell: Control) -> void:
 	var box := Rect2(Vector2.ZERO, cell.size).grow(-2.0)
@@ -203,7 +316,7 @@ func _draw_cell(slot: int, cell: Control) -> void:
 		for x: float in [box.position.x, box.end.x - 2.0]:
 			for y: float in [box.position.y, box.end.y - 7.0]:
 				cell.draw_rect(Rect2(x, y, 2.0, 7.0), UiTheme.AMBER)
-	cell.draw_string(font, box.position + Vector2(3.0, 11.0), KEY_NAMES[slot], HORIZONTAL_ALIGNMENT_LEFT, -1, 10,
+	cell.draw_string(font, box.position + Vector2(3.0, 11.0), Keybinds.current.slot_label(slot), HORIZONTAL_ALIGNMENT_LEFT, -1, 10,
 		UiTheme.DIM)
 
 ## A click uses it when the button comes up where it went down, so that a drag does not.
@@ -222,13 +335,13 @@ func _on_cell_input(event: InputEvent, slot: int, cell: Control) -> void:
 		menu_requested.emit(slot, event.global_position)
 
 func _drag_from(_at: Vector2, slot: int) -> Variant:
-	if slots[slot] == "":
+	if slots[slot] == "" or _locked:
 		return null
 	_cells[slot].set_drag_preview(preview_of(slots[slot]))
 	return {"ability": slots[slot]}
 
 func _can_drop(_at: Vector2, data: Variant) -> bool:
-	return data is Dictionary and data.has("ability")
+	return not _locked and data is Dictionary and data.has("ability")
 
 func _drop(_at: Vector2, data: Variant, slot: int) -> void:
 	place(data.ability, slot)

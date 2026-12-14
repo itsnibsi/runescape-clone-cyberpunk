@@ -104,7 +104,7 @@ fn a_handler_asks_in_order_and_gets_answers_back() {
     let mut s = start(&host);
     let mut next = |answer| host.resume(&mut s, answer);
     assert_eq!(next(Answer::Go), say("Hello Ada"));
-    let both = vec!["a".to_string(), "b".to_string()];
+    let both = vec![Choice::open("a"), Choice::open("b")];
     assert_eq!(next(Answer::Go), Step::Ask(Request::Options(both)));
     assert_eq!(
         next(Answer::Choice(1)),
@@ -487,4 +487,32 @@ fn level_of_asks_for_a_real_skill() {
         Step::Ask(Request::Level(shared::skills::Skill::Salvaging))
     );
     assert!(failure("level_of(\"juggling\")").contains("no skill juggling"));
+}
+
+#[test]
+fn an_option_may_be_locked_with_a_reason() {
+    let host =
+        talking(r#"options("a", { text = "b", locked = "Needs Smithing 20" }, { text = "c" })"#);
+    let mut s = start(&host);
+    let choices = vec![
+        Choice::open("a"),
+        Choice {
+            text: "b".into(),
+            locked: Some("Needs Smithing 20".into()),
+        },
+        Choice::open("c"),
+    ];
+    assert_eq!(
+        host.resume(&mut s, Answer::Go),
+        Step::Ask(Request::Options(choices))
+    );
+}
+
+#[test]
+fn a_malformed_locked_option_is_refused() {
+    failure("options({ locked = 'why' })");
+    failure("options({ text = 'a', locked = {} })");
+    failure("options({ text = 'a', other = 1 })");
+    failure("options({ text = 'a', locked = '' })");
+    failure("options({ text = 'a', locked = string.rep('a', 501) })");
 }

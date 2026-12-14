@@ -30,6 +30,19 @@ static func draw(on: CanvasItem, id: String, at: Vector2, side: float, color: Co
 			on.draw_rect(Rect2(5, 3, 14, 18), color, false, 2.0)
 			for line in 3:
 				on.draw_rect(Rect2(8, 7 + line * 4, 8, 2), color)
+		"lock":
+			on.draw_rect(Rect2(6, 11, 12, 9), color)
+			on.draw_arc(Vector2(12, 11), 4.5, PI, TAU, 16, color, 2.0, true)
+		"unlock":
+			on.draw_rect(Rect2(6, 11, 12, 9), color)
+			on.draw_arc(Vector2(12, 6), 4.5, PI, TAU, 16, color, 2.0, true)
+			on.draw_line(Vector2(7.5, 6), Vector2(7.5, 11), color, 2.0)
+		"options":
+			# A cog: a ring with four teeth.
+			on.draw_arc(Vector2(12, 12), 6.0, 0.0, TAU, 24, color, 2.5, true)
+			for tooth in 4:
+				var along := Vector2.from_angle(tooth * PI / 2.0)
+				on.draw_line(Vector2(12, 12) + along * 7.0, Vector2(12, 12) + along * 11.0, color, 3.0)
 		"skills":
 			for bar: Rect2 in [Rect2(4, 13, 4, 8), Rect2(10, 8, 4, 13), Rect2(16, 3, 4, 18)]:
 				on.draw_rect(bar, color)

@@ -9,7 +9,7 @@
 //! server position.
 
 use super::ClientEvent;
-use shared::constants::{TICK_MS, TICKS_PER_BEAT, step_ticks};
+use shared::constants::{RIDE_STEP_TICKS, TICK_MS, TICKS_PER_BEAT, ride_step_ticks, step_ticks};
 use shared::coords::TileCoord;
 use std::collections::{BTreeMap, VecDeque};
 use std::time::{Duration, Instant};
@@ -26,12 +26,15 @@ pub enum Motion {
     Standing,
     Walking,
     Running,
+    /// On a Line drone: carried along, not walking.
+    Riding,
 }
 
 struct Seg {
     to: (f32, f32),
     dur: Duration,
     run: bool,
+    ride: bool,
 }
 
 struct Entity {
@@ -43,6 +46,11 @@ struct Entity {
     segs: VecDeque<Seg>,
     /// Newest tick applied to this entity; older or repeated ticks are ignored.
     last_tick: u64,
+    /// On a Line tram: it is carried, not animated, at [`RIDE_STEP_TICKS`] a tile but for the pulling away and braking.
+    riding: bool,
+    /// Tiles of the ride taken, and in all (0 if not told: no easing).
+    ride_taken: u32,
+    ride_total: u32,
 }
 
 fn xy(t: TileCoord) -> (f32, f32) {
@@ -57,6 +65,9 @@ impl Entity {
             start: now,
             segs: VecDeque::new(),
             last_tick: tick,
+            riding: false,
+            ride_taken: 0,
+            ride_total: 0,
         }
     }
 
@@ -88,12 +99,22 @@ impl Entity {
         if self.segs.is_empty() {
             self.start = now;
         }
-        let dur = Duration::from_millis(step_ticks(run) * TICK_MS);
         for &s in steps {
+            let ticks = if self.riding && self.ride_total > 0 {
+                let ticks = ride_step_ticks(self.ride_taken, self.ride_total);
+                self.ride_taken += 1;
+                ticks
+            } else if self.riding {
+                RIDE_STEP_TICKS
+            } else {
+                step_ticks(run)
+            };
+            let dur = Duration::from_millis(ticks * TICK_MS);
             self.segs.push_back(Seg {
                 to: xy(s),
                 dur,
                 run,
+                ride: self.riding,
             });
         }
         self.tile = *steps.last().expect("non-empty");
@@ -110,7 +131,9 @@ impl Entity {
 
     fn motion_at(&self, now: Instant) -> Motion {
         let of = |seg: &Seg| {
-            if seg.run {
+            if seg.ride {
+                Motion::Riding
+            } else if seg.run {
                 Motion::Running
             } else {
                 Motion::Walking
@@ -203,6 +226,21 @@ impl EntityTable {
                     }
                 }
             }
+            ClientEvent::Riding { entity, on } => {
+                if let Some(e) = self.entities.get_mut(entity) {
+                    e.riding = *on;
+                    if !*on {
+                        e.ride_taken = 0;
+                        e.ride_total = 0;
+                    }
+                }
+            }
+            ClientEvent::RideStarted { entity, steps, .. } => {
+                if let Some(e) = self.entities.get_mut(entity) {
+                    e.ride_taken = 0;
+                    e.ride_total = u32::from(*steps);
+                }
+            }
             ClientEvent::Message { .. }
             | ClientEvent::Chat { .. }
             | ClientEvent::Inventory(_)
@@ -212,6 +250,7 @@ impl EntityTable {
             | ClientEvent::Bank(_)
             | ClientEvent::BankClosed
             | ClientEvent::ShopOpened { .. }
+            | ClientEvent::Departures { .. }
             | ClientEvent::Shop(_)
             | ClientEvent::ShopClosed
             | ClientEvent::MakeOpened(_)
@@ -341,6 +380,27 @@ mod tests {
         assert_eq!(running.motion_at(1, t0 + MS(150)), Motion::Running);
         assert_eq!(running.motion_at(1, t0 + MS(600)), Motion::Standing);
         assert_eq!(running.motion_at(99, t0), Motion::Standing);
+        // A rider's steps take one tick and are carried, not walked.
+        let mut rider = EntityTable::new();
+        rider.apply(
+            &ClientEvent::Welcome {
+                player_id: 1,
+                tick: 1,
+                position: TileCoord::new(32, 32, 0),
+            },
+            t0,
+        );
+        rider.apply(
+            &ClientEvent::Riding {
+                entity: 1,
+                on: true,
+            },
+            t0,
+        );
+        moved(&mut rider, 2, 1, &[TileCoord::new(33, 32, 0)], true, t0);
+        assert_eq!(rider.motion_at(1, t0 + MS(100)), Motion::Riding);
+        assert_eq!(rider.position_at(1, t0 + MS(50)), Some((32.5, 32.0)));
+        assert_eq!(rider.position_at(1, t0 + MS(100)), Some((33.0, 32.0)));
     }
 
     #[test]

@@ -30,10 +30,10 @@ Any two creatures can fight; creatures are all melee. Looks are placeholders.
   a beat while idle. A player who is working or walking away is not pulled into a fight by being hit.
 - **Death of an NPC:** its drops (the `always` table, then one pick from `main` by weight, `nothing` being a weight)
   fall where it stood, the killer's alone for 100 beats (audit `npc_drop`). It comes back at home after `respawn` beats.
-- **Death of a player:** wake at the clinic (the medic's tile) at full health, fight over. Worn gear stays on;
+- **Death of a player:** wake at the nearest clinic (the tile of a placed NPC marked `clinic = true`, on the same level if there is one, ties to the lower coordinates; the spawn if there is none) at full health, fight over. Worn gear stays on;
   everything carried goes into a recovery cache (below).
 - **Client:** a health bar over anyone hurt (one shader, `health_bar.gdshader`, so the fill cannot drift from its frame),
-  hit numbers that rise from the target (0 is a miss), and Health in the Skills window. A model that animates itself
+  hit splats that rise from the target's waist, drawn by kind (`HitKind`, `hit_badge.gd`): a white number on a badge, `-` for a miss, and a badge shape and colour of its own for each kind (octagon hit, circle miss, shield guarded, diamond sure, hexagon over time); blows landing together fan out. The name over a hurt creature lifts clear of its bar. Health in the Skills window. A model that animates itself
   (`set_motion`) and carries `metadata/height` can stand in for a rigged person.
 - **Dev:** `::setlevel constitution <n>` also fills health.
 
@@ -111,7 +111,7 @@ worn item (`speed` only on a main-hand weapon, and required there); `heal` and `
   10%. Food heals at once and always says so in chat ("You eat the fish. It heals 30."), even at full health.
 - Safe zones are tile rectangles in `content/zones.toml` (`shared::zones`; not named in the game). No fight may start in
   one (refused with "You can't fight here.") and any fight ends when either side is inside. The junction town is one.
-- The health orb under the run orb on the minimap always shows health; its tooltip has the numbers.
+- The health bar on the ability bar always shows health; its tooltip has the numbers.
 
 ## Known gaps
 - Someone who comes into view of a hurt creature sees it unhurt until its health next changes.

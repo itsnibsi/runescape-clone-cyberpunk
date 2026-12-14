@@ -25,6 +25,8 @@ enum Outcome {
     /// Take what fits out of their recovery cache.
     Recover,
     OpenBank,
+    /// Read this departures board.
+    OpenDepartures(ObjectKey),
     OpenShop(u32),
     /// Start gathering from it.
     Gather(Target),
@@ -392,6 +394,10 @@ impl World {
                     self.open_bank(id);
                     continue;
                 }
+                Outcome::OpenDepartures(key) => {
+                    self.open_departures(id, key, out);
+                    continue;
+                }
                 Outcome::OpenShop(shop) => {
                     self.open_shop(id, shop);
                     continue;
@@ -558,6 +564,11 @@ impl World {
             }
             if option == "Bank" {
                 return Some(Outcome::OpenBank);
+            }
+            if option == "Departures"
+                && let Target::Object(key) = action.target
+            {
+                return Some(Outcome::OpenDepartures(key));
             }
             if option == "Trade"
                 && let Some(shop) = found.shop

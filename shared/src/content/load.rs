@@ -45,6 +45,7 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
     loader.check_varbits();
     loader.check_shops();
     loader.check_gathering();
+    loader.check_cleared();
     loader.check_drops();
     loader.check_recipes();
     loader.check_implants();
@@ -305,6 +306,23 @@ impl Loader {
         }
     }
 
+    /// An object that a var clears needs a synced var, or the client could not hide it.
+    fn check_cleared(&mut self) {
+        let mut problems = Vec::new();
+        for (key, def) in &self.defs.objects {
+            let Some(var) = &def.cleared_by else { continue };
+            match self.defs.vars.get(var) {
+                Some(v) if v.sync => {}
+                Some(_) => problems.push((key.clone(), format!("{var} must be sync = true"))),
+                None => problems.push((key.clone(), format!("no such var {var:?}"))),
+            }
+        }
+        for (key, message) in problems {
+            let file = self.seen[&key].clone();
+            self.error(&file, Some(&key), message);
+        }
+    }
+
     /// What gathering gives and needs, once every file is in.
     fn check_gathering(&mut self) {
         let objects = self.defs.objects.iter();
@@ -394,6 +412,20 @@ impl Loader {
             for item in quest.steps.iter().filter_map(|s| s.having.as_ref()) {
                 if !known(item, "item.") {
                     problems.push((key.clone(), format!("no such item {item:?}")));
+                }
+            }
+            // An ending is a state after the last step: positive, and with no step of its own.
+            for value in quest.done.iter().flat_map(|d| &d.at) {
+                if *value < 1 {
+                    problems.push((
+                        key.clone(),
+                        format!("an ending at {value} must be 1 or more"),
+                    ));
+                } else if quest.steps.iter().any(|s| s.at.contains(value)) {
+                    problems.push((
+                        key.clone(),
+                        format!("an ending at {value} still has a step"),
+                    ));
                 }
             }
         }

@@ -57,6 +57,9 @@ pub mod player;
 mod quest_tests;
 #[cfg(test)]
 mod ranged_tests;
+mod ride;
+#[cfg(test)]
+mod ride_tests;
 pub mod scene;
 mod shop;
 #[cfg(test)]
@@ -93,7 +96,7 @@ use shared::collision::{CollisionFlags, CollisionMap};
 use shared::commands::PLACES;
 use shared::constants::{
     MAX_LAYOUT_BYTES, RUN_DRAIN_PER_BEAT, RUN_ENERGY_MAX, RUN_REGEN_PER_BEAT, TICKS_PER_BEAT,
-    step_ticks,
+    ride_step_ticks, step_ticks,
 };
 use shared::content::AbilityDef;
 use shared::coords::TileCoord;
@@ -112,8 +115,8 @@ pub const DEFAULT_MAX_INTENTS_PER_TICK: usize = 4;
 
 pub struct WorldConfig {
     pub spawn: TileCoord,
-    /// Where a player who is knocked out wakes; the spawn if unset.
-    pub clinic: Option<TileCoord>,
+    /// Where a player who is knocked out may wake: the nearest of these, else the spawn.
+    pub clinics: Vec<TileCoord>,
     /// Tile rectangles with a rule (`shared::zones`).
     pub zones: Vec<shared::zones::Zone>,
     pub max_intents_per_player_per_tick: usize,
@@ -132,7 +135,7 @@ impl Default for WorldConfig {
     fn default() -> Self {
         Self {
             spawn: TileCoord::new(32, 32, 0),
-            clinic: None,
+            clinics: Vec::new(),
             zones: Vec::new(),
             max_intents_per_player_per_tick: DEFAULT_MAX_INTENTS_PER_TICK,
             autosave_ticks: DEFAULT_AUTOSAVE_TICKS,
@@ -167,6 +170,11 @@ pub struct World {
     npcs: BTreeMap<u32, Npc>,
     rng: Rng,
     objects: BTreeMap<ObjectKey, SceneObject>,
+    /// Track the Line trams run on.
+    rails: BTreeSet<(i32, i32, i16)>,
+    /// Where they stop, and what each stop is called.
+    stops: Vec<scene::LineStop>,
+    stop_names: Vec<String>,
     /// Tiles that can be reached across.
     counters: BTreeSet<(i32, i32)>,
     /// Next entity id; players and NPCs share the space.
@@ -262,6 +270,9 @@ impl World {
             npcs,
             rng,
             objects: scene.objects,
+            rails: scene.rails,
+            stops: scene.stops,
+            stop_names: scene.stop_names,
             counters: scene.counters,
             pathfinds_last_tick: 0,
             saves: Vec::new(),
@@ -320,6 +331,8 @@ impl World {
         self.stage_actions(&mut out);
         self.stage_dialogue(&mut out);
         let mut moves = self.stage_movement();
+        self.end_rides();
+        self.stage_stations(&mut out);
         self.stage_combat();
         moves.extend(self.stage_npcs());
         self.stage_items();
@@ -399,6 +412,8 @@ impl World {
                         self.use_cell(id, slot, out);
                     } else if let ClientMessage::UseAbility { ability } = msg {
                         presses.insert(id, ability);
+                    } else if let ClientMessage::Ride { stop } = msg {
+                        self.ride(id, stop, out);
                     } else if let ClientMessage::SetCombatStyle { style } = msg {
                         self.set_combat_style(id, style);
                     } else if let ClientMessage::Unequip { slot } = msg {
@@ -452,7 +467,11 @@ impl World {
         }
         self.pathfinds_last_tick = 0;
         for (id, order) in orders {
-            self.obey(id, order);
+            if self.is_riding(id) {
+                self.ride_order(id, out);
+            } else {
+                self.obey(id, order);
+            }
         }
         for (id, ability) in presses {
             self.press_ability(id, ability);
@@ -538,9 +557,20 @@ impl World {
                 implants_dirty: !profile.implants.is_empty(),
                 implants: Container::from_items(ImplantSlot::ALL.len(), &profile.implants),
                 charge: profile.charge.min(CHARGE_MAX),
+                known_stops: match &profile.known_stops {
+                    Some(known) => known.iter().copied().collect(),
+                    None => self.stops.iter().map(|s| s.object).collect(),
+                },
                 charge_sent: None,
                 cache_dirty: profile.cache.is_some(),
                 cache: profile.cache,
+                riding: false,
+                ride_to: None,
+                ride_taken: 0,
+                ride_total: 0,
+                ride_exit: 0,
+                ride_announce: None,
+                ride_sent: false,
             },
         );
         self.start_health(id, profile.health);
@@ -580,11 +610,18 @@ impl World {
             if player.busy == 0
                 && let Some(step) = player.path.pop_front()
             {
-                let running = player.run && player.run_energy > 0;
-                player.busy = step_ticks(running);
-                player.ran = running;
+                // A tram always runs, and nothing pays for it.
+                let running = player.riding || (player.run && player.run_energy > 0);
+                player.busy = if player.riding {
+                    let ticks = ride_step_ticks(player.ride_taken, player.ride_total);
+                    player.ride_taken += 1;
+                    ticks
+                } else {
+                    step_ticks(running)
+                };
+                player.ran = running && !player.riding;
                 player.pos = step;
-                if running {
+                if player.ran {
                     // The two tiles of a beat share its cost; the second takes the odd point.
                     let cost = costs[&player.id][usize::from(player.half_paid)];
                     player.half_paid = !player.half_paid;
@@ -651,6 +688,29 @@ impl World {
                 (p.id.0, (now, now != p.work_sent))
             })
             .collect();
+        // And whether each is on a handcar.
+        let riding: BTreeMap<u32, (bool, bool)> = self
+            .players
+            .values()
+            .map(|p| (p.id.0, (p.riding, p.riding != p.ride_sent)))
+            .collect();
+        // The tram called by each who has just set off.
+        let started: BTreeMap<u32, ServerMessage> = self
+            .players
+            .values()
+            .filter(|p| p.riding && p.riding != p.ride_sent)
+            .filter_map(|p| {
+                let (at, ahead, to, steps) = p.ride_announce.clone()?;
+                let msg = ServerMessage::RideStarted {
+                    entity: p.id.0,
+                    at,
+                    ahead,
+                    to,
+                    steps,
+                };
+                Some((p.id.0, msg))
+            })
+            .collect();
         let tick = self.tick;
         for (&id, player) in self.players.iter_mut() {
             let mut left = Vec::new();
@@ -706,6 +766,25 @@ impl World {
             let switched = seen_before.iter().copied().chain([id.0]);
             let switched = switched.filter(|id| working.get(id).is_some_and(|w| w.1));
             let busy: Vec<u32> = busy.chain(switched).collect();
+            let on_cars: Vec<Outbound> = entered
+                .iter()
+                .map(|e| e.id)
+                .filter(|id| riding.get(id).is_some_and(|r| r.0))
+                .chain(
+                    seen_before
+                        .iter()
+                        .copied()
+                        .chain([id.0])
+                        .filter(|id| riding.get(id).is_some_and(|r| r.1)),
+                )
+                .map(|entity| Outbound {
+                    conn: player.conn,
+                    msg: ServerMessage::Riding {
+                        entity,
+                        on: riding[&entity].0,
+                    },
+                })
+                .collect();
             if !entered.is_empty() || !left.is_empty() {
                 out.push(Outbound {
                     conn: player.conn,
@@ -717,6 +796,12 @@ impl World {
                 });
             }
             out.extend(dressed);
+            let calls = seen_before.iter().copied().chain([id.0]);
+            out.extend(calls.filter_map(|e| started.get(&e)).map(|msg| Outbound {
+                conn: player.conn,
+                msg: msg.clone(),
+            }));
+            out.extend(on_cars);
             out.extend(busy.into_iter().map(|entity| Outbound {
                 conn: player.conn,
                 msg: ServerMessage::Working {
@@ -751,6 +836,8 @@ impl World {
         for (id, player) in self.players.iter_mut() {
             player.looks_sent.clone_from(&looks[&id.0].0);
             player.work_sent = working[&id.0].0;
+            player.ride_sent = riding[&id.0].0;
+            player.ride_announce = None;
         }
         self.jumped.clear();
     }
@@ -838,6 +925,9 @@ impl World {
             p.pos = pos;
             p.path.clear();
             p.pending = None;
+            p.riding = false;
+            p.ride_to = None;
+            p.ride_announce = None;
             p.bank_open = false;
             p.shop = None;
             p.station = None;
@@ -985,6 +1075,7 @@ impl World {
                 h.u64(ready);
             }
             h.u64(p.run as u64);
+            h.u64(p.riding as u64);
             h.u64(u64::from(p.run_energy));
             h.u64(p.busy);
             h.u64(u64::from(p.ran));
@@ -1103,7 +1194,8 @@ fn save_of(player: &Player) -> SaveRequest {
     SaveRequest {
         character_id: player.character_id,
         snapshot: CharacterSnapshot {
-            position: player.pos,
+            // Saved on the way, they wake at the station they were going to.
+            position: player.ride_to.unwrap_or(player.pos),
             run_energy: player.run_energy,
             layout: player.layout.clone(),
             inventory: player.inventory.items(),
@@ -1116,6 +1208,7 @@ fn save_of(player: &Player) -> SaveRequest {
             cache: player.cache.clone(),
             implants: player.implants.items(),
             charge: player.charge,
+            known_stops: Some(player.known_stops.iter().copied().collect()),
         },
         audit: Vec::new(),
     }

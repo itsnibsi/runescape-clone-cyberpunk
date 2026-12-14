@@ -25,7 +25,7 @@
 - A dev console.
 - More on the Settings window (the user's wish for "a comprehensive settings screen for all kinds of stuff"). It has
   Display (the developer figures) and Developer pages. Candidates: window mode, vsync and frame cap, shadow quality,
-  interface scale, key rebinding, camera zoom and turn speed, reduced motion and flicker, chat options, sound.
+  interface scale, camera zoom and turn speed, colour-blind palettes, chat options, sound. (Key rebinding, reduced motion and flicker are built.)
 - A UI scale setting that sizes panels and the words over the world together.
 - More tree variants (each is built once and shared), and `MultiMesh` for vegetation.
 - Baked lighting for fixed lamps, if shadows cost too much. The sun is to move and the world is assembled at run time, so
@@ -41,9 +41,7 @@
   placement and the map format follow the ground). Take up right after the slice, before more areas are built.
 - Ambient chatter (unprompted remarks and two-NPC exchanges): built and removed on the user's call, as likely to get
   repetitive. Commit `ed800e5` has it, with drafted exchanges, if a rarer or event-driven form is ever wanted.
-- A reduced-motion setting should also still the opening click brackets.
 - Chat: private, crew and trade channels, filter tabs, friends and ignore lists, history across logins, word filtering.
-- A reduced-flicker setting (`docs/design/interface.md`) for lamp and fire wavering, once there is a settings screen.
 - More character builds from the Quaternius packs: today everyone is one of two bodies, repainted.
 
 - Interface: named layout presets, a UI scale slider and key rebinding (they want a fuller settings screen); decide the
@@ -110,11 +108,11 @@ on far props and fog to hide the streaming edge. Not needed before there is a se
 ## The world beyond the slice (`docs/world/world-map.md`)
 Regions, travel and the build order are in `docs/world/world-plan.md`; its frame was settled on 2026-12-09. Technical
 work it needs, after Milestone 1: square streaming on a thread, per-square budgets in the map check, far landmarks at
-their true positions (replacing the fixed skyline ring in `horizon.gd`), uncapped levels and pockets below ground, stairs, ladders and lifts between planes, the handcar, region data with names
+their true positions (replacing the fixed skyline ring in `horizon.gd`), uncapped levels and pockets below ground, stairs, ladders and lifts between planes, the Line trams, region data with names
 shown on entry, a biome brush in the map palette dock, faction reputation as a word per faction, and PvP inside the
 Cordon behind a single switch.
 
-From the design books (`docs/plans/2026-12-11-design-books.md`): world map, friends and trading, chat tabs, settings and
+Interface ideas, not scheduled (the UI is being rebuilt): death screen presentation, world map, friends and trading, chat tabs, settings and
 accessibility, bank tabs and search, saved layouts, XP tracker, loading screens, accounts.
 
 Terrain height parts 3 and 4 (cliff faces, bank dressing, bridges to walk under;
@@ -122,3 +120,19 @@ Terrain height parts 3 and 4 (cliff faces, bank dressing, bridges to walk under;
 
 Left out of combat part 4: a scripted special attack, incursions, the combat triangle, a ranged style choice, recovering
 nails, creatures that shoot.
+
+## Travel and text (from the Line trams, 2026-12-13)
+- A trip skip, if watching 40 seconds of rail gets old. The ride is at three times running speed, shown live.
+- Tram sounds, a fare (with the Exchange), shared scheduled trams for multiplayer (the called car is per rider).
+- Passing trams run along the row y 45 by a constant in `tram_fleet.gd`; read the rails from the map when a second line exists.
+- Localization, done thoroughly: every player-facing string (content TOML, Luau scripts, the client's GDScript and the
+  server's messages) needs a key and a table before a second language. Decide the scheme before the next big text pass.
+- Staged new-player interface: a new character starts with only the minimap, chat, ability bar and a ribbon holding
+  Inventory and Options; story beats or first use add the rest. Needs a saved "unlocked windows" var (diff review). See
+  `docs/plans/2026-12-14-interface-rs3-blend.md`.
+- More Pleasant Acres quests (and XP rewards once scripts can award XP): a separate plan, after the interface work.
+
+- **Quest page header and requirements:** giver, region, difficulty and length, and requirements with ticks (red when unmet) on the quest page. Needs that data in `quests.toml` first. (Part of the approved journal rework, 2026-12-14; the rest is built.)
+- **Sound for the cards:** a chime for a level and a stamp or buzz for a finished quest, once there is an audio system (`level_card.gd` and `quest_card.gd` are where it would go).
+- **Quest card per-region house style** (hoa notice, rail board, scrap sign) and a pulse on the Skills tile at a level-up: after each region's tone is decided.
+- **Quest map pointer:** a "show me" marker for a quest's next step. Needs the world map. (Asked for 2026-12-14, parked.)

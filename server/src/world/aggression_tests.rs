@@ -5,7 +5,7 @@ use super::scene::{Fight, SceneNpc};
 use super::*;
 use crate::harness::TestWorld;
 use shared::collision::CollisionFlags;
-use shared::protocol::ClientMessage;
+use shared::protocol::{ClientMessage, HitKind};
 use shared::skills::Skill;
 use shared::xp::xp_for_level;
 
@@ -49,7 +49,7 @@ fn world(npcs: &[(Fight, TileCoord)], map: CollisionMap) -> TestWorld {
     let cfg = WorldConfig {
         seed: 3,
         autosave_ticks: 0,
-        clinic: Some(t(10, 10)),
+        clinics: vec![t(10, 10)],
         ..WorldConfig::default()
     };
     TestWorld::with_scene(cfg, map, scene)
@@ -231,7 +231,7 @@ fn what_you_mostly_killed_still_drops_for_you_when_a_guard_finishes_it() {
     w.world.npcs.get_mut(&DOG).unwrap().creature.from_players = 999;
     w.world.npcs.get_mut(&DOG).unwrap().creature.health = 1;
     let xp = w.world.players[&id].skills[Skill::Attack.index()];
-    w.world.hurt(OTHER, DOG, 50);
+    w.world.hurt(OTHER, DOG, 50, HitKind::Hit);
     assert!(!w.world.npcs.contains_key(&DOG));
     assert_eq!(w.world.players[&id].skills[Skill::Attack.index()], xp);
     let character = w.world.players[&id].character_id;

@@ -648,3 +648,35 @@ heal = 10
 ";
     assert_one_error(silent, "item.pie", "Eat");
 }
+
+#[test]
+fn a_quest_ending_lists_its_rewards_and_is_not_a_step() {
+    let quest = |done: &str| {
+        format!(
+            "[var.q]\ntype = \"int\"\nsync = true\n[quest.q]\nname = \"Q\"\nvar = \"var.q\"\n\
+             [[quest.q.steps]]\nat = [1, 2]\ntext = \"Go\"\nplaces = [[1, 1, 0]]\n{done}"
+        )
+    };
+    let defs = load(&[(
+        "a.toml",
+        &quest("[[quest.q.done]]\nat = [3]\nrewards = [\"120 Scrip\", \"A plank\"]\n"),
+    )])
+    .unwrap();
+    let done = &defs.quests["quest.q"].done;
+    assert_eq!(done.len(), 1);
+    assert_eq!(done[0].at, [3]);
+    assert_eq!(done[0].rewards, ["120 Scrip", "A plank"]);
+    // No ending is fine; the list is optional.
+    assert!(load(&[("a.toml", &quest(""))]).is_ok());
+    // A value that still has a step is not an ending.
+    assert_one_error(
+        &quest("[[quest.q.done]]\nat = [2]\nrewards = [\"x\"]\n"),
+        "quest.q",
+        "step",
+    );
+    assert_one_error(
+        &quest("[[quest.q.done]]\nat = [0]\nrewards = [\"x\"]\n"),
+        "quest.q",
+        "at",
+    );
+}

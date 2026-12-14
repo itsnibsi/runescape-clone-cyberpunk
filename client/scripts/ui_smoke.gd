@@ -80,6 +80,81 @@ func _settings() -> Variant:
 		return "a setting is not remembered"
 	if kept.read("overlays", "grid", 3) != 3:
 		return "a setting of the wrong kind is not ignored"
+	# Keys: each does one thing, a choice is remembered, and the Controls page takes the next press.
+	var Keybinds: Script = load("res://scripts/ui/keybinds.gd")
+	var keys_path := "user://ui_smoke_keys.cfg"
+	DirAccess.remove_absolute(keys_path)
+	var binds: RefCounted = Keybinds.new(preferences.new(keys_path))
+	var press := func(code: Key, ctrl := false) -> InputEventKey:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = true
+		event.ctrl_pressed = ctrl
+		return event
+	if not binds.matches("run", press.call(KEY_R)) or binds.matches("lock", press.call(KEY_L)) \
+			or not binds.matches("lock", press.call(KEY_L, true)) or binds.slot_of(press.call(KEY_MINUS)) != 10:
+		return "the default keys are wrong"
+	if binds.set_key("run", 0, KEY_ESCAPE) != "fixed" or binds.keys("run")[0] != KEY_R:
+		return "a fixed key was given away"
+	var taken: String = binds.set_key("slot_1", 0, KEY_R)
+	if taken != "Toggle run" or binds.keys("run") != [0, 0] or binds.matches("run", press.call(KEY_R)) or binds.slot_of(press.call(KEY_R)) != 0:
+		return "taking a key did not move it: '%s', run %s" % [taken, binds.keys("run")]
+	binds.set_key("run", 1, KEY_T)
+	var again: RefCounted = Keybinds.new(preferences.new(keys_path))
+	DirAccess.remove_absolute(keys_path)
+	if again.keys("slot_1") != [KEY_R, 0] or again.keys("run") != [0, KEY_T]:
+		return "the keys were not remembered: %s, %s" % [again.keys("slot_1"), again.keys("run")]
+	binds.reset()
+	if binds.keys("run") != [KEY_R, 0] or binds.keys("slot_1") != [KEY_1, 0]:
+		return "reset did not bring the keys back"
+	var controls: Control = load("res://scripts/ui/options_panel.gd").new({}, false, binds)
+	add_child(controls)
+	controls.show_page("Controls")
+	controls.key_button("run", 0).pressed.emit()
+	if controls.key_button("run", 0).text != "Press a key…":
+		return "a key button did not wait: '%s'" % controls.key_button("run", 0).text
+	get_viewport().push_input(press.call(KEY_G), true)
+	if binds.keys("run")[0] != KEY_G or controls.key_button("run", 0).text != "G":
+		return "the next key was not taken: %s, '%s'" % [binds.keys("run"), controls.key_button("run", 0).text]
+	controls.key_button("run", 0).pressed.emit()
+	get_viewport().push_input(press.call(KEY_1), true)
+	if binds.keys("run")[0] != KEY_1 or binds.keys("slot_1")[0] != 0 or not "Ability slot 1" in controls.notice_text():
+		return "a key taken from another was not said: '%s'" % controls.notice_text()
+	controls.key_button("run", 1).pressed.emit()
+	get_viewport().push_input(press.call(KEY_ESCAPE), true)
+	if binds.keys("run")[1] != 0 or controls.key_button("run", 1).text != "—":
+		return "Esc did not leave a key alone"
+	var heard := []
+	controls.accessibility_toggled.connect(func(name: String, on: bool) -> void: heard.append([name, on]))
+	controls.access_box("reduced_flicker").button_pressed = true
+	controls.show_accessibility(false, false)
+	if heard != [["reduced_flicker", true]] or controls.access_box("reduced_flicker").button_pressed:
+		return "the accessibility boxes said %s" % [heard]
+	var Access: Script = load("res://scripts/ui/accessibility.gd")
+	var mark: Node3D = load("res://scripts/ground_marker.gd").new()
+	add_child(mark)
+	mark.show_brackets(Vector3.ZERO, 1.0, 1.0)
+	mark.restart()
+	var closed: float = mark.spread()
+	Access.reduced_motion = true
+	mark.restart()
+	var open: float = mark.spread()
+	Access.reduced_motion = false
+	mark.queue_free()
+	if closed != 0.0 or open <= 0.0:
+		return "reduced motion: marks start %s wide, or %s" % [closed, open]
+	# The window keeps its size whichever page shows, and fits a 1024 x 640 screen.
+	controls.open()
+	var sizes := []
+	for page: String in controls.pages():
+		controls.show_page(page)
+		await get_tree().process_frame
+		sizes.append(controls._panel.size)
+	if sizes.any(func(one: Vector2) -> bool: return one != sizes[0]) or sizes[0].x > 1024.0 or sizes[0].y > 640.0:
+		return "the Settings window changes with the page or is too big: %s" % [sizes]
+	binds.reset()
+	controls.queue_free()
 	var panel: Control = load("res://scripts/ui/options_panel.gd").new({"grid": "Tile grid"}, true)
 	var said := []
 	panel.overlay_toggled.connect(func(name: String, on: bool) -> void: said.append([name, on]))
@@ -93,7 +168,7 @@ func _settings() -> Variant:
 	if said != [["grid", false], "::tick pause"]:
 		return "the Settings window said %s" % [said]
 	var plain: Control = load("res://scripts/ui/options_panel.gd").new({"grid": "Tile grid"}, false)
-	if plain.pages() != ["Display"]:
+	if plain.pages() != ["Display", "Accessibility"]:
 		return "a release build has the pages %s" % [plain.pages()]
 	plain.free()
 	panel.queue_free()
@@ -127,22 +202,86 @@ func _readouts() -> Variant:
 	banner._process(Banner.SECONDS + 0.1)
 	if banner.text() != "Two|more":
 		return "the next banner is %s" % banner.text()
+	var board: PanelContainer = load("res://scripts/ui/departures_panel.gd").new()
+	add_child(board)
+	var asked := []
+	board.ride.connect(func(stop: int) -> void: asked.append(stop))
+	board.open([{"object": 7, "name": "The cokeworks", "distance": 240, "x": 300, "y": 40, "known": true},
+		{"object": 8, "name": "Pleasant Acres", "distance": 433, "x": 520, "y": 60, "known": false}], Vector2i(40, 45), "The junction")
+	if not board.visible or board.names().size() != 2:
+		return "the departures board lists %s" % [board.names()]
+	if not board.button("Pleasant Acres").disabled or board.button("The cokeworks").disabled:
+		return "an unvisited stop must be unclickable and a found one clickable"
+	# The route is level or bends at 45 degrees, never at another angle.
+	var Board: Script = load("res://scripts/ui/departures_panel.gd")
+	if Board.route(Vector2(0, 50), Vector2(200, 50)).size() != 2:
+		return "a level route has a bend"
+	var stepped: PackedVector2Array = Board.route(Vector2(0, 50), Vector2(200, 100))
+	if stepped.size() != 4 or stepped[3] != Vector2(200, 100) or stepped[1].y != 50.0 or stepped[2].y != 100.0 \
+			or absf(stepped[2].x - stepped[1].x) != 50.0 or stepped[1].x != 75.0:
+		return "a stepped route is %s" % [stepped]
+	if Board.route(Vector2(0, 0), Vector2(20, 100)).size() != 2 or Board.route(Vector2(200, 100), Vector2(0, 50))[1].x != 125.0:
+		return "a steep or backward route is wrong"
+	board.button("The cokeworks").pressed.emit()
+	if asked != [7] or board.visible:
+		return "riding from the board asked %s and left it %s" % [asked, board.visible]
+	var overlay: PanelContainer = load("res://scripts/ui/ride_overlay.gd").new()
+	add_child(overlay)
+	overlay.begin("Pleasant Acres")
+	if overlay.text() != "Line tram. Next stop: Pleasant Acres":
+		return "the ride overlay says '%s'" % overlay.text()
+	overlay.end()
+	if overlay.text() != "":
+		return "the ride overlay stayed up"
+	var fleet: Node3D = load("res://scripts/tram_fleet.gd").new()
+	add_child(fleet)
+	fleet.called(5, Vector2(40, 45), Vector2(41, 45))
+	if fleet.riders() != 1:
+		return "a called tram is not in the fleet"
+	var rider := Node3D.new()
+	fleet.riding(5, false, rider)
+	fleet.riding(6, true, rider)
+	if fleet.riders() != 1:
+		return "the fleet has %d trams after one left and one was seen" % fleet.riders()
+	fleet.gone(6)
+	if fleet.riders() != 0:
+		return "a tram stayed after its rider left view"
 	var hud: Control = load("res://scripts/ui/combat_hud.gd").new()
 	add_child(hud)
 	var dog := {"name": "Feral dog", "level": 3, "current": 12, "max": 40, "effects": "Bleeding"}
 	hud.engage(7)
-	hud.show_target(dog, 0.1)
+	hud.show_target(dog, Vector2(640, 300), 0.1)
+	if hud._name.get_parent() == null or hud._name.text != "Feral dog":
+		return "the strip has no name in it"
 	if hud.target_text() != "Feral dog (level-3) 12/40 Bleeding":
-		return "the target box says '%s'" % hud.target_text()
-	hud.show_target(dog, hud.FORGET_SECONDS + 0.1)
+		return "the enemy strip says '%s'" % hud.target_text()
+	if hud.strip_rect().size.y > 80.0 or hud.strip_rect().size.x > 260.0:
+		return "the enemy strip is too big: %s" % hud.strip_rect().size
+	if hud.strip_rect().end.y > 300.0 or absf(hud.strip_rect().get_center().x - 640.0) > 1.0:
+		return "the enemy strip is not over the target's head: %s" % hud.strip_rect()
+	var unhurt := {"name": "Feral dog", "level": 3, "current": -1, "max": -1, "effects": ""}
+	hud.show_target(unhurt, Vector2(640, 300), 0.1)
+	if hud.target_text() != "Feral dog (level-3)" or hud._fill != 1.0:
+		return "an unhurt target shows '%s' at %s" % [hud.target_text(), hud._fill]
+	hud.show_target({}, Vector2.ZERO, 0.0)
+	if hud.target_text() != "" or hud.target != -1:
+		return "the strip stayed after its target was gone"
+	hud.engage(7)
+	hud.show_target(dog, Vector2(640, 300), hud.QUIET_SECONDS + 0.1)
 	if hud.target_text() != "" or hud.target != -1:
 		return "a quiet target stayed"
-	hud.show_self("Guarding", 25, 100, Vector2(600, 600), 0.1)
+	hud.show_self({"Guarding": 4.2, "Bleeding": 1.0}, 25, 100, Vector2(600, 600), 0.1)
 	if not hud.warning():
 		return "no warning at a quarter health"
-	hud.show_self("", 26, 100, Vector2(600, 600), 0.1)
+	if not hud.own.visible or hud.own.texts() != ["Bleeding 1", "Guarding 5"]:
+		return "the effect icons read %s" % [hud.own.texts()]
+	if "Bleeding" not in hud.own._get_tooltip(Vector2(4.0, 4.0)):
+		return "the first effect icon says '%s'" % hud.own._get_tooltip(Vector2(4.0, 4.0))
+	hud.show_self({}, 26, 100, Vector2(600, 600), 0.1)
 	if hud.warning() or hud.is_low(0, 100):
 		return "a warning when not badly hurt"
+	if hud.own.visible:
+		return "effect icons stayed with nothing in effect"
 	var skills: Control = load("res://scripts/ui/skills_panel.gd").new()
 	skills.unlocks = [{"skill": "Fishing", "level": 5, "name": "carp"}, {"skill": "Fishing", "level": 15, "name": "eel"},
 		{"skill": "Cooking", "level": 6, "name": "stew"}]
@@ -295,7 +434,7 @@ func _making() -> Variant:
 	panel.show_levels({"Fabrication": 5})
 	panel.open(station)
 	await get_tree().process_frame
-	if panel.title() != "Workbench" or panel.names() != ["Nails", "Shiv", "Charge cell", "Nail gun", "Eel trap", "Welding mask"]:
+	if panel.title() != "Workbench" or panel.names() != ["Nails", "Shiv", "Charge cell", "Nail gun", "Eel trap", "Pipe length", "Welding mask"]:
 		return "the %s lists %s" % [panel.title(), panel.names()]
 	var notes := [panel.note_of("Shiv"), panel.note_of("Eel trap"), panel.note_of("Welding mask")]
 	if notes != ["1 scrap steel", "3 copper wire, 1 scrap steel", "Fabrication 15"]:
@@ -419,6 +558,131 @@ func _journal() -> Variant:
 	var colour: Color = panel.quest_button("Errand").get_theme_color("font_color")
 	if colour != panel.COLORS["active"]:
 		return "a quest under way is %s" % colour
+	# Filters, search, sort and pins.
+	guide.quests.append({"name": "Alpha", "var": 8, "start": "Ask Ben.", "steps": []})
+	panel.show_quests(guide.journal())
+	if panel.shown() != ["Errand", "Alpha"]:
+		return "the journal lists %s" % [panel.shown()]
+	panel.set_filter("new")
+	if panel.shown() != ["Alpha"]:
+		return "the not-started filter shows %s" % [panel.shown()]
+	panel.set_filter("all")
+	panel.set_by_name(true)
+	if panel.shown() != ["Alpha", "Errand"]:
+		return "sorted by name: %s" % [panel.shown()]
+	panel.set_search("err")
+	if panel.shown() != ["Errand"]:
+		return "searching 'err' shows %s" % [panel.shown()]
+	panel.set_search("zzz")
+	if not panel.shown().is_empty():
+		return "searching 'zzz' shows %s" % [panel.shown()]
+	panel.set_search("")
+	var pressed: Array = []
+	panel.pin_toggled.connect(func(q: String) -> void: pressed.append(q))
+	panel.pin_button("Errand").pressed.emit()
+	if pressed != ["Errand"]:
+		return "the pin button said %s" % [pressed]
+	var tracker: Control = load("res://scripts/ui/tracker_panel.gd").new()
+	add_child(tracker)
+	tracker.size = Vector2(260, 330)
+	tracker.show_quests(guide.journal(), [])
+	if not tracker.lines().is_empty():
+		return "an empty tracker lists %s" % [tracker.lines()]
+	tracker.show_quests(guide.journal(), ["Alpha", "Errand"])
+	if tracker.lines() != PackedStringArray(["1 Alpha: Ask Ben. (open)", "2 Errand: Find it"]):
+		return "the tracker reads %s" % [tracker.lines()]
+	tracker.open_card("Errand")
+	if tracker.open_quest() != "Errand" or tracker.lines()[0].ends_with("(open)"):
+		return "opening a card left %s" % [tracker.lines()]
+	tracker.show_quests(guide.journal(), ["Errand"])
+	if tracker.open_quest() != "Errand" or tracker.lines().size() != 1:
+		return "unpinning another left %s" % [tracker.lines()]
+	tracker.show_quests(guide.journal(), [])
+	tracker.show_quests(guide.journal(), ["Alpha"])
+	if tracker.open_quest() != "Alpha":
+		return "the first pinned card should open, not %s" % tracker.open_quest()
+	if not is_equal_approx(tracker.progress_of({"state": "active", "step": 2, "steps": 4}), 0.25):
+		return "the tracker bar is wrong"
+	var unpinned: Array = []
+	tracker.unpinned.connect(func(q: String) -> void: unpinned.append(q))
+	tracker.card("Alpha").find_children("*", "Button", true, false)[0].pressed.emit()
+	if unpinned != ["Alpha"]:
+		return "the tracker cross said %s" % [unpinned]
+	# The quest in hand first: the guide puts the open card's quest ahead of the rest.
+	guide.quests.append({"name": "Beta", "var": 9, "start": "", "steps": [
+		{"at": PackedInt32Array([1]), "having": 0, "text": "Do beta", "places": [Vector3i(5, 5, 0)]}]})
+	guide.set_vars({7: 1, 9: 1})
+	if guide.objective(0, "Beta").text != "Do beta" or guide.objective(0).text != "Find it":
+		return "the guide's preferred quest: %s / %s" % [guide.objective(0, "Beta"), guide.objective(0)]
+	tracker.queue_free()
+	# A finished quest: the ending and rewards come from the data; a step missing its item is still a step.
+	guide.quests[0].merge({"done": [{"at": PackedInt32Array([3]), "rewards": PackedStringArray(["10 Scrip"])}]})
+	guide.quests[0].log.append({"at": PackedInt32Array([3]), "text": "It is done."})
+	guide.set_vars({7: 3})
+	var finished: Dictionary = guide.journal().filter(func(e: Dictionary) -> bool: return e.name == "Errand")[0]
+	if finished.state != "done" or finished.ending != "It is done." or finished.rewards != PackedStringArray(["10 Scrip"]):
+		return "a finished quest reads %s" % [finished]
+	guide.quests.append({"name": "Fetch", "var": 10, "start": "", "steps": [
+		{"at": PackedInt32Array([1]), "having": 4, "text": "Bring it", "places": [Vector3i.ZERO]}]})
+	guide.set_vars({10: 1})
+	guide.set_carried([])
+	var fetch: Dictionary = guide.journal().filter(func(e: Dictionary) -> bool: return e.name == "Fetch")[0]
+	if fetch.state != "active" or fetch.text != "Bring it":
+		return "dropping the item finished the quest: %s" % [fetch]
+	var billboard: Control = load("res://scripts/ui/quest_card.gd").new()
+	add_child(billboard)
+	billboard.size = Vector2(1920, 1080)
+	billboard.show_quest(finished)
+	billboard.show_quest(fetch.merged({"name": "Second", "ending": "", "rewards": PackedStringArray()}, true))
+	if billboard.text() != "Errand|It is done.|10 Scrip" or billboard.waiting() != 1:
+		return "the quest card reads '%s', %d waiting" % [billboard.text(), billboard.waiting()]
+	billboard.close()
+	if billboard.quest() != "Second" or billboard.waiting() != 0:
+		return "the next card is %s" % billboard.quest()
+	billboard.close()
+	if billboard.visible or billboard.text() != "":
+		return "the quest card stayed up"
+	billboard.queue_free()
+	# A finished quest has no card on the tracker, even if still pinned.
+	var done_tracker: Control = load("res://scripts/ui/tracker_panel.gd").new()
+	add_child(done_tracker)
+	done_tracker.show_quests(guide.journal(), ["Errand", "Fetch"])
+	if done_tracker.lines() != PackedStringArray(["1 Fetch: Bring it (open)"]):
+		return "the tracker lists %s" % [done_tracker.lines()]
+	done_tracker.queue_free()
+	# The level-up card: levels of one skill together are one card, others wait, and what opens is listed.
+	var lift: Control = load("res://scripts/ui/level_card.gd").new()
+	lift.unlocks = [{"skill": "Fishing", "level": 5, "name": "eel"}, {"skill": "Fishing", "level": 6, "name": "carp"},
+		{"skill": "Salvaging", "level": 5, "name": "wire"}]
+	add_child(lift)
+	lift.size = Vector2(1920, 1080)
+	lift.announce("Fishing", 5)
+	lift.announce("Salvaging", 5)
+	if lift.text() != "Fishing|5|4" or lift.waiting() != 1 or lift.opens() != PackedStringArray(["Level 5: eel"]):
+		return "the level card reads '%s', %d waiting, opens %s" % [lift.text(), lift.waiting(), lift.opens()]
+	lift.announce("Fishing", 6)
+	if lift.text() != "Fishing|6|4" or lift.opens() != PackedStringArray(["Level 5: eel", "Level 6: carp"]) or lift.waiting() != 1:
+		return "two levels together read '%s', opens %s" % [lift.text(), lift.opens()]
+	if lift.waits_for_click():
+		return "a plain level waits for a click"
+	lift.dismiss()
+	if lift.text() != "Salvaging|5|4" or lift.waiting() != 0:
+		return "the next level card is '%s'" % lift.text()
+	lift.dismiss()
+	lift.announce("Attack", 99)
+	if not lift.waits_for_click():
+		return "level 99 does not wait for a click"
+	lift.dismiss()
+	if lift.visible:
+		return "the level card stayed up"
+	lift.queue_free()
+	# Pins travel with the layout and survive a hostile one.
+	var Layout: Script = load("res://scripts/ui/layout.gd")
+	var kept: Dictionary = Layout.parse(JSON.stringify({"v": 1, "frames": [], "pins": ["A", 3, "B"]}), {"v": 1, "frames": []})
+	if kept.get("pins") != ["A", "B"]:
+		return "saved pins read %s" % [kept.get("pins")]
+	if Layout.parse(JSON.stringify({"v": 1, "frames": [], "pins": "x"}), {"v": 1, "frames": []}).has("pins"):
+		return "a bad pins entry was kept"
 	book.queue_free()
 	panel.queue_free()
 	guide.free()
@@ -488,24 +752,108 @@ XP: 14,000,000" or panel.total() != 99:
 	panel.queue_free()
 	var drops: Control = load("res://scripts/ui/xp_drops.gd").new()
 	add_child(drops)
+	drops.set_skills([row.call("Salvaging", 5, 450, 388, 512)])
 	drops.add("Salvaging", 15)
 	drops.add("Fishing", 22)
 	drops.add("Salvaging", 15)
 	if drops.texts() != ["Salvaging +30", "Fishing +22"]:
 		return "drops read %s" % [drops.texts()]
-	await get_tree().create_timer(drops.SECONDS + 0.3).timeout
+	var ring: Dictionary = drops.ring_of("Salvaging")
+	if ring.level != "5" or not is_equal_approx(ring.progress, 0.5):
+		return "the Salvaging ring reads %s" % [ring]
+	if drops.ring_of("Fishing").level != "":
+		return "an unknown skill's ring reads %s" % [drops.ring_of("Fishing")]
+	drops.set_skills([row.call("Fishing", 2, 100, 83, 174)])
+	if drops.ring_of("Fishing").level != "2":
+		return "the ring did not follow the skills: %s" % [drops.ring_of("Fishing")]
+	await get_tree().create_timer(drops.GLIDE * 0.3).timeout
+	if drops.gliding() != 3:
+		return "%d gains floating, not 3" % drops.gliding()
+	await get_tree().create_timer(drops.RING_SECONDS + 0.3).timeout
 	if not drops.texts().is_empty():
 		return "drops stayed: %s" % [drops.texts()]
 	drops.queue_free()
+
+	# The abilities book: tabs by style, a grid, the detail of the one pointed at.
+	var shared: RefCounted = load("res://scripts/ui/ability_state.gd").new()
+	var def := func(id: int, key: String, name: String, skill: String, level: int, kind := "Basic") -> Dictionary:
+		return {"id": id, "key": key, "name": name, "description": "Does it.", "kind": kind, "skill": skill,
+			"level": level, "cooldown": 3.0, "cost": 0, "targeted": false, "charge": 20}
+	shared.list = [def.call(1, "ability.jab", "Jab", "Attack", 1), def.call(2, "ability.one_two", "One-two", "Attack", 10),
+		def.call(3, "ability.brace", "Brace", "Defence", 5), def.call(4, "ability.clamp", "Clamp", "", 1, "Implant")]
+	var book: Control = load("res://scripts/ui/ability_book.gd").new(shared)
+	add_child(book)
+	book.size = Vector2(212, 328)
+	shared.set_levels({"Attack": 1, "Defence": 1})
+	await get_tree().process_frame
+	if book.tabs() != ["Attack", "Defence", "Implants"] or book.current_tab() != "Attack":
+		return "the book's tabs are %s on %s" % [book.tabs(), book.current_tab()]
+	if book.keys_shown() != ["ability.jab", "ability.one_two"]:
+		return "the Attack tab shows %s" % [book.keys_shown()]
+	book.show_ability("ability.clamp")
+	if book.current_tab() != "Implants" or book.keys_shown() != ["ability.clamp"]:
+		return "the implant tab shows %s" % [book.keys_shown()]
+	book.select_tab("Attack")
+	book._show_detail("ability.one_two")
+	if book.detail()[0] != "One-two" or "Needs Attack 10." not in book.detail()[1]:
+		return "the detail strip reads %s" % [book.detail()]
+	book._show_detail("")
+	if book.detail()[1] != book.HINT:
+		return "the strip does not hint: %s" % [book.detail()]
+	book.queue_free()
 	var markup_problem: String = load("res://scripts/markup.gd").check()
 	if not markup_problem.is_empty():
 		return markup_problem
-	var orb: Control = load("res://scripts/minimap.gd").new()
-	add_child(orb)
-	orb.show_health(62, 100)
-	if orb.health_text() != "62":
-		return "health orb reads %s" % orb.health_text()
-	orb.queue_free()
+	var vitals: Control = load("res://scripts/ui/ability_bar.gd").new(load("res://scripts/ui/ability_state.gd").new())
+	vitals.size = Vector2(500.0, 76.0)
+	add_child(vitals)
+	vitals._arrange()
+	vitals.set_health(62, 100)
+	if vitals.vitals_text() != "62 0%":
+		return "the vitals read '%s'" % vitals.vitals_text()
+	vitals.set_fitted(true)
+	if vitals.vitals_text() != "62 0% 100%" or "62 / 100" not in vitals._get_tooltip(vitals.vitals()[0][1].get_center()):
+		return "with an implant the vitals read '%s'" % vitals.vitals_text()
+	# The same gap above the bars as below the slots.
+	var last_cell: Control = vitals._cells[11]
+	var below: float = vitals.size.y - (last_cell.position.y + last_cell.size.y - vitals.BOX_MARGIN)
+	if absf(vitals.vitals()[0][1].position.y - below) > 1.0 or vitals.vitals()[0][1].position.y != vitals.INSET + floorf((vitals.size.y - vitals.INSET * 2.0 - vitals.VITALS - 4.0 + vitals.BOX_MARGIN * 2.0 - last_cell.size.y) / 2.0):
+		return "the bar's gaps differ: %s above, %s below" % [vitals.vitals()[0][1].position.y, below]
+	# The padlock ends the strip: clear of the bars, it reports a click and says what it would do.
+	var pad: Rect2 = vitals.lock_global_rect()
+	if pad.size.x <= 0.0 or vitals.vitals().any(func(bar: Array) -> bool: return bar[1].intersects(vitals.lock_rect())):
+		return "the padlock is %s, among the bars %s" % [pad, vitals.vitals()]
+	var presses := [0]
+	vitals.lock_pressed.connect(func() -> void: presses[0] += 1)
+	_button(pad.get_center(), true)
+	_button(pad.get_center(), false)
+	var says := func() -> Array: return vitals.tip_at(pad.get_center()).map(func(part: Array) -> String: return part[0])
+	if presses[0] != 1 or says.call() != ["Lock ", "interface and bar (Ctrl+L)"]:
+		return "the padlock: %d presses, says %s" % [presses[0], says.call()]
+	vitals.set_locked(true)
+	if says.call() != ["Unlock ", "interface and bar (Ctrl+L)"]:
+		return "the shut padlock says %s" % [says.call()]
+	# Locked, the abilities stay where they are.
+	vitals.slots[0] = "strike"
+	vitals.remove(0)
+	vitals.place("dash", 1)
+	if vitals.slots[0] != "strike" or vitals.slots[1] != "" or vitals._can_drop(Vector2.ZERO, {"ability": "dash"}):
+		return "a locked bar changed: %s" % [vitals.slots]
+	vitals.set_locked(false)
+	if not vitals._can_drop(Vector2.ZERO, {"ability": "dash"}):
+		return "an unlocked bar will not take a drop"
+	vitals.queue_free()
+	var dial: Control = load("res://scripts/minimap.gd").new()
+	dial.size = Vector2(200.0, 200.0)
+	add_child(dial)
+	dial._arrange()
+	var clock := RegEx.create_from_string("^[0-2][0-9]:[0-5][0-9]$")
+	if clock.search(dial.clock_text()) == null:
+		return "the minimap clock reads '%s'" % dial.clock_text()
+	if dial._atlas.tooltip_text.is_empty() or dial._atlas.position.y <= dial._compass.position.y \
+			or dial._clock.position.y <= dial._orb.position.y:
+		return "the world map button or clock is out of place: %s, %s" % [dial._atlas.position, dial._clock.position]
+	dial.queue_free()
 	return await _notices()
 
 ## The health bar over a fighter and the numbers that rise from a hit.
@@ -519,9 +867,22 @@ func _fighting() -> Variant:
 	if not is_equal_approx(view.health_bar(), 0.75):
 		return "the bar reads %s, not 0.75" % view.health_bar()
 	view.show_hit(12)
-	view.show_hit(0)
-	if view.hit_count() != 2:
-		return "%d hit numbers, not 2" % view.hit_count()
+	view.show_hit(0, "miss")
+	view.show_hit(5, "guarded")
+	view.show_hit(9, "sure")
+	view.show_hit(3, "over_time")
+	if view.hit_count() != 5:
+		return "%d hit numbers, not 5" % view.hit_count()
+	var looks := []
+	for kind in ["hit", "miss", "guarded", "sure", "over_time"]:
+		looks.append(view.hit_look(7, kind))
+	var texts := looks.map(func(l: Array) -> String: return l[0])
+	if texts != ["7", "-", "7", "7", "7"]:
+		return "hit kinds read as %s" % [texts]
+	var colours := looks.map(func(l: Array) -> Color: return l[1])
+	for i in colours.size():
+		if colours.count(colours[i]) != 1:
+			return "two kinds of hit share a colour: %s" % [colours]
 	await get_tree().create_timer(view.HIT_SECONDS + 0.3).timeout
 	if view.hit_count() != 0:
 		return "%d hit numbers stayed" % view.hit_count()
@@ -670,6 +1031,23 @@ func _dialogue() -> Variant:
 	if asked != [["pick", 8, 1], ["pick", 8, 2], ["pick", 8, 0]]:
 		return "choosing asked %s" % [asked]
 	asked.clear()
+	# A locked choice shows its reason, cannot be taken by click or key, and says why instead.
+	var refusals := []
+	panel.refused.connect(func(why: String) -> void: refusals.append(why))
+	panel.show_choices("Mara", "characters/worker.tscn", 10, PackedStringArray(["Open", "Shut", "Wait"]),
+			PackedStringArray(["", "Needs a key.", ""]))
+	await get_tree().process_frame
+	if panel.choices() != PackedStringArray(["1. Open", "2. Shut  (Needs a key.)", "3. Wait"]):
+		return "a locked choice shows as %s" % [panel.choices()]
+	if panel.choice_button(1).get_theme_color(&"font_color") == panel.choice_button(0).get_theme_color(&"font_color"):
+		return "a locked choice is not dimmed"
+	panel.choice_button(1).pressed.emit()
+	panel.key(KEY_2)
+	if not asked.is_empty() or refusals != ["Needs a key.", "Needs a key."]:
+		return "a locked choice asked %s and refused %s" % [asked, refusals]
+	if not panel.key(KEY_3) or asked != [["pick", 10, 2]]:
+		return "the choice after a locked one asked %s" % [asked]
+	asked.clear()
 	panel.close_button.pressed.emit()
 	if panel.visible or asked != [["close"]]:
 		return "the cross asked %s" % [asked]
@@ -748,8 +1126,7 @@ func _parts() -> Variant:
 	if veil.notice() != "":
 		return "a window is shaded from the start"
 	veil.set_shut(true)
-	if veil.notice() != "Equipment
-Currently unavailable":
+	if veil.notice() != "Equipment\nCurrently unavailable":
 		return "the shade says '%s'" % veil.notice()
 	veil.set_shut(false)
 	if veil.notice() != "":
@@ -832,7 +1209,7 @@ func _model() -> Variant:
 	# Snapping: within 10 px, to other windows and to the screen.
 	var other := Rect2(500, 300, 200, 100)
 	for near: Array in [
-		[Rect2(291, 300, 200, 100), Vector2(300, 300)],  # 9 px short of its left side
+		[Rect2(291, 300, 200, 100), Vector2(300, 310)],  # 9 px short of its left side; its middle is 10 px short of the screen's
 		[Rect2(289, 150, 200, 100), Vector2(289, 150)],  # 11 px: left alone
 		[Rect2(709, 305, 200, 100), Vector2(700, 300)],  # right side, tops level
 		[Rect2(9, 611, 200, 100), Vector2(0, 620)],  # screen edges
@@ -915,6 +1292,61 @@ func _model() -> Variant:
 	Layout.bring_forward(raised, "skills")
 	if _of(raised, "skills").active != "skills" or raised.frames.back() != _of(raised, "skills"):
 		return "bringing skills forward gave %s" % [raised]
+
+	# Closing: a window put away leaves its frame, which goes if it was alone; the fixed pieces cannot be closed.
+	var shut := _defaults()
+	if Layout.close(shut, "minimap") or Layout.close(shut, "ghost") or Layout.is_closed(shut, "minimap"):
+		return "the minimap or a window that does not exist was closed"
+	if not Layout.close(shut, "messages") or not Layout.is_closed(shut, "messages") or _of(shut, "messages") != {}:
+		return "closing messages gave %s" % [shut]
+	if not Layout.close(shut, "inventory") or _of(shut, "skills").tabs != ["skills"] or _of(shut, "skills").active != "skills":
+		return "closing the front tab gave %s" % [shut]
+	# It comes back in front, beside what it shared a frame with, else alone where it was.
+	if not Layout.reopen(shut, "inventory") or _of(shut, "skills").tabs != ["skills", "inventory"] \
+			or _of(shut, "skills").active != "inventory" or shut.frames.back() != _of(shut, "skills"):
+		return "reopening inventory gave %s" % [shut]
+	if not Layout.reopen(shut, "messages") or _of(shut, "messages").tabs != ["messages"] \
+			or _of(shut, "messages").x != 12 or _of(shut, "messages").corner != 2 or shut.has("closed"):
+		return "reopening messages gave %s" % [shut]
+	if Layout.reopen(shut, "messages"):
+		return "an open window was reopened"
+	var alone := _defaults()
+	Layout.close(alone, "skills")
+	Layout.close(alone, "inventory")
+	Layout.reopen(alone, "skills")
+	Layout.reopen(alone, "inventory")
+	# Skills left beside inventory and returned while it was away, so it has a frame of its own; so has inventory.
+	if _of(alone, "inventory").tabs != ["inventory"] or _of(alone, "skills").tabs != ["skills"]:
+		return "two windows closed from one frame came back as %s" % [alone]
+	# What is closed is saved and read back, and nothing in it may lose or duplicate a window.
+	var away := _defaults()
+	Layout.close(away, "skills")
+	Layout.close(away, "messages")
+	var kept: Dictionary = Layout.parse(Layout.serialize(away), defaults)
+	if not Layout.is_closed(kept, "skills") or not Layout.is_closed(kept, "messages") or _all_ids(kept) != ["inventory", "minimap"]:
+		return "closed windows were lost: %s" % [kept]
+	var spoiled: Dictionary = Layout.parse(JSON.stringify({"v": 1, "closed": {
+		"minimap": {"corner": 0}, "ghost": {}, "skills": "x", "messages": {"corner": 9, "x": "no", "y": -4, "with": 5}},
+		"frames": [_frame(["inventory"], 3, 12, 12, 200, 300), _frame(["minimap"], 1, 12, 12, 220, 220)]}), defaults)
+	if _all_ids(spoiled) != ["inventory", "minimap", "skills"] or Layout.is_closed(spoiled, "skills") \
+			or Layout.is_closed(spoiled, "minimap") or Layout.is_closed(spoiled, "ghost") or not Layout.is_closed(spoiled, "messages"):
+		return "a damaged closed list read as %s" % [spoiled]
+	var fixed: Dictionary = spoiled.closed.messages
+	if fixed.corner != 3 or fixed.x != 12 or fixed.y != 0 or fixed.with != "":
+		return "a damaged closed entry read as %s" % [fixed]
+	# The lock is saved, and only a real true counts.
+	var frozen := _defaults()
+	frozen["locked"] = true
+	if not Layout.is_locked(Layout.parse(Layout.serialize(frozen), defaults)) or Layout.is_locked(defaults):
+		return "the lock was not kept"
+	for odd_lock: Variant in ["yes", 1, null, [], false]:
+		if Layout.is_locked(Layout.parse(JSON.stringify({"v": 1, "locked": odd_lock, "frames": frozen.frames}), defaults)):
+			return "%s locked the layout" % [odd_lock]
+	# A window both shown and listed as closed is shown.
+	var both: Dictionary = Layout.parse(JSON.stringify({"v": 1, "closed": {"inventory": {}}, "frames": [
+		_frame(["inventory"], 3, 12, 12, 200, 300)]}), defaults)
+	if Layout.is_closed(both, "inventory") or _of(both, "inventory").is_empty():
+		return "a shown window was also closed: %s" % [both]
 	return ""
 
 const MINIMUM := Vector2(120, 80)
@@ -922,6 +1354,7 @@ const MINIMUM := Vector2(120, 80)
 ## The window manager, driven by real mouse events.
 func _manager() -> Variant:
 	var manager: Control = load("res://scripts/ui/window_manager.gd").new()
+	manager.reference = SCREEN
 	add_child(manager)
 	var side := Rect2(1068, 396, 200, 312)
 	for window: Array in [
@@ -944,7 +1377,7 @@ func _manager() -> Variant:
 
 	# Contents sit inside the frame, and tabs are drawn inside it too.
 	var framed: Rect2 = at.call("messages")
-	if not framed.grow(-8.0).encloses(manager.content_rect("messages")):
+	if not framed.grow(-5.0).encloses(manager.content_rect("messages")):
 		return "the content of %s covers the frame: %s" % [framed, manager.content_rect("messages")]
 	var tabbed: Rect2 = at.call("inventory")
 	for id: String in ["inventory", "skills"]:
@@ -1008,9 +1441,11 @@ func _manager() -> Variant:
 		_drag(edge, edge + Vector2(40, 30), true)
 		if at.call("messages") != case[1]:
 			return "dragging edge %s gave %s, expected %s" % [case[0], at.call("messages"), case[1]]
+	# A window alone in its frame also needs room for its title bar.
+	var bar: float = load("res://scripts/ui/ui_window.gd").BAR_EXTRA
 	for case: Array in [
-		[Vector2i(-1, -1), Vector2(1000, 1000), Rect2(640, 340, 120, 80)],
-		[Vector2i(1, 1), Vector2(-1000, -1000), Rect2(300, 250, 120, 80)],
+		[Vector2i(-1, -1), Vector2(1000, 1000), Rect2(640, 340 - bar, 120, 80 + bar)],
+		[Vector2i(1, 1), Vector2(-1000, -1000), Rect2(300, 250, 120, 80 + bar)],
 		[Vector2i(-1, -1), Vector2(-1000, -1000), Rect2(0, 0, 760, 420)],
 	]:
 		manager.apply(_arranged({"messages": start}, "messages"))
@@ -1025,6 +1460,7 @@ func _manager() -> Variant:
 	# Locked, an edge does nothing.
 	manager.set_editing(false)
 	manager.apply(_arranged({"messages": start}, "messages"))
+	manager.set_locked(true)
 	var shut: Vector2 = manager.resize_rect("messages", Vector2i(-1, 0)).get_center()
 	_drag(shut, shut + Vector2(-60, 0))
 	if at.call("messages") != start:
@@ -1055,6 +1491,7 @@ func _manager() -> Variant:
 		return "clicking a tab did not bring it forward"
 	var grouped: Rect2 = at.call("inventory")
 	tab = manager.tab_rect("messages").get_center()
+	manager.set_locked(true)
 	_drag(tab, Vector2(500, 300))
 	if at.call("messages") != grouped:
 		return "a locked tab was pulled out"
@@ -1129,7 +1566,242 @@ func _manager() -> Variant:
 	_drag(handle, handle + Vector2(-200, 200))
 	if not manager.editing() or at.call("messages").position != Vector2(340, 260):
 		return "the bar buried a handle: %s" % [at.call("messages")]
+	# Unlocked, the title bar of a window alone moves it with no editing: lines and a readout show while it goes, and
+	# snapping to the screen's edge puts a line there.
+	manager.set_editing(false)
+	manager.apply(_arranged({"messages": Rect2(300, 300, 300, 160)}, "messages"))
+	manager.set_locked(false)
+	await get_tree().process_frame
+	var title: Vector2 = manager.tab_rect("messages").get_center()
+	if not title.is_finite() or manager.tab_rect("messages").size.x <= 0.0:
+		return "a window alone has no title bar to drag: %s" % [manager.tab_rect("messages")]
+	_button(title, true)
+	_motion(title + Vector2(-150, 0))
+	_motion(title + Vector2(-296, 0))
+	if not manager.guide_lines().any(func(line: Dictionary) -> bool: return line.axis == 0 and line.at == 0.0) \
+			or not manager.readout_text().begins_with("0, 300"):
+		return "no line or readout while snapped to the edge: %s, '%s'" % [manager.guide_lines(), manager.readout_text()]
+	_button(title + Vector2(-296, 0), false)
+	if at.call("messages").position != Vector2(0, 300) or not manager.guide_lines().is_empty() or manager.readout_text() != "":
+		return "after the title drag it is at %s, lines %s" % [at.call("messages"), manager.guide_lines()]
+	# Centred on the game view, a window's middle is marked in earnest, and a moment before that only faintly.
+	manager.apply(_arranged({"messages": Rect2(300, 300, 300, 160)}, "messages"))
+	manager.set_locked(false)
+	title = manager.tab_rect("messages").get_center()
+	_button(title, true)
+	_motion(title + Vector2(100, 0))
+	_motion(title + Vector2(194, 0))  # 494..794: its middle, 644, is 4 px off 640
+	if not manager.guide_lines().any(func(line: Dictionary) -> bool: return line.axis == 0 and line.at == 640.0 and not line.has("faint")):
+		return "no line on the middle of the game view: %s" % [manager.guide_lines()]
+	_button(title + Vector2(194, 0), false)
+	if at.call("messages").get_center().x != 640.0:
+		return "the window did not centre: %s" % [at.call("messages")]
+	manager.set_locked(true)
+	title = manager.tab_rect("messages").get_center()
+	if manager.tab_rect("messages").has_area():
+		return "a locked window alone still has a title bar"
+	manager.set_locked(false)
+
+	# Saved arrangements: kept in the layout text, bringing back where windows were and leaving the lock and the bar be.
+	manager.apply(_arranged({"messages": Rect2(300, 300, 300, 160)}, "messages"))
+	manager.set_bar_slots(["strike"])
+	if manager.slot_saved("1") or manager.load_slot("1"):
+		return "an empty layout slot loaded"
+	manager.save_slot("1")
+	title = manager.tab_rect("messages").get_center()
+	_drag(title, title + Vector2(0, -150), true)
+	if at.call("messages").position == Vector2(300, 300):
+		return "the window did not move before loading the slot"
+	manager.apply(manager.serialize())
+	if not manager.slot_saved("1") or not manager.load_slot("1") or at.call("messages") != Rect2(300, 300, 300, 160) \
+			or manager.bar_slots() != ["strike"]:
+		return "layout slot 1 brought back %s, bar %s" % [at.call("messages"), manager.bar_slots()]
+	manager.set_bar_slots([])
+	var stuck: Variant = await _ribbon(manager, sent)
+	if stuck != "":
+		return stuck
 	manager.queue_free()
+	return ""
+
+## The ribbon and putting windows away, driven by real clicks.
+func _ribbon(manager: Control, sent: Array[String]) -> Variant:
+	var click := func(at: Vector2) -> void:
+		_button(at, true)
+		_button(at, false)
+	manager.set_editing(false)
+	manager.reset()
+	await get_tree().process_frame
+	sent.clear()
+	var at := func(id: String) -> Rect2: return manager.window_rect(id)
+	var home: Rect2 = at.call("messages")
+
+	if manager.ribbon.ids() != ["messages", "inventory", "skills", "options"]:
+		return "the ribbon has %s" % [manager.ribbon.ids()]
+	var ribbon_rect: Rect2 = Rect2(manager.ribbon.position, manager.ribbon.size)
+	if not Rect2(Vector2.ZERO, SCREEN).encloses(ribbon_rect):
+		return "the ribbon is at %s" % [ribbon_rect]
+	if ribbon_rect.end.distance_to(SCREEN) > 20.0 or not manager.covers(ribbon_rect.get_center()):
+		return "the ribbon is not by the bottom right corner, or lets clicks through: %s" % [ribbon_rect]
+	var ribbon_standing: Array = ["messages", "inventory", "skills"].map(func(id: String) -> int: return manager.ribbon.standing(id))
+	if ribbon_standing != [2, 2, 1]:
+		return "the ribbon shows %s for messages, inventory and skills" % [ribbon_standing]
+
+	# A window behind another comes forward; the one in front is put away; a put-away one comes back in front.
+	click.call(manager.ribbon_rect("skills").get_center())
+	if not manager.is_shown("skills") or sent.size() != 1 or manager.ribbon.standing("inventory") != 1:
+		return "the skills button gave front %s, saved %d times" % [manager.is_shown("skills"), sent.size()]
+	click.call(manager.ribbon_rect("skills").get_center())
+	if not manager.is_closed("skills") or manager.is_shown("skills") or at.call("skills") != Rect2() \
+			or not manager.is_shown("inventory") or manager.ribbon.standing("skills") != 0:
+		return "pressing skills in front did not put it away"
+	var saved: Dictionary = JSON.parse_string(sent.back())
+	if not saved.get("closed", {}).has("skills"):
+		return "putting skills away saved '%s'" % [sent.back()]
+	# It survives being saved and read back (a new session), and the other windows do not move.
+	manager.apply(manager.serialize())
+	if not manager.is_closed("skills") or at.call("messages") != home:
+		return "a layout with skills away was read back with skills %s" % [manager.is_closed("skills")]
+	click.call(manager.ribbon_rect("skills").get_center())
+	if manager.is_closed("skills") or not manager.is_shown("skills") or at.call("skills") != at.call("inventory"):
+		return "the skills button did not bring it back beside inventory"
+
+	# The cross on the title bar does the same, and only the window in front has one.
+	var cross: Rect2 = manager.close_rect("skills")
+	if not cross.has_area() or manager.close_rect("inventory").has_area() or not at.call("skills").encloses(cross):
+		return "the cross is at %s, inventory's at %s" % [cross, manager.close_rect("inventory")]
+	click.call(cross.get_center())
+	if not manager.is_closed("skills"):
+		return "the cross did not put skills away"
+	manager.show_window("skills")  # what opening chat does for messages
+	if manager.is_closed("skills") or not manager.is_shown("skills"):
+		return "showing a window did not open it"
+
+	# A window alone in its frame leaves it, and comes back where it was.
+	click.call(manager.ribbon_rect("messages").get_center())
+	if not manager.is_closed("messages") or manager.covers(home.get_center()) or manager.ribbon.standing("messages") != 0:
+		return "putting messages away left it at %s" % [at.call("messages")]
+	click.call(manager.ribbon_rect("messages").get_center())
+	if at.call("messages") != home:
+		return "messages came back at %s, not %s" % [at.call("messages"), home]
+
+	# The cross says what it does, beside the pointer.
+	var cross_tip: Array = manager.tip_at(manager.close_rect("skills").get_center()).map(func(part: Array) -> String: return part[0])
+	if cross_tip != ["Close ", "skills"]:
+		return "the cross says %s" % [cross_tip]
+
+	# The fixed pieces stay, with no cross.
+	manager.close_window("minimap")
+	if manager.is_closed("minimap") or manager.close_rect("minimap").has_area() or manager.ribbon.ids().has("minimap"):
+		return "the minimap can be put away"
+	var asked := [0]
+	manager.menu_requested.connect(func() -> void: asked[0] += 1)
+	click.call(manager.ribbon_rect("options").get_center())
+	if asked[0] != 1:
+		return "the menu button asked %d times" % asked[0]
+	var tip: Array = manager.ribbon.tip_at(manager.ribbon_rect("skills").get_center())
+	if tip.map(func(part: Array) -> String: return part[0]) != ["Close ", "skills"]:
+		return "the skills button says %s" % [tip]
+	manager.close_window("skills")
+	tip = manager.ribbon.tip_at(manager.ribbon_rect("skills").get_center())
+	if tip.map(func(part: Array) -> String: return part[0]) != ["Open ", "skills"]:
+		return "the button of a window put away says %s" % [tip]
+
+	# Locked: no title bars on single windows, no crosses, nothing put away from the ribbon, no editing; and unlocking
+	# is what editing asks for.
+	manager.reset()
+	var bare: Rect2 = manager.content_rect("messages")
+	var locks: Array[bool] = []
+	manager.locked_changed.connect(func(on: bool) -> void: locks.append(on))
+	sent.clear()
+	manager.set_locked(true)
+	if not manager.locked() or locks != [true] or sent.size() != 1 or not JSON.parse_string(sent.back()).get("locked", false):
+		return "the padlock did not lock: %s, told %s, saved %d" % [manager.locked(), locks, sent.size()]
+	if manager.content_rect("messages").size.y <= bare.size.y or manager.close_rect("skills").has_area():
+		return "locked, messages is %s (was %s), and skills has a cross: %s" % [manager.content_rect("messages"), bare, manager.close_rect("skills")]
+	if manager.tab_rect("inventory").has_area() == false:
+		return "a tabbed frame lost its tabs"
+	click.call(manager.ribbon_rect("skills").get_center())  # skills is in front: locked, it stays
+	if manager.is_closed("skills"):
+		return "the ribbon put a window away while locked"
+	click.call(manager.ribbon_rect("inventory").get_center())  # but a tab behind can still be brought forward
+	if not manager.is_shown("inventory"):
+		return "the ribbon would not bring a tab forward while locked"
+	manager.apply(manager.serialize())
+	if not manager.locked():
+		return "the lock was lost on reading the layout back"
+	manager.reset()
+	if not manager.locked():
+		return "reset layout undid the lock"
+	manager.set_editing(true)
+	if manager.locked() or not manager.editing() or locks != [true, false]:
+		return "editing did not unlock: locked %s, told %s" % [manager.locked(), locks]
+	manager.set_editing(false)
+	if manager.content_rect("messages").size.y != bare.size.y:
+		return "unlocked, messages is %s, not %s" % [manager.content_rect("messages"), bare]
+	manager.set_locked(false)
+
+	# Click through frees one part of the Messages window (its lines): never the title bar, the frame or the rest of
+	# the content, and only while nobody is chatting or editing.
+	var UiThemeScript: Script = load("res://scripts/ui/ui_theme.gd")
+	var lines := Control.new()
+	lines.anchor_right = 1.0
+	lines.anchor_bottom = 0.7
+	manager._specs["messages"].content.add_child(lines)
+	manager.set_through_part("messages", lines)
+	await get_tree().process_frame
+	var content: Rect2 = manager.content_rect("messages")
+	var inside := content.position + Vector2(content.size.x / 2.0, content.size.y * 0.3)
+	var typing := content.position + Vector2(content.size.x / 2.0, content.size.y * 0.9)
+	var title: Vector2 = manager.window_rect("messages").position + Vector2(40.0, 10.0)
+	if manager.is_through("messages") or not manager.covers(inside):
+		return "the messages lines were see-through before it was asked"
+	manager.set_click_through(true)
+	if not manager.is_through("messages") or manager.covers(inside) or manager.top_at(inside) != "":
+		return "click-through left the lines solid: covers %s" % manager.covers(inside)
+	if not manager.covers(typing) or not manager.covers(title) or manager.top_at(typing) != "messages":
+		return "click-through freed more than the lines: input %s, title bar %s" % [manager.covers(typing), manager.covers(title)]
+	if manager.is_through("skills") or not manager.covers(at.call("inventory").get_center()):
+		return "click-through reached another window"
+	manager.set_chatting(true)
+	if manager.is_through("messages") or not manager.covers(inside):
+		return "the lines let clicks by while chatting"
+	manager.set_chatting(false)
+	manager.set_editing(true)
+	if manager.is_through("messages"):
+		return "the lines let clicks by while editing"
+	manager.set_editing(false)
+	if not manager.is_through("messages"):
+		return "click-through did not come back after editing"
+	manager.set_click_through(false)
+	if manager.is_through("messages") or not manager.covers(inside):
+		return "turning click-through off left the lines see-through"
+	# Opacity changes the faces and nothing below the floor.
+	manager.set_opacity(0.5)
+	var face: Color = UiThemeScript.window_body().gradient.colors[0]
+	if not is_equal_approx(face.a, 0.96 * 0.5):
+		return "a half-opaque face has alpha %s" % face.a
+	manager.set_opacity(0.0)
+	if not is_equal_approx(UiThemeScript.window_opacity, UiThemeScript.MIN_OPACITY):
+		return "opacity went below its floor: %s" % UiThemeScript.window_opacity
+	manager.set_opacity(1.0)
+	var plain: Variant = load("res://scripts/ui/options_panel.gd").new()
+	add_child(plain)
+	var heard := []
+	plain.opacity_changed.connect(func(value: float) -> void: heard.append(value))
+	plain.click_through_toggled.connect(func(on: bool) -> void: heard.append(on))
+	plain.show_window_settings(0.6, true)
+	if not heard.is_empty() or not plain.click_through_box().button_pressed or not is_equal_approx(plain.opacity_slider().value, 60.0):
+		return "showing the window settings said '%s' or set them wrong" % [heard]
+	plain.opacity_slider().value = 80.0
+	plain.click_through_box().button_pressed = false
+	if heard.size() != 2 or not is_equal_approx(heard[0], 0.8) or heard[1] != false:
+		return "picking the window settings said %s" % [heard]
+	plain.queue_free()
+
+	# Resetting brings everything back.
+	manager.reset()
+	if manager.is_closed("skills") or at.call("messages") != home:
+		return "reset left a window away"
 	return ""
 
 ## A saved layout with the default windows, some moved to the given rects; `top` is drawn above the rest.
@@ -1150,13 +1822,18 @@ func _theme() -> Variant:
 	if theme != UiTheme.theme():
 		return "a new theme is built on every call"
 	var wanted := [["panel", "PanelContainer"], ["panel", "MenuPanel"], ["panel", "ScreenPanel"],
-		["normal", "Button"], ["hover", "Button"], ["pressed", "Button"], ["normal", "LineEdit"], ["panel", "TooltipPanel"]]
+		["normal", "Button"], ["hover", "Button"], ["pressed", "Button"], ["panel", "TooltipPanel"]]
 	for item: Array in wanted:
 		var box := theme.get_stylebox(item[0], item[1]) as StyleBoxTexture if theme.has_stylebox(item[0], item[1]) else null
 		if box == null or box.texture == null:
 			return "%s %s is not textured" % [item[1], item[0]]
 		if box.texture_margin_left <= 0.0 or box.axis_stretch_horizontal != StyleBoxTexture.AXIS_STRETCH_MODE_TILE:
 			return "%s %s would stretch its corners" % [item[1], item[0]]
+	# Text fields and lists of text are screens set into the frame: near black, not textured.
+	for item: Array in [["normal", "LineEdit"], ["normal", "ChatInput"], ["panel", "Inset"]]:
+		var well := theme.get_stylebox(item[0], item[1]) as StyleBoxFlat
+		if well == null or well.bg_color != UiTheme.SCREEN:
+			return "%s %s is not a screen inset" % [item[1], item[0]]
 	for variation: String in ["MenuPanel", "ScreenPanel"]:
 		if theme.get_type_variation_base(variation) != &"PanelContainer":
 			return "%s is not a panel" % variation

@@ -1,4 +1,4 @@
-use super::combat_tests::{DOG, FISH, HOME, attack, dog, health, scene, swings, t};
+use super::combat_tests::{DOG, FISH, HOME, attack, dog, health, kinds, scene, swings, t};
 use super::demo::open_map;
 use super::player::{ConnId, PlayerId};
 use super::scene::Fight;
@@ -6,7 +6,7 @@ use super::*;
 use crate::harness::TestWorld;
 use shared::combat::AbilityKind;
 use shared::content::{AbilityDef, BleedDef, GuardDef};
-use shared::protocol::{ClientMessage, Effect, ServerMessage};
+use shared::protocol::{ClientMessage, Effect, HitKind, ServerMessage};
 use shared::skills::Skill;
 
 const HAYMAKER: u32 = 1;
@@ -112,7 +112,7 @@ fn world(fight: Fight, seed: u64) -> TestWorld {
     let cfg = WorldConfig {
         seed,
         autosave_ticks: 0,
-        clinic: Some(t(30, 30)),
+        clinics: vec![t(30, 30)],
         dev: true,
         ..WorldConfig::default()
     };
@@ -532,4 +532,58 @@ fn the_same_seed_and_presses_make_the_same_fight() {
         w.digest()
     };
     assert_eq!(run(), run());
+}
+
+#[test]
+fn bleeding_is_told_as_damage_over_time() {
+    let mut w = world(
+        Fight {
+            speed: 100,
+            ..tough()
+        },
+        1,
+    );
+    let (c, id) = fighting(&mut w);
+    w.step(GCD);
+    press(&mut w, c, GASH);
+    w.step(1);
+    w.walk(c, HOME.0 - 8, HOME.1, true);
+    let parts: Vec<_> = kinds(&w.beats(20), c)
+        .into_iter()
+        .filter(|s| s.0 == id.0)
+        .collect();
+    assert_eq!(parts.len(), 5, "{parts:?}");
+    assert!(parts.iter().all(|s| s.3 == HitKind::OverTime), "{parts:?}");
+}
+
+#[test]
+fn what_a_guard_takes_off_is_told_as_guarded() {
+    let mut w = world(
+        Fight {
+            strength: 99,
+            accuracy: 1_000_000,
+            speed: 1,
+            ..tough()
+        },
+        1,
+    );
+    let (c, _) = fighting(&mut w);
+    w.step(GCD);
+    press(&mut w, c, BRACE);
+    w.step(1);
+    let guarded: Vec<_> = kinds(&w.beats(4), c)
+        .into_iter()
+        .filter(|s| s.0 == DOG)
+        .collect();
+    assert!(!guarded.is_empty());
+    assert!(
+        guarded.iter().all(|s| s.3 == HitKind::Guarded),
+        "{guarded:?}"
+    );
+    w.beats(2);
+    let open: Vec<_> = kinds(&w.beats(6), c)
+        .into_iter()
+        .filter(|s| s.0 == DOG)
+        .collect();
+    assert!(open.iter().all(|s| s.3 == HitKind::Hit), "{open:?}");
 }

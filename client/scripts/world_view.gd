@@ -19,6 +19,7 @@ const Cursors := preload("res://scripts/cursors.gd")
 const GroundMarker := preload("res://scripts/ground_marker.gd")
 const Minimap := preload("res://scripts/minimap.gd")
 const Horizon := preload("res://scripts/horizon.gd")
+const AreaLook := preload("res://scripts/area_look.gd")
 ## The dark below ground: background and haze.
 const UNDERGROUND := Color(0.035, 0.03, 0.028)
 ## The haze above ground: where it starts and is thickest (metres from the camera), and how thick that is.
@@ -33,6 +34,9 @@ const Notice := preload("res://scripts/ui/notice.gd")
 const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
+const DeparturesPanel := preload("res://scripts/ui/departures_panel.gd")
+const RideOverlay := preload("res://scripts/ui/ride_overlay.gd")
+const TramFleet := preload("res://scripts/tram_fleet.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const MakePanel := preload("res://scripts/ui/make_panel.gd")
 const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
@@ -45,9 +49,15 @@ const CombatHud := preload("res://scripts/ui/combat_hud.gd")
 const DevOverlays := preload("res://scripts/dev_overlays.gd")
 const OptionsPanel := preload("res://scripts/ui/options_panel.gd")
 const Preferences := preload("res://scripts/preferences.gd")
+const HitBadge := preload("res://scripts/hit_badge.gd")
+const Keybinds := preload("res://scripts/ui/keybinds.gd")
+const Accessibility := preload("res://scripts/ui/accessibility.gd")
 const QuestGuide := preload("res://scripts/quest_guide.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
 const QuestBook := preload("res://scripts/ui/quest_book.gd")
+const TrackerPanel := preload("res://scripts/ui/tracker_panel.gd")
+const QuestCard := preload("res://scripts/ui/quest_card.gd")
+const LevelCard := preload("res://scripts/ui/level_card.gd")
 const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
 const AbilityState := preload("res://scripts/ui/ability_state.gd")
 const AbilityBar := preload("res://scripts/ui/ability_bar.gd")
@@ -58,6 +68,7 @@ const RecoveryCache := preload("res://scripts/recovery_cache.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const HoverTip := preload("res://scripts/ui/hover_tip.gd")
+const HoverFrame := preload("res://scripts/ui/hover_frame.gd")
 
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
@@ -82,6 +93,7 @@ var views: Dictionary = {}  # entity id -> EntityView
 var map: Node3D
 var _backdrop: MeshInstance3D
 var _horizon: Node3D
+var _studio := false  # standing in a studio square (`area_look.gd`): no sky, skyline or drifting things
 var _env: Environment
 var _sun: DirectionalLight3D
 ## The level the player stands on: 0 the ground, below ground negative.
@@ -95,16 +107,22 @@ var minimap: Control
 var messages: ScrollContainer
 var chat: VBoxContainer
 var dev_view: DevView  # the F1 overlay
-var banner: Banner  # levels gained and quests begun
+var banner: Banner  # quests begun
+var quest_card: Control  # a quest finished
+var level_card: Control  # a level gained
 var combat_hud: CombatHud
 var _quest_states := {}  # quest name -> its journal state, once the server has told us our vars
 var overlays: DevOverlays  # developer builds only draw anything
 var options: OptionsPanel  # the Settings window
 var preferences: Preferences
+var binds: RefCounted = Keybinds.new()  # which keys do what
 var _clock := 0  # when logging in began, and its last stage
 var _clock_last := 0
 var _stages_left := 3
+## Over everything until the first complete frame: before it the camera has no player and shows the bare scene.
+var _cover: CanvasLayer
 var journal: Control
+var tracker: Control
 var character: Control
 var abilities := AbilityState.new()
 var ability_bar: AbilityBar
@@ -118,8 +136,14 @@ var quest_book: Control
 const RAY_STEP := 0.25
 const RAY_REACH := 150.0
 var _health := Vector2i.ZERO  # own current and maximum
+var _targeted := -1  # the one whose name and bar the enemy strip stands in for
 var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
+var departures: DeparturesPanel
+var ride_overlay: RideOverlay
+var trams: TramFleet
+## Where the tram we are on started and how long its ride is (in tiles), for the progress bar.
+var _ride := {}
 var shop: ShopPanel
 var making: MakePanel
 var dialogue: DialoguePanel
@@ -142,6 +166,7 @@ var _acting: Dictionary = {}
 var _answered := false
 
 var _library: RefCounted
+var hover_frame: Control  # corner brackets round what is under the pointer
 var tooltip: PanelContainer  # what a left click would do, by the pointer
 var _pointer_gone := false  # the mouse has left the game window
 var _highlighted: Node3D
@@ -150,7 +175,11 @@ var _highlight: StandardMaterial3D
 var _banner: PanelContainer
 var _banner_label: Label
 
+func _exit_tree() -> void:
+	HitBadge.release()
+
 func _ready() -> void:
+	Keybinds.current = binds
 	_clock = Time.get_ticks_msec()
 	_clock_last = _clock
 	Cursors.use()
@@ -161,6 +190,7 @@ func _ready() -> void:
 	add_child(_horizon)
 	_build_markers()
 	_build_ui()
+	_build_cover()
 	_stage("scene and interface built")
 	ground = GroundItems.new()
 	ground.library = _library
@@ -239,10 +269,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		click_at(event.position)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		open_menu(event.position)
-	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("lock", event):
+		windows.set_locked(not windows.locked())
+	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("run", event):
 		toggle_run()
-	elif event is InputEventKey and event.pressed and not event.echo and AbilityBar.KEYS.has(event.keycode):
-		ability_bar.press_slot(AbilityBar.KEYS.find(event.keycode))
+	elif event is InputEventKey and event.pressed and not event.echo and binds.slot_of(event) >= 0:
+		ability_bar.press_slot(binds.slot_of(event))
 
 ## One step back out: the bank, shop, make window or conversation closes or editing ends, else the screen closes or opens.
 func _escape() -> void:
@@ -257,6 +289,8 @@ func _escape() -> void:
 		options.close()
 	elif quest_book.visible and not settings.visible:
 		quest_book.close()
+	elif departures.visible:
+		departures.close()
 	elif _panel() != null:
 		menu.close()
 		_panel().dismiss()
@@ -294,6 +328,7 @@ func _apply_preferences() -> void:
 	var scripted := Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool:
 		return a.begins_with("--screenshot=") or a.begins_with("--quit-after"))
 	preferences = Preferences.new("" if scripted else Preferences.DEFAULT_PATH)
+	binds.use(preferences)
 	dev_view.set_mode(preferences.read("display", "dev_view", int(dev_view.mode)))
 	if OS.is_debug_build():
 		for name: String in DevOverlays.NAMES:
@@ -301,6 +336,26 @@ func _apply_preferences() -> void:
 	overlays.changed.connect(func() -> void:
 		for name: String in DevOverlays.NAMES:
 			preferences.write("overlays", name, overlays.is_on(name)))
+	var opacity: float = clampf(preferences.read("display", "window_opacity", 1.0), UiTheme.MIN_OPACITY, 1.0)
+	var through: bool = preferences.read("display", "click_through", false)
+	windows.set_opacity(opacity)
+	windows.set_click_through(through)
+	options.show_window_settings(opacity, through)
+	options.opacity_changed.connect(func(value: float) -> void:
+		windows.set_opacity(value)
+		preferences.write("display", "window_opacity", value))
+	options.click_through_toggled.connect(func(on: bool) -> void:
+		windows.set_click_through(on)
+		preferences.write("display", "click_through", on))
+	Accessibility.reduced_motion = preferences.read("access", "reduced_motion", false)
+	Accessibility.reduced_flicker = preferences.read("access", "reduced_flicker", false)
+	options.show_accessibility(Accessibility.reduced_motion, Accessibility.reduced_flicker)
+	options.accessibility_toggled.connect(func(name: String, on: bool) -> void:
+		if name == "reduced_motion":
+			Accessibility.reduced_motion = on
+		else:
+			Accessibility.reduced_flicker = on
+		preferences.write("access", name, on))
 
 func _remember_dev_view() -> void:
 	preferences.write("display", "dev_view", int(dev_view.mode))
@@ -321,18 +376,28 @@ func _draw_overlays() -> void:
 				TileSpace.to_world(Vector2(tile), 0.05)]
 	overlays.update(_library, TileSpace.to_tile(views[own].position), plane, pointer, ids)
 
-## The target box, what is true of us and the low health rim, from what the views already know.
+## The enemy strip, what is true of us and the low health rim, from what the views already know.
 func _draw_combat(delta: float) -> void:
 	var shown := {}
+	var head := Vector2.ZERO
 	if views.has(combat_hud.target) and npcs.has(combat_hud.target):
 		var def: Dictionary = npcs[combat_hud.target]
-		var health: Vector2i = views[combat_hud.target].health()
+		var view: Node3D = views[combat_hud.target]
+		var health: Vector2i = view.health()
 		shown = {"name": def.name, "level": def.level, "current": health.x, "max": health.y,
-			"effects": views[combat_hud.target].effects_text()}
-	combat_hud.show_target(shown, delta)
+			"effects": view.effects_text()}
+		head = rig.camera.unproject_position(view.position + Vector3.UP * (view.bounds().size.y + 0.1))
+	combat_hud.show_target(shown, head, delta)
+	var fought: int = combat_hud.target if combat_hud.strip_rect().size != Vector2.ZERO else -1
+	if fought != _targeted:
+		if views.has(_targeted):
+			views[_targeted].set_targeted(false)
+		if views.has(fought):
+			views[fought].set_targeted(true)
+		_targeted = fought
 	var own: int = conn.own_id()
 	var bar: Rect2 = windows.window_rect("bar")
-	combat_hud.show_self(views[own].effects_text() if views.has(own) else "", _health.x, _health.y,
+	combat_hud.show_self(views[own].effects() if views.has(own) else {}, _health.x, _health.y,
 		Vector2(bar.get_center().x, bar.position.y), delta)
 
 ## A blow or shot between us and a creature makes it the target. One we are hitting counts over one hitting us.
@@ -349,6 +414,14 @@ func _announce_quests() -> void:
 	for entry: Dictionary in guide.journal():
 		if not first and _quest_states.get(entry.name) == "new" and entry.state != "new":
 			banner.announce("New quest: %s" % entry.name, entry.text if entry.state == "active" else "")
+			# A quest just begun is pinned; after that it is up to the player.
+			var pins: Array = windows.pins().duplicate()
+			if not pins.has(entry.name):
+				pins.append(entry.name)
+				windows.set_pins(pins)
+		if not first and _quest_states.get(entry.name, "new") != "done" and entry.state == "done":
+			quest_card.show_quest(entry)
+			messages.add_line("Quest complete: %s." % entry.name, "", UiTheme.AMBER)
 		_quest_states[entry.name] = entry.state
 
 func _open_chat() -> void:
@@ -451,6 +524,9 @@ func _entries_at(pos: Variant) -> Array:
 	if using.is_empty():
 		return Interaction.entries(targets, walkable)
 	return Interaction.use_entries(targets, walkable, using.slot, using.name)
+
+## We are on a Line tram: carried to the end of the line, taking no orders.
+var riding := false
 
 func open_menu(pos: Vector2) -> void:
 	var tile: Variant = tile_at_screen(pos)
@@ -629,7 +705,7 @@ func _implant_entries(slot: int) -> Array:
 ## The charge orb and the ability bar follow what is fitted and what is left in it.
 func _show_charge() -> void:
 	var page: Control = slot_panels.equipment.implants
-	minimap.show_charge(page.charge, not page.items.is_empty())
+	ability_bar.set_fitted(not page.items.is_empty())
 	abilities.set_charge(page.charge)
 
 ## The models that show for these item ids.
@@ -651,9 +727,22 @@ func _can_send() -> bool:
 
 ## The mark appears immediately (cosmetic); the entity only moves when the server says so. A tile that cannot be
 ## reached gets none: the server still walks as near as it can.
+## The trams: those aboard follow their riders, a tram now and then passes, and the ride overlay's bar moves.
+func _update_trams(delta: float) -> void:
+	var own: int = conn.own_id()
+	if not views.has(own):
+		return
+	var here := Vector2(TileSpace.to_tile(views[own].position))
+	trams.update(views, here, plane == 0 and not riding, delta)
+	if not _ride.is_empty():
+		var gone: float = absf(here.x - _ride.from.x) + absf(here.y - _ride.from.y)
+		ride_overlay.progress(gone / _ride.steps)
+
 func _walk(tile: Variant) -> bool:
-	if tile == null or not _can_send():
+	# A rider takes no orders; the tram is carrying them to the end of the line.
+	if tile == null or riding or not _can_send():
 		return false
+	departures.close()
 	conn.walk_to(tile.x, tile.y, run_enabled)
 	destination = tile
 	var own: int = conn.own_id()
@@ -674,6 +763,7 @@ func _process(delta: float) -> void:
 		views[id].place(conn.entity_position(id), delta)
 		views[id].set_motion(conn.entity_motion(id))
 	var own: int = conn.own_id()
+	_update_trams(delta)
 	if views.has(own) and conn.entity_plane(own) != plane:
 		_set_plane(conn.entity_plane(own))
 	if views.has(own):
@@ -691,12 +781,18 @@ func _process(delta: float) -> void:
 			_stages_left -= 1
 			if _stages_left == 0:
 				_stage("first frame drawn")
+				_cover.queue_free()
 		# Under the lowest floor drawn: from upstairs the ground below stays in view.
 		_backdrop.position = Vector3(views[own].position.x, minf(TileSpace.floor_y, 0.0) + TileSpace.lowest - 0.05, views[own].position.z)
 		_horizon.follow(views[own].position, delta)
+		var in_studio := AreaLook.is_studio(TileSpace.to_tile(views[own].position))
+		if in_studio != _studio:
+			_studio = in_studio
+			_set_plane(plane)  # redraws the background and haze for the new look
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
 	rig.keys_blocked = settings.visible or chat.active() or typing_amount()
+	windows.set_chatting(chat.active())
 	cache.update(delta, plane)
 	_update_hover()
 	_update_destination(own)
@@ -759,10 +855,11 @@ func _handle_event(event: Dictionary) -> void:
 			_answered = true
 			if npcs.has(event.speaker):
 				var them: Dictionary = npcs[event.speaker]
-				dialogue.show_choices(them.name, them.model, event.seq, event.options)
+				dialogue.show_choices(them.name, them.model, event.seq, event.options, event.locked)
 		"dialogue_closed":
 			dialogue.close()
 		"vars":
+			map.apply_vars(event.values)
 			guide.set_vars(event.values)
 			_show_journal()
 			_announce_quests()
@@ -802,8 +899,11 @@ func _handle_event(event: Dictionary) -> void:
 		"layout":
 			windows.apply(event.text)
 			ability_bar.set_slots(windows.bar_slots())
+			ability_bar.set_locked(windows.locked())
+			_show_pins()
 		"skills":
 			slot_panels.skills.show_skills(event.skills)
+			xp_drops.set_skills(event.skills)
 			for skill: Dictionary in event.skills:
 				_levels[skill.name] = skill.level
 			_show_figures()
@@ -822,7 +922,6 @@ func _handle_event(event: Dictionary) -> void:
 			_show_charge()
 		"adrenaline":
 			abilities.set_adrenaline(event.percent)
-			minimap.show_adrenaline(event.percent)
 		"cooldowns":
 			abilities.set_waits(event.global, event.abilities)
 		"ability_queued":
@@ -842,7 +941,7 @@ func _handle_event(event: Dictionary) -> void:
 				_health = Vector2i(event.current, event.max)
 				slot_panels.skills.show_health(event.current, event.max)
 				character.show_health(event.current, event.max)
-				minimap.show_health(event.current, event.max)
+				ability_bar.set_health(event.current, event.max)
 		"shot":
 			if views.has(event.attacker) and views.has(event.target):
 				views[event.attacker].shoot(views[event.target].position)
@@ -850,13 +949,33 @@ func _handle_event(event: Dictionary) -> void:
 		"hit":
 			_engage(event.attacker, event.target)
 			if views.has(event.target):
-				views[event.target].show_hit(event.damage)
+				views[event.target].show_hit(event.damage, event.kind)
 			if views.has(event.attacker) and views.has(event.target):
 				# A shot is already shown; only a blow lunges.
 				if not _shooters.erase(event.attacker):
 					views[event.attacker].attack(views[event.target].position)
 				if event.damage > 0:
 					views[event.target].flinch()
+		"riding":
+			if event.id == conn.own_id():
+				riding = event.on
+				if event.on:
+					departures.close()
+				else:
+					_ride = {}
+					ride_overlay.end()
+			if views.has(event.id):
+				views[event.id].set_riding(event.on)
+			trams.riding(event.id, event.on, views.get(event.id))
+		"departures":
+			stop_using()
+			menu.close()
+			departures.open(event.stops, Vector2i(event.x, event.y), event.name)
+		"ride_started":
+			trams.called(event.id, Vector2(event.x, event.y), Vector2(event.ahead_x, event.ahead_y))
+			if event.id == conn.own_id():
+				_ride = {"from": Vector2(event.x, event.y), "steps": maxf(event.steps, 1.0)}
+				ride_overlay.begin(event.to)
 		"working":
 			if views.has(event.id):
 				views[event.id].set_working(Vector2(event.x, event.y) if event.active else null)
@@ -897,6 +1016,28 @@ func _show_journal() -> void:
 	var entries: Array = guide.journal()
 	journal.show_quests(entries)
 	quest_book.show_quests(entries)
+	_show_pins()
+
+## Pin or unpin a quest on the tracker.
+func toggle_pin(quest: String) -> void:
+	var pins: Array = windows.pins().duplicate()
+	if pins.has(quest):
+		pins.erase(quest)
+	else:
+		pins.append(quest)
+	windows.set_pins(pins)
+	_show_pins()
+
+func _show_pins() -> void:
+	var entries: Array = guide.journal()
+	# A finished quest has nothing left to follow: it comes off the tracker.
+	var open_pins: Array = windows.pins().filter(func(name: String) -> bool:
+		return not entries.any(func(e: Dictionary) -> bool: return e.name == name and e.state == "done"))
+	if open_pins != windows.pins():
+		windows.set_pins(open_pins)
+	journal.set_pins(open_pins)
+	quest_book.set_pins(open_pins)
+	tracker.show_quests(entries, open_pins)
 
 ## What the game tells you that is not speech: a notice to catch the eye, and a line in Messages to read back.
 ## A level gained is the one piece of good news, in amber.
@@ -906,7 +1047,9 @@ func notify(text: String, target: Dictionary = {}, screen_at: Variant = null) ->
 	messages.add_line(text)
 	var level_up := Banner.level_up(text)
 	if not level_up.is_empty():
-		banner.announce(level_up[0], level_up[1])
+		var gained: Array = String(level_up[0]).rsplit(" level ", true, 1)
+		level_card.announce(gained[0], int(gained[1]))
+		xp_drops.pulse(gained[0])
 		return
 	var in_world: bool = target.get("kind", "") == "npc" or target.has("bounds")
 	if in_world:
@@ -946,6 +1089,7 @@ func _add_view(id: int, mine: bool, display_name: String = "", model := "") -> v
 	views[id] = view
 
 func _remove_view(id: int) -> void:
+	trams.gone(id)
 	if views.has(id):
 		views[id].queue_free()
 		views.erase(id)
@@ -958,7 +1102,7 @@ func _update_hover() -> void:
 
 ## Over the menu, a window or the `Esc` screen, or off the game window, nothing in the world is under the pointer.
 func pointer_in_world(point: Vector2) -> bool:
-	return not (menu.visible or settings.visible or windows.covers(point) or help.covers(point) or options.covers(point) or quest_book.covers(point) or _over_panel(point) or _over_dialogue(point)) \
+	return not (menu.visible or settings.visible or windows.covers(point) or help.covers(point) or options.covers(point) or quest_book.covers(point) or quest_card.covers(point) or level_card.covers(point) or _over_panel(point) or _over_dialogue(point)) \
 		and get_viewport().get_visible_rect().has_point(point)
 
 func _over_panel(point: Vector2) -> bool:
@@ -973,17 +1117,28 @@ func hover_at(pos: Variant) -> void:
 	var first: Dictionary = _entries_at(pos if in_world else null)[0]
 	var acting: bool = first.kind == "option" or first.kind == "useon"
 	_set_highlight(first.target.node if acting else null)  # scenery with nothing to do stays dark
+	if acting and first.target.has("bounds"):
+		hover_frame.show_bounds(first.target.bounds, rig.camera)
+	else:
+		hover_frame.clear()
 	var words := []  # plain walking says nothing
 	var note := ""
 	var scrip := false
+	var more := ""  # "+ N more options", when the right-click menu has others
 	if acting:
 		words = Interaction.parts(first)
+		more = Interaction.more_hint(_entries_at(pos))
 		if first.target.kind == "cache":
 			note = cache.note()
 	elif in_world and not using.is_empty():
 		words = Interaction.using_parts(using.name)
 	elif pos != null and not in_world:
-		if _over_panel(pos):
+		var window_tip: Array = [] if menu.visible else windows.tip_at(pos)
+		if window_tip.is_empty() and not menu.visible:
+			window_tip = ability_bar.tip_at(pos)
+		if not window_tip.is_empty():
+			words = window_tip
+		elif _over_panel(pos):
 			if _panel() == shop:
 				var tip: Dictionary = {} if menu.visible else shop.tip_at(pos)
 				words = tip.get("words", [])
@@ -994,8 +1149,9 @@ func hover_at(pos: Variant) -> void:
 				words = [] if offered.is_empty() else Interaction.parts(offered[0])
 		elif _panel() in [null, making] and not _over_dialogue(pos):
 			words = _inventory_words(pos) + _equipment_words(pos)
+			more = _inventory_more(pos)
 			note = _heal_note(pos)
-	tooltip.show_words(words, Vector2.ZERO if pos == null else pos, note, scrip)
+	tooltip.show_words(words, Vector2.ZERO if pos == null else pos, note, scrip, more)
 
 ## What a left click would do in the inventory at a screen position.
 func _inventory_words(pos: Vector2) -> Array:
@@ -1004,10 +1160,18 @@ func _inventory_words(pos: Vector2) -> Array:
 		return []
 	var slot: int = bag.slot_under(pos)
 	if using.is_empty():
-		return Interaction.parts(_carried_entries(slot)[0]) if bag.items.has(slot) else []
+		if not bag.items.has(slot):
+			return []
+		return Interaction.parts(_carried_entries(slot)[0])
 	if bag.items.has(slot) and slot != using.slot:
 		return Interaction.parts({"kind": "useon", "using": using.name, "target": _carried(slot)})
 	return Interaction.using_parts(using.name)
+
+## The hint for the item under the pointer in the inventory, when it has other right-click options.
+func _inventory_more(pos: Vector2) -> String:
+	if _inventory_words(pos).is_empty() or not using.is_empty():
+		return ""
+	return Interaction.more_hint(_carried_entries(slot_panels.inventory.slot_under(pos)))
 
 ## What eating or using up the item under the pointer would give: its full amount, and for food what of it there is
 ## room for now.
@@ -1100,7 +1264,7 @@ func _update_minimap(own: int) -> void:
 			people.append([conn.entity_position(id) + middle, npcs.has(id)])
 	var flag: Variant = Vector2(destination) + middle if has_destination else null
 	var heaps: Array = ground.tiles().map(func(tile: Vector2i) -> Vector2: return Vector2(tile) + middle)
-	var goal: Dictionary = guide.objective(plane)
+	var goal: Dictionary = guide.objective(plane, tracker.open_quest())
 	guide.show_objective(goal, get_process_delta_time())
 	var point: Variant = null if goal.is_empty() else Vector2(goal.tile) + middle
 	minimap.show_objective(point, "" if goal.is_empty() else goal.text)
@@ -1194,16 +1358,16 @@ func _set_plane(to: int) -> void:
 	TileSpace.floor_y = TileSpace.plane_y(to)
 	TileSpace.below = to < 0
 	var below := to < 0
-	_horizon.visible = not below
-	_backdrop.visible = not below
+	_horizon.visible = not below and not _studio
+	_backdrop.visible = not below and not _studio
 	_sun.visible = not below
-	_env.background_mode = Environment.BG_COLOR if below else Environment.BG_SKY
-	_env.background_color = UNDERGROUND
-	_env.fog_light_color = UNDERGROUND if below else Horizon.HORIZON
+	_env.background_mode = Environment.BG_COLOR if below or _studio else Environment.BG_SKY
+	_env.background_color = AreaLook.STUDIO_BACKGROUND if _studio and not below else UNDERGROUND
+	_env.fog_light_color = UNDERGROUND if below else (AreaLook.STUDIO_BACKGROUND if _studio else Horizon.HORIZON)
 	_env.fog_mode = Environment.FOG_MODE_EXPONENTIAL if below else Environment.FOG_MODE_DEPTH
 	_env.fog_density = 0.06 if below else HAZE
-	_env.ambient_light_color = Color(0.62, 0.57, 0.5) if below else Color(0.34, 0.43, 0.72)
-	_env.ambient_light_energy = 1.8 if below else 0.75
+	_env.ambient_light_color = Color(0.62, 0.57, 0.5) if below else (AreaLook.STUDIO_AMBIENT if _studio else Color(0.34, 0.43, 0.72))
+	_env.ambient_light_energy = 1.8 if below else (1.0 if _studio else 0.75)
 	minimap.plane = to
 	for id: int in views:
 		views[id].snap(conn.entity_position(id))
@@ -1251,6 +1415,24 @@ func _unshaded(color: Color) -> StandardMaterial3D:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	return m
 
+func _build_cover() -> void:
+	_cover = CanvasLayer.new()
+	_cover.layer = 100
+	var shade := ColorRect.new()
+	shade.color = Color(0.03, 0.035, 0.04)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var words := Label.new()
+	words.text = "Loading..."
+	words.theme = UiTheme.theme()
+	words.add_theme_color_override(&"font_color", UiTheme.DIM)
+	words.set_anchors_preset(Control.PRESET_FULL_RECT)
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	shade.add_child(words)
+	_cover.add_child(shade)
+	add_child(_cover)
+
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -1267,6 +1449,20 @@ func _build_ui() -> void:
 		panel.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
 		panel.close_button.pressed.connect(_shade_windows)
 		layer.add_child(panel)
+	hover_frame = HoverFrame.new()
+	layer.add_child(hover_frame)
+	departures = DeparturesPanel.new()
+	departures.set_anchors_preset(Control.PRESET_CENTER)
+	departures.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	departures.grow_vertical = Control.GROW_DIRECTION_BOTH
+	departures.ride.connect(func(stop: int) -> void:
+		if _can_send():
+			conn.ride(stop))
+	layer.add_child(departures)
+	ride_overlay = RideOverlay.new()
+	layer.add_child(ride_overlay)
+	trams = TramFleet.new()
+	add_child(trams)
 	dialogue = DialoguePanel.new()
 	dialogue.pin()
 	dialogue.continued.connect(func(seq: int) -> void:
@@ -1275,12 +1471,14 @@ func _build_ui() -> void:
 	dialogue.chose.connect(func(seq: int, option: int) -> void:
 		if _can_send():
 			conn.dialogue_choose(seq, option))
+	dialogue.refused.connect(func(reason: String) -> void: messages.add_line(reason, "", UiTheme.CHAT_GAME))
 	dialogue.dismissed.connect(func() -> void:
 		if _can_send():
 			conn.dialogue_close())
 	layer.add_child(dialogue)
 	xp_drops = XpDrops.new()
 	layer.add_child(xp_drops)
+	xp_drops.tips = slot_panels.skills.tip_of
 	notices = Notice.new()
 	layer.add_child(notices)
 	tooltip = HoverTip.new()
@@ -1306,7 +1504,12 @@ func _build_ui() -> void:
 	layer.move_child(combat_hud, 0)  # under every window and menu
 	banner = Banner.new()
 	layer.add_child(banner)
-	options = OptionsPanel.new(DevOverlays.NAMES, OS.is_debug_build())
+	level_card = LevelCard.new()
+	level_card.unlocks = slot_panels.skills.unlocks
+	layer.add_child(level_card)
+	quest_card = QuestCard.new()
+	layer.add_child(quest_card)
+	options = OptionsPanel.new(DevOverlays.NAMES, OS.is_debug_build(), binds)
 	options.dev_view_picked.connect(func(mode: int) -> void:
 		dev_view.set_mode(mode)
 		_remember_dev_view())
@@ -1315,6 +1518,7 @@ func _build_ui() -> void:
 	layer.add_child(options)
 	quest_book = QuestBook.new()
 	layer.add_child(quest_book)
+	quest_book.pin_toggled.connect(toggle_pin)
 	journal.picked.connect(func(quest: String) -> void:
 		help.close()
 		quest_book.show_quest(quest))
@@ -1343,7 +1547,11 @@ func _build_ui() -> void:
 ## Top left: the dev view.
 func _build_corner(layer: CanvasLayer) -> void:
 	dev_view = DevView.new(self)
-	layer.add_child(dev_view)
+	# On a layer of its own above the interface: the F1 readout is never covered by a window, menu or the Esc screen.
+	var top := CanvasLayer.new()
+	top.layer = layer.layer + 50
+	add_child(top)
+	top.add_child(dev_view)
 
 ## The default places are for a 1280 x 720 screen; each window keeps to its corner on others.
 func _build_windows(layer: CanvasLayer) -> void:
@@ -1358,9 +1566,15 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows = WindowManager.new()
 	layer.add_child(windows)
 	windows.changed.connect(_on_layout_changed)
-	var side := Rect2(1060, 344, 212, 368)
-	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1060, 8, 212, 212), Vector2(480, 480))
-	windows.add_window("messages", "Messages", chat, MESSAGES_SMALLEST, Rect2(8, 542, 460, 170))
+	windows.locked_changed.connect(func(on: bool) -> void:
+		notify("Interface locked." if on else "Interface unlocked."))
+	windows.menu_requested.connect(func() -> void:
+		menu.close()
+		settings.close() if settings.visible else settings.open())
+	var side := Rect2(1700, 624, 212, 328)  # the bag and its tabs, bottom right, ending above the ribbon
+	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1652, 8, 260, 260), Vector2(480, 480))
+	windows.add_window("messages", "Messages", chat, MESSAGES_SMALLEST, Rect2(8, 740, 620, 252))
+	windows.set_through_part("messages", chat.well)  # click-through frees the lines only, not the title bar or the box to type in
 	var bag := InventoryPanel.new()
 	bag.library = _library
 	bag.moved.connect(func(from: int, to: int) -> void:
@@ -1388,13 +1602,20 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows.add_window("character", "Character", character, Vector2(160, 100), side)
 	journal = JournalPanel.new()
 	windows.add_window("journal", "Journal", journal, Vector2(160, 100), side)
+	tracker = TrackerPanel.new()
+	windows.add_window("tracker", "Tracker", tracker, Vector2(160, 100), Rect2(1652, 276, 260, 330))
+	journal.pin_toggled.connect(toggle_pin)
+	tracker.unpinned.connect(toggle_pin)
+	tracker.book_requested.connect(func(quest: String) -> void:
+		help.close()
+		quest_book.show_quest(quest))
 	_build_abilities(side)
 
 ## The bar sits along the bottom, between the messages and the side windows; the book shares their tabs.
 func _build_abilities(side: Rect2) -> void:
 	ability_bar = AbilityBar.new(abilities)
 	ability_book = AbilityBook.new(abilities)
-	windows.add_window("bar", "Ability bar", ability_bar, Vector2(220, 60), Rect2(478, 648, 500, 64))
+	windows.add_window("bar", "Ability bar", ability_bar, Vector2(220, 76), Rect2(666, 910, 588, 82))
 	windows.add_window("abilities", "Abilities", ability_book, Vector2(160, 100), side)
 	abilities.load_from(_library)
 	ability_bar.set_slots([])
@@ -1402,6 +1623,9 @@ func _build_abilities(side: Rect2) -> void:
 		if _can_send():
 			conn.use_ability(id))
 	ability_bar.arranged.connect(windows.set_bar_slots)
+	binds.changed.connect(ability_bar.refresh)
+	ability_bar.lock_pressed.connect(func() -> void: windows.set_locked(not windows.locked()))
+	windows.locked_changed.connect(ability_bar.set_locked)
 	ability_bar.menu_requested.connect(func(slot: int, at: Vector2) -> void:
 		menu.open(at, _ability_entries(ability_bar.slots[slot], slot)))
 	ability_book.menu_requested.connect(func(key: String, at: Vector2) -> void:
@@ -1415,7 +1639,9 @@ func _ability_entries(key: String, slot: int) -> Array:
 	var waiting: bool = def.id == abilities.queued or def.id == abilities.armed
 	var entries := [{"kind": "panel", "verb": "Unqueue" if waiting else "Use", "target": target,
 		"run": func() -> void: abilities.press(def.id)}]
-	if slot >= 0:
+	if ability_bar.is_locked():
+		pass  # the bar is locked: nothing is added or taken off
+	elif slot >= 0:
 		entries.append({"kind": "panel", "verb": "Remove", "target": target,
 			"run": func() -> void: ability_bar.remove(slot)})
 	elif not ability_bar.slots.has(key) and ability_bar.slots.has(""):

@@ -5,6 +5,7 @@ extends Node3D
 
 const TileSpace := preload("res://scripts/tile_space.gd")
 const Surfaces := preload("res://scripts/surfaces.gd")
+const AreaLook := preload("res://scripts/area_look.gd")
 const Models := preload("res://scripts/models.gd")
 const Cutaway := preload("res://scripts/cutaway.gd")
 ## How much of a wall stays standing when it is cut away.
@@ -315,6 +316,28 @@ func _add_object(root: Node3D, input: Dictionary, placed: Dictionary) -> void:
 	holder.rotation.y = placed.rot * PI / 2.0
 	holder.add_child(Models.from_scene(def.scene, def.get("model", "")))
 	root.add_child(holder)
+	var cleared_by: int = def.get("cleared_by", 0)
+	if cleared_by != 0:
+		holder.set_meta("cleared_by", cleared_by)
+		holder.add_to_group(CLEARABLE)
+		_clear_if_set(holder)
+
+## Objects that go away for a player once a var is set (a wreck cut clear) are in this group.
+const CLEARABLE := "clearable_objects"
+## What the server last said of the synced vars (id -> value).
+var _var_values := {}
+
+## The server's synced vars: hide whatever they have cleared.
+func apply_vars(values: Dictionary) -> void:
+	_var_values.merge(values, true)
+	for holder: Node in get_tree().get_nodes_in_group(CLEARABLE):
+		_clear_if_set(holder)
+
+func _clear_if_set(holder: Node3D) -> void:
+	if _var_values.get(holder.get_meta("cleared_by"), 0) != 0:
+		holder.visible = false
+		if holder.has_meta("target"):
+			holder.remove_meta("target")
 
 ## Whether any corner of this square's tiles is off the level; the far edges belong to the neighbours.
 func _slopes(square: Vector2i) -> bool:
@@ -510,6 +533,8 @@ func _prepare() -> void:
 
 ## The blending material for a square's land. Without the textures it falls back to flat dirt.
 func _land_material(square: Vector2i, rows: PackedStringArray) -> Material:
+	if AreaLook.is_studio_square(square):
+		return AreaLook.floor_material()
 	if _ground == null:
 		return _flat_ground
 	var blended := ["dirt", "gravel", "concrete", "grass"]

@@ -62,12 +62,22 @@ impl TestWorld {
             bank: Vec::new(),
             implants: Vec::new(),
             charge: shared::implant::CHARGE_MAX,
+            known_stops: None,
             vars: Vec::new(),
             skills: Vec::new(),
             health: None,
             cache: None,
         };
         self.queued.push(WorldInput::Join(conn, Box::new(profile)));
+        conn
+    }
+
+    /// Queue a join of a character who has walked to only these Line stops (by board id).
+    pub fn join_knowing_stops(&mut self, stops: &[u32]) -> ConnId {
+        let conn = self.join();
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            profile.known_stops = Some(stops.to_vec());
+        }
         conn
     }
 
@@ -160,9 +170,37 @@ impl TestWorld {
         conn
     }
 
+    /// Queue a join at `position` carrying `items` with these `(skill, xp)` pairs.
+    pub fn join_carrying_with_skills(
+        &mut self,
+        position: TileCoord,
+        items: &[(u8, u32, u32)],
+        skills: &[(u8, u32)],
+    ) -> ConnId {
+        let conn = self.join_carrying(position, items);
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            profile.skills = skills.to_vec();
+        }
+        conn
+    }
+
     /// Queue a join of a character saved with these `(var, value)` pairs.
     pub fn join_with_vars(&mut self, vars: &[(u32, i32)]) -> ConnId {
         let conn = self.join();
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            profile.vars = vars.to_vec();
+        }
+        conn
+    }
+
+    /// Queue a join of a character carrying `(slot, item, count)` and saved with these `(var, value)` pairs.
+    pub fn join_carrying_with_vars(
+        &mut self,
+        position: TileCoord,
+        items: &[(u8, u32, u32)],
+        vars: &[(u32, i32)],
+    ) -> ConnId {
+        let conn = self.join_carrying(position, items);
         if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
             profile.vars = vars.to_vec();
         }

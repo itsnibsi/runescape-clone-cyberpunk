@@ -17,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 28;
+pub const PROTOCOL_VERSION: u16 = 33;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -179,6 +179,10 @@ pub enum ClientMessage {
     /// Intent: use up the charge cell in this inventory slot.
     UseCell {
         slot: u8,
+    },
+    /// Intent: ride the Line tram to the stop whose departures board has this content id, from the board you stand by.
+    Ride {
+        stop: u32,
     },
 }
 
@@ -419,6 +423,79 @@ pub enum ServerMessage {
         attacker: u32,
         target: u32,
     },
+    /// `entity` has set off on a Line tram (`on`) or arrived: sent to them and to everyone who sees them, and
+    /// about those who are riding when they come into view.
+    Riding {
+        entity: u32,
+        on: bool,
+    },
+    /// The recipient has opened the departures board of the stop `name` at `(x, y)`: every stop the Line reaches from here.
+    Departures {
+        name: String,
+        x: i32,
+        y: i32,
+        stops: Vec<Stop>,
+    },
+    /// `entity` has called a tram to the stop at `at` (its first step is towards `ahead`) and will ride `steps` tiles to
+    /// the stop called `to`: sent to them and to everyone who sees them, just before their `Riding { on: true }`. The
+    /// tram pulls in for `RIDE_BOARD_TICKS` before the first step.
+    RideStarted {
+        entity: u32,
+        at: TileCoord,
+        ahead: TileCoord,
+        to: String,
+        steps: u16,
+    },
+    /// Like `Hit`, and what the server sends instead of it: says what sort of blow it was.
+    HitKinded {
+        attacker: u32,
+        target: u32,
+        damage: u32,
+        kind: HitKind,
+    },
+    /// Like `DialogueOptions`, and what the server sends instead of it: an option may be locked.
+    DialogueChoices {
+        speaker: u32,
+        seq: u16,
+        options: Vec<DialogueOption>,
+    },
+}
+
+/// What sort of blow a hit was, for how it is drawn. Append-only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum HitKind {
+    /// An ordinary blow that landed.
+    Hit,
+    /// The swing missed (`damage` is 0).
+    Miss,
+    /// A guard took part of it off.
+    Guarded,
+    /// An ability's sure hit.
+    Sure,
+    /// Poison, bleeding and the like: damage that arrives without a swing.
+    OverTime,
+}
+
+/// One choice in a conversation. A locked one is shown but cannot be chosen; `locked` says why.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DialogueOption {
+    pub text: String,
+    pub locked: Option<String>,
+}
+
+/// A place the Line goes to.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Stop {
+    /// Content id of its departures board, to ride to it.
+    pub object: u32,
+    pub name: String,
+    /// Tiles of track from here.
+    pub distance: u16,
+    /// Where its board stands, for drawing the map.
+    pub x: i32,
+    pub y: i32,
+    /// The character has walked to it, so a tram will go there. Unfound stops are drawn but cannot be ridden to.
+    pub known: bool,
 }
 
 /// Outcome of a `Login`.

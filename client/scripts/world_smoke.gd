@@ -9,7 +9,7 @@ const GroundItemsOf := preload("res://scripts/ground_items.gd")
 const TileSpaceOf := preload("res://scripts/tile_space.gd")
 
 func run(_args: PackedStringArray) -> void:
-	get_tree().root.size = Vector2i(1280, 720)  # headless starts at 64x64, smaller than the menu
+	get_tree().root.size = Vector2i(1920, 1080)  # headless starts at 64x64, smaller than the menu
 	var world: Node3D = load("res://scripts/world_view.gd").new()
 	world.db_path = ":memory:"
 	world.player_name = "World Smoke"
@@ -160,6 +160,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (idle is String and idle.is_empty()):
 		return _fail(str(idle))
 
+	var through: Variant = await _click_through(world)
+	if not (through is String and through.is_empty()):
+		return _fail(str(through))
+
 	var unskilled: Variant = await _abilities(world, conn)
 	if not (unskilled is String and unskilled.is_empty()):
 		return _fail(str(unskilled))
@@ -234,8 +238,10 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 
 	if not await _until(func() -> bool:
 		world.hover_at(on_mara)
-		return world.hover_text() == "Talk to Mara"):
+		return world.hover_text() == "Talk to Mara" and world.tooltip.more_text() == "+ 2 more options"):
 		return "hovering Mara says '%s'" % world.hover_text()
+	if not world.hover_frame.box().has_point(on_mara):
+		return "no brackets round Mara: %s" % [world.hover_frame.box()]
 	world.open_menu(on_mara)
 	var texts: Array = world.menu.entry_texts()
 	for wanted: String in ["Talk to Mara", "Walk here", "Examine Mara", "Cancel"]:
@@ -394,7 +400,7 @@ func _minimap(world: Node3D, conn: Node) -> Variant:
 
 	var map: Control = world.minimap
 	var screen: Rect2 = world.get_viewport().get_visible_rect()
-	for window: Vector2i in [Vector2i(1600, 900), Vector2i(1280, 720)]:
+	for window: Vector2i in [Vector2i(1920, 1080)]:
 		get_tree().root.size = window
 		await get_tree().process_frame
 		screen = world.get_viewport().get_visible_rect()
@@ -686,16 +692,19 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	if world.rig.yaw != yaw or world.run_enabled != running or input.text != "wasd r":
 		return "typing: yaw %s to %s, run %s, text '%s'" % [yaw, world.rig.yaw, world.run_enabled, input.text]
 
-	# Sent: the box clears and stays active; the line comes back with our name and floats over our head.
+	# Sent: the box clears and lets go of the keys; the line comes back with our name and floats over our head.
 	_key(world, KEY_ENTER)
-	if input.text != "" or not chat.active():
+	if input.text != "" or chat.active():
 		return "after sending: '%s', active %s" % [input.text, chat.active()]
 	if not await _until(func() -> bool: return world.messages.lines().has(me + "wasd r")):
 		return "our line never came: %s" % [world.messages.lines()]
 	if world.views[own].speech() != "wasd r":
 		return "over our head: '%s'" % world.views[own].speech()
 	var count: int = world.messages.lines().size()
-	_key(world, KEY_ENTER)
+	_key(world, KEY_ENTER)  # opens chat again (sending let go of it) ...
+	if not chat.active():
+		return "Enter after sending did not open chat"
+	_key(world, KEY_ENTER)  # ... and Enter on an empty line leaves it
 	await _pause()
 	if world.messages.lines().size() != count or chat.active():
 		return "an empty Enter: %d lines, active %s" % [world.messages.lines().size(), chat.active()]
@@ -770,11 +779,12 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	# (The pause also keeps the clicks above out of this tick: the server takes four requests a tick.)
 	await _pause()
 	_press(world, chat.send_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
-	if input.text != "" or not chat.active():
+	if input.text != "" or chat.active():
 		return "Send: '%s', active %s" % [input.text, chat.active()]
 	if not await _until(func() -> bool: return world.messages.lines().has(me + "half")):
 		return "Send sent nothing"
 	await _pause()
+	_key(world, KEY_ENTER)  # sending let go of chat: open it again to type
 	_type(world, "later")
 	_key(world, KEY_ESCAPE)
 	_press(world, chat.send_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
@@ -791,6 +801,7 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 
 	# A long paste is one line, cut at the limit, in a box that stays one line tall.
 	await _pause()
+	_key(world, KEY_ENTER)  # chat let go after sending
 	input.insert_text_at_caret("one\ntwo " + "scrap ".repeat(80))
 	input.text_changed.emit(input.text)
 	for i in 3:
@@ -815,6 +826,7 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	# What could not be sent stays in the box.
 	var send: Callable = chat.send
 	chat.send = func(_text: String) -> bool: return false
+	_key(world, KEY_ENTER)  # chat let go after sending
 	_type(world, "kept")
 	_key(world, KEY_ENTER)
 	if input.text != "kept":
@@ -927,7 +939,7 @@ func _panels(world: Node3D, conn: Node) -> Variant:
 		await get_tree().process_frame
 	if not Rect2(0, 0, 1024, 640).encloses(dev.get_global_rect()):
 		return "the full view does not fit: %s" % [dev.get_global_rect()]
-	get_tree().root.size = Vector2i(1280, 720)
+	get_tree().root.size = Vector2i(1920, 1080)
 	if dev.mouse_filter != Control.MOUSE_FILTER_IGNORE:
 		return "the dev view takes clicks"
 	_key(world, KEY_F1)
@@ -990,7 +1002,7 @@ func _panels(world: Node3D, conn: Node) -> Variant:
 		await _resize(windows, id, home.size)
 		var cell: float = grid.cell
 		var across: int = grid.columns()
-		if across != 4 or grid.get_v_scroll_bar().visible:
+		if across != 5 or grid.get_v_scroll_bar().visible:
 			return "%s at its own size: %d across, scrolling %s" % [id, across, grid.get_v_scroll_bar().visible]
 		await _resize(windows, id, Vector2(home.size.x * 2.0, home.size.y))
 		if grid.columns() <= across or grid.cell != cell:
@@ -1599,7 +1611,7 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 	var screen := Rect2(Vector2.ZERO, world.get_viewport().get_visible_rect().size)
 	if not screen.encloses(bank.get_global_rect()):
 		return "at 1024 x 640 the bank is at %s" % [bank.get_global_rect()]
-	get_tree().root.size = Vector2i(1280, 720)
+	get_tree().root.size = Vector2i(1920, 1080)
 
 	await _stand_at(world, conn, Vector2i(26, 29))
 	if bank.visible:
@@ -1769,7 +1781,7 @@ Currently unavailable":
 	var screen := Rect2(Vector2.ZERO, world.get_viewport().get_visible_rect().size)
 	if not screen.encloses(shop.get_global_rect()):
 		return "at 1024 x 640 the shop is at %s" % [shop.get_global_rect()]
-	get_tree().root.size = Vector2i(1280, 720)
+	get_tree().root.size = Vector2i(1920, 1080)
 
 	_key(world, KEY_ESCAPE)
 	await _pause()
@@ -1817,6 +1829,47 @@ func _dying(world: Node3D, conn: Node) -> Variant:
 		return "%d of %d things came back" % [bag.items.size(), held]
 	return ""
 
+## With click-through on, the lines of the Messages window take no mouse while nobody is chatting: the GUI finds nothing
+## under the pointer there and the world does. The title bar and the box to type in stay solid.
+func _click_through(world: Node3D) -> Variant:
+	var windows: Control = world.windows
+	windows.reset()
+	var rect: Rect2 = windows.window_rect("messages")
+	var lines: Rect2 = world.chat.well.get_global_rect()
+	var spots := {"lines": lines.get_center(), "input": world.chat.input.get_global_rect().get_center(),
+		"send": world.chat.send_button.get_global_rect().get_center(), "title": rect.position + Vector2(40.0, 10.0)}
+	var hover := func(spot: Vector2) -> Control:
+		var motion := InputEventMouseMotion.new()
+		motion.position = spot
+		motion.global_position = spot
+		world.get_viewport().push_input(motion)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		return world.get_viewport().gui_get_hovered_control()
+	for name: String in spots:
+		if world.pointer_in_world(spots[name]):
+			return "the %s was open to the world before click-through" % name
+	var solid: Control = await hover.call(spots.lines)
+	if solid == null:
+		return "the lines did not take the pointer before click-through"
+	world.options.click_through_box().button_pressed = true
+	await get_tree().process_frame
+	if not world.pointer_in_world(spots.lines):
+		return "click-through left the pointer on the lines"
+	var open: Control = await hover.call(spots.lines)
+	if open != null and lines.encloses(open.get_global_rect()):
+		return "the GUI still finds %s under the lines" % open
+	for name: String in ["input", "send", "title"]:
+		if world.pointer_in_world(spots[name]):
+			return "click-through freed the %s" % name
+		if await hover.call(spots[name]) == null:
+			return "the %s no longer takes the pointer under click-through" % name
+	world.options.click_through_box().button_pressed = false
+	await get_tree().process_frame
+	if world.pointer_in_world(spots.lines):
+		return "turning click-through off left the lines see-through"
+	return ""
+
 ## The bar fills from the book, a drag rearranges it and is saved, and a press is answered.
 func _abilities(world: Node3D, conn: Node) -> Variant:
 	var windows: Control = world.windows
@@ -1829,7 +1882,9 @@ func _abilities(world: Node3D, conn: Node) -> Variant:
 		return "the bar starts with %s" % [bar.slots]
 	if not get_viewport().get_visible_rect().encloses(windows.window_rect("bar")):
 		return "the ability bar is at %s" % windows.window_rect("bar")
-	_drag(world, world.ability_book.row_rect("ability.brace").get_center(), bar.cell_rect(11).get_center())
+	world.ability_book.show_ability("ability.brace")
+	await get_tree().process_frame
+	_drag(world, world.ability_book.cell_rect("ability.brace").get_center(), bar.cell_rect(11).get_center())
 	await get_tree().process_frame
 	if bar.slots[11] != "ability.brace" or windows.bar_slots() != bar.slots:
 		return "dragging Brace to the last slot gave %s, saved %s" % [bar.slots, windows.bar_slots()]
@@ -1849,8 +1904,8 @@ func _abilities(world: Node3D, conn: Node) -> Variant:
 	var me: Node3D = world.views[conn.own_id()]
 	if not await _until(func() -> bool: return world.abilities.adrenaline == 10):
 		return "Brace gave %d adrenaline; %s" % [world.abilities.adrenaline, world.notices.texts()]
-	if world.minimap.adrenaline_text() != "10":
-		return "the adrenaline orb reads %s" % world.minimap.adrenaline_text()
+	if not bar.vitals_text().contains(" 10%"):
+		return "the vitals read '%s'" % bar.vitals_text()
 	if not await _until(func() -> bool: return me.effects_text() == "Braced"):
 		return "bracing shows '%s'" % me.effects_text()
 	var id: int = world.abilities.by_key("ability.brace").id

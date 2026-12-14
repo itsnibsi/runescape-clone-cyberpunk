@@ -73,11 +73,27 @@ fn read_folder(dir: &Path, under: &str, out: &mut Vec<ScriptSource>) -> std::io:
     Ok(())
 }
 
+/// One choice a script offers. A locked one is shown with its reason and cannot be chosen.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Choice {
+    pub text: String,
+    pub locked: Option<String>,
+}
+
+impl Choice {
+    pub fn open(text: &str) -> Choice {
+        Choice {
+            text: text.into(),
+            locked: None,
+        }
+    }
+}
+
 /// Something a script wants done. Items and vars are content ids.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Request {
     Say(String),
-    Options(Vec<String>),
+    Options(Vec<Choice>),
     Message(String),
     Has {
         item: u32,

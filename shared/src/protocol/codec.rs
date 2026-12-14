@@ -758,6 +758,62 @@ mod tests {
             while let Ok(Some(_)) = fb.next_frame() {}
         }
     }
+    /// Protocol 32 appends `HitKinded` and `DialogueChoices` after `RideStarted`, and the kinds in their own order.
+    #[test]
+    fn golden_bytes_hit_kinds_and_choices() {
+        let last = encode(&ServerMessage::RideStarted {
+            entity: 0,
+            at: TileCoord::new(0, 0, 0),
+            ahead: TileCoord::new(0, 0, 0),
+            to: String::new(),
+            steps: 0,
+        })
+        .unwrap()[0];
+        let hit = ServerMessage::HitKinded {
+            attacker: 2,
+            target: 7,
+            damage: 12,
+            kind: HitKind::Guarded,
+        };
+        assert_eq!(encode(&hit).unwrap(), vec![last + 1, 2, 7, 12, 2]);
+        let choices = ServerMessage::DialogueChoices {
+            speaker: 1,
+            seq: 2,
+            options: vec![
+                DialogueOption {
+                    text: "b".into(),
+                    locked: None,
+                },
+                DialogueOption {
+                    text: "c".into(),
+                    locked: Some("d".into()),
+                },
+            ],
+        };
+        assert_eq!(
+            encode(&choices).unwrap(),
+            vec![last + 2, 1, 2, 2, 1, b'b', 0, 1, b'c', 1, 1, b'd']
+        );
+        for (i, kind) in [
+            HitKind::Hit,
+            HitKind::Miss,
+            HitKind::Guarded,
+            HitKind::Sure,
+            HitKind::OverTime,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            assert_eq!(encode(&kind).unwrap(), vec![i as u8]);
+        }
+        for msg in [hit, choices] {
+            assert_eq!(
+                decode::<ServerMessage>(&encode(&msg).unwrap()).unwrap(),
+                msg
+            );
+        }
+    }
+
     /// Protocol 24 appends `ClientMessage::SetCombatStyle`.
     #[test]
     fn golden_bytes_combat_style() {
@@ -765,6 +821,52 @@ mod tests {
         let bytes = encode(&set).unwrap();
         assert_eq!(bytes[1..], [2]);
         assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), set);
+    }
+
+    /// Protocol 31 appends the Line tram's messages.
+    #[test]
+    fn golden_bytes_tram() {
+        let ride = ClientMessage::Ride { stop: 5 };
+        let bytes = encode(&ride).unwrap();
+        assert_eq!(bytes[1..], [5]);
+        assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), ride);
+        for msg in [
+            ServerMessage::Departures {
+                name: "The junction".into(),
+                x: 40,
+                y: -12,
+                stops: vec![Stop {
+                    object: 9,
+                    name: "The cokeworks".into(),
+                    distance: 240,
+                    x: 300,
+                    y: 45,
+                    known: true,
+                }],
+            },
+            ServerMessage::RideStarted {
+                entity: 3,
+                at: TileCoord::new(40, 45, 0),
+                ahead: TileCoord::new(41, 45, 0),
+                to: "Pleasant Acres".into(),
+                steps: 433,
+            },
+        ] {
+            let bytes = encode(&msg).unwrap();
+            assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), msg);
+        }
+    }
+
+    /// Protocol 29 appends riding; protocol 30 takes `GetOff` away again.
+    #[test]
+    fn golden_bytes_riding() {
+        let on = ServerMessage::Riding {
+            entity: 7,
+            on: true,
+        };
+        let bytes = encode(&on).unwrap();
+        assert_eq!(bytes[1..], [7, 1]);
+        assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), on);
     }
 
     /// Protocol 27 appends implants.

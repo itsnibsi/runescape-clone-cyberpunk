@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/map_export/nodes/map_area.gd" id="1_43v07"]
+[ext_resource type="Script" path="res://addons/map_export/nodes/map_ground.gd" id="2_37sa4"]
+
+[node name="Arena" type="Node3D" unique_id=528220550]
+script = ExtResource("1_43v07")
+area = "arena"
+
+[node name="Ground" type="Node3D" parent="." unique_id=3294473]
+
+[node name="Concrete" type="Node3D" parent="Ground" unique_id=986407016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -512)
+script = ExtResource("2_37sa4")
+surface = "concrete"
+size = Vector2i(64, 64)

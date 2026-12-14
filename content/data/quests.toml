@@ -1,5 +1,6 @@
 # Where each quest wants you next (the story itself is in the scripts). Working text.
 # `places` are [x, y, level]; list a way there from other levels after the goal.
+# `done` lists, per ending (var values with no step), the rewards the quest-complete card shows; the scripts grant them.
 
 [quest.crossing]
 name = "The level crossing"
@@ -89,3 +90,50 @@ places = [[18, 16, 0]]
 at = [2]
 text = "Answer Mara's question"
 places = [[30, 34, 0]]
+
+
+[quest.model_home]
+name = "The model home"
+var = "var.model_home"
+start = "Gus, at the gate in Pleasant Acres, has a lawn that keeps being mown by nobody."
+giver = "Gus, Pleasant Acres"
+
+[[quest.model_home.log]]
+at = [1, 2, 3, 4]
+text = "Number nine has been mown, dusted and laid for dinner every morning, and nobody lives there. Gus logs it and nobody reads the log."
+
+[[quest.model_home.log]]
+at = [2, 3, 4]
+text = "The Hostess is a household unit in a painted apron, waiting for a family that is running late. She has been waiting a long time."
+
+[[quest.model_home.log]]
+at = [3, 4]
+text = "Behind her service panel was a brass tag from the Line Company's estates office, with an invoice billed to the junction depot."
+
+[[quest.model_home.log]]
+at = [4]
+text = "I gave Gus the tag. He logged it and paid me 50 Scrip from a tin. The Hostess will lay another table tomorrow."
+
+[[quest.model_home.steps]]
+at = [1]
+text = "Look at number nine, north of the gate"
+places = [[493, 17, 0]]
+
+[[quest.model_home.steps]]
+at = [2]
+text = "Open the Hostess's service panel (Fabrication 10)"
+places = [[493, 17, 0]]
+
+[[quest.model_home.steps]]
+at = [3]
+having = "item.service_tag"
+text = "Take the tag to Gus"
+places = [[477, 29, 0]]
+
+[[quest.crossing.done]]
+at = [4]
+rewards = ["120 Scrip"]
+
+[[quest.model_home.done]]
+at = [4]
+rewards = ["50 Scrip"]

@@ -164,6 +164,8 @@ func _paint() -> void:
 		if slot == selected:
 			_grid.draw_rect(rect.grow(-GAP), UiTheme.AMBER, false, 2.0)
 		if _dragging and slot == _held:
+			# Where it came from stays outlined while the icon follows the pointer.
+			UiTheme.draw_dashed(_grid, rect.grow(-GAP), UiTheme.DIM)
 			continue
 		_draw_item(slot, rect, 0.3 if is_dimmed(slot) else 1.0)
 		var count := count_text(slot)
@@ -172,6 +174,9 @@ func _paint() -> void:
 			_grid.draw_string_outline(font, at, count, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
 			_grid.draw_string(font, at, count, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ItemCounts.color(items[slot].count))
 	if _dragging and items.has(_held):
+		var over := _slot_at(_pointer)
+		if over >= 0 and over != _held:
+			UiTheme.draw_dashed(_grid, _local_rect(over).grow(-GAP), UiTheme.AMBER)
 		_draw_item(_held, Rect2(_pointer - Vector2(cell, cell) / 2.0, Vector2(cell, cell)), 0.8)
 
 func _draw_item(slot: int, rect: Rect2, alpha: float) -> void:

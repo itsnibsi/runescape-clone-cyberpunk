@@ -220,8 +220,27 @@ pub struct Unlock {
     pub name: String,
 }
 
+/// Where the Line tram stops: a departures board and the rail tile nearest to it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LineStop {
+    /// Content id of the board object (its key's id).
+    pub object: u32,
+    pub board: (i32, i32, i16),
+    pub rail: (i32, i32, i16),
+    /// Index into `Scene::stop_names`.
+    pub name: usize,
+}
+
+/// How far from its board the tram's rail tile may be.
+pub const STOP_REACH: i32 = 5;
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Scene {
+    /// Tiles of track the Line trams run on, as `(x, y, level)`: `rail` objects that do not block walking.
+    pub rails: BTreeSet<(i32, i32, i16)>,
+    /// The Line's stops, by board.
+    pub stops: Vec<LineStop>,
+    pub stop_names: Vec<String>,
     pub npcs: Vec<SceneNpc>,
     pub objects: BTreeMap<ObjectKey, SceneObject>,
     /// Tiles of objects that can be reached across (`ObjectDef::reach_over`).
@@ -297,6 +316,20 @@ impl Scene {
                     gather: gather(content, def.gather.as_ref()),
                 };
                 Some(((id, placed.x, placed.y, placed.plane), object))
+            })
+            .collect();
+        let rails: BTreeSet<(i32, i32, i16)> = map
+            .objects
+            .iter()
+            .filter(|placed| {
+                let def = content.defs.objects.get(&placed.key);
+                def.is_some_and(|d| d.category == "rail" && !d.blocks_walk)
+            })
+            .flat_map(|placed| {
+                let def = &content.defs.objects[&placed.key];
+                let f = Footprint::of_object(def, placed.x, placed.y, placed.rot, placed.plane);
+                (f.x..f.x + f.width)
+                    .flat_map(move |x| (f.y..f.y + f.length).map(move |y| (x, y, placed.plane)))
             })
             .collect();
         let counters = map
@@ -391,7 +424,41 @@ impl Scene {
             .into_iter()
             .map(|(skill, level, name)| Unlock { skill, level, name })
             .collect();
+        let mut stop_names = Vec::new();
+        let stops = map
+            .objects
+            .iter()
+            .filter_map(|placed| {
+                let def = content.defs.objects.get(&placed.key)?;
+                let name = def.stop.clone()?;
+                let board = (placed.x, placed.y, placed.plane);
+                let rail = rails
+                    .iter()
+                    .filter(|r| r.2 == board.2)
+                    .map(|&r| {
+                        (
+                            i64::from(r.0 - board.0).pow(2) + i64::from(r.1 - board.1).pow(2),
+                            r,
+                        )
+                    })
+                    .filter(|&(_, r)| {
+                        (r.0 - board.0).abs() <= STOP_REACH && (r.1 - board.1).abs() <= STOP_REACH
+                    })
+                    .min()?
+                    .1;
+                stop_names.push(name);
+                Some(LineStop {
+                    object: content.ids.id(&placed.key)?,
+                    board,
+                    rail,
+                    name: stop_names.len() - 1,
+                })
+            })
+            .collect();
         Scene {
+            rails,
+            stops,
+            stop_names,
             unlocks,
             vars,
             combat_style: content.ids.id(COMBAT_STYLE_KEY),
@@ -529,6 +596,58 @@ mod tests {
     use shared::pathfinding::find_path_to;
     use shared::reach::in_reach;
 
+    /// The shipped map's track runs unbroken between the Line's stops, the junction's to Pleasant Acres'.
+    #[test]
+    fn the_line_is_one_piece_between_the_stops() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
+        let content = Content::load(&root).unwrap();
+        let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
+        let scene = Scene::new(&content, &map);
+        let stop = |key: &str| {
+            let id = content.ids.id(key).unwrap();
+            scene.stops.iter().find(|s| s.object == id).unwrap().rail
+        };
+        let (west, y, level) = stop("object.station_junction");
+        let (east, east_y, _) = stop("object.station_acres");
+        assert_eq!(y, east_y, "on one line");
+        for at in west..=east {
+            assert!(scene.rails.contains(&(at, y, level)), "no track at {at}");
+        }
+        let (middle, ..) = stop("object.station_cokeworks");
+        assert!((west..east).contains(&middle));
+    }
+
+    /// Pleasant Acres has a clinic and a bank of its own, and both can be walked up to from its tram stop.
+    #[test]
+    fn pleasant_acres_has_a_clinic_and_a_bank_within_reach_of_its_stop() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
+        let content = Content::load(&root).unwrap();
+        let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
+        let scene = Scene::new(&content, &map);
+        let mut clinics: Vec<_> = map
+            .npcs
+            .iter()
+            .filter(|n| content.defs.npcs[&n.key].clinic)
+            .map(|n| n.key.as_str())
+            .collect();
+        clinics.sort_unstable();
+        assert_eq!(clinics, ["npc.acres_nurse", "npc.clinic_medic"]);
+        let clerk = scene.npcs.iter().find(|n| n.name == "Walt").unwrap();
+        assert_eq!(clerk.options, ["Bank", "Talk to"]);
+        let acres = content.ids.id("object.station_acres").unwrap();
+        let from = scene.stops.iter().find(|s| s.object == acres).unwrap();
+        let start = TileCoord::new(from.rail.0, from.rail.1 - 2, from.rail.2);
+        for name in ["Walt", "Nurse Pruitt"] {
+            let npc = scene.npcs.iter().find(|n| n.name == name).unwrap();
+            let target = npc.footprint();
+            let goal = TileCoord::new(target.x, target.y, target.plane);
+            let found = find_path_to(&map.collision, start, goal, |at| {
+                in_reach(&map.collision, at, &target, false)
+            });
+            assert!(found.reached, "{name} at {:?}", npc.pos);
+        }
+    }
+
     /// The shipped content: the junction's people and heaps, all reachable from the player start.
     #[test]
     fn the_junction_has_its_people_and_heaps_all_reachable() {
@@ -559,6 +678,8 @@ mod tests {
                 "Mara",
                 "Odile",
                 "Ostrik",
+                "Passenger",
+                "Passenger",
                 "Watcher",
                 "Yard Guard",
                 "Yard Guard"
@@ -584,7 +705,7 @@ mod tests {
         assert_eq!(mara.npc, content.ids.id("npc.dockhand_mara").unwrap());
         let heap = content.ids.id("object.slag_heap").unwrap();
         assert_eq!(scene.objects.keys().filter(|k| k.0 == heap).count(), 3);
-        assert_eq!(scene.objects.len(), 12, "only things with options");
+        assert_eq!(scene.objects.len(), 13, "only things with options");
 
         // Every rung of both making skills, at a station that stands in the world and offers it.
         let mut rungs = BTreeSet::new();
@@ -603,8 +724,8 @@ mod tests {
         let made = [Skill::Fabrication, Skill::Cooking]
             .into_iter()
             .flat_map(|skill| [1, 5, 15].map(|level| (skill, level)));
-        // And the charge cell.
-        let made = made.chain([(Skill::Fabrication, 3)]);
+        // And the charge cell and the pipe length.
+        let made = made.chain([(Skill::Fabrication, 3), (Skill::Fabrication, 12)]);
         assert_eq!(rungs, made.collect());
         let trap = &scene.recipes[&content.ids.id("recipe.eel_trap").unwrap()];
         let item = |key| content.ids.id(key).unwrap();

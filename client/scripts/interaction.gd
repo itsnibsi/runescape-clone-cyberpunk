@@ -66,6 +66,14 @@ static func parts(entry: Dictionary) -> Array:
 			words.append(["(level-%d)" % target.level, UiTheme.DIM])
 	return words
 
+## The dim hint beside a tooltip's words when the menu holds more than the left click: "+ 3 more options". Cancel and the
+## entry itself do not count; empty when there is nothing more.
+static func more_hint(entries: Array) -> String:
+	var others := entries.filter(func(e: Dictionary) -> bool: return e.kind != "cancel").size() - 1
+	if others < 1:
+		return ""
+	return "+ %d more option%s" % [others, "" if others == 1 else "s"]
+
 ## The start of a "use on" line, while nothing is under the pointer to use it on.
 static func using_parts(item: String) -> Array:
 	return [["Use", UiTheme.TEXT], [item, UiTheme.NAME_ITEM], ["→", UiTheme.DIM]]

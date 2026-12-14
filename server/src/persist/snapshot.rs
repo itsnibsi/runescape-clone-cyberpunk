@@ -13,7 +13,7 @@ use shared::inventory::SlotItem;
 use shared::protocol::RecoveryCache;
 
 /// Schema written by this build.
-pub const CURRENT_SCHEMA: u32 = 11;
+pub const CURRENT_SCHEMA: u32 = 15;
 
 /// Everything about a character that survives logout. Grows with inventory, skills and vars in later steps; each
 /// addition is a new schema version with a migration step.
@@ -42,6 +42,9 @@ pub struct CharacterSnapshot {
     pub implants: Vec<SlotItem>,
     /// Implant charge, 0 to 100 (schema 11).
     pub charge: u8,
+    /// Line stops walked to, by the content id of their board; `None` is a save from before stops were found, which
+    /// knows them all (schema 15).
+    pub known_stops: Option<Vec<u32>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
@@ -67,6 +70,10 @@ pub const MIGRATIONS: &[Migration] = &[
     add_health,
     add_cache,
     add_implants,
+    add_cargo,
+    add_riding,
+    retire_handcar,
+    add_known_stops,
 ];
 
 fn add_run_energy(value: &mut Value) -> Result<(), String> {
@@ -120,6 +127,60 @@ fn add_health(value: &mut Value) -> Result<(), String> {
 fn add_cache(value: &mut Value) -> Result<(), String> {
     let fields = value.as_object_mut().ok_or("not an object")?;
     fields.insert("cache".into(), Value::Null);
+    Ok(())
+}
+
+fn add_cargo(value: &mut Value) -> Result<(), String> {
+    let fields = value.as_object_mut().ok_or("not an object")?;
+    fields.insert("cargo".into(), Value::Array(Vec::new()));
+    Ok(())
+}
+
+fn add_riding(value: &mut Value) -> Result<(), String> {
+    let fields = value.as_object_mut().ok_or("not an object")?;
+    fields.insert("riding".into(), false.into());
+    Ok(())
+}
+
+/// The handcar and its cargo bed are gone (schema 14): whatever was on the bed moves to the bank, or to the
+/// inventory if the bank is full, and a save with nowhere to put it all is refused rather than losing anything.
+fn retire_handcar(value: &mut Value) -> Result<(), String> {
+    use shared::inventory::{BANK_SLOTS, INVENTORY_SLOTS};
+    let fields = value.as_object_mut().ok_or("not an object")?;
+    fields.remove("riding");
+    let Some(Value::Array(cargo)) = fields.remove("cargo") else {
+        return Ok(());
+    };
+    let mut waiting = cargo;
+    for (store, size) in [("bank", BANK_SLOTS), ("inventory", INVENTORY_SLOTS)] {
+        let Some(Value::Array(held)) = fields.get_mut(store) else {
+            continue;
+        };
+        let mut taken: Vec<u64> = held.iter().filter_map(|s| s["slot"].as_u64()).collect();
+        let mut left = Vec::new();
+        for mut stack in waiting {
+            match (0..size as u64).find(|s| !taken.contains(s)) {
+                Some(slot) => {
+                    taken.push(slot);
+                    stack["slot"] = slot.into();
+                    held.push(stack);
+                }
+                None => left.push(stack),
+            }
+        }
+        waiting = left;
+    }
+    if waiting.is_empty() {
+        Ok(())
+    } else {
+        Err("no room in the bank or the inventory for the cargo bed".into())
+    }
+}
+
+/// Stops must be walked to (schema 15). A save from before has already had the whole line, so it keeps it: `null`.
+fn add_known_stops(value: &mut Value) -> Result<(), String> {
+    let fields = value.as_object_mut().ok_or("not an object")?;
+    fields.insert("known_stops".into(), Value::Null);
     Ok(())
 }
 
@@ -187,7 +248,25 @@ mod tests {
             cache: None,
             implants: Vec::new(),
             charge: CHARGE_MAX,
+            known_stops: None,
         }
+    }
+
+    #[test]
+    fn a_cargo_bed_from_before_the_drones_goes_to_the_bank_and_loses_nothing() {
+        let old = r#"{"position":{"x":3,"y":4,"plane":0},"run_energy":50,"layout":"","inventory":[],"worn":[],"bank":[{"slot":0,"item":7,"count":2}],"vars":[],"skills":[],"health":null,"cache":null,"implants":[],"charge":100,"cargo":[{"slot":0,"item":9,"count":5},{"slot":3,"item":11,"count":1}],"riding":true}"#;
+        let loaded = CharacterSnapshot::from_stored(13, old).unwrap();
+        let banked: Vec<(u32, u32)> = loaded.bank.iter().map(|s| (s.item, s.count)).collect();
+        assert_eq!(banked, [(7, 2), (9, 5), (11, 1)]);
+        let slots: Vec<u8> = loaded.bank.iter().map(|s| s.slot).collect();
+        assert_eq!(slots, [0, 1, 2], "each in a free slot");
+    }
+
+    #[test]
+    fn a_save_from_before_the_cargo_bed_loads_unchanged() {
+        let old = r#"{"position":{"x":3,"y":4,"plane":0},"run_energy":50,"layout":"","inventory":[],"worn":[],"bank":[],"vars":[],"skills":[],"health":null,"cache":null,"implants":[],"charge":100}"#;
+        let loaded = CharacterSnapshot::from_stored(11, old).unwrap();
+        assert!(loaded.bank.is_empty());
     }
 
     #[test]
@@ -220,6 +299,7 @@ mod tests {
                 count: 1,
             }],
             charge: 15,
+            known_stops: None,
             ..snap(1)
         };
         let again = CharacterSnapshot::from_stored(CURRENT_SCHEMA, &saved.to_json()).unwrap();
@@ -244,7 +324,20 @@ mod tests {
         let old = r#"{"position":{"x":3,"y":4,"plane":0},"run_energy":50,"layout":"","inventory":[],"worn":[],"bank":[],"vars":[[2,1]]}"#;
         let loaded = CharacterSnapshot::from_stored(7, old).unwrap();
         assert_eq!((loaded.vars, loaded.skills), (vec![(2, 1)], Vec::new()));
-        assert_eq!(CURRENT_SCHEMA, 11);
+        assert_eq!(CURRENT_SCHEMA, 15);
+    }
+
+    #[test]
+    fn a_save_from_before_stops_were_found_knows_them_all_and_found_ones_round_trip() {
+        let old = r#"{"position":{"x":3,"y":4,"plane":0},"run_energy":50,"layout":"","inventory":[],"worn":[],"bank":[],"vars":[],"skills":[],"health":null,"cache":null,"implants":[],"charge":100}"#;
+        let loaded = CharacterSnapshot::from_stored(14, old).unwrap();
+        assert_eq!(loaded.known_stops, None);
+        let saved = CharacterSnapshot {
+            known_stops: Some(vec![4, 9]),
+            ..snap(1)
+        };
+        let again = CharacterSnapshot::from_stored(CURRENT_SCHEMA, &saved.to_json()).unwrap();
+        assert_eq!(again.known_stops, Some(vec![4, 9]));
     }
 
     #[test]
@@ -333,6 +426,7 @@ mod tests {
                 cache: None,
                 implants: Vec::new(),
                 charge: CHARGE_MAX,
+                known_stops: None,
             }
         );
     }

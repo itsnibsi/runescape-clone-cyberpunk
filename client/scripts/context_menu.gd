@@ -6,11 +6,12 @@ extends PanelContainer
 
 const Interaction := preload("res://scripts/interaction.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Keybinds := preload("res://scripts/ui/keybinds.gd")
 const LEAVE_MARGIN := 40.0
 ## The keys that do something in the game: the screen, chat, run, the dev view and the camera. Pressing one moves or
 ## opens something, so a menu pinned to the old picture goes.
-const GAME_KEYS := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_R, KEY_F1,
-	KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
+const GAME_KEYS := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_F1]
+
 
 signal chosen(entry: Dictionary)
 
@@ -24,7 +25,11 @@ func _init() -> void:
 	theme = UiTheme.theme()
 	theme_type_variation = &"MenuPanel"
 	_rows.add_theme_constant_override(&"separation", 0)
-	add_child(_rows)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override(&"separation", 0)
+	stack.add_child(_header())
+	stack.add_child(_rows)
+	add_child(stack)
 	visible = false
 
 func open(at: Vector2, entries: Array) -> void:
@@ -58,7 +63,7 @@ func choose(index: int) -> void:
 
 ## Whether this key press does something in the game.
 static func is_game_key(event: InputEventKey) -> bool:
-	return event.keycode in GAME_KEYS or event.physical_keycode in GAME_KEYS
+	return event.keycode in GAME_KEYS or event.physical_keycode in GAME_KEYS or Keybinds.current.is_game_key(event)
 
 func _input(event: InputEvent) -> void:
 	if not visible:
@@ -74,6 +79,18 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and not get_global_rect().grow(LEAVE_MARGIN).has_point(event.position):
 		close()
+
+## The small caption over the options, as on the style tile.
+func _header() -> Control:
+	var caption := Control.new()
+	# Wide enough for its own text, so a menu of short options still holds the caption.
+	var caption_width := UiTheme.tracked_width(UiTheme.FONT_SCREEN, "CHOOSE OPTION", 10) + 6.0
+	caption.custom_minimum_size = Vector2(caption_width, 18.0)
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.draw.connect(func() -> void:
+		UiTheme.draw_tracked(caption, UiTheme.FONT_SCREEN, Vector2(3.0, 12.0), "CHOOSE OPTION", 10, UiTheme.LABEL)
+		caption.draw_rect(Rect2(0.0, 16.0, caption.size.x, 1.0), UiTheme.OUTLINE))
+	return caption
 
 func _row(index: int, entry: Dictionary) -> Control:
 	var row := PanelContainer.new()

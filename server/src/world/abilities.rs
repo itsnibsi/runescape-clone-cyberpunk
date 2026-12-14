@@ -7,7 +7,7 @@ use super::{Outbound, World};
 use shared::combat::{AbilityKind, BLEED_EVERY_BEATS, GLOBAL_COOLDOWN_BEATS, max_hit};
 use shared::constants::TICKS_PER_BEAT;
 use shared::content::AbilityDef;
-use shared::protocol::{Effect, ServerMessage};
+use shared::protocol::{Effect, HitKind, ServerMessage};
 use shared::skills::Skill;
 
 /// Damage still to come out of a creature.
@@ -295,7 +295,7 @@ impl World {
             bleed.next = tick + ticks(u32::from(BLEED_EVERY_BEATS));
             // A small one runs out of damage before it runs out of time.
             c.bleed = (bleed.parts > 0 && bleed.left > 0).then_some(bleed);
-            self.hurt(bleed.by, id, part);
+            self.hurt(bleed.by, id, part, HitKind::OverTime);
         }
     }
 

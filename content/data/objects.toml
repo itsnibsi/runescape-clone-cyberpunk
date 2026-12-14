@@ -7,7 +7,10 @@ width = 2
 length = 2
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [50, 90] }
+gather = { skill = "salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
+    50,
+    90,
+] }
 
 [object.chain_fence]
 model = "chain_fence.tscn"
@@ -229,7 +232,10 @@ category = "salvage"
 name = "Cable spool"
 examine = "Wound for a job that never got a date."
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [45, 85] }
+gather = { skill = "salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [
+    45,
+    85,
+] }
 
 [object.derailed_wagon]
 model = "world/rail_wagon.tscn"
@@ -240,7 +246,10 @@ width = 7
 length = 2
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 15, xp = 35, item = "item.spring_steel", tool = "item.pry_bar", chance = [40, 80] }
+gather = { skill = "salvaging", level = 15, xp = 35, item = "item.spring_steel", tool = "item.pry_bar", chance = [
+    40,
+    80,
+] }
 
 # Ways between levels. What they do is in scripts/server/common/climbing.luau.
 
@@ -295,7 +304,10 @@ width = 2
 length = 2
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 15, xp = 38, item = "item.scrap_steel", tool = "item.pry_bar", chance = [55, 92] }
+gather = { skill = "salvaging", level = 15, xp = 38, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
+    55,
+    92,
+] }
 
 [object.coke_oven]
 model = "world/coke_oven.tscn"
@@ -516,3 +528,56 @@ category = "walls"
 name = "Bridge rail"
 examine = "Welded out of whatever was long enough."
 shape = "wall"
+
+# The Line: departures boards at each stop, and the platform each stop is dressed with. The tram stops at the rail tile
+# nearest to a board. Rails are the `rail` objects that do not block walking.
+[object.station_junction]
+model = "world/station_board_junction.tscn"
+category = "vehicles"
+name = "Departures board"
+examine = "LINE. The junction. A list of places the tram goes, in the order it feels like."
+options = ["Departures"]
+stop = "The junction"
+
+[object.station_cokeworks]
+model = "world/station_board_cokeworks.tscn"
+category = "vehicles"
+name = "Departures board"
+examine = "LINE. The cokeworks. A list of places the tram goes, in the order it feels like."
+options = ["Departures"]
+stop = "The cokeworks"
+
+[object.station_acres]
+model = "world/station_board_acres.tscn"
+category = "vehicles"
+name = "Departures board"
+examine = "LINE. Pleasant Acres. A list of places the tram goes, in the order it feels like."
+options = ["Departures"]
+stop = "Pleasant Acres"
+
+[object.platform_rust]
+model = "world/platform_rust.tscn"
+category = "vehicles"
+name = "Platform"
+examine = "Poured concrete with a painted edge. The paint is mostly a rumour."
+width = 10
+length = 2
+blocks_walk = false
+
+[object.platform_soot]
+model = "world/platform_soot.tscn"
+category = "vehicles"
+name = "Platform"
+examine = "Black with coke dust. The yellow line was there once; it has been promoted to a smudge."
+width = 10
+length = 2
+blocks_walk = false
+
+[object.platform_clean]
+model = "world/platform_clean.tscn"
+category = "vehicles"
+name = "Platform"
+examine = "Swept. Someone checks the edge line every week, and files the report."
+width = 10
+length = 2
+blocks_walk = false

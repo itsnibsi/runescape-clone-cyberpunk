@@ -6,6 +6,8 @@ extends VBoxContainer
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const PROMPT := "Press Enter to chat…"
 
+## The screen the lines sit in: the part of the window that can let clicks through.
+var well := PanelContainer.new()
 var input := LineEdit.new()
 var send_button := Button.new()
 ## Sends a message and returns whether it left. The box is only cleared when it did.
@@ -17,18 +19,18 @@ var max_chars := 300:
 
 func _init(messages: Control) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override(&"separation", 0)
+	add_theme_constant_override(&"separation", UiTheme.TIGHT)
+	# The lines sit in a screen set into the window; the text keeps its own padding inside it.
+	well.theme_type_variation = &"Inset"
+	well.mouse_filter = Control.MOUSE_FILTER_PASS
+	well.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	messages.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_child(messages)
+	well.add_child(messages)
+	add_child(well)
 
-	var margin := MarginContainer.new()
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side: StringName in [&"margin_left", &"margin_right", &"margin_bottom"]:
-		margin.add_theme_constant_override(side, int(UiTheme.PAD - UiTheme.FRAME))
-	add_child(margin)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_child(row)
+	add_child(row)
 
 	input.theme_type_variation = &"ChatInput"
 	input.placeholder_text = PROMPT
@@ -63,6 +65,8 @@ func submit() -> void:
 	if text.is_empty() or not send.is_valid() or not send.call(text):
 		return
 	input.clear()
+	# Sent: the box lets go, so that the next keys are the game's again (asked for 2026-12-14; it used to keep focus).
+	deactivate()
 
 ## Put `text` in the line and send it, as if typed.
 func submit_text(text: String) -> void:

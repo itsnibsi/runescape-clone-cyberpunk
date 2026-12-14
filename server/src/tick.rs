@@ -766,21 +766,19 @@ mod tests {
     #[test]
     fn unusable_outbound_queue_drops_connection_but_ticking_continues() {
         let r = rig();
-        let (conn, mut rx) = connect(&r, 1, 1); // room for the Welcome only
-        eventually("joined", || r.handle.player_count() == 1);
-        r.events
-            .blocking_send(NetEvent::Message {
-                conn,
-                msg: ClientMessage::WalkTo {
-                    x: 40,
-                    y: 32,
-                    run: false,
-                },
-            })
-            .unwrap();
-        // Do not read `rx` yet: the Welcome keeps the only slot taken, so the Sync cannot be queued and the runner
-        // drops the connection, which removes the player.
-        eventually("player removed", || r.handle.player_count() == 0);
+        // Room for the Welcome only: a join also sends Health, RunEnergy and Charge, so the runner drops the
+        // connection the tick it joins. That window is too short to poll for, so wait on ticks instead: the join
+        // event was queued before `joined_at`, so the runner has handled it a few ticks later.
+        let (_conn, mut rx) = connect(&r, 1, 1);
+        let joined_at = r.handle.ticks_completed();
+        eventually("join handled", || {
+            r.handle.ticks_completed() > joined_at + 3
+        });
+        assert_eq!(
+            r.handle.player_count(),
+            0,
+            "the connection was dropped, which removes the player"
+        );
         assert!(matches!(rx.try_recv(), Ok(ServerMessage::Welcome { .. })));
         assert!(
             matches!(rx.try_recv(), Err(mpsc::error::TryRecvError::Disconnected)),

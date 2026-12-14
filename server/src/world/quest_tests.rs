@@ -61,7 +61,12 @@ impl Estate {
 
     /// Talk to Marjorie, continuing past lines and answering each choice with the next of `picks`. Returns the lines.
     fn talk(&mut self, c: ConnId, picks: &[u8]) -> Vec<String> {
-        let entity = self.scene.npcs.iter().position(|n| n.name == "Marjorie");
+        self.talk_to("Marjorie", c, picks)
+    }
+
+    /// The same with any NPC, by name.
+    fn talk_to(&mut self, name: &str, c: ConnId, picks: &[u8]) -> Vec<String> {
+        let entity = self.scene.npcs.iter().position(|n| n.name == name);
         let mut picks = picks.iter();
         let mut lines = Vec::new();
         let mut next = ClientMessage::InteractNpc {
@@ -76,7 +81,7 @@ impl Estate {
                     lines.push(text.clone());
                     Some(ClientMessage::DialogueContinue { seq: *seq })
                 }
-                ServerMessage::DialogueOptions { seq, .. } => Some(ClientMessage::DialogueChoose {
+                ServerMessage::DialogueChoices { seq, .. } => Some(ClientMessage::DialogueChoose {
                     seq: *seq,
                     option: *picks.next().expect("an unexpected choice"),
                 }),
@@ -185,4 +190,89 @@ fn the_client_is_told_of_the_quest_on_arrival_and_as_it_moves() {
         [(var, 0)],
         "back to the start is news too"
     );
+}
+
+const FABRICATION: u8 = 1;
+
+fn at_the_foreman() -> TileCoord {
+    TileCoord::new(275, 40, 0)
+}
+
+#[test]
+fn the_foreman_pays_for_a_slag_run_and_can_be_asked_again() {
+    let mut e = estate(at_the_foreman());
+    let steel = e.id("item.scrap_steel");
+    let c = e.w.join_carrying(at_the_foreman(), &[(0, steel, 10)]);
+    e.w.step(1);
+    // Two slag runs (option 0), then "Not today" (option 3).
+    e.talk_to("Foreman Odum", c, &[0, 0, 3]);
+    assert_eq!(e.count(c, "item.scrap_steel"), 0);
+    assert_eq!(e.count(c, "item.scrip"), 60);
+}
+
+#[test]
+fn the_foreman_wants_all_of_a_job_and_pipe_runs_need_fabrication() {
+    let mut e = estate(at_the_foreman());
+    let steel = e.id("item.scrap_steel");
+    let c = e.w.join_carrying(at_the_foreman(), &[(0, steel, 4)]);
+    e.w.step(1);
+    e.talk_to("Foreman Odum", c, &[0, 3]);
+    assert_eq!(e.count(c, "item.scrap_steel"), 4, "four is not five");
+    assert_eq!(e.count(c, "item.scrip"), 0);
+
+    let mut e = estate(at_the_foreman());
+    let pipe = e.id("item.pipe_length");
+    let c = e.w.join_carrying(at_the_foreman(), &[(0, pipe, 3)]);
+    e.w.step(1);
+    // The pipe run is locked at Fabrication 1, so it cannot be picked; "Not today" still can.
+    e.talk_to("Foreman Odum", c, &[3]);
+    assert_eq!(e.count(c, "item.pipe_length"), 3);
+
+    let mut e = estate(at_the_foreman());
+    let pipe = e.id("item.pipe_length");
+    let c =
+        e.w.join_carrying_with_skills(at_the_foreman(), &[(0, pipe, 3)], &[(FABRICATION, 5_000)]);
+    e.w.step(1);
+    e.talk_to("Foreman Odum", c, &[2, 3]);
+    assert_eq!(e.count(c, "item.pipe_length"), 0);
+    assert_eq!(e.count(c, "item.scrip"), 66);
+}
+
+fn by_the_hostess() -> TileCoord {
+    TileCoord::new(493, 18, 0)
+}
+
+fn by_gus() -> TileCoord {
+    TileCoord::new(477, 31, 0)
+}
+
+#[test]
+fn the_model_home_runs_from_gus_to_the_hostess_and_back() {
+    let var = "var.model_home";
+    let mut e = estate(by_gus());
+    let c =
+        e.w.join_carrying_with_skills(by_gus(), &[], &[(FABRICATION, 5_000)]);
+    e.w.step(1);
+    let id = e.id(var);
+    let state = |e: &Estate| {
+        let vars = e.w.world.vars(e.w.world.player_for(c).unwrap());
+        vars.iter().find(|v| v.0 == id).map_or(0, |v| v.1)
+    };
+    e.talk_to("Gus", c, &[0]);
+    assert_eq!(state(&e), 1);
+
+    // Meet the Hostess, then open her panel (the third choice).
+    let player = e.w.world.player_for(c).unwrap();
+    e.w.world.teleport(player, by_the_hostess());
+    e.w.step(2);
+    e.talk_to("Hostess", c, &[2]);
+    assert_eq!(state(&e), 3);
+    assert_eq!(e.count(c, "item.service_tag"), 1);
+
+    e.w.world.teleport(player, by_gus());
+    e.w.step(2);
+    e.talk_to("Gus", c, &[0]);
+    assert_eq!(state(&e), 4);
+    assert_eq!(e.count(c, "item.service_tag"), 0);
+    assert_eq!(e.count(c, "item.scrip"), 50);
 }
