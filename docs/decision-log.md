@@ -6,6 +6,15 @@ provisional: the user reviews this file and can reverse any of them (newest firs
 
 Format: **date: question.** Options A/B/C, one line each. **Chose** X, because… **Revisit if** …
 
+## 2026-12-16: The starter dog kills new characters
+- A: leave it until the Phase 4 combat work.
+- B: soften the dog (health 40 to 28, attack 3 to 2, strength 3 to 1, defence 2 to 1).
+- C: keep the dog, take away its aggression (`sight`) so it waits to be hit, like a slag rat.
+- **Chose B.** A fresh character needed 47 s to kill it and died in 74 s on average (`studio sim combat`), and died in
+  playtest; now it is 30 s against 97 s. C removes the only aggressive thing near the start. Also seen and not touched:
+  the pry bar's 6 damage rounds away to nothing at Strength 1 (same max hit as bare hands), for the Phase 4 pass.
+  **Revisit if** the dog now feels like nothing in play.
+
 ## 2026-12-15: Widgets, Worldsmith and Trace Deck (the user asked)
 - The user asked for the widget extraction, item 10 and item 11, reversing the earlier deferral of the widgets (C below).
   Done as the parts I could check: four widgets used by five panels; bench, overlay and templates for 10; capture/replay,

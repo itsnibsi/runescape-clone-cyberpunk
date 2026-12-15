@@ -6,7 +6,7 @@ examine = "Used to belong to someone. Has since revised the arrangement."
 options = ["Attack"]
 combat_level = 3
 model = "creatures/feral_dog.tscn"
-fight = { health = 40, attack = 3, strength = 3, defence = 2, speed = 4, leash = 8, respawn = 30, sight = 4, drops = { always = [
+fight = { health = 28, attack = 2, strength = 1, defence = 1, speed = 4, leash = 8, respawn = 30, sight = 4, drops = { always = [
     { item = "item.gnawed_bone" },
 ], main = [
     { item = "item.scrap_steel", count = [
