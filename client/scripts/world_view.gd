@@ -274,6 +274,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed \
 			and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
 		_open_chat()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT \
+			and event.alt_pressed and OS.is_debug_build():
+		inspect_at(event.position)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		click_at(event.position)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
@@ -522,6 +525,23 @@ func targets_at(pos: Vector2) -> Array:
 			"level": def.level, "id": id, "node": views[id], "bounds": views[id].bounds()})
 	var cam: Camera3D = rig.camera
 	return Interaction.along(all, cam.project_ray_origin(pos), cam.project_ray_normal(pos), MAX_CLICK_DISTANCE)
+
+## `Alt`+click, in a debug build: ask our own dev server what it knows of the creature under the pointer, else of the
+## tile. The answer lands in Messages like any command's.
+func inspect_at(pos: Vector2) -> void:
+	var line := inspect_line(targets_at(pos), tile_at_screen(pos))
+	if line.is_empty() or not _can_send():
+		return
+	conn.say(line)
+
+## The `::inspect` line for what is at a point: the nearest creature, else the tile, else nothing. `tile` is a Vector2i or null.
+static func inspect_line(targets: Array, tile: Variant) -> String:
+	for target: Dictionary in targets:
+		if target.kind == "npc":
+			return "::inspect npc %d" % target.id
+	if tile == null:
+		return ""
+	return "::inspect %d %d" % [tile.x, tile.y]
 
 ## Left click: the first option of what is there, else walk. Returns whether an intent was sent.
 func click_at(pos: Vector2) -> bool:
