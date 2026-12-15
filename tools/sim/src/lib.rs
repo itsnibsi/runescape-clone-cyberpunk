@@ -3,6 +3,7 @@
 
 pub mod chain;
 pub mod progression;
+pub mod quest;
 
 use serde_json::{Value, json};
 use shared::combat::{HEALTH_PER_LEVEL, UNARMED_SPEED_BEATS, hit_chance_permille, max_hit};

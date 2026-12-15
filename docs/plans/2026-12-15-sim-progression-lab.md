@@ -46,3 +46,4 @@ fabrication 1 to 30 and compare by eye with play.
 - 2026-12-15: step 1: turn lengths moved to `Skill::turn_beats` in shared (server reads it); one pinning test.
 - 2026-12-15: step 2: `studio sim progression`; chance formulas moved to `shared::skills` (server calls them); 6 tests.
 - 2026-12-15: step 3: `tools/sim/src/chain.rs` material chains in `studio sim progression` (supply turns by skill, bought, dropped, dead ends); 5 tests. Costs gathers at their opening chance (slowest case); supplier's level and tools not counted.
+- 2026-12-15: step 4: `--for quest.<key> [--have skill=N]` (`tools/sim/src/quest.rs`, 4 tests). Reads the skill checks out of the quest's `requires` text; only `crossing` has one. A structured field is in the backlog.

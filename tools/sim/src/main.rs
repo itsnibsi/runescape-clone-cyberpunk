@@ -4,6 +4,7 @@ use std::process::ExitCode;
 const USAGE: &str = "usage: sim [--content <dir>] <combat|loot> <npc.key> [--json] [--attack N] [--strength N] [--defence N]
            [--constitution N] [--accuracy N] [--damage N] [--armour N] [--speed BEATS]
        sim [--content <dir>] progression <skill> [--from N] [--to N] [--json]
+       sim [--content <dir>] progression --for <quest.key> [--have skill=N ...] [--json]
   progression  turns and minutes per level of a skill, taking the best method it has at each level
   combat   a player build against an npc: hit chances, damage per swing, seconds to win or lose, on average
   loot     what one kill of an npc leaves on average: chance and count per drop, value per kill";
@@ -41,6 +42,23 @@ fn run(args: &[String]) -> Result<String, String> {
 }
 
 fn progression(defs: &shared::content::Defs, args: &[String]) -> Result<serde_json::Value, String> {
+    if let Some(at) = args.iter().position(|a| a == "--for") {
+        let quest = args.get(at + 1).ok_or("--for needs a quest key")?;
+        let mut have = std::collections::BTreeMap::new();
+        for (at, flag) in args.iter().enumerate() {
+            if flag == "--have" {
+                let spec = args.get(at + 1).ok_or("--have needs skill=N")?;
+                let (skill, level) = spec.split_once('=').ok_or("--have needs skill=N")?;
+                let skill = shared::skills::Skill::from_name(&skill.to_lowercase())
+                    .ok_or_else(|| format!("no skill {skill}"))?;
+                have.insert(
+                    skill,
+                    level.parse().map_err(|_| "--have level is a number")?,
+                );
+            }
+        }
+        return sim::quest::report_for(defs, quest, &have);
+    }
     let name = args
         .iter()
         .find_map(|a| shared::skills::Skill::from_name(&a.to_lowercase()))
