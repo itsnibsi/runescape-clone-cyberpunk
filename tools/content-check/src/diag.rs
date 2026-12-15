@@ -19,6 +19,7 @@ pub enum Category {
     Models,
     Schema,
     Cycle,
+    World,
 }
 
 impl Category {
@@ -36,6 +37,7 @@ impl Category {
             Category::Models => "RB-CONTENT-011",
             Category::Schema => "RB-CONTENT-012",
             Category::Cycle => "RB-CONTENT-013",
+            Category::World => "RB-CONTENT-014",
         }
     }
 
@@ -53,6 +55,7 @@ impl Category {
             Category::Models => "models",
             Category::Schema => "schema",
             Category::Cycle => "cycle",
+            Category::World => "world",
         }
     }
 
@@ -75,6 +78,7 @@ impl Category {
             Category::Assets => {
                 "List the file in THIRD_PARTY.md, or remove the entry (docs/design/assets.md)."
             }
+            Category::World => "Open a way to it in client/areas/, or move it, then re-export.",
             Category::Cycle => "Break the loop: an item cannot be made, even in part, from itself.",
             Category::Models => {
                 "Add the model or icon under client/ (render the icons), or fix the path."

@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: in-progress
 milestone: m3
 depends: [2026-12-14-dev-tools-overhaul.md]
 updated: 2026-12-15
 ---
 # Jig 4a: Worldsmith — named spatial anchors and World Doctor
 
-Status: Waiting for approval.
+Status: Approved by me (decision log). Slice 1 built: reachability check (`RB-CONTENT-014`, in `content-check`, so CI runs it). Not yet: anchors, `studio world-doctor`, Jig World tab, height/collision/chunk checks.
 Goal: establish stable named spatial anchors across the world and build **World Doctor** to catch structural world/map bugs automatically before manual playtesting.
 
 ## Scope
@@ -28,3 +28,4 @@ Goal: establish stable named spatial anchors across the world and build **World 
 
 ## Log
 - 2026-12-15 (status before the spring clean): **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 1 — High). Depends on `2026-12-14-jig-plugin-shell.md` and `2026-12-14-dev-tools-overhaul.md` Steps 3–5.
+- 2026-12-15: slice 1: `tools/content-check/src/world.rs`, flood fill from start and Line stations over NPCs, items, usable objects; 108,913 tiles reached on the real maps, none stranded.

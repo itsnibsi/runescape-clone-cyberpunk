@@ -8,6 +8,7 @@ mod quest;
 mod schemas;
 mod scripts;
 mod semantic;
+mod world;
 
 use diag::{Category, Diagnostic, from_errors};
 use shared::content::{Content, Defs, IdLock, Kind, LOCK_FILE, load_defs};
@@ -166,6 +167,7 @@ fn run(
             problems.extend(assets::missing_models(root, &content.defs));
             problems.extend(semantic::icon_formats(root, &content.defs));
             problems.extend(semantic::recipe_cycles(&content.defs));
+            problems.extend(world::unreachable(&map, &content.defs));
             if !problems.is_empty() {
                 return Err(problems);
             }

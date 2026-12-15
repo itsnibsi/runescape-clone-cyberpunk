@@ -94,3 +94,4 @@ key's `[kind.name]` header.
 | `RB-CONTENT-011` | models | an NPC or item model or icon is missing under `client/`, or an icon is not a 64 x 64 RGBA PNG |
 | `RB-CONTENT-012` | schema | `content/schemas/*.schema.json` out of date (`--write`) |
 | `RB-CONTENT-013` | cycle | recipes that make an item from itself, however indirectly |
+| `RB-CONTENT-014` | world | an NPC, ground item or usable object on the start's level that nobody can walk to from the start or a Line station |
