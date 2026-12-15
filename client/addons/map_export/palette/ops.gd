@@ -112,8 +112,8 @@ static func _visuals(node: Node, parent: Transform3D, out: Array) -> void:
 		var here := parent
 		if child is Node3D:
 			here = parent * (child as Node3D).transform
-		if child is VisualInstance3D:
-			out.append(here * (child as VisualInstance3D).get_aabb())
+		if child is GeometryInstance3D:  # not lights: their box is their whole range
+			out.append(here * (child as GeometryInstance3D).get_aabb())
 		_visuals(child, here, out)
 
 ## `{node, tiles, rot, wall, xf}` (xf is the node's transform in the area) for every erasable node, in tree order.
