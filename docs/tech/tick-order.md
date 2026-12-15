@@ -37,6 +37,11 @@ the world and paces it:
 - Shutdown (`TickHandle::shutdown`, or dropping the handle) stops after the current tick; every live connection gets
   `Disconnect { ServerShutdown }`.
 
+## Timing
+`::trace stages` (dev server) reports the time spent in seven groups: input (joins, intents, scripts, notices), interaction
+(timers, work, actions, dialogue), movement (with rides and stations), combat, npcs, upkeep (items, caches, respawns, shops,
+playtime, autosave) and views (everything sent out).
+
 ## Interest management
 `server/src/world/interest.rs` holds the pure rule; `Player::known` the per-recipient state. Distance is Chebyshev on the
 same plane. An unknown entity **enters** at distance <= `INTEREST_RADIUS` (15); a known one **leaves** only beyond

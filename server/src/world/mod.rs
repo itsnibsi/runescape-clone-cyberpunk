@@ -21,6 +21,7 @@ mod chat;
 mod chat_tests;
 #[cfg(test)]
 mod climb_tests;
+mod clock;
 mod combat;
 #[cfg(test)]
 mod combat_tests;
@@ -180,6 +181,8 @@ pub struct World {
     /// Next entity id; players and NPCs share the space.
     next_player: u32,
     pathfinds_last_tick: u32,
+    /// Time spent in each part of the tick, for `::trace stages`.
+    clock: clock::StageClock,
     saves: Vec<SaveRequest>,
     /// Accepted this tick, not yet delivered.
     said: Vec<chat::Said>,
@@ -279,6 +282,7 @@ impl World {
             stop_names: scene.stop_names,
             counters: scene.counters,
             pathfinds_last_tick: 0,
+            clock: clock::StageClock::default(),
             saves: Vec::new(),
             said: Vec::new(),
             item_info: scene.items,
@@ -322,6 +326,7 @@ impl World {
     /// `docs/tech/tick-order.md`.
     pub fn tick(&mut self, inputs: Vec<WorldInput>) -> Vec<Outbound> {
         self.tick += 1;
+        self.clock.start();
         let mut out = Vec::new();
         for player in self.players.values_mut() {
             player.busy = player.busy.saturating_sub(1);
@@ -331,23 +336,29 @@ impl World {
         self.close_talks(&mut out);
         self.apply_pending_scripts();
         self.send_notices(&mut out);
+        self.clock.lap(clock::INPUT);
         // Before work, so that nobody gets a turn at something that has just gone.
         self.stage_timers(&mut out);
         // Before new actions, so that work started this tick waits its whole turn.
         self.stage_work(&mut out);
         self.stage_actions(&mut out);
         self.stage_dialogue(&mut out);
+        self.clock.lap(clock::INTERACTION);
         let mut moves = self.stage_movement();
         self.end_rides();
         self.stage_stations(&mut out);
+        self.clock.lap(clock::MOVEMENT);
         self.stage_combat();
+        self.clock.lap(clock::COMBAT);
         moves.extend(self.stage_npcs());
+        self.clock.lap(clock::NPCS);
         self.stage_items();
         self.stage_caches();
         self.stage_respawns();
         self.stage_shops();
         self.stage_playtime();
         self.stage_autosave();
+        self.clock.lap(clock::UPKEEP);
         // Before visibility changes, so that a death is seen by those who saw the fight.
         self.stage_combat_views(&mut out);
         self.stage_views(moves, &mut out);
@@ -361,6 +372,7 @@ impl World {
         self.stage_skill_views(&mut out);
         self.stage_var_views(&mut out);
         self.stage_chat(&mut out);
+        self.clock.lap(clock::VIEWS);
         out
     }
 
@@ -903,6 +915,11 @@ impl World {
     /// Most messages one tick takes from one connection.
     pub fn intent_cap(&self) -> usize {
         self.cfg.max_intents_per_player_per_tick
+    }
+
+    /// Where the tick's time went since this was last asked, or `None` if no tick ran.
+    pub fn take_stage_report(&mut self) -> Option<Vec<String>> {
+        self.clock.report()
     }
 
     /// The seed this world's randomness started from.

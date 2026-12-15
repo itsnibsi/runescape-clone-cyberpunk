@@ -544,6 +544,21 @@ impl LoopState {
 
     /// `::trace capture [name]`: write the repro bundle and say where it went.
     fn trace_command(&mut self, conn: ConnId, what: Option<&str>, name: Option<&str>) {
+        if what == Some("stages") {
+            let lines = self
+                .world
+                .take_stage_report()
+                .unwrap_or_else(|| vec!["No tick has run since the last report.".to_string()]);
+            if let Some(tx) = self.conns.get(&conn) {
+                for text in lines {
+                    let _ = tx.try_send(ServerMessage::GameMessage {
+                        text,
+                        speaker: None,
+                    });
+                }
+            }
+            return;
+        }
         let text = match (what, &self.recorder) {
             (Some("capture"), Some(recorder)) => {
                 let bundle = recorder.bundle(&self.world);
@@ -565,7 +580,7 @@ impl LoopState {
                     Err(e) => format!("Could not save {}: {e}", path.display()),
                 }
             }
-            _ => "Usage: ::trace capture [name]".to_string(),
+            _ => "Usage: ::trace capture [name] | stages".to_string(),
         };
         if let Some(tx) = self.conns.get(&conn) {
             let _ = tx.try_send(ServerMessage::GameMessage {
@@ -1001,6 +1016,30 @@ mod tests {
             open_map(),
         );
         assert_eq!(crate::repro::replay(&bundle, world), Ok(bundle.digest));
+    }
+
+    #[test]
+    fn trace_stages_says_where_the_time_went() {
+        let r = dev_rig();
+        let (conn, mut rx) = connect(&r, 1, 1024);
+        eventually("joined", || r.handle.player_count() == 1);
+        eventually("some ticks", || r.handle.ticks_completed() >= 3);
+        command(&r, conn, "::trace stages");
+        let mut lines = Vec::new();
+        eventually("the report", || {
+            while let Ok(msg) = rx.try_recv() {
+                if let ServerMessage::GameMessage { text, .. } = msg {
+                    lines.push(text);
+                }
+            }
+            lines.iter().any(|l| l.starts_with("views"))
+        });
+        r.handle.shutdown();
+        assert!(
+            lines.iter().any(|l| l.contains("ticks, microseconds")),
+            "{lines:?}"
+        );
+        assert!(lines.iter().any(|l| l.starts_with("combat")), "{lines:?}");
     }
 
     #[test]

@@ -46,8 +46,8 @@ pub const COMMANDS: [(&str, &str, &str); 12] = [
     ),
     (
         "::trace",
-        "capture [name]",
-        "Save everything this server was given since it started to repro/<name>.json; `studio replay` runs it again.",
+        "capture [name] | stages",
+        "capture: save everything this server was given since it started to repro/<name>.json (`studio replay` runs it again). stages: where the tick's time went since you last asked.",
     ),
     (
         "::die",
