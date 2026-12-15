@@ -11,10 +11,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   height/chunk layers, route client frame; World Doctor: anchors, stairs, `studio world-doctor`; Sim Lab: seeded runs, progression).
 
 ## Next fixes (your play feedback, 2026-12-15)
-- Gallery: contact sheet PNG has a green tint; Departures label overlaps ("Stop 3 Wwww..." long-name test state); ability book
-  should use sub-heading splits between categories, not buttons; level card with unlocks and level-up banner render empty; stage
-  stretches its parent container to 1920x1080 so single-element views scroll.
-- Dev command for faster run speed and instant move-to-target (testing aid).
+- Done: gallery fixes, `::snap` (instant move), `Tab` on `::` cycles. The sheet PNG is neutral; the teal tint is Windows Photos only.
 - Make Jig discoverable: there is no World or Trace tab yet (those slices are unbuilt); map palette is the Godot editor's map dock.
 
 ## Waiting for you
