@@ -35,5 +35,5 @@ read them unless asked.
 | `world/junction.md`, `regions/<name>.md` | One place in detail | working in that place |
 | `world/factions.md` / `travel.md` | Factions; the Line and travel | quests, dialogue, travel |
 | **plans/** | | |
-| `plans/m3-jig.md` | The current milestone's items | choosing the next piece of work |
+| `plans/done/m3-jig.md` | Milestone 3 (Jig), closed | what the dev tools cover |
 | `plans/YYYY-MM-DD-*.md` | One feature: status in frontmatter (`studio plans` lists them) | working on that feature |

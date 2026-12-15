@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 milestone: m3
 depends: []
 updated: 2026-12-15
@@ -20,11 +20,11 @@ Predecessor work: close out remaining [m2-roadmap.md](done/m2-roadmap.md) F5 per
 
 ## First vertical slice gate (`crossing`)
 Phases 0–2 are gated on proving one end-to-end creator workflow on **The level crossing** (`var.crossing`):
-- [ ] Inspect `quest.crossing`, `var.crossing`, involved NPCs/items, and Luau references in Content Explorer.
-- [ ] Visualize the quest stage graph and dialogue branches in Quest Lab without a separate quest engine.
-- [ ] Run deterministic happy-path and failure-path simulations (`TestWorld` + 100 ms clock + seeded RNG + SQLite save/reload).
-- [ ] View the executed event timeline and Luau instruction budgets, and safely hot-reload scripts (`::reload`).
-- [ ] Launch one-click playtest at `crossing` (`studio` / `godot`) with a character fixture and pass automated CI checks.
+- [x] Inspect `quest.crossing`, `var.crossing`, involved NPCs/items, and Luau references in Content Explorer.
+- [x] Visualize the quest stage graph and dialogue branches in Quest Lab without a separate quest engine.
+- [x] Run deterministic happy-path and failure-path simulations (`TestWorld` + 100 ms clock + seeded RNG + SQLite save/reload).
+- [x] View the executed event timeline and Luau instruction budgets, and safely hot-reload scripts (`::reload`).
+- [x] Launch one-click playtest at `crossing` (`studio` / `godot`) with a character fixture and pass automated CI checks.
 
 ## Separated work items (in priority order)
 
@@ -56,3 +56,4 @@ Phases 0–2 are gated on proving one end-to-end creator workflow on **The level
 - No separate bespoke desktop app outside Godot + `tools/studio`.
 - No dev/debug/simulation commands or `arena` assets shipped in release builds.
 - No multiplayer/Exchange/crew creator tooling before those gameplay milestones arrive.
+- 2026-12-15: milestone closed; the user confirmed Jig is good and done for now.

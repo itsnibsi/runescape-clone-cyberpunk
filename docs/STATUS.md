@@ -3,9 +3,9 @@
 Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); history lives in git.
 
 ## Now
-- **Milestone 3, Jig** (`plans/m3-jig.md`): all twelve items are done for now and signed off in play. What each plan left out is in
+- **Milestone 3, Jig** (`plans/done/m3-jig.md`): closed; all twelve items signed off in play. What each plan left out is in
   `backlog.md` > Tools. Latest: Simulation Lab slice 2 (`studio sim progression <skill>`, `--for quest.<key>`, `verify`; `plans/done/`).
-- The milestone box in `plans/m3-jig.md` is ready to close; what comes after Jig is your call.
+- No milestone is open. The next one is your call.
 
 ## Waiting for you
 - **Next:** choose what follows Jig (the next milestone, or a Simulation Lab slice: ability bar and adrenaline, or the `Sim` tab).
