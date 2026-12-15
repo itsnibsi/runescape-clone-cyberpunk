@@ -417,8 +417,8 @@ impl ContentLibrary {
         i64::from(capacity(u8::try_from(constitution).unwrap_or(0)))
     }
 
-    /// `{key, name, examine, model, stackable, actions, worn_model, wear_slot, buy_price,
-    /// sell_price}` of the item with content
+    /// `{key, name, examine, model, stackable, actions, worn_model, wear_slot, accuracy, damage, armour, speed,
+    /// buy_price, sell_price}` of the item with content
     /// id `id`, or empty. `wear_slot` is its place in `gear_slots`, or -1. The prices are a shop's: what it asks, and
     /// what it pays (0 if it will not buy).
     #[func]
@@ -438,6 +438,10 @@ impl ContentLibrary {
             "model" => def.model.as_str(),
             "stackable" => def.stackable,
             "gun" => def.gear.is_some_and(|g| g.range > 0),
+            "accuracy" => def.gear.map_or(0, |g| i64::from(g.accuracy)),
+            "damage" => def.gear.map_or(0, |g| i64::from(g.damage)),
+            "armour" => def.gear.map_or(0, |g| i64::from(g.armour)),
+            "speed" => def.gear.map_or(0, |g| i64::from(g.speed)),
             "heal" => i64::from(def.heal),
             "charge" => i64::from(def.charge),
             "implant_slot" => def.implant.as_ref().map_or(-1, |i| i.slot.index() as i64),

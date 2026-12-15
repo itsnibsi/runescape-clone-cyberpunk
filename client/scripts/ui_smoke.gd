@@ -312,7 +312,22 @@ func _ability_presses() -> Variant:
 	state.refused()
 	if state.queued != 1 or state.armed != 2:
 		return "a refusal does not put back what the server said"
-	return _implant_presses()
+	var note := _gear_note_check()
+	return note if not note.is_empty() else _implant_presses()
+
+## The stat comparison against what is worn: gains and losses signed, an empty slot compared with nothing.
+func _gear_note_check() -> String:
+	var gear_note: Callable = load("res://scripts/world_view.gd").gear_note
+	var vest := {"armour": 6}
+	if gear_note.call({}, {}) != "":
+		return "an item with no stats has a gear note"
+	if gear_note.call(vest, {}) != "Armour 6 (+6)":
+		return "a vest in an empty slot is not all gain: " + gear_note.call(vest, {})
+	if gear_note.call(vest, {"armour": 8}) != "Armour 6 (-2)":
+		return "a worse vest is not marked"
+	if gear_note.call({"damage": 3, "speed": 3}, {"damage": 3, "speed": 4}) != "Damage 3 (same), Speed 3 (-1)":
+		return "a weapon is not compared stat by stat"
+	return ""
 
 ## An implant's ability needs its implant and charge: without them a press waits for nothing.
 func _implant_presses() -> String:

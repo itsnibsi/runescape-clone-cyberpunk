@@ -23,3 +23,6 @@ Goal: evolve the finished UI v1 system (`ui_theme.gd` and existing panels) into 
 ## Tests and checking
 - `studio godot gallery` smoke test instantiates every widget & panel state with zero script errors.
 - `studio godot ui` layout save/restore smoke test passes; visual inspection of generated gallery contact sheets.
+
+## Log
+- 2026-12-15: item tooltip stat comparison built (`gear_note` in world_view.gd, stats in `content_library.item`); smoke-tested.

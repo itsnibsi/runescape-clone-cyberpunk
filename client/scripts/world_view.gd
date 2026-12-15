@@ -1200,7 +1200,27 @@ func _heal_note(pos: Vector2) -> String:
 	if def.get("charge", 0) > 0:
 		return "Restores %d%% implant charge" % def.charge
 	var heal: int = def.get("heal", 0)
-	return "" if heal == 0 else "Heals %d (%d now)" % [heal, clampi(_health.y - _health.x, 0, heal)]
+	if heal == 0:
+		return gear_note(def, _worn_def(def.get("wear_slot", -1)))
+	return "Heals %d (%d now)" % [heal, clampi(_health.y - _health.x, 0, heal)]
+
+## The definition of what is worn in a gear slot, or empty.
+func _worn_def(slot: int) -> Dictionary:
+	var gear: Control = slot_panels.equipment
+	return gear.info(slot) if slot >= 0 and gear.items.has(slot) else {}
+
+## What fitting a piece of gear would change against what is worn in its place, such as "Armour 6 (+2), Speed 3 (-1)".
+## Empty for anything that is not gear. A lower beat count is faster, so for speed less is better and is marked so.
+static func gear_note(def: Dictionary, worn: Dictionary) -> String:
+	var parts: PackedStringArray = []
+	for stat: Array in [["accuracy", "Accuracy"], ["damage", "Damage"], ["armour", "Armour"], ["speed", "Speed"]]:
+		var now: int = def.get(stat[0], 0)
+		var was: int = worn.get(stat[0], 0)
+		if now == 0 and was == 0:
+			continue
+		var diff := now - was
+		parts.append("%s %d (%s)" % [stat[1], now, "same" if diff == 0 else "%+d" % diff])
+	return ", ".join(parts)
 
 ## The same for what is worn.
 func _equipment_words(pos: Vector2) -> Array:
