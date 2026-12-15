@@ -1,7 +1,7 @@
 //! The developer chat commands a dev server answers to, listed once for the help window.
 
 /// `(name, arguments, what it does)`. The server handles each in `World::command`.
-pub const COMMANDS: [(&str, &str, &str); 14] = [
+pub const COMMANDS: [(&str, &str, &str); 23] = [
     (
         "::tele",
         "<place> | <x> <y> [level]",
@@ -58,6 +58,39 @@ pub const COMMANDS: [(&str, &str, &str); 14] = [
         "::trace",
         "capture [name] | stages",
         "capture: save everything this server was given since it started to repro/<name>.json (`studio replay` runs it again). stages: where the tick's time went since you last asked.",
+    ),
+    (
+        "::mark",
+        "<name>",
+        "Save where you stand as a bookmark (lowercase, up to 24 characters). ::tele <name> comes back; a mark wins over a built-in place of the same name (that stays ::tele place:<name>).",
+    ),
+    ("::marks", "", "List your bookmarks."),
+    ("::unmark", "<name>", "Remove a bookmark."),
+    (
+        "::hit",
+        "<hit|miss|guarded|sure|overtime> [n]",
+        "Show a splat of that kind on your target, or on you. No damage is done.",
+    ),
+    (
+        "::hurt",
+        "<n>",
+        "Lose n health, but never the last point (::die for that).",
+    ),
+    ("::heal", "<n|full>", "Gain n health, or all of it."),
+    (
+        "::effect",
+        "<bleeding|stunned|guarding> [seconds]",
+        "Show an effect on your target, or on you. Only shown: nothing is applied.",
+    ),
+    (
+        "::clear",
+        "",
+        "Remove what ::spawn made (same as ::spawn clear).",
+    ),
+    (
+        "::help",
+        "[word]",
+        "List these commands, or the ones that mention the word.",
     ),
     (
         "::die",

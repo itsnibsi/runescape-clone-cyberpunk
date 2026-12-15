@@ -18,10 +18,11 @@ pub enum Mode {
     Gallery,
     World,
     Shot,
+    Arena,
 }
 
 impl Mode {
-    pub const ALL: [Mode; 10] = [
+    pub const ALL: [Mode; 11] = [
         Mode::Scripts,
         Mode::Jig,
         Mode::Plugin,
@@ -32,6 +33,7 @@ impl Mode {
         Mode::Gallery,
         Mode::World,
         Mode::Shot,
+        Mode::Arena,
     ];
 
     pub fn name(self) -> &'static str {
@@ -46,6 +48,7 @@ impl Mode {
             Mode::Gallery => "gallery",
             Mode::World => "world",
             Mode::Shot => "shot",
+            Mode::Arena => "arena",
         }
     }
 
@@ -127,7 +130,8 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
             args.push(server_arg());
             headless(args, "WORLD_OK", 260)
         }
-        Mode::Shot => {
+        // A cropped shot of yourself in the empty arena square, unless the flags say otherwise.
+        Mode::Shot | Mode::Arena => {
             let mut window = "1920x1080".to_string();
             let mut others = Vec::new();
             for arg in rest {
@@ -143,6 +147,15 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
             args.push(format!("--screenshot={path}"));
             args.push(server_arg());
             args.extend(others[1..].iter().cloned());
+            if mode == Mode::Arena {
+                let has = |prefix: &str| others[1..].iter().any(|a| a.starts_with(prefix));
+                if !has("--at=") {
+                    args.push("--at=arena".to_string());
+                }
+                if !has("--around=") && !has("--crop=") {
+                    args.push("--around=self".to_string());
+                }
+            }
             Spec {
                 args,
                 ok_marker: None,
@@ -274,7 +287,7 @@ pub fn run(
             }
             Err(mpsc::RecvTimeoutError::Disconnected) => {
                 let code = child.wait().ok().and_then(|s| s.code());
-                if mode == Mode::Shot && code == Some(0) {
+                if matches!(mode, Mode::Shot | Mode::Arena) && code == Some(0) {
                     let marked: Vec<&String> = seen
                         .iter()
                         .filter(|l| l.contains("CROP:") || l.contains("SHOT:"))
@@ -311,7 +324,7 @@ mod tests {
         for mode in Mode::ALL {
             assert_eq!(Mode::parse(mode.name()), Some(mode));
         }
-        assert_eq!(Mode::parse("arena"), None);
+        assert_eq!(Mode::parse("nonsense"), None);
     }
 
     #[test]
@@ -378,6 +391,22 @@ mod tests {
         assert_eq!(plugin.args[0], "--editor");
         assert_eq!(plugin.ok_marker, Some("JIG_PLUGIN_OK"));
         assert!(!plugin.headed);
+    }
+
+    #[test]
+    fn arena_is_a_cropped_shot_in_the_arena() {
+        let plain = spec(
+            Mode::Arena,
+            &rest(&["/tmp/a.png", "--cmd=::spawn feral_dog"]),
+        )
+        .unwrap();
+        assert!(plain.headed);
+        assert!(plain.args.contains(&"--at=arena".to_string()));
+        assert!(plain.args.contains(&"--around=self".to_string()));
+        assert!(plain.args.contains(&"--cmd=::spawn feral_dog".to_string()));
+        let own = spec(Mode::Arena, &rest(&["/tmp/a.png", "--crop=1,2,3,4"])).unwrap();
+        assert!(!own.args.contains(&"--around=self".to_string()));
+        assert!(spec(Mode::Arena, &[]).is_err());
     }
 
     #[test]

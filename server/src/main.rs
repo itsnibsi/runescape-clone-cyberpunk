@@ -72,6 +72,13 @@ async fn main() {
     if let Some(n) = cli.autosave_ticks {
         world.autosave_ticks = n;
     }
+    if cli.dev {
+        // `--seed=` of the screenshot tool: a world that repeats exactly.
+        if let Some(seed) = std::env::var("JIG_SEED").ok().and_then(|s| s.parse().ok()) {
+            world.seed = seed;
+        }
+        world.marks_file = Some(cli.db.with_file_name("dev").join("marks.toml"));
+    }
     tracing::info!(db = %cli.db.display(), "using database");
     let scene = Scene::new(&content, &map);
     let scripts = load_scripts(&cli.content, &content);

@@ -1,5 +1,5 @@
 extends SceneTree
-## The test arena: one flat, empty map square far from the world, for looking at a thing on its own (`docs/plans/2026-12-14-dev-tools-overhaul.md`):
+## The test arena: one flat, empty map square far from the world, for looking at a thing on its own (`docs/plans/done/2026-12-14-dev-tools-overhaul.md`):
 ## `godot --headless --path client -s res://tools/make_arena.gd [-- --force]`, then export the maps.
 ## Square (0, 8): x 0..63, y 512..575. Plain concrete, no objects, no NPCs, no spawn; the middle is `::tele arena`.
 

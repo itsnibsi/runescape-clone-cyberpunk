@@ -3,6 +3,7 @@ extends ScrollContainer
 ## (title, next step, a bar through the quest's steps, who it is for); the rest are one line. Pressing a card opens it.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Card := preload("res://scripts/ui/widgets/card.gd")
 const Meter := preload("res://scripts/ui/widgets/meter.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
 
@@ -98,17 +99,6 @@ func _build() -> void:
 func _add_card(entry: Dictionary, number: int) -> void:
 	var color: Color = JournalPanel.COLORS[entry.state]
 	var is_open: bool = entry.name == _open
-	var card := PanelContainer.new()
-	card.theme_type_variation = &"Card"
-	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	card.tooltip_text = "%s\n%s\nPress to open; the cross unpins." % [entry.name, JournalPanel.ABOUT[entry.state]]
-	card.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			if _open == entry.name:
-				book_requested.emit(entry.name)
-			else:
-				open_card(entry.name))
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", UiTheme.GAP)
@@ -147,7 +137,16 @@ func _add_card(entry: Dictionary, number: int) -> void:
 	cross.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	cross.pressed.connect(func() -> void: unpinned.emit(entry.name))
 	row.add_child(cross)
-	card.add_child(row)
+	var card := Card.make(row, Control.MOUSE_FILTER_STOP)
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	card.tooltip_text = "%s\n%s\nPress to open; the cross unpins." % [entry.name, JournalPanel.ABOUT[entry.state]]
+	card.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			if _open == entry.name:
+				book_requested.emit(entry.name)
+			else:
+				open_card(entry.name))
+
 	_list.add_child(card)
 	_cards[entry.name] = card
 

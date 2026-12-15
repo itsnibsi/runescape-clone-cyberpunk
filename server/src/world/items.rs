@@ -220,6 +220,15 @@ impl World {
             Some("::item") => {}
             Some("::die") => return self.knock_out(id),
             Some("::spawn") => return self.spawn_command(id, words, out),
+            Some("::clear") => return self.spawn_command(id, "clear".split(' '), out),
+            Some("::hit") => return self.hit_command(id, words, out),
+            Some("::hurt") => return self.health_command(id, true, words, out),
+            Some("::heal") => return self.health_command(id, false, words, out),
+            Some("::effect") => return self.effect_command(id, words, out),
+            Some(c @ ("::mark" | "::marks" | "::unmark")) => {
+                return self.mark_command(id, c, words, out);
+            }
+            Some("::help") => return self.help_command(id, words, out),
             // The tick runner answers this one before the world sees it.
             Some("::tick") => return tell(player, "There is no tick loop to hold here.", out),
             Some("::trace") => return tell(player, "There is no tick loop to record here.", out),

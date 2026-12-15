@@ -105,3 +105,18 @@ fn endless_run_costs_nothing() {
         .any(|o| matches!(&o.msg, ServerMessage::RunEnergy { energy } if *energy < RUN_ENERGY_MAX));
     assert!(!spent);
 }
+
+#[test]
+fn every_command_is_documented_for_the_developer() {
+    let docs = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../docs/tech");
+    let text = ["godot-tools.md", "commands.md"]
+        .iter()
+        .filter_map(|f| std::fs::read_to_string(docs.join(f)).ok())
+        .collect::<String>();
+    for (name, ..) in COMMANDS {
+        assert!(
+            text.contains(name),
+            "{name} is in neither godot-tools.md nor commands.md"
+        );
+    }
+}

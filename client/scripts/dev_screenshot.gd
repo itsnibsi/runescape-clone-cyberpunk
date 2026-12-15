@@ -16,7 +16,10 @@ const TileSpaceOf := preload("res://scripts/tile_space.gd")
 ## `--bank` (with `--at=` beside the ticket window) banks a few things and shows the bank on its equipment tab.
 ## `--skills` (with `--at=` beside a fishing spot) sets a few levels, fishes and shows the Skills window.
 ## With `--menu` or `--hover` it opens Mara's right-click menu, or hovers them, instead of clicking.
-## `--cmd="::spawn feral_dog;::hit"` sends commands like `--say=`, but after `--at=` (`;` between them).
+## `--cmd="::spawn feral_dog;::hit hit 7"` sends commands like `--say=`, but after `--at=` (`;` between them).
+## `--at=` also takes a name: a built-in place or a `::mark` bookmark. `--cam=yaw,pitch,zoom` (same as `--view=`) places the camera.
+## `--wait=<seconds>` settles that much longer before the picture. `--seed=<n>` seeds the world's randomness (the server's `JIG_SEED`).
+## `--no-ui` hides the whole interface; `--only=<window,...>` puts away every window but those (`inventory`, `skills`...).
 ## Saving only part of the picture (far fewer pixels to look at): `--crop=x,y,w,h` is that rectangle of the screen;
 ## `--around=self`, `--around=npc/feral_dog` (the nearest), `--around=ui/<window>` or `--around=<tileX>,<tileY>` is a box
 ## around that, grown by `--pad=<px>` (default 80) and never smaller than `--min=<w>x<h>` (default 320x240).
@@ -26,6 +29,9 @@ func run(args: PackedStringArray) -> void:
 	for a in args:
 		if a.begins_with("--screenshot="):
 			out_path = a.substr("--screenshot=".length())
+	for a in args:
+		if a.begins_with("--seed="):
+			OS.set_environment("JIG_SEED", a.substr("--seed=".length()))
 	var world: Node3D = load("res://scripts/world_view.gd").new()
 	world.db_path = ":memory:"
 	world.player_name = "Screenshot"
@@ -35,8 +41,8 @@ func run(args: PackedStringArray) -> void:
 		await get_tree().process_frame
 	# `--view=yaw,pitch,distance` (degrees, degrees, metres) overrides the default camera.
 	for a in args:
-		if a.begins_with("--view="):
-			var v := a.substr("--view=".length()).split_floats(",")
+		if a.begins_with("--view=") or a.begins_with("--cam="):
+			var v := a.substr(a.find("=") + 1).split_floats(",")
 			world.rig.distance = v[2]
 			world.rig.set_angles(deg_to_rad(v[0]), deg_to_rad(v[1]))
 	# `--say=` sends a chat line first, as often as given: dev commands that set the scene up.
@@ -332,6 +338,19 @@ func run(args: PackedStringArray) -> void:
 	if "--dev" in args:
 		world.dev_view.set_mode(world.dev_view.Mode.FULL)
 		await get_tree().create_timer(8.0).timeout
+	for a in args:
+		if a.begins_with("--wait="):
+			await get_tree().create_timer(float(a.substr("--wait=".length()))).timeout
+		if a.begins_with("--only="):
+			var keep := a.substr("--only=".length()).split(",")
+			for id: String in world.windows._specs.keys():
+				if id not in keep:
+					world.windows.close_window(id)
+			await get_tree().process_frame
+	if "--no-ui" in args:
+		for child in world.get_children():
+			if child is CanvasLayer:
+				child.visible = false
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var part := _crop_of(args, world, conn, image.get_size())

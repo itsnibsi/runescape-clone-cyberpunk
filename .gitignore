@@ -9,3 +9,7 @@
 
 # Repro bundles written by ::trace capture
 /repro/
+
+# Developer bookmarks written by ::mark
+/dev/
+**/dev/marks.toml

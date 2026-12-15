@@ -19,7 +19,13 @@ all. Equipment: left click takes off. Keys `1` to `0`, `-`, `=` use the ability 
 ## In-game dev commands (dev server, `--dev`)
 - Items and stats: `::item scrip 100`, `::item nail_gun`, `::setlevel fishing 15` (`constitution` also heals), `::xp`,
   `::adrenaline 100`, `::run` (endless run energy), `::snap` (clicks move you at once), `::die` (try the recovery cache).
-- Moving: `::tele 25 17 [level]`, `::tele <place>`, `::home`.
+- Moving: `::tele 25 17 [level]`, `::tele <place|mark>`, `::home`. Bookmarks: `::mark <name>` saves where you stand, `::marks`
+  lists, `::unmark <name>` removes; kept in `dev/marks.toml` beside the database (git-ignored, dev server only). A mark wins
+  over a built-in place of the same name (`::tele place:<name>` still reaches that).
+- Look at things: `::hit <hit|miss|guarded|sure|overtime> [n]` a splat with no damage behind it, `::hurt <n>` (never to 0),
+  `::heal <n|full>`, `::effect <bleeding|stunned|guarding> [seconds]` (shown only), `::clear` (what `::spawn` made),
+  `::help [word]` (built from the one table in `shared/src/commands.rs`; a test fails if a command is missing here or
+  there). `::inspect` and `::trace` are in `commands.md`.
 - Quests: `::var mara_errand 0` replays Mara's errand; `::var crossing 0` the level crossing (Marjorie, `::tele 476 17`).
 - World: `::spawn feral_dog 3`, `::spawn clear`; `::tick pause|step 6|resume`; `::show grid|collision|path|ids|interest|spawns|ui|off` (`spawns` draws each NPC's home tile, its wander box in yellow and a fighter's leash box in red; `ui` outlines the Control under the pointer and lists its path, rect, variation, mouse filter and layout problems; debug builds only)
   (also in Esc > Settings); `::reload` (edited scripts are also picked up within a second).
@@ -36,6 +42,10 @@ Departures.
 Prefer the cropped kind (cheaper to look at): `studio godot shot <absolute.png> [flags]`.
 - `--crop=x,y,w,h`; `--around=self|npc/<key>|ui/<window>|x,y` with `--pad=<px>` (80) and `--min=<w>x<h>` (320x240);
   `--window=WxH` (default 1920x1080); `--at=<place>|x,y[,level]`; `--cmd="::spawn feral_dog;::hurt 5"`.
+- `--at=` takes a place or a `::mark` name too; `--cam=yaw,pitch,zoom` (same as `--view=`); `--wait=<s>` settles longer;
+  `--seed=<n>` seeds the server (env `JIG_SEED`, dev server only); `--no-ui` hides the interface; `--only=inventory,skills`
+  puts away every other window. `studio godot arena <abs.png> [flags]` is a shot of yourself in the empty arena
+  (`--at=arena --around=self` unless you give your own): `... arena C:/x.png "--cmd=::spawn feral_dog;::hit sure 9"`.
 - Scene flags: `--menu`/`--hover` (aim at Mara), `--view=yaw,pitch,distance`, `--walk=x,y`, `--run`, `--edit`, `--esc`,
   `--chat`, `--items`, `--gear`, `--bank`, `--shop` (`--sell`), `--talk`/`--line`, `--skills` (`--at=41,12`), `--make`
   (`--at=22,22`), `--cache`, `--journal`, `--commands`, `--settings` (`--page=Display`), `--opacity=0.5`,

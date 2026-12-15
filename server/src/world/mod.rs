@@ -28,6 +28,9 @@ mod combat_tests;
 #[cfg(test)]
 mod command_tests;
 pub mod demo;
+mod devtools;
+#[cfg(test)]
+mod devtools_tests;
 mod dialogue;
 #[cfg(test)]
 mod dialogue_tests;
@@ -128,6 +131,8 @@ pub struct WorldConfig {
     pub seed: u64,
     /// Allows `::` commands. Only ever set for a developer's own server.
     pub dev: bool,
+    /// Where `::mark` keeps developer bookmarks (a dev server only); `None` keeps them in memory.
+    pub marks_file: Option<std::path::PathBuf>,
 }
 
 /// Autosave interval from docs/design/persistence.md (60 s).
@@ -143,6 +148,7 @@ impl Default for WorldConfig {
             autosave_ticks: DEFAULT_AUTOSAVE_TICKS,
             seed: 1,
             dev: false,
+            marks_file: None,
         }
     }
 }
@@ -238,6 +244,8 @@ pub struct World {
     bestiary: BTreeMap<String, SceneNpc>,
     /// Entity ids of the NPCs it made.
     spawned: BTreeSet<u32>,
+    /// `::mark` bookmarks, by name.
+    marks: BTreeMap<String, TileCoord>,
 }
 
 impl World {
@@ -247,6 +255,10 @@ impl World {
 
     pub fn with_scene(cfg: WorldConfig, collision: CollisionMap, scene: Scene) -> World {
         let mut rng = Rng(cfg.seed);
+        let marks = match &cfg.marks_file {
+            Some(path) if cfg.dev => devtools::read_marks(path),
+            _ => BTreeMap::new(),
+        };
         let npcs: BTreeMap<u32, Npc> = (1..)
             .zip(scene.npcs)
             .map(|(id, npc)| (id, Npc::new(npc, &mut rng)))
@@ -314,6 +326,7 @@ impl World {
             abilities: scene.abilities,
             bestiary: scene.bestiary,
             spawned: BTreeSet::new(),
+            marks,
         };
         for index in 0..world.spawns.len() {
             world.lay_spawn(index);
@@ -988,6 +1001,24 @@ impl World {
         out: &mut Vec<Outbound>,
     ) {
         let first = words.next();
+        if let Some(&at) = first.and_then(|f| self.marks.get(f)) {
+            if !self.move_player(id, at, out)
+                && let Some(player) = self.players.get(&id)
+            {
+                items::tell(player, "You cannot stand there.", out);
+            }
+            return;
+        }
+        if let Some(first) = first.and_then(|f| f.strip_prefix("place:"))
+            && let Some(&(_, x, y, level)) = PLACES.iter().find(|p| p.0 == first)
+        {
+            if !self.move_player(id, TileCoord::new(x, y, level), out)
+                && let Some(player) = self.players.get(&id)
+            {
+                items::tell(player, "You cannot stand there.", out);
+            }
+            return;
+        }
         if let Some(&(_, x, y, level)) = PLACES.iter().find(|p| first == Some(p.0)) {
             if !self.move_player(id, TileCoord::new(x, y, level), out)
                 && let Some(player) = self.players.get(&id)
