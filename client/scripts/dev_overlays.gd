@@ -13,6 +13,7 @@ const NAMES := {
 	"path": "Path to the pointer",
 	"ids": "Entity ids",
 	"interest": "Interest radius",
+	"spawns": "NPC spawns, wander and leash",
 	"ui": "UI inspector",
 }
 
@@ -42,7 +43,7 @@ func _init() -> void:
 	material.vertex_color_use_as_albedo = true
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	for name: String in ["grid", "collision", "path", "interest"]:
+	for name: String in ["grid", "collision", "path", "interest", "spawns"]:
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = ImmediateMesh.new()
 		mesh.material_override = material
@@ -83,6 +84,9 @@ func update(library: RefCounted, own: Vector2i, level: int, pointer: Variant, id
 	if is_on("interest") and _built.get("interest") != here and library != null:
 		_built.interest = here
 		_interest(library.interest_radius(), own)
+	if is_on("spawns") and _built.get("spawns") != here and library != null:
+		_built.spawns = here
+		_spawns(library, own, level)
 	var route := [own, level, pointer]
 	if is_on("path") and _built.get("path") != route and library != null:
 		_built.path = route
@@ -171,6 +175,33 @@ func _interest(radius: Vector2i, own: Vector2i) -> void:
 			_line(mesh, Vector2(low.x, y), Vector2(low.x, y + 1), ring[1])
 			_line(mesh, Vector2(high.x, y), Vector2(high.x, y + 1), ring[1])
 	mesh.surface_end()
+
+## Each placed NPC's home tile (a cross), how far it strolls (yellow) and how far a fighter chases before giving up (red),
+## for the map squares around `own`.
+func _spawns(library: RefCounted, own: Vector2i, level: int) -> void:
+	_meshes.spawns.mesh.clear_surfaces()
+	var mesh := _begin("spawns", Mesh.PRIMITIVE_LINES)
+	var here := Vector2i(floori(own.x / 64.0), floori(own.y / 64.0))
+	for sx in range(here.x - 1, here.x + 2):
+		for sy in range(here.y - 1, here.y + 2):
+			for npc: Dictionary in library.square(Vector2i(sx, sy), level).get("npcs", []):
+				var home := Vector2(npc.x, npc.y)
+				_line(mesh, home + Vector2(0.2, 0.2), home + Vector2(0.8, 0.8), Color(1.0, 0.3, 0.9, 0.95))
+				_line(mesh, home + Vector2(0.2, 0.8), home + Vector2(0.8, 0.2), Color(1.0, 0.3, 0.9, 0.95))
+				if npc.wander > 0:
+					_box(mesh, home, npc.wander, Color(1.0, 0.85, 0.2, 0.9))
+				if npc.leash > 0:
+					_box(mesh, home, npc.leash, Color(1.0, 0.25, 0.2, 0.55))
+	mesh.surface_end()
+
+## The outline of the tiles within `radius` of `home`.
+static func _box(mesh: ImmediateMesh, home: Vector2, radius: int, colour: Color) -> void:
+	var low := home - Vector2(radius, radius)
+	var high := home + Vector2(radius + 1, radius + 1)
+	_line(mesh, low, Vector2(high.x, low.y), colour)
+	_line(mesh, Vector2(high.x, low.y), high, colour)
+	_line(mesh, high, Vector2(low.x, high.y), colour)
+	_line(mesh, Vector2(low.x, high.y), low, colour)
 
 func _path(library: RefCounted, own: Vector2i, level: int, pointer: Variant) -> void:
 	_meshes.path.mesh.clear_surfaces()

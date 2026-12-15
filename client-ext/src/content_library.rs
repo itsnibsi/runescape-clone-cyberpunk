@@ -529,8 +529,8 @@ impl ContentLibrary {
             .collect()
     }
 
-    /// `{rows: PackedStringArray (north first), objects: [{key, x, y, rot}]}` of the square at `level` (0 is the
-    /// ground), or empty if there is no such square.
+    /// `{rows: PackedStringArray (north first), objects: [{key, x, y, rot}], npcs: [{key, x, y, wander, leash}]}` of the
+    /// square at `level` (0 is the ground), or empty if there is no such square. `leash` is 0 for one that does not fight.
     #[func]
     fn square(&self, square: Vector2i, level: i64) -> VarDictionary {
         let Ok(level) = i16::try_from(level) else {
@@ -549,7 +549,23 @@ impl ContentLibrary {
                 "rot" => i64::from(o.rot),
             });
         }
-        vdict! { "rows" => &rows, "objects" => &objects }
+        let mut npcs: Array<VarDictionary> = Array::new();
+        for n in &map.npcs {
+            let leash = self
+                .defs
+                .npcs
+                .get(&n.key)
+                .and_then(|d| d.fight.as_ref())
+                .map_or(0, |f| i64::from(f.leash));
+            npcs.push(&vdict! {
+                "key" => n.key.as_str(),
+                "x" => i64::from(n.x),
+                "y" => i64::from(n.y),
+                "wander" => i64::from(n.wander),
+                "leash" => leash,
+            });
+        }
+        vdict! { "rows" => &rows, "objects" => &objects, "npcs" => &npcs }
     }
 
     /// The ground squares that are not flat, as `{square, heights}`: the height in metres of the south-west corner of

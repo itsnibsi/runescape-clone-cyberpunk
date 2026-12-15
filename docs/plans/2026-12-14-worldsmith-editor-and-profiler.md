@@ -24,3 +24,4 @@ Goal: streamline area authoring on top of `client/addons/map_export/` and give W
 - Editor smoke check verifying hierarchy, overlay toggles, and template placement work cleanly with `map_export`.
 - Automated run of `studio bench-route junction_to_acres` producing a JSON summary and trace without errors.
 - 2026-12-15: slice 1: `bench_route` bin and `studio bench-route`. Junction, Cokeworks, Highway, Acres: worst tick 3.7 ms in release, budget 50 ms. Client frame times need your editor and are not measured.
+- 2026-12-15: `::show spawns` overlay (home, wander, leash; `ContentLibrary.square` now lists `npcs`). Checked in a screenshot at the dog pen. Terrain height and chunk-state layers, the hierarchy dock and templates remain.
