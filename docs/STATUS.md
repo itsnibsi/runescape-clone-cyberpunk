@@ -3,16 +3,19 @@
 Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); history lives in git.
 
 ## Now
-- **Milestone 3, Jig** (`plans/done/m3-jig.md`): closed; all twelve items signed off in play. What each plan left out is in
-  `backlog.md` > Tools. Latest: Simulation Lab slice 2 (`studio sim progression <skill>`, `--for quest.<key>`, `verify`; `plans/done/`).
-- No milestone is open. The next one is your call.
+- **Toward the market town** (`vision.md`, proposed milestone). Phase 0, the review, is written: `world/review-2026-12-16.md`.
+- **Phase 1 has a first look test:** a walkable street corner at real scale, in the rain, outside the game
+  (`world/market-town.md`). Built from `tools/blender/town_kit.py`. Waits for your verdict on the look.
+- No plan for the milestone is approved yet. Jig is closed (`plans/done/m3-jig.md`).
 
 ## Waiting for you
-- **Next:** choose what follows Jig (the next milestone, or a Simulation Lab slice: ability bar and adrenaline, or the `Sim` tab).
-- **In progress:** `plans/2026-12-15-client-performance.md` (approved; steps 1 to 4 built, arrival spikes and budgets left; needs your look in play).
-- **In progress:** `plans/2026-12-15-departure-notice.md` (approved; steps 1 to 4 built, you tried `::jump`: a freeze on later jumps is in the backlog; step 5, the route measurement, is left).
-- `decision-log.md`: you reviewed it this session; nothing pending.
-- Still proposed: none.
+- **Walk the street corner** (command at the top of `world/market-town.md`): is this the look?
+- **One decision:** what happens to the three existing places. Three options with a recommendation at the end of
+  `world/review-2026-12-16.md`.
+- **Try in play:** people visible at 40 m, trees fading over fights, the softer starter dog, ability names, heaps giving as
+  you salvage. The calls made without you are on top of `decision-log.md`.
+- **In progress:** `plans/2026-12-15-client-performance.md` (steps 1 to 4 built, arrival spikes and budgets left).
+- **In progress:** `plans/2026-12-15-departure-notice.md` (steps 1 to 4 built; step 5, the route measurement, is left).
 
 ## Open branches
 - `bloombench_actionable_plans` is checked out in an Antigravity worktree under `~/.gemini` (local copy only; origin copies deleted).
@@ -27,7 +30,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Region, place and faction names: decided per region as each is built.
 - Decided 2026-12-15: currency "Scrip"; no skill goes past 99; no membership or free-to-play split.
 
-## Last session (2026-12-15)
-Built and you signed off Simulation Lab slice 2: turn lengths and gather/burn chances moved to `shared`; `studio sim progression`
-(turns and minutes per level, material chains, quest skill checks) and `studio sim verify` (5-sigma check of seeded kills and gather
-turns against the labs; it caught a deliberately skewed drop roll). (`studio check --changed` "nothing to check" looked into: not a bug, it was a clean tree.) Nothing half-way.
+## Last session (2026-12-16)
+Wrote the vision with you, then worked alone overnight: playtest fixes, `::shot` dev command, the Phase 0 review, the Blender
+kit and walkable street corner, interest radius 15 to 40 (ADR 0029). Full `studio check` passed on the radius change; nothing
+pushed, nothing half-way. Seen once: `gear_is_seen_by_others_and_survives_a_server_restart` timed out under a full parallel
+run, then passed alone and in the next full run. Next: your verdict on the look, then a plan for the first real street in game.

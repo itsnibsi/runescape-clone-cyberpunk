@@ -6,6 +6,20 @@ provisional: the user reviews this file and can reverse any of them (newest firs
 
 Format: **date: question.** Options A/B/C, one line each. **Chose** X, because… **Revisit if** …
 
+## 2026-12-16: How far away people are visible, and named
+- A: keep 15 m until the market town exists.
+- B: 40 m for everyone and everything, names included.
+- C: 40 m for bodies, names only within 17 m.
+- **Chose C.** At 15 m the guard, the doctor and everyone fishing did not exist from the square; B buries the distance
+  in name tags. Costs about 1 ms at Junction (ADR 0029). **Revisit if** you miss seeing names from afar.
+
+## 2026-12-16: Feedback for abilities, salvaging and repeated messages
+- A: leave all three for the UI phase.
+- B: the smallest version of each now.
+- C: design them properly (effects, sounds, heap stages).
+- **Chose B.** All three were playtest findings and each is a few lines to undo: the ability's name pops over your head,
+  a heap squashes while worked, repeated chat lines become "(x6)". **Revisit if** any of them feels cheap; C is still open.
+
 ## 2026-12-16: The starter dog kills new characters
 - A: leave it until the Phase 4 combat work.
 - B: soften the dog (health 40 to 28, attack 3 to 2, strength 3 to 1, defence 2 to 1).
