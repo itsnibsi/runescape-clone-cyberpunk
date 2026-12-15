@@ -24,6 +24,13 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   the item, XP and coordinate ones first.
 - 434 untyped GDScript loop variables; then make `untyped_declaration` an error.
 
+## Open questions for the user (lore and naming are the user's call)
+- Final game title: **Rustbloom** (placeholder), **Ashgrid**, **Lowlight**, **Afterlight**; trademark and Steam name check needed.
+- Region, place and faction names: decided per region as each is built (frame settled: `world/world-plan.md`).
+- Currency name ("Scrip" is a placeholder).
+- Whether some skills should go above level 99.
+- Membership/free-to-play split: probably none (no MTX); confirm.
+
 ## Last session (2026-12-15)
 Spring clean done (`plans/done/2026-12-15-spring-clean.md`). New this session: `studio plans`,
 `studio check --changed`, `/plan` `/verify` `/handoff`, workspace lints, cargo-deny, the rust-analyzer LSP plugin

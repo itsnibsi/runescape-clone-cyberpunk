@@ -31,7 +31,7 @@ lore, characters, art, text and audio are our own. Megacities, but also forests,
 
 ## Architecture rules (never break these)
 Godot 4.8 client (thin GDScript, Rust GDExtension on API level 4.7), headless Rust server, `shared` crate for both, Luau scripts, SQLite
-now and Postgres-ready. Windows, Linux, macOS. Detail: `docs/tech/system-map.md`.
+now and Postgres-ready. Windows and Linux are built and tested in CI; macOS is a target but untested (ADR 0020). Detail: `docs/tech/system-map.md`.
 
 - **The server is authoritative.** The client renders and sends intents; the server validates everything. Single-player
   is the same server run as a child process: no separate offline path.
@@ -46,9 +46,9 @@ now and Postgres-ready. Windows, Linux, macOS. Detail: `docs/tech/system-map.md`
   `docs/tech/versions.md`.
 
 ## Milestones
-1 (vertical slice) and 2 (east along the Line to Pleasant Acres) are complete (`docs/plans/done/m1-roadmap.md`,
-`m2-roadmap.md`). **3, Jig (studio and editor tooling), is the current goal:** `docs/plans/m3-jig.md`.
-The Exchange, multiplayer, crews, Construction, Netrunning and other regions come later.
+1 (vertical slice) and 2 (east along the Line to Pleasant Acres) are complete (`docs/plans/done/`). The current
+milestone, its plan and what's next live in `docs/STATUS.md`. The Exchange, multiplayer, crews, Construction,
+Netrunning and other regions come later.
 
 ## Sessions: find things cheaply
 - **Start with `docs/STATUS.md`** (the session-start hook prints its top, the branch and `git status`). It says
@@ -81,25 +81,15 @@ The Exchange, multiplayer, crews, Construction, Netrunning and other regions com
 - Budget: server tick under 50 ms at slice scale, client at 60 fps on mid-range hardware.
 
 ## Read first
-| Working on | Read first |
-|---|---|
-| Quest, dialogue, examine text, a new area | `docs/world/world.md` |
-| A new system or skill | its `docs/design/` file and `docs/tech/system-map.md` |
-| Commands (check, test, build) / playing, screenshots, Godot | `docs/tech/commands.md` / `docs/tech/godot-tools.md` |
-| Why something is the way it is | `docs/tech/decisions/` |
+Before writing any quest, dialogue, examine text or a new area: `docs/world/world.md` (tone and look). For anything
+else, `docs/README.md` names the one file that answers the question.
 
 ## Commands (`studio` = `cargo run -q -p studio --`)
-- Quick check of what the diff touches: `studio check --changed`; everything (CI's set): `studio check`
-- Godot, failing fast on the first script error: `studio godot scripts|ui|world|shot`; tool versions: `studio doctor`
-- Build to play: `studio build`, then F5 in Godot on `client/`
-- One crate's tests: `cargo test -p <crate>`; scenarios: `studio test --scenarios`
+- `studio check --changed` (what the diff touches) or `studio check` (CI's set); `studio godot scripts|ui|world|shot`
+- `studio build`, then F5 in Godot on `client/`; `studio test --scenarios`; `studio plans`; `studio doctor`
 - After adding content: `cargo run -p content-check -- --write`
-- Plans and their status: `studio plans`
+- Everything else: `docs/tech/commands.md` (daily), `docs/tech/godot-tools.md` (playing, screenshots, raw runs)
 
 ## Open questions for the user
-- Final game title (**Rustbloom**, **Ashgrid**, **Lowlight**, **Afterlight**; trademark and Steam name check needed).
-- Region, place and faction names: decided per region as each is built (the world's frame is settled:
-  `docs/world/world-plan.md`).
-- Currency name ("Scrip" is a placeholder).
-- Whether some skills should go above level 99.
-- Membership/free-to-play split: probably none (no MTX); confirm.
+Title, currency name, region and faction names, skills above 99, free-to-play split: listed in `docs/STATUS.md`.
+Propose options with a recommendation; never decide them.
