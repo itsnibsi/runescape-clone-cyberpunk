@@ -2,7 +2,25 @@
 extends VBoxContainer
 ## The palette dock: which tool is active and what it places.
 
-enum Mode { OFF, PLACE, WALL, GROUND, CAPTURE, TEMPLATE }
+enum Mode { SELECT, PLACE, WALL, GROUND, ERASE, CAPTURE, STAMP }
+
+## The toolbar, in order: button text, number-row key, tooltip. Godot's own 3D shortcuts (Q W E R) are left alone.
+const TOOLS := [
+	{"mode": Mode.SELECT, "label": "Select", "key": KEY_1, "tip": "Select, move and delete as usual"},
+	{"mode": Mode.PLACE, "label": "Place", "key": KEY_2, "tip": "Place one piece per click"},
+	{"mode": Mode.WALL, "label": "Wall", "key": KEY_3, "tip": "Drag a wall along tile edges"},
+	{"mode": Mode.GROUND, "label": "Ground", "key": KEY_4, "tip": "Drag a rectangle of ground"},
+	{"mode": Mode.ERASE, "label": "Erase", "key": KEY_5, "tip": "Click or drag a rectangle to remove pieces"},
+	{"mode": Mode.CAPTURE, "label": "Capture", "key": KEY_6, "tip": "Keep a rectangle of pieces as a template"},
+	{"mode": Mode.STAMP, "label": "Stamp", "key": KEY_7, "tip": "Place a saved template"},
+]
+
+## The mode a number-row key picks, or -1.
+static func mode_for_key(keycode: Key) -> int:
+	for tool: Dictionary in TOOLS:
+		if tool.key == keycode:
+			return tool.mode
+	return -1
 
 signal changed
 
@@ -11,7 +29,8 @@ const Surfaces := preload("res://scripts/surfaces.gd")
 const Templates := preload("res://addons/map_export/palette/templates.gd")
 const ALL_CATEGORIES := "all categories"
 
-var _mode: OptionButton
+var _mode: Mode = Mode.SELECT
+var _buttons: Array[Button] = []
 var _search: LineEdit
 var _category: OptionButton
 var _list: ItemList
@@ -24,11 +43,18 @@ var _saved: Array = []
 func _ready() -> void:
 	name = "Map palette"
 	custom_minimum_size = Vector2(180, 260)
-	_mode = OptionButton.new()
-	for label in ["Off (select as usual)", "Place", "Wall line", "Ground", "Capture template", "Place template"]:
-		_mode.add_item(label)
-	_mode.item_selected.connect(func(_index: int) -> void: _refresh())
-	add_child(_mode)
+	var bar := HFlowContainer.new()
+	var group := ButtonGroup.new()
+	for tool: Dictionary in TOOLS:
+		var button := Button.new()
+		button.text = tool.label
+		button.toggle_mode = true
+		button.button_group = group
+		button.tooltip_text = "%s (%s)" % [tool.tip, OS.get_keycode_string(tool.key)]
+		button.pressed.connect(set_mode.bind(tool.mode))
+		bar.add_child(button)
+		_buttons.append(button)
+	add_child(bar)
 	_hint = Label.new()
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_hint)
@@ -64,7 +90,7 @@ func _ready() -> void:
 		_refresh())
 	add_child(reload)
 	_fill_categories()
-	_refresh()
+	set_mode(Mode.SELECT)
 
 ## What to call a captured arrangement.
 func capture_name() -> String:
@@ -87,11 +113,15 @@ func reload_templates() -> void:
 	changed.emit()
 
 func mode() -> Mode:
-	return _mode.selected as Mode
+	return _mode
+
+func set_mode(mode: Mode) -> void:
+	_mode = mode
+	_buttons[mode].set_pressed_no_signal(true)
+	_refresh()
 
 func turn_off() -> void:
-	_mode.select(Mode.OFF)
-	_refresh()
+	set_mode(Mode.SELECT)
 
 ## The chosen object key, or "" if none fits the current tool.
 func selected_key() -> String:
@@ -119,10 +149,11 @@ func _refresh() -> void:
 		control.visible = pieces
 	_surface.visible = mode() == Mode.GROUND
 	_template_name.visible = mode() == Mode.CAPTURE
-	_templates.visible = mode() == Mode.TEMPLATE
+	_templates.visible = mode() == Mode.STAMP
 	_hint.text = ["", "Click to place. R turns.", "Drag along tile edges.", "Drag a rectangle.",
+		"Click a piece, or drag a rectangle round several.",
 		"Name it, then drag a rectangle round the objects to keep.", "Click to place the chosen template. R turns."][mode()]
-	if mode() == Mode.TEMPLATE and _saved.is_empty():
+	if mode() == Mode.STAMP and _saved.is_empty():
 		reload_templates()
 
 	var kept := selected_key()

@@ -21,7 +21,16 @@ var _preview: Node3D
 ## Returns whether the event was used (and the editor should not also act on it).
 func input(camera: Camera3D, event: InputEvent) -> bool:
 	var area := _area()
-	if area == null or dock.mode() == Dock.Mode.OFF:
+	if area == null:
+		clear_preview()
+		return false
+	if event is InputEventKey and event.pressed and not event.echo and not _has_modifier(event):
+		var picked := Dock.mode_for_key(event.keycode)
+		if picked >= 0:
+			dock.set_mode(picked as Dock.Mode)
+			clear_preview()
+			return true
+	if dock.mode() == Dock.Mode.SELECT:
 		clear_preview()
 		return false
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -29,7 +38,7 @@ func input(camera: Camera3D, event: InputEvent) -> bool:
 			dock.turn_off()
 			clear_preview()
 			return true
-		if event.keycode == KEY_R and (dock.mode() == Dock.Mode.PLACE or dock.mode() == Dock.Mode.TEMPLATE):
+		if event.keycode == KEY_R and (dock.mode() == Dock.Mode.PLACE or dock.mode() == Dock.Mode.STAMP):
 			_rot = (_rot + 1) % 4
 			_show_preview(area)
 			return true
@@ -54,6 +63,9 @@ func input(camera: Camera3D, event: InputEvent) -> bool:
 		return true
 	return false
 
+func _has_modifier(event: InputEventKey) -> bool:
+	return event.ctrl_pressed or event.alt_pressed or event.shift_pressed or event.meta_pressed
+
 func clear_preview() -> void:
 	if is_instance_valid(_preview):
 		_preview.free()
@@ -73,12 +85,14 @@ func _placements(from: Vector3, to: Vector3) -> Array:
 func _show_preview(area: Node3D) -> void:
 	clear_preview()
 	var from: Vector3 = _drag_from if _drag_from != null else _point
+	if dock.mode() == Dock.Mode.ERASE:
+		return
 	_preview = Node3D.new()
 	if dock.mode() == Dock.Mode.CAPTURE:
 		var frame := Ops.new_ground("grass", Ops.rect(from, _point))
 		frame.position.y = 0.05
 		_preview.add_child(frame)
-	elif dock.mode() == Dock.Mode.TEMPLATE:
+	elif dock.mode() == Dock.Mode.STAMP:
 		var template := dock.selected_template()
 		if template.is_empty():
 			return
@@ -107,12 +121,14 @@ func _show_preview(area: Node3D) -> void:
 
 func _commit(area: Node3D, from: Vector3, to: Vector3) -> void:
 	clear_preview()
+	if dock.mode() == Dock.Mode.ERASE:
+		return  # step 2
 	if dock.mode() == Dock.Mode.CAPTURE:
 		_capture(area, from, to)
 		return
 	var folder_name := "Ground"
 	var nodes: Array = []
-	if dock.mode() == Dock.Mode.TEMPLATE:
+	if dock.mode() == Dock.Mode.STAMP:
 		var template := dock.selected_template()
 		if template.is_empty():
 			return

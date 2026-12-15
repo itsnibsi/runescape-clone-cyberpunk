@@ -1,5 +1,5 @@
 ---
-status: approved
+status: in-progress
 milestone: m3
 depends: [2026-12-14-worldsmith-editor-and-profiler.md]
 updated: 2026-12-15
@@ -42,3 +42,6 @@ moving the editor camera to a finding (no editor API).
 ## Checking
 `studio check`, `export_test.gd`, `model_test.gd`, `studio godot plugin` (with your editor closed: it holds
 `~client_ext.dll`), and your play check of steps 1 to 3 in the editor.
+
+## Log
+- 2026-12-15: step 1 (mode toolbar, keys 1-7) built; export_test and plugin check pass; needs your play check in the editor.

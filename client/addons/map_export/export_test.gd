@@ -14,7 +14,7 @@ func _initialize() -> void:
 		return
 	for test: Callable in [_exact_output.bind(exporter), _bad_scenes.bind(exporter), _movement.bind(exporter),
 			_squares.bind(exporter), _models, _palette.bind(exporter), _items.bind(exporter), _levels.bind(exporter),
-			_painted.bind(exporter), _shaping.bind(exporter), _templates]:
+			_painted.bind(exporter), _shaping.bind(exporter), _templates, _toolbar]:
 		# A script error stops a test and yields null, which must not read as a pass.
 		if test.call() != true:
 			_failures.append("%s did not finish" % test.get_method())
@@ -273,6 +273,25 @@ func _models() -> bool:
 		_failures.append("a 2x2 model passed as 1x1")
 	if not check.problem("nothing.tscn", 1, 1).contains("missing"):
 		_failures.append("a missing model passed")
+	return true
+
+## The palette toolbar: every mode has one button and one number-row key, none of them Godot's own.
+func _toolbar() -> bool:
+	var dock: Script = load(DIR + "palette/dock.gd")
+	var tools: Array = dock.TOOLS
+	var modes := {}
+	var keys := {}
+	for tool: Dictionary in tools:
+		modes[tool.mode] = true
+		keys[tool.key] = true
+		if dock.mode_for_key(tool.key) != tool.mode:
+			_failures.append("key for %s" % tool.label)
+		if tool.key in [KEY_Q, KEY_W, KEY_E, KEY_R]:
+			_failures.append("%s clashes with a 3D shortcut" % tool.label)
+	if modes.size() != tools.size() or keys.size() != tools.size() or tools.size() != dock.Mode.size():
+		_failures.append("toolbar modes or keys repeat or are missing")
+	if dock.mode_for_key(KEY_Q) != -1:
+		_failures.append("Q mapped to a mode")
 	return true
 
 ## What the palette places, before any mouse is involved.

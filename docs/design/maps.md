@@ -43,12 +43,17 @@ top view).
 
 The **Map palette** dock:
 
-| Tool | Use |
+| Tool (key) | Use |
 |---|---|
-| Place | Pick a piece (search or filter by category); a preview follows the cursor; `R` turns it; click places |
-| Wall line | Pick a wall piece and drag along tile edges |
-| Ground | Pick a surface and drag a rectangle |
-| Off | Select, move, duplicate and delete as usual. `Esc` switches back to this |
+| Select (`1`) | Select, move, duplicate and delete as usual. `Esc` switches back to this |
+| Place (`2`) | Pick a piece (search or filter by category); a preview follows the cursor; `R` turns it; click places |
+| Wall (`3`) | Pick a wall piece and drag along tile edges |
+| Ground (`4`) | Pick a surface and drag a rectangle |
+| Erase (`5`) | Click or drag a rectangle to remove pieces (arrives in the next step) |
+| Capture (`6`) | Name a template, then drag a rectangle round the pieces to keep |
+| Stamp (`7`) | Pick a saved template; click places it; `R` turns it |
+
+The keys work while the 3D view has focus and no modifier is held.
 
 Everything placed is an ordinary node: undo works, and nodes snap to the tile grid when dragged. Later ground nodes paint
 over earlier ones. To reuse a building, select its nodes, *Save Branch as Scene*, and instance that scene.
