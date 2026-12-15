@@ -222,29 +222,18 @@ func _step(key: Vector3i) -> bool:
 		kind = "input"
 		job.input = _build_input(key)
 		job.root = _new_root(job.input)
-		job.step = 0
 		_partition(job)
-	elif job.step == 0:
-		kind = "land"
-		_add_land(job.root, job.input)
-		job.step = 1
-	elif job.step == 1:
-		kind = "water"
-		_add_water(job.root, job.input)
-		job.step = 2
-	elif not job.batches.is_empty():
-		kind = "batch"
-		var model_key: String = job.batches.keys()[0]
-		_add_batch(job.root, job.input, model_key, job.batches[model_key])
-		job.batches.erase(model_key)
+		job.scratch = {}
+		job.queue = _plan(job)
 	else:
-		kind = "objects"
-		var objects: Array = job.singles
-		var first: int = job.next
-		for i in range(first, mini(first + 8, objects.size())):
-			_add_object(job.root, job.input, objects[i])
-		job.next += 8
-		if job.next >= objects.size():
+		# The pieces run one a step, each short enough for a frame's budget.
+		kind = "done"
+		if not job.queue.is_empty():
+			var piece: Array = job.queue.pop_front()
+			kind = piece[0]
+			(piece[1] as Callable).call()
+		if job.queue.is_empty():
+			job.erase("scratch")
 			_built[key] = job.root
 			_jobs.erase(key)
 	worst_step_usec = maxi(worst_step_usec, Time.get_ticks_usec() - started)
@@ -254,6 +243,8 @@ func _step(key: Vector3i) -> bool:
 
 func _drop(key: Vector3i) -> void:
 	var job: Dictionary = _jobs[key]
+	if job.has("queue"):
+		job.queue.clear()  # its callables hold the job
 	if job.has("root"):
 		job.root.free()
 	_jobs.erase(key)
@@ -409,21 +400,6 @@ func _new_root(input: Dictionary) -> Node3D:
 	root.position.y = TileSpace.plane_y(input.plane)
 	return root
 
-func _add_land(root: Node3D, input: Dictionary) -> void:
-	var square: Vector2i = input.square
-	var sloped: bool = input.plane >= 0 and _slopes(square)
-	var land: MeshInstance3D = _hills(square, input.data.rows, "dgcm") if sloped else _tiles(square, input.data.rows, "dgcm", 0.0)
-	if land != null:
-		land.material_override = _land_material(input.square, input.data.rows)
-		land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(land)
-
-func _add_water(root: Node3D, input: Dictionary) -> void:
-	var water := _water(input.square, input.rows)
-	if water != null:
-		water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(water)
-
 ## Split what stands on a square into what can be drawn as one batch a model (no name, nothing to click, no behaviour:
 ## a tuft of grass, a rail) and what is placed one by one.
 func _partition(job: Dictionary) -> void:
@@ -438,7 +414,28 @@ func _partition(job: Dictionary) -> void:
 			singles.append(placed)
 	job.batches = batches
 	job.singles = singles
-	job.next = 0
+
+## The pieces of building a square, in order: `[kind, Callable]`, the ground and water in slices, then the props.
+func _plan(job: Dictionary) -> Array:
+	var pieces := []
+	if job.input.plane >= 0 and _slopes(job.input.square):
+		pieces.append(["land", _hills_heights.bind(job)])
+		pieces.append(["land", _hills_vertices.bind(job)])
+		pieces.append(["land", _hills_finish.bind(job)])
+	else:
+		pieces.append(["land", _flat_land.bind(job)])
+	pieces.append(["water", _water_wet.bind(job)])
+	pieces.append(["water", _water_runs.bind(job)])
+	pieces.append(["water", _water_finish.bind(job)])
+	for model_key: String in job.batches:
+		pieces.append(["batch", _add_batch.bind(job.root, job.input, model_key, job.batches[model_key])])
+	for first in range(0, job.singles.size(), 8):
+		pieces.append(["objects", _add_objects.bind(job, first)])
+	return pieces
+
+func _add_objects(job: Dictionary, first: int) -> void:
+	for i in range(first, mini(first + 8, job.singles.size())):
+		_add_object(job.root, job.input, job.singles[i])
 
 ## One `MultiMesh` for every mesh of a model, with an instance for each place it stands on this square.
 func _add_batch(root: Node3D, input: Dictionary, key: String, places: Array) -> void:
@@ -639,20 +636,37 @@ func _slopes(square: Vector2i) -> bool:
 				return true
 	return false
 
-## The same ground as `_tiles`, two triangles a tile with its corners at their heights, split as
-## `TileSpace.ground` reads them. One vertex a corner, shared by the tiles round it: a square is built in one step, so
-## the work here is what a frame waits for.
-func _hills(square: Vector2i, rows: PackedStringArray, letters: String) -> MeshInstance3D:
-	var west := square.x * SQUARE
-	var south := square.y * SQUARE
-	# Every corner's height once, with one more all round for the slopes at the edges.
-	const WIDE := SQUARE + 3
+## Flat ground, in one piece.
+func _flat_land(job: Dictionary) -> void:
+	_add_ground(job, _tiles(job.input.square, job.input.data.rows, "dgcm", 0.0))
+
+func _add_ground(job: Dictionary, land: MeshInstance3D) -> void:
+	if land != null:
+		land.material_override = _land_material(job.input.square, job.input.data.rows)
+		land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		job.root.add_child(land)
+
+## Ground with hills: the same as `_tiles`, two triangles a tile with its corners at their heights, split as
+## `TileSpace.ground` reads them. One vertex a corner, shared by the tiles round it. Built in three steps, for the
+## frame's sake: every corner's height (with one more all round for the slopes at the edges), the vertices and normals
+## from them, then the triangles.
+const WIDE := SQUARE + 3
+const SIDE := SQUARE + 1
+
+func _hills_heights(job: Dictionary) -> void:
+	var west: int = job.input.square.x * SQUARE
+	var south: int = job.input.square.y * SQUARE
 	var heights := PackedFloat32Array()
 	heights.resize(WIDE * WIDE)
 	for y in WIDE:
 		for x in WIDE:
 			heights[y * WIDE + x] = TileSpace.corner(west + x - 1, south + y - 1)
-	const SIDE := SQUARE + 1
+	job.scratch.heights = heights
+
+func _hills_vertices(job: Dictionary) -> void:
+	var west: int = job.input.square.x * SQUARE
+	var south: int = job.input.square.y * SQUARE
+	var heights: PackedFloat32Array = job.scratch.heights
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	vertices.resize(SIDE * SIDE)
@@ -664,16 +678,24 @@ func _hills(square: Vector2i, rows: PackedStringArray, letters: String) -> MeshI
 			# From the slope either side of the corner, so the light runs smoothly over the tiles.
 			normals[y * SIDE + x] = Vector3(heights[at - 1] - heights[at + 1], 2.0,
 				heights[at + WIDE] - heights[at - WIDE]).normalized()
+	job.scratch.erase("heights")
+	job.scratch.vertices = vertices
+	job.scratch.normals = normals
+
+func _hills_finish(job: Dictionary) -> void:
+	var rows: PackedStringArray = job.input.data.rows
 	var indices := PackedInt32Array()
 	for row in rows.size():
 		var line := rows[row]
 		for column in line.length():
-			if not letters.contains(line[column]):
+			if not "dgcm".contains(line[column]):
 				continue
 			var sw := (SQUARE - 1 - row) * SIDE + column
 			var nw := sw + SIDE
 			indices.append_array([nw, nw + 1, sw + 1, nw, sw + 1, sw])
-	return _mesh_of(vertices, normals, indices)
+	_add_ground(job, _mesh_of(job.scratch.vertices, job.scratch.normals, indices))
+	job.scratch.erase("vertices")
+	job.scratch.erase("normals")
 
 ## One flat mesh over every tile whose letter is in `letters`, or null if there are none. A run of such tiles along a
 ## row is one quad: the textures are mapped from world position, so the shape of the mesh does not show.
@@ -738,9 +760,11 @@ func _mesh_of(vertices: PackedVector3Array, normals: PackedVector3Array, indices
 
 ## The water of a square, with the land tiles touching it (where the shore is drawn), and what the water shader needs to
 ## measure its distance from the shore: one texel a tile, `SHORE_MARGIN` tiles beyond the square on every side, read from
-## the neighbouring squares so a join has no seam. Null when the square has no water.
-func _water(square: Vector2i, known: Dictionary) -> MeshInstance3D:
-	var rows: PackedStringArray = known[square]
+## the neighbouring squares so a join has no seam. Built in three steps, for the frame's sake: the mask of wet tiles,
+## the runs of water and shore along each row, then the mesh and its material. Nothing is built where the square has no water.
+func _water_wet(job: Dictionary) -> void:
+	var square: Vector2i = job.input.square
+	var known: Dictionary = job.input.rows
 	# Most squares are dry: find that out without measuring every tile.
 	var wet_near := false
 	for other: Variant in known.values():
@@ -748,7 +772,8 @@ func _water(square: Vector2i, known: Dictionary) -> MeshInstance3D:
 			wet_near = true
 			break
 	if not wet_near:
-		return null
+		job.scratch.dry = true
+		return
 	var size := SQUARE + 2 * SHORE_MARGIN
 	var wet := PackedByteArray()
 	wet.resize(size * size)
@@ -762,7 +787,15 @@ func _water(square: Vector2i, known: Dictionary) -> MeshInstance3D:
 				if cx >= SHORE_MARGIN and cx < size - SHORE_MARGIN and ry >= SHORE_MARGIN and ry < size - SHORE_MARGIN:
 					any = true
 	if not any:
-		return null
+		job.scratch.dry = true
+		return
+	job.scratch.wet = wet
+
+func _water_runs(job: Dictionary) -> void:
+	if job.scratch.has("dry"):
+		return
+	var wet: PackedByteArray = job.scratch.wet
+	var size := SQUARE + 2 * SHORE_MARGIN
 	var runs := []
 	for row in SQUARE:
 		var from := -1
@@ -780,16 +813,27 @@ func _water(square: Vector2i, known: Dictionary) -> MeshInstance3D:
 			elif not near and from >= 0:
 				runs.append(Vector3i(from, row, column - from))
 				from = -1
-	var water := _mesh(square, runs, 0.004)
+	job.scratch.runs = runs
+
+func _water_finish(job: Dictionary) -> void:
+	if job.scratch.has("dry"):
+		return
+	var square: Vector2i = job.input.square
+	var size := SQUARE + 2 * SHORE_MARGIN
+	var water := _mesh(square, job.scratch.runs, 0.004)
+	if water == null:
+		return
 	var material := ShaderMaterial.new()
 	material.shader = WATER_SHADER
 	material.render_priority = -10  # behind other transparent things: labels, rings, fishing spots
 	material.set_shader_parameter("noise", _noise())
-	material.set_shader_parameter("shore", ImageTexture.create_from_image(Image.create_from_data(size, size, false, Image.FORMAT_R8, wet)))
+	material.set_shader_parameter("shore", ImageTexture.create_from_image(
+		Image.create_from_data(size, size, false, Image.FORMAT_R8, job.scratch.wet)))
 	# World x and z of the mask's north-west corner.
 	material.set_shader_parameter("shore_origin", Vector2(square.x * SQUARE - SHORE_MARGIN, -(square.y + 1) * SQUARE - SHORE_MARGIN))
 	water.material_override = material
-	return water
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	job.root.add_child(water)
 
 ## Whether tile (x, y) is water. `known` holds the rows of this square and its eight neighbours (null where there is
 ## no map); where there is none, the nearest tile of this square decides, so the edge of the map is not a shore.

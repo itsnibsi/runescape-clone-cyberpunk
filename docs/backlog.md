@@ -72,6 +72,10 @@ repeated here.
   something else; decide with the world map.
 - Combat, left out of part 4: a scripted special attack, incursions, the combat triangle, a ranged style choice,
   recovering nails, creatures that shoot.
+- **Implants and their charge bar** (user, 2026-12-15): the charge bar shows only with an implant fitted, which reads as a
+  missing bar on a fresh character. The user wonders whether implants should be replaced by something else, maybe another
+  combat style (today: melee styles Attack/Strength/Defence/Controlled, plus Ranged; implants give Clamp and drain charge).
+  Not decided: a design call for the user, with the combat triangle (below) in mind.
 - Bank: tabs (left out on the user's call), search, placeholders, noted items, gear presets.
 - A maximum length for content names, checked by `content-check` (raised by the user; number not decided).
 - The make window needs a rework once there are more recipes (the user's call to wait).
