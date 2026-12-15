@@ -13,6 +13,9 @@ var _under := HBoxContainer.new()
 var _mark := ScripMark.new()
 var _note := Label.new()
 var _more := Label.new()
+var _stats := VBoxContainer.new()
+var _stat_box := MarginContainer.new()  # gives the stat lines room above them
+var _gear: Array = []  # [text, color]
 
 func _init() -> void:
 	theme = UiTheme.theme()
@@ -28,13 +31,19 @@ func _init() -> void:
 	_more.theme_type_variation = &"Note"
 	_more.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lines.add_child(_more)
+	_stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stat_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stat_box.add_theme_constant_override(&"margin_top", UiTheme.GAP)
+	_stat_box.add_child(_stats)
+	lines.add_child(_stat_box)
 	_under.add_child(_mark)
 	_under.add_child(_note)
 	lines.add_child(_under)
 	visible = false
 
 ## Show `words` by `at`, flipped to the other side where they would leave the screen. No words hides it.
-func show_words(words: Array, at: Vector2, note := "", scrip := false, more := "") -> void:
+func show_words(words: Array, at: Vector2, note := "", scrip := false, more := "", gear := []) -> void:
+	_write_gear(gear)
 	_more.text = more
 	_more.visible = not more.is_empty()
 	_note.text = note
@@ -68,6 +77,25 @@ func note_text() -> String:
 
 func text() -> String:
 	return " ".join(words().map(func(w: Array) -> String: return w[0]))
+
+## The gear comparison, one coloured line per stat under the words.
+func gear_lines() -> Array:
+	return _gear if visible else []
+
+func _write_gear(lines: Array) -> void:
+	_stat_box.visible = not lines.is_empty()
+	if lines == _gear:
+		return
+	_gear = lines.duplicate(true)
+	for label in _stats.get_children():
+		_stats.remove_child(label)
+		label.queue_free()
+	for line: Array in lines:
+		var label := Label.new()
+		label.text = line[0]
+		label.theme_type_variation = &"Note"
+		label.add_theme_color_override(&"font_color", line[1])
+		_stats.add_child(label)
 
 func _write(words: Array) -> void:
 	_words = words.duplicate(true)

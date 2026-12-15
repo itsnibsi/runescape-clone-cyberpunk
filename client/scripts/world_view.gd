@@ -1148,6 +1148,7 @@ func hover_at(pos: Variant) -> void:
 		hover_frame.clear()
 	var words := []  # plain walking says nothing
 	var note := ""
+	var gear := []  # `[text, color]` lines comparing gear with what is worn
 	var scrip := false
 	var more := ""  # "+ N more options", when the right-click menu has others
 	if acting:
@@ -1176,7 +1177,8 @@ func hover_at(pos: Variant) -> void:
 			words = _inventory_words(pos) + _equipment_words(pos)
 			more = _inventory_more(pos)
 			note = _heal_note(pos)
-	tooltip.show_words(words, Vector2.ZERO if pos == null else pos, note, scrip, more)
+			gear = _gear_lines(pos)
+	tooltip.show_words(words, Vector2.ZERO if pos == null else pos, note, scrip, more, gear)
 
 ## What a left click would do in the inventory at a screen position.
 func _inventory_words(pos: Vector2) -> Array:
@@ -1209,26 +1211,39 @@ func _heal_note(pos: Vector2) -> String:
 		return "Restores %d%% implant charge" % def.charge
 	var heal: int = def.get("heal", 0)
 	if heal == 0:
-		return gear_note(def, _worn_def(def.get("wear_slot", -1)))
+		return ""
 	return "Heals %d (%d now)" % [heal, clampi(_health.y - _health.x, 0, heal)]
+
+## The gear comparison for the item under the pointer in the inventory, as `[text, color]` lines; empty for anything else.
+func _gear_lines(pos: Vector2) -> Array:
+	var bag: Control = slot_panels.inventory
+	if not using.is_empty() or _inventory_words(pos).is_empty():
+		return []
+	var def: Dictionary = bag.info(bag.slot_under(pos))
+	if def.get("charge", 0) > 0 or def.get("heal", 0) > 0:
+		return []
+	return gear_note(def, _worn_def(def.get("wear_slot", -1)))
 
 ## The definition of what is worn in a gear slot, or empty.
 func _worn_def(slot: int) -> Dictionary:
 	var gear: Control = slot_panels.equipment
 	return gear.info(slot) if slot >= 0 and gear.items.has(slot) else {}
 
-## What fitting a piece of gear would change against what is worn in its place, such as "Armour 6 (+2), Speed 3 (-1)".
-## Empty for anything that is not gear. A lower beat count is faster, so for speed less is better and is marked so.
-static func gear_note(def: Dictionary, worn: Dictionary) -> String:
-	var parts: PackedStringArray = []
+## What fitting a piece of gear would change against what is worn in its place, one `[text, color]` line per stat that
+## differs, such as `["+2 Armour", better]`; unchanged stats are left out. Empty for anything that is not gear. A lower beat count is faster, so for speed less is better.
+static func gear_note(def: Dictionary, worn: Dictionary) -> Array:
+	var lines := []
 	for stat: Array in [["accuracy", "Accuracy"], ["damage", "Damage"], ["armour", "Armour"], ["speed", "Speed"]]:
 		var now: int = def.get(stat[0], 0)
 		var was: int = worn.get(stat[0], 0)
 		if now == 0 and was == 0:
 			continue
 		var diff := now - was
-		parts.append("%s %d (%s)" % [stat[1], now, "same" if diff == 0 else "%+d" % diff])
-	return ", ".join(parts)
+		if diff == 0:
+			continue
+		var color: Color = UiTheme.BETTER if (diff < 0) == (stat[0] == "speed") else UiTheme.WORSE
+		lines.append(["%+d %s" % [diff, stat[1]], color])
+	return lines
 
 ## The same for what is worn.
 func _equipment_words(pos: Vector2) -> Array:

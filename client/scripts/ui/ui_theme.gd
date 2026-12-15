@@ -21,6 +21,9 @@ const TEXT := Color("ede5d6")
 const DIM := Color("b3a998")
 ## Only for what is selected, hovered or being edited.
 const AMBER := Color("ffbe6a")
+## A stat that fitting gear would raise, and one it would lower.
+const BETTER := Color("86c878")
+const WORSE := Color("e0644c")
 const OUTLINE := Color("120f0d")
 ## The vital figures.
 const LIFE := Color("c83a2a")

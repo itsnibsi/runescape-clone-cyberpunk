@@ -366,14 +366,17 @@ func _inspector_check() -> String:
 ## The stat comparison against what is worn: gains and losses signed, an empty slot compared with nothing.
 func _gear_note_check() -> String:
 	var gear_note: Callable = load("res://scripts/world_view.gd").gear_note
+	var theme: Script = load("res://scripts/ui/ui_theme.gd")
 	var vest := {"armour": 6}
-	if gear_note.call({}, {}) != "":
+	if not gear_note.call({}, {}).is_empty():
 		return "an item with no stats has a gear note"
-	if gear_note.call(vest, {}) != "Armour 6 (+6)":
-		return "a vest in an empty slot is not all gain: " + gear_note.call(vest, {})
-	if gear_note.call(vest, {"armour": 8}) != "Armour 6 (-2)":
+	if gear_note.call(vest, {}) != [["+6 Armour", theme.BETTER]]:
+		return "a vest in an empty slot is not all gain: %s" % [gear_note.call(vest, {})]
+	if gear_note.call(vest, {"armour": 8}) != [["-2 Armour", theme.WORSE]]:
 		return "a worse vest is not marked"
-	if gear_note.call({"damage": 3, "speed": 3}, {"damage": 3, "speed": 4}) != "Damage 3 (same), Speed 3 (-1)":
+	# A lower beat count is faster, so less speed is better.
+	if gear_note.call({"damage": 3, "speed": 3}, {"damage": 3, "speed": 4}) \
+			!= [["-1 Speed", theme.BETTER]]:
 		return "a weapon is not compared stat by stat"
 	return ""
 

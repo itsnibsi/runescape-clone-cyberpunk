@@ -14,7 +14,6 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Gallery: contact sheet PNG has a green tint; Departures label overlaps ("Stop 3 Wwww..." long-name test state); ability book
   should use sub-heading splits between categories, not buttons; level card with unlocks and level-up banner render empty; stage
   stretches its parent container to 1920x1080 so single-element views scroll.
-- Gear hover comparison: stacked vertical lines ("+18 Attack", "-2.1kg weight"), coloured by better/worse/same.
 - Dev command for faster run speed and instant move-to-target (testing aid).
 - Make Jig discoverable: there is no World or Trace tab yet (those slices are unbuilt); map palette is the Godot editor's map dock.
 
