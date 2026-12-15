@@ -12,6 +12,9 @@ const CITY_SPAN := 0.62  # radians of the ring, seen from the junction
 ## Where the landmarks stand, in tiles east and north: the middles of their map squares.
 const CITY_AT := Vector2(17 * 64 + 32, 1 * 64 + 32)
 const MOUNTAIN_AT := Vector2(8 * 64 + 32, -2 * 64 + 32)
+## The fallen thing north of the market town. Its place and shape are placeholders until the town's story is told.
+const ARC_AT := Vector2(3 * 64 + 32, 9 * 64 + 32)
+const ARC_RING := RING - 10.0
 ## Where their sizes are drawn for: the junction's square.
 const SEEN_FROM := Vector2(32, 32)
 ## How far a landmark may shrink and grow from that size.
@@ -43,6 +46,7 @@ func _ready() -> void:
 	_hills(rng, RING, 8.0, 24.0, HORIZON * Color(0.28, 0.28, 0.38), 0.0, 4.5)
 	_skyline(rng)
 	_mountain(rng)
+	_arc()
 	_make_bats(rng)
 	_make_traffic(rng)
 	_make_embers()
@@ -281,6 +285,40 @@ func _mountain(rng: RandomNumberGenerator) -> void:
 		var way := 1.0 if rng.randf() < 0.5 else -1.0
 		_gulls.append([gull, rng.randf_range(16.0, 42.0), rng.randf_range(62.0, 88.0), way * rng.randf_range(0.12, 0.25),
 			rng.randf() * TAU])
+
+# ---- the fallen arc ----
+
+## A broken span of hull standing out of the land, too big and too regular, with one light on in it.
+func _arc() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + 1
+	var arc := _landmark(ARC_AT, ARC_RING)
+	var verts := PackedVector3Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	var body := HORIZON * Color(0.34, 0.34, 0.48)
+	var radius := 115.0
+	var segments := 26
+	for i in segments:
+		if i in [9, 19, 20]:  # where it has broken
+			continue
+		var from := 0.10 + i * 0.094
+		var to := from + 0.098
+		var thick := rng.randf_range(15.0, 23.0)
+		var inner := radius - thick / 2.0 + rng.randf_range(-3.0, 3.0)
+		var outer := inner + thick
+		var k := verts.size()
+		for corner: Vector2 in [Vector2(inner, from), Vector2(outer, from), Vector2(outer, to), Vector2(inner, to)]:
+			var up := sin(corner.y) * corner.x - 30.0
+			verts.append(Vector3(ARC_RING, up, cos(corner.y) * corner.x))
+			colors.append(Color(HORIZON.lerp(body, smoothstep(0.0, 55.0, up)), 1.0))
+		indices.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
+	_hang(_mesh(verts, colors, indices, _material()), arc, ARC_RING)
+	var lit := _box(self, Vector3(1.0, 2.2, 3.4), Vector3.ZERO, _light(Color(1.0, 0.66, 0.30), 4.0))
+	lit.extra_cull_margin = 4000.0
+	lit.reparent(arc, false)
+	var at := 0.10 + 13.5 * 0.094
+	lit.position = Vector3(-2.0, sin(at) * radius - 30.0, cos(at) * radius)
 
 # ---- life ----
 
