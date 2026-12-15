@@ -369,6 +369,16 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 		return "salvaging got %s" % [world.messages.lines()]
 	if world.energy >= 100.0:
 		return "running cost no energy"
+	var jolt: RefCounted = load("res://scripts/work_jolt.gd").new()
+	var heap: Node3D = heaps[0].node
+	var rest := heap.scale
+	jolt.set_working(999, Vector2(heaps[0].x, heaps[0].y), world.map.targets())
+	jolt.update(0.125)
+	if jolt.count() != 1 or heap.scale.y >= rest.y:
+		return "a worked heap did not give: %s at rest %s" % [heap.scale, rest]
+	jolt.set_working(999, null, [])
+	if jolt.count() != 0 or heap.scale != rest:
+		return "a heap left alone stayed squashed: %s, at rest %s" % [heap.scale, rest]
 	world.run_enabled = false
 
 	# W A S D turn and tilt the camera.

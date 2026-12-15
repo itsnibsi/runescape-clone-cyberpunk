@@ -70,6 +70,8 @@ const AbilityBar := preload("res://scripts/ui/ability_bar.gd")
 const AbilityBook := preload("res://scripts/ui/ability_book.gd")
 const HelpPanel := preload("res://scripts/ui/help_panel.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
+const WorkJolt := preload("res://scripts/work_jolt.gd")
+var _jolt := WorkJolt.new()
 const RecoveryCache := preload("res://scripts/recovery_cache.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -865,6 +867,7 @@ func _process(delta: float) -> void:
 			views[id].set_near(views[id].position.distance_squared_to(centre) <= NAME_REACH * NAME_REACH)
 		ground.name_within(centre, NAME_REACH)
 	_see_through.update(views.get(own), views.get(_targeted), delta)
+	_jolt.update(delta)
 	_update_trams(delta)
 	if views.has(own) and conn.entity_plane(own) != plane:
 		_set_plane(conn.entity_plane(own))
@@ -1088,8 +1091,10 @@ func _handle_event(event: Dictionary) -> void:
 				_ride = {"from": Vector2(event.x, event.y), "steps": maxf(event.steps, 1.0)}
 				ride_overlay.begin(event.to)
 		"working":
+			var worked: Variant = Vector2(event.x, event.y) if event.active else null
+			_jolt.set_working(event.id, worked, map.targets() if event.active else [])
 			if views.has(event.id):
-				views[event.id].set_working(Vector2(event.x, event.y) if event.active else null)
+				views[event.id].set_working(worked)
 		"departing":
 			# The server will move us in `ticks` ticks: build the place meanwhile, and dissolve; zero calls it off.
 			if event.ticks == 0:
