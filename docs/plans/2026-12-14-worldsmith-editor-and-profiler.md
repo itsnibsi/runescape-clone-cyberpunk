@@ -25,3 +25,4 @@ Goal: streamline area authoring on top of `client/addons/map_export/` and give W
 - Automated run of `studio bench-route junction_to_acres` producing a JSON summary and trace without errors.
 - 2026-12-15: slice 1: `bench_route` bin and `studio bench-route`. Junction, Cokeworks, Highway, Acres: worst tick 3.7 ms in release, budget 50 ms. Client frame times need your editor and are not measured.
 - 2026-12-15: `::show spawns` overlay (home, wander, leash; `ContentLibrary.square` now lists `npcs`). Checked in a screenshot at the dog pen. Terrain height and chunk-state layers, the hierarchy dock and templates remain.
+- 2026-12-15: placement templates (capture a rectangle, stamp it turned) in the palette dock: `palette/templates.gd`, `Ops.objects_in`/`new_placed`; pure logic tested in `export_test.gd`, dock and tool wiring only load-tested. Named built-in templates (bank, clinic...) are left for you to capture in the editor.

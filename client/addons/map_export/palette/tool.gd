@@ -4,6 +4,7 @@ extends RefCounted
 
 const Dock := preload("res://addons/map_export/palette/dock.gd")
 const Ops := preload("res://addons/map_export/palette/ops.gd")
+const Templates := preload("res://addons/map_export/palette/templates.gd")
 const Catalogue := preload("res://addons/map_export/catalogue.gd")
 const Models := preload("res://scripts/models.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
@@ -28,7 +29,7 @@ func input(camera: Camera3D, event: InputEvent) -> bool:
 			dock.turn_off()
 			clear_preview()
 			return true
-		if event.keycode == KEY_R and dock.mode() == Dock.Mode.PLACE:
+		if event.keycode == KEY_R and (dock.mode() == Dock.Mode.PLACE or dock.mode() == Dock.Mode.TEMPLATE):
 			_rot = (_rot + 1) % 4
 			_show_preview(area)
 			return true
@@ -73,7 +74,21 @@ func _show_preview(area: Node3D) -> void:
 	clear_preview()
 	var from: Vector3 = _drag_from if _drag_from != null else _point
 	_preview = Node3D.new()
-	if dock.mode() == Dock.Mode.GROUND:
+	if dock.mode() == Dock.Mode.CAPTURE:
+		var frame := Ops.new_ground("grass", Ops.rect(from, _point))
+		frame.position.y = 0.05
+		_preview.add_child(frame)
+	elif dock.mode() == Dock.Mode.TEMPLATE:
+		var template := dock.selected_template()
+		if template.is_empty():
+			return
+		for placement: Dictionary in Templates.placements(template, TileSpace.to_tile(_point), _rot):
+			var holder := Node3D.new()
+			holder.position = TileSpace.to_world(Vector2(placement.tile), 0.02)
+			holder.rotation.y = placement.rot * PI / 2.0
+			holder.add_child(Models.instance(Catalogue.model_of(placement.key)))
+			_preview.add_child(holder)
+	elif dock.mode() == Dock.Mode.GROUND:
 		var ground := Ops.new_ground(dock.selected_surface(), Ops.rect(from, _point))
 		ground.position.y = 0.05
 		_preview.add_child(ground)
@@ -92,9 +107,18 @@ func _show_preview(area: Node3D) -> void:
 
 func _commit(area: Node3D, from: Vector3, to: Vector3) -> void:
 	clear_preview()
+	if dock.mode() == Dock.Mode.CAPTURE:
+		_capture(area, from, to)
+		return
 	var folder_name := "Ground"
 	var nodes: Array = []
-	if dock.mode() == Dock.Mode.GROUND:
+	if dock.mode() == Dock.Mode.TEMPLATE:
+		var template := dock.selected_template()
+		if template.is_empty():
+			return
+		folder_name = "Templates"
+		nodes = Ops.new_placed(area, Templates.placements(template, TileSpace.to_tile(to), _rot))
+	elif dock.mode() == Dock.Mode.GROUND:
 		nodes = [Ops.new_ground(dock.selected_surface(), Ops.rect(from, to))]
 	else:
 		var key := dock.selected_key()
@@ -113,6 +137,15 @@ func _commit(area: Node3D, from: Vector3, to: Vector3) -> void:
 	for node: Node in nodes:
 		_add(folder, node, area)
 	undo.commit_action()
+
+## Keep what is placed inside the dragged rectangle as a template.
+func _capture(area: Node3D, from: Vector3, to: Vector3) -> void:
+	var template := Templates.capture(Ops.objects_in(area), Ops.rect(from, to), dock.capture_name())
+	if Templates.save(template):
+		dock.reload_templates()
+		print("Template saved: %s (%d objects)" % [template.name, template.objects.size()])
+	else:
+		push_warning("Nothing saved: give it a name and drag round at least one object.")
 
 func _add(parent: Node, child: Node, area: Node) -> void:
 	undo.add_do_method(parent, &"add_child", child, true)

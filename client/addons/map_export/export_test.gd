@@ -14,7 +14,7 @@ func _initialize() -> void:
 		return
 	for test: Callable in [_exact_output.bind(exporter), _bad_scenes.bind(exporter), _movement.bind(exporter),
 			_squares.bind(exporter), _models, _palette.bind(exporter), _items.bind(exporter), _levels.bind(exporter),
-			_painted.bind(exporter), _shaping.bind(exporter)]:
+			_painted.bind(exporter), _shaping.bind(exporter), _templates]:
 		# A script error stops a test and yields null, which must not read as a pass.
 		if test.call() != true:
 			_failures.append("%s did not finish" % test.get_method())
@@ -316,6 +316,39 @@ func _palette(exporter: Script) -> bool:
 			or not written.contains("x = 2\ny = 3\nrot = 1"):
 		_failures.append("placed pieces export wrongly: %s %s" % [result.errors, written.right(200)])
 	root.free()
+	return true
+
+## Capturing objects into a template and stamping it turned, before any mouse is involved.
+func _templates() -> bool:
+	var ops: Script = load(DIR + "palette/ops.gd")
+	var templates: Script = load(DIR + "palette/templates.gd")
+	var objects := [
+		{"key": "object.a", "tile": Vector2i(10, 20), "rot": 0},
+		{"key": "object.b", "tile": Vector2i(12, 21), "rot": 1},
+		{"key": "object.c", "tile": Vector2i(30, 30), "rot": 0},
+	]
+	var made: Dictionary = templates.capture(objects, Rect2i(10, 20, 4, 3), "Test yard")
+	if made.objects.size() != 2 or made.size != [4, 3]:
+		_failures.append("capture kept the wrong objects: %s" % [made])
+		return true
+	var same: Array = templates.placements(made, Vector2i(100, 100))
+	if same[0] != {"key": "object.a", "tile": Vector2i(100, 100), "rot": 0} \
+			or same[1] != {"key": "object.b", "tile": Vector2i(102, 101), "rot": 1}:
+		_failures.append("unturned placement: %s" % [same])
+	var turned: Array = templates.placements(made, Vector2i(100, 100), 1)
+	if turned[1] != {"key": "object.b", "tile": Vector2i(99, 102), "rot": 2}:
+		_failures.append("turned placement: %s" % [turned[1]])
+	if templates.placements(made, Vector2i(100, 100), 4) != same:
+		_failures.append("four turns are not none")
+	var root := _area()
+	var folder := Node3D.new()
+	root.add_child(folder)
+	for node: Node3D in ops.new_placed(root, [{"key": "object.chain_fence", "tile": Vector2i(2, 3), "rot": 1}]):
+		folder.add_child(node)
+	var listed: Array = ops.objects_in(root)
+	root.free()
+	if listed != [{"key": "object.chain_fence", "tile": Vector2i(2, 3), "rot": 1}]:
+		_failures.append("objects_in: %s" % [listed])
 	return true
 
 func _at(x: int, y: int, rot: int) -> Dictionary:

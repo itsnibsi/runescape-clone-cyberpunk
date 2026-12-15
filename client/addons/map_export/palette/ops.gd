@@ -34,12 +34,23 @@ static func rect(a: Vector3, b: Vector3) -> Rect2i:
 	var low := first.min(second)
 	return Rect2i(low, first.max(second) - low + Vector2i.ONE)
 
+## Every placed object in the area as `{key, tile, rot}`.
+static func objects_in(area: Node) -> Array:
+	var found := {}
+	_collect(area, Transform3D.IDENTITY, area, found)
+	return found.keys().map(func(spot: Array) -> Dictionary: return {"key": spot[0], "tile": spot[1], "rot": spot[2]})
+
 ## New object nodes for `placements` (`{tile, rot}`), leaving out any already in the area.
 static func new_objects(area: Node, key: String, placements: Array) -> Array:
+	return new_placed(area, placements.map(func(p: Dictionary) -> Dictionary: return {"key": key, "tile": p.tile, "rot": p.rot}))
+
+## The same for placements that each name their own `key`.
+static func new_placed(area: Node, placements: Array) -> Array:
 	var taken := {}
 	_collect(area, Transform3D.IDENTITY, area, taken)
 	var nodes: Array = []
 	for placement: Dictionary in placements:
+		var key: String = placement.key
 		var spot := [key, placement.tile, placement.rot]
 		if taken.has(spot):
 			continue

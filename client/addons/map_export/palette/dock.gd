@@ -2,12 +2,13 @@
 extends VBoxContainer
 ## The palette dock: which tool is active and what it places.
 
-enum Mode { OFF, PLACE, WALL, GROUND }
+enum Mode { OFF, PLACE, WALL, GROUND, CAPTURE, TEMPLATE }
 
 signal changed
 
 const Catalogue := preload("res://addons/map_export/catalogue.gd")
 const Surfaces := preload("res://scripts/surfaces.gd")
+const Templates := preload("res://addons/map_export/palette/templates.gd")
 const ALL_CATEGORIES := "all categories"
 
 var _mode: OptionButton
@@ -16,12 +17,15 @@ var _category: OptionButton
 var _list: ItemList
 var _surface: OptionButton
 var _hint: Label
+var _template_name: LineEdit
+var _templates: ItemList
+var _saved: Array = []
 
 func _ready() -> void:
 	name = "Map palette"
 	custom_minimum_size = Vector2(180, 260)
 	_mode = OptionButton.new()
-	for label in ["Off (select as usual)", "Place", "Wall line", "Ground"]:
+	for label in ["Off (select as usual)", "Place", "Wall line", "Ground", "Capture template", "Place template"]:
 		_mode.add_item(label)
 	_mode.item_selected.connect(func(_index: int) -> void: _refresh())
 	add_child(_mode)
@@ -44,15 +48,43 @@ func _ready() -> void:
 		_surface.add_item(surface)
 	_surface.item_selected.connect(func(_index: int) -> void: changed.emit())
 	add_child(_surface)
+	_template_name = LineEdit.new()
+	_template_name.placeholder_text = "Template name"
+	add_child(_template_name)
+	_templates = ItemList.new()
+	_templates.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_templates.item_selected.connect(func(_index: int) -> void: changed.emit())
+	add_child(_templates)
 	var reload := Button.new()
 	reload.text = "Reload catalogue"
 	reload.pressed.connect(func() -> void:
 		Catalogue.reload()
+		reload_templates()
 		_fill_categories()
 		_refresh())
 	add_child(reload)
 	_fill_categories()
 	_refresh()
+
+## What to call a captured arrangement.
+func capture_name() -> String:
+	return _template_name.text.strip_edges()
+
+## The chosen template, or empty.
+func selected_template() -> Dictionary:
+	var picked := _templates.get_selected_items()
+	return {} if picked.is_empty() else _saved[picked[0]]
+
+## Read the saved templates again, keeping the choice by name.
+func reload_templates() -> void:
+	var kept: String = selected_template().get("name", "")
+	_saved = Templates.load_all()
+	_templates.clear()
+	for template: Dictionary in _saved:
+		var index := _templates.add_item("%s (%d)" % [template.name, template.objects.size()])
+		if template.name == kept:
+			_templates.select(index)
+	changed.emit()
 
 func mode() -> Mode:
 	return _mode.selected as Mode
@@ -86,7 +118,12 @@ func _refresh() -> void:
 	for control: Control in [_search, _category, _list]:
 		control.visible = pieces
 	_surface.visible = mode() == Mode.GROUND
-	_hint.text = ["", "Click to place. R turns.", "Drag along tile edges.", "Drag a rectangle."][mode()]
+	_template_name.visible = mode() == Mode.CAPTURE
+	_templates.visible = mode() == Mode.TEMPLATE
+	_hint.text = ["", "Click to place. R turns.", "Drag along tile edges.", "Drag a rectangle.",
+		"Name it, then drag a rectangle round the objects to keep.", "Click to place the chosen template. R turns."][mode()]
+	if mode() == Mode.TEMPLATE and _saved.is_empty():
+		reload_templates()
 
 	var kept := selected_key()
 	_list.clear()

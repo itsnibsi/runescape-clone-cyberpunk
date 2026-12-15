@@ -70,6 +70,9 @@ net and world ones) first; the server path is relative to `client/`.
 - Export maps (build `client-ext` first): `... --headless --path client -s res://addons/map_export/cli.gd`, or
   Project > Tools > Export maps; `-- --check` (CI) checks maps and models match. Exporter tests:
   `... -s res://addons/map_export/export_test.gd`.
+- Templates: in the map palette dock, "Capture template" (type a name, drag a rectangle round placed objects) saves them to
+  `client/areas/templates/<name>.json`; "Place template" stamps one at the cursor (R turns). Logic: `palette/templates.gd`, tested by
+  `export_test.gd`. The dock buttons themselves were not clicked through headless: try them in the editor.
 - After adding third-party textures: `... --headless --path client -s res://tools/stylize_textures.gd`.
 - Item art after adding an item: `... --headless --path client -s res://tools/make_item_models.gd`, then
   `... --path client -s res://tools/render_item_icons.gd` (opens a window), then `... --headless --path client --import`.
