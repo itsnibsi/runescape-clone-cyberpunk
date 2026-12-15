@@ -51,8 +51,8 @@ pub const COMMANDS: [(&str, &str, &str); 14] = [
     ),
     (
         "::inspect",
-        "[x y] | npc <id> | player <id>",
-        "What is on a tile (yours if none): collision, who stands there, the objects that cover it. Or what the server knows of one creature or player.",
+        "[x y] | npc <id> | player <id> | item <id>",
+        "What is on a tile (yours if none): collision, who stands there, the objects that cover it. Or what the server knows of one creature, player or item on the ground.",
     ),
     (
         "::trace",

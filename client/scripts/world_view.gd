@@ -526,7 +526,7 @@ func targets_at(pos: Vector2) -> Array:
 	var cam: Camera3D = rig.camera
 	return Interaction.along(all, cam.project_ray_origin(pos), cam.project_ray_normal(pos), MAX_CLICK_DISTANCE)
 
-## `Alt`+click, in a debug build: ask our own dev server what it knows of the creature under the pointer, else of the
+## `Alt`+click, in a debug build: ask our own dev server what it knows of the nearest thing under the pointer, else of the
 ## tile. The answer lands in Messages like any command's.
 func inspect_at(pos: Vector2) -> void:
 	var line := inspect_line(targets_at(pos), tile_at_screen(pos))
@@ -534,11 +534,22 @@ func inspect_at(pos: Vector2) -> void:
 		return
 	conn.say(line)
 
-## The `::inspect` line for what is at a point: the nearest creature, else the tile, else nothing. `tile` is a Vector2i or null.
+## The `::inspect` line for what is at a point: the nearest thing under it (`targets` come nearest first), else the
+## tile, else nothing. Creatures and ground items are asked for by id; an object or the recovery cache by the tile it
+## stands on. `tile` is a Vector2i or null.
 static func inspect_line(targets: Array, tile: Variant) -> String:
-	for target: Dictionary in targets:
-		if target.kind == "npc":
-			return "::inspect npc %d" % target.id
+	if not targets.is_empty():
+		var target: Dictionary = targets[0]
+		match target.kind:
+			"npc":
+				return "::inspect npc %d" % target.id
+			"item":
+				return "::inspect item %d" % target.id
+			"object":
+				return "::inspect %d %d" % [target.x, target.y]
+			"cache":
+				if target.has("tile"):
+					return "::inspect %d %d" % [target.tile.x, target.tile.y]
 	if tile == null:
 		return ""
 	return "::inspect %d %d" % [tile.x, tile.y]

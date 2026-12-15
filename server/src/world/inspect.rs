@@ -38,12 +38,12 @@ impl World {
             return;
         };
         let first = words.next();
-        if let Some(kind @ ("npc" | "player")) = first {
+        if let Some(kind @ ("npc" | "player" | "item")) = first {
             let lines = match words.next().and_then(|w| w.parse::<u32>().ok()) {
                 Some(entity) => self.describe_entity(kind, entity),
                 None => None,
             };
-            let usage = "Usage: ::inspect [x y] | npc <id> | player <id>";
+            let usage = "Usage: ::inspect [x y] | npc <id> | player <id> | item <id>";
             let lines = match (lines, words.next()) {
                 (Some(lines), None) => lines,
                 _ => vec![usage.to_string()],
@@ -62,7 +62,7 @@ impl World {
         let Some(at) = at else {
             return tell(
                 player,
-                "Usage: ::inspect [x y] | npc <id> | player <id>",
+                "Usage: ::inspect [x y] | npc <id> | player <id> | item <id>",
                 out,
             );
         };
@@ -165,8 +165,50 @@ impl World {
                     ),
                 ])
             }
+            "item" => {
+                let Some(lying) = self.ground.get(&entity) else {
+                    return missing();
+                };
+                let owner = lying.owner.and_then(|c| {
+                    self.players
+                        .values()
+                        .find(|p| p.character_id == c)
+                        .map(|p| p.name.clone())
+                });
+                let who = match owner {
+                    Some(name) if lying.public_at > tick => {
+                        format!(
+                            "private to {name} for {} more ticks",
+                            lying.public_at - tick
+                        )
+                    }
+                    _ => "for anyone".to_string(),
+                };
+                let ends = match (lying.gone_at, lying.spawn) {
+                    (Some(at), _) => format!("vanishes in {} ticks", at.saturating_sub(tick)),
+                    (None, Some(spawn)) => format!("stays (spawn point #{spawn})"),
+                    (None, None) => "stays".to_string(),
+                };
+                Some(vec![
+                    format!(
+                        "item #{entity} {} x{} at {}, {}, level {}",
+                        self.item_name(lying.stack.item),
+                        lying.stack.count,
+                        lying.position.x,
+                        lying.position.y,
+                        lying.position.plane
+                    ),
+                    format!("{who}, {ends}"),
+                ])
+            }
             _ => None,
         }
+    }
+
+    fn item_name(&self, item: u32) -> String {
+        self.item_info
+            .get(&item)
+            .map_or_else(|| format!("item {item}"), |i| i.name.clone())
     }
 
     /// What is known of `at`, a line each.
@@ -203,6 +245,15 @@ impl World {
                     npc.scene.pos.x,
                     npc.scene.pos.y,
                     npc.path.len()
+                ));
+            }
+        }
+        for (id, lying) in &self.ground {
+            if lying.position == at {
+                lines.push(format!(
+                    "item #{id}: {} x{}",
+                    self.item_name(lying.stack.item),
+                    lying.stack.count
                 ));
             }
         }
@@ -312,12 +363,78 @@ mod tests {
     }
 
     #[test]
+    fn inspect_item_and_the_tile_it_lies_on_say_what_it_is() {
+        use super::super::combat_tests::{dog, scene};
+        let cfg = super::super::WorldConfig {
+            dev: true,
+            autosave_ticks: 0,
+            ..super::super::WorldConfig::default()
+        };
+        let mut w = TestWorld::with_scene(cfg, super::super::demo::open_map(), scene(dog()));
+        let conn = w.join();
+        w.step(1);
+        let said = |w: &mut TestWorld, msg: ClientMessage| -> Vec<String> {
+            w.send(conn, msg);
+            w.step(2)
+                .into_iter()
+                .filter_map(|o| match o.msg {
+                    ServerMessage::GameMessage { text, .. } => Some(text),
+                    _ => None,
+                })
+                .collect()
+        };
+        said(
+            &mut w,
+            ClientMessage::Say {
+                text: "::item bone 3".into(),
+            },
+        );
+        said(&mut w, ClientMessage::DropItem { slot: 0 });
+        let tile = said(
+            &mut w,
+            ClientMessage::Say {
+                text: "::inspect".into(),
+            },
+        );
+        let line = tile
+            .iter()
+            .find(|l| l.starts_with("item #"))
+            .unwrap_or_else(|| panic!("no item on the tile: {tile:?}"));
+        assert!(line.contains("bone"), "{line}");
+        let id: u32 = line["item #".len()..]
+            .split(':')
+            .next()
+            .unwrap()
+            .parse()
+            .unwrap();
+        let lines = said(
+            &mut w,
+            ClientMessage::Say {
+                text: format!("::inspect item {id}"),
+            },
+        );
+        let all = lines.join("\n");
+        for want in ["bone", "at 32, 32", "private to", "vanishes in"] {
+            assert!(all.contains(want), "missing {want:?} in {all}");
+        }
+        assert_eq!(
+            said(
+                &mut w,
+                ClientMessage::Say {
+                    text: "::inspect item 999".into()
+                }
+            ),
+            ["No item #999."]
+        );
+    }
+
+    #[test]
     fn inspect_says_when_there_is_no_such_entity() {
         assert_eq!(with_dog("::inspect npc 99"), ["No npc #99."]);
         assert_eq!(with_dog("::inspect player 99"), ["No player #99."]);
         assert_eq!(
             with_dog("::inspect npc x"),
-            ["Usage: ::inspect [x y] | npc <id> | player <id>"]
+            ["Usage: ::inspect [x y] | npc <id> | player <id> | item <id>"]
         );
     }
 
@@ -326,6 +443,9 @@ mod tests {
         let lines = said(&mut dev(), "::inspect 40 41");
         assert!(lines[0].starts_with("Tile 40, 41, level 0"), "{lines:?}");
         let lines = said(&mut dev(), "::inspect x");
-        assert_eq!(lines, ["Usage: ::inspect [x y] | npc <id> | player <id>"]);
+        assert_eq!(
+            lines,
+            ["Usage: ::inspect [x y] | npc <id> | player <id> | item <id>"]
+        );
     }
 }

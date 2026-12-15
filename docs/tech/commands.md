@@ -27,9 +27,9 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
   Failures print the `[tick/beat]` timeline (`SAY`, `MSG`, `VARS`, `INV`, `STEP`, `SCRIPT` with script cost against
   the 100 000 budget). `cargo test` runs them too.
 - **Chat line:** on a dev build `Tab` after `::` completes the command (whole name when one fits, the shared part when several do, then each further `Tab` cycles the fits).
-- **`::inspect [x y]`**, **`::inspect npc <id>`**, **`::inspect player <id>`** (dev server): for a tile, its collision flags, who stands on it (players, NPCs with health, target, home and path
+- **`::inspect [x y]`**, **`::inspect npc <id>`**, **`::inspect player <id>`**, **`::inspect item <id>`** (dev server): for a tile, its collision flags, who stands on it (players, NPCs with health, target, home and path
   left) and the objects that cover it; for a creature, its definition, health, leash, sight, target and timers; for a player,
-  position, work, run energy and path. `server/src/world/inspect.rs`. In a debug build `Alt`+click in the world runs it on the creature under the pointer, else the tile.
+  position, work, run energy and path; for a ground item, what it is, whose it is and when it goes. `server/src/world/inspect.rs`. In a debug build `Alt`+click in the world runs it on the nearest thing under the pointer (creature, ground item, object, recovery cache), else the tile.
 - **Route benchmark:** `studio bench-route [--json]` (a release build of `server/src/bin/bench_route.rs`) puts a player at Junction,
   Cokeworks, the Highway and Pleasant Acres on the real content, walks 12 tiles at each with every creature alive, and times
   each tick against the 50 ms budget (average, p99, max, and the `::trace stages` split). Exit code 1 if a stop goes over. Server

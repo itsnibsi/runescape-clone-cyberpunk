@@ -30,11 +30,11 @@ pub(super) struct Lying {
     pub stack: ItemStack,
     /// The character it is private to, until `public_at`.
     pub(super) owner: Option<i64>,
-    public_at: u64,
+    pub(super) public_at: u64,
     /// When a dropped item vanishes; spawned ones stay.
-    gone_at: Option<u64>,
+    pub(super) gone_at: Option<u64>,
     /// Which spawn put it there.
-    spawn: Option<usize>,
+    pub(super) spawn: Option<usize>,
 }
 
 impl Lying {

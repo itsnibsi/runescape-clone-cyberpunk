@@ -33,3 +33,4 @@ Goal: from the Jig panel, with the game running from F5, press a button to captu
 ## Log
 - 2026-12-15: approved. Step 1: `::inspect npc <id>` and `::inspect player <id>` (`inspect.rs`, 3 tests). Quest vars of the player are not in it yet.
 - 2026-12-15: step 2: `Alt`+click (debug builds) sends `::inspect npc <id>` or `::inspect x y` (`WorldView.inspect_at`, `inspect_line` smoke-tested). Other players are not click targets, so only creatures and tiles; objects are covered by the tile line.
+- 2026-12-15: step 2 widened: `::inspect item <id>`, ground items in the tile report, and `Alt`+click takes the nearest thing of any kind (creature, ground item, object by its tile, recovery cache). Other players are still not click targets.

@@ -323,11 +323,19 @@ func _ability_presses() -> Variant:
 func _completion_check() -> String:
 	var inspect_line: Callable = load("res://scripts/world_view.gd").inspect_line
 	var creature := {"kind": "npc", "id": 7, "name": "Dog"}
-	var crate := {"kind": "object", "name": "Crate"}
-	if inspect_line.call([crate, creature], Vector2i(3, 4)) != "::inspect npc 7":
-		return "Alt+click on a creature does not inspect it: %s" % inspect_line.call([crate, creature], Vector2i(3, 4))
-	if inspect_line.call([crate], Vector2i(3, 4)) != "::inspect 3 4" or inspect_line.call([], null) != "":
-		return "Alt+click on ground does not inspect the tile, or on sky does something"
+	var crate := {"kind": "object", "name": "Crate", "x": 9, "y": 8}
+	var bone := {"kind": "item", "id": 3, "name": "Bone"}
+	var ground := Vector2i(3, 4)
+	var cases := [
+		[[creature, crate], "::inspect npc 7"], [[bone, crate], "::inspect item 3"],
+		[[crate, creature], "::inspect 9 8"], [[], "::inspect 3 4"],
+		[[{"kind": "cache", "tile": Vector2i(5, 6)}], "::inspect 5 6"],
+	]
+	for each: Array in cases:
+		if inspect_line.call(each[0], ground) != each[1]:
+			return "Alt+click gave %s, wanted %s" % [inspect_line.call(each[0], ground), each[1]]
+	if inspect_line.call([], null) != "":
+		return "Alt+click on the sky asked something"
 	var complete: Callable = load("res://scripts/chat_box.gd").complete
 	var names := PackedStringArray(["::tele", "::tick", "::trace", "::inspect"])
 	if complete.call("::ins", names) != "::inspect ":

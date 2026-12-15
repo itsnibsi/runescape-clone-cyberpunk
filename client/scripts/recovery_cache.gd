@@ -87,7 +87,7 @@ func targets() -> Array:
 		return []
 	var centre := TileSpace.to_world(Vector2(_tile))
 	return [{"kind": "cache", "name": NAME, "examine": "%s %s left." % [EXAMINE, time_text()], "options": ["Recover"],
-		"level": 0, "id": 0, "node": _model,
+		"level": 0, "id": 0, "node": _model, "tile": _tile,
 		"bounds": AABB(centre - Vector3(0.35, 0.0, 0.3), Vector3(0.7, 0.85, 0.6))}]
 
 func time_text() -> String:
