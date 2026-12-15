@@ -10,7 +10,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 ## Waiting for you
 - **Next:** choose what follows Jig (the next milestone, or a Simulation Lab slice: ability bar and adrenaline, or the `Sim` tab).
 - **In progress:** `plans/2026-12-15-client-performance.md` (approved; steps 1 to 4 built, arrival spikes and budgets left; needs your look in play).
-- **Plan to approve:** `plans/2026-12-15-departure-notice.md` (the server announces a jump a few ticks ahead; the client builds the destination meanwhile; pick the departure look).
+- **In progress:** `plans/2026-12-15-departure-notice.md` (approved; step 1 client prepare first). Needs your pick of the departure look before step 4.
 - `decision-log.md`: you reviewed it this session; nothing pending.
 - Still proposed: none.
 

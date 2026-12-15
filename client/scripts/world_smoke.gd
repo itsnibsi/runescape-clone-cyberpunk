@@ -46,6 +46,26 @@ func run(_args: PackedStringArray) -> void:
 		world.map.show_around(Vector2i(70, 32))
 		return world.map.loaded_squares() == east):
 		return _fail("a neighbouring square was not loaded: %s" % [world.map.loaded_squares()])
+	# A place prepared ahead of a jump is built while the player is elsewhere; arriving then builds nothing.
+	world.map.prepare(Vector2i(282, 43))
+	if not await _until(func() -> bool:
+		world.map.show_around(Vector2i(70, 32))
+		return world.map.prepared_left() == 0):
+		return _fail("the prepared place was not built: %d squares left" % world.map.prepared_left())
+	world.map.log_steps = true
+	world.map.step_log.clear()
+	world.map.show_around(Vector2i(282, 43))
+	world.map.log_steps = false
+	var built_on_arrival: Array = world.map.step_log.filter(func(step: Dictionary) -> bool: return step.kind != "attach")
+	if not built_on_arrival.is_empty():
+		return _fail("arriving at a prepared place still built %s" % [built_on_arrival])
+	if not world.map.loaded_squares().has(Vector2i(4, 0)):
+		return _fail("the prepared square was not shown on arrival: %s" % [world.map.loaded_squares()])
+	# A jump that is called off lets go of what it built.
+	world.map.prepare(Vector2i(32, 32))
+	world.map.cancel_prepare()
+	if world.map.prepared_left() != 0:
+		return _fail("a cancelled preparation still has %d squares to build" % world.map.prepared_left())
 	world.set_process(true)
 
 	# The tracker is put away while nothing is pinned, and comes back with the next pin.

@@ -45,6 +45,8 @@ var _cut_for: Array = []  # what the walls were last lowered for
 var _plane := 0
 var _warm: Array = []  # object keys whose models are still to be loaded ahead of need
 var _warm_listed := false
+var _prepared: Variant = null  # Vector3i (sx, sy, plane): a place being built before the player is moved there
+var _prepared_keys := {}  # Vector3i -> true, its squares in view; kept from the cleanup below until then
 var _near := {}  # Vector3i -> true, the squares in view around the centre
 var _noise_texture: Texture2D
 ## The longest single build step and the last square's attach, in microseconds, for the dev view and screenshots.
@@ -121,6 +123,11 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 	var near := _around(centre, VIEW)
 	_near = near
 	var ahead := _around(centre, PRELOAD)
+	var keep := ahead.duplicate()
+	keep.merge(_prepared_keys)
+	if _prepared != null and centre.z == _prepared.z and absi(centre.x - _prepared.x) <= 1 and absi(centre.y - _prepared.y) <= 1:
+		_prepared = null  # arrived: it is the place in view now
+		_prepared_keys = {}
 	for key: Vector3i in _shown.keys():
 		if not near.has(key):
 			remove_child(_built[key])
@@ -128,11 +135,11 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 			_targets.erase(key)
 			_walls.erase(key)
 	for key: Vector3i in _built.keys():
-		if not ahead.has(key) and not _shown.has(key):
+		if not keep.has(key) and not _shown.has(key):
 			_stale.append(_built[key])
 			_built.erase(key)
 	for key: Vector3i in _jobs.keys():
-		if not ahead.has(key):
+		if not keep.has(key):
 			_drop(key)
 	_waiting.clear()
 	for key: Vector3i in near:
@@ -144,7 +151,7 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 			elif not _jobs.has(key):
 				_jobs[key] = {}
 		if _built.has(key) and not _shown.has(key):
-			if walked:
+			if walked or key != centre:
 				_waiting.append(key)
 			else:
 				_attach(key)
@@ -179,7 +186,7 @@ func _around(centre: Vector3i, reach: int) -> Dictionary:
 ## Spend this frame's budget on the squares waiting to be built.
 func _build_ahead() -> void:
 	var started := Time.get_ticks_usec()
-	var budget := OWED_BUDGET_USEC if _owes_view() else BUDGET_USEC
+	var budget := OWED_BUDGET_USEC if _owes_view() or _prepared_left() > 0 else BUDGET_USEC
 	while not _jobs.is_empty() and Time.get_ticks_usec() - started < budget:
 		_step(_next_job())
 	if _jobs.is_empty():
@@ -202,6 +209,50 @@ func _warm_models(started: int, budget: int) -> void:
 func warm_left() -> int:
 	return _warm.size() if _warm_listed else -1
 
+## Start building what will be in view around `tile` on `plane`, ahead of the player being moved there (the server's
+## departure notice), a few ms a frame like any square, so that arriving costs little. Call `show_around` as usual meanwhile:
+## that is when the building happens.
+func prepare(tile: Vector2i, plane := 0) -> void:
+	if library == null:
+		return
+	cancel_prepare()
+	var centre := Vector3i(floori(tile.x / float(SQUARE)), floori(tile.y / float(SQUARE)), plane)
+	if _centre != null and centre == _centre:
+		return
+	_prepared = centre
+	_prepared_keys = _around(centre, VIEW)
+	for key: Vector3i in _prepared_keys:
+		if not _built.has(key) and not _jobs.has(key) and not _square_data(key).is_empty():
+			_jobs[key] = {}
+
+## The jump is off: let go of what was built for it (it is freed with the other squares left behind).
+func cancel_prepare() -> void:
+	var keys := _prepared_keys
+	_prepared = null
+	_prepared_keys = {}
+	if _centre == null:
+		return
+	var ahead := _around(_centre, PRELOAD)
+	for key: Vector3i in keys:
+		if ahead.has(key):
+			continue
+		if _jobs.has(key):
+			_drop(key)
+		if _built.has(key) and not _shown.has(key):
+			_stale.append(_built[key])
+			_built.erase(key)
+
+## How many squares of the prepared place are not built yet; 0 when none is being prepared. For tests and the route profile.
+func prepared_left() -> int:
+	return _prepared_left()
+
+func _prepared_left() -> int:
+	var left := 0
+	for key: Vector3i in _prepared_keys:
+		if not _built.has(key) and _jobs.has(key):
+			left += 1
+	return left
+
 ## True while a square in view is not built yet.
 func _owes_view() -> bool:
 	for key: Vector3i in _near:
@@ -213,6 +264,9 @@ func _owes_view() -> bool:
 func _next_job() -> Vector3i:
 	for key: Vector3i in _jobs:
 		if _near.has(key):
+			return key
+	for key: Vector3i in _jobs:
+		if _prepared_keys.has(key):
 			return key
 	return _jobs.keys()[0]
 
