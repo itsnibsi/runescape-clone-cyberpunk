@@ -212,15 +212,7 @@ func _erase(area: Node3D, from: Vector3, to: Vector3) -> void:
 	var doomed := _erasable(area, from, to)
 	if doomed.is_empty():
 		return
-	undo.create_action("Map palette: erase", UndoRedo.MERGE_DISABLE, area)
-	for node: Node in doomed:
-		var parent := node.get_parent()
-		undo.add_do_method(parent, &"remove_child", node)
-		undo.add_undo_method(parent, &"add_child", node, true)
-		undo.add_undo_method(parent, &"move_child", node, node.get_index())
-		undo.add_undo_method(node, &"set_owner", area)
-		undo.add_undo_reference(node)
-	undo.commit_action()
+	Ops.remove_undoable(undo, area, doomed, "Map palette: erase")
 
 ## Keep what is placed inside the dragged rectangle as a template.
 func _capture(area: Node3D, from: Vector3, to: Vector3) -> void:

@@ -33,7 +33,7 @@ static func group_of(kind: String, category := "", interactable := false) -> Str
 		return "Interactables"
 	return "Buildings" if category in BUILDING_CATEGORIES else "Props"
 
-## Every piece of the area as `{node, kind, key, name, tile, group}`, in tree order. `describe` maps an object key to
+## Every piece of the area as `{node, kind, key, name, tile, rot, group}`, in tree order. `describe` maps an object key to
 ## `{name, category, interactable}`; an unknown key gets empty fields and so lands in Props.
 static func collect(area: Node, describe: Callable) -> Array:
 	var out: Array = []
@@ -100,6 +100,7 @@ static func _walk(node: Node, parent: Transform3D, area: Node, describe: Callabl
 		out.append({"node": node, "kind": kind, "key": key,
 			"name": info.name if not str(info.name).is_empty() else str(node.name),
 			"tile": TileSpace.to_tile(here.origin),
+			"rot": posmod(roundi(atan2(-here.basis.x.z, here.basis.x.x) / (PI / 2.0)), 4),
 			"group": group_of(kind, info.category, info.interactable)})
 	for child in node.get_children():
 		_walk(child, here, area, describe, out)

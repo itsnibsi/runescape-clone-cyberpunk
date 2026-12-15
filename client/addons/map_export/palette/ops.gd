@@ -148,6 +148,18 @@ static func _footprint(anchor: Vector2i, size: Vector2i, rot: int) -> Array:
 			tiles.append(anchor + offset)
 	return tiles
 
+## Take `nodes` out of `area` as one undo step called `label`. `undo` is the editor's `EditorUndoRedoManager`.
+static func remove_undoable(undo: Object, area: Node, nodes: Array, label: String) -> void:
+	undo.create_action(label, UndoRedo.MERGE_DISABLE, area)
+	for node: Node in nodes:
+		var parent := node.get_parent()
+		undo.add_do_method(parent, &"remove_child", node)
+		undo.add_undo_method(parent, &"add_child", node, true)
+		undo.add_undo_method(parent, &"move_child", node, node.get_index())
+		undo.add_undo_method(node, &"set_owner", area)
+		undo.add_undo_reference(node)
+	undo.commit_action()
+
 static func new_ground(surface: String, tiles: Rect2i) -> Node3D:
 	var node: Node3D = MapGround.new()
 	node.name = surface.capitalize()

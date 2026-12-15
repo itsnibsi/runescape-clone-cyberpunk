@@ -55,6 +55,12 @@ The **Map palette** dock:
 
 The palette has no shortcut keys for switching tools; click the buttons.
 
+The **Map hierarchy** dock lists everything in the open area under Terrain, Buildings, Props, NPCs, Interactables, Spawns and
+Navigation (`palette/hierarchy.gd`). Type to search by name, key or group; the checkboxes hide groups in the list only. Picking rows
+(ctrl or shift for several) selects those nodes in the editor; the 3D view is not moved to them. *Delete selected* removes the picked
+objects and item spawns as one undo step, and *Keep selection as template* saves the picked objects. *Refresh* rereads the area (it
+also refreshes on scene change and save), so after a move in the 3D view press it to see the new tile.
+
 Everything placed is an ordinary node: undo works, and nodes snap to the tile grid when dragged. Later ground nodes paint
 over earlier ones. To reuse a building, select its nodes, *Save Branch as Scene*, and instance that scene.
 

@@ -5,12 +5,14 @@ extends EditorPlugin
 
 const Exporter := preload("res://addons/map_export/exporter.gd")
 const Dock := preload("res://addons/map_export/palette/dock.gd")
+const HierarchyDock := preload("res://addons/map_export/palette/hierarchy_dock.gd")
 const PaletteTool := preload("res://addons/map_export/palette/tool.gd")
 const ITEM := "Export maps"
 const AUTO_SETTING := "map_export/auto_export"
 
 var _dock: Dock
 var _tool: PaletteTool
+var _hierarchy: HierarchyDock
 var _export_queued := false
 
 func _enter_tree() -> void:
@@ -26,6 +28,12 @@ func _enter_tree() -> void:
 	_tool.undo = get_undo_redo()
 	_dock.changed.connect(_tool.clear_preview)
 	scene_changed.connect(func(_root: Node) -> void: _tool.clear_preview())
+	_hierarchy = HierarchyDock.new()
+	_hierarchy.undo = get_undo_redo()
+	_hierarchy.template_saved.connect(_dock.reload_templates)
+	add_control_to_dock(EditorPlugin.DOCK_SLOT_RIGHT_BL, _hierarchy)
+	scene_changed.connect(func(_root: Node) -> void: _hierarchy.refresh())
+	scene_saved.connect(func(_path: String) -> void: _hierarchy.refresh())
 	set_input_event_forwarding_always_enabled()
 
 func _exit_tree() -> void:
@@ -33,6 +41,8 @@ func _exit_tree() -> void:
 	_tool.clear_preview()
 	remove_control_from_docks(_dock)
 	_dock.free()
+	remove_control_from_docks(_hierarchy)
+	_hierarchy.free()
 
 func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
 	return EditorPlugin.AFTER_GUI_INPUT_STOP if _tool.input(camera, event) else EditorPlugin.AFTER_GUI_INPUT_PASS

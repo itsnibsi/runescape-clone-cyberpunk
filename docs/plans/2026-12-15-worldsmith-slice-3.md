@@ -55,3 +55,4 @@ terrain or NPC spawns.
 
 ## Log
 - 2026-12-15: approved with both recommendations. Step 1 done: `palette/hierarchy.gd` (group, collect, filter) tested in `export_test.gd`. One earlier headless run failed movement and shaping, then passed three times in a row; not reproduced.
+- 2026-12-15: step 2 built: `palette/hierarchy_dock.gd` (search, group checkboxes, multi-select, delete selected, keep selection as template), `Ops.remove_undoable` shared with Erase. Plugin loads and scripts check; the dock was not clicked through headless. Deviation from the plan: selecting does not move the 3D camera (no editor API for it).
