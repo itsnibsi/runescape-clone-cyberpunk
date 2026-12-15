@@ -5,7 +5,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 ## Now
 - **Milestone 3, Jig** (`plans/m3-jig.md`): items 1-8 and 11 are done for now (you signed off Quest Lab, `::show ui`, replay and
   traces, the Trace tab; I reviewed the UI widgets: static factories, no per-frame cost, used by five panels). The dev tools
-  overhaul is finished (bookmarks, `::hit`/`::hurt`/`::heal`/`::effect`/`::clear`/`::help`, `--wait`/`--cam`/`--seed`/`--no-ui`/`--only`,
+  overhaul is finished and signed off in play (bookmarks, `::hit`/`::hurt`/`::heal`/`::effect`/`::clear`/`::help`, `--wait`/`--cam`/`--seed`/`--no-ui`/`--only`,
   `studio godot arena`). What each plan left out is in `backlog.md` > Tools.
 - **Worldsmith slice 2 is done and signed off** (`plans/done/2026-12-15-worldsmith-palette-and-layers.md`): palette toolbar,
   Erase (ray-picked, highlighted, one undo step), World Doctor markers in the 3D view, `::show height|chunks`.
@@ -14,7 +14,6 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 
 ## Waiting for you
 - **Next:** a plan for Worldsmith slice 3 (`plans/2026-12-14-worldsmith-editor-and-profiler.md` has the outline), or Simulation Lab: your pick.
-- Play check of the new dev commands: `::mark`/`::tele <mark>`, `::hit`, `::hurt`, `::effect`, `::help mark`; and `studio godot arena <abs.png> "--cmd=::spawn feral_dog"`.
 - `decision-log.md`: calls I made while you were away; reverse any you disagree with.
 - Still proposed: none.
 
