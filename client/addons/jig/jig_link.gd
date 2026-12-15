@@ -36,8 +36,9 @@ func _capture(message: String, data: Array, session_id: int) -> bool:
 		return false
 	match message.substr(LinkModel.CHANNEL.length() + 1):
 		LinkModel.REP_READY:
-			_session_id = session_id
-			connection_changed.emit(true)
+			if _session_id != session_id:
+				_session_id = session_id
+				connection_changed.emit(true)
 		LinkModel.REP_LINES:
 			if data.size() == 2:
 				answered.emit(int(data[0]), data[1])

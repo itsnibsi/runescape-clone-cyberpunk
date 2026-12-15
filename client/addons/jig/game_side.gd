@@ -15,7 +15,12 @@ func _ready() -> void:
 		set_process(false)
 		return
 	EngineDebugger.register_message_capture(LinkModel.CHANNEL, _on_message)
+	_announce()
+
+## Said again every few seconds, so that an editor panel that came up later, or missed it, still finds the game.
+func _announce() -> void:
 	EngineDebugger.send_message(LinkModel.message(LinkModel.REP_READY), [])
+	get_tree().create_timer(2.0).timeout.connect(_announce)
 
 func _on_message(message: String, data: Array) -> bool:
 	if message != LinkModel.CMD_SAY or data.size() != 2:

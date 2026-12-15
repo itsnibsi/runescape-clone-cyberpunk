@@ -7,6 +7,7 @@ const Explorer := preload("res://addons/jig/explorer_model.gd")
 const Quests := preload("res://addons/jig/quest_model.gd")
 const GalleryModel := preload("res://addons/jig/gallery_model.gd")
 const LinkModel := preload("res://addons/jig/link_model.gd")
+const TraceModel := preload("res://addons/jig/trace_model.gd")
 const DIR := "res://addons/jig/fixtures/"
 
 var _failures: Array[String] = []
@@ -24,6 +25,7 @@ func _init() -> void:
 	_quests()
 	_gallery()
 	_link()
+	_trace()
 	if _failures.is_empty():
 		print("JIG_TEST_OK")
 		quit(0)
@@ -256,3 +258,26 @@ func _link() -> void:
 	x.hear("a stray line", 20000)
 	_eq(x.ready(30000), [], "link: lines nobody asked for are dropped")
 	_eq(LinkModel.message("say"), "jig_link:say", "link: message name")
+
+## The Trace tab: what a capture file says of itself, what a replay's output means, and how answers are written down.
+func _trace() -> void:
+	var good := '{"format":1,"seed":1,"dev":true,"complete":true,"ticks":637,"digest":5,"inputs":[{"tick":1},{"tick":2}]}'
+	var info := TraceModel.describe_capture(good)
+	_eq([info.error, info.ticks, info.inputs, info.complete], ["", 637, 2, true], "trace: a capture's summary")
+	_eq(TraceModel.describe_capture('{"format":1,"complete":false,"ticks":3,"inputs":[]}').complete, false, "trace: incomplete shows")
+	_eq(TraceModel.describe_capture("not json").error != "", true, "trace: prose is an error")
+	_eq(TraceModel.describe_capture("[1]").error != "", true, "trace: an array is an error")
+	_eq(TraceModel.capture_row("a.json", info), "a   637 ticks, 2 inputs", "trace: row")
+	_eq(TraceModel.capture_row("b.json", {"error": "x"}), "b   unreadable", "trace: unreadable row")
+	_eq(TraceModel.capture_row("c.json", {"error": "", "ticks": 1, "inputs": 1, "complete": false}), "c   1 ticks, 1 inputs, incomplete", "trace: incomplete row")
+	var same := TraceModel.replay_verdict({"stdout": "replayed 637 ticks and 2 inputs: same world (digest 00ab)", "stderr": ""})
+	_eq(same.ok, true, "trace: same world is a pass")
+	var differs := TraceModel.replay_verdict({"stdout": "", "stderr": "replay: tick 40 differs"})
+	_eq([differs.ok, differs.text], [false, "replay: tick 40 differs"], "trace: a difference is shown as said")
+	_eq(TraceModel.replay_verdict({"stdout": "", "stderr": ""}).ok, false, "trace: no output is not a pass")
+	_eq(TraceModel.saved_path(["x", "Saved C:/a/repro/cap-9.json (9 ticks, 3 inputs). Replay: studio replay \"C:/a/repro/cap-9.json\""]), "C:/a/repro/cap-9.json", "trace: path of a saved capture")
+	_eq(TraceModel.saved_path(["Could not save repro/x.json: denied"]), "", "trace: no path when it failed")
+	_eq(TraceModel.is_inspect("::inspect npc 3"), true, "trace: inspect command")
+	_eq(TraceModel.is_inspect("::inspection"), false, "trace: not a longer word")
+	_eq(TraceModel.written("::inspect", ["Tile 1, 2"]), "> ::inspect\nTile 1, 2\n", "trace: an answer as written")
+	_eq(TraceModel.written("::tick pause", []), "> ::tick pause\n(no reply)\n", "trace: silence is said")

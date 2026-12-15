@@ -55,6 +55,13 @@ release builds (there is no release pipeline; do it when there is one).
 Build `client-ext` first; no server needed. The Jig **UI** tab, then Open stage (or `client/gallery.tscn` with F6).
 Contact sheet of every state: `studio godot gallery --sheet <absolute.png>` (`GALLERY_SHEET_OK`).
 
+## Jig Trace tab
+Start the game from the editor (F5), then the Jig **Trace** tab: Stages (`::trace stages`), Capture (`::trace capture`),
+Inspect my tile, and a line for any other command. The server's answer shows in Output (Copy puts it on the clipboard); the
+last `::inspect` answer stays in Last inspect. Captures lists `repro/*.json` (the game's folder is `client/repro`) with ticks
+and inputs; Replay runs `studio replay` and says whether the world came out the same. Standalone games are not reachable
+(ADR 0026). `studio godot ui-live` checks the link against a real session.
+
 ## Raw Godot runs (what `studio godot` and CI run)
 All print a marker and fail instead of hanging (60 s; the world smoke 240 s). Build `client-ext` (and `server` for the
 net and world ones) first; the server path is relative to `client/`.

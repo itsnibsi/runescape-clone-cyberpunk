@@ -38,7 +38,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
   given each tick since the server started, with the world's digest at that moment. `studio replay repro/<name>.json` builds the
   same world from `content/` and feeds it the inputs; it passes if the digest matches. A bundle says `complete: false` when
   scripts were reloaded (`::reload` or an edit) or more than 200 000 inputs came in, since a replay cannot follow that. Code:
-  `server/src/repro.rs`, `setup.rs`, `bin/replay.rs`. `::trace stages` prints where the tick's time went since you last asked (input, interaction, movement, combat, npcs, upkeep, views: average and worst, in microseconds; `server/src/world/clock.rs`). Not yet: a screenshot, per-entity trace spans, the Jig Trace tab.
+  `server/src/repro.rs`, `setup.rs`, `bin/replay.rs`. `::trace stages` prints where the tick's time went since you last asked (input, interaction, movement, combat, npcs, upkeep, views: average and worst, in microseconds; `server/src/world/clock.rs`). The Jig Trace tab drives these (godot-tools.md). Not yet: a screenshot, per-entity trace spans.
 - Snapshot tests use `insta`: review with `cargo insta review` (or accept by moving `.snap.new` files when it is absent).
 
 ## Build and play
@@ -62,4 +62,4 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 ## Jig (the Godot editor panel)
 Run Checks (`studio check --json`), Playtest, tool versions and a diagnostics list (double click opens the file at its
 line; other files open with Editor Settings `jig/external_editor`, default `code --goto {file}:{line}`), plus the
-Content, Quests and UI tabs. ADR 0023 and 0024.
+Content, Quests, UI and Trace tabs. ADR 0023, 0024 and 0026.

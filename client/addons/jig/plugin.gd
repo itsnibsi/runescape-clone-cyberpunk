@@ -8,6 +8,7 @@ const Overview := preload("res://addons/jig/overview.gd")
 const Explorer := preload("res://addons/jig/explorer.gd")
 const QuestLab := preload("res://addons/jig/quest_lab.gd")
 const UiAtlas := preload("res://addons/jig/ui_atlas.gd")
+const TraceDeck := preload("res://addons/jig/trace_deck.gd")
 const GalleryModel := preload("res://addons/jig/gallery_model.gd")
 const GalleryLink := preload("res://addons/jig/gallery_link.gd")
 const JigLink := preload("res://addons/jig/jig_link.gd")
@@ -21,6 +22,7 @@ var _overview: Control
 var _explorer: Control
 var _quest_lab: Control
 var _ui_atlas: Control
+var _trace_deck: Control
 var _gallery_link: EditorDebuggerPlugin
 var _jig_link: EditorDebuggerPlugin
 
@@ -53,6 +55,10 @@ func _enter_tree() -> void:
 	_ui_atlas.open_script.connect(_edit_script)
 	_ui_atlas.keep_open.connect(func() -> void: make_bottom_panel_item_visible(dock))
 	dock.add_tab("UI", _ui_atlas)
+	_trace_deck = TraceDeck.new()
+	_trace_deck.link = _jig_link
+	_trace_deck.bridge = _bridge
+	dock.add_tab("Trace", _trace_deck)
 	add_control_to_bottom_panel(dock, "Jig")
 	if "--quit-after-jig-smoke" in OS.get_cmdline_user_args():
 		_smoke.call_deferred()
@@ -83,6 +89,8 @@ func _smoke() -> void:
 		problem = _quest_lab_problem()
 	if problem == "":
 		problem = _ui_atlas_problem()
+	if problem == "":
+		problem = _trace_deck_problem()
 	if problem != "":
 		print("JIG_PLUGIN_FAIL: ", problem)
 		get_tree().quit(1)
@@ -166,6 +174,24 @@ func _ui_atlas_problem() -> String:
 	atlas._refill()
 	return ""
 
+## The Trace tab, with no game running: its buttons are off, an answer is written to the output and pinned when it is an
+## inspect, and a capture file is listed with what is in it.
+func _trace_deck_problem() -> String:
+	var deck: Control = _trace_deck
+	if not deck._buttons.all(func(c: Control) -> bool: return (c is Button and c.disabled) or (c is LineEdit and not c.editable)):
+		return "trace: a control is live with no game running"
+	deck._show_answer("::inspect", ["Tile 1, 2, level 0: open"])
+	if deck._pin.text != "Tile 1, 2, level 0: open" or not deck._output.text.begins_with("> ::inspect\n"):
+		return "trace: an inspect answer was not written and pinned"
+	deck._show_answer("::trace stages", ["Input 0.2 ms"])
+	if deck._pin.text != "Tile 1, 2, level 0: open":
+		return "trace: a stages answer replaced the pin"
+	deck._extra_dir = ProjectSettings.globalize_path("res://addons/jig/fixtures")
+	deck._list_captures()
+	if deck._captures.item_count < 1 or not deck._captures.get_item_text(0).contains("ticks"):
+		return "trace: the capture in fixtures/ is not listed (%d rows)" % deck._captures.item_count
+	return ""
+
 ## `studio godot ui-live`: the tab starts the stage as a game, the stage reports its states over the debugger channel, and
 ## the tab can build them all. Prints JIG_LIVE_OK or JIG_LIVE_FAIL.
 func _live_smoke() -> void:
@@ -183,8 +209,13 @@ func _live_smoke() -> void:
 		elif report == GalleryModel.REP_BROKEN:
 			var broken: Array = _data[0]
 			if broken.is_empty():
-				print("JIG_LIVE_OK: %d states" % atlas._names.size())
-				get_tree().quit(0)
+				# The Trace tab's link to the same game: a command goes out and its (empty) answer comes back.
+				_jig_link.answered.connect(func(_id: int, lines: Array) -> void:
+					print("JIG_LIVE_OK: %d states, link answered with %d lines" % [atlas._names.size(), lines.size()])
+					get_tree().quit(0))
+				if _jig_link.say("::live-smoke") < 0:
+					print("JIG_LIVE_FAIL: the Jig link did not connect")
+					get_tree().quit(1)
 			else:
 				print("JIG_LIVE_FAIL: did not build: ", broken)
 				get_tree().quit(1))

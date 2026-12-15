@@ -15,7 +15,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Make Jig discoverable: there is no World or Trace tab yet (those slices are unbuilt); map palette is the Godot editor's map dock.
 
 ## Waiting for you
-- Play check: `::show ui`, `::show spawns`, `::trace capture` then `studio replay repro/<name>.json`, `::trace stages`, `::inspect`, `studio sim combat npc.feral_dog --attack 10`.
+- Play check: the Jig **Trace** tab (F5 first; Stages, Capture, Inspect my tile, Replay a capture) and `Alt`+click in the world; `::show ui`, `::show spawns`, `::trace capture` then `studio replay repro/<name>.json`, `::trace stages`, `::inspect`, `studio sim combat npc.feral_dog --attack 10`.
 - `decision-log.md`: calls I made while you were away; reverse any you disagree with.
 - Signed off: Quest Lab (for now), tooltip, interface scale. Approved: ui-atlas-v2-widgets.
 - Still proposed: none.
