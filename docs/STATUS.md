@@ -15,12 +15,11 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Make Jig discoverable: there is no World or Trace tab yet (those slices are unbuilt); map palette is the Godot editor's map dock.
 
 ## Waiting for you
-- Play check: `::show ui`, `::show spawns`, `::trace capture` then `studio replay repro/<name>.json`, `::trace stages`, `::inspect`, `Tab` after `::`, `studio sim combat npc.feral_dog --attack 10`.
-- Map palette dock "Capture template"/"Place template" (editor only, load-tested).
+- **Approve or change** `plans/2026-12-15-trace-deck-jig-tab.md` (Jig Trace tab, `Alt`+click inspect, entity inspector; 5 steps).
+- Play check: `::show ui`, `::show spawns`, `::trace capture` then `studio replay repro/<name>.json`, `::trace stages`, `::inspect`, `studio sim combat npc.feral_dog --attack 10`.
 - `decision-log.md`: calls I made while you were away; reverse any you disagree with.
-- Godot: restart terminals and the editor so `GODOT` (4.8) is picked up (ADR 0025).
 - Signed off: Quest Lab (for now), tooltip, interface scale. Approved: ui-atlas-v2-widgets.
-- Still proposed/unconfirmed: none of the plans await approval.
+- Still proposed: the Trace tab plan above.
 
 ## Open branches
 - `bloombench_actionable_plans` is checked out in an Antigravity worktree under `~/.gemini` (local copy only; origin copies deleted).
