@@ -6,7 +6,7 @@ use super::super::items::{FULL, tell};
 use super::super::player::PlayerId;
 use super::super::scene::{Gather, ObjectKey};
 use super::super::{Outbound, World, save_of};
-use super::{cooking, fabrication, fishing, salvaging, with_article};
+use super::{fishing, salvaging, with_article};
 use crate::persist::AuditEntry;
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
@@ -54,14 +54,7 @@ impl Work {
 }
 
 fn turn_ticks(skill: Skill) -> u64 {
-    let beats = match skill {
-        Skill::Salvaging => salvaging::TURN_BEATS,
-        Skill::Fishing => fishing::TURN_BEATS,
-        Skill::Fabrication => fabrication::TURN_BEATS,
-        Skill::Cooking => cooking::TURN_BEATS,
-        _ => 0,
-    };
-    beats * TICKS_PER_BEAT
+    skill.turn_beats() * TICKS_PER_BEAT
 }
 
 impl World {

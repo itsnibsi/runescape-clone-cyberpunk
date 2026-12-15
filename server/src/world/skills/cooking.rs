@@ -6,7 +6,6 @@ use super::super::scene::Recipe;
 use super::super::{Outbound, World};
 use super::with_article;
 
-pub(super) const TURN_BEATS: u64 = 3;
 pub(super) const START: &str = "You start cooking.";
 
 impl World {

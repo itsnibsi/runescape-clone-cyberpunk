@@ -80,11 +80,41 @@ impl Skill {
             _ => None,
         }
     }
+
+    /// Beats one turn of this skill's work takes (a swing, a cast, one thing made); 0 for skills that don't work
+    /// in turns. The server waits this long and the Simulation Lab divides by it.
+    pub fn turn_beats(self) -> u64 {
+        match self {
+            Skill::Salvaging | Skill::Fishing | Skill::Fabrication => 4,
+            Skill::Cooking => 3,
+            _ => 0,
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn turns_take_their_beats() {
+        let beats: Vec<(&str, u64)> = Skill::ALL
+            .iter()
+            .map(|s| (s.name(), s.turn_beats()))
+            .collect();
+        for (name, expected) in [
+            ("Salvaging", 4),
+            ("Fabrication", 4),
+            ("Fishing", 4),
+            ("Cooking", 3),
+            ("Attack", 0),
+        ] {
+            assert!(
+                beats.contains(&(name, expected)),
+                "{name} should take {expected} beats"
+            );
+        }
+    }
 
     #[test]
     fn skills_keep_their_numbers() {

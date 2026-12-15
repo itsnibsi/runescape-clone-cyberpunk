@@ -125,8 +125,8 @@ impl World {
             return tell(player, problem, out);
         }
         let (start, beats) = match skill {
-            Skill::Cooking => (cooking::START, cooking::TURN_BEATS),
-            _ => (fabrication::START, fabrication::TURN_BEATS),
+            Skill::Cooking => (cooking::START, Skill::Cooking.turn_beats()),
+            _ => (fabrication::START, Skill::Fabrication.turn_beats()),
         };
         tell(player, start, out);
         player.station = None;

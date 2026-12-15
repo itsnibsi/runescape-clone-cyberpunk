@@ -5,7 +5,6 @@ use super::super::player::PlayerId;
 use super::super::scene::Gather;
 use super::super::{Outbound, World};
 
-pub(super) const TURN_BEATS: u64 = 4;
 pub(super) const START: &str = "You start salvaging.";
 
 impl World {
