@@ -1,0 +1,44 @@
+---
+status: proposed
+milestone: m3
+depends: [2026-12-14-worldsmith-editor-and-profiler.md]
+updated: 2026-12-15
+---
+# Jig 4b, slice 2: a better map palette, doctor markers, debug layers
+
+Status: Proposed. The first half of [the 4b plan](2026-12-14-worldsmith-editor-and-profiler.md), reordered after your play
+check of the World tab: removing a walled-in object was slow, and the palette has no way to erase or to show what the
+doctor found. The hierarchy dock and the client-frame profiler stay for a third slice.
+
+## Goal
+Build, find a mistake and fix it without leaving the 3D view.
+
+## Steps (one commit each; the editor ones need your play check, so each says what to try)
+1. **Mode toolbar.** Replace the mode dropdown in `palette/dock.gd` with a row of toggle buttons (Select, Place, Wall,
+   Ground, Erase, Capture, Stamp), the active one lit, a tooltip with its key. Keys on the number row, checked against
+   Godot's own 3D shortcuts (`Q W E R` are taken; the palette keeps `R` to turn). `Esc` still returns to Select.
+   Tests: the mode and key table in `export_test.gd`. Docs: `maps.md` palette table.
+2. **Erase mode.** Click removes the placed piece, wall or item under the cursor; dragging a rectangle removes every
+   piece inside it. One undo step per click or drag, so `Ctrl+Z` brings it back. Never touches `PlayerSpawn` or an
+   area root. Logic in `palette/ops.gd` (pure, like `objects_in`), tested in `export_test.gd`: what a rectangle takes,
+   what it leaves, undo. Try: erase the walls round the vending machine in one drag, then undo.
+3. **Doctor markers.** After the World tab runs, each finding with a tile gets a red marker in the open area scene's
+   3D view (a gizmo, not a node: nothing saved, nothing exported); they clear when you re-run or close the tab.
+   Selecting a row still selects the node. Pure part (rows to tiles to markers) in `world_model.gd`, tested in `model_test.gd`.
+4. **Debug layers.** `terrain height` and `chunk state` overlays added to `dev_overlays.gd` and its toggle list, shown by
+   `::show height|chunks` in the game. Chunk state is the 3 x 3 square streaming around you: which squares are loaded.
+   Try: `::show height` on the hill; `::show chunks` while walking east.
+
+## Risks
+- Editor input: the toolbar keys and a drag-erase must not fight Godot's own selection. If a key clashes, the buttons
+  still work and I drop that key.
+- Markers draw with an editor 3D gizmo plugin; if that proves fragile in 4.8, fall back to a temporary node under the
+  scene root that is never saved (and say so).
+
+## Out of scope (next slice, or backlog)
+Searchable hierarchy dock, the client-frame half of the profiler, named templates (bank, clinic...: you capture them),
+moving the editor camera to a finding (no editor API).
+
+## Checking
+`studio check`, `export_test.gd`, `model_test.gd`, `studio godot plugin` (with your editor closed: it holds
+`~client_ext.dll`), and your play check of steps 1 to 3 in the editor.
