@@ -156,9 +156,10 @@ func _list_captures() -> void:
 	_paths.clear()
 	var dirs: Array[String] = []
 	for dir: String in CAPTURE_DIRS:
-		dirs.append(ProjectSettings.globalize_path(dir).simplify_path())
-	if _extra_dir != "" and _extra_dir not in dirs:
-		dirs.append(_extra_dir)
+		dirs.append(Model.normal_path(ProjectSettings.globalize_path(dir)))
+	if _extra_dir != "":
+		dirs.append(Model.normal_path(_extra_dir))
+	var seen := {}
 	for dir in dirs:
 		if not DirAccess.dir_exists_absolute(dir):
 			continue
@@ -168,6 +169,9 @@ func _list_captures() -> void:
 			if not file.ends_with(".json"):
 				continue
 			var path := dir.path_join(file)
+			if seen.has(path.to_lower()):  # the same folder reached by two spellings
+				continue
+			seen[path.to_lower()] = true
 			var info := Model.describe_capture(FileAccess.get_file_as_string(path))
 			_captures.add_item(Model.capture_row(file, info))
 			_captures.set_item_tooltip(_captures.item_count - 1, path)

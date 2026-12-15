@@ -190,6 +190,11 @@ func _trace_deck_problem() -> String:
 	deck._list_captures()
 	if deck._captures.item_count < 1 or not deck._captures.get_item_text(0).contains("ticks"):
 		return "trace: the capture in fixtures/ is not listed (%d rows)" % deck._captures.item_count
+	var before: int = deck._captures.item_count
+	deck._extra_dir = ProjectSettings.globalize_path("res://addons/jig/fixtures").replace("/", "\\")  # as the server says it
+	deck._list_captures()
+	if deck._captures.item_count != before:
+		return "trace: a folder spelled with backslashes listed its captures twice (%d, was %d)" % [deck._captures.item_count, before]
 	return ""
 
 ## `studio godot ui-live`: the tab starts the stage as a game, the stage reports its states over the debugger channel, and

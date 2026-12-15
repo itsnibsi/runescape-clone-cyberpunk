@@ -45,3 +45,7 @@ static func is_inspect(command: String) -> bool:
 static func written(command: String, lines: Array) -> String:
 	var body := "\n".join(lines) if not lines.is_empty() else "(no reply)"
 	return "> %s\n%s\n" % [command, body]
+
+## A path with forward slashes and no `..` or trailing slash, so two spellings of one folder compare equal.
+static func normal_path(path: String) -> String:
+	return path.replace("\\", "/").simplify_path().trim_suffix("/")

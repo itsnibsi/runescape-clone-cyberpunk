@@ -113,3 +113,6 @@ repeated here.
 ## Text
 - Localization: every player-facing string (content TOML, Luau, GDScript, server messages) needs a key and a table
   before a second language. Decide the scheme before the next big text pass.
+
+## Tools
+- Trace tab replay is a pass or fail line. Wanted: step through a replayed capture interactively, or watch it in a dummy game view (user, 2026-12-15).

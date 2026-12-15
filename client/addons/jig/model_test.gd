@@ -277,6 +277,8 @@ func _trace() -> void:
 	_eq(TraceModel.replay_verdict({"stdout": "", "stderr": ""}).ok, false, "trace: no output is not a pass")
 	_eq(TraceModel.saved_path(["x", "Saved C:/a/repro/cap-9.json (9 ticks, 3 inputs). Replay: studio replay \"C:/a/repro/cap-9.json\""]), "C:/a/repro/cap-9.json", "trace: path of a saved capture")
 	_eq(TraceModel.saved_path(["Could not save repro/x.json: denied"]), "", "trace: no path when it failed")
+	_eq(TraceModel.normal_path("D:\\Dev\\a\\client\\repro"), "D:/Dev/a/client/repro", "trace: backslashes become slashes")
+	_eq(TraceModel.normal_path("D:/Dev/a/client/../client/repro/"), "D:/Dev/a/client/repro", "trace: dots and a trailing slash go")
 	_eq(TraceModel.is_inspect("::inspect npc 3"), true, "trace: inspect command")
 	_eq(TraceModel.is_inspect("::inspection"), false, "trace: not a longer word")
 	_eq(TraceModel.written("::inspect", ["Tile 1, 2"]), "> ::inspect\nTile 1, 2\n", "trace: an answer as written")
