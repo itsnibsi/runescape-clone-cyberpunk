@@ -75,6 +75,23 @@ func _ready() -> void:
 	_templates.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_templates.item_selected.connect(func(_index: int) -> void: changed.emit())
 	add_child(_templates)
+	var edits := HFlowContainer.new()
+	var rename := Button.new()
+	rename.text = "Rename"
+	rename.tooltip_text = "Give the chosen template the name typed above"
+	rename.pressed.connect(func() -> void:
+		if not Templates.rename(selected_template().get("name", ""), capture_name()):
+			push_warning("Not renamed: pick a template and type a new, unused name.")
+		reload_templates())
+	edits.add_child(rename)
+	var remove := Button.new()
+	remove.text = "Delete"
+	remove.tooltip_text = "Delete the chosen template's file"
+	remove.pressed.connect(func() -> void:
+		Templates.remove(selected_template().get("name", ""))
+		reload_templates())
+	edits.add_child(remove)
+	add_child(edits)
 	var reload := Button.new()
 	reload.text = "Reload catalogue"
 	reload.pressed.connect(func() -> void:

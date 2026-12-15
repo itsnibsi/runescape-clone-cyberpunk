@@ -416,6 +416,24 @@ func _templates() -> bool:
 		_failures.append("turned placement: %s" % [turned[1]])
 	if templates.placements(made, Vector2i(100, 100), 4) != same:
 		_failures.append("four turns are not none")
+	var wanted := [{"name": "Near", "rect": [10, 20, 4, 3]}, {"name": "Empty", "rect": [50, 50, 2, 2]}]
+	var all: Array = templates.capture_all(objects, wanted)
+	if all.size() != 1 or all[0].name != "Near" or all[0].objects.size() != 2:
+		_failures.append("capture_all: %s" % [all])
+	# Rename and remove work on real files, so use a name nobody else will.
+	var probe := {"name": "Zz probe", "size": [1, 1], "objects": [{"key": "object.a", "dx": 0, "dy": 0, "rot": 0}]}
+	if templates.save(probe):
+		if not templates.rename("Zz probe", "Zz probe two") or not FileAccess.file_exists(templates.DIR + "zz_probe_two.json") \
+				or FileAccess.file_exists(templates.DIR + "zz_probe.json"):
+			_failures.append("rename did not move the file")
+		if templates.rename("Zz probe", "Zz other") or templates.rename("Zz probe two", ""):
+			_failures.append("rename accepted a missing template or an empty name")
+		if not templates.remove("Zz probe two") or templates.remove("Zz probe two"):
+			_failures.append("remove")
+		for left in ["zz_probe", "zz_probe_two"]:
+			DirAccess.remove_absolute(templates.DIR + left + ".json")
+	else:
+		_failures.append("could not save the probe template")
 	var root := _area()
 	var folder := Node3D.new()
 	root.add_child(folder)

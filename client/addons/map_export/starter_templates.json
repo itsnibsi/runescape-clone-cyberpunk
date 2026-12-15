@@ -1,0 +1,8 @@
+[
+	{"name": "Cookfire", "square": [0, 0], "rect": [43, 13, 5, 3]},
+	{"name": "Workbench", "square": [0, 0], "rect": [18, 22, 7, 4]},
+	{"name": "Bank", "square": [0, 0], "rect": [18, 27, 5, 4]},
+	{"name": "General store", "square": [0, 0], "rect": [18, 33, 5, 4]},
+	{"name": "Clinic", "square": [0, 0], "rect": [48, 29, 6, 7]},
+	{"name": "Tram platform", "square": [0, 0], "rect": [37, 41, 10, 5]}
+]

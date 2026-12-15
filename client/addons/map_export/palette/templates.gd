@@ -39,6 +39,40 @@ static func save(template: Dictionary) -> bool:
 	file.store_string(JSON.stringify(template, "\t", true) + "\n")
 	return true
 
+## Give the template called `from` the name `to`. False if there is none, `to` is unusable, or `to` is taken by another.
+static func rename(from: String, to: String) -> bool:
+	var source := _file_name(from)
+	var target := _file_name(to)
+	if source.is_empty() or target.is_empty() or not FileAccess.file_exists(DIR + source + ".json"):
+		return false
+	if target != source and FileAccess.file_exists(DIR + target + ".json"):
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DIR + source + ".json"))
+	if not parsed is Dictionary:
+		return false
+	parsed.name = to.strip_edges()
+	if not save(parsed):
+		return false
+	if target != source:
+		DirAccess.remove_absolute(DIR + source + ".json")
+	return true
+
+## Delete the template called `name`. False if there is none.
+static func remove(name: String) -> bool:
+	var path := DIR + _file_name(name) + ".json"
+	return FileAccess.file_exists(path) and DirAccess.remove_absolute(path) == OK
+
+## What `objects` (`{key, tile, rot}`) hold inside each of `wanted` (`{name, rect: [x, y, w, h]}`), as templates; the
+## ones that would be empty are left out.
+static func capture_all(objects: Array, wanted: Array) -> Array:
+	var out: Array = []
+	for w: Dictionary in wanted:
+		var r: Array = w.rect
+		var made := capture(objects, Rect2i(r[0], r[1], r[2], r[3]), w.name)
+		if not made.objects.is_empty():
+			out.append(made)
+	return out
+
 ## Every saved template, by name.
 static func load_all() -> Array:
 	var out: Array = []
