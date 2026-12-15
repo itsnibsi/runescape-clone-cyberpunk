@@ -3,10 +3,14 @@
 Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); history lives in git.
 
 ## Now
-- **Milestone 3, Jig** (`plans/m3-jig.md`): items 1-5 done; 6 (Quest Lab) and 7's first slice (gallery tab) built.
-- **Next:** your play sign-off on the three items below. Autonomous work (see `decision-log.md`, review it) on item 7: item tooltip stat comparison (built, needs your look in play: hover gear in the bag), interface scale (built, Settings > Display; needs your look); tokens/variations and `widgets/` extraction are deferred (decision log). Item 7 closes at your sign-off.
+- **Milestone 3, Jig** (`plans/m3-jig.md`): items 1-5 done; 6 (Quest Lab) and 7 (tooltip comparison, interface scale, gallery) built.
+  Slice 1 of items 8 (`::show ui` inspector), 9 (reachability check `RB-CONTENT-014`) and 12 (`studio sim combat|loot`)
+  built by me under the bounded-autonomy rule (decision log). Item boxes stay unticked until you have tried them.
+- **Next:** your play sign-off. Then, in my order: item 11 (Trace Deck: needs a design for replay bundles), 10
+  (Worldsmith editor: needs your editor), and the later slices of 8, 9 and 12 (listed in each plan's Status line).
 
 ## Waiting for you
+- Try in play: hover gear in the bag (stat comparison); Settings > Display > Interface scale; `::show ui` (UI inspector); `studio sim combat npc.feral_dog --attack 10`.
 - Quest Lab (`plans/2026-12-14-quest-lab-vertical-slice.md`): try it in play and sign off.
 - UI gallery tab (`plans/2026-12-15-ui-atlas-gallery-tab.md`) and its new states (`plans/2026-12-15-ui-atlas-missing-states.md`,
   29 more states for 11 panel families): click them through in your own editor.
