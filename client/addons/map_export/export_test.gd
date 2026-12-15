@@ -301,15 +301,31 @@ func _erase() -> bool:
 		_failures.append("far tile of a big piece: %s" % [touching])
 	if not ops.erasable_in(root, Rect2i(5, 5, 2, 2), shape).is_empty():
 		_failures.append("empty rectangle took something")
-	# A click on a tile with two walls takes the wall whose edge is nearest.
-	if ops.erasable_at(root, Vector3(1.5, 0, -1.95), shape) != wall_n:
-		_failures.append("click near the north edge")
-	if ops.erasable_at(root, Vector3(1.95, 0, -1.5), shape) != wall_e:
-		_failures.append("click near the east edge")
-	if ops.erasable_at(root, Vector3(1.5, 0, -1.05), shape) != null:
-		_failures.append("click near an edge with no wall took something")
-	if ops.erasable_at(root, Vector3(5.5, 0, -4.5), shape) != big:
-		_failures.append("click on a big piece's far tile")
+	# Boxes: a wall is a thin slab on its north edge, a big piece fills its footprint.
+	var bounds := func(node: Node3D) -> AABB:
+		if node.key == "wall":
+			return AABB(Vector3(-0.5, 0.0, -0.6), Vector3(1.0, 1.0, 0.2))
+		return AABB(Vector3(-0.5, 0.0, -0.5), Vector3(2.0, 1.0, 1.0))
+	var down := Vector3.DOWN
+	if ops.erasable_along(root, Vector3(1.5, 5, -1.95), down, shape, bounds) != wall_n:
+		_failures.append("ray at the north edge")
+	if ops.erasable_along(root, Vector3(1.95, 5, -1.5), down, shape, bounds) != wall_e:
+		_failures.append("ray at the east edge")
+	if ops.erasable_along(root, Vector3(1.5, 5, -1.5), down, shape, bounds) != null:
+		_failures.append("ray through the middle of a tile with only walls took something")
+	if ops.erasable_along(root, Vector3(5.5, 5, -4.5), down, shape, bounds) != big:
+		_failures.append("ray at a big piece's far tile")
+	var near := _add(root, "map_object", "Near", Vector3(7.5, 0, -4.5))
+	near.key = "big"
+	if ops.erasable_along(root, Vector3(12, 0.5, -4.5), Vector3.LEFT, shape, bounds) != near:
+		_failures.append("ray did not take the nearer of two pieces")
+	root.remove_child(near)
+	near.free()
+	# A box for a piece with no model: one tile.
+	var bare := Node3D.new()
+	if ops.local_bounds(bare).size.x < 1.0:
+		_failures.append("no-model box too small")
+	bare.free()
 	# Turned big piece: rot 1 turns east-footprint to north.
 	big.rotation_degrees.y = 90.0
 	if ops.erasable_in(root, Rect2i(4, 5, 1, 1), shape) != [big]:

@@ -76,18 +76,47 @@ static func erasable_in(area: Node, tiles: Rect2i, shape: Callable) -> Array:
 				break
 	return found
 
-## The one piece a click at `point` removes: the newest one covering that tile. A wall counts only when the click
-## is nearest to its edge.
-static func erasable_at(area: Node, point: Vector3, shape: Callable) -> Node:
-	var tile := TileSpace.to_tile(point)
-	var edge := edge_at(point)
-	var hit: Node = null
+## The piece nearest along a ray (in the area's own space), or null. `bounds` maps a node to its box in the node's
+## own space; the same boxes the editor highlights.
+static func erasable_along(area: Node, origin: Vector3, direction: Vector3, shape: Callable, bounds: Callable) -> Node:
+	var nearest: Node = null
+	var best := INF
 	for piece: Dictionary in _pieces(area, shape):
-		if tile in piece.tiles and (not piece.wall or piece.rot == edge):
-			hit = piece.node
-	return hit
+		var inverse: Transform3D = piece.xf.affine_inverse()
+		var local_from: Vector3 = inverse * origin
+		var local_dir: Vector3 = inverse.basis * direction
+		var box: AABB = bounds.call(piece.node)
+		var point: Variant = box.intersects_ray(local_from, local_dir)
+		if point == null:
+			continue
+		var distance: float = ((point as Vector3) - local_from).length() / local_dir.length()
+		if distance < best:
+			best = distance
+			nearest = piece.node
+	return nearest
 
-## `{node, tiles, rot, wall}` for every erasable node, in tree order.
+## The box round everything a piece shows, in its own space, a little fat so thin walls are easy to point at. A
+## piece with no model gets a tile-sized box.
+static func local_bounds(node: Node3D) -> AABB:
+	var found: Array = []
+	_visuals(node, Transform3D.IDENTITY, found)
+	if found.is_empty():
+		return AABB(Vector3(-0.5, 0.0, -0.5), Vector3.ONE).grow(0.1)
+	var box: AABB = found[0]
+	for other: AABB in found:
+		box = box.merge(other)
+	return box.grow(0.1)
+
+static func _visuals(node: Node, parent: Transform3D, out: Array) -> void:
+	for child in node.get_children(true):
+		var here := parent
+		if child is Node3D:
+			here = parent * (child as Node3D).transform
+		if child is VisualInstance3D:
+			out.append(here * (child as VisualInstance3D).get_aabb())
+		_visuals(child, here, out)
+
+## `{node, tiles, rot, wall, xf}` (xf is the node's transform in the area) for every erasable node, in tree order.
 static func _pieces(area: Node, shape: Callable) -> Array:
 	var out: Array = []
 	_gather(area, Transform3D.IDENTITY, area, shape, out)
@@ -104,7 +133,7 @@ static func _gather(node: Node, parent: Transform3D, area: Node, shape: Callable
 		if script == MapObject:
 			info = shape.call(node.key)
 		out.append({"node": node, "tiles": _footprint(TileSpace.to_tile(here.origin), info.size, rot),
-			"rot": rot, "wall": info.wall})
+			"rot": rot, "wall": info.wall, "xf": here})
 	for child in node.get_children():
 		_gather(child, here, area, shape, out)
 

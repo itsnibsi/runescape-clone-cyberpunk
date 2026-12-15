@@ -16,6 +16,8 @@ var undo: EditorUndoRedoManager
 var _rot := 0
 var _point := Vector3.ZERO
 var _drag_from: Variant = null
+var _ray_from := Vector3.ZERO  # the cursor ray in the area's space
+var _ray_dir := Vector3.DOWN
 var _preview: Node3D
 
 ## Returns whether the event was used (and the editor should not also act on it).
@@ -39,6 +41,9 @@ func input(camera: Camera3D, event: InputEvent) -> bool:
 		return false
 	if not event is InputEventMouse:
 		return false
+	var to_area := area.global_transform.affine_inverse()
+	_ray_from = to_area * camera.project_ray_origin(event.position)
+	_ray_dir = to_area.basis * camera.project_ray_normal(event.position)
 	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(
 		camera.project_ray_origin(event.position), camera.project_ray_normal(event.position))
 	if hit == null:
@@ -76,15 +81,10 @@ func _placements(from: Vector3, to: Vector3) -> Array:
 func _show_preview(area: Node3D) -> void:
 	clear_preview()
 	var from: Vector3 = _drag_from if _drag_from != null else _point
-	_preview = Node3D.new()
 	if dock.mode() == Dock.Mode.ERASE:
-		if _drag_from == null:
-			return
-		var box := Ops.new_ground("grass", Ops.rect(from, _point))
-		box.position.y = 0.05
-		_preview.add_child(box)
-		area.add_child(_preview, false, Node.INTERNAL_MODE_BACK)
+		_show_erase(area, from)
 		return
+	_preview = Node3D.new()
 	if dock.mode() == Dock.Mode.CAPTURE:
 		var frame := Ops.new_ground("grass", Ops.rect(from, _point))
 		frame.position.y = 0.05
@@ -152,17 +152,38 @@ func _commit(area: Node3D, from: Vector3, to: Vector3) -> void:
 		_add(folder, node, area)
 	undo.commit_action()
 
+func _shape(key: String) -> Dictionary:
+	var def: Dictionary = Catalogue.library().object(key)
+	return {"size": Vector2i(def.width, def.length), "wall": def.wall}
+
+## What Erase would take: the piece under the cursor for a click, everything in the rectangle for a drag.
+func _erasable(area: Node3D, from: Vector3, to: Vector3) -> Array:
+	if TileSpace.to_tile(from) == TileSpace.to_tile(to):
+		var hit := Ops.erasable_along(area, _ray_from, _ray_dir, _shape, Ops.local_bounds)
+		return [] if hit == null else [hit]
+	return Ops.erasable_in(area, Ops.rect(from, to), _shape)
+
+## Red boxes round everything a click or the dragged rectangle would erase.
+func _show_erase(area: Node3D, from: Vector3) -> void:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(1.0, 0.15, 0.15, 0.4)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.no_depth_test = true
+	_preview = Node3D.new()
+	for node: Node3D in _erasable(area, from, _point):
+		var box := Ops.local_bounds(node)
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = BoxMesh.new()
+		mesh.mesh.size = box.size
+		mesh.material_override = material
+		mesh.transform = area.global_transform.affine_inverse() * node.global_transform * Transform3D(Basis.IDENTITY, box.get_center())
+		_preview.add_child(mesh)
+	area.add_child(_preview, false, Node.INTERNAL_MODE_BACK)
+
 ## Remove the piece under a click, or every piece inside a dragged rectangle, as one undo step.
 func _erase(area: Node3D, from: Vector3, to: Vector3) -> void:
-	var shape := func(key: String) -> Dictionary:
-		var def: Dictionary = Catalogue.library().object(key)
-		return {"size": Vector2i(def.width, def.length), "wall": def.wall}
-	var doomed: Array
-	if TileSpace.to_tile(from) == TileSpace.to_tile(to):
-		var hit := Ops.erasable_at(area, to, shape)
-		doomed = [] if hit == null else [hit]
-	else:
-		doomed = Ops.erasable_in(area, Ops.rect(from, to), shape)
+	var doomed := _erasable(area, from, to)
 	if doomed.is_empty():
 		return
 	undo.create_action("Map palette: erase", UndoRedo.MERGE_DISABLE, area)
