@@ -571,8 +571,10 @@ impl LoopState {
                     .and_then(|()| std::fs::write(&path, serde_json::to_vec(&bundle)?.as_slice()));
                 match written {
                     Ok(()) => format!(
-                        "Saved {} ({} ticks, {} inputs{}).",
-                        path.display(),
+                        "Saved {} ({} ticks, {} inputs{}). Replay: studio replay \"{0}\"",
+                        std::path::absolute(&path)
+                            .unwrap_or_else(|_| path.clone())
+                            .display(),
                         bundle.ticks,
                         bundle.inputs.len(),
                         if bundle.complete { "" } else { ", incomplete" }

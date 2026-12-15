@@ -92,14 +92,31 @@ func _ready() -> void:
 	elif DisplayServer.get_name() != "headless":
 		show_state(0)
 
-## The stage is the whole 1920 x 1080 screen, shrunk to fit a smaller window and centred in it, so a state is seen
-## whole with nothing to scroll. Larger windows show it at actual size.
+## A state is shown at actual size, centred in the window; one that does not fit is shrunk to. A screen layer (a board,
+## a card, the combat HUD) is the whole 1920 x 1080 screen, and is shrunk to fit a smaller window.
 func _fit_stage() -> void:
-	var fit := minf(minf(_single.size.x / SCREEN.x, _single.size.y / SCREEN.y), 1.0)
-	if fit <= 0.0:
+	if _single.size.x <= 0.0 or _single.size.y <= 0.0:
 		return
+	var layer := _is_layer()
+	var content := Vector2(SCREEN) if layer or shown == null else _content_size()
+	var fit := minf(minf(_single.size.x / content.x, _single.size.y / content.y), 1.0)
 	stage.scale = Vector2(fit, fit)
-	stage.position = ((_single.size - Vector2(SCREEN) * fit) / 2.0).floor()
+	if layer:
+		stage.size = Vector2(SCREEN)
+		stage.position = ((_single.size - Vector2(SCREEN) * fit) / 2.0).floor()
+		return
+	stage.size = _single.size / fit
+	stage.position = Vector2.ZERO
+	if shown != null:
+		shown.position = ((stage.size - content) / 2.0).floor()
+
+func _is_layer() -> bool:
+	return shown != null and states[shown.get_meta(&"state")].place in ["screen", "bottom"]
+
+## What the shown state takes up: its window's size, or the panel's own.
+func _content_size() -> Vector2:
+	var state: Dictionary = states[shown.get_meta(&"state")]
+	return state.size if state.has("size") else shown.get_combined_minimum_size().max(Vector2.ONE)
 
 ## A command from the Jig tab. `command` is what follows `jig_gallery:`. True so the debugger knows it was taken.
 func _on_message(command: String, data: Array) -> bool:
@@ -209,6 +226,8 @@ func show_state(index: int) -> bool:
 	stage.add_child(_menu)
 	_connect_menu(built[1], _menu)
 	var filled: Variant = built[2].call()
+	_fit_stage()
+	_fit_stage.call_deferred()  # sizes settle a frame after the panel is filled
 	return filled is bool and filled
 
 ## Lay every state out on the sheet, or go back to the stage. Returns the names of those that did not build.
@@ -297,25 +316,13 @@ func _screen(panel: Control, state: Dictionary) -> Control:
 	holder.add_child(panel)
 	return holder
 
-## Where the game puts it.
+## A layer fills the screen (the dialogue pins itself to its foot); anything else keeps its own size and is centred by `_fit_stage`.
 func _place(holder: Control, state: Dictionary) -> void:
-	var screen := Vector2(SCREEN)
-	match state.place:
-		"side":
-			holder.position = screen - state.size - Vector2(MARGIN, MARGIN)
-			holder.size = state.size
-		"chat":
-			holder.position = Vector2(MARGIN, screen.y - state.size.y - MARGIN)
-			holder.size = state.size
-		"middle":
-			holder.set_anchors_preset(Control.PRESET_CENTER)
-			holder.grow_horizontal = Control.GROW_DIRECTION_BOTH
-			holder.grow_vertical = Control.GROW_DIRECTION_BOTH
-		"bottom":
-			holder.pin()
-		"screen":
-			holder.position = Vector2.ZERO
-			holder.size = screen
+	if state.place == "bottom":
+		return holder.pin()  # the dialogue sits across the foot of the screen
+	holder.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	holder.position = Vector2.ZERO
+	holder.size = Vector2(SCREEN) if state.place == "screen" else (state.size if state.has("size") else Vector2.ZERO)
 
 func _connect_menu(panel: Control, menu: PanelContainer) -> void:
 	if panel.has_signal(&"chosen"):

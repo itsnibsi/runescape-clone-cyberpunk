@@ -862,8 +862,8 @@ XP: 14,000,000" or panel.total() != 99:
 	if book.detail()[0] != "One-two" or "Needs Attack 10." not in book.detail()[1]:
 		return "the detail strip reads %s" % [book.detail()]
 	book._show_detail("")
-	if book.detail()[1] != book.HINT:
-		return "the strip does not hint: %s" % [book.detail()]
+	if not book.detail()[1].is_empty():
+		return "the strip is not empty with nothing pointed at: %s" % [book.detail()]
 	book.queue_free()
 	var markup_problem: String = load("res://scripts/markup.gd").check()
 	if not markup_problem.is_empty():

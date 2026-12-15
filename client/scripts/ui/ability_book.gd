@@ -11,7 +11,6 @@ const CELL := 44.0
 const ICON := 28.0
 const COLUMNS := 4
 const IMPLANTS := "Implants"
-const HINT := "Point at an ability for its detail. Drag one to the bar."
 
 ## A right click on an ability.
 signal menu_requested(key: String, at: Vector2)
@@ -124,9 +123,9 @@ func _build() -> void:
 		order.append(IMPLANTS)
 	for tab: String in order:
 		var heading := Label.new()
-		heading.text = tab
+		heading.text = tab.to_upper()
 		heading.theme_type_variation = &"Title"
-		heading.add_theme_font_size_override("font_size", UiTheme.FONT_SMALL)
+		heading.add_theme_font_size_override("font_size", UiTheme.FONT_TITLE)
 		heading.add_theme_color_override("font_color", UiTheme.AMBER)
 		heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_sections.add_child(heading)
@@ -167,7 +166,7 @@ func _show_detail(key: String) -> void:
 	var def := state.by_key(key)
 	if def.is_empty():
 		_name.text = ""
-		_detail.text = HINT
+		_detail.text = ""
 		return
 	var lines := AbilityBar.tooltip_of(state, def).split("\n")
 	_name.text = lines[0]
