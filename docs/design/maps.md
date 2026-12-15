@@ -94,6 +94,13 @@ It blocks as a solid rectangle: for something you walk into or around the inside
 missing model shows as a magenta box. Models that build their meshes in a script (trees, grass tufts) are not
 bounds-checked: their canopies overhang on purpose. Parts more than 5 m up may overhang too (pylon wires).
 
+## Town kit
+The market town's houses, stalls, lamp and string lights (`object.market_*`) are generated: `tools/blender/town_kit.py`
+writes each model and the `.tscn` that stands it in its footprint with its lights (the command is in its docstring). A
+house faces south unturned. Change a size there and change the footprint in `content/data/objects/market.toml` with it.
+They share `client/models/town/town.gdshader`: vertex colours, and the same see-through as the trees, so a house between
+the camera and the player opens up.
+
 ## Street tech
 Every area has some: public terminals (Read: notices that change with where you are, including where things are),
 vending machines (Buy: a ration bar, 8 Scrip), advertising screens, relay masts, camera poles, line cabinets, solar

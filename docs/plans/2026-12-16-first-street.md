@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: in-progress
 milestone: market-town
 depends: []
 updated: 2026-12-16
 ---
 # The first street of the market town
 
-Status: proposed. Waits for the user's approval, including where it goes.
+Status: approved by the user on 2026-12-16 with the town at A; being built autonomously.
 
 ## Goal
 You leave Brakeman's Cross east along the rails, turn into a real street, and walk it to a small market square with

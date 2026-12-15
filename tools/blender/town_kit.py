@@ -37,13 +37,15 @@ class Model:
         self.rng = random.Random(seed)
         self.solid = bmesh.new()
         self.glow = bmesh.new()
+        self.high = bmesh.new()  # a mesh of its own, for what overhangs the footprint well above head height
+        self.high_colour = self.high.loops.layers.float_color.new("Col")
         self.colour = self.solid.loops.layers.float_color.new("Col")
         self.glow_colour = self.glow.loops.layers.float_color.new("Col")
         self.grime_height = grime_height
 
-    def box(self, centre, size, palette, turn=(0, 0, 0), glow=False):
-        bm = self.glow if glow else self.solid
-        layer = self.glow_colour if glow else self.colour
+    def box(self, centre, size, palette, turn=(0, 0, 0), glow=False, high=False):
+        bm = self.glow if glow else self.high if high else self.solid
+        layer = self.glow_colour if glow else self.high_colour if high else self.colour
         rot = (Matrix.Rotation(turn[2], 4, "Z") @ Matrix.Rotation(turn[1], 4, "Y") @ Matrix.Rotation(turn[0], 4, "X"))
         made = bmesh.ops.create_cube(
             bm, size=1.0, matrix=Matrix.Translation(centre) @ rot @ Matrix.Diagonal((*size, 1.0))
@@ -60,7 +62,7 @@ class Model:
     def save(self, name):
         for obj in list(bpy.data.objects):
             bpy.data.objects.remove(obj, do_unlink=True)
-        for bm, suffix, glow in ((self.solid, "", False), (self.glow, "_glow", True)):
+        for bm, suffix, glow in ((self.solid, "", False), (self.high, "_high", False), (self.glow, "_glow", True)):
             if not bm.verts:
                 continue
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -232,19 +234,66 @@ def lamp(name):
     m = Model(3, grime_height=2.5)
     m.box((0, 0, 0.3), (0.45, 0.45, 0.6), [(0.3, 0.3, 0.29)])
     m.box((0, 0, 3.8), (0.17, 0.17, 7.6), STEEL, (0.015, 0.02, 0))
-    m.box((0, -0.75, 7.55), (0.13, 1.6, 0.13), STEEL, (-0.12, 0, 0))
-    m.box((0, -1.5, 7.5), (0.42, 0.7, 0.22), STEEL)
+    m.box((0, -0.75, 7.55), (0.13, 1.6, 0.13), STEEL, (-0.12, 0, 0), high=True)
+    m.box((0, -1.5, 7.5), (0.42, 0.7, 0.22), STEEL, high=True)
     m.box((0, -1.5, 7.37), (0.32, 0.58, 0.07), (1.0, 0.50, 0.14), glow=True)
     m.box((0.14, 0, 2.2), (0.2, 0.3, 0.45), [(0.35, 0.36, 0.33)])
     m.save(name)
 
 
-house("house_shop_ochre", 11, 9.0, 7.5, "ochre", shop=True, balcony=True)
-house("house_shop_teal", 23, 7.5, 7.0, "teal", shop=True, balcony=False)
-house("house_bone", 37, 8.0, 7.0, "bone", shop=False, balcony=True)
-house("house_clay", 51, 10.5, 8.0, "clay", shop=False, balcony=False)
-stall("stall_red", 5, CLOTH[0])
-stall("stall_blue", 8, CLOTH[2])
-stall("stall_gold", 13, CLOTH[3])
+def bulb_string(name, span):
+    m = Model(21, grime_height=0.1)
+    for x in (0.0, span):
+        m.box((x, 0, 2.5), (0.12, 0.12, 5.0), WOOD)
+    bulbs = int(span * 1.5)
+    for i in range(bulbs):
+        t = (i + 0.5) / bulbs
+        z = 4.9 - 1.1 * math.sin(t * math.pi)
+        m.box((t * span, 0, z + 0.11), (span / bulbs + 0.02, 0.025, 0.025), STEEL)
+        m.box((t * span, 0, z), (0.13, 0.13, 0.17), WARM, glow=True)
+    m.save(name)
+
+
+def wrapper(name, offset, lights):
+    """A .tscn that stands the model in its footprint (origin: middle of the south-west tile) with its lights."""
+    root = "".join(part.title() for part in name.split("_"))
+    lines = [
+        "[gd_scene format=3]", "",
+        '[ext_resource type="Script" path="res://scripts/models/town_piece.gd" id="1"]',
+        f'[ext_resource type="PackedScene" path="res://models/town/{name}.glb" id="2"]', "",
+        f'[node name="{root}" type="Node3D"]', 'script = ExtResource("1")', "",
+        '[node name="Model" parent="." instance=ExtResource("2")]',
+        f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {offset[0]:.2f}, 0, {offset[1]:.2f})",
+    ]
+    for i, (x, y, z, energy, reach) in enumerate(lights):
+        lines += ["", f'[node name="Light{i}" type="OmniLight3D" parent="."]',
+                  f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x:.2f}, {y:.2f}, {z:.2f})",
+                  "light_color = Color(1, 0.6, 0.26, 1)", f"light_energy = {energy}", f"omni_range = {reach}"]
+    (OUT / f"{name}.tscn").write_text("\n".join(lines) + "\n", newline="\n")
+
+
+def house_piece(name, seed, width, depth, plaster, shop, balcony, footprint):
+    house(name, seed, width, depth, plaster, shop, balcony)
+    x = footprint[0] / 2 - 0.5
+    z = 0.5 - footprint[1] + 0.55 + depth / 2
+    front = z + depth / 2
+    wrapper(name, (x, z), [(x - (width * 0.12 if shop else 0), 2.2, front + 1.3, 2.4 if shop else 1.5, 7.5)])
+
+
+# Footprints (tiles east, tiles north) must match the objects in content/data/objects/market.toml.
+house_piece("house_shop_ochre", 11, 9.0, 7.5, "ochre", True, True, (10, 10))
+house_piece("house_shop_teal", 23, 7.2, 7.0, "teal", True, False, (8, 10))
+house_piece("house_bone", 37, 8.0, 7.0, "bone", False, True, (9, 9))
+house_piece("house_clay", 51, 10.1, 8.0, "clay", False, False, (11, 10))
+house_piece("house_teal", 67, 8.0, 7.0, "teal", False, True, (9, 9))
+house_piece("house_shop_clay", 71, 9.0, 7.5, "clay", True, False, (10, 10))
+house_piece("house_shop_bone", 83, 7.2, 7.0, "bone", True, True, (8, 10))
+house_piece("house_ochre", 97, 8.0, 7.0, "ochre", False, False, (9, 9))
+for stall_name, seed, cloth in (("stall_red", 5, 0), ("stall_blue", 8, 2), ("stall_gold", 13, 3)):
+    stall(stall_name, seed, CLOTH[cloth])
+    wrapper(stall_name, (1.5, -1.0), [(1.5, 1.8, -0.3, 2.6, 6.0)])
 lamp("lamp_tall")
+wrapper("lamp_tall", (0, 0), [(0, 6.6, 1.5, 6.0, 15.0)])
+bulb_string("bulb_string", 9.0)
+wrapper("bulb_string", (0, 0), [(4.5, 3.4, 0, 1.8, 8.0)])
 print("TOWN_KIT_OK")

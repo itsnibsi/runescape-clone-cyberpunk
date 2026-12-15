@@ -1,0 +1,109 @@
+# The market town kit (tools/blender/town_kit.py makes the models; footprints here must match the ones there).
+
+[object.market_house_ochre_shop]
+model = "town/house_shop_ochre.tscn"
+category = "buildings"
+name = "Shopfront"
+examine = "The sign has been three businesses. You can read all of them."
+width = 10
+length = 10
+blocks_projectiles = true
+
+[object.market_house_teal_shop]
+model = "town/house_shop_teal.tscn"
+category = "buildings"
+name = "Shopfront"
+examine = "Open late, or never closed. The owner declines to say which."
+width = 8
+length = 10
+blocks_projectiles = true
+
+[object.market_house_clay_shop]
+model = "town/house_shop_clay.tscn"
+category = "buildings"
+name = "Shopfront"
+examine = "Something is frying in the back, and has been for years."
+width = 10
+length = 10
+blocks_projectiles = true
+
+[object.market_house_bone_shop]
+model = "town/house_shop_bone.tscn"
+category = "buildings"
+name = "Shopfront"
+examine = "REPAIRS, says the window. It does not commit to what."
+width = 8
+length = 10
+blocks_projectiles = true
+
+[object.market_house_bone]
+model = "town/house_bone.tscn"
+category = "buildings"
+name = "House"
+examine = "Washing on the rail, in the rain. Optimists live here."
+width = 9
+length = 9
+blocks_projectiles = true
+
+[object.market_house_clay]
+model = "town/house_clay.tscn"
+category = "buildings"
+name = "House"
+examine = "Four families, one front door, a rota for slamming it."
+width = 11
+length = 10
+blocks_projectiles = true
+
+[object.market_house_teal]
+model = "town/house_teal.tscn"
+category = "buildings"
+name = "House"
+examine = "The paint came off a ship. Nobody has come to ask for it back."
+width = 9
+length = 9
+blocks_projectiles = true
+
+[object.market_house_ochre]
+model = "town/house_ochre.tscn"
+category = "buildings"
+name = "House"
+examine = "Patched so often that the patches are load-bearing."
+width = 9
+length = 9
+blocks_projectiles = true
+
+[object.market_stall_red]
+model = "town/stall_red.tscn"
+category = "buildings"
+name = "Market stall"
+examine = "Fuses, buttons, boot soles, one trumpet."
+width = 4
+length = 3
+
+[object.market_stall_blue]
+model = "town/stall_blue.tscn"
+category = "buildings"
+name = "Market stall"
+examine = "Jars of things put up in a better summer."
+width = 4
+length = 3
+
+[object.market_stall_gold]
+model = "town/stall_gold.tscn"
+category = "buildings"
+name = "Market stall"
+examine = "Parts off machines, sorted by how much they still hum."
+width = 4
+length = 3
+
+[object.market_lamp]
+model = "town/lamp_tall.tscn"
+category = "lights"
+name = "Street lamp"
+examine = "Sodium orange. Someone climbs up and keeps it alive."
+
+[object.market_bulbs]
+model = "town/bulb_string.tscn"
+category = "lights"
+width = 10
+blocks_walk = false
