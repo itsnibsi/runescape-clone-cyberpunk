@@ -9,11 +9,12 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   `studio godot arena`). What each plan left out is in `backlog.md` > Tools.
 - **Worldsmith slice 2 is done and signed off** (`plans/done/2026-12-15-worldsmith-palette-and-layers.md`): palette toolbar,
   Erase (ray-picked, highlighted, one undo step), World Doctor markers in the 3D view, `::show height|chunks`.
-- **Open:** 9 World Doctor (built), 10 Worldsmith (slice 3 left: searchable hierarchy dock, client-frame profiler, named
-  templates), 12 Simulation Lab (seeded runs, progression); each has its first slice built.
+- **Worldsmith (item 10) is done and signed off** (slice 3: searchable hierarchy dock with Frame, `studio godot route` client-frame
+  profiler, six starter templates; `plans/done/`).
+- **Open:** 9 World Doctor (built), 12 Simulation Lab (seeded runs, progression); each has its first slice built.
 
 ## Waiting for you
-- **Try in the editor:** `plans/2026-12-15-worldsmith-slice-3.md` (hierarchy dock fixes, Frame button, six starter templates). Open: the odd selection box on the relay mast.
+- **Next:** your pick: Simulation Lab (item 12), or the World Doctor play check (item 9).
 - `decision-log.md`: calls I made while you were away; reverse any you disagree with.
 - Still proposed: none.
 
@@ -31,7 +32,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Decided 2026-12-15: currency "Scrip"; no skill goes past 99; no membership or free-to-play split.
 
 ## Last session (2026-12-15)
-Built Worldsmith slice 2 and you signed it off: palette mode toolbar (no shortcut keys), Erase with ray picking, highlight and
-tooltip, doctor markers (a gizmo on the area root), and the `height` (fixed colour scale plus contours) and `chunks`
-(streaming state, coordinates on the ground) overlays. Gotchas: scripted edits to CRLF files silently missed (check the diff);
-`studio godot plugin` needs the editor closed. Nothing half-way; the plan is in `done/`.
+Built Worldsmith slice 3 and you signed it off: hierarchy dock (search, group filters, multi-select, delete, keep as template, Frame),
+`studio godot route` plus `bench-route --both`, template rename/delete and six starters (`starters.gd`). The profiler found client
+frame spikes on square arrival (135-414 ms; `backlog.md`), which you chose to leave. Also fixed an empty-surface error in the height
+overlay. The relay mast selection box is unexplained and left. Nothing half-way.

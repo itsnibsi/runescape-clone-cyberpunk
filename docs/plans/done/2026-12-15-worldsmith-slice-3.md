@@ -1,12 +1,12 @@
 ---
-status: playtest
+status: done
 milestone: m3
 depends: [2026-12-14-worldsmith-editor-and-profiler.md]
 updated: 2026-12-15
 ---
 # Worldsmith slice 3: hierarchy dock, client-frame profiler, starter templates
 
-Status: All four steps built; waiting for your sign-off in the editor. Slices 1 and 2 are done. This finishes item 10 of `m3-jig.md`; the parent plan's outline is the scope.
+Status: Done and signed off in the editor (2026-12-15). Slices 1 and 2 are done. This finishes item 10 of `m3-jig.md`; the parent plan's outline is the scope.
 Goal: find and select anything in a square by name, measure the client half of the route budget (16.67 ms frame), and
 ship a starter set of placement templates so the palette is not empty.
 
@@ -59,3 +59,4 @@ terrain or NPC spawns.
 - 2026-12-15: step 3 built: `studio godot route`, `route_profile.gd`, `route_client.rs` (maths tested in Rust), `bench-route --both`. First run on my machine: all four stops are over budget on arrival (135-414 ms) and Junction idles at 18 ms; filed in backlog. Fixed on the way: the height overlay raised an engine error on flat ground. Not done: `quality.md` has no frame budget line to update.
 - 2026-12-15: step 4 code built: `Templates.rename/remove/capture_all` (tested), dock Rename and Delete buttons, `starters.gd` plus `starter_templates.json` (six rectangles in square 0,0). Not yet run: waiting for your veto of the rectangles, with a screenshot each in `target/starters/`.
 - 2026-12-15: starters approved and captured (`STARTERS_OK:6`). Fixes after your trial: rows now sync the editor selection once the tree has settled (stale selection), Frame button and double-click send the 3D view its Focus on Selection key (untested in a live editor). Signal tower selection box: not diagnosed, see STATUS.
+- 2026-12-15: playtest approved. The relay mast selection box was left as is (you waved it off); no light is involved.
