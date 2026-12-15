@@ -53,6 +53,36 @@ pub struct Squares {
     pub lights: u64,
     pub casters: u64,
     pub nodes: u64,
+    /// `MultiMesh` nodes, and the instances they draw in one call each.
+    pub batches: u64,
+    pub batched: u64,
+}
+
+/// One model's share of the built squares.
+#[derive(Debug, PartialEq, Eq)]
+pub struct ModelCost {
+    pub model: String,
+    pub placed: u64,
+    pub meshes: u64,
+    pub casters: u64,
+}
+
+/// The models with the most meshes first, at most `limit` of them: where a dense square's cost comes from.
+pub fn top_models(stop: &Value, limit: usize) -> Vec<ModelCost> {
+    let mut models: Vec<ModelCost> = stop["squares"]["models"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .map(|(model, v)| ModelCost {
+            model: model.clone(),
+            placed: v["placed"].as_u64().unwrap_or(0),
+            meshes: v["meshes"].as_u64().unwrap_or(0),
+            casters: v["casters"].as_u64().unwrap_or(0),
+        })
+        .collect();
+    models.sort_by(|a, b| b.meshes.cmp(&a.meshes).then(a.model.cmp(&b.model)));
+    models.truncate(limit);
+    models
 }
 
 /// Steps grouped by kind, the one with the most total time first. Not a verdict: it says where a long frame came from.
@@ -87,7 +117,10 @@ pub struct Stop {
     pub idle: Phase,
     pub walk: Phase,
     pub draw_calls_max: u64,
+    /// The most draw calls in one idle frame: what standing still costs, apart from loading.
+    pub idle_draw_calls: u64,
     pub nodes_max: u64,
+    pub models: Vec<ModelCost>,
     pub steps: Vec<StepKind>,
     pub squares: Squares,
 }
@@ -125,13 +158,17 @@ pub fn judge(trace: &Value) -> Result<Vec<Stop>, String> {
                 idle: stop_phase("idle_us")?,
                 walk: stop_phase("walk_us")?,
                 draw_calls_max: stop["draw_calls_max"].as_u64().unwrap_or(0),
+                idle_draw_calls: stop["idle_draw_calls"].as_u64().unwrap_or(0),
                 nodes_max: stop["nodes_max"].as_u64().unwrap_or(0),
+                models: top_models(stop, 8),
                 steps: step_kinds(stop),
                 squares: Squares {
                     meshes: stop["squares"]["meshes"].as_u64().unwrap_or(0),
                     lights: stop["squares"]["lights"].as_u64().unwrap_or(0),
                     casters: stop["squares"]["casters"].as_u64().unwrap_or(0),
                     nodes: stop["squares"]["nodes"].as_u64().unwrap_or(0),
+                    batches: stop["squares"]["batches"].as_u64().unwrap_or(0),
+                    batched: stop["squares"]["batched"].as_u64().unwrap_or(0),
                 },
                 name,
             })
@@ -163,13 +200,19 @@ pub fn lines(stops: &[Stop]) -> Vec<String> {
             ));
         }
         out.push(format!(
-            "{:<10} draw calls up to {}, nodes up to {}",
-            stop.name, stop.draw_calls_max, stop.nodes_max
+            "{:<10} draw calls up to {} (idle {}), nodes up to {}",
+            stop.name, stop.draw_calls_max, stop.idle_draw_calls, stop.nodes_max
         ));
+        for m in &stop.models {
+            out.push(format!(
+                "{:<10}   model {} x{}: {} meshes, {} casting",
+                stop.name, m.model, m.placed, m.meshes, m.casters
+            ));
+        }
         let sq = &stop.squares;
         out.push(format!(
-            "{:<10} built squares: {} meshes, {} lights, {} shadow casters, {} nodes",
-            stop.name, sq.meshes, sq.lights, sq.casters, sq.nodes
+            "{:<10} built squares: {} meshes, {} lights, {} shadow casters, {} nodes, {} batches of {} instances",
+            stop.name, sq.meshes, sq.lights, sq.casters, sq.nodes, sq.batches, sq.batched
         ));
         for k in &stop.steps {
             out.push(format!(
@@ -245,12 +288,28 @@ mod tests {
     }
 
     #[test]
+    fn the_heaviest_models_come_first_and_are_capped() {
+        let stop = json!({"squares": {"models": {
+            "res://a.glb": {"placed": 4, "meshes": 40, "casters": 40},
+            "res://b.glb": {"placed": 100, "meshes": 300, "casters": 0},
+            "res://c.glb": {"placed": 1, "meshes": 2, "casters": 2}}}});
+        let top = top_models(&stop, 2);
+        assert_eq!(top.len(), 2);
+        assert_eq!(top[0].model, "res://b.glb");
+        assert_eq!(top[0].placed, 100);
+        assert_eq!(top[1].meshes, 40);
+        assert!(top_models(&json!({}), 3).is_empty());
+    }
+
+    #[test]
     fn square_counts_are_read_and_default_to_zero() {
         let trace = json!({"stops": [{"name": "a", "arrival_us": [1], "idle_us": [1], "walk_us": [1],
-            "squares": {"meshes": 40, "lights": 3, "casters": 22, "nodes": 300}}]});
+            "squares": {"meshes": 40, "lights": 3, "casters": 22, "nodes": 300,
+                "batches": 6, "batched": 900}}]});
         let stops = judge(&trace).unwrap();
         assert_eq!(stops[0].squares.lights, 3);
         assert_eq!(stops[0].squares.nodes, 300);
+        assert_eq!(stops[0].squares.batched, 900);
         assert_eq!(Squares::default().meshes, 0);
     }
 }

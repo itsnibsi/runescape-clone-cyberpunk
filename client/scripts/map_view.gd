@@ -58,9 +58,18 @@ func _note(kind: String, started: int) -> void:
 
 ## What a built square costs the renderer: meshes, lights, shadow casters and nodes.
 func square_stats() -> Dictionary:
-	var stats := {"meshes": 0, "lights": 0, "casters": 0, "nodes": 0}
+	var stats := {"meshes": 0, "lights": 0, "casters": 0, "nodes": 0, "batches": 0, "batched": 0, "models": {}}
 	for root: Node3D in _built.values():
 		_count(root, stats)
+		for holder: Node in root.get_children():
+			for model: Node in holder.get_children():
+				var found := {"meshes": 0, "lights": 0, "casters": 0, "nodes": 0, "batches": 0, "batched": 0}
+				_count(model, found)
+				var entry: Dictionary = stats.models.get(model.scene_file_path, {"placed": 0, "meshes": 0, "casters": 0})
+				entry.placed += 1
+				entry.meshes += found.meshes
+				entry.casters += found.casters
+				stats.models[model.scene_file_path] = entry
 	return stats
 
 func _count(node: Node, stats: Dictionary) -> void:
@@ -68,6 +77,11 @@ func _count(node: Node, stats: Dictionary) -> void:
 	if node is MeshInstance3D:
 		stats.meshes += 1
 		if (node as MeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			stats.casters += 1
+	elif node is MultiMeshInstance3D:
+		stats.batches += 1
+		stats.batched += (node as MultiMeshInstance3D).multimesh.instance_count
+		if (node as MultiMeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			stats.casters += 1
 	elif node is Light3D:
 		stats.lights += 1
@@ -209,6 +223,7 @@ func _step(key: Vector3i) -> bool:
 		job.input = _build_input(key)
 		job.root = _new_root(job.input)
 		job.step = 0
+		_partition(job)
 	elif job.step == 0:
 		kind = "land"
 		_add_land(job.root, job.input)
@@ -217,14 +232,19 @@ func _step(key: Vector3i) -> bool:
 		kind = "water"
 		_add_water(job.root, job.input)
 		job.step = 2
+	elif not job.batches.is_empty():
+		kind = "batch"
+		var model_key: String = job.batches.keys()[0]
+		_add_batch(job.root, job.input, model_key, job.batches[model_key])
+		job.batches.erase(model_key)
 	else:
 		kind = "objects"
-		var objects: Array = job.input.data.objects
-		var first: int = job.step - 2
+		var objects: Array = job.singles
+		var first: int = job.next
 		for i in range(first, mini(first + 8, objects.size())):
 			_add_object(job.root, job.input, objects[i])
-		job.step += 8
-		if first + 8 >= objects.size():
+		job.next += 8
+		if job.next >= objects.size():
 			_built[key] = job.root
 			_jobs.erase(key)
 	worst_step_usec = maxi(worst_step_usec, Time.get_ticks_usec() - started)
@@ -281,6 +301,7 @@ func _gather_one(key: Vector3i) -> bool:
 func _load_def(object_key: String) -> void:
 	var def: Dictionary = library.object(object_key)
 	def.scene = Models.scene(def.get("model", ""))
+	_plan_drawing(def)
 	_defs[object_key] = def
 
 ## Everything building square `key` needs: its data, the ground rows around it (for shores) and the definitions of
@@ -394,12 +415,150 @@ func _add_land(root: Node3D, input: Dictionary) -> void:
 	var land: MeshInstance3D = _hills(square, input.data.rows, "dgcm") if sloped else _tiles(square, input.data.rows, "dgcm", 0.0)
 	if land != null:
 		land.material_override = _land_material(input.square, input.data.rows)
+		land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(land)
 
 func _add_water(root: Node3D, input: Dictionary) -> void:
 	var water := _water(input.square, input.rows)
 	if water != null:
+		water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(water)
+
+## Split what stands on a square into what can be drawn as one batch a model (no name, nothing to click, no behaviour:
+## a tuft of grass, a rail) and what is placed one by one.
+func _partition(job: Dictionary) -> void:
+	var batches := {}
+	var singles := []
+	for placed: Dictionary in job.input.data.objects:
+		if job.input.defs[placed.key].get("parts") != null:
+			if not batches.has(placed.key):
+				batches[placed.key] = []
+			batches[placed.key].append(placed)
+		else:
+			singles.append(placed)
+	job.batches = batches
+	job.singles = singles
+	job.next = 0
+
+## One `MultiMesh` for every mesh of a model, with an instance for each place it stands on this square.
+func _add_batch(root: Node3D, input: Dictionary, key: String, places: Array) -> void:
+	var def: Dictionary = input.defs[key]
+	var placements: Array[Transform3D] = []
+	for placed: Dictionary in places:
+		var lift := TileSpace.ground(Vector2(placed.x + 0.5, placed.y + 0.5)) if input.plane >= 0 else 0.0
+		placements.append(Transform3D(Basis(Vector3.UP, placed.rot * PI / 2.0),
+			TileSpace.to_flat(Vector2(placed.x, placed.y), lift)))
+	for part: Dictionary in def.parts:
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.mesh = part.mesh
+		multi.instance_count = placements.size()
+		for i in placements.size():
+			multi.set_instance_transform(i, placements[i] * part.transform)
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = multi
+		if part.material != null:
+			node.material_override = part.material
+		if def.small:
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(node)
+
+## What a model is made of when it is nothing but meshes: each with its mesh, material and place in the model; null when
+## it must be placed as it is (it moves, shines or has a script).
+func _model_parts(def: Dictionary) -> Variant:
+	if def.scene == null or not is_inside_tree():
+		return null
+	var model := (def.scene as PackedScene).instantiate() as Node3D
+	if model == null:
+		return null
+	var parts := []
+	var plain := true
+	if model.get_script() != null:
+		# A mesh that builds itself when it enters the tree (a grass tuft) is let to, once.
+		plain = model is MeshInstance3D and model.get_child_count() == 0
+		if plain:
+			model.visible = false
+			add_child(model)
+	if plain:
+		plain = _collect_parts(model, model.transform, parts, true)
+	model.free()
+	return parts if plain and not parts.is_empty() else null
+
+## Work out once per kind how to draw it cheaply: `parts` (to batch every one on a square into a `MultiMesh`) for what
+## has nothing to click, otherwise `merged` (one mesh a model, a surface a material) when it has several parts.
+func _plan_drawing(def: Dictionary) -> void:
+	var parts: Variant = _model_parts(def)
+	if parts == null:
+		return
+	var box := AABB()
+	for i in parts.size():
+		var part_box: AABB = parts[i].transform * parts[i].mesh.get_aabb()
+		box = part_box if i == 0 else box.merge(part_box)
+	def.small = box.get_longest_axis_size() < SMALL_SHADOWLESS
+	var merged := _merge_parts(parts)
+	var plain: bool = String(def.get("name", "")).is_empty() and def.get("cleared_by", 0) == 0 and not def.get("wall", false)
+	if plain:
+		def.parts = [{"mesh": merged, "material": null, "transform": Transform3D.IDENTITY}] if merged != null else parts
+	elif merged != null:
+		def.merged = merged
+
+## Models with more vertices than this are left as they are: merging costs more than it saves.
+const MERGE_MAX_VERTICES := 6000
+
+## One mesh with a surface for each material, made of all the parts of a model, or null when it is one part already,
+## too heavy, or not made of triangles.
+func _merge_parts(parts: Array) -> Mesh:
+	if parts.size() < 2:
+		return null
+	var vertices := 0
+	for part: Dictionary in parts:
+		var source: Mesh = part.mesh
+		for surface in source.get_surface_count():
+			if source is ArrayMesh and (source as ArrayMesh).surface_get_primitive_type(surface) != Mesh.PRIMITIVE_TRIANGLES:
+				return null
+			vertices += (source.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	if vertices > MERGE_MAX_VERTICES:
+		return null
+	var tools := {}  # Material or null -> SurfaceTool
+	var order := []
+	for part: Dictionary in parts:
+		var source: Mesh = part.mesh
+		for surface in source.get_surface_count():
+			var material: Material = part.material if part.material != null else source.surface_get_material(surface)
+			if not tools.has(material):
+				var tool := SurfaceTool.new()
+				tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+				tools[material] = tool
+				order.append(material)
+			(tools[material] as SurfaceTool).append_from(source, surface, part.transform)
+	var merged := ArrayMesh.new()
+	for material: Material in order:
+		(tools[material] as SurfaceTool).commit(merged)
+		if material != null:
+			merged.surface_set_material(merged.get_surface_count() - 1, material)
+	return merged
+
+func _collect_parts(node: Node3D, to_holder: Transform3D, parts: Array, is_root: bool) -> bool:
+	if not is_root and node.get_script() != null:
+		return false
+	if node is MeshInstance3D:
+		var mesh_node := node as MeshInstance3D
+		if mesh_node.skin != null:
+			return false
+		if mesh_node.mesh != null:
+			for surface in mesh_node.mesh.get_surface_count():
+				if mesh_node.get_surface_override_material(surface) != null:
+					return false
+			parts.append({"mesh": mesh_node.mesh, "material": mesh_node.material_override, "transform": to_holder})
+	elif node.get_class() != "Node3D":
+		return false
+	for child: Node in node.get_children():
+		if not child is Node3D:
+			return false
+		var inner := child as Node3D
+		if not _collect_parts(inner, to_holder * inner.transform, parts, false):
+			return false
+	return true
 
 func _add_object(root: Node3D, input: Dictionary, placed: Dictionary) -> void:
 	var def: Dictionary = input.defs[placed.key]
@@ -412,13 +571,48 @@ func _add_object(root: Node3D, input: Dictionary, placed: Dictionary) -> void:
 	var lift := TileSpace.ground(Vector2(placed.x + 0.5, placed.y + 0.5)) if input.plane >= 0 else 0.0
 	holder.position = TileSpace.to_flat(Vector2(placed.x, placed.y), lift)
 	holder.rotation.y = placed.rot * PI / 2.0
-	holder.add_child(Models.from_scene(def.scene, def.get("model", "")))
+	var model: Node3D
+	if def.get("merged") != null:
+		var merged := MeshInstance3D.new()
+		merged.mesh = def.merged
+		model = merged
+	else:
+		model = Models.from_scene(def.scene, def.get("model", ""))
+	holder.add_child(model)
+	# Shadows of small things (tufts, pebbles) cost a draw each and are too small to read: once per kind, measure it.
+	if not def.has("small"):
+		def.small = _extent(model, Transform3D.IDENTITY).get_longest_axis_size() < SMALL_SHADOWLESS
+	if def.small:
+		var casters := model.find_children("*", "GeometryInstance3D", true, false)
+		if model is GeometryInstance3D:
+			casters.append(model)
+		for part: GeometryInstance3D in casters:
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(holder)
 	var cleared_by: int = def.get("cleared_by", 0)
 	if cleared_by != 0:
 		holder.set_meta("cleared_by", cleared_by)
 		holder.add_to_group(CLEARABLE)
 		_clear_if_set(holder)
+
+## Models whose longest side is under this (metres) cast no shadow.
+const SMALL_SHADOWLESS := 0.7
+
+## The box round every mesh of `node` and what is under it, in the space `to_root` takes the node to (a model that is
+## not in the tree has no global transform).
+func _extent(node: Node3D, to_root: Transform3D) -> AABB:
+	var box := AABB()
+	var first := true
+	if node is MeshInstance3D:
+		box = to_root * (node as MeshInstance3D).get_aabb()
+		first = false
+	for child: Node in node.get_children():
+		if child is Node3D:
+			var inner := _extent(child, to_root * (child as Node3D).transform)
+			if inner.size != Vector3.ZERO or inner.position != Vector3.ZERO:
+				box = inner if first else box.merge(inner)
+				first = false
+	return box
 
 ## Objects that go away for a player once a var is set (a wreck cut clear) are in this group.
 const CLEARABLE := "clearable_objects"

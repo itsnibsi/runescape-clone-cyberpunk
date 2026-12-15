@@ -100,6 +100,17 @@ vending machines (Buy: a ration bar, 8 Scrip), advertising screens, relay masts,
 panels and downed drones. The scripts are `content/scripts/server/objects/street_tech.luau`. Courier drones and the City's
 air traffic move overhead (`client/scripts/horizon.gd`).
 
+## Drawing cost
+The client draws a square's props as cheaply as their model allows (`map_view.gd`, once per kind when the model loads):
+- A model that is only meshes, with no name, nothing to clear and not a wall (a tuft, a bush, a boulder), is drawn with one
+  `MultiMesh` for every one of them on a square, so a thousand tufts are a handful of draws.
+- A named, clickable model of several parts (a rail, a cargo stack) is merged into one mesh with a surface a material; it
+  keeps its own node, so click, examine and cutaway work as before.
+- A model with a script, animation or light, or a surface override, is placed as it is. Build props that should stay cheap from
+  plain meshes and shared materials.
+- Props under 0.7 m cast no shadow, and ground and water never do.
+`studio godot route` lists draw calls, batches and the heaviest models per stop.
+
 ## Look
 Stylised rather than realistic: modest shapes, small flattened textures (`client/tools/stylize_textures.gd`, run after
 adding third-party art). After sundown: dim blue dusk, with the sodium yard lamps as the main light. Fires and burn barrels smoke and waver

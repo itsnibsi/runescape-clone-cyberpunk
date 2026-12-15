@@ -45,13 +45,16 @@ func run(args: PackedStringArray) -> void:
 		var arrival_ms := (Time.get_ticks_usec() - began) / 1000.0
 		world.rig.snap_to(world.views[conn.own_id()].position)
 		await get_tree().create_timer(SETTLE_S).timeout
+		var arrival_calls := _draw_calls
+		_draw_calls = 0
 		var idle: Array = await _sample_frames(IDLE_FRAMES)
+		var idle_draw_calls := _draw_calls
 		var start: Vector2 = conn.entity_position(conn.own_id())
 		conn.walk_to(floori(start.x) + WALK_TILES, floori(start.y), false)
 		var walk: Array = await _sample_until(func() -> bool:
 			return Vector2(conn.entity_position(conn.own_id())).distance_to(start) >= WALK_TILES - 0.5, LIMIT_S)
 		stops.append({"name": stop, "arrival_ms": arrival_ms, "arrival_us": arrival, "idle_us": idle, "walk_us": walk,
-			"draw_calls_max": _draw_calls, "nodes_max": _nodes,
+			"idle_draw_calls": idle_draw_calls, "draw_calls_max": maxi(arrival_calls, _draw_calls), "nodes_max": _nodes,
 			"steps": world.map.step_log.duplicate(), "squares": world.map.square_stats(),
 			"memory_mb": Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0})
 	var report := {"resolution": [get_window().size.x, get_window().size.y], "stops": stops}
