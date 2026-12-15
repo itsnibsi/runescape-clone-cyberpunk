@@ -1167,20 +1167,14 @@ func _dialogue() -> Variant:
 		return "the dialogue's bottom edge wanders: %s" % [edges]
 	if heights[0] >= heights[1] or heights[2] != heights[0] or heights[4] != heights[0]:
 		return "the dialogue does not shrink back: %s" % [heights]
-	# Above something along the foot of the screen (the ability bar), and back on the edge once it is gone.
-	var bar := Rect2(300.0, 560.0, 424.0, 70.0)
-	panel.clear_of(bar)
+	# Pinned higher, it keeps its height and its foot where it was told.
+	panel.pin(98)
 	for i in 2:
 		await get_tree().process_frame
-	if roundi(panel.get_global_rect().end.y) != roundi(bar.position.y) - 8:
-		return "the dialogue is not above the bar: ends at %s, bar top %s" % [panel.get_global_rect().end.y, bar.position.y]
+	if roundi(panel.get_global_rect().end.y) != 640 - 98:
+		return "the dialogue is not 98 px up: ends at %s" % panel.get_global_rect().end.y
 	if roundi(panel.size.y) != heights[5]:
-		return "lifting the dialogue changed its height: %s" % panel.size.y
-	panel.clear_of(Rect2())
-	for i in 2:
-		await get_tree().process_frame
-	if roundi(panel.get_global_rect().end.y) != 640 - 8:
-		return "the dialogue did not come back to the foot: %s" % panel.get_global_rect().end.y
+		return "pinning the dialogue higher changed its height: %s" % panel.size.y
 	get_tree().root.size = Vector2i(SCREEN)
 	panel.queue_free()
 	return ""

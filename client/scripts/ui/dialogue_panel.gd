@@ -80,23 +80,11 @@ func _build_portrait() -> Control:
 	_portrait.add_child(camera)
 	return frame
 
-## Put it at the bottom centre of its parent; it grows upwards from there.
-func pin() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 8)
+## Put it at the bottom centre of its parent, `foot` pixels up; it grows upwards from there.
+func pin(foot := 8) -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, foot)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
-
-## Keep its foot above `top`, the top edge of something along the bottom of the screen (the ability bar), in the parent's
-## space; with a zero-size `blocker` it goes back to the screen's foot. Call it as often as that moves.
-func clear_of(blocker: Rect2) -> void:
-	var parent := get_parent_control()
-	var screen_height := parent.size.y if parent != null else get_viewport_rect().size.y
-	var room := 0.0 if blocker.size == Vector2.ZERO else maxf(screen_height - blocker.position.y, 0.0)
-	var foot := -(room + UiTheme.GAP)
-	var shift := foot - offset_bottom
-	if not is_zero_approx(shift):
-		offset_bottom += shift
-		offset_top += shift  # the same height, higher up
 
 func show_line(who: String, model: String, seq: int, text: String) -> void:
 	_show(who, model, seq)

@@ -151,6 +151,8 @@ var _ride := {}
 var shop: ShopPanel
 var making: MakePanel
 var dialogue: DialoguePanel
+## The dialogue sits this far from the screen's foot: over the ability bar's default place (82 high, 8 up) and a gap.
+const DIALOGUE_FOOT := 98
 var xp_drops: XpDrops
 var notices: Notice
 var guide: Node3D
@@ -817,8 +819,6 @@ func _process(delta: float) -> void:
 	_send_startup_commands()
 	_draw_overlays()
 	_draw_combat(delta)
-	if dialogue.visible:
-		dialogue.clear_of(windows.window_rect("bar"))  # above the ability bar, wherever it is
 	for event: Dictionary in conn.poll_events():
 		_handle_event(event)
 	for id: int in views:
@@ -1564,7 +1564,7 @@ func _build_ui() -> void:
 	trams = TramFleet.new()
 	add_child(trams)
 	dialogue = DialoguePanel.new()
-	dialogue.pin()
+	dialogue.pin(DIALOGUE_FOOT)
 	dialogue.continued.connect(func(seq: int) -> void:
 		if _can_send():
 			conn.dialogue_continue(seq))
