@@ -3,21 +3,16 @@
 Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); history lives in git.
 
 ## Now
-- **Milestone 3, Jig** (`plans/m3-jig.md`): items 1-5 done; 6 and 7 built and signed off by you in play (tooltip, scale).
-  Slices built of 8 (`::show ui`), 9 (`RB-CONTENT-014`), 10 (`studio bench-route`, `::show spawns`, placement templates),
-  11 (`::trace capture` + `studio replay`, `::trace stages`, `::inspect`, `Tab` completion) and 12 (`studio sim`). The widgets
-  (`ui/widgets/`: card, action_button, meter, text) are extracted. Each plan's Status line lists what is not built.
-- **Next:** your play check of the new tools; then the later slices (Trace Deck: Jig tab, click-to-inspect, spans; Worldsmith:
-  height/chunk layers, route client frame; World Doctor: anchors, stairs, `studio world-doctor`; Sim Lab: seeded runs, progression).
-
-## Next fixes (your play feedback, 2026-12-15)
-- Done: gallery fixes, `::snap` (instant move), `Tab` on `::` cycles. The sheet PNG is neutral; the teal tint is Windows Photos only.
-- Make Jig discoverable: there is no World or Trace tab yet (those slices are unbuilt); map palette is the Godot editor's map dock.
+- **Milestone 3, Jig** (`plans/m3-jig.md`): items 1-8 and 11 are done for now (you signed off Quest Lab, `::show ui`, replay and
+  traces, the Trace tab; I reviewed the UI widgets: static factories, no per-frame cost, used by five panels). The dev tools
+  overhaul is finished (bookmarks, `::hit`/`::hurt`/`::heal`/`::effect`/`::clear`/`::help`, `--wait`/`--cam`/`--seed`/`--no-ui`/`--only`,
+  `studio godot arena`). What each plan left out is in `backlog.md` > Tools.
+- **Open:** 9 World Doctor (anchors, `studio world-doctor`, World tab), 10 Worldsmith (hierarchy, client-frame profiler),
+  12 Simulation Lab (seeded runs, progression); each has its first slice built.
 
 ## Waiting for you
-- Play check: the Jig **Trace** tab (F5 first; Stages, Capture, Inspect my tile, Replay a capture) and `Alt`+click in the world; `::show ui`, `::show spawns`, `::trace capture` then `studio replay repro/<name>.json`, `::trace stages`, `::inspect`, `studio sim combat npc.feral_dog --attack 10`.
+- Play check of the new dev commands: `::mark`/`::tele <mark>`, `::hit`, `::hurt`, `::effect`, `::help mark`; and `studio godot arena <abs.png> "--cmd=::spawn feral_dog"`.
 - `decision-log.md`: calls I made while you were away; reverse any you disagree with.
-- Signed off: Quest Lab (for now), tooltip, interface scale. Approved: ui-atlas-v2-widgets.
 - Still proposed: none.
 
 ## Open branches
@@ -34,6 +29,4 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Decided 2026-12-15: currency "Scrip"; no skill goes past 99; no membership or free-to-play split.
 
 ## Last session (2026-12-15)
-Spring clean done (`plans/done/2026-12-15-spring-clean.md`). New this session: `studio plans`,
-`studio check --changed`, `/plan` `/verify` `/handoff`, workspace lints, cargo-deny, the rust-analyzer LSP plugin
-(active from the next session). Restart the terminal and Godot editor so `GODOT` (now 4.8) is picked up.
+Closed the finished Jig plans (moved to `plans/done/`), built dev tools steps 3-5, and made the tracker use the Card widget.

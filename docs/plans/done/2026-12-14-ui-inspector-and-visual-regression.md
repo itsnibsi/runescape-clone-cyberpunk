@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: done
 milestone: m3
 depends: [2026-12-14-ui-atlas-v2-widgets.md]
 updated: 2026-12-15
 ---
 # Jig 3b: Runtime UI Inspector and visual regression testing
 
-Status: Approved by me (decision log, bounded autonomy). Slice 1 built: hover inspector (`::show ui`). Not yet: click-to-pin, per-overlay diagnostics, snapshot tests, GdUnit4 spike. Resolution stress profiles are dropped (1080p-only rule).
+Status: Done for now (2026-12-15): the hover inspector (`::show ui`) works. Click-to-pin, per-overlay diagnostics, snapshot tests and the GdUnit4 spike are in the backlog.
 Goal: make UI layout bugs immediately visible in live play and catch visual/scaling regressions automatically in CI.
 
 ## Scope

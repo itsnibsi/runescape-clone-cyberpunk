@@ -1,12 +1,12 @@
 ---
-status: playtest
+status: done
 milestone: m3
 depends: [2026-12-14-ui-atlas-v2-widgets.md, 2026-12-15-ui-atlas-gallery-tab.md]
 updated: 2026-12-15
 ---
 # Jig 3a, session 2: the gallery shows every panel
 
-Status: approved by me under the standing instruction (`decision-log.md`); steps 1-6 built and checked (gallery, jig, plugin, changed checks green; contact sheet looked at). Click through the new states in your editor.
+Status: Done for now (2026-12-15): the gallery shows every panel.
 (m3-jig item 7). Client and Jig only: no protocol, save or server change.
 
 ## Goal

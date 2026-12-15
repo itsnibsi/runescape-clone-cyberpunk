@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: done
 milestone: m3
 depends: [2026-12-14-dev-tools-overhaul.md]
 updated: 2026-12-15
 ---
 # Jig 5a: Trace Deck — commands, live inspector, tick timeline, and repro bundles
 
-Status: Approved by you ("10 and 11", 2026-12-15). Slice 1 built: capture and replay (`::trace capture`, `studio replay`). Not yet: autocomplete and command families, the entity/tile inspector, tracing spans and the timeline, the Jig Trace tab.
+Status: Done for now (2026-12-15): capture and replay, `::inspect`, `::trace stages`, `Tab` completion and the Jig Trace tab work. The timeline with spans, command families and replay stepping are in the backlog.
 Goal: unify developer console commands, live runtime inspection, 100 ms tick / 600 ms beat tracing, and one-command bug reproduction bundles.
 
 ## Scope
@@ -26,7 +26,7 @@ Goal: unify developer console commands, live runtime inspection, 100 ms tick / 6
 - Replay test verifying a captured bundle reproduces the exact final world state and event log via `studio replay`.
 
 ## Log
-- 2026-12-15 (status before the spring clean): **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 2 — Medium). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-dev-tools-overhaul.md`.
+- 2026-12-15 (status before the spring clean): **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](../m3-jig.md) (Priority 2 — Medium). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-dev-tools-overhaul.md`.
 - 2026-12-15: slice 1: `server::repro` (Recorder, Bundle, replay), `server::setup` (one way to build a world, shared with `main`), `::trace capture`, `studio replay`. Tests: replay of a recorded session on the open map and on the real content with scripts, a live-runner capture replayed, a changed input caught. No change to the wire protocol or saves.
 - 2026-12-15: `::trace stages` (tick time by stage group) and `::inspect [x y]` (tile, occupants, objects) added. Still not built: autocomplete and families in the chat line, click-to-inspect, correlation ids across a trace, the Jig Trace tab.
 - 2026-12-15: `Tab` completion of `::` commands in the chat line (`ChatBox.complete`, smoke-tested). Command families, argument suggestions, history and presets are not built.

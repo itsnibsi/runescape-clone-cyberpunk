@@ -1,12 +1,12 @@
 ---
-status: playtest
+status: done
 milestone: m3
 depends: [2026-12-14-ui-atlas-v2-widgets.md]
 updated: 2026-12-15
 ---
 # Jig 3a, session 1: the UI Atlas gallery as a Jig tab
 
-Status: Steps 1-5 built; click through it in your own editor.
+Status: Done for now (2026-12-15): the gallery is good enough; the rest is in the backlog.
 (m3-jig item 7). Editor tooling plus a small client change; no protocol, save or server change.
 
 ## Goal
@@ -54,4 +54,4 @@ answers a committed fixture), `studio godot jig` (model tests), `studio check`. 
 call it done; milestone boxes tick only when you are satisfied in play.
 
 ## Log
-- 2026-12-15 (status before the spring clean): **approved 2026-12-15; steps 1 to 5 built (the contact sheet also as `studio godot gallery --sheet`, checked by eye 2026-12-15); the stage link was run live in a headless editor on a copy of the project (`studio godot ui-live`: 38 states reported and built); not yet clicked through in your own editor.** First slice of [2026-12-14-ui-atlas-v2-widgets.md](2026-12-14-ui-atlas-v2-widgets.md)
+- 2026-12-15 (status before the spring clean): **approved 2026-12-15; steps 1 to 5 built (the contact sheet also as `studio godot gallery --sheet`, checked by eye 2026-12-15); the stage link was run live in a headless editor on a copy of the project (`studio godot ui-live`: 38 states reported and built); not yet clicked through in your own editor.** First slice of [2026-12-14-ui-atlas-v2-widgets.md](done/2026-12-14-ui-atlas-v2-widgets.md)

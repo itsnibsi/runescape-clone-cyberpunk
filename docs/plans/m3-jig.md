@@ -6,9 +6,9 @@ updated: 2026-12-15
 ---
 # Milestone 3: Jig (`tools/studio` & Godot Editor Suite)
 
-Status: Direction approved; each feature plan below needs its own approval before code.
+Status: Items 1-8 and 11 are done for now (2026-12-15; what each left out is in the backlog). Open: 9 (World Doctor), 10 (Worldsmith hierarchy and profiler), 12 (Simulation Lab), each with its first slice built.
 Origin: the Jig proposal ([archive](../archive/2026-12-14-jig-proposal.md), 61 KB: read one section, never whole), adapted to the project's settled architecture and decisions below.
-Predecessor work: close out remaining [m2-roadmap.md](done/m2-roadmap.md) F5 performance verification and Steps 3–5 of [2026-12-14-dev-tools-overhaul.md](2026-12-14-dev-tools-overhaul.md) alongside Phase 0.
+Predecessor work: close out remaining [m2-roadmap.md](done/m2-roadmap.md) F5 performance verification and Steps 3–5 of [2026-12-14-dev-tools-overhaul.md](done/2026-12-14-dev-tools-overhaul.md) alongside Phase 0.
 
 ## Settled overrides over the Jig proposal (2026-12-14)
 - **Toolchain pins:** upgrade to latest stable versions across the stack (Godot 4.8, Rust 1.100.1+, `gdext`, `cargo-nextest`, `insta`, `proptest`, `taplo`, `luau-lsp`, `stylua`), verified before pinning (`docs/tech/versions.md`).
@@ -34,16 +34,16 @@ Phases 0–2 are gated on proving one end-to-end creator workflow on **The level
 3. [x] **Jig `EditorPlugin` shell** (`done/2026-12-14-jig-plugin-shell.md`) — Godot editor dock, dashboard, clickable file/line diagnostics, `studio` bridge.
 4. [x] **Deterministic Scenario Runner & library** (`2026-12-14-scenario-runner-and-library.md`) — `TestWorld` test clock, seeded RNG, isolated SQLite fixtures, core CI gameplay scenarios.
 5. [x] **Scripts layout, semantic check & Content Explorer** (`done/2026-12-14-content-layout-and-explorer.md`) — category-based `content/scripts/server/` + `shared/` `require`, deep `content-check`, Content Explorer + dependency graph + templates.
-6. [ ] **Quest Lab vertical slice** (`2026-12-14-quest-lab-vertical-slice.md`) — `quests.toml` stage aliases & metadata, read-only Quest Graph, Quest Simulator, event timeline, safe `::reload`.
+6. [x] **Quest Lab vertical slice** (`done/2026-12-14-quest-lab-vertical-slice.md`) — `quests.toml` stage aliases & metadata, read-only Quest Graph, Quest Simulator, event timeline, safe `::reload`.
 
 ### Priority 1 — High (UI v2 & Worldsmith)
-7. [ ] **UI Atlas v2: widgets, Theme Variations & Gallery** (`2026-12-14-ui-atlas-v2-widgets.md`) — composable UI widgets, Theme Type Variations, Settings scale + item diff, upgraded Gallery.
-8. [ ] **Runtime UI Inspector & visual regression** (`2026-12-14-ui-inspector-and-visual-regression.md`) — click-to-inspect overlay, layout/clipping diagnostics, screenshot regression, `GdUnit4` spike.
+7. [x] **UI Atlas v2: widgets, Theme Variations & Gallery** (`done/2026-12-14-ui-atlas-v2-widgets.md`) — composable UI widgets, Theme Type Variations, Settings scale + item diff, upgraded Gallery.
+8. [x] **Runtime UI Inspector & visual regression** (`done/2026-12-14-ui-inspector-and-visual-regression.md`) — click-to-inspect overlay, layout/clipping diagnostics, screenshot regression, `GdUnit4` spike.
 9. [ ] **Worldsmith: named anchors & World Doctor** (`2026-12-14-worldsmith-anchors-and-doctor.md`) — unified `PLACES`/`dev/marks.toml` anchors, connectivity/spawn/reachability/station/chunk checks with viewport focus.
 10. [ ] **Worldsmith: hierarchy, overlays & route profiler** (`2026-12-14-worldsmith-editor-and-profiler.md`) — area hierarchy dock, debug layers, spatial templates, 16.67 ms vs 100 ms profiler + Junction-to-Acres benchmark.
 
 ### Priority 2 — Medium (Observability & Balance)
-11. [ ] **Trace Deck: commands, entity inspector & repro bundles** (`2026-12-14-trace-deck-and-repro-bundles.md`) — unified `::` registry/autocomplete, live Entity/Player/Tile inspector, tick/beat timeline, `--record` / `::trace capture`.
+11. [x] **Trace Deck: commands, entity inspector & repro bundles** (`done/2026-12-14-trace-deck-and-repro-bundles.md`) — unified `::` registry/autocomplete, live Entity/Player/Tile inspector, tick/beat timeline, `--record` / `::trace capture`.
 12. [ ] **Simulation Lab: Combat, Loot & Progression Labs** (`2026-12-14-simulation-balance-labs.md`) — headless encounter DPS/TTK, N-kill drop distribution, and skill/recipe bottleneck reports.
 
 ### Priority 3 — Later (Phase 6, park until Phases 0–5 prove out)

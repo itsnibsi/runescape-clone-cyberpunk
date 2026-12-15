@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: done
 milestone: m3
 depends: [2026-12-14-trace-deck-and-repro-bundles.md]
 updated: 2026-12-15
 ---
 # Jig 5b: Trace Deck tab, click-to-inspect and an entity inspector
 
-Status: approved by you (2026-12-15). Steps 1 to 4 built; waiting for your play check of the tab. Slice 2 of [the Trace Deck plan](2026-12-14-trace-deck-and-repro-bundles.md): the pieces that exist as chat commands get a home in Jig, and the inspector learns about creatures and players. Spans, correlation ids and command families stay out (see Out of scope).
+Status: Done (2026-12-15): the Trace tab, `Alt`+click and the entity inspector work, signed off by you. Spans, correlation ids and command families are in the backlog.
 
 Goal: from the Jig panel, with the game running from F5, press a button to capture a repro, read the tick-stage report, or click something in the world and see what the server knows about it, without typing `::` commands. Also the answer to "Jig has no Trace tab".
 

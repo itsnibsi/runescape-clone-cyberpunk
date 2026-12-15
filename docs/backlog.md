@@ -116,3 +116,11 @@ repeated here.
 
 ## Tools
 - Trace tab replay is a pass or fail line. Wanted: step through a replayed capture interactively, or watch it in a dummy game view (user, 2026-12-15).
+- Left out when the Jig plans were closed "for now" (2026-12-15):
+  - UI Atlas: ItemSlot, ListRow and TabGroup widgets (when a second panel needs one); GdUnit4 spike and snapshot tests;
+    inspector click-to-pin and per-overlay diagnostics.
+  - Trace Deck: tick/beat timeline with spans and correlation ids; command families; stepping through a replay.
+  - Dev tools: `::cam`, `::time`, `::kit` (`dev/kits.toml`); keeping `arena` and the dev commands out of release builds
+    (needs a release pipeline); `::quest` (`::var` does it); marks are a dev file, so a repro that uses `::tele <mark>`
+    does not replay on another machine.
+

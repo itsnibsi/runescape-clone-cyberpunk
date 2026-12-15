@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: done
 milestone: m3
 depends: []
 updated: 2026-12-15
 ---
 # Jig 3a: UI Atlas v2 — widgets, Theme Type Variations, and Gallery
 
-Status: Approved by you (2026-12-15). Widgets, tooltip comparison, interface scale and the gallery are built; see the gallery plans and STATUS for the fixes you asked for.
+Status: Done for now (2026-12-15). Widgets (`card`, `action_button`, `meter`, `text`), tooltip comparison, interface scale and the gallery are built. ItemSlot, ListRow and TabGroup wait until a second panel needs them.
 Goal: evolve the finished UI v1 system (`ui_theme.gd` and existing panels) into **UI v2** built from Godot Theme Type Variations, composable widget primitives, and an expanded Component Gallery.
 
 ## Scope

@@ -1,7 +1,7 @@
 ---
 status: in-progress
 milestone: m3
-depends: [2026-12-14-dev-tools-overhaul.md]
+depends: []
 updated: 2026-12-15
 ---
 # Jig 4a: Worldsmith — named spatial anchors and World Doctor

@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: done
 milestone: m3
 depends: []
 updated: 2026-12-15
 ---
 # Developer tools overhaul: the arena, bookmarks, commands, flags, cropped screenshots
 
-Status: Steps 1-2 built; 3-5 (bookmarks, command palette, flags) not started; release exclusion waits for a release pipeline.
+Status: Done (2026-12-15): crop flags, the arena, bookmarks, `::hit`/`::hurt`/`::heal`/`::effect`/`::clear`/`::help`, and the `--wait`/`--cam`/`--seed`/`--no-ui`/`--only` flags with `studio godot arena`. `::xp` exists; `::quest` is `::var`; `::cam`, `::time` and `::kit` are in the backlog. The release exclusion waits for a release pipeline (backlog).
 cost a login, a world build and a full 1080p screenshot each time, and the surroundings add noise. Everything here is
 developer-only (a dev server, a debug client); nothing reaches a release build or a player's save. Nothing is final.
 Builds on `done/2026-12-11-cursors-and-dev-tools.md` (`::spawn`, `::tick`, overlays) and `docs/tech/godot-tools.md`.
