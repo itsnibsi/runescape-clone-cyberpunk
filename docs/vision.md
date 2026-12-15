@@ -176,8 +176,8 @@ The drowned city, the megacities, player housing, the depths of the landmark, th
 - **Client performance** (`plans/2026-12-15-client-performance.md`) comes before or alongside Phase 1. Crowds, a longer
   view and a town all spend the same frame budget.
 - **Art direction** refines `world/world.md` and `design/assets.md`. Update them when Phase 1 is approved.
-- **Where the town sits on the world map**, and what happens to Junction, Cokeworks and Pleasant Acres as places once
-  they are "mixed" into it, is not decided. Phase 0 should bring options.
+- **Where the town sits on the world map.** Decided 2026-12-16: the market is new, and the three places become its edges
+  (Brakeman's Cross the station end, Cokeworks the industrial end, Pleasant Acres the gated suburb up the road).
 
 ## Still open, the user's call
 - The town's name and the landmark's name.

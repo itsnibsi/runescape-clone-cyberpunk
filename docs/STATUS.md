@@ -10,8 +10,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 
 ## Waiting for you
 - **Walk the street corner** (command at the top of `world/market-town.md`): is this the look?
-- **One decision:** what happens to the three existing places. Three options with a recommendation at the end of
-  `world/review-2026-12-16.md`.
+- **Approve or change:** `plans/2026-12-16-first-street.md` (the first real street, and where it goes). Decided already:
+  the three existing places become the town's edges.
 - **Try in play:** people visible at 40 m, trees fading over fights, the softer starter dog, ability names, heaps giving as
   you salvage. The calls made without you are on top of `decision-log.md`.
 - **In progress:** `plans/2026-12-15-client-performance.md` (steps 1 to 4 built, arrival spikes and budgets left).
