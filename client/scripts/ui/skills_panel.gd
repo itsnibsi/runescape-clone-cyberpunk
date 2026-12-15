@@ -3,6 +3,9 @@ extends ScrollContainer
 ## the total. Hovering a skill gives its level and XP.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Card := preload("res://scripts/ui/widgets/card.gd")
+const Text := preload("res://scripts/ui/widgets/text.gd")
+const Meter := preload("res://scripts/ui/widgets/meter.gd")
 const ItemCounts := preload("res://scripts/item_counts.gd")
 const SkillIcon := preload("res://scripts/ui/skill_icon.gd")
 const ICON := 22.0
@@ -128,12 +131,9 @@ func _add_skill(skill: Dictionary) -> void:
 	bar.draw.connect(_paint_bar.bind(bar, progress))
 	tile.add_child(bar)
 
-	var card := PanelContainer.new()
-	card.theme_type_variation = &"Card"
-	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	var card := Card.make(tile)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.mouse_default_cursor_shape = Control.CURSOR_ARROW
-	card.add_child(tile)
 	_grid.add_child(card)
 	card.tooltip_text = _tip(skill)
 	_rows[skill.name] = {"row": card, "level": skill.level, "level_label": level, "left": left,
@@ -150,10 +150,7 @@ func _add_total() -> void:
 
 ## Sets `content` apart as one entry of the list.
 func _card(content: Control) -> PanelContainer:
-	var card := PanelContainer.new()
-	card.theme_type_variation = &"Card"
-	card.mouse_filter = Control.MOUSE_FILTER_PASS
-	card.add_child(content)
+	var card := Card.make(content)
 	_list.add_child(card)
 	return card
 
@@ -170,17 +167,13 @@ func _line(text: String, figure: Label) -> HBoxContainer:
 	return line
 
 func _label(text: String, color: Color) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.add_theme_color_override("font_color", color)
-	return label
+	return Text.label(text, color)
 
 func _icon(kind: String, px := ICON) -> Control:
 	return SkillIcon.new(kind, px)
 
 func _paint_bar(on: Control, progress: float) -> void:
-	on.draw_rect(Rect2(Vector2.ZERO, on.size), Color(0.0, 0.0, 0.0, 0.45))
-	on.draw_rect(Rect2(Vector2.ZERO, Vector2(on.size.x * progress, on.size.y)), bar_color(progress))
+	Meter.paint(on, progress, bar_color(progress))
 
 func _tip(skill: Dictionary) -> String:
 	var text: String = "%s\n%s\nXP: %s" % [skill.name, ABOUT.get(skill.name, ""), ItemCounts.grouped(skill.xp)]

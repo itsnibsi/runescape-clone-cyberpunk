@@ -15,6 +15,8 @@ Read `docs/design/interface.md` first.
   tape or scanlines. Colours and the three fonts are in `ui_theme.gd`. The concept books are no longer read: what a panel is
   made of is catalogued in `docs/design/ui-elements.md`; use that when building a new kind of panel, with no side-by-side checks.
   Textures come from `client/tools/make_ui_textures.gd`.
+- Shared pieces live in `client/scripts/ui/widgets/` (`card`, `action_button`, `meter`, `text`). Use them before writing
+  another card, button, bar or coloured label in a panel.
 - Panels keep a uniform, landscape default shape: wider rather than taller (the user's wish).
 - Every clickable thing has a clear silhouette, hover feedback, a right-click menu and an examine text.
 - Check: the headless UI smoke test (and world smoke when behaviour changes), and a screenshot you look at when the

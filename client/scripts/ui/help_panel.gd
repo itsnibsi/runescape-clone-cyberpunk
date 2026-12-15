@@ -2,6 +2,8 @@ extends "res://scripts/ui/board.gd"
 ## The help window: the developer chat commands on the left, the controls on the right. `F2`, `::help` or the `Esc`
 ## screen opens it. Pressing a command puts it in the chat line.
 
+const ActionButton := preload("res://scripts/ui/widgets/action_button.gd")
+
 ## A command was pressed; `text` is what to start the chat line with.
 signal command_picked(text: String)
 ## A place to go to was pressed (developer builds).
@@ -39,13 +41,9 @@ func _init() -> void:
 ## `commands` as `GameConnection.commands()` gives them.
 func show_commands(commands: Array) -> void:
 	for command: Dictionary in commands:
-		var button := Button.new()
-		button.text = ("%s %s" % [command.name, command.args]).strip_edges()
+		var button := ActionButton.make(("%s %s" % [command.name, command.args]).strip_edges(), _pick.bind(command))
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.focus_mode = Control.FOCUS_NONE
-		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.tooltip_text = "Put it in the chat line"
-		button.pressed.connect(_pick.bind(command))
 		_commands.add_child(button)
 		_commands.add_child(_note(command.does))
 		_buttons[command.name] = button
@@ -56,11 +54,7 @@ func show_places(places: PackedStringArray) -> void:
 	flow.add_theme_constant_override(&"h_separation", UiTheme.TIGHT)
 	flow.add_theme_constant_override(&"v_separation", UiTheme.TIGHT)
 	for place: String in places:
-		var button := Button.new()
-		button.text = place
-		button.focus_mode = Control.FOCUS_NONE
-		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		button.pressed.connect(func() -> void:
+		var button := ActionButton.make(place, func() -> void:
 			close()
 			place_picked.emit(place))
 		flow.add_child(button)

@@ -2,6 +2,9 @@ extends "res://scripts/ui/board.gd"
 ## The Settings window: a list of pages on the left, the chosen one on the right. A new kind of setting is a new page
 ## or a new row on one. It only shows what it is told and says what was picked.
 
+const Text := preload("res://scripts/ui/widgets/text.gd")
+const ActionButton := preload("res://scripts/ui/widgets/action_button.gd")
+
 ## `0` off, `1` short, `2` full.
 signal dev_view_picked(mode: int)
 ## Window face opacity picked, from `UiTheme.MIN_OPACITY` to 1.
@@ -292,18 +295,10 @@ func _page(name: String) -> VBoxContainer:
 	return page
 
 func _heading(text: String) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.add_theme_color_override(&"font_color", UiTheme.AMBER)
-	return label
+	return Text.heading(text)
 
 func _button(text: String, pressed: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.focus_mode = Control.FOCUS_NONE
-	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.pressed.connect(pressed)
-	return button
+	return ActionButton.make(text, pressed)
 
 func _command(text: String, command: String) -> Button:
 	var button := _button(text, func() -> void: command_pressed.emit(command))

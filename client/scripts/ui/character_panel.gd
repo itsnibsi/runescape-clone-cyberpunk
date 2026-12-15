@@ -2,6 +2,8 @@ extends ScrollContainer
 ## The Character window: how you fare in a fight, what your fights train, and the time you have put in.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Card := preload("res://scripts/ui/widgets/card.gd")
+const Text := preload("res://scripts/ui/widgets/text.gd")
 
 ## In the server's order of combat styles.
 const STYLES := ["Attack", "Strength", "Defence", "Controlled"]
@@ -104,15 +106,7 @@ func _add_styles() -> void:
 	_card(box)
 
 func _card(content: Control) -> void:
-	var card := PanelContainer.new()
-	card.theme_type_variation = &"Card"
-	card.mouse_filter = Control.MOUSE_FILTER_PASS
-	card.add_child(content)
-	_list.add_child(card)
+	_list.add_child(Card.make(content))
 
 func _label(text: String, color: Color) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_font_size_override("font_size", UiTheme.FONT_SMALL)
-	return label
+	return Text.label(text, color, UiTheme.FONT_SMALL)

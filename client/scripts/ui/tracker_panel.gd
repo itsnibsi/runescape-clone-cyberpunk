@@ -3,6 +3,7 @@ extends ScrollContainer
 ## (title, next step, a bar through the quest's steps, who it is for); the rest are one line. Pressing a card opens it.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Meter := preload("res://scripts/ui/widgets/meter.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
 
 const STRIPE := 4.0
@@ -164,10 +165,4 @@ func _text(text: String, color: Color, size_px: int, wrap: bool) -> Label:
 	return label
 
 func _bar(progress: float, color: Color) -> Control:
-	var bar := Control.new()
-	bar.custom_minimum_size = Vector2(0, BAR)
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.draw.connect(func() -> void:
-		bar.draw_rect(Rect2(Vector2.ZERO, bar.size), Color(0.0, 0.0, 0.0, 0.45))
-		bar.draw_rect(Rect2(Vector2.ZERO, Vector2(bar.size.x * progress, bar.size.y)), color))
-	return bar
+	return Meter.make(progress, color, BAR)
