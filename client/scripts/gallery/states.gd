@@ -260,11 +260,13 @@ func _level_card() -> Array:
 			return false
 		var first: Dictionary = panel.unlocks[0]
 		panel.announce(first.skill, first.level)
+		panel.hold()
 		return true]
 
 func _banner() -> Array:
 	var panel := Banner.new()
 	return [panel, func() -> bool:
+		panel.held = true
 		panel.announce(LONG_CHOICE, LONG_TEXT)
 		return true]
 

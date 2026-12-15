@@ -13,6 +13,8 @@ var _title := Label.new()
 var _line := Label.new()
 var _waiting: Array = []  # [title, line]
 var _left := 0.0
+## Stay up and opaque (the gallery shows it so).
+var held := false
 
 func _init() -> void:
 	theme = UiTheme.theme()
@@ -58,6 +60,9 @@ func _next() -> void:
 
 func _process(delta: float) -> void:
 	if not _panel.visible:
+		return
+	if held:
+		_panel.modulate.a = 1.0
 		return
 	_left -= delta
 	_panel.modulate.a = clampf(minf(_left, SECONDS - _left) / FADE, 0.0, 1.0)

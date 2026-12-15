@@ -149,6 +149,10 @@ func covers(point: Vector2) -> bool:
 func waits_for_click() -> bool:
 	return visible and _held == 0.0
 
+## Keep the card up until it is clicked, whatever its level (the gallery shows it so).
+func hold() -> void:
+	_held = 0.0
+
 func dismiss() -> void:
 	if not visible:
 		return

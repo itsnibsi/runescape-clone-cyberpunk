@@ -1,6 +1,6 @@
 extends VBoxContainer
-## The Abilities window: tabs by style, a grid of ability icons (dimmed while locked, with the level that opens each) and a
-## strip below with the detail of the one under the pointer: cost, cooldown, effect. A cell drags onto the ability bar.
+## The Abilities window: one scrolling list with a sub-heading for each style, a grid of ability icons under it (dimmed while
+## locked, with the level that opens each) and a strip below with the detail of the one under the pointer: cost, cooldown, effect. A cell drags onto the ability bar.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const AbilityIcon := preload("res://scripts/ui/ability_icon.gd")
@@ -20,11 +20,12 @@ signal clicked(key: String)
 
 var state: AbilityState
 
-var _tabs := HFlowContainer.new()
-var _grid := GridContainer.new()
+var _scroll := ScrollContainer.new()
+var _sections := VBoxContainer.new()
 var _name := Label.new()
 var _detail := Label.new()
-var _tab_buttons := {}  # tab -> Button
+var _headings := {}  # category -> Label
+var _grids := {}  # category -> GridContainer
 var _tab := ""
 var _cells := {}  # key -> Control
 var _built: Array = []
@@ -35,19 +36,15 @@ func _init(shared: AbilityState) -> void:
 	theme = UiTheme.theme()
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	add_theme_constant_override("separation", UiTheme.GAP)
-	_tabs.add_theme_constant_override("h_separation", UiTheme.TIGHT)
-	_tabs.add_theme_constant_override("v_separation", UiTheme.TIGHT)
-	add_child(_tabs)
-	var scroll := ScrollContainer.new()
+	var scroll := _scroll
 	scroll.theme_type_variation = &"Padded"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
-	_grid.columns = COLUMNS
-	_grid.add_theme_constant_override("h_separation", UiTheme.TIGHT)
-	_grid.add_theme_constant_override("v_separation", UiTheme.TIGHT)
-	scroll.add_child(_grid)
+	_sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sections.add_theme_constant_override("separation", UiTheme.GAP)
+	scroll.add_child(_sections)
 	add_child(scroll)
 	var strip := PanelContainer.new()
 	strip.theme_type_variation = &"Card"
@@ -75,29 +72,30 @@ func refresh() -> void:
 		cell.queue_redraw()
 	_show_detail(_hover)
 
-## The tabs, in order: one for each skill the abilities train, then the implants.
+## The categories, in order: one for each skill the abilities train, then the implants.
 func tabs() -> Array:
-	return _tab_buttons.keys()
+	return _headings.keys()
 
+## The category the last `show_ability` scrolled to (the first one until then).
 func current_tab() -> String:
 	return _tab
 
+## Scroll a category's heading into view.
 func select_tab(tab: String) -> void:
-	if not _tab_buttons.has(tab):
+	if not _headings.has(tab):
 		return
 	_tab = tab
-	for key: String in _tab_buttons:
-		_tab_buttons[key].set_pressed_no_signal(key == tab)
-	for key: String in _cells:
-		_cells[key].visible = _tab_of(state.by_key(key)) == tab
+	_scroll.ensure_control_visible(_headings[tab])
 
-## Show the tab an ability is on (so its cell can be pointed at).
+## Scroll to an ability (so its cell can be pointed at).
 func show_ability(key: String) -> void:
-	select_tab(_tab_of(state.by_key(key)))
+	_tab = _tab_of(state.by_key(key))
+	if _cells.has(key):
+		_scroll.ensure_control_visible(_cells[key])
 
-## The keys on the current tab, in order.
+## The keys listed, in order.
 func keys_shown() -> Array:
-	return _cells.keys().filter(func(key: String) -> bool: return _cells[key].visible)
+	return _cells.keys()
 
 func cell_rect(key: String) -> Rect2:
 	return _cells[key].get_global_rect()
@@ -111,13 +109,11 @@ func _tab_of(def: Dictionary) -> String:
 
 func _build() -> void:
 	_built = state.list
-	for child: Node in _tabs.get_children():
-		_tabs.remove_child(child)
+	for child: Node in _sections.get_children():
+		_sections.remove_child(child)
 		child.queue_free()
-	for child: Node in _grid.get_children():
-		_grid.remove_child(child)
-		child.queue_free()
-	_tab_buttons.clear()
+	_headings.clear()
+	_grids.clear()
 	_cells.clear()
 	var order: Array = []
 	for def: Dictionary in state.list:
@@ -127,18 +123,24 @@ func _build() -> void:
 	if state.list.any(func(d: Dictionary) -> bool: return AbilityState.of_implant(d)):
 		order.append(IMPLANTS)
 	for tab: String in order:
-		var button := Button.new()
-		button.text = tab
-		button.toggle_mode = true
-		button.add_theme_font_size_override("font_size", UiTheme.FONT_SMALL)
-		button.focus_mode = Control.FOCUS_NONE
-		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		button.pressed.connect(select_tab.bind(tab))
-		_tabs.add_child(button)
-		_tab_buttons[tab] = button
+		var heading := Label.new()
+		heading.text = tab
+		heading.theme_type_variation = &"Title"
+		heading.add_theme_font_size_override("font_size", UiTheme.FONT_SMALL)
+		heading.add_theme_color_override("font_color", UiTheme.AMBER)
+		heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_sections.add_child(heading)
+		_sections.add_child(HSeparator.new())
+		var grid := GridContainer.new()
+		grid.columns = COLUMNS
+		grid.add_theme_constant_override("h_separation", UiTheme.TIGHT)
+		grid.add_theme_constant_override("v_separation", UiTheme.TIGHT)
+		_sections.add_child(grid)
+		_headings[tab] = heading
+		_grids[tab] = grid
 	for def: Dictionary in state.list:
 		_add_cell(def)
-	select_tab(_tab if _tab_buttons.has(_tab) else ("" if order.is_empty() else order[0]))
+	_tab = _tab if _headings.has(_tab) else ("" if order.is_empty() else order[0])
 
 func _add_cell(def: Dictionary) -> void:
 	var key: String = def.key
@@ -158,7 +160,7 @@ func _add_cell(def: Dictionary) -> void:
 		cell.queue_redraw()
 		_show_detail(_hover))
 	cell.set_drag_forwarding(_drag_from.bind(key, cell), Callable(), Callable())
-	_grid.add_child(cell)
+	_grids[_tab_of(def)].add_child(cell)
 	_cells[key] = cell
 
 func _show_detail(key: String) -> void:

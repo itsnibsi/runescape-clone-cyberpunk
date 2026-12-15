@@ -8,6 +8,8 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const CloseButton := preload("res://scripts/ui/close_button.gd")
 
 const WIDTH := 540.0
+## The most a stop's name may take, so that neighbouring labels stay apart.
+const LABEL_WIDTH := 100.0
 const MAP_HEIGHT := 214.0
 ## Room kept round the drawn line for markers and labels.
 const MARGIN_X := 70.0
@@ -180,10 +182,11 @@ func _draw_map() -> void:
 			_map.draw_arc(at, DOT - 2.0, 0.0, TAU, 20, Color(UiTheme.DIM, 0.35), 2.0, true)
 		# Labels alternate above and below the line so neighbours do not run into each other.
 		var above := i % 2 == 0
-		var name_size := font.get_string_size(p.name, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_TITLE)
+		var label := _fit(font, p.name, UiTheme.FONT_TITLE)
+		var name_size := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_TITLE)
 		var note: String = "not visited yet" if not p.known else p.note
 		var y := at.y - DOT - 26.0 if above else at.y + DOT + 20.0
-		_map.draw_string(font, Vector2(at.x - name_size.x / 2.0, y), p.name, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_TITLE, strong)
+		_map.draw_string(font, Vector2(at.x - name_size.x / 2.0, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_TITLE, strong)
 		if p.here:
 			var tag := "YOU ARE HERE"
 			var width := UiTheme.tracked_width(UiTheme.FONT_SCREEN, tag, 10)
@@ -193,6 +196,12 @@ func _draw_map() -> void:
 			_map.draw_string(small, Vector2(at.x - note_size.x / 2.0, y + 15.0), note, HORIZONTAL_ALIGNMENT_LEFT, -1,
 				UiTheme.FONT_SMALL, UiTheme.DIM if p.known else Color(UiTheme.DIM, 0.4))
 	_draw_key()
+
+## `text` cut with an ellipsis to the room a label has, so a long name cannot run into its neighbour.
+func _fit(font: Font, text: String, size: int) -> String:
+	while text.length() > 1 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > LABEL_WIDTH:
+		text = text.left(text.length() - 2).strip_edges() + "…"
+	return text
 
 ## A small key in the corner: what a lit ring and a dim one mean.
 func _draw_key() -> void:

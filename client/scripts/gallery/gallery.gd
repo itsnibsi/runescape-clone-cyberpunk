@@ -21,11 +21,11 @@ const SCREEN := Vector2i(1920, 1080)
 const MARGIN := 8.0
 ## What the side windows share a frame with, and so have tabs for (as `world_view.gd` adds them).
 const SIDE_TABS := ["inventory", "equipment", "skills", "character", "journal", "abilities"]
-const BACKGROUND := Color(0.22, 0.24, 0.22)
+const BACKGROUND := Color(0.2, 0.2, 0.2)
 
 ## The states, or empty if content would not load.
 var states: Array = []
-## Where a single state stands: a canvas of the 1920 x 1080 screen, centred in the window and scrolled when the window
+## Where a single state stands: a canvas of the 1920 x 1080 screen, centred in the window and shrunk when the window
 ## is smaller. Panels are placed on it as the game places them on the screen.
 var stage := Control.new()
 ## The panel on the stage, and what holds it (its window, or the panel itself).
@@ -34,7 +34,7 @@ var shown: Control
 var _source: States  # kept, or the callables in `states` would point at nothing
 var _conn := StandIn.new()
 var _caption := Label.new()
-var _single := ScrollContainer.new()
+var _single := Control.new()
 var _sheet := ScrollContainer.new()
 var _flow := HFlowContainer.new()
 var _menu: PanelContainer
@@ -51,13 +51,12 @@ func _ready() -> void:
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_single.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_single)
-	var centred := CenterContainer.new()
-	centred.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	centred.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_single.add_child(centred)
-	stage.custom_minimum_size = Vector2(SCREEN)
+	_single.clip_contents = true
+	_single.resized.connect(_fit_stage)
+	stage.size = Vector2(SCREEN)
 	stage.clip_contents = true
-	centred.add_child(stage)
+	_single.add_child(stage)
+	_fit_stage()
 	var ground := ColorRect.new()  # the screen's own extent, so its edges can be seen
 	ground.color = BACKGROUND.darkened(0.2)
 	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -92,6 +91,15 @@ func _ready() -> void:
 			[states.map(func(s: Dictionary) -> String: return s.name)])
 	elif DisplayServer.get_name() != "headless":
 		show_state(0)
+
+## The stage is the whole 1920 x 1080 screen, shrunk to fit a smaller window and centred in it, so a state is seen
+## whole with nothing to scroll. Larger windows show it at actual size.
+func _fit_stage() -> void:
+	var fit := minf(minf(_single.size.x / SCREEN.x, _single.size.y / SCREEN.y), 1.0)
+	if fit <= 0.0:
+		return
+	stage.scale = Vector2(fit, fit)
+	stage.position = ((_single.size - Vector2(SCREEN) * fit) / 2.0).floor()
 
 ## A command from the Jig tab. `command` is what follows `jig_gallery:`. True so the debugger knows it was taken.
 func _on_message(command: String, data: Array) -> bool:

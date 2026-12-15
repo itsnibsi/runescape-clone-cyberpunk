@@ -15,8 +15,8 @@ func run(_args: PackedStringArray) -> void:
 			return _fail("'%s' did not build" % title)
 		for i in 3:
 			await get_tree().process_frame
-		var bounds: Rect2 = gallery.stage.get_global_rect()
-		var rect: Rect2 = gallery.shown.get_global_rect()
+		var bounds: Rect2 = Rect2(Vector2.ZERO, gallery.stage.size)  # in the stage's own space, which is scaled to the window
+		var rect: Rect2 = gallery.shown.get_rect()
 		if not gallery.shown.is_visible_in_tree() or rect.size.x <= 0.0 or rect.size.y <= 0.0:
 			return _fail("'%s' shows nothing" % title)
 		if not bounds.encloses(rect):
