@@ -7,7 +7,7 @@ updated: 2026-12-15
 
 # Client performance for more regions and the city
 
-Status: in progress. Steps 1 to 4 are done in code (teleport, free, batching and merging, shadows); the slicing of `land` and `water` and the budgets remain.
+Status: in progress, playtest. Steps 1 to 4 and the land/water slicing are built and measured; arrival hitches and the budgets in the tools remain (step 5); step 6 is ADR 0028.
 
 ## Goal
 Squares build without visible hitches and a dense square stays at 60 fps on a GTX 1070 at 1080p, so more regions and
@@ -52,3 +52,5 @@ No saves, items or protocol are touched, so no separate diff review is needed.
 - 2026-12-15 step 1: `route` now lists step cost by kind and renderer counts per stop. Baseline: Junction 2652 draw calls, 6850 meshes (all shadow casters), 21 lights, 17992 nodes; Cokeworks arrival 413 ms; worst steps attach 13.7 ms, free 17.8 ms, water 11.5 ms.
 - 2026-12-15 step 2: teleport builds only your own square at once, the rest over frames; stale squares freed in chunks. Arrival: Cokeworks 413 to ~125 ms, Acres 194 to ~85 ms, free at most 4.7 ms. Hidden-in-tree squares tried and reverted (+3 ms idle).
 - 2026-12-15 steps 3 and 4: unnamed plain models batched in `MultiMesh`, other multi-part models merged, small props and ground/water cast no shadow. Junction meshes 6850 to 1349, nodes 17992 to 7766, idle avg 17.5 to 9.9 ms, Cokeworks idle 9.3 to 6.8 ms; all idle p99 within 16.67 ms. Lights are 21 at most, so culling them is left out. Left: arrival still 60 to 125 ms (own square built at once; `land` and `water` steps 6 to 15 ms), world smoke flaked once on an NPC count (`::spawn` +3 for +2).
+- 2026-12-15 slicing: ground and water are queues of pieces (`land` x3, `water` x3 a square). Worst steps: land 3.5 ms (was 12), water 5 ms (was 15), objects 0.4 ms, attach 7 to 18 ms, first-use model 3 to 12 ms. Idle avg 5.5 to 9.8 ms, walking max 16.5 (Junction), 20.8, 32, 25.9 ms. Arrival max 60 / 117 / 26 / 82 ms: the square you land on is still built at once. User played it: tufts and clicking fine.
+- 2026-12-15 step 6 done as ADR 0028: no streaming ring yet.
