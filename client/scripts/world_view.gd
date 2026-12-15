@@ -96,6 +96,7 @@ var conn: Node
 var rig: Node3D
 var run_enabled := true
 var views: Dictionary = {}  # entity id -> EntityView
+var _see_through := preload("res://scripts/see_through.gd").new()
 var map: Node3D
 var _backdrop: MeshInstance3D
 var _horizon: Node3D
@@ -855,6 +856,7 @@ func _process(delta: float) -> void:
 		views[id].place(conn.entity_position(id), delta)
 		views[id].set_motion(conn.entity_motion(id))
 	var own: int = conn.own_id()
+	_see_through.update(views.get(own), views.get(_targeted), delta)
 	_update_trams(delta)
 	if views.has(own) and conn.entity_plane(own) != plane:
 		_set_plane(conn.entity_plane(own))

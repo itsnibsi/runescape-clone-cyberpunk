@@ -36,3 +36,14 @@ enabled=PackedStringArray("res://addons/map_export/plugin.cfg", "res://addons/ji
 
 timers/tooltip_delay_sec=0.0
 theme/custom_font="res://assets/third_party/fonts/inter/Inter.ttf"
+
+[shader_globals]
+
+see_through_self={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+see_through_target={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

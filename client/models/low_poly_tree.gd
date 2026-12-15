@@ -46,10 +46,10 @@ func _grow() -> void:
 				var to := from + Vector3(_rng.randf_range(-0.9, 0.9), _rng.randf_range(0.35, 0.9), _rng.randf_range(-0.9, 0.9))
 				_limb(bark, from, to, 0.06, 0.02)
 
-func _material(color: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	m.roughness = 1.0
+func _material(color: Color) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://models/tree.gdshader")
+	m.set_shader_parameter("albedo", color)
 	return m
 
 func _add(mesh: Mesh, at: Transform3D) -> void:

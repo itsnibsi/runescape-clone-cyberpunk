@@ -117,6 +117,9 @@ Stylised rather than realistic: modest shapes, small flattened textures (`client
 adding third-party art). After sundown: dim blue dusk, with the sodium yard lamps as the main light. Fires and burn barrels smoke and waver
 (`client/scripts/flicker.gd`); a few lamps waver now and then.
 
+Trees open a dithered hole where they stand between the camera and the player, or the creature being fought
+(`client/models/tree.gdshader`, fed by `client/scripts/see_through.gd`); their shadows stay whole.
+
 ## Horizon and sky
 `sky.gdshader` is the sky (afterglow band, stars, moon, slow clouds); below the horizon it is the horizon colour, and the
 fog uses the same colour (`Horizon.HORIZON`), so far land fades into the sky with no edge. `horizon.gd` follows the
