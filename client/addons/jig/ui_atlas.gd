@@ -7,6 +7,8 @@ extends VBoxContainer
 const Model := preload("res://addons/jig/gallery_model.gd")
 
 signal open_script(path: String, line: int)
+## The editor shows its Output or Debugger panel when a scene starts; the plugin answers by showing Jig again.
+signal keep_open
 
 const STAGE_SCENE := "res://gallery.tscn"
 const SHEET_PATH := "res://.godot/jig/gallery_sheet.png"
@@ -132,8 +134,13 @@ func _open_stage() -> void:
 		return
 	EditorInterface.play_custom_scene(STAGE_SCENE)
 	_status.text = "Starting the stage..."
+	keep_open.emit()
+	await get_tree().create_timer(0.4).timeout
+	keep_open.emit()
 
 func _on_connection(connected: bool) -> void:
+	if connected:
+		keep_open.emit()
 	if not connected:
 		_names = []
 		_broken = []

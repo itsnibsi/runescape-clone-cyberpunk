@@ -47,6 +47,7 @@ func _enter_tree() -> void:
 	_ui_atlas = UiAtlas.new()
 	_ui_atlas.link = _gallery_link
 	_ui_atlas.open_script.connect(_edit_script)
+	_ui_atlas.keep_open.connect(func() -> void: make_bottom_panel_item_visible(dock))
 	dock.add_tab("UI", _ui_atlas)
 	add_control_to_bottom_panel(dock, "Jig")
 	if "--quit-after-jig-smoke" in OS.get_cmdline_user_args():

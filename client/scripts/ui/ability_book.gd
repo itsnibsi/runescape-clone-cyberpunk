@@ -1,6 +1,7 @@
 extends VBoxContainer
 ## The Abilities window: one scrolling list with a sub-heading for each style, a grid of ability icons under it (dimmed while
-## locked, with the level that opens each) and a strip below with the detail of the one under the pointer: cost, cooldown, effect. A cell drags onto the ability bar.
+## locked, with the level that opens each). Pointing at one gives its detail as a tooltip: cost, cooldown, effect. A cell drags
+## onto the ability bar.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const AbilityIcon := preload("res://scripts/ui/ability_icon.gd")
@@ -20,11 +21,7 @@ signal clicked(key: String)
 var state: AbilityState
 
 var _scroll := ScrollContainer.new()
-var _stack := Control.new()  # the list, with the detail laid over it while an ability is pointed at
-var _strip := PanelContainer.new()
 var _sections := VBoxContainer.new()
-var _name := Label.new()
-var _detail := Label.new()
 var _headings := {}  # category -> Label
 var _grids := {}  # category -> GridContainer
 var _tab := ""
@@ -38,11 +35,6 @@ func _init(shared: AbilityState) -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	add_theme_constant_override("separation", UiTheme.GAP)
 	var scroll := _scroll
-	_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_stack.mouse_filter = Control.MOUSE_FILTER_PASS
-	add_child(_stack)
-	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scroll.theme_type_variation = &"Padded"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -51,25 +43,7 @@ func _init(shared: AbilityState) -> void:
 	_sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_sections.add_theme_constant_override("separation", UiTheme.GAP)
 	scroll.add_child(_sections)
-	_stack.add_child(scroll)
-	var strip := _strip
-	strip.theme_type_variation = &"Card"
-	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var text := VBoxContainer.new()
-	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text.add_theme_constant_override("separation", UiTheme.TIGHT)
-	_name.add_theme_color_override("font_color", UiTheme.AMBER)
-	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_detail.theme_type_variation = &"Note"
-	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail.custom_minimum_size = Vector2(0.0, 48.0)
-	_detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text.add_child(_name)
-	text.add_child(_detail)
-	strip.add_child(text)
-	strip.visible = false
-	_stack.add_child(strip)
-	_show_detail("")
+	add_child(scroll)
 	state.changed.connect(refresh)
 
 func refresh() -> void:
@@ -77,7 +51,7 @@ func refresh() -> void:
 		_build()
 	for cell: Control in _cells.values():
 		cell.queue_redraw()
-	_show_detail(_hover)
+	_set_tooltips()
 
 ## The categories, in order: one for each skill the abilities train, then the implants.
 func tabs() -> Array:
@@ -107,9 +81,9 @@ func keys_shown() -> Array:
 func cell_rect(key: String) -> Rect2:
 	return _cells[key].get_global_rect()
 
-## The detail strip's two parts, for tests.
-func detail() -> PackedStringArray:
-	return PackedStringArray([_name.text, _detail.text])
+## What pointing at an ability says, for tests.
+func tooltip(key: String) -> String:
+	return _cells[key].tooltip_text
 
 func _tab_of(def: Dictionary) -> String:
 	return IMPLANTS if AbilityState.of_implant(def) else String(def.skill)
@@ -147,6 +121,7 @@ func _build() -> void:
 		_grids[tab] = grid
 	for def: Dictionary in state.list:
 		_add_cell(def)
+	_set_tooltips()
 	_tab = _tab if _headings.has(_tab) else ("" if order.is_empty() else order[0])
 
 func _add_cell(def: Dictionary) -> void:
@@ -159,31 +134,19 @@ func _add_cell(def: Dictionary) -> void:
 	cell.gui_input.connect(_on_input.bind(key, cell))
 	cell.mouse_entered.connect(func() -> void:
 		_hover = key
-		cell.queue_redraw()
-		_show_detail(key))
+		cell.queue_redraw())
 	cell.mouse_exited.connect(func() -> void:
 		if _hover == key:
 			_hover = ""
-		cell.queue_redraw()
-		_show_detail(_hover))
+		cell.queue_redraw())
 	cell.set_drag_forwarding(_drag_from.bind(key, cell), Callable(), Callable())
 	_grids[_tab_of(def)].add_child(cell)
 	_cells[key] = cell
 
-func _show_detail(key: String) -> void:
-	var def := state.by_key(key)
-	_strip.visible = not def.is_empty()
-	if def.is_empty():
-		_name.text = ""
-		_detail.text = ""
-		return
-	# Over the foot of the list, or its head when the ability pointed at is in the lower half, so it never covers it.
-	var low: bool = _cells.has(key) and _cells[key].get_global_rect().get_center().y > _stack.get_global_rect().get_center().y
-	_strip.set_anchors_preset(Control.PRESET_TOP_WIDE if low else Control.PRESET_BOTTOM_WIDE)
-	_strip.grow_vertical = Control.GROW_DIRECTION_END if low else Control.GROW_DIRECTION_BEGIN
-	var lines := AbilityBar.tooltip_of(state, def).split("\n")
-	_name.text = lines[0]
-	_detail.text = "\n".join(lines.slice(1))
+func _set_tooltips() -> void:
+	for key: String in _cells:
+		var def := state.by_key(key)
+		_cells[key].tooltip_text = "" if def.is_empty() else AbilityBar.tooltip_of(state, def)
 
 func _is_open(def: Dictionary) -> bool:
 	return not state.locked(def) and (not AbilityState.of_implant(def) or def.id in state.given)

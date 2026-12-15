@@ -858,12 +858,9 @@ XP: 14,000,000" or panel.total() != 99:
 	if book.current_tab() != "Implants":
 		return "the book is on %s after showing an implant" % book.current_tab()
 	book.select_tab("Attack")
-	book._show_detail("ability.one_two")
-	if book.detail()[0] != "One-two" or "Needs Attack 10." not in book.detail()[1]:
-		return "the detail strip reads %s" % [book.detail()]
-	book._show_detail("")
-	if not book.detail()[1].is_empty():
-		return "the strip is not empty with nothing pointed at: %s" % [book.detail()]
+	var tip: String = book.tooltip("ability.one_two")
+	if not tip.begins_with("One-two") or "Needs Attack 10." not in tip:
+		return "pointing at One-two says %s" % tip
 	book.queue_free()
 	var markup_problem: String = load("res://scripts/markup.gd").check()
 	if not markup_problem.is_empty():
