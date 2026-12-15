@@ -146,7 +146,7 @@ impl Default for WorldConfig {
 }
 
 /// One entry of a tick's input queue, in arrival order.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum WorldInput {
     Join(ConnId, Box<PlayerProfile>),
     Intent(ConnId, ClientMessage),
@@ -903,6 +903,11 @@ impl World {
     /// Most messages one tick takes from one connection.
     pub fn intent_cap(&self) -> usize {
         self.cfg.max_intents_per_player_per_tick
+    }
+
+    /// The seed this world's randomness started from.
+    pub fn seed(&self) -> u64 {
+        self.cfg.seed
     }
 
     pub fn is_dev(&self) -> bool {

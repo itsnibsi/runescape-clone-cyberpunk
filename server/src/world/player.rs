@@ -4,6 +4,7 @@ use super::combat::Creature;
 use super::interaction::Action;
 use super::scene::ObjectKey;
 use super::skills::Work;
+use serde::{Deserialize, Serialize};
 use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
 use shared::inventory::{Container, SlotItem};
@@ -16,11 +17,11 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 pub struct PlayerId(pub u32);
 
 /// Identity of one network connection, allocated by the network layer.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct ConnId(pub u64);
 
 /// Who is joining: loaded from storage by the login flow before the world ever sees the player.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlayerProfile {
     /// Database id of the character (saves are keyed by it).
     pub character_id: i64,

@@ -6,3 +6,6 @@
 *.import
 /client/bin/
 .env
+
+# Repro bundles written by ::trace capture
+/repro/

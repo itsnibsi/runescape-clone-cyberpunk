@@ -26,6 +26,11 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
   `say`, `relog`, `wait`, ...) and `[[expect]]`s (var, item, banked, worn, xp, charge, cache, pos, said; `after = N`).
   Failures print the `[tick/beat]` timeline (`SAY`, `MSG`, `VARS`, `INV`, `STEP`, `SCRIPT` with script cost against
   the 100 000 budget). `cargo test` runs them too.
+- **Repro bundles:** on a dev server `::trace capture [name]` writes `repro/<name>.json`: the seed and every input the world was
+  given each tick since the server started, with the world's digest at that moment. `studio replay repro/<name>.json` builds the
+  same world from `content/` and feeds it the inputs; it passes if the digest matches. A bundle says `complete: false` when
+  scripts were reloaded (`::reload` or an edit) or more than 200 000 inputs came in, since a replay cannot follow that. Code:
+  `server/src/repro.rs`, `setup.rs`, `bin/replay.rs`. Not yet: a screenshot, the trace spans, the Jig Trace tab.
 - Snapshot tests use `insta`: review with `cargo insta review` (or accept by moving `.snap.new` files when it is absent).
 
 ## Build and play

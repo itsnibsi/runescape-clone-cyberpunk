@@ -222,6 +222,7 @@ impl World {
             Some("::spawn") => return self.spawn_command(id, words, out),
             // The tick runner answers this one before the world sees it.
             Some("::tick") => return tell(player, "There is no tick loop to hold here.", out),
+            Some("::trace") => return tell(player, "There is no tick loop to record here.", out),
             Some("::var") => return self.var_command(id, words, out),
             Some("::adrenaline") => {
                 let usage = "Usage: ::adrenaline <0-100>";

@@ -12,6 +12,8 @@ use shared::protocol::{ClientMessage, RecoveryCache};
 
 pub struct TestWorld {
     pub world: World,
+    /// When set, keeps what each tick is given, as the tick runner does for `::trace capture`.
+    pub recorder: Option<crate::repro::Recorder>,
     queued: Vec<WorldInput>,
     next_conn: u64,
     next_character: i64,
@@ -19,6 +21,19 @@ pub struct TestWorld {
 }
 
 impl TestWorld {
+    /// An already built world, such as one from `setup::build_world`.
+    pub fn from_world(world: World) -> Self {
+        let spawn = world.spawn();
+        Self {
+            world,
+            recorder: None,
+            queued: Vec::new(),
+            next_conn: 1,
+            next_character: 1,
+            spawn,
+        }
+    }
+
     /// Open ground, default spawn `(32, 32, 0)`.
     pub fn new() -> Self {
         Self::with_map(WorldConfig::default(), open_map())
@@ -32,6 +47,7 @@ impl TestWorld {
         let cfg_spawn = cfg.spawn;
         Self {
             world: World::with_scene(cfg, map, scene),
+            recorder: None,
             queued: Vec::new(),
             next_conn: 1,
             next_character: 1,
@@ -241,7 +257,11 @@ impl TestWorld {
 
     /// Run one tick with everything queued so far.
     pub fn step_one(&mut self) -> Vec<Outbound> {
-        self.world.tick(std::mem::take(&mut self.queued))
+        let inputs = std::mem::take(&mut self.queued);
+        if let Some(recorder) = &mut self.recorder {
+            recorder.record(self.world.tick_count(), &inputs);
+        }
+        self.world.tick(inputs)
     }
 
     /// Run `n` ticks; queued inputs go into the first. Returns all outbound messages in order.

@@ -1,7 +1,7 @@
 //! The developer chat commands a dev server answers to, listed once for the help window.
 
 /// `(name, arguments, what it does)`. The server handles each in `World::command`.
-pub const COMMANDS: [(&str, &str, &str); 11] = [
+pub const COMMANDS: [(&str, &str, &str); 12] = [
     (
         "::tele",
         "<place> | <x> <y> [level]",
@@ -43,6 +43,11 @@ pub const COMMANDS: [(&str, &str, &str); 11] = [
         "::tick",
         "pause | step [ticks] | resume",
         "Hold the server's ticks and run them by hand. A beat is 6 ticks.",
+    ),
+    (
+        "::trace",
+        "capture [name]",
+        "Save everything this server was given since it started to repro/<name>.json; `studio replay` runs it again.",
     ),
     (
         "::die",

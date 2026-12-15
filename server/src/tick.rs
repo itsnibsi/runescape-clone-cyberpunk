@@ -6,6 +6,7 @@
 
 use crate::online::OnlineClaim;
 use crate::persist::PersistHandle;
+use crate::repro::Recorder;
 use crate::script::Reloader;
 use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::{Outbound, World, WorldInput};
@@ -274,6 +275,7 @@ impl TickRunner {
         let ticks = Arc::new(AtomicU64::new(0));
         let players = Arc::new(AtomicUsize::new(0));
         let stats = world.is_dev().then(TickStats::default);
+        let recorder = world.is_dev().then(|| Recorder::new(world.seed(), true));
         let state = LoopState {
             stats,
             world,
@@ -289,6 +291,7 @@ impl TickRunner {
             claims: HashMap::new(),
             leaving: Vec::new(),
             reloader,
+            recorder,
             inputs: Vec::new(),
             paused: false,
             steps: 0,
@@ -325,6 +328,8 @@ struct LoopState {
     /// Only a dev server tells clients how long its ticks take.
     stats: Option<TickStats>,
     reloader: Option<Reloader>,
+    /// What the world was given each tick, kept on a dev server for `::trace capture`.
+    recorder: Option<Recorder>,
     /// Waiting for the next tick that runs.
     inputs: Vec<WorldInput>,
     /// Held by `::tick pause`: no tick runs unless `steps` says so.
@@ -345,6 +350,10 @@ impl LoopState {
             && let Some(loaded) = reloader.poll(asked)
         {
             self.world.reload(loaded);
+            // Scripts changed under the world, not through its inputs.
+            if let Some(recorder) = &mut self.recorder {
+                recorder.lose_track();
+            }
         }
     }
 
@@ -392,6 +401,9 @@ impl LoopState {
             self.steps -= 1;
         }
         let inputs = std::mem::take(&mut self.inputs);
+        if let Some(recorder) = &mut self.recorder {
+            recorder.record(self.world.tick_count(), &inputs);
+        }
         let drained = Instant::now();
         let outbound = self.world.tick(inputs);
         let saves = self.world.drain_saves();
@@ -463,9 +475,16 @@ impl LoopState {
                         && let ClientMessage::Say { text } = &msg
                     {
                         let mut words = text.split_whitespace();
-                        if words.next() == Some("::tick") {
-                            self.tick_command(conn, TickCommand::parse(words));
-                            continue;
+                        match words.next() {
+                            Some("::tick") => {
+                                self.tick_command(conn, TickCommand::parse(words));
+                                continue;
+                            }
+                            Some("::trace") => {
+                                self.trace_command(conn, words.next(), words.next());
+                                continue;
+                            }
+                            _ => {}
                         }
                     }
                     self.queue_intent(conn, msg);
@@ -516,6 +535,39 @@ impl LoopState {
         };
         if let Some(tx) = self.conns.get(&conn) {
             // A full queue only misses the answer.
+            let _ = tx.try_send(ServerMessage::GameMessage {
+                text,
+                speaker: None,
+            });
+        }
+    }
+
+    /// `::trace capture [name]`: write the repro bundle and say where it went.
+    fn trace_command(&mut self, conn: ConnId, what: Option<&str>, name: Option<&str>) {
+        let text = match (what, &self.recorder) {
+            (Some("capture"), Some(recorder)) => {
+                let bundle = recorder.bundle(&self.world);
+                let name = name.map_or_else(
+                    || format!("capture-{}", bundle.ticks),
+                    crate::repro::safe_name,
+                );
+                let path = std::path::Path::new("repro").join(format!("{name}.json"));
+                let written = std::fs::create_dir_all("repro")
+                    .and_then(|()| std::fs::write(&path, serde_json::to_vec(&bundle)?.as_slice()));
+                match written {
+                    Ok(()) => format!(
+                        "Saved {} ({} ticks, {} inputs{}).",
+                        path.display(),
+                        bundle.ticks,
+                        bundle.inputs.len(),
+                        if bundle.complete { "" } else { ", incomplete" }
+                    ),
+                    Err(e) => format!("Could not save {}: {e}", path.display()),
+                }
+            }
+            _ => "Usage: ::trace capture [name]".to_string(),
+        };
+        if let Some(tx) = self.conns.get(&conn) {
             let _ = tx.try_send(ServerMessage::GameMessage {
                 text,
                 speaker: None,
@@ -912,6 +964,43 @@ mod tests {
             std::mem::replace(&mut last, now) == now
         });
         last
+    }
+
+    #[test]
+    fn trace_capture_saves_a_bundle_that_replays() {
+        let r = dev_rig();
+        let (conn, mut rx) = connect(&r, 1, 1024);
+        eventually("joined", || r.handle.player_count() == 1);
+        send(&r, conn, walk(40));
+        command(&r, conn, "::trace capture runner_capture_test");
+        let mut said = String::new();
+        eventually("the answer", || {
+            while let Ok(msg) = rx.try_recv() {
+                if let ServerMessage::GameMessage { text, .. } = msg
+                    && text.starts_with("Saved")
+                {
+                    said = text;
+                }
+            }
+            !said.is_empty()
+        });
+        r.handle.shutdown();
+        let path = std::path::Path::new("repro/runner_capture_test.json");
+        let bundle: crate::repro::Bundle =
+            serde_json::from_slice(&std::fs::read(path).expect("it was written")).expect("parses");
+        let _ = std::fs::remove_file(path);
+        let _ = std::fs::remove_dir("repro");
+        assert!(said.contains("runner_capture_test.json"), "{said}");
+        assert!(bundle.complete && bundle.dev);
+        let world = World::new(
+            WorldConfig {
+                dev: true,
+                seed: bundle.seed,
+                ..WorldConfig::default()
+            },
+            open_map(),
+        );
+        assert_eq!(crate::repro::replay(&bundle, world), Ok(bundle.digest));
     }
 
     #[test]

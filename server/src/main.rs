@@ -2,7 +2,6 @@
 use server::cli::{USAGE, parse_args};
 use server::net::{ServerConfig, start_server};
 use server::script::{Reloader, ScriptHost, read_sources};
-use server::world::WorldConfig;
 use server::world::scene::Scene;
 use shared::content::{Content, ContentError, Kind};
 use shared::map::load_maps;
@@ -65,24 +64,11 @@ async fn main() {
 
     tracing::info!(squares = map.squares, spawn = ?map.spawn, "maps loaded");
 
-    // A clinic is wherever a placed NPC marked `clinic` stands; a knocked-out player wakes at the nearest.
-    let clinics: Vec<_> = map
-        .npcs
-        .iter()
-        .filter(|n| content.defs.npcs.get(&n.key).is_some_and(|d| d.clinic))
-        .map(|n| shared::coords::TileCoord::new(n.x, n.y, n.plane))
-        .collect();
-    let zones = shared::zones::load(&cli.content).unwrap_or_else(|e| {
-        eprintln!("{e}");
-        std::process::exit(1);
-    });
-    let mut world = WorldConfig {
-        spawn: map.spawn,
-        clinics,
-        zones,
-        dev: cli.dev,
-        ..WorldConfig::default()
-    };
+    let mut world = server::setup::world_config(&cli.content, &content, &map, cli.dev)
+        .unwrap_or_else(|e| {
+            eprintln!("{e}");
+            std::process::exit(1);
+        });
     if let Some(n) = cli.autosave_ticks {
         world.autosave_ticks = n;
     }
