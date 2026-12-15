@@ -6,6 +6,7 @@ const Model := preload("res://addons/jig/diagnostics_model.gd")
 const Explorer := preload("res://addons/jig/explorer_model.gd")
 const Quests := preload("res://addons/jig/quest_model.gd")
 const GalleryModel := preload("res://addons/jig/gallery_model.gd")
+const LinkModel := preload("res://addons/jig/link_model.gd")
 const DIR := "res://addons/jig/fixtures/"
 
 var _failures: Array[String] = []
@@ -22,6 +23,7 @@ func _init() -> void:
 	_explorer_ordering()
 	_quests()
 	_gallery()
+	_link()
 	if _failures.is_empty():
 		print("JIG_TEST_OK")
 		quit(0)
@@ -234,3 +236,23 @@ func _gallery() -> void:
 	for family: String in GalleryModel.PANELS:
 		_eq(ResourceLoader.exists(GalleryModel.PANELS[family]), true, "gallery: %s's script exists" % family)
 	_eq(GalleryModel.message("state"), "jig_gallery:state", "gallery: message name")
+
+## The game's end of the Trace tab's link: lines heard after a command go back with its id once things have gone quiet.
+func _link() -> void:
+	var x := LinkModel.Exchange.new()
+	_eq(x.ready(0), [], "link: nothing asked, nothing ready")
+	x.ask(1, "::trace stages", 1000)
+	x.hear("Input 0.2 ms", 1100)
+	x.hear("Pathfinding 0.4 ms", 1200)
+	_eq(x.ready(1300), [], "link: still talking, not ready")
+	_eq(x.ready(1200 + LinkModel.QUIET_MS), [{"id": 1, "lines": ["Input 0.2 ms", "Pathfinding 0.4 ms"]}], "link: quiet, answered")
+	_eq(x.ready(9999), [], "link: answered once")
+	x.ask(2, "::inspect", 5000)
+	_eq(x.ready(5000 + LinkModel.QUIET_MS), [{"id": 2, "lines": []}], "link: no reply is an empty answer")
+	x.ask(3, "::noisy", 6000)
+	for i in 10:
+		x.hear("line %d" % i, 6000 + i * 400)
+	_eq(x.ready(6000 + LinkModel.MAX_MS).size(), 1, "link: a steady stream is cut off after MAX_MS")
+	x.hear("a stray line", 20000)
+	_eq(x.ready(30000), [], "link: lines nobody asked for are dropped")
+	_eq(LinkModel.message("say"), "jig_link:say", "link: message name")

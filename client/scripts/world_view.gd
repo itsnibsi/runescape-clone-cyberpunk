@@ -229,6 +229,9 @@ func _ready() -> void:
 	shop.conn = conn
 	making.conn = conn
 	conn.set_dev(OS.is_debug_build())  # `::item` and friends, on our own server only
+	var link := get_node_or_null("/root/JigLink")
+	if link != null and OS.is_debug_build():
+		link.say_requested.connect(_say)
 	if not conn.start_local(_server_path(), content_path(), _db_path(), _player_name()):
 		_show_banner(conn.last_error())
 		start_failed.emit.call_deferred(conn.last_error())
@@ -877,6 +880,9 @@ func _handle_event(event: Dictionary) -> void:
 					views[event.speaker].face(views[conn.own_id()].position)
 			else:
 				notify(event.text, _acting)
+			var link := get_node_or_null("/root/JigLink")  # the Jig panel's link, in the editor's own runs
+			if link != null:
+				link.heard(event.text)
 		"chat":
 			messages.add_line(event.text, event.name)
 			if views.has(event.speaker):

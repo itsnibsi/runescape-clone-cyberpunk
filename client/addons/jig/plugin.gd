@@ -10,6 +10,7 @@ const QuestLab := preload("res://addons/jig/quest_lab.gd")
 const UiAtlas := preload("res://addons/jig/ui_atlas.gd")
 const GalleryModel := preload("res://addons/jig/gallery_model.gd")
 const GalleryLink := preload("res://addons/jig/gallery_link.gd")
+const JigLink := preload("res://addons/jig/jig_link.gd")
 const QuestModel := preload("res://addons/jig/quest_model.gd")
 const ExplorerModel := preload("res://addons/jig/explorer_model.gd")
 const Model := preload("res://addons/jig/diagnostics_model.gd")
@@ -21,6 +22,7 @@ var _explorer: Control
 var _quest_lab: Control
 var _ui_atlas: Control
 var _gallery_link: EditorDebuggerPlugin
+var _jig_link: EditorDebuggerPlugin
 
 func _enter_tree() -> void:
 	var settings := EditorInterface.get_editor_settings()
@@ -44,6 +46,8 @@ func _enter_tree() -> void:
 	dock.add_tab("Quests", _quest_lab)
 	_gallery_link = GalleryLink.new()
 	add_debugger_plugin(_gallery_link)
+	_jig_link = JigLink.new()
+	add_debugger_plugin(_jig_link)
 	_ui_atlas = UiAtlas.new()
 	_ui_atlas.link = _gallery_link
 	_ui_atlas.open_script.connect(_edit_script)
@@ -56,6 +60,9 @@ func _enter_tree() -> void:
 		_live_smoke.call_deferred()
 
 func _exit_tree() -> void:
+	if _jig_link:
+		remove_debugger_plugin(_jig_link)
+		_jig_link = null
 	if _gallery_link:
 		remove_debugger_plugin(_gallery_link)
 		_gallery_link = null

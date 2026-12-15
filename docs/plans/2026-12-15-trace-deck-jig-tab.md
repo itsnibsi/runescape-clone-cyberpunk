@@ -6,7 +6,7 @@ updated: 2026-12-15
 ---
 # Jig 5b: Trace Deck tab, click-to-inspect and an entity inspector
 
-Status: approved by you (2026-12-15). Steps 1 and 2 built. Slice 2 of [the Trace Deck plan](2026-12-14-trace-deck-and-repro-bundles.md): the pieces that exist as chat commands get a home in Jig, and the inspector learns about creatures and players. Spans, correlation ids and command families stay out (see Out of scope).
+Status: approved by you (2026-12-15). Steps 1 to 3 built. Slice 2 of [the Trace Deck plan](2026-12-14-trace-deck-and-repro-bundles.md): the pieces that exist as chat commands get a home in Jig, and the inspector learns about creatures and players. Spans, correlation ids and command families stay out (see Out of scope).
 
 Goal: from the Jig panel, with the game running from F5, press a button to capture a repro, read the tick-stage report, or click something in the world and see what the server knows about it, without typing `::` commands. Also the answer to "Jig has no Trace tab".
 
@@ -34,3 +34,4 @@ Goal: from the Jig panel, with the game running from F5, press a button to captu
 - 2026-12-15: approved. Step 1: `::inspect npc <id>` and `::inspect player <id>` (`inspect.rs`, 3 tests). Quest vars of the player are not in it yet.
 - 2026-12-15: step 2: `Alt`+click (debug builds) sends `::inspect npc <id>` or `::inspect x y` (`WorldView.inspect_at`, `inspect_line` smoke-tested). Other players are not click targets, so only creatures and tiles; objects are covered by the tile line.
 - 2026-12-15: step 2 widened: `::inspect item <id>`, ground items in the tile report, and `Alt`+click takes the nearest thing of any kind (creature, ground item, object by its tile, recovery cache). Other players are still not click targets.
+- 2026-12-15: step 3: `link_model.gd` (Exchange, tested in `model_test.gd`), `jig_link.gd` (editor), `game_side.gd` autoload `JigLink`, a hook in `world_view.gd`, ADR 0026. The live round trip is not tested end to end yet; step 4's tab is its first user.

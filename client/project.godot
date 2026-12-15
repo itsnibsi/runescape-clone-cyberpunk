@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 [autoload]
 
 ErrorCopy="*res://addons/error_copy/game_side.gd"
+JigLink="*res://addons/jig/game_side.gd"
 
 [display]
 
