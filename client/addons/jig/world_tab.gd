@@ -10,6 +10,8 @@ const Exporter := preload("res://addons/map_export/exporter.gd")
 const AREAS := "res://areas"
 
 var bridge: Node
+## Draws the findings in the 3D view (`world_gizmo.gd`).
+var gizmo: EditorNode3DGizmoPlugin
 var _rows: Array = []
 var _status: Label
 var _run: Button
@@ -29,6 +31,12 @@ func _ready() -> void:
 	_run.focus_mode = Control.FOCUS_NONE
 	_run.pressed.connect(_start)
 	bar.add_child(_run)
+	var clear := Button.new()
+	clear.text = "Clear markers"
+	clear.tooltip_text = "Remove the red markers from the 3D view"
+	clear.focus_mode = Control.FOCUS_NONE
+	clear.pressed.connect(func() -> void: gizmo.show_markers([]))
+	bar.add_child(clear)
 	_status = Label.new()
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.text = "Not run yet."
@@ -43,6 +51,7 @@ func _ready() -> void:
 	bridge.finished.connect(_on_finished)
 
 func _start() -> void:
+	gizmo.show_markers([])
 	# The doctor reads the exported maps, not the scenes: save, and export if they differ, so it never judges stale ones.
 	EditorInterface.save_all_scenes()
 	var stale := Exporter.export_all(true)
