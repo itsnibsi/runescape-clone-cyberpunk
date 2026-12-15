@@ -207,7 +207,7 @@ impl World {
         self.hands_changed(id, stack.item, i64::from(stack.count), reason);
     }
 
-    /// `::item <name> [count]`, `::var`, `::setlevel`, `::tele`, `::home`, `::run`, `::die`, `::spawn` and `::reload`, on a dev server.
+    /// `::item <name> [count]`, `::var`, `::setlevel`, `::tele`, `::home`, `::run`, `::snap`, `::die`, `::spawn` and `::reload`, on a dev server.
     pub(super) fn command(&mut self, id: PlayerId, text: &str, out: &mut Vec<Outbound>) {
         let Some(player) = self.players.get_mut(&id) else {
             return;
@@ -251,6 +251,11 @@ impl World {
                     "off"
                 };
                 return tell(player, format!("Endless run is {state}."), out);
+            }
+            Some("::snap") => {
+                player.instant_move = !player.instant_move;
+                let state = if player.instant_move { "on" } else { "off" };
+                return tell(player, format!("Instant move is {state}."), out);
             }
             Some("::reload") => {
                 self.reload_wanted = true;

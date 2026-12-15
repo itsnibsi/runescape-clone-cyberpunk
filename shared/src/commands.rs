@@ -1,7 +1,7 @@
 //! The developer chat commands a dev server answers to, listed once for the help window.
 
 /// `(name, arguments, what it does)`. The server handles each in `World::command`.
-pub const COMMANDS: [(&str, &str, &str); 13] = [
+pub const COMMANDS: [(&str, &str, &str); 14] = [
     (
         "::tele",
         "<place> | <x> <y> [level]",
@@ -12,6 +12,11 @@ pub const COMMANDS: [(&str, &str, &str); 13] = [
         "::run",
         "",
         "Turn endless run energy on or off, until you log out.",
+    ),
+    (
+        "::snap",
+        "",
+        "Turn instant move on or off: a click puts you on the tile with no walking, until you log out.",
     ),
     (
         "::item",

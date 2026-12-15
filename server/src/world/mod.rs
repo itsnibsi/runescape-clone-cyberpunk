@@ -542,6 +542,7 @@ impl World {
                 ran: false,
                 half_paid: false,
                 endless_run: false,
+                instant_move: false,
                 played: 0,
                 rested: 0,
                 chat_ready: 0,
@@ -627,6 +628,20 @@ impl World {
             })
             .collect();
         for player in self.players.values_mut() {
+            // `::snap`: the whole path in one tick, seen by onlookers as a jump.
+            if player.instant_move
+                && let Some(&last) = player.path.back()
+            {
+                player.path.clear();
+                player.pos = last;
+                player.busy = 0;
+                self.jumped.insert(player.id.0);
+                self.pending_out.push(Outbound {
+                    conn: player.conn,
+                    msg: ServerMessage::Teleported { at: last },
+                });
+                continue;
+            }
             if player.busy == 0
                 && let Some(step) = player.path.pop_front()
             {

@@ -18,7 +18,7 @@ all. Equipment: left click takes off. Keys `1` to `0`, `-`, `=` use the ability 
 
 ## In-game dev commands (dev server, `--dev`)
 - Items and stats: `::item scrip 100`, `::item nail_gun`, `::setlevel fishing 15` (`constitution` also heals), `::xp`,
-  `::adrenaline 100`, `::run` (endless run energy), `::die` (try the recovery cache).
+  `::adrenaline 100`, `::run` (endless run energy), `::snap` (clicks move you at once), `::die` (try the recovery cache).
 - Moving: `::tele 25 17 [level]`, `::tele <place>`, `::home`.
 - Quests: `::var mara_errand 0` replays Mara's errand; `::var crossing 0` the level crossing (Marjorie, `::tele 476 17`).
 - World: `::spawn feral_dog 3`, `::spawn clear`; `::tick pause|step 6|resume`; `::show grid|collision|path|ids|interest|spawns|ui|off` (`spawns` draws each NPC's home tile, its wander box in yellow and a fighter's leash box in red; `ui` outlines the Control under the pointer and lists its path, rect, variation, mouse filter and layout problems; debug builds only)

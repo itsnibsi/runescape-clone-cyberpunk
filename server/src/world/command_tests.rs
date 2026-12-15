@@ -53,6 +53,33 @@ fn every_named_place_can_be_stood_on_in_the_shipped_map() {
 }
 
 #[test]
+fn snap_puts_you_on_the_clicked_tile_in_one_tick() {
+    let cfg = WorldConfig {
+        dev: true,
+        autosave_ticks: 0,
+        ..WorldConfig::default()
+    };
+    let mut w = TestWorld::with_map(cfg, demo::open_map());
+    let c = w.join();
+    w.step(1);
+    w.send(
+        c,
+        ClientMessage::Say {
+            text: "::snap".into(),
+        },
+    );
+    w.step(1);
+    let from = w.pos(c);
+    w.walk(c, from.x + 8, from.y, false);
+    let out = w.step(2);
+    assert_eq!(w.pos(c), TileCoord::new(from.x + 8, from.y, from.plane));
+    assert!(
+        out.iter()
+            .any(|o| matches!(&o.msg, ServerMessage::Teleported { .. }))
+    );
+}
+
+#[test]
 fn endless_run_costs_nothing() {
     let cfg = WorldConfig {
         dev: true,

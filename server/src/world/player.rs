@@ -101,6 +101,8 @@ pub struct Player {
     pub half_paid: bool,
     /// `::run`: running costs nothing. Not saved.
     pub endless_run: bool,
+    /// `::snap`: a click puts you on the tile at once, no walking. Not saved.
+    pub instant_move: bool,
     /// Ticks in the world towards the next minute of `var.playtime`.
     pub played: u64,
     /// Ticks rested towards the next beat of returned energy.
