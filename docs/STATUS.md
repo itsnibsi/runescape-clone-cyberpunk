@@ -10,21 +10,24 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **Next:** your play check of the new tools; then the later slices (Trace Deck: Jig tab, click-to-inspect, spans; Worldsmith:
   height/chunk layers, route client frame; World Doctor: anchors, stairs, `studio world-doctor`; Sim Lab: seeded runs, progression).
 
+## Next fixes (your play feedback, 2026-12-15)
+- Gallery: contact sheet PNG has a green tint; Departures label overlaps ("Stop 3 Wwww..." long-name test state); ability book
+  should use sub-heading splits between categories, not buttons; level card with unlocks and level-up banner render empty; stage
+  stretches its parent container to 1920x1080 so single-element views scroll.
+- Gear hover comparison: stacked vertical lines ("+18 Attack", "-2.1kg weight"), coloured by better/worse/same.
+- Dev command for faster run speed and instant move-to-target (testing aid).
+- Make Jig discoverable: there is no World or Trace tab yet (those slices are unbuilt); map palette is the Godot editor's map dock.
+
 ## Waiting for you
-- Try in the editor: the map palette dock's "Capture template" and "Place template" modes (only load-tested).
-- Try in play: hover gear in the bag (stat comparison); Settings > Display > Interface scale; `::show ui` and `::show spawns`; `::trace capture` then `studio replay repro/<name>.json`; `::trace stages`; `::inspect`; `Tab` after `::`; `studio sim combat npc.feral_dog --attack 10`.
-- Quest Lab (`plans/2026-12-14-quest-lab-vertical-slice.md`): try it in play and sign off.
-- UI gallery tab (`plans/2026-12-15-ui-atlas-gallery-tab.md`) and its new states (`plans/2026-12-15-ui-atlas-missing-states.md`,
-  29 more states for 11 panel families): click them through in your own editor.
-- `decision-log.md`: calls I made while you were away, each with 3 options; reverse any you disagree with.
-- Godot: `GODOT` now names the 4.8 console (`D:\Tools\Godot-4.8`; the old value is in `GODOT_PREVIOUS`). Restart
-  terminals and the editor so they pick it up (ADR 0025).
-- Proposed plans waiting for approval: ui-atlas-v2-widgets, ui-inspector-and-visual-regression,
-  worldsmith-anchors-and-doctor, worldsmith-editor-and-profiler, simulation-balance-labs, trace-deck-and-repro-bundles.
+- Play check: `::show ui`, `::show spawns`, `::trace capture` then `studio replay repro/<name>.json`, `::trace stages`, `::inspect`, `Tab` after `::`, `studio sim combat npc.feral_dog --attack 10`.
+- Map palette dock "Capture template"/"Place template" (editor only, load-tested).
+- `decision-log.md`: calls I made while you were away; reverse any you disagree with.
+- Godot: restart terminals and the editor so `GODOT` (4.8) is picked up (ADR 0025).
+- Signed off: Quest Lab (for now), tooltip, interface scale. Approved: ui-atlas-v2-widgets.
+- Still proposed/unconfirmed: none of the plans await approval.
 
 ## Open branches
-- `bloombench_actionable_plans` (merged) is checked out in an Antigravity worktree under `~/.gemini`. Stale on origin: `chore/engineering-governance` (reverted PR #1), `bloombench_actionable_plans`
-  (merged): delete when convenient (`git push origin --delete <name>`).
+- `bloombench_actionable_plans` is checked out in an Antigravity worktree under `~/.gemini` (local copy only; origin copies deleted).
 
 ## Known debt (worth a session each; details in `backlog.md` > Code quality)
 - 67 unchecked numeric casts in shared and server (`clippy::cast_possible_truncation`, `cast_sign_loss`): audit
@@ -32,11 +35,9 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - 434 untyped GDScript loop variables; then make `untyped_declaration` an error.
 
 ## Open questions for the user (lore and naming are the user's call)
-- Final game title: **Rustbloom** (placeholder), **Ashgrid**, **Lowlight**, **Afterlight**; trademark and Steam name check needed.
-- Region, place and faction names: decided per region as each is built (frame settled: `world/world-plan.md`).
-- Currency name ("Scrip" is a placeholder).
-- Whether some skills should go above level 99.
-- Membership/free-to-play split: probably none (no MTX); confirm.
+- Final game title: still in progress (Rustbloom placeholder, Ashgrid, Lowlight, Afterlight); trademark and Steam check needed.
+- Region, place and faction names: decided per region as each is built.
+- Decided 2026-12-15: currency "Scrip"; no skill goes past 99; no membership or free-to-play split.
 
 ## Last session (2026-12-15)
 Spring clean done (`plans/done/2026-12-15-spring-clean.md`). New this session: `studio plans`,
