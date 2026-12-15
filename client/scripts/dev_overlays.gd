@@ -208,7 +208,7 @@ func _height(own: Vector2i) -> void:
 			fill.surface_set_color(colour)
 			fill.surface_add_vertex(_point(corner.at))
 	fill.surface_end()
-	var lines := _begin("height", Mesh.PRIMITIVE_LINES)
+	var segments: Array = []  # [from, to, strong]
 	for triangle: Array in triangles:
 		var bottom: float = minf(triangle[0].h, minf(triangle[1].h, triangle[2].h))
 		var top: float = maxf(triangle[0].h, maxf(triangle[1].h, triangle[2].h))
@@ -221,8 +221,12 @@ func _height(own: Vector2i) -> void:
 				if (a.h < level) != (b.h < level):
 					ends.append(a.at.lerp(b.at, (level - a.h) / (b.h - a.h)))
 			if ends.size() == 2:
-				var strong := step % 4 == 0
-				_line(lines, ends[0], ends[1], Color(1.0, 1.0, 1.0, 1.0 if strong else 0.65), LIFT * 2.0)
+				segments.append([ends[0], ends[1], step % 4 == 0])
+	if segments.is_empty():  # level ground has no contours, and an empty surface is an engine error
+		return
+	var lines := _begin("height", Mesh.PRIMITIVE_LINES)
+	for segment: Array in segments:
+		_line(lines, segment[0], segment[1], Color(1.0, 1.0, 1.0, 1.0 if segment[2] else 0.65), LIFT * 2.0)
 	lines.surface_end()
 
 func _corner(x: int, y: int) -> Dictionary:

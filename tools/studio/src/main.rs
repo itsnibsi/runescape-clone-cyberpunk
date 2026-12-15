@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 use std::process::ExitCode;
-use studio::{check, doctor, find_root, godot, play};
+use studio::{check, doctor, find_root, godot, play, route_client};
 
 const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio check [--ci] [--json]               fmt, clippy, tests, content-check, and the optional tool checks
@@ -13,7 +13,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio quest-graph                          one graph per quest (stages, script sites, edges), as JSON (for Jig)
   studio sim <combat|loot> <npc.key> [--json] [build flags]
                                               what a fight or a kill comes to on average (docs/tech/commands.md)
-  studio bench-route [--json]                 time the server tick along Junction to Acres (release build) against the 50 ms budget
+  studio bench-route [--json] [--both]       time the server tick along Junction to Acres (release build) against the 50 ms budget
   studio world-doctor [--json]                reachability across levels, broken ladders and stairs, anchors (also part of `studio check`)
   studio replay <bundle.json>                 run a `::trace capture` bundle again and check the world ends the same
   studio new <item|npc|object|recipe|quest> <name>
@@ -22,7 +22,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio doctor [--strict] [--json]           installed tool versions against the pins in .github/workflows/ci.yml
   studio play [--godot <exe>] [game args]     build, then start the game as F5 does
   studio edit [--godot <exe>]                 open the Godot editor on the client project
-  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|world|shot|arena (shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> draws the contact sheet)";
+  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|world|shot|arena|route (shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> draws the contact sheet)";
 
 fn main() -> ExitCode {
     let all: Vec<String> = std::env::args().skip(1).collect();
@@ -116,6 +116,8 @@ fn main() -> ExitCode {
             !status.is_ok_and(|s| s.success())
         }
         Some("bench-route") => {
+            // `--both` also judges the last `studio godot route` run, after the server's numbers.
+            let both = flag("--both");
             let status = std::process::Command::new("cargo")
                 .args([
                     "run",
@@ -127,10 +129,12 @@ fn main() -> ExitCode {
                     "bench_route",
                     "--",
                 ])
-                .args(&args[1..])
+                .args(args[1..].iter().filter(|a| *a != "--both"))
                 .current_dir(&root)
                 .status();
-            !status.is_ok_and(|s| s.success())
+            let server_over = !status.is_ok_and(|s| s.success());
+            let client_over = both && client_report(&root.join("target").join("route_client.json"));
+            server_over || client_over
         }
         Some("world-doctor") => {
             let status = std::process::Command::new("cargo")
@@ -196,11 +200,16 @@ fn main() -> ExitCode {
                     _ => rest.push(arg.clone()),
                 }
             }
+            let trace = root.join("target").join("route_client.json");
+            if mode == godot::Mode::Route && rest.is_empty() {
+                rest.push(trace.to_string_lossy().into_owned());
+            }
             let outcome = godot::run(&godot::godot_binary(), &root, mode, &rest, timeout);
             for line in &outcome.output {
                 println!("{line}");
             }
-            !outcome.ok
+            let over = mode == godot::Mode::Route && outcome.ok && client_report(&trace);
+            !outcome.ok || over
         }
         _ => {
             eprintln!("{USAGE}");
@@ -208,4 +217,29 @@ fn main() -> ExitCode {
         }
     };
     ExitCode::from(u8::from(failed))
+}
+
+/// Prints the client frame report of a route trace; true if it is over budget or cannot be read.
+fn client_report(path: &std::path::Path) -> bool {
+    let read = std::fs::read_to_string(path)
+        .map_err(|e| {
+            format!(
+                "cannot read {}: {e} (run `studio godot route` first)",
+                path.display()
+            )
+        })
+        .and_then(|text| serde_json::from_str(&text).map_err(|e| e.to_string()))
+        .and_then(|trace| route_client::judge(&trace));
+    match read {
+        Ok(stops) => {
+            for line in route_client::lines(&stops) {
+                println!("{line}");
+            }
+            stops.iter().any(|s| !s.within_budget())
+        }
+        Err(why) => {
+            eprintln!("studio: {why}");
+            true
+        }
+    }
 }

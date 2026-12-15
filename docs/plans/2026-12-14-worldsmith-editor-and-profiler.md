@@ -27,3 +27,4 @@ Goal: streamline area authoring on top of `client/addons/map_export/` and give W
 - 2026-12-15: `::show spawns` overlay (home, wander, leash; `ContentLibrary.square` now lists `npcs`). Checked in a screenshot at the dog pen. Terrain height and chunk-state layers, the hierarchy dock and templates remain.
 - 2026-12-15: placement templates (capture a rectangle, stamp it turned) in the palette dock: `palette/templates.gd`, `Ops.objects_in`/`new_placed`; pure logic tested in `export_test.gd`, dock and tool wiring only load-tested. Named built-in templates (bank, clinic...) are left for you to capture in the editor.
 - 2026-12-15: slice 2 (palette toolbar, Erase, doctor markers, height and chunk overlays) done, `done/2026-12-15-worldsmith-palette-and-layers.md`. Left: hierarchy dock, client-frame profiler, named templates.
+- 2026-12-15: slice 3 steps 1-3 (hierarchy dock, client-frame profiler) built, see `2026-12-15-worldsmith-slice-3.md`.

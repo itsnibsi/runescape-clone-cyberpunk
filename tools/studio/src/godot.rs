@@ -19,10 +19,11 @@ pub enum Mode {
     World,
     Shot,
     Arena,
+    Route,
 }
 
 impl Mode {
-    pub const ALL: [Mode; 11] = [
+    pub const ALL: [Mode; 12] = [
         Mode::Scripts,
         Mode::Jig,
         Mode::Plugin,
@@ -34,6 +35,7 @@ impl Mode {
         Mode::World,
         Mode::Shot,
         Mode::Arena,
+        Mode::Route,
     ];
 
     pub fn name(self) -> &'static str {
@@ -49,6 +51,7 @@ impl Mode {
             Mode::World => "world",
             Mode::Shot => "shot",
             Mode::Arena => "arena",
+            Mode::Route => "route",
         }
     }
 
@@ -129,6 +132,21 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
             let mut args = quit("--quit-after-world-smoke");
             args.push(server_arg());
             headless(args, "WORLD_OK", 260)
+        }
+        // The client frame times along the route, written to the file named first (`studio` fills in a default).
+        Mode::Route => {
+            let Some(path) = rest.first() else {
+                return Err("route needs an absolute .json path".to_string());
+            };
+            let mut args = strings(&["--resolution", "1920x1080", "--"]);
+            args.push(format!("--route-profile={path}"));
+            args.push(server_arg());
+            Spec {
+                args,
+                ok_marker: Some("ROUTE_PROFILE_OK"),
+                limit_secs: 240,
+                headed: true,
+            }
         }
         // A cropped shot of yourself in the empty arena square, unless the flags say otherwise.
         Mode::Shot | Mode::Arena => {
@@ -433,6 +451,18 @@ mod tests {
             spec.args[5..],
             strings(&["--at=41,12", "--cmd=::spawn dog", "--crop=1,2,3,4"])[..]
         );
+    }
+
+    #[test]
+    fn route_is_a_windowed_run_that_needs_a_path() {
+        let spec = spec(Mode::Route, &rest(&["/tmp/r.json"])).unwrap();
+        assert!(spec.headed);
+        assert_eq!(spec.ok_marker, Some("ROUTE_PROFILE_OK"));
+        assert!(
+            spec.args
+                .contains(&"--route-profile=/tmp/r.json".to_string())
+        );
+        assert!(super::spec(Mode::Route, &[]).is_err());
     }
 
     #[test]

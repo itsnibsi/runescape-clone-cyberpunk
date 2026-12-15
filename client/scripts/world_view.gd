@@ -341,7 +341,7 @@ func open_options() -> void:
 ## Smoke tests and screenshots start from the defaults and leave the player's own settings alone.
 func _apply_preferences() -> void:
 	var scripted := Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool:
-		return a.begins_with("--screenshot=") or a.begins_with("--quit-after"))
+		return a.begins_with("--screenshot=") or a.begins_with("--route-profile=") or a.begins_with("--quit-after"))
 	preferences = Preferences.new("" if scripted else Preferences.DEFAULT_PATH)
 	binds.use(preferences)
 	dev_view.set_mode(preferences.read("display", "dev_view", int(dev_view.mode)))

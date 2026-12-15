@@ -8,6 +8,7 @@ pub mod godot;
 pub mod new;
 pub mod plans;
 pub mod play;
+pub mod route_client;
 
 use std::path::{Path, PathBuf};
 

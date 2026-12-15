@@ -124,3 +124,6 @@ repeated here.
     (needs a release pipeline); `::quest` (`::var` does it); marks are a dev file, so a repro that uses `::tele <mark>`
     does not replay on another machine.
 
+- **Client frame spikes on arrival** (found by `studio godot route`, 2026-12-15, GTX 1070 at 1080p): the frames when a map square is
+  built take 135 ms (Junction), 414 ms (Cokeworks), 197 ms (Acres), well over the 16.67 ms budget; Junction also idles at 18 ms
+  with 2659 draw calls. Walking between squares spikes to 26-37 ms. Needs building squares off the main thread or in slices.

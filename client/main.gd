@@ -24,6 +24,10 @@ func _ready() -> void:
 		if arg.begins_with("--screenshot="):
 			_run_smoke("res://scripts/dev_screenshot.gd", args)
 			return
+	for arg in args:
+		if arg.begins_with("--route-profile="):
+			_run_smoke("res://scripts/route_profile.gd", args, WORLD_WATCHDOG_S)
+			return
 	if "--quit-after-ui-smoke" in args:
 		_run_smoke("res://scripts/ui_smoke.gd", args)
 		return
