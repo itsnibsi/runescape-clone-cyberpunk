@@ -45,6 +45,10 @@ at = [2]
 text = "Answer Mara's question"
 places = [[30, 34, 0]]
 
+[[quest.errand.done]]
+at = [3]
+rewards = ["10 Scrip"]
+
 # Mara's errand: 0 not asked, 1 asked for the plank, 2 plank handed over and the question open, 3 done.
 [var.mara_errand]
 type = "int"
