@@ -313,7 +313,36 @@ func _ability_presses() -> Variant:
 	if state.queued != 1 or state.armed != 2:
 		return "a refusal does not put back what the server said"
 	var note := _gear_note_check()
+	if note.is_empty():
+		note = _inspector_check()
 	return note if not note.is_empty() else _implant_presses()
+
+## The developer UI inspector finds the smallest Control under a point and flags a child that sticks out of its parent.
+func _inspector_check() -> String:
+	var Inspector: GDScript = load("res://scripts/ui_inspector.gd")
+	var root := Control.new()
+	root.size = Vector2(400, 300)
+	var parent := Control.new()
+	parent.position = Vector2(50, 50)
+	parent.size = Vector2(100, 100)
+	root.add_child(parent)
+	var child := Button.new()
+	child.text = "wide"
+	child.position = Vector2(60, 10)
+	child.size = Vector2(100, 20)
+	parent.add_child(child)
+	add_child(root)
+	var found: Control = Inspector.control_at(root, Vector2(120, 70))
+	var sticking: PackedStringArray = Inspector.problems(child)
+	var beside: Control = Inspector.control_at(root, Vector2(70, 130))
+	root.free()
+	if found != child:
+		return "the inspector did not pick the smallest control under the point"
+	if beside != parent:
+		return "the inspector did not fall back to the parent"
+	if not "\n".join(sticking).contains("sticks out"):
+		return "a child beyond its parent is not flagged: %s" % [sticking]
+	return ""
 
 ## The stat comparison against what is worn: gains and losses signed, an empty slot compared with nothing.
 func _gear_note_check() -> String:

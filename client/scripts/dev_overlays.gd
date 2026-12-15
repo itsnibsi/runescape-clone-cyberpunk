@@ -13,6 +13,7 @@ const NAMES := {
 	"path": "Path to the pointer",
 	"ids": "Entity ids",
 	"interest": "Interest radius",
+	"ui": "UI inspector",
 }
 
 ## `CollisionFlags` in `shared`, as the bits come.

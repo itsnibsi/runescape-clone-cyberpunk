@@ -47,6 +47,7 @@ const DevView := preload("res://scripts/dev_view.gd")
 const Banner := preload("res://scripts/ui/banner.gd")
 const CombatHud := preload("res://scripts/ui/combat_hud.gd")
 const DevOverlays := preload("res://scripts/dev_overlays.gd")
+const UiInspector := preload("res://scripts/ui_inspector.gd")
 const OptionsPanel := preload("res://scripts/ui/options_panel.gd")
 const Preferences := preload("res://scripts/preferences.gd")
 const HitBadge := preload("res://scripts/hit_badge.gd")
@@ -1541,6 +1542,10 @@ func _build_ui() -> void:
 	layer.add_child(settings)
 	overlays = DevOverlays.new()
 	add_child(overlays)
+	if OS.is_debug_build():
+		var inspector := UiInspector.new()
+		add_child(inspector)
+		overlays.changed.connect(func() -> void: inspector.set_active(overlays.is_on("ui")))
 	combat_hud = CombatHud.new()
 	layer.add_child(combat_hud)
 	layer.move_child(combat_hud, 0)  # under every window and menu
