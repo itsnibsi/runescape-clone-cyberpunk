@@ -50,3 +50,4 @@ moving the editor camera to a finding (no editor API).
 - 2026-12-15: Erase hover tooltip ("Erase: <piece>", "Erase: N pieces"); light bounds fixed.
 - 2026-12-15: step 3 built: `WorldModel.markers` (tested in model_test), `world_gizmo.gd` gizmo plugin on the area root, `Clear markers` button. `studio godot plugin` not run (editor open); needs your play check.
 - 2026-12-15: step 4 built: `::show height` (tile tint by ground height) and `::show chunks` (5x5 squares by streaming state, `MapView.square_states()`); world smoke passes with both drawn. Needs your look in the game.
+- 2026-12-15: height overlay now has contour lines (0.5 m) and a rainbow ramp; chunk overlay writes each square's x, y on the ground. World smoke passes.

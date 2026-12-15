@@ -39,11 +39,14 @@ const REACH := 17
 ## Clear of the ground, so the lines are not lost in it.
 const LIFT := 0.06
 const WALL_HEIGHT := 0.9
+## Metres of height between contour lines.
+const CONTOUR := 0.5
 
 var _on := {}  # name -> true
 var _meshes := {}  # name -> MeshInstance3D
 var _built := {}  # name -> what it was last built for
 var _labels := {}  # key -> Label3D
+var _square_labels := {}  # Vector2i square -> Label3D lying on the ground
 
 func _init() -> void:
 	var material := StandardMaterial3D.new()
@@ -74,6 +77,8 @@ func set_on(name: String, on: bool) -> void:
 			_meshes[name].mesh.clear_surfaces()
 		if name == "ids":
 			_label({})
+		if name == "chunks":
+			_square_names({})
 	changed.emit()
 
 func shown() -> Array:
@@ -175,7 +180,8 @@ func _collision(library: RefCounted, own: Vector2i, level: int) -> void:
 		_quad(mesh, quad[0], quad[1])
 	mesh.surface_end()
 
-## Each tile near the player tinted by how high its ground is, low blue to high orange, so slopes and steps show.
+## Ground height near the player two ways: tiles tinted from blue (low) through green to red (high), and a white
+## contour line at every `CONTOUR` metres of height, bolder at every fourth. The lines read where colours would blur.
 func _height(own: Vector2i) -> void:
 	_meshes.height.mesh.clear_surfaces()
 	var low := own - Vector2i(REACH, REACH)
@@ -187,26 +193,51 @@ func _height(own: Vector2i) -> void:
 			var h := TileSpace.corner(x, y)
 			lowest = minf(lowest, h)
 			highest = maxf(highest, h)
-	var span := maxf(highest - lowest, 0.5)
-	var mesh := _begin("height", Mesh.PRIMITIVE_TRIANGLES)
+	var span := maxf(highest - lowest, 1.0)
+	var triangles: Array = []  # three {at: Vector2, h: float}
 	for x in range(low.x, high.x):
 		for y in range(low.y, high.y):
-			var corners := []
-			var mean := 0.0
-			for at: Vector2 in [Vector2(x, y), Vector2(x + 1, y), Vector2(x + 1, y + 1), Vector2(x, y + 1)]:
-				corners.append(_point(at, LIFT))
-				mean += TileSpace.corner(int(at.x), int(at.y)) / 4.0
-			var t := (mean - lowest) / span
-			var colour := Color(0.2, 0.5, 1.0).lerp(Color(1.0, 0.6, 0.1), t)
-			colour.a = 0.35
-			_quad(mesh, corners, colour)
-	mesh.surface_end()
+			var sw := _corner(x, y)
+			var se := _corner(x + 1, y)
+			var ne := _corner(x + 1, y + 1)
+			var nw := _corner(x, y + 1)
+			triangles.append([sw, se, nw])  # the split the ground mesh uses
+			triangles.append([ne, nw, se])
+	var fill := _begin("height", Mesh.PRIMITIVE_TRIANGLES)
+	for triangle: Array in triangles:
+		var mean: float = (triangle[0].h + triangle[1].h + triangle[2].h) / 3.0
+		var t := (mean - lowest) / span
+		var colour := Color.from_hsv(0.66 * (1.0 - t), 0.85, 1.0, 0.12 + 0.35 * minf(t * 3.0, 1.0))  # flat low ground barely tinted
+		for corner: Dictionary in triangle:
+			fill.surface_set_color(colour)
+			fill.surface_add_vertex(_point(corner.at))
+	fill.surface_end()
+	var lines := _begin("height", Mesh.PRIMITIVE_LINES)
+	for triangle: Array in triangles:
+		var bottom: float = minf(triangle[0].h, minf(triangle[1].h, triangle[2].h))
+		var top: float = maxf(triangle[0].h, maxf(triangle[1].h, triangle[2].h))
+		for step in range(ceili(bottom / CONTOUR - 0.0001), floori(top / CONTOUR + 0.0001) + 1):
+			var level: float = step * CONTOUR
+			var ends := []
+			for pair: Array in [[0, 1], [1, 2], [2, 0]]:
+				var a: Dictionary = triangle[pair[0]]
+				var b: Dictionary = triangle[pair[1]]
+				if (a.h < level) != (b.h < level):
+					ends.append(a.at.lerp(b.at, (level - a.h) / (b.h - a.h)))
+			if ends.size() == 2:
+				var strong := step % 4 == 0
+				_line(lines, ends[0], ends[1], Color(1.0, 1.0, 1.0, 1.0 if strong else 0.65), LIFT * 2.0)
+	lines.surface_end()
+
+func _corner(x: int, y: int) -> Dictionary:
+	return {"at": Vector2(x, y), "h": TileSpace.corner(x, y)}
 
 ## The border of each map square the map view knows about, coloured by where it is in being built: green drawn, cyan
 ## built and waiting, yellow being built, white wanted but not started, grey with no map. `squares` is
 ## `MapView.square_states()`.
 func _chunks(squares: Dictionary) -> void:
 	_meshes.chunks.mesh.clear_surfaces()
+	_square_names(squares)
 	if squares.is_empty():
 		return
 	var mesh := _begin("chunks", Mesh.PRIMITIVE_LINES)
@@ -219,6 +250,29 @@ func _chunks(squares: Dictionary) -> void:
 					[Vector2(0, i), Vector2(0, i + 1)], [Vector2(size, i), Vector2(size, i + 1)]]:
 				_line(mesh, Vector2(origin) + edge[0], Vector2(origin) + edge[1], colour, LIFT * 3.0)
 	mesh.surface_end()
+
+## A very faint "x, y" lying on the ground in the middle of each square.
+func _square_names(squares: Dictionary) -> void:
+	for square: Vector2i in _square_labels.keys():
+		if not squares.has(square):
+			_square_labels[square].queue_free()
+			_square_labels.erase(square)
+	for square: Vector2i in squares:
+		if _square_labels.has(square):
+			continue
+		var label := Label3D.new()
+		label.text = "%d, %d" % [square.x, square.y]
+		label.font_size = 256
+		label.pixel_size = 0.025
+		label.double_sided = true
+		label.shaded = false
+		label.modulate = Color(1.0, 1.0, 1.0, 0.18)
+		label.outline_modulate = Color(0.0, 0.0, 0.0, 0.18)
+		label.outline_size = 24
+		label.rotation.x = -PI / 2.0  # flat, readable from above with north up
+		add_child(label)
+		label.position = _point(Vector2(square * 64) + Vector2(32.0, 32.0), LIFT * 4.0)
+		_square_labels[square] = label
 
 ## The square things come into view in, and the larger one they are dropped beyond.
 func _interest(radius: Vector2i, own: Vector2i) -> void:

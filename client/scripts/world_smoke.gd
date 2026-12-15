@@ -870,7 +870,7 @@ func _dev_tools(world: Node3D, conn: Node) -> Variant:
 		return "::show drew grid %d, interest %d" % [overlays.drawn("grid"), overlays.drawn("interest")]
 	world.chat.submit_text("::show height")
 	world.chat.submit_text("::show chunks")
-	if not await _until(func() -> bool: return overlays.drawn("height") == 1 and overlays.drawn("chunks") == 1):
+	if not await _until(func() -> bool: return overlays.drawn("height") == 2 and overlays.drawn("chunks") == 1):
 		return "::show drew height %d, chunks %d" % [overlays.drawn("height"), overlays.drawn("chunks")]
 	_key(world, KEY_ESCAPE)
 	await get_tree().process_frame
