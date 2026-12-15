@@ -4,12 +4,14 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 
 ## Now
 - **Milestone 3, Jig** (`plans/m3-jig.md`): items 1-5 done; 6 (Quest Lab) and 7's first slice (gallery tab) built.
-- **Next:** your play sign-off on the two items below, then pick the next M3 plan to approve (item 7 UI Atlas v2
-  widgets is the recommended next one).
+- **Next:** your play sign-off on the three items below. Autonomous work (see `decision-log.md`, review it) continues
+  with item 7: item tooltip stat comparison, interface scale, then tokens/variations and the `widgets/` extraction.
 
 ## Waiting for you
 - Quest Lab (`plans/2026-12-14-quest-lab-vertical-slice.md`): try it in play and sign off.
-- UI gallery tab (`plans/2026-12-15-ui-atlas-gallery-tab.md`): click it through in your own editor.
+- UI gallery tab (`plans/2026-12-15-ui-atlas-gallery-tab.md`) and its new states (`plans/2026-12-15-ui-atlas-missing-states.md`,
+  29 more states for 11 panel families): click them through in your own editor.
+- `decision-log.md`: calls I made while you were away, each with 3 options; reverse any you disagree with.
 - Godot: `GODOT` now names the 4.8 console (`D:\Tools\Godot-4.8`; the old value is in `GODOT_PREVIOUS`). Restart
   terminals and the editor so they pick it up (ADR 0025).
 - Proposed plans waiting for approval: ui-atlas-v2-widgets, ui-inspector-and-visual-regression,
