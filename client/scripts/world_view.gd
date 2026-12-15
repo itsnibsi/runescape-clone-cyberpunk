@@ -96,6 +96,7 @@ var conn: Node
 var rig: Node3D
 var run_enabled := true
 var views: Dictionary = {}  # entity id -> EntityView
+var _firing := 0  # the ability last queued, to be named over the player when the server starts it
 var _see_through := preload("res://scripts/see_through.gd").new()
 var map: Node3D
 var _backdrop: MeshInstance3D
@@ -1021,10 +1022,16 @@ func _handle_event(event: Dictionary) -> void:
 			abilities.set_adrenaline(event.percent)
 		"cooldowns":
 			abilities.set_waits(event.global, event.abilities)
+			if _firing != 0 and event.global > 0.0 and views.has(conn.own_id()):
+				views[conn.own_id()].show_effect(str(abilities.by_id(_firing).get("name", "")), 1.2)
+				_firing = 0
 		"ability_queued":
 			abilities.set_queued(event.next, event.armed)
+			if event.next != 0:
+				_firing = event.next
 		"ability_refused":
 			abilities.refused()
+			_firing = 0
 			_refuse_ability(event.ability, event.why)
 		"effect":
 			if views.has(event.id):
