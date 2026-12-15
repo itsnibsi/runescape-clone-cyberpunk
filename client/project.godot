@@ -25,7 +25,7 @@ project/assembly_name="Rustbloom"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/map_export/plugin.cfg", "res://addons/jig/plugin.cfg")
+enabled=PackedStringArray("res://addons/map_export/plugin.cfg", "res://addons/jig/plugin.cfg", "res://addons/error_copy/plugin.cfg")
 
 [gui]
 

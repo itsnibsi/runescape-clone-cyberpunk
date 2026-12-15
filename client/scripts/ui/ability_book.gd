@@ -20,6 +20,8 @@ signal clicked(key: String)
 var state: AbilityState
 
 var _scroll := ScrollContainer.new()
+var _stack := Control.new()  # the list, with the detail laid over it while an ability is pointed at
+var _strip := PanelContainer.new()
 var _sections := VBoxContainer.new()
 var _name := Label.new()
 var _detail := Label.new()
@@ -36,6 +38,11 @@ func _init(shared: AbilityState) -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	add_theme_constant_override("separation", UiTheme.GAP)
 	var scroll := _scroll
+	_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_stack.mouse_filter = Control.MOUSE_FILTER_PASS
+	add_child(_stack)
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scroll.theme_type_variation = &"Padded"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -44,8 +51,8 @@ func _init(shared: AbilityState) -> void:
 	_sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_sections.add_theme_constant_override("separation", UiTheme.GAP)
 	scroll.add_child(_sections)
-	add_child(scroll)
-	var strip := PanelContainer.new()
+	_stack.add_child(scroll)
+	var strip := _strip
 	strip.theme_type_variation = &"Card"
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var text := VBoxContainer.new()
@@ -60,7 +67,8 @@ func _init(shared: AbilityState) -> void:
 	text.add_child(_name)
 	text.add_child(_detail)
 	strip.add_child(text)
-	add_child(strip)
+	strip.visible = false
+	_stack.add_child(strip)
 	_show_detail("")
 	state.changed.connect(refresh)
 
@@ -164,10 +172,15 @@ func _add_cell(def: Dictionary) -> void:
 
 func _show_detail(key: String) -> void:
 	var def := state.by_key(key)
+	_strip.visible = not def.is_empty()
 	if def.is_empty():
 		_name.text = ""
 		_detail.text = ""
 		return
+	# Over the foot of the list, or its head when the ability pointed at is in the lower half, so it never covers it.
+	var low: bool = _cells.has(key) and _cells[key].get_global_rect().get_center().y > _stack.get_global_rect().get_center().y
+	_strip.set_anchors_preset(Control.PRESET_TOP_WIDE if low else Control.PRESET_BOTTOM_WIDE)
+	_strip.grow_vertical = Control.GROW_DIRECTION_END if low else Control.GROW_DIRECTION_BEGIN
 	var lines := AbilityBar.tooltip_of(state, def).split("\n")
 	_name.text = lines[0]
 	_detail.text = "\n".join(lines.slice(1))

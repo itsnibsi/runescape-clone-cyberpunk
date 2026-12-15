@@ -8,11 +8,15 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const CloseButton := preload("res://scripts/ui/close_button.gd")
 
 const WIDTH := 540.0
-const MAP_HEIGHT := 214.0
+const MAP_HEIGHT := 270.0
 ## Room kept round the drawn line for markers and labels.
-const MARGIN_X := 70.0
+const MARGIN_LEFT := 50.0
+## More on the right, where names tilted up and to the right end.
+const MARGIN_RIGHT := 110.0
 const MARGIN_Y := 52.0
 const DOT := 8.0
+## How steeply names rise from their stops, in radians.
+const TILT := PI / 3.0
 ## How far the route steps up or down, in pixels, where the line bends (one level or none either side of the middle).
 const STEP := 34.0
 ## A line whose stops differ by fewer tiles than this in y is drawn level.
@@ -125,11 +129,11 @@ func _screen(i: int) -> Vector2:
 		high = high.max(p.pos)
 	var span := high - low
 	var width := _map.size.x if _map.size.x > 0.0 else WIDTH
-	var x: float = MARGIN_X + (width - MARGIN_X * 2.0) * ((_points[i].pos.x - low.x) / maxf(span.x, 1.0))
+	var x: float = MARGIN_LEFT + (width - MARGIN_LEFT - MARGIN_RIGHT) * ((_points[i].pos.x - low.x) / maxf(span.x, 1.0))
 	var level := 0.0
 	if span.y >= LEVEL_TILES:
 		level = roundf(((_points[i].pos.y - low.y) / span.y - 0.5) * 2.0)
-	return Vector2(x, MAP_HEIGHT / 2.0 - 6.0 + level * STEP)
+	return Vector2(x, MAP_HEIGHT * 0.66 + level * STEP)
 
 ## The route between two stops in the way of a transit map: level, one 45 degree step, level again.
 static func route(a: Vector2, b: Vector2) -> PackedVector2Array:
@@ -178,20 +182,17 @@ func _draw_map() -> void:
 			_map.draw_circle(at, DOT + 1.0, UiTheme.OUTLINE)
 			_map.draw_circle(at, DOT - 1.0, UiTheme.SLOT)
 			_map.draw_arc(at, DOT - 2.0, 0.0, TAU, 20, Color(UiTheme.DIM, 0.35), 2.0, true)
-		# Labels alternate above and below the line so neighbours do not run into each other.
-		var above := i % 2 == 0
-		var name_size := font.get_string_size(p.name, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_TITLE)
+		# Every name is tilted (steeper than the route's 45 degree steps, so it never lies along the line), rising up and to the right from its stop as on a transit map, so neighbours
+		# cannot run into each other however long a name is. Its note runs along under it.
 		var note: String = "not visited yet" if not p.known else p.note
-		var y := at.y - DOT - 26.0 if above else at.y + DOT + 20.0
-		_map.draw_string(font, Vector2(at.x - name_size.x / 2.0, y), p.name, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_TITLE, strong)
+		_map.draw_set_transform(at + Vector2(DOT * 0.5, -DOT - 4.0), -TILT)
+		_map.draw_string(font, Vector2.ZERO, p.name, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_TITLE, strong)
 		if p.here:
-			var tag := "YOU ARE HERE"
-			var width := UiTheme.tracked_width(UiTheme.FONT_SCREEN, tag, 10)
-			UiTheme.draw_tracked(_map, UiTheme.FONT_SCREEN, Vector2(at.x - width / 2.0, y + 15.0), tag, 10, UiTheme.LINE.lightened(0.25))
+			UiTheme.draw_tracked(_map, UiTheme.FONT_SCREEN, Vector2(0.0, 15.0), "YOU ARE HERE", 10, UiTheme.LINE.lightened(0.25))
 		else:
-			var note_size := small.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL)
-			_map.draw_string(small, Vector2(at.x - note_size.x / 2.0, y + 15.0), note, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			_map.draw_string(small, Vector2(0.0, 15.0), note, HORIZONTAL_ALIGNMENT_LEFT, -1,
 				UiTheme.FONT_SMALL, UiTheme.DIM if p.known else Color(UiTheme.DIM, 0.4))
+		_map.draw_set_transform(Vector2.ZERO)
 	_draw_key()
 
 ## A small key in the corner: what a lit ring and a dim one mean.

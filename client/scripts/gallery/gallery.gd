@@ -25,8 +25,8 @@ const BACKGROUND := Color(0.2, 0.2, 0.2)
 
 ## The states, or empty if content would not load.
 var states: Array = []
-## Where a single state stands: a canvas of the 1920 x 1080 screen, centred in the window and shrunk when the window
-## is smaller. Panels are placed on it as the game places them on the screen.
+## Where a single state stands: a canvas as big as the window (the whole 1920 x 1080 screen for the dialogue), scaled down
+## only when the state is too big for it. `_fit_stage` places the state on it.
 var stage := Control.new()
 ## The panel on the stage, and what holds it (its window, or the panel itself).
 var shown: Control
@@ -92,8 +92,9 @@ func _ready() -> void:
 	elif DisplayServer.get_name() != "headless":
 		show_state(0)
 
-## A state is shown at actual size, centred in the window; one that does not fit is shrunk to. A screen layer (a board,
-## a card, the combat HUD) is the whole 1920 x 1080 screen, and is shrunk to fit a smaller window.
+## A state is shown at actual size, centred in the window; one that does not fit is shrunk to. A layer (a board, a card)
+## shows only the part of the screen worth seeing (its crop); the dialogue is pinned to the foot of the whole screen, so it
+## is the one that gets the full 1920 x 1080 stage.
 func _fit_stage() -> void:
 	if _single.size.x <= 0.0 or _single.size.y <= 0.0:
 		return
@@ -108,10 +109,10 @@ func _fit_stage() -> void:
 	stage.size = _single.size / fit
 	stage.position = Vector2.ZERO
 	if shown != null:
-		shown.position = ((stage.size - content) / 2.0).floor()
+		shown.position = ((stage.size - content) / 2.0).floor().max(Vector2.ZERO)
 
 func _is_layer() -> bool:
-	return shown != null and states[shown.get_meta(&"state")].place in ["screen", "bottom"]
+	return shown != null and states[shown.get_meta(&"state")].place == "bottom"
 
 ## What the shown state takes up: its window's size, or the panel's own.
 func _content_size() -> Vector2:
@@ -322,7 +323,7 @@ func _place(holder: Control, state: Dictionary) -> void:
 		return holder.pin()  # the dialogue sits across the foot of the screen
 	holder.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	holder.position = Vector2.ZERO
-	holder.size = Vector2(SCREEN) if state.place == "screen" else (state.size if state.has("size") else Vector2.ZERO)
+	holder.size = state.size if state.has("size") else Vector2.ZERO
 
 func _connect_menu(panel: Control, menu: PanelContainer) -> void:
 	if panel.has_signal(&"chosen"):
