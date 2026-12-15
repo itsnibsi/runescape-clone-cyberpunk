@@ -36,7 +36,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 - **Route benchmark:** `studio bench-route [--json]` (a release build of `server/src/bin/bench_route.rs`) puts a player at Junction,
   Cokeworks, the Highway and Pleasant Acres on the real content, walks 12 tiles at each with every creature alive, and times
   each tick against the 50 ms budget (average, p99, max, and the `::trace stages` split). Exit code 1 if a stop goes over. First run: worst tick 3.7 ms.
-  The client half is `studio godot route` (windowed, about a minute, `target/route_client.json`): the same four stops with the world's
+  The client half is `studio godot route` (windowed, about a minute, `target/route_client.json`): the same stops plus the market, with the world's
   build, 300 idle frames and a 12-tile walk each, vsync off, overlays at their defaults. It judges p99 <= 16.67 ms and no frame over
   50 ms (`tools/studio/src/route_client.rs`) and also lists draw calls and nodes, the built squares' meshes, lights and shadow casters, and the map-building steps by kind (data, model, input, land, water, objects, attach, free) with count, total and worst time, which says where a long frame came from. `studio bench-route --both` prints the server numbers, then
   the last client run. Frame times are for the machine you run it on; the release figure is yours from an F5 session. Code:

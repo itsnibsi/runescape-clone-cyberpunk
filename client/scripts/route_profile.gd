@@ -7,7 +7,7 @@ extends Node
 ## `steps` is every map-building step of the stop as {kind, us} (data, model, input, land, water, objects, attach, free)
 ## and `squares` what the built squares cost the renderer (meshes, lights, shadow casters, nodes).
 
-const STOPS: Array[String] = ["junction", "cokeworks", "highway", "acres"]
+const STOPS: Array[String] = ["junction", "market", "cokeworks", "highway", "acres"]
 const SETTLE_S := 2.0
 const IDLE_FRAMES := 300
 const WALK_TILES := 12

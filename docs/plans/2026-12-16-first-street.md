@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: playtest
 milestone: market-town
 depends: []
 updated: 2026-12-16
 ---
 # The first street of the market town
 
-Status: approved by the user on 2026-12-16 with the town at A; being built autonomously.
+Status: all seven steps built on 2026-12-16. Waits for the user to walk it (`::tele market`).
 
 ## Goal
 You leave Brakeman's Cross east along the rails, turn into a real street, and walk it to a small market square with
@@ -52,3 +52,4 @@ Going inside buildings, shops that sell, the four new skills, quests, redoing Co
 - 2026-12-16: step 4 built (thirteen townsfolk: four stallholders, a weighmaster, shoppers, porters on routes).
 - 2026-12-16: step 5 built (rain in spells over the town, fading out 22 m beyond it).
 - 2026-12-16: step 6 built (the arc is a horizon landmark north of town, like the Mountain).
+- 2026-12-16: step 7: market idle 8.5 ms avg (p99 11.2), walk 8.5 ms; arrival over budget like the other stops; Junction idle 12.6 ms with the town now in view.
