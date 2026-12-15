@@ -12,6 +12,8 @@ var input := LineEdit.new()
 var send_button := Button.new()
 ## Sends a message and returns whether it left. The box is only cleared when it did.
 var send := Callable()
+## The `::` commands `Tab` completes (developer builds fill it).
+var completions := PackedStringArray()
 var max_chars := 300:
 	set(value):
 		max_chars = value
@@ -87,6 +89,29 @@ func _on_input(event: InputEvent) -> void:
 	elif event.keycode == KEY_ESCAPE:
 		input.accept_event()
 		deactivate()
+	elif event.keycode == KEY_TAB and input.text.begins_with("::"):
+		input.accept_event()
+		input.text = complete(input.text, completions)
+		input.caret_column = input.text.length()
+
+## `text` with its first word taken as far as the commands in `names` agree: to a whole name (and a space) when only one
+## fits, to the part they share when several do, and untouched when none do or the first word is done.
+static func complete(text: String, names: PackedStringArray) -> String:
+	if not text.begins_with("::") or text.contains(" "):
+		return text
+	var fits: PackedStringArray = []
+	for name in names:
+		if name.begins_with(text):
+			fits.append(name)
+	if fits.is_empty():
+		return text
+	if fits.size() == 1:
+		return fits[0] + " "
+	var shared_part := fits[0]
+	for name in fits:
+		while not name.begins_with(shared_part):
+			shared_part = shared_part.left(shared_part.length() - 1)
+	return shared_part
 
 ## A message is one line, however it got into the box.
 func _on_text_changed(text: String) -> void:

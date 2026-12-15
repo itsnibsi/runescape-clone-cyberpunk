@@ -26,6 +26,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
   `say`, `relog`, `wait`, ...) and `[[expect]]`s (var, item, banked, worn, xp, charge, cache, pos, said; `after = N`).
   Failures print the `[tick/beat]` timeline (`SAY`, `MSG`, `VARS`, `INV`, `STEP`, `SCRIPT` with script cost against
   the 100 000 budget). `cargo test` runs them too.
+- **Chat line:** on a dev build `Tab` after `::` completes the command (whole name when one fits, the shared part when several do).
 - **`::inspect [x y]`** (dev server): the tile's collision flags, who stands on it (players, NPCs with health, target, home and path
   left) and the objects that cover it. `server/src/world/inspect.rs`.
 - **Route benchmark:** `studio bench-route [--json]` (a release build of `server/src/bin/bench_route.rs`) puts a player at Junction,

@@ -314,8 +314,27 @@ func _ability_presses() -> Variant:
 		return "a refusal does not put back what the server said"
 	var note := _gear_note_check()
 	if note.is_empty():
+		note = _completion_check()
+	if note.is_empty():
 		note = _inspector_check()
 	return note if not note.is_empty() else _implant_presses()
+
+## Tab on a `::` command in the chat line: one fit completes, several go as far as they agree, none leave it be.
+func _completion_check() -> String:
+	var complete: Callable = load("res://scripts/chat_box.gd").complete
+	var names := PackedStringArray(["::tele", "::tick", "::trace", "::inspect"])
+	if complete.call("::ins", names) != "::inspect ":
+		return "one fit does not complete: %s" % complete.call("::ins", names)
+	if complete.call("::t", names) != "::t":
+		return "several fits that share nothing more changed: %s" % complete.call("::t", names)
+	if complete.call("::tr", names) != "::trace ":
+		return "::tr did not finish ::trace"
+	if complete.call("::te", PackedStringArray(["::tele", "::telegraph"])) != "::tele":
+		return "shared part not kept"
+	if complete.call("::nothing", names) != "::nothing" or complete.call("hello", names) != "hello" \
+			or complete.call("::tele 3", names) != "::tele 3":
+		return "text that does not fit was changed"
+	return ""
 
 ## The developer UI inspector finds the smallest Control under a point and flags a child that sticks out of its parent.
 func _inspector_check() -> String:

@@ -219,6 +219,8 @@ func _ready() -> void:
 	slot_panels.skills.show_skills(conn.untrained_skills())
 	help.show_commands(conn.commands())
 	if OS.is_debug_build():
+		chat.completions = PackedStringArray(conn.commands().map(func(c: Dictionary) -> String: return c.name))
+		chat.completions.append("::show")
 		help.show_places(conn.places())
 		help.show_commands([{"name": "::show", "args": "<%s> | off" % "|".join(DevOverlays.NAMES.keys()),
 			"does": "Switch a debug overlay on or off. Also under Settings in the Esc screen."}])
