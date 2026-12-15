@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: approved
 milestone: m3
 depends: [2026-12-14-worldsmith-editor-and-profiler.md]
 updated: 2026-12-15
 ---
 # Jig 4b, slice 2: a better map palette, doctor markers, debug layers
 
-Status: Proposed. The first half of [the 4b plan](2026-12-14-worldsmith-editor-and-profiler.md), reordered after your play
+Status: Approved by you (2026-12-15); not started. The first half of [the 4b plan](2026-12-14-worldsmith-editor-and-profiler.md), reordered after your play
 check of the World tab: removing a walled-in object was slow, and the palette has no way to erase or to show what the
 doctor found. The hierarchy dock and the client-frame profiler stay for a third slice.
 

@@ -11,8 +11,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   12 Simulation Lab (seeded runs, progression); each has its first slice built.
 
 ## Waiting for you
-- **Approve** `plans/2026-12-15-worldsmith-palette-and-layers.md`: palette mode toolbar instead of the dropdown, an Erase mode, doctor markers in the 3D view, height and chunk debug layers.
-- Your junction vending-machine experiment is uncommitted (`junction.tscn`, `content/maps/0_0.toml`); `studio check` stays red until you undo it (`Ctrl+Z`).
+- **Next session:** build `plans/2026-12-15-worldsmith-palette-and-layers.md` (approved, not started): palette mode toolbar, Erase mode, doctor markers in the 3D view, height and chunk debug layers.
 - **Play check** of the Jig **World** tab (F5 not needed): `Run World Doctor`, then select a row (the real maps are clean, so to see a row, wall in an object in an area scene or run the Rust fixtures). `plans/2026-12-15-world-doctor-anchors.md`; 4b (hierarchy, layers, client profiler) is next, as its own plan.
 - Play check of the new dev commands: `::mark`/`::tele <mark>`, `::hit`, `::hurt`, `::effect`, `::help mark`; and `studio godot arena <abs.png> "--cmd=::spawn feral_dog"`.
 - `decision-log.md`: calls I made while you were away; reverse any you disagree with.
@@ -32,4 +31,6 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Decided 2026-12-15: currency "Scrip"; no skill goes past 99; no membership or free-to-play split.
 
 ## Last session (2026-12-15)
-Closed the finished Jig plans (moved to `plans/done/`), built dev tools steps 3-5, and made the tracker use the Card widget.
+Closed the finished Jig plans; built dev tools steps 3-5, authored anchors (`content/anchors.toml`), `studio world-doctor`
+(follows ladders and stairs), the Jig World tab, and auto-export of maps on saving an area scene. Plan 4b slice 2 is approved
+but not started. Still waiting on your play check of the World tab and of the new dev commands.
