@@ -43,6 +43,31 @@ var _noise_texture: Texture2D
 ## The longest single build step and the last square's attach, in microseconds, for the dev view and screenshots.
 var worst_step_usec := 0
 var last_attach_usec := 0
+## Set by the route profile: every build step as {kind, us}, for finding what makes a frame long.
+var step_log: Array = []
+var log_steps := false
+
+func _note(kind: String, started: int) -> void:
+	if log_steps:
+		step_log.append({"kind": kind, "us": Time.get_ticks_usec() - started})
+
+## What a built square costs the renderer: meshes, lights, shadow casters and nodes.
+func square_stats() -> Dictionary:
+	var stats := {"meshes": 0, "lights": 0, "casters": 0, "nodes": 0}
+	for root: Node3D in _built.values():
+		_count(root, stats)
+	return stats
+
+func _count(node: Node, stats: Dictionary) -> void:
+	stats.nodes += 1
+	if node is MeshInstance3D:
+		stats.meshes += 1
+		if (node as MeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			stats.casters += 1
+	elif node is Light3D:
+		stats.lights += 1
+	for child in node.get_children():
+		_count(child, stats)
 
 ## Levels drawn when the player stands on `plane`.
 static func planes_seen_from(plane: int) -> Array:
@@ -58,7 +83,9 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 		if not _waiting.is_empty():
 			_attach(_waiting.pop_front())
 		elif not _stale.is_empty():
+			var began := Time.get_ticks_usec()
 			_stale.pop_back().free()
+			_note("free", began)
 		else:
 			_build_ahead()
 		return
@@ -111,6 +138,7 @@ func _attach(key: Vector3i) -> void:
 	_walls[key] = walls
 	_cut_for = []
 	last_attach_usec = Time.get_ticks_usec() - started
+	_note("attach", started)
 
 ## Keys of the squares within `reach` of `centre` on every level seen from its level.
 func _around(centre: Vector3i, reach: int) -> Dictionary:
@@ -135,19 +163,24 @@ func _step(key: Vector3i) -> bool:
 	var started := Time.get_ticks_usec()
 	var job: Dictionary = _jobs.get(key, {})
 	_jobs[key] = job
+	var kind := "gather"
 	if job.is_empty() and _gather_one(key):
 		pass
 	elif job.is_empty():
+		kind = "input"
 		job.input = _build_input(key)
 		job.root = _new_root(job.input)
 		job.step = 0
 	elif job.step == 0:
+		kind = "land"
 		_add_land(job.root, job.input)
 		job.step = 1
 	elif job.step == 1:
+		kind = "water"
 		_add_water(job.root, job.input)
 		job.step = 2
 	else:
+		kind = "objects"
 		var objects: Array = job.input.data.objects
 		var first: int = job.step - 2
 		for i in range(first, mini(first + 8, objects.size())):
@@ -157,6 +190,8 @@ func _step(key: Vector3i) -> bool:
 			_built[key] = job.root
 			_jobs.erase(key)
 	worst_step_usec = maxi(worst_step_usec, Time.get_ticks_usec() - started)
+	if kind != "gather":
+		_note(kind, started)
 	return _built.has(key)
 
 func _drop(key: Vector3i) -> void:
@@ -193,11 +228,15 @@ func _gather_one(key: Vector3i) -> bool:
 		for dy in range(-1, 2):
 			var near := key + Vector3i(dx, dy, 0)
 			if not _data.has(near):
+				var began := Time.get_ticks_usec()
 				_square_data(near)
+				_note("data", began)
 				return true
 	for placed: Dictionary in _data[key].get("objects", []):
 		if not _defs.has(placed.key):
+			var began := Time.get_ticks_usec()
 			_load_def(placed.key)
+			_note("model", began)
 			return true
 	return false
 

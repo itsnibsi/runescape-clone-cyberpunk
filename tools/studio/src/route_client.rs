@@ -37,6 +37,49 @@ impl Phase {
     }
 }
 
+/// What one kind of map-building step (`land`, `model`, `objects`, ...) cost during a stop.
+#[derive(Debug, PartialEq, Eq)]
+pub struct StepKind {
+    pub kind: String,
+    pub count: u64,
+    pub total_us: u64,
+    pub max_us: u64,
+}
+
+/// What the built squares cost the renderer, as `MapView.square_stats` counts it.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Squares {
+    pub meshes: u64,
+    pub lights: u64,
+    pub casters: u64,
+    pub nodes: u64,
+}
+
+/// Steps grouped by kind, the one with the most total time first. Not a verdict: it says where a long frame came from.
+pub fn step_kinds(stop: &Value) -> Vec<StepKind> {
+    let mut kinds: Vec<StepKind> = Vec::new();
+    for step in stop["steps"].as_array().into_iter().flatten() {
+        let (Some(kind), Some(us)) = (step["kind"].as_str(), step["us"].as_u64()) else {
+            continue;
+        };
+        match kinds.iter_mut().find(|k| k.kind == kind) {
+            Some(k) => {
+                k.count += 1;
+                k.total_us += us;
+                k.max_us = k.max_us.max(us);
+            }
+            None => kinds.push(StepKind {
+                kind: kind.to_string(),
+                count: 1,
+                total_us: us,
+                max_us: us,
+            }),
+        }
+    }
+    kinds.sort_by(|a, b| b.total_us.cmp(&a.total_us).then(a.kind.cmp(&b.kind)));
+    kinds
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub struct Stop {
     pub name: String,
@@ -45,6 +88,8 @@ pub struct Stop {
     pub walk: Phase,
     pub draw_calls_max: u64,
     pub nodes_max: u64,
+    pub steps: Vec<StepKind>,
+    pub squares: Squares,
 }
 
 impl Stop {
@@ -81,6 +126,13 @@ pub fn judge(trace: &Value) -> Result<Vec<Stop>, String> {
                 walk: stop_phase("walk_us")?,
                 draw_calls_max: stop["draw_calls_max"].as_u64().unwrap_or(0),
                 nodes_max: stop["nodes_max"].as_u64().unwrap_or(0),
+                steps: step_kinds(stop),
+                squares: Squares {
+                    meshes: stop["squares"]["meshes"].as_u64().unwrap_or(0),
+                    lights: stop["squares"]["lights"].as_u64().unwrap_or(0),
+                    casters: stop["squares"]["casters"].as_u64().unwrap_or(0),
+                    nodes: stop["squares"]["nodes"].as_u64().unwrap_or(0),
+                },
                 name,
             })
         })
@@ -114,6 +166,17 @@ pub fn lines(stops: &[Stop]) -> Vec<String> {
             "{:<10} draw calls up to {}, nodes up to {}",
             stop.name, stop.draw_calls_max, stop.nodes_max
         ));
+        let sq = &stop.squares;
+        out.push(format!(
+            "{:<10} built squares: {} meshes, {} lights, {} shadow casters, {} nodes",
+            stop.name, sq.meshes, sq.lights, sq.casters, sq.nodes
+        ));
+        for k in &stop.steps {
+            out.push(format!(
+                "{:<10}   step {:<8} x{:<4} total {:>7} us   max {:>7} us",
+                stop.name, k.kind, k.count, k.total_us, k.max_us
+            ));
+        }
     }
     let over = stops.iter().filter(|s| !s.within_budget()).count();
     out.push(if over == 0 {
@@ -166,5 +229,28 @@ mod tests {
         assert!(stops[0].within_budget());
         assert_eq!(stops[0].draw_calls_max, 700);
         assert!(lines(&stops).last().unwrap().contains("budget ok"));
+        assert!(stops[0].steps.is_empty());
+    }
+
+    #[test]
+    fn steps_group_by_kind_with_the_costliest_first() {
+        let stop = json!({"steps": [{"kind": "land", "us": 5000}, {"kind": "model", "us": 90000},
+            {"kind": "land", "us": 7000}, {"kind": "bad"}, {"kind": "water", "us": 100}]});
+        let kinds = step_kinds(&stop);
+        let names: Vec<&str> = kinds.iter().map(|k| k.kind.as_str()).collect();
+        assert_eq!(names, ["model", "land", "water"]);
+        assert_eq!(kinds[1].count, 2);
+        assert_eq!(kinds[1].total_us, 12_000);
+        assert_eq!(kinds[1].max_us, 7000);
+    }
+
+    #[test]
+    fn square_counts_are_read_and_default_to_zero() {
+        let trace = json!({"stops": [{"name": "a", "arrival_us": [1], "idle_us": [1], "walk_us": [1],
+            "squares": {"meshes": 40, "lights": 3, "casters": 22, "nodes": 300}}]});
+        let stops = judge(&trace).unwrap();
+        assert_eq!(stops[0].squares.lights, 3);
+        assert_eq!(stops[0].squares.nodes, 300);
+        assert_eq!(Squares::default().meshes, 0);
     }
 }

@@ -4,6 +4,8 @@ extends Node
 ## `--route-profile=<file.json>`, `--server=<path>`. Judging the numbers is the Rust side's job (`tools/studio/src/route_client.rs`).
 ## Per stop: `arrival_us` (the frames from the `::tele` until the world moves, which is where loading shows), `idle_us`
 ## (standing still) and `walk_us` (12 tiles east), each in microseconds per frame, plus draw calls, nodes and memory.
+## `steps` is every map-building step of the stop as {kind, us} (data, model, input, land, water, objects, attach, free)
+## and `squares` what the built squares cost the renderer (meshes, lights, shadow casters, nodes).
 
 const STOPS: Array[String] = ["junction", "cokeworks", "highway", "acres"]
 const SETTLE_S := 2.0
@@ -28,11 +30,13 @@ func run(args: PackedStringArray) -> void:
 	var conn: Node = world.conn
 	while conn.own_id() < 0 or not world.views.has(conn.own_id()):
 		await get_tree().process_frame
+	world.map.log_steps = true
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # the cost of a frame, not the screen's rhythm
 	var stops: Array = []
 	for stop in STOPS:
 		_draw_calls = 0
 		_nodes = 0
+		world.map.step_log.clear()
 		var from_here: Vector2 = conn.entity_position(conn.own_id())
 		var began := Time.get_ticks_usec()
 		conn.say("::tele " + stop)
@@ -48,6 +52,7 @@ func run(args: PackedStringArray) -> void:
 			return Vector2(conn.entity_position(conn.own_id())).distance_to(start) >= WALK_TILES - 0.5, LIMIT_S)
 		stops.append({"name": stop, "arrival_ms": arrival_ms, "arrival_us": arrival, "idle_us": idle, "walk_us": walk,
 			"draw_calls_max": _draw_calls, "nodes_max": _nodes,
+			"steps": world.map.step_log.duplicate(), "squares": world.map.square_stats(),
 			"memory_mb": Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0})
 	var report := {"resolution": [get_window().size.x, get_window().size.y], "stops": stops}
 	var file := FileAccess.open(out_path, FileAccess.WRITE)

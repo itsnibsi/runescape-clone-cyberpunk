@@ -9,6 +9,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 
 ## Waiting for you
 - **Next:** choose what follows Jig (the next milestone, or a Simulation Lab slice: ability bar and adrenaline, or the `Sim` tab).
+- **In progress:** `plans/2026-12-15-client-performance.md` (approved; step 1 measuring done, step 2 spikes next).
 - `decision-log.md`: you reviewed it this session; nothing pending.
 - Still proposed: none.
 
@@ -28,5 +29,4 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 ## Last session (2026-12-15)
 Built and you signed off Simulation Lab slice 2: turn lengths and gather/burn chances moved to `shared`; `studio sim progression`
 (turns and minutes per level, material chains, quest skill checks) and `studio sim verify` (5-sigma check of seeded kills and gather
-turns against the labs; it caught a deliberately skewed drop roll). Open: `studio check --changed` says "nothing to check" when only
-Rust files changed; not looked into. Nothing half-way.
+turns against the labs; it caught a deliberately skewed drop roll). (`studio check --changed` "nothing to check" looked into: not a bug, it was a clean tree.) Nothing half-way.

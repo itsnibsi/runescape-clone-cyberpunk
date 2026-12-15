@@ -38,7 +38,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
   each tick against the 50 ms budget (average, p99, max, and the `::trace stages` split). Exit code 1 if a stop goes over. First run: worst tick 3.7 ms.
   The client half is `studio godot route` (windowed, about a minute, `target/route_client.json`): the same four stops with the world's
   build, 300 idle frames and a 12-tile walk each, vsync off, overlays at their defaults. It judges p99 <= 16.67 ms and no frame over
-  50 ms (`tools/studio/src/route_client.rs`) and also lists draw calls and nodes. `studio bench-route --both` prints the server numbers, then
+  50 ms (`tools/studio/src/route_client.rs`) and also lists draw calls and nodes, the built squares' meshes, lights and shadow casters, and the map-building steps by kind (data, model, input, land, water, objects, attach, free) with count, total and worst time, which says where a long frame came from. `studio bench-route --both` prints the server numbers, then
   the last client run. Frame times are for the machine you run it on; the release figure is yours from an F5 session. Code:
   `client/scripts/route_profile.gd`.
 - **Repro bundles:** on a dev server `::trace capture [name]` writes `repro/<name>.json`: the seed and every input the world was
