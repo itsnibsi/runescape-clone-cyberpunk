@@ -43,6 +43,7 @@ mod gather_tests;
 #[cfg(test)]
 mod implant_tests;
 mod implants;
+mod inspect;
 pub mod interaction;
 pub mod interest;
 mod items;

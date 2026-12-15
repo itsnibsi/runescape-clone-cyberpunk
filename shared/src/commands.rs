@@ -1,7 +1,7 @@
 //! The developer chat commands a dev server answers to, listed once for the help window.
 
 /// `(name, arguments, what it does)`. The server handles each in `World::command`.
-pub const COMMANDS: [(&str, &str, &str); 12] = [
+pub const COMMANDS: [(&str, &str, &str); 13] = [
     (
         "::tele",
         "<place> | <x> <y> [level]",
@@ -43,6 +43,11 @@ pub const COMMANDS: [(&str, &str, &str); 12] = [
         "::tick",
         "pause | step [ticks] | resume",
         "Hold the server's ticks and run them by hand. A beat is 6 ticks.",
+    ),
+    (
+        "::inspect",
+        "[x y]",
+        "What is on a tile (yours if none): collision, who stands there, the objects that cover it.",
     ),
     (
         "::trace",
