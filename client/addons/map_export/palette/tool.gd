@@ -171,7 +171,8 @@ func _show_erase(area: Node3D, from: Vector3) -> void:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.no_depth_test = true
 	_preview = Node3D.new()
-	for node: Node3D in _erasable(area, from, _point):
+	var doomed := _erasable(area, from, _point)
+	for node: Node3D in doomed:
 		var box := Ops.local_bounds(node)
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = BoxMesh.new()
@@ -179,7 +180,32 @@ func _show_erase(area: Node3D, from: Vector3) -> void:
 		mesh.material_override = material
 		mesh.transform = area.global_transform.affine_inverse() * node.global_transform * Transform3D(Basis.IDENTITY, box.get_center())
 		_preview.add_child(mesh)
+	if not doomed.is_empty():
+		var tip := Label3D.new()
+		tip.text = _erase_tip(doomed, from)
+		tip.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		tip.fixed_size = true
+		tip.pixel_size = 0.0009
+		tip.no_depth_test = true
+		tip.outline_size = 12
+		tip.modulate = Color(1.0, 0.85, 0.85)
+		var top: Node3D = doomed[0]
+		tip.position = (area.global_transform.affine_inverse() * top.global_transform).origin + Vector3(0.0, Ops.local_bounds(top).end.y + 0.4, 0.0)
+		if doomed.size() > 1:
+			tip.position = _point + Vector3(0.0, 0.8, 0.0)
+		_preview.add_child(tip)
 	area.add_child(_preview, false, Node.INTERNAL_MODE_BACK)
+
+## The hover tooltip: what a click or a release would erase.
+func _erase_tip(doomed: Array, from: Vector3) -> String:
+	if TileSpace.to_tile(from) != TileSpace.to_tile(_point) or doomed.size() > 1:
+		return "Release to erase %d pieces" % doomed.size()
+	var key: String = doomed[0].key
+	var name := key.get_slice(".", 1).capitalize()
+	if key.begins_with("object."):
+		var given: String = Catalogue.library().object(key).name
+		name = given if not given.is_empty() else name
+	return "Click to erase: %s" % name
 
 ## Remove the piece under a click, or every piece inside a dragged rectangle, as one undo step.
 func _erase(area: Node3D, from: Vector3, to: Vector3) -> void:
