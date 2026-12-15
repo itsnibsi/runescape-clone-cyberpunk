@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+pub mod anchors;
 pub mod branding;
 pub mod chat;
 pub mod collision;

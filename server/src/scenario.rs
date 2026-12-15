@@ -44,10 +44,33 @@ fn one() -> u64 {
     1
 }
 
+/// Where a scenario's player starts.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(untagged)]
+pub enum StartAt {
+    Tile([i32; 3]),
+    Anchor(String),
+}
+
+impl StartAt {
+    pub fn tile(&self) -> Result<TileCoord, String> {
+        match self {
+            StartAt::Tile(at) => {
+                let plane = i8::try_from(at[2]).map_err(|_| format!("bad plane {}", at[2]))?;
+                Ok(TileCoord::new(at[0], at[1], plane as _))
+            }
+            StartAt::Anchor(name) => shared::anchors::find(name)
+                .map(shared::anchors::Anchor::tile)
+                .ok_or_else(|| format!("no anchor `{name}`")),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Start {
-    pub at: [i32; 3],
+    /// `[x, y, level]`, or the name of an anchor (`"junction.bank"`, `"acres"`).
+    pub at: StartAt,
     /// XP by skill name.
     #[serde(default)]
     pub skills: BTreeMap<Skill, u32>,
@@ -650,9 +673,7 @@ pub fn run(root: &Path, scenario: &Scenario) -> Result<Outcome, String> {
     let scene = Scene::new(&content, &map);
     let host = ScriptHost::load(&read_sources(root).map_err(|e| format!("{e:?}"))?, &content)
         .map_err(|e| format!("{e:?}"))?;
-    let at = scenario.start.at;
-    let plane = i8::try_from(at[2]).map_err(|_| format!("bad plane {}", at[2]))?;
-    let spawn = TileCoord::new(at[0], at[1], plane as _);
+    let spawn = scenario.start.at.tile()?;
     let cfg = WorldConfig {
         dev: true,
         autosave_ticks: 0,

@@ -1,0 +1,112 @@
+# Named places: where `::tele`, `--at=`, the help window, benchmarks and scenarios send someone. Each is a tile to
+# stand on. `alias` is the short name typed in chat. Embedded into `shared` (see `shared::anchors`), so rebuild after editing.
+# `studio world-doctor` and `content-check` check that each can be stood on and walked to.
+
+[[anchor]]
+key = "anchor.junction.start"
+alias = "junction"
+x = 32
+y = 32
+note = "Where a new character starts, in the rail-junction square."
+
+[[anchor]]
+key = "anchor.junction.hill"
+alias = "hill"
+x = 28
+y = 73
+note = "The hill north of the junction."
+
+[[anchor]]
+key = "anchor.junction.pit"
+alias = "pit"
+x = 6
+y = 36
+note = "The pit west of the junction."
+
+[[anchor]]
+key = "anchor.junction.salvage_yard"
+alias = "salvage"
+x = 20
+y = 17
+note = "The salvage yard: pry bar, workbench."
+
+[[anchor]]
+key = "anchor.junction.canal"
+alias = "canal"
+x = 40
+y = 13
+note = "The canal bank: hand line, cookfire."
+
+[[anchor]]
+key = "anchor.junction.dog_pen"
+alias = "dog"
+x = 56
+y = 53
+note = "Feral dogs roam around here."
+
+[[anchor]]
+key = "anchor.junction.bank"
+x = 21
+y = 30
+note = "In front of Odile, at the ticket office."
+
+[[anchor]]
+key = "anchor.junction.clinic"
+x = 49
+y = 33
+note = "In front of the clinic medic."
+
+[[anchor]]
+key = "anchor.junction.board"
+x = 41
+y = 44
+note = "The junction's departures board, on the Line."
+
+[[anchor]]
+key = "anchor.cokeworks.start"
+alias = "cokeworks"
+x = 280
+y = 45
+note = "The cokeworks stop on the Line."
+
+[[anchor]]
+key = "anchor.cokeworks.board"
+x = 282
+y = 44
+note = "The cokeworks' departures board."
+
+[[anchor]]
+key = "anchor.highway.start"
+alias = "highway"
+x = 345
+y = 30
+note = "On the highway between the cokeworks and Pleasant Acres."
+
+[[anchor]]
+key = "anchor.pleasant_acres.start"
+alias = "acres"
+x = 473
+y = 22
+note = "Pleasant Acres, the farm town east along the Line."
+
+[[anchor]]
+key = "anchor.pleasant_acres.board"
+x = 473
+y = 44
+note = "Pleasant Acres' departures board."
+
+[[anchor]]
+key = "anchor.junction.railyard"
+alias = "railyard"
+x = 207
+y = 52
+level = -1
+note = "Below ground, in the railyard."
+
+[[anchor]]
+key = "anchor.arena.start"
+alias = "arena"
+x = 32
+y = 544
+isolated = true
+note = "The test arena: a flat, empty square far from the world (`client/tools/make_arena.gd`)."

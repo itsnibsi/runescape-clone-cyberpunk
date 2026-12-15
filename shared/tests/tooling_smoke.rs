@@ -1,7 +1,6 @@
 //! Smoke tests proving `proptest` and `insta` work in the workspace.
 
 use proptest::prelude::*;
-use shared::commands::PLACES;
 use shared::content::VarbitDef;
 use shared::inventory::{Container, INVENTORY_SLOTS};
 
@@ -38,25 +37,4 @@ proptest! {
         let ok = bag.add(item, count, false);
         prop_assert_eq!(ok, count as usize <= INVENTORY_SLOTS);
     }
-}
-
-#[test]
-fn places_table_snapshot() {
-    let summary: Vec<String> = PLACES
-        .iter()
-        .map(|(name, x, y, level)| format!("{name}: {x},{y},{level}"))
-        .collect();
-    insta::assert_snapshot!(summary.join("\n"), @r"
-    junction: 32,32,0
-    hill: 28,73,0
-    pit: 6,36,0
-    salvage: 20,17,0
-    canal: 40,13,0
-    dog: 56,53,0
-    cokeworks: 280,45,0
-    highway: 345,30,0
-    acres: 473,22,0
-    railyard: 207,52,-1
-    arena: 32,544,0
-    ");
 }

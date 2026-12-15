@@ -168,6 +168,7 @@ fn run(
             problems.extend(semantic::icon_formats(root, &content.defs));
             problems.extend(semantic::recipe_cycles(&content.defs));
             problems.extend(world::unreachable(&map, &content.defs));
+            problems.extend(world::anchors(root, &map, &content.defs));
             if !problems.is_empty() {
                 return Err(problems);
             }

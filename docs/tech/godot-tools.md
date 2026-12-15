@@ -32,8 +32,10 @@ all. Equipment: left click takes off. Keys `1` to `0`, `-`, `=` use the ability 
 - Once at login (debug builds): `-- --cmd="::tele 476 17;::var crossing 2"` (the Quests tab's Playtest uses it).
 
 ## Places
-Named for `::tele` and `--at=`: junction, salvage, canal, dog, cokeworks, highway, acres, railyard, arena (also buttons
-in the help window). Bank: ticket office west of the square; Bel's stall just north. Pry bar in the salvage yard, hand
+Anchors, in `content/anchors.toml` (rebuild after editing; ADR 0027). `::tele`, `--at=` and a scenario's `start.at` take an
+alias (junction, salvage, canal, dog, cokeworks, highway, acres, railyard, arena...), `region.place` (`junction.bank`) or the
+full key; the help window has a button for each. `content-check` fails on an anchor that is walled in or cut off (set
+`isolated = true` for the arena). Bank: ticket office west of the square; Bel's stall just north. Pry bar in the salvage yard, hand
 line on the canal bank; workbench in the salvage yard, cookfire by the canal. Feral dogs around (56, 56) and (66, 57).
 Line stops: junction (board at 41, 43), cokeworks (282, 43), Pleasant Acres (473, 43); rail on y 45, right click
 Departures.

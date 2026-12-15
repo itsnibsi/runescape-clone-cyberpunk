@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: in-progress
 milestone: m3
 depends: []
 updated: 2026-12-15
 ---
 # Jig 4a, slice 2: authored anchors and `studio world-doctor`
 
-Status: Proposed. Narrows [the 4a plan](2026-12-14-worldsmith-anchors-and-doctor.md) to what can be built and checked
+Status: Approved by you (2026-12-15), in progress. Narrows [the 4a plan](2026-12-14-worldsmith-anchors-and-doctor.md) to what can be built and checked
 without the editor; its Jig World tab and click-to-focus come last. Slice 1 (reachability, `RB-CONTENT-014`) is built.
 The 4b plan (hierarchy dock, height and chunk layers, client-frame profiler) follows once this lands, as its own plan.
 
@@ -47,3 +47,4 @@ Multi-square streaming timings, chunk-state layers, the hierarchy dock, template
 
 ## Checking
 `studio check`, the new Rust tests, `studio world-doctor` on `content/maps/`, `studio godot plugin` for step 4.
+- 2026-12-15: step 1 built: `shared::anchors` (embedded `content/anchors.toml`, ADR 0027), 16 anchors incl. banks, clinic and the three boards; `PLACES` gone; `::tele`, `--at=`, help buttons, `bench-route` and scenario `start.at` use it; `content-check` checks each anchor (blocked, cut off, `isolated`). Taplo schema for the file skipped: `parse` already rejects bad keys, fields and duplicates.

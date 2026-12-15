@@ -5,7 +5,6 @@
 
 use server::harness::TestWorld;
 use server::setup::build_world;
-use shared::commands::PLACES;
 use shared::protocol::ClientMessage;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -37,10 +36,10 @@ fn run(root: &std::path::Path) -> Result<Vec<Leg>, String> {
     w.step(2);
     let mut legs = Vec::new();
     for name in STOPS {
-        let &(_, x, y, _) = PLACES
-            .iter()
-            .find(|p| p.0 == name)
-            .ok_or_else(|| format!("no place {name}"))?;
+        let at = shared::anchors::find(name)
+            .ok_or_else(|| format!("no place {name}"))?
+            .tile();
+        let (x, y) = (at.x, at.y);
         w.tele(conn, x, y);
         let mut ticks = Vec::new();
         let _ = w.world.take_stage_report();

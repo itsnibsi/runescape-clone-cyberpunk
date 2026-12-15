@@ -98,7 +98,6 @@ use npc::{Npc, Rng};
 use player::{ConnId, Player, PlayerId, PlayerProfile};
 use scene::{ObjectKey, Scene, SceneNpc, SceneObject};
 use shared::collision::{CollisionFlags, CollisionMap};
-use shared::commands::PLACES;
 use shared::constants::{
     MAX_LAYOUT_BYTES, RUN_DRAIN_PER_BEAT, RUN_ENERGY_MAX, RUN_REGEN_PER_BEAT, TICKS_PER_BEAT,
     ride_step_ticks, step_ticks,
@@ -1010,17 +1009,17 @@ impl World {
             return;
         }
         if let Some(first) = first.and_then(|f| f.strip_prefix("place:"))
-            && let Some(&(_, x, y, level)) = PLACES.iter().find(|p| p.0 == first)
+            && let Some(anchor) = shared::anchors::find(first)
         {
-            if !self.move_player(id, TileCoord::new(x, y, level), out)
+            if !self.move_player(id, anchor.tile(), out)
                 && let Some(player) = self.players.get(&id)
             {
                 items::tell(player, "You cannot stand there.", out);
             }
             return;
         }
-        if let Some(&(_, x, y, level)) = PLACES.iter().find(|p| first == Some(p.0)) {
-            if !self.move_player(id, TileCoord::new(x, y, level), out)
+        if let Some(anchor) = first.and_then(shared::anchors::find) {
+            if !self.move_player(id, anchor.tile(), out)
                 && let Some(player) = self.players.get(&id)
             {
                 items::tell(player, "You cannot stand there.", out);

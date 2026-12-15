@@ -41,14 +41,17 @@ fn the_arena_is_a_flat_empty_square_all_open_to_walk() {
 }
 
 #[test]
-fn every_named_place_can_be_stood_on_in_the_shipped_map() {
+fn every_anchor_can_be_stood_on_in_the_shipped_map() {
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
     let content = shared::content::Content::load(&root).unwrap();
     let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
-    for (name, x, y, level) in PLACES {
-        let at = TileCoord::new(x, y, level);
-        let flags = map.collision.get(at);
-        assert!(!flags.contains(CollisionFlags::BLOCKED), "{name}");
+    for anchor in shared::anchors::all() {
+        let flags = map.collision.get(anchor.tile());
+        assert!(
+            !flags.contains(CollisionFlags::BLOCKED),
+            "{} is on a blocked tile",
+            anchor.key
+        );
     }
 }
 

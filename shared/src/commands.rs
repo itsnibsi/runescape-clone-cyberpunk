@@ -4,8 +4,8 @@
 pub const COMMANDS: [(&str, &str, &str); 23] = [
     (
         "::tele",
-        "<place> | <x> <y> [level]",
-        "Jump to a place or a tile. Level -1 is below ground, 1 upstairs; left out, you stay on yours.",
+        "<anchor|mark> | <x> <y> [level]",
+        "Jump to a named place (an alias such as junction, or an anchor such as junction.bank), a bookmark or a tile. Level -1 is below ground, 1 upstairs; left out, you stay on yours.",
     ),
     ("::home", "", "Jump back to where a new character starts."),
     (
@@ -97,20 +97,4 @@ pub const COMMANDS: [(&str, &str, &str); 23] = [
         "",
         "Be knocked out where you stand, to try the recovery cache.",
     ),
-];
-
-/// Places `::tele` knows by name, for testing: `(name, x, y, level)`.
-pub const PLACES: [(&str, i32, i32, i16); 11] = [
-    ("junction", 32, 32, 0),
-    ("hill", 28, 73, 0),
-    ("pit", 6, 36, 0),
-    ("salvage", 20, 17, 0),
-    ("canal", 40, 13, 0),
-    ("dog", 56, 53, 0),
-    ("cokeworks", 280, 45, 0),
-    ("highway", 345, 30, 0),
-    ("acres", 473, 22, 0),
-    ("railyard", 207, 52, -1),
-    // The test arena: a flat, empty square far from the world (`client/tools/make_arena.gd`).
-    ("arena", 32, 544, 0),
 ];

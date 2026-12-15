@@ -31,9 +31,8 @@ fn touches(reached: &HashSet<TileCoord>, at: TileCoord, size: i32) -> bool {
     })
 }
 
-/// The NPCs, ground items and objects with a menu that nobody can walk up to from the start or a Line station. Only the
-/// start's own level is judged: other levels are joined by stairs and ladders this does not follow yet.
-pub fn unreachable(map: &WorldMap, defs: &Defs) -> Vec<Diagnostic> {
+/// Where a player on the start's level can walk: the start, and every Line station's platform edge.
+fn walkable_from_start(map: &WorldMap, defs: &Defs) -> HashSet<TileCoord> {
     let mut seeds = vec![map.spawn];
     for placed in &map.objects {
         let stop = defs
@@ -54,7 +53,13 @@ pub fn unreachable(map: &WorldMap, defs: &Defs) -> Vec<Diagnostic> {
             .get(*t)
             .contains(shared::collision::CollisionFlags::BLOCKED)
     });
-    let reached = flood(&map.collision, &seeds);
+    flood(&map.collision, &seeds)
+}
+
+/// The NPCs, ground items and objects with a menu that nobody can walk up to from the start or a Line station. Only the
+/// start's own level is judged: other levels are joined by stairs and ladders this does not follow yet.
+pub fn unreachable(map: &WorldMap, defs: &Defs) -> Vec<Diagnostic> {
+    let reached = walkable_from_start(map, defs);
     let level = map.spawn.plane;
     let mut out = Vec::new();
     let mut flag = |key: &str, x: i32, y: i32, what: &str| {
@@ -98,6 +103,50 @@ pub fn unreachable(map: &WorldMap, defs: &Defs) -> Vec<Diagnostic> {
     out
 }
 
+/// `root/anchors.toml` (no file means no anchors): a malformed file, and anchors nobody can stand on or walk to: on a
+/// blocked tile, or (on the start's level) cut off from the start and the Line stations.
+pub fn anchors(root: &std::path::Path, map: &WorldMap, defs: &Defs) -> Vec<Diagnostic> {
+    let Ok(text) = std::fs::read_to_string(root.join("anchors.toml")) else {
+        return Vec::new();
+    };
+    match shared::anchors::parse(&text) {
+        Ok(list) => anchor_problems(map, defs, &list),
+        Err(e) => vec![Diagnostic::new(Category::Syntax, e).in_file("anchors.toml")],
+    }
+}
+
+fn anchor_problems(
+    map: &WorldMap,
+    defs: &Defs,
+    list: &[shared::anchors::Anchor],
+) -> Vec<Diagnostic> {
+    let reached = walkable_from_start(map, defs);
+    let mut out = Vec::new();
+    for anchor in list {
+        let at = anchor.tile();
+        let problem = if map
+            .collision
+            .get(at)
+            .contains(shared::collision::CollisionFlags::BLOCKED)
+        {
+            "is on a blocked tile"
+        } else if !anchor.isolated && at.plane == map.spawn.plane && !reached.contains(&at) {
+            "cannot be reached on foot from the start or a station"
+        } else {
+            continue;
+        };
+        out.push(
+            Diagnostic::new(
+                Category::World,
+                format!("anchor at ({}, {}) {problem}", at.x, at.y),
+            )
+            .in_file("anchors.toml")
+            .for_key(&anchor.key),
+        );
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -129,5 +178,52 @@ mod tests {
         let reached: HashSet<TileCoord> = [TileCoord::new(4, 5, 0)].into();
         assert!(touches(&reached, TileCoord::new(5, 5, 0), 1));
         assert!(!touches(&reached, TileCoord::new(8, 5, 0), 1));
+    }
+
+    fn fixture(collision: CollisionMap) -> WorldMap {
+        WorldMap {
+            collision,
+            spawn: TileCoord::new(2, 2, 0),
+            squares: 1,
+            objects: Vec::new(),
+            npcs: Vec::new(),
+            items: Vec::new(),
+            fingerprint: 0,
+        }
+    }
+
+    fn anchor(key: &str, x: i32, y: i32, isolated: bool) -> shared::anchors::Anchor {
+        shared::anchors::Anchor {
+            key: key.to_string(),
+            alias: None,
+            x,
+            y,
+            level: 0,
+            isolated,
+            note: String::new(),
+        }
+    }
+
+    #[test]
+    fn anchors_on_walls_or_cut_off_are_found_unless_isolated() {
+        let mut collision = open_square();
+        collision.add(TileCoord::new(20, 20, 0), CollisionFlags::BLOCKED);
+        for x in 29..=31 {
+            for y in 29..=31 {
+                if (x, y) != (30, 30) {
+                    collision.add(TileCoord::new(x, y, 0), CollisionFlags::BLOCKED);
+                }
+            }
+        }
+        let map = fixture(collision);
+        let list = [
+            anchor("anchor.t.fine", 5, 5, false),
+            anchor("anchor.t.wall", 20, 20, false),
+            anchor("anchor.t.sealed", 30, 30, false),
+            anchor("anchor.t.island", 30, 30, true),
+        ];
+        let found = anchor_problems(&map, &Defs::default(), &list);
+        let keys: Vec<_> = found.iter().filter_map(|d| d.key.as_deref()).collect();
+        assert_eq!(keys, ["anchor.t.wall", "anchor.t.sealed"]);
     }
 }
