@@ -9,6 +9,7 @@ read them unless asked.
 |---|---|---|
 | `STATUS.md` | Where we are, what's next, what waits for the user | every session, first |
 | `backlog.md` | Parked work, by area | something is out of scope; parking an idea |
+| `decision-log.md` | Calls made while the user was away, for their review | reviewing autonomous work; making such a call |
 | **tech/** | | |
 | `tech/system-map.md` | Every system: what it does, its code, its doc | finding code; adding a system |
 | `tech/commands.md` | The commands you use daily | running, testing, checking |

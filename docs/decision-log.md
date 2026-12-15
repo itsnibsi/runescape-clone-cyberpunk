@@ -1,0 +1,47 @@
+# Decision log (autonomous sessions)
+
+Decisions taken while the user was away, under their standing instruction (2026-12-15): for anything that would
+normally wait for them, list three options, weigh them, pick the best and record it here. Every entry is
+provisional: the user reviews this file and can reverse any of them (newest first).
+
+Format: **date: question.** Options A/B/C, one line each. **Chose** X, because… **Revisit if** …
+
+## 2026-12-15: Which slice of item 7 (UI Atlas v2) comes next
+- A: tokens, Theme Type Variations and the `widgets/` extraction (a refactor of about 40 panels).
+- B: the two player-facing carry-overs, item tooltip stat comparison and interface scale.
+- C: gallery states for the 11 panel families the gallery does not show yet.
+- **Chose C, then B, then A.** The gallery is where A and B get checked; a refactor before every panel can be seen
+  risks silent breakage. C is low risk and touches no gameplay. **Revisit if** the user wants the tooltip
+  comparison sooner (it is the only one a player notices).
+
+## 2026-12-15: Interface scale (75-200 %) and the 1080p-only rule
+- A: drop interface scale until 1.0, like the other resolutions.
+- B: build the scale setting, but check it only at 1920 x 1080.
+- C: check scale across several resolutions.
+- **Chose B.** Scale is a reading-comfort setting, separate from screen size; the rule is about resolutions. C breaks the
+  rule. **Revisit if** the user meant "no scaling work at all".
+
+## 2026-12-15: XP floaters and the XP ring in the gallery
+- A: a camera stand-in so world-drawn effects show in the gallery.
+- B: backlog them; check them in play and in the dev screenshot instead.
+- C: move them into a panel so the gallery can show them.
+- **Chose B.** They are drawn over the 3D view by `world_view.gd`; A means a fake world, and C reshapes working
+  code just to suit a tool. **Revisit if** they start to need layout work.
+
+## 2026-12-15: How autonomous work is bounded
+- A: self-approve everything, including lore, naming and milestone sign-offs.
+- B: self-approve technical plans and UI/tooling choices; park lore, naming and play sign-offs.
+- C: only implement plans the user already approved (none are left), i.e. stop.
+- **Chose B.** Jig is tooling, so almost nothing in it needs a lore or naming call; play sign-off needs the user's
+  hands by definition; C does no work. Plans I self-approve get `status: approved` and "approved by me" in their Status line; their
+  milestone box stays unticked until the user has tried them. Nothing is pushed or deleted on the remote.
+  **Revisit if** the user wants lore drafts too (they would land as proposals here, never as final text).
+
+## 2026-12-15: Order of work
+- A: M3 priority order (7 UI Atlas v2, 8 UI Inspector, 9 Worldsmith anchors, 10 Worldsmith editor, 11 Trace Deck,
+  12 Simulation Lab).
+- B: pay known code debt first (67 numeric casts, 434 untyped GDScript loops).
+- C: start with the cheapest plans to close the most boxes.
+- **Chose A**, with the cast audit slotted in after item 8 as a break between UI and world work. The milestone order
+  was already agreed; debt has no deadline, and the item/XP casts are the risky ones worth one focused session.
+  **Revisit if** a plan turns out blocked on something only the user can judge; then skip to the next one.
