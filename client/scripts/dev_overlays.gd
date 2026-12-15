@@ -41,6 +41,9 @@ const LIFT := 0.06
 const WALL_HEIGHT := 0.9
 ## Metres of height between contour lines.
 const CONTOUR := 0.5
+## The heights the colours run between (blue to red), in metres; the ground in the content stays within them.
+const HEIGHT_LOW := -1.5
+const HEIGHT_HIGH := 4.0
 
 var _on := {}  # name -> true
 var _meshes := {}  # name -> MeshInstance3D
@@ -180,20 +183,12 @@ func _collision(library: RefCounted, own: Vector2i, level: int) -> void:
 		_quad(mesh, quad[0], quad[1])
 	mesh.surface_end()
 
-## Ground height near the player two ways: tiles tinted from blue (low) through green to red (high), and a white
+## Ground height near the player two ways: tiles tinted from blue (low) through green to red (high) on a fixed scale, and a white
 ## contour line at every `CONTOUR` metres of height, bolder at every fourth. The lines read where colours would blur.
 func _height(own: Vector2i) -> void:
 	_meshes.height.mesh.clear_surfaces()
 	var low := own - Vector2i(REACH, REACH)
 	var high := own + Vector2i(REACH + 1, REACH + 1)
-	var lowest := INF
-	var highest := -INF
-	for x in range(low.x, high.x + 1):
-		for y in range(low.y, high.y + 1):
-			var h := TileSpace.corner(x, y)
-			lowest = minf(lowest, h)
-			highest = maxf(highest, h)
-	var span := maxf(highest - lowest, 1.0)
 	var triangles: Array = []  # three {at: Vector2, h: float}
 	for x in range(low.x, high.x):
 		for y in range(low.y, high.y):
@@ -206,8 +201,9 @@ func _height(own: Vector2i) -> void:
 	var fill := _begin("height", Mesh.PRIMITIVE_TRIANGLES)
 	for triangle: Array in triangles:
 		var mean: float = (triangle[0].h + triangle[1].h + triangle[2].h) / 3.0
-		var t := (mean - lowest) / span
-		var colour := Color.from_hsv(0.66 * (1.0 - t), 0.85, 1.0, 0.12 + 0.35 * minf(t * 3.0, 1.0))  # flat low ground barely tinted
+		# A fixed scale, so a height is always the same colour wherever you stand; level ground is barely tinted.
+		var t := clampf((mean - HEIGHT_LOW) / (HEIGHT_HIGH - HEIGHT_LOW), 0.0, 1.0)
+		var colour := Color.from_hsv(0.66 * (1.0 - t), 0.85, 1.0, 0.1 + 0.35 * minf(absf(mean) / 0.75, 1.0))
 		for corner: Dictionary in triangle:
 			fill.surface_set_color(colour)
 			fill.surface_add_vertex(_point(corner.at))
