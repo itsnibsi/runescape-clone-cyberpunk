@@ -43,7 +43,11 @@ Line stops: junction (board at 41, 43), cokeworks (282, 43), Pleasant Acres (473
 Departures.
 
 ## Screenshots
-Prefer the cropped kind (cheaper to look at): `studio godot shot <absolute.png> [flags]`.
+While playing (debug builds): `::shot [name] [seconds]` saves the frame (after a delay, if given) to `target/shots/<name>.png`, or under the date and time.
+To play it by computer use, request access by the Godot exe's full path (it is not an installed app, so no name
+matches) and ask for full-screen control: the game ignores background clicks.
+
+For a run of its own, prefer the cropped kind (cheaper to look at): `studio godot shot <absolute.png> [flags]`.
 - `--crop=x,y,w,h`; `--around=self|npc/<key>|ui/<window>|x,y` with `--pad=<px>` (80) and `--min=<w>x<h>` (320x240);
   `--window=WxH` (default 1920x1080); `--at=<place>|x,y[,level]`; `--cmd="::spawn feral_dog;::hurt 5"`.
 - `--at=` takes a place or a `::mark` name too; `--cam=yaw,pitch,zoom` (same as `--view=`); `--wait=<s>` settles longer;

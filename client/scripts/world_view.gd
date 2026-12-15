@@ -226,10 +226,11 @@ func _ready() -> void:
 	help.show_commands(conn.commands())
 	if OS.is_debug_build():
 		chat.completions = PackedStringArray(conn.commands().map(func(c: Dictionary) -> String: return c.name))
-		chat.completions.append("::show")
+		chat.completions.append_array(["::show", "::shot"])
 		help.show_places(conn.places())
 		help.show_commands([{"name": "::show", "args": "<%s> | off" % "|".join(DevOverlays.NAMES.keys()),
-			"does": "Switch a debug overlay on or off. Also under Settings in the Esc screen."}])
+			"does": "Switch a debug overlay on or off. Also under Settings in the Esc screen."},
+			{"name": "::shot", "args": "[name] [seconds]", "does": "Save a screenshot to target/shots/ in the repository."}])
 	_apply_preferences()
 	bank.conn = conn
 	shop.conn = conn
@@ -465,10 +466,35 @@ func _say(text: String) -> bool:
 	if OS.is_debug_build() and (text == "::show" or text.begins_with("::show ")):  # ours too
 		_show_command(text.trim_prefix("::show").strip_edges())
 		return true
+	if OS.is_debug_build() and (text == "::shot" or text.begins_with("::shot ")):  # and this
+		_shot_command(text.trim_prefix("::shot").strip_edges())
+		return true
 	if not _can_send():
 		return false
 	conn.say(text)
 	return true
+
+## `::shot [name] [seconds]`: a frame, now or after that many seconds, as `target/shots/<name>.png` in the repository
+## (the time if no name).
+func _shot_command(what: String) -> void:
+	var words := what.split(" ", false)
+	var delay := 0.0
+	if not words.is_empty() and words[-1].is_valid_float():
+		delay = clampf(words[-1].to_float(), 0.0, 60.0)
+		words.remove_at(words.size() - 1)
+	var name := "-".join(words).validate_filename()
+	if name.is_empty():
+		name = Time.get_datetime_string_from_system().replace(":", "-")
+	var folder := ProjectSettings.globalize_path("res://").path_join("../target/shots").simplify_path()
+	if delay > 0.0:
+		await get_tree().create_timer(delay).timeout
+	await RenderingServer.frame_post_draw
+	var path := folder.path_join(name + ".png")
+	var error := DirAccess.make_dir_recursive_absolute(folder)
+	if error == OK:
+		error = get_viewport().get_texture().get_image().save_png(path)
+	messages.add_line("Saved %s" % path if error == OK else "Could not save %s: %s" % [path, error_string(error)])
+	print("SHOT_SAVED:%s" % path if error == OK else "SHOT_FAILED:%s" % path)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_MOUSE_EXIT:
@@ -785,7 +811,7 @@ func _send_startup_commands() -> void:
 	var commands := _startup_commands
 	_startup_commands = []
 	for command: String in commands:
-		conn.say(command)
+		_say(command)
 
 func _can_send() -> bool:
 	return conn != null and conn.is_connected_to_server() and conn.own_id() >= 0
