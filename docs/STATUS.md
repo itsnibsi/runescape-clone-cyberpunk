@@ -13,7 +13,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   templates), 12 Simulation Lab (seeded runs, progression); each has its first slice built.
 
 ## Waiting for you
-- **Approve or change:** `plans/2026-12-15-worldsmith-slice-3.md` (hierarchy dock, client-frame profiler, starter templates). Or pick Simulation Lab instead.
+- **Try in the editor:** `plans/2026-12-15-worldsmith-slice-3.md` (hierarchy dock fixes, Frame button, six starter templates). Open: the odd selection box on the relay mast.
 - `decision-log.md`: calls I made while you were away; reverse any you disagree with.
 - Still proposed: none.
 

@@ -44,12 +44,15 @@ func _ready() -> void:
 	_tree.hide_root = true
 	_tree.select_mode = Tree.SELECT_MULTI
 	_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_tree.multi_selected.connect(func(_item: TreeItem, _column: int, _selected: bool) -> void: _select_in_editor())
+	# The tree reports each row it selects or drops one at a time, so read the whole selection once it has settled.
+	_tree.multi_selected.connect(func(_item: TreeItem, _column: int, _selected: bool) -> void: _select_in_editor.call_deferred())
+	_tree.item_activated.connect(frame_selection)
 	add_child(_tree)
 	_count = Label.new()
 	add_child(_count)
 	var buttons := HFlowContainer.new()
 	buttons.add_child(_button("Refresh", "Read the open area again", refresh))
+	buttons.add_child(_button("Frame", "Move the 3D view to the selection (double-click a row does the same)", frame_selection))
 	buttons.add_child(_button("Delete selected", "Remove the selected pieces, as one undo step", _delete_selected))
 	add_child(buttons)
 	_name = LineEdit.new()
@@ -111,6 +114,25 @@ func _select_in_editor() -> void:
 	selection.clear()
 	for node: Node in _selected_nodes():
 		selection.add_node(node)
+
+## Ask the 3D view to do what its Focus on Selection (`F`) does. The editor has no call for it, so this sends it the key
+## on its own input surface; if that surface cannot be found nothing happens.
+func frame_selection() -> void:
+	_select_in_editor()
+	var node: Node = EditorInterface.get_editor_viewport_3d(0)
+	while node != null and node.get_class() != "Node3DEditorViewport":
+		node = node.get_parent()
+	if node == null:
+		return
+	var key := InputEventKey.new()
+	key.keycode = KEY_F
+	key.physical_keycode = KEY_F
+	key.pressed = true
+	for control: Node in node.find_children("*", "Control", true, false):
+		for link: Dictionary in (control as Control).gui_input.get_connections():
+			if link.callable.get_method() == &"_sinput":
+				(control as Control).gui_input.emit(key)
+				return
 
 func _delete_selected() -> void:
 	var area := _area()

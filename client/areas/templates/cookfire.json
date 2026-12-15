@@ -1,0 +1,27 @@
+{
+	"name": "Cookfire",
+	"objects": [
+		{
+			"dx": 1,
+			"dy": 1,
+			"key": "object.cookfire",
+			"rot": 0
+		},
+		{
+			"dx": 3,
+			"dy": 1,
+			"key": "object.crate",
+			"rot": 0
+		},
+		{
+			"dx": 4,
+			"dy": 2,
+			"key": "object.yard_lamp",
+			"rot": 0
+		}
+	],
+	"size": [
+		5,
+		3
+	]
+}

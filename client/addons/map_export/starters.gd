@@ -14,6 +14,10 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var library: RefCounted = Catalogue.library()
+	if not library.load_squares(ProjectSettings.globalize_path("res://").path_join("../content").simplify_path()):
+		print("STARTERS_FAIL:cannot read the map squares: ", library.last_error())
+		quit(1)
+		return
 	var saved := 0
 	for entry: Dictionary in wanted:
 		var square: Dictionary = library.square(Vector2i(int(entry.square[0]), int(entry.square[1])), 0)

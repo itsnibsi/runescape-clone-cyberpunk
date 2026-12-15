@@ -1,0 +1,177 @@
+{
+	"name": "Clinic",
+	"objects": [
+		{
+			"dx": 0,
+			"dy": 0,
+			"key": "object.awning",
+			"rot": 3
+		},
+		{
+			"dx": 0,
+			"dy": 0,
+			"key": "object.shed_wall",
+			"rot": 2
+		},
+		{
+			"dx": 1,
+			"dy": 0,
+			"key": "object.shed_wall",
+			"rot": 2
+		},
+		{
+			"dx": 2,
+			"dy": 0,
+			"key": "object.shed_wall",
+			"rot": 2
+		},
+		{
+			"dx": 3,
+			"dy": 0,
+			"key": "object.shed_wall",
+			"rot": 2
+		},
+		{
+			"dx": 4,
+			"dy": 0,
+			"key": "object.shed_wall",
+			"rot": 2
+		},
+		{
+			"dx": 5,
+			"dy": 0,
+			"key": "object.shed_wall",
+			"rot": 2
+		},
+		{
+			"dx": 5,
+			"dy": 0,
+			"key": "object.shed_wall",
+			"rot": 3
+		},
+		{
+			"dx": 0,
+			"dy": 1,
+			"key": "object.awning",
+			"rot": 3
+		},
+		{
+			"dx": 3,
+			"dy": 1,
+			"key": "object.cot",
+			"rot": 0
+		},
+		{
+			"dx": 5,
+			"dy": 1,
+			"key": "object.shed_wall",
+			"rot": 3
+		},
+		{
+			"dx": 0,
+			"dy": 2,
+			"key": "object.awning",
+			"rot": 3
+		},
+		{
+			"dx": 5,
+			"dy": 2,
+			"key": "object.shed_wall",
+			"rot": 3
+		},
+		{
+			"dx": 0,
+			"dy": 3,
+			"key": "object.awning",
+			"rot": 3
+		},
+		{
+			"dx": 5,
+			"dy": 3,
+			"key": "object.shed_wall",
+			"rot": 3
+		},
+		{
+			"dx": 0,
+			"dy": 4,
+			"key": "object.awning",
+			"rot": 3
+		},
+		{
+			"dx": 5,
+			"dy": 4,
+			"key": "object.shed_wall",
+			"rot": 3
+		},
+		{
+			"dx": 0,
+			"dy": 5,
+			"key": "object.awning",
+			"rot": 3
+		},
+		{
+			"dx": 2,
+			"dy": 5,
+			"key": "object.cot",
+			"rot": 0
+		},
+		{
+			"dx": 5,
+			"dy": 5,
+			"key": "object.shed_wall",
+			"rot": 3
+		},
+		{
+			"dx": 0,
+			"dy": 6,
+			"key": "object.awning",
+			"rot": 3
+		},
+		{
+			"dx": 0,
+			"dy": 6,
+			"key": "object.shed_wall",
+			"rot": 0
+		},
+		{
+			"dx": 1,
+			"dy": 6,
+			"key": "object.shed_wall",
+			"rot": 0
+		},
+		{
+			"dx": 2,
+			"dy": 6,
+			"key": "object.shed_wall",
+			"rot": 0
+		},
+		{
+			"dx": 3,
+			"dy": 6,
+			"key": "object.shed_wall",
+			"rot": 0
+		},
+		{
+			"dx": 4,
+			"dy": 6,
+			"key": "object.shed_wall",
+			"rot": 0
+		},
+		{
+			"dx": 5,
+			"dy": 6,
+			"key": "object.shed_wall",
+			"rot": 0
+		},
+		{
+			"dx": 5,
+			"dy": 6,
+			"key": "object.shed_wall",
+			"rot": 3
+		}
+	],
+	"size": [
+		6,
+		7
+	]
+}
