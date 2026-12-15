@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: playtest
 milestone: m3
 depends: [2026-12-14-simulation-balance-labs.md]
 updated: 2026-12-15
 ---
 # Simulation Lab slice 2: Progression Lab and seeded runs
 
-Status: Proposed. Slice 1 (`studio sim combat|loot`, analytic) is built. This slice adds the Progression Lab and a seeded cross-check.
+Status: All five steps built; waiting for your play check (run the commands in Checking). Slice 1 (`studio sim combat|loot`, analytic) is built. This slice adds the Progression Lab and a seeded cross-check.
 Goal: answer "how long does level A to B take in skill X, and what has to be gathered to get there?" from the real
 content and the XP curve, and prove the analytic numbers agree with seeded runs through the real server.
 
@@ -47,3 +47,4 @@ fabrication 1 to 30 and compare by eye with play.
 - 2026-12-15: step 2: `studio sim progression`; chance formulas moved to `shared::skills` (server calls them); 6 tests.
 - 2026-12-15: step 3: `tools/sim/src/chain.rs` material chains in `studio sim progression` (supply turns by skill, bought, dropped, dead ends); 5 tests. Costs gathers at their opening chance (slowest case); supplier's level and tools not counted.
 - 2026-12-15: step 4: `--for quest.<key> [--have skill=N]` (`tools/sim/src/quest.rs`, 4 tests). Reads the skill checks out of the quest's `requires` text; only `crossing` has one. A structured field is in the backlog.
+- 2026-12-15: step 5: `studio sim verify` and `tools/sim/src/verify.rs`; `World::sample_drops`/`sample_gather` hooks roll through the real code. 38 checks pass; skewing the server's drop pick by 25% makes it fail. Fast (under 3 s), so it runs in `studio check` as a unit test rather than in `--scenarios`. Burns are not rolled (the formula is shared). Status: playtest.

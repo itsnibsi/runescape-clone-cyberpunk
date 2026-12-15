@@ -11,7 +11,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio build                                build the server and the client extension
   studio content-index [--json]               every definition, its file and what refers to it, as JSON (for Jig)
   studio quest-graph                          one graph per quest (stages, script sites, edges), as JSON (for Jig)
-  studio sim <combat|loot> <npc.key> | progression <skill> [--from N --to N] [--json]
+  studio sim <combat|loot> <npc.key> | progression <skill> [--from N --to N] | verify [--seed N --count N] [--json]
                                               what a fight or a kill comes to on average (docs/tech/commands.md)
   studio bench-route [--json] [--both]       time the server tick along Junction to Acres (release build) against the 50 ms budget
   studio world-doctor [--json]                reachability across levels, broken ladders and stairs, anchors (also part of `studio check`)

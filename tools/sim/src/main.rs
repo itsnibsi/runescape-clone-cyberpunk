@@ -5,6 +5,7 @@ const USAGE: &str = "usage: sim [--content <dir>] <combat|loot> <npc.key> [--jso
            [--constitution N] [--accuracy N] [--damage N] [--armour N] [--speed BEATS]
        sim [--content <dir>] progression <skill> [--from N] [--to N] [--json]
        sim [--content <dir>] progression --for <quest.key> [--have skill=N ...] [--json]
+  verify       seeded kills and gather turns through the real server against the labs' averages [--seed N] [--count N]
   progression  turns and minutes per level of a skill, taking the best method it has at each level
   combat   a player build against an npc: hit chances, damage per swing, seconds to win or lose, on average
   loot     what one kill of an npc leaves on average: chance and count per drop, value per kill";
@@ -29,6 +30,24 @@ fn run(args: &[String]) -> Result<String, String> {
     let defs = shared::content::load_defs(std::path::Path::new(content))
         .map_err(|errors| format!("content does not load: {} problems", errors.len()))?;
     let json = args.iter().any(|a| a == "--json");
+    if args.iter().any(|a| a == "verify") {
+        let seed = number(args, "--seed")?.map_or(1, u64::from);
+        let count = number(args, "--count")?.unwrap_or(20_000);
+        let root = std::path::Path::new(content);
+        let mut checks = sim::verify::drops(root, seed, count)?;
+        checks.extend(sim::verify::gathers(root, seed, count)?);
+        let document = sim::verify::report(seed, &checks);
+        let text = if json {
+            document.to_string()
+        } else {
+            serde_json::to_string_pretty(&document).map_err(|e| e.to_string())?
+        };
+        return if document["ok"] == true {
+            Ok(text)
+        } else {
+            Err(format!("the server and the labs disagree:\n{text}"))
+        };
+    }
     let document = if args.iter().any(|a| a == "progression") {
         progression(&defs, args)?
     } else {

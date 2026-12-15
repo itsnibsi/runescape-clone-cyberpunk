@@ -765,6 +765,18 @@ impl World {
         }
     }
 
+    /// For the Simulation Lab's cross-check: what `kills` kills of the placed creature with content id `npc` leave,
+    /// one list a kill, rolled by the world's own generator exactly as a real kill rolls them. `None` if no such
+    /// creature that fights is placed.
+    pub fn sample_drops(&mut self, npc: u32, kills: u32) -> Option<Vec<Vec<ItemStack>>> {
+        let fight = self
+            .npcs
+            .values()
+            .find(|n| n.scene.npc == npc)
+            .and_then(|n| n.scene.life.fight.clone())?;
+        Some((0..kills).map(|_| self.roll_drops(&fight)).collect())
+    }
+
     /// The always table, then one pick from the main table by weight.
     fn roll_drops(&mut self, fight: &Fight) -> Vec<ItemStack> {
         let mut stacks = Vec::new();

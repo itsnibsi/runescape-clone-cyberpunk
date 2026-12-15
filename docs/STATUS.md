@@ -14,7 +14,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **World Doctor (item 9) is done** (play check confirmed). **Open:** 12 Simulation Lab (seeded runs, progression); its first slice is built.
 
 ## Waiting for you
-- **Next:** Simulation Lab (item 12) is the only open Jig item. Slice 2 plan (`plans/2026-12-15-sim-progression-lab.md`: progression lab, material chains, seeded cross-check) needs your approval.
+- **Next:** Simulation Lab (item 12) is the only open Jig item. Slice 2 (`plans/2026-12-15-sim-progression-lab.md`: progression lab, material chains, quest grind, `studio sim verify`) is built and waits for your check.
 - `decision-log.md`: calls I made while you were away; reverse any you disagree with.
 - Still proposed: none.
 

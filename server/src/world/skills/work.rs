@@ -175,6 +175,27 @@ impl World {
         }
     }
 
+    /// For the Simulation Lab's cross-check: how many of `turns` turns of a gather with these numbers bring something
+    /// to the first player in the world, each rolled as a real turn is. `None` if nobody is here.
+    pub fn sample_gather(
+        &mut self,
+        skill: Skill,
+        needed: u8,
+        chance: [u8; 2],
+        turns: u32,
+    ) -> Option<u32> {
+        let id = *self.players.keys().next()?;
+        let gather = Gather {
+            skill,
+            level: needed,
+            xp: 0,
+            item: 0,
+            tool: None,
+            chance,
+        };
+        Some((0..turns).filter(|_| self.roll_gather(id, &gather)).count() as u32)
+    }
+
     /// Whether this turn brings something, drawn from the world's generator.
     pub(super) fn roll_gather(&mut self, id: PlayerId, gather: &Gather) -> bool {
         let level = self.level(id, gather.skill);
