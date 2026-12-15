@@ -32,8 +32,8 @@ fn line(speaker: u32, name: &str, text: &str) -> (u32, String, String) {
 #[test]
 fn the_speaker_and_those_in_view_hear_it() {
     let mut w = TestWorld::new();
-    let nico = w.join_as("Nico", TileCoord::new(32, 32, 0));
-    let near = w.join_as("Near", TileCoord::new(35, 32, 0));
+    let nico = w.join_as("Nico", TileCoord::new(10, 32, 0));
+    let near = w.join_as("Near", TileCoord::new(13, 32, 0));
     let far = w.join_as("Far", TileCoord::new(60, 32, 0));
     w.step(1);
     say(&mut w, nico, "  anyone selling scrap?  ");

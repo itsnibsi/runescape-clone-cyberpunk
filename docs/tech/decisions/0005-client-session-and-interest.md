@@ -12,7 +12,7 @@ Status: accepted (2026-12-06)
   frame. gdext panics on re-entrant borrows, and a signal handler that called back into the node (for example
   `walk_to` from a `welcomed` handler) would do exactly that.
 - **Interest management** is per recipient (`Player::known`), Chebyshev distance on the same plane: enter at
-  <= `INTEREST_RADIUS` (15), leave beyond 17 (`INTEREST_HYSTERESIS` = 1) so edge-walkers do not flap. `Visibility`
+  <= `INTEREST_RADIUS` (15; 40 since ADR 0029), leave beyond 17 (`INTEREST_HYSTERESIS` = 1) so edge-walkers do not flap. `Visibility`
   (entered/left) precedes `Sync`; `Sync` carries only visible movers plus the recipient's own move. Entering entities
   are announced at their post-move position with no move that tick. The scan is O(players squared); a chunk grid
   replaces it when player counts need it (backlog).

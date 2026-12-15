@@ -68,10 +68,13 @@ var _effect_label: Label3D
 var _tag_height := 0.0
 var _tag: Label3D
 var _targeted := false
+var _mine := false
+var _near := true
 
 ## `model` is an NPC's model under `client/models/`; empty for a player.
 func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	entity_id = id
+	_mine = mine
 	_character = Character.new()
 	add_child(_character)
 	var coat: Variant = (SELF_COLOR if mine else OTHER_COLOR) if model.is_empty() else null
@@ -150,9 +153,16 @@ func set_health(current: int, max_health: int) -> void:
 ## Being the one fought: the enemy strip over the head says the name and health, so the name and bar here step aside.
 func set_targeted(on: bool) -> void:
 	_targeted = on
-	_tag.visible = not on
+	_tag.visible = _near and not on and not _mine
 	if _bar != null:
 		_bar.visible = not on and _bar_left > 0.0
+
+## Whether it is close enough to be named. People are seen from much further off than their names are worth reading.
+func set_near(near: bool) -> void:
+	if near == _near:
+		return
+	_near = near
+	_tag.visible = near and not _targeted and not _mine
 
 func _show_bar(on: bool) -> void:
 	_bar.visible = on and not _targeted

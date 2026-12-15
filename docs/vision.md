@@ -44,8 +44,8 @@ through a window. After a year the guard knows your name, you have a house, and 
   height.
 - **Alive, not scattered:** props grouped into small stories with open space between them; people going about their
   day; smoke, laundry, animals, arguments.
-- **See further.** Today people and creatures only exist within 15 m (`INTEREST_RADIUS`) and haze starts at 28 m
-  (`world_view.gd`). Try about 40 m for people, push the haze back, and let landmarks show from very far.
+- **See further.** People and creatures are visible at 40 m (it was 15; ADR 0029). Still to try: pushing the haze back
+  from 28 m, and landmarks that show from very far.
 
 ### Art direction
 - **Shapes:** chunky, strong silhouettes, readable across a street. Not super low poly.

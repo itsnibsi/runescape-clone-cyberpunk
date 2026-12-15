@@ -1908,19 +1908,19 @@ mod tests {
         let mut w = TestWorld::new();
         let (a, b) = (w.join(), w.join());
         w.beats(1);
-        w.tele(b, 50, 32); // 18 tiles east of A
+        w.tele(b, 75, 32); // 43 tiles east of A
         w.beats(1);
-        w.walk(b, 40, 32, false);
-        let mut out = w.beats(2); // B at 49 then 48: still out of range (17, 16)
+        w.walk(b, 65, 32, false);
+        let mut out = w.beats(2); // B at 74 then 73: still out of range (42, 41)
         assert!(visibility(&out, a).is_empty());
         assert!(syncs(&out, a).is_empty(), "B's moves are invisible to A");
-        out = w.beat(); // B reaches 47: distance 15, enters
+        out = w.beat(); // B reaches 72: distance 40, enters
         assert_eq!(
             visibility(&out, a),
             vec![(
                 vec![EntityState {
                     id: 2,
-                    position: t(47, 32),
+                    position: t(72, 32),
                     kind: EntityKind::Player {
                         name: "Player 2".into()
                     },
@@ -1932,10 +1932,10 @@ mod tests {
             syncs(&out, a).is_empty(),
             "the entering tick carries no move for B"
         );
-        out = w.beat(); // B reaches 46
+        out = w.beat(); // B reaches 71
         let s = syncs(&out, a);
         assert_eq!(s.len(), 1);
-        assert_eq!(s[0].1[0].steps, vec![t(46, 32)]);
+        assert_eq!(s[0].1[0].steps, vec![t(71, 32)]);
         let _ = b;
     }
 
@@ -1944,10 +1944,10 @@ mod tests {
         let mut w = TestWorld::new();
         let (a, b) = (w.join(), w.join());
         w.beats(1);
-        w.tele(b, 47, 32); // 15 tiles away: known
+        w.tele(b, 72, 32); // 40 tiles away: known
         w.beats(1);
-        w.walk(b, 60, 32, false);
-        let out = w.beats(2); // 48 (16: kept), 49 (17: leaves)
+        w.walk(b, 85, 32, false);
+        let out = w.beats(2); // 73 (41: kept), 74 (42: leaves)
         assert_eq!(left_ids(&visibility(&out, a)), vec![2]);
         let moves_for_b: usize = syncs(&out, a)
             .iter()
@@ -1956,7 +1956,7 @@ mod tests {
             .count();
         assert_eq!(
             moves_for_b, 1,
-            "only the tick where B was still known carries its move (to 48)"
+            "only the tick where B was still known carries its move (to 73)"
         );
         assert!(syncs(&w.beats(5), a).is_empty());
     }
@@ -1968,10 +1968,10 @@ mod tests {
         w.beats(1);
         w.tele(b, 100, 32); // start from "not known": B goes away first
         w.beats(1);
-        w.tele(b, 47, 32); // 15 tiles: enters
+        w.tele(b, 72, 32); // 40 tiles: enters
         let mut all = w.beat();
         for i in 0..20 {
-            w.tele(b, if i % 2 == 0 { 48 } else { 47 }, 32); // distance 16, 15, 16, ...
+            w.tele(b, if i % 2 == 0 { 73 } else { 72 }, 32); // distance 41, 40, 41, ...
             all.extend(w.beat());
         }
         let v = visibility(&all, a);
@@ -2010,18 +2010,18 @@ mod tests {
 
     #[test]
     fn digest_covers_known_sets() {
-        // Same positions and tick count, different history: in X, A kept B in view as it sat 16 tiles away; in Y, B
-        // arrived at 16 tiles after both were out of view, which is too far to enter.
+        // Same positions and tick count, different history: in X, A kept B in view as it sat 41 tiles away; in Y, B
+        // arrived at 41 tiles after both were out of view, which is too far to enter.
         let build = |known: bool| {
             let mut w = TestWorld::new();
             let (a, b) = (w.join(), w.join());
             w.beats(1);
             if known {
-                w.tele(b, 48, 32);
+                w.tele(b, 73, 32);
                 w.beats(2);
             } else {
-                w.tele(a, 100, 32);
-                w.tele(b, 48, 32);
+                w.tele(a, 150, 32);
+                w.tele(b, 73, 32);
                 w.beats(1);
                 w.tele(a, 32, 32);
                 w.beats(1);

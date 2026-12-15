@@ -169,7 +169,7 @@ Client: `Hello`, `Ping { nonce }`, `WalkTo { x, y, run }`. Server: `HelloReply`,
 `Disconnect { reason }`, `Welcome { player_id, tick, position }` (once, after an accepted hello), `Sync { tick, moves }`
 (per-tick movement delta; `EntityMove { id, steps, run }` lists the tiles stepped, last = new position (one since protocol 6); only sent
 when something moved). `Visibility { tick, entered: [EntityState { id, position }], left: [id] }` lists entities that entered or left the
-recipient's view (radius `INTEREST_RADIUS` = 15 tiles, dropped beyond 17); it precedes the tick's `Sync` and is only sent when
+recipient's view (radius `INTEREST_RADIUS` = 40 tiles, dropped beyond 42); it precedes the tick's `Sync` and is only sent when
 non-empty. `Sync` is per recipient: it carries only movers the recipient sees, plus its own move. `Welcome`, `Sync` and
 `Visibility` were appended to `ServerMessage` without a version bump. Messages are intents or sync data; the client never asserts game state.
 

@@ -415,7 +415,8 @@ fn far_apart_sessions_are_dropped_from_view() {
     let mut b = Client::connect(server.addr());
     let idb = b.welcomed();
     a.wait("A sees B", |l| entered_ids(l) == vec![idb]);
-    b.session.walk_to(t(60, 32), true); // 28 tiles away
+    a.session.walk_to(t(8, 32), true);
+    b.session.walk_to(t(60, 32), true); // ending 52 tiles apart, past the interest radius
     a.wait("A loses B", |l| left_ids(l) == vec![idb]);
     b.wait("B loses A", |l| left_ids(l) == vec![ida]);
     // After the Left, A hears nothing more about B.

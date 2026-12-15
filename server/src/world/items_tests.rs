@@ -319,7 +319,7 @@ fn ground_items_are_only_told_of_nearby() {
         false,
         vec![ItemSpawn {
             item: SCRAP,
-            pos: t(60, 32),
+            pos: t(80, 32),
         }],
     );
     let c = w.join();

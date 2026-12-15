@@ -653,7 +653,7 @@ mod tests {
 
     #[test]
     fn an_npc_out_of_range_appears_on_approach_and_leaves_behind() {
-        let mut w = TestWorld::with_scene(WorldConfig::default(), open_map(), mara_at(32, 55));
+        let mut w = TestWorld::with_scene(WorldConfig::default(), open_map(), mara_at(32, 80));
         let c = w.join();
         assert_eq!(views(&w.beat(), c).0, vec![]);
         w.walk(c, 32, 45, false);
@@ -802,7 +802,7 @@ mod tests {
 
     #[test]
     fn an_npc_you_cannot_see_cannot_be_talked_to() {
-        let (mut w, c) = beside_mara(32, 60);
+        let (mut w, c) = beside_mara(32, 80);
         w.send(c, talk(MARA, false));
         assert_eq!(said(&w.beats(40), c), vec![]);
         assert_eq!(w.pos(c), t(32, 32));

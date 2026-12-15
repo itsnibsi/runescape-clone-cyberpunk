@@ -44,8 +44,8 @@ playtime, autosave) and views (everything sent out).
 
 ## Interest management
 `server/src/world/interest.rs` holds the pure rule; `Player::known` the per-recipient state. Distance is Chebyshev on the
-same plane. An unknown entity **enters** at distance <= `INTEREST_RADIUS` (15); a known one **leaves** only beyond
-`INTEREST_RADIUS + INTEREST_HYSTERESIS` (17), or when it leaves the world or changes plane, so walking along the edge does
+same plane. An unknown entity **enters** at distance <= `INTEREST_RADIUS` (40); a known one **leaves** only beyond
+`INTEREST_RADIUS + INTEREST_HYSTERESIS` (42), or when it leaves the world or changes plane, so walking along the edge does
 not flap. A recipient never knows itself.
 
 - Entered entities are announced at their post-move position, and their move that tick is **not** sent; entities that

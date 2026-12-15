@@ -48,6 +48,8 @@ pub fn visibility_change(was_known: bool, observer: TileCoord, other: TileCoord)
 mod tests {
     use super::*;
 
+    const R: i32 = INTEREST_RADIUS;
+
     fn t(x: i32, y: i32) -> TileCoord {
         TileCoord::new(x, y, 0)
     }
@@ -62,20 +64,20 @@ mod tests {
     #[test]
     fn unknown_entities_enter_at_the_radius_not_beyond() {
         let o = t(0, 0);
-        assert_eq!(visibility_change(false, o, t(15, 0)), Change::Enter);
-        assert_eq!(visibility_change(false, o, t(15, 15)), Change::Enter);
-        assert_eq!(visibility_change(false, o, t(-15, 3)), Change::Enter);
-        assert_eq!(visibility_change(false, o, t(16, 0)), Change::None);
-        assert_eq!(visibility_change(false, o, t(16, 16)), Change::None);
+        assert_eq!(visibility_change(false, o, t(R, 0)), Change::Enter);
+        assert_eq!(visibility_change(false, o, t(R, R)), Change::Enter);
+        assert_eq!(visibility_change(false, o, t(-R, 3)), Change::Enter);
+        assert_eq!(visibility_change(false, o, t(R + 1, 0)), Change::None);
+        assert_eq!(visibility_change(false, o, t(R + 1, R + 1)), Change::None);
     }
 
     #[test]
     fn known_entities_stay_until_past_the_hysteresis_band() {
         let o = t(0, 0);
-        assert_eq!(visibility_change(true, o, t(15, 0)), Change::Keep);
-        assert_eq!(visibility_change(true, o, t(16, 0)), Change::Keep);
-        assert_eq!(visibility_change(true, o, t(17, 0)), Change::Leave);
-        assert_eq!(visibility_change(true, o, t(0, -17)), Change::Leave);
+        assert_eq!(visibility_change(true, o, t(R, 0)), Change::Keep);
+        assert_eq!(visibility_change(true, o, t(R + 1, 0)), Change::Keep);
+        assert_eq!(visibility_change(true, o, t(R + 2, 0)), Change::Leave);
+        assert_eq!(visibility_change(true, o, t(0, -R - 2)), Change::Leave);
     }
 
     #[test]

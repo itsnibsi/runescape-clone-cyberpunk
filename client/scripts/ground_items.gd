@@ -44,6 +44,11 @@ func apply(added: Array, removed: PackedInt64Array) -> void:
 	for tile: Vector2i in changed:
 		_relabel(tile)
 
+## Name only the heaps within `reach` metres of `centre`.
+func name_within(centre: Vector3, reach: float) -> void:
+	for column: Node3D in _columns.values():
+		column.visible = column.position.distance_squared_to(centre) <= reach * reach
+
 ## How many things lie in view.
 func count() -> int:
 	return _items.size()

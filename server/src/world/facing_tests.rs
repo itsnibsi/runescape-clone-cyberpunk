@@ -81,7 +81,7 @@ fn onlookers_are_told_and_those_out_of_view_are_not() {
     let mut w = TestWorld::with_scene(WorldConfig::default(), open_map(), mara_at(33, 32));
     let actor = w.join();
     let near = w.join_as("Near", t(32, 33));
-    let far = w.join_as("Far", t(32, 60));
+    let far = w.join_as("Far", t(32, 90));
     w.beats(1);
     w.send(actor, talk(false));
     let out = w.beat();

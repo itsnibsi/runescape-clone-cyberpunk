@@ -25,6 +25,8 @@ const UNDERGROUND := Color(0.035, 0.03, 0.028)
 ## The haze above ground: where it starts and is thickest (metres from the camera), and how thick that is.
 const HAZE_FROM := 28.0
 const HAZE_TO := 170.0
+## People and items are drawn out to the interest radius, but only named this close to the player, in metres.
+const NAME_REACH := 17.0
 const HAZE := 0.92
 ## A tick, in seconds (`shared::constants::TICK_MS`).
 const TICK_SECONDS := 0.1
@@ -857,6 +859,11 @@ func _process(delta: float) -> void:
 		views[id].place(conn.entity_position(id), delta)
 		views[id].set_motion(conn.entity_motion(id))
 	var own: int = conn.own_id()
+	if views.has(own):
+		var centre: Vector3 = views[own].position
+		for id: int in views:
+			views[id].set_near(views[id].position.distance_squared_to(centre) <= NAME_REACH * NAME_REACH)
+		ground.name_within(centre, NAME_REACH)
 	_see_through.update(views.get(own), views.get(_targeted), delta)
 	_update_trams(delta)
 	if views.has(own) and conn.entity_plane(own) != plane:
