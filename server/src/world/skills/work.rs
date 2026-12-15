@@ -10,10 +10,7 @@ use super::{fishing, salvaging, with_article};
 use crate::persist::AuditEntry;
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
-use shared::skills::Skill;
-
-/// Levels above the requirement at which a chance stops improving.
-const CHANCE_SPAN: u32 = 20;
+use shared::skills::{Skill, gather_chance};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Work {
@@ -181,10 +178,8 @@ impl World {
     /// Whether this turn brings something, drawn from the world's generator.
     pub(super) fn roll_gather(&mut self, id: PlayerId, gather: &Gather) -> bool {
         let level = self.level(id, gather.skill);
-        let above = u32::from(level.saturating_sub(gather.level)).min(CHANCE_SPAN);
-        let [low, high] = gather.chance.map(u32::from);
-        let chance = low + high.saturating_sub(low) * above / CHANCE_SPAN;
-        self.rng.percent(chance)
+        self.rng
+            .percent(gather_chance(gather.chance, level, gather.level))
     }
 
     /// Put what was got into the inventory with its XP, and save both at once. Returns whether there is room for more.

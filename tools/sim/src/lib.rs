@@ -1,6 +1,8 @@
 //! Balance labs: what the content's numbers add up to, worked out from the same formulas and drop weights the server
 //! uses (`shared::combat`, the drop tables), so tuning can start from figures rather than feel.
 
+pub mod progression;
+
 use serde_json::{Value, json};
 use shared::combat::{HEALTH_PER_LEVEL, UNARMED_SPEED_BEATS, hit_chance_permille, max_hit};
 use shared::content::Defs;

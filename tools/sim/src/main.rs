@@ -3,6 +3,8 @@ use std::process::ExitCode;
 
 const USAGE: &str = "usage: sim [--content <dir>] <combat|loot> <npc.key> [--json] [--attack N] [--strength N] [--defence N]
            [--constitution N] [--accuracy N] [--damage N] [--armour N] [--speed BEATS]
+       sim [--content <dir>] progression <skill> [--from N] [--to N] [--json]
+  progression  turns and minutes per level of a skill, taking the best method it has at each level
   combat   a player build against an npc: hit chances, damage per swing, seconds to win or lose, on average
   loot     what one kill of an npc leaves on average: chance and count per drop, value per kill";
 
@@ -26,6 +28,40 @@ fn run(args: &[String]) -> Result<String, String> {
     let defs = shared::content::load_defs(std::path::Path::new(content))
         .map_err(|errors| format!("content does not load: {} problems", errors.len()))?;
     let json = args.iter().any(|a| a == "--json");
+    let document = if args.iter().any(|a| a == "progression") {
+        progression(&defs, args)?
+    } else {
+        fight_or_loot(&defs, args)?
+    };
+    Ok(if json {
+        document.to_string()
+    } else {
+        serde_json::to_string_pretty(&document).map_err(|e| e.to_string())?
+    })
+}
+
+fn progression(defs: &shared::content::Defs, args: &[String]) -> Result<serde_json::Value, String> {
+    let name = args
+        .iter()
+        .find_map(|a| shared::skills::Skill::from_name(&a.to_lowercase()))
+        .ok_or("progression needs a skill name, like fabrication")?;
+    let level = |flag, default: u8| -> Result<u8, String> {
+        let n = number(args, flag)?.map_or(default, |n| u8::try_from(n).unwrap_or(u8::MAX));
+        Ok(n.clamp(1, shared::xp::MAX_LEVEL))
+    };
+    let (from, to) = (level("--from", 1)?, level("--to", shared::xp::MAX_LEVEL)?);
+    if from >= to {
+        return Err("--from must be below --to".into());
+    }
+    let methods = sim::progression::methods(defs, name);
+    let steps = sim::progression::plan(&methods, name, from, to);
+    Ok(sim::progression::report(name, from, to, &methods, &steps))
+}
+
+fn fight_or_loot(
+    defs: &shared::content::Defs,
+    args: &[String],
+) -> Result<serde_json::Value, String> {
     let (Some(command), Some(npc)) = (
         args.iter().find(|a| *a == "combat" || *a == "loot"),
         args.iter().find(|a| a.starts_with("npc.")),
@@ -47,15 +83,11 @@ fn run(args: &[String]) -> Result<String, String> {
             armour: number(args, "--armour")?.unwrap_or(0),
             speed: level("--speed", base.speed)?,
         };
-        sim::combat_report(npc, &sim::combat(&defs, npc, build)?)
+        sim::combat_report(npc, &sim::combat(defs, npc, build)?)
     } else {
-        sim::loot_report(npc, &sim::loot(&defs, npc)?)
+        sim::loot_report(npc, &sim::loot(defs, npc)?)
     };
-    Ok(if json {
-        document.to_string()
-    } else {
-        serde_json::to_string_pretty(&document).map_err(|e| e.to_string())?
-    })
+    Ok(document)
 }
 
 fn main() -> ExitCode {

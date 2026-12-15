@@ -55,9 +55,7 @@ pub struct Burn {
 impl Burn {
     /// The percent chance at `level` of a recipe needing `needed`.
     pub fn chance_at(&self, level: u8, needed: u8) -> u32 {
-        let span = u32::from(self.stops.saturating_sub(needed)).max(1);
-        let short = u32::from(self.stops.saturating_sub(level)).min(span);
-        u32::from(self.chance) * short / span
+        shared::skills::burn_chance(self.chance, self.stops, level, needed)
     }
 }
 
