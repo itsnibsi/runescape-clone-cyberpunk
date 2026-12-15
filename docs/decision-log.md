@@ -6,6 +6,11 @@ provisional: the user reviews this file and can reverse any of them (newest firs
 
 Format: **date: question.** Options A/B/C, one line each. **Chose** X, because… **Revisit if** …
 
+## 2026-12-15: Widgets, Worldsmith and Trace Deck (the user asked)
+- The user asked for the widget extraction, item 10 and item 11, reversing the earlier deferral of the widgets (C below).
+  Done as the parts I could check: four widgets used by five panels; bench, overlay and templates for 10; capture/replay,
+  stage timing, `::inspect` and completion for 11. Parts that need the user's editor or hands are listed in each plan.
+
 ## 2026-12-15: Screenshot regression tests (item 8)
 - A: commit reference PNGs and compare gallery sheets in CI.
 - B: a local-only compare command, no CI.

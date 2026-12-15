@@ -3,14 +3,16 @@
 Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); history lives in git.
 
 ## Now
-- **Milestone 3, Jig** (`plans/m3-jig.md`): items 1-5 done; 6 (Quest Lab) and 7 (tooltip comparison, interface scale, gallery) built.
-  Slice 1 of items 8 (`::show ui` inspector), 9 (reachability check `RB-CONTENT-014`) and 12 (`studio sim combat|loot`)
-  built by me under the bounded-autonomy rule (decision log). Item boxes stay unticked until you have tried them.
-- **Next:** your play sign-off. Then, in my order: item 11 (Trace Deck: needs a design for replay bundles), 10
-  (Worldsmith editor: needs your editor), and the later slices of 8, 9 and 12 (listed in each plan's Status line).
+- **Milestone 3, Jig** (`plans/m3-jig.md`): items 1-5 done; 6 and 7 built and signed off by you in play (tooltip, scale).
+  Slices built of 8 (`::show ui`), 9 (`RB-CONTENT-014`), 10 (`studio bench-route`, `::show spawns`, placement templates),
+  11 (`::trace capture` + `studio replay`, `::trace stages`, `::inspect`, `Tab` completion) and 12 (`studio sim`). The widgets
+  (`ui/widgets/`: card, action_button, meter, text) are extracted. Each plan's Status line lists what is not built.
+- **Next:** your play check of the new tools; then the later slices (Trace Deck: Jig tab, click-to-inspect, spans; Worldsmith:
+  height/chunk layers, route client frame; World Doctor: anchors, stairs, `studio world-doctor`; Sim Lab: seeded runs, progression).
 
 ## Waiting for you
-- Try in play: hover gear in the bag (stat comparison); Settings > Display > Interface scale; `::show ui` (UI inspector); `studio sim combat npc.feral_dog --attack 10`.
+- Try in the editor: the map palette dock's "Capture template" and "Place template" modes (only load-tested).
+- Try in play: hover gear in the bag (stat comparison); Settings > Display > Interface scale; `::show ui` and `::show spawns`; `::trace capture` then `studio replay repro/<name>.json`; `::trace stages`; `::inspect`; `Tab` after `::`; `studio sim combat npc.feral_dog --attack 10`.
 - Quest Lab (`plans/2026-12-14-quest-lab-vertical-slice.md`): try it in play and sign off.
 - UI gallery tab (`plans/2026-12-15-ui-atlas-gallery-tab.md`) and its new states (`plans/2026-12-15-ui-atlas-missing-states.md`,
   29 more states for 11 panel families): click them through in your own editor.
