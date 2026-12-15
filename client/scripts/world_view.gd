@@ -1093,6 +1093,8 @@ func toggle_pin(quest: String) -> void:
 	windows.set_pins(pins)
 	_show_pins()
 
+var _tracker_empty := false  # whether the last look found nothing pinned
+
 func _show_pins() -> void:
 	var entries: Array = guide.journal()
 	# A finished quest has nothing left to follow: it comes off the tracker.
@@ -1103,6 +1105,13 @@ func _show_pins() -> void:
 	journal.set_pins(open_pins)
 	quest_book.set_pins(open_pins)
 	tracker.show_quests(entries, open_pins)
+	# The tracker goes away with its last pin and comes back with the next one; closed by hand, it stays closed until then.
+	if open_pins.is_empty() != _tracker_empty:
+		_tracker_empty = open_pins.is_empty()
+		if _tracker_empty:
+			windows.close_window("tracker")
+		else:
+			windows.show_window("tracker")
 
 ## What the game tells you that is not speech: a notice to catch the eye, and a line in Messages to read back.
 ## A level gained is the one piece of good news, in amber.

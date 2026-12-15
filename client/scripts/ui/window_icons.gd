@@ -30,6 +30,10 @@ static func draw(on: CanvasItem, id: String, at: Vector2, side: float, color: Co
 			on.draw_rect(Rect2(5, 3, 14, 18), color, false, 2.0)
 			for line in 3:
 				on.draw_rect(Rect2(8, 7 + line * 4, 8, 2), color)
+		"tracker":
+			# A pin: a head on a point.
+			on.draw_circle(Vector2(12, 9), 5.0, color, false, 2.0, true)
+			on.draw_line(Vector2(12, 14), Vector2(12, 21), color, 2.0)
 		"lock":
 			on.draw_rect(Rect2(6, 11, 12, 9), color)
 			on.draw_arc(Vector2(12, 11), 4.5, PI, TAU, 16, color, 2.0, true)

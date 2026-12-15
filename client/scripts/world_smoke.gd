@@ -46,6 +46,21 @@ func run(_args: PackedStringArray) -> void:
 		return _fail("a neighbouring square was not loaded: %s" % [world.map.loaded_squares()])
 	world.set_process(true)
 
+	# The tracker is put away while nothing is pinned, and comes back with the next pin.
+	if not await _until(func() -> bool: return world.windows.is_closed("tracker")):
+		return _fail("the tracker is showing with nothing pinned")
+	var entries: Array = world.guide.journal().filter(func(e: Dictionary) -> bool: return e.state != "done")
+	if entries.is_empty():
+		return _fail("no quest in the journal to pin")
+	world.toggle_pin(entries[0].name)
+	if world.windows.is_closed("tracker"):
+		return _fail("pinning a quest did not bring the tracker back")
+	world.toggle_pin(entries[0].name)
+	if not world.windows.is_closed("tracker"):
+		return _fail("unpinning the last quest left the tracker showing")
+	await get_tree().create_timer(0.5).timeout  # the layout reports above go out first: the server takes four intents a tick
+	await get_tree().process_frame  # back at the start of a frame; the walk checks below count on it
+
 	var own: int = conn.own_id()
 	var size: Vector2 = world.get_viewport().get_visible_rect().size
 	var own_tile := _tile(conn.entity_position(own))
@@ -81,7 +96,7 @@ func run(_args: PackedStringArray) -> void:
 		var opening: float = world.destination_marker.spread()
 		await get_tree().process_frame
 		if not world.destination_marker.visible or _tile_of(world.destination_marker.position) != target:
-			return _fail("the clicked tile is not marked")
+			return _fail("the clicked tile is not marked (visible %s, at %s, wanted %s, leg %s)" % [world.destination_marker.visible, _tile_of(world.destination_marker.position), target, leg])
 		await get_tree().create_timer(0.3).timeout
 		var open: float = world.destination_marker.spread()
 		if opening > 0.05 or absf(open - Vector2(0.45, 0.45).length()) > 0.01:

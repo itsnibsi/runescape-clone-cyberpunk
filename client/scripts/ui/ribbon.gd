@@ -12,7 +12,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const WindowIcons := preload("res://scripts/ui/window_icons.gd")
 
 ## Left to right. The windows of the side group follow the messages, as they sit on the screen.
-const ORDER := ["messages", "inventory", "equipment", "skills", "character", "abilities", "journal"]
+const ORDER := ["messages", "inventory", "equipment", "skills", "character", "abilities", "journal", "tracker"]
 ## The button that opens the game menu (`Esc`), always there, after the windows.
 const MENU := "options"
 const CELL := Vector2(26.0, 26.0)

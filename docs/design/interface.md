@@ -71,7 +71,7 @@ the tooltip. Health, adrenaline and implant charge are bars on the ability bar.
 - Windows have title bars and, while playing, no controls (yet). Tabs show whenever windows share a frame: an icon and the
   name where every tab has room, else icons alone with the name on hover.
 - **Ribbon** (`ui/ribbon.gd`, owned by the window manager): a slim framed row of buttons by the bottom right corner,
-  below the side group: Messages, Inventory, Equipment, Skills, Character, Abilities, Journal, then the game menu (the
+  below the side group: Messages, Inventory, Equipment, Skills, Character, Abilities, Journal, Tracker, then the game menu (the
   `Esc` screen), which is always there. A button opens its window, brings it forward if it is a tab behind, or puts it
   away if it is in front (lit with an amber line when in front, dim when put away). Hovering a ribbon button or a
   title bar's cross shows what a click does ("Close inventory") at the pointer, at once. The minimap and ability bar are fixed and have no button or cross.
@@ -169,7 +169,7 @@ about 80 px for the task bar and title bar), each kept to its corner on other si
 | `abilities` | tabbed with inventory | 160 x 100 | tabs by style (one per skill the abilities train, then Implants), a grid of icons, locked ones dimmed with the level that opens them in the corner, and a strip below with the detail (cost, cooldown, effect, what it needs) of the one under the pointer (`combat.md`); cells drag to the bar, click uses, right click lists options |
 | `bar` | bottom, right of messages | 220 x 60 | 12 ability slots and the adrenaline meter; wraps to fit; never tabbed |
 | `journal` | tabbed with inventory | 160 x 100 | every quest by name: red not started, yellow under way, green finished, with a filter (All, Not started, Active, Done), a sort (status or A-Z), a search, the next step under each quest under way and a pin toggle. Pressing one opens the quest book, a window in the middle of the screen with who asked, what has happened (`log`) and what is next. From `content/data/quests.toml` and the synced vars |
-| `tracker` | own frame under the minimap | 160 x 100 | a card for each pinned quest (coloured stripe, number badge); one card open (title, next step, bar through the steps, who it is for), the rest one line. Press a card to open it, press the open one for the quest book, the cross unpins. The open card's quest is the one the minimap diamond and the world marker point at. A quest is pinned when begun; the journal list and the quest book have a pin toggle; no cap. Pins are saved in the layout text (`pins`) |
+| `tracker` | own frame under the minimap | 160 x 100 | a card for each pinned quest (coloured stripe, number badge); one card open (title, next step, bar through the steps, who it is for), the rest one line. Press a card to open it, press the open one for the quest book, the cross unpins. The open card's quest is the one the minimap diamond and the world marker point at. A quest is pinned when begun; the journal list and the quest book have a pin toggle; no cap. Pins are saved in the layout text (`pins`). It is put away while nothing is pinned and comes back with the next pin (closed by hand, it stays closed until then); the ribbon's Tracker button opens and closes it any time |
 
 Slots never change size: the window decides how many go across, and the rest scroll (`ui/placeholders.gd`).
 
