@@ -1,0 +1,46 @@
+# The market town's people. No dialogue yet: who they are is for the town's story to decide.
+
+[npc.market_trader_parts]
+name = "Parts trader"
+examine = "Can price a relay by the sound it makes when dropped."
+model = "characters/shopkeeper.tscn"
+
+[npc.market_trader_food]
+name = "Food trader"
+examine = "Knows what's in the jars. Has chosen to stay calm about it."
+model = "characters/worker.tscn"
+
+[npc.market_trader_cloth]
+name = "Cloth trader"
+examine = "Every coat here had a previous owner, and most had a previous war."
+model = "characters/fisher.tscn"
+
+[npc.market_trader_tools]
+name = "Tool trader"
+examine = "Sells you a hammer and watches how you hold it."
+model = "characters/hauler.tscn"
+
+[npc.market_shopper]
+name = "Shopper"
+examine = "On the third lap, waiting for a price to lose its nerve."
+model = "characters/traveller.tscn"
+
+[npc.market_porter]
+name = "Porter"
+examine = "Has carried most of this town from one end of itself to the other."
+model = "characters/hauler.tscn"
+
+[npc.market_resident]
+name = "Townsperson"
+examine = "Lives upstairs from somewhere loud."
+model = "characters/watcher.tscn"
+
+[npc.market_clerk]
+name = "Weighmaster"
+examine = "Owns the only scale both sides believe."
+model = "characters/clerk.tscn"
+
+[npc.market_medic]
+name = "Pharmacist"
+examine = "Qualified, by the standard of still having customers."
+model = "characters/medic.tscn"

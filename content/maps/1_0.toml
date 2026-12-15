@@ -1753,6 +1753,24 @@ y = 63
 rot = 1
 
 [[npc]]
+key = "npc.market_porter"
+x = 110
+y = 30
+route = [[110, 30], [127, 30], [141, 29], [156, 21], [141, 29], [127, 30]]
+
+[[npc]]
+key = "npc.market_resident"
+x = 116
+y = 31
+wander = 3
+
+[[npc]]
+key = "npc.market_resident"
+x = 108
+y = 39
+route = [[108, 39], [108, 29], [122, 31], [108, 29]]
+
+[[npc]]
 key = "npc.yard_guard"
 x = 68
 y = 46

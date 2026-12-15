@@ -3,7 +3,7 @@ version = 1
 
 [next]
 item = 37
-npc = 29
+npc = 38
 object = 96
 var = 10
 shop = 3
@@ -68,6 +68,15 @@ feral_dog = 12
 fishing_spot = 11
 hauler = 4
 line_passenger = 24
+market_clerk = 29
+market_medic = 30
+market_porter = 31
+market_resident = 32
+market_shopper = 33
+market_trader_cloth = 34
+market_trader_food = 35
+market_trader_parts = 36
+market_trader_tools = 37
 model_home_hostess = 28
 scavenger = 18
 shopkeeper_bel = 5

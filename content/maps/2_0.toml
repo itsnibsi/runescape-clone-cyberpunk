@@ -1109,3 +1109,58 @@ key = "object.dead_tree"
 x = 173
 y = 62
 rot = 2
+
+[[npc]]
+key = "npc.market_porter"
+x = 129
+y = 14
+route = [[129, 14], [129, 28], [146, 29], [129, 28]]
+
+[[npc]]
+key = "npc.market_trader_cloth"
+x = 154
+y = 15
+
+[[npc]]
+key = "npc.market_trader_food"
+x = 166
+y = 20
+
+[[npc]]
+key = "npc.market_resident"
+x = 130
+y = 21
+wander = 2
+
+[[npc]]
+key = "npc.market_shopper"
+x = 153
+y = 21
+wander = 5
+
+[[npc]]
+key = "npc.market_shopper"
+x = 161
+y = 25
+wander = 4
+
+[[npc]]
+key = "npc.market_clerk"
+x = 147
+y = 26
+
+[[npc]]
+key = "npc.market_trader_tools"
+x = 151
+y = 27
+
+[[npc]]
+key = "npc.market_medic"
+x = 140
+y = 31
+wander = 2
+
+[[npc]]
+key = "npc.market_trader_parts"
+x = 159
+y = 31
