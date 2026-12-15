@@ -11,6 +11,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   12 Simulation Lab (seeded runs, progression); each has its first slice built.
 
 ## Waiting for you
+- **Approve** `plans/2026-12-15-world-doctor-anchors.md` (Worldsmith first: authored anchors, `studio world-doctor`, Jig World tab). 4b follows as its own plan.
 - Play check of the new dev commands: `::mark`/`::tele <mark>`, `::hit`, `::hurt`, `::effect`, `::help mark`; and `studio godot arena <abs.png> "--cmd=::spawn feral_dog"`.
 - `decision-log.md`: calls I made while you were away; reverse any you disagree with.
 - Still proposed: none.
