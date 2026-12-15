@@ -6,6 +6,14 @@ provisional: the user reviews this file and can reverse any of them (newest firs
 
 Format: **date: question.** Options A/B/C, one line each. **Chose** X, because… **Revisit if** …
 
+## 2026-12-15: What is left of item 7 after the tooltip and the scale
+- A: do the `widgets/` extraction of about 40 panels now.
+- B: write semantic token aliases (`surface.base`...) and rename variations to the plan's names.
+- C: leave both; mark item 7 done once the user signs off the tooltip and scale. Panels already use Theme Type
+  Variations (`Card`, `Note`, `Title`, `MenuPanel`...), so the plan's tokens goal is mostly met by what exists.
+- **Chose C.** A is a large refactor with no player-visible gain and a risk of silent breakage; B is renaming for its
+  own sake. Extract a widget only when a new panel needs it. **Revisit if** a new panel would otherwise copy code.
+
 ## 2026-12-15: Which slice of item 7 (UI Atlas v2) comes next
 - A: tokens, Theme Type Variations and the `widgets/` extraction (a refactor of about 40 panels).
 - B: the two player-facing carry-overs, item tooltip stat comparison and interface scale.

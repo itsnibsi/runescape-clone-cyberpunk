@@ -4,8 +4,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 
 ## Now
 - **Milestone 3, Jig** (`plans/m3-jig.md`): items 1-5 done; 6 (Quest Lab) and 7's first slice (gallery tab) built.
-- **Next:** your play sign-off on the three items below. Autonomous work (see `decision-log.md`, review it) continues
-  with item 7: item tooltip stat comparison (built, needs your look in play: hover gear in the bag), interface scale (built, Settings > Display; needs your look), then tokens/variations and the `widgets/` extraction.
+- **Next:** your play sign-off on the three items below. Autonomous work (see `decision-log.md`, review it) on item 7: item tooltip stat comparison (built, needs your look in play: hover gear in the bag), interface scale (built, Settings > Display; needs your look); tokens/variations and `widgets/` extraction are deferred (decision log). Item 7 closes at your sign-off.
 
 ## Waiting for you
 - Quest Lab (`plans/2026-12-14-quest-lab-vertical-slice.md`): try it in play and sign off.
