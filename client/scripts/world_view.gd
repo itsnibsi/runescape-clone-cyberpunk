@@ -1759,7 +1759,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 	journal = JournalPanel.new()
 	windows.add_window("journal", "Journal", journal, Vector2(160, 100), side)
 	tracker = TrackerPanel.new()
-	windows.add_window("tracker", "Tracker", tracker, Vector2(160, 100), Rect2(1652, 276, 260, 330))
+	windows.add_window("tracker", "Tracker", tracker, Vector2(160, 100), Rect2(1384, 8, 260, 330))
 	journal.pin_toggled.connect(toggle_pin)
 	tracker.unpinned.connect(toggle_pin)
 	tracker.book_requested.connect(func(quest: String) -> void:
