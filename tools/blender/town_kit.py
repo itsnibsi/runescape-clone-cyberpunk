@@ -1,0 +1,250 @@
+"""Builds the market town kit as .glb files for the client.
+
+Run: blender --background --python tools/blender/town_kit.py -- client/models/town
+
+Everything is in metres, Z up here (glTF export turns it Y up), standing on the origin and facing -Y. Colour is baked
+into vertex colours (per-board variation, grime towards the ground), so one material serves a whole model; glowing
+things get a second, emissive one. Change a number, run it again.
+"""
+
+import math
+import random
+import sys
+from pathlib import Path
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+OUT = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
+
+BRICK = [(0.33, 0.13, 0.09), (0.40, 0.17, 0.10), (0.27, 0.11, 0.09), (0.36, 0.19, 0.13)]
+PLASTER = {
+    "ochre": [(0.52, 0.39, 0.19), (0.46, 0.34, 0.17), (0.56, 0.44, 0.25)],
+    "teal": [(0.18, 0.31, 0.30), (0.15, 0.26, 0.26), (0.23, 0.36, 0.33)],
+    "bone": [(0.54, 0.50, 0.42), (0.47, 0.44, 0.37), (0.59, 0.56, 0.48)],
+    "clay": [(0.48, 0.24, 0.17), (0.41, 0.20, 0.15), (0.53, 0.29, 0.20)],
+}
+SHEET = [(0.35, 0.16, 0.08), (0.28, 0.28, 0.27), (0.42, 0.22, 0.10), (0.22, 0.24, 0.22), (0.19, 0.27, 0.27)]
+WOOD = [(0.24, 0.16, 0.09), (0.30, 0.21, 0.12), (0.19, 0.13, 0.08)]
+STEEL = [(0.13, 0.13, 0.13), (0.17, 0.16, 0.15)]
+CLOTH = [(0.50, 0.12, 0.08), (0.56, 0.49, 0.36), (0.16, 0.27, 0.31), (0.53, 0.36, 0.10)]
+WARM = (1.0, 0.58, 0.22)
+
+
+class Model:
+    def __init__(self, seed, grime_height=1.6):
+        self.rng = random.Random(seed)
+        self.solid = bmesh.new()
+        self.glow = bmesh.new()
+        self.colour = self.solid.loops.layers.float_color.new("Col")
+        self.glow_colour = self.glow.loops.layers.float_color.new("Col")
+        self.grime_height = grime_height
+
+    def box(self, centre, size, palette, turn=(0, 0, 0), glow=False):
+        bm = self.glow if glow else self.solid
+        layer = self.glow_colour if glow else self.colour
+        rot = (Matrix.Rotation(turn[2], 4, "Z") @ Matrix.Rotation(turn[1], 4, "Y") @ Matrix.Rotation(turn[0], 4, "X"))
+        made = bmesh.ops.create_cube(
+            bm, size=1.0, matrix=Matrix.Translation(centre) @ rot @ Matrix.Diagonal((*size, 1.0))
+        )
+        base = self.rng.choice(palette) if isinstance(palette, list) else palette
+        shade = 1.0 if glow else self.rng.uniform(0.82, 1.12)
+        faces = {f for v in made["verts"] for f in v.link_faces}
+        for face in faces:
+            for loop in face.loops:
+                z = loop.vert.co.z
+                dirt = 1.0 if glow else 0.55 + 0.45 * min(max(z / self.grime_height, 0.0), 1.0)
+                loop[layer] = (*(min(c * shade * dirt, 1.0) for c in base), 1.0)
+
+    def save(self, name):
+        for obj in list(bpy.data.objects):
+            bpy.data.objects.remove(obj, do_unlink=True)
+        for bm, suffix, glow in ((self.solid, "", False), (self.glow, "_glow", True)):
+            if not bm.verts:
+                continue
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            mesh = bpy.data.meshes.new(name + suffix)
+            bm.to_mesh(mesh)
+            material = bpy.data.materials.new(name + suffix)
+            material.use_nodes = True
+            nodes = material.node_tree.nodes
+            shader = nodes["Principled BSDF"]
+            attribute = nodes.new("ShaderNodeVertexColor")
+            attribute.layer_name = "Col"
+            material.node_tree.links.new(attribute.outputs["Color"], shader.inputs["Base Color"])
+            shader.inputs["Roughness"].default_value = 0.88
+            if glow:
+                material.node_tree.links.new(attribute.outputs["Color"], shader.inputs["Emission Color"])
+                shader.inputs["Emission Strength"].default_value = 1.25
+            mesh.materials.append(material)
+            bpy.context.collection.objects.link(bpy.data.objects.new(name + suffix, mesh))
+            bm.free()
+        OUT.mkdir(parents=True, exist_ok=True)
+        bpy.ops.export_scene.gltf(filepath=str(OUT / f"{name}.glb"), export_format="GLB", export_yup=True)
+
+
+def house(name, seed, width, depth, plaster, shop, balcony):
+    m = Model(seed)
+    rng = m.rng
+    ground, upper = 3.3, 3.0
+    w, d = width / 2, depth / 2
+    lean = lambda: rng.uniform(-0.012, 0.012)
+
+    # Cores, a little inside the cladding.
+    m.box((0, 0, ground / 2), (width - 0.1, depth - 0.1, ground), BRICK)
+    m.box((0, -0.12, ground + upper / 2), (width + 0.1, depth + 0.1, upper), PLASTER[plaster])
+
+    # Ground floor: courses of blockwork on every side, each block its own shade and slightly out of true.
+    course = 0.3
+    for row in range(int(ground / course)):
+        z = row * course + course / 2
+        for length, place in ((width, lambda t, o: (t, o * d, z)), (depth, lambda t, o: (o * w, t, z))):
+            for side in (-1, 1):
+                t = -length / 2 + (0.0 if row % 2 else 0.3)
+                while t < length / 2 - 0.05:
+                    run = min(0.62, length / 2 - t)
+                    size = (run - 0.03, 0.12, course - 0.03) if length == width else (0.12, run - 0.03, course - 0.03)
+                    if rng.random() > 0.04:
+                        m.box(place(t + run / 2, side), size, BRICK, (0, lean(), lean()))
+                    t += run
+
+    # Upper floor: patched plaster panels and here and there a sheet of tin where the plaster gave up.
+    for side in (-1, 1):
+        t = -w
+        while t < w - 0.05:
+            run = min(rng.uniform(0.9, 1.6), w - t)
+            tin = rng.random() < 0.22
+            m.box((t + run / 2, side * (d + 0.08) - 0.12, ground + upper / 2), (run - 0.02, 0.1, upper),
+                  SHEET if tin else PLASTER[plaster], (0, lean(), 0))
+            t += run
+    m.box((0, -0.12, ground + 0.02), (width + 0.34, depth + 0.34, 0.22), WOOD)
+
+    def window(x, y, z, facing, lit):
+        out = -1 if facing < 0 else 1
+        m.box((x, y + out * 0.05, z), (1.22, 0.12, 1.42), WOOD)
+        tone = WARM if lit else (0.05, 0.07, 0.09)
+        m.box((x, y + out * 0.1, z), (1.02, 0.08, 1.22), tone, glow=lit)
+        m.box((x, y + out * 0.15, z), (0.07, 0.06, 1.22), WOOD)
+        m.box((x, y + out * 0.15, z), (1.02, 0.06, 0.07), WOOD)
+        m.box((x, y + out * 0.16, z - 0.78), (1.4, 0.24, 0.1), STEEL)
+
+    count = max(2, int(width // 2.6))
+    for side in (-1, 1):
+        for i in range(count):
+            x = -w + (i + 0.5) * width / count
+            window(x, side * (d + 0.13) - 0.12, ground + 1.55, side, rng.random() < 0.6)
+
+    front = -d - 0.06
+    if shop:
+        opening = width * 0.55
+        m.box((-w * 0.25, front - 0.02, 1.35), (opening, 0.12, 2.3), WARM, glow=True)
+        for i in range(4):
+            x = -w * 0.25 - opening / 2 + i * opening / 3
+            m.box((x, front - 0.1, 1.35), (0.12, 0.16, 2.4), WOOD)
+        m.box((-w * 0.25, front - 0.12, 2.6), (opening + 0.3, 0.2, 0.2), WOOD)
+        stripes = int((opening + 0.8) / 0.45)
+        for i in range(stripes):
+            x = -w * 0.25 - (opening + 0.8) / 2 + (i + 0.5) * 0.45
+            droop = rng.uniform(0.3, 0.42)
+            m.box((x, front - 0.85, 2.72), (0.44, 1.7, 0.05), CLOTH[0] if i % 2 else CLOTH[1], (droop, 0, 0))
+        m.box((-w * 0.25, front - 0.22, 3.05), (opening * 0.7, 0.1, 0.5), SHEET)
+        door_x = w * 0.66
+    else:
+        door_x = 0.0
+        for x in (-w * 0.6, w * 0.6):
+            window(x, front, 1.75, -1, rng.random() < 0.5)
+    m.box((door_x, front - 0.06, 1.07), (1.05, 0.14, 2.14), WOOD)
+    m.box((door_x + 0.35, front - 0.16, 1.05), (0.08, 0.08, 0.08), STEEL)
+    m.box((door_x, front - 0.45, 0.09), (1.5, 0.8, 0.18), [(0.3, 0.3, 0.29)])
+    m.box((door_x, front - 0.22, 2.55), (0.22, 0.22, 0.16), WARM, glow=True)
+
+    if balcony:
+        y = -d - 0.75
+        m.box((0, y, ground + 0.12), (width * 0.86, 1.2, 0.14), WOOD)
+        m.box((0, y - 0.56, ground + 1.1), (width * 0.86, 0.07, 0.07), STEEL)
+        bars = int(width * 0.86 / 0.28)
+        for i in range(bars + 1):
+            x = -width * 0.43 + i * width * 0.86 / bars
+            m.box((x, y - 0.56, ground + 0.62), (0.04, 0.04, 0.96), STEEL)
+        for x in (-width * 0.38, width * 0.38):
+            m.box((x, y + 0.1, ground - 0.35), (0.1, 1.1, 0.1), STEEL, (0.75, 0, 0))
+        for i in range(5):
+            x = -width * 0.3 + i * width * 0.15
+            m.box((x, y - 0.6, ground + 0.78), (rng.uniform(0.35, 0.55), 0.05, rng.uniform(0.5, 0.75)), CLOTH)
+
+    # Roof: overlapping tin sheets on two slopes, no two the same, the ridge sagging in the middle.
+    pitch = 0.56
+    eave = ground + upper
+    half = d + 0.55
+    slope = half / math.cos(pitch)
+    columns = int((width + 0.9) / 0.95)
+    for side in (-1, 1):
+        for i in range(columns):
+            x = -(width + 0.9) / 2 + (i + 0.5) * (width + 0.9) / columns
+            sag = 0.22 * math.sin(math.pi * (i + 0.5) / columns)
+            for j in range(3):
+                t = (j + 0.5) / 3
+                y = side * half * (1 - t) - 0.12
+                z = eave + math.tan(pitch) * half * t - sag * t + j * 0.025
+                m.box((x, y, z), ((width + 0.9) / columns + 0.06, slope / 3 + 0.14, 0.06), SHEET,
+                      (-side * pitch, lean() * 2, lean() * 2))
+    ridge = eave + math.tan(pitch) * half
+    for end in (-1, 1):
+        for step in range(8):
+            t = (step + 0.5) / 8
+            span = 2 * half * (1 - t) - 0.3
+            m.box((end * w, -0.12, eave + (ridge - eave) * t), (0.14, max(span, 0.2), (ridge - eave) / 8 + 0.02), WOOD)
+    m.box((w * 0.45, d * 0.35, ridge + 0.35), (0.26, 0.26, 1.9), STEEL)
+    m.box((w * 0.45, d * 0.35, ridge + 1.38), (0.5, 0.5, 0.1), STEEL)
+    m.box((-w - 0.16, front, eave / 2), (0.12, 0.12, eave), STEEL, (0, lean(), 0))
+    m.box((w * 0.7, front - 0.2, ground + upper - 0.35), (0.8, 0.45, 0.55), [(0.45, 0.45, 0.42)])
+    m.save(name)
+
+
+def stall(name, seed, cloth):
+    m = Model(seed, grime_height=0.9)
+    rng = m.rng
+    for x, y, h in ((-1.5, -1.0, 2.35), (1.5, -1.0, 2.35), (-1.5, 1.0, 2.75), (1.5, 1.0, 2.75)):
+        m.box((x, y, h / 2), (0.11, 0.11, h), WOOD, (rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), 0))
+    cols, rows = 10, 7
+    for i in range(cols):
+        for j in range(rows):
+            u, v = (i + 0.5) / cols, (j + 0.5) / rows
+            sag = 0.28 * math.sin(math.pi * u) * math.sin(math.pi * v)
+            m.box((-1.75 + u * 3.5, -1.35 + v * 2.7, 2.3 + v * 0.5 - sag), (3.5 / cols + 0.03, 2.7 / rows + 0.04, 0.04),
+                  cloth if (i // 2) % 2 else CLOTH[1], (0.18, 0, 0))
+    m.box((0, -0.85, 0.95), (3.0, 0.75, 0.08), WOOD)
+    for i in range(9):
+        m.box((-1.4 + i * 0.35, -1.2, 0.46), (0.33, 0.05, 0.92), WOOD)
+    for i in range(11):
+        size = rng.uniform(0.16, 0.3)
+        m.box((rng.uniform(-1.3, 1.3), rng.uniform(-1.05, -0.65), 0.99 + size / 2), (size, size, size),
+              CLOTH + SHEET, (0, 0, rng.uniform(0, 1.5)))
+    for x, y, z, s in ((1.15, 0.55, 0.3, 0.6), (0.45, 0.7, 0.25, 0.5), (1.0, 0.6, 0.83, 0.45), (-1.2, 0.6, 0.28, 0.55)):
+        m.box((x, y, z), (s, s, s), WOOD, (0, 0, rng.uniform(-0.4, 0.4)))
+    m.box((0, -0.7, 2.0), (0.02, 0.02, 0.5), STEEL)
+    m.box((0, -0.7, 1.68), (0.18, 0.18, 0.24), WARM, glow=True)
+    m.save(name)
+
+
+def lamp(name):
+    m = Model(3, grime_height=2.5)
+    m.box((0, 0, 0.3), (0.45, 0.45, 0.6), [(0.3, 0.3, 0.29)])
+    m.box((0, 0, 3.8), (0.17, 0.17, 7.6), STEEL, (0.015, 0.02, 0))
+    m.box((0, -0.75, 7.55), (0.13, 1.6, 0.13), STEEL, (-0.12, 0, 0))
+    m.box((0, -1.5, 7.5), (0.42, 0.7, 0.22), STEEL)
+    m.box((0, -1.5, 7.37), (0.32, 0.58, 0.07), (1.0, 0.50, 0.14), glow=True)
+    m.box((0.14, 0, 2.2), (0.2, 0.3, 0.45), [(0.35, 0.36, 0.33)])
+    m.save(name)
+
+
+house("house_shop_ochre", 11, 9.0, 7.5, "ochre", shop=True, balcony=True)
+house("house_shop_teal", 23, 7.5, 7.0, "teal", shop=True, balcony=False)
+house("house_bone", 37, 8.0, 7.0, "bone", shop=False, balcony=True)
+house("house_clay", 51, 10.5, 8.0, "clay", shop=False, balcony=False)
+stall("stall_red", 5, CLOTH[0])
+stall("stall_blue", 8, CLOTH[2])
+stall("stall_gold", 13, CLOTH[3])
+lamp("lamp_tall")
+print("TOWN_KIT_OK")

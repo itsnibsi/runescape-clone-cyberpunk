@@ -33,6 +33,7 @@ read them unless asked.
 | `world/world.md` | Tone, look, the short version | any text, quest or area |
 | `world/world-map.md` / `world-plan.md` | The whole map; how we build it | a new region |
 | `world/junction.md`, `regions/<name>.md` | One place in detail | working in that place |
+| `world/market-town.md`, `review-2026-12-16.md` | The next town's look test; the game measured against the vision | the market town milestone |
 | `world/factions.md` / `travel.md` | Factions; the Line and travel | quests, dialogue, travel |
 | **plans/** | | |
 | `plans/done/m3-jig.md` | Milestone 3 (Jig), closed | what the dev tools cover |
