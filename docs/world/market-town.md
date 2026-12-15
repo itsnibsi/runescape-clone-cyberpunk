@@ -7,7 +7,8 @@ layout are the user's to decide.
 ```powershell
 & $env:GODOT --path client res://dev/street_corner.tscn
 ```
-Drag to look around, scroll to zoom, R toggles the rain, Esc quits. Look up over the roofs for the landmark.
+Click to walk (Shift runs, at the game's speeds), right-drag to look around, scroll to zoom, R toggles the rain, Esc quits.
+Look up over the roofs for the landmark.
 
 ## What it tests
 - **Real scale.** Two storeys at 3 m each, 7-10 m frontages, 8-9 m streets, 7.6 m lamps (see `review-2026-12-16.md`).
@@ -22,5 +23,5 @@ Drag to look around, scroll to zoom, R toggles the rain, Esc quits. Look up over
 - `client/dev/street_corner.gd` arranges them. Paving, clutter, rain and the landmark are placeholder code in there.
 
 ## Not tested yet
-Collision and walking on tiles, interiors and roofs hiding when you go in, daytime, frame time with a whole town,
+Walking on tiles with real collision, interiors and roofs hiding when you go in, daytime, frame time with a whole town,
 and how the gameplay camera copes with two storeys.

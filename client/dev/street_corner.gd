@@ -2,7 +2,8 @@ extends Node3D
 ## Phase 1 look test for the market town (`docs/vision.md`): one street corner at real scale, at 7 pm in the rain.
 ## Not part of the game: no server, no collision, no saves. Run it with
 ##   godot --path client res://dev/street_corner.tscn
-## Drag to look around, scroll to zoom, R toggles the rain, Esc quits. `-- --shot=<absolute.png>` saves a frame and quits.
+## Click to walk (Shift runs), drag with the right button to look around, scroll to zoom, R toggles the rain, Esc quits.
+## `-- --shot=<absolute.png>` saves a frame and quits; `--walk=x,z` sets off for that spot first.
 
 const Character := preload("res://scripts/character.gd")
 const PEOPLE := ["worker", "traveller", "hauler", "clerk", "fisher", "medic", "shopkeeper", "watcher"]
@@ -15,6 +16,16 @@ var _target := Vector3(1, 2.2, -5)
 var _rain: GPUParticles3D
 var _walkers: Array = []  # {node, path: Curve3D, at, speed}
 var _rng := RandomNumberGenerator.new()
+## The game's own speeds (a tile per 600 ms, two running), so real streets can be felt at them.
+const WALK_SPEED := 1.0 / 0.6
+const RUN_SPEED := 2.0 / 0.6
+## Half the footprint of each kind of house, in metres, for not walking through them.
+const FOOTPRINTS := {"house_shop_ochre": Vector2(4.6, 3.9), "house_shop_teal": Vector2(3.85, 3.65),
+	"house_bone": Vector2(4.1, 3.65), "house_clay": Vector2(5.35, 4.15)}
+var _player: Node3D
+var _goal: Variant = null
+var _speed := WALK_SPEED
+var _walls: Array = []  # [world-to-house Transform3D, half footprint]
 
 func _ready() -> void:
 	_rng.seed = 7
@@ -25,6 +36,11 @@ func _ready() -> void:
 	_landmark()
 	_people()
 	_weather()
+	_player = Character.new()
+	add_child(_player)
+	_player.setup("characters/traveller.tscn", Color(0.66, 0.32, 0.12))
+	_player.wear([])
+	_player.position = Vector3(1, 0.06, 0.5)
 	add_child(_camera)
 	_camera.fov = 42.0
 	_camera.far = 1500.0
@@ -37,6 +53,10 @@ func _ready() -> void:
 			if v.size() >= 6:
 				_target = Vector3(v[3], v[4], v[5])
 	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--walk="):
+			var to := arg.trim_prefix("--walk=").split_floats(",")
+			_goal = Vector3(to[0], 0.06, to[1])
+			_speed = RUN_SPEED
 		if arg.begins_with("--shot="):
 			_shoot(arg.trim_prefix("--shot="))
 
@@ -185,6 +205,7 @@ func _town() -> void:
 	]
 	for h: Array in houses:
 		_place(h[0], h[1], h[2])
+		_walls.append([Transform3D(Basis(Vector3.UP, h[2]), h[1]).affine_inverse(), FOOTPRINTS[h[0]]])
 		var front: Vector3 = Basis(Vector3.UP, h[2]) * Vector3(0, 2.3, 5.2)
 		_light(h[1] + front, Color(1.0, 0.6, 0.28), 2.4, 7.5)
 	var stalls := [
@@ -367,15 +388,51 @@ func _process(delta: float) -> void:
 		walker.node.position = here
 		if here.distance_squared_to(ahead) > 0.0001:
 			walker.node.rotation.y = atan2(ahead.x - here.x, ahead.z - here.z)
+	_walk_player(delta)
 	var away := Vector3(sin(_yaw) * cos(_pitch), sin(_pitch), cos(_yaw) * cos(_pitch))
 	_camera.look_at_from_position(_target + away * _distance, _target)
 
+func _blocked(at: Vector3) -> bool:
+	for wall: Array in _walls:
+		var local: Vector3 = (wall[0] as Transform3D) * at
+		if absf(local.x) < wall[1].x and absf(local.z) < wall[1].y:
+			return true
+	return false
+
+func _walk_player(delta: float) -> void:
+	if _goal == null:
+		_player.play(0)
+		return
+	var left: Vector3 = _goal - _player.position
+	left.y = 0.0
+	var step := minf(_speed * delta, left.length())
+	var move := left.normalized() * step
+	# Slide along a wall rather than stopping dead against it.
+	for way: Vector3 in [move, Vector3(move.x, 0, 0), Vector3(0, 0, move.z)]:
+		if way.length_squared() > 1e-8 and not _blocked(_player.position + way):
+			_player.position += way
+			_player.rotation.y = atan2(way.x, way.z)
+			_player.play(2 if _speed > WALK_SPEED else 1)
+			_target = _target.lerp(_player.position + Vector3(0, 2.0, 0), 1.0 - exp(-4.0 * delta))
+			if left.length() < 0.05:
+				_goal = null
+			return
+	_goal = null
+
+func _click(at: Vector2, run: bool) -> void:
+	var hit: Variant = Plane(Vector3.UP, 0.06).intersects_ray(_camera.project_ray_origin(at), _camera.project_ray_normal(at))
+	if hit != null:
+		_goal = hit
+		_speed = RUN_SPEED if run else WALK_SPEED
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and event.button_mask != 0:
+	if event is InputEventMouseMotion and event.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
 		_yaw -= event.relative.x * 0.005
 		_pitch = clampf(_pitch + event.relative.y * 0.004, 0.06, 1.35)
 	elif event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_click(event.position, event.shift_pressed)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_distance = maxf(_distance * 0.9, 5.0)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_distance = minf(_distance * 1.1, 120.0)
