@@ -202,7 +202,7 @@ defaults, never trusted.
 
 ## Dialogue
 Code: `client/scripts/ui/dialogue_panel.gd`; what drives it is in `scripting.md`.
-- Fixed at the bottom centre, not one of the movable windows: the speaker's face (their own model, drawn live), name,
+- Fixed at the bottom centre, just above the ability bar (it follows the bar if it is moved), not one of the movable windows: the speaker's face (their own model, drawn live), name,
   and either a line or up to five choices.
 - Click or `Space` reads on; click or `1`-`5` chooses. `Esc`, the cross or walking away ends it.
 - NPC lines are also written to Messages.

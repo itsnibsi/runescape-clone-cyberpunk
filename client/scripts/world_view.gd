@@ -817,6 +817,8 @@ func _process(delta: float) -> void:
 	_send_startup_commands()
 	_draw_overlays()
 	_draw_combat(delta)
+	if dialogue.visible:
+		dialogue.clear_of(windows.window_rect("bar"))  # above the ability bar, wherever it is
 	for event: Dictionary in conn.poll_events():
 		_handle_event(event)
 	for id: int in views:
