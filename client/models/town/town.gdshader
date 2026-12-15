@@ -7,7 +7,7 @@ uniform float glow = 0.0;
 global uniform vec4 see_through_self;
 global uniform vec4 see_through_target;
 
-const float RADIUS = 3.0;
+const float RADIUS = 4.2;
 const float MOST = 0.88;
 
 float hole(vec3 at, vec3 eye, vec4 focus) {
@@ -28,9 +28,10 @@ float hole(vec3 at, vec3 eye, vec4 focus) {
 }
 
 void fragment() {
-	ALBEDO = COLOR.rgb;
+	vec3 paint = pow(COLOR.rgb, vec3(2.2));  // the kit's vertex colours arrive as sRGB
+	ALBEDO = paint;
 	ROUGHNESS = 0.88;
-	EMISSION = COLOR.rgb * glow;
+	EMISSION = paint * glow;
 	if (!IN_SHADOW_PASS) {
 		vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		float open = MOST * max(hole(at, CAMERA_POSITION_WORLD, see_through_self),

@@ -48,3 +48,4 @@ Going inside buildings, shops that sell, the four new skills, quests, redoing Co
 `studio check` and `studio godot world` per step; done only when the user has walked it and likes it.
 
 ## Log
+- 2026-12-16: steps 1 to 3 built (kit objects with the see-through in their shader; street and square laid).

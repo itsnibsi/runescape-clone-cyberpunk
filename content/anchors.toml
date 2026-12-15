@@ -110,3 +110,10 @@ x = 32
 y = 544
 isolated = true
 note = "The test arena: a flat, empty square far from the world (`client/tools/make_arena.gd`)."
+
+[[anchor]]
+key = "anchor.market.square"
+alias = "market"
+x = 156
+y = 21
+note = "The market town's square, east of the junction between the rails and the canal."
