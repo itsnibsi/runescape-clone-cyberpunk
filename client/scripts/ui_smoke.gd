@@ -1807,6 +1807,14 @@ func _ribbon(manager: Control, sent: Array[String]) -> Variant:
 	plain.show_window_settings(0.6, true)
 	if not heard.is_empty() or not plain.click_through_box().button_pressed or not is_equal_approx(plain.opacity_slider().value, 60.0):
 		return "showing the window settings said '%s' or set them wrong" % [heard]
+	var scales: Array = []
+	plain.scale_changed.connect(func(percent: int) -> void: scales.append(percent))
+	plain.scale_slider().value = 150.0
+	if not scales.is_empty():
+		return "the scale changed while still being dragged"
+	plain.scale_slider().drag_ended.emit(true)
+	if scales != [150]:
+		return "letting go of the scale slider did not say 150: %s" % [scales]
 	plain.opacity_slider().value = 80.0
 	plain.click_through_box().button_pressed = false
 	if heard.size() != 2 or not is_equal_approx(heard[0], 0.8) or heard[1] != false:

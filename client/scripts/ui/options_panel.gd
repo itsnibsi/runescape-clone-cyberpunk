@@ -6,6 +6,8 @@ extends "res://scripts/ui/board.gd"
 signal dev_view_picked(mode: int)
 ## Window face opacity picked, from `UiTheme.MIN_OPACITY` to 1.
 signal opacity_changed(value: float)
+## The interface scale in percent, once the slider is let go (the layout changes size under the pointer while dragging).
+signal scale_changed(percent: int)
 signal click_through_toggled(on: bool)
 ## `name` is `reduced_motion` or `reduced_flicker`.
 signal accessibility_toggled(name: String, on: bool)
@@ -29,6 +31,8 @@ var _holder := MarginContainer.new()
 var _dev_view := {}  # mode -> Button
 var _boxes := {}  # overlay name -> CheckBox
 var _commands := {}  # command -> Button
+var _scale := HSlider.new()
+var _scale_label := Label.new()
 var _opacity := HSlider.new()
 var _opacity_label := Label.new()
 var _through := CheckBox.new()
@@ -55,20 +59,18 @@ func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null)
 	display.add_child(_heading("Interface scale"))
 	var scale_row := HBoxContainer.new()
 	scale_row.add_theme_constant_override(&"separation", UiTheme.GAP)
-	var scale := HSlider.new()
-	scale.min_value = 75.0
-	scale.max_value = 200.0
-	scale.step = 5.0
-	scale.value = 100.0
-	scale.editable = false  # a place held for it: nothing scales yet
-	scale.custom_minimum_size.x = 200.0
-	scale.focus_mode = Control.FOCUS_NONE
-	scale.tooltip_text = "Not available yet: the size of the whole interface, 75% to 200%."
-	var scale_label := Label.new()
-	scale_label.text = "100%  (not in use yet)"
-	scale_label.add_theme_color_override(&"font_color", UiTheme.DIM)
-	scale_row.add_child(scale)
-	scale_row.add_child(scale_label)
+	_scale.min_value = 75.0
+	_scale.max_value = 200.0
+	_scale.step = 5.0
+	_scale.value = 100.0
+	_scale.custom_minimum_size.x = 200.0
+	_scale.focus_mode = Control.FOCUS_NONE
+	_scale.tooltip_text = "The size of the whole interface, 75% to 200%. It changes when you let go."
+	_scale.value_changed.connect(func(percent: float) -> void: _scale_label.text = "%d%%" % percent)
+	_scale.drag_ended.connect(func(_moved: bool) -> void: scale_changed.emit(roundi(_scale.value)))
+	_scale_label.text = "100%"
+	scale_row.add_child(_scale)
+	scale_row.add_child(_scale_label)
 	display.add_child(scale_row)
 	display.add_child(_heading("Window opacity"))
 	var fade := HBoxContainer.new()
@@ -153,8 +155,13 @@ func refresh(dev_view_mode: int, overlays_on: Array) -> void:
 	for name: String in _boxes:
 		_boxes[name].set_pressed_no_signal(overlays_on.has(name))
 
+func scale_slider() -> HSlider:
+	return _scale
+
 ## Show the window settings as they are now, without saying that anything was picked.
-func show_window_settings(opacity: float, click_through: bool) -> void:
+func show_window_settings(opacity: float, click_through: bool, scale_percent := 100) -> void:
+	_scale.set_value_no_signal(scale_percent)
+	_scale_label.text = "%d%%" % scale_percent
 	_opacity.set_value_no_signal(opacity * 100.0)
 	_opacity_label.text = "%d%%" % roundi(opacity * 100.0)
 	_through.set_pressed_no_signal(click_through)

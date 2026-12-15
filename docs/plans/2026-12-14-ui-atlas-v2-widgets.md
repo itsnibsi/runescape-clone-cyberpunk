@@ -26,3 +26,4 @@ Goal: evolve the finished UI v1 system (`ui_theme.gd` and existing panels) into 
 
 ## Log
 - 2026-12-15: item tooltip stat comparison built (`gear_note` in world_view.gd, stats in `content_library.item`); smoke-tested.
+- 2026-12-15: interface scale built (`content_scale_factor`, applied on slider release); smoke-tested at 1080p only.

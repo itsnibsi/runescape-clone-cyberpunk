@@ -346,7 +346,12 @@ func _apply_preferences() -> void:
 	var through: bool = preferences.read("display", "click_through", false)
 	windows.set_opacity(opacity)
 	windows.set_click_through(through)
-	options.show_window_settings(opacity, through)
+	var scale_percent: int = clampi(preferences.read("display", "interface_scale", 100), 75, 200)
+	get_window().content_scale_factor = scale_percent / 100.0
+	options.show_window_settings(opacity, through, scale_percent)
+	options.scale_changed.connect(func(percent: int) -> void:
+		get_window().content_scale_factor = percent / 100.0
+		preferences.write("display", "interface_scale", percent))
 	options.opacity_changed.connect(func(value: float) -> void:
 		windows.set_opacity(value)
 		preferences.write("display", "window_opacity", value))

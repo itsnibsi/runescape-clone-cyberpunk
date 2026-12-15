@@ -19,7 +19,7 @@ and fires burn steadily), kept in `settings.cfg` (`ui/accessibility.gd`). Colour
 **Controls page:** every key is listed (run, lock with `Ctrl`, camera turn and tilt, the twelve ability slots), two per
 action. Click one and press the new key: `Esc` keeps the old, `Backspace` or `Delete` clears it, a key held by another
 action moves to this one and the page says so. Reset keys restores the defaults. Kept on the machine (ADR 0018). Fixed
-and not listed: `Esc`, `Enter`, `F1`, `F2`, `Space`, `Tab`. The Interface scale slider on Display is a disabled placeholder.
+and not listed: `Esc`, `Enter`, `F1`, `F2`, `Space`, `Tab`. The Interface scale slider on Display (75-200 %, applied on release, saved as `display/interface_scale`) sets the root window's `content_scale_factor`; it is checked at 1080p only.
 
 ## Reading a fight and good news
 - **Enemy strip** (`ui/combat_hud.gd`): a small plate over the fought creature's head (its own overhead name and bar step
