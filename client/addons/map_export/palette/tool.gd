@@ -24,12 +24,6 @@ func input(camera: Camera3D, event: InputEvent) -> bool:
 	if area == null:
 		clear_preview()
 		return false
-	if event is InputEventKey and event.pressed and not event.echo and not _has_modifier(event):
-		var picked := Dock.mode_for_key(event.keycode)
-		if picked >= 0:
-			dock.set_mode(picked as Dock.Mode)
-			clear_preview()
-			return true
 	if dock.mode() == Dock.Mode.SELECT:
 		clear_preview()
 		return false
@@ -62,9 +56,6 @@ func input(camera: Camera3D, event: InputEvent) -> bool:
 		_show_preview(area)
 		return true
 	return false
-
-func _has_modifier(event: InputEventKey) -> bool:
-	return event.ctrl_pressed or event.alt_pressed or event.shift_pressed or event.meta_pressed
 
 func clear_preview() -> void:
 	if is_instance_valid(_preview):

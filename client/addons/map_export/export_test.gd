@@ -275,23 +275,14 @@ func _models() -> bool:
 		_failures.append("a missing model passed")
 	return true
 
-## The palette toolbar: every mode has one button and one number-row key, none of them Godot's own.
+## The palette toolbar: every mode has exactly one button.
 func _toolbar() -> bool:
 	var dock: Script = load(DIR + "palette/dock.gd")
-	var tools: Array = dock.TOOLS
 	var modes := {}
-	var keys := {}
-	for tool: Dictionary in tools:
+	for tool: Dictionary in dock.TOOLS:
 		modes[tool.mode] = true
-		keys[tool.key] = true
-		if dock.mode_for_key(tool.key) != tool.mode:
-			_failures.append("key for %s" % tool.label)
-		if tool.key in [KEY_Q, KEY_W, KEY_E, KEY_R]:
-			_failures.append("%s clashes with a 3D shortcut" % tool.label)
-	if modes.size() != tools.size() or keys.size() != tools.size() or tools.size() != dock.Mode.size():
-		_failures.append("toolbar modes or keys repeat or are missing")
-	if dock.mode_for_key(KEY_Q) != -1:
-		_failures.append("Q mapped to a mode")
+	if modes.size() != dock.TOOLS.size() or modes.size() != dock.Mode.size():
+		_failures.append("toolbar modes repeat or are missing")
 	return true
 
 ## What the palette places, before any mouse is involved.

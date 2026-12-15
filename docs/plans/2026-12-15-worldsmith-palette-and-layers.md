@@ -15,7 +15,7 @@ Build, find a mistake and fix it without leaving the 3D view.
 
 ## Steps (one commit each; the editor ones need your play check, so each says what to try)
 1. **Mode toolbar.** Replace the mode dropdown in `palette/dock.gd` with a row of toggle buttons (Select, Place, Wall,
-   Ground, Erase, Capture, Stamp), the active one lit, a tooltip with its key. Keys on the number row, checked against
+   Ground, Erase, Capture, Stamp), the active one lit, a tooltip with its key. (Dropped by you: no mode keys.) Keys were on the number row, checked against
    Godot's own 3D shortcuts (`Q W E R` are taken; the palette keeps `R` to turn). `Esc` still returns to Select.
    Tests: the mode and key table in `export_test.gd`. Docs: `maps.md` palette table.
 2. **Erase mode.** Click removes the placed piece, wall or item under the cursor; dragging a rectangle removes every

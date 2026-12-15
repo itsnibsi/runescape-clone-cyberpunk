@@ -4,23 +4,17 @@ extends VBoxContainer
 
 enum Mode { SELECT, PLACE, WALL, GROUND, ERASE, CAPTURE, STAMP }
 
-## The toolbar, in order: button text, number-row key, tooltip. Godot's own 3D shortcuts (Q W E R) are left alone.
+## The toolbar, in order. There are no shortcut keys: the buttons are the only way to switch.
 const TOOLS := [
-	{"mode": Mode.SELECT, "label": "Select", "key": KEY_1, "tip": "Select, move and delete as usual"},
-	{"mode": Mode.PLACE, "label": "Place", "key": KEY_2, "tip": "Place one piece per click"},
-	{"mode": Mode.WALL, "label": "Wall", "key": KEY_3, "tip": "Drag a wall along tile edges"},
-	{"mode": Mode.GROUND, "label": "Ground", "key": KEY_4, "tip": "Drag a rectangle of ground"},
-	{"mode": Mode.ERASE, "label": "Erase", "key": KEY_5, "tip": "Click or drag a rectangle to remove pieces"},
-	{"mode": Mode.CAPTURE, "label": "Capture", "key": KEY_6, "tip": "Keep a rectangle of pieces as a template"},
-	{"mode": Mode.STAMP, "label": "Stamp", "key": KEY_7, "tip": "Place a saved template"},
+	{"mode": Mode.SELECT, "label": "Select", "tip": "Select, move and delete as usual"},
+	{"mode": Mode.PLACE, "label": "Place", "tip": "Place one piece per click"},
+	{"mode": Mode.WALL, "label": "Wall", "tip": "Drag a wall along tile edges"},
+	{"mode": Mode.GROUND, "label": "Ground", "tip": "Drag a rectangle of ground"},
+	{"mode": Mode.ERASE, "label": "Erase", "tip": "Click or drag a rectangle to remove pieces"},
+	{"mode": Mode.CAPTURE, "label": "Capture", "tip": "Keep a rectangle of pieces as a template"},
+	{"mode": Mode.STAMP, "label": "Stamp", "tip": "Place a saved template"},
 ]
 
-## The mode a number-row key picks, or -1.
-static func mode_for_key(keycode: Key) -> int:
-	for tool: Dictionary in TOOLS:
-		if tool.key == keycode:
-			return tool.mode
-	return -1
 
 signal changed
 
@@ -50,7 +44,7 @@ func _ready() -> void:
 		button.text = tool.label
 		button.toggle_mode = true
 		button.button_group = group
-		button.tooltip_text = "%s (%s)" % [tool.tip, OS.get_keycode_string(tool.key)]
+		button.tooltip_text = tool.tip
 		button.pressed.connect(set_mode.bind(tool.mode))
 		bar.add_child(button)
 		_buttons.append(button)
