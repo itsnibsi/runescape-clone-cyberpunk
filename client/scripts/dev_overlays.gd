@@ -259,11 +259,14 @@ func _square_names(squares: Dictionary) -> void:
 		var label := Label3D.new()
 		label.text = "%d, %d" % [square.x, square.y]
 		label.font_size = 256
-		label.pixel_size = 0.025
+		label.pixel_size = 0.016
 		label.double_sided = true
 		label.shaded = false
-		label.modulate = Color(1.0, 1.0, 1.0, 0.18)
-		label.outline_modulate = Color(0.0, 0.0, 0.0, 0.18)
+		label.no_depth_test = true  # drawn over terrain and objects, which would otherwise hide it
+		label.render_priority = 10
+		label.outline_render_priority = 9
+		label.modulate = Color(1.0, 1.0, 1.0, 0.13)
+		label.outline_modulate = Color(0.0, 0.0, 0.0, 0.13)
 		label.outline_size = 24
 		label.rotation.x = -PI / 2.0  # flat, readable from above with north up
 		add_child(label)
