@@ -47,4 +47,4 @@ moving the editor camera to a finding (no editor API).
 - 2026-12-15: step 1 (mode toolbar, keys 1-7) built; export_test and plugin check pass; needs your play check in the editor.
 - 2026-12-15: mode keys dropped at your request; step 2 (Erase, `ops.erasable_*`) built, export_test passes. Plugin check not run: your editor holds `~client_ext.dll`.
 - 2026-12-15: Erase click now picks by ray against piece boxes with a red highlight (drag highlights everything in the rectangle); replaces the nearest-edge rule. export_test passes; needs your play check.
-- 2026-12-15: Erase hover tooltip ("Click to erase: <piece>", "Release to erase N pieces"); light bounds fixed.
+- 2026-12-15: Erase hover tooltip ("Erase: <piece>", "Erase: N pieces"); light bounds fixed.

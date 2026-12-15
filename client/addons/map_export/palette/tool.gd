@@ -199,13 +199,13 @@ func _show_erase(area: Node3D, from: Vector3) -> void:
 ## The hover tooltip: what a click or a release would erase.
 func _erase_tip(doomed: Array, from: Vector3) -> String:
 	if TileSpace.to_tile(from) != TileSpace.to_tile(_point) or doomed.size() > 1:
-		return "Release to erase %d pieces" % doomed.size()
+		return "Erase: %d pieces" % doomed.size()
 	var key: String = doomed[0].key
 	var name := key.get_slice(".", 1).capitalize()
 	if key.begins_with("object."):
 		var given: String = Catalogue.library().object(key).name
 		name = given if not given.is_empty() else name
-	return "Click to erase: %s" % name
+	return "Erase: %s" % name
 
 ## Remove the piece under a click, or every piece inside a dragged rectangle, as one undo step.
 func _erase(area: Node3D, from: Vector3, to: Vector3) -> void:
