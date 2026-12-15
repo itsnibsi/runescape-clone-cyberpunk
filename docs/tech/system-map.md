@@ -19,6 +19,7 @@ One line per system: what it does, where it lives, design doc. Keep it current.
 - Skills: list in `shared::skills`; XP, levels and work in `server::world::skills` (a module per skill); gathering is a `gather` table in content, making a recipe in `recipes.toml`; windows `client/scripts/ui/skills_panel.gd`, `make_panel.gd`. Docs: `docs/design/skills.md`.
 - Bank: 240 stacking slots at the ticket office; `server::world::bank`, panel `client/scripts/ui/bank_panel.gd`, reach across counters in `shared::reach`. Docs: `docs/design/items.md`, ADR 0012.
 - Settings window and debug overlays: `client/scripts/ui/options_panel.gd`, `preferences.gd`, `dev_overlays.gd`; `::spawn` in `server::world::spawn`, `::tick` in `server::tick`. Docs: `docs/design/interface.md`.
+- Balance labs: `tools/sim` (`studio sim combat|loot`) works averages out from `shared::combat` and the drop weights. World Doctor: `tools/content-check/src/world.rs` (`RB-CONTENT-014`). UI inspector: `client/scripts/ui_inspector.gd` (`::show ui`).
 - Dev view: `F1` overlay with frame, render, world, server tick, network and process figures (`client/scripts/dev_view.gd`, `dev_graph.gd`; `client-ext::session::meter`). Docs: `docs/design/interface.md`.
 - Shops: data in `content/data/shops.toml`, a shared restocking shelf paid in Scrip; prices in `shared::shop`, `server::world::shop`, panel `client/scripts/ui/shop_panel.gd`. Docs: `docs/design/items.md`, `economy.md`.
 - Minimap: drawn square map from the map files, compass and run orb (`client/scripts/minimap*.gd`). Docs: `docs/design/interaction.md`.

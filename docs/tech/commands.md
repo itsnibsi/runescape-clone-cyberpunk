@@ -40,6 +40,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
   `-- --rename <old> <new>`, `-- --retire <key>`; never edit `ids.lock` by hand. `--json`, `--index`, `--quests`.
 - `studio new <item|npc|object|recipe|quest> <name>` writes starter content that passes `content-check`.
 - `studio content-index`, `studio quest-graph`: JSON for the Jig Content and Quests tabs.
+- `studio sim combat npc.feral_dog --attack 10 --strength 10 --defence 8 [--accuracy N --damage N --armour N --speed BEATS --constitution N] [--json]`: hit chances, damage per swing and seconds to win or lose, worked out from `shared::combat`'s formulas (an average, not a seeded run). `studio sim loot npc.feral_dog`: chance and count per drop, value per kill, kills for even odds. Crate `tools/sim`.
 - Luau types: `luau-lsp analyze --definitions=@server=content/scripts/types/server.d.luau content/scripts/server`.
 
 ## Plans and status

@@ -11,6 +11,8 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio build                                build the server and the client extension
   studio content-index [--json]               every definition, its file and what refers to it, as JSON (for Jig)
   studio quest-graph                          one graph per quest (stages, script sites, edges), as JSON (for Jig)
+  studio sim <combat|loot> <npc.key> [--json] [build flags]
+                                              what a fight or a kill comes to on average (docs/tech/commands.md)
   studio new <item|npc|object|recipe|quest> <name>
                                               starter content that passes content-check (a quest is data + script + scenario)
   studio plans [--open]                       every plan in docs/plans with its frontmatter status
@@ -98,6 +100,14 @@ fn main() -> ExitCode {
         Some("content-index") => {
             let status = std::process::Command::new("cargo")
                 .args(["run", "-q", "-p", "content-check", "--", "--index"])
+                .current_dir(&root)
+                .status();
+            !status.is_ok_and(|s| s.success())
+        }
+        Some("sim") => {
+            let status = std::process::Command::new("cargo")
+                .args(["run", "-q", "-p", "sim", "--"])
+                .args(&args[1..])
                 .current_dir(&root)
                 .status();
             !status.is_ok_and(|s| s.success())
