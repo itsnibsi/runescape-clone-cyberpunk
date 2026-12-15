@@ -117,6 +117,9 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 	# Arriving anywhere else, only the square you stand on has to be there at once; the rest of what is in view is
 	# built over the next frames, nearest first, and comes in as it is done.
 	var walked: bool = _centre != null and centre.z == _centre.z and absi(centre.x - _centre.x) <= 1 and absi(centre.y - _centre.y) <= 1
+	# Moved somewhere other than the place announced: what was built for it is no use.
+	if _prepared != null and not walked and centre != _prepared:
+		cancel_prepare()
 	_centre = centre
 	_plane = plane
 	_prepare()

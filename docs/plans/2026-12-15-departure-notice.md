@@ -7,7 +7,7 @@ updated: 2026-12-15
 
 # Departure notice: the client builds the destination before a jump
 
-Status: approved 2026-12-15 (::tele stays instant). Step 1 in progress; the look is A, dissolve (picked 2026-12-16). Follows the performance plan, whose last open problem is the 60 to 120 ms frame when you land
+Status: approved 2026-12-15 (::tele stays instant). Steps 1 to 4 built; the look is A, dissolve (picked 2026-12-16). Step 5 (route measurement) and a freeze on later jumps remain. Follows the performance plan, whose last open problem is the 60 to 120 ms frame when you land
 somewhere new (`docs/tech/decisions/0028-no-streaming-ring-yet.md`).
 
 ## Goal
@@ -53,3 +53,4 @@ one review of the protocol diff against `docs/tech/quality.md`.
 ## Log
 - 2026-12-16 step 1: `MapView.prepare/cancel_prepare/prepared_left`; prepared squares kept from the cleanup, built near-first at 8 ms a frame, non-centre ones attach a frame each. World smoke: prepare Cokeworks from Junction, arrive, nothing built but attaches.
 - 2026-12-16 steps 2 and 3: protocol 34 `Departing { to, ticks }`; `World::begin_jump`, `cancel_jump`, `stage_jumps` (stage 2, after dialogue); `::jump <place|x y [level]> [in=<ticks>]`, default one beat. Called off by walking or any order and by a ride; a second jump replaces the first. 8 server tests (`jump_tests.rs`), golden-bytes test, full `studio check`, diff reviewed against quality.md (not saved: no migration). Client side (`departing` event, effect) is step 4.
+- 2026-12-16 step 4: `departure_effect.gd` + `departure.gdshader` (fade, climbing scan-line front, haze closing in; reverse on arrival; reduced motion drops the lines and the haze); world_view handles `departing` (prepare + start) and `teleported` (arrive); a mismatched arrival cancels the preparation. World smoke `_jumping`: announce, dissolve, land, restore, walking calls it off. The user tried `::jump` in play: works, but on later jumps the game freezes before the animation at the origin (the animation does show at the destination). Not yet looked into. Screenshots cannot catch it (the shot is taken before the command takes effect).

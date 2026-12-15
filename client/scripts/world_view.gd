@@ -26,6 +26,8 @@ const UNDERGROUND := Color(0.035, 0.03, 0.028)
 const HAZE_FROM := 28.0
 const HAZE_TO := 170.0
 const HAZE := 0.92
+## A tick, in seconds (`shared::constants::TICK_MS`).
+const TICK_SECONDS := 0.1
 const SKY_SHADER := preload("res://scripts/sky.gdshader")
 const WindowManager := preload("res://scripts/ui/window_manager.gd")
 const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
@@ -36,6 +38,7 @@ const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const DeparturesPanel := preload("res://scripts/ui/departures_panel.gd")
 const RideOverlay := preload("res://scripts/ui/ride_overlay.gd")
+const DepartureEffect := preload("res://scripts/departure_effect.gd")
 const TramFleet := preload("res://scripts/tram_fleet.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const MakePanel := preload("res://scripts/ui/make_panel.gd")
@@ -145,6 +148,7 @@ var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
 var departures: DeparturesPanel
 var ride_overlay: RideOverlay
+var departure: DepartureEffect  # the dissolve while a jump is announced
 var trams: TramFleet
 ## Where the tram we are on started and how long its ride is (in tiles), for the progress bar.
 var _ride := {}
@@ -1044,11 +1048,20 @@ func _handle_event(event: Dictionary) -> void:
 		"working":
 			if views.has(event.id):
 				views[event.id].set_working(Vector2(event.x, event.y) if event.active else null)
+		"departing":
+			# The server will move us in `ticks` ticks: build the place meanwhile, and dissolve; zero calls it off.
+			if event.ticks == 0:
+				departure.cancel()
+				map.cancel_prepare()
+			else:
+				map.prepare(Vector2i(event.x, event.y), event.plane)
+				departure.start(views.get(conn.own_id()), _env, event.ticks * TICK_SECONDS)
 		"teleported":
 			var own_id: int = conn.own_id()
 			if views.has(own_id):
 				views[own_id].snap(Vector2(event.x, event.y))
 				rig.snap_to(views[own_id].position)
+				departure.arrive(views[own_id])
 			has_destination = false
 		"facing":
 			if views.has(event.id):
@@ -1572,6 +1585,8 @@ func _build_ui() -> void:
 	layer.add_child(ride_overlay)
 	trams = TramFleet.new()
 	add_child(trams)
+	departure = DepartureEffect.new()
+	add_child(departure)
 	dialogue = DialoguePanel.new()
 	dialogue.pin(DIALOGUE_FOOT)
 	dialogue.continued.connect(func(seq: int) -> void:

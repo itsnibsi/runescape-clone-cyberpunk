@@ -76,6 +76,10 @@ repeated here.
   missing bar on a fresh character. The user wonders whether implants should be replaced by something else, maybe another
   combat style (today: melee styles Attack/Strength/Defence/Controlled, plus Ranged; implants give Clamp and drain charge).
   Not decided: a design call for the user, with the combat triangle (below) in mind.
+- **Freeze before the departure on later jumps** (user, 2026-12-16, `::jump`): the first jump is smooth; on following ones the game
+  freezes at the origin before the dissolve starts (the arrival dissolve shows fine). Suspects: `prepare` reading nine squares' data and
+  starting jobs in the `departing` frame, first-use of the scan-line shader, or the origin's squares being freed. Profile with
+  `studio godot route` (a jump stop) before guessing.
 - Bank: tabs (left out on the user's call), search, placeholders, noted items, gear presets.
 - A maximum length for content names, checked by `content-check` (raised by the user; number not decided).
 - The make window needs a rework once there are more recipes (the user's call to wait).

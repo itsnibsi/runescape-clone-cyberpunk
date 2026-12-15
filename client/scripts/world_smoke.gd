@@ -224,6 +224,10 @@ func run(_args: PackedStringArray) -> void:
 	if not (holstered is String and holstered.is_empty()):
 		return _fail(str(holstered))
 
+	var jumped: Variant = await _jumping(world, conn)
+	if not (jumped is String and jumped.is_empty()):
+		return _fail(str(jumped))
+
 	world.conn.shutdown()
 	world.queue_free()
 	await get_tree().process_frame
@@ -1878,6 +1882,49 @@ func _dying(world: Node3D, conn: Node) -> Variant:
 		return "recovering left the cache; %s" % [world.messages.lines().slice(-3)]
 	if not await _until(func() -> bool: return bag.items.size() == held):
 		return "%d of %d things came back" % [bag.items.size(), held]
+	return ""
+
+## A jump the server announces: the place is built and the player dissolves while the notice runs, the move is made on
+## its tick, and the player comes back out; walking in the meantime calls it off.
+func _jumping(world: Node3D, conn: Node) -> Variant:
+	await _stand_at(world, conn, Vector2i(32, 32))
+	var own: int = conn.own_id()
+	var from: Vector2 = conn.entity_position(own)
+	await _pause()
+	conn.say("::jump cokeworks in=8")
+	if not await _until(func() -> bool: return world.departure.active()):
+		return "the departure did not start; %s" % [world.messages.lines().slice(-2)]
+	if world.departure.gone() > 0.9:
+		return "the player was gone at once"
+	if not await _until(func() -> bool: return world.departure.gone() > 0.4):
+		return "the player never began to dissolve"
+	var faded := 0
+	var overlaid := 0
+	for part: GeometryInstance3D in world.views[own].find_children("*", "GeometryInstance3D", true, false):
+		if part.transparency > 0.0:
+			faded += 1
+		if part.material_overlay != null:
+			overlaid += 1
+	if faded == 0 or overlaid == 0:
+		return "dissolving: %d parts faded, %d with the scan lines" % [faded, overlaid]
+	if not await _until(func() -> bool: return Vector2(conn.entity_position(own)).distance_to(from) > 50.0):
+		return "the jump was never made"
+	if not await _until(func() -> bool: return not world.departure.active()):
+		return "the departure did not end"
+	for part: GeometryInstance3D in world.views[own].find_children("*", "MeshInstance3D", true, false):
+		if part.transparency != 0.0 or part.material_overlay != null:
+			return "the player is left faded after arriving"
+	await _stand_at(world, conn, Vector2i(32, 32))
+	await _pause()
+	conn.say("::jump cokeworks in=60")
+	if not await _until(func() -> bool: return world.departure.active()):
+		return "the second departure did not start"
+	await _pause()
+	conn.walk_to(34, 32, false)
+	if not await _until(func() -> bool: return not world.departure.active()):
+		return "walking did not call the departure off"
+	if world.map.prepared_left() != 0:
+		return "a jump called off left %d squares to build" % world.map.prepared_left()
 	return ""
 
 ## With click-through on, the lines of the Messages window take no mouse while nobody is chatting: the GUI finds nothing
