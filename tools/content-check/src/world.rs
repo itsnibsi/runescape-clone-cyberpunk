@@ -128,7 +128,8 @@ pub fn unreachable(map: &WorldMap, defs: &Defs) -> Vec<Diagnostic> {
                     "{what} at ({x}, {y}, level {level}) cannot be reached on foot from the start or a station"
                 ),
             )
-            .for_key(key),
+            .for_key(key)
+            .at_tile(x, y, level),
         );
     };
     for npc in &map.npcs {
@@ -187,7 +188,8 @@ pub fn broken_climbs(map: &WorldMap, defs: &Defs) -> Vec<Diagnostic> {
                     placed.x, placed.y, placed.plane
                 ),
             )
-            .for_key(&placed.key),
+            .for_key(&placed.key)
+            .at_tile(placed.x, placed.y, placed.plane),
         );
     }
     out
@@ -248,7 +250,8 @@ fn anchor_problems(
                 format!("anchor at ({}, {}) {problem}", at.x, at.y),
             )
             .in_file("anchors.toml")
-            .for_key(&anchor.key),
+            .for_key(&anchor.key)
+            .at_tile(at.x, at.y, at.plane),
         );
     }
     out
@@ -365,7 +368,10 @@ mod tests {
         collision.add(TileCoord::new(11, 10, 0), CollisionFlags::WALL_W);
         let mut map = fixture(collision);
         map.objects.push(placed("object.window", 10, 10, 0));
-        assert_eq!(keys(&unreachable(&map, &defs())), ["object.window"]);
+        let found = unreachable(&map, &defs());
+        assert_eq!(keys(&found), ["object.window"]);
+        assert_eq!(found[0].tile, Some((10, 10, 0)));
+        assert_eq!(found[0].json()["tile"], serde_json::json!([10, 10, 0]));
         // With one side open it is fine.
         map.collision
             .remove(TileCoord::new(10, 9, 0), CollisionFlags::WALL_N);

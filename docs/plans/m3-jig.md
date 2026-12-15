@@ -6,7 +6,7 @@ updated: 2026-12-15
 ---
 # Milestone 3: Jig (`tools/studio` & Godot Editor Suite)
 
-Status: Items 1-8 and 11 are done for now (2026-12-15; what each left out is in the backlog). Open: 9 (World Doctor), 10 (Worldsmith hierarchy and profiler), 12 (Simulation Lab), each with its first slice built.
+Status: Items 1-8 and 11 are done for now (2026-12-15; what each left out is in the backlog). Open: 9 (World Doctor: built, waits for your play check of the World tab), 10 (Worldsmith hierarchy and profiler), 12 (Simulation Lab).
 Origin: the Jig proposal ([archive](../archive/2026-12-14-jig-proposal.md), 61 KB: read one section, never whole), adapted to the project's settled architecture and decisions below.
 Predecessor work: close out remaining [m2-roadmap.md](done/m2-roadmap.md) F5 performance verification and Steps 3–5 of [2026-12-14-dev-tools-overhaul.md](done/2026-12-14-dev-tools-overhaul.md) alongside Phase 0.
 

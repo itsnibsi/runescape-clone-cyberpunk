@@ -112,6 +112,8 @@ pub struct Diagnostic {
     pub file: Option<String>,
     pub key: Option<String>,
     pub line: Option<u32>,
+    /// A tile in the world it is about, `(x, y, level)`, so an editor can go there.
+    pub tile: Option<(i32, i32, i16)>,
     pub message: String,
 }
 
@@ -122,6 +124,7 @@ impl Diagnostic {
             file: None,
             key: None,
             line: None,
+            tile: None,
             message: message.into(),
         }
     }
@@ -136,6 +139,11 @@ impl Diagnostic {
         self
     }
 
+    pub fn at_tile(mut self, x: i32, y: i32, level: i16) -> Self {
+        self.tile = Some((x, y, level));
+        self
+    }
+
     pub fn json(&self) -> Value {
         json!({
             "code": self.category.code(),
@@ -144,6 +152,7 @@ impl Diagnostic {
             "file": self.file,
             "key": self.key,
             "line": self.line,
+            "tile": self.tile.map(|(x, y, level)| [i64::from(x), i64::from(y), i64::from(level)]),
             "message": self.message,
             "action": self.category.action(),
         })
@@ -157,6 +166,7 @@ impl From<ContentError> for Diagnostic {
             file: Some(e.file),
             key: e.key,
             line: e.line,
+            tile: None,
             message: e.message,
         }
     }

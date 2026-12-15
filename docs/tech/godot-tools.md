@@ -95,3 +95,9 @@ net and world ones) first; the server path is relative to `client/`.
 - After adding third-party textures: `... --headless --path client -s res://tools/stylize_textures.gd`.
 - Item art after adding an item: `... --headless --path client -s res://tools/make_item_models.gd`, then
   `... --path client -s res://tools/render_item_icons.gd` (opens a window), then `... --headless --path client --import`.
+
+## Jig World tab
+`Run World Doctor` runs `studio world-doctor --json` (no game needed). Each finding is a row; selecting one opens the area
+scene that holds the object, NPC or item and selects its node in the editor, then press `F` in the 3D view to frame it. A
+finding with no node (an anchor on a wall) opens `content/anchors.toml`. Fix the area scene and export the maps; the tab only reads.
+

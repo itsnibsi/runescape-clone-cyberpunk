@@ -9,6 +9,7 @@ const Explorer := preload("res://addons/jig/explorer.gd")
 const QuestLab := preload("res://addons/jig/quest_lab.gd")
 const UiAtlas := preload("res://addons/jig/ui_atlas.gd")
 const TraceDeck := preload("res://addons/jig/trace_deck.gd")
+const WorldTab := preload("res://addons/jig/world_tab.gd")
 const GalleryModel := preload("res://addons/jig/gallery_model.gd")
 const GalleryLink := preload("res://addons/jig/gallery_link.gd")
 const JigLink := preload("res://addons/jig/jig_link.gd")
@@ -23,6 +24,7 @@ var _explorer: Control
 var _quest_lab: Control
 var _ui_atlas: Control
 var _trace_deck: Control
+var _world_tab: Control
 var _gallery_link: EditorDebuggerPlugin
 var _jig_link: EditorDebuggerPlugin
 
@@ -59,6 +61,9 @@ func _enter_tree() -> void:
 	_trace_deck.link = _jig_link
 	_trace_deck.bridge = _bridge
 	dock.add_tab("Trace", _trace_deck)
+	_world_tab = WorldTab.new()
+	_world_tab.bridge = _bridge
+	dock.add_tab("World", _world_tab)
 	add_control_to_bottom_panel(dock, "Jig")
 	if "--quit-after-jig-smoke" in OS.get_cmdline_user_args():
 		_smoke.call_deferred()

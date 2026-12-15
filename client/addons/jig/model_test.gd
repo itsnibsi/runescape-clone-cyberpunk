@@ -8,6 +8,7 @@ const Quests := preload("res://addons/jig/quest_model.gd")
 const GalleryModel := preload("res://addons/jig/gallery_model.gd")
 const LinkModel := preload("res://addons/jig/link_model.gd")
 const TraceModel := preload("res://addons/jig/trace_model.gd")
+const WorldModel := preload("res://addons/jig/world_model.gd")
 const DIR := "res://addons/jig/fixtures/"
 
 var _failures: Array[String] = []
@@ -26,6 +27,7 @@ func _init() -> void:
 	_gallery()
 	_link()
 	_trace()
+	_world()
 	if _failures.is_empty():
 		print("JIG_TEST_OK")
 		quit(0)
@@ -283,3 +285,23 @@ func _trace() -> void:
 	_eq(TraceModel.is_inspect("::inspection"), false, "trace: not a longer word")
 	_eq(TraceModel.written("::inspect", ["Tile 1, 2"]), "> ::inspect\nTile 1, 2\n", "trace: an answer as written")
 	_eq(TraceModel.written("::tick pause", []), "> ::tick pause\n(no reply)\n", "trace: silence is said")
+
+func _world() -> void:
+	var good := WorldModel.parse(FileAccess.get_file_as_string(DIR + "world_doctor_ok.json"))
+	_eq([good.ok, good.rows.size(), good.error], [true, 0, ""], "world: a clean run")
+	_eq(good.summary.begins_with("world doctor: 109974"), true, "world: the summary is kept")
+	var bad := WorldModel.parse(FileAccess.get_file_as_string(DIR + "world_doctor_fail.json"))
+	_eq([bad.ok, bad.rows.size()], [false, 2], "world: a failing run")
+	_eq(bad.rows[0].tile, Vector3i(22, 29, 0), "world: a tile is read")
+	_eq(bad.rows[1].tile, null, "world: no tile stays null")
+	_eq(bad.rows[1].file, "anchors.toml", "world: the file is kept")
+	_eq(WorldModel.label(bad.rows[0]), "RB-CONTENT-014  object.teller_window  (22, 29, level 0)", "world: a row's label")
+	_eq(WorldModel.parse("not json").error != "", true, "world: prose is an error")
+	_eq(WorldModel.tile_of(Vector3(22.5, 0.0, -29.5)), Vector2i(22, 29), "world: a node's tile, north is -z")
+	var placed := [
+		{"path": "Town/A", "key": "object.teller_window", "origin": Vector3(22.5, 0.0, -29.5)},
+		{"path": "Town/B", "key": "object.crate", "origin": Vector3(22.5, 0.0, -29.5)},
+		{"path": "Town/C", "key": "object.teller_window", "origin": Vector3(5.5, 0.0, -1.5)},
+	]
+	_eq(WorldModel.match_nodes(placed, "object.teller_window", Vector2i(22, 29)), ["Town/A"], "world: key and tile pick the node")
+	_eq(WorldModel.match_nodes(placed, "", Vector2i(22, 29)), ["Town/A", "Town/B"], "world: no key takes whatever stands there")
