@@ -19,7 +19,9 @@ all. Equipment: left click takes off. Keys `1` to `0`, `-`, `=` use the ability 
 ## In-game dev commands (dev server, `--dev`)
 - Items and stats: `::item scrip 100`, `::item nail_gun`, `::setlevel fishing 15` (`constitution` also heals), `::xp`,
   `::adrenaline 100`, `::run` (endless run energy), `::snap` (clicks move you at once), `::die` (try the recovery cache).
-- Moving: `::tele 25 17 [level]`, `::tele <place|mark>`, `::home`. Bookmarks: `::mark <name>` saves where you stand, `::marks`
+- Moving: `::tele 25 17 [level]`, `::tele <place|mark>`, `::home`. `::jump <place|mark>` or `::jump 25 17 [level]` is the same move
+  announced a beat ahead (`in=<ticks>` for another notice): the way a clinic return or a metro will work, so the client builds the place
+  first; walking calls it off. `::tele` stays instant. Bookmarks: `::mark <name>` saves where you stand, `::marks`
   lists, `::unmark <name>` removes; kept in `dev/marks.toml` beside the database (git-ignored, dev server only). A mark wins
   over a built-in place of the same name (`::tele place:<name>` still reaches that).
 - Look at things: `::hit <hit|miss|guarded|sure|overtime> [n]` a splat with no damage behind it, `::hurt <n>` (never to 0),

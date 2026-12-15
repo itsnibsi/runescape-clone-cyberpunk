@@ -1,11 +1,16 @@
 //! The developer chat commands a dev server answers to, listed once for the help window.
 
 /// `(name, arguments, what it does)`. The server handles each in `World::command`.
-pub const COMMANDS: [(&str, &str, &str); 23] = [
+pub const COMMANDS: [(&str, &str, &str); 24] = [
     (
         "::tele",
         "<anchor|mark> | <x> <y> [level]",
         "Jump to a named place (an alias such as junction, or an anchor such as junction.bank), a bookmark or a tile. Level -1 is below ground, 1 upstairs; left out, you stay on yours.",
+    ),
+    (
+        "::jump",
+        "<anchor|mark> | <x> <y> [level] [in=<ticks>]",
+        "Like ::tele, but announced a beat ahead (or in=<ticks>) the way a clinic return or a metro will be: the client builds the place and plays a departure first. Walking calls it off.",
     ),
     ("::home", "", "Jump back to where a new character starts."),
     (

@@ -160,6 +160,10 @@ mod tests {
             ServerMessage::HelloReply(HelloReply::Accepted { server_version: 1 }),
             ServerMessage::HelloReply(HelloReply::VersionMismatch { server_version: 1 }),
             ServerMessage::Pong { nonce: 9 },
+            ServerMessage::Departing {
+                to: TileCoord::new(-3, 9, 1),
+                ticks: 6,
+            },
             ServerMessage::RecoveryCache { cache: None },
             ServerMessage::RecoveryCache {
                 cache: Some(RecoveryCache {
@@ -758,6 +762,26 @@ mod tests {
             while let Ok(Some(_)) = fb.next_frame() {}
         }
     }
+    /// Protocol 34 appends `Departing` after `DialogueChoices`.
+    #[test]
+    fn golden_bytes_departing() {
+        let last = encode(&ServerMessage::DialogueChoices {
+            speaker: 0,
+            seq: 0,
+            options: vec![],
+        })
+        .unwrap()[0];
+        let notice = ServerMessage::Departing {
+            to: TileCoord::new(1, 2, 0),
+            ticks: 6,
+        };
+        assert_eq!(encode(&notice).unwrap(), vec![last + 1, 2, 4, 0, 6]);
+        assert_eq!(
+            decode::<ServerMessage>(&encode(&notice).unwrap()).unwrap(),
+            notice
+        );
+    }
+
     /// Protocol 32 appends `HitKinded` and `DialogueChoices` after `RideStarted`, and the kinds in their own order.
     #[test]
     fn golden_bytes_hit_kinds_and_choices() {

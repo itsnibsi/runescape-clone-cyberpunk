@@ -191,4 +191,13 @@ pub struct Player {
     pub ride_announce: Option<(TileCoord, TileCoord, String, u16)>,
     /// What onlookers were last told.
     pub ride_sent: bool,
+    /// A jump announced to the client and not yet made. Not saved.
+    pub jump: Option<Jump>,
+}
+
+/// A move to `to` that the client has been told of, made on tick `due`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Jump {
+    pub to: TileCoord,
+    pub due: u64,
 }

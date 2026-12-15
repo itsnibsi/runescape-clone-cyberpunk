@@ -17,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 33;
+pub const PROTOCOL_VERSION: u16 = 34;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -458,6 +458,13 @@ pub enum ServerMessage {
         speaker: u32,
         seq: u16,
         options: Vec<DialogueOption>,
+    },
+    /// The recipient will be moved to `to` in `ticks` ticks (a jump such as the clinic return or a metro; `::jump` on a
+    /// dev server): time to build the place and play a departure. `Teleported` follows when it happens. `ticks == 0`
+    /// calls the jump off (`to` is then where they stand).
+    Departing {
+        to: TileCoord,
+        ticks: u32,
     },
 }
 

@@ -53,6 +53,8 @@ mod items;
 #[cfg(test)]
 mod items_tests;
 #[cfg(test)]
+mod jump_tests;
+#[cfg(test)]
 mod make_tests;
 pub mod npc;
 #[cfg(test)]
@@ -95,7 +97,7 @@ use crate::script::ScriptHost;
 use interaction::{Order, Target};
 use interest::{Change, visibility_change};
 use npc::{Npc, Rng};
-use player::{ConnId, Player, PlayerId, PlayerProfile};
+use player::{ConnId, Jump, Player, PlayerId, PlayerProfile};
 use scene::{ObjectKey, Scene, SceneNpc, SceneObject};
 use shared::collision::{CollisionFlags, CollisionMap};
 use shared::constants::{
@@ -136,6 +138,8 @@ pub struct WorldConfig {
 
 /// Autosave interval from docs/design/persistence.md (60 s).
 pub const DEFAULT_AUTOSAVE_TICKS: u64 = 100 * TICKS_PER_BEAT;
+/// The longest notice of a jump (a minute); asking for more is shortened to it.
+const MAX_JUMP_TICKS: u32 = 600;
 
 impl Default for WorldConfig {
     fn default() -> Self {
@@ -356,6 +360,7 @@ impl World {
         self.stage_work(&mut out);
         self.stage_actions(&mut out);
         self.stage_dialogue(&mut out);
+        self.stage_jumps(&mut out);
         self.clock.lap(clock::INTERACTION);
         let mut moves = self.stage_movement();
         self.end_rides();
@@ -445,7 +450,9 @@ impl World {
                     } else if let ClientMessage::UseAbility { ability } = msg {
                         presses.insert(id, ability);
                     } else if let ClientMessage::Ride { stop } = msg {
-                        self.ride(id, stop, out);
+                        if self.ride(id, stop, out) {
+                            self.cancel_jump(id, out);
+                        }
                     } else if let ClientMessage::SetCombatStyle { style } = msg {
                         self.set_combat_style(id, style);
                     } else if let ClientMessage::Unequip { slot } = msg {
@@ -502,6 +509,8 @@ impl World {
             if self.is_riding(id) {
                 self.ride_order(id, out);
             } else {
+                // Walking off, or setting about something, calls a jump off.
+                self.cancel_jump(id, out);
                 self.obey(id, order);
             }
         }
@@ -603,6 +612,7 @@ impl World {
                 ride_total: 0,
                 ride_exit: 0,
                 ride_announce: None,
+                jump: None,
                 ride_sent: false,
             },
         );
@@ -985,10 +995,42 @@ impl World {
             p.riding = false;
             p.ride_to = None;
             p.ride_announce = None;
+            p.jump = None;
             p.bank_open = false;
             p.shop = None;
             p.station = None;
         }
+    }
+
+    /// Where `::tele` and `::jump` are asked to go: a bookmark, `place:<name>`, an anchor, or `<x> <y> [level]` (of the
+    /// level the player stands on unless given). `None` when the words make no sense.
+    fn destination<'a>(
+        &self,
+        id: PlayerId,
+        mut words: impl Iterator<Item = &'a str>,
+    ) -> Option<TileCoord> {
+        let first = words.next();
+        if let Some(&at) = first.and_then(|f| self.marks.get(f)) {
+            return Some(at);
+        }
+        if let Some(first) = first.and_then(|f| f.strip_prefix("place:"))
+            && let Some(anchor) = shared::anchors::find(first)
+        {
+            return Some(anchor.tile());
+        }
+        if let Some(anchor) = first.and_then(shared::anchors::find) {
+            return Some(anchor.tile());
+        }
+        let x = first.and_then(|w| w.parse::<i32>().ok());
+        let y = words.next().and_then(|w| w.parse::<i32>().ok());
+        let level = words.next().map(|w| w.parse::<i16>().ok());
+        let player = self.players.get(&id)?;
+        let (Some(x), Some(y), None, Some(level)) =
+            (x, y, words.next(), level.unwrap_or(Some(player.pos.plane)))
+        else {
+            return None;
+        };
+        Some(TileCoord::new(x, y, level))
     }
 
     /// `::tele <x> <y> [level]`: stand on that tile (of the same level unless given) at once. The player is told, onlookers see them gone for a
@@ -996,55 +1038,138 @@ impl World {
     pub(super) fn tele_command<'a>(
         &mut self,
         id: PlayerId,
-        mut words: impl Iterator<Item = &'a str>,
+        words: impl Iterator<Item = &'a str>,
         out: &mut Vec<Outbound>,
     ) {
-        let first = words.next();
-        if let Some(&at) = first.and_then(|f| self.marks.get(f)) {
-            if !self.move_player(id, at, out)
-                && let Some(player) = self.players.get(&id)
-            {
-                items::tell(player, "You cannot stand there.", out);
+        let Some(at) = self.destination(id, words) else {
+            if let Some(player) = self.players.get(&id) {
+                items::tell(
+                    player,
+                    "Usage: ::tele <place>, or ::tele <x> <y> [level]",
+                    out,
+                );
             }
-            return;
-        }
-        if let Some(first) = first.and_then(|f| f.strip_prefix("place:"))
-            && let Some(anchor) = shared::anchors::find(first)
-        {
-            if !self.move_player(id, anchor.tile(), out)
-                && let Some(player) = self.players.get(&id)
-            {
-                items::tell(player, "You cannot stand there.", out);
-            }
-            return;
-        }
-        if let Some(anchor) = first.and_then(shared::anchors::find) {
-            if !self.move_player(id, anchor.tile(), out)
-                && let Some(player) = self.players.get(&id)
-            {
-                items::tell(player, "You cannot stand there.", out);
-            }
-            return;
-        }
-        let x = first.and_then(|w| w.parse::<i32>().ok());
-        let y = words.next().and_then(|w| w.parse::<i32>().ok());
-        let level = words.next().map(|w| w.parse::<i16>().ok());
-        let Some(player) = self.players.get(&id) else {
             return;
         };
-        let (Some(x), Some(y), None, Some(level)) =
-            (x, y, words.next(), level.unwrap_or(Some(player.pos.plane)))
-        else {
-            return items::tell(
-                player,
-                "Usage: ::tele <place>, or ::tele <x> <y> [level]",
-                out,
-            );
-        };
-        if !self.move_player(id, TileCoord::new(x, y, level), out)
+        if !self.move_player(id, at, out)
             && let Some(player) = self.players.get(&id)
         {
             items::tell(player, "You cannot stand there.", out);
+        }
+    }
+
+    /// `::jump <place> [in=<ticks>]` or `::jump <x> <y> [level] [in=<ticks>]`: the same move as `::tele`, announced
+    /// `ticks` ticks ahead (a beat unless told) the way a clinic return or a metro will be, so that the client can build
+    /// the place and play a departure first.
+    pub(super) fn jump_command<'a>(
+        &mut self,
+        id: PlayerId,
+        words: impl Iterator<Item = &'a str>,
+        out: &mut Vec<Outbound>,
+    ) {
+        let usage = "Usage: ::jump <place>, or ::jump <x> <y> [level], then optionally in=<ticks>";
+        let mut ticks = u32::try_from(TICKS_PER_BEAT).unwrap_or(6);
+        let mut rest = Vec::new();
+        let mut muddled = false;
+        for word in words {
+            match word.strip_prefix("in=") {
+                Some(n) => match n.parse::<u32>() {
+                    Ok(n) if n > 0 => ticks = n,
+                    _ => muddled = true,
+                },
+                None => rest.push(word),
+            }
+        }
+        let asked = rest.iter().copied();
+        let at = if muddled {
+            None
+        } else {
+            self.destination(id, asked)
+        };
+        let Some(at) = at else {
+            if let Some(player) = self.players.get(&id) {
+                items::tell(player, usage, out);
+            }
+            return;
+        };
+        if let Err(why) = self.begin_jump(id, at, ticks, out)
+            && let Some(player) = self.players.get(&id)
+        {
+            items::tell(player, why, out);
+        }
+    }
+
+    /// Announce a move to `at` and make it `ticks` ticks from now (at least one; a second replaces the first). Why not,
+    /// when it cannot be made.
+    pub(super) fn begin_jump(
+        &mut self,
+        id: PlayerId,
+        at: TileCoord,
+        ticks: u32,
+        out: &mut Vec<Outbound>,
+    ) -> Result<(), &'static str> {
+        if self.is_riding(id) {
+            return Err("You cannot jump while riding.");
+        }
+        if self.collision.get(at).contains(CollisionFlags::BLOCKED) {
+            return Err("You cannot stand there.");
+        }
+        let ticks = ticks.clamp(1, MAX_JUMP_TICKS);
+        let due = self.tick + u64::from(ticks);
+        let Some(player) = self.players.get_mut(&id) else {
+            return Err("You are not in the world.");
+        };
+        player.jump = Some(Jump { to: at, due });
+        out.push(Outbound {
+            conn: player.conn,
+            msg: ServerMessage::Departing { to: at, ticks },
+        });
+        Ok(())
+    }
+
+    /// Call off a jump that has been announced, and tell the client so.
+    fn cancel_jump(&mut self, id: PlayerId, out: &mut Vec<Outbound>) {
+        if let Some(player) = self.players.get_mut(&id)
+            && player.jump.take().is_some()
+        {
+            out.push(Outbound {
+                conn: player.conn,
+                msg: ServerMessage::Departing {
+                    to: player.pos,
+                    ticks: 0,
+                },
+            });
+        }
+    }
+
+    /// Stage 2: make the jumps that are due, in player-id order. One that can no longer be made (the tile has been
+    /// blocked since) is called off and the player told.
+    fn stage_jumps(&mut self, out: &mut Vec<Outbound>) {
+        let due: Vec<(PlayerId, TileCoord)> = self
+            .players
+            .values()
+            .filter_map(|p| {
+                p.jump
+                    .filter(|jump| jump.due <= self.tick)
+                    .map(|jump| (p.id, jump.to))
+            })
+            .collect();
+        for (id, to) in due {
+            if let Some(player) = self.players.get_mut(&id) {
+                player.jump = None;
+            }
+            if !self.move_player(id, to, out)
+                && let Some(player) = self.players.get(&id)
+            {
+                out.push(Outbound {
+                    conn: player.conn,
+                    msg: ServerMessage::Departing {
+                        to: player.pos,
+                        ticks: 0,
+                    },
+                });
+                items::tell(player, "You cannot stand there.", out);
+            }
         }
     }
 

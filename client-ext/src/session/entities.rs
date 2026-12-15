@@ -251,6 +251,7 @@ impl EntityTable {
             | ClientEvent::BankClosed
             | ClientEvent::ShopOpened { .. }
             | ClientEvent::Departures { .. }
+            | ClientEvent::Departing { .. }
             | ClientEvent::Shop(_)
             | ClientEvent::ShopClosed
             | ClientEvent::MakeOpened(_)

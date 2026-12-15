@@ -1003,6 +1003,15 @@ impl GameConnection {
                         "plane" => i64::from(at.plane),
                     });
                 }
+                ClientEvent::Departing { to, ticks } => {
+                    out.push(&vdict! {
+                        "type" => "departing",
+                        "x" => i64::from(to.x),
+                        "y" => i64::from(to.y),
+                        "plane" => i64::from(to.plane),
+                        "ticks" => i64::from(ticks),
+                    });
+                }
                 ClientEvent::Facing { entity, at } => {
                     out.push(&vdict! {
                         "type" => "facing",

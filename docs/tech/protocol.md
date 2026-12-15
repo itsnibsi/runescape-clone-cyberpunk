@@ -28,6 +28,12 @@ intent. The server drops a connection whose outbound queue is full or whose writ
   `Withdraw { slot, item, amount }`, `BankMove { from, to, item }`, `BankClose` and `BankEquip { slot, item }` (21); `u32::MAX` is all, and `item` is
   what the client saw in the slot. Server adds `BankOpened { items }` (15), `Bank { items }` and `BankClosed` (17).
 
+### Protocol 34 (departure notice)
+Server adds `Departing { to, ticks }` (after `DialogueChoices`): the recipient will be moved to `to` in `ticks` ticks (a jump:
+`::jump` on a dev server; later the clinic return, metros). `Teleported` follows when it happens. `ticks == 0` calls the jump
+off (`to` is then where they stand); walking or any order, or a ride, calls it off. A second `Departing` replaces the first.
+The client uses the wait to build the place (`MapView.prepare`) and to play the departure.
+
 ### Protocol 33 (stops found on foot)
 `Departures` is now `{ name, x, y, stops: [Stop { object, name, distance, x, y, known }] }`: `name`, `x` and `y` are this
 board's own, and each stop carries its board's tile (for the client's map) and `known`, whether the character has walked

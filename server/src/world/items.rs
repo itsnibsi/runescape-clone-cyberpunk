@@ -246,6 +246,7 @@ impl World {
             Some("::setlevel") => return self.level_command(id, words, out),
             Some("::xp") => return self.xp_command(id, words, out),
             Some("::tele") => return self.tele_command(id, words, out),
+            Some("::jump") => return self.jump_command(id, words, out),
             Some("::inspect") => return self.inspect_command(id, words, out),
             Some("::home") => {
                 self.move_player(id, self.cfg.spawn, out);

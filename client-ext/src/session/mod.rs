@@ -186,6 +186,11 @@ pub enum ClientEvent {
     Teleported {
         at: TileCoord,
     },
+    /// We will be moved to a tile in `ticks` ticks; zero calls that off.
+    Departing {
+        to: TileCoord,
+        ticks: u32,
+    },
     /// Someone, perhaps us, turned to face a tile.
     Facing {
         entity: u32,
@@ -786,6 +791,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         }],
         ServerMessage::Facing { entity, at } => vec![ClientEvent::Facing { entity, at }],
         ServerMessage::Teleported { at } => vec![ClientEvent::Teleported { at }],
+        ServerMessage::Departing { to, ticks } => vec![ClientEvent::Departing { to, ticks }],
         ServerMessage::RecoveryCache { cache } => vec![ClientEvent::Cache(cache)],
         ServerMessage::Layout { layout } => vec![ClientEvent::Layout(layout)],
         ServerMessage::Disconnect { reason: r } => {
