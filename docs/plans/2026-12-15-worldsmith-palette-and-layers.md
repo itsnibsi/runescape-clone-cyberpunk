@@ -48,3 +48,4 @@ moving the editor camera to a finding (no editor API).
 - 2026-12-15: mode keys dropped at your request; step 2 (Erase, `ops.erasable_*`) built, export_test passes. Plugin check not run: your editor holds `~client_ext.dll`.
 - 2026-12-15: Erase click now picks by ray against piece boxes with a red highlight (drag highlights everything in the rectangle); replaces the nearest-edge rule. export_test passes; needs your play check.
 - 2026-12-15: Erase hover tooltip ("Erase: <piece>", "Erase: N pieces"); light bounds fixed.
+- 2026-12-15: step 3 built: `WorldModel.markers` (tested in model_test), `world_gizmo.gd` gizmo plugin on the area root, `Clear markers` button. `studio godot plugin` not run (editor open); needs your play check.

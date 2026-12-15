@@ -70,7 +70,8 @@ func _on_finished(id: String, result: Dictionary) -> void:
 	_list.clear()
 	for row: Dictionary in _rows:
 		_list.add_item(Model.label(row))
-	_status.text = _note + (parsed.summary if parsed.ok else "%d problem(s). Select one to go to it." % _rows.size())
+	gizmo.show_markers(Model.markers(_rows))
+	_status.text = _note + (parsed.summary if parsed.ok else "%d problem(s). Select one to go to it; red markers show them in the 3D view." % _rows.size())
 	_detail.text = ""
 
 func _selected(i: int) -> void:

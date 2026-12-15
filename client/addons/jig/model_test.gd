@@ -305,3 +305,9 @@ func _world() -> void:
 	]
 	_eq(WorldModel.match_nodes(placed, "object.teller_window", Vector2i(22, 29)), ["Town/A"], "world: key and tile pick the node")
 	_eq(WorldModel.match_nodes(placed, "", Vector2i(22, 29)), ["Town/A", "Town/B"], "world: no key takes whatever stands there")
+	var marks := WorldModel.markers(bad.rows + [{"code": "RB-WORLD-001", "tile": Vector3i(22, 29, 0)}, {"code": "RB-WORLD-001", "tile": Vector3i(22, 29, 0)}, {"code": "RB-WORLD-001", "tile": Vector3i(3, 4, 1)}])
+	_eq(marks.size(), 2, "world: one marker per tile, rows without a tile have none")
+	_eq(marks[0].centre, Vector3(22.5, 0.0, -29.5), "world: a marker stands mid-tile, north is -z")
+	_eq(marks[0].codes, ["RB-CONTENT-014", "RB-WORLD-001"], "world: the codes on one tile are kept once each")
+	_eq(marks[1].centre, Vector3(3.5, 3.0, -4.5), "world: a marker on level 1 is a storey up")
+	_eq(WorldModel.markers([]), [], "world: no rows, no markers")

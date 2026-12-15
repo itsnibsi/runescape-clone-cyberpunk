@@ -102,5 +102,5 @@ net and world ones) first; the server path is relative to `client/`.
 `Run World Doctor` first saves the open scenes and exports the maps if they differ (the doctor reads `content/maps/`, not the
 scenes; the status line says when it had to), then runs `studio world-doctor --json` (no game needed). Each finding is a row; selecting one opens the area
 scene that holds the object, NPC or item and selects its node in the editor, then press `F` in the 3D view to frame it. A
-finding with no node (an anchor on a wall) opens `content/anchors.toml`. Fix the area scene and export the maps; the tab only reads.
+finding with no node (an anchor on a wall) opens `content/anchors.toml`. Every finding with a tile also gets a red marker (a pillar over its tile, a storey up per level) in the 3D view of the open area scene: an editor gizmo (`jig/world_gizmo.gd`), so nothing is saved or exported. Markers clear on the next run, with `Clear markers`, or when the plugin unloads. Fix the area scene and export the maps; the tab only reads.
 

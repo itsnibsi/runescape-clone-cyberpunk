@@ -2,6 +2,8 @@ extends RefCounted
 ## Turns `studio world-doctor --json` into rows the World tab shows, and finds the node an editor should go to. No
 ## editor or UI code in here, so `model_test.gd` can run it headless.
 
+const TileSpace := preload("res://scripts/tile_space.gd")
+
 ## -> {ok, error, summary, rows}. A row is {code, key, message, action, file, tile (Vector3i or null)}.
 static func parse(text: String) -> Dictionary:
 	var result := {"ok": false, "error": "", "summary": "", "rows": []}
@@ -50,3 +52,19 @@ static func match_nodes(placed: Array, key: String, tile: Vector2i) -> Array:
 		if tile_of(entry.origin) == tile and (key == "" or entry.key == key):
 			found.append(entry.path)
 	return found
+
+## One marker per distinct tile in `rows`: {centre: Vector3 (the middle of the tile, at its level's height, in an area
+## scene's space), codes: [String]}. Rows without a tile have nothing to show.
+static func markers(rows: Array) -> Array:
+	var by_tile := {}
+	for row: Dictionary in rows:
+		if row.tile == null:
+			continue
+		if not by_tile.has(row.tile):
+			by_tile[row.tile] = []
+		if not row.code in by_tile[row.tile]:
+			by_tile[row.tile].append(row.code)
+	var out := []
+	for tile: Vector3i in by_tile:
+		out.append({"centre": Vector3(tile.x + 0.5, tile.z * TileSpace.STOREY, -(tile.y + 0.5)), "codes": by_tile[tile]})
+	return out
