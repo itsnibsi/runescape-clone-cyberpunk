@@ -118,6 +118,8 @@ repeated here.
 - Trace tab replay is a pass or fail line. Wanted: step through a replayed capture interactively, or watch it in a dummy game view (user, 2026-12-15).
 - Quest skill requirements are free text in `requires`, so the Simulation Lab parses "<Skill> <level>" out of it (2026-12-15, Sim Lab step 4). A structured `skill_requires` field the server also checks would make that exact.
 - Left out when the Jig plans were closed "for now" (2026-12-15):
+  - Simulation Lab: ability bar and adrenaline in the Combat Lab (needs seeded combat runs through `TestWorld`); the Jig `Sim`
+    tab; tools and the supplier skill's own level in material chains; rolled burns in `verify`.
   - UI Atlas: ItemSlot, ListRow and TabGroup widgets (when a second panel needs one); GdUnit4 spike and snapshot tests;
     inspector click-to-pin and per-overlay diagnostics.
   - Trace Deck: tick/beat timeline with spans and correlation ids; command families; stepping through a replay.

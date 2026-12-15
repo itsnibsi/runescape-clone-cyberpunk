@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: done
 milestone: m3
 depends: []
 updated: 2026-12-15
 ---
 # Jig 5b: Simulation Lab — Combat, Loot, and Progression Labs
 
-Status: Approved by me (decision log). Slice 1 built: `studio sim combat|loot`, analytic from the real formulas and drop weights. Not yet: seeded runs through `TestWorld`, abilities and adrenaline, the progression lab, the Jig Sim tab.
+Status: Done for now (2026-12-15). Slice 1: `studio sim combat|loot`. Slice 2 (`done/2026-12-15-sim-progression-lab.md`): `progression`, material chains, quest skill checks, `verify`. Left out is in `backlog.md` > Tools.
 Goal: build quantitative balance and progression analysis tools on top of the real server simulation (`TestWorld` / Scenario Runner) so combat, drops, and skill loops can be tuned with data.
 
 ## Scope
@@ -30,3 +30,4 @@ Goal: build quantitative balance and progression analysis tools on top of the re
 ## Log
 - 2026-12-15 (status before the spring clean): **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 2 — Medium). Depends on `2026-12-14-scenario-runner-and-library.md` and `2026-12-14-jig-plugin-shell.md`.
 - 2026-12-15: slice 1: `tools/sim` (`combat`, `loot`), 4 unit tests. Analytic rather than N seeded runs: the formulas are pure, so an average is exact and instant.
+- 2026-12-15: closed for now after slice 2, signed off by the user.

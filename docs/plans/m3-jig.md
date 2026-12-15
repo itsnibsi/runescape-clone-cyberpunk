@@ -6,7 +6,7 @@ updated: 2026-12-15
 ---
 # Milestone 3: Jig (`tools/studio` & Godot Editor Suite)
 
-Status: Items 1-8 and 11 are done for now (2026-12-15; what each left out is in the backlog). Open: 12 (Simulation Lab).
+Status: All items are done for now (2026-12-15; what each left out is in the backlog).
 Origin: the Jig proposal ([archive](../archive/2026-12-14-jig-proposal.md), 61 KB: read one section, never whole), adapted to the project's settled architecture and decisions below.
 Predecessor work: close out remaining [m2-roadmap.md](done/m2-roadmap.md) F5 performance verification and Steps 3–5 of [2026-12-14-dev-tools-overhaul.md](done/2026-12-14-dev-tools-overhaul.md) alongside Phase 0.
 
@@ -44,7 +44,7 @@ Phases 0–2 are gated on proving one end-to-end creator workflow on **The level
 
 ### Priority 2 — Medium (Observability & Balance)
 11. [x] **Trace Deck: commands, entity inspector & repro bundles** (`done/2026-12-14-trace-deck-and-repro-bundles.md`) — unified `::` registry/autocomplete, live Entity/Player/Tile inspector, tick/beat timeline, `--record` / `::trace capture`.
-12. [ ] **Simulation Lab: Combat, Loot & Progression Labs** (`2026-12-14-simulation-balance-labs.md`) — headless encounter DPS/TTK, N-kill drop distribution, and skill/recipe bottleneck reports.
+12. [x] **Simulation Lab: Combat, Loot & Progression Labs** (`done/2026-12-14-simulation-balance-labs.md`) — headless encounter DPS/TTK, N-kill drop distribution, and skill/recipe bottleneck reports.
 
 ### Priority 3 — Later (Phase 6, park until Phases 0–5 prove out)
 - Simple structured dialogue/objective visual editing, reusable dialogue/world composition templates, batch TOML editing, standalone asset catalog viewer, localization string audits, full multi-resolution UI visual regression suite.
