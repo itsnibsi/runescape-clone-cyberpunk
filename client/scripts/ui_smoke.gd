@@ -334,6 +334,17 @@ func _completion_check() -> String:
 	if complete.call("::nothing", names) != "::nothing" or complete.call("hello", names) != "hello" \
 			or complete.call("::tele 3", names) != "::tele 3":
 		return "text that does not fit was changed"
+	# Tab again where completing gets no further: each Tab takes the next command that fits.
+	var chat: Control = load("res://scripts/chat_box.gd").new(load("res://scripts/message_box.gd").new())
+	chat.completions = names
+	chat.input.text = "::"
+	var seen: PackedStringArray = []
+	for i in 5:
+		chat._tab()
+		seen.append(chat.input.text)
+	chat.free()
+	if seen != PackedStringArray(["::tele", "::tick", "::trace", "::inspect", "::tele"]):
+		return "Tab on :: does not cycle the commands: %s" % [seen]
 	return ""
 
 ## The developer UI inspector finds the smallest Control under a point and flags a child that sticks out of its parent.

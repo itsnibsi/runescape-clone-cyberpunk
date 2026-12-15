@@ -91,18 +91,42 @@ func _on_input(event: InputEvent) -> void:
 		deactivate()
 	elif event.keycode == KEY_TAB and input.text.begins_with("::"):
 		input.accept_event()
-		input.text = complete(input.text, completions)
+		_tab()
 		input.caret_column = input.text.length()
+
+## Tab completes; when that gets no further (`::` alone, or `::s` with several fits) each further Tab takes the next
+## command that fits, from the text as it was before the first of them.
+func _tab() -> void:
+	if input.text != _cycle_shown:
+		_cycle_base = input.text
+		_cycle_at = -1
+	var done := complete(_cycle_base, completions)
+	if done == _cycle_base and _cycle_base.begins_with("::") and not _cycle_base.contains(" "):
+		var fits := matching(_cycle_base, completions)
+		if not fits.is_empty():
+			_cycle_at = (_cycle_at + 1) % fits.size()
+			done = fits[_cycle_at]
+	input.text = done
+	_cycle_shown = done
+
+var _cycle_base := ""
+var _cycle_shown := ""
+var _cycle_at := -1
+
+## The names in `names` that start with `text`.
+static func matching(text: String, names: PackedStringArray) -> PackedStringArray:
+	var fits: PackedStringArray = []
+	for name in names:
+		if name.begins_with(text):
+			fits.append(name)
+	return fits
 
 ## `text` with its first word taken as far as the commands in `names` agree: to a whole name (and a space) when only one
 ## fits, to the part they share when several do, and untouched when none do or the first word is done.
 static func complete(text: String, names: PackedStringArray) -> String:
 	if not text.begins_with("::") or text.contains(" "):
 		return text
-	var fits: PackedStringArray = []
-	for name in names:
-		if name.begins_with(text):
-			fits.append(name)
+	var fits := matching(text, names)
 	if fits.is_empty():
 		return text
 	if fits.size() == 1:
