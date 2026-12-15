@@ -50,3 +50,4 @@ Going inside buildings, shops that sell, the four new skills, quests, redoing Co
 ## Log
 - 2026-12-16: steps 1 to 3 built (kit objects with the see-through in their shader; street and square laid).
 - 2026-12-16: step 4 built (thirteen townsfolk: four stallholders, a weighmaster, shoppers, porters on routes).
+- 2026-12-16: step 5 built (rain in spells over the town, fading out 22 m beyond it).

@@ -19,6 +19,8 @@ const Cursors := preload("res://scripts/cursors.gd")
 const GroundMarker := preload("res://scripts/ground_marker.gd")
 const Minimap := preload("res://scripts/minimap.gd")
 const Horizon := preload("res://scripts/horizon.gd")
+const TownWeather := preload("res://scripts/town_weather.gd")
+var _weather := TownWeather.new()
 const AreaLook := preload("res://scripts/area_look.gd")
 ## The dark below ground: background and haze.
 const UNDERGROUND := Color(0.035, 0.03, 0.028)
@@ -207,6 +209,7 @@ func _ready() -> void:
 	_build_backdrop()
 	_horizon = Horizon.new()
 	add_child(_horizon)
+	add_child(_weather)
 	_build_markers()
 	_build_ui()
 	_build_cover()
@@ -890,6 +893,8 @@ func _process(delta: float) -> void:
 		# Under the lowest floor drawn: from upstairs the ground below stays in view.
 		_backdrop.position = Vector3(views[own].position.x, minf(TileSpace.floor_y, 0.0) + TileSpace.lowest - 0.05, views[own].position.z)
 		_horizon.follow(views[own].position, delta)
+		var at: Vector3 = views[own].position
+		_weather.update(at, Vector2(at.x, -at.z), plane == 0 and not _studio, _sun, _env, delta)
 		var in_studio := AreaLook.is_studio(TileSpace.to_tile(views[own].position))
 		if in_studio != _studio:
 			_studio = in_studio
@@ -1537,6 +1542,7 @@ func _set_plane(to: int) -> void:
 	_env.fog_density = 0.06 if below else HAZE
 	_env.ambient_light_color = Color(0.62, 0.57, 0.5) if below else (AreaLook.STUDIO_AMBIENT if _studio else Color(0.34, 0.43, 0.72))
 	_env.ambient_light_energy = 1.8 if below else (1.0 if _studio else 0.75)
+	_weather.forget()
 	minimap.plane = to
 	for id: int in views:
 		views[id].snap(conn.entity_position(id))
