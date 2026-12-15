@@ -55,7 +55,11 @@ fn progression(defs: &shared::content::Defs, args: &[String]) -> Result<serde_js
     }
     let methods = sim::progression::methods(defs, name);
     let steps = sim::progression::plan(&methods, name, from, to);
-    Ok(sim::progression::report(name, from, to, &methods, &steps))
+    let mut document = sim::progression::report(name, from, to, &methods, &steps);
+    let catalog = sim::chain::Catalog::from_defs(defs);
+    let materials = catalog.materials(&steps);
+    document["materials"] = sim::chain::report(&materials, &catalog.dead_ends(name));
+    Ok(document)
 }
 
 fn fight_or_loot(

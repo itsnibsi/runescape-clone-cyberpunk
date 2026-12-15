@@ -1,6 +1,7 @@
 //! Balance labs: what the content's numbers add up to, worked out from the same formulas and drop weights the server
 //! uses (`shared::combat`, the drop tables), so tuning can start from figures rather than feel.
 
+pub mod chain;
 pub mod progression;
 
 use serde_json::{Value, json};
