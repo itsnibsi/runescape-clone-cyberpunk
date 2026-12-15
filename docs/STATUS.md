@@ -7,12 +7,13 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   traces, the Trace tab; I reviewed the UI widgets: static factories, no per-frame cost, used by five panels). The dev tools
   overhaul is finished (bookmarks, `::hit`/`::hurt`/`::heal`/`::effect`/`::clear`/`::help`, `--wait`/`--cam`/`--seed`/`--no-ui`/`--only`,
   `studio godot arena`). What each plan left out is in `backlog.md` > Tools.
-- **Open:** 9 World Doctor (built: anchors, `studio world-doctor`, World tab), 10 Worldsmith (hierarchy, client-frame profiler),
-  12 Simulation Lab (seeded runs, progression); each has its first slice built.
+- **Worldsmith slice 2 is done and signed off** (`plans/done/2026-12-15-worldsmith-palette-and-layers.md`): palette toolbar,
+  Erase (ray-picked, highlighted, one undo step), World Doctor markers in the 3D view, `::show height|chunks`.
+- **Open:** 9 World Doctor (built), 10 Worldsmith (slice 3 left: searchable hierarchy dock, client-frame profiler, named
+  templates), 12 Simulation Lab (seeded runs, progression); each has its first slice built.
 
 ## Waiting for you
-- **Next session:** build `plans/2026-12-15-worldsmith-palette-and-layers.md` (approved, not started): palette mode toolbar, Erase mode, doctor markers in the 3D view, height and chunk debug layers.
-- **Play check** of the Jig **World** tab (F5 not needed): `Run World Doctor`, then select a row (the real maps are clean, so to see a row, wall in an object in an area scene or run the Rust fixtures). `plans/2026-12-15-world-doctor-anchors.md`; 4b (hierarchy, layers, client profiler) is next, as its own plan.
+- **Next:** a plan for Worldsmith slice 3 (`plans/2026-12-14-worldsmith-editor-and-profiler.md` has the outline), or Simulation Lab: your pick.
 - Play check of the new dev commands: `::mark`/`::tele <mark>`, `::hit`, `::hurt`, `::effect`, `::help mark`; and `studio godot arena <abs.png> "--cmd=::spawn feral_dog"`.
 - `decision-log.md`: calls I made while you were away; reverse any you disagree with.
 - Still proposed: none.
@@ -31,6 +32,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Decided 2026-12-15: currency "Scrip"; no skill goes past 99; no membership or free-to-play split.
 
 ## Last session (2026-12-15)
-Closed the finished Jig plans; built dev tools steps 3-5, authored anchors (`content/anchors.toml`), `studio world-doctor`
-(follows ladders and stairs), the Jig World tab, and auto-export of maps on saving an area scene. Plan 4b slice 2 is approved
-but not started. Still waiting on your play check of the World tab and of the new dev commands.
+Built Worldsmith slice 2 and you signed it off: palette mode toolbar (no shortcut keys), Erase with ray picking, highlight and
+tooltip, doctor markers (a gizmo on the area root), and the `height` (fixed colour scale plus contours) and `chunks`
+(streaming state, coordinates on the ground) overlays. Gotchas: scripted edits to CRLF files silently missed (check the diff);
+`studio godot plugin` needs the editor closed. Nothing half-way; the plan is in `done/`.

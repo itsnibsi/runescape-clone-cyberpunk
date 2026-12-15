@@ -1,12 +1,12 @@
 ---
-status: playtest
+status: done
 milestone: m3
 depends: [2026-12-14-worldsmith-editor-and-profiler.md]
 updated: 2026-12-15
 ---
 # Jig 4b, slice 2: a better map palette, doctor markers, debug layers
 
-Status: In progress: steps 1 and 2 built (toolbar, Erase), awaiting your play check. The first half of [the 4b plan](2026-12-14-worldsmith-editor-and-profiler.md), reordered after your play
+Status: Done and signed off by you (2026-12-15). The first half of [the 4b plan](2026-12-14-worldsmith-editor-and-profiler.md), reordered after your play
 check of the World tab: removing a walled-in object was slow, and the palette has no way to erase or to show what the
 doctor found. The hierarchy dock and the client-frame profiler stay for a third slice.
 
@@ -51,3 +51,4 @@ moving the editor camera to a finding (no editor API).
 - 2026-12-15: step 3 built: `WorldModel.markers` (tested in model_test), `world_gizmo.gd` gizmo plugin on the area root, `Clear markers` button. `studio godot plugin` not run (editor open); needs your play check.
 - 2026-12-15: step 4 built: `::show height` (tile tint by ground height) and `::show chunks` (5x5 squares by streaming state, `MapView.square_states()`); world smoke passes with both drawn. Needs your look in the game.
 - 2026-12-15: height overlay now has contour lines (0.5 m) and a rainbow ramp; chunk overlay writes each square's x, y on the ground. World smoke passes.
+- 2026-12-15: signed off in play (Erase, markers, overlays); height colours moved to a fixed scale and chunk labels draw over terrain at your request. Moved to done/.
