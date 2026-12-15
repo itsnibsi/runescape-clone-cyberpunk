@@ -6,6 +6,14 @@ provisional: the user reviews this file and can reverse any of them (newest firs
 
 Format: **date: question.** Options A/B/C, one line each. **Chose** X, because… **Revisit if** …
 
+## 2026-12-15: Screenshot regression tests (item 8)
+- A: commit reference PNGs and compare gallery sheets in CI.
+- B: a local-only compare command, no CI.
+- C: defer; keep the hover inspector and the headless gallery smoke as the guard.
+- **Chose C.** Sheets need a window and a GPU, which CI does not have, and references drawn on one machine's fonts and
+  driver will not match another's, so the test would fail for no reason or be loosened until it catches nothing.
+  **Revisit if** a layout regression slips past the inspector and the smoke tests twice.
+
 ## 2026-12-15: What is left of item 7 after the tooltip and the scale
 - A: do the `widgets/` extraction of about 40 panels now.
 - B: write semantic token aliases (`surface.base`...) and rename variations to the plan's names.
