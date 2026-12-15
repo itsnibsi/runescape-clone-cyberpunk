@@ -13,7 +13,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   templates), 12 Simulation Lab (seeded runs, progression); each has its first slice built.
 
 ## Waiting for you
-- **Next:** a plan for Worldsmith slice 3 (`plans/2026-12-14-worldsmith-editor-and-profiler.md` has the outline), or Simulation Lab: your pick.
+- **Approve or change:** `plans/2026-12-15-worldsmith-slice-3.md` (hierarchy dock, client-frame profiler, starter templates). Or pick Simulation Lab instead.
 - `decision-log.md`: calls I made while you were away; reverse any you disagree with.
 - Still proposed: none.
 

@@ -14,7 +14,7 @@ func _initialize() -> void:
 		return
 	for test: Callable in [_exact_output.bind(exporter), _bad_scenes.bind(exporter), _movement.bind(exporter),
 			_squares.bind(exporter), _models, _palette.bind(exporter), _items.bind(exporter), _levels.bind(exporter),
-			_painted.bind(exporter), _shaping.bind(exporter), _templates, _toolbar, _erase]:
+			_painted.bind(exporter), _shaping.bind(exporter), _templates, _hierarchy, _toolbar, _erase]:
 		# A script error stops a test and yields null, which must not read as a pass.
 		if test.call() != true:
 			_failures.append("%s did not finish" % test.get_method())
@@ -425,6 +425,42 @@ func _templates() -> bool:
 	root.free()
 	if listed != [{"key": "object.chain_fence", "tile": Vector2i(2, 3), "rot": 1}]:
 		_failures.append("objects_in: %s" % [listed])
+	return true
+
+func _hierarchy() -> bool:
+	var hierarchy: Script = load(DIR + "palette/hierarchy.gd")
+	var ops: Script = load(DIR + "palette/ops.gd")
+	if hierarchy.group_of("ground") != "Terrain" or hierarchy.group_of("npc_spawn") != "NPCs" \
+			or hierarchy.group_of("item_spawn") != "Spawns" or hierarchy.group_of("waypoint") != "Navigation" \
+			or hierarchy.group_of("object", "walls") != "Buildings" or hierarchy.group_of("object", "tech", true) != "Interactables" \
+			or hierarchy.group_of("object", "") != "Props":
+		_failures.append("group_of")
+	var root := _area()
+	_ground(root, "Dirt", "dirt", Vector2i(3, 2), Vector3.ZERO)
+	_add(root, "map_waypoint", "Gate", Vector3(1, 0, -1))
+	for node: Node3D in ops.new_placed(root, [{"key": "object.chain_fence", "tile": Vector2i(2, 3), "rot": 0},
+			{"key": "object.bench", "tile": Vector2i(4, 4), "rot": 0}, {"key": "object.unknown", "tile": Vector2i(5, 5), "rot": 0}]):
+		root.add_child(node)
+	var describe := func(key: String) -> Dictionary:
+		match key:
+			"object.chain_fence":
+				return {"name": "Chain fence", "category": "fences"}
+			"object.bench":
+				return {"name": "Workbench", "category": "tech", "interactable": true}
+		return {}
+	var entries: Array = hierarchy.collect(root, describe)
+	var all: Array = hierarchy.build(entries)
+	var names: Array = all.map(func(g: Dictionary) -> String: return g.group)
+	if entries.size() != 5 or names != ["Terrain", "Buildings", "Props", "Interactables", "Navigation"]:
+		_failures.append("collect/build groups: %s from %d entries" % [names, entries.size()])
+	var found: Array = hierarchy.build(entries, "WORK bench")
+	if found.size() != 1 or found[0].group != "Interactables" or found[0].entries[0].tile != Vector2i(4, 4):
+		_failures.append("filter: %s" % [found])
+	if not hierarchy.build(entries, "nothing like this").is_empty():
+		_failures.append("filter should match nothing")
+	if hierarchy.build(entries, "", ["Terrain", "Props"]).size() != 3:
+		_failures.append("hidden groups")
+	root.free()
 	return true
 
 func _at(x: int, y: int, rot: int) -> Dictionary:
