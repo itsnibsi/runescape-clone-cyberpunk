@@ -16,12 +16,31 @@ const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
 const MessageBox := preload("res://scripts/message_box.gd")
 const ChatBox := preload("res://scripts/chat_box.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
+const QuestBook := preload("res://scripts/ui/quest_book.gd")
+const TrackerPanel := preload("res://scripts/ui/tracker_panel.gd")
+const QuestCard := preload("res://scripts/ui/quest_card.gd")
+const QuestGuide := preload("res://scripts/quest_guide.gd")
+const LevelCard := preload("res://scripts/ui/level_card.gd")
+const Banner := preload("res://scripts/ui/banner.gd")
+const AbilityState := preload("res://scripts/ui/ability_state.gd")
+const AbilityBook := preload("res://scripts/ui/ability_book.gd")
+const CombatHud := preload("res://scripts/ui/combat_hud.gd")
+const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
+const DeparturesPanel := preload("res://scripts/ui/departures_panel.gd")
+const HelpPanel := preload("res://scripts/ui/help_panel.gd")
 
 ## The windows' default and smallest sizes, as `world_view.gd` adds them.
 const SIDE := Vector2(212, 368)
 const SIDE_SMALLEST := Vector2(160, 100)
 const CHAT := Vector2(460, 170)
 const CHAT_SMALLEST := preload("res://scripts/world_view.gd").MESSAGES_SMALLEST
+## The tracker's own window in the default layout (`world_view.gd`).
+const TRACKER := Vector2(260, 330)
+## The part of the screen worth seeing on the sheet for a layer that covers the screen (`place` "screen").
+const SCREEN_SIZE := Vector2i(1920, 1080)
+const TOP_MIDDLE := Vector2(1920, 420)
+const BOARD := Vector2(1920, 640)
 
 const HUGE := 2147483647
 ## As long as a character name may be (`shared::names`), in wide letters.
@@ -55,6 +74,28 @@ func list() -> Array:
 		out.append(_window("Skills: level 1" + size[0], size[1], _skills.bind(1, 0, 0, 83)))
 		out.append(_window("Skills: mid-level" + size[0], size[1], _skills.bind(50, 106000, 101333, 111945)))
 		out.append(_window("Skills: level 99" + size[0], size[1], _skills.bind(99, 200000000, 13034431, 0)))
+		out.append(_window("Character: starting levels" + size[0], size[1], _character.bind(1, 0)))
+		out.append(_window("Character: level 99, all worn" + size[0], size[1], _character.bind(99, 2)))
+		out.append(_window("Journal: nothing started" + size[0], size[1], _journal.bind(QUEST_NEW, "")))
+		out.append(_window("Journal: one in hand" + size[0], size[1], _journal.bind(QUEST_FIRST_IN_HAND, "")))
+		out.append(_window("Journal: all done" + size[0], size[1], _journal.bind(QUEST_ALL_DONE, "")))
+		out.append(_window("Journal: search finds nothing" + size[0], size[1], _journal.bind(QUEST_NEW, "zzzz")))
+		out.append(_window("Abilities: level 1" + size[0], size[1], _abilities.bind(1)))
+		out.append(_window("Abilities: level 99" + size[0], size[1], _abilities.bind(99)))
+
+	out.append({"name": "Tracker: nothing pinned", "place": "side", "size": TRACKER, "tabs": ["tracker"],
+		"make": _tracker.bind(QUEST_FIRST_IN_HAND, false)})
+	out.append({"name": "Tracker: every quest pinned", "place": "side", "size": TRACKER, "tabs": ["tracker"],
+		"make": _tracker.bind(QUEST_ALL_IN_HAND, true)})
+	out.append(_layer("Quests: the book, one in hand", BOARD, _quest_book.bind(QUEST_FIRST_IN_HAND)))
+	out.append(_layer("Quests: the book, all done", BOARD, _quest_book.bind(QUEST_ALL_DONE)))
+	out.append(_layer("Quest card: finished", TOP_MIDDLE, _quest_card))
+	out.append(_layer("Level card: with unlocks", TOP_MIDDLE, _level_card))
+	out.append(_layer("Banner: long title and line", TOP_MIDDLE, _banner))
+	out.append(_layer("Combat: target with effects, badly hurt", Vector2(SCREEN_SIZE), _combat))
+	out.append(_layer("Help: every command and place", BOARD, _help))
+	out.append(_state("Departures: all visited", "middle", _departures.bind(true)))
+	out.append(_state("Departures: some not visited", "middle", _departures.bind(false)))
 
 	out.append(_state("Bank: empty", "middle", _bank.bind([], 0)))
 	out.append(_state("Bank: all slots", "middle", _bank.bind(_filled(BankPanel.BANK_SLOTS), 0)))
@@ -97,6 +138,10 @@ func _state(title: String, place: String, make: Callable) -> Dictionary:
 
 func _window(title: String, size: Vector2, make: Callable) -> Dictionary:
 	return {"name": title, "place": "side", "size": size, "make": make}
+
+## A layer over the whole screen; `crop` is how much of it the sheet shows, from the top.
+func _layer(title: String, crop: Vector2, make: Callable) -> Dictionary:
+	return {"name": title, "place": "screen", "size": crop, "make": make}
 
 # ---- what is carried, worn and stocked ----
 
@@ -144,6 +189,140 @@ func _stations() -> Array:
 		if not library.recipes(object.id).is_empty():
 			out.append([object.id, object.name])
 	return out
+
+# ---- quests, from the shipped content ----
+
+## How far along the shipped quests are: none begun, the first at its first step and the rest new, all at their first
+## step, or all finished. Quests are picked by position, so new content does not break a state.
+enum { QUEST_NEW, QUEST_FIRST_IN_HAND, QUEST_ALL_IN_HAND, QUEST_ALL_DONE }
+
+## The journal as `quest_guide.gd` would give it at `progress`.
+func _quests(progress: int) -> Array:
+	var guide := QuestGuide.new()
+	guide.quests = library.quests()
+	var vars := {}
+	for i in guide.quests.size():
+		var quest: Dictionary = guide.quests[i]
+		var value := 0
+		if progress == QUEST_ALL_DONE and not quest.get("done", []).is_empty():
+			value = quest.done[0].at[0]
+		elif (progress == QUEST_ALL_IN_HAND or (progress == QUEST_FIRST_IN_HAND and i == 0)) and not quest.steps.is_empty():
+			value = quest.steps[0].at[0]
+		vars[quest.var] = value
+	guide.set_vars(vars)
+	var entries := guide.journal()
+	guide.free()
+	return entries
+
+func _journal(progress: int, search: String) -> Array:
+	var panel := JournalPanel.new()
+	panel.picked.connect(func(quest: String) -> void: print("[gallery] would open the book at %s" % quest))
+	return [panel, func() -> bool:
+		panel.show_quests(_quests(progress))
+		if not search.is_empty():
+			panel.set_search(search)
+		return true]
+
+func _tracker(progress: int, pin_all: bool) -> Array:
+	var panel := TrackerPanel.new()
+	return [panel, func() -> bool:
+		var entries := _quests(progress)
+		var pins: Array = entries.map(func(e: Dictionary) -> String: return e.name) if pin_all else []
+		panel.show_quests(entries, pins)
+		return true]
+
+func _quest_book(progress: int) -> Array:
+	var panel := QuestBook.new()
+	return [panel, func() -> bool:
+		var entries := _quests(progress)
+		panel.show_quests(entries)
+		panel.open()
+		if not entries.is_empty():
+			panel.show_quest(entries[0].name)
+		return true]
+
+func _quest_card() -> Array:
+	var panel := QuestCard.new()
+	return [panel, func() -> bool:
+		var done := _quests(QUEST_ALL_DONE).filter(func(e: Dictionary) -> bool: return e.state == "done")
+		if done.is_empty():
+			return false
+		panel.show_quest(done[0])
+		return true]
+
+# ---- progress and fighting ----
+
+func _level_card() -> Array:
+	var panel := LevelCard.new()
+	panel.unlocks = library.unlocks()
+	return [panel, func() -> bool:
+		if panel.unlocks.is_empty():
+			return false
+		var first: Dictionary = panel.unlocks[0]
+		panel.announce(first.skill, first.level)
+		return true]
+
+func _banner() -> Array:
+	var panel := Banner.new()
+	return [panel, func() -> bool:
+		panel.announce(LONG_CHOICE, LONG_TEXT)
+		return true]
+
+func _abilities(level: int) -> Array:
+	var state := AbilityState.new()
+	state.load_from(library)
+	var panel := AbilityBook.new(state)
+	return [panel, func() -> bool:
+		var levels := {}
+		for skill: Dictionary in ClassDB.class_call_static("GameConnection", "untrained_skills"):
+			levels[skill.name] = level
+		state.set_levels(levels)
+		return not state.list.is_empty()]
+
+## The enemy strip mid-screen with every effect, and our own effects and the low-health rim.
+func _combat() -> Array:
+	var panel := CombatHud.new()
+	return [panel, func() -> bool:
+		var effects := {}
+		for word: String in panel.own.KNOWN:
+			effects[word] = 12.0
+		panel.engage(1)
+		panel.show_target({"name": LONG_PLAYER, "level": 99, "current": 3, "max": 990,
+			"effects": " ".join(PackedStringArray(effects.keys()))}, Vector2(SCREEN_SIZE) / 2.0, 0.0)
+		panel.show_self(effects, 2, 99, Vector2(SCREEN_SIZE) / 2.0 + Vector2(0, 220), 0.0)
+		return panel.warning()]
+
+# ---- the rest ----
+
+## `style` is the chosen combat style; at 99 everything worn counts towards the figures.
+func _character(level: int, style: int) -> Array:
+	var panel := CharacterPanel.new()
+	return [panel, func() -> bool:
+		var worn: Array = _worn().map(func(e: Dictionary) -> int: return e.item) if level >= 99 else []
+		panel.show_figures(library.combat_figures(level, level, level, maxi(level, 10), level, PackedInt64Array(worn)))
+		panel.show_health(level * 10, level * 10)
+		panel.show_playtime(HUGE / 60)
+		panel.show_style(style)
+		return true]
+
+## Every stop with a long name; `visited` false leaves every other one unknown.
+func _departures(visited: bool) -> Array:
+	var panel := DeparturesPanel.new()
+	return [panel, func() -> bool:
+		var stops := []
+		for i in 6:
+			stops.append({"object": i + 1, "name": "Stop %d %s" % [i + 1, LONG_PLAYER if i == 2 else ""], "distance": 40 * (i + 1),
+				"x": 60 * i, "y": 20 * (i % 3), "known": visited or i % 2 == 0})
+		panel.open(stops, Vector2i(150, 20), "You are here")
+		return true]
+
+func _help() -> Array:
+	var panel := HelpPanel.new()
+	return [panel, func() -> bool:
+		panel.show_places(ClassDB.class_call_static("GameConnection", "places"))
+		panel.show_commands(ClassDB.class_call_static("GameConnection", "commands"))
+		panel.open()
+		return true]
 
 # ---- the panels ----
 

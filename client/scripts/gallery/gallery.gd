@@ -19,8 +19,8 @@ const GalleryModel := preload("res://addons/jig/gallery_model.gd")
 const SCREEN := Vector2i(1920, 1080)
 ## From a window to the screen's edge in the default layout.
 const MARGIN := 8.0
-## What the side windows share a frame with, and so have tabs for.
-const SIDE_TABS := ["inventory", "equipment", "skills"]
+## What the side windows share a frame with, and so have tabs for (as `world_view.gd` adds them).
+const SIDE_TABS := ["inventory", "equipment", "skills", "character", "journal", "abilities"]
 const BACKGROUND := Color(0.22, 0.24, 0.22)
 
 ## The states, or empty if content would not load.
@@ -254,6 +254,8 @@ func _build(state: Dictionary) -> Array:
 	if not made is Array:
 		return []
 	var panel: Control = made[0]
+	if state.place == "screen":
+		return [_screen(panel, state), panel, made[1]]
 	if not state.has("size"):
 		return [panel, panel, made[1]]
 	return [_framed(panel, state), panel, made[1]]
@@ -267,9 +269,7 @@ func _framed(panel: Control, state: Dictionary) -> Control:
 	var window := UiWindow.new()
 	holder.add_child(window)
 	window.body.add_child(panel)
-	var tabs: Array = ["messages"]
-	if state.place == "side":
-		tabs = SIDE_TABS
+	var tabs: Array = state.get("tabs", SIDE_TABS if state.place == "side" else ["messages"])
 	var front: String = "messages" if state.place == "chat" else str(state.name).get_slice(":", 0).to_lower()
 	var titles := tabs.map(func(id: String) -> String: return id.capitalize())
 	# The font is only known once the frame is in the tree.
@@ -277,6 +277,16 @@ func _framed(panel: Control, state: Dictionary) -> Control:
 		window.show_frame(Rect2(Vector2.ZERO, size_of), tabs, titles, front, false, false)
 		panel.position = Vector2.ZERO
 		panel.size = window.body.size)
+	return holder
+
+## A full-screen layer (a board, a card, the combat HUD) on a canvas of the screen. On the sheet the canvas is cut to
+## the state's `size` (the part worth seeing), so a sheet of them stays short; the layer's anchors do the rest.
+func _screen(panel: Control, state: Dictionary) -> Control:
+	var holder := Control.new()
+	holder.theme = UiTheme.theme()
+	holder.clip_contents = true
+	holder.custom_minimum_size = state.get("size", Vector2(SCREEN))
+	holder.add_child(panel)
 	return holder
 
 ## Where the game puts it.
@@ -295,6 +305,9 @@ func _place(holder: Control, state: Dictionary) -> void:
 			holder.grow_vertical = Control.GROW_DIRECTION_BOTH
 		"bottom":
 			holder.pin()
+		"screen":
+			holder.position = Vector2.ZERO
+			holder.size = screen
 
 func _connect_menu(panel: Control, menu: PanelContainer) -> void:
 	if panel.has_signal(&"chosen"):

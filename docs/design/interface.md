@@ -133,7 +133,9 @@ window, which shows the 1920 x 1080 screen centred and scrolls when the window i
 `gallery_model.gd`). F6 on the scene alone shows the first state. It shows the real panels in awkward states with no server, at
 1920 x 1080 only. Code: `client/scripts/gallery/`; add a state in `states.gd`. Clicks only write what they would send to
 Output. The inventory and equipment windows have no right-click menu there, as the world view builds those. Not in it:
-minimap, login, `Esc` screen, hover tooltip, XP drops. A panel that gains a request to the server needs it in `stand_in.gd`.
+minimap, login, `Esc` screen, options, hover tooltip, XP drops and the XP ring (drawn over the 3D view; backlog). A state's
+`place` is `side` (a tabbed window), `chat`, `middle`, `bottom` or `screen` (a layer over the whole screen: cards, banner,
+combat HUD, help; the sheet shows `size` of it from the top). Quest states are built from the shipped quests by position. A panel that gains a request to the server needs it in `stand_in.gd`.
 
 ## Chat
 Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines); rules in `shared::chat`, delivery in

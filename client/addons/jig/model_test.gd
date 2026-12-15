@@ -230,4 +230,7 @@ func _gallery() -> void:
 	_eq(GalleryModel.neighbour(names, "zzz", names[0], 1), "", "gallery: no neighbour in an empty list")
 	_eq(GalleryModel.script_for("Bank: all slots"), "res://scripts/ui/bank_panel.gd", "gallery: panel script")
 	_eq(GalleryModel.script_for("Workbench: x"), "res://scripts/ui/make_panel.gd", "gallery: station falls back to make panel")
+	_eq(GalleryModel.script_for("Quest card: finished"), "res://scripts/ui/quest_card.gd", "gallery: a family named with a space")
+	for family: String in GalleryModel.PANELS:
+		_eq(ResourceLoader.exists(GalleryModel.PANELS[family]), true, "gallery: %s's script exists" % family)
 	_eq(GalleryModel.message("state"), "jig_gallery:state", "gallery: message name")

@@ -81,6 +81,17 @@ const PANELS := {
 	"Shop": "res://scripts/ui/shop_panel.gd",
 	"Dialogue": "res://scripts/ui/dialogue_panel.gd",
 	"Messages": "res://scripts/chat_box.gd",
+	"Character": "res://scripts/ui/character_panel.gd",
+	"Journal": "res://scripts/ui/journal_panel.gd",
+	"Tracker": "res://scripts/ui/tracker_panel.gd",
+	"Quests": "res://scripts/ui/quest_book.gd",
+	"Quest card": "res://scripts/ui/quest_card.gd",
+	"Level card": "res://scripts/ui/level_card.gd",
+	"Banner": "res://scripts/ui/banner.gd",
+	"Abilities": "res://scripts/ui/ability_book.gd",
+	"Combat": "res://scripts/ui/combat_hud.gd",
+	"Departures": "res://scripts/ui/departures_panel.gd",
+	"Help": "res://scripts/ui/help_panel.gd",
 }
 const FALLBACK_PANEL := "res://scripts/ui/make_panel.gd"
 

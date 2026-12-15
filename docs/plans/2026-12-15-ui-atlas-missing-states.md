@@ -1,12 +1,12 @@
 ---
-status: approved
+status: playtest
 milestone: m3
 depends: [2026-12-14-ui-atlas-v2-widgets.md, 2026-12-15-ui-atlas-gallery-tab.md]
 updated: 2026-12-15
 ---
 # Jig 3a, session 2: the gallery shows every panel
 
-Status: approved by me under the standing instruction (`decision-log.md`, 2026-12-15); the user signs off in play.
+Status: approved by me under the standing instruction (`decision-log.md`); steps 1-6 built and checked (gallery, jig, plugin, changed checks green; contact sheet looked at). Click through the new states in your editor.
 (m3-jig item 7). Client and Jig only: no protocol, save or server change.
 
 ## Goal
@@ -45,3 +45,4 @@ stand-in, so they go to `backlog.md` (decision log). Long-text stress comes with
 
 ## Log
 - 2026-12-15: written and approved (self).
+- 2026-12-15: built. 11 families, 29 states added (38 -> 67 with the sizes). Findings, not fixed: Departures labels overlap when a stop sits near "You are here" (my fixture's positions are artificial; real stops are not yet this close); Combat: the enemy strip sat at the top of the sheet cell instead of over the given head point (the sheet's viewport differs from the stage; check on the stage before treating as a bug).
