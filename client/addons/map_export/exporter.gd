@@ -70,6 +70,9 @@ static func export_all(check: bool) -> PackedStringArray:
 			if not FileAccess.file_exists(target) or FileAccess.get_file_as_string(target) != result.files[file]:
 				errors.append("content/maps/%s is out of date: export the maps" % file)
 			continue
+		# Leave a file alone when nothing in it changed, so file watchers and timestamps stay quiet.
+		if FileAccess.file_exists(target) and FileAccess.get_file_as_string(target) == result.files[file]:
+			continue
 		var out := FileAccess.open(target, FileAccess.WRITE)
 		if out == null:
 			errors.append("%s: cannot write (%s)" % [target, error_string(FileAccess.get_open_error())])

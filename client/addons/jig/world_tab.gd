@@ -6,6 +6,7 @@ extends VBoxContainer
 
 const Model := preload("res://addons/jig/world_model.gd")
 const Opener := preload("res://addons/jig/opener.gd")
+const Exporter := preload("res://addons/map_export/exporter.gd")
 const AREAS := "res://areas"
 
 var bridge: Node
@@ -14,6 +15,7 @@ var _status: Label
 var _run: Button
 var _list: ItemList
 var _detail: Label
+var _note := ""
 ## {scene path: [{"path", "key", "origin"}]}: every keyed node of each area scene, read once per editor session.
 var _scene_index := {}
 
@@ -41,6 +43,17 @@ func _ready() -> void:
 	bridge.finished.connect(_on_finished)
 
 func _start() -> void:
+	# The doctor reads the exported maps, not the scenes: save, and export if they differ, so it never judges stale ones.
+	EditorInterface.save_all_scenes()
+	var stale := Exporter.export_all(true)
+	var note := ""
+	if not stale.is_empty():
+		var errors := Exporter.export_all(false)
+		if not errors.is_empty():
+			_status.text = "Cannot export the maps, so the doctor would read old ones: " + errors[0]
+			return
+		note = "Maps were out of date and are exported. "
+	_note = note
 	if bridge.run("world-doctor", PackedStringArray(["world-doctor", "--json"])):
 		_run.disabled = true
 		_status.text = "Running..."
@@ -57,7 +70,7 @@ func _on_finished(id: String, result: Dictionary) -> void:
 	_list.clear()
 	for row: Dictionary in _rows:
 		_list.add_item(Model.label(row))
-	_status.text = parsed.summary if parsed.ok else "%d problem(s). Select one to go to it." % _rows.size()
+	_status.text = _note + (parsed.summary if parsed.ok else "%d problem(s). Select one to go to it." % _rows.size())
 	_detail.text = ""
 
 func _selected(i: int) -> void:

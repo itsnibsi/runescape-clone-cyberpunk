@@ -86,6 +86,8 @@ net and world ones) first; the server path is relative to `client/`.
 | `... --headless --path client -s res://addons/jig/model_test.gd` | `JIG_TEST_OK` |
 
 ## Maps and art
+- Saving an area scene in the editor exports the maps by itself (Editor Settings > `map_export/auto_export`, on by default; a
+  scene that does not export yet leaves the last good maps and warns once). Files whose text did not change are not rewritten.
 - Export maps (build `client-ext` first): `... --headless --path client -s res://addons/map_export/cli.gd`, or
   Project > Tools > Export maps; `-- --check` (CI) checks maps and models match. Exporter tests:
   `... -s res://addons/map_export/export_test.gd`.
@@ -97,7 +99,8 @@ net and world ones) first; the server path is relative to `client/`.
   `... --path client -s res://tools/render_item_icons.gd` (opens a window), then `... --headless --path client --import`.
 
 ## Jig World tab
-`Run World Doctor` runs `studio world-doctor --json` (no game needed). Each finding is a row; selecting one opens the area
+`Run World Doctor` first saves the open scenes and exports the maps if they differ (the doctor reads `content/maps/`, not the
+scenes; the status line says when it had to), then runs `studio world-doctor --json` (no game needed). Each finding is a row; selecting one opens the area
 scene that holds the object, NPC or item and selects its node in the editor, then press `F` in the 3D view to frame it. A
 finding with no node (an anchor on a wall) opens `content/anchors.toml`. Fix the area scene and export the maps; the tab only reads.
 
