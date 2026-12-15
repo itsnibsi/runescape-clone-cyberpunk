@@ -9,6 +9,8 @@ const BREAK := "\u200b"  # an invisible place to wrap
 
 var _rows := VBoxContainer.new()
 var _follow := true  # stay on the newest line
+var _last := ""  # the newest line, if it is a game message, and how many times running it has come
+var _times := 0
 
 func _init() -> void:
 	theme_type_variation = &"Padded"  # padding round the text, from the interface theme
@@ -26,7 +28,20 @@ func _init() -> void:
 
 ## With a `speaker`, their name leads in its colour; without one it is a game message. `text` may carry markup (`markup.gd`); the server has already stripped it from what players type.
 func add_line(text: String, speaker := "", speaker_color := UiTheme.CHAT_PLAYER) -> void:
+	# The same game message again is counted on the line it already has, so steady work does not fill the window.
+	if speaker.is_empty() and text == _last and _rows.get_child_count() > 0:
+		_times += 1
+		var newest: RichTextLabel = _rows.get_child(_rows.get_child_count() - 1)
+		newest.set_meta(&"times", _times)
+		newest.set_meta(&"text", "%s (x%d)" % [text, _times])
+		_fill(newest, newest.get_meta(&"text"), speaker, speaker_color)
+		return
+	_last = text if speaker.is_empty() else ""
+	_times = 1
 	var label := RichTextLabel.new()
+	label.set_meta(&"text", text)
+	label.set_meta(&"once", text)
+	label.set_meta(&"times", 1)
 	label.theme_type_variation = &"ChatLine"
 	label.fit_content = true
 	label.scroll_active = false
@@ -38,7 +53,7 @@ func add_line(text: String, speaker := "", speaker_color := UiTheme.CHAT_PLAYER)
 	# Which words are too long depends on the width, so a resized window fills its lines again.
 	label.resized.connect(func() -> void:
 		if label.size.x != label.get_meta(&"width"):
-			_fill(label, text, speaker, speaker_color), CONNECT_DEFERRED)
+			_fill(label, label.get_meta(&"text"), speaker, speaker_color), CONNECT_DEFERRED)
 	while _rows.get_child_count() > KEPT:
 		var oldest := _rows.get_child(0)
 		_rows.remove_child(oldest)
@@ -85,7 +100,20 @@ func _breakable(label: RichTextLabel, text: String, lead: String) -> String:
 			words[i] = BREAK.join(words[i].split(""))
 	return " ".join(words)
 
+## Every message as it came: one that is shown counted is here as many times as it was said.
 func lines() -> PackedStringArray:
+	var out := PackedStringArray()
+	for label: RichTextLabel in _rows.get_children():
+		var times: int = label.get_meta(&"times")
+		var line := label.get_parsed_text().replace(BREAK, "")
+		if times > 1:
+			line = "".join(Markup.spans(label.get_meta(&"once")).map(func(s: Dictionary) -> String: return s.text))
+		for i in times:
+			out.append(line)
+	return out
+
+## The lines as the window shows them, repeats counted.
+func shown() -> PackedStringArray:
 	var out := PackedStringArray()
 	for label: RichTextLabel in _rows.get_children():
 		out.append(label.get_parsed_text().replace(BREAK, ""))

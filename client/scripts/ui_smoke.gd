@@ -53,6 +53,9 @@ func run(_args: PackedStringArray) -> void:
 	var silent: Variant = await _refusals()
 	if not (silent is String and silent.is_empty()):
 		return _fail(str(silent))
+	var spammed: Variant = _repeated_messages()
+	if not (spammed is String and spammed.is_empty()):
+		return _fail(str(spammed))
 	var cramped: Variant = await _smallest_chat()
 	if not (cramped is String and cramped.is_empty()):
 		return _fail(str(cramped))
@@ -480,6 +483,21 @@ func _refusals() -> Variant:
 		return "the shop is %s, with %d slots across to buy and %d to sell" % [panel.size, across, panel.carried.columns()]
 	panel.queue_free()
 	return ""
+
+## A game message that repeats is counted on one line; speech is never folded.
+func _repeated_messages() -> Variant:
+	var messages: Control = load("res://scripts/message_box.gd").new()
+	add_child(messages)
+	for i in 3:
+		messages.add_line("You salvage some scrap steel.")
+	messages.add_line("Again.", "Mara")
+	messages.add_line("Again.", "Mara")
+	messages.add_line("You salvage some scrap steel.")
+	var got: PackedStringArray = messages.shown()
+	messages.queue_free()
+	var want := PackedStringArray(["You salvage some scrap steel. (x3)", "Mara: Again.", "Mara: Again.",
+		"You salvage some scrap steel."])
+	return "" if got == want else "repeated messages read %s" % [got]
 
 ## At its smallest the Messages window still shows a whole message that has wrapped onto a second line.
 func _smallest_chat() -> Variant:
