@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: in-progress
 milestone: m3
 depends: [2026-12-14-worldsmith-anchors-and-doctor.md]
 updated: 2026-12-15
 ---
 # Jig 4b: Worldsmith — editor hierarchy, templates, and route profiler
 
-Status: Waiting for approval.
+Status: Approved by you ("10 and 11", 2026-12-15). Slice 1 built: server-side `studio bench-route`. Not yet: hierarchy dock, templates, the extra debug layers, the client-frame half of the profiler.
 Goal: streamline area authoring on top of `client/addons/map_export/` and give Worldsmith a dedicated dual-clock profiler (16.67 ms client frame vs 100 ms server tick) automating the East-along-the-Line performance budget.
 
 ## Scope
@@ -23,3 +23,4 @@ Goal: streamline area authoring on top of `client/addons/map_export/` and give W
 ## Tests and checking
 - Editor smoke check verifying hierarchy, overlay toggles, and template placement work cleanly with `map_export`.
 - Automated run of `studio bench-route junction_to_acres` producing a JSON summary and trace without errors.
+- 2026-12-15: slice 1: `bench_route` bin and `studio bench-route`. Junction, Cokeworks, Highway, Acres: worst tick 3.7 ms in release, budget 50 ms. Client frame times need your editor and are not measured.
