@@ -25,6 +25,8 @@ func run(_args: PackedStringArray) -> void:
 			home.append(Vector2i(sx, sy))
 	if not await _until(func() -> bool: return world.map.loaded_squares() == home):
 		return _fail("loaded squares are %s" % [world.map.loaded_squares()])
+	if not await _until(func() -> bool: return world.map.warm_left() == 0):
+		return _fail("models were not all loaded ahead: %d left" % world.map.warm_left())
 	var meshes: int = world.map.find_children("*", "MeshInstance3D", true, false).size()
 	if meshes < 100:
 		return _fail("only %d meshes in the world" % meshes)
@@ -923,13 +925,16 @@ func _dev_tools(world: Node3D, conn: Node) -> Variant:
 	_key(world, KEY_ESCAPE)
 	if options.visible or world.settings.visible:
 		return "Esc over Settings: shown %s, menu %s" % [options.visible, world.settings.visible]
-	var before: int = world.npcs.size()
+	# Count the rats, not everyone: a dog wandering into view meanwhile must not change the number.
+	var rats := func() -> int:
+		return world.npcs.values().filter(func(npc: Dictionary) -> bool: return npc.get("name", "") == "Slag rat").size()
+	var before: int = rats.call()
 	world.chat.submit_text("::spawn slag_rat 2")
-	if not await _until(func() -> bool: return world.npcs.size() == before + 2):
-		return "::spawn made %d" % (world.npcs.size() - before)
+	if not await _until(func() -> bool: return rats.call() == before + 2):
+		return "::spawn made %d" % (rats.call() - before)
 	world.chat.submit_text("::spawn clear")
-	if not await _until(func() -> bool: return world.npcs.size() == before):
-		return "::spawn clear left %d" % (world.npcs.size() - before)
+	if not await _until(func() -> bool: return rats.call() == before):
+		return "::spawn clear left %d" % (rats.call() - before)
 	world.chat.submit_text("::show off")
 	if not overlays.shown().is_empty():
 		return "::show off left %s" % [overlays.shown()]

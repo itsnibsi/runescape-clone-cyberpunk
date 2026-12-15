@@ -43,6 +43,8 @@ var _centre: Variant = null  # Vector3i (sx, sy, plane)
 var _walls := {}  # Vector3i square key -> {edge (see cutaway.gd) -> holder node}, for squares in the tree
 var _cut_for: Array = []  # what the walls were last lowered for
 var _plane := 0
+var _warm: Array = []  # object keys whose models are still to be loaded ahead of need
+var _warm_listed := false
 var _near := {}  # Vector3i -> true, the squares in view around the centre
 var _noise_texture: Texture2D
 ## The longest single build step and the last square's attach, in microseconds, for the dev view and screenshots.
@@ -180,6 +182,25 @@ func _build_ahead() -> void:
 	var budget := OWED_BUDGET_USEC if _owes_view() else BUDGET_USEC
 	while not _jobs.is_empty() and Time.get_ticks_usec() - started < budget:
 		_step(_next_job())
+	if _jobs.is_empty():
+		_warm_models(started, budget)
+
+## Load the models of every kind of object, a few a frame while no square is waiting, so that a first sight of one (after
+## arriving somewhere new) costs nothing. Each is 3 to 12 ms, which would otherwise land in the arrival frame.
+func _warm_models(started: int, budget: int) -> void:
+	if not _warm_listed:
+		_warm_listed = true
+		_warm = Array(library.object_keys())
+	while not _warm.is_empty() and Time.get_ticks_usec() - started < budget:
+		var object_key: String = _warm.pop_back()
+		if not _defs.has(object_key):
+			var began := Time.get_ticks_usec()
+			_load_def(object_key)
+			_note("warm", began)
+
+## How many kinds of object are still to be loaded ahead of time; for tests.
+func warm_left() -> int:
+	return _warm.size() if _warm_listed else -1
 
 ## True while a square in view is not built yet.
 func _owes_view() -> bool:

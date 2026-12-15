@@ -12,5 +12,4 @@ max 17 to 32 ms, worst build step 3.5 ms for ground, 5 ms for water, 0.3 ms for 
 steps and more batching (cheap), baking a square's ground and water to a resource in `map_export`, then threaded loading of baked
 scenes tested on a real renderer.
 
-**Left open:** arrival by teleport or login is still one 60 to 120 ms frame (the square you land on is built at once, with first-use
-model loads of 3 to 12 ms each); walking into a new square can still spike on `attach` (up to 18 ms the first time).
+**Left open:** arrival by teleport or login is still one 60 to 120 ms frame (the square you land on is built at once, about 70 to 100 ms of building; models are warmed in idle frames, so first-use loads no longer land there); walking into a new square can still spike on `attach` (up to 18 ms the first time).

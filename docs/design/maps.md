@@ -109,6 +109,7 @@ The client draws a square's props as cheaply as their model allows (`map_view.gd
 - A model with a script, animation or light, or a surface override, is placed as it is. Build props that should stay cheap from
   plain meshes and shared materials.
 - Props under 0.7 m cast no shadow, and ground and water never do.
+Every kind of object has its model loaded in idle frames after login (3 to 12 ms each, so never in an arrival frame).
 `studio godot route` lists draw calls, batches and the heaviest models per stop.
 
 ## Look
