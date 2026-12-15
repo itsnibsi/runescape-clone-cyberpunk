@@ -20,6 +20,7 @@ use std::process::ExitCode;
 const USAGE: &str = "usage: content-check [--content <dir>] [--json] [--init | --write | --rename <old> <new> | --retire <key>]
   (no action)  validate the content and its ids
   --json       print one JSON document (ok, output, diagnostics with RB-CONTENT-* codes, counts) instead of text
+  --world      only the world checks (reachability, ways between levels, anchors), with a summary: `studio world-doctor`
   --index      print the content index (every definition, its file, and what refers to it) as JSON
   --quests     print one graph per quest (stages, script sites, advance edges) as JSON
   --init       create ids.lock (only when there is none)
@@ -29,6 +30,7 @@ const USAGE: &str = "usage: content-check [--content <dir>] [--json] [--init | -
 
 enum Action {
     Check,
+    World,
     Index,
     Quests,
     Init,
@@ -59,6 +61,7 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Options, String>
                 json = true;
                 continue;
             }
+            "--world" => Action::World,
             "--index" => Action::Index,
             "--quests" => Action::Quests,
             "--init" => Action::Init,
@@ -168,6 +171,7 @@ fn run(
             problems.extend(semantic::icon_formats(root, &content.defs));
             problems.extend(semantic::recipe_cycles(&content.defs));
             problems.extend(world::unreachable(&map, &content.defs));
+            problems.extend(world::broken_climbs(&map, &content.defs));
             problems.extend(world::anchors(root, &map, &content.defs));
             if !problems.is_empty() {
                 return Err(problems);
@@ -190,6 +194,17 @@ fn run(
                 counts.join(", "),
                 map.squares
             ));
+        }
+        Action::World => {
+            let content = Content::load(root).map_err(from_errors)?;
+            let map = load_maps(root, &content.defs).map_err(from_errors)?;
+            let mut problems = world::unreachable(&map, &content.defs);
+            problems.extend(world::broken_climbs(&map, &content.defs));
+            problems.extend(world::anchors(root, &map, &content.defs));
+            if !problems.is_empty() {
+                return Err(problems);
+            }
+            out.push(world::summary(&map, &content.defs));
         }
         Action::Index => {
             let content = Content::load(root).map_err(from_errors)?;

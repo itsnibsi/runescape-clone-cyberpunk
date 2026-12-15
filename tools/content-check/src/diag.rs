@@ -20,6 +20,7 @@ pub enum Category {
     Schema,
     Cycle,
     World,
+    Climb,
 }
 
 impl Category {
@@ -38,6 +39,7 @@ impl Category {
             Category::Schema => "RB-CONTENT-012",
             Category::Cycle => "RB-CONTENT-013",
             Category::World => "RB-CONTENT-014",
+            Category::Climb => "RB-WORLD-001",
         }
     }
 
@@ -56,6 +58,7 @@ impl Category {
             Category::Schema => "schema",
             Category::Cycle => "cycle",
             Category::World => "world",
+            Category::Climb => "climb",
         }
     }
 
@@ -79,6 +82,9 @@ impl Category {
                 "List the file in THIRD_PARTY.md, or remove the entry (docs/design/assets.md)."
             }
             Category::World => "Open a way to it in client/areas/, or move it, then re-export.",
+            Category::Climb => {
+                "Clear the landing tile (in front of a ladder, past the top of stairs), or fix the pair, then re-export."
+            }
             Category::Cycle => "Break the loop: an item cannot be made, even in part, from itself.",
             Category::Models => {
                 "Add the model or icon under client/ (render the icons), or fix the path."
@@ -201,6 +207,8 @@ mod tests {
             (Category::Models, "RB-CONTENT-011"),
             (Category::Schema, "RB-CONTENT-012"),
             (Category::Cycle, "RB-CONTENT-013"),
+            (Category::World, "RB-CONTENT-014"),
+            (Category::Climb, "RB-WORLD-001"),
         ];
         for (category, code) in all {
             assert_eq!(category.code(), code);

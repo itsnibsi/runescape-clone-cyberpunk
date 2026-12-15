@@ -14,6 +14,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio sim <combat|loot> <npc.key> [--json] [build flags]
                                               what a fight or a kill comes to on average (docs/tech/commands.md)
   studio bench-route [--json]                 time the server tick along Junction to Acres (release build) against the 50 ms budget
+  studio world-doctor [--json]                reachability across levels, broken ladders and stairs, anchors (also part of `studio check`)
   studio replay <bundle.json>                 run a `::trace capture` bundle again and check the world ends the same
   studio new <item|npc|object|recipe|quest> <name>
                                               starter content that passes content-check (a quest is data + script + scenario)
@@ -127,6 +128,16 @@ fn main() -> ExitCode {
                     "--",
                 ])
                 .args(&args[1..])
+                .current_dir(&root)
+                .status();
+            !status.is_ok_and(|s| s.success())
+        }
+        Some("world-doctor") => {
+            let status = std::process::Command::new("cargo")
+                .args(["run", "-q", "-p", "content-check", "--", "--world"])
+                .args(&args[1..])
+                .arg("--content")
+                .arg(root.join("content"))
                 .current_dir(&root)
                 .status();
             !status.is_ok_and(|s| s.success())

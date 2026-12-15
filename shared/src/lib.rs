@@ -2,6 +2,7 @@
 pub mod anchors;
 pub mod branding;
 pub mod chat;
+pub mod climb;
 pub mod collision;
 pub mod combat;
 pub mod commands;

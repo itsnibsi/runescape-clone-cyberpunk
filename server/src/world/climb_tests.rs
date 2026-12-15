@@ -142,3 +142,28 @@ fn a_blocked_landing_keeps_you_where_you_are() {
     assert_eq!(p.w.pos(c), t(24, 23, -1), "walked up to it and stayed");
     assert_eq!(told(&out, c), ["The way is blocked."]);
 }
+
+#[test]
+fn the_tools_know_where_every_way_between_levels_lands() {
+    // `shared::climb::destination` is the tools' copy of climbing.luau: they must agree, turned every way.
+    for (key, level) in [
+        ("object.ladder_up", 0),
+        ("object.ladder_down", 0),
+        ("object.manhole", 0),
+        ("object.stairs_up", 0),
+        ("object.stairs_down", 1),
+    ] {
+        for rot in 0..4u8 {
+            let mut p = place(&[(key, 30, 30, level, rot)]);
+            let def = p.content.defs.objects[key].clone();
+            let c = p.w.join();
+            p.w.step(1);
+            let id = p.w.world.player_for(c).unwrap();
+            p.w.world.teleport(id, t(30, 24, level));
+            p.w.step(1);
+            p.climb(c, key, 30, 30);
+            let wanted = shared::climb::destination(key, 30, 30, rot, level, def.width, def.length);
+            assert_eq!(Some(p.w.pos(c)), wanted, "{key} turned {rot}");
+        }
+    }
+}

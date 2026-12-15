@@ -94,4 +94,5 @@ key's `[kind.name]` header.
 | `RB-CONTENT-011` | models | an NPC or item model or icon is missing under `client/`, or an icon is not a 64 x 64 RGBA PNG |
 | `RB-CONTENT-012` | schema | `content/schemas/*.schema.json` out of date (`--write`) |
 | `RB-CONTENT-013` | cycle | recipes that make an item from itself, however indirectly |
-| `RB-CONTENT-014` | world | an NPC, ground item or usable object on the start's level that nobody can walk to from the start or a Line station |
+| `RB-CONTENT-014` | world | an NPC, ground item, usable object or anchor that nobody can walk to (wall-aware, on any level, following ladders and stairs) from the start or a Line station; an anchor on a blocked tile |
+| `RB-WORLD-001` | climb | a ladder, hatch, manhole or staircase that lands on a blocked tile, or has no landing rule (`shared::climb`, a copy of `climbing.luau` that a server test keeps honest) |

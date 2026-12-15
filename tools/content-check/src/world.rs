@@ -6,12 +6,17 @@ use shared::collision::CollisionMap;
 use shared::content::Defs;
 use shared::coords::{Direction, TileCoord};
 use shared::map::WorldMap;
+use shared::reach::{Footprint, in_reach};
 use std::collections::{HashSet, VecDeque};
 
-/// Every tile that can be walked to from any of `seeds`.
-fn flood(collision: &CollisionMap, seeds: &[TileCoord]) -> HashSet<TileCoord> {
-    let mut seen: HashSet<TileCoord> = seeds.iter().copied().collect();
-    let mut queue: VecDeque<TileCoord> = seeds.iter().copied().collect();
+/// Grow `seen` with every tile that can be walked to from `seeds`.
+fn flood_into(collision: &CollisionMap, seen: &mut HashSet<TileCoord>, seeds: &[TileCoord]) {
+    let mut queue = VecDeque::new();
+    for seed in seeds {
+        if seen.insert(*seed) {
+            queue.push_back(*seed);
+        }
+    }
     while let Some(at) = queue.pop_front() {
         for dir in Direction::ALL {
             let next = at.offset(dir);
@@ -21,18 +26,59 @@ fn flood(collision: &CollisionMap, seeds: &[TileCoord]) -> HashSet<TileCoord> {
             }
         }
     }
+}
+
+/// Every tile that can be walked to from any of `seeds`.
+#[cfg(test)]
+fn flood(collision: &CollisionMap, seeds: &[TileCoord]) -> HashSet<TileCoord> {
+    let mut seen = HashSet::new();
+    flood_into(collision, &mut seen, seeds);
     seen
 }
 
-/// Whether `reached` holds a tile on or touching the footprint of `size` tiles anchored at `at`.
-fn touches(reached: &HashSet<TileCoord>, at: TileCoord, size: i32) -> bool {
-    (-1..=size).any(|dx| {
-        (-1..=size).any(|dy| reached.contains(&TileCoord::new(at.x + dx, at.y + dy, at.plane)))
+fn standable(map: &WorldMap, at: TileCoord) -> bool {
+    !map.collision
+        .get(at)
+        .contains(shared::collision::CollisionFlags::BLOCKED)
+}
+
+/// Whether someone standing on a tile of `reached` can act on `target`.
+fn approachable(map: &WorldMap, reached: &HashSet<TileCoord>, target: &Footprint) -> bool {
+    (-1..=target.width).any(|dx| {
+        (-1..=target.length).any(|dy| {
+            let at = TileCoord::new(target.x + dx, target.y + dy, target.plane);
+            reached.contains(&at) && in_reach(&map.collision, at, target, true)
+        })
     })
 }
 
-/// Where a player on the start's level can walk: the start, and every Line station's platform edge.
-fn walkable_from_start(map: &WorldMap, defs: &Defs) -> HashSet<TileCoord> {
+/// The ladders, hatches, manholes and stairs (`category = "levels"`): where each is, and where it lands.
+fn climbs<'a>(
+    map: &'a WorldMap,
+    defs: &'a Defs,
+) -> impl Iterator<Item = (&'a shared::map::Placement, Footprint, Option<TileCoord>)> {
+    map.objects.iter().filter_map(move |placed| {
+        let def = defs.objects.get(&placed.key)?;
+        if def.category != "levels" {
+            return None;
+        }
+        let footprint = Footprint::of_object(def, placed.x, placed.y, placed.rot, placed.plane);
+        let lands = shared::climb::destination(
+            &placed.key,
+            placed.x,
+            placed.y,
+            placed.rot,
+            placed.plane,
+            def.width,
+            def.length,
+        );
+        Some((placed, footprint, lands))
+    })
+}
+
+/// Where a player can walk: from the start and every Line station's platform edge, and on past any ladder or staircase
+/// whose foot they can reach, to the level it leads to.
+pub fn reachable(map: &WorldMap, defs: &Defs) -> HashSet<TileCoord> {
     let mut seeds = vec![map.spawn];
     for placed in &map.objects {
         let stop = defs
@@ -40,67 +86,128 @@ fn walkable_from_start(map: &WorldMap, defs: &Defs) -> HashSet<TileCoord> {
             .get(&placed.key)
             .is_some_and(|o| o.stop.is_some());
         if stop && placed.plane == map.spawn.plane {
-            let (x, y) = (placed.x, placed.y);
-            seeds.extend(
-                Direction::ALL
-                    .iter()
-                    .map(|d| TileCoord::new(x, y, placed.plane).offset(*d)),
-            );
+            let here = TileCoord::new(placed.x, placed.y, placed.plane);
+            seeds.extend(Direction::ALL.iter().map(|d| here.offset(*d)));
         }
     }
-    seeds.retain(|t| {
-        !map.collision
-            .get(*t)
-            .contains(shared::collision::CollisionFlags::BLOCKED)
-    });
-    flood(&map.collision, &seeds)
+    seeds.retain(|t| standable(map, *t));
+    let mut reached = HashSet::new();
+    flood_into(&map.collision, &mut reached, &seeds);
+    let all: Vec<_> = climbs(map, defs).collect();
+    let mut taken = vec![false; all.len()];
+    loop {
+        let mut arrivals = Vec::new();
+        for (i, (_, footprint, lands)) in all.iter().enumerate() {
+            if let Some(to) = lands
+                && !taken[i]
+                && standable(map, *to)
+                && approachable(map, &reached, footprint)
+            {
+                taken[i] = true;
+                arrivals.push(*to);
+            }
+        }
+        if arrivals.is_empty() {
+            return reached;
+        }
+        flood_into(&map.collision, &mut reached, &arrivals);
+    }
 }
 
-/// The NPCs, ground items and objects with a menu that nobody can walk up to from the start or a Line station. Only the
-/// start's own level is judged: other levels are joined by stairs and ladders this does not follow yet.
+/// The NPCs, ground items and objects with a menu that nobody can walk up to, on any level, starting from the start or
+/// a Line station and following ladders and stairs. Walls count: a tile beside a counter, behind its window, is not in
+/// reach of it.
 pub fn unreachable(map: &WorldMap, defs: &Defs) -> Vec<Diagnostic> {
-    let reached = walkable_from_start(map, defs);
-    let level = map.spawn.plane;
+    let reached = reachable(map, defs);
     let mut out = Vec::new();
-    let mut flag = |key: &str, x: i32, y: i32, what: &str| {
+    let mut flag = |key: &str, x: i32, y: i32, level: i16, what: &str| {
         out.push(
             Diagnostic::new(
                 Category::World,
                 format!(
-                    "{what} at ({x}, {y}) cannot be reached on foot from the start or a station"
+                    "{what} at ({x}, {y}, level {level}) cannot be reached on foot from the start or a station"
                 ),
             )
             .for_key(key),
         );
     };
-    for npc in map.npcs.iter().filter(|n| n.plane == level) {
-        let swims = defs.npcs.get(&npc.key).is_some_and(|d| d.in_water);
-        if !swims && !reached.contains(&TileCoord::new(npc.x, npc.y, npc.plane)) {
-            flag(&npc.key, npc.x, npc.y, "npc");
+    for npc in &map.npcs {
+        let Some(def) = defs.npcs.get(&npc.key) else {
+            continue;
+        };
+        let size = i32::from(def.size);
+        let footprint = Footprint {
+            x: npc.x,
+            y: npc.y,
+            width: size,
+            length: size,
+            plane: npc.plane,
+        };
+        if !def.in_water && !approachable(map, &reached, &footprint) {
+            flag(&npc.key, npc.x, npc.y, npc.plane, "npc");
         }
     }
-    for item in map.items.iter().filter(|i| i.plane == level) {
+    for item in &map.items {
         if !reached.contains(&TileCoord::new(item.x, item.y, item.plane)) {
-            flag(&item.key, item.x, item.y, "item");
+            flag(&item.key, item.x, item.y, item.plane, "item");
         }
     }
-    for placed in map.objects.iter().filter(|o| o.plane == level) {
+    for placed in &map.objects {
         let Some(def) = defs.objects.get(&placed.key) else {
             continue;
         };
-        let size = i32::from(def.width.max(def.length));
         let usable = !def.options.is_empty() || def.gather.is_some();
-        if usable
-            && !touches(
-                &reached,
-                TileCoord::new(placed.x, placed.y, placed.plane),
-                size,
-            )
-        {
-            flag(&placed.key, placed.x, placed.y, "object");
+        let footprint = Footprint::of_object(def, placed.x, placed.y, placed.rot, placed.plane);
+        if usable && !approachable(map, &reached, &footprint) {
+            flag(&placed.key, placed.x, placed.y, placed.plane, "object");
         }
     }
     out
+}
+
+/// Ways between levels that lead nowhere: no rule for where they land, or a landing that is walled up or off the map
+/// (the game says "The way is blocked").
+pub fn broken_climbs(map: &WorldMap, defs: &Defs) -> Vec<Diagnostic> {
+    let mut out = Vec::new();
+    for (placed, _, lands) in climbs(map, defs) {
+        let problem = match lands {
+            None => "has no known landing: add its rule to shared::climb and the climbing script"
+                .to_string(),
+            Some(to) if !standable(map, to) => format!(
+                "lands on a blocked tile ({}, {}, level {})",
+                to.x, to.y, to.plane
+            ),
+            Some(_) => continue,
+        };
+        out.push(
+            Diagnostic::new(
+                Category::Climb,
+                format!(
+                    "at ({}, {}, level {}) {problem}",
+                    placed.x, placed.y, placed.plane
+                ),
+            )
+            .for_key(&placed.key),
+        );
+    }
+    out
+}
+
+/// What the doctor looked at, for its summary line.
+pub fn summary(map: &WorldMap, defs: &Defs) -> String {
+    let reached = reachable(map, defs);
+    let mut levels: Vec<i16> = reached.iter().map(|t| t.plane).collect();
+    levels.sort_unstable();
+    levels.dedup();
+    format!(
+        "world doctor: {} tiles walkable from the start on levels {levels:?}; looked at {} npcs, {} items, {} objects, {} ways between levels, {} anchors",
+        reached.len(),
+        map.npcs.len(),
+        map.items.len(),
+        map.objects.len(),
+        climbs(map, defs).count(),
+        shared::anchors::all().len(),
+    )
 }
 
 /// `root/anchors.toml` (no file means no anchors): a malformed file, and anchors nobody can stand on or walk to: on a
@@ -120,7 +227,7 @@ fn anchor_problems(
     defs: &Defs,
     list: &[shared::anchors::Anchor],
 ) -> Vec<Diagnostic> {
-    let reached = walkable_from_start(map, defs);
+    let reached = reachable(map, defs);
     let mut out = Vec::new();
     for anchor in list {
         let at = anchor.tile();
@@ -130,7 +237,7 @@ fn anchor_problems(
             .contains(shared::collision::CollisionFlags::BLOCKED)
         {
             "is on a blocked tile"
-        } else if !anchor.isolated && at.plane == map.spawn.plane && !reached.contains(&at) {
+        } else if !anchor.isolated && !reached.contains(&at) {
             "cannot be reached on foot from the start or a station"
         } else {
             continue;
@@ -171,13 +278,6 @@ mod tests {
         let reached = flood(&map, &[TileCoord::new(2, 2, 0)]);
         assert!(reached.contains(&TileCoord::new(8, 8, 0)));
         assert!(!reached.contains(&TileCoord::new(10, 10, 0)));
-    }
-
-    #[test]
-    fn an_object_is_reached_from_beside_it() {
-        let reached: HashSet<TileCoord> = [TileCoord::new(4, 5, 0)].into();
-        assert!(touches(&reached, TileCoord::new(5, 5, 0), 1));
-        assert!(!touches(&reached, TileCoord::new(8, 5, 0), 1));
     }
 
     fn fixture(collision: CollisionMap) -> WorldMap {
@@ -225,5 +325,90 @@ mod tests {
         let found = anchor_problems(&map, &Defs::default(), &list);
         let keys: Vec<_> = found.iter().filter_map(|d| d.key.as_deref()).collect();
         assert_eq!(keys, ["anchor.t.wall", "anchor.t.sealed"]);
+    }
+
+    fn def(toml: &str) -> shared::content::ObjectDef {
+        toml::from_str(toml).unwrap()
+    }
+
+    fn defs() -> Defs {
+        let mut defs = Defs::default();
+        let usable = "model = \"m.tscn\"\nname = \"Thing\"\nexamine = \"x\"\noptions = [\"Use\"]";
+        defs.objects.insert("object.window".into(), def(usable));
+        let ladder = "model = \"m.tscn\"\ncategory = \"levels\"\nname = \"Ladder\"\nexamine = \"x\"\noptions = [\"Climb-up\"]";
+        defs.objects.insert("object.ladder_up".into(), def(ladder));
+        defs
+    }
+
+    fn placed(key: &str, x: i32, y: i32, plane: i16) -> shared::map::Placement {
+        shared::map::Placement {
+            key: key.to_string(),
+            x,
+            y,
+            rot: 0,
+            plane,
+        }
+    }
+
+    fn keys(found: &[Diagnostic]) -> Vec<&str> {
+        found.iter().filter_map(|d| d.key.as_deref()).collect()
+    }
+
+    #[test]
+    fn a_counter_with_a_wall_between_it_and_every_neighbour_is_not_reached() {
+        let mut collision = open_square();
+        let at = TileCoord::new(10, 10, 0);
+        collision.add(at, CollisionFlags::BLOCKED);
+        collision.add(TileCoord::new(10, 9, 0), CollisionFlags::WALL_N);
+        collision.add(TileCoord::new(10, 11, 0), CollisionFlags::WALL_S);
+        collision.add(TileCoord::new(9, 10, 0), CollisionFlags::WALL_E);
+        collision.add(TileCoord::new(11, 10, 0), CollisionFlags::WALL_W);
+        let mut map = fixture(collision);
+        map.objects.push(placed("object.window", 10, 10, 0));
+        assert_eq!(keys(&unreachable(&map, &defs())), ["object.window"]);
+        // With one side open it is fine.
+        map.collision
+            .remove(TileCoord::new(10, 9, 0), CollisionFlags::WALL_N);
+        assert!(unreachable(&map, &defs()).is_empty());
+    }
+
+    #[test]
+    fn a_floor_up_a_ladder_is_reached_through_the_ladder() {
+        let mut collision = open_square();
+        collision.load_square(0, 0, 1);
+        let mut map = fixture(collision);
+        map.objects.push(placed("object.window", 12, 9, 1));
+        // No way up yet.
+        assert_eq!(keys(&unreachable(&map, &defs())), ["object.window"]);
+        map.objects.push(placed("object.ladder_up", 10, 10, 0));
+        assert!(unreachable(&map, &defs()).is_empty());
+        assert!(broken_climbs(&map, &defs()).is_empty());
+    }
+
+    #[test]
+    fn a_ladder_landing_on_a_wall_is_broken_and_leads_nowhere() {
+        let mut collision = open_square();
+        collision.load_square(0, 0, 1);
+        collision.add(TileCoord::new(10, 9, 1), CollisionFlags::BLOCKED);
+        let mut map = fixture(collision);
+        map.objects.push(placed("object.window", 12, 9, 1));
+        map.objects.push(placed("object.ladder_up", 10, 10, 0));
+        assert_eq!(keys(&broken_climbs(&map, &defs())), ["object.ladder_up"]);
+        assert_eq!(keys(&unreachable(&map, &defs())), ["object.window"]);
+    }
+
+    #[test]
+    fn an_anchor_upstairs_counts_once_the_ladder_is_reachable() {
+        let mut collision = open_square();
+        collision.load_square(0, 0, 1);
+        let mut map = fixture(collision);
+        let mut up = anchor("anchor.t.up", 12, 9, false);
+        up.level = 1;
+        assert_eq!(
+            keys(&anchor_problems(&map, &defs(), &[up.clone()])),
+            ["anchor.t.up"]
+        );
+        map.objects.push(placed("object.ladder_up", 10, 10, 0));
+        assert!(anchor_problems(&map, &defs(), &[up]).is_empty());
     }
 }
