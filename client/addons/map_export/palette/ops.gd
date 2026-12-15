@@ -4,6 +4,7 @@
 const TileSpace := preload("res://scripts/tile_space.gd")
 const MapObject := preload("res://addons/map_export/nodes/map_object.gd")
 const MapGround := preload("res://addons/map_export/nodes/map_ground.gd")
+const MapItemSpawn := preload("res://addons/map_export/nodes/map_item_spawn.gd")
 
 ## The edge of its tile nearest to `point`, as a wall rotation: north, west, south, east.
 static func edge_at(point: Vector3) -> int:
@@ -62,6 +63,61 @@ static func new_placed(area: Node, placements: Array) -> Array:
 		node.rotation.y = placement.rot * PI / 2.0
 		nodes.append(node)
 	return nodes
+
+## The nodes Erase may remove whose footprint touches `tiles`. `shape` maps a content key to
+## `{size: Vector2i, wall: bool}`. Ground, spawns and waypoints are never taken, nor is anything inside an
+## instanced scene (it is not this area's to change).
+static func erasable_in(area: Node, tiles: Rect2i, shape: Callable) -> Array:
+	var found: Array = []
+	for piece: Dictionary in _pieces(area, shape):
+		for tile: Vector2i in piece.tiles:
+			if tiles.has_point(tile):
+				found.append(piece.node)
+				break
+	return found
+
+## The one piece a click at `point` removes: the newest one covering that tile. A wall counts only when the click
+## is nearest to its edge.
+static func erasable_at(area: Node, point: Vector3, shape: Callable) -> Node:
+	var tile := TileSpace.to_tile(point)
+	var edge := edge_at(point)
+	var hit: Node = null
+	for piece: Dictionary in _pieces(area, shape):
+		if tile in piece.tiles and (not piece.wall or piece.rot == edge):
+			hit = piece.node
+	return hit
+
+## `{node, tiles, rot, wall}` for every erasable node, in tree order.
+static func _pieces(area: Node, shape: Callable) -> Array:
+	var out: Array = []
+	_gather(area, Transform3D.IDENTITY, area, shape, out)
+	return out
+
+static func _gather(node: Node, parent: Transform3D, area: Node, shape: Callable, out: Array) -> void:
+	var here := parent
+	if node != area and node is Node3D:
+		here = parent * (node as Node3D).transform
+	var script: Script = node.get_script()
+	if node != area and (script == MapObject or script == MapItemSpawn) and (node.owner == null or node.owner == area):
+		var rot := posmod(roundi(atan2(-here.basis.x.z, here.basis.x.x) / (PI / 2.0)), 4)
+		var info := {"size": Vector2i.ONE, "wall": false}
+		if script == MapObject:
+			info = shape.call(node.key)
+		out.append({"node": node, "tiles": _footprint(TileSpace.to_tile(here.origin), info.size, rot),
+			"rot": rot, "wall": info.wall})
+	for child in node.get_children():
+		_gather(child, here, area, shape, out)
+
+## Tiles a piece covers: east and north of its anchor, turned about it.
+static func _footprint(anchor: Vector2i, size: Vector2i, rot: int) -> Array:
+	var tiles: Array = []
+	for dx in size.x:
+		for dy in size.y:
+			var offset := Vector2i(dx, dy)
+			for _turn in rot:
+				offset = Vector2i(-offset.y, offset.x)
+			tiles.append(anchor + offset)
+	return tiles
 
 static func new_ground(surface: String, tiles: Rect2i) -> Node3D:
 	var node: Node3D = MapGround.new()

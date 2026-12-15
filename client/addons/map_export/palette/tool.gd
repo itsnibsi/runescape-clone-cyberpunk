@@ -76,9 +76,15 @@ func _placements(from: Vector3, to: Vector3) -> Array:
 func _show_preview(area: Node3D) -> void:
 	clear_preview()
 	var from: Vector3 = _drag_from if _drag_from != null else _point
-	if dock.mode() == Dock.Mode.ERASE:
-		return
 	_preview = Node3D.new()
+	if dock.mode() == Dock.Mode.ERASE:
+		if _drag_from == null:
+			return
+		var box := Ops.new_ground("grass", Ops.rect(from, _point))
+		box.position.y = 0.05
+		_preview.add_child(box)
+		area.add_child(_preview, false, Node.INTERNAL_MODE_BACK)
+		return
 	if dock.mode() == Dock.Mode.CAPTURE:
 		var frame := Ops.new_ground("grass", Ops.rect(from, _point))
 		frame.position.y = 0.05
@@ -113,7 +119,8 @@ func _show_preview(area: Node3D) -> void:
 func _commit(area: Node3D, from: Vector3, to: Vector3) -> void:
 	clear_preview()
 	if dock.mode() == Dock.Mode.ERASE:
-		return  # step 2
+		_erase(area, from, to)
+		return
 	if dock.mode() == Dock.Mode.CAPTURE:
 		_capture(area, from, to)
 		return
@@ -143,6 +150,29 @@ func _commit(area: Node3D, from: Vector3, to: Vector3) -> void:
 		_add(area, folder, area)
 	for node: Node in nodes:
 		_add(folder, node, area)
+	undo.commit_action()
+
+## Remove the piece under a click, or every piece inside a dragged rectangle, as one undo step.
+func _erase(area: Node3D, from: Vector3, to: Vector3) -> void:
+	var shape := func(key: String) -> Dictionary:
+		var def: Dictionary = Catalogue.library().object(key)
+		return {"size": Vector2i(def.width, def.length), "wall": def.wall}
+	var doomed: Array
+	if TileSpace.to_tile(from) == TileSpace.to_tile(to):
+		var hit := Ops.erasable_at(area, to, shape)
+		doomed = [] if hit == null else [hit]
+	else:
+		doomed = Ops.erasable_in(area, Ops.rect(from, to), shape)
+	if doomed.is_empty():
+		return
+	undo.create_action("Map palette: erase", UndoRedo.MERGE_DISABLE, area)
+	for node: Node in doomed:
+		var parent := node.get_parent()
+		undo.add_do_method(parent, &"remove_child", node)
+		undo.add_undo_method(parent, &"add_child", node, true)
+		undo.add_undo_method(parent, &"move_child", node, node.get_index())
+		undo.add_undo_method(node, &"set_owner", area)
+		undo.add_undo_reference(node)
 	undo.commit_action()
 
 ## Keep what is placed inside the dragged rectangle as a template.

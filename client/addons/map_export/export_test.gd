@@ -14,7 +14,7 @@ func _initialize() -> void:
 		return
 	for test: Callable in [_exact_output.bind(exporter), _bad_scenes.bind(exporter), _movement.bind(exporter),
 			_squares.bind(exporter), _models, _palette.bind(exporter), _items.bind(exporter), _levels.bind(exporter),
-			_painted.bind(exporter), _shaping.bind(exporter), _templates, _toolbar]:
+			_painted.bind(exporter), _shaping.bind(exporter), _templates, _toolbar, _erase]:
 		# A script error stops a test and yields null, which must not read as a pass.
 		if test.call() != true:
 			_failures.append("%s did not finish" % test.get_method())
@@ -273,6 +273,56 @@ func _models() -> bool:
 		_failures.append("a 2x2 model passed as 1x1")
 	if not check.problem("nothing.tscn", 1, 1).contains("missing"):
 		_failures.append("a missing model passed")
+	return true
+
+## What Erase takes and what it leaves, before any mouse is involved.
+func _erase() -> bool:
+	var ops: Script = load(DIR + "palette/ops.gd")
+	var root := _area()
+	var spawn := _add(root, "map_player_spawn", "Spawn", Vector3(0.5, 0, -0.5))
+	var big := _add(root, "map_object", "Big", Vector3(4.5, 0, -4.5))  # 2x1, anchor tile (4, 4)
+	big.key = "big"
+	var wall_n := _add(root, "map_object", "WallN", Vector3(1.5, 0, -1.5))  # tile (1, 1), rot 0
+	wall_n.key = "wall"
+	var wall_e := _add(root, "map_object", "WallE", Vector3(1.5, 0, -1.5))
+	wall_e.key = "wall"
+	wall_e.rotation_degrees.y = -90.0  # east: rot 3
+	var item := _add(root, "map_item_spawn", "Item", Vector3(7.5, 0, -7.5))
+	item.key = "item.scrap_steel"
+	var ground := _ground(root, "Dirt", "dirt", Vector2i(10, 10), Vector3.ZERO)
+	var shape := func(key: String) -> Dictionary:
+		return {"size": Vector2i(2, 1) if key == "big" else Vector2i.ONE, "wall": key == "wall"}
+	# A rectangle takes every piece it touches, including the far tile of a big one, and nothing else.
+	var all: Array = ops.erasable_in(root, Rect2i(0, 0, 10, 10), shape)
+	if all.size() != 4 or spawn in all or ground in all or root in all:
+		_failures.append("whole-map erase took %d nodes" % all.size())
+	var touching: Array = ops.erasable_in(root, Rect2i(5, 4, 1, 1), shape)
+	if touching != [big]:
+		_failures.append("far tile of a big piece: %s" % [touching])
+	if not ops.erasable_in(root, Rect2i(5, 5, 2, 2), shape).is_empty():
+		_failures.append("empty rectangle took something")
+	# A click on a tile with two walls takes the wall whose edge is nearest.
+	if ops.erasable_at(root, Vector3(1.5, 0, -1.95), shape) != wall_n:
+		_failures.append("click near the north edge")
+	if ops.erasable_at(root, Vector3(1.95, 0, -1.5), shape) != wall_e:
+		_failures.append("click near the east edge")
+	if ops.erasable_at(root, Vector3(1.5, 0, -1.05), shape) != null:
+		_failures.append("click near an edge with no wall took something")
+	if ops.erasable_at(root, Vector3(5.5, 0, -4.5), shape) != big:
+		_failures.append("click on a big piece's far tile")
+	# Turned big piece: rot 1 turns east-footprint to north.
+	big.rotation_degrees.y = 90.0
+	if ops.erasable_in(root, Rect2i(4, 5, 1, 1), shape) != [big]:
+		_failures.append("turned footprint")
+	# Anything inside an instanced scene belongs to that scene.
+	var inner := Node3D.new()
+	root.add_child(inner)
+	inner.owner = root
+	var owned := _add(inner, "map_object", "Owned", Vector3(8.5, 0, -8.5))
+	owned.key = "wall"
+	owned.owner = inner
+	if owned in ops.erasable_in(root, Rect2i(0, 0, 10, 10), shape):
+		_failures.append("took a piece owned by an instanced scene")
 	return true
 
 ## The palette toolbar: every mode has exactly one button.

@@ -49,7 +49,7 @@ The **Map palette** dock:
 | Place | Pick a piece (search or filter by category); a preview follows the cursor; `R` turns it; click places |
 | Wall | Pick a wall piece and drag along tile edges |
 | Ground | Pick a surface and drag a rectangle |
-| Erase | Click or drag a rectangle to remove pieces (arrives in the next step) |
+| Erase | Click removes the piece, wall or item under the cursor; drag a rectangle removes all inside it. One undo step. Never touches `PlayerSpawn`, ground or pieces inside an instanced scene |
 | Capture | Name a template, then drag a rectangle round the pieces to keep |
 | Stamp | Pick a saved template; click places it; `R` turns it |
 
