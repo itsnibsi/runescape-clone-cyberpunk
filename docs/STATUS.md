@@ -11,10 +11,10 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   Erase (ray-picked, highlighted, one undo step), World Doctor markers in the 3D view, `::show height|chunks`.
 - **Worldsmith (item 10) is done and signed off** (slice 3: searchable hierarchy dock with Frame, `studio godot route` client-frame
   profiler, six starter templates; `plans/done/`).
-- **Open:** 9 World Doctor (built), 12 Simulation Lab (seeded runs, progression); each has its first slice built.
+- **World Doctor (item 9) is done** (play check confirmed). **Open:** 12 Simulation Lab (seeded runs, progression); its first slice is built.
 
 ## Waiting for you
-- **Next:** your pick: Simulation Lab (item 12), or the World Doctor play check (item 9).
+- **Next:** Simulation Lab (item 12) is the only open Jig item; a plan for its next slice needs your approval.
 - `decision-log.md`: calls I made while you were away; reverse any you disagree with.
 - Still proposed: none.
 

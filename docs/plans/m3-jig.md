@@ -6,7 +6,7 @@ updated: 2026-12-15
 ---
 # Milestone 3: Jig (`tools/studio` & Godot Editor Suite)
 
-Status: Items 1-8 and 11 are done for now (2026-12-15; what each left out is in the backlog). Open: 9 (World Doctor: built, waits for your play check of the World tab), 12 (Simulation Lab).
+Status: Items 1-8 and 11 are done for now (2026-12-15; what each left out is in the backlog). Open: 12 (Simulation Lab).
 Origin: the Jig proposal ([archive](../archive/2026-12-14-jig-proposal.md), 61 KB: read one section, never whole), adapted to the project's settled architecture and decisions below.
 Predecessor work: close out remaining [m2-roadmap.md](done/m2-roadmap.md) F5 performance verification and Steps 3–5 of [2026-12-14-dev-tools-overhaul.md](done/2026-12-14-dev-tools-overhaul.md) alongside Phase 0.
 
@@ -39,7 +39,7 @@ Phases 0–2 are gated on proving one end-to-end creator workflow on **The level
 ### Priority 1 — High (UI v2 & Worldsmith)
 7. [x] **UI Atlas v2: widgets, Theme Variations & Gallery** (`done/2026-12-14-ui-atlas-v2-widgets.md`) — composable UI widgets, Theme Type Variations, Settings scale + item diff, upgraded Gallery.
 8. [x] **Runtime UI Inspector & visual regression** (`done/2026-12-14-ui-inspector-and-visual-regression.md`) — click-to-inspect overlay, layout/clipping diagnostics, screenshot regression, `GdUnit4` spike.
-9. [ ] **Worldsmith: named anchors & World Doctor** (`2026-12-14-worldsmith-anchors-and-doctor.md`) — unified `PLACES`/`dev/marks.toml` anchors, connectivity/spawn/reachability/station/chunk checks with viewport focus.
+9. [x] **Worldsmith: named anchors & World Doctor** (`done/2026-12-14-worldsmith-anchors-and-doctor.md`) — unified `PLACES`/`dev/marks.toml` anchors, connectivity/spawn/reachability/station/chunk checks with viewport focus.
 10. [x] **Worldsmith: hierarchy, overlays & route profiler** (`done/2026-12-14-worldsmith-editor-and-profiler.md`) — area hierarchy dock, debug layers, spatial templates, 16.67 ms vs 100 ms profiler + Junction-to-Acres benchmark.
 
 ### Priority 2 — Medium (Observability & Balance)

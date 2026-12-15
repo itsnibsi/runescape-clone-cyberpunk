@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 milestone: m3
 depends: []
 updated: 2026-12-15
@@ -51,4 +51,4 @@ Multi-square streaming timings, chunk-state layers, the hierarchy dock, template
 - 2026-12-15: steps 2 and 3 built: `studio world-doctor` (`content-check --world`), reachability across levels (`shared::climb` mirrors `climbing.luau`; a server test runs the script on every kind and turn), wall-aware approach, `RB-WORLD-001` for broken climbs; the same checks run in `content-check`, so CI has them. The real maps are clean: 109,974 tiles on levels -1, 0, 1. Dropped as already enforced by the map loader: NPC on a wall, off-ground tiles, height steps, station boards. Step 4 (Jig World tab) next.
 - 2026-12-15: step 4 built, waiting for your play check: Jig **World** tab (`addons/jig/world_tab.gd`, `world_model.gd` tested in `model_test.gd`). Diagnostics now carry `tile`. Selecting a row opens the area scene and selects the node; it does not move the 3D camera (no editor API), so you press `F`. Indexing a scene takes ~0.1 s (junction, 734 keyed nodes); only the lookup was run headless, the click-through needs your editor.
 - 2026-12-15: your play check showed the tab judging stale maps (the doctor reads `content/maps/`). Fix: Run saves the scenes and exports when they differ; saving an area scene now exports on its own (`map_export/auto_export` editor setting, ~2 s); the exporter skips files that did not change. `studio godot plugin` could not run while your editor holds `~client_ext.dll`.
-
+- 2026-12-15: you confirmed the World tab play check (after the stale-maps fix). Done.

@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 milestone: m3
 depends: []
 updated: 2026-12-15
@@ -29,3 +29,4 @@ Goal: establish stable named spatial anchors across the world and build **World 
 ## Log
 - 2026-12-15 (status before the spring clean): **proposed 2026-12-14, waiting for approval.** Part of [m3-jig.md](m3-jig.md) (Priority 1 — High). Depends on `2026-12-14-jig-plugin-shell.md` and `2026-12-14-dev-tools-overhaul.md` Steps 3–5.
 - 2026-12-15: slice 1: `tools/content-check/src/world.rs`, flood fill from start and Line stations over NPCs, items, usable objects; 108,913 tiles reached on the real maps, none stranded.
+- 2026-12-15: you confirmed the World tab play check (after the stale-maps fix). Done.
