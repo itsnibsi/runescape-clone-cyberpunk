@@ -394,7 +394,8 @@ func _draw_overlays() -> void:
 			var there: Array = ground.ids_by_tile()[tile]
 			ids[tile] = [" ".join(there.map(func(g: int) -> String: return "g%d" % g)),
 				TileSpace.to_world(Vector2(tile), 0.05)]
-	overlays.update(_library, TileSpace.to_tile(views[own].position), plane, pointer, ids)
+	var squares: Dictionary = map.square_states() if overlays.is_on("chunks") else {}
+	overlays.update(_library, TileSpace.to_tile(views[own].position), plane, pointer, ids, squares)
 
 ## The enemy strip, what is true of us and the low health rim, from what the views already know.
 func _draw_combat(delta: float) -> void:

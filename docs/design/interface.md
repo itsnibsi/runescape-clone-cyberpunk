@@ -10,7 +10,7 @@ Code: `client/scripts/ui/` (`layout.gd` data, `window_manager.gd`, `ui_window.gd
 `Esc` > Settings: pages listed on the left, the chosen one on the right (`ui/options_panel.gd`), in a window of fixed size (900 x 600, sized for a 1080p screen); a long page scrolls. What it sets belongs
 to the computer, not the character: `scripts/preferences.gd` keeps it in `user://settings.cfg` (smoke tests and
 screenshots use none). **Display** sets window opacity, click-through for the message lines, and the `F1` figures. **Developer** (developer builds) switches the debug
-overlays (`dev_overlays.gd`: grid, collision, path to the pointer, entity ids, interest radius; also
+overlays (`dev_overlays.gd`: grid, collision, path to the pointer, entity ids, interest radius, terrain height, map-square streaming; also
 `::show <name> | off`), holds, steps and resumes the server's ticks, and removes spawned creatures.
 
 **Accessibility page:** Reduce motion (click marks and experience gains appear where they end up) and Reduce flicker (lamps

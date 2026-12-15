@@ -14,6 +14,8 @@ const NAMES := {
 	"ids": "Entity ids",
 	"interest": "Interest radius",
 	"spawns": "NPC spawns, wander and leash",
+	"height": "Terrain height",
+	"chunks": "Map squares loaded",
 	"ui": "UI inspector",
 }
 
@@ -25,6 +27,12 @@ const WALLS := {  # bit -> the edge's two corners, from the tile's south-west on
 }
 const CORNERS := {32: Vector2(1, 1), 64: Vector2(1, 0), 128: Vector2(0, 0), 256: Vector2(0, 1)}
 const WATER := 1024
+
+## `MapView.square_states()` -> the colour a square's border is drawn in.
+const CHUNK_COLOURS := {
+	"shown": Color(0.3, 1.0, 0.4, 0.95), "built": Color(0.3, 0.9, 1.0, 0.95), "building": Color(1.0, 0.85, 0.2, 0.95),
+	"waiting": Color(1.0, 1.0, 1.0, 0.8), "none": Color(0.5, 0.5, 0.5, 0.5),
+}
 
 ## Tiles drawn each way from the player.
 const REACH := 17
@@ -43,7 +51,7 @@ func _init() -> void:
 	material.vertex_color_use_as_albedo = true
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	for name: String in ["grid", "collision", "path", "interest", "spawns"]:
+	for name: String in ["grid", "collision", "path", "interest", "spawns", "height", "chunks"]:
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = ImmediateMesh.new()
 		mesh.material_override = material
@@ -73,7 +81,7 @@ func shown() -> Array:
 
 ## Called each frame. `library` is the loaded `ContentLibrary`; `own` the player's tile, `pointer` the tile under the
 ## mouse or null, `ids` what to write where, as `key -> [text, world position]`.
-func update(library: RefCounted, own: Vector2i, level: int, pointer: Variant, ids: Dictionary) -> void:
+func update(library: RefCounted, own: Vector2i, level: int, pointer: Variant, ids: Dictionary, squares := {}) -> void:
 	var here := [own, level]
 	if is_on("grid") and _built.get("grid") != here:
 		_built.grid = here
@@ -87,6 +95,12 @@ func update(library: RefCounted, own: Vector2i, level: int, pointer: Variant, id
 	if is_on("spawns") and _built.get("spawns") != here and library != null:
 		_built.spawns = here
 		_spawns(library, own, level)
+	if is_on("height") and _built.get("height") != here:
+		_built.height = here
+		_height(own)
+	if is_on("chunks") and _built.get("chunks") != [squares, level]:
+		_built.chunks = [squares.duplicate(), level]
+		_chunks(squares)
 	var route := [own, level, pointer]
 	if is_on("path") and _built.get("path") != route and library != null:
 		_built.path = route
@@ -159,6 +173,51 @@ func _collision(library: RefCounted, own: Vector2i, level: int) -> void:
 	var mesh := _begin("collision", Mesh.PRIMITIVE_TRIANGLES)
 	for quad: Array in quads:
 		_quad(mesh, quad[0], quad[1])
+	mesh.surface_end()
+
+## Each tile near the player tinted by how high its ground is, low blue to high orange, so slopes and steps show.
+func _height(own: Vector2i) -> void:
+	_meshes.height.mesh.clear_surfaces()
+	var low := own - Vector2i(REACH, REACH)
+	var high := own + Vector2i(REACH + 1, REACH + 1)
+	var lowest := INF
+	var highest := -INF
+	for x in range(low.x, high.x + 1):
+		for y in range(low.y, high.y + 1):
+			var h := TileSpace.corner(x, y)
+			lowest = minf(lowest, h)
+			highest = maxf(highest, h)
+	var span := maxf(highest - lowest, 0.5)
+	var mesh := _begin("height", Mesh.PRIMITIVE_TRIANGLES)
+	for x in range(low.x, high.x):
+		for y in range(low.y, high.y):
+			var corners := []
+			var mean := 0.0
+			for at: Vector2 in [Vector2(x, y), Vector2(x + 1, y), Vector2(x + 1, y + 1), Vector2(x, y + 1)]:
+				corners.append(_point(at, LIFT))
+				mean += TileSpace.corner(int(at.x), int(at.y)) / 4.0
+			var t := (mean - lowest) / span
+			var colour := Color(0.2, 0.5, 1.0).lerp(Color(1.0, 0.6, 0.1), t)
+			colour.a = 0.35
+			_quad(mesh, corners, colour)
+	mesh.surface_end()
+
+## The border of each map square the map view knows about, coloured by where it is in being built: green drawn, cyan
+## built and waiting, yellow being built, white wanted but not started, grey with no map. `squares` is
+## `MapView.square_states()`.
+func _chunks(squares: Dictionary) -> void:
+	_meshes.chunks.mesh.clear_surfaces()
+	if squares.is_empty():
+		return
+	var mesh := _begin("chunks", Mesh.PRIMITIVE_LINES)
+	var size := 64
+	for square: Vector2i in squares:
+		var colour: Color = CHUNK_COLOURS[squares[square]]
+		var origin := square * size
+		for i in size:
+			for edge: Array in [[Vector2(i, 0), Vector2(i + 1, 0)], [Vector2(i, size), Vector2(i + 1, size)],
+					[Vector2(0, i), Vector2(0, i + 1)], [Vector2(size, i), Vector2(size, i + 1)]]:
+				_line(mesh, Vector2(origin) + edge[0], Vector2(origin) + edge[1], colour, LIFT * 3.0)
 	mesh.surface_end()
 
 ## The square things come into view in, and the larger one they are dropped beyond.

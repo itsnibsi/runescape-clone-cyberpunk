@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: playtest
 milestone: m3
 depends: [2026-12-14-worldsmith-editor-and-profiler.md]
 updated: 2026-12-15
@@ -49,3 +49,4 @@ moving the editor camera to a finding (no editor API).
 - 2026-12-15: Erase click now picks by ray against piece boxes with a red highlight (drag highlights everything in the rectangle); replaces the nearest-edge rule. export_test passes; needs your play check.
 - 2026-12-15: Erase hover tooltip ("Erase: <piece>", "Erase: N pieces"); light bounds fixed.
 - 2026-12-15: step 3 built: `WorldModel.markers` (tested in model_test), `world_gizmo.gd` gizmo plugin on the area root, `Clear markers` button. `studio godot plugin` not run (editor open); needs your play check.
+- 2026-12-15: step 4 built: `::show height` (tile tint by ground height) and `::show chunks` (5x5 squares by streaming state, `MapView.square_states()`); world smoke passes with both drawn. Needs your look in the game.

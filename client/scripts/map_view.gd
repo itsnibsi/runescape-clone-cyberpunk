@@ -275,6 +275,27 @@ func _targets_of(root: Node3D) -> Array:
 			found.append(target)
 	return found
 
+## Where every square within preload range of the player's own is: `Vector2i -> "shown" | "built" | "building" |
+## "waiting" | "none"` (no map data), for the chunk overlay.
+func square_states() -> Dictionary:
+	var states := {}
+	if _centre == null:
+		return states
+	for dx in range(-PRELOAD, PRELOAD + 1):
+		for dy in range(-PRELOAD, PRELOAD + 1):
+			var key := Vector3i(_centre.x + dx, _centre.y + dy, _plane)
+			var state := "waiting"
+			if _shown.has(key):
+				state = "shown"
+			elif _built.has(key):
+				state = "built"
+			elif _jobs.has(key):
+				state = "building"
+			elif _square_data(key).is_empty():
+				state = "none"
+			states[Vector2i(key.x, key.y)] = state
+	return states
+
 ## The shown squares of the player's own level, as Vector2i.
 func loaded_squares() -> Array:
 	var squares := []
