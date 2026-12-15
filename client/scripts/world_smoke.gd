@@ -28,6 +28,7 @@ func run(_args: PackedStringArray) -> void:
 	var meshes: int = world.map.find_children("*", "MeshInstance3D", true, false).size()
 	if meshes < 100:
 		return _fail("only %d meshes in the world" % meshes)
+	world.set_process(false)  # the world's own show_around, every frame, would pull the map back to the player
 	world.map.show_around(Vector2i(700, 700))
 	if not world.map.loaded_squares().is_empty():
 		return _fail("far squares were not dropped")
@@ -36,8 +37,14 @@ func run(_args: PackedStringArray) -> void:
 	for sx in range(0, 3):
 		for sy in range(-1, 2):
 			east.append(Vector2i(sx, sy))
-	if world.map.loaded_squares() != east:
-		return _fail("a neighbouring square was not loaded")
+	if not world.map.loaded_squares().has(Vector2i(1, 0)):
+		return _fail("the square you arrive on was not there at once")
+	# Called every frame, as the world does for the player.
+	if not await _until(func() -> bool:
+		world.map.show_around(Vector2i(70, 32))
+		return world.map.loaded_squares() == east):
+		return _fail("a neighbouring square was not loaded: %s" % [world.map.loaded_squares()])
+	world.set_process(true)
 
 	var own: int = conn.own_id()
 	var size: Vector2 = world.get_viewport().get_visible_rect().size

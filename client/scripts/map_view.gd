@@ -24,6 +24,10 @@ const VIEW := 1
 const PRELOAD := 2
 ## Microseconds a frame may spend building ahead; one step may run over it.
 const BUDGET_USEC := 3000
+## The same while squares in view are still missing (after arriving somewhere new).
+const OWED_BUDGET_USEC := 8000
+## Children of a square left behind that are freed in one frame; a whole square at once took up to 18 ms.
+const FREE_CHUNK := 100
 
 var _built := {}  # Vector3i (sx, sy, plane) -> Node3D, in the tree or waiting beside it
 var _shown := {}  # Vector3i -> true, for those in the tree
@@ -39,6 +43,7 @@ var _centre: Variant = null  # Vector3i (sx, sy, plane)
 var _walls := {}  # Vector3i square key -> {edge (see cutaway.gd) -> holder node}, for squares in the tree
 var _cut_for: Array = []  # what the walls were last lowered for
 var _plane := 0
+var _near := {}  # Vector3i -> true, the squares in view around the centre
 var _noise_texture: Texture2D
 ## The longest single build step and the last square's attach, in microseconds, for the dev view and screenshots.
 var worst_step_usec := 0
@@ -80,22 +85,25 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 		return
 	var centre := Vector3i(floori(tile.x / float(SQUARE)), floori(tile.y / float(SQUARE)), plane)
 	if centre == _centre:
+		for key: Vector3i in _near:
+			if _built.has(key) and not _shown.has(key) and not _waiting.has(key):
+				_waiting.append(key)
 		if not _waiting.is_empty():
 			_attach(_waiting.pop_front())
 		elif not _stale.is_empty():
-			var began := Time.get_ticks_usec()
-			_stale.pop_back().free()
-			_note("free", began)
+			_free_some()
 		else:
 			_build_ahead()
 		return
 	# Walking into the next square, what comes into view is a square away, in the haze: it can arrive over a few frames.
-	# Arriving anywhere else, everything has to be there at once.
+	# Arriving anywhere else, only the square you stand on has to be there at once; the rest of what is in view is
+	# built over the next frames, nearest first, and comes in as it is done.
 	var walked: bool = _centre != null and centre.z == _centre.z and absi(centre.x - _centre.x) <= 1 and absi(centre.y - _centre.y) <= 1
 	_centre = centre
 	_plane = plane
 	_prepare()
 	var near := _around(centre, VIEW)
+	_near = near
 	var ahead := _around(centre, PRELOAD)
 	for key: Vector3i in _shown.keys():
 		if not near.has(key):
@@ -113,9 +121,12 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 	_waiting.clear()
 	for key: Vector3i in near:
 		if not _built.has(key) and not _square_data(key).is_empty():
-			# Needed now: finish it at once.
-			while not _step(key):
-				pass
+			if walked or key == centre:
+				# Needed now: finish it at once.
+				while not _step(key):
+					pass
+			elif not _jobs.has(key):
+				_jobs[key] = {}
 		if _built.has(key) and not _shown.has(key):
 			if walked:
 				_waiting.append(key)
@@ -152,8 +163,35 @@ func _around(centre: Vector3i, reach: int) -> Dictionary:
 ## Spend this frame's budget on the squares waiting to be built.
 func _build_ahead() -> void:
 	var started := Time.get_ticks_usec()
-	while not _jobs.is_empty() and Time.get_ticks_usec() - started < BUDGET_USEC:
-		_step(_jobs.keys()[0])
+	var budget := OWED_BUDGET_USEC if _owes_view() else BUDGET_USEC
+	while not _jobs.is_empty() and Time.get_ticks_usec() - started < budget:
+		_step(_next_job())
+
+## True while a square in view is not built yet.
+func _owes_view() -> bool:
+	for key: Vector3i in _near:
+		if not _built.has(key) and _jobs.has(key):
+			return true
+	return false
+
+## The job to work on: one in view before one only being prepared.
+func _next_job() -> Vector3i:
+	for key: Vector3i in _jobs:
+		if _near.has(key):
+			return key
+	return _jobs.keys()[0]
+
+## Free a square left behind a piece at a time, so no frame pays for all of its nodes.
+func _free_some() -> void:
+	var began := Time.get_ticks_usec()
+	var square: Node3D = _stale.back()
+	var count := square.get_child_count()
+	if count > FREE_CHUNK:
+		for i in FREE_CHUNK:
+			square.get_child(count - 1 - i).free()
+	else:
+		_stale.pop_back().free()
+	_note("free", began)
 
 ## One piece of the work of building square `key` (reading a neighbour, loading one model, its ground, its water, or
 ## some of what stands on it); true once it is built. Starts the job if there is none.
