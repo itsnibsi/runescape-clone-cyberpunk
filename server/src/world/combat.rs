@@ -22,7 +22,7 @@ use shared::constants::{TICKS_PER_BEAT, step_ticks};
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::inventory::ItemStack;
-use shared::pathfinding::{find_path, find_path_to};
+use shared::pathfinding::{find_path, find_path_avoiding};
 use shared::protocol::{Effect, EntityMove, HitKind, ServerMessage};
 use shared::reach::{Footprint, in_reach, line_of_fire};
 use shared::skills::Skill;
@@ -97,9 +97,9 @@ pub(super) fn wake_at(clinics: &[TileCoord], spawn: TileCoord, from: TileCoord) 
 /// A dead NPC, waiting to stand at home again.
 #[derive(Clone, Debug)]
 pub(super) struct Respawn {
-    at: u64,
-    id: u32,
-    npc: Npc,
+    pub(super) at: u64,
+    pub(super) id: u32,
+    pub(super) npc: Npc,
 }
 
 /// What goes into a swing.
@@ -915,11 +915,15 @@ impl World {
             return Some(None);
         }
         let goal = TileCoord::new(there.x, there.y, there.plane);
-        let path = find_path_to(&self.collision, here, goal, |t| {
-            in_reach(&self.collision, t, &there, false)
-        });
-        let step = *path.steps.first()?;
+        // The others in the pack are walls, so each takes its own side or waits behind.
+        let crowded = self.crowded_for(id, npc.scene.size);
+        let reach = |t| in_reach(&self.collision, t, &there, false);
+        let path = find_path_avoiding(&self.collision, here, goal, reach, crowded);
         let npc = self.npcs.get_mut(&id)?;
+        let Some(&step) = path.steps.first() else {
+            npc.busy = step_ticks(true);
+            return Some(None);
+        };
         npc.pos = step;
         npc.path.clear();
         npc.busy = step_ticks(true);
@@ -970,7 +974,12 @@ impl World {
             .partition(|r| r.at <= tick);
         self.respawning = waiting;
         for r in due {
-            self.npcs.insert(r.id, r.npc);
+            // Nobody appears on top of somebody; it tries again next tick.
+            if self.crowded_for(r.id, r.npc.scene.size)(r.npc.pos) {
+                self.respawning.push(r);
+            } else {
+                self.npcs.insert(r.id, r.npc);
+            }
         }
     }
 

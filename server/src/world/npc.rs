@@ -11,10 +11,10 @@ use super::scene::{Movement, SceneNpc};
 use shared::collision::CollisionMap;
 use shared::constants::{TICKS_PER_BEAT, step_ticks};
 use shared::coords::TileCoord;
-use shared::pathfinding::find_path;
+use shared::pathfinding::{find_path, find_path_avoiding};
 use shared::protocol::EntityMove;
 use shared::reach::Footprint;
-use std::collections::VecDeque;
+use std::collections::{BTreeSet, VecDeque};
 
 /// An NPC someone is coming to talk to stops once they are this close.
 pub const NOTICE_RADIUS: i64 = 5;
@@ -22,6 +22,8 @@ pub const NOTICE_RADIUS: i64 = 5;
 pub const LINGER_BEATS: u64 = 8;
 /// Rest between one walk and the next, shortest and longest.
 const PAUSE_BEATS: (u64, u64) = (4, 12);
+/// How long a walker with no way round another NPC waits before it squeezes past.
+pub const SQUEEZE_TICKS: u64 = 3 * TICKS_PER_BEAT;
 /// SplitMix64: small, seedable and the same everywhere, which is all the world needs.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Rng(pub(super) u64);
@@ -70,6 +72,8 @@ pub(super) struct Npc {
     pub(super) linger: u64,
     /// Which of its lines it says next.
     pub(super) line: usize,
+    /// Ticks it has stood waiting for another NPC to get out of its way.
+    pub(super) blocked: u64,
     pub(super) creature: Creature,
 }
 
@@ -84,6 +88,7 @@ impl Npc {
             stop: 0,
             linger: 0,
             line: 0,
+            blocked: 0,
             creature: Creature {
                 health: scene.life.fight.as_ref().map_or(0, |f| f.health),
                 ..Creature::default()
@@ -145,6 +150,66 @@ impl Npc {
 }
 
 impl World {
+    /// Whether a tile is one where NPC `id`, `size` tiles wide, would overlap another NPC. The others are read once,
+    /// so a search can ask about thousands of tiles.
+    pub(super) fn crowded_for(&self, id: u32, size: u8) -> impl Fn(TileCoord) -> bool + use<> {
+        let mut taken = BTreeSet::new();
+        for (&other, npc) in &self.npcs {
+            if other == id {
+                continue;
+            }
+            let at = npc.footprint();
+            for x in at.x..at.x + at.width {
+                for y in at.y..at.y + at.length {
+                    taken.insert((at.plane, x, y));
+                }
+            }
+        }
+        let size = i32::from(size);
+        move |t: TileCoord| {
+            (t.x..t.x + size).any(|x| (t.y..t.y + size).any(|y| taken.contains(&(t.plane, x, y))))
+        }
+    }
+
+    /// The tile NPC `id` walks onto now, if any: the next one on its path, a way round whoever is standing there, or
+    /// with no way round nothing until it has waited long enough to squeeze past.
+    fn walking_step(&mut self, id: u32) -> Option<TileCoord> {
+        let npc = self.npcs.get(&id)?;
+        let next = *npc.path.front()?;
+        let crowded = self.crowded_for(id, npc.scene.size);
+        if !crowded(next) {
+            let npc = self.npcs.get_mut(&id)?;
+            npc.blocked = 0;
+            return npc.path.pop_front();
+        }
+        let (here, home, goal) = (npc.pos, npc.scene.pos, *npc.path.back()?);
+        let strolling = matches!(npc.scene.life.movement,
+            Movement::Wander(r) if chebyshev(home, here) <= i64::from(r));
+        // A stroll is not worth a detour, and nobody can finish a walk on top of somebody.
+        if strolling || crowded(goal) && npc.path.len() == 1 {
+            let npc = self.npcs.get_mut(&id)?;
+            npc.path.clear();
+            npc.blocked = 0;
+            npc.pause = TICKS_PER_BEAT;
+            npc.busy = TICKS_PER_BEAT;
+            return None;
+        }
+        let waited = npc.blocked;
+        // Once a beat: a search that finds nothing covers the whole window.
+        let round = waited
+            .is_multiple_of(TICKS_PER_BEAT)
+            .then(|| find_path_avoiding(&self.collision, here, goal, |t| t == goal, &crowded));
+        let npc = self.npcs.get_mut(&id)?;
+        if let Some(found) = round.filter(|f| f.reached) {
+            npc.path = found.steps.into();
+        } else if waited < SQUEEZE_TICKS {
+            npc.blocked += 1;
+            return None;
+        }
+        npc.blocked = 0;
+        npc.path.pop_front()
+    }
+
     /// Whether a player on the way to talk to `id` has come close enough to be noticed.
     fn addressed(&self, id: u32) -> bool {
         let Some(npc) = self.npcs.get(&id) else {
@@ -181,7 +246,13 @@ impl World {
             if held || lingering || npc.busy > 0 {
                 continue;
             }
-            if let Some(step) = npc.path.pop_front() {
+            if !npc.path.is_empty() {
+                let Some(step) = self.walking_step(id) else {
+                    continue;
+                };
+                let Some(npc) = self.npcs.get_mut(&id) else {
+                    continue;
+                };
                 npc.pos = step;
                 npc.busy = step_ticks(false);
                 if npc.path.is_empty() {

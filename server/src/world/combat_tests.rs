@@ -810,3 +810,81 @@ fn wake_at_prefers_the_same_level_then_the_nearest_then_the_spawn() {
     // With none on the level, the nearest anywhere.
     assert_eq!(wake_at(&[up(50, 10), up(12, 10)], spawn, from), up(12, 10));
 }
+
+/// Dogs on these tiles, all set on one player who stands still.
+fn pack(map: CollisionMap, player: TileCoord, dogs: &[TileCoord]) -> TestWorld {
+    let fight = Fight {
+        leash: 30,
+        attack: 0,
+        strength: 0,
+        ..dog()
+    };
+    let mut s = scene(fight);
+    let one = s.npcs[0].clone();
+    s.npcs = dogs
+        .iter()
+        .map(|&pos| SceneNpc { pos, ..one.clone() })
+        .collect();
+    let cfg = WorldConfig {
+        autosave_ticks: 0,
+        ..WorldConfig::default()
+    };
+    let mut w = TestWorld::with_scene(cfg, map, s);
+    let (_, id) = joined(&mut w);
+    w.world.players.get_mut(&id).unwrap().pos = player;
+    for npc in w.world.npcs.values_mut() {
+        npc.creature.target = Some(id.0);
+    }
+    w
+}
+
+#[test]
+fn a_pack_spreads_out_round_the_player() {
+    let mut w = pack(open_map(), t(30, 40), &[t(36, 40), t(37, 40), t(38, 40)]);
+    for _ in 0..200 {
+        w.step_one();
+        let tiles: BTreeSet<_> = w.world.npcs.values().map(|n| (n.pos.x, n.pos.y)).collect();
+        assert_eq!(tiles.len(), 3);
+    }
+    for npc in w.world.npcs.values() {
+        let off = (npc.pos.x - 30).abs().max((npc.pos.y - 40).abs());
+        assert_eq!(off, 1, "{:?}", npc.pos);
+    }
+}
+
+#[test]
+fn in_a_narrow_passage_the_second_waits_until_the_first_is_gone() {
+    let mut map = open_map();
+    for x in 28..=42 {
+        map.set(t(x, 39), CollisionFlags::BLOCKED);
+        map.set(t(x, 41), CollisionFlags::BLOCKED);
+    }
+    map.set(t(29, 40), CollisionFlags::BLOCKED);
+    let mut w = pack(map, t(30, 40), &[t(34, 40), t(36, 40)]);
+    let ids: Vec<u32> = w.world.npcs.keys().copied().collect();
+    w.step(200);
+    assert_eq!(w.world.npcs[&ids[0]].pos, t(31, 40));
+    assert_eq!(w.world.npcs[&ids[1]].pos, t(32, 40));
+    w.world.npcs.remove(&ids[0]);
+    w.step(100);
+    assert_eq!(w.world.npcs[&ids[1]].pos, t(31, 40));
+}
+
+#[test]
+fn a_respawn_waits_until_its_tile_is_free() {
+    let mut w = world_with(dog(), 1);
+    let npc = w.world.npcs.remove(&DOG).unwrap();
+    let mut other = npc.clone();
+    other.creature.target = None;
+    w.world.npcs.insert(9000, other);
+    w.world.respawning.push(combat::Respawn {
+        at: 0,
+        id: DOG,
+        npc,
+    });
+    w.step(5);
+    assert!(!w.world.npcs.contains_key(&DOG));
+    w.world.npcs.remove(&9000);
+    w.step(5);
+    assert!(w.world.npcs.contains_key(&DOG));
+}

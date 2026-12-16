@@ -13,7 +13,10 @@ Code: `shared/src/{coords,collision,pathfinding}.rs`.
   ties go to the shorter path, then the earlier-discovered tile. `reached = false`. Another plane gives an empty
   path.
 - **Speed:** walk = 1 tile per beat (600 ms), run = 2 (`constants::step_ticks`). Run energy is in `interaction.md`; weight is not modelled yet.
-- **Limits:** entities are 1x1; no entity-vs-entity blocking, doors or dynamic collision, line of sight.
+- **NPCs block NPCs** (server only, not in the collision map; `find_path_avoiding`). A wanderer whose next tile is taken
+  drops the walk; a route walker or one going home goes round, and with no way round waits 3 beats and squeezes past.
+  A chasing NPC never squeezes. A respawn waits until its tile is free. Players neither block nor are blocked.
+- **Limits:** paths are searched for a 1x1 mover; no doors or other dynamic collision, line of sight.
 - **Performance** (`cargo run --release -p shared --example path_bench`, 1000 iterations each, median per search):
 
   | Case | Before | After |

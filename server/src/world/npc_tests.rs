@@ -3,7 +3,7 @@
 use crate::harness::TestWorld;
 use crate::world::demo::open_map;
 use crate::world::interest::chebyshev;
-use crate::world::npc::LINGER_BEATS;
+use crate::world::npc::{LINGER_BEATS, SQUEEZE_TICKS};
 use crate::world::player::ConnId;
 use crate::world::scene::{Movement, NpcLife, Scene, SceneNpc};
 use crate::world::{Outbound, WorldConfig};
@@ -216,4 +216,78 @@ fn talking_goes_through_the_lines_in_turn_and_only_the_talker_hears() {
         assert_eq!(said(&out, c), vec![(line.to_string(), Some(1))]);
         assert_eq!(said(&out, bystander), vec![]);
     }
+}
+
+#[test]
+fn wanderers_never_share_a_tile() {
+    let npcs = (0..6)
+        .map(|i| npc(7, 40 + i % 3, 40 + i / 3, moving(Movement::Wander(2))))
+        .collect();
+    let mut w = world(npcs);
+    for _ in 0..400 * TICKS_PER_BEAT {
+        w.step_one();
+        let tiles: std::collections::BTreeSet<_> =
+            (1..=6).map(|id| (at(&w, id).x, at(&w, id).y)).collect();
+        assert_eq!(tiles.len(), 6);
+    }
+}
+
+#[test]
+fn a_patroller_goes_round_somebody_standing_in_the_way() {
+    let route = Movement::Route(vec![t(46, 40), t(40, 40)]);
+    let mut w = world(vec![
+        npc(7, 40, 40, moving(route)),
+        npc(8, 43, 40, NpcLife::default()),
+    ]);
+    let mut arrived = false;
+    for _ in 0..100 * TICKS_PER_BEAT {
+        w.step_one();
+        assert_ne!(at(&w, 1), t(43, 40));
+        arrived |= at(&w, 1) == t(46, 40);
+    }
+    assert!(arrived);
+}
+
+#[test]
+fn two_patrollers_head_on_both_get_past() {
+    let (a, b) = (t(40, 40), t(48, 40));
+    let mut w = world(vec![
+        npc(7, a.x, a.y, moving(Movement::Route(vec![b, a]))),
+        npc(8, b.x, b.y, moving(Movement::Route(vec![a, b]))),
+    ]);
+    let (mut one, mut two) = (false, false);
+    for _ in 0..300 * TICKS_PER_BEAT {
+        w.step_one();
+        assert_ne!(at(&w, 1), at(&w, 2));
+        one |= at(&w, 1) == b;
+        two |= at(&w, 2) == a;
+    }
+    assert!(one && two);
+}
+
+#[test]
+fn with_no_way_round_a_patroller_waits_and_then_squeezes_past() {
+    let mut map = open_map();
+    for x in 38..=48 {
+        map.set(t(x, 39), CollisionFlags::BLOCKED);
+        map.set(t(x, 41), CollisionFlags::BLOCKED);
+    }
+    map.set(t(38, 40), CollisionFlags::BLOCKED);
+    map.set(t(48, 40), CollisionFlags::BLOCKED);
+    let scene = Scene {
+        npcs: vec![
+            npc(7, 40, 40, moving(Movement::Route(vec![t(46, 40)]))),
+            npc(8, 43, 40, NpcLife::default()),
+        ],
+        ..Scene::default()
+    };
+    let mut w = TestWorld::with_scene(WorldConfig::default(), map, scene);
+    let (mut waited, mut arrived) = (0u64, false);
+    for _ in 0..100 * TICKS_PER_BEAT {
+        w.step_one();
+        waited += u64::from(at(&w, 1) == t(42, 40));
+        arrived |= at(&w, 1) == t(46, 40);
+    }
+    assert!(waited >= SQUEEZE_TICKS, "waited {waited}");
+    assert!(arrived);
 }

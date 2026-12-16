@@ -42,6 +42,18 @@ pub fn find_path_to(
     nearest_to: TileCoord,
     goal: impl Fn(TileCoord) -> bool,
 ) -> PathResult {
+    find_path_avoiding(map, from, nearest_to, goal, |_| false)
+}
+
+/// As [`find_path_to`], but no step is taken onto a tile for which `blocked` holds: for obstacles that move, which
+/// are not in the collision map. The start tile is never asked about.
+pub fn find_path_avoiding(
+    map: &CollisionMap,
+    from: TileCoord,
+    nearest_to: TileCoord,
+    goal: impl Fn(TileCoord) -> bool,
+    blocked: impl Fn(TileCoord) -> bool,
+) -> PathResult {
     let half = SEARCH_SIZE / 2;
     let (ox, oy) = (from.x - half, from.y - half);
     let window = map.window(TileCoord::new(ox, oy, from.plane), SEARCH_SIZE);
@@ -74,7 +86,7 @@ pub fn find_path_to(
             let Some(next) = index_of(next_tile) else {
                 continue;
             };
-            if parent[next] != usize::MAX || !window.can_step(cur_tile, dir) {
+            if parent[next] != usize::MAX || !window.can_step(cur_tile, dir) || blocked(next_tile) {
                 continue;
             }
             parent[next] = cur;
