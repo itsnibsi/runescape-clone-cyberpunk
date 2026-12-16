@@ -250,11 +250,13 @@ func _ready() -> void:
 	help.show_commands(conn.commands())
 	if OS.is_debug_build():
 		chat.completions = PackedStringArray(conn.commands().map(func(c: Dictionary) -> String: return c.name))
-		chat.completions.append_array(["::show", "::shot"])
+		chat.completions.append_array(["::show", "::shot", "::view"])
 		help.show_places(conn.places())
 		help.show_commands([{"name": "::show", "args": "<%s> | off" % "|".join(DevOverlays.NAMES.keys()),
 			"does": "Switch a debug overlay on or off. Also under Settings in the Esc screen."},
-			{"name": "::shot", "args": "[name] [seconds]", "does": "Save a screenshot to target/shots/ in the repository."}])
+			{"name": "::shot", "args": "[name] [seconds]", "does": "Save a screenshot to target/shots/ in the repository."},
+			{"name": "::view", "args": "<%s> | reset" % "|".join(DevRender.MODES.keys()),
+				"does": "Draw the world another way. reset also shows anything hidden under Settings."}])
 	_apply_preferences()
 	bank.conn = conn
 	shop.conn = conn
@@ -527,10 +529,20 @@ func _say(text: String) -> bool:
 	if OS.is_debug_build() and (text == "::shot" or text.begins_with("::shot ")):  # and this
 		_shot_command(text.trim_prefix("::shot").strip_edges())
 		return true
+	if dev_render != null and (text == "::view" or text.begins_with("::view ")):
+		_view_command(text.trim_prefix("::view").strip_edges())
+		return true
 	if not _can_send():
 		return false
 	conn.say(text)
 	return true
+
+## `::view <mode> | reset`.
+func _view_command(what: String) -> void:
+	if what == "reset":
+		dev_render.reset()
+	elif not dev_render.set_mode(what):
+		messages.add_line("Usage: ::view <%s> | reset" % "|".join(DevRender.MODES.keys()))
 
 ## `::shot [name] [seconds]`: a frame, now or after that many seconds, as `target/shots/<name>.png` in the repository
 ## (the time if no name).

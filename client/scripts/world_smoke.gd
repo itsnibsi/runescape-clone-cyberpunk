@@ -972,6 +972,12 @@ func _dev_tools(world: Node3D, conn: Node) -> Variant:
 	world.dev_render.reset()
 	if not camera.get_cull_mask_value(13) or not options.render_kind_box("scenery").button_pressed:
 		return "Reset left scenery hidden"
+	world.chat.submit_text("::view normals")
+	if get_viewport().debug_draw != Viewport.DEBUG_DRAW_NORMAL_BUFFER or not options.render_mode_button("normals").button_pressed:
+		return "::view normals left the viewport drawing %d" % get_viewport().debug_draw
+	world.chat.submit_text("::view reset")
+	if get_viewport().debug_draw != Viewport.DEBUG_DRAW_DISABLED:
+		return "::view reset left the viewport drawing %d" % get_viewport().debug_draw
 	for name: String in ["collision", "ids", "path"]:
 		options.overlay_box(name).button_pressed = true
 	options.overlay_box("grid").button_pressed = false
