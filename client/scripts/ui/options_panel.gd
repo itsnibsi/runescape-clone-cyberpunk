@@ -25,6 +25,8 @@ signal click_through_toggled(on: bool)
 ## `name` is `reduced_motion` or `reduced_flicker`.
 signal accessibility_toggled(name: String, on: bool)
 signal overlay_toggled(name: String, on: bool)
+signal render_mode_picked(name: String)
+signal render_reset
 ## A developer command to send, such as `::tick pause`.
 signal command_pressed(text: String)
 
@@ -48,6 +50,7 @@ var _holder := MarginContainer.new()
 var _dev_view := {}  # mode -> Button
 var _boxes := {}  # overlay name -> CheckBox
 var _commands := {}  # command -> Button
+var _render_modes := {}  # mode name -> Button
 var _scale := HSlider.new()
 var _scale_label := Label.new()
 var _opacity := HSlider.new()
@@ -61,8 +64,9 @@ var _key_buttons := {}  # "action:index" -> Button
 var _waiting := ""  # the key button waiting for a press, as "action:index"
 var _notice := Label.new()
 
-## `overlays` is `name -> title`; `developer` adds the Developer page; `binds` (a `keybinds.gd`) adds Controls.
-func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null) -> void:
+## `overlays` and `render_modes` are `name -> title`; `developer` adds the Developer page; `binds` (a `keybinds.gd`) adds
+## Controls.
+func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null, render_modes: Dictionary = {}) -> void:
 	super("Settings", Vector2(WIDTH, 0.0))
 	dock_left(WIDTH)
 	body.add_theme_constant_override(&"separation", UiTheme.GAP)
@@ -134,6 +138,8 @@ func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null)
 	figures.add_child(modes)
 	if developer:
 		var dev := figures
+		if not render_modes.is_empty():
+			_build_render(dev, render_modes)
 		dev.add_child(_heading("Overlays"))
 		for name: String in overlays:
 			var box := CheckBox.new()
@@ -152,6 +158,29 @@ func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null)
 		creatures.add_child(_command("Remove spawned", "::spawn clear"))
 		dev.add_child(creatures)
 	show_page("Graphics")
+
+func _build_render(page: Control, modes: Dictionary) -> void:
+	page.add_child(_heading("View as"))
+	var row := HFlowContainer.new()
+	var group := ButtonGroup.new()
+	for name: String in modes:
+		var button := _button(modes[name], func() -> void: render_mode_picked.emit(name))
+		button.toggle_mode = true
+		button.button_group = group
+		row.add_child(button)
+		_render_modes[name] = button
+	page.add_child(row)
+	var reset := _button("Reset", func() -> void: render_reset.emit())
+	reset.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	page.add_child(reset)
+
+## Show the rendering mode that is on, without saying that anything was picked.
+func show_render(mode: String) -> void:
+	for name: String in _render_modes:
+		_render_modes[name].set_pressed_no_signal(name == mode)
+
+func render_mode_button(name: String) -> Button:
+	return _render_modes.get(name)
 
 func _note(text: String) -> Label:
 	var note := Label.new()

@@ -215,6 +215,18 @@ func _settings() -> Variant:
 	panel.command_button("::tick pause").pressed.emit()
 	if said != [["grid", false], "::tick pause"]:
 		return "the Settings window said %s" % [said]
+	var render: Control = load("res://scripts/ui/options_panel.gd").new({}, true, null, {"game": "Game", "clay": "Lighting only"})
+	var asked := []
+	render.render_mode_picked.connect(func(name: String) -> void: asked.append(name))
+	render.render_reset.connect(func() -> void: asked.append("reset"))
+	add_child(render)
+	render.show_render("clay")
+	if not asked.is_empty() or not render.render_mode_button("clay").button_pressed:
+		return "showing the rendering mode: said %s" % [asked]
+	render.render_mode_button("game").pressed.emit()
+	if asked != ["game"]:
+		return "picking a rendering mode said %s" % [asked]
+	render.queue_free()
 	var plain: Control = load("res://scripts/ui/options_panel.gd").new({"grid": "Tile grid"}, false)
 	if plain.pages() != ["Graphics", "Interface", "Controls", "Accessibility"]:
 		return "a release build has the pages %s" % [plain.pages()]
