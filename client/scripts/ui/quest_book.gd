@@ -15,6 +15,7 @@ var _pin: Button
 var _page := VBoxContainer.new()
 var _entries: Array = []
 var _open := ""  # the quest on the page
+var _levels := {}  # skill name -> level
 
 func _init() -> void:
 	super("Quests", SIZE)
@@ -47,6 +48,29 @@ func set_pins(pins: Array) -> void:
 	_pins = pins.duplicate()
 	_list.set_pins(pins)
 	_write()
+
+## Our skills, as `GameConnection` lists them, so the page can say what is still missing.
+func set_skills(skills: Array) -> void:
+	var levels := {}
+	for skill: Dictionary in skills:
+		levels[skill.name] = skill.level
+	if levels == _levels:
+		return
+	_levels = levels
+	_write()
+
+## A requirement and where we stand on it. One that starts with a skill and a level is checked; any other is only said.
+func requirement_line(text: String) -> Array:
+	var words := text.split(" ", false, 2)
+	if words.size() < 2 or not _levels.has(words[0]):
+		return [text, UiTheme.TEXT]
+	var needed := words[1].to_int()
+	var have: int = _levels[words[0]]
+	if needed <= 0:
+		return [text, UiTheme.TEXT]
+	if have >= needed:
+		return ["%s (you have it)" % text, JournalPanel.COLORS.done]
+	return ["%s (you are %d, %d to go)" % [text, have, needed - have], JournalPanel.COLORS["new"]]
 
 ## Open the book at `quest`.
 func show_quest(quest: String) -> void:
@@ -92,6 +116,9 @@ func _write() -> void:
 		_page.add_child(head)
 		var standing: String = JournalPanel.ABOUT[entry.state]
 		_add(standing if entry.giver == "" else "%s. For %s." % [standing, entry.giver], UiTheme.DIM, UiTheme.FONT_SMALL)
+		var facts: Array = entry.get("facts", [])
+		if not facts.is_empty() and entry.state != "done":
+			_add(", ".join(PackedStringArray(facts)), UiTheme.DIM, UiTheme.FONT_SMALL)
 		for line: String in entry.log:
 			_add(line, UiTheme.TEXT, UiTheme.FONT_SMALL)
 		if entry.state != "done":
@@ -104,6 +131,21 @@ func _write() -> void:
 			next.add_theme_font_size_override(&"font_size", UiTheme.FONT_SMALL)
 			box.add_child(next)
 			_page.add_child(box)
+			var needs: PackedStringArray = entry.get("requires", PackedStringArray())
+			if not needs.is_empty():
+				_add("You will need", UiTheme.AMBER, UiTheme.FONT_SMALL)
+				for need: String in needs:
+					var told := requirement_line(need)
+					_add(told[0], told[1], UiTheme.FONT_SMALL)
+			var offers: PackedStringArray = entry.get("offers", PackedStringArray())
+			if not offers.is_empty():
+				_add("In it for you", UiTheme.AMBER, UiTheme.FONT_SMALL)
+				for reward: String in offers:
+					_add(reward, UiTheme.TEXT, UiTheme.FONT_SMALL)
+		elif not entry.get("rewards", PackedStringArray()).is_empty():
+			_add("You got", UiTheme.AMBER, UiTheme.FONT_SMALL)
+			for reward: String in entry.rewards:
+				_add(reward, UiTheme.TEXT, UiTheme.FONT_SMALL)
 
 func _add(text: String, color: Color, size_px: int) -> void:
 	var label := Label.new()

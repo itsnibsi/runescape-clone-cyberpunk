@@ -109,13 +109,19 @@ func journal() -> Array:
 			if line.at.has(value):
 				log.append(line.text)
 		var rewards := PackedStringArray()
-		if state == "done":
-			for end: Dictionary in quest.get("done", []):
-				if end.at.has(value):
-					rewards.append_array(end.rewards)
+		var offers := PackedStringArray()
+		for end: Dictionary in quest.get("done", []):
+			for reward: String in end.rewards:
+				if not offers.has(reward):
+					offers.append(reward)
+			if state == "done" and end.at.has(value):
+				rewards.append_array(end.rewards)
 		entries[state].append({"name": quest.name, "giver": quest.get("giver", ""), "state": state, "log": log,
 			"text": text, "step": at_step if state == "active" else 0, "steps": quest.steps.size(),
-			"ending": log[-1] if state == "done" and not log.is_empty() else "", "rewards": rewards})
+			"ending": log[-1] if state == "done" and not log.is_empty() else "", "rewards": rewards, "offers": offers,
+			"facts": Array([quest.get("difficulty", ""), quest.get("length", ""), quest.get("region", "")]).filter(
+				func(fact: String) -> bool: return not fact.is_empty()),
+			"requires": quest.get("requires", PackedStringArray())})
 	return entries.active + entries["new"] + entries.done
 
 ## Stand the marker where `found` (from `objective`) says.

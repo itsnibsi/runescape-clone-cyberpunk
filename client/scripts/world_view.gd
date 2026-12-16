@@ -1018,6 +1018,7 @@ func _handle_event(event: Dictionary) -> void:
 			_show_pins()
 		"skills":
 			slot_panels.skills.show_skills(event.skills)
+			quest_book.set_skills(event.skills)
 			xp_drops.set_skills(event.skills)
 			for skill: Dictionary in event.skills:
 				_levels[skill.name] = skill.level

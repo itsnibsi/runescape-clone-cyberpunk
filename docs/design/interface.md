@@ -212,6 +212,9 @@ Over an NPC's head, amber: `!` while they have a quest you have not taken up, `?
 data says who (`npc` on the quest and on a step, `quest_guide.gd` `marks()`). Under the name of anyone with a `role` in their NPC
 data, the role in small type: Bank, Clinic, Cargo. A grey mark for unmet requirements is not built: `requires` is only text so far.
 
+The quest book's page sells the quest: difficulty, length and region, what it pays ("In it for you"), and each `requires` line
+checked against your levels when it starts with a skill and a number ("Salvaging 5, ... (you are 3, 2 to go)").
+
 ## Notices
 Code: `client/scripts/ui/notice.gd`, fed by `WorldView.notify`.
 - What the game tells you that is not speech (a level you lack, "I can't reach that", a catch, the examine text of what you

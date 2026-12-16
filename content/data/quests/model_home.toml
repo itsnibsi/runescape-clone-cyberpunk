@@ -2,6 +2,7 @@
 name = "The model home"
 var = "var.model_home"
 start = "Gus, at the gate in Pleasant Acres, has a lawn that keeps being mown by nobody."
+requires = ["Fabrication 10, to open a service panel"]
 giver = "Gus, Pleasant Acres"
 npc = "npc.acres_guard"
 

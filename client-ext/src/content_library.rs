@@ -381,8 +381,17 @@ impl ContentLibrary {
                         vdict! { "at" => &at, "rewards" => &rewards }.to_variant()
                     })
                     .collect();
+                let requires: PackedStringArray = quest
+                    .requires
+                    .iter()
+                    .map(|r| GString::from(r.as_str()))
+                    .collect();
                 vdict! {
                     "name" => quest.name.as_str(),
+                    "region" => quest.region.as_str(),
+                    "difficulty" => quest.difficulty.as_str(),
+                    "length" => quest.length.as_str(),
+                    "requires" => &requires,
                     "giver" => quest.giver.as_str(),
                     "npc" => quest.npc.as_deref().map_or(0, id),
                     "log" => &log,

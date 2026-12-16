@@ -28,6 +28,9 @@ func run(_args: PackedStringArray) -> void:
 	var unmarked: Variant = _quest_marks()
 	if not (unmarked is String and unmarked.is_empty()):
 		return _fail(str(unmarked))
+	var unsold: Variant = await _quest_pitch()
+	if not (unsold is String and unsold.is_empty()):
+		return _fail(str(unsold))
 	var untaught: Variant = await _skills()
 	if not (untaught is String and untaught.is_empty()):
 		return _fail(str(untaught))
@@ -821,6 +824,26 @@ func _cutaway() -> Variant:
 		return "from the east %s come down" % [from_east.keys()]
 	if not cutaway.lowered(walls, Vector2i(2, 8), Vector2(0, -1)).is_empty():
 		return "walls come down for someone outside"
+	return ""
+
+## The quest book says what a quest pays and what is still missing for it.
+func _quest_pitch() -> Variant:
+	var book: Control = load("res://scripts/ui/quest_book.gd").new()
+	add_child(book)
+	book.set_skills([{"name": "Salvaging", "level": 3}])
+	book.show_quests([{"name": "Deed", "giver": "", "state": "new", "log": PackedStringArray(), "text": "Go east",
+		"facts": ["Novice", "Short"], "offers": PackedStringArray(["120 Scrip"]),
+		"requires": PackedStringArray(["Salvaging 5, to open a drawer", "A strong stomach"])}])
+	book.show_quest("Deed")
+	var page: PackedStringArray = book.page()
+	for wanted: String in ["Novice, Short", "Salvaging 5, to open a drawer (you are 3, 2 to go)", "A strong stomach", "120 Scrip"]:
+		if not page.has(wanted):
+			return "the page lacks '%s': %s" % [wanted, page]
+	book.set_skills([{"name": "Salvaging", "level": 5}])
+	if not book.page().has("Salvaging 5, to open a drawer (you have it)"):
+		return "after levelling the page reads %s" % [book.page()]
+	book.queue_free()
+	await get_tree().process_frame
 	return ""
 
 ## Who wears a quest mark, as the quest moves along.
