@@ -29274,3 +29274,17 @@ key = "object.market_laundry"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112.5, 0, -39.5)
 script = ExtResource("3_xfktx")
 key = "object.market_laundry"
+
+[node name="Dogs" type="Node3D" parent="." unique_id=501739293]
+
+[node name="Dog" type="Node3D" parent="Dogs" unique_id=442653657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150.5, 0, -18.5)
+script = ExtResource("4_5dk7i")
+key = "npc.market_dog"
+wander = 6
+
+[node name="Dog2" type="Node3D" parent="Dogs" unique_id=250052607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 117.5, 0, -14.5)
+script = ExtResource("4_5dk7i")
+key = "npc.market_dog"
+wander = 4

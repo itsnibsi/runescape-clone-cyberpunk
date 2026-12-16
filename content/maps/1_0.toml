@@ -1387,6 +1387,12 @@ y = 63
 rot = 1
 
 [[npc]]
+key = "npc.market_dog"
+x = 117
+y = 14
+wander = 4
+
+[[npc]]
 key = "npc.market_porter"
 x = 110
 y = 30

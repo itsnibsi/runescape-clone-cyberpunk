@@ -3,7 +3,7 @@ version = 1
 
 [next]
 item = 37
-npc = 38
+npc = 39
 object = 99
 var = 14
 shop = 7
@@ -69,6 +69,7 @@ fishing_spot = 11
 hauler = 4
 line_passenger = 24
 market_clerk = 29
+market_dog = 38
 market_medic = 30
 market_porter = 31
 market_resident = 32

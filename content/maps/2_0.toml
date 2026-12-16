@@ -1128,6 +1128,12 @@ x = 154
 y = 15
 
 [[npc]]
+key = "npc.market_dog"
+x = 150
+y = 18
+wander = 6
+
+[[npc]]
 key = "npc.market_trader_food"
 x = 166
 y = 20
