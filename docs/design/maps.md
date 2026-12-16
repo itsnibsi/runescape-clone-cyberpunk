@@ -138,8 +138,18 @@ adding third-party art). After sundown: dim blue dusk, with the sodium yard lamp
 Scenery does not fade to show the player: you turn the camera (the user's call). Trees and town pieces dissolve only
 within a couple of metres of the lens (`client/models/near_fade.gdshaderinc`); their shadows stay whole.
 
-`F10` (or `--ultra`) switches on an experimental look with everything the renderer has: global illumination, reflections,
-volumetric fog, shadowed lamps (`client/scripts/ultra.gd`). About 30 fps on a GTX 1070 at 1080p, against 65 without.
+Graphics quality is a set of effects with levels and four presets (`client/scripts/quality.gd`, Settings > Graphics; `F10`
+flips to Ultra). Measured one at a time against High on a GTX 1070, 1080p, market street in the rain, 8.3 ms a frame
+(2026-12-16). Re-measure before moving an effect into a preset.
+
+| Effect | Extra ms a frame | Effect | Extra ms a frame |
+|---|---|---|---|
+| Soft sun shadows | 7.7 | Anti-aliasing 2x or 4x | 0.4 |
+| Lamp shadows, many (14) | 3.6 | Reflective puddles | 0.2 |
+| Bounced light | 3.3 | Light in the air | 0.1 |
+| Lamp shadows, few (4) | 1.2 | Bloom, film colours, occlusion | under the noise (about 1) |
+
+All of Ultra together: 17 ms (59 fps).
 
 ## Horizon and sky
 `sky.gdshader` is the sky (afterglow band, stars, moon, slow clouds); below the horizon it is the horizon colour, and the

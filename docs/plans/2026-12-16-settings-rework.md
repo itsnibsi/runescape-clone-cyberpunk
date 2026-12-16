@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: playtest
 milestone: m4
 depends: []
 updated: 2026-12-16
@@ -7,7 +7,7 @@ updated: 2026-12-16
 
 # Settings rework, with graphics quality
 
-Status: proposed, waiting for your approval. No code written.
+Status: playtest. Built as planned: docked left, High by default. Waiting for the user to play with it.
 
 ## Goal
 A settings menu you can find things in, where changing a graphics setting shows you what it does at once. The effects
@@ -54,3 +54,6 @@ Sound settings, colour-blind palettes, gamepad, per-character settings.
 
 ## Checking
 `studio godot scripts`, `ui`, `world`; `studio check --changed`; a screenshot of every page.
+
+## Log
+- 2026-12-16 Approved and built. Measured: puddles and anti-aliasing 2x are nearly free and went into High; film colours and light in the air are cheap too but change the look everywhere, so they wait for the user's eye.
