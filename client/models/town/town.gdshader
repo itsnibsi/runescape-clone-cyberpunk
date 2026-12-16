@@ -8,6 +8,8 @@ global uniform vec4 see_through_self;
 global uniform vec4 see_through_target;
 
 const float RADIUS = 4.2;
+// With the camera tipped low a house fills the screen, so the hole grows as the view flattens.
+const float LOW_RADIUS = 9.0;
 const float MOST = 0.88;
 
 float hole(vec3 at, vec3 eye, vec4 focus) {
@@ -21,7 +23,8 @@ float hole(vec3 at, vec3 eye, vec4 focus) {
 	if (depth <= 0.0) {
 		return 0.0;
 	}
-	float radius = RADIUS * depth / length_to;
+	float wide = mix(LOW_RADIUS, RADIUS, smoothstep(0.35, 0.58, -along.y));
+	float radius = wide * depth / length_to;
 	float off = length(at - eye - along * depth);
 	float in_front = 1.0 - smoothstep(length_to - 0.2, length_to + 0.6, depth);
 	return (1.0 - smoothstep(radius * 0.65, radius, off)) * in_front * focus.w;
