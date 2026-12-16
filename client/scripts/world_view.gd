@@ -57,6 +57,8 @@ const DevOverlays := preload("res://scripts/dev_overlays.gd")
 const UiInspector := preload("res://scripts/ui_inspector.gd")
 const OptionsPanel := preload("res://scripts/ui/options_panel.gd")
 const WorldMap := preload("res://scripts/ui/world_map.gd")
+const Quality := preload("res://scripts/quality.gd")
+var quality: Quality
 const DisplayPrefs := preload("res://scripts/ui/display_prefs.gd")
 const Preferences := preload("res://scripts/preferences.gd")
 const HitBadge := preload("res://scripts/hit_badge.gd")
@@ -228,9 +230,10 @@ func _ready() -> void:
 	guide.quests = _library.quests() if _library != null else []
 	add_child(guide)
 	_show_journal()
-	var ultra := preload("res://scripts/ultra.gd").new()
-	ultra.world = self
-	add_child(ultra)
+	quality = Quality.new()
+	quality.world = self
+	quality.attach(_env, _sun)
+	add_child(quality)
 	rig = CameraRig.new()
 	add_child(rig)
 	notices.camera = rig.camera

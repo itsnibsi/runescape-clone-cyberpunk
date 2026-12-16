@@ -49,6 +49,9 @@ func run(_args: PackedStringArray) -> void:
 	var ungraphic: Variant = _graphics_page()
 	if not (ungraphic is String and ungraphic.is_empty()):
 		return _fail(str(ungraphic))
+	var unfaithful: Variant = _quality()
+	if not (unfaithful is String and unfaithful.is_empty()):
+		return _fail(str(unfaithful))
 	var lost: Variant = _map_points()
 	if not (lost is String and lost.is_empty()):
 		return _fail(str(lost))
@@ -975,6 +978,72 @@ func _session_pace() -> Variant:
 	panel.free()
 	if said != ["", "This session: +72 XP\n360 XP an hour\nLevel 6 in about 7 min"]:
 		return "the session reads %s" % [said]
+	return ""
+
+## Every quality preset can follow every other and leaves nothing behind, and lamp shadows follow you instead of piling up.
+func _quality() -> Variant:
+	var Quality: GDScript = load("res://scripts/quality.gd")
+	for name: String in Quality.PRESETS:
+		if Quality.preset_of(Quality.PRESETS[name]) != name:
+			return "the %s preset is called %s" % [name, Quality.preset_of(Quality.PRESETS[name])]
+	var old: Dictionary = Quality.clean({"shadows": false})
+	if old.sun_shadows != 0 or Quality.preset_of(Quality.clean({})) != "High":
+		return "an old settings file became %s" % [old]
+	if Quality.clean({"aa": 99, "bloom": "lots"}).aa != 2 or Quality.clean({"bloom": "lots"}).bloom != 1:
+		return "a settings file got past the levels"
+	var env := Environment.new()
+	env.ssao_enabled = true
+	env.glow_enabled = true
+	var sun := DirectionalLight3D.new()
+	sun.shadow_enabled = true
+	var view := SubViewport.new()
+	add_child(view)
+	var quality: Node = Quality.new()
+	view.add_child(quality)
+	quality.set_process(false)
+	quality.attach(env, sun)
+	var puddle: Shader = load("res://models/town/puddle.gdshader")
+	var state := func() -> Array:
+		var out := [puddle.code, view.msaa_3d, view.scaling_3d_scale]
+		for property: String in quality._env_built:
+			out.append(env.get(property))
+		for property: String in quality._sun_built:
+			out.append(sun.get(property))
+		return out
+	quality.choose(Quality.PRESETS.High)
+	var high: Array = state.call()
+	for name: String in ["Ultra", "Low", "Ultra", "Medium"]:
+		quality.choose(Quality.PRESETS[name])
+	quality.choose(Quality.PRESETS.High)
+	if state.call() != high:
+		return "High after the other presets is not High: %s, was %s" % [state.call(), high]
+	quality.flip()
+	if Quality.preset_of(quality.values) != "Ultra" or Quality.preset_of(quality.chosen) != "High":
+		return "F10 went to %s" % Quality.preset_of(quality.values)
+	quality.flip()
+	if quality.values != quality.chosen or state.call() != high:
+		return "F10 did not come back"
+	var street := Node3D.new()
+	view.add_child(street)
+	for i in 30:
+		var lamp := OmniLight3D.new()
+		lamp.position.x = i * 3.0
+		street.add_child(lamp)
+	var lit := func() -> int:
+		return street.get_children().filter(func(l: OmniLight3D) -> bool: return l.shadow_enabled).size()
+	var few: Dictionary = Quality.PRESETS.High.duplicate()
+	few.lamp_shadows = 1
+	quality.choose(few)
+	for at: float in [0.0, 30.0, 60.0, 87.0]:
+		quality.choose_lamps(street, Vector3(at, 0, 0))
+		if lit.call() != 4:
+			return "%s lamps cast shadows after walking to %s, with Few" % [lit.call(), at]
+	quality.choose(Quality.PRESETS.High)
+	quality.choose_lamps(street, Vector3.ZERO)
+	if lit.call() != 0:
+		return "%s lamps still cast shadows with them off" % lit.call()
+	view.queue_free()
+	sun.free()
 	return ""
 
 ## The Graphics page shows what it is told and says what is picked, and a settings file cannot set nonsense.
