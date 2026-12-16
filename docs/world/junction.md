@@ -16,27 +16,33 @@ Grim but human, dry humour. The worry shows in small talk, never in speeches. No
 The starting area, levels 1 to about 20. Salvaging, Fabrication, Fishing, Cooking and first fights.
 
 ## Layout
+The full drawing, to scale and with the views and places numbered, is `blueprints/brakemans-cross.png`.
 ```
-        forest edge  ~ ~ ~            (later: first fights)
-   signal box ▲          line out of town →
-  ════════════╪═══════════════════════  rails
-        platform + stacked cargo
-   shop · bank     square      clinic
-        salvage yard        cookfire
-  ≈≈≈≈≈≈≈≈≈≈≈≈≈≈ canal, fishing ≈≈≈≈≈≈≈≈≈≈
+                          signal box ▲
+  tunnel ▐═ cargo ════════ crossing ╪═════════════ the Line ════════ →
+            cargo stacks            │  loading dock + newest cargo
+                houses      street  │  ticket office (bank)   billboard
+                               Bel's┘                      market lane →
+              ┌──────────┐     ┌──────────┐
+              │  Pell's  │     │  square  │ clinic
+              │   Yard   :gate │  scales  │
+              └──────────┘     └────┐     │
+                          houses     ╲ lane
+  ≈≈≈ canal ≈≈≈╲                  cookfire + loading step ╱≈≈≈ canal ≈≈≈
+                ╲≈≈≈≈≈≈≈≈≈≈≈≈ footbridge ≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈╱
 ```
 
 ## Landmarks
 | Place | What it is | Used for |
 |---|---|---|
-| Platform | Stacked, tarped, unsold cargo beside an empty track | The first thing you understand |
+| Platform | A loading dock level with a wagon floor, stacked, tarped, unsold cargo beside an empty track | The first thing you understand |
 | Signal box | Tall, lit, visible from anywhere in town | Finding your way; the quest later |
-| Square | Scales and Mara's count | Where people meet; player start |
+| Square | Scales and Mara's count | Where people meet; spawn after the arrival ride |
 | Shop | Open-fronted stall with an awning, Bel behind it | Bel's general store |
 | Bank | The old ticket office: a barred window repainted DEPOSITS, lockboxes beside it, a staff door behind | Banking |
 | Clinic | Open-fronted shed with a lamp | Respawn (step 13) |
 | Salvage yard | The old test yard's role: heaps and wrecks | Salvaging; a workbench for Fabrication |
-| Canal | Dirty water with a few fishing spots | Fishing; a cookfire nearby |
+| Canal | Dirty water bending south round the town, a footbridge, a loading step at the end of the lane | Fishing; the cookfire is by the step |
 | Forest edge | Trees swallowing the line, a rough patch past them | Room for 3 to 4 fightable NPC types |
 
 ## People (drafts)

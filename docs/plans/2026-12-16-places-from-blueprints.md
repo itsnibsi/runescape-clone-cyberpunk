@@ -7,7 +7,7 @@ updated: 2026-12-16
 
 # Places from blueprints, Brakeman's Cross first
 
-Status: approved. Blueprint redrawn with the user's arrival (cart out of a tunnel in the west); building the grey version.
+Status: approved. Grey town built and being replaced by models one at a time (step 4); blueprint redrawn from the town as built.
 
 ## Goal
 Each place looks planned by someone: a layout with a reason, buildings that belong to it, props last. One place goes all
@@ -55,3 +55,4 @@ Market town, Cokeworks, Pleasant Acres (each gets this plan's steps afterwards),
 - 2026-12-16 Placed in the grey town and coloured, on the user's ask: the Line moved one row north, full-size track from the tunnel to x 57 (old rails east of that for now), a refitted level crossing at x 20..23 with the ground raised 0.5 m under it, and the loading dock at 1.5 m with a ramp from the south. Next: the user walks it (`::arrive`).
 - 2026-12-16 First cargo stack placed on the east end of the platform in place of one grey pile, approved in game. Next: the other two cargo ages, grey first on the workbench.
 - 2026-12-16 Oldest cargo stack (tin roof and tyres, picked of three) placed beside the first. Both take their grey piles' spots and angles, approved. Next: the third cargo age.
+- 2026-12-16 Blueprint redrawn from the town as built (third draft, on the user's ask): ground from the map files, shapes measured off `::plan`. It is the design the art steps follow now. The drawing showed cargo reaching into the full-size track and Mara away from the scales; fixed, and the west cargo thinned to four stacks, none north of the Line (the user: not so many boxes by the track).
