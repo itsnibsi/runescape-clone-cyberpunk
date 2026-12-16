@@ -949,6 +949,29 @@ func _dev_tools(world: Node3D, conn: Node) -> Variant:
 	world.dev_render.reset()
 	if get_viewport().debug_draw != Viewport.DEBUG_DRAW_DISABLED or not options.render_mode_button("game").button_pressed:
 		return "Reset left the viewport drawing %d" % get_viewport().debug_draw
+	# Scenery hidden stays hidden for squares that stream in later.
+	options.render_kind_box("scenery").button_pressed = false
+	var camera: Camera3D = world.rig.camera
+	if camera.get_cull_mask_value(13) or not camera.get_cull_mask_value(11):
+		return "hiding scenery left the camera drawing %d" % camera.cull_mask
+	var streamed := Node3D.new()
+	var prop := MeshInstance3D.new()
+	streamed.add_child(prop)
+	var soil := MeshInstance3D.new()
+	soil.set_meta("render_kind", "terrain")
+	streamed.add_child(soil)
+	world.map.add_child(streamed)
+	var layers := [prop.layers, soil.layers]
+	streamed.free()
+	if layers != [1 << 12, 1 << 10]:
+		return "a prop and ground streamed in on layers %s" % [layers]
+	var own_view: Node3D = world.views[conn.own_id()]
+	var bodies := own_view.find_children("*", "MeshInstance3D", true, false)
+	if bodies.is_empty() or not bodies.all(func(part: MeshInstance3D) -> bool: return part.layers == 1 << 13):
+		return "the player is not all on the characters layer"
+	world.dev_render.reset()
+	if not camera.get_cull_mask_value(13) or not options.render_kind_box("scenery").button_pressed:
+		return "Reset left scenery hidden"
 	for name: String in ["collision", "ids", "path"]:
 		options.overlay_box(name).button_pressed = true
 	options.overlay_box("grid").button_pressed = false

@@ -32,7 +32,7 @@ all. Equipment: left click takes off. Keys `1` to `0`, `-`, `=` use the ability 
 - World: `::spawn feral_dog 3`, `::spawn clear`; `::tick pause|step 6|resume`; `::show grid|collision|path|ids|interest|spawns|height|chunks|ui|off` (`height` tints tiles by ground height (a fixed scale, blue at -1.5 m to red at 4 m, so a height keeps its colour wherever you stand; level ground is barely tinted) and draws a white contour line every 0.5 m, bolder every 2 m; `chunks` outlines the 5 x 5 map squares around you by streaming state, with its `x, y` faintly on the ground at its middle: green drawn, cyan built and waiting, yellow being built, white wanted, grey no map; `spawns` draws each NPC's home tile, its wander box in yellow and a fighter's leash box in red; `ui` outlines the Control under the pointer and lists its path, rect, variation, mouse filter and layout problems; debug builds only)
   (also in Esc > Settings); `::reload` (edited scripts are also picked up within a second).
 - Looking at the picture itself: Esc > Settings > Developer > View as (wireframe, unshaded, lighting only, normals,
-  overdraw). Debug builds only; a restart is always back to normal.
+  overdraw) and Show (hide terrain, water, scenery, characters, items). Debug builds only; a restart is always back to normal.
 - Once at login (debug builds): `-- --cmd="::tele 476 17;::var crossing 2"` (the Quests tab's Playtest uses it).
 
 ## Places

@@ -212,7 +212,7 @@ func _ready() -> void:
 	_clock = Time.get_ticks_msec()
 	_clock_last = _clock
 	if OS.is_debug_build():  # before any mesh is made, for the wireframes
-		dev_render = DevRender.new()
+		dev_render = DevRender.new(self)
 		add_child(dev_render)
 	Cursors.use()
 	_build_environment()
@@ -1836,11 +1836,15 @@ func _build_ui() -> void:
 	quest_card = QuestCard.new()
 	layer.add_child(quest_card)
 	options = OptionsPanel.new(DevOverlays.NAMES, OS.is_debug_build(), binds,
-		DevRender.mode_titles() if dev_render != null else {})
+		DevRender.mode_titles() if dev_render != null else {},
+		DevRender.kind_titles() if dev_render != null else {})
 	if dev_render != null:
 		options.render_mode_picked.connect(dev_render.set_mode)
+		options.render_kind_toggled.connect(dev_render.set_shown)
 		options.render_reset.connect(dev_render.reset)
-		dev_render.changed.connect(func() -> void: options.show_render(dev_render.mode))
+		dev_render.changed.connect(func() -> void:
+			options.show_render(dev_render.mode, DevRender.KINDS.keys().filter(
+				func(kind: String) -> bool: return not dev_render.is_shown(kind))))
 		options.show_render(dev_render.mode)
 	options.dev_view_picked.connect(func(mode: int) -> void:
 		dev_view.set_mode(mode)
