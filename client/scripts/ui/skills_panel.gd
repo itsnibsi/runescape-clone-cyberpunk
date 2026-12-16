@@ -44,6 +44,9 @@ var _skills: Array = []
 var _ladder := ""
 var _ladder_lines: Array = []
 var _pins: Array = []
+## skill name -> {base, since}: the XP before the first gain of this session, and when that gain came (ms).
+var _session := {}
+var _last_xp := {}
 
 func _init() -> void:
 	theme = UiTheme.theme()
@@ -56,8 +59,35 @@ func _init() -> void:
 
 ## `skills` as `GameConnection` lists them: `name`, `level`, `max`, `xp`, `floor`, `next` (0 at the top).
 func show_skills(skills: Array) -> void:
+	note_gains(skills, Time.get_ticks_msec())
 	_skills = skills
 	_rebuild()
+
+## Remembers when each skill first gained XP this session.
+func note_gains(skills: Array, now_msec: int) -> void:
+	for skill: Dictionary in skills:
+		var before: int = _last_xp.get(skill.name, skill.xp)
+		if skill.xp > before and not _session.has(skill.name):
+			_session[skill.name] = {"base": before, "since": now_msec}
+		_last_xp[skill.name] = skill.xp
+
+## What a ladder says about today: what was earned, and how far off the next level is at that pace. Empty before any gain.
+func session_text(skill: Dictionary, now_msec: int) -> String:
+	if not _session.has(skill.name):
+		return ""
+	var gained: int = skill.xp - _session[skill.name].base
+	var text := "This session: +%s XP" % ItemCounts.grouped(gained)
+	# The first minute counts as a whole one, or a single catch would read as a fortune an hour.
+	var hours := maxf(now_msec - _session[skill.name].since, 60000.0) / 3600000.0
+	var rate := int(gained / hours)
+	if rate <= 0:
+		return text
+	text += "\n%s XP an hour" % ItemCounts.grouped(rate)
+	if skill.next > 0:
+		var minutes := ceili((skill.next - skill.xp) * 60.0 / rate)
+		var wait := "%d min" % minutes if minutes < 60 else "%d h %d min" % [minutes / 60, minutes % 60]
+		text += "\nLevel %d in about %s" % [skill.level + 1, wait]
+	return text
 
 ## Shows what each level of `skill` opens, in place of the grid.
 func open_ladder(skill: String) -> void:
@@ -115,6 +145,12 @@ func _show_ladder(skill: Dictionary) -> void:
 	head.add_child(_icon(skill.name))
 	head.add_child(_line(skill.name, _label("%d/%d" % [skill.level, skill.max], UiTheme.AMBER)))
 	_card(head).tooltip_text = _tip(skill)
+	var today := session_text(skill, Time.get_ticks_msec())
+	if not today.is_empty():
+		var note := _label(today, UiTheme.DIM)
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size.x = 60
+		_card(note)
 	var rungs: Array = unlocks.filter(func(u: Dictionary) -> bool: return u.skill == skill.name)
 	rungs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.level < b.level)
 	rungs.append({"level": skill.max, "name": "Mastery"})

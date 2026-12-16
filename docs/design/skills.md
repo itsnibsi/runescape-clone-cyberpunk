@@ -76,7 +76,7 @@ if it is in view. Others see it vanish and, a tick later, appear.
 ## Seeing it
 The Skills window gives each skill a card: level/maximum, the XP to the next level and a thin bar through the current one
 (red at its start, green near the next). The total has its own card; hovering a skill gives its XP. XP gains rise
-beside the minimap. Clicking a skill opens its ladder in the same window: every level that unlocks something, what is
+beside the minimap. Once a skill has gained XP this session, its ladder also says how much, at what pace and how long to the next level. Clicking a skill opens its ladder in the same window: every level that unlocks something, what is
 yours, the next one, and the rest dimmed with how many levels away they are. Clicking a rung you have not reached pins it as
 a goal (`client/scripts/ui/goals.gd`): it shows on the tracker with a bar, and reaching it says so in Messages and unpins it. A level-up is a line in Messages naming what it opened, and a working character plays `Interact`.
 

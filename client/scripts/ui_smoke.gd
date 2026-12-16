@@ -43,6 +43,9 @@ func run(_args: PackedStringArray) -> void:
 	var covering: Variant = _dialogue_spots()
 	if not (covering is String and covering.is_empty()):
 		return _fail(str(covering))
+	var paceless: Variant = _session_pace()
+	if not (paceless is String and paceless.is_empty()):
+		return _fail(str(paceless))
 	var aimless: Variant = _goals()
 	if not (aimless is String and aimless.is_empty()):
 		return _fail(str(aimless))
@@ -942,6 +945,21 @@ func _dialogue_spots() -> Variant:
 	var gap: float = load("res://scripts/ui/ui_theme.gd").GAP
 	if got != [Vector2(700, 840), Vector2(620 + gap, 480), Vector2(240, 300 - gap), Vector2(380, 480)]:
 		return "the dialogue box went to %s" % [got]
+	return ""
+
+## A ladder says nothing about the session until XP has come in, then the pace and the wait.
+func _session_pace() -> Variant:
+	var panel: Control = load("res://scripts/ui/skills_panel.gd").new()
+	var row := func(xp: int) -> Dictionary:
+		return {"name": "Fishing", "level": 5, "max": 99, "xp": xp, "floor": 388, "next": 512}
+	panel.note_gains([row.call(400)], 1000)
+	var said := [panel.session_text(row.call(400), 1000)]
+	panel.note_gains([row.call(450)], 60000)
+	panel.note_gains([row.call(472)], 420000)
+	said.append(panel.session_text(row.call(472), 60000 + 720000))
+	panel.free()
+	if said != ["", "This session: +72 XP\n360 XP an hour\nLevel 6 in about 7 min"]:
+		return "the session reads %s" % [said]
 	return ""
 
 ## Who wears a quest mark, as the quest moves along.
