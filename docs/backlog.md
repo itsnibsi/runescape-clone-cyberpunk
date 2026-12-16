@@ -24,7 +24,6 @@ repeated here.
   scenario's seed (the live world's RNG differs from CI).
 - **Scenarios tab:** list, run all or one (`studio test --scenarios --json`), a step timeline of a failure, double
   click opens the TOML. The runner should report the failing step's line first.
-- **Scenario negative paths:** inventory full (`salvage_inventory_full`; unit tests cover it today).
 - **Content Explorer grid view:** List/Grid per kind (Items default to Grid with `client/icons/`); NPCs and objects
   need a cached thumbnail render like `render_item_icons.gd`; `ItemList` icon mode is the cheap way.
 - **Quest Lab:** save a run as a scenario file; a fixture editor (levels, items, start stage) and a fuller playtest

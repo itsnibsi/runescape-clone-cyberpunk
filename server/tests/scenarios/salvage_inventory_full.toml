@@ -1,0 +1,49 @@
+name = "salvage_inventory_full"
+description = "With every slot taken, the slag heap gives nothing, pays no XP and says why."
+seed = 1
+
+[start]
+at = [25, 18, 0]
+
+[start.items]
+"item.pry_bar" = 1
+"item.raw_canal_fish" = 1
+"item.ration_bar" = 1
+"item.raw_eel" = 1
+"item.raw_mudcarp" = 1
+"item.cooked_canal_fish" = 1
+"item.cooked_eel" = 1
+"item.cooked_mudcarp" = 1
+"item.burnt_fish" = 1
+"item.bin_lid" = 1
+"item.hard_hat" = 1
+"item.canvas_pack" = 1
+"item.work_gloves" = 1
+"item.shiv" = 1
+"item.welding_mask" = 1
+"item.grip_brace" = 1
+"item.copper_wire" = 1
+"item.spent_cell" = 1
+"item.rag" = 1
+"item.empty_tin" = 1
+"item.plank" = 1
+"item.spring_steel" = 1
+"item.charge_cell" = 1
+"item.nails" = 1
+"item.pipe_length" = 1
+"item.scrip" = 1
+"item.gnawed_bone" = 1
+"item.pipe_wrench" = 1
+
+[[step]]
+do = "interact"
+object = "object.slag_heap"
+at = [22, 16]
+wait = 120
+
+[[expect]]
+said = "Your inventory is full."
+
+[[expect]]
+item = "item.scrap_steel"
+count = 0
