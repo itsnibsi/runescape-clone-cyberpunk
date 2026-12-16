@@ -242,7 +242,29 @@ static func _apply(node: Node3D, at: Vector2i, hills: Dictionary) -> void:
 				height = lerpf(node.height, node.end_height, clampf(run, 0.0, 1.0))
 			hills[corner] = before + height * part if node.mode == "raise" else lerpf(before, height, part)
 
+## An object drawn freely: the tile under it owns it, and the rest is how it is drawn there.
+static func _add_loose(node: Node, at: Transform3D, found: Dictionary) -> void:
+	var size := at.basis.get_scale()
+	if size.x <= 0.0 or not (is_equal_approx(size.x, size.y) and is_equal_approx(size.x, size.z)):
+		found.errors.append("%s: must be scaled the same in every direction, and not mirrored" % node.name)
+		return
+	if not at.basis.y.normalized().is_equal_approx(Vector3.UP) or absf(at.origin.y) >= EPSILON:
+		found.errors.append("%s: a loose object may turn about the vertical and slide over the ground, nothing else" % node.name)
+		return
+	if node.key.is_empty():
+		found.errors.append("%s: no content key" % node.name)
+		return
+	var degrees := rad_to_deg(atan2(-at.basis.x.z, at.basis.x.x))
+	var turns := roundi(degrees / 90.0)
+	var tile := Vector2i(floori(at.origin.x), floori(-at.origin.z))
+	found.objects.append({"key": node.key, "tile": tile, "rot": posmod(turns, 4), "plane": found.plane,
+		"nudge": Vector2i(roundi((at.origin.x - tile.x - 0.5) * 100.0), roundi((-at.origin.z - tile.y - 0.5) * 100.0)),
+		"yaw": roundi(degrees - turns * 90.0), "scale": roundi(size.x * 100.0)})
+
 static func _add_standing(node: Node, script: Variant, at: Transform3D, found: Dictionary) -> void:
+	if script == MapObject and node.loose:
+		_add_loose(node, at, found)
+		return
 	if not at.basis.get_scale().is_equal_approx(Vector3.ONE):
 		found.errors.append("%s: must not be scaled or mirrored" % node.name)
 		return
@@ -364,6 +386,13 @@ static func _write(found: Dictionary) -> Dictionary:
 					"x = %d" % entry.tile.x, "y = %d" % entry.tile.y])
 				if table[0] == "object":
 					lines.append("rot = %d" % entry.rot)
+					var nudge: Vector2i = entry.get("nudge", Vector2i.ZERO)
+					if nudge != Vector2i.ZERO:
+						lines.append("nudge = [%d, %d]" % [nudge.x, nudge.y])
+					if entry.get("yaw", 0) != 0:
+						lines.append("yaw = %d" % entry.yaw)
+					if entry.get("scale", 100) != 100:
+						lines.append("scale = %d" % entry.scale)
 					continue
 				if table[0] == "item":
 					continue

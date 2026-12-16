@@ -543,7 +543,7 @@ impl ContentLibrary {
             .collect()
     }
 
-    /// `{rows: PackedStringArray (north first), objects: [{key, x, y, rot}], npcs: [{key, x, y, wander, leash}]}` of the
+    /// `{rows: PackedStringArray (north first), objects: [{key, x, y, rot, nudge (cm east, north), yaw (degrees), scale (percent)}], npcs: [{key, x, y, wander, leash}]}` of the
     /// square at `level` (0 is the ground), or empty if there is no such square. `leash` is 0 for one that does not fight.
     #[func]
     fn square(&self, square: Vector2i, level: i64) -> VarDictionary {
@@ -561,6 +561,9 @@ impl ContentLibrary {
                 "x" => i64::from(o.x),
                 "y" => i64::from(o.y),
                 "rot" => i64::from(o.rot),
+                "nudge" => Vector2i::new(i32::from(o.nudge.0), i32::from(o.nudge.1)),
+                "yaw" => i64::from(o.yaw),
+                "scale" => i64::from(o.scale),
             });
         }
         let mut npcs: Array<VarDictionary> = Array::new();

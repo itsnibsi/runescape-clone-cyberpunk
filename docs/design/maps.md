@@ -63,6 +63,11 @@ Navigation (`palette/hierarchy.gd`). Type to search by name, key or group; the c
 objects and item spawns as one undo step, and *Keep selection as template* saves the picked objects. *Refresh* rereads the area (it
 also refreshes on scene change and save), so after a move in the 3D view press it to see the new tile.
 
+**Loose scenery.** Tick *Loose* on an object in the inspector and it stops snapping: drag, turn and scale it with the
+usual gizmos, and the tile that owns it is drawn in green. It exports as that tile plus `nudge` (cm), `yaw` (degrees) and
+`scale` (percent), which only the client reads: collision and where it is used from stay on the tiles. How far it may go
+depends on what it blocks (`too_loose` in `shared/src/map.rs`); walls not at all. Unticking puts it back on the grid.
+
 Everything placed is an ordinary node: undo works, and nodes snap to the tile grid when dragged. Later ground nodes paint
 over earlier ones. To reuse a building, select its nodes, *Save Branch as Scene*, and instance that scene.
 

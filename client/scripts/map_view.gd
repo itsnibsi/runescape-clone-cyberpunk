@@ -558,6 +558,14 @@ func _plan(job: Dictionary) -> Array:
 		pieces.append(["objects", _add_objects.bind(job, first)])
 	return pieces
 
+## Where a placed model is drawn: on its tile, give or take what the map says about nudge, turn and size.
+static func standing(placed: Dictionary, lift: float) -> Transform3D:
+	var nudge: Vector2i = placed.get("nudge", Vector2i.ZERO)
+	var turn: float = placed.rot * PI / 2.0 + deg_to_rad(placed.get("yaw", 0))
+	var size: float = placed.get("scale", 100) / 100.0
+	return Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size),
+		TileSpace.to_flat(Vector2(placed.x, placed.y) + Vector2(nudge) / 100.0, lift))
+
 func _add_objects(job: Dictionary, first: int) -> void:
 	for i in range(first, mini(first + 8, job.singles.size())):
 		_add_object(job.root, job.input, job.singles[i])
@@ -568,8 +576,7 @@ func _add_batch(root: Node3D, input: Dictionary, key: String, places: Array) -> 
 	var placements: Array[Transform3D] = []
 	for placed: Dictionary in places:
 		var lift := TileSpace.ground(Vector2(placed.x + 0.5, placed.y + 0.5)) if input.plane >= 0 else 0.0
-		placements.append(Transform3D(Basis(Vector3.UP, placed.rot * PI / 2.0),
-			TileSpace.to_flat(Vector2(placed.x, placed.y), lift)))
+		placements.append(standing(placed, lift))
 	for part: Dictionary in def.parts:
 		var multi := MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D
@@ -691,8 +698,7 @@ func _add_object(root: Node3D, input: Dictionary, placed: Dictionary) -> void:
 	if def.get("wall", false):
 		holder.set_meta("edge", Cutaway.edge(placed.x, placed.y, placed.rot))
 	var lift := TileSpace.ground(Vector2(placed.x + 0.5, placed.y + 0.5)) if input.plane >= 0 else 0.0
-	holder.position = TileSpace.to_flat(Vector2(placed.x, placed.y), lift)
-	holder.rotation.y = placed.rot * PI / 2.0
+	holder.transform = standing(placed, lift)
 	var model: Node3D
 	if def.get("merged") != null:
 		var merged := MeshInstance3D.new()

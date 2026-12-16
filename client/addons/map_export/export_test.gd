@@ -495,10 +495,26 @@ func _hierarchy() -> bool:
 	root.free()
 	return true
 
+## A loose object comes out as its tile plus how it is drawn there.
+func _loose_object(exporter: Script) -> void:
+	var root := Node3D.new()
+	var o := _add(root, "map_object", "Loose", Vector3.ZERO)
+	o.key = "object.grass_tuft"
+	o.loose = true
+	o.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(113.0)).scaled(Vector3.ONE * 1.2), Vector3(3.8, 0, -5.3))
+	var found := {"objects": [], "errors": [], "plane": 0}
+	exporter._add_standing(o, o.get_script(), o.transform, found)
+	var want := {"key": "object.grass_tuft", "tile": Vector2i(3, 5), "rot": 1, "plane": 0,
+		"nudge": Vector2i(30, -20), "yaw": 23, "scale": 120}
+	if not found.errors.is_empty() or found.objects != [want]:
+		_failures.append("a loose object exported as %s %s" % [found.objects, found.errors])
+	root.free()
+
 func _at(x: int, y: int, rot: int) -> Dictionary:
 	return {"tile": Vector2i(x, y), "rot": rot}
 
 func _bad_scenes(exporter: Script) -> bool:
+	_loose_object(exporter)
 	_expect_error(exporter, "Nudged", "off the tile grid", func(root: Node3D) -> void:
 		var o := _add(root, "map_object", "Nudged", Vector3(1.3, 0, -1.5))
 		o.key = "object.slag_heap")
