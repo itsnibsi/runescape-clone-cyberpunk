@@ -13,7 +13,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	for test: Callable in [_exact_output.bind(exporter), _bad_scenes.bind(exporter), _movement.bind(exporter),
-			_squares.bind(exporter), _models, _palette.bind(exporter), _items.bind(exporter), _levels.bind(exporter),
+			_squares.bind(exporter), _models, _budgets, _palette.bind(exporter), _items.bind(exporter), _levels.bind(exporter),
 			_painted.bind(exporter), _shaping.bind(exporter), _templates, _hierarchy, _toolbar, _erase]:
 		# A script error stops a test and yields null, which must not read as a pass.
 		if test.call() != true:
@@ -273,6 +273,20 @@ func _models() -> bool:
 		_failures.append("a 2x2 model passed as 1x1")
 	if not check.problem("nothing.tscn", 1, 1).contains("missing"):
 		_failures.append("a missing model passed")
+	return true
+
+## A square is failed for each thing it has too much of, and not for being exactly at a limit.
+func _budgets() -> bool:
+	var check: Script = load(DIR + "square_check.gd")
+	if check == null:
+		_failures.append("no square check")
+		return false
+	var full: Dictionary = {"objects": check.MAX_OBJECTS, "lights": check.MAX_LIGHTS, "triangles": check.MAX_TRIANGLES}
+	if not check.problems("0_0.toml", full).is_empty():
+		_failures.append("a square at its limits failed")
+	var over: PackedStringArray = check.problems("0_0.toml", {"objects": 1, "lights": check.MAX_LIGHTS + 1, "triangles": check.MAX_TRIANGLES + 1})
+	if over.size() != 2 or not over[0].contains("lights") or not over[1].contains("triangles"):
+		_failures.append("an overfull square said %s" % [over])
 	return true
 
 ## What Erase takes and what it leaves, before any mouse is involved.

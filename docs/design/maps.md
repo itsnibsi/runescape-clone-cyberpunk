@@ -92,7 +92,7 @@ It blocks as a solid rectangle: for something you walk into or around the inside
    Leave out `name` and `examine` for pure scenery.
 3. `cargo run -p content-check -- --write`, then **Reload catalogue** in the dock.
 
-`cli.gd -- --check` fails on a missing model, or one reaching more than a quarter tile past its footprint. In the game a
+`cli.gd -- --check` fails on a missing model, or one reaching more than a quarter tile past its footprint. It also fails a map square over the renderer's budget (lights, triangles, objects; limits and why in `square_check.gd`; add `--report` for every square's numbers). In the game a
 missing model shows as a magenta box. Models that build their meshes in a script (trees, grass tufts) are not
 bounds-checked: their canopies overhang on purpose. Parts more than 5 m up may overhang too (pylon wires).
 

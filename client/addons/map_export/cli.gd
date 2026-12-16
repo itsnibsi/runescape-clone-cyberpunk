@@ -4,12 +4,14 @@ extends SceneTree
 
 const Exporter := preload("res://addons/map_export/exporter.gd")
 const ModelCheck := preload("res://addons/map_export/model_check.gd")
+const SquareCheck := preload("res://addons/map_export/square_check.gd")
 
 func _initialize() -> void:
 	var check := "--check" in OS.get_cmdline_user_args()
 	var errors := Exporter.export_all(check)
 	if check:
 		errors.append_array(ModelCheck.check_all())
+		errors.append_array(SquareCheck.check_all())
 	for error in errors:
 		print("MAPS_FAIL:", error)
 	if errors.is_empty():
