@@ -1,0 +1,37 @@
+# Making a model
+
+Written from the first two that went through the workbench: the Line's cargo stack and its track
+(`tools/blender/line_kit.py`). What is approved when: `content.md` > Review before building. The bench itself:
+`../tech/godot-tools.md` > Workbench.
+
+## The loop
+1. **One model, grey.** Build it in a `tools/blender/<kit>_kit.py` into `client/models/drafts/<kit>/`.
+2. **Look at it before the user does**: front, three-quarter, back and the game camera, with a person beside it. Iterate
+   into a temporary folder so the bench only changes when there is something worth seeing.
+3. **Put it on the bench** (`workbench_sets/show.txt`) and say what you would question. A choice comes as two or three
+   concrete options with a recommendation.
+4. **Shape approved: colour**, judged in game light (`1`), which pushes cool colours bluer and wood redder.
+5. **Colour approved: commit.** Variants come after that, one at a time, grey again. Placing in the game is last.
+
+## What to check in grey
+- **Silhouette from the game camera.** It mostly sees roofs and tops. The stack looked right up close and was a shipping
+  container from above until a crate came out of its top row.
+- **Proportion against a person and against its job.** The first track was tidy and read as a mine railway; it needed
+  full-size rails. When something must fit beside it, stand a dummy of that on the bench (`wagon_guide`).
+- **Assembled.** A tiling piece is judged as a long run: a one-tile track visibly repeated every metre. Make the piece
+  several tiles long, with its noise periodic over that length so the ends join.
+- **Edges and contact.** Ropes bite into cloth and tie off on something; ballast thins into the ground. Straight ramps
+  read as kerbs, floating parts read as bugs.
+- **What it does to play**: what it blocks, what it hides from the camera, what a character would wade through or clip
+  with. These change the model or the town, so raise them before colour.
+- **A reason.** The best changes said something had happened: a crate was taken, carts still use the rails.
+
+## Building it
+- Metres, Z up, facing -Y; the origin is the middle of the south-west tile of the footprint.
+- Colour is vertex colour in a `Col` layer, stored linear (`c ** 2.2`), one material per model, as in `town_kit.py`.
+- One shade per piece (each crate, sleeper, stone), grime towards the ground on tall things, one or two patches of
+  something else where it was repaired.
+- Give colour its own `random.Random`, so colouring cannot move an approved shape.
+- A kit rebuild rewrites every `.glb` in it, sometimes with different bytes for the same model. Restore the approved
+  files you did not mean to touch before committing.
+- Check: `studio godot workbench` opens every model and set.
