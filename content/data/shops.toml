@@ -23,3 +23,32 @@ stock = [
     { item = "item.hard_hat", count = 2 },
     { item = "item.work_gloves", count = 3 },
 ]
+
+[shop.market_parts]
+name = "Parts stall"
+stock = [
+    { item = "item.nails", count = 500 },
+    { item = "item.nail_gun", count = 3 },
+    { item = "item.bin_lid", count = 5 },
+]
+
+[shop.market_food]
+name = "Food stall"
+stock = [{ item = "item.ration_bar", count = 30 }, { item = "item.empty_tin", count = 10 }]
+
+[shop.market_cloth]
+name = "Cloth stall"
+stock = [
+    { item = "item.rag", count = 20 },
+    { item = "item.work_gloves", count = 5 },
+    { item = "item.canvas_pack", count = 4 },
+    { item = "item.hard_hat", count = 3 },
+]
+
+[shop.market_tools]
+name = "Tool stall"
+stock = [
+    { item = "item.pry_bar", count = 5 },
+    { item = "item.hand_line", count = 5 },
+    { item = "item.pipe_wrench", count = 3 },
+]

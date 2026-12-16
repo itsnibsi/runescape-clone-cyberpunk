@@ -3,21 +3,29 @@
 [npc.market_trader_parts]
 name = "Parts trader"
 examine = "Can price a relay by the sound it makes when dropped."
+options = ["Trade"]
+shop = "shop.market_parts"
 model = "characters/shopkeeper.tscn"
 
 [npc.market_trader_food]
 name = "Food trader"
 examine = "Knows what's in the jars. Has chosen to stay calm about it."
+options = ["Trade"]
+shop = "shop.market_food"
 model = "characters/worker.tscn"
 
 [npc.market_trader_cloth]
 name = "Cloth trader"
 examine = "Every coat here had a previous owner, and most had a previous war."
+options = ["Trade"]
+shop = "shop.market_cloth"
 model = "characters/fisher.tscn"
 
 [npc.market_trader_tools]
 name = "Tool trader"
 examine = "Sells you a hammer and watches how you hold it."
+options = ["Trade"]
+shop = "shop.market_tools"
 model = "characters/hauler.tscn"
 
 [npc.market_shopper]

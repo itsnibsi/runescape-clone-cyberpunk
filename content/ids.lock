@@ -6,7 +6,7 @@ item = 37
 npc = 38
 object = 98
 var = 10
-shop = 3
+shop = 7
 recipe = 12
 quest = 5
 ability = 12
@@ -191,6 +191,10 @@ playtime = 5
 [shop]
 acres_commissary = 2
 junction_stall = 1
+market_cloth = 3
+market_food = 4
+market_parts = 5
+market_tools = 6
 
 [recipe]
 charge_cell = 7

@@ -646,6 +646,53 @@ mod tests {
         }
     }
 
+    /// Each stall on the market square has a keeper who trades, and can be walked up to from the square.
+    #[test]
+    fn the_market_traders_trade_and_can_be_walked_up_to() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
+        let content = Content::load(&root).unwrap();
+        let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
+        let scene = Scene::new(&content, &map);
+        for name in ["Parts trader", "Food trader", "Cloth trader", "Tool trader"] {
+            let npc = scene.npcs.iter().find(|n| n.name == name).unwrap();
+            assert_eq!(npc.options, ["Trade"], "{name}");
+            assert!(npc.life.shop.is_some(), "{name}");
+            let target = npc.footprint();
+            let goal = TileCoord::new(target.x, target.y, target.plane);
+            let start = TileCoord::new(156, 21, 0);
+            let found = find_path_to(&map.collision, start, goal, |at| {
+                in_reach(&map.collision, at, &target, false)
+            });
+            assert!(found.reached, "{name} at {:?}", npc.pos);
+        }
+    }
+
+    /// Buying a recipe's inputs off the shelves, making it and selling the result must never pay.
+    #[test]
+    fn nothing_made_from_shop_stock_sells_for_more_than_the_stock_cost() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
+        let content = Content::load(&root).unwrap();
+        let stocked: BTreeSet<&str> = content
+            .defs
+            .shops
+            .values()
+            .flat_map(|shop| shop.stock.iter().map(|line| line.item.as_str()))
+            .collect();
+        for (key, recipe) in &content.defs.recipes {
+            if !recipe.inputs.keys().all(|k| stocked.contains(k.as_str())) {
+                continue;
+            }
+            let value = |k: &str| content.defs.items[k].value;
+            let cost: u32 = recipe
+                .inputs
+                .iter()
+                .map(|(k, n)| shared::shop::buy_price(value(k)) * *n)
+                .sum();
+            let pays = shared::shop::sell_price(value(&recipe.output)) * recipe.count;
+            assert!(pays <= cost, "{key}: costs {cost}, sells for {pays}");
+        }
+    }
+
     /// The shipped content: the junction's people and heaps, all reachable from the player start.
     #[test]
     fn the_junction_has_its_people_and_heaps_all_reachable() {
