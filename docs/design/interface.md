@@ -215,6 +215,10 @@ data, the role in small type: Bank, Clinic, Cargo. A grey mark for unmet require
 The quest book's page sells the quest: difficulty, length and region, what it pays ("In it for you"), and each `requires` line
 checked against your levels when it starts with a skill and a number ("Salvaging 5, ... (you are 3, 2 to go)").
 
+## Life record
+The Character window ends with "Your life so far": things gathered, things made, creatures put down, times you woke at the clinic.
+The server counts them in synced vars (`var.record_*`, `tally` in `server/src/world/vars.rs`); a character from before them starts at 0.
+
 ## Notices
 Code: `client/scripts/ui/notice.gd`, fed by `WorldView.notify`.
 - What the game tells you that is not speech (a level you lack, "I can't reach that", a catch, the examine text of what you

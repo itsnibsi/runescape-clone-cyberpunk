@@ -737,6 +737,9 @@ impl World {
                 npc.creature.last_player
             };
             let owner = by.and_then(|p| self.players.get(&PlayerId(p)).map(|p| p.character_id));
+            if let Some(by) = by {
+                self.tally(PlayerId(by), self.record.felled);
+            }
             if npc.creature.from_guards <= npc.creature.from_players {
                 for stack in self.roll_drops(&fight) {
                     self.lay_drop(npc.pos, stack, owner);
@@ -820,6 +823,7 @@ impl World {
             }
         }
         let lines = self.leave_cache(id);
+        self.tally(id, self.record.knocked_out);
         let fell = self.players.get(&id).map_or(self.cfg.spawn, |p| p.pos);
         let clinic = wake_at(&self.cfg.clinics, self.cfg.spawn, fell);
         self.teleport(id, clinic);

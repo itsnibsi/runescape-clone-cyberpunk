@@ -5,7 +5,7 @@ version = 1
 item = 37
 npc = 38
 object = 98
-var = 10
+var = 14
 shop = 7
 recipe = 12
 quest = 5
@@ -187,6 +187,10 @@ mara_errand = 1
 mara_told = 2
 model_home = 9
 playtime = 5
+record_felled = 10
+record_gathered = 11
+record_knocked_out = 12
+record_made = 13
 
 [shop]
 acres_commissary = 2

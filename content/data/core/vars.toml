@@ -9,3 +9,20 @@ sync = true
 [var.playtime]
 type = "int"
 sync = true
+
+# A character's life record, shown in the Character window. The engine counts these.
+[var.record_gathered]
+type = "int"
+sync = true
+
+[var.record_made]
+type = "int"
+sync = true
+
+[var.record_felled]
+type = "int"
+sync = true
+
+[var.record_knocked_out]
+type = "int"
+sync = true

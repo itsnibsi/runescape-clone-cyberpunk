@@ -38,6 +38,14 @@ impl World {
         }
     }
 
+    /// One more on a line of `id`'s life record, if the content has that line.
+    pub(super) fn tally(&mut self, id: PlayerId, var: Option<u32>) {
+        if let Some(var) = var {
+            let count = self.var(id, var, 0).saturating_add(1);
+            self.set_var(id, var, count, 0);
+        }
+    }
+
     /// Stage 6: a minute more for everyone who has been here that long.
     pub(super) fn stage_playtime(&mut self) {
         let Some(var) = self.playtime else {

@@ -23,6 +23,6 @@ declare function options(first: string | Option, ...: string | Option): number
 declare function message(text: string): ()
 declare function has(item: ItemKey, count: number?): boolean
 declare function exchange(trade: { take: { [ItemKey]: number }?, give: { [ItemKey]: number }? }): boolean
-declare var: ((key: "var.coke_jobs" | "var.combat_style" | "var.crossing" | "var.mara_errand" | "var.mara_told" | "var.model_home" | "var.playtime") -> number)
-declare set_var: ((key: "var.coke_jobs" | "var.combat_style" | "var.crossing" | "var.mara_errand" | "var.mara_told" | "var.model_home" | "var.playtime", value: number) -> ())
+declare var: ((key: "var.coke_jobs" | "var.combat_style" | "var.crossing" | "var.mara_errand" | "var.mara_told" | "var.model_home" | "var.playtime" | "var.record_felled" | "var.record_gathered" | "var.record_knocked_out" | "var.record_made") -> number)
+declare set_var: ((key: "var.coke_jobs" | "var.combat_style" | "var.crossing" | "var.mara_errand" | "var.mara_told" | "var.model_home" | "var.playtime" | "var.record_felled" | "var.record_gathered" | "var.record_knocked_out" | "var.record_made", value: number) -> ())
 declare Stage: { crossing: { appealing: number, deed_traced: number, fine_paid: number, fined: number, handed_over: number, kept: number, not_started: number }, errand: { asked: number, done: number, not_started: number, plank_given: number } }

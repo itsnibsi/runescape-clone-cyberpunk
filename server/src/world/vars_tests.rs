@@ -1,9 +1,10 @@
 use super::demo::open_map;
 use super::player::ConnId;
-use super::scene::{Scene, VarInfo};
+use super::scene::{Gather, Record, Scene, VarInfo};
 use super::*;
 use crate::harness::TestWorld;
 use shared::protocol::{ClientMessage, ServerMessage};
+use shared::skills::Skill;
 
 const ERRAND: u32 = 3;
 
@@ -109,4 +110,36 @@ fn a_minute_in_the_world_is_counted() {
     assert_eq!(w.world.var(id, 7, 0), 0);
     w.beats(2);
     assert_eq!(w.world.var(id, 7, 0), 1);
+}
+
+/// The life record: the engine counts what a character has done, in vars of its own.
+#[test]
+fn gathering_and_being_knocked_out_go_on_the_record() {
+    let scene = Scene {
+        record: Record {
+            gathered: Some(11),
+            knocked_out: Some(12),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let mut w = TestWorld::with_scene(WorldConfig::default(), open_map(), scene);
+    let c = w.join();
+    w.beats(1);
+    let id = w.world.player_for(c).unwrap();
+    let gather = Gather {
+        skill: Skill::Fishing,
+        level: 1,
+        xp: 10,
+        item: 5,
+        tool: None,
+        chance: [100, 100],
+    };
+    let mut out = Vec::new();
+    w.world.take_gathered(id, &gather, &mut out);
+    w.world.take_gathered(id, &gather, &mut out);
+    assert_eq!(w.world.var(id, 11, 0), 2);
+    assert_eq!(w.world.var(id, 12, 0), 0);
+    w.world.knock_out(id);
+    assert_eq!(w.world.var(id, 12, 0), 1);
 }

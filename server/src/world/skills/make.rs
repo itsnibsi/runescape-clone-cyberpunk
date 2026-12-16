@@ -200,6 +200,9 @@ impl World {
                 reason: "craft",
             }));
         self.saves.push(save);
+        if result == recipe.output {
+            self.tally(id, self.record.made);
+        }
         true
     }
 

@@ -204,7 +204,7 @@ impl World {
     }
 
     /// Put what was got into the inventory with its XP, and save both at once. Returns whether there is room for more.
-    pub(super) fn take_gathered(
+    pub(in crate::world) fn take_gathered(
         &mut self,
         id: PlayerId,
         gather: &Gather,
@@ -222,6 +222,7 @@ impl World {
         }
         player.inventory_dirty = true;
         self.add_xp(id, gather.skill, gather.xp, out);
+        self.tally(id, self.record.gathered);
         let Some(player) = self.players.get(&id) else {
             return false;
         };

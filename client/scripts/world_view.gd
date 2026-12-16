@@ -981,6 +981,7 @@ func _handle_event(event: Dictionary) -> void:
 			var style_var: int = _library.id_of("var.combat_style")
 			if event.values.has(style_var):
 				character.show_style(event.values[style_var])
+			character.show_record(event.values, _library.id_of)
 			var played_var: int = _library.id_of("var.playtime")
 			if event.values.has(played_var):
 				character.show_playtime(event.values[played_var])

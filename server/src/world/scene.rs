@@ -17,6 +17,15 @@ const COMBAT_STYLE_KEY: &str = "var.combat_style";
 /// The content variable that counts a character's minutes in the world.
 const PLAYTIME_KEY: &str = "var.playtime";
 
+/// The vars the engine counts a character's life in, where the content declares them.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Record {
+    pub gathered: Option<u32>,
+    pub made: Option<u32>,
+    pub felled: Option<u32>,
+    pub knocked_out: Option<u32>,
+}
+
 /// How an NPC gets about.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum Movement {
@@ -256,6 +265,7 @@ pub struct Scene {
     pub combat_style: Option<u32>,
     /// The variable counting minutes played, if the content has it.
     pub playtime: Option<u32>,
+    pub record: Record,
     /// Lowest levels first.
     pub unlocks: Vec<Unlock>,
     /// By content id.
@@ -461,6 +471,12 @@ impl Scene {
             vars,
             combat_style: content.ids.id(COMBAT_STYLE_KEY),
             playtime: content.ids.id(PLAYTIME_KEY),
+            record: Record {
+                gathered: content.ids.id("var.record_gathered"),
+                made: content.ids.id("var.record_made"),
+                felled: content.ids.id("var.record_felled"),
+                knocked_out: content.ids.id("var.record_knocked_out"),
+            },
             shops,
             currency: content.ids.id(CURRENCY_KEY).unwrap_or_default(),
             npcs,

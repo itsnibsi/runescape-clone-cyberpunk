@@ -212,6 +212,7 @@ pub struct World {
     /// The variable holding a player's combat style.
     combat_style: Option<u32>,
     playtime: Option<u32>,
+    record: scene::Record,
     /// By content id.
     recipes: BTreeMap<u32, scene::Recipe>,
     /// What levels open, for the message.
@@ -311,6 +312,7 @@ impl World {
             var_info: scene.vars,
             combat_style: scene.combat_style,
             playtime: scene.playtime,
+            record: scene.record,
             unlocks: scene.unlocks,
             recipes: scene.recipes,
             scripts: None,

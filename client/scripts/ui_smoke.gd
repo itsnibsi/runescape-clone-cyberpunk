@@ -28,6 +28,9 @@ func run(_args: PackedStringArray) -> void:
 	var unmarked: Variant = _quest_marks()
 	if not (unmarked is String and unmarked.is_empty()):
 		return _fail(str(unmarked))
+	var unlived: Variant = _life()
+	if not (unlived is String and unlived.is_empty()):
+		return _fail(str(unlived))
 	var aimless: Variant = _goals()
 	if not (aimless is String and aimless.is_empty()):
 		return _fail(str(aimless))
@@ -861,6 +864,19 @@ func _goals() -> Variant:
 		return "the goal's bar is at %s" % found[0].progress
 	if goals.reached(pins, skills) != ["Fishing 5"]:
 		return "reached reads %s" % [goals.reached(pins, skills)]
+	return ""
+
+## The life record takes its numbers from the vars and keeps the ones not mentioned.
+func _life() -> Variant:
+	var panel: Control = load("res://scripts/ui/character_panel.gd").new()
+	var ids := {"var.record_gathered": 3, "var.record_felled": 4}
+	var id_of := func(key: String) -> int: return ids.get(key, 0)
+	panel.show_record({3: 41, 4: 2}, id_of)
+	panel.show_record({4: 3}, id_of)
+	var read := [panel.recorded("var.record_gathered"), panel.recorded("var.record_felled"), panel.recorded("var.record_made")]
+	panel.free()
+	if read != ["41", "3", "0"]:
+		return "the life record reads %s" % [read]
 	return ""
 
 ## Who wears a quest mark, as the quest moves along.

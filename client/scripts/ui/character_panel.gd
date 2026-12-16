@@ -13,6 +13,13 @@ const ABOUT := [
 	"Fights train Defence: how often others miss you.",
 	"Fights train Attack, Strength and Defence, a third each.",
 ]
+## The life record: the var each line is counted in, and what it is called. In the order shown.
+const RECORD := [
+	["var.record_gathered", "Things gathered"],
+	["var.record_made", "Things made"],
+	["var.record_felled", "Creatures put down"],
+	["var.record_knocked_out", "Times you woke at the clinic"],
+]
 const FIGURES := ["Combat level", "Health", "Max hit", "Accuracy", "Armour", "Time played"]
 
 ## A combat style was picked: an index into `STYLES`.
@@ -21,6 +28,7 @@ signal style_chosen(style: int)
 var _list := VBoxContainer.new()
 var _values := {}  # figure -> Label
 var _style_buttons: Array[Button] = []
+var _record := {}  # var key -> Label
 
 func _init() -> void:
 	theme = UiTheme.theme()
@@ -43,6 +51,34 @@ func _init() -> void:
 		figures.add_child(row)
 	_card(figures)
 	_add_styles()
+	_add_record()
+
+func _add_record() -> void:
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_label("Your life so far", UiTheme.TEXT))
+	for line: Array in RECORD:
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var name_label := _label(line[1], UiTheme.TEXT)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name_label.custom_minimum_size.x = 80
+		row.add_child(name_label)
+		_record[line[0]] = _label("0", UiTheme.AMBER)
+		row.add_child(_record[line[0]])
+		box.add_child(row)
+	_card(box)
+
+## Takes what it wants from vars as the server sends them: `values` by id, `id_of` giving a key's id.
+func show_record(values: Dictionary, id_of: Callable) -> void:
+	for key: String in _record:
+		var id: int = id_of.call(key)
+		if values.has(id):
+			_record[key].text = str(values[id])
+
+func recorded(key: String) -> String:
+	return _record[key].text
 
 ## `figures` as `ContentLibrary.combat_figures` gives them.
 func show_figures(figures: Dictionary) -> void:
