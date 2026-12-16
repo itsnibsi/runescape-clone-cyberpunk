@@ -1387,12 +1387,6 @@ y = 36
 rot = 3
 
 [[object]]
-key = "object.grey_block"
-x = -1
-y = 36
-rot = 0
-
-[[object]]
 key = "object.pine"
 x = -63
 y = 37
@@ -1409,12 +1403,6 @@ key = "object.crate"
 x = -55
 y = 37
 rot = 2
-
-[[object]]
-key = "object.grey_block"
-x = -1
-y = 37
-rot = 0
 
 [[object]]
 key = "object.pine"
@@ -1507,42 +1495,6 @@ y = 39
 rot = 3
 
 [[object]]
-key = "object.grey_block"
-x = -11
-y = 39
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -10
-y = 39
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -9
-y = 39
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -8
-y = 39
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -7
-y = 39
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -6
-y = 39
-rot = 0
-
-[[object]]
 key = "object.bush"
 x = -64
 y = 40
@@ -1587,56 +1539,6 @@ rot = 0
 [[object]]
 key = "object.grey_block"
 x = -14
-y = 40
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -11
-y = 40
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -10
-y = 40
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -9
-y = 40
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -8
-y = 40
-rot = 0
-
-[[object]]
-key = "object.grey_cargo_3"
-x = -8
-y = 40
-rot = 0
-nudge = [-10, 10]
-yaw = -7
-
-[[object]]
-key = "object.grey_block"
-x = -7
-y = 40
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -6
-y = 40
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -5
 y = 40
 rot = 0
 
@@ -1735,48 +1637,6 @@ rot = 0
 [[object]]
 key = "object.grey_block"
 x = -14
-y = 41
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -11
-y = 41
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -10
-y = 41
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -9
-y = 41
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -8
-y = 41
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -7
-y = 41
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -6
-y = 41
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -5
 y = 41
 rot = 0
 
@@ -2459,84 +2319,6 @@ y = 48
 rot = 0
 
 [[object]]
-key = "object.grey_block"
-x = -18
-y = 48
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -17
-y = 48
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -16
-y = 48
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -15
-y = 48
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -14
-y = 48
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -13
-y = 48
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -10
-y = 48
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -9
-y = 48
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -8
-y = 48
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -7
-y = 48
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -6
-y = 48
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -5
-y = 48
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -4
-y = 48
-rot = 0
-
-[[object]]
 key = "object.pine_small"
 x = -62
 y = 49
@@ -2561,100 +2343,6 @@ y = 49
 rot = 0
 
 [[object]]
-key = "object.grey_block"
-x = -18
-y = 49
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -17
-y = 49
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -16
-y = 49
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -15
-y = 49
-rot = 0
-
-[[object]]
-key = "object.grey_cargo_9"
-x = -15
-y = 49
-rot = 0
-nudge = [-50, -10]
-yaw = 9
-
-[[object]]
-key = "object.grey_block"
-x = -14
-y = 49
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -13
-y = 49
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -10
-y = 49
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -9
-y = 49
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -8
-y = 49
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -7
-y = 49
-rot = 0
-
-[[object]]
-key = "object.grey_cargo_8"
-x = -7
-y = 49
-rot = 0
-nudge = [0, -30]
-yaw = -4
-
-[[object]]
-key = "object.grey_block"
-x = -6
-y = 49
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -5
-y = 49
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -4
-y = 49
-rot = 0
-
-[[object]]
 key = "object.bush"
 x = -63
 y = 50
@@ -2671,60 +2359,6 @@ key = "object.pine_small"
 x = -61
 y = 50
 rot = 1
-
-[[object]]
-key = "object.grey_block"
-x = -16
-y = 50
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -15
-y = 50
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -14
-y = 50
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -13
-y = 50
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -10
-y = 50
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -9
-y = 50
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -8
-y = 50
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -7
-y = 50
-rot = 0
-
-[[object]]
-key = "object.grey_block"
-x = -6
-y = 50
-rot = 0
 
 [[object]]
 key = "object.bush"

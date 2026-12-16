@@ -239,9 +239,10 @@ fn walking_away_drops_the_conversation_and_the_question_comes_back() {
     let h = t.talk(c);
     assert_line(&h, QUESTION);
     let old = seq(&h);
+    let start = by_mara();
     let walk = ClientMessage::WalkTo {
-        x: 33,
-        y: 25,
+        x: start.x + 2,
+        y: start.y,
         run: false,
     };
     assert_eq!(t.send(c, walk), [Heard::Closed]);
