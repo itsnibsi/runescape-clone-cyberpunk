@@ -1021,6 +1021,122 @@ y = 13
 rot = 1
 
 [[object]]
+key = "object.acres_bin"
+x = 455
+y = 13
+rot = 2
+nudge = [35, -45]
+
+[[object]]
+key = "object.acres_flowerbed"
+x = 457
+y = 13
+rot = 2
+nudge = [-5, -5]
+
+[[object]]
+key = "object.market_light_pool"
+x = 459
+y = 13
+rot = 2
+nudge = [-50, 40]
+scale = 80
+
+[[object]]
+key = "object.acres_flowerbed"
+x = 460
+y = 13
+rot = 2
+nudge = [5, -5]
+
+[[object]]
+key = "object.acres_bin"
+x = 462
+y = 13
+rot = 2
+nudge = [35, -45]
+
+[[object]]
+key = "object.acres_flowerbed"
+x = 464
+y = 13
+rot = 2
+nudge = [-5, -5]
+
+[[object]]
+key = "object.market_light_pool"
+x = 466
+y = 13
+rot = 2
+nudge = [-50, 40]
+scale = 80
+
+[[object]]
+key = "object.acres_flowerbed"
+x = 467
+y = 13
+rot = 2
+nudge = [5, -5]
+
+[[object]]
+key = "object.acres_bin"
+x = 490
+y = 13
+rot = 2
+nudge = [35, -45]
+
+[[object]]
+key = "object.acres_flowerbed"
+x = 492
+y = 13
+rot = 2
+nudge = [-5, -5]
+
+[[object]]
+key = "object.market_light_pool"
+x = 494
+y = 13
+rot = 2
+nudge = [-50, 40]
+scale = 80
+
+[[object]]
+key = "object.acres_flowerbed"
+x = 495
+y = 13
+rot = 2
+nudge = [5, -5]
+
+[[object]]
+key = "object.acres_bin"
+x = 497
+y = 13
+rot = 2
+nudge = [35, -45]
+
+[[object]]
+key = "object.acres_flowerbed"
+x = 499
+y = 13
+rot = 2
+nudge = [-5, -5]
+
+[[object]]
+key = "object.market_light_pool"
+x = 501
+y = 13
+rot = 2
+nudge = [-50, 40]
+scale = 80
+
+[[object]]
+key = "object.acres_flowerbed"
+x = 502
+y = 13
+rot = 2
+nudge = [5, -5]
+
+[[object]]
 key = "object.hedge"
 x = 505
 y = 13
@@ -1031,6 +1147,62 @@ key = "object.hedge"
 x = 454
 y = 14
 rot = 1
+
+[[object]]
+key = "object.acres_flamingo"
+x = 456
+y = 14
+rot = 2
+nudge = [5, -25]
+
+[[object]]
+key = "object.acres_gnome"
+x = 459
+y = 14
+rot = 2
+nudge = [45, -45]
+
+[[object]]
+key = "object.acres_flamingo"
+x = 463
+y = 14
+rot = 2
+nudge = [5, -25]
+
+[[object]]
+key = "object.acres_gnome"
+x = 466
+y = 14
+rot = 2
+nudge = [45, -45]
+
+[[object]]
+key = "object.acres_flamingo"
+x = 491
+y = 14
+rot = 2
+nudge = [5, -25]
+
+[[object]]
+key = "object.acres_gnome"
+x = 494
+y = 14
+rot = 2
+nudge = [45, -45]
+
+[[object]]
+key = "object.acres_flamingo"
+x = 498
+y = 14
+rot = 2
+nudge = [5, -25]
+
+[[object]]
+key = "object.acres_gnome"
+x = 501
+y = 14
+rot = 2
+nudge = [45, -45]
 
 [[object]]
 key = "object.hedge"
@@ -1075,6 +1247,62 @@ y = 15
 rot = 1
 
 [[object]]
+key = "object.acres_flamingo"
+x = 456
+y = 15
+rot = 2
+nudge = [5, -25]
+
+[[object]]
+key = "object.acres_sprinkler"
+x = 459
+y = 15
+rot = 2
+nudge = [-50, -40]
+
+[[object]]
+key = "object.acres_flamingo"
+x = 463
+y = 15
+rot = 2
+nudge = [5, -25]
+
+[[object]]
+key = "object.acres_sprinkler"
+x = 466
+y = 15
+rot = 2
+nudge = [-50, -40]
+
+[[object]]
+key = "object.acres_flamingo"
+x = 491
+y = 15
+rot = 2
+nudge = [5, -25]
+
+[[object]]
+key = "object.acres_sprinkler"
+x = 494
+y = 15
+rot = 2
+nudge = [-50, -40]
+
+[[object]]
+key = "object.acres_flamingo"
+x = 498
+y = 15
+rot = 2
+nudge = [5, -25]
+
+[[object]]
+key = "object.acres_sprinkler"
+x = 501
+y = 15
+rot = 2
+nudge = [-50, -40]
+
+[[object]]
 key = "object.hedge"
 x = 505
 y = 15
@@ -1099,6 +1327,62 @@ y = 16
 rot = 1
 
 [[object]]
+key = "object.acres_sprinkler"
+x = 459
+y = 16
+rot = 0
+nudge = [-50, 40]
+
+[[object]]
+key = "object.acres_flamingo"
+x = 461
+y = 16
+rot = 0
+nudge = [-5, 25]
+
+[[object]]
+key = "object.acres_sprinkler"
+x = 466
+y = 16
+rot = 0
+nudge = [-50, 40]
+
+[[object]]
+key = "object.acres_flamingo"
+x = 468
+y = 16
+rot = 0
+nudge = [-5, 25]
+
+[[object]]
+key = "object.acres_sprinkler"
+x = 494
+y = 16
+rot = 0
+nudge = [-50, 40]
+
+[[object]]
+key = "object.acres_flamingo"
+x = 496
+y = 16
+rot = 0
+nudge = [-5, 25]
+
+[[object]]
+key = "object.acres_sprinkler"
+x = 501
+y = 16
+rot = 0
+nudge = [-50, 40]
+
+[[object]]
+key = "object.acres_flamingo"
+x = 503
+y = 16
+rot = 0
+nudge = [-5, 25]
+
+[[object]]
 key = "object.hedge"
 x = 505
 y = 16
@@ -1111,10 +1395,52 @@ y = 17
 rot = 1
 
 [[object]]
+key = "object.acres_gnome"
+x = 458
+y = 17
+rot = 0
+nudge = [-45, 45]
+
+[[object]]
+key = "object.acres_flamingo"
+x = 461
+y = 17
+rot = 0
+nudge = [-5, 25]
+
+[[object]]
+key = "object.acres_gnome"
+x = 465
+y = 17
+rot = 0
+nudge = [-45, 45]
+
+[[object]]
 key = "object.camera_pole"
 x = 465
 y = 17
 rot = 0
+
+[[object]]
+key = "object.acres_flamingo"
+x = 468
+y = 17
+rot = 0
+nudge = [-5, 25]
+
+[[object]]
+key = "object.acres_gnome"
+x = 493
+y = 17
+rot = 0
+nudge = [-45, 45]
+
+[[object]]
+key = "object.acres_flamingo"
+x = 496
+y = 17
+rot = 0
+nudge = [-5, 25]
 
 [[object]]
 key = "object.camera_pole"
@@ -1123,10 +1449,24 @@ y = 17
 rot = 0
 
 [[object]]
+key = "object.acres_gnome"
+x = 500
+y = 17
+rot = 0
+nudge = [-45, 45]
+
+[[object]]
 key = "object.vending_machine"
 x = 500
 y = 17
 rot = 0
+
+[[object]]
+key = "object.acres_flamingo"
+x = 503
+y = 17
+rot = 0
+nudge = [-5, 25]
 
 [[object]]
 key = "object.hedge"
@@ -1159,6 +1499,35 @@ y = 18
 rot = 1
 
 [[object]]
+key = "object.acres_flowerbed"
+x = 457
+y = 18
+rot = 0
+nudge = [-5, 5]
+
+[[object]]
+key = "object.market_light_pool"
+x = 459
+y = 18
+rot = 0
+nudge = [-50, -40]
+scale = 80
+
+[[object]]
+key = "object.acres_flowerbed"
+x = 460
+y = 18
+rot = 0
+nudge = [5, 5]
+
+[[object]]
+key = "object.acres_bin"
+x = 462
+y = 18
+rot = 0
+nudge = [-35, 45]
+
+[[object]]
 key = "object.mailbox"
 x = 462
 y = 18
@@ -1169,6 +1538,35 @@ key = "object.street_lamp"
 x = 463
 y = 18
 rot = 0
+
+[[object]]
+key = "object.acres_flowerbed"
+x = 464
+y = 18
+rot = 0
+nudge = [-5, 5]
+
+[[object]]
+key = "object.market_light_pool"
+x = 466
+y = 18
+rot = 0
+nudge = [-50, -40]
+scale = 80
+
+[[object]]
+key = "object.acres_flowerbed"
+x = 467
+y = 18
+rot = 0
+nudge = [5, 5]
+
+[[object]]
+key = "object.acres_bin"
+x = 469
+y = 18
+rot = 0
+nudge = [-35, 45]
 
 [[object]]
 key = "object.mailbox"
@@ -1183,16 +1581,74 @@ y = 18
 rot = 0
 
 [[object]]
+key = "object.acres_flowerbed"
+x = 492
+y = 18
+rot = 0
+nudge = [-5, 5]
+
+[[object]]
+key = "object.market_light_pool"
+x = 494
+y = 18
+rot = 0
+nudge = [-50, -40]
+scale = 80
+
+[[object]]
+key = "object.acres_flowerbed"
+x = 495
+y = 18
+rot = 0
+nudge = [5, 5]
+
+[[object]]
 key = "object.street_lamp"
 x = 496
 y = 18
 rot = 0
 
 [[object]]
+key = "object.acres_bin"
+x = 497
+y = 18
+rot = 0
+nudge = [-35, 45]
+
+[[object]]
 key = "object.mailbox"
 x = 497
 y = 18
 rot = 0
+
+[[object]]
+key = "object.acres_flowerbed"
+x = 499
+y = 18
+rot = 0
+nudge = [-5, 5]
+
+[[object]]
+key = "object.market_light_pool"
+x = 501
+y = 18
+rot = 0
+nudge = [-50, -40]
+scale = 80
+
+[[object]]
+key = "object.acres_flowerbed"
+x = 502
+y = 18
+rot = 0
+nudge = [5, 5]
+
+[[object]]
+key = "object.acres_bin"
+x = 504
+y = 18
+rot = 0
+nudge = [-35, 45]
 
 [[object]]
 key = "object.mailbox"
