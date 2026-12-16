@@ -1,4 +1,4 @@
-//! `studio play`: build the server and the client extension, then start the game the way F5 does.
+//! `studio play`: build the server and the client extension, import assets, then start the game the way F5 does.
 //! `studio edit`: open the Godot editor on the client project.
 
 use std::path::Path;
@@ -14,6 +14,36 @@ pub fn godot_args(root: &Path, rest: &[String]) -> Vec<String> {
     ];
     args.extend(rest.iter().cloned());
     args
+}
+
+/// What Godot gets to import assets and exit. Imports are not in git, so a model that arrived with a pull or a merge
+/// draws as a pink box until this has run.
+pub fn import_args(root: &Path) -> Vec<String> {
+    vec![
+        "--headless".to_string(),
+        "--path".to_string(),
+        root.join("client").to_string_lossy().into_owned(),
+        "--import".to_string(),
+    ]
+}
+
+fn import(binary: &str, root: &Path) -> Result<(), String> {
+    let status = Command::new(binary)
+        .args(import_args(root))
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map_err(|error| {
+            format!("cannot start `{binary}`: {error}; set GODOT to the Godot executable")
+        })?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!(
+            "`{binary} --headless --path client --import` ended with {status}"
+        ))
+    }
 }
 
 /// What Godot gets to open the editor on the project.
@@ -74,6 +104,11 @@ pub fn run(root: &Path, rest: &[String]) -> bool {
         return true;
     }
     let binary = chosen.unwrap_or_else(crate::godot::godot_binary);
+    if let Err(message) = import(&binary, root) {
+        println!("FAIL  import ({message})");
+        return true;
+    }
+    println!("ok    import");
     match spawn(&binary, godot_args(root, &rest)) {
         Ok(()) => {
             println!("ok    play (started {binary})");
@@ -96,6 +131,14 @@ mod tests {
         assert_eq!(args[0], "--editor");
         assert_eq!(args[1], "--path");
         assert!(args[2].replace('\\', "/").ends_with("p/client"));
+    }
+
+    #[test]
+    fn assets_are_imported_headless_in_the_client_project() {
+        let args = import_args(Path::new("/p"));
+        assert_eq!(args[0], "--headless");
+        assert!(args[2].replace('\\', "/").ends_with("p/client"));
+        assert_eq!(args[3], "--import");
     }
 
     #[test]
