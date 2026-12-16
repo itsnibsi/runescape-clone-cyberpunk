@@ -16,6 +16,9 @@ chats, `Esc` leaves chat or opens the Esc screen (Edit interface). `F1` cycles t
 `::help` or Esc > Help lists dev commands. Inventory: drag moves, left click does the first option, right click lists
 all. Equipment: left click takes off. Keys `1` to `0`, `-`, `=` use the ability bar.
 
+Launching it for the user to test (Claude): build as above, then run `& $env:GODOT --path client` in the background.
+Add `-- --cmd="::tele market"` (or other dev commands) to start them where the new thing is.
+
 ## In-game dev commands (dev server, `--dev`)
 - Items and stats: `::item scrip 100`, `::item nail_gun`, `::setlevel fishing 15` (`constitution` also heals), `::xp`,
   `::adrenaline 100`, `::run` (endless run energy), `::snap` (clicks move you at once), `::die` (try the recovery cache).

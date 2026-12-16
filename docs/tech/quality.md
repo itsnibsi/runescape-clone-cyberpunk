@@ -33,8 +33,8 @@ What "done" means for code here, and what enforces it. Lints and CI enforce most
   not raw numbers.
 
 ## Tests
-- **Game logic: tests first.** Seeded, tick-stepped (`server::harness::TestWorld`), no sleeps or wall clocks.
-- A bug fix comes with the test that would have caught it.
+- **Game logic gets tests**, run at commit; risky work (below) gets them first. Seeded, tick-stepped (`server::harness::TestWorld`), no sleeps or wall clocks.
+- A bug fix that could come back comes with the test that would have caught it.
 - Behaviour across systems: a scenario in `server/tests/scenarios/` (runs twice; must be deterministic).
 - Encodings and generated output: `insta` snapshots or golden bytes, updated only on purpose.
 - Edge-heavy maths (XP curve, drop rolls, stack sizes): `proptest`.
@@ -46,6 +46,8 @@ transactional and audited; protocol enums append-only and `PROTOCOL_VERSION` bum
 in the same commit. `/code-review` does this read when asked.
 
 ## What runs where
+Nothing runs between edits while iterating: `--changed` is for commit time, `studio check` for risky work and before a push.
+
 | Check | Local quick (`--changed`) | `studio check` | CI |
 |---|---|---|---|
 | rustfmt, clippy `-D warnings` | touched crates | all | all, Windows and Linux |
@@ -53,6 +55,6 @@ in the same commit. `/code-review` does this read when asked.
 | content-check | if content or loaders changed | yes | yes |
 | luau-lsp, StyLua, Taplo | if Luau or TOML changed | if installed | yes |
 | cargo-deny (advisories, licences, sources) | no | if installed | yes |
-| Godot smoke runs | `studio godot <mode>` by hand | no | Linux on PRs, both on main |
+| Godot smoke runs | `scripts` for GDScript, others when chasing a bug | no | Linux on PRs, both on main |
 
 Hooks in `.claude/settings.json` format Rust files after each edit, so formatting never fails a check.
