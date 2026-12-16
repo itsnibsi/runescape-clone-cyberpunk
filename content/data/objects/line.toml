@@ -72,7 +72,7 @@ model = "world/platform_rust.tscn"
 category = "vehicles"
 name = "Platform"
 examine = "Poured concrete with a painted edge. The paint is mostly a rumour."
-width = 10
+width = 20
 length = 2
 blocks_walk = false
 

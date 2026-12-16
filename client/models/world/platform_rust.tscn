@@ -5,3 +5,4 @@
 [node name="Platform" type="Node3D"]
 script = ExtResource("1_plat")
 style = "rust"
+long = 20

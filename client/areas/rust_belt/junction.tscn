@@ -685,7 +685,7 @@ script = ExtResource("object")
 key = "object.station_junction"
 
 [node name="PlatformJunction" type="Node3D" parent="Salvage" unique_id=1281762686]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 0, -43.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -43.5)
 script = ExtResource("object")
 key = "object.platform_rust"
 

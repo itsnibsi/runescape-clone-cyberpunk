@@ -3914,14 +3914,14 @@ y = 43
 rot = 0
 
 [[object]]
-key = "object.station_junction"
-x = 33
+key = "object.platform_rust"
+x = 26
 y = 43
 rot = 0
 
 [[object]]
-key = "object.platform_rust"
-x = 36
+key = "object.station_junction"
+x = 33
 y = 43
 rot = 0
 
