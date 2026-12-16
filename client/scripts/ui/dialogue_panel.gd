@@ -86,6 +86,23 @@ func pin(foot := 8) -> void:
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
 
+## Where a box of `box` goes on a `screen`: bottom centre, `foot` up, unless that would cover `taken` (the message log).
+## Then it moves right of it, or, with no room there, above it.
+static func spot(box: Vector2, screen: Vector2, foot: float, taken: Rect2) -> Vector2:
+	var at := Vector2((screen.x - box.x) / 2.0, screen.y - foot - box.y)
+	if not taken.has_area() or not Rect2(at, box).intersects(taken):
+		return at
+	var beside := taken.end.x + UiTheme.GAP
+	if beside + box.x <= screen.x - UiTheme.GAP:
+		return Vector2(beside, at.y)
+	var above := taken.position.y - UiTheme.GAP - box.y
+	return Vector2(at.x, above) if above >= UiTheme.GAP else at
+
+## Keep off `taken` while it is open. Call it every frame.
+func keep_clear(taken: Rect2, foot: float) -> void:
+	if visible:
+		position = spot(size, get_viewport_rect().size, foot, taken)
+
 func show_line(who: String, model: String, seq: int, text: String) -> void:
 	_show(who, model, seq)
 	_line.text = text

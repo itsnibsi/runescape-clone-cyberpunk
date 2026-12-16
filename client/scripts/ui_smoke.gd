@@ -40,6 +40,9 @@ func run(_args: PackedStringArray) -> void:
 	var unbadged: Variant = _map_badges()
 	if not (unbadged is String and unbadged.is_empty()):
 		return _fail(str(unbadged))
+	var covering: Variant = _dialogue_spots()
+	if not (covering is String and covering.is_empty()):
+		return _fail(str(covering))
 	var aimless: Variant = _goals()
 	if not (aimless is String and aimless.is_empty()):
 		return _fail(str(aimless))
@@ -925,6 +928,20 @@ func _map_badges() -> Variant:
 		minimap.badge_of("", ["Trade", "Talk to"]), minimap.badge_of("", ["Talk to"])]
 	if got != ["!", "bank", "shop", ""]:
 		return "the minimap badges are %s" % [got]
+	return ""
+
+## The dialogue box sits bottom centre, and steps aside for the message log: right of it, or above where that is too narrow.
+func _dialogue_spots() -> Variant:
+	var box: GDScript = load("res://scripts/ui/dialogue_panel.gd")
+	var size := Vector2(520, 160)
+	var log := Rect2(0, 460, 620, 260)
+	var got := [box.spot(size, Vector2(1920, 1080), 80.0, Rect2(0, 700, 460, 380)),
+		box.spot(size, Vector2(1280, 720), 80.0, log),
+		box.spot(size, Vector2(1000, 720), 80.0, log),
+		box.spot(size, Vector2(1280, 720), 80.0, Rect2())]
+	var gap: float = load("res://scripts/ui/ui_theme.gd").GAP
+	if got != [Vector2(700, 840), Vector2(620 + gap, 480), Vector2(240, 300 - gap), Vector2(380, 480)]:
+		return "the dialogue box went to %s" % [got]
 	return ""
 
 ## Who wears a quest mark, as the quest moves along.

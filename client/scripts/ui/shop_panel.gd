@@ -32,6 +32,8 @@ var carried: InventoryPanel
 var close_button := CloseButton.new()
 var title_label := Label.new()
 var name_label := Label.new()
+## The picked thing's examine text, so you can read what it is before paying for it.
+var examine_label := Label.new()
 var minus_button := _button("−")
 var plus_button := _button("+")
 var max_button := _button("Max")
@@ -93,6 +95,12 @@ func _init(library: RefCounted) -> void:
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.clip_text = true
 	all.add_child(_row([name_label, _each.row]))
+	examine_label.theme_type_variation = &"Note"
+	examine_label.clip_text = true
+	examine_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	examine_label.custom_minimum_size.y = 18.0
+	examine_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	all.add_child(examine_label)
 	_amount.custom_minimum_size.x = 64.0
 	_amount.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_amount.max_length = 10
@@ -322,6 +330,8 @@ func _refresh() -> void:
 	var total := price * quantity if picked and available > 0 else 0
 	name_label.text = grid.info(_picked).name if picked else "Pick something to %s." % ("buy" if tab == BUY else "sell")
 	name_label.add_theme_color_override(&"font_color", UiTheme.NAME_ITEM if picked else UiTheme.DIM)
+	examine_label.text = str(grid.info(_picked).get("examine", "")) if picked else ""
+	examine_label.tooltip_text = examine_label.text
 	_each.row.visible = picked
 	_each.value.text = "%s each" % ItemCounts.short(price)
 	_refusal.text = _why_not() if picked and available <= 0 else ""

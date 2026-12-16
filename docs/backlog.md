@@ -105,8 +105,8 @@ repeated here.
 - Quest page header and requirements with ticks (needs the data in the quest TOML, now present); a "show me" quest
   pointer (needs the world map); card sounds once there is audio; per-region card styles after each region's tone.
 - From the 2026-12-08 playtest: shop and bank panels wider than tall (bank resizable later); a round "unavailable" mark
-  on items a shop won't buy; the picked item's examine text in the shop footer; ground item names centred as seen
-  from the camera; the dialogue window movable and not covering Messages.
+  on items a shop won't buy; ground item names centred as seen
+  from the camera; the dialogue window movable (it already steps aside for Messages).
 - Not scheduled: death screen, friends and trading, accessibility, XP tracker, loading screens.
 
 ## Art, look and performance

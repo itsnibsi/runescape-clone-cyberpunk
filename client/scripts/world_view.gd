@@ -906,6 +906,7 @@ func _process(delta: float) -> void:
 	rig.keys_blocked = settings.visible or chat.active() or typing_amount()
 	windows.set_chatting(chat.active())
 	cache.update(delta, plane)
+	dialogue.keep_clear(windows.window_rect("messages") if windows.is_shown("messages") else Rect2(), DIALOGUE_FOOT)
 	_update_hover()
 	_update_destination(own)
 	_update_selection(delta)
