@@ -17,6 +17,7 @@ const KEYS := [
 	["W A S D, arrows", "Turn and tilt the camera (or drag with the middle button)"],
 	["Scroll", "Zoom; on the minimap, zoom the map"],
 	["Minimap", "Click to walk; the compass faces north"],
+	["M", "World map"],
 	["Enter", "Chat; on an empty line, or Esc, leaves it"],
 	["Esc", "Close what is open, else the menu"],
 	["F1", "Developer figures: short, full, off"],
