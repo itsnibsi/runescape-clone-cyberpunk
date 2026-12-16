@@ -168,6 +168,8 @@ func _paint() -> void:
 			UiTheme.draw_dashed(_grid, rect.grow(-GAP), UiTheme.DIM)
 			continue
 		_draw_item(slot, rect, 0.3 if is_dimmed(slot) else 1.0)
+		if dim.is_valid() and dim.call(slot):
+			_draw_unavailable(rect)
 		var count := count_text(slot)
 		if not count.is_empty():
 			var at := rect.position + Vector2(3.0, 12.0)
@@ -178,6 +180,15 @@ func _paint() -> void:
 		if over >= 0 and over != _held:
 			UiTheme.draw_dashed(_grid, _local_rect(over).grow(-GAP), UiTheme.AMBER)
 		_draw_item(_held, Rect2(_pointer - Vector2(cell, cell) / 2.0, Vector2(cell, cell)), 0.8)
+
+## The round "not this one" mark in the corner of a slot `dim` rules out: fading alone read as a loading icon.
+func _draw_unavailable(rect: Rect2) -> void:
+	var radius := maxf(cell * 0.13, 5.0)
+	var centre := rect.end - Vector2.ONE * (radius + GAP + 2.0)
+	_grid.draw_circle(centre, radius + 1.5, Color(UiTheme.OUTLINE, 0.9), true, -1.0, true)
+	_grid.draw_arc(centre, radius, 0.0, TAU, 24, UiTheme.DIM, 1.5, true)
+	var across := Vector2(1.0, 1.0).normalized() * radius
+	_grid.draw_line(centre - across, centre + across, UiTheme.DIM, 1.5, true)
 
 func _draw_item(slot: int, rect: Rect2, alpha: float) -> void:
 	var icon := icon_of(slot)
