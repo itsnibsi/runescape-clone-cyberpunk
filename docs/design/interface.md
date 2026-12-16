@@ -7,19 +7,22 @@ Code: `client/scripts/ui/` (`layout.gd` data, `window_manager.gd`, `ui_window.gd
 `settings_screen.gd`, `placeholders.gd`); tests: `client/scripts/ui_smoke.gd` and the window part of `world_smoke.gd`.
 
 ## Settings window
-`Esc` > Settings: pages listed on the left, the chosen one on the right (`ui/options_panel.gd`), in a window of fixed size (900 x 600, sized for a 1080p screen); a long page scrolls. What it sets belongs
-to the computer, not the character: `scripts/preferences.gd` keeps it in `user://settings.cfg` (smoke tests and
-screenshots use none). **Display** sets window opacity, click-through for the message lines, and the `F1` figures. **Developer** (developer builds) switches the debug
-overlays (`dev_overlays.gd`: grid, collision, path to the pointer, entity ids, interest radius, terrain height, map-square streaming; also
-`::show <name> | off`), holds, steps and resumes the server's ticks, and removes spawned creatures.
+`Esc` > Settings: a slim panel docked to the left (380 px, full height), so the game stays live beside it; pages along the
+top, a long page scrolls (`ui/options_panel.gd`). What it sets belongs to the computer, not the character:
+`scripts/preferences.gd` keeps it in `user://settings.cfg` (smoke tests and screenshots use none). Every setting has a
+line under it saying what it does.
 
-**Accessibility page:** Reduce motion (click marks and experience gains appear where they end up) and Reduce flicker (lamps
-and fires burn steadily), kept in `settings.cfg` (`ui/accessibility.gd`). Colour-blind palettes are not built yet.
-
-**Controls page:** every key is listed (run, lock with `Ctrl`, camera turn and tilt, the twelve ability slots), two per
-action. Click one and press the new key: `Esc` keeps the old, `Backspace` or `Delete` clears it, a key held by another
-action moves to this one and the page says so. Reset keys restores the defaults. Kept on the machine (ADR 0018). Fixed
-and not listed: `Esc`, `Enter`, `F1`, `F2`, `Space`, `Tab`. The Interface scale slider on Display (75-200 %, applied on release, saved as `display/interface_scale`) sets the root window's `content_scale_factor`; it is checked at 1080p only.
+- **Graphics:** a preset (Low, Medium, High, Ultra; "Custom" once an effect is changed), the effects one by one with a cost
+  word, and full screen, VSync, frame limit and the live fps. Effects and presets are tables in `scripts/quality.gd`; a new
+  effect is a row in `EFFECTS` plus what its levels change. `F10` flips to Ultra and back without saving anything.
+- **Interface:** scale (75-200 %, applied on release, checked at 1080p), window opacity, click-through for the message lines.
+- **Controls:** camera turning speed, then every key under General, Camera and Abilities, two per action. Click one and
+  press the new key: `Esc` keeps the old, `Backspace` or `Delete` clears it, a key held by another action moves to this
+  one and the page says so. Kept on the machine (ADR 0018). Fixed and not listed: `Esc`, `Enter`, `F1`, `F2`, `F10`,
+  `Space`, `Tab`.
+- **Accessibility:** Reduce motion and Reduce flicker (`ui/accessibility.gd`). Colour-blind palettes are not built yet.
+- **Developer** (developer builds): the `F1` figures (in a release build they are under Interface), debug overlays
+  (`dev_overlays.gd`, also `::show <name> | off`), holding and stepping the server's ticks, removing spawned creatures.
 
 ## Reading a fight and good news
 - **Enemy strip** (`ui/combat_hud.gd`): a small plate over the fought creature's head (its own overhead name and bar step

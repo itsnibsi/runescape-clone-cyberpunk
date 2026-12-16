@@ -34,7 +34,7 @@ const ACTIONS := [
 const SYMBOLS := {KEY_MINUS: "-", KEY_EQUAL: "=", KEY_PLUS: "+", KEY_COMMA: ",", KEY_PERIOD: ".", KEY_SLASH: "/",
 	KEY_BACKSLASH: "\\", KEY_SEMICOLON: ";", KEY_APOSTROPHE: "'", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]", KEY_QUOTELEFT: "`"}
 ## Keys that cannot be given to an action: they have a fixed job.
-const FIXED := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_F1, KEY_F2, KEY_SPACE, KEY_TAB]
+const FIXED := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_F1, KEY_F2, KEY_F10, KEY_SPACE, KEY_TAB]
 
 ## The keys in use by whatever is running; the camera, the menu and the ability bar read it.
 static var current = load("res://scripts/ui/keybinds.gd").new()  # not typed: a script cannot name itself

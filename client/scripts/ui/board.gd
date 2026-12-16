@@ -39,6 +39,19 @@ func _init(heading: String, board_size: Vector2) -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rows.add_child(body)
 
+## Stand the board against the left edge, the full height of the screen and `width` wide, instead of in the middle.
+func dock_left(width: float) -> void:
+	var middle := _panel.get_parent()
+	middle.remove_child(_panel)
+	middle.queue_free()
+	add_child(_panel)
+	_panel.custom_minimum_size = Vector2(width, 0.0)
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	_panel.offset_left = UiTheme.GAP
+	_panel.offset_right = UiTheme.GAP + width
+	_panel.offset_top = UiTheme.GAP
+	_panel.offset_bottom = -UiTheme.GAP
+
 func open() -> void:
 	visible = true
 

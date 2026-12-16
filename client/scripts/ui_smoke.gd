@@ -192,14 +192,14 @@ func _settings() -> Variant:
 	mark.queue_free()
 	if closed != 0.0 or open <= 0.0:
 		return "reduced motion: marks start %s wide, or %s" % [closed, open]
-	# The window keeps its size whichever page shows, and fits a 1024 x 640 screen.
+	# The panel keeps its size whichever page shows, leaves most of the width to the game and fits the screen's height.
 	controls.open()
 	var sizes := []
 	for page: String in controls.pages():
 		controls.show_page(page)
 		await get_tree().process_frame
 		sizes.append(controls._panel.size)
-	if sizes.any(func(one: Vector2) -> bool: return one != sizes[0]) or sizes[0].x > 1024.0 or sizes[0].y > 640.0:
+	if sizes.any(func(one: Vector2) -> bool: return one != sizes[0]) or sizes[0].x > 420.0 or sizes[0].y > controls.get_viewport_rect().size.y:
 		return "the Settings window changes with the page or is too big: %s" % [sizes]
 	binds.reset()
 	controls.queue_free()
@@ -216,7 +216,7 @@ func _settings() -> Variant:
 	if said != [["grid", false], "::tick pause"]:
 		return "the Settings window said %s" % [said]
 	var plain: Control = load("res://scripts/ui/options_panel.gd").new({"grid": "Tile grid"}, false)
-	if plain.pages() != ["Display", "Graphics", "Accessibility"]:
+	if plain.pages() != ["Graphics", "Interface", "Controls", "Accessibility"]:
 		return "a release build has the pages %s" % [plain.pages()]
 	plain.free()
 	panel.queue_free()
@@ -1049,19 +1049,30 @@ func _quality() -> Variant:
 ## The Graphics page shows what it is told and says what is picked, and a settings file cannot set nonsense.
 func _graphics_page() -> Variant:
 	var prefs: GDScript = load("res://scripts/ui/display_prefs.gd")
-	if [prefs.clean("frame_cap", -5), prefs.clean("camera_speed", 9000), prefs.clean("shadows", 0)] != [0, 300, false]:
+	if [prefs.clean("frame_cap", -5), prefs.clean("camera_speed", 9000), prefs.clean("vsync", 0)] != [0, 300, false]:
 		return "a settings file got past the limits"
 	var panel: Control = load("res://scripts/ui/options_panel.gd").new()
 	var heard := []
 	panel.graphics_changed.connect(func(name: String, value: Variant) -> void: heard.append([name, value]))
-	panel.show_graphics({"fullscreen": false, "vsync": false, "frame_cap": 120, "shadows": true, "camera_speed": 150})
+	panel.show_graphics({"fullscreen": false, "vsync": false, "frame_cap": 120, "camera_speed": 150})
 	var shown := [panel.graphics_control("vsync").button_pressed, panel.graphics_control("frame_cap").selected,
 		panel.graphics_control("camera_speed").value]
 	var quiet := heard.is_empty()
-	panel.graphics_control("shadows").button_pressed = false
+	panel.graphics_control("vsync").button_pressed = true
+	var picked := []
+	panel.quality_picked.connect(func(levels: Dictionary) -> void: picked.append(levels))
+	panel.show_quality(panel.Quality.PRESETS.Low)
+	var silent: bool = picked.is_empty() and panel.preset_button("Low").button_pressed
+	panel.preset_button("Ultra").pressed.emit()
+	var bloom: OptionButton = panel.effect_control("bloom")
+	bloom.select(0)
+	bloom.item_selected.emit(0)
+	var custom: bool = panel._custom.visible and not panel.preset_button("Ultra").button_pressed
 	panel.free()
-	if shown != [false, 3, 150.0] or not quiet or heard != [["shadows", false]]:
+	if shown != [false, 3, 150.0] or not quiet or heard != [["vsync", true]]:
 		return "the Graphics page showed %s and said %s" % [shown, heard]
+	if not silent or picked.size() != 2 or picked[0].bounce != 1 or picked[1].bloom != 0 or picked[1].bounce != 1 or not custom:
+		return "presets and effects said %s, custom shown %s" % [picked, custom]
 	return ""
 
 ## On the world map north is up and east is right.

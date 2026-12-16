@@ -410,10 +410,22 @@ func _apply_preferences() -> void:
 		graphics[name] = DisplayPrefs.clean(name, preferences.read("graphics", name, usual))
 		# Only what was changed is applied: the window is otherwise left as it was opened.
 		if graphics[name] != usual:
-			DisplayPrefs.apply(name, graphics[name], _sun, rig)
+			DisplayPrefs.apply(name, graphics[name], rig)
 	options.show_graphics(graphics)
+	var saved := {"shadows": preferences.read("graphics", "shadows", true)}
+	for effect: Dictionary in Quality.EFFECTS:
+		var level: int = preferences.read("graphics", effect.id, -1)
+		if level >= 0:
+			saved[effect.id] = level
+	quality.choose(Quality.clean(saved))
+	options.show_quality(quality.values)
+	quality.flipped.connect(options.show_quality)
+	options.quality_picked.connect(func(levels: Dictionary) -> void:
+		quality.choose(levels)
+		for id: String in levels:
+			preferences.write("graphics", id, levels[id]))
 	options.graphics_changed.connect(func(name: String, value: Variant) -> void:
-		DisplayPrefs.apply(name, value, _sun, rig)
+		DisplayPrefs.apply(name, value, rig)
 		preferences.write("graphics", name, value))
 	Accessibility.reduced_motion = preferences.read("access", "reduced_motion", false)
 	Accessibility.reduced_flicker = preferences.read("access", "reduced_flicker", false)

@@ -144,22 +144,24 @@ func _show(levels: Dictionary) -> void:
 	var sun_now: Dictionary = _sun_built.duplicate()
 	sun_now.merge(SUN.sun_shadows[values.sun_shadows], true)
 	for property: String in sun_now:
-		_sun.set(property, sun_now[property])
+		if _sun.get(property) != sun_now[property]:
+			_sun.set(property, sun_now[property])
 	var code: String = MIRROR if values.puddles == 1 else _puddle_built
 	if _puddle.code != code:
 		_puddle.code = code
-	var view := get_viewport()
-	view.msaa_3d = MSAA[values.aa]
 	var scale: float = SCALES[values.resolution]
-	view.scaling_3d_scale = scale
-	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
-	view.use_debanding = values.film == 1
+	# Only what differs: setting a viewport to what it already is can still make the renderer rebuild its buffers.
+	var view_now := {"msaa_3d": MSAA[values.aa], "scaling_3d_scale": scale, "use_debanding": values.film == 1,
+		"scaling_3d_mode": Viewport.SCALING_3D_MODE_FSR if scale < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR}
+	var view := get_viewport()
+	for property: String in view_now:
+		if view.get(property) != view_now[property]:
+			view.set(property, view_now[property])
 	var soft: bool = values.sun_shadows == 2
 	if soft != (before.get("sun_shadows", 1) == 2):
 		RenderingServer.directional_shadow_atlas_set_size(6144 if soft else 4096, true)
 		var filter := RenderingServer.SHADOW_QUALITY_SOFT_HIGH if soft else RenderingServer.SHADOW_QUALITY_SOFT_LOW
 		RenderingServer.directional_soft_shadow_filter_set_quality(filter)
-	view.positional_shadow_atlas_size = 4096 if values.lamp_shadows == 2 else 2048
 	_until_lamps = 0.0
 
 ## To Ultra and back. With Ultra as the choice, the way back is High.

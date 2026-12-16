@@ -1,13 +1,19 @@
 extends "res://scripts/ui/board.gd"
-## The Settings window: a list of pages on the left, the chosen one on the right. A new kind of setting is a new page
-## or a new row on one. It only shows what it is told and says what was picked.
+## The Settings panel: docked to the left so the game stays in view beside it, pages along the top. A new kind of setting
+## is a new page or a new row on one. It only shows what it is told and says what was picked.
 
 const Text := preload("res://scripts/ui/widgets/text.gd")
 const ActionButton := preload("res://scripts/ui/widgets/action_button.gd")
 const DisplayPrefs := preload("res://scripts/ui/display_prefs.gd")
+const Quality := preload("res://scripts/quality.gd")
+const COST_WORDS := {"light": "Light on the frame rate.", "medium": "Some cost.", "heavy": "Heavy."}
+## Which keys go under which heading on the Controls page, by the start of the action's id.
+const KEY_GROUPS := [["General", ["run", "map", "lock"]], ["Camera", ["turn_", "tilt_"]], ["Abilities", ["slot_"]]]
 const FRAME_CAPS := [0, 30, 60, 120, 144, 240]
 
-## Something on the Graphics page was set; `name` is a key of `display_prefs.gd`'s defaults.
+## A quality level or preset was picked; `levels` is the whole set, effect id -> level.
+signal quality_picked(levels: Dictionary)
+## A display or camera setting was set; `name` is a key of `display_prefs.gd`'s defaults.
 signal graphics_changed(name: String, value: Variant)
 ## `0` off, `1` short, `2` full.
 signal dev_view_picked(mode: int)
@@ -22,9 +28,8 @@ signal overlay_toggled(name: String, on: bool)
 ## A developer command to send, such as `::tick pause`.
 signal command_pressed(text: String)
 
-## Fixed whatever the page: sized for a 1080p screen, and still inside 1024 x 640.
-const SIZE := Vector2(900, 600)
-const PAGES_WIDTH := 150.0
+## Wide enough for a label and two key buttons, narrow enough to leave the game most of a 1024 px screen.
+const WIDTH := 380.0
 const DEV_VIEW := ["Off", "Short", "Full"]
 const TICKS := [
 	["Pause", "::tick pause"], ["Step 1 tick", "::tick step"], ["Step 1 beat", "::tick step 6"],
@@ -33,7 +38,12 @@ const TICKS := [
 
 var _pages := {}  # name -> Control
 var _tabs := {}  # name -> Button
-var _list := VBoxContainer.new()
+var _list := HFlowContainer.new()
+var _levels: Dictionary = Quality.PRESETS[Quality.DEFAULT_PRESET].duplicate()
+var _effects := {}  # effect id -> OptionButton
+var _presets := {}  # preset name -> Button
+var _custom: Label
+var _fps := Label.new()
 var _holder := MarginContainer.new()
 var _dev_view := {}  # mode -> Button
 var _boxes := {}  # overlay name -> CheckBox
@@ -53,68 +63,47 @@ var _notice := Label.new()
 
 ## `overlays` is `name -> title`; `developer` adds the Developer page; `binds` (a `keybinds.gd`) adds Controls.
 func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null) -> void:
-	super("Settings", SIZE)
-	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override(&"separation", UiTheme.PAD)
-	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(columns)
-	_list.custom_minimum_size.x = PAGES_WIDTH
-	_list.add_theme_constant_override(&"separation", UiTheme.TIGHT)
-	columns.add_child(_list)
-	_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(_holder)
+	super("Settings", Vector2(WIDTH, 0.0))
+	dock_left(WIDTH)
+	body.add_theme_constant_override(&"separation", UiTheme.GAP)
+	_list.add_theme_constant_override(&"h_separation", UiTheme.TIGHT)
+	_list.add_theme_constant_override(&"v_separation", UiTheme.TIGHT)
+	body.add_child(_list)
+	_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(_holder)
 
-	var display := _page("Display")
-	display.add_child(_heading("Interface scale"))
-	var scale_row := HBoxContainer.new()
-	scale_row.add_theme_constant_override(&"separation", UiTheme.GAP)
-	_scale.min_value = 75.0
-	_scale.max_value = 200.0
-	_scale.step = 5.0
-	_scale.value = 100.0
-	_scale.custom_minimum_size.x = 200.0
-	_scale.focus_mode = Control.FOCUS_NONE
-	_scale.tooltip_text = "The size of the whole interface, 75% to 200%. It changes when you let go."
+	_build_graphics()
+	var interface := _page("Interface")
+	interface.add_child(_heading("Interface scale"))
+	interface.add_child(_slider_row(_scale, _scale_label, 75.0, 200.0, 5.0,
+		"The size of the whole interface, 75% to 200%. It changes when you let go."))
 	_scale.value_changed.connect(func(percent: float) -> void: _scale_label.text = "%d%%" % percent)
 	_scale.drag_ended.connect(func(_moved: bool) -> void: scale_changed.emit(roundi(_scale.value)))
-	_scale_label.text = "100%"
-	scale_row.add_child(_scale)
-	scale_row.add_child(_scale_label)
-	display.add_child(scale_row)
-	display.add_child(_heading("Window opacity"))
-	var fade := HBoxContainer.new()
-	fade.add_theme_constant_override(&"separation", UiTheme.GAP)
-	_opacity.min_value = UiTheme.MIN_OPACITY * 100.0
-	_opacity.max_value = 100.0
-	_opacity.step = 5.0
-	_opacity.value = 100.0
-	_opacity.custom_minimum_size.x = 200.0
-	_opacity.focus_mode = Control.FOCUS_NONE
-	_opacity.tooltip_text = "How solid the window backgrounds are. Text and frames stay as they are."
+	interface.add_child(_heading("Window opacity"))
+	interface.add_child(_slider_row(_opacity, _opacity_label, UiTheme.MIN_OPACITY * 100.0, 100.0, 5.0,
+		"How solid the window backgrounds are. Text and frames stay as they are."))
 	_opacity.value_changed.connect(func(percent: float) -> void:
 		_opacity_label.text = "%d%%" % percent
 		opacity_changed.emit(percent / 100.0))
-	_opacity_label.text = "100%"
-	fade.add_child(_opacity)
-	fade.add_child(_opacity_label)
-	display.add_child(fade)
+	interface.add_child(_heading("Messages"))
 	_through.text = "Click through the message lines"
-	_through.tooltip_text = "Clicks on the lines in the Messages window pass to the world until you start to chat (Enter). The title bar, the box to type in and Send stay solid."
 	_through.focus_mode = Control.FOCUS_NONE
 	_through.toggled.connect(func(on: bool) -> void: click_through_toggled.emit(on))
-	display.add_child(_through)
-	display.add_child(_heading("Developer figures (F1)"))
-	var modes := HBoxContainer.new()
-	var group := ButtonGroup.new()
-	for mode in DEV_VIEW.size():
-		var button := _button(DEV_VIEW[mode], func() -> void: dev_view_picked.emit(mode))
-		button.toggle_mode = true
-		button.button_group = group
-		modes.add_child(button)
-		_dev_view[mode] = button
-	display.add_child(modes)
+	interface.add_child(_through)
+	interface.add_child(_note("Clicks on the lines pass to the world until you start to chat."))
 
-	_build_graphics()
+	var controls := _page("Controls")
+	controls.add_child(_heading("Camera turning speed"))
+	var speed := HSlider.new()
+	controls.add_child(_slider_row(speed, _speed_label, 25.0, 300.0, 25.0,
+		"For the arrow keys, WASD and dragging with the middle button."))
+	speed.value_changed.connect(func(percent: float) -> void:
+		_speed_label.text = "%d%%" % percent
+		graphics_changed.emit("camera_speed", int(percent)))
+	_graphics.camera_speed = speed
+	if binds != null:
+		_build_keys(controls, binds)
+
 	var access := _page("Accessibility")
 	access.add_child(_heading("Motion and light"))
 	for entry: Array in [
@@ -123,33 +112,38 @@ func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null)
 	]:
 		var box := CheckBox.new()
 		box.text = entry[1]
-		box.tooltip_text = entry[2]
 		box.focus_mode = Control.FOCUS_NONE
 		box.toggled.connect(func(on: bool) -> void: accessibility_toggled.emit(entry[0], on))
 		access.add_child(box)
+		access.add_child(_note(entry[2]))
 		_access[entry[0]] = box
-	var later := Label.new()
-	later.text = "Colour-blind palettes: not yet."
-	later.add_theme_color_override(&"font_color", UiTheme.DIM)
-	access.add_child(later)
-	if binds != null:
-		show_controls(binds)
+	access.add_child(_note("Colour-blind palettes: not yet."))
+
+	var figures := interface
 	if developer:
-		var dev := _page("Developer")
+		figures = _page("Developer")
+	figures.add_child(_heading("Performance figures (F1)"))
+	var modes := HBoxContainer.new()
+	var group := ButtonGroup.new()
+	for mode in DEV_VIEW.size():
+		var button := _button(DEV_VIEW[mode], func() -> void: dev_view_picked.emit(mode))
+		button.toggle_mode = true
+		button.button_group = group
+		modes.add_child(button)
+		_dev_view[mode] = button
+	figures.add_child(modes)
+	if developer:
+		var dev := figures
 		dev.add_child(_heading("Overlays"))
-		var grid := GridContainer.new()
-		grid.columns = 2
-		grid.add_theme_constant_override(&"h_separation", UiTheme.PAD)
 		for name: String in overlays:
 			var box := CheckBox.new()
 			box.text = overlays[name]
 			box.focus_mode = Control.FOCUS_NONE
 			box.toggled.connect(func(on: bool) -> void: overlay_toggled.emit(name, on))
-			grid.add_child(box)
+			dev.add_child(box)
 			_boxes[name] = box
-		dev.add_child(grid)
 		dev.add_child(_heading("Server ticks"))
-		var ticks := HBoxContainer.new()
+		var ticks := HFlowContainer.new()
 		for entry: Array in TICKS:
 			ticks.add_child(_command(entry[0], entry[1]))
 		dev.add_child(ticks)
@@ -157,57 +151,133 @@ func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null)
 		var creatures := HBoxContainer.new()
 		creatures.add_child(_command("Remove spawned", "::spawn clear"))
 		dev.add_child(creatures)
-	show_page("Display")
+	show_page("Graphics")
+
+func _note(text: String) -> Label:
+	var note := Label.new()
+	note.text = text
+	note.theme_type_variation = &"Note"
+	note.add_theme_color_override(&"font_color", UiTheme.DIM)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size.x = 100.0
+	return note
+
+func _slider_row(slider: HSlider, readout: Label, least: float, most: float, step: float, about: String) -> VBoxContainer:
+	var rows := VBoxContainer.new()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", UiTheme.GAP)
+	slider.min_value = least
+	slider.max_value = most
+	slider.step = step
+	slider.set_value_no_signal(100.0)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.focus_mode = Control.FOCUS_NONE
+	readout.text = "100%"
+	readout.custom_minimum_size.x = 44.0
+	row.add_child(slider)
+	row.add_child(readout)
+	rows.add_child(row)
+	rows.add_child(_note(about))
+	return rows
 
 func _build_graphics() -> void:
 	var page := _page("Graphics")
+	var top := HBoxContainer.new()
+	var heading := _heading("Quality")
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(heading)
+	_fps.theme_type_variation = &"Note"
+	top.add_child(_fps)
+	page.add_child(top)
+	var presets := HBoxContainer.new()
+	presets.add_theme_constant_override(&"separation", UiTheme.TIGHT)
+	for name: String in Quality.PRESETS:
+		var button := _button(name, func() -> void:
+			show_quality(Quality.PRESETS[name])
+			quality_picked.emit(_levels.duplicate()))
+		button.toggle_mode = true
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		presets.add_child(button)
+		_presets[name] = button
+	page.add_child(presets)
+	_custom = _note("Custom: your own mix. Pick a preset to start over.")
+	page.add_child(_custom)
+	var group := ""
+	for effect: Dictionary in Quality.EFFECTS:
+		if effect.group != group:
+			group = effect.group
+			page.add_child(_heading(group))
+		var row := HBoxContainer.new()
+		var title := Label.new()
+		title.text = effect.title
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(title)
+		var pick := OptionButton.new()
+		for level: String in effect.levels:
+			pick.add_item(level)
+		pick.focus_mode = Control.FOCUS_NONE
+		pick.custom_minimum_size.x = 108.0
+		pick.item_selected.connect(func(index: int) -> void:
+			var levels := _levels.duplicate()
+			levels[effect.id] = index
+			show_quality(levels)
+			quality_picked.emit(levels))
+		row.add_child(pick)
+		page.add_child(row)
+		var about: String = effect.about
+		if COST_WORDS.has(effect.cost):
+			about += " " + COST_WORDS[effect.cost]
+		page.add_child(_note(about))
+		_effects[effect.id] = pick
 	page.add_child(_heading("Screen"))
-	for entry: Array in [
-		["fullscreen", "Full screen", "The game takes the whole screen."],
-		["vsync", "Wait for the screen (VSync)", "No tearing. Turning it off can make the pointer feel a little quicker."],
-		["shadows", "Shadows from the sun", "Turn off if the game runs badly. Lamps still light the ground."],
-	]:
+	for entry: Array in [["fullscreen", "Full screen"], ["vsync", "Wait for the screen (VSync)"]]:
 		var box := CheckBox.new()
 		box.text = entry[1]
-		box.tooltip_text = entry[2]
 		box.focus_mode = Control.FOCUS_NONE
 		box.set_pressed_no_signal(DisplayPrefs.DEFAULTS[entry[0]])
 		box.toggled.connect(func(on: bool) -> void: graphics_changed.emit(entry[0], on))
 		page.add_child(box)
 		_graphics[entry[0]] = box
-	page.add_child(_heading("Frames a second, at most"))
+	var cap_row := HBoxContainer.new()
+	var cap_title := Label.new()
+	cap_title.text = "Frame limit"
+	cap_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cap_row.add_child(cap_title)
 	var caps := OptionButton.new()
 	for cap: int in FRAME_CAPS:
-		caps.add_item("No limit" if cap == 0 else str(cap))
+		caps.add_item("None" if cap == 0 else str(cap))
 	caps.focus_mode = Control.FOCUS_NONE
-	caps.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	caps.custom_minimum_size.x = 200.0
+	caps.custom_minimum_size.x = 108.0
 	caps.item_selected.connect(func(index: int) -> void: graphics_changed.emit("frame_cap", FRAME_CAPS[index]))
-	page.add_child(caps)
+	cap_row.add_child(caps)
+	page.add_child(cap_row)
 	_graphics.frame_cap = caps
-	page.add_child(_heading("Camera turning speed"))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", UiTheme.GAP)
-	var speed := HSlider.new()
-	speed.min_value = 25.0
-	speed.max_value = 300.0
-	speed.step = 25.0
-	speed.value = 100.0
-	speed.custom_minimum_size.x = 200.0
-	speed.focus_mode = Control.FOCUS_NONE
-	speed.tooltip_text = "For the arrow keys, WASD and dragging with the middle button."
-	speed.value_changed.connect(func(percent: float) -> void:
-		_speed_label.text = "%d%%" % percent
-		graphics_changed.emit("camera_speed", int(percent)))
-	_speed_label.text = "100%"
-	row.add_child(speed)
-	row.add_child(_speed_label)
-	page.add_child(row)
-	_graphics.camera_speed = speed
+	show_quality(_levels)
+
+## Show these quality levels, without saying that anything was picked.
+func show_quality(levels: Dictionary) -> void:
+	_levels = levels.duplicate()
+	for id: String in _effects:
+		(_effects[id] as OptionButton).select(_levels[id])
+	var name: String = Quality.preset_of(_levels)
+	for preset: String in _presets:
+		(_presets[preset] as Button).set_pressed_no_signal(preset == name)
+	_custom.visible = name == "Custom"
+
+func effect_control(id: String) -> OptionButton:
+	return _effects.get(id)
+
+func preset_button(name: String) -> Button:
+	return _presets.get(name)
+
+func _process(_delta: float) -> void:
+	if visible:
+		_fps.text = "%d fps" % Engine.get_frames_per_second()
 
 ## Show the Graphics page as `values` has it, without saying that anything was picked.
 func show_graphics(values: Dictionary) -> void:
-	for name: String in ["fullscreen", "vsync", "shadows"]:
+	for name: String in ["fullscreen", "vsync"]:
 		(_graphics[name] as CheckBox).set_pressed_no_signal(values[name])
 	(_graphics.frame_cap as OptionButton).select(maxi(FRAME_CAPS.find(values.frame_cap), 0))
 	(_graphics.camera_speed as HSlider).set_value_no_signal(values.camera_speed)
@@ -233,39 +303,44 @@ func show_window_settings(opacity: float, click_through: bool, scale_percent := 
 	_opacity_label.text = "%d%%" % roundi(opacity * 100.0)
 	_through.set_pressed_no_signal(click_through)
 
-## Build the Controls page for `binds` (a `keybinds.gd`): one row per action, two keys each. A click on a key waits for
-## the next press; `Esc` leaves it, `Backspace` or `Delete` clears it.
-func show_controls(binds: Variant) -> void:
+## The keys of `binds` (a `keybinds.gd`), grouped, two buttons to an action. A click on a key waits for the next press;
+## `Esc` leaves it, `Backspace` or `Delete` clears it.
+func _build_keys(page: VBoxContainer, binds: Variant) -> void:
 	_binds = binds
-	var page := _page("Controls")
-	page.add_child(_heading("Keys"))
+	for group: Array in KEY_GROUPS:
+		page.add_child(_heading(group[0]))
+		var grid := GridContainer.new()
+		grid.columns = 3
+		grid.add_theme_constant_override(&"h_separation", UiTheme.TIGHT)
+		grid.add_theme_constant_override(&"v_separation", UiTheme.TIGHT)
+		for action: Dictionary in _binds.ACTIONS:
+			if not (group[1] as Array).any(func(start: String) -> bool: return String(action.id).begins_with(start)):
+				continue
+			var title := Label.new()
+			title.text = action.title
+			title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			title.custom_minimum_size.x = 130.0
+			grid.add_child(title)
+			for index in _binds.PER_ACTION:
+				var tag := "%s:%d" % [action.id, index]
+				var button := _button("", func() -> void: _wait_for_key(tag))
+				button.custom_minimum_size.x = 80.0
+				grid.add_child(button)
+				_key_buttons[tag] = button
+		page.add_child(grid)
 	_notice.add_theme_color_override(&"font_color", UiTheme.DIM)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", UiTheme.GAP)
+	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_notice.custom_minimum_size.x = 100.0
+	_notice.visible = false
 	var reset := _button("Reset keys", func() -> void:
 		_waiting = ""
 		_binds.reset()
-		_notice.text = "Keys are back to their defaults.")
-	reset.tooltip_text = "Every key on this page back to how it started."
-	row.add_child(reset)
-	row.add_child(_notice)
-	page.add_child(row)
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override(&"h_separation", UiTheme.GAP)
-	grid.add_theme_constant_override(&"v_separation", UiTheme.TIGHT)
-	for action: Dictionary in _binds.ACTIONS:
-		var title := Label.new()
-		title.text = action.title
-		title.custom_minimum_size.x = 320.0
-		grid.add_child(title)
-		for index in _binds.PER_ACTION:
-			var tag := "%s:%d" % [action.id, index]
-			var button := _button("", func() -> void: _wait_for_key(tag))
-			button.custom_minimum_size.x = 96.0
-			grid.add_child(button)
-			_key_buttons[tag] = button
-	page.add_child(grid)
+		_tell("Keys are back to their defaults."))
+	reset.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	page.add_child(reset)
+	page.add_child(_notice)
+	page.move_child(_notice, 3)
 	_binds.changed.connect(_show_keys)
 	_show_keys()
 
@@ -276,9 +351,14 @@ func key_button(action: String, index: int) -> Button:
 func notice_text() -> String:
 	return _notice.text
 
+## Say something under the keys' heading, or with "" take the line away.
+func _tell(text: String) -> void:
+	_notice.text = text
+	_notice.visible = not text.is_empty()
+
 func _wait_for_key(tag: String) -> void:
 	_waiting = tag
-	_notice.text = "Press the new key. Esc keeps the old one, Backspace clears it."
+	_tell("Press the new key. Esc keeps the old one, Backspace clears it.")
 	_show_keys()
 
 func _show_keys() -> void:
@@ -298,16 +378,16 @@ func _input(event: InputEvent) -> void:
 	_waiting = ""
 	var parts := tag.split(":")
 	if event.keycode == KEY_ESCAPE:
-		_notice.text = ""
+		_tell("")
 	else:
 		var key: int = 0 if event.keycode in [KEY_BACKSPACE, KEY_DELETE] else (event.keycode if event.keycode != KEY_NONE else event.physical_keycode)
 		var lost: String = _binds.set_key(parts[0], int(parts[1]), key)
 		if lost == "fixed":
-			_notice.text = "%s has a fixed job and cannot be used." % _binds.key_name(key)
+			_tell("%s has a fixed job and cannot be used." % _binds.key_name(key))
 		elif lost.is_empty():
-			_notice.text = ""
+			_tell("")
 		else:
-			_notice.text = "%s was taken from: %s." % [_binds.key_name(key), lost]
+			_tell("%s was taken from: %s." % [_binds.key_name(key), lost])
 	_show_keys()
 
 ## Show the accessibility settings as they are now, without saying that anything was picked.
@@ -344,7 +424,6 @@ func command_button(command: String) -> Button:
 func _page(name: String) -> VBoxContainer:
 	var tab := _button(name, show_page.bind(name))
 	tab.toggle_mode = true
-	tab.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_list.add_child(tab)
 	_tabs[name] = tab
 	var page := VBoxContainer.new()
