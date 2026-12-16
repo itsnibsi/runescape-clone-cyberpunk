@@ -14666,11 +14666,6 @@ transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -51.
 script = ExtResource("3_xfktx")
 key = "object.broadleaf"
 
-[node name="GrassTuft1062" type="Node3D" parent="Objects" unique_id=1302157245]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 100.5, 0, -28.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
 [node name="DeadTree128" type="Node3D" parent="Objects" unique_id=808550988]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -61.5, 0, -29.5)
 script = ExtResource("3_xfktx")
@@ -14906,11 +14901,6 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.5
 script = ExtResource("3_xfktx")
 key = "object.grass_tuft"
 
-[node name="GrassTuft1101" type="Node3D" parent="Objects" unique_id=1240931630]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100.5, 0, -35.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
 [node name="Broadleaf206" type="Node3D" parent="Objects" unique_id=1865664934]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.5, 0, -36.5)
 script = ExtResource("3_xfktx")
@@ -14986,11 +14976,6 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -33.
 script = ExtResource("3_xfktx")
 key = "object.grass_tuft"
 
-[node name="GrassTuft1114" type="Node3D" parent="Objects" unique_id=291704599]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 98.5, 0, -37.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
 [node name="Pine353" type="Node3D" parent="Objects" unique_id=366962921]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.5, 0, -38.5)
 script = ExtResource("3_xfktx")
@@ -15023,11 +15008,6 @@ key = "object.grass_tuft"
 
 [node name="GrassTuft1120" type="Node3D" parent="Objects" unique_id=566544795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.5, 0, -39.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft1121" type="Node3D" parent="Objects" unique_id=1669363717]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.5, 0, -39.5)
 script = ExtResource("3_xfktx")
 key = "object.grass_tuft"
 

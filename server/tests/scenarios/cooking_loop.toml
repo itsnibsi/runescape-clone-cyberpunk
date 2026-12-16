@@ -1,10 +1,10 @@
 name = "cooking_loop"
-description = "Three raw fish on the cookfire become cooked or burnt, and Cooking XP."
+description = "Ten raw fish on the cookfire become cooked or burnt, and Cooking XP."
 seed = 1
 
 [start]
 at = [44, 17, 0]
-items = { "item.raw_canal_fish" = 3 }
+items = { "item.raw_canal_fish" = 10 }
 
 [[step]]
 do = "interact"
@@ -15,8 +15,8 @@ wait = 40
 [[step]]
 do = "make"
 recipe = "recipe.cooked_canal_fish"
-amount = 3
-wait = 150
+amount = 10
+wait = 450
 
 [[expect]]
 item = "item.raw_canal_fish"

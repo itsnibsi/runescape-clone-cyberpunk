@@ -678,6 +678,9 @@ mod tests {
                 "Ostrik",
                 "Passenger",
                 "Passenger",
+                "Porter",
+                "Shopper",
+                "Townsperson",
                 "Watcher",
                 "Yard Guard",
                 "Yard Guard"

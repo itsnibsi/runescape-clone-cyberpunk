@@ -34,11 +34,11 @@ rows = [
   "mmmmmmmmmmmmmmddddddddddddgggggggggggggggddddddddddddddddddmmmmm",
   "mmmmmmmmmmmmmmddddcccccdddgggggggggggggggddddddddddddddddddmmmmm",
   "mmmmmmmmmmmmmmddddcccccdddgggggggggggggggdddddddccccccdddddmmmmm",
-  "mmmmmmmmmmmmmmddddcccccdddgggggggggggggggdddddddccccccdddddmmmmm",
-  "mmmmmmmmmmmmmmddddcccccdddggggggggggggggggggggggccccccdddddddddd",
-  "mmmmmmmmmmmmmmddddddddddddggggggggggggggggggggggccccccdddddddddd",
-  "mmmmmmmmmmmmmmddddddddddddggggggggggggggggggggggccccccdddddddddd",
-  "ddddddddddddddddddcccccdddgggggggggggggggdddddddccccccdddddmmmmm",
+  "mmmmmmmmmmmmmmddddcccccdddgggggggggggggggdddddddccccccddgggggggg",
+  "mmmmmmmmmmmmmmddddcccccdddggggggggggggggggggggggccccccddgggggggg",
+  "mmmmmmmmmmmmmmddddddddddddggggggggggggggggggggggccccccddgggggggg",
+  "mmmmmmmmmmmmmmddddddddddddggggggggggggggggggggggccccccddgggggggg",
+  "ddddddddddddddddddcccccdddgggggggggggggggdddddddccccccddgggggggg",
   "ddddddddddddddddddcccccdddgggggggggggggggdddddddccccccdddddmmmmm",
   "ddddddddddddddddddcccccdddgggggggggggggggddddddddddddddddddmmmmm",
   "mmmmmmmmmmmmmmddddcccccddgggdddddddddgggdddddddddddddddddddmmmmm",
@@ -812,12 +812,6 @@ y = 20
 rot = 3
 
 [[object]]
-key = "object.grass_tuft"
-x = 60
-y = 20
-rot = 3
-
-[[object]]
 key = "object.pine"
 x = 0
 y = 21
@@ -980,12 +974,6 @@ y = 24
 rot = 3
 
 [[object]]
-key = "object.grass_tuft"
-x = 62
-y = 24
-rot = 2
-
-[[object]]
 key = "object.pine_small"
 x = 5
 y = 25
@@ -1122,12 +1110,6 @@ key = "object.chain_fence"
 x = 30
 y = 25
 rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 62
-y = 26
-rot = 0
 
 [[object]]
 key = "object.grass_tuft"
@@ -1346,12 +1328,6 @@ y = 30
 rot = 3
 
 [[object]]
-key = "object.camera_pole"
-x = 59
-y = 30
-rot = 0
-
-[[object]]
 key = "object.dead_tree"
 x = 4
 y = 31
@@ -1368,12 +1344,6 @@ key = "object.shed_wall"
 x = 53
 y = 31
 rot = 3
-
-[[object]]
-key = "object.yard_lamp"
-x = 62
-y = 31
-rot = 0
 
 [[object]]
 key = "object.awning"
@@ -1482,12 +1452,6 @@ key = "object.shed_wall"
 x = 53
 y = 34
 rot = 3
-
-[[object]]
-key = "object.cable_cabinet"
-x = 63
-y = 34
-rot = 0
 
 [[object]]
 key = "object.grass_tuft"
@@ -1640,12 +1604,6 @@ y = 36
 rot = 0
 
 [[object]]
-key = "object.crate"
-x = 62
-y = 36
-rot = 0
-
-[[object]]
 key = "object.broadleaf"
 x = 0
 y = 37
@@ -1764,12 +1722,6 @@ key = "object.cargo_stack"
 x = 51
 y = 40
 rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 62
-y = 40
-rot = 1
 
 [[object]]
 key = "object.pine"
@@ -3317,6 +3269,12 @@ key = "npc.clinic_medic"
 x = 49
 y = 32
 wander = 2
+
+[[npc]]
+key = "npc.market_porter"
+x = 60
+y = 32
+route = [[60, 32], [105, 31]]
 
 [[npc]]
 key = "npc.shopkeeper_bel"

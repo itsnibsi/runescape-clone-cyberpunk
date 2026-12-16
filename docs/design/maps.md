@@ -18,7 +18,7 @@ junction town (`rust_belt/junction.tscn`, x 0..95, y 0..63) is hand-built and th
 The canal is crossed by five footbridges (x -32, 37, 128, 226 and 300) and by the highway: a deck is ordinary
 concrete ground painted over the water, with `object.bridge_rail` walls along its sides.
 
-The market town's first street is in `outskirts` (x 104..181, y 11..43, under its `Market` node; `::tele market`).
+The market town's first street is in `outskirts` (x 104..181, y 11..43, under its `Market` node; `::tele market`), joined to the junction by the houses along its east road (`junction`'s `StationEnd` node, x 59..106).
 
 The generated scenes are now the source of truth: edit them in Godot. Running the generator again (with `--force`)
 replaces them and loses hand edits.

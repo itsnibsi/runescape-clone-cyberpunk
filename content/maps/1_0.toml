@@ -33,11 +33,11 @@ rows = [
   "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmddddgggggdddddddddddddgggg",
   "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmggggggddddddddddddgggg",
   "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmgggggggdddddddddddgggg",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmdddmmmmmmmggggggggddddddddddggdd",
-  "ddddddddddddddddddddddddddddddddddddddddddgggggggggggggggggggggg",
-  "ddddddddddddddddddddddddddddddddddddddddddgggggggggggggggggggggg",
-  "ddddddddddddddddddddddddddddddddddddddddddgggggggggggggggggggggg",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddmmdmgggggggggggggggggggggg",
+  "ggggggggggggggggggggggggggggggggdddmmmmmmmggggggggddddddddddggdd",
+  "ggggggggggggggggggggggggggggggggddddddddddgggggggggggggggggggggg",
+  "ggggggggggggggggggggggggggggggggddddddddddgggggggggggggggggggggg",
+  "ggggggggggggggggggggggggggggggggddddddddddgggggggggggggggggggggg",
+  "ggggggggggggggggggggggggggggggggmdddddmmdmgggggggggggggggggggggg",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmgggggggggggggggggggggg",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdgggggggggggggggggggggg",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddgggggggggggggggggggggg",
@@ -367,216 +367,6 @@ y = 17
 rot = 2
 
 [[object]]
-key = "object.pine"
-x = 70
-y = 18
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 84
-y = 18
-rot = 2
-
-[[object]]
-key = "object.broadleaf"
-x = 88
-y = 18
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 90
-y = 18
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 93
-y = 18
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 68
-y = 19
-rot = 2
-
-[[object]]
-key = "object.pine"
-x = 90
-y = 19
-rot = 0
-
-[[object]]
-key = "object.pine_small"
-x = 92
-y = 19
-rot = 0
-
-[[object]]
-key = "object.dead_tree"
-x = 66
-y = 21
-rot = 3
-
-[[object]]
-key = "object.pine_small"
-x = 93
-y = 21
-rot = 1
-
-[[object]]
-key = "object.shed_wall"
-x = 64
-y = 22
-rot = 1
-
-[[object]]
-key = "object.shed_wall"
-x = 69
-y = 22
-rot = 3
-
-[[object]]
-key = "object.tyre_stack"
-x = 71
-y = 22
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 74
-y = 22
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 80
-y = 22
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 85
-y = 22
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 88
-y = 22
-rot = 1
-
-[[object]]
-key = "object.pine_small"
-x = 89
-y = 22
-rot = 1
-
-[[object]]
-key = "object.shed_wall"
-x = 64
-y = 23
-rot = 1
-
-[[object]]
-key = "object.pine"
-x = 66
-y = 23
-rot = 2
-
-[[object]]
-key = "object.dead_tree"
-x = 68
-y = 23
-rot = 3
-
-[[object]]
-key = "object.shed_wall"
-x = 69
-y = 23
-rot = 3
-
-[[object]]
-key = "object.shed_wall"
-x = 64
-y = 24
-rot = 1
-
-[[object]]
-key = "object.shed_wall"
-x = 69
-y = 24
-rot = 3
-
-[[object]]
-key = "object.covered_car"
-x = 78
-y = 24
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 64
-y = 25
-rot = 1
-
-[[object]]
-key = "object.shed_wall"
-x = 69
-y = 25
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 72
-y = 25
-rot = 3
-
-[[object]]
-key = "object.pine"
-x = 86
-y = 25
-rot = 3
-
-[[object]]
-key = "object.pine"
-x = 91
-y = 25
-rot = 1
-
-[[object]]
-key = "object.pine"
-x = 93
-y = 25
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 64
-y = 26
-rot = 1
-
-[[object]]
-key = "object.oil_drum"
-x = 65
-y = 26
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 69
-y = 26
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 86
-y = 26
-rot = 3
-
-[[object]]
 key = "object.market_house_teal"
 x = 118
 y = 26
@@ -601,64 +391,10 @@ y = 26
 rot = 2
 
 [[object]]
-key = "object.shed_wall"
-x = 64
-y = 27
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 64
+key = "object.market_bulbs"
+x = 104
 y = 27
 rot = 1
-
-[[object]]
-key = "object.shed_wall"
-x = 65
-y = 27
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 67
-y = 27
-rot = 2
-
-[[object]]
-key = "object.shed_wall"
-x = 68
-y = 27
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 69
-y = 27
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 69
-y = 27
-rot = 3
-
-[[object]]
-key = "object.pine"
-x = 88
-y = 27
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 89
-y = 27
-rot = 3
-
-[[object]]
-key = "object.dead_tree"
-x = 92
-y = 27
-rot = 2
 
 [[object]]
 key = "object.market_lamp"
@@ -667,64 +403,64 @@ y = 27
 rot = 2
 
 [[object]]
-key = "object.pine_small"
-x = 76
+key = "object.market_bulbs"
+x = 81
 y = 28
 rot = 1
 
 [[object]]
-key = "object.grass_tuft"
-x = 77
-y = 28
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 100
-y = 28
-rot = 1
-
-[[object]]
-key = "object.pine"
-x = 93
+key = "object.market_house_teal_shop"
+x = 68
 y = 29
 rot = 2
 
 [[object]]
-key = "object.grass_tuft"
-x = 81
-y = 30
+key = "object.market_house_bone"
+x = 79
+y = 29
 rot = 2
 
 [[object]]
-key = "object.dead_tree"
-x = 83
+key = "object.oil_drum"
+x = 80
+y = 29
+rot = 0
+
+[[object]]
+key = "object.market_house_clay_shop"
+x = 91
+y = 29
+rot = 2
+
+[[object]]
+key = "object.crate"
+x = 92
+y = 29
+rot = 0
+
+[[object]]
+key = "object.market_house_ochre"
+x = 102
+y = 29
+rot = 2
+
+[[object]]
+key = "object.crate"
+x = 69
 y = 30
 rot = 0
 
 [[object]]
-key = "object.pine"
-x = 88
+key = "object.market_lamp"
+x = 70
 y = 30
 rot = 2
 
 [[object]]
-key = "object.grass_tuft"
-x = 90
-y = 30
-rot = 0
-
-[[object]]
-key = "object.pine_small"
-x = 95
+key = "object.market_lamp"
+x = 93
 y = 30
 rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 83
-y = 31
-rot = 0
 
 [[object]]
 key = "object.crate"
@@ -739,22 +475,28 @@ y = 33
 rot = 0
 
 [[object]]
-key = "object.pine"
-x = 76
+key = "object.crate"
+x = 85
 y = 34
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 80
+key = "object.rusty_drum"
+x = 86
 y = 34
-rot = 1
+rot = 0
 
 [[object]]
-key = "object.pine_small"
-x = 95
+key = "object.market_house_ochre_shop"
+x = 87
 y = 34
-rot = 3
+rot = 0
+
+[[object]]
+key = "object.market_lamp"
+x = 97
+y = 34
+rot = 0
 
 [[object]]
 key = "object.market_lamp"
@@ -775,14 +517,20 @@ y = 34
 rot = 0
 
 [[object]]
-key = "object.pine"
-x = 88
+key = "object.market_lamp"
+x = 74
 y = 35
-rot = 3
+rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 100
+key = "object.market_house_teal"
+x = 76
+y = 35
+rot = 0
+
+[[object]]
+key = "object.market_house_bone"
+x = 98
 y = 35
 rot = 0
 
@@ -791,138 +539,6 @@ key = "object.derailed_wagon"
 x = 66
 y = 36
 rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 77
-y = 36
-rot = 0
-
-[[object]]
-key = "object.pine"
-x = 90
-y = 36
-rot = 1
-
-[[object]]
-key = "object.pine"
-x = 93
-y = 36
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 70
-y = 37
-rot = 3
-
-[[object]]
-key = "object.pine_small"
-x = 81
-y = 37
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 98
-y = 37
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 64
-y = 38
-rot = 1
-
-[[object]]
-key = "object.dead_tree"
-x = 86
-y = 38
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 89
-y = 38
-rot = 1
-
-[[object]]
-key = "object.pine"
-x = 93
-y = 38
-rot = 2
-
-[[object]]
-key = "object.relay_mast"
-x = 66
-y = 39
-rot = 0
-
-[[object]]
-key = "object.pine"
-x = 70
-y = 39
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 82
-y = 39
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 89
-y = 39
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 97
-y = 39
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 70
-y = 41
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 85
-y = 41
-rot = 3
-
-[[object]]
-key = "object.broadleaf"
-x = 88
-y = 41
-rot = 2
-
-[[object]]
-key = "object.broadleaf"
-x = 94
-y = 41
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 78
-y = 42
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 80
-y = 42
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 95
-y = 42
-rot = 2
 
 [[object]]
 key = "object.yard_lamp"
@@ -1763,6 +1379,18 @@ key = "npc.market_resident"
 x = 116
 y = 31
 wander = 3
+
+[[npc]]
+key = "npc.market_resident"
+x = 80
+y = 32
+wander = 4
+
+[[npc]]
+key = "npc.market_shopper"
+x = 95
+y = 32
+wander = 5
 
 [[npc]]
 key = "npc.market_resident"
