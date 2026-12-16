@@ -57,6 +57,23 @@ def save(bm, name):
     bpy.ops.export_scene.gltf(filepath=str(OUT / f"{name}.glb"), export_format="GLB", export_yup=True)
 
 
+BED = [(0.36, 0.33, 0.29), (0.32, 0.30, 0.27), (0.39, 0.36, 0.31)]
+STONE = [(0.43, 0.41, 0.37), (0.35, 0.34, 0.32), (0.49, 0.46, 0.40), (0.40, 0.32, 0.25)]
+SLEEPER = [(0.22, 0.17, 0.12), (0.18, 0.14, 0.11), (0.27, 0.22, 0.16), (0.30, 0.27, 0.22)]
+FIXING = [(0.35, 0.19, 0.10), (0.28, 0.16, 0.10), (0.40, 0.23, 0.11)]
+RAIL_RUST = (0.36, 0.20, 0.11)
+RAIL_TOP = (0.42, 0.37, 0.33)
+
+
+def tone(bm, since, colour, shade):
+    """Colours the faces added after the first `since` in one flat colour. The track is too low for height grime."""
+    bm.faces.ensure_lookup_table()
+    layer = bm.loops.layers.float_color["Col"]
+    for face in bm.faces[since:]:
+        for loop in face.loops:
+            loop[layer] = (*(min(c * shade, 1.0) ** 2.2 for c in colour), 1.0)
+
+
 def stone(bm, rng, x, y, z, s):
     rot = Matrix.Rotation(rng.uniform(0, 6.3), 4, "Z") @ Matrix.Rotation(rng.uniform(0, 6.3), 4, "X")
     size = Matrix.Diagonal((s, s * rng.uniform(0.6, 1.0), s * rng.uniform(0.45, 0.75), 1.0))
@@ -67,7 +84,9 @@ def track(name):
     """Eight tiles of full-size track, running east, four tiles wide with the middle of the line on a tile edge. The bed
     is periodic over its length, so pieces join end to end, and no two of its tiles are alike."""
     bm = bmesh.new()
+    bm.loops.layers.float_color.new("Col")
     rng = random.Random(7)
+    tint = random.Random(19)
     length, x0, mid = 8.0, -0.5, 1.5
     turn = 2 * math.pi / length
     crown = 0.25
@@ -98,21 +117,40 @@ def track(name):
             bm.faces.new((a, c, d))
     for row in (grid[0], grid[-1]):
         bm.faces.new(row)
+    layer = bm.loops.layers.float_color["Col"]
+    for face in bm.faces:
+        c = face.calc_center_median()
+        y = abs(c.y - mid)
+        shade = 1.0 + 0.1 * math.sin(3 * turn * c.x + 2.3 * c.y) + tint.uniform(-0.07, 0.07)
+        shade *= 1.0 - 0.22 * (1 - smooth((y - 0.2) / 0.5))  # oil and dirt down the middle
+        colour = BED[int(2.999 * (0.5 + 0.5 * math.sin(5 * turn * c.x - 3.1 * c.y)))]
+        for loop in face.loops:
+            loop[layer] = (*(min(v * shade, 1.0) ** 2.2 for v in colour), 1.0)
 
     gauge = 0.75
     count = 13
     for n in range(count):
         x = x0 + (n + 0.5) * length / count + rng.uniform(-0.04, 0.04)
         y = rng.uniform(-0.06, 0.06)
+        since = len(bm.faces)
         box(bm, (x, mid + y, 0.245), (0.25, rng.uniform(2.42, 2.58), 0.15), (0, 0, rng.uniform(-0.035, 0.035)))
+        tone(bm, since, tint.choice(SLEEPER), tint.uniform(0.88, 1.1))
         for side in (-gauge, gauge):
+            since = len(bm.faces)
             box(bm, (x, mid + side, 0.333), (0.22, 0.32, 0.026))
             for dx, dy in ((-0.07, -0.115), (0.07, 0.115)):
                 box(bm, (x + dx, mid + side + dy, 0.365), (0.042, 0.042, 0.05))
+            tone(bm, since, tint.choice(FIXING), tint.uniform(0.85, 1.1))
     rail = [(-0.075, 0.0), (0.075, 0.0), (0.075, 0.022), (0.015, 0.042), (0.015, 0.12), (0.04, 0.134), (0.04, 0.175),
             (-0.04, 0.175), (-0.04, 0.134), (-0.015, 0.12), (-0.015, 0.042), (-0.075, 0.022)]
     for side in (-gauge, gauge):
+        since = len(bm.faces)
         extrude_x(bm, [(py + mid + side, pz + 0.346) for py, pz in rail], x0, x0 + length)
+        tone(bm, since, RAIL_RUST, 1.0)
+        for face in bm.faces[since:]:
+            if all(v.co.z > 0.346 + 0.17 for v in face.verts):
+                for loop in face.loops:
+                    loop[layer] = (*(c ** 2.2 for c in RAIL_TOP), 1.0)
 
     # Loose stone: thick on the shoulders, thinning out into the ground beyond the toe.
     for _ in range(520):
@@ -120,7 +158,9 @@ def track(name):
         side = rng.choice((-1, 1))
         y = side * (1.28 + rng.random() ** 1.6 * 1.25)
         s = rng.uniform(0.06, 0.15)
+        since = len(bm.faces)
         stone(bm, rng, x, mid + y, height(x, y) + s * 0.12, s)
+        tone(bm, since, tint.choice(STONE), tint.uniform(0.85, 1.1))
     save(bm, name)
 
 
