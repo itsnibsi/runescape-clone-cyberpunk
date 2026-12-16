@@ -228,6 +228,9 @@ func _ready() -> void:
 	guide.quests = _library.quests() if _library != null else []
 	add_child(guide)
 	_show_journal()
+	var ultra := preload("res://scripts/ultra.gd").new()
+	ultra.world = self
+	add_child(ultra)
 	rig = CameraRig.new()
 	add_child(rig)
 	notices.camera = rig.camera

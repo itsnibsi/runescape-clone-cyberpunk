@@ -138,6 +138,9 @@ adding third-party art). After sundown: dim blue dusk, with the sodium yard lamp
 Scenery does not fade to show the player: you turn the camera (the user's call). Trees and town pieces dissolve only
 within a couple of metres of the lens (`client/models/near_fade.gdshaderinc`); their shadows stay whole.
 
+`F10` (or `--ultra`) switches on an experimental look with everything the renderer has: global illumination, reflections,
+volumetric fog, shadowed lamps (`client/scripts/ultra.gd`). About 30 fps on a GTX 1070 at 1080p, against 65 without.
+
 ## Horizon and sky
 `sky.gdshader` is the sky (afterglow band, stars, moon, slow clouds); below the horizon it is the horizon colour, and the
 fog uses the same colour (`Horizon.HORIZON`), so far land fades into the sky with no edge. `horizon.gd` follows the
