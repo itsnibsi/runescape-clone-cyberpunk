@@ -7,7 +7,7 @@ updated: 2026-12-16
 
 # Client performance for more regions and the city
 
-Status: in progress, playtest. Steps 1 to 5 are built (per-square budgets included); two landing frames at the junction are still around 40 ms; step 6 is ADR 0028.
+Status: in progress, playtest. Steps 1 to 5 are built (per-square budgets included); landings measure at or near the 33 ms budget; step 6 is ADR 0028.
 
 ## Goal
 Squares build without visible hitches and a dense square stays at 60 fps on a GTX 1070 at 1080p, so more regions and
@@ -56,3 +56,4 @@ No saves, items or protocol are touched, so no separate diff review is needed.
 - 2026-12-15 step 6 done as ADR 0028: no streaming ring yet.
 - 2026-12-16 step 5: `map_export --check` fails a square over 45 lights, 500k triangles or 1500 objects (heaviest today 22 / 253k / 858); `--report` prints every square. Draw calls are left to `studio godot route`, since batching decides them at runtime.
 - 2026-12-16 Squares that come into view after a jump attach two frames apart. Junction landing: frames over 33 ms 5 → 2, worst 51 → 42 ms; a four-frame gap measured no better.
+- 2026-12-16 Squares also go into the tree 120 children a frame (click targets once whole). Worst landing frames 21 to 35 ms, one frame over 33 in six jumps.

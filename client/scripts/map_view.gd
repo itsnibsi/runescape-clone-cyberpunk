@@ -31,11 +31,15 @@ const FREE_CHUNK := 100
 ## Frames left alone after a square is put in the tree. The renderer pays for a new square over more than one frame, and
 ## squares attached back to back after a jump stacked into 40 to 50 ms frames.
 const ATTACH_GAP := 2
+## Children of a square put in the tree in one frame. A whole town square at once took 15 ms and more.
+const ATTACH_CHUNK := 120
 
 var _built := {}  # Vector3i (sx, sy, plane) -> Node3D, in the tree or waiting beside it
 var _shown := {}  # Vector3i -> true, for those in the tree
 var _waiting: Array[Vector3i] = []  # built squares to put in the tree, one at a time, `ATTACH_GAP` frames apart
 var _attach_wait := 0
+## Vector3i -> Array of a shown square's children that are not in it yet: a square goes into the tree a slice at a time.
+var _arriving := {}
 var _stale: Array[Node3D] = []  # squares left far behind, to free one a frame
 var _jobs := {}  # Vector3i -> a half-built square: {input, root, step}
 var _data := {}  # Vector3i -> the library's dictionary for it ({} where there is no map), read on the main thread
@@ -111,7 +115,9 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 			if _built.has(key) and not _shown.has(key) and not _waiting.has(key):
 				_waiting.append(key)
 		_attach_wait -= 1
-		if not _waiting.is_empty() and _attach_wait < 0:
+		if not _arriving.is_empty():
+			_attach_more()
+		elif not _waiting.is_empty() and _attach_wait < 0:
 			_attach(_waiting.pop_front())
 			_attach_wait = ATTACH_GAP
 		elif not _stale.is_empty() and _waiting.is_empty():
@@ -140,6 +146,7 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 	for key: Vector3i in _shown.keys():
 		if not near.has(key):
 			remove_child(_built[key])
+			_finish_attach(key)
 			_shown.erase(key)
 			_targets.erase(key)
 			_walls.erase(key)
@@ -164,24 +171,58 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 				_waiting.append(key)
 			else:
 				_attach(key)
+				_finish_attach(key)  # the square we stand on is wanted whole
 	for key: Vector3i in ahead:
 		if not _built.has(key) and not _jobs.has(key) and not _square_data(key).is_empty():
 			_jobs[key] = {}
 
 func _attach(key: Vector3i) -> void:
 	var started := Time.get_ticks_usec()
-	add_child(_built[key])
-	_shown[key] = true
-	_targets[key] = _targets_of(_built[key])
+	var root: Node3D = _built[key]
 	var walls := {}
-	for holder: Node in _built[key].get_children():
+	var children := root.get_children()
+	for holder: Node in children:
 		if holder.has_meta("edge"):
 			walls[holder.get_meta("edge")] = holder
 			holder.scale.y = 1.0
 	_walls[key] = walls
+	if children.size() > ATTACH_CHUNK:
+		var later := children.slice(ATTACH_CHUNK)
+		for i in range(later.size() - 1, -1, -1):
+			root.remove_child(later[i])
+		_arriving[key] = later
+	add_child(root)
+	_shown[key] = true
+	# What can be clicked is read from where things stand in the tree, so a sliced square offers it once it is whole.
+	_targets[key] = [] if _arriving.has(key) else _targets_of(root)
 	_cut_for = []
 	last_attach_usec = Time.get_ticks_usec() - started
 	_note("attach", started)
+
+## Put the next slice of an arriving square into it.
+func _attach_more() -> void:
+	var started := Time.get_ticks_usec()
+	var key: Vector3i = _arriving.keys()[0]
+	var later: Array = _arriving[key]
+	var root: Node3D = _built[key]
+	for child: Node in later.slice(0, ATTACH_CHUNK):
+		root.add_child(child)
+	if later.size() > ATTACH_CHUNK:
+		_arriving[key] = later.slice(ATTACH_CHUNK)
+	else:
+		_arriving.erase(key)
+		_targets[key] = _targets_of(root)
+	_note("attach", started)
+
+## Put all that is left of square `key` into it at once.
+func _finish_attach(key: Vector3i) -> void:
+	if not _arriving.has(key):
+		return
+	for child: Node in _arriving[key]:
+		_built[key].add_child(child)
+	_arriving.erase(key)
+	if _shown.has(key) and _built[key].is_inside_tree():
+		_targets[key] = _targets_of(_built[key])
 
 ## Keys of the squares within `reach` of `centre` on every level seen from its level.
 func _around(centre: Vector3i, reach: int) -> Dictionary:

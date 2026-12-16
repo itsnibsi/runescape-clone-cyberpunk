@@ -16,8 +16,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **Try `::jump` a few times in a row.** You saw a freeze before the animation; it did not reproduce in a measured run.
 - **Placeholders that are yours to replace:** townsfolk and dog names and examine lines, NPC role words, the first chat
   line a new character gets, the arc's place and shape. See the top of `decision-log.md`.
-- **In progress:** `plans/2026-12-15-client-performance.md` and `plans/2026-12-15-departure-notice.md`: most landings are now
-  under the 33 ms budget, the junction still has two frames around 40. Per-square renderer budgets are in `map_export -- --check`.
+- **In progress:** `plans/2026-12-15-client-performance.md` and `plans/2026-12-15-departure-notice.md`: landings now measure at the 33 ms budget (one frame of 35 in six jumps); they need your eyes. Per-square renderer budgets are in `map_export -- --check`.
 
 ## Open branches
 - `bloombench_actionable_plans` is checked out in an Antigravity worktree under `~/.gemini` (local copy only; origin copies deleted).
