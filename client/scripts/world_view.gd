@@ -177,8 +177,17 @@ const CART_SHOT := [
 	{"at": 4.1, "pitch": 0.95},
 	{"at": 6.6, "yaw": -1.2, "pitch": 0.56},
 ]
-## How long the camera takes to settle back to the player's own tilt and zoom once they are off.
-const CART_SETTLE := 1.6
+## Off the cart, the camera goes out over the town, round it, and comes down behind the player, who faces south into
+## it, at their own tilt and zoom. Seconds, radians and tiles.
+const LOOK_ROUND_SECONDS := 10.0
+const LOOK_ROUND_OUT := 2.4
+const LOOK_ROUND_IN := 7.0
+const LOOK_ROUND_PITCH := 0.72
+const LOOK_ROUND_DISTANCE := 44.0
+const LOOK_ROUND_NORTH := -20.0
+## The camera looks south from here, and turns at least this far to get there.
+const LOOK_ROUND_YAW := PI
+const LOOK_ROUND_LEAST := PI * 1.1
 var shop: ShopPanel
 var making: MakePanel
 var dialogue: DialoguePanel
@@ -545,6 +554,20 @@ func _say(text: String) -> bool:
 		return false
 	conn.say(text)
 	return true
+
+## The camera's way round the town after the ride in, from `yaw`, ending at `pitch` and `distance`.
+func _look_round(yaw: float, pitch: float, distance: float) -> Array:
+	var behind := LOOK_ROUND_YAW
+	while behind - yaw < LOOK_ROUND_LEAST:
+		behind += TAU
+	while behind - yaw >= LOOK_ROUND_LEAST + TAU:
+		behind -= TAU
+	var out := {"pitch": LOOK_ROUND_PITCH, "distance": LOOK_ROUND_DISTANCE, "north": LOOK_ROUND_NORTH}
+	return [
+		out.merged({"at": LOOK_ROUND_OUT}),
+		out.merged({"at": LOOK_ROUND_IN}),
+		{"at": LOOK_ROUND_SECONDS, "yaw": behind, "pitch": pitch, "distance": distance, "north": 0.0},
+	]
 
 ## `::plan`: show or put away the plan of the world around the player, `span` tiles across.
 func toggle_plan(span := 120.0) -> void:
@@ -1214,7 +1237,7 @@ func _handle_event(event: Dictionary) -> void:
 					_ride = {}
 					ride_overlay.end()
 					if not _before_cart.is_empty():
-						rig.play([{"at": CART_SETTLE, "pitch": _before_cart.pitch, "distance": _before_cart.distance}])
+						rig.play(_look_round(rig.yaw, _before_cart.pitch, _before_cart.distance))
 						_before_cart = {}
 			if views.has(event.id):
 				views[event.id].set_riding(event.on)

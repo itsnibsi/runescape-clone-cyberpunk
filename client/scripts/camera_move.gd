@@ -1,10 +1,11 @@
 extends RefCounted
-## A planned camera movement: keyframes of `yaw`, `pitch` and `distance`, each `at` a number of seconds from the start,
+## A planned camera movement: keyframes of `yaw`, `pitch`, `distance` and how far `east` and `north` of the followed
+## target the camera looks, each `at` a number of seconds from the start,
 ## eased from one to the next. Each value moves between the keyframes that name it and ignores the others, so the camera
 ## can rise and come down again in the middle of one long turn. Naming the same value twice holds it still in between.
 ## Played by `camera_rig.gd`'s `play`.
 
-const CHANNELS: Array[String] = ["yaw", "pitch", "distance"]
+const CHANNELS: Array[String] = ["yaw", "pitch", "distance", "east", "north"]
 ## A frame counts for at most this long, so a hitch while the world loads slows the move instead of jumping it.
 const LONGEST_FRAME := 1.0 / 20.0
 

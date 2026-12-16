@@ -24,6 +24,9 @@ var keys_blocked := false
 var speed := 1.0
 ## The planned movement under way, if any. The player touching the camera ends it.
 var _move: CameraMove
+## What is followed, and how far from it a planned move has the camera looking.
+var _target := Vector3.ZERO
+var _offset := Vector3.ZERO
 
 func _ready() -> void:
 	camera = Camera3D.new()
@@ -40,24 +43,34 @@ func set_angles(new_yaw: float, new_pitch: float) -> void:
 
 ## Move the camera through `keys` (see `camera_move.gd`), starting from where it is.
 func play(keys: Array) -> void:
-	_move = CameraMove.new(keys, {"yaw": yaw, "pitch": pitch, "distance": distance})
+	_move = CameraMove.new(keys,
+			{"yaw": yaw, "pitch": pitch, "distance": distance, "east": _offset.x, "north": -_offset.z})
 	_pose(_move.sample(0.0))
 
 func _pose(to: Dictionary) -> void:
 	distance = to.distance
+	_offset = Vector3(to.east, 0.0, -to.north)
+	position = _target + _offset
 	set_angles(to.yaw, to.pitch)
 
 func snap_to(target: Vector3) -> void:
-	position = target
+	_target = target
+	position = target + _offset
 
 func follow(target: Vector3, delta: float) -> void:
-	position = position.lerp(target, 1.0 - exp(-FOLLOW_SPEED * delta))
+	_target = _target.lerp(target, 1.0 - exp(-FOLLOW_SPEED * delta))
+	position = _target + _offset
 
 func _process(delta: float) -> void:
 	if _move != null:
 		_pose(_move.advance(delta))
 		if _move.done():
 			_move = null
+	elif _offset != Vector3.ZERO:
+		# The player took the camera in the middle of a move: come back to them.
+		_offset = _offset.lerp(Vector3.ZERO, 1.0 - exp(-4.0 * delta))
+		if _offset.length() < 0.01:
+			_offset = Vector3.ZERO
 	if keys_blocked:
 		return
 	var binds: Variant = Keybinds.current
