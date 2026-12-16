@@ -46,6 +46,9 @@ func run(_args: PackedStringArray) -> void:
 	var paceless: Variant = _session_pace()
 	if not (paceless is String and paceless.is_empty()):
 		return _fail(str(paceless))
+	var ungraphic: Variant = _graphics_page()
+	if not (ungraphic is String and ungraphic.is_empty()):
+		return _fail(str(ungraphic))
 	var aimless: Variant = _goals()
 	if not (aimless is String and aimless.is_empty()):
 		return _fail(str(aimless))
@@ -198,7 +201,7 @@ func _settings() -> Variant:
 	if said != [["grid", false], "::tick pause"]:
 		return "the Settings window said %s" % [said]
 	var plain: Control = load("res://scripts/ui/options_panel.gd").new({"grid": "Tile grid"}, false)
-	if plain.pages() != ["Display", "Accessibility"]:
+	if plain.pages() != ["Display", "Graphics", "Accessibility"]:
 		return "a release build has the pages %s" % [plain.pages()]
 	plain.free()
 	panel.queue_free()
@@ -960,6 +963,24 @@ func _session_pace() -> Variant:
 	panel.free()
 	if said != ["", "This session: +72 XP\n360 XP an hour\nLevel 6 in about 7 min"]:
 		return "the session reads %s" % [said]
+	return ""
+
+## The Graphics page shows what it is told and says what is picked, and a settings file cannot set nonsense.
+func _graphics_page() -> Variant:
+	var prefs: GDScript = load("res://scripts/ui/display_prefs.gd")
+	if [prefs.clean("frame_cap", -5), prefs.clean("camera_speed", 9000), prefs.clean("shadows", 0)] != [0, 300, false]:
+		return "a settings file got past the limits"
+	var panel: Control = load("res://scripts/ui/options_panel.gd").new()
+	var heard := []
+	panel.graphics_changed.connect(func(name: String, value: Variant) -> void: heard.append([name, value]))
+	panel.show_graphics({"fullscreen": false, "vsync": false, "frame_cap": 120, "shadows": true, "camera_speed": 150})
+	var shown := [panel.graphics_control("vsync").button_pressed, panel.graphics_control("frame_cap").selected,
+		panel.graphics_control("camera_speed").value]
+	var quiet := heard.is_empty()
+	panel.graphics_control("shadows").button_pressed = false
+	panel.free()
+	if shown != [false, 3, 150.0] or not quiet or heard != [["shadows", false]]:
+		return "the Graphics page showed %s and said %s" % [shown, heard]
 	return ""
 
 ## Who wears a quest mark, as the quest moves along.

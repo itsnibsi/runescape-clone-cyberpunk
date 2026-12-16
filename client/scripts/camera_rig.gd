@@ -19,6 +19,8 @@ var distance := 14.0
 var camera: Camera3D
 ## Set while a screen is open over the game. Mouse input is blocked by the screen itself; held keys are not.
 var keys_blocked := false
+## How fast the camera turns and tilts, by keys and by dragging, as a share of the normal.
+var speed := 1.0
 
 func _ready() -> void:
 	camera = Camera3D.new()
@@ -46,8 +48,8 @@ func _process(delta: float) -> void:
 	var turn := float(binds.held("turn_right")) - float(binds.held("turn_left"))
 	var tilt := float(binds.held("tilt_up")) - float(binds.held("tilt_down"))
 	if turn != 0.0 or tilt != 0.0:
-		yaw += turn * KEY_YAW_SPEED * delta
-		pitch = clampf(pitch + tilt * KEY_PITCH_SPEED * delta, MIN_PITCH, MAX_PITCH)
+		yaw += turn * KEY_YAW_SPEED * speed * delta
+		pitch = clampf(pitch + tilt * KEY_PITCH_SPEED * speed * delta, MIN_PITCH, MAX_PITCH)
 		_apply()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -59,8 +61,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			distance = clampf(distance * 1.1, MIN_DISTANCE, MAX_DISTANCE)
 			_apply()
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
-		yaw -= event.relative.x * MOUSE_SENSITIVITY
-		pitch = clampf(pitch + event.relative.y * MOUSE_SENSITIVITY, MIN_PITCH, MAX_PITCH)
+		yaw -= event.relative.x * MOUSE_SENSITIVITY * speed
+		pitch = clampf(pitch + event.relative.y * MOUSE_SENSITIVITY * speed, MIN_PITCH, MAX_PITCH)
 		_apply()
 
 func _apply() -> void:

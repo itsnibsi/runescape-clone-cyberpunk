@@ -90,7 +90,7 @@ repeated here.
 - XP floaters and the XP ring in the UI gallery: drawn over the 3D view by `world_view.gd`, so they need a camera
   stand-in (decision log 2026-12-15). Checked in play and the dev screenshot meanwhile.
 - Rethink the window system, including hiding and bringing back windows; named layout presets; the default layout.
-- Settings (the user wants "a comprehensive settings screen"): window mode, vsync and frame cap, shadow quality,
+- Settings (the user wants "a comprehensive settings screen"; full screen, vsync, frame cap, sun shadows on or off and camera turn speed are in): shadow quality,
   interface scale (panels and world text together), camera zoom and turn speed, colour-blind palettes, chat, sound.
 - Client-side prediction beyond inventory drags where it makes sense (user's ask): drop, pick up, run toggle, chat,
   later equipping and banking. The server's answer must always be able to correct it.

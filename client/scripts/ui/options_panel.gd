@@ -4,7 +4,11 @@ extends "res://scripts/ui/board.gd"
 
 const Text := preload("res://scripts/ui/widgets/text.gd")
 const ActionButton := preload("res://scripts/ui/widgets/action_button.gd")
+const DisplayPrefs := preload("res://scripts/ui/display_prefs.gd")
+const FRAME_CAPS := [0, 30, 60, 120, 144, 240]
 
+## Something on the Graphics page was set; `name` is a key of `display_prefs.gd`'s defaults.
+signal graphics_changed(name: String, value: Variant)
 ## `0` off, `1` short, `2` full.
 signal dev_view_picked(mode: int)
 ## Window face opacity picked, from `UiTheme.MIN_OPACITY` to 1.
@@ -40,6 +44,8 @@ var _opacity := HSlider.new()
 var _opacity_label := Label.new()
 var _through := CheckBox.new()
 var _access := {}  # setting name -> CheckBox
+var _graphics := {}  # setting name -> the control that shows it
+var _speed_label := Label.new()
 var _binds: Variant  # the `Keybinds` being changed, once the Controls page is built
 var _key_buttons := {}  # "action:index" -> Button
 var _waiting := ""  # the key button waiting for a press, as "action:index"
@@ -108,6 +114,7 @@ func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null)
 		_dev_view[mode] = button
 	display.add_child(modes)
 
+	_build_graphics()
 	var access := _page("Accessibility")
 	access.add_child(_heading("Motion and light"))
 	for entry: Array in [
@@ -151,6 +158,63 @@ func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null)
 		creatures.add_child(_command("Remove spawned", "::spawn clear"))
 		dev.add_child(creatures)
 	show_page("Display")
+
+func _build_graphics() -> void:
+	var page := _page("Graphics")
+	page.add_child(_heading("Screen"))
+	for entry: Array in [
+		["fullscreen", "Full screen", "The game takes the whole screen."],
+		["vsync", "Wait for the screen (VSync)", "No tearing. Turning it off can make the pointer feel a little quicker."],
+		["shadows", "Shadows from the sun", "Turn off if the game runs badly. Lamps still light the ground."],
+	]:
+		var box := CheckBox.new()
+		box.text = entry[1]
+		box.tooltip_text = entry[2]
+		box.focus_mode = Control.FOCUS_NONE
+		box.set_pressed_no_signal(DisplayPrefs.DEFAULTS[entry[0]])
+		box.toggled.connect(func(on: bool) -> void: graphics_changed.emit(entry[0], on))
+		page.add_child(box)
+		_graphics[entry[0]] = box
+	page.add_child(_heading("Frames a second, at most"))
+	var caps := OptionButton.new()
+	for cap: int in FRAME_CAPS:
+		caps.add_item("No limit" if cap == 0 else str(cap))
+	caps.focus_mode = Control.FOCUS_NONE
+	caps.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	caps.custom_minimum_size.x = 200.0
+	caps.item_selected.connect(func(index: int) -> void: graphics_changed.emit("frame_cap", FRAME_CAPS[index]))
+	page.add_child(caps)
+	_graphics.frame_cap = caps
+	page.add_child(_heading("Camera turning speed"))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", UiTheme.GAP)
+	var speed := HSlider.new()
+	speed.min_value = 25.0
+	speed.max_value = 300.0
+	speed.step = 25.0
+	speed.value = 100.0
+	speed.custom_minimum_size.x = 200.0
+	speed.focus_mode = Control.FOCUS_NONE
+	speed.tooltip_text = "For the arrow keys, WASD and dragging with the middle button."
+	speed.value_changed.connect(func(percent: float) -> void:
+		_speed_label.text = "%d%%" % percent
+		graphics_changed.emit("camera_speed", int(percent)))
+	_speed_label.text = "100%"
+	row.add_child(speed)
+	row.add_child(_speed_label)
+	page.add_child(row)
+	_graphics.camera_speed = speed
+
+## Show the Graphics page as `values` has it, without saying that anything was picked.
+func show_graphics(values: Dictionary) -> void:
+	for name: String in ["fullscreen", "vsync", "shadows"]:
+		(_graphics[name] as CheckBox).set_pressed_no_signal(values[name])
+	(_graphics.frame_cap as OptionButton).select(maxi(FRAME_CAPS.find(values.frame_cap), 0))
+	(_graphics.camera_speed as HSlider).set_value_no_signal(values.camera_speed)
+	_speed_label.text = "%d%%" % values.camera_speed
+
+func graphics_control(name: String) -> Control:
+	return _graphics.get(name)
 
 ## Show what is set now, without saying that anything was picked.
 func refresh(dev_view_mode: int, overlays_on: Array) -> void:

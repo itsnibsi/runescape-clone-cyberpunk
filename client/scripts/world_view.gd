@@ -56,6 +56,7 @@ const CombatHud := preload("res://scripts/ui/combat_hud.gd")
 const DevOverlays := preload("res://scripts/dev_overlays.gd")
 const UiInspector := preload("res://scripts/ui_inspector.gd")
 const OptionsPanel := preload("res://scripts/ui/options_panel.gd")
+const DisplayPrefs := preload("res://scripts/ui/display_prefs.gd")
 const Preferences := preload("res://scripts/preferences.gd")
 const HitBadge := preload("res://scripts/hit_badge.gd")
 const Keybinds := preload("res://scripts/ui/keybinds.gd")
@@ -384,6 +385,17 @@ func _apply_preferences() -> void:
 	options.click_through_toggled.connect(func(on: bool) -> void:
 		windows.set_click_through(on)
 		preferences.write("display", "click_through", on))
+	var graphics := {}
+	for name: String in DisplayPrefs.DEFAULTS:
+		var usual: Variant = DisplayPrefs.DEFAULTS[name]
+		graphics[name] = DisplayPrefs.clean(name, preferences.read("graphics", name, usual))
+		# Only what was changed is applied: the window is otherwise left as it was opened.
+		if graphics[name] != usual:
+			DisplayPrefs.apply(name, graphics[name], _sun, rig)
+	options.show_graphics(graphics)
+	options.graphics_changed.connect(func(name: String, value: Variant) -> void:
+		DisplayPrefs.apply(name, value, _sun, rig)
+		preferences.write("graphics", name, value))
 	Accessibility.reduced_motion = preferences.read("access", "reduced_motion", false)
 	Accessibility.reduced_flicker = preferences.read("access", "reduced_flicker", false)
 	options.show_accessibility(Accessibility.reduced_motion, Accessibility.reduced_flicker)
