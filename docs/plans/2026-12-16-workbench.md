@@ -1,5 +1,5 @@
 ---
-status: approved
+status: in-progress
 milestone: m4
 depends: []
 updated: 2026-12-16
@@ -7,7 +7,7 @@ updated: 2026-12-16
 
 # A live workbench for content
 
-Status: approved, building in its own worktree. The user picked a live workbench over pictures in chat or an in-game command.
+Status: steps 1 to 6 built on `feat/workbench`. Step 7: the grey track and cargo stack are on the bench, waiting for the user's notes.
 
 ## Goal
 See and judge a model, character, animation or effect before it is in the game, and see each change within a second or
@@ -48,3 +48,4 @@ chat. UI: stays in the existing gallery. Sound.
 
 ## Log
 - 2026-12-16 Approved ("Approved, build it in its own worktree").
+- 2026-12-16 Steps 1-6 done. Live reload measured: models at once, a Blender script about 4 s (Blender has to start). Grey drafts from `tools/blender/line_kit.py` in `client/models/drafts/line/`. No Jig tab: F6 or one command opens the bench.

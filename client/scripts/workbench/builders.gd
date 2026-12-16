@@ -65,7 +65,7 @@ static func command_for(source: String) -> Array:
 		return [OS.get_executable_path(), PackedStringArray(["--headless", "--path", client, "-s", GODOT_BUILDER])]
 	var name := source.get_file().get_basename().trim_suffix("_kit")
 	var out := client.path_join("models/town" if name == "town" else "models/drafts/" + name)
-	return [_blender(), PackedStringArray(["--background", "--python-exit-code", "1", "--python", source, "--", out])]
+	return [_blender(), PackedStringArray(["--background", "--factory-startup", "--python-exit-code", "1", "--python", source, "--", out])]
 
 static func _blender() -> String:
 	if not OS.get_environment("BLENDER").is_empty():
