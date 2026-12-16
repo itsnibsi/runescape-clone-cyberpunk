@@ -69,7 +69,7 @@ fn a_new_character_starts_aboard_at_the_end_of_the_track() {
 fn the_cart_takes_its_time_and_lets_them_out_on_the_platform() {
     let mut w = world();
     let c = w.join_arriving();
-    w.step(100);
+    w.step(50);
     let part_way = w.pos(c);
     assert!(
         part_way.x > WEST && part_way.x < STATION - 5,

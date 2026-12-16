@@ -3,6 +3,7 @@ extends Node3D
 ## target; the camera hangs behind it at `distance`, tilted down by `pitch`.
 
 const Keybinds := preload("res://scripts/ui/keybinds.gd")
+const CameraMove := preload("res://scripts/camera_move.gd")
 
 const MIN_DISTANCE := 5.0
 const MAX_DISTANCE := 32.0
@@ -21,6 +22,8 @@ var camera: Camera3D
 var keys_blocked := false
 ## How fast the camera turns and tilts, by keys and by dragging, as a share of the normal.
 var speed := 1.0
+## The planned movement under way, if any. The player touching the camera ends it.
+var _move: CameraMove
 
 func _ready() -> void:
 	camera = Camera3D.new()
@@ -35,6 +38,15 @@ func set_angles(new_yaw: float, new_pitch: float) -> void:
 	pitch = clampf(new_pitch, 0.0, MAX_PITCH)
 	_apply()
 
+## Move the camera through `keys` (see `camera_move.gd`), starting from where it is.
+func play(keys: Array) -> void:
+	_move = CameraMove.new(keys, {"yaw": yaw, "pitch": pitch, "distance": distance})
+	_pose(_move.sample(0.0))
+
+func _pose(to: Dictionary) -> void:
+	distance = to.distance
+	set_angles(to.yaw, to.pitch)
+
 func snap_to(target: Vector3) -> void:
 	position = target
 
@@ -42,12 +54,17 @@ func follow(target: Vector3, delta: float) -> void:
 	position = position.lerp(target, 1.0 - exp(-FOLLOW_SPEED * delta))
 
 func _process(delta: float) -> void:
+	if _move != null:
+		_pose(_move.advance(delta))
+		if _move.done():
+			_move = null
 	if keys_blocked:
 		return
 	var binds: Variant = Keybinds.current
 	var turn := float(binds.held("turn_right")) - float(binds.held("turn_left"))
 	var tilt := float(binds.held("tilt_up")) - float(binds.held("tilt_down"))
 	if turn != 0.0 or tilt != 0.0:
+		_move = null
 		yaw += turn * KEY_YAW_SPEED * speed * delta
 		pitch = clampf(pitch + tilt * KEY_PITCH_SPEED * speed * delta, MIN_PITCH, MAX_PITCH)
 		_apply()
@@ -55,12 +72,15 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_move = null
 			distance = clampf(distance * 0.9, MIN_DISTANCE, MAX_DISTANCE)
 			_apply()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_move = null
 			distance = clampf(distance * 1.1, MIN_DISTANCE, MAX_DISTANCE)
 			_apply()
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
+		_move = null
 		yaw -= event.relative.x * MOUSE_SENSITIVITY * speed
 		pitch = clampf(pitch + event.relative.y * MOUSE_SENSITIVITY * speed, MIN_PITCH, MAX_PITCH)
 		_apply()

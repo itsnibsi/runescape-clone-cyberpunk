@@ -168,13 +168,15 @@ var trams: TramFleet
 var _ride := {}
 ## The camera as it was before the ride in on the cart turned it: pitch and distance, to give back at the end.
 var _before_cart := {}
-## It opens looking back at where the cart came from, and has swung round to face the town by `CART_TURNED` of the way.
-const CART_YAW_FROM := 1.4
-const CART_YAW := -1.2
-const CART_TURN := 0.1
-const CART_TURNED := 0.38
-const CART_PITCH := 0.42
-const CART_DISTANCE := 9.0
+## The camera on the way in: it holds on where the cart came from, then swings round to face the town, craning up over the cargo on the way.
+const CART_SHOT := [
+	{"at": 0.0, "yaw": 1.4, "pitch": 0.56, "distance": 10.5},
+	{"at": 1.6, "yaw": 1.4, "pitch": 0.56},
+	{"at": 4.1, "pitch": 0.95},
+	{"at": 6.6, "yaw": -1.2, "pitch": 0.56},
+]
+## How long the camera takes to settle back to the player's own tilt and zoom once they are off.
+const CART_SETTLE := 1.6
 var shop: ShopPanel
 var making: MakePanel
 var dialogue: DialoguePanel
@@ -889,10 +891,7 @@ func _update_trams(delta: float) -> void:
 	trams.update(views, here, plane == 0 and not riding, delta)
 	if not _ride.is_empty():
 		var gone: float = absf(here.x - _ride.from.x) + absf(here.y - _ride.from.y)
-		var share: float = gone / _ride.steps
-		ride_overlay.progress(share)
-		if not _before_cart.is_empty() and share < CART_TURNED:
-			rig.set_angles(lerpf(CART_YAW_FROM, CART_YAW, smoothstep(CART_TURN, CART_TURNED, share)), rig.pitch)
+		ride_overlay.progress(gone / _ride.steps)
 
 func _walk(tile: Variant) -> bool:
 	# A rider takes no orders; the tram is carrying them to the end of the line.
@@ -1194,8 +1193,7 @@ func _handle_event(event: Dictionary) -> void:
 					_ride = {}
 					ride_overlay.end()
 					if not _before_cart.is_empty():
-						rig.distance = _before_cart.distance
-						rig.set_angles(rig.yaw, _before_cart.pitch)
+						rig.play([{"at": CART_SETTLE, "pitch": _before_cart.pitch, "distance": _before_cart.distance}])
 						_before_cart = {}
 			if views.has(event.id):
 				views[event.id].set_riding(event.on)
@@ -1216,8 +1214,7 @@ func _handle_event(event: Dictionary) -> void:
 				if event.cart:
 					ride_overlay.begin_cart(event.to)
 					_before_cart = {"pitch": rig.pitch, "distance": rig.distance}
-					rig.distance = CART_DISTANCE
-					rig.set_angles(CART_YAW_FROM, CART_PITCH)
+					rig.play(CART_SHOT)
 					if views.has(event.id):
 						rig.snap_to(views[event.id].position)
 				else:
