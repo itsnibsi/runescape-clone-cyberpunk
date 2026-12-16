@@ -28,6 +28,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Decided 2026-12-15: currency "Scrip"; no skill goes past 99; no membership or free-to-play split.
 
 ## Last session (2026-12-16)
-Wrote the vision with you, then worked alone: playtest fixes, interest radius 40 (ADR 0029), Phase 0 review, the Blender kit,
-and the whole first-street plan plus the station end and Cokeworks. Market idles at 8.5 ms a frame. Nothing pushed.
+Wrote the vision with you, then worked alone: playtest fixes, interest radius 40 (ADR 0029), Phase 0 review, the first-street
+plan, the station end, houses round the Brakeman's Cross square, Cokeworks, four trading market stalls. Nothing pushed.
+Next, not started: skill ladders (click a skill in `skills_panel.gd`; unlock data already reaches the client), then the life record.
 Note: adding wandering NPCs changes seeded rolls, so scenario tests must not depend on a lucky seed.
