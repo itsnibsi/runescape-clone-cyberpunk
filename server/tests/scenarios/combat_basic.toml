@@ -1,5 +1,5 @@
 name = "combat_basic"
-description = "A trained fighter attacks a feral dog and earns combat XP."
+description = "A trained fighter attacks a feral dog, kills it and earns combat XP."
 seed = 1
 
 [start]
@@ -14,3 +14,7 @@ wait = 600
 [[expect]]
 skill = "attack"
 at_least = 5001
+
+[[expect]]
+var = "var.record_felled"
+eq = 1
