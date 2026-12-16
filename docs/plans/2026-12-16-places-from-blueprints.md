@@ -21,7 +21,7 @@ the way before the next starts, so what we learn is paid for once. Direction: `d
    old save loads onto a free tile. One review of the diff.
 3. **Screenshot rig.** Fixed cameras for arrival, views A to C and the four rotations, so every later step is judged in
    the same shots. Docs: `tech/godot-tools.md`.
-4. **Line kit and cargo.** Track, ballast, crossing, tarped cargo stacks in three ages. Cargo walls go up first.
+4. **Line kit and cargo.** Track, crossing, tarped cargo stacks in three ages (ballast ends: backlog). Cargo walls go up first.
 5. **Buildings.** Wall and roof kit that joins into terraces, then the signal box, ticket office, Bel's, clinic.
 6. **Edges and ground.** Yard wall, canal bank and step, desire paths, ruts.
 7. **Props and light.** Work clusters placed by hand. CC0 packs where they fit, shown to the user before downloading.

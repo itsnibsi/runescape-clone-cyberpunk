@@ -52,6 +52,15 @@ def save(bm, name):
     bpy.ops.export_scene.gltf(filepath=str(OUT / f"{name}.glb"), export_format="GLB", export_yup=True)
 
 
+RAIL = [(-0.065, 0.0), (0.065, 0.0), (0.065, 0.018), (0.012, 0.035), (0.012, 0.1), (0.036, 0.112), (0.036, 0.148),
+        (-0.036, 0.148), (-0.036, 0.112), (-0.012, 0.1), (-0.012, 0.035), (-0.065, 0.018)]
+
+
+def rails(bm, x0, x1, mid=0.0):
+    for y in (-0.38, 0.38):
+        extrude_x(bm, [(py + mid + y, pz + 0.267) for py, pz in RAIL], x0, x1)
+
+
 def track(name):
     """One tile of track, running east. Repeats seamlessly: everything that crosses a tile edge is straight."""
     bm = bmesh.new()
@@ -64,10 +73,7 @@ def track(name):
             box(bm, (x, y, 0.256), (0.19, 0.25, 0.022))
             for dx, dy in ((-0.06, -0.09), (0.06, 0.09)):
                 box(bm, (x + dx, y + dy, 0.28), (0.035, 0.035, 0.04))
-    rail = [(-0.065, 0.0), (0.065, 0.0), (0.065, 0.018), (0.012, 0.035), (0.012, 0.1), (0.036, 0.112), (0.036, 0.148),
-            (-0.036, 0.148), (-0.036, 0.112), (-0.012, 0.1), (-0.012, 0.035), (-0.065, 0.018)]
-    for y in (-0.38, 0.38):
-        extrude_x(bm, [(py + y, pz + 0.267) for py, pz in rail], -0.5, 0.5)
+    rails(bm, -0.5, 0.5)
     for _ in range(14):
         side = rng.choice((-1, 1))
         y = side * rng.uniform(0.76, 1.1)
@@ -138,6 +144,78 @@ def cargo(name):
     save(bm, name)
 
 
+def crossing(name):
+    """Four tiles of level crossing and a ramp tile each side of the track, which runs through the middle row.
+
+    The deck is level with the draft track's rail heads. Loose timber, so no two boards end in the same place.
+    """
+    bm = bmesh.new()
+    rng = random.Random(31)
+    x0, x1 = -0.5, 3.5
+    mid = 1.0
+    rail_top = 0.415
+    flange, head = 0.065, 0.036
+
+    def boards(y0, y1, thick=0.075):
+        x = x0
+        while x < x1 - 0.01:
+            length = rng.uniform(1.1, 2.1)
+            if x1 - (x + length) < 0.6:
+                length = x1 - x
+            worn = rng.uniform(0.0, 0.018)
+            box(bm, (x + length / 2, mid + (y0 + y1) / 2, rail_top - worn - thick / 2),
+                (length - 0.02, y1 - y0 - 0.015, thick))
+            x += length
+
+    # Between the rails, short of them by the gap the wheel flanges need.
+    inner = 0.38 - head - flange
+    for i in range(3):
+        boards(-inner + i * 2 * inner / 3, -inner + (i + 1) * 2 * inner / 3)
+    for side in (-1, 1):
+        start = 0.38 + head + 0.012
+        for i in range(2):
+            a, b = side * (start + i * 0.215), side * (start + (i + 1) * 0.215)
+            boards(min(a, b), max(a, b))
+
+    rails(bm, x0, x1, mid)
+
+    # Old sleepers laid across underneath, carrying the boards.
+    for x in (0.0, 1.0, 2.0, 3.0):
+        box(bm, (x, mid, 0.29), (0.22, 1.72, 0.1))
+
+    # A steel plate bolted over a board that gave out.
+    box(bm, (2.35, mid + 0.03, rail_top + 0.006), (0.78, 0.4, 0.014), (0, 0, 0.04))
+    for dx in (-0.33, 0.33):
+        for dy in (-0.15, 0.15):
+            box(bm, (2.35 + dx, mid + 0.03 + dy, rail_top + 0.022), (0.035, 0.035, 0.022))
+
+    # Ramps of packed fill, with sleepers set into them as treads so carts get a grip.
+    lip, foot = 0.38 + head + 0.012 + 0.43, 1.5
+    top = rail_top - 0.02
+    for side in (-1, 1):
+        pts = [(mid + side * lip, 0.0), (mid + side * foot, 0.0), (mid + side * foot, 0.02), (mid + side * lip, top)]
+        extrude_x(bm, pts if side > 0 else pts[::-1], x0 + 0.06, x1 - 0.06)
+        slope = math.atan2(top - 0.02, foot - lip)
+        for t in (0.22, 0.52, 0.82):
+            y = lip + t * (foot - lip)
+            z = top + t * (0.02 - top)
+            x = x0 + 0.06
+            for length in (rng.uniform(1.6, 2.2), None):
+                length = length or x1 - 0.06 - x
+                box(bm, (x + length / 2, mid + side * y, z + 0.012), (length - 0.04, 0.15, 0.06),
+                    (-side * slope, 0, rng.uniform(-0.015, 0.015)))
+                x += length
+        # Timbers on edge hold the fill in at both ends, pinned with cut rail.
+        for x in (x0 + 0.03, x1 - 0.03):
+            run = math.hypot(foot - lip, top)
+            box(bm, (x, mid + side * (lip + foot) / 2, top / 2 + 0.02), (0.09, run, 0.14), (-side * slope, 0, 0))
+            for t in (0.3, 0.75):
+                h = top * (1 - t) + 0.22
+                box(bm, (x + math.copysign(0.08, x - 1.5), mid + side * (lip + t * (foot - lip)), h / 2), (0.06, 0.07, h))
+    save(bm, name)
+
+
 track("track")
+crossing("crossing")
 cargo("cargo_stack")
 print("LINE_KIT_OK")
