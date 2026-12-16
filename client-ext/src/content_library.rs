@@ -245,6 +245,7 @@ impl ContentLibrary {
             "width" => i64::from(def.width),
             "length" => i64::from(def.length),
             "wall" => def.shape == ObjectShape::Wall,
+            "blocks_walk" => def.blocks_walk,
             "cleared_by" => def
                 .cleared_by
                 .as_deref()
