@@ -125,3 +125,9 @@ examine = "Holds water, mostly. Holds up, so far."
 width = 4
 length = 4
 blocks_projectiles = true
+
+[object.market_laundry]
+model = "town/laundry_line.tscn"
+category = "props"
+width = 6
+blocks_walk = false

@@ -307,6 +307,12 @@ y = 14
 rot = 0
 
 [[object]]
+key = "object.market_laundry"
+x = 110
+y = 14
+rot = 0
+
+[[object]]
 key = "object.pine"
 x = 70
 y = 15
@@ -315,6 +321,12 @@ rot = 1
 [[object]]
 key = "object.pine"
 x = 90
+y = 15
+rot = 0
+
+[[object]]
+key = "object.market_laundry"
+x = 121
 y = 15
 rot = 0
 
@@ -538,6 +550,12 @@ rot = 0
 key = "object.derailed_wagon"
 x = 66
 y = 36
+rot = 0
+
+[[object]]
+key = "object.market_laundry"
+x = 112
+y = 39
 rot = 0
 
 [[object]]

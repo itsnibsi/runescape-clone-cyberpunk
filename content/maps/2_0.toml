@@ -265,6 +265,12 @@ y = 10
 rot = 3
 
 [[object]]
+key = "object.market_laundry"
+x = 134
+y = 14
+rot = 0
+
+[[object]]
 key = "object.crate"
 x = 162
 y = 14

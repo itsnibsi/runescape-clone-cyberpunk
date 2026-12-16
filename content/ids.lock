@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 37
 npc = 38
-object = 98
+object = 99
 var = 14
 shop = 7
 recipe = 12
@@ -139,6 +139,7 @@ market_house_ochre_shop = 89
 market_house_teal = 90
 market_house_teal_shop = 91
 market_lamp = 92
+market_laundry = 98
 market_stall_blue = 93
 market_stall_gold = 94
 market_stall_red = 95

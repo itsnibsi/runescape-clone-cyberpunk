@@ -254,6 +254,28 @@ def bulb_string(name, span):
     m.save(name)
 
 
+def laundry(name, span):
+    """A washing line between two posts, somebody's week on it."""
+    m = Model(31, grime_height=0.3)
+    rng = m.rng
+    for x in (0.0, span):
+        m.box((x, 0, 1.3), (0.11, 0.11, 2.6), WOOD, (0, rng.uniform(-0.04, 0.04), 0))
+        m.box((x, 0, 2.5), (0.1, 0.7, 0.09), WOOD)
+    for line in (-0.3, 0.3):
+        for i in range(12):
+            t = (i + 0.5) / 12
+            m.box((t * span, line, 2.5 - 0.28 * math.sin(t * math.pi)), (span / 12 + 0.02, 0.02, 0.02), STEEL)
+        t = 0.08 + rng.uniform(0, 0.06)
+        while t < 0.86:
+            wide, long = rng.uniform(0.45, 1.0), rng.uniform(0.5, 1.15)
+            z = 2.5 - 0.28 * math.sin((t + wide / span / 2) * math.pi)
+            m.box((t * span + wide / 2, line, z - long / 2), (wide, 0.035, long), [rng.choice(CLOTH + PLASTER["bone"])],
+                  (rng.uniform(-0.18, 0.18), 0, 0))
+            t += (wide + rng.uniform(0.15, 0.55)) / span
+    m.save(name)
+    wrapper(name, (0, 0), [])
+
+
 def smoke_lines(x, y, z):
     """A slow plume from `x, y, z` (Godot's axes), leaning east with the wind: the sub-resources, then the node."""
     resources = [
@@ -333,6 +355,9 @@ lamp("lamp_tall")
 wrapper("lamp_tall", (0, 0), [(0, 6.6, 1.5, 6.0, 15.0)])
 bulb_string("bulb_string", 9.0)
 wrapper("bulb_string", (0, 0), [(4.5, 3.4, 0, 1.8, 8.0)])
+laundry("laundry_line", 5.0)
+
+
 def coke_oven(name):
     m = Model(131, grime_height=4.0)
     rng = m.rng
