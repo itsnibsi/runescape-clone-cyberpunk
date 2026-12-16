@@ -93,3 +93,24 @@ examine = "Swept. Someone checks the edge line every week, and files the report.
 width = 10
 length = 2
 blocks_walk = false
+
+# Brakeman's Cross has the full-size track: the rail tiles are invisible and the track is drawn in eight-tile pieces.
+[object.line_rail]
+model = "line/none.tscn"
+category = "rail"
+blocks_walk = false
+
+[object.line_track]
+model = "line/track.glb"
+category = "rail"
+blocks_walk = false
+
+[object.line_crossing]
+model = "line/crossing.glb"
+category = "rail"
+blocks_walk = false
+
+# The raised track is crossed only at a crossing: these stand along both sides of it.
+[object.line_block]
+model = "line/none.tscn"
+category = "rail"

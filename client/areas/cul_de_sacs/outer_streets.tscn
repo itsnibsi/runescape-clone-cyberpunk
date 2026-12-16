@@ -19,322 +19,322 @@ rows = PackedStringArray("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
 [node name="Objects" type="Node3D" parent="." unique_id=2052862548]
 
 [node name="Rail" type="Node3D" parent="Objects" unique_id=1097213789]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 384.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 384.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail2" type="Node3D" parent="Objects" unique_id=286790131]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 385.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 385.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail3" type="Node3D" parent="Objects" unique_id=1831534844]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 386.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 386.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail4" type="Node3D" parent="Objects" unique_id=473169222]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 387.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 387.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail5" type="Node3D" parent="Objects" unique_id=1534017119]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 388.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 388.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail6" type="Node3D" parent="Objects" unique_id=595812713]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 389.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 389.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail7" type="Node3D" parent="Objects" unique_id=326039586]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail8" type="Node3D" parent="Objects" unique_id=1155569130]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 391.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 391.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail9" type="Node3D" parent="Objects" unique_id=825615443]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 392.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 392.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail10" type="Node3D" parent="Objects" unique_id=1320967759]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 393.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 393.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail11" type="Node3D" parent="Objects" unique_id=1286784586]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 394.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 394.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail12" type="Node3D" parent="Objects" unique_id=114852189]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 395.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 395.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail13" type="Node3D" parent="Objects" unique_id=1812642154]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 396.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 396.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail14" type="Node3D" parent="Objects" unique_id=1915901288]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 397.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 397.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail15" type="Node3D" parent="Objects" unique_id=1938038794]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 398.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 398.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail16" type="Node3D" parent="Objects" unique_id=2089084543]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 399.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 399.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail17" type="Node3D" parent="Objects" unique_id=1741855465]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail18" type="Node3D" parent="Objects" unique_id=987841098]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 401.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 401.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail19" type="Node3D" parent="Objects" unique_id=905205954]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 402.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 402.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail20" type="Node3D" parent="Objects" unique_id=339957030]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 403.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 403.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail21" type="Node3D" parent="Objects" unique_id=2060909732]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 404.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 404.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail22" type="Node3D" parent="Objects" unique_id=1870184177]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 405.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 405.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail23" type="Node3D" parent="Objects" unique_id=899772510]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 406.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 406.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail24" type="Node3D" parent="Objects" unique_id=1051873268]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 407.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 407.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail25" type="Node3D" parent="Objects" unique_id=497065349]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 408.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 408.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail26" type="Node3D" parent="Objects" unique_id=1169536941]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 409.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 409.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail27" type="Node3D" parent="Objects" unique_id=1231536600]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 410.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 410.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail28" type="Node3D" parent="Objects" unique_id=1099330742]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 411.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 411.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail29" type="Node3D" parent="Objects" unique_id=1817041237]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 412.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 412.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail30" type="Node3D" parent="Objects" unique_id=372685318]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 413.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 413.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail31" type="Node3D" parent="Objects" unique_id=1346258040]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 414.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 414.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail32" type="Node3D" parent="Objects" unique_id=647883063]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 415.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 415.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail33" type="Node3D" parent="Objects" unique_id=884090208]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 416.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 416.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail34" type="Node3D" parent="Objects" unique_id=161907661]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 417.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 417.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail35" type="Node3D" parent="Objects" unique_id=819864776]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 418.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 418.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail36" type="Node3D" parent="Objects" unique_id=323356890]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 419.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 419.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail37" type="Node3D" parent="Objects" unique_id=1277938787]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 420.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 420.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail38" type="Node3D" parent="Objects" unique_id=919361403]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 421.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 421.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail39" type="Node3D" parent="Objects" unique_id=475704086]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 422.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 422.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail40" type="Node3D" parent="Objects" unique_id=371181520]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 423.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 423.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail41" type="Node3D" parent="Objects" unique_id=1191087784]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 424.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 424.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail42" type="Node3D" parent="Objects" unique_id=2093158138]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 425.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 425.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail43" type="Node3D" parent="Objects" unique_id=270353696]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 426.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 426.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail44" type="Node3D" parent="Objects" unique_id=323070700]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 427.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 427.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail45" type="Node3D" parent="Objects" unique_id=337514510]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 428.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 428.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail46" type="Node3D" parent="Objects" unique_id=67845046]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 429.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 429.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail47" type="Node3D" parent="Objects" unique_id=2055787066]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 430.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 430.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail48" type="Node3D" parent="Objects" unique_id=1116891581]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 431.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 431.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail49" type="Node3D" parent="Objects" unique_id=367461663]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail50" type="Node3D" parent="Objects" unique_id=992805402]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 433.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 433.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail51" type="Node3D" parent="Objects" unique_id=159463283]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 434.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 434.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail52" type="Node3D" parent="Objects" unique_id=1842501084]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 435.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 435.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail53" type="Node3D" parent="Objects" unique_id=304099817]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 436.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 436.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail54" type="Node3D" parent="Objects" unique_id=1171383439]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 437.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 437.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail55" type="Node3D" parent="Objects" unique_id=537670061]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 438.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 438.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail56" type="Node3D" parent="Objects" unique_id=1775808219]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 439.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 439.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail57" type="Node3D" parent="Objects" unique_id=704800308]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 440.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 440.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail58" type="Node3D" parent="Objects" unique_id=542805356]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 441.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 441.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail59" type="Node3D" parent="Objects" unique_id=108184450]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 442.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 442.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail60" type="Node3D" parent="Objects" unique_id=2047060282]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 443.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 443.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail61" type="Node3D" parent="Objects" unique_id=1597001230]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 444.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 444.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail62" type="Node3D" parent="Objects" unique_id=326746325]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 445.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 445.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail63" type="Node3D" parent="Objects" unique_id=248873409]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 446.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 446.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 
 [node name="Rail64" type="Node3D" parent="Objects" unique_id=207439069]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 447.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 447.5, 0, -46.5)
 script = ExtResource("3_kriq0")
 key = "object.rail"
 

@@ -387,6 +387,10 @@ func set_riding(on: bool) -> void:
 
 var riding := false
 
+## Draws the body this far above its tile: aboard something that runs on raised track.
+func set_lift(height: float) -> void:
+	_character.position.y = height
+
 func working() -> bool:
 	return _character.working
 

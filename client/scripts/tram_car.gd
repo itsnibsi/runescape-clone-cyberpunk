@@ -9,6 +9,16 @@ const TileSpace := preload("res://scripts/tile_space.gd")
 
 ## Where the track ends in the west, at the tunnel. Past it the ground is the hill the tunnel goes into.
 const TRACK_WEST := -21.0
+## Where the track is the full-size one, and how far its rails stand above the old ones the cars are built for.
+const RAISED_EAST := 58.0
+const RAISED := 0.42
+
+## How far above its position a car is drawn at `at`. Over a crossing the ground is already most of the way up.
+static func lift_at(at: Vector3) -> float:
+	var rails := RAISED * clampf((RAISED_EAST + 2.0 - at.x) / 2.0, 0.0, 1.0)
+	if rails <= 0.0:
+		return 0.0
+	return rails - TileSpace.surface(maxf(at.x, TRACK_WEST), at.z)
 
 enum State { ARRIVING, WAITING, CARRYING, LEAVING, PASSING }
 
@@ -98,6 +108,7 @@ func _face() -> void:
 	rotation.y = atan2(heading.x, heading.z)
 
 func _process(delta: float) -> void:
+	_car.position.y = lift_at(position)
 	match state:
 		State.ARRIVING:
 			_clock += delta

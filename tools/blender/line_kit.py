@@ -35,7 +35,8 @@ def extrude_x(bm, profile, x0, x1):
     bm.faces.new(list(reversed(ends[1])))
 
 
-def save(bm, name):
+def save(bm, name, folder=None):
+    out = folder or OUT
     for obj in list(bpy.data.objects):
         bpy.data.objects.remove(obj, do_unlink=True)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -53,8 +54,8 @@ def save(bm, name):
     shader.inputs["Roughness"].default_value = 0.9
     mesh.materials.append(material)
     bpy.context.collection.objects.link(bpy.data.objects.new(name, mesh))
-    OUT.mkdir(parents=True, exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=str(OUT / f"{name}.glb"), export_format="GLB", export_yup=True)
+    out.mkdir(parents=True, exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=str(out / f"{name}.glb"), export_format="GLB", export_yup=True)
 
 
 BED = [(0.36, 0.33, 0.29), (0.32, 0.30, 0.27), (0.39, 0.36, 0.31)]
@@ -80,14 +81,14 @@ def stone(bm, rng, x, y, z, s):
     bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.5, matrix=Matrix.Translation((x, y, z)) @ rot @ size)
 
 
-def track(name):
+def track(name, mid=1.5, folder=None):
     """Eight tiles of full-size track, running east, four tiles wide with the middle of the line on a tile edge. The bed
     is periodic over its length, so pieces join end to end, and no two of its tiles are alike."""
     bm = bmesh.new()
     bm.loops.layers.float_color.new("Col")
     rng = random.Random(7)
     tint = random.Random(19)
-    length, x0, mid = 8.0, -0.5, 1.5
+    length, x0 = 8.0, -0.5
     turn = 2 * math.pi / length
     crown = 0.25
 
@@ -161,7 +162,7 @@ def track(name):
         since = len(bm.faces)
         stone(bm, rng, x, mid + y, height(x, y) + s * 0.12, s)
         tone(bm, since, tint.choice(STONE), tint.uniform(0.85, 1.1))
-    save(bm, name)
+    save(bm, name, folder)
 
 
 def wagon_guide(name):
@@ -391,6 +392,169 @@ def cargo(name):
     save(bm, name)
 
 
+TIMBER = [(0.31, 0.24, 0.16), (0.26, 0.20, 0.14), (0.36, 0.29, 0.20), (0.33, 0.30, 0.25)]
+EARTH = [(0.37, 0.31, 0.23), (0.34, 0.28, 0.21), (0.40, 0.34, 0.25)]
+PLATE = [(0.38, 0.21, 0.11)]
+CONCRETE = [(0.43, 0.41, 0.37), (0.39, 0.38, 0.35), (0.46, 0.43, 0.38)]
+STAIN = [(0.29, 0.27, 0.24), (0.32, 0.28, 0.23)]
+
+
+def crossing(name):
+    """Four tiles of level crossing over the full-size track, with two tiles of ramp each side.
+
+    The origin is the middle of its west tile on the track's middle row, where the game has raised the ground 0.5 m,
+    so everything is built 0.5 m low. The ramps follow that raised ground down to nothing.
+    """
+    bm = bmesh.new()
+    bm.loops.layers.float_color.new("Col")
+    rng = random.Random(31)
+    tint = random.Random(53)
+    x0, x1, sink = -0.5, 3.5, 0.5
+    rail_top, head, flange, gauge = 0.521, 0.04, 0.07, 0.75
+    deck = rail_top + 0.01
+
+    def piece(palette, centre, size, turn=(0, 0, 0)):
+        since = len(bm.faces)
+        box(bm, (centre[0], centre[1], centre[2] - sink), size, turn)
+        tone(bm, since, tint.choice(palette), tint.uniform(0.86, 1.1))
+
+    def boards(y0, y1, thick=0.09):
+        x = x0
+        while x < x1 - 0.01:
+            length = rng.uniform(1.1, 2.1)
+            if x1 - (x + length) < 0.6:
+                length = x1 - x
+            worn = rng.uniform(0.0, 0.02)
+            piece(TIMBER, (x + length / 2, (y0 + y1) / 2, deck - worn - thick / 2),
+                  (length - 0.02, y1 - y0 - 0.015, thick))
+            x += length
+
+    inner = gauge - head - flange
+    for i in range(6):
+        boards(-inner + i * 2 * inner / 6, -inner + (i + 1) * 2 * inner / 6)
+    outer = gauge + head + 0.012
+    for side in (-1, 1):
+        for i in range(3):
+            a, b = side * (outer + i * (1.5 - outer) / 3), side * (outer + (i + 1) * (1.5 - outer) / 3)
+            boards(min(a, b), max(a, b))
+    for x in (0.0, 1.0, 2.0, 3.0):
+        for y, w in ((0.0, 1.2), (-1.17, 0.64), (1.17, 0.64)):
+            piece(SLEEPER, (x, y, 0.38), (0.22, w, 0.12))
+
+    piece(PLATE, (2.35, 0.06, deck + 0.008), (0.85, 0.56, 0.016), (0, 0, 0.04))
+    for dx in (-0.36, 0.36):
+        for dy in (-0.22, 0.22):
+            piece(FIXING, (2.35 + dx, 0.06 + dy, deck + 0.026), (0.04, 0.04, 0.024))
+
+    lip, foot, top = 1.5, 3.5, deck - 0.02
+    slope = math.atan2(top - 0.02, foot - lip)
+    for side in (-1, 1):
+        since = len(bm.faces)
+        pts = [(side * lip, -sink), (side * foot, -sink), (side * foot, 0.02 - sink), (side * lip, top - sink)]
+        extrude_x(bm, pts if side > 0 else pts[::-1], x0 + 0.06, x1 - 0.06)
+        tone(bm, since, EARTH[0], 1.0)
+        for t in (0.12, 0.3, 0.49, 0.68, 0.87):
+            y, z = lip + t * (foot - lip), top + t * (0.02 - top)
+            x = x0 + 0.06
+            for length in (rng.uniform(1.6, 2.2), None):
+                length = length or x1 - 0.06 - x
+                piece(SLEEPER, (x + length / 2, side * y, z + 0.015), (length - 0.04, 0.2, 0.07),
+                      (-side * slope, 0, rng.uniform(-0.015, 0.015)))
+                x += length
+        for x in (x0 + 0.03, x1 - 0.03):
+            run = math.hypot(foot - lip, top)
+            piece(TIMBER, (x, side * (lip + foot) / 2, top / 2 + 0.03), (0.1, run, 0.16), (-side * slope, 0, 0))
+            for t in (0.25, 0.65):
+                h = top * (1 - t) + 0.25
+                piece(FIXING, (x + math.copysign(0.09, x - 1.5), side * (lip + t * (foot - lip)), h / 2), (0.07, 0.08, h))
+    save(bm, name, GAME)
+
+
+def dock(name):
+    """The loading dock at Brakeman's Cross: 20 tiles of poured deck, five deep, with walls down to the street and a
+    ramp up from the south near its west end.
+
+    The origin is the middle of the tile third from the south on the west end, where the game has raised the ground
+    1.5 m: the deck is at zero and the street is 1.5 m below. The deck reaches a tile past the walkable ground on the
+    north, west and east, over the steep ground that holds it up.
+    """
+    bm = bmesh.new()
+    bm.loops.layers.float_color.new("Col")
+    rng = random.Random(5)
+    tint = random.Random(71)
+    west, east, south, north, down = -1.5, 20.5, -3.5, 2.48, 1.55
+
+    def piece(palette, centre, size, turn=(0, 0, 0)):
+        since = len(bm.faces)
+        box(bm, centre, size, turn)
+        tone(bm, since, tint.choice(palette), tint.uniform(0.88, 1.08))
+
+    piece(STAIN, ((west + east) / 2, (north - 2.5) / 2, -down / 2 - 0.02), (east - west - 0.3, north + 2.35, down))
+    for a, b in ((west + 0.15, -0.6), (2.6, east - 0.15)):
+        piece(STAIN, ((a + b) / 2, -2.95, -down / 2 - 0.02), (b - a, 1.0, down))
+        piece(CONCRETE, ((a + b) / 2, -3.0, -0.035), (b - a + 0.25, 1.0, 0.12))
+    # The deck, poured in slabs that never quite matched.
+    x = west
+    while x < east - 0.01:
+        w = min(rng.uniform(2.1, 3.3), east - x)
+        if east - (x + w) < 1.0:
+            w = east - x
+        y = -2.5
+        while y < north - 0.01:
+            d = min(rng.uniform(2.4, 3.6), north - y)
+            if north - (y + d) < 1.0:
+                d = north - y
+            piece(CONCRETE, (x + w / 2, y + d / 2, -0.045 + rng.uniform(0, 0.025)), (w - 0.03, d - 0.03, 0.12))
+            y += d
+        x += w
+    # The painted edge on the rail side, mostly gone.
+    x = west + 0.1
+    while x < east - 0.3:
+        w = rng.uniform(0.5, 1.6)
+        piece([(0.60, 0.48, 0.19), (0.52, 0.43, 0.20)], (x + w / 2, north - 0.14, 0.03), (w, 0.16, 0.02))
+        x += w + rng.uniform(0.15, 1.1)
+
+    def wall(a, b, fixed, along_x):
+        t = a
+        while t < b - 0.01:
+            w = min(rng.uniform(1.5, 2.2), b - t)
+            if b - (t + w) < 0.6:
+                w = b - t
+            size = (w - 0.03, 0.3, down) if along_x else (0.3, w - 0.03, down)
+            centre = (t + w / 2, fixed, -down / 2) if along_x else (fixed, t + w / 2, -down / 2)
+            piece(CONCRETE, centre, size)
+            t += w
+
+    wall(west, east, north - 0.15, True)
+    wall(west, -0.6, south + 0.15, True)
+    wall(2.6, east, south + 0.15, True)
+    wall(south, north, west + 0.15, False)
+    wall(south, north, east - 0.15, False)
+    # Old sleepers bolted to the rail face, where wagons used to bump.
+    x = west + 0.8
+    while x < east - 0.5:
+        piece(SLEEPER, (x, north + 0.02, -0.55), (0.24, 0.12, 0.9))
+        x += rng.uniform(1.6, 2.6)
+
+    # The ramp: three tiles wide, six long, boards across it for grip.
+    r0, r1, top_y, foot_y = 0.0, 3.0, -2.5, -8.5
+    since = len(bm.faces)
+    extrude_x(bm, [(foot_y, -down), (top_y, -down), (top_y, 0.005), (foot_y, -1.485)], r0 - 0.5, r1 - 0.5)
+    tone(bm, since, EARTH[0], 1.0)
+    pitch = math.atan2(1.5, top_y - foot_y)
+    for n in range(9):
+        t = (n + 0.5) / 9
+        y = foot_y + t * (top_y - foot_y)
+        piece(TIMBER, ((r0 + r1) / 2 - 0.5, y, -1.5 + 1.5 * t + 0.02), (r1 - r0 - 0.2, 0.18, 0.06), (pitch, 0, rng.uniform(-0.02, 0.02)))
+    for x in (r0 - 0.55, r1 - 0.45):
+        piece(TIMBER, (x, (foot_y + top_y) / 2, -0.66), (0.14, math.hypot(top_y - foot_y, 1.5), 0.3), (pitch, 0, 0))
+    save(bm, name, GAME)
+
+
+GAME = OUT.parents[1] / "line"
+track("track", 0.0, GAME)
+crossing("crossing")
+dock("dock")
 track("track")
 wagon_guide("wagon_guide")
 for label, height in (("low", 0.5), ("mid", 0.95), ("high", 1.4)):

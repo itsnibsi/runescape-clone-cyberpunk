@@ -38,7 +38,7 @@ static func paint(square: Vector2i, data: Dictionary, library: RefCounted) -> Im
 		if def.is_empty() or (String(def.name).is_empty() and not def.wall):
 			continue
 		var layer := 1
-		if placed.key in ["object.rail", "object.crossing_boards"]:
+		if placed.key in ["object.rail", "object.line_rail", "object.crossing_boards"]:
 			layer = 0
 		elif def.wall:
 			layer = 2
@@ -60,7 +60,7 @@ static func _object(image: Image, square: Vector2i, placed: Dictionary, def: Dic
 
 ## One tile of an object; `at` is its top-left pixel. Parts outside the picture are clipped by `fill_rect`.
 static func _tile(image: Image, at: Vector2i, placed: Dictionary, def: Dictionary) -> void:
-	if placed.key == "object.rail":
+	if placed.key in ["object.rail", "object.line_rail"]:
 		var along_x: bool = int(placed.rot) % 2 == 1
 		for part: Array in [[Rect2i(0, 1, 4, 1), SLEEPER], [Rect2i(1, 0, 1, 4), RAIL], [Rect2i(3, 0, 1, 4), RAIL]]:
 			var rect: Rect2i = part[0]

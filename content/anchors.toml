@@ -58,15 +58,15 @@ note = "In front of the clinic medic."
 
 [[anchor]]
 key = "anchor.junction.board"
-x = 41
-y = 44
+x = 31
+y = 43
 note = "The junction's departures board, on the Line."
 
 [[anchor]]
 key = "anchor.cokeworks.start"
 alias = "cokeworks"
 x = 280
-y = 45
+y = 46
 note = "The cokeworks stop on the Line."
 
 [[anchor]]

@@ -144,482 +144,482 @@ size = Vector2i(22, 3)
 [node name="Rails" type="Node3D" parent="." unique_id=1283207983]
 
 [node name="Rail1" type="Node3D" parent="Rails" unique_id=1039451091]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail2" type="Node3D" parent="Rails" unique_id=434604114]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail3" type="Node3D" parent="Rails" unique_id=57692538]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail4" type="Node3D" parent="Rails" unique_id=2069978345]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail5" type="Node3D" parent="Rails" unique_id=880829337]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail6" type="Node3D" parent="Rails" unique_id=1598322140]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail7" type="Node3D" parent="Rails" unique_id=183789135]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail8" type="Node3D" parent="Rails" unique_id=291683699]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail9" type="Node3D" parent="Rails" unique_id=870398923]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail10" type="Node3D" parent="Rails" unique_id=1262935583]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail11" type="Node3D" parent="Rails" unique_id=1647118330]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail12" type="Node3D" parent="Rails" unique_id=716343283]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail13" type="Node3D" parent="Rails" unique_id=743183502]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail14" type="Node3D" parent="Rails" unique_id=793655172]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail15" type="Node3D" parent="Rails" unique_id=520369019]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail16" type="Node3D" parent="Rails" unique_id=1165828293]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail17" type="Node3D" parent="Rails" unique_id=639136187]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail18" type="Node3D" parent="Rails" unique_id=1945667075]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail19" type="Node3D" parent="Rails" unique_id=642522502]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail20" type="Node3D" parent="Rails" unique_id=351308368]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail21" type="Node3D" parent="Rails" unique_id=619881320]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail22" type="Node3D" parent="Rails" unique_id=706329197]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail23" type="Node3D" parent="Rails" unique_id=335747706]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.crossing_boards"
+key = "object.line_rail"
 
 [node name="Rail24" type="Node3D" parent="Rails" unique_id=954681301]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.crossing_boards"
+key = "object.line_rail"
 
 [node name="Rail25" type="Node3D" parent="Rails" unique_id=1452581204]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail26" type="Node3D" parent="Rails" unique_id=351409919]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail27" type="Node3D" parent="Rails" unique_id=328243646]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail28" type="Node3D" parent="Rails" unique_id=1553111026]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail29" type="Node3D" parent="Rails" unique_id=901126697]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail30" type="Node3D" parent="Rails" unique_id=1298965197]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail31" type="Node3D" parent="Rails" unique_id=191522212]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail32" type="Node3D" parent="Rails" unique_id=114780270]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail33" type="Node3D" parent="Rails" unique_id=1880148245]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail34" type="Node3D" parent="Rails" unique_id=668249610]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail35" type="Node3D" parent="Rails" unique_id=183738718]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail36" type="Node3D" parent="Rails" unique_id=294383750]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail37" type="Node3D" parent="Rails" unique_id=553671773]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail38" type="Node3D" parent="Rails" unique_id=1626004846]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail39" type="Node3D" parent="Rails" unique_id=1903892314]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail40" type="Node3D" parent="Rails" unique_id=828070908]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail41" type="Node3D" parent="Rails" unique_id=1121009508]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail42" type="Node3D" parent="Rails" unique_id=2024223752]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail43" type="Node3D" parent="Rails" unique_id=1513307966]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail44" type="Node3D" parent="Rails" unique_id=1040050022]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail45" type="Node3D" parent="Rails" unique_id=1349426463]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail46" type="Node3D" parent="Rails" unique_id=508613847]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail47" type="Node3D" parent="Rails" unique_id=976964079]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail48" type="Node3D" parent="Rails" unique_id=387277916]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail49" type="Node3D" parent="Rails" unique_id=1455011671]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail50" type="Node3D" parent="Rails" unique_id=1281850498]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail51" type="Node3D" parent="Rails" unique_id=100416346]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail52" type="Node3D" parent="Rails" unique_id=1998641109]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail53" type="Node3D" parent="Rails" unique_id=1434508632]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail54" type="Node3D" parent="Rails" unique_id=1422821686]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail55" type="Node3D" parent="Rails" unique_id=1721454544]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail56" type="Node3D" parent="Rails" unique_id=595761776]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail57" type="Node3D" parent="Rails" unique_id=1854308290]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail58" type="Node3D" parent="Rails" unique_id=1465825993]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0, -46.5)
 script = ExtResource("object")
-key = "object.rail"
+key = "object.line_rail"
 
 [node name="Rail59" type="Node3D" parent="Rails" unique_id=114213443]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail60" type="Node3D" parent="Rails" unique_id=1758435239]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail61" type="Node3D" parent="Rails" unique_id=1835113084]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail62" type="Node3D" parent="Rails" unique_id=1768102659]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail63" type="Node3D" parent="Rails" unique_id=300416107]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail64" type="Node3D" parent="Rails" unique_id=965533077]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail65" type="Node3D" parent="Rails" unique_id=1389222189]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail66" type="Node3D" parent="Rails" unique_id=504192481]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail67" type="Node3D" parent="Rails" unique_id=751390997]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail68" type="Node3D" parent="Rails" unique_id=63113559]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail69" type="Node3D" parent="Rails" unique_id=298446918]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail70" type="Node3D" parent="Rails" unique_id=1219265409]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail71" type="Node3D" parent="Rails" unique_id=2037516966]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail72" type="Node3D" parent="Rails" unique_id=829220499]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail73" type="Node3D" parent="Rails" unique_id=20038600]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail74" type="Node3D" parent="Rails" unique_id=1049904887]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail75" type="Node3D" parent="Rails" unique_id=493619765]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail76" type="Node3D" parent="Rails" unique_id=1669036335]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail77" type="Node3D" parent="Rails" unique_id=35940728]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail78" type="Node3D" parent="Rails" unique_id=1099563618]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail79" type="Node3D" parent="Rails" unique_id=1356422531]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail80" type="Node3D" parent="Rails" unique_id=749781878]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail81" type="Node3D" parent="Rails" unique_id=1472359492]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail82" type="Node3D" parent="Rails" unique_id=1265462175]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail83" type="Node3D" parent="Rails" unique_id=1329379831]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail84" type="Node3D" parent="Rails" unique_id=346417350]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail85" type="Node3D" parent="Rails" unique_id=190084792]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail86" type="Node3D" parent="Rails" unique_id=753020056]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail87" type="Node3D" parent="Rails" unique_id=1422226388]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail88" type="Node3D" parent="Rails" unique_id=672517234]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail89" type="Node3D" parent="Rails" unique_id=834398332]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail90" type="Node3D" parent="Rails" unique_id=1052111350]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail91" type="Node3D" parent="Rails" unique_id=480182805]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail92" type="Node3D" parent="Rails" unique_id=1499004030]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail93" type="Node3D" parent="Rails" unique_id=1631177827]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail94" type="Node3D" parent="Rails" unique_id=1169697838]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail95" type="Node3D" parent="Rails" unique_id=1652632195]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
 [node name="Rail96" type="Node3D" parent="Rails" unique_id=1374731182]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95.5, 0, -46.5)
 script = ExtResource("object")
 key = "object.rail"
 
@@ -628,7 +628,7 @@ key = "object.rail"
 [node name="SignalBox" type="Node3D" parent="." unique_id=498902138]
 
 [node name="SignalBox1" type="Node3D" parent="SignalBox" unique_id=1271307163]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -49.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -50.5)
 script = ExtResource("object")
 key = "object.signal_box"
 
@@ -680,12 +680,12 @@ script = ExtResource("object")
 key = "object.cable_spool"
 
 [node name="StationJunction" type="Node3D" parent="Salvage" unique_id=111196933]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.5, 0, -43.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, -42.5)
 script = ExtResource("object")
 key = "object.station_junction"
 
 [node name="PlatformJunction" type="Node3D" parent="Salvage" unique_id=1281762686]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -43.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -42.5)
 script = ExtResource("object")
 key = "object.platform_rust"
 
@@ -748,7 +748,7 @@ key = "object.rusty_drum"
 [node name="Lamps" type="Node3D" parent="." unique_id=1137308432]
 
 [node name="YardLamp10" type="Node3D" parent="Lamps" unique_id=1306857627]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -48.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -49.5)
 script = ExtResource("object")
 key = "object.yard_lamp"
 
@@ -1956,12 +1956,12 @@ wander = 1
 [node name="Crossing" type="Node3D" parent="." unique_id=1339447656]
 
 [node name="CrossingBarrier1" type="Node3D" parent="Crossing" unique_id=532393044]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, -43.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, -43.5)
 script = ExtResource("object")
 key = "object.crossing_barrier"
 
 [node name="CrossingBarrier2" type="Node3D" parent="Crossing" unique_id=608842936]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, -47.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -48.5)
 script = ExtResource("object")
 key = "object.crossing_barrier"
 
@@ -1971,7 +1971,7 @@ script = ExtResource("object")
 key = "object.crossbuck"
 
 [node name="Crossbuck4" type="Node3D" parent="Crossing" unique_id=1225565559]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -47.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -49.5)
 script = ExtResource("object")
 key = "object.crossbuck"
 
@@ -2022,181 +2022,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 0, -42.5)
 script = ExtResource("object")
 key = "object.bench"
 
-[node name="PlatformEdge26" type="Node3D" parent="Fittings" unique_id=84118057]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge27" type="Node3D" parent="Fittings" unique_id=2029714706]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge28" type="Node3D" parent="Fittings" unique_id=1325893647]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge29" type="Node3D" parent="Fittings" unique_id=1261825986]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge30" type="Node3D" parent="Fittings" unique_id=88386942]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge31" type="Node3D" parent="Fittings" unique_id=1962272399]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge32" type="Node3D" parent="Fittings" unique_id=1298582195]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge33" type="Node3D" parent="Fittings" unique_id=304343216]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge34" type="Node3D" parent="Fittings" unique_id=1647267421]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge35" type="Node3D" parent="Fittings" unique_id=411870802]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge36" type="Node3D" parent="Fittings" unique_id=1890628112]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge37" type="Node3D" parent="Fittings" unique_id=1184522626]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge38" type="Node3D" parent="Fittings" unique_id=1547624047]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge39" type="Node3D" parent="Fittings" unique_id=1530095797]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge40" type="Node3D" parent="Fittings" unique_id=875722761]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge41" type="Node3D" parent="Fittings" unique_id=458629653]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge42" type="Node3D" parent="Fittings" unique_id=768231562]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge43" type="Node3D" parent="Fittings" unique_id=1047513572]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge44" type="Node3D" parent="Fittings" unique_id=1235080406]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge45" type="Node3D" parent="Fittings" unique_id=1116423089]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge46" type="Node3D" parent="Fittings" unique_id=1514768821]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge47" type="Node3D" parent="Fittings" unique_id=154636784]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge48" type="Node3D" parent="Fittings" unique_id=622235584]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge49" type="Node3D" parent="Fittings" unique_id=1024413976]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge50" type="Node3D" parent="Fittings" unique_id=1212683736]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge51" type="Node3D" parent="Fittings" unique_id=1729073084]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge52" type="Node3D" parent="Fittings" unique_id=672210271]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge53" type="Node3D" parent="Fittings" unique_id=1560017319]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge54" type="Node3D" parent="Fittings" unique_id=219874786]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge55" type="Node3D" parent="Fittings" unique_id=1910421140]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge56" type="Node3D" parent="Fittings" unique_id=1223275126]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge57" type="Node3D" parent="Fittings" unique_id=1056387891]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge58" type="Node3D" parent="Fittings" unique_id=2058545167]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge59" type="Node3D" parent="Fittings" unique_id=1117271677]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
-[node name="PlatformEdge60" type="Node3D" parent="Fittings" unique_id=635730109]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.5, 0, -42.5)
-script = ExtResource("object")
-key = "object.platform_edge"
-
 [node name="BurnBarrel61" type="Node3D" parent="Fittings" unique_id=575086071]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -9.5)
 script = ExtResource("object")
@@ -2225,7 +2050,7 @@ script = ExtResource("object")
 key = "object.ad_screen"
 
 [node name="CameraPole1" type="Node3D" parent="Tech" unique_id=795685151]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -38.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, -37.5)
 script = ExtResource("object")
 key = "object.camera_pole"
 
@@ -6109,3 +5934,1241 @@ key = "object.bridge_rail"
 transform = Transform3D(1.1924881e-08, 0, 1, 0, 1, 0, -1, 0, 1.1924881e-08, 39.5, 0, 5.5)
 script = ExtResource("object")
 key = "object.bridge_rail"
+
+[node name="LineArt" type="Node3D" parent="."]
+
+[node name="Track0" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_track"
+
+[node name="Track1" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_track"
+
+[node name="Track2" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_track"
+
+[node name="Track3" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_track"
+
+[node name="Track4" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_track"
+
+[node name="Track5" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_track"
+
+[node name="Track6" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_track"
+
+[node name="Track7" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_track"
+
+[node name="Track8" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_track"
+
+[node name="Track9" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_track"
+
+[node name="Crossing" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_crossing"
+
+[node name="Block_78_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_79_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_80_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_81_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_82_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_83_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_84_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_85_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_86_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_87_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_88_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_89_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_90_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_91_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_92_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_93_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_94_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_95_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_96_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_97_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_98_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_99_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_100_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_101_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_102_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_103_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_104_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_105_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_106_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_107_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_108_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_109_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_110_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_111_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_112_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_113_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_114_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_115_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_116_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_117_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_118_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_119_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_124_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_125_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_126_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_127_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_128_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_129_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_130_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_131_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_132_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_133_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_134_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_135_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_136_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_137_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_138_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_139_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_140_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_141_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_142_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_143_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_144_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_145_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_146_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_147_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_148_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_149_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_150_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_151_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_152_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_153_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_154_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_155_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_156_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_157_45" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0, -45.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_78_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_79_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_80_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_81_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_82_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_83_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_84_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_85_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_86_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_87_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_88_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_89_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_90_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_91_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_92_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_93_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_94_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_95_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_96_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_97_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_98_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_99_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_100_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_101_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_102_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_103_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_104_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_105_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_106_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_107_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_108_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_109_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_110_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_111_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_112_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_113_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_114_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_115_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_116_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_117_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_118_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_119_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_124_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_125_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_126_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_127_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_128_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_129_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_130_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_131_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_132_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_133_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_134_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_135_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_136_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_137_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_138_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_139_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_140_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_141_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_142_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_143_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_144_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_145_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_146_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_147_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_148_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_149_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_150_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_151_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_152_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_153_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_154_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_155_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_156_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_157_46" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0, -46.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_78_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_79_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_80_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_81_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_82_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_83_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_84_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_85_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_86_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_87_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_88_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_89_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_90_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_91_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_92_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_93_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_94_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_95_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_96_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_97_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_98_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_99_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_100_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_101_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_102_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_103_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_104_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_105_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_106_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_107_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_108_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_109_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_110_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_111_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_112_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_113_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_114_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_115_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_116_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_117_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_118_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_119_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_124_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_125_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_126_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_127_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_128_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_129_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_130_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_131_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_132_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_133_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_134_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_135_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_136_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_137_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_138_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_139_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_140_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_141_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_142_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_143_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_144_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_145_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_146_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_147_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_148_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_149_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_150_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_151_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_152_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_153_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_154_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_155_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_156_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="Block_157_47" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0, -47.5)
+script = ExtResource("object")
+key = "object.line_block"
+
+[node name="DockGround" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -40)
+script = ExtResource("hill")
+mode = "flatten"
+height = 1.5
+size = Vector2i(20, 4)
+
+[node name="DockRamp" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -34)
+script = ExtResource("hill")
+mode = "ramp"
+height = 0.0
+size = Vector2i(3, 6)
+end_height = 1.5
+along = "north"
+
+[node name="CrossingGround" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -45)
+script = ExtResource("hill")
+mode = "flatten"
+height = 0.5
+size = Vector2i(4, 3)
+
+[node name="CrossingRampSouth" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -43)
+script = ExtResource("hill")
+mode = "ramp"
+height = 0.0
+size = Vector2i(4, 2)
+end_height = 0.5
+along = "north"
+
+[node name="CrossingRampNorth" type="Node3D" parent="LineArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -48)
+script = ExtResource("hill")
+mode = "ramp"
+height = 0.5
+size = Vector2i(4, 2)
+end_height = 0.0
+along = "north"

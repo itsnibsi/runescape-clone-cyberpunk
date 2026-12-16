@@ -333,7 +333,7 @@ func _places() -> void:
 func _rail_line() -> void:
 	for x in range(WEST, 560):
 		if x < JUNCTION.position.x or x >= JUNCTION.end.x:
-			_put("object.rail", x, 45)
+			_put("object.rail", x, 46)
 
 ## A fence round a paddock, most of it still up.
 func _paddock(x: int, y: int, width: int, length: int) -> void:

@@ -10,6 +10,8 @@ const Blocks := preload("res://scripts/models/blocks.gd")
 @export var long := 10
 
 const WIDE := 2.0
+## Brakeman's Cross has a loading dock instead of a slab. The ground under it is raised; the model brings the walls.
+const Dock := preload("res://models/line/dock.glb")
 
 func _ready() -> void:
 	var look: Dictionary = {
@@ -24,8 +26,11 @@ func _ready() -> void:
 	var middle := (length - 1.0) / 2.0
 	# The rail is on the -z side: a tile row further than the platform's far edge.
 	var near := -WIDE + 0.5
-	Blocks.box(self, Vector3(middle, 0.03, -0.5), Vector3(length, 0.06, WIDE), look.slab)
-	Blocks.box(self, Vector3(middle, 0.07, near + 0.06), Vector3(length, 0.02, 0.16), look.edge)
+	if style == "rust":
+		add_child(Dock.instantiate())
+	else:
+		Blocks.box(self, Vector3(middle, 0.03, -0.5), Vector3(length, 0.06, WIDE), look.slab)
+		Blocks.box(self, Vector3(middle, 0.07, near + 0.06), Vector3(length, 0.02, 0.16), look.edge)
 	var posts := roundi((length - 1.0) / 3.0) + 1
 	for i in posts:
 		var x := 0.5 + float(i) * (length - 1.0) / float(posts - 1)

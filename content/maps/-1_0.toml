@@ -1871,133 +1871,133 @@ y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -22
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -21
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -20
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -19
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -18
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -17
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -16
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -15
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -14
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -13
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -12
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -11
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -10
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -9
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -8
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -7
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -6
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -5
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -4
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -3
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -2
 y = 45
 rot = 0
 
 [[object]]
-key = "object.rail"
+key = "object.line_block"
 x = -1
 y = 45
 rot = 0
@@ -2005,6 +2005,288 @@ rot = 0
 [[object]]
 key = "object.grey_block"
 x = -25
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -22
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -22
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track"
+x = -22
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -21
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -21
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -20
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -20
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -19
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -19
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -18
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -18
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -17
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -17
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -16
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -16
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -15
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -15
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -14
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -14
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track"
+x = -14
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -13
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -13
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -12
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -12
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -11
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -11
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -10
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -10
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -9
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -9
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -8
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -8
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -7
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -7
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -6
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -6
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track"
+x = -6
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -5
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -5
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -4
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -4
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -3
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -3
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -2
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -2
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -1
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -1
 y = 46
 rot = 0
 
@@ -2023,6 +2305,138 @@ rot = 0
 [[object]]
 key = "object.grey_block"
 x = -23
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -22
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -21
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -20
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -19
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -18
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -17
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -16
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -15
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -14
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -13
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -12
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -11
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -10
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -9
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -8
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -7
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -6
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -5
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -4
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -3
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -2
+y = 47
+rot = 0
+
+[[object]]
+key = "object.line_block"
+x = -1
 y = 47
 rot = 0
 

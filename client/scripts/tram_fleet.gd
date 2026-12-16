@@ -6,7 +6,7 @@ const TileSpace := preload("res://scripts/tile_space.gd")
 const TramCar := preload("res://scripts/tram_car.gd")
 
 ## The row of tiles the Line runs along (`make_world.gd`'s `_rail_line`), and how near it a passing tram is worth drawing.
-const LINE_Y := 45
+const LINE_Y := 46
 const NEAR := 30.0
 const SPAN := 70.0
 const GAP_MIN := 35.0
@@ -39,6 +39,8 @@ func riding(entity: int, on: bool, view: Node3D) -> void:
 		car.carry_now(view.position, view.rotation.y)
 		_cars[entity] = car
 	elif not on and _cars.has(entity):
+		if view != null:
+			view.set_lift(0.0)
 		_cars[entity].release()
 		_cars.erase(entity)
 
@@ -58,6 +60,8 @@ func update(views: Dictionary, own: Vector2, near_line: bool, delta: float) -> v
 			_cars.erase(entity)
 		elif views.has(entity):
 			_cars[entity].follow(views[entity])
+			if _cars[entity].state == TramCar.State.CARRYING:
+				views[entity].set_lift(TramCar.lift_at(views[entity].position))
 	_until_pass -= delta
 	if _until_pass > 0.0:
 		return
