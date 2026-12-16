@@ -33,6 +33,9 @@ mod command_tests;
 #[cfg(test)]
 mod conservation_tests;
 pub mod demo;
+mod devplay;
+#[cfg(test)]
+mod devplay_tests;
 mod devtools;
 #[cfg(test)]
 mod devtools_tests;

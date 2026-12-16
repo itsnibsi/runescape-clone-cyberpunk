@@ -209,6 +209,12 @@ impl World {
 
     /// `::item <name> [count]`, `::var`, `::setlevel`, `::tele`, `::home`, `::run`, `::snap`, `::die`, `::spawn` and `::reload`, on a dev server.
     pub(super) fn command(&mut self, id: PlayerId, text: &str, out: &mut Vec<Outbound>) {
+        for one in text.split(';').map(str::trim).filter(|p| !p.is_empty()) {
+            self.one_command(id, one, out);
+        }
+    }
+
+    fn one_command(&mut self, id: PlayerId, text: &str, out: &mut Vec<Outbound>) {
         let Some(player) = self.players.get_mut(&id) else {
             return;
         };
@@ -229,6 +235,7 @@ impl World {
                 return self.mark_command(id, c, words, out);
             }
             Some("::help") => return self.help_command(id, words, out),
+            Some("::find") => return self.find_command(id, words, out),
             // The tick runner answers this one before the world sees it.
             Some("::tick") => return tell(player, "There is no tick loop to hold here.", out),
             Some("::trace") => return tell(player, "There is no tick loop to record here.", out),

@@ -66,9 +66,35 @@ func submit() -> void:
 	var text := _one_line(input.text).strip_edges()
 	if text.is_empty() or not send.is_valid() or not send.call(text):
 		return
+	_remember(text)
 	input.clear()
 	# Sent: the box lets go, so that the next keys are the game's again (asked for 2026-12-14; it used to keep focus).
 	deactivate()
+
+## What was sent, oldest first; `Up` and `Down` walk through it. `_back` is how far back we are: 0 is the line being typed.
+var history: PackedStringArray = []
+var _back := 0
+var _draft := ""
+const MOST_REMEMBERED := 100
+
+func _remember(text: String) -> void:
+	_back = 0
+	_draft = ""
+	if history.is_empty() or history[-1] != text:
+		history.append(text)
+	if history.size() > MOST_REMEMBERED:
+		history.remove_at(0)
+
+## One step back (1) or forward (-1) through what was sent.
+func _recall(step: int) -> void:
+	var to := clampi(_back + step, 0, history.size())
+	if to == _back:
+		return
+	if _back == 0:
+		_draft = input.text
+	_back = to
+	input.text = _draft if to == 0 else history[history.size() - to]
+	input.caret_column = input.text.length()
 
 ## Put `text` in the line and send it, as if typed.
 func submit_text(text: String) -> void:
@@ -89,6 +115,9 @@ func _on_input(event: InputEvent) -> void:
 	elif event.keycode == KEY_ESCAPE:
 		input.accept_event()
 		deactivate()
+	elif event.keycode == KEY_UP or event.keycode == KEY_DOWN:
+		input.accept_event()
+		_recall(1 if event.keycode == KEY_UP else -1)
 	elif event.keycode == KEY_TAB and input.text.begins_with("::"):
 		input.accept_event()
 		_tab()

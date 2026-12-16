@@ -20,6 +20,8 @@ Launching it for the user to test (Claude): build as above, then run `& $env:GOD
 Add `-- --cmd="::tele market"` (or other dev commands) to start them where the new thing is.
 
 ## In-game dev commands (dev server, `--dev`)
+- Typing less: `Up` and `Down` in the chat box walk through what you sent, `Tab` completes a command, and `;` chains them
+  (`::tele market; ::item pry_bar; ::setlevel attack 20`). `::find dog` searches the item, creature, var and place names.
 - Items and stats: `::item scrip 100`, `::item nail_gun`, `::setlevel fishing 15` (`constitution` also heals), `::xp`,
   `::adrenaline 100`, `::run` (endless run energy), `::snap` (clicks move you at once), `::die` (try the recovery cache).
 - `::arrive` rides in on the cart again, as a new character does on first login. A server started with `SKIP_ARRIVAL` set

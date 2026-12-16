@@ -545,6 +545,8 @@ func _open_chat() -> void:
 
 ## The line shows up when the server sends it back.
 func _say(text: String) -> bool:
+	if text.begins_with("::") and text.contains(";"):
+		return _say_commands(text)
 	if text == "::help":  # ours to answer
 		help.open()
 		return true
@@ -563,6 +565,25 @@ func _say(text: String) -> bool:
 	if not _can_send():
 		return false
 	conn.say(text)
+	return true
+
+## `::tele market; ::view wireframe; ::item pry_bar`: ours are answered here, and the server's go as one message, since
+## a tick takes only a few messages from a connection.
+func _say_commands(text: String) -> bool:
+	var theirs: PackedStringArray = []
+	for part: String in text.split(";", false):
+		var one := part.strip_edges()
+		var word := one.get_slice(" ", 0)
+		var ours := one == "::help" or (OS.is_debug_build() and word in ["::show", "::plan", "::shot", "::view"])
+		if ours:
+			_say(one)
+		elif not one.is_empty():
+			theirs.append(one)
+	if theirs.is_empty():
+		return true
+	if not _can_send():
+		return false
+	conn.say(";".join(theirs))
 	return true
 
 ## The camera's way round the town after the ride in, from `yaw`, ending at `pitch` and `distance`.
