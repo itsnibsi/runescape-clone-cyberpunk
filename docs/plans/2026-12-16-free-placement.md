@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: in-progress
 milestone: m4
 depends: []
 updated: 2026-12-16
@@ -7,7 +7,7 @@ updated: 2026-12-16
 
 # Loose scenery, and one corner that looks like corner3
 
-Status: proposed, waiting for your approval. No code written.
+Status: approved. Building steps 1 to 9, then stopping for the user to walk around in the corner.
 
 ## Goal
 Tiles keep deciding how the game plays; the art stops being stuck to them. Then prove the look on one market corner
@@ -38,10 +38,10 @@ against `target/shots/corner3.png` (loose placement, density, uneven ground, poo
 12. **Brakeman's Cross**, then **Cokeworks**, then **Pleasant Acres**, each with its own clutter and light. Acres should
     stay unnervingly straight: a suburb where everything is aligned is the joke. You look at each before the next.
 
-## Your calls (my recommendation first)
-- **The light in the corner.** (a) Always dusk in the market, like corner3. (b) Keep today's light and add the lamps.
-  I recommend (a): a lot of what you liked in that shot is the hour. Cheap to change at step 8.
-- **Rain.** (a) Sometimes, with puddles that stay. (b) Always, like the shot. (c) Never.
+## Decided (user, 2026-12-16)
+- Rain sometimes, never all the time.
+- Interaction spots stay exactly on tiles, whatever the art does. A door's standing tile is never nudged.
+- Light: dusk in the market (the recommendation, not objected to; cheap to change).
 
 ## Risks
 - Frame time: 1080p is already near the 60 fps limit, and density and lights both cost. Clutter is batched, most lamps
@@ -54,3 +54,6 @@ Removing tiles, diagonal collision, interiors, new quests or NPCs, terrain heigh
 
 ## Checking
 Per step as named, `studio check`, `studio godot world`, and same-camera screenshots for every look step.
+
+## Log
+- 2026-12-16 Approved by the user.
