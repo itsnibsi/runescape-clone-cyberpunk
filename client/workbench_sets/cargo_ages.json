@@ -1,0 +1,4 @@
+{"items": [
+  {"model": "line/cargo_stack.glb", "at": [0, 0]},
+  {"model": "line/cargo_old.glb", "at": [4, 0]}
+]}

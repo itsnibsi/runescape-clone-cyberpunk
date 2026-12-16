@@ -392,6 +392,69 @@ def cargo(name, folder=None):
     save(bm, name, folder)
 
 
+OLD_CRATE = [(0.39, 0.36, 0.30), (0.33, 0.30, 0.25), (0.43, 0.39, 0.31), (0.36, 0.29, 0.20)]
+OLD_BATTEN = [(0.25, 0.22, 0.18), (0.21, 0.19, 0.16)]
+TIN = [(0.45, 0.46, 0.45), (0.39, 0.40, 0.39), (0.41, 0.27, 0.17), (0.34, 0.20, 0.12), (0.47, 0.42, 0.36)]
+TIN_PAINTED = [(0.34, 0.43, 0.37)]
+TYRE = [(0.11, 0.11, 0.11), (0.15, 0.14, 0.13)]
+NEW_TIMBER = [(0.50, 0.39, 0.23), (0.46, 0.34, 0.19)]
+
+
+def cargo_old(name, folder=None):
+    """The oldest cargo, in the same four-by-two bay as `cargo` so they join into one wall. The tarp gave out, so
+    somebody put tin on, weighted with tyres, and propped the front. Silvered crates, mismatched sheets, new props."""
+    bm = bmesh.new()
+    bm.loops.layers.float_color.new("Col")
+    rng = random.Random(40)
+    tint = random.Random(52)
+    cx, cy = 1.5, 0.5
+    for px in (-1.425, -0.475, 0.475, 1.425):
+        for py in (-0.46, 0.46):
+            since = len(bm.faces)
+            for k in (-0.36, 0.0, 0.36):
+                box(bm, (cx + px + k, cy + py, 0.07), (0.14, 0.9, 0.14))
+            for k in range(5):
+                box(bm, (cx + px, cy + py - 0.38 + k * 0.19, 0.145), (0.91, 0.14, 0.05))
+            paint(bm, since, OLD_BATTEN, tint)
+            z = 0.17
+            for height in (0.95, 0.9, 0.8):
+                h = height - rng.uniform(0, 0.07)
+                turn = (0, 0.0, rng.uniform(-0.06, 0.06))
+                at = (cx + px, cy + py + rng.uniform(-0.04, 0.04), z + h / 2)
+                since = len(bm.faces)
+                box(bm, at, (0.84, 0.84, h - 0.02), turn)
+                paint(bm, since, OLD_CRATE, tint)
+                since = len(bm.faces)
+                for dz in (0.07 - h / 2, h / 2 - 0.09):
+                    box(bm, (at[0], at[1], at[2] + dz), (0.89, 0.89, 0.09), turn)
+                paint(bm, since, OLD_BATTEN, tint)
+                z += h
+
+    top, pitch = 2.95, -0.2
+    for n in range(14):
+        since = len(bm.faces)
+        long = 2.35 + (0.25 if n in (3, 9) else 0.0)
+        box(bm, (-0.55 + n * 0.3, 0.42, top + (0.035 if n % 2 else 0.0)), (0.31, long, 0.04), (pitch, 0, 0))
+        paint(bm, since, TIN_PAINTED if n in (8, 9) else TIN, tint)
+    since = len(bm.faces)
+    for y in (-0.35, 0.5, 1.3):
+        box(bm, (1.5, y, top - 0.08 + (y - 0.42) * math.sin(pitch)), (4.0, 0.1, 0.1))
+    paint(bm, since, OLD_BATTEN, tint)
+    for x, y in ((0.15, 0.1), (1.55, 0.85), (2.75, 0.2)):
+        since = len(bm.faces)
+        h = top + 0.13 + (y - 0.42) * math.sin(pitch)
+        for k in range(10):
+            a = k * math.pi / 5
+            box(bm, (x + 0.27 * math.cos(a), y + 0.27 * math.sin(a), h), (0.19, 0.15, 0.17), (pitch, 0, a + math.pi / 2))
+        paint(bm, since, TYRE, tint)
+    for x in (0.05, 2.95):
+        since = len(bm.faces)
+        beam(bm, (x, -0.56, 0.0), (x, -0.4, 2.15), 0.13)
+        box(bm, (x, -0.57, 0.03), (0.4, 0.22, 0.06))
+        paint(bm, since, NEW_TIMBER, tint)
+    save(bm, name, folder)
+
+
 TIMBER = [(0.31, 0.24, 0.16), (0.26, 0.20, 0.14), (0.36, 0.29, 0.20), (0.33, 0.30, 0.25)]
 EARTH = [(0.37, 0.31, 0.23), (0.34, 0.28, 0.21), (0.40, 0.34, 0.25)]
 PLATE = [(0.38, 0.21, 0.11)]
@@ -560,4 +623,5 @@ wagon_guide("wagon_guide")
 for label, height in (("low", 0.5), ("mid", 0.95), ("high", 1.4)):
     platform_guide(f"platform_guide_{label}", height)
 cargo("cargo_stack", GAME)
+cargo_old("cargo_old", GAME)
 print("LINE_KIT_OK")
