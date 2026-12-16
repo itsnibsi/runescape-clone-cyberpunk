@@ -1,5 +1,5 @@
 [object.slag_heap]
-model = "slag_heap.tscn"
+model = "town/scrap_heap.tscn"
 category = "salvage"
 name = "Slag heap"
 examine = "Everything the junction gave up on, in one pile."

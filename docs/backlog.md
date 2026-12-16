@@ -112,7 +112,7 @@ repeated here.
 - Rendering: 1080p is at the 60 fps limit on a GTX 1070. Batch repeated models (MultiMesh for trees, tufts, fence),
   cull distant lamp lights, measure a release build before the town grows.
 - Baked lighting for fixed lamps if shadows cost too much (editor lightmaps fit poorly: moving sun, runtime assembly).
-- Look: drifting dust or smoke, a scrap heap that reads as scrap, clouds, more tree variants.
+- Look: drifting dust or smoke, clouds, more tree variants.
 - Characters: customisation at creation and later; more builds from the Quaternius packs; action animations (talk,
   salvage, combat) from the pack's clips; gear made to fit our models, body and legs first (user's ask).
 - Ambient chatter was built and removed on the user's call (repetitive); commit `ed800e5` has it if a rarer form is wanted.

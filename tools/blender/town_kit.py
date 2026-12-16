@@ -513,3 +513,48 @@ suburb_house("suburb_beige", (0.56, 0.50, 0.38))
 suburb_house("suburb_green", (0.38, 0.46, 0.34))
 suburb_house("suburb_blue", (0.33, 0.41, 0.50))
 print("TOWN_KIT_OK")
+
+
+def scrap_heap(name):
+    """A two-by-two pile of what can still be pulled apart: sheet, girder, pipe, a drum, a tyre, a car door."""
+    m = Model(58, grime_height=0.55)
+    rng = m.rng
+    for _ in range(46):
+        angle = rng.uniform(0, math.tau)
+        out = 0.82 * math.sqrt(rng.uniform(0, 1))
+        height = 0.72 * (1 - out / 0.95)
+        size = (rng.uniform(0.22, 0.5), rng.uniform(0.16, 0.38), rng.uniform(0.1, 0.26))
+        m.box((out * math.cos(angle), out * math.sin(angle), rng.uniform(0.04, height)), size,
+              STEEL + SHEET[:4], (rng.uniform(-0.7, 0.7), rng.uniform(-0.7, 0.7), rng.uniform(0, math.tau)))
+    # Sheets leaning on the pile, the things that catch the light.
+    for i, angle in enumerate((0.5, 1.7, 2.8, 4.0, 5.3)):
+        out = 0.6
+        lean = (rng.uniform(0.75, 1.05), 0, angle + math.pi / 2)
+        m.box((out * math.cos(angle), out * math.sin(angle), 0.33), (rng.uniform(0.55, 0.75), 0.035, 0.72),
+              [SHEET[(i * 2) % len(SHEET)]], lean)
+    # Girders and pipe sticking out: the silhouette.
+    for centre, size, turn, palette in (
+        ((0.05, 0.1, 0.78), (1.5, 0.1, 0.13), (0, -0.55, 0.6), SHEET[2:3]),
+        ((-0.2, -0.15, 0.7), (1.3, 0.09, 0.11), (0, -0.75, 2.5), STEEL[1:]),
+        ((0.25, -0.25, 0.82), (1.2, 0.07, 0.07), (0, -1.1, 4.1), [(0.38, 0.37, 0.34)]),
+        ((-0.05, 0.35, 0.68), (1.1, 0.06, 0.06), (0, -0.95, 1.4), [(0.55, 0.26, 0.09)]),
+    ):
+        m.box(centre, size, palette, turn)
+    # An oil drum on its side, as eight staves.
+    for k in range(8):
+        a = k * math.tau / 8
+        m.box((-0.42, -0.5 + 0.17 * math.cos(a), 0.3 + 0.17 * math.sin(a)), (0.55, 0.14, 0.04), [(0.45, 0.10, 0.06)],
+              (a + math.pi / 2, 0, 0))
+    # A tyre.
+    for k in range(10):
+        a = k * math.tau / 10
+        m.box((0.55 + 0.24 * math.cos(a), 0.5, 0.42 + 0.24 * math.sin(a)), (0.17, 0.16, 0.1), [(0.045, 0.045, 0.05)],
+              (0, -a + math.pi / 2, 0))
+    # A car door, still the colour somebody chose.
+    m.box((0.3, -0.72, 0.36), (0.7, 0.05, 0.5), [(0.16, 0.33, 0.35)], (-0.6, 0.1, 0.15))
+    m.box((0.3, -0.66, 0.5), (0.5, 0.045, 0.2), [(0.09, 0.12, 0.14)], (-0.6, 0.1, 0.15))
+    m.save(name)
+    wrapper(name, (0.5, -0.5), [])
+
+
+scrap_heap("scrap_heap")
