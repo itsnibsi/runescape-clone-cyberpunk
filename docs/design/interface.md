@@ -21,7 +21,7 @@ line under it saying what it does.
   one and the page says so. Kept on the machine (ADR 0018). Fixed and not listed: `Esc`, `Enter`, `F1`, `F2`, `F10`,
   `Space`, `Tab`.
 - **Accessibility:** Reduce motion and Reduce flicker (`ui/accessibility.gd`). Colour-blind palettes are not built yet.
-- **Developer** (developer builds): the `F1` figures (in a release build they are under Interface), rendering modes (View as: wireframe,
+- **Developer** (developer builds): the `F1` figures (in a release build they are under Interface), rendering modes (View as: wireframe (solid), see-through,
   unshaded, lighting only, normals, overdraw; Show: terrain, water, scenery, characters, items on the ground;
   `dev_render.gd`, never remembered), debug overlays
   (`dev_overlays.gd`, also `::show <name> | off`), holding and stepping the server's ticks, removing spawned creatures.

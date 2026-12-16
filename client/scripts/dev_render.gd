@@ -6,6 +6,7 @@ extends Node
 signal changed
 
 const EntityView := preload("res://scripts/entity_view.gd")
+const WireMaterial := preload("res://scripts/wire_material.gd")
 
 ## `name -> [what the settings screen calls it, its render layer (1 to 20)]`, in the order shown.
 const KINDS := {
@@ -19,7 +20,8 @@ const KINDS := {
 ## `name -> [what the settings screen calls it, the viewport's debug draw]`, in the order shown.
 const MODES := {
 	"game": ["Game", Viewport.DEBUG_DRAW_DISABLED],
-	"wireframe": ["Wireframe", Viewport.DEBUG_DRAW_WIREFRAME],
+	"wireframe": ["Wireframe", Viewport.DEBUG_DRAW_DISABLED],  # materials, not a debug draw: see `_paint`
+	"xray": ["See-through", Viewport.DEBUG_DRAW_WIREFRAME],
 	"unshaded": ["Unshaded", Viewport.DEBUG_DRAW_UNSHADED],
 	"clay": ["Lighting only", Viewport.DEBUG_DRAW_LIGHTING],
 	"normals": ["Normals", Viewport.DEBUG_DRAW_NORMAL_BUFFER],
@@ -29,6 +31,8 @@ const MODES := {
 var mode := "game"
 var _world: Node3D
 var _hidden := {}  # kind -> true
+var _wire: ShaderMaterial
+var _painted := {}  # instance id -> the material override it had before the wireframe
 
 func _init(world: Node3D) -> void:
 	_world = world
@@ -46,6 +50,28 @@ func _on_node_added(node: Node) -> void:
 	var kind := kind_of(node)
 	if not kind.is_empty():
 		(node as GeometryInstance3D).layers = 1 << (KINDS[kind][1] - 1)
+		if mode == "wireframe":
+			_paint(node)
+
+## Godot's own wireframe has no faces, so the solid one is a material over everything that has a kind. Health bars and
+## the like face the camera and are left alone.
+func _paint(node: Node) -> void:
+	if not (node is MeshInstance3D or node is MultiMeshInstance3D) or kind_of(node).is_empty():
+		return
+	var part := node as GeometryInstance3D
+	var had := part.material_override
+	if had == _wire or (had is BaseMaterial3D and had.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED):
+		return
+	_painted[part.get_instance_id()] = had
+	part.material_override = _wire
+
+func _unpaint() -> void:
+	for id: int in _painted:
+		if is_instance_id_valid(id):
+			var part := instance_from_id(id) as GeometryInstance3D
+			if part.material_override == _wire:
+				part.material_override = _painted[id]
+	_painted.clear()
 
 ## What `node` is drawn as part of, or "" for what is always drawn (markers, overlays, weather).
 func kind_of(node: Node) -> String:
@@ -87,6 +113,12 @@ func set_mode(name: String) -> bool:
 	if not MODES.has(name):
 		return false
 	mode = name
+	_unpaint()
+	if mode == "wireframe":
+		if _wire == null:
+			_wire = WireMaterial.make()
+		for node: Node in _world.find_children("*", "GeometryInstance3D", true, false):
+			_paint(node)
 	get_viewport().debug_draw = MODES[name][1]
 	changed.emit()
 	return true
