@@ -1,0 +1,11 @@
+{"items": [
+  {"model": "drafts/line/track.glb", "at": [0, 0]},
+  {"model": "drafts/line/wagon_guide.glb", "at": [0, 0]},
+  {"model": "drafts/line/track.glb", "at": [8, 0]},
+  {"model": "drafts/line/wagon_guide.glb", "at": [8, 0]},
+  {"model": "drafts/line/track.glb", "at": [16, 0]},
+  {"model": "drafts/line/wagon_guide.glb", "at": [16, 0]},
+  {"model": "drafts/line/platform_guide_low.glb", "at": [0, 0]},
+  {"model": "drafts/line/platform_guide_mid.glb", "at": [8, 0]},
+  {"model": "drafts/line/platform_guide_high.glb", "at": [16, 0]}
+]}

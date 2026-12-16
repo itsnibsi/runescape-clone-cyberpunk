@@ -113,4 +113,4 @@ first, then the rest**: of a batch, a kit or a set of variants, one is approved 
 | UI | the state on its own | wiring it up | UI gallery |
 
 New models start in `client/models/drafts/` and move to their real folder once approved. How the workbench works:
-`docs/tech/godot-tools.md` > Workbench.
+`docs/tech/godot-tools.md` > Workbench. How a model is made and what to check: `models.md`.

@@ -7,7 +7,7 @@ updated: 2026-12-16
 
 # A live workbench for content
 
-Status: steps 1 to 6 built and merged. Step 7: the grey track and cargo stack are on the bench, waiting for the user's notes.
+Status: all seven steps built. The models continue under `2026-12-16-places-from-blueprints.md` step 4.
 
 ## Goal
 See and judge a model, character, animation or effect before it is in the game, and see each change within a second or
@@ -52,3 +52,6 @@ chat. UI: stays in the existing gallery. Sound.
 - 2026-12-16 Fly camera (WASD, E/Q). Next: the user wants the models done one at a time, starting from their notes on the cargo stack.
 - 2026-12-16 Grey crossing on the bench (set `crossing`), deck level with the draft rail heads: in the game the ground under it must rise. Ballast ends skipped by the user, in the backlog.
 - 2026-12-16 The user approved the crossing's grey shape ("Keep the shape"). Not yet: materials, placing.
+- 2026-12-16 First cargo stack approved: a 4x2 long bay with a crate gone from the top row, faded blue-green tarp. Still in `drafts/`, not placed.
+- 2026-12-16 Track shape approved: full size, 4 tiles wide, 8 tiles a piece, raised. Materials and the tidy/overgrown variant still to do. Platform height being picked from `workbench_sets/platform_heights.json`.
+- 2026-12-16 Track colour approved ("Perfect"), and `design/models.md` written. Step 7 done.

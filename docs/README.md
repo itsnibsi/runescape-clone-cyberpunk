@@ -29,6 +29,7 @@ read them unless asked.
 | `design/content.md` / `scripting.md` | Content TOML, keys, ids; Luau API and sandbox | content or scripts |
 | `design/maps.md` / `pathfinding.md` | Areas, export, squares; collision and paths | world building |
 | `design/persistence.md` | Saves, migrations, audit | anything stored |
+| `design/models.md` | How a model is made and reviewed, grey to approved | a new model or variant |
 | `design/assets.md` / `characters.md` | Art look, pipeline, licences; character kit | art and models |
 | **world/** (lore; tone and names are the user's call) | | |
 | `world/world.md` | Tone, look, the short version | any text, quest or area |
