@@ -12,6 +12,8 @@ const SETTLE_S := 2.0
 const IDLE_FRAMES := 300
 const WALK_TILES := 12
 const LIMIT_S := 20.0
+const JUMPS: Array[String] = ["junction", "cokeworks", "junction", "acres", "market", "cokeworks"]
+const JUMP_TICKS := 15
 
 var _draw_calls := 0
 var _nodes := 0
@@ -57,7 +59,8 @@ func run(args: PackedStringArray) -> void:
 			"idle_draw_calls": idle_draw_calls, "draw_calls_max": maxi(arrival_calls, _draw_calls), "nodes_max": _nodes,
 			"steps": world.map.step_log.duplicate(), "squares": world.map.square_stats(),
 			"memory_mb": Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0})
-	var report := {"resolution": [get_window().size.x, get_window().size.y], "stops": stops}
+	var jumps: Array = await _measure_jumps(world, conn)
+	var report := {"resolution": [get_window().size.x, get_window().size.y], "stops": stops, "jumps": jumps}
 	var file := FileAccess.open(out_path, FileAccess.WRITE)
 	if file == null:
 		print("ROUTE_PROFILE_FAIL:cannot write ", out_path)
@@ -68,6 +71,33 @@ func run(args: PackedStringArray) -> void:
 	print("ROUTE_PROFILE_OK:", out_path)
 	conn.shutdown()
 	get_tree().quit(0)
+
+## Announced jumps (`::jump`), there and back and there again, because a later jump can cost what a first does not. Per jump:
+## `heard_ms` until the notice reached us, the frames of the notice and of the second after landing, and the build steps.
+func _measure_jumps(world: Node3D, conn: Node) -> Array:
+	var out: Array = []
+	for place in JUMPS:
+		world.map.step_log.clear()
+		var began := Time.get_ticks_usec()
+		var from_here: Vector2 = conn.entity_position(conn.own_id())
+		conn.say("::jump %s in=%d" % [place, JUMP_TICKS])
+		var before: Array = await _sample_until(func() -> bool: return world.departure.active(), LIMIT_S)
+		var heard_ms := (Time.get_ticks_usec() - began) / 1000.0
+		var notice: Array = await _sample_until(func() -> bool:
+			return Vector2(conn.entity_position(conn.own_id())).distance_to(from_here) >= 3.0, LIMIT_S)
+		var notice_steps: Array = world.map.step_log.duplicate()
+		world.map.step_log.clear()
+		var arrival: Array = await _sample_frames(40)
+		var entry := {"to": place, "heard_ms": heard_ms, "before_us": before, "notice_us": notice, "arrival_us": arrival,
+			"notice_steps": notice_steps, "arrival_steps": world.map.step_log.duplicate()}
+		print("JUMP %-9s heard %5.0f ms (worst %4d ms) | notice %3d frames, worst %4d ms | arrival worst %4d ms" % [place,
+			heard_ms, _worst(before), notice.size(), _worst(notice), _worst(arrival)])
+		out.append(entry)
+		await get_tree().create_timer(SETTLE_S).timeout
+	return out
+
+func _worst(frames: Array) -> int:
+	return (int(frames.max()) / 1000) if not frames.is_empty() else 0
 
 ## Frame times (µs) until `done` is true, or `limit_s` has passed.
 func _sample_until(done: Callable, limit_s: float) -> Array:

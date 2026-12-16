@@ -859,6 +859,7 @@ func _process(delta: float) -> void:
 	_send_startup_commands()
 	_draw_overlays()
 	_draw_combat(delta)
+	_build_late()
 	for event: Dictionary in conn.poll_events():
 		_handle_event(event)
 	for id: int in views:
@@ -910,6 +911,26 @@ func _process(delta: float) -> void:
 	_update_selection(delta)
 	_update_minimap(own)
 
+## Arriving in a town brings a couple of dozen people into view at once, and each takes a few ms to build: what does not
+## fit in a frame's share waits for the next.
+const NPC_BUDGET_USEC := 8000
+var _late: Array = []  # [id, npc] in view and not built yet
+var _npc_usec := 0
+var _npc_frame := -1
+
+func _build_npc(id: int, npc: Variant) -> void:
+	var started := Time.get_ticks_usec()
+	_add_npc(id, npc)
+	_npc_usec += Time.get_ticks_usec() - started
+
+func _build_late() -> void:
+	if Engine.get_process_frames() != _npc_frame:
+		_npc_frame = Engine.get_process_frames()
+		_npc_usec = 0
+	while not _late.is_empty() and _npc_usec < NPC_BUDGET_USEC:
+		var next: Array = _late.pop_front()
+		_build_npc(next[0], next[1])
+
 func _handle_event(event: Dictionary) -> void:
 	match event.type:
 		"welcomed":
@@ -917,10 +938,14 @@ func _handle_event(event: Dictionary) -> void:
 			rig.snap_to(views[event.player_id].position)
 		"entered":
 			if event.kind == "npc":
-				_add_npc(event.id, event.npc)
+				if _late.is_empty() and _npc_usec < NPC_BUDGET_USEC:
+					_build_npc(event.id, event.npc)
+				else:
+					_late.append([event.id, event.npc])
 			else:
 				_add_view(event.id, false, event.name)
 		"left":
+			_late = _late.filter(func(e: Array) -> bool: return e[0] != event.id)
 			_remove_view(event.id)
 		"message":
 			_answered = true
