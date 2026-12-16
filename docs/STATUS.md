@@ -7,7 +7,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   and Cokeworks are in the same art style, and most of the vision's "deciding what to do tonight" is built: skill ladders,
   pinned goals, quest marks (grey when you lack a level), a journal that says what you miss, "your life so far".
 - **Abilities can be left on automatic** (`plans/2026-12-16-auto-abilities.md`, status playtest): right-click one on the bar.
-- New to try: the world map (`M`), search in the bank, Settings > Graphics.
+- New to try: the world map (`M`), search in the bank, Settings > Graphics, the pointer changing over dogs, people and loot.
 
 ## Waiting for you
 - **Play it**: walk east to the market, fight a dog with one ability on automatic, open a skill, pin a goal. What feels wrong?
