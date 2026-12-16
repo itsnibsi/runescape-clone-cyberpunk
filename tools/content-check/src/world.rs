@@ -345,6 +345,9 @@ mod tests {
 
     fn placed(key: &str, x: i32, y: i32, plane: i16) -> shared::map::Placement {
         shared::map::Placement {
+            nudge: (0, 0),
+            yaw: 0,
+            scale: 100,
             key: key.to_string(),
             x,
             y,

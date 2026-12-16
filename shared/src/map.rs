@@ -74,9 +74,68 @@ pub struct Placement {
     pub y: i32,
     /// Quarter turns counter-clockwise.
     pub rot: u8,
+    /// How far the model is drawn from where it stands, in centimetres east and north. Looks only, like `yaw` and
+    /// `scale`: what is blocked and where it is used from stay on the tiles.
+    #[serde(default)]
+    pub nudge: (i16, i16),
+    /// Degrees counter-clockwise on top of `rot`.
+    #[serde(default)]
+    pub yaw: i16,
+    /// Size in percent of the model's own.
+    #[serde(default = "full_size")]
+    pub scale: u16,
     /// The level of the square it is in.
     #[serde(skip)]
     pub plane: i16,
+}
+
+fn full_size() -> u16 {
+    100
+}
+
+/// Why this placement may not be drawn as loosely as it asks. What blocks has to go on looking as if it fills the
+/// tiles it blocks, or people walk into air and through walls.
+fn too_loose(object: &Placement, def: &ObjectDef) -> Option<String> {
+    let loose = object.nudge != (0, 0) || object.yaw != 0 || object.scale != 100;
+    if !loose {
+        return None;
+    }
+    if def.shape == ObjectShape::Wall {
+        return Some("a wall stays on its edge: no nudge, yaw or scale".into());
+    }
+    let (nudge, yaw, scale) = match (
+        def.blocks_walk,
+        u32::from(def.width) * u32::from(def.length),
+    ) {
+        (false, _) => (50, 45, 50..=200),
+        (true, 1) => (25, 45, 80..=125),
+        (true, 2..=6) => (20, 15, 90..=115),
+        (true, _) => (15, 6, 95..=105),
+    };
+    let off = object
+        .nudge
+        .0
+        .unsigned_abs()
+        .max(object.nudge.1.unsigned_abs());
+    if off > nudge {
+        return Some(format!(
+            "nudged {off} cm; this can be nudged {nudge} at most"
+        ));
+    }
+    if object.yaw.unsigned_abs() > yaw {
+        return Some(format!(
+            "turned {} degrees; this can be turned {yaw} at most",
+            object.yaw
+        ));
+    }
+    if !scale.contains(&object.scale) {
+        let (least, most) = (scale.start(), scale.end());
+        return Some(format!(
+            "scale {}; this can be {least} to {most}",
+            object.scale
+        ));
+    }
+    None
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -600,6 +659,10 @@ fn add_objects(
             fail("rot must be 0 to 3".into());
             continue;
         }
+        if let Some(problem) = too_loose(object, def) {
+            fail(problem);
+            continue;
+        }
         if !seen.insert((&object.key, object.x, object.y, object.rot)) {
             fail("placed twice".into());
             continue;
@@ -922,6 +985,51 @@ route = [[21, 21]]
                     assert_eq!(at(&map, x, y), want, "rot {rot} at {x},{y}");
                 }
             }
+        }
+    }
+
+    #[test]
+    fn drawing_something_loosely_changes_nothing_about_how_it_plays() {
+        let plain = ok(&object("heap", 14, 24, 0));
+        let loose = object("heap", 14, 24, 0) + "nudge = [12, -15]\nyaw = 9\nscale = 104\n";
+        let loose = ok(&loose);
+        for x in 10..18 {
+            for y in 20..28 {
+                assert_eq!(at(&loose, x, y), at(&plain, x, y), "at {x},{y}");
+            }
+        }
+    }
+
+    #[test]
+    fn how_loose_a_thing_may_be_depends_on_what_it_blocks() {
+        ok(&(object("litter", 12, 22, 0) + "nudge = [50, -50]\nyaw = -45\nscale = 200\n"));
+        ok(&(object("heap", 14, 24, 0) + "nudge = [20, 20]\nyaw = 15\nscale = 90\n"));
+        for (extra, want) in [
+            (
+                object("litter", 12, 22, 0) + "nudge = [51, 0]",
+                "nudged 51 cm",
+            ),
+            (
+                object("litter", 12, 22, 0) + "yaw = 46",
+                "turned 46 degrees",
+            ),
+            (object("litter", 12, 22, 0) + "scale = 0", "scale 0"),
+            (
+                object("heap", 14, 24, 0) + "nudge = [0, -21]",
+                "nudged 21 cm",
+            ),
+            (
+                object("heap", 14, 24, 0) + "yaw = -16",
+                "turned -16 degrees",
+            ),
+            (object("heap", 14, 24, 0) + "scale = 140", "scale 140"),
+            (
+                object("fence", 14, 24, 0) + "yaw = 3",
+                "a wall stays on its edge",
+            ),
+        ] {
+            let got = errors(&yard(&extra));
+            assert!(got.contains(want), "{want}: {got}");
         }
     }
 
