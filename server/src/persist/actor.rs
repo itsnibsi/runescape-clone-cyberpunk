@@ -375,6 +375,7 @@ mod tests {
             implants: Vec::new(),
             charge: shared::implant::CHARGE_MAX,
             known_stops: Some(Vec::new()),
+            lost: Vec::new(),
             vars: Vec::new(),
             skills: Vec::new(),
             health: None,

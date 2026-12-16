@@ -10,10 +10,10 @@ use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
 use shared::implant::CHARGE_MAX;
 use shared::inventory::SlotItem;
-use shared::protocol::RecoveryCache;
+use shared::protocol::{LostStack, RecoveryCache};
 
 /// Schema written by this build.
-pub const CURRENT_SCHEMA: u32 = 15;
+pub const CURRENT_SCHEMA: u32 = 16;
 
 /// Everything about a character that survives logout. Grows with inventory, skills and vars in later steps; each
 /// addition is a new schema version with a migration step.
@@ -45,6 +45,8 @@ pub struct CharacterSnapshot {
     /// Line stops walked to, by the content id of their board; `None` is a save from before stops were found, which
     /// knows them all (schema 15).
     pub known_stops: Option<Vec<u32>>,
+    /// What was never fetched from where the character fell, for sale back to them (schema 16).
+    pub lost: Vec<LostStack>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
@@ -74,6 +76,7 @@ pub const MIGRATIONS: &[Migration] = &[
     add_riding,
     retire_handcar,
     add_known_stops,
+    add_lost,
 ];
 
 fn add_run_energy(value: &mut Value) -> Result<(), String> {
@@ -184,6 +187,12 @@ fn add_known_stops(value: &mut Value) -> Result<(), String> {
     Ok(())
 }
 
+fn add_lost(value: &mut Value) -> Result<(), String> {
+    let fields = value.as_object_mut().ok_or("not an object")?;
+    fields.insert("lost".into(), Value::Array(Vec::new()));
+    Ok(())
+}
+
 fn add_implants(value: &mut Value) -> Result<(), String> {
     let fields = value.as_object_mut().ok_or("not an object")?;
     fields.insert("implants".into(), Value::Array(Vec::new()));
@@ -249,7 +258,25 @@ mod tests {
             implants: Vec::new(),
             charge: CHARGE_MAX,
             known_stops: None,
+            lost: Vec::new(),
         }
+    }
+
+    #[test]
+    fn a_save_from_before_buying_back_has_nothing_held() {
+        let old = r#"{"position":{"x":3,"y":4,"plane":0},"run_energy":50,"layout":"","inventory":[],"worn":[],"bank":[],"vars":[],"skills":[],"health":null,"cache":null,"implants":[],"charge":100,"known_stops":null}"#;
+        let loaded = CharacterSnapshot::from_stored(15, old).unwrap();
+        assert!(loaded.lost.is_empty());
+        let saved = CharacterSnapshot {
+            lost: vec![LostStack {
+                item: 7,
+                count: 3,
+                ticks_left: 9,
+            }],
+            ..snap(1)
+        };
+        let again = CharacterSnapshot::from_stored(CURRENT_SCHEMA, &saved.to_json()).unwrap();
+        assert_eq!(again, saved);
     }
 
     #[test]
@@ -324,7 +351,7 @@ mod tests {
         let old = r#"{"position":{"x":3,"y":4,"plane":0},"run_energy":50,"layout":"","inventory":[],"worn":[],"bank":[],"vars":[[2,1]]}"#;
         let loaded = CharacterSnapshot::from_stored(7, old).unwrap();
         assert_eq!((loaded.vars, loaded.skills), (vec![(2, 1)], Vec::new()));
-        assert_eq!(CURRENT_SCHEMA, 15);
+        assert_eq!(CURRENT_SCHEMA, 16);
     }
 
     #[test]
@@ -427,6 +454,7 @@ mod tests {
                 implants: Vec::new(),
                 charge: CHARGE_MAX,
                 known_stops: None,
+                lost: Vec::new(),
             }
         );
     }
@@ -492,6 +520,7 @@ mod tests {
         v["cache"] = Value::Null;
         v["implants"] = Value::Array(Vec::new());
         v["charge"] = 100.into();
+        v["lost"] = Value::Array(Vec::new());
         Ok(())
     }
 

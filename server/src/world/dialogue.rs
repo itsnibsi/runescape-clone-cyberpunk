@@ -387,6 +387,7 @@ impl World {
         };
         let slots = [&p.inventory, &p.worn, &p.bank].map(Container::items);
         slots.iter().flatten().any(|s| s.item == item)
+            || p.lost.iter().any(|s| s.item == item)
             || p.cache
                 .as_ref()
                 .is_some_and(|c| c.items.iter().any(|s| s.item == item))

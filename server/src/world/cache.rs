@@ -7,17 +7,19 @@ use super::{Outbound, World, save_of};
 use crate::persist::{AuditEntry, SaveRequest};
 use shared::constants::TICKS_PER_BEAT;
 use shared::inventory::{INVENTORY_SLOTS, ItemStack, MAX_STACK};
-use shared::protocol::{RecoveryCache, ServerMessage};
+use shared::protocol::{LostStack, RecoveryCache, ServerMessage};
 
-/// Ten minutes in the world.
-pub const CACHE_TICKS: u32 = (1000 * TICKS_PER_BEAT) as u32;
+/// Fifteen minutes in the world.
+pub const CACHE_TICKS: u32 = (1500 * TICKS_PER_BEAT) as u32;
+/// How long what nobody fetched is held for sale: a week of its owner's play.
+pub const LOST_TICKS: u32 = 7 * 24 * 60 * 60 * 10;
 /// When the owner is warned: one minute left.
 pub const CACHE_WARNING_TICKS: u32 = (100 * TICKS_PER_BEAT) as u32;
 
 pub(super) const LEFT: &str =
-    "Your things are in a recovery cache where you fell. You have ten minutes.";
+    "Your things are in a recovery cache where you fell. You have fifteen minutes.";
 const WARNING: &str = "Your recovery cache has one minute left.";
-const LOST: &str = "Your recovery cache is gone, and everything in it.";
+const LOST: &str = "Your recovery cache is gone. Somebody found it before you did.";
 const RECOVERED: &str = "You take your things back.";
 const SOME_LEFT: &str = "Your inventory is full. The rest is still in the cache.";
 
@@ -32,8 +34,29 @@ fn gather(items: &mut Vec<ItemStack>, stack: ItemStack) {
     }
 }
 
+/// The cutters take what nobody fetched, except the cash, which they simply keep. More of a thing they already
+/// hold joins it, and the week starts again.
+fn hold_for_sale(lost: &mut Vec<LostStack>, items: Vec<ItemStack>, currency: u32) {
+    for stack in items.into_iter().filter(|s| s.item != currency) {
+        let same = lost
+            .iter_mut()
+            .find(|s| s.item == stack.item && s.count <= MAX_STACK.saturating_sub(stack.count));
+        match same {
+            Some(held) => {
+                held.count += stack.count;
+                held.ticks_left = LOST_TICKS;
+            }
+            None => lost.push(LostStack {
+                item: stack.item,
+                count: stack.count,
+                ticks_left: LOST_TICKS,
+            }),
+        }
+    }
+}
+
 impl World {
-    /// Move everything `id` carries into a cache on their tile, taking an earlier one's contents along. With nothing
+    /// Move everything `id` carries into a cache on their tile. An earlier one counts as found by somebody else. With nothing
     /// carried, an earlier cache stays as it is. Returns the audit lines for the save that records it.
     pub(super) fn leave_cache(&mut self, id: PlayerId) -> Vec<AuditEntry> {
         let tick = self.tick;
@@ -57,8 +80,10 @@ impl World {
             })
             .collect();
         let mut items = Vec::new();
-        let earlier = player.cache.take().map_or_else(Vec::new, |c| c.items);
-        for stack in carried.into_iter().chain(earlier) {
+        if let Some(earlier) = player.cache.take() {
+            hold_for_sale(&mut player.lost, earlier.items, self.currency);
+        }
+        for stack in carried {
             gather(&mut items, stack);
         }
         player.cache = Some(RecoveryCache {
@@ -143,6 +168,7 @@ impl World {
             let Some(lost) = player.cache.take() else {
                 continue;
             };
+            hold_for_sale(&mut player.lost, lost.items.clone(), self.currency);
             player.cache_dirty = true;
             tell(player, LOST, &mut self.pending_out);
             let mut save = save_of(player);
@@ -158,6 +184,16 @@ impl World {
                 })
                 .collect();
             saves.push(save);
+        }
+        for player in self.players.values_mut() {
+            let held = player.lost.len();
+            for stack in &mut player.lost {
+                stack.ticks_left = stack.ticks_left.saturating_sub(1);
+            }
+            player.lost.retain(|s| s.ticks_left > 0);
+            if player.lost.len() != held {
+                saves.push(save_of(player));
+            }
         }
         self.saves.append(&mut saves);
     }
@@ -194,6 +230,15 @@ impl World {
             ]);
             for s in &cache.items {
                 words.extend([u64::from(s.item), u64::from(s.count)]);
+            }
+        }
+        for player in self.players.values() {
+            for s in &player.lost {
+                words.extend([
+                    u64::from(s.item),
+                    u64::from(s.count),
+                    u64::from(s.ticks_left),
+                ]);
             }
         }
         words

@@ -9,7 +9,7 @@ use crate::harness::TestWorld;
 use crate::persist::SaveRequest;
 use shared::equipment::GearSlot;
 use shared::inventory::ItemStack;
-use shared::protocol::{ClientMessage, RecoveryCache, ServerMessage};
+use shared::protocol::{ClientMessage, LostStack, RecoveryCache, ServerMessage};
 
 const BONE: u32 = 100;
 const COIN: u32 = 101;
@@ -52,6 +52,7 @@ fn world() -> TestWorld {
             (CLUB, club),
         ]
         .into(),
+        currency: COIN,
         ..Scene::default()
     };
     let cfg = WorldConfig {
@@ -157,20 +158,26 @@ fn dying_empty_handed_leaves_no_cache() {
     assert!(told_cache(&out, c).is_empty());
 }
 
+fn held_for_sale(w: &TestWorld, id: PlayerId) -> Vec<(u32, u32)> {
+    let lost = &w.world.players[&id].lost;
+    lost.iter().map(|s| (s.item, s.count)).collect()
+}
+
 #[test]
-fn dying_again_gathers_both_loads_at_the_new_spot_with_a_fresh_clock() {
+fn dying_again_before_fetching_the_first_haul_loses_the_first() {
     let mut w = world();
     let (_, id) = carrier(&mut w);
     w.world.knock_out(id);
     w.step(100);
     let me = w.world.players.get_mut(&id).unwrap();
-    assert!(me.inventory.add(COIN, 7, true));
+    assert!(me.inventory.add(BONE, 1, false));
     me.pos = t(20, 20);
     w.world.knock_out(id);
     let held = cache(&w, id).unwrap();
     assert_eq!(held.position, t(20, 20));
-    assert_eq!(held.items, vec![stack(COIN, 57), stack(BONE, 2)]);
+    assert_eq!(held.items, vec![stack(BONE, 1)]);
     assert_eq!(held.ticks_left, CACHE_TICKS);
+    assert_eq!(held_for_sale(&w, id), vec![(BONE, 2)], "and no cash");
 }
 
 #[test]
@@ -311,4 +318,106 @@ fn die_is_a_dev_command_that_loses_the_fight_for_you() {
     w.step(1);
     assert_eq!(w.pos(c), t(CLINIC.0, CLINIC.1));
     assert!(cache(&w, id).is_some());
+}
+
+#[test]
+fn the_haul_waits_fifteen_minutes() {
+    assert_eq!(CACHE_TICKS, 15 * 60 * 10);
+}
+
+#[test]
+fn what_nobody_fetched_is_held_for_sale_but_not_the_cash() {
+    let mut w = world();
+    let (_, id) = carrier(&mut w);
+    w.world.knock_out(id);
+    w.step(CACHE_TICKS + 1);
+    assert_eq!(cache(&w, id), None);
+    assert_eq!(held_for_sale(&w, id), vec![(BONE, 2)]);
+    let saves = w.world.drain_saves();
+    assert_eq!(saves.last().unwrap().snapshot.lost.len(), 1);
+}
+
+#[test]
+fn held_things_are_sold_on_when_their_week_of_play_is_up() {
+    let mut w = world();
+    let (_, id) = carrier(&mut w);
+    w.world.players.get_mut(&id).unwrap().lost = vec![LostStack {
+        item: BONE,
+        count: 2,
+        ticks_left: 5,
+    }];
+    w.step(4);
+    assert_eq!(held_for_sale(&w, id), vec![(BONE, 2)]);
+    w.step(2);
+    assert!(held_for_sale(&w, id).is_empty());
+    let saves = w.world.drain_saves();
+    assert!(saves.last().unwrap().snapshot.lost.is_empty());
+}
+
+fn bank_coins(w: &mut TestWorld, id: PlayerId, count: u32) {
+    assert!(
+        w.world
+            .players
+            .get_mut(&id)
+            .unwrap()
+            .bank
+            .add(COIN, count, true)
+    );
+}
+
+fn banked_coins(w: &TestWorld, id: PlayerId) -> u32 {
+    let bank = w.world.bank(id);
+    bank.iter()
+        .filter(|s| s.item == COIN)
+        .map(|s| s.count)
+        .sum()
+}
+
+#[test]
+fn the_clinic_bills_five_a_combat_level_from_the_bank() {
+    let mut w = world();
+    let (_, id) = carrier(&mut w);
+    bank_coins(&mut w, id, 1000);
+    w.world.knock_out(id);
+    let out = w.step(1);
+    // A new character is combat level 3.
+    assert_eq!(banked_coins(&w, id), 985);
+    assert!(said(&out).iter().any(|m| m.contains("15 Scrip")));
+    let saves = w.world.drain_saves();
+    assert!(audit(&saves).contains(&(COIN, -15, "clinic_bill")));
+    assert_eq!(
+        cache(&w, id).unwrap().items[1],
+        stack(COIN, 50),
+        "the bag is not billed"
+    );
+}
+
+#[test]
+fn a_tougher_character_is_billed_more() {
+    let mut w = world();
+    let (_, id) = carrier(&mut w);
+    bank_coins(&mut w, id, 10_000);
+    let me = w.world.players.get_mut(&id).unwrap();
+    me.skills.fill(shared::xp::xp_for_level(99));
+    w.world.knock_out(id);
+    assert_eq!(banked_coins(&w, id), 10_000 - 5 * 113);
+}
+
+#[test]
+fn the_bill_never_takes_more_than_there_is() {
+    for had in [0, 4] {
+        let mut w = world();
+        let (_, id) = carrier(&mut w);
+        if had > 0 {
+            bank_coins(&mut w, id, had);
+        }
+        w.world.knock_out(id);
+        assert_eq!(banked_coins(&w, id), 0);
+        let billed: i64 = audit(&w.world.drain_saves())
+            .iter()
+            .filter(|a| a.2 == "clinic_bill")
+            .map(|a| a.1)
+            .sum();
+        assert_eq!(billed, -i64::from(had));
+    }
 }

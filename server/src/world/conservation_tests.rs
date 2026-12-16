@@ -36,6 +36,8 @@ fn everything(w: &TestWorld, id: PlayerId) -> BTreeMap<u32, u64> {
         .collect();
     let cached = p.cache.iter().flat_map(|c| &c.items);
     stacks.extend(cached.map(|s| (s.item, s.count)));
+    // Coins are the currency nowhere here, so a second death's leftovers are all held for sale.
+    stacks.extend(p.lost.iter().map(|s| (s.item, s.count)));
     stacks.extend(
         w.world
             .ground

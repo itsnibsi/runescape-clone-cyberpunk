@@ -79,6 +79,7 @@ impl TestWorld {
             implants: Vec::new(),
             charge: shared::implant::CHARGE_MAX,
             known_stops: None,
+            lost: Vec::new(),
             vars: Vec::new(),
             skills: Vec::new(),
             health: None,

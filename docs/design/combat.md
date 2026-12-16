@@ -63,10 +63,15 @@ Any two creatures can fight; creatures are all melee. Looks are placeholders.
 ## The recovery cache
 - It stands on the tile where you fell. Only you are told of it. Left click or **Recover** walks over and takes what
   fits; the rest stays and the clock keeps running.
-- It lasts 10 minutes **in the world**: the clock stops while you are logged out and survives server restarts. You are
-  warned at one minute; at zero the contents are gone.
-- One at a time. Dying again carrying something moves the old contents into the new cache at the new spot, with a fresh
-  10 minutes. Dying with an empty bag leaves the old one where and as it is.
+- It lasts 15 minutes **in the world**: the clock stops while you are logged out and survives server restarts. You are
+  warned at one minute; at zero the contents go to the cutters (below).
+- One at a time. Dying again carrying something loses the first one to the cutters and starts a new cache at the new
+  spot. Dying with an empty bag leaves the old one where and as it is.
+- **The cutters:** what nobody fetched is held for sale back to its owner for a week of their play (168 hours logged
+  in, `LOST_TICKS`), except Scrip, which they keep. More of a thing already held joins it and restarts its week. Saved
+  with the character (schema 16).
+- **The bill:** the clinic takes 5 Scrip per combat level from the bank on every knock-out, or whatever is there if
+  that is less. Audit: `clinic_bill`.
 - It is part of the character's save (schema 10), so bag and cache change together. Audit: `cache_store`,
   `cache_take`, `cache_lost`.
 - Client: a placeholder locker with a beacon (`recovery_cache.gd`), a square on the minimap (held on the rim when far,

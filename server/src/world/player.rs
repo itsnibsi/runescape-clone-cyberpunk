@@ -41,6 +41,8 @@ pub struct PlayerProfile {
     pub charge: u8,
     /// Line stops walked to, by board id; `None` knows them all (an old save, a guest).
     pub known_stops: Option<Vec<u32>>,
+    /// What the cutters are holding for them.
+    pub lost: Vec<shared::protocol::LostStack>,
     /// `(var, value)` for those not at their default.
     pub vars: Vec<(u32, i32)>,
     /// `(Skill::index, xp)` for those with any.
@@ -65,6 +67,7 @@ impl PlayerProfile {
             implants: Vec::new(),
             charge: shared::implant::CHARGE_MAX,
             known_stops: None,
+            lost: Vec::new(),
             vars: Vec::new(),
             skills: Vec::new(),
             health: None,
@@ -172,6 +175,8 @@ pub struct Player {
     pub charge: u8,
     /// Line stops this character has walked to, by board id.
     pub known_stops: BTreeSet<u32>,
+    /// What was never fetched from where they fell, for sale back to them.
+    pub lost: Vec<shared::protocol::LostStack>,
     /// The client has not been told of the latest change.
     pub implants_dirty: bool,
     /// What the client was last told.

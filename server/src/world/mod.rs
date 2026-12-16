@@ -606,6 +606,7 @@ impl World {
                 implants_dirty: !profile.implants.is_empty(),
                 implants: Container::from_items(ImplantSlot::ALL.len(), &profile.implants),
                 charge: profile.charge.min(CHARGE_MAX),
+                lost: profile.lost.clone(),
                 known_stops: match &profile.known_stops {
                     Some(known) => known.iter().copied().collect(),
                     None => self.stops.iter().map(|s| s.object).collect(),
@@ -1421,6 +1422,7 @@ fn save_of(player: &Player) -> SaveRequest {
             implants: player.implants.items(),
             charge: player.charge,
             known_stops: Some(player.known_stops.iter().copied().collect()),
+            lost: player.lost.clone(),
         },
         audit: Vec::new(),
     }

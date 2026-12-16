@@ -218,6 +218,15 @@ pub struct GroundItem {
 }
 
 /// What a knocked-out player was carrying, waiting where they fell. Only its owner knows of it.
+/// Some of one item that nobody came back for: the cutters have it, and will sell it back.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LostStack {
+    pub item: u32,
+    pub count: u32,
+    /// Ticks of its owner's play left before it is sold to somebody else.
+    pub ticks_left: u32,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RecoveryCache {
     pub position: TileCoord,

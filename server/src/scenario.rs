@@ -414,6 +414,7 @@ impl Run {
                 implants: c.implants,
                 charge: c.charge,
                 known_stops: c.known_stops,
+                lost: c.lost,
                 vars: c.vars,
                 skills: c.skills,
                 health: c.health,

@@ -137,6 +137,9 @@ fn footprint_of(pos: TileCoord) -> Footprint {
     }
 }
 
+/// Scrip the clinic charges for each combat level of whoever it patches up.
+const CLINIC_PER_LEVEL: u32 = 5;
+
 impl World {
     /// Most health `player` can have.
     pub(super) fn max_health_of(player: &Player) -> u32 {
@@ -822,7 +825,10 @@ impl World {
                 n.creature.target = None;
             }
         }
-        let lines = self.leave_cache(id);
+        let mut lines = self.leave_cache(id);
+        let left_things = !lines.is_empty();
+        let bill = self.clinic_bill(id);
+        lines.extend(bill.clone());
         self.tally(id, self.record.knocked_out);
         let fell = self.players.get(&id).map_or(self.cfg.spawn, |p| p.pos);
         let clinic = wake_at(&self.cfg.clinics, self.cfg.spawn, fell);
@@ -847,8 +853,13 @@ impl World {
                 msg: ServerMessage::Teleported { at: clinic },
             });
             tell(player, KNOCKED_OUT, &mut self.pending_out);
-            if !lines.is_empty() {
+            if left_things {
                 tell(player, LEFT, &mut self.pending_out);
+            }
+            if let Some(bill) = &bill {
+                player.bank_dirty = true;
+                let text = format!("The clinic has billed you {} Scrip.", -bill.count);
+                tell(player, text, &mut self.pending_out);
             }
             // After the move, so the save has them at the clinic and the cache where they fell.
             let mut save = save_of(player);
@@ -856,6 +867,28 @@ impl World {
             self.saves.push(save);
         }
         self.tell_health(id.0);
+    }
+
+    /// What being patched up costs: so much a combat level, out of the bank, and never more than is in it.
+    fn clinic_bill(&mut self, id: PlayerId) -> Option<AuditEntry> {
+        let (tick, currency) = (self.tick, self.currency);
+        let player = self.players.get_mut(&id)?;
+        let due = CLINIC_PER_LEVEL * combat_level(Levels::from_xp(&player.skills));
+        let slot = player
+            .bank
+            .items()
+            .into_iter()
+            .find(|s| s.item == currency)?
+            .slot;
+        let paid = player.bank.remove(usize::from(slot), due);
+        player.bank.compact();
+        (paid > 0).then_some(AuditEntry {
+            tick,
+            character_id: Some(player.character_id),
+            item: currency,
+            count: -i64::from(paid),
+            reason: "clinic_bill",
+        })
     }
 
     /// One NPC that has a target: give up if it has strayed from home, else close in. `None` if it is not fighting.
