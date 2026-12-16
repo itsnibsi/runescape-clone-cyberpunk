@@ -1,0 +1,146 @@
+# The grey version of Brakeman's Cross: plain shapes to walk before any art is made.
+# A building is a model that can sit at any angle, and invisible 1x1 blockers on the tiles it fills.
+
+[object.grey_awning]
+model = "grey/grey_awning.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_bank]
+model = "grey/grey_bank.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_bel]
+model = "grey/grey_bel.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_billboard]
+model = "grey/grey_billboard.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_block]
+model = "grey/grey_block.tscn"
+category = "buildings"
+
+[object.grey_cargo_0]
+model = "grey/grey_cargo_0.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_cargo_1]
+model = "grey/grey_cargo_1.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_cargo_2]
+model = "grey/grey_cargo_2.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_cargo_3]
+model = "grey/grey_cargo_3.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_cargo_4]
+model = "grey/grey_cargo_4.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_cargo_5]
+model = "grey/grey_cargo_5.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_cargo_6]
+model = "grey/grey_cargo_6.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_cargo_7]
+model = "grey/grey_cargo_7.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_cargo_8]
+model = "grey/grey_cargo_8.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_cargo_9]
+model = "grey/grey_cargo_9.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_clinic]
+model = "grey/grey_clinic.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_house_a]
+model = "grey/grey_house_a.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_house_b]
+model = "grey/grey_house_b.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_house_c]
+model = "grey/grey_house_c.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_house_d]
+model = "grey/grey_house_d.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_house_e]
+model = "grey/grey_house_e.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_house_f]
+model = "grey/grey_house_f.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_house_g]
+model = "grey/grey_house_g.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_house_h]
+model = "grey/grey_house_h.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_tunnel]
+model = "grey/grey_tunnel.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_wall_0]
+model = "grey/grey_wall_0.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_wall_1]
+model = "grey/grey_wall_1.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_wall_2]
+model = "grey/grey_wall_2.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_wall_3]
+model = "grey/grey_wall_3.tscn"
+category = "buildings"
+blocks_walk = false

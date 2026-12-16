@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 pub mod cli;
 pub mod db;
+pub mod find;
 pub mod harness;
 pub mod net;
 pub mod online;

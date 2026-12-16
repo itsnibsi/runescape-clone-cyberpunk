@@ -6,7 +6,7 @@
 key = "anchor.junction.start"
 alias = "junction"
 x = 32
-y = 32
+y = 23
 note = "Where a new character starts, in the rail-junction square."
 
 [[anchor]]
@@ -33,7 +33,7 @@ note = "The salvage yard: pry bar, workbench."
 [[anchor]]
 key = "anchor.junction.canal"
 alias = "canal"
-x = 40
+x = 43
 y = 13
 note = "The canal bank: hand line, cookfire."
 
@@ -46,14 +46,14 @@ note = "Feral dogs roam around here."
 
 [[anchor]]
 key = "anchor.junction.bank"
-x = 21
-y = 30
+x = 31
+y = 34
 note = "In front of Odile, at the ticket office."
 
 [[anchor]]
 key = "anchor.junction.clinic"
-x = 49
-y = 33
+x = 41
+y = 23
 note = "In front of the clinic medic."
 
 [[anchor]]

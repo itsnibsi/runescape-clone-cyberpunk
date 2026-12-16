@@ -3,7 +3,7 @@ description = "Dr. Lask fits a grip brace; its Clamp ability then costs 15 charg
 seed = 1
 
 [start]
-at = [49, 34, 0]
+at = "npc.clinic_medic"
 items = { "item.grip_brace" = 1 }
 
 [[step]]

@@ -1,7 +1,7 @@
 # Generated from the area scenes. Do not edit.
 version = 2
 square = { x = 0, y = 0 }
-spawn = { x = 32, y = 32 }
+spawn = { x = 32, y = 23 }
 
 [ground]
 rows = [
@@ -26,37 +26,37 @@ rows = [
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "mmmmmmmmmmmmmmmmmmmmmmddcccccccccccccccccccccccccccccccccccmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmddcccccccccccccccccccccccccccccccccccmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmddcccccccccccccccccccccccccccccccccccmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmddcccccccccccccccccccccccccccccccccccmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmddcccccccccccccccccccccccccccccccccccmmmmm",
-  "mmmmmmmmmmmmmmddddddddddddgggggggggggggggddddddddddddddddddmmmmm",
-  "mmmmmmmmmmmmmmddddcccccdddgggggggggggggggddddddddddddddddddmmmmm",
-  "mmmmmmmmmmmmmmddddcccccdddgggggggggggggggdddddddccccccdddddmmmmm",
-  "mmmmmmmmmmmmmmddddcccccdddgggggggggggggggdddddddccccccddgggggggg",
-  "mmmmmmmmmmmmmmddddcccccdddggggggggggggggggggggggccccccddgggggggg",
-  "mmmmmmmmmmmmmmddddddddddddggggggggggggggggggggggccccccddgggggggg",
-  "mmmmmmmmmmmmmmddddddddddddggggggggggggggggggggggccccccddgggggggg",
-  "ddddddddddddddddddcccccdddgggggggggggggggdddddddccccccddgggggggg",
-  "ddddddddddddddddddcccccdddgggggggggggggggdddddddccccccdddddmmmmm",
-  "ddddddddddddddddddcccccdddgggggggggggggggddddddddddddddddddmmmmm",
-  "mmmmmmmmmmmmmmddddcccccddgggdddddddddgggdddddddddddddddddddmmmmm",
-  "mmmmmmmmmmmmmmdddddddddddgggdddddddddgggdddddddddddddddddddmmmmm",
-  "mmmmmmmmdddddddddddddddddgggdddddddddgggdddddddddddddddddddmmmmm",
-  "mmmmmmmmdddddddddddddddddgggdddddddddgggdddddddddddddddddddmmmmm",
-  "mmmmmmmmdddddddddddddddddgggdddmmmmmmgggmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmdddddddddddddddddgggdddmmmmmmgggmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmdddddddddddddddddgggdddmmmmmmgggmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmdddddddddddddddddgggdddmmmmmmgggmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmdddddddddddddddddddddddmmmmmmgggmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmdddddddddddddddddddddddmmmmmmgggmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmdddddddddddddddddddddddmmmmmmgggmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmdddddddddddddddddddddddmmmmmmgggmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmdddddddddddddddddddddddmmmmmmgggmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmdddddddddddddddddddddddmmmmmmgggmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddddddddddddddddddddddddddddddddddgggdddddddddddddddddddddddd",
-  "dddddddddddddddddddddddddddddddddddddgggdddddddddddddddddddddddd",
+  "gggggggggggggggggggggggggggccccccccccccccccccccccccccccccccggggg",
+  "gggggggggggggggggggggggggggccccccccccccccccccccccccccccccccggggg",
+  "gggggggggggggggggggggggggggccccccccccccccccccccccccccccccccggggg",
+  "gggggggggggggggggggggggggggccccccccccccccccccccccccccccccccggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "ddddddddddddddddddddgggggggddddddddddddddddddddddddddddddddddddd",
+  "ddddddddddddddddddddggggggggggggdddddddddddddddddddddddddddddddd",
+  "dddddddddddddddddddddddgggggggggdddddddddddddddddddddddddddddddd",
+  "dddddddddddddddddddddddgggggggggdddddddddddddddddddddddddddddddd",
+  "dddddddddddddddddddddddgggggggggdddddddddddddddddddddddddddddddd",
+  "dddddddddddddddddddddddgggggggggdddddddddddddddddddddddddddddddd",
+  "dddddddddddddddddddddddgggggggggdddddddddddddddddddddddddddddddd",
+  "dddddddddddddddddddddddgggggggggddddddddddgggggggggggggggggggggg",
+  "dddddddddddddddddddddddgccccccccccccccccccgggggggggggggggggggggg",
+  "ddddddddddddddddddddddddccccccccccccccccccgggggggggggggggggggggg",
+  "ddddddddddddddddddddddddccccccccccccccccccdddddddddddddddddddddd",
+  "ddddddddddddddddddddddddccccccccccccccccccdddddddddddddddddddddd",
+  "ddddddddddddddddddddddddccccccccccccccccccdddddddddddddddddddddd",
+  "ddddddddddddddddddddddddccccccccccccccccccdddddddddddddddddddddd",
+  "ddddddddddddddddddddddddccccccccccccccccccdddddddddddddddddddddd",
+  "ddddddddddddddddddddddddccccccccccccccccccdddddddddddddddddddddd",
+  "ddddddddddddddddddddddddccccccccccccccccccdddddddddddddddddddddd",
+  "ddddddddddddddddddddddddccccccccccccccccccdddddddddddddddddddddd",
+  "ddddddddddddddddddddddddccccccccccccccccccdddddddddddddddddddddd",
+  "ddddddddddddddddddddddddccccccccccccccccccdddddddddddddddddddddd",
+  "ddddddddddddddddddddddddccccccccccccccccggggggdddddddddddddddddd",
+  "ddddddddddddddddddddddddddddddddddddddddggggggdddddddddddddddddd",
+  "ddddddddddddddddddddddddddddddddddddddddggggggdddddddddddddddddd",
+  "ddddddddddddddddddddddddddddddddddddddddggggggdddddddddddddddddd",
+  "ddddddddddddddddddddddddddddddddddddddddggggggdddddddddddddddddd",
+  "ddddddddddddddddddddddddddddddddddddddddggggggdddddddddddddddddd",
   "dddddddddddddddddddddddddddddddddddddcccdddddddddddddddddddddddd",
   "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccwwwwwwwwwwwwwwwwwwwwwwww",
   "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccwwwwwwwwwwwwwwwwwwwwwwww",
@@ -93,9 +93,9 @@ rows = [
   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   [0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [0,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [-1,-2,-2,-2,-2,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [-2,-3,-3,-3,-2,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,-1,-2,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [-1,-1,-2,-2,-2,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   [-2,-3,-4,-4,-3,-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   [-3,-4,-5,-5,-4,-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   [-4,-5,-6,-5,-4,-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
@@ -410,14 +410,62 @@ y = 10
 rot = 3
 
 [[object]]
-key = "object.tyre_stack"
+key = "object.grey_block"
+x = 5
+y = 12
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 23
+y = 12
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 25
+y = 12
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 29
+y = 12
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 30
+y = 12
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 31
+y = 12
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 32
+y = 12
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 33
 y = 12
 rot = 0
 
 [[object]]
-key = "object.solar_array"
-x = 49
+key = "object.grey_block"
+x = 34
+y = 12
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 35
 y = 12
 rot = 0
 
@@ -428,176 +476,212 @@ y = 12
 rot = 0
 
 [[object]]
+key = "object.grey_block"
+x = 5
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 23
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grey_wall_1"
+x = 23
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 24
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 25
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 26
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 27
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 28
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 29
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 30
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 31
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 32
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 33
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 34
+y = 13
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 35
+y = 13
+rot = 0
+
+[[object]]
 key = "object.rusty_drum"
 x = 53
 y = 13
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 0
+key = "object.grey_block"
+x = 5
 y = 14
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 8
-y = 14
-rot = 1
-
-[[object]]
-key = "object.chain_fence"
-x = 8
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
-x = 9
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
-x = 10
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
-x = 11
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
-x = 12
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
-x = 13
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
-x = 14
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
-x = 15
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
-x = 16
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
-x = 17
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
-x = 18
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
-x = 19
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
-x = 20
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
-x = 21
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
-x = 22
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
+key = "object.grey_block"
 x = 23
 y = 14
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.chain_fence"
+key = "object.grey_block"
 x = 24
 y = 14
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.chain_fence"
+key = "object.grey_block"
 x = 25
 y = 14
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.chain_fence"
+key = "object.grey_block"
 x = 26
 y = 14
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.chain_fence"
+key = "object.grey_house_a"
+x = 26
+y = 14
+rot = 0
+nudge = [-30, 20]
+yaw = 12
+
+[[object]]
+key = "object.grey_block"
 x = 27
 y = 14
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 28
-y = 14
-rot = 2
-
-[[object]]
-key = "object.chain_fence"
+key = "object.grey_block"
 x = 29
 y = 14
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.chain_fence"
+key = "object.grey_block"
 x = 30
 y = 14
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.chain_fence"
+key = "object.grey_house_b"
 x = 30
 y = 14
-rot = 3
+rot = 0
+nudge = [10, -50]
+yaw = 3
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grey_block"
 x = 31
 y = 14
 rot = 0
 
 [[object]]
-key = "object.yard_lamp"
+key = "object.grey_block"
+x = 32
+y = 14
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 33
+y = 14
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 34
+y = 14
+rot = 0
+
+[[object]]
+key = "object.grey_house_c"
+x = 34
+y = 14
+rot = 0
+nudge = [20, -30]
+yaw = -7
+
+[[object]]
+key = "object.grey_block"
+x = 35
+y = 14
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 36
+y = 14
+rot = 0
+
+[[object]]
+key = "object.yard_lamp"
+x = 43
 y = 14
 rot = 0
 
@@ -608,28 +692,10 @@ y = 14
 rot = 0
 
 [[object]]
-key = "object.crate"
-x = 46
-y = 14
-rot = 0
-
-[[object]]
-key = "object.pine"
-x = 3
-y = 15
-rot = 1
-
-[[object]]
-key = "object.dead_tree"
+key = "object.grey_block"
 x = 5
 y = 15
 rot = 0
-
-[[object]]
-key = "object.chain_fence"
-x = 8
-y = 15
-rot = 1
 
 [[object]]
 key = "object.tyre_stack"
@@ -644,70 +710,88 @@ y = 15
 rot = 0
 
 [[object]]
-key = "object.chain_fence"
+key = "object.grey_block"
+x = 23
+y = 15
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 24
+y = 15
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 25
+y = 15
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 26
+y = 15
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 27
+y = 15
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 29
+y = 15
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 30
 y = 15
-rot = 3
+rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 38
-y = 15
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 42
-y = 15
-rot = 3
-
-[[object]]
-key = "object.yard_lamp"
-x = 47
+key = "object.grey_block"
+x = 31
 y = 15
 rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 8
-y = 16
-rot = 1
+key = "object.grey_block"
+x = 32
+y = 15
+rot = 0
 
 [[object]]
-key = "object.market_weeds"
-x = 16
-y = 16
+key = "object.grey_block"
+x = 33
+y = 15
 rot = 0
-nudge = [11, 24]
-yaw = 32
-scale = 98
 
 [[object]]
-key = "object.junction_cinders"
-x = 17
-y = 16
+key = "object.grey_block"
+x = 34
+y = 15
 rot = 0
-nudge = [-10, -1]
-yaw = -8
-scale = 143
 
 [[object]]
-key = "object.junction_cinders"
-x = 20
-y = 16
+key = "object.grey_block"
+x = 35
+y = 15
 rot = 0
-nudge = [-23, 3]
-yaw = -11
-scale = 113
 
 [[object]]
-key = "object.market_weeds"
-x = 20
+key = "object.grey_block"
+x = 36
+y = 15
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
 y = 16
 rot = 0
-nudge = [-3, 7]
-yaw = -5
-scale = 90
 
 [[object]]
 key = "object.slag_heap"
@@ -716,94 +800,40 @@ y = 16
 rot = 0
 
 [[object]]
-key = "object.junction_cinders"
+key = "object.grey_block"
+x = 24
+y = 16
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 25
 y = 16
 rot = 0
-nudge = [-1, 9]
-yaw = 40
-scale = 172
 
 [[object]]
-key = "object.chain_fence"
-x = 30
-y = 16
-rot = 3
-
-[[object]]
-key = "object.market_weeds"
-x = 30
+key = "object.grey_block"
+x = 26
 y = 16
 rot = 0
-nudge = [23, 19]
-yaw = 40
-scale = 133
 
 [[object]]
-key = "object.market_weeds"
+key = "object.grey_block"
+x = 27
+y = 16
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 33
 y = 16
 rot = 0
-nudge = [9, 9]
-yaw = 43
-scale = 108
 
 [[object]]
-key = "object.junction_cinders"
-x = 34
-y = 16
-rot = 0
-nudge = [-10, -12]
-yaw = 27
-scale = 173
-
-[[object]]
-key = "object.junction_cinders"
-x = 38
-y = 16
-rot = 0
-nudge = [-12, 13]
-yaw = -10
-scale = 113
-
-[[object]]
-key = "object.junction_sleepers"
-x = 45
-y = 16
-rot = 0
-nudge = [-6, 11]
-yaw = -4
-scale = 99
-
-[[object]]
-key = "object.junction_sleepers"
-x = 53
-y = 16
-rot = 0
-nudge = [-1, 11]
-yaw = 25
-scale = 95
-
-[[object]]
-key = "object.junction_sleepers"
-x = 63
-y = 16
-rot = 0
-nudge = [7, 10]
-yaw = 33
-scale = 98
-
-[[object]]
-key = "object.grass_tuft"
-x = 3
+key = "object.grey_block"
+x = 5
 y = 17
 rot = 0
-
-[[object]]
-key = "object.chain_fence"
-x = 8
-y = 17
-rot = 1
 
 [[object]]
 key = "object.slag_heap"
@@ -812,91 +842,30 @@ y = 17
 rot = 0
 
 [[object]]
-key = "object.market_weeds"
-x = 18
-y = 17
-rot = 0
-nudge = [6, 12]
-yaw = 25
-scale = 101
-
-[[object]]
-key = "object.chain_fence"
-x = 30
-y = 17
-rot = 3
-
-[[object]]
-key = "object.junction_luggage"
-x = 60
-y = 17
-rot = 0
-nudge = [-3, -11]
-yaw = -29
-scale = 104
-
-[[object]]
-key = "object.broadleaf"
+key = "object.grey_block"
 x = 5
 y = 18
-rot = 3
+rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 8
-y = 18
-rot = 1
-
-[[object]]
-key = "object.junction_cinders"
-x = 13
+key = "object.yard_lamp"
+x = 29
 y = 18
 rot = 0
-nudge = [-5, -13]
-yaw = 12
-scale = 140
 
 [[object]]
-key = "object.market_weeds"
-x = 30
-y = 18
-rot = 0
-nudge = [9, 25]
-yaw = -33
-scale = 108
-
-[[object]]
-key = "object.chain_fence"
-x = 8
-y = 19
-rot = 1
-
-[[object]]
-key = "object.junction_railscrap"
-x = 10
+key = "object.grey_block"
+x = 5
 y = 19
 rot = 0
-nudge = [10, 25]
-yaw = 40
-scale = 98
 
 [[object]]
-key = "object.market_puddle"
-x = 11
+key = "object.grey_wall_3"
+x = 5
 y = 19
 rot = 0
-nudge = [13, -18]
-yaw = -32
-scale = 92
-
-[[object]]
-key = "object.junction_luggage"
-x = 12
-y = 19
-rot = 0
-nudge = [5, 5]
-yaw = 14
-scale = 99
+nudge = [10, -50]
+yaw = -4
 
 [[object]]
 key = "object.burn_barrel"
@@ -911,64 +880,34 @@ y = 19
 rot = 0
 
 [[object]]
-key = "object.junction_cinders"
-x = 30
+key = "object.bench"
+x = 31
 y = 19
 rot = 0
-nudge = [-20, 23]
-yaw = 13
-scale = 153
 
 [[object]]
-key = "object.junction_railscrap"
-x = 35
+key = "object.burn_barrel"
+x = 39
 y = 19
 rot = 0
-nudge = [-3, 13]
-yaw = -29
-scale = 96
 
 [[object]]
-key = "object.market_weeds"
-x = 37
+key = "object.grey_block"
+x = 52
 y = 19
 rot = 0
-nudge = [-20, -20]
-yaw = 44
-scale = 85
 
 [[object]]
-key = "object.grass_tuft"
-x = 38
-y = 19
-rot = 3
-
-[[object]]
-key = "object.junction_cinders"
-x = 63
+key = "object.grey_block"
+x = 53
 y = 19
 rot = 0
-nudge = [-24, -1]
-yaw = 37
-scale = 164
 
 [[object]]
-key = "object.pine"
-x = 2
-y = 20
-rot = 2
-
-[[object]]
-key = "object.broadleaf"
+key = "object.grey_block"
 x = 5
 y = 20
 rot = 0
-
-[[object]]
-key = "object.chain_fence"
-x = 8
-y = 20
-rot = 1
 
 [[object]]
 key = "object.covered_car"
@@ -977,76 +916,88 @@ y = 20
 rot = 0
 
 [[object]]
-key = "object.market_weeds"
-x = 14
+key = "object.cot"
+x = 43
 y = 20
 rot = 0
-nudge = [-20, -23]
-yaw = 39
-scale = 125
 
 [[object]]
-key = "object.market_weeds"
-x = 18
+key = "object.grey_block"
+x = 45
 y = 20
 rot = 0
-nudge = [22, -2]
-yaw = -43
-scale = 130
 
 [[object]]
-key = "object.market_weeds"
-x = 29
+key = "object.grey_block"
+x = 46
 y = 20
 rot = 0
-nudge = [7, -1]
-yaw = -2
-scale = 126
 
 [[object]]
-key = "object.chain_fence"
-x = 30
-y = 20
-rot = 3
-
-[[object]]
-key = "object.market_weeds"
-x = 31
+key = "object.grey_block"
+x = 47
 y = 20
 rot = 0
-nudge = [22, 12]
-yaw = 17
-scale = 131
 
 [[object]]
-key = "object.junction_cinders"
-x = 37
+key = "object.grey_block"
+x = 48
 y = 20
 rot = 0
-nudge = [-20, 8]
-yaw = -33
-scale = 162
 
 [[object]]
-key = "object.market_weeds"
-x = 39
+key = "object.grey_block"
+x = 49
 y = 20
 rot = 0
-nudge = [9, -10]
-yaw = -25
-scale = 89
 
 [[object]]
-key = "object.pine"
-x = 0
+key = "object.grey_block"
+x = 50
+y = 20
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 51
+y = 20
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 52
+y = 20
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 53
+y = 20
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 54
+y = 20
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 55
+y = 20
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 56
+y = 20
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
 y = 21
 rot = 0
-
-[[object]]
-key = "object.chain_fence"
-x = 8
-y = 21
-rot = 1
 
 [[object]]
 key = "object.slag_heap"
@@ -1055,94 +1006,124 @@ y = 21
 rot = 0
 
 [[object]]
-key = "object.market_weeds"
-x = 17
-y = 21
-rot = 0
-nudge = [-10, 6]
-yaw = -9
-scale = 107
-
-[[object]]
-key = "object.market_weeds"
-x = 20
-y = 21
-rot = 0
-nudge = [8, 15]
-yaw = 12
-scale = 129
-
-[[object]]
 key = "object.cable_spool"
 x = 28
 y = 21
 rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 30
-y = 21
-rot = 3
-
-[[object]]
-key = "object.market_weeds"
-x = 30
-y = 21
-rot = 0
-nudge = [19, -13]
-yaw = 38
-scale = 124
-
-[[object]]
-key = "object.grass_tuft"
-x = 37
+key = "object.yard_lamp"
+x = 41
 y = 21
 rot = 0
 
 [[object]]
-key = "object.dead_tree"
+key = "object.grey_block"
+x = 45
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 46
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 47
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 48
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 49
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 50
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 51
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 52
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 53
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 54
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 55
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 56
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 57
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 58
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 59
+y = 21
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 5
 y = 22
-rot = 3
-
-[[object]]
-key = "object.chain_fence"
-x = 8
-y = 22
-rot = 1
-
-[[object]]
-key = "object.junction_cinders"
-x = 12
-y = 22
 rot = 0
-nudge = [17, -12]
-yaw = 25
-scale = 124
-
-[[object]]
-key = "object.junction_railscrap"
-x = 17
-y = 22
-rot = 0
-nudge = [-9, -15]
-yaw = -32
-scale = 88
 
 [[object]]
 key = "object.yard_lamp"
-x = 24
+x = 22
 y = 22
 rot = 0
 
 [[object]]
-key = "object.market_weeds"
-x = 27
+key = "object.grey_block"
+x = 23
 y = 22
 rot = 0
-nudge = [-19, -8]
-yaw = -24
-scale = 128
 
 [[object]]
 key = "object.rusty_drum"
@@ -1151,60 +1132,100 @@ y = 22
 rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 30
-y = 22
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 35
+key = "object.grey_block"
+x = 45
 y = 22
 rot = 0
 
 [[object]]
-key = "object.market_weeds"
-x = 37
+key = "object.grey_block"
+x = 46
 y = 22
 rot = 0
-nudge = [2, 20]
-yaw = 12
-scale = 82
 
 [[object]]
-key = "object.pine"
-x = 2
-y = 23
+key = "object.grey_block"
+x = 47
+y = 22
 rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 8
-y = 23
-rot = 1
-
-[[object]]
-key = "object.junction_sleepers"
-x = 15
-y = 23
-rot = 0
-nudge = [7, 8]
-scale = 97
-
-[[object]]
-key = "object.crate"
-x = 17
-y = 23
+key = "object.grey_block"
+x = 48
+y = 22
 rot = 0
 
 [[object]]
-key = "object.market_puddle"
-x = 18
+key = "object.grey_block"
+x = 49
+y = 22
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 50
+y = 22
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 51
+y = 22
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 52
+y = 22
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 53
+y = 22
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 54
+y = 22
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 55
+y = 22
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 56
+y = 22
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 57
+y = 22
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 58
+y = 22
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 59
+y = 22
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
 y = 23
 rot = 0
-nudge = [-3, -11]
-yaw = 24
-scale = 98
 
 [[object]]
 key = "object.jerrycan"
@@ -1215,6 +1236,12 @@ rot = 0
 [[object]]
 key = "object.workbench"
 x = 21
+y = 23
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 23
 y = 23
 rot = 0
 
@@ -1231,2002 +1258,2073 @@ y = 23
 rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 30
+key = "object.grey_block"
+x = 45
 y = 23
-rot = 3
+rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 33
+key = "object.grey_block"
+x = 46
 y = 23
-rot = 1
+rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 0
+key = "object.grey_block"
+x = 47
+y = 23
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 48
+y = 23
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 49
+y = 23
+rot = 0
+
+[[object]]
+key = "object.grey_clinic"
+x = 49
+y = 23
+rot = 0
+nudge = [0, 10]
+yaw = -5
+
+[[object]]
+key = "object.grey_block"
+x = 50
+y = 23
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 51
+y = 23
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 52
+y = 23
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 53
+y = 23
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 54
+y = 23
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 55
+y = 23
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 56
+y = 23
+rot = 0
+
+[[object]]
+key = "object.grey_house_g"
+x = 56
+y = 23
+rot = 0
+nudge = [10, -50]
+yaw = 10
+
+[[object]]
+key = "object.grey_block"
+x = 57
+y = 23
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 58
+y = 23
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
 y = 24
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 8
+key = "object.grey_block"
+x = 6
 y = 24
-rot = 1
+rot = 0
 
 [[object]]
-key = "object.junction_cinders"
+key = "object.grey_block"
+x = 9
+y = 24
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 10
+y = 24
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 11
 y = 24
 rot = 0
-nudge = [16, -11]
-yaw = -12
-scale = 111
 
 [[object]]
-key = "object.yard_lamp"
-x = 13
-y = 24
-rot = 0
-
-[[object]]
-key = "object.market_weeds"
+key = "object.grey_block"
 x = 23
 y = 24
 rot = 0
-nudge = [-6, -18]
-yaw = -9
-scale = 80
 
 [[object]]
-key = "object.market_weeds"
-x = 26
+key = "object.grey_block"
+x = 45
 y = 24
 rot = 0
-nudge = [-15, 9]
-yaw = -33
-scale = 120
 
 [[object]]
-key = "object.chain_fence"
-x = 30
-y = 24
-rot = 3
-
-[[object]]
-key = "object.market_puddle"
-x = 31
+key = "object.grey_block"
+x = 46
 y = 24
 rot = 0
-nudge = [-17, -19]
-yaw = 35
-scale = 124
 
 [[object]]
-key = "object.market_weeds"
-x = 31
+key = "object.grey_block"
+x = 47
 y = 24
 rot = 0
-nudge = [-4, 15]
-yaw = -18
-scale = 118
 
 [[object]]
-key = "object.junction_cinders"
-x = 33
+key = "object.grey_block"
+x = 48
 y = 24
 rot = 0
-nudge = [-15, -6]
-yaw = -19
-scale = 110
 
 [[object]]
-key = "object.market_weeds"
+key = "object.grey_block"
 x = 49
 y = 24
-rot = 2
-nudge = [10, 25]
-scale = 110
+rot = 0
 
 [[object]]
-key = "object.market_weeds"
+key = "object.grey_block"
+x = 50
+y = 24
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 51
 y = 24
-rot = 2
-nudge = [-10, 25]
-scale = 110
+rot = 0
 
 [[object]]
-key = "object.pine_small"
-x = 5
+key = "object.grey_block"
+x = 52
+y = 24
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 53
+y = 24
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 54
+y = 24
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 55
+y = 24
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 56
+y = 24
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 57
+y = 24
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 58
+y = 24
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 6
 y = 25
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.chain_fence"
+key = "object.grey_block"
+x = 7
+y = 25
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 8
 y = 25
 rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 8
-y = 25
-rot = 1
-
-[[object]]
-key = "object.chain_fence"
+key = "object.grey_block"
 x = 9
 y = 25
 rot = 0
 
 [[object]]
-key = "object.chain_fence"
+key = "object.grey_block"
 x = 10
 y = 25
 rot = 0
 
 [[object]]
-key = "object.chain_fence"
+key = "object.grey_block"
 x = 11
 y = 25
 rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 12
-y = 25
-rot = 0
-
-[[object]]
-key = "object.chain_fence"
-x = 13
-y = 25
-rot = 0
-
-[[object]]
-key = "object.chain_fence"
-x = 14
-y = 25
-rot = 0
-
-[[object]]
-key = "object.chain_fence"
-x = 15
-y = 25
-rot = 0
-
-[[object]]
-key = "object.junction_railscrap"
-x = 15
-y = 25
-rot = 0
-nudge = [22, -11]
-yaw = 13
-scale = 103
-
-[[object]]
-key = "object.chain_fence"
-x = 16
-y = 25
-rot = 0
-
-[[object]]
-key = "object.chain_fence"
-x = 17
-y = 25
-rot = 0
-
-[[object]]
-key = "object.chain_fence"
-x = 18
-y = 25
-rot = 0
-
-[[object]]
-key = "object.chain_fence"
-x = 19
-y = 25
-rot = 0
-
-[[object]]
-key = "object.chain_fence"
-x = 20
-y = 25
-rot = 0
-
-[[object]]
-key = "object.chain_fence"
-x = 21
-y = 25
-rot = 0
-
-[[object]]
-key = "object.chain_fence"
-x = 22
-y = 25
-rot = 0
-
-[[object]]
-key = "object.chain_fence"
+key = "object.grey_block"
 x = 23
 y = 25
 rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 24
-y = 25
-rot = 0
-
-[[object]]
-key = "object.junction_cinders"
-x = 24
-y = 25
-rot = 0
-nudge = [14, 4]
-yaw = -3
-scale = 167
-
-[[object]]
-key = "object.chain_fence"
+key = "object.scales"
 x = 28
 y = 25
 rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 29
+key = "object.grey_block"
+x = 45
 y = 25
 rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 30
+key = "object.grey_block"
+x = 46
 y = 25
 rot = 0
 
 [[object]]
-key = "object.chain_fence"
-x = 30
-y = 25
-rot = 3
-
-[[object]]
-key = "object.market_lantern"
-x = 41
-y = 25
-rot = 2
-nudge = [-35, -45]
-yaw = 8
-
-[[object]]
-key = "object.market_light_pool"
-x = 41
-y = 25
-rot = 0
-nudge = [-35, 15]
-scale = 95
-
-[[object]]
-key = "object.market_weeds"
-x = 42
-y = 25
-rot = 2
-nudge = [13, -40]
-yaw = -17
-scale = 107
-
-[[object]]
-key = "object.market_pallets"
-x = 44
-y = 25
-rot = 2
-nudge = [-26, -40]
-yaw = 17
-scale = 104
-
-[[object]]
-key = "object.market_crates"
+key = "object.grey_block"
 x = 47
 y = 25
-rot = 2
-nudge = [-23, -40]
-yaw = -15
-scale = 98
+rot = 0
 
 [[object]]
-key = "object.market_bench"
+key = "object.grey_block"
 x = 48
 y = 25
-rot = 2
-nudge = [20, -40]
-yaw = -12
-scale = 99
+rot = 0
 
 [[object]]
-key = "object.market_house_bone"
+key = "object.grey_block"
 x = 49
 y = 25
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.market_lantern"
-x = 51
+key = "object.grey_block"
+x = 50
 y = 25
-rot = 2
-nudge = [-35, -45]
-yaw = -3
+rot = 0
 
 [[object]]
-key = "object.market_light_pool"
+key = "object.grey_block"
 x = 51
 y = 25
 rot = 0
-nudge = [-35, 15]
-scale = 95
 
 [[object]]
-key = "object.market_crates"
+key = "object.grey_block"
 x = 52
 y = 25
-rot = 2
-nudge = [-19, -40]
-yaw = 14
+rot = 0
 
 [[object]]
-key = "object.market_weeds"
+key = "object.grey_block"
 x = 53
 y = 25
-rot = 2
-nudge = [39, -40]
-yaw = -2
-scale = 93
+rot = 0
 
 [[object]]
-key = "object.market_sacks"
+key = "object.grey_block"
+x = 56
+y = 25
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 57
 y = 25
-rot = 2
-nudge = [-17, -40]
-yaw = 5
-scale = 95
+rot = 0
 
 [[object]]
-key = "object.market_weeds"
+key = "object.grey_block"
 x = 58
 y = 25
-rot = 2
-nudge = [20, -40]
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 6
+y = 26
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 7
+y = 26
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 8
+y = 26
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 9
+y = 26
+rot = 0
+
+[[object]]
+key = "object.grey_house_f"
+x = 9
+y = 26
+rot = 0
+nudge = [-50, -30]
 yaw = -5
-scale = 113
 
 [[object]]
-key = "object.market_house_ochre"
-x = 59
-y = 25
-rot = 2
+key = "object.grey_block"
+x = 10
+y = 26
+rot = 0
 
 [[object]]
-key = "object.crate"
-x = 60
-y = 25
+key = "object.grey_block"
+x = 11
+y = 26
 rot = 0
 
 [[object]]
-key = "object.market_weeds"
-x = 15
-y = 26
-rot = 1
-nudge = [25, -10]
-scale = 110
-
-[[object]]
-key = "object.market_house_ochre"
-x = 16
-y = 26
-rot = 1
-
-[[object]]
-key = "object.market_paving_c"
-x = 17
-y = 26
-rot = 1
-nudge = [45, 13]
-yaw = 3
-scale = 111
-
-[[object]]
-key = "object.market_weeds"
-x = 18
+key = "object.grey_block"
+x = 23
 y = 26
 rot = 0
-nudge = [-12, -3]
-yaw = 5
-scale = 125
 
 [[object]]
-key = "object.junction_sleepers"
-x = 24
+key = "object.grey_wall_2"
+x = 23
 y = 26
 rot = 0
-nudge = [-5, -11]
-yaw = 33
-scale = 105
+nudge = [0, -30]
 
 [[object]]
-key = "object.junction_railscrap"
-x = 25
-y = 26
-rot = 0
-nudge = [-13, -7]
-yaw = 13
-scale = 90
-
-[[object]]
-key = "object.junction_railscrap"
-x = 32
-y = 26
-rot = 0
-nudge = [1, -3]
-yaw = -35
-scale = 87
-
-[[object]]
-key = "object.market_weeds"
-x = 33
-y = 26
-rot = 0
-nudge = [-10, -18]
-yaw = -39
-scale = 133
-
-[[object]]
-key = "object.junction_cinders"
-x = 39
-y = 26
-rot = 0
-nudge = [-23, -13]
-yaw = -32
-scale = 110
-
-[[object]]
-key = "object.market_paving_b"
-x = 43
-y = 26
-rot = 2
-nudge = [19, 45]
-yaw = -4
-scale = 111
-
-[[object]]
-key = "object.junction_sleepers"
-x = 44
-y = 26
-rot = 0
-nudge = [-3, -5]
-yaw = -12
-scale = 96
-
-[[object]]
-key = "object.market_light_pool"
+key = "object.grey_block"
 x = 45
 y = 26
 rot = 0
-nudge = [0, -45]
-scale = 85
 
 [[object]]
-key = "object.junction_railscrap"
+key = "object.grey_block"
 x = 46
 y = 26
 rot = 0
-nudge = [-3, 1]
-yaw = -29
-scale = 85
 
 [[object]]
-key = "object.market_paving_b"
+key = "object.grey_block"
+x = 47
+y = 26
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 48
+y = 26
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 49
 y = 26
-rot = 2
-nudge = [-1, 45]
-yaw = 1
-scale = 107
+rot = 0
 
 [[object]]
-key = "object.market_lamp"
+key = "object.grey_block"
 x = 50
 y = 26
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.junction_railscrap"
+key = "object.grey_block"
+x = 51
+y = 26
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 52
 y = 26
 rot = 0
-nudge = [-13, -3]
-yaw = -44
-scale = 114
 
 [[object]]
-key = "object.market_paving_b"
+key = "object.grey_block"
 x = 53
 y = 26
-rot = 1
-nudge = [-22, 45]
-yaw = -3
-scale = 109
-
-[[object]]
-key = "object.junction_sleepers"
-x = 55
-y = 26
 rot = 0
-nudge = [-9, -8]
-yaw = -18
-scale = 99
 
 [[object]]
-key = "object.market_light_pool"
-x = 55
-y = 26
+key = "object.grey_block"
+x = 6
+y = 27
 rot = 0
-nudge = [0, -45]
-scale = 85
 
 [[object]]
-key = "object.market_paving_b"
-x = 56
-y = 26
-rot = 2
-nudge = [19, 45]
-yaw = 4
-scale = 103
-
-[[object]]
-key = "object.market_paving_b"
-x = 59
-y = 26
-rot = 3
-nudge = [-21, 45]
-yaw = 4
-scale = 107
-
-[[object]]
-key = "object.junction_cinders"
-x = 60
-y = 26
+key = "object.grey_block"
+x = 7
+y = 27
 rot = 0
-nudge = [24, 0]
-yaw = 29
-scale = 175
 
 [[object]]
-key = "object.grass_tuft"
-x = 3
+key = "object.grey_block"
+x = 8
 y = 27
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.market_crates"
-x = 16
+key = "object.grey_block"
+x = 9
 y = 27
-rot = 1
-nudge = [-40, -20]
-yaw = -17
-scale = 104
+rot = 0
 
 [[object]]
-key = "object.shed_wall"
-x = 18
+key = "object.grey_block"
+x = 10
 y = 27
-rot = 1
+rot = 0
 
 [[object]]
-key = "object.shed_wall"
-x = 18
+key = "object.grey_block"
+x = 11
 y = 27
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.shed_wall"
-x = 19
+key = "object.grey_block"
+x = 23
 y = 27
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.shed_wall"
-x = 20
+key = "object.cot"
+x = 43
 y = 27
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.shed_wall"
-x = 21
+key = "object.grey_block"
+x = 45
 y = 27
-rot = 2
+rot = 0
 
 [[object]]
-key = "object.awning"
-x = 22
+key = "object.grey_block"
+x = 46
 y = 27
-rot = 1
+rot = 0
 
 [[object]]
-key = "object.shed_wall"
-x = 22
+key = "object.grey_block"
+x = 47
 y = 27
-rot = 2
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 48
+y = 27
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 49
+y = 27
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 23
+y = 28
+rot = 0
 
 [[object]]
 key = "object.yard_lamp"
-x = 24
-y = 27
+x = 35
+y = 28
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 6
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 7
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 8
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 9
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 10
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 11
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 12
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 13
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 14
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_wall_0"
+x = 14
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 15
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 16
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 17
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 18
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 19
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 20
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 21
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 22
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 23
+y = 29
+rot = 0
+
+[[object]]
+key = "object.yard_lamp"
+x = 48
+y = 29
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 13
+y = 30
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 14
+y = 30
+rot = 0
+
+[[object]]
+key = "object.terminal"
+x = 26
+y = 30
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 3
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 4
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 6
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 7
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 9
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 10
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 11
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 12
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 13
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 14
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 17
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 18
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 19
+y = 31
+rot = 0
+
+[[object]]
+key = "object.yard_lamp"
+x = 27
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 45
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 46
+y = 31
+rot = 0
+
+[[object]]
+key = "object.yard_lamp"
+x = 57
+y = 31
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 3
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 4
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 6
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 7
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 10
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 11
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 12
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 13
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 14
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 17
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 18
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 19
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 20
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 21
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 22
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 34
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 35
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 36
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 37
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 38
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 39
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 40
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 41
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 42
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 43
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 44
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 45
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 46
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 49
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 50
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 51
+y = 32
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 3
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 4
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_house_e"
+x = 5
+y = 33
+rot = 0
+nudge = [10, -10]
+yaw = 7
+
+[[object]]
+key = "object.grey_block"
+x = 6
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 7
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 10
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 11
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 12
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_house_d"
+x = 12
+y = 33
+rot = 0
+nudge = [10, -50]
+yaw = -9
+
+[[object]]
+key = "object.grey_block"
+x = 13
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 14
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 15
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 16
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 17
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 18
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 19
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 20
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 21
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 22
+y = 33
+rot = 0
+
+[[object]]
+key = "object.stall_counter"
+x = 23
+y = 33
+rot = 3
+
+[[object]]
+key = "object.grey_block"
+x = 35
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 36
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 37
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 38
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 39
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 40
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 41
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 42
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 43
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 44
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 45
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 46
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 49
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 50
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 51
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 52
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 53
+y = 33
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 3
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 4
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 6
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 7
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 10
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 11
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 12
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 13
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 14
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 15
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 16
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 17
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 18
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_bel"
+x = 19
+y = 34
+rot = 0
+nudge = [-20, -10]
+yaw = 11
+
+[[object]]
+key = "object.grey_block"
+x = 19
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 20
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 21
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_awning"
+x = 23
+y = 34
+rot = 0
+nudge = [10, 10]
+yaw = 11
+
+[[object]]
+key = "object.stall_counter"
+x = 23
+y = 34
+rot = 3
+
+[[object]]
+key = "object.teller_window"
+x = 34
+y = 34
+rot = 1
+
+[[object]]
+key = "object.grey_block"
+x = 35
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 36
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 37
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 38
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 39
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 40
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_bank"
+x = 41
+y = 34
+rot = 0
+nudge = [-50, 10]
+yaw = -3
+
+[[object]]
+key = "object.grey_block"
+x = 41
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 42
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 43
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 44
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 45
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 46
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 49
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 50
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 51
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_house_h"
+x = 51
+y = 34
+rot = 0
+nudge = [-30, 30]
+yaw = 7
+
+[[object]]
+key = "object.grey_block"
+x = 52
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 53
+y = 34
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 3
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 4
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 6
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 7
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 10
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 11
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 16
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 17
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 18
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 19
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 20
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 21
+y = 35
+rot = 0
+
+[[object]]
+key = "object.stall_counter"
+x = 23
+y = 35
+rot = 3
+
+[[object]]
+key = "object.grey_block"
+x = 35
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 36
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 37
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 38
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 39
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 40
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 41
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 42
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 43
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 44
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 45
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 46
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 48
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 49
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 50
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 51
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 52
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 53
+y = 35
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 0
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 1
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 2
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 3
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 4
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 8
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 9
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 10
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 16
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 17
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 18
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 19
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 20
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 21
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 35
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 36
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 37
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 38
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 39
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 40
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 41
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 42
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 43
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 44
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 45
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 46
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 47
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 48
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 49
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 50
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 51
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 52
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 53
+y = 36
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 0
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 1
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 2
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_cargo_6"
+x = 2
+y = 37
+rot = 0
+nudge = [10, -50]
+yaw = -3
+
+[[object]]
+key = "object.grey_block"
+x = 3
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 4
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 8
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 9
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 10
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 11
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_cargo_5"
+x = 11
+y = 37
+rot = 0
+nudge = [-50, -10]
+yaw = 2
+
+[[object]]
+key = "object.grey_block"
+x = 12
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 13
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 20
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 21
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 35
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 36
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 37
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 38
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 39
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 40
+y = 37
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 53
+y = 37
 rot = 0
 
 [[object]]
 key = "object.camera_pole"
 x = 26
-y = 27
+y = 38
 rot = 0
 
 [[object]]
-key = "object.market_weeds"
-x = 47
-y = 27
+key = "object.grey_block"
+x = 58
+y = 38
 rot = 0
-nudge = [21, -3]
-yaw = -1
-scale = 128
 
 [[object]]
-key = "object.market_weeds"
-x = 49
-y = 27
+key = "object.grey_block"
+x = 5
+y = 39
 rot = 0
-nudge = [10, -25]
-yaw = -32
-scale = 96
 
 [[object]]
-key = "object.junction_cinders"
-x = 52
-y = 27
+key = "object.grey_block"
+x = 6
+y = 39
 rot = 0
-nudge = [-14, -22]
-yaw = -27
-scale = 161
 
 [[object]]
-key = "object.junction_luggage"
-x = 59
-y = 27
+key = "object.grey_block"
+x = 7
+y = 39
 rot = 0
-nudge = [2, -5]
-yaw = -5
-scale = 109
 
 [[object]]
-key = "object.junction_sleepers"
-x = 60
-y = 27
+key = "object.grey_block"
+x = 8
+y = 39
 rot = 0
-nudge = [1, -7]
-yaw = -9
-scale = 106
 
 [[object]]
-key = "object.market_weeds"
-x = 20
-y = 28
+key = "object.grey_block"
+x = 9
+y = 39
 rot = 0
-nudge = [-5, -13]
-yaw = -29
-scale = 81
 
 [[object]]
-key = "object.awning"
-x = 22
-y = 28
-rot = 1
-
-[[object]]
-key = "object.market_weeds"
-x = 26
-y = 28
-rot = 0
-nudge = [12, 14]
-yaw = -22
-scale = 111
-
-[[object]]
-key = "object.market_weeds"
-x = 40
-y = 28
-rot = 0
-nudge = [5, 13]
-yaw = -41
-scale = 104
-
-[[object]]
-key = "object.market_weeds"
-x = 55
-y = 28
-rot = 0
-nudge = [-5, 1]
-yaw = 23
-scale = 118
-
-[[object]]
-key = "object.junction_railscrap"
-x = 56
-y = 28
-rot = 0
-nudge = [-24, -23]
-yaw = 33
-scale = 102
-
-[[object]]
-key = "object.junction_cinders"
-x = 59
-y = 28
-rot = 0
-nudge = [-6, -21]
-yaw = 18
-scale = 126
-
-[[object]]
-key = "object.market_weeds"
-x = 59
-y = 28
-rot = 0
-nudge = [-18, 0]
-yaw = 15
-scale = 82
-
-[[object]]
-key = "object.shed_wall"
-x = 18
-y = 29
-rot = 1
-
-[[object]]
-key = "object.awning"
-x = 22
-y = 29
-rot = 1
-
-[[object]]
-key = "object.teller_window"
-x = 22
-y = 29
-rot = 1
-
-[[object]]
-key = "object.junction_cinders"
-x = 26
-y = 29
-rot = 0
-nudge = [18, 9]
-yaw = 19
-scale = 147
-
-[[object]]
-key = "object.market_weeds"
-x = 27
-y = 29
-rot = 0
-nudge = [-11, -8]
-yaw = 31
-scale = 97
-
-[[object]]
-key = "object.market_weeds"
-x = 31
-y = 29
-rot = 0
-nudge = [25, -17]
-yaw = 5
-scale = 128
-
-[[object]]
-key = "object.junction_railscrap"
-x = 34
-y = 29
-rot = 0
-nudge = [2, 17]
-yaw = -1
-scale = 103
-
-[[object]]
-key = "object.junction_railscrap"
-x = 39
-y = 29
-rot = 0
-nudge = [17, -24]
-yaw = 37
-scale = 94
-
-[[object]]
-key = "object.market_weeds"
-x = 39
-y = 29
-rot = 0
-nudge = [25, 21]
-yaw = 26
-scale = 130
-
-[[object]]
-key = "object.burn_barrel"
-x = 43
-y = 29
-rot = 0
-
-[[object]]
-key = "object.awning"
-x = 48
-y = 29
-rot = 3
-
-[[object]]
-key = "object.shed_wall"
-x = 48
-y = 29
-rot = 2
-
-[[object]]
-key = "object.shed_wall"
-x = 49
-y = 29
-rot = 2
-
-[[object]]
-key = "object.shed_wall"
-x = 50
-y = 29
-rot = 2
-
-[[object]]
-key = "object.shed_wall"
-x = 51
-y = 29
-rot = 2
-
-[[object]]
-key = "object.shed_wall"
-x = 52
-y = 29
-rot = 2
-
-[[object]]
-key = "object.shed_wall"
-x = 53
-y = 29
-rot = 2
-
-[[object]]
-key = "object.shed_wall"
-x = 53
-y = 29
-rot = 3
-
-[[object]]
-key = "object.market_light_pool"
-x = 17
-y = 30
-rot = 0
-nudge = [-45, 0]
-scale = 85
-
-[[object]]
-key = "object.junction_cinders"
-x = 18
-y = 30
-rot = 0
-nudge = [7, -12]
-yaw = 6
-scale = 115
-
-[[object]]
-key = "object.shed_wall"
-x = 18
-y = 30
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 18
-y = 30
-rot = 1
-
-[[object]]
-key = "object.shed_wall"
-x = 19
-y = 30
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 20
-y = 30
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 21
-y = 30
-rot = 0
-
-[[object]]
-key = "object.awning"
-x = 22
-y = 30
-rot = 1
-
-[[object]]
-key = "object.shed_wall"
-x = 22
-y = 30
-rot = 0
-
-[[object]]
-key = "object.stall_counter"
-x = 22
-y = 30
-rot = 1
-
-[[object]]
-key = "object.market_weeds"
-x = 30
-y = 30
-rot = 0
-nudge = [-18, 5]
-yaw = -43
-scale = 129
-
-[[object]]
-key = "object.junction_cinders"
-x = 32
-y = 30
-rot = 0
-nudge = [20, 9]
-yaw = 43
-scale = 174
-
-[[object]]
-key = "object.market_weeds"
-x = 40
-y = 30
-rot = 0
-nudge = [-11, -3]
-yaw = -14
-scale = 119
-
-[[object]]
-key = "object.market_weeds"
-x = 42
-y = 30
-rot = 0
-nudge = [-18, 4]
-yaw = 3
-scale = 111
-
-[[object]]
-key = "object.junction_luggage"
-x = 45
-y = 30
-rot = 0
-nudge = [-10, -7]
-yaw = 4
-scale = 105
-
-[[object]]
-key = "object.junction_sleepers"
-x = 46
-y = 30
-rot = 0
-nudge = [-8, 10]
-yaw = 24
-scale = 104
-
-[[object]]
-key = "object.yard_lamp"
-x = 47
-y = 30
-rot = 0
-
-[[object]]
-key = "object.awning"
-x = 48
-y = 30
-rot = 3
-
-[[object]]
-key = "object.cot"
-x = 51
-y = 30
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 53
-y = 30
-rot = 3
-
-[[object]]
-key = "object.junction_cinders"
-x = 62
-y = 30
-rot = 0
-nudge = [-13, -9]
-yaw = -23
-scale = 133
-
-[[object]]
-key = "object.junction_railscrap"
-x = 63
-y = 30
-rot = 0
-nudge = [-16, -23]
-yaw = 33
-scale = 87
-
-[[object]]
-key = "object.dead_tree"
-x = 4
-y = 31
-rot = 3
-
-[[object]]
-key = "object.market_lamp"
-x = 17
-y = 31
-rot = 1
-
-[[object]]
-key = "object.market_weeds"
-x = 19
-y = 31
-rot = 0
-nudge = [5, -11]
-yaw = 6
-scale = 101
-
-[[object]]
-key = "object.market_puddle"
-x = 24
-y = 31
-rot = 0
-nudge = [3, -8]
-yaw = 15
-scale = 111
-
-[[object]]
-key = "object.market_weeds"
-x = 29
-y = 31
-rot = 0
-nudge = [20, 7]
-yaw = -41
-scale = 129
-
-[[object]]
-key = "object.junction_cinders"
-x = 34
-y = 31
-rot = 0
-nudge = [0, 5]
-yaw = 27
-scale = 111
-
-[[object]]
-key = "object.market_weeds"
-x = 38
-y = 31
-rot = 0
-nudge = [-20, 6]
-yaw = 10
-scale = 85
-
-[[object]]
-key = "object.junction_cinders"
-x = 43
-y = 31
-rot = 0
-nudge = [-6, 0]
-yaw = 15
-scale = 141
-
-[[object]]
-key = "object.awning"
-x = 48
-y = 31
-rot = 3
-
-[[object]]
-key = "object.junction_cinders"
-x = 50
-y = 31
-rot = 0
-nudge = [2, -8]
-yaw = -6
-scale = 109
-
-[[object]]
-key = "object.junction_luggage"
-x = 52
-y = 31
-rot = 0
-nudge = [10, -11]
-yaw = -17
-
-[[object]]
-key = "object.shed_wall"
-x = 53
-y = 31
-rot = 3
-
-[[object]]
-key = "object.market_crates"
-x = 16
-y = 32
-rot = 1
-nudge = [-40, -16]
-yaw = 6
-
-[[object]]
-key = "object.market_paving_c"
-x = 17
-y = 32
-rot = 2
-nudge = [45, 17]
-yaw = 4
-scale = 104
-
-[[object]]
-key = "object.market_weeds"
-x = 22
-y = 32
-rot = 0
-nudge = [11, 21]
-yaw = 37
-scale = 115
-
-[[object]]
-key = "object.market_weeds"
-x = 36
-y = 32
-rot = 0
-nudge = [3, -12]
-yaw = 9
-
-[[object]]
-key = "object.market_weeds"
-x = 39
-y = 32
-rot = 0
-nudge = [22, -24]
-yaw = 9
-scale = 130
-
-[[object]]
-key = "object.market_weeds"
-x = 44
-y = 32
-rot = 0
-nudge = [11, 15]
-yaw = 35
-scale = 116
-
-[[object]]
-key = "object.junction_cinders"
-x = 47
-y = 32
-rot = 0
-nudge = [-10, -8]
-yaw = -23
-scale = 107
-
-[[object]]
-key = "object.awning"
-x = 48
-y = 32
-rot = 3
-
-[[object]]
-key = "object.shed_wall"
-x = 53
-y = 32
-rot = 3
-
-[[object]]
-key = "object.market_weeds"
-x = 55
-y = 32
-rot = 0
-nudge = [7, -18]
-yaw = 18
-scale = 103
-
-[[object]]
-key = "object.pine"
-x = 3
-y = 33
-rot = 1
-
-[[object]]
-key = "object.shed_wall"
-x = 18
-y = 33
-rot = 1
-
-[[object]]
-key = "object.shed_wall"
-x = 18
-y = 33
-rot = 2
-
-[[object]]
-key = "object.market_weeds"
-x = 19
-y = 33
-rot = 0
-nudge = [23, 6]
-yaw = 19
-scale = 125
-
-[[object]]
-key = "object.shed_wall"
-x = 19
-y = 33
-rot = 2
-
-[[object]]
-key = "object.shed_wall"
-x = 20
-y = 33
-rot = 2
-
-[[object]]
-key = "object.shed_wall"
-x = 21
-y = 33
-rot = 2
-
-[[object]]
-key = "object.awning"
-x = 22
-y = 33
-rot = 1
-
-[[object]]
-key = "object.shed_wall"
-x = 22
-y = 33
-rot = 2
-
-[[object]]
-key = "object.junction_railscrap"
-x = 23
-y = 33
-rot = 0
-nudge = [-12, 9]
-yaw = 5
-scale = 107
-
-[[object]]
-key = "object.market_weeds"
-x = 30
-y = 33
-rot = 0
-nudge = [-19, 1]
-yaw = 19
-scale = 134
-
-[[object]]
-key = "object.market_puddle"
-x = 33
-y = 33
-rot = 0
-nudge = [-18, -23]
-yaw = 45
-scale = 112
-
-[[object]]
-key = "object.market_puddle"
-x = 45
-y = 33
-rot = 0
-nudge = [-7, -8]
-yaw = 39
-scale = 124
-
-[[object]]
-key = "object.awning"
-x = 48
-y = 33
-rot = 3
-
-[[object]]
-key = "object.shed_wall"
-x = 53
-y = 33
-rot = 3
-
-[[object]]
-key = "object.junction_railscrap"
-x = 59
-y = 33
-rot = 0
-nudge = [9, -7]
-yaw = -17
-scale = 111
-
-[[object]]
-key = "object.market_lantern"
-x = 16
-y = 34
-rot = 1
-nudge = [-45, 35]
-yaw = 17
-
-[[object]]
-key = "object.market_light_pool"
-x = 16
-y = 34
-rot = 0
-nudge = [15, 35]
-scale = 95
-
-[[object]]
-key = "object.junction_sleepers"
-x = 17
-y = 34
-rot = 0
-nudge = [-1, -11]
-yaw = -17
-scale = 103
-
-[[object]]
-key = "object.shed_wall"
-x = 18
-y = 34
-rot = 1
-
-[[object]]
-key = "object.awning"
-x = 22
-y = 34
-rot = 1
-
-[[object]]
-key = "object.market_weeds"
-x = 26
-y = 34
-rot = 0
-nudge = [-15, -5]
-yaw = -30
-scale = 127
-
-[[object]]
-key = "object.market_weeds"
-x = 38
-y = 34
-rot = 0
-nudge = [-15, -11]
-yaw = -22
-scale = 130
-
-[[object]]
-key = "object.junction_railscrap"
-x = 43
-y = 34
-rot = 0
-nudge = [14, -20]
-yaw = 36
-scale = 115
-
-[[object]]
-key = "object.awning"
-x = 48
-y = 34
-rot = 3
-
-[[object]]
-key = "object.cot"
-x = 50
-y = 34
-rot = 0
-
-[[object]]
-key = "object.market_weeds"
-x = 53
-y = 34
-rot = 0
-nudge = [-4, 23]
-yaw = 20
-scale = 122
-
-[[object]]
-key = "object.shed_wall"
-x = 53
-y = 34
-rot = 3
-
-[[object]]
-key = "object.junction_cinders"
-x = 55
-y = 34
-rot = 0
-nudge = [-1, 15]
-yaw = 9
-scale = 141
-
-[[object]]
-key = "object.market_weeds"
-x = 57
-y = 34
-rot = 0
-nudge = [8, 15]
-yaw = 16
-scale = 131
-
-[[object]]
-key = "object.market_puddle"
-x = 59
-y = 34
-rot = 0
-nudge = [-7, -17]
-yaw = 1
-scale = 111
-
-[[object]]
-key = "object.junction_luggage"
-x = 63
-y = 34
-rot = 0
-nudge = [11, -8]
-yaw = 16
-scale = 98
-
-[[object]]
-key = "object.market_weeds"
-x = 15
-y = 35
-rot = 1
-nudge = [25, -10]
-scale = 110
-
-[[object]]
-key = "object.market_house_teal"
-x = 16
-y = 35
-rot = 1
-
-[[object]]
-key = "object.market_paving_b"
-x = 17
-y = 35
-rot = 2
-nudge = [45, 14]
-yaw = 2
-scale = 106
-
-[[object]]
-key = "object.shed_wall"
-x = 18
-y = 35
-rot = 1
-
-[[object]]
-key = "object.crate"
-x = 19
-y = 35
-rot = 0
-
-[[object]]
-key = "object.awning"
-x = 22
-y = 35
-rot = 1
-
-[[object]]
-key = "object.stall_counter"
-x = 22
-y = 35
-rot = 1
-
-[[object]]
-key = "object.scales"
-x = 28
-y = 35
-rot = 0
-
-[[object]]
-key = "object.market_weeds"
-x = 39
-y = 35
-rot = 0
-nudge = [-2, 9]
-yaw = -7
-scale = 90
-
-[[object]]
-key = "object.market_weeds"
-x = 43
-y = 35
-rot = 0
-nudge = [-9, -7]
-yaw = 31
-scale = 134
-
-[[object]]
-key = "object.market_weeds"
-x = 46
-y = 35
-rot = 0
-nudge = [-2, -16]
-yaw = -38
-scale = 133
-
-[[object]]
-key = "object.awning"
-x = 48
-y = 35
-rot = 3
-
-[[object]]
-key = "object.shed_wall"
-x = 48
-y = 35
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 49
-y = 35
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 50
-y = 35
-rot = 0
-
-[[object]]
-key = "object.junction_railscrap"
-x = 51
-y = 35
-rot = 0
-nudge = [-9, -18]
-yaw = 26
-scale = 91
-
-[[object]]
-key = "object.shed_wall"
-x = 51
-y = 35
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 52
-y = 35
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 53
-y = 35
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 53
-y = 35
-rot = 3
-
-[[object]]
-key = "object.junction_railscrap"
-x = 63
-y = 35
-rot = 0
-nudge = [7, 1]
-yaw = -42
-
-[[object]]
-key = "object.market_weeds"
-x = 16
-y = 36
-rot = 1
-nudge = [-40, -20]
-yaw = 4
-scale = 107
-
-[[object]]
-key = "object.shed_wall"
-x = 18
-y = 36
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 18
-y = 36
-rot = 1
-
-[[object]]
-key = "object.shed_wall"
-x = 19
-y = 36
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 20
-y = 36
-rot = 0
-
-[[object]]
-key = "object.shed_wall"
-x = 21
-y = 36
-rot = 0
-
-[[object]]
-key = "object.awning"
-x = 22
-y = 36
-rot = 1
-
-[[object]]
-key = "object.shed_wall"
-x = 22
-y = 36
-rot = 0
-
-[[object]]
-key = "object.stall_counter"
-x = 22
-y = 36
-rot = 1
-
-[[object]]
-key = "object.market_weeds"
-x = 26
-y = 36
-rot = 0
-nudge = [12, 19]
-yaw = 1
-scale = 135
-
-[[object]]
-key = "object.terminal"
-x = 27
-y = 36
-rot = 0
-
-[[object]]
-key = "object.market_weeds"
-x = 29
-y = 36
-rot = 0
-nudge = [-3, 21]
-yaw = 15
-scale = 102
-
-[[object]]
-key = "object.market_weeds"
-x = 31
-y = 36
+key = "object.grey_block"
+x = 10
+y = 39
 rot = 0
-nudge = [-12, 8]
-yaw = -36
-scale = 114
 
 [[object]]
-key = "object.market_weeds"
-x = 36
-y = 36
+key = "object.grey_block"
+x = 12
+y = 39
 rot = 0
-nudge = [-14, 23]
-yaw = 27
-scale = 131
 
 [[object]]
 key = "object.vending_machine"
-x = 38
-y = 36
-rot = 0
-
-[[object]]
-key = "object.junction_luggage"
-x = 41
-y = 36
-rot = 0
-nudge = [10, 4]
-yaw = -2
-scale = 96
-
-[[object]]
-key = "object.market_weeds"
-x = 45
-y = 36
-rot = 0
-nudge = [-14, -10]
-yaw = -9
-scale = 129
-
-[[object]]
-key = "object.junction_cinders"
-x = 47
-y = 36
-rot = 0
-nudge = [18, -23]
-yaw = 16
-scale = 159
-
-[[object]]
-key = "object.market_weeds"
-x = 54
-y = 36
-rot = 0
-nudge = [-11, -13]
-yaw = -6
-scale = 104
-
-[[object]]
-key = "object.market_weeds"
-x = 58
-y = 36
-rot = 0
-nudge = [1, -12]
-yaw = 43
-scale = 88
-
-[[object]]
-key = "object.broadleaf"
-x = 0
-y = 37
-rot = 1
-
-[[object]]
-key = "object.pine"
-x = 3
-y = 37
-rot = 0
-
-[[object]]
-key = "object.yard_lamp"
-x = 24
-y = 37
-rot = 0
-
-[[object]]
-key = "object.junction_luggage"
-x = 25
-y = 37
-rot = 0
-nudge = [10, 7]
-yaw = 24
-
-[[object]]
-key = "object.junction_cinders"
-x = 27
-y = 37
-rot = 0
-nudge = [6, 9]
-yaw = -31
-scale = 176
-
-[[object]]
-key = "object.junction_cinders"
-x = 34
-y = 37
-rot = 0
-nudge = [23, 19]
-yaw = -14
-scale = 118
-
-[[object]]
-key = "object.junction_sleepers"
-x = 38
-y = 37
-rot = 0
-nudge = [-10, 0]
-yaw = 32
-scale = 109
-
-[[object]]
-key = "object.market_puddle"
 x = 39
-y = 37
-rot = 0
-nudge = [-23, -15]
-yaw = -32
-scale = 90
-
-[[object]]
-key = "object.yard_lamp"
-x = 41
-y = 37
+y = 39
 rot = 0
 
 [[object]]
 key = "object.ad_screen"
-x = 42
-y = 37
-rot = 0
-
-[[object]]
-key = "object.market_weeds"
-x = 55
-y = 37
-rot = 0
-nudge = [-16, -16]
-yaw = -42
-scale = 135
-
-[[object]]
-key = "object.yard_lamp"
-x = 56
-y = 37
-rot = 0
-
-[[object]]
-key = "object.junction_sleepers"
-x = 63
-y = 37
-rot = 0
-nudge = [-4, 2]
-yaw = -18
-scale = 102
-
-[[object]]
-key = "object.market_paving_a"
-x = 17
-y = 38
-rot = 1
-nudge = [45, 19]
-yaw = -3
-scale = 105
-
-[[object]]
-key = "object.market_weeds"
-x = 17
-y = 38
-rot = 0
-nudge = [18, -1]
-yaw = -27
-scale = 106
-
-[[object]]
-key = "object.grass_tuft"
-x = 18
-y = 38
-rot = 2
-
-[[object]]
-key = "object.market_weeds"
-x = 32
-y = 38
-rot = 0
-nudge = [-16, -13]
-yaw = -31
-scale = 98
-
-[[object]]
-key = "object.junction_cinders"
-x = 40
-y = 38
-rot = 0
-nudge = [16, 17]
-yaw = -43
-scale = 107
-
-[[object]]
-key = "object.market_weeds"
-x = 40
-y = 38
-rot = 0
-nudge = [7, 10]
-yaw = -4
-scale = 85
-
-[[object]]
-key = "object.market_weeds"
-x = 48
-y = 38
-rot = 0
-nudge = [-22, 18]
-yaw = 33
-scale = 127
-
-[[object]]
-key = "object.market_puddle"
-x = 53
-y = 38
-rot = 0
-nudge = [21, -7]
-yaw = 26
-scale = 91
-
-[[object]]
-key = "object.market_weeds"
-x = 60
-y = 38
-rot = 0
-nudge = [20, -5]
-yaw = -4
-scale = 122
-
-[[object]]
-key = "object.pine_small"
-x = 4
-y = 39
-rot = 3
-
-[[object]]
-key = "object.crate"
-x = 17
+x = 44
 y = 39
 rot = 0
 
 [[object]]
-key = "object.market_light_pool"
-x = 17
+key = "object.grey_block"
+x = 52
 y = 39
 rot = 0
-nudge = [-45, 0]
-scale = 85
-
-[[object]]
-key = "object.bench"
-x = 22
-y = 39
-rot = 0
-
-[[object]]
-key = "object.junction_sleepers"
-x = 29
-y = 39
-rot = 0
-nudge = [-10, 5]
-yaw = -17
-scale = 110
-
-[[object]]
-key = "object.cargo_stack"
-x = 45
-y = 39
-rot = 0
-
-[[object]]
-key = "object.junction_cinders"
-x = 48
-y = 39
-rot = 0
-nudge = [6, -23]
-yaw = -6
-scale = 117
-
-[[object]]
-key = "object.market_weeds"
-x = 49
-y = 39
-rot = 0
-nudge = [-9, -17]
-scale = 90
-
-[[object]]
-key = "object.junction_luggage"
-x = 51
-y = 39
-rot = 0
-nudge = [-1, 4]
-yaw = -4
-scale = 95
 
 [[object]]
 key = "object.cargo_stack"
@@ -3235,151 +3333,226 @@ y = 39
 rot = 0
 
 [[object]]
-key = "object.junction_sleepers"
-x = 56
+key = "object.grey_billboard"
+x = 55
 y = 39
 rot = 0
-nudge = [2, 2]
+nudge = [0, -20]
 yaw = -12
-scale = 102
 
 [[object]]
-key = "object.pine"
-x = 1
-y = 40
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 3
-y = 40
-rot = 2
-
-[[object]]
-key = "object.market_bench"
-x = 16
-y = 40
-rot = 1
-nudge = [-40, 45]
-yaw = 7
-scale = 97
-
-[[object]]
-key = "object.market_weeds"
-x = 21
+key = "object.grey_block"
+x = 0
 y = 40
 rot = 0
-nudge = [-9, -18]
-yaw = -9
 
 [[object]]
-key = "object.cargo_stack"
+key = "object.grey_block"
+x = 1
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 2
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 3
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 6
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 7
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 8
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grey_cargo_1"
+x = 8
+y = 40
+rot = 0
+nudge = [-50, 10]
+yaw = -5
+
+[[object]]
+key = "object.grey_block"
+x = 9
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 10
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 12
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 13
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 14
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 15
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 16
+y = 40
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 17
+y = 40
+rot = 0
+
+[[object]]
+key = "object.yard_lamp"
 x = 25
 y = 40
 rot = 0
 
 [[object]]
-key = "object.cargo_stack"
-x = 28
-y = 40
-rot = 0
-
-[[object]]
-key = "object.market_weeds"
-x = 30
-y = 40
-rot = 0
-nudge = [-3, 7]
-yaw = -30
-scale = 126
-
-[[object]]
-key = "object.cargo_stack"
-x = 35
-y = 40
-rot = 0
-
-[[object]]
-key = "object.market_weeds"
-x = 40
-y = 40
-rot = 0
-nudge = [5, 1]
-yaw = -37
-scale = 121
-
-[[object]]
-key = "object.market_weeds"
-x = 44
-y = 40
-rot = 0
-nudge = [1, 24]
-yaw = 23
-scale = 117
-
-[[object]]
-key = "object.cargo_stack"
-x = 48
-y = 40
-rot = 0
-
-[[object]]
-key = "object.cargo_stack"
-x = 51
-y = 40
-rot = 0
-
-[[object]]
-key = "object.market_weeds"
-x = 56
-y = 40
-rot = 0
-nudge = [12, 16]
-yaw = 32
-scale = 103
-
-[[object]]
-key = "object.junction_cinders"
-x = 62
-y = 40
-rot = 0
-nudge = [18, 0]
-yaw = 24
-scale = 150
-
-[[object]]
-key = "object.pine"
-x = 4
-y = 41
-rot = 2
-
-[[object]]
-key = "object.market_paving_c"
-x = 17
-y = 41
-rot = 0
-nudge = [45, 11]
-yaw = 7
-scale = 103
-
-[[object]]
-key = "object.junction_cinders"
-x = 21
-y = 41
-rot = 0
-nudge = [-4, 17]
-yaw = -1
-scale = 175
-
-[[object]]
-key = "object.crate"
-x = 31
+key = "object.grey_block"
+x = 0
 y = 41
 rot = 0
 
 [[object]]
-key = "object.crate"
-x = 32
+key = "object.grey_cargo_2"
+x = 0
+y = 41
+rot = 0
+nudge = [10, -30]
+yaw = 4
+
+[[object]]
+key = "object.grey_block"
+x = 1
+y = 41
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 2
+y = 41
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 3
+y = 41
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
+y = 41
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 6
+y = 41
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 7
+y = 41
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 8
+y = 41
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 9
+y = 41
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 10
+y = 41
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 12
+y = 41
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 13
+y = 41
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 14
+y = 41
+rot = 0
+
+[[object]]
+key = "object.grey_cargo_0"
+x = 14
+y = 41
+rot = 0
+nudge = [30, -50]
+yaw = 3
+
+[[object]]
+key = "object.grey_block"
+x = 15
+y = 41
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 16
 y = 41
 rot = 0
 
@@ -3390,25 +3563,34 @@ y = 41
 rot = 0
 
 [[object]]
-key = "object.crate"
-x = 43
+key = "object.yard_lamp"
+x = 46
 y = 41
 rot = 0
 
 [[object]]
-key = "object.market_weeds"
-x = 54
-y = 41
+key = "object.grey_block"
+x = 0
+y = 42
 rot = 0
-nudge = [12, -22]
-yaw = 44
-scale = 80
 
 [[object]]
-key = "object.dead_tree"
+key = "object.grey_block"
+x = 1
+y = 42
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 2
 y = 42
-rot = 2
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 3
+y = 42
+rot = 0
 
 [[object]]
 key = "object.platform_edge"
@@ -3421,15 +3603,6 @@ key = "object.platform_edge"
 x = 25
 y = 42
 rot = 0
-
-[[object]]
-key = "object.market_weeds"
-x = 26
-y = 42
-rot = 0
-nudge = [-13, 20]
-yaw = 19
-scale = 121
 
 [[object]]
 key = "object.platform_edge"
@@ -3498,15 +3671,6 @@ y = 42
 rot = 0
 
 [[object]]
-key = "object.junction_cinders"
-x = 37
-y = 42
-rot = 0
-nudge = [-12, 3]
-yaw = -33
-scale = 147
-
-[[object]]
 key = "object.platform_edge"
 x = 37
 y = 42
@@ -3543,15 +3707,6 @@ y = 42
 rot = 0
 
 [[object]]
-key = "object.market_weeds"
-x = 42
-y = 42
-rot = 0
-nudge = [-11, -9]
-yaw = -23
-scale = 122
-
-[[object]]
 key = "object.platform_edge"
 x = 42
 y = 42
@@ -3562,15 +3717,6 @@ key = "object.platform_edge"
 x = 43
 y = 42
 rot = 0
-
-[[object]]
-key = "object.market_weeds"
-x = 44
-y = 42
-rot = 0
-nudge = [-17, -1]
-yaw = 9
-scale = 95
 
 [[object]]
 key = "object.platform_edge"
@@ -3660,37 +3806,6 @@ rot = 0
 key = "object.platform_edge"
 x = 58
 y = 42
-rot = 0
-
-[[object]]
-key = "object.junction_railscrap"
-x = 62
-y = 42
-rot = 0
-nudge = [-25, -15]
-yaw = 24
-scale = 110
-
-[[object]]
-key = "object.market_lantern"
-x = 16
-y = 43
-rot = 1
-nudge = [-45, 35]
-yaw = -8
-
-[[object]]
-key = "object.market_light_pool"
-x = 16
-y = 43
-rot = 0
-nudge = [15, 35]
-scale = 95
-
-[[object]]
-key = "object.yard_lamp"
-x = 20
-y = 43
 rot = 0
 
 [[object]]
@@ -4114,32 +4229,88 @@ y = 47
 rot = 0
 
 [[object]]
+key = "object.grey_block"
+x = 0
+y = 48
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 1
+y = 48
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 2
+y = 48
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 3
+y = 48
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 4
+y = 48
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
+y = 48
+rot = 0
+
+[[object]]
 key = "object.yard_lamp"
 x = 23
 y = 48
 rot = 0
 
 [[object]]
-key = "object.pine"
+key = "object.grey_block"
+x = 0
+y = 49
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 1
 y = 49
 rot = 0
 
 [[object]]
-key = "object.dead_tree"
+key = "object.grey_block"
+x = 2
+y = 49
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 3
+y = 49
+rot = 0
+
+[[object]]
+key = "object.grey_cargo_7"
+x = 3
+y = 49
+rot = 0
+nudge = [-50, 10]
+yaw = 6
+
+[[object]]
+key = "object.grey_block"
 x = 4
 y = 49
 rot = 0
 
 [[object]]
-key = "object.broadleaf"
-x = 8
-y = 49
-rot = 0
-
-[[object]]
-key = "object.dead_tree"
-x = 12
+key = "object.grey_block"
+x = 5
 y = 49
 rot = 0
 
@@ -4198,6 +4369,42 @@ y = 49
 rot = 3
 
 [[object]]
+key = "object.grey_block"
+x = 0
+y = 50
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 1
+y = 50
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 2
+y = 50
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 3
+y = 50
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 4
+y = 50
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 5
+y = 50
+rot = 0
+
+[[object]]
 key = "object.pine"
 x = 44
 y = 50
@@ -4228,30 +4435,6 @@ y = 50
 rot = 1
 
 [[object]]
-key = "object.dead_tree"
-x = 4
-y = 51
-rot = 0
-
-[[object]]
-key = "object.dead_tree"
-x = 6
-y = 51
-rot = 1
-
-[[object]]
-key = "object.pine"
-x = 11
-y = 51
-rot = 3
-
-[[object]]
-key = "object.pine_small"
-x = 13
-y = 51
-rot = 2
-
-[[object]]
 key = "object.broadleaf"
 x = 27
 y = 51
@@ -4280,12 +4463,6 @@ key = "object.grass_tuft"
 x = 56
 y = 51
 rot = 0
-
-[[object]]
-key = "object.pine"
-x = 9
-y = 52
-rot = 1
 
 [[object]]
 key = "object.pine_small"
@@ -4321,18 +4498,6 @@ rot = 3
 key = "object.pine"
 x = 63
 y = 52
-rot = 0
-
-[[object]]
-key = "object.pine_small"
-x = 0
-y = 53
-rot = 3
-
-[[object]]
-key = "object.pine"
-x = 7
-y = 53
 rot = 0
 
 [[object]]
@@ -4956,19 +5121,19 @@ wander = 4
 [[npc]]
 key = "npc.hauler"
 x = 26
-y = 23
-route = [[24, 34], [33, 38], [26, 22]]
-
-[[npc]]
-key = "npc.bank_clerk_odile"
-x = 21
-y = 29
+y = 20
+route = [[26, 31], [27, 41], [26, 20]]
 
 [[npc]]
 key = "npc.clinic_medic"
-x = 49
-y = 32
+x = 43
+y = 23
 wander = 2
+
+[[npc]]
+key = "npc.dockhand_mara"
+x = 29
+y = 27
 
 [[npc]]
 key = "npc.market_porter"
@@ -4978,25 +5143,25 @@ route = [[60, 32], [105, 31]]
 
 [[npc]]
 key = "npc.shopkeeper_bel"
-x = 21
+x = 22
 y = 34
 
 [[npc]]
-key = "npc.dockhand_mara"
-x = 30
+key = "npc.bank_clerk_odile"
+x = 33
 y = 34
 
 [[npc]]
 key = "npc.hauler"
-x = 33
-y = 39
-route = [[44, 38], [27, 21], [31, 35]]
+x = 28
+y = 41
+route = [[27, 30], [26, 21], [28, 41]]
 
 [[npc]]
 key = "npc.stationmaster_ostrik"
-x = 40
-y = 39
-route = [[34, 38], [48, 38]]
+x = 33
+y = 42
+route = [[31, 42], [36, 42]]
 
 [[npc]]
 key = "npc.line_passenger"
@@ -5065,4 +5230,4 @@ y = 22
 [[item]]
 key = "item.ration_bar"
 x = 34
-y = 31
+y = 27

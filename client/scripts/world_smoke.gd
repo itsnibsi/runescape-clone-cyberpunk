@@ -1502,7 +1502,7 @@ func _gathering(world: Node3D, conn: Node) -> Variant:
 func _banking(world: Node3D, conn: Node) -> Variant:
 	var bank: Control = world.bank
 	var bag: Control = world.slot_panels.inventory
-	await _stand_at(world, conn, Vector2i(25, 29))
+	await _stand_at(world, conn, Vector2i(31, 34))
 	var odile := -1
 	for id: int in world.npcs:
 		if world.npcs[id].name == "Odile":
@@ -1683,7 +1683,7 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 		return "at 1024 x 640 the bank is at %s" % [bank.get_global_rect()]
 	get_tree().root.size = Vector2i(1920, 1080)
 
-	await _stand_at(world, conn, Vector2i(26, 29))
+	await _stand_at(world, conn, Vector2i(31, 34))
 	if bank.visible:
 		return "walking off left the bank open"
 	if world.veils.inventory.notice() != "":
@@ -1694,7 +1694,7 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 func _shopping(world: Node3D, conn: Node) -> Variant:
 	var shop: Control = world.shop
 	var bag: Control = world.slot_panels.inventory
-	await _stand_at(world, conn, Vector2i(25, 34))
+	await _stand_at(world, conn, Vector2i(26, 34))
 	var bel := -1
 	for id: int in world.npcs:
 		if world.npcs[id].name == "Bel":

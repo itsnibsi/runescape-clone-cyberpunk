@@ -3,14 +3,14 @@ description = "A new character stands at the spawn with level 1 skills and Const
 seed = 1
 
 [start]
-at = [32, 32, 0]
+at = "junction"
 
 [[step]]
 do = "wait"
 ticks = 12
 
 [[expect]]
-pos = [32, 32]
+pos = [32, 23]
 
 [[expect]]
 skill = "constitution"

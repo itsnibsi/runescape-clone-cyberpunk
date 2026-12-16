@@ -13,10 +13,8 @@ fn start_of(at: &str) -> Result<TileCoord, String> {
 #[test]
 fn a_start_is_a_tile_or_an_anchor_name() {
     assert_eq!(start_of("[23, 31, 0]"), Ok(TileCoord::new(23, 31, 0)));
-    assert_eq!(start_of("\"junction\""), Ok(TileCoord::new(32, 32, 0)));
-    assert_eq!(
-        start_of("\"junction.start\""),
-        Ok(TileCoord::new(32, 32, 0))
-    );
+    let junction = shared::anchors::find("junction").unwrap().tile();
+    assert_eq!(start_of("\"junction\""), Ok(junction));
+    assert_eq!(start_of("\"junction.start\""), Ok(junction));
     assert!(start_of("\"nowhere\"").unwrap_err().contains("no anchor"));
 }

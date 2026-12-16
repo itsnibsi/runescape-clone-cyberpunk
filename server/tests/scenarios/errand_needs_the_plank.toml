@@ -3,7 +3,7 @@ description = "Negative path: Mara pays and moves on only for a plank."
 seed = 1
 
 [start]
-at = [30, 35, 0]
+at = "npc.dockhand_mara"
 vars = { "var.mara_errand" = 1 }
 
 [[step]]

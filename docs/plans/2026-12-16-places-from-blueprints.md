@@ -42,3 +42,4 @@ Market town, Cokeworks, Pleasant Acres (each gets this plan's steps afterwards),
 
 ## Log
 - 2026-12-16 Approved ("Let's give it a go"). Added by the user: the west end is a tunnel, and a first login arrives from it on a cart and gets off at the platform. Terrain and scenery tech may change to support the design.
+- 2026-12-16 Grey town built on `feat/brakemans-grey`; tests find NPCs and objects by key. Next: the cart arrival, then a color-coded top-down outline of the built town to compare against the blueprint (user's idea: compare the two side by side by analysis, not an overlay). Known: the town is squashed north to south compared with the drawing.

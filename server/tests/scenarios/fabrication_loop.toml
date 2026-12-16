@@ -3,13 +3,12 @@ description = "Two shivs at the workbench from two scrap steel."
 seed = 1
 
 [start]
-at = [24, 25, 0]
+at = "object.workbench"
 items = { "item.scrap_steel" = 2 }
 
 [[step]]
 do = "interact"
 object = "object.workbench"
-at = [21, 23]
 wait = 40
 
 [[step]]

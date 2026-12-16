@@ -112,6 +112,14 @@ script, no name and `blocks_walk = false`, so a square draws all of one kind in 
 Puddles and pools of lamplight are a shader on a quad (`puddle.tscn`, `light_pool.tscn`). Prefer a pool to a real light:
 real lights are what costs.
 
+## Grey-boxing, and buildings at an angle
+A blocking building may only turn a few degrees, so a crooked one is two things: a model with `blocks_walk = false`, placed
+loose at whatever angle it likes, and invisible `object.grey_block` pieces on the tiles it fills. A new layout is walked
+first as plain shapes (`object.grey_*`, `client/models/grey/`), before any art is made.
+
+Tests and scenarios find people and objects by content key (`server/src/find.rs`; in a scenario `at = "npc.dockhand_mara"`),
+not by coordinates, so a town can be rebuilt without rewriting them.
+
 ## Street tech
 Every area has some: public terminals (Read: notices that change with where you are, including where things are),
 vending machines (Buy: a ration bar, 8 Scrip), advertising screens, relay masts, camera poles, line cabinets, solar

@@ -773,7 +773,10 @@ mod tests {
             }
         }
         let mara = scene.npcs.iter().find(|n| n.name == "Mara").unwrap();
-        assert_eq!(mara.pos, TileCoord::new(30, 34, 0));
+        assert_eq!(
+            mara.pos,
+            crate::find::tile_of(&map, "npc.dockhand_mara").unwrap()
+        );
         assert_eq!(mara.options, ["Talk to"]);
         assert_eq!(mara.npc, content.ids.id("npc.dockhand_mara").unwrap());
         let heap = content.ids.id("object.slag_heap").unwrap();
@@ -887,7 +890,7 @@ mod tests {
         let inside = TileCoord::new(20, 28, 0);
         assert!(find_path_to(&map.collision, inside, map.spawn, |at| at == map.spawn).reached);
 
-        assert_eq!(map.spawn, TileCoord::new(32, 32, 0));
+        assert_eq!(map.spawn, shared::anchors::find("junction").unwrap().tile());
         let reachable = |target: Footprint, standable: bool| {
             let nearest = TileCoord::new(target.x, target.y, target.plane);
             find_path_to(&map.collision, map.spawn, nearest, |at| {

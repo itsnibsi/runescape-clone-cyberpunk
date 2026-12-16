@@ -114,24 +114,21 @@ mod tests {
 
     #[test]
     fn the_old_places_are_all_still_there() {
-        for (name, x, y, level) in [
-            ("junction", 32, 32, 0),
-            ("hill", 28, 73, 0),
-            ("pit", 6, 36, 0),
-            ("salvage", 20, 17, 0),
-            ("canal", 40, 13, 0),
-            ("dog", 56, 53, 0),
-            ("cokeworks", 280, 45, 0),
-            ("highway", 345, 30, 0),
-            ("acres", 473, 22, 0),
-            ("railyard", 207, 52, -1),
-            ("arena", 32, 544, 0),
+        // By name only: where they are changes when a town is rebuilt, and content-check tests that each can be stood on.
+        for name in [
+            "junction",
+            "hill",
+            "pit",
+            "salvage",
+            "canal",
+            "dog",
+            "cokeworks",
+            "highway",
+            "acres",
+            "railyard",
+            "arena",
         ] {
-            assert_eq!(
-                find(name).unwrap().tile(),
-                TileCoord::new(x, y, level),
-                "{name}"
-            );
+            assert!(find(name).is_some(), "{name}");
         }
     }
 

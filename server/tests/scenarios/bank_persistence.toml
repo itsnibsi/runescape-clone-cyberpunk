@@ -3,13 +3,12 @@ description = "Items banked survive a logout and come back out of the bank."
 seed = 1
 
 [start]
-at = [23, 31, 0]
+at = "object.teller_window"
 items = { "item.scrap_steel" = 5 }
 
 [[step]]
 do = "interact"
 object = "object.teller_window"
-at = [22, 29]
 wait = 40
 
 [[step]]
@@ -32,7 +31,6 @@ count = 0
 [[step]]
 do = "interact"
 object = "object.teller_window"
-at = [22, 29]
 wait = 40
 
 [[step]]

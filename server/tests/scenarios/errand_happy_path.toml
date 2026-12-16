@@ -3,7 +3,7 @@ description = "Mara's count: ask, bring a plank, tell her 42. Paid 10 Scrip once
 seed = 1
 
 [start]
-at = [30, 35, 0]
+at = "npc.dockhand_mara"
 
 [[step]]
 do = "talk"

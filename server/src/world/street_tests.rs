@@ -8,13 +8,15 @@ use shared::content::Content;
 use shared::protocol::{ClientMessage, ServerMessage};
 use std::path::PathBuf;
 
-/// A character at `at` with `scrip` coins uses the object standing on `(x, y)`; returns what they were told, and the
+/// A character with `scrip` coins walks up and uses the nearest object with this key; returns what they were told, and the
 /// coins and ration bars they then carry.
-fn use_object(at: (i32, i32), key: &str, x: i32, y: i32, scrip: u32) -> (Vec<String>, u32, u32) {
+fn use_object(key: &str, scrip: u32) -> (Vec<String>, u32, u32) {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
     let content = Content::load(&root).unwrap();
     let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
     let scene = Scene::new(&content, &map);
+    let start = crate::find::beside(&map, key).unwrap();
+    let object = crate::find::tile_of(&map, key).unwrap();
     let host = ScriptHost::load(&read_sources(&root).unwrap(), &content).unwrap();
     let cfg = WorldConfig {
         autosave_ticks: 0,
@@ -23,15 +25,14 @@ fn use_object(at: (i32, i32), key: &str, x: i32, y: i32, scrip: u32) -> (Vec<Str
     let mut w = TestWorld::with_scene(cfg, map.collision, scene);
     w.world.set_scripts(host);
     let id = |key: &str| content.ids.id(key).unwrap();
-    let start = TileCoord::new(at.0, at.1, 0);
     let c = w.join_carrying(start, &[(0, id("item.scrip"), scrip)]);
     w.step(1);
     w.send(
         c,
         ClientMessage::InteractObject {
             object: id(key),
-            x,
-            y,
+            x: object.x,
+            y: object.y,
             option: 0,
             run: false,
         },
@@ -51,15 +52,14 @@ fn use_object(at: (i32, i32), key: &str, x: i32, y: i32, scrip: u32) -> (Vec<Str
     (told, count("item.scrip"), count("item.ration_bar"))
 }
 
-/// The vending machine at the junction stands on (38, 36); the player starts south of it.
 fn buy_with(scrip: u32) -> (u32, u32) {
-    let (_, scrip, bars) = use_object((38, 35), "object.vending_machine", 38, 36, scrip);
+    let (_, scrip, bars) = use_object("object.vending_machine", scrip);
     (scrip, bars)
 }
 
 #[test]
 fn the_junction_terminal_says_where_things_are() {
-    let (told, ..) = use_object((27, 35), "object.terminal", 27, 36, 0);
+    let (told, ..) = use_object("object.terminal", 0);
     assert!(
         told.iter()
             .any(|t| t.starts_with("BRAKEMAN'S CROSS NOTICES")),

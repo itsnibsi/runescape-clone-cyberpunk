@@ -115,13 +115,14 @@ impl Client {
 
     /// Walk to `(x, 32)` and wait until the server reports the arrival.
     async fn walk_to(&mut self, id: u32, x: i32, from: i32) {
-        self.send(&ClientMessage::WalkTo {
-            x,
-            y: 32,
-            run: false,
-        })
-        .await;
-        let mut left = (x - from).unsigned_abs() as usize;
+        self.walk(id, x, 32, (x - from).unsigned_abs() as usize)
+            .await;
+    }
+
+    /// Walk to `(x, y)` and wait until the server has reported `steps` tiles of it.
+    async fn walk(&mut self, id: u32, x: i32, y: i32, steps: usize) {
+        self.send(&ClientMessage::WalkTo { x, y, run: false }).await;
+        let mut left = steps;
         while left > 0 {
             match self.recv().await {
                 Some(ServerMessage::Sync { moves, .. }) => {
@@ -537,8 +538,8 @@ fn autosave_bounds_loss_when_the_process_is_killed() {
     let (mut child, addr) = spawn(&db);
     rt.block_on(async {
         let mut c = Client::connect(addr).await;
-        let (id, _) = c.enter("Bob Smith").await;
-        c.walk_to(id, 35, 32).await;
+        let (id, start) = c.enter("Bob Smith").await;
+        c.walk(id, start.x + 3, start.y, 3).await;
         // A few autosave intervals (3 ticks = 0.3 s each), then the process dies without any chance to save.
         tokio::time::sleep(Duration::from_millis(4500)).await;
     });
@@ -552,7 +553,8 @@ fn autosave_bounds_loss_when_the_process_is_killed() {
     });
     child.kill().unwrap();
     child.wait().unwrap();
-    assert_eq!(position, TileCoord::new(35, 32, 0));
+    let start = shared::anchors::find("junction").unwrap().tile();
+    assert_eq!(position, TileCoord::new(start.x + 3, start.y, 0));
 
     // The database must still open cleanly after the kill.
     rt.block_on(async {

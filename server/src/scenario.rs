@@ -44,6 +44,11 @@ fn one() -> u64 {
     1
 }
 
+/// Whether a name is the key of something that stands in the maps rather than of an anchor.
+fn is_placed_key(name: &str) -> bool {
+    name.starts_with("npc.") || name.starts_with("object.")
+}
+
 /// Where a scenario's player starts.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(untagged)]
@@ -69,7 +74,8 @@ impl StartAt {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Start {
-    /// `[x, y, level]`, or the name of an anchor (`"junction.bank"`, `"acres"`).
+    /// `[x, y, level]`, the name of an anchor (`"junction.bank"`, `"acres"`), or the key of an NPC or object to start
+    /// beside (`"npc.dockhand_mara"`). Prefer a key: it survives the town being rebuilt.
     pub at: StartAt,
     /// XP by skill name.
     #[serde(default)]
@@ -99,10 +105,12 @@ pub enum Step {
         #[serde(default)]
         wait: u32,
     },
-    /// Click an object's option (the first by default) at a tile, then let `wait` ticks pass.
+    /// Click an object's option (the first by default), then let `wait` ticks pass. Without `at`, the nearest one to
+    /// the player spawn.
     Interact {
         object: String,
-        at: [i32; 2],
+        #[serde(default)]
+        at: Option<[i32; 2]>,
         #[serde(default)]
         option: u8,
         #[serde(default)]
@@ -264,6 +272,8 @@ pub fn load_dir(dir: &Path) -> Result<Vec<Scenario>, String> {
 }
 
 struct Run {
+    /// Where the objects that steps name without a tile stand.
+    placed: BTreeMap<String, TileCoord>,
     w: TestWorld,
     content: Content,
     scene: Scene,
@@ -477,6 +487,16 @@ impl Run {
                 option,
                 wait,
             } => {
+                let at = match at {
+                    Some(at) => *at,
+                    None => {
+                        let tile = *self
+                            .placed
+                            .get(object)
+                            .ok_or_else(|| format!("no `{object}` found"))?;
+                        [tile.x, tile.y]
+                    }
+                };
                 self.log(format!("STEP interact {object} at {at:?}"));
                 let id = self.key(object)?;
                 let msg = ClientMessage::InteractObject {
@@ -674,7 +694,19 @@ pub fn run(root: &Path, scenario: &Scenario) -> Result<Outcome, String> {
     let scene = Scene::new(&content, &map);
     let host = ScriptHost::load(&read_sources(root).map_err(|e| format!("{e:?}"))?, &content)
         .map_err(|e| format!("{e:?}"))?;
-    let spawn = scenario.start.at.tile()?;
+    let spawn = match &scenario.start.at {
+        StartAt::Anchor(key) if is_placed_key(key) => crate::find::beside(&map, key)?,
+        at => at.tile()?,
+    };
+    let mut placed = BTreeMap::new();
+    for step in &scenario.steps {
+        if let Step::Interact {
+            object, at: None, ..
+        } = step
+        {
+            placed.insert(object.clone(), crate::find::tile_of(&map, object)?);
+        }
+    }
     let cfg = WorldConfig {
         dev: true,
         autosave_ticks: 0,
@@ -713,6 +745,7 @@ pub fn run(root: &Path, scenario: &Scenario) -> Result<Outcome, String> {
         .filter_map(|k| Some((content.ids.id(k)?, k.clone())))
         .collect();
     let mut run = Run {
+        placed,
         w,
         content,
         scene,

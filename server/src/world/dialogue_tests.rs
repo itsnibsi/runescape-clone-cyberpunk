@@ -10,12 +10,12 @@ use shared::coords::TileCoord;
 use shared::protocol::{ClientMessage, ServerMessage, UseTarget};
 use std::path::PathBuf;
 
-/// Beside Mara, who stands at (30, 34).
-const BY_MARA: TileCoord = TileCoord {
-    x: 30,
-    y: 33,
-    plane: 0,
-};
+fn by_mara() -> TileCoord {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
+    let content = Content::load(&root).unwrap();
+    let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
+    crate::find::beside(&map, "npc.dockhand_mara").unwrap()
+}
 
 #[derive(Debug, PartialEq)]
 enum Heard {
@@ -51,7 +51,7 @@ impl Town {
         let cfg = WorldConfig {
             dev: true,
             autosave_ticks: 0,
-            spawn: BY_MARA,
+            spawn: by_mara(),
             ..WorldConfig::default()
         };
         let mut w = TestWorld::with_scene(cfg, map.collision, scene.clone());
