@@ -29167,6 +29167,11 @@ script = ExtResource("4_5dk7i")
 key = "npc.market_shopper"
 wander = 4
 
+[node name="MarketCutter" type="Node3D" parent="Market" unique_id=1911770031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.5, 0, -29.5)
+script = ExtResource("4_5dk7i")
+key = "npc.market_cutter"
+
 [node name="MarketMedic" type="Node3D" parent="Market" unique_id=794504162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140.5, 0, -31.5)
 script = ExtResource("4_5dk7i")
