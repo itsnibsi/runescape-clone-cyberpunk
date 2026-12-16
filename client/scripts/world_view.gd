@@ -932,7 +932,23 @@ func _build_late() -> void:
 		var next: Array = _late.pop_front()
 		_build_npc(next[0], next[1])
 
+## Something is being said about people who are still waiting to be built: they are built now, or it would be lost.
+func _build_named(event: Dictionary) -> void:
+	if event.type == "entered" or event.type == "left":
+		return
+	for field: String in ["id", "speaker", "attacker", "target"]:
+		var named: Variant = event.get(field)
+		if typeof(named) != TYPE_INT:
+			continue
+		for index in _late.size():
+			if _late[index][0] == named:
+				var next: Array = _late.pop_at(index)
+				_build_npc(next[0], next[1])
+				break
+
 func _handle_event(event: Dictionary) -> void:
+	if not _late.is_empty():
+		_build_named(event)
 	match event.type:
 		"welcomed":
 			_add_view(event.player_id, true)
