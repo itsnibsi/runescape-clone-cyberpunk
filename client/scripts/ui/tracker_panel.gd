@@ -73,6 +73,8 @@ func card(quest: String) -> Control:
 
 ## How far through its steps the open card's bar reads, 0 to 1.
 func progress_of(entry: Dictionary) -> float:
+	if entry.has("progress"):
+		return entry.progress
 	if entry.state == "done":
 		return 1.0
 	return 0.0 if entry.steps <= 0 or entry.step <= 0 else clampf(float(entry.step - 1) / float(entry.steps), 0.0, 1.0)

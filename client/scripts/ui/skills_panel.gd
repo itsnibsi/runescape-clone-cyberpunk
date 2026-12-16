@@ -26,6 +26,9 @@ const ABOUT := {
 	"Ranged": "How often your shots land and how hard. Trained by fighting with a gun.",
 }
 
+## A level on a ladder was chosen, or unchosen, as a goal to track.
+signal goal_toggled(skill: String, level: int)
+
 ## As `ContentLibrary.unlocks()` gives them: what each level opens.
 var unlocks: Array = []
 
@@ -40,6 +43,7 @@ var _skills: Array = []
 ## The skill whose ladder is open, or "" for the grid.
 var _ladder := ""
 var _ladder_lines: Array = []
+var _pins: Array = []
 
 func _init() -> void:
 	theme = UiTheme.theme()
@@ -63,6 +67,14 @@ func open_ladder(skill: String) -> void:
 
 func close_ladder() -> void:
 	open_ladder("")
+
+## What is pinned to the tracker, so a rung can say it is being tracked.
+func set_pins(pins: Array) -> void:
+	if pins == _pins:
+		return
+	_pins = pins.duplicate()
+	if not _ladder.is_empty():
+		_rebuild()
 
 ## The open ladder's rungs as text, or nothing while the grid shows.
 func ladder_lines() -> Array:
@@ -134,8 +146,19 @@ func _show_ladder(skill: Dictionary) -> void:
 		if not done and not next_shown:
 			box.add_child(_label("Next, " + away, UiTheme.AMBER))
 		var card := _card(box)
-		card.tooltip_text = "Yours" if done else away
+		card.tooltip_text = "Yours" if done else away + "\nPress to track this as a goal."
 		if not done:
+			var tracked: bool = _pins.has("%s %d" % [skill.name, rung.level])
+			if tracked:
+				box.add_child(_label("Tracking", UiTheme.AMBER))
+				card.tooltip_text = away + "\nPress to stop tracking it."
+			card.mouse_filter = Control.MOUSE_FILTER_STOP
+			card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			var level: int = rung.level
+			card.gui_input.connect(func(event: InputEvent) -> void:
+				var click := event as InputEventMouseButton
+				if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+					goal_toggled.emit.call_deferred(skill.name, level))
 			card.modulate.a = 0.85 if not next_shown else 0.45
 			next_shown = true
 

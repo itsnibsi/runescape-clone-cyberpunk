@@ -28,6 +28,9 @@ func run(_args: PackedStringArray) -> void:
 	var unmarked: Variant = _quest_marks()
 	if not (unmarked is String and unmarked.is_empty()):
 		return _fail(str(unmarked))
+	var aimless: Variant = _goals()
+	if not (aimless is String and aimless.is_empty()):
+		return _fail(str(aimless))
 	var unsold: Variant = await _quest_pitch()
 	if not (unsold is String and unsold.is_empty()):
 		return _fail(str(unsold))
@@ -844,6 +847,20 @@ func _quest_pitch() -> Variant:
 		return "after levelling the page reads %s" % [book.page()]
 	book.queue_free()
 	await get_tree().process_frame
+	return ""
+
+## A level set as a goal: what the tracker is told, and when it is over.
+func _goals() -> Variant:
+	var goals: GDScript = load("res://scripts/ui/goals.gd")
+	var skills := [{"name": "Fishing", "level": 6, "xp": 550, "floor": 500, "next": 600}]
+	var pins := ["Mara's count", goals.name_of("Fishing", 15), goals.name_of("Fishing", 5), "Whistling 3"]
+	var found: Array = goals.entries(pins, skills)
+	if found.size() != 1 or found[0].name != "Fishing 15" or found[0].text != "You are 6. 9 levels to go.":
+		return "the goals read %s" % [found]
+	if not is_equal_approx(found[0].progress, 5.5 / 14.0):
+		return "the goal's bar is at %s" % found[0].progress
+	if goals.reached(pins, skills) != ["Fishing 5"]:
+		return "reached reads %s" % [goals.reached(pins, skills)]
 	return ""
 
 ## Who wears a quest mark, as the quest moves along.

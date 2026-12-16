@@ -64,6 +64,7 @@ const QuestGuide := preload("res://scripts/quest_guide.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
 const QuestBook := preload("res://scripts/ui/quest_book.gd")
 const TrackerPanel := preload("res://scripts/ui/tracker_panel.gd")
+const Goals := preload("res://scripts/ui/goals.gd")
 const QuestCard := preload("res://scripts/ui/quest_card.gd")
 const LevelCard := preload("res://scripts/ui/level_card.gd")
 const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
@@ -1019,6 +1020,11 @@ func _handle_event(event: Dictionary) -> void:
 		"skills":
 			slot_panels.skills.show_skills(event.skills)
 			quest_book.set_skills(event.skills)
+			_skills_now = event.skills
+			for goal: String in Goals.reached(windows.pins(), _skills_now):
+				messages.add_line("Goal reached: %s." % goal, "", UiTheme.AMBER)
+				toggle_pin(goal)
+			_show_pins()
 			xp_drops.set_skills(event.skills)
 			for skill: Dictionary in event.skills:
 				_levels[skill.name] = skill.level
@@ -1162,6 +1168,7 @@ func toggle_pin(quest: String) -> void:
 	_show_pins()
 
 var _tracker_empty := false  # whether the last look found nothing pinned
+var _skills_now: Array = []  # as the server last listed them, for goals
 
 func _show_pins() -> void:
 	var entries: Array = guide.journal()
@@ -1172,7 +1179,8 @@ func _show_pins() -> void:
 		windows.set_pins(open_pins)
 	journal.set_pins(open_pins)
 	quest_book.set_pins(open_pins)
-	tracker.show_quests(entries, open_pins)
+	slot_panels.skills.set_pins(open_pins)
+	tracker.show_quests(entries + Goals.entries(open_pins, _skills_now), open_pins)
 	# The tracker goes away with its last pin and comes back with the next one; closed by hand, it stays closed until then.
 	if open_pins.is_empty() != _tracker_empty:
 		_tracker_empty = open_pins.is_empty()
@@ -1784,6 +1792,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 	gear.implants.menu_requested.connect(func(slot: int, at: Vector2) -> void:
 		menu.open(at, _implant_entries(slot)))
 	var skills := SkillsPanel.new()
+	skills.goal_toggled.connect(func(skill: String, level: int) -> void: toggle_pin(Goals.name_of(skill, level)))
 	character = CharacterPanel.new()
 	character.style_chosen.connect(func(style: int) -> void:
 		if _can_send():
