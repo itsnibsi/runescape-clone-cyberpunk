@@ -455,6 +455,218 @@ def cargo_old(name, folder=None):
     save(bm, name, folder)
 
 
+COLUMNS = (-1.425, -0.475, 0.475, 1.425)
+ROWS = (-0.46, 0.46)
+
+
+def new_pallet(bm, x, y):
+    for k in (-0.36, 0.0, 0.36):
+        box(bm, (x + k, y, 0.06), (0.14, 0.9, 0.12))
+    for k in range(5):
+        box(bm, (x, y - 0.38 + k * 0.19, 0.145), (0.91, 0.14, 0.05))
+
+
+def new_crate(bm, x, y, z, h, turn):
+    box(bm, (x, y, z + h / 2), (0.84, 0.84, h - 0.02), (0, 0, turn))
+    for dz in (0.07, h - 0.09):
+        box(bm, (x, y, z + dz), (0.89, 0.89, 0.09), (0, 0, turn))
+
+
+def sheet(bm, x0, x1, y0, y1, top, hem, roof):
+    """A tarp over a block: a top that follows `roof`, and a skirt that hangs from its edge down to `hem(x, y)`."""
+    nx, ny, drops = 40, 20, 10
+    xs = [x0 + (x1 - x0) * i / nx for i in range(nx + 1)]
+    ys = [y0 + (y1 - y0) * j / ny for j in range(ny + 1)]
+    cloth = bmesh.new()
+    grid = [[cloth.verts.new((x, y, roof(x, y))) for y in ys] for x in xs]
+
+    def quad(a, b, c, d):
+        cloth.faces.new((a, b, c))
+        cloth.faces.new((a, c, d))
+
+    for i in range(nx):
+        for j in range(ny):
+            quad(grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1])
+    edge = [(i, 0) for i in range(nx)] + [(nx, j) for j in range(ny)] + \
+           [(i, ny) for i in range(nx, 0, -1)] + [(0, j) for j in range(ny, 0, -1)]
+    hung = []
+    for n, (i, j) in enumerate(edge):
+        x, y = xs[i], ys[j]
+        ox = -1.0 if i == 0 else 1.0 if i == nx else 0.0
+        oy = -1.0 if j == 0 else 1.0 if j == ny else 0.0
+        length = math.hypot(ox, oy)
+        ox, oy = ox / length, oy / length
+        column = [grid[i][j]]
+        start = grid[i][j].co.z
+        for k in range(1, drops + 1):
+            t = k / drops
+            fold = 0.5 + 0.5 * math.sin(n * 0.8)
+            out = 0.02 + 0.07 * t * fold
+            column.append(cloth.verts.new((x + ox * out, y + oy * out, start + (hem(x, y) - start) * t)))
+        hung.append(column)
+    for n, a in enumerate(hung):
+        b = hung[(n + 1) % len(hung)]
+        for k in range(drops):
+            quad(a[k], b[k], b[k + 1], a[k + 1])
+    bmesh.ops.recalc_face_normals(cloth, faces=cloth.faces)
+    bmesh.ops.solidify(cloth, geom=cloth.faces[:], thickness=0.02)
+    skin = bpy.data.meshes.new("cloth")
+    cloth.to_mesh(skin)
+    cloth.free()
+    bm.from_mesh(skin)
+    bpy.data.meshes.remove(skin)
+
+
+def roll(bm, a, b, radius):
+    """A rolled tarp lying from a to b."""
+    a, b = Vector(a), Vector(b)
+    run = b - a
+    rot = run.to_track_quat("Z", "Y").to_matrix().to_4x4()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=radius, radius2=radius, depth=run.length,
+                          matrix=Matrix.Translation((a + b) / 2) @ rot)
+
+
+def cargo_new_strapped(name):
+    """Newest, option A: a full bay under a tarp still creased from the packet, held with flat ratchet straps, a
+    manifest board on the front and a spare tarp left rolled on top."""
+    bm = bmesh.new()
+    rng = random.Random(61)
+    cx, cy = 1.5, 0.5
+    for px in COLUMNS:
+        for py in ROWS:
+            new_pallet(bm, cx + px, cy + py)
+            z = 0.17
+            for height in (0.95, 0.9, 0.8):
+                new_crate(bm, cx + px, cy + py, z, height - rng.uniform(0, 0.03), rng.uniform(-0.015, 0.015))
+                z += height
+    top = 2.93
+    x0, x1, y0, y1 = cx - 1.93, cx + 1.93, cy - 0.95, cy + 0.95
+
+    def roof(x, y):
+        u, v = (x - x0) / (x1 - x0), (y - y0) / (y1 - y0)
+        crease = min(abs(math.sin(math.pi * u * 5)), abs(math.sin(math.pi * v * 3)))
+        return top + 0.045 * (1 - smooth(crease / 0.3))
+
+    sheet(bm, x0, x1, y0, y1, top, lambda x, y: 0.62 + 0.04 * math.sin(3 * x + 2 * y), roof)
+    for x in (cx - 1.25, cx, cx + 1.25):
+        box(bm, (x, cy, top + 0.07), (0.11, 2.02, 0.025))
+        for side in (-1, 1):
+            box(bm, (x, cy + side * 1.02, (top + 0.12) / 2), (0.11, 0.025, top - 0.08))
+            box(bm, (x, cy + side * 1.045, 1.15), (0.16, 0.06, 0.24))
+    box(bm, (cx - 0.63, cy - 1.04, 1.75), (0.5, 0.035, 0.66))
+    box(bm, (cx - 0.63, cy - 1.07, 2.03), (0.16, 0.04, 0.07))
+    roll(bm, (cx + 0.15, cy + 0.25, top + 0.22), (cx + 1.6, cy - 0.15, top + 0.22), 0.17)
+    save(bm, name)
+
+
+TIMBER_LADDER = [(0.36, 0.29, 0.20)]
+
+
+def cargo_new_half(name, folder=None):
+    """Newest, option B: off the last train and only half put away. The west half is stacked and sheeted, the east
+    half steps down in bare crates, the rest of the tarp is rolled along the edge and the ladder is still there."""
+    bm = bmesh.new()
+    bm.loops.layers.float_color.new("Col")
+    tint = random.Random(64)
+    rng = random.Random(62)
+    cx, cy = 1.5, 0.5
+    high = {(0, 0): 3, (0, 1): 3, (1, 0): 3, (1, 1): 3, (2, 0): 2, (2, 1): 2, (3, 0): 1, (3, 1): 2}
+    for (i, j), count in high.items():
+        px, py = COLUMNS[i], ROWS[j]
+        since = len(bm.faces)
+        new_pallet(bm, cx + px, cy + py)
+        paint(bm, since, PALLET, tint)
+        z = 0.17
+        for height in (0.95, 0.9, 0.8)[:count]:
+            h = height - rng.uniform(0, 0.05)
+            loose = 0.02 if i < 2 else 0.07
+            since = len(bm.faces)
+            new_crate(bm, cx + px, cy + py, z, h, rng.uniform(-loose, loose))
+            paint(bm, since, NEW_TIMBER + CRATE[2:3], tint)
+            z += height
+    top = 2.93
+    x0, x1, y0, y1 = cx - 1.93, cx - 0.01, cy - 0.95, cy + 0.95
+
+    def roof(x, y):
+        v = (y - y0) / (y1 - y0)
+        return top - 0.055 * math.sin(math.pi * v) * abs(math.sin(math.pi * (x - x0)))
+
+    def hem(x, y):
+        if x > x1 - 0.02:
+            return 2.62
+        if y < y0 + 0.02:
+            return 0.85 + 1.5 * smooth((x - x0) / (x1 - x0))
+        return 0.55
+
+    since = len(bm.faces)
+    sheet(bm, x0, x1, y0, y1, top, hem, roof)
+    paint(bm, since, [TARP], tint)
+    since = len(bm.faces)
+    roll(bm, (x1 - 0.12, y0 + 0.08, top + 0.2), (x1 - 0.12, y1 - 0.08, top + 0.2), 0.21)
+    paint(bm, since, [BLEACHED], tint)
+    since = len(bm.faces)
+    for y in (cy - 0.55, cy + 0.55):
+        roll(bm, (x1 - 0.12, y - 0.03, top + 0.2), (x1 - 0.12, y + 0.03, top + 0.2), 0.235)
+    paint(bm, since, ROPE, tint)
+    since = len(bm.faces)
+    foot, head = (cx + 0.55, cy - 1.45, 0.0), (cx + 0.45, cy - 0.8, 2.32)
+    for dx, dy in ((-0.19, 0.0), (0.19, 0.0)):
+        beam(bm, (foot[0] + dx, foot[1] + dy, 0.0), (head[0] + dx, head[1] + dy, head[2]), 0.065)
+    for k in range(1, 8):
+        t = k / 8
+        p = [a + (b - a) * t for a, b in zip(foot, head)]
+        beam(bm, (p[0] - 0.19, p[1], p[2]), (p[0] + 0.19, p[1], p[2]), 0.045)
+    paint(bm, since, TIMBER_LADDER, tint)
+    since = len(bm.faces)
+    box(bm, (cx + 1.43, cy - 0.5, 1.16), (0.8, 0.8, 0.045), (0, 0, 0.3))
+    paint(bm, since, BATTEN, tint)
+    save(bm, name, folder)
+
+
+def cargo_new_netted(name):
+    """Newest, option C: no tarp yet. One course of crates with sacks heaped on them under a cargo net hooked to the
+    pallets. About a metre lower than the other two ages."""
+    bm = bmesh.new()
+    rng = random.Random(63)
+    cx, cy = 1.5, 0.5
+    for px in COLUMNS:
+        for py in ROWS:
+            new_pallet(bm, cx + px, cy + py)
+            new_crate(bm, cx + px, cy + py, 0.17, 0.95 - rng.uniform(0, 0.04), rng.uniform(-0.03, 0.03))
+    for layer, (count, rows, z) in enumerate(((5, 3, 1.28), (4, 2, 1.58), (3, 1, 1.86))):
+        for i in range(count):
+            for j in range(rows):
+                x = cx + (i - (count - 1) / 2) * 0.72 + rng.uniform(-0.05, 0.05)
+                y = cy + (j - (rows - 1) / 2) * 0.58 + rng.uniform(-0.05, 0.05)
+                rot = Matrix.Rotation(rng.uniform(-0.3, 0.3), 4, "Z")
+                size = Matrix.Diagonal((0.76, 0.58, 0.37, 1.0))
+                bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.5,
+                                           matrix=Matrix.Translation((x, y, z)) @ rot @ size)
+
+    def over(x, y):
+        dx, dy = abs(x - cx), abs(y - cy)
+        along_x = 1 - smooth((dx - 0.7) / 1.0)
+        along_y = 1 - smooth((dy - 0.15) / 0.7)
+        return 1.17 + 0.95 * along_x ** 0.7 * along_y ** 0.7
+
+    def path(points):
+        for a, b in zip(points, points[1:]):
+            beam(bm, a, b, 0.032)
+
+    ys = [cy - 0.93 + 1.86 * j / 12 for j in range(13)]
+    xs = [cx - 1.91 + 3.82 * i / 24 for i in range(25)]
+    for n in range(10):
+        x = cx - 1.8 + 3.6 * n / 9
+        path([(x, cy - 0.96, 0.16)] + [(x, y, over(x, y) + 0.04) for y in ys] + [(x, cy + 0.96, 0.16)])
+    for n in range(5):
+        y = cy - 0.8 + 1.6 * n / 4
+        path([(cx - 1.94, y, 0.16)] + [(x, y, over(x, y) + 0.04) for x in xs] + [(cx + 1.94, y, 0.16)])
+    for z in (0.5, 0.85):
+        path([(cx - 1.94, cy - 0.96, z), (cx + 1.94, cy - 0.96, z), (cx + 1.94, cy + 0.96, z),
+              (cx - 1.94, cy + 0.96, z), (cx - 1.94, cy - 0.96, z)])
+    save(bm, name)
+
+
 TIMBER = [(0.31, 0.24, 0.16), (0.26, 0.20, 0.14), (0.36, 0.29, 0.20), (0.33, 0.30, 0.25)]
 EARTH = [(0.37, 0.31, 0.23), (0.34, 0.28, 0.21), (0.40, 0.34, 0.25)]
 PLATE = [(0.38, 0.21, 0.11)]
@@ -624,4 +836,8 @@ for label, height in (("low", 0.5), ("mid", 0.95), ("high", 1.4)):
     platform_guide(f"platform_guide_{label}", height)
 cargo("cargo_stack", GAME)
 cargo_old("cargo_old", GAME)
+cargo_new_strapped("cargo_new_a")
+cargo_new_half("cargo_new_b")
+cargo_new_half("cargo_new", GAME)
+cargo_new_netted("cargo_new_c")
 print("LINE_KIT_OK")

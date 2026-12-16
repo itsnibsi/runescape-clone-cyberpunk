@@ -1,0 +1,7 @@
+{"items": [
+  {"model": "drafts/line/cargo_new_a.glb", "at": [0, 0]},
+  {"model": "drafts/line/cargo_new_b.glb", "at": [6, 0]},
+  {"model": "drafts/line/cargo_new_c.glb", "at": [12, 0]},
+  {"model": "line/cargo_stack.glb", "at": [3, -6]},
+  {"model": "line/cargo_old.glb", "at": [7, -6]}
+]}

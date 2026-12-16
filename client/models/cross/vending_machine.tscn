@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/models/town_piece.gd" id="1"]
+[ext_resource type="PackedScene" path="res://models/cross/vending_machine.glb" id="2"]
+
+[node name="VendingMachine" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Light0" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00, 1.50, 0.80)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 1.4
+omni_range = 4.0
+distance_fade_enabled = true
+distance_fade_begin = 48.0
+distance_fade_length = 14.0

@@ -3835,13 +3835,13 @@ y = -10
 rot = 0
 
 [[object]]
-key = "object.bridge_rail"
+key = "object.grey_block"
 x = 37
 y = -10
 rot = 3
 
 [[object]]
-key = "object.bridge_rail"
+key = "object.grey_block"
 x = 39
 y = -10
 rot = 1
@@ -3871,13 +3871,13 @@ y = -10
 rot = 0
 
 [[object]]
-key = "object.bridge_rail"
+key = "object.grey_block"
 x = 37
 y = -9
 rot = 3
 
 [[object]]
-key = "object.bridge_rail"
+key = "object.grey_block"
 x = 39
 y = -9
 rot = 1
@@ -3913,25 +3913,31 @@ y = -8
 rot = 3
 
 [[object]]
-key = "object.bridge_rail"
+key = "object.grey_block"
 x = 37
 y = -8
 rot = 3
 
 [[object]]
-key = "object.bridge_rail"
+key = "object.cross_footbridge"
+x = 38
+y = -8
+rot = 0
+
+[[object]]
+key = "object.grey_block"
 x = 39
 y = -8
 rot = 1
 
 [[object]]
-key = "object.bridge_rail"
+key = "object.grey_block"
 x = 37
 y = -7
 rot = 3
 
 [[object]]
-key = "object.bridge_rail"
+key = "object.grey_block"
 x = 39
 y = -7
 rot = 1
@@ -3955,13 +3961,13 @@ y = -6
 rot = 2
 
 [[object]]
-key = "object.bridge_rail"
+key = "object.grey_block"
 x = 37
 y = -6
 rot = 3
 
 [[object]]
-key = "object.bridge_rail"
+key = "object.grey_block"
 x = 39
 y = -6
 rot = 1
@@ -3995,6 +4001,13 @@ key = "object.grass_tuft"
 x = 61
 y = -5
 rot = 0
+
+[[object]]
+key = "object.cross_loading_step"
+x = 49
+y = -4
+rot = 0
+nudge = [-50, -50]
 
 [[object]]
 key = "object.grass_tuft"

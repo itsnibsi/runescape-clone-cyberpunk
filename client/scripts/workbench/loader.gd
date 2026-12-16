@@ -120,7 +120,7 @@ func _body(path: String) -> Node3D:
 		return null
 	return body
 
-## `{"items": [{"model": "rail.tscn", "at": [east, south], "turn": degrees}]}`, in metres.
+## `{"items": [{"model": "rail.tscn", "at": [east, south], "turn": degrees, "up": 1.5}]}`, in metres.
 func _build_set(path: String) -> Node3D:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not data is Dictionary or not data.get("items") is Array:
@@ -138,7 +138,7 @@ func _build_set(path: String) -> Node3D:
 			return null
 		var holder := Node3D.new()
 		var at: Array = item.get("at", [0, 0])
-		holder.position = Vector3(at[0], 0.0, at[1])
+		holder.position = Vector3(at[0], item.get("up", 0.0), at[1])
 		holder.rotation_degrees.y = item.get("turn", 0.0)
 		holder.add_child(piece)
 		root.add_child(holder)

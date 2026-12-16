@@ -6,14 +6,14 @@ length = 2
 blocks_projectiles = true
 
 [object.terminal]
-model = "world/terminal.tscn"
+model = "cross/terminal.tscn"
 category = "tech"
 name = "Public terminal"
 examine = "Cracked screen, live connection. The district's one reliable gossip."
 options = ["Read"]
 
 [object.vending_machine]
-model = "world/vending_machine.tscn"
+model = "cross/vending_machine.tscn"
 category = "tech"
 name = "Vending machine"
 examine = "Restocked by someone nobody has ever seen."
@@ -21,7 +21,7 @@ blocks_projectiles = true
 options = ["Buy"]
 
 [object.ad_screen]
-model = "world/ad_screen.tscn"
+model = "cross/ad_screen.tscn"
 category = "tech"
 name = "Advertising screen"
 examine = "Half the panels are dead. The half that sell things are fine."
@@ -38,13 +38,13 @@ length = 2
 blocks_projectiles = true
 
 [object.camera_pole]
-model = "world/camera_pole.tscn"
+model = "cross/camera_pole.tscn"
 category = "tech"
 name = "Camera pole"
 examine = "It turns to follow you. Not quickly."
 
 [object.cable_cabinet]
-model = "world/cable_cabinet.tscn"
+model = "cross/cable_cabinet.tscn"
 category = "tech"
 name = "Line cabinet"
 examine = "Humming. Someone has chalked DO NOT KICK on it, twice."

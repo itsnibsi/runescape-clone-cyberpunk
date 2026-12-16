@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/line/cargo_old.glb" id="1"]
+[ext_resource type="PackedScene" path="res://models/cross/cargo_loose.tscn" id="2"]
+
+[node name="Cargo4" type="Node3D"]
+
+[node name="Stack" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 0.5)
+
+[node name="Loose" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 3, 0, 0.2)

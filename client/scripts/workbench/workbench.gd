@@ -201,12 +201,27 @@ func bounds() -> AABB:
 func frame() -> void:
 	var box := bounds()
 	_target = box.get_center()
+	var opening := _opening_view()
+	if opening.size() == 5 and not game_camera:
+		_target = Vector3(opening[0], 0.0, opening[1])
+		_yaw = deg_to_rad(opening[2])
+		_pitch = deg_to_rad(opening[3])
+		_distance = opening[4]
+		return
 	if game_camera:
 		_target.y = 0.0
 		_pitch = deg_to_rad(52.0)
 		_distance = 14.0
 	else:
 		_distance = maxf(box.size.length() * 1.3, 2.5)
+
+## Where a set asks to be seen from, as `"view": [east, south, yaw, pitch, distance]`, or nothing.
+func _opening_view() -> Array:
+	if path.get_extension() != "json":
+		return []
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var wanted: Variant = data.get("view", []) if data is Dictionary else []
+	return wanted if wanted is Array else []
 
 ## Look for changed files once. Called on a timer; the smoke test calls it directly.
 func poll() -> void:

@@ -9,7 +9,7 @@ examine = "No shine on it. Nothing has run over this in a while."
 blocks_walk = false
 
 [object.timetable]
-model = "world/notice_board.tscn"
+model = "cross/timetable.tscn"
 category = "station"
 name = "Timetable"
 examine = "Today's date, in fresh chalk. The arrivals column says DELAYED."
@@ -44,7 +44,7 @@ shape = "wall"
 # The Line: departures boards at each stop, and the platform each stop is dressed with. The tram stops at the rail tile
 # nearest to a board. Rails are the `rail` objects that do not block walking.
 [object.station_junction]
-model = "world/station_board_junction.tscn"
+model = "cross/departures.tscn"
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. The junction. A list of places the tram goes, in the order it feels like."

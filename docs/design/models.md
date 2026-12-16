@@ -13,6 +13,12 @@ Written from the first two that went through the workbench: the Line's cargo sta
 4. **Shape approved: colour**, judged in game light (`1`), which pushes cool colours bluer and wood redder.
 5. **Colour approved: commit.** Variants come after that, one at a time, grey again. Placing in the game is last.
 
+## A whole place at once
+When a batch is approved together, show it as the place: a set with every model at the position and angle the map files
+give it (`workbench_sets/brakemans_cross.json`), over a ground guide built from the map's ground rows. Facing, scale
+between neighbours and repeated roofs are obvious there and invisible one model at a time. Give each replacement the
+origin and facing of what it replaces, so placing it is a change of model path.
+
 ## Placing it
 - Move the approved `.glb` out of `drafts/` as it is, and point its kit at the game folder so a rebuild updates that one.
 - It takes the grey shape's spot **and its angle**: the blueprint turns things a few degrees on purpose. Place it `loose`

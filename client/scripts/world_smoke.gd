@@ -272,6 +272,7 @@ func _logging_out() -> Variant:
 ## Mara's menu, examine, hover, talking, salvaging and running. Returns what went wrong, or an empty string.
 func _interaction(world: Node3D, conn: Node) -> Variant:
 	var own: int = conn.own_id()
+	await _stand_at(world, conn, Vector2i(26, 18))  # on the square, in sight of Mara at the scales
 	var mara := -1
 	for id: int in world.npcs:
 		if world.npcs[id].name == "Mara":

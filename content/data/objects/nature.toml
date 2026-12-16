@@ -37,7 +37,7 @@ category = "plants"
 blocks_walk = false
 
 [object.boulder]
-model = "world/boulder.tscn"
+model = "cross/boulder.tscn"
 category = "clutter"
 blocks_projectiles = true
 

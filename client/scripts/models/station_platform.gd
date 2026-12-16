@@ -12,6 +12,7 @@ const Blocks := preload("res://scripts/models/blocks.gd")
 const WIDE := 2.0
 ## Brakeman's Cross has a loading dock instead of a slab. The ground under it is raised; the model brings the walls.
 const Dock := preload("res://models/line/dock.glb")
+const Canopy := preload("res://models/cross/platform_canopy.tscn")
 
 func _ready() -> void:
 	var look: Dictionary = {
@@ -28,6 +29,8 @@ func _ready() -> void:
 	var near := -WIDE + 0.5
 	if style == "rust":
 		add_child(Dock.instantiate())
+		add_child(Canopy.instantiate())
+		return
 	else:
 		Blocks.box(self, Vector3(middle, 0.03, -0.5), Vector3(length, 0.06, WIDE), look.slab)
 		Blocks.box(self, Vector3(middle, 0.07, near + 0.06), Vector3(length, 0.02, 0.16), look.edge)

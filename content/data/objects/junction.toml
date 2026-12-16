@@ -28,21 +28,21 @@ shape = "wall"
 blocks_projectiles = true
 
 [object.oil_drum]
-model = "oil_drum.tscn"
+model = "cross/oil_drum.tscn"
 category = "clutter"
 name = "Oil drum"
 examine = "Empty, but it remembers what it held."
 blocks_projectiles = true
 
 [object.rusty_drum]
-model = "rusty_drum.tscn"
+model = "cross/rusty_drum.tscn"
 category = "clutter"
 name = "Rusted drum"
 examine = "More rust than drum at this point."
 blocks_projectiles = true
 
 [object.tyre_stack]
-model = "tyre_stack.tscn"
+model = "cross/tyre_stack.tscn"
 category = "clutter"
 name = "Tyre stack"
 examine = "No two match. None would pass inspection."
@@ -54,14 +54,14 @@ name = "Crate"
 examine = "Stencilled for somewhere that stopped taking deliveries."
 
 [object.jerrycan]
-model = "jerrycan.tscn"
+model = "cross/jerrycan.tscn"
 category = "clutter"
 name = "Jerrycan"
 examine = "Something sloshes. Probably not what the label says."
 blocks_walk = false
 
 [object.covered_car]
-model = "covered_car.tscn"
+model = "cross/covered_car.tscn"
 category = "vehicles"
 name = "Covered car"
 examine = "Someone still believes they'll get it running."
@@ -70,7 +70,7 @@ length = 4
 blocks_projectiles = true
 
 [object.yard_lamp]
-model = "yard_lamp.tscn"
+model = "cross/lamp.tscn"
 category = "lights"
 name = "Yard lamp"
 examine = "Sodium orange. It hums when the grid is feeling generous."
@@ -85,7 +85,7 @@ length = 2
 blocks_projectiles = true
 
 [object.signal_box]
-model = "signal_box.tscn"
+model = "cross/signal_box.tscn"
 category = "buildings"
 name = "Signal box"
 examine = "Every lever is greased. Somebody hasn't given up."
@@ -94,14 +94,14 @@ length = 4
 blocks_projectiles = true
 
 [object.scales]
-model = "scales.tscn"
+model = "cross/scales.tscn"
 category = "buildings"
 name = "Scales"
 examine = "Accurate. People have checked, repeatedly."
 width = 2
 
 [object.workbench]
-model = "workbench.tscn"
+model = "cross/workbench.tscn"
 category = "salvage"
 name = "Workbench"
 examine = "One leg is a car jack."
@@ -109,7 +109,7 @@ width = 2
 options = ["Fabricate"]
 
 [object.cookfire]
-model = "cookfire.tscn"
+model = "cross/cookfire.tscn"
 category = "buildings"
 name = "Cookfire"
 examine = "Whatever's in the pot has been in there a while."
@@ -123,19 +123,19 @@ examine = "Look both ways. Out of habit."
 blocks_walk = false
 
 [object.crossing_barrier]
-model = "crossing_barrier.tscn"
+model = "cross/crossing_barrier.tscn"
 category = "rail"
 name = "Barrier"
 examine = "Stuck halfway. Neither stopping anyone nor letting them through with dignity."
 
 [object.crossbuck]
-model = "crossbuck.tscn"
+model = "cross/crossbuck.tscn"
 category = "rail"
 name = "Crossing sign"
 examine = "Warns of trains. Someone has added a question mark."
 
 [object.burn_barrel]
-model = "burn_barrel.tscn"
+model = "cross/burn_barrel.tscn"
 category = "lights"
 name = "Burn barrel"
 examine = "Warm on one side. People take turns."
@@ -147,13 +147,13 @@ category = "buildings"
 blocks_walk = false
 
 [object.stall_counter]
-model = "stall_counter.tscn"
+model = "cross/counter.tscn"
 category = "buildings"
 name = "Counter"
 examine = "Worn smooth by people leaning on it to argue."
 
 [object.teller_window]
-model = "teller_window.tscn"
+model = "cross/teller_window.tscn"
 category = "buildings"
 name = "Ticket window"
 examine = "Still says TICKETS under the paint. Nothing's due."
@@ -161,21 +161,21 @@ options = ["Bank"]
 reach_over = true
 
 [object.cot]
-model = "cot.tscn"
+model = "cross/cot.tscn"
 category = "buildings"
 name = "Cot"
 examine = "The sheet is clean. The mattress has history."
 width = 2
 
 [object.bench]
-model = "bench.tscn"
+model = "cross/bench.tscn"
 category = "station"
 name = "Bench"
 examine = "Built for people waiting. It's had plenty of practice."
 width = 2
 
 [object.cable_spool]
-model = "cable_spool.tscn"
+model = "cross/cable_spool.tscn"
 category = "salvage"
 name = "Cable spool"
 examine = "Wound for a job that never got a date."
