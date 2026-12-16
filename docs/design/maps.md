@@ -107,6 +107,11 @@ writes each model and the `.tscn` that stands it in its footprint with its light
 house faces south unturned. Change a size there and change the footprint in `content/data/objects/market.toml` with it.
 They share `client/models/town/town.gdshader`: vertex colours, and the same near-camera fade as the trees.
 
+Clutter and ground dressing (crates, sacks, paving, weeds...) are at the end of `town_kit.py`: bare `.glb` files with no
+script, no name and `blocks_walk = false`, so a square draws all of one kind in a batch, which makes them nearly free.
+Puddles and pools of lamplight are a shader on a quad (`puddle.tscn`, `light_pool.tscn`). Prefer a pool to a real light:
+real lights are what costs.
+
 ## Street tech
 Every area has some: public terminals (Read: notices that change with where you are, including where things are),
 vending machines (Buy: a ration bar, 8 Scrip), advertising screens, relay masts, camera poles, line cabinets, solar

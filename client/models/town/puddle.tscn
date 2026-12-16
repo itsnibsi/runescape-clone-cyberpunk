@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://models/town/puddle.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="paint"]
+shader = ExtResource("1")
+
+[sub_resource type="PlaneMesh" id="quad"]
+size = Vector2(2.6, 2.6)
+center_offset = Vector3(0, 0.085, 0)
+
+[node name="Puddle" type="MeshInstance3D"]
+mesh = SubResource("quad")
+material_override = SubResource("paint")
+cast_shadow = 0

@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: playtest
 milestone: m4
 depends: []
 updated: 2026-12-16
@@ -7,7 +7,7 @@ updated: 2026-12-16
 
 # Loose scenery, and one corner that looks like corner3
 
-Status: approved. Building steps 1 to 9, then stopping for the user to walk around in the corner.
+Status: playtest. Steps 1 to 9 are built; waiting for the user to walk around in the corner. Part 3 starts only on their yes.
 
 ## Goal
 Tiles keep deciding how the game plays; the art stops being stuck to them. Then prove the look on one market corner
@@ -57,3 +57,5 @@ Per step as named, `studio check`, `studio godot world`, and same-camera screens
 
 ## Log
 - 2026-12-16 Approved by the user.
+- 2026-12-16 Steps 1 to 9 built. Editor dragging is covered by an export test; nobody has dragged with the mouse yet.
+- 2026-12-16 Measured on a GTX 1070 at 1080p, market: 8.4 ms a frame before this. 2000 extra crates as nodes +1.7 ms; 20000 batched +0.3 ms; 120 extra lamps without shadows +2.8 ms, 12 of them shadowed +1.4 ms more. So clutter is batched and pools of light are a shader, not lamps.

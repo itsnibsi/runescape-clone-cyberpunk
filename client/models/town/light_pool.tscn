@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://models/town/light_pool.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="paint"]
+shader = ExtResource("1")
+
+[sub_resource type="PlaneMesh" id="quad"]
+size = Vector2(6.0, 6.0)
+center_offset = Vector3(0, 0.1, 0)
+
+[node name="LightPool" type="MeshInstance3D"]
+mesh = SubResource("quad")
+material_override = SubResource("paint")
+cast_shadow = 0

@@ -109,7 +109,7 @@ fn too_loose(object: &Placement, def: &ObjectDef) -> Option<String> {
     ) {
         (false, _) => (50, 45, 50..=200),
         (true, 1) => (25, 45, 80..=125),
-        (true, 2..=6) => (20, 15, 90..=115),
+        (true, 2..=12) => (20, 15, 90..=115),
         (true, _) => (15, 6, 95..=105),
     };
     let off = object

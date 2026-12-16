@@ -42,6 +42,8 @@ class Model:
         self.colour = self.solid.loops.layers.float_color.new("Col")
         self.glow_colour = self.glow.loops.layers.float_color.new("Col")
         self.grime_height = grime_height
+        # Godot's own glTF material cannot shine by vertex colour; a model without the town shader names one colour.
+        self.glow_tint = None
 
     def box(self, centre, size, palette, turn=(0, 0, 0), glow=False, high=False):
         bm = self.glow if glow else self.high if high else self.solid
@@ -77,7 +79,10 @@ class Model:
             material.node_tree.links.new(attribute.outputs["Color"], shader.inputs["Base Color"])
             shader.inputs["Roughness"].default_value = 0.88
             if glow:
-                material.node_tree.links.new(attribute.outputs["Color"], shader.inputs["Emission Color"])
+                if self.glow_tint:
+                    shader.inputs["Emission Color"].default_value = (*self.glow_tint, 1.0)
+                else:
+                    material.node_tree.links.new(attribute.outputs["Color"], shader.inputs["Emission Color"])
                 shader.inputs["Emission Strength"].default_value = 1.25
             mesh.materials.append(material)
             bpy.context.collection.objects.link(bpy.data.objects.new(name + suffix, mesh))
@@ -558,3 +563,147 @@ def scrap_heap(name):
 
 
 scrap_heap("scrap_heap")
+
+
+# ---- Clutter: what is piled against walls and trodden into the street. Placed loose and drawn in batches, so these go
+# to the game as bare .glb files with no script and no lights; their colours are stored linear for Godot's own material.
+
+def linear(palette):
+    return [tuple(c ** 2.2 for c in colour) for colour in palette]
+
+
+L_WOOD, L_STEEL, L_SHEET, L_CLOTH, L_BRICK = map(linear, (WOOD, STEEL, SHEET, CLOTH, BRICK))
+L_SACK = linear([(0.42, 0.35, 0.22), (0.36, 0.30, 0.19), (0.48, 0.41, 0.28)])
+L_SLAB = linear([(0.36, 0.31, 0.29), (0.32, 0.28, 0.27), (0.39, 0.34, 0.31), (0.29, 0.25, 0.25)])
+L_WEED = linear([(0.20, 0.27, 0.08), (0.27, 0.31, 0.10), (0.15, 0.21, 0.07)])
+L_GREENS = linear([(0.24, 0.38, 0.10), (0.33, 0.44, 0.14)])
+L_ROOTS = linear([(0.62, 0.28, 0.07), (0.55, 0.19, 0.08), (0.64, 0.46, 0.16)])
+
+
+def clutter(name, seed, build):
+    m = Model(seed, grime_height=0.5)
+    m.glow_tint = tuple(c ** 2.2 for c in WARM)
+    build(m, m.rng)
+    m.save(name)
+
+
+def crate(m, rng, x, y, z, s):
+    turn = rng.uniform(-0.35, 0.35)
+    m.box((x, y, z + s / 2), (s, s, s), L_WOOD, (0, 0, turn))
+    for dz in (0.06, s - 0.06):
+        m.box((x, y, z + dz), (s + 0.03, s + 0.03, 0.07), L_WOOD[2:], (0, 0, turn))
+
+
+def crates(m, rng):
+    crate(m, rng, -0.3, 0, 0, 0.6)
+    crate(m, rng, 0.35, 0.05, 0, 0.52)
+    crate(m, rng, -0.22, 0.02, 0.6, 0.48)
+    crate(m, rng, 0.2, -0.42, 0, 0.36)
+
+
+def sacks(m, rng):
+    for x, y, z, lean in ((-0.35, 0, 0, 0.1), (0.05, 0.06, 0, -0.15), (0.42, -0.04, 0, 0.3), (-0.13, 0.04, 0.42, 1.35), (0.2, -0.36, 0, 0.55)):
+        turn = (0, lean, rng.uniform(0, 1.5))
+        m.box((x, y, z + 0.25), (0.38, 0.3, 0.5), L_SACK, turn)
+        m.box((x, y, z + 0.25), (0.34, 0.36, 0.38), L_SACK, turn)
+
+
+def barrel(m, rng, x, y, palette):
+    for turn in (0.0, math.pi / 4):
+        m.box((x, y, 0.45), (0.5, 0.5, 0.9), [palette], (0, 0, turn))
+        for z in (0.18, 0.72):
+            m.box((x, y, z), (0.54, 0.54, 0.06), L_STEEL[:1], (0, 0, turn))
+
+
+def barrels(m, rng):
+    barrel(m, rng, -0.32, 0, L_WOOD[1])
+    barrel(m, rng, 0.28, 0.1, L_SHEET[0])
+    barrel(m, rng, 0.02, -0.48, L_SHEET[4])
+
+
+def baskets(m, rng):
+    for x, y, food in ((-0.42, 0, L_GREENS), (0.12, 0.05, L_ROOTS), (0.6, -0.08, L_GREENS), (0.0, -0.5, L_ROOTS)):
+        m.box((x, y, 0.16), (0.48, 0.38, 0.32), L_WOOD, (0, 0, rng.uniform(-0.3, 0.3)))
+        for _ in range(14):
+            s = rng.uniform(0.09, 0.14)
+            m.box((x + rng.uniform(-0.17, 0.17), y + rng.uniform(-0.12, 0.12), 0.34 + rng.uniform(0, 0.09)), (s, s, s), food,
+                  (rng.uniform(0, 1), rng.uniform(0, 1), rng.uniform(0, 1)))
+
+
+def pallets(m, rng):
+    for i, (y, lean) in enumerate(((0.12, -0.28), (-0.03, -0.36), (-0.19, -0.45))):
+        for j in range(5):
+            m.box((-0.45 + j * 0.225, y, 0.52), (0.16, 0.04, 1.05), L_WOOD, (lean, rng.uniform(-0.04, 0.04), 0))
+    for i in range(4):
+        m.box((0.75, -0.1 + i * 0.07, 0.75), (0.14, 0.035, 1.5), L_WOOD, (-0.22, rng.uniform(-0.1, 0.1), 0))
+
+
+def bench(m, rng):
+    for i in range(3):
+        m.box((0, -0.14 + i * 0.14, 0.45), (1.6, 0.12, 0.05), L_WOOD)
+    for x in (-0.65, 0.65):
+        m.box((x, 0, 0.22), (0.1, 0.38, 0.44), L_STEEL)
+
+
+def debris(m, rng):
+    for _ in range(16):
+        brick = rng.random() < 0.6
+        size = (0.22, 0.11, 0.08) if brick else (rng.uniform(0.25, 0.55), rng.uniform(0.2, 0.4), 0.025)
+        m.box((rng.uniform(-0.7, 0.7), rng.uniform(-0.45, 0.45), size[2] / 2 + rng.uniform(0, 0.06)), size,
+              L_BRICK if brick else L_SHEET, (rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25), rng.uniform(0, math.tau)))
+
+
+def weeds(m, rng):
+    for _ in range(26):
+        h = rng.uniform(0.15, 0.55)
+        m.box((rng.uniform(-0.55, 0.55), rng.uniform(-0.25, 0.25), h / 2), (0.05, 0.02, h), L_WEED,
+              (rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), rng.uniform(0, math.tau)))
+
+
+def drain(m, rng):
+    m.box((0, 0, 0.025), (0.95, 0.6, 0.05), L_SLAB[3:])
+    for i in range(6):
+        m.box((-0.33 + i * 0.132, 0, 0.055), (0.05, 0.48, 0.03), L_STEEL)
+
+
+def sign(m, rng):
+    for side in (-1, 1):
+        m.box((0, side * 0.17, 0.48), (0.62, 0.04, 0.98), L_WOOD, (side * 0.34, 0, 0))
+        m.box((0, side * 0.205, 0.55), (0.5, 0.03, 0.58), linear([(0.07, 0.09, 0.09)]), (side * 0.34, 0, 0))
+        for k in range(3):
+            m.box((rng.uniform(-0.06, 0.06), side * (0.19 + 0.02 + k * 0.05), 0.7 - k * 0.15), (rng.uniform(0.24, 0.4), 0.03, 0.05),
+                  linear([(0.78, 0.74, 0.62)]), (side * 0.34, 0, 0))
+
+
+def lantern(m, rng):
+    m.box((0, 0, 1.25), (0.11, 0.11, 2.5), L_WOOD, (0.02, -0.03, 0))
+    m.box((0, -0.24, 2.42), (0.07, 0.55, 0.07), L_STEEL)
+    m.box((0, -0.46, 2.3), (0.3, 0.3, 0.06), L_STEEL)
+    m.box((0, -0.46, 2.11), (0.22, 0.22, 0.32), WARM, glow=True)
+    m.box((0, -0.46, 1.93), (0.28, 0.28, 0.05), L_STEEL)
+
+
+def paving(m, rng):
+    step = 0.78
+    for i in range(4):
+        for j in range(4):
+            if rng.random() < (0.22 if i in (0, 3) or j in (0, 3) else 0.04):
+                continue
+            x, y = (i - 1.5) * step, (j - 1.5) * step
+            w, d = rng.uniform(0.7, 0.76), rng.uniform(0.7, 0.76)
+            tilt = (rng.uniform(-0.012, 0.012), rng.uniform(-0.012, 0.012), rng.uniform(-0.04, 0.04))
+            if rng.random() < 0.25:  # cracked in two
+                m.box((x - w / 4, y, 0.03), (w / 2 - 0.03, d, 0.06), L_SLAB, tilt)
+                m.box((x + w / 4 + 0.02, y + 0.03, 0.025), (w / 2 - 0.04, d * 0.9, 0.05), L_SLAB, (tilt[0], tilt[1], tilt[2] + 0.05))
+            else:
+                m.box((x, y, 0.03), (w, d, 0.06), L_SLAB, tilt)
+
+
+for clutter_name, seed, build in (
+    ("clutter_crates", 301, crates), ("clutter_sacks", 302, sacks), ("clutter_barrels", 303, barrels),
+    ("clutter_baskets", 304, baskets), ("clutter_pallets", 305, pallets), ("clutter_bench", 306, bench),
+    ("clutter_debris", 307, debris), ("clutter_weeds", 308, weeds), ("clutter_drain", 309, drain),
+    ("clutter_sign", 310, sign), ("clutter_lantern", 311, lantern),
+    ("paving_a", 312, paving), ("paving_b", 313, paving), ("paving_c", 314, paving),
+):
+    clutter(clutter_name, seed, build)

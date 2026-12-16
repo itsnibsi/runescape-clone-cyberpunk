@@ -131,3 +131,85 @@ model = "town/laundry_line.tscn"
 category = "props"
 width = 6
 blocks_walk = false
+
+# Clutter and ground dressing: placed loose, walked over or piled on tiles that are already blocked.
+
+[object.market_crates]
+model = "town/clutter_crates.glb"
+category = "props"
+blocks_walk = false
+
+[object.market_sacks]
+model = "town/clutter_sacks.glb"
+category = "props"
+blocks_walk = false
+
+[object.market_barrels]
+model = "town/clutter_barrels.glb"
+category = "props"
+blocks_walk = false
+
+[object.market_baskets]
+model = "town/clutter_baskets.glb"
+category = "props"
+blocks_walk = false
+
+[object.market_pallets]
+model = "town/clutter_pallets.glb"
+category = "props"
+blocks_walk = false
+
+[object.market_bench]
+model = "town/clutter_bench.glb"
+category = "props"
+blocks_walk = false
+
+[object.market_debris]
+model = "town/clutter_debris.glb"
+category = "props"
+blocks_walk = false
+
+[object.market_weeds]
+model = "town/clutter_weeds.glb"
+category = "props"
+blocks_walk = false
+
+[object.market_drain]
+model = "town/clutter_drain.glb"
+category = "props"
+blocks_walk = false
+
+[object.market_sign]
+model = "town/clutter_sign.glb"
+category = "props"
+blocks_walk = false
+
+[object.market_lantern]
+model = "town/clutter_lantern.glb"
+category = "props"
+blocks_walk = false
+
+[object.market_paving_a]
+model = "town/paving_a.glb"
+category = "props"
+blocks_walk = false
+
+[object.market_paving_b]
+model = "town/paving_b.glb"
+category = "props"
+blocks_walk = false
+
+[object.market_paving_c]
+model = "town/paving_c.glb"
+category = "props"
+blocks_walk = false
+
+[object.market_puddle]
+model = "town/puddle.tscn"
+category = "props"
+blocks_walk = false
+
+[object.market_light_pool]
+model = "town/light_pool.tscn"
+category = "props"
+blocks_walk = false

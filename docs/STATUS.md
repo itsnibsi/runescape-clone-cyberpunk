@@ -10,7 +10,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - New to try: the world map (`M`), search in the bank, Settings > Graphics, the pointer changing over dogs, people and loot.
 
 ## Waiting for you
-- **Approve or change `plans/2026-12-16-free-placement.md`**: loose scenery, then one market corner built to match corner3.
+- **Walk around in the new market corner** (`plans/2026-12-16-free-placement.md`, playtest; `::tele market`, then west). Is it the dream? The rest of the world waits for your answer.
 - **Play it**: walk east to the market, fight a dog with one ability on automatic, open a skill, pin a goal. What feels wrong?
 - **Die on purpose** (`plans/2026-12-16-death.md`, playtest): check the bill and countdown, then buy your things back from the Finder in the market.
 - **Look at `design/grind.md`**: every skill runs out of new unlocks at level 15. What should come at 25, 40, 55, 70?

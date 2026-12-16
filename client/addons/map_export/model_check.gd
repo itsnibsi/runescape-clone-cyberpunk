@@ -15,6 +15,8 @@ static func check_all() -> PackedStringArray:
 		errors.append(library.last_error())
 	for key: String in library.object_keys():
 		var def: Dictionary = library.object(key)
+		if not def.blocks_walk:
+			continue  # walked over or through (paving, puddles, strung bulbs): it may spread past its tile
 		var found := problem(def.model, def.width, def.length)
 		if not found.is_empty():
 			errors.append("%s: %s" % [key, found])

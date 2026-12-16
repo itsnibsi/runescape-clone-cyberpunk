@@ -5,13 +5,15 @@ extends Node3D
 ## The town, in tiles (x east, y north), and how far outside it the rain reaches.
 const TOWN := Rect2(102, 8, 82, 38)
 const FADE := 22.0
-## A spell of weather, in seconds: it rains for `WET` of every `CYCLE`, starting wet.
-const CYCLE := 420.0
-const WET := 270.0
+## A spell of weather, in seconds: it rains for `WET` of every `CYCLE`, a third of the time, starting wet.
+const CYCLE := 720.0
+const WET := 240.0
 const EASE_SECONDS := 20.0
 const DROPS := 2600
-## How much of the sun and the sky's light full rain takes.
-const DIMS := 0.35
+## How much of the sun and the sky's light full rain takes, and how much the town takes by itself: its streets are
+## lit by its lamps and windows, which needs some dark between them.
+const DIMS := 0.3
+const TOWN_DIMS := 0.22
 
 ## 0 dry to 1 full rain, where the player stands now.
 var strength := 0.0
@@ -65,7 +67,7 @@ func update(at: Vector3, tile: Vector2, outside: bool, sun: DirectionalLight3D, 
 	_rain.amount_ratio = strength
 	_rain.position = at + Vector3(0, 19, 0)
 	# Multiply in and out, so whatever else sets the light keeps its own value.
-	var dim := DIMS * strength
+	var dim := DIMS * strength + (TOWN_DIMS * reach(tile) if outside else 0.0)
 	if outside and sun != null and env != null and absf(dim - _dimmed) > 0.001:
 		var by := (1.0 - dim) / (1.0 - _dimmed)
 		sun.light_energy *= by
