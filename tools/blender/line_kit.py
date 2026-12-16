@@ -255,7 +255,7 @@ def paint_tarp(cloth):
         put(face, layer, colour, 1.0 + blotch)
 
 
-def cargo(name):
+def cargo(name, folder=None):
     """A four-by-two bay of cargo wall, about 3 m: crates on pallets under one tarp, which reaches the ground over the
     east end and is hitched up along the front. One crate is gone from the top row and the tarp sags into the gap.
     Roped down to the pallets."""
@@ -389,7 +389,7 @@ def cargo(name):
         for y in (cy - 0.93, cy + 0.93):
             box(bm, (x, y, 0.14), (0.11, 0.08, 0.09))
         paint(bm, since, ROPE, tint)
-    save(bm, name)
+    save(bm, name, folder)
 
 
 TIMBER = [(0.31, 0.24, 0.16), (0.26, 0.20, 0.14), (0.36, 0.29, 0.20), (0.33, 0.30, 0.25)]
@@ -559,5 +559,5 @@ track("track")
 wagon_guide("wagon_guide")
 for label, height in (("low", 0.5), ("mid", 0.95), ("high", 1.4)):
     platform_guide(f"platform_guide_{label}", height)
-cargo("cargo_stack")
+cargo("cargo_stack", GAME)
 print("LINE_KIT_OK")

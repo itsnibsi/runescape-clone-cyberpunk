@@ -110,6 +110,15 @@ model = "line/crossing.glb"
 category = "rail"
 blocks_walk = false
 
+[object.line_cargo]
+model = "line/cargo_stack.glb"
+category = "cargo"
+name = "Cargo"
+examine = "Weighed, tagged and paid for. All it needs is somewhere to go."
+width = 4
+length = 2
+blocks_projectiles = true
+
 # The raised track is crossed only at a crossing: these stand along both sides of it.
 [object.line_block]
 model = "line/none.tscn"

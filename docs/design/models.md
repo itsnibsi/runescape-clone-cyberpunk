@@ -13,6 +13,13 @@ Written from the first two that went through the workbench: the Line's cargo sta
 4. **Shape approved: colour**, judged in game light (`1`), which pushes cool colours bluer and wood redder.
 5. **Colour approved: commit.** Variants come after that, one at a time, grey again. Placing in the game is last.
 
+## Placing it
+- Move the approved `.glb` out of `drafts/` as it is, and point its kit at the game folder so a rebuild updates that one.
+- Give it an object whose `width` and `length` are the model's footprint. Place it square to the grid and not `loose`:
+  the footprint then does the blocking.
+- When it replaces a grey shape, delete that shape's `grey_block` nodes too, or tiles stay blocked with nothing on them.
+- Screenshot it from the game camera before and after, same `--at` and `--view`.
+
 ## What to check in grey
 - **Silhouette from the game camera.** It mostly sees roofs and tops. The stack looked right up close and was a shipping
   container from above until a crate came out of its top row.

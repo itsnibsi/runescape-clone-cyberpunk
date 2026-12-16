@@ -2,5 +2,5 @@
   {"model": "drafts/line/track.glb", "at": [0, 0]},
   {"model": "drafts/line/track.glb", "at": [8, 0]},
   {"model": "drafts/line/track.glb", "at": [16, 0]},
-  {"model": "drafts/line/cargo_stack.glb", "at": [10, -6]}
+  {"model": "line/cargo_stack.glb", "at": [10, -6]}
 ]}

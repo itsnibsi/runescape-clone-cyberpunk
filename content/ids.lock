@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 37
 npc = 40
-object = 168
+object = 169
 var = 14
 shop = 8
 recipe = 12
@@ -173,6 +173,7 @@ junction_sleepers = 123
 ladder_down = 36
 ladder_up = 37
 line_block = 164
+line_cargo = 168
 line_crossing = 165
 line_rail = 166
 line_track = 167

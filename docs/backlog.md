@@ -121,6 +121,12 @@ repeated here.
   salvage, combat) from the pack's clips; gear made to fit our models, body and legs first (user's ask).
 - Ambient chatter was built and removed on the user's call (repetitive); commit `ed800e5` has it if a rarer form is wanted.
 
+## Noticed while placing models
+- At Brakeman's Cross the grey billboard south-east of the platform hides the east cargo piles from a normal camera
+  angle. Look at it when the billboard gets its model.
+- `studio check --changed` fails on taplo while a worktree exists under `.claude/worktrees/`: taplo formats-checks the
+  files in it. Exclude that folder in `taplo.toml`.
+
 ## Text
 - Localization: every player-facing string (content TOML, Luau, GDScript, server messages) needs a key and a table
   before a second language. Decide the scheme before the next big text pass.

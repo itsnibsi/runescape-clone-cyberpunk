@@ -2388,11 +2388,10 @@ script = ExtResource("object")
 key = "object.grey_cargo_10"
 loose = true
 
-[node name="Grey_grey_cargo_11_46" type="Node3D" parent="." unique_id=2033194308]
-transform = Transform3D(0.9945219, 0, -0.104528464, 0, 1, 0, 0.104528464, 0, 0.9945219, 53.2, 0, -40.6)
+[node name="LineCargo" type="Node3D" parent="." unique_id=2033194308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.5, 0, -40.5)
 script = ExtResource("object")
-key = "object.grey_cargo_11"
-loose = true
+key = "object.line_cargo"
 
 [node name="Grey_grey_wall_0_47" type="Node3D" parent="." unique_id=1818406863]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -21.6)
@@ -4936,16 +4935,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.5, 0, -34.5)
 script = ExtResource("object")
 key = "object.grey_block"
 
-[node name="Grey_grey_block_554" type="Node3D" parent="." unique_id=1712140999]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.5, 0, -40.5)
-script = ExtResource("object")
-key = "object.grey_block"
-
-[node name="Grey_grey_block_555" type="Node3D" parent="." unique_id=1944719263]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.5, 0, -41.5)
-script = ExtResource("object")
-key = "object.grey_block"
-
 [node name="Grey_grey_block_556" type="Node3D" parent="." unique_id=1381946831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -3.5)
 script = ExtResource("object")
@@ -4993,36 +4982,6 @@ key = "object.grey_block"
 
 [node name="Grey_grey_block_565" type="Node3D" parent="." unique_id=1743231900]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -19.5)
-script = ExtResource("object")
-key = "object.grey_block"
-
-[node name="Grey_grey_block_566" type="Node3D" parent="." unique_id=1032763159]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -40.5)
-script = ExtResource("object")
-key = "object.grey_block"
-
-[node name="Grey_grey_block_567" type="Node3D" parent="." unique_id=638286668]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -41.5)
-script = ExtResource("object")
-key = "object.grey_block"
-
-[node name="Grey_grey_block_568" type="Node3D" parent="." unique_id=517521328]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 0, -40.5)
-script = ExtResource("object")
-key = "object.grey_block"
-
-[node name="Grey_grey_block_569" type="Node3D" parent="." unique_id=707087303]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 0, -41.5)
-script = ExtResource("object")
-key = "object.grey_block"
-
-[node name="Grey_grey_block_570" type="Node3D" parent="." unique_id=1567513512]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5, 0, -39.5)
-script = ExtResource("object")
-key = "object.grey_block"
-
-[node name="Grey_grey_block_571" type="Node3D" parent="." unique_id=588092100]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5, 0, -40.5)
 script = ExtResource("object")
 key = "object.grey_block"
 
