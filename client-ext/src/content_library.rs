@@ -476,7 +476,8 @@ impl ContentLibrary {
         }
     }
 
-    /// `{name, keeper}` of the shop with content id `id`, or empty. `keeper` is the name of the NPC who keeps it, or "".
+    /// `{name, keeper, buy_back}` of the shop with content id `id`, or empty. `keeper` is the name of the NPC who keeps
+    /// it, or "". `buy_back` is above 0 for a buy-back counter: how many times the usual price it asks.
     #[func]
     fn shop(&self, id: i64) -> VarDictionary {
         let mut shops = self.defs.shops.iter();
@@ -487,6 +488,7 @@ impl ContentLibrary {
                 vdict! {
                     "name" => def.name.as_str(),
                     "keeper" => keeper.map_or("", |n| n.name.as_str()),
+                    "buy_back" => i64::from(def.buy_back),
                 }
             }
             None => VarDictionary::new(),

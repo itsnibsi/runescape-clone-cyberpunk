@@ -320,6 +320,10 @@ pub struct ShopDef {
     /// Its own lines, in shelf order.
     #[serde(default)]
     pub stock: Vec<StockDef>,
+    /// Above 0, this is a buy-back counter: its shelf is what is held for whoever is looking, at this many times the
+    /// usual price, and it buys nothing.
+    #[serde(default)]
+    pub buy_back: u32,
 }
 
 /// One of a shop's own lines.

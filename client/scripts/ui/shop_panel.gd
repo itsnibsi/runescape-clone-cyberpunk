@@ -44,6 +44,7 @@ var tab := BUY
 
 var _library: RefCounted
 var _keeper := "The shop"
+var _buy_back := 0  # above 0 at a buy-back counter: how many times the usual price it asks
 var _tabs: Array[Button] = []
 var _picked := -1  # the slot picked on the shown tab, or -1
 var _item := 0  # and what is in it
@@ -149,6 +150,8 @@ func open(id: int, items: Array) -> void:
 	var def: Dictionary = _library.shop(id) if _library != null else {}
 	title_label.text = def.get("name", "Shop")
 	_keeper = def.get("keeper", "")
+	_buy_back = def.get("buy_back", 0)
+	_tabs[SELL].visible = _buy_back == 0
 	if _keeper.is_empty():
 		_keeper = "The shop"
 	shelf.show_items(items)
@@ -172,6 +175,13 @@ func close() -> void:
 func dismiss() -> void:
 	close()
 	conn.shop_close()
+
+## What one of the thing described by `def` costs or fetches on the shown tab, as `shared::shop` has it.
+func _price(def: Dictionary) -> int:
+	if tab == SELL:
+		return def.get("sell_price", 0)
+	var asked: int = def.get("buy_price", 0)
+	return maxi(asked, 1) * _buy_back if _buy_back > 0 else asked
 
 func show_tab(index: int) -> void:
 	tab = index
@@ -225,7 +235,7 @@ func tip_at(point: Vector2) -> Dictionary:
 	if not grid.items.has(slot) or grid.dragging():
 		return {}
 	var def := grid.info(slot)
-	var price: int = def.get("buy_price" if tab == BUY else "sell_price", 0)
+	var price := _price(def)
 	var words := [[def.name, UiTheme.NAME_ITEM]]
 	if tab == SELL and price <= 0:
 		return {"words": words, "note": "%s won't buy this" % _keeper, "scrip": false}
@@ -238,7 +248,7 @@ func most() -> int:
 	var def := _grid().info(_picked)
 	if tab == SELL:
 		return _held(_item)
-	var price: int = def.get("buy_price", 0)
+	var price := _price(def)
 	if price <= 0:
 		return 0
 	var money := _scrip()
@@ -326,7 +336,7 @@ func _refresh() -> void:
 	quantity = clampi(quantity, 1, maxi(available, 1))
 	if not _amount.has_focus():
 		_amount.text = str(quantity)
-	var price: int = grid.info(_picked).get("buy_price" if tab == BUY else "sell_price", 0) if picked else 0
+	var price: int = _price(grid.info(_picked)) if picked else 0
 	var total := price * quantity if picked and available > 0 else 0
 	name_label.text = grid.info(_picked).name if picked else "Pick something to %s." % ("buy" if tab == BUY else "sell")
 	name_label.add_theme_color_override(&"font_color", UiTheme.NAME_ITEM if picked else UiTheme.DIM)
@@ -362,7 +372,7 @@ func _why_not() -> String:
 		return ""
 	if shelf.items[_picked].count == 0:
 		return "Sold out"
-	return "Not enough Scrip" if _scrip() < shelf.info(_picked).get("buy_price", 0) else "No room in inventory"
+	return "Not enough Scrip" if _scrip() < _price(shelf.info(_picked)) else "No room in inventory"
 
 ## The right-click menu: quick amounts, a typed one and Examine.
 func _quick(verb: String, slot: int, trade: Callable) -> Array:

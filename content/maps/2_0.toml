@@ -1167,6 +1167,11 @@ x = 151
 y = 27
 
 [[npc]]
+key = "npc.market_cutter"
+x = 154
+y = 29
+
+[[npc]]
 key = "npc.market_medic"
 x = 140
 y = 31

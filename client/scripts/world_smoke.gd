@@ -1886,6 +1886,8 @@ func _dying(world: Node3D, conn: Node) -> Variant:
 	if not await _until(func() -> bool: return world.cache.there() and bag.items.is_empty()):
 		return "dying left %d things carried; %s" % [bag.items.size(), world.messages.lines().slice(-3)]
 	await get_tree().process_frame
+	if not world.haul_timer.visible or not world.haul_timer.text.begins_with("Your things: 1"):
+		return "the time left is not on screen: '%s'" % world.haul_timer.text
 	if world.minimap.cache_point() != Vector2(25.5, 17.5):
 		return "the cache is marked at %s" % [world.minimap.cache_point()]
 	await _stand_at(world, conn, Vector2i(25, 19))

@@ -14,6 +14,7 @@ use shared::protocol::{ClientMessage, LostStack, RecoveryCache, ServerMessage};
 const BONE: u32 = 100;
 const COIN: u32 = 101;
 const CLUB: u32 = 102;
+const COUNTER: u32 = 500;
 const CLINIC: (i32, i32) = (30, 30);
 const FIELD: (i32, i32) = (40, 32);
 
@@ -53,6 +54,8 @@ fn world() -> TestWorld {
         ]
         .into(),
         currency: COIN,
+        shops: [(COUNTER, Vec::new())].into(),
+        buy_backs: [(COUNTER, 3)].into(),
         ..Scene::default()
     };
     let cfg = WorldConfig {
@@ -420,4 +423,126 @@ fn the_bill_never_takes_more_than_there_is() {
             .sum();
         assert_eq!(billed, -i64::from(had));
     }
+}
+
+/// Someone at the counter with `coins` in the bag and two bones held for them, worth 1 each and so 3 to buy back.
+fn customer(coins: u32) -> (TestWorld, ConnId, PlayerId) {
+    let mut w = world();
+    let c = w.join();
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    let me = w.world.players.get_mut(&id).unwrap();
+    me.lost = vec![LostStack {
+        item: BONE,
+        count: 2,
+        ticks_left: 100_000,
+    }];
+    if coins > 0 {
+        assert!(me.inventory.add(COIN, coins, true));
+    }
+    w.world.open_shop(id, COUNTER);
+    w.step(1);
+    w.world.drain_saves();
+    (w, c, id)
+}
+
+fn buy_back(w: &mut TestWorld, c: ConnId, amount: u32) -> Vec<Outbound> {
+    w.send(
+        c,
+        ClientMessage::Buy {
+            slot: 0,
+            item: BONE,
+            amount,
+        },
+    );
+    w.step(1)
+}
+
+#[test]
+fn the_counter_shows_you_your_own_things() {
+    let mut w = world();
+    let c = w.join();
+    let other = w.join_as("Other", t(FIELD.0, FIELD.1));
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    let other_id = w.world.player_for(other).unwrap();
+    w.world.players.get_mut(&id).unwrap().lost = vec![LostStack {
+        item: BONE,
+        count: 2,
+        ticks_left: 100_000,
+    }];
+    w.world.open_shop(id, COUNTER);
+    w.world.open_shop(other_id, COUNTER);
+    let out = w.step(1);
+    let shown = |conn: ConnId| {
+        out.iter()
+            .find_map(|o| match &o.msg {
+                ServerMessage::ShopOpened { items, .. } if o.conn == conn => Some(items.len()),
+                _ => None,
+            })
+            .unwrap()
+    };
+    assert_eq!((shown(c), shown(other)), (1, 0));
+    buy_back(&mut w, other, 1);
+    assert_eq!(held_for_sale(&w, id), vec![(BONE, 2)]);
+}
+
+#[test]
+fn buying_back_costs_three_times_the_value() {
+    let (mut w, c, id) = customer(10);
+    let out = buy_back(&mut w, c, 1);
+    assert_eq!(carried(&w, id), vec![(COIN, 7), (BONE, 1)]);
+    assert_eq!(held_for_sale(&w, id), vec![(BONE, 1)]);
+    let saves = w.world.drain_saves();
+    assert_eq!(
+        audit(&saves),
+        vec![(BONE, 1, "buy_back"), (COIN, -3, "buy_back")]
+    );
+    assert_eq!(
+        saves[0].snapshot.lost[0].count, 1,
+        "one save has both sides"
+    );
+    assert!(
+        out.iter()
+            .any(|o| matches!(&o.msg, ServerMessage::Shop { items } if items[0].count == 1))
+    );
+}
+
+#[test]
+fn buying_back_stops_at_what_you_can_pay() {
+    let (mut w, c, id) = customer(5);
+    let out = buy_back(&mut w, c, u32::MAX);
+    assert_eq!(carried(&w, id), vec![(COIN, 2), (BONE, 1)]);
+    assert!(said(&out).iter().any(|m| m.contains("afford")));
+    let out = buy_back(&mut w, c, 1);
+    assert_eq!(held_for_sale(&w, id), vec![(BONE, 1)]);
+    assert!(said(&out).iter().any(|m| m.contains("afford")));
+}
+
+#[test]
+fn buying_back_with_a_full_bag_changes_nothing() {
+    let (mut w, c, id) = customer(100);
+    let me = w.world.players.get_mut(&id).unwrap();
+    assert!(me.inventory.add(CLUB, 27, false));
+    buy_back(&mut w, c, 1);
+    assert_eq!(held_for_sale(&w, id), vec![(BONE, 2)]);
+    assert!(carried(&w, id).contains(&(COIN, 100)));
+}
+
+#[test]
+fn a_counter_buys_nothing() {
+    let (mut w, c, id) = customer(0);
+    let me = w.world.players.get_mut(&id).unwrap();
+    assert!(me.inventory.add(BONE, 1, false));
+    w.send(
+        c,
+        ClientMessage::Sell {
+            slot: 0,
+            item: BONE,
+            amount: 1,
+        },
+    );
+    let out = w.step(1);
+    assert_eq!(carried(&w, id), vec![(BONE, 1)]);
+    assert!(said(&out).iter().any(|m| m.contains("only sell")));
 }

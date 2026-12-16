@@ -7,8 +7,9 @@ use super::player::PlayerId;
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
 use shared::inventory::{INVENTORY_SLOTS, MAX_STACK, SlotItem};
+use shared::protocol::LostStack;
 use shared::protocol::{ClientMessage, ServerMessage};
-use shared::shop::{CLEAR_TICKS, RESTOCK_TICKS, SHOP_SLOTS, buy_price, sell_price};
+use shared::shop::{CLEAR_TICKS, RESTOCK_TICKS, SHOP_SLOTS, buy_back_price, buy_price, sell_price};
 
 const CANNOT_AFFORD: &str = "You can't afford that.";
 const POCKETS_FULL: &str = "You can't carry any more Scrip.";
@@ -97,6 +98,18 @@ impl Shop {
     }
 }
 
+/// What a buy-back counter shows someone: what is held for them, as a shelf.
+fn held_shelf(lost: &[LostStack]) -> Vec<SlotItem> {
+    let shown = lost.iter().take(SHOP_SLOTS).enumerate();
+    shown
+        .map(|(slot, s)| SlotItem {
+            slot: slot as u8,
+            item: s.item,
+            count: s.count,
+        })
+        .collect()
+}
+
 /// What a trade came to: the audit lines, and why it fell short if it did.
 #[derive(Default)]
 struct Trade {
@@ -134,6 +147,13 @@ impl World {
             return;
         };
         let trade = match *msg {
+            ClientMessage::Buy { slot, item, amount } if self.buy_backs.contains_key(&shop) => {
+                self.buy_back(id, shop, usize::from(slot), item, amount)
+            }
+            ClientMessage::Sell { .. } if self.buy_backs.contains_key(&shop) => Some(Trade {
+                problem: Some("They only sell things back here.".into()),
+                ..Trade::default()
+            }),
             ClientMessage::Buy { slot, item, amount } => {
                 self.buy(id, shop, usize::from(slot), item, amount)
             }
@@ -236,6 +256,63 @@ impl World {
                 trade
                     .changes
                     .push((currency, -i64::from(n * price), "shop_buy"));
+            }
+        }
+        Some(trade)
+    }
+
+    /// Buy back up to `amount` of what is held for `id` in slot `slot`. `None` for a request that does not match it.
+    fn buy_back(
+        &mut self,
+        id: PlayerId,
+        shop: u32,
+        slot: usize,
+        item: u32,
+        amount: u32,
+    ) -> Option<Trade> {
+        let currency = self.currency;
+        let times = *self.buy_backs.get(&shop)?;
+        let info = self.item_info.get(&item)?;
+        let (price, stackable) = (buy_back_price(info.value, times), info.stackable);
+        let player = self.players.get_mut(&id)?;
+        let held = player.lost.get(slot).filter(|s| s.item == item)?.count;
+        if amount == 0 {
+            return None;
+        }
+        let mut trade = Trade::default();
+        let want = amount.min(held);
+        let purse = (0..INVENTORY_SLOTS).find_map(|s| {
+            let stack = player.inventory.get(s).filter(|i| i.item == currency)?;
+            Some((s, stack.count))
+        });
+        let (purse, money) = purse.unwrap_or((0, 0));
+        let mut n = want.min(money / price);
+        if n < want {
+            trade.problem = Some(CANNOT_AFFORD.into());
+        }
+        let pay = |n: u32| {
+            let mut after = player.inventory.clone();
+            after.remove(purse, n * price);
+            after
+        };
+        while n > 0 {
+            let room = pay(n).room_for(item, stackable);
+            if room >= n {
+                break;
+            }
+            n = room;
+            trade.problem = Some(FULL.into());
+        }
+        if n > 0 {
+            let mut after = pay(n);
+            if after.add(item, n, stackable) {
+                player.inventory = after;
+                player.lost[slot].count -= n;
+                player.lost.retain(|s| s.count > 0);
+                trade.changes.push((item, i64::from(n), "buy_back"));
+                trade
+                    .changes
+                    .push((currency, -i64::from(n * price), "buy_back"));
             }
         }
         Some(trade)
@@ -362,6 +439,31 @@ impl World {
     pub(super) fn stage_shop_views(&mut self, out: &mut Vec<Outbound>) {
         for player in self.players.values_mut() {
             let open = player.shop.and_then(|id| Some((id, self.shops.get(&id)?)));
+            if let Some((id, _)) = open
+                && self.buy_backs.contains_key(&id)
+            {
+                // A counter's shelf is its customer's own, so it changes with them and not with the shop.
+                let items = held_shelf(&player.lost);
+                let msg = if player.shop_told != Some(id) {
+                    ServerMessage::ShopOpened {
+                        shop: id,
+                        items: items.clone(),
+                    }
+                } else if player.lost_told != items {
+                    ServerMessage::Shop {
+                        items: items.clone(),
+                    }
+                } else {
+                    continue;
+                };
+                player.lost_told = items;
+                player.shop_told = Some(id);
+                out.push(Outbound {
+                    conn: player.conn,
+                    msg,
+                });
+                continue;
+            }
             let msg = match (player.shop_told, open) {
                 (told, Some((id, shop))) if told != Some(id) => ServerMessage::ShopOpened {
                     shop: id,

@@ -120,6 +120,7 @@ var has_destination := false
 var npcs: Dictionary = {}  # entity id -> NPC definition
 var energy := 100.0  # percent, as last told by the server
 var menu: PanelContainer
+var haul_timer: Label  # how long is left to fetch what was dropped on being knocked out
 var minimap: Control
 var messages: ScrollContainer
 var chat: VBoxContainer
@@ -1558,6 +1559,9 @@ func _update_minimap(own: int) -> void:
 	var point: Variant = null if goal.is_empty() else Vector2(goal.tile) + middle
 	minimap.show_objective(point, "" if goal.is_empty() else goal.text)
 	minimap.show_cache(Vector2(cache.tile()) + middle if cache.there() else null)
+	haul_timer.visible = cache.there()
+	if cache.there():
+		haul_timer.text = "Your things: %s" % cache.time_text()
 	minimap.show_state(conn.entity_position(own) + middle, rig.yaw, people, flag, heaps)
 
 # ---- scene construction ----
@@ -1863,6 +1867,17 @@ func _build_windows(layer: CanvasLayer) -> void:
 	minimap.walk_requested.connect(_walk)
 	minimap.north_requested.connect(func() -> void: rig.set_angles(0.0, rig.pitch))
 	minimap.run_requested.connect(toggle_run)
+	haul_timer = Label.new()
+	haul_timer.visible = false
+	haul_timer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	haul_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	haul_timer.add_theme_color_override(&"font_color", RecoveryCache.SIGNAL)
+	haul_timer.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
+	haul_timer.add_theme_constant_override(&"outline_size", 6)
+	layer.add_child(haul_timer)
+	haul_timer.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	haul_timer.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	haul_timer.offset_top = 40.0
 	windows = WindowManager.new()
 	layer.add_child(windows)
 	windows.changed.connect(_on_layout_changed)

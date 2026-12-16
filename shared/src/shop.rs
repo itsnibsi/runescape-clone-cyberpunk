@@ -16,6 +16,11 @@ pub fn buy_price(value: u32) -> u32 {
     value
 }
 
+/// What a buy-back counter asks for one of something worth `value`, at `times` the usual price. Never free.
+pub fn buy_back_price(value: u32, times: u32) -> u32 {
+    buy_price(value).max(1).saturating_mul(times)
+}
+
 /// What a shop pays for one. Nothing means it will not buy.
 pub fn sell_price(value: u32) -> u32 {
     value / 2

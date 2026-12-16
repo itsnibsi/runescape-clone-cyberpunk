@@ -177,6 +177,8 @@ pub struct Player {
     pub known_stops: BTreeSet<u32>,
     /// What was never fetched from where they fell, for sale back to them.
     pub lost: Vec<shared::protocol::LostStack>,
+    /// What they were last shown of it at a buy-back counter.
+    pub lost_told: Vec<SlotItem>,
     /// The client has not been told of the latest change.
     pub implants_dirty: bool,
     /// What the client was last told.

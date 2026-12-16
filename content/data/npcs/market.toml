@@ -28,6 +28,13 @@ options = ["Trade"]
 shop = "shop.market_tools"
 model = "characters/hauler.tscn"
 
+[npc.market_cutter]
+name = "Finder"
+examine = "Ah. I believe I have something of yours."
+options = ["Trade"]
+shop = "shop.market_cutters"
+model = "characters/watcher.tscn"
+
 [npc.market_shopper]
 name = "Shopper"
 examine = "On the third lap, waiting for a price to lose its nerve."

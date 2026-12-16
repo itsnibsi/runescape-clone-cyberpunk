@@ -257,6 +257,8 @@ pub struct Scene {
     pub spawns: Vec<ItemSpawn>,
     /// Each shop's own lines as `(item, count)`, by content id.
     pub shops: BTreeMap<u32, Vec<(u32, u32)>>,
+    /// The shops that are buy-back counters, and how many times the usual price each asks.
+    pub buy_backs: BTreeMap<u32, u32>,
     /// The item that shops take and pay.
     pub currency: u32,
     /// By content id.
@@ -478,6 +480,13 @@ impl Scene {
                 knocked_out: content.ids.id("var.record_knocked_out"),
             },
             shops,
+            buy_backs: content
+                .defs
+                .shops
+                .iter()
+                .filter(|(_, def)| def.buy_back > 0)
+                .filter_map(|(key, def)| Some((content.ids.id(key)?, def.buy_back)))
+                .collect(),
             currency: content.ids.id(CURRENCY_KEY).unwrap_or_default(),
             npcs,
             objects,

@@ -207,6 +207,8 @@ pub struct World {
     audit: Vec<AuditEntry>,
     /// By content id.
     shops: BTreeMap<u32, shop::Shop>,
+    /// The shops that are buy-back counters, and how many times the usual price each asks.
+    buy_backs: BTreeMap<u32, u32>,
     /// The item that shops take and pay.
     currency: u32,
     /// By content id.
@@ -310,6 +312,7 @@ impl World {
             spawns,
             audit: Vec::new(),
             shops,
+            buy_backs: scene.buy_backs.clone(),
             currency: scene.currency,
             var_info: scene.vars,
             combat_style: scene.combat_style,
@@ -607,6 +610,7 @@ impl World {
                 implants: Container::from_items(ImplantSlot::ALL.len(), &profile.implants),
                 charge: profile.charge.min(CHARGE_MAX),
                 lost: profile.lost.clone(),
+                lost_told: Vec::new(),
                 known_stops: match &profile.known_stops {
                     Some(known) => known.iter().copied().collect(),
                     None => self.stops.iter().map(|s| s.object).collect(),

@@ -52,3 +52,7 @@ stock = [
     { item = "item.hand_line", count = 5 },
     { item = "item.pipe_wrench", count = 3 },
 ]
+
+[shop.market_cutters]
+name = "Found goods"
+buy_back = 3

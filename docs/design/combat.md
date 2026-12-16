@@ -70,11 +70,14 @@ Any two creatures can fight; creatures are all melee. Looks are placeholders.
 - **The cutters:** what nobody fetched is held for sale back to its owner for a week of their play (168 hours logged
   in, `LOST_TICKS`), except Scrip, which they keep. More of a thing already held joins it and restarts its week. Saved
   with the character (schema 16).
+- **Buying it back:** the Finder in the market square keeps a shop with `buy_back = 3` in `shops.toml`: its shelf is
+  what is held for whoever is looking, at three times value (never free), paid from the bag, and it buys nothing.
+  Audit: `buy_back`. The name and line are placeholders.
 - **The bill:** the clinic takes 5 Scrip per combat level from the bank on every knock-out, or whatever is there if
   that is less. Audit: `clinic_bill`.
 - It is part of the character's save (schema 10), so bag and cache change together. Audit: `cache_store`,
   `cache_take`, `cache_lost`.
-- Client: a placeholder locker with a beacon (`recovery_cache.gd`), a square on the minimap (held on the rim when far,
+- Client: a placeholder locker with a beacon (`recovery_cache.gd`), the time left at the top of the screen, a square on the minimap (held on the rim when far,
   whatever level it is on), and a tooltip with the time left and what is inside.
 - Dev: `::die` knocks you out where you stand.
 - Quest items go in too. The crossing's deed can be had again (the Shunter always drops it).
