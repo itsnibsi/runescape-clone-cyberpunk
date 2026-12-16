@@ -51,3 +51,4 @@ chat. UI: stays in the existing gallery. Sound.
 - 2026-12-16 Steps 1-6 done. Live reload measured: models at once, a Blender script about 4 s (Blender has to start). Grey drafts from `tools/blender/line_kit.py` in `client/models/drafts/line/`. No Jig tab: F6 or one command opens the bench.
 - 2026-12-16 Fly camera (WASD, E/Q). Next: the user wants the models done one at a time, starting from their notes on the cargo stack.
 - 2026-12-16 Grey crossing on the bench (set `crossing`), deck level with the draft rail heads: in the game the ground under it must rise. Ballast ends skipped by the user, in the backlog.
+- 2026-12-16 The user approved the crossing's grey shape ("Keep the shape"). Not yet: materials, placing.
