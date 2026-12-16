@@ -446,6 +446,11 @@ impl Session {
         self.send(&ClientMessage::UseAbility { ability });
     }
 
+    /// Which abilities to use when nothing pressed is ready, best first.
+    pub fn set_auto_abilities(&mut self, abilities: Vec<u32>) {
+        self.send(&ClientMessage::SetAutoAbilities { abilities });
+    }
+
     /// Say something to those nearby.
     pub fn say(&mut self, text: &str) {
         self.send(&ClientMessage::Say {

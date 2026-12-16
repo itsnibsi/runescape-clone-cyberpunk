@@ -92,6 +92,10 @@ Any two creatures can fight; creatures are all melee. Looks are placeholders.
 - **Effects:** extra swings, bleeds (a part every 2 beats; they pay XP like any hit), a hobble (the target cannot
   swing), a guard (less damage taken) and a heal. Bleeds and hobbles follow only if a swing landed.
 - **Opened by level**, in Attack, Strength, Defence or Constitution. Any weapon or bare hands. NPCs have none yet.
+- **Automatic:** right-click an attack on the bar > Use automatically (an `A` on the slot). When nothing pressed is ready, the
+  first automatic one in bar order that is off its wait and paid for takes the place of the plain swing. A press always goes
+  first, and while something is armed the automatic ones spend no adrenaline. Kept with the interface layout; the client tells the
+  server (`SetAutoAbilities`).
 - **From an implant:** **Clamp** (the Grip Brace) costs 15% charge and no adrenaline: the next hit within 5 beats
   cannot miss and takes at least 1 off. It starts the global cooldown but does not hold back the ordinary swing. Its
   kind is `implant`, with `charge` and `sure` (beats) and no skill. It is not on a fresh bar: drag it from the book.

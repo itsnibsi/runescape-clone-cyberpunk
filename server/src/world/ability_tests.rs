@@ -587,3 +587,66 @@ fn what_a_guard_takes_off_is_told_as_guarded() {
         .collect();
     assert!(open.iter().all(|s| s.3 == HitKind::Hit), "{open:?}");
 }
+
+fn auto(w: &mut TestWorld, c: ConnId, abilities: &[u32]) {
+    let abilities = abilities.to_vec();
+    w.send(c, ClientMessage::SetAutoAbilities { abilities });
+}
+
+#[test]
+fn an_ability_set_to_auto_is_used_without_a_press() {
+    let mut w = world(tough(), 1);
+    let (c, id) = fighting(&mut w);
+    auto(&mut w, c, &[HAYMAKER]);
+    assert_eq!(swing_ticks(&mut w, c, id.0, GCD), [GCD]);
+    assert_eq!(adrenaline(&w, id), 2 + 10);
+}
+
+#[test]
+fn a_press_goes_before_what_is_on_auto() {
+    let mut w = world(tough(), 1);
+    let (c, id) = fighting(&mut w);
+    auto(&mut w, c, &[HAYMAKER]);
+    press(&mut w, c, ONE_TWO);
+    w.step(GCD);
+    assert!(w.world.players[&id].cooldowns.contains_key(&ONE_TWO));
+}
+
+#[test]
+fn auto_takes_the_first_in_the_list_that_is_off_its_wait() {
+    let mut w = world(tough(), 1);
+    let (c, id) = fighting(&mut w);
+    let far = w.world.tick + 10_000;
+    let player = w.world.players.get_mut(&id).unwrap();
+    player.cooldowns.insert(ONE_TWO, far);
+    auto(&mut w, c, &[ONE_TWO, HAYMAKER]);
+    assert_eq!(swing_ticks(&mut w, c, id.0, GCD), [GCD]);
+    assert_eq!(adrenaline(&w, id), 2 + 10);
+}
+
+#[test]
+fn auto_spends_no_adrenaline_while_something_is_armed() {
+    let mut w = world(tough(), 1);
+    let (c, id) = fighting(&mut w);
+    set_adrenaline(&mut w, id, 60);
+    let far = w.world.tick + 10_000;
+    let player = w.world.players.get_mut(&id).unwrap();
+    player.cooldowns.insert(HOBBLE, far);
+    player.armed = Some(HOBBLE);
+    auto(&mut w, c, &[SLEDGE]);
+    w.step(GCD + 8);
+    assert!(adrenaline(&w, id) >= 60);
+    assert_eq!(w.world.players[&id].armed, Some(HOBBLE));
+}
+
+#[test]
+fn auto_never_heals_or_guards_and_ignores_what_does_not_exist() {
+    let mut w = world(tough(), 1);
+    let (c, id) = fighting(&mut w);
+    set_adrenaline(&mut w, id, 100);
+    auto(&mut w, c, &[WIND, BRACE, 999]);
+    w.step(GCD + 8);
+    let player = &w.world.players[&id];
+    assert!(!player.cooldowns.contains_key(&BRACE));
+    assert!(player.adrenaline >= 100);
+}

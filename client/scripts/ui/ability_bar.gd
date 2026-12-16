@@ -32,6 +32,8 @@ signal lock_pressed
 
 var state: AbilityState
 var slots: Array = []  # ability key or "" for each slot
+## The keys of the abilities set to be used automatically, which show an A.
+var auto: Array = []
 
 var _cells: Array = []
 var _flash := {}  # slot -> seconds left
@@ -76,6 +78,18 @@ func set_slots(keys: Array) -> void:
 		fresh.append(key if key is String and not state.by_key(key).is_empty() else "")
 	slots = fresh
 	refresh()
+
+func set_auto(keys: Array) -> void:
+	auto = keys.duplicate()
+	refresh()
+
+## The content ids to send as automatic: what is marked and on the bar, in the bar's order.
+func auto_ids() -> PackedInt64Array:
+	var ids := PackedInt64Array()
+	for key: String in slots:
+		if auto.has(key):
+			ids.append(state.by_key(key).id)
+	return ids
 
 ## Put `key` in `slot`. It is on the bar once: whatever was there takes its old place.
 func place(key: String, slot: int) -> void:
@@ -301,6 +315,11 @@ func _draw_cell(slot: int, cell: Control) -> void:
 				HORIZONTAL_ALIGNMENT_CENTER, box.size.x, UiTheme.FONT, UiTheme.TEXT)
 		if AbilityState.of_implant(def):
 			edge = Color(UiTheme.CHARGE, 0.8)
+		if auto.has(def.key):
+			cell.draw_string_outline(font, Vector2(box.position.x, box.position.y + 11.0), "A", HORIZONTAL_ALIGNMENT_RIGHT,
+				box.size.x - 3.0, 11, 3, Color.BLACK)
+			cell.draw_string(font, Vector2(box.position.x, box.position.y + 11.0), "A", HORIZONTAL_ALIGNMENT_RIGHT,
+				box.size.x - 3.0, 11, UiTheme.AMBER)
 		if state.queued == def.id:
 			edge = UiTheme.AMBER
 	if _flash.has(slot):

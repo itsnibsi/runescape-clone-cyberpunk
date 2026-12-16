@@ -27,6 +27,9 @@ const NEEDS_GUN: &str = "Needs a gun.";
 const NOT_WITH_GUN: &str = "Not with a gun.";
 const NOT_FITTED: &str = "You have nothing fitted that does that.";
 
+/// As many as the bar has slots.
+const MOST_AUTO: usize = 12;
+
 const fn ticks(beats: u32) -> u64 {
     beats as u64 * TICKS_PER_BEAT
 }
@@ -65,6 +68,39 @@ impl World {
     /// Whether what `id` holds can do this: a blow opened by Ranged needs a gun, any other needs there not to be one.
     fn suits(&self, id: PlayerId, def: &AbilityDef) -> bool {
         def.hits.is_empty() || (def.skill == Some(Skill::Ranged)) == (self.range_of(id.0) > 0)
+    }
+
+    /// Stage 1: what `id` wants used by itself from now on.
+    pub(super) fn set_auto_abilities(&mut self, id: PlayerId, mut abilities: Vec<u32>) {
+        abilities.truncate(MOST_AUTO);
+        abilities.retain(|a| self.abilities.contains_key(a));
+        if let Some(player) = self.players.get_mut(&id) {
+            player.auto = abilities;
+        }
+    }
+
+    /// The first ability on auto that can take the place of the next swing. Only ones that hit, and none that spends
+    /// adrenaline while something armed is saving up for it.
+    fn auto_ability(&self, id: PlayerId) -> Option<u32> {
+        let player = self.players.get(&id)?;
+        if player.auto.is_empty() || self.opponent(id).is_none() {
+            return None;
+        }
+        let due = self.tick.max(player.creature.ready_at);
+        player.auto.iter().copied().find(|a| {
+            let Some(def) = self.abilities.get(a) else {
+                return false;
+            };
+            let unmet = def.skill.is_some_and(|s| self.level(id, s) < def.level);
+            let saving = player.armed.is_some() && def.kind.cost() > 0;
+            let ready = player.cooldowns.get(a).copied().unwrap_or(0) <= due;
+            !def.hits.is_empty()
+                && def.kind != AbilityKind::Implant
+                && !unmet
+                && !saving
+                && ready
+                && self.ready_soon(id, *a)
+        })
     }
 
     /// Stage 1: take a press, or say why not. Pressing what is already waiting calls it off.
@@ -127,7 +163,8 @@ impl World {
     pub(super) fn chosen_ability(&self, id: PlayerId) -> Option<u32> {
         let player = self.players.get(&id)?;
         let waiting = [player.armed, player.queued].into_iter().flatten();
-        waiting.into_iter().find(|&a| self.ready_soon(id, a))
+        let pressed = waiting.into_iter().find(|&a| self.ready_soon(id, a));
+        pressed.or_else(|| self.auto_ability(id))
     }
 
     /// The chosen ability, if it can be used on this tick.
@@ -216,7 +253,7 @@ impl World {
         };
         if player.armed == Some(ability) {
             player.armed = None;
-        } else {
+        } else if player.queued == Some(ability) {
             player.queued = None;
         }
         player.last_ability = tick;

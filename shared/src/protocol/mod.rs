@@ -17,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 34;
+pub const PROTOCOL_VERSION: u16 = 35;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -183,6 +183,10 @@ pub enum ClientMessage {
     /// Intent: ride the Line tram to the stop whose departures board has this content id, from the board you stand by.
     Ride {
         stop: u32,
+    },
+    /// Intent: use these abilities, by content id and in this order of preference, whenever nothing pressed is ready.
+    SetAutoAbilities {
+        abilities: Vec<u32>,
     },
 }
 

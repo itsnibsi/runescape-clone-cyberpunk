@@ -159,6 +159,8 @@ pub struct Player {
     pub queued: Option<u32>,
     /// One pressed before it had its adrenaline or its cooldown. Only while fighting.
     pub armed: Option<u32>,
+    /// Abilities to use when nothing pressed is ready, best first. The client's choice, told again each session.
+    pub auto: Vec<u32>,
     /// What the client was last told of those two; `None` to tell it again.
     pub queued_sent: Option<(Option<u32>, Option<u32>)>,
     /// By ability: the first tick on which it may be used again.

@@ -171,6 +171,8 @@ static func parse(text: String, defaults: Dictionary, mins := {}) -> Dictionary:
 	# Which ability sits in which slot of the bar travels with the layout.
 	if data.get("bar") is Array:
 		out["bar"] = data.bar.slice(0, 12).map(func(key: Variant) -> String: return key if key is String else "")
+	if data.get("auto") is Array:
+		out["auto"] = data.auto.filter(func(key: Variant) -> bool: return key is String).slice(0, 12)
 	return out
 
 ## The saved arrangements that still make sense, each repaired like a layout and cut down to its windows.

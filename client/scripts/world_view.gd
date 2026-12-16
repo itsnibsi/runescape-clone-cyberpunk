@@ -1016,6 +1016,8 @@ func _handle_event(event: Dictionary) -> void:
 		"layout":
 			windows.apply(event.text)
 			ability_bar.set_slots(windows.bar_slots())
+			ability_bar.set_auto(windows.auto_keys())
+			_send_auto()
 			ability_bar.set_locked(windows.locked())
 			_show_pins()
 		"skills":
@@ -1842,7 +1844,9 @@ func _build_abilities(side: Rect2) -> void:
 	abilities.pressed.connect(func(id: int) -> void:
 		if _can_send():
 			conn.use_ability(id))
-	ability_bar.arranged.connect(windows.set_bar_slots)
+	ability_bar.arranged.connect(func(keys: Array) -> void:
+		windows.set_bar_slots(keys)
+		_send_auto())
 	binds.changed.connect(ability_bar.refresh)
 	ability_bar.lock_pressed.connect(func() -> void: windows.set_locked(not windows.locked()))
 	windows.locked_changed.connect(ability_bar.set_locked)
@@ -1852,6 +1856,20 @@ func _build_abilities(side: Rect2) -> void:
 		menu.open(at, _ability_entries(key, -1)))
 	ability_book.clicked.connect(func(key: String) -> void: perform(_ability_entries(key, -1)[0]))
 
+func _send_auto() -> void:
+	if _can_send():
+		conn.set_auto_abilities(ability_bar.auto_ids())
+
+func _toggle_auto(key: String) -> void:
+	var keys: Array = windows.auto_keys().duplicate()
+	if keys.has(key):
+		keys.erase(key)
+	else:
+		keys.append(key)
+	windows.set_auto_keys(keys)
+	ability_bar.set_auto(keys)
+	_send_auto()
+
 ## What can be done with an ability, in the book (`slot` -1) or on the bar; the left click's choice first.
 func _ability_entries(key: String, slot: int) -> Array:
 	var def: Dictionary = abilities.by_key(key)
@@ -1859,6 +1877,10 @@ func _ability_entries(key: String, slot: int) -> Array:
 	var waiting: bool = def.id == abilities.queued or def.id == abilities.armed
 	var entries := [{"kind": "panel", "verb": "Unqueue" if waiting else "Use", "target": target,
 		"run": func() -> void: abilities.press(def.id)}]
+	# Only an attack can be left to itself. The lock holds the bar's arrangement, not this.
+	if slot >= 0 and def.get("targeted", false) and not AbilityState.of_implant(def):
+		entries.append({"kind": "panel", "verb": "Use by hand" if ability_bar.auto.has(key) else "Use automatically",
+			"target": target, "run": func() -> void: _toggle_auto(key)})
 	if ability_bar.is_locked():
 		pass  # the bar is locked: nothing is added or taken off
 	elif slot >= 0:

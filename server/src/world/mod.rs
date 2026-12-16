@@ -451,6 +451,8 @@ impl World {
                         self.use_cell(id, slot, out);
                     } else if let ClientMessage::UseAbility { ability } = msg {
                         presses.insert(id, ability);
+                    } else if let ClientMessage::SetAutoAbilities { abilities } = msg {
+                        self.set_auto_abilities(id, abilities);
                     } else if let ClientMessage::Ride { stop } = msg {
                         if self.ride(id, stop, out) {
                             self.cancel_jump(id, out);
@@ -595,6 +597,7 @@ impl World {
                 adrenaline_sent: Some(0),
                 queued: None,
                 armed: None,
+                auto: Vec::new(),
                 queued_sent: Some((None, None)),
                 cooldowns: BTreeMap::new(),
                 waits_dirty: false,
@@ -1272,6 +1275,9 @@ impl World {
             h.u64(p.last_ability);
             h.u64(u64::from(p.queued.unwrap_or(0)));
             h.u64(u64::from(p.armed.unwrap_or(0)));
+            for &ability in &p.auto {
+                h.u64(u64::from(ability));
+            }
             for (&ability, &ready) in &p.cooldowns {
                 h.u64(u64::from(ability));
                 h.u64(ready);

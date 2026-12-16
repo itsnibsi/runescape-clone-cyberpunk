@@ -107,6 +107,14 @@ func set_bar_slots(keys: Array) -> void:
 	_layout["bar"] = keys.duplicate()
 	changed.emit(serialize())
 
+## The ability keys set to be used automatically.
+func auto_keys() -> Array:
+	return _layout.get("auto", [])
+
+func set_auto_keys(keys: Array) -> void:
+	_layout["auto"] = keys.duplicate()
+	changed.emit(serialize())
+
 ## The quests pinned to the tracker, by name.
 func pins() -> Array:
 	return _layout.get("pins", [])
@@ -122,11 +130,14 @@ func reset() -> void:
 	_drag = {}
 	var kept_pins := pins()
 	var bar := bar_slots()
+	var auto := auto_keys()
 	var was_locked := locked()
 	var slots: Dictionary = _layout.get("slots", {})
 	_layout = _defaults()
 	if not bar.is_empty():
 		_layout["bar"] = bar
+	if not auto.is_empty():
+		_layout["auto"] = auto
 	if not kept_pins.is_empty():
 		_layout["pins"] = kept_pins
 	if not slots.is_empty():
@@ -317,7 +328,7 @@ func load_slot(name: String) -> bool:
 	if not slot_saved(name):
 		return false
 	var keep := {}
-	for key: String in ["bar", "locked", "slots"]:
+	for key: String in ["bar", "auto", "locked", "slots"]:
 		if _layout.has(key):
 			keep[key] = _layout[key]
 	var mins := {}

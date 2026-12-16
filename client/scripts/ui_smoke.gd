@@ -31,6 +31,9 @@ func run(_args: PackedStringArray) -> void:
 	var unlived: Variant = _life()
 	if not (unlived is String and unlived.is_empty()):
 		return _fail(str(unlived))
+	var handy: Variant = _auto_bar()
+	if not (handy is String and handy.is_empty()):
+		return _fail(str(handy))
 	var aimless: Variant = _goals()
 	if not (aimless is String and aimless.is_empty()):
 		return _fail(str(aimless))
@@ -877,6 +880,21 @@ func _life() -> Variant:
 	panel.free()
 	if read != ["41", "3", "0"]:
 		return "the life record reads %s" % [read]
+	return ""
+
+## What is sent as automatic is what is marked and on the bar, in the bar's order.
+func _auto_bar() -> Variant:
+	var state: RefCounted = load("res://scripts/ui/ability_state.gd").new()
+	state.list = [{"id": 7, "key": "a", "skill": "Strength", "level": 1, "cost": 0},
+		{"id": 8, "key": "b", "skill": "Strength", "level": 1, "cost": 0},
+		{"id": 9, "key": "c", "skill": "Strength", "level": 1, "cost": 0}]
+	var bar: Control = load("res://scripts/ui/ability_bar.gd").new(state)
+	bar.slots = ["c", "", "a", "b"]
+	bar.auto = ["a", "c", "gone"]
+	var ids: PackedInt64Array = bar.auto_ids()
+	bar.free()
+	if ids != PackedInt64Array([9, 7]):
+		return "the bar would send %s as automatic" % [ids]
 	return ""
 
 ## Who wears a quest mark, as the quest moves along.

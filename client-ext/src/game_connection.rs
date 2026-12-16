@@ -253,6 +253,16 @@ impl GameConnection {
         }
     }
 
+    /// Which abilities, by content id and best first, the server is to use when nothing pressed is ready.
+    #[func]
+    fn set_auto_abilities(&mut self, abilities: PackedInt64Array) {
+        let abilities = abilities.as_slice().iter();
+        let abilities = abilities.filter_map(|&a| u32::try_from(a).ok()).collect();
+        if let Some(session) = self.ready() {
+            session.set_auto_abilities(abilities);
+        }
+    }
+
     /// Use the ability with this content id.
     #[func]
     fn use_ability(&mut self, ability: i64) {
