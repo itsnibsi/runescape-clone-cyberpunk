@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: playtest
 milestone: m3
 depends: []
 updated: 2026-12-16
 ---
 # Rendering modes in the game
 
-Status: proposed, waiting for approval. Developer builds only, client only.
+Status: built, waiting for the user to try it. Developer builds only, client only.
 
 ## Goal
 Look at the running game as wireframe, clay, flat colour and so on, and hide whole kinds of thing (terrain, scenery,
@@ -41,3 +41,6 @@ A player-facing photo mode or style filters; per-object inspection; texture and 
 
 ## Checking
 `studio check --changed`, `studio godot ui`, `studio godot world`, and a screenshot of each view at `::tele market`.
+
+## Log
+- 2026-12-16: built in three commits. Wireframe generation had no measurable load cost, so no launch flag.
