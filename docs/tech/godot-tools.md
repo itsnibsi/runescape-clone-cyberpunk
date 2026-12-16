@@ -77,7 +77,7 @@ Contact sheet of every state: `studio godot gallery --sheet <absolute.png>` (`GA
 Look at a model, character, creature, animation or effect before it is in the game. No server.
 `& $env:GODOT --path client res://workbench.tscn` (or open `client/workbench.tscn` and press F6).
 - Pick from the list. `W A S D` fly, `E`/`Q` up and down, `Shift` faster. Drag orbits, right-drag moves, scroll zooms, `F` frames. `1` game light (the game's own environment and
-  sun), `2` blank grey, `3` silhouette, `C` game camera, `P` the player for scale, `G` tiles.
+  sun), `2` blank grey, `3` silhouette, `4` wireframe (edges coloured by the way their face points), `C` game camera, `P` the player for scale, `G` tiles.
 - Copies stands a row or grid of one piece. A set is a file in `client/workbench_sets/`, for pieces that must join or variants
   side by side: `{"items": [{"model": "rail.tscn", "at": [east, south], "turn": 90}]}`.
 - Bodies get their clips (pause and scrub) and, for people, what they can wear. The departure effect runs on anything.

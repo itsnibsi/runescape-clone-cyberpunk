@@ -54,7 +54,7 @@ func run(_args: PackedStringArray) -> void:
 	bench.set_copies(Vector2i(20, 1), Vector2.ONE)
 	if bench.subject.get_child_count() != 20 or not is_equal_approx(bench.bounds().size.x, 20.0):
 		return _fail("a row of 20 copies did not come out 20 m long")
-	for view in 3:
+	for view in 4:
 		bench.set_view(view)
 	bench.set_view(0)
 
