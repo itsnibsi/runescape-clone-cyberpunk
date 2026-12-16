@@ -97,7 +97,7 @@ repeated here.
 - Real cursor pictures that change with what a click would do (pillar 5); Kenney's CC0 Cursor Pack, downloaded by hand
   (`done/2026-12-11-cursors-and-dev-tools.md`).
 - Menus on other players; tighter click shapes than a box per model; doors (options on wall pieces).
-- Minimap: ground textures, icons for banks and shops, a world map opened from it (maybe in place of the run orb).
+- Minimap: ground textures.
 - Chat: private, crew and trade channels, filter tabs, friends and ignore, history across logins, word filtering.
 - A dev console (see the Trace Deck plan).
 - Staged new-player interface: start with minimap, chat, ability bar and a ribbon; story beats add the rest (needs a

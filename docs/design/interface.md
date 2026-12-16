@@ -207,6 +207,10 @@ Code: `client/scripts/ui/dialogue_panel.gd`; what drives it is in `scripting.md`
 - Click or `Space` reads on; click or `1`-`5` chooses. `Esc`, the cross or walking away ends it.
 - NPC lines are also written to Messages.
 
+## World map
+The map button on the minimap opens the whole world, north up: the minimap's painted squares, place names, where you are and where the
+tracked quest wants you. Drag to move, scroll to zoom, `Esc` closes. Place names are a list in `ui/world_map.gd`.
+
 ## Quest marks and roles
 Over an NPC's head, amber: `!` while they have a quest you have not taken up, `?` while a quest under way is waiting at them. The minimap shows the same marks, and a strongbox for a bank or an awning for a shop. The `!` is grey while every quest they offer asks for a skill level you do not have, and hovering them says what is missing. The
 data says who (`npc` on the quest and on a step, `quest_guide.gd` `marks()`). Under the name of anyone with a `role` in their NPC

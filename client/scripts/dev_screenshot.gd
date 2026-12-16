@@ -9,7 +9,7 @@ const TileSpaceOf := preload("res://scripts/tile_space.gd")
 ## page, `--show=grid,path,...` switches debug overlays on. `--chat` has both players talk and leaves
 ## a long line typed in the box. `--items` fills part of the inventory and drops a few things.
 ## `--make` (with `--at=` beside the workbench) takes some salvage to it and shows the make window.
-## `--journal` shows the quest journal. `--commands` opens the help window. `--dev` opens the dev view in full. `--talk` shows Mara's first choices, `--line` their first line.
+## `--journal` shows the quest journal. `--map` opens the world map. `--commands` opens the help window. `--dev` opens the dev view in full. `--talk` shows Mara's first choices, `--line` their first line.
 ## `--gear` puts on one of everything wearable and shows the Equipment window.
 ## `--implant` (with `--at=` beside Dr. Lask) buys the brace, uses Clamp and shows the Implants tab.
 ## `--shop` (with `--at=` beside the stall) sells Bel a few things and shows the shop; `--sell` too shows its Sell tab.
@@ -301,6 +301,9 @@ func run(args: PackedStringArray) -> void:
 		world.ability_book.show_ability("ability.brace")
 		world.ability_book._show_detail("ability.brace")
 		await get_tree().create_timer(0.3).timeout
+	if "--map" in args:
+		world.minimap.map_requested.emit()
+		await get_tree().create_timer(2.5).timeout
 	if "--journal" in args:
 		world.windows.show_window("journal")
 		world.quest_book.show_quest("The level crossing")

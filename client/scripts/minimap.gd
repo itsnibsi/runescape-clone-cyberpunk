@@ -10,6 +10,8 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 signal walk_requested(tile: Vector2i)
 signal north_requested
 signal run_requested
+## The world map button was pressed.
+signal map_requested
 
 const CORNER := 18.0  # radius of the compass and the orb
 const INSET := 4.0
@@ -51,7 +53,7 @@ var plane := 0
 var _map := Control.new()
 var _compass := Round.new()
 var _orb := Round.new()
-var _atlas := Round.new()  # the world map button, dim until there is a world map
+var _atlas := Round.new()  # the world map button
 var _clock := Control.new()
 var _minute := -1
 
@@ -68,12 +70,9 @@ func _init() -> void:
 		var button: Control = corner[0]
 		button.size = Vector2(CORNER, CORNER) * 2.0
 		_add(button, corner[1], _button_input.bind(button, corner[2]))
-	# The world map does not exist yet: the button holds its place and says so.
 	_atlas.size = Vector2(CORNER, CORNER) * 2.0
-	_atlas.mouse_filter = Control.MOUSE_FILTER_PASS
-	_atlas.draw.connect(_draw_atlas)
-	_atlas.tooltip_text = "World map (not built yet)"
-	add_child(_atlas)
+	_add(_atlas, _draw_atlas, _button_input.bind(_atlas, map_requested))
+	_atlas.tooltip_text = "World map"
 	_clock.size = CLOCK
 	_clock.mouse_filter = Control.MOUSE_FILTER_PASS
 	_clock.draw.connect(_draw_clock)

@@ -49,6 +49,9 @@ func run(_args: PackedStringArray) -> void:
 	var ungraphic: Variant = _graphics_page()
 	if not (ungraphic is String and ungraphic.is_empty()):
 		return _fail(str(ungraphic))
+	var lost: Variant = _map_points()
+	if not (lost is String and lost.is_empty()):
+		return _fail(str(lost))
 	var aimless: Variant = _goals()
 	if not (aimless is String and aimless.is_empty()):
 		return _fail(str(aimless))
@@ -981,6 +984,16 @@ func _graphics_page() -> Variant:
 	panel.free()
 	if shown != [false, 3, 150.0] or not quiet or heard != [["shadows", false]]:
 		return "the Graphics page showed %s and said %s" % [shown, heard]
+	return ""
+
+## On the world map north is up and east is right.
+func _map_points() -> Variant:
+	var map: GDScript = load("res://scripts/ui/world_map.gd")
+	var box := Vector2(400, 200)
+	var got := [map.on_sheet(Vector2(100, 50), Vector2(100, 50), 2.0, box),
+		map.on_sheet(Vector2(110, 50), Vector2(100, 50), 2.0, box), map.on_sheet(Vector2(100, 60), Vector2(100, 50), 2.0, box)]
+	if got != [Vector2(200, 100), Vector2(220, 100), Vector2(200, 80)]:
+		return "the world map put them at %s" % [got]
 	return ""
 
 ## Who wears a quest mark, as the quest moves along.

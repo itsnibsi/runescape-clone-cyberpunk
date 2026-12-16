@@ -56,6 +56,7 @@ const CombatHud := preload("res://scripts/ui/combat_hud.gd")
 const DevOverlays := preload("res://scripts/dev_overlays.gd")
 const UiInspector := preload("res://scripts/ui_inspector.gd")
 const OptionsPanel := preload("res://scripts/ui/options_panel.gd")
+const WorldMap := preload("res://scripts/ui/world_map.gd")
 const DisplayPrefs := preload("res://scripts/ui/display_prefs.gd")
 const Preferences := preload("res://scripts/preferences.gd")
 const HitBadge := preload("res://scripts/hit_badge.gd")
@@ -131,6 +132,7 @@ var _startup_commands: Array = []  # `--cmd="::tele 476 17;::var crossing 2"`, s
 var _quest_states := {}  # quest name -> its journal state, once the server has told us our vars
 var overlays: DevOverlays  # developer builds only draw anything
 var options: OptionsPanel  # the Settings window
+var world_map: WorldMap
 var preferences: Preferences
 var binds: RefCounted = Keybinds.new()  # which keys do what
 var _clock := 0  # when logging in began, and its last stage
@@ -322,6 +324,8 @@ func _escape() -> void:
 		options.close()
 	elif quest_book.visible and not settings.visible:
 		quest_book.close()
+	elif world_map.visible and not settings.visible:
+		world_map.close()
 	elif departures.visible:
 		departures.close()
 	elif _panel() != null:
@@ -1337,7 +1341,7 @@ func _update_hover() -> void:
 
 ## Over the menu, a window or the `Esc` screen, or off the game window, nothing in the world is under the pointer.
 func pointer_in_world(point: Vector2) -> bool:
-	return not (menu.visible or settings.visible or windows.covers(point) or help.covers(point) or options.covers(point) or quest_book.covers(point) or quest_card.covers(point) or level_card.covers(point) or _over_panel(point) or _over_dialogue(point)) \
+	return not (menu.visible or settings.visible or windows.covers(point) or help.covers(point) or options.covers(point) or world_map.covers(point) or quest_book.covers(point) or quest_card.covers(point) or level_card.covers(point) or _over_panel(point) or _over_dialogue(point)) \
 		and get_viewport().get_visible_rect().has_point(point)
 
 func _over_panel(point: Vector2) -> bool:
@@ -1540,6 +1544,7 @@ func _update_minimap(own: int) -> void:
 	var heaps: Array = ground.tiles().map(func(tile: Vector2i) -> Vector2: return Vector2(tile) + middle)
 	var goal: Dictionary = guide.objective(plane, tracker.open_quest())
 	guide.show_objective(goal, get_process_delta_time())
+	world_map.show_state(Vector2(conn.entity_position(own)), null if goal.is_empty() else Vector2(goal.tile))
 	var point: Variant = null if goal.is_empty() else Vector2(goal.tile) + middle
 	minimap.show_objective(point, "" if goal.is_empty() else goal.text)
 	minimap.show_cache(Vector2(cache.tile()) + middle if cache.there() else null)
@@ -1799,6 +1804,14 @@ func _build_ui() -> void:
 	layer.add_child(options)
 	quest_book = QuestBook.new()
 	layer.add_child(quest_book)
+	world_map = WorldMap.new()
+	world_map.library = _library
+	layer.add_child(world_map)
+	minimap.map_requested.connect(func() -> void:
+		var me: int = conn.own_id()
+		if views.has(me):
+			world_map.library = _library
+			world_map.toggle_at(Vector2(conn.entity_position(me))))
 	quest_book.pin_toggled.connect(toggle_pin)
 	journal.picked.connect(func(quest: String) -> void:
 		help.close()
