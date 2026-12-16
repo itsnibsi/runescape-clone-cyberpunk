@@ -65,9 +65,24 @@ func run(_args: PackedStringArray) -> void:
 	if bench._departure.gone() <= 0.0:
 		return _fail("the departure effect did not run")
 
+	bench.frame()
+	var from: Vector3 = bench._target
+	_key(KEY_W, true)
+	bench._fly(0.5)
+	_key(KEY_W, false)
+	if bench._target.is_equal_approx(from):
+		return _fail("W did not move the camera")
+
 	DirAccess.remove_absolute(TEMP)
 	print("WORKBENCH_OK:%d subjects, %d clips" % [subjects.size(), clips])
 	get_tree().quit()
+
+func _key(key: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 func _write(text: String) -> void:
 	var file := FileAccess.open(TEMP, FileAccess.WRITE)

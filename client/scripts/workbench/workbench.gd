@@ -17,6 +17,9 @@ const PLAYER_MODEL := "characters/traveller.tscn"
 const SHOW_FILE := "res://workbench_sets/show.txt"
 const POLL_SECONDS := 0.4
 const LEAVE_SECONDS := 1.8
+## Flying, in metres a second for each metre the camera is from its pivot, and how much faster with Shift.
+const FLY_SPEED := 0.9
+const FLY_FAST := 3.0
 
 var loader := Loader.new()
 var path := ""
@@ -298,6 +301,7 @@ func _process(delta: float) -> void:
 	if _poll >= POLL_SECONDS:
 		_poll = 0.0
 		poll()
+	_fly(delta / Engine.time_scale)
 	var tilt := Basis.from_euler(Vector3(-_pitch, _yaw, 0.0))
 	_camera.transform = Transform3D(tilt, _target + tilt * Vector3(0.0, 0.0, _distance))
 	var player := _animation_player()
@@ -310,6 +314,20 @@ func _process(delta: float) -> void:
 			leave()
 		elif before < LEAVE_SECONDS + 0.6 and _loop_time >= LEAVE_SECONDS + 0.6:
 			arrive()
+
+## W A S D fly the way the camera looks, E and Q go up and down. The orbit's pivot comes along.
+func _fly(seconds: float) -> void:
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused is LineEdit or Input.is_key_pressed(KEY_CTRL):
+		return
+	var held := func(key: Key) -> float: return float(Input.is_physical_key_pressed(key))
+	var move := Vector3(held.call(KEY_D) - held.call(KEY_A), 0.0, held.call(KEY_S) - held.call(KEY_W))
+	var lift: float = held.call(KEY_E) - held.call(KEY_Q)
+	if move == Vector3.ZERO and lift == 0.0:
+		return
+	var way: Vector3 = Basis.from_euler(Vector3(-_pitch, _yaw, 0.0)) * move + Vector3.UP * lift
+	var fast := FLY_FAST if Input.is_key_pressed(KEY_SHIFT) else 1.0
+	_target += way.limit_length(1.0) * maxf(_distance, 3.0) * FLY_SPEED * fast * seconds
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
@@ -414,6 +432,7 @@ func _build_panel() -> void:
 	_filter.text_changed.connect(func(_text: String) -> void: _fill_list())
 	column.add_child(_filter)
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_list.allow_search = false  # or W, A, S and D would jump to another model
 	_list.item_selected.connect(func(index: int) -> void: show_subject(_list.get_item_metadata(index)))
 	column.add_child(_list)
 	_fill_list()
@@ -466,6 +485,7 @@ func _build_panel() -> void:
 			player.seek(value * player.get_animation(player.assigned_animation).length, true))
 	_body_tools.add_child(_scrub)
 	_worn.select_mode = ItemList.SELECT_TOGGLE
+	_worn.allow_search = false
 	_worn.custom_minimum_size.y = 110.0
 	for file in DirAccess.get_files_at(Loader.MODELS + "worn/"):
 		if file.get_extension() == "tscn":
@@ -499,7 +519,7 @@ func _build_panel() -> void:
 	_status.custom_minimum_size = Vector2(300, 60)
 	column.add_child(_status)
 	var hint := Label.new()
-	hint.text = "Drag to orbit, right-drag to move, scroll to zoom, F to frame."
+	hint.text = "WASD to fly, E and Q up and down, Shift faster. Drag to orbit, right-drag to move, scroll to zoom, F to frame."
 	hint.theme_type_variation = &"Note"
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size.x = 300

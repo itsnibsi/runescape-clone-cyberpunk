@@ -49,3 +49,4 @@ chat. UI: stays in the existing gallery. Sound.
 ## Log
 - 2026-12-16 Approved ("Approved, build it in its own worktree").
 - 2026-12-16 Steps 1-6 done. Live reload measured: models at once, a Blender script about 4 s (Blender has to start). Grey drafts from `tools/blender/line_kit.py` in `client/models/drafts/line/`. No Jig tab: F6 or one command opens the bench.
+- 2026-12-16 Fly camera (WASD, E/Q). Next: the user wants the models done one at a time, starting from their notes on the cargo stack.
