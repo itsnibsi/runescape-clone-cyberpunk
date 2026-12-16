@@ -1,12 +1,12 @@
 ---
-status: playtest
+status: done
 milestone: m3
 depends: []
 updated: 2026-12-16
 ---
 # NPCs don't walk over each other
 
-Status: built on `feat/npc-blocking`, waiting for a playtest. Not merged.
+Status: done, merged into main after the user's playtest.
 
 ## Goal
 Two NPCs never stand on the same tile. A wanderer goes somewhere else, a route walker goes round, and a pack of
@@ -51,3 +51,4 @@ Players blocking NPCs or each other, NPCs stepping aside for you, NPCs larger th
 
 ## Log
 - 2026-12-16 User picked A (squeeze past). All three steps built in one commit on the branch.
+- 2026-12-16 Playtested and merged.
