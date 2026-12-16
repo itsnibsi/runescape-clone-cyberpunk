@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 use server::cli::{USAGE, parse_args};
-use server::net::{ServerConfig, start_server};
+use server::net::{NetConfig, ServerConfig, start_server};
 use server::script::{Reloader, ScriptHost, read_sources};
 use server::world::scene::Scene;
 use shared::content::{Content, ContentError, Kind};
@@ -87,6 +87,11 @@ async fn main() {
         .dev
         .then(|| Reloader::new(&cli.content, content.clone()));
     let cfg = ServerConfig {
+        net: NetConfig {
+            // Test runs and screenshots make a new character each time and want it standing at the spawn.
+            arrivals: std::env::var_os("SKIP_ARRIVAL").is_none(),
+            ..NetConfig::default()
+        },
         reload,
         scripts: Some(scripts),
         scene,

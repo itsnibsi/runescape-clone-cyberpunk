@@ -84,8 +84,18 @@ impl TestWorld {
             skills: Vec::new(),
             health: None,
             cache: None,
+            arrive: false,
         };
         self.queued.push(WorldInput::Join(conn, Box::new(profile)));
+        conn
+    }
+
+    /// Queue a join of a character entering the world for the first time.
+    pub fn join_arriving(&mut self) -> ConnId {
+        let conn = self.join();
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            profile.arrive = true;
+        }
         conn
     }
 

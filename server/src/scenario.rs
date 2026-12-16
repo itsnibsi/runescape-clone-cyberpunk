@@ -429,6 +429,7 @@ impl Run {
                 skills: c.skills,
                 health: c.health,
                 cache: c.cache,
+                arrive: false,
             };
         }
         self.conn = conn;
@@ -678,6 +679,9 @@ fn describe(msg: &ServerMessage, var_keys: &BTreeMap<u32, String>) -> Option<Str
                 .join(" ")
         )),
         ServerMessage::Charge { percent } => Some(format!("CHARGE {percent}")),
+        ServerMessage::CartStarted { to, steps, .. } => {
+            Some(format!("CART to {to}, {steps} tiles"))
+        }
         ServerMessage::RideStarted { to, steps, .. } => {
             Some(format!("RIDE to {to}, {steps} tiles"))
         }

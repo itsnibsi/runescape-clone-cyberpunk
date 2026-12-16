@@ -38,6 +38,11 @@ func begin(to: String) -> void:
 	visible = true
 	_bar.queue_redraw()
 
+## Coming in on the cart to the stop called `to`.
+func begin_cart(to: String) -> void:
+	begin(to)
+	_title.text = "Coming in to %s" % to
+
 ## `share` of the way, 0 to 1.
 func progress(share: float) -> void:
 	_fill = clampf(share, 0.0, 1.0)

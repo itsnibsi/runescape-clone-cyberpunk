@@ -19,6 +19,8 @@ all. Equipment: left click takes off. Keys `1` to `0`, `-`, `=` use the ability 
 ## In-game dev commands (dev server, `--dev`)
 - Items and stats: `::item scrip 100`, `::item nail_gun`, `::setlevel fishing 15` (`constitution` also heals), `::xp`,
   `::adrenaline 100`, `::run` (endless run energy), `::snap` (clicks move you at once), `::die` (try the recovery cache).
+- `::arrive` rides in on the cart again, as a new character does on first login. A server started with `SKIP_ARRIVAL` set
+  (every `studio godot` run) puts new characters straight at the spawn.
 - Moving: `::tele 25 17 [level]`, `::tele <place|mark>`, `::home`. `::jump <place|mark>` or `::jump 25 17 [level]` is the same move
   announced a beat ahead (`in=<ticks>` for another notice): the way a clinic return or a metro will work, so the client builds the place
   first; walking calls it off. `::tele` stays instant. Bookmarks: `::mark <name>` saves where you stand, `::marks`

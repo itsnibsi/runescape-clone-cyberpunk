@@ -4,6 +4,7 @@ extends Node3D
 ## and times come from it, and this only draws them.
 
 const Tram := preload("res://models/world/tram.tscn")
+const CartModel := preload("res://scripts/cart_model.gd")
 
 enum State { ARRIVING, WAITING, CARRYING, LEAVING, PASSING }
 
@@ -40,6 +41,16 @@ func arrive(at: Vector3, towards: Vector3) -> void:
 func carry_now(at: Vector3, yaw: float) -> void:
 	position = at
 	rotation.y = yaw
+	state = State.CARRYING
+
+## An open cart, already carrying someone, standing at `at` facing `towards`.
+func cart_at(at: Vector3, towards: Vector3) -> void:
+	_car.queue_free()
+	_car = CartModel.build()
+	add_child(_car)
+	heading = _flat(towards - at)
+	_face()
+	position = at
 	state = State.CARRYING
 
 ## Running past, with nobody aboard, along `direction`.

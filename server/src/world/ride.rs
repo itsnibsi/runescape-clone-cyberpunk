@@ -217,6 +217,7 @@ impl World {
             player.ride_exit -= 1;
             if player.ride_exit == 0 {
                 player.riding = false;
+                player.cart = false;
                 if let Some(off) = player.ride_to.take() {
                     player.path.push_back(off);
                 }
@@ -225,7 +226,7 @@ impl World {
     }
 
     /// The rail tiles from `from` to the one nearest `(x, y)`, .
-    fn ride_path(&self, from: TileCoord, x: i32, y: i32) -> Vec<TileCoord> {
+    pub(super) fn ride_path(&self, from: TileCoord, x: i32, y: i32) -> Vec<TileCoord> {
         let start = (from.x, from.y, from.plane);
         let mut parent: Vec<((i32, i32, i16), Option<usize>)> = vec![(start, None)];
         let mut seen: HashSet<(i32, i32, i16)> = HashSet::from([start]);

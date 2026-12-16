@@ -166,6 +166,15 @@ var departure: DepartureEffect  # the dissolve while a jump is announced
 var trams: TramFleet
 ## Where the tram we are on started and how long its ride is (in tiles), for the progress bar.
 var _ride := {}
+## The camera as it was before the ride in on the cart turned it: pitch and distance, to give back at the end.
+var _before_cart := {}
+## It opens looking back at where the cart came from, and has swung round to face the town by `CART_TURNED` of the way.
+const CART_YAW_FROM := 1.4
+const CART_YAW := -1.2
+const CART_TURN := 0.1
+const CART_TURNED := 0.38
+const CART_PITCH := 0.42
+const CART_DISTANCE := 9.0
 var shop: ShopPanel
 var making: MakePanel
 var dialogue: DialoguePanel
@@ -880,7 +889,10 @@ func _update_trams(delta: float) -> void:
 	trams.update(views, here, plane == 0 and not riding, delta)
 	if not _ride.is_empty():
 		var gone: float = absf(here.x - _ride.from.x) + absf(here.y - _ride.from.y)
-		ride_overlay.progress(gone / _ride.steps)
+		var share: float = gone / _ride.steps
+		ride_overlay.progress(share)
+		if not _before_cart.is_empty() and share < CART_TURNED:
+			rig.set_angles(lerpf(CART_YAW_FROM, CART_YAW, smoothstep(CART_TURN, CART_TURNED, share)), rig.pitch)
 
 func _walk(tile: Variant) -> bool:
 	# A rider takes no orders; the tram is carrying them to the end of the line.
@@ -1181,6 +1193,10 @@ func _handle_event(event: Dictionary) -> void:
 				else:
 					_ride = {}
 					ride_overlay.end()
+					if not _before_cart.is_empty():
+						rig.distance = _before_cart.distance
+						rig.set_angles(rig.yaw, _before_cart.pitch)
+						_before_cart = {}
 			if views.has(event.id):
 				views[event.id].set_riding(event.on)
 			trams.riding(event.id, event.on, views.get(event.id))
@@ -1189,10 +1205,23 @@ func _handle_event(event: Dictionary) -> void:
 			menu.close()
 			departures.open(event.stops, Vector2i(event.x, event.y), event.name)
 		"ride_started":
-			trams.called(event.id, Vector2(event.x, event.y), Vector2(event.ahead_x, event.ahead_y))
+			var at := Vector2(event.x, event.y)
+			var ahead := Vector2(event.ahead_x, event.ahead_y)
+			if event.cart:
+				trams.cart(event.id, at, ahead)
+			else:
+				trams.called(event.id, at, ahead)
 			if event.id == conn.own_id():
-				_ride = {"from": Vector2(event.x, event.y), "steps": maxf(event.steps, 1.0)}
-				ride_overlay.begin(event.to)
+				_ride = {"from": at, "steps": maxf(event.steps, 1.0)}
+				if event.cart:
+					ride_overlay.begin_cart(event.to)
+					_before_cart = {"pitch": rig.pitch, "distance": rig.distance}
+					rig.distance = CART_DISTANCE
+					rig.set_angles(CART_YAW_FROM, CART_PITCH)
+					if views.has(event.id):
+						rig.snap_to(views[event.id].position)
+				else:
+					ride_overlay.begin(event.to)
 		"working":
 			var worked: Variant = Vector2(event.x, event.y) if event.active else null
 			_jolt.set_working(event.id, worked, map.targets() if event.active else [])

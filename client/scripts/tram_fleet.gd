@@ -23,6 +23,14 @@ func called(entity: int, at: Vector2, ahead: Vector2) -> void:
 	car.arrive(TileSpace.to_world(at), TileSpace.to_world(ahead))
 	_cars[entity] = car
 
+## `entity` is aboard a cart standing on tile `at`, about to leave towards tile `ahead`.
+func cart(entity: int, at: Vector2, ahead: Vector2) -> void:
+	_drop(entity)
+	var car := TramCar.new()
+	add_child(car)
+	car.cart_at(TileSpace.to_world(at), TileSpace.to_world(ahead))
+	_cars[entity] = car
+
 ## `entity` is riding, or has arrived: a rider we saw come in gets a tram round them, one that arrives lets theirs go.
 func riding(entity: int, on: bool, view: Node3D) -> void:
 	if on and not _cars.has(entity) and view != null:

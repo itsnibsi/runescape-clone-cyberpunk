@@ -1,7 +1,7 @@
 //! The developer chat commands a dev server answers to, listed once for the help window.
 
 /// `(name, arguments, what it does)`. The server handles each in `World::command`.
-pub const COMMANDS: [(&str, &str, &str); 24] = [
+pub const COMMANDS: [(&str, &str, &str); 25] = [
     (
         "::tele",
         "<anchor|mark> | <x> <y> [level]",
@@ -11,6 +11,11 @@ pub const COMMANDS: [(&str, &str, &str); 24] = [
         "::jump",
         "<anchor|mark> | <x> <y> [level] [in=<ticks>]",
         "Like ::tele, but announced a beat ahead (or in=<ticks>) the way a clinic return or a metro will be: the client builds the place and plays a departure first. Walking calls it off.",
+    ),
+    (
+        "::arrive",
+        "",
+        "Ride in on the cart again, the way a new character first enters the game.",
     ),
     ("::home", "", "Jump back to where a new character starts."),
     (

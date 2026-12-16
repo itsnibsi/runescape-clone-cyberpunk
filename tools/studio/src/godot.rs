@@ -255,6 +255,8 @@ pub fn run(
     }
     command
         .args(&spec.args)
+        // Every run makes a new character, and the checks expect it standing at the spawn.
+        .env("SKIP_ARRIVAL", "1")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     let mut child = match command.spawn() {

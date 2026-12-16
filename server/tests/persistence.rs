@@ -496,39 +496,69 @@ async fn unwritable_database_path_fails_startup_clearly() {
     assert!(err.to_string().contains("missing_dir"), "{err}");
 }
 
+/// With `arrivals`, a new character rides in on the cart; without, it stands at the spawn.
+fn spawn_with(db: &Path, arrivals: bool) -> (std::process::Child, SocketAddr) {
+    use std::io::{BufRead, BufReader};
+    use std::process::{Command, Stdio};
+    let mut command = Command::new(env!("CARGO_BIN_EXE_server"));
+    if arrivals {
+        command.env_remove("SKIP_ARRIVAL");
+    } else {
+        command.env("SKIP_ARRIVAL", "1");
+    }
+    let mut child = command
+        .args(["--port", "0", "--autosave-ticks", "3"])
+        // If an assertion fails, the pipe closes with the test and the server goes too, instead of living on and
+        // holding the test run's output open.
+        .arg("--exit-on-stdin-close")
+        .stdin(Stdio::piped())
+        .args([
+            "--content",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/../content"),
+        ])
+        .arg("--db")
+        .arg(db)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn server");
+    let mut line = String::new();
+    BufReader::new(child.stdout.as_mut().unwrap())
+        .read_line(&mut line)
+        .unwrap();
+    let addr = line
+        .trim()
+        .strip_prefix("LISTENING ")
+        .unwrap_or_else(|| panic!("unexpected first line {line:?}"))
+        .parse()
+        .unwrap();
+    (child, addr)
+}
+
+#[tokio::test]
+async fn only_the_first_login_comes_in_on_the_cart() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("game.db");
+    let junction = shared::anchors::find("junction").unwrap().tile();
+    let (mut child, addr) = spawn_with(&db, true);
+    let mut c = Client::connect(addr).await;
+    let (_, start) = c.enter("Ada Newcomer").await;
+    assert!(start.x < junction.x - 40, "{start:?}");
+    drop(c);
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    let mut c = Client::connect(addr).await;
+    let (_, again) = c.enter("Ada Newcomer").await;
+    assert!((again.x - junction.x).abs() < 30, "{again:?}");
+    child.kill().ok();
+    child.wait().ok();
+}
+
 #[test]
 fn autosave_bounds_loss_when_the_process_is_killed() {
-    use std::io::{BufRead, BufReader};
-    use std::process::{Child, Command, Stdio};
+    use std::process::Child;
 
     fn spawn(db: &Path) -> (Child, SocketAddr) {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_server"))
-            .args(["--port", "0", "--autosave-ticks", "3"])
-            // If an assertion fails, the pipe closes with the test and the server goes too, instead of living on and
-            // holding the test run's output open.
-            .arg("--exit-on-stdin-close")
-            .stdin(Stdio::piped())
-            .args([
-                "--content",
-                concat!(env!("CARGO_MANIFEST_DIR"), "/../content"),
-            ])
-            .arg("--db")
-            .arg(db)
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .spawn()
-            .expect("spawn server");
-        let mut line = String::new();
-        BufReader::new(child.stdout.as_mut().unwrap())
-            .read_line(&mut line)
-            .unwrap();
-        let addr = line
-            .trim()
-            .strip_prefix("LISTENING ")
-            .unwrap_or_else(|| panic!("unexpected first line {line:?}"))
-            .parse()
-            .unwrap();
-        (child, addr)
+        spawn_with(db, false)
     }
 
     let rt = tokio::runtime::Runtime::new().unwrap();

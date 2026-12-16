@@ -20,6 +20,18 @@ pub const RIDE_EASE_TILES: u32 = 4;
 pub const RIDE_BOARD_TICKS: u64 = 20;
 /// Ticks the doors stay open at the end of a ride before the rider is let out.
 pub const RIDE_ALIGHT_TICKS: u64 = 10;
+/// Ticks the cart a new character arrives on stands still before it sets off: time for the client to show the place.
+pub const CART_WAIT_TICKS: u64 = 15;
+/// Tiles at the end of the cart's run over which it brakes.
+pub const CART_BRAKE_TILES: u32 = 8;
+/// Ticks the `step`th tile (from 0) of a cart's run of `total` tiles takes: a jog, then slower into the platform.
+pub const fn cart_step_ticks(step: u32, total: u32) -> u64 {
+    if step + CART_BRAKE_TILES >= total {
+        5
+    } else {
+        3
+    }
+}
 /// Ticks the `step`th tile (from 0) of a ride of `total` tiles takes.
 pub const fn ride_step_ticks(step: u32, total: u32) -> u64 {
     if step < RIDE_EASE_TILES || step + RIDE_EASE_TILES >= total {

@@ -9,7 +9,9 @@
 //! server position.
 
 use super::ClientEvent;
-use shared::constants::{RIDE_STEP_TICKS, TICK_MS, TICKS_PER_BEAT, ride_step_ticks, step_ticks};
+use shared::constants::{
+    RIDE_STEP_TICKS, TICK_MS, TICKS_PER_BEAT, cart_step_ticks, ride_step_ticks, step_ticks,
+};
 use shared::coords::TileCoord;
 use std::collections::{BTreeMap, VecDeque};
 use std::time::{Duration, Instant};
@@ -51,6 +53,8 @@ struct Entity {
     /// Tiles of the ride taken, and in all (0 if not told: no easing).
     ride_taken: u32,
     ride_total: u32,
+    /// The ride is the slow cart a new character arrives on.
+    cart: bool,
 }
 
 fn xy(t: TileCoord) -> (f32, f32) {
@@ -68,6 +72,7 @@ impl Entity {
             riding: false,
             ride_taken: 0,
             ride_total: 0,
+            cart: false,
         }
     }
 
@@ -101,7 +106,11 @@ impl Entity {
         }
         for &s in steps {
             let ticks = if self.riding && self.ride_total > 0 {
-                let ticks = ride_step_ticks(self.ride_taken, self.ride_total);
+                let ticks = if self.cart {
+                    cart_step_ticks(self.ride_taken, self.ride_total)
+                } else {
+                    ride_step_ticks(self.ride_taken, self.ride_total)
+                };
                 self.ride_taken += 1;
                 ticks
             } else if self.riding {
@@ -232,11 +241,18 @@ impl EntityTable {
                     if !*on {
                         e.ride_taken = 0;
                         e.ride_total = 0;
+                        e.cart = false;
                     }
                 }
             }
-            ClientEvent::RideStarted { entity, steps, .. } => {
+            ClientEvent::RideStarted {
+                entity,
+                steps,
+                cart,
+                ..
+            } => {
                 if let Some(e) = self.entities.get_mut(entity) {
+                    e.cart = *cart;
                     e.ride_taken = 0;
                     e.ride_total = u32::from(*steps);
                 }

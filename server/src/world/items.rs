@@ -248,6 +248,7 @@ impl World {
             Some("::tele") => return self.tele_command(id, words, out),
             Some("::jump") => return self.jump_command(id, words, out),
             Some("::inspect") => return self.inspect_command(id, words, out),
+            Some("::arrive") => return self.arrive_command(id, out),
             Some("::home") => {
                 self.move_player(id, self.cfg.spawn, out);
                 return;

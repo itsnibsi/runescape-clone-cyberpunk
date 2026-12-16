@@ -972,9 +972,11 @@ impl GameConnection {
                     ahead,
                     to,
                     steps,
+                    cart,
                 } => {
                     out.push(&vdict! {
                         "type" => "ride_started",
+                        "cart" => cart,
                         "id" => i64::from(entity),
                         "x" => i64::from(at.x),
                         "y" => i64::from(at.y),

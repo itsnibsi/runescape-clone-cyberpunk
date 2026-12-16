@@ -17,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 35;
+pub const PROTOCOL_VERSION: u16 = 36;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -478,6 +478,15 @@ pub enum ServerMessage {
     Departing {
         to: TileCoord,
         ticks: u32,
+    },
+    /// Like `RideStarted`, for the slow open cart a new character arrives on: `entity` is already aboard at `at`, the
+    /// end of the track, and sets off after `CART_WAIT_TICKS`, each tile taking `cart_step_ticks`.
+    CartStarted {
+        entity: u32,
+        at: TileCoord,
+        ahead: TileCoord,
+        to: String,
+        steps: u16,
     },
 }
 

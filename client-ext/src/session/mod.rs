@@ -179,6 +179,8 @@ pub enum ClientEvent {
         ahead: TileCoord,
         to: String,
         steps: u16,
+        /// The open cart a new character arrives on, not a tram.
+        cart: bool,
     },
     /// Our recovery cache as it now is; `None` once it is gone.
     Cache(Option<RecoveryCache>),
@@ -793,6 +795,21 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             ahead,
             to,
             steps,
+            cart: false,
+        }],
+        ServerMessage::CartStarted {
+            entity,
+            at,
+            ahead,
+            to,
+            steps,
+        } => vec![ClientEvent::RideStarted {
+            entity,
+            at,
+            ahead,
+            to,
+            steps,
+            cart: true,
         }],
         ServerMessage::Facing { entity, at } => vec![ClientEvent::Facing { entity, at }],
         ServerMessage::Teleported { at } => vec![ClientEvent::Teleported { at }],

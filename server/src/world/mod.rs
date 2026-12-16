@@ -8,6 +8,9 @@ mod abilities;
 mod ability_tests;
 #[cfg(test)]
 mod aggression_tests;
+mod arrival;
+#[cfg(test)]
+mod arrival_tests;
 mod bank;
 #[cfg(test)]
 mod bank_tests;
@@ -104,7 +107,7 @@ use scene::{ObjectKey, Scene, SceneNpc, SceneObject};
 use shared::collision::{CollisionFlags, CollisionMap};
 use shared::constants::{
     MAX_LAYOUT_BYTES, RUN_DRAIN_PER_BEAT, RUN_ENERGY_MAX, RUN_REGEN_PER_BEAT, TICKS_PER_BEAT,
-    ride_step_ticks, step_ticks,
+    cart_step_ticks, ride_step_ticks, step_ticks,
 };
 use shared::content::AbilityDef;
 use shared::coords::TileCoord;
@@ -545,6 +548,8 @@ impl World {
         } else {
             profile.position
         };
+        let arrival = profile.arrive.then(|| self.arrival()).flatten();
+        let pos = arrival.as_ref().and_then(|a| a.start()).unwrap_or(pos);
         let layout = profile.layout.clone();
         let mut skills = Skill::ALL.map(Skill::start_xp);
         for (index, xp) in profile.skills {
@@ -619,6 +624,7 @@ impl World {
                 cache_dirty: profile.cache.is_some(),
                 cache: profile.cache,
                 riding: false,
+                cart: false,
                 ride_to: None,
                 ride_taken: 0,
                 ride_total: 0,
@@ -630,6 +636,9 @@ impl World {
         );
         self.start_health(id, profile.health);
         self.by_conn.insert(conn, id);
+        if let Some(arrival) = arrival {
+            self.board_cart(id, arrival);
+        }
         out.push(Outbound {
             conn,
             msg: ServerMessage::Welcome {
@@ -682,7 +691,11 @@ impl World {
                 // A tram always runs, and nothing pays for it.
                 let running = player.riding || (player.run && player.run_energy > 0);
                 player.busy = if player.riding {
-                    let ticks = ride_step_ticks(player.ride_taken, player.ride_total);
+                    let ticks = if player.cart {
+                        cart_step_ticks(player.ride_taken, player.ride_total)
+                    } else {
+                        ride_step_ticks(player.ride_taken, player.ride_total)
+                    };
                     player.ride_taken += 1;
                     ticks
                 } else {
@@ -770,12 +783,23 @@ impl World {
             .filter(|p| p.riding && p.riding != p.ride_sent)
             .filter_map(|p| {
                 let (at, ahead, to, steps) = p.ride_announce.clone()?;
-                let msg = ServerMessage::RideStarted {
-                    entity: p.id.0,
-                    at,
-                    ahead,
-                    to,
-                    steps,
+                let entity = p.id.0;
+                let msg = if p.cart {
+                    ServerMessage::CartStarted {
+                        entity,
+                        at,
+                        ahead,
+                        to,
+                        steps,
+                    }
+                } else {
+                    ServerMessage::RideStarted {
+                        entity,
+                        at,
+                        ahead,
+                        to,
+                        steps,
+                    }
                 };
                 Some((p.id.0, msg))
             })
@@ -1005,6 +1029,7 @@ impl World {
             p.path.clear();
             p.pending = None;
             p.riding = false;
+            p.cart = false;
             p.ride_to = None;
             p.ride_announce = None;
             p.jump = None;

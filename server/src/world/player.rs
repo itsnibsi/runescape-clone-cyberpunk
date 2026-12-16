@@ -50,6 +50,9 @@ pub struct PlayerProfile {
     /// Health points; `None` is full.
     pub health: Option<u32>,
     pub cache: Option<RecoveryCache>,
+    /// A character entering the world for the first time: they ride in on the cart, where there is one.
+    #[serde(default)]
+    pub arrive: bool,
 }
 
 impl PlayerProfile {
@@ -72,6 +75,7 @@ impl PlayerProfile {
             skills: Vec::new(),
             health: None,
             cache: None,
+            arrive: false,
         }
     }
 }
@@ -189,6 +193,8 @@ pub struct Player {
     /// On a Line drone: three times running speed along the rail, free of run energy, taking no orders. Never saved:
     /// a save made on the way is made at the station they are going to.
     pub riding: bool,
+    /// The ride is the cart a new character arrives on.
+    pub cart: bool,
     /// Where a ride lets its rider out onto the platform (also where a save made on the way puts them).
     pub ride_to: Option<TileCoord>,
     /// Tiles of the ride taken and in all, for the pulling away and the braking.

@@ -34,6 +34,8 @@ pub const EVENT_QUEUE: usize = 4096;
 
 #[derive(Clone, Copy, Debug)]
 pub struct NetConfig {
+    /// Characters logging in for the first time ride in on the cart.
+    pub arrivals: bool,
     /// How long a new connection has to deliver a valid `Hello`.
     pub handshake_timeout: Duration,
     /// A single write that makes no progress for this long closes the connection.
@@ -51,6 +53,7 @@ impl Default for NetConfig {
             write_timeout: Duration::from_secs(10),
             outbound_capacity: 256,
             load_timeout: Duration::from_secs(10),
+            arrivals: false,
         }
     }
 }
@@ -419,6 +422,7 @@ pub async fn handle_connection<S>(
         position: loaded.snapshot.position,
         run_energy: loaded.snapshot.run_energy,
         layout: loaded.snapshot.layout,
+        arrive: loaded.is_new && cfg.arrivals,
     };
 
     let (tx, mut rx) = mpsc::channel::<ServerMessage>(cfg.outbound_capacity);
