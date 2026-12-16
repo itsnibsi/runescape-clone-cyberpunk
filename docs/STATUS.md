@@ -3,16 +3,20 @@
 Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); history lives in git.
 
 ## Now
-- **The market town is in the game** (`plans/2026-12-16-first-street.md`, status playtest): houses line the road east from
-  Brakeman's Cross into a street and a market square (`::tele market`), with townsfolk, rain and the arc on the horizon.
-  Cokeworks has real-scale ovens and chimneys, works sheds and a water tower. All from `tools/blender/town_kit.py`.
+- **The market town is in the game** (`plans/2026-12-16-first-street.md`, status playtest; `::tele market`), Pleasant Acres
+  and Cokeworks are in the same art style, and most of the vision's "deciding what to do tonight" is built: skill ladders,
+  pinned goals, quest marks (grey when you lack a level), a journal that says what you miss, "your life so far".
+- **Abilities can be left on automatic** (`plans/2026-12-16-auto-abilities.md`, status playtest): right-click one on the bar.
 
 ## Waiting for you
-- **Walk it**: from the start, head east down the road. What is wrong, ugly or in the wrong place?
-- **Placeholders that are yours to replace:** townsfolk names, their examine lines, the arc's place and shape. See the top
-  of `decision-log.md`.
-- **In progress:** `plans/2026-12-15-client-performance.md` (steps 1 to 4 built, arrival spikes and budgets left).
-- **In progress:** `plans/2026-12-15-departure-notice.md` (steps 1 to 4 built; step 5, the route measurement, is left).
+- **Play it**: walk east to the market, fight a dog with one ability on automatic, open a skill, pin a goal. What feels wrong?
+- **Approve or change `plans/2026-12-16-death.md`**: four questions (what counts as the haul, timer, bill, buy-back price).
+- **Pick the haze**: as it is, or pushed back (`HAZE_FROM` 28 to 50, `HAZE_TO` 170 to 215 in `world_view.gd`). I lean pushed back.
+- **Try `::jump` a few times in a row.** You saw a freeze before the animation; it did not reproduce in a measured run.
+- **Placeholders that are yours to replace:** townsfolk and dog names and examine lines, NPC role words, the first chat
+  line a new character gets, the arc's place and shape. See the top of `decision-log.md`.
+- **In progress:** `plans/2026-12-15-client-performance.md` and `plans/2026-12-15-departure-notice.md`: landing frames are
+  35 to 58 ms against a budget of 33; budgets in the tools not started.
 
 ## Open branches
 - `bloombench_actionable_plans` is checked out in an Antigravity worktree under `~/.gemini` (local copy only; origin copies deleted).
@@ -27,8 +31,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Region, place and faction names: decided per region as each is built.
 - Decided 2026-12-15: currency "Scrip"; no skill goes past 99; no membership or free-to-play split.
 
-## Last session (2026-12-16)
-Wrote the vision with you, then worked alone: playtest fixes, interest radius 40 (ADR 0029), Phase 0 review, the first-street
-plan, the station end, houses round the Brakeman's Cross square, Cokeworks, four trading market stalls. Nothing pushed.
-Next, not started: skill ladders (click a skill in `skills_panel.gd`; unlock data already reaches the client), then the life record.
+## Last session (2026-12-16, worked alone while you were away)
+Built the ladders, goals, quest marks, life record, auto abilities, ability icon colours, Acres houses, chimney smoke, washing
+lines, market dogs, a ring under your combat target, minimap shop and bank icons, and halved the landing stutter. Wrote the death
+plan and stopped there (it needs your numbers). Could not play by computer use (approval needs the desktop app). Nothing pushed.
 Note: adding wandering NPCs changes seeded rolls, so scenario tests must not depend on a lucky seed.

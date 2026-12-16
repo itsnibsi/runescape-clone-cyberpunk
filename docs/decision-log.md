@@ -6,6 +6,15 @@ provisional: the user reviews this file and can reverse any of them (newest firs
 
 Format: **date: question.** Options A/B/C, one line each. **Chose** X, because… **Revisit if** …
 
+## 2026-12-16: Smaller calls from the second unattended session
+- **Automatic abilities are a per-slot switch**, not the left-half/right-half bar the vision suggested. A: split the bar.
+  B: right-click > Use automatically. C: a single auto-combat toggle. **Chose B**: nothing to learn until you want it, and
+  only attacks can be automatic. **Revisit if** you want to see at a glance which side of the bar is which.
+- **Ability icons are coloured by skill** (red Attack, amber Strength, blue Defence, green Constitution, purple Ranged).
+- **Words I wrote that are yours:** NPC role lines, the first line a new character sees, the two market dogs and their examine text.
+- **Art I placed without asking:** Pleasant Acres houses, chimney smoke, four washing lines, two dogs. Each is its own commit.
+- **Death was not built.** The design is decided but its numbers are marked as yours, so it is a proposed plan instead.
+
 ## 2026-12-16: How the market town is laid out and filled
 - A: build only the isolated street from the plan and stop for review.
 - B: build the street, join it to Brakeman's Cross with houses along the existing east road, and restyle Cokeworks.
