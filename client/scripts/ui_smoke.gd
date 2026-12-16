@@ -859,6 +859,18 @@ XP: 14,000,000" or panel.total() != 99:
 	panel.show_skills([row.call("Salvaging", 5, 450, 388, 512)])
 	if panel.health_text() != "40/100":
 		return "health reads %s" % panel.health_text()
+	panel.unlocks = [{"skill": "Salvaging", "level": 1, "name": "scrap"}, {"skill": "Salvaging", "level": 5, "name": "wire"},
+		{"skill": "Salvaging", "level": 15, "name": "spring steel"}, {"skill": "Fishing", "level": 5, "name": "eel"}]
+	panel.open_ladder("Salvaging")
+	var rungs: Array = panel.ladder_lines()
+	if rungs != ["1 scrap", "5 wire", "15 spring steel (10 levels to go)", "99 Mastery (94 levels to go)"]:
+		return "the ladder reads %s" % [rungs]
+	panel.show_skills([row.call("Salvaging", 15, 2500, 2411, 2746)])
+	if panel.ladder_lines() != ["1 scrap", "5 wire", "15 spring steel", "99 Mastery (84 levels to go)"]:
+		return "after levelling the ladder reads %s" % [panel.ladder_lines()]
+	panel.close_ladder()
+	if not panel.ladder_lines().is_empty():
+		return "the ladder stayed open"
 	panel.queue_free()
 	var drops: Control = load("res://scripts/ui/xp_drops.gd").new()
 	add_child(drops)

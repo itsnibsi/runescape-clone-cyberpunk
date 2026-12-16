@@ -8,6 +8,7 @@ const Text := preload("res://scripts/ui/widgets/text.gd")
 const Meter := preload("res://scripts/ui/widgets/meter.gd")
 const ItemCounts := preload("res://scripts/item_counts.gd")
 const SkillIcon := preload("res://scripts/ui/skill_icon.gd")
+const ActionButton := preload("res://scripts/ui/widgets/action_button.gd")
 const ICON := 22.0
 const TILE_ICON := 24.0
 const COLUMNS := 4
@@ -35,6 +36,11 @@ var _total := 0
 var _total_label: Label
 var _health_label: Label
 var _health := Vector2i(-1, -1)
+var _skills: Array = []
+## The skill whose ladder is open, or "" for the grid.
+var _ladder := ""
+var _ladder_lines: Array = []
+
 func _init() -> void:
 	theme = UiTheme.theme()
 	theme_type_variation = &"Padded"
@@ -46,11 +52,32 @@ func _init() -> void:
 
 ## `skills` as `GameConnection` lists them: `name`, `level`, `max`, `xp`, `floor`, `next` (0 at the top).
 func show_skills(skills: Array) -> void:
+	_skills = skills
+	_rebuild()
+
+## Shows what each level of `skill` opens, in place of the grid.
+func open_ladder(skill: String) -> void:
+	_ladder = skill
+	scroll_vertical = 0
+	_rebuild()
+
+func close_ladder() -> void:
+	open_ladder("")
+
+## The open ladder's rungs as text, or nothing while the grid shows.
+func ladder_lines() -> Array:
+	return _ladder_lines
+
+func _rebuild() -> void:
+	var skills := _skills
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
 	_rows.clear()
 	_total = 0
+	_ladder_lines = []
+	_health_label = null
+	_total_label = null
 	_add_health()
 	_grid = GridContainer.new()
 	_grid.columns = COLUMNS
@@ -62,6 +89,55 @@ func show_skills(skills: Array) -> void:
 		_add_skill(skill)
 		_total += skill.level
 	_add_total()
+	for skill: Dictionary in skills:
+		if skill.name == _ladder:
+			_show_ladder(skill)
+
+func _show_ladder(skill: Dictionary) -> void:
+	for child: Node in _list.get_children():
+		(child as Control).visible = false
+	_list.add_child(ActionButton.make("Back", close_ladder))
+	var head := HBoxContainer.new()
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_theme_constant_override("separation", UiTheme.GAP)
+	head.add_child(_icon(skill.name))
+	head.add_child(_line(skill.name, _label("%d/%d" % [skill.level, skill.max], UiTheme.AMBER)))
+	_card(head).tooltip_text = _tip(skill)
+	var rungs: Array = unlocks.filter(func(u: Dictionary) -> bool: return u.skill == skill.name)
+	rungs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.level < b.level)
+	rungs.append({"level": skill.max, "name": "Mastery"})
+	var next_shown := false
+	for rung: Dictionary in rungs:
+		var done: bool = skill.level >= rung.level
+		var text: String = rung.name
+		var away := ""
+		if not done:
+			var gap: int = rung.level - skill.level
+			away = "%d level%s to go" % [gap, "" if gap == 1 else "s"]
+		_ladder_lines.append("%d %s" % [rung.level, text] + ("" if done else " (%s)" % away))
+		var box := VBoxContainer.new()
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_theme_constant_override("separation", 0)
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_theme_constant_override("separation", UiTheme.GAP)
+		var number := _label(str(rung.level), UiTheme.AMBER)
+		number.custom_minimum_size.x = 22
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(number)
+		var what := _label(text.left(1).to_upper() + text.substr(1), UiTheme.TEXT)
+		what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		what.custom_minimum_size.x = 60
+		row.add_child(what)
+		box.add_child(row)
+		if not done and not next_shown:
+			box.add_child(_label("Next, " + away, UiTheme.AMBER))
+		var card := _card(box)
+		card.tooltip_text = "Yours" if done else away
+		if not done:
+			card.modulate.a = 0.85 if not next_shown else 0.45
+			next_shown = true
 
 ## Our health as `current` out of `max`, at the top of the window.
 func show_health(current: int, max_health: int) -> void:
@@ -133,7 +209,11 @@ func _add_skill(skill: Dictionary) -> void:
 
 	var card := Card.make(tile)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.mouse_default_cursor_shape = Control.CURSOR_ARROW
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	card.gui_input.connect(func(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			open_ladder.call_deferred(skill.name))
 	_grid.add_child(card)
 	card.tooltip_text = _tip(skill)
 	_rows[skill.name] = {"row": card, "level": skill.level, "level_label": level, "left": left,

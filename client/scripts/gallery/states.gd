@@ -74,6 +74,7 @@ func list() -> Array:
 		out.append(_window("Skills: level 1" + size[0], size[1], _skills.bind(1, 0, 0, 83)))
 		out.append(_window("Skills: mid-level" + size[0], size[1], _skills.bind(50, 106000, 101333, 111945)))
 		out.append(_window("Skills: level 99" + size[0], size[1], _skills.bind(99, 200000000, 13034431, 0)))
+		out.append(_window("Skills: a ladder" + size[0], size[1], _ladder))
 		out.append(_window("Character: starting levels" + size[0], size[1], _character.bind(1, 0)))
 		out.append(_window("Character: level 99, all worn" + size[0], size[1], _character.bind(99, 2)))
 		out.append(_window("Journal: nothing started" + size[0], size[1], _journal.bind(QUEST_NEW, "")))
@@ -341,6 +342,17 @@ func _equipment(items: Array) -> Array:
 	panel.library = library
 	return [panel, func() -> bool:
 		panel.show_items(items)
+		return true]
+
+func _ladder() -> Array:
+	var panel := SkillsPanel.new()
+	panel.unlocks = library.unlocks()
+	return [panel, func() -> bool:
+		var skills: Array = ClassDB.class_call_static("GameConnection", "untrained_skills")
+		for skill: Dictionary in skills:
+			skill.merge({"level": 7, "xp": 700, "floor": 650, "next": 801}, true)
+		panel.show_skills(skills)
+		panel.open_ladder("Fabrication")
 		return true]
 
 func _skills(level: int, xp: int, floor_xp: int, next: int) -> Array:
