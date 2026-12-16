@@ -6,6 +6,15 @@ provisional: the user reviews this file and can reverse any of them (newest firs
 
 Format: **date: question.** Options A/B/C, one line each. **Chose** X, because… **Revisit if** …
 
+## 2026-12-16: How the market town is laid out and filled
+- A: build only the isolated street from the plan and stop for review.
+- B: build the street, join it to Brakeman's Cross with houses along the existing east road, and restyle Cokeworks.
+- C: clear Brakeman's Cross and rebuild it from nothing in the new style.
+- **Chose B.** You asked for the current places to be adjusted to fit. B keeps every NPC, quest and clickable thing where
+  it was. It did remove trees, scrub and a fenced pen along the east road. Placeholders for you to replace: townsfolk are
+  named by job, examine lines are mine, the arc stands north at a place I picked, and it rains about two thirds of the time.
+  **Revisit if** any street is in the wrong place; they are a script run and an export to move.
+
 ## 2026-12-16: How far away people are visible, and named
 - A: keep 15 m until the market town exists.
 - B: 40 m for everyone and everything, names included.

@@ -3,17 +3,14 @@
 Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); history lives in git.
 
 ## Now
-- **Toward the market town** (`vision.md`, proposed milestone). Phase 0, the review, is written: `world/review-2026-12-16.md`.
-- **Phase 1 has a first look test:** a walkable street corner at real scale, in the rain, outside the game
-  (`world/market-town.md`). Built from `tools/blender/town_kit.py`. Waits for your verdict on the look.
-- No plan for the milestone is approved yet. Jig is closed (`plans/done/m3-jig.md`).
+- **The market town is in the game** (`plans/2026-12-16-first-street.md`, status playtest): houses line the road east from
+  Brakeman's Cross into a street and a market square (`::tele market`), with townsfolk, rain and the arc on the horizon.
+  Cokeworks has real-scale ovens and chimneys, works sheds and a water tower. All from `tools/blender/town_kit.py`.
 
 ## Waiting for you
-- **Walk the street corner** (command at the top of `world/market-town.md`): is this the look?
-- **Approve or change:** `plans/2026-12-16-first-street.md` (the first real street, and where it goes). Decided already:
-  the three existing places become the town's edges.
-- **Try in play:** people visible at 40 m, trees fading over fights, the softer starter dog, ability names, heaps giving as
-  you salvage. The calls made without you are on top of `decision-log.md`.
+- **Walk it**: from the start, head east down the road. What is wrong, ugly or in the wrong place?
+- **Placeholders that are yours to replace:** townsfolk names, their examine lines, the arc's place and shape. See the top
+  of `decision-log.md`.
 - **In progress:** `plans/2026-12-15-client-performance.md` (steps 1 to 4 built, arrival spikes and budgets left).
 - **In progress:** `plans/2026-12-15-departure-notice.md` (steps 1 to 4 built; step 5, the route measurement, is left).
 
@@ -31,7 +28,6 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Decided 2026-12-15: currency "Scrip"; no skill goes past 99; no membership or free-to-play split.
 
 ## Last session (2026-12-16)
-Wrote the vision with you, then worked alone overnight: playtest fixes, `::shot` dev command, the Phase 0 review, the Blender
-kit and walkable street corner, interest radius 15 to 40 (ADR 0029). Full `studio check` passed on the radius change; nothing
-pushed, nothing half-way. Seen once: `gear_is_seen_by_others_and_survives_a_server_restart` timed out under a full parallel
-run, then passed alone and in the next full run. Next: your verdict on the look, then a plan for the first real street in game.
+Wrote the vision with you, then worked alone: playtest fixes, interest radius 40 (ADR 0029), Phase 0 review, the Blender kit,
+and the whole first-street plan plus the station end and Cokeworks. Market idles at 8.5 ms a frame. Nothing pushed.
+Note: adding wandering NPCs changes seeded rolls, so scenario tests must not depend on a lucky seed.
