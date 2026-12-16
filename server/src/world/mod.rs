@@ -260,6 +260,8 @@ pub struct World {
     spawned: BTreeSet<u32>,
     /// `::mark` bookmarks, by name.
     marks: BTreeMap<String, TileCoord>,
+    /// `::save` savestates when there is no folder to keep them in, by name.
+    dev_states: BTreeMap<String, String>,
 }
 
 impl World {
@@ -343,6 +345,7 @@ impl World {
             bestiary: scene.bestiary,
             spawned: BTreeSet::new(),
             marks,
+            dev_states: BTreeMap::new(),
         };
         for index in 0..world.spawns.len() {
             world.lay_spawn(index);

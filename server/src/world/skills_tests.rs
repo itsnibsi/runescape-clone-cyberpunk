@@ -179,7 +179,7 @@ fn the_level_command_refuses_nonsense_and_ordinary_servers() {
     ] {
         assert_eq!(
             command(&mut w, c, bad),
-            ["Usage: ::setlevel <skill> <level>"]
+            ["Usage: ::setlevel <skill|all> <level>"]
         );
     }
     assert_eq!(

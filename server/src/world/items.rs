@@ -236,6 +236,10 @@ impl World {
             }
             Some("::help") => return self.help_command(id, words, out),
             Some("::find") => return self.find_command(id, words, out),
+            Some("::reset") => return self.reset_command(id, words, out),
+            Some(c @ ("::save" | "::load" | "::saves")) => {
+                return self.state_command(id, c, words, out);
+            }
             // The tick runner answers this one before the world sees it.
             Some("::tick") => return tell(player, "There is no tick loop to hold here.", out),
             Some("::trace") => return tell(player, "There is no tick loop to record here.", out),

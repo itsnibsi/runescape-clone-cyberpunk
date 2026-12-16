@@ -147,14 +147,20 @@ impl World {
             return;
         };
         let (Some(name), Some(level @ 1..=MAX_LEVEL)) = (name, level) else {
-            return tell(player, "Usage: ::setlevel <skill> <level>", out);
+            return tell(player, "Usage: ::setlevel <skill|all> <level>", out);
         };
-        let Some(skill) = Skill::from_name(name) else {
+        let chosen: Vec<Skill> = if name == "all" {
+            Skill::ALL.to_vec()
+        } else if let Some(skill) = Skill::from_name(name) {
+            vec![skill]
+        } else {
             return tell(player, format!("No such skill: {name}"), out);
         };
-        player.skills[skill.index()] = xp_for_level(level);
+        for skill in &chosen {
+            player.skills[skill.index()] = xp_for_level(level);
+        }
         player.skills_dirty = true;
-        if skill == Skill::Constitution {
+        if chosen.contains(&Skill::Constitution) {
             player.creature.health = World::max_health_of(player);
             self.combat_events.push(super::combat::Event::Health {
                 entity: id.0,
@@ -162,11 +168,11 @@ impl World {
                 max: player.creature.health,
             });
         }
-        tell(
-            player,
-            format!("{} is now level {level}.", skill.name()),
-            out,
-        );
+        let what = match chosen.as_slice() {
+            [skill] => format!("{} is", skill.name()),
+            _ => "Every skill is".to_string(),
+        };
+        tell(player, format!("{what} now level {level}."), out);
         self.saves.push(save_of(player));
     }
 }

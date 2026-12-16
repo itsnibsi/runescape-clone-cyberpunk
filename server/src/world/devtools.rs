@@ -18,7 +18,7 @@ const MOST_SECONDS: u32 = 600;
 const MOST_MARKS: usize = 100;
 
 /// A bookmark name: lowercase letters, digits, `_` or `-`, 1 to 24 characters.
-fn valid_mark(name: &str) -> bool {
+pub(super) fn valid_mark(name: &str) -> bool {
     (1..=24).contains(&name.len())
         && name
             .chars()

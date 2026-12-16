@@ -1,7 +1,7 @@
 //! The developer chat commands a dev server answers to, listed once for the help window.
 
 /// `(name, arguments, what it does)`. The server handles each in `World::command`.
-pub const COMMANDS: [(&str, &str, &str); 27] = [
+pub const COMMANDS: [(&str, &str, &str); 31] = [
     (
         "::tele",
         "<anchor|mark> | <x> <y> [level]",
@@ -35,8 +35,8 @@ pub const COMMANDS: [(&str, &str, &str); 27] = [
     ),
     (
         "::setlevel",
-        "<skill> <level>",
-        "Set a skill from 1 to 99: salvaging, fishing, attack, constitution...",
+        "<skill|all> <level>",
+        "Set a skill, or all of them, from 1 to 99: salvaging, fishing, attack, constitution...",
     ),
     (
         "::xp",
@@ -48,6 +48,22 @@ pub const COMMANDS: [(&str, &str, &str); 27] = [
         "<word>",
         "Search the names commands take: items, creatures, vars and places.",
     ),
+    (
+        "::reset",
+        "skills | items | quests | all",
+        "Put skills back to the start, empty everything you own, set every quest var back, or all of it as a new character at home. ::load undo takes it back.",
+    ),
+    (
+        "::save",
+        "<name>",
+        "Keep your whole character as it is now, position included, as a savestate.",
+    ),
+    (
+        "::load",
+        "<name>",
+        "Become a savestate again. ::load undo is you from before the last ::load or ::reset.",
+    ),
+    ("::saves", "", "List your savestates."),
     (
         "::adrenaline",
         "<0-100>",
