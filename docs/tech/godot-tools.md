@@ -1,6 +1,6 @@
 # Playing, dev commands, screenshots and Godot runs
 
-Section index: Playing · In-game dev commands · Places · Screenshots · The arena · UI gallery · Raw Godot runs ·
+Section index: Playing · In-game dev commands · Places · Screenshots · The arena · UI gallery · Workbench · Raw Godot runs ·
 Maps and art. `$GODOT` is the Godot console exe; `...` below means `$GODOT`.
 
 ## Playing
@@ -73,6 +73,21 @@ release builds (there is no release pipeline; do it when there is one).
 Build `client-ext` first; no server needed. The Jig **UI** tab, then Open stage (or `client/gallery.tscn` with F6).
 Contact sheet of every state: `studio godot gallery --sheet <absolute.png>` (`GALLERY_SHEET_OK`).
 
+## Workbench
+Look at a model, character, creature, animation or effect before it is in the game. No server.
+`& $env:GODOT --path client res://workbench.tscn` (or open `client/workbench.tscn` and press F6).
+- Pick from the list. Drag orbits, right-drag moves, scroll zooms, `F` frames. `1` game light (the game's own environment and
+  sun), `2` blank grey, `3` silhouette, `C` game camera, `P` the player for scale, `G` tiles.
+- Copies stands a row or grid of one piece. A set is a file in `client/workbench_sets/`, for pieces that must join or variants
+  side by side: `{"items": [{"model": "rail.tscn", "at": [east, south], "turn": 90}]}`.
+- Bodies get their clips (pause and scrub) and, for people, what they can wear. The departure effect runs on anything.
+- **It reloads by itself**: saving a `.tscn`, `.glb` or set on the bench swaps it in; saving `tools/make_world_models.gd` or a
+  `tools/blender/*.py` runs that builder first (`<name>_kit.py` writes to `client/models/drafts/<name>/`; `BLENDER` overrides
+  where Blender is found). A broken file or build leaves the last good model up and says why.
+- To put something in front of whoever is at the bench, write its path (as under `models/`, or a set's file name) into
+  `client/workbench_sets/show.txt` (git-ignored).
+- Check: `studio godot workbench` (`WORKBENCH_OK`).
+
 ## Jig Trace tab
 Start the game from the editor (F5), then the Jig **Trace** tab: Stages (`::trace stages`), Capture (`::trace capture`),
 Inspect my tile, and a line for any other command. The server's answer shows in Output (Copy puts it on the clipboard); the
@@ -89,6 +104,7 @@ net and world ones) first; the server path is relative to `client/`.
 | `... --headless --path client -- --quit-after-net-smoke --server=../target/debug/server.exe` | `NET_OK`, `PERSIST_OK` |
 | `... -- --quit-after-world-smoke --server=...` | `WORLD_OK` |
 | `... -- --quit-after-login-smoke` / `--quit-after-ui-smoke` / `--quit-after-gallery-smoke` | `LOGIN_OK` / `UI_OK` / `GALLERY_OK` |
+| `... -- --quit-after-workbench-smoke` | `WORKBENCH_OK` |
 | `... --headless --path client -s res://addons/jig/model_test.gd` | `JIG_TEST_OK` |
 
 ## Maps and art

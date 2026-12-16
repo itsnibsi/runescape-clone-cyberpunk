@@ -13,3 +13,6 @@
 # Developer bookmarks written by ::mark
 /dev/
 **/dev/marks.toml
+
+# What the workbench is asked to show next
+/client/workbench_sets/show.txt

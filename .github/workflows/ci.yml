@@ -186,6 +186,11 @@ jobs:
         run: |
           "$GODOT_BIN" --headless --path client -- --quit-after-ui-smoke 2>&1 | tee ui-smoke.log
           grep -q "UI_OK" ui-smoke.log
+      - name: Workbench smoke test (every model loads, and live reload works)
+        run: |
+          "$GODOT_BIN" --headless --path client -- --quit-after-workbench-smoke 2>&1 | tee workbench-smoke.log
+          grep -q "WORKBENCH_OK" workbench-smoke.log
+          if grep -q "SCRIPT ERROR" workbench-smoke.log; then exit 1; fi
       - name: UI gallery smoke test (every state builds, and no script errors)
         run: |
           "$GODOT_BIN" --headless --path client -- --quit-after-gallery-smoke 2>&1 | tee gallery-smoke.log
