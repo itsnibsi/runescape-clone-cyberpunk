@@ -14,3 +14,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.00, 2.20, 0.35)
 light_color = Color(1, 0.6, 0.26, 1)
 light_energy = 1.5
 omni_range = 7.5
+distance_fade_enabled = true
+distance_fade_begin = 48.0
+distance_fade_length = 14.0

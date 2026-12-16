@@ -268,7 +268,8 @@ def wrapper(name, offset, lights):
     for i, (x, y, z, energy, reach) in enumerate(lights):
         lines += ["", f'[node name="Light{i}" type="OmniLight3D" parent="."]',
                   f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x:.2f}, {y:.2f}, {z:.2f})",
-                  "light_color = Color(1, 0.6, 0.26, 1)", f"light_energy = {energy}", f"omni_range = {reach}"]
+                  "light_color = Color(1, 0.6, 0.26, 1)", f"light_energy = {energy}", f"omni_range = {reach}",
+                  "distance_fade_enabled = true", "distance_fade_begin = 48.0", "distance_fade_length = 14.0"]
     (OUT / f"{name}.tscn").write_text("\n".join(lines) + "\n", newline="\n")
 
 
