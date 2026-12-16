@@ -5,6 +5,10 @@ extends Node3D
 
 const Tram := preload("res://models/world/tram.tscn")
 const CartModel := preload("res://scripts/cart_model.gd")
+const TileSpace := preload("res://scripts/tile_space.gd")
+
+## Where the track ends in the west, at the tunnel. Past it the ground is the hill the tunnel goes into.
+const TRACK_WEST := -21.0
 
 enum State { ARRIVING, WAITING, CARRYING, LEAVING, PASSING }
 
@@ -57,6 +61,7 @@ func cart_at(at: Vector3, towards: Vector3) -> void:
 func pass_by(from: Vector3, direction: Vector3) -> void:
 	heading = _flat(direction)
 	position = from
+	_on_track()
 	_face()
 	state = State.PASSING
 	_speed = PASSING_SPEED
@@ -80,6 +85,10 @@ func follow(view: Node3D) -> void:
 		state = State.CARRYING
 	if state == State.CARRYING:
 		position = view.position
+
+## Stand at the height of the track here; in the tunnel, at the height of its mouth.
+func _on_track() -> void:
+	position.y = TileSpace.surface(maxf(position.x, TRACK_WEST), position.z)
 
 func _flat(v: Vector3) -> Vector3:
 	v.y = 0.0
@@ -106,11 +115,13 @@ func _process(delta: float) -> void:
 			_doors = maxf(_doors - delta / DOOR_SECONDS, 0.0)
 			_speed = minf(_speed + delta * 3.0, 11.0)
 			position += heading * _speed * delta
+			_on_track()
 			if _clock >= LEAVE_SECONDS:
 				queue_free()
 		State.PASSING:
 			_life += delta
 			position += heading * _speed * delta
+			_on_track()
 			if _life >= 14.0:
 				queue_free()
 	if _car.has_method("open_doors"):
