@@ -396,4 +396,59 @@ coke_oven("works_oven")
 chimney("works_chimney")
 works_shed("works_shed", 16, 10)
 water_tower("works_tower")
+def suburb_house(name, siding):
+    """Pleasant Acres: the same kit with nothing allowed to go wrong."""
+    m = Model(211, grime_height=0.05)
+    w, d, wall = 2.55, 2.3, 3.0
+    shade = lambda k: [tuple(c * k for c in siding)]
+    trim = [(0.66, 0.65, 0.60)]
+    roof = [(0.10, 0.10, 0.11)]
+    m.box((0, 0, 0.18), (2 * w + 0.16, 2 * d + 0.16, 0.36), [(0.30, 0.30, 0.30)])
+    m.box((0, 0, wall / 2 + 0.2), (2 * w - 0.08, 2 * d - 0.08, wall), shade(0.9))
+    rows = 12
+    for row in range(rows):
+        z = 0.36 + (row + 0.5) * (wall - 0.16) / rows
+        k = 1.0 if row % 2 else 0.93
+        for side in (-1, 1):
+            m.box((0, side * d, z), (2 * w, 0.08, (wall - 0.16) / rows - 0.02), shade(k))
+            m.box((side * w, 0, z), (0.08, 2 * d, (wall - 0.16) / rows - 0.02), shade(k))
+    for x in (-w, w):
+        for y in (-d, d):
+            m.box((x, y, wall / 2 + 0.2), (0.16, 0.16, wall), trim)
+    front = -d - 0.06
+    for x, lit in ((-1.55, True), (1.55, False)):
+        m.box((x, front, 1.95), (1.3, 0.1, 1.3), trim)
+        m.box((x, front - 0.05, 1.95), (1.12, 0.08, 1.12), WARM if lit else (0.06, 0.08, 0.10), glow=lit)
+        m.box((x, front - 0.1, 1.95), (0.06, 0.05, 1.12), trim)
+        m.box((x, front - 0.14, 1.2), (1.3, 0.22, 0.22), [(0.14, 0.27, 0.10)])
+    for side in (-1, 1):
+        m.box((side * (w + 0.06), 0.3, 1.95), (0.1, 1.2, 1.2), trim)
+        m.box((side * (w + 0.11), 0.3, 1.95), (0.08, 1.02, 1.02), WARM if side < 0 else (0.06, 0.08, 0.10), glow=side < 0)
+    m.box((0, front, 1.35), (1.06, 0.12, 2.1), [(0.32, 0.07, 0.06)])
+    m.box((0.33, front - 0.1, 1.3), (0.08, 0.08, 0.08), [(0.55, 0.45, 0.15)])
+    m.box((0, front - 0.2, 0.14), (1.6, 0.42, 0.28), trim)
+    m.box((0, front - 0.14, 2.72), (0.2, 0.18, 0.16), WARM, glow=True)
+    eave = wall + 0.2
+    pitch = 0.62
+    half = d + 0.32
+    slope = half / math.cos(pitch)
+    for side in (-1, 1):
+        for j in range(6):
+            t = (j + 0.5) / 6
+            m.box((0, side * half * (1 - t), eave + math.tan(pitch) * half * t + j * 0.012),
+                  (2 * w + 0.6, slope / 6 + 0.06, 0.09), [(0.10, 0.10, 0.11)] if j % 2 else [(0.14, 0.14, 0.15)], (-side * pitch, 0, 0))
+    ridge = eave + math.tan(pitch) * half
+    m.box((0, 0, ridge + 0.06), (2 * w + 0.66, 0.24, 0.14), roof)
+    for side in (-1, 1):
+        for j in range(5):
+            t = (j + 0.5) / 5
+            m.box((side * w, 0, eave + t * (ridge - eave)), (0.1, 2 * d * (1 - t) + 0.2, (ridge - eave) / 5), shade(0.96))
+    m.box((1.4, 0.9, ridge - 0.1), (0.5, 0.5, 1.5), BRICK)
+    m.save(name)
+    wrapper(name, (2.5, -2.5), [(2.5, 2.4, 0.6, 1.4, 6.5)])
+
+
+suburb_house("suburb_beige", (0.56, 0.50, 0.38))
+suburb_house("suburb_green", (0.38, 0.46, 0.34))
+suburb_house("suburb_blue", (0.33, 0.41, 0.50))
 print("TOWN_KIT_OK")

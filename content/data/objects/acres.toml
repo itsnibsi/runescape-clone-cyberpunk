@@ -1,5 +1,5 @@
 [object.house_beige]
-model = "world/house_beige.tscn"
+model = "town/suburb_beige.tscn"
 category = "buildings"
 name = "House"
 examine = "Beige, as required."
@@ -8,7 +8,7 @@ length = 6
 blocks_projectiles = true
 
 [object.house_green]
-model = "world/house_green.tscn"
+model = "town/suburb_green.tscn"
 category = "buildings"
 name = "House"
 examine = "Sage. There was a vote."
@@ -17,7 +17,7 @@ length = 6
 blocks_projectiles = true
 
 [object.house_blue]
-model = "world/house_blue.tscn"
+model = "town/suburb_blue.tscn"
 category = "buildings"
 name = "House"
 examine = "The blue has been referred to the committee."
