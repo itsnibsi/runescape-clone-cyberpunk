@@ -1,0 +1,9 @@
+{"items": [
+  {"model": "drafts/line/track.glb", "at": [0, 0]},
+  {"model": "drafts/line/track.glb", "at": [8, 0]},
+  {"model": "drafts/line/track.glb", "at": [16, 0]},
+  {"model": "drafts/line/wagon_guide.glb", "at": [8, 0]},
+  {"model": "characters/traveller.tscn", "at": [9, 1], "turn": 180},
+  {"model": "characters/traveller.tscn", "at": [11, 1], "turn": 180},
+  {"model": "characters/traveller.tscn", "at": [13, 1], "turn": 180}
+]}

@@ -7,7 +7,7 @@ updated: 2026-12-16
 
 # A live workbench for content
 
-Status: steps 1 to 6 built on `feat/workbench`. Step 7: the first cargo stack is approved, shape and colour; the track is next on the bench.
+Status: steps 1 to 6 built on `feat/workbench`. Step 7: the first cargo stack is approved, shape and colour; the track's shape is approved, its materials are next.
 
 ## Goal
 See and judge a model, character, animation or effect before it is in the game, and see each change within a second or
@@ -51,3 +51,4 @@ chat. UI: stays in the existing gallery. Sound.
 - 2026-12-16 Steps 1-6 done. Live reload measured: models at once, a Blender script about 4 s (Blender has to start). Grey drafts from `tools/blender/line_kit.py` in `client/models/drafts/line/`. No Jig tab: F6 or one command opens the bench.
 - 2026-12-16 Fly camera (WASD, E/Q). Next: the user wants the models done one at a time, starting from their notes on the cargo stack.
 - 2026-12-16 First cargo stack approved: a 4x2 long bay with a crate gone from the top row, faded blue-green tarp. Still in `drafts/`, not placed.
+- 2026-12-16 Track shape approved: full size, 4 tiles wide, 8 tiles a piece, raised. Materials and the tidy/overgrown variant still to do. Platform height being picked from `workbench_sets/platform_heights.json`.

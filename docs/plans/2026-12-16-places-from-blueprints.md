@@ -42,3 +42,5 @@ Market town, Cokeworks, Pleasant Acres (each gets this plan's steps afterwards),
 
 ## Log
 - 2026-12-16 Approved ("Let's give it a go"). Added by the user: the west end is a tunnel, and a first login arrives from it on a cart and gets off at the platform. Terrain and scenery tech may change to support the design.
+- 2026-12-16 From the user, for placing the track: it is full size (4 tiles wide), and the town makes room by moving the whole track north. People on the platform must never clip with train cars (`workbench_sets/track_row.json` shows the clearance).
+- 2026-12-16 From the user: the track stays raised and is crossed only at crossings or underpasses (the underpass is a model the Line kit still needs), and the platforms go up to match it.

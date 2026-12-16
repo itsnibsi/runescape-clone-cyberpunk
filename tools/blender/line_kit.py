@@ -57,53 +57,98 @@ def save(bm, name):
     bpy.ops.export_scene.gltf(filepath=str(OUT / f"{name}.glb"), export_format="GLB", export_yup=True)
 
 
+def stone(bm, rng, x, y, z, s):
+    rot = Matrix.Rotation(rng.uniform(0, 6.3), 4, "Z") @ Matrix.Rotation(rng.uniform(0, 6.3), 4, "X")
+    size = Matrix.Diagonal((s, s * rng.uniform(0.6, 1.0), s * rng.uniform(0.45, 0.75), 1.0))
+    bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.5, matrix=Matrix.Translation((x, y, z)) @ rot @ size)
+
+
 def track(name):
-    """One tile of track, running east. Repeats seamlessly: everything that crosses a tile edge is straight."""
+    """Eight tiles of full-size track, running east, four tiles wide with the middle of the line on a tile edge. The bed
+    is periodic over its length, so pieces join end to end, and no two of its tiles are alike."""
     bm = bmesh.new()
     rng = random.Random(7)
-    extrude_x(bm, [(-1.15, 0.0), (1.15, 0.0), (0.82, 0.16), (-0.82, 0.16)], -0.5, 0.5)
-    for x in (-0.25, 0.25):
-        turn = rng.uniform(-0.03, 0.03)
-        box(bm, (x, rng.uniform(-0.03, 0.03), 0.19), (0.22, 1.42, 0.11), (0, 0, turn))
-        for y in (-0.38, 0.38):
-            box(bm, (x, y, 0.256), (0.19, 0.25, 0.022))
-            for dx, dy in ((-0.06, -0.09), (0.06, 0.09)):
-                box(bm, (x + dx, y + dy, 0.28), (0.035, 0.035, 0.04))
-    rail = [(-0.065, 0.0), (0.065, 0.0), (0.065, 0.018), (0.012, 0.035), (0.012, 0.1), (0.036, 0.112), (0.036, 0.148),
-            (-0.036, 0.148), (-0.036, 0.112), (-0.012, 0.1), (-0.012, 0.035), (-0.065, 0.018)]
-    for y in (-0.38, 0.38):
-        extrude_x(bm, [(py + y, pz + 0.267) for py, pz in rail], -0.5, 0.5)
-    for _ in range(14):
+    length, x0, mid = 8.0, -0.5, 1.5
+    turn = 2 * math.pi / length
+    crown = 0.25
+
+    def toe(x, side):
+        p = 1.3 if side > 0 else 4.1
+        return 2.02 + 0.13 * math.sin(turn * x + p) + 0.09 * math.sin(3 * turn * x + 2 * p) + 0.06 * math.sin(7 * turn * x + p)
+
+    def height(x, y):
+        d, t = abs(y), toe(x, 1 if y > 0 else -1)
+        lumps = 0.022 * math.sin(5 * turn * x + 4.1 * y) + 0.016 * math.sin(11 * turn * x - 6.3 * y)
+        return max((crown + lumps) * (1 - smooth((d - 1.3) / (t - 1.3))), 0.0)
+
+    nx, ny = 96, 22
+    grid = []
+    for i in range(nx + 1):
+        x = x0 + length * i / nx
+        south, north = -toe(x, -1), toe(x, 1)
+        row = []
+        for j in range(ny + 1):
+            y = south + (north - south) * j / ny
+            row.append(bm.verts.new((x, mid + y, height(x, y))))
+        grid.append(row)
+    for i in range(nx):
+        for j in range(ny):
+            a, b, c, d = grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]
+            bm.faces.new((a, b, c))
+            bm.faces.new((a, c, d))
+    for row in (grid[0], grid[-1]):
+        bm.faces.new(row)
+
+    gauge = 0.75
+    count = 13
+    for n in range(count):
+        x = x0 + (n + 0.5) * length / count + rng.uniform(-0.04, 0.04)
+        y = rng.uniform(-0.06, 0.06)
+        box(bm, (x, mid + y, 0.245), (0.25, rng.uniform(2.42, 2.58), 0.15), (0, 0, rng.uniform(-0.035, 0.035)))
+        for side in (-gauge, gauge):
+            box(bm, (x, mid + side, 0.333), (0.22, 0.32, 0.026))
+            for dx, dy in ((-0.07, -0.115), (0.07, 0.115)):
+                box(bm, (x + dx, mid + side + dy, 0.365), (0.042, 0.042, 0.05))
+    rail = [(-0.075, 0.0), (0.075, 0.0), (0.075, 0.022), (0.015, 0.042), (0.015, 0.12), (0.04, 0.134), (0.04, 0.175),
+            (-0.04, 0.175), (-0.04, 0.134), (-0.015, 0.12), (-0.015, 0.042), (-0.075, 0.022)]
+    for side in (-gauge, gauge):
+        extrude_x(bm, [(py + mid + side, pz + 0.346) for py, pz in rail], x0, x0 + length)
+
+    # Loose stone: thick on the shoulders, thinning out into the ground beyond the toe.
+    for _ in range(520):
+        x = rng.uniform(x0 + 0.07, x0 + length - 0.07)
         side = rng.choice((-1, 1))
-        y = side * rng.uniform(0.76, 1.1)
-        s = rng.uniform(0.05, 0.11)
-        box(bm, (rng.uniform(-0.42, 0.42), y, 0.16 * (1.15 - abs(y)) / 0.33 + s * 0.2), (s, s * 0.8, s * 0.6),
-            (rng.random(), rng.random(), rng.random()))
+        y = side * (1.28 + rng.random() ** 1.6 * 1.25)
+        s = rng.uniform(0.06, 0.15)
+        stone(bm, rng, x, mid + y, height(x, y) + s * 0.12, s)
     save(bm, name)
 
 
-def beam(bm, a, b, thick):
-    """A square bar from a to b."""
-    a, b = Vector(a), Vector(b)
-    run = b - a
-    if run.length < 1e-5:
-        return
-    rot = run.to_track_quat("Z", "Y").to_matrix().to_4x4()
-    size = Matrix.Diagonal((thick, thick, run.length + thick * 0.6, 1.0))
-    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((a + b) / 2) @ rot @ size)
+def wagon_guide(name):
+    """Not for the game: the space a freight wagon takes on the track, to check what stands clear of it."""
+    bm = bmesh.new()
+    mid, rail_top = 1.5, 0.52
+    box(bm, (3.5, mid, rail_top + 2.3), (7.2, 3.0, 2.8))
+    box(bm, (3.5, mid, rail_top + 0.75), (7.0, 2.3, 0.3))
+    for x in (1.3, 5.7):
+        for dx in (-0.75, 0.75):
+            for y in (-0.75, 0.75):
+                box(bm, (x + dx, mid + y, rail_top + 0.42), (0.84, 0.13, 0.84))
+    save(bm, name)
 
 
-def smooth(t):
-    t = max(0.0, min(1.0, t))
-    return t * t * (3 - 2 * t)
-
-
-def along(keys, x):
-    """A smooth curve through (position, value) keys."""
-    for (x0, v0), (x1, v1) in zip(keys, keys[1:]):
-        if x <= x1:
-            return v0 + (v1 - v0) * smooth((x - x0) / (x1 - x0))
-    return keys[-1][1]
+def platform_guide(name, height):
+    """Not for the game: a plain platform of one height beside the wagon's space, with two people-sized blocks on it."""
+    bm = bmesh.new()
+    box(bm, (3.5, -2.2, height / 2), (7.6, 4.0, height))
+    for x in (2.0, 5.0):
+        for leg in (-0.1, 0.1):
+            box(bm, (x + leg, -1.0, height + 0.42), (0.15, 0.17, 0.84))
+        box(bm, (x, -1.0, height + 1.17), (0.42, 0.24, 0.66))
+        for arm in (-0.28, 0.28):
+            box(bm, (x + arm, -1.0, height + 1.13), (0.12, 0.15, 0.72))
+        box(bm, (x, -1.0, height + 1.67), (0.21, 0.23, 0.27))
+    save(bm, name)
 
 
 def beam(bm, a, b, thick):
@@ -307,5 +352,8 @@ def cargo(name):
 
 
 track("track")
+wagon_guide("wagon_guide")
+for label, height in (("low", 0.5), ("mid", 0.95), ("high", 1.4)):
+    platform_guide(f"platform_guide_{label}", height)
 cargo("cargo_stack")
 print("LINE_KIT_OK")
