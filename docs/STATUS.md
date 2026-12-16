@@ -7,6 +7,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   and Cokeworks are in the same art style, and most of the vision's "deciding what to do tonight" is built: skill ladders,
   pinned goals, quest marks (grey when you lack a level), a journal that says what you miss, "your life so far".
 - **Abilities can be left on automatic** (`plans/2026-12-16-auto-abilities.md`, status playtest): right-click one on the bar.
+- New to try: the world map (`M`), search in the bank, Settings > Graphics.
 
 ## Waiting for you
 - **Play it**: walk east to the market, fight a dog with one ability on automatic, open a skill, pin a goal. What feels wrong?
@@ -15,8 +16,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **Try `::jump` a few times in a row.** You saw a freeze before the animation; it did not reproduce in a measured run.
 - **Placeholders that are yours to replace:** townsfolk and dog names and examine lines, NPC role words, the first chat
   line a new character gets, the arc's place and shape. See the top of `decision-log.md`.
-- **In progress:** `plans/2026-12-15-client-performance.md` and `plans/2026-12-15-departure-notice.md`: landing frames are
-  35 to 58 ms against a budget of 33; budgets in the tools not started.
+- **In progress:** `plans/2026-12-15-client-performance.md` and `plans/2026-12-15-departure-notice.md`: most landings are now
+  under the 33 ms budget, the junction still has two frames around 40. Per-square renderer budgets are in `map_export -- --check`.
 
 ## Open branches
 - `bloombench_actionable_plans` is checked out in an Antigravity worktree under `~/.gemini` (local copy only; origin copies deleted).
@@ -33,6 +34,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 
 ## Last session (2026-12-16, worked alone while you were away)
 Built the ladders, goals, quest marks, life record, auto abilities, ability icon colours, Acres houses, chimney smoke, washing
-lines, market dogs, a ring under your combat target, minimap shop and bank icons, and halved the landing stutter. Wrote the death
+lines, market dogs, a combat target ring, minimap icons, a world map, bank search, a Graphics settings page, a real scrap heap,
+and cut the landing stutter. Wrote the death
 plan and stopped there (it needs your numbers). Could not play by computer use (approval needs the desktop app). Nothing pushed.
 Note: adding wandering NPCs changes seeded rolls, so scenario tests must not depend on a lucky seed.

@@ -2,12 +2,12 @@
 status: in-progress
 milestone: m4
 depends: []
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Client performance for more regions and the city
 
-Status: in progress, playtest. Steps 1 to 4 and the land/water slicing are built and measured; arrival hitches and the budgets in the tools remain (step 5); step 6 is ADR 0028.
+Status: in progress, playtest. Steps 1 to 5 are built (per-square budgets included); two landing frames at the junction are still around 40 ms; step 6 is ADR 0028.
 
 ## Goal
 Squares build without visible hitches and a dense square stays at 60 fps on a GTX 1070 at 1080p, so more regions and
