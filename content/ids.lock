@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 37
 npc = 38
-object = 96
+object = 98
 var = 10
 shop = 3
 recipe = 12
@@ -174,7 +174,9 @@ terminal = 69
 timetable = 32
 tyre_stack = 10
 vending_machine = 70
+water_tower = 96
 workbench = 21
+works_shed = 97
 yard_lamp = 11
 
 [var]

@@ -107,3 +107,21 @@ model = "town/bulb_string.tscn"
 category = "lights"
 width = 10
 blocks_walk = false
+
+[object.works_shed]
+model = "town/works_shed.tscn"
+category = "industry"
+name = "Works shed"
+examine = "The night shift leaves the lights on for the day shift. Neither has ever met."
+width = 16
+length = 10
+blocks_projectiles = true
+
+[object.water_tower]
+model = "town/works_tower.tscn"
+category = "industry"
+name = "Water tower"
+examine = "Holds water, mostly. Holds up, so far."
+width = 4
+length = 4
+blocks_projectiles = true

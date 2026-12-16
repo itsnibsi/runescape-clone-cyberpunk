@@ -13,7 +13,7 @@ gather = { skill = "salvaging", level = 15, xp = 38, item = "item.scrap_steel", 
 ] }
 
 [object.coke_oven]
-model = "world/coke_oven.tscn"
+model = "town/works_oven.tscn"
 category = "industry"
 name = "Coke ovens"
 examine = "Three doors. One still warm, which nobody can account for."
@@ -22,7 +22,7 @@ length = 2
 blocks_projectiles = true
 
 [object.chimney]
-model = "world/chimney.tscn"
+model = "town/works_chimney.tscn"
 category = "industry"
 name = "Chimney"
 examine = "The tallest thing here, and the only thing not leaning."

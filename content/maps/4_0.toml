@@ -511,10 +511,28 @@ y = 29
 rot = 3
 
 [[object]]
-key = "object.oil_drum"
-x = 277
-y = 38
-rot = 2
+key = "object.works_shed"
+x = 296
+y = 34
+rot = 0
+
+[[object]]
+key = "object.market_lamp"
+x = 272
+y = 35
+rot = 0
+
+[[object]]
+key = "object.market_lamp"
+x = 294
+y = 35
+rot = 0
+
+[[object]]
+key = "object.water_tower"
+x = 290
+y = 36
+rot = 0
 
 [[object]]
 key = "object.cable_cabinet"

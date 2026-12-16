@@ -97,7 +97,7 @@ missing model shows as a magenta box. Models that build their meshes in a script
 bounds-checked: their canopies overhang on purpose. Parts more than 5 m up may overhang too (pylon wires).
 
 ## Town kit
-The market town's houses, stalls, lamp and string lights (`object.market_*`) are generated: `tools/blender/town_kit.py`
+The market town's houses, stalls, lamp and string lights (`object.market_*`), and the coke works' ovens, chimney, shed and water tower, are generated: `tools/blender/town_kit.py`
 writes each model and the `.tscn` that stands it in its footprint with its lights (the command is in its docstring). A
 house faces south unturned. Change a size there and change the footprint in `content/data/objects/market.toml` with it.
 They share `client/models/town/town.gdshader`: vertex colours, and the same see-through as the trees, so a house between

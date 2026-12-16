@@ -296,4 +296,103 @@ lamp("lamp_tall")
 wrapper("lamp_tall", (0, 0), [(0, 6.6, 1.5, 6.0, 15.0)])
 bulb_string("bulb_string", 9.0)
 wrapper("bulb_string", (0, 0), [(4.5, 3.4, 0, 1.8, 8.0)])
+def coke_oven(name):
+    m = Model(131, grime_height=4.0)
+    rng = m.rng
+    m.box((0, 0.05, 2.4), (2.9, 1.75, 4.8), BRICK)
+    for row in range(16):
+        for i in range(5):
+            m.box((-1.18 + i * 0.59, -0.85, row * 0.3 + 0.15), (0.55, 0.1, 0.27), BRICK, (0, rng.uniform(-0.01, 0.01), 0))
+    for x in (-0.95, 0.0, 0.95):
+        hot = x == 0.0
+        m.box((x, -0.93, 1.45), (0.72, 0.1, 2.5), STEEL)
+        m.box((x, -0.99, 1.45), (0.5, 0.06, 2.1), (1.0, 0.33, 0.06) if hot else (0.09, 0.05, 0.04), glow=hot)
+    m.box((0, -0.93, 3.1), (2.95, 0.14, 0.25), STEEL)
+    for x in (-1.38, 1.38):
+        m.box((x, -0.95, 2.45), (0.16, 0.16, 4.9), STEEL)
+    m.box((0, 0.0, 6.0), (2.7, 1.5, 1.5), SHEET, high=True)
+    m.box((-0.8, 0.2, 7.9), (0.42, 0.42, 2.6), STEEL, high=True)
+    m.box((0.85, 0.2, 7.4), (0.42, 0.42, 1.6), STEEL, high=True)
+    m.save(name)
+    wrapper(name, (1.0, -0.5), [(1.0, 1.6, 1.4, 3.2, 7.0)])
+
+
+def chimney(name):
+    m = Model(137, grime_height=30.0)
+    tall = 34.0
+    step = 1.7
+    z = 0.0
+    while z < tall:
+        high = z >= 5.1
+        radius = 1.12 - 0.5 * z / tall
+        band = (0.55, 0.50, 0.42) if tall - 6.0 < z < tall - 2.5 else BRICK
+        for turn in (0.0, math.pi / 4):
+            m.box((0, 0, z + step / 2), (radius * 1.48, radius * 1.48, step + 0.02), band, (0, 0, turn), high=high)
+        z += step
+        if 3.4 < z < 5.2:
+            z = 5.1
+    m.box((0, 0, tall + 0.3), (1.7, 1.7, 0.6), STEEL, high=True)
+    m.box((0, -0.7, tall + 0.9), (0.22, 0.22, 0.3), (1.0, 0.08, 0.04), glow=True)
+    m.save(name)
+    wrapper(name, (0.5, -0.5), [])
+
+
+def works_shed(name, width, depth):
+    m = Model(139, grime_height=3.0)
+    rng = m.rng
+    w, d = width / 2 - 0.3, depth / 2 - 0.3
+    wall = 6.0
+    m.box((0, 0, wall / 2), (2 * w - 0.2, 2 * d - 0.2, wall), STEEL)
+    for side in (-1, 1):
+        x = -w
+        while x < w - 0.05:
+            run = min(rng.uniform(0.9, 1.5), w - x)
+            m.box((x + run / 2, side * d, wall / 2), (run - 0.03, 0.14, wall), SHEET, (0, rng.uniform(-0.012, 0.012), 0))
+            x += run
+        y = -d
+        while y < d - 0.05:
+            run = min(rng.uniform(0.9, 1.5), d - y)
+            m.box((side * w, y + run / 2, wall / 2), (0.14, run - 0.03, wall), SHEET, (rng.uniform(-0.012, 0.012), 0, 0))
+            y += run
+    m.box((-w * 0.35, -d - 0.1, 2.1), (4.0, 0.12, 4.2), WOOD)
+    m.box((-w * 0.35, -d - 0.17, 2.1), (0.12, 0.06, 4.2), STEEL)
+    for i in range(int(width / 2.6)):
+        x = -w + 1.6 + i * 2.6
+        if abs(x + w * 0.35) < 2.6:
+            continue
+        lit = rng.random() < 0.6
+        m.box((x, -d - 0.1, 4.6), (1.7, 0.1, 1.0), WARM if lit else (0.05, 0.07, 0.09), glow=lit)
+    teeth = 3
+    span = 2 * w / teeth
+    for i in range(teeth):
+        x0 = -w + i * span
+        for j in range(6):
+            t = (j + 0.5) / 6
+            m.box((x0 + t * span, 0, wall + t * 2.4 + 0.1), (span / 6 + 0.12, 2 * d + 0.5, 0.1), SHEET, (0, -0.38, 0), high=True)
+        m.box((x0 + span - 0.08, 0, wall + 1.3), (0.1, 2 * d, 2.3), WARM, glow=True)
+    m.save(name)
+    wrapper(name, (width / 2 - 0.5, 0.5 - depth / 2), [(width * 0.33, 3.6, 1.6, 2.6, 9.0)])
+
+
+def water_tower(name):
+    m = Model(149, grime_height=12.0)
+    for x in (-1.6, 1.6):
+        for y in (-1.6, 1.6):
+            m.box((x, y, 4.5), (0.24, 0.24, 9.0), STEEL, (y * 0.01, -x * 0.01, 0))
+    for z in (2.2, 4.5):
+        for side in (-1.6, 1.6):
+            m.box((0, side, z), (3.3, 0.1, 0.1), STEEL)
+            m.box((side, 0, z), (0.1, 3.3, 0.1), STEEL)
+    for turn in (0.0, math.pi / 4):
+        m.box((0, 0, 11.0), (3.5, 3.5, 4.0), SHEET, (0, 0, turn), high=True)
+        m.box((0, 0, 13.25), (3.9, 3.9, 0.5), STEEL, (0, 0, turn), high=True)
+    m.box((0, -1.9, 13.8), (0.2, 0.2, 0.3), (1.0, 0.08, 0.04), glow=True)
+    m.save(name)
+    wrapper(name, (1.5, -1.5), [])
+
+
+coke_oven("works_oven")
+chimney("works_chimney")
+works_shed("works_shed", 16, 10)
+water_tower("works_tower")
 print("TOWN_KIT_OK")
