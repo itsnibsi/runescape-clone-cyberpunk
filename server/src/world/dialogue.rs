@@ -324,6 +324,7 @@ impl World {
                         .get(&id)
                         .is_some_and(|p| held(&p.inventory, item) >= u64::from(count)),
                 ),
+                Request::Owns(item) => Answer::Yes(self.owns(id, item)),
                 Request::Exchange { take, give } => Answer::Yes(self.exchange(id, &take, &give)),
                 Request::Var { var, default } => Answer::Number(self.var(id, var, default)),
                 Request::SetVar {
@@ -378,6 +379,17 @@ impl World {
             msg: message(talk.npc, talk.seq),
         });
         self.talks.insert(id, talk);
+    }
+
+    fn owns(&self, id: PlayerId, item: u32) -> bool {
+        let Some(p) = self.players.get(&id) else {
+            return false;
+        };
+        let slots = [&p.inventory, &p.worn, &p.bank].map(Container::items);
+        slots.iter().flatten().any(|s| s.item == item)
+            || p.cache
+                .as_ref()
+                .is_some_and(|c| c.items.iter().any(|s| s.item == item))
     }
 
     /// Take and give for a script: all of it, saved at once, or nothing.

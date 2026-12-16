@@ -27,6 +27,8 @@ mod combat;
 mod combat_tests;
 #[cfg(test)]
 mod command_tests;
+#[cfg(test)]
+mod conservation_tests;
 pub mod demo;
 mod devtools;
 #[cfg(test)]
@@ -1005,6 +1007,8 @@ impl World {
             p.shop = None;
             p.station = None;
         }
+        // Nobody carries on a conversation from across town.
+        self.end_talk(id);
     }
 
     /// Where `::tele` and `::jump` are asked to go: a bookmark, `place:<name>`, an anchor, or `<x> <y> [level]` (of the

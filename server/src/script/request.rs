@@ -125,6 +125,7 @@ impl Keys {
                 item: self.item(values.next())?,
                 count: count(values.next())?,
             },
+            "owns" => Request::Owns(self.item(values.next())?),
             "exchange" => {
                 let Some(Value::Table(trade)) = values.next() else {
                     return Err("exchange takes { take = ..., give = ... }".into());

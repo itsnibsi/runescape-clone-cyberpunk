@@ -62,7 +62,7 @@ on_npc("npc.model_home_hostess", "Talk to", function()
         elseif pick == 2 then
             say("I stopped counting at four thousand mornings. The mornings kept coming.")
         elseif pick == 3 then
-            if state >= 4 or (state == 3 and has("item.service_tag")) then
+            if state >= 4 or (state == 3 and owns("item.service_tag")) then
                 say("It is only a panel. Please do mind the apron.")
             elseif exchange({ give = { ["item.service_tag"] = 1 } }) then
                 set_var("var.model_home", 3)

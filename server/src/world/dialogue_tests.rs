@@ -648,3 +648,59 @@ fn a_refused_choice_does_not_use_up_the_answer() {
     );
     assert_line(&t.pick(c, &h, 0), "picked 1");
 }
+
+#[test]
+fn being_knocked_out_or_moved_ends_the_conversation() {
+    for command in ["::die", "::tele 30 30"] {
+        let mut t = Town::new(Some(
+            r#"on_npc("npc.dockhand_mara", "Talk to", function()
+                say("Wait for it.")
+                exchange({ give = { ["item.plank"] = 1 } })
+            end)"#,
+        ));
+        let c = t.join();
+        let line = t.talk(c);
+        assert_line(&line, "Wait for it.");
+        t.w.send(
+            c,
+            ClientMessage::Say {
+                text: command.into(),
+            },
+        );
+        let out = heard(&t.w.step(2), c);
+        assert!(
+            out.contains(&Heard::Closed),
+            "{command}: the window is closed"
+        );
+        t.on(c, &line);
+        assert!(
+            t.carries(c).is_empty(),
+            "{command}: nobody pays from across town"
+        );
+    }
+}
+
+#[test]
+fn the_service_tag_is_not_handed_out_twice_by_banking_it() {
+    let mut t = Town::new(Some(
+        r#"on_npc("npc.dockhand_mara", "Talk to", function()
+            if owns("item.service_tag") then
+                say("You have it.")
+            else
+                exchange({ give = { ["item.service_tag"] = 1 } })
+                say("Here.")
+            end
+        end)"#,
+    ));
+    let c = t.join();
+    let first = t.talk(c);
+    assert_line(&first, "Here.");
+    t.on(c, &first);
+    let id = t.w.world.player_for(c).unwrap();
+    let tag = t.id("item.service_tag");
+    let player = t.w.world.players.get_mut(&id).unwrap();
+    player.inventory.take(0);
+    assert!(player.bank.add(tag, 1, true));
+    let again = t.talk(c);
+    assert_line(&again, "You have it.");
+}

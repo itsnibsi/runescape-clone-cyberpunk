@@ -94,6 +94,8 @@ pub enum Request {
     Say(String),
     Options(Vec<Choice>),
     Message(String),
+    /// Whether one is owned anywhere: carried, worn, banked or waiting where they fell.
+    Owns(u32),
     Has {
         item: u32,
         count: u32,

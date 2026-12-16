@@ -49,6 +49,10 @@ function remove_implant(item)
     return yield("remove_implant", item)
 end
 
+function owns(item)
+    return yield("owns", item)
+end
+
 function fitted(item)
     return yield("fitted", item)
 end

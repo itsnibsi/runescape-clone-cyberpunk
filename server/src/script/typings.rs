@@ -99,6 +99,7 @@ declare function say(text: string): ()
 declare function options(first: string | Option, ...: string | Option): number
 declare function message(text: string): ()
 declare function has(item: ItemKey, count: number?): boolean
+declare function owns(item: ItemKey): boolean
 declare function exchange(trade: {{ take: {{ [ItemKey]: number }}?, give: {{ [ItemKey]: number }}? }}): boolean
 declare var: {}
 declare set_var: {}
