@@ -1170,6 +1170,21 @@ func toggle_pin(quest: String) -> void:
 
 var _tracker_empty := false  # whether the last look found nothing pinned
 var _skills_now: Array = []  # as the server last listed them, for goals
+var _greeted := false
+var _in_world_for := 0.0
+## Long enough for the server to have said what this character has already done.
+const GREET_AFTER := 2.0
+
+## Someone who has never earned a point of XP is told where to start, once a session.
+func _greet(delta: float) -> void:
+	if _greeted:
+		return
+	_in_world_for += delta
+	if _in_world_for < GREET_AFTER:
+		return
+	_greeted = true
+	if _skills_now.all(func(skill: Dictionary) -> bool: return skill.xp == 0 or skill.name == "Constitution"):
+		messages.add_line("Someone with a ! over their head has work for you. Click a skill to see what it leads to.", "", UiTheme.AMBER)
 
 func _show_pins() -> void:
 	var entries: Array = guide.journal()
@@ -1452,12 +1467,13 @@ func _update_minimap(own: int) -> void:
 	minimap.show_run(energy, run_enabled)
 	if not views.has(own):
 		return
+	_greet(get_process_delta_time())
 	# The minimap measures from tile corners; entity positions are tile indices.
 	var middle := Vector2(0.5, 0.5)
 	var people := []
 	for id: int in views:
 		if id != own:
-			people.append([conn.entity_position(id) + middle, npcs.has(id)])
+			people.append([conn.entity_position(id) + middle, npcs.has(id), views[id].quest_mark()])
 	var flag: Variant = Vector2(destination) + middle if has_destination else null
 	var heaps: Array = ground.tiles().map(func(tile: Vector2i) -> Vector2: return Vector2(tile) + middle)
 	var goal: Dictionary = guide.objective(plane, tracker.open_quest())

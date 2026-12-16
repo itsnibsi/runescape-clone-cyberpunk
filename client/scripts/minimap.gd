@@ -100,7 +100,8 @@ func _add(child: Control, painter: Callable, input: Callable) -> void:
 
 # ---- what the world tells us ----
 
-## `here` and the others are points (see `minimap_math.gd`); `people` holds `[point, is_npc]`, `heaps` points.
+## `here` and the others are points (see `minimap_math.gd`); `people` holds `[point, is_npc]` and, for someone wearing a
+## quest mark, the mark as a third, `heaps` points.
 func show_state(here: Vector2, yaw: float, people: Array, flag: Variant, heaps: Array) -> void:
 	_heaps = heaps
 	_here = here
@@ -218,7 +219,12 @@ func _draw_map() -> void:
 	for heap: Vector2 in _heaps:  # under the people
 		_dot(_on_map(heap), ITEM)
 	for person: Array in _people:
-		_dot(_on_map(person[0]), NPC if person[1] else PLAYER)
+		var at := _on_map(person[0])
+		if person.size() > 2 and not (person[2] as String).is_empty():
+			_letter(_map, at + Vector2(0.0, 1.0), person[2], 17, Color.BLACK)
+			_letter(_map, at, person[2], 16, UiTheme.AMBER)
+		else:
+			_dot(at, NPC if person[1] else PLAYER)
 	if _flag != null:
 		var foot := _on_map(_flag)
 		_map.draw_line(foot, foot + Vector2(0.0, -11.0), Color.BLACK, 3.0)
