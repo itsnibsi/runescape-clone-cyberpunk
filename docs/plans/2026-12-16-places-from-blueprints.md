@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: in-progress
 milestone: m4
 depends: []
 updated: 2026-12-16
@@ -7,7 +7,7 @@ updated: 2026-12-16
 
 # Places from blueprints, Brakeman's Cross first
 
-Status: proposed. Only the first blueprint is drawn (`docs/world/blueprints/brakemans-cross.png`). Nothing is built.
+Status: approved. Blueprint redrawn with the user's arrival (cart out of a tunnel in the west); building the grey version.
 
 ## Goal
 Each place looks planned by someone: a layout with a reason, buildings that belong to it, props last. One place goes all
@@ -39,3 +39,6 @@ Market town, Cokeworks, Pleasant Acres (each gets this plan's steps afterwards),
 
 ## Checking
 `studio check` and `godot world` on every step that changes the map; the fixed screenshots on every art step.
+
+## Log
+- 2026-12-16 Approved ("Let's give it a go"). Added by the user: the west end is a tunnel, and a first login arrives from it on a cart and gets off at the platform. Terrain and scenery tech may change to support the design.

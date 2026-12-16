@@ -11,7 +11,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 
 ## Waiting for you
 - **Play with the new settings** (`plans/2026-12-16-settings-rework.md`, playtest): `Esc` > Settings > Graphics. Should film colours or light in the air be part of High?
-- **Scribble on the Brakeman's Cross blueprint** (`world/blueprints/brakemans-cross.png`) and approve or change `plans/2026-12-16-places-from-blueprints.md`. The scattered dressing missed the mark; layouts come first now.
+- **Brakeman's Cross is being rebuilt from its blueprint** (`plans/2026-12-16-places-from-blueprints.md`); next stop for you is walking the grey version.
 - **Play it**: walk east to the market, fight a dog with one ability on automatic, open a skill, pin a goal. What feels wrong?
 - **Die on purpose** (`plans/2026-12-16-death.md`, playtest): check the bill and countdown, then buy your things back from the Finder in the market.
 - **Look at `design/grind.md`**: every skill runs out of new unlocks at level 15. What should come at 25, 40, 55, 70?
