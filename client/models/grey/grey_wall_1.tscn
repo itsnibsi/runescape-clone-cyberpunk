@@ -6,7 +6,7 @@ roughness = 1.0
 
 [sub_resource type="BoxMesh" id="s0"]
 material = SubResource("m0")
-size = Vector3(0.8, 2.2, 3)
+size = Vector3(0.8, 2.2, 7)
 
 [node name="grey_wall_1" type="Node3D"]
 

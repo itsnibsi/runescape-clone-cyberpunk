@@ -473,6 +473,8 @@ func _minimap(world: Node3D, conn: Node) -> Variant:
 
 	# With the camera turned, a click 3 tiles along the screen's "up" walks 3 tiles that way (west).
 	var own: int = conn.own_id()
+	var before := _tile(conn.entity_position(own))
+	await _stand_at(world, conn, Vector2i(37, 18))  # open ground, wherever the checks before left them
 	var from := _tile(conn.entity_position(own))
 	world.rig.set_angles(PI / 2.0, deg_to_rad(52.0))
 	await get_tree().process_frame
@@ -487,6 +489,7 @@ func _minimap(world: Node3D, conn: Node) -> Variant:
 	world.perform({"kind": "walk", "tile": from})
 	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == from and not world.has_destination):
 		return "never came back from the map click"
+	await _stand_at(world, conn, before)
 
 	# Hover, right click and scroll stay on the map.
 	var distance: float = world.rig.distance
@@ -1433,7 +1436,7 @@ func _gathering(world: Node3D, conn: Node) -> Variant:
 	var skills: Control = world.slot_panels.skills
 	if skills.level_of("Salvaging") != 1 or skills.total() != 18:
 		return "a new character's skills total %d" % skills.total()
-	await _stand_at(world, conn, Vector2i(25, 17))
+	await _stand_at(world, conn, Vector2i(22, 12))
 	var own: int = conn.own_id()
 	await _pause()
 	conn.say("::item pry_bar")
@@ -1464,7 +1467,7 @@ func _gathering(world: Node3D, conn: Node) -> Variant:
 		return "the catch is not a notice: %s" % [world.notices.texts()]
 	if not await _until(func() -> bool: return world.xp_drops.texts().has("Salvaging +15")):
 		return "no XP drop: %s" % [world.xp_drops.texts()]
-	await _walk_to(world, conn, Vector2i(25, 17))
+	await _walk_to(world, conn, Vector2i(22, 12))
 	if not await _until(func() -> bool: return world.views[own].clip() == "Idle"):
 		return "still working after walking off"
 
@@ -1488,7 +1491,7 @@ func _gathering(world: Node3D, conn: Node) -> Variant:
 	if not await _until(func() -> bool: return world.messages.lines().has("You make a shiv.")):
 		return "no shiv: %s" % [world.messages.lines().slice(-3)]
 
-	await _stand_at(world, conn, Vector2i(41, 12))
+	await _stand_at(world, conn, Vector2i(46, -1))
 	var spot := -1
 	for id: int in world.npcs:
 		if world.npcs[id].name == "Fishing spot":
@@ -1694,7 +1697,7 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 func _shopping(world: Node3D, conn: Node) -> Variant:
 	var shop: Control = world.shop
 	var bag: Control = world.slot_panels.inventory
-	await _stand_at(world, conn, Vector2i(26, 34))
+	await _stand_at(world, conn, Vector2i(17, 28))
 	var bel := -1
 	for id: int in world.npcs:
 		if world.npcs[id].name == "Bel":
@@ -1867,7 +1870,7 @@ Currently unavailable":
 	conn.interact_npc(bel, 0, false)
 	if not await _until(func() -> bool: return shop.visible):
 		return "the shop did not open a third time"
-	await _stand_at(world, conn, Vector2i(26, 34))
+	await _stand_at(world, conn, Vector2i(17, 28))
 	if shop.visible:
 		return "walking off left the shop open"
 	return ""

@@ -3,7 +3,7 @@ description = "With every slot taken, the slag heap gives nothing, pays no XP an
 seed = 1
 
 [start]
-at = [25, 18, 0]
+at = "object.slag_heap"
 
 [start.items]
 "item.pry_bar" = 1
@@ -38,7 +38,6 @@ at = [25, 18, 0]
 [[step]]
 do = "interact"
 object = "object.slag_heap"
-at = [22, 16]
 wait = 120
 
 [[expect]]

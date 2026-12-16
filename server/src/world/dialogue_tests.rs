@@ -240,8 +240,8 @@ fn walking_away_drops_the_conversation_and_the_question_comes_back() {
     assert_line(&h, QUESTION);
     let old = seq(&h);
     let walk = ClientMessage::WalkTo {
-        x: 30,
-        y: 31,
+        x: 33,
+        y: 25,
         run: false,
     };
     assert_eq!(t.send(c, walk), [Heard::Closed]);
@@ -651,7 +651,7 @@ fn a_refused_choice_does_not_use_up_the_answer() {
 
 #[test]
 fn being_knocked_out_or_moved_ends_the_conversation() {
-    for command in ["::die", "::tele 30 30"] {
+    for command in ["::die", "::tele 33 25"] {
         let mut t = Town::new(Some(
             r#"on_npc("npc.dockhand_mara", "Talk to", function()
                 say("Wait for it.")

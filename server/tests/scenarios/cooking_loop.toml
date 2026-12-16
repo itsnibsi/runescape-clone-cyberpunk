@@ -3,13 +3,12 @@ description = "Ten raw fish on the cookfire become cooked or burnt, and Cooking 
 seed = 1
 
 [start]
-at = [44, 17, 0]
+at = "object.cookfire"
 items = { "item.raw_canal_fish" = 10 }
 
 [[step]]
 do = "interact"
 object = "object.cookfire"
-at = [44, 14]
 wait = 40
 
 [[step]]

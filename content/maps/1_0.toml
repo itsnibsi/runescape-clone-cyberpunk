@@ -56,15 +56,15 @@ rows = [
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmdmgdddddddddddddddddddd",
   "ddddddddddddddddddddddddddddddddmmmmmmmdmmdddddddddddddddddddddd",
   "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-  "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddddddddddddddddddddddddd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddmddddddddddddddddddgdddddddd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmmdddddddddddddddgggdddddd",
+  "mmmmmwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "mmmwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "mwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddddddddddddddddddddddddd",
+  "wwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddmddddddddddddddddddgdddddddd",
+  "wmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmmdddddddddddddddgggdddddd",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddgggggddddd",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddggggdddgggggdddd",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgdddgggggggdggggggddd",
@@ -2513,6 +2513,12 @@ key = "object.grass_tuft"
 x = 106
 y = 63
 rot = 1
+
+[[npc]]
+key = "npc.eel_run"
+x = 68
+y = 9
+route = [[67, 9], [68, 9]]
 
 [[npc]]
 key = "npc.market_dog"

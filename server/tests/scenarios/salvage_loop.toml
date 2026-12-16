@@ -3,13 +3,12 @@ description = "A pry bar and a slag heap yield scrap steel and Salvaging XP."
 seed = 1
 
 [start]
-at = [25, 18, 0]
+at = "object.slag_heap"
 items = { "item.pry_bar" = 1 }
 
 [[step]]
 do = "interact"
 object = "object.slag_heap"
-at = [22, 16]
 wait = 120
 
 [[expect]]

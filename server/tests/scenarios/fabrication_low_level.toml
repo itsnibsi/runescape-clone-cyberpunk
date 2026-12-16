@@ -3,13 +3,12 @@ description = "Negative path: an eel trap needs Fabrication 5, so nothing is mad
 seed = 1
 
 [start]
-at = [24, 25, 0]
+at = "object.workbench"
 items = { "item.scrap_steel" = 1, "item.copper_wire" = 3 }
 
 [[step]]
 do = "interact"
 object = "object.workbench"
-at = [21, 23]
 wait = 40
 
 [[step]]

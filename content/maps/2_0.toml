@@ -205,66 +205,6 @@ y = 4
 rot = 1
 
 [[object]]
-key = "object.bridge_rail"
-x = 128
-y = 6
-rot = 1
-
-[[object]]
-key = "object.bridge_rail"
-x = 130
-y = 6
-rot = 3
-
-[[object]]
-key = "object.bridge_rail"
-x = 128
-y = 7
-rot = 1
-
-[[object]]
-key = "object.bridge_rail"
-x = 130
-y = 7
-rot = 3
-
-[[object]]
-key = "object.bridge_rail"
-x = 128
-y = 8
-rot = 1
-
-[[object]]
-key = "object.bridge_rail"
-x = 130
-y = 8
-rot = 3
-
-[[object]]
-key = "object.bridge_rail"
-x = 128
-y = 9
-rot = 1
-
-[[object]]
-key = "object.bridge_rail"
-x = 130
-y = 9
-rot = 3
-
-[[object]]
-key = "object.bridge_rail"
-x = 128
-y = 10
-rot = 1
-
-[[object]]
-key = "object.bridge_rail"
-x = 130
-y = 10
-rot = 3
-
-[[object]]
 key = "object.market_puddle"
 x = 135
 y = 11

@@ -35,6 +35,16 @@ model = "grey/grey_cargo_1.tscn"
 category = "buildings"
 blocks_walk = false
 
+[object.grey_cargo_10]
+model = "grey/grey_cargo_10.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_cargo_11]
+model = "grey/grey_cargo_11.tscn"
+category = "buildings"
+blocks_walk = false
+
 [object.grey_cargo_2]
 model = "grey/grey_cargo_2.tscn"
 category = "buildings"
@@ -120,6 +130,11 @@ model = "grey/grey_house_h.tscn"
 category = "buildings"
 blocks_walk = false
 
+[object.grey_house_i]
+model = "grey/grey_house_i.tscn"
+category = "buildings"
+blocks_walk = false
+
 [object.grey_tunnel]
 model = "grey/grey_tunnel.tscn"
 category = "buildings"
@@ -142,5 +157,10 @@ blocks_walk = false
 
 [object.grey_wall_3]
 model = "grey/grey_wall_3.tscn"
+category = "buildings"
+blocks_walk = false
+
+[object.grey_wall_4]
+model = "grey/grey_wall_4.tscn"
 category = "buildings"
 blocks_walk = false

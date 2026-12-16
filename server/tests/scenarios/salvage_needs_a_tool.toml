@@ -3,12 +3,11 @@ description = "Negative path: without a pry bar the heap gives nothing."
 seed = 1
 
 [start]
-at = [25, 18, 0]
+at = "object.slag_heap"
 
 [[step]]
 do = "interact"
 object = "object.slag_heap"
-at = [22, 16]
 wait = 60
 
 [[expect]]

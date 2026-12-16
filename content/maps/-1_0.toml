@@ -379,66 +379,6 @@ y = 4
 rot = 2
 
 [[object]]
-key = "object.bridge_rail"
-x = -32
-y = 6
-rot = 1
-
-[[object]]
-key = "object.bridge_rail"
-x = -30
-y = 6
-rot = 3
-
-[[object]]
-key = "object.bridge_rail"
-x = -32
-y = 7
-rot = 1
-
-[[object]]
-key = "object.bridge_rail"
-x = -30
-y = 7
-rot = 3
-
-[[object]]
-key = "object.bridge_rail"
-x = -32
-y = 8
-rot = 1
-
-[[object]]
-key = "object.bridge_rail"
-x = -30
-y = 8
-rot = 3
-
-[[object]]
-key = "object.bridge_rail"
-x = -32
-y = 9
-rot = 1
-
-[[object]]
-key = "object.bridge_rail"
-x = -30
-y = 9
-rot = 3
-
-[[object]]
-key = "object.bridge_rail"
-x = -32
-y = 10
-rot = 1
-
-[[object]]
-key = "object.bridge_rail"
-x = -30
-y = 10
-rot = 3
-
-[[object]]
 key = "object.pine_small"
 x = -61
 y = 13

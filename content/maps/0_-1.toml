@@ -4,22 +4,22 @@ square = { x = 0, y = -1 }
 
 [ground]
 rows = [
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmmmmmmmmm",
-  "mmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mdmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmdmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmdmmmmmmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmdmmmmmmdddmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmddmmmmmdddmdddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddmmmmmmmmmmddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "ddddmmmmmmmmmmmddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddmmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "ddmmmmmmmmmmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "ddddddmmmmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmwwwddddddddddddddddddddddddddddddddgggggggggddwwwwwwmmmmm",
+  "mmmmmmmwwwdddddddddddddddddddddddddddddddddggggggggdwwwwwwmmmmmm",
+  "mmmmmmmmwwwdddddddddddddddddddddddddddddddddggggccgwwwwwwmmmmmmm",
+  "mmmmmmmmwwwddddddddddddddddddddddddddddddddddgggccgwwwwwmmmmmmmm",
+  "mmmmmmmmmwwwdddddddddddddddddddddddddcccdddddgggccgwwwmmmmmmmmmm",
+  "mmmmmmmmmmwwwdddddddddddddddddwwwwwwwcccwwwwwwwwccwwwmmmmmmmmmmm",
+  "mmmmmmmmmmwwwwddddddddddddwwwwwwwwwwwcccwwwwwwwwwwwwmmmmmmmmmmmm",
+  "mmmmmmmmmmmwwwwddddddwwwwwwwwwwwwwwwwcccwwwwwwwwwwmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmwwwwwwwwwwwwwwwwwwwwwwwwwwcccwwwwwwwwmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmwwwwwwwwwwwwwwwwwwwwwwwwwcccwwwwwwmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmwwwwwwwwwwwwwwwwwmmmmmmmcccmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmwwwwwwwwwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmwwwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmccmcccccccccccmccmccmmmmmmmmmmmm",
   "mmmmmmmmmmmmmmmmmmmmmccccccccccccccccccccccccccccccccccccccccccc",
   "mmmmmcccmmmmccccccccdccccccccccccccccccccccccccccccccccccccccccc",
@@ -77,17 +77,17 @@ rows = [
   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,-1,-1,-1,-2,-2,-2,-1,-1,-1,0,0,0,0,0,0,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,-1,-1,-1,-2,-2,-2,-2,-2,-1,-1,-1,0,0,0,0,-1,-1,-2,-2,-2,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,-1,-1,-2,-2,-2,-2,-2,-2,-2,-1,-1,0,0,0,-1,-1,-2,-3,-3,-3,-2,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,-1,-1,-2,-2,-2,-2,-2,-2,-2,-1,-1,0,0,0,-1,-2,-3,-4,-4,-4,-3,-2,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,-1,-1,-2,-2,-2,-2,-2,-2,-2,-1,-1,0,0,0,-1,-2,-3,-4,-4,-4,-3,-2,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,-1,-1,-1,-2,-2,-2,-2,-2,-1,-1,-1,0,0,0,-1,-2,-3,-4,-4,-4,-3,-2,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,-1,-1,-1,-2,-2,-2,-1,-1,-1,0,0,0,0,-1,-1,-2,-3,-3,-3,-2,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,-1,-1,-2,-2,-2,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
@@ -3685,12 +3685,6 @@ y = -13
 rot = 2
 
 [[object]]
-key = "object.broadleaf"
-x = 19
-y = -13
-rot = 2
-
-[[object]]
 key = "object.grass_tuft"
 x = 24
 y = -13
@@ -3719,18 +3713,6 @@ key = "object.grass_tuft"
 x = 62
 y = -13
 rot = 3
-
-[[object]]
-key = "object.broadleaf"
-x = 18
-y = -12
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 19
-y = -12
-rot = 1
 
 [[object]]
 key = "object.grass_tuft"
@@ -3799,36 +3781,6 @@ y = -11
 rot = 3
 
 [[object]]
-key = "object.bush"
-x = 18
-y = -11
-rot = 3
-
-[[object]]
-key = "object.dead_tree"
-x = 19
-y = -11
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 20
-y = -11
-rot = 3
-
-[[object]]
-key = "object.bush"
-x = 24
-y = -11
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 29
-y = -11
-rot = 3
-
-[[object]]
 key = "object.grass_tuft"
 x = 33
 y = -11
@@ -3883,44 +3835,14 @@ y = -10
 rot = 0
 
 [[object]]
-key = "object.pine_small"
-x = 13
-y = -10
-rot = 0
-
-[[object]]
-key = "object.pine_small"
-x = 14
-y = -10
-rot = 2
-
-[[object]]
-key = "object.broadleaf"
-x = 16
-y = -10
-rot = 2
-
-[[object]]
-key = "object.broadleaf"
-x = 20
+key = "object.bridge_rail"
+x = 37
 y = -10
 rot = 3
 
 [[object]]
-key = "object.broadleaf"
-x = 22
-y = -10
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 29
-y = -10
-rot = 0
-
-[[object]]
-key = "object.boulder"
-x = 34
+key = "object.bridge_rail"
+x = 39
 y = -10
 rot = 1
 
@@ -3949,28 +3871,16 @@ y = -10
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 26
+key = "object.bridge_rail"
+x = 37
 y = -9
 rot = 3
 
 [[object]]
-key = "object.bush"
-x = 30
+key = "object.bridge_rail"
+x = 39
 y = -9
 rot = 1
-
-[[object]]
-key = "object.bush"
-x = 32
-y = -9
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 44
-y = -9
-rot = 0
 
 [[object]]
 key = "object.grass_tuft"
@@ -4003,56 +3913,26 @@ y = -8
 rot = 3
 
 [[object]]
-key = "object.grass_tuft"
-x = 13
+key = "object.bridge_rail"
+x = 37
+y = -8
+rot = 3
+
+[[object]]
+key = "object.bridge_rail"
+x = 39
 y = -8
 rot = 1
 
 [[object]]
-key = "object.bush"
-x = 17
-y = -8
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 18
-y = -8
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 29
-y = -8
-rot = 2
-
-[[object]]
-key = "object.bush"
-x = 32
-y = -8
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 17
+key = "object.bridge_rail"
+x = 37
 y = -7
 rot = 3
 
 [[object]]
-key = "object.grass_tuft"
-x = 21
-y = -7
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 24
-y = -7
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 32
+key = "object.bridge_rail"
+x = 39
 y = -7
 rot = 1
 
@@ -4075,28 +3955,16 @@ y = -6
 rot = 2
 
 [[object]]
-key = "object.grass_tuft"
-x = 13
+key = "object.bridge_rail"
+x = 37
+y = -6
+rot = 3
+
+[[object]]
+key = "object.bridge_rail"
+x = 39
 y = -6
 rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 20
-y = -6
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 27
-y = -6
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 34
-y = -6
-rot = 0
 
 [[object]]
 key = "object.grass_tuft"
@@ -4118,30 +3986,6 @@ rot = 0
 
 [[object]]
 key = "object.grass_tuft"
-x = 9
-y = -5
-rot = 0
-
-[[object]]
-key = "object.bush"
-x = 12
-y = -5
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 31
-y = -5
-rot = 0
-
-[[object]]
-key = "object.bush"
-x = 34
-y = -5
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
 x = 58
 y = -5
 rot = 1
@@ -4151,18 +3995,6 @@ key = "object.grass_tuft"
 x = 61
 y = -5
 rot = 0
-
-[[object]]
-key = "object.boulder"
-x = 34
-y = -4
-rot = 1
-
-[[object]]
-key = "object.boulder"
-x = 46
-y = -4
-rot = 2
 
 [[object]]
 key = "object.grass_tuft"
@@ -4183,46 +4015,22 @@ y = -4
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 8
-y = -3
-rot = 1
-
-[[object]]
 key = "object.bush"
-x = 30
-y = -3
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 53
+x = 43
 y = -3
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 7
-y = -2
-rot = 3
+key = "object.cookfire"
+x = 47
+y = -3
+rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 11
+key = "object.rusty_drum"
+x = 51
 y = -2
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 12
-y = -2
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 45
-y = -2
-rot = 1
+rot = 0
 
 [[object]]
 key = "object.grass_tuft"
@@ -4255,31 +4063,84 @@ y = -1
 rot = 2
 
 [[object]]
-key = "object.pine_small"
-x = 8
-y = -1
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 10
+key = "object.grey_block"
+x = 21
 y = -1
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 11
+key = "object.grey_block"
+x = 26
 y = -1
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 36
+key = "object.grey_block"
+x = 27
 y = -1
-rot = 3
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 28
+y = -1
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 29
+y = -1
+rot = 0
+
+[[object]]
+key = "object.grey_block"
+x = 34
+y = -1
+rot = 0
+
+[[object]]
+key = "object.broadleaf"
+x = 38
+y = -1
+rot = 0
+
+[[object]]
+key = "object.yard_lamp"
+x = 44
+y = -1
+rot = 0
 
 [[object]]
 key = "object.bush"
 x = 61
 y = -1
 rot = 3
+
+[[npc]]
+key = "npc.deep_water"
+x = 19
+y = -9
+route = [[17, -9], [20, -9]]
+
+[[npc]]
+key = "npc.deep_water"
+x = 25
+y = -8
+route = [[23, -8], [25, -8]]
+
+[[npc]]
+key = "npc.fishing_spot"
+x = 32
+y = -6
+route = [[30, -6], [34, -6]]
+
+[[npc]]
+key = "npc.fishing_spot"
+x = 45
+y = -6
+route = [[43, -6], [45, -6]]
+
+[[item]]
+key = "item.hand_line"
+x = 45
+y = -5

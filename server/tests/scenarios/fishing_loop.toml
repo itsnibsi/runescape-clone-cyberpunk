@@ -3,7 +3,7 @@ description = "A hand line at a canal fishing spot catches fish and Fishing XP."
 seed = 1
 
 [start]
-at = [36, 12, 0]
+at = "npc.fishing_spot"
 items = { "item.hand_line" = 1 }
 
 [[step]]

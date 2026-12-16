@@ -23,6 +23,11 @@ const KINDS := {
 	"use": ["Things you can use", Color("b06fd8")],
 }
 const NPC := Color("5fd0ff")
+const FACING := Color("ff3fa4")
+## Objects with one side meant to be seen get an arrow out of it (a model's front is its +Z): a key containing any of these.
+const HAS_FRONT: Array[String] = [
+	"screen", "terminal", "vending", "timetable", "station_", "billboard", "_sign", "banner", "poster", "camera",
+]
 const BY_CATEGORY := {
 	"plants": "plant", "props": "prop", "clutter": "prop", "industry": "yard", "salvage": "yard", "vehicles": "yard",
 	"rail": "track", "walls": "wall", "fences": "wall", "cargo": "cargo", "buildings": "building", "lights": "light",
@@ -45,6 +50,7 @@ var _ground: Array = []  # [Rect2 in tiles, Color]
 var _shapes: Array = []  # [kind, PackedVector2Array in tiles]
 var _people: Array = []  # [Vector2 in tiles, name]
 var _names: Array = []  # [Vector2 in tiles, text]
+var _fronts: Array = []  # [Vector2 in tiles, direction in tiles]
 var _footprints := {}  # object key -> [kind, Rect2 of the model on x and z] or []
 
 func _init() -> void:
@@ -71,6 +77,7 @@ func _read() -> void:
 	_shapes.clear()
 	_people.clear()
 	_names.clear()
+	_fronts.clear()
 	var middle := Vector2i((_centre / SQUARE).floor())
 	for sx in range(middle.x - REACH, middle.x + REACH + 1):
 		for sy in range(middle.y - REACH, middle.y + REACH + 1):
@@ -111,6 +118,11 @@ func _read_object(placed: Dictionary) -> void:
 		var at := standing * Vector3(corner.x, 0.0, corner.y)
 		corners.append(Vector2(at.x, -at.z))
 	_shapes.append([known[0], corners])
+	for word: String in HAS_FRONT:
+		if key.contains(word):
+			var front := standing.basis.z.normalized()
+			_fronts.append([(corners[0] + corners[2]) / 2.0, Vector2(front.x, -front.z)])
+			break
 	if known[0] == "building" and box.get_area() > 12.0 and key not in UNNAMED:
 		var words := key.trim_prefix("object.").trim_prefix("grey_").split("_")
 		if words.size() > 1 and words[-1].length() == 1:
@@ -185,6 +197,13 @@ func _draw() -> void:
 				draw_colored_polygon(points, Color(color, 0.38))
 			points.append(points[0])
 			draw_polyline(points, color, 2.0 if kind == "building" or kind == "cargo" else 1.2, true)
+	for front: Array in _fronts:
+		var from := _screen(front[0])
+		var along: Vector2 = Vector2(front[1].x, -front[1].y)
+		var tip := from + along * maxf(_zoom * 2.0, 16.0)
+		var side := along.orthogonal() * 5.0
+		draw_line(from, tip, FACING, 2.0, true)
+		draw_colored_polygon(PackedVector2Array([tip + along * 8.0, tip + side, tip - side]), FACING)
 	var font := get_theme_default_font()
 	for person: Array in _people:
 		var at := _screen(person[0])
@@ -215,7 +234,7 @@ func _draw_grid(font: Font) -> void:
 		draw_string(font, Vector2(size.x - 26, sy - 3), str(y), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ink)
 
 func _draw_legend(font: Font) -> void:
-	var rows: Array = KINDS.values() + [["People", NPC], ["Water", GROUND.w]]
+	var rows: Array = KINDS.values() + [["People", NPC], ["Which way it faces", FACING], ["Water", GROUND.w]]
 	var line := 19.0
 	var corner := Vector2(12, 12)
 	draw_rect(Rect2(corner, Vector2(226, rows.size() * line + 12)), Color(0, 0, 0, 0.72))

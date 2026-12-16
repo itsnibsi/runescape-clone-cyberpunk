@@ -611,106 +611,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 191.5, 0, -45.5)
 script = ExtResource("3_xfktx")
 key = "object.rail"
 
-[node name="BridgeRail" type="Node3D" parent="Objects" unique_id=889306937]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -31.5, 0, -6.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail2" type="Node3D" parent="Objects" unique_id=1219772335]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -29.5, 0, -6.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail3" type="Node3D" parent="Objects" unique_id=801236715]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -31.5, 0, -7.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail4" type="Node3D" parent="Objects" unique_id=1940588360]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -29.5, 0, -7.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail5" type="Node3D" parent="Objects" unique_id=1879366414]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -31.5, 0, -8.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail6" type="Node3D" parent="Objects" unique_id=575707927]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -29.5, 0, -8.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail7" type="Node3D" parent="Objects" unique_id=1774662542]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -31.5, 0, -9.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail8" type="Node3D" parent="Objects" unique_id=1065142675]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -29.5, 0, -9.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail9" type="Node3D" parent="Objects" unique_id=1767619495]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -31.5, 0, -10.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail10" type="Node3D" parent="Objects" unique_id=1782781459]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -29.5, 0, -10.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail11" type="Node3D" parent="Objects" unique_id=505956743]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 128.5, 0, -6.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail12" type="Node3D" parent="Objects" unique_id=1653817506]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 130.5, 0, -6.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail13" type="Node3D" parent="Objects" unique_id=1810080424]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 128.5, 0, -7.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail14" type="Node3D" parent="Objects" unique_id=1169976423]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 130.5, 0, -7.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail15" type="Node3D" parent="Objects" unique_id=354977077]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 128.5, 0, -8.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail16" type="Node3D" parent="Objects" unique_id=251823324]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 130.5, 0, -8.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail17" type="Node3D" parent="Objects" unique_id=912209647]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 128.5, 0, -9.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail18" type="Node3D" parent="Objects" unique_id=634130971]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 130.5, 0, -9.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail19" type="Node3D" parent="Objects" unique_id=1990131810]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 128.5, 0, -10.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
-[node name="BridgeRail20" type="Node3D" parent="Objects" unique_id=1179521418]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 130.5, 0, -10.5)
-script = ExtResource("3_xfktx")
-key = "object.bridge_rail"
-
 [node name="ChainFence" type="Node3D" parent="Objects" unique_id=1157750152]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -51.5, 0, -14.5)
 script = ExtResource("3_xfktx")
@@ -12161,11 +12061,6 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 13.5
 script = ExtResource("3_xfktx")
 key = "object.pine"
 
-[node name="Broadleaf185" type="Node3D" parent="Objects" unique_id=1213500966]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 19.5, 0, 12.5)
-script = ExtResource("3_xfktx")
-key = "object.broadleaf"
-
 [node name="GrassTuft795" type="Node3D" parent="Objects" unique_id=1926396434]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 24.5, 0, 12.5)
 script = ExtResource("3_xfktx")
@@ -12270,16 +12165,6 @@ key = "object.grass_tuft"
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.5, 0, 11.5)
 script = ExtResource("3_xfktx")
 key = "object.broadleaf"
-
-[node name="Broadleaf187" type="Node3D" parent="Objects" unique_id=2123365188]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, 11.5)
-script = ExtResource("3_xfktx")
-key = "object.broadleaf"
-
-[node name="GrassTuft810" type="Node3D" parent="Objects" unique_id=465139964]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 19.5, 0, 11.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
 
 [node name="GrassTuft811" type="Node3D" parent="Objects" unique_id=1550667486]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 33.5, 0, 11.5)
@@ -12388,31 +12273,6 @@ key = "object.pine_small"
 
 [node name="GrassTuft827" type="Node3D" parent="Objects" unique_id=1065984599]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 5.5, 0, 10.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="Bush258" type="Node3D" parent="Objects" unique_id=1176804160]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 18.5, 0, 10.5)
-script = ExtResource("3_xfktx")
-key = "object.bush"
-
-[node name="DeadTree104" type="Node3D" parent="Objects" unique_id=1923873010]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, 10.5)
-script = ExtResource("3_xfktx")
-key = "object.dead_tree"
-
-[node name="GrassTuft828" type="Node3D" parent="Objects" unique_id=311401801]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 20.5, 0, 10.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="Bush259" type="Node3D" parent="Objects" unique_id=2089613928]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 24.5, 0, 10.5)
-script = ExtResource("3_xfktx")
-key = "object.bush"
-
-[node name="GrassTuft829" type="Node3D" parent="Objects" unique_id=898451619]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 29.5, 0, 10.5)
 script = ExtResource("3_xfktx")
 key = "object.grass_tuft"
 
@@ -12526,41 +12386,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 9.5)
 script = ExtResource("3_xfktx")
 key = "object.grass_tuft"
 
-[node name="PineSmall261" type="Node3D" parent="Objects" unique_id=612751368]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 9.5)
-script = ExtResource("3_xfktx")
-key = "object.pine_small"
-
-[node name="PineSmall262" type="Node3D" parent="Objects" unique_id=834689731]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 14.5, 0, 9.5)
-script = ExtResource("3_xfktx")
-key = "object.pine_small"
-
-[node name="Broadleaf188" type="Node3D" parent="Objects" unique_id=1005150446]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 16.5, 0, 9.5)
-script = ExtResource("3_xfktx")
-key = "object.broadleaf"
-
-[node name="Broadleaf189" type="Node3D" parent="Objects" unique_id=519533377]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 20.5, 0, 9.5)
-script = ExtResource("3_xfktx")
-key = "object.broadleaf"
-
-[node name="Broadleaf190" type="Node3D" parent="Objects" unique_id=1239113055]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 22.5, 0, 9.5)
-script = ExtResource("3_xfktx")
-key = "object.broadleaf"
-
-[node name="GrassTuft847" type="Node3D" parent="Objects" unique_id=1382235907]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0, 9.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="Boulder15" type="Node3D" parent="Objects" unique_id=1256970760]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 34.5, 0, 9.5)
-script = ExtResource("3_xfktx")
-key = "object.boulder"
-
 [node name="GrassTuft848" type="Node3D" parent="Objects" unique_id=1067104664]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 51.5, 0, 9.5)
 script = ExtResource("3_xfktx")
@@ -12641,26 +12466,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, 8.5)
 script = ExtResource("3_xfktx")
 key = "object.grass_tuft"
 
-[node name="GrassTuft860" type="Node3D" parent="Objects" unique_id=178315703]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 26.5, 0, 8.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="Bush264" type="Node3D" parent="Objects" unique_id=674407063]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 30.5, 0, 8.5)
-script = ExtResource("3_xfktx")
-key = "object.bush"
-
-[node name="Bush265" type="Node3D" parent="Objects" unique_id=28949887]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 32.5, 0, 8.5)
-script = ExtResource("3_xfktx")
-key = "object.bush"
-
-[node name="GrassTuft861" type="Node3D" parent="Objects" unique_id=1993203430]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, 8.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
 [node name="GrassTuft862" type="Node3D" parent="Objects" unique_id=1231397704]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 51.5, 0, 8.5)
 script = ExtResource("3_xfktx")
@@ -12726,31 +12531,6 @@ transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 3.5,
 script = ExtResource("3_xfktx")
 key = "object.grass_tuft"
 
-[node name="GrassTuft873" type="Node3D" parent="Objects" unique_id=521222157]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.5, 0, 7.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="Bush266" type="Node3D" parent="Objects" unique_id=2033016115]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17.5, 0, 7.5)
-script = ExtResource("3_xfktx")
-key = "object.bush"
-
-[node name="GrassTuft874" type="Node3D" parent="Objects" unique_id=863981291]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, 7.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft875" type="Node3D" parent="Objects" unique_id=1618003029]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 29.5, 0, 7.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="Bush267" type="Node3D" parent="Objects" unique_id=156710939]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 32.5, 0, 7.5)
-script = ExtResource("3_xfktx")
-key = "object.bush"
-
 [node name="GrassTuft876" type="Node3D" parent="Objects" unique_id=402423185]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 96.5, 0, 7.5)
 script = ExtResource("3_xfktx")
@@ -12796,26 +12576,6 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.5
 script = ExtResource("3_xfktx")
 key = "object.bush"
 
-[node name="GrassTuft881" type="Node3D" parent="Objects" unique_id=1774894657]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 17.5, 0, 6.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft882" type="Node3D" parent="Objects" unique_id=782282894]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 21.5, 0, 6.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft883" type="Node3D" parent="Objects" unique_id=337987654]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 24.5, 0, 6.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft884" type="Node3D" parent="Objects" unique_id=1838363410]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 32.5, 0, 6.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
 [node name="GrassTuft885" type="Node3D" parent="Objects" unique_id=761126623]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 52.5, 0, 6.5)
 script = ExtResource("3_xfktx")
@@ -12853,26 +12613,6 @@ key = "object.grass_tuft"
 
 [node name="GrassTuft889" type="Node3D" parent="Objects" unique_id=857456772]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.5, 0, 5.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft890" type="Node3D" parent="Objects" unique_id=2091023038]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.5, 0, 5.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft891" type="Node3D" parent="Objects" unique_id=1774010417]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, 5.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft892" type="Node3D" parent="Objects" unique_id=54010287]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 27.5, 0, 5.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft893" type="Node3D" parent="Objects" unique_id=221683109]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, 5.5)
 script = ExtResource("3_xfktx")
 key = "object.grass_tuft"
 
@@ -12941,26 +12681,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0, 4.5)
 script = ExtResource("3_xfktx")
 key = "object.broadleaf"
 
-[node name="GrassTuft901" type="Node3D" parent="Objects" unique_id=1232948993]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 4.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="Bush274" type="Node3D" parent="Objects" unique_id=785926478]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.5, 0, 4.5)
-script = ExtResource("3_xfktx")
-key = "object.bush"
-
-[node name="GrassTuft902" type="Node3D" parent="Objects" unique_id=1626019680]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, 4.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="Bush275" type="Node3D" parent="Objects" unique_id=1949564797]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 34.5, 0, 4.5)
-script = ExtResource("3_xfktx")
-key = "object.bush"
-
 [node name="GrassTuft903" type="Node3D" parent="Objects" unique_id=957580319]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 58.5, 0, 4.5)
 script = ExtResource("3_xfktx")
@@ -13000,16 +12720,6 @@ key = "object.grass_tuft"
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -24.5, 0, 3.5)
 script = ExtResource("3_xfktx")
 key = "object.grass_tuft"
-
-[node name="Boulder18" type="Node3D" parent="Objects" unique_id=1872874674]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 34.5, 0, 3.5)
-script = ExtResource("3_xfktx")
-key = "object.boulder"
-
-[node name="Boulder19" type="Node3D" parent="Objects" unique_id=822763850]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 46.5, 0, 3.5)
-script = ExtResource("3_xfktx")
-key = "object.boulder"
 
 [node name="GrassTuft910" type="Node3D" parent="Objects" unique_id=538718201]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 57.5, 0, 3.5)
@@ -13116,21 +12826,6 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -7.5
 script = ExtResource("3_xfktx")
 key = "object.grass_tuft"
 
-[node name="GrassTuft924" type="Node3D" parent="Objects" unique_id=1028768383]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8.5, 0, 2.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="Bush277" type="Node3D" parent="Objects" unique_id=284069287]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 30.5, 0, 2.5)
-script = ExtResource("3_xfktx")
-key = "object.bush"
-
-[node name="GrassTuft925" type="Node3D" parent="Objects" unique_id=1603567820]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 0, 2.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
 [node name="GrassTuft926" type="Node3D" parent="Objects" unique_id=273483038]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 72.5, 0, 2.5)
 script = ExtResource("3_xfktx")
@@ -13198,26 +12893,6 @@ key = "object.grass_tuft"
 
 [node name="GrassTuft936" type="Node3D" parent="Objects" unique_id=509000807]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.5, 0, 1.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft937" type="Node3D" parent="Objects" unique_id=602683168]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 7.5, 0, 1.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft938" type="Node3D" parent="Objects" unique_id=808525280]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 11.5, 0, 1.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft939" type="Node3D" parent="Objects" unique_id=1475735726]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 12.5, 0, 1.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft940" type="Node3D" parent="Objects" unique_id=476836923]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 45.5, 0, 1.5)
 script = ExtResource("3_xfktx")
 key = "object.grass_tuft"
 
@@ -13310,26 +12985,6 @@ key = "object.grass_tuft"
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.5, 0, 0.5)
 script = ExtResource("3_xfktx")
 key = "object.broadleaf"
-
-[node name="PineSmall267" type="Node3D" parent="Objects" unique_id=272336615]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 8.5, 0, 0.5)
-script = ExtResource("3_xfktx")
-key = "object.pine_small"
-
-[node name="GrassTuft952" type="Node3D" parent="Objects" unique_id=1298575557]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 0.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft953" type="Node3D" parent="Objects" unique_id=2010880240]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 0.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
-
-[node name="GrassTuft954" type="Node3D" parent="Objects" unique_id=744330918]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 36.5, 0, 0.5)
-script = ExtResource("3_xfktx")
-key = "object.grass_tuft"
 
 [node name="Bush282" type="Node3D" parent="Objects" unique_id=1193178538]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 61.5, 0, 0.5)
@@ -30263,3 +29918,580 @@ mode = "flatten"
 height = 0.0
 size = Vector2i(24, 7)
 skirt = 2.0
+
+[node name="GreyHill_294" type="Node3D" parent="." unique_id=1819176126]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16)
+script = ExtResource("5_4nstu")
+mode = "flatten"
+height = 0.0
+size = Vector2i(78, 17)
+skirt = 3.0
+
+[node name="GreyGround_295" type="Node3D" parent="." unique_id=1636209218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16)
+script = ExtResource("6_2y6rf")
+surface = "grass"
+size = Vector2i(96, 16)
+
+[node name="GreyGround_296" type="Node3D" parent="." unique_id=301630822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 2)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 2)
+
+[node name="GreyGround_297" type="Node3D" parent="." unique_id=1784242907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 4)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 4)
+
+[node name="GreyGround_298" type="Node3D" parent="." unique_id=234077695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 5)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_299" type="Node3D" parent="." unique_id=1710164312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 7)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_300" type="Node3D" parent="." unique_id=364733204]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 2)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 2)
+
+[node name="GreyGround_301" type="Node3D" parent="." unique_id=1079372418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 9)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_302" type="Node3D" parent="." unique_id=1167483407]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 4)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 4)
+
+[node name="GreyGround_303" type="Node3D" parent="." unique_id=1815835853]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_304" type="Node3D" parent="." unique_id=12344972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_305" type="Node3D" parent="." unique_id=1438310606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 11)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_306" type="Node3D" parent="." unique_id=2101271259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 6)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 6)
+
+[node name="GreyGround_307" type="Node3D" parent="." unique_id=1923980988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 12)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_308" type="Node3D" parent="." unique_id=995727024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 7)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 7)
+
+[node name="GreyGround_309" type="Node3D" parent="." unique_id=1731446354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 13)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_310" type="Node3D" parent="." unique_id=1860445305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 8)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 8)
+
+[node name="GreyGround_311" type="Node3D" parent="." unique_id=1411222697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 13)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_312" type="Node3D" parent="." unique_id=455437729]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 8)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 8)
+
+[node name="GreyGround_313" type="Node3D" parent="." unique_id=865768365]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 13)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_314" type="Node3D" parent="." unique_id=1474575565]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 8)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 8)
+
+[node name="GreyGround_315" type="Node3D" parent="." unique_id=1108528678]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 13)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_316" type="Node3D" parent="." unique_id=519053838]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 8)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 8)
+
+[node name="GreyGround_317" type="Node3D" parent="." unique_id=1546737151]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 13)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_318" type="Node3D" parent="." unique_id=642579922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 8)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 8)
+
+[node name="GreyGround_319" type="Node3D" parent="." unique_id=620718959]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 13)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_320" type="Node3D" parent="." unique_id=600583908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 8)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 8)
+
+[node name="GreyGround_321" type="Node3D" parent="." unique_id=1423284792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 12)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_322" type="Node3D" parent="." unique_id=896075185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 7)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 7)
+
+[node name="GreyGround_323" type="Node3D" parent="." unique_id=1365742261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 12)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_324" type="Node3D" parent="." unique_id=268873773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 7)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 7)
+
+[node name="GreyGround_325" type="Node3D" parent="." unique_id=1145764541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, 12)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_326" type="Node3D" parent="." unique_id=1868104862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, 7)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 7)
+
+[node name="GreyGround_327" type="Node3D" parent="." unique_id=635033860]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 12)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_328" type="Node3D" parent="." unique_id=1961128548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 7)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 7)
+
+[node name="GreyGround_329" type="Node3D" parent="." unique_id=1321302455]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 12)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_330" type="Node3D" parent="." unique_id=990794632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 7)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 7)
+
+[node name="GreyGround_331" type="Node3D" parent="." unique_id=673868526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 11)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_332" type="Node3D" parent="." unique_id=652698202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 6)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 6)
+
+[node name="GreyGround_333" type="Node3D" parent="." unique_id=716751962]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 11)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_334" type="Node3D" parent="." unique_id=1831277158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 6)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 6)
+
+[node name="GreyGround_335" type="Node3D" parent="." unique_id=1222371252]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 11)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_336" type="Node3D" parent="." unique_id=408144573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 6)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 6)
+
+[node name="GreyGround_337" type="Node3D" parent="." unique_id=185415598]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 0, 11)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_338" type="Node3D" parent="." unique_id=800489618]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 0, 6)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 6)
+
+[node name="GreyGround_339" type="Node3D" parent="." unique_id=996911469]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_340" type="Node3D" parent="." unique_id=1601336090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_341" type="Node3D" parent="." unique_id=1675793593]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_342" type="Node3D" parent="." unique_id=1903857587]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_343" type="Node3D" parent="." unique_id=607390118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_344" type="Node3D" parent="." unique_id=626105640]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_345" type="Node3D" parent="." unique_id=1747989784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_346" type="Node3D" parent="." unique_id=1878538941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_347" type="Node3D" parent="." unique_id=724772784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_348" type="Node3D" parent="." unique_id=1982300546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_349" type="Node3D" parent="." unique_id=253998572]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_350" type="Node3D" parent="." unique_id=281033248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_351" type="Node3D" parent="." unique_id=1713530143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_352" type="Node3D" parent="." unique_id=591335183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_353" type="Node3D" parent="." unique_id=1879028367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_354" type="Node3D" parent="." unique_id=151119521]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_355" type="Node3D" parent="." unique_id=276612895]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_356" type="Node3D" parent="." unique_id=1977099135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_357" type="Node3D" parent="." unique_id=199829597]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_358" type="Node3D" parent="." unique_id=1259013802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_359" type="Node3D" parent="." unique_id=752668835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_360" type="Node3D" parent="." unique_id=1586552895]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_361" type="Node3D" parent="." unique_id=85041054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_362" type="Node3D" parent="." unique_id=259438566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_363" type="Node3D" parent="." unique_id=97358324]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_364" type="Node3D" parent="." unique_id=2073355047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_365" type="Node3D" parent="." unique_id=1282008451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_366" type="Node3D" parent="." unique_id=381211005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_367" type="Node3D" parent="." unique_id=373092160]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_368" type="Node3D" parent="." unique_id=308993596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_369" type="Node3D" parent="." unique_id=659890169]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, 10)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_370" type="Node3D" parent="." unique_id=792872782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, 5)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 5)
+
+[node name="GreyGround_371" type="Node3D" parent="." unique_id=1660417852]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, 9)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_372" type="Node3D" parent="." unique_id=176258527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, 4)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 4)
+
+[node name="GreyGround_373" type="Node3D" parent="." unique_id=2066381845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 0, 9)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_374" type="Node3D" parent="." unique_id=538792399]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 0, 4)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 4)
+
+[node name="GreyGround_375" type="Node3D" parent="." unique_id=197766544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, 8)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_376" type="Node3D" parent="." unique_id=1344077258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, 3)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 3)
+
+[node name="GreyGround_377" type="Node3D" parent="." unique_id=1923684407]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0, 8)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_378" type="Node3D" parent="." unique_id=1531968759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0, 3)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 3)
+
+[node name="GreyGround_379" type="Node3D" parent="." unique_id=1511825342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, 7)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_380" type="Node3D" parent="." unique_id=1752769386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, 2)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 2)
+
+[node name="GreyGround_381" type="Node3D" parent="." unique_id=1998659738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, 7)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_382" type="Node3D" parent="." unique_id=517379999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, 2)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 2)
+
+[node name="GreyGround_383" type="Node3D" parent="." unique_id=1815466860]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, 6)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_384" type="Node3D" parent="." unique_id=906334467]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, 1)
+script = ExtResource("6_2y6rf")
+size = Vector2i(1, 1)
+
+[node name="GreyGround_385" type="Node3D" parent="." unique_id=1428153584]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, 0, 5)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 5)
+
+[node name="GreyGround_386" type="Node3D" parent="." unique_id=1228932064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, 0, 4)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 4)
+
+[node name="GreyGround_387" type="Node3D" parent="." unique_id=1369601990]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 0, 4)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 4)
+
+[node name="GreyGround_388" type="Node3D" parent="." unique_id=689490001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 0, 3)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 3)
+
+[node name="GreyGround_389" type="Node3D" parent="." unique_id=1293836048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, 0, 2)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 2)
+
+[node name="GreyGround_390" type="Node3D" parent="." unique_id=1482472112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 0, 1)
+script = ExtResource("6_2y6rf")
+surface = "water"
+size = Vector2i(1, 1)
+
+[node name="GreyGround_391" type="Node3D" parent="." unique_id=921080057]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0, 1)
+script = ExtResource("6_2y6rf")
+surface = "gravel"
+size = Vector2i(3, 1)
+
+[node name="GreyGround_392" type="Node3D" parent="." unique_id=210099283]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 0, 2)
+script = ExtResource("6_2y6rf")
+surface = "gravel"
+size = Vector2i(3, 2)
+
+[node name="GreyGround_393" type="Node3D" parent="." unique_id=1946203366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, 3)
+script = ExtResource("6_2y6rf")
+surface = "gravel"
+size = Vector2i(3, 3)
+
+[node name="GreyGround_394" type="Node3D" parent="." unique_id=559332031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, 5)
+script = ExtResource("6_2y6rf")
+surface = "gravel"
+size = Vector2i(6, 5)
+
+[node name="GreyGround_395" type="Node3D" parent="." unique_id=1706982658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 0, 11)
+script = ExtResource("6_2y6rf")
+surface = "concrete"
+size = Vector2i(3, 7)
+
+[node name="GreyGround_396" type="Node3D" parent="." unique_id=99970733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, 6)
+script = ExtResource("6_2y6rf")
+surface = "concrete"
+size = Vector2i(2, 4)

@@ -725,7 +725,8 @@ mod tests {
         let content = Content::load(&root).unwrap();
         let mut map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
         // The junction is its hand-made rectangle, x 0..96; the country round it has its own tests.
-        let here = |x: i32, y: i32| (0..96).contains(&x) && (0..64).contains(&y);
+        // The canal bends below y 0 round the town, so the rectangle reaches down to it.
+        let here = |x: i32, y: i32| (0..96).contains(&x) && (-12..64).contains(&y);
         map.npcs.retain(|n| here(n.x, n.y));
         map.objects.retain(|o| here(o.x, o.y));
         let scene = Scene::new(&content, &map);
