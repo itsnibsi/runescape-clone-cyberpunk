@@ -699,11 +699,144 @@ def paving(m, rng):
                 m.box((x, y, 0.03), (w, d, 0.06), L_SLAB, tilt)
 
 
+L_COAL = linear([(0.035, 0.033, 0.035), (0.06, 0.055, 0.055), (0.09, 0.08, 0.075)])
+L_SOOT = linear([(0.07, 0.06, 0.06), (0.10, 0.085, 0.08), (0.05, 0.045, 0.045)])
+L_CINDER = linear([(0.15, 0.12, 0.11), (0.20, 0.14, 0.11), (0.11, 0.10, 0.10)])
+L_TIE = linear([(0.13, 0.09, 0.06), (0.17, 0.12, 0.07), (0.10, 0.075, 0.055)])
+L_CASES = linear([(0.28, 0.10, 0.06), (0.13, 0.20, 0.21), (0.36, 0.27, 0.12), (0.22, 0.19, 0.15)])
+
+
+def sleepers(m, rng):
+    for level in range(3):
+        for k in (-1, 0, 1):
+            at = (k * 0.3, 0, 0.09 + level * 0.18) if level % 2 == 0 else (0, k * 0.3, 0.09 + level * 0.18)
+            m.box(at, (0.24, 0.98, 0.17) if level % 2 == 0 else (0.98, 0.24, 0.17), L_TIE, (0, 0, rng.uniform(-0.06, 0.06)))
+
+
+def luggage(m, rng):
+    z = 0.0
+    for w, d, h in ((0.82, 0.5, 0.3), (0.68, 0.44, 0.27), (0.52, 0.38, 0.22)):
+        turn = (0, 0, rng.uniform(-0.25, 0.25))
+        m.box((0, 0, z + h / 2), (w, d, h), [rng.choice(L_CASES)], turn)
+        m.box((0, 0, z + h / 2), (0.07, d + 0.02, h + 0.02), L_TIE[2:], turn)
+        z += h
+    m.box((0.02, 0, z + 0.14), (0.3, 0.24, 0.28), L_SACK, (0, 0, 0.5))
+
+
+def cinders(m, rng):
+    for _ in range(70):
+        r = rng.uniform(0, 1) ** 0.7
+        t = rng.uniform(0, math.tau)
+        s = rng.uniform(0.06, 0.17)
+        m.box((math.cos(t) * r * 1.0, math.sin(t) * r * 0.7, 0.012), (s, s * 0.8, 0.024), L_CINDER, (0, 0, rng.uniform(0, math.tau)))
+
+
+def railscrap(m, rng):
+    m.box((0, 0.1, 0.07), (1.5, 0.09, 0.13), L_SHEET[:1], (0, 0, rng.uniform(-0.3, 0.3)))
+    m.box((-0.2, -0.3, 0.06), (0.95, 0.09, 0.11), L_SHEET[2:3], (0, 0, rng.uniform(0.2, 0.7)))
+    for _ in range(9):
+        m.box((rng.uniform(-0.75, 0.75), rng.uniform(-0.5, 0.5), 0.03), (0.2, 0.12, 0.05), L_STEEL, (0, 0, rng.uniform(0, math.tau)))
+
+
+def coal(m, rng):
+    for _ in range(46):
+        r = rng.uniform(0, 1) ** 0.6 * 0.5
+        t = rng.uniform(0, math.tau)
+        s = rng.uniform(0.13, 0.26)
+        z = (0.5 - r) * rng.uniform(0.5, 1.15)
+        m.box((math.cos(t) * r, math.sin(t) * r, z + s * 0.3), (s, s * 0.85, s * 0.7), L_COAL, (rng.uniform(0, 1), rng.uniform(0, 1), t))
+
+
+def barrow(m, rng):
+    m.box((0, 0.02, 0.48), (0.54, 0.72, 0.28), L_SHEET[:1], (0.12, 0, 0))
+    m.box((0, 0.02, 0.64), (0.46, 0.6, 0.14), L_COAL, (0.12, 0, 0))
+    m.box((0, -0.5, 0.2), (0.09, 0.38, 0.38), L_STEEL)
+    m.box((0, -0.5, 0.2), (0.09, 0.38, 0.38), L_STEEL, (math.pi / 4, 0, 0))
+    for side in (-1, 1):
+        m.box((side * 0.25, 0.42, 0.42), (0.05, 0.9, 0.05), L_WOOD, (-0.18, 0, 0))
+        m.box((side * 0.22, 0.34, 0.17), (0.05, 0.05, 0.34), L_STEEL)
+
+
+def bottles(m, rng):
+    for x, y, c in ((-0.28, 0.05, L_SHEET[0]), (0.0, -0.04, L_SHEET[4]), (0.28, 0.07, L_SHEET[2])):
+        m.box((x, y, 0.55), (0.23, 0.23, 1.1), [c])
+        m.box((x, y, 0.55), (0.23, 0.23, 1.1), [c], (0, 0, math.pi / 4))
+        m.box((x, y, 1.17), (0.1, 0.1, 0.14), L_STEEL)
+    m.box((0, 0, 0.72), (0.9, 0.34, 0.05), L_STEEL)
+
+
+def soot(m, rng):
+    for _ in range(34):
+        r = rng.uniform(0, 1) ** 0.6
+        t = rng.uniform(0, math.tau)
+        s = rng.uniform(0.3, 0.62)
+        m.box((math.cos(t) * r * 1.05, math.sin(t) * r * 0.8, 0.008 + rng.uniform(0, 0.006)), (s, s * 0.75, 0.014), L_SOOT, (0, 0, rng.uniform(0, math.tau)))
+
+
+def lumps(m, rng):
+    for _ in range(22):
+        s = rng.uniform(0.07, 0.19)
+        m.box((rng.uniform(-0.75, 0.75), rng.uniform(-0.5, 0.5), s * 0.3), (s, s * 0.8, s * 0.65), L_COAL, (rng.uniform(0, 1), rng.uniform(0, 1), rng.uniform(0, math.tau)))
+
+
+def ember(m, rng):
+    lumps(m, rng)
+    for _ in range(9):
+        s = rng.uniform(0.06, 0.14)
+        m.box((rng.uniform(-0.5, 0.5), rng.uniform(-0.35, 0.35), s * 0.35), (s, s, s * 0.6), (1.0, 0.27, 0.04), (0, 0, rng.uniform(0, math.tau)), glow=True)
+
+
+def flowerbed(m, rng):
+    m.box((0, 0, 0.09), (1.7, 0.55, 0.18), linear([(0.72, 0.70, 0.63)]))
+    m.box((0, 0, 0.19), (1.58, 0.43, 0.04), L_TIE[2:])
+    flowers = linear([(0.70, 0.10, 0.10), (0.80, 0.55, 0.08), (0.70, 0.10, 0.10), (0.80, 0.55, 0.08)])
+    for i in range(7):
+        x = -0.66 + i * 0.22
+        m.box((x, 0, 0.3), (0.05, 0.05, 0.2), L_GREENS)
+        m.box((x, 0, 0.45), (0.17, 0.17, 0.14), [flowers[i % 2]])
+
+
+def gnome(m, rng):
+    m.box((0, 0, 0.17), (0.24, 0.2, 0.34), linear([(0.10, 0.22, 0.48)]))
+    m.box((0, 0, 0.43), (0.21, 0.19, 0.19), linear([(0.72, 0.48, 0.37)]))
+    m.box((0, -0.1, 0.37), (0.2, 0.06, 0.18), linear([(0.85, 0.84, 0.80)]))
+    for i, w in enumerate((0.25, 0.18, 0.11, 0.05)):
+        m.box((0, 0, 0.56 + i * 0.09), (w, w * 0.9, 0.1), linear([(0.66, 0.06, 0.04)]))
+
+
+def flamingo(m, rng):
+    pink = linear([(0.86, 0.30, 0.45)])
+    m.box((0, 0, 0.28), (0.035, 0.035, 0.56), L_STEEL)
+    m.box((0, 0.02, 0.65), (0.17, 0.42, 0.22), pink, (0.15, 0, 0))
+    m.box((0, -0.19, 0.89), (0.07, 0.07, 0.42), pink, (0.2, 0, 0))
+    m.box((0, -0.27, 1.1), (0.1, 0.19, 0.11), pink)
+    m.box((0, -0.4, 1.06), (0.06, 0.12, 0.07), L_COAL[:1], (0.4, 0, 0))
+
+
+def sprinkler(m, rng):
+    m.box((0, 0, 0.05), (0.3, 0.2, 0.1), linear([(0.14, 0.32, 0.16)]))
+    m.box((0, 0, 0.16), (0.05, 0.05, 0.15), L_STEEL)
+    m.box((0, 0, 0.25), (0.34, 0.05, 0.05), L_STEEL)
+
+
+def wheelie_bin(m, rng):
+    m.box((0, 0, 0.53), (0.5, 0.55, 0.9), linear([(0.55, 0.57, 0.52)]))
+    m.box((0, -0.03, 1.02), (0.56, 0.64, 0.08), linear([(0.16, 0.30, 0.34)]))
+    for side in (-1, 1):
+        m.box((side * 0.28, 0.2, 0.1), (0.07, 0.2, 0.2), L_COAL[:1])
+
+
 for clutter_name, seed, build in (
     ("clutter_crates", 301, crates), ("clutter_sacks", 302, sacks), ("clutter_barrels", 303, barrels),
     ("clutter_baskets", 304, baskets), ("clutter_pallets", 305, pallets), ("clutter_bench", 306, bench),
     ("clutter_debris", 307, debris), ("clutter_weeds", 308, weeds), ("clutter_drain", 309, drain),
     ("clutter_sign", 310, sign), ("clutter_lantern", 311, lantern),
     ("paving_a", 312, paving), ("paving_b", 313, paving), ("paving_c", 314, paving),
+    ("junction_sleepers", 320, sleepers), ("junction_luggage", 321, luggage), ("junction_cinders", 322, cinders),
+    ("junction_railscrap", 323, railscrap),
+    ("works_coal", 330, coal), ("works_barrow", 331, barrow), ("works_bottles", 332, bottles), ("works_soot", 333, soot),
+    ("works_lumps", 334, lumps), ("works_ember", 335, ember),
+    ("acres_flowerbed", 340, flowerbed), ("acres_gnome", 341, gnome), ("acres_flamingo", 342, flamingo),
+    ("acres_sprinkler", 343, sprinkler), ("acres_bin", 344, wheelie_bin),
 ):
     clutter(clutter_name, seed, build)

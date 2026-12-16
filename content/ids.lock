@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 37
 npc = 40
-object = 115
+object = 130
 var = 14
 shop = 8
 recipe = 12
@@ -89,6 +89,11 @@ yard_guard = 21
 yard_shunter = 20
 
 [object]
+acres_bin = 115
+acres_flamingo = 116
+acres_flowerbed = 117
+acres_gnome = 118
+acres_sprinkler = 119
 ad_screen = 63
 awning = 25
 bench = 26
@@ -127,6 +132,10 @@ house_green = 48
 house_wall = 55
 house_window = 56
 jerrycan = 7
+junction_cinders = 120
+junction_luggage = 121
+junction_railscrap = 122
+junction_sleepers = 123
 ladder_down = 36
 ladder_up = 37
 mailbox = 49
@@ -195,7 +204,13 @@ tyre_stack = 10
 vending_machine = 70
 water_tower = 96
 workbench = 21
+works_barrow = 124
+works_bottles = 125
+works_coal = 126
+works_ember = 127
+works_lumps = 128
 works_shed = 97
+works_soot = 129
 yard_lamp = 11
 
 [var]

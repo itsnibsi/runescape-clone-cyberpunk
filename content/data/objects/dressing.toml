@@ -1,0 +1,72 @@
+
+# Scenery for dressing places (loose, from tools/blender/town_kit.py).
+
+[object.junction_sleepers]
+model = "town/junction_sleepers.glb"
+category = "props"
+
+[object.junction_luggage]
+model = "town/junction_luggage.glb"
+category = "props"
+
+[object.junction_cinders]
+model = "town/junction_cinders.glb"
+category = "props"
+blocks_walk = false
+
+[object.junction_railscrap]
+model = "town/junction_railscrap.glb"
+category = "props"
+blocks_walk = false
+
+[object.works_coal]
+model = "town/works_coal.glb"
+category = "props"
+
+[object.works_barrow]
+model = "town/works_barrow.glb"
+category = "props"
+
+[object.works_bottles]
+model = "town/works_bottles.glb"
+category = "props"
+
+[object.works_soot]
+model = "town/works_soot.glb"
+category = "props"
+blocks_walk = false
+
+[object.works_lumps]
+model = "town/works_lumps.glb"
+category = "props"
+blocks_walk = false
+
+[object.works_ember]
+model = "town/works_ember.glb"
+category = "props"
+blocks_walk = false
+
+[object.acres_flowerbed]
+model = "town/acres_flowerbed.glb"
+category = "props"
+blocks_walk = false
+
+[object.acres_gnome]
+model = "town/acres_gnome.glb"
+category = "props"
+blocks_walk = false
+
+[object.acres_flamingo]
+model = "town/acres_flamingo.glb"
+category = "props"
+blocks_walk = false
+
+[object.acres_sprinkler]
+model = "town/acres_sprinkler.glb"
+category = "props"
+blocks_walk = false
+
+[object.acres_bin]
+model = "town/acres_bin.glb"
+category = "props"
+blocks_walk = false
