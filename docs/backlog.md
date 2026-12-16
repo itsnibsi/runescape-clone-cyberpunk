@@ -91,7 +91,7 @@ repeated here.
   interface scale (panels and world text together), camera zoom and turn speed, colour-blind palettes, chat, sound.
 - Client-side prediction beyond inventory drags where it makes sense (user's ask): drop, pick up, run toggle, chat,
   later equipping and banking. The server's answer must always be able to correct it.
-- Real cursor pictures that change with what a click would do (pillar 5); Kenney's CC0 Cursor Pack, downloaded by hand
+- Real cursor pictures (today the pointer's four pictures are drawn in code, `cursors.gd`); Kenney's CC0 Cursor Pack, downloaded by hand
   (`done/2026-12-11-cursors-and-dev-tools.md`).
 - Menus on other players; tighter click shapes than a box per model; doors (options on wall pieces).
 - Minimap: ground textures.

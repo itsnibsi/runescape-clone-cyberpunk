@@ -1364,6 +1364,7 @@ func hover_at(pos: Variant) -> void:
 	var in_world: bool = pos != null and pointer_in_world(pos)
 	var first: Dictionary = _entries_at(pos if in_world else null)[0]
 	var acting: bool = first.kind == "option" or first.kind == "useon"
+	Cursors.point(("Use" if first.kind == "useon" else str(first.get("verb", ""))) if acting else "")
 	_set_highlight(first.target.node if acting else null)  # scenery with nothing to do stays dark
 	if acting and first.target.has("bounds"):
 		hover_frame.show_bounds(first.target.bounds, rig.camera)

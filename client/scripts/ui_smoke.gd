@@ -58,6 +58,9 @@ func run(_args: PackedStringArray) -> void:
 	var crowded: Variant = _stop_spacing()
 	if not (crowded is String and crowded.is_empty()):
 		return _fail(str(crowded))
+	var pointless: Variant = _cursor_kinds()
+	if not (pointless is String and pointless.is_empty()):
+		return _fail(str(pointless))
 	var aimless: Variant = _goals()
 	if not (aimless is String and aimless.is_empty()):
 		return _fail(str(aimless))
@@ -1030,6 +1033,17 @@ func _stop_spacing() -> Variant:
 		board.spread(PackedFloat32Array([50, 240, 430]), 46.0, 50.0, 430.0)]
 	var wanted := [PackedFloat32Array([50, 96, 400]), PackedFloat32Array([50, 384, 430]), PackedFloat32Array([50, 240, 430])]
 	return "" if got == wanted else "departure stops were spread as %s" % [got]
+
+## The pointer says what a click would do, and every picture it can show has something drawn beside the arrow.
+func _cursor_kinds() -> Variant:
+	var cursors: GDScript = load("res://scripts/cursors.gd")
+	var got := ["Attack", "Talk to", "Pick up", "Salvage", "Examine"].map(func(verb: String) -> String: return cursors.kind_of(verb))
+	if got != ["fight", "talk", "take", "work", ""]:
+		return "the pointer showed %s" % [got]
+	for kind: String in cursors.BADGES:
+		if cursors.picture(kind).get_data() == cursors.picture("").get_data():
+			return "the %s pointer is the plain arrow" % kind
+	return ""
 
 ## Who wears a quest mark, as the quest moves along.
 func _quest_marks() -> Variant:
