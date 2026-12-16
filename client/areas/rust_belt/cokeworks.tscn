@@ -5623,3 +5623,1161 @@ key = "object.market_lamp"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 294.5, 0, -35.5)
 script = ExtResource("3_y74bj")
 key = "object.market_lamp"
+
+[node name="Dressing0000" type="Node3D" parent="."]
+transform = Transform3D(0.833087928, 0, 0.662875957, 0, 1.06463141, 0, -0.662875957, 0, 0.833087928, 278.57, 0, -51.42)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0001" type="Node3D" parent="."]
+transform = Transform3D(1.17719808, 0, 0.00159750145, 0, 1.17719916, 0, -0.00159750145, 0, 1.17719808, 299.38, 0, -27.62)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0002" type="Node3D" parent="."]
+transform = Transform3D(1.14566295, 0, -0.146355674, 0, 1.15497341, 0, 0.146355674, 0, 1.14566295, 260.41, 0, -33.55)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0003" type="Node3D" parent="."]
+transform = Transform3D(1.01245594, 0, -0.203444294, 0, 1.03269386, 0, 0.203444294, 0, 1.01245594, 275.53, 0, -55.53)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0004" type="Node3D" parent="."]
+transform = Transform3D(0.956873631, 0, 0.0846805795, 0, 0.960613318, 0, -0.0846805795, 0, 0.956873631, 267.42, 0, -50.55)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0005" type="Node3D" parent="."]
+transform = Transform3D(1.04834703, 0, 0.041861626, 0, 1.04918249, 0, -0.041861626, 0, 1.04834703, 256.55, 0, -33.53)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0006" type="Node3D" parent="."]
+transform = Transform3D(0.920071826, 0, -0.661347415, 0, 1.13309866, 0, 0.661347415, 0, 0.920071826, 291.43, 0, -56.61)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0007" type="Node3D" parent="."]
+transform = Transform3D(0.840700294, 0, -0.58744045, 0, 1.02560385, 0, 0.58744045, 0, 0.840700294, 297.43, 0, -53.48)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0008" type="Node3D" parent="."]
+transform = Transform3D(1.0565023, 0, -0.267566715, 0, 1.08985736, 0, 0.267566715, 0, 1.0565023, 300.41, 0, -33.38)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0009" type="Node3D" parent="."]
+transform = Transform3D(0.944160832, 0, -0.152577925, 0, 0.956409797, 0, 0.152577925, 0, 0.944160832, 289.40, 0, -58.52)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0010" type="Node3D" parent="."]
+transform = Transform3D(0.953591868, 0, -0.443551851, 0, 1.05170133, 0, 0.443551851, 0, 0.953591868, 263.46, 0, -52.52)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0011" type="Node3D" parent="."]
+transform = Transform3D(1.15542244, 0, 0.0385728426, 0, 1.15606612, 0, -0.0385728426, 0, 1.15542244, 291.43, 0, -51.39)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0012" type="Node3D" parent="."]
+transform = Transform3D(0.868167073, 0, 0.432989024, 0, 0.970151309, 0, -0.432989024, 0, 0.868167073, 299.61, 0, -58.58)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0013" type="Node3D" parent="."]
+transform = Transform3D(0.89881685, 0, 0.359075857, 0, 0.96788801, 0, -0.359075857, 0, 0.89881685, 291.57, 0, -35.42)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0014" type="Node3D" parent="."]
+transform = Transform3D(0.872808568, 0, 0.798568276, 0, 1.18300722, 0, -0.798568276, 0, 0.872808568, 255.55, 0, -54.42)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0015" type="Node3D" parent="."]
+transform = Transform3D(0.84319758, 0, 0.444733421, 0, 0.953294275, 0, -0.444733421, 0, 0.84319758, 253.54, 0, -52.53)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0016" type="Node3D" parent="."]
+transform = Transform3D(1.1069427, 0, -0.0808754596, 0, 1.10989323, 0, 0.0808754596, 0, 1.1069427, 285.61, 0, -50.60)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0017" type="Node3D" parent="."]
+transform = Transform3D(0.908615399, 0, 0.338755687, 0, 0.969709935, 0, -0.338755687, 0, 0.908615399, 310.40, 0, -33.50)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0018" type="Node3D" parent="."]
+transform = Transform3D(0.729030894, 0, 0.711468671, 0, 1.01866271, 0, -0.711468671, 0, 0.729030894, 270.41, 0, -38.45)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0019" type="Node3D" parent="."]
+transform = Transform3D(0.938149916, 0, -0.574767294, 0, 1.10021939, 0, 0.574767294, 0, 0.938149916, 269.40, 0, -52.40)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0020" type="Node3D" parent="."]
+transform = Transform3D(1.01290271, 0, 0.331163949, 0, 1.0656648, 0, -0.331163949, 0, 1.01290271, 296.61, 0, -57.46)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0021" type="Node3D" parent="."]
+transform = Transform3D(0.757896752, 0, -0.581653771, 0, 0.955368304, 0, 0.581653771, 0, 0.757896752, 280.55, 0, -55.55)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0022" type="Node3D" parent="."]
+transform = Transform3D(0.882186076, 0, -0.375260373, 0, 0.958682753, 0, 0.375260373, 0, 0.882186076, 250.40, 0, -38.45)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0023" type="Node3D" parent="."]
+transform = Transform3D(0.946134962, 0, -0.268174869, 0, 0.983406898, 0, 0.268174869, 0, 0.946134962, 273.48, 0, -51.47)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0024" type="Node3D" parent="."]
+transform = Transform3D(0.881450965, 0, -0.714958288, 0, 1.13495425, 0, 0.714958288, 0, 0.881450965, 306.48, 0, -54.47)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0025" type="Node3D" parent="."]
+transform = Transform3D(1.04654144, 0, -0.271909803, 0, 1.08128808, 0, 0.271909803, 0, 1.04654144, 293.51, 0, -54.46)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0026" type="Node3D" parent="."]
+transform = Transform3D(0.991302002, 0, -0.464552011, 0, 1.09475487, 0, 0.464552011, 0, 0.991302002, 294.57, 0, -39.59)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0027" type="Node3D" parent="."]
+transform = Transform3D(0.751619463, 0, -0.662462537, 0, 1.00189242, 0, 0.662462537, 0, 0.751619463, 272.51, 0, -58.51)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0028" type="Node3D" parent="."]
+transform = Transform3D(1.09548139, 0, 0.0968282272, 0, 1.09975232, 0, -0.0968282272, 0, 1.09548139, 276.47, 0, -58.61)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0029" type="Node3D" parent="."]
+transform = Transform3D(0.994441574, 0, -0.165850121, 0, 1.00817672, 0, 0.165850121, 0, 0.994441574, 298.38, 0, -50.61)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_coal"
+
+[node name="Dressing0030" type="Node3D" parent="."]
+transform = Transform3D(0.840125945, 0, -0.466416004, 0, 0.960913884, 0, 0.466416004, 0, 0.840125945, 294.57, 0, -53.55)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_barrow"
+
+[node name="Dressing0031" type="Node3D" parent="."]
+transform = Transform3D(1.00457063, 0, -0.26658002, 0, 1.03933972, 0, 0.26658002, 0, 1.00457063, 272.56, 0, -51.39)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_barrow"
+
+[node name="Dressing0032" type="Node3D" parent="."]
+transform = Transform3D(1.01295043, 0, -0.383642055, 0, 1.08316656, 0, 0.383642055, 0, 1.01295043, 274.43, 0, -58.45)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_barrow"
+
+[node name="Dressing0033" type="Node3D" parent="."]
+transform = Transform3D(0.945156682, 0, 0.331259203, 0, 1.00152574, 0, -0.331259203, 0, 0.945156682, 285.60, 0, -56.53)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_barrow"
+
+[node name="Dressing0034" type="Node3D" parent="."]
+transform = Transform3D(0.975483036, 0, -0.299662774, 0, 1.0204729, 0, 0.299662774, 0, 0.975483036, 304.54, 0, -33.53)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_barrow"
+
+[node name="Dressing0035" type="Node3D" parent="."]
+transform = Transform3D(1.06032121, 0, 0.210783415, 0, 1.08106925, 0, -0.210783415, 0, 1.06032121, 280.47, 0, -54.50)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_barrow"
+
+[node name="Dressing0036" type="Node3D" parent="."]
+transform = Transform3D(0.923549315, 0, -0.350308016, 0, 0.987754546, 0, 0.350308016, 0, 0.923549315, 250.57, 0, -37.56)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_barrow"
+
+[node name="Dressing0037" type="Node3D" parent="."]
+transform = Transform3D(0.90043023, 0, -0.3676516, 0, 0.97259565, 0, 0.3676516, 0, 0.90043023, 256.61, 0, -32.55)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_barrow"
+
+[node name="Dressing0038" type="Node3D" parent="."]
+transform = Transform3D(1.04911259, 0, 0.2452925, 0, 1.07740691, 0, -0.2452925, 0, 1.04911259, 251.61, 0, -51.41)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_barrow"
+
+[node name="Dressing0039" type="Node3D" parent="."]
+transform = Transform3D(0.986952027, 0, -0.296594264, 0, 1.03055444, 0, 0.296594264, 0, 0.986952027, 262.51, 0, -52.51)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_barrow"
+
+[node name="Dressing0040" type="Node3D" parent="."]
+transform = Transform3D(0.919041628, 0, -0.258892486, 0, 0.954810365, 0, 0.258892486, 0, 0.919041628, 266.46, 0, -55.41)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_barrow"
+
+[node name="Dressing0041" type="Node3D" parent="."]
+transform = Transform3D(0.810350633, 0, -0.546036502, 0, 0.977150965, 0, 0.546036502, 0, 0.810350633, 294.45, 0, -40.55)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_barrow"
+
+[node name="Dressing0042" type="Node3D" parent="."]
+transform = Transform3D(0.976937944, 0, 0.222189891, 0, 1.00188627, 0, -0.222189891, 0, 0.976937944, 256.53, 0, -55.39)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_bottles"
+
+[node name="Dressing0043" type="Node3D" parent="."]
+transform = Transform3D(0.865954684, 0, -0.575442496, 0, 1.03971707, 0, 0.575442496, 0, 0.865954684, 287.61, 0, -51.42)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_bottles"
+
+[node name="Dressing0044" type="Node3D" parent="."]
+transform = Transform3D(1.04183189, 0, -0.0897717134, 0, 1.04569242, 0, 0.0897717134, 0, 1.04183189, 294.53, 0, -34.58)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_bottles"
+
+[node name="Dressing0045" type="Node3D" parent="."]
+transform = Transform3D(0.929956372, 0, -0.221661559, 0, 0.956008735, 0, 0.221661559, 0, 0.929956372, 295.44, 0, -57.43)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_bottles"
+
+[node name="Dressing0046" type="Node3D" parent="."]
+transform = Transform3D(0.899328143, 0, 0.53252713, 0, 1.04516805, 0, -0.53252713, 0, 0.899328143, 280.50, 0, -58.39)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_bottles"
+
+[node name="Dressing0047" type="Node3D" parent="."]
+transform = Transform3D(0.910441071, 0, 0.37630322, 0, 0.985143166, 0, -0.37630322, 0, 0.910441071, 267.45, 0, -51.58)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_bottles"
+
+[node name="Dressing0048" type="Node3D" parent="."]
+transform = Transform3D(1.02480813, 0, 0.276159216, 0, 1.06136498, 0, -0.276159216, 0, 1.02480813, 310.56, 0, -32.61)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_bottles"
+
+[node name="Dressing0049" type="Node3D" parent="."]
+transform = Transform3D(0.930596046, 0, 0.384878024, 0, 1.00704523, 0, -0.384878024, 0, 0.930596046, 257.59, 0, -32.60)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_bottles"
+
+[node name="Dressing0050" type="Node3D" parent="."]
+transform = Transform3D(1.09170198, 0, 0.0575158715, 0, 1.09321603, 0, -0.0575158715, 0, 1.09170198, 270.47, 0, -58.48)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_bottles"
+
+[node name="Dressing0051" type="Node3D" parent="."]
+transform = Transform3D(1.07959268, 0, 0.0210043495, 0, 1.07979699, 0, -0.0210043495, 0, 1.07959268, 288.50, 0, -58.60)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_bottles"
+
+[node name="Dressing0052" type="Node3D" parent="."]
+transform = Transform3D(0.941029617, 0, 0.468159135, 0, 1.05105172, 0, -0.468159135, 0, 0.941029617, 297.43, 0, -50.50)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_bottles"
+
+[node name="Dressing0053" type="Node3D" parent="."]
+transform = Transform3D(0.952896632, 0, -0.472135034, 0, 1.06344886, 0, 0.472135034, 0, 0.952896632, 271.57, 0, -35.40)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_bottles"
+
+[node name="Dressing0054" type="Node3D" parent="."]
+transform = Transform3D(0.930023048, 0, -0.802769171, 0, 1.22856877, 0, 0.802769171, 0, 0.930023048, 293.62, 0, -29.63)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0055" type="Node3D" parent="."]
+transform = Transform3D(1.18596453, 0, -0.782098219, 0, 1.42062996, 0, 0.782098219, 0, 1.18596453, 293.42, 0, -58.66)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0056" type="Node3D" parent="."]
+transform = Transform3D(1.26383139, 0, -0.472842144, 0, 1.34938856, 0, 0.472842144, 0, 1.26383139, 263.53, 0, -53.33)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0057" type="Node3D" parent="."]
+transform = Transform3D(1.35042535, 0, -0.722757744, 0, 1.5316747, 0, 0.722757744, 0, 1.35042535, 281.67, 0, -56.52)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0058" type="Node3D" parent="."]
+transform = Transform3D(0.916354058, 0, -0.879692926, 0, 1.27026155, 0, 0.879692926, 0, 0.916354058, 252.26, 0, -41.46)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0059" type="Node3D" parent="."]
+transform = Transform3D(1.2153967, 0, -0.192945689, 0, 1.23061658, 0, 0.192945689, 0, 1.2153967, 309.26, 0, -57.34)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0060" type="Node3D" parent="."]
+transform = Transform3D(0.978837274, 0, -0.494257171, 0, 1.09654574, 0, 0.494257171, 0, 0.978837274, 271.67, 0, -55.27)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0061" type="Node3D" parent="."]
+transform = Transform3D(1.34146483, 0, 0.436346534, 0, 1.41064743, 0, -0.436346534, 0, 1.34146483, 270.26, 0, -36.66)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0062" type="Node3D" parent="."]
+transform = Transform3D(1.03189235, 0, 0.440643713, 0, 1.12203774, 0, -0.440643713, 0, 1.03189235, 286.43, 0, -56.71)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0063" type="Node3D" parent="."]
+transform = Transform3D(0.89791075, 0, -0.776720289, 0, 1.18723971, 0, 0.776720289, 0, 0.89791075, 305.71, 0, -61.63)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0064" type="Node3D" parent="."]
+transform = Transform3D(1.4191682, 0, -0.617257679, 0, 1.54759343, 0, 0.617257679, 0, 1.4191682, 290.58, 0, -31.33)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0065" type="Node3D" parent="."]
+transform = Transform3D(1.14715384, 0, 0.55405442, 0, 1.27394593, 0, -0.55405442, 0, 1.14715384, 300.71, 0, -29.63)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0066" type="Node3D" parent="."]
+transform = Transform3D(1.22304073, 0, 0.518616969, 0, 1.32845482, 0, -0.518616969, 0, 1.22304073, 250.27, 0, -54.71)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0067" type="Node3D" parent="."]
+transform = Transform3D(1.44387624, 0, -0.31002105, 0, 1.47678423, 0, 0.31002105, 0, 1.44387624, 279.49, 0, -29.33)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0068" type="Node3D" parent="."]
+transform = Transform3D(1.33762638, 0, 0.838315073, 0, 1.5786122, 0, -0.838315073, 0, 1.33762638, 250.35, 0, -30.49)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0069" type="Node3D" parent="."]
+transform = Transform3D(1.49844321, 0, 0.0327948391, 0, 1.49880204, 0, -0.0327948391, 0, 1.49844321, 283.66, 0, -38.68)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0070" type="Node3D" parent="."]
+transform = Transform3D(1.4305555, 0, -0.64537193, 0, 1.56939287, 0, 0.64537193, 0, 1.4305555, 296.28, 0, -32.29)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0071" type="Node3D" parent="."]
+transform = Transform3D(0.962305319, 0, 0.633875013, 0, 1.15231465, 0, -0.633875013, 0, 0.962305319, 272.56, 0, -40.46)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0072" type="Node3D" parent="."]
+transform = Transform3D(1.56148673, 0, -0.345004647, 0, 1.59914634, 0, 0.345004647, 0, 1.56148673, 289.27, 0, -38.42)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0073" type="Node3D" parent="."]
+transform = Transform3D(1.03038016, 0, -0.185675273, 0, 1.04697592, 0, 0.185675273, 0, 1.03038016, 271.52, 0, -32.66)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0074" type="Node3D" parent="."]
+transform = Transform3D(1.27817795, 0, -0.762372331, 0, 1.48827096, 0, 0.762372331, 0, 1.27817795, 253.46, 0, -27.48)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0075" type="Node3D" parent="."]
+transform = Transform3D(1.05790924, 0, -0.988529899, 0, 1.44788236, 0, 0.988529899, 0, 1.05790924, 249.39, 0, -39.45)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0076" type="Node3D" parent="."]
+transform = Transform3D(1.00430073, 0, 0.910248909, 0, 1.35542356, 0, -0.910248909, 0, 1.00430073, 308.52, 0, -50.32)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0077" type="Node3D" parent="."]
+transform = Transform3D(1.10461378, 0, -0.0165539441, 0, 1.10473781, 0, 0.0165539441, 0, 1.10461378, 261.38, 0, -51.69)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0078" type="Node3D" parent="."]
+transform = Transform3D(0.989830011, 0, -0.477860983, 0, 1.09914265, 0, 0.477860983, 0, 0.989830011, 267.39, 0, -53.70)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0079" type="Node3D" parent="."]
+transform = Transform3D(1.22502615, 0, -0.742649035, 0, 1.43255599, 0, 0.742649035, 0, 1.22502615, 263.61, 0, -58.40)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0080" type="Node3D" parent="."]
+transform = Transform3D(1.45028591, 0, -0.330628286, 0, 1.48749598, 0, 0.330628286, 0, 1.45028591, 286.29, 0, -33.62)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0081" type="Node3D" parent="."]
+transform = Transform3D(1.51185383, 0, -0.162382843, 0, 1.5205493, 0, 0.162382843, 0, 1.51185383, 254.59, 0, -58.60)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0082" type="Node3D" parent="."]
+transform = Transform3D(1.07257139, 0, -0.0287300191, 0, 1.0729561, 0, 0.0287300191, 0, 1.07257139, 253.50, 0, -38.73)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0083" type="Node3D" parent="."]
+transform = Transform3D(1.50226312, 0, 0.158075532, 0, 1.51055697, 0, -0.158075532, 0, 1.50226312, 256.34, 0, -26.48)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0084" type="Node3D" parent="."]
+transform = Transform3D(0.979007265, 0, -0.780029044, 0, 1.25175898, 0, 0.780029044, 0, 0.979007265, 272.70, 0, -29.55)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0085" type="Node3D" parent="."]
+transform = Transform3D(1.47433807, 0, 0.288758738, 0, 1.50234961, 0, -0.288758738, 0, 1.47433807, 249.63, 0, -60.67)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0086" type="Node3D" parent="."]
+transform = Transform3D(1.39430575, 0, -0.166969391, 0, 1.40426754, 0, 0.166969391, 0, 1.39430575, 257.37, 0, -54.29)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0087" type="Node3D" parent="."]
+transform = Transform3D(1.28624934, 0, -0.741816282, 0, 1.48483291, 0, 0.741816282, 0, 1.28624934, 248.33, 0, -42.62)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0088" type="Node3D" parent="."]
+transform = Transform3D(1.19102184, 0, -0.279717757, 0, 1.22342758, 0, 0.279717757, 0, 1.19102184, 278.73, 0, -55.56)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0089" type="Node3D" parent="."]
+transform = Transform3D(1.02626707, 0, -0.651049782, 0, 1.21535588, 0, 0.651049782, 0, 1.02626707, 264.66, 0, -26.29)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0090" type="Node3D" parent="."]
+transform = Transform3D(1.02775126, 0, 0.236798251, 0, 1.05467818, 0, -0.236798251, 0, 1.02775126, 258.49, 0, -58.37)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0091" type="Node3D" parent="."]
+transform = Transform3D(1.10543982, 0, 0.0264623025, 0, 1.1057565, 0, -0.0264623025, 0, 1.10543982, 309.62, 0, -31.52)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0092" type="Node3D" parent="."]
+transform = Transform3D(1.19400948, 0, -0.609936491, 0, 1.34077633, 0, 0.609936491, 0, 1.19400948, 293.46, 0, -42.33)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0093" type="Node3D" parent="."]
+transform = Transform3D(1.2007487, 0, -0.977585912, 0, 1.5483771, 0, 0.977585912, 0, 1.2007487, 284.61, 0, -58.41)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0094" type="Node3D" parent="."]
+transform = Transform3D(1.19380238, 0, -0.321307504, 0, 1.23628582, 0, 0.321307504, 0, 1.19380238, 269.26, 0, -59.29)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0095" type="Node3D" parent="."]
+transform = Transform3D(1.23762263, 0, 0.992805752, 0, 1.58662315, 0, -0.992805752, 0, 1.23762263, 275.70, 0, -36.69)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_soot"
+
+[node name="Dressing0096" type="Node3D" parent="."]
+transform = Transform3D(0.543608991, 0, 0.48427148, 0, 0.728031319, 0, -0.48427148, 0, 0.543608991, 260.35, 0, -54.33)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0097" type="Node3D" parent="."]
+transform = Transform3D(0.637188198, 0, 0.581702093, 0, 0.862778143, 0, -0.581702093, 0, 0.637188198, 256.32, 0, -29.52)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0098" type="Node3D" parent="."]
+transform = Transform3D(0.705150235, 0, 0.186740319, 0, 0.729457881, 0, -0.186740319, 0, 0.705150235, 267.44, 0, -32.51)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0099" type="Node3D" parent="."]
+transform = Transform3D(0.788680419, 0, -0.314747974, 0, 0.849166114, 0, 0.314747974, 0, 0.788680419, 265.34, 0, -56.39)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0100" type="Node3D" parent="."]
+transform = Transform3D(0.720508946, 0, 0.140133431, 0, 0.734009891, 0, -0.140133431, 0, 0.720508946, 267.34, 0, -49.67)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0101" type="Node3D" parent="."]
+transform = Transform3D(1.03066923, 0, -0.306866243, 0, 1.07538177, 0, 0.306866243, 0, 1.03066923, 288.73, 0, -60.64)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0102" type="Node3D" parent="."]
+transform = Transform3D(0.782625497, 0, 0.553409179, 0, 0.958521981, 0, -0.553409179, 0, 0.782625497, 272.58, 0, -42.66)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0103" type="Node3D" parent="."]
+transform = Transform3D(1.02822347, 0, -0.540192755, 0, 1.16148685, 0, 0.540192755, 0, 1.02822347, 288.41, 0, -36.54)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0104" type="Node3D" parent="."]
+transform = Transform3D(1.15341086, 0, -0.0375231536, 0, 1.15402106, 0, 0.0375231536, 0, 1.15341086, 290.45, 0, -50.25)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0105" type="Node3D" parent="."]
+transform = Transform3D(0.880503815, 0, -0.0235426143, 0, 0.880818496, 0, 0.0235426143, 0, 0.880503815, 294.62, 0, -51.30)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0106" type="Node3D" parent="."]
+transform = Transform3D(0.730464032, 0, -0.502176244, 0, 0.886430303, 0, 0.502176244, 0, 0.730464032, 286.41, 0, -31.42)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0107" type="Node3D" parent="."]
+transform = Transform3D(0.865070009, 0, 0.568613731, 0, 1.03521384, 0, -0.568613731, 0, 0.865070009, 295.48, 0, -26.52)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0108" type="Node3D" parent="."]
+transform = Transform3D(0.829802455, 0, -0.309019932, 0, 0.885474693, 0, 0.309019932, 0, 0.829802455, 286.62, 0, -48.56)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0109" type="Node3D" parent="."]
+transform = Transform3D(0.937519922, 0, -0.500282277, 0, 1.06265044, 0, 0.500282277, 0, 0.937519922, 263.55, 0, -54.41)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0110" type="Node3D" parent="."]
+transform = Transform3D(0.822183202, 0, -0.285573655, 0, 0.87036632, 0, 0.285573655, 0, 0.822183202, 294.38, 0, -41.47)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0111" type="Node3D" parent="."]
+transform = Transform3D(0.660691382, 0, -0.545509448, 0, 0.856792659, 0, 0.545509448, 0, 0.660691382, 278.32, 0, -40.39)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0112" type="Node3D" parent="."]
+transform = Transform3D(0.580708018, 0, -0.455342806, 0, 0.737942324, 0, 0.455342806, 0, 0.580708018, 290.57, 0, -29.48)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0113" type="Node3D" parent="."]
+transform = Transform3D(0.707381346, 0, 0.346134727, 0, 0.787526265, 0, -0.346134727, 0, 0.707381346, 281.40, 0, -42.55)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0114" type="Node3D" parent="."]
+transform = Transform3D(0.735506165, 0, 0.507555018, 0, 0.893633826, 0, -0.507555018, 0, 0.735506165, 250.58, 0, -29.59)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0115" type="Node3D" parent="."]
+transform = Transform3D(0.614983147, 0, -0.441503699, 0, 0.757053359, 0, 0.441503699, 0, 0.614983147, 249.42, 0, -56.49)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0116" type="Node3D" parent="."]
+transform = Transform3D(0.688068501, 0, 0.239995909, 0, 0.728722374, 0, -0.239995909, 0, 0.688068501, 254.39, 0, -27.44)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0117" type="Node3D" parent="."]
+transform = Transform3D(1.12396988, 0, 0.331678799, 0, 1.17188699, 0, -0.331678799, 0, 1.12396988, 246.48, 0, -33.62)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0118" type="Node3D" parent="."]
+transform = Transform3D(0.847801293, 0, 0.0412716249, 0, 0.848805266, 0, -0.0412716249, 0, 0.847801293, 278.74, 0, -28.28)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0119" type="Node3D" parent="."]
+transform = Transform3D(0.890561114, 0, 0.0851441273, 0, 0.894622054, 0, -0.0851441273, 0, 0.890561114, 273.47, 0, -33.34)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0120" type="Node3D" parent="."]
+transform = Transform3D(0.898260729, 0, 0.212653456, 0, 0.923089286, 0, -0.212653456, 0, 0.898260729, 308.52, 0, -54.59)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0121" type="Node3D" parent="."]
+transform = Transform3D(0.604269925, 0, -0.45223989, 0, 0.754760267, 0, 0.45223989, 0, 0.604269925, 277.67, 0, -32.74)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0122" type="Node3D" parent="."]
+transform = Transform3D(0.944301892, 0, -0.354629402, 0, 1.00869623, 0, 0.354629402, 0, 0.944301892, 306.74, 0, -27.27)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0123" type="Node3D" parent="."]
+transform = Transform3D(0.764483697, 0, 0.279178349, 0, 0.813864776, 0, -0.279178349, 0, 0.764483697, 303.73, 0, -49.64)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0124" type="Node3D" parent="."]
+transform = Transform3D(0.614185383, 0, 0.388017279, 0, 0.726485439, 0, -0.388017279, 0, 0.614185383, 253.34, 0, -37.39)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0125" type="Node3D" parent="."]
+transform = Transform3D(0.956440559, 0, -0.674275121, 0, 1.17022454, 0, 0.674275121, 0, 0.956440559, 274.61, 0, -26.60)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0126" type="Node3D" parent="."]
+transform = Transform3D(0.802230712, 0, -0.52437001, 0, 0.958403893, 0, 0.52437001, 0, 0.802230712, 287.51, 0, -33.43)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0127" type="Node3D" parent="."]
+transform = Transform3D(0.764372502, 0, -0.445822246, 0, 0.884885753, 0, 0.445822246, 0, 0.764372502, 248.44, 0, -58.38)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0128" type="Node3D" parent="."]
+transform = Transform3D(0.762607411, 0, -0.0266234357, 0, 0.763071996, 0, 0.0266234357, 0, 0.762607411, 283.55, 0, -41.63)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0129" type="Node3D" parent="."]
+transform = Transform3D(0.731528388, 0, -0.645693602, 0, 0.975732551, 0, 0.645693602, 0, 0.731528388, 282.71, 0, -52.57)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0130" type="Node3D" parent="."]
+transform = Transform3D(1.00328958, 0, 0.202871237, 0, 1.023595, 0, -0.202871237, 0, 1.00328958, 280.50, 0, -53.32)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0131" type="Node3D" parent="."]
+transform = Transform3D(0.779063864, 0, 0.191813439, 0, 0.80232967, 0, -0.191813439, 0, 0.779063864, 247.45, 0, -50.29)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0132" type="Node3D" parent="."]
+transform = Transform3D(0.976365966, 0, 0.432697181, 0, 1.06795007, 0, -0.432697181, 0, 0.976365966, 256.45, 0, -48.31)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0133" type="Node3D" parent="."]
+transform = Transform3D(0.916935314, 0, 0.42771628, 0, 1.01178633, 0, -0.42771628, 0, 0.916935314, 260.37, 0, -59.74)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0134" type="Node3D" parent="."]
+transform = Transform3D(0.825129528, 0, 0.154476379, 0, 0.839465121, 0, -0.154476379, 0, 0.825129528, 283.36, 0, -33.59)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0135" type="Node3D" parent="."]
+transform = Transform3D(1.03785969, 0, -0.067783871, 0, 1.04007086, 0, 0.067783871, 0, 1.03785969, 289.68, 0, -53.35)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0136" type="Node3D" parent="."]
+transform = Transform3D(0.709400426, 0, -0.388504377, 0, 0.8088168, 0, 0.388504377, 0, 0.709400426, 282.56, 0, -29.66)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0137" type="Node3D" parent="."]
+transform = Transform3D(1.12130572, 0, -0.154939828, 0, 1.13195975, 0, 0.154939828, 0, 1.12130572, 292.33, 0, -56.66)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0138" type="Node3D" parent="."]
+transform = Transform3D(1.08172003, 0, -0.324221192, 0, 1.12926419, 0, 0.324221192, 0, 1.08172003, 303.74, 0, -53.74)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0139" type="Node3D" parent="."]
+transform = Transform3D(0.784150601, 0, 0.422613862, 0, 0.890783162, 0, -0.422613862, 0, 0.784150601, 263.52, 0, -48.57)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0140" type="Node3D" parent="."]
+transform = Transform3D(0.857983499, 0, 0.632142782, 0, 1.06571112, 0, -0.632142782, 0, 0.857983499, 286.27, 0, -57.44)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0141" type="Node3D" parent="."]
+transform = Transform3D(0.863599418, 0, -0.297375759, 0, 0.913365369, 0, 0.297375759, 0, 0.863599418, 256.29, 0, -57.39)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0142" type="Node3D" parent="."]
+transform = Transform3D(0.561549718, 0, 0.425322737, 0, 0.70444128, 0, -0.425322737, 0, 0.561549718, 304.62, 0, -57.28)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0143" type="Node3D" parent="."]
+transform = Transform3D(1.00051434, 0, -0.255265597, 0, 1.03256451, 0, 0.255265597, 0, 1.00051434, 266.67, 0, -58.28)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0144" type="Node3D" parent="."]
+transform = Transform3D(0.829199336, 0, 0.693611358, 0, 1.08104961, 0, -0.693611358, 0, 0.829199336, 259.63, 0, -57.56)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0145" type="Node3D" parent="."]
+transform = Transform3D(0.786704394, 0, -0.259038633, 0, 0.828254078, 0, 0.259038633, 0, 0.786704394, 253.46, 0, -34.34)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0146" type="Node3D" parent="."]
+transform = Transform3D(0.513571304, 0, 0.486433252, 0, 0.707370337, 0, -0.486433252, 0, 0.513571304, 270.60, 0, -37.57)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0147" type="Node3D" parent="."]
+transform = Transform3D(0.675214041, 0, -0.304616923, 0, 0.740746563, 0, 0.304616923, 0, 0.675214041, 247.29, 0, -31.70)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0148" type="Node3D" parent="."]
+transform = Transform3D(1.08133006, 0, -0.00106459894, 0, 1.08133058, 0, 0.00106459894, 0, 1.08133006, 247.50, 0, -55.55)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0149" type="Node3D" parent="."]
+transform = Transform3D(1.04926806, 0, 0.446539375, 0, 1.14033367, 0, -0.446539375, 0, 1.04926806, 290.52, 0, -55.63)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0150" type="Node3D" parent="."]
+transform = Transform3D(0.830862652, 0, -0.716127054, 0, 1.09689138, 0, 0.716127054, 0, 0.830862652, 295.42, 0, -34.60)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0151" type="Node3D" parent="."]
+transform = Transform3D(0.893527091, 0, -0.153741297, 0, 0.906657073, 0, 0.153741297, 0, 0.893527091, 251.73, 0, -35.41)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0152" type="Node3D" parent="."]
+transform = Transform3D(0.911539843, 0, -0.394371792, 0, 0.993193836, 0, 0.394371792, 0, 0.911539843, 296.35, 0, -49.59)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0153" type="Node3D" parent="."]
+transform = Transform3D(0.848005522, 0, 0.0859336552, 0, 0.852348496, 0, -0.0859336552, 0, 0.848005522, 265.27, 0, -31.27)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0154" type="Node3D" parent="."]
+transform = Transform3D(0.782822573, 0, 0.194904959, 0, 0.806721218, 0, -0.194904959, 0, 0.782822573, 271.55, 0, -30.39)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0155" type="Node3D" parent="."]
+transform = Transform3D(0.756357249, 0, 0.13464019, 0, 0.768247531, 0, -0.13464019, 0, 0.756357249, 306.46, 0, -59.64)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0156" type="Node3D" parent="."]
+transform = Transform3D(0.899811744, 0, 0.102825087, 0, 0.905667805, 0, -0.102825087, 0, 0.899811744, 309.33, 0, -57.29)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0157" type="Node3D" parent="."]
+transform = Transform3D(0.84639411, 0, 0.253826519, 0, 0.883635045, 0, -0.253826519, 0, 0.84639411, 272.61, 0, -28.72)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0158" type="Node3D" parent="."]
+transform = Transform3D(0.853629006, 0, -0.15200918, 0, 0.867057824, 0, 0.15200918, 0, 0.853629006, 297.62, 0, -30.61)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0159" type="Node3D" parent="."]
+transform = Transform3D(0.894124004, 0, 0.32246379, 0, 0.95049494, 0, -0.32246379, 0, 0.894124004, 269.44, 0, -59.70)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0160" type="Node3D" parent="."]
+transform = Transform3D(0.810023268, 0, 0.798505681, 0, 1.13743088, 0, -0.798505681, 0, 0.810023268, 300.47, 0, -57.44)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0161" type="Node3D" parent="."]
+transform = Transform3D(0.71601762, 0, 0.0670000625, 0, 0.719145493, 0, -0.0670000625, 0, 0.71601762, 282.61, 0, -58.53)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0162" type="Node3D" parent="."]
+transform = Transform3D(0.688644517, 0, -0.264461419, 0, 0.737679547, 0, 0.264461419, 0, 0.688644517, 296.31, 0, -55.28)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0163" type="Node3D" parent="."]
+transform = Transform3D(1.00222378, 0, -0.426054565, 0, 1.08902479, 0, 0.426054565, 0, 1.00222378, 302.27, 0, -58.34)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0164" type="Node3D" parent="."]
+transform = Transform3D(1.02661718, 0, -0.0159652144, 0, 1.02674131, 0, 0.0159652144, 0, 1.02661718, 264.25, 0, -28.44)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0165" type="Node3D" parent="."]
+transform = Transform3D(0.800408926, 0, -0.669053057, 0, 1.04320968, 0, 0.669053057, 0, 0.800408926, 272.72, 0, -52.54)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0166" type="Node3D" parent="."]
+transform = Transform3D(0.992895181, 0, -0.252684107, 0, 1.02454385, 0, 0.252684107, 0, 0.992895181, 275.73, 0, -58.61)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0167" type="Node3D" parent="."]
+transform = Transform3D(0.669742773, 0, -0.23503459, 0, 0.709786334, 0, 0.23503459, 0, 0.669742773, 258.50, 0, -33.40)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0168" type="Node3D" parent="."]
+transform = Transform3D(0.620291569, 0, 0.597380766, 0, 0.861176759, 0, -0.597380766, 0, 0.620291569, 252.46, 0, -31.53)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0169" type="Node3D" parent="."]
+transform = Transform3D(0.886110321, 0, 0.777040596, 0, 1.17855148, 0, -0.777040596, 0, 0.886110321, 310.39, 0, -30.35)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0170" type="Node3D" parent="."]
+transform = Transform3D(0.800753919, 0, 0.268887229, 0, 0.844693542, 0, -0.268887229, 0, 0.800753919, 262.32, 0, -30.68)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_lumps"
+
+[node name="Dressing0171" type="Node3D" parent="."]
+transform = Transform3D(1.32668734, 0, 0, 0, 1.32668734, 0, -0, 0, 1.32668734, 274.36, 0, -35.49)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0172" type="Node3D" parent="."]
+transform = Transform3D(1.13337865, 0, 0, 0, 1.13337865, 0, -0, 0, 1.13337865, 292.60, 0, -61.71)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0173" type="Node3D" parent="."]
+transform = Transform3D(1.49223458, 0, 0, 0, 1.49223458, 0, -0, 0, 1.49223458, 257.57, 0, -55.45)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0174" type="Node3D" parent="."]
+transform = Transform3D(0.948764505, 0, 0, 0, 0.948764505, 0, -0, 0, 0.948764505, 286.43, 0, -30.59)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0175" type="Node3D" parent="."]
+transform = Transform3D(1.25241123, 0, 0, 0, 1.25241123, 0, -0, 0, 1.25241123, 262.69, 0, -60.51)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0176" type="Node3D" parent="."]
+transform = Transform3D(1.3432675, 0, 0, 0, 1.3432675, 0, -0, 0, 1.3432675, 291.53, 0, -53.44)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0177" type="Node3D" parent="."]
+transform = Transform3D(0.886393812, 0, 0, 0, 0.886393812, 0, -0, 0, 0.886393812, 303.33, 0, -31.61)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0178" type="Node3D" parent="."]
+transform = Transform3D(1.27115265, 0, 0, 0, 1.27115265, 0, -0, 0, 1.27115265, 272.48, 0, -60.49)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0179" type="Node3D" parent="."]
+transform = Transform3D(1.18489645, 0, 0, 0, 1.18489645, 0, -0, 0, 1.18489645, 248.53, 0, -51.34)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0180" type="Node3D" parent="."]
+transform = Transform3D(1.44588856, 0, 0, 0, 1.44588856, 0, -0, 0, 1.44588856, 294.38, 0, -27.49)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0181" type="Node3D" parent="."]
+transform = Transform3D(1.4887826, 0, 0, 0, 1.4887826, 0, -0, 0, 1.4887826, 297.35, 0, -56.35)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0182" type="Node3D" parent="."]
+transform = Transform3D(1.25676768, 0, 0, 0, 1.25676768, 0, -0, 0, 1.25676768, 271.68, 0, -29.55)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0183" type="Node3D" parent="."]
+transform = Transform3D(1.45267367, 0, 0, 0, 1.45267367, 0, -0, 0, 1.45267367, 272.72, 0, -53.43)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0184" type="Node3D" parent="."]
+transform = Transform3D(1.42469278, 0, 0, 0, 1.42469278, 0, -0, 0, 1.42469278, 258.70, 0, -32.73)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0185" type="Node3D" parent="."]
+transform = Transform3D(0.917631907, 0, 0, 0, 0.917631907, 0, -0, 0, 0.917631907, 267.41, 0, -27.74)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0186" type="Node3D" parent="."]
+transform = Transform3D(1.20574745, 0, 0, 0, 1.20574745, 0, -0, 0, 1.20574745, 282.50, 0, -36.55)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0187" type="Node3D" parent="."]
+transform = Transform3D(1.31520016, 0, 0, 0, 1.31520016, 0, -0, 0, 1.31520016, 276.45, 0, -49.40)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0188" type="Node3D" parent="."]
+transform = Transform3D(1.48731532, 0, 0, 0, 1.48731532, 0, -0, 0, 1.48731532, 278.53, 0, -32.32)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0189" type="Node3D" parent="."]
+transform = Transform3D(0.912367247, 0, 0, 0, 0.912367247, 0, -0, 0, 0.912367247, 308.40, 0, -53.54)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0190" type="Node3D" parent="."]
+transform = Transform3D(0.800137038, 0, 0, 0, 0.800137038, 0, -0, 0, 0.800137038, 247.74, 0, -60.62)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0191" type="Node3D" parent="."]
+transform = Transform3D(1.11708585, 0, 0, 0, 1.11708585, 0, -0, 0, 1.11708585, 281.45, 0, -60.50)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"
+
+[node name="Dressing0192" type="Node3D" parent="."]
+transform = Transform3D(1.41495514, 0, 0, 0, 1.41495514, 0, -0, 0, 1.41495514, 254.47, 0, -48.28)
+script = ExtResource("3_y74bj")
+loose = true
+key = "object.works_ember"

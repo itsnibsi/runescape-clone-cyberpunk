@@ -487,10 +487,46 @@ y = 25
 rot = 3
 
 [[object]]
+key = "object.works_soot"
+x = 256
+y = 26
+rot = 0
+nudge = [-16, -2]
+yaw = 6
+scale = 151
+
+[[object]]
+key = "object.works_soot"
+x = 264
+y = 26
+rot = 0
+nudge = [16, -21]
+yaw = -32
+scale = 122
+
+[[object]]
 key = "object.grass_tuft"
 x = 272
 y = 26
 rot = 0
+
+[[object]]
+key = "object.works_lumps"
+x = 274
+y = 26
+rot = 0
+nudge = [11, 10]
+yaw = -35
+scale = 117
+
+[[object]]
+key = "object.works_lumps"
+x = 295
+y = 26
+rot = 0
+nudge = [-2, 2]
+yaw = 33
+scale = 104
 
 [[object]]
 key = "object.boulder"
@@ -499,10 +535,132 @@ y = 26
 rot = 1
 
 [[object]]
+key = "object.works_ember"
+x = 267
+y = 27
+rot = 0
+nudge = [-9, 24]
+scale = 92
+
+[[object]]
+key = "object.works_ember"
+x = 294
+y = 27
+rot = 0
+nudge = [-12, -1]
+scale = 145
+
+[[object]]
+key = "object.works_coal"
+x = 299
+y = 27
+rot = 0
+nudge = [-12, 12]
+scale = 118
+
+[[object]]
+key = "object.works_lumps"
+x = 306
+y = 27
+rot = 0
+nudge = [24, -23]
+yaw = -21
+scale = 101
+
+[[object]]
 key = "object.grass_tuft"
 x = 257
 y = 28
 rot = 2
+
+[[object]]
+key = "object.works_lumps"
+x = 264
+y = 28
+rot = 0
+nudge = [-25, -6]
+yaw = -1
+scale = 103
+
+[[object]]
+key = "object.works_lumps"
+x = 272
+y = 28
+rot = 0
+nudge = [11, 22]
+yaw = 17
+scale = 88
+
+[[object]]
+key = "object.works_lumps"
+x = 278
+y = 28
+rot = 0
+nudge = [24, -22]
+yaw = 3
+scale = 85
+
+[[object]]
+key = "object.works_lumps"
+x = 256
+y = 29
+rot = 0
+nudge = [-18, 2]
+yaw = 42
+scale = 86
+
+[[object]]
+key = "object.works_ember"
+x = 271
+y = 29
+rot = 0
+nudge = [18, 5]
+scale = 126
+
+[[object]]
+key = "object.works_soot"
+x = 272
+y = 29
+rot = 0
+nudge = [20, 5]
+yaw = -39
+scale = 125
+
+[[object]]
+key = "object.works_soot"
+x = 279
+y = 29
+rot = 0
+nudge = [-1, -17]
+yaw = -12
+scale = 148
+
+[[object]]
+key = "object.works_lumps"
+x = 282
+y = 29
+rot = 0
+nudge = [6, 16]
+yaw = -29
+scale = 81
+
+[[object]]
+key = "object.works_lumps"
+x = 290
+y = 29
+rot = 0
+nudge = [7, -2]
+yaw = -38
+scale = 74
+
+[[object]]
+key = "object.works_soot"
+x = 293
+y = 29
+rot = 0
+nudge = [12, 13]
+yaw = -41
+scale = 123
 
 [[object]]
 key = "object.grass_tuft"
@@ -511,16 +669,326 @@ y = 29
 rot = 3
 
 [[object]]
+key = "object.works_soot"
+x = 300
+y = 29
+rot = 0
+nudge = [21, 13]
+yaw = 26
+scale = 127
+
+[[object]]
+key = "object.works_lumps"
+x = 262
+y = 30
+rot = 0
+nudge = [-18, 18]
+yaw = 19
+scale = 84
+
+[[object]]
+key = "object.works_lumps"
+x = 271
+y = 30
+rot = 0
+nudge = [5, -11]
+yaw = 14
+scale = 81
+
+[[object]]
+key = "object.works_ember"
+x = 286
+y = 30
+rot = 0
+nudge = [-7, 9]
+scale = 95
+
+[[object]]
+key = "object.works_lumps"
+x = 297
+y = 30
+rot = 0
+nudge = [12, 11]
+yaw = -10
+scale = 87
+
+[[object]]
+key = "object.works_lumps"
+x = 310
+y = 30
+rot = 0
+nudge = [-11, -15]
+yaw = 41
+scale = 118
+
+[[object]]
+key = "object.works_lumps"
+x = 265
+y = 31
+rot = 0
+nudge = [-23, -23]
+yaw = 6
+scale = 85
+
+[[object]]
+key = "object.works_lumps"
+x = 286
+y = 31
+rot = 0
+nudge = [-9, -8]
+yaw = -35
+scale = 89
+
+[[object]]
+key = "object.works_soot"
+x = 290
+y = 31
+rot = 0
+nudge = [8, -17]
+yaw = -24
+scale = 155
+
+[[object]]
+key = "object.works_ember"
+x = 303
+y = 31
+rot = 0
+nudge = [-17, 11]
+scale = 89
+
+[[object]]
+key = "object.works_soot"
+x = 309
+y = 31
+rot = 0
+nudge = [12, 2]
+yaw = 1
+scale = 111
+
+[[object]]
+key = "object.works_barrow"
+x = 256
+y = 32
+rot = 0
+nudge = [11, 5]
+yaw = -22
+scale = 97
+
+[[object]]
+key = "object.works_bottles"
+x = 257
+y = 32
+rot = 0
+nudge = [9, 10]
+yaw = 22
+scale = 101
+
+[[object]]
+key = "object.works_ember"
+x = 258
+y = 32
+rot = 0
+nudge = [20, 23]
+scale = 142
+
+[[object]]
+key = "object.works_lumps"
+x = 267
+y = 32
+rot = 0
+nudge = [-6, 1]
+yaw = 15
+scale = 73
+
+[[object]]
+key = "object.works_soot"
+x = 271
+y = 32
+rot = 0
+nudge = [2, 16]
+yaw = -10
+scale = 105
+
+[[object]]
+key = "object.works_lumps"
+x = 277
+y = 32
+rot = 0
+nudge = [17, 24]
+yaw = -37
+scale = 75
+
+[[object]]
+key = "object.works_ember"
+x = 278
+y = 32
+rot = 0
+nudge = [3, -18]
+scale = 149
+
+[[object]]
+key = "object.works_soot"
+x = 296
+y = 32
+rot = 0
+nudge = [-22, -21]
+yaw = -24
+scale = 157
+
+[[object]]
+key = "object.works_bottles"
+x = 310
+y = 32
+rot = 0
+nudge = [6, 11]
+yaw = 15
+scale = 106
+
+[[object]]
+key = "object.works_coal"
+x = 256
+y = 33
+rot = 0
+nudge = [5, 3]
+yaw = 2
+scale = 105
+
+[[object]]
+key = "object.works_lumps"
+x = 258
+y = 33
+rot = 0
+nudge = [0, -10]
+yaw = -19
+scale = 71
+
+[[object]]
+key = "object.works_coal"
+x = 260
+y = 33
+rot = 0
+nudge = [-9, 5]
+yaw = -7
+scale = 115
+
+[[object]]
+key = "object.works_lumps"
+x = 273
+y = 33
+rot = 0
+nudge = [-3, -16]
+yaw = 5
+scale = 89
+
+[[object]]
+key = "object.works_lumps"
+x = 283
+y = 33
+rot = 0
+nudge = [-14, 9]
+yaw = 11
+scale = 84
+
+[[object]]
+key = "object.works_soot"
+x = 286
+y = 33
+rot = 0
+nudge = [-21, 12]
+yaw = -13
+scale = 149
+
+[[object]]
+key = "object.works_lumps"
+x = 287
+y = 33
+rot = 0
+nudge = [1, -7]
+yaw = -33
+scale = 96
+
+[[object]]
+key = "object.works_coal"
+x = 300
+y = 33
+rot = 0
+nudge = [-9, -12]
+yaw = -14
+scale = 109
+
+[[object]]
+key = "object.works_barrow"
+x = 304
+y = 33
+rot = 0
+nudge = [4, 3]
+yaw = -17
+scale = 102
+
+[[object]]
+key = "object.works_coal"
+x = 310
+y = 33
+rot = 0
+nudge = [-10, 0]
+yaw = 20
+scale = 97
+
+[[object]]
+key = "object.works_bottles"
+x = 294
+y = 34
+rot = 0
+nudge = [3, 8]
+yaw = -5
+scale = 105
+
+[[object]]
+key = "object.works_lumps"
+x = 295
+y = 34
+rot = 0
+nudge = [-8, 10]
+yaw = -41
+scale = 110
+
+[[object]]
 key = "object.works_shed"
 x = 296
 y = 34
 rot = 0
 
 [[object]]
+key = "object.works_bottles"
+x = 271
+y = 35
+rot = 0
+nudge = [7, -10]
+yaw = -26
+scale = 106
+
+[[object]]
 key = "object.market_lamp"
 x = 272
 y = 35
 rot = 0
+
+[[object]]
+key = "object.works_ember"
+x = 274
+y = 35
+rot = 0
+nudge = [-14, -1]
+scale = 133
+
+[[object]]
+key = "object.works_coal"
+x = 291
+y = 35
+rot = 0
+nudge = [7, -8]
+yaw = 22
+scale = 97
 
 [[object]]
 key = "object.market_lamp"
@@ -529,10 +997,81 @@ y = 35
 rot = 0
 
 [[object]]
+key = "object.works_soot"
+x = 270
+y = 36
+rot = 0
+nudge = [-24, 16]
+yaw = 18
+scale = 141
+
+[[object]]
+key = "object.works_soot"
+x = 275
+y = 36
+rot = 0
+nudge = [20, 19]
+yaw = 39
+scale = 159
+
+[[object]]
+key = "object.works_ember"
+x = 282
+y = 36
+rot = 0
+nudge = [0, 5]
+scale = 121
+
+[[object]]
+key = "object.works_lumps"
+x = 288
+y = 36
+rot = 0
+nudge = [-9, 4]
+yaw = -28
+scale = 116
+
+[[object]]
 key = "object.water_tower"
 x = 290
 y = 36
 rot = 0
+
+[[object]]
+key = "object.works_lumps"
+x = 270
+y = 37
+rot = 0
+nudge = [10, 7]
+yaw = 43
+scale = 71
+
+[[object]]
+key = "object.works_coal"
+x = 270
+y = 38
+rot = 0
+nudge = [-9, -5]
+yaw = 44
+scale = 102
+
+[[object]]
+key = "object.works_soot"
+x = 283
+y = 38
+rot = 0
+nudge = [16, 18]
+yaw = 1
+scale = 150
+
+[[object]]
+key = "object.works_soot"
+x = 289
+y = 38
+rot = 0
+nudge = [-23, -8]
+yaw = -12
+scale = 160
 
 [[object]]
 key = "object.cable_cabinet"
@@ -541,10 +1080,91 @@ y = 38
 rot = 0
 
 [[object]]
+key = "object.works_coal"
+x = 294
+y = 39
+rot = 0
+nudge = [7, 9]
+yaw = -25
+scale = 109
+
+[[object]]
+key = "object.works_soot"
+x = 272
+y = 40
+rot = 0
+nudge = [6, -4]
+yaw = 33
+scale = 115
+
+[[object]]
+key = "object.works_lumps"
+x = 278
+y = 40
+rot = 0
+nudge = [-18, -11]
+yaw = -40
+scale = 86
+
+[[object]]
+key = "object.works_barrow"
+x = 294
+y = 40
+rot = 0
+nudge = [-5, 5]
+yaw = -34
+scale = 98
+
+[[object]]
 key = "object.workbench"
 x = 272
 y = 41
 rot = 0
+
+[[object]]
+key = "object.works_lumps"
+x = 283
+y = 41
+rot = 0
+nudge = [5, 13]
+yaw = -2
+scale = 76
+
+[[object]]
+key = "object.works_lumps"
+x = 294
+y = 41
+rot = 0
+nudge = [-12, -3]
+yaw = -19
+scale = 87
+
+[[object]]
+key = "object.works_lumps"
+x = 272
+y = 42
+rot = 0
+nudge = [8, 16]
+yaw = 35
+scale = 96
+
+[[object]]
+key = "object.works_lumps"
+x = 281
+y = 42
+rot = 0
+nudge = [-10, 5]
+yaw = 26
+scale = 79
+
+[[object]]
+key = "object.works_soot"
+x = 293
+y = 42
+rot = 0
+nudge = [-4, -17]
+yaw = -27
+scale = 134
 
 [[object]]
 key = "object.platform_soot"
@@ -943,10 +1563,46 @@ y = 45
 rot = 0
 
 [[object]]
+key = "object.works_lumps"
+x = 256
+y = 48
+rot = 0
+nudge = [-5, -19]
+yaw = 24
+scale = 107
+
+[[object]]
+key = "object.works_lumps"
+x = 263
+y = 48
+rot = 0
+nudge = [2, 7]
+yaw = 28
+scale = 89
+
+[[object]]
+key = "object.works_lumps"
+x = 286
+y = 48
+rot = 0
+nudge = [12, 6]
+yaw = -20
+scale = 89
+
+[[object]]
 key = "object.terminal"
 x = 260
 y = 49
 rot = 0
+
+[[object]]
+key = "object.works_lumps"
+x = 267
+y = 49
+rot = 0
+nudge = [-16, 17]
+yaw = 11
+scale = 73
 
 [[object]]
 key = "object.coke_slag"
@@ -955,10 +1611,27 @@ y = 49
 rot = 0
 
 [[object]]
+key = "object.works_ember"
+x = 276
+y = 49
+rot = 0
+nudge = [-5, -10]
+scale = 132
+
+[[object]]
 key = "object.coke_slag"
 x = 286
 y = 49
 rot = 0
+
+[[object]]
+key = "object.works_lumps"
+x = 296
+y = 49
+rot = 0
+nudge = [-15, 9]
+yaw = -23
+scale = 99
 
 [[object]]
 key = "object.coke_slag"
@@ -967,10 +1640,28 @@ y = 49
 rot = 0
 
 [[object]]
+key = "object.works_lumps"
+x = 303
+y = 49
+rot = 0
+nudge = [23, 14]
+yaw = 20
+scale = 81
+
+[[object]]
 key = "object.grass_tuft"
 x = 317
 y = 49
 rot = 0
+
+[[object]]
+key = "object.works_coal"
+x = 267
+y = 50
+rot = 0
+nudge = [-8, 5]
+yaw = 5
+scale = 96
 
 [[object]]
 key = "object.coke_slag"
@@ -979,10 +1670,100 @@ y = 50
 rot = 0
 
 [[object]]
+key = "object.works_coal"
+x = 285
+y = 50
+rot = 0
+nudge = [11, 10]
+yaw = -4
+scale = 111
+
+[[object]]
+key = "object.works_lumps"
+x = 290
+y = 50
+rot = 0
+nudge = [-5, -25]
+yaw = -2
+scale = 115
+
+[[object]]
+key = "object.works_bottles"
+x = 297
+y = 50
+rot = 0
+nudge = [-7, 0]
+yaw = 26
+scale = 105
+
+[[object]]
+key = "object.works_coal"
+x = 298
+y = 50
+rot = 0
+nudge = [-12, 11]
+yaw = -9
+scale = 101
+
+[[object]]
+key = "object.works_soot"
+x = 308
+y = 50
+rot = 0
+nudge = [2, -18]
+yaw = 42
+scale = 136
+
+[[object]]
+key = "object.works_soot"
+x = 261
+y = 51
+rot = 0
+nudge = [-12, 19]
+yaw = -1
+scale = 110
+
+[[object]]
 key = "object.vending_machine"
 x = 263
 y = 51
 rot = 0
+
+[[object]]
+key = "object.works_bottles"
+x = 267
+y = 51
+rot = 0
+nudge = [-5, 8]
+yaw = 22
+scale = 99
+
+[[object]]
+key = "object.works_barrow"
+x = 272
+y = 51
+rot = 0
+nudge = [6, -11]
+yaw = -15
+scale = 104
+
+[[object]]
+key = "object.works_coal"
+x = 273
+y = 51
+rot = 0
+nudge = [-2, -3]
+yaw = -16
+scale = 98
+
+[[object]]
+key = "object.works_coal"
+x = 278
+y = 51
+rot = 0
+nudge = [7, -8]
+yaw = 39
+scale = 106
 
 [[object]]
 key = "object.coke_slag"
@@ -991,10 +1772,108 @@ y = 51
 rot = 0
 
 [[object]]
+key = "object.works_bottles"
+x = 287
+y = 51
+rot = 0
+nudge = [11, -8]
+yaw = -34
+scale = 104
+
+[[object]]
+key = "object.works_coal"
+x = 291
+y = 51
+rot = 0
+nudge = [-7, -11]
+yaw = 2
+scale = 116
+
+[[object]]
 key = "object.coke_slag"
 x = 292
 y = 51
 rot = 0
+
+[[object]]
+key = "object.works_lumps"
+x = 294
+y = 51
+rot = 0
+nudge = [12, -20]
+yaw = -2
+scale = 88
+
+[[object]]
+key = "object.works_barrow"
+x = 262
+y = 52
+rot = 0
+nudge = [1, 1]
+yaw = -17
+scale = 103
+
+[[object]]
+key = "object.works_coal"
+x = 263
+y = 52
+rot = 0
+nudge = [-4, 2]
+yaw = -25
+scale = 105
+
+[[object]]
+key = "object.works_coal"
+x = 269
+y = 52
+rot = 0
+nudge = [-10, -10]
+yaw = -31
+scale = 110
+
+[[object]]
+key = "object.works_lumps"
+x = 272
+y = 52
+rot = 0
+nudge = [22, 4]
+yaw = -40
+scale = 104
+
+[[object]]
+key = "object.works_lumps"
+x = 282
+y = 52
+rot = 0
+nudge = [21, 7]
+yaw = -41
+scale = 98
+
+[[object]]
+key = "object.works_soot"
+x = 263
+y = 53
+rot = 0
+nudge = [3, -17]
+yaw = -21
+scale = 135
+
+[[object]]
+key = "object.works_soot"
+x = 267
+y = 53
+rot = 0
+nudge = [-11, 20]
+yaw = -26
+scale = 110
+
+[[object]]
+key = "object.works_ember"
+x = 272
+y = 53
+rot = 0
+nudge = [22, -7]
+scale = 145
 
 [[object]]
 key = "object.burn_barrel"
@@ -1003,10 +1882,45 @@ y = 53
 rot = 0
 
 [[object]]
+key = "object.works_lumps"
+x = 280
+y = 53
+rot = 0
+nudge = [0, -18]
+yaw = 11
+scale = 102
+
+[[object]]
+key = "object.works_lumps"
+x = 289
+y = 53
+rot = 0
+nudge = [18, -15]
+yaw = -4
+scale = 104
+
+[[object]]
+key = "object.works_ember"
+x = 291
+y = 53
+rot = 0
+nudge = [3, -6]
+scale = 134
+
+[[object]]
 key = "object.solar_array"
 x = 292
 y = 53
 rot = 0
+
+[[object]]
+key = "object.works_barrow"
+x = 294
+y = 53
+rot = 0
+nudge = [7, 5]
+yaw = -29
+scale = 96
 
 [[object]]
 key = "object.yard_lamp"
@@ -1015,10 +1929,36 @@ y = 53
 rot = 0
 
 [[object]]
+key = "object.works_coal"
+x = 297
+y = 53
+rot = 0
+nudge = [-7, -2]
+yaw = -35
+scale = 103
+
+[[object]]
+key = "object.works_lumps"
+x = 303
+y = 53
+rot = 0
+nudge = [24, 24]
+yaw = -17
+scale = 113
+
+[[object]]
 key = "object.coke_slag"
 x = 304
 y = 53
 rot = 0
+
+[[object]]
+key = "object.works_ember"
+x = 308
+y = 53
+rot = 0
+nudge = [-10, 4]
+scale = 91
 
 [[object]]
 key = "object.boulder"
@@ -1027,10 +1967,161 @@ y = 54
 rot = 3
 
 [[object]]
+key = "object.works_soot"
+x = 257
+y = 54
+rot = 0
+nudge = [-13, -21]
+yaw = -7
+scale = 140
+
+[[object]]
+key = "object.works_lumps"
+x = 260
+y = 54
+rot = 0
+nudge = [-15, -17]
+yaw = 42
+scale = 73
+
+[[object]]
+key = "object.works_lumps"
+x = 263
+y = 54
+rot = 0
+nudge = [5, -9]
+yaw = -28
+scale = 106
+
+[[object]]
+key = "object.works_barrow"
+x = 280
+y = 54
+rot = 0
+nudge = [-3, 0]
+yaw = 11
+scale = 108
+
+[[object]]
+key = "object.works_coal"
+x = 293
+y = 54
+rot = 0
+nudge = [1, -4]
+yaw = -15
+scale = 108
+
+[[object]]
+key = "object.works_coal"
+x = 306
+y = 54
+rot = 0
+nudge = [-2, -3]
+yaw = -39
+scale = 113
+
+[[object]]
+key = "object.works_lumps"
+x = 308
+y = 54
+rot = 0
+nudge = [2, 9]
+yaw = 13
+scale = 92
+
+[[object]]
+key = "object.works_bottles"
+x = 256
+y = 55
+rot = 0
+nudge = [3, -11]
+yaw = 13
+
+[[object]]
+key = "object.works_ember"
+x = 257
+y = 55
+rot = 0
+nudge = [7, -5]
+scale = 149
+
+[[object]]
+key = "object.works_barrow"
+x = 266
+y = 55
+rot = 0
+nudge = [-4, -9]
+yaw = -16
+scale = 95
+
+[[object]]
 key = "object.yard_lamp"
 x = 267
 y = 55
 rot = 0
+
+[[object]]
+key = "object.works_soot"
+x = 271
+y = 55
+rot = 0
+nudge = [17, -23]
+yaw = -27
+scale = 110
+
+[[object]]
+key = "object.works_coal"
+x = 275
+y = 55
+rot = 0
+nudge = [3, 3]
+yaw = -11
+scale = 103
+
+[[object]]
+key = "object.works_soot"
+x = 278
+y = 55
+rot = 0
+nudge = [23, 6]
+yaw = -13
+scale = 122
+
+[[object]]
+key = "object.works_coal"
+x = 280
+y = 55
+rot = 0
+nudge = [5, 5]
+yaw = -38
+scale = 96
+
+[[object]]
+key = "object.works_lumps"
+x = 290
+y = 55
+rot = 0
+nudge = [2, 13]
+yaw = 23
+scale = 114
+
+[[object]]
+key = "object.works_lumps"
+x = 296
+y = 55
+rot = 0
+nudge = [-19, -22]
+yaw = -21
+scale = 74
+
+[[object]]
+key = "object.works_lumps"
+x = 265
+y = 56
+rot = 0
+nudge = [-16, -11]
+yaw = -22
+scale = 85
 
 [[object]]
 key = "object.coke_oven"
@@ -1051,10 +2142,62 @@ y = 56
 rot = 0
 
 [[object]]
+key = "object.works_soot"
+x = 281
+y = 56
+rot = 0
+nudge = [17, 2]
+yaw = -28
+scale = 153
+
+[[object]]
 key = "object.coke_oven"
 x = 282
 y = 56
 rot = 0
+
+[[object]]
+key = "object.works_barrow"
+x = 285
+y = 56
+rot = 0
+nudge = [10, 3]
+yaw = 19
+
+[[object]]
+key = "object.works_soot"
+x = 286
+y = 56
+rot = 0
+nudge = [-7, 21]
+yaw = 23
+scale = 112
+
+[[object]]
+key = "object.works_coal"
+x = 291
+y = 56
+rot = 0
+nudge = [-7, 11]
+yaw = -36
+scale = 113
+
+[[object]]
+key = "object.works_lumps"
+x = 292
+y = 56
+rot = 0
+nudge = [-17, 16]
+yaw = -8
+scale = 113
+
+[[object]]
+key = "object.works_ember"
+x = 297
+y = 56
+rot = 0
+nudge = [-15, -15]
+scale = 149
 
 [[object]]
 key = "object.dead_tree"
@@ -1069,10 +2212,55 @@ y = 56
 rot = 3
 
 [[object]]
+key = "object.works_lumps"
+x = 256
+y = 57
+rot = 0
+nudge = [-21, -11]
+yaw = -19
+scale = 91
+
+[[object]]
+key = "object.works_lumps"
+x = 259
+y = 57
+rot = 0
+nudge = [13, 6]
+yaw = 40
+scale = 108
+
+[[object]]
+key = "object.works_lumps"
+x = 286
+y = 57
+rot = 0
+nudge = [-23, -6]
+yaw = 36
+scale = 107
+
+[[object]]
 key = "object.chimney"
 x = 290
 y = 57
 rot = 0
+
+[[object]]
+key = "object.works_bottles"
+x = 295
+y = 57
+rot = 0
+nudge = [-6, -7]
+yaw = -13
+scale = 96
+
+[[object]]
+key = "object.works_coal"
+x = 296
+y = 57
+rot = 0
+nudge = [11, -4]
+yaw = 18
+scale = 107
 
 [[object]]
 key = "object.chimney"
@@ -1081,16 +2269,281 @@ y = 57
 rot = 0
 
 [[object]]
+key = "object.works_lumps"
+x = 300
+y = 57
+rot = 0
+nudge = [-3, -6]
+yaw = 45
+scale = 114
+
+[[object]]
+key = "object.works_lumps"
+x = 304
+y = 57
+rot = 0
+nudge = [12, -22]
+yaw = 37
+scale = 70
+
+[[object]]
+key = "object.works_lumps"
+x = 309
+y = 57
+rot = 0
+nudge = [-17, -21]
+yaw = 7
+scale = 91
+
+[[object]]
+key = "object.works_soot"
+x = 309
+y = 57
+rot = 0
+nudge = [-24, -16]
+yaw = -9
+scale = 123
+
+[[object]]
+key = "object.works_soot"
+x = 258
+y = 58
+rot = 0
+nudge = [-1, -13]
+yaw = 13
+scale = 105
+
+[[object]]
+key = "object.works_soot"
+x = 263
+y = 58
+rot = 0
+nudge = [11, -10]
+yaw = -31
+scale = 143
+
+[[object]]
+key = "object.works_lumps"
+x = 266
+y = 58
+rot = 0
+nudge = [17, -22]
+yaw = -14
+scale = 103
+
+[[object]]
+key = "object.works_bottles"
+x = 270
+y = 58
+rot = 0
+nudge = [-3, -2]
+yaw = 3
+scale = 109
+
+[[object]]
+key = "object.works_coal"
+x = 272
+y = 58
+rot = 0
+nudge = [1, 1]
+yaw = -41
+
+[[object]]
+key = "object.works_barrow"
+x = 274
+y = 58
+rot = 0
+nudge = [-7, -5]
+yaw = -21
+scale = 108
+
+[[object]]
+key = "object.works_lumps"
+x = 275
+y = 58
+rot = 0
+nudge = [23, 11]
+yaw = -14
+scale = 102
+
+[[object]]
+key = "object.works_coal"
+x = 276
+y = 58
+rot = 0
+nudge = [-3, 11]
+yaw = 5
+scale = 110
+
+[[object]]
+key = "object.works_bottles"
+x = 280
+y = 58
+rot = 0
+nudge = [0, -11]
+yaw = 31
+scale = 105
+
+[[object]]
+key = "object.works_lumps"
+x = 282
+y = 58
+rot = 0
+nudge = [11, 3]
+yaw = 5
+scale = 72
+
+[[object]]
+key = "object.works_soot"
+x = 284
+y = 58
+rot = 0
+nudge = [11, -9]
+yaw = -39
+scale = 155
+
+[[object]]
+key = "object.works_bottles"
+x = 288
+y = 58
+rot = 0
+nudge = [0, 10]
+yaw = 1
+scale = 108
+
+[[object]]
+key = "object.works_coal"
+x = 289
+y = 58
+rot = 0
+nudge = [-10, 2]
+yaw = -9
+scale = 96
+
+[[object]]
+key = "object.works_soot"
+x = 293
+y = 58
+rot = 0
+nudge = [-8, 16]
+yaw = -33
+scale = 142
+
+[[object]]
+key = "object.works_coal"
+x = 299
+y = 58
+rot = 0
+nudge = [11, 8]
+yaw = 27
+scale = 97
+
+[[object]]
+key = "object.works_lumps"
+x = 302
+y = 58
+rot = 0
+nudge = [-23, -16]
+yaw = -23
+scale = 109
+
+[[object]]
 key = "object.grass_tuft"
 x = 318
 y = 58
 rot = 0
 
 [[object]]
+key = "object.works_lumps"
+x = 260
+y = 59
+rot = 0
+nudge = [-13, 24]
+yaw = 25
+scale = 101
+
+[[object]]
+key = "object.works_lumps"
+x = 269
+y = 59
+rot = 0
+nudge = [-6, 20]
+yaw = 20
+scale = 95
+
+[[object]]
+key = "object.works_soot"
+x = 269
+y = 59
+rot = 0
+nudge = [-24, -21]
+yaw = -15
+scale = 124
+
+[[object]]
+key = "object.works_lumps"
+x = 306
+y = 59
+rot = 0
+nudge = [-4, 14]
+yaw = 10
+scale = 77
+
+[[object]]
+key = "object.works_ember"
+x = 262
+y = 60
+rot = 0
+nudge = [19, 1]
+scale = 125
+
+[[object]]
+key = "object.works_ember"
+x = 272
+y = 60
+rot = 0
+nudge = [-2, -1]
+scale = 127
+
+[[object]]
+key = "object.works_ember"
+x = 281
+y = 60
+rot = 0
+nudge = [-5, 0]
+scale = 112
+
+[[object]]
+key = "object.works_lumps"
+x = 288
+y = 60
+rot = 0
+nudge = [23, 14]
+yaw = -17
+scale = 108
+
+[[object]]
 key = "object.grass_tuft"
 x = 259
 y = 61
 rot = 2
+
+[[object]]
+key = "object.works_ember"
+x = 292
+y = 61
+rot = 0
+nudge = [10, 21]
+scale = 113
+
+[[object]]
+key = "object.works_soot"
+x = 305
+y = 61
+rot = 0
+nudge = [21, 13]
+yaw = -41
+scale = 119
 
 [[object]]
 key = "object.crate"

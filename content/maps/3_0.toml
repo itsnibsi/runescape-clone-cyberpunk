@@ -565,6 +565,24 @@ y = 27
 rot = 1
 
 [[object]]
+key = "object.works_soot"
+x = 253
+y = 27
+rot = 0
+nudge = [-4, -2]
+yaw = -31
+scale = 149
+
+[[object]]
+key = "object.works_lumps"
+x = 254
+y = 27
+rot = 0
+nudge = [-11, -6]
+yaw = 19
+scale = 73
+
+[[object]]
 key = "object.grass_tuft"
 x = 193
 y = 28
@@ -589,10 +607,28 @@ y = 29
 rot = 0
 
 [[object]]
+key = "object.works_lumps"
+x = 250
+y = 29
+rot = 0
+nudge = [8, 9]
+yaw = 35
+scale = 89
+
+[[object]]
 key = "object.bush"
 x = 219
 y = 30
 rot = 2
+
+[[object]]
+key = "object.works_soot"
+x = 250
+y = 30
+rot = 0
+nudge = [-15, -1]
+yaw = 32
+scale = 158
 
 [[object]]
 key = "object.grass_tuft"
@@ -601,10 +637,55 @@ y = 31
 rot = 1
 
 [[object]]
+key = "object.works_lumps"
+x = 247
+y = 31
+rot = 0
+nudge = [-21, 20]
+yaw = -24
+scale = 74
+
+[[object]]
+key = "object.works_lumps"
+x = 252
+y = 31
+rot = 0
+nudge = [-4, 3]
+yaw = 44
+scale = 86
+
+[[object]]
+key = "object.works_lumps"
+x = 246
+y = 33
+rot = 0
+nudge = [-2, 12]
+yaw = 16
+scale = 117
+
+[[object]]
+key = "object.works_lumps"
+x = 253
+y = 34
+rot = 0
+nudge = [-4, -16]
+yaw = -18
+scale = 83
+
+[[object]]
 key = "object.works_shed"
 x = 254
 y = 34
 rot = 0
+
+[[object]]
+key = "object.works_lumps"
+x = 251
+y = 35
+rot = 0
+nudge = [23, -9]
+yaw = -10
+scale = 91
 
 [[object]]
 key = "object.grass_tuft"
@@ -619,6 +700,24 @@ y = 37
 rot = 0
 
 [[object]]
+key = "object.works_barrow"
+x = 250
+y = 37
+rot = 0
+nudge = [7, 6]
+yaw = -21
+scale = 99
+
+[[object]]
+key = "object.works_lumps"
+x = 253
+y = 37
+rot = 0
+nudge = [-16, -11]
+yaw = 32
+scale = 73
+
+[[object]]
 key = "object.grass_tuft"
 x = 194
 y = 38
@@ -629,6 +728,24 @@ key = "object.grass_tuft"
 x = 247
 y = 38
 rot = 2
+
+[[object]]
+key = "object.works_coal"
+x = 250
+y = 38
+rot = 0
+nudge = [-10, -5]
+yaw = -23
+scale = 96
+
+[[object]]
+key = "object.works_soot"
+x = 253
+y = 38
+rot = 0
+nudge = [0, 23]
+yaw = -2
+scale = 107
 
 [[object]]
 key = "object.dead_tree"
@@ -647,6 +764,15 @@ key = "object.derailed_wagon"
 x = 238
 y = 39
 rot = 1
+
+[[object]]
+key = "object.works_soot"
+x = 249
+y = 39
+rot = 0
+nudge = [-11, -5]
+yaw = -43
+scale = 145
 
 [[object]]
 key = "object.dead_tree"
@@ -707,6 +833,24 @@ key = "object.grass_tuft"
 x = 252
 y = 41
 rot = 1
+
+[[object]]
+key = "object.works_soot"
+x = 252
+y = 41
+rot = 0
+nudge = [-24, -4]
+yaw = -44
+scale = 127
+
+[[object]]
+key = "object.works_soot"
+x = 248
+y = 42
+rot = 0
+nudge = [-17, 12]
+yaw = -30
+scale = 148
 
 [[object]]
 key = "object.rail"
@@ -1093,6 +1237,14 @@ y = 45
 rot = 0
 
 [[object]]
+key = "object.works_ember"
+x = 254
+y = 48
+rot = 0
+nudge = [-3, -22]
+scale = 141
+
+[[object]]
 key = "object.derailed_wagon"
 x = 214
 y = 49
@@ -1103,6 +1255,15 @@ key = "object.grass_tuft"
 x = 253
 y = 49
 rot = 3
+
+[[object]]
+key = "object.works_lumps"
+x = 247
+y = 50
+rot = 0
+nudge = [-5, -21]
+yaw = 14
+scale = 80
 
 [[object]]
 key = "object.derailed_wagon"
@@ -1117,10 +1278,36 @@ y = 51
 rot = 0
 
 [[object]]
+key = "object.works_ember"
+x = 248
+y = 51
+rot = 0
+nudge = [3, -16]
+scale = 118
+
+[[object]]
+key = "object.works_barrow"
+x = 251
+y = 51
+rot = 0
+nudge = [11, -9]
+yaw = 13
+scale = 108
+
+[[object]]
 key = "object.manhole"
 x = 206
 y = 52
 rot = 0
+
+[[object]]
+key = "object.works_coal"
+x = 253
+y = 52
+rot = 0
+nudge = [4, 3]
+yaw = 28
+scale = 95
 
 [[object]]
 key = "object.dead_tree"
@@ -1171,6 +1358,24 @@ y = 54
 rot = 0
 
 [[object]]
+key = "object.works_soot"
+x = 250
+y = 54
+rot = 0
+nudge = [-23, 21]
+yaw = 23
+scale = 133
+
+[[object]]
+key = "object.works_coal"
+x = 255
+y = 54
+rot = 0
+nudge = [5, -8]
+yaw = 42
+scale = 118
+
+[[object]]
 key = "object.signal_box"
 x = 195
 y = 55
@@ -1193,6 +1398,14 @@ key = "object.crate"
 x = 211
 y = 55
 rot = 0
+
+[[object]]
+key = "object.works_lumps"
+x = 247
+y = 55
+rot = 0
+nudge = [0, 5]
+scale = 108
 
 [[object]]
 key = "object.bush"
@@ -1219,6 +1432,15 @@ y = 56
 rot = 0
 
 [[object]]
+key = "object.works_lumps"
+x = 249
+y = 56
+rot = 0
+nudge = [-8, -1]
+yaw = -36
+scale = 76
+
+[[object]]
 key = "object.grass_tuft"
 x = 206
 y = 57
@@ -1235,6 +1457,24 @@ key = "object.boulder"
 x = 228
 y = 57
 rot = 3
+
+[[object]]
+key = "object.works_lumps"
+x = 248
+y = 58
+rot = 0
+nudge = [-6, -12]
+yaw = -30
+scale = 88
+
+[[object]]
+key = "object.works_soot"
+x = 254
+y = 58
+rot = 0
+nudge = [9, 10]
+yaw = -6
+scale = 152
 
 [[object]]
 key = "object.grass_tuft"
@@ -1265,6 +1505,23 @@ key = "object.grass_tuft"
 x = 233
 y = 60
 rot = 1
+
+[[object]]
+key = "object.works_ember"
+x = 247
+y = 60
+rot = 0
+nudge = [24, 12]
+scale = 80
+
+[[object]]
+key = "object.works_soot"
+x = 249
+y = 60
+rot = 0
+nudge = [13, 17]
+yaw = 11
+scale = 150
 
 [[object]]
 key = "object.boulder"

@@ -700,7 +700,7 @@ def paving(m, rng):
 
 
 L_COAL = linear([(0.035, 0.033, 0.035), (0.06, 0.055, 0.055), (0.09, 0.08, 0.075)])
-L_SOOT = linear([(0.07, 0.06, 0.06), (0.10, 0.085, 0.08), (0.05, 0.045, 0.045)])
+L_SOOT = linear([(0.20, 0.17, 0.16), (0.24, 0.20, 0.185), (0.17, 0.145, 0.14)])
 L_CINDER = linear([(0.15, 0.12, 0.11), (0.20, 0.14, 0.11), (0.11, 0.10, 0.10)])
 L_TIE = linear([(0.13, 0.09, 0.06), (0.17, 0.12, 0.07), (0.10, 0.075, 0.055)])
 L_CASES = linear([(0.28, 0.10, 0.06), (0.13, 0.20, 0.21), (0.36, 0.27, 0.12), (0.22, 0.19, 0.15)])
@@ -766,10 +766,10 @@ def bottles(m, rng):
 
 
 def soot(m, rng):
-    for _ in range(34):
-        r = rng.uniform(0, 1) ** 0.6
+    for _ in range(60):
+        r = rng.uniform(0, 1) ** 0.8
         t = rng.uniform(0, math.tau)
-        s = rng.uniform(0.3, 0.62)
+        s = rng.uniform(0.1, 0.3)
         m.box((math.cos(t) * r * 1.05, math.sin(t) * r * 0.8, 0.008 + rng.uniform(0, 0.006)), (s, s * 0.75, 0.014), L_SOOT, (0, 0, rng.uniform(0, math.tau)))
 
 
