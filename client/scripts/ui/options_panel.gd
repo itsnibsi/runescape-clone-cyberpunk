@@ -26,6 +26,7 @@ signal click_through_toggled(on: bool)
 signal accessibility_toggled(name: String, on: bool)
 signal overlay_toggled(name: String, on: bool)
 signal render_mode_picked(name: String)
+signal render_kind_toggled(kind: String, shown: bool)
 signal render_reset
 ## A developer command to send, such as `::tick pause`.
 signal command_pressed(text: String)
@@ -51,6 +52,7 @@ var _dev_view := {}  # mode -> Button
 var _boxes := {}  # overlay name -> CheckBox
 var _commands := {}  # command -> Button
 var _render_modes := {}  # mode name -> Button
+var _render_kinds := {}  # kind -> CheckBox
 var _scale := HSlider.new()
 var _scale_label := Label.new()
 var _opacity := HSlider.new()
@@ -64,9 +66,10 @@ var _key_buttons := {}  # "action:index" -> Button
 var _waiting := ""  # the key button waiting for a press, as "action:index"
 var _notice := Label.new()
 
-## `overlays` and `render_modes` are `name -> title`; `developer` adds the Developer page; `binds` (a `keybinds.gd`) adds
+## `overlays`, `render_modes` and `render_kinds` are `name -> title`; `developer` adds the Developer page; `binds` (a `keybinds.gd`) adds
 ## Controls.
-func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null, render_modes: Dictionary = {}) -> void:
+func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null, render_modes: Dictionary = {},
+		render_kinds: Dictionary = {}) -> void:
 	super("Settings", Vector2(WIDTH, 0.0))
 	dock_left(WIDTH)
 	body.add_theme_constant_override(&"separation", UiTheme.GAP)
@@ -139,7 +142,7 @@ func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null,
 	if developer:
 		var dev := figures
 		if not render_modes.is_empty():
-			_build_render(dev, render_modes)
+			_build_render(dev, render_modes, render_kinds)
 		dev.add_child(_heading("Overlays"))
 		for name: String in overlays:
 			var box := CheckBox.new()
@@ -159,7 +162,7 @@ func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null,
 		dev.add_child(creatures)
 	show_page("Graphics")
 
-func _build_render(page: Control, modes: Dictionary) -> void:
+func _build_render(page: Control, modes: Dictionary, kinds: Dictionary) -> void:
 	page.add_child(_heading("View as"))
 	var row := HFlowContainer.new()
 	var group := ButtonGroup.new()
@@ -170,17 +173,32 @@ func _build_render(page: Control, modes: Dictionary) -> void:
 		row.add_child(button)
 		_render_modes[name] = button
 	page.add_child(row)
+	if not kinds.is_empty():
+		page.add_child(_heading("Show"))
+	for kind: String in kinds:
+		var box := CheckBox.new()
+		box.text = kinds[kind]
+		box.focus_mode = Control.FOCUS_NONE
+		box.set_pressed_no_signal(true)
+		box.toggled.connect(func(on: bool) -> void: render_kind_toggled.emit(kind, on))
+		page.add_child(box)
+		_render_kinds[kind] = box
 	var reset := _button("Reset", func() -> void: render_reset.emit())
 	reset.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	page.add_child(reset)
 
-## Show the rendering mode that is on, without saying that anything was picked.
-func show_render(mode: String) -> void:
+## Show the rendering mode and kinds that are on, without saying that anything was picked.
+func show_render(mode: String, hidden: Array = []) -> void:
+	for kind: String in _render_kinds:
+		_render_kinds[kind].set_pressed_no_signal(not hidden.has(kind))
 	for name: String in _render_modes:
 		_render_modes[name].set_pressed_no_signal(name == mode)
 
 func render_mode_button(name: String) -> Button:
 	return _render_modes.get(name)
+
+func render_kind_box(kind: String) -> CheckBox:
+	return _render_kinds.get(kind)
 
 func _note(text: String) -> Label:
 	var note := Label.new()

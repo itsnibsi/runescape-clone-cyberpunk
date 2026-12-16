@@ -1,8 +1,20 @@
 extends Node
-## Developer rendering modes: the running game as wireframe, clay, normals and so on. Only the picture changes, and
-## nothing is remembered between launches.
+## Developer rendering modes: the running game as wireframe, clay, normals and so on, and whole kinds of thing hidden.
+## Only the picture changes, and nothing is remembered between launches. A kind is a render layer the camera can leave
+## out, so what streams in later obeys and nothing is rebuilt.
 
 signal changed
+
+const EntityView := preload("res://scripts/entity_view.gd")
+
+## `name -> [what the settings screen calls it, its render layer (1 to 20)]`, in the order shown.
+const KINDS := {
+	"terrain": ["Terrain", 11],
+	"water": ["Water", 12],
+	"scenery": ["Scenery and buildings", 13],
+	"characters": ["Characters", 14],
+	"items": ["Items on the ground", 15],
+}
 
 ## `name -> [what the settings screen calls it, the viewport's debug draw]`, in the order shown.
 const MODES := {
@@ -15,11 +27,56 @@ const MODES := {
 }
 
 var mode := "game"
+var _world: Node3D
+var _hidden := {}  # kind -> true
 
-func _init() -> void:
+func _init(world: Node3D) -> void:
+	_world = world
+
 	# A mesh only gets its wireframe if this is on when the mesh is made, so it comes before the map is built.
 	if OS.is_debug_build():
 		RenderingServer.set_debug_generate_wireframes(true)
+
+func _ready() -> void:
+	get_tree().node_added.connect(_on_node_added)
+
+func _on_node_added(node: Node) -> void:
+	if not node is GeometryInstance3D or not _world.is_ancestor_of(node):
+		return
+	var kind := kind_of(node)
+	if not kind.is_empty():
+		(node as GeometryInstance3D).layers = 1 << (KINDS[kind][1] - 1)
+
+## What `node` is drawn as part of, or "" for what is always drawn (markers, overlays, weather).
+func kind_of(node: Node) -> String:
+	var at := node
+	while at != null and at != _world:
+		if at.has_meta("render_kind"):
+			return at.get_meta("render_kind")
+		if at.get_script() == EntityView:
+			return "characters"
+		if at == _world.map:
+			return "scenery"
+		if at == _world._horizon:
+			return "terrain"
+		if at == _world.ground or at == _world.cache:
+			return "items"
+		at = at.get_parent()
+	return ""
+
+func is_shown(kind: String) -> bool:
+	return not _hidden.has(kind)
+
+func set_shown(kind: String, shown: bool) -> void:
+	if not KINDS.has(kind):
+		return
+	if shown:
+		_hidden.erase(kind)
+	else:
+		_hidden[kind] = true
+	var camera: Camera3D = _world.rig.camera
+	camera.set_cull_mask_value(KINDS[kind][1], shown)
+	changed.emit()
 
 ## The viewport outlives the world (logging out), so it is handed back as it was.
 func _exit_tree() -> void:
@@ -35,7 +92,16 @@ func set_mode(name: String) -> bool:
 	return true
 
 func reset() -> void:
+	for kind: String in _hidden.keys():
+		set_shown(kind, true)
 	set_mode("game")
+
+## `name -> title`, for the settings screen.
+static func kind_titles() -> Dictionary:
+	var titles := {}
+	for name: String in KINDS:
+		titles[name] = KINDS[name][0]
+	return titles
 
 ## `name -> title`, for the settings screen.
 static func mode_titles() -> Dictionary:

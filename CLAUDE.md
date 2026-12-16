@@ -59,14 +59,19 @@ Netrunning and other regions come later.
 - Rust: use the LSP tool (definition, references, hover; `rust-analyzer-lsp` plugin) instead of reading whole files
   to follow a symbol.
 - Path rules in `.claude/rules/` load with the files they cover; they name the one doc to read first.
-- Skills: `/plan` (write a plan for approval), `/verify` (proportionate checks), `/handoff` (update STATUS, commit).
+- Skills: `/plan` (write a plan for approval), `/verify` (checks at commit), `/handoff` (update STATUS, commit).
 
 ## How to work
 | Change | Process | Checking |
 |---|---|---|
-| Small (tweak, clear fix) | just do it | `studio check --changed` |
-| Feature | `/plan`: about 40 lines, no code; user approves | tests first for game logic; `studio check` |
-| Risky (saves, items, economy, protocol) | same | tests, `studio check`, one review of the diff |
+| Small (tweak, clear fix, look and feel) | just do it | none until commit; GDScript: `studio godot scripts` |
+| Feature | `/plan`: about 40 lines, no code; user approves | compile while working; tests at commit; launch it for the user |
+| Risky (saves, items, economy, protocol) | same | tests first, `studio check`, one review of the diff |
+
+- **Don't make the user wait on checks.** Iterate without running tests or smoke runs; react when something breaks.
+  At commit run `studio check --changed`; the full `studio check` is for risky work and before a push.
+- **When a feature or part is finished in your opinion, launch the game for the user to test** and say what to try
+  (`docs/tech/godot-tools.md` > Playing). Their playtest is the check for look, feel and behaviour.
 
 - The code bar (lints, error handling, tests, review): `docs/tech/quality.md`.
 - Plans go in `docs/plans/YYYY-MM-DD-<feature>.md` with frontmatter status, and move to `docs/plans/done/` when
@@ -77,7 +82,7 @@ Netrunning and other regions come later.
   what its docs get wrong, and tick milestone boxes only once the user is satisfied in play.
 - Lore, naming, tone and feel are the user's call: propose options with a recommendation, then wait. Technical decisions
   are yours: record why in `docs/tech/decisions/NNNN-<title>.md` and tell the user in one line.
-- Verify before claiming: run the checks above; for Godot, `studio godot <mode>` or the relevant scene.
+- Claim only what was checked: say so when something is untested or only compiled.
 - Budget: server tick under 50 ms at slice scale, client at 60 fps on mid-range hardware.
 
 ## Read first

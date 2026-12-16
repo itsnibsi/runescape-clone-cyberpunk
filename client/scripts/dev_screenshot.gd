@@ -71,6 +71,9 @@ func run(args: PackedStringArray) -> void:
 	for a in args:
 		if a.begins_with("--cmd="):
 			for command in a.substr("--cmd=".length()).split(";"):
+				if command.strip_edges().begins_with("::view "):  # the client's own command
+					world._say(command.strip_edges())
+					continue
 				conn.say(command.strip_edges())
 				await get_tree().create_timer(0.5).timeout
 	var peer: Node = ClassDB.instantiate("GameConnection")

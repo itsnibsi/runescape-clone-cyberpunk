@@ -234,7 +234,7 @@ func _ready() -> void:
 	_clock = Time.get_ticks_msec()
 	_clock_last = _clock
 	if OS.is_debug_build():  # before any mesh is made, for the wireframes
-		dev_render = DevRender.new()
+		dev_render = DevRender.new(self)
 		add_child(dev_render)
 	Cursors.use()
 	_build_environment()
@@ -272,12 +272,14 @@ func _ready() -> void:
 	help.show_commands(conn.commands())
 	if OS.is_debug_build():
 		chat.completions = PackedStringArray(conn.commands().map(func(c: Dictionary) -> String: return c.name))
-		chat.completions.append_array(["::show", "::shot", "::plan"])
+		chat.completions.append_array(["::show", "::shot", "::plan", "::view"])
 		help.show_places(conn.places())
 		help.show_commands([{"name": "::show", "args": "<%s> | off" % "|".join(DevOverlays.NAMES.keys()),
 			"does": "Switch a debug overlay on or off. Also under Settings in the Esc screen."},
 			{"name": "::shot", "args": "[name] [seconds]", "does": "Save a screenshot to target/shots/ in the repository."},
-			{"name": "::plan", "args": "", "does": "The world around you from above, color-coded, to compare with a blueprint. Drag, scroll, Esc."}])
+			{"name": "::plan", "args": "", "does": "The world around you from above, color-coded, to compare with a blueprint. Drag, scroll, Esc."},
+			{"name": "::view", "args": "<%s> | reset" % "|".join(DevRender.MODES.keys()),
+				"does": "Draw the world another way. reset also shows anything hidden under Settings."}])
 	_apply_preferences()
 	bank.conn = conn
 	shop.conn = conn
@@ -555,6 +557,9 @@ func _say(text: String) -> bool:
 	if OS.is_debug_build() and (text == "::shot" or text.begins_with("::shot ")):  # and this
 		_shot_command(text.trim_prefix("::shot").strip_edges())
 		return true
+	if dev_render != null and (text == "::view" or text.begins_with("::view ")):
+		_view_command(text.trim_prefix("::view").strip_edges())
+		return true
 	if not _can_send():
 		return false
 	conn.say(text)
@@ -586,6 +591,13 @@ func toggle_plan(span := 120.0) -> void:
 		plan_view.close()
 	elif views.has(conn.own_id()):
 		plan_view.open(_library, Vector2(TileSpace.to_tile(views[conn.own_id()].position)), plane, span)
+
+## `::view <mode> | reset`.
+func _view_command(what: String) -> void:
+	if what == "reset":
+		dev_render.reset()
+	elif not dev_render.set_mode(what):
+		messages.add_line("Usage: ::view <%s> | reset" % "|".join(DevRender.MODES.keys()))
 
 ## `::shot [name] [seconds]`: a frame, now or after that many seconds, as `target/shots/<name>.png` in the repository
 ## (the time if no name).
@@ -1906,11 +1918,15 @@ func _build_ui() -> void:
 	quest_card = QuestCard.new()
 	layer.add_child(quest_card)
 	options = OptionsPanel.new(DevOverlays.NAMES, OS.is_debug_build(), binds,
-		DevRender.mode_titles() if dev_render != null else {})
+		DevRender.mode_titles() if dev_render != null else {},
+		DevRender.kind_titles() if dev_render != null else {})
 	if dev_render != null:
 		options.render_mode_picked.connect(dev_render.set_mode)
+		options.render_kind_toggled.connect(dev_render.set_shown)
 		options.render_reset.connect(dev_render.reset)
-		dev_render.changed.connect(func() -> void: options.show_render(dev_render.mode))
+		dev_render.changed.connect(func() -> void:
+			options.show_render(dev_render.mode, DevRender.KINDS.keys().filter(
+				func(kind: String) -> bool: return not dev_render.is_shown(kind))))
 		options.show_render(dev_render.mode)
 	options.dev_view_picked.connect(func(mode: int) -> void:
 		dev_view.set_mode(mode)

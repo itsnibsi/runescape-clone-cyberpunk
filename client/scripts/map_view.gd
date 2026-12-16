@@ -775,6 +775,7 @@ func _add_ground(job: Dictionary, land: MeshInstance3D) -> void:
 	if land != null:
 		land.material_override = _land_material(job.input.square, job.input.data.rows)
 		land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		land.set_meta("render_kind", "terrain")
 		job.root.add_child(land)
 
 ## Ground with hills: the same as `_tiles`, two triangles a tile with its corners at their heights, split as
@@ -964,6 +965,7 @@ func _water_finish(job: Dictionary) -> void:
 	material.set_shader_parameter("shore_origin", Vector2(square.x * SQUARE - SHORE_MARGIN, -(square.y + 1) * SQUARE - SHORE_MARGIN))
 	water.material_override = material
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	water.set_meta("render_kind", "water")
 	job.root.add_child(water)
 
 ## Whether tile (x, y) is water. `known` holds the rows of this square and its eight neighbours (null where there is
