@@ -24,6 +24,22 @@ roughness = 1.0
 material = SubResource("m2")
 size = Vector3(0.3, 2.8, 0.3)
 
+[sub_resource type="StandardMaterial3D" id="m3"]
+albedo_color = Color(0.68, 0.62, 0.5, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="s3"]
+material = SubResource("m3")
+size = Vector3(7.4, 2.5, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="m4"]
+albedo_color = Color(0.68, 0.62, 0.5, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="s4"]
+material = SubResource("m4")
+size = Vector3(7.4, 2.5, 0.06)
+
 [node name="grey_billboard" type="Node3D"]
 
 [node name="Part0" type="MeshInstance3D" parent="."]
@@ -37,3 +53,11 @@ mesh = SubResource("s1")
 [node name="Part2" type="MeshInstance3D" parent="."]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 3, 1.4, 0)
 mesh = SubResource("s2")
+
+[node name="Part3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0, 4.2, 0.18)
+mesh = SubResource("s3")
+
+[node name="Part4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0, 4.2, -0.18)
+mesh = SubResource("s4")

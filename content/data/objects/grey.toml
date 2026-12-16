@@ -135,6 +135,11 @@ model = "grey/grey_house_i.tscn"
 category = "buildings"
 blocks_walk = false
 
+[object.grey_sign_bel]
+model = "grey/grey_sign_bel.tscn"
+category = "buildings"
+blocks_walk = false
+
 [object.grey_tunnel]
 model = "grey/grey_tunnel.tscn"
 category = "buildings"

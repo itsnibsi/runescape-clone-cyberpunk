@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 37
 npc = 40
-object = 163
+object = 164
 var = 14
 shop = 8
 recipe = 12
@@ -152,6 +152,7 @@ grey_house_f = 151
 grey_house_g = 152
 grey_house_h = 153
 grey_house_i = 161
+grey_sign_bel = 163
 grey_tunnel = 154
 grey_wall_0 = 155
 grey_wall_1 = 156

@@ -26,8 +26,13 @@ const NPC := Color("5fd0ff")
 const FACING := Color("ff3fa4")
 ## Objects with one side meant to be seen get an arrow out of it (a model's front is its +Z): a key containing any of these.
 const HAS_FRONT: Array[String] = [
-	"screen", "terminal", "vending", "timetable", "station_", "billboard", "_sign", "banner", "poster", "camera",
+	"screen", "terminal", "vending", "timetable", "station_", "billboard", "_sign", "banner", "poster", "camera", "lamp",
 ]
+## Meant to be seen from behind as well.
+const TWO_SIDED: Array[String] = ["billboard"]
+const WARN := Color("ff2a2a")
+## How far in front of a thing, in metres, a wall counts as being in its face.
+const CLEAR := 1.5
 const BY_CATEGORY := {
 	"plants": "plant", "props": "prop", "clutter": "prop", "industry": "yard", "salvage": "yard", "vehicles": "yard",
 	"rail": "track", "walls": "wall", "fences": "wall", "cargo": "cargo", "buildings": "building", "lights": "light",
@@ -51,6 +56,9 @@ var _shapes: Array = []  # [kind, PackedVector2Array in tiles]
 var _people: Array = []  # [Vector2 in tiles, name]
 var _names: Array = []  # [Vector2 in tiles, text]
 var _fronts: Array = []  # [Vector2 in tiles, direction in tiles]
+var _warnings: Array = []  # [Vector2 in tiles, what is wrong]
+var _letters := {}  # Vector2i tile -> its ground letter
+var _fronted: Array = []  # [key, index into _shapes, Vector2 middle, Vector2 front]
 var _footprints := {}  # object key -> [kind, Rect2 of the model on x and z] or []
 
 func _init() -> void:
@@ -78,6 +86,9 @@ func _read() -> void:
 	_people.clear()
 	_names.clear()
 	_fronts.clear()
+	_warnings.clear()
+	_letters.clear()
+	_fronted.clear()
 	var middle := Vector2i((_centre / SQUARE).floor())
 	for sx in range(middle.x - REACH, middle.x + REACH + 1):
 		for sy in range(middle.y - REACH, middle.y + REACH + 1):
@@ -89,11 +100,62 @@ func _read() -> void:
 				_read_object(placed)
 			for npc: Dictionary in square.npcs:
 				_people.append([Vector2(npc.x + 0.5, npc.y + 0.5), String(npc.key).trim_prefix("npc.").replace("_", " ")])
+	_check()
+
+## What a person would call misplaced: a front with a wall in its face, and a lamp post out in the open street. Each is
+## marked on the plan and printed, so a screenshot run lists them too.
+func _check() -> void:
+	var solid := {}  # Vector2i of an 8 m cell -> indices into _shapes
+	for i in _shapes.size():
+		if _shapes[i][0] in ["building", "wall", "cargo"] and _shapes[i][2] not in UNNAMED:
+			var bounds := Rect2(_shapes[i][1][0], Vector2.ZERO)
+			for point: Vector2 in _shapes[i][1]:
+				bounds = bounds.expand(point)
+			for x in range(floori(bounds.position.x / 8.0), floori(bounds.end.x / 8.0) + 1):
+				for y in range(floori(bounds.position.y / 8.0), floori(bounds.end.y / 8.0) + 1):
+					solid.get_or_add(Vector2i(x, y), []).append(i)
+	for thing: Array in _fronted:
+		var key: String = thing[0]
+		var at: Vector2 = thing[2]
+		var front: Vector2 = thing[3]
+		if _blocked_ahead(solid, thing[1], at, front):
+			_warn(at, key, "faces a wall")
+		if key.contains("lamp"):
+			var tile := Vector2i(at.floor())
+			var paved := true
+			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				paved = paved and _letters.get(tile + step, "") in ["g", "c"]
+			if paved and not _near_solid(solid, at):
+				_warn(at, key, "in the middle of the street")
+
+func _blocked_ahead(solid: Dictionary, own: int, at: Vector2, front: Vector2) -> bool:
+	var far := 0.6
+	while far <= CLEAR:
+		var point := at + front * far
+		for i: int in solid.get(Vector2i((point / 8.0).floor()), []):
+			if i != own and Geometry2D.is_point_in_polygon(point, _shapes[i][1]):
+				return true
+		far += 0.3
+	return false
+
+func _near_solid(solid: Dictionary, at: Vector2) -> bool:
+	for step: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		var point := at + step
+		for i: int in solid.get(Vector2i((point / 8.0).floor()), []):
+			if Geometry2D.is_point_in_polygon(point, _shapes[i][1]):
+				return true
+	return false
+
+func _warn(at: Vector2, key: String, what: String) -> void:
+	_warnings.append([at, what])
+	print("PLAN_WARN: %s at %d, %d %s" % [key.trim_prefix("object."), floori(at.x), floori(at.y), what])
 
 func _read_ground(origin: Vector2, rows: PackedStringArray) -> void:
 	for row in rows.size():
 		var line := rows[row]
 		var y := origin.y + SQUARE - 1 - row
+		for column in line.length():
+			_letters[Vector2i(int(origin.x) + column, int(y))] = line[column]
 		var from := 0
 		# One rectangle for each run of the same ground.
 		for x in range(1, line.length() + 1):
@@ -117,11 +179,22 @@ func _read_object(placed: Dictionary) -> void:
 	for corner: Vector2 in [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]:
 		var at := standing * Vector3(corner.x, 0.0, corner.y)
 		corners.append(Vector2(at.x, -at.z))
-	_shapes.append([known[0], corners])
+	_shapes.append([known[0], corners, key])
 	for word: String in HAS_FRONT:
 		if key.contains(word):
-			var front := standing.basis.z.normalized()
-			_fronts.append([(corners[0] + corners[2]) / 2.0, Vector2(front.x, -front.z)])
+			var z := standing.basis.z.normalized()
+			var front := Vector2(z.x, -z.z)
+			# A lamp's box is off to one side of its post, so its arrow starts at the post.
+			var at: Vector2 = (corners[0] + corners[2]) / 2.0
+			if key.contains("lamp"):
+				at = Vector2(standing.origin.x, -standing.origin.z)
+			var sides: Array = [front]
+			for both: String in TWO_SIDED:
+				if key.contains(both):
+					sides.append(-front)
+			for side: Vector2 in sides:
+				_fronts.append([at, side])
+				_fronted.append([key, _shapes.size() - 1, at, side])
 			break
 	if known[0] == "building" and box.get_area() > 12.0 and key not in UNNAMED:
 		var words := key.trim_prefix("object.").trim_prefix("grey_").split("_")
@@ -216,6 +289,12 @@ func _draw() -> void:
 		var at: Vector2 = _screen(named[0]) + Vector2(-width / 2.0, 5.0)
 		draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color.BLACK)
 		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+	for warning: Array in _warnings:
+		var at := _screen(warning[0])
+		draw_arc(at, maxf(_zoom * 1.3, 12.0), 0.0, TAU, 32, WARN, 2.5, true)
+		var where := at + Vector2(0.0, maxf(_zoom * 1.3, 12.0) + 14.0)
+		draw_string_outline(font, where, warning[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 5, Color.BLACK)
+		draw_string(font, where, warning[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, WARN)
 	_draw_grid(font)
 	_draw_legend(font)
 
@@ -234,7 +313,7 @@ func _draw_grid(font: Font) -> void:
 		draw_string(font, Vector2(size.x - 26, sy - 3), str(y), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ink)
 
 func _draw_legend(font: Font) -> void:
-	var rows: Array = KINDS.values() + [["People", NPC], ["Which way it faces", FACING], ["Water", GROUND.w]]
+	var rows: Array = KINDS.values() + [["People", NPC], ["Which way it faces", FACING], ["Looks wrong", WARN], ["Water", GROUND.w]]
 	var line := 19.0
 	var corner := Vector2(12, 12)
 	draw_rect(Rect2(corner, Vector2(226, rows.size() * line + 12)), Color(0, 0, 0, 0.72))

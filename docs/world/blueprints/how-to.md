@@ -26,6 +26,8 @@ approves its own work.
 ## Checklist, before showing the user
 
 - Screens, billboards, banners, signs, counters and benches face the people they are for, with room to stand in front.
+- Stand where a player is put down (a cart, a tram, a door): the next place to go is in view or signposted.
+- Lamp posts stand at the edge of a street with the arm over it. The plan view rings the ones that don't in red.
 - Nothing faces a wall, hangs over a roof or cuts through cargo or another building.
 - Places people wait or work (platform, counter, step) still have room for several players.
 - Each view that is meant to be hidden is hidden from every way in, not just the main one. Look for a second path.

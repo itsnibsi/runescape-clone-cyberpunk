@@ -361,9 +361,10 @@ fn the_shipped_stops_all_ride_to_each_other() {
     let cfg = WorldConfig {
         dev: true,
         autosave_ticks: 0,
-        spawn: t(41, 42),
+        spawn: crate::find::beside(&map, "object.station_junction").unwrap(),
         ..WorldConfig::default()
     };
+    let at = crate::find::tile_of(&map, "object.station_junction").unwrap();
     let mut w = TestWorld::with_scene(cfg, map.collision, scene);
     let c = w.join();
     w.step(1);
@@ -372,8 +373,8 @@ fn the_shipped_stops_all_ride_to_each_other() {
         c,
         ClientMessage::InteractObject {
             object: board,
-            x: 41,
-            y: 43,
+            x: at.x,
+            y: at.y,
             option: 0,
             run: true,
         },

@@ -60,6 +60,7 @@ repeated here.
 - From `docs/world/world-plan.md`: far landmarks at their true positions (replacing the skyline ring in `horizon.gd`),
   region data with names shown on entry, a biome brush in the palette dock, faction reputation as a word, PvP inside
   the Cordon behind one switch.
+- Market town: `::plan` flags four lamps standing in the middle of a street and two signs facing a wall (`PLAN_WARN` lines). Fix when the market is rebuilt from its blueprint. (2026-12-16)
 - Round off terrain edges (shorelines, paths, grass into dirt) instead of stair-stepped tiles: diagonals at least, or smooth curves. Likely drawing only, with the tiles staying square for walking and clicking. Nice to have. (2026-12-16, user)
 - Terrain height parts 3 and 4: cliff faces, bank dressing, bridges to walk under (`done/2026-12-10-terrain-height.md`).
 - Maps: downloading squares from a server, piece thumbnails in the palette, an editor outside Godot.

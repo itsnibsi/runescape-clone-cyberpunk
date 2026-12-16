@@ -4105,12 +4105,6 @@ y = -1
 rot = 0
 
 [[object]]
-key = "object.yard_lamp"
-x = 44
-y = -1
-rot = 0
-
-[[object]]
 key = "object.bush"
 x = 61
 y = -1

@@ -3,12 +3,11 @@ description = "Reading the junction board and riding to the cokeworks."
 seed = 1
 
 [start]
-at = [41, 44, 0]
+at = "object.station_junction"
 
 [[step]]
 do = "interact"
 object = "object.station_junction"
-at = [41, 43]
 
 [[step]]
 do = "ride"
