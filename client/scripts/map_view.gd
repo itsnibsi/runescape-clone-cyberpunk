@@ -28,10 +28,14 @@ const BUDGET_USEC := 3000
 const OWED_BUDGET_USEC := 8000
 ## Children of a square left behind that are freed in one frame; a whole square at once took up to 18 ms.
 const FREE_CHUNK := 100
+## Frames left alone after a square is put in the tree. The renderer pays for a new square over more than one frame, and
+## squares attached back to back after a jump stacked into 40 to 50 ms frames.
+const ATTACH_GAP := 2
 
 var _built := {}  # Vector3i (sx, sy, plane) -> Node3D, in the tree or waiting beside it
 var _shown := {}  # Vector3i -> true, for those in the tree
-var _waiting: Array[Vector3i] = []  # built squares to put in the tree, one a frame
+var _waiting: Array[Vector3i] = []  # built squares to put in the tree, one at a time, `ATTACH_GAP` frames apart
+var _attach_wait := 0
 var _stale: Array[Node3D] = []  # squares left far behind, to free one a frame
 var _jobs := {}  # Vector3i -> a half-built square: {input, root, step}
 var _data := {}  # Vector3i -> the library's dictionary for it ({} where there is no map), read on the main thread
@@ -106,9 +110,11 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 		for key: Vector3i in _near:
 			if _built.has(key) and not _shown.has(key) and not _waiting.has(key):
 				_waiting.append(key)
-		if not _waiting.is_empty():
+		_attach_wait -= 1
+		if not _waiting.is_empty() and _attach_wait < 0:
 			_attach(_waiting.pop_front())
-		elif not _stale.is_empty():
+			_attach_wait = ATTACH_GAP
+		elif not _stale.is_empty() and _waiting.is_empty():
 			_free_some()
 		else:
 			_build_ahead()
