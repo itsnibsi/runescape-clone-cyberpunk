@@ -974,6 +974,7 @@ func _handle_event(event: Dictionary) -> void:
 		"vars":
 			map.apply_vars(event.values)
 			guide.set_vars(event.values)
+			_mark_quests()
 			_show_journal()
 			_announce_quests()
 			var style_var: int = _library.id_of("var.combat_style")
@@ -984,6 +985,7 @@ func _handle_event(event: Dictionary) -> void:
 				character.show_playtime(event.values[played_var])
 		"inventory":
 			guide.set_carried(event.items)
+			_mark_quests()
 			_show_journal()
 			bank.carried.show_items(event.items)
 			shop.show_carried(event.items)
@@ -1216,7 +1218,17 @@ func _add_npc(id: int, content_id: int) -> void:
 		return
 	_add_view(id, false, def.name, def.model)
 	views[id].stand_facing(def.facing)
+	views[id].set_role(def.get("role", ""))
 	npcs[id] = def
+	npcs[id]["content"] = content_id
+	views[id].set_quest_mark(guide.marks().get(content_id, ""))
+
+## Puts the right quest mark, or none, over everyone in view.
+func _mark_quests() -> void:
+	var marks: Dictionary = guide.marks()
+	for id: int in npcs:
+		if views.has(id):
+			views[id].set_quest_mark(marks.get(npcs[id].content, ""))
 
 func _add_view(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	if views.has(id):

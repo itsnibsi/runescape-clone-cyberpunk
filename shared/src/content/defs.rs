@@ -248,6 +248,9 @@ pub struct NpcDef {
     /// A knocked-out player may wake where this one stands: the nearest such place is theirs.
     #[serde(default)]
     pub clinic: bool,
+    /// Who they are in a word or two, under their name: `Bank`, `Clinic`.
+    #[serde(default)]
+    pub role: String,
 }
 
 /// Something made at a station out of other things.
@@ -474,6 +477,9 @@ pub struct QuestDef {
     /// Who asked, for the journal.
     #[serde(default)]
     pub giver: String,
+    /// Key of the NPC who gives it, who wears the new-quest mark until it is taken up.
+    #[serde(default)]
+    pub npc: Option<String>,
     /// What has happened, for the journal: every line whose values hold the var's is shown, in order.
     #[serde(default)]
     pub log: Vec<QuestLogDef>,
@@ -518,6 +524,9 @@ pub struct QuestStepDef {
     /// Where, as `[x, y, level]`: the marker goes to the first on the player's level (a ladder or stairs on the way,
     /// when the goal is on another), else to the first.
     pub places: Vec<[i32; 3]>,
+    /// Key of the NPC this step is waiting at, who wears the waiting mark meanwhile.
+    #[serde(default)]
+    pub npc: Option<String>,
 }
 
 /// Something a fighter does on purpose, from the ability bar. `kind` says what it does to adrenaline; the rest are its

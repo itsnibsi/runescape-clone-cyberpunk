@@ -690,6 +690,11 @@
           },
           "type": "array"
         },
+        "role": {
+          "default": "",
+          "description": "Who they are in a word or two, under their name: `Bank`, `Clinic`.",
+          "type": "string"
+        },
         "says": {
           "default": [],
           "description": "What it says when spoken to, one line at a time.",
@@ -875,6 +880,14 @@
         "name": {
           "type": "string"
         },
+        "npc": {
+          "default": null,
+          "description": "Key of the NPC who gives it, who wears the new-quest mark until it is taken up.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "region": {
           "default": "",
           "description": "Where it is, for the journal header.",
@@ -981,6 +994,14 @@
         "having": {
           "default": null,
           "description": "Only while this item is carried.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "npc": {
+          "default": null,
+          "description": "Key of the NPC this step is waiting at, who wears the waiting mark meanwhile.",
           "type": [
             "string",
             "null"

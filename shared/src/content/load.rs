@@ -522,6 +522,13 @@ impl Loader {
                     problems.push((key.clone(), format!("no such item {item:?}")));
                 }
             }
+            let named = quest.npc.iter();
+            let named = named.chain(quest.steps.iter().filter_map(|s| s.npc.as_ref()));
+            for npc in named {
+                if !known(npc, "npc.") {
+                    problems.push((key.clone(), format!("no such npc {npc:?}")));
+                }
+            }
             if !quest.stages.is_empty() {
                 let mut used = BTreeMap::new();
                 for (name, value) in &quest.stages {

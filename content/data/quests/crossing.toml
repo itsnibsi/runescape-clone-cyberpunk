@@ -3,6 +3,7 @@ name = "The level crossing"
 var = "var.crossing"
 start = "Marjorie runs Pleasant Acres, far east along the road. Go and be noticed."
 giver = "Marjorie, Pleasant Acres"
+npc = "npc.acres_chair"
 region = "Pleasant Acres"
 difficulty = "Novice"
 length = "Short"
@@ -44,12 +45,14 @@ text = "I paid the 25 Scrip. Marjorie would still hear an appeal."
 [[quest.crossing.steps]]
 at = [1]
 text = "Answer Marjorie's notice"
+npc = "npc.acres_chair"
 places = [[476, 18, 0], [473, 5, 1], [206, 52, -1]]
 
 [[quest.crossing.steps]]
 at = [2, 3]
 having = "item.crossing_deed"
 text = "Take the deed to Marjorie"
+npc = "npc.acres_chair"
 places = [[476, 18, 0], [473, 5, 1], [206, 52, -1]]
 
 [[quest.crossing.steps]]

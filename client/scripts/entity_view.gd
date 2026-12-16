@@ -67,6 +67,8 @@ var _effects := {}  # word -> seconds left
 var _effect_label: Label3D
 var _tag_height := 0.0
 var _tag: Label3D
+var _role: Label3D
+var _mark: Label3D
 var _targeted := false
 var _mine := false
 var _near := true
@@ -102,6 +104,35 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	_speech.visible = false
 	add_child(_speech)
 
+## Who they are, in a word or two, small under the name.
+func set_role(text: String) -> void:
+	if text.is_empty():
+		return
+	_role = _tag.duplicate()
+	_role.text = text
+	_role.font_size = FONT_SIZE - 7
+	_role.modulate = Color(0.78, 0.72, 0.6)
+	_role.offset = Vector2(0.0, -21.0)
+	_role.visible = _tag.visible
+	add_child(_role)
+
+## The quest mark over the head: "!", "?" or nothing.
+func set_quest_mark(text: String) -> void:
+	if _mark == null:
+		if text.is_empty():
+			return
+		_mark = _tag.duplicate()
+		_mark.font_size = FONT_SIZE * 2
+		_mark.outline_size = 14
+		_mark.modulate = Color(1.0, 0.72, 0.2)
+		_mark.offset = Vector2(0.0, 44.0)
+		add_child(_mark)
+	_mark.text = text
+	_mark.visible = not text.is_empty() and _near
+
+func quest_mark() -> String:
+	return _mark.text if _mark != null else ""
+
 ## Float a line over the head for a few seconds, longer ones for longer; a newer line replaces it.
 func say(text: String) -> void:
 	_speech.text = Markup.strip(text)
@@ -114,6 +145,8 @@ func speech() -> String:
 	return _speech.text if _speech.visible else ""
 
 func _process(delta: float) -> void:
+	if _role != null:
+		_role.visible = _tag.visible
 	if _speech_left > 0.0:
 		_speech_left -= delta
 		if _speech_left <= 0.0:
@@ -163,6 +196,8 @@ func set_near(near: bool) -> void:
 		return
 	_near = near
 	_tag.visible = near and not _targeted and not _mine
+	if _mark != null:
+		_mark.visible = near and not _mark.text.is_empty()
 
 func _show_bar(on: bool) -> void:
 	_bar.visible = on and not _targeted

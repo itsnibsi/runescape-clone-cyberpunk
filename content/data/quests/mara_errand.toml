@@ -3,6 +3,7 @@ name = "Mara's count"
 var = "var.mara_errand"
 start = "Mara, on the square in Brakeman's Cross, is one short of something."
 giver = "Mara, Brakeman's Cross"
+npc = "npc.dockhand_mara"
 region = "Brakeman's Cross"
 difficulty = "Novice"
 length = "Short"
@@ -33,6 +34,7 @@ text = "I gave Mara my number."
 at = [1]
 having = "item.plank"
 text = "Give Mara the plank"
+npc = "npc.dockhand_mara"
 places = [[30, 34, 0]]
 
 [[quest.errand.steps]]
@@ -43,6 +45,7 @@ places = [[18, 16, 0]]
 [[quest.errand.steps]]
 at = [2]
 text = "Answer Mara's question"
+npc = "npc.dockhand_mara"
 places = [[30, 34, 0]]
 
 [[quest.errand.done]]

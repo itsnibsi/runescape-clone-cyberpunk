@@ -65,6 +65,23 @@ func objective(plane: int, preferred := "") -> Dictionary:
 			return {"tile": Vector2i(place.x, place.y), "level": place.z, "text": step.text}
 	return {}
 
+## NPC content id -> "!" for one with a quest to give, "?" for one a quest under way is waiting at.
+func marks() -> Dictionary:
+	var out := {}
+	for quest: Dictionary in quests:
+		var value: int = _vars.get(quest.var, 0)
+		if value == 0:
+			if quest.get("npc", 0) != 0 and not out.has(quest.npc):
+				out[quest.npc] = "!"
+			continue
+		for step: Dictionary in quest.steps:
+			if not step.at.has(value) or (step.having != 0 and not _carried.has(step.having)):
+				continue
+			if step.get("npc", 0) != 0:
+				out[step.npc] = "?"
+			break
+	return out
+
 ## Every quest as `{name, giver, state: "new" | "active" | "done", log, text, step, steps, ending, rewards}` (`step` counts from
 ## 1 while active; `ending` is the last log line and `rewards` the listed ones, once done), those under way first. A quest
 ## with nothing left to say once begun is done: no step at all is for its value. A step that wants an item not carried is

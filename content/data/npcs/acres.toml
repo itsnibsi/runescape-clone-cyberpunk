@@ -4,6 +4,7 @@
 name = "Marjorie"
 examine = "Chair of the residents' association. Has not stopped chairing since."
 options = ["Talk to"]
+role = "Residents' board"
 model = "characters/clerk.tscn"
 says = [
     "Welcome to Pleasant Acres. Please don't.",
@@ -15,6 +16,7 @@ says = [
 name = "Dell"
 examine = "Runs the commissary. Rounds down, apologises to the committee."
 options = ["Trade", "Talk to"]
+role = "Commissary"
 model = "characters/shopkeeper.tscn"
 shop = "shop.acres_commissary"
 says = ["Residents' prices on request. You're not one.", "It's all in date. Dates are a matter of opinion."]
@@ -23,6 +25,7 @@ says = ["Residents' prices on request. You're not one.", "It's all in date. Date
 name = "Nurse Pruitt"
 examine = "The estate's nurse. Needs a form before treating you, and treats you anyway."
 options = ["Talk to"]
+role = "Clinic"
 model = "characters/medic.tscn"
 clinic = true
 says = [
@@ -35,6 +38,7 @@ says = [
 name = "Walt"
 examine = "Keeps the credit union's hatch. Every fee has a committee's name on it."
 options = ["Bank", "Talk to"]
+role = "Bank"
 model = "characters/clerk.tscn"
 says = [
     "Your things are safe. The fee for saying so is also safe.",
@@ -46,6 +50,7 @@ says = [
 name = "Gus"
 examine = "The gate is up. Gus guards it anyway."
 options = ["Talk to"]
+role = "Gate"
 model = "characters/watcher.tscn"
 says = ["Barrier's broken. I'm the barrier.", "Purpose of visit? I only have to ask."]
 

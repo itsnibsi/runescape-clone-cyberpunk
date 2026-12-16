@@ -25,6 +25,9 @@ func run(_args: PackedStringArray) -> void:
 	var mute: Variant = await _dialogue()
 	if not (mute is String and mute.is_empty()):
 		return _fail(str(mute))
+	var unmarked: Variant = _quest_marks()
+	if not (unmarked is String and unmarked.is_empty()):
+		return _fail(str(unmarked))
 	var untaught: Variant = await _skills()
 	if not (untaught is String and untaught.is_empty()):
 		return _fail(str(untaught))
@@ -818,6 +821,27 @@ func _cutaway() -> Variant:
 		return "from the east %s come down" % [from_east.keys()]
 	if not cutaway.lowered(walls, Vector2i(2, 8), Vector2(0, -1)).is_empty():
 		return "walls come down for someone outside"
+	return ""
+
+## Who wears a quest mark, as the quest moves along.
+func _quest_marks() -> Variant:
+	var guide: Node3D = load("res://scripts/quest_guide.gd").new()
+	guide.quests = [{"var": 9, "npc": 4, "steps": [
+		{"at": [1], "having": 7, "npc": 4, "text": "", "places": []},
+		{"at": [1], "having": 0, "npc": 0, "text": "", "places": []},
+		{"at": [2], "having": 0, "npc": 5, "text": "", "places": []}]}]
+	var seen := [guide.marks()]
+	guide.set_vars({9: 1})
+	seen.append(guide.marks())
+	guide.set_carried([{"item": 7}])
+	seen.append(guide.marks())
+	guide.set_vars({9: 2})
+	seen.append(guide.marks())
+	guide.set_vars({9: 3})
+	seen.append(guide.marks())
+	guide.free()
+	if seen != [{4: "!"}, {}, {4: "?"}, {5: "?"}, {}]:
+		return "the marks went %s" % [seen]
 	return ""
 
 ## The skills window and the XP drops.

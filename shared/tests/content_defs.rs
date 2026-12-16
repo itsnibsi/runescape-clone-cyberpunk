@@ -685,6 +685,26 @@ fn a_quest_ending_lists_its_rewards_and_is_not_a_step() {
     );
 }
 
+#[test]
+fn a_quest_and_its_steps_can_name_the_npc_to_see() {
+    let npc = "[npc.mara]\nname = \"Mara\"\nexamine = \"Counting.\"\nmodel = \"a.tscn\"\nrole = \"Cargo\"\n";
+    let quest = |giver: &str, step: &str| {
+        format!(
+            "{npc}[quest.q]\nname = \"Q\"\nnpc = \"{giver}\"\n[[quest.q.steps]]\nat = [1]\ntext = \"Go\"\n\
+             places = [[1, 1, 0]]\nnpc = \"{step}\"\n"
+        )
+    };
+    let defs = load(&[("a.toml", &quest("npc.mara", "npc.mara"))]).unwrap();
+    assert_eq!(defs.npcs["npc.mara"].role, "Cargo");
+    assert_eq!(defs.quests["quest.q"].npc.as_deref(), Some("npc.mara"));
+    assert_eq!(
+        defs.quests["quest.q"].steps[0].npc.as_deref(),
+        Some("npc.mara")
+    );
+    assert_one_error(&quest("npc.nobody", "npc.mara"), "quest.q", "no such npc");
+    assert_one_error(&quest("npc.mara", "npc.nobody"), "quest.q", "no such npc");
+}
+
 fn first_error(text: &str) -> ContentError {
     load(&[("a.toml", text)]).expect_err(text).remove(0)
 }

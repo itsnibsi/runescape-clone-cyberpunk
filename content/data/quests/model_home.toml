@@ -3,6 +3,7 @@ name = "The model home"
 var = "var.model_home"
 start = "Gus, at the gate in Pleasant Acres, has a lawn that keeps being mown by nobody."
 giver = "Gus, Pleasant Acres"
+npc = "npc.acres_guard"
 
 [[quest.model_home.log]]
 at = [1, 2, 3, 4]
@@ -34,6 +35,7 @@ places = [[493, 17, 0]]
 at = [3]
 having = "item.service_tag"
 text = "Take the tag to Gus"
+npc = "npc.acres_guard"
 places = [[477, 29, 0]]
 
 [[quest.model_home.done]]

@@ -2,12 +2,14 @@
 name = "Mara"
 examine = "Counting something, and not pleased with the total."
 options = ["Talk to"]
+role = "Cargo"
 model = "characters/worker.tscn"
 
 [npc.stationmaster_ostrik]
 name = "Ostrik"
 examine = "Has the timetable open. Has had it open for some time."
 options = ["Talk to"]
+role = "Stationmaster"
 model = "characters/stationmaster.tscn"
 says = ["Delayed. Not cancelled. Delayed.", "Signal's clear. Any minute now.", "Keep off the line, please."]
 
@@ -15,6 +17,7 @@ says = ["Delayed. Not cancelled. Delayed.", "Signal's clear. Any minute now.", "
 name = "Bel"
 examine = "Weighing up your face against your credit."
 options = ["Trade", "Talk to"]
+role = "General goods"
 model = "characters/shopkeeper.tscn"
 shop = "shop.junction_stall"
 says = ["Scrip's fine. For now.", "Prices as marked. Marks subject to change.", "I take scrip. I also take tins."]
@@ -31,6 +34,7 @@ name = "Dr. Lask"
 examine = "Clean hands. Everything else is negotiable."
 options = ["Talk to"]
 clinic = true
+role = "Clinic"
 model = "characters/medic.tscn"
 
 [npc.canal_fisher]
@@ -59,6 +63,7 @@ says = [
 name = "Odile"
 examine = "Has stamped something while you were looking."
 options = ["Bank", "Talk to"]
+role = "Bank"
 model = "characters/clerk.tscn"
 facing = "east"
 says = [

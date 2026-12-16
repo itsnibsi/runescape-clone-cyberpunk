@@ -41,6 +41,7 @@ fn defs(items: &[&str], npcs: &[&str]) -> Defs {
             in_water: false,
             fight: None,
             clinic: false,
+            role: String::new(),
         };
         defs.npcs.insert(format!("npc.{name}"), def);
     }

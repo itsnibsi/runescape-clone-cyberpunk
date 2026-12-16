@@ -271,6 +271,7 @@ impl ContentLibrary {
             "level" => i64::from(def.combat_level.unwrap_or(0)),
             "model" => def.model.as_str(),
             "size" => i64::from(def.size),
+            "role" => def.role.as_str(),
             "facing" => match def.facing {
                 Facing::South => 0_i64,
                 Facing::East => 1,
@@ -354,6 +355,7 @@ impl ContentLibrary {
                             "having" => step.having.as_deref().map_or(0, id),
                             "text" => step.text.as_str(),
                             "places" => &places,
+                            "npc" => step.npc.as_deref().map_or(0, id),
                         }
                         .to_variant()
                     })
@@ -382,6 +384,7 @@ impl ContentLibrary {
                 vdict! {
                     "name" => quest.name.as_str(),
                     "giver" => quest.giver.as_str(),
+                    "npc" => quest.npc.as_deref().map_or(0, id),
                     "log" => &log,
                     "done" => &done,
                     "var" => id(&quest.var),
