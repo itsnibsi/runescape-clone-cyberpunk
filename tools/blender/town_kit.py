@@ -254,7 +254,38 @@ def bulb_string(name, span):
     m.save(name)
 
 
-def wrapper(name, offset, lights):
+def smoke_lines(x, y, z):
+    """A slow plume from `x, y, z` (Godot's axes), leaning east with the wind: the sub-resources, then the node."""
+    resources = [
+        '[sub_resource type="StandardMaterial3D" id="smoke_paint"]', "transparency = 1", "shading_mode = 0",
+        "vertex_color_use_as_albedo = true", "billboard_mode = 3", "particles_anim_h_frames = 1",
+        "particles_anim_v_frames = 1", "particles_anim_loop = false",
+        "albedo_texture = SubResource(\"smoke_puff\")", "",
+        '[sub_resource type="QuadMesh" id="smoke_quad"]', 'material = SubResource("smoke_paint")',
+        "size = Vector2(3.2, 3.2)", "",
+        '[sub_resource type="Curve" id="smoke_grow"]', "_limits = [0.0, 4.0, 0.0, 1.0]",
+        "_data = [Vector2(0, 0.7), 0.0, 0.0, 0, 0, Vector2(1, 3.4), 0.0, 0.0, 0, 0]", "point_count = 2", "",
+        '[sub_resource type="Gradient" id="smoke_thin"]', "offsets = PackedFloat32Array(0, 0.15, 1)",
+        "colors = PackedColorArray(0.33, 0.29, 0.29, 0, 0.33, 0.29, 0.29, 0.5, 0.42, 0.34, 0.36, 0)", "",
+    ]
+    node = [
+        "", '[node name="Smoke" type="CPUParticles3D" parent="."]',
+        f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x:.2f}, {y:.2f}, {z:.2f})",
+        "cast_shadow = 0", "amount = 16", "lifetime = 14.0", "preprocess = 14.0",
+        'mesh = SubResource("smoke_quad")', "direction = Vector3(0.35, 1, 0.1)", "spread = 7.0",
+        "gravity = Vector3(0.12, 0, 0.02)", "initial_velocity_min = 1.0", "initial_velocity_max = 1.5",
+        'scale_amount_curve = SubResource("smoke_grow")', 'color_ramp = SubResource("smoke_thin")',
+    ]
+    puff = [
+        '[sub_resource type="Gradient" id="smoke_soft"]', "offsets = PackedFloat32Array(0, 1)",
+        "colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)", "",
+        '[sub_resource type="GradientTexture2D" id="smoke_puff"]', 'gradient = SubResource("smoke_soft")',
+        "fill = 1", "fill_from = Vector2(0.5, 0.5)", "fill_to = Vector2(1, 0.5)", "",
+    ]
+    return puff + resources, node
+
+
+def wrapper(name, offset, lights, smoke=None):
     """A .tscn that stands the model in its footprint (origin: middle of the south-west tile) with its lights."""
     root = "".join(part.title() for part in name.split("_"))
     lines = [
@@ -265,6 +296,11 @@ def wrapper(name, offset, lights):
         '[node name="Model" parent="." instance=ExtResource("2")]',
         f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {offset[0]:.2f}, 0, {offset[1]:.2f})",
     ]
+    if smoke:
+        resources, node = smoke_lines(*smoke)
+        at = lines.index(f'[node name="{root}" type="Node3D"]')
+        lines[at:at] = resources
+        lines += node
     for i, (x, y, z, energy, reach) in enumerate(lights):
         lines += ["", f'[node name="Light{i}" type="OmniLight3D" parent="."]',
                   f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x:.2f}, {y:.2f}, {z:.2f})",
@@ -335,7 +371,7 @@ def chimney(name):
     m.box((0, 0, tall + 0.3), (1.7, 1.7, 0.6), STEEL, high=True)
     m.box((0, -0.7, tall + 0.9), (0.22, 0.22, 0.3), (1.0, 0.08, 0.04), glow=True)
     m.save(name)
-    wrapper(name, (0.5, -0.5), [])
+    wrapper(name, (0.5, -0.5), [], smoke=(0.5, tall + 1.5, -0.5))
 
 
 def works_shed(name, width, depth):
