@@ -220,7 +220,10 @@ func _draw_map() -> void:
 		_dot(_on_map(heap), ITEM)
 	for person: Array in _people:
 		var at := _on_map(person[0])
-		if person.size() > 2 and not (person[2] as String).is_empty():
+		var badge: String = person[2] if person.size() > 2 else ""
+		if badge == "bank" or badge == "shop":
+			_service(at, badge)
+		elif not badge.is_empty():
 			_letter(_map, at + Vector2(0.0, 1.0), person[2], 17, Color.BLACK)
 			_letter(_map, at, person[2], 16, UiTheme.AMBER)
 		else:
@@ -235,6 +238,27 @@ func _draw_map() -> void:
 		_draw_cache()
 	if _goal != null:
 		_draw_goal()
+
+## What an NPC is good for, at their place on the map: a strongbox for a bank, a striped awning for a shop.
+func _service(at: Vector2, kind: String) -> void:
+	if kind == "bank":
+		_map.draw_rect(Rect2(at - Vector2(6.0, 5.0), Vector2(12.0, 10.0)), Color.BLACK)
+		_map.draw_rect(Rect2(at - Vector2(5.0, 4.0), Vector2(10.0, 8.0)), UiTheme.AMBER)
+		_map.draw_circle(at, 2.0, Color.BLACK)
+	else:
+		_map.draw_rect(Rect2(at - Vector2(6.0, 6.0), Vector2(12.0, 12.0)), Color.BLACK)
+		_map.draw_rect(Rect2(at - Vector2(4.0, 0.0), Vector2(8.0, 5.0)), Color(0.78, 0.7, 0.55))
+		for stripe in 5:
+			_map.draw_rect(Rect2(at + Vector2(-5.0 + stripe * 2.0, -5.0), Vector2(2.0, 5.0)),
+				RUST if stripe % 2 == 0 else Color(0.92, 0.88, 0.78))
+
+## The badge an NPC wears on the map: their quest mark first, else what they offer.
+static func badge_of(mark: String, options: Array) -> String:
+	if not mark.is_empty():
+		return mark
+	if options.has("Bank"):
+		return "bank"
+	return "shop" if options.has("Trade") else ""
 
 ## A diamond on the place, or, when it is off the map, an arrow on the rim towards it. The words are in the Tracker.
 func _draw_goal() -> void:

@@ -1505,7 +1505,8 @@ func _update_minimap(own: int) -> void:
 	var people := []
 	for id: int in views:
 		if id != own:
-			people.append([conn.entity_position(id) + middle, npcs.has(id), views[id].quest_mark()])
+			var badge: String = "" if not npcs.has(id) else minimap.badge_of(views[id].quest_mark(), Array(npcs[id].options))
+			people.append([conn.entity_position(id) + middle, npcs.has(id), badge])
 	var flag: Variant = Vector2(destination) + middle if has_destination else null
 	var heaps: Array = ground.tiles().map(func(tile: Vector2i) -> Vector2: return Vector2(tile) + middle)
 	var goal: Dictionary = guide.objective(plane, tracker.open_quest())

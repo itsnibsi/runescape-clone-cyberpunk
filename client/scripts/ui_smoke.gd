@@ -37,6 +37,9 @@ func run(_args: PackedStringArray) -> void:
 	var ringless: Variant = _target_ring()
 	if not (ringless is String and ringless.is_empty()):
 		return _fail(str(ringless))
+	var unbadged: Variant = _map_badges()
+	if not (unbadged is String and unbadged.is_empty()):
+		return _fail(str(unbadged))
 	var aimless: Variant = _goals()
 	if not (aimless is String and aimless.is_empty()):
 		return _fail(str(aimless))
@@ -913,6 +916,15 @@ func _target_ring() -> Variant:
 	view.free()
 	if before or not during or after:
 		return "the target ring was %s before, %s during and %s after a fight" % [before, during, after]
+	return ""
+
+## On the minimap a quest mark wins over a bank, a bank over a shop, and most people are a dot.
+func _map_badges() -> Variant:
+	var minimap: GDScript = load("res://scripts/minimap.gd")
+	var got := [minimap.badge_of("!", ["Bank"]), minimap.badge_of("", ["Bank", "Trade"]),
+		minimap.badge_of("", ["Trade", "Talk to"]), minimap.badge_of("", ["Talk to"])]
+	if got != ["!", "bank", "shop", ""]:
+		return "the minimap badges are %s" % [got]
 	return ""
 
 ## Who wears a quest mark, as the quest moves along.
