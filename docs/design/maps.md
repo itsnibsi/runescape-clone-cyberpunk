@@ -100,8 +100,7 @@ bounds-checked: their canopies overhang on purpose. Parts more than 5 m up may o
 The market town's houses, stalls, lamp and string lights (`object.market_*`), and the coke works' ovens, chimney, shed and water tower, are generated: `tools/blender/town_kit.py`
 writes each model and the `.tscn` that stands it in its footprint with its lights (the command is in its docstring). A
 house faces south unturned. Change a size there and change the footprint in `content/data/objects/market.toml` with it.
-They share `client/models/town/town.gdshader`: vertex colours, and the same see-through as the trees, so a house between
-the camera and the player opens up.
+They share `client/models/town/town.gdshader`: vertex colours, and the same near-camera fade as the trees.
 
 ## Street tech
 Every area has some: public terminals (Read: notices that change with where you are, including where things are),
@@ -126,8 +125,8 @@ Stylised rather than realistic: modest shapes, small flattened textures (`client
 adding third-party art). After sundown: dim blue dusk, with the sodium yard lamps as the main light. Fires and burn barrels smoke and waver
 (`client/scripts/flicker.gd`); a few lamps waver now and then.
 
-Trees open a dithered hole where they stand between the camera and the player, or the creature being fought
-(`client/models/tree.gdshader`, fed by `client/scripts/see_through.gd`); their shadows stay whole.
+Scenery does not fade to show the player: you turn the camera (the user's call). Trees and town pieces dissolve only
+within a couple of metres of the lens (`client/models/near_fade.gdshaderinc`); their shadows stay whole.
 
 ## Horizon and sky
 `sky.gdshader` is the sky (afterglow band, stars, moon, slow clouds); below the horizon it is the horizon colour, and the

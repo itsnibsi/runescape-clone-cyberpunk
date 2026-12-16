@@ -106,7 +106,6 @@ var rig: Node3D
 var run_enabled := true
 var views: Dictionary = {}  # entity id -> EntityView
 var _firing := 0  # the ability last queued, to be named over the player when the server starts it
-var _see_through := preload("res://scripts/see_through.gd").new()
 var map: Node3D
 var _backdrop: MeshInstance3D
 var _horizon: Node3D
@@ -897,7 +896,6 @@ func _process(delta: float) -> void:
 		for id: int in views:
 			views[id].set_near(views[id].position.distance_squared_to(centre) <= NAME_REACH * NAME_REACH)
 		ground.name_within(centre, NAME_REACH)
-	_see_through.update(views.get(own), views.get(_targeted), delta)
 	_jolt.update(delta)
 	_update_trams(delta)
 	if views.has(own) and conn.entity_plane(own) != plane:
