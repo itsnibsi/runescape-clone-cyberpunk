@@ -946,6 +946,12 @@ func _dev_tools(world: Node3D, conn: Node) -> Variant:
 	if not options.visible or world.settings.visible or not options.overlay_box("grid").button_pressed:
 		return "Settings from the Esc screen: shown %s" % options.visible
 	options.show_page("Developer")
+	options.render_mode_button("clay").pressed.emit()
+	if get_viewport().debug_draw != Viewport.DEBUG_DRAW_LIGHTING:
+		return "Lighting only left the viewport drawing %d" % get_viewport().debug_draw
+	world.dev_render.reset()
+	if get_viewport().debug_draw != Viewport.DEBUG_DRAW_DISABLED or not options.render_mode_button("game").button_pressed:
+		return "Reset left the viewport drawing %d" % get_viewport().debug_draw
 	for name: String in ["collision", "ids", "path"]:
 		options.overlay_box(name).button_pressed = true
 	options.overlay_box("grid").button_pressed = false

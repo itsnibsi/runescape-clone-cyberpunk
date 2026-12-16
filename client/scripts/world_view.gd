@@ -55,6 +55,8 @@ const Banner := preload("res://scripts/ui/banner.gd")
 const CombatHud := preload("res://scripts/ui/combat_hud.gd")
 const PlanView := preload("res://scripts/ui/plan_view.gd")
 const DevOverlays := preload("res://scripts/dev_overlays.gd")
+const DevRender := preload("res://scripts/dev_render.gd")
+var dev_render: DevRender  # developer builds only
 const UiInspector := preload("res://scripts/ui_inspector.gd")
 const OptionsPanel := preload("res://scripts/ui/options_panel.gd")
 const WorldMap := preload("res://scripts/ui/world_map.gd")
@@ -231,6 +233,9 @@ func _ready() -> void:
 			_startup_commands.append(command.strip_edges())
 	_clock = Time.get_ticks_msec()
 	_clock_last = _clock
+	if OS.is_debug_build():  # before any mesh is made, for the wireframes
+		dev_render = DevRender.new()
+		add_child(dev_render)
 	Cursors.use()
 	_build_environment()
 	_build_map()
@@ -1900,7 +1905,13 @@ func _build_ui() -> void:
 	layer.add_child(level_card)
 	quest_card = QuestCard.new()
 	layer.add_child(quest_card)
-	options = OptionsPanel.new(DevOverlays.NAMES, OS.is_debug_build(), binds)
+	options = OptionsPanel.new(DevOverlays.NAMES, OS.is_debug_build(), binds,
+		DevRender.mode_titles() if dev_render != null else {})
+	if dev_render != null:
+		options.render_mode_picked.connect(dev_render.set_mode)
+		options.render_reset.connect(dev_render.reset)
+		dev_render.changed.connect(func() -> void: options.show_render(dev_render.mode))
+		options.show_render(dev_render.mode)
 	options.dev_view_picked.connect(func(mode: int) -> void:
 		dev_view.set_mode(mode)
 		_remember_dev_view())
