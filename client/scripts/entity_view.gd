@@ -184,8 +184,41 @@ func set_health(current: int, max_health: int) -> void:
 		_bar_left = BAR_SECONDS
 
 ## Being the one fought: the enemy strip over the head says the name and health, so the name and bar here step aside.
+## The mark on the ground under whoever we are fighting, seen through anything in the way.
+var _ring: MeshInstance3D
+static var _ring_mesh: TorusMesh
+
+func _show_ring(on: bool) -> void:
+	if _ring == null:
+		if not on:
+			return
+		if _ring_mesh == null:
+			_ring_mesh = TorusMesh.new()
+			_ring_mesh.inner_radius = 0.58
+			_ring_mesh.outer_radius = 0.7
+			_ring_mesh.rings = 32
+			_ring_mesh.ring_segments = 3
+			var paint := StandardMaterial3D.new()
+			paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			paint.albedo_color = Color(0.95, 0.27, 0.18, 0.75)
+			paint.no_depth_test = true
+			_ring_mesh.material = paint
+		_ring = MeshInstance3D.new()
+		_ring.mesh = _ring_mesh
+		_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_ring.scale.y = 0.15
+		_ring.position.y = 0.06
+		add_child(_ring)
+	_ring.visible = on
+
+## Whether the ring is under them, for tests.
+func ringed() -> bool:
+	return _ring != null and _ring.visible
+
 func set_targeted(on: bool) -> void:
 	_targeted = on
+	_show_ring(on)
 	_tag.visible = _near and not on and not _mine
 	if _bar != null:
 		_bar.visible = not on and _bar_left > 0.0

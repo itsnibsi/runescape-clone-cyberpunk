@@ -34,6 +34,9 @@ func run(_args: PackedStringArray) -> void:
 	var handy: Variant = _auto_bar()
 	if not (handy is String and handy.is_empty()):
 		return _fail(str(handy))
+	var ringless: Variant = _target_ring()
+	if not (ringless is String and ringless.is_empty()):
+		return _fail(str(ringless))
 	var aimless: Variant = _goals()
 	if not (aimless is String and aimless.is_empty()):
 		return _fail(str(aimless))
@@ -895,6 +898,21 @@ func _auto_bar() -> Variant:
 	bar.free()
 	if ids != PackedInt64Array([9, 7]):
 		return "the bar would send %s as automatic" % [ids]
+	return ""
+
+## Whoever we are fighting has a ring under them, and only while we are.
+func _target_ring() -> Variant:
+	var view: Node3D = load("res://scripts/entity_view.gd").new()
+	var before: bool = view.ringed()
+	view._tag = Label3D.new()
+	view.add_child(view._tag)
+	view.set_targeted(true)
+	var during: bool = view.ringed()
+	view.set_targeted(false)
+	var after: bool = view.ringed()
+	view.free()
+	if before or not during or after:
+		return "the target ring was %s before, %s during and %s after a fight" % [before, during, after]
 	return ""
 
 ## Who wears a quest mark, as the quest moves along.
