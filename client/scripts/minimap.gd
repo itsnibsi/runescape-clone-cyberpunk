@@ -72,7 +72,7 @@ func _init() -> void:
 		_add(button, corner[1], _button_input.bind(button, corner[2]))
 	_atlas.size = Vector2(CORNER, CORNER) * 2.0
 	_add(_atlas, _draw_atlas, _button_input.bind(_atlas, map_requested))
-	_atlas.tooltip_text = "World map"
+	_atlas.tooltip_text = "World map (M)"
 	_clock.size = CLOCK
 	_clock.mouse_filter = Control.MOUSE_FILTER_PASS
 	_clock.draw.connect(_draw_clock)

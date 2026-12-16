@@ -11,6 +11,7 @@ const PER_ACTION := 2
 ## `id`, `title`, default keys. `ctrl` means the action is Ctrl plus its key.
 const ACTIONS := [
 	{"id": "run", "title": "Toggle run", "keys": [KEY_R]},
+	{"id": "map", "title": "World map", "keys": [KEY_M]},
 	{"id": "lock", "title": "Lock or unlock the interface (with Ctrl)", "keys": [KEY_L], "ctrl": true},
 	{"id": "turn_left", "title": "Turn the camera left", "keys": [KEY_LEFT, KEY_A]},
 	{"id": "turn_right", "title": "Turn the camera right", "keys": [KEY_RIGHT, KEY_D]},

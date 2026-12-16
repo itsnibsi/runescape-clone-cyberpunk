@@ -208,7 +208,7 @@ Code: `client/scripts/ui/dialogue_panel.gd`; what drives it is in `scripting.md`
 - NPC lines are also written to Messages.
 
 ## World map
-The map button on the minimap opens the whole world, north up: the minimap's painted squares, place names, where you are and where the
+The map button on the minimap, or `M`, opens the whole world, north up: the minimap's painted squares, place names, where you are and where the
 tracked quest wants you. Drag to move, scroll to zoom, `Esc` closes. Place names are a list in `ui/world_map.gd`.
 
 ## Quest marks and roles

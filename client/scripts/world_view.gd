@@ -308,8 +308,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		windows.set_locked(not windows.locked())
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("run", event):
 		toggle_run()
+	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("map", event):
+		_toggle_map()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.slot_of(event) >= 0:
 		ability_bar.press_slot(binds.slot_of(event))
+
+func _toggle_map() -> void:
+	var me: int = conn.own_id()
+	if views.has(me):
+		world_map.library = _library
+		world_map.toggle_at(Vector2(conn.entity_position(me)))
 
 ## One step back out: the bank, shop, make window or conversation closes or editing ends, else the screen closes or opens.
 func _escape() -> void:
@@ -1807,11 +1815,7 @@ func _build_ui() -> void:
 	world_map = WorldMap.new()
 	world_map.library = _library
 	layer.add_child(world_map)
-	minimap.map_requested.connect(func() -> void:
-		var me: int = conn.own_id()
-		if views.has(me):
-			world_map.library = _library
-			world_map.toggle_at(Vector2(conn.entity_position(me))))
+	minimap.map_requested.connect(_toggle_map)
 	quest_book.pin_toggled.connect(toggle_pin)
 	journal.picked.connect(func(quest: String) -> void:
 		help.close()
