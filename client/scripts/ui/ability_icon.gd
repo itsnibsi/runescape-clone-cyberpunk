@@ -1,5 +1,26 @@
 ## The small drawn picture of each ability, until the art pass, on a 24 x 24 grid like the skill pictures.
 
+## The colour of the skill an ability belongs to, so a bar can be read at a glance.
+const PLATES := {
+	"Attack": Color(0.78, 0.27, 0.22),
+	"Strength": Color(0.82, 0.52, 0.14),
+	"Defence": Color(0.27, 0.49, 0.72),
+	"Constitution": Color(0.36, 0.62, 0.28),
+	"Ranged": Color(0.58, 0.38, 0.74),
+}
+const IMPLANT_PLATE := Color(0.2, 0.62, 0.62)
+
+## What lies behind the picture of `def` in `box`: its skill's colour, and a pip for a threshold or two for an ultimate.
+static func plate(on: CanvasItem, def: Dictionary, box: Rect2, strength: float) -> void:
+	var color: Color = PLATES.get(def.get("skill", ""), IMPLANT_PLATE)
+	on.draw_rect(box, Color(color, 0.3 * strength))
+	on.draw_rect(Rect2(box.position.x, box.end.y - 3.0, box.size.x, 3.0), Color(color, 0.85 * strength))
+	var cost: int = def.get("cost", 0)
+	var pips := 2 if cost >= 100 else (1 if cost >= 50 else 0)
+	for i in pips:
+		on.draw_circle(Vector2(box.get_center().x + (i - (pips - 1) / 2.0) * 8.0, box.end.y - 7.0), 2.5,
+			Color(1.0, 0.85, 0.45, strength))
+
 ## Draw the ability `key` in a square of `side` pixels at `at`.
 static func draw(on: CanvasItem, key: String, at: Vector2, side: float, color: Color) -> void:
 	on.draw_set_transform(at, 0.0, Vector2.ONE * side / 24.0)

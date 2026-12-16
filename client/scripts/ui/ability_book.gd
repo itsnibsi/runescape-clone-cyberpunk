@@ -157,6 +157,7 @@ func _draw_cell(key: String, cell: Control) -> void:
 		return
 	var open := _is_open(def)
 	cell.draw_rect(Rect2(Vector2.ZERO, cell.size), Color(0.0, 0.0, 0.0, 0.35))
+	AbilityIcon.plate(cell, def, Rect2(Vector2.ZERO, cell.size), 1.0 if open else 0.4)
 	if _hover == key:
 		cell.draw_rect(Rect2(Vector2.ZERO, cell.size), Color(UiTheme.STEEL, 0.45))
 		cell.draw_rect(Rect2(Vector2.ONE, cell.size - Vector2.ONE * 2.0), UiTheme.AMBER, false, 1.0)

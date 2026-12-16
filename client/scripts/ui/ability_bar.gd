@@ -302,6 +302,7 @@ func _draw_cell(slot: int, cell: Control) -> void:
 	var edge := Color(1.0, 1.0, 1.0, 0.07)
 	if not def.is_empty():
 		var tint := UiTheme.TEXT if state.affordable(def) else Color(UiTheme.DIM, 0.35)
+		AbilityIcon.plate(cell, def, box, 1.0 if state.affordable(def) else 0.4)
 		AbilityIcon.draw(cell, def.key, box.position + box.size * 0.14, box.size.x * 0.72, tint)
 		var wait := state.wait(def.id)
 		if wait.x > 0.0:
