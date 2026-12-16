@@ -1,13 +1,13 @@
 ---
-status: in-progress
+status: playtest
 milestone: m4
 depends: [2026-12-15-client-performance.md]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Departure notice: the client builds the destination before a jump
 
-Status: approved 2026-12-15 (::tele stays instant). Steps 1 to 4 built; the look is A, dissolve (picked 2026-12-16). Step 5 (route measurement) and a freeze on later jumps remain. Follows the performance plan, whose last open problem is the 60 to 120 ms frame when you land
+Status: approved 2026-12-15 (::tele stays instant). Steps 1 to 4 built; the look is A, dissolve (picked 2026-12-16). Step 5 is measured (landings at about the 33 ms budget); waiting for the user to try `::jump` again for the freeze they saw. Follows the performance plan, whose last open problem is the 60 to 120 ms frame when you land
 somewhere new (`docs/tech/decisions/0028-no-streaming-ring-yet.md`).
 
 ## Goal
@@ -55,3 +55,4 @@ one review of the protocol diff against `docs/tech/quality.md`.
 - 2026-12-16 steps 2 and 3: protocol 34 `Departing { to, ticks }`; `World::begin_jump`, `cancel_jump`, `stage_jumps` (stage 2, after dialogue); `::jump <place|x y [level]> [in=<ticks>]`, default one beat. Called off by walking or any order and by a ride; a second jump replaces the first. 8 server tests (`jump_tests.rs`), golden-bytes test, full `studio check`, diff reviewed against quality.md (not saved: no migration). Client side (`departing` event, effect) is step 4.
 - 2026-12-16 step 4: `departure_effect.gd` + `departure.gdshader` (fade, climbing scan-line front, haze closing in; reverse on arrival; reduced motion drops the lines and the haze); world_view handles `departing` (prepare + start) and `teleported` (arrive); a mismatched arrival cancels the preparation. World smoke `_jumping`: announce, dissolve, land, restore, walking calls it off. The user tried `::jump` in play: works, but on later jumps the game freezes before the animation at the origin (the animation does show at the destination). Not yet looked into. Screenshots cannot catch it (the shot is taken before the command takes effect).
 - 2026-12-16 step 5: `studio godot route` makes six announced jumps and prints notice and landing frames. The landing frame was 111 ms in Junction, 82 of them building 22 NPCs at once; NPCs now get 8 ms a frame and the landing frame is 35 to 58 ms (budget of 33 not met yet). The freeze before the animation on later jumps did not reproduce in the run (worst frame before the notice arrived 17 to 23 ms); it needs another try in play.
+- 2026-12-16 squares attach two frames apart and 120 children a frame: worst landing frames 21 to 35 ms, one over 33 in six jumps.
