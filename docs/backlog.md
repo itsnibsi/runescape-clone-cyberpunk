@@ -85,8 +85,6 @@ repeated here.
 - The make window needs a rework once there are more recipes (the user's call to wait).
 
 ## Interface
-- Departures map: stop labels can overlap each other and "You are here" when stops are close (seen in the gallery with artificial
-  positions); decide on label placement before more stops are added to the Line.
 - XP floaters and the XP ring in the UI gallery: drawn over the 3D view by `world_view.gd`, so they need a camera
   stand-in (decision log 2026-12-15). Checked in play and the dev screenshot meanwhile.
 - Rethink the window system, including hiding and bringing back windows; named layout presets; the default layout.

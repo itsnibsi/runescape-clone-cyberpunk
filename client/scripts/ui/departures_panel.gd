@@ -22,6 +22,8 @@ const STEP := 34.0
 ## A line whose stops differ by fewer tiles than this in y is drawn level.
 const LEVEL_TILES := 6.0
 const ROUTE := 6.0
+## The least room between two stops, in pixels: less and their tilted names print over each other.
+const MIN_GAP := 46.0
 
 ## Ride to the stop whose board has this content id.
 signal ride(stop: int)
@@ -129,11 +131,27 @@ func _screen(i: int) -> Vector2:
 		high = high.max(p.pos)
 	var span := high - low
 	var width := _map.size.x if _map.size.x > 0.0 else WIDTH
-	var x: float = MARGIN_LEFT + (width - MARGIN_LEFT - MARGIN_RIGHT) * ((_points[i].pos.x - low.x) / maxf(span.x, 1.0))
+	var xs := PackedFloat32Array()
+	for p: Dictionary in _points:
+		xs.append(MARGIN_LEFT + (width - MARGIN_LEFT - MARGIN_RIGHT) * ((p.pos.x - low.x) / maxf(span.x, 1.0)))
+	var x: float = spread(xs, MIN_GAP, MARGIN_LEFT, width - MARGIN_RIGHT)[i]
 	var level := 0.0
 	if span.y >= LEVEL_TILES:
 		level = roundf(((_points[i].pos.y - low.y) / span.y - 0.5) * 2.0)
 	return Vector2(x, MAP_HEIGHT * 0.66 + level * STEP)
+
+## `xs` (rising, within `low` to `high`) moved apart until neighbours are `gap` from each other, still within the two ends.
+## With more stops than fit, they are spaced evenly.
+static func spread(xs: PackedFloat32Array, gap: float, low: float, high: float) -> PackedFloat32Array:
+	var out := xs.duplicate()
+	var room := minf(gap, (high - low) / maxf(out.size() - 1, 1.0))
+	for k in range(1, out.size()):
+		out[k] = maxf(out[k], out[k - 1] + room)
+	if not out.is_empty():
+		out[-1] = minf(out[-1], high)
+	for k in range(out.size() - 2, -1, -1):
+		out[k] = minf(out[k], out[k + 1] - room)
+	return out
 
 ## The route between two stops in the way of a transit map: level, one 45 degree step, level again.
 static func route(a: Vector2, b: Vector2) -> PackedVector2Array:

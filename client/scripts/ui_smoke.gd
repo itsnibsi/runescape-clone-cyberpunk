@@ -55,6 +55,9 @@ func run(_args: PackedStringArray) -> void:
 	var unfound: Variant = _bank_search()
 	if not (unfound is String and unfound.is_empty()):
 		return _fail(str(unfound))
+	var crowded: Variant = _stop_spacing()
+	if not (crowded is String and crowded.is_empty()):
+		return _fail(str(crowded))
 	var aimless: Variant = _goals()
 	if not (aimless is String and aimless.is_empty()):
 		return _fail(str(aimless))
@@ -1018,6 +1021,15 @@ func _bank_search() -> Variant:
 	var kept: bool = panel.search.has_focus()
 	panel.free()
 	return "" if held and not kept else "the bank search held %s and after a click elsewhere %s" % [held, kept]
+
+## Stops that are close on the line are moved apart on the departures map, and ones that are not stay put.
+func _stop_spacing() -> Variant:
+	var board: GDScript = load("res://scripts/ui/departures_panel.gd")
+	var got := [board.spread(PackedFloat32Array([50, 55, 400]), 46.0, 50.0, 430.0),
+		board.spread(PackedFloat32Array([50, 425, 430]), 46.0, 50.0, 430.0),
+		board.spread(PackedFloat32Array([50, 240, 430]), 46.0, 50.0, 430.0)]
+	var wanted := [PackedFloat32Array([50, 96, 400]), PackedFloat32Array([50, 384, 430]), PackedFloat32Array([50, 240, 430])]
+	return "" if got == wanted else "departure stops were spread as %s" % [got]
 
 ## Who wears a quest mark, as the quest moves along.
 func _quest_marks() -> Variant:
