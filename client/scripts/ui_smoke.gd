@@ -931,7 +931,14 @@ func _quest_marks() -> Variant:
 	seen.append(guide.marks())
 	guide.set_vars({9: 3})
 	seen.append(guide.marks())
+	guide.quests = [{"var": 3, "npc": 6, "name": "Weld", "requires": PackedStringArray(["Fabrication 10, for the door"]), "steps": []}]
+	var held := []
+	for level: int in [4, 10]:
+		guide.set_skills([{"name": "Fabrication", "level": level}])
+		held.append(guide.blocked())
 	guide.free()
+	if held != [{6: "Weld needs Fabrication 10 (you are 4)"}, {}]:
+		return "the grey marks went %s" % [held]
 	if seen != [{4: "!"}, {}, {4: "?"}, {5: "?"}, {}]:
 		return "the marks went %s" % [seen]
 	return ""

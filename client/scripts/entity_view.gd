@@ -117,16 +117,17 @@ func set_role(text: String) -> void:
 	add_child(_role)
 
 ## The quest mark over the head: "!", "?" or nothing.
-func set_quest_mark(text: String) -> void:
+## `blocked`: there is a quest here, but not one we can finish yet, so the mark is grey.
+func set_quest_mark(text: String, blocked := false) -> void:
 	if _mark == null:
 		if text.is_empty():
 			return
 		_mark = _tag.duplicate()
 		_mark.font_size = FONT_SIZE * 2
 		_mark.outline_size = 14
-		_mark.modulate = Color(1.0, 0.72, 0.2)
 		_mark.offset = Vector2(0.0, 44.0)
 		add_child(_mark)
+	_mark.modulate = Color(0.62, 0.62, 0.6) if blocked else Color(1.0, 0.72, 0.2)
 	_mark.text = text
 	_mark.visible = not text.is_empty() and _near
 

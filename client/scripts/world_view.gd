@@ -1048,6 +1048,8 @@ func _handle_event(event: Dictionary) -> void:
 		"skills":
 			slot_panels.skills.show_skills(event.skills)
 			quest_book.set_skills(event.skills)
+			guide.set_skills(event.skills)
+			_mark_quests()
 			_skills_now = event.skills
 			for goal: String in Goals.reached(windows.pins(), _skills_now):
 				messages.add_line("Goal reached: %s." % goal, "", UiTheme.AMBER)
@@ -1273,14 +1275,15 @@ func _add_npc(id: int, content_id: int) -> void:
 	views[id].set_role(def.get("role", ""))
 	npcs[id] = def
 	npcs[id]["content"] = content_id
-	views[id].set_quest_mark(guide.marks().get(content_id, ""))
+	views[id].set_quest_mark(guide.marks().get(content_id, ""), guide.blocked().has(content_id))
 
 ## Puts the right quest mark, or none, over everyone in view.
 func _mark_quests() -> void:
 	var marks: Dictionary = guide.marks()
+	var blocked: Dictionary = guide.blocked()
 	for id: int in npcs:
 		if views.has(id):
-			views[id].set_quest_mark(marks.get(npcs[id].content, ""))
+			views[id].set_quest_mark(marks.get(npcs[id].content, ""), blocked.has(npcs[id].content))
 
 func _add_view(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	if views.has(id):
@@ -1334,6 +1337,8 @@ func hover_at(pos: Variant) -> void:
 		more = Interaction.more_hint(_entries_at(pos))
 		if first.target.kind == "cache":
 			note = cache.note()
+		elif first.target.kind == "npc" and npcs.has(first.target.id):
+			note = guide.blocked().get(npcs[first.target.id].content, "")
 	elif in_world and not using.is_empty():
 		words = Interaction.using_parts(using.name)
 	elif pos != null and not in_world:

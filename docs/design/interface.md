@@ -208,7 +208,7 @@ Code: `client/scripts/ui/dialogue_panel.gd`; what drives it is in `scripting.md`
 - NPC lines are also written to Messages.
 
 ## Quest marks and roles
-Over an NPC's head, amber: `!` while they have a quest you have not taken up, `?` while a quest under way is waiting at them. The
+Over an NPC's head, amber: `!` while they have a quest you have not taken up, `?` while a quest under way is waiting at them. The `!` is grey while every quest they offer asks for a skill level you do not have, and hovering them says what is missing. The
 data says who (`npc` on the quest and on a step, `quest_guide.gd` `marks()`). Under the name of anyone with a `role` in their NPC
 data, the role in small type: Bank, Clinic, Cargo. A grey mark for unmet requirements is not built: `requires` is only text so far.
 

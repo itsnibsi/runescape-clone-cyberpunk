@@ -16,6 +16,7 @@ var quests: Array = []
 
 var _vars := {}  # var id -> value
 var _carried := {}  # item id -> true
+var _levels := {}  # skill name -> level
 var _gem := MeshInstance3D.new()
 var _label := OverheadLabel.new()
 var _time := 0.0
@@ -47,6 +48,36 @@ func set_carried(items: Array) -> void:
 	_carried.clear()
 	for entry: Dictionary in items:
 		_carried[entry.item] = true
+
+## Our skills, as `GameConnection` lists them: they decide whether a quest on offer is one we could finish yet.
+func set_skills(skills: Array) -> void:
+	_levels.clear()
+	for skill: Dictionary in skills:
+		_levels[skill.name] = skill.level
+
+## NPC content id -> what is missing, for one whose every quest on offer asks for a skill level we do not have.
+func blocked() -> Dictionary:
+	var out := {}
+	var open := {}
+	for quest: Dictionary in quests:
+		var npc: int = quest.get("npc", 0)
+		if npc == 0 or _vars.get(quest.var, 0) != 0:
+			continue
+		var missing := PackedStringArray()
+		for need: String in quest.get("requires", PackedStringArray()):
+			var words := need.split(" ", false, 2)
+			if words.size() < 2 or not _levels.has(words[0]):
+				continue
+			var level := words[1].to_int()
+			if level > _levels[words[0]]:
+				missing.append("%s %d (you are %d)" % [words[0], level, _levels[words[0]]])
+		if missing.is_empty():
+			open[npc] = true
+		else:
+			out[npc] = "%s needs %s" % [quest.name, ", ".join(missing)]
+	for npc: int in open:
+		out.erase(npc)
+	return out
 
 ## `{tile, level, text}` for someone standing on `plane`, or an empty dictionary with nothing to do. The quest named `preferred` (the open card of the tracker) goes first.
 func objective(plane: int, preferred := "") -> Dictionary:
