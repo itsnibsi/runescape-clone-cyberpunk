@@ -61,8 +61,8 @@ void fragment() {
 	ALBEDO = mix(colour, mud, bank * 0.8 * (1.0 - foam));
 	ALPHA = mix(1.0, wet * 0.75, bank);
 	ALPHA = max(ALPHA, foam * 0.7);
-	ROUGHNESS = mix(0.34, 0.65, bank);
-	METALLIC = mix(0.15, 0.0, bank);
-	SPECULAR = 0.22;  // the low sun otherwise burns a white hole in the canal
+	ROUGHNESS = mix(0.55, 0.75, bank);
+	METALLIC = 0.0;
+	SPECULAR = 0.08;  // the low sun otherwise burns a white hole in the canal
 	NORMAL = normalize((VIEW_MATRIX * vec4((a - 0.5) * 0.25, 1.0, (b - 0.5) * 0.25, 0.0)).xyz);
 }
