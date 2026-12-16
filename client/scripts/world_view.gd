@@ -53,6 +53,7 @@ const Veil := preload("res://scripts/ui/veil.gd")
 const DevView := preload("res://scripts/dev_view.gd")
 const Banner := preload("res://scripts/ui/banner.gd")
 const CombatHud := preload("res://scripts/ui/combat_hud.gd")
+const PlanView := preload("res://scripts/ui/plan_view.gd")
 const DevOverlays := preload("res://scripts/dev_overlays.gd")
 const UiInspector := preload("res://scripts/ui_inspector.gd")
 const OptionsPanel := preload("res://scripts/ui/options_panel.gd")
@@ -166,6 +167,7 @@ var departure: DepartureEffect  # the dissolve while a jump is announced
 var trams: TramFleet
 ## Where the tram we are on started and how long its ride is (in tiles), for the progress bar.
 var _ride := {}
+var plan_view: PlanView  # `::plan`, made when first asked for
 ## The camera as it was before the ride in on the cart turned it: pitch and distance, to give back at the end.
 var _before_cart := {}
 ## The camera on the way in: it holds on where the cart came from, then swings round to face the town, craning up over the cargo on the way.
@@ -256,11 +258,12 @@ func _ready() -> void:
 	help.show_commands(conn.commands())
 	if OS.is_debug_build():
 		chat.completions = PackedStringArray(conn.commands().map(func(c: Dictionary) -> String: return c.name))
-		chat.completions.append_array(["::show", "::shot"])
+		chat.completions.append_array(["::show", "::shot", "::plan"])
 		help.show_places(conn.places())
 		help.show_commands([{"name": "::show", "args": "<%s> | off" % "|".join(DevOverlays.NAMES.keys()),
 			"does": "Switch a debug overlay on or off. Also under Settings in the Esc screen."},
-			{"name": "::shot", "args": "[name] [seconds]", "does": "Save a screenshot to target/shots/ in the repository."}])
+			{"name": "::shot", "args": "[name] [seconds]", "does": "Save a screenshot to target/shots/ in the repository."},
+			{"name": "::plan", "args": "", "does": "The world around you from above, color-coded, to compare with a blueprint. Drag, scroll, Esc."}])
 	_apply_preferences()
 	bank.conn = conn
 	shop.conn = conn
@@ -339,7 +342,9 @@ func _toggle_map() -> void:
 ## One step back out: the bank, shop, make window or conversation closes or editing ends, else the screen closes or opens.
 func _escape() -> void:
 	stop_using()
-	if typing_amount():
+	if plan_view != null and plan_view.visible:
+		plan_view.close()
+	elif typing_amount():
 		bank.picks.stop_typing()
 		bank.search.release_focus()
 		shop.stop_typing()
@@ -530,6 +535,9 @@ func _say(text: String) -> bool:
 	if OS.is_debug_build() and (text == "::show" or text.begins_with("::show ")):  # ours too
 		_show_command(text.trim_prefix("::show").strip_edges())
 		return true
+	if OS.is_debug_build() and text == "::plan":
+		toggle_plan()
+		return true
 	if OS.is_debug_build() and (text == "::shot" or text.begins_with("::shot ")):  # and this
 		_shot_command(text.trim_prefix("::shot").strip_edges())
 		return true
@@ -537,6 +545,19 @@ func _say(text: String) -> bool:
 		return false
 	conn.say(text)
 	return true
+
+## `::plan`: show or put away the plan of the world around the player, `span` tiles across.
+func toggle_plan(span := 120.0) -> void:
+	if plan_view == null:
+		var layer := CanvasLayer.new()
+		layer.layer = 20
+		add_child(layer)
+		plan_view = PlanView.new()
+		layer.add_child(plan_view)
+	if plan_view.visible:
+		plan_view.close()
+	elif views.has(conn.own_id()):
+		plan_view.open(_library, Vector2(TileSpace.to_tile(views[conn.own_id()].position)), plane, span)
 
 ## `::shot [name] [seconds]`: a frame, now or after that many seconds, as `target/shots/<name>.png` in the repository
 ## (the time if no name).

@@ -359,6 +359,11 @@ func run(args: PackedStringArray) -> void:
 		for child in world.get_children():
 			if child is CanvasLayer:
 				child.visible = false
+	for a in args:
+		if a.begins_with("--plan="):  # the `::plan` view, this many tiles across
+			world.toggle_plan(float(a.substr("--plan=".length())))
+			await get_tree().process_frame
+			await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var part := _crop_of(args, world, conn, image.get_size())

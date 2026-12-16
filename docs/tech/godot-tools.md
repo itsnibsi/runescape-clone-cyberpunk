@@ -21,6 +21,9 @@ all. Equipment: left click takes off. Keys `1` to `0`, `-`, `=` use the ability 
   `::adrenaline 100`, `::run` (endless run energy), `::snap` (clicks move you at once), `::die` (try the recovery cache).
 - `::arrive` rides in on the cart again, as a new character does on first login. A server started with `SKIP_ARRIVAL` set
   (every `studio godot` run) puts new characters straight at the spawn.
+- `::plan` (client side) shows the world around you from above as a color-coded plan: ground, buildings, cargo, the Line,
+  people. For holding a place up against its blueprint in `docs/world/blueprints/`. `studio godot shot <png> --at=x,y
+  --plan=<tiles across>` saves one.
 - Moving: `::tele 25 17 [level]`, `::tele <place|mark>`, `::home`. `::jump <place|mark>` or `::jump 25 17 [level]` is the same move
   announced a beat ahead (`in=<ticks>` for another notice): the way a clinic return or a metro will work, so the client builds the place
   first; walking calls it off. `::tele` stays instant. Bookmarks: `::mark <name>` saves where you stand, `::marks`
