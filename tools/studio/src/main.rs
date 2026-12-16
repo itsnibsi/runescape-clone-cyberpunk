@@ -22,7 +22,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio doctor [--strict] [--json]           installed tool versions against the pins in .github/workflows/ci.yml
   studio play [--godot <exe>] [game args]     build, then start the game as F5 does
   studio edit [--godot <exe>]                 open the Godot editor on the client project
-  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|world|shot|arena|route (shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> draws the contact sheet)";
+  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|workbench|world|shot|arena|route (shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> draws the contact sheet)";
 
 fn main() -> ExitCode {
     let all: Vec<String> = std::env::args().skip(1).collect();

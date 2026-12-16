@@ -96,3 +96,21 @@ key's `[kind.name]` header.
 | `RB-CONTENT-013` | cycle | recipes that make an item from itself, however indirectly |
 | `RB-CONTENT-014` | world | an NPC, ground item, usable object or anchor that nobody can walk to (wall-aware, on any level, following ladders and stairs) from the start or a Line station; an anchor on a blocked tile |
 | `RB-WORLD-001` | climb | a ladder, hatch, manhole or staircase that lands on a blocked tile, or has no landing rule (`shared::climb`, a copy of `climbing.luau` that a server test keeps honest) |
+
+## Review before building
+The user sees the cheapest version that could still be wrong, and approves it before the expensive work starts. **One
+first, then the rest**: of a batch, a kit or a set of variants, one is approved before the others are made.
+
+| Content | Approved first | Only then | Where |
+|---|---|---|---|
+| Place | blueprint, then a grey walk | buildings, props | the game |
+| Model or kit | grey shapes, alone and assembled | materials, variants, placing | workbench (`2`, copies, sets) |
+| Character or creature | silhouette next to the player | clothes, animation | workbench (`3`) |
+| Animation or effect | one loop | hooking it into gameplay | workbench |
+| Quest | beats in ten lines | dialogue, scripting | chat |
+| Dialogue and examines | the text | putting it in the game | chat |
+| Skill or grind | the unlock ladder as a table | items, recipes, models | chat |
+| UI | the state on its own | wiring it up | UI gallery |
+
+New models start in `client/models/drafts/` and move to their real folder once approved. How the workbench works:
+`docs/tech/godot-tools.md` > Workbench.

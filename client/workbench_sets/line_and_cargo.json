@@ -1,0 +1,116 @@
+{
+ "items": [
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    -6,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    -5,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    -4,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    -3,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    -2,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    -1,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    1,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    2,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    3,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    4,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    5,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    6,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    7,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/track.glb",
+   "at": [
+    8,
+    0
+   ]
+  },
+  {
+   "model": "drafts/line/cargo_stack.glb",
+   "at": [
+    0,
+    -2.6
+   ]
+  }
+ ]
+}

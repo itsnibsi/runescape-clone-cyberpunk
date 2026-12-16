@@ -16,6 +16,7 @@ pub enum Mode {
     Ui,
     Login,
     Gallery,
+    Workbench,
     World,
     Shot,
     Arena,
@@ -23,7 +24,7 @@ pub enum Mode {
 }
 
 impl Mode {
-    pub const ALL: [Mode; 12] = [
+    pub const ALL: [Mode; 13] = [
         Mode::Scripts,
         Mode::Jig,
         Mode::Plugin,
@@ -32,6 +33,7 @@ impl Mode {
         Mode::Ui,
         Mode::Login,
         Mode::Gallery,
+        Mode::Workbench,
         Mode::World,
         Mode::Shot,
         Mode::Arena,
@@ -48,6 +50,7 @@ impl Mode {
             Mode::Ui => "ui",
             Mode::Login => "login",
             Mode::Gallery => "gallery",
+            Mode::Workbench => "workbench",
             Mode::World => "world",
             Mode::Shot => "shot",
             Mode::Arena => "arena",
@@ -128,6 +131,7 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
                 }
             }
         },
+        Mode::Workbench => headless(quit("--quit-after-workbench-smoke"), "WORKBENCH_OK", 90),
         Mode::World => {
             let mut args = quit("--quit-after-world-smoke");
             args.push(server_arg());

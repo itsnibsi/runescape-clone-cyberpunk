@@ -108,6 +108,10 @@ repeated here.
 - Not scheduled: death screen, friends and trading, accessibility, XP tracker, loading screens.
 
 ## Art, look and performance
+- (2026-12-16, user) **Ballast ends for the Line**, skipped for now because the track will run on into later regions. Plan for
+  when a track really stops (a siding, a buffer stop, the edge of the map): one grey end tile in `tools/blender/line_kit.py`
+  where the bank tapers to the ground over a tile, the last sleepers sink into it and the rails are cut unevenly; judged on the
+  workbench joined to `track`, then materials, then a west-facing copy by rotation. The tunnel mouth needs none.
 - (2026-12-16, user) Day and night cycle. With it, revisit the colour grade: the towns read a bit too orange, maybe only because it is always just after sunset. Don't tune the orange before there is daylight to compare against.
 - Rendering: 1080p is at the 60 fps limit on a GTX 1070. Batch repeated models (MultiMesh for trees, tufts, fence),
   cull distant lamp lights, measure a release build before the town grows.

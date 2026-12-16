@@ -1686,8 +1686,18 @@ func _server_path() -> String:
 	var binary := "server.exe" if OS.get_name() == "Windows" else "server"
 	return ProjectSettings.globalize_path("res://").path_join("../target/debug").path_join(binary).simplify_path()
 
-## After sundown: a faint afterglow and blue dusk, so the lamps are what lights the ground.
 func _build_environment() -> void:
+	var light := game_light()
+	_env = light[0]
+	var world_env := WorldEnvironment.new()
+	world_env.environment = _env
+	add_child(world_env)
+	_sun = light[1]
+	add_child(_sun)
+
+## The game's environment and sun, as `[Environment, DirectionalLight3D]`, new each time (the workbench uses them too).
+## After sundown: a faint afterglow and blue dusk, so the lamps are what lights the ground.
+static func game_light() -> Array:
 	var sky_material := ShaderMaterial.new()
 	sky_material.shader = SKY_SHADER
 	var sky := Sky.new()
@@ -1715,10 +1725,6 @@ func _build_environment() -> void:
 	env.fog_density = HAZE
 	env.fog_sky_affect = 0.0
 	env.fog_aerial_perspective = 0.35
-	_env = env
-	var world_env := WorldEnvironment.new()
-	world_env.environment = env
-	add_child(world_env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-17.0, -58.0, 0.0)
 	sun.light_color = Color(0.82, 0.62, 0.70)
@@ -1727,8 +1733,7 @@ func _build_environment() -> void:
 	sun.shadow_blur = 1.2
 	sun.directional_shadow_max_distance = 60.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS  # four cost far more draws and looked the same
-	add_child(sun)
-	_sun = sun
+	return [env, sun]
 
 ## Stand on another level: everything sent from now on is drawn at its height. Below ground there is no sky, sun or
 ## horizon, only a close, dark haze that the lamps down there have to push back.

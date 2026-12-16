@@ -12,7 +12,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 | `studio check --ci` | the same, a missing tool is a failure | |
 | `studio check --json` | one document `{ok, steps: [{name, status, output, diagnostics?}]}` (the Jig panel uses it) | |
 | `studio godot scripts` | every GDScript compiles (run first after editing GDScript) | ~2 s |
-| `studio godot <mode>` | `jig`, `plugin`, `ui-live`, `ui`, `login`, `gallery`, `world` (needs the server built), `smoke` | seconds |
+| `studio godot <mode>` | `jig`, `plugin`, `ui-live`, `ui`, `login`, `gallery`, `workbench`, `world` (needs the server built), `smoke` | seconds |
 | `studio doctor [--strict] [--json]` | installed tools against the CI pins | |
 
 `studio godot` stops at the first `SCRIPT ERROR`, parse error or `*_FAIL`, prints one `ok` line or the last 25 lines;
