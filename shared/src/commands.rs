@@ -1,7 +1,7 @@
 //! The developer chat commands a dev server answers to, listed once for the help window.
 
 /// `(name, arguments, what it does)`. The server handles each in `World::command`.
-pub const COMMANDS: [(&str, &str, &str); 31] = [
+pub const COMMANDS: [(&str, &str, &str); 39] = [
     (
         "::tele",
         "<anchor|mark> | <x> <y> [level]",
@@ -64,6 +64,38 @@ pub const COMMANDS: [(&str, &str, &str); 31] = [
         "Become a savestate again. ::load undo is you from before the last ::load or ::reset.",
     ),
     ("::saves", "", "List your savestates."),
+    (
+        "::god",
+        "",
+        "Turn taking no damage on or off, until you log out.",
+    ),
+    (
+        "::kill",
+        "",
+        "What you are fighting dies the ordinary way: XP, drops and a respawn.",
+    ),
+    (
+        "::drops",
+        "<creature> [kills]",
+        "Roll a creature's drop table for 1000 kills (or as many as you say) and see the rates. Nothing is made.",
+    ),
+    (
+        "::goto",
+        "<name>",
+        "Stand beside the nearest creature or person of that name: ::goto mara, ::goto dog.",
+    ),
+    ("::bank", "", "Open your bank wherever you are."),
+    ("::stops", "", "Know every Line stop, to try the trams."),
+    (
+        "::respawn",
+        "",
+        "Dead creatures and picked up ground items come back now.",
+    ),
+    (
+        "::speed",
+        "<1-20>",
+        "Run the game that many times faster, until you log out. ::speed 1 is normal.",
+    ),
     (
         "::adrenaline",
         "<0-100>",

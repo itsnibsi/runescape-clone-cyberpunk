@@ -4,21 +4,27 @@
 
 use super::combat::Creature;
 use super::devtools::valid_mark;
+use super::interaction::Target;
+use super::interest::chebyshev;
 use super::items::tell;
 use super::player::PlayerId;
-use super::{Outbound, World, save_of};
+use super::{Outbound, Rng, World, save_of};
 use crate::persist::AuditEntry;
 use crate::persist::snapshot::{CURRENT_SCHEMA, CharacterSnapshot};
 use shared::collision::CollisionFlags;
+use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::implant::{CHARGE_MAX, ImplantSlot};
 use shared::inventory::{BANK_SLOTS, Container, INVENTORY_SLOTS, SlotItem};
+use shared::protocol::HitKind;
 use shared::skills::Skill;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 /// Most names of one kind `::find` lists.
 const MOST_FOUND: usize = 25;
+/// Most kills `::drops` rolls at once.
+const MOST_ROLLS: u32 = 100_000;
 /// The savestate every `::reset` and `::load` leaves behind.
 const UNDO: &str = "undo";
 
@@ -377,6 +383,187 @@ impl World {
             },
             _ => format!("Usage: {command} <name> (lowercase letters, digits, _ or -, up to 24)"),
         };
+        self.dev_tell(id, text, out);
+    }
+
+    /// `::god`: take no damage, until you log out.
+    pub(super) fn god_command(&mut self, id: PlayerId, out: &mut Vec<Outbound>) {
+        let Some(player) = self.players.get_mut(&id) else {
+            return;
+        };
+        player.god = !player.god;
+        let state = if player.god { "on" } else { "off" };
+        tell(player, format!("God mode is {state}."), out);
+    }
+
+    /// `::kill`: what you are fighting, or walking over to, takes the rest of its health from you. The ordinary way
+    /// down, so there is XP, a drop and a respawn.
+    pub(super) fn kill_command(&mut self, id: PlayerId, out: &mut Vec<Outbound>) {
+        let Some(player) = self.players.get(&id) else {
+            return;
+        };
+        let walking_to = player.pending.and_then(|a| match a.target {
+            Target::Npc(npc) => Some(npc),
+            _ => None,
+        });
+        let target = player.creature.target.or(walking_to).filter(|t| {
+            let npc = self.npcs.get(t);
+            npc.is_some_and(|n| n.scene.life.fight.is_some())
+        });
+        let Some(target) = target else {
+            return self.dev_tell(id, "Attack something first.", out);
+        };
+        let Some(npc) = self.npcs.get_mut(&target) else {
+            return;
+        };
+        npc.creature.guarded_until = 0;
+        let left = npc.creature.health;
+        self.hurt(id.0, target, left, HitKind::Hit);
+    }
+
+    /// `::drops <creature> [kills]`: what that many kills would leave, as rates. Nothing is made, and the rolls are
+    /// its own, so the world's stay where they were.
+    pub(super) fn drops_command<'a>(
+        &mut self,
+        id: PlayerId,
+        mut words: impl Iterator<Item = &'a str>,
+        out: &mut Vec<Outbound>,
+    ) {
+        let usage = "Usage: ::drops <creature> [kills]";
+        let Some(name) = words.next() else {
+            return self.dev_tell(id, usage, out);
+        };
+        let kills = match words.next().map(str::parse::<u32>) {
+            None => 1000,
+            Some(Ok(n)) if n > 0 => n.min(MOST_ROLLS),
+            Some(_) => return self.dev_tell(id, usage, out),
+        };
+        let Some(npc) = self.bestiary.get(name) else {
+            return self.dev_tell(id, format!("No such creature: {name}"), out);
+        };
+        let Some(fight) = npc.life.fight.clone() else {
+            return self.dev_tell(id, format!("{name} does not fight."), out);
+        };
+        // Item -> (kills that left any, how many in all).
+        let mut seen: BTreeMap<u32, (u32, u64)> = BTreeMap::new();
+        let mut rng = Rng(u64::from(kills));
+        for _ in 0..kills {
+            let mut this: BTreeMap<u32, u64> = BTreeMap::new();
+            for stack in Self::roll_drops_with(&mut rng, &fight) {
+                *this.entry(stack.item).or_default() += u64::from(stack.count);
+            }
+            for (item, count) in this {
+                let line = seen.entry(item).or_default();
+                line.0 += 1;
+                line.1 += count;
+            }
+        }
+        let mut lines: Vec<(u32, String)> = seen
+            .into_iter()
+            .map(|(item, (times, total))| {
+                let name = self.item_info.get(&item).map_or("?", |i| i.name.as_str());
+                let percent = f64::from(times) * 100.0 / f64::from(kills);
+                let each = total as f64 / f64::from(times);
+                (
+                    times,
+                    format!("{name}: {percent:.1}% of kills, {each:.1} at a time"),
+                )
+            })
+            .collect();
+        lines.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+        self.dev_tell(id, format!("{name}, {kills} kills:"), out);
+        if lines.is_empty() {
+            self.dev_tell(id, "Nothing at all.", out);
+        }
+        for (_, line) in lines {
+            self.dev_tell(id, line, out);
+        }
+    }
+
+    /// `::goto <name>`: stand beside the nearest creature or person whose name holds the word.
+    pub(super) fn goto_command<'a>(
+        &mut self,
+        id: PlayerId,
+        words: impl Iterator<Item = &'a str>,
+        out: &mut Vec<Outbound>,
+    ) {
+        let word = words.collect::<Vec<_>>().join("_").to_lowercase();
+        if word.is_empty() {
+            return self.dev_tell(id, "Usage: ::goto <creature or person>", out);
+        }
+        let Some(here) = self.players.get(&id).map(|p| p.pos) else {
+            return;
+        };
+        let kinds: BTreeSet<u32> = self
+            .bestiary
+            .iter()
+            .filter(|(key, _)| key.contains(&word))
+            .map(|(_, n)| n.npc)
+            .collect();
+        let nearest = self
+            .npcs
+            .iter()
+            .filter(|(_, n)| {
+                kinds.contains(&n.scene.npc)
+                    || n.scene
+                        .name
+                        .to_lowercase()
+                        .replace(' ', "_")
+                        .contains(&word)
+            })
+            .min_by_key(|(npc, n)| (n.pos.plane != here.plane, chebyshev(here, n.pos), **npc))
+            .map(|(_, n)| (n.footprint(), n.scene.name.clone()));
+        let Some((body, name)) = nearest else {
+            return self.dev_tell(id, format!("Nobody called {word} is about."), out);
+        };
+        for ring in 1..=4 {
+            for y in body.y - ring..body.y + body.length + ring {
+                for x in body.x - ring..body.x + body.width + ring {
+                    let inside = (body.x..body.x + body.width).contains(&x)
+                        && (body.y..body.y + body.length).contains(&y);
+                    if !inside && self.move_player(id, TileCoord::new(x, y, body.plane), out) {
+                        return self.dev_tell(id, format!("You are beside {name}."), out);
+                    }
+                }
+            }
+        }
+        self.dev_tell(id, format!("There is nowhere to stand near {name}."), out);
+    }
+
+    /// `::bank`: the bank, wherever you are.
+    pub(super) fn bank_command(&mut self, id: PlayerId) {
+        if let Some(player) = self.players.get_mut(&id) {
+            player.bank_open = true;
+            player.bank_told_open = false;
+        }
+    }
+
+    /// `::stops`: know every Line stop.
+    pub(super) fn stops_command(&mut self, id: PlayerId, out: &mut Vec<Outbound>) {
+        let all: BTreeSet<u32> = self.stops.iter().map(|s| s.object).collect();
+        let Some(player) = self.players.get_mut(&id) else {
+            return;
+        };
+        let text = format!("You know all {} Line stops.", all.len());
+        player.known_stops.extend(all);
+        tell(player, text, out);
+        self.saves.push(save_of(player));
+    }
+
+    /// `::respawn`: everything dead or picked up is back this tick.
+    pub(super) fn respawn_command(&mut self, id: PlayerId, out: &mut Vec<Outbound>) {
+        let tick = self.tick;
+        for dead in &mut self.respawning {
+            dead.at = tick;
+        }
+        let mut items = 0;
+        for spawn in &mut self.spawns {
+            if let Some(back) = &mut spawn.back_at {
+                *back = tick;
+                items += 1;
+            }
+        }
+        let text = format!("Back: {} creatures, {items} items.", self.respawning.len());
         self.dev_tell(id, text, out);
     }
 }

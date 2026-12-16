@@ -584,6 +584,7 @@ impl World {
                 half_paid: false,
                 endless_run: false,
                 instant_move: false,
+                god: false,
                 played: 0,
                 rested: 0,
                 chat_ready: 0,

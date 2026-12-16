@@ -11,7 +11,7 @@ use super::items::{PRIVATE_TICKS, PUBLIC_TICKS, tell};
 use super::npc::Npc;
 use super::player::{Player, PlayerId};
 use super::scene::Fight;
-use super::{Outbound, World, save_of};
+use super::{Outbound, Rng, World, save_of};
 use crate::persist::AuditEntry;
 use shared::combat::{
     ADRENALINE_AUTO, ADRENALINE_DRAIN, ADRENALINE_MAX, EAT_DELAY_BEATS, GLOBAL_COOLDOWN_BEATS,
@@ -618,12 +618,15 @@ impl World {
     /// `kind` is how it was dealt; a guard that took something off makes an ordinary or sure blow `Guarded`.
     pub(super) fn hurt(&mut self, attacker: u32, target: u32, raw: u32, kind: HitKind) {
         let tick = self.tick;
+        let spared = self.players.get(&PlayerId(target)).is_some_and(|p| p.god);
         let Some(c) = self.creature_mut(target) else {
             return;
         };
         c.last_fight = tick;
         let guarded = tick < c.guarded_until;
-        let after = if guarded {
+        let after = if spared {
+            0
+        } else if guarded {
             (raw * (100 - c.guard_percent)).div_ceil(100)
         } else {
             raw
@@ -783,13 +786,15 @@ impl World {
         Some((0..kills).map(|_| self.roll_drops(&fight)).collect())
     }
 
-    /// The always table, then one pick from the main table by weight.
     fn roll_drops(&mut self, fight: &Fight) -> Vec<ItemStack> {
+        Self::roll_drops_with(&mut self.rng, fight)
+    }
+
+    /// The always table, then one pick from the main table by weight.
+    pub(super) fn roll_drops_with(rng: &mut Rng, fight: &Fight) -> Vec<ItemStack> {
         let mut stacks = Vec::new();
         for line in &fight.always {
-            let count = self
-                .rng
-                .between(u64::from(line.count[0]), u64::from(line.count[1]));
+            let count = rng.between(u64::from(line.count[0]), u64::from(line.count[1]));
             stacks.push(ItemStack {
                 item: line.item,
                 count: count as u32,
@@ -798,12 +803,10 @@ impl World {
         let total: u64 =
             fight.main.iter().map(|l| u64::from(l.weight)).sum::<u64>() + u64::from(fight.nothing);
         if total > 0 {
-            let mut pick = self.rng.between(1, total);
+            let mut pick = rng.between(1, total);
             for line in &fight.main {
                 if pick <= u64::from(line.weight) {
-                    let count = self
-                        .rng
-                        .between(u64::from(line.count[0]), u64::from(line.count[1]));
+                    let count = rng.between(u64::from(line.count[0]), u64::from(line.count[1]));
                     stacks.push(ItemStack {
                         item: line.item,
                         count: count as u32,

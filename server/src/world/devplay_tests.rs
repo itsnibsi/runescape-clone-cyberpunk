@@ -1,6 +1,6 @@
 //! The developer commands for playing things through: finding names, resets, savestates, fighting and the world.
 
-use super::scene::{ItemInfo, VarInfo};
+use super::scene::{Drop, Fight, ItemInfo, ItemSpawn, NpcLife, SceneNpc, VarInfo};
 use super::*;
 use crate::harness::TestWorld;
 use shared::protocol::{ClientMessage, ServerMessage};
@@ -337,4 +337,176 @@ fn a_bad_savestate_changes_nothing() {
         assert_eq!(player(&w, c).inventory.items().len(), 3, "{name}");
     }
     assert!(!dir.path().join("states").join("undo.json").exists());
+}
+
+const DOG: u32 = 7004;
+
+fn dog() -> SceneNpc {
+    SceneNpc {
+        npc: DOG,
+        name: "Feral dog".into(),
+        pos: TileCoord::new(50, 50, 0),
+        size: 1,
+        options: vec!["Attack".into()],
+        life: NpcLife {
+            fight: Some(Fight {
+                health: 40,
+                attack: 1,
+                strength: 1,
+                defence: 1,
+                accuracy: 0,
+                damage: 0,
+                armour: 0,
+                speed: 4,
+                leash: 8,
+                respawn: 500,
+                sight: 0,
+                level: 1,
+                guard: false,
+                always: vec![Drop {
+                    item: BAR,
+                    count: [1, 1],
+                    weight: 0,
+                }],
+                main: vec![Drop {
+                    item: SCRIP,
+                    count: [3, 3],
+                    weight: 1,
+                }],
+                nothing: 3,
+            }),
+            ..NpcLife::default()
+        },
+    }
+}
+
+/// A world with one dog at 50, 50 and a pry bar lying at 20, 20.
+fn with_dog() -> (TestWorld, ConnId) {
+    let mut scene = scene();
+    scene.npcs.push(dog());
+    scene.bestiary.insert("feral_dog".into(), dog());
+    scene.spawns.push(ItemSpawn {
+        item: BAR,
+        pos: TileCoord::new(20, 20, 0),
+    });
+    let cfg = WorldConfig {
+        dev: true,
+        autosave_ticks: 0,
+        ..WorldConfig::default()
+    };
+    let mut w = TestWorld::with_scene(cfg, demo::open_map(), scene);
+    let c = w.join();
+    w.step(1);
+    (w, c)
+}
+
+#[test]
+fn god_takes_no_damage_and_turns_off_again() {
+    let (mut w, c) = with_dog();
+    let id = w.world.player_for(c).unwrap();
+    let full = player(&w, c).creature.health;
+    assert_eq!(say(&mut w, c, "::god"), ["God mode is on."]);
+    w.world.hurt(1, id.0, 30, shared::protocol::HitKind::Hit);
+    assert_eq!(player(&w, c).creature.health, full);
+    assert_eq!(say(&mut w, c, "::god"), ["God mode is off."]);
+    w.world.hurt(1, id.0, 30, shared::protocol::HitKind::Hit);
+    assert_eq!(player(&w, c).creature.health, full - 30);
+}
+
+#[test]
+fn kill_fells_the_target_with_its_drops_and_a_respawn() {
+    let (mut w, c) = with_dog();
+    assert_eq!(say(&mut w, c, "::kill"), ["Attack something first."]);
+    let id = w.world.player_for(c).unwrap();
+    w.world.players.get_mut(&id).unwrap().creature.target = Some(1);
+    let before = w.world.ground.len();
+    w.send(
+        c,
+        ClientMessage::Say {
+            text: "::kill".into(),
+        },
+    );
+    w.step(1);
+    assert!(!w.world.npcs.contains_key(&1));
+    assert!(w.world.ground.len() > before);
+    assert_eq!(w.world.respawning.len(), 1);
+}
+
+#[test]
+fn drops_reports_rates_and_leaves_the_world_alone() {
+    let (mut w, c) = with_dog();
+    let (rng, ground) = (w.world.rng.0, w.world.ground.len());
+    let id = w.world.player_for(c).unwrap();
+    let mut out = Vec::new();
+    w.world.command(id, "::drops feral_dog 4000", &mut out);
+    let lines: Vec<String> = out
+        .into_iter()
+        .filter_map(|o| match o.msg {
+            ServerMessage::GameMessage { text, .. } => Some(text),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(lines[0], "feral_dog, 4000 kills:");
+    assert_eq!(lines[1], "pry_bar: 100.0% of kills, 1.0 at a time");
+    assert!(lines[2].starts_with("scrip: 2") && lines[2].ends_with("3.0 at a time"));
+    assert_eq!((w.world.rng.0, w.world.ground.len()), (rng, ground));
+    assert!(say(&mut w, c, "::drops")[0].starts_with("Usage"));
+    assert_eq!(say(&mut w, c, "::drops yeti"), ["No such creature: yeti"]);
+}
+
+#[test]
+fn goto_stands_beside_the_nearest_of_that_name() {
+    let (mut w, c) = with_dog();
+    assert_eq!(say(&mut w, c, "::goto dog"), ["You are beside Feral dog."]);
+    let dog = w.world.npcs[&1].pos;
+    assert_eq!(interest::chebyshev(w.pos(c), dog), 1);
+    assert_eq!(
+        say(&mut w, c, "::goto yeti"),
+        ["Nobody called yeti is about."]
+    );
+}
+
+#[test]
+fn bank_opens_anywhere() {
+    let (mut w, c) = with_dog();
+    w.send(
+        c,
+        ClientMessage::Say {
+            text: "::bank".into(),
+        },
+    );
+    let out = w.step(2);
+    assert!(
+        out.iter()
+            .any(|o| matches!(o.msg, ServerMessage::BankOpened { .. }))
+    );
+}
+
+#[test]
+fn stops_teaches_every_stop() {
+    let (mut w, c) = with_dog();
+    w.world.stops.push(scene::LineStop {
+        object: 99,
+        board: (5, 5, 0),
+        rail: (5, 6, 0),
+        name: 0,
+    });
+    w.world.stop_names.push("Test".into());
+    let id = w.world.player_for(c).unwrap();
+    w.world.players.get_mut(&id).unwrap().known_stops.clear();
+    let mut out = Vec::new();
+    w.world.command(id, "::stops", &mut out);
+    assert!(player(&w, c).known_stops.contains(&99));
+}
+
+#[test]
+fn respawn_brings_back_the_dead_and_the_picked_up() {
+    let (mut w, c) = with_dog();
+    let id = w.world.player_for(c).unwrap();
+    w.world.fell(id.0, 1);
+    w.world.ground.clear();
+    w.world.spawns[0].back_at = Some(1_000_000);
+    assert_eq!(say(&mut w, c, "::respawn"), ["Back: 1 creatures, 1 items."]);
+    assert!(w.world.npcs.contains_key(&1));
+    assert!(w.world.spawns[0].back_at.is_none());
 }

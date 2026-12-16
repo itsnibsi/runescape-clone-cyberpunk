@@ -29,6 +29,11 @@ Add `-- --cmd="::tele market"` (or other dev commands) to start them where the n
 - Savestates: `::save prefight` keeps your whole character, position included, and `::load prefight` makes you that again;
   `::saves` lists them. Every `::reset` and `::load` first leaves `undo`, so `::load undo` takes it back. Kept in
   `dev/states/` beside the database. Items they make or unmake are audited; a `::trace` replay does not have the files.
+- Fighting: `::god` (no damage, until you log out), `::kill` (what you are fighting dies, with XP and drops),
+  `::drops feral_dog` (the rates over 1000 kills; makes nothing).
+- Skipping the walk and the wait: `::goto mara` (beside the nearest of that name), `::bank` (opens anywhere), `::stops`
+  (know every Line stop), `::respawn` (the dead and the picked up come back now), `::speed 10` (the game runs 1 to 20
+  times faster, until you log out).
 - `::arrive` rides in on the cart again, as a new character does on first login. A server started with `SKIP_ARRIVAL` set
   (every `studio godot` run) puts new characters straight at the spawn.
 - `::plan` (client side) shows the world around you from above as a color-coded plan: ground, buildings, cargo, the Line,

@@ -237,12 +237,20 @@ impl World {
             Some("::help") => return self.help_command(id, words, out),
             Some("::find") => return self.find_command(id, words, out),
             Some("::reset") => return self.reset_command(id, words, out),
+            Some("::god") => return self.god_command(id, out),
+            Some("::kill") => return self.kill_command(id, out),
+            Some("::drops") => return self.drops_command(id, words, out),
+            Some("::goto") => return self.goto_command(id, words, out),
+            Some("::bank") => return self.bank_command(id),
+            Some("::stops") => return self.stops_command(id, out),
+            Some("::respawn") => return self.respawn_command(id, out),
             Some(c @ ("::save" | "::load" | "::saves")) => {
                 return self.state_command(id, c, words, out);
             }
             // The tick runner answers this one before the world sees it.
             Some("::tick") => return tell(player, "There is no tick loop to hold here.", out),
             Some("::trace") => return tell(player, "There is no tick loop to record here.", out),
+            Some("::speed") => return tell(player, "There is no tick loop to hurry here.", out),
             Some("::var") => return self.var_command(id, words, out),
             Some("::adrenaline") => {
                 let usage = "Usage: ::adrenaline <0-100>";

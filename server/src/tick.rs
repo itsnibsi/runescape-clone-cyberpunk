@@ -197,6 +197,8 @@ impl TickStats {
 
 /// Most ticks one `::tick step` runs: a minute's worth.
 const MOST_STEPS: u32 = 600;
+/// Fastest `::speed` runs the loop.
+const MOST_SPEED: u32 = 20;
 
 /// What `::tick` asks of the loop. It is the runner's business: the world never knows it was held.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -295,6 +297,7 @@ impl TickRunner {
             inputs: Vec::new(),
             paused: false,
             steps: 0,
+            speed: 1,
         };
         let thread = std::thread::Builder::new()
             .name("tick".into())
@@ -335,6 +338,8 @@ struct LoopState {
     /// Held by `::tick pause`: no tick runs unless `steps` says so.
     paused: bool,
     steps: u32,
+    /// `::speed`: how many ticks run in the time of one.
+    speed: u32,
 }
 
 /// How often, in ticks, a dev server looks for edited scripts.
@@ -367,6 +372,7 @@ impl LoopState {
             }
             self.reload_scripts();
             self.run_one_tick();
+            schedule.interval = self.interval / self.speed;
             if let Some(late) = schedule.finish_tick(Instant::now()) {
                 tracing::warn!(
                     late_ms = late.as_millis() as u64,
@@ -449,6 +455,7 @@ impl LoopState {
             self.leaving.push(conn);
             self.inputs.push(WorldInput::Leave(conn));
             self.resume();
+            self.speed = 1;
         }
         for _ in 0..MAX_EVENTS_PER_TICK {
             let Ok(event) = self.events.try_recv() else {
@@ -467,25 +474,19 @@ impl LoopState {
                     }
                     self.inputs.push(WorldInput::Join(conn, Box::new(profile)));
                 }
-                NetEvent::Message { conn, msg } => {
+                NetEvent::Message { conn, mut msg } => {
                     if !self.conns.contains_key(&conn) {
                         continue;
                     }
                     if self.world.is_dev()
-                        && let ClientMessage::Say { text } = &msg
+                        && let ClientMessage::Say { text } = &mut msg
+                        && text.starts_with("::")
                     {
-                        let mut words = text.split_whitespace();
-                        match words.next() {
-                            Some("::tick") => {
-                                self.tick_command(conn, TickCommand::parse(words));
-                                continue;
-                            }
-                            Some("::trace") => {
-                                self.trace_command(conn, words.next(), words.next());
-                                continue;
-                            }
-                            _ => {}
+                        let rest = self.runner_commands(conn, text);
+                        if rest.is_empty() {
+                            continue;
                         }
+                        *text = rest;
                     }
                     self.queue_intent(conn, msg);
                 }
@@ -494,9 +495,42 @@ impl LoopState {
                         self.leaving.push(conn);
                         self.inputs.push(WorldInput::Leave(conn));
                         self.resume();
+                        self.speed = 1;
                     }
                 }
             }
+        }
+    }
+
+    /// Answer the commands in a `;` chain that are the loop's own, and return the ones that are the world's.
+    fn runner_commands(&mut self, conn: ConnId, text: &str) -> String {
+        let mut theirs: Vec<&str> = Vec::new();
+        for one in text.split(';').map(str::trim).filter(|p| !p.is_empty()) {
+            let mut words = one.split_whitespace();
+            match words.next() {
+                Some("::tick") => self.tick_command(conn, TickCommand::parse(words)),
+                Some("::trace") => self.trace_command(conn, words.next(), words.next()),
+                Some("::speed") => self.speed_command(conn, words.next()),
+                _ => theirs.push(one),
+            }
+        }
+        theirs.join(";")
+    }
+
+    fn speed_command(&mut self, conn: ConnId, word: Option<&str>) {
+        let text = match word.map(str::parse::<u32>) {
+            Some(Ok(n)) if (1..=MOST_SPEED).contains(&n) => {
+                self.speed = n;
+                format!("The game runs at {n}x.")
+            }
+            _ => format!("Usage: ::speed <1-{MOST_SPEED}>"),
+        };
+        if let Some(tx) = self.conns.get(&conn) {
+            // A full queue only misses the answer.
+            let _ = tx.try_send(ServerMessage::GameMessage {
+                text,
+                speaker: None,
+            });
         }
     }
 
@@ -625,6 +659,47 @@ mod tests {
     use tracing_subscriber::fmt::MakeWriter;
 
     const MS: fn(u64) -> Duration = Duration::from_millis;
+
+    #[test]
+    fn speed_shortens_the_wait_between_ticks_and_a_chain_is_split() {
+        let (_tx, events) = mpsc::channel(1);
+        let cfg = WorldConfig {
+            dev: true,
+            ..WorldConfig::default()
+        };
+        let mut state = LoopState {
+            world: World::new(cfg, open_map()),
+            events,
+            interval: MS(100),
+            budget: TickBudget::default(),
+            stop_rx: std_mpsc::channel().1,
+            ticks: Arc::default(),
+            players: Arc::default(),
+            conns: HashMap::new(),
+            dropped: Vec::new(),
+            persist: None,
+            claims: HashMap::new(),
+            leaving: Vec::new(),
+            stats: None,
+            reloader: None,
+            recorder: None,
+            inputs: Vec::new(),
+            paused: false,
+            steps: 0,
+            speed: 1,
+        };
+        let conn = ConnId(1);
+        let rest = state.runner_commands(conn, "::item scrip 5; ::speed 10;::god");
+        assert_eq!(rest, "::item scrip 5;::god");
+        assert_eq!(state.speed, 10);
+        for bad in ["::speed", "::speed 0", "::speed 21", "::speed fast"] {
+            assert_eq!(state.runner_commands(conn, bad), "");
+            assert_eq!(state.speed, 10, "{bad}");
+        }
+        state.dropped.push(conn);
+        state.drain_events();
+        assert_eq!(state.speed, 1, "back to normal once they leave");
+    }
 
     #[test]
     fn classify_boundaries() {

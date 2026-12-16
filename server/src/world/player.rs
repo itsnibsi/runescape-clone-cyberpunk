@@ -110,6 +110,8 @@ pub struct Player {
     pub endless_run: bool,
     /// `::snap`: a click puts you on the tile at once, no walking. Not saved.
     pub instant_move: bool,
+    /// `::god`: blows and bleeding take nothing off. Not saved.
+    pub god: bool,
     /// Ticks in the world towards the next minute of `var.playtime`.
     pub played: u64,
     /// Ticks rested towards the next beat of returned energy.
