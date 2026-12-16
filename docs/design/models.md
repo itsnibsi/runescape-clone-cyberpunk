@@ -15,9 +15,9 @@ Written from the first two that went through the workbench: the Line's cargo sta
 
 ## Placing it
 - Move the approved `.glb` out of `drafts/` as it is, and point its kit at the game folder so a rebuild updates that one.
-- Give it an object whose `width` and `length` are the model's footprint. Place it square to the grid and not `loose`:
-  the footprint then does the blocking.
-- When it replaces a grey shape, delete that shape's `grey_block` nodes too, or tiles stay blocked with nothing on them.
+- It takes the grey shape's spot **and its angle**: the blueprint turns things a few degrees on purpose. Place it `loose`
+  with `blocks_walk = false`, and keep the blockers that were under the grey shape as that model's own block object
+  (`object.line_cargo_block`), or tiles stay blocked with nothing on them.
 - Screenshot it from the game camera before and after, same `--at` and `--view`.
 
 ## What to check in grey

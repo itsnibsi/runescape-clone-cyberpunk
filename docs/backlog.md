@@ -127,6 +127,9 @@ repeated here.
 - `studio check --changed` fails on taplo while a worktree exists under `.claude/worktrees/`: taplo formats-checks the
   files in it. Exclude that folder in `taplo.toml`.
 
+- A slumped cargo stack (east pallets rotted, stack gone down with them, tarp in strips) as a rare one at the end of a
+  row. It was option A when the oldest cargo was picked.
+
 ## Text
 - Localization: every player-facing string (content TOML, Luau, GDScript, server messages) needs a key and a table
   before a second language. Decide the scheme before the next big text pass.

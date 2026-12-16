@@ -110,13 +110,25 @@ model = "line/crossing.glb"
 category = "rail"
 blocks_walk = false
 
+# Cargo stacks are four tiles by two and stand at slight angles, so the model blocks nothing itself: `line_cargo_block`
+# goes on the tiles it fills.
 [object.line_cargo]
 model = "line/cargo_stack.glb"
 category = "cargo"
 name = "Cargo"
 examine = "Weighed, tagged and paid for. All it needs is somewhere to go."
-width = 4
-length = 2
+blocks_walk = false
+
+[object.line_cargo_old]
+model = "line/cargo_old.glb"
+category = "cargo"
+name = "Cargo"
+examine = "Weighed, tagged and paid for. All it needs is somewhere to go."
+blocks_walk = false
+
+[object.line_cargo_block]
+model = "line/none.tscn"
+category = "cargo"
 blocks_projectiles = true
 
 # The raised track is crossed only at a crossing: these stand along both sides of it.
