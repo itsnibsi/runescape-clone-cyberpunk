@@ -11,7 +11,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 
 ## Waiting for you
 - **Play it**: walk east to the market, fight a dog with one ability on automatic, open a skill, pin a goal. What feels wrong?
-- **Approve or change `plans/2026-12-16-death.md`**: four questions (what counts as the haul, timer, bill, buy-back price).
+- **Die on purpose** (`plans/2026-12-16-death.md`, playtest): check the bill and countdown, then buy your things back from the Finder in the market.
+- **Look at `design/grind.md`**: every skill runs out of new unlocks at level 15. What should come at 25, 40, 55, 70?
 - **Pick the haze**: as it is, or pushed back (`HAZE_FROM` 28 to 50, `HAZE_TO` 170 to 215 in `world_view.gd`). I lean pushed back.
 - **Try `::jump` a few times in a row.** You saw a freeze before the animation; it did not reproduce in a measured run.
 - **Placeholders that are yours to replace:** townsfolk and dog names and examine lines, NPC role words, the first chat
@@ -31,9 +32,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Region, place and faction names: decided per region as each is built.
 - Decided 2026-12-15: currency "Scrip"; no skill goes past 99; no membership or free-to-play split.
 
-## Last session (2026-12-16, worked alone while you were away)
-Built the ladders, goals, quest marks, life record, auto abilities, ability icon colours, Acres houses, chimney smoke, washing
-lines, market dogs, a combat target ring, minimap icons, a world map, bank search, a Graphics settings page, a real scrap heap,
-and cut the landing stutter. Wrote the death
-plan and stopped there (it needs your numbers). Could not play by computer use (approval needs the desktop app). Nothing pushed.
-Note: adding wandering NPCs changes seeded rolls, so scenario tests must not depend on a lucky seed.
+## Last session
+While the user playtested: fixed two exploits (a conversation survived death; a banked quest tag was re-given), added a
+20,000-move item conservation test, measured the grind (`design/grind.md`) and built death and dying as answered.
+Nothing pushed. Note: adding wandering NPCs changes seeded rolls, so scenario tests must not depend on a lucky seed.
