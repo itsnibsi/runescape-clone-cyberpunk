@@ -26,3 +26,17 @@ Look and palette: `docs/world/world.md`. Maps and pieces: `maps.md`.
 ## Where files go
 - Imported assets: `client/assets/third_party/` (inside the project so Godot can load them).
 - Our own source files (`.blend` etc.): `assets/source/`.
+
+## Dressing a place (the recipe)
+From the market corner the user approved on 2026-12-16. All of it is loose scenery in the area's scene; props come from
+`tools/blender/town_kit.py`.
+
+- **Against every wall, something.** Along a house front, a prop every 1.5 to 2 m, turned up to 18 degrees, doors left clear.
+- **The ground is never one texture.** Broken paving in front of doors, then flat patches every 2 to 4 tiles (weeds,
+  puddles, debris, cinders, soot), each turned and scaled differently.
+- **Light in pools with dark between.** A warm pool under shop windows and lanterns, not an even glow.
+- **Flat and small things never block.** What does block sits with its back to something, 4 tiles or more from anyone's
+  post or route, off main paths, and never splits the free tiles around it. `content-check` and the world test catch mistakes.
+- **Each place has its own clutter.** Market: trade (crates, sacks, baskets). Brakeman's Cross: a railway that stopped
+  (sleepers, scrap rail, packed luggage, weeds). Cokeworks: the work (coal, barrows, soot, embers).
+- **Order is a choice too.** Pleasant Acres is not loose at all: every house gets the same gnome in the same place.

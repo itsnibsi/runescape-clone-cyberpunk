@@ -106,6 +106,7 @@ repeated here.
 - Not scheduled: death screen, friends and trading, accessibility, XP tracker, loading screens.
 
 ## Art, look and performance
+- (2026-12-16, user) Day and night cycle. With it, revisit the colour grade: the towns read a bit too orange, maybe only because it is always just after sunset. Don't tune the orange before there is daylight to compare against.
 - Rendering: 1080p is at the 60 fps limit on a GTX 1070. Batch repeated models (MultiMesh for trees, tufts, fence),
   cull distant lamp lights, measure a release build before the town grows.
 - Baked lighting for fixed lamps if shadows cost too much (editor lightmaps fit poorly: moving sun, runtime assembly).
