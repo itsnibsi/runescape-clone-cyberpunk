@@ -1003,7 +1003,21 @@ func _map_points() -> Variant:
 func _bank_search() -> Variant:
 	var bank: GDScript = load("res://scripts/ui/bank_panel.gd")
 	var got := [bank.matches("Scrap steel", "STE"), bank.matches("Scrap steel", "  "), bank.matches("Copper wire", "steel")]
-	return "" if got == [true, true, false] else "a bank search answered %s" % [got]
+	if got != [true, true, false]:
+		return "a bank search answered %s" % [got]
+	var panel: Control = bank.new(null)
+	(Engine.get_main_loop() as SceneTree).root.add_child(panel)
+	panel.visible = true
+	panel.search.grab_focus()
+	var held: bool = panel.search.has_focus()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = Vector2(-500, -500)
+	panel._input(click)
+	var kept: bool = panel.search.has_focus()
+	panel.free()
+	return "" if held and not kept else "the bank search held %s and after a click elsewhere %s" % [held, kept]
 
 ## Who wears a quest mark, as the quest moves along.
 func _quest_marks() -> Variant:

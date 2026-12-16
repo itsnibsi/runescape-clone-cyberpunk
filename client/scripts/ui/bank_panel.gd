@@ -106,6 +106,12 @@ func _init(library: RefCounted) -> void:
 		panel.menu_requested.connect(func(slot: int, at: Vector2) -> void:
 			menu_requested.emit(entries.call(slot), at))
 
+## A click anywhere but the search box ends typing in it, or the ability and camera keys would go on typing there.
+func _input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and search.has_focus() and not search.get_global_rect().has_point(click.position):
+		search.release_focus()
+
 ## No click or scroll on the panel reaches the world behind it.
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
