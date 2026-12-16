@@ -7,7 +7,7 @@ updated: 2026-12-16
 
 # A live workbench for content
 
-Status: steps 1 to 6 built on `feat/workbench`. Step 7: the grey track and cargo stack are on the bench, waiting for the user's notes.
+Status: steps 1 to 6 built and merged. Step 7: the grey track and cargo stack are on the bench, waiting for the user's notes.
 
 ## Goal
 See and judge a model, character, animation or effect before it is in the game, and see each change within a second or

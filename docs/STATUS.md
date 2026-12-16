@@ -10,7 +10,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - New to try: the world map (`M`), search in the bank, Settings > Graphics, the pointer changing over dogs, people and loot.
 
 ## Waiting for you
-- **Judge the grey track and cargo stack on the workbench** (`plans/2026-12-16-workbench.md`, branch `feat/workbench`): how to open it is in `tech/godot-tools.md` > Workbench.
+- **Judge the grey track and cargo stack on the workbench** (`plans/2026-12-16-workbench.md`): how to open it is in `tech/godot-tools.md` > Workbench.
 - **Play with the new settings** (`plans/2026-12-16-settings-rework.md`, playtest): `Esc` > Settings > Graphics. Should film colours or light in the air be part of High?
 - **Brakeman's Cross is being rebuilt from its blueprint** (`plans/2026-12-16-places-from-blueprints.md`); next stop for you is walking the grey version.
 - **Play it**: walk east to the market, fight a dog with one ability on automatic, open a skill, pin a goal. What feels wrong?
