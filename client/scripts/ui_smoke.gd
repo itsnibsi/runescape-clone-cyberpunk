@@ -52,6 +52,9 @@ func run(_args: PackedStringArray) -> void:
 	var lost: Variant = _map_points()
 	if not (lost is String and lost.is_empty()):
 		return _fail(str(lost))
+	var unfound: Variant = _bank_search()
+	if not (unfound is String and unfound.is_empty()):
+		return _fail(str(unfound))
 	var aimless: Variant = _goals()
 	if not (aimless is String and aimless.is_empty()):
 		return _fail(str(aimless))
@@ -995,6 +998,12 @@ func _map_points() -> Variant:
 	if got != [Vector2(200, 100), Vector2(220, 100), Vector2(200, 80)]:
 		return "the world map put them at %s" % [got]
 	return ""
+
+## A bank search matches part of a name, whatever the case, and an empty one matches everything.
+func _bank_search() -> Variant:
+	var bank: GDScript = load("res://scripts/ui/bank_panel.gd")
+	var got := [bank.matches("Scrap steel", "STE"), bank.matches("Scrap steel", "  "), bank.matches("Copper wire", "steel")]
+	return "" if got == [true, true, false] else "a bank search answered %s" % [got]
 
 ## Who wears a quest mark, as the quest moves along.
 func _quest_marks() -> Variant:

@@ -207,6 +207,9 @@ Code: `client/scripts/ui/dialogue_panel.gd`; what drives it is in `scripting.md`
 - Click or `Space` reads on; click or `1`-`5` chooses. `Esc`, the cross or walking away ends it.
 - NPC lines are also written to Messages.
 
+## Bank search
+A box over the bank's grid. What does not match fades; nothing moves or is hidden. It clears when the bank closes.
+
 ## World map
 The map button on the minimap, or `M`, opens the whole world, north up: the minimap's painted squares, place names, where you are and where the
 tracked quest wants you. Drag to move, scroll to zoom, `Esc` closes. Place names are a list in `ui/world_map.gd`.

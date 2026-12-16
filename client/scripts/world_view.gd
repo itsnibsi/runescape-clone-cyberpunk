@@ -324,6 +324,7 @@ func _escape() -> void:
 	stop_using()
 	if typing_amount():
 		bank.picks.stop_typing()
+		bank.search.release_focus()
 		shop.stop_typing()
 		making.picks.stop_typing()
 	elif help.visible and not settings.visible:
@@ -730,7 +731,7 @@ func _panel() -> Control:
 	return making if making.visible else null
 
 func typing_amount() -> bool:
-	return bank.picks.typing() or shop.typing() or making.picks.typing()
+	return bank.picks.typing() or bank.search.has_focus() or shop.typing() or making.picks.typing()
 
 ## While the bank or a shop is open the ordinary inventory and gear windows are out of use. Read from what is shown, since one may
 ## close just after the other has opened.

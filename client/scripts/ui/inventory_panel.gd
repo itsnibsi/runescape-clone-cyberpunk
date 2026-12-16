@@ -40,6 +40,8 @@ var fixed := false
 var counts_all := false
 ## Says which slots to fade as out of play here, e.g. what a shop will not buy.
 var dim := Callable()
+## `func(slot) -> bool`: slots drawn faint without being ruled out, such as what a search does not match.
+var fade := Callable()
 
 var _held := -1  # the slot the button went down on
 var _from := Vector2.ZERO
@@ -94,6 +96,10 @@ func dragging() -> bool:
 
 func is_dimmed(slot: int) -> bool:
 	return items.has(slot) and (items[slot].count == 0 or (dim.is_valid() and dim.call(slot)))
+
+## Draw again, after what `fade` or `dim` answer has changed.
+func refresh() -> void:
+	_grid.queue_redraw()
 
 ## Where a slot is on screen.
 func slot_rect(slot: int) -> Rect2:
@@ -167,7 +173,7 @@ func _paint() -> void:
 			# Where it came from stays outlined while the icon follows the pointer.
 			UiTheme.draw_dashed(_grid, rect.grow(-GAP), UiTheme.DIM)
 			continue
-		_draw_item(slot, rect, 0.3 if is_dimmed(slot) else 1.0)
+		_draw_item(slot, rect, 0.3 if is_dimmed(slot) else (0.18 if fade.is_valid() and fade.call(slot) else 1.0))
 		if dim.is_valid() and dim.call(slot):
 			_draw_unavailable(rect)
 		var count := count_text(slot)

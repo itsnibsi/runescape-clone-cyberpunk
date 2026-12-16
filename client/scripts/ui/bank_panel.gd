@@ -30,6 +30,8 @@ var gear: EquipmentPanel
 var close_button := CloseButton.new()
 var title_label := Label.new()
 var deposit_all := _button("Deposit all")
+## Typing here fades everything in the bank whose name does not contain it. Nothing moves.
+var search := LineEdit.new()
 ## 0 the inventory, 1 the equipment.
 var tab := 0
 
@@ -60,6 +62,12 @@ func _init(library: RefCounted) -> void:
 	all.add_child(body)
 	var left := VBoxContainer.new()
 	body.add_child(left)
+	search.placeholder_text = "Search the bank"
+	search.clear_button_enabled = true
+	search.text_changed.connect(func(_text: String) -> void: _searched())
+	search.text_submitted.connect(func(_text: String) -> void: search.release_focus())
+	left.add_child(search)
+	grid.fade = func(slot: int) -> bool: return not matches(grid.info(slot).get("name", ""), search.text)
 	left.add_child(grid)
 	left.add_child(picks)
 	var right := VBoxContainer.new()
@@ -109,7 +117,28 @@ func open(items: Array) -> void:
 	grid.scroll_vertical = 0
 	visible = true
 
+## Whether an item called `name` is one that `query` is looking for.
+static func matches(name: String, query: String) -> bool:
+	var wanted := query.strip_edges()
+	return wanted.is_empty() or name.containsn(wanted)
+
+## The first match is scrolled into view.
+func _searched() -> void:
+	grid.refresh()
+	if search.text.strip_edges().is_empty():
+		return
+	var first := -1
+	for slot: int in grid.items:
+		if (first < 0 or slot < first) and matches(grid.info(slot).get("name", ""), search.text):
+			first = slot
+	if first >= 0:
+		@warning_ignore("integer_division")
+		grid.scroll_vertical = int((first / grid.columns()) * grid.cell)
+
 func close() -> void:
+	search.clear()
+	search.release_focus()
+	grid.refresh()
 	picks.stop_typing()
 	visible = false
 
