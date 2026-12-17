@@ -9,6 +9,17 @@
 | Register | Warm with tension: hope that has to be defended |
 | Mood | People who decided to plant something, and now have to keep it. |
 
+## Layout (locked 2026-12-16)
+`../blueprints/world-west-preview.svg`. From the junction west: the river, a dead solar field (with "Array Halt"), then
+patchwork wheat on a straight road grid, farmsteads with trees on their north and west. The Line runs through Grainhold
+(grain elevator by the track, passing siding) and on west to "Last Siding" and the Portal in the Western Range. The
+square numbers in the table below predate this and are approximate.
+
+## Built
+Everything in the locked layout is placed as of 2026-12-16. Models: `tools/blender/west_kit.py` into `client/models/west/`. The map
+is generated: edit `tools/world/grainlands.py`, run it, then export the maps; hand edits to `the_west.tscn` are overwritten.
+Line stops: Array Halt, Grainhold, Last Siding. The range west of x -576 is scenery and blocks walking.
+
 ## Places
 | Square | Place | For |
 |---|---|---|

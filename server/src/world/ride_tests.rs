@@ -357,7 +357,7 @@ fn the_shipped_stops_all_ride_to_each_other() {
     let content = Content::load(&root()).unwrap();
     let map = shared::map::load_maps(&root(), &content.defs).ok().unwrap();
     let scene = Scene::new(&content, &map);
-    assert_eq!(scene.stops.len(), 3, "three stops with a rail beside each");
+    assert_eq!(scene.stops.len(), 6, "six stops with a rail beside each");
     let cfg = WorldConfig {
         dev: true,
         autosave_ticks: 0,
@@ -381,8 +381,18 @@ fn the_shipped_stops_all_ride_to_each_other() {
     );
     let out = w.beats(3);
     let listed = stops_of(&out, c);
-    let names: Vec<&str> = listed.iter().map(|s| s.0.as_str()).collect();
-    assert_eq!(names, ["The cokeworks", "Pleasant Acres"]);
+    let mut names: Vec<&str> = listed.iter().map(|s| s.0.as_str()).collect();
+    names.sort_unstable();
+    assert_eq!(
+        names,
+        [
+            "Array Halt",
+            "Grainhold",
+            "Last Siding",
+            "Pleasant Acres",
+            "The cokeworks"
+        ]
+    );
     let acres = content.ids.id("object.station_acres").unwrap();
     w.send(c, ClientMessage::Ride { stop: acres });
     w.step(2);

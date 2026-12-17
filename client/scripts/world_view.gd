@@ -22,6 +22,7 @@ const Horizon := preload("res://scripts/horizon.gd")
 const TownWeather := preload("res://scripts/town_weather.gd")
 var _weather := TownWeather.new()
 const AreaLook := preload("res://scripts/area_look.gd")
+const RegionBanner := preload("res://scripts/ui/region_banner.gd")
 ## The dark below ground: background and haze.
 const UNDERGROUND := Color(0.035, 0.03, 0.028)
 ## The haze above ground: where it starts and is thickest (metres from the camera), and how thick that is.
@@ -42,6 +43,7 @@ const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const DeparturesPanel := preload("res://scripts/ui/departures_panel.gd")
 const RideOverlay := preload("res://scripts/ui/ride_overlay.gd")
+const IntroCinema := preload("res://scripts/intro_cinema.gd")
 const DepartureEffect := preload("res://scripts/departure_effect.gd")
 const TramFleet := preload("res://scripts/tram_fleet.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
@@ -114,6 +116,7 @@ var _firing := 0  # the ability last queued, to be named over the player when th
 var map: Node3D
 var _backdrop: MeshInstance3D
 var _horizon: Node3D
+var _region_card: CanvasLayer
 var _studio := false  # standing in a studio square (`area_look.gd`): no sky, skyline or drifting things
 var _env: Environment
 var _sun: DirectionalLight3D
@@ -165,6 +168,7 @@ var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
 var departures: DeparturesPanel
 var ride_overlay: RideOverlay
+var _ui_layer: CanvasLayer
 var departure: DepartureEffect  # the dissolve while a jump is announced
 var trams: TramFleet
 ## Where the tram we are on started and how long its ride is (in tiles), for the progress bar.
@@ -179,6 +183,25 @@ const CART_SHOT := [
 	{"at": 4.1, "pitch": 0.95},
 	{"at": 6.6, "yaw": -1.2, "pitch": 0.56},
 ]
+## The camera in each shot the ride in opens with. Out of the tunnel: low in front of the cart, looking back at the
+## mouth, then round to its shoulder as the wheat opens up. Past Grainhold: from behind, looking ahead at the elevator,
+## then swinging round as the cart passes under it, to look back at it over the town.
+const INTRO_SHOTS := [
+	[
+		{"at": 0.0, "yaw": 1.57, "pitch": 0.10, "distance": 11.0, "east": 0.0, "north": 0.0},
+		{"at": 3.0, "yaw": 1.57, "pitch": 0.13},
+		{"at": 10.5, "yaw": -1.22, "pitch": 0.30, "distance": 15.0},
+		{"at": 12.0, "pitch": 0.36},
+	],
+	[
+		{"at": 0.0, "yaw": -1.15, "pitch": 0.16, "distance": 22.0, "east": 0.0, "north": 5.0},
+		{"at": 5.0, "yaw": -0.35, "pitch": 0.24, "distance": 27.0, "north": 8.0},
+		{"at": 7.5, "pitch": 0.50},
+		{"at": 9.0, "yaw": 0.55, "pitch": 0.48, "distance": 25.0, "north": 6.0},
+		{"at": 12.5, "yaw": 0.85, "pitch": 0.34, "distance": 22.0, "north": 4.0},
+	],
+]
+var cinema: IntroCinema
 ## Off the cart, the camera goes out over the town, round it, and comes down behind the player, who faces south into
 ## it, at their own tilt and zoom. Seconds, radians and tiles.
 const LOOK_ROUND_SECONDS := 10.0
@@ -306,6 +329,12 @@ func _stage(what: String) -> void:
 ## A click anywhere but the chat's own window leaves chat, so that game keys are not typed into it. The click goes on
 ## to do what it does. Scrolling and turning the camera leave chat alone.
 func _input(event: InputEvent) -> void:
+	if cinema != null and cinema.active and event is InputEventKey:
+		if event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ESCAPE] and _can_send():
+			cinema.skip()
+			conn.skip_arrival()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.pressed \
 			and (event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_RIGHT) \
 			and chat.active() and not windows.window_rect("messages").has_point(event.position):
@@ -1005,8 +1034,8 @@ func _process(delta: float) -> void:
 	if views.has(own):
 		var centre: Vector3 = views[own].position
 		for id: int in views:
-			views[id].set_near(views[id].position.distance_squared_to(centre) <= NAME_REACH * NAME_REACH)
-		ground.name_within(centre, NAME_REACH)
+			views[id].set_near(not cinema.active and views[id].position.distance_squared_to(centre) <= NAME_REACH * NAME_REACH)
+		ground.name_within(centre, 0.0 if cinema.active else NAME_REACH)
 	_jolt.update(delta)
 	_update_trams(delta)
 	if views.has(own) and conn.entity_plane(own) != plane:
@@ -1032,6 +1061,10 @@ func _process(delta: float) -> void:
 		_horizon.follow(views[own].position, delta)
 		var at: Vector3 = views[own].position
 		_weather.update(at, Vector2(at.x, -at.z), plane == 0 and not _studio, _sun, _env, delta)
+		if _region_card == null:
+			_region_card = RegionBanner.new()
+			add_child(_region_card)
+		_region_card.update(TileSpace.to_tile(views[own].position), plane)
 		var in_studio := AreaLook.is_studio(TileSpace.to_tile(views[own].position))
 		if in_studio != _studio:
 			_studio = in_studio
@@ -1274,6 +1307,8 @@ func _handle_event(event: Dictionary) -> void:
 				else:
 					_ride = {}
 					ride_overlay.end()
+					cinema.finish()
+					rig.locked = false
 					if not _before_cart.is_empty():
 						rig.play(_look_round(rig.yaw, _before_cart.pitch, _before_cart.distance))
 						_before_cart = {}
@@ -1294,9 +1329,19 @@ func _handle_event(event: Dictionary) -> void:
 			if event.id == conn.own_id():
 				_ride = {"from": at, "steps": maxf(event.steps, 1.0)}
 				if event.cart:
-					ride_overlay.begin_cart(event.to)
-					_before_cart = {"pitch": rig.pitch, "distance": rig.distance}
-					rig.play(CART_SHOT)
+					if _before_cart.is_empty():
+						_before_cart = {"pitch": rig.pitch, "distance": rig.distance}
+					var shot: int = event.get("shot", 0)
+					rig.locked = shot > 0
+					if shot > 0:
+						_ride = {}
+						ride_overlay.end()
+						cinema.shot(_shot_seconds(event.steps), [_ui_layer, _region_card])
+						rig.play(INTRO_SHOTS[mini(shot, INTRO_SHOTS.size()) - 1])
+					else:
+						cinema.finish()
+						ride_overlay.begin_cart(event.to)
+						rig.play(CART_SHOT)
 					if views.has(event.id):
 						rig.snap_to(views[event.id].position)
 				else:
@@ -1330,6 +1375,11 @@ func _handle_event(event: Dictionary) -> void:
 				run_enabled = false
 		"disconnected":
 			connection_lost.emit("Disconnected: %s" % event.reason)
+
+## How long a shot of `steps` lasts: the cart's moment standing, then two ticks a tile. The server pads a shot's steps
+## by the tiles a cart brakes over (`CART_BRAKE_TILES`), so that it does not.
+func _shot_seconds(steps: int) -> float:
+	return (10 + (steps - 8) * 2) * TICK_SECONDS
 
 ## Why a press did nothing, said over the slot it was made on.
 func _refuse_ability(id: int, why: String) -> void:
@@ -1884,6 +1934,9 @@ func _build_ui() -> void:
 	layer.add_child(departures)
 	ride_overlay = RideOverlay.new()
 	layer.add_child(ride_overlay)
+	_ui_layer = layer
+	cinema = IntroCinema.new()
+	add_child(cinema)
 	trams = TramFleet.new()
 	add_child(trams)
 	departure = DepartureEffect.new()

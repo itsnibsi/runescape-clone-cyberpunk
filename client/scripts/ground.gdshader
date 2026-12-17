@@ -22,10 +22,15 @@ uniform float repeat_metres = 3.0;
 uniform vec2 origin;
 uniform float size = 64.0;
 
+// West of this the grass is wheat country, straw coloured.
+uniform float wheat_from = -272.0;
+
 varying vec3 world;
+varying vec3 up;
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	up = NORMAL;
 }
 
 void fragment() {
@@ -41,7 +46,19 @@ void fragment() {
 	vec3 albedo = texture(dirt_color, uv).rgb * dirt_tint * w.r
 		+ texture(gravel_color, uv).rgb * gravel_tint * w.g
 		+ texture(concrete_color, uv).rgb * concrete_tint * w.b
-		+ texture(grass_color, uv).rgb * grass_tint * w.a;
+		+ texture(grass_color, uv).rgb * mix(grass_tint, vec3(1.55, 1.18, 0.42),
+			smoothstep(wheat_from + 12.0, wheat_from - 12.0, world.x)) * w.a;
+	// Mountains: bare rock where it is steep or high, in bands of strata, and snow lying on the tops.
+	vec3 n = normalize(up);
+	float wobble = texture(noise, world.xz * 0.031).r - 0.5;
+	vec2 side = abs(n.x) > abs(n.z) ? vec2(world.z, world.y) : vec2(world.x, world.y);
+	vec3 stone = texture(gravel_color, side / 9.0).rgb * vec3(0.78, 0.76, 0.76)
+		* mix(0.68, 1.15, texture(noise, vec2(world.x * 0.004 + world.z * 0.003, world.y * 0.055 + wobble * 0.5)).r);
+	float rock = max(1.0 - smoothstep(0.56, 0.76, n.y + wobble * 0.25), smoothstep(42.0, 64.0, world.y + wobble * 25.0));
+	rock *= smoothstep(1.5, 6.0, world.y) * (1.0 - w.g * (1.0 - step(n.y, 0.6)));
+	albedo = mix(albedo, stone, rock);
+	float snow = smoothstep(74.0, 90.0, world.y + wobble * 40.0) * smoothstep(0.22, 0.5, n.y);
+	albedo = mix(albedo, vec3(0.78, 0.76, 0.8), snow);
 	// Broad darker and lighter patches hide the repeat.
 	float patches = texture(noise, world.xz * 0.023).r;
 	ALBEDO = albedo * mix(0.72, 1.12, patches);

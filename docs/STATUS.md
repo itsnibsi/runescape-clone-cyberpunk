@@ -10,6 +10,11 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - New to try: the world map (`M`), search in the bank, Settings > Graphics, the pointer changing over dogs, people and loot.
 
 ## Waiting for you
+- **Watch the new intro**: `::arrive` in chat (or make a character). Out of the tunnel, past Grainhold, into the junction;
+  `Space` skips. Judge the pace and the two camera moves. (`plans/2026-12-17-intro-shots.md`, playtest)
+- **Walk west. It's built now, not grey.** `::tele solar`, `lastlight`, `parliament`, `grainhold`, `greenhouse`, `sheep`, `siding`,
+  `portal`, or take the Line from a departures board once you have found the stop. Judge the look, the distances and the placeholder
+  names and lines. Nothing from that night is committed. (`plans/2026-12-16-grainlands.md`)
 - **Try the new dev commands** (`plans/2026-12-16-dev-commands.md`, playtest): `::reset`, `::save`/`::load`, `::god`, `::speed 10`; `::help` lists them.
 - **Try the rendering modes** (`plans/2026-12-16-render-modes.md`, playtest): `Esc` > Settings > Developer, or `::view wireframe` in chat.
 - **Play with the new settings** (`plans/2026-12-16-settings-rework.md`, playtest): `Esc` > Settings > Graphics. Should film colours or light in the air be part of High?

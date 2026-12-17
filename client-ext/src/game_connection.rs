@@ -343,6 +343,14 @@ impl GameConnection {
         }
     }
 
+    /// Skip the shots a new character's ride in opens with.
+    #[func]
+    fn skip_arrival(&mut self) {
+        if let Some(session) = self.ready() {
+            session.skip_arrival();
+        }
+    }
+
     /// Use up the charge cell in this inventory slot.
     #[func]
     fn use_cell(&mut self, slot: i64) {
@@ -973,10 +981,12 @@ impl GameConnection {
                     to,
                     steps,
                     cart,
+                    shot,
                 } => {
                     out.push(&vdict! {
                         "type" => "ride_started",
                         "cart" => cart,
+                        "shot" => i64::from(shot),
                         "id" => i64::from(entity),
                         "x" => i64::from(at.x),
                         "y" => i64::from(at.y),

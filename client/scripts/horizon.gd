@@ -15,6 +15,9 @@ const MOUNTAIN_AT := Vector2(8 * 64 + 32, -2 * 64 + 32)
 ## The fallen thing north of the market town. Its place and shape are placeholders until the town's story is told.
 const ARC_AT := Vector2(3 * 64 + 32, 9 * 64 + 32)
 const ARC_RING := RING - 10.0
+## The Western Range, where the Line comes from, past the end of the map.
+const RANGE_AT := Vector2(-15 * 64 + 32, 32)
+const RANGE_RING := RING + 20.0  # behind the near hills, in front of the far ones
 ## Where their sizes are drawn for: the junction's square.
 const SEEN_FROM := Vector2(32, 32)
 ## How far a landmark may shrink and grow from that size.
@@ -46,6 +49,7 @@ func _ready() -> void:
 	_hills(rng, RING, 8.0, 24.0, HORIZON * Color(0.28, 0.28, 0.38), 0.0, 4.5)
 	_skyline(rng)
 	_mountain(rng)
+	_western_range()
 	_arc()
 	_make_bats(rng)
 	_make_traffic(rng)
@@ -258,6 +262,33 @@ func _glow(radius: float) -> MeshInstance3D:
 	return _mesh(verts, colors, indices, _material(true))
 
 # ---- the Mountain ----
+
+## A long wall of peaks with snow on the highest. It draws from its own stream, so it moves nothing else.
+func _western_range() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + 7
+	var node := _landmark(RANGE_AT, RANGE_RING)
+	var verts := PackedVector3Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	var steps := 72
+	var body := HORIZON * Color(0.30, 0.28, 0.42)
+	var snow := Color(0.50, 0.38, 0.45)
+	for i in steps + 1:
+		var t := i * 2.0 / steps - 1.0
+		var jag := absf(sin(t * 8.3 + 0.6)) * 22.0 + absf(sin(t * 19.1)) * 11.0 + rng.randf() * 7.0
+		var height := (26.0 + jag) * pow(maxf(cos(t * PI / 2.0), 0.0), 0.7)
+		var line := minf(height, 46.0)
+		verts.append(Vector3(RANGE_RING, -30.0, t * 190.0))
+		verts.append(Vector3(RANGE_RING, line, t * 190.0))
+		verts.append(Vector3(RANGE_RING, height, t * 190.0))
+		colors.append(Color(HORIZON, 1.0))
+		colors.append(Color(body, 1.0))
+		colors.append(Color(snow if height > 47.0 else body, 1.0))
+	for i in steps:
+		var k := i * 3
+		indices.append_array([k, k + 1, k + 3, k + 1, k + 4, k + 3, k + 1, k + 2, k + 4, k + 2, k + 5, k + 4])
+	_hang(_mesh(verts, colors, indices, _material()), node, RANGE_RING)
 
 ## A dark hill with gulls turning over it.
 func _mountain(rng: RandomNumberGenerator) -> void:

@@ -194,6 +194,7 @@ pub struct World {
     /// Where they stop, and what each stop is called.
     stops: Vec<scene::LineStop>,
     stop_names: Vec<String>,
+    arrival_shots: Vec<(TileCoord, TileCoord)>,
     /// Tiles that can be reached across.
     counters: BTreeSet<(i32, i32)>,
     /// Next entity id; players and NPCs share the space.
@@ -309,6 +310,7 @@ impl World {
             rails: scene.rails,
             stops: scene.stops,
             stop_names: scene.stop_names,
+            arrival_shots: scene.arrival_shots,
             counters: scene.counters,
             pathfinds_last_tick: 0,
             clock: clock::StageClock::default(),
@@ -471,6 +473,8 @@ impl World {
                         if self.ride(id, stop, out) {
                             self.cancel_jump(id, out);
                         }
+                    } else if matches!(msg, ClientMessage::SkipArrival) {
+                        self.skip_arrival(id);
                     } else if let ClientMessage::SetCombatStyle { style } = msg {
                         self.set_combat_style(id, style);
                     } else if let ClientMessage::Unequip { slot } = msg {
@@ -637,6 +641,8 @@ impl World {
                 ride_total: 0,
                 ride_exit: 0,
                 ride_announce: None,
+                ride_shot: 0,
+                ride_legs: VecDeque::new(),
                 jump: None,
                 ride_sent: false,
             },
@@ -798,6 +804,7 @@ impl World {
                         ahead,
                         to,
                         steps,
+                        shot: p.ride_shot,
                     }
                 } else {
                     ServerMessage::RideStarted {
@@ -1039,6 +1046,8 @@ impl World {
             p.cart = false;
             p.ride_to = None;
             p.ride_announce = None;
+            p.ride_shot = 0;
+            p.ride_legs.clear();
             p.jump = None;
             p.bank_open = false;
             p.shop = None;

@@ -1,0 +1,2964 @@
+# Generated from the area scenes. Do not edit.
+version = 2
+square = { x = -7, y = -1 }
+
+[ground]
+rows = [
+  "mmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmdddmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "dddmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmm",
+  "ddddddddmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmm",
+  "mmddddddddddmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmm",
+  "mmmmmmmddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmm",
+  "mmmmmmmmmmmddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmm",
+  "mmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmm",
+  "mmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmm",
+  "mmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmm",
+  "mmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmm",
+  "mmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmm",
+  "mmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmm",
+  "mmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmm",
+  "mmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmmmmmmmmmmm",
+  "mmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmddddddddddddddddddmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmddddddddddddddddddmddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmddddddddddddddddmmmdddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmddddddddddddddddmmddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmddddddddddmmmmmmmddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmddddddddddmmmmddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmddddddddmmddddddddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmddddddddmddddddddddddddddddddddddmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmddddddddddddddddddddddddddddddddddddmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmdddddddddddddddddddddddddddddddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmddddddddddddddddddddddddddddddddddddddmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmddddddddddddddddddddddddddddddddddddddmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmddddddddmmddddddddddddddddddddddddddddmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmddddddddmmdddddddddddddddddddddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmddddddddmmdddddddddddddddddddddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmddddddddmmddddddddddddddddddddddddddmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmddddddddddmmddddddddddddddddddddddddddmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmddddddddddmmmddddddddddddddddddddddddmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmddddddddddmmmddddddddddmmmddddddddddmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmddddddddddmmmmddddddddmmmmmddddddddmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmddddddddddmmmmmmdddmmmmmmmmmmdddddmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmddddddddddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmddddddddddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+]
+
+[[object]]
+key = "object.furrow"
+x = -443
+y = -63
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -441
+y = -63
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -439
+y = -63
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -437
+y = -63
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -435
+y = -63
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -433
+y = -63
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -431
+y = -63
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -429
+y = -63
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -427
+y = -63
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -425
+y = -63
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -423
+y = -63
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -421
+y = -63
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -419
+y = -63
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -417
+y = -63
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -415
+y = -63
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -413
+y = -63
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -411
+y = -63
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -409
+y = -63
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -407
+y = -63
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -405
+y = -63
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -403
+y = -63
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -401
+y = -63
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -399
+y = -63
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -397
+y = -63
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -395
+y = -63
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -393
+y = -63
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -391
+y = -63
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -63
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -63
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -63
+rot = 3
+
+[[object]]
+key = "object.furrow"
+x = -443
+y = -61
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -441
+y = -61
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -439
+y = -61
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -437
+y = -61
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -435
+y = -61
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -419
+y = -61
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -417
+y = -61
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -409
+y = -61
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -407
+y = -61
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -405
+y = -61
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -403
+y = -61
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -401
+y = -61
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -399
+y = -61
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -397
+y = -61
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -395
+y = -61
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -393
+y = -61
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -391
+y = -61
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -61
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -61
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -61
+rot = 3
+
+[[object]]
+key = "object.poplar_young"
+x = -445
+y = -59
+rot = 0
+yaw = -37
+
+[[object]]
+key = "object.furrow"
+x = -443
+y = -59
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -441
+y = -59
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -439
+y = -59
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -437
+y = -59
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -435
+y = -59
+rot = 0
+
+[[object]]
+key = "object.barn"
+x = -431
+y = -59
+rot = 0
+
+[[object]]
+key = "object.hay_bales"
+x = -414
+y = -59
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -407
+y = -59
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -405
+y = -59
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -403
+y = -59
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -401
+y = -59
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -399
+y = -59
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -397
+y = -59
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -395
+y = -59
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -393
+y = -59
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -391
+y = -59
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -59
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -59
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -59
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -57
+rot = 1
+
+[[object]]
+key = "object.poplar_young"
+x = -445
+y = -57
+rot = 1
+yaw = -4
+
+[[object]]
+key = "object.furrow"
+x = -443
+y = -57
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -441
+y = -57
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -439
+y = -57
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -437
+y = -57
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -435
+y = -57
+rot = 0
+
+[[object]]
+key = "object.hay_bales"
+x = -418
+y = -57
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -405
+y = -57
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -403
+y = -57
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -401
+y = -57
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -399
+y = -57
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -397
+y = -57
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -395
+y = -57
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -393
+y = -57
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -391
+y = -57
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -57
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -57
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -57
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -55
+rot = 2
+
+[[object]]
+key = "object.broadleaf"
+x = -444
+y = -55
+rot = 1
+yaw = 40
+
+[[object]]
+key = "object.furrow"
+x = -443
+y = -55
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -441
+y = -55
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -439
+y = -55
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -437
+y = -55
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -435
+y = -55
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -403
+y = -55
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -401
+y = -55
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -399
+y = -55
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -397
+y = -55
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -395
+y = -55
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -393
+y = -55
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -391
+y = -55
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -55
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -55
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -55
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -53
+rot = 1
+
+[[object]]
+key = "object.furrow"
+x = -441
+y = -53
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -439
+y = -53
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -437
+y = -53
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -435
+y = -53
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -399
+y = -53
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -397
+y = -53
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -395
+y = -53
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -393
+y = -53
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -391
+y = -53
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -53
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -53
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -53
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -51
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = -443
+y = -51
+rot = 2
+yaw = 43
+
+[[object]]
+key = "object.furrow"
+x = -441
+y = -51
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -439
+y = -51
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -437
+y = -51
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -435
+y = -51
+rot = 0
+
+[[object]]
+key = "object.grain_bin"
+x = -405
+y = -51
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -399
+y = -51
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -397
+y = -51
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -395
+y = -51
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -393
+y = -51
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -391
+y = -51
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -51
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -51
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -51
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -49
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -49
+rot = 1
+
+[[object]]
+key = "object.furrow"
+x = -441
+y = -49
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -439
+y = -49
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -437
+y = -49
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -435
+y = -49
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -433
+y = -49
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -399
+y = -49
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -397
+y = -49
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -395
+y = -49
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -393
+y = -49
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -391
+y = -49
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -49
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -49
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -49
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = -442
+y = -48
+rot = 0
+yaw = 45
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -47
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -47
+rot = 3
+
+[[object]]
+key = "object.furrow"
+x = -441
+y = -47
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -439
+y = -47
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -437
+y = -47
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -435
+y = -47
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -433
+y = -47
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -399
+y = -47
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -397
+y = -47
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -395
+y = -47
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -393
+y = -47
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -391
+y = -47
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -47
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -47
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -47
+rot = 0
+
+[[object]]
+key = "object.market_lantern"
+x = -416
+y = -46
+rot = 0
+yaw = -29
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -45
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -45
+rot = 0
+
+[[object]]
+key = "object.poplar_young"
+x = -442
+y = -45
+rot = 2
+yaw = -27
+
+[[object]]
+key = "object.furrow"
+x = -439
+y = -45
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -437
+y = -45
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -435
+y = -45
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -433
+y = -45
+rot = 0
+
+[[object]]
+key = "object.market_barrels"
+x = -408
+y = -45
+rot = 1
+yaw = -3
+
+[[object]]
+key = "object.stubble"
+x = -403
+y = -45
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -401
+y = -45
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -399
+y = -45
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -397
+y = -45
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -395
+y = -45
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -393
+y = -45
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -391
+y = -45
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -45
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -45
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -45
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -43
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -43
+rot = 3
+
+[[object]]
+key = "object.furrow"
+x = -439
+y = -43
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -437
+y = -43
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -435
+y = -43
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -433
+y = -43
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -431
+y = -43
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -407
+y = -43
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -405
+y = -43
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -403
+y = -43
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -401
+y = -43
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -399
+y = -43
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -397
+y = -43
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -395
+y = -43
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -393
+y = -43
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -391
+y = -43
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -43
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -43
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -43
+rot = 3
+
+[[object]]
+key = "object.market_baskets"
+x = -422
+y = -42
+rot = 1
+yaw = -41
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -41
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -41
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -41
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = -441
+y = -41
+rot = 1
+yaw = 43
+
+[[object]]
+key = "object.furrow"
+x = -439
+y = -41
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -437
+y = -41
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -435
+y = -41
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -433
+y = -41
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -431
+y = -41
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -429
+y = -41
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -427
+y = -41
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -425
+y = -41
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -407
+y = -41
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -405
+y = -41
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -403
+y = -41
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -401
+y = -41
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -399
+y = -41
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -397
+y = -41
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -395
+y = -41
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -393
+y = -41
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -391
+y = -41
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -41
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -41
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -41
+rot = 3
+
+[[object]]
+key = "object.market_bench"
+x = -421
+y = -40
+rot = 3
+yaw = 27
+
+[[object]]
+key = "object.dead_tree"
+x = -441
+y = -39
+rot = 2
+yaw = 2
+
+[[object]]
+key = "object.furrow"
+x = -439
+y = -39
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -437
+y = -39
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -435
+y = -39
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -433
+y = -39
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -431
+y = -39
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -429
+y = -39
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -427
+y = -39
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -425
+y = -39
+rot = 0
+
+[[object]]
+key = "object.furrow"
+x = -423
+y = -39
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -407
+y = -39
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -405
+y = -39
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -403
+y = -39
+rot = 3
+
+[[object]]
+key = "object.broadleaf"
+x = -401
+y = -39
+rot = 2
+yaw = -29
+
+[[object]]
+key = "object.stubble"
+x = -399
+y = -39
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -397
+y = -39
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -395
+y = -39
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -393
+y = -39
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -391
+y = -39
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -39
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -39
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -39
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = -445
+y = -38
+rot = 0
+yaw = -23
+
+[[object]]
+key = "object.bush"
+x = -401
+y = -38
+rot = 1
+yaw = 10
+
+[[object]]
+key = "object.bush"
+x = -443
+y = -37
+rot = 3
+yaw = 23
+
+[[object]]
+key = "object.bush"
+x = -440
+y = -37
+rot = 1
+yaw = -16
+
+[[object]]
+key = "object.bush"
+x = -430
+y = -37
+rot = 1
+yaw = -42
+
+[[object]]
+key = "object.stubble"
+x = -399
+y = -37
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -397
+y = -37
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -395
+y = -37
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -393
+y = -37
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -391
+y = -37
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -37
+rot = 3
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -37
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -37
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = -435
+y = -36
+rot = 3
+yaw = 29
+
+[[object]]
+key = "object.poplar_young"
+x = -434
+y = -36
+rot = 0
+yaw = -2
+
+[[object]]
+key = "object.dead_tree"
+x = -431
+y = -36
+rot = 0
+yaw = 17
+
+[[object]]
+key = "object.bush"
+x = -430
+y = -36
+rot = 3
+yaw = 4
+
+[[object]]
+key = "object.broadleaf_old"
+x = -423
+y = -36
+rot = 2
+yaw = 28
+
+[[object]]
+key = "object.farmhouse_a"
+x = -410
+y = -36
+rot = 2
+
+[[object]]
+key = "object.broadleaf_old"
+x = -404
+y = -36
+rot = 1
+yaw = 31
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -35
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -35
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -35
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -35
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -35
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -437
+y = -35
+rot = 0
+
+[[object]]
+key = "object.broadleaf_round"
+x = -426
+y = -35
+rot = 3
+yaw = 14
+
+[[object]]
+key = "object.bush"
+x = -422
+y = -35
+rot = 1
+yaw = 26
+
+[[object]]
+key = "object.bush"
+x = -420
+y = -35
+rot = 1
+yaw = -28
+
+[[object]]
+key = "object.stubble"
+x = -389
+y = -35
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -387
+y = -35
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -385
+y = -35
+rot = 1
+
+[[object]]
+key = "object.bush"
+x = -423
+y = -34
+rot = 2
+yaw = -13
+
+[[object]]
+key = "object.bush"
+x = -407
+y = -34
+rot = 2
+yaw = 6
+
+[[object]]
+key = "object.broadleaf"
+x = -398
+y = -34
+rot = 1
+yaw = 32
+
+[[object]]
+key = "object.bush"
+x = -395
+y = -34
+rot = 2
+yaw = -43
+
+[[object]]
+key = "object.broadleaf"
+x = -393
+y = -34
+rot = 0
+yaw = -42
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -33
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -33
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -33
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -33
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -33
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -437
+y = -33
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = -428
+y = -33
+rot = 2
+yaw = 11
+
+[[object]]
+key = "object.weeds_dry"
+x = -425
+y = -33
+rot = 2
+yaw = -16
+
+[[object]]
+key = "object.bush"
+x = -412
+y = -33
+rot = 1
+yaw = 19
+
+[[object]]
+key = "object.weeds_dry"
+x = -409
+y = -33
+rot = 2
+yaw = 7
+
+[[object]]
+key = "object.bush"
+x = -392
+y = -33
+rot = 3
+yaw = -40
+
+[[object]]
+key = "object.grass_tuft"
+x = -430
+y = -32
+rot = 0
+yaw = 34
+
+[[object]]
+key = "object.bush"
+x = -405
+y = -32
+rot = 2
+yaw = 1
+
+[[object]]
+key = "object.bush"
+x = -400
+y = -32
+rot = 3
+yaw = -36
+
+[[object]]
+key = "object.bush"
+x = -388
+y = -32
+rot = 1
+yaw = -18
+
+[[object]]
+key = "object.bush"
+x = -385
+y = -32
+rot = 2
+yaw = -6
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -31
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -31
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -31
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -31
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -31
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -437
+y = -31
+rot = 3
+
+[[object]]
+key = "object.weeds_dry"
+x = -430
+y = -31
+rot = 2
+yaw = 19
+
+[[object]]
+key = "object.weeds_dry"
+x = -427
+y = -31
+rot = 0
+yaw = 28
+
+[[object]]
+key = "object.weeds_dry"
+x = -425
+y = -31
+rot = 2
+yaw = 36
+
+[[object]]
+key = "object.bush"
+x = -399
+y = -31
+rot = 0
+yaw = 37
+
+[[object]]
+key = "object.grass_tuft"
+x = -392
+y = -31
+rot = 0
+yaw = -12
+
+[[object]]
+key = "object.weeds_dry"
+x = -423
+y = -30
+rot = 3
+yaw = -1
+
+[[object]]
+key = "object.bush"
+x = -391
+y = -30
+rot = 0
+yaw = -13
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -29
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -29
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -29
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -29
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -29
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -437
+y = -29
+rot = 2
+
+[[object]]
+key = "object.weeds_dry"
+x = -421
+y = -29
+rot = 3
+yaw = 11
+
+[[object]]
+key = "object.weeds_dry"
+x = -412
+y = -29
+rot = 3
+yaw = -44
+
+[[object]]
+key = "object.weeds_dry"
+x = -431
+y = -28
+rot = 3
+yaw = -28
+
+[[object]]
+key = "object.weeds_dry"
+x = -428
+y = -28
+rot = 2
+yaw = -14
+
+[[object]]
+key = "object.grass_tuft"
+x = -424
+y = -28
+rot = 0
+yaw = -28
+
+[[object]]
+key = "object.weeds_dry"
+x = -423
+y = -28
+rot = 0
+yaw = 24
+
+[[object]]
+key = "object.weeds_dry"
+x = -398
+y = -28
+rot = 1
+yaw = 45
+
+[[object]]
+key = "object.weeds_dry"
+x = -391
+y = -28
+rot = 3
+yaw = -4
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -27
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -27
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -27
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -27
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -27
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -437
+y = -27
+rot = 3
+
+[[object]]
+key = "object.bush"
+x = -432
+y = -27
+rot = 0
+yaw = 16
+
+[[object]]
+key = "object.grass_tuft"
+x = -424
+y = -27
+rot = 0
+yaw = 6
+
+[[object]]
+key = "object.bush"
+x = -416
+y = -27
+rot = 3
+yaw = 42
+
+[[object]]
+key = "object.grass_tuft"
+x = -426
+y = -26
+rot = 2
+yaw = -8
+
+[[object]]
+key = "object.bush"
+x = -423
+y = -26
+rot = 0
+yaw = -1
+
+[[object]]
+key = "object.weeds_dry"
+x = -421
+y = -26
+rot = 3
+yaw = 41
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -25
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -25
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -25
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -25
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -25
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -437
+y = -25
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -428
+y = -25
+rot = 3
+yaw = 8
+
+[[object]]
+key = "object.weeds_dry"
+x = -426
+y = -25
+rot = 2
+yaw = -30
+
+[[object]]
+key = "object.weeds_dry"
+x = -421
+y = -25
+rot = 2
+yaw = 30
+
+[[object]]
+key = "object.weeds_dry"
+x = -417
+y = -25
+rot = 0
+yaw = 34
+
+[[object]]
+key = "object.weeds_dry"
+x = -413
+y = -25
+rot = 1
+yaw = -11
+
+[[object]]
+key = "object.grass_tuft"
+x = -405
+y = -25
+rot = 2
+yaw = -17
+
+[[object]]
+key = "object.weeds_dry"
+x = -399
+y = -25
+rot = 0
+yaw = -35
+
+[[object]]
+key = "object.bush"
+x = -394
+y = -25
+rot = 2
+yaw = -43
+
+[[object]]
+key = "object.bush"
+x = -385
+y = -25
+rot = 0
+yaw = 22
+
+[[object]]
+key = "object.bush"
+x = -390
+y = -24
+rot = 1
+yaw = 26
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -23
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -23
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -23
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = -429
+y = -23
+rot = 0
+yaw = 43
+
+[[object]]
+key = "object.weeds_dry"
+x = -426
+y = -23
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -413
+y = -23
+rot = 0
+yaw = -18
+
+[[object]]
+key = "object.weeds_dry"
+x = -410
+y = -23
+rot = 1
+yaw = -23
+
+[[object]]
+key = "object.weeds_dry"
+x = -404
+y = -23
+rot = 2
+yaw = -26
+
+[[object]]
+key = "object.grass_tuft"
+x = -392
+y = -23
+rot = 1
+yaw = -43
+
+[[object]]
+key = "object.weeds_dry"
+x = -385
+y = -23
+rot = 0
+yaw = -23
+
+[[object]]
+key = "object.grass_tuft"
+x = -433
+y = -22
+rot = 3
+yaw = 39
+
+[[object]]
+key = "object.weeds_dry"
+x = -423
+y = -22
+rot = 2
+yaw = -25
+
+[[object]]
+key = "object.weeds_dry"
+x = -414
+y = -22
+rot = 2
+yaw = 5
+
+[[object]]
+key = "object.bush"
+x = -406
+y = -22
+rot = 1
+yaw = -17
+
+[[object]]
+key = "object.weeds_dry"
+x = -403
+y = -22
+rot = 0
+yaw = 11
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -21
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -437
+y = -21
+rot = 2
+
+[[object]]
+key = "object.weeds_dry"
+x = -424
+y = -21
+rot = 3
+yaw = 26
+
+[[object]]
+key = "object.bush"
+x = -423
+y = -21
+rot = 3
+yaw = 20
+
+[[object]]
+key = "object.weeds_dry"
+x = -411
+y = -21
+rot = 1
+yaw = 3
+
+[[object]]
+key = "object.grass_tuft"
+x = -407
+y = -21
+rot = 0
+yaw = -10
+
+[[object]]
+key = "object.grass_tuft"
+x = -404
+y = -21
+rot = 3
+yaw = -26
+
+[[object]]
+key = "object.grass_tuft"
+x = -389
+y = -21
+rot = 3
+yaw = 33
+
+[[object]]
+key = "object.weeds_dry"
+x = -429
+y = -20
+rot = 2
+yaw = 37
+
+[[object]]
+key = "object.grass_tuft"
+x = -403
+y = -20
+rot = 1
+yaw = -15
+
+[[object]]
+key = "object.grass_tuft"
+x = -392
+y = -20
+rot = 0
+yaw = -29
+
+[[object]]
+key = "object.weeds_dry"
+x = -390
+y = -20
+rot = 1
+yaw = -17
+
+[[object]]
+key = "object.grass_tuft"
+x = -386
+y = -20
+rot = 1
+yaw = 9
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -19
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -19
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -19
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -19
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -19
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -437
+y = -19
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -435
+y = -19
+rot = 0
+
+[[object]]
+key = "object.grass_tuft"
+x = -408
+y = -19
+rot = 3
+yaw = 14
+
+[[object]]
+key = "object.weeds_dry"
+x = -405
+y = -19
+rot = 2
+yaw = -13
+
+[[object]]
+key = "object.bush"
+x = -396
+y = -19
+rot = 3
+yaw = 25
+
+[[object]]
+key = "object.weeds_dry"
+x = -433
+y = -18
+rot = 0
+yaw = 38
+
+[[object]]
+key = "object.weeds_dry"
+x = -401
+y = -18
+rot = 0
+yaw = -21
+
+[[object]]
+key = "object.grass_tuft"
+x = -388
+y = -18
+rot = 0
+yaw = 41
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -17
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -17
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -17
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -17
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -17
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -437
+y = -17
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -435
+y = -17
+rot = 3
+
+[[object]]
+key = "object.weeds_dry"
+x = -429
+y = -16
+rot = 0
+yaw = 43
+
+[[object]]
+key = "object.bush"
+x = -402
+y = -16
+rot = 3
+yaw = 20
+
+[[object]]
+key = "object.weeds_dry"
+x = -394
+y = -16
+rot = 2
+yaw = -2
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -15
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -15
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -15
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -15
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -15
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -437
+y = -15
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -435
+y = -15
+rot = 0
+
+[[object]]
+key = "object.bush"
+x = -416
+y = -15
+rot = 2
+yaw = 12
+
+[[object]]
+key = "object.grass_tuft"
+x = -394
+y = -15
+rot = 2
+yaw = -8
+
+[[object]]
+key = "object.weeds_dry"
+x = -431
+y = -14
+rot = 0
+yaw = 16
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -13
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -13
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -13
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -13
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -13
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -437
+y = -13
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -435
+y = -13
+rot = 2
+
+[[object]]
+key = "object.bush"
+x = -428
+y = -13
+rot = 1
+yaw = -24
+
+[[object]]
+key = "object.weeds_dry"
+x = -416
+y = -13
+rot = 3
+yaw = 20
+
+[[object]]
+key = "object.grass_tuft"
+x = -389
+y = -13
+rot = 0
+yaw = -38
+
+[[object]]
+key = "object.bush"
+x = -398
+y = -12
+rot = 2
+yaw = 33
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -11
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -11
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -11
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -11
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -11
+rot = 3
+
+[[object]]
+key = "object.market_baskets"
+x = -430
+y = -10
+rot = 0
+yaw = 23
+
+[[object]]
+key = "object.market_barrels"
+x = -419
+y = -10
+rot = 0
+yaw = 20
+
+[[object]]
+key = "object.market_crates"
+x = -408
+y = -10
+rot = 0
+yaw = 20
+
+[[object]]
+key = "object.market_sacks"
+x = -397
+y = -10
+rot = 0
+yaw = -20
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -9
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -9
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -9
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -9
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -9
+rot = 2
+
+[[object]]
+key = "object.cottage_a"
+x = -433
+y = -8
+rot = 0
+
+[[object]]
+key = "object.cottage_b"
+x = -422
+y = -8
+rot = 0
+
+[[object]]
+key = "object.cottage_c"
+x = -411
+y = -8
+rot = 0
+
+[[object]]
+key = "object.cottage_a"
+x = -400
+y = -8
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -7
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -7
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -7
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -7
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -7
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -5
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -445
+y = -5
+rot = 0
+
+[[object]]
+key = "object.wheat"
+x = -443
+y = -5
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -5
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -5
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = -1
+rot = 2
+
+[[object]]
+key = "object.stubble"
+x = -445
+y = -1
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -441
+y = -1
+rot = 3
+
+[[object]]
+key = "object.wheat"
+x = -439
+y = -1
+rot = 2

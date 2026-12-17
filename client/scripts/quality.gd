@@ -94,6 +94,10 @@ var _puddle: Shader = load("res://models/town/puddle.gdshader")
 var _puddle_built := ""
 var _lamps: Array[Light3D] = []  # the lamps whose shadows we switched on
 var _until_lamps := 0.0
+## Every lamp under `_known_root`, kept up to date as squares come and go: searching the whole world for them is a
+## hitch of several milliseconds.
+var _known := {}  # OmniLight3D -> true
+var _known_root: Node
 
 ## Remember how the world was built. Call once, before any level is applied.
 func attach(env: Environment, sun: DirectionalLight3D) -> void:
@@ -191,7 +195,7 @@ func choose_lamps(root: Node, eye: Vector3) -> void:
 	_lamps.assign(_lamps.filter(func(l: Variant) -> bool: return is_instance_valid(l)))
 	var near: Array = []
 	if most > 0:
-		near = root.find_children("*", "OmniLight3D", true, false).filter(func(l: OmniLight3D) -> bool:
+		near = _lights_under(root).filter(func(l: OmniLight3D) -> bool:
 			# One that was built with a shadow keeps it and is none of ours.
 			return (not l.shadow_enabled or l in _lamps) and l.is_visible_in_tree() and l.global_position.distance_to(eye) < LAMP_REACH)
 		near.sort_custom(func(a: OmniLight3D, b: OmniLight3D) -> bool:
@@ -203,3 +207,21 @@ func choose_lamps(root: Node, eye: Vector3) -> void:
 	_lamps.assign(near)
 	for lamp: Light3D in _lamps:
 		lamp.shadow_enabled = true
+
+func _lights_under(root: Node) -> Array:
+	if root != _known_root:
+		_known_root = root
+		_known.clear()
+		for light: Node in root.find_children("*", "OmniLight3D", true, false):
+			_known[light] = true
+		var tree := root.get_tree()
+		if not tree.node_added.is_connected(_on_node_added):
+			tree.node_added.connect(_on_node_added)
+	for light: Variant in _known.keys():
+		if not is_instance_valid(light):
+			_known.erase(light)
+	return _known.keys()
+
+func _on_node_added(node: Node) -> void:
+	if node is OmniLight3D and is_instance_valid(_known_root) and _known_root.is_ancestor_of(node):
+		_known[node] = true

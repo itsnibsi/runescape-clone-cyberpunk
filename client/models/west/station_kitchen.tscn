@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/models/town_piece.gd" id="1"]
+[ext_resource type="PackedScene" path="res://models/west/station_kitchen.glb" id="2"]
+
+[node name="StationKitchen" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.50, 0, -2.50)
+
+[node name="Light0" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.00, 2.20, 0.50)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 2.2
+omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 48.0
+distance_fade_length = 14.0
+
+[node name="Light1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.00, 2.20, 0.50)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 2.2
+omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 48.0
+distance_fade_length = 14.0

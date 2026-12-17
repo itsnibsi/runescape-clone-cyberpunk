@@ -1,0 +1,3397 @@
+# Generated from the area scenes. Do not edit.
+version = 2
+square = { x = -4, y = 0 }
+
+[ground]
+rows = [
+  "ggggddddddddddddddddddddddddddddgggggggddddddddddddddddddddddddd",
+  "ggggddddddddddddddddddddddddddddgggggggddddddddddddddddddddddddd",
+  "ggggddddddddddddddddddddddddddddgggggggddddddddddddddddddddddddd",
+  "ggggddddddddddddddddddddddddddddgggggggddddddddddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "dddddddddddgggggggddddddddddddddddddddddddddddgggggggddddddddddd",
+  "dddddddddddgggggggddddddddddddddddddddddddddddgggggggddddddddddd",
+  "dddddddddddgggggggddddddddddddddddddddddddddddgggggggddddddddddd",
+  "dddddddddddgggggggddddddddddddddddddddddddddddgggggggddddddddddd",
+  "dddddddddddgggggggddddddddddddddddddddddddddddgggggggdddcccccccc",
+  "ddddddddddddddddddgggggggddddddddddddddddddddddddddddgggcccccccc",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "dddddddddddddddddddddddddgggggggddddddddddddddddddddddddddddgggg",
+  "dddddddddddddddddddddddddgggggggddddddddddddddddddddddddddddgggg",
+  "dddddddddddddddddddddddddgggggggddddddddddddddddddddddddddddgggg",
+  "dddddddddddddddddddddddddgggggggddddddddddddddddddddddddddddgggg",
+  "ggggddddddddddddddddddddddddddddgggggggddddddddddddddddddddddddd",
+  "ggggddddddddddddddddddddddddddddgggggggddddddddddddddddddddddddd",
+  "ggggddddddddddddddddddddddddddddgggggggddddddddddddddddddddddddd",
+  "ggggddddddddddddddddddddddddddddgggggggddddddddddddddddddddddddd",
+  "ggggddddddddddddddddddddddddddddgggggggddddddddddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "dddddddddddgggggggddddddddddddddddddddddddddddgggggggddddddddddd",
+  "dddddddddddgggggggddddddddddddddddddddddddddddgggggggddddddddddd",
+  "dddddddddddgggggggddddddddddddddddddddddddddddgggggggddddddddddd",
+  "dddddddddddgggggggddddddddddddddddddddddddddddgggggggddddddddddd",
+  "ggggggdddddgggggggddddddddddddddddddddddddddddgggggggddddddddddd",
+  "ggggggggggggddddddgggggggddddddddddddddddddddddddddddgggggggdddd",
+  "gggggggggggggggggggggggggddddddddddddddddddddddddddddgggggggdddd",
+  "gggggggggggggggggggggggggddddddddddddddddddddddddddddgggggggdddd",
+  "dggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "ddddddddgggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "ddddddddddddddgggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "dddddddddddddddddddddggggggggggggggggggggggggggggggggggggggggggg",
+  "dddddddddddddddddddddddddgggggggddddddddddddddddddddddddddddgggg",
+  "dddddddddddddddddddddddddgggggggddddddddddddddddddddddddddddgggg",
+  "dddddddddddddddddddddddddgggggggddddddddddddddddddddddddddddgggg",
+  "ggggddddddddddddddddddddddddddddgggggggddddddddddddddddddddddddd",
+  "ggggddddddddddddddddddddddddddddgggggggddddddddddddddddddddddddd",
+  "ggggddddddddddddddddddddddddddddgggggggddddddddddddddddddddddddd",
+  "ggggddddddddddddddddddddddddddddgggggggddddddddddddddddddddddddd",
+  "ggggddddddddddddddddddddddddddddgggggggddddddddddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "ddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddddddddd",
+  "dddddddddddgggggggddddddddddddddddddddddddddddgggggggddddddddddd",
+  "dddddddddddgggggggddddddddddddddddddddddddddddgggggggddddddddddd",
+  "dddddddddddgggggggddddddddddddddddddddddddddddgggggggddddddddddd",
+  "dddddddddddgggggggddddddddddddddddddddddddddddgggggggddddddddddd",
+  "dddddddddddgggggggddddddddddddddddddddddddddddgggggggddddddddddd",
+]
+
+[[object]]
+key = "object.weeds_dry"
+x = -250
+y = 0
+rot = 2
+yaw = -41
+
+[[object]]
+key = "object.solar_table_a"
+x = -247
+y = 0
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -243
+y = 0
+rot = 1
+yaw = 41
+
+[[object]]
+key = "object.solar_table_a"
+x = -241
+y = 0
+rot = 0
+
+[[object]]
+key = "object.broken_glass"
+x = -240
+y = 0
+rot = 3
+yaw = 10
+
+[[object]]
+key = "object.solar_table_d"
+x = -235
+y = 0
+rot = 0
+
+[[object]]
+key = "object.solar_table_a"
+x = -229
+y = 0
+rot = 0
+
+[[object]]
+key = "object.broken_glass"
+x = -227
+y = 0
+rot = 2
+yaw = 11
+
+[[object]]
+key = "object.solar_table_c"
+x = -223
+y = 0
+rot = 0
+
+[[object]]
+key = "object.solar_table_a"
+x = -217
+y = 0
+rot = 0
+
+[[object]]
+key = "object.solar_table_d"
+x = -211
+y = 0
+rot = 0
+
+[[object]]
+key = "object.solar_table_a"
+x = -199
+y = 0
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -246
+y = 1
+rot = 3
+yaw = 14
+
+[[object]]
+key = "object.weeds_dry"
+x = -239
+y = 1
+rot = 3
+yaw = -23
+
+[[object]]
+key = "object.weeds_dry"
+x = -237
+y = 1
+rot = 3
+yaw = 28
+
+[[object]]
+key = "object.weeds_dry"
+x = -235
+y = 1
+rot = 0
+yaw = -43
+
+[[object]]
+key = "object.weeds_dry"
+x = -231
+y = 1
+rot = 2
+yaw = 7
+
+[[object]]
+key = "object.weeds_dry"
+x = -210
+y = 1
+rot = 2
+yaw = -2
+
+[[object]]
+key = "object.weeds_dry"
+x = -200
+y = 1
+rot = 3
+yaw = -19
+
+[[object]]
+key = "object.weeds_dry"
+x = -256
+y = 2
+rot = 0
+yaw = 43
+
+[[object]]
+key = "object.broken_glass"
+x = -238
+y = 2
+rot = 3
+yaw = -39
+
+[[object]]
+key = "object.weeds_dry"
+x = -227
+y = 2
+rot = 1
+yaw = 10
+
+[[object]]
+key = "object.weeds_dry"
+x = -217
+y = 2
+rot = 1
+yaw = 7
+
+[[object]]
+key = "object.weeds_dry"
+x = -210
+y = 2
+rot = 0
+yaw = 10
+
+[[object]]
+key = "object.weeds_dry"
+x = -200
+y = 2
+rot = 3
+yaw = 4
+
+[[object]]
+key = "object.broken_glass"
+x = -256
+y = 3
+rot = 1
+yaw = 40
+
+[[object]]
+key = "object.dead_cable"
+x = -230
+y = 3
+rot = 2
+yaw = 6
+
+[[object]]
+key = "object.broken_glass"
+x = -207
+y = 3
+rot = 3
+yaw = -40
+
+[[object]]
+key = "object.weeds_dry"
+x = -204
+y = 3
+rot = 2
+yaw = -32
+
+[[object]]
+key = "object.dead_cable"
+x = -200
+y = 3
+rot = 3
+yaw = 34
+
+[[object]]
+key = "object.weeds_dry"
+x = -199
+y = 3
+rot = 2
+yaw = -17
+
+[[object]]
+key = "object.weeds_dry"
+x = -248
+y = 4
+rot = 0
+yaw = 19
+
+[[object]]
+key = "object.weeds_dry"
+x = -243
+y = 4
+rot = 2
+yaw = -17
+
+[[object]]
+key = "object.weeds_dry"
+x = -226
+y = 4
+rot = 1
+yaw = -7
+
+[[object]]
+key = "object.weeds_dry"
+x = -199
+y = 4
+rot = 2
+yaw = -35
+
+[[object]]
+key = "object.broken_glass"
+x = -197
+y = 4
+rot = 2
+yaw = -12
+
+[[object]]
+key = "object.weeds_dry"
+x = -236
+y = 5
+rot = 0
+yaw = 42
+
+[[object]]
+key = "object.solar_fallen_a"
+x = -231
+y = 5
+rot = 0
+
+[[object]]
+key = "object.dead_cable"
+x = -217
+y = 5
+rot = 2
+yaw = -15
+
+[[object]]
+key = "object.broken_glass"
+x = -210
+y = 5
+rot = 0
+yaw = -20
+
+[[object]]
+key = "object.weeds_dry"
+x = -201
+y = 5
+rot = 2
+yaw = 40
+
+[[object]]
+key = "object.weeds_dry"
+x = -193
+y = 5
+rot = 0
+yaw = 45
+
+[[object]]
+key = "object.weeds_dry"
+x = -256
+y = 6
+rot = 1
+yaw = -1
+
+[[object]]
+key = "object.solar_table_a"
+x = -253
+y = 6
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -252
+y = 6
+rot = 1
+yaw = -33
+
+[[object]]
+key = "object.weeds_dry"
+x = -250
+y = 6
+rot = 2
+yaw = 23
+
+[[object]]
+key = "object.solar_table_d"
+x = -247
+y = 6
+rot = 0
+
+[[object]]
+key = "object.broken_glass"
+x = -246
+y = 6
+rot = 1
+yaw = -30
+
+[[object]]
+key = "object.solar_table_d"
+x = -241
+y = 6
+rot = 0
+
+[[object]]
+key = "object.solar_table_d"
+x = -235
+y = 6
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -224
+y = 6
+rot = 1
+yaw = 29
+
+[[object]]
+key = "object.solar_table_b"
+x = -223
+y = 6
+rot = 0
+
+[[object]]
+key = "object.solar_table_b"
+x = -217
+y = 6
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -217
+y = 6
+rot = 0
+yaw = 40
+
+[[object]]
+key = "object.weeds_dry"
+x = -212
+y = 6
+rot = 1
+yaw = 22
+
+[[object]]
+key = "object.solar_table_b"
+x = -211
+y = 6
+rot = 0
+
+[[object]]
+key = "object.solar_table_c"
+x = -205
+y = 6
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -205
+y = 6
+rot = 1
+yaw = -42
+
+[[object]]
+key = "object.solar_table_a"
+x = -199
+y = 6
+rot = 0
+
+[[object]]
+key = "object.solar_table_c"
+x = -193
+y = 6
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -249
+y = 7
+rot = 1
+yaw = 13
+
+[[object]]
+key = "object.dead_cable"
+x = -240
+y = 7
+rot = 1
+yaw = -19
+
+[[object]]
+key = "object.dead_cable"
+x = -222
+y = 7
+rot = 0
+yaw = 11
+
+[[object]]
+key = "object.weeds_dry"
+x = -220
+y = 7
+rot = 0
+yaw = -8
+
+[[object]]
+key = "object.weeds_dry"
+x = -229
+y = 8
+rot = 1
+yaw = -7
+
+[[object]]
+key = "object.weeds_dry"
+x = -253
+y = 9
+rot = 1
+yaw = 5
+
+[[object]]
+key = "object.weeds_dry"
+x = -225
+y = 9
+rot = 1
+yaw = -31
+
+[[object]]
+key = "object.weeds_dry"
+x = -204
+y = 9
+rot = 2
+yaw = 18
+
+[[object]]
+key = "object.weeds_dry"
+x = -252
+y = 10
+rot = 1
+yaw = -42
+
+[[object]]
+key = "object.weeds_dry"
+x = -251
+y = 10
+rot = 2
+yaw = 13
+
+[[object]]
+key = "object.dead_cable"
+x = -229
+y = 10
+rot = 3
+yaw = -21
+
+[[object]]
+key = "object.dead_cable"
+x = -223
+y = 10
+rot = 1
+yaw = -18
+
+[[object]]
+key = "object.weeds_dry"
+x = -220
+y = 10
+rot = 0
+yaw = 20
+
+[[object]]
+key = "object.weeds_dry"
+x = -218
+y = 10
+rot = 0
+yaw = -2
+
+[[object]]
+key = "object.weeds_dry"
+x = -210
+y = 10
+rot = 1
+yaw = 41
+
+[[object]]
+key = "object.broken_glass"
+x = -209
+y = 10
+rot = 1
+yaw = 26
+
+[[object]]
+key = "object.broken_glass"
+x = -203
+y = 10
+rot = 3
+yaw = -13
+
+[[object]]
+key = "object.broken_glass"
+x = -200
+y = 10
+rot = 3
+yaw = -9
+
+[[object]]
+key = "object.solar_fallen_a"
+x = -249
+y = 11
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -230
+y = 11
+rot = 0
+yaw = -4
+
+[[object]]
+key = "object.weeds_dry"
+x = -211
+y = 11
+rot = 2
+yaw = -27
+
+[[object]]
+key = "object.broken_glass"
+x = -207
+y = 11
+rot = 3
+yaw = -12
+
+[[object]]
+key = "object.weeds_dry"
+x = -197
+y = 11
+rot = 3
+yaw = -13
+
+[[object]]
+key = "object.broken_glass"
+x = -254
+y = 12
+rot = 1
+yaw = 20
+
+[[object]]
+key = "object.solar_table_c"
+x = -253
+y = 12
+rot = 0
+
+[[object]]
+key = "object.flood_mast"
+x = -250
+y = 12
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -244
+y = 12
+rot = 1
+yaw = -24
+
+[[object]]
+key = "object.solar_table_a"
+x = -241
+y = 12
+rot = 0
+
+[[object]]
+key = "object.solar_table_d"
+x = -235
+y = 12
+rot = 0
+
+[[object]]
+key = "object.solar_table_c"
+x = -229
+y = 12
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -227
+y = 12
+rot = 0
+yaw = 39
+
+[[object]]
+key = "object.solar_table_b"
+x = -223
+y = 12
+rot = 0
+
+[[object]]
+key = "object.flood_mast"
+x = -215
+y = 12
+rot = 0
+
+[[object]]
+key = "object.solar_table_b"
+x = -211
+y = 12
+rot = 0
+
+[[object]]
+key = "object.solar_table_c"
+x = -205
+y = 12
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -204
+y = 12
+rot = 3
+yaw = 26
+
+[[object]]
+key = "object.solar_table_c"
+x = -199
+y = 12
+rot = 0
+
+[[object]]
+key = "object.solar_table_a"
+x = -193
+y = 12
+rot = 0
+
+[[object]]
+key = "object.dead_cable"
+x = -255
+y = 13
+rot = 0
+yaw = -3
+
+[[object]]
+key = "object.weeds_dry"
+x = -235
+y = 13
+rot = 0
+yaw = -22
+
+[[object]]
+key = "object.weeds_dry"
+x = -218
+y = 13
+rot = 3
+yaw = -33
+
+[[object]]
+key = "object.dead_cable"
+x = -212
+y = 13
+rot = 1
+yaw = -17
+
+[[object]]
+key = "object.broken_glass"
+x = -206
+y = 13
+rot = 3
+yaw = -5
+
+[[object]]
+key = "object.broken_glass"
+x = -195
+y = 13
+rot = 1
+yaw = 40
+
+[[object]]
+key = "object.broken_glass"
+x = -250
+y = 14
+rot = 3
+yaw = 23
+
+[[object]]
+key = "object.dead_cable"
+x = -249
+y = 14
+rot = 2
+yaw = 42
+
+[[object]]
+key = "object.weeds_dry"
+x = -246
+y = 14
+rot = 3
+yaw = -2
+
+[[object]]
+key = "object.weeds_dry"
+x = -233
+y = 14
+rot = 1
+yaw = 20
+
+[[object]]
+key = "object.dead_cable"
+x = -225
+y = 14
+rot = 3
+yaw = -38
+
+[[object]]
+key = "object.weeds_dry"
+x = -219
+y = 14
+rot = 3
+yaw = -35
+
+[[object]]
+key = "object.weeds_dry"
+x = -213
+y = 14
+rot = 3
+yaw = -30
+
+[[object]]
+key = "object.weeds_dry"
+x = -212
+y = 14
+rot = 3
+yaw = -31
+
+[[object]]
+key = "object.weeds_dry"
+x = -205
+y = 14
+rot = 1
+yaw = -6
+
+[[object]]
+key = "object.weeds_dry"
+x = -254
+y = 15
+rot = 0
+yaw = 14
+
+[[object]]
+key = "object.weeds_dry"
+x = -245
+y = 15
+rot = 3
+yaw = 36
+
+[[object]]
+key = "object.weeds_dry"
+x = -242
+y = 15
+rot = 3
+yaw = -2
+
+[[object]]
+key = "object.weeds_dry"
+x = -241
+y = 15
+rot = 3
+yaw = -24
+
+[[object]]
+key = "object.weeds_dry"
+x = -238
+y = 15
+rot = 3
+yaw = 37
+
+[[object]]
+key = "object.weeds_dry"
+x = -237
+y = 15
+rot = 1
+yaw = 44
+
+[[object]]
+key = "object.broken_glass"
+x = -234
+y = 15
+rot = 1
+yaw = 44
+
+[[object]]
+key = "object.weeds_dry"
+x = -224
+y = 15
+rot = 1
+yaw = 18
+
+[[object]]
+key = "object.weeds_dry"
+x = -214
+y = 15
+rot = 0
+yaw = -33
+
+[[object]]
+key = "object.broken_glass"
+x = -228
+y = 16
+rot = 3
+yaw = -1
+
+[[object]]
+key = "object.weeds_dry"
+x = -224
+y = 16
+rot = 3
+yaw = 25
+
+[[object]]
+key = "object.dead_cable"
+x = -220
+y = 16
+rot = 3
+yaw = 34
+
+[[object]]
+key = "object.broken_glass"
+x = -201
+y = 16
+rot = 1
+yaw = 24
+
+[[object]]
+key = "object.dead_cable"
+x = -196
+y = 16
+rot = 1
+yaw = 33
+
+[[object]]
+key = "object.weeds_dry"
+x = -252
+y = 17
+rot = 2
+yaw = 32
+
+[[object]]
+key = "object.weeds_dry"
+x = -249
+y = 17
+rot = 1
+yaw = 20
+
+[[object]]
+key = "object.weeds_dry"
+x = -245
+y = 17
+rot = 3
+
+[[object]]
+key = "object.weeds_dry"
+x = -241
+y = 17
+rot = 2
+yaw = -27
+
+[[object]]
+key = "object.dead_cable"
+x = -230
+y = 17
+rot = 3
+yaw = 31
+
+[[object]]
+key = "object.weeds_dry"
+x = -210
+y = 17
+rot = 1
+yaw = 35
+
+[[object]]
+key = "object.weeds_dry"
+x = -206
+y = 17
+rot = 0
+yaw = -44
+
+[[object]]
+key = "object.weeds_dry"
+x = -196
+y = 17
+rot = 2
+yaw = 5
+
+[[object]]
+key = "object.dead_cable"
+x = -193
+y = 17
+rot = 3
+yaw = 42
+
+[[object]]
+key = "object.weeds_dry"
+x = -249
+y = 18
+rot = 2
+yaw = 15
+
+[[object]]
+key = "object.weeds_dry"
+x = -240
+y = 18
+rot = 3
+yaw = -29
+
+[[object]]
+key = "object.weeds_dry"
+x = -238
+y = 18
+rot = 2
+yaw = -36
+
+[[object]]
+key = "object.weeds_dry"
+x = -233
+y = 18
+rot = 0
+yaw = -1
+
+[[object]]
+key = "object.weeds_dry"
+x = -225
+y = 18
+rot = 2
+yaw = -44
+
+[[object]]
+key = "object.weeds_dry"
+x = -246
+y = 19
+rot = 2
+yaw = 14
+
+[[object]]
+key = "object.weeds_dry"
+x = -253
+y = 20
+rot = 0
+yaw = -13
+
+[[object]]
+key = "object.broken_glass"
+x = -250
+y = 20
+rot = 2
+yaw = 13
+
+[[object]]
+key = "object.broken_glass"
+x = -238
+y = 20
+rot = 0
+yaw = -29
+
+[[object]]
+key = "object.broken_glass"
+x = -227
+y = 20
+rot = 3
+yaw = 37
+
+[[object]]
+key = "object.broken_glass"
+x = -217
+y = 20
+rot = 1
+yaw = -18
+
+[[object]]
+key = "object.weeds_dry"
+x = -201
+y = 20
+rot = 2
+yaw = 35
+
+[[object]]
+key = "object.dead_cable"
+x = -199
+y = 21
+rot = 3
+yaw = -39
+
+[[object]]
+key = "object.weeds_dry"
+x = -211
+y = 22
+rot = 2
+yaw = 23
+
+[[object]]
+key = "object.weeds_dry"
+x = -209
+y = 22
+rot = 1
+yaw = 42
+
+[[object]]
+key = "object.broken_glass"
+x = -256
+y = 23
+rot = 0
+yaw = -43
+
+[[object]]
+key = "object.weeds_dry"
+x = -225
+y = 23
+rot = 1
+yaw = -33
+
+[[object]]
+key = "object.weeds_dry"
+x = -213
+y = 23
+rot = 0
+yaw = -37
+
+[[object]]
+key = "object.weeds_dry"
+x = -238
+y = 24
+rot = 3
+yaw = -38
+
+[[object]]
+key = "object.broken_glass"
+x = -223
+y = 24
+rot = 1
+yaw = 42
+
+[[object]]
+key = "object.weeds_dry"
+x = -212
+y = 24
+rot = 3
+yaw = 36
+
+[[object]]
+key = "object.weeds_dry"
+x = -208
+y = 24
+rot = 0
+yaw = -20
+
+[[object]]
+key = "object.weeds_dry"
+x = -195
+y = 24
+rot = 3
+yaw = 18
+
+[[object]]
+key = "object.broken_glass"
+x = -193
+y = 24
+rot = 0
+yaw = 22
+
+[[object]]
+key = "object.dead_cable"
+x = -244
+y = 25
+rot = 2
+yaw = -23
+
+[[object]]
+key = "object.weeds_dry"
+x = -234
+y = 25
+rot = 3
+yaw = 20
+
+[[object]]
+key = "object.weeds_dry"
+x = -231
+y = 25
+rot = 0
+yaw = -13
+
+[[object]]
+key = "object.weeds_dry"
+x = -229
+y = 25
+rot = 2
+yaw = 11
+
+[[object]]
+key = "object.weeds_dry"
+x = -221
+y = 25
+rot = 1
+yaw = -45
+
+[[object]]
+key = "object.weeds_dry"
+x = -220
+y = 25
+rot = 1
+yaw = -5
+
+[[object]]
+key = "object.broken_glass"
+x = -215
+y = 25
+rot = 0
+yaw = -20
+
+[[object]]
+key = "object.broken_glass"
+x = -202
+y = 25
+rot = 3
+yaw = 14
+
+[[object]]
+key = "object.weeds_dry"
+x = -226
+y = 26
+rot = 2
+yaw = -26
+
+[[object]]
+key = "object.weeds_dry"
+x = -222
+y = 26
+rot = 3
+yaw = 39
+
+[[object]]
+key = "object.weeds_dry"
+x = -219
+y = 26
+rot = 1
+yaw = 27
+
+[[object]]
+key = "object.weeds_dry"
+x = -203
+y = 26
+rot = 0
+yaw = -5
+
+[[object]]
+key = "object.broken_glass"
+x = -256
+y = 27
+rot = 1
+yaw = -43
+
+[[object]]
+key = "object.dead_cable"
+x = -250
+y = 27
+rot = 2
+yaw = 34
+
+[[object]]
+key = "object.broken_glass"
+x = -236
+y = 27
+rot = 3
+yaw = 12
+
+[[object]]
+key = "object.broken_glass"
+x = -226
+y = 27
+rot = 1
+yaw = 5
+
+[[object]]
+key = "object.dead_cable"
+x = -219
+y = 27
+rot = 3
+yaw = 16
+
+[[object]]
+key = "object.broken_glass"
+x = -207
+y = 27
+rot = 1
+yaw = 32
+
+[[object]]
+key = "object.broken_glass"
+x = -256
+y = 28
+rot = 3
+yaw = 33
+
+[[object]]
+key = "object.broken_glass"
+x = -198
+y = 28
+rot = 3
+yaw = -29
+
+[[object]]
+key = "object.weeds_dry"
+x = -194
+y = 28
+rot = 2
+yaw = 33
+
+[[object]]
+key = "object.dead_cable"
+x = -256
+y = 29
+rot = 1
+yaw = 43
+
+[[object]]
+key = "object.weeds_dry"
+x = -251
+y = 29
+rot = 2
+yaw = 39
+
+[[object]]
+key = "object.dead_cable"
+x = -249
+y = 29
+rot = 1
+yaw = -10
+
+[[object]]
+key = "object.weeds_dry"
+x = -243
+y = 29
+rot = 2
+yaw = -25
+
+[[object]]
+key = "object.weeds_dry"
+x = -235
+y = 29
+rot = 3
+yaw = -31
+
+[[object]]
+key = "object.dead_cable"
+x = -220
+y = 29
+rot = 1
+yaw = 26
+
+[[object]]
+key = "object.solar_fallen_b"
+x = -213
+y = 29
+rot = 0
+
+[[object]]
+key = "object.solar_fallen_a"
+x = -195
+y = 29
+rot = 0
+
+[[object]]
+key = "object.solar_table_b"
+x = -253
+y = 30
+rot = 0
+
+[[object]]
+key = "object.panel_stack"
+x = -246
+y = 30
+rot = 0
+
+[[object]]
+key = "object.solar_table_b"
+x = -241
+y = 30
+rot = 0
+
+[[object]]
+key = "object.solar_table_b"
+x = -235
+y = 30
+rot = 0
+
+[[object]]
+key = "object.solar_table_c"
+x = -229
+y = 30
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -227
+y = 30
+rot = 3
+yaw = -15
+
+[[object]]
+key = "object.broken_glass"
+x = -226
+y = 30
+rot = 0
+yaw = -29
+
+[[object]]
+key = "object.solar_table_b"
+x = -223
+y = 30
+rot = 0
+
+[[object]]
+key = "object.solar_table_a"
+x = -217
+y = 30
+rot = 0
+
+[[object]]
+key = "object.solar_table_b"
+x = -205
+y = 30
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -203
+y = 30
+rot = 3
+yaw = 21
+
+[[object]]
+key = "object.broken_glass"
+x = -199
+y = 30
+rot = 1
+yaw = 10
+
+[[object]]
+key = "object.solar_table_c"
+x = -199
+y = 30
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -249
+y = 31
+rot = 0
+yaw = 10
+
+[[object]]
+key = "object.weeds_dry"
+x = -236
+y = 31
+rot = 2
+yaw = -4
+
+[[object]]
+key = "object.weeds_dry"
+x = -220
+y = 31
+rot = 3
+yaw = -7
+
+[[object]]
+key = "object.weeds_dry"
+x = -215
+y = 31
+rot = 1
+yaw = 45
+
+[[object]]
+key = "object.dead_cable"
+x = -200
+y = 31
+rot = 2
+yaw = 18
+
+[[object]]
+key = "object.dead_cable"
+x = -198
+y = 31
+rot = 2
+yaw = -1
+
+[[object]]
+key = "object.weeds_dry"
+x = -235
+y = 32
+rot = 3
+yaw = -4
+
+[[object]]
+key = "object.weeds_dry"
+x = -225
+y = 32
+rot = 0
+yaw = -3
+
+[[object]]
+key = "object.weeds_dry"
+x = -219
+y = 32
+rot = 0
+yaw = -20
+
+[[object]]
+key = "object.weeds_dry"
+x = -210
+y = 32
+rot = 2
+yaw = 13
+
+[[object]]
+key = "object.dead_cable"
+x = -205
+y = 32
+rot = 3
+yaw = -30
+
+[[object]]
+key = "object.weeds_dry"
+x = -195
+y = 32
+rot = 3
+yaw = 44
+
+[[object]]
+key = "object.weeds_dry"
+x = -247
+y = 33
+rot = 2
+yaw = 44
+
+[[object]]
+key = "object.dead_cable"
+x = -246
+y = 33
+rot = 3
+yaw = 28
+
+[[object]]
+key = "object.weeds_dry"
+x = -245
+y = 33
+rot = 2
+yaw = -23
+
+[[object]]
+key = "object.weeds_dry"
+x = -239
+y = 33
+rot = 3
+yaw = 21
+
+[[object]]
+key = "object.weeds_dry"
+x = -228
+y = 33
+rot = 0
+yaw = 41
+
+[[object]]
+key = "object.dead_cable"
+x = -205
+y = 33
+rot = 3
+yaw = 18
+
+[[object]]
+key = "object.weeds_dry"
+x = -194
+y = 33
+rot = 0
+yaw = -40
+
+[[object]]
+key = "object.weeds_dry"
+x = -250
+y = 34
+rot = 2
+yaw = -41
+
+[[object]]
+key = "object.weeds_dry"
+x = -238
+y = 34
+rot = 2
+yaw = 14
+
+[[object]]
+key = "object.weeds_dry"
+x = -236
+y = 34
+rot = 3
+yaw = 16
+
+[[object]]
+key = "object.weeds_dry"
+x = -226
+y = 34
+rot = 1
+yaw = 40
+
+[[object]]
+key = "object.weeds_dry"
+x = -222
+y = 34
+rot = 2
+yaw = 7
+
+[[object]]
+key = "object.broken_glass"
+x = -210
+y = 34
+rot = 2
+yaw = -12
+
+[[object]]
+key = "object.broken_glass"
+x = -197
+y = 34
+rot = 3
+yaw = -32
+
+[[object]]
+key = "object.weeds_dry"
+x = -193
+y = 34
+rot = 1
+yaw = -3
+
+[[object]]
+key = "object.solar_fallen_b"
+x = -255
+y = 35
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -247
+y = 35
+rot = 0
+yaw = 16
+
+[[object]]
+key = "object.weeds_dry"
+x = -235
+y = 35
+rot = 3
+yaw = 13
+
+[[object]]
+key = "object.weeds_dry"
+x = -230
+y = 35
+rot = 2
+yaw = 13
+
+[[object]]
+key = "object.weeds_dry"
+x = -226
+y = 35
+rot = 3
+yaw = -39
+
+[[object]]
+key = "object.solar_fallen_b"
+x = -225
+y = 35
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -216
+y = 35
+rot = 3
+yaw = 27
+
+[[object]]
+key = "object.dead_cable"
+x = -204
+y = 35
+rot = 1
+yaw = 13
+
+[[object]]
+key = "object.weeds_dry"
+x = -196
+y = 35
+rot = 0
+yaw = 4
+
+[[object]]
+key = "object.solar_table_c"
+x = -247
+y = 36
+rot = 0
+
+[[object]]
+key = "object.solar_table_c"
+x = -241
+y = 36
+rot = 0
+
+[[object]]
+key = "object.solar_table_d"
+x = -235
+y = 36
+rot = 0
+
+[[object]]
+key = "object.solar_table_a"
+x = -229
+y = 36
+rot = 0
+
+[[object]]
+key = "object.solar_table_b"
+x = -217
+y = 36
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -213
+y = 36
+rot = 0
+yaw = 12
+
+[[object]]
+key = "object.solar_table_a"
+x = -211
+y = 36
+rot = 0
+
+[[object]]
+key = "object.solar_table_a"
+x = -205
+y = 36
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -203
+y = 36
+rot = 3
+yaw = 38
+
+[[object]]
+key = "object.weeds_dry"
+x = -201
+y = 36
+rot = 2
+yaw = -26
+
+[[object]]
+key = "object.weeds_dry"
+x = -200
+y = 36
+rot = 1
+yaw = 26
+
+[[object]]
+key = "object.solar_table_a"
+x = -199
+y = 36
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -197
+y = 36
+rot = 3
+yaw = 4
+
+[[object]]
+key = "object.solar_table_c"
+x = -193
+y = 36
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -243
+y = 37
+rot = 1
+yaw = 39
+
+[[object]]
+key = "object.weeds_dry"
+x = -239
+y = 37
+rot = 3
+yaw = 18
+
+[[object]]
+key = "object.weeds_dry"
+x = -235
+y = 37
+rot = 2
+yaw = -39
+
+[[object]]
+key = "object.weeds_dry"
+x = -232
+y = 37
+rot = 3
+yaw = -28
+
+[[object]]
+key = "object.dead_cable"
+x = -228
+y = 37
+rot = 0
+yaw = 19
+
+[[object]]
+key = "object.broken_glass"
+x = -217
+y = 37
+rot = 3
+yaw = -14
+
+[[object]]
+key = "object.broken_glass"
+x = -211
+y = 37
+rot = 0
+yaw = -38
+
+[[object]]
+key = "object.broken_glass"
+x = -208
+y = 37
+rot = 3
+yaw = 23
+
+[[object]]
+key = "object.weeds_dry"
+x = -206
+y = 37
+rot = 2
+yaw = 22
+
+[[object]]
+key = "object.weeds_dry"
+x = -197
+y = 37
+rot = 2
+
+[[object]]
+key = "object.weeds_dry"
+x = -256
+y = 38
+rot = 0
+yaw = -3
+
+[[object]]
+key = "object.weeds_dry"
+x = -253
+y = 38
+rot = 3
+yaw = -26
+
+[[object]]
+key = "object.broken_glass"
+x = -252
+y = 38
+rot = 2
+yaw = 41
+
+[[object]]
+key = "object.weeds_dry"
+x = -231
+y = 38
+rot = 1
+yaw = -34
+
+[[object]]
+key = "object.weeds_dry"
+x = -227
+y = 38
+rot = 1
+yaw = -3
+
+[[object]]
+key = "object.weeds_dry"
+x = -222
+y = 38
+rot = 1
+yaw = -8
+
+[[object]]
+key = "object.weeds_dry"
+x = -209
+y = 38
+rot = 0
+yaw = -21
+
+[[object]]
+key = "object.weeds_dry"
+x = -206
+y = 38
+rot = 1
+yaw = -6
+
+[[object]]
+key = "object.dead_cable"
+x = -201
+y = 38
+rot = 0
+yaw = -17
+
+[[object]]
+key = "object.weeds_dry"
+x = -200
+y = 38
+rot = 0
+
+[[object]]
+key = "object.dead_cable"
+x = -198
+y = 38
+rot = 2
+yaw = -16
+
+[[object]]
+key = "object.weeds_dry"
+x = -197
+y = 38
+rot = 3
+yaw = -26
+
+[[object]]
+key = "object.weeds_dry"
+x = -196
+y = 38
+rot = 1
+yaw = -25
+
+[[object]]
+key = "object.broken_glass"
+x = -195
+y = 38
+rot = 1
+yaw = -36
+
+[[object]]
+key = "object.broken_glass"
+x = -256
+y = 39
+rot = 0
+yaw = -11
+
+[[object]]
+key = "object.weeds_dry"
+x = -252
+y = 39
+rot = 0
+yaw = 39
+
+[[object]]
+key = "object.weeds_dry"
+x = -231
+y = 39
+rot = 1
+yaw = 2
+
+[[object]]
+key = "object.weeds_dry"
+x = -228
+y = 39
+rot = 2
+yaw = -20
+
+[[object]]
+key = "object.weeds_dry"
+x = -221
+y = 39
+rot = 0
+yaw = 28
+
+[[object]]
+key = "object.weeds_dry"
+x = -220
+y = 39
+rot = 3
+yaw = 40
+
+[[object]]
+key = "object.weeds_dry"
+x = -218
+y = 39
+rot = 2
+yaw = 23
+
+[[object]]
+key = "object.weeds_dry"
+x = -195
+y = 39
+rot = 2
+yaw = -34
+
+[[object]]
+key = "object.weeds_dry"
+x = -256
+y = 40
+rot = 0
+
+[[object]]
+key = "object.broken_glass"
+x = -247
+y = 40
+rot = 3
+yaw = -5
+
+[[object]]
+key = "object.weeds_dry"
+x = -243
+y = 40
+rot = 0
+yaw = 6
+
+[[object]]
+key = "object.broken_glass"
+x = -229
+y = 40
+rot = 2
+yaw = -40
+
+[[object]]
+key = "object.weeds_dry"
+x = -210
+y = 40
+rot = 1
+yaw = 22
+
+[[object]]
+key = "object.weeds_dry"
+x = -207
+y = 40
+rot = 2
+yaw = -13
+
+[[object]]
+key = "object.weeds_dry"
+x = -198
+y = 40
+rot = 3
+yaw = -40
+
+[[object]]
+key = "object.weeds_dry"
+x = -195
+y = 40
+rot = 0
+yaw = 19
+
+[[object]]
+key = "object.dead_cable"
+x = -248
+y = 41
+rot = 2
+yaw = -24
+
+[[object]]
+key = "object.dead_cable"
+x = -246
+y = 41
+rot = 0
+yaw = -34
+
+[[object]]
+key = "object.broken_glass"
+x = -238
+y = 41
+rot = 1
+yaw = -29
+
+[[object]]
+key = "object.weeds_dry"
+x = -236
+y = 41
+rot = 1
+yaw = 28
+
+[[object]]
+key = "object.broken_glass"
+x = -222
+y = 41
+rot = 0
+yaw = 21
+
+[[object]]
+key = "object.broken_glass"
+x = -204
+y = 41
+rot = 3
+yaw = -34
+
+[[object]]
+key = "object.broken_glass"
+x = -201
+y = 41
+rot = 2
+yaw = -17
+
+[[object]]
+key = "object.weeds_dry"
+x = -242
+y = 42
+rot = 1
+yaw = 36
+
+[[object]]
+key = "object.weeds_dry"
+x = -238
+y = 42
+rot = 0
+yaw = 1
+
+[[object]]
+key = "object.weeds_dry"
+x = -228
+y = 42
+rot = 2
+yaw = 31
+
+[[object]]
+key = "object.dead_cable"
+x = -226
+y = 42
+rot = 3
+yaw = -36
+
+[[object]]
+key = "object.weeds_dry"
+x = -220
+y = 42
+rot = 2
+yaw = -30
+
+[[object]]
+key = "object.weeds_dry"
+x = -214
+y = 42
+rot = 2
+yaw = 8
+
+[[object]]
+key = "object.weeds_dry"
+x = -213
+y = 42
+rot = 2
+yaw = 15
+
+[[object]]
+key = "object.weeds_dry"
+x = -256
+y = 43
+rot = 1
+yaw = -17
+
+[[object]]
+key = "object.weeds_dry"
+x = -234
+y = 43
+rot = 3
+yaw = 24
+
+[[object]]
+key = "object.broken_glass"
+x = -233
+y = 43
+rot = 2
+yaw = 31
+
+[[object]]
+key = "object.dead_cable"
+x = -214
+y = 43
+rot = 3
+yaw = 27
+
+[[object]]
+key = "object.weeds_dry"
+x = -196
+y = 43
+rot = 3
+
+[[object]]
+key = "object.line_rail"
+x = -256
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track"
+x = -256
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -255
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -254
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -253
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -252
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -251
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -250
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -249
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -248
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track"
+x = -248
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -247
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -246
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -245
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -244
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -243
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -242
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -241
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -240
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track"
+x = -240
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -239
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -238
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -237
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -236
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -235
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -234
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -233
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -232
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track"
+x = -232
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -231
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -230
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -229
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -228
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -227
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -226
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -225
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -224
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track"
+x = -224
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -223
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -222
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -221
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -220
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -219
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -218
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -217
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -216
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track"
+x = -216
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -215
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -214
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -213
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -212
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -211
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -210
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -209
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -208
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track"
+x = -208
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -207
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -206
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -205
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -204
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -203
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -202
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -201
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -200
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track"
+x = -200
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -199
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -198
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -197
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -196
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -195
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -194
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_rail"
+x = -193
+y = 46
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -247
+y = 49
+rot = 1
+yaw = -24
+
+[[object]]
+key = "object.broken_glass"
+x = -241
+y = 49
+rot = 0
+yaw = 10
+
+[[object]]
+key = "object.weeds_dry"
+x = -235
+y = 49
+rot = 3
+yaw = -40
+
+[[object]]
+key = "object.broken_glass"
+x = -226
+y = 49
+rot = 3
+yaw = -23
+
+[[object]]
+key = "object.weeds_dry"
+x = -217
+y = 49
+rot = 3
+yaw = -11
+
+[[object]]
+key = "object.broken_glass"
+x = -206
+y = 49
+rot = 3
+yaw = 34
+
+[[object]]
+key = "object.station_array"
+x = -196
+y = 49
+rot = 0
+
+[[object]]
+key = "object.array_halt"
+x = -193
+y = 49
+rot = 0
+
+[[object]]
+key = "object.broken_glass"
+x = -240
+y = 50
+rot = 1
+yaw = -4
+
+[[object]]
+key = "object.dead_cable"
+x = -233
+y = 50
+rot = 1
+yaw = -11
+
+[[object]]
+key = "object.broken_glass"
+x = -221
+y = 50
+rot = 2
+yaw = 34
+
+[[object]]
+key = "object.broken_glass"
+x = -220
+y = 50
+rot = 1
+yaw = -9
+
+[[object]]
+key = "object.dead_cable"
+x = -207
+y = 50
+rot = 2
+yaw = -35
+
+[[object]]
+key = "object.weeds_dry"
+x = -250
+y = 51
+rot = 3
+yaw = -5
+
+[[object]]
+key = "object.weeds_dry"
+x = -243
+y = 51
+rot = 0
+yaw = 16
+
+[[object]]
+key = "object.weeds_dry"
+x = -241
+y = 51
+rot = 0
+yaw = 42
+
+[[object]]
+key = "object.broken_glass"
+x = -233
+y = 51
+rot = 1
+yaw = -32
+
+[[object]]
+key = "object.dead_cable"
+x = -201
+y = 51
+rot = 2
+yaw = 1
+
+[[object]]
+key = "object.dead_cable"
+x = -242
+y = 52
+rot = 0
+yaw = -12
+
+[[object]]
+key = "object.dead_cable"
+x = -231
+y = 52
+rot = 1
+yaw = 23
+
+[[object]]
+key = "object.dead_cable"
+x = -206
+y = 52
+rot = 3
+yaw = 20
+
+[[object]]
+key = "object.weeds_dry"
+x = -202
+y = 52
+rot = 3
+yaw = 18
+
+[[object]]
+key = "object.broken_glass"
+x = -201
+y = 52
+rot = 1
+yaw = 4
+
+[[object]]
+key = "object.solar_fallen_a"
+x = -249
+y = 53
+rot = 0
+
+[[object]]
+key = "object.solar_fallen_b"
+x = -243
+y = 53
+rot = 0
+
+[[object]]
+key = "object.solar_fallen_a"
+x = -237
+y = 53
+rot = 0
+
+[[object]]
+key = "object.broken_glass"
+x = -217
+y = 53
+rot = 2
+yaw = -30
+
+[[object]]
+key = "object.weeds_dry"
+x = -211
+y = 53
+rot = 2
+yaw = -40
+
+[[object]]
+key = "object.weeds_dry"
+x = -205
+y = 53
+rot = 3
+yaw = 41
+
+[[object]]
+key = "object.dead_cable"
+x = -255
+y = 54
+rot = 2
+yaw = 21
+
+[[object]]
+key = "object.weeds_dry"
+x = -254
+y = 54
+rot = 2
+yaw = 33
+
+[[object]]
+key = "object.solar_table_a"
+x = -253
+y = 54
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -252
+y = 54
+rot = 1
+yaw = -2
+
+[[object]]
+key = "object.combiner"
+x = -229
+y = 54
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -227
+y = 54
+rot = 1
+yaw = -19
+
+[[object]]
+key = "object.combiner"
+x = -223
+y = 54
+rot = 0
+
+[[object]]
+key = "object.solar_table_a"
+x = -217
+y = 54
+rot = 0
+
+[[object]]
+key = "object.solar_table_a"
+x = -211
+y = 54
+rot = 0
+
+[[object]]
+key = "object.broken_glass"
+x = -207
+y = 54
+rot = 1
+yaw = 31
+
+[[object]]
+key = "object.combiner"
+x = -205
+y = 54
+rot = 0
+
+[[object]]
+key = "object.broken_glass"
+x = -201
+y = 54
+rot = 0
+yaw = -21
+
+[[object]]
+key = "object.weeds_dry"
+x = -231
+y = 55
+rot = 1
+yaw = -13
+
+[[object]]
+key = "object.weeds_dry"
+x = -230
+y = 55
+rot = 0
+yaw = -27
+
+[[object]]
+key = "object.weeds_dry"
+x = -228
+y = 55
+rot = 0
+yaw = 22
+
+[[object]]
+key = "object.weeds_dry"
+x = -227
+y = 55
+rot = 1
+yaw = -16
+
+[[object]]
+key = "object.weeds_dry"
+x = -223
+y = 55
+rot = 0
+yaw = -4
+
+[[object]]
+key = "object.dead_cable"
+x = -219
+y = 55
+rot = 2
+yaw = 6
+
+[[object]]
+key = "object.dead_cable"
+x = -211
+y = 55
+rot = 3
+yaw = 24
+
+[[object]]
+key = "object.weeds_dry"
+x = -210
+y = 55
+rot = 2
+yaw = -37
+
+[[object]]
+key = "object.broken_glass"
+x = -208
+y = 55
+rot = 1
+yaw = 32
+
+[[object]]
+key = "object.broken_glass"
+x = -204
+y = 55
+rot = 0
+yaw = -21
+
+[[object]]
+key = "object.broken_glass"
+x = -203
+y = 55
+rot = 0
+yaw = -32
+
+[[object]]
+key = "object.weeds_dry"
+x = -242
+y = 56
+rot = 2
+yaw = -43
+
+[[object]]
+key = "object.broken_glass"
+x = -222
+y = 56
+rot = 3
+yaw = 41
+
+[[object]]
+key = "object.weeds_dry"
+x = -205
+y = 56
+rot = 0
+yaw = -20
+
+[[object]]
+key = "object.weeds_dry"
+x = -203
+y = 56
+rot = 2
+yaw = 7
+
+[[object]]
+key = "object.weeds_dry"
+x = -246
+y = 57
+rot = 3
+yaw = 14
+
+[[object]]
+key = "object.dead_cable"
+x = -244
+y = 57
+rot = 1
+yaw = -28
+
+[[object]]
+key = "object.weeds_dry"
+x = -241
+y = 57
+rot = 1
+yaw = -16
+
+[[object]]
+key = "object.broken_glass"
+x = -238
+y = 57
+rot = 0
+yaw = 30
+
+[[object]]
+key = "object.weeds_dry"
+x = -234
+y = 57
+rot = 3
+yaw = 7
+
+[[object]]
+key = "object.weeds_dry"
+x = -225
+y = 57
+rot = 0
+yaw = -42
+
+[[object]]
+key = "object.weeds_dry"
+x = -203
+y = 57
+rot = 0
+yaw = -25
+
+[[object]]
+key = "object.weeds_dry"
+x = -252
+y = 58
+rot = 2
+yaw = -11
+
+[[object]]
+key = "object.dead_cable"
+x = -243
+y = 58
+rot = 2
+yaw = -14
+
+[[object]]
+key = "object.broken_glass"
+x = -241
+y = 58
+rot = 0
+yaw = -24
+
+[[object]]
+key = "object.broken_glass"
+x = -231
+y = 58
+rot = 0
+yaw = -36
+
+[[object]]
+key = "object.broken_glass"
+x = -230
+y = 58
+rot = 2
+yaw = 23
+
+[[object]]
+key = "object.weeds_dry"
+x = -215
+y = 58
+rot = 3
+yaw = 1
+
+[[object]]
+key = "object.broken_glass"
+x = -199
+y = 58
+rot = 3
+yaw = 13
+
+[[object]]
+key = "object.broken_glass"
+x = -254
+y = 59
+rot = 3
+yaw = -6
+
+[[object]]
+key = "object.solar_fallen_a"
+x = -243
+y = 59
+rot = 0
+
+[[object]]
+key = "object.dead_cable"
+x = -232
+y = 59
+rot = 3
+yaw = 27
+
+[[object]]
+key = "object.dead_cable"
+x = -226
+y = 59
+rot = 0
+yaw = -22
+
+[[object]]
+key = "object.weeds_dry"
+x = -222
+y = 59
+rot = 3
+yaw = 37
+
+[[object]]
+key = "object.dead_cable"
+x = -209
+y = 59
+rot = 1
+yaw = 3
+
+[[object]]
+key = "object.weeds_dry"
+x = -208
+y = 59
+rot = 3
+yaw = -12
+
+[[object]]
+key = "object.weeds_dry"
+x = -206
+y = 59
+rot = 3
+yaw = 38
+
+[[object]]
+key = "object.weeds_dry"
+x = -197
+y = 59
+rot = 2
+yaw = 13
+
+[[object]]
+key = "object.solar_table_c"
+x = -253
+y = 60
+rot = 0
+
+[[object]]
+key = "object.solar_table_d"
+x = -247
+y = 60
+rot = 0
+
+[[object]]
+key = "object.combiner"
+x = -235
+y = 60
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -234
+y = 60
+rot = 1
+
+[[object]]
+key = "object.solar_table_d"
+x = -229
+y = 60
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -226
+y = 60
+rot = 0
+yaw = 20
+
+[[object]]
+key = "object.solar_table_b"
+x = -223
+y = 60
+rot = 0
+
+[[object]]
+key = "object.solar_table_d"
+x = -217
+y = 60
+rot = 0
+
+[[object]]
+key = "object.broken_glass"
+x = -214
+y = 60
+rot = 0
+yaw = -6
+
+[[object]]
+key = "object.combiner"
+x = -211
+y = 60
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -210
+y = 60
+rot = 1
+yaw = -29
+
+[[object]]
+key = "object.solar_table_c"
+x = -205
+y = 60
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -203
+y = 60
+rot = 0
+yaw = 20
+
+[[object]]
+key = "object.weeds_dry"
+x = -252
+y = 61
+rot = 1
+yaw = 18
+
+[[object]]
+key = "object.weeds_dry"
+x = -223
+y = 61
+rot = 3
+yaw = -18
+
+[[object]]
+key = "object.dead_cable"
+x = -220
+y = 61
+rot = 1
+yaw = 13
+
+[[object]]
+key = "object.broken_glass"
+x = -218
+y = 61
+rot = 2
+
+[[object]]
+key = "object.broken_glass"
+x = -201
+y = 61
+rot = 2
+yaw = 41
+
+[[object]]
+key = "object.broken_glass"
+x = -248
+y = 62
+rot = 2
+yaw = -26
+
+[[object]]
+key = "object.weeds_dry"
+x = -242
+y = 62
+rot = 2
+yaw = -24
+
+[[object]]
+key = "object.weeds_dry"
+x = -236
+y = 62
+rot = 1
+yaw = 20
+
+[[object]]
+key = "object.weeds_dry"
+x = -211
+y = 62
+rot = 1
+yaw = 40
+
+[[object]]
+key = "object.weeds_dry"
+x = -201
+y = 62
+rot = 2
+yaw = -36
+
+[[object]]
+key = "object.broken_glass"
+x = -200
+y = 62
+rot = 0
+yaw = 8
+
+[[object]]
+key = "object.weeds_dry"
+x = -195
+y = 62
+rot = 3
+yaw = 17
+
+[[object]]
+key = "object.broken_glass"
+x = -193
+y = 62
+rot = 3
+yaw = -39
+
+[[object]]
+key = "object.broken_glass"
+x = -249
+y = 63
+rot = 2
+yaw = -22
+
+[[object]]
+key = "object.dead_cable"
+x = -244
+y = 63
+rot = 1
+yaw = -39
+
+[[object]]
+key = "object.broken_glass"
+x = -235
+y = 63
+rot = 3
+yaw = 16
+
+[[object]]
+key = "object.weeds_dry"
+x = -220
+y = 63
+rot = 1
+yaw = -43
+
+[[object]]
+key = "object.dead_cable"
+x = -217
+y = 63
+rot = 3
+yaw = 9
+
+[[object]]
+key = "object.weeds_dry"
+x = -211
+y = 63
+rot = 2
+yaw = 10
+
+[[object]]
+key = "object.broken_glass"
+x = -210
+y = 63
+rot = 1
+yaw = -5
+
+[[object]]
+key = "object.weeds_dry"
+x = -198
+y = 63
+rot = 3
+yaw = -27
+
+[[npc]]
+key = "npc.grainhold_panel_picker"
+x = -208
+y = 63
+wander = 4

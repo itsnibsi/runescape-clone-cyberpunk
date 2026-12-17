@@ -6,6 +6,15 @@ starts. What it should feel like is in `direction.md`; how to edit a map is in `
 Thinking, drawing and judging are separate jobs. An agent doing all three at once draws what is easy to draw and then
 approves its own work.
 
+## A region, before its places
+Agreed with the user on the west, 2026-12-16; later regions go the same way.
+1. Find it on the master map (`world-3-regions.png`). Land first: what shapes it, what stands between it and its neighbour.
+2. One detailed preview picture of the region (`world-west-preview.svg` is the example): rail and roads, towns, fields or
+   ruins, places to find, and 3-4 numbered views a player gets. A town every 4-5 minutes on foot, a stop about every 2,
+   something to find about every minute. The user picks between options and locks it.
+3. Grey walk of the whole region in the game. The user walks it for distances before any art.
+4. Then each place in it, by the steps below.
+
 ## Steps
 
 1. **Mood and layout, in words.** Ask a fresh subagent. No drawing, no code, no coordinates. Prompt below. Bring its

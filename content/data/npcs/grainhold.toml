@@ -1,0 +1,147 @@
+# Grainhold. Names, lines and examines are placeholders until the townsfolk step.
+
+[npc.grainhold_banker]
+name = "Banker"
+examine = "Counts your boots, then you."
+options = ["Bank", "Talk to"]
+role = "Bank"
+model = "characters/clerk.tscn"
+says = ["You came through the panels. Sit down, if you like.", "It'll keep. Most things do, out here."]
+
+[npc.grainhold_shopkeeper]
+name = "Shopkeeper"
+examine = "Has a price for it and an opinion about it."
+options = ["Trade", "Talk to"]
+role = "Co-op shop"
+model = "characters/shopkeeper.tscn"
+shop = "shop.grainhold_coop"
+says = ["Members first. You can be second.", "We voted on these prices. Twice."]
+
+[npc.grainhold_sheep_a]
+name = "Sheep"
+examine = "Its lips are moving."
+options = ["Talk to"]
+model = "creatures/sheep.tscn"
+says = ["Four hundred and eleven."]
+
+[npc.grainhold_sheep_b]
+name = "Sheep"
+examine = "Its lips are moving."
+options = ["Talk to"]
+model = "creatures/sheep.tscn"
+says = ["Four hundred and twelve. That is you."]
+
+[npc.grainhold_sheep_c]
+name = "Sheep"
+examine = "Its lips are moving."
+options = ["Talk to"]
+model = "creatures/sheep.tscn"
+says = ["Baa."]
+
+[npc.grainhold_sheep_d]
+name = "Sheep"
+examine = "Its lips are moving."
+options = ["Talk to"]
+model = "creatures/sheep.tscn"
+says = ["Please do not interrupt. We will have to start again."]
+
+[npc.grainhold_cook]
+name = "Station cook"
+examine = "Stirs like it owes them money."
+options = ["Talk to"]
+role = "Kitchen"
+model = "characters/stationmaster.tscn"
+says = [
+    "Soup's soup. Ask me what's in it and it gets dearer.",
+    "There was a timetable on that wall. I cook under it now.",
+    "If you're walking to the junction, eat first. It's a long flat day.",
+]
+
+[npc.grainhold_weigher]
+name = "Weigher"
+examine = "Looks at you and knows what you weigh."
+options = ["Talk to"]
+role = "Elevator"
+model = "characters/watcher.tscn"
+says = [
+    "Every bushel that goes up there, I wrote down. Forty-one books.",
+    "From the top you can see the city's lights. Most nights I wish you couldn't.",
+    "The Line still hums before weather. Put your hand on it sometime.",
+]
+
+[npc.grainhold_seedkeeper]
+name = "Seedkeeper"
+examine = "Has soil under every nail and intends to keep it."
+options = ["Talk to"]
+role = "Seeds"
+model = "characters/traveller.tscn"
+says = [
+    "Forty kinds of bean in there. Three of them are a secret.",
+    "A company man came to patent the barley. We gave him lunch and directions.",
+]
+
+[npc.grainhold_doctor]
+name = "Doctor"
+examine = "Qualified in something."
+options = ["Talk to"]
+role = "Clinic"
+model = "characters/medic.tscn"
+says = [
+    "Harvest fingers, hen bites, one case of scarecrow. It's been a normal week.",
+    "If it came off, bring it with you.",
+]
+
+[npc.grainhold_farmhand]
+name = "Farmhand"
+examine = "On the way to somewhere muddy."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+says = [
+    "You're not from here. You walk like the ground owes you an apology.",
+    "Don't laugh at the parliament. They take minutes.",
+]
+
+[npc.grainhold_hauler]
+name = "Grain hauler"
+examine = "Built like a door."
+options = ["Talk to"]
+model = "characters/hauler.tscn"
+says = [
+    "Road's good as far as the panels. After that, watch for glass.",
+    "I'd haul by rail if there were a train. I say that every year.",
+]
+
+[npc.grainhold_shepherd]
+name = "Shepherd"
+examine = "Has stopped arguing with them."
+options = ["Talk to"]
+role = "Fold"
+model = "characters/worker.tscn"
+says = [
+    "They count. I don't know what. I don't know who taught them.",
+    "The number went down once, in spring. They were very quiet until it went back up.",
+]
+
+[npc.grainhold_siding_keeper]
+name = "Siding keeper"
+examine = "Waiting professionally."
+options = ["Talk to"]
+role = "Last Siding"
+model = "characters/clerk.tscn"
+says = [
+    "No train today. I'll put it in the book.",
+    "You came out of the west? Then I should write that down too.",
+    "The tunnel breathes out in the evening and in at dawn. I never liked that.",
+]
+
+[npc.grainhold_panel_picker]
+name = "Panel picker"
+examine = "Keeps one hand on a pry bar."
+options = ["Talk to"]
+role = "Salvager"
+model = "characters/traveller.tscn"
+says = [
+    "There's copper in the boxes if you've the hands for it.",
+    "At noon the dead ones still tick as they warm. You get used to it.",
+    "Sleep in an inverter hut and you'll dream in fifty hertz.",
+]

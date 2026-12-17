@@ -206,6 +206,10 @@ pub struct Player {
     pub ride_exit: u64,
     /// The rail tile it began at, the stop's name and the tiles to go: told to everyone who sees them, once.
     pub ride_announce: Option<(TileCoord, TileCoord, String, u16)>,
+    /// Which shot of the ride in this leg is, from 1; 0 for the ride into town, and for a tram.
+    pub ride_shot: u8,
+    /// The legs of the ride in still to come after this one, the ride into town last.
+    pub ride_legs: VecDeque<Vec<TileCoord>>,
     /// What onlookers were last told.
     pub ride_sent: bool,
     /// A jump announced to the client and not yet made. Not saved.

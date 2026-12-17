@@ -12,6 +12,7 @@ const MapWaypoint := preload("res://addons/map_export/nodes/map_waypoint.gd")
 const MapItemSpawn := preload("res://addons/map_export/nodes/map_item_spawn.gd")
 const MapLevel := preload("res://addons/map_export/nodes/map_level.gd")
 const MapHill := preload("res://addons/map_export/nodes/map_hill.gd")
+const MapRelief := preload("res://addons/map_export/nodes/map_relief.gd")
 ## Metres in one step of height, as `shared::map` reads them.
 const HEIGHT_STEP := 0.25
 
@@ -91,7 +92,7 @@ static func export_all(check: bool) -> PackedStringArray:
 ## Merge area roots into `{"files": {file name: text}, "errors": PackedStringArray}`.
 static func export_areas(roots: Array) -> Dictionary:
 	var found := {"errors": PackedStringArray(), "ground": {}, "objects": [], "npcs": [], "items": [], "spawn": null,
-		"plane": 0, "hills": {}, "shapes": []}
+		"plane": 0, "hills": {}, "shapes": [], "reliefs": []}
 	for root: Node in roots:
 		if root.get_script() != MapArea:
 			found.errors.append("%s: the root node must be a map area" % root.name)
@@ -129,6 +130,8 @@ static func _visit(node: Node, parent: Transform3D, found: Dictionary) -> void:
 		_add_paint(node, here, found)
 	elif script == MapHill:
 		_add_hill(node, here, found)
+	elif script == MapRelief:
+		found.reliefs.append({"node": node, "at": Vector2i(roundi(here.origin.x), roundi(-here.origin.z))})
 	elif script == MapObject or script == MapNpcSpawn or script == MapPlayerSpawn or script == MapItemSpawn:
 		_add_standing(node, script, here, found)
 	elif script == MapWaypoint and (node.get_parent() == null or node.get_parent().get_script() != MapNpcSpawn):
@@ -212,6 +215,13 @@ static func _shape(found: Dictionary) -> void:
 		for shape: Dictionary in found.shapes:
 			if (shape.node.mode == "raise") == raising:
 				_apply(shape.node, shape.at, found.hills)
+	for relief: Dictionary in found.get("reliefs", []):
+		var heights: PackedInt32Array = relief.node.heights
+		for i in heights.size():
+			if heights[i] <= 0:
+				continue
+			var corner: Vector2i = relief.at + Vector2i(i % int(relief.node.width), i / int(relief.node.width))
+			found.hills[corner] = maxf(found.hills.get(corner, 0.0), heights[i] * HEIGHT_STEP)
 
 static func _apply(node: Node3D, at: Vector2i, hills: Dictionary) -> void:
 	var circle: bool = node.size == Vector2i.ZERO

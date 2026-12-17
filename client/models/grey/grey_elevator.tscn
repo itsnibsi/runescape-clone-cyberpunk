@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="glass"]
+albedo_color = Color(0.16, 0.2, 0.27, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.42, 0.4, 0.37, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="dust"]
+albedo_color = Color(0.5, 0.5, 0.48, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="con"]
+albedo_color = Color(0.66, 0.64, 0.59, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="p0"]
+material = SubResource("con")
+size = Vector3(5, 32, 9)
+
+[sub_resource type="BoxMesh" id="p1"]
+material = SubResource("steel")
+size = Vector3(5.6, 3, 9.6)
+
+[sub_resource type="CylinderMesh" id="p2"]
+material = SubResource("con")
+top_radius = 2.2
+bottom_radius = 2.2
+height = 22
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="p3"]
+material = SubResource("con")
+top_radius = 2.2
+bottom_radius = 2.2
+height = 22
+radial_segments = 16
+rings = 1
+
+[node name="grey_elevator" type="Node3D"]
+
+[node name="P0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 16, -6.5)
+mesh = SubResource("p0")
+
+[node name="P1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 33, -6.5)
+mesh = SubResource("p1")
+
+[node name="P2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 11, -3.5)
+mesh = SubResource("p2")
+
+[node name="P3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 11, -9)
+mesh = SubResource("p3")

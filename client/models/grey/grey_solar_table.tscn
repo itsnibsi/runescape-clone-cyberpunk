@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="glass"]
+albedo_color = Color(0.16, 0.2, 0.27, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.42, 0.4, 0.37, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="dust"]
+albedo_color = Color(0.5, 0.5, 0.48, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="con"]
+albedo_color = Color(0.66, 0.64, 0.59, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="p0"]
+material = SubResource("glass")
+size = Vector3(4.8, 0.12, 2.9)
+
+[sub_resource type="BoxMesh" id="p1"]
+material = SubResource("steel")
+size = Vector3(0.16, 2.7, 0.16)
+
+[sub_resource type="BoxMesh" id="p2"]
+material = SubResource("steel")
+size = Vector3(0.16, 2.7, 0.16)
+
+[node name="grey_solar_table" type="Node3D"]
+
+[node name="P0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9703, 0.2419, 0, -0.2419, 0.9703, 2, 2.75, -1)
+mesh = SubResource("p0")
+
+[node name="P1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.35, -1)
+mesh = SubResource("p1")
+
+[node name="P2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.35, -1)
+mesh = SubResource("p2")

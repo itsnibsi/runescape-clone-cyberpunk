@@ -1,0 +1,611 @@
+# West of the junction: the dead solar field. Models: tools/blender/west_kit.py. Names and examines are placeholders.
+
+[object.solar_table_a]
+model = "west/solar_table_a.glb"
+category = "scenery"
+blocks_walk = false
+
+[object.solar_table_b]
+model = "west/solar_table_b.glb"
+category = "scenery"
+blocks_walk = false
+
+[object.solar_table_c]
+model = "west/solar_table_c.glb"
+category = "scenery"
+blocks_walk = false
+
+[object.solar_table_d]
+model = "west/solar_table_d.glb"
+category = "scenery"
+blocks_walk = false
+
+[object.solar_fallen_a]
+model = "west/solar_fallen_a.tscn"
+category = "scenery"
+name = "Fallen array"
+examine = "Faced the sun for forty years and then the ground for ten."
+width = 5
+length = 3
+
+[object.solar_fallen_b]
+model = "west/solar_fallen_b.tscn"
+category = "scenery"
+name = "Fallen array"
+examine = "Hail, probably. Or someone in a hurry for the copper."
+width = 5
+length = 3
+
+[object.inverter_hut]
+model = "west/inverter_hut.tscn"
+category = "buildings"
+name = "Inverter hut"
+examine = "One lamp still works. Something in here refuses to hear the news."
+width = 5
+length = 4
+
+[object.combiner]
+model = "west/combiner.tscn"
+category = "salvage"
+name = "Combiner box"
+examine = "Forced open before you were born. There is usually a bit more wire further in."
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [
+    45,
+    85,
+] }
+
+[object.panel_stack]
+model = "west/panel_stack.tscn"
+category = "salvage"
+name = "Stacked panels"
+examine = "Someone took them down carefully and never came back for them."
+width = 2
+length = 2
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 10, xp = 28, item = "item.copper_wire", tool = "item.pry_bar", chance = [
+    40,
+    80,
+] }
+
+[object.scav_camp]
+model = "west/scav_camp.tscn"
+category = "scenery"
+name = "Scavengers' lean-to"
+examine = "The coals are warm. The owners are being quiet somewhere."
+width = 5
+length = 3
+
+[object.wreck_truck]
+model = "west/wreck_truck.tscn"
+category = "salvage"
+name = "Service truck"
+examine = "SUNFIELD ENERGY. We'll be with you within four working hours."
+width = 6
+length = 3
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
+    50,
+    90,
+] }
+
+[object.flood_mast]
+model = "west/flood_mast.tscn"
+category = "scenery"
+name = "Floodlight mast"
+examine = "A crow has put a great deal of work into the top of it."
+
+[object.field_sign]
+model = "west/field_sign.tscn"
+category = "scenery"
+name = "Site sign"
+examine = "THIS SITE POWERS 40,000 HOMES. Underneath, in paint: WHERE"
+width = 2
+
+[object.array_halt]
+model = "west/array_halt.tscn"
+category = "buildings"
+name = "Array Halt"
+examine = "Built for the maintenance crews. The roof is made of the job."
+width = 14
+length = 6
+
+[object.weeds_dry]
+model = "west/weeds_dry.glb"
+category = "nature"
+blocks_walk = false
+
+[object.broken_glass]
+model = "west/glass.glb"
+category = "scenery"
+blocks_walk = false
+
+[object.dead_cable]
+model = "west/cable.glb"
+category = "scenery"
+blocks_walk = false
+
+# ---- wheat country and Grainhold
+
+[object.farmhouse_a]
+model = "west/farmhouse_a.tscn"
+category = "buildings"
+name = "Farmhouse"
+examine = "Every board has been replaced at least once. It is still the same house, they insist."
+width = 9
+length = 9
+
+[object.farmhouse_b]
+model = "west/farmhouse_b.tscn"
+category = "buildings"
+name = "Farmhouse"
+examine = "A light left on upstairs for someone who is late."
+width = 9
+length = 9
+
+[object.barn]
+model = "west/barn.tscn"
+category = "buildings"
+name = "Barn"
+examine = "Red, on principle."
+width = 10
+length = 7
+
+[object.machine_shed]
+model = "west/machine_shed.tscn"
+category = "buildings"
+name = "Machine shed"
+examine = "Three of everything, and between them one that works."
+width = 10
+length = 7
+
+[object.grain_bin]
+model = "west/grain_bin.tscn"
+category = "buildings"
+name = "Grain bin"
+examine = "Knock on it and it tells you how the year went."
+width = 4
+length = 4
+
+[object.windpump]
+model = "west/windpump.tscn"
+category = "buildings"
+name = "Windpump"
+examine = "Missing two blades and has not mentioned it."
+width = 4
+length = 3
+
+[object.tractor_wreck]
+model = "west/tractor_wreck.tscn"
+category = "salvage"
+name = "Tractor"
+examine = "Ran on diesel. Now runs on rumours that someone has diesel."
+width = 4
+length = 3
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 5, xp = 22, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
+    50,
+    90,
+] }
+
+[object.combine_wreck]
+model = "west/combine_wreck.tscn"
+category = "salvage"
+name = "Combine harvester"
+examine = "It could cut a day's field in an hour. It is having a long rest."
+width = 8
+length = 4
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 10, xp = 30, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
+    45,
+    85,
+] }
+
+[object.hay_bales]
+model = "west/hay_bales.tscn"
+category = "scenery"
+name = "Straw bales"
+examine = "Summer, rolled up."
+width = 2
+length = 2
+
+[object.scarecrow_a]
+model = "west/scarecrow_a.tscn"
+category = "scenery"
+name = "Minister of Agriculture"
+examine = "Has presided over a marked decline in crows."
+
+[object.scarecrow_b]
+model = "west/scarecrow_b.tscn"
+category = "scenery"
+name = "Leader of the Opposition"
+examine = "Leans left when the wind does."
+
+[object.scarecrow_c]
+model = "west/scarecrow_c.tscn"
+category = "scenery"
+name = "Independent member"
+examine = "Votes with the hens."
+
+[object.poplar]
+model = "west/poplar.tscn"
+category = "nature"
+name = "Poplar"
+examine = "Planted close together so the wind has to think about it."
+
+[object.bed_greens]
+model = "west/bed_greens.tscn"
+category = "scenery"
+name = "Raised bed"
+examine = "Cabbages, in ranks."
+width = 5
+length = 4
+
+[object.bed_beans]
+model = "west/bed_beans.tscn"
+category = "scenery"
+name = "Raised bed"
+examine = "Beans, climbing with intent."
+width = 5
+length = 4
+
+[object.bed_squash]
+model = "west/bed_squash.tscn"
+category = "scenery"
+name = "Raised bed"
+examine = "Squash. Somebody has been measuring the big one."
+width = 5
+length = 4
+
+[object.hen_wagon]
+model = "west/hen_wagon.tscn"
+category = "buildings"
+name = "Goods wagon"
+examine = "Its new tenants have never asked where it was going."
+width = 6
+length = 4
+
+[object.stubble]
+model = "west/stubble.glb"
+category = "nature"
+blocks_walk = false
+
+[object.furrow]
+model = "west/furrow.glb"
+category = "nature"
+blocks_walk = false
+
+[object.wire_fence]
+model = "west/wire_fence.glb"
+category = "fences"
+blocks_walk = false
+
+[object.elevator]
+model = "west/elevator.tscn"
+category = "buildings"
+name = "Grain elevator"
+examine = "You can see it from a day away. That was the idea."
+width = 9
+length = 10
+
+[object.station_kitchen]
+model = "west/station_kitchen.tscn"
+category = "buildings"
+name = "Grainhold station"
+examine = "The departures hatch serves soup now."
+width = 16
+length = 6
+
+[object.coop_hall]
+model = "west/coop_hall.tscn"
+category = "buildings"
+name = "Co-op hall"
+examine = "Members' prices, members' rules, members' arguments."
+width = 10
+length = 10
+
+[object.freight_bank]
+model = "west/freight_bank.tscn"
+category = "buildings"
+name = "Freight office"
+examine = "Once it weighed parcels. Now it weighs you up."
+width = 9
+length = 9
+
+[object.seed_exchange]
+model = "west/seed_exchange.tscn"
+category = "buildings"
+name = "Seed exchange"
+examine = "Bring one handful, leave with a different one."
+width = 8
+length = 10
+
+[object.grain_clinic]
+model = "west/grain_clinic.tscn"
+category = "buildings"
+name = "Clinic"
+examine = "Takes scrip, eggs, or a very good excuse."
+width = 7
+length = 7
+
+[object.cottage_a]
+model = "west/cottage_a.tscn"
+category = "buildings"
+name = "House"
+examine = "Boots by the door, sorted by how muddy."
+width = 8
+length = 8
+
+[object.cottage_b]
+model = "west/cottage_b.tscn"
+category = "buildings"
+name = "House"
+examine = "Someone inside is arguing with a radio."
+width = 8
+length = 8
+
+[object.cottage_c]
+model = "west/cottage_c.tscn"
+category = "buildings"
+name = "House"
+examine = "The beans in the window box are winning."
+width = 8
+length = 8
+
+[object.village_pump]
+model = "west/village_pump.tscn"
+category = "scenery"
+name = "Pump"
+examine = "The water tastes of iron and being right."
+width = 3
+length = 3
+
+[object.rail_bridge]
+model = "west/rail_bridge.tscn"
+category = "buildings"
+name = "Railway bridge"
+examine = "Riveted by people who expected to be remembered."
+blocks_walk = false
+width = 24
+length = 5
+
+[object.road_railing]
+model = "west/road_railing.tscn"
+category = "fences"
+blocks_walk = false
+width = 4
+
+[object.siding_hut]
+model = "west/siding_hut.tscn"
+category = "buildings"
+name = "Siding hut"
+examine = "A kettle, a logbook, and forty years of entries reading: no train."
+width = 5
+length = 4
+
+[object.greenhouse_seven]
+model = "west/greenhouse_seven.tscn"
+category = "buildings"
+name = "Greenhouse Seven"
+examine = "Nobody will say what happened to One through Six."
+width = 24
+length = 10
+
+[object.drystone]
+model = "west/drystone.tscn"
+category = "fences"
+name = "Drystone wall"
+examine = "No mortar. Stays up out of habit."
+width = 4
+
+[object.portal]
+model = "west/portal.tscn"
+category = "buildings"
+name = "West portal"
+examine = "Air comes out of it, cool, smelling of somewhere else."
+width = 8
+length = 15
+
+[object.range_00]
+model = "west/range_00.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_01]
+model = "west/range_01.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_02]
+model = "west/range_02.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_03]
+model = "west/range_03.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_04]
+model = "west/range_04.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_05]
+model = "west/range_05.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_10]
+model = "west/range_10.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_11]
+model = "west/range_11.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_12]
+model = "west/range_12.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_13]
+model = "west/range_13.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_14]
+model = "west/range_14.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_15]
+model = "west/range_15.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_20]
+model = "west/range_20.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_21]
+model = "west/range_21.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_22]
+model = "west/range_22.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_23]
+model = "west/range_23.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_24]
+model = "west/range_24.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_25]
+model = "west/range_25.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_30]
+model = "west/range_30.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_31]
+model = "west/range_31.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_32]
+model = "west/range_32.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_33]
+model = "west/range_33.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_34]
+model = "west/range_34.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.range_35]
+model = "west/range_35.tscn"
+category = "nature"
+width = 32
+length = 32
+
+[object.station_array]
+model = "cross/departures.tscn"
+category = "vehicles"
+name = "Departures board"
+examine = "LINE. Array Halt. Someone has drawn a sun next to the name, and then crossed it out."
+options = ["Departures"]
+stop = "Array Halt"
+
+[object.station_grainhold]
+model = "cross/departures.tscn"
+category = "vehicles"
+name = "Departures board"
+examine = "LINE. Grainhold. The times are written in pencil, out of respect."
+options = ["Departures"]
+stop = "Grainhold"
+
+[object.station_last_siding]
+model = "cross/departures.tscn"
+category = "vehicles"
+name = "Departures board"
+examine = "LINE. Last Siding. Below the list, in another hand: that's all of them."
+options = ["Departures"]
+stop = "Last Siding"
+
+[object.last_light]
+model = "west/last_light.tscn"
+category = "scenery"
+name = "Working panel"
+examine = "Every panel on this one has been wiped clean, recently, by hand. It makes exactly enough for the bulb."
+width = 5
+length = 3
+
+[object.poplar_young]
+model = "west/poplar_young.tscn"
+category = "nature"
+name = "Young poplar"
+examine = "Planted by someone optimistic about thirty years from now."
+blocks_projectiles = true
+
+[object.poplar_old]
+model = "west/poplar_old.tscn"
+category = "nature"
+name = "Old poplar"
+examine = "Has been leaning into the same wind since before the Line stopped."
+blocks_projectiles = true
+
+[object.broadleaf_round]
+model = "west/broadleaf_round.tscn"
+category = "nature"
+name = "Fruit tree"
+examine = "Apples, small and sour and nobody else's."
+blocks_projectiles = true
+
+[object.broadleaf_old]
+model = "west/broadleaf_old.tscn"
+category = "nature"
+name = "Old oak"
+examine = "There is a bit of swing rope still grown into one branch."
+blocks_projectiles = true

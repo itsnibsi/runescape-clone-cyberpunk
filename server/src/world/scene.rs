@@ -238,6 +238,18 @@ pub struct LineStop {
     pub name: usize,
 }
 
+/// The shots of the ride in, from the anchors that mark them. The arrival leaves out any whose track is not there.
+fn arrival_shots() -> Vec<(TileCoord, TileCoord)> {
+    ["intro1", "intro2"]
+        .into_iter()
+        .filter_map(|name| {
+            let from = shared::anchors::find(name)?.tile();
+            let to = shared::anchors::find(&format!("{name}end"))?.tile();
+            Some((from, to))
+        })
+        .collect()
+}
+
 /// How far from its board the tram's rail tile may be.
 pub const STOP_REACH: i32 = 5;
 
@@ -247,6 +259,8 @@ pub struct Scene {
     pub rails: BTreeSet<(i32, i32, i16)>,
     /// The Line's stops, by board.
     pub stops: Vec<LineStop>,
+    /// Stretches of track, from and to, that a new character's ride in shows before it comes into town.
+    pub arrival_shots: Vec<(TileCoord, TileCoord)>,
     pub stop_names: Vec<String>,
     pub npcs: Vec<SceneNpc>,
     pub objects: BTreeMap<ObjectKey, SceneObject>,
@@ -467,6 +481,7 @@ impl Scene {
             .collect();
         Scene {
             rails,
+            arrival_shots: arrival_shots(),
             stops,
             stop_names,
             unlocks,

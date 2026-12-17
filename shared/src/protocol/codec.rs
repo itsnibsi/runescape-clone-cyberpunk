@@ -847,6 +847,24 @@ mod tests {
         assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), set);
     }
 
+    /// Protocol 37 adds the shot to `CartStarted` and appends `ClientMessage::SkipArrival`.
+    #[test]
+    fn golden_bytes_arrival_shots() {
+        let skip = ClientMessage::SkipArrival;
+        let bytes = encode(&skip).unwrap();
+        assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), skip);
+        let cart = ServerMessage::CartStarted {
+            entity: 3,
+            at: TileCoord::new(-566, 46, 0),
+            ahead: TileCoord::new(-565, 46, 0),
+            to: "The junction".into(),
+            steps: 62,
+            shot: 1,
+        };
+        let bytes = encode(&cart).unwrap();
+        assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), cart);
+    }
+
     /// Protocol 31 appends the Line tram's messages.
     #[test]
     fn golden_bytes_tram() {

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/models/town_piece.gd" id="1"]
+[ext_resource type="PackedScene" path="res://models/west/cottage_a.glb" id="2"]
+
+[node name="CottageA" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.50, 0, -3.50)
+
+[node name="Light0" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.20, 2.30, 0.40)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 1.6
+omni_range = 6.5
+distance_fade_enabled = true
+distance_fade_begin = 48.0
+distance_fade_length = 14.0

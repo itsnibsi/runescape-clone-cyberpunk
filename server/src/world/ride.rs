@@ -207,6 +207,7 @@ impl World {
 
     /// Riders that have reached the end of the line wait with the doors open, then step out onto the platform.
     pub(super) fn end_rides(&mut self) {
+        self.next_legs();
         for player in self.players.values_mut() {
             if !player.riding || !player.path.is_empty() || player.busy != 0 {
                 continue;

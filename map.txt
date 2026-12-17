@@ -1,0 +1,981 @@
+runescape-clone-cyberpunk/
+├── client/
+│   ├── addons/
+│   │   ├── jig/
+│   │   │   ├── fixtures/
+│   │   │   │   ├── capture.json
+│   │   │   │   ├── check_fail.json
+│   │   │   │   ├── check_ok.json
+│   │   │   │   ├── doctor.json
+│   │   │   │   ├── index.json
+│   │   │   │   ├── quests.json
+│   │   │   │   ├── scenario_run.json
+│   │   │   │   ├── world_doctor_fail.json
+│   │   │   │   └── world_doctor_ok.json
+│   │   │   ├── bridge.gd
+│   │   │   ├── diagnostics_model.gd
+│   │   │   ├── dock.gd
+│   │   │   ├── explorer.gd
+│   │   │   ├── explorer_model.gd
+│   │   │   ├── gallery_link.gd
+│   │   │   ├── gallery_model.gd
+│   │   │   ├── game_side.gd
+│   │   │   ├── jig_link.gd
+│   │   │   ├── link_model.gd
+│   │   │   ├── model_test.gd
+│   │   │   ├── opener.gd
+│   │   │   ├── overview.gd
+│   │   │   ├── plugin.cfg
+│   │   │   ├── plugin.gd
+│   │   │   ├── quest_graph.gd
+│   │   │   ├── quest_lab.gd
+│   │   │   ├── quest_model.gd
+│   │   │   ├── trace_deck.gd
+│   │   │   ├── trace_model.gd
+│   │   │   ├── ui_atlas.gd
+│   │   │   ├── world_gizmo.gd
+│   │   │   ├── world_model.gd
+│   │   │   └── world_tab.gd
+│   │   └── map_export/
+│   │       ├── nodes/
+│   │       │   ├── map_area.gd
+│   │       │   ├── map_ground.gd
+│   │       │   ├── map_hill.gd
+│   │       │   ├── map_item_spawn.gd
+│   │       │   ├── map_level.gd
+│   │       │   ├── map_npc_spawn.gd
+│   │       │   ├── map_object.gd
+│   │       │   ├── map_paint.gd
+│   │       │   ├── map_player_spawn.gd
+│   │       │   ├── map_waypoint.gd
+│   │       │   ├── marker.gd
+│   │       │   └── snap.gd
+│   │       ├── palette/
+│   │       │   ├── dock.gd
+│   │       │   ├── hierarchy.gd
+│   │       │   ├── hierarchy_dock.gd
+│   │       │   ├── ops.gd
+│   │       │   ├── templates.gd
+│   │       │   └── tool.gd
+│   │       ├── catalogue.gd
+│   │       ├── cli.gd
+│   │       ├── export_test.gd
+│   │       ├── exporter.gd
+│   │       ├── model_check.gd
+│   │       ├── plugin.cfg
+│   │       ├── plugin.gd
+│   │       ├── scatter.gd
+│   │       ├── square_check.gd
+│   │       ├── starter_templates.json
+│   │       └── starters.gd
+│   ├── areas/
+│   │   ├── cul_de_sacs/
+│   │   │   ├── dead_highway.tscn
+│   │   │   ├── end_of_road.tscn
+│   │   │   ├── outer_streets.tscn
+│   │   │   └── pleasant_acres.tscn
+│   │   ├── dev/
+│   │   │   └── arena.tscn
+│   │   ├── rust_belt/
+│   │   │   ├── cokeworks.tscn
+│   │   │   ├── junction.tscn
+│   │   │   ├── outskirts.tscn
+│   │   │   ├── rail_yard.tscn
+│   │   │   └── wasteland.tscn
+│   │   └── templates/
+│   │       ├── bank.json
+│   │       ├── clinic.json
+│   │       ├── cookfire.json
+│   │       ├── general_store.json
+│   │       ├── tram_platform.json
+│   │       └── workbench.json
+│   ├── assets/
+│   │   └── third_party/
+│   │       ├── ambientcg/
+│   │       │   ├── Concrete034/
+│   │       │   │   ├── color.jpg
+│   │       │   │   ├── normalgl.jpg
+│   │       │   │   └── roughness.jpg
+│   │       │   ├── CorrugatedSteel005/
+│   │       │   │   ├── color.jpg
+│   │       │   │   ├── normalgl.jpg
+│   │       │   │   └── roughness.jpg
+│   │       │   ├── Gravel022/
+│   │       │   │   ├── color.jpg
+│   │       │   │   ├── normalgl.jpg
+│   │       │   │   └── roughness.jpg
+│   │       │   ├── Ground037/
+│   │       │   │   ├── color.jpg
+│   │       │   │   ├── normalgl.jpg
+│   │       │   │   └── roughness.jpg
+│   │       │   └── Ground103/
+│   │       │       ├── color.jpg
+│   │       │       ├── normalgl.jpg
+│   │       │       └── roughness.jpg
+│   │       ├── fonts/
+│   │       │   ├── barlow_condensed/
+│   │       │   │   └── BarlowCondensed-SemiBold.ttf
+│   │       │   ├── ibm_plex_mono/
+│   │       │   │   └── IBMPlexMono-Regular.ttf
+│   │       │   └── inter/
+│   │       │       └── Inter.ttf
+│   │       ├── polyhaven/
+│   │       │   ├── Barrel_01/
+│   │       │   │   ├── textures/
+│   │       │   │   │   ├── Barrel_01_explosive_arm_1k.jpg
+│   │       │   │   │   ├── Barrel_01_explosive_diff_1k.jpg
+│   │       │   │   │   └── Barrel_01_explosive_nor_gl_1k.jpg
+│   │       │   │   └── Barrel_01_1k.gltf
+│   │       │   ├── barrel_03/
+│   │       │   │   ├── textures/
+│   │       │   │   │   ├── barrel_03_arm_1k.jpg
+│   │       │   │   │   ├── barrel_03_diff_1k.jpg
+│   │       │   │   │   └── barrel_03_nor_gl_1k.jpg
+│   │       │   │   └── barrel_03_1k.gltf
+│   │       │   ├── covered_car/
+│   │       │   │   ├── textures/
+│   │       │   │   │   ├── covered_car_arm_1k.jpg
+│   │       │   │   │   ├── covered_car_diff_1k.jpg
+│   │       │   │   │   └── covered_car_nor_gl_1k.jpg
+│   │       │   │   └── covered_car_1k.gltf
+│   │       │   ├── metal_jerrycan_green/
+│   │       │   │   ├── textures/
+│   │       │   │   │   ├── metal_jerrycan_green_arm_1k.jpg
+│   │       │   │   │   ├── metal_jerrycan_green_diff_1k.jpg
+│   │       │   │   │   └── metal_jerrycan_green_nor_gl_1k.jpg
+│   │       │   │   └── metal_jerrycan_green_1k.gltf
+│   │       │   ├── old_tyre/
+│   │       │   │   ├── textures/
+│   │       │   │   │   ├── old_tyre_arm_1k.jpg
+│   │       │   │   │   ├── old_tyre_diff_1k.jpg
+│   │       │   │   │   └── old_tyre_nor_gl_1k.jpg
+│   │       │   │   └── old_tyre_1k.gltf
+│   │       │   └── wooden_crate_02/
+│   │       │       ├── textures/
+│   │       │       │   ├── wooden_crate_02_arm_1k.jpg
+│   │       │       │   ├── wooden_crate_02_diff_1k.jpg
+│   │       │       │   └── wooden_crate_02_nor_gl_1k.jpg
+│   │       │       └── wooden_crate_02_1k.gltf
+│   │       └── quaternius/
+│   │           ├── modular_men/
+│   │           │   ├── adventurer.gltf
+│   │           │   └── License.txt
+│   │           └── modular_women/
+│   │               ├── License.txt
+│   │               └── worker.gltf
+│   ├── dev/
+│   │   ├── street_corner.gd
+│   │   └── street_corner.tscn
+│   ├── icons/
+│   │   ├── bin_lid.png
+│   │   ├── burnt_fish.png
+│   │   ├── canvas_pack.png
+│   │   ├── charge_cell.png
+│   │   ├── cooked_canal_fish.png
+│   │   ├── cooked_eel.png
+│   │   ├── cooked_mudcarp.png
+│   │   ├── copper_wire.png
+│   │   ├── crossing_deed.png
+│   │   ├── eel_trap.png
+│   │   ├── empty_tin.png
+│   │   ├── gnawed_bone.png
+│   │   ├── grip_brace.png
+│   │   ├── hand_line.png
+│   │   ├── hard_hat.png
+│   │   ├── nail_gun.png
+│   │   ├── nails.png
+│   │   ├── pipe_length.png
+│   │   ├── pipe_wrench.png
+│   │   ├── plank.png
+│   │   ├── pry_bar.png
+│   │   ├── rag.png
+│   │   ├── ration_bar.png
+│   │   ├── raw_canal_fish.png
+│   │   ├── raw_eel.png
+│   │   ├── raw_mudcarp.png
+│   │   ├── scrap_steel.png
+│   │   ├── scrip.png
+│   │   ├── service_tag.png
+│   │   ├── shiv.png
+│   │   ├── spent_cell.png
+│   │   ├── spring_steel.png
+│   │   ├── violation_notice.png
+│   │   ├── welding_mask.png
+│   │   └── work_gloves.png
+│   ├── models/
+│   │   ├── characters/
+│   │   │   ├── clerk.tscn
+│   │   │   ├── fisher.tscn
+│   │   │   ├── hauler.tscn
+│   │   │   ├── medic.tscn
+│   │   │   ├── shopkeeper.tscn
+│   │   │   ├── stationmaster.tscn
+│   │   │   ├── traveller.tscn
+│   │   │   ├── watcher.tscn
+│   │   │   └── worker.tscn
+│   │   ├── creatures/
+│   │   │   ├── feral_dog.tscn
+│   │   │   ├── shunter.tscn
+│   │   │   └── slag_rat.tscn
+│   │   ├── drafts/
+│   │   │   └── line/
+│   │   │       ├── cargo_stack.glb
+│   │   │       ├── platform_guide_high.glb
+│   │   │       ├── platform_guide_low.glb
+│   │   │       ├── platform_guide_mid.glb
+│   │   │       ├── track.glb
+│   │   │       └── wagon_guide.glb
+│   │   ├── grey/
+│   │   │   ├── grey_awning.tscn
+│   │   │   ├── grey_bank.tscn
+│   │   │   ├── grey_bel.tscn
+│   │   │   ├── grey_billboard.tscn
+│   │   │   ├── grey_block.tscn
+│   │   │   ├── grey_cargo_0.tscn
+│   │   │   ├── grey_cargo_1.tscn
+│   │   │   ├── grey_cargo_10.tscn
+│   │   │   ├── grey_cargo_11.tscn
+│   │   │   ├── grey_cargo_2.tscn
+│   │   │   ├── grey_cargo_3.tscn
+│   │   │   ├── grey_cargo_4.tscn
+│   │   │   ├── grey_cargo_5.tscn
+│   │   │   ├── grey_cargo_6.tscn
+│   │   │   ├── grey_cargo_7.tscn
+│   │   │   ├── grey_cargo_8.tscn
+│   │   │   ├── grey_cargo_9.tscn
+│   │   │   ├── grey_clinic.tscn
+│   │   │   ├── grey_house_a.tscn
+│   │   │   ├── grey_house_b.tscn
+│   │   │   ├── grey_house_c.tscn
+│   │   │   ├── grey_house_d.tscn
+│   │   │   ├── grey_house_e.tscn
+│   │   │   ├── grey_house_f.tscn
+│   │   │   ├── grey_house_g.tscn
+│   │   │   ├── grey_house_h.tscn
+│   │   │   ├── grey_house_i.tscn
+│   │   │   ├── grey_sign_bel.tscn
+│   │   │   ├── grey_tunnel.tscn
+│   │   │   ├── grey_wall_0.tscn
+│   │   │   ├── grey_wall_1.tscn
+│   │   │   ├── grey_wall_2.tscn
+│   │   │   ├── grey_wall_3.tscn
+│   │   │   └── grey_wall_4.tscn
+│   │   ├── items/
+│   │   │   ├── bin_lid.tscn
+│   │   │   ├── burnt_fish.tscn
+│   │   │   ├── canvas_pack.tscn
+│   │   │   ├── charge_cell.tscn
+│   │   │   ├── cooked_canal_fish.tscn
+│   │   │   ├── cooked_eel.tscn
+│   │   │   ├── cooked_mudcarp.tscn
+│   │   │   ├── copper_wire.tscn
+│   │   │   ├── crossing_deed.tscn
+│   │   │   ├── eel_trap.tscn
+│   │   │   ├── empty_tin.tscn
+│   │   │   ├── grip_brace.tscn
+│   │   │   ├── hand_line.tscn
+│   │   │   ├── hard_hat.tscn
+│   │   │   ├── nail_gun.tscn
+│   │   │   ├── nails.tscn
+│   │   │   ├── pipe_length.tscn
+│   │   │   ├── pipe_wrench.tscn
+│   │   │   ├── plank.tscn
+│   │   │   ├── pry_bar.tscn
+│   │   │   ├── rag.tscn
+│   │   │   ├── ration_bar.tscn
+│   │   │   ├── raw_canal_fish.tscn
+│   │   │   ├── raw_eel.tscn
+│   │   │   ├── raw_mudcarp.tscn
+│   │   │   ├── scrap_steel.tscn
+│   │   │   ├── scrip.tscn
+│   │   │   ├── service_tag.tscn
+│   │   │   ├── shiv.tscn
+│   │   │   ├── spent_cell.tscn
+│   │   │   ├── spring_steel.tscn
+│   │   │   ├── violation_notice.tscn
+│   │   │   ├── welding_mask.tscn
+│   │   │   └── work_gloves.tscn
+│   │   ├── line/
+│   │   │   ├── crossing.glb
+│   │   │   ├── dock.glb
+│   │   │   ├── none.tscn
+│   │   │   └── track.glb
+│   │   ├── spots/
+│   │   │   ├── deep_water.tscn
+│   │   │   ├── eel_run.tscn
+│   │   │   └── fishing_spot.tscn
+│   │   ├── town/
+│   │   │   ├── acres_bin.glb
+│   │   │   ├── acres_flamingo.glb
+│   │   │   ├── acres_flowerbed.glb
+│   │   │   ├── acres_gnome.glb
+│   │   │   ├── acres_sprinkler.glb
+│   │   │   ├── bulb_string.glb
+│   │   │   ├── bulb_string.tscn
+│   │   │   ├── clutter_barrels.glb
+│   │   │   ├── clutter_baskets.glb
+│   │   │   ├── clutter_bench.glb
+│   │   │   ├── clutter_crates.glb
+│   │   │   ├── clutter_debris.glb
+│   │   │   ├── clutter_drain.glb
+│   │   │   ├── clutter_lantern.glb
+│   │   │   ├── clutter_pallets.glb
+│   │   │   ├── clutter_sacks.glb
+│   │   │   ├── clutter_sign.glb
+│   │   │   ├── clutter_weeds.glb
+│   │   │   ├── house_bone.glb
+│   │   │   ├── house_bone.tscn
+│   │   │   ├── house_clay.glb
+│   │   │   ├── house_clay.tscn
+│   │   │   ├── house_ochre.glb
+│   │   │   ├── house_ochre.tscn
+│   │   │   ├── house_shop_bone.glb
+│   │   │   ├── house_shop_bone.tscn
+│   │   │   ├── house_shop_clay.glb
+│   │   │   ├── house_shop_clay.tscn
+│   │   │   ├── house_shop_ochre.glb
+│   │   │   ├── house_shop_ochre.tscn
+│   │   │   ├── house_shop_teal.glb
+│   │   │   ├── house_shop_teal.tscn
+│   │   │   ├── house_teal.glb
+│   │   │   ├── house_teal.tscn
+│   │   │   ├── junction_cinders.glb
+│   │   │   ├── junction_luggage.glb
+│   │   │   ├── junction_railscrap.glb
+│   │   │   ├── junction_sleepers.glb
+│   │   │   ├── lamp_tall.glb
+│   │   │   ├── lamp_tall.tscn
+│   │   │   ├── laundry_line.glb
+│   │   │   ├── laundry_line.tscn
+│   │   │   ├── light_pool.gdshader
+│   │   │   ├── light_pool.tscn
+│   │   │   ├── paving_a.glb
+│   │   │   ├── paving_b.glb
+│   │   │   ├── paving_c.glb
+│   │   │   ├── puddle.gdshader
+│   │   │   ├── puddle.tscn
+│   │   │   ├── scrap_heap.glb
+│   │   │   ├── scrap_heap.tscn
+│   │   │   ├── stall_blue.glb
+│   │   │   ├── stall_blue.tscn
+│   │   │   ├── stall_gold.glb
+│   │   │   ├── stall_gold.tscn
+│   │   │   ├── stall_red.glb
+│   │   │   ├── stall_red.tscn
+│   │   │   ├── suburb_beige.glb
+│   │   │   ├── suburb_beige.tscn
+│   │   │   ├── suburb_blue.glb
+│   │   │   ├── suburb_blue.tscn
+│   │   │   ├── suburb_green.glb
+│   │   │   ├── suburb_green.tscn
+│   │   │   ├── town.gdshader
+│   │   │   ├── works_barrow.glb
+│   │   │   ├── works_bottles.glb
+│   │   │   ├── works_chimney.glb
+│   │   │   ├── works_chimney.tscn
+│   │   │   ├── works_coal.glb
+│   │   │   ├── works_ember.glb
+│   │   │   ├── works_lumps.glb
+│   │   │   ├── works_oven.glb
+│   │   │   ├── works_oven.tscn
+│   │   │   ├── works_shed.glb
+│   │   │   ├── works_shed.tscn
+│   │   │   ├── works_soot.glb
+│   │   │   ├── works_tower.glb
+│   │   │   └── works_tower.tscn
+│   │   ├── world/
+│   │   │   ├── materials/
+│   │   │   │   ├── brick.tres
+│   │   │   │   ├── concrete.tres
+│   │   │   │   ├── concrete_dark.tres
+│   │   │   │   ├── earth.tres
+│   │   │   │   ├── hazard.tres
+│   │   │   │   ├── hedge.tres
+│   │   │   │   ├── iron.tres
+│   │   │   │   ├── lamp.tres
+│   │   │   │   ├── lawn.tres
+│   │   │   │   ├── led_green.tres
+│   │   │   │   ├── led_red.tres
+│   │   │   │   ├── paint_white.tres
+│   │   │   │   ├── plaster.tres
+│   │   │   │   ├── plaster_blue.tres
+│   │   │   │   ├── plaster_green.tres
+│   │   │   │   ├── rock.tres
+│   │   │   │   ├── rust.tres
+│   │   │   │   ├── screen.tres
+│   │   │   │   ├── screen_amber.tres
+│   │   │   │   ├── screen_off.tres
+│   │   │   │   ├── shingle.tres
+│   │   │   │   ├── slag.tres
+│   │   │   │   ├── slag_hot.tres
+│   │   │   │   ├── solar.tres
+│   │   │   │   ├── steel.tres
+│   │   │   │   ├── tar.tres
+│   │   │   │   ├── tin.tres
+│   │   │   │   ├── tin_red.tres
+│   │   │   │   ├── void.tres
+│   │   │   │   ├── window_dark.tres
+│   │   │   │   ├── window_lit.tres
+│   │   │   │   ├── wood.tres
+│   │   │   │   └── wood_dark.tres
+│   │   │   ├── ad_screen.tscn
+│   │   │   ├── boulder.tscn
+│   │   │   ├── bridge_rail.tscn
+│   │   │   ├── bush.tscn
+│   │   │   ├── cable_cabinet.tscn
+│   │   │   ├── camera_pole.tscn
+│   │   │   ├── chimney.tscn
+│   │   │   ├── coke_oven.tscn
+│   │   │   ├── coke_slag.tscn
+│   │   │   ├── desk.tscn
+│   │   │   ├── drone.tscn
+│   │   │   ├── estate_gate.tscn
+│   │   │   ├── fallen_log.tscn
+│   │   │   ├── filing_cabinet.tscn
+│   │   │   ├── hedge.tscn
+│   │   │   ├── house_beige.tscn
+│   │   │   ├── house_blue.tscn
+│   │   │   ├── house_green.tscn
+│   │   │   ├── house_wall.tscn
+│   │   │   ├── house_window.tscn
+│   │   │   ├── ladder_down.tscn
+│   │   │   ├── ladder_up.tscn
+│   │   │   ├── mailbox.tscn
+│   │   │   ├── manhole.tscn
+│   │   │   ├── notice_board.tscn
+│   │   │   ├── overpass_pillar.tscn
+│   │   │   ├── platform_clean.tscn
+│   │   │   ├── platform_rust.tscn
+│   │   │   ├── platform_soot.tscn
+│   │   │   ├── pylon.tscn
+│   │   │   ├── rail_wagon.tscn
+│   │   │   ├── reeds.tscn
+│   │   │   ├── relay_mast.tscn
+│   │   │   ├── road_barrier.tscn
+│   │   │   ├── rock_wall.tscn
+│   │   │   ├── solar_array.tscn
+│   │   │   ├── stairs_down.tscn
+│   │   │   ├── stairs_up.tscn
+│   │   │   ├── station_board_acres.tscn
+│   │   │   ├── station_board_cokeworks.tscn
+│   │   │   ├── station_board_junction.tscn
+│   │   │   ├── street_lamp.tscn
+│   │   │   ├── terminal.tscn
+│   │   │   ├── tram.tscn
+│   │   │   └── vending_machine.tscn
+│   │   ├── worn/
+│   │   │   ├── bin_lid.tscn
+│   │   │   ├── canvas_pack.tscn
+│   │   │   ├── hard_hat.tscn
+│   │   │   ├── nail_gun.tscn
+│   │   │   ├── pipe_wrench.tscn
+│   │   │   ├── pry_bar.tscn
+│   │   │   ├── shiv.tscn
+│   │   │   └── welding_mask.tscn
+│   │   ├── awning.tscn
+│   │   ├── bench.tscn
+│   │   ├── broadleaf.tscn
+│   │   ├── burn_barrel.tscn
+│   │   ├── cable_spool.tscn
+│   │   ├── cargo_stack.tscn
+│   │   ├── chain_fence.tscn
+│   │   ├── chain_link.gdshader
+│   │   ├── cookfire.tscn
+│   │   ├── cot.tscn
+│   │   ├── covered_car.tscn
+│   │   ├── crate.tscn
+│   │   ├── crossbuck.tscn
+│   │   ├── crossing_barrier.tscn
+│   │   ├── crossing_boards.tscn
+│   │   ├── dead_tree.tscn
+│   │   ├── feral_dog.gd
+│   │   ├── grass_tuft.gd
+│   │   ├── grass_tuft.gdshader
+│   │   ├── grass_tuft.tscn
+│   │   ├── jerrycan.tscn
+│   │   ├── low_poly_tree.gd
+│   │   ├── near_fade.gdshaderinc
+│   │   ├── oil_drum.tscn
+│   │   ├── pine.tscn
+│   │   ├── pine_small.tscn
+│   │   ├── platform_edge.tscn
+│   │   ├── rail.tscn
+│   │   ├── ripple.gd
+│   │   ├── rusty_drum.tscn
+│   │   ├── scales.tscn
+│   │   ├── shed_wall.tscn
+│   │   ├── shunter.gd
+│   │   ├── signal_box.tscn
+│   │   ├── slag_heap.tscn
+│   │   ├── stall_counter.tscn
+│   │   ├── teller_window.tscn
+│   │   ├── tree.gdshader
+│   │   ├── tyre_stack.tscn
+│   │   ├── workbench.tscn
+│   │   └── yard_lamp.tscn
+│   ├── scripts/
+│   │   ├── gallery/
+│   │   │   ├── gallery.gd
+│   │   │   ├── gallery_sheet.gd
+│   │   │   ├── gallery_smoke.gd
+│   │   │   ├── stand_in.gd
+│   │   │   └── states.gd
+│   │   ├── models/
+│   │   │   ├── blocks.gd
+│   │   │   ├── line_tram.gd
+│   │   │   ├── station_board.gd
+│   │   │   ├── station_platform.gd
+│   │   │   └── town_piece.gd
+│   │   ├── ui/
+│   │   │   ├── widgets/
+│   │   │   │   ├── action_button.gd
+│   │   │   │   ├── card.gd
+│   │   │   │   ├── meter.gd
+│   │   │   │   └── text.gd
+│   │   │   ├── ability_bar.gd
+│   │   │   ├── ability_book.gd
+│   │   │   ├── ability_icon.gd
+│   │   │   ├── ability_state.gd
+│   │   │   ├── accessibility.gd
+│   │   │   ├── amount_row.gd
+│   │   │   ├── bank_panel.gd
+│   │   │   ├── banner.gd
+│   │   │   ├── board.gd
+│   │   │   ├── character_panel.gd
+│   │   │   ├── close_button.gd
+│   │   │   ├── combat_hud.gd
+│   │   │   ├── departures_panel.gd
+│   │   │   ├── dialogue_panel.gd
+│   │   │   ├── display_prefs.gd
+│   │   │   ├── effect_icons.gd
+│   │   │   ├── equipment_panel.gd
+│   │   │   ├── goals.gd
+│   │   │   ├── help_panel.gd
+│   │   │   ├── hover_frame.gd
+│   │   │   ├── hover_tip.gd
+│   │   │   ├── implants_page.gd
+│   │   │   ├── inventory_panel.gd
+│   │   │   ├── item_icons.gd
+│   │   │   ├── journal_panel.gd
+│   │   │   ├── keybinds.gd
+│   │   │   ├── layout.gd
+│   │   │   ├── level_card.gd
+│   │   │   ├── make_panel.gd
+│   │   │   ├── notice.gd
+│   │   │   ├── options_panel.gd
+│   │   │   ├── placeholders.gd
+│   │   │   ├── plan_view.gd
+│   │   │   ├── quest_book.gd
+│   │   │   ├── quest_card.gd
+│   │   │   ├── ribbon.gd
+│   │   │   ├── ride_overlay.gd
+│   │   │   ├── scrip_mark.gd
+│   │   │   ├── settings_screen.gd
+│   │   │   ├── shop_panel.gd
+│   │   │   ├── skill_icon.gd
+│   │   │   ├── skills_panel.gd
+│   │   │   ├── tracker_panel.gd
+│   │   │   ├── ui_theme.gd
+│   │   │   ├── ui_window.gd
+│   │   │   ├── veil.gd
+│   │   │   ├── window_icons.gd
+│   │   │   ├── window_manager.gd
+│   │   │   ├── world_map.gd
+│   │   │   └── xp_drops.gd
+│   │   ├── workbench/
+│   │   │   ├── builders.gd
+│   │   │   ├── loader.gd
+│   │   │   ├── workbench.gd
+│   │   │   └── workbench_smoke.gd
+│   │   ├── area_look.gd
+│   │   ├── camera_move.gd
+│   │   ├── camera_rig.gd
+│   │   ├── cart_model.gd
+│   │   ├── character.gd
+│   │   ├── chat_box.gd
+│   │   ├── context_menu.gd
+│   │   ├── cursors.gd
+│   │   ├── cutaway.gd
+│   │   ├── departure.gdshader
+│   │   ├── departure_effect.gd
+│   │   ├── dev_graph.gd
+│   │   ├── dev_overlays.gd
+│   │   ├── dev_render.gd
+│   │   ├── dev_screenshot.gd
+│   │   ├── dev_view.gd
+│   │   ├── entity_view.gd
+│   │   ├── far_lights.gdshader
+│   │   ├── flicker.gd
+│   │   ├── ground.gdshader
+│   │   ├── ground_items.gd
+│   │   ├── ground_marker.gd
+│   │   ├── health_bar.gdshader
+│   │   ├── hit_badge.gd
+│   │   ├── horizon.gd
+│   │   ├── interaction.gd
+│   │   ├── item_counts.gd
+│   │   ├── login_screen.gd
+│   │   ├── login_smoke.gd
+│   │   ├── map_view.gd
+│   │   ├── markup.gd
+│   │   ├── message_box.gd
+│   │   ├── minimap.gd
+│   │   ├── minimap_math.gd
+│   │   ├── minimap_painter.gd
+│   │   ├── models.gd
+│   │   ├── net_smoke.gd
+│   │   ├── overhead_label.gd
+│   │   ├── preferences.gd
+│   │   ├── quality.gd
+│   │   ├── quest_guide.gd
+│   │   ├── recovery_cache.gd
+│   │   ├── route_profile.gd
+│   │   ├── sky.gdshader
+│   │   ├── surfaces.gd
+│   │   ├── tile_space.gd
+│   │   ├── town_weather.gd
+│   │   ├── tram_car.gd
+│   │   ├── tram_fleet.gd
+│   │   ├── ui_inspector.gd
+│   │   ├── ui_smoke.gd
+│   │   ├── water.gdshader
+│   │   ├── wire_material.gd
+│   │   ├── work_jolt.gd
+│   │   ├── world_smoke.gd
+│   │   └── world_view.gd
+│   ├── tools/
+│   │   ├── check_scripts.gd
+│   │   ├── make_arena.gd
+│   │   ├── make_item_models.gd
+│   │   ├── make_ui_textures.gd
+│   │   ├── make_world.gd
+│   │   ├── make_world_models.gd
+│   │   ├── render_item_icons.gd
+│   │   └── stylize_textures.gd
+│   ├── ui/
+│   │   ├── button.png
+│   │   ├── button_hover.png
+│   │   ├── button_pressed.png
+│   │   ├── frame.png
+│   │   ├── menu.png
+│   │   └── panel.png
+│   ├── workbench_sets/
+│   │   ├── line_and_cargo.json
+│   │   ├── platform_heights.json
+│   │   └── track_row.json
+│   ├── gallery.tscn
+│   ├── main.gd
+│   ├── main.tscn
+│   ├── project.godot
+│   ├── rustbloom.gdextension
+│   ├── workbench.tscn
+│   └── world_overview.tscn
+├── client-ext/
+│   ├── src/
+│   │   ├── session/
+│   │   │   ├── entities.rs
+│   │   │   ├── launcher.rs
+│   │   │   ├── meter.rs
+│   │   │   └── mod.rs
+│   │   ├── content_library.rs
+│   │   ├── game_connection.rs
+│   │   ├── lib.rs
+│   │   └── name_rules.rs
+│   ├── tests/
+│   │   └── e2e.rs
+│   └── Cargo.toml
+├── content/
+│   ├── data/
+│   │   ├── core/
+│   │   │   └── vars.toml
+│   │   ├── items/
+│   │   │   ├── food.toml
+│   │   │   ├── gear.toml
+│   │   │   ├── materials.toml
+│   │   │   ├── misc.toml
+│   │   │   └── tools.toml
+│   │   ├── npcs/
+│   │   │   ├── acres.toml
+│   │   │   ├── cokeworks.toml
+│   │   │   ├── creatures.toml
+│   │   │   ├── fishing_spots.toml
+│   │   │   ├── junction.toml
+│   │   │   └── market.toml
+│   │   ├── objects/
+│   │   │   ├── acres.toml
+│   │   │   ├── climbing.toml
+│   │   │   ├── cokeworks.toml
+│   │   │   ├── dressing.toml
+│   │   │   ├── grey.toml
+│   │   │   ├── interiors.toml
+│   │   │   ├── junction.toml
+│   │   │   ├── line.toml
+│   │   │   ├── market.toml
+│   │   │   ├── nature.toml
+│   │   │   └── street_tech.toml
+│   │   ├── quests/
+│   │   │   ├── crossing.toml
+│   │   │   ├── foreman_odum.toml
+│   │   │   ├── mara_errand.toml
+│   │   │   └── model_home.toml
+│   │   ├── recipes/
+│   │   │   ├── cooking.toml
+│   │   │   └── fabrication.toml
+│   │   ├── abilities.toml
+│   │   └── shops.toml
+│   ├── maps/
+│   │   ├── -1_-1.toml
+│   │   ├── -1_0.toml
+│   │   ├── -1_1.toml
+│   │   ├── 0_-1.toml
+│   │   ├── 0_0.toml
+│   │   ├── 0_1.toml
+│   │   ├── 0_8.toml
+│   │   ├── 1_-1.toml
+│   │   ├── 1_0.toml
+│   │   ├── 1_1.toml
+│   │   ├── 2_-1.toml
+│   │   ├── 2_0.L-1.toml
+│   │   ├── 2_0.toml
+│   │   ├── 2_1.toml
+│   │   ├── 3_-1.toml
+│   │   ├── 3_0.L-1.toml
+│   │   ├── 3_0.toml
+│   │   ├── 3_1.toml
+│   │   ├── 4_-1.toml
+│   │   ├── 4_0.toml
+│   │   ├── 4_1.toml
+│   │   ├── 5_-1.toml
+│   │   ├── 5_0.toml
+│   │   ├── 5_1.toml
+│   │   ├── 6_-1.toml
+│   │   ├── 6_0.toml
+│   │   ├── 6_1.toml
+│   │   ├── 7_-1.toml
+│   │   ├── 7_0.L1.toml
+│   │   ├── 7_0.toml
+│   │   ├── 7_1.toml
+│   │   ├── 8_-1.toml
+│   │   ├── 8_0.toml
+│   │   └── 8_1.toml
+│   ├── schemas/
+│   │   ├── data.schema.json
+│   │   └── zones.schema.json
+│   ├── anchors.toml
+│   └── zones.toml
+├── server/
+│   ├── src/
+│   │   ├── persist/
+│   │   │   ├── actor.rs
+│   │   │   ├── mod.rs
+│   │   │   ├── snapshot.rs
+│   │   │   └── sqlite.rs
+│   │   ├── script/
+│   │   │   ├── mod.rs
+│   │   │   ├── reload.rs
+│   │   │   ├── request.rs
+│   │   │   ├── tests.rs
+│   │   │   └── typings.rs
+│   │   ├── world/
+│   │   │   ├── skills/
+│   │   │   │   ├── cooking.rs
+│   │   │   │   ├── fabrication.rs
+│   │   │   │   ├── fishing.rs
+│   │   │   │   ├── make.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   ├── salvaging.rs
+│   │   │   │   └── work.rs
+│   │   │   ├── abilities.rs
+│   │   │   ├── ability_tests.rs
+│   │   │   ├── aggression_tests.rs
+│   │   │   ├── arrival.rs
+│   │   │   ├── arrival_tests.rs
+│   │   │   ├── bank.rs
+│   │   │   ├── bank_tests.rs
+│   │   │   ├── bridge_tests.rs
+│   │   │   ├── cache.rs
+│   │   │   ├── cache_tests.rs
+│   │   │   ├── chat.rs
+│   │   │   ├── chat_tests.rs
+│   │   │   ├── climb_tests.rs
+│   │   │   ├── clock.rs
+│   │   │   ├── combat.rs
+│   │   │   ├── combat_tests.rs
+│   │   │   ├── command_tests.rs
+│   │   │   ├── conservation_tests.rs
+│   │   │   ├── demo.rs
+│   │   │   ├── devtools.rs
+│   │   │   ├── devtools_tests.rs
+│   │   │   ├── dialogue.rs
+│   │   │   ├── dialogue_tests.rs
+│   │   │   ├── energy_tests.rs
+│   │   │   ├── equipment.rs
+│   │   │   ├── equipment_tests.rs
+│   │   │   ├── facing_tests.rs
+│   │   │   ├── gather_tests.rs
+│   │   │   ├── implant_tests.rs
+│   │   │   ├── implants.rs
+│   │   │   ├── inspect.rs
+│   │   │   ├── interaction.rs
+│   │   │   ├── interest.rs
+│   │   │   ├── items.rs
+│   │   │   ├── items_tests.rs
+│   │   │   ├── jump_tests.rs
+│   │   │   ├── make_tests.rs
+│   │   │   ├── mod.rs
+│   │   │   ├── npc.rs
+│   │   │   ├── npc_tests.rs
+│   │   │   ├── player.rs
+│   │   │   ├── quest_tests.rs
+│   │   │   ├── ranged_tests.rs
+│   │   │   ├── ride.rs
+│   │   │   ├── ride_tests.rs
+│   │   │   ├── scene.rs
+│   │   │   ├── shop.rs
+│   │   │   ├── shop_tests.rs
+│   │   │   ├── skills_tests.rs
+│   │   │   ├── spawn.rs
+│   │   │   ├── spawn_tests.rs
+│   │   │   ├── street_tests.rs
+│   │   │   ├── teleport_tests.rs
+│   │   │   ├── timers.rs
+│   │   │   ├── timers_tests.rs
+│   │   │   ├── timing_tests.rs
+│   │   │   ├── vars.rs
+│   │   │   └── vars_tests.rs
+│   │   ├── cli.rs
+│   │   ├── db.rs
+│   │   ├── find.rs
+│   │   ├── harness.rs
+│   │   ├── lib.rs
+│   │   ├── main.rs
+│   │   ├── net.rs
+│   │   ├── online.rs
+│   │   ├── repro.rs
+│   │   ├── scenario.rs
+│   │   ├── scenario_anchor_tests.rs
+│   │   ├── setup.rs
+│   │   └── tick.rs
+│   ├── tests/
+│   │   ├── scenarios/
+│   │   │   ├── bank_persistence.toml
+│   │   │   ├── combat_basic.toml
+│   │   │   ├── cooking_loop.toml
+│   │   │   ├── crossing_appeal.toml
+│   │   │   ├── crossing_cannot_pay_short.toml
+│   │   │   ├── crossing_deed_handed_over.toml
+│   │   │   ├── crossing_deed_kept.toml
+│   │   │   ├── crossing_drawer_needs_salvaging.toml
+│   │   │   ├── crossing_drawer_opens_at_salvaging_5.toml
+│   │   │   ├── crossing_finished_pays_nothing_again.toml
+│   │   │   ├── crossing_hand_over_needs_the_deed.toml
+│   │   │   ├── crossing_pay_the_fine.toml
+│   │   │   ├── crossing_pay_then_appeal.toml
+│   │   │   ├── crossing_relog_no_double_reward.toml
+│   │   │   ├── errand_happy_path.toml
+│   │   │   ├── errand_needs_the_plank.toml
+│   │   │   ├── fabrication_loop.toml
+│   │   │   ├── fabrication_low_level.toml
+│   │   │   ├── fishing_loop.toml
+│   │   │   ├── implant_clamp.toml
+│   │   │   ├── new_character.toml
+│   │   │   ├── recovery_cache.toml
+│   │   │   ├── salvage_inventory_full.toml
+│   │   │   ├── salvage_loop.toml
+│   │   │   ├── salvage_needs_a_tool.toml
+│   │   │   └── tram_journey.toml
+│   │   ├── content.rs
+│   │   ├── persistence.rs
+│   │   ├── scenarios.rs
+│   │   └── tcp_walk.rs
+│   └── Cargo.toml
+├── shared/
+│   ├── examples/
+│   │   └── path_bench.rs
+│   ├── src/
+│   │   ├── content/
+│   │   │   ├── defs.rs
+│   │   │   ├── ids.rs
+│   │   │   ├── load.rs
+│   │   │   ├── mod.rs
+│   │   │   └── schema.rs
+│   │   ├── protocol/
+│   │   │   ├── codec.rs
+│   │   │   ├── handshake.rs
+│   │   │   └── mod.rs
+│   │   ├── anchors.rs
+│   │   ├── branding.rs
+│   │   ├── chat.rs
+│   │   ├── climb.rs
+│   │   ├── collision.rs
+│   │   ├── combat.rs
+│   │   ├── commands.rs
+│   │   ├── constants.rs
+│   │   ├── coords.rs
+│   │   ├── equipment.rs
+│   │   ├── implant.rs
+│   │   ├── inventory.rs
+│   │   ├── lib.rs
+│   │   ├── map.rs
+│   │   ├── markup.rs
+│   │   ├── names.rs
+│   │   ├── pathfinding.rs
+│   │   ├── reach.rs
+│   │   ├── shop.rs
+│   │   ├── skills.rs
+│   │   ├── xp.rs
+│   │   └── zones.rs
+│   ├── tests/
+│   │   ├── content_defs.rs
+│   │   ├── content_ids.rs
+│   │   ├── shipped_maps.rs
+│   │   └── tooling_smoke.rs
+│   └── Cargo.toml
+├── tools/
+│   ├── content-check/
+│   │   ├── src/
+│   │   │   ├── assets.rs
+│   │   │   ├── diag.rs
+│   │   │   ├── index.rs
+│   │   │   ├── main.rs
+│   │   │   ├── quest.rs
+│   │   │   ├── schemas.rs
+│   │   │   ├── scripts.rs
+│   │   │   ├── semantic.rs
+│   │   │   └── world.rs
+│   │   ├── tests/
+│   │   │   └── cli.rs
+│   │   └── Cargo.toml
+│   ├── sim/
+│   │   ├── src/
+│   │   │   ├── chain.rs
+│   │   │   ├── lib.rs
+│   │   │   ├── main.rs
+│   │   │   ├── progression.rs
+│   │   │   ├── quest.rs
+│   │   │   └── verify.rs
+│   │   └── Cargo.toml
+│   └── studio/
+│       ├── src/
+│       │   ├── changed.rs
+│       │   ├── check.rs
+│       │   ├── doctor.rs
+│       │   ├── godot.rs
+│       │   ├── lib.rs
+│       │   ├── main.rs
+│       │   ├── new.rs
+│       │   ├── plans.rs
+│       │   ├── play.rs
+│       │   └── route_client.rs
+│       ├── tests/
+│       │   └── fake_godot.rs
+│       └── Cargo.toml
+├── .editorconfig
+├── .gitattributes
+├── .gitignore
+├── .stylua.toml
+├── Cargo.lock
+├── Cargo.toml
+├── clippy.toml
+├── deny.toml
+└── taplo.toml

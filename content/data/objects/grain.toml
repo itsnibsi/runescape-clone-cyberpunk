@@ -1,0 +1,25 @@
+# The Grainlands. Scenery for now; Farming's beds come with the skill.
+
+[object.wheat]
+category = "nature"
+blocks_walk = false
+model = "west/wheat.glb"
+
+[object.grey_solar_table]
+category = "buildings"
+blocks_walk = false
+model = "grey/grey_solar_table.tscn"
+width = 5
+length = 3
+
+[object.grey_solar_fallen]
+category = "buildings"
+model = "grey/grey_solar_fallen.tscn"
+width = 5
+length = 3
+
+[object.grey_elevator]
+category = "buildings"
+model = "grey/grey_elevator.tscn"
+width = 9
+length = 14

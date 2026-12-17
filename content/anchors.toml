@@ -117,3 +117,94 @@ alias = "market"
 x = 156
 y = 21
 note = "The market town's square, east of the junction between the rails and the canal."
+
+[[anchor]]
+key = "anchor.grainhold.square"
+alias = "grainhold"
+x = -414
+y = 27
+note = "Grainhold's square, west of the junction past the solar field."
+
+[[anchor]]
+key = "anchor.grainhold.solar"
+alias = "solar"
+x = -186
+y = 21
+note = "The road through the dead solar field, below Array Halt."
+
+[[anchor]]
+key = "anchor.grainhold.siding"
+alias = "siding"
+x = -520
+y = 47
+note = "Last Siding, the west end of the walkable Line."
+
+[[anchor]]
+key = "anchor.grainhold.greenhouse"
+alias = "greenhouse"
+x = -392
+y = 77
+note = "Greenhouse Seven, north of Grainhold."
+
+[[anchor]]
+key = "anchor.grainhold.sheep"
+alias = "sheep"
+x = -550
+y = 88
+note = "The sheep that count, and their fold."
+
+[[anchor]]
+key = "anchor.grainhold.portal"
+alias = "portal"
+x = -560
+y = 46
+note = "The tunnel the Line comes out of, under the Western Range."
+
+[[anchor]]
+key = "anchor.grainhold.parliament"
+alias = "parliament"
+x = -311
+y = -11
+note = "The scarecrow parliament."
+
+[[anchor]]
+key = "anchor.grainhold.elevator"
+alias = "elevator"
+x = -428
+y = 48
+note = "The foot of Grainhold's grain elevator."
+
+[[anchor]]
+key = "anchor.grainhold.lastlight"
+alias = "lastlight"
+x = -164
+y = -26
+note = "The one table in the solar field that still works."
+
+[[anchor]]
+key = "anchor.intro.intro1"
+alias = "intro1"
+x = -566
+y = 46
+note = "Ride in, first shot: out of the tunnel."
+
+[[anchor]]
+key = "anchor.intro.intro1end"
+alias = "intro1end"
+x = -512
+y = 46
+note = "Ride in, first shot: where it cuts."
+
+[[anchor]]
+key = "anchor.intro.intro2"
+alias = "intro2"
+x = -455
+y = 46
+note = "Ride in, second shot: coming up on Grainhold."
+
+[[anchor]]
+key = "anchor.intro.intro2end"
+alias = "intro2end"
+x = -397
+y = 46
+note = "Ride in, second shot: where it fades."

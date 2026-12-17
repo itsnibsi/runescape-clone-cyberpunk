@@ -181,6 +181,8 @@ pub enum ClientEvent {
         steps: u16,
         /// The open cart a new character arrives on, not a tram.
         cart: bool,
+        /// Which shot of the ride in this is, from 1; 0 for the ride into town and for a tram.
+        shot: u8,
     },
     /// Our recovery cache as it now is; `None` once it is gone.
     Cache(Option<RecoveryCache>),
@@ -478,6 +480,11 @@ impl Session {
     /// Call a tram to the stop whose board has this content id.
     pub fn ride(&mut self, stop: u32) {
         self.send(&ClientMessage::Ride { stop });
+    }
+
+    /// Skip the shots of the ride in.
+    pub fn skip_arrival(&mut self) {
+        self.send(&ClientMessage::SkipArrival);
     }
 
     /// Use up the charge cell in this inventory slot.
@@ -796,6 +803,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             to,
             steps,
             cart: false,
+            shot: 0,
         }],
         ServerMessage::CartStarted {
             entity,
@@ -803,12 +811,14 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             ahead,
             to,
             steps,
+            shot,
         } => vec![ClientEvent::RideStarted {
             entity,
             at,
             ahead,
             to,
             steps,
+            shot,
             cart: true,
         }],
         ServerMessage::Facing { entity, at } => vec![ClientEvent::Facing { entity, at }],

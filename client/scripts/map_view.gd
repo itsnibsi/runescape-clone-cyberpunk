@@ -570,6 +570,9 @@ func _add_objects(job: Dictionary, first: int) -> void:
 	for i in range(first, mini(first + 8, job.singles.size())):
 		_add_object(job.root, job.input, job.singles[i])
 
+## What the wheat is drawn with, so that it moves in the wind.
+var _wheat: ShaderMaterial
+
 ## One `MultiMesh` for every mesh of a model, with an instance for each place it stands on this square.
 func _add_batch(root: Node3D, input: Dictionary, key: String, places: Array) -> void:
 	var def: Dictionary = input.defs[key]
@@ -589,6 +592,12 @@ func _add_batch(root: Node3D, input: Dictionary, key: String, places: Array) -> 
 		if part.material != null:
 			node.material_override = part.material
 		if def.small:
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if key == "object.wheat":
+			if _wheat == null:
+				_wheat = ShaderMaterial.new()
+				_wheat.shader = preload("res://scripts/wheat.gdshader")
+			node.material_override = _wheat
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(node)
 

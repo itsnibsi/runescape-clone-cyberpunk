@@ -1,5 +1,13 @@
 # World map
 
+**The master map (locked by the user, 2026-12-16)** is `blueprints/world-3-regions.png`, with its land and rail layers in
+`world-1-land.png` and `world-2-rail.png`, and the west in detail in `world-west-preview.svg`. It decides the landforms,
+the lines, the towns and where each region lies. Where the letter grids below disagree (the west especially), the
+pictures win. Stops, places to find and their names are working ones. In short: a Western Range closes the map in the
+west and the Teeth in the north; the Line runs straight west to east on low ground; west of the junction come the river,
+a dead solar field with a halt in it, then Grainhold and its wheat plain. No mountain between town and farms. A new
+character still starts in Brakeman's Cross; the intro may ride in from the range, past Grainhold.
+
 Status: the frame (size, layout, the City's place, what lies below, PvP, the Line's ending, reputation) was settled
 with the user on 2026-12-09; see the decisions in `world-plan.md`. All names are **working names** (in quotes the first time) and stay out of code. Regions
 have one file each in `regions/`; travel is in `travel.md`, factions in `factions.md`, and how to build it in
