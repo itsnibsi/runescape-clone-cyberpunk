@@ -134,9 +134,9 @@ boards, not generated art.
 | Board | Shows |
 |---|---|
 | `art-direction-board.png` | street grammar, the three technology layers, palette, materials, salvage icons |
-| `art-direction-board-buildings.png` | six building shells, repair grammar, roof tech, the building rules |
-| `art-direction-board-props.png` | twelve props, cable logic, the target layer mix |
-| `art-direction-board-people.png` | the two character builds, six family reads, ordinary cybernetics, faction language |
+| `art-direction-board-buildings.png` | eight building shells, the market today, repair grammar, the building rules |
+| `art-direction-board-props.png` | sixteen props from the game's own kit |
+| `art-direction-board-people.png` | the market today, the two character builds, the gear that exists, faction language |
 | `art-direction-board-regions.png` | twelve regions, each with a landscape, palette, tech density and register |
 | `art-direction-board-interface.png` | the recovered-OS skin over the existing layout, and the fiction mapping |
 

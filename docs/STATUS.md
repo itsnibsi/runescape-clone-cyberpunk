@@ -50,5 +50,6 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 Turned the 2026-12-20 art-direction feedback into a written reassessment on its own branch: one visual bible
 (`world/art-direction.md`), a phased plan, and updates to the world, assets, models, characters, interface, maps,
 factions, regions, vision and backlog docs. Then wrote the Phase 1 reference sheet
-(`world/art-direction-references.md`) and six visual boards from real textures, icons and Blender renders of the
-game's models. Nothing built; the market-town pilot is next once you approve.
+(`world/art-direction-references.md`) and six visual boards from real textures, icons, in-game shots and Blender
+renders of the game's models; revised after feedback to lead with examples. Nothing built; the market-town pilot is
+next once you approve.
