@@ -138,6 +138,7 @@ boards, not generated art. The salvage-tech models themselves are `tools/blender
 | `art-direction-board-buildings.png` | eight building shells, the market today, repair grammar, the building rules |
 | `art-direction-board-props.png` | sixteen props from the game's own kit |
 | `art-direction-board-salvage.png` | the new salvage-tech kit: sixteen models, with their layer and use |
+| `art-direction-board-salvage-details.png` | the kit's fixtures and details: ten more models |
 | `art-direction-board-people.png` | the market today, the two character builds, the gear that exists, faction language |
 | `art-direction-board-regions.png` | twelve regions, each with a landscape, palette, tech density and register |
 | `art-direction-board-interface.png` | the recovered-OS skin over the existing layout, and the fiction mapping |

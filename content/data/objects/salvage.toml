@@ -132,3 +132,84 @@ name = "Fuel drum"
 examine = "Fuel, storage, a seat. The most valuable object in a dead room."
 width = 1
 length = 1
+
+[object.salvage_holo_sign]
+model = "salvage/salvage_holo_sign.glb"
+category = "tech"
+name = "Holo sign"
+examine = "A projection box on a pole. The ad has outlived the advertiser."
+width = 1
+length = 1
+
+[object.salvage_server_rack]
+model = "salvage/salvage_server_rack.glb"
+category = "tech"
+name = "Server rack"
+examine = "Old data, still warm. The bank's real vault is in here."
+width = 1
+length = 1
+
+[object.salvage_medical]
+model = "salvage/salvage_medical.glb"
+category = "tech"
+name = "Med bay"
+examine = "A bed, a lamp and one machine better than the building."
+width = 2
+length = 1
+
+[object.salvage_scanner]
+model = "salvage/salvage_scanner.glb"
+category = "tech"
+name = "Scanner arch"
+examine = "An identity arch at a checkpoint. It still asks; nobody answers."
+width = 2
+length = 1
+
+[object.salvage_cable_run]
+model = "salvage/salvage_cable_run.glb"
+category = "tech"
+name = "Cable run"
+examine = "Two poles, four lines, one junction box. The street's nervous system."
+width = 3
+length = 1
+
+[object.salvage_meter_panel]
+model = "salvage/salvage_meter_panel.glb"
+category = "tech"
+name = "Meter panel"
+examine = "Dials that still count. Someone reads them, or did."
+width = 1
+length = 1
+
+[object.salvage_warning_sign]
+model = "salvage/salvage_warning_sign.glb"
+category = "props"
+name = "Warning signs"
+examine = "Hazard, direction, and a corporate promise. Only one is still true."
+width = 1
+length = 1
+
+[object.salvage_sandbags]
+model = "salvage/salvage_sandbags.glb"
+category = "props"
+name = "Sandbags"
+examine = "The cheapest wall. It has been there long enough to grow a tarp."
+width = 2
+length = 1
+blocks_walk = false
+
+[object.salvage_tarp_stack]
+model = "salvage/salvage_tarp_stack.glb"
+category = "props"
+name = "Tarped stack"
+examine = "What is under it is someone's. The tarp says don't ask."
+width = 2
+length = 1
+
+[object.salvage_antenna_dish]
+model = "salvage/salvage_antenna_dish.glb"
+category = "tech"
+name = "Antenna dish"
+examine = "A roof dish pointing at something that may not be there."
+width = 1
+length = 1

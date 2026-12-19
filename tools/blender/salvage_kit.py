@@ -34,6 +34,7 @@ CLOTH = [(0.30, 0.12, 0.08), (0.32, 0.28, 0.18), (0.12, 0.20, 0.22)]
 
 AMBER = (0.95, 0.40, 0.10)
 CYAN = (0.02, 0.48, 0.45)
+MAGENTA = (0.55, 0.06, 0.35)
 RED = (0.60, 0.05, 0.03)
 WARM = (1.0, 0.70, 0.40)
 GREEN_LED = (0.08, 0.50, 0.12)
@@ -483,3 +484,150 @@ floodlight()
 e_waste()
 broken_robot()
 fuel_drum()
+
+
+def holo_sign():
+    m = Model(171, grime_height=3.4)
+    m.box((0, 0, 0.1), (0.6, 0.6, 0.2), CONCRETE)
+    m.cyl((0, 0, 1.5), 0.07, 2.8, GALV, segments=8)
+    m.box((0, -0.12, 2.7), (0.5, 0.3, 0.25), STEEL, turn=(math.radians(-10), 0, 0))
+    m.box((0, -0.26, 2.7), (0.3, 0.03, 0.12), CYAN, glow=True)
+    m.box((0, 0, 3.25), (0.9, 0.02, 0.6), CYAN, glow=True)
+    m.box((0, -0.02, 3.25), (0.7, 0.01, 0.42), MAGENTA, glow=True)
+    m.rod((0, 0.1, 2.6), (0, 0.1, 0.2), 0.02, DARK)
+    m.box((0.1, 0.1, 1.0), (0.25, 0.2, 0.4), GALV)
+    m.save("salvage_holo_sign")
+
+
+def server_rack():
+    m = Model(181, grime_height=2.4)
+    m.box((0, 0, 0.1), (0.8, 0.9, 0.2), CONCRETE)
+    m.box((0, 0, 1.1), (0.7, 0.8, 2.0), DARK)
+    for i in range(6):
+        z = 0.3 + i * 0.3
+        m.box((0, -0.42, z), (0.6, 0.05, 0.22), STEEL)
+        m.box((-0.2, -0.45, z), (0.08, 0.02, 0.05), CYAN, glow=True)
+        m.box((0.05, -0.45, z), (0.05, 0.02, 0.05), GREEN_LED, glow=True)
+        m.box((0.2, -0.45, z), (0.10, 0.02, 0.05), AMBER, glow=True)
+    m.box((0, 0.45, 1.4), (0.5, 0.05, 0.4), GALV)
+    for i in range(5):
+        m.rod((0.2 + i * 0.05, 0.45, 0.3), (0.2 + i * 0.05, 0.45, 1.2), 0.015, DARK)
+    m.box((0, -0.42, 2.15), (0.4, 0.05, 0.1), RED)
+    m.save("salvage_server_rack")
+
+
+def medical():
+    m = Model(191, grime_height=2.4)
+    m.box((0, 0, 0.1), (1.6, 0.9, 0.2), CONCRETE)
+    m.box((0, 0, 0.45), (1.2, 0.7, 0.5), GALV)
+    m.box((0, -0.05, 0.55), (1.1, 0.6, 0.12), TARP)
+    m.box((0.9, 0, 1.1), (0.4, 0.5, 1.6), STEEL)
+    m.box((0.9, -0.26, 1.4), (0.2, 0.03, 0.3), CYAN, glow=True)
+    m.rod((0.7, -0.1, 1.2), (0.2, -0.1, 0.8), 0.03, DARK)
+    m.rod((0.6, -0.1, 0.8), (0.2, -0.1, 0.7), 0.02, COPPER)
+    m.rod((-0.4, 0.1, 0.2), (-0.4, 0.1, 1.5), 0.04, GALV)
+    m.cyl((-0.4, 0.1, 1.6), 0.12, 0.2, CYAN, axis="Y", glow=True)
+    m.save("salvage_medical")
+
+
+def scanner():
+    m = Model(201, grime_height=3.4)
+    m.box((0.5, 0.5, 0.1), (2.0, 1.2, 0.2), CONCRETE)
+    for x in (0.0, 1.0):
+        m.box((x, 0.5, 1.6), (0.3, 0.8, 3.0), GALV)
+        m.box((x, 0.08, 1.8), (0.2, 0.03, 0.8), CYAN, glow=True)
+    m.box((0.5, 0.5, 3.1), (1.3, 0.9, 0.3), STEEL)
+    m.box((0.5, 0.0, 2.9), (0.8, 0.05, 0.12), RED)
+    m.box((0.5, 0.5, 0.15), (1.4, 0.8, 0.1), DARK)
+    m.save("salvage_scanner")
+
+
+def cable_run():
+    m = Model(211, grime_height=3.4)
+    for x in (0.0, 2.0):
+        m.cyl((x, 0.5, 1.6), 0.08, 3.2, RUST, segments=8)
+        m.box((x, 0.5, 3.1), (0.4, 0.2, 0.1), GALV)
+    for dy in (-0.2, 0.2):
+        for k in range(3):
+            a = (0.0, 0.5 + dy, 3.0 - k * 0.15)
+            c = (2.0, 0.5 + dy, 3.0 - k * 0.15)
+            mid = (1.0, 0.5 + dy, 2.4 - k * 0.12)
+            m.rod(a, mid, 0.02, DARK)
+            m.rod(mid, c, 0.02, DARK)
+    m.box((1.0, 0.5, 2.2), (0.4, 0.3, 0.5), GALV)
+    m.box((1.0, 0.32, 2.3), (0.2, 0.03, 0.1), AMBER, glow=True)
+    m.save("salvage_cable_run")
+
+
+def meter_panel():
+    m = Model(221, grime_height=1.8)
+    m.box((0, 0.1, 0.9), (0.8, 0.2, 1.4), GALV)
+    m.box((0, -0.02, 0.9), (0.7, 0.05, 1.2), STEEL)
+    for i in range(3):
+        m.cyl((0, -0.05, 0.45 + i * 0.4), 0.12, 0.04, DARK, axis="Y", segments=14)
+        m.box((0, -0.08, 0.45 + i * 0.4), (0.02, 0.02, 0.10), CYAN, glow=True)
+    m.box((0, -0.05, 1.35), (0.3, 0.03, 0.08), RED)
+    m.box((0.2, -0.05, 1.1), (0.12, 0.04, 0.16), AMBER)
+    m.rod((0.25, 0.1, 1.6), (0.25, 0.1, 2.0), 0.04, GALV)
+    m.rod((-0.25, 0.1, 1.6), (-0.25, 0.1, 1.9), 0.04, GALV)
+    m.box((0, 0.1, 0.15), (0.9, 0.3, 0.2), CONCRETE)
+    m.save("salvage_meter_panel")
+
+
+def warning_sign():
+    m = Model(231, grime_height=2.4)
+    m.box((0, 0, 0.1), (0.4, 0.4, 0.2), CONCRETE)
+    m.cyl((0, 0, 1.1), 0.05, 2.2, GALV, segments=8)
+    m.box((0, -0.05, 1.8), (0.7, 0.05, 0.45), AMBER)
+    m.box((0, -0.08, 1.8), (0.5, 0.02, 0.3), DARK)
+    m.box((0.05, -0.05, 1.25), (0.55, 0.04, 0.3), GALV, turn=(0, 0, 0.1))
+    m.box((0.05, -0.08, 1.25), (0.4, 0.02, 0.18), CYAN, glow=True)
+    m.box((-0.05, -0.05, 0.8), (0.4, 0.04, 0.22), RED)
+    m.save("salvage_warning_sign")
+
+
+def sandbags():
+    m = Model(241, grime_height=1.2)
+    rng = m.rng
+    for row in range(3):
+        for i in range(5):
+            x = -0.3 + i * 0.3 + (0.15 if row % 2 else 0)
+            m.box((x, 0.1, 0.12 + row * 0.18), (0.42, 0.5, 0.18), TARP, turn=(0, 0, rng.uniform(-0.1, 0.1)))
+    m.box((0.6, 0.4, 0.25), (0.5, 0.5, 0.4), TARP, turn=(0, 0, 0.2))
+    m.save("salvage_sandbags")
+
+
+def tarp_stack():
+    m = Model(251, grime_height=1.2)
+    m.box((0.5, 0.5, 0.25), (1.4, 0.9, 0.5), GALV)
+    m.box((0.5, 0.5, 0.55), (1.5, 1.0, 0.1), TARP)
+    m.box((0.5, 0.5, 0.62), (1.3, 0.85, 0.05), TARP)
+    for x in (0.1, 0.9):
+        m.rod((x, 0.0, 0.55), (x, 1.0, 0.55), 0.02, CLOTH)
+    m.box((1.2, 0.5, 0.3), (0.25, 0.3, 0.3), RUST)
+    m.save("salvage_tarp_stack")
+
+
+def antenna_dish():
+    m = Model(261, grime_height=2.6)
+    m.box((0, 0, 0.1), (0.6, 0.6, 0.2), CONCRETE)
+    m.cyl((0, 0, 0.9), 0.06, 1.7, GALV, segments=8)
+    m.cyl((0.25, 0, 1.45), 0.4, 0.1, GALV, axis="X", segments=16)
+    m.rod((0.25, 0, 1.45), (0.55, 0, 1.45), 0.02, GALV)
+    m.rod((0, 0, 1.0), (0.2, 0.1, 0.3), 0.02, DARK)
+    m.box((0, 0.15, 1.0), (0.3, 0.2, 0.4), GALV)
+    m.box((0, 0.05, 1.1), (0.15, 0.03, 0.1), CYAN, glow=True)
+    m.box((0, 0, 1.85), (0.06, 0.06, 0.06), RED, glow=True)
+    m.save("salvage_antenna_dish")
+
+
+holo_sign()
+server_rack()
+medical()
+scanner()
+cable_run()
+meter_panel()
+warning_sign()
+sandbags()
+tarp_stack()
+antenna_dish()
