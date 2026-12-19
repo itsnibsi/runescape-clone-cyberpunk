@@ -129,7 +129,8 @@ ground under it raised 0.5 m with ramps. Models: `client/models/line/`, built by
 Every area has some: public terminals (Read: notices that change with where you are, including where things are),
 vending machines (Buy: a ration bar, 8 Scrip), advertising screens, relay masts, camera poles, line cabinets, solar
 panels and downed drones. The scripts are `content/scripts/server/objects/street_tech.luau`. Courier drones and the City's
-air traffic move overhead (`client/scripts/horizon.gd`).
+air traffic move overhead (`client/scripts/horizon.gd`). Which layer a prop is (dead, repaired or functioning) and how
+it lights is `../world/art-direction.md`: most street tech is repaired or dead; a working cyan thing is rare.
 
 ## Drawing cost
 The client draws a square's props as cheaply as their model allows (`map_view.gd`, once per kind when the model loads):
@@ -145,7 +146,8 @@ Every kind of object has its model loaded in idle frames after login (3 to 12 ms
 
 ## Look
 Stylised rather than realistic: modest shapes, small flattened textures (`client/tools/stylize_textures.gd`, run after
-adding third-party art). After sundown: dim blue dusk, with the sodium yard lamps as the main light. Fires and burn barrels smoke and waver
+adding third-party art). After sundown: dim blue dusk, with the sodium yard lamps as the main light and the rare cyan of
+something still working; amber is the human layer, cyan the functioning one (`../world/art-direction.md`). Fires and burn barrels smoke and waver
 (`client/scripts/flicker.gd`); a few lamps waver now and then.
 
 Scenery does not fade to show the player: you turn the camera (the user's call). Trees and town pieces dissolve only

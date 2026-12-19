@@ -87,6 +87,9 @@ Columns are x, rows are y (north at the top). One letter is one square.
 | - | "The Deep Line" (old metro, underground) | `regions/deep-line.md` | under all | 25-85 | secrets |
 | - | "The Backroads" (off-rail rural life) | `regions/backroads.md` | along the roads | 5-60 | warm, lonely, funny |
 
+Each region's visual weighting (tech density, palette, landmark) is one table in `art-direction.md` > Regions. The
+Rust Belt is the salvage frontier; the City is where the dense neon pays off.
+
 ## Travel lines and places
 `=` rail, `+` the ring road, `r` the river and canal, `:` the coastal ferry, `^` mountains. Letters are places.
 

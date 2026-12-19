@@ -59,4 +59,7 @@ The full drawing, to scale and with the views and places numbered, is `blueprint
 | Canal fisher | Fishes, sells nothing | Wanders the bank | The water |
 
 ## Look
-After sundown, sodium lamps as the main light (`docs/design/maps.md`). Rust, concrete, tarps, moss. No neon.
+After sundown, sodium lamps as the main light (`docs/design/maps.md`), but not the only story. The junction is the Rust
+Belt's salvage frontier: amber human light over rust, concrete and tarps; one working cyan thing people depend on (the
+signal box relay, a terminal, the platform scanner); dead screens, cables and patched power everywhere; moss and oil in
+the cracks. Neon only as a rare City-made sign. Three layers, palette and rules: `art-direction.md`.

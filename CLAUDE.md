@@ -11,6 +11,9 @@ A **3D, point-and-click, tick-based, skill-driven MMORPG** in the tradition of R
 **original, grounded, dystopian, partly post-apocalyptic sci-fi world**. The mechanics are close to RuneScape; the world,
 lore, characters, art, text and audio are our own. Megacities, but also forests, ruins, farmland, coasts and wastes.
 
+The visual premise is the **neon salvage frontier**: an advanced civilization collapsed, and people live inside its
+remains. Cyberpunk here is advanced technology plus social decay, not a palette (`docs/world/art-direction.md`).
+
 ### Design pillars (use these to settle ambiguous calls)
 1. **Skills that feed each other.** Every skill produces or consumes something another needs. No skill is an island.
 2. **A grounded future.** Worn, plausible, repaired tech. Neon only where a city would really have it.

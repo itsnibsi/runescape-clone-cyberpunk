@@ -3,6 +3,8 @@
 Look and palette: `docs/world/world.md`. Maps and pieces: `maps.md`.
 
 ## Assets and art pipeline
+- **Every asset belongs to one of the three technology layers** (`../world/art-direction.md`): dead, repaired or
+  functioning. It shows in the material, the condition and the light, and the functioning layer stays rare.
 - **Placeholders must look legit**, not grey cubes. Use simple modeled kits with color and material that
   convey the intended shape and palette.
 - **Primary sources: CC0 or free-with-permissive-license packs**, e.g. Kenney, Quaternius, Poly Haven and
@@ -23,6 +25,17 @@ Look and palette: `docs/world/world.md`. Maps and pieces: `maps.md`.
   attachment points (head, hands, back, weapon sockets).
 - **Audio:** CC0 sound effects and music to start (logged the same way); an ambient zone system per region.
 
+## Prop kit (the salvage-world set)
+The reusable props that make a place read as living inside a collapsed civilization. Built or cleaned once, used
+everywhere. Priority order is the five changes in `../world/art-direction.md` > Priorities; one prop at a time
+through the workbench (`models.md`), never a whole kit approved as a batch.
+- **Infrastructure:** generator, transformer, battery bank, power pole, junction box, conduit, comms mast, antenna,
+  water tank, solar array, ventilation unit, AC unit.
+- **Technology:** terminal, vending machine, holographic sign, security camera, broken robot, server rack, medical
+  machine, scanner.
+- **Salvage:** scrap pile, e-waste heap, industrial container, fuel drum, chemical container, cable spool, vehicle parts.
+- **Detail:** warning signs, meters, gauges, valves, pipes, hanging cables, tarps, sandbags, floodlight.
+
 ## Where files go
 - Imported assets: `client/assets/third_party/` (inside the project so Godot can load them).
 - Our own source files (`.blend` etc.): `assets/source/`.
@@ -40,3 +53,8 @@ From the market corner the user approved on 2026-12-16. All of it is loose scene
 - **Each place has its own clutter.** Market: trade (crates, sacks, baskets). Brakeman's Cross: a railway that stopped
   (sleepers, scrap rail, packed luggage, weeds). Cokeworks: the work (coal, barrows, soot, embers).
 - **Order is a choice too.** Pleasant Acres is not loose at all: every house gets the same gnome in the same place.
+- **Give every street its technology layers.** At least one dead thing, one repaired thing and, in a settlement, one
+  thing that works and matters (a light, a terminal, a pump). Cables connect them (`../world/art-direction.md` >
+  Cables as composition).
+- **One landmark you can see from the edge.** A substation, mast, water tower or lit sign; it tells you where you are.
+- **Accents mean something.** Cyan only on working tech, amber on human light, red on hazard; never a rainbow.

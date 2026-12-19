@@ -104,6 +104,7 @@ first, then the rest**: of a batch, a kit or a set of variants, one is approved 
 | Content | Approved first | Only then | Where |
 |---|---|---|---|
 | Place | blueprint, then a grey walk | buildings, props | the game |
+| A place's look | one street: its three technology layers, its landmark and its light | the rest of the place | the game (same camera, before and after) |
 | Model or kit | grey shapes, alone and assembled | materials, variants, placing | workbench (`2`, copies, sets) |
 | Character or creature | silhouette next to the player | clothes, animation | workbench (`3`) |
 | Animation or effect | one loop | hooking it into gameplay | workbench |

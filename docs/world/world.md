@@ -27,13 +27,15 @@ Write the world bible in `docs/world/` as it grows. Starting proposal:
   raiders, the remnants of an old-world government.
 
 ### Visual direction (RS2/HD-era stylized 3D)
-- **Post-apocalyptic and cyberpunk, both.** Every area has technology that still runs, worn and patched: terminals,
-  vending machines, cameras, relay masts, screens still selling, drones. Little neon; the dead world is never only dead.
-- Simple, readable models with modest poly counts; hand-painted or simple PBR textures; strong silhouettes.
-- Lighting carries the mood: directional sun, fog, bloom used with restraint, a day/night cycle, and weather
-  (rain, smog, dust).
-- Base palette: concrete greys, rust oranges, olive and moss greens, faded paint, sodium-orange street light.
-  Saturated neon is an *accent*, mainly in the megacity.
+The full direction is `art-direction.md`; this is the short of it.
+- **Neon salvage frontier.** An advanced civilization collapsed; people live in its remains, repairing and
+  cannibalising. Cyberpunk here is advanced technology plus social decay, not a colour scheme.
+- **Three technology layers in every place:** dead (rust, broken screens), repaired (generators, terminals, patched
+  power) and functioning (rare, clean, valuable). The contrast is the art.
+- Simple, readable models with modest poly counts; strong silhouettes; stylised, not photoreal.
+- Lighting carries the mood: local pools with dark between, emissive technology, fog, weather, a day/night cycle.
+  Amber is human light, cyan is working tech, magenta is the City and the underground, acid green is bio, red is hazard.
+- Palette and weights: `art-direction.md` (70% environment, 20% practical warm light, 10% saturated tech accent).
 - Readability beats realism. Interactable objects must stand out from scenery.
 
 ## Quests and dialogue

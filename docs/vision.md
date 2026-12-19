@@ -48,11 +48,17 @@ through a window. After a year the guard knows your name, you have a house, and 
   from 28 m, and landmarks that show from very far.
 
 ### Art direction
+The full direction is `world/art-direction.md` (2026-12-20); the short of it:
+- **Neon salvage frontier:** an advanced civilization collapsed; people live inside its remains. Cyberpunk is
+  advanced technology plus social decay, not a palette.
+- **Three technology layers everywhere:** dead, repaired, functioning; the functioning layer is rare and valuable.
 - **Shapes:** chunky, strong silhouettes, readable across a street. Not super low poly.
-- **Surfaces:** stylized but rich. Rust, grime, puddles, patched metal. Not ultra-realistic textures.
-- **Mood:** grounded and grim in the places that call for it; warm in the market.
-- **Light does heavy lifting:** weather, shadows, lamps at dusk, fog, atmosphere.
-- Test for an asset: would it look right in the rain at 7 pm?
+- **Surfaces:** stylized but rich. Rust, grime, puddles, patched metal, exposed cable. Not ultra-realistic textures.
+- **Mood:** grounded and grim where it calls for it; warm in the market. The frontier is human; the City is dense.
+- **Light does heavy lifting:** weather, shadows, local pools of light, emissive tech, fog. Amber is human light, cyan
+  working tech, magenta the City, acid green bio, red hazard.
+- **Palette:** charcoal, steel, rust and dusty green under it; 70% environment, 20% practical light, 10% tech accent.
+- Test for an asset: would it look right in the rain at 7 pm, and does it belong to one of the three layers?
 - **No money to spend.** Free tools and free assets only:
   - Buildings: our own modular kit, made in Blender with Python scripts. Unproven; see the milestone.
   - Props: CC0 packs, put through the same cleanup so they belong together.
@@ -175,7 +181,8 @@ The drowned city, the megacities, player housing, the depths of the landmark, th
   measuring, and a check of anything that assumed 15 tiles.
 - **Client performance** (`plans/2026-12-15-client-performance.md`) comes before or alongside Phase 1. Crowds, a longer
   view and a town all spend the same frame budget.
-- **Art direction** refines `world/world.md` and `design/assets.md`. Update them when Phase 1 is approved.
+- **Art direction** is recorded in `world/art-direction.md` (2026-12-20) and refines `world/world.md`, `design/assets.md`,
+  `models.md`, `characters.md` and `interface.md`; the pilot is the market town (`world/market-town.md`).
 - **Where the town sits on the world map.** Decided 2026-12-16: the market is new, and the three places become its edges
   (Brakeman's Cross the station end, Cokeworks the industrial end, Pleasant Acres the gated suburb up the road).
 

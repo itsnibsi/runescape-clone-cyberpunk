@@ -18,3 +18,15 @@
   - `body_part`: shows a part the build already has. Players' backpack is hidden until a pack is worn.
   - `hair`: `trim` leaves out the hair wholly above `brim` metres; `hide` leaves out all of it.
 - Not yet: action clips (the pack has Interact, Wave, combat), clothing on the body and legs (backlog).
+
+## Visual families (direction, not built)
+Six broad reads from `../world/art-direction.md` > People, told by silhouette first: scavenger (bulky pack, layers,
+tools), technician (goggles, belt, apron), mercenary (reinforced shoulders, visor), civilian (ordinary clothes, one
+low-grade mod), corporate remnant (identical, clean, advanced gear), outcast (asymmetric, exposed machinery). They
+are NPC roles more than classes; an NPC takes the family its job suggests (dockhand, medic, clerk, guard).
+
+## Cybernetics
+Ordinary people wear ordinary modifications: a repaired hand, a lens, a jaw plate, a spine port, a breathing rig, a
+socket. High-end augmentation is the exception, not the default. Gear attachment points already exist (above), so a
+visible mod is a worn model like any other piece of gear; the implant *system* is in `items.md` and `skills.md` >
+Cybernetics. What is built today has no augmented models: this is a direction for the character pass.

@@ -6,7 +6,9 @@ the rest is recorded in `docs/backlog.md`.
 
 ## Hand built and scattered
 - **Hand built** (about one square in five): towns and villages, stations, dungeons, quest sites, landmarks, and the
-  roads and rails between them. Built in Godot area scenes as now (`docs/design/maps.md`).
+  roads and rails between them. Built in Godot area scenes as now (`docs/design/maps.md`). Every place is planned with
+  its three technology layers and its landmark (`art-direction.md`): the farm's hydroponics and old fields, the
+  station's working signal and dead loco, the settlement's substation.
 - **Seeded scatter** (the rest): the land between hubs. A **biome brush** in the map palette dock fills a rectangle of
   an area scene from a preset (ground mix, plant and clutter lists, densities, clearings to keep, paths to keep clear),
   with a seed, as ordinary nodes the designer then edits by hand. The outskirts around the junction were made this way

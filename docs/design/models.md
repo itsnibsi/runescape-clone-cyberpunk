@@ -38,6 +38,13 @@ origin and facing of what it replaces, so placing it is a change of model path.
 - **What it does to play**: what it blocks, what it hides from the camera, what a character would wade through or clip
   with. These change the model or the town, so raise them before colour.
 - **A reason.** The best changes said something had happened: a crate was taken, carts still use the rails.
+- **Which layer it is.** Dead, repaired or functioning (`../../world/art-direction.md`): it changes the material, the
+  wear and whether it has a light at all. The functioning layer is rare, so most things are dead or repaired.
+- **Its tech tell.** A meter, conduit, patch, warning sticker, screen or cable that says what it is and who kept it
+  running. Decoration with no tell is clutter.
+- **Where the light goes.** One or two small emissive parts with a meaning (cyan working, amber human, red hazard),
+  not a glowing box; judge it in game light with the rest of the kit.
+- **What it connects to.** Cables and pipes must land on something, in the model or on the map.
 
 ## Building it
 - Metres, Z up, facing -Y; the origin is the middle of the south-west tile of the footprint.

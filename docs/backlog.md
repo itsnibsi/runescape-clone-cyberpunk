@@ -69,6 +69,8 @@ repeated here.
 - More Pleasant Acres quests, with XP rewards: a separate plan.
 
 ## Gameplay
+- **A rare automated freight on the Line** (2026-12-20, art-direction feedback): a train that passes Brakeman's Cross
+  while the town waits for its own. A story proposal, the user's call, not canon.
 - Run energy: the user is unsure it should exist (run is on by default since 2026-12-09). Keep, drop, or tie to
   something else; decide with the world map.
 - Combat, left out of part 4: a scripted special attack, incursions, the combat triangle, a ranged style choice,
@@ -108,6 +110,16 @@ repeated here.
 - Not scheduled: death screen, friends and trading, accessibility, XP tracker, loading screens.
 
 ## Art, look and performance
+- **Art-direction phases after the pilot** (2026-12-20, `plans/2026-12-20-art-direction.md`; the market town pilot comes
+  first):
+  - The salvage-tech prop kit (20-30 props: generator, transformer, battery, pole, junction box, terminal, vending,
+    antenna, container, camera, pipe, holographic sign).
+  - Character silhouettes for the six families, faction uniforms and low-grade augmentations on ordinary NPCs.
+  - The recovered-OS interface skin (layout unchanged).
+  - Faction territory dressing and the environmental-story vignettes.
+  - Per-district ambience and audio.
+  - Map overlays (power, signal, faction control, hazards) unlocked by exploration.
+  - Connecting the look to progression: settlement power, cybernetics, salvage loops.
 - (2026-12-16, user) **Ballast ends for the Line**, skipped for now because the track will run on into later regions. Plan for
   when a track really stops (a siding, a buffer stop, the edge of the map): one grey end tile in `tools/blender/line_kit.py`
   where the bank tapers to the ground over a tile, the last sleepers sink into it and the rails are cut unevenly; judged on the

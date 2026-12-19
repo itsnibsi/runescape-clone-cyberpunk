@@ -69,6 +69,13 @@ for panel titles, IBM Plex Mono for chat and messages (`client/assets/third_part
   (`godot --headless --path client -s res://tools/make_ui_textures.gd`, then `godot --headless --import --path client`, then
   commit the PNGs). Without the import a new texture loads as nothing ("No loader found") and its frame is simply not drawn.
 
+**Planned skin (2026-12-20, not built):** keep the layout and the RS3 blend, restyle the panels as an operating system
+recovered from the old civilization: charcoal faces, thin cyan borders, amber warnings, small mono data labels and
+signal indicators. Window titles and empty states can carry the fiction (inventory as a storage manifest, skills as an
+operating profile, journal as a contract database, map as recovered satellite mapping, bank as secure storage, trade
+as a local network, dialogue as a channel). Readability comes first: no scanlines, stickers or tape unless the user
+asks. Parked until the world slice reads right (`../backlog.md`).
+
 The right-click menu opens with a small "CHOOSE OPTION" caption. The minimap's run orb is a ring on a dark disc in its token colour from `ui_theme.gd`, with the figure inside and its name in
 the tooltip. Health, adrenaline and implant charge are bars on the ability bar.
 
@@ -259,10 +266,13 @@ From the project brief: what the game is meant to be. The rest of this file desc
   and cursor changes.
 - **Tooltips everywhere**, including item stats and comparisons with equipped gear.
 
-#### Visual style: "worn diegetic tech", kept quiet (decided with the user)
+#### Visual style: "worn diegetic tech", kept quiet (decided with the user; extended 2026-12-20)
 - Dark steel-grey frames, thin and slightly 3D, with only minor wear: nicks, fine scratches, tiny screws. Takes after
   RS3's plain panels, with our own art. **No stickers, tape or scanlines.**
 - Dark, slightly see-through faces; muted amber only for what is selected, hovered or being edited.
+- **Recovered-OS framing** (2026-12-20, `../world/art-direction.md`): the interface is technology from the old
+  civilization, still running, not a clean modern app. Thin cyan borders and mono data labels as the tech accent;
+  amber stays for selection, hover and editing; dark charcoal faces. Readability first.
 - Typography must be legible first: Inter; the condensed and monospaced faces only for titles and screen text.
 - One theme (`client/scripts/ui/ui_theme.gd`) plus 9-slice textures, so every panel shares one look.
 

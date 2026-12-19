@@ -33,6 +33,7 @@ read them unless asked.
 | `design/assets.md` / `characters.md` | Art look, pipeline, licences; character kit | art and models |
 | **world/** (lore; tone and names are the user's call) | | |
 | `world/world.md` | Tone, look, the short version | any text, quest or area |
+| `world/art-direction.md` | How the world should look: premise, three tech layers, palette, lighting, factions, regions | any art, model, area or UI look decision |
 | `world/world-map.md` / `world-plan.md` | The whole map; how we build it | a new region |
 | `world/junction.md`, `regions/<name>.md` | One place in detail | working in that place |
 | `world/market-town.md`, `review-2026-12-16.md` | The next town's look test; the game measured against the vision | the market town milestone |

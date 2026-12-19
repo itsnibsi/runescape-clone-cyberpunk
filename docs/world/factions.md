@@ -24,6 +24,12 @@ Working names throughout. Each has a stance toward the player at the start and s
 | **The Stayed** | the Cordon, Gate Zero | proof their orders ended | guarded | dread |
 | **The Archivists** | the Deep Line | every lost book | patient | quiet |
 
+## Visual families
+The shared material and light language (the full table is in `art-direction.md` > Faction visual families): clean
+corporate (white and cyan), salvage (rust and amber), underground (magenta and electric blue) and bio-grown (acid
+green). A faction shows its family in signage, paint, light and equipment, not in every prop. This is a look, not a
+new faction list.
+
 ## How they pull against each other
 - The **Line Company** against the **Salvage Union**: the story spine (`travel.md`).
 - The **Stack** against the **Co-op Federation**: the food partnership; the player's favours decide the vote.

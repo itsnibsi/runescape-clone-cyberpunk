@@ -3,6 +3,9 @@
 Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); history lives in git.
 
 ## Now
+- **Art-direction reassessment** on branch `art-direction-reassessment` (`plans/2026-12-20-art-direction.md`, proposed):
+  the neon salvage frontier, three technology layers, the palette, faction visual families and the recovered-OS UI
+  framing are written into `world/art-direction.md` and the docs that carry them. No assets changed yet.
 - **The market town is in the game** (`plans/2026-12-16-first-street.md`, status playtest; `::tele market`), Pleasant Acres
   and Cokeworks are in the same art style, and most of the vision's "deciding what to do tonight" is built: skill ladders,
   pinned goals, quest marks (grey when you lack a level), a journal that says what you miss, "your life so far".
@@ -10,6 +13,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - New to try: the world map (`M`), search in the bank, Settings > Graphics, the pointer changing over dogs, people and loot.
 
 ## Waiting for you
+- **Read `world/art-direction.md`**: it is the answer to "does this look cyberpunk enough?", and the market-town pilot waits on your yes.
 - **Watch the new intro**: `::arrive` in chat (or make a character). Out of the tunnel, past Grainhold, into the junction;
   `Space` skips. Judge the pace and the two camera moves. (`plans/2026-12-17-intro-shots.md`, playtest)
 - **Walk west. It's built now, not grey.** `::tele solar`, `lastlight`, `parliament`, `grainhold`, `greenhouse`, `sheep`, `siding`,
@@ -42,6 +46,6 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Decided 2026-12-15: currency "Scrip"; no skill goes past 99; no membership or free-to-play split.
 
 ## Last session
-While the user playtested: fixed two exploits (a conversation survived death; a banked quest tag was re-given), added a
-20,000-move item conservation test, measured the grind (`design/grind.md`) and built death and dying as answered.
-Nothing pushed. Note: adding wandering NPCs changes seeded rolls, so scenario tests must not depend on a lucky seed.
+Turned the 2026-12-20 art-direction feedback into a written reassessment on its own branch: one visual bible
+(`world/art-direction.md`), a phased plan, and updates to the world, assets, models, characters, interface, maps,
+factions, regions, vision and backlog docs. Nothing built; the market-town pilot is next once you approve.
