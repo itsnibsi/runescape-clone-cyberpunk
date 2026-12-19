@@ -126,7 +126,18 @@ Weighting: about 70% environment, 20% practical light, 10% saturated tech accent
 - Buildings standing as objects on open ground instead of making streets.
 - Tech that is only a texture: a screen with nothing behind it, a cable that connects to nothing.
 
-## The visual board
-`art-direction-board.png` (2026-12-20): the street grammar, the three technology layers, the palette, the materials and
-the salvage icons, composited from the game's own palette, textures and item icons. It is a script-made board, not
-generated art. A wider concept-art board is still an option once the image tool works.
+## The visual boards
+All in `docs/world/`, made 2026-12-20 from the game's own assets: its palette, textures, item icons and fonts, with the
+model shots rendered in Blender 5.2 from `client/models/` and the Quaternius character files. They are script-made
+boards, not generated art.
+
+| Board | Shows |
+|---|---|
+| `art-direction-board.png` | street grammar, the three technology layers, palette, materials, salvage icons |
+| `art-direction-board-buildings.png` | six building shells, repair grammar, roof tech, the building rules |
+| `art-direction-board-props.png` | twelve props, cable logic, the target layer mix |
+| `art-direction-board-people.png` | the two character builds, six family reads, ordinary cybernetics, faction language |
+| `art-direction-board-regions.png` | twelve regions, each with a landscape, palette, tech density and register |
+| `art-direction-board-interface.png` | the recovered-OS skin over the existing layout, and the fiction mapping |
+
+A wider concept-art board is still an option once the image tool works.
