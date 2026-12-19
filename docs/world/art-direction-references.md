@@ -129,13 +129,15 @@ Weighting: about 70% environment, 20% practical light, 10% saturated tech accent
 ## The visual boards
 All in `docs/world/`, made 2026-12-20 from the game's own assets: its palette, textures, item icons and fonts, with the
 model shots rendered in Blender 5.2 from `client/models/` and the Quaternius character files. They are script-made
-boards, not generated art.
+boards, not generated art. The salvage-tech models themselves are `tools/blender/salvage_kit.py` into
+`client/models/salvage/`, defined in `content/data/objects/salvage.toml`.
 
 | Board | Shows |
 |---|---|
 | `art-direction-board.png` | street grammar, the three technology layers, palette, materials, salvage icons |
 | `art-direction-board-buildings.png` | eight building shells, the market today, repair grammar, the building rules |
 | `art-direction-board-props.png` | sixteen props from the game's own kit |
+| `art-direction-board-salvage.png` | the new salvage-tech kit: sixteen models, with their layer and use |
 | `art-direction-board-people.png` | the market today, the two character builds, the gear that exists, faction language |
 | `art-direction-board-regions.png` | twelve regions, each with a landscape, palette, tech density and register |
 | `art-direction-board-interface.png` | the recovered-OS skin over the existing layout, and the fiction mapping |

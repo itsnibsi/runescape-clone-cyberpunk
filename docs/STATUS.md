@@ -6,7 +6,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **Art-direction reassessment** on branch `art-direction-reassessment` (`plans/2026-12-20-art-direction.md`, in progress):
   the neon salvage frontier, three technology layers, the palette, faction visual families and the recovered-OS UI
   framing are written into `world/art-direction.md` and the docs that carry them; the Phase 1 reference sheet and
-  six visual boards are `world/art-direction-references.md` and `art-direction-board*.png`. No game assets changed yet.
+  seven visual boards are `world/art-direction-references.md` and `art-direction-board*.png`; the salvage-tech kit has
+  started: 16 models in `client/models/salvage/`, `object.salvage_*` in content, board `art-direction-board-salvage.png`.
 - **The market town is in the game** (`plans/2026-12-16-first-street.md`, status playtest; `::tele market`), Pleasant Acres
   and Cokeworks are in the same art style, and most of the vision's "deciding what to do tonight" is built: skill ladders,
   pinned goals, quest marks (grey when you lack a level), a journal that says what you miss, "your life so far".
@@ -51,5 +52,6 @@ Turned the 2026-12-20 art-direction feedback into a written reassessment on its 
 (`world/art-direction.md`), a phased plan, and updates to the world, assets, models, characters, interface, maps,
 factions, regions, vision and backlog docs. Then wrote the Phase 1 reference sheet
 (`world/art-direction-references.md`) and six visual boards from real textures, icons, in-game shots and Blender
-renders of the game's models; revised after feedback to lead with examples. Nothing built; the market-town pilot is
-next once you approve.
+renders of the game's models; revised after feedback to lead with examples. Then built the first 16 models of the
+salvage-tech kit in Blender, imported them into Godot and locked their content ids. The market-town pilot is next,
+once you approve.

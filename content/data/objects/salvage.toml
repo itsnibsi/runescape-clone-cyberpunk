@@ -1,0 +1,134 @@
+# The salvage-tech kit (tools/blender/salvage_kit.py makes the models; footprints here must match).
+# Names and examine lines are placeholders for the user to replace.
+
+[object.salvage_substation]
+model = "salvage/salvage_substation.glb"
+category = "industry"
+name = "Substation"
+examine = "The town's heart, and it is not healthy. The hum changes when the lights do."
+width = 4
+length = 3
+blocks_projectiles = true
+
+[object.salvage_power_pole]
+model = "salvage/salvage_power_pole.glb"
+category = "tech"
+name = "Power pole"
+examine = "Transformer, insulators, three lines. One of them is someone else's."
+width = 1
+length = 1
+
+[object.salvage_generator]
+model = "salvage/salvage_generator.glb"
+category = "tech"
+name = "Generator"
+examine = "Loud, hot, and always missing one thing. Tonight it is a belt."
+width = 2
+length = 1
+
+[object.salvage_battery_bank]
+model = "salvage/salvage_battery_bank.glb"
+category = "tech"
+name = "Battery bank"
+examine = "Stored daylight. The cells are mismatched and one is always dead."
+width = 2
+length = 1
+
+[object.salvage_junction_box]
+model = "salvage/salvage_junction_box.glb"
+category = "tech"
+name = "Junction box"
+examine = "Where the street's cables argue. Padlocked, and not by the city."
+width = 1
+length = 1
+
+[object.salvage_terminal]
+model = "salvage/salvage_terminal.glb"
+category = "tech"
+name = "Terminal"
+examine = "A public screen that still answers. The notices change with the address."
+width = 1
+length = 1
+
+[object.salvage_vending]
+model = "salvage/salvage_vending.glb"
+category = "tech"
+name = "Vending machine"
+examine = "The shop that never sleeps. Warm light, cold food."
+width = 1
+length = 1
+
+[object.salvage_camera_pole]
+model = "salvage/salvage_camera_pole.glb"
+category = "tech"
+name = "Camera pole"
+examine = "Still watching for a company that no longer exists."
+width = 1
+length = 1
+
+[object.salvage_comms_mast]
+model = "salvage/salvage_comms_mast.glb"
+category = "tech"
+name = "Comms mast"
+examine = "The tallest thing for squares. A red light at the top for aircraft nobody tracks."
+width = 1
+length = 1
+
+[object.salvage_water_tank]
+model = "salvage/salvage_water_tank.glb"
+category = "industry"
+name = "Water tank"
+examine = "Water is heavier than power. The legs are the important part."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.salvage_solar_array]
+model = "salvage/salvage_solar_array.glb"
+category = "tech"
+name = "Solar array"
+examine = "A tilted panel, an inverter, a battery. The quiet half of the grid."
+width = 3
+length = 2
+
+[object.salvage_container]
+model = "salvage/salvage_container.glb"
+category = "buildings"
+name = "Container unit"
+examine = "A market unit: cut window, awning, counter, light inside. Someone's whole business."
+width = 6
+length = 3
+blocks_projectiles = true
+
+[object.salvage_floodlight]
+model = "salvage/salvage_floodlight.glb"
+category = "lights"
+name = "Floodlight"
+examine = "Work light, not street light. It points at what someone is doing."
+width = 1
+length = 1
+
+[object.salvage_e_waste]
+model = "salvage/salvage_e_waste.glb"
+category = "salvage"
+name = "E-waste pile"
+examine = "Boards, copper, plastic, one LED still blinking. There is money in here, sorted badly."
+width = 2
+length = 1
+blocks_walk = false
+
+[object.salvage_broken_robot]
+model = "salvage/salvage_broken_robot.glb"
+category = "salvage"
+name = "Broken robot"
+examine = "It stopped mid-job. One arm is somewhere else."
+width = 1
+length = 1
+
+[object.salvage_fuel_drum]
+model = "salvage/salvage_fuel_drum.glb"
+category = "props"
+name = "Fuel drum"
+examine = "Fuel, storage, a seat. The most valuable object in a dead room."
+width = 1
+length = 1

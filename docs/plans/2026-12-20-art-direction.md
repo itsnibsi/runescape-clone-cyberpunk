@@ -64,6 +64,8 @@ Unless another file is named, ">" means a section of `world/art-direction.md`.
    one stall lit because of it. Before and after from the same camera.
 3. **The salvage-tech kit.** 20 to 30 reusable props, one at a time through the workbench: generator, transformer,
    battery, power pole, junction box, terminal, vending machine, antenna, container, camera, pipe, holographic sign.
+   **Started 2026-12-20: 16 models in `tools/blender/salvage_kit.py`, `client/models/salvage/`, defined in
+   `content/data/objects/salvage.toml`; board `world/art-direction-board-salvage.png`.**
 4. **People.** Silhouettes for the six families, faction uniforms, low-grade augmentations.
 5. **The interface skin.** Keep every panel and layout; restyle as recovered tech.
 6. **Environmental storytelling.** The vignette set, placed in the town and along the Line.
