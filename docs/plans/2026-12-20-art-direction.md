@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: in-progress
 milestone: m4
 depends: []
 updated: 2026-12-20
@@ -57,7 +57,7 @@ Unless another file is named, ">" means a section of `world/art-direction.md`.
 ## Phases
 0. **Docs.** `world/art-direction.md` plus the updates it lists. Done in this branch.
 1. **Reference sheet.** 10 environment, 10 building, 10 prop and 5 character references, a material board and the
-   palette. No new assets. The user reviews it.
+   palette. No new assets. **Written 2026-12-20: `world/art-direction-references.md`, for your review.**
 2. **The pilot: the market town, redesigned in place.** Same camera, roughly the same building placement. Change
    materials, roofs, lighting, props, signs and electrical infrastructure; add the substation landmark and cable runs;
    one stall lit because of it. Before and after from the same camera.

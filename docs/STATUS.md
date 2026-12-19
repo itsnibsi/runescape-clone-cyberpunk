@@ -3,9 +3,10 @@
 Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); history lives in git.
 
 ## Now
-- **Art-direction reassessment** on branch `art-direction-reassessment` (`plans/2026-12-20-art-direction.md`, proposed):
+- **Art-direction reassessment** on branch `art-direction-reassessment` (`plans/2026-12-20-art-direction.md`, in progress):
   the neon salvage frontier, three technology layers, the palette, faction visual families and the recovered-OS UI
-  framing are written into `world/art-direction.md` and the docs that carry them. No assets changed yet.
+  framing are written into `world/art-direction.md` and the docs that carry them; the Phase 1 reference sheet is
+  `world/art-direction-references.md`. No assets changed yet.
 - **The market town is in the game** (`plans/2026-12-16-first-street.md`, status playtest; `::tele market`), Pleasant Acres
   and Cokeworks are in the same art style, and most of the vision's "deciding what to do tonight" is built: skill ladders,
   pinned goals, quest marks (grey when you lack a level), a journal that says what you miss, "your life so far".
@@ -13,7 +14,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - New to try: the world map (`M`), search in the bank, Settings > Graphics, the pointer changing over dogs, people and loot.
 
 ## Waiting for you
-- **Read `world/art-direction.md`**: it is the answer to "does this look cyberpunk enough?", and the market-town pilot waits on your yes.
+- **Read `world/art-direction.md` and `art-direction-references.md`**: the look and its references; the market-town pilot waits on your yes.
 - **Watch the new intro**: `::arrive` in chat (or make a character). Out of the tunnel, past Grainhold, into the junction;
   `Space` skips. Judge the pace and the two camera moves. (`plans/2026-12-17-intro-shots.md`, playtest)
 - **Walk west. It's built now, not grey.** `::tele solar`, `lastlight`, `parliament`, `grainhold`, `greenhouse`, `sheep`, `siding`,
@@ -48,4 +49,5 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 ## Last session
 Turned the 2026-12-20 art-direction feedback into a written reassessment on its own branch: one visual bible
 (`world/art-direction.md`), a phased plan, and updates to the world, assets, models, characters, interface, maps,
-factions, regions, vision and backlog docs. Nothing built; the market-town pilot is next once you approve.
+factions, regions, vision and backlog docs. Then wrote the Phase 1 reference sheet
+(`world/art-direction-references.md`). Nothing built; the market-town pilot is next once you approve.

@@ -3,7 +3,7 @@
 From the user's 2026-12-20 reassessment of the game's look: it read as a low-poly frontier settlement or cozy
 survival game rather than a cyberpunk, post-apocalyptic MMORPG. This is the one file for how the
 world should look. `world.md` keeps tone and lore, `../design/assets.md` the pipeline, `../design/models.md` how a
-model is made. Names and places are the user's.
+model is made. The Phase 1 reference sheet is `art-direction-references.md`. Names and places are the user's.
 
 ## The premise
 Advanced civilization collapsed decades ago. Its infrastructure is still everywhere: rail, factories, power grids,
