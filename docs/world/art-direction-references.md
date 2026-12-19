@@ -126,6 +126,7 @@ Weighting: about 70% environment, 20% practical light, 10% saturated tech accent
 - Buildings standing as objects on open ground instead of making streets.
 - Tech that is only a texture: a screen with nothing behind it, a cable that connects to nothing.
 
-## Optional next
-If a visual board would help more than names, say so and I will generate one from this sheet; nothing is generated
-without your ask.
+## The visual board
+`art-direction-board.png` (2026-12-20): the street grammar, the three technology layers, the palette, the materials and
+the salvage icons, composited from the game's own palette, textures and item icons. It is a script-made board, not
+generated art. A wider concept-art board is still an option once the image tool works.

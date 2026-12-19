@@ -5,8 +5,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 ## Now
 - **Art-direction reassessment** on branch `art-direction-reassessment` (`plans/2026-12-20-art-direction.md`, in progress):
   the neon salvage frontier, three technology layers, the palette, faction visual families and the recovered-OS UI
-  framing are written into `world/art-direction.md` and the docs that carry them; the Phase 1 reference sheet is
-  `world/art-direction-references.md`. No assets changed yet.
+  framing are written into `world/art-direction.md` and the docs that carry them; the Phase 1 reference sheet and
+  visual board are `world/art-direction-references.md` and `art-direction-board.png`. No game assets changed yet.
 - **The market town is in the game** (`plans/2026-12-16-first-street.md`, status playtest; `::tele market`), Pleasant Acres
   and Cokeworks are in the same art style, and most of the vision's "deciding what to do tonight" is built: skill ladders,
   pinned goals, quest marks (grey when you lack a level), a journal that says what you miss, "your life so far".
@@ -14,7 +14,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - New to try: the world map (`M`), search in the bank, Settings > Graphics, the pointer changing over dogs, people and loot.
 
 ## Waiting for you
-- **Read `world/art-direction.md` and `art-direction-references.md`**: the look and its references; the market-town pilot waits on your yes.
+- **Read `world/art-direction.md`, `art-direction-references.md` and the board (`art-direction-board.png`)**: the look, its references and the visual board; the market-town pilot waits on your yes.
 - **Watch the new intro**: `::arrive` in chat (or make a character). Out of the tunnel, past Grainhold, into the junction;
   `Space` skips. Judge the pace and the two camera moves. (`plans/2026-12-17-intro-shots.md`, playtest)
 - **Walk west. It's built now, not grey.** `::tele solar`, `lastlight`, `parliament`, `grainhold`, `greenhouse`, `sheep`, `siding`,
