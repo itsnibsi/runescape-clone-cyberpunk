@@ -821,6 +821,88 @@ def signal_box(name):
     m.save()
 
 
+def underpass(name):
+    """Where a road goes under the raised Line: poured abutments either side of a 3-tile opening, a concrete lintel
+    carrying the ballast bed (the track rests on it), wing walls, a stencilled clearance bar, a drain grate, one sodium
+    lamp and a timber prop somebody added. 5 x 5 tiles; the opening runs south to north between x 0.5 and 3.5.
+    The origin is the top of the ballast bed, 3.5 m (the crest of the embankment) above the road, so the model is placed
+    on the crest tile and its floor reaches 3.5 m down into the cutting."""
+    m = Model(name, 49, grime=2.6)
+    m.frame = Matrix.Translation((0, 0, -3.5))
+    deck, lintel = 2.6, 0.7
+    top = deck + lintel
+    ballast = [(0.23, 0.22, 0.20), (0.27, 0.25, 0.22), (0.20, 0.19, 0.18)]
+    patch = [(0.50, 0.47, 0.41), (0.36, 0.35, 0.32)]
+    for side, cx in (("w", 0.1), ("e", 3.9)):
+        m.box((cx, 2.0, (top - 0.2) / 2), (0.8, 4.6, top - 0.2), CONCRETE)
+        m.box((cx + (-0.08 if side == "w" else 0.08), 2.0, 0.14), (0.96, 4.76, 0.28), BLOCK)
+        face = 0.5 if side == "w" else 3.5
+        grow = 1 if side == "w" else -1
+        for k in range(4):  # formwork seams on the road side
+            m.box((face + grow * 0.01, 2.0, 0.55 + k * 0.62), (0.03, 4.6, 0.045), DARK)
+        for k in range(5):  # tie holes in the pour
+            for j in range(3):
+                m.box((face + grow * 0.01, 0.7 + k * 0.9, 0.9 + j * 0.62), (0.03, 0.09, 0.09), DARK)
+        for _ in range(7):  # rust streaks running down from the lintel
+            y = m.rng.uniform(0.0, 4.0)
+            h = m.rng.uniform(0.5, 1.7)
+            m.box((face + grow * 0.012, y, deck - h / 2), (0.03, m.rng.uniform(0.05, 0.14), h), RUST)
+        m.box((face + grow * 0.015, 3.1, 1.2), (0.03, 0.9, 0.7), patch)  # a patch, poured later
+    m.box((2.0, 2.0, deck + lintel / 2), (5.0, 4.8, lintel), CONCRETE)
+    m.box((2.0, 2.0, deck - 0.03), (3.2, 4.8, 0.06), DARK)  # the soffit, black with damp
+    m.box((2.3, 2.0, deck - 0.065), (1.1, 2.2, 0.02), DARK)
+    m.box((2.0, 2.0, top + 0.1), (5.0, 4.4, 0.2), ballast)
+    for side in (-1, 1):  # parapets along the portal faces, a rail fence on top
+        y = 2.0 + side * 2.3
+        m.box((2.0, y, top + 0.2), (5.0, 0.2, 0.4), CONCRETE)
+        for x in (-0.3, 1.0, 2.3, 3.6, 4.3):
+            m.cyl((x, y, top + 0.4), (x, y, top + 1.15), 0.035, RUST, 6)
+        m.beam((-0.4, y, top + 1.1), (4.4, y, top + 1.1), 0.06, RUST)
+        m.beam((-0.4, y, top + 0.75), (4.4, y, top + 0.75), 0.05, RUST)
+    # The clearance bar and its stencil, on both portals.
+    for face_y, turn in ((-0.42, 0.0), (4.42, math.pi)):
+        sign = 1 if face_y < 2 else -1
+        for k in range(10):
+            m.box((0.0 + 0.5 + k * 0.3, face_y + sign * 0.0, deck - 0.1),
+                  (0.3, 0.05, 0.16), CREAM if k % 2 else DARK)
+        m.text("LINE 7  CLEARANCE 2.6 M", (2.0, face_y - sign * 0.03, deck + 0.3), 0.2, CREAM, turn=turn)
+    # Wing walls, splayed out from the corners and stepped down.
+    for cx, spin in ((-0.1, 0.5), (4.1, -0.5)):
+        for face_y, dy in ((-0.15, -1), (4.15, 1)):
+            m.box((cx + (-0.1 if spin > 0 else 0.1), face_y, 0.8), (0.28, 0.9, 1.6), CONCRETE,
+                  (0, 0, -dy * spin))
+    # Inside: a drain grate down the middle of the road, a conduit along the wall, cable loops, the lamp.
+    m.box((2.0, 2.0, 0.015), (1.5, 3.4, 0.03), DARK)
+    for k in range(9):
+        m.box((1.4 + k * 0.15, 2.0, 0.04), (0.035, 3.3, 0.05), GALV)
+    m.beam((0.62, -0.2, deck - 0.2), (0.62, 4.2, deck - 0.2), 0.07, STEEL)
+    for y in (0.4, 1.9, 3.4):
+        m.box((0.6, y, deck - 0.2), (0.12, 0.1, 0.16), GALV)
+    m.box((0.62, 2.3, deck - 0.55), (0.2, 0.28, 0.4), SAGE)  # junction box, still sealed
+    for y0 in (0.9, 2.8):  # dead cable, sagging between brackets
+        pts = [(0.62, y0, deck - 0.2), (1.0, y0 + 0.1, deck - 0.8), (1.5, y0 + 0.25, deck - 1.1), (2.0, y0 + 0.35, deck - 0.6),
+               (2.3, y0 + 0.4, deck - 0.05)]
+        for a, b in zip(pts, pts[1:]):
+            m.beam(a, b, 0.045, DARK)
+    m.cyl((2.0, 2.0, deck - 0.02), (2.0, 2.0, deck - 0.22), 0.2, SAGE, 10)
+    m.cyl((2.0, 2.0, deck - 0.22), (2.0, 2.0, deck - 0.3), 0.15, SODIUM, 8, glow=True)
+    for a in range(4):
+        ang = a * math.tau / 4 + 0.4
+        m.beam((2.0 + 0.17 * math.cos(ang), 2.0 + 0.17 * math.sin(ang), deck - 0.2),
+               (2.0 + 0.17 * math.cos(ang), 2.0 + 0.17 * math.sin(ang), deck - 0.34), 0.025, STEEL)
+    m.light((2.0, 2.0, deck - 0.5), 3.0, 8.5)
+    # The shoring somebody put in when the lintel started to crack: a prop and a brace on the east abutment.
+    m.beam((3.28, 1.2, 0.1), (3.28, 1.2, deck - 0.02), 0.16, TIE)
+    m.beam((3.5, 1.2, 0.9), (3.28, 1.2, deck - 0.5), 0.1, TIE)
+    m.box((3.28, 1.2, 0.04), (0.4, 0.4, 0.08), TIE)
+    m.box((3.28, 1.2, deck), (0.5, 0.3, 0.06), TIE)
+    for x, y in ((-0.45, -0.1), (4.45, 4.15)):  # weeds on the wing tops and rebar in a broken corner
+        m.lump((x, y, top + 0.05), (0.35, 0.3, 0.25), MOSS)
+    for k in range(3):
+        m.cyl((4.2 + k * 0.1, -0.35, top - 0.1), (4.2 + k * 0.1 + 0.05, -0.6, top + 0.15), 0.02, RUST, 5)
+    m.save()
+
+
 def tunnel(name):
     """The west mouth of the Line: a company portal in poured stone, hillside slumped over it, dark inside."""
     m = Model(name, 47, grime=4.0)
@@ -1536,6 +1618,7 @@ ticket_office("ticket_office")
 clinic("clinic")
 signal_box("signal_box")
 tunnel("tunnel")
+underpass("underpass")
 billboard("billboard")
 yard_wall("yard_wall_0", 90, 17.0)
 yard_wall("yard_wall_1", 91, 7.0, along_y=True)

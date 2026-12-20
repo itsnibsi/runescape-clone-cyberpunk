@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: in-progress
 milestone: m4
 depends: [2026-12-20-places-in-order.md]
 updated: 2026-12-20
 ---
 # The Line underpass: a road under the raised track, west of the junction
 
-Status: proposed. The model is approved by the user (`tools/blender/cross_kit.py` `underpass`, built, uncommitted,
+Status: approved by the user with the recommended options (crest 3.5 m, ramps 12 tiles a side, road both ways); step 1 done. The model is approved by the user (`tools/blender/cross_kit.py` `underpass`, built, uncommitted,
 previews `target/shots/underpass_*.png`). What is left is raising the Line there and cutting the road through it.
 
 ## Goal
@@ -28,8 +28,8 @@ under it through the concrete culvert, so "the track stays raised and is crossed
    `object.line_underpass` (one tile, non-blocking, a short placeholder examine) to `content/data/objects/line.toml`.
    Tests: `content-check --write`, `map_export -- --check`, `export_test.gd`. Docs: `design/assets.md`.
 2. **Embankment and cutting. Risky** (ground, walls where a save may stand; one diff review; test that an old save on a
-   now-cut tile loads onto free ground). In `the_west.tscn`: a ramp along the track from 0 to 3 m over 12 tiles west of the
-   crest and 12 east (0.25 m a tile), a crest of 5 tiles, 3-tile side slopes, and a 3-tile-wide road flattened to 0 through
+   now-cut tile loads onto free ground). In `the_west.tscn`: a ramp along the track from 0 to 3.5 m over 12 tiles west of the
+   crest and 12 east (0.29 m a tile), a crest of 5 tiles, 3-tile side slopes, and a 3-tile-wide road flattened to 0 through
    it; `line_block` on the abutment tiles; the track's blocking rows open over the road only. Tests: `content-check`,
    `world-doctor`, `studio test --scenarios`, the old-save test, `studio godot world`.
 3. **Track and tram over the span** (spike first). The 8-tile `line_track` pieces are large and cannot stand on a ramp: try
@@ -58,3 +58,6 @@ Per step `studio check --changed`; steps 2 and 3 the world smoke and full `studi
 
 ## Log
 - 2026-12-20 Proposed after the user approved the culvert model and the tile (-100, 46).
+- 2026-12-20 Approved with the recommended options. The crest is 3.5 m, not 3: heights are quarter-metre steps and the
+  culvert (2.6 m clearance, 0.7 m lintel, 0.2 m ballast) is 3.5 m tall. Step 1 done: the model has its origin on the crest
+  (floor 3.5 m down) and `object.line_underpass` is in the catalogue (id 289), not yet placed.

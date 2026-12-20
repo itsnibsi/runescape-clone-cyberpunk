@@ -124,6 +124,9 @@ not by coordinates, so a town can be rebuilt without rewriting them.
 In Brakeman's Cross the rails are invisible `object.line_rail` tiles (the tram runs on them), drawn by `object.line_track` pieces
 eight tiles long, with `object.line_block` along the track so it is crossed only at `object.line_crossing`. A crossing needs the
 ground under it raised 0.5 m with ramps. Models: `client/models/line/`, built by `tools/blender/line_kit.py`.
+An underpass (`object.line_underpass`, model `cross/underpass`, built by `cross_kit.py`) is one non-blocking tile on the
+crest of an embankment, drawn 3.5 m deep over a road cut through it, because a model over more than one tile must stand
+on level ground; `line_block` tiles do its blocking (`docs/plans/2026-12-20-underpass.md`).
 
 ## Street tech
 Every area has some: public terminals (Read: notices that change with where you are, including where things are),
