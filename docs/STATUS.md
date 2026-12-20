@@ -17,6 +17,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - New to try: the world map (`M`), search in the bank, Settings > Graphics, the pointer changing over dogs, people and loot.
 
 ## Waiting for you
+- **Approve the underpass plan** (`plans/2026-12-20-underpass.md`, proposed): raise the Line on an embankment west of the junction and cut the road under it through the culvert model you approved. Three options to pick in it (crest height, ramp length, where the road goes).
 - **Re-judge the market pilot and Brakeman's Cross** (`plans/2026-12-20-places-in-order.md`, in progress): step-0 fixes are in — board moved to the crossing, cart is now a full-size car, intro shot 2 shows the solar field, market stalls/lamps moved to the edges. Cokeworks and Pleasant Acres follow once you pass them.
 - **Read `world/art-direction.md`, `art-direction-references.md` and the boards (`art-direction-board*.png`)**: the look, its references and six visual boards; the market-town pilot waits on your yes.
 - **Watch the new intro**: `::arrive` in chat (or make a character). Out of the tunnel, past the solar field at Array
