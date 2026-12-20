@@ -12,6 +12,10 @@ godot --path client res://workbench.tscn -- --set=megacity.json
 Add `--view=east,south,yaw,pitch,distance --up=2 --shot=<absolute.png>` for a picture without a hand on the mouse.
 The plan drawing is `megacity-plan.svg` (north up, pink ticks show which way a front faces).
 
+The models live in `tools/blender/megacity/`, one module per family: `blocks`, `landmarks`, `transit`, `vehicles`,
+`street`, `ground`, on top of `parts` (building pieces), `model`, `materials`, `paint` and `art` (pictures).
+`megacity_kit.py` only lists what to build. To preview one model, name it after the folder: `... -- client/models/city van`.
+
 ## Walk in it
 Press `V` in the workbench (or start with `-- --set=megacity.json --walk`): left click walks, `WASD` or a middle or
 right drag turns, scroll zooms, with the game camera's limits (5 to 32 m, 20 to 80 degrees). Two proposals for a tall
@@ -49,7 +53,7 @@ Founders Road, Cistern Street and the expressway that keeps its distance, obeys 
 monorail over Cistern Street with a station; flyers between the towers; people on the footways who wait at kerbs; rain,
 steam, a swimming koi and a turning ring. It is looks only: none of it is game state, and the server knows nothing of it.
 
-The pictures are painted by `tools/blender/megacity_art.py`. **The brand names are placeholders** (Orrery, Tidewell,
+The pictures are painted by `tools/blender/megacity/art.py`. **The brand names are placeholders** (Orrery, Tidewell,
 Mother Moss, Kestrel, Halcyon, Second Sight, Volt, Hot Broth, Low Tide, Patch Clinic and the rest of `BOARDS`/`BLADES`).
 
 ## The rules it is checked against
