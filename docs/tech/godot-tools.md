@@ -109,6 +109,8 @@ Look at a model, character, creature, animation or effect before it is in the ga
   where Blender is found). A broken file or build leaves the last good model up and says why.
 - To put something in front of whoever is at the bench, write its path (as under `models/`, or a set's file name) into
   `client/workbench_sets/show.txt` (git-ignored).
+- A set with `"look": "night"` and `"lights": [[east, up, south, "#colour", energy, range], ...]` is shown after dark, lit only by
+  them. `-- --set=<name.json> [--view=east,south,yaw,pitch,distance] [--up=m] [--shot=<absolute.png>]` opens or photographs it.
 - Check: `studio godot workbench` (`WORKBENCH_OK`).
 
 ## Jig Trace tab

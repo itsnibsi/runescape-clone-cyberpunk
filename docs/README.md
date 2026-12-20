@@ -37,6 +37,7 @@ read them unless asked.
 | `world/art-direction-references.md` | The Phase 1 reference sheet: what to take from each touchstone, and what not to | reviewing the art direction |
 | `world/world-map.md` / `world-plan.md` | The whole map; how we build it | a new region |
 | `world/junction.md`, `regions/<name>.md` | One place in detail | working in that place |
+| `world/megacity.md` | The City district prototype on the workbench, and the street rules it is checked against | city layout, street design, `tools/world/megacity.py` |
 | `world/market-town.md`, `review-2026-12-16.md` | The next town's look test; the game measured against the vision | the market town milestone |
 | `world/factions.md` / `travel.md` | Factions; the Line and travel | quests, dialogue, travel |
 | **plans/** | | |

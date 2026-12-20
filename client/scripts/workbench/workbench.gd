@@ -40,6 +40,9 @@ var _plain_env := Environment.new()
 var _sun: DirectionalLight3D
 var _plain_sun := DirectionalLight3D.new()
 var _world_env := WorldEnvironment.new()
+## A set with `"look": "night"` is judged after dark: cold sky, wet ground, only its own lamps warm.
+var _night_env := Environment.new()
+var _night_moon := DirectionalLight3D.new()
 var _grid := MeshInstance3D.new()
 var _player: Node3D
 var _builders := Builders.new()
@@ -87,6 +90,7 @@ func _ready() -> void:
 	_plain_env.ambient_light_energy = 0.45
 	_plain_env.ssao_enabled = true
 	add_child(_world_env)
+	_build_night()
 	var floor_mesh := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(400, 400)
@@ -114,6 +118,44 @@ func _ready() -> void:
 		first = Loader.subjects()[0]
 	if not first.is_empty():
 		show_subject(first)
+	_from_command_line()
+
+## Look without a hand on the mouse: `-- --set=megacity.json [--view=east,south,yaw,pitch,distance] [--up=metres]
+## [--shot=<absolute.png>]`. With `--shot` the panel is put away, a frame is saved and the bench closes.
+func _from_command_line() -> void:
+	var shot := ""
+	var view_from: PackedFloat64Array = []
+	var up := 0.0
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--set="):
+			var wanted := _named(arg.trim_prefix("--set="))
+			if not wanted.is_empty():
+				show_subject(wanted)
+		if arg.begins_with("--view="):
+			view_from = arg.trim_prefix("--view=").split_floats(",")
+		if arg.begins_with("--up="):
+			up = arg.trim_prefix("--up=").to_float()
+		if arg.begins_with("--shot="):
+			shot = arg.trim_prefix("--shot=")
+	if view_from.size() == 5:
+		_target = Vector3(view_from[0], up, view_from[1])
+		_yaw = deg_to_rad(view_from[2])
+		_pitch = deg_to_rad(view_from[3])
+		_distance = view_from[4]
+	if not shot.is_empty():
+		_shoot(shot)
+
+func _shoot(to: String) -> void:
+	for child: Node in get_children():
+		if child is CanvasLayer:
+			child.visible = false
+	_player.visible = false
+	_grid.visible = false
+	await get_tree().create_timer(2.5).timeout
+	await RenderingServer.frame_post_draw
+	var error := get_viewport().get_texture().get_image().save_png(to)
+	print("WORKBENCH_SHOT:%s %s" % [to, error_string(error)])
+	get_tree().quit(0 if error == OK else 1)
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
@@ -153,6 +195,7 @@ func show_subject(subject_path: String, keep_camera := false) -> bool:
 	subject = made
 	_stage.add_child(subject)
 	_materials.clear()
+	set_view(view)
 	_paint()
 	var box := bounds()
 	_player.position = Vector3(box.position.x - 0.9, 0.0, box.end.z)
@@ -173,15 +216,47 @@ func set_copies(count: Vector2i, step: Vector2) -> void:
 	spacing = step
 	show_subject(path)
 
+func _build_night() -> void:
+	_night_env.background_mode = Environment.BG_COLOR
+	_night_env.background_color = Color.html("#1B2530")
+	_night_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_night_env.ambient_light_color = Color.html("#5a6f8c")
+	_night_env.ambient_light_energy = 0.75
+	_night_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_night_env.ssao_enabled = true
+	_night_env.ssr_enabled = true
+	_night_env.glow_enabled = true
+	_night_env.glow_intensity = 0.9
+	_night_env.glow_hdr_threshold = 0.9
+	_night_env.fog_enabled = true
+	_night_env.fog_mode = Environment.FOG_MODE_DEPTH
+	_night_env.fog_light_color = Color.html("#2E3B47")
+	_night_env.fog_depth_begin = 90.0
+	_night_env.fog_depth_end = 340.0
+	_night_env.fog_density = 0.85
+	add_child(_night_moon)
+	_night_moon.rotation_degrees = Vector3(-52.0, -30.0, 0.0)
+	_night_moon.light_color = Color.html("#9fb4d6")
+	_night_moon.light_energy = 0.5
+	_night_moon.shadow_enabled = true
+
+func _is_night() -> bool:
+	if path.get_extension() != "json":
+		return false
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return data is Dictionary and data.get("look", "") == "night"
+
 func set_view(which: View) -> void:
 	view = which
 	_view_pick.select(which)
 	var game := which == View.GAME
-	_world_env.environment = _env if game else _plain_env
-	_sun.visible = game
+	var night := game and _is_night()
+	_world_env.environment = _night_env if night else (_env if game else _plain_env)
+	_sun.visible = game and not night
+	_night_moon.visible = night
 	_plain_sun.visible = not game
 	_plain_env.background_color = Color(0.82, 0.80, 0.76) if which == View.SILHOUETTE else Color(0.20, 0.20, 0.21)
-	get_node("Floor").visible = which != View.SILHOUETTE
+	get_node("Floor").visible = which != View.SILHOUETTE and not night
 	_paint()
 
 ## The space the subject's meshes take up.

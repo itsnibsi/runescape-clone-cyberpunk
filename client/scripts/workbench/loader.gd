@@ -142,4 +142,13 @@ func _build_set(path: String) -> Node3D:
 		holder.rotation_degrees.y = item.get("turn", 0.0)
 		holder.add_child(piece)
 		root.add_child(holder)
+	# "lights": [[east, up, south, "#colour", energy, range], ...] for the pools of light a place is lit by.
+	for lamp: Variant in data.get("lights", []):
+		var light := OmniLight3D.new()
+		light.position = Vector3(lamp[0], lamp[1], lamp[2])
+		light.light_color = Color.html(lamp[3])
+		light.light_energy = lamp[4]
+		light.omni_range = lamp[5]
+		light.omni_attenuation = 1.4
+		root.add_child(light)
 	return root
