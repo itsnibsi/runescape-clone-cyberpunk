@@ -13,11 +13,11 @@ Add `--view=east,south,yaw,pitch,distance --up=2 --shot=<absolute.png>` for a pi
 The plan drawing is `megacity-plan.svg` (north up, pink ticks show which way a front faces).
 
 ## What stands there
-Founders Road (two lanes each way) crosses Cistern Street, with Kiln, Slag and Lath lanes behind the blocks. North-west: a
-street wall of shops with flats over them. North-east: a gutted tower people still live in, and one working corporate tower.
-South: container housing, a shop row, a substation behind its fence, shacks on the cleared lots. West: a viaduct with a
-market between its piers; its spans over Founders Road and at the south end have come down. Beyond: ruined blocks and dead
-megatowers.
+Founders Road crosses Cistern Street between megablocks 40 to 100 m tall: shops at street level, a podium of flats with
+homes bolted to the face, towers stepped back above, stacked signs and advertising walls. An expressway runs on piers
+above Founders Road, one span broken; enclosed bridges join the blocks higher up. A gutted tower people still live in
+(115 m) and one working corporate tower (150 m) close the north-east. West, a viaduct with a market between its piers.
+Beyond, block after block into the haze and towers to 280 m.
 
 ## The rules it is checked against
 `tools/world/megacity.py` holds the layout and fails (exit 1) when one is broken. The numbers are at the top of the file.
@@ -27,12 +27,13 @@ megatowers.
 - Street lamps stand on a footway behind the kerb, arm over the road, 18 to 30 m apart; nothing stands on a crossing.
 - Wires run pole to pole along one side of a street, spans of 40 m at most, 5.5 m over roads and 4 m over footways, never
   through a building. Every lived-in building has a drop from a pole, from its own side of the road where there is one.
+- The expressway's piers stand in the median, clear of junctions and crossings; every bridge lands in a building at both ends.
 - Every pool of light has a fixture: the set's lights are generated from the lamps, shopfronts and signs.
 
 The ground (lanes, markings, kerbs, footways) and the wires are built from the same data, so they cannot drift from it.
 
 ## Not done
-- Nothing is in the game: the game's maps are square tiles with one height, so the viaduct deck, balconies and walkways are
+- Nothing is in the game: the game's maps are square tiles with one height, so the expressway, bridges and balconies are
   scenery there, and roads turn only at right angles.
 - No people, vehicles that move, rain, interiors or collision.
-- Far-off blocks repeat four models; more variants before any of it ships.
+- Far-off blocks repeat six models; more variants before any of it ships. Frame rate has not been measured.

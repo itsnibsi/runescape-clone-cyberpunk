@@ -231,8 +231,8 @@ func _build_night() -> void:
 	_night_env.fog_enabled = true
 	_night_env.fog_mode = Environment.FOG_MODE_DEPTH
 	_night_env.fog_light_color = Color.html("#2E3B47")
-	_night_env.fog_depth_begin = 90.0
-	_night_env.fog_depth_end = 340.0
+	_night_env.fog_depth_begin = 120.0
+	_night_env.fog_depth_end = 650.0
 	_night_env.fog_density = 0.85
 	add_child(_night_moon)
 	_night_moon.rotation_degrees = Vector3(-52.0, -30.0, 0.0)
@@ -433,7 +433,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_distance = maxf(_distance * 0.9, 0.5)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_distance = minf(_distance * 1.1, 200.0)
+			_distance = minf(_distance * 1.1, 500.0)
 	elif event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			_yaw -= event.relative.x * 0.006

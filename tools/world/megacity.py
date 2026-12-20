@@ -34,6 +34,7 @@ VIADUCT_CLEAR = 4.8
 MIN_CLEAR_LANE = 3.0  # an emergency vehicle gets through any blockage
 
 SIZE = (128.0, 112.0)
+HIGHWAY_UNDERSIDE = 11.8
 
 # Rectangles are (x0, z0, x1, z1).
 CARRIAGEWAYS = [
@@ -58,15 +59,23 @@ CROSSINGS = [  # zebra crossings, across the carriageway
 
 # Model catalogue: footprint (width, depth) in metres at turn 0, height, and what kind of thing it is.
 CATALOG = {
-    "block_a": {"size": (8.0, 9.0), "h": 14.0, "kind": "building"},
-    "block_b": {"size": (7.0, 9.0), "h": 11.0, "kind": "building"},
-    "block_c": {"size": (9.0, 9.0), "h": 17.0, "kind": "building"},
-    "block_burnt": {"size": (8.0, 9.0), "h": 15.0, "kind": "building"},
-    "tower_dead": {"size": (22.0, 18.0), "h": 54.0, "kind": "building"},
-    "tower_corp": {"size": (16.0, 16.0), "h": 40.0, "kind": "building"},
-    "tower_far": {"size": (20.0, 20.0), "h": 80.0, "kind": "skyline"},
-    "tower_far_b": {"size": (26.0, 18.0), "h": 60.0, "kind": "skyline"},
-    "containers": {"size": (14.0, 7.0), "h": 12.0, "kind": "building"},
+    # megablocks: a podium of shops and homes with towers stacked on it
+    "mega_a": {"size": (19.5, 31.0), "h": 84.0, "kind": "building"},
+    "mega_b": {"size": (20.0, 31.0), "h": 62.0, "kind": "building"},
+    "mega_c": {"size": (20.0, 36.0), "h": 98.0, "kind": "building"},
+    "mega_d": {"size": (20.0, 31.0), "h": 46.0, "kind": "building"},
+    "mega_e": {"size": (19.5, 31.0), "h": 40.0, "kind": "building"},
+    "mega_f": {"size": (20.0, 31.0), "h": 54.0, "kind": "building"},
+    "tower_dead": {"size": (22.0, 36.0), "h": 115.0, "kind": "building"},
+    "tower_corp": {"size": (16.0, 36.0), "h": 150.0, "kind": "building"},
+    "tower_far": {"size": (30.0, 30.0), "h": 190.0, "kind": "skyline"},
+    "tower_far_b": {"size": (40.0, 26.0), "h": 140.0, "kind": "skyline"},
+    "tower_far_c": {"size": (34.0, 34.0), "h": 280.0, "kind": "skyline"},
+    # the layers above the street
+    "highway": {"size": (24.0, 11.0), "h": 14.0, "kind": "elevated"},
+    "highway_broken": {"size": (24.0, 11.0), "h": 14.0, "kind": "elevated"},
+    "bridge_short": {"size": (13.6, 4.0), "h": 4.0, "kind": "elevated"},
+    "bridge_long": {"size": (22.6, 4.0), "h": 4.0, "kind": "elevated"},
     "viaduct": {"size": (10.0, 20.0), "h": 9.0, "kind": "viaduct"},
     "viaduct_fallen": {"size": (10.0, 20.0), "h": 9.0, "kind": "viaduct"},
     "stall_food": {"size": (3.0, 2.4), "h": 2.8, "kind": "stall"},
@@ -88,8 +97,6 @@ CATALOG = {
     "bin": {"size": (0.6, 0.6), "h": 1.1, "kind": "prop"},
     "hydrant": {"size": (0.4, 0.4), "h": 0.8, "kind": "prop"},
     "dumpster": {"size": (2.2, 1.2), "h": 1.3, "kind": "fronted"},
-    "shack_a": {"size": (4.0, 3.5), "h": 2.9, "kind": "building"},
-    "shack_b": {"size": (5.0, 3.0), "h": 2.7, "kind": "building"},
     "fence": {"size": (8.0, 0.3), "h": 2.2, "kind": "barrier"},
     "scrap_pile": {"size": (3.0, 3.0), "h": 1.4, "kind": "prop"},
     "drain": {"size": (0.7, 0.4), "h": 0.02, "kind": "flat"},
@@ -119,48 +126,36 @@ class District:
 def design():
     d = District()
 
-    # ---- North-west block: a street wall of mixed mid-rise shops facing Founders Road, party walls, a rear alley.
-    x = 20.0
-    for model in ["block_c", "block_a", "block_b", "block_burnt", "block_b"]:
-        w = CATALOG[model]["size"][0]
-        d.put(model, x + w / 2, 39.5, "S")
-        x += w
-    # Rear of the block, facing the alley (north).
-    x = 20.0
-    for model in ["block_b", "block_a"]:
-        w = CATALOG[model]["size"][0]
-        d.put(model, x + w / 2, 26.5, "N")
-        x += w
-    d.put("water_tank", 44.0, 24.0, "S")
-    d.put("generator", 39.5, 33.6, "N")  # in the service alley behind the shops it feeds
+    # ---- North: street walls of megablocks on Founders Road, no gaps wider than an alley.
+    d.put("mega_a", 27.25, 28.5, "S")
+    d.put("mega_b", 47.0, 28.5, "S")
+    d.put("mega_c", 80.0, 26.0, "S")
+    d.put("tower_dead", 101.25, 26.0, "S")
+    d.put("tower_corp", 120.75, 26.0, "S")
+    d.put("terminal", 105.0, 44.7, "S")
+    d.put("bench", 93.0, 44.7, "S")
+    d.put("bench", 97.0, 44.7, "S")
+    d.put("rubble", 83.0, 45.8, turn=4)
 
-    # ---- North-east: the dead tower on its plaza, the one working corporate building beside it.
-    d.put("tower_dead", 84.0, 24.0, "S")
-    d.put("tower_corp", 111.0, 28.0, "S")
-    d.put("billboard", 122.0, 41.0, "S")
-    d.put("terminal", 104.5, 43.0, "S")
-    d.put("bench", 93.0, 39.5, "S")
-    d.put("bench", 97.0, 39.5, "S")
-    d.put("rubble", 75.0, 38.5, turn=20)
+    # ---- South: lower, so the evening side of the street is not a closed well.
+    d.put("mega_e", 27.25, 81.5, "N")
+    d.put("mega_d", 47.0, 81.5, "N")
+    d.put("mega_f", 80.0, 81.5, "N")
+    d.put("substation_yard", 96.0, 70.2, "N")
+    d.put("water_tank", 96.0, 86.0, "S")
+    d.put("generator", 93.0, 77.0, "S")
+    d.put("dumpster", 99.5, 77.0, "N")
+    d.put("mega_b", 112.0, 81.5, "N")
 
-    # ---- South-west: stacked container housing fronting the road, a yard behind.
-    d.put("containers", 24.0, 70.0, "N")
-    d.put("containers", 42.0, 70.5, "N")
-    d.put("dumpster", 52.0, 72.0, "N")
-    d.put("generator", 33.0, 75.5, "S")
-    d.put("block_a", 30.0, 88.0, "N")
-    d.put("block_b", 38.0, 88.0, "N")
-    d.put("water_tank", 14.0, 86.0, "S")
-
-    # ---- South-east: shop row facing the road, then the substation yard reached from Cistern Street.
-    x = 72.0
-    for model in ["block_b", "block_c", "block_a", "block_b", "block_a"]:
-        w = CATALOG[model]["size"][0]
-        d.put(model, x + w / 2, 70.5, "N")
-        x += w
-    d.put("substation_yard", 77.0, 86.0, "W")
-    d.put("block_burnt", 92.0, 86.0, "N")
-    d.put("block_a", 101.0, 86.0, "N")
+    # ---- Above the street: the expressway over Founders Road, and bridges between the blocks.
+    for x in [-7.0, 17.0, 41.0, 65.0, 89.0, 137.0]:
+        d.put("highway", x, 55.0, "S")
+    d.put("highway_broken", 113.0, 55.0, "S")
+    d.put("bridge_short", 63.5, 30.0, "S", up=22.0)
+    d.put("bridge_short", 63.5, 22.0, "S", up=47.0)
+    d.put("bridge_short", 63.5, 80.0, "S", up=24.0)
+    d.put("bridge_long", 33.0, 55.0, turn=90, up=25.0)
+    d.put("bridge_long", 80.0, 55.0, turn=90, up=34.0)
 
     # ---- The viaduct, a market in the dry between its piers, one span gone over the road.
     for z in [10.0, 30.0, 80.0]:
@@ -174,18 +169,8 @@ def design():
     d.put("rubble", 11.0, 42.3, turn=5)
     d.put("rubble", 9.5, 46.6, turn=170)
 
-    # ---- Vacant lots: what people built on them, and what they are fenced with.
-    for x, z, model, face in [(22.0, 95.0, "shack_a", "S"), (28.0, 95.2, "shack_b", "S"), (35.0, 95.0, "shack_a", "S"),
-                              (44.0, 95.2, "shack_b", "S"), (51.0, 95.0, "shack_a", "S"), (50.0, 84.0, "shack_b", "W"),
-                              (110.0, 92.0, "shack_a", "S"), (117.0, 91.5, "shack_b", "S"), (123.0, 92.5, "shack_a", "S"),
-                              (118.0, 82.0, "shack_b", "W")]:
-        d.put(model, x, z, face)
-    for x in [22.0, 30.0, 38.0, 46.0]:
-        d.put("fence", x, 13.6, "S")
     for z in [70.0, 78.0, 86.0, 94.0]:
         d.put("fence", 4.0, z, "E")
-    for x, z in [(48.0, 17.0), (27.0, 18.5), (124.0, 76.0), (117.0, 74.0), (55.0, 80.0), (20.0, 80.0), (100.0, 13.0), (119.0, 12.0)]:
-        d.put("scrap_pile", x, z, turn=int(x * 7) % 90)
 
     # ---- Street furniture and lights: lamps on the footway behind the kerb, arm over the road, staggered.
     north_kerb, south_kerb = 48.0, 62.0
@@ -206,7 +191,7 @@ def design():
         d.put("manhole", x, z)
     d.put("hydrant", 55.4, 46.9)
     d.put("bin", 47.6, 45.0)
-    d.put("vending", 36.3, 44.5, "S")
+    d.put("vending", 39.3, 44.5, "S")
     d.put("bin", 88.0, 65.2)
 
     # ---- What happened here: a stalled bus and cars, a barricade, a lane still open in each direction.
@@ -219,16 +204,24 @@ def design():
     # ---- Power: a pole line down the south side of Founders Road and one down the east side of Cistern Street.
     d.pole_line("founders", [(x, 65.1) for x in [3.0, 31.0, 56.0, 78.0, 104.0, 127.0]])
     d.pole_line("cistern", [(69.3, z) for z in [2.0, 28.0, 45.0]] + [(69.3, 65.0)] + [(69.3, z) for z in [90.0, 110.0]])
-    d.pole_line("undercroft", [(17.0, z) for z in [14.0, 24.0, 43.0]])
+    d.pole_line("undercroft", [(16.5, z) for z in [14.0, 24.0, 43.0]])
     d.pole_line("founders_north", [(x, 45.0) for x in [17.0, 43.0, 58.5, 90.0, 120.0]])
     d.pole_line("lath", [(x, 98.0) for x in [72.0, 100.0, 126.0]])
     d.pole_line("slag", [(x, 98.0) for x in [19.0, 37.0, 56.0]])
     d.pole_line("kiln", [(x, 11.8) for x in [19.0, 37.0, 56.0]])
 
-    # ---- Far skyline: megatowers beyond the district, the pre-collapse city nobody can reach.
-    for model, x, z in [("tower_far", 20, -55), ("tower_far_b", 52, -75), ("tower_far", 100, -48),
-                        ("tower_far_b", 135, -30), ("tower_far", 162, 40), ("tower_far_b", 158, 100)]:
-        d.put(model, float(x), float(z), "S")
+    # ---- Far skyline: the rest of the city, a kilometre of it, going up into the murk.
+    r = random.Random(11)
+    for ring, spread in ((95.0, 26.0), (175.0, 45.0), (290.0, 70.0)):
+        n = int(ring / 7)
+        for i in range(n):
+            a = i / n * math.tau + r.uniform(-0.1, 0.1)
+            x = 64 + math.cos(a) * (ring + 40 + r.uniform(-spread, spread) / 3)
+            z = 56 + math.sin(a) * (ring + 30 + r.uniform(-spread, spread) / 3)
+            if 55 < x < 73 or 40 < z < 70:
+                continue  # the two main roads run out of sight between them
+            model = r.choice(["tower_far", "tower_far", "tower_far_b", "tower_far_b", "tower_far_c" if ring > 120 else "tower_far_b"])
+            d.put(model, round(x, 1), round(z, 1), "S" if z < 56 else "N")
     return d
 
 
@@ -323,7 +316,7 @@ def inspect(d):
     fail = faults.append
     carriage = [c["rect"] for c in CARRIAGEWAYS]
     name = lambda i: f"{i['model']} at ({i['x']:.1f}, {i['z']:.1f})"
-    solid = [i for i in d.items if CATALOG[i["model"]]["kind"] not in ("flat", "skyline", "viaduct")]
+    solid = [i for i in d.items if CATALOG[i["model"]]["kind"] not in ("flat", "skyline", "viaduct", "elevated")]
 
     for n, a in enumerate(solid):
         for b in solid[n + 1:]:
@@ -333,7 +326,7 @@ def inspect(d):
     for i in d.items:
         cat, r = CATALOG[i["model"]], footprint(i)
         kind = cat["kind"]
-        if kind not in ("flat", "wreck", "barrier", "viaduct", "skyline") and hits_any(r, carriage):
+        if kind not in ("flat", "wreck", "barrier", "viaduct", "skyline", "elevated") and hits_any(r, carriage):
             fail(f"in the road: {name(i)}")
         if kind in ("lamp", "pole", "signal", "prop", "stall", "fronted") and hits_any(r, CROSSINGS, 0.0):
             fail(f"on a crossing: {name(i)}")
@@ -349,7 +342,7 @@ def inspect(d):
                 if any(inside(p, s) for s in FOOTWAYS):
                     reach = k * 0.25
                     break
-            if reach is None and not (25.0 < i["z"] < 35.0 or i["z"] > 80.0 or i["model"].startswith("shack")):
+            if reach is None:
                 fail(f"front faces no street: {name(i)}")
         if kind == "fronted":
             fx, fz = front_of(i)
@@ -369,6 +362,28 @@ def inspect(d):
                 fail(f"lamp not behind a kerb with its arm over the road: {name(i)} ({hit})")
             if not any(inside((i["x"], i["z"]), s) for s in FOOTWAYS):
                 fail(f"lamp not on a footway: {name(i)}")
+
+    # Up in the air: the expressway's piers stand in the median clear of junctions and crossings, its deck clears the
+    # road, and every bridge lands inside a building at both ends.
+    median = (0, CARRIAGEWAYS[0]["median"][0], SIZE[0], CARRIAGEWAYS[0]["median"][1])
+    buildings = [i for i in d.items if CATALOG[i["model"]]["kind"] == "building"]
+    for i in d.items:
+        if i["model"].startswith("highway"):
+            x, z = i["x"] - 12.0, i["z"]
+            pier = (x - 0.6, z - 0.45, x + 0.6, z + 0.45)
+            if 0 <= x <= SIZE[0]:
+                if pier[1] < median[1] or pier[3] > median[3]:
+                    fail(f"highway pier outside the median at x {x}")
+                if hits_any(pier, CROSSINGS + [c["rect"] for c in CARRIAGEWAYS if c["axis"] == "z"], 0.0):
+                    fail(f"highway pier in a junction or on a crossing at x {x}")
+            if HIGHWAY_UNDERSIDE < CLEAR_OVER_ROAD:
+                fail("highway headroom below standard")
+        if i["model"].startswith("bridge"):
+            r = footprint(i)
+            ends = [(r[0] + 0.1, i["z"]), (r[2] - 0.1, i["z"])] if i["turn"] in (0, 180) else [(i["x"], r[1] + 0.1), (i["x"], r[3] - 0.1)]
+            for end in ends:
+                if not any(inside(end, footprint(o)) and CATALOG[o["model"]]["h"] >= i["up"] + 4 for o in buildings):
+                    fail(f"bridge end hangs in the air: {name(i)} at {end}")
 
     # Lamp spacing, along each kerb line.
     lines = {}
@@ -406,7 +421,7 @@ def inspect(d):
                     break
     fed = {tuple(w["at"]) for w in d.wires if w["kind"] == "drop"}
     for _, _, item in boxes:
-        if (item["x"], item["z"]) not in fed and item["model"] not in ("tower_dead", "block_burnt") and not item["model"].startswith("shack"):
+        if (item["x"], item["z"]) not in fed and item["model"] != "tower_dead":
             fail(f"no power drop reaches {name(item)}")
 
     # A wreck or barrier leaves a lane: for each carriageway, every cross-section keeps MIN_CLEAR_LANE per direction.
@@ -446,7 +461,7 @@ def inspect(d):
 def backdrop():
     """Blocks round the district so no street ends in nothing. Looked at, never walked, so not inspected."""
     r = random.Random(7)
-    blocks = ["block_a", "block_b", "block_c", "block_burnt", "block_burnt"]
+    blocks = ["mega_a", "mega_b", "mega_c", "mega_d", "mega_e", "mega_f"]
     out = []
 
     def row(start, end, fixed, along_x, face):
@@ -454,23 +469,40 @@ def backdrop():
         while at < end:
             model = r.choice(blocks)
             w = CATALOG[model]["size"][0]
-            if r.random() < 0.2:
-                at += r.uniform(5, 11)  # a gap: something came down here
-                continue
             x, z = (at + w / 2, fixed) if along_x else (fixed, at + w / 2)
             # Streets stay open through the backdrop.
-            road = any((c["axis"] == "z" and along_x and c["rect"][0] - w / 2 < x < c["rect"][2] + w / 2) or
-                       (c["axis"] == "x" and not along_x and c["rect"][1] - w / 2 < z < c["rect"][3] + w / 2)
+            road = any((c["axis"] == "z" and along_x and c["rect"][0] - w / 2 - 3 < x < c["rect"][2] + w / 2 + 3) or
+                       (c["axis"] == "x" and not along_x and c["name"] == "Founders Road" and 46 - w / 2 < z < 64 + w / 2)
                        for c in CARRIAGEWAYS)
             if not road:
                 out.append({"model": model, "x": x, "z": z, "turn": FACE[face], "up": 0.0})
-            at += w
+            at += w + r.uniform(0.0, 2.0)
 
-    for offset in (0.0, 17.0):
-        row(-30, 160, -12.0 - offset, True, "S")
-        row(-30, 160, 120.0 + offset, True, "N")
-        row(-20, 125, -14.0 - offset, False, "E")
-        row(-20, 125, 140.0 + offset, False, "W")
+    # turn is chosen so the detailed front looks in at the district
+    row(-48, 180, -15.0, True, "S")
+    row(-40, 170, 130.0, True, "N")
+    row(-32, 112, -30.0, False, "E")
+    row(-32, 112, 147.0, False, "W")
+
+    # Behind those, block after block: no bare ground between here and the haze.
+    def clear(x, z):
+        in_district = -62 < x < 190 and -44 < z < 156
+        on_road = 34 < z < 76 or 47 < x < 80
+        return not in_district and not on_road
+
+    z = -190.0
+    while z < 300:
+        x = -230.0
+        while x < 370:
+            at = (x + r.uniform(-3, 3), z + r.uniform(-3, 3))
+            if clear(*at) and math.dist(at, (64, 56)) < 250:
+                out.append({"model": r.choice(blocks), "x": at[0], "z": at[1], "turn": r.choice([0, 90, 180, 270]),
+                            "up": r.choice([0.0, 0.0, 0.0, -14.0])})
+            x += 30.0
+        z += 42.0
+    # Something vast stands across the far end of every street, so no vista ends in empty sky.
+    for x, z in [(-260.0, 55.0), (390.0, 55.0), (63.5, -240.0), (63.5, 340.0)]:
+        out.append({"model": "tower_far_c", "x": x, "z": z, "turn": 0, "up": 0.0})
     return out
 
 
@@ -491,13 +523,13 @@ def plan_svg(d):
         rect(c, "none", "#C9CBC4", 'stroke-dasharray="3 3"')
     colours = {"building": "#59483D", "lamp": "#FF9D43", "pole": "#C9CBC4", "signal": "#E04A3A", "wreck": "#8a5a3c",
                "barrier": "#E04A3A", "utility": "#68705B", "stall": "#FFC98A", "fronted": "#00D9D0", "viaduct": "#394047",
-               "prop": "#9a9a90", "flat": "#111"}
+               "prop": "#9a9a90", "flat": "#111", "elevated": "#9aa4ae"}
     for i in d.items:
         kind = CATALOG[i["model"]]["kind"]
         if kind == "skyline":
             continue
         r = footprint(i)
-        rect(r, colours[kind], "#000", 'fill-opacity="0.45"' if kind == "viaduct" else "")
+        rect(r, colours[kind], "#000", 'fill-opacity="0.45"' if kind in ("viaduct", "elevated") else "")
         if kind in ("building", "fronted", "lamp", "stall"):
             fx, fz = front_of(i)
             cx, cz = i["x"] * s, i["z"] * s
@@ -527,11 +559,17 @@ def lights(d):
             out.append([x + fx * 2.3, LAMP_HEIGHT - 0.4, z + fz * 2.3, "#FF8C38", 9.0, 17.0])
         elif m.startswith("stall_"):
             out.append([x + fx * 1.4, 2.1, z + fz * 1.4, "#FFC98A", 1.6, 5.5])
-        elif m.startswith("block_") and m != "block_burnt":
-            colour = {"block_a": "#FF9D43", "block_b": "#F05BCE", "block_c": "#00D9D0"}[m]
-            out.append([x + fx * 5.6, 3.2, z + fz * 5.6, colour, 1.5, 7.0])
-        elif m.startswith("shack"):
-            out.append([x + fx * 2.4, 2.2, z + fz * 2.4, "#FFC98A", 1.0, 4.5])
+        elif m.startswith("mega_"):
+            depth = CATALOG[m]["size"][1] / 2
+            seed = sum(map(ord, m))
+            for k, dx in enumerate((-5.0, 4.5)):
+                colour = ["#FF9D43", "#F05BCE", "#00D9D0", "#FFC98A"][(seed + k) % 4]
+                out.append([x + fx * (depth + 2.0) + fz * dx, 3.0, z + fz * (depth + 2.0) + fx * dx, colour, 2.0, 9.0])
+            colour = ["#F05BCE", "#00D9D0", "#FF9D43"][seed % 3]
+            out.append([x + fx * (depth + 5.0), 22.0, z + fz * (depth + 5.0), colour, 3.5, 22.0])
+        elif m.startswith("highway"):
+            for dx in (-6.0, 6.0):
+                out.append([x + dx, 10.9, z, "#FF9D43", 2.0, 11.0])
         elif m == "vending":
             out.append([x + fx * 0.9, 1.3, z + fz * 0.9, "#FFC98A", 1.0, 3.5])
         elif m == "terminal":
@@ -539,7 +577,7 @@ def lights(d):
         elif m == "billboard":
             out.append([x + fx * 2.0, 6.0, z + fz * 2.0, "#F05BCE", 3.0, 13.0])
         elif m == "tower_corp":
-            out.append([x, 3.8, z + 10.0, "#00D9D0", 4.0, 11.0])
+            out.append([x, 3.8, z + 19.5, "#00D9D0", 4.0, 11.0])
         elif m == "generator":
             out.append([x + fx * 0.9, 1.1, z + fz * 0.9, "#FF9D43", 0.6, 2.5])
         elif m == "viaduct":
@@ -553,7 +591,7 @@ def set_json(d):
     for i in d.items + backdrop():
         items.append({"model": f"{MODEL_DIR}/{i['model']}.glb", "at": [round(i["x"], 2), round(i["z"], 2)],
                       "turn": i["turn"], "up": i["up"]})
-    return {"view": [64, 56, 25, 48, 110], "look": "night", "lights": lights(d), "items": items}
+    return {"view": [63, 55, 68, 30, 230], "look": "night", "lights": lights(d), "items": items}
 
 
 def main():
