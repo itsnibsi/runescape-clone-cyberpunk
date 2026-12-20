@@ -112,20 +112,33 @@ class Model:
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
             mesh = bpy.data.meshes.new(name + suffix)
             bm.to_mesh(mesh)
-            material = bpy.data.materials.new(name + suffix)
-            material.use_nodes = True
-            nodes = material.node_tree.nodes
-            shader = nodes["Principled BSDF"]
-            attribute = nodes.new("ShaderNodeVertexColor")
-            attribute.layer_name = "Col"
-            shader.inputs["Roughness"].default_value = 0.88
             if glow:
-                shader.inputs["Base Color"].default_value = (0, 0, 0, 1)
-                material.node_tree.links.new(attribute.outputs["Color"], shader.inputs["Emission Color"])
-                shader.inputs["Emission Strength"].default_value = 1.0
+                # One material a colour, with the colour in the material: emission does not read vertex colour, so a
+                # single shared one exported as plain white.
+                layer = mesh.color_attributes["Col"].data
+                slots = {}
+                for poly in mesh.polygons:
+                    colour = tuple(round(c, 3) for c in layer[poly.loop_start].color[:3])
+                    if colour not in slots:
+                        material = bpy.data.materials.new(f"{name}{suffix}_{len(slots)}")
+                        material.use_nodes = True
+                        shader = material.node_tree.nodes["Principled BSDF"]
+                        shader.inputs["Base Color"].default_value = (0, 0, 0, 1)
+                        shader.inputs["Emission Color"].default_value = (*colour, 1)
+                        shader.inputs["Emission Strength"].default_value = 1.0
+                        slots[colour] = len(slots)
+                        mesh.materials.append(material)
+                    poly.material_index = slots[colour]
             else:
+                material = bpy.data.materials.new(name + suffix)
+                material.use_nodes = True
+                nodes = material.node_tree.nodes
+                shader = nodes["Principled BSDF"]
+                attribute = nodes.new("ShaderNodeVertexColor")
+                attribute.layer_name = "Col"
+                shader.inputs["Roughness"].default_value = 0.88
                 material.node_tree.links.new(attribute.outputs["Color"], shader.inputs["Base Color"])
-            mesh.materials.append(material)
+                mesh.materials.append(material)
             bpy.context.collection.objects.link(bpy.data.objects.new(name + suffix, mesh))
             bm.free()
         OUT.mkdir(parents=True, exist_ok=True)
