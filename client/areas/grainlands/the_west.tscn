@@ -45,6 +45,141 @@ skirt = 0.0
 
 [node name="Objects" type="Node3D" parent="."]
 
+[node name="underpass_track_-120" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -119.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_tile"
+
+[node name="underpass_track_-119" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -118.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_tile"
+
+[node name="underpass_track_-118" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -117.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_tile"
+
+[node name="underpass_track_-117" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -116.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_tile"
+
+[node name="underpass_track_-116" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -115.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_tile"
+
+[node name="underpass_track_-115" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -114.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_tile"
+
+[node name="underpass_track_-114" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -113.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up1"
+
+[node name="underpass_track_-113" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -112.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up1"
+
+[node name="underpass_track_-112" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -111.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up2"
+
+[node name="underpass_track_-111" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -110.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up1"
+
+[node name="underpass_track_-110" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -109.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up1"
+
+[node name="underpass_track_-109" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -108.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up1"
+
+[node name="underpass_track_-108" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -107.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up1"
+
+[node name="underpass_track_-107" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -106.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up1"
+
+[node name="underpass_track_-106" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -105.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up2"
+
+[node name="underpass_track_-105" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -104.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up1"
+
+[node name="underpass_track_-104" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -103.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up1"
+
+[node name="underpass_track_-103" type="Node3D" parent="Objects"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -102.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up1"
+
+[node name="underpass_track_-97" type="Node3D" parent="Objects"]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, -96.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up2"
+
+[node name="underpass_track_-96" type="Node3D" parent="Objects"]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, -95.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up1"
+
+[node name="underpass_track_-95" type="Node3D" parent="Objects"]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, -94.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up2"
+
+[node name="underpass_track_-94" type="Node3D" parent="Objects"]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, -93.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up1"
+
+[node name="underpass_track_-93" type="Node3D" parent="Objects"]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, -92.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up2"
+
+[node name="underpass_track_-92" type="Node3D" parent="Objects"]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, -91.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up1"
+
+[node name="underpass_track_-91" type="Node3D" parent="Objects"]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, -90.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up2"
+
+[node name="underpass_track_-90" type="Node3D" parent="Objects"]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, -89.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up1"
+
+[node name="underpass_track_-89" type="Node3D" parent="Objects"]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, -88.5, 0, -46.5)
+script = ExtResource("3")
+key = "object.line_track_up2"
+
 [node name="line_underpass" type="Node3D" parent="Objects"]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -101.5, 0, -44.5)
 script = ExtResource("3")
@@ -2911,28 +3046,12 @@ script = ExtResource("3")
 key = "object.line_track"
 loose = true
 
-[node name="line_track_561" type="Node3D" parent="Objects"]
-transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -119.5, 0, -46.5)
-script = ExtResource("3")
-key = "object.line_track"
 loose = true
 
-[node name="line_track_562" type="Node3D" parent="Objects"]
-transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -111.5, 0, -46.5)
-script = ExtResource("3")
-key = "object.line_track"
 loose = true
 
-[node name="line_track_563" type="Node3D" parent="Objects"]
-transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -103.5, 0, -46.5)
-script = ExtResource("3")
-key = "object.line_track"
 loose = true
 
-[node name="line_track_564" type="Node3D" parent="Objects"]
-transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -95.5, 0, -46.5)
-script = ExtResource("3")
-key = "object.line_track"
 loose = true
 
 [node name="line_track_565" type="Node3D" parent="Objects"]

@@ -68,3 +68,8 @@ Per step `studio check --changed`; steps 2 and 3 the world smoke and full `studi
   model's origin is there. Checked: `content-check`, scenarios, `studio godot world`; a save on a now-blocked tile already
   falls back to the spawn (`unusable_saved_positions_fall_back_to_the_spawn`). Shots look right; track pieces on the
   ramp are still level 8-tile pieces (step 3).
+- 2026-12-20 Step 3 done, no spike needed: `line_kit.py` builds one-tile track pieces (level, rising 1 or 2 steps), laid per
+  tile from the generated heights in place of four 8-tile pieces (`underpass_track_*`, x -120..-103 and -97..-89); the
+  culvert has its own rails and ballast crown; `TramCar.bed_at` lifts cars and riders to the ramp and the 3.5 m crest, and
+  `lift_at` now subtracts the node's own height. Checked: `content-check`, `map_export --check`, scenarios, a `--tram` shot
+  on the ramp. Not yet checked: a rider carried over the span (`::arrive` from the car).

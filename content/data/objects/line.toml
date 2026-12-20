@@ -105,6 +105,23 @@ model = "line/track.glb"
 category = "rail"
 blocks_walk = false
 
+# One-tile track for the embankment ramps: level, or rising a step (0.25 m) or two eastward. A falling tile is a rising
+# one turned half way round.
+[object.line_track_tile]
+model = "line/track_tile.glb"
+category = "rail"
+blocks_walk = false
+
+[object.line_track_up1]
+model = "line/track_tile_up1.glb"
+category = "rail"
+blocks_walk = false
+
+[object.line_track_up2]
+model = "line/track_tile_up2.glb"
+category = "rail"
+blocks_walk = false
+
 [object.line_crossing]
 model = "line/crossing.glb"
 category = "rail"

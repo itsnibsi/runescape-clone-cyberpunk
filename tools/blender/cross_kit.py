@@ -867,6 +867,15 @@ def underpass(name):
             m.box((0.0 + 0.5 + k * 0.3, face_y + sign * 0.0, deck - 0.1),
                   (0.3, 0.05, 0.16), CREAM if k % 2 else DARK)
         m.text("LINE 7  CLEARANCE 2.6 M", (2.0, face_y - sign * 0.03, deck + 0.3), 0.2, CREAM, turn=turn)
+    # The track over the span, as the Line's own pieces are made: a crowned bed, sleepers, two rails 1.5 m apart.
+    bed = top + 0.2
+    m.box((2.0, 2.0, bed + 0.12), (5.0, 2.4, 0.24), ballast)
+    for k in range(10):
+        m.box((0.0 + k * 0.5, 2.0 + m.rng.uniform(-0.05, 0.05), bed + 0.245), (0.25, m.rng.uniform(2.42, 2.58), 0.15), TIE,
+              (0, 0, m.rng.uniform(-0.035, 0.035)))
+    for side in (-0.75, 0.75):
+        m.box((2.0, 2.0 + side, bed + 0.43), (5.0, 0.075, 0.18), RUST)
+        m.box((2.0, 2.0 + side, bed + 0.52), (5.0, 0.07, 0.03), [(0.42, 0.37, 0.33)])
     # Wing walls, splayed out from the corners and stepped down.
     for cx, spin in ((-0.1, 0.5), (4.1, -0.5)):
         for face_y, dy in ((-0.15, -1), (4.15, 1)):

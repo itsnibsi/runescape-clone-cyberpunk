@@ -81,14 +81,14 @@ def stone(bm, rng, x, y, z, s):
     bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.5, matrix=Matrix.Translation((x, y, z)) @ rot @ size)
 
 
-def track(name, mid=1.5, folder=None):
-    """Eight tiles of full-size track, running east, four tiles wide with the middle of the line on a tile edge. The bed
+def track(name, mid=1.5, folder=None, length=8.0, rise=0.0):
+    """`length` tiles (eight unless told) of full-size track, running east, four tiles wide with the middle of the line on a tile edge. The bed
     is periodic over its length, so pieces join end to end, and no two of its tiles are alike."""
     bm = bmesh.new()
     bm.loops.layers.float_color.new("Col")
     rng = random.Random(7)
     tint = random.Random(19)
-    length, x0 = 8.0, -0.5
+    x0 = -0.5
     turn = 2 * math.pi / length
     crown = 0.25
 
@@ -129,7 +129,7 @@ def track(name, mid=1.5, folder=None):
             loop[layer] = (*(min(v * shade, 1.0) ** 2.2 for v in colour), 1.0)
 
     gauge = 0.75
-    count = 13
+    count = max(round(13 * length / 8.0), 1)
     for n in range(count):
         x = x0 + (n + 0.5) * length / count + rng.uniform(-0.04, 0.04)
         y = rng.uniform(-0.06, 0.06)
@@ -154,7 +154,7 @@ def track(name, mid=1.5, folder=None):
                     loop[layer] = (*(c ** 2.2 for c in RAIL_TOP), 1.0)
 
     # Loose stone: thick on the shoulders, thinning out into the ground beyond the toe.
-    for _ in range(520):
+    for _ in range(round(520 * length / 8.0)):
         x = rng.uniform(x0 + 0.07, x0 + length - 0.07)
         side = rng.choice((-1, 1))
         y = side * (1.28 + rng.random() ** 1.6 * 1.25)
@@ -162,6 +162,8 @@ def track(name, mid=1.5, folder=None):
         since = len(bm.faces)
         stone(bm, rng, x, mid + y, height(x, y) + s * 0.12, s)
         tone(bm, since, tint.choice(STONE), tint.uniform(0.85, 1.1))
+    for vert in bm.verts:  # a sloping piece: `rise` metres higher at its east end than at its west end
+        vert.co.z += rise * (vert.co.x - (x0 + length / 2)) / length
     save(bm, name, folder)
 
 
@@ -828,6 +830,11 @@ def dock(name):
 
 GAME = OUT.parents[1] / "line"
 track("track", 0.0, GAME)
+# One-tile pieces for the embankment ramps (`plans/2026-12-20-underpass.md`): level, and rising a step or two (a step is
+# a quarter metre) eastward; a falling tile is a rising one turned half way round.
+track("track_tile", 0.0, GAME, length=1.0)
+track("track_tile_up1", 0.0, GAME, length=1.0, rise=0.25)
+track("track_tile_up2", 0.0, GAME, length=1.0, rise=0.5)
 crossing("crossing")
 dock("dock")
 track("track")

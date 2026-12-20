@@ -12,12 +12,28 @@ const TRACK_WEST := -21.0
 const RAISED_EAST := 58.0
 const RAISED := 0.42
 
+## The embankment west of the junction, where the Line climbs to a 3.5 m crest over the road cut through it
+## (`plans/2026-12-20-underpass.md`): the ramps start and end at these x, and the crest runs between the other two.
+const EMBANKMENT_FROM := -114.0
+const CREST_FROM := -102.0
+const CREST_TO := -97.0
+const EMBANKMENT_TO := -88.0
+const CREST := 3.5
+
+## How high the bed of the track stands above the flat at `x`: the ground on the ramps, the culvert's deck over the cut.
+static func bed_at(at: Vector3) -> float:
+	if at.x >= CREST_FROM and at.x <= CREST_TO:
+		return CREST
+	if at.x > EMBANKMENT_FROM and at.x < EMBANKMENT_TO:
+		return TileSpace.surface(at.x, at.z)
+	return 0.0
+
 ## How far above its position a car is drawn at `at`. Over a crossing the ground is already most of the way up.
 static func lift_at(at: Vector3) -> float:
 	var rails := RAISED * clampf((RAISED_EAST + 2.0 - at.x) / 2.0, 0.0, 1.0)
 	if rails <= 0.0:
 		return 0.0
-	return rails - TileSpace.surface(maxf(at.x, TRACK_WEST), at.z)
+	return rails + bed_at(at) - at.y
 
 enum State { ARRIVING, WAITING, CARRYING, LEAVING, PASSING }
 

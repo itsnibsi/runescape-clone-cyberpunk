@@ -1352,7 +1352,7 @@ y = 46
 rot = 0
 
 [[object]]
-key = "object.line_track"
+key = "object.line_track_tile"
 x = -120
 y = 46
 rot = 0
@@ -1364,7 +1364,19 @@ y = 46
 rot = 0
 
 [[object]]
+key = "object.line_track_tile"
+x = -119
+y = 46
+rot = 0
+
+[[object]]
 key = "object.line_rail"
+x = -118
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track_tile"
 x = -118
 y = 46
 rot = 0
@@ -1376,7 +1388,19 @@ y = 46
 rot = 0
 
 [[object]]
+key = "object.line_track_tile"
+x = -117
+y = 46
+rot = 0
+
+[[object]]
 key = "object.line_rail"
+x = -116
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track_tile"
 x = -116
 y = 46
 rot = 0
@@ -1388,7 +1412,19 @@ y = 46
 rot = 0
 
 [[object]]
+key = "object.line_track_tile"
+x = -115
+y = 46
+rot = 0
+
+[[object]]
 key = "object.line_rail"
+x = -114
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track_up1"
 x = -114
 y = 46
 rot = 0
@@ -1400,13 +1436,19 @@ y = 46
 rot = 0
 
 [[object]]
+key = "object.line_track_up1"
+x = -113
+y = 46
+rot = 0
+
+[[object]]
 key = "object.line_rail"
 x = -112
 y = 46
 rot = 0
 
 [[object]]
-key = "object.line_track"
+key = "object.line_track_up2"
 x = -112
 y = 46
 rot = 0
@@ -1418,7 +1460,19 @@ y = 46
 rot = 0
 
 [[object]]
+key = "object.line_track_up1"
+x = -111
+y = 46
+rot = 0
+
+[[object]]
 key = "object.line_rail"
+x = -110
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track_up1"
 x = -110
 y = 46
 rot = 0
@@ -1430,7 +1484,19 @@ y = 46
 rot = 0
 
 [[object]]
+key = "object.line_track_up1"
+x = -109
+y = 46
+rot = 0
+
+[[object]]
 key = "object.line_rail"
+x = -108
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track_up1"
 x = -108
 y = 46
 rot = 0
@@ -1442,7 +1508,19 @@ y = 46
 rot = 0
 
 [[object]]
+key = "object.line_track_up1"
+x = -107
+y = 46
+rot = 0
+
+[[object]]
 key = "object.line_rail"
+x = -106
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track_up2"
 x = -106
 y = 46
 rot = 0
@@ -1454,19 +1532,31 @@ y = 46
 rot = 0
 
 [[object]]
+key = "object.line_track_up1"
+x = -105
+y = 46
+rot = 0
+
+[[object]]
 key = "object.line_rail"
 x = -104
 y = 46
 rot = 0
 
 [[object]]
-key = "object.line_track"
+key = "object.line_track_up1"
 x = -104
 y = 46
 rot = 0
 
 [[object]]
 key = "object.line_rail"
+x = -103
+y = 46
+rot = 0
+
+[[object]]
+key = "object.line_track_up1"
 x = -103
 y = 46
 rot = 0
@@ -1508,16 +1598,22 @@ y = 46
 rot = 0
 
 [[object]]
+key = "object.line_track_up2"
+x = -97
+y = 46
+rot = 2
+
+[[object]]
 key = "object.line_rail"
 x = -96
 y = 46
 rot = 0
 
 [[object]]
-key = "object.line_track"
+key = "object.line_track_up1"
 x = -96
 y = 46
-rot = 0
+rot = 2
 
 [[object]]
 key = "object.line_rail"
@@ -1526,10 +1622,22 @@ y = 46
 rot = 0
 
 [[object]]
+key = "object.line_track_up2"
+x = -95
+y = 46
+rot = 2
+
+[[object]]
 key = "object.line_rail"
 x = -94
 y = 46
 rot = 0
+
+[[object]]
+key = "object.line_track_up1"
+x = -94
+y = 46
+rot = 2
 
 [[object]]
 key = "object.line_rail"
@@ -1538,10 +1646,22 @@ y = 46
 rot = 0
 
 [[object]]
+key = "object.line_track_up2"
+x = -93
+y = 46
+rot = 2
+
+[[object]]
 key = "object.line_rail"
 x = -92
 y = 46
 rot = 0
+
+[[object]]
+key = "object.line_track_up1"
+x = -92
+y = 46
+rot = 2
 
 [[object]]
 key = "object.line_rail"
@@ -1550,16 +1670,34 @@ y = 46
 rot = 0
 
 [[object]]
+key = "object.line_track_up2"
+x = -91
+y = 46
+rot = 2
+
+[[object]]
 key = "object.line_rail"
 x = -90
 y = 46
 rot = 0
 
 [[object]]
+key = "object.line_track_up1"
+x = -90
+y = 46
+rot = 2
+
+[[object]]
 key = "object.line_rail"
 x = -89
 y = 46
 rot = 0
+
+[[object]]
+key = "object.line_track_up2"
+x = -89
+y = 46
+rot = 2
 
 [[object]]
 key = "object.line_rail"

@@ -126,7 +126,9 @@ eight tiles long, with `object.line_block` along the track so it is crossed only
 ground under it raised 0.5 m with ramps. Models: `client/models/line/`, built by `tools/blender/line_kit.py`.
 An underpass (`object.line_underpass`, model `cross/underpass`, built by `cross_kit.py`) is one non-blocking tile on the
 crest of an embankment, drawn 3.5 m deep over a road cut through it, because a model over more than one tile must stand
-on level ground; `line_block` tiles do its blocking (`docs/plans/2026-12-20-underpass.md`).
+on level ground; the cliffs of the cut do its blocking (`docs/plans/2026-12-20-underpass.md`). On the ramps the track is
+`object.line_track_tile`, `_up1` and `_up2`, one-tile pieces that rise 0, 1 or 2 steps (0.25 m) eastward, a falling tile
+being a rising one turned half way round; the culvert carries its own rails, and `TramCar.bed_at` lifts the car to match.
 
 ## Street tech
 Every area has some: public terminals (Read: notices that change with where you are, including where things are),
