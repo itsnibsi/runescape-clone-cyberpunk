@@ -83,6 +83,16 @@ func _ready() -> void:
 			add_child(over)
 			if _env != null:
 				_env.ambient_light_energy = 1.6
+			# The overlays: zones, grid, services and a legend, so the plan shows the rules, not just shapes.
+			var layer := CanvasLayer.new()
+			add_child(layer)
+			var overlay := PlanOverlay.new()
+			overlay.stalls = _plan_stalls
+			overlay.lamps = _plan_lamps
+			overlay.cables = _plan_cables
+			overlay.supports = _plan_supports
+			overlay.ground_gear = _plan_ground_gear
+			layer.add_child(overlay)
 		if arg == "--check":
 			check = true
 		if arg.begins_with("--shot="):
@@ -966,3 +976,136 @@ func _unhandled_input(event: InputEvent) -> void:
 			_rain.emitting = not _rain.emitting
 		elif event.keycode == KEY_ESCAPE:
 			get_tree().quit()
+
+## The plan overlays: street zones, a metre grid, the services and a legend, drawn over the
+## orthographic top view (`--plan`) so each layout element can be told apart from the rest.
+class PlanOverlay extends Control:
+	const CENTRE := Vector2(1.0, -3.0)
+	const HALF_HEIGHT := 26.0
+	const INK := Color(0.10, 0.12, 0.14)
+	const PAPER := Color(0.94, 0.91, 0.83)
+	var stalls: Array[Vector3] = []
+	var lamps: Array[Vector3] = []
+	var cables: Array = []
+	var supports: Array[Vector3] = []
+	var ground_gear: Array[Vector3] = []
+	var font: Font = ThemeDB.fallback_font
+
+	func _ready() -> void:
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _at(p: Vector2) -> Vector2:
+		var view := get_viewport_rect().size
+		var aspect := view.x / view.y
+		return Vector2(view.x * 0.5 + (p.x - CENTRE.x) / (HALF_HEIGHT * aspect) * view.x * 0.5,
+			view.y * 0.5 + (p.y - CENTRE.y) / HALF_HEIGHT * view.y * 0.5)
+
+	func _metres_per_pixel() -> Vector2:
+		var view := get_viewport_rect().size
+		return Vector2(HALF_HEIGHT * (view.x / view.y) / (view.x * 0.5), HALF_HEIGHT / (view.y * 0.5))
+
+	func _label(at: Vector2, text: String, size: int, color: Color) -> void:
+		for off: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+			draw_string(font, at + off, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(PAPER, 0.75))
+		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+	func _zone(x0: float, z0: float, x1: float, z1: float, fill: Color, label: String, label_at: Vector2) -> void:
+		var a := _at(Vector2(x0, z0))
+		var b := _at(Vector2(x1, z1))
+		draw_rect(Rect2(a, b - a), fill)
+		draw_rect(Rect2(a, b - a), Color(fill, minf(1.0, fill.a * 4.0)), false, 1.5)
+		_label(label_at, label, 13, Color(INK, 0.85))
+
+	func _dashed(a: Vector2, b: Vector2, color: Color, width: float, dash: float = 9.0) -> void:
+		var length := a.distance_to(b)
+		var n := maxi(1, int(length / dash))
+		for i in n:
+			var t0 := float(i) / n
+			var t1 := minf(t0 + 0.55 / n, 1.0)
+			draw_line(a.lerp(b, t0), a.lerp(b, t1), color, width)
+
+	func _draw() -> void:
+		var view := get_viewport_rect().size
+		# Metre grid, labelled every 10 m.
+		for x in range(-25, 31, 5):
+			var a := _at(Vector2(x, -33))
+			var b := _at(Vector2(x, 14))
+			draw_line(a, b, Color(INK, 0.09), 1.0)
+			if x % 10 == 0:
+				_label(Vector2(a.x + 3, view.y - 14), "x %d" % x, 11, Color(INK, 0.5))
+		for z in range(-30, 15, 5):
+			var a := _at(Vector2(-27, z))
+			var b := _at(Vector2(31, z))
+			draw_line(a, b, Color(INK, 0.09), 1.0)
+			if z % 10 == 0:
+				_label(Vector2(16, a.y - 4), "z %d" % z, 11, Color(INK, 0.5))
+		# Street zones.
+		_zone(-14.5, -5.0, -0.5, 3.3, Color(0.85, 0.5, 0.1, 0.09), "market square (shared surface)", _at(Vector2(-13.8, 2.7)))
+		_zone(-14.5, -5.0, -0.5, -2.2, Color(0.2, 0.55, 0.3, 0.09), "frontage walk", _at(Vector2(-6.0, -4.6)))
+		_zone(-16.0, 3.3, 31.0, 6.5, Color(0.2, 0.35, 0.6, 0.09), "cart route 3.2 m", _at(Vector2(4.0, 5.9)))
+		_zone(-20.5, -5.0, -14.5, -1.0, Color(0.1, 0.55, 0.55, 0.10), "utility compound", _at(Vector2(-20.2, -5.4)))
+		_zone(0.75, -33.0, 5.75, 0.5, Color(0.35, 0.35, 0.4, 0.07), "side lane", _at(Vector2(0.9, -20.0)))
+		# Market stalls, numbered, with their open front marked.
+		for i in stalls.size():
+			var p := stalls[i]
+			var a := _at(Vector2(p.x - 1.5, p.z - 1.3))
+			var b := _at(Vector2(p.x + 1.5, p.z + 1.3))
+			draw_rect(Rect2(a, b - a), Color(0.85, 0.62, 0.25, 0.35))
+			draw_rect(Rect2(a, b - a), Color(0.5, 0.3, 0.05), false, 1.5)
+			draw_line(Vector2(a.x, b.y), Vector2(b.x, b.y), Color(0.5, 0.3, 0.05), 3.0)
+			_label((a + b) / 2 - Vector2(4, -5), str(i + 1), 14, INK)
+		# Services.
+		for c: Array in cables:
+			var a := _at(Vector2(c[0].x, c[0].z))
+			var b := _at(Vector2(c[1].x, c[1].z))
+			if c[3] == "ground":
+				_dashed(a, b, Color(0.75, 0.42, 0.12), 2.0)
+			else:
+				draw_line(a, b, Color(0.55, 0.18, 0.12), 2.0)
+		for s in supports:
+			var p := _at(Vector2(s.x, s.z))
+			draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color(0.55, 0.18, 0.12))
+		# The corner pole, named, since the power crosses the street only there.
+		var pole := _at(Vector2(14.2, 7.6))
+		_label(pole + Vector2(8, -6), "P pole", 12, INK)
+		for l in lamps:
+			var p := _at(Vector2(l.x, l.z))
+			draw_circle(p, 5.0, Color(0.95, 0.75, 0.3))
+			draw_arc(p, 5.0, 0, TAU, 12, INK, 1.2)
+			_label(p + Vector2(7, 4), "L", 11, INK)
+		for i in ground_gear.size():
+			var p := _at(Vector2(ground_gear[i].x, ground_gear[i].z))
+			draw_circle(p, 6.0, Color(0.85, 0.55, 0.15))
+			_label(p + Vector2(-3, 4), "G" if i % 2 == 0 else "B", 11, INK)
+		# North arrow and scale bar.
+		var n := Vector2(view.x - 60, 40)
+		draw_colored_polygon(PackedVector2Array([n + Vector2(0, -18), n + Vector2(8, 12), n + Vector2(0, 6), n + Vector2(-8, 12)]), INK)
+		_label(n + Vector2(-6, 30), "N", 14, INK)
+		var mpp := _metres_per_pixel()
+		var bar := 10.0 / mpp.x
+		var s0 := Vector2(30, view.y - 70)
+		draw_line(s0, s0 + Vector2(bar, 0), INK, 3.0)
+		for i in 6:
+			var t := s0 + Vector2(bar * i / 5.0, 0)
+			draw_line(t - Vector2(0, 6), t + Vector2(0, 6), INK, 2.0)
+		_label(s0 + Vector2(bar + 10, 5), "10 m", 13, INK)
+		# Legend.
+		var box := Rect2(view.x - 330, view.y - 250, 300, 220)
+		draw_rect(box, Color(PAPER, 0.92))
+		draw_rect(box, INK, false, 1.5)
+		_label(box.position + Vector2(12, 22), "PLAN OVERLAY", 14, INK)
+		var rows := [["market square", Color(0.85, 0.5, 0.1, 0.35)], ["frontage walk", Color(0.2, 0.55, 0.3, 0.35)],
+			["cart route", Color(0.2, 0.35, 0.6, 0.35)], ["utility compound", Color(0.1, 0.55, 0.55, 0.35)]]
+		for i in rows.size():
+			var y := box.position.y + 40 + i * 22
+			draw_rect(Rect2(box.position.x + 12, y, 18, 12), rows[i][1])
+			draw_rect(Rect2(box.position.x + 12, y, 18, 12), INK, false, 1.0)
+			_label(Vector2(box.position.x + 38, y + 11), rows[i][0], 12, INK)
+		var y2 := box.position.y + 40 + rows.size() * 22
+		draw_line(Vector2(box.position.x + 12, y2 + 6), Vector2(box.position.x + 30, y2 + 6), Color(0.55, 0.18, 0.12), 2.0)
+		_label(Vector2(box.position.x + 38, y2 + 11), "overhead bundle on a support", 12, INK)
+		_dashed(Vector2(box.position.x + 12, y2 + 28), Vector2(box.position.x + 30, y2 + 28), Color(0.75, 0.42, 0.12), 2.0)
+		_label(Vector2(box.position.x + 38, y2 + 33), "ground duct", 12, INK)
+		draw_circle(Vector2(box.position.x + 21, y2 + 50), 5.0, Color(0.95, 0.75, 0.3))
+		_label(Vector2(box.position.x + 38, y2 + 55), "lamp", 12, INK)

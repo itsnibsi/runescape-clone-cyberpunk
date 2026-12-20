@@ -112,8 +112,11 @@ screenshot:
   generator off the cart route and 3 m from a stall, stall gaps 0.8-1.2 m. `PLAN_CHECK: OK (24 rules, 0 failed)`
   is the current state. A rule that cannot apply says so ("no shop in front of it") rather than passing on a
   sentinel number.
-- **`--plan`** renders an orthographic, evenly lit top-down view (`docs/world/market-pilot-plan.png`) to hold
-  against the blueprint.
+- **`--plan`** renders an orthographic, evenly lit top-down view with an overlay on it
+  (`docs/world/market-pilot-plan.png`): a 5 m grid with coordinates, the street zones tinted (market square,
+  frontage walk, cart route, utility compound, side lane), the numbered stalls with their open fronts,
+  the overhead bundles and ground ducts, cable supports, lamps, the generator/battery, a north arrow, a scale
+  bar and a legend. It is meant to be held against the blueprint.
 - **The fixes behind it:** lamps left the market strip; puddles and oil are irregular meshes, not scaled discs;
   smoke starts at each house kit's real chimney cap (local `w*0.45, ridge+1.5, -d*0.35`); the stall row moved off
   the frontage; overhead cable spans are anchored on walls, the pole and the compound.
