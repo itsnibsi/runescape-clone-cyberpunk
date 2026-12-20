@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: playtest
 milestone: m4
 depends: [2026-12-20-places-in-order.md]
 updated: 2026-12-20
 ---
 # The Line underpass: a road under the raised track, west of the junction
 
-Status: approved by the user with the recommended options (crest 3.5 m, ramps 12 tiles a side, road both ways); step 1 done. The model is approved by the user (`tools/blender/cross_kit.py` `underpass`, built, uncommitted,
+Status: approved by the user with the recommended options (crest 3.5 m, ramps 12 tiles a side, road both ways); steps 1 to 4 done, waiting for the user's walk and ride. The model is approved by the user (`tools/blender/cross_kit.py` `underpass`, built, uncommitted,
 previews `target/shots/underpass_*.png`). What is left is raising the Line there and cutting the road through it.
 
 ## Goal
@@ -73,3 +73,6 @@ Per step `studio check --changed`; steps 2 and 3 the world smoke and full `studi
   culvert has its own rails and ballast crown; `TramCar.bed_at` lifts cars and riders to the ramp and the 3.5 m crest, and
   `lift_at` now subtracts the node's own height. Checked: `content-check`, `map_export --check`, scenarios, a `--tram` shot
   on the ramp. Not yet checked: a rider carried over the span (`::arrive` from the car).
+- 2026-12-20 Step 4 done: a 3-wide gravel road from y 30 to 61 through the cut, a yard lamp at each end, eight weed tufts on the
+  banks. Checked: `content-check`, `map_export --check`, `studio godot world`, shots from the road and the ramp. Not
+  measured: frame time at the span, and a rider carried over it. To try: `::tele -100 40`, walk through; `::arrive` and ride in.
