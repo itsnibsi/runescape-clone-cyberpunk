@@ -27,14 +27,37 @@ Look and palette: `docs/world/world.md`. Maps and pieces: `maps.md`.
 
 ## Prop kit (the salvage-world set)
 The reusable props that make a place read as living inside a collapsed civilization. Built or cleaned once, used
-everywhere. Priority order is the five changes in `../world/art-direction.md` > Priorities; one prop at a time
-through the workbench (`models.md`), never a whole kit approved as a batch.
-- **Infrastructure:** generator, transformer, battery bank, power pole, junction box, conduit, comms mast, antenna,
-  water tank, solar array, ventilation unit, AC unit.
-- **Technology:** terminal, vending machine, holographic sign, security camera, broken robot, server rack, medical
-  machine, scanner.
-- **Salvage:** scrap pile, e-waste heap, industrial container, fuel drum, chemical container, cable spool, vehicle parts.
-- **Detail:** warning signs, meters, gauges, valves, pipes, hanging cables, tarps, sandbags, floodlight.
+everywhere. Priority order is `../world/art-direction.md` > Priorities; one prop at a time through the workbench
+(`models.md`), never a whole kit approved as a batch.
+
+Ranked kit (storyboard review, 2026-12-20). Most models already exist in `client/models/salvage/` (defined in
+`content/data/objects/salvage.toml`); the remaining work is mostly material variants, thickening and placement,
+not remodelling. Each key prop needs dead / repaired / functioning material variants (same mesh).
+
+| # | Item | Silhouette + light | Where it goes |
+|---|---|---|---|
+| 1 | Cable bundles + wall conduit | Sagging 3-strand arcs ≥10 cm across against sky; no own light | Overhead on every street; generator to buildings |
+| 2 | Cold ground set: asphalt, puddle, oil stain, painted line, kerb/drain | Flat; puddles mirror amber/cyan | Settlement floors; replaces warm bare ground |
+| 3 | Screen materials: dark cracked glass, cyan glyph blocks, amber-edged terminal | Small emissive glyphs, never blank white | Terminals, vending, ads, med bay |
+| 4 | Substation (+fence, cyan-seam variant) | Gantry + busbars; cyan confined to seams, ~3 m spill | One per settlement, at the edge of the square/street |
+| 5 | Power pole + transformer | Tallest thin silhouette, insulators | Street spine; cable anchor |
+| 6 | Generator + battery bank (placed as a pair) | Blocky, chimney, fan; one amber pilot light | Behind stalls/houses; the visible source of the light |
+| 7 | Roof-tech cluster: AC box + fan, vent stack, dish, whip antenna, mini solar | Small boxes breaking the cottage roofline | Every repaired building, 1-2 items per roof |
+| 8 | Junction and meter boxes | Chest-height wall boxes, conduit up and down | Street-facing walls |
+| 9 | Terminal (stand and wall variants) | Human-height post, cyan glyph screen | Corners, clinic, ticket office |
+| 10 | Caged work light / tube light (floodlight reskin) | Bare fixture, hard amber pool | Under awnings; replaces string-light grammar |
+| 11 | Vending machine | Tall box, warm interior sliver | Recessed in a doorway, never freestanding |
+| 12 | Container shop unit | Ribbed box, cut window, light inside | Market edges; makes street walls |
+| 13 | Camera pole | Thin pole, one cyan/red dot | Junctions and checkpoints only |
+| 14 | Scanner arch | Doorway frame, cyan top bar | Clinic door, checkpoint, City entry |
+| 15 | Holo/ad sign (dead faded + one lit variant) | Glyph panel on a bracket | Above shops; dead versions common, lit rare |
+| 16 | Solar array (dark reflective material) | Tilted slab grid | Roofs, siding and solar-field edges |
+| 17 | Water tank / comms mast | Landmark silhouette; mast one red dot | Settlement edge, visible on entry |
+| 18 | Server rack (emissive-dot material) | Tall dark slab, dot grid | Data centre, bank vault |
+| 19 | Med bay | Bed, lamp and clean column, cyan screen | Clinic, visible through the doorway |
+| 20 | Dead filler: broken robot, e-waste, cable spool, fuel drum, warning signs | Low silhouettes, no light (robot: one dying red dot) | Edges and corners; density without hiding clickables |
+
+People items (prosthetic forearm, visor band, jaw plate, spine port, pack, badge) are listed in `characters.md`.
 
 ## Where files go
 - Imported assets: `client/assets/third_party/` (inside the project so Godot can load them).

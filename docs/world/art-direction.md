@@ -19,6 +19,11 @@ What they communicate is a rural settlement: wooden houses, warm lanterns, grave
 peaceful isolation. Those are fantasy and survival cues. What is missing is evidence of the advanced civilization
 that came before, and the inequality that followed it.
 
+Storyboard review (2026-12-20) added: warm pale ground with no road/kerb/drain hierarchy reads as desert
+floor; an empty skyline gives no background layer; every window lit at once reads dollhouse, not lived-in;
+blank white screens read placeholder; and no large-scale cue (loco, truck, gantry) sets the civilization's scale.
+Ground, light and cables are fixed before new models.
+
 **Do not rebuild everything.** Change what the objects say, and where the light comes from.
 
 ## Three technology layers
@@ -36,16 +41,24 @@ Rules:
 - One object can carry the story: a broken station with one working identity scanner; a shack with a corporate
   security terminal; a clinic of rust around one machine nobody understands.
 - Tell the layer through material and light, not through a label.
+- **Read by surface, not colour alone:** dead = broken silhouette (tilted, missing panel, cracked dark glass);
+  repaired = mismatched parts (three materials on one prop, exposed cable); functioning = sealed smooth shape
+  with one emissive seam or screen. Build each key prop in all three material variants (same mesh, swapped
+  materials) rather than modelling three versions.
+- **Mix by count:** frontier about 60 dead / 35 repaired / 5 functioning; the City inverts it.
 
 ## Palette
 Base environment:
 
 | Colour | Hex | Role |
 |---|---|---|
-| Charcoal | `#20252B` | deepest shadow, screen faces, asphalt |
+| Charcoal | `#20252B` | deepest shadow, screen faces |
+| Asphalt | `#2B3036` | settlement ground, roads (never wilderness soil) |
+| Concrete | `#6E7276` | kerbs, slabs, patch bases |
 | Steel | `#394047` | structural metal, concrete in shade |
-| Rust | `#59483D` | dead metal, earth, weathered paint |
+| Rust | `#59483D` | dead metal edges and streaks (never whole ground or buildings) |
 | Dusty green | `#68705B` | vegetation, patina, faded industrial paint |
+| Pale composite | `#C9CBC4` | functioning shells only, small shapes (never frontier-large) |
 
 Technology and light:
 
@@ -54,22 +67,33 @@ Technology and light:
 | Cyan | `#00D9D0` | working electronics, terminals, corporate tech, clean power | as general decoration |
 | Acid green | `#C7FF48` | biological tech, toxic growth, scavenged instruments, hydroponics | in a corporate-clean place |
 | Magenta | `#F05BCE` | nightlife, underground markets, ads, the City, certain factions | in the wilderness or a dead place, except one far sign |
-| Amber | `#FF9D43` | human settlement light, old industry, improvised power, sodium lamps | as a "tech" colour |
+| Amber | `#FF9D43` (sodium street light `#FF8C38`) | human settlement light, old industry, improvised power | as a "tech" colour or screen colour |
+| Warm interior | `#FFC98A` | lit windows and interiors at about 60% intensity, with mullions or shelf silhouettes | blown white |
 | Red | `#E04A3A` (ours) | hazards, hostile systems, warnings, quarantine | as a mood wash |
 
 **Weighting (a guide, not a formula):** about 70% restrained environmental colour, 20% practical warm lighting and
-10% saturated technological accent. Regions shift it (below). One saturated accent in a view is usually enough; two
-when they tell a story (the amber shack, the cyan scanner).
+10% saturated technological accent, judged by surface area at noon. At 7 pm the frontier reads closer to 80/17/3
+by lit area, because emissives dominate a dark frame. Regions shift it (below). One saturated accent in a view is
+usually enough; two when they tell a story (the amber shack, the cyan scanner). Cyan is an enclosed object at
+2-5% of frame pixels with spill radius about 3 m, never a room wash; magenta and cyan never share a frontier view.
 
 The interface keeps amber for selection; the world uses amber for human light.
 
 ## Lighting
 - **Local, not global.** Pools of light with dark between them; a warm pool under a shop window, not an even glow.
+  Lit ground about 30% of a settlement frame, with dark gaps wider than the lamps.
+- **Cold base light.** Ambient/sky is desaturated blue-grey (about `#2E3B47`); orange comes from fixtures, never
+  from global light. Sodium `#FF8C38` is street light; warm interior `#FFC98A` is windows and rooms.
+- **Dark windows are a rule.** 30-50% of windows in any street are unlit (`#151A1F`); all-lit reads dollhouse.
 - **Contrast is the point.** Lit and unlit areas; the dark is what makes the light mean something.
-- **Emissive technology.** Screens, indicators, busbars, holograms: small and purposeful.
-- **Subtle atmosphere.** Fog and haze, drifting dust or smoke, light in the air (the existing effect), rain and wet reflections.
+- **Emissive technology.** Screens, indicators, busbars, holograms: small and purposeful, always in a housing.
+  Cyan spill radius about 3 m; screens show glyphs or cracked dark glass, never blank white.
+- **Subtle atmosphere.** Cool grey-blue fog and haze (it catches light, it does not tint orange), drifting dust
+  or smoke, light in the air (the existing effect), rain and wet reflections: puddle and oil decals stretch
+  amber/cyan vertically on asphalt.
 - **Light pollution** around industrial and corporate areas: a dome or band of colour on the horizon.
-- **Occasional failure.** A flicker, a stuttering lamp, a rolling screen; never so much that it hurts readability.
+- **Occasional failure.** One flickering or stuttering lamp per street at most, a rolling screen; never so much
+  that it hurts readability.
 - **Darker outside settlements.** The wilderness is dark; settlements are islands of light.
 - **A landmark is identifiable by its light from a distance:** the signal box, the transformer, a mast, the arc, the Stack.
 - **Readability first.** Interactables are lit or outlined; never hide a quest object in darkness.
@@ -89,6 +113,8 @@ Cables are one of the cheapest and strongest ways to make a place read as techno
 - Overhead between buildings, along walls, coiled at poles, hanging in loops, disappearing into a cellar, culvert or the ground.
 - They connect things: generator to building, building to stall, stall to the vendor who needs power. If a building is
   lit, the player should be able to find out why.
+- **Thick enough to see:** overhead runs are bundles of at least three strands, about 10 cm across, or they vanish
+  at gameplay distance; wall conduit bundles read at street level. Thin single lines are detail, not composition.
 - A power pole is a landmark: transformer, insulators, sagging lines, a warning sign.
 - Cables are the settlement's visible nervous system; use them to tie a primitive building into the world.
 
@@ -115,6 +141,20 @@ distance. Keep that.
 | Underground and data centre | functioning and dead | server racks, a sealed door, an AI core | racks, cooling, emergency lights, terminals, cables | cyan, red emergency, dark | old systems still running with nobody left to own them |
 | Medical and clinic | repaired and functioning | one impossible machine | beds, lamps, monitors, cabinets, implants | warm white and cyan | care improvised around a machine nobody understands |
 | Checkpoint | dead and functioning | a scanner that still works | barricade, broken robot, cameras, warning signs | red and cyan | order outlived the state that gave it |
+
+Composition notes for the six place types designed first (storyboard review, 2026-12-20):
+- **Market street:** stalls, containers and shopfronts make a street wall on both edges, never objects on an
+  open plaza; overhead cable bundles tie generator to stalls; dark ground between light pools.
+- **Rail junction:** the track corridor runs diagonally as background, cabinets/platforms as midground rhythm;
+  mostly dark, with the lit signal box and one working signal as the lights.
+- **Homes + clinic:** functioning tech is denied to homes (battery walls, meters, dishes instead) and concentrated
+  in the clinic's one clean med bay, visible through a wide doorway; cables drop from poles to meters.
+- **Underground / data centre:** enclosure does the work — rack walls, cable bundles wall to wall, wet concrete
+  reflections, cyan dot-emissives and red emergency in near-dark, no skyline.
+- **Hydroponics farm:** glasshouse as the street wall; tank-to-bay-to-barn pipe and cable runs connect the place;
+  acid-green grow strips spill through patched glass, amber kept to the farmhouse door.
+- **Corporate city (later):** vertical blocks with lit sign bands and checkpoints, functioning dominant with
+  repaired service layers at street level; never dotted-window pixel grids.
 
 ## Faction visual families
 Not new factions: a shared language of materials, light and silhouette, mapped onto the existing `factions.md`.
@@ -201,11 +241,39 @@ The Rust Belt is the frontier; the City is the payoff. Do not pull the City's de
 leave the City without the frontier's human warmth.
 
 ## Priorities
-1. One technological landmark per settlement (the substation, mast or tower).
-2. Visible infrastructure: cables, antennas, pipes, terminals, cameras, junction boxes.
-3. Lighting and palette: less uniform orange, more contrast, emissive tech, darker edges.
-4. Visibly cyberpunk people: low-grade augmentations, faction silhouettes.
-5. Replace generic village props with salvage-world props: containers, batteries, e-waste, industrial drums.
+Cheapest wins first, before new models:
+1. Ground and light: cold asphalt, puddles/oil, pools against dark, dark windows, no global orange.
+2. Cables and roof tech: thick overhead bundles connecting sources to lit things, conduit, dishes, AC, vents.
+3. One technological landmark per settlement (the substation, mast or tower), visible from its edge.
+4. Signage and screens: glyph/cracked-glass materials, dead faded signs beside one lit sign.
+5. Visibly cyberpunk people: low-grade augmentations, faction silhouettes (see `../design/characters.md`).
+6. Replace generic village props with salvage-world props: containers, batteries, e-waste, industrial drums
+   (ranked kit in `../design/assets.md`).
+
+## Screenshot tests
+A frame fails if any of these fail; a caption must never be needed to pass:
+1. **2-second test:** a stranger shown the frame for 2 s says a settlement powered by old technology.
+   Fail: village, desert, cozy, or generic sci-fi city.
+2. **20 m in rain at 7 pm:** the landmark, the powered stall/shop and one interactable are namable by
+   shape or light at gameplay distance.
+3. **Which layer is that?:** one dead, one repaired and one functioning object are identifiable by surface
+   and light alone.
+4. **If it is lit, find out why:** every pool of light traces to a housing and a source (generator,
+   substation, cable) within 3 s. Fail: orphan glow or blank white screen.
+5. **Accent budget:** at most two saturated hues beyond the base neutrals in a frontier frame, cyan at most
+   about 5% of pixels, magenta zero, red only as dots.
+
+## Risks and guardrails
+- **Wasteland:** rust, wood and amber creep back. Guard: cold ground, metal/glass proportion, wood only
+  where timber survives, test 5.
+- **Synthwave:** cyan and magenta together, purple sky, broad cyan wash, dotted windows. Guard: one accent
+  per frontier view, enclosed cyan sources, blue-grey sky, magenta locked to the City and underground.
+- **Generic sci-fi:** white panels and sleek props spread everywhere. Guard: functioning stays rare and
+  sealed; the 60/35/5 frontier mix; chunky silhouettes first.
+- **Cozy survival:** string lights, every window lit, clutter hiding clickables. Guard: caged work lights,
+  mandatory dark windows, density at edges only.
+- **Military compound:** cameras, scanners and barriers as default dressing. Guard: those belong to junctions,
+  clinic doors and the City; civilian repair is the frontier default.
 
 ## What this is not
 - Not neon everywhere. Not "generic synthwave".

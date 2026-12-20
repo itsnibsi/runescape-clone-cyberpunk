@@ -63,3 +63,8 @@ After sundown, sodium lamps as the main light (`docs/design/maps.md`), but not t
 Belt's salvage frontier: amber human light over rust, concrete and tarps; one working cyan thing people depend on (the
 signal box relay, a terminal, the platform scanner); dead screens, cables and patched power everywhere; moss and oil in
 the cracks. Neon only as a rare City-made sign. Three layers, palette and rules: `art-direction.md`.
+
+Composition (storyboard review, 2026-12-20): the track corridor runs diagonally through the background as the
+scale cue, with cabinets, barriers and cargo stacks as a midground rhythm along it; the town is mostly dark,
+with the lit signal box and one working signal (red/green) plus a single cyan relay/screen as its lights.
+Cold asphalt and puddles on the ground, dark windows mixed with lit ones (`art-direction.md` > Lighting).

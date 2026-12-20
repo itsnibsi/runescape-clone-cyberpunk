@@ -69,12 +69,21 @@ for panel titles, IBM Plex Mono for chat and messages (`client/assets/third_part
   (`godot --headless --path client -s res://tools/make_ui_textures.gd`, then `godot --headless --import --path client`, then
   commit the PNGs). Without the import a new texture loads as nothing ("No loader found") and its frame is simply not drawn.
 
-**Planned skin (2026-12-20, not built):** keep the layout and the RS3 blend, restyle the panels as an operating system
-recovered from the old civilization: charcoal faces, thin cyan borders, amber warnings, small mono data labels and
-signal indicators. Window titles and empty states can carry the fiction (inventory as a storage manifest, skills as an
-operating profile, journal as a contract database, map as recovered satellite mapping, bank as secure storage, trade
-as a local network, dialogue as a channel). Readability comes first: no scanlines, stickers or tape unless the user
-asks. Parked until the world slice reads right (`../backlog.md`).
+**Planned skin (2026-12-20, not built; specified by the storyboard review the same day):** keep the layout and the
+RS3 blend, restyle the panels as an operating system recovered from the old civilization. Faces go from the warm
+brown gradient to cold charcoal `#20252B` at about 92% opacity; the 3 px steel frame (`#394047`) stays. Cyan
+`#00D9D0` is a 1 px inner hairline on the **active/focused panel only** — never a cyan frame on every window, and
+never every progress bar cyan: XP and health keep their own colours, cyan is reserved for implant charge and tech
+readouts. Amber `#FF9D43` keeps its present job only (selection, hover, armed, drag targets, warnings); red stays
+health/danger.
+
+Titles stay findable (storyboard review): the familiar name leads, a small mono micro-label carries the fiction —
+`INVENTORY · STORAGE MANIFEST`, `SKILLS · OPERATING PROFILE`, `JOURNAL · CONTRACT DATABASE`,
+`MAP · RECOVERED SATELLITE`, `BANK · SECURE STORAGE`, `TRADE · LOCAL NETWORK`, dialogue as a channel. Mono
+(IBM Plex Mono) is for data labels, numbers and chat; Inter stays body text, Barlow Condensed titles. Signal/power
+readouts (`SIGNAL 87% · POWER 12%`) live in panel footers only. Readability comes first: no scanlines, stickers,
+tape or flicker unless the user asks; respect Reduce flicker. Parked until the world slice reads right
+(`../backlog.md`).
 
 The right-click menu opens with a small "CHOOSE OPTION" caption. The minimap's run orb is a ring on a dark disc in its token colour from `ui_theme.gd`, with the figure inside and its name in
 the tooltip. Health, adrenaline and implant charge are bars on the ability bar.
@@ -271,8 +280,9 @@ From the project brief: what the game is meant to be. The rest of this file desc
   RS3's plain panels, with our own art. **No stickers, tape or scanlines.**
 - Dark, slightly see-through faces; muted amber only for what is selected, hovered or being edited.
 - **Recovered-OS framing** (2026-12-20, `../world/art-direction.md`): the interface is technology from the old
-  civilization, still running, not a clean modern app. Thin cyan borders and mono data labels as the tech accent;
-  amber stays for selection, hover and editing; dark charcoal faces. Readability first.
+  civilization, still running, not a clean modern app. Cold charcoal faces; cyan `#00D9D0` only as a 1 px hairline
+  on the active/focused panel and for implant/tech readouts, never on every bar; mono data labels as micro-labels
+  under the familiar title; amber stays for selection, hover and editing. Readability first (detail in > Look).
 - Typography must be legible first: Inter; the condensed and monospaced faces only for titles and screen text.
 - One theme (`client/scripts/ui/ui_theme.gd`) plus 9-slice textures, so every panel shares one look.
 

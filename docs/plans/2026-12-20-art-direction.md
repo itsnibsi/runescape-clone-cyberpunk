@@ -54,6 +54,26 @@ Unless another file is named, ">" means a section of `world/art-direction.md`.
 | 15. Five biggest changes | **Adopt** as the priority order. | > Priorities |
 | 16. Preserve the RuneScape readability | **Adopt as a hard rule.** | > Silhouette and readability |
 
+## Storyboard review (2026-12-20, second pass)
+A senior-art-director review of the four boards, the pilot street and the live market frame. Verdict: the premise
+and the three layers stand; the kit's surfaces and the composition were the weak points, not the models.
+Decisions written into the owning docs:
+- **Ground and light first** (cold asphalt/puddles, pools against dark, dark windows, no global orange),
+  then cables and roof tech, then signs/screens, then people, then new props: `world/art-direction.md` >
+  Priorities, Lighting, Palette (asphalt `#2B3036`, concrete `#6E7276`, pale composite `#C9CBC4`, warm interior
+  `#FFC98A` added; 70/20/10 judged at noon, frontier night about 80/17/3).
+- **Layers by surface** (dead = broken silhouette, repaired = mismatched parts, functioning = sealed + one
+  emissive seam), built as material variants of one mesh; frontier mix about 60/35/5: `art-direction.md` >
+  Three technology layers; `design/models.md` (readable at the game camera).
+- **Kit:** the 20 ranked props in `design/assets.md` > Prop kit; most models exist, the work is variants,
+  thickening (cable bundles) and placement.
+- **Pilot street:** frame-by-frame priority order in `world/market-town.md`; substation cyan spill pulled back
+  to seams and a ~3 m pool.
+- **People:** the six worn-gear silhouettes and the 20 cm rule in `design/characters.md`.
+- **Interface:** cyan restricted to a 1 px hairline on the active panel and tech readouts, dual familiar/mono
+  titles, in `design/interface.md` > Look.
+- **Pass bar:** the five screenshot tests and the risk guardrails in `art-direction.md` > Screenshot tests.
+
 ## Phases
 0. **Docs.** `world/art-direction.md` plus the updates it lists. Done in this branch.
 1. **Reference sheet.** 10 environment, 10 building, 10 prop and 5 character references, a material board and the
@@ -63,19 +83,24 @@ Unless another file is named, ">" means a section of `world/art-direction.md`.
    materials, roofs, lighting, props, signs and electrical infrastructure; add the substation landmark and cable runs;
    one stall lit because of it. Before and after from the same camera. **First live pass 2026-12-20:** 14 salvage
    objects placed in the market (`outskirts.tscn`), the glowing ones lit; the stall layout is unchanged.
+   **Next (storyboard review):** the frame-by-frame order in `market-town.md` — ground/light, foreground
+   generator cluster, substation with seams-only cyan, thick cable bundles, roof tech, glyph screens.
 3. **The salvage-tech kit.** 20 to 30 reusable props, one at a time through the workbench: generator, transformer,
    battery, power pole, junction box, terminal, vending machine, antenna, container, camera, pipe, holographic sign.
    **Started 2026-12-20: 26 models in `tools/blender/salvage_kit.py`, `client/models/salvage/`, defined in
    `content/data/objects/salvage.toml`; boards `world/art-direction-board-salvage.png` and
    `art-direction-board-salvage-details.png`.** Measured: 96 to 1,036 triangles a model, 9,096 in total, at most two
    materials each (solid plus glow).
-4. **People.** Silhouettes for the six families, faction uniforms, low-grade augmentations.
-5. **The interface skin.** Keep every panel and layout; restyle as recovered tech.
+4. **People.** Silhouettes for the six families, faction uniforms, low-grade augmentations — the first build
+   list (worn gear on the existing builds, 20 cm rule) is in `design/characters.md`.
+5. **The interface skin.** Keep every panel and layout; restyle as recovered tech — specification (cyan hairline
+   on the active panel only, dual titles) in `design/interface.md` > Look.
 6. **Environmental storytelling.** The vignette set, placed in the town and along the Line.
 7. **Look into progression.** Settlement power, cybernetics, salvage loops: only what a plan picks up.
 
 ## Done when
-The market town, from the same camera, reads as cyberpunk post-apocalyptic without a caption, and the kit is reused in
+The market town, from the same camera, reads as cyberpunk post-apocalyptic without a caption — it passes the
+five screenshot tests in `world/art-direction.md` > Screenshot tests — and the kit is reused in
 Brakeman's Cross, Cokeworks and Pleasant Acres without redoing them from nothing.
 
 ## Out of scope (parked in `backlog.md`)

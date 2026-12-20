@@ -45,6 +45,11 @@ origin and facing of what it replaces, so placing it is a change of model path.
 - **Where the light goes.** One or two small emissive parts with a meaning (cyan working, amber human, red hazard),
   not a glowing box; judge it in game light with the rest of the kit.
 - **What it connects to.** Cables and pipes must land on something, in the model or on the map.
+- **Readable at the game camera, not just on the bench** (storyboard review, 2026-12-20). Judge it at gameplay
+  distance in game light: overhead cables are bundles of at least three strands (about 10 cm across) or they
+  vanish; screens show glyphs or cracked dark glass, never a blank white panel; a layer must read by surface
+  (dead = broken silhouette, repaired = mismatched parts, functioning = sealed shape with one emissive seam),
+  not by caption. Variants of one prop are material/content variants of the approved mesh, judged again in light.
 
 ## Building it
 - Metres, Z up, facing -Y; the origin is the middle of the south-west tile of the footprint.

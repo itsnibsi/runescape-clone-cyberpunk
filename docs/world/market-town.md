@@ -29,6 +29,30 @@ From `art-direction.md` and `../plans/2026-12-20-art-direction.md`. Same camera 
 
 `pilot-street-before-after.png` is the composition study: the same camera and the same shells, before and after the salvage layer, with detail crops. It is a look study, not the game and not a layout decision; the point is the contrast between the warm human layer and the one working cyan machine.
 
+## Pilot street, frame by frame (storyboard review, 2026-12-20)
+Same camera, same shells as the §2 market frame. Order is priority: light and ground first, props second,
+new models last. The pilot image's substation cyan spill washes a whole wall; pull it back to busbar seams
+and a ground pool of about 3 m.
+
+1. **Frame-wide (first):** kill uniform orange ambient for a cold base (`#2E3B47`); retint ground to cold
+   asphalt `#2B3036` with puddle/oil decals; darken 30-50% of windows; warm interiors `#FFC98A` at about 60%
+   with mullions, none blown white.
+2. **Foreground:** move the centre wooden stall to the left edge, angled about 30 degrees; replace the string
+   lights with caged work lights over the stalls. Bottom-right corner: generator + battery bank framing the
+   shot, its cable leaving frame — the viewer's first answer to "why is it lit?"
+3. **Midground:** substation at the left-mid edge of the square (cyan seams only); overhead cable bundles
+   (three strands minimum) from substation to stalls and right-hand houses; terminal against the right
+   shopfront wall; vending machine recessed in that doorway. People: technician at the generator, vendor
+   with a prosthetic forearm at the one lit stall, one civilian with a visor band crossing the square.
+4. **Background:** roof tech on every shell (AC box, dish, vent, small solar panel); comms mast silhouette
+   above the roofline centre-left; a dead loco or crane silhouette far right; the broken arc kept, dimmer,
+   one small cyan dot.
+5. **Edges and signs (last):** kerb/drain line and cable-trench covers along the fronts; e-waste, spool and
+   drums low in corners only; the holo sign gets cyan glyphs and an edge (one lit sign per street), a dead
+   faded sign opposite. Centre stays clear so clickables read.
+
+Pass bar: the five screenshot tests in `art-direction.md` > Screenshot tests, shot from this camera.
+
 ## The first live salvage pass (2026-12-20)
 The market in `outskirts.tscn` now has 14 salvage objects from the new kit: the substation on the canal edge, a power pole, a terminal, a vending machine, a battery bank, a generator, a floodlight, a holo sign, an e-waste pile, a broken robot, a fuel drum, warning signs, a tarp stack and sandbags. The glowing ones have `.tscn` wrappers with coloured lights, so they light the ground they stand on. It is a first pass, not the full pilot: the layout around the stalls is unchanged, and the props are placed at the edges of the square. `market-salvage-pass.jpg` is the in-game square after it.
 

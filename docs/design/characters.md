@@ -25,6 +25,27 @@ tools), technician (goggles, belt, apron), mercenary (reinforced shoulders, viso
 low-grade mod), corporate remnant (identical, clean, advanced gear), outcast (asymmetric, exposed machinery). They
 are NPC roles more than classes; an NPC takes the family its job suggests (dockhand, medic, clerk, guard).
 
+**Silhouette rule:** a modification must change the silhouette by at least about 20 cm, or it will not read at
+20 m in rain. An eye lens alone fails; pair it with a goggle/visor band. A mod is a worn model on the existing
+sockets (head, hands, back, body_part above), plus a repaint by material name — no new skeletons.
+
+First build list (storyboard review, 2026-12-20; worn gear, cheapest first):
+- **Salvage technician:** bulky pack, headlamp, thickened prosthetic forearm (segmented steel sections and joint
+  spheres, one amber charge dot), utility belt of tools. Reads: broad shoulders, rectangle pack.
+- **Civilian / vendor:** ordinary clothes with one low-grade mod — goggle band with a cyan lens bar, or a pale
+  jaw-plate panel. Reads: normal figure, one hard metal/tech detail.
+- **Medic:** clean apron over rust clothes, spine-port strip down the back with a cable to the med bay, lamp head.
+- **Corporate guard / clerk:** identical clean pale uniform (`#C9CBC4`), shoulder pads, visor band, one cyan
+  chest badge. No dirt: cleanliness and identical silhouettes are the signal.
+- **Fixer (underground):** asymmetric hood or mask, relay pack with a whip antenna, forearm terminal (small cyan
+  screen panel, thickened to read). Dark teal/black; magenta only as a tiny strip, underground and in the City.
+- **Bio-grown farmer:** tank pack with two canisters and tubes, acid-green sensor dots, heavy gloves.
+
+Faction read at a glance, over the existing families in `../world/art-direction.md` > Faction visual families:
+clean corporate = pale composite + cyan seams/badge + identical shapes; salvage = rust/amber + mismatched layers
++ packs; underground = black/teal + masks + antennae; bio-grown = dusty green + acid-green dots + tubes/tanks.
+The faction palette shows in signage, paint and one or two worn items, not in recolouring the whole figure.
+
 ## Cybernetics
 Ordinary people wear ordinary modifications: a repaired hand, a lens, a jaw plate, a spine port, a breathing rig, a
 socket. High-end augmentation is the exception, not the default. Gear attachment points already exist (above), so a
