@@ -50,7 +50,7 @@ impl Ground {
     }
     fn steps(&self, x: i32, y: i32) -> i32 {
         let h = [(0, 0), (1, 0), (0, 1), (1, 1)].map(|(dx, dy)| self.corner(x + dx, y + dy));
-        h.iter().max().unwrap() - h.iter().min().unwrap()
+        h.iter().fold(h[0], |a, &b| a.max(b)) - h.iter().fold(h[0], |a, &b| a.min(b))
     }
     fn mean_metres(&self, x: i32, y: i32) -> f32 {
         let h = [(0, 0), (1, 0), (0, 1), (1, 1)].map(|(dx, dy)| self.corner(x + dx, y + dy));
@@ -441,8 +441,8 @@ pub fn run(
     // One-tile corridors on reachable ground.
     let shut = |x: i32, y: i32| !reached.contains(&TileCoord::new(x, y, 0));
     let mut pinch_runs: Vec<(usize, (i32, i32), &str)> = Vec::new();
-    let (mut ew, mut ns): (HashSet<(i32, i32)>, HashSet<(i32, i32)>) =
-        (HashSet::new(), HashSet::new());
+    let mut ew = HashSet::<(i32, i32)>::new();
+    let mut ns = HashSet::<(i32, i32)>::new();
     for t in reached
         .iter()
         .filter(|t| t.plane == 0 && inside(area, t.x, t.y))

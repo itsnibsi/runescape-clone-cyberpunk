@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_area.gd" id="1_reuta"]
+[ext_resource type="Script" path="res://addons/map_export/nodes/map_ground.gd" id="6_cause"]
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_paint.gd" id="2_aetui"]
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_object.gd" id="3_cb63y"]
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_npc_spawn.gd" id="4_b4qqo"]
@@ -16,6 +17,12 @@ area = "end_of_road"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 512, 0, 64)
 script = ExtResource("2_aetui")
 rows = PackedStringArray("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmdddwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmdddwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmdddwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmdmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmdddwwwwwwwwwww", "dddddmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmdddwwwwwwwwwww", "dddddmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwww", "ddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwww", "dwwwwdddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddwwwwwwwwwwwww", "wwwwwwwddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwww", "wwwwwwdddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmmdddwwwwwwwwwwwwww", "wwwwwwwwdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwww", "wwwwwwwddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwww", "wwwwwwwwdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwww", "wwwwwwwwwdmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwww", "wwwwwwwwwdmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwww", "wwwwwwwwwdddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwww", "wwwwwwwwdddwddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwww", "wwwwwwwwdwddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwww", "wwwwwwwwwwddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwww", "wwwwwwwddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwww", "wwwwwwddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddwwwwwwwwwwwwwwwwww", "wdwdddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwww", "ddddmdddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwww", "ddddmddmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddwwwwwwwwwwwwwwwwwww", "ddddmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwwww", "ddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwwww", "mmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwwww", "mdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmddmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmddmmmmmmmmmmmmmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmgmmmmggmggmmmmgmmmmgmmmmmmmmmmmmmmmmmmmmmgmmgggmmdddwwwwwwwwww", "gggggggggggggggggggggggggggggggggggggggggggggggggggdddwwwwwwwwww", "gggggggggggggggggggggggggggggggggggggggggggggggggggdddwwwwwwwwww", "gggggggggggggggggggggggggggggggggggggggggggggggggggdddwwwwwwwwww", "gggggggggggggggggggggggggggggggggggggggggggggggggggdddwwwwwwwwww", "gggggggggggggggggggggggggggggggggggggggggggggggggggdddwwwwwwwwww", "gggdmmmggmmmgmmmmmmmmgggmmmmmmmmmmmmggggmmmgmmgggmmdddwwwwwwwwww", "dddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "ddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "ddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mdddddddddddddmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "dddddddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "dddddddddddddddddddddddmmdmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "dddmmmmmmmmmmmddddddddddddddmmdmmmmmmmmmmmddddddddddddwwwwwwwwww", "dmmmmmmmmmmmmmmmddmdddddddddddddddddddddddddddddddddddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddddddddddddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddmmmmdddmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmddddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmdddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mddmmmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "ddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwww", "mddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwww", "ddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwww", "dmmddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwww", "mmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwww", "mmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwww", "mmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddmmmmmdddwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddmmmmmdddwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddmmmmmdddwwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddmmmmmmdddwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddmmmmmdddwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddmmmmdddwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddmmmmdddwwwwwwwwwwwwwwwwww", "mmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmddmmdmmmmmmmdddwwwwwwwwwwwwwwwww", "mmmmmmmdmmmmmmmmmmmmmmmmmmmmmmmmddmddddmmmmdddwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmddmmmmdddwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmddddmmmdddwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmmdddwwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmdddwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddwwwwwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwww", "mmmmmmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwww", "mmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwwww", "mmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mmmmddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mdmdddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwwww", "mdmdddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww", "mmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwww", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwww")
+
+[node name="Causeway" type="Node3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 560, 0, -44)
+script = ExtResource("6_cause")
+surface = "gravel"
+size = Vector2i(16, 5)
 
 [node name="Objects" type="Node3D" parent="." unique_id=275751793]
 
@@ -259,8 +266,88 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 559.5, 0, -46.5)
 script = ExtResource("3_cb63y")
 key = "object.rail"
 
+[node name="CityRail560" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 560.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail561" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 561.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail562" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 562.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail563" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 563.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail564" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 564.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail565" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 565.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail566" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 566.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail567" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 567.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail568" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 568.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail569" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 569.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail570" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 570.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail571" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 571.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail572" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 572.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail573" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 573.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail574" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 574.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
+[node name="CityRail575" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 575.5, 0, -46.5)
+script = ExtResource("3_cb63y")
+key = "object.rail"
+
 [node name="DerailedWagon" type="Node3D" parent="Objects" unique_id=1483384013]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 560.5, 0, -45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 552.5, 0, -40.5)
 script = ExtResource("3_cb63y")
 key = "object.derailed_wagon"
 

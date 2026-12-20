@@ -22,6 +22,7 @@ const Horizon := preload("res://scripts/horizon.gd")
 const TownWeather := preload("res://scripts/town_weather.gd")
 var _weather := TownWeather.new()
 const AreaLook := preload("res://scripts/area_look.gd")
+const CityDistrict := preload("res://scripts/city_district.gd")
 const RegionBanner := preload("res://scripts/ui/region_banner.gd")
 ## The dark below ground: background and haze.
 const UNDERGROUND := Color(0.035, 0.03, 0.028)
@@ -118,6 +119,8 @@ var _backdrop: MeshInstance3D
 var _horizon: Node3D
 var _region_card: CanvasLayer
 var _studio := false  # standing in a studio square (`area_look.gd`): no sky, skyline or drifting things
+var _city: CityDistrict
+var _in_city := false  # under the City's own night sky
 var _env: Environment
 var _sun: DirectionalLight3D
 ## The level the player stands on: 0 the ground, below ground negative.
@@ -266,6 +269,8 @@ func _ready() -> void:
 	_build_backdrop()
 	_horizon = Horizon.new()
 	add_child(_horizon)
+	_city = CityDistrict.new()
+	add_child(_city)
 	add_child(_weather)
 	_build_markers()
 	_build_ui()
@@ -1061,7 +1066,16 @@ func _process(delta: float) -> void:
 		_backdrop.position = Vector3(views[own].position.x, minf(TileSpace.floor_y, 0.0) + TileSpace.lowest - 0.05, views[own].position.z)
 		_horizon.follow(views[own].position, delta)
 		var at: Vector3 = views[own].position
-		_weather.update(at, Vector2(at.x, -at.z), plane == 0 and not _studio, _sun, _env, delta)
+		_weather.update(at, Vector2(at.x, -at.z), plane == 0 and not _studio and not _in_city, _sun, _env, delta)
+		var people := [at]
+		for id: int in views:
+			if id != own:
+				people.append(views[id].position)
+		_city.update(TileSpace.to_tile(at), plane, rig.camera, people, delta)
+		var in_city := plane >= 0 and _city.near(TileSpace.to_tile(at))
+		if in_city != _in_city:
+			_in_city = in_city
+			_set_plane(plane)
 		if _region_card == null:
 			_region_card = RegionBanner.new()
 			add_child(_region_card)
@@ -1831,7 +1845,7 @@ func _set_plane(to: int) -> void:
 	TileSpace.floor_y = TileSpace.plane_y(to)
 	TileSpace.below = to < 0
 	var below := to < 0
-	_horizon.visible = not below and not _studio
+	_horizon.visible = not below and not _studio and not _in_city
 	_backdrop.visible = not below and not _studio
 	_sun.visible = not below
 	_env.background_mode = Environment.BG_COLOR if below or _studio else Environment.BG_SKY
@@ -1841,6 +1855,20 @@ func _set_plane(to: int) -> void:
 	_env.fog_density = 0.06 if below else HAZE
 	_env.ambient_light_color = Color(0.62, 0.57, 0.5) if below else (AreaLook.STUDIO_AMBIENT if _studio else Color(0.34, 0.43, 0.72))
 	_env.ambient_light_energy = 1.8 if below else (1.0 if _studio else 0.75)
+	# The City has its own night: a cold moon from high up, a near-black sky and the far towers lost in murk.
+	var city := _in_city and not below
+	_env.ssr_enabled = city
+	_sun.rotation_degrees = Vector3(-52.0, -30.0, 0.0) if city else Vector3(-17.0, -58.0, 0.0)
+	_sun.light_color = Color.html("#9fb4d6") if city else Color(0.82, 0.62, 0.70)
+	_sun.light_energy = 0.5 if city else 0.4
+	_env.fog_depth_begin = 120.0 if city else HAZE_FROM
+	_env.fog_depth_end = 650.0 if city else HAZE_TO
+	if city:
+		_env.background_mode = Environment.BG_COLOR
+		_env.background_color = Color.html("#1B2530")
+		_env.fog_light_color = Color.html("#2E3B47")
+		_env.fog_density = 0.85
+		_env.ambient_light_color = Color.html("#5a6f8c")
 	_weather.forget()
 	minimap.plane = to
 	for id: int in views:

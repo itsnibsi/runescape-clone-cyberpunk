@@ -357,7 +357,7 @@ fn the_shipped_stops_all_ride_to_each_other() {
     let content = Content::load(&root()).unwrap();
     let map = shared::map::load_maps(&root(), &content.defs).ok().unwrap();
     let scene = Scene::new(&content, &map);
-    assert_eq!(scene.stops.len(), 6, "six stops with a rail beside each");
+    assert_eq!(scene.stops.len(), 7, "seven stops with a rail beside each");
     let cfg = WorldConfig {
         dev: true,
         autosave_ticks: 0,
@@ -390,6 +390,7 @@ fn the_shipped_stops_all_ride_to_each_other() {
             "Grainhold",
             "Last Siding",
             "Pleasant Acres",
+            "The City",
             "The cokeworks"
         ]
     );

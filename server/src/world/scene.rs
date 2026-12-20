@@ -669,7 +669,10 @@ mod tests {
             .map(|n| n.key.as_str())
             .collect();
         clinics.sort_unstable();
-        assert_eq!(clinics, ["npc.acres_nurse", "npc.clinic_medic"]);
+        assert_eq!(
+            clinics,
+            ["npc.acres_nurse", "npc.city_medic", "npc.clinic_medic"]
+        );
         let clerk = scene.npcs.iter().find(|n| n.name == "Walt").unwrap();
         assert_eq!(clerk.options, ["Bank", "Talk to"]);
         let acres = content.ids.id("object.station_acres").unwrap();

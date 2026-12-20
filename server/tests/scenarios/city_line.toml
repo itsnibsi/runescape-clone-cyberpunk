@@ -1,0 +1,13 @@
+name = "city_line"
+description = "The Line runs from the junction across the causeway to the City."
+
+[start]
+at = "object.station_junction"
+
+[[step]]
+do = "ride"
+stop = "object.station_city"
+wait = 2000
+
+[[expect]]
+pos = [890, 48]

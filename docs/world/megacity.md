@@ -1,12 +1,12 @@
 # The megacity prototype
 
-A district of the City as it would stand after the collapse, built to be judged in the workbench. It is a proposal: nothing
-of it is in the game. Names are placeholders for the user.
+A district of the City as it would stand after the collapse, built in the workbench and now placed in the game (below).
+It is still a proposal to judge: names are placeholders for the user.
 
 ## Look at it
 ```
 python tools/world/megacity.py
-blender --background --python tools/blender/megacity_kit.py -- client/models/drafts/megacity
+blender --background --python tools/blender/megacity_kit.py -- client/models/city
 godot --path client res://workbench.tscn -- --set=megacity.json
 ```
 Add `--view=east,south,yaw,pitch,distance --up=2 --shot=<absolute.png>` for a picture without a hand on the mouse.
@@ -20,7 +20,7 @@ city, each switchable to compare:
   time, with a lit edge; anything still in the way gets a dithered hole.
 - `T` **tilt up close**: zooming in drops the camera towards the street and looks up (by 16 m it is the normal tilt).
 
-At 1080p on the development machine it ran at about 130 to 140 fps in screenshot runs. Neither idea is in the game.
+At 1080p on the development machine it ran at about 130 to 140 fps in screenshot runs. The game has the cutaway; it does not have the tilt.
 
 ## What stands there
 Founders Road crosses Cistern Street between megablocks 40 to 100 m tall, an expressway on piers above Founders Road (one
@@ -65,8 +65,25 @@ Mother Moss, Kestrel, Halcyon, Second Sight, Volt, Hot Broth, Low Tide, Patch Cl
 
 The ground (lanes, markings, kerbs, footways) and the wires are built from the same data, so they cannot drift from it.
 
+## In the game
+The district stands at the east end of the Line (`::tele city`, or the tram once found): tiles x = 896 + east,
+y = 100 - south, with a terminus and a causeway to the old road's end. `tools/world/megacity_game.py` (run by
+`megacity.py`) writes three things from the one layout:
+- `content/data/objects/city.toml`: what blocks, what can be examined (unseen boxes over footprints) and the guard
+  rails, so the two main roads are crossed only at the zebras.
+- `client/tools/city_map.json`: read by `client/tools/make_city.gd` into `client/areas/city/city.tscn`. Do not edit
+  that scene by hand.
+- `client/models/city/district.json`: what `client/scripts/city_district.gd` draws (models, lights, life), with the
+  cutaway (`whole_cutaway.gd`) and a night sky of its own.
+
+After a layout change: `python tools/world/megacity.py`, the `make_city.gd` script, export the maps, then
+`content-check --write`. After a model change, rebuild `ground_game.glb` too.
+
+People, shops (the junction market's stock), bank, clinic and station are in `content/data/npcs/city.toml`; every name
+and line is a placeholder. Traffic is looks only: drivers yield to anyone at a crossing, but the server knows of no cars.
+
 ## Not done
-- Nothing is in the game: the game's maps are square tiles with one height, so the expressway, bridges and balconies are
-  scenery there, and roads turn only at right angles. Traffic and crowds would need a plan of their own.
-- No interiors, sound, or vehicles that turn at the junction; people pass through each other and through street furniture.
+- No interiors, sound, quests or vehicles that turn at the junction; people pass through each other.
+- Walking from the junction to the City is possible but long, and there is nothing on the causeway.
+- The expressway, bridges and balconies are scenery: the game's maps have one height outdoors.
 - Far-off blocks repeat eight models.

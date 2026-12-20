@@ -1,0 +1,151 @@
+# The City's people (names, roles and lines are placeholders; no dialogue beyond what they say).
+
+[npc.city_warden]
+name = "Line warden"
+examine = "Checks tickets nobody has been sold."
+options = ["Talk to"]
+role = "The Line"
+model = "characters/stationmaster.tscn"
+says = [
+    "End of the Line. Everything past here is somebody's property.",
+    "Cross at the stripes. The traffic stops for you, mostly because of the paperwork.",
+    "Trains upstairs are the City's. Trams down here are ours.",
+]
+
+[npc.city_porter]
+name = "Porter"
+examine = "Carries other people's lives up stairs, by weight."
+options = ["Talk to"]
+model = "characters/hauler.tscn"
+says = ["Lift's out. Lift's always out.", "Forty floors, one trunk, no tip.", "Mind the bags."]
+
+[npc.city_teller]
+name = "Teller"
+examine = "Smiles on a schedule."
+options = ["Bank", "Talk to"]
+role = "Bank"
+model = "characters/clerk.tscn"
+says = [
+    "Your deposit is important to us. It is also ours to hold.",
+    "Scrip accepted. Sympathy not.",
+    "Same vault as the junction. Different carpet.",
+]
+
+[npc.city_medic]
+name = "Clinic nurse"
+examine = "The clinic chain's logo is on everything except the bandages."
+options = ["Talk to"]
+clinic = true
+role = "Clinic"
+model = "characters/medic.tscn"
+says = [
+    "Hold still. This one is covered. Probably.",
+    "Have you considered our membership?",
+    "You bleed like someone uninsured.",
+]
+
+[npc.city_cook]
+name = "Noodle cook"
+examine = "Has one pot and total confidence."
+options = ["Trade", "Talk to"]
+role = "Food stall"
+shop = "shop.market_food"
+model = "characters/worker.tscn"
+says = ["Sit or don't. There's nowhere to sit.", "Broth's from this morning. Some morning."]
+
+[npc.city_fixer]
+name = "Board seller"
+examine = "Buys dead electronics and sells them as resting."
+options = ["Trade", "Talk to"]
+role = "Parts stall"
+shop = "shop.market_parts"
+model = "characters/shopkeeper.tscn"
+says = ["All tested. I didn't say passed.", "Came off a tower. Don't ask which floor."]
+
+[npc.city_tailor]
+name = "Coat seller"
+examine = "Wears three of the stock at once."
+options = ["Trade", "Talk to"]
+role = "Cloth stall"
+shop = "shop.market_cloth"
+model = "characters/fisher.tscn"
+says = ["It rains until it doesn't. It hasn't yet.", "Waterproof the way most things here are legal."]
+
+[npc.city_toolman]
+name = "Tool seller"
+examine = "Every tool is chained to the table but one. Guess why."
+options = ["Trade", "Talk to"]
+role = "Tool stall"
+shop = "shop.market_tools"
+model = "characters/hauler.tscn"
+says = ["Pry bars. For your own door, naturally.", "Cash in scrip, no names."]
+
+[npc.city_busker]
+name = "Busker"
+examine = "Plays an instrument made of pipe and hope."
+options = ["Talk to"]
+model = "characters/watcher.tscn"
+says = ["Requests cost extra. Silence costs most.", "This one's about rent. They all are."]
+
+[npc.city_clerk]
+name = "Authority clerk"
+examine = "Has a stamp for that, and no stamp for you."
+options = ["Talk to"]
+model = "characters/clerk.tscn"
+says = ["Your residency is pending. Since before you arrived.", "Queue at the terminal. The terminal is the queue."]
+
+[npc.city_child]
+name = "Errand kid"
+examine = "Knows every shortcut and bills for them."
+options = ["Talk to"]
+model = "characters/traveller.tscn"
+says = ["Bridges are for people who live up there.", "Don't stand on the grates."]
+
+[npc.city_sweeper]
+name = "Street sweeper"
+examine = "Moves the rain from one place to another."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+says = ["Founders Road. I never met one.", "The steam's from underneath. Don't go looking."]
+
+[npc.city_watcher]
+name = "Lookout"
+examine = "Watching the head office. Or watching who watches it."
+options = ["Talk to"]
+model = "characters/watcher.tscn"
+says = ["You didn't see me. I didn't see you. Good trade."]
+
+[npc.city_runner]
+name = "Courier"
+examine = "Late, and professionally out of breath."
+options = ["Talk to"]
+model = "characters/traveller.tscn"
+says = ["Can't stop.", "Kiln, Slag, Lath, back again."]
+
+[npc.city_tenant]
+name = "Tenant"
+examine = "Has a door with four locks and nothing behind it worth one."
+options = ["Talk to"]
+model = "characters/fisher.tscn"
+says = ["Water's off till Thursday. Which Thursday isn't posted.", "My window's the lit one. No, the other lit one."]
+
+[npc.city_resident]
+name = "Resident"
+examine = "Walks like someone who has somewhere to be and no wish to get there."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+says = ["First time? Look up less. They can tell.", "It was quieter when the lower floors flooded."]
+
+[npc.city_commuter]
+name = "Commuter"
+examine = "Shift on, shift off, train between."
+options = ["Talk to"]
+model = "characters/shopkeeper.tscn"
+says = ["Train's on time. Something must be wrong.", "Not now."]
+
+[npc.city_suit]
+name = "Company man"
+examine = "The coat costs more than the block he is walking past."
+options = ["Talk to"]
+model = "characters/clerk.tscn"
+says = ["Is this district always this... occupied?", "My car is circling."]

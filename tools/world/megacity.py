@@ -1,8 +1,8 @@
 """The megacity prototype district, as data, checked the way a city engineer would check it, then written out for the
-workbench. Nothing here touches the game's maps.
+workbench and for the game (`megacity_game.py`).
 
     python tools/world/megacity.py            check, write layout.json, the workbench set and the plan drawing
-    blender -b --python tools/blender/megacity_kit.py -- client/models/drafts/megacity
+    blender -b --python tools/blender/megacity_kit.py -- client/models/city
     godot --path client res://workbench.tscn -- --set=megacity.json
 
 Coordinates are metres: x east, z south (as the workbench's `at`). A model's front faces south at turn 0; turn 90 faces
@@ -15,11 +15,14 @@ import random
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+import megacity_game  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "client/models/drafts/megacity"
+OUT_DIR = ROOT / "client/models/city"
 SET_FILE = ROOT / "client/workbench_sets/megacity.json"
 PLAN_FILE = ROOT / "docs/world/megacity-plan.svg"
-MODEL_DIR = "drafts/megacity"
+MODEL_DIR = "city"
 
 # ------------------------------------------------------------------ street design standards (real-world numbers)
 LANE = 3.25  # a travel lane
@@ -678,7 +681,7 @@ def life(d):
     every = [{"model": "ground"}, {"model": "wires"}] + d.items
     move = [[n, i["model"]] for n, i in enumerate(every) if i["model"].startswith("holo_")]
     return {"lanes": lanes, "trains": trains, "air": air, "walkers": walkers, "standing": standing,
-            "signals": signals, "steam": steam, "move": move, "rain": True}
+            "signals": signals, "steam": steam, "move": move, "rain": True, "crossings": CROSSINGS}
 
 
 def walk(d):
@@ -712,9 +715,13 @@ def main():
     layout = {"carriageways": CARRIAGEWAYS, "footways": FOOTWAYS, "crossings": CROSSINGS, "size": SIZE,
               "catalog": CATALOG, "wires": d.wires, "kerb": KERB, "beyond": BEYOND}
     (OUT_DIR / "layout.json").write_text(json.dumps(layout, indent=1), encoding="utf8")
-    SET_FILE.write_text(json.dumps(set_json(d), indent=1), encoding="utf8")
+    set_data = set_json(d)
+    SET_FILE.write_text(json.dumps(set_data, indent=1), encoding="utf8")
     PLAN_FILE.write_text(plan_svg(d), encoding="utf8")
-    return 1 if faults else 0
+    game_faults = megacity_game.write(sys.modules[__name__], d, set_data, life(d))
+    for f in game_faults:
+        print("FAULT", f)
+    return 1 if faults or game_faults else 0
 
 
 if __name__ == "__main__":

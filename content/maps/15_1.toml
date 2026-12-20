@@ -1,0 +1,287 @@
+# Generated from the area scenes. Do not edit.
+version = 2
+square = { x = 15, y = 1 }
+
+[ground]
+rows = [
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+]
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 64
+rot = 3
+
+[[object]]
+key = "object.city_lamp_1x1"
+x = 963
+y = 64
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 65
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 66
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 67
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 68
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 69
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 70
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 71
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 72
+rot = 3
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 965
+y = 72
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 73
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 74
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 75
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 76
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 77
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 78
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 79
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 80
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 81
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 82
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 83
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 84
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 85
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 86
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 87
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 88
+rot = 3
+
+[[object]]
+key = "object.city_lamp_1x1"
+x = 963
+y = 88
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 89
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 90
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 97
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 98
+rot = 3
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 965
+y = 98
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 99
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 100
+rot = 3
+
+[[npc]]
+key = "npc.city_tenant"
+x = 964
+y = 86
+route = [[964, 60]]

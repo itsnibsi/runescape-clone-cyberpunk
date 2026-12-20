@@ -1,7 +1,7 @@
 """Builds the megacity prototype kit, textures included, from the district layout.
 
 Run: python tools/world/megacity.py
-     blender --background --python tools/blender/megacity_kit.py -- client/models/drafts/megacity
+     blender --background --python tools/blender/megacity_kit.py -- client/models/city
 
 Metres, Z up, front faces -Y, origin at the middle of the footprint on the ground (these are workbench drafts, not yet
 placed on tiles). Textures are generated here (numpy) and packed into each .glb as JPEG. Footprints and heights come from
@@ -1774,10 +1774,12 @@ def raised(m, mat, rect, height):
     m.box(((x0 + x1) / 2, -(z0 + z1) / 2, height / 2), (x1 - x0, z1 - z0, height), "concrete", top=mat)
 
 
-def ground():
+def ground(name="ground", kerb=None):
+    """The game's own copy lies almost flat (people stand at 0 there) and stops at the district's west edge."""
     m = Model(33)
     w, h = LAYOUT["size"]
-    kerb = LAYOUT["kerb"]
+    west_open = kerb is None
+    kerb = LAYOUT["kerb"] if kerb is None else kerb
     flat(m, "lot", (-260, -260, 390, 370), -0.02)  # the lots: old slab, everything sits on it
     for road in LAYOUT["carriageways"]:
         x0, z0, x1, z1 = road["rect"]
@@ -1826,6 +1828,8 @@ def ground():
     for f in LAYOUT["footways"]:
         raised(m, "paving", f, kerb)
     for x0, z0, x1, z1 in LAYOUT["beyond"]["roads"]:
+        if x1 <= 0 and not west_open:
+            continue
         flat(m, "asphalt", (x0, z0, x1, z1), 0.004)
         along_x = x1 - x0 > z1 - z0
         for i in range(int((x1 - x0 if along_x else z1 - z0) / 6)):
@@ -1837,6 +1841,8 @@ def ground():
             else:
                 flat(m, "paint", (63.43, z0 + i * 6, 63.57, z0 + i * 6 + 3), 0.008)
     for f in LAYOUT["beyond"]["footways"]:
+        if f[2] <= 0 and not west_open:
+            continue
         raised(m, "paving", f, kerb)
     # weeds and oil along the gutters: life and neglect
     r = m.rng
@@ -1853,7 +1859,7 @@ def ground():
         ring = [bl(x + math.cos(i / 9 * math.tau) * rad * r.uniform(0.5, 1.2), z - math.sin(i / 9 * math.tau) * rad * r.uniform(0.3, 0.8), 0.006) for i in range(9)]
         bm = m._bm("black")
         bm.faces.new([bm.verts.new(p) for p in reversed(ring)])
-    m.save("ground")
+    m.save(name)
 
 
 def wires():
@@ -1895,7 +1901,7 @@ BUILDERS = {
     "bus": lambda: bus("bus", 11), "trike": lambda: trike("trike", 12),
     "av": lambda: av("av", "car_black", 13), "av_police": lambda: av("av_police", "car_cream", 14),
     "train": lambda: train("train", 15), "monorail": monorail, "station": station,
-    "lot": lot_things, "small": small_things, "ground": ground, "wires": wires,
+    "lot": lot_things, "small": small_things, "ground": ground, "ground_game": lambda: ground("ground_game", 0.03), "wires": wires,
 }
 
 for key, build in BUILDERS.items():

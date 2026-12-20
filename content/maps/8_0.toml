@@ -19,11 +19,11 @@ rows = [
   "mmmmmddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww",
   "mmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww",
   "mmmmmddmmmmmmmmmmmmmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww",
-  "mmgmmmmggmggmmmmgmmmmgmmmmmmmmmmmmmmmmmmmmmgmmgggmmdddwwwwwwwwww",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggdddwwwwwwwwww",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggdddwwwwwwwwww",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggdddwwwwwwwwww",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggdddwwwwwwwwww",
+  "mmgmmmmggmggmmmmgmmmmgmmmmmmmmmmmmmmmmmmmmmgmmgggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggdddwwwwwwwwww",
   "gggdmmmggmmmgmmmmmmmmgggmmmmmmmmmmmmggggmmmgmmgggmmdddwwwwwwwwww",
   "dddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddwwwwwwwwww",
@@ -1393,6 +1393,12 @@ y = 40
 rot = 1
 
 [[object]]
+key = "object.derailed_wagon"
+x = 552
+y = 40
+rot = 0
+
+[[object]]
 key = "object.grass_tuft"
 x = 560
 y = 40
@@ -1427,12 +1433,6 @@ key = "object.grass_tuft"
 x = 559
 y = 41
 rot = 1
-
-[[object]]
-key = "object.derailed_wagon"
-x = 560
-y = 45
-rot = 0
 
 [[object]]
 key = "object.rail"
@@ -1719,6 +1719,102 @@ rot = 0
 [[object]]
 key = "object.rail"
 x = 559
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 560
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 561
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 562
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 563
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 564
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 565
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 566
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 567
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 568
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 569
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 570
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 571
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 572
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 573
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 574
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 575
 y = 46
 rot = 0
 

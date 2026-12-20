@@ -161,3 +161,11 @@ blocks_projectiles = true
 [object.line_block]
 model = "line/none.tscn"
 category = "rail"
+
+[object.station_city]
+model = "cross/departures.tscn"
+category = "vehicles"
+name = "Departures board"
+examine = "LINE. The City. Every other line on the board has been painted over."
+options = ["Departures"]
+stop = "The City"

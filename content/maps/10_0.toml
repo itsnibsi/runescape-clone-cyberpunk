@@ -1,0 +1,455 @@
+# Generated from the area scenes. Do not edit.
+version = 2
+square = { x = 10, y = 0 }
+
+[ground]
+rows = [
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+]
+
+[[object]]
+key = "object.rail"
+x = 640
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 641
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 642
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 643
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 644
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 645
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 646
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 647
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 648
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 649
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 650
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 651
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 652
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 653
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 654
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 655
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 656
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 657
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 658
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 659
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 660
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 661
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 662
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 663
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 664
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 665
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 666
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 667
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 668
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 669
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 670
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 671
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 672
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 673
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 674
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 675
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 676
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 677
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 678
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 679
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 680
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 681
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 682
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 683
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 684
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 685
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 686
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 687
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 688
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 689
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 690
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 691
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 692
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 693
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 694
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 695
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 696
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 697
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 698
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 699
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 700
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 701
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 702
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 703
+y = 46
+rot = 0

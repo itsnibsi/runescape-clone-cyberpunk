@@ -208,3 +208,24 @@ alias = "intro2end"
 x = -165
 y = 46
 note = "Ride in, second shot: past the solar field, where it fades."
+
+[[anchor]]
+key = "anchor.city.gate"
+alias = "city"
+x = 891
+y = 48
+note = "The City, where the Line ends."
+
+[[anchor]]
+key = "anchor.city.junction"
+alias = "founders"
+x = 952
+y = 55
+note = "Founders Road at Cistern Street, in the City."
+
+[[anchor]]
+key = "anchor.city.undercroft"
+alias = "undercroft"
+x = 907
+y = 80
+note = "The City's market under the viaduct."

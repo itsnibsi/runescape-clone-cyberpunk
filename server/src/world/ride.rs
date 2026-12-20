@@ -11,7 +11,7 @@ use shared::protocol::Stop;
 use std::collections::{HashSet, VecDeque};
 
 /// The furthest, in tiles each way, a ride is searched for.
-const REACH: i32 = 640;
+const REACH: i32 = 1536;
 /// How near a departures board a rider must stand to call a tram.
 const BOARD_REACH: i32 = 4;
 

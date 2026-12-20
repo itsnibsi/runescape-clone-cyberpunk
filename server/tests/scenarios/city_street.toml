@@ -1,0 +1,29 @@
+name = "city_street"
+description = "The City's vending machine sells and its terminal answers."
+
+[start]
+at = [935, 55, 0]
+items = { "item.scrip" = 20 }
+
+[[step]]
+do = "interact"
+object = "object.city_vending"
+at = [935, 56]
+wait = 40
+
+[[step]]
+do = "teleport"
+to = [996, 55, 0]
+
+[[step]]
+do = "interact"
+object = "object.city_terminal"
+at = [1000, 56]
+wait = 600
+
+[[expect]]
+item = "item.ration_bar"
+count = 1
+
+[[expect]]
+said = "CITY AUTHORITY"

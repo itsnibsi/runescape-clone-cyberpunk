@@ -8,6 +8,8 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const GRAINLANDS_EAST := -268
 ## How far past a border you must be before it counts, so standing on it says nothing.
 const SLACK := 6
+## Where the causeway ends and the City begins.
+const CITY_WEST := 872
 
 var _label: Label
 var _region := ""
@@ -33,7 +35,9 @@ func update(tile: Vector2i, plane: int) -> void:
 	var next := _region
 	if tile.x < GRAINLANDS_EAST - SLACK:
 		next = "The Grainlands"
-	elif tile.x > GRAINLANDS_EAST + SLACK:
+	elif tile.x > CITY_WEST + SLACK:
+		next = "The City"
+	elif tile.x > GRAINLANDS_EAST + SLACK and tile.x < CITY_WEST - SLACK:
 		next = "Cinder Valley"
 	if next == _region:
 		return

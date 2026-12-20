@@ -1,0 +1,519 @@
+# Generated from the area scenes. Do not edit.
+version = 2
+square = { x = 14, y = 1 }
+
+[ground]
+rows = [
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "cccccccccccccccccggggggggggggggggggggggggggggggggggggggggggcgggg",
+  "cccccccccccccccccggggggggggggggggggggggggggggggggggggggggggcgggg",
+  "cccccccccccccccccggggggggggggggggggggggggggggggggggggggggggcgggg",
+  "cccccccccccccccccggggggggggggggggggggggggggggggggggggggggggcgggg",
+  "cccccccccccccccccggggggggggggggggggggggggggggggggggggggggggcgggg",
+  "cccccccccccccccccggggggggggggggggggggggggggggggggggggggggggcgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
+]
+
+[[object]]
+key = "object.city_food_stall_3x3"
+x = 908
+y = 64
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 64
+rot = 1
+
+[[object]]
+key = "object.city_parts_stall_2x4"
+x = 904
+y = 65
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 65
+rot = 1
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 66
+rot = 1
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 67
+rot = 1
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 68
+rot = 1
+
+[[object]]
+key = "object.city_food_stall_3x3"
+x = 908
+y = 69
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 69
+rot = 1
+
+[[object]]
+key = "object.city_food_stall_2x4"
+x = 904
+y = 70
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 70
+rot = 1
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 71
+rot = 1
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 72
+rot = 1
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 73
+rot = 1
+
+[[object]]
+key = "object.city_parts_stall_3x3"
+x = 908
+y = 74
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 74
+rot = 1
+
+[[object]]
+key = "object.city_parts_stall_2x4"
+x = 904
+y = 75
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 75
+rot = 1
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 912
+y = 76
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 76
+rot = 1
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 77
+rot = 1
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 78
+rot = 1
+
+[[object]]
+key = "object.city_block"
+x = 902
+y = 79
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 903
+y = 79
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 911
+y = 79
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 79
+rot = 1
+
+[[object]]
+key = "object.city_block"
+x = 902
+y = 80
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 903
+y = 80
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 911
+y = 80
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 80
+rot = 1
+
+[[object]]
+key = "object.city_block"
+x = 902
+y = 81
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 903
+y = 81
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 911
+y = 81
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 81
+rot = 1
+
+[[object]]
+key = "object.city_block"
+x = 902
+y = 82
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 903
+y = 82
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 911
+y = 82
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 82
+rot = 1
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 83
+rot = 1
+
+[[object]]
+key = "object.city_food_stall_3x3"
+x = 908
+y = 84
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 84
+rot = 1
+
+[[object]]
+key = "object.city_food_stall_2x4"
+x = 904
+y = 85
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 85
+rot = 1
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 912
+y = 86
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 953
+y = 86
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 86
+rot = 1
+
+[[object]]
+key = "object.city_block"
+x = 953
+y = 87
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 87
+rot = 1
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 88
+rot = 1
+
+[[object]]
+key = "object.city_food_stall_3x3"
+x = 908
+y = 89
+rot = 0
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 915
+y = 89
+rot = 0
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 933
+y = 89
+rot = 0
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 952
+y = 89
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 89
+rot = 1
+
+[[object]]
+key = "object.city_parts_stall_2x4"
+x = 904
+y = 90
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 90
+rot = 1
+
+[[object]]
+key = "object.city_parts_stall_3x3"
+x = 908
+y = 94
+rot = 0
+
+[[object]]
+key = "object.city_food_stall_2x4"
+x = 904
+y = 95
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 97
+rot = 1
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 98
+rot = 1
+
+[[object]]
+key = "object.city_block"
+x = 902
+y = 99
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 903
+y = 99
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 911
+y = 99
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 99
+rot = 1
+
+[[object]]
+key = "object.city_block"
+x = 902
+y = 100
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 903
+y = 100
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 911
+y = 100
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 956
+y = 100
+rot = 1
+
+[[npc]]
+key = "npc.city_fixer"
+x = 907
+y = 71
+
+[[npc]]
+key = "npc.city_tailor"
+x = 907
+y = 86
+
+[[npc]]
+key = "npc.city_commuter"
+x = 954
+y = 86
+route = [[954, 60]]
+
+[[npc]]
+key = "npc.city_tenant"
+x = 914
+y = 88
+route = [[951, 88]]
+
+[[npc]]
+key = "npc.city_runner"
+x = 926
+y = 89
+wander = 6
+
+[[npc]]
+key = "npc.city_tenant"
+x = 946
+y = 89
+wander = 5
+
+[[npc]]
+key = "npc.city_porter"
+x = 907
+y = 97
+route = [[907, 60]]

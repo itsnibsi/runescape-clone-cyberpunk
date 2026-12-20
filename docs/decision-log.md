@@ -6,6 +6,13 @@ provisional: the user reviews this file and can reverse any of them (newest firs
 
 Format: **date: question.** Options A/B/C, one line each. **Chose** X, because… **Revisit if** …
 
+## 2026-12-20: Where the City stands in the game
+- A: stays a workbench prototype until a plan. B: an isolated pocket reached only by teleport. C: its place on the
+  locked world map, at the east end of the Line. **Chose C** (you asked for it in game): a causeway carries the track
+  over, and the Line's reach went from 640 to 1536 tiles so every stop can ride there. **Revisit if** the flats between
+  should be a real region first; the district moves by two numbers in `tools/world/megacity_game.py`.
+- **Words I wrote that are yours:** every City name, examine, spoken line, the station's name "The City".
+
 ## 2026-12-16: Smaller calls from the second unattended session
 - **Automatic abilities are a per-slot switch**, not the left-half/right-half bar the vision suggested. A: split the bar.
   B: right-click > Use automatically. C: a single auto-combat toggle. **Chose B**: nothing to learn until you want it, and

@@ -4,7 +4,7 @@ extends Node3D
 
 const Loader := preload("res://scripts/workbench/loader.gd")
 const Walk := preload("res://scripts/workbench/walk.gd")
-const Life := preload("res://scripts/workbench/life.gd")
+const Life := preload("res://scripts/city_life.gd")
 const Builders := preload("res://scripts/workbench/builders.gd")
 const WorldView := preload("res://scripts/world_view.gd")
 const CameraRig := preload("res://scripts/camera_rig.gd")
@@ -178,7 +178,8 @@ func _enliven() -> void:
 		return
 	_life = Life.new()
 	_stage.add_child(_life)
-	_life.start(data.life, loader, subject, _camera)
+	_life.start(data.life, func(model: String) -> Node3D:
+		return loader.build(Loader.MODELS + "city/%s.glb" % model), subject, _camera)
 
 ## Walk in the set on the bench, if it says where one may (see `walk.gd`), or stop walking.
 func set_walking(on: bool) -> void:
@@ -186,7 +187,7 @@ func set_walking(on: bool) -> void:
 		_walk.stop()
 		_walk = null
 		if _life != null:
-			_life.hero = null
+			_life.people = Callable()
 			_life.hidden_at = Callable()
 		_player.visible = _player_box.button_pressed
 		_grid.visible = _grid_box.button_pressed
@@ -205,7 +206,7 @@ func set_walking(on: bool) -> void:
 	add_child(_walk)
 	_walk.start(_camera, subject, _player, data.walk)
 	if _life != null:
-		_life.hero = _player
+		_life.people = func() -> Array: return [_player.position]
 		_life.hidden_at = _walk.lowered_at
 
 func _shoot(to: String, after: float) -> void:

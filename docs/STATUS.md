@@ -22,10 +22,9 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - New to try: the world map (`M`), search in the bank, Settings > Graphics, the pointer changing over dogs, people and loot.
 
 ## Waiting for you
-- **Judge the City prototype** (`world/megacity.md`): `godot --path client res://workbench.tscn -- --set=megacity.json` (pick it
-  in the list otherwise). Now with eight kinds of block and window shapes, traffic, a monorail, crowds, rain and a
-  cutaway that lowers whole buildings; press `V` to walk. The brand names are placeholders for you. Does this look like the game you want? If so, the next step is a plan for how streets like these
-  go into the tile world (deck and upper walkways, road tiles, building footprints).
+- **Play the City** (`world/megacity.md`): `::tele city` in the game, or ride the Line there. Districts, traffic with
+  guard rails and crossings, monorail, 32 people with a bank, clinic, stalls and examines. Judge the look and feel;
+  every name and line is a placeholder for you.
 - **Walk under the underpass and ride over it** (`plans/2026-12-20-underpass.md`, playtest): `::tele -100 40` and walk through the cut; `::arrive` and watch the tram climb the embankment. Judge the look, the ramps and the cut.
 - **Re-judge the market pilot and Brakeman's Cross** (`plans/2026-12-20-places-in-order.md`, in progress): step-0 fixes are in — board moved to the crossing, cart is now a full-size car, intro shot 2 shows the solar field, market stalls/lamps moved to the edges. Cokeworks and Pleasant Acres follow once you pass them.
 - **Read `world/art-direction.md`, `art-direction-references.md` and the boards (`art-direction-board*.png`)**: the look, its references and six visual boards; the market-town pilot waits on your yes.
@@ -43,7 +42,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **Look at `design/grind.md`**: every skill runs out of new unlocks at level 15. What should come at 25, 40, 55, 70?
 - **Pick the haze**: as it is, or pushed back (`HAZE_FROM` 28 to 50, `HAZE_TO` 170 to 215 in `world_view.gd`). I lean pushed back.
 - **Try `::jump` a few times in a row.** You saw a freeze before the animation; it did not reproduce in a measured run.
-- **Placeholders that are yours to replace:** townsfolk and dog names and examine lines, NPC role words, the first chat
+- **Placeholders that are yours to replace:** the City's people, stall and building names and lines, the station "The City"; townsfolk and dog names and examine lines, NPC role words, the first chat
   line a new character gets, the arc's place and shape. See the top of `decision-log.md`.
 - **In progress:** `plans/2026-12-15-client-performance.md` and `plans/2026-12-15-departure-notice.md`: landings now measure at the 33 ms budget (one frame of 35 in six jumps); they need your eyes. Per-square renderer budgets are in `map_export -- --check`.
 

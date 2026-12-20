@@ -4,9 +4,7 @@ extends Node3D
 ## `tools/world/megacity.py`). Looks only: nothing here is game state.
 
 const Character := preload("res://scripts/character.gd")
-const Loader := preload("res://scripts/workbench/loader.gd")
 
-const FOLDER := "drafts/megacity/"
 const PEOPLE := ["clerk", "fisher", "hauler", "medic", "shopkeeper", "stationmaster", "traveller", "watcher", "worker"]
 const COATS := ["#5b3b34", "#34464f", "#6a5a34", "#2f3238", "#4a5240", "#5a3550", "#7a7468", "#1f4a48"]
 ## One full turn of the lights: east-west green, amber, north-south green, amber.
@@ -15,11 +13,18 @@ const CYCLE := 28.0
 const PEOPLE_SEEN := 75.0
 const BRAKING := 7.0
 
-## Where the walker is, so traffic stops for them, or null; and whether the cutaway has lowered a point out of sight.
-var hero: Node3D
+## `people.call()` is where the people are who are really there (in the set's own metres), so traffic stops for them;
+## `hidden_at` says whether the cutaway has lowered a point out of sight.
+var people := Callable()
 var hidden_at := Callable()
+## The crowd that is only for looks keeps this far from the player at `focus`, where real people are.
+var focus := Vector3.ZERO
+var keep_clear := 0.0
 
 var _camera: Camera3D
+var _build := Callable()
+var _footway := 0.15  # how high the footways stand
+var _crossings: Array = []
 var _lanes: Array[Dictionary] = []
 var _trains: Array[Dictionary] = []
 var _flyers: Array[Dictionary] = []
@@ -31,15 +36,19 @@ var _clock := 0.0
 var _rng := RandomNumberGenerator.new()
 var _originals := {}
 
-func start(data: Dictionary, loader: Loader, subject: Node3D, camera: Camera3D) -> void:
+## `build.call(name)` makes one model of the kit; `subject` holds the set's items, for those that move.
+func start(data: Dictionary, build: Callable, subject: Node3D, camera: Camera3D) -> void:
 	_camera = camera
+	_build = build
+	_crossings = data.get("crossings", [])
+	_footway = data.get("footway", 0.15)
 	_rng.seed = 7
 	for spec: Dictionary in data.get("lanes", []):
-		_add_lane(spec, loader)
+		_add_lane(spec)
 	for spec: Dictionary in data.get("trains", []):
 		var cars: Array[Node3D] = []
 		for i in int(spec.cars):
-			cars.append(_spawn("train", loader))
+			cars.append(_spawn("train"))
 		var a := _point(spec.a)
 		var b := _point(spec.b)
 		_trains.append({"a": a, "way": a.direction_to(b), "length": a.distance_to(b), "cars": cars,
@@ -49,7 +58,7 @@ func start(data: Dictionary, loader: Loader, subject: Node3D, camera: Camera3D) 
 		var b := _point(spec.b)
 		var length := a.distance_to(b)
 		for i in int(spec.count):
-			var node := _spawn("av_police" if _rng.randf() < 0.15 else "av", loader)
+			var node := _spawn("av_police" if _rng.randf() < 0.15 else "av")
 			_flyers.append({"a": a, "way": a.direction_to(b), "length": length, "node": node,
 					"at": (i + _rng.randf() * 0.7) * length / spec.count, "speed": float(spec.speed),
 					"bob": _rng.randf() * TAU})
@@ -58,7 +67,7 @@ func start(data: Dictionary, loader: Loader, subject: Node3D, camera: Camera3D) 
 			_add_walker(spec)
 	for spot: Array in data.get("standing", []):
 		var person := _person()
-		person.position = Vector3(spot[0], 0.15, spot[1])
+		person.position = Vector3(spot[0], _footway, spot[1])
 		person.rotation_degrees.y = spot[2]
 		_walkers.append({"node": person, "speed": 0.0})
 	for spot: Array in data.get("signals", []):
@@ -82,9 +91,9 @@ func _point(at: Array) -> Vector3:
 	return Vector3(at[0], at[1], at[2])
 
 ## Each model is built once; what moves are copies that share its meshes.
-func _spawn(model: String, loader: Loader) -> Node3D:
+func _spawn(model: String) -> Node3D:
 	if not _originals.has(model):
-		var built := loader.build(Loader.MODELS + FOLDER + model + ".glb")
+		var built: Node3D = _build.call(model)
 		_originals[model] = built if built != null else Node3D.new()
 	var node: Node3D = _originals[model].duplicate()
 	add_child(node)
@@ -96,22 +105,41 @@ func _no_shadow(node: Node) -> void:
 	for mesh: GeometryInstance3D in node.find_children("*", "GeometryInstance3D", true, false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func _add_lane(spec: Dictionary, loader: Loader) -> void:
+func _add_lane(spec: Dictionary) -> void:
 	var a := _point(spec.a)
 	var b := _point(spec.b)
 	var length := a.distance_to(b)
 	var lane := {"a": a, "way": a.direction_to(b), "length": length, "speed": float(spec.speed),
-			"signal": spec.get("signal", ""), "stop": float(spec.get("stop", 0.0)), "traffic": []}
+			"signal": spec.get("signal", ""), "stop": float(spec.get("stop", 0.0)), "traffic": [], "zebras": _zebras(a, b)}
 	var at: float = _rng.randf() * spec.spacing
 	while at < length - 6.0:
 		var kind: String = spec.kinds[_rng.randi() % spec.kinds.size()]
 		var long := 10.5 if kind == "bus" else (8.5 if kind.begins_with("truck") else 4.8)
-		var node := _spawn(kind, loader)
+		var node := _spawn(kind)
 		node.rotation.y = atan2(lane.way.x, lane.way.z)
 		lane.traffic.append({"node": node, "at": at, "speed": lane.speed, "long": long,
 				"keen": _rng.randf_range(0.85, 1.12)})
 		at += long + spec.spacing * _rng.randf_range(0.35, 1.5)
 	_lanes.append(lane)
+
+## Where this lane runs over the crossings, as `[from, to]` metres along it.
+func _zebras(a: Vector3, b: Vector3) -> Array:
+	var found := []
+	if a.y > 1.0:
+		return found
+	var way := a.direction_to(b)
+	for box: Array in _crossings:
+		var one := Vector3(box[0], a.y, box[1])
+		var two := Vector3(box[2], a.y, box[3])
+		var middle := (one + two) / 2.0
+		var off := middle - a
+		off -= way * off.dot(way)
+		# The lane crosses it: it lies within the box's half width to the side.
+		var side: float = absf(way.x) * (box[3] - box[1]) / 2.0 + absf(way.z) * (box[2] - box[0]) / 2.0
+		if off.length() < side:
+			var from: float = minf((one - a).dot(way), (two - a).dot(way))
+			found.append([from, maxf((one - a).dot(way), (two - a).dot(way))])
+	return found
 
 func _person() -> Node3D:
 	var person := Character.new()
@@ -273,12 +301,14 @@ func _drive(delta: float) -> void:
 		var traffic: Array = lane.traffic
 		var count := traffic.size()
 		var red: bool = lane.signal != "" and _light(lane.signal) != 2
-		var walker := INF
-		if hero != null:
-			var from: Vector3 = hero.position - lane.a
-			var along: float = from.dot(lane.way)
-			if absf(from.y) < 1.0 and (from - lane.way * along).length() < 2.0:
-				walker = along
+		# Drivers yield to anyone near their lane, a stride before they step into it.
+		var waiting: Array[float] = []
+		if people.is_valid():
+			for at: Vector3 in people.call():
+				var from: Vector3 = at - lane.a
+				var along: float = from.dot(lane.way)
+				if absf(from.y) < 1.0 and (from - lane.way * along).length() < 3.0:
+					waiting.append(along)
 		for i in count:
 			var car: Dictionary = traffic[i]
 			var front: float = car.at + car.long / 2.0
@@ -288,11 +318,20 @@ func _drive(delta: float) -> void:
 				room = fposmod(next.at - next.long / 2.0 - front, lane.length) - 1.5
 			if red and lane.stop - front > -0.5:
 				room = minf(room, lane.stop - front)
-			if walker - front > -1.0 and walker - front < 30.0:
-				room = minf(room, walker - front - 1.5)
+			var held := INF
+			for along: float in waiting:
+				if along - front > -0.5 and along - front < 30.0:
+					held = minf(held, maxf(along - front - 1.5, 0.0))
+			# Nobody stops on a crossing: without room to get across, wait before it.
+			for zebra: Array in lane.zebras:
+				if front <= zebra[0] + 0.05 and front + minf(room, held) < zebra[1] + car.long + 0.5 \
+						and front + minf(room, held) > zebra[0]:
+					room = minf(room, maxf(zebra[0] - front - 0.3, 0.0))
+			room = minf(room, held)
 			var wanted: float = minf(lane.speed * car.keen, sqrt(maxf(room, 0.0) * 2.0 * BRAKING))
 			car.speed = move_toward(car.speed, wanted, (BRAKING * 2.5 if wanted < car.speed else 3.0) * delta)
-			car.at = fposmod(car.at + car.speed * delta, lane.length)
+			# Whatever its speed, a car never drives into a person.
+			car.at = fposmod(car.at + minf(car.speed * delta, maxf(held, 0.0)), lane.length)
 			var node: Node3D = car.node
 			node.position = lane.a + lane.way * car.at
 			node.visible = not (hidden_at.is_valid() and hidden_at.call(node.position + Vector3.UP * 1.5))
@@ -339,8 +378,9 @@ func _walk_people(delta: float) -> void:
 				person.play(1)
 				var heading: Vector2 = (walker.b - walker.a) * walker.way
 				person.rotation.y = atan2(heading.x, heading.y)
-				person.position = Vector3(there.x, 0.0 if _road_at(there) != "" else 0.15, there.y)
-		var seen := eye.distance_to(person.position) < PEOPLE_SEEN
+				person.position = Vector3(there.x, 0.0 if _road_at(there) != "" else _footway, there.y)
+		var seen := eye.distance_to(to_global(person.position)) < PEOPLE_SEEN \
+				and person.position.distance_to(focus) >= keep_clear
 		if seen != person.visible:
 			person.visible = seen
 			for player: AnimationPlayer in person.find_children("*", "AnimationPlayer", true, false):

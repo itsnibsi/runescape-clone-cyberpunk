@@ -1,0 +1,1378 @@
+# Generated from the area scenes. Do not edit.
+version = 2
+square = { x = 15, y = 0 }
+
+[ground]
+rows = [
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggc",
+]
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 1
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 2
+rot = 3
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 968
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 996
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 1022
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 3
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 4
+rot = 3
+
+[[object]]
+key = "object.city_drums_20x31"
+x = 966
+y = 4
+rot = 0
+
+[[object]]
+key = "object.city_works_20x31"
+x = 998
+y = 4
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 5
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 6
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 7
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 8
+rot = 3
+
+[[object]]
+key = "object.city_block"
+x = 963
+y = 8
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 964
+y = 8
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 965
+y = 8
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 9
+rot = 3
+
+[[object]]
+key = "object.city_block"
+x = 963
+y = 9
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 964
+y = 9
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 965
+y = 9
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 10
+rot = 3
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 965
+y = 10
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 11
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 12
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 13
+rot = 3
+
+[[object]]
+key = "object.city_water_tank_4x4"
+x = 990
+y = 13
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 14
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 15
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 16
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 17
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 18
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 19
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 20
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 21
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 22
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 23
+rot = 3
+
+[[object]]
+key = "object.city_generator_2x2"
+x = 988
+y = 23
+rot = 0
+
+[[object]]
+key = "object.city_skip_3x2"
+x = 994
+y = 23
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 24
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 25
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 26
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 27
+rot = 3
+
+[[object]]
+key = "object.city_substation_10x8"
+x = 987
+y = 27
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 28
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 29
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 30
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 31
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 32
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 33
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 34
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 35
+rot = 3
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 965
+y = 35
+rot = 0
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 974
+y = 35
+rot = 0
+
+[[object]]
+key = "object.city_bin_1x1"
+x = 984
+y = 35
+rot = 0
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 1000
+y = 35
+rot = 0
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 1023
+y = 35
+rot = 0
+
+[[object]]
+key = "object.city_lamp_1x1"
+x = 981
+y = 38
+rot = 0
+
+[[object]]
+key = "object.city_lamp_1x1"
+x = 1008
+y = 38
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 963
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 967
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 968
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 969
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 970
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 971
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 972
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 973
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 974
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 975
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 976
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 977
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 978
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 979
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 980
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 981
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 982
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 983
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 984
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 985
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 986
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 987
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 988
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 989
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 990
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 991
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 992
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 993
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 994
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 995
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 996
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 997
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 998
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 999
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1000
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1001
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1002
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1003
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1004
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1005
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1006
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1007
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1008
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1009
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1010
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1011
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1012
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1013
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1014
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1015
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1016
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1017
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1018
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1019
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1020
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1021
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1022
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_rail"
+x = 1023
+y = 39
+rot = 2
+
+[[object]]
+key = "object.city_block"
+x = 972
+y = 45
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 973
+y = 45
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 996
+y = 45
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 997
+y = 45
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 1020
+y = 45
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 1021
+y = 45
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 972
+y = 46
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 973
+y = 46
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 996
+y = 46
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 997
+y = 46
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 1020
+y = 46
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 1021
+y = 46
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 963
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 967
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 968
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 969
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 970
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 971
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 972
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 973
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 974
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 975
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 976
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 977
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 978
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 979
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 980
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 981
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 982
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 983
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 984
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 985
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 986
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 987
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 988
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 989
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 990
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 991
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 992
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 993
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 994
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 995
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 996
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 997
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 998
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 999
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1000
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1001
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1002
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1003
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1004
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1005
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1006
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1007
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1008
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1009
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1010
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1011
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1012
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1013
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1014
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1015
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1016
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1017
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1018
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1019
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1020
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1021
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1022
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 1023
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_lamp_1x1"
+x = 972
+y = 53
+rot = 0
+
+[[object]]
+key = "object.city_lamp_1x1"
+x = 997
+y = 53
+rot = 0
+
+[[object]]
+key = "object.city_lamp_1x1"
+x = 1020
+y = 53
+rot = 0
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 965
+y = 55
+rot = 0
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 986
+y = 55
+rot = 0
+
+[[object]]
+key = "object.city_pole_1x1"
+x = 1016
+y = 55
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 56
+rot = 3
+
+[[object]]
+key = "object.city_bench_2x1"
+x = 988
+y = 56
+rot = 0
+
+[[object]]
+key = "object.city_bench_2x1"
+x = 992
+y = 56
+rot = 0
+
+[[object]]
+key = "object.city_terminal"
+x = 1000
+y = 56
+rot = 0
+
+[[object]]
+key = "object.city_block"
+x = 1001
+y = 56
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 57
+rot = 3
+
+[[object]]
+key = "object.city_spire_20x36"
+x = 966
+y = 57
+rot = 0
+
+[[object]]
+key = "object.city_dead_tower_22x36"
+x = 986
+y = 57
+rot = 0
+
+[[object]]
+key = "object.city_head_office_15x36"
+x = 1009
+y = 57
+rot = 0
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 58
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 59
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 60
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 61
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 62
+rot = 3
+
+[[object]]
+key = "object.city_rail"
+x = 962
+y = 63
+rot = 3
+
+[[npc]]
+key = "npc.city_tenant"
+x = 976
+y = 1
+wander = 6
+
+[[npc]]
+key = "npc.city_commuter"
+x = 964
+y = 30
+route = [[964, 4]]
+
+[[npc]]
+key = "npc.city_sweeper"
+x = 971
+y = 36
+wander = 5
+
+[[npc]]
+key = "npc.city_clerk"
+x = 997
+y = 36
+wander = 2
+
+[[npc]]
+key = "npc.city_resident"
+x = 1011
+y = 36
+wander = 4
+
+[[npc]]
+key = "npc.city_suit"
+x = 968
+y = 37
+route = [[1018, 37]]
+
+[[npc]]
+key = "npc.city_commuter"
+x = 968
+y = 54
+route = [[1018, 54]]
+
+[[npc]]
+key = "npc.city_suit"
+x = 974
+y = 54
+wander = 3
+
+[[npc]]
+key = "npc.city_medic"
+x = 984
+y = 55
+wander = 1
+
+[[npc]]
+key = "npc.city_suit"
+x = 1006
+y = 55
+wander = 4
+
+[[npc]]
+key = "npc.city_teller"
+x = 1018
+y = 55
