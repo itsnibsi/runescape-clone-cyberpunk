@@ -90,10 +90,11 @@ The first pilot pass was crowded and arbitrary (props scattered over the square)
   and 1 m of walk behind them to the houses. Only the hero stall is lit, by a caged fixture.
 - **Utility compound:** a 6.5 x 4.0 m fenced yard with one gate in the north-west corner, holding the substation
   (cyan seams only, 3 m pool) and the comms mast with its beacon.
-- **Generator + battery** stand with the market they feed, at the row's east end by the pole; a short ground duct
-  runs behind the stalls to the hero stall's post.
-- **Power:** overhead bundles run compound -> ochre shop wall -> teal shop wall -> the corner pole on the south
-  kerb (the only street crossing), anchored at both ends of every span; no bundle rests on a stall canopy.
+- **Generator + battery** stand behind the market row they feed, against the south houses; a short ground duct
+  runs to the hero stall's post.
+- **Power:** two short circuits, not one long span: the compound feeds the ochre shop wall, and the corner pole's
+  crossarm feeds the teal shop and the south house. Every span is anchored at both ends on a structure; no
+  bundle rests on a stall canopy or hangs unconnected.
 - **Props against frontages:** terminal and vending at the right shopfront, one lit glyph sign and a dead one
   opposite, roof tech on the shells.
 - **Lamps only at the square's edges and up the lane** (never in the market strip or in front of a stall),
@@ -106,11 +107,11 @@ The first pilot pass was crowded and arbitrary (props scattered over the square)
 After a round of notes on the first re-plan (lamps in the street, elliptical puddles, smoke off the chimney,
 stalls over shopfronts, cables lying on stalls), the pilot scene now validates itself instead of relying on a
 screenshot:
-- **`--check`** runs 23 clearance rules on the built layout and prints PASS/FAIL for each: frontage walk (3 m
+- **`--check`** runs 21 clearance rules on the built layout and prints PASS/FAIL for each: frontage walk (3 m
   minimum per stall), customer aisle (2.4 m), lamp placement (out of the market strip, 2.5 m off a stall),
   overhead cable ends anchored within 1.5 m of a structure, ground ducts continuous and on the ground,
   generator off the cart route and 1.8-6 m from the stall it serves, stall gaps 0.8-1.2 m.
-  `PLAN_CHECK: OK (23 rules, 0 failed)` is the current state. A rule that cannot apply says so ("no shop in
+  `PLAN_CHECK: OK (21 rules, 0 failed)` is the current state. A rule that cannot apply says so ("no shop in
   front of it") rather than passing on a sentinel number.
 - **`--plan`** renders an orthographic, evenly lit top-down view with an overlay on it
   (`docs/world/market-pilot-plan.png`): a 5 m grid with coordinates, the street zones tinted (market square,

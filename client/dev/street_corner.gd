@@ -616,11 +616,11 @@ func _cable_path(points: Array[Vector3]) -> void:
 ## foreground gap between the south houses, where its cable reaches the corner pole.
 func _salvage_pilot() -> void:
 	_compound()
-	# Generator + battery with the market they feed, at the south row's east end, near the pole.
-	var generator := _place_salvage("salvage_generator", Vector3(6.2, 0.06, 8.6), PI + 0.2)
-	var battery := _place_salvage("salvage_battery_bank", Vector3(7.6, 0.06, 8.0), PI + 0.2)
-	_plan_ground_gear.append(Vector3(6.2, 0, 8.6))
-	_plan_ground_gear.append(Vector3(7.6, 0, 8.0))
+	# Generator + battery behind the market row they feed, against the south houses.
+	var generator := _place_salvage("salvage_generator", Vector3(5.8, 0.06, 9.8), PI + 0.2)
+	var battery := _place_salvage("salvage_battery_bank", Vector3(7.2, 0.06, 9.6), PI + 0.2)
+	_plan_ground_gear.append(Vector3(5.8, 0, 9.8))
+	_plan_ground_gear.append(Vector3(7.2, 0, 9.6))
 	_retune_light(battery, Color.html("#00D9D0"), 0.35, 2.5)
 	if generator != null:
 		var pilot := OmniLight3D.new()
@@ -632,7 +632,7 @@ func _salvage_pilot() -> void:
 	# Generator to the pole base along the south footway: a short, visible run.
 
 	# The market row's power: generator -> a short ground duct behind the stalls -> the hero stall's post.
-	var trench: Array[Vector3] = [Vector3(6.4, 0.0, 8.9), Vector3(5.0, 0.0, 9.7), Vector3(3.5, 0.0, 9.7)]
+	var trench: Array[Vector3] = [Vector3(6.2, 0.0, 9.9), Vector3(4.8, 0.0, 9.5), Vector3(3.5, 0.0, 9.2)]
 	_cable_path(trench)
 	for i in range(1, trench.size()):
 		_plan_cables.append([trench[i - 1], trench[i], "market duct %d" % i, "ground"])
@@ -665,16 +665,16 @@ func _salvage_pilot() -> void:
 	_cable_bundle(Vector3(-17.5, 4.2, -1.2), Vector3(-12.5, 3.2, -3.3), 0.5)
 	_cable_bundle(Vector3(-12.5, 3.2, -3.3), Vector3(-8.5, 3.2, -3.3), 0.25)
 	_cable_bundle(Vector3(-8.5, 3.2, -3.3), Vector3(-4.5, 3.2, -3.3), 0.25)
-	# Overhead runs are anchored at both ends on a structure - compound, shop walls, pole - never resting on a stall.
+	# Overhead runs are anchored at both ends on a structure - compound, shop walls, pole crossarm - and kept
+	# short enough to be believable: two circuits, not one 24 m span hanging over the whole street.
 	for run: Array in [[Vector3(-16.0, 4.2, -1.2), Vector3(-13.8, 5.4, -6.3), 0.5],
-			[Vector3(-13.8, 5.4, -6.3), Vector3(10.0, 5.6, -8.1), 1.1],
-			[Vector3(10.0, 5.6, -8.1), Vector3(14.2, 6.9, 7.6), 0.9],
-			[Vector3(14.2, 6.9, 7.6), Vector3(18.0, 5.8, 10.0), 0.4]]:
+			[Vector3(10.0, 5.6, -8.1), Vector3(13.5, 7.1, 7.6), 0.9],
+			[Vector3(14.9, 7.1, 7.6), Vector3(18.0, 5.8, 10.0), 0.4]]:
 		_cable_bundle(run[0], run[1], run[2])
 		_plan_cables.append([run[0], run[1], "overhead", "air"])
-	# Every anchor the runs above use: compound gantry, two shop walls, the pole, the south house wall.
+	# Every anchor the runs above use: compound gantry, shop wall, pole crossarm ends, south house wall.
 	for support: Vector3 in [Vector3(-16.0, 4.2, -1.2), Vector3(-13.8, 5.4, -6.3), Vector3(10.0, 5.6, -8.1),
-			Vector3(14.2, 6.9, 7.6), Vector3(18.0, 5.8, 10.0)]:
+			Vector3(13.5, 7.1, 7.6), Vector3(14.9, 7.1, 7.6), Vector3(18.0, 5.8, 10.0)]:
 		_plan_supports.append(support)
 	# Comms mast inside the compound, beacon above the roofline.
 	var mast := _place_salvage("salvage_comms_mast", Vector3(-19.7, 0.0, -4.2), 0.4, 1.0)
