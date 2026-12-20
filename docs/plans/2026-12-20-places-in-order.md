@@ -75,3 +75,6 @@ Full `studio check` before any push, and one review of each grey-version diff.
   geometry below 4 m (roofs and power lines may oversail); the signal box's stair post, mast and frame moved inward,
   the tyre stack and works barrow trimmed (`cross_kit.py`, `town_kit.py`, models rebuilt). Also: the market terminal
   now faces the street, not the holo sign. Left in step 1: Line underpass model, south-east billboard, hiding details.
+- 2026-12-20 The user judged the market pilot and the step-0 fixes "looks good". The south-east billboard no longer
+  hides the east cargo (shot from (50,44): billboard legs stand north of the track, cargo clear); backlog item closed.
+  Left in step 1: the Line underpass model (needs a placement and look agreed first, review rule), then step 2.
