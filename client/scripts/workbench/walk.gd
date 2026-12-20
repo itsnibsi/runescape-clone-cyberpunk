@@ -14,6 +14,14 @@ const RUN_SPEED := 3.33
 ## Zoomed right in, the camera drops to near the street and looks up; by this distance it is back to the player's tilt.
 const LOOK_UP_PITCH := -0.25
 const LOOK_UP_BY := 16.0
+## What is left standing of something in the way: the street level, with its shops.
+const LOWERED := 4.5
+## How far round the line of sight things are in the way, and how fast they go down and come back.
+const CLEAR_ROUND := 5.0
+const CUT_SPEED := 7.0
+## Only what stands within this of the walkable ground can ever be in the way; the skyline keeps its own materials.
+## (It also keeps the renderer's per-object values within its limit.)
+const NEAR := 40.0
 
 var yaw := 0.0
 var pitch := deg_to_rad(52.0)
@@ -29,6 +37,8 @@ var _grid := AStarGrid2D.new()
 var _path: Array[Vector2] = []
 var _materials := {}
 var _dressed: Array[MeshInstance3D] = []
+## One entry for each object of the set that reaches above the street level: its box, its meshes, its cut height.
+var _tall: Array[Dictionary] = []
 var _marker := MeshInstance3D.new()
 var _label := Label.new()
 
@@ -51,7 +61,7 @@ func start(camera: Camera3D, subject: Node3D, hero: Node3D, set_data: Dictionary
 					_grid.set_point_solid(cell)
 	var begin: Array = set_data.get("start", [1, 1])
 	_hero.position = Vector3(begin[0], 0.15, begin[1])
-	_dress(subject)
+	_dress(subject, Rect2(0, 0, size[0], size[1]).grow(NEAR))
 	_mark()
 	_play("Idle")
 
@@ -62,6 +72,7 @@ func stop() -> void:
 			for surface in mesh.mesh.get_surface_count():
 				mesh.set_surface_override_material(surface, null)
 	_dressed.clear()
+	_tall.clear()
 	queue_free()
 
 ## Walk to a point on the ground, round what is in the way; as near as can be if it cannot be stood on.
@@ -84,6 +95,7 @@ func where() -> Vector2:
 
 func _process(delta: float) -> void:
 	_step(delta)
+	_lower(delta)
 	var turn := float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) \
 			- float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT))
 	var tilt := float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)) \
@@ -125,15 +137,46 @@ func _aim() -> void:
 	var pivot := _hero.position + Vector3.UP * lerpf(2.4, 1.2, share)
 	var basis := Basis.from_euler(Vector3(-angle, yaw, 0.0))
 	_camera.transform = Transform3D(basis, pivot + basis * Vector3(0.0, 0.0, distance))
-	# Looking down, the storeys over the sight line go; looking along the street they are the view.
-	var slice := 9.0 * smoothstep(5.0, 9.0, _camera.position.y) if cutaway else 0.0
 	for material: ShaderMaterial in _materials.values():
 		material.set_shader_parameter("hero", _hero.position + Vector3.UP * 1.2)
 		material.set_shader_parameter("cut", cutaway)
-		material.set_shader_parameter("slice_radius", slice)
 	_label.text = "Click to walk. WASD turns, scroll zooms.\nX cutaway: %s    T tilt up close: %s    R %s    V leave\n%d fps" % [
 		"on" if cutaway else "off", "on" if look_up else "off", "running" if running else "walking",
 		Engine.get_frames_per_second()]
+
+## Whether this point of the world has been cut away with something lowered.
+func lowered_at(point: Vector3) -> bool:
+	for object: Dictionary in _tall:
+		var box: AABB = object.box
+		if object.height < point.y and box.grow(0.5).has_point(point):
+			return true
+	return false
+
+## Lower what stands between the camera and the walker, whole objects at a time, and raise what no longer does.
+func _lower(delta: float) -> void:
+	var eye := _camera.position
+	var chest := _hero.position + Vector3.UP * 1.2
+	var across := Vector2(eye.x - chest.x, eye.z - chest.z).orthogonal().normalized() * CLEAR_ROUND
+	# Looking along the street (camera near the ground) the buildings are the view and stay.
+	var wanted := cutaway and eye.y > 7.0
+	var share := 1.0 - exp(-CUT_SPEED * delta)
+	for object: Dictionary in _tall:
+		var box: AABB = object.box
+		var blocks := false
+		if wanted:
+			for aside: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+				var shift := Vector3(across.x, 0.0, across.y) * aside
+				if box.intersects_segment(chest + shift, eye + shift) != null:
+					blocks = true
+					break
+			blocks = blocks or box.has_point(eye)
+		var goal: float = LOWERED if blocks else box.end.y + 1.0
+		var height: float = lerpf(object.height, goal, share)
+		if absf(height - object.height) < 0.001:
+			continue
+		object.height = height
+		for mesh: MeshInstance3D in object.meshes:
+			mesh.set_instance_shader_parameter("cut_height", height if height < box.end.y + 0.5 else 1000.0)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
@@ -165,20 +208,36 @@ func _play(clip: String) -> void:
 		_animation.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 		_animation.play(clip, 0.15)
 
-## Swap every surface for the cutaway shader, one material for each look: models of a kit share their names.
-func _dress(subject: Node3D) -> void:
-	for mesh: MeshInstance3D in subject.find_children("*", "MeshInstance3D", true, false):
-		if mesh.mesh == null:
+## Swap the surfaces near the walk for the cutaway shader, one material for each look (models of a kit share their
+## names), and note which objects are tall enough to hide someone. The ground and the wires run the length of the set and
+## are never in the way.
+func _dress(subject: Node3D, near: Rect2) -> void:
+	for part: Node in subject.get_children():
+		var meshes := part.find_children("*", "MeshInstance3D", true, false)
+		var box := AABB()
+		for i in meshes.size():
+			var mesh := meshes[i] as MeshInstance3D
+			var own: AABB = mesh.global_transform * mesh.get_aabb()
+			box = own if i == 0 else box.merge(own)
+		if meshes.is_empty() or not near.intersects(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)):
 			continue
-		for surface in mesh.mesh.get_surface_count():
-			var source := mesh.get_active_material(surface) as BaseMaterial3D
-			if source == null:
+		for mesh: MeshInstance3D in meshes:
+			if mesh.mesh == null:
 				continue
-			var key := source.resource_name if not source.resource_name.is_empty() else str(source.get_instance_id())
-			if not _materials.has(key):
-				_materials[key] = _cutaway_of(source)
-			mesh.set_surface_override_material(surface, _materials[key])
-		_dressed.append(mesh)
+			for surface in mesh.mesh.get_surface_count():
+				var source := mesh.get_active_material(surface) as BaseMaterial3D
+				if source == null:
+					continue
+				var key := source.resource_name if not source.resource_name.is_empty() else str(source.get_instance_id())
+				if not _materials.has(key):
+					_materials[key] = _cutaway_of(source)
+				mesh.set_surface_override_material(surface, _materials[key])
+			_dressed.append(mesh)
+		if box.end.y <= LOWERED + 0.5 or (box.size.x > 100.0 and box.size.z > 80.0):
+			continue
+		for mesh: MeshInstance3D in meshes:
+			mesh.set_instance_shader_parameter("whole_height", box.end.y)
+		_tall.append({"box": box, "meshes": meshes, "height": box.end.y + 1.0})
 
 func _cutaway_of(source: BaseMaterial3D) -> ShaderMaterial:
 	var material := ShaderMaterial.new()

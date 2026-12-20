@@ -13,6 +13,7 @@ import math
 import random
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import bmesh
@@ -20,11 +21,16 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+import megacity_art as art  # noqa: E402
+
 OUT = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
 ONLY = sys.argv[sys.argv.index("--") + 2:]
 LAYOUT = json.loads((OUT / "layout.json").read_text(encoding="utf8"))
 CAT = LAYOUT["catalog"]
-TEX_DIR = OUT / "textures"
+# Its own folder: the workbench may rebuild while a build by hand is still running.
+TEX_DIR = Path(tempfile.mkdtemp(prefix="megacity_tex_"))
 S = 256
 
 # ------------------------------------------------------------------ textures
@@ -207,6 +213,18 @@ def tex_yellow():
     return mix(img, "#3a3e44", (fbm(94) - 0.5) * 2.2)
 
 
+def tex_brass():
+    """Anodised metal that still gets cleaned."""
+    img = solid("#8d6f3c") + (noise(95, 2)[:, :, None] - 0.5) * 0.06
+    return np.clip(mix(img, "#6b5330", streaks(96, 3) * 0.3), 0, 1)
+
+
+def tex_car(colour, seed):
+    """Paint that is looked after about as well as its owner can afford."""
+    img = solid(colour) + (noise(seed, 2)[:, :, None] - 0.5) * 0.03
+    return np.clip(mix(img, "#3b3430", (fbm(seed + 1) - 0.66) * 1.6), 0, 1)
+
+
 def tex_shutter():
     img = solid("#58606a") * (1 + 0.22 * np.sin(np.arange(S) / S * 2 * math.pi * 14))[:, None, None]
     img = mix(img, "#59483D", (fbm(71) - 0.52) * 3)
@@ -253,63 +271,13 @@ def tex_tarp(colour, seed):
     return mix(img, "#22262a", (fbm(seed + 1) - 0.6) * 2)
 
 
-def tex_facade(wall, seed, lit_share):
-    """Eight bays by eight storeys of a housing block, as (colour, light): only the lit windows give light."""
-    r = rnd(seed)
-    n, cell = 512, 64
-    grime = np.kron(fbm(seed), np.ones((2, 2)))
-    base = np.ones((n, n, 3)) * np.array([int(wall[i:i + 2], 16) / 255 for i in (1, 3, 5)])
-    base *= (0.8 + 0.4 * grime)[:, :, None]
-    base *= (1 - 0.35 * np.kron(streaks(seed + 3, 4), np.ones((2, 2))))[:, :, None]
-    emit = np.zeros((n, n, 3))
-    tones = [(1.0, 0.72, 0.42), (1.0, 0.62, 0.28), (0.95, 0.85, 0.65), (0.45, 0.85, 0.85), (0.9, 0.4, 0.7)]
-    for row in range(8):
-        y = row * cell
-        base[y:y + 5] *= 0.55  # the slab edge
-        for col in range(8):
-            x = col * cell
-            ys, xs = slice(y + 16, y + 52), slice(x + 12, x + 52)
-            if r.random() < lit_share:
-                tone = np.array(tones[min(int(r.exponential(0.9)), 4)]) * r.uniform(0.45, 1.0)
-                emit[ys, xs] = tone
-                blind = int(r.integers(0, 22))
-                emit[y + 16:y + 16 + blind, xs] *= 0.35
-                emit[ys, x + 31:x + 34] = 0
-                base[ys, xs] = tone * 0.5
-            else:
-                base[ys, xs] = np.array([0.07, 0.09, 0.11]) * r.uniform(0.6, 1.6)
-            if r.random() < 0.2:
-                base[y + 52:y + 62, x + 18:x + 40] = 0.42  # an air conditioner
-                base[y + 62:y + 64, x + 18:x + 40] = 0.1
-        base[:, row * cell:row * cell + 3] *= 0.6
-    return np.clip(base, 0, 1), np.clip(emit, 0, 1)
-
-
-def tex_screen(colour, seed):
-    """An advertising wall still running: a slogan nobody can read under a huge ringed shape, with dead patches."""
-    r = rnd(seed)
-    y, x = np.mgrid[0:S, 0:S]
-    img = solid("#101418")
-    img = mix(img, colour, np.clip(y / S, 0, 1) * 0.55)
-    d = np.hypot(x - S * 0.5, y - S * 0.36)
-    img = mix(img, "#e8e4da", (d < S * 0.17).astype(float))
-    img = mix(img, colour, ((d > S * 0.22) & (d < S * 0.27)).astype(float))
-    img = mix(img, "#101418", ((d < S * 0.17) & (y % 14 < 5)).astype(float))
-    glyph = tex_glyphs("#e8e4da", seed + 4)
-    img[int(S * 0.68):, :] = glyph[int(S * 0.3):int(S * 0.3) + S - int(S * 0.68), :]
-    img *= (1 - 0.18 * (y % 4 < 1))[:, :, None]
-    for _ in range(3):
-        px, py = r.integers(0, S - 50), r.integers(0, S - 40)
-        img[py:py + r.integers(10, 40), px:px + r.integers(20, 50)] *= 0.12  # dead panels
-    return np.clip(img, 0, 1)
-
-
 # name: (generator, metres per texture tile, roughness, emission strength)
 TEXTURES = {
-    "asphalt": (tex_asphalt, 6.0, 0.72, 0),
-    "paving": (tex_paving, 3.2, 0.85, 0),
+    "asphalt": (tex_asphalt, 6.0, 0.22, 0),
+    "paving": (tex_paving, 3.2, 0.42, 0),
     "lot": (tex_lot, 9.0, 0.92, 0),
     "yellow": (tex_yellow, 2.0, 0.8, 0),
+    "brass": (tex_brass, 3.0, 0.35, 0),
     "concrete": (tex_concrete, 4.0, 0.9, 0),
     "panel": (tex_panel, 6.4, 0.9, 0),
     "steel": (tex_steel, 2.0, 0.55, 0),
@@ -333,15 +301,20 @@ TEXTURES = {
     "tarp_blue": (lambda: tex_tarp("#2f5266", 221), 2.0, 0.9, 0),
     "tarp_ochre": (lambda: tex_tarp("#8a6a32", 231), 2.0, 0.9, 0),
     "black": (lambda: solid("#14161a"), 1.0, 0.7, 0),
-    "screen_cyan": (lambda: tex_screen("#00D9D0", 301), 0, 0.3, 1.7),
-    "screen_magenta": (lambda: tex_screen("#F05BCE", 311), 0, 0.3, 1.7),
-    "screen_amber": (lambda: tex_screen("#FF9D43", 321), 0, 0.3, 1.5),
-    "facade_grey": (lambda: tex_facade("#62676b", 331, 0.22), 0, 0.85, 1.6),
-    "facade_rust": (lambda: tex_facade("#66503f", 341, 0.28), 0, 0.85, 1.6),
-    "facade_green": (lambda: tex_facade("#55605a", 351, 0.18), 0, 0.85, 1.6),
-    "facade_blue": (lambda: tex_facade("#43505e", 361, 0.3), 0, 0.85, 1.6),
 }
-FACADES = {"facade_grey", "facade_rust", "facade_green", "facade_blue"}
+# painted by megacity_art: nothing tiles, each card shows one whole picture
+TEXTURES.update({f"board_{k}": (lambda k=k: art.board(k), 0, 0.4, 1.2) for k in art.BOARDS})
+TEXTURES.update({f"blade_{k}": (lambda k=k: art.blade(k), 0, 0.4, 1.2) for k in art.BLADES})
+TEXTURES.update({f"ad_{k}": (lambda k=k: art.ad(k), 0, 0.3, 1.3) for k in art.ADS})
+TEXTURES.update({f"mural_{k}": (lambda k=k: art.mural(k, np.kron(fbm(401), np.ones((2, 2)))), 0, 0.9, 0) for k in art.MURALS})
+TEXTURES.update({f"shop_{k}": (lambda k=k: art.interior(k), 0, 0.3, 0.9) for k in art.INTERIORS})
+TEXTURES.update({k: (lambda k=k: art.facade(k, np.kron(fbm(len(k) * 31), np.ones((2, 2))),
+                                            np.kron(streaks(len(k) * 7, 4), np.ones((2, 2)))), 0, 0.85, 1.6)
+                 for k in art.FACADE_STYLES})
+FACADES = set(art.FACADE_STYLES)
+CAR_PAINTS = {"red": "#8e2f2a", "blue": "#2c4f74", "teal": "#1f6a68", "cream": "#c9c2ac", "black": "#1b1d22",
+              "green": "#4d5f43", "yellow": "#c79a24", "grey": "#6d737a"}
+TEXTURES.update({f"car_{k}": (lambda v=v, i=i: tex_car(v, 500 + i * 3), 2.0, 0.22, 0) for i, (k, v) in enumerate(CAR_PAINTS.items())})
 GLOWS = {"glow_amber": ("#FF8C38", 4.0), "glow_cyan": ("#00D9D0", 2.5), "glow_red": ("#E04A3A", 3.0),
          "glow_warm": ("#FFC98A", 2.0), "glow_green": ("#C7FF48", 2.0)}
 
@@ -354,10 +327,10 @@ def save_texture(name, pixels=None):
     if name in _SAVED:  # once a run: a texture from an older run may be out of date
         return path
     img = np.clip(TEXTURES[name][0]() if pixels is None else pixels, 0, 1)
-    size = img.shape[0]
-    rgba = np.ones((size, size, 4), dtype=np.float32)
+    high, wide = img.shape[:2]
+    rgba = np.ones((high, wide, 4), dtype=np.float32)
     rgba[:, :, :3] = img[::-1]  # Blender's rows run bottom up
-    out = bpy.data.images.new(name, size, size, alpha=True)
+    out = bpy.data.images.new(name, wide, high, alpha=True)
     out.pixels.foreach_set(rgba.ravel())
     out.filepath_raw = str(path)
     out.file_format = "JPEG"
@@ -407,7 +380,8 @@ def material(name):
 
 
 class Model:
-    def __init__(self, seed=1):
+    def __init__(self, seed=1, far=False):
+        self.far = far
         self.rng = random.Random(seed)
         self.parts = {}
 
@@ -567,32 +541,56 @@ def roof_kit(m, w, d, top, seed_bias):
     m.rod((mx + 1.5, 0.5, top), (mx + 1.5, 0.4, top + 0.9), 0.06, "steel", 6)
 
 
-def shopfront(m, w, d, sign, lit, open_bay, wall, ox=0.0):
+def shopfront(m, w, d, kind, ox):
+    """One shop of the street level: what is behind the glass, the board over it and what stands out front."""
     y = -d / 2
-    # piers either side and in the middle, sign band over, a step
+    r = m.rng
     for x in (ox - w / 2 + 0.25, ox + w / 2 - 0.25):
-        m.box((x, y - 0.06, GROUND_FLOOR / 2), (0.5, 0.14, GROUND_FLOOR), "concrete")
+        m.box((x, y - 0.06, GROUND_FLOOR / 2), (0.5, 0.14, GROUND_FLOOR), r.choice(["concrete", "panel", "steel"]))
     inner = w - 1.0
     door_w = 1.3
     door_x = ox - inner / 2 + door_w / 2 + 0.1
     m.panel("black", (door_x, y - 0.01, 1.2), door_w, 2.4)
     m.box((door_x, y - 0.05, 2.45), (door_w + 0.2, 0.12, 0.12), "steel")
-    m.box((door_x + 0.5, y - 0.08, 1.15), (0.06, 0.05, 0.3), "steel")
     rest = inner - door_w - 0.5
     rx = door_x + door_w / 2 + 0.3 + rest / 2
-    if open_bay:
-        m.panel("win_lit" if lit else "win_dark", (rx, y - 0.02, 1.55), rest, 2.3)
-        m.box((rx, y - 0.35, 0.45), (rest, 0.7, 0.9), "iron_green", top="steel")  # counter
-    else:
+    m.box((ox, y - 0.09, 3.45), (w - 1.1, 0.16, 0.8), "black")
+    if kind == "shut":
         m.panel("shutter", (rx, y - 0.03, 1.45), rest, 2.9)
+        m.panel("mural_tags", (rx, y - 0.05, 1.4), rest - 0.4, 2.2)
         m.box((rx, y - 0.08, 2.95), (rest + 0.2, 0.2, 0.3), "steel")
-    m.box((ox, y - 0.09, 3.45), (w - 1.1, 0.16, 0.72), "black")
-    m.panel(sign, (ox, y - 0.18, 3.45), min(w - 1.4, 4.2), 0.62)
-    m.box((ox, y - 0.55, 3.0), (w - 0.6, 1.1, 0.08), "iron_grey" if m.rng.random() < 0.5 else "iron_red", tilt=10)
+    else:
+        inside = SHOPS[kind]
+        m.panel("shop_" + inside, (rx, y - 0.02, 1.55), rest, 2.3)
+        m.panel("board_" + kind, (ox, y - 0.19, 3.45), min(w - 1.3, 4.6), 0.82)
+        if kind in ("noodle", "bar", "moss"):  # a counter, stools and lanterns
+            m.box((rx, y - 0.35, 0.5), (rest, 0.7, 1.0), "rust" if kind == "noodle" else "black", top="steel")
+            for i in range(3):
+                sx = rx - rest / 2 + (i + 0.5) * rest / 3
+                m.rod((sx, y - 1.05, 0.0), (sx, y - 1.05, 0.62), 0.05, "steel", 5)
+                m.rod((sx, y - 1.05, 0.62), (sx, y - 1.05, 0.7), 0.2, "iron_red", 8)
+                m.rod((sx, y - 0.9, 2.45), (sx, y - 0.9, 2.85), 0.17, "glow_warm" if kind == "moss" else "glow_red", 8)
+        elif kind in ("pawn", "cells"):  # bars over the glass
+            for i in range(9):
+                gx = rx - rest / 2 + i * rest / 8
+                m.rod((gx, y - 0.1, 0.35), (gx, y - 0.1, 2.75), 0.02, "black", 4)
+            m.box((rx, y - 0.1, 0.22), (rest, 0.25, 0.44), "hazard")
+        else:
+            m.box((rx, y - 0.12, 0.22), (rest, 0.25, 0.44), "steel")
+    style = r.choice(["flat", "flat", "curve", "none"])
+    cloth = r.choice(["iron_grey", "iron_red", "tarp_blue", "tarp_ochre", "iron_green"])
+    if style == "flat":
+        m.box((ox, y - 0.6, 2.98), (w - 0.6, 1.2, 0.07), cloth, tilt=r.uniform(6, 16))
+    elif style == "curve":
+        for k, (off, z) in enumerate(((0.25, 3.0), (0.65, 2.88), (1.0, 2.66))):
+            m.box((ox, y - off, z), (w - 0.7, 0.45, 0.06), cloth, tilt=10 + k * 18)
     m.box((ox, y - 0.15, 0.06), (w - 0.6, 0.4, 0.12), "paving")
-    m.box((ox + w / 2 - 0.55, y - 0.14, 1.5), (0.45, 0.14, 0.6), "iron_grey")  # meter box
-    m.rod((ox + w / 2 - 0.55, y - 0.14, 1.8), (ox + w / 2 - 0.55, y - 0.14, 7.4), 0.03, "black", 5)  # riser to the service drop
+    m.rod((ox + w / 2 - 0.55, y - 0.14, 1.0), (ox + w / 2 - 0.55, y - 0.14, 7.4), 0.03, "black", 5)
 
+
+# what is behind the glass of each kind of shop
+SHOPS = {"noodle": "noodle", "clinic": "clinic", "pawn": "goods", "optics": "screens", "moss": "goods",
+         "cells": "goods", "sleep": "red", "bar": "red", "repair": "goods", "games": "screens"}
 
 BAY, TILE = 19.2, 25.6  # metres covered by one facade texture, across and up
 
@@ -607,25 +605,16 @@ def skin(m, mat, cx, cy, w, d, z0, z1):
                [(u, v), (u + du, v), (u + du, v + dv), (u, v + dv)])
 
 
-def volume(m, mat, cx, cy, w, d, z0, z1):
-    """A stacked slab of building: facade, a deck every few storeys, piers up the face, a parapet and roof plant."""
-    skin(m, mat, cx, cy, w, d, z0, z1)
-    z = z0
-    while z < z1:
-        m.box((cx, cy, z), (w + 0.5, d + 0.5, 0.35), "concrete")
-        z += FLOOR * m.rng.choice([3, 4, 5])
-    n = max(2, int(w // 5))
-    for i in range(n + 1):
-        x = cx - w / 2 + i * w / n
-        m.box((x, cy - d / 2 - 0.1, (z0 + z1) / 2), (0.45, 0.4, z1 - z0), "steel" if i % 2 else "concrete")
-    for x in (cx - w / 2, cx + w / 2):
-        for k in (-0.25, 0.25):
-            m.box((x, cy + d * k, (z0 + z1) / 2), (0.4, 0.5, z1 - z0), "concrete")
-    m.box((cx, cy, z1), (w + 0.2, d + 0.2, 0.9), "concrete")
-    for _ in range(int(w * d / 45)):
-        sx, sy, sz = m.rng.uniform(1.0, 3.0), m.rng.uniform(1.0, 3.0), m.rng.uniform(0.6, 2.2)
-        m.box((cx + m.rng.uniform(-w / 2 + 1.5, w / 2 - 1.5), cy + m.rng.uniform(-d / 2 + 1.5, d / 2 - 1.5), z1 + 0.45 + sz / 2),
-              (sx, sy, sz), m.rng.choice(["iron_grey", "iron_grey", "rust", "steel"]))
+def drum(m, mat, cx, cy, radius, z0, z1, sides=16):
+    """A round tower: facade wrapped about it, and a lid."""
+    ring = [(cx + math.cos(i / sides * math.tau) * radius, cy + math.sin(i / sides * math.tau) * radius) for i in range(sides)]
+    u, dv = 0.0, (z1 - z0) / TILE
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        du = math.dist(a, b) / BAY
+        m.quad(mat, [Vector((*a, z0)), Vector((*b, z0)), Vector((*b, z1)), Vector((*a, z1))],
+               [(u, 0), (u + du, 0), (u + du, dv), (u, dv)])
+        u += du
+    m.rod((cx, cy, z1 - 0.1), (cx, cy, z1 + 0.5), radius + 0.25, "concrete", sides)
 
 
 def screen(m, tex, x, y, z, w, h):
@@ -635,100 +624,644 @@ def screen(m, tex, x, y, z, w, h):
         m.rod((x + sx, y + 0.3, z + h / 2), (x + sx, y + 1.6, z + h / 2 + 1.0), 0.07, "steel", 5)
 
 
-def blade_sign(m, tex, x, y, z, height):
-    """A sign hung out from the wall on brackets, readable from both ways along the street."""
-    m.box((x, y - 0.75, z), (0.16, 1.2, height + 0.2), "black")
-    m.panel(tex, (x - 0.1, y - 0.75, z), 1.05, height, "left")
-    m.panel(tex, (x + 0.1, y - 0.75, z), 1.05, height, "right")
-    for k in (-height / 2, height / 2):
-        m.rod((x, y, z + k), (x, y - 0.2, z + k), 0.05, "steel", 5)
+def on_side(m, tex, side, x, y, z, w, h):
+    """A picture flat on an east (+1) or west (-1) face."""
+    m.box((x + side * 0.2, y, z), (0.25, w + 0.3, h + 0.3), "black")
+    m.panel(tex, (x + side * 0.34, y, z), w, h, "right" if side > 0 else "left")
 
 
-def megablock(name, facade_mat, seed, screens, broken=False):
-    w, d = CAT[name]["size"]
-    h = CAT[name]["h"]
-    m = Model(seed)
+def blade_sign(m, key, x, y, z, width=1.1):
+    """A sign hung out from the wall on brackets, readable from both ways along the street. `z` is its foot."""
+    word, _, _, mark, strange = art.BLADES[key]
+    high = width * ((112 if mark else 24) + (5 if strange else len(word)) * 92 + 24) / 112
+    out = width / 2 + 0.25
+    m.box((x, y - out, z + high / 2), (0.16, width + 0.12, high + 0.15), "black")
+    m.panel("blade_" + key, (x - 0.1, y - out, z + high / 2), width, high, "left")
+    m.panel("blade_" + key, (x + 0.1, y - out, z + high / 2), width, high, "right")
+    for k in (0.1, high - 0.1):
+        m.rod((x, y, z + k), (x, y - 0.3, z + k), 0.05, "steel", 5)
+
+
+def pipes(m, xs, y, z0, z1, mats=("rust", "steel")):
+    for x in xs:
+        m.rod((x, y, z0), (x, y, z1), m.rng.uniform(0.12, 0.3), m.rng.choice(mats), 8)
+        z = z0 + 2.0
+        while z < z1:
+            m.box((x, y + 0.15, z), (0.75, 0.3, 0.14), "steel")
+            z += m.rng.uniform(3.0, 6.0)
+
+
+def cables(m, w, y, z0, z1, n):
     r = m.rng
-    front = -d / 2
-    podium = min(h * 0.45, GROUND_FLOOR + 8 * FLOOR)
-    # the street level: a row of shops under one dark transfer slab
+    for _ in range(n):
+        x, z = r.uniform(-w / 2, w / 2), r.uniform(z0, z1)
+        m.rod((x, y, z), (x + r.uniform(-5, 5), y, z - r.uniform(0.5, 3)), 0.03, "black", 4)
+
+
+def fire_stair(m, side, x, y, z0, floors):
+    """A zig-zag stair up an east or west face."""
+    for f in range(floors):
+        z = z0 + f * FLOOR
+        way = 1 if f % 2 else -1
+        m.box((x + side * 0.65, y, z), (1.3, 6.0, 0.1), "steel")
+        for k in range(8):
+            m.box((x + side * 0.65, y + way * (-2.0 + k * 0.57), z + (k + 1) * FLOOR / 9), (1.1, 0.34, 0.08), "rust")
+        m.rod((x + side * 1.28, y - 3.0, z + 1.0), (x + side * 1.28, y + 3.0, z + 1.0), 0.03, "rust", 4)
+        for yy in (-3.0, 0.0, 3.0):
+            m.rod((x + side * 1.28, y + yy, z), (x + side * 1.28, y + yy, z + 1.0), 0.025, "rust", 4)
+
+
+def mast(m, x, y, z, high):
+    m.rod((x, y, z), (x, y, z + high), 0.12, "steel", 6)
+    for k in (0.45, 0.62, 0.8):
+        m.rod((x - 0.7, y, z + high * k), (x + 0.7, y, z + high * k), 0.03, "steel", 4)
+    m.box((x, y, z + high), (0.35, 0.35, 0.35), "glow_red")
+
+
+def tank(m, x, y, z, radius, high):
+    for dx in (-0.7, 0.7):
+        for dy in (-0.7, 0.7):
+            m.rod((x + dx * radius, y + dy * radius, z), (x + dx * radius, y + dy * radius, z + 1.4), 0.08, "rust", 6)
+    m.rod((x, y, z + 1.4), (x, y, z + 1.4 + high), radius, "rust", 12)
+    m.rod((x, y, z + 1.4 + high), (x, y, z + 1.8 + high), radius * 0.55, "steel", 12)
+
+
+def street_level(m, w, d, shops):
     m.box((0, 0.3, GROUND_FLOOR / 2), (w - 0.2, d - 0.6, GROUND_FLOOR), "concrete", faces=("front", "back", "left", "right"))
-    bays = 3
-    for i in range(bays):
-        bw = w / bays
-        open_bay = r.random() < 0.7
-        shopfront(m, bw, d - 0.6 + 0.0, r.choice(["sign_amber", "sign_cyan", "sign_magenta", "sign_amber", "sign_dead"]), r.random() < 0.85,
-                  open_bay, "concrete", ox=-w / 2 + (i + 0.5) * bw)
-    m.box((0, front + 0.3, GROUND_FLOOR + 0.3), (w + 0.3, 1.6, 0.6), "concrete")
-    # the podium, with modelled windows and balconies where a walker can see them
-    volume(m, facade_mat, 0, 0, w, d, GROUND_FLOOR, podium)
-    near = int((min(podium, GROUND_FLOOR + 5 * FLOOR) - GROUND_FLOOR) // FLOOR)
-    facade(m, w - 0.6, front - 0.02, near, GROUND_FLOOR, "front", 0.4, "concrete")
-    for f in range(1, near + 2):
-        for _ in range(2):
-            if r.random() < 0.6:
-                balcony(m, r.uniform(-w / 2 + 2, w / 2 - 2), front, GROUND_FLOOR + f * FLOOR + 0.1, r.uniform(2.0, 3.6))
-    # towers stacked on the podium, stepping back as they rise
-    mid = podium + (h - podium) * 0.55
-    volume(m, r.choice(sorted(FACADES)), -w * 0.06, d * 0.08, w * 0.82, d * 0.72, podium, mid)
-    top = h
-    if broken:
-        top = h - 4 * FLOOR
-    volume(m, facade_mat, w * 0.1, d * 0.14, w * 0.56, d * 0.5, mid, top)
-    if broken:
-        for f in range(4):
-            z = top + f * FLOOR
-            m.box((w * 0.1 - w * 0.07 * f, d * 0.14, z + FLOOR), (w * 0.5 * (1 - f * 0.22), d * 0.4, 0.3), "concrete")
-            for i in range(4 - f):
-                for y in (-0.05, 0.3):
-                    m.box((w * 0.1 - w * 0.25 + i * w * 0.14, d * y, z + FLOOR / 2), (0.45, 0.45, FLOOR), "concrete")
-        for _ in range(30):
-            x, y = r.uniform(-w * 0.2, w * 0.35), r.uniform(-d * 0.05, d * 0.35)
-            z = top + r.uniform(1, 3.5 * FLOOR)
-            m.rod((x, y, z), (x + r.uniform(-1, 1), y + r.uniform(-1, 1), z + r.uniform(1, 3)), 0.05, "rust", 4)
-    else:
-        m.rod((w * 0.1, d * 0.14, top), (w * 0.1, d * 0.14, top + 9), 0.12, "steel", 6)
-        m.box((w * 0.1, d * 0.14, top + 9), (0.4, 0.4, 0.4), "glow_red")
-        for x in (-w * 0.1, w * 0.3):
-            m.rod((x, d * 0.14, top), (x, d * 0.14, top + 2.4), 1.6, "rust", 12)
-    # light up the height: a neon edge on the tiers, a band of signs where the podium ends, a screen near the top
-    neon = r.choice(["glow_cyan", "glow_amber", "sign_magenta"])
-    neon = "glow_cyan" if neon == "sign_magenta" else neon
-    for x in (w * 0.1 - w * 0.28, w * 0.1 + w * 0.28):
-        if r.random() < 0.6:
-            m.box((x, d * 0.14 - d * 0.25 - 0.2, (mid + top) / 2), (0.22, 0.22, (top - mid) * 0.85), neon)
-    for i in range(4):
-        x = -w / 2 + (i + 0.5) * w / 4
-        if r.random() < 0.75:
-            m.box((x, front - 0.45, podium - 0.9), (w / 4 - 0.6, 0.3, 1.7), "black")
-            m.panel(r.choice(["sign_cyan", "sign_magenta", "sign_amber", "sign_dead"]), (x, front - 0.62, podium - 0.9), w / 4 - 0.9, 1.45)
-    if not broken and r.random() < 0.7:
-        screen(m, r.choice(["screen_cyan", "screen_magenta", "screen_amber"]), w * 0.1, d * 0.14 - d * 0.25 - 0.7,
-               top - 9.0, w * 0.42, 12.0)
-    # homes bolted to the face afterwards
-    for _ in range(9):
-        x, f = r.uniform(-w / 2 + 2, w / 2 - 2), r.randint(3, max(4, int((podium - GROUND_FLOOR) // FLOOR)))
-        z = GROUND_FLOOR + f * FLOOR + 1.3
-        pw = r.uniform(2.4, 3.8)
-        mat = r.choice(["iron_red", "iron_green", "iron_blue", "iron_grey"])
-        m.box((x, front - 0.85, z), (pw, 1.6, 2.4), mat)
-        m.panel(r.choice(["win_lit", "win_lit_b", "win_dark"]), (x, front - 1.67, z + 0.1), 1.2, 1.1)
-        m.box((x, front - 1.9, z + 1.3), (pw, 0.7, 0.06), r.choice(["tarp_blue", "tarp_ochre", "iron_red"]), tilt=14)
-        for bx in (-pw / 2 + 0.2, pw / 2 - 0.2):
-            m.rod((x + bx, front - 1.6, z - 1.2), (x + bx, front, z - 2.8), 0.07, "steel", 5)
-    # pipes and cables up the front
-    for x in (-w / 2 + 0.6, r.uniform(-2, 2), w / 2 - 0.5):
-        m.rod((x, front - 0.45, 4.4), (x, front - 0.45, podium), r.uniform(0.12, 0.28), r.choice(["rust", "steel"]), 8)
-    for _ in range(14):
-        x, z = r.uniform(-w / 2, w / 2), r.uniform(5, podium - 2)
-        m.rod((x, front - 0.5, z), (x + r.uniform(-5, 5), front - 0.5, z - r.uniform(0.5, 3)), 0.03, "black", 4)
-    for tex, x, z, sw, sh in screens:
-        screen(m, tex, x * w, front - 1.0, z, sw, sh)
-    for i in range(4):
-        x = -w / 2 + 1.0 + i * (w - 2.0) / 3 + r.uniform(-0.6, 0.6)
-        height = r.uniform(3.0, 8.0)
-        blade_sign(m, r.choice(["sign_cyan", "sign_magenta", "sign_amber", "sign_dead"]), x, front, 5.2 + height / 2, height)
+    m.box((0, 0, GROUND_FLOOR + 0.2), (w, d, 0.4), "concrete")  # the lid the cutaway leaves
+    if m.far:
+        return
+    bay = w / len(shops)
+    for i, kind in enumerate(shops):
+        shopfront(m, bay, d - 0.6, kind, -w / 2 + (i + 0.5) * bay)
+    m.box((0, -d / 2 + 0.3, GROUND_FLOOR + 0.3), (w + 0.3, 1.6, 0.6), "concrete")
+    # the flanks of the street level: painted over, and a vent
+    for side in (-1, 1):
+        x = side * (w / 2 - 0.08)
+        for y in (-d / 4, d / 5):
+            m.panel("mural_tags", (x + side * 0.02, y, 1.9), 6.0, 3.4, "right" if side > 0 else "left")
+        m.box((x + side * 0.3, d / 2 - 4, 2.6), (0.6, 2.4, 1.2), "iron_grey")
+
+
+def slab(m, mat, cx, cy, w, d, z0, z1):
+    """A plain volume with a lid and a low parapet."""
+    skin(m, mat, cx, cy, w, d, z0, z1)
+    m.box((cx, cy, z0), (w + 0.3, d + 0.3, 0.35), "concrete")
+    m.box((cx, cy, z1), (w + 0.2, d + 0.2, 0.6), "concrete")
+
+
+OUTLINES = {
+    "rect": [(-0.5, 0), (0.5, 0), (0.5, 1), (-0.5, 1)],
+    "arch": [(-0.5, 0), (0.5, 0)] + [(0.5 * math.cos(a), 0.66 + 0.34 * math.sin(a)) for a in np.linspace(0, math.pi, 9)],
+    "lancet": [(-0.5, 0), (0.5, 0), (0.5, 0.6), (0.3, 0.86), (0, 1), (-0.3, 0.86), (-0.5, 0.6)],
+    "round": [(0.5 * math.cos(a), 0.5 + 0.5 * math.sin(a)) for a in np.linspace(0, math.tau, 17)[:-1]],
+    "trapezoid": [(-0.5, 0), (0.5, 0), (0.28, 1), (-0.28, 1)],
+}
+
+
+def shaped_window(m, kind, x, y, z, w, h, lit, frame="paint"):
+    """A window standing proud of a front wall, its glass and frame in its own shape. `z` is the sill."""
+    pts = [(x + u * w, z + v * h) for u, v in OUTLINES[kind]]
+    mat = m.rng.choice(["win_lit", "win_lit_b"]) if lit else m.rng.choice(["win_dark", "win_dark_b"])
+    bm = m._bm(mat)
+    face = bm.faces.new([bm.verts.new((px, y - 0.06, pz)) for px, pz in pts])
+    layer = bm.loops.layers.uv.active
+    for loop, (px, pz) in zip(face.loops, pts):
+        loop[layer].uv = ((px - x) / w + 0.5, (pz - z) / h)
+    for (ax, az), (bx, bz) in zip(pts, pts[1:] + pts[:1]):
+        m.rod((ax, y - 0.09, az), (bx, y - 0.09, bz), 0.07, frame, 4)
+    m.box((x, y - 0.14, z - 0.06), (w + 0.3, 0.26, 0.1), "concrete")
+
+
+def shaped_floors(m, kind, w, y, base, floors, bays, ww, wh, lit_chance, frame="paint"):
+    for f in range(floors):
+        for b in range(bays):
+            x = -w / 2 + (b + 0.5) * w / bays
+            shaped_window(m, kind, x, y, base + f * FLOOR + 0.75, ww, wh, m.rng.random() < lit_chance, frame)
+
+
+# ------------------------------------------------------------------ what moves
+
+def prism(m, mat, profile, width, x=0.0):
+    """A side profile of (along, up) points, counter-clockwise seen from the east, drawn out to a width."""
+    left = [Vector((x - width / 2, a, u)) for a, u in profile]
+    right = [Vector((x + width / 2, a, u)) for a, u in profile]
+    bm = m._bm(mat)
+    for ring in (list(reversed(left)), right):
+        bm.faces.new([bm.verts.new(p) for p in ring])
+    for i in range(len(profile)):
+        j = (i + 1) % len(profile)
+        m.quad(mat, [left[i], left[j], right[j], right[i]])
+
+
+def wheels(m, width, ys, radius=0.34):
+    for x in (-width / 2 + 0.1, width / 2 - 0.1):
+        for y in ys:
+            m.rod((x - 0.13, y, radius), (x + 0.13, y, radius), radius, "black", 12)
+            m.rod((x - 0.14, y, radius), (x + 0.14, y, radius), radius * 0.45, "steel", 8)
+
+
+def lamps(m, width, front, back, z):
+    """Head lamps forward (-Y), tail lamps behind."""
+    for x in (-width / 2 + 0.3, width / 2 - 0.3):
+        m.box((x, front - 0.02, z), (0.34, 0.05, 0.12), "glow_warm")
+        m.box((x, back + 0.02, z), (0.34, 0.05, 0.12), "glow_red")
+
+
+def car(name, body, style, seed):
+    m = Model(seed)
+    if style == "hatch":
+        w, l = 1.75, 3.5
+        prism(m, body, [(-1.75, 0.34), (1.75, 0.34), (1.75, 1.0), (1.55, 1.55), (-0.35, 1.6), (-1.0, 1.0), (-1.75, 0.82)], w)
+        prism(m, "black", [(-0.92, 1.03), (1.5, 1.03), (1.4, 1.46), (-0.36, 1.5)], w + 0.03)
+    elif style == "sedan":
+        w, l = 1.85, 4.6
+        prism(m, body, [(-2.3, 0.34), (2.3, 0.34), (2.3, 0.95), (1.45, 1.0), (0.9, 1.45), (-0.55, 1.47), (-1.2, 0.98), (-2.3, 0.78)], w)
+        prism(m, "black", [(-1.08, 1.0), (1.3, 1.0), (0.82, 1.37), (-0.55, 1.39)], w + 0.03)
+    else:  # a low wedge somebody keeps polished
+        w, l = 1.95, 4.4
+        prism(m, body, [(-2.2, 0.3), (2.2, 0.3), (2.2, 0.98), (1.2, 1.06), (0.2, 1.22), (-0.4, 1.18), (-2.2, 0.55)], w)
+        prism(m, "black", [(-0.85, 0.99), (1.05, 1.05), (0.2, 1.245), (-0.38, 1.21)], w + 0.03)
+        m.box((0, 2.0, 1.2), (w, 0.4, 0.06), body)
+        for x in (-w / 2 - 0.01, w / 2 + 0.01):
+            m.box((x, 0, 0.45), (0.03, l * 0.55, 0.05), "glow_cyan")
+    wheels(m, w, (-l * 0.3, l * 0.3))
+    lamps(m, w, -l / 2, l / 2, 0.7)
     m.save(name)
+
+
+def van(name, body, seed, taxi=False):
+    m = Model(seed)
+    w, l = 2.0, 4.8
+    prism(m, body, [(-2.4, 0.4), (2.4, 0.4), (2.4, 2.3), (-1.4, 2.35), (-2.0, 1.55), (-2.4, 1.3)], w)
+    prism(m, "black", [(-2.08, 1.45), (-1.2, 1.45), (-1.2, 2.1), (-1.62, 2.1)], w + 0.03)
+    if taxi:
+        prism(m, "black", [(-1.0, 1.45), (1.9, 1.45), (1.9, 2.05), (-1.0, 2.05)], w + 0.03)
+        m.box((0, -0.3, 2.5), (0.9, 0.35, 0.22), "glow_warm")
+    else:
+        for x in (-w / 2 - 0.02, w / 2 + 0.02):
+            m.panel("board_repair" if seed % 2 else "board_noodle", (x, 0.6, 1.5), 2.6, 0.55, "right" if x > 0 else "left")
+        m.box((0, 0.4, 2.42), (1.6, 2.4, 0.1), "steel")
+    wheels(m, w, (-1.6, 1.6), 0.38)
+    lamps(m, w, -l / 2, l / 2, 0.75)
+    m.save(name)
+
+
+def truck(name, seed):
+    m = Model(seed)
+    w = 2.4
+    prism(m, "car_teal", [(-3.9, 0.55), (-1.9, 0.55), (-1.9, 3.0), (-3.3, 3.0), (-3.9, 2.0)], w)
+    prism(m, "black", [(-3.82, 2.02), (-2.6, 2.02), (-2.6, 2.75), (-3.36, 2.75)], w + 0.03)
+    m.box((0, 1.0, 0.8), (w - 0.3, 5.8, 0.3), "steel")
+    m.box((0, 1.1, 2.15), (w, 5.4, 2.4), "iron_red" if seed % 2 else "iron_blue", top="rust")
+    for x in (-w / 2 - 0.02, w / 2 + 0.02):
+        m.panel("mural_tags", (x, 1.1, 2.1), 3.6, 1.8, "right" if x > 0 else "left")
+    for x in (-w / 2 + 0.05, w / 2 - 0.05):
+        m.rod((x, -1.75, 1.2), (x, -1.75, 3.5), 0.09, "rust", 8)
+    wheels(m, w, (-3.0, 1.6, 3.0), 0.55)
+    lamps(m, w, -3.9, 3.85, 0.9)
+    m.save(name)
+
+
+def bus(name, seed):
+    m = Model(seed)
+    w, l = 2.55, 10.0
+    prism(m, "car_cream", [(-5.0, 0.45), (5.0, 0.45), (5.0, 3.05), (-4.6, 3.1), (-5.0, 2.5)], w)
+    m.box((0, 0.1, 1.95), (w + 0.04, l - 1.0, 0.95), "win_lit")
+    for i in range(7):
+        m.box((0, -3.6 + i * 1.25, 1.95), (w + 0.07, 0.14, 0.98), "iron_grey")
+    m.box((0, -l / 2 - 0.01, 1.95), (w - 0.3, 0.04, 1.0), "black")
+    for x in (-w / 2 - 0.03, w / 2 + 0.03):
+        m.box((x, 0, 1.2), (0.03, l - 0.4, 0.28), "iron_red")
+    m.panel("board_cells", (0, -l / 2 - 0.05, 2.75), 1.7, 0.34)
+    wheels(m, w, (-3.4, 3.2), 0.48)
+    lamps(m, w, -l / 2, l / 2, 0.8)
+    m.save(name)
+
+
+def trike(name, seed):
+    """A cargo tricycle with a motor bolted on: how most things are moved."""
+    m = Model(seed)
+    m.rod((-0.12, -1.2, 0.33), (0.12, -1.2, 0.33), 0.33, "black", 12)
+    for x in (-0.62, 0.62):
+        m.rod((x - 0.08, 0.7, 0.33), (x + 0.08, 0.7, 0.33), 0.33, "black", 12)
+    m.rod((0, -1.2, 0.33), (0, -0.85, 1.15), 0.05, "steel", 5)
+    m.rod((-0.3, -0.85, 1.15), (0.3, -0.85, 1.15), 0.035, "steel", 5)
+    m.rod((0, -0.85, 0.6), (0, 0.3, 0.6), 0.06, "rust", 5)
+    m.box((0, 0.7, 0.75), (1.2, 1.3, 0.5), "iron_blue", top="steel")
+    for i in range(6):
+        s = m.rng.uniform(0.25, 0.5)
+        m.box((m.rng.uniform(-0.35, 0.35), m.rng.uniform(0.3, 1.1), 1.0 + s / 2), (s, s, s),
+              m.rng.choice(["tarp_ochre", "rust", "iron_green", "tarp_blue"]), turn=m.rng.uniform(0, 90))
+    m.box((0, -0.35, 1.05), (0.42, 0.3, 0.65), "iron_red", tilt=14)  # the rider
+    m.box((0, -0.42, 1.55), (0.28, 0.28, 0.28), "black")
+    for x in (-0.14, 0.14):
+        m.rod((x, -0.25, 0.8), (x, -0.55, 0.3), 0.08, "black", 5)
+    m.box((0, -1.4, 0.8), (0.18, 0.06, 0.12), "glow_warm")
+    m.box((0, 1.37, 0.7), (0.5, 0.04, 0.08), "glow_red")
+    m.save(name)
+
+
+def av(name, body, seed):
+    """A flying car, for those above the street."""
+    m = Model(seed)
+    prism(m, body, [(-2.6, 0.2), (1.8, 0.0), (2.6, 0.6), (1.6, 1.0), (0.4, 1.35), (-0.9, 1.2), (-2.6, 0.55)], 1.7)
+    prism(m, "black", [(-1.55, 0.92), (0.95, 1.07), (0.38, 1.38), (-0.85, 1.23)], 1.73)
+    for x in (-1.3, 1.3):
+        for y in (-1.3, 1.5):
+            m.box((x, y, 0.45), (0.8, 1.1, 0.34), "steel")
+            m.box((x, y, 0.26), (0.55, 0.8, 0.05), "glow_cyan")
+    lamps(m, 1.7, -2.6, 2.6, 0.45)
+    m.box((0, 1.9, 1.1), (0.14, 0.14, 0.14), "glow_red")
+    m.save(name)
+
+
+def train(name, seed):
+    """One car of the Line's city service, astride its beam; z = 0 is the top of the beam."""
+    m = Model(seed)
+    w, l = 2.5, 10.4
+    prism(m, "car_cream", [(-5.2, 0.15), (5.2, 0.15), (5.2, 2.5), (4.5, 3.05), (-4.5, 3.05), (-5.2, 2.5)], w)
+    m.box((0, 0, 1.75), (w + 0.04, l - 1.6, 0.9), "win_lit_b")
+    for i in range(9):
+        m.box((0, -4.2 + i * 1.05, 1.75), (w + 0.07, 0.12, 0.93), "paint")
+    for x in (-w / 2 - 0.03, w / 2 + 0.03):
+        m.box((x, 0, 0.95), (0.04, l - 0.3, 0.3), "iron_red")
+        m.box((x * 0.82, 0, -0.35), (0.3, l - 1.0, 1.0), "steel")  # skirts round the beam
+    for y in (-l / 2 - 0.02, l / 2 + 0.02):
+        m.box((0, y, 1.9), (w - 0.6, 0.03, 0.8), "black")
+    lamps(m, w, -l / 2 - 0.02, l / 2 + 0.02, 0.6)
+    m.save(name)
+
+
+def monorail():
+    """26 m of the Line's viaduct over Cistern Street: two beams on a pylon that stands on the west footway."""
+    m = Model(31)
+    for x in (-1.75, 1.75):
+        m.box((x, 0, 19.0), (0.85, 26.0, 0.8), "concrete")
+        m.box((x, 0, 19.42), (0.3, 26.0, 0.06), "steel")
+    m.box((-5.7, 0, 9.4), (0.8, 1.2, 18.8), "concrete")
+    m.box((-5.7, 0, 0.5), (1.1, 1.5, 1.0), "concrete")
+    m.box((-5.7, -0.62, 1.7), (0.82, 0.04, 1.0), "hazard")
+    m.box((-1.7, 0, 18.3), (8.8, 1.0, 0.65), "concrete")
+    m.rod((-5.4, 0, 14.5), (-2.0, 0, 18.0), 0.22, "steel", 8)
+    m.box((-5.27, 0, 7.0), (0.06, 0.2, 2.6), "glow_cyan")
+    m.save("monorail")
+
+
+def station():
+    """The platform east of the beams: canopy, edge lights, a board, and the stair tower down to the footway."""
+    m = Model(32)
+    m.box((4.6, 0, 19.3), (2.6, 24.0, 0.35), "concrete", top="paving")
+    m.box((3.38, 0, 19.5), (0.12, 24.0, 0.06), "glow_amber")
+    for y in range(-11, 12, 4):
+        m.rod((5.7, y, 19.4), (5.7, y, 22.8), 0.08, "steel", 6)
+        m.box((4.6, y, 22.75), (0.14, 0.14, 0.1), "glow_warm")
+    m.box((4.7, 0, 22.95), (2.9, 24.4, 0.16), "iron_red", top="steel")
+    m.box((5.85, 0, 20.0), (0.08, 24.0, 0.9), "panel")
+    for y in (-6.0, 6.0):
+        m.panel("board_sleep" if y < 0 else "board_optics", (5.8, y, 21.5), 4.0, 0.8, "left")
+    m.box((5.1, 12.8, 10.0), (2.0, 1.8, 20.0), "steel")
+    m.box((5.1, 11.88, 1.3), (1.2, 0.05, 2.5), "win_lit_b")
+    for z in range(4, 19, 3):
+        m.box((5.1, 11.88, z), (1.5, 0.04, 0.5), "glow_warm")
+    m.panel("board_cells", (5.1, 11.82, 3.0), 1.8, 0.36)
+    m.save("station")
+
+
+# ------------------------------------------------------------------ eight kinds of block, none built like another
+
+def tenement(m, w, d, h):
+    """Old brick walk-ups grown upwards: cornices, iron balconies, fire stairs, laundry and water tanks."""
+    r, front = m.rng, -d / 2
+    mid, top = h * 0.42, h * 0.7
+    slab(m, "facade_brick", 0, 0, w, d, GROUND_FLOOR + 0.4, mid)
+    slab(m, "facade_ochre", -w * 0.2, d * 0.05, w * 0.55, d * 0.8, mid, h)
+    slab(m, "facade_brick", w * 0.27, d * 0.12, w * 0.42, d * 0.66, mid, top)
+    for z in (mid, top):
+        m.box((0, front - 0.3, z - 0.2), (w + 0.8, 0.9, 0.5), "paint")
+    tank(m, w * 0.27, d * 0.05, top + 0.3, 2.0, 3.0)
+    tank(m, -w * 0.3, d * 0.2, h + 0.3, 1.5, 2.4)
+    tank(m, -w * 0.05, -d * 0.15, h + 0.3, 1.1, 1.8)
+    mast(m, -w * 0.2, 0, h, 11)
+    for side in (-1, 1):
+        fire_stair(m, side, side * w / 2, side * d * 0.18, GROUND_FLOOR + 1.0, int((mid - 8) // FLOOR))
+        on_side(m, "mural_fish" if side > 0 else "ad_moss", side, side * w / 2, -d * 0.22, mid - 9.0, 8.0, 12.0)
+    screen(m, "ad_tidewell", w * 0.27, d * 0.12 - d * 0.33 - 0.7, top - 8.0, 7.5, 10.0)
+    if m.far:
+        return
+    for f in range(1, int((mid - GROUND_FLOOR) // FLOOR)):
+        z = GROUND_FLOOR + f * FLOOR + 0.1
+        for x in (-w * 0.28, w * 0.2):
+            balcony(m, x + r.uniform(-1, 1), front, z, r.uniform(3.0, 5.0))
+            if r.random() < 0.55:
+                m.rod((x - 2, front - 1.0, z + 1.4), (x + 2, front - 1.0, z + 1.4), 0.012, "black", 4)
+                for k in range(5):
+                    m.box((x - 1.6 + k * 0.8, front - 1.0, z + 0.95), (0.55, 0.05, r.uniform(0.6, 0.9)),
+                          r.choice(["tarp_blue", "tarp_ochre", "iron_red", "paint", "iron_green"]))
+    shaped_floors(m, "arch", w - 1.0, front - 0.02, GROUND_FLOOR + 0.4, 3, 7, 1.25, 2.0, 0.45)
+    for key, x in (("noodle", -w / 2 + 1.0), ("baths", -w * 0.08), ("loans", w / 2 - 1.0)):
+        blade_sign(m, key, x, front, r.uniform(5.0, 7.0))
+
+
+def hive(m, w, d, h):
+    """A capsule stack: pods plugged into two cores, some pulled out, one core taller than the other."""
+    r, front = m.rng, -d / 2
+    slab(m, "facade_capsule", 0, d * 0.12, w * 0.62, d * 0.62, GROUND_FLOOR + 0.4, h * 0.86)
+    for x, tall in ((-w * 0.22, h), (w * 0.22, h * 0.78)):
+        m.box((x, -d * 0.22, GROUND_FLOOR + (tall - GROUND_FLOOR) / 2), (3.0, 4.0, tall - GROUND_FLOOR), "panel")
+        mast(m, x, -d * 0.22, tall, 7)
+        m.box((x, -d * 0.22 - 2.05, tall - 8), (0.25, 0.1, 14.0), "glow_amber")
+        z = GROUND_FLOOR + 1.9
+        while z < tall - 4:
+            for dx, dy in ((-3.4, -1.0), (3.4, -1.0), (0.0, -3.6), (-3.4, 3.2), (3.4, 3.2)):
+                if r.random() < 0.55:
+                    cx, cy = x + dx + r.uniform(-0.3, 0.3), -d * 0.22 + dy
+                    if abs(cx) > w / 2 - 1.6:
+                        continue
+                    mat = r.choice(["paint", "paint", "paint", "iron_grey", "iron_red", "tarp_ochre"])
+                    m.box((cx, cy, z), (3.0, 3.0, 2.6), mat)
+                    m.rod((cx, cy - 1.5, z), (cx, cy - 1.6, z), 0.9, "steel", 12)
+                    m.rod((cx, cy - 1.6, z), (cx, cy - 1.64, z), 0.72, r.choice(["glow_warm", "black", "black"]), 12)
+            z += 3.0
+    for side in (-1, 1):
+        on_side(m, "ad_halcyon" if side > 0 else "mural_face", side, side * w * 0.31, d * 0.12, h * 0.55, 10.0, 14.0)
+        pipes(m, [side * w * 0.45], d * 0.3, GROUND_FLOOR, h * 0.4)
+    if not m.far:
+        blade_sign(m, "sleep", -w / 2 + 0.8, front, 6.0, 1.5)
+        blade_sign(m, "hotel", w / 2 - 0.8, front, 9.0, 1.2)
+        cables(m, w, front - 0.2, 6, h * 0.4, 20)
+
+
+def corporate(m, w, d, h):
+    """The one that still has money: bronze glass, gold fins, clean setbacks and a logo the whole street can see."""
+    front = -d / 2
+    m.box((0, 0, 7.2), (w, d, 5.6), "black")
+    m.box((0, front - 0.6, 9.6), (w + 0.4, 1.4, 0.35), "brass")
+    skin(m, "facade_bronze", 0, 0.6, w - 2.4, d - 3.0, 10.0, h * 0.62)
+    skin(m, "facade_black", 0, 1.6, w - 6.0, d - 8.0, h * 0.62, h * 0.9)
+    skin(m, "facade_bronze", 0, 2.4, w - 10.0, d - 14.0, h * 0.9, h)
+    for z, fw, fd, cy in ((h * 0.62, w - 2.4, d - 3.0, 0.6), (h * 0.9, w - 6.0, d - 8.0, 1.6), (h, w - 10.0, d - 14.0, 2.4)):
+        m.box((0, cy, z), (fw + 0.5, fd + 0.5, 0.8), "black")
+        m.box((0, cy - fd / 2 - 0.3, z - 0.55), (fw + 0.5, 0.1, 0.25), "glow_warm")
+    for i in range(6):
+        x = -(w - 2.4) / 2 + i * (w - 2.4) / 5
+        m.box((x, front + 0.55, (10.0 + h * 0.62) / 2), (0.22, 1.4, h * 0.62 - 10.0), "brass")
+    for side in (-1, 1):
+        x = side * (w / 2 - 1.2)
+        for k in range(7):
+            m.box((x + side * 0.4, -d * 0.38 + k * d * 0.13, (10.0 + h * 0.62) / 2), (0.8, 0.22, h * 0.62 - 10.0), "brass")
+        on_side(m, "ad_orrery", side, side * (w / 2 - 3.0), d * 0.05, h * 0.76, 10.0, 13.0)
+        mast(m, side * 2.5, 2.4, h, 14)
+    screen(m, "ad_orrery", 0, 1.6 - (d - 8.0) / 2 - 0.9, h * 0.76, 10.0, 13.4)
+    if not m.far:
+        m.panel("shop_screens", (0, front - 0.03, 2.2), 11.0, 3.6)
+        for x in (-6.5, -2.2, 2.2, 6.5):
+            m.box((x, front - 0.3, 2.0), (0.4, 0.6, 4.0), "brass")
+        m.panel("board_optics", (0, front - 0.2, 6.6), 9.0, 1.7)
+
+
+def stacked(m, w, d, h):
+    """Burnt-out flats repaired with shipping containers, scaffold and tarpaulin: the cheapest way to live."""
+    r, front = m.rng, -d / 2
+    slab(m, "facade_loft", 0, d * 0.15, w * 0.8, d * 0.62, GROUND_FLOOR + 0.4, h * 0.6)
+    boxes = ["iron_red", "iron_green", "iron_blue", "iron_grey", "rust"]
+    z, level = GROUND_FLOOR + 0.5, 0
+    while z < h - 3:
+        for cx in (-w * 0.28, w * 0.2):
+            if r.random() < 0.82 - level * 0.035:
+                wide = r.uniform(5.5, 8.5)
+                x = max(-w / 2 + wide / 2, min(w / 2 - wide / 2, cx + r.uniform(-1.6, 1.6)))
+                deep = r.uniform(3.0, 5.0)
+                y = front + deep / 2 + r.uniform(-0.9, 1.2)
+                m.box((x, y, z + 1.35), (wide, deep, 2.6), r.choice(boxes), turn=r.uniform(-3, 3))
+                m.panel(r.choice(["win_lit", "win_lit_b", "win_dark", "win_dark_b"]),
+                        (x + r.uniform(-1.5, 1.5), y - deep / 2 - 0.22, z + 1.4), 1.4, 1.2)
+                if r.random() < 0.4:
+                    m.box((x, y - deep / 2 - 0.5, z + 2.55), (wide * 0.7, 1.0, 0.06),
+                          r.choice(["tarp_blue", "tarp_ochre"]), tilt=14)
+        for side in (-1, 1):
+            if r.random() < 0.55:
+                m.box((side * (w / 2 - 1.7), r.uniform(-d * 0.2, d * 0.35), z + 1.35), (3.4, 6.0, 2.6), r.choice(boxes))
+        z += 2.8
+        level += 1
+    for x in (-w / 2 + 0.1, -w * 0.05, w / 2 - 0.1):
+        m.rod((x, front - 1.0, GROUND_FLOOR), (x, front - 1.0, h * 0.8), 0.09, "rust", 6)
+    for k in range(int(h * 0.8 // 5.6) - 1):
+        zz = GROUND_FLOOR + k * 5.6
+        m.rod((-w / 2, front - 1.0, zz), (-w * 0.05, front - 1.0, zz + 5.6), 0.04, "rust", 4)
+        m.rod((w / 2, front - 1.0, zz), (-w * 0.05, front - 1.0, zz + 5.6), 0.04, "rust", 4)
+    m.rod((-w * 0.2, 0, h * 0.6), (-w * 0.2, 0, h + 10), 0.3, "rust", 6)
+    m.rod((-w * 0.45, -d * 0.1, h + 9), (w * 0.4, -d * 0.1, h + 9), 0.2, "yellow", 6)
+    m.rod((w * 0.35, -d * 0.1, h + 9), (w * 0.35, -d * 0.1, h - 4), 0.03, "black", 4)
+    screen(m, "ad_volt", w * 0.18, front - 1.7, h * 0.52, 6.0, 8.0)
+    if not m.far:
+        for key, x, zz in (("script_red", -w / 2 + 0.7, 8.0), ("script_white", w * 0.02, 13.0), ("clinic", w / 2 - 0.7, 5.5)):
+            blade_sign(m, key, x, front - 0.9, zz)
+        cables(m, w, front - 1.2, 5, h * 0.7, 34)
+    pipes(m, [-w / 2 - 0.2], -d * 0.1, GROUND_FLOOR, h * 0.5)
+
+
+def brutalist(m, w, d, h):
+    """A municipal megablock: ribbed concrete, open galleries round it, a painted block number, few windows."""
+    front = -d / 2
+    slab(m, "facade_bunker", 0, 0, w - 1.6, d - 1.6, GROUND_FLOOR + 0.4, h)
+    if not m.far:
+        shaped_floors(m, "trapezoid", w - 3.0, front + 0.78, GROUND_FLOOR + 0.6, 2, 5, 2.0, 1.9, 0.4, "concrete")
+    z = GROUND_FLOOR + FLOOR * 3
+    while z < h - 4:
+        m.box((0, 0, z), (w, d, 0.3), "concrete")
+        m.box((0, -d / 2 + 0.05, z + 0.65), (w, 0.14, 1.0), "panel")
+        for side in (-1, 1):
+            m.box((side * (w / 2 - 0.05), 0, z + 0.65), (0.14, d, 1.0), "panel")
+        m.box((0, -d / 2 + 0.75, z + 2.4), (w - 2.0, 0.08, 0.14), "glow_warm" if m.rng.random() < 0.35 else "steel")
+        z += FLOOR * 3
+    for x in (-w / 2 + 0.7, -w * 0.18, w * 0.18, w / 2 - 0.7):
+        m.box((x, front + 0.1, (h + 8) / 2), (1.2, 1.4, h - 8 + 4), "concrete")
+    for side in (-1, 1):
+        for y in (-d * 0.36, d * 0.36):
+            m.box((side * (w / 2 - 0.2), y, h / 2 + 3), (1.0, 3.0, h - 4), "concrete")
+        on_side(m, "mural_number", side, side * (w / 2 - 0.1), 0.0, h - 11.0, 10.0, 16.0)
+    m.box((0, 0, h + 2.0), (w * 0.7, d * 0.5, 4.0), "panel", top="steel")
+    for x in (-w * 0.22, 0.0, w * 0.22):
+        m.rod((x, -d * 0.1, h + 4), (x, -d * 0.1, h + 6.5), 2.0, "iron_grey", 12)
+        m.rod((x, -d * 0.1, h + 6.5), (x, -d * 0.1, h + 6.8), 1.5, "black", 12)
+    m.box((0, front - 0.5, 14.0), (10.4, 0.5, 6.0), "black")
+    m.panel("mural_number", (-3.2, front - 0.77, 14.0), 3.4, 5.6)
+    m.panel("ad_kestrel", (0.6, front - 0.77, 14.0), 4.0, 5.4)
+    if not m.far:
+        for x in (4.6, -6.5):
+            blade_sign(m, "script_green", x, front, 19.0, 1.3)
+        cables(m, w, front - 0.7, 5, 22, 10)
+
+
+def round_hotel(m, w, d, h):
+    """Two white drums out of a terraced base, ringed with light, gardens gone wild on the ledges."""
+    r, front = m.rng, -d / 2
+    slab(m, "facade_white", 0, 0, w, d, GROUND_FLOOR + 0.4, 14.0)
+    if not m.far:
+        shaped_floors(m, "round", w - 1.0, front - 0.02, GROUND_FLOOR + 0.4, 2, 6, 1.9, 1.9, 0.5, "steel")
+    slab(m, "facade_ribbon", 0, d * 0.08, w - 3, d - 5, 14.0, 20.0)
+    for x, y, radius, tall in ((-2.0, -d * 0.14, 7.0, h), (3.0, d * 0.22, 6.0, h * 0.78)):
+        drum(m, "facade_white", x, y, radius, 20.0, tall)
+        z = 27.0
+        while z < tall:
+            m.rod((x, y, z), (x, y, z + 0.45), radius + 0.6, "concrete", 16)
+            z += FLOOR * 3
+        m.rod((x, y, tall - 2.2), (x, y, tall - 1.7), radius + 0.15, "glow_cyan", 16)
+        m.rod((x, y, tall), (x, y, tall + 3), radius * 0.5, "steel", 12)
+        mast(m, x, y, tall + 3, 8)
+    for z, inset in ((14.3, 0.6), (20.3, 2.0)):
+        for _ in range(26):
+            x = r.uniform(-w / 2 + 0.6, w / 2 - 0.6)
+            y = front + inset + r.uniform(0, 1.0)
+            for k in range(5):
+                m.rod((x, y, z), (x + r.uniform(-0.6, 0.6), y - r.uniform(0, 0.8), z + r.uniform(-1.4, 1.0)), 0.05, "iron_green", 4)
+    screen(m, "ad_halcyon", -2.0, -d * 0.14 - 7.9, h * 0.62, 7.5, 10.0)
+    for side in (-1, 1):
+        on_side(m, "ad_eye" if side > 0 else "ad_tidewell", side, side * w / 2, -d * 0.1, 9.0, 6.0, 8.0)
+    screen(m, "ad_eye", w * 0.18, front - 0.8, 10.0, 6.0, 8.0)
+    if not m.far:
+        blade_sign(m, "hotel", -w / 2 + 1.0, front, 5.0, 1.4)
+        blade_sign(m, "bar", w / 2 - 1.0, front, 5.0, 1.2)
+
+
+def works(m, w, d, h):
+    """A plant still making something: tanks, ducts, chimneys, catwalks and lamps, hardly a window."""
+    r, front = m.rng, -d / 2
+    slab(m, "facade_loft", 0, 0, w, d * 0.86, GROUND_FLOOR + 0.4, h * 0.4)
+    if not m.far:
+        shaped_floors(m, "arch", w - 1.0, -d * 0.43 - 0.02, GROUND_FLOOR + 0.4, 2, 4, 3.0, 2.4, 0.3, "rust")
+    slab(m, "facade_grey", -w * 0.2, d * 0.1, w * 0.5, d * 0.5, h * 0.4, h * 0.62)
+    x, radius, tall = w * 0.22, 4.2, h * 0.3
+    m.rod((x, -d * 0.16, h * 0.4), (x, -d * 0.16, h * 0.4 + tall), radius, "rust", 16)
+    m.rod((x, -d * 0.16, h * 0.4 + tall), (x, -d * 0.16, h * 0.4 + tall + 1), radius * 0.6, "steel", 16)
+    for k in (0.2, 0.55, 0.9):
+        m.rod((x, -d * 0.16, h * 0.4 + tall * k), (x, -d * 0.16, h * 0.4 + tall * k + 0.25), radius + 0.2, "steel", 16)
+    for x, y, tall in ((-w * 0.3, d * 0.2, h + 14), (-w * 0.05, d * 0.24, h + 4)):
+        m.rod((x, y, h * 0.4), (x, y, tall), 1.2, "iron_grey", 12)
+        for k in range(3):
+            m.rod((x, y, tall - 1.5 - k * 3), (x, y, tall - 0.6 - k * 3), 1.26, "iron_red" if k % 2 == 0 else "paint", 12)
+        m.box((x, y, tall + 0.2), (0.5, 0.5, 0.4), "glow_red")
+    for i in range(7):
+        x = -w / 2 + 1.0 + i * (w - 2.0) / 6
+        z = r.uniform(9, h * 0.38)
+        mat = r.choice(["iron_grey", "rust", "yellow", "steel"])
+        radius = r.uniform(0.2, 0.55)
+        m.rod((x, front + 0.9, GROUND_FLOOR), (x, front + 0.9, z), radius, mat, 10)
+        m.rod((x, front + 0.9, z), (max(-w / 2, min(w / 2, x + r.uniform(-5, 5))), front + 0.9, z), radius, mat, 10)
+    for z in (10.0, h * 0.4 + 0.4):
+        m.box((0, front + 0.3, z), (w + 0.4, 1.2, 0.12), "steel")
+        m.rod((-w / 2, front - 0.3, z + 1.0), (w / 2, front - 0.3, z + 1.0), 0.04, "yellow", 5)
+        for k in range(11):
+            m.rod((-w / 2 + k * w / 10, front - 0.3, z), (-w / 2 + k * w / 10, front - 0.3, z + 1.0), 0.025, "yellow", 4)
+        for x in (-w * 0.3, w * 0.3):
+            m.box((x, front - 0.3, z - 0.3), (0.5, 0.3, 0.25), "glow_amber")
+    for side in (-1, 1):
+        x = side * w / 2
+        m.rod((x + side * 0.8, -d * 0.35, 8.0), (x + side * 0.8, d * 0.35, 8.0), 0.7, "iron_grey", 12)
+        pipes(m, [x + side * 0.4], d * 0.1 * side, GROUND_FLOOR, h * 0.4)
+        on_side(m, "mural_tags" if side > 0 else "ad_volt", side, x, -d * 0.2, h * 0.27, 8.0, 10.0)
+    screen(m, "ad_volt", -w * 0.2, d * 0.1 - d * 0.25 - 0.8, h * 0.51, 6.0, 8.0)
+
+
+def eaves(m, w, d, h):
+    """A market tower: every few floors a tiled eave and lanterns, red posts, the other script down the front."""
+    front = -d / 2
+    z, step, fw, fd = GROUND_FLOOR + 0.4, 0, w - 1.0, d - 1.0
+    while z < h - 6:
+        high = FLOOR * 3
+        cy = step * 0.45
+        skin(m, "facade_hive" if step % 3 else "facade_ochre", 0, cy, fw, fd, z, z + high)
+        if step == 0 and not m.far:
+            shaped_floors(m, "lancet", fw - 1.0, cy - fd / 2 - 0.02, z, 3, 8, 1.1, 2.2, 0.5, "iron_red")
+        z += high
+        m.box((0, cy, z), (fw + 0.4, fd + 0.4, 0.5), "iron_red")
+        for side in (-1, 1):
+            m.box((0, cy + side * (fd / 2 + 0.6), z - 0.15), (fw + 2.4, 1.6, 0.14), "iron_green", tilt=-side * 18)
+            m.box((side * (fw / 2 + 0.6), cy, z - 0.15), (1.6, fd + 2.0, 0.14), "iron_green")
+        for x in (-fw / 2, fw / 2):
+            m.box((x, cy - fd / 2, z - high / 2), (0.35, 0.35, high), "iron_red")
+        if not m.far:
+            for k in range(7):
+                x = -fw / 2 + 0.8 + k * (fw - 1.6) / 6
+                if m.rng.random() < 0.7:
+                    m.rod((x, cy - fd / 2 - 1.15, z - 1.1), (x, cy - fd / 2 - 1.15, z - 0.6), 0.24, "glow_red", 8)
+        fw *= 0.94
+        fd *= 0.92
+        step += 1
+    m.box((0, step * 0.45, z + 1.4), (fw * 0.55, fd * 0.4, 2.8), "iron_red")
+    m.box((0, step * 0.45, z + 3.0), (fw * 0.75, fd * 0.55, 0.3), "iron_green")
+    mast(m, 0, step * 0.45, z + 3.0, 9)
+    screen(m, "ad_script", -w * 0.2, front - 0.9, h * 0.4, 6.0, 8.0)
+    for side in (-1, 1):
+        on_side(m, "ad_script" if side > 0 else "ad_moss", side, side * (w / 2 - 0.4), d * 0.08, h * 0.55, 8.0, 11.0)
+    if not m.far:
+        for key, x, zz in (("script_red", w / 2 - 0.7, 6.0), ("script_white", -w / 2 + 0.7, 7.0), ("noodle", w * 0.15, 15.0)):
+            blade_sign(m, key, x, front, zz, 1.4)
+        cables(m, w, front - 1.0, 5, h * 0.5, 18)
+
+
+KINDS = {
+    "a": (tenement, 511, ["noodle", "pawn", "shut"]),
+    "b": (hive, 512, ["sleep", "cells", "noodle"]),
+    "c": (corporate, 513, None),
+    "d": (stacked, 514, ["repair", "shut", "moss"]),
+    "e": (brutalist, 515, ["clinic", "shut", "games"]),
+    "f": (round_hotel, 516, ["optics", "bar", "games"]),
+    "g": (works, 517, ["cells", "repair", "shut"]),
+    "h": (eaves, 518, ["moss", "noodle", "bar"]),
+}
+
+
+def block(name, key, far):
+    """One megablock; its far copy leaves out what cannot be seen from the district."""
+    w, d = CAT[name]["size"]
+    build, seed, shops = KINDS[key]
+    m = Model(seed, far)
+    if shops is not None:
+        street_level(m, w, d, shops)
+    else:
+        m.box((0, 0, GROUND_FLOOR / 2), (w - 0.2, d - 0.2, GROUND_FLOOR), "black", faces=("front", "back", "left", "right"))
+        m.box((0, 0, GROUND_FLOOR + 0.2), (w, d, 0.4), "concrete")
+    build(m, w, d, CAT[name]["h"])
+    m.save(f"far_{key}" if far else name)
+
+
+def holo_koi():
+    """An advertisement swimming over the junction: a fish drawn in light, rib by rib."""
+    m = Model(21)
+    previous = None
+    for i in range(22):
+        t = i / 21
+        x = -5.5 + t * 11.0
+        y = math.sin(t * 5.0) * 1.1
+        ry = math.sin(min(1.0, t * 1.25) * math.pi * 0.86) * 1.25 + 0.12
+        ring = [(x, y + math.cos(a) * ry * 0.55, math.sin(a) * ry * 1.25) for a in (k / 14 * math.tau for k in range(14))]
+        mat = "glow_amber" if 5 < i < 10 or i > 17 else "glow_cyan"
+        for p, q in zip(ring, ring[1:] + ring[:1]):
+            m.rod(p, q, 0.035, mat, 3)
+        if previous:
+            for k in (0, 4, 7, 11):
+                m.rod(previous[k], ring[k], 0.025, mat, 3)
+        previous = ring
+    for dz in (-2.0, -0.8, 0.8, 2.0):  # the tail
+        m.rod((-5.5, 0, 0), (-7.6, -0.5, dz), 0.05, "glow_amber", 3)
+    for dy in (-1.9, 1.9):
+        m.rod((0.5, 0, 0), (-1.0, dy, -1.2), 0.05, "glow_amber", 3)
+    m.box((4.3, -0.55, 0.45), (0.3, 0.12, 0.3), "glow_warm")
+    m.save("holo_koi")
+
+
+def holo_ring():
+    """Orrery's mark turning above a roofline."""
+    m = Model(22)
+    for tilt, radius, mat in ((0, 3.6, "glow_cyan"), (62, 4.2, "glow_warm"), (-55, 2.8, "glow_cyan")):
+        rot = Matrix.Rotation(math.radians(tilt), 3, "Y")
+        ring = [rot @ Vector((math.cos(k / 28 * math.tau) * radius, 0, math.sin(k / 28 * math.tau) * radius)) for k in range(28)]
+        for p, q in zip(ring, ring[1:] + ring[:1]):
+            m.rod(p, q, 0.08, mat, 4)
+    m.box((0, 0, 0), (1.1, 1.1, 1.1), "glow_warm", turn=45, tilt=45)
+    m.save("holo_ring")
 
 
 def highway(name, broken):
@@ -761,8 +1294,8 @@ def highway(name, broken):
         m.box((2.6, 1.5, 10.6), (0.4, 4.0, 2.6), "concrete", turn=12, tilt=24)
         m.rod((1.0, 1.5, 13.0), (2.6, 1.5, 11.8), 0.05, "rust", 4)
     elif r.random() < 2:
-        m.box((0, -5.62, 12.9), (6.0, 0.12, 1.5), "black")
-        m.panel("sign_cyan", (0, -5.7, 12.9), 5.6, 1.3)
+        m.box((0, -5.82, 12.9), (6.0, 0.12, 1.4), "black")
+        m.panel("board_cells", (0, -5.9, 12.9), 5.6, 1.1)
     m.save(name)
 
 
@@ -851,7 +1384,7 @@ def tower_dead():
         for bx in (x - 2.4, x + 2.4):
             m.rod((bx, -d / 2 - 2.0, z - 1.25), (bx, -d / 2, z - 3.0), 0.08, "steel", 5)
     m.box((3.0, -d / 2 - 0.45, 24.0), (8.6, 0.4, 5.4), "steel")
-    m.panel("sign_dead", (3.0, -d / 2 - 0.67, 24.0), 8.2, 5.0)
+    m.panel("mural_tags", (3.0, -d / 2 - 0.67, 24.0), 8.2, 5.0)
     m.save(name)
 
 
@@ -881,32 +1414,49 @@ def tower_corp():
         m.rod((x, 3.5, h + 0.8), (x, 3.5, h + 6.0), 0.07, "steel", 6)
         m.box((x, 3.5, h + 6.1), (0.2, 0.2, 0.2), "glow_red")
     m.box((0, -d / 2 + 0.62, h - 3.2), (8.4, 0.3, 3.4), "black")
-    m.panel("sign_cyan", (0, -d / 2 + 0.45, h - 3.2), 8.0, 3.0)
+    m.panel("board_optics", (0, -d / 2 + 0.45, h - 3.2), 8.0, 1.6)
     for x in (-w / 2 + 0.4, w / 2 - 0.4):
         m.box((x, -d / 2 + 0.2, 5.2), (0.28, 0.5, 0.3), "iron_grey")  # cameras
         m.box((x, -d / 2 - 0.08, 5.2), (0.12, 0.08, 0.12), "glow_red")
-    screen(m, "screen_cyan", 0, -d / 2 + 0.2, 24.0, 11.0, 15.0)
+    screen(m, "ad_orrery", 0, -d / 2 + 0.2, 24.0, 11.0, 15.0)
     m.save(name)
 
 
 def tower_far(name, seed):
     w, d = CAT[name]["size"]
     h = CAT[name]["h"]
-    m = Model(seed)
-    z, fw, fd = 0.0, w, d
-    for step in (0.5, 0.3, 0.2):
-        part = h * step
-        skin(m, m.rng.choice(["facade_blue", "facade_grey", "facade_green"]), 0, 0, fw, fd, z, z + part)
-        m.box((0, 0, z + part), (fw + 1, fd + 1, 1.5), "steel")
-        for x in (-fw / 2, fw / 2):
-            m.box((x, -fd / 2, z + part / 2), (1.6, 1.6, part), "panel")
-        z += part
-        fw *= 0.74
-        fd *= 0.74
-    m.rod((0, 0, z), (0, 0, z + 22), 0.6, "steel", 6)
-    m.box((0, 0, z + 22), (1.6, 1.6, 1.6), "glow_red")
-    if seed != 102:
-        screen(m, "screen_magenta" if seed == 101 else "screen_amber", 0, -d / 2 - 0.6, h * 0.36, w * 0.5, h * 0.14)
+    m = Model(seed, far=True)
+    if seed == 102:  # twin slabs joined near the top
+        for x in (-w * 0.28, w * 0.28):
+            tall = h if x < 0 else h * 0.86
+            skin(m, "facade_black", x, 0, w * 0.4, d * 0.8, 0, tall)
+            m.box((x, 0, tall), (w * 0.4 + 1, d * 0.8 + 1, 2.0), "steel")
+            m.box((x - w * 0.2, -d * 0.4, tall / 2), (0.5, 0.5, tall), "glow_cyan")
+        m.box((0, 0, h * 0.7), (w * 0.3, d * 0.3, 6.0), "steel")
+        screen(m, "ad_tidewell", -w * 0.28, -d * 0.4 - 0.8, h * 0.62, w * 0.34, w * 0.45)
+    else:
+        z, fw, fd = 0.0, w, d
+        styles = ["facade_teal", "facade_white", "facade_slit"] if seed == 101 else ["facade_bronze", "facade_grey", "facade_ribbon"]
+        for step in (0.5, 0.3, 0.2):
+            part = h * step
+            skin(m, m.rng.choice(styles), 0, 0, fw, fd, z, z + part)
+            m.box((0, 0, z + part), (fw + 1, fd + 1, 1.5), "steel")
+            for x in (-fw / 2, fw / 2):
+                m.box((x, -fd / 2, z + part / 2), (1.6, 1.6, part), "panel")
+            z += part
+            fw *= 0.74
+            fd *= 0.74
+        if seed == 101:  # a lit disc for a crown
+            m.rod((0, 0, z), (0, 0, z + 6), 2.0, "steel", 8)
+            m.rod((0, 0, z + 6), (0, 0, z + 8), w * 0.42, "steel", 18)
+            m.rod((0, 0, z + 6.6), (0, 0, z + 7.4), w * 0.43, "glow_amber", 18)
+        else:  # a stepped spire, red edged
+            for k in range(5):
+                m.box((0, 0, z + k * 5 + 2.5), (fw * (1 - k * 0.18), fd * (1 - k * 0.18), 5.0), "steel")
+                m.box((0, -fd * (1 - k * 0.18) / 2 - 0.1, z + k * 5 + 4.6), (fw * (1 - k * 0.18), 0.2, 0.5), "glow_red")
+            screen(m, "ad_kestrel", 0, -d / 2 - 0.8, h * 0.4, w * 0.45, w * 0.6)
+        m.rod((0, 0, z), (0, 0, z + 34), 0.5, "steel", 6)
+        m.box((0, 0, z + 34), (1.6, 1.6, 1.6), "glow_red")
     m.save(name)
 
 
@@ -1031,7 +1581,7 @@ def vehicle(name, length, width, body, windows_z, seed):
             y = -length / 2 + 0.7 + i * (length - 1.4) / 7
             m.box((0, y, 1.95), (width - 0.06, 0.12, 0.85), body)
         m.box((0, 0, 1.95), (width - 0.2, length - 0.3, 0.82), "black")
-        m.panel("sign_dead", (0, -length / 2 - 0.02, 2.6), 1.6, 0.34)
+        m.panel("board_repair", (0, -length / 2 - 0.02, 2.6), 1.6, 0.34)
     else:
         m.box((0, 0.25, 1.12), (width - 0.12, length * 0.5, 0.55), "black")
         m.box((0, 0.35, 1.44), (width - 0.16, length * 0.38, 0.1), body)
@@ -1145,7 +1695,8 @@ def small_things():
     for x in (-2.6, 2.6):
         m.rod((x, 0, 0), (x, 0, 4.4), 0.14, "steel", 8)
     m.box((0, 0, 6.5), (7.0, 0.35, 4.2), "steel")
-    m.panel("sign_magenta", (0, -0.19, 6.5), 6.6, 3.8)
+    m.panel("ad_moss", (-1.75, -0.19, 6.5), 2.85, 3.8)
+    m.panel("ad_volt", (1.75, -0.19, 6.5), 2.85, 3.8)
     m.box((0, -0.55, 4.4), (7.0, 0.8, 0.08), "rust")
     for x in (-2.4, 0, 2.4):
         m.box((x, -0.9, 4.5), (0.3, 0.3, 0.16), "steel")
@@ -1154,7 +1705,7 @@ def small_things():
     m = Model(10)
     m.box((0, 0, 1.0), (1.05, 0.72, 2.0), "iron_red")
     m.panel("win_lit_b", (-0.12, -0.37, 1.25), 0.65, 1.1)
-    m.panel("sign_amber", (0, -0.37, 1.9), 0.95, 0.16)
+    m.panel("board_moss", (0, -0.37, 1.9), 0.95, 0.18)
     m.box((0.38, -0.37, 1.15), (0.2, 0.03, 0.5), "black")
     m.box((-0.12, -0.37, 0.4), (0.65, 0.03, 0.22), "black")
     m.save("vending")
@@ -1162,7 +1713,7 @@ def small_things():
     m = Model(11)
     m.box((0, 0, 0.55), (0.55, 0.45, 1.1), "steel")
     m.box((0, -0.03, 1.38), (0.75, 0.3, 0.6), "iron_grey", tilt=-12)
-    m.panel("sign_cyan", (0, -0.22, 1.38), 0.6, 0.42)
+    m.panel("shop_screens", (0, -0.22, 1.38), 0.6, 0.42)
     m.rod((0.28, 0.2, 1.6), (0.28, 0.2, 2.2), 0.015, "black", 4)
     m.save("terminal")
 
@@ -1227,7 +1778,7 @@ def ground():
     m = Model(33)
     w, h = LAYOUT["size"]
     kerb = LAYOUT["kerb"]
-    flat(m, "lot", (-90, -130, w + 90, h + 80), -0.02)  # the lots: old slab, everything sits on it
+    flat(m, "lot", (-260, -260, 390, 370), -0.02)  # the lots: old slab, everything sits on it
     for road in LAYOUT["carriageways"]:
         x0, z0, x1, z1 = road["rect"]
         flat(m, "asphalt", road["rect"], 0.004)
@@ -1274,6 +1825,19 @@ def ground():
                 x += 1.0
     for f in LAYOUT["footways"]:
         raised(m, "paving", f, kerb)
+    for x0, z0, x1, z1 in LAYOUT["beyond"]["roads"]:
+        flat(m, "asphalt", (x0, z0, x1, z1), 0.004)
+        along_x = x1 - x0 > z1 - z0
+        for i in range(int((x1 - x0 if along_x else z1 - z0) / 6)):
+            if along_x:
+                for zc in (51.25, 58.75):
+                    flat(m, "paint", (x0 + i * 6, zc - 0.07, x0 + i * 6 + 3, zc + 0.07), 0.008)
+                flat(m, "yellow", (x0 + i * 6, 54.5, x0 + i * 6 + 6, 54.64), 0.008)
+                flat(m, "yellow", (x0 + i * 6, 55.36, x0 + i * 6 + 6, 55.5), 0.008)
+            else:
+                flat(m, "paint", (63.43, z0 + i * 6, 63.57, z0 + i * 6 + 3), 0.008)
+    for f in LAYOUT["beyond"]["footways"]:
+        raised(m, "paving", f, kerb)
     # weeds and oil along the gutters: life and neglect
     r = m.rng
     for _ in range(260):
@@ -1309,23 +1873,28 @@ def wires():
 
 
 BUILDERS = {
-    "mega_a": lambda: megablock("mega_a", "facade_grey", 511, [("screen_magenta", -0.18, 30.0, 8.0, 11.0)]),
-    "mega_b": lambda: megablock("mega_b", "facade_rust", 512, [("screen_amber", 0.22, 21.0, 6.0, 8.0)]),
-    "mega_c": lambda: megablock("mega_c", "facade_green", 513, [("screen_cyan", 0.0, 40.0, 14.0, 9.0), ("screen_amber", -0.25, 17.0, 6.0, 6.0)]),
-    "mega_d": lambda: megablock("mega_d", "facade_blue", 514, [("screen_cyan", -0.2, 19.0, 6.5, 8.0)], broken=True),
-    "mega_e": lambda: megablock("mega_e", "facade_rust", 515, [], broken=True),
-    "mega_f": lambda: megablock("mega_f", "facade_grey", 516, [("screen_magenta", 0.15, 24.0, 9.0, 7.0)]),
+    **{f"mega_{k}": (lambda k=k: block(f"mega_{k}", k, False)) for k in "abcdefgh"},
+    **{f"far_{k}": (lambda k=k: block(f"mega_{k}", k, True)) for k in "abcdefgh"},
     "highway": lambda: highway("highway", False), "highway_broken": lambda: highway("highway_broken", True),
     "bridge_short": lambda: bridge("bridge_short", 61), "bridge_long": lambda: bridge("bridge_long", 62),
     "tower_dead": tower_dead, "tower_corp": tower_corp,
     "tower_far": lambda: tower_far("tower_far", 101), "tower_far_b": lambda: tower_far("tower_far_b", 102),
     "tower_far_c": lambda: tower_far("tower_far_c", 103),
     "viaduct": lambda: viaduct(False), "viaduct_fallen": lambda: viaduct(True),
-    "stall_food": lambda: stall("stall_food", "tarp_ochre", "sign_amber", 15),
-    "stall_parts": lambda: stall("stall_parts", "tarp_blue", "sign_cyan", 16),
+    "stall_food": lambda: stall("stall_food", "tarp_ochre", "board_noodle", 15),
+    "stall_parts": lambda: stall("stall_parts", "tarp_blue", "board_repair", 16),
     "streetlight": streetlight, "pole": pole, "signal_dead": signal_dead,
     "wreck_car": lambda: vehicle("wreck_car", 4.4, 1.9, "iron_blue", 1.2, 17),
     "wreck_bus": lambda: vehicle("wreck_bus", 10.8, 2.5, "iron_red", 1.9, 18),
+    "holo_koi": holo_koi, "holo_ring": holo_ring,
+    "car_hatch": lambda: car("car_hatch", "car_blue", "hatch", 1), "car_sedan": lambda: car("car_sedan", "car_cream", "sedan", 2),
+    "car_sport": lambda: car("car_sport", "car_red", "sport", 3), "car_old": lambda: car("car_old", "car_black", "sedan", 4),
+    "car_green": lambda: car("car_green", "car_teal", "hatch", 5),
+    "van": lambda: van("van", "car_grey", 6), "van_food": lambda: van("van_food", "car_green", 7),
+    "taxi": lambda: van("taxi", "car_yellow", 8, True), "truck": lambda: truck("truck", 9), "truck_b": lambda: truck("truck_b", 10),
+    "bus": lambda: bus("bus", 11), "trike": lambda: trike("trike", 12),
+    "av": lambda: av("av", "car_black", 13), "av_police": lambda: av("av_police", "car_cream", 14),
+    "train": lambda: train("train", 15), "monorail": monorail, "station": station,
     "lot": lot_things, "small": small_things, "ground": ground, "wires": wires,
 }
 

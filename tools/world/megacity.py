@@ -40,14 +40,15 @@ HIGHWAY_UNDERSIDE = 11.8
 CARRIAGEWAYS = [
     {"name": "Founders Road", "rect": (0, 48, 128, 62), "axis": "x", "median": (54.5, 55.5), "lanes": 4},
     {"name": "Cistern Street", "rect": (60, 0, 67, 112), "axis": "z", "median": None, "lanes": 2},
-    {"name": "Kiln Lane", "rect": (17.5, 4, 57, 10), "axis": "x", "median": None, "lanes": 2},
-    {"name": "Slag Lane", "rect": (17.5, 100, 57, 106), "axis": "x", "median": None, "lanes": 2},
-    {"name": "Lath Lane", "rect": (70, 100, 127, 106), "axis": "x", "median": None, "lanes": 2},
+    {"name": "Kiln Lane", "rect": (17.5, 4, 60, 10), "axis": "x", "median": None, "lanes": 2},
+    {"name": "Slag Lane", "rect": (17.5, 100, 60, 106), "axis": "x", "median": None, "lanes": 2},
+    {"name": "Lath Lane", "rect": (67, 100, 127, 106), "axis": "x", "median": None, "lanes": 2},
 ]
 FOOTWAYS = [
     (0, 44, 8, 48), (14.5, 44, 60, 48), (67, 44, 128, 48),
     (0, 62, 60, 66), (67, 62, 128, 66),
-    (57, 0, 60, 44), (67, 0, 70, 44), (57, 66, 60, 112), (67, 66, 70, 112),
+    (57, 0, 60, 4), (57, 10, 60, 44), (67, 0, 70, 44), (57, 66, 60, 100), (57, 106, 60, 112),
+    (67, 66, 70, 100), (67, 106, 70, 112),
     (6, 0, 17.5, 44),  # the undercroft: the viaduct's shadow is a market floor
     (17.5, 1.5, 57, 4), (17.5, 10, 57, 12.5), (17.5, 97.5, 57, 100), (17.5, 106, 57, 108.5),
     (70, 97.5, 127, 100), (70, 106, 127, 108.5),
@@ -56,6 +57,13 @@ CROSSINGS = [  # zebra crossings, across the carriageway
     (56.2, 48, 59.2, 62), (67.8, 48, 70.8, 62),
     (60, 44.8, 67, 47.6), (60, 62.4, 67, 65.2),
 ]
+
+# The two main roads go on into the city: painted and walked by the traffic, not inspected.
+BEYOND = {
+    "roads": [(-240, 48, 0, 62), (128, 48, 370, 62), (60, -240, 67, 0), (60, 112, 67, 340)],
+    "footways": [(-240, 44, 0, 48), (-240, 62, 0, 66), (128, 44, 370, 48), (128, 62, 370, 66),
+                 (57, -240, 60, 0), (67, -240, 70, 0), (57, 112, 60, 340), (67, 112, 70, 340)],
+}
 
 # Model catalogue: footprint (width, depth) in metres at turn 0, height, and what kind of thing it is.
 CATALOG = {
@@ -66,12 +74,18 @@ CATALOG = {
     "mega_d": {"size": (20.0, 31.0), "h": 46.0, "kind": "building"},
     "mega_e": {"size": (19.5, 31.0), "h": 40.0, "kind": "building"},
     "mega_f": {"size": (20.0, 31.0), "h": 54.0, "kind": "building"},
+    "mega_g": {"size": (20.0, 31.0), "h": 50.0, "kind": "building"},
+    "mega_h": {"size": (20.0, 31.0), "h": 58.0, "kind": "building"},
     "tower_dead": {"size": (22.0, 36.0), "h": 115.0, "kind": "building"},
     "tower_corp": {"size": (16.0, 36.0), "h": 150.0, "kind": "building"},
     "tower_far": {"size": (30.0, 30.0), "h": 190.0, "kind": "skyline"},
     "tower_far_b": {"size": (40.0, 26.0), "h": 140.0, "kind": "skyline"},
     "tower_far_c": {"size": (34.0, 34.0), "h": 280.0, "kind": "skyline"},
     # the layers above the street
+    "holo_koi": {"size": (12.0, 4.0), "h": 5.0, "kind": "skyline"},  # nothing to walk into
+    "holo_ring": {"size": (8.0, 8.0), "h": 8.0, "kind": "skyline"},
+    "monorail": {"size": (6.0, 26.0), "h": 20.0, "kind": "elevated"},
+    "station": {"size": (6.0, 26.0), "h": 23.0, "kind": "elevated"},
     "highway": {"size": (24.0, 11.0), "h": 14.0, "kind": "elevated"},
     "highway_broken": {"size": (24.0, 11.0), "h": 14.0, "kind": "elevated"},
     "bridge_short": {"size": (13.6, 4.0), "h": 4.0, "kind": "elevated"},
@@ -128,14 +142,13 @@ def design():
 
     # ---- North: street walls of megablocks on Founders Road, no gaps wider than an alley.
     d.put("mega_a", 27.25, 28.5, "S")
-    d.put("mega_b", 47.0, 28.5, "S")
+    d.put("mega_h", 47.0, 28.5, "S")
     d.put("mega_c", 80.0, 26.0, "S")
     d.put("tower_dead", 101.25, 26.0, "S")
     d.put("tower_corp", 120.75, 26.0, "S")
     d.put("terminal", 105.0, 44.7, "S")
     d.put("bench", 93.0, 44.7, "S")
     d.put("bench", 97.0, 44.7, "S")
-    d.put("rubble", 83.0, 45.8, turn=4)
 
     # ---- South: lower, so the evening side of the street is not a closed well.
     d.put("mega_e", 27.25, 81.5, "N")
@@ -145,29 +158,35 @@ def design():
     d.put("water_tank", 96.0, 86.0, "S")
     d.put("generator", 93.0, 77.0, "S")
     d.put("dumpster", 99.5, 77.0, "N")
-    d.put("mega_b", 112.0, 81.5, "N")
+    d.put("mega_g", 112.0, 81.5, "N")
+    d.put("holo_koi", 48.0, 47.0, "S", up=19.0)  # light in the air over the junction
+    d.put("holo_ring", 39.0, 68.0, "S", up=27.0)
 
     # ---- Above the street: the expressway over Founders Road, and bridges between the blocks.
-    for x in [-7.0, 17.0, 41.0, 65.0, 89.0, 137.0]:
-        d.put("highway", x, 55.0, "S")
-    d.put("highway_broken", 113.0, 55.0, "S")
-    d.put("bridge_short", 63.5, 30.0, "S", up=22.0)
+    for k in range(-8, 15):
+        d.put("highway", -7.0 + k * 24.0, 55.0, "S")
+    # The Line's city service: a beam over Cistern Street, pylons on the west footway, a station south of the junction.
+    for k in range(-9, 12):
+        d.put("monorail", 63.5, 14.0 + k * 26.0, "S")
+    d.put("station", 63.5, 79.0, "S")
+    d.put("bridge_short", 63.5, 30.0, "S", up=27.0)
     d.put("bridge_short", 63.5, 22.0, "S", up=47.0)
-    d.put("bridge_short", 63.5, 80.0, "S", up=24.0)
+    d.put("bridge_short", 63.5, 80.0, "S", up=27.0)
     d.put("bridge_long", 33.0, 55.0, turn=90, up=25.0)
     d.put("bridge_long", 80.0, 55.0, turn=90, up=34.0)
 
     # ---- The viaduct, a market in the dry between its piers, one span gone over the road.
     for z in [10.0, 30.0, 80.0]:
         d.put("viaduct", 11.25, z, "S")
-    d.put("viaduct_fallen", 11.25, 100.0, "S")
+    d.put("viaduct", 11.25, 100.0, "S")
+    for i, z in enumerate([72.0, 77.0, 84.0, 89.0, 95.0]):  # the night market on the south side
+        d.put("stall_food" if i % 2 else "stall_parts", 8.9, z, "E")
+        d.put("stall_parts" if i % 2 else "stall_food", 13.6, z + 1.5, "W")
     for i, z in enumerate([4.0, 9.0, 14.0, 24.0, 29.0, 34.0]):
         d.put("stall_food" if i % 2 == 0 else "stall_parts", 8.9, z, "E")
         d.put("stall_parts" if i % 3 == 0 else "stall_food", 13.6, z + 1.5, "W")
     d.put("vending", 8.4, 39.0, "E")
     d.put("generator", 14.0, 39.5, "W")
-    d.put("rubble", 11.0, 42.3, turn=5)
-    d.put("rubble", 9.5, 46.6, turn=170)
 
     for z in [70.0, 78.0, 86.0, 94.0]:
         d.put("fence", 4.0, z, "E")
@@ -180,10 +199,8 @@ def design():
         d.put("streetlight", x, south_kerb + 0.65, "N")
     for z in [12.0, 36.0]:
         d.put("streetlight", 67.0 + 0.65, z, "W")
-    for z in [80.0, 104.0]:
+    for z in [80.0, 108.0]:
         d.put("streetlight", 60.0 - 0.65, z, "E")
-    for x, z, face in [(58.9, 47.2, "E"), (68.1, 62.8, "W")]:
-        d.put("signal_dead", x, z, face)
     for x in [18.0, 58.0, 80.0, 118.0]:
         d.put("drain", x, 48.25, "S")
         d.put("drain", x + 4, 61.75, "S")
@@ -193,13 +210,6 @@ def design():
     d.put("bin", 47.6, 45.0)
     d.put("vending", 39.3, 44.5, "S")
     d.put("bin", 88.0, 65.2)
-
-    # ---- What happened here: a stalled bus and cars, a barricade, a lane still open in each direction.
-    d.put("wreck_bus", 92.0, 50.2, "E", tags_lane="nb")
-    d.put("wreck_car", 37.0, 60.6, turn=85)
-    d.put("wreck_car", 119.0, 59.9, turn=84)
-    d.put("barrier", 108.0, 53.5, turn=90)
-    d.put("barrier", 108.0, 57.0, turn=78)
 
     # ---- Power: a pole line down the south side of Founders Road and one down the east side of Cistern Street.
     d.pole_line("founders", [(x, 65.1) for x in [3.0, 31.0, 56.0, 78.0, 104.0, 127.0]])
@@ -461,7 +471,7 @@ def inspect(d):
 def backdrop():
     """Blocks round the district so no street ends in nothing. Looked at, never walked, so not inspected."""
     r = random.Random(7)
-    blocks = ["mega_a", "mega_b", "mega_c", "mega_d", "mega_e", "mega_f"]
+    blocks = [f"mega_{k}" for k in "abcdefgh"]
     out = []
 
     def row(start, end, fixed, along_x, face):
@@ -567,9 +577,12 @@ def lights(d):
                 out.append([x + fx * (depth + 2.0) + fz * dx, 3.0, z + fz * (depth + 2.0) + fx * dx, colour, 2.0, 9.0])
             colour = ["#F05BCE", "#00D9D0", "#FF9D43"][seed % 3]
             out.append([x + fx * (depth + 5.0), 22.0, z + fz * (depth + 5.0), colour, 3.5, 22.0])
-        elif m.startswith("highway"):
+        elif m.startswith("highway") and -20 < x < 150:
             for dx in (-6.0, 6.0):
                 out.append([x + dx, 10.9, z, "#FF9D43", 2.0, 11.0])
+        elif m == "station":
+            for dz in (-8.0, 0.0, 8.0):
+                out.append([x + 4.6, 22.4, z + dz, "#FFC98A", 1.6, 7.0])
         elif m == "vending":
             out.append([x + fx * 0.9, 1.3, z + fz * 0.9, "#FFC98A", 1.0, 3.5])
         elif m == "terminal":
@@ -588,10 +601,84 @@ def lights(d):
 
 def set_json(d):
     items = [{"model": f"{MODEL_DIR}/ground.glb", "at": [0, 0]}, {"model": f"{MODEL_DIR}/wires.glb", "at": [0, 0]}]
-    for i in d.items + backdrop():
+    far = [{**i, "model": i["model"].replace("mega_", "far_")} for i in backdrop()]
+    for i in d.items + far:
         items.append({"model": f"{MODEL_DIR}/{i['model']}.glb", "at": [round(i["x"], 2), round(i["z"], 2)],
                       "turn": i["turn"], "up": i["up"]})
-    return {"view": [63, 55, 68, 30, 230], "look": "night", "walk": walk(d), "lights": lights(d), "items": items}
+    return {"view": [63, 55, 68, 30, 230], "look": "night", "walk": walk(d), "life": life(d), "lights": lights(d), "items": items}
+
+
+def life(d):
+    """What moves, for the workbench: lanes, rails, air routes, people's beats and where steam rises. Metres and seconds.
+    Right-hand traffic. A lane with a `signal` stops at `stop` metres along it while that group is red."""
+    street = ["car_hatch", "car_sedan", "car_sport", "car_old", "car_green", "van", "van_food", "taxi", "taxi",
+              "truck", "bus", "trike", "trike"]
+    fast = ["car_sedan", "car_sport", "car_hatch", "taxi", "truck", "truck_b", "van"]
+    lanes = []
+
+    def lane(a, b, kinds, spacing, speed, signal=None, stop=0.0):
+        lanes.append({"a": a, "b": b, "kinds": kinds, "spacing": spacing, "speed": speed,
+                      **({"signal": signal, "stop": stop} if signal else {})})
+
+    for z in (57.1, 60.4):
+        lane([-150, 0.0, z], [280, 0.0, z], street, 24.0, 9.0, "ew", 150 + 55.6)
+    for z in (49.6, 52.9):
+        lane([280, 0.0, z], [-150, 0.0, z], street, 24.0, 9.0, "ew", 280 - 71.4)
+    lane([61.75, 0.0, -150], [61.75, 0.0, 260], street, 30.0, 8.0, "ns", 150 + 44.2)
+    lane([65.25, 0.0, 260], [65.25, 0.0, -150], street, 30.0, 8.0, "ns", 260 - 65.8)
+    for z in (50.6, 53.2):
+        lane([280, 13.4, z], [-190, 13.4, z], fast, 38.0, 19.0)
+    for z in (56.8, 59.4):
+        lane([-190, 13.4, z], [280, 13.4, z], fast, 38.0, 19.0)
+    for x, z0, z1 in ((10.0, 1.0, 108.0),):
+        lane([x, 9.0, z0], [x, 9.0, z1], ["trike"], 40.0, 4.0)
+
+    trains = [{"a": [61.75, 19.45, -220], "b": [61.75, 19.45, 320], "cars": 4, "speed": 16.0, "stop": 79.0, "offset": 285.0},
+              {"a": [65.25, 19.45, 320], "b": [65.25, 19.45, -220], "cars": 4, "speed": 16.0, "stop": 79.0, "offset": 205.0}]
+
+    air = []
+    r = random.Random(5)
+    for y, z, way in ((36, 40, 1), (44, 72, -1), (68, 10, 1), (92, 95, -1), (120, 55, 1), (58, 130, 1)):
+        a, b = [-260.0, y, z], [390.0, y, z + r.uniform(-20, 20)]
+        air.append({"a": a if way > 0 else b, "b": b if way > 0 else a, "count": 6, "speed": r.uniform(14, 26)})
+    for x, y in ((35, 52), (105, 76), (-20, 100)):
+        air.append({"a": [x, y, -220.0], "b": [x + 25, y, 320.0], "count": 4, "speed": r.uniform(14, 22)})
+
+    # People's beats: a line they go up and down, how wide they spread, how many.
+    walkers = [
+        {"path": [[0, 46.0], [58.0, 46.0]], "spread": 0.8, "count": 7},
+        {"path": [[68.5, 45.9], [127, 45.9]], "spread": 0.7, "count": 8},
+        {"path": [[1, 63.7], [58.0, 63.7]], "spread": 0.6, "count": 11},
+        {"path": [[68.5, 63.7], [127, 63.7]], "spread": 0.6, "count": 6},
+        {"path": [[58.1, 1], [58.1, 111]], "spread": 0.3, "count": 8},
+        {"path": [[68.0, 1], [68.0, 111]], "spread": 0.3, "count": 7},
+        {"path": [[11.2, 2], [11.2, 40]], "spread": 0.8, "count": 6},
+        {"path": [[11.2, 70], [11.2, 100]], "spread": 0.8, "count": 8},
+        {"path": [[18, 11.2], [57, 11.2]], "spread": 0.5, "count": 4},
+    ]
+    # Those standing about: [east, south, facing degrees].
+    standing = []
+    for i in d.items:
+        if i["model"].startswith("stall_") or i["model"] == "vending":
+            fx, fz = front_of(i)
+            if r.random() < 0.6:
+                standing.append([round(i["x"] + fx * 1.6, 2), round(i["z"] + fz * 1.6 + r.uniform(-0.5, 0.5), 2), i["turn"] + 180])
+        elif i["model"] in ("mega_a", "mega_h", "mega_e", "mega_d", "mega_f", "mega_g"):
+            fx, fz = front_of(i)
+            edge = CATALOG[i["model"]]["size"][1] / 2 + 1.3
+            for dx in (-6.0, -1.0, 4.5):
+                if r.random() < 0.55:
+                    standing.append([round(i["x"] + dx + r.uniform(-1, 1), 2), round(i["z"] + fz * edge, 2),
+                                     i["turn"] + 180 + r.randint(-60, 60)])
+
+    signals = [[59.4, 5.2, 47.4, "ew"], [67.6, 5.2, 62.6, "ew"], [59.4, 5.2, 62.6, "ns"], [67.6, 5.2, 47.4, "ns"]]
+    steam = [[30.0, 0.1, 51.6], [75.0, 0.1, 58.6], [63.5, 0.1, 24.0], [63.5, 0.1, 92.0], [9.4, 2.4, 9.0], [9.4, 2.4, 29.0],
+             [13.2, 2.4, 78.5], [56.0, 0.2, 63.2], [22.0, 4.5, 63.6], [106.0, 58.0, 89.0], [112.0, 50.0, 90.0]]
+    # Holograms turn and swim: which child of the set, and how.
+    every = [{"model": "ground"}, {"model": "wires"}] + d.items
+    move = [[n, i["model"]] for n, i in enumerate(every) if i["model"].startswith("holo_")]
+    return {"lanes": lanes, "trains": trains, "air": air, "walkers": walkers, "standing": standing,
+            "signals": signals, "steam": steam, "move": move, "rain": True}
 
 
 def walk(d):
@@ -599,7 +686,11 @@ def walk(d):
     blocked = [footprint(i) for i in d.items if CATALOG[i["model"]]["kind"] not in ("flat", "skyline", "viaduct", "elevated")]
     for i in d.items:
         x, z = i["x"], i["z"]
-        if i["model"].startswith("highway"):
+        if i["model"] == "monorail":
+            blocked.append((x - 6.25, z - 0.75, x - 5.15, z + 0.75))
+        elif i["model"] == "station":
+            blocked.append((x + 4.1, z + 11.9, x + 6.1, z + 13.7))
+        elif i["model"].startswith("highway"):
             blocked.append((x - 12.6, z - 0.45, x - 11.4, z + 0.45))
         elif i["model"] == "viaduct":
             for px in (-4.45, 4.45):
@@ -619,7 +710,7 @@ def main():
     print(f"district: {len(d.items)} objects, {len(d.wires)} wires, {len(faults)} fault(s)")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     layout = {"carriageways": CARRIAGEWAYS, "footways": FOOTWAYS, "crossings": CROSSINGS, "size": SIZE,
-              "catalog": CATALOG, "wires": d.wires, "kerb": KERB}
+              "catalog": CATALOG, "wires": d.wires, "kerb": KERB, "beyond": BEYOND}
     (OUT_DIR / "layout.json").write_text(json.dumps(layout, indent=1), encoding="utf8")
     SET_FILE.write_text(json.dumps(set_json(d), indent=1), encoding="utf8")
     PLAN_FILE.write_text(plan_svg(d), encoding="utf8")

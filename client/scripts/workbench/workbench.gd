@@ -4,6 +4,7 @@ extends Node3D
 
 const Loader := preload("res://scripts/workbench/loader.gd")
 const Walk := preload("res://scripts/workbench/walk.gd")
+const Life := preload("res://scripts/workbench/life.gd")
 const Builders := preload("res://scripts/workbench/builders.gd")
 const WorldView := preload("res://scripts/world_view.gd")
 const CameraRig := preload("res://scripts/camera_rig.gd")
@@ -52,6 +53,8 @@ var _fingerprint := ""
 var _show_text := ""
 ## Someone walking about in the set, or null.
 var _walk: Walk
+## What moves in the set, or null.
+var _life: Life
 var _panel := CanvasLayer.new()
 var _poll := 0.0
 var _loop_time := 0.0
@@ -163,11 +166,28 @@ func _from_command_line() -> void:
 	if not shot.is_empty():
 		_shoot(shot, 7.0 if walk_to.size() == 2 else 2.5)
 
+## Set the set moving, if it says what moves in it.
+func _enliven() -> void:
+	if _life != null:
+		_life.queue_free()
+		_life = null
+	if path.get_extension() != "json":
+		return
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not data is Dictionary or not data.get("life") is Dictionary:
+		return
+	_life = Life.new()
+	_stage.add_child(_life)
+	_life.start(data.life, loader, subject, _camera)
+
 ## Walk in the set on the bench, if it says where one may (see `walk.gd`), or stop walking.
 func set_walking(on: bool) -> void:
 	if _walk != null:
 		_walk.stop()
 		_walk = null
+		if _life != null:
+			_life.hero = null
+			_life.hidden_at = Callable()
 		_player.visible = _player_box.button_pressed
 		_grid.visible = _grid_box.button_pressed
 		_panel.visible = true
@@ -184,6 +204,9 @@ func set_walking(on: bool) -> void:
 	_walk = Walk.new()
 	add_child(_walk)
 	_walk.start(_camera, subject, _player, data.walk)
+	if _life != null:
+		_life.hero = _player
+		_life.hidden_at = _walk.lowered_at
 
 func _shoot(to: String, after: float) -> void:
 	for child: Node in get_children():
@@ -237,6 +260,7 @@ func show_subject(subject_path: String, keep_camera := false) -> bool:
 		subject.queue_free()
 	subject = made
 	_stage.add_child(subject)
+	_enliven()
 	_materials.clear()
 	set_view(view)
 	_paint()
