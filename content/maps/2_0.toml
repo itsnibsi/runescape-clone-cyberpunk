@@ -223,6 +223,12 @@ yaw = 3
 scale = 79
 
 [[object]]
+key = "object.salvage_holo_sign"
+x = 152
+y = 12
+rot = 0
+
+[[object]]
 key = "object.market_weeds"
 x = 133
 y = 13
@@ -241,6 +247,18 @@ yaw = 9
 scale = 105
 
 [[object]]
+key = "object.salvage_floodlight"
+x = 141
+y = 13
+rot = 0
+
+[[object]]
+key = "object.salvage_warning_sign"
+x = 147
+y = 13
+rot = 0
+
+[[object]]
 key = "object.market_debris"
 x = 150
 y = 13
@@ -250,6 +268,12 @@ yaw = 26
 scale = 103
 
 [[object]]
+key = "object.salvage_fuel_drum"
+x = 157
+y = 13
+rot = 0
+
+[[object]]
 key = "object.market_debris"
 x = 163
 y = 13
@@ -257,6 +281,18 @@ rot = 0
 nudge = [13, -24]
 yaw = -30
 scale = 97
+
+[[object]]
+key = "object.salvage_vending"
+x = 165
+y = 13
+rot = 0
+
+[[object]]
+key = "object.salvage_substation"
+x = 174
+y = 13
+rot = 0
 
 [[object]]
 key = "object.market_laundry"
@@ -313,6 +349,12 @@ y = 15
 rot = 0
 
 [[object]]
+key = "object.salvage_terminal"
+x = 157
+y = 15
+rot = 0
+
+[[object]]
 key = "object.tyre_stack"
 x = 169
 y = 15
@@ -332,6 +374,12 @@ key = "object.market_lamp"
 x = 167
 y = 16
 rot = 2
+
+[[object]]
+key = "object.salvage_power_pole"
+x = 171
+y = 16
+rot = 0
 
 [[object]]
 key = "object.boulder"
@@ -592,6 +640,12 @@ y = 25
 rot = 1
 
 [[object]]
+key = "object.salvage_battery_bank"
+x = 155
+y = 25
+rot = 0
+
+[[object]]
 key = "object.market_bulbs"
 x = 160
 y = 25
@@ -668,6 +722,12 @@ y = 26
 rot = 0
 nudge = [10, 10]
 scale = 90
+
+[[object]]
+key = "object.salvage_generator"
+x = 156
+y = 26
+rot = 0
 
 [[object]]
 key = "object.market_paving_a"
@@ -838,6 +898,12 @@ rot = 0
 nudge = [10, 10]
 yaw = 10
 scale = 70
+
+[[object]]
+key = "object.salvage_sandbags"
+x = 163
+y = 29
+rot = 0
 
 [[object]]
 key = "object.market_paving_c"
@@ -1047,6 +1113,12 @@ y = 33
 rot = 0
 
 [[object]]
+key = "object.salvage_e_waste"
+x = 159
+y = 33
+rot = 0
+
+[[object]]
 key = "object.market_weeds"
 x = 169
 y = 33
@@ -1146,6 +1218,18 @@ y = 34
 rot = 0
 nudge = [40, 5]
 yaw = -28
+
+[[object]]
+key = "object.salvage_tarp_stack"
+x = 161
+y = 34
+rot = 0
+
+[[object]]
+key = "object.salvage_broken_robot"
+x = 166
+y = 34
+rot = 0
 
 [[object]]
 key = "object.market_weeds"

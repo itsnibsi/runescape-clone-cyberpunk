@@ -2,7 +2,7 @@
 # Names and examine lines are placeholders for the user to replace.
 
 [object.salvage_substation]
-model = "salvage/salvage_substation.glb"
+model = "salvage/salvage_substation.tscn"
 category = "industry"
 name = "Substation"
 examine = "The town's heart, and it is not healthy. The hum changes when the lights do."
@@ -11,11 +11,11 @@ length = 3
 blocks_projectiles = true
 
 [object.salvage_power_pole]
-model = "salvage/salvage_power_pole.glb"
+model = "salvage/salvage_power_pole.tscn"
 category = "tech"
 name = "Power pole"
 examine = "Transformer, insulators, three lines. One of them is someone else's."
-width = 1
+width = 3
 length = 1
 
 [object.salvage_generator]
@@ -27,7 +27,7 @@ width = 2
 length = 1
 
 [object.salvage_battery_bank]
-model = "salvage/salvage_battery_bank.glb"
+model = "salvage/salvage_battery_bank.tscn"
 category = "tech"
 name = "Battery bank"
 examine = "Stored daylight. The cells are mismatched and one is always dead."
@@ -43,7 +43,7 @@ width = 1
 length = 1
 
 [object.salvage_terminal]
-model = "salvage/salvage_terminal.glb"
+model = "salvage/salvage_terminal.tscn"
 category = "tech"
 name = "Terminal"
 examine = "A public screen that still answers. The notices change with the address."
@@ -51,7 +51,7 @@ width = 1
 length = 1
 
 [object.salvage_vending]
-model = "salvage/salvage_vending.glb"
+model = "salvage/salvage_vending.tscn"
 category = "tech"
 name = "Vending machine"
 examine = "The shop that never sleeps. Warm light, cold food."
@@ -59,7 +59,7 @@ width = 1
 length = 1
 
 [object.salvage_camera_pole]
-model = "salvage/salvage_camera_pole.glb"
+model = "salvage/salvage_camera_pole.tscn"
 category = "tech"
 name = "Camera pole"
 examine = "Still watching for a company that no longer exists."
@@ -101,7 +101,7 @@ length = 3
 blocks_projectiles = true
 
 [object.salvage_floodlight]
-model = "salvage/salvage_floodlight.glb"
+model = "salvage/salvage_floodlight.tscn"
 category = "lights"
 name = "Floodlight"
 examine = "Work light, not street light. It points at what someone is doing."
@@ -114,7 +114,7 @@ category = "salvage"
 name = "E-waste pile"
 examine = "Boards, copper, plastic, one LED still blinking. There is money in here, sorted badly."
 width = 2
-length = 1
+length = 2
 blocks_walk = false
 
 [object.salvage_broken_robot]
@@ -134,7 +134,7 @@ width = 1
 length = 1
 
 [object.salvage_holo_sign]
-model = "salvage/salvage_holo_sign.glb"
+model = "salvage/salvage_holo_sign.tscn"
 category = "tech"
 name = "Holo sign"
 examine = "A projection box on a pole. The ad has outlived the advertiser."

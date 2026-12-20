@@ -41,7 +41,8 @@ GREEN_LED = (0.08, 0.50, 0.12)
 
 
 class Model:
-    def __init__(self, seed, grime_height=1.6):
+    def __init__(self, seed, grime_height=1.6, offset=(0.0, 0.0, 0.0)):
+        self.offset = Vector(offset)
         self.rng = random.Random(seed)
         self.solid = bmesh.new()
         self.glow = bmesh.new()
@@ -60,6 +61,7 @@ class Model:
                 loop[layer] = (*(min(c * shade * dirt, 1.0) for c in base), 1.0)
 
     def box(self, centre, size, palette, turn=(0, 0, 0), glow=False):
+        centre = Vector(centre) + self.offset
         bm = self.glow if glow else self.solid
         layer = self.glow_colour if glow else self.colour
         rot = (Matrix.Rotation(turn[2], 4, "Z") @ Matrix.Rotation(turn[1], 4, "Y")
@@ -70,6 +72,7 @@ class Model:
         self._paint(made, layer, palette, glow)
 
     def cyl(self, centre, radius, depth, palette, axis="Z", segments=12, glow=False):
+        centre = Vector(centre) + self.offset
         bm = self.glow if glow else self.solid
         layer = self.glow_colour if glow else self.colour
         rot = Matrix.Identity(4)
@@ -85,7 +88,7 @@ class Model:
         self._paint(made, layer, palette, glow)
 
     def rod(self, a, b, radius, palette, segments=8, glow=False):
-        a, b = Vector(a), Vector(b)
+        a, b = Vector(a) + self.offset, Vector(b) + self.offset
         delta = b - a
         length = delta.length
         if length < 1e-5:
@@ -187,7 +190,7 @@ def substation():
 
 
 def power_pole():
-    m = Model(21, grime_height=8.0)
+    m = Model(21, grime_height=8.0, offset=(1.0, 0.0, 0.0))
     m.box((0, 0, 0.15), (0.7, 0.7, 0.3), CONCRETE)
     m.cyl((0, 0, 4.0), 0.11, 7.7, RUST, segments=8)
     m.box((0, 0, 7.0), (2.2, 0.14, 0.12), GALV)
@@ -201,13 +204,13 @@ def power_pole():
     m.box((0.25, -0.1, 6.2), (0.22, 0.03, 0.22), RED)
     for x, far in ((-0.9, -1.5), (0.9, 1.5)):
         m.rod((x, 0, 7.2), (far, 0, 6.4), 0.018, DARK)
-    m.rod((0.0, 0, 7.2), (0.0, -1.4, 6.6), 0.018, DARK)
+    m.rod((0.0, 0, 7.2), (0.0, -0.45, 6.6), 0.018, DARK)
     m.box((0.25, 0.0, 5.9), (0.10, 0.10, 0.10), AMBER, glow=True)
     m.save("salvage_power_pole")
 
 
 def generator():
-    m = Model(31, grime_height=1.8)
+    m = Model(31, grime_height=1.8, offset=(0.0, -0.5, 0.0))
     for y in (0.25, 0.75):
         m.box((0.5, y, 0.12), (1.9, 0.14, 0.16), STEEL)
     m.box((0.5, 0.5, 0.65), (1.6, 0.72, 0.8), GREEN)
@@ -224,7 +227,7 @@ def generator():
 
 
 def battery_bank():
-    m = Model(41, grime_height=2.4)
+    m = Model(41, grime_height=2.4, offset=(0.0, -0.5, 0.0))
     m.box((0.5, 0.5, 0.1), (1.9, 0.9, 0.2), CONCRETE)
     for x in (0.12, 0.88):
         for y in (0.15, 0.85):
@@ -324,7 +327,7 @@ def comms_mast():
         m.rod((base * t, -base * t, z), (0, base * t, z), 0.025, GALV)
         m.rod((0, base * t, z), (-base * t, -base * t, z), 0.025, GALV)
     m.cyl((0.35, 0, 6.6), 0.55, 0.12, GALV, axis="X", segments=16)
-    m.rod((0.35, 0, 6.6), (0.75, 0, 6.9), 0.02, GALV)
+    m.rod((0.35, 0, 6.6), (0.60, 0, 6.85), 0.02, GALV)
     m.rod((0, 0, 9.2), (0, 0, 10.0), 0.02, STEEL)
     m.box((0, 0, 10.05), (0.10, 0.10, 0.10), RED, glow=True)
     m.rod((0.12, 0.12, 0.3), (0.12, 0.12, 5.5), 0.03, DARK)
@@ -383,7 +386,7 @@ def solar_array():
 
 
 def container():
-    m = Model(121, grime_height=3.0)
+    m = Model(121, grime_height=3.0, offset=(0.0, 0.2, 0.0))
     m.box((2.5, 1.0, 0.1), (6.2, 2.8, 0.2), CONCRETE)
     m.box((2.5, 1.0, 1.5), (6.0, 2.6, 2.6), (0.16, 0.18, 0.15))
     for y in (0.0, 1.0, 2.0):
@@ -395,10 +398,10 @@ def container():
     m.box((1.5, -0.38, 1.2), (1.0, 0.02, 0.8), AMBER, glow=True)
     m.box((4.2, -0.36, 1.5), (0.9, 0.05, 2.0), DARK)
     m.box((4.2, -0.40, 1.5), (0.6, 0.03, 1.8), (0.04, 0.10, 0.10))
-    m.box((2.5, -0.6, 2.2), (3.4, 0.8, 0.08), TARP, turn=(math.radians(-12), 0, 0))
-    m.box((1.5, -0.6, 0.55), (1.3, 0.5, 0.10), RUST)
-    m.box((1.5, -0.6, 0.75), (1.1, 0.4, 0.30), DARK)
-    m.box((4.2, -0.55, 0.35), (0.9, 0.5, 0.5), GALV)
+    m.box((2.5, -0.35, 2.2), (3.4, 0.5, 0.08), TARP, turn=(math.radians(-12), 0, 0))
+    m.box((1.5, -0.35, 0.55), (1.3, 0.5, 0.10), RUST)
+    m.box((1.5, -0.35, 0.75), (1.1, 0.4, 0.30), DARK)
+    m.box((4.2, -0.35, 0.35), (0.9, 0.5, 0.5), GALV)
     m.box((2.0, 1.0, 3.0), (0.8, 0.6, 0.35), GALV)
     grille(m, (2.0, 0.69, 3.0), (0.6, 0.04, 0.22), axis="Y", bars=5)
     m.rod((4.2, -0.6, 0.6), (5.2, -0.9, 0.0), 0.03, DARK)
@@ -410,8 +413,8 @@ def floodlight():
     m = Model(131, grime_height=7.0)
     m.box((0, 0, 0.15), (0.6, 0.6, 0.3), CONCRETE)
     m.cyl((0, 0, 3.6), 0.08, 6.9, GALV, segments=8)
-    m.box((0, 0, 7.0), (1.6, 0.1, 0.1), GALV)
-    for x in (-0.6, 0.6):
+    m.box((0, 0, 7.0), (0.8, 0.1, 0.1), GALV)
+    for x in (-0.28, 0.28):
         m.box((x, -0.15, 6.9), (0.35, 0.3, 0.22), STEEL, turn=(math.radians(20), 0, 0))
         m.box((x, -0.31, 6.86), (0.28, 0.03, 0.16), AMBER, turn=(math.radians(20), 0, 0), glow=True)
     m.box((0.25, 0.1, 1.2), (0.35, 0.25, 0.5), GALV)
@@ -445,11 +448,11 @@ def broken_robot():
     m.box((0.0, -0.05, 0.8), (0.35, 0.3, 0.3), STEEL, turn=(0.3, 0.1, 0.2))
     m.box((0.0, -0.2, 0.82), (0.18, 0.03, 0.12), DARK)
     m.box((0.0, -0.22, 0.84), (0.06, 0.02, 0.06), RED)
-    m.rod((0.3, 0.0, 0.55), (0.8, 0.15, 0.05), 0.06, GALV)
+    m.rod((0.3, 0.0, 0.55), (0.60, 0.15, 0.05), 0.06, GALV)
     m.rod((-0.3, 0.0, 0.55), (-0.55, -0.2, 0.1), 0.06, GALV)
     m.cyl((-0.1, 0.2, 0.15), 0.18, 0.08, DARK, axis="Y", segments=12)
     m.cyl((0.35, 0.2, 0.15), 0.18, 0.08, DARK, axis="Y", segments=12)
-    m.rod((0.6, 0.1, 0.05), (1.0, 0.3, 0.0), 0.02, DARK)
+    m.rod((0.6, 0.1, 0.05), (0.62, 0.25, 0.0), 0.02, DARK)
     m.box((-0.5, -0.3, 0.05), (0.3, 0.2, 0.1), RUST)
     m.save("salvage_broken_robot")
 
@@ -517,7 +520,7 @@ def server_rack():
 
 
 def medical():
-    m = Model(191, grime_height=2.4)
+    m = Model(191, grime_height=2.4, offset=(0.5, 0.0, 0.0))
     m.box((0, 0, 0.1), (1.6, 0.9, 0.2), CONCRETE)
     m.box((0, 0, 0.45), (1.2, 0.7, 0.5), GALV)
     m.box((0, -0.05, 0.55), (1.1, 0.6, 0.12), TARP)
@@ -531,7 +534,7 @@ def medical():
 
 
 def scanner():
-    m = Model(201, grime_height=3.4)
+    m = Model(201, grime_height=3.4, offset=(0.0, -0.5, 0.0))
     m.box((0.5, 0.5, 0.1), (2.0, 1.2, 0.2), CONCRETE)
     for x in (0.0, 1.0):
         m.box((x, 0.5, 1.6), (0.3, 0.8, 3.0), GALV)
@@ -598,7 +601,7 @@ def sandbags():
 
 
 def tarp_stack():
-    m = Model(251, grime_height=1.2)
+    m = Model(251, grime_height=1.2, offset=(0.0, -0.5, 0.0))
     m.box((0.5, 0.5, 0.25), (1.4, 0.9, 0.5), GALV)
     m.box((0.5, 0.5, 0.55), (1.5, 1.0, 0.1), TARP)
     m.box((0.5, 0.5, 0.62), (1.3, 0.85, 0.05), TARP)

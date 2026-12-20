@@ -61,12 +61,14 @@ Unless another file is named, ">" means a section of `world/art-direction.md`.
    (`world/art-direction-board*.png`), for your review.**
 2. **The pilot: the market town, redesigned in place.** Same camera, roughly the same building placement. Change
    materials, roofs, lighting, props, signs and electrical infrastructure; add the substation landmark and cable runs;
-   one stall lit because of it. Before and after from the same camera.
+   one stall lit because of it. Before and after from the same camera. **First live pass 2026-12-20:** 14 salvage
+   objects placed in the market (`outskirts.tscn`), the glowing ones lit; the stall layout is unchanged.
 3. **The salvage-tech kit.** 20 to 30 reusable props, one at a time through the workbench: generator, transformer,
    battery, power pole, junction box, terminal, vending machine, antenna, container, camera, pipe, holographic sign.
    **Started 2026-12-20: 26 models in `tools/blender/salvage_kit.py`, `client/models/salvage/`, defined in
    `content/data/objects/salvage.toml`; boards `world/art-direction-board-salvage.png` and
-   `art-direction-board-salvage-details.png`.**
+   `art-direction-board-salvage-details.png`.** Measured: 96 to 1,036 triangles a model, 9,096 in total, at most two
+   materials each (solid plus glow).
 4. **People.** Silhouettes for the six families, faction uniforms, low-grade augmentations.
 5. **The interface skin.** Keep every panel and layout; restyle as recovered tech.
 6. **Environmental storytelling.** The vignette set, placed in the town and along the Line.

@@ -134,6 +134,8 @@ repeated here.
 - Ambient chatter was built and removed on the user's call (repetitive); commit `ed800e5` has it if a rarer form is wanted.
 
 ## Noticed while placing models
+- Three catalogue models exceed their footprints, so `map_export -- --check` fails on any branch: `cross/signal_box.tscn`
+  (4x4), `cross/tyre_stack.tscn` (1x1) and `town/works_barrow.glb` (1x1). Fix the shape or the footprint. (2026-12-20)
 - At Brakeman's Cross the grey billboard south-east of the platform hides the east cargo piles from a normal camera
   angle. Look at it when the billboard gets its model.
 - `studio check --changed` fails on taplo while a worktree exists under `.claude/worktrees/`: taplo formats-checks the

@@ -8,7 +8,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   framing are written into `world/art-direction.md` and the docs that carry them; the Phase 1 reference sheet and
   seven visual boards are `world/art-direction-references.md` and `art-direction-board*.png`; the salvage-tech kit has
   started: 26 models in `client/models/salvage/`, `object.salvage_*` in content, boards `art-direction-board-salvage*.png`;
-  a first street composition study is `world/pilot-street-study.jpg`.
+  the first live salvage pass is in the market (14 objects, lit) and the composition study is
+  `world/pilot-street-before-after.png`.
 - **The market town is in the game** (`plans/2026-12-16-first-street.md`, status playtest; `::tele market`), Pleasant Acres
   and Cokeworks are in the same art style, and most of the vision's "deciding what to do tonight" is built: skill ladders,
   pinned goals, quest marks (grey when you lack a level), a journal that says what you miss, "your life so far".

@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://models/salvage/salvage_battery_bank.glb" id="1"]
+
+[node name="BatteryBank" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.5, 0.4)
+light_color = Color(0.0, 0.8, 0.75, 1)
+light_energy = 0.7
+omni_range = 4.0

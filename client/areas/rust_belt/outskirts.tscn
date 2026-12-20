@@ -28150,6 +28150,63 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108.5, 0, -39.5)
 script = ExtResource("4_5dk7i")
 key = "npc.market_resident"
 
+
+[node name="SalvageSubstation" type="Node3D" parent="Market" unique_id=1304797486]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 174.5, 0, -13.5)
+script = ExtResource("3_xfktx")
+key = "object.salvage_substation"
+[node name="SalvagePowerPole" type="Node3D" parent="Market" unique_id=192787458]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 171.5, 0, -16.5)
+script = ExtResource("3_xfktx")
+key = "object.salvage_power_pole"
+[node name="SalvageTerminal" type="Node3D" parent="Market" unique_id=1149745061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 0, -15.5)
+script = ExtResource("3_xfktx")
+key = "object.salvage_terminal"
+[node name="SalvageVending" type="Node3D" parent="Market" unique_id=2049454160]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165.5, 0, -13.5)
+script = ExtResource("3_xfktx")
+key = "object.salvage_vending"
+[node name="SalvageBatteryBank" type="Node3D" parent="Market" unique_id=204016648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.5, 0, -25.5)
+script = ExtResource("3_xfktx")
+key = "object.salvage_battery_bank"
+[node name="SalvageGenerator" type="Node3D" parent="Market" unique_id=622763151]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.5, 0, -26.5)
+script = ExtResource("3_xfktx")
+key = "object.salvage_generator"
+[node name="SalvageFloodlight" type="Node3D" parent="Market" unique_id=2146365482]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 141.5, 0, -13.5)
+script = ExtResource("3_xfktx")
+key = "object.salvage_floodlight"
+[node name="SalvageHoloSign" type="Node3D" parent="Market" unique_id=830877061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.5, 0, -12.5)
+script = ExtResource("3_xfktx")
+key = "object.salvage_holo_sign"
+[node name="SalvageEWaste" type="Node3D" parent="Market" unique_id=1195197034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.5, 0, -33.5)
+script = ExtResource("3_xfktx")
+key = "object.salvage_e_waste"
+[node name="SalvageBrokenRobot" type="Node3D" parent="Market" unique_id=631001812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 166.5, 0, -34.5)
+script = ExtResource("3_xfktx")
+key = "object.salvage_broken_robot"
+[node name="SalvageFuelDrum" type="Node3D" parent="Market" unique_id=486207006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 0, -13.5)
+script = ExtResource("3_xfktx")
+key = "object.salvage_fuel_drum"
+[node name="SalvageWarningSign" type="Node3D" parent="Market" unique_id=1210339744]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147.5, 0, -13.5)
+script = ExtResource("3_xfktx")
+key = "object.salvage_warning_sign"
+[node name="SalvageTarpStack" type="Node3D" parent="Market" unique_id=759582540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.5, 0, -34.5)
+script = ExtResource("3_xfktx")
+key = "object.salvage_tarp_stack"
+[node name="SalvageSandbags" type="Node3D" parent="Market" unique_id=1300243243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.5, 0, -29.5)
+script = ExtResource("3_xfktx")
+key = "object.salvage_sandbags"
 [node name="Stop" type="Node3D" parent="Market/MarketResident3" unique_id=246356537]
 script = ExtResource("7_xfktx")
 
