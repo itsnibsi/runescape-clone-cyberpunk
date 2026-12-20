@@ -6,38 +6,38 @@ square = { x = -2, y = 0 }
 rows = [
   "dddddddddgggggggdddddddddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
   "dddddddddgggggggdddddddddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "dddddddddgggggggdddddddddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "dddddddddgggggggdddddddddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "ddddddddddddddddgggggggddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "ddddddddddddddddgggggggddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "ddddddddddddddddgggggggddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "ddddddddddddddddgggggggddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "ddddddddddddddddgggggggddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "dddddddddgggggggdddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "dddddddddgggggggdddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "ddddddddddddddddgggggggddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "ddddddddddddddddgggggggddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "ddddddddddddddddgggggggddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "ddddddddddddddddgggggggddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "ddddddddddddddddgggggggddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
   "dddddddddddddddddddddddgggggggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
   "dddddddddddddddddddddddgggggggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
   "dddddddddddddddddddddddgggggggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
   "dddddddddddddddddddddddgggggggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
   "dddddddddddddddddddddddgggggggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "ggddddddddddddddddddddddddddddgmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "ggdddddddddddddddddddddddddggggmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "ddgggggggddddddddddddddddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "ddgggggggddddddddddddddddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "ddgggggggddddddddddddddddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "ddgggggggddddddddddddddddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "dddddddddgggggggdddddddddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "dddddddddgggggggdddddddddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "dddddddddgggggggdddddddddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "dddddddddgggggggdddddddddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "dddddddddgggggggdddddddddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "ddddddddddddddddgggggggddddddddmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "ddddddddddddddddgggggggddddddddmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
-  "ddddddddddddddddgggggggddddddddmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
-  "ddddddddddddddddgggggggddddddddmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
-  "ddddddddddddddddgggggggddddddddmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
+  "ddgggggggddddddddddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "ddgggggggddddddddddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "ddgggggggddddddddddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "ddgggggggddddddddddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "dddddddddgggggggdddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "dddddddddgggggggdddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "dddddddddgggggggdddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "dddddddddgggggggdddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "dddddddddgggggggdddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "ddddddddddddddddgggggggddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
+  "ddddddddddddddddgggggggddddgggdmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
+  "ddddddddddddddddgggggggddddgggdmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
+  "ddddddddddddddddgggggggddddgggdmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
+  "ddddddddddddddddgggggggddddgggdmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
   "dddddddddddddddddddddddgggggggdmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
   "dddddddddddddddddddddddgggggggdmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
   "ddgggggggggggggggggggggggggggggggggggggggggccccccccccccccccggggg",
@@ -1159,6 +1159,12 @@ rot = 3
 yaw = 37
 
 [[object]]
+key = "object.yard_lamp"
+x = -97
+y = 38
+rot = 2
+
+[[object]]
 key = "object.bush"
 x = -93
 y = 38
@@ -1218,6 +1224,12 @@ rot = 0
 yaw = 35
 
 [[object]]
+key = "object.weeds_dry"
+x = -102
+y = 40
+rot = 0
+
+[[object]]
 key = "object.broadleaf"
 x = -95
 y = 40
@@ -1274,10 +1286,22 @@ yaw = -3
 
 [[object]]
 key = "object.weeds_dry"
+x = -103
+y = 43
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
 x = -100
 y = 43
 rot = 1
 yaw = 15
+
+[[object]]
+key = "object.weeds_dry"
+x = -96
+y = 43
+rot = 0
 
 [[object]]
 key = "object.line_underpass"
@@ -1289,6 +1313,12 @@ rot = 0
 key = "object.rail_bridge"
 x = -88
 y = 44
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -95
+y = 45
 rot = 0
 
 [[object]]
@@ -1877,6 +1907,18 @@ yaw = 20
 
 [[object]]
 key = "object.weeds_dry"
+x = -103
+y = 49
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
+x = -96
+y = 50
+rot = 0
+
+[[object]]
+key = "object.weeds_dry"
 x = -127
 y = 51
 rot = 1
@@ -1936,6 +1978,12 @@ x = -105
 y = 52
 rot = 1
 yaw = 16
+
+[[object]]
+key = "object.weeds_dry"
+x = -104
+y = 52
+rot = 0
 
 [[object]]
 key = "object.broadleaf"
@@ -2000,6 +2048,12 @@ rot = 3
 yaw = 37
 
 [[object]]
+key = "object.weeds_dry"
+x = -97
+y = 53
+rot = 0
+
+[[object]]
 key = "object.solar_table_d"
 x = -127
 y = 54
@@ -2039,6 +2093,12 @@ yaw = -5
 
 [[object]]
 key = "object.solar_table_b"
+x = -103
+y = 54
+rot = 0
+
+[[object]]
+key = "object.yard_lamp"
 x = -103
 y = 54
 rot = 0
