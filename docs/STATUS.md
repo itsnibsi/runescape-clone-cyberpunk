@@ -7,9 +7,10 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   the neon salvage frontier, three technology layers, the palette, faction visual families and the recovered-OS UI
   framing are written into `world/art-direction.md` and the docs that carry them; the Phase 1 reference sheet and
   seven visual boards are `world/art-direction-references.md` and `art-direction-board*.png`; the salvage-tech kit has
-  started: 26 models in `client/models/salvage/`, `object.salvage_*` in content, boards `art-direction-board-salvage*.png`;
-  the first live salvage pass is in the market (14 objects, lit) and the composition study is
-  `world/pilot-street-before-after.png`.
+  26 models in `client/models/salvage/`; the Phase 2 pilot frame pass is in (`dev/street_corner.gd`): cold base light,
+  dark windows, caged work lights, the stall moved, the generator pair, seams-only substation cyan, cable bundles,
+  roof tech, mast and signs, with the before/after in `world/market-pilot-before-after.png` and the test verdict in
+  `world/market-town.md` > The pilot pass.
 - **The market town is in the game** (`plans/2026-12-16-first-street.md`, status playtest; `::tele market`), Pleasant Acres
   and Cokeworks are in the same art style, and most of the vision's "deciding what to do tonight" is built: skill ladders,
   pinned goals, quest marks (grey when you lack a level), a journal that says what you miss, "your life so far".
@@ -52,10 +53,9 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Decided 2026-12-15: currency "Scrip"; no skill goes past 99; no membership or free-to-play split.
 
 ## Last session
-Turned the 2026-12-20 art-direction feedback into a written reassessment on its own branch: one visual bible
-(`world/art-direction.md`), a phased plan, and updates to the world, assets, models, characters, interface, maps,
-factions, regions, vision and backlog docs. Then wrote the Phase 1 reference sheet
-(`world/art-direction-references.md`) and six visual boards from real textures, icons, in-game shots and Blender
-renders of the game's models; revised after feedback to lead with examples. Then built the first 16 models of the
-salvage-tech kit in Blender, imported them into Godot and locked their content ids. The market-town pilot is next,
-once you approve.
+Ran the Phase 2 pilot-frame pass on the market look test (`dev/street_corner.gd`), in the frame-by-frame order:
+cold base light and asphalt ground, dark windows, caged work lights replacing string lights, the centre stall moved
+to the left edge, the generator + battery bank foreground pair, the substation with cyan seams only, three-strand
+overhead cable bundles, roof tech, the comms mast and the glyph/dead sign pair. Retuned the salvage wrappers' lights
+(substation 10 m wash to 3 m, the holo sign's magenta to cyan) so the live market benefits too. Before/after:
+`world/market-pilot-before-after.png`; the five-test verdict is in `world/market-town.md`.

@@ -83,8 +83,10 @@ Decisions written into the owning docs:
    materials, roofs, lighting, props, signs and electrical infrastructure; add the substation landmark and cable runs;
    one stall lit because of it. Before and after from the same camera. **First live pass 2026-12-20:** 14 salvage
    objects placed in the market (`outskirts.tscn`), the glowing ones lit; the stall layout is unchanged.
-   **Next (storyboard review):** the frame-by-frame order in `market-town.md` — ground/light, foreground
-   generator cluster, substation with seams-only cyan, thick cable bundles, roof tech, glyph screens.
+   **Pilot frame pass 2026-12-20:** the frame-by-frame order in `market-town.md` applied to
+   `street_corner.tscn` (cold light, dark windows, caged work lights, moved stall, generator pair, seams-only
+   substation, three-strand bundles, roof tech, mast, glyph and dead signs); before/after and the test verdict
+   are in `market-town.md` > The pilot pass.
 3. **The salvage-tech kit.** 20 to 30 reusable props, one at a time through the workbench: generator, transformer,
    battery, power pole, junction box, terminal, vending machine, antenna, container, camera, pipe, holographic sign.
    **Started 2026-12-20: 26 models in `tools/blender/salvage_kit.py`, `client/models/salvage/`, defined in

@@ -33,6 +33,7 @@ func _ready() -> void:
 	_ground()
 	_town()
 	_clutter()
+	_salvage_pilot()
 	_landmark()
 	_people()
 	_weather()
@@ -71,23 +72,26 @@ func _sky() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := ProceduralSkyMaterial.new()
-	sky.sky_top_color = Color(0.07, 0.09, 0.15)
-	sky.sky_horizon_color = Color(0.36, 0.25, 0.24)
-	sky.ground_horizon_color = Color(0.20, 0.16, 0.17)
-	sky.ground_bottom_color = Color(0.05, 0.05, 0.06)
+	## Cold base light (art-direction pilot step 1): desaturated blue-grey `#2E3B47`, never global orange.
+	sky.sky_top_color = Color.html("#1B2530")
+	sky.sky_horizon_color = Color.html("#2E3B47")
+	sky.ground_horizon_color = Color.html("#232A30")
+	sky.ground_bottom_color = Color.html("#14181C")
 	env.sky = Sky.new()
 	env.sky.sky_material = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 1.1
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color.html("#2E3B47")
+	env.ambient_light_energy = 0.95
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.ssao_enabled = true
 	env.ssao_intensity = 2.5
 	env.ssr_enabled = true
 	env.glow_enabled = true
-	env.glow_intensity = 0.55
-	env.glow_bloom = 0.08
+	env.glow_intensity = 0.4
+	env.glow_bloom = 0.05
+	env.glow_hdr_threshold = 1.1
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.22, 0.20, 0.25)
+	env.fog_light_color = Color.html("#33404C")
 	env.fog_density = 0.0042
 	env.fog_sky_affect = 0.35
 	var world := WorldEnvironment.new()
@@ -95,8 +99,8 @@ func _sky() -> void:
 	add_child(world)
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(-0.24, 2.3, 0)
-	sun.light_color = Color(0.95, 0.55, 0.42)
-	sun.light_energy = 0.55
+	sun.light_color = Color.html("#7E8FA0")
+	sun.light_energy = 0.32
 	sun.shadow_enabled = true
 	add_child(sun)
 
@@ -117,8 +121,9 @@ func _slab(at: Vector3, size: Vector3, turn: float, material: Material) -> void:
 	add_child(node)
 
 func _ground() -> void:
-	_slab(Vector3(0, -0.5, 0), Vector3(900, 1, 900), 0.0, _flat(Color(0.11, 0.115, 0.09), 0.95))
-	var wet := _flat(Color(0.085, 0.085, 0.095), 0.38)
+	## Cold asphalt `#2B3036` settlement ground (step 1); wilderness beyond stays darker charcoal.
+	_slab(Vector3(0, -0.5, 0), Vector3(900, 1, 900), 0.0, _flat(Color.html("#20252B"), 0.95))
+	var wet := _flat(Color.html("#272D33"), 0.34)
 	# Two streets meeting off square, and a widening where the stalls stand.
 	_slab(Vector3(0, 0.02, 0), Vector3(96, 0.06, 9.0), 0.10, wet)
 	_slab(Vector3(3, 0.025, -20), Vector3(8.0, 0.06, 58), -0.19, wet)
@@ -142,8 +147,11 @@ func _ground() -> void:
 		var size := Vector3(_rng.randf_range(0.7, 0.78), 0.05, _rng.randf_range(0.7, 0.78))
 		var basis := Basis(Vector3.UP, _rng.randf_range(-0.05, 0.05)).scaled_local(size)
 		flags.append(Transform3D(basis, Vector3(at.x, _rng.randf_range(0.055, 0.075), at.y)))
-		var t := _rng.randf_range(0.065, 0.098)
-		tones.append(Color(t * 1.05, t, t * 0.98))
+		var t := _rng.randf_range(0.75, 1.25)
+		var tone := Color.html("#2B3036") * t
+		if _rng.randf() < 0.12:
+			tone = Color.html("#3A4046") * t  # a concrete patch, still cold
+		tones.append(tone)
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.use_colors = true
@@ -155,8 +163,8 @@ func _ground() -> void:
 	var paving := MultiMeshInstance3D.new()
 	paving.multimesh = multi
 	add_child(paving)
-	var puddle := _flat(Color(0.16, 0.14, 0.15), 0.04)
-	puddle.metallic = 0.85
+	var puddle := _flat(Color.html("#5A6A76"), 0.04)
+	puddle.metallic = 0.15
 	for i in 26:
 		var mesh := CylinderMesh.new()
 		mesh.top_radius = _rng.randf_range(0.5, 1.7)
@@ -170,16 +178,147 @@ func _ground() -> void:
 		node.scale.z = _rng.randf_range(0.4, 0.8)
 		node.rotation.y = _rng.randf() * TAU
 		add_child(node)
+	# Pools where the light is: the same puddle mirror in front of the lit shop and the lit stall, stretched toward the camera.
+	for spot: Array in [[Vector3(10.2, 0.106, -6.4), 1.6], [Vector3(-7.6, 0.106, 5.6), 1.3], [Vector3(3.0, 0.106, -0.5), 1.8]]:
+		var mirror := MeshInstance3D.new()
+		var disc := CylinderMesh.new()
+		disc.top_radius = spot[1]
+		disc.bottom_radius = spot[1]
+		disc.height = 0.02
+		disc.radial_segments = 15
+		disc.material = puddle
+		mirror.mesh = disc
+		mirror.position = spot[0]
+		mirror.scale = Vector3(0.8, 1.0, 1.5)
+		mirror.rotation.y = 0.5
+		add_child(mirror)
+	# Oil stains: near-black stretched decals that catch a hard specular streak, darker than the puddles.
+	var oil := _flat(Color.html("#1C2023"), 0.18)
+	oil.metallic = 0.2
+	for spot: Array in [[Vector3(-6.5, 0.108, -2.5), 0.9], [Vector3(2.5, 0.108, 1.5), 1.1],
+			[Vector3(8.0, 0.108, 8.5), 0.8], [Vector3(-10.0, 0.108, 0.5), 0.7], [Vector3(5.5, 0.108, -4.5), 1.0]]:
+		var patch := MeshInstance3D.new()
+		var disc := CylinderMesh.new()
+		disc.top_radius = spot[1]
+		disc.bottom_radius = spot[1]
+		disc.height = 0.015
+		disc.radial_segments = 13
+		disc.material = oil
+		patch.mesh = disc
+		patch.position = spot[0]
+		patch.scale.z = 0.45
+		patch.rotation.y = _rng.randf() * TAU
+		add_child(patch)
 
-func _place(model: String, at: Vector3, turn: float) -> void:
+func _place(model: String, at: Vector3, turn: float) -> Node3D:
 	var scene: PackedScene = load("res://models/town/%s.glb" % model)
 	if scene == null:
 		push_error("no model " + model)
-		return
+		return null
 	var node: Node3D = scene.instantiate()
 	node.position = at
 	node.rotation.y = turn
 	add_child(node)
+	return node
+
+## A salvage-kit prop (the `.tscn` wrapper where one exists, so its light comes with it).
+func _place_salvage(name: String, at: Vector3, turn: float, scl: float = 1.0) -> Node3D:
+	var path := "res://models/salvage/%s.tscn" % name
+	if not ResourceLoader.exists(path):
+		path = "res://models/salvage/%s.glb" % name
+	var scene: PackedScene = load(path)
+	if scene == null:
+		push_error("no salvage model " + name)
+		return null
+	var node: Node3D = scene.instantiate()
+	node.position = at
+	node.rotation.y = turn
+	node.scale = Vector3.ONE * scl
+	add_child(node)
+	return node
+
+func _salvage_child(node: Node3D, model: String, at: Vector3, turn: float = 0.0, scl: float = 1.0) -> Node3D:
+	var path := "res://models/salvage/%s.tscn" % model
+	if not ResourceLoader.exists(path):
+		path = "res://models/salvage/%s.glb" % model
+	var scene: PackedScene = load(path)
+	if scene == null:
+		push_error("no salvage model " + model)
+		return null
+	var child: Node3D = scene.instantiate()
+	child.position = at
+	child.rotation.y = turn
+	child.scale = Vector3.ONE * scl
+	node.add_child(child)
+	return child
+
+## Retune a wrapper's light (cyan stays a seam with a ~3 m pool, never a room wash).
+func _retune_light(node: Node3D, color: Color, energy: float, reach: float) -> void:
+	if node == null:
+		return
+	var light := node.find_child("Light", true, false) as OmniLight3D
+	if light != null:
+		light.light_color = color
+		light.light_energy = energy
+		light.omni_range = reach
+
+func _emissive(color: Color, energy: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color.darkened(0.55)
+	m.emission_enabled = true
+	m.emission = color
+	m.emission_energy_multiplier = energy
+	m.roughness = 0.6
+	return m
+
+## Dim a model's glow mesh to warm interior light (`#FFC98A` at about 60%, none blown white).
+func _dim_glow(node: Node3D, energy: float) -> void:
+	if node == null:
+		return
+	var stack: Array[Node] = [node]
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		for kid: Node in current.get_children():
+			stack.append(kid)
+		if current is MeshInstance3D and "glow" in current.name.to_lower():
+			var m := StandardMaterial3D.new()
+			m.vertex_color_use_as_albedo = true
+			m.emission_enabled = true
+			m.emission = Color.html("#FFC98A")
+			m.emission_energy_multiplier = energy
+			m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+			m.roughness = 0.55
+			(current as MeshInstance3D).material_override = m
+
+## Dark windows are a rule (step 1): pane over some front windows, mullion cross still in front.
+func _darken_windows(house: Node3D, width: float, depth: float, shop: bool, seed_value: int) -> void:
+	if house == null:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var dark := _flat(Color.html("#151A1F"), 0.32)
+	dark.metallic = 0.25
+	var count := maxi(2, int(width / 2.6))
+	for i in count:
+		if rng.randf() >= 0.42:
+			continue
+		var x := -width / 2.0 + (i + 0.5) * width / count
+		_slab_child(house, Vector3(x, 4.85, depth / 2.0 + 0.40), Vector3(1.02, 1.22, 0.03), dark)
+	if not shop:
+		for x: float in [-width * 0.3, width * 0.3]:
+			if rng.randf() >= 0.42:
+				continue
+			_slab_child(house, Vector3(x, 1.75, depth / 2.0 + 0.205), Vector3(1.02, 1.22, 0.03), dark)
+
+func _slab_child(parent: Node3D, at: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = material
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.position = at
+	parent.add_child(node)
+	return node
 
 func _light(at: Vector3, color: Color, energy: float, reach: float) -> void:
 	var light := OmniLight3D.new()
@@ -203,51 +342,256 @@ func _town() -> void:
 		["house_clay", Vector3(13.8, 0, -39.0), -PI / 2 - 0.23],
 		["house_shop_teal", Vector3(-9.0, 0, -40.5), PI / 2 - 0.12],
 	]
+	var sizes := {"house_shop_ochre": [9.0, 7.5, true], "house_shop_teal": [7.2, 7.0, true],
+		"house_bone": [8.0, 7.0, false], "house_clay": [10.1, 8.0, false]}
+	var hi := 0
 	for h: Array in houses:
-		_place(h[0], h[1], h[2])
+		var house := _place(h[0], h[1], h[2])
+		var dims: Array = sizes[h[0]]
+		_dim_glow(house, 0.55)
+		_darken_windows(house, dims[0], dims[1], dims[2], 100 + hi * 17)
 		_walls.append([Transform3D(Basis(Vector3.UP, h[2]), h[1]).affine_inverse(), FOOTPRINTS[h[0]]])
-		var front: Vector3 = Basis(Vector3.UP, h[2]) * Vector3(0, 2.3, 5.2)
-		_light(h[1] + front, Color(1.0, 0.6, 0.28), 2.4, 7.5)
+		# Pools with dark between (step 1): only shopfronts spill warm light; plain houses stay dark gaps.
+		if dims[2]:
+			var front: Vector3 = Basis(Vector3.UP, h[2]) * Vector3(0, 2.3, 5.2)
+			_light(h[1] + front, Color.html("#FFC98A"), 1.05, 5.5)
+		match hi:
+			0:  # ochre shop, left of frame: roof dish and a junction box by the door
+				_salvage_child(house, "salvage_antenna_dish", Vector3(-1.8, 9.5, 0.0), 0.5)
+				_salvage_child(house, "salvage_junction_box", Vector3(3.55, 0.0, 3.95), 0.0)
+			2:  # teal shop, right of frame: roof AC, meter panel, caged light over the shopfront
+				_roof_ac(house, Vector3(1.9, 9.3, -0.6), -0.11)
+				_salvage_child(house, "salvage_meter_panel", Vector3(-3.15, 0.0, 3.75), 0.0)
+				_caged_light(house, Vector3(-0.9, 2.95, 4.45), 1.5, 5.5)
+			5:  # clay house, south-east foreground: roof AC breaking the roofline
+				_roof_ac(house, Vector3(-2.4, 9.4, 0.8), 0.3)
+		hi += 1
 	var stalls := [
 		["stall_red", Vector3(-5.6, 0, 3.4), PI + 0.3],
-		["stall_gold", Vector3(-0.6, 0, 6.0), PI - 0.08],
+		["stall_gold", Vector3(-8.8, 0, 6.8), PI + 0.52],
 		["stall_blue", Vector3(5.6, 0, 4.9), PI - 0.42],
 		["stall_gold", Vector3(8.6, 0, -2.6), -0.55],
 	]
+	var si := 0
 	for s: Array in stalls:
-		_place(s[0], s[1], s[2])
-		var lamp: Vector3 = Basis(Vector3.UP, s[2]) * Vector3(0, 1.75, 0.7)
-		_light(s[1] + lamp, Color(1.0, 0.62, 0.25), 3.0, 6.0)
+		var stall := _place(s[0], s[1], s[2])
+		_dim_glow(stall, 0.6)
+		if si == 1:
+			# The one lit stall (step 2): moved to the left edge, angled about 30 degrees.
+			_caged_light(stall, Vector3(0, 2.12, 0.95), 2.4, 6.0)
+		elif si == 0:
+			_caged_light(stall, Vector3(0, 2.08, 0.85), 1.1, 4.0)
+		si += 1
 	var lamps := [[Vector3(-13, 0, 4.4), PI], [Vector3(2.5, 0, -5.6), 0.1], [Vector3(19, 0, 5.6), PI],
 		[Vector3(7.4, 0, -24), -PI / 2], [Vector3(-2.2, 0, -37), PI / 2]]
+	var li := 0
 	for l: Array in lamps:
-		_place("lamp_tall", l[0], l[1])
-		_light(l[0] + Basis(Vector3.UP, l[1]) * Vector3(0, 7.0, 1.5), Color(1.0, 0.55, 0.18), 7.0, 17.0)
+		var lamp_node := _place("lamp_tall", l[0], l[1])
+		_dim_glow(lamp_node, 0.8)
+		if li != 4:
+			_light(l[0] + Basis(Vector3.UP, l[1]) * Vector3(0, 7.0, 1.5), Color.html("#FF8C38"), 3.1, 11.0)
+		li += 1
 
-## What makes it somebody's street: bulbs strung across it, barrels and crates against the walls, smoke.
+## A caged work light: bare fixture, hard amber pool, cage bars in front of the lamp.
+func _caged_light(parent: Node3D, at: Vector3, energy: float, reach: float) -> void:
+	if parent == null:
+		return
+	var holder := Node3D.new()
+	holder.position = at
+	parent.add_child(holder)
+	var steel := _flat(Color.html("#394047"), 0.55)
+	steel.metallic = 0.6
+	_slab_child(holder, Vector3(0, 0.10, -0.04), Vector3(0.34, 0.20, 0.16), steel)
+	_slab_child(holder, Vector3(0, 0.02, 0.05), Vector3(0.26, 0.13, 0.03), _emissive(Color.html("#FF8C38"), 2.0))
+	for bx: float in [-0.11, 0.0, 0.11]:
+		_slab_child(holder, Vector3(bx, 0.02, 0.085), Vector3(0.025, 0.17, 0.02), steel)
+	_slab_child(holder, Vector3(0, 0.02, 0.085), Vector3(0.30, 0.025, 0.02), steel)
+	var rod := MeshInstance3D.new()
+	var rod_mesh := CylinderMesh.new()
+	rod_mesh.top_radius = 0.025
+	rod_mesh.bottom_radius = 0.025
+	rod_mesh.height = 0.55
+	rod_mesh.radial_segments = 6
+	rod_mesh.material = steel
+	rod.mesh = rod_mesh
+	rod.position = Vector3(0, 0.42, -0.06)
+	holder.add_child(rod)
+	var light := OmniLight3D.new()
+	light.position = Vector3(0, 0, 0.35)
+	light.light_color = Color.html("#FF8C38")
+	light.light_energy = energy
+	light.omni_range = reach
+	holder.add_child(light)
+
+## A roof AC box with a fan on top: small tech breaking the cottage roofline (step 4).
+func _roof_ac(parent: Node3D, at: Vector3, turn: float) -> void:
+	if parent == null:
+		return
+	var holder := Node3D.new()
+	holder.position = at
+	holder.rotation.y = turn
+	parent.add_child(holder)
+	var galv := _flat(Color.html("#6E7276"), 0.6)
+	galv.metallic = 0.45
+	_slab_child(holder, Vector3(0, 0.35, 0), Vector3(1.25, 0.7, 0.95), galv)
+	var fan := MeshInstance3D.new()
+	var fan_mesh := CylinderMesh.new()
+	fan_mesh.top_radius = 0.34
+	fan_mesh.bottom_radius = 0.34
+	fan_mesh.height = 0.10
+	fan_mesh.radial_segments = 14
+	fan_mesh.material = _flat(Color.html("#20252B"), 0.7)
+	fan.mesh = fan_mesh
+	fan.position = Vector3(0, 0.74, 0)
+	holder.add_child(fan)
+	_slab_child(holder, Vector3(0, 0.38, 0.49), Vector3(0.95, 0.45, 0.03), _flat(Color.html("#20252B"), 0.8))
+
+func _rod(a: Vector3, b: Vector3, radius: float, material: Material) -> void:
+	var dir := b - a
+	var length := dir.length()
+	if length < 0.01:
+		return
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = length
+	mesh.radial_segments = 6
+	mesh.material = material
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	add_child(node)
+	node.look_at_from_position((a + b) / 2.0, b, Vector3.UP)
+	node.rotate_object_local(Vector3.RIGHT, PI / 2.0)
+
+## An overhead cable bundle: at least three strands, thick enough to see at gameplay distance.
+func _cable_bundle(a: Vector3, b: Vector3, sag: float) -> void:
+	var cable := _flat(Color.html("#2A2E33"), 0.65)
+	var perp := (b - a).cross(Vector3.UP)
+	perp = perp.normalized() if perp.length() > 0.001 else Vector3.RIGHT
+	var steps := maxi(8, int(a.distance_to(b) / 1.4))
+	for s in 3:
+		var off := perp * (float(s) - 1.0) * 0.09 + Vector3(0, absf(float(s) - 1.0) * 0.035, 0)
+		var prev := a + off
+		for i in range(1, steps + 1):
+			var t := float(i) / float(steps)
+			var at: Vector3 = a.lerp(b, t) - Vector3(0, sag * sin(t * PI), 0) + off
+			_rod(prev, at, 0.026, cable)
+			prev = at
+
+## A ground cable leaving frame (step 2): its end is the viewer's last visible source.
+func _cable_path(points: Array[Vector3]) -> void:
+	var cable := _flat(Color.html("#14171A"), 0.6)
+	for s in 3:
+		var off := Vector3(float(s) - 1.0, 0.0, (float(s) - 1.0) * 0.5) * 0.055
+		for i in range(1, points.size()):
+			_rod(points[i - 1] + off + Vector3(0, 0.07, 0), points[i] + off + Vector3(0, 0.07, 0), 0.034, cable)
+
+## The pilot pass (steps 2-4): generator pair foreground, substation and cables midground, roof tech and signs behind.
+func _salvage_pilot() -> void:
+	# Step 2, foreground bottom-right: generator + battery bank framing the shot, cable leaving frame.
+	var generator := _place_salvage("salvage_generator", Vector3(7.6, 0.06, 0.4), 2.9, 1.3)
+	var battery := _place_salvage("salvage_battery_bank", Vector3(9.1, 0.06, -0.8), 2.9, 1.3)
+	_retune_light(battery, Color.html("#00D9D0"), 0.35, 2.6)
+	if generator != null:
+		var pilot := OmniLight3D.new()
+		pilot.position = Vector3(0.55, 0.9, 0.6)
+		pilot.light_color = Color.html("#FF9D43")
+		pilot.light_energy = 1.1
+		pilot.omni_range = 3.4
+		generator.add_child(pilot)
+	_cable_path([Vector3(8.4, 0.0, 1.0), Vector3(10.0, 0.0, 2.6), Vector3(12.0, 0.0, 5.0), Vector3(14.0, 0.0, 8.0)])
+	var pole := _place_salvage("salvage_power_pole", Vector3(14.2, 0.0, 8.8), 0.3)
+	_retune_light(pole, Color.html("#FF8C38"), 0.0, 1.0)
+	# Step 3, midground left edge: substation, cyan only on its seams with a ~3 m pool.
+	var substation := _place_salvage("salvage_substation", Vector3(-16.8, 0.06, 2.0), 0.55, 1.2)
+	_retune_light(substation, Color.html("#00D9D0"), 0.7, 3.0)
+	if substation != null:
+		var seam := _emissive(Color.html("#00D9D0"), 2.4)
+		_slab_child(substation, Vector3(1.5, 4.04, -0.27), Vector3(2.3, 0.035, 0.035), seam)
+		_slab_child(substation, Vector3(1.5, 4.04, -1.53), Vector3(2.3, 0.035, 0.035), seam)
+		var seam_light := OmniLight3D.new()
+		seam_light.position = Vector3(1.5, 3.4, -1.5)
+		seam_light.light_color = Color.html("#00D9D0")
+		seam_light.light_energy = 0.5
+		seam_light.omni_range = 3.0
+		substation.add_child(seam_light)
+	# Step 3: terminal on the right shopfront wall, vending machine recessed in its doorway.
+	var shop_basis := Basis(Vector3.UP, -0.11)
+	var shop_at := Vector3(13.4, 0, -11.6)
+	var terminal := _place_salvage("salvage_terminal", shop_at + shop_basis * Vector3(3.35, 0, 4.35), -0.11)
+	_retune_light(terminal, Color.html("#00D9D0"), 0.4, 2.5)
+	if terminal != null:
+		_glyph_bars(terminal, Vector3(0, 1.21, 0.30), 0.30, 3)
+	var vending := _place_salvage("salvage_vending", shop_at + shop_basis * Vector3(2.38, 0, 4.10), -0.11)
+	_retune_light(vending, Color.html("#FFC98A"), 0.55, 2.2)
+	# Step 3: overhead bundles tie sources to lit things (substation to lit stall and ochre shop, pole to teal shop).
+	_cable_bundle(Vector3(-15.3, 4.15, 2.4), Vector3(-8.9, 2.9, 6.2), 0.85)
+	_cable_bundle(Vector3(-15.3, 4.15, 2.4), Vector3(-9.4, 5.6, -6.2), 0.7)
+	_cable_bundle(Vector3(14.2, 7.1, 8.8), shop_at + shop_basis * Vector3(-2.8, 5.8, 3.9), 1.3)
+	_cable_bundle(Vector3(14.2, 7.1, 8.8), Vector3(16.2, 5.6, 5.4), 0.7)
+	# Step 4, background and edges: comms mast over the roofline centre-left, solar on the bone house roof.
+	var mast := _place_salvage("salvage_comms_mast", Vector3(-12.0, 0.0, -8.0), 0.4, 1.0)
+	if mast != null:
+		var beacon := MeshInstance3D.new()
+		var beacon_mesh := SphereMesh.new()
+		beacon_mesh.radius = 0.20
+		beacon_mesh.height = 0.40
+		beacon_mesh.radial_segments = 6
+		beacon_mesh.rings = 3
+		beacon_mesh.material = _emissive(Color.html("#E04A3A"), 4.0)
+		beacon.mesh = beacon_mesh
+		# Local space is the mast's own, so these sit on its 10 m tip before the 1.8x scale.
+		beacon.position = Vector3(0, 10.08, 0)
+		mast.add_child(beacon)
+		var beacon_light := OmniLight3D.new()
+		beacon_light.position = Vector3(0, 10.08, 0)
+		beacon_light.light_color = Color.html("#E04A3A")
+		beacon_light.light_energy = 0.6
+		beacon_light.omni_range = 3.0
+		mast.add_child(beacon_light)
+	_place_salvage("salvage_solar_array", Vector3(10.5, 9.0, -26.6), -PI / 2 - 0.2, 0.7)
+	# One lit glyph sign at the right shopfront; a dead faded sign opposite, across the street.
+	var lit_sign := _place_salvage("salvage_holo_sign", shop_at + shop_basis * Vector3(-3.6, 0, 5.1), -0.11)
+	_retune_light(lit_sign, Color.html("#00D9D0"), 0.55, 3.0)
+	if lit_sign != null:
+		_glyph_panel(lit_sign)
+	var dead_sign := _place_salvage("salvage_holo_sign", Vector3(-14.5, 0.06, -5.8), 0.2)
+	_retune_light(dead_sign, Color.html("#FF8C38"), 0.0, 1.0)
+	_dead_glow(dead_sign)
+
+## Dark glyph bars on a bright screen: never a blank panel.
+func _glyph_bars(parent: Node3D, at: Vector3, width: float, rows: int) -> void:
+	var holder := Node3D.new()
+	holder.position = at
+	holder.rotation.x = -0.31
+	parent.add_child(holder)
+	var dark := _flat(Color.html("#20252B"), 0.4)
+	for r in rows:
+		_slab_child(holder, Vector3(-width * 0.08, 0.06 - r * 0.06, 0.012), Vector3(width * (0.8 - r * 0.16), 0.04, 0.012), dark)
+
+func _glyph_panel(sign_node: Node3D) -> void:
+	var glass := _flat(Color.html("#20252B"), 0.3)
+	glass.metallic = 0.3
+	_slab_child(sign_node, Vector3(0, 3.25, 0.045), Vector3(0.68, 0.40, 0.02), glass)
+	var cyan := _emissive(Color.html("#00D9D0"), 1.7)
+	for r in 3:
+		_slab_child(sign_node, Vector3(-0.06, 3.36 - r * 0.11, 0.062), Vector3(0.42 - r * 0.09, 0.045, 0.012), cyan)
+	_slab_child(sign_node, Vector3(0.22, 3.25, 0.062), Vector3(0.05, 0.26, 0.012), cyan)
+
+func _dead_glow(node: Node3D) -> void:
+	if node == null:
+		return
+	var stack: Array[Node] = [node]
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		for kid: Node in current.get_children():
+			stack.append(kid)
+		if current is MeshInstance3D and "glow" in current.name.to_lower():
+			(current as MeshInstance3D).material_override = _flat(Color.html("#394047"), 0.9)
+
+## What makes it somebody's street: barrels and crates against the walls, smoke.
+## No string lights (step 2): the cozy grammar goes; caged work lights over the lit stall and shopfront replace them.
 func _clutter() -> void:
-	var bulb := _flat(Color(1.0, 0.75, 0.4), 1.0)
-	bulb.emission_enabled = true
-	bulb.emission = Color(1.0, 0.62, 0.25)
-	bulb.emission_energy_multiplier = 2.2
-	var strings := [[Vector3(-9, 5.6, -6.0), Vector3(-1, 4.6, 6.4)], [Vector3(12, 5.8, -7.4), Vector3(6, 4.4, 6.0)],
-		[Vector3(-3.0, 5.4, -23), Vector3(8.0, 5.6, -25)], [Vector3(-4.6, 5.2, -33), Vector3(9.4, 5.4, -36)],
-		[Vector3(-15, 5.0, -5.0), Vector3(-13, 5.2, 8.2)]]
-	for line: Array in strings:
-		for i in 15:
-			var t := (i + 0.5) / 15.0
-			var at: Vector3 = (line[0] as Vector3).lerp(line[1], t) - Vector3(0, 0.9 * sin(t * PI), 0)
-			var mesh := SphereMesh.new()
-			mesh.radius = 0.075
-			mesh.height = 0.15
-			mesh.radial_segments = 6
-			mesh.rings = 3
-			mesh.material = bulb
-			var node := MeshInstance3D.new()
-			node.mesh = mesh
-			node.position = at
-			add_child(node)
-		_light((line[0] as Vector3).lerp(line[1], 0.5) - Vector3(0, 1.2, 0), Color(1.0, 0.65, 0.3), 1.6, 8.0)
 	var paints := [Color(0.34, 0.10, 0.06), Color(0.10, 0.20, 0.26), Color(0.28, 0.20, 0.07), Color(0.20, 0.14, 0.08)]
 	for group: Vector3 in [Vector3(-4.4, 0, -5.6), Vector3(9.0, 0, -6.4), Vector3(-14.2, 0, -4.6), Vector3(19.6, 0, -4.8),
 			Vector3(-10.0, 0, 7.6), Vector3(12.0, 0, 8.6), Vector3(7.4, 0, -20), Vector3(-1.6, 0, -31)]:
