@@ -4,6 +4,7 @@
 mod assets;
 mod diag;
 mod index;
+mod layout;
 mod quest;
 mod schemas;
 mod scripts;
@@ -21,6 +22,7 @@ const USAGE: &str = "usage: content-check [--content <dir>] [--json] [--init | -
   (no action)  validate the content and its ids
   --json       print one JSON document (ok, output, diagnostics with RB-CONTENT-* codes, counts) instead of text
   --world      only the world checks (reachability, ways between levels, anchors), with a summary: `studio world-doctor`
+  --layout     town-planner lint of the built maps (slopes, track grade, overlaps, walled-off ground, pinch corridors, lamps); `--area x0,y0,x1,y1` limits it
   --index      print the content index (every definition, its file, and what refers to it) as JSON
   --quests     print one graph per quest (stages, script sites, advance edges) as JSON
   --init       create ids.lock (only when there is none)
@@ -31,6 +33,7 @@ const USAGE: &str = "usage: content-check [--content <dir>] [--json] [--init | -
 enum Action {
     Check,
     World,
+    Layout(Option<(i32, i32, i32, i32)>),
     Index,
     Quests,
     Init,
@@ -49,6 +52,7 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Options, String>
     let mut root = PathBuf::from("content");
     let mut json = false;
     let mut action = None;
+    let mut area = None;
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
         let mut value = || args.next().ok_or(format!("{arg} needs a value"));
@@ -62,6 +66,11 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Options, String>
                 continue;
             }
             "--world" => Action::World,
+            "--layout" => Action::Layout(None),
+            "--area" => {
+                area = Some(layout::parse_area(&value()?)?);
+                continue;
+            }
             "--index" => Action::Index,
             "--quests" => Action::Quests,
             "--init" => Action::Init,
@@ -73,6 +82,9 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Options, String>
         if action.replace(next).is_some() {
             return Err("only one action at a time".into());
         }
+    }
+    if let (Some(Action::Layout(slot)), Some(a)) = (action.as_mut(), area) {
+        *slot = Some(a);
     }
     Ok(Options {
         root,
@@ -205,6 +217,11 @@ fn run(
                 return Err(problems);
             }
             out.push(world::summary(&map, &content.defs));
+        }
+        Action::Layout(area) => {
+            let content = Content::load(root).map_err(from_errors)?;
+            let map = load_maps(root, &content.defs).map_err(from_errors)?;
+            out.extend(layout::run(root, &map, &content.defs, area)?);
         }
         Action::Index => {
             let content = Content::load(root).map_err(from_errors)?;

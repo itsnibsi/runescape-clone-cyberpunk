@@ -717,7 +717,7 @@ script = ExtResource("object")
 key = "object.rusty_drum"
 
 [node name="TyreStack5" type="Node3D" parent="YardJunk" unique_id=818559429]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -5.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -5.5)
 script = ExtResource("object")
 key = "object.tyre_stack"
 
@@ -2141,6 +2141,16 @@ key = "object.market_lamp"
 
 [node name="MarketLamp4" type="Node3D" parent="StationEnd" unique_id=1129989230]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.5, 0, -34.5)
+script = ExtResource("object")
+key = "object.market_lamp"
+
+[node name="QuayLamp1" type="Node3D" parent="StationEnd" unique_id=1401500101]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 97.5, 0, -15.5)
+script = ExtResource("object")
+key = "object.market_lamp"
+
+[node name="QuayLamp2" type="Node3D" parent="StationEnd" unique_id=1401500102]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 110.5, 0, -15.5)
 script = ExtResource("object")
 key = "object.market_lamp"
 

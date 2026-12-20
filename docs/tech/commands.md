@@ -33,6 +33,12 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 - **World Doctor:** `studio world-doctor [--json]` (`content-check --world`) walks the world from the start and the Line stations, up and down
   every ladder and staircase, and lists what nobody can reach, ways between levels that land on a wall, and anchors that are
   walled in. Prints a summary when clean. `studio check` runs the same checks as part of `content-check`.
+- **Layout lint:** `content-check --layout [--area x0,y0,x1,y1]` (town-planner checks on the built maps; `tools/content-check/src/layout.rs`).
+  `ERROR` (exit 1): two copies of one object, a solid object on no ground or in water, an NPC on a blocked tile.
+  `warn`: overlapping solid objects, steep walks (0.75 m a tile or more), track steeper than 0.3 m a tile, ground walled off with
+  something usable or someone in it, buildings with no reachable side, usable things with room for fewer than 3 people, one-tile
+  corridors 5+ long, lamps stacked on one tile, and with `--area` the walkable ground over 12 tiles from any lamp, plus a
+  character plan sheet of the area (north up). Run it on a copy of `content/` with `--write` applied if ids are mid-edit.
 - **Route benchmark:** `studio bench-route [--json]` (a release build of `server/src/bin/bench_route.rs`) puts a player at Junction,
   Cokeworks, the Highway and Pleasant Acres on the real content, walks 12 tiles at each with every creature alive, and times
   each tick against the 50 ms budget (average, p99, max, and the `::trace stages` split). Exit code 1 if a stop goes over. First run: worst tick 3.7 ms.

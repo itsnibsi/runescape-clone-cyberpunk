@@ -83,3 +83,9 @@ Full `studio check` before any push, and one review of each grey-version diff.
   onto the platform deck at (34,39) (clear of the canopy; the tram now stops alongside it, `STOP_REACH` 5 to 7),
   slope lamp turned to light the ramp, north barrier turned to reach over the road, signal box 3 tiles west (pine and
   the watcher's loop moved with it). Underpass to go between the solar field and Brakeman's Cross.
+- 2026-12-20 Layout lint added (`content-check --layout`, `commands.md`). First run over the whole world: no duplicate or
+  overlapping solid objects, no track over grade, no walled-off ground with anything usable in it, no usable object with room
+  for fewer than three. Fixed: a tyre stack stood in the junction river (5,5 to 7,5); the market quay (x 85 to 118, y 11 to 16) had
+  no light, two lamps added at (97,15) and (110,15), same facing as the lamp at (131,15). Findings left (backlog): Cokeworks has
+  1 lamp and Pleasant Acres 4 across their whole squares (for the blueprint steps), the derailed wagon at (560,45) has one tile
+  in the river, and the underpass side slopes are 1 m a tile (steep walks) by design.

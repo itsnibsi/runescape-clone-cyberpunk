@@ -164,3 +164,8 @@ repeated here.
 
 ## Noticed while modelling Brakeman's Cross (2026-12-16)
 - The Line underpass model is still to make.
+
+- Layout lint findings (`content-check --layout`, 2026-12-20): Cokeworks (x 380 to 440) has 1 lamp and Pleasant Acres (x 440 to 520)
+  4 lamps for the whole town: light them in their blueprint steps, not before. The derailed wagon at (560,45) has one of its 7 tiles
+  over the river edge; move it a tile west or leave it as the wreck going in. One-tile corridors 5 to 8 long exist in the market
+  block (97,36), (144,36), (122,36), (119,18): decide whether they are alleys or gaps.

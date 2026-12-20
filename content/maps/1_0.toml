@@ -415,6 +415,12 @@ yaw = -16
 scale = 93
 
 [[object]]
+key = "object.market_lamp"
+x = 97
+y = 15
+rot = 3
+
+[[object]]
 key = "object.market_debris"
 x = 105
 y = 15
@@ -422,6 +428,12 @@ rot = 0
 nudge = [3, -21]
 yaw = 44
 scale = 108
+
+[[object]]
+key = "object.market_lamp"
+x = 110
+y = 15
+rot = 3
 
 [[object]]
 key = "object.market_laundry"
