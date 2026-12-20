@@ -17,16 +17,17 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - New to try: the world map (`M`), search in the bank, Settings > Graphics, the pointer changing over dogs, people and loot.
 
 ## Waiting for you
+- **Re-judge the market pilot and Brakeman's Cross** (`plans/2026-12-20-places-in-order.md`, in progress): step-0 fixes are in — board moved to the crossing, cart is now a full-size car, intro shot 2 shows the solar field, market stalls/lamps moved to the edges. Cokeworks and Pleasant Acres follow once you pass them.
 - **Read `world/art-direction.md`, `art-direction-references.md` and the boards (`art-direction-board*.png`)**: the look, its references and six visual boards; the market-town pilot waits on your yes.
-- **Watch the new intro**: `::arrive` in chat (or make a character). Out of the tunnel, past Grainhold, into the junction;
-  `Space` skips. Judge the pace and the two camera moves. (`plans/2026-12-17-intro-shots.md`, playtest)
+- **Watch the new intro**: `::arrive` in chat (or make a character). Out of the tunnel, past the solar field at Array
+  Halt, into the junction by tram car; `Space` skips. Judge the pace and the camera moves. (`plans/2026-12-17-intro-shots.md`, playtest)
 - **Walk west. It's built now, not grey.** `::tele solar`, `lastlight`, `parliament`, `grainhold`, `greenhouse`, `sheep`, `siding`,
   `portal`, or take the Line from a departures board once you have found the stop. Judge the look, the distances and the placeholder
   names and lines. Nothing from that night is committed. (`plans/2026-12-16-grainlands.md`)
 - **Try the new dev commands** (`plans/2026-12-16-dev-commands.md`, playtest): `::reset`, `::save`/`::load`, `::god`, `::speed 10`; `::help` lists them.
 - **Try the rendering modes** (`plans/2026-12-16-render-modes.md`, playtest): `Esc` > Settings > Developer, or `::view wireframe` in chat.
 - **Play with the new settings** (`plans/2026-12-16-settings-rework.md`, playtest): `Esc` > Settings > Graphics. Should film colours or light in the air be part of High?
-- **Brakeman's Cross is being rebuilt from its blueprint** (`plans/2026-12-16-places-from-blueprints.md`); models go in one at a time (track, crossing, dock and the first cargo stack are in), next the other two cargo ages.
+- **Brakeman's Cross is being rebuilt from its blueprint** (`plans/2026-12-16-places-from-blueprints.md`); models are in (track, crossing, dock, cargo, buildings), departures board now at the crossing; hidden details and frame time next, then Cokeworks.
 - **Play it**: walk east to the market, fight a dog with one ability on automatic, open a skill, pin a goal. What feels wrong?
 - **Die on purpose** (`plans/2026-12-16-death.md`, playtest): check the bill and countdown, then buy your things back from the Finder in the market.
 - **Look at `design/grind.md`**: every skill runs out of new unlocks at level 15. What should come at 25, 40, 55, 70?

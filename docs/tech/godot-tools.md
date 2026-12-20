@@ -61,7 +61,7 @@ alias (junction, salvage, canal, dog, cokeworks, highway, acres, railyard, arena
 full key; the help window has a button for each. `content-check` fails on an anchor that is walled in or cut off (set
 `isolated = true` for the arena). Bank: ticket office west of the square; Bel's stall just north. Pry bar in the salvage yard, hand
 line on the canal bank; workbench in the salvage yard, cookfire by the canal. Feral dogs around (56, 56) and (66, 57).
-Line stops: junction (board at 41, 43), cokeworks (282, 43), Pleasant Acres (473, 43); rail on y 45, right click
+Line stops: junction (board at 21, 42, by the crossing), cokeworks (282, 43), Pleasant Acres (473, 43); rail on y 45, right click
 Departures.
 
 ## Screenshots

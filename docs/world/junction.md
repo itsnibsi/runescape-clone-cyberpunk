@@ -35,7 +35,7 @@ The full drawing, to scale and with the views and places numbered, is `blueprint
 ## Landmarks
 | Place | What it is | Used for |
 |---|---|---|
-| Platform | A loading dock level with a wagon floor, stacked, tarped, unsold cargo beside an empty track | The first thing you understand |
+| Platform | A loading dock level with a wagon floor, stacked, tarped, unsold cargo beside an empty track; the departures board stands by the crossing west of it, so trams stop at the crossing ramp | The first thing you understand |
 | Signal box | Tall, lit, visible from anywhere in town | Finding your way; the quest later |
 | Square | Scales and Mara's count | Where people meet; spawn after the arrival ride |
 | Shop | Open-fronted stall with an awning, Bel behind it | Bel's general store |

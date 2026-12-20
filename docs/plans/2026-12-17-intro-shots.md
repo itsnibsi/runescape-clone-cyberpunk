@@ -34,3 +34,5 @@ Tests first for step 1, full `studio check`, one review of the diff. `::arrive` 
 ## Log
 - 2026-12-17: built as planned (protocol 37). The shots are the anchors `intro1`/`intro1end` and `intro2`/`intro2end`; the
   camera moves are `INTRO_SHOTS` in `world_view.gd`. Watched in frames from the running game, including a skip.
+- 2026-12-20: user playtest: shot 2's fade into the Grainhold farm replaced by the solar field (anchors moved to
+  Array Halt, x -225 to -165); the plain-shape cart replaced by a full-size tram car with its doors held open.
