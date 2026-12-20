@@ -27471,27 +27471,27 @@ script = ExtResource("3_xfktx")
 key = "object.market_house_ochre"
 
 [node name="MarketStallRed" type="Node3D" parent="Market" unique_id=1915146754]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150.5, 0, -24.5)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 150.5, 0, -15.5)
 script = ExtResource("3_xfktx")
 key = "object.market_stall_red"
 
 [node name="MarketStallGold" type="Node3D" parent="Market" unique_id=1364703381]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.5, 0, -28.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.5, 0, -29.5)
 script = ExtResource("3_xfktx")
 key = "object.market_stall_gold"
 
 [node name="MarketStallBlue" type="Node3D" parent="Market" unique_id=176963703]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 163.5, 0, -22.5)
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 168.5, 0, -21.5)
 script = ExtResource("3_xfktx")
 key = "object.market_stall_blue"
 
 [node name="MarketStallGold2" type="Node3D" parent="Market" unique_id=1863363888]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 156.5, 0, -18.5)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 157.5, 0, -15.5)
 script = ExtResource("3_xfktx")
 key = "object.market_stall_gold"
 
 [node name="MarketLamp" type="Node3D" parent="Market" unique_id=1862771175]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 109.5, 0, -34.5)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 112.5, 0, -27.5)
 script = ExtResource("3_xfktx")
 key = "object.market_lamp"
 
@@ -27501,12 +27501,12 @@ script = ExtResource("3_xfktx")
 key = "object.market_lamp"
 
 [node name="MarketLamp3" type="Node3D" parent="Market" unique_id=2144337721]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 134.5, 0, -34.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 134.5, 0, -37.5)
 script = ExtResource("3_xfktx")
 key = "object.market_lamp"
 
 [node name="MarketLamp4" type="Node3D" parent="Market" unique_id=1210049827]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 144.5, 0, -26.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 142.5, 0, -20.5)
 script = ExtResource("3_xfktx")
 key = "object.market_lamp"
 
@@ -27516,7 +27516,7 @@ script = ExtResource("3_xfktx")
 key = "object.market_lamp"
 
 [node name="MarketLamp6" type="Node3D" parent="Market" unique_id=712832342]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 167.5, 0, -16.5)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 170.5, 0, -13.5)
 script = ExtResource("3_xfktx")
 key = "object.market_lamp"
 
@@ -27586,7 +27586,7 @@ script = ExtResource("3_xfktx")
 key = "object.rusty_drum"
 
 [node name="Crate4" type="Node3D" parent="Market" unique_id=338258499]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 142.5, 0, -26.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 142.5, 0, -21.5)
 script = ExtResource("3_xfktx")
 key = "object.crate"
 
@@ -27606,12 +27606,12 @@ script = ExtResource("3_xfktx")
 key = "object.crate"
 
 [node name="RustyDrum2" type="Node3D" parent="Market" unique_id=962654757]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148.5, 0, -15.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 145.5, 0, -12.5)
 script = ExtResource("3_xfktx")
 key = "object.rusty_drum"
 
 [node name="Crate6" type="Node3D" parent="Market" unique_id=1790863057]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 149.5, 0, -15.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 146.5, 0, -12.5)
 script = ExtResource("3_xfktx")
 key = "object.crate"
 
@@ -27626,7 +27626,7 @@ script = ExtResource("3_xfktx")
 key = "object.oil_drum"
 
 [node name="CableSpool2" type="Node3D" parent="Market" unique_id=1119277725]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147.5, 0, -31.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 151.5, 0, -31.5)
 script = ExtResource("3_xfktx")
 key = "object.cable_spool"
 
@@ -27636,27 +27636,27 @@ script = ExtResource("3_xfktx")
 key = "object.tyre_stack"
 
 [node name="MarketTraderTools" type="Node3D" parent="Market" unique_id=1896378741]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 151.5, 0, -27.5)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 148.5, 0, -12.5)
 script = ExtResource("4_5dk7i")
 key = "npc.market_trader_tools"
 
 [node name="MarketTraderParts" type="Node3D" parent="Market" unique_id=129378699]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.5, 0, -31.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165.5, 0, -32.5)
 script = ExtResource("4_5dk7i")
 key = "npc.market_trader_parts"
 
 [node name="MarketTraderFood" type="Node3D" parent="Market" unique_id=496118968]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 166.5, 0, -20.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 171.5, 0, -19.5)
 script = ExtResource("4_5dk7i")
 key = "npc.market_trader_food"
 
 [node name="MarketTraderCloth" type="Node3D" parent="Market" unique_id=430646603]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.5, 0, -15.5)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 155.5, 0, -12.5)
 script = ExtResource("4_5dk7i")
 key = "npc.market_trader_cloth"
 
 [node name="MarketClerk" type="Node3D" parent="Market" unique_id=1127816212]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147.5, 0, -26.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147.5, 0, -22.5)
 script = ExtResource("4_5dk7i")
 key = "npc.market_clerk"
 
@@ -27673,7 +27673,7 @@ key = "npc.market_shopper"
 wander = 4
 
 [node name="MarketCutter" type="Node3D" parent="Market" unique_id=1911770031]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.5, 0, -29.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 145.5, 0, -20.5)
 script = ExtResource("4_5dk7i")
 key = "npc.market_cutter"
 
@@ -28068,7 +28068,7 @@ key = "object.market_light_pool"
 loose = true
 
 [node name="DressStall" type="Node3D" parent="Market" unique_id=720562775]
-transform = Transform3D(0.97437006, 0, 0.22495106, 0, 1, 0, -0.22495106, 0, 0.97437006, 149.5, 0, -29.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 145.5, 0, -23.5)
 script = ExtResource("3_xfktx")
 key = "object.market_stall_blue"
 loose = true
@@ -28126,7 +28126,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14)
 script = ExtResource("7_xfktx")
 
 [node name="Stop3" type="Node3D" parent="Market/MarketPorter2" unique_id=1903390909]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -13)
 script = ExtResource("7_xfktx")
 
 [node name="Stop4" type="Node3D" parent="Market/MarketPorter2" unique_id=600223695]
@@ -28160,7 +28160,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 171.5, 0, -16.5)
 script = ExtResource("3_xfktx")
 key = "object.salvage_power_pole"
 [node name="SalvageTerminal" type="Node3D" parent="Market" unique_id=1149745061]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 0, -15.5)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 152.5, 0, -13.5)
 script = ExtResource("3_xfktx")
 key = "object.salvage_terminal"
 [node name="SalvageVending" type="Node3D" parent="Market" unique_id=2049454160]
@@ -28168,11 +28168,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165.5, 0, -13.5)
 script = ExtResource("3_xfktx")
 key = "object.salvage_vending"
 [node name="SalvageBatteryBank" type="Node3D" parent="Market" unique_id=204016648]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.5, 0, -25.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.5, 0, -32.5)
 script = ExtResource("3_xfktx")
 key = "object.salvage_battery_bank"
 [node name="SalvageGenerator" type="Node3D" parent="Market" unique_id=622763151]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.5, 0, -26.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.5, 0, -32.5)
 script = ExtResource("3_xfktx")
 key = "object.salvage_generator"
 [node name="SalvageFloodlight" type="Node3D" parent="Market" unique_id=2146365482]
@@ -28192,11 +28192,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 166.5, 0, -34.5)
 script = ExtResource("3_xfktx")
 key = "object.salvage_broken_robot"
 [node name="SalvageFuelDrum" type="Node3D" parent="Market" unique_id=486207006]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.5, 0, -13.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.5, 0, -13.5)
 script = ExtResource("3_xfktx")
 key = "object.salvage_fuel_drum"
 [node name="SalvageWarningSign" type="Node3D" parent="Market" unique_id=1210339744]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147.5, 0, -13.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 146.5, 0, -13.5)
 script = ExtResource("3_xfktx")
 key = "object.salvage_warning_sign"
 [node name="SalvageTarpStack" type="Node3D" parent="Market" unique_id=759582540]
@@ -28535,7 +28535,7 @@ key = "object.market_baskets"
 loose = true
 
 [node name="Dressing0046" type="Node3D" parent="." unique_id=996117187]
-transform = Transform3D(0.98361725, 0, -0.25899544, 0, 1.0171438, 0, 0.25899544, 0, 0.98361725, 127.74, 0, -34.4)
+transform = Transform3D(-0.98361725, 0, 0.25899544, 0, 1.0171438, 0, -0.25899544, 0, -0.98361725, 127.74, 0, -34.4)
 script = ExtResource("3_xfktx")
 key = "object.market_sign"
 loose = true

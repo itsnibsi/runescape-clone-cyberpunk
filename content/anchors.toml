@@ -58,8 +58,8 @@ note = "In front of the clinic medic."
 
 [[anchor]]
 key = "anchor.junction.board"
-x = 31
-y = 43
+x = 21
+y = 41
 note = "The junction's departures board, on the Line."
 
 [[anchor]]
@@ -198,13 +198,13 @@ note = "Ride in, first shot: where it cuts."
 [[anchor]]
 key = "anchor.intro.intro2"
 alias = "intro2"
-x = -455
+x = -225
 y = 46
-note = "Ride in, second shot: coming up on Grainhold."
+note = "Ride in, second shot: coming up on Array Halt and the solar field."
 
 [[anchor]]
 key = "anchor.intro.intro2end"
 alias = "intro2end"
-x = -397
+x = -165
 y = 46
-note = "Ride in, second shot: where it fades."
+note = "Ride in, second shot: past the solar field, where it fades."

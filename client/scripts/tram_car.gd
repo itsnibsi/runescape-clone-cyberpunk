@@ -4,7 +4,6 @@ extends Node3D
 ## and times come from it, and this only draws them.
 
 const Tram := preload("res://models/world/tram.tscn")
-const CartModel := preload("res://scripts/cart_model.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
 
 ## Where the track ends in the west, at the tunnel. Past it the ground is the hill the tunnel goes into.
@@ -37,6 +36,8 @@ var _clock := 0.0
 var _doors := 0.0
 var _speed := 0.0
 var _life := 0.0
+## The ride-in car: a full-size car like the others, its doors held open so the rider steps out of the door bay.
+var _hold_doors := false
 
 func _init() -> void:
 	_car = Tram.instantiate()
@@ -57,11 +58,10 @@ func carry_now(at: Vector3, yaw: float) -> void:
 	rotation.y = yaw
 	state = State.CARRYING
 
-## An open cart, already carrying someone, standing at `at` facing `towards`.
+## The ride in: a normal car, already carrying someone, standing at `at` facing `towards`, doors open.
 func cart_at(at: Vector3, towards: Vector3) -> void:
-	_car.queue_free()
-	_car = CartModel.build()
-	add_child(_car)
+	_hold_doors = true
+	_doors = 1.0
 	heading = _flat(towards - at)
 	_face()
 	position = at
@@ -120,7 +120,7 @@ func _process(delta: float) -> void:
 		State.WAITING:
 			_doors = minf(_doors + delta / DOOR_SECONDS, 1.0)
 		State.CARRYING:
-			_doors = maxf(_doors - delta / DOOR_SECONDS, 0.0)
+			_doors = 1.0 if _hold_doors else maxf(_doors - delta / DOOR_SECONDS, 0.0)
 		State.LEAVING:
 			_clock += delta
 			_doors = maxf(_doors - delta / DOOR_SECONDS, 0.0)

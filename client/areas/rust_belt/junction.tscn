@@ -680,7 +680,7 @@ script = ExtResource("object")
 key = "object.cable_spool"
 
 [node name="StationJunction" type="Node3D" parent="Salvage" unique_id=111196933]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, -42.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, -42.5)
 script = ExtResource("object")
 key = "object.station_junction"
 

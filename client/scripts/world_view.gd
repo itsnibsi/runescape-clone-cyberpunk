@@ -184,8 +184,9 @@ const CART_SHOT := [
 	{"at": 6.6, "yaw": -1.2, "pitch": 0.56},
 ]
 ## The camera in each shot the ride in opens with. Out of the tunnel: low in front of the cart, looking back at the
-## mouth, then round to its shoulder as the wheat opens up. Past Grainhold: from behind, looking ahead at the elevator,
-## then swinging round as the cart passes under it, to look back at it over the town.
+## mouth, then round to its shoulder as the wheat opens up. Past Array Halt: from behind, looking ahead along the
+## track with the solar field south of it, then swinging round as the cart passes the halt, to look back at the
+## panels over the line.
 const INTRO_SHOTS := [
 	[
 		{"at": 0.0, "yaw": 1.57, "pitch": 0.10, "distance": 11.0, "east": 0.0, "north": 0.0},

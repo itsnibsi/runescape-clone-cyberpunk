@@ -223,6 +223,18 @@ yaw = 3
 scale = 79
 
 [[object]]
+key = "object.rusty_drum"
+x = 145
+y = 12
+rot = 0
+
+[[object]]
+key = "object.crate"
+x = 146
+y = 12
+rot = 0
+
+[[object]]
 key = "object.salvage_holo_sign"
 x = 152
 y = 12
@@ -254,7 +266,7 @@ rot = 0
 
 [[object]]
 key = "object.salvage_warning_sign"
-x = 147
+x = 146
 y = 13
 rot = 0
 
@@ -268,8 +280,14 @@ yaw = 26
 scale = 103
 
 [[object]]
+key = "object.salvage_terminal"
+x = 152
+y = 13
+rot = 2
+
+[[object]]
 key = "object.salvage_fuel_drum"
-x = 157
+x = 158
 y = 13
 rot = 0
 
@@ -287,6 +305,12 @@ key = "object.salvage_vending"
 x = 165
 y = 13
 rot = 0
+
+[[object]]
+key = "object.market_lamp"
+x = 170
+y = 13
+rot = 2
 
 [[object]]
 key = "object.salvage_substation"
@@ -337,22 +361,16 @@ y = 15
 rot = 3
 
 [[object]]
-key = "object.rusty_drum"
-x = 148
+key = "object.market_stall_red"
+x = 150
 y = 15
-rot = 0
+rot = 2
 
 [[object]]
-key = "object.crate"
-x = 149
-y = 15
-rot = 0
-
-[[object]]
-key = "object.salvage_terminal"
+key = "object.market_stall_gold"
 x = 157
 y = 15
-rot = 0
+rot = 2
 
 [[object]]
 key = "object.tyre_stack"
@@ -368,12 +386,6 @@ rot = 0
 nudge = [4, 22]
 yaw = -8
 scale = 109
-
-[[object]]
-key = "object.market_lamp"
-x = 167
-y = 16
-rot = 2
 
 [[object]]
 key = "object.salvage_power_pole"
@@ -409,12 +421,6 @@ yaw = -39
 scale = 126
 
 [[object]]
-key = "object.market_stall_gold"
-x = 156
-y = 18
-rot = 2
-
-[[object]]
 key = "object.market_puddle"
 x = 158
 y = 19
@@ -430,6 +436,12 @@ y = 19
 rot = 0
 nudge = [14, -24]
 yaw = -1
+
+[[object]]
+key = "object.market_lamp"
+x = 142
+y = 20
+rot = 1
 
 [[object]]
 key = "object.vending_machine"
@@ -454,6 +466,18 @@ rot = 0
 nudge = [18, 18]
 yaw = -29
 scale = 135
+
+[[object]]
+key = "object.crate"
+x = 142
+y = 21
+rot = 0
+
+[[object]]
+key = "object.market_stall_blue"
+x = 168
+y = 21
+rot = 3
 
 [[object]]
 key = "object.market_lantern"
@@ -501,12 +525,6 @@ y = 22
 rot = 0
 
 [[object]]
-key = "object.market_stall_blue"
-x = 163
-y = 22
-rot = 3
-
-[[object]]
 key = "object.market_pallets"
 x = 171
 y = 22
@@ -519,6 +537,12 @@ scale = 107
 key = "object.boulder"
 x = 185
 y = 22
+rot = 1
+
+[[object]]
+key = "object.market_stall_blue"
+x = 145
+y = 23
 rot = 1
 
 [[object]]
@@ -562,12 +586,6 @@ key = "object.boulder"
 x = 190
 y = 23
 rot = 3
-
-[[object]]
-key = "object.market_stall_red"
-x = 150
-y = 24
-rot = 0
 
 [[object]]
 key = "object.market_puddle"
@@ -640,12 +658,6 @@ y = 25
 rot = 1
 
 [[object]]
-key = "object.salvage_battery_bank"
-x = 155
-y = 25
-rot = 0
-
-[[object]]
 key = "object.market_bulbs"
 x = 160
 y = 25
@@ -704,30 +716,12 @@ nudge = [0, -30]
 yaw = 10
 
 [[object]]
-key = "object.crate"
-x = 142
-y = 26
-rot = 0
-
-[[object]]
-key = "object.market_lamp"
-x = 144
-y = 26
-rot = 2
-
-[[object]]
 key = "object.market_light_pool"
 x = 146
 y = 26
 rot = 0
 nudge = [10, 10]
 scale = 90
-
-[[object]]
-key = "object.salvage_generator"
-x = 156
-y = 26
-rot = 0
 
 [[object]]
 key = "object.market_paving_a"
@@ -842,12 +836,6 @@ yaw = -4
 scale = 125
 
 [[object]]
-key = "object.market_stall_gold"
-x = 158
-y = 28
-rot = 0
-
-[[object]]
 key = "object.market_crates"
 x = 171
 y = 28
@@ -875,13 +863,6 @@ yaw = 15
 scale = 170
 
 [[object]]
-key = "object.market_stall_blue"
-x = 149
-y = 29
-rot = 0
-yaw = 13
-
-[[object]]
 key = "object.market_paving_a"
 x = 150
 y = 29
@@ -902,6 +883,12 @@ scale = 70
 [[object]]
 key = "object.salvage_sandbags"
 x = 163
+y = 29
+rot = 0
+
+[[object]]
+key = "object.market_stall_gold"
+x = 164
 y = 29
 rot = 0
 
@@ -993,12 +980,6 @@ yaw = -6
 scale = 110
 
 [[object]]
-key = "object.cable_spool"
-x = 147
-y = 31
-rot = 0
-
-[[object]]
 key = "object.market_crates"
 x = 148
 y = 31
@@ -1006,6 +987,12 @@ rot = 0
 nudge = [10, 30]
 yaw = -35
 scale = 85
+
+[[object]]
+key = "object.cable_spool"
+x = 151
+y = 31
+rot = 0
 
 [[object]]
 key = "object.market_paving_b"
@@ -1074,6 +1061,18 @@ nudge = [-20, 10]
 scale = 103
 
 [[object]]
+key = "object.salvage_battery_bank"
+x = 161
+y = 32
+rot = 0
+
+[[object]]
+key = "object.salvage_generator"
+x = 163
+y = 32
+rot = 0
+
+[[object]]
 key = "object.crate"
 x = 134
 y = 33
@@ -1126,12 +1125,6 @@ rot = 0
 nudge = [-10, -7]
 yaw = -11
 scale = 75
-
-[[object]]
-key = "object.market_lamp"
-x = 134
-y = 34
-rot = 0
 
 [[object]]
 key = "object.market_lantern"
@@ -1405,6 +1398,12 @@ rot = 0
 nudge = [-24, -8]
 yaw = 41
 scale = 129
+
+[[object]]
+key = "object.market_lamp"
+x = 134
+y = 37
+rot = 0
 
 [[object]]
 key = "object.market_barrels"
@@ -2126,15 +2125,20 @@ y = 62
 rot = 2
 
 [[npc]]
-key = "npc.market_porter"
-x = 129
-y = 14
-route = [[129, 14], [129, 28], [146, 29], [129, 28]]
+key = "npc.market_trader_tools"
+x = 148
+y = 12
 
 [[npc]]
 key = "npc.market_trader_cloth"
-x = 154
-y = 15
+x = 155
+y = 12
+
+[[npc]]
+key = "npc.market_porter"
+x = 129
+y = 14
+route = [[129, 14], [129, 28], [150, 27], [129, 28]]
 
 [[npc]]
 key = "npc.market_dog"
@@ -2144,7 +2148,12 @@ wander = 6
 
 [[npc]]
 key = "npc.market_trader_food"
-x = 166
+x = 171
+y = 19
+
+[[npc]]
+key = "npc.market_cutter"
+x = 145
 y = 20
 
 [[npc]]
@@ -2160,25 +2169,15 @@ y = 21
 wander = 5
 
 [[npc]]
+key = "npc.market_clerk"
+x = 147
+y = 22
+
+[[npc]]
 key = "npc.market_shopper"
 x = 161
 y = 25
 wander = 4
-
-[[npc]]
-key = "npc.market_clerk"
-x = 147
-y = 26
-
-[[npc]]
-key = "npc.market_trader_tools"
-x = 151
-y = 27
-
-[[npc]]
-key = "npc.market_cutter"
-x = 154
-y = 29
 
 [[npc]]
 key = "npc.market_medic"
@@ -2188,5 +2187,5 @@ wander = 2
 
 [[npc]]
 key = "npc.market_trader_parts"
-x = 159
-y = 31
+x = 165
+y = 32
