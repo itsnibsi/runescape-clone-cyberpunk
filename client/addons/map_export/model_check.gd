@@ -5,8 +5,9 @@ const Models := preload("res://scripts/models.gd")
 const Catalogue := preload("res://addons/map_export/catalogue.gd")
 ## How far a model may reach past its footprint, in tiles.
 const SLACK := 0.25
-## Parts that start higher than this are overhead (power lines) and may reach past it: nobody walks into them.
-const OVERHEAD := 5.0
+## Geometry above this height (metres) is not measured: power lines and roofs may reach past the footprint, nobody
+## walks into them.
+const HEAD := 4.0
 
 static func check_all() -> PackedStringArray:
 	var errors := PackedStringArray()
@@ -34,8 +35,6 @@ static func problem(model: String, width: int, length: int) -> String:
 	var low := Vector2(-0.5 - SLACK, -(length - 0.5) - SLACK)
 	var high := Vector2(width - 0.5 + SLACK, 0.5 + SLACK)
 	for box in bounds:
-		if box.position.y >= OVERHEAD:
-			continue
 		if box.position.x < low.x or box.position.z < low.y or box.end.x > high.x or box.end.z > high.y:
 			return "model %s sticks out of its %dx%d tiles" % [model, width, length]
 	return ""
@@ -45,6 +44,18 @@ static func _collect(node: Node, parent: Transform3D, out: Array[AABB]) -> void:
 	if node is Node3D:
 		here = parent * (node as Node3D).transform
 	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
-		out.append(here * (node as MeshInstance3D).mesh.get_aabb())
+		var mesh := (node as MeshInstance3D).mesh
+		var low := Vector3(INF, INF, INF)
+		var high := Vector3(-INF, -INF, -INF)
+		for surface in mesh.get_surface_count():
+			var vertices: PackedVector3Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			for vertex in vertices:
+				var point := here * vertex
+				if point.y > HEAD:
+					continue  # a roof or cabin high above the street: it may oversail the tiles
+				low = low.min(point)
+				high = high.max(point)
+		if low.x <= high.x:
+			out.append(AABB(low, high - low))
 	for child in node.get_children():
 		_collect(child, here, out)

@@ -703,7 +703,7 @@ def signal_box(name):
     """The landmark: a brick locking room, a timber cabin oversailing it on brackets with the levers black against its
     windows, a slate hip roof, and the home signal on a lattice mast, still at danger. Origin in its south-west tile."""
     m = Model(name, 46, grime=3.0)
-    m.frame = Matrix.Translation((1.45, 1.55, 0))
+    m.frame = Matrix.Translation((1.22, 1.6, 0))
     s, base_h = 3.3, 4.7
     m.box((0, 0, base_h / 2), (s, s, base_h), DARK)
     f = faces(s, s)
@@ -782,13 +782,13 @@ def signal_box(name):
     m.beam((1.35, 1.15, eave + 0.3), (1.5, 1.3, eave + 1.0), 0.07, STEEL)
 
     # Outside stair up the east wall to a landing at the cabin door.
-    east = s / 2 + 0.6
+    east = s / 2 + 0.4  # the stair stays inside the 4x4 footprint
     steps = 16
     run = s + 0.7
     for k in range(steps):
         z = (k + 1) * floor / steps
-        m.box((east, -s / 2 - 0.55 + k * run / steps, z), (0.8, run / steps + 0.04, 0.06), GALV)
-    lo, hi = (east + 0.42, -s / 2 - 0.7, 0.05), (east + 0.42, -s / 2 - 0.55 + run, floor)
+        m.box((east, -s / 2 - 0.4 + k * run / steps, z), (0.8, run / steps + 0.04, 0.06), GALV)
+    lo, hi = (east + 0.42, -s / 2 - 0.55, 0.05), (east + 0.42, -s / 2 - 0.4 + run, floor)
     m.beam(lo, hi, 0.09, STEEL)
     m.beam((lo[0], lo[1], 1.0), (hi[0], hi[1], floor + 0.95), 0.055, RUST)
     for u in (0.0, 0.33, 0.66, 1.0):
@@ -796,10 +796,10 @@ def signal_box(name):
         z = lo[2] + (floor - lo[2]) * u
         m.beam((east + 0.42, y, z), (east + 0.42, y, z + 0.98), 0.055, RUST)
     m.box((east + 0.2, half - 0.15, floor + 0.1), (1.25, 1.5, 0.14), TIE)
-    m.beam((east + 0.72, half + 0.45, 0), (east + 0.72, half + 0.45, floor + 1.1), 0.12, TIE)
+    m.beam((east + 0.4, half - 0.25, 0), (east + 0.4, half - 0.25, floor + 1.1), 0.12, TIE)
 
     # The home signal: a lattice mast off the north-west corner, arm out over the Line.
-    mx, my, tall = -1.75, 1.95, 12.4
+    mx, my, tall = -1.3, 1.85, 12.4
     for dx in (-0.2, 0.2):
         for dy in (-0.2, 0.2):
             m.beam((mx + dx, my + dy, 0), (mx + dx * 0.55, my + dy * 0.55, tall), 0.07, STEEL)
@@ -1232,7 +1232,7 @@ def tyre_stack(name):
     m = Model(name, 77, grime=0.4)
     for k in range(3):
         m.tyre(m.rng.uniform(-0.05, 0.05), m.rng.uniform(-0.05, 0.05), 0.09 + k * 0.18, 0.31)
-    m.tyre(0.45, 0.1, 0.3, 0.24, upright=True)
+    m.tyre(0.4, 0.1, 0.3, 0.24, upright=True)
     m.save()
 
 

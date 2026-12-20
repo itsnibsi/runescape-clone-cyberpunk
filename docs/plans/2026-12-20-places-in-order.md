@@ -71,3 +71,7 @@ Full `studio check` before any push, and one review of each grey-version diff.
 - 2026-12-20 Follow-up: the NW-corner stall still stood in the street mouth; moved from (146,29) to the south
   canal edge (147,14) with its trader, and the last two flagged lamps nudged to house frontages. `::plan` now
   flags only the west-street sign (backlog).
+- 2026-12-20 Step 1, footprints: `map_export -- --check` is clean (`MAPS_OK`). The model check now measures only
+  geometry below 4 m (roofs and power lines may oversail); the signal box's stair post, mast and frame moved inward,
+  the tyre stack and works barrow trimmed (`cross_kit.py`, `town_kit.py`, models rebuilt). Also: the market terminal
+  now faces the street, not the holo sign. Left in step 1: Line underpass model, south-east billboard, hiding details.
