@@ -58,8 +58,8 @@ note = "In front of the clinic medic."
 
 [[anchor]]
 key = "anchor.junction.board"
-x = 21
-y = 41
+x = 34
+y = 38
 note = "The junction's departures board, on the Line."
 
 [[anchor]]

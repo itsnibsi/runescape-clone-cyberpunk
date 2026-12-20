@@ -2939,7 +2939,7 @@ rot = 0
 key = "object.yard_lamp"
 x = 25
 y = 37
-rot = 2
+rot = 1
 
 [[object]]
 key = "object.camera_pole"
@@ -3006,6 +3006,12 @@ rot = 0
 [[object]]
 key = "object.grey_block"
 x = 12
+y = 39
+rot = 0
+
+[[object]]
+key = "object.station_junction"
+x = 34
 y = 39
 rot = 0
 
@@ -3222,12 +3228,6 @@ rot = 0
 [[object]]
 key = "object.grey_block"
 x = 3
-y = 42
-rot = 0
-
-[[object]]
-key = "object.station_junction"
-x = 21
 y = 42
 rot = 0
 
@@ -4663,7 +4663,7 @@ rot = 0
 key = "object.crossing_barrier"
 x = 25
 y = 48
-rot = 0
+rot = 2
 
 [[object]]
 key = "object.crossbuck"
@@ -4709,7 +4709,7 @@ rot = 3
 
 [[object]]
 key = "object.signal_box"
-x = 17
+x = 14
 y = 50
 rot = 0
 
@@ -4742,6 +4742,12 @@ key = "object.grass_tuft"
 x = 58
 y = 50
 rot = 1
+
+[[object]]
+key = "object.pine"
+x = 11
+y = 51
+rot = 3
 
 [[object]]
 key = "object.broadleaf"
@@ -4809,12 +4815,6 @@ key = "object.pine"
 x = 63
 y = 52
 rot = 0
-
-[[object]]
-key = "object.pine"
-x = 15
-y = 53
-rot = 3
 
 [[object]]
 key = "object.pine"
@@ -5434,7 +5434,7 @@ y = 46
 key = "npc.signal_watcher"
 x = 21
 y = 49
-route = [[21, 53], [16, 53], [16, 48], [21, 48]]
+route = [[21, 53], [18, 53], [18, 48], [21, 48]]
 
 [[npc]]
 key = "npc.feral_dog"

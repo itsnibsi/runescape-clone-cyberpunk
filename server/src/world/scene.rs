@@ -251,7 +251,7 @@ fn arrival_shots() -> Vec<(TileCoord, TileCoord)> {
 }
 
 /// How far from its board the tram's rail tile may be.
-pub const STOP_REACH: i32 = 5;
+pub const STOP_REACH: i32 = 7;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Scene {

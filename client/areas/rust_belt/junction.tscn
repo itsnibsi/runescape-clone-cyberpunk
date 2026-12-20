@@ -628,7 +628,7 @@ key = "object.rail"
 [node name="SignalBox" type="Node3D" parent="." unique_id=498902138]
 
 [node name="SignalBox1" type="Node3D" parent="SignalBox" unique_id=1271307163]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -50.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, -50.5)
 script = ExtResource("object")
 key = "object.signal_box"
 
@@ -680,7 +680,7 @@ script = ExtResource("object")
 key = "object.cable_spool"
 
 [node name="StationJunction" type="Node3D" parent="Salvage" unique_id=111196933]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, -42.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -39.5)
 script = ExtResource("object")
 key = "object.station_junction"
 
@@ -860,7 +860,7 @@ script = ExtResource("object")
 key = "object.pine"
 
 [node name="Pine38" type="Node3D" parent="Forest" unique_id=706566066]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.5, 0, -53.5)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.5, 0, -51.5)
 script = ExtResource("object")
 key = "object.pine"
 
@@ -1735,11 +1735,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
 script = ExtResource("stop")
 
 [node name="Stop2" type="Node3D" parent="Spawns/Watcher" unique_id=360616636]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -4)
 script = ExtResource("stop")
 
 [node name="Stop3" type="Node3D" parent="Spawns/Watcher" unique_id=171508184]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 1)
 script = ExtResource("stop")
 
 [node name="Stop4" type="Node3D" parent="Spawns/Watcher" unique_id=1961978336]
@@ -1906,7 +1906,7 @@ script = ExtResource("object")
 key = "object.crossing_barrier"
 
 [node name="CrossingBarrier2" type="Node3D" parent="Crossing" unique_id=608842936]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -48.5)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25.5, 0, -48.5)
 script = ExtResource("object")
 key = "object.crossing_barrier"
 
@@ -4422,7 +4422,7 @@ script = ExtResource("object")
 key = "object.yard_lamp"
 
 [node name="Grey_yard_lamp_592" type="Node3D" parent="." unique_id=130332739]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 25.5, 0, -37.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 25.5, 0, -37.5)
 script = ExtResource("object")
 key = "object.yard_lamp"
 

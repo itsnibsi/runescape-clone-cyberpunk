@@ -78,3 +78,8 @@ Full `studio check` before any push, and one review of each grey-version diff.
 - 2026-12-20 The user judged the market pilot and the step-0 fixes "looks good". The south-east billboard no longer
   hides the east cargo (shot from (50,44): billboard legs stand north of the track, cargo clear); backlog item closed.
   Left in step 1: the Line underpass model (needs a placement and look agreed first, review rule), then step 2.
+- 2026-12-20 User's second walk: board stood in the road, the tram stopped at the road not the platform, the
+  platform-slope lamp and the north barrier faced the wrong way, the signal box was nearly on the road. Fixed: board
+  onto the platform deck at (34,39) (clear of the canopy; the tram now stops alongside it, `STOP_REACH` 5 to 7),
+  slope lamp turned to light the ramp, north barrier turned to reach over the road, signal box 3 tiles west (pine and
+  the watcher's loop moved with it). Underpass to go between the solar field and Brakeman's Cross.
