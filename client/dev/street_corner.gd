@@ -124,10 +124,10 @@ func _ground() -> void:
 	## Cold asphalt `#2B3036` settlement ground (step 1); wilderness beyond stays darker charcoal.
 	_slab(Vector3(0, -0.5, 0), Vector3(900, 1, 900), 0.0, _flat(Color.html("#20252B"), 0.95))
 	var wet := _flat(Color.html("#272D33"), 0.34)
-	# Two streets meeting off square, and a widening where the stalls stand.
-	_slab(Vector3(0, 0.02, 0), Vector3(96, 0.06, 9.0), 0.10, wet)
-	_slab(Vector3(3, 0.025, -20), Vector3(8.0, 0.06, 58), -0.19, wet)
-	_slab(Vector3(1.5, 0.03, 1.0), Vector3(24, 0.06, 17), 0.04, wet)
+	# The plan in `docs/world/blueprints/market-square.svg`: a 6 m carriageway, a 5 m side lane,
+	# and the market footway north of the road. Orthogonal on purpose; the houses carry the angles.
+	_slab(Vector3(0, 0.02, 3.5), Vector3(96, 0.06, 6.0), 0.0, wet)
+	_slab(Vector3(3.25, 0.025, -16), Vector3(5.0, 0.06, 66), 0.0, wet)
 	# Paving: flags of uneven tone and height over the wet base, thinning out away from the square.
 	var flag_mesh := BoxMesh.new()
 	var stone := _flat(Color.WHITE, 0.42)
@@ -139,10 +139,10 @@ func _ground() -> void:
 		var cell := Vector2(i % 88, i / 88)
 		var at := Vector2(-34, -44) + cell * 0.8 + Vector2(0.4 * (int(cell.y) % 2), 0) \
 			+ Vector2(_rng.randf_range(-0.07, 0.07), _rng.randf_range(-0.07, 0.07))
-		var on_main := absf(at.y + at.x * -0.10) < 4.4
-		var on_side := at.y < 0 and absf(at.x - 3.0 - (at.y + 20.0) * -0.19) < 3.9
-		var on_square := absf(at.x - 1.5) < 12.0 and absf(at.y - 1.0) < 8.4
-		if not (on_main or on_side or on_square) or _rng.randf() < 0.04:
+		# Footways and carriageway: the paved corridor from the market footway to the south frontage, plus the lane.
+		var on_street := at.y > -5.0 and at.y < 9.5
+		var on_lane := at.y < 0.5 and absf(at.x - 3.25) < 2.9
+		if not (on_street or on_lane) or _rng.randf() < 0.04:
 			continue
 		var size := Vector3(_rng.randf_range(0.7, 0.78), 0.05, _rng.randf_range(0.7, 0.78))
 		var basis := Basis(Vector3.UP, _rng.randf_range(-0.05, 0.05)).scaled_local(size)
@@ -174,12 +174,12 @@ func _ground() -> void:
 		mesh.material = puddle
 		var node := MeshInstance3D.new()
 		node.mesh = mesh
-		node.position = Vector3(_rng.randf_range(-24, 26), 0.105, _rng.randf_range(-7, 7))
+		node.position = Vector3(_rng.randf_range(-24, 26), 0.105, _rng.randf_range(0.6, 7.0))
 		node.scale.z = _rng.randf_range(0.4, 0.8)
 		node.rotation.y = _rng.randf() * TAU
 		add_child(node)
 	# Pools where the light is: the same puddle mirror in front of the lit shop and the lit stall, stretched toward the camera.
-	for spot: Array in [[Vector3(10.2, 0.106, -6.4), 1.6], [Vector3(-7.6, 0.106, 5.6), 1.3], [Vector3(3.0, 0.106, -0.5), 1.8]]:
+	for spot: Array in [[Vector3(10.6, 0.106, -6.6), 1.6], [Vector3(-6.2, 0.106, -0.6), 1.3], [Vector3(-9.6, 0.106, 1.4), 1.8]]:
 		var mirror := MeshInstance3D.new()
 		var disc := CylinderMesh.new()
 		disc.top_radius = spot[1]
@@ -195,8 +195,8 @@ func _ground() -> void:
 	# Oil stains: near-black stretched decals that catch a hard specular streak, darker than the puddles.
 	var oil := _flat(Color.html("#1C2023"), 0.18)
 	oil.metallic = 0.2
-	for spot: Array in [[Vector3(-6.5, 0.108, -2.5), 0.9], [Vector3(2.5, 0.108, 1.5), 1.1],
-			[Vector3(8.0, 0.108, 8.5), 0.8], [Vector3(-10.0, 0.108, 0.5), 0.7], [Vector3(5.5, 0.108, -4.5), 1.0]]:
+	for spot: Array in [[Vector3(-6.5, 0.108, 3.5), 0.9], [Vector3(2.5, 0.108, 5.5), 1.1],
+			[Vector3(8.0, 0.108, 4.5), 0.8], [Vector3(-14.0, 0.108, 3.0), 0.7], [Vector3(1.0, 0.108, 1.8), 1.0]]:
 		var patch := MeshInstance3D.new()
 		var disc := CylinderMesh.new()
 		disc.top_radius = spot[1]
@@ -366,24 +366,20 @@ func _town() -> void:
 			5:  # clay house, south-east foreground: roof AC breaking the roofline
 				_roof_ac(house, Vector3(-2.4, 9.4, 0.8), 0.3)
 		hi += 1
-	var stalls := [
-		["stall_red", Vector3(-5.6, 0, 3.4), PI + 0.3],
-		["stall_gold", Vector3(-8.8, 0, 6.8), PI + 0.52],
-		["stall_blue", Vector3(5.6, 0, 4.9), PI - 0.42],
-		["stall_gold", Vector3(8.6, 0, -2.6), -0.55],
-	]
+	# One market row on one line, backs to the shops, 1 m between stalls, facing the square (south).
+	var stalls := [["stall_red", Vector3(-12.5, 0, -2.9)], ["stall_blue", Vector3(-8.5, 0, -2.9)],
+		["stall_gold", Vector3(-4.5, 0, -2.9)]]
 	var si := 0
 	for s: Array in stalls:
-		var stall := _place(s[0], s[1], s[2])
+		# Facing south into the square (turn 0), a few degrees off true like a real stall row.
+		var stall := _place(s[0], s[1], _rng.randf_range(-0.03, 0.03))
 		_dim_glow(stall, 0.6)
-		if si == 1:
-			# The one lit stall (step 2): moved to the left edge, angled about 30 degrees.
-			_caged_light(stall, Vector3(0, 2.12, 0.95), 2.4, 6.0)
-		elif si == 0:
-			_caged_light(stall, Vector3(0, 2.08, 0.85), 1.1, 4.0)
+		# Every stall has a caged fixture; only the hero stall is lit (the generator feeds just it).
+		_caged_light(stall, Vector3(0, 2.12, 0.95), 2.4 if si == 2 else 0.0, 6.0)
 		si += 1
-	var lamps := [[Vector3(-13, 0, 4.4), PI], [Vector3(2.5, 0, -5.6), 0.1], [Vector3(19, 0, 5.6), PI],
-		[Vector3(7.4, 0, -24), -PI / 2], [Vector3(-2.2, 0, -37), PI / 2]]
+	# Lamps on the kerb, arm over the road, 12-15 m apart; one dead.
+	var lamps := [[Vector3(-10, 0, 0.2), 0.0], [Vector3(12, 0, 0.2), 0.0], [Vector3(22, 0, 0.2), 0.0],
+		[Vector3(-2, 0, 6.8), PI], [Vector3(16, 0, 6.8), PI]]
 	var li := 0
 	for l: Array in lamps:
 		var lamp_node := _place("lamp_tall", l[0], l[1])
@@ -416,12 +412,13 @@ func _caged_light(parent: Node3D, at: Vector3, energy: float, reach: float) -> v
 	rod.mesh = rod_mesh
 	rod.position = Vector3(0, 0.42, -0.06)
 	holder.add_child(rod)
-	var light := OmniLight3D.new()
-	light.position = Vector3(0, 0, 0.35)
-	light.light_color = Color.html("#FF8C38")
-	light.light_energy = energy
-	light.omni_range = reach
-	holder.add_child(light)
+	if energy > 0.0:
+		var light := OmniLight3D.new()
+		light.position = Vector3(0, 0, 0.35)
+		light.light_color = Color.html("#FF8C38")
+		light.light_energy = energy
+		light.omni_range = reach
+		holder.add_child(light)
 
 ## A roof AC box with a fan on top: small tech breaking the cottage roofline (step 4).
 func _roof_ac(parent: Node3D, at: Vector3, turn: float) -> void:
@@ -486,24 +483,30 @@ func _cable_path(points: Array[Vector3]) -> void:
 		for i in range(1, points.size()):
 			_rod(points[i - 1] + off + Vector3(0, 0.07, 0), points[i] + off + Vector3(0, 0.07, 0), 0.034, cable)
 
-## The pilot pass (steps 2-4): generator pair foreground, substation and cables midground, roof tech and signs behind.
+## The pilot pass, re-planned on `docs/world/blueprints/market-square.svg`: one utility compound
+## (substation, generator, battery, mast) in the north-west corner, one market row, and power that
+## follows the frontage from the compound to the stalls and the pole.
 func _salvage_pilot() -> void:
-	# Step 2, foreground bottom-right: generator + battery bank framing the shot, cable leaving frame.
-	var generator := _place_salvage("salvage_generator", Vector3(7.6, 0.06, 0.4), 2.9, 1.3)
-	var battery := _place_salvage("salvage_battery_bank", Vector3(9.1, 0.06, -0.8), 2.9, 1.3)
-	_retune_light(battery, Color.html("#00D9D0"), 0.35, 2.6)
+	_compound()
+	# The market row's power: generator -> ground cable along the frontage -> the hero stall.
+	var generator := _place_salvage("salvage_generator", Vector3(-15.7, 0.06, -3.8), 0.2)
+	var battery := _place_salvage("salvage_battery_bank", Vector3(-15.3, 0.06, -2.0), PI + 0.2)
+	_retune_light(battery, Color.html("#00D9D0"), 0.35, 2.5)
 	if generator != null:
 		var pilot := OmniLight3D.new()
 		pilot.position = Vector3(0.55, 0.9, 0.6)
 		pilot.light_color = Color.html("#FF9D43")
-		pilot.light_energy = 1.1
-		pilot.omni_range = 3.4
+		pilot.light_energy = 0.9
+		pilot.omni_range = 3.0
 		generator.add_child(pilot)
-	_cable_path([Vector3(8.4, 0.0, 1.0), Vector3(10.0, 0.0, 2.6), Vector3(12.0, 0.0, 5.0), Vector3(14.0, 0.0, 8.0)])
-	var pole := _place_salvage("salvage_power_pole", Vector3(14.2, 0.0, 8.8), 0.3)
+	# Ground cable, in frame the whole way: generator to the lit stall's leg.
+	_cable_path([Vector3(-15.3, 0.0, -3.2), Vector3(-14.0, 0.0, -4.3), Vector3(-10.0, 0.0, -4.3),
+		Vector3(-6.2, 0.0, -4.0), Vector3(-4.6, 0.0, -2.2)])
+	# The corner pole on the south footway: the only place a bundle crosses the street.
+	var pole := _place_salvage("salvage_power_pole", Vector3(14.2, 0.0, 7.6), PI)
 	_retune_light(pole, Color.html("#FF8C38"), 0.0, 1.0)
-	# Step 3, midground left edge: substation, cyan only on its seams with a ~3 m pool.
-	var substation := _place_salvage("salvage_substation", Vector3(-16.8, 0.06, 2.0), 0.55, 1.2)
+	# Substation: cyan confined to busbar seams with a ~3 m pool, never a wall wash.
+	var substation := _place_salvage("salvage_substation", Vector3(-17.7, 0.06, -2.7), 0.2)
 	_retune_light(substation, Color.html("#00D9D0"), 0.7, 3.0)
 	if substation != null:
 		var seam := _emissive(Color.html("#00D9D0"), 2.4)
@@ -515,22 +518,24 @@ func _salvage_pilot() -> void:
 		seam_light.light_energy = 0.5
 		seam_light.omni_range = 3.0
 		substation.add_child(seam_light)
-	# Step 3: terminal on the right shopfront wall, vending machine recessed in its doorway.
+	# Terminal and vending against the right shopfront wall, in the widened footway.
 	var shop_basis := Basis(Vector3.UP, -0.11)
 	var shop_at := Vector3(13.4, 0, -11.6)
-	var terminal := _place_salvage("salvage_terminal", shop_at + shop_basis * Vector3(3.35, 0, 4.35), -0.11)
+	var terminal := _place_salvage("salvage_terminal", shop_at + shop_basis * Vector3(-2.9, 0, 3.55), -0.11)
 	_retune_light(terminal, Color.html("#00D9D0"), 0.4, 2.5)
 	if terminal != null:
 		_glyph_bars(terminal, Vector3(0, 1.21, 0.30), 0.30, 3)
-	var vending := _place_salvage("salvage_vending", shop_at + shop_basis * Vector3(2.38, 0, 4.10), -0.11)
+	var vending := _place_salvage("salvage_vending", shop_at + shop_basis * Vector3(2.45, 0, 3.65), -0.11)
 	_retune_light(vending, Color.html("#FFC98A"), 0.55, 2.2)
-	# Step 3: overhead bundles tie sources to lit things (substation to lit stall and ochre shop, pole to teal shop).
-	_cable_bundle(Vector3(-15.3, 4.15, 2.4), Vector3(-8.9, 2.9, 6.2), 0.85)
-	_cable_bundle(Vector3(-15.3, 4.15, 2.4), Vector3(-9.4, 5.6, -6.2), 0.7)
-	_cable_bundle(Vector3(14.2, 7.1, 8.8), shop_at + shop_basis * Vector3(-2.8, 5.8, 3.9), 1.3)
-	_cable_bundle(Vector3(14.2, 7.1, 8.8), Vector3(16.2, 5.6, 5.4), 0.7)
-	# Step 4, background and edges: comms mast over the roofline centre-left, solar on the bone house roof.
-	var mast := _place_salvage("salvage_comms_mast", Vector3(-12.0, 0.0, -8.0), 0.4, 1.0)
+	# Overhead bundles follow the frontage: compound gantry -> stall row -> pole -> the lane and the south row.
+	_cable_bundle(Vector3(-17.5, 4.2, -1.2), Vector3(-12.5, 3.2, -3.3), 0.5)
+	_cable_bundle(Vector3(-12.5, 3.2, -3.3), Vector3(-8.5, 3.2, -3.3), 0.25)
+	_cable_bundle(Vector3(-8.5, 3.2, -3.3), Vector3(-4.5, 3.2, -3.3), 0.25)
+	_cable_bundle(Vector3(-4.5, 3.2, -3.3), Vector3(14.2, 6.9, 7.6), 1.3)
+	_cable_bundle(Vector3(14.2, 6.9, 7.6), Vector3(18.0, 5.8, 9.6), 0.4)
+	_cable_bundle(Vector3(14.2, 6.9, 7.6), Vector3(26.0, 6.4, 7.6), 0.8)
+	# Comms mast inside the compound, beacon above the roofline.
+	var mast := _place_salvage("salvage_comms_mast", Vector3(-19.7, 0.0, -4.2), 0.4, 1.0)
 	if mast != null:
 		var beacon := MeshInstance3D.new()
 		var beacon_mesh := SphereMesh.new()
@@ -550,14 +555,47 @@ func _salvage_pilot() -> void:
 		beacon_light.omni_range = 3.0
 		mast.add_child(beacon_light)
 	_place_salvage("salvage_solar_array", Vector3(10.5, 9.0, -26.6), -PI / 2 - 0.2, 0.7)
-	# One lit glyph sign at the right shopfront; a dead faded sign opposite, across the street.
-	var lit_sign := _place_salvage("salvage_holo_sign", shop_at + shop_basis * Vector3(-3.6, 0, 5.1), -0.11)
+	# One lit glyph sign at the right shopfront; a dead faded sign opposite, across the market.
+	var lit_sign := _place_salvage("salvage_holo_sign", shop_at + shop_basis * Vector3(4.0, 0, 3.7), -0.11)
 	_retune_light(lit_sign, Color.html("#00D9D0"), 0.55, 3.0)
 	if lit_sign != null:
 		_glyph_panel(lit_sign)
-	var dead_sign := _place_salvage("salvage_holo_sign", Vector3(-14.5, 0.06, -5.8), 0.2)
+	var dead_sign := _place_salvage("salvage_holo_sign", Vector3(-13.8, 0.06, -5.6), 0.2)
 	_retune_light(dead_sign, Color.html("#FF8C38"), 0.0, 1.0)
 	_dead_glow(dead_sign)
+
+## A fenced utility compound (6.5 x 4.0 m) with one gate: the corner where the settlement's power lives.
+func _compound() -> void:
+	var post_material := _flat(Color.html("#394047"), 0.55)
+	post_material.metallic = 0.5
+	var mesh_material := StandardMaterial3D.new()
+	mesh_material.albedo_color = Color(0.23, 0.25, 0.26, 0.55)
+	mesh_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mesh_material.roughness = 0.8
+	var corners := [Vector2(-20.5, -5.0), Vector2(-14.5, -5.0), Vector2(-14.5, -1.0), Vector2(-20.5, -1.0)]
+	for i in 4:
+		var a: Vector2 = corners[i]
+		var b: Vector2 = corners[(i + 1) % 4]
+		var length := a.distance_to(b)
+		var along := (b - a) / length
+		var yaw := atan2(-(b - a).y, (b - a).x)
+		var posts := int(length / 2.0) + 1
+		for p in posts:
+			var at := a + along * (length * p / maxf(1.0, posts - 1))
+			_slab(Vector3(at.x, 1.3, at.y), Vector3(0.09, 2.6, 0.09), 0.0, post_material)
+		# Chain-link panels: the east side leaves the gate gap (z -3.0 .. -1.4) open.
+		var runs: Array = [[0.0, length]]
+		if i == 1:
+			runs = [[0.0, 2.0], [3.6, length]]  # gate gap at z -3.0 .. -1.4
+		for run: Array in runs:
+			var mid: Vector2 = a + along * ((run[0] + run[1]) / 2.0)
+			var span: float = run[1] - run[0]
+			_slab(Vector3(mid.x, 2.5, mid.y), Vector3(span, 0.06, 0.06), yaw, post_material)
+			_slab(Vector3(mid.x, 0.4, mid.y), Vector3(span, 0.05, 0.05), yaw, post_material)
+			_slab(Vector3(mid.x, 1.45, mid.y), Vector3(span, 2.1, 0.02), yaw, mesh_material)
+	# Gate: two leaves standing open into the footway.
+	for side: float in [-1.0, 1.0]:
+		_slab(Vector3(-14.1, 1.2, -2.2 + side * 0.72), Vector3(0.05, 2.3, 1.4), side * 0.55, post_material)
 
 ## Dark glyph bars on a bright screen: never a blank panel.
 func _glyph_bars(parent: Node3D, at: Vector3, width: float, rows: int) -> void:
@@ -593,8 +631,8 @@ func _dead_glow(node: Node3D) -> void:
 ## No string lights (step 2): the cozy grammar goes; caged work lights over the lit stall and shopfront replace them.
 func _clutter() -> void:
 	var paints := [Color(0.34, 0.10, 0.06), Color(0.10, 0.20, 0.26), Color(0.28, 0.20, 0.07), Color(0.20, 0.14, 0.08)]
-	for group: Vector3 in [Vector3(-4.4, 0, -5.6), Vector3(9.0, 0, -6.4), Vector3(-14.2, 0, -4.6), Vector3(19.6, 0, -4.8),
-			Vector3(-10.0, 0, 7.6), Vector3(12.0, 0, 8.6), Vector3(7.4, 0, -20), Vector3(-1.6, 0, -31)]:
+	# Clutter lives in service corners only, never in the aisle or the junction (`market-square.svg` note 7).
+	for group: Vector3 in [Vector3(-12.5, 0, -4.4), Vector3(-21.3, 0, 1.0), Vector3(-11.5, 0, 8.4), Vector3(-16.1, 0, -1.4)]:
 		for i in _rng.randi_range(3, 6):
 			var at := group + Vector3(_rng.randf_range(-1.4, 1.4), 0, _rng.randf_range(-0.7, 0.7))
 			if _rng.randf() < 0.5:
@@ -689,8 +727,10 @@ func _people() -> void:
 			_walkers.append({"node": person, "path": path, "at": _rng.randf() * path.get_baked_length(),
 				"speed": _rng.randf_range(1.2, 1.6) * (-1.0 if backwards else 1.0)})
 		else:
-			var spot: Vector3 = [Vector3(-5.2, 0.06, 1.7), Vector3(-0.3, 0.06, 4.2), Vector3(4.9, 0.06, 3.1),
-				Vector3(7.2, 0.06, -1.6), Vector3(-9.0, 0.06, -5.2)][i - 11]
+			# The plan's people: vendor at the hero stall, technician at the compound gate, a civilian crossing,
+			# a shopper at the terminal and one more in the aisle.
+			var spot: Vector3 = [Vector3(-3.4, 0.06, -1.2), Vector3(-14.8, 0.06, -2.4), Vector3(4.0, 0.06, 3.0),
+				Vector3(11.8, 0.06, -6.4), Vector3(-8.5, 0.06, 1.2)][i - 11]
 			person.position = spot
 			person.rotation.y = _rng.randf() * TAU
 			person.play(0)

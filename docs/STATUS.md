@@ -10,7 +10,10 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   26 models in `client/models/salvage/`; the Phase 2 pilot frame pass is in (`dev/street_corner.gd`): cold base light,
   dark windows, caged work lights, the stall moved, the generator pair, seams-only substation cyan, cable bundles,
   roof tech, mast and signs, with the before/after in `world/market-pilot-before-after.png` and the test verdict in
-  `world/market-town.md` > The pilot pass.
+  `world/market-town.md` > The pilot pass. Then re-planned the corner on real street logic after your note that it
+  was too crowded: the blueprint `world/blueprints/market-square.svg` (streets, frontages, market row with aisles,
+  a fenced utility compound, cables, section A-A) and the pilot scene rebuilt to it. The live market is not
+  re-laid yet.
 - **The market town is in the game** (`plans/2026-12-16-first-street.md`, status playtest; `::tele market`), Pleasant Acres
   and Cokeworks are in the same art style, and most of the vision's "deciding what to do tonight" is built: skill ladders,
   pinned goals, quest marks (grey when you lack a level), a journal that says what you miss, "your life so far".
@@ -53,9 +56,11 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Decided 2026-12-15: currency "Scrip"; no skill goes past 99; no membership or free-to-play split.
 
 ## Last session
-Ran the Phase 2 pilot-frame pass on the market look test (`dev/street_corner.gd`), in the frame-by-frame order:
-cold base light and asphalt ground, dark windows, caged work lights replacing string lights, the centre stall moved
-to the left edge, the generator + battery bank foreground pair, the substation with cyan seams only, three-strand
-overhead cable bundles, roof tech, the comms mast and the glyph/dead sign pair. Retuned the salvage wrappers' lights
-(substation 10 m wash to 3 m, the holo sign's magenta to cyan) so the live market benefits too. Before/after:
-`world/market-pilot-before-after.png`; the five-test verdict is in `world/market-town.md`.
+Ran the Phase 2 pilot-frame pass on the market look test (`dev/street_corner.gd`): cold base light and asphalt
+ground, dark windows, caged work lights, seams-only substation cyan, three-strand cable bundles, roof tech, mast
+and signs; retuned the salvage wrappers' lights so the live market benefits too. Then, on your note that the
+layout was a jumbled mess, re-planned the corner as a real street corner: `world/blueprints/market-square.svg`
+(6 m carriageway, market footway, a market row with a 2.1 m aisle, a fenced utility compound with one gate,
+power following the frontage, lamps on the kerb, a section A-A and planning notes) and rebuilt the pilot scene
+to match. Before/after: `world/market-pilot-before-after.png`; the reasoning and test verdict:
+`world/market-town.md`.

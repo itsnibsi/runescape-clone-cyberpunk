@@ -87,6 +87,9 @@ Decisions written into the owning docs:
    `street_corner.tscn` (cold light, dark windows, caged work lights, moved stall, generator pair, seams-only
    substation, three-strand bundles, roof tech, mast, glyph and dead signs); before/after and the test verdict
    are in `market-town.md` > The pilot pass.
+   **Layout re-plan 2026-12-20:** after a note that the pilot square was too crowded, the corner is planned on
+   street logic in `world/blueprints/market-square.svg` and the pilot scene rebuilt to it (`market-town.md` >
+   The layout re-plan). The live market waits for that sheet's approval.
 3. **The salvage-tech kit.** 20 to 30 reusable props, one at a time through the workbench: generator, transformer,
    battery, power pole, junction box, terminal, vending machine, antenna, container, camera, pipe, holographic sign.
    **Started 2026-12-20: 26 models in `tools/blender/salvage_kit.py`, `client/models/salvage/`, defined in
