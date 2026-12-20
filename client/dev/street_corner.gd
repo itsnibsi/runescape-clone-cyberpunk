@@ -150,10 +150,18 @@ func _validate() -> void:
 			report.call(on_ground and span < 15.0, "ground duct", "%s on the ground %s, %.1f m" % [c[2], on_ground, span])
 			continue
 		for end: Vector3 in [c[0], c[1]]:
-			var nearest := 1e9
-			for s in _plan_supports:
-				nearest = minf(nearest, end.distance_to(s))
-			report.call(nearest <= 1.5, "cable support", "%s end anchored %.1f m from a support" % [c[2], nearest])
+			# Anchored means: on a house wall (within 0.9 m of a front or side face), on the pole, or in the compound.
+			var why := ""
+			if end.distance_to(Vector3(14.2, 7.1, 7.6)) < 1.2:
+				why = "pole"
+			for h: Array in houses:
+				var local: Vector3 = Transform3D(Basis(Vector3.UP, h[4]), Vector3(h[0], 0, h[1])).affine_inverse() * end
+				if absf(local.x) < h[2] / 2.0 + 0.6 and absf(absf(local.z) - h[3] / 2.0) < 0.45 and end.y < 10.5:
+					why = "house wall"
+			if end.x > -21.0 and end.x < -14.0 and end.z > -5.5 and end.z < -0.5:
+				why = "compound"
+			report.call(why != "", "cable support", "%s end at (%.1f, %.1f, %.1f): %s" % [c[2], end.x, end.y, end.z,
+				why if why != "" else "IN THE AIR"])
 	# 5. The generator serves the row it stands by: close enough to cable (1.8-6 m), clear of the cart route.
 	for g: Vector3 in _plan_ground_gear:
 		var in_route := g.z > 0.5 and g.z < 3.2
@@ -590,6 +598,8 @@ func _rod(a: Vector3, b: Vector3, radius: float, material: Material) -> void:
 
 ## An overhead cable bundle: at least three strands, thick enough to see at gameplay distance.
 func _cable_bundle(a: Vector3, b: Vector3, sag: float) -> void:
+	# Registered here, not at each call: every bundle the scene draws is checked for anchors.
+	_plan_cables.append([a, b, "overhead", "air"])
 	var cable := _flat(Color.html("#2A2E33"), 0.65)
 	var perp := (b - a).cross(Vector3.UP)
 	perp = perp.normalized() if perp.length() > 0.001 else Vector3.RIGHT
@@ -617,10 +627,10 @@ func _cable_path(points: Array[Vector3]) -> void:
 func _salvage_pilot() -> void:
 	_compound()
 	# Generator + battery behind the market row they feed, against the south houses.
-	var generator := _place_salvage("salvage_generator", Vector3(5.8, 0.06, 9.8), PI + 0.2)
-	var battery := _place_salvage("salvage_battery_bank", Vector3(7.2, 0.06, 9.6), PI + 0.2)
-	_plan_ground_gear.append(Vector3(5.8, 0, 9.8))
-	_plan_ground_gear.append(Vector3(7.2, 0, 9.6))
+	var generator := _place_salvage("salvage_generator", Vector3(3.4, 0.06, 9.9), PI + 0.2)
+	var battery := _place_salvage("salvage_battery_bank", Vector3(4.8, 0.06, 9.9), PI + 0.2)
+	_plan_ground_gear.append(Vector3(3.4, 0, 9.9))
+	_plan_ground_gear.append(Vector3(4.8, 0, 9.9))
 	_retune_light(battery, Color.html("#00D9D0"), 0.35, 2.5)
 	if generator != null:
 		var pilot := OmniLight3D.new()
@@ -632,7 +642,7 @@ func _salvage_pilot() -> void:
 	# Generator to the pole base along the south footway: a short, visible run.
 
 	# The market row's power: generator -> a short ground duct behind the stalls -> the hero stall's post.
-	var trench: Array[Vector3] = [Vector3(6.2, 0.0, 9.9), Vector3(4.8, 0.0, 9.5), Vector3(3.5, 0.0, 9.2)]
+	var trench: Array[Vector3] = [Vector3(3.8, 0.0, 9.9), Vector3(3.5, 0.0, 9.2)]
 	_cable_path(trench)
 	for i in range(1, trench.size()):
 		_plan_cables.append([trench[i - 1], trench[i], "market duct %d" % i, "ground"])
@@ -662,16 +672,12 @@ func _salvage_pilot() -> void:
 	var vending := _place_salvage("salvage_vending", shop_at + shop_basis * Vector3(2.45, 0, 3.65), -0.11)
 	_retune_light(vending, Color.html("#FFC98A"), 0.55, 2.2)
 	# Overhead bundles follow the frontage: compound gantry -> stall row -> pole -> the lane and the south row.
-	_cable_bundle(Vector3(-17.5, 4.2, -1.2), Vector3(-12.5, 3.2, -3.3), 0.5)
-	_cable_bundle(Vector3(-12.5, 3.2, -3.3), Vector3(-8.5, 3.2, -3.3), 0.25)
-	_cable_bundle(Vector3(-8.5, 3.2, -3.3), Vector3(-4.5, 3.2, -3.3), 0.25)
 	# Overhead runs are anchored at both ends on a structure - compound, shop walls, pole crossarm - and kept
 	# short enough to be believable: two circuits, not one 24 m span hanging over the whole street.
 	for run: Array in [[Vector3(-16.0, 4.2, -1.2), Vector3(-13.8, 5.4, -6.3), 0.5],
 			[Vector3(10.0, 5.6, -8.1), Vector3(13.5, 7.1, 7.6), 0.9],
 			[Vector3(14.9, 7.1, 7.6), Vector3(18.0, 5.8, 10.0), 0.4]]:
 		_cable_bundle(run[0], run[1], run[2])
-		_plan_cables.append([run[0], run[1], "overhead", "air"])
 	# Every anchor the runs above use: compound gantry, shop wall, pole crossarm ends, south house wall.
 	for support: Vector3 in [Vector3(-16.0, 4.2, -1.2), Vector3(-13.8, 5.4, -6.3), Vector3(10.0, 5.6, -8.1),
 			Vector3(13.5, 7.1, 7.6), Vector3(14.9, 7.1, 7.6), Vector3(18.0, 5.8, 10.0)]:
