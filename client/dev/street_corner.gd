@@ -627,10 +627,10 @@ func _cable_path(points: Array[Vector3]) -> void:
 func _salvage_pilot() -> void:
 	_compound()
 	# Generator + battery behind the market row they feed, against the south houses.
-	var generator := _place_salvage("salvage_generator", Vector3(3.4, 0.06, 9.9), PI + 0.2)
-	var battery := _place_salvage("salvage_battery_bank", Vector3(4.8, 0.06, 9.9), PI + 0.2)
-	_plan_ground_gear.append(Vector3(3.4, 0, 9.9))
-	_plan_ground_gear.append(Vector3(4.8, 0, 9.9))
+	var generator := _place_salvage("salvage_generator", Vector3(2.4, 0.06, 9.6), PI + 0.2)
+	var battery := _place_salvage("salvage_battery_bank", Vector3(3.7, 0.06, 9.6), PI + 0.2)
+	_plan_ground_gear.append(Vector3(2.4, 0, 9.6))
+	_plan_ground_gear.append(Vector3(3.7, 0, 9.6))
 	_retune_light(battery, Color.html("#00D9D0"), 0.35, 2.5)
 	if generator != null:
 		var pilot := OmniLight3D.new()
@@ -642,7 +642,7 @@ func _salvage_pilot() -> void:
 	# Generator to the pole base along the south footway: a short, visible run.
 
 	# The market row's power: generator -> a short ground duct behind the stalls -> the hero stall's post.
-	var trench: Array[Vector3] = [Vector3(3.8, 0.0, 9.9), Vector3(3.5, 0.0, 9.2)]
+	var trench: Array[Vector3] = [Vector3(2.9, 0.0, 9.5), Vector3(3.5, 0.0, 9.2)]
 	_cable_path(trench)
 	for i in range(1, trench.size()):
 		_plan_cables.append([trench[i - 1], trench[i], "market duct %d" % i, "ground"])
