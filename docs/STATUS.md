@@ -12,8 +12,9 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   roof tech, mast and signs, with the before/after in `world/market-pilot-before-after.png` and the test verdict in
   `world/market-town.md` > The pilot pass. Then re-planned the corner on real street logic after your note that it
   was too crowded: the blueprint `world/blueprints/market-square.svg` (streets, frontages, market row with aisles,
-  a fenced utility compound, cables, section A-A) and the pilot scene rebuilt to it. The live market is not
-  re-laid yet.
+  a fenced utility compound, cables, section A-A) and the pilot scene rebuilt to it, then validated by a
+  `--check` clearance harness (22 rules) and a `--plan` top view after notes on lamps, puddles, smoke, frontage and
+  cables. The live market is not re-laid yet.
 - **The market town is in the game** (`plans/2026-12-16-first-street.md`, status playtest; `::tele market`), Pleasant Acres
   and Cokeworks are in the same art style, and most of the vision's "deciding what to do tonight" is built: skill ladders,
   pinned goals, quest marks (grey when you lack a level), a journal that says what you miss, "your life so far".

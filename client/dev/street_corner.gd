@@ -26,6 +26,13 @@ var _player: Node3D
 var _goal: Variant = null
 var _speed := WALK_SPEED
 var _walls: Array = []  # [world-to-house Transform3D, half footprint]
+## What the layout put where, for `--check` to validate the plan instead of trusting the eye.
+var _plan_stalls: Array[Vector3] = []
+var _plan_lamps: Array[Vector3] = []
+var _plan_supports: Array[Vector3] = []  # everything a cable is allowed to be anchored to
+var _plan_cables: Array = []  # [from, to, name]
+var _plan_mode := false
+var _env: Environment
 
 func _ready() -> void:
 	_rng.seed = 7
@@ -53,13 +60,90 @@ func _ready() -> void:
 			_distance = v[2]
 			if v.size() >= 6:
 				_target = Vector3(v[3], v[4], v[5])
+	var check := false
+	var shot := ""
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--walk="):
 			var to := arg.trim_prefix("--walk=").split_floats(",")
 			_goal = Vector3(to[0], 0.06, to[1])
 			_speed = RUN_SPEED
+		if arg == "--plan":
+			# A true plan view for comparing against the blueprint: orthographic, top-down, evenly lit.
+			_plan_mode = true
+			_rain.emitting = false
+			_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+			_camera.size = 52.0
+			_camera.position = Vector3(1, 72, -3)
+			_camera.rotation_degrees = Vector3(-90, 0, 0)
+			var over := DirectionalLight3D.new()
+			over.rotation_degrees = Vector3(-90, 0, 0)
+			over.light_energy = 1.6
+			over.light_color = Color(0.92, 0.94, 1.0)
+			add_child(over)
+			if _env != null:
+				_env.ambient_light_energy = 1.6
+		if arg == "--check":
+			check = true
 		if arg.begins_with("--shot="):
-			_shoot(arg.trim_prefix("--shot="))
+			shot = arg.trim_prefix("--shot=")
+	if check:
+		_validate()
+	if not shot.is_empty():
+		_shoot(shot)
+	elif check:
+		get_tree().quit(0)
+
+## Checks the built layout against the rules the blueprint draws, so a bad placement fails loudly
+## instead of being missed in a screenshot.
+func _validate() -> void:
+	# A two-slot counter (rules, failures): a lambda captures locals by value, but an array's contents are shared.
+	var count := [0, 0]
+	var report := func(ok: bool, rule: String, detail: String) -> void:
+		count[0] += 1
+		if not ok:
+			count[1] += 1
+		print("%s %-22s %s" % ["PASS" if ok else "FAIL", rule, detail])
+	# 1. The market row keeps a frontage walk: 3 m or more from every shop front it stands before.
+	var houses := [
+		[-9.5, -10.2, 9.0, 7.5, 0.13], [-19.6, -9.0, 8.0, 7.0, 0.04], [13.4, -11.6, 7.2, 7.0, -0.11],
+		[24.6, -9.6, 10.1, 8.0, 0.06], [-15.5, 12.4, 7.2, 7.0, PI - 0.07], [16.8, 14.0, 10.1, 8.0, PI + 0.17]]
+	for i in _plan_stalls.size():
+		var nearest := 1e9
+		for h: Array in houses:
+			var local: Vector3 = Transform3D(Basis(Vector3.UP, h[4]), Vector3(h[0], 0, h[1])).affine_inverse() * _plan_stalls[i]
+			if absf(local.x) < h[2] / 2.0:
+				nearest = minf(nearest, local.z - h[3] / 2.0)
+		report.call(nearest >= 3.0, "frontage walk", "stall %d clears the shop front by %.1f m" % [i + 1, nearest])
+	# 2. Customer aisle: the stall front to the cart route is 2.4 m or more.
+	for i in _plan_stalls.size():
+		var aisle := 3.3 - (_plan_stalls[i].z + 1.3)
+		report.call(aisle >= 2.4, "customer aisle", "stall %d has %.1f m to the cart route" % [i + 1, aisle])
+	# 3. Lamps stand out of the market strip and off the stalls.
+	for i in _plan_lamps.size():
+		var l := _plan_lamps[i]
+		var in_strip := l.x > -14.5 and l.x < -3.0 and l.z > -5.0 and l.z < 3.0
+		var nearest := 1e9
+		for s in _plan_stalls:
+			nearest = minf(nearest, l.distance_to(s))
+		report.call(not in_strip and nearest >= 2.5, "lamp placement", "lamp %d: in market strip %s, %.1f m to the nearest stall" % [i + 1, in_strip, nearest])
+	# 4a. Overhead cable ends are anchored to a support (pole, wall, compound); never left hanging.
+	# 4b. Ground runs are ducts: on the ground the whole way, in continuous short segments.
+	for c: Array in _plan_cables:
+		if c[3] == "ground":
+			var on_ground: bool = (c[0] as Vector3).y < 0.25 and (c[1] as Vector3).y < 0.25
+			var span: float = (c[0] as Vector3).distance_to(c[1])
+			report.call(on_ground and span < 12.0, "ground duct", "%s on the ground %s, %.1f m" % [c[2], on_ground, span])
+			continue
+		for end: Vector3 in [c[0], c[1]]:
+			var nearest := 1e9
+			for s in _plan_supports:
+				nearest = minf(nearest, end.distance_to(s))
+			report.call(nearest <= 1.5, "cable support", "%s end anchored %.1f m from a support" % [c[2], nearest])
+	# 5. Stall gaps: 0.8 to 1.2 m between neighbours.
+	for i in range(1, _plan_stalls.size()):
+		var gap := absf(_plan_stalls[i].x - _plan_stalls[i - 1].x) - 3.0
+		report.call(gap >= 0.8 and gap <= 1.2, "stall gap", "stalls %d-%d: %.1f m" % [i, i + 1, gap])
+	print("PLAN_CHECK: %s (%d rules, %d failed)" % ["OK" if count[1] == 0 else "FAIL", count[0], count[1]])
 
 func _shoot(path: String) -> void:
 	await get_tree().create_timer(4.0).timeout
@@ -70,6 +154,7 @@ func _shoot(path: String) -> void:
 
 func _sky() -> void:
 	var env := Environment.new()
+	_env = env
 	env.background_mode = Environment.BG_SKY
 	var sky := ProceduralSkyMaterial.new()
 	## Cold base light (art-direction pilot step 1): desaturated blue-grey `#2E3B47`, never global orange.
@@ -166,49 +251,61 @@ func _ground() -> void:
 	var puddle := _flat(Color.html("#5A6A76"), 0.04)
 	puddle.metallic = 0.15
 	for i in 26:
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = _rng.randf_range(0.5, 1.7)
-		mesh.bottom_radius = mesh.top_radius
-		mesh.height = 0.02
-		mesh.radial_segments = 11
-		mesh.material = puddle
-		var node := MeshInstance3D.new()
-		node.mesh = mesh
-		node.position = Vector3(_rng.randf_range(-24, 26), 0.105, _rng.randf_range(0.6, 7.0))
-		node.scale.z = _rng.randf_range(0.4, 0.8)
-		node.rotation.y = _rng.randf() * TAU
-		add_child(node)
-	# Pools where the light is: the same puddle mirror in front of the lit shop and the lit stall, stretched toward the camera.
-	for spot: Array in [[Vector3(10.6, 0.106, -6.6), 1.6], [Vector3(-6.2, 0.106, -0.6), 1.3], [Vector3(-9.6, 0.106, 1.4), 1.8]]:
-		var mirror := MeshInstance3D.new()
-		var disc := CylinderMesh.new()
-		disc.top_radius = spot[1]
-		disc.bottom_radius = spot[1]
-		disc.height = 0.02
-		disc.radial_segments = 15
-		disc.material = puddle
-		mirror.mesh = disc
-		mirror.position = spot[0]
-		mirror.scale = Vector3(0.8, 1.0, 1.5)
-		mirror.rotation.y = 0.5
-		add_child(mirror)
-	# Oil stains: near-black stretched decals that catch a hard specular streak, darker than the puddles.
+		_blob(Vector3(_rng.randf_range(-24, 26), 0.105, _rng.randf_range(0.6, 7.0)), _rng.randf_range(0.5, 1.4), puddle)
+	# Pools where the light is, in front of the lit shop and the lit stall.
+	for spot: Array in [[Vector3(10.6, 0.106, -6.6), 1.5], [Vector3(-6.2, 0.106, -0.6), 1.2], [Vector3(-9.6, 0.106, 1.4), 1.6]]:
+		_blob(spot[0], spot[1], puddle)
+	# Oil stains: near-black, irregular, catching a hard specular streak.
 	var oil := _flat(Color.html("#1C2023"), 0.18)
 	oil.metallic = 0.2
-	for spot: Array in [[Vector3(-6.5, 0.108, 3.5), 0.9], [Vector3(2.5, 0.108, 5.5), 1.1],
-			[Vector3(8.0, 0.108, 4.5), 0.8], [Vector3(-14.0, 0.108, 3.0), 0.7], [Vector3(1.0, 0.108, 1.8), 1.0]]:
-		var patch := MeshInstance3D.new()
-		var disc := CylinderMesh.new()
-		disc.top_radius = spot[1]
-		disc.bottom_radius = spot[1]
-		disc.height = 0.015
-		disc.radial_segments = 13
-		disc.material = oil
-		patch.mesh = disc
-		patch.position = spot[0]
-		patch.scale.z = 0.45
-		patch.rotation.y = _rng.randf() * TAU
-		add_child(patch)
+	for spot: Array in [[Vector3(-6.5, 0.108, 3.5), 0.8], [Vector3(2.5, 0.108, 5.5), 1.0],
+			[Vector3(8.0, 0.108, 4.5), 0.7], [Vector3(-14.0, 0.108, 3.0), 0.6], [Vector3(1.0, 0.108, 1.8), 0.9]]:
+		_blob(spot[0], spot[1], oil, 0.55)
+
+## An irregular flat blob (a puddle, an oil stain): a fan of triangles with a noisy outline,
+## so it reads as water sitting in the paving's low spots instead of a scaled disc.
+func _blob(at: Vector3, radius: float, material: Material, squash: float = 1.0) -> void:
+	var points := _rng.randi_range(11, 15)
+	var verts := PackedVector3Array([Vector3.ZERO])
+	var outline: Array[Vector2] = []
+	for i in points:
+		var a := TAU * i / points
+		var r := radius * _rng.randf_range(0.55, 1.0)
+		outline.append(Vector2(cos(a) * r, sin(a) * r * squash))
+	# A second, smaller lobe makes the outline lobed rather than merely jagged.
+	var lobe_at := outline[_rng.randi_range(0, points - 1)] * 0.55
+	var lobe := radius * _rng.randf_range(0.25, 0.45)
+	for p in outline:
+		verts.append(Vector3(p.x, 0, p.y))
+	verts.append(Vector3(lobe_at.x + lobe, 0, lobe_at.y))
+	verts.append(Vector3(lobe_at.x - lobe * 0.4, 0, lobe_at.y - lobe * 0.8))
+	var indices := PackedInt32Array()
+	for i in points:
+		indices.append_array([0, i + 1, (i + 1) % points + 1])
+	var last := verts.size() - 1
+	var nearest := 0
+	for i in points:
+		if Vector2(verts[i + 1].x, verts[i + 1].z).distance_to(lobe_at) < Vector2(verts[nearest + 1].x, verts[nearest + 1].z).distance_to(lobe_at):
+			nearest = i
+	indices.append_array([nearest + 1, last - 1, last])
+	var normals := PackedVector3Array()
+	normals.resize(verts.size())
+	normals.fill(Vector3.UP)
+	if material is StandardMaterial3D:
+		(material as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, material)
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.position = at
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
 
 func _place(model: String, at: Vector3, turn: float) -> Node3D:
 	var scene: PackedScene = load("res://models/town/%s.glb" % model)
@@ -355,6 +452,9 @@ func _town() -> void:
 		if dims[2]:
 			var front: Vector3 = Basis(Vector3.UP, h[2]) * Vector3(0, 2.3, 5.2)
 			_light(h[1] + front, Color.html("#FFC98A"), 1.05, 5.5)
+		# Smoke only where there is a chimney, on the three houses nearest the frame.
+		if hi < 3:
+			_smoke_from_chimney(house, dims[0], dims[1])
 		match hi:
 			0:  # ochre shop, left of frame: roof dish and a junction box by the door
 				_salvage_child(house, "salvage_antenna_dish", Vector3(-1.8, 9.5, 0.0), 0.5)
@@ -366,26 +466,29 @@ func _town() -> void:
 			5:  # clay house, south-east foreground: roof AC breaking the roofline
 				_roof_ac(house, Vector3(-2.4, 9.4, 0.8), 0.3)
 		hi += 1
-	# One market row on one line, backs to the shops, 1 m between stalls, facing the square (south).
-	var stalls := [["stall_red", Vector3(-12.5, 0, -2.9)], ["stall_blue", Vector3(-8.5, 0, -2.9)],
-		["stall_gold", Vector3(-4.5, 0, -2.9)]]
+	# One market row on one line in the square, 4+ m of frontage walk to the shops, 1 m between stalls,
+	# facing south (turn 0). It stands in the shared surface, not on the frontage.
+	var stalls := [["stall_red", Vector3(-12.5, 0, -0.9)], ["stall_blue", Vector3(-8.5, 0, -0.9)],
+		["stall_gold", Vector3(-4.5, 0, -0.9)]]
 	var si := 0
 	for s: Array in stalls:
-		# Facing south into the square (turn 0), a few degrees off true like a real stall row.
 		var stall := _place(s[0], s[1], _rng.randf_range(-0.03, 0.03))
 		_dim_glow(stall, 0.6)
 		# Every stall has a caged fixture; only the hero stall is lit (the generator feeds just it).
 		_caged_light(stall, Vector3(0, 2.12, 0.95), 2.4 if si == 2 else 0.0, 6.0)
+		_plan_stalls.append(s[1])
+		if si == 2:
+			_plan_supports.append(s[1] + Vector3(0, 0, -1.3))  # the hero stall's back post, where the ground cable lands
 		si += 1
-	# Lamps on the kerb, arm over the road, 12-15 m apart; one dead.
-	var lamps := [[Vector3(-10, 0, 0.2), 0.0], [Vector3(12, 0, 0.2), 0.0], [Vector3(22, 0, 0.2), 0.0],
-		[Vector3(-2, 0, 6.8), PI], [Vector3(16, 0, 6.8), PI]]
+	# Lamps only at the square's edges and up the lane: never in the market strip or in front of a stall.
+	var lamps := [[Vector3(-4, 0, 6.9), PI], [Vector3(22, 0, 6.9), PI], [Vector3(7.0, 0, -14), -PI / 2]]
 	var li := 0
 	for l: Array in lamps:
 		var lamp_node := _place("lamp_tall", l[0], l[1])
 		_dim_glow(lamp_node, 0.8)
-		if li != 4:
+		if li != 2:
 			_light(l[0] + Basis(Vector3.UP, l[1]) * Vector3(0, 7.0, 1.5), Color.html("#FF8C38"), 3.1, 11.0)
+		_plan_lamps.append(l[0])
 		li += 1
 
 ## A caged work light: bare fixture, hard amber pool, cage bars in front of the lamp.
@@ -499,9 +602,12 @@ func _salvage_pilot() -> void:
 		pilot.light_energy = 0.9
 		pilot.omni_range = 3.0
 		generator.add_child(pilot)
-	# Ground cable, in frame the whole way: generator to the lit stall's leg.
-	_cable_path([Vector3(-15.3, 0.0, -3.2), Vector3(-14.0, 0.0, -4.3), Vector3(-10.0, 0.0, -4.3),
-		Vector3(-6.2, 0.0, -4.0), Vector3(-4.6, 0.0, -2.2)])
+	# Ground cable, in frame the whole way: generator -> along the shop frontage -> the lit stall's back post.
+	var trench: Array[Vector3] = [Vector3(-15.3, 0.0, -3.2), Vector3(-14.3, 0.0, -5.6),
+		Vector3(-4.7, 0.0, -5.6), Vector3(-4.6, 0.0, -2.2)]
+	_cable_path(trench)
+	for i in range(1, trench.size()):
+		_plan_cables.append([trench[i - 1], trench[i], "ground %d" % i, "ground"])
 	# The corner pole on the south footway: the only place a bundle crosses the street.
 	var pole := _place_salvage("salvage_power_pole", Vector3(14.2, 0.0, 7.6), PI)
 	_retune_light(pole, Color.html("#FF8C38"), 0.0, 1.0)
@@ -531,9 +637,17 @@ func _salvage_pilot() -> void:
 	_cable_bundle(Vector3(-17.5, 4.2, -1.2), Vector3(-12.5, 3.2, -3.3), 0.5)
 	_cable_bundle(Vector3(-12.5, 3.2, -3.3), Vector3(-8.5, 3.2, -3.3), 0.25)
 	_cable_bundle(Vector3(-8.5, 3.2, -3.3), Vector3(-4.5, 3.2, -3.3), 0.25)
-	_cable_bundle(Vector3(-4.5, 3.2, -3.3), Vector3(14.2, 6.9, 7.6), 1.3)
-	_cable_bundle(Vector3(14.2, 6.9, 7.6), Vector3(18.0, 5.8, 9.6), 0.4)
-	_cable_bundle(Vector3(14.2, 6.9, 7.6), Vector3(26.0, 6.4, 7.6), 0.8)
+	# Overhead runs are anchored at both ends on a structure - compound, shop walls, pole - never resting on a stall.
+	for run: Array in [[Vector3(-16.0, 4.2, -1.2), Vector3(-13.8, 5.4, -6.3), 0.5],
+			[Vector3(-13.8, 5.4, -6.3), Vector3(10.0, 5.6, -8.1), 1.1],
+			[Vector3(10.0, 5.6, -8.1), Vector3(14.2, 6.9, 7.6), 0.9],
+			[Vector3(14.2, 6.9, 7.6), Vector3(18.0, 5.8, 10.0), 0.4]]:
+		_cable_bundle(run[0], run[1], run[2])
+		_plan_cables.append([run[0], run[1], "overhead", "air"])
+	# Every anchor the runs above use: compound gantry, two shop walls, the pole, the south house wall.
+	for support: Vector3 in [Vector3(-16.0, 4.2, -1.2), Vector3(-13.8, 5.4, -6.3), Vector3(10.0, 5.6, -8.1),
+			Vector3(14.2, 6.9, 7.6), Vector3(18.0, 5.8, 10.0)]:
+		_plan_supports.append(support)
 	# Comms mast inside the compound, beacon above the roofline.
 	var mast := _place_salvage("salvage_comms_mast", Vector3(-19.7, 0.0, -4.2), 0.4, 1.0)
 	if mast != null:
@@ -650,39 +764,47 @@ func _clutter() -> void:
 				var side := _rng.randf_range(0.45, 0.75)
 				_slab(at + Vector3(0, side / 2.0 + 0.05, 0), Vector3.ONE * side, _rng.randf() * 1.5,
 					_flat(Color(0.22, 0.15, 0.08).lightened(_rng.randf() * 0.12), 0.9))
-	for stack: Vector3 in [Vector3(-5.7, 9.3, -11.6), Vector3(16.6, 9.0, -13.2), Vector3(-19.0, 9.2, 13.6)]:
-		var smoke := GPUParticles3D.new()
-		smoke.amount = 40
-		smoke.lifetime = 6.0
-		smoke.preprocess = 6.0
-		smoke.position = stack
-		var process := ParticleProcessMaterial.new()
-		process.direction = Vector3(0.45, 1, 0.1)
-		process.spread = 9.0
-		process.initial_velocity_min = 0.7
-		process.initial_velocity_max = 1.3
-		process.gravity = Vector3(0.22, 0.12, 0)
-		process.scale_min = 0.7
-		process.scale_max = 1.8
-		var fade := Gradient.new()
-		fade.set_color(0, Color(0.45, 0.42, 0.45, 0.22))
-		fade.set_color(1, Color(0.45, 0.42, 0.45, 0.0))
-		var ramp := GradientTexture1D.new()
-		ramp.gradient = fade
-		process.color_ramp = ramp
-		smoke.process_material = process
-		var puff := SphereMesh.new()
-		puff.radius = 0.55
-		puff.height = 1.1
-		puff.radial_segments = 8
-		puff.rings = 4
-		var material := StandardMaterial3D.new()
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.vertex_color_use_as_albedo = true
-		material.roughness = 1.0
-		puff.material = material
-		smoke.draw_pass_1 = puff
-		add_child(smoke)
+## Smoke from a real chimney top, never floating over a roof: the house kit's stovepipe is at
+## local (w*0.45, ridge+1.38, -d*0.35) with its cap just above, so the plume starts there.
+func _smoke_from_chimney(house: Node3D, width: float, depth: float) -> void:
+	if house == null:
+		return
+	var w := width / 2.0
+	var d := depth / 2.0
+	var ridge := 6.3 + 0.6269 * (d + 0.55)
+	var top := house.to_global(Vector3(w * 0.45, ridge + 1.5, -d * 0.35))
+	var smoke := GPUParticles3D.new()
+	smoke.amount = 40
+	smoke.lifetime = 6.0
+	smoke.preprocess = 6.0
+	smoke.position = top
+	var process := ParticleProcessMaterial.new()
+	process.direction = Vector3(0.45, 1, 0.1)
+	process.spread = 9.0
+	process.initial_velocity_min = 0.7
+	process.initial_velocity_max = 1.3
+	process.gravity = Vector3(0.22, 0.12, 0)
+	process.scale_min = 0.7
+	process.scale_max = 1.8
+	var fade := Gradient.new()
+	fade.set_color(0, Color(0.45, 0.42, 0.45, 0.22))
+	fade.set_color(1, Color(0.45, 0.42, 0.45, 0.0))
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	process.color_ramp = ramp
+	smoke.process_material = process
+	var puff := SphereMesh.new()
+	puff.radius = 0.55
+	puff.height = 1.1
+	puff.radial_segments = 8
+	puff.rings = 4
+	var material := StandardMaterial3D.new()
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	material.roughness = 1.0
+	puff.material = material
+	smoke.draw_pass_1 = puff
+	add_child(smoke)
 
 ## A stand-in for the thing nobody understands: a broken arc of hull, a third of a kilometre tall, out in the haze.
 func _landmark() -> void:
@@ -773,8 +895,9 @@ func _process(delta: float) -> void:
 		if here.distance_squared_to(ahead) > 0.0001:
 			walker.node.rotation.y = atan2(ahead.x - here.x, ahead.z - here.z)
 	_walk_player(delta)
-	var away := Vector3(sin(_yaw) * cos(_pitch), sin(_pitch), cos(_yaw) * cos(_pitch))
-	_camera.look_at_from_position(_target + away * _distance, _target)
+	if not _plan_mode:
+		var away := Vector3(sin(_yaw) * cos(_pitch), sin(_pitch), cos(_yaw) * cos(_pitch))
+		_camera.look_at_from_position(_target + away * _distance, _target)
 
 func _blocked(at: Vector3) -> bool:
 	for wall: Array in _walls:
