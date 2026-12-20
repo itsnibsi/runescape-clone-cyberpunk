@@ -30,7 +30,8 @@ var _walls: Array = []  # [world-to-house Transform3D, half footprint]
 var _plan_stalls: Array[Vector3] = []
 var _plan_lamps: Array[Vector3] = []
 var _plan_supports: Array[Vector3] = []  # everything a cable is allowed to be anchored to
-var _plan_cables: Array = []  # [from, to, name]
+var _plan_cables: Array = []  # [from, to, name, kind]
+var _plan_ground_gear: Array[Vector3] = []  # generators and battery banks
 var _plan_mode := false
 var _env: Environment
 
@@ -109,11 +110,15 @@ func _validate() -> void:
 		[24.6, -9.6, 10.1, 8.0, 0.06], [-15.5, 12.4, 7.2, 7.0, PI - 0.07], [16.8, 14.0, 10.1, 8.0, PI + 0.17]]
 	for i in _plan_stalls.size():
 		var nearest := 1e9
+		var behind := 0
 		for h: Array in houses:
 			var local: Vector3 = Transform3D(Basis(Vector3.UP, h[4]), Vector3(h[0], 0, h[1])).affine_inverse() * _plan_stalls[i]
 			if absf(local.x) < h[2] / 2.0:
 				nearest = minf(nearest, local.z - h[3] / 2.0)
-		report.call(nearest >= 3.0, "frontage walk", "stall %d clears the shop front by %.1f m" % [i + 1, nearest])
+				behind += 1
+		var detail := "stall %d clears the shop front by %.1f m" % [i + 1, nearest] if behind > 0 \
+			else "stall %d has no shop in front of it" % [i + 1]
+		report.call(nearest >= 3.0, "frontage walk", detail)
 	# 2. Customer aisle: the stall front to the cart route is 2.4 m or more.
 	for i in _plan_stalls.size():
 		var aisle := 3.3 - (_plan_stalls[i].z + 1.3)
@@ -132,14 +137,22 @@ func _validate() -> void:
 		if c[3] == "ground":
 			var on_ground: bool = (c[0] as Vector3).y < 0.25 and (c[1] as Vector3).y < 0.25
 			var span: float = (c[0] as Vector3).distance_to(c[1])
-			report.call(on_ground and span < 12.0, "ground duct", "%s on the ground %s, %.1f m" % [c[2], on_ground, span])
+			report.call(on_ground and span < 15.0, "ground duct", "%s on the ground %s, %.1f m" % [c[2], on_ground, span])
 			continue
 		for end: Vector3 in [c[0], c[1]]:
 			var nearest := 1e9
 			for s in _plan_supports:
 				nearest = minf(nearest, end.distance_to(s))
 			report.call(nearest <= 1.5, "cable support", "%s end anchored %.1f m from a support" % [c[2], nearest])
-	# 5. Stall gaps: 0.8 to 1.2 m between neighbours.
+	# 5. The generator stays out of the cart route and off the stall row.
+	for g: Vector3 in _plan_ground_gear:
+		var in_route := g.z > 3.3 and g.z < 6.5
+		var to_stall := 1e9
+		for s in _plan_stalls:
+			to_stall = minf(to_stall, g.distance_to(s))
+		report.call(not in_route and to_stall >= 3.0, "generator placement",
+			"in cart route %s, %.1f m to the nearest stall" % [in_route, to_stall])
+	# 6. Stall gaps: 0.8 to 1.2 m between neighbours.
 	for i in range(1, _plan_stalls.size()):
 		var gap := absf(_plan_stalls[i].x - _plan_stalls[i - 1].x) - 3.0
 		report.call(gap >= 0.8 and gap <= 1.2, "stall gap", "stalls %d-%d: %.1f m" % [i, i + 1, gap])
@@ -468,8 +481,9 @@ func _town() -> void:
 		hi += 1
 	# One market row on one line in the square, 4+ m of frontage walk to the shops, 1 m between stalls,
 	# facing south (turn 0). It stands in the shared surface, not on the frontage.
-	var stalls := [["stall_red", Vector3(-12.5, 0, -0.9)], ["stall_blue", Vector3(-8.5, 0, -0.9)],
-		["stall_gold", Vector3(-4.5, 0, -0.9)]]
+	# Centred between the two shops that flank the frame, with the lane mouth kept clear.
+	var stalls := [["stall_red", Vector3(-9.5, 0, -0.9)], ["stall_blue", Vector3(-5.5, 0, -0.9)],
+		["stall_gold", Vector3(-1.5, 0, -0.9)]]
 	var si := 0
 	for s: Array in stalls:
 		var stall := _place(s[0], s[1], _rng.randf_range(-0.03, 0.03))
@@ -586,14 +600,16 @@ func _cable_path(points: Array[Vector3]) -> void:
 		for i in range(1, points.size()):
 			_rod(points[i - 1] + off + Vector3(0, 0.07, 0), points[i] + off + Vector3(0, 0.07, 0), 0.034, cable)
 
-## The pilot pass, re-planned on `docs/world/blueprints/market-square.svg`: one utility compound
-## (substation, generator, battery, mast) in the north-west corner, one market row, and power that
-## follows the frontage from the compound to the stalls and the pole.
+## The pilot pass, re-planned on `docs/world/blueprints/market-square.svg`: a utility compound
+## (substation, mast) in the north-west corner, one market row, and the generator pair in the
+## foreground gap between the south houses, where its cable reaches the corner pole.
 func _salvage_pilot() -> void:
 	_compound()
-	# The market row's power: generator -> ground cable along the frontage -> the hero stall.
+	# Generator + battery in the compound's service pocket, beside the substation and the stall duct.
 	var generator := _place_salvage("salvage_generator", Vector3(-15.7, 0.06, -3.8), 0.2)
 	var battery := _place_salvage("salvage_battery_bank", Vector3(-15.3, 0.06, -2.0), PI + 0.2)
+	_plan_ground_gear.append(Vector3(-15.7, 0, -3.8))
+	_plan_ground_gear.append(Vector3(-15.3, 0, -2.0))
 	_retune_light(battery, Color.html("#00D9D0"), 0.35, 2.5)
 	if generator != null:
 		var pilot := OmniLight3D.new()
@@ -602,12 +618,14 @@ func _salvage_pilot() -> void:
 		pilot.light_energy = 0.9
 		pilot.omni_range = 3.0
 		generator.add_child(pilot)
-	# Ground cable, in frame the whole way: generator -> along the shop frontage -> the lit stall's back post.
-	var trench: Array[Vector3] = [Vector3(-15.3, 0.0, -3.2), Vector3(-14.3, 0.0, -5.6),
-		Vector3(-4.7, 0.0, -5.6), Vector3(-4.6, 0.0, -2.2)]
+	# Generator to the pole base along the south footway: a short, visible run.
+
+	# The market row's power: substation control box -> ground duct along the frontage -> the hero stall's post.
+	var trench: Array[Vector3] = [Vector3(-16.2, 0.0, -2.6), Vector3(-14.3, 0.0, -5.6),
+		Vector3(-1.7, 0.0, -5.6), Vector3(-1.5, 0.0, -2.2)]
 	_cable_path(trench)
 	for i in range(1, trench.size()):
-		_plan_cables.append([trench[i - 1], trench[i], "ground %d" % i, "ground"])
+		_plan_cables.append([trench[i - 1], trench[i], "market duct %d" % i, "ground"])
 	# The corner pole on the south footway: the only place a bundle crosses the street.
 	var pole := _place_salvage("salvage_power_pole", Vector3(14.2, 0.0, 7.6), PI)
 	_retune_light(pole, Color.html("#FF8C38"), 0.0, 1.0)

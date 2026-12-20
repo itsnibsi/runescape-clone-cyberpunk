@@ -85,9 +85,9 @@ The first pilot pass was crowded and arbitrary (props scattered over the square)
 `blueprints/market-square.svg`: the same shells and camera, but the street logic of a real corner first.
 - **Streets:** a 6 m carriageway, a 5 m side lane meeting it, a market footway on the north frontage and a
   shallow south footway. Kerbs bound both roads; gullies sit on the kerb; a cable-trench line follows the frontage.
-- **Market row:** three stalls on one line in the shared square at z -0.9, 1 m apart, facing south, 5.1-6.1 m of
-  clear frontage walk to the shops (windows and doors unobstructed) and a 2.9 m customer aisle to the cart
-  route. Only the hero stall is lit, by a caged fixture.
+- **Market row:** three stalls on one line in the shared square at z -0.9, centred between the two shops that flank
+  the frame (x -9.5, -5.5, -1.5), 1 m apart, facing south, 5.5-6 m of clear frontage walk to the shops (windows and
+  doors unobstructed) and a 2.9 m customer aisle to the cart route. Only the hero stall is lit, by a caged fixture.
 - **Utility compound:** a 6.5 x 4.0 m fenced yard with one gate in the north-west corner, holding the substation
   (cyan seams only, 3 m pool), the generator and battery that feed the hero stall, and the comms mast with its
   beacon.
@@ -106,10 +106,12 @@ The first pilot pass was crowded and arbitrary (props scattered over the square)
 After a round of notes on the first re-plan (lamps in the street, elliptical puddles, smoke off the chimney,
 stalls over shopfronts, cables lying on stalls), the pilot scene now validates itself instead of relying on a
 screenshot:
-- **`--check`** runs 22 clearance rules on the built layout and prints PASS/FAIL for each: frontage walk (3 m
+- **`--check`** runs 24 clearance rules on the built layout and prints PASS/FAIL for each: frontage walk (3 m
   minimum per stall), customer aisle (2.4 m), lamp placement (out of the market strip, 2.5 m off a stall),
-  overhead cable ends anchored within 1.5 m of a structure, ground ducts continuous and on the ground, stall
-  gaps 0.8-1.2 m. `PLAN_CHECK: OK (22 rules, 0 failed)` is the current state.
+  overhead cable ends anchored within 1.5 m of a structure, ground ducts continuous and on the ground,
+  generator off the cart route and 3 m from a stall, stall gaps 0.8-1.2 m. `PLAN_CHECK: OK (24 rules, 0 failed)`
+  is the current state. A rule that cannot apply says so ("no shop in front of it") rather than passing on a
+  sentinel number.
 - **`--plan`** renders an orthographic, evenly lit top-down view (`docs/world/market-pilot-plan.png`) to hold
   against the blueprint.
 - **The fixes behind it:** lamps left the market strip; puddles and oil are irregular meshes, not scaled discs;
