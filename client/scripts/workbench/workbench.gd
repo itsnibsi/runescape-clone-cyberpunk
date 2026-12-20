@@ -3,6 +3,7 @@ extends Node3D
 ## into the game. It only looks. What is shown reloads by itself when its files change. Docs: `docs/tech/godot-tools.md`.
 
 const Loader := preload("res://scripts/workbench/loader.gd")
+const Walk := preload("res://scripts/workbench/walk.gd")
 const Builders := preload("res://scripts/workbench/builders.gd")
 const WorldView := preload("res://scripts/world_view.gd")
 const CameraRig := preload("res://scripts/camera_rig.gd")
@@ -49,6 +50,9 @@ var _builders := Builders.new()
 var _departure: Node = Departure.new()
 var _fingerprint := ""
 var _show_text := ""
+## Someone walking about in the set, or null.
+var _walk: Walk
+var _panel := CanvasLayer.new()
 var _poll := 0.0
 var _loop_time := 0.0
 var _materials := {}
@@ -126,7 +130,13 @@ func _from_command_line() -> void:
 	var shot := ""
 	var view_from: PackedFloat64Array = []
 	var up := 0.0
+	var walking := false
+	var walk_to := PackedFloat64Array()
 	for arg: String in OS.get_cmdline_user_args():
+		if arg == "--walk":
+			walking = true
+		if arg.begins_with("--walk-to="):
+			walk_to = arg.trim_prefix("--walk-to=").split_floats(",")
 		if arg.begins_with("--set="):
 			var wanted := _named(arg.trim_prefix("--set="))
 			if not wanted.is_empty():
@@ -142,16 +152,48 @@ func _from_command_line() -> void:
 		_yaw = deg_to_rad(view_from[2])
 		_pitch = deg_to_rad(view_from[3])
 		_distance = view_from[4]
+	if walking:
+		set_walking(true)
+		if _walk != null and view_from.size() == 5:
+			_walk.yaw = _yaw
+			_walk.pitch = _pitch
+			_walk.distance = _distance
+		if _walk != null and walk_to.size() == 2:
+			_walk.go(Vector2(walk_to[0], walk_to[1]))
 	if not shot.is_empty():
-		_shoot(shot)
+		_shoot(shot, 7.0 if walk_to.size() == 2 else 2.5)
 
-func _shoot(to: String) -> void:
+## Walk in the set on the bench, if it says where one may (see `walk.gd`), or stop walking.
+func set_walking(on: bool) -> void:
+	if _walk != null:
+		_walk.stop()
+		_walk = null
+		_player.visible = _player_box.button_pressed
+		_grid.visible = _grid_box.button_pressed
+		_panel.visible = true
+	if not on or subject == null or path.get_extension() != "json":
+		return
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not data is Dictionary or not data.get("walk") is Dictionary:
+		_say("This set has nowhere to walk")
+		return
+	get_viewport().gui_release_focus()
+	_panel.visible = false
+	_grid.visible = false
+	_player.visible = true
+	_walk = Walk.new()
+	add_child(_walk)
+	_walk.start(_camera, subject, _player, data.walk)
+
+func _shoot(to: String, after: float) -> void:
 	for child: Node in get_children():
 		if child is CanvasLayer:
 			child.visible = false
-	_player.visible = false
+	_player.visible = _walk != null
 	_grid.visible = false
-	await get_tree().create_timer(2.5).timeout
+	await get_tree().create_timer(after).timeout
+	if _walk != null:
+		print("WORKBENCH_WALK:at %s, %d fps" % [_walk.where(), Engine.get_frames_per_second()])
 	await RenderingServer.frame_post_draw
 	var error := get_viewport().get_texture().get_image().save_png(to)
 	print("WORKBENCH_SHOT:%s %s" % [to, error_string(error)])
@@ -189,6 +231,7 @@ func show_subject(subject_path: String, keep_camera := false) -> bool:
 		return false
 	problem = ""
 	_departure.cancel()
+	set_walking(false)
 	if subject != null:
 		_stage.remove_child(subject)
 		subject.queue_free()
@@ -399,9 +442,10 @@ func _process(delta: float) -> void:
 	if _poll >= POLL_SECONDS:
 		_poll = 0.0
 		poll()
-	_fly(delta / Engine.time_scale)
-	var tilt := Basis.from_euler(Vector3(-_pitch, _yaw, 0.0))
-	_camera.transform = Transform3D(tilt, _target + tilt * Vector3(0.0, 0.0, _distance))
+	if _walk == null:
+		_fly(delta / Engine.time_scale)
+		var tilt := Basis.from_euler(Vector3(-_pitch, _yaw, 0.0))
+		_camera.transform = Transform3D(tilt, _target + tilt * Vector3(0.0, 0.0, _distance))
 	var player := _animation_player()
 	if player != null and not _pause_box.button_pressed and player.current_animation_length > 0.0:
 		_scrub.set_value_no_signal(player.current_animation_position / player.current_animation_length)
@@ -428,6 +472,11 @@ func _fly(seconds: float) -> void:
 	_target += way.limit_length(1.0) * maxf(_distance, 3.0) * FLY_SPEED * fast * seconds
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_V:
+		set_walking(_walk == null)
+		return
+	if _walk != null:
+		return
 	if event is InputEventMouseButton and event.pressed:
 		get_viewport().gui_release_focus()
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -518,13 +567,12 @@ func arrive() -> void:
 # The panel.
 
 func _build_panel() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
+	add_child(_panel)
 	var frame_box := PanelContainer.new()
 	frame_box.theme = UiTheme.theme()
 	frame_box.anchor_bottom = 1.0
 	frame_box.offset_right = 330.0
-	layer.add_child(frame_box)
+	_panel.add_child(frame_box)
 	var column := VBoxContainer.new()
 	frame_box.add_child(column)
 	_filter.placeholder_text = "Find a model..."
@@ -618,7 +666,7 @@ func _build_panel() -> void:
 	_status.custom_minimum_size = Vector2(300, 60)
 	column.add_child(_status)
 	var hint := Label.new()
-	hint.text = "WASD to fly, E and Q up and down, Shift faster. Drag to orbit, right-drag to move, scroll to zoom, F to frame."
+	hint.text = "WASD to fly, E and Q up and down, Shift faster. Drag to orbit, right-drag to move, scroll to zoom, F to frame. V walks in a set that allows it."
 	hint.theme_type_variation = &"Note"
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size.x = 300

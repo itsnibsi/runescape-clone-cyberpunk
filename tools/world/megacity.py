@@ -591,7 +591,23 @@ def set_json(d):
     for i in d.items + backdrop():
         items.append({"model": f"{MODEL_DIR}/{i['model']}.glb", "at": [round(i["x"], 2), round(i["z"], 2)],
                       "turn": i["turn"], "up": i["up"]})
-    return {"view": [63, 55, 68, 30, 230], "look": "night", "lights": lights(d), "items": items}
+    return {"view": [63, 55, 68, 30, 230], "look": "night", "walk": walk(d), "lights": lights(d), "items": items}
+
+
+def walk(d):
+    """Where someone on the workbench may walk: everything on the ground that is solid, and the piers."""
+    blocked = [footprint(i) for i in d.items if CATALOG[i["model"]]["kind"] not in ("flat", "skyline", "viaduct", "elevated")]
+    for i in d.items:
+        x, z = i["x"], i["z"]
+        if i["model"].startswith("highway"):
+            blocked.append((x - 12.6, z - 0.45, x - 11.4, z + 0.45))
+        elif i["model"] == "viaduct":
+            for px in (-4.45, 4.45):
+                for pz in (-9.2, 9.2):
+                    blocked.append((x + px - 0.6, z + pz - 0.9, x + px + 0.6, z + pz + 0.9))
+        elif i["model"] == "viaduct_fallen":
+            blocked.append(footprint(i))
+    return {"start": [30.5, 59.5], "size": [int(SIZE[0]), int(SIZE[1])], "blocked": [[round(v, 2) for v in b] for b in blocked]}
 
 
 def main():

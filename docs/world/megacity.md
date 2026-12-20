@@ -12,6 +12,15 @@ godot --path client res://workbench.tscn -- --set=megacity.json
 Add `--view=east,south,yaw,pitch,distance --up=2 --shot=<absolute.png>` for a picture without a hand on the mouse.
 The plan drawing is `megacity-plan.svg` (north up, pink ticks show which way a front faces).
 
+## Walk in it
+Press `V` in the workbench (or start with `-- --set=megacity.json --walk`): left click walks, `WASD` or a middle or
+right drag turns, scroll zooms, with the game camera's limits (5 to 32 m, 20 to 80 degrees). Two proposals for a tall
+city, each switchable to compare:
+- `X` **cutaway**: what stands between the camera and you is cut away, and storeys over the line of sight are sliced off.
+- `T` **tilt up close**: zooming in drops the camera towards the street and looks up (by 16 m it is the normal tilt).
+
+At 1080p on the development machine it ran at 58 to 81 fps. Neither idea is in the game.
+
 ## What stands there
 Founders Road crosses Cistern Street between megablocks 40 to 100 m tall: shops at street level, a podium of flats with
 homes bolted to the face, towers stepped back above, stacked signs and advertising walls. An expressway runs on piers
@@ -35,5 +44,5 @@ The ground (lanes, markings, kerbs, footways) and the wires are built from the s
 ## Not done
 - Nothing is in the game: the game's maps are square tiles with one height, so the expressway, bridges and balconies are
   scenery there, and roads turn only at right angles.
-- No people, vehicles that move, rain, interiors or collision.
-- Far-off blocks repeat six models; more variants before any of it ships. Frame rate has not been measured.
+- No people, vehicles that move, rain or interiors; collision is the walk mode's flat grid only.
+- Far-off blocks repeat six models; more variants before any of it ships.
