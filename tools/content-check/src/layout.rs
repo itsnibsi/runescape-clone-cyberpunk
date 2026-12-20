@@ -13,8 +13,9 @@ use std::path::Path;
 const SIZE: i32 = 64;
 /// A walkable tile whose corners differ by this many steps (a quarter metre each) or more is a steep walk.
 const STEEP_STEPS: i32 = 3;
-/// Rail and tram track wants to be gentle: most a track may climb in one tile, in metres.
-const TRACK_GRADE_M: f32 = 0.30;
+/// Rail and tram track wants to be gentle: most a track may climb in one tile (a metre), in metres. Trams manage about
+/// 10 %, heavy rail far less.
+const TRACK_GRADE_M: f32 = 0.10;
 /// A one-tile-wide corridor this many tiles long is a pinch.
 const PINCH_RUN: usize = 5;
 
@@ -305,7 +306,12 @@ pub fn run(
     }
     let rail_tiles: HashSet<(i32, i32)> = footprints
         .iter()
-        .filter(|(i, _)| ground_objects[*i].key == "object.rail")
+        .filter(|(i, _)| {
+            let key: &str = &ground_objects[*i].key;
+            key == "object.rail"
+                || key == "object.line_rail"
+                || key.starts_with("object.line_track")
+        })
         .flat_map(|(_, fp)| {
             (0..fp.width).flat_map(move |dx| (0..fp.length).map(move |dy| (fp.x + dx, fp.y + dy)))
         })
@@ -365,9 +371,17 @@ pub fn run(
             .objects
             .iter()
             .filter(|o| o.plane == 0 && within(o.x, o.y))
-            .filter(|o| defs.objects.get(&o.key).is_some_and(|d| !d.options.is_empty()))
+            .filter(|o| {
+                defs.objects
+                    .get(&o.key)
+                    .is_some_and(|d| !d.options.is_empty())
+            })
             .count();
-        let npcs = map.npcs.iter().filter(|o| o.plane == 0 && within(o.x, o.y)).count();
+        let npcs = map
+            .npcs
+            .iter()
+            .filter(|o| o.plane == 0 && within(o.x, o.y))
+            .count();
         if things + npcs == 0 {
             continue;
         }
@@ -401,7 +415,11 @@ pub fn run(
     for (i, fp) in &footprints {
         let o = ground_objects[*i];
         let def = &defs.objects[&o.key];
-        if def.options.is_empty() || !def.blocks_walk || o.key.contains("grey_") || !inside(area, fp.x, fp.y) {
+        if def.options.is_empty()
+            || !def.blocks_walk
+            || o.key.contains("grey_")
+            || !inside(area, fp.x, fp.y)
+        {
             continue;
         }
         let mut room = 0;
@@ -414,7 +432,10 @@ pub fn run(
             }
         }
         if room < 3 {
-            r.warn(format!("{} at ({}, {}) has room for {room} on its sides: a queue of one", o.key, o.x, o.y));
+            r.warn(format!(
+                "{} at ({}, {}) has room for {room} on its sides: a queue of one",
+                o.key, o.x, o.y
+            ));
         }
     }
     // One-tile corridors on reachable ground.
@@ -502,14 +523,19 @@ pub fn run(
         }
     }
 
-
     // ---- A plan sheet of the area, when it is small enough to read.
     if let Some((x0, y0, x1, y1)) = area.filter(|a| a.2 - a.0 < 100 && a.3 - a.1 < 80) {
         r.section("plan sheet (north up; # solid, ~ water, . walk, , walled off, ^ steep, = track, L lamp, o usable, n npc)");
         let mut marks: HashMap<(i32, i32), char> = HashMap::new();
         for (i, fp) in &footprints {
             let def = &defs.objects[&ground_objects[*i].key];
-            let ch = if def.category == "lights" { 'L' } else if !def.options.is_empty() { 'o' } else { continue };
+            let ch = if def.category == "lights" {
+                'L'
+            } else if !def.options.is_empty() {
+                'o'
+            } else {
+                continue;
+            };
             for dx in 0..fp.width {
                 for dy in 0..fp.length {
                     marks.insert((fp.x + dx, fp.y + dy), ch);

@@ -171,3 +171,4 @@ repeated here.
   block (97,36), (144,36), (122,36), (119,18): decide whether they are alleys or gaps.
 
 - Market redesign inputs (2026-12-20): the north row of market houses backs to within about 1 m of the Line (a real town keeps a fenced setback); the pilot scene `client/dev/street_corner` is older than the City prototype (`world/megacity.md`) and can go once that look is accepted.
+- Rail grades (`content-check --layout`, 2026-12-20): the underpass ramps climb 3.5 m in 12 m (west, about 29 %) and 9 m (east, about 39 %, hard against the river bridge); a tram manages about 10 %. Fix in the redesign: lengthen the ramps to 35 m or lower the road into a deeper cut. Also two short bumps at (18..24, 46).
