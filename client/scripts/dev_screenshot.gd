@@ -51,7 +51,7 @@ func run(args: PackedStringArray) -> void:
 			conn.say(a.substr("--say=".length()))
 			await get_tree().create_timer(0.5).timeout
 	for a in args:
-		if a.begins_with("--at=") and not a.substr("--at=".length())[0].is_valid_int():
+		if a.begins_with("--at=") and not _is_tile_spec(a.substr("--at=".length())):
 			# A place by name (`--at=arena`): the server knows where; wait until we have moved.
 			var from_here: Vector2 = conn.entity_position(conn.own_id())
 			conn.say("::tele " + a.substr("--at=".length()))
@@ -427,3 +427,12 @@ func _crop_of(args: PackedStringArray, world: Node3D, conn: Node, whole: Vector2
 	var grow := (least - box.size).max(Vector2.ZERO)
 	box = box.grow_individual(grow.x / 2.0, grow.y / 2.0, grow.x / 2.0, grow.y / 2.0)
 	return Rect2i(box).intersection(Rect2i(Vector2i.ZERO, whole))
+
+
+## Whether `--at=` names a tile (`22,42`, `-110,44`) and not a place: it starts with a digit or a minus sign and a digit.
+static func _is_tile_spec(spec: String) -> bool:
+	if spec.is_empty():
+		return false
+	if spec[0] == "-":
+		return spec.length() > 1 and spec[1].is_valid_int()
+	return spec[0].is_valid_int()
