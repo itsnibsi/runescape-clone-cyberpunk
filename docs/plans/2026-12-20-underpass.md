@@ -61,3 +61,10 @@ Per step `studio check --changed`; steps 2 and 3 the world smoke and full `studi
 - 2026-12-20 Approved with the recommended options. The crest is 3.5 m, not 3: heights are quarter-metre steps and the
   culvert (2.6 m clearance, 0.7 m lintel, 0.2 m ballast) is 3.5 m tall. Step 1 done: the model has its origin on the crest
   (floor 3.5 m down) and `object.line_underpass` is in the catalogue (id 289), not yet placed.
+- 2026-12-20 Step 2 done (`the_west.tscn`, node `Underpass`): a ramp up 12 tiles to the crest at x -102 and one down 9 tiles
+  to x -88 (a crest flatten stacked its skirt on the ramp's and made 1.5 m cliffs, so it went), 4-tile side slopes, and
+  the road flattened to 0 for x -101..-99, y 40..53. The cut's cliffs block the abutment tiles, so no `line_block` was
+  needed (the west track has none). The culvert stands on tile (-102, 44), whose middle is 1.75 m up the cut wall, so the
+  model's origin is there. Checked: `content-check`, scenarios, `studio godot world`; a save on a now-blocked tile already
+  falls back to the spawn (`unusable_saved_positions_fall_back_to_the_spawn`). Shots look right; track pieces on the
+  ramp are still level 8-tile pieces (step 3).

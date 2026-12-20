@@ -825,10 +825,11 @@ def underpass(name):
     """Where a road goes under the raised Line: poured abutments either side of a 3-tile opening, a concrete lintel
     carrying the ballast bed (the track rests on it), wing walls, a stencilled clearance bar, a drain grate, one sodium
     lamp and a timber prop somebody added. 5 x 5 tiles; the opening runs south to north between x 0.5 and 3.5.
-    The origin is the top of the ballast bed, 3.5 m (the crest of the embankment) above the road, so the model is placed
-    on the crest tile and its floor reaches 3.5 m down into the cutting."""
+    The model stands on the abutment tile, whose ground is half way up the cutting wall (the west corners at the crest,
+    3.5 m, the east corners at the road): the origin is that tile's middle, 1.75 m above the road and 1.75 m under the top
+    of the ballast bed."""
     m = Model(name, 49, grime=2.6)
-    m.frame = Matrix.Translation((0, 0, -3.5))
+    m.frame = Matrix.Translation((0, 0, -1.75))
     deck, lintel = 2.6, 0.7
     top = deck + lintel
     ballast = [(0.23, 0.22, 0.20), (0.27, 0.25, 0.22), (0.20, 0.19, 0.18)]
