@@ -169,3 +169,5 @@ repeated here.
   4 lamps for the whole town: light them in their blueprint steps, not before. The derailed wagon at (560,45) has one of its 7 tiles
   over the river edge; move it a tile west or leave it as the wreck going in. One-tile corridors 5 to 8 long exist in the market
   block (97,36), (144,36), (122,36), (119,18): decide whether they are alleys or gaps.
+
+- Market redesign inputs (2026-12-20): the north row of market houses backs to within about 1 m of the Line (a real town keeps a fenced setback); the pilot scene `client/dev/street_corner` is older than the City prototype (`world/megacity.md`) and can go once that look is accepted.

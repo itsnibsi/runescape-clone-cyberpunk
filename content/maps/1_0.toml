@@ -418,7 +418,7 @@ scale = 93
 key = "object.market_lamp"
 x = 97
 y = 15
-rot = 3
+rot = 0
 
 [[object]]
 key = "object.market_debris"
@@ -433,7 +433,7 @@ scale = 108
 key = "object.market_lamp"
 x = 110
 y = 15
-rot = 3
+rot = 0
 
 [[object]]
 key = "object.market_laundry"
@@ -1147,6 +1147,15 @@ yaw = -4
 scale = 104
 
 [[object]]
+key = "object.market_sign"
+x = 127
+y = 32
+rot = 0
+nudge = [24, 0]
+yaw = -15
+scale = 102
+
+[[object]]
 key = "object.market_debris"
 x = 74
 y = 33
@@ -1181,6 +1190,15 @@ rot = 0
 nudge = [-2, -19]
 yaw = -42
 scale = 141
+
+[[object]]
+key = "object.market_sign"
+x = 93
+y = 33
+rot = 0
+nudge = [6, -10]
+yaw = -16
+scale = 103
 
 [[object]]
 key = "object.market_drain"
@@ -1428,15 +1446,6 @@ yaw = -16
 scale = 109
 
 [[object]]
-key = "object.market_sign"
-x = 127
-y = 34
-rot = 2
-nudge = [24, -10]
-yaw = -15
-scale = 102
-
-[[object]]
 key = "object.market_puddle"
 x = 71
 y = 35
@@ -1534,15 +1543,6 @@ rot = 0
 nudge = [-1, -10]
 yaw = -18
 scale = 107
-
-[[object]]
-key = "object.market_sign"
-x = 93
-y = 35
-rot = 0
-nudge = [6, -10]
-yaw = -16
-scale = 103
 
 [[object]]
 key = "object.market_lantern"

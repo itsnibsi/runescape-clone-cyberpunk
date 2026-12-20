@@ -2145,12 +2145,12 @@ script = ExtResource("object")
 key = "object.market_lamp"
 
 [node name="QuayLamp1" type="Node3D" parent="StationEnd" unique_id=1401500101]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 97.5, 0, -15.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.5, 0, -15.5)
 script = ExtResource("object")
 key = "object.market_lamp"
 
 [node name="QuayLamp2" type="Node3D" parent="StationEnd" unique_id=1401500102]
-transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 110.5, 0, -15.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110.5, 0, -15.5)
 script = ExtResource("object")
 key = "object.market_lamp"
 

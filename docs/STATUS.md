@@ -22,6 +22,9 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - New to try: the world map (`M`), search in the bank, Settings > Graphics, the pointer changing over dogs, people and loot.
 
 ## Waiting for you
+- **Judge the City prototype** (`world/megacity.md`): `godot --path client res://workbench.tscn -- --set=megacity.json` (pick it
+  in the list otherwise). Does this look like the game you want? If so, the next step is a plan for how streets like these
+  go into the tile world (deck and upper walkways, road tiles, building footprints).
 - **Walk under the underpass and ride over it** (`plans/2026-12-20-underpass.md`, playtest): `::tele -100 40` and walk through the cut; `::arrive` and watch the tram climb the embankment. Judge the look, the ramps and the cut.
 - **Re-judge the market pilot and Brakeman's Cross** (`plans/2026-12-20-places-in-order.md`, in progress): step-0 fixes are in — board moved to the crossing, cart is now a full-size car, intro shot 2 shows the solar field, market stalls/lamps moved to the edges. Cokeworks and Pleasant Acres follow once you pass them.
 - **Read `world/art-direction.md`, `art-direction-references.md` and the boards (`art-direction-board*.png`)**: the look, its references and six visual boards; the market-town pilot waits on your yes.

@@ -28535,7 +28535,7 @@ key = "object.market_baskets"
 loose = true
 
 [node name="Dressing0046" type="Node3D" parent="." unique_id=996117187]
-transform = Transform3D(-0.98361725, 0, 0.25899544, 0, 1.0171438, 0, -0.25899544, 0, -0.98361725, 127.74, 0, -34.4)
+transform = Transform3D(0.98361725, 0, -0.25899544, 0, 1.0171438, 0, 0.25899544, 0, 0.98361725, 127.74, 0, -32.5)
 script = ExtResource("3_xfktx")
 key = "object.market_sign"
 loose = true
@@ -28589,7 +28589,7 @@ key = "object.market_barrels"
 loose = true
 
 [node name="Dressing0055" type="Node3D" parent="." unique_id=859522883]
-transform = Transform3D(0.99455714, 0, -0.28273508, 0, 1.0339648, 0, 0.28273508, 0, 0.99455714, 93.56, 0, -35.4)
+transform = Transform3D(0.99455714, 0, -0.28273508, 0, 1.0339648, 0, 0.28273508, 0, 0.99455714, 93.56, 0, -33.4)
 script = ExtResource("3_xfktx")
 key = "object.market_sign"
 loose = true
