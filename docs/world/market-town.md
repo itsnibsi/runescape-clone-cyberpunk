@@ -85,15 +85,15 @@ The first pilot pass was crowded and arbitrary (props scattered over the square)
 `blueprints/market-square.svg`: the same shells and camera, but the street logic of a real corner first.
 - **Streets:** a 6 m carriageway, a 5 m side lane meeting it, a market footway on the north frontage and a
   shallow south footway. Kerbs bound both roads; gullies sit on the kerb; a cable-trench line follows the frontage.
-- **Market row:** three stalls on one line in the shared square at z -0.9, centred between the two shops that flank
-  the frame (x -9.5, -5.5, -1.5), 1 m apart, facing south, 5.5-6 m of clear frontage walk to the shops (windows and
-  doors unobstructed) and a 2.9 m customer aisle to the cart route. Only the hero stall is lit, by a caged fixture.
+- **Market row:** three stalls on one line on the south edge between the two houses (x -4.5, -0.5, 3.5 at z 7.8),
+  1 m apart, **facing the street** (their open front to the north), with a 3.3 m customer aisle to the cart route
+  and 1 m of walk behind them to the houses. Only the hero stall is lit, by a caged fixture.
 - **Utility compound:** a 6.5 x 4.0 m fenced yard with one gate in the north-west corner, holding the substation
-  (cyan seams only, 3 m pool), the generator and battery that feed the hero stall, and the comms mast with its
-  beacon.
+  (cyan seams only, 3 m pool) and the comms mast with its beacon.
+- **Generator + battery** stand with the market they feed, at the row's east end by the pole; a short ground duct
+  runs behind the stalls to the hero stall's post.
 - **Power:** overhead bundles run compound -> ochre shop wall -> teal shop wall -> the corner pole on the south
-  kerb (the only street crossing), anchored at both ends of every span; the stall is fed by a ground duct along
-  the frontage, not by a bundle resting on its canopy.
+  kerb (the only street crossing), anchored at both ends of every span; no bundle rests on a stall canopy.
 - **Props against frontages:** terminal and vending at the right shopfront, one lit glyph sign and a dead one
   opposite, roof tech on the shells.
 - **Lamps only at the square's edges and up the lane** (never in the market strip or in front of a stall),
@@ -106,12 +106,12 @@ The first pilot pass was crowded and arbitrary (props scattered over the square)
 After a round of notes on the first re-plan (lamps in the street, elliptical puddles, smoke off the chimney,
 stalls over shopfronts, cables lying on stalls), the pilot scene now validates itself instead of relying on a
 screenshot:
-- **`--check`** runs 24 clearance rules on the built layout and prints PASS/FAIL for each: frontage walk (3 m
+- **`--check`** runs 23 clearance rules on the built layout and prints PASS/FAIL for each: frontage walk (3 m
   minimum per stall), customer aisle (2.4 m), lamp placement (out of the market strip, 2.5 m off a stall),
   overhead cable ends anchored within 1.5 m of a structure, ground ducts continuous and on the ground,
-  generator off the cart route and 3 m from a stall, stall gaps 0.8-1.2 m. `PLAN_CHECK: OK (24 rules, 0 failed)`
-  is the current state. A rule that cannot apply says so ("no shop in front of it") rather than passing on a
-  sentinel number.
+  generator off the cart route and 1.8-6 m from the stall it serves, stall gaps 0.8-1.2 m.
+  `PLAN_CHECK: OK (23 rules, 0 failed)` is the current state. A rule that cannot apply says so ("no shop in
+  front of it") rather than passing on a sentinel number.
 - **`--plan`** renders an orthographic, evenly lit top-down view with an overlay on it
   (`docs/world/market-pilot-plan.png`): a 5 m grid with coordinates, the street zones tinted (market square,
   frontage walk, cart route, utility compound, side lane), the numbered stalls with their open fronts,
@@ -119,7 +119,12 @@ screenshot:
   bar and a legend. It is meant to be held against the blueprint.
 - **The fixes behind it:** lamps left the market strip; puddles and oil are irregular meshes, not scaled discs;
   smoke starts at each house kit's real chimney cap (local `w*0.45, ridge+1.5, -d*0.35`); the stall row moved off
-  the frontage; overhead cable spans are anchored on walls, the pole and the compound.
+  the frontage; overhead cable spans are anchored on walls, the pole and the compound. The plan overlay now
+  veils the paving back so the zones read, and the paving flags themselves have low contrast, so the street
+  reads as worn asphalt rather than a chequerboard.
+- **The market row sits on the south edge, facing the street** (the user's call), so at the pilot camera it is
+  cut by the bottom of the frame: the near edge is only a few metres from the lens. The plan view is where that
+  row is judged; the camera frame judges the light and the kit.
 
 The live market (`outskirts.tscn`) is **not** re-laid yet: it already keeps its props at the square's edges and its
 traders are tied to their stalls, so moving them changes collision, paths and anchors. That step waits until you

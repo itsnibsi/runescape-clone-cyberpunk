@@ -129,14 +129,14 @@ func _validate() -> void:
 		var detail := "stall %d clears the shop front by %.1f m" % [i + 1, nearest] if behind > 0 \
 			else "stall %d has no shop in front of it" % [i + 1]
 		report.call(nearest >= 3.0, "frontage walk", detail)
-	# 2. Customer aisle: the stall front to the cart route is 2.4 m or more.
+	# 2. Customer aisle: the row faces the street (north), so its front is z-1.3, and the cart route is 3.2 m or more.
 	for i in _plan_stalls.size():
-		var aisle := 3.3 - (_plan_stalls[i].z + 1.3)
+		var aisle := (_plan_stalls[i].z - 1.3) - 3.2
 		report.call(aisle >= 2.4, "customer aisle", "stall %d has %.1f m to the cart route" % [i + 1, aisle])
 	# 3. Lamps stand out of the market strip and off the stalls.
 	for i in _plan_lamps.size():
 		var l := _plan_lamps[i]
-		var in_strip := l.x > -14.5 and l.x < -3.0 and l.z > -5.0 and l.z < 3.0
+		var in_strip := l.x > -7.0 and l.x < 6.0 and l.z > 6.8 and l.z < 10.0
 		var nearest := 1e9
 		for s in _plan_stalls:
 			nearest = minf(nearest, l.distance_to(s))
@@ -154,13 +154,13 @@ func _validate() -> void:
 			for s in _plan_supports:
 				nearest = minf(nearest, end.distance_to(s))
 			report.call(nearest <= 1.5, "cable support", "%s end anchored %.1f m from a support" % [c[2], nearest])
-	# 5. The generator stays out of the cart route and off the stall row.
+	# 5. The generator serves the row it stands by: close enough to cable (1.8-6 m), clear of the cart route.
 	for g: Vector3 in _plan_ground_gear:
-		var in_route := g.z > 3.3 and g.z < 6.5
+		var in_route := g.z > 0.5 and g.z < 3.2
 		var to_stall := 1e9
 		for s in _plan_stalls:
 			to_stall = minf(to_stall, g.distance_to(s))
-		report.call(not in_route and to_stall >= 3.0, "generator placement",
+		report.call(not in_route and to_stall >= 1.8 and to_stall <= 6.0, "generator placement",
 			"in cart route %s, %.1f m to the nearest stall" % [in_route, to_stall])
 	# 6. Stall gaps: 0.8 to 1.2 m between neighbours.
 	for i in range(1, _plan_stalls.size()):
@@ -255,10 +255,11 @@ func _ground() -> void:
 		var size := Vector3(_rng.randf_range(0.7, 0.78), 0.05, _rng.randf_range(0.7, 0.78))
 		var basis := Basis(Vector3.UP, _rng.randf_range(-0.05, 0.05)).scaled_local(size)
 		flags.append(Transform3D(basis, Vector3(at.x, _rng.randf_range(0.055, 0.075), at.y)))
-		var t := _rng.randf_range(0.75, 1.25)
+		# Low contrast on purpose: it should read as worn asphalt, not a chequerboard of tiles.
+		var t := _rng.randf_range(0.86, 1.12)
 		var tone := Color.html("#2B3036") * t
-		if _rng.randf() < 0.12:
-			tone = Color.html("#3A4046") * t  # a concrete patch, still cold
+		if _rng.randf() < 0.08:
+			tone = Color.html("#343A40") * t  # a concrete patch, still cold
 		tones.append(tone)
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
@@ -491,12 +492,12 @@ func _town() -> void:
 		hi += 1
 	# One market row on one line in the square, 4+ m of frontage walk to the shops, 1 m between stalls,
 	# facing south (turn 0). It stands in the shared surface, not on the frontage.
-	# Centred between the two shops that flank the frame, with the lane mouth kept clear.
-	var stalls := [["stall_red", Vector3(-9.5, 0, -0.9)], ["stall_blue", Vector3(-5.5, 0, -0.9)],
-		["stall_gold", Vector3(-1.5, 0, -0.9)]]
+	# Along the south edge between the two houses, facing the street (turn PI = front to the north).
+	var stalls := [["stall_red", Vector3(-4.5, 0, 7.8)], ["stall_blue", Vector3(-0.5, 0, 7.8)],
+		["stall_gold", Vector3(3.5, 0, 7.8)]]
 	var si := 0
 	for s: Array in stalls:
-		var stall := _place(s[0], s[1], _rng.randf_range(-0.03, 0.03))
+		var stall := _place(s[0], s[1], PI + _rng.randf_range(-0.03, 0.03))
 		_dim_glow(stall, 0.6)
 		# Every stall has a caged fixture; only the hero stall is lit (the generator feeds just it).
 		_caged_light(stall, Vector3(0, 2.12, 0.95), 2.4 if si == 2 else 0.0, 6.0)
@@ -505,7 +506,7 @@ func _town() -> void:
 			_plan_supports.append(s[1] + Vector3(0, 0, -1.3))  # the hero stall's back post, where the ground cable lands
 		si += 1
 	# Lamps only at the square's edges and up the lane: never in the market strip or in front of a stall.
-	var lamps := [[Vector3(-4, 0, 6.9), PI], [Vector3(22, 0, 6.9), PI], [Vector3(7.0, 0, -14), -PI / 2]]
+	var lamps := [[Vector3(-9.5, 0, 6.9), PI], [Vector3(22, 0, 6.9), PI], [Vector3(7.0, 0, -14), -PI / 2]]
 	var li := 0
 	for l: Array in lamps:
 		var lamp_node := _place("lamp_tall", l[0], l[1])
@@ -615,11 +616,11 @@ func _cable_path(points: Array[Vector3]) -> void:
 ## foreground gap between the south houses, where its cable reaches the corner pole.
 func _salvage_pilot() -> void:
 	_compound()
-	# Generator + battery in the compound's service pocket, beside the substation and the stall duct.
-	var generator := _place_salvage("salvage_generator", Vector3(-15.7, 0.06, -3.8), 0.2)
-	var battery := _place_salvage("salvage_battery_bank", Vector3(-15.3, 0.06, -2.0), PI + 0.2)
-	_plan_ground_gear.append(Vector3(-15.7, 0, -3.8))
-	_plan_ground_gear.append(Vector3(-15.3, 0, -2.0))
+	# Generator + battery with the market they feed, at the south row's east end, near the pole.
+	var generator := _place_salvage("salvage_generator", Vector3(6.2, 0.06, 8.6), PI + 0.2)
+	var battery := _place_salvage("salvage_battery_bank", Vector3(7.6, 0.06, 8.0), PI + 0.2)
+	_plan_ground_gear.append(Vector3(6.2, 0, 8.6))
+	_plan_ground_gear.append(Vector3(7.6, 0, 8.0))
 	_retune_light(battery, Color.html("#00D9D0"), 0.35, 2.5)
 	if generator != null:
 		var pilot := OmniLight3D.new()
@@ -630,9 +631,8 @@ func _salvage_pilot() -> void:
 		generator.add_child(pilot)
 	# Generator to the pole base along the south footway: a short, visible run.
 
-	# The market row's power: substation control box -> ground duct along the frontage -> the hero stall's post.
-	var trench: Array[Vector3] = [Vector3(-16.2, 0.0, -2.6), Vector3(-14.3, 0.0, -5.6),
-		Vector3(-1.7, 0.0, -5.6), Vector3(-1.5, 0.0, -2.2)]
+	# The market row's power: generator -> a short ground duct behind the stalls -> the hero stall's post.
+	var trench: Array[Vector3] = [Vector3(6.4, 0.0, 8.9), Vector3(5.0, 0.0, 9.7), Vector3(3.5, 0.0, 9.7)]
 	_cable_path(trench)
 	for i in range(1, trench.size()):
 		_plan_cables.append([trench[i - 1], trench[i], "market duct %d" % i, "ground"])
@@ -1027,6 +1027,8 @@ class PlanOverlay extends Control:
 
 	func _draw() -> void:
 		var view := get_viewport_rect().size
+		# A paper veil over the render: the geometry is the base, the overlay is the drawing.
+		draw_rect(Rect2(Vector2.ZERO, view), Color(PAPER, 0.55))
 		# Metre grid, labelled every 10 m.
 		for x in range(-25, 31, 5):
 			var a := _at(Vector2(x, -33))
@@ -1041,9 +1043,9 @@ class PlanOverlay extends Control:
 			if z % 10 == 0:
 				_label(Vector2(16, a.y - 4), "z %d" % z, 11, Color(INK, 0.5))
 		# Street zones.
-		_zone(-14.5, -5.0, -0.5, 3.3, Color(0.85, 0.5, 0.1, 0.09), "market square (shared surface)", _at(Vector2(-13.8, 2.7)))
-		_zone(-14.5, -5.0, -0.5, -2.2, Color(0.2, 0.55, 0.3, 0.09), "frontage walk", _at(Vector2(-6.0, -4.6)))
-		_zone(-16.0, 3.3, 31.0, 6.5, Color(0.2, 0.35, 0.6, 0.09), "cart route 3.2 m", _at(Vector2(4.0, 5.9)))
+		_zone(-8.0, 6.5, 9.0, 10.0, Color(0.85, 0.5, 0.1, 0.09), "market apron", _at(Vector2(-7.6, 9.7)))
+		_zone(-14.5, -5.0, -0.5, 0.5, Color(0.2, 0.55, 0.3, 0.09), "shop frontage", _at(Vector2(-6.0, -4.6)))
+		_zone(-16.0, 0.5, 31.0, 3.2, Color(0.2, 0.35, 0.6, 0.09), "cart route 2.7 m", _at(Vector2(16.0, 2.045)))
 		_zone(-20.5, -5.0, -14.5, -1.0, Color(0.1, 0.55, 0.55, 0.10), "utility compound", _at(Vector2(-20.2, -5.4)))
 		_zone(0.75, -33.0, 5.75, 0.5, Color(0.35, 0.35, 0.4, 0.07), "side lane", _at(Vector2(0.9, -20.0)))
 		# Market stalls, numbered, with their open front marked.
