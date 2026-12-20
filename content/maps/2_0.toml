@@ -388,6 +388,18 @@ yaw = -8
 scale = 109
 
 [[object]]
+key = "object.salvage_generator"
+x = 154
+y = 16
+rot = 0
+
+[[object]]
+key = "object.salvage_battery_bank"
+x = 156
+y = 16
+rot = 0
+
+[[object]]
 key = "object.salvage_power_pole"
 x = 171
 y = 16
@@ -1059,18 +1071,6 @@ y = 32
 rot = 3
 nudge = [-20, 10]
 scale = 103
-
-[[object]]
-key = "object.salvage_battery_bank"
-x = 161
-y = 32
-rot = 0
-
-[[object]]
-key = "object.salvage_generator"
-x = 163
-y = 32
-rot = 0
 
 [[object]]
 key = "object.crate"
