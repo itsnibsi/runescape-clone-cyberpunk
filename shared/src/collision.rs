@@ -126,7 +126,10 @@ impl CollisionMap {
     /// hash lookups instead of one per neighbour test.
     pub fn window(&self, origin: TileCoord, size: i32) -> FlagWindow {
         let n = MAP_SQUARE_TILES as i32;
-        let mut flags = vec![CollisionFlags::BLOCKED; (size * size) as usize];
+        // One extra ring of BLOCKED tiles all round, so that the neighbours of any tile inside can be read without
+        // checking bounds (`FlagWindow::can_step`).
+        let stride = size + 2;
+        let mut flags = vec![CollisionFlags::BLOCKED; (stride * stride) as usize];
         for y in 0..size {
             let ty = origin.y + y;
             let mut x = 0;
@@ -137,7 +140,7 @@ impl CollisionMap {
                 let (sx, sy) = tile.map_square();
                 if let Some(grid) = self.squares.get(&(sx, sy, origin.plane)) {
                     let src = index(tile);
-                    let dst = (y * size + x) as usize;
+                    let dst = ((y + 1) * stride + x + 1) as usize;
                     flags[dst..dst + span].copy_from_slice(&grid[src..src + span]);
                 }
                 x += span as i32;
@@ -156,6 +159,7 @@ impl CollisionMap {
 pub struct FlagWindow {
     origin: TileCoord,
     size: i32,
+    /// Row-major with a border of one BLOCKED tile: `(size + 2)` flags per row.
     flags: Vec<CollisionFlags>,
 }
 
@@ -168,12 +172,59 @@ impl FlagWindow {
         {
             return CollisionFlags::BLOCKED;
         }
-        self.flags[(dy * self.size + dx) as usize]
+        self.flags[((dy + 1) * (self.size + 2) + dx + 1) as usize]
     }
 
     /// Same rules as [`CollisionMap::can_step`], evaluated on the snapshot.
     pub fn can_step(&self, from: TileCoord, dir: Direction) -> bool {
-        step_legal(self, from, dir)
+        let (dx, dy) = (from.x - self.origin.x, from.y - self.origin.y);
+        if from.plane != self.origin.plane
+            || !(0..self.size).contains(&dx)
+            || !(0..self.size).contains(&dy)
+        {
+            return step_legal(self, from, dir);
+        }
+        let stride = (self.size + 2) as isize;
+        let at = ((dy + 1) as isize * stride + (dx + 1) as isize) as usize;
+        step_legal_at(&self.flags, stride, at, dir)
+    }
+}
+
+/// [`step_legal`] on a bordered window: `at` is a tile inside it, so every tile within one step is in `flags`.
+fn step_legal_at(flags: &[CollisionFlags], stride: isize, at: usize, dir: Direction) -> bool {
+    use CollisionFlags as F;
+    use Direction::*;
+    let flag = |i: usize| flags.get(i).copied().unwrap_or(F::BLOCKED);
+    let shift = |i: usize, d: Direction| {
+        let (dx, dy) = d.delta();
+        i.wrapping_add_signed(dx as isize + dy as isize * stride)
+    };
+    let ortho = |from: usize, d: Direction| {
+        let to = flag(shift(from, d));
+        if to.contains(F::BLOCKED) || to.contains(F::WATER) {
+            return false;
+        }
+        match edge_flags(d) {
+            Some((leave, enter)) => !flag(from).contains(leave) && !to.contains(enter),
+            None => true,
+        }
+    };
+    let diagonal = |v: Direction, h: Direction, corner_out: F, corner_in: F| {
+        let (via_v, via_h) = (shift(at, v), shift(at, h));
+        let to = shift(via_v, h);
+        !flag(at).contains(corner_out)
+            && !flag(to).contains(corner_in)
+            && ortho(at, v)
+            && ortho(via_v, h)
+            && ortho(at, h)
+            && ortho(via_h, v)
+    };
+    match dir {
+        N | E | S | W => ortho(at, dir),
+        NE => diagonal(N, E, F::WALL_NE, F::WALL_SW),
+        SE => diagonal(S, E, F::WALL_SE, F::WALL_NW),
+        SW => diagonal(S, W, F::WALL_SW, F::WALL_NE),
+        NW => diagonal(N, W, F::WALL_NW, F::WALL_SE),
     }
 }
 
