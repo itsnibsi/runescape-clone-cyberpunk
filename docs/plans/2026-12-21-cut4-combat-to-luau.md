@@ -1,12 +1,14 @@
 ---
-status: proposed
+status: in-progress
 milestone: m4
 depends: [2026-12-21-rework.md]
 updated: 2026-12-21
 ---
 # Cut 4: combat to Luau
 
-Status: proposed 2026-12-21, waiting for approval. Cut 4 of `2026-12-21-rework.md`, ADR 0032 section 6. No save
+Status: approved 2026-12-21 with two decisions: abilities raise the same `swing` event, and `swing` handlers may take
+several ticks (wind-up, then hit) so the "tick combat with an action layer" direction (telegraphed tile attacks, dodging
+by position) is a content experiment on top, not a rewrite. In progress at step 2. Cut 4 of `2026-12-21-rework.md`, ADR 0032 section 6. No save
 compatibility needed. Cuts 2 (script host) and 3 (stats, containers, free def fields) are done and are what this stands on.
 
 ## Goal
@@ -21,23 +23,25 @@ Abilities (`abilities.rs`), death (`fell`, `knock_out`, drops) and ammo call `st
 
 ## Design
 - Engine: each attacker whose swing timer is up raises event `swing:<npc def or player>` `{ actor, target, option }`
-  (option = style or ability id). The handler decides the outcome; the timer length comes from a free field.
+  (option = style or ability id). The handler decides the outcome and **may wait** (`wait_ticks` for a wind-up, then
+  strike); the engine runs it as a script owned by the attacker, ended by `interrupt` when the attacker dies, is
+  stunned or loses its target. The timer length comes from a free field. Later experiment (not this cut): verbs that
+  mark tiles and hit what stands on them when the wind-up ends.
 - New verbs (ADR table): `hp.strike(target, amount, kind)` (clamps, credits the attacker, triggers `fell` in Rust),
   `hp.heal`, `hp(target)`, `max_hp(target)`, `random(n)` and `chance(p)` from the world RNG, `add_xp(stat, amount)`,
   `set_combat_style`. Event `hit:<def>` `{ target, source, amount }` after damage lands.
 - `content/scripts/server/shared/combat.luau`: the formulas, as plain functions. `skills.luau`-style helpers
   (`combat_level`) live beside it. Numbers (accuracy, damage, armour, speed) are free fields on items and NPCs.
-- **Decision for you: abilities and `tools/sim`.** Abilities (cut 7) still need a damage number from Rust. Options:
-  (a) abilities raise the same `swing` event with their id, so one script owns all damage (recommended: one
-  source of truth, no formulas left in Rust); (b) keep a small Rust formula until cut 7 (duplicates numbers, drifts).
-  `tools/sim` follows (a): it loads the script host and calls `combat.luau`, no second copy of the maths.
+- Decided: abilities raise the same `swing` event with their id, so one script owns all damage and no formula is left in
+  Rust. `tools/sim` loads the script host and calls `combat.luau`: no second copy of the maths.
 
 ## Steps (one commit each; `studio check --changed`, scenarios at the end)
 1. **Golden tests first** (risky: balance and RNG order). Pin today's results as numbers, not as calls to the Rust
    formulas: a hit-chance and max-hit table, XP per damage and the style split, combat levels, and three seeded fights
    (player vs two NPC kinds, with and without a ranged weapon) recorded as final hp, ticks and XP. Must pass before and
    after every later step. Docs: none.
-2. **Verbs and events.** `hp.strike`, `hp.heal`, `hp`, `max_hp`, `random`, `chance`, `add_xp`, `swing`, `hit`;
+2. **Verbs, events and entity-owned runs.** A generic run owned by an entity (player or NPC), with `wait_ticks`,
+   `interrupt` and the tick budget, beside conversations. `hp.strike`, `hp.heal`, `hp`, `max_hp`, `random`, `chance`, `add_xp`, `swing`, `hit`;
    prelude, typings, verb-table test, `scripting.md`. Tests: each verb, a `swing` handler that strikes for a fixed
    amount, seeded `random` replays the same, the per-tick budget still holds with 50 fighters.
 3. **Formulas to Luau.** `combat.luau` plus the `swing` handlers for the player and NPCs; Rust `strike`/`hurt` shrink to
@@ -45,7 +49,7 @@ Abilities (`abilities.rs`), death (`fell`, `knock_out`, drops) and ammo call `st
    verifies). Review of the diff by a second reader (economy).
 4. **XP, styles, eating, combat level** to script (`credit`, `combat_skills`, `eat`); combat level asked of the module
    (the HUD message keeps its shape). Golden tests unchanged.
-5. **Abilities on the same event** (option a), or the stopgap if you pick (b). `ability_tests` stay green.
+5. **Abilities on the same event.** `ability_tests` stay green.
 6. **Delete.** `shared/src/combat.rs` formulas, the formula half of `world/combat.rs`, the Rust tests the golden and
    scenario tests now cover (`combat_tests` ported to scenario tests of the scripts); `tools/sim` re-pointed;
    `system-map.md`, `tick-order.md`, the audit table and the plan Log updated.
@@ -67,3 +71,4 @@ Light checks while iterating, `studio check --changed` per commit, full `studio 
 at step 7, the Godot smokes, then one play check by you (fight a few kinds, eat, level up).
 
 ## Log
+- 2026-12-21 step 1: goldens in `server/src/world/combat_golden_tests.rs` (hit-chance, max-hit, XP, combat-level and share tables, a 1,080-cell hit-chance grid as one hash, three seeded dog fights, a controlled-style fight, a knock-out fight). They pass on the Rust formulas; they are the fixed point for steps 3 to 6.

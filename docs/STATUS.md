@@ -10,7 +10,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   (`tech/rework-audit.md`); engine contract and scripting ADR 0032; cut of the worldbuilding docs, city generators
   and old plans.
 - Cuts 2 and 3 done: script host to ADR 0032 (event tables and handles, `interrupt`, per-tick budget, verb-table test); stats, containers, pools, saves at schema 1.
-- **Next: combat to Luau (cut 4; plan awaiting approval). Step 4, the thin slice,** on the new core: walk, gather, talk, fight, shop, all as TOML + Luau. First the
+- **Next: combat to Luau (cut 4, approved: `plans/2026-12-21-cut4-combat-to-luau.md`, step 1 goldens done, step 2 next). Step 4, the thin slice,** on the new core: walk, gather, talk, fight, shop, all as TOML + Luau. First the
   cut order in the plan's Log, then break up `server/src/world/mod.rs`, then move combat to script.
 - The editor spine (`plans/2026-12-21-editor-1-spine.md`) is paused after step 2.
 - Active plans: rework, editor suite, client performance (`plans/2026-12-15-client-performance.md`).
@@ -20,5 +20,5 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 carries over as TOML.
 
 ## Waiting for you
-**Approve `plans/2026-12-21-cut4-combat-to-luau.md`** (combat to Luau; one decision inside: abilities raise the same `swing` event, recommended). Open questions: final title and region names (placeholders); whether to merge the rework
+Open questions: final title and region names (placeholders); whether to merge the rework
 back over `art-direction-reassessment` or keep them apart.

@@ -111,7 +111,7 @@ pub(super) fn scene(fight: Fight) -> Scene {
     }
 }
 
-fn world_with(fight: Fight, seed: u64) -> TestWorld {
+pub(super) fn world_with(fight: Fight, seed: u64) -> TestWorld {
     world_with_clinics(fight, seed, vec![t(30, 30)])
 }
 
@@ -125,7 +125,7 @@ fn world_with_clinics(fight: Fight, seed: u64, clinics: Vec<TileCoord>) -> TestW
     TestWorld::with_scene(cfg, open_map(), scene(fight))
 }
 
-fn joined(w: &mut TestWorld) -> (ConnId, PlayerId) {
+pub(super) fn joined(w: &mut TestWorld) -> (ConnId, PlayerId) {
     let c = w.join();
     w.step(1);
     (c, w.world.player_for(c).unwrap())
@@ -280,7 +280,7 @@ fn a_club_swings_faster_than_bare_hands() {
 }
 
 /// Fight until the dog is gone or `beats` pass.
-fn fight_to_the_end(w: &mut TestWorld, c: ConnId, beats: u32) -> Vec<Outbound> {
+pub(super) fn fight_to_the_end(w: &mut TestWorld, c: ConnId, beats: u32) -> Vec<Outbound> {
     let mut all = Vec::new();
     for _ in 0..beats {
         all.extend(w.beat());
@@ -765,7 +765,7 @@ fn a_sure_hit_is_told_as_one_and_only_once() {
     assert!(mine[1..].iter().all(|s| s.3 != HitKind::Sure), "{mine:?}");
 }
 
-fn killer() -> Fight {
+pub(super) fn killer() -> Fight {
     Fight {
         attack: 99,
         strength: 99,
