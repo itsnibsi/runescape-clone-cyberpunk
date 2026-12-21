@@ -5,13 +5,13 @@ picks them up. Later milestones (the Exchange, multiplayer, crews, Construction,
 repeated here.
 
 ## Code quality and tooling
-- **Numeric casts audit** (2026-12-15, spring clean): 48 `cast_possible_truncation` and 19 `cast_sign_loss` sites in
-  shared and server. Audit item counts, XP, coordinates and money first (use `try_from` or saturating maths with a
-  test), then turn both lints on in `[workspace.lints]`. Risky area: plan, tests, review.
+- **client-ext casts** (2026-12-21): 26 unchecked casts (f32 render maths, Godot `Variant` `i64`s). Fix them, then restore
+  `[lints] workspace = true` in `client-ext/Cargo.toml` (it opts out of the five cast lints). See `docs/tech/cast-audit.md`.
 - **GDScript loop types** (2026-12-15): 434 `for` loop variables have no static type; type them (a mechanical pass,
   file by file, with `studio godot scripts`), then set `debug/gdscript/warnings/untyped_declaration=2` in
   `project.godot` so CI enforces full static typing.
-- **`indexing_slicing`** (87 sites): mostly fixed-size grids; review only in code that takes indices from the network.
+- **`indexing_slicing`** (87 sites): network, save and content indices audited 2026-12-21 (`docs/tech/cast-audit.md`); the rest
+  are fixed-size grids. Leave the lint off.
 - `godot --headless --import` segfaulted (exit 139) on Windows with Godot 4.7.2 once; CI tolerates a non-zero exit.
   Investigate only if it gets in the way.
 - Per-stage tick timing inside the world (the runner times drain, world and route only).

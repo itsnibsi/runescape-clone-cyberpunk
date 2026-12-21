@@ -10,7 +10,9 @@ What "done" means for code here, and what enforces it. Lints and CI enforce most
   (bad content, a closed socket, a corrupt save) are `Result`s with `thiserror` types, reported with context.
 - **No `unsafe`** outside `client-ext` (gdext needs it); `shared`, `server` and the tools forbid it.
 - **Numbers that matter** (item counts, money, XP, coordinates): `try_from` or explicit saturating/checked maths, with a
-  test at the edge. Never `as` across signedness or to a smaller type in these. (Audit in `backlog.md`.)
+  test at the edge. Never `as` across signedness or to a smaller type in these. Five cast lints enforce it (truncation,
+  sign loss, wrap, lossless, precision loss); use `shared::numeric` helpers or `#[expect(.., reason)]`. Audit and
+  verdicts: `docs/tech/cast-audit.md`.
 - **Determinism:** gameplay code takes time from the tick and randomness from the seeded RNG. No `Instant::now()`,
   `HashMap` iteration order or thread timing inside `World::tick`.
 - **No panics on input.** Anything from the network, a save or content is validated; a bad client cannot crash or
