@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: approved
 milestone: m3
 depends: [2026-12-21-editor-suite.md]
 updated: 2026-12-22
@@ -49,3 +49,6 @@ A second renderer, a restyle, scripting in the interface, text over heads and ot
 
 ## Checking
 `studio check`, `studio godot ui` and screenshots at each step; the user judges the editor and the looks in play.
+
+## Log
+- 2026-12-22: spec done; parked behind the map editor before step 1.

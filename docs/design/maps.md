@@ -5,7 +5,7 @@ source**: the server and the game client read them, and nothing generates them. 
 scenes, so a file may still carry a "Generated, do not edit" header; ignore it.
 
 ## Editing the world
-The in-game editor is planned (`docs/plans/2026-12-21-editor-1-spine.md`). Until then make only small hand edits, then
+The in-game editor is being built (`docs/design/map-editor.md`). Until then make only small hand edits, then
 `cargo run -p content-check`. Object and NPC keys must exist in the content data. A **loose** object keeps its owning
 tile plus `nudge` (cm), `yaw` (degrees) and `scale` (percent), which only the client reads (`too_loose` in
 `shared/src/map.rs` says how far). Reusable arrangements are JSON in `client/areas/templates/`
