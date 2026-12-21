@@ -173,3 +173,22 @@ repeated here.
 
 - Market redesign inputs (2026-12-20): the north row of market houses backs to within about 1 m of the Line (a real town keeps a fenced setback); the pilot scene git history is older than the City prototype (git history) and can go once that look is accepted.
 - Rail grades (`content-check --layout`, 2026-12-20): the underpass ramps climb 3.5 m in 12 m (west, about 29 %) and 9 m (east, about 39 %, hard against the river bridge); a tram manages about 10 %. Fix in the redesign: lengthen the ramps to 35 m or lower the road into a deeper cut. Also two short bumps at (18..24, 46).
+
+## Found by review, 2026-12-22
+Reported from reading the code; reproduce before fixing.
+
+**Easy to build on (do in this order; none changes behaviour):** one exhaustive `match` for client messages
+(`server/src/world/input.rs`); `::` commands out of `items.rs`; drop the unsent `Hit` and `DialogueOptions` messages;
+world tests under `world/tests/`; after cut 6, script requests grouped by who answers them and `script/mod.rs` split.
+Ship tests that pin the shipped map and recipes (`world/scene.rs`), so that adding content does not break them.
+Split `client/scripts/world_view.gd` (events, then overlays, then UI building).
+
+**Faults:** a run past 100 requests ends with no log; a new event is dropped while the owner has a waiting run of that
+kind; the script budget counts the whole tick; `deal:npc.*` and `eat:npc.*` load but never fire; the level-up card is
+raised by parsing chat text (`ui/banner.gd`); the gear tooltip treats a missing speed as 0; `studio check --changed`
+skips `tools/sim`.
+
+**Player-facing:** many items share a bag icon; hovering a salvage pile says nothing of level or tool; some wearable gear
+has no effect; rag, empty tin and bone have no use; several market people cannot be talked to; some verbs have no cursor.
+
+**Unused files:** 42 under `client/models` (grey blocks, blockout, old world models), 7.4 MB; waiting on the user.
