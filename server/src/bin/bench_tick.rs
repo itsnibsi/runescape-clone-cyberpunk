@@ -1,5 +1,5 @@
 //! Load benchmark for the tick: `bench_tick [--content <dir>] [--players 1,50,200,500] [--npcs 100] [--ticks 200]
-//! [--seed 1] [--area 120] [--json]`. Run it with `--release`; see `docs/tech/performance.md`.
+//! [--seed 1] [--area 120] [--activity 10] [--json]`. Run it with `--release`; see `docs/tech/performance.md`.
 //! Exit code 1 if any run's p99 tick is over the 50 ms budget.
 #![forbid(unsafe_code)]
 
@@ -31,6 +31,7 @@ fn main() -> ExitCode {
             ticks: num("--ticks", 200) as u32,
             seed: num("--seed", 1),
             area: num("--area", 120) as i32,
+            activity: num("--activity", 10),
             ..Load::default()
         };
         let r = match run(&content, &load) {
