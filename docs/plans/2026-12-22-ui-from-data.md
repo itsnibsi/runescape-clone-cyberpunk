@@ -22,8 +22,8 @@ A window is a file that any client could draw. Looks change by editing data, liv
 ## Steps
 1. Format and checks: `docs/design/ui-format.md`, an ADR, `shared::ui`. Tests: each widget parses; bad names refused.
 2. Theme as data: the tokens in `ui_theme.gd` move to a theme file. Check: screenshots before and after match.
-3. Widget kit: panel, stack, grid, list, tabs, scroll, label, button, icon, meter, item slot, text field, built from
-   the format. A gallery shows every one. Check: gallery smoke.
+3. Widget kit: only what the bank and inventory need (`ui-format.md`); others arrive with the window that wants them.
+   A gallery shows every one. Check: gallery smoke.
 4. The bank window from a file. Check: the UI smoke's bank checks pass unchanged.
 5. The inventory window the same way.
 6. Live reload of windows and themes, and a second theme to prove a look is only data.

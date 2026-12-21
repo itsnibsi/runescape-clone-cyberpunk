@@ -1,147 +1,177 @@
 # The interface format: `content/ui`
 
 Status: design for step 1 of `docs/plans/2026-12-22-ui-from-data.md`; nothing here is built yet. Decision: ADR 0033.
+It holds what the **bank and inventory windows** and the **whole of today's look** need. A widget, key, data name or
+intent is added with the first window that needs it (grid, fixed, list, meter, icon, scroll, theme inheritance, ...).
 
 ## Files
-`content/ui/*.toml`, any names, holding two kinds of table: `[window.<id>]` and `[theme.<id>]`. An id is defined once.
-No engine words: sizes are **points** (pixels at 100 % interface scale), colours `#rrggbb[aa]`, pictures and typefaces
-are asset names that each client maps to its own files. Unknown keys are errors. Defaults are not written.
+`content/ui/*.toml` holds `[window.<id>]` and `[theme.<id>]` tables. All of one window or theme is in one file, which it
+remembers; a new window goes to `content/ui/<id>.toml`. No engine words: sizes are **points** (pixels at 100 % interface
+scale); pictures and typefaces are asset names each client maps to its own files. Unknown keys are errors. A window is a
+**flat table of named nodes**, `[window.<id>.node.<name>]`, joined by `children`; errors, tests, hot reload and the
+editor point at a node by name.
 
-A window is a **flat table of named nodes**, not nested tables: `[window.bank.node.<name>]`, joined by `children`.
-A name is unique in its window; it is how other nodes, errors, tests, hot reload and the editor point at a node.
+| Window key | `place = "dock"` (the player moves it, `layout.gd`) | `place = "center"` (the server opens it) |
+|---|---|---|
+| `place`, `root` (the top node) | required | required |
+| `title` (title bar, ribbon, shade), `icon`, `min`, `home` `[x, y, w, h]` | required | forbidden: heading is a node |
+| `max` | optional | forbidden |
+| `opens`, `on_close` (the intent sent when the player closes it) | forbidden | required |
+| `suspends` (dock windows shaded and dead while this is open) | forbidden | optional |
 
-| Window key | Meaning |
-|---|---|
-| `title`, `root` | text of the title bar; the name of the top node |
-| `place` | `dock`: the player moves, tabs and closes it (`layout.gd`). `center`: opened by the server, over the middle |
-| `min`, `max`, `home`, `icon` | `dock` only: sizes, default `[x, y, w, h]` on 1920 x 1000 (same `home` = tabbed), picture |
-| `opens`, `on_close` | `center` only: the data event that opens and closes it (`bank`), and the intent sent when the player closes it |
-| `suspends` | `center` only: dock windows shaded and dead to input while this is open |
+`opens` is a closed list of data events; today `bank` (`BankOpened` opens, `BankClosed` closes). Opening also scrolls to
+the top, shuts the context menu and ends Use. Several `suspends` add up. While `shop_panel.gd` is hand-written,
+`_shade_windows` stays in `world_view.gd`: a dock window is shut if an open window suspends it or the shop is visible.
 
-## Layout rules
-Every node has `width` and `height`: a number, `"fit"` (default) or `"fill"`. **Fit** is the node's smallest size for its
-content, measured by the client. A window is never smaller than the fit size of its root.
-
-- **`row`, `column`** (the plan's "stack"): children in order along the main axis, `gap` between them, inside `padding`.
-  A number is used as it is; `fit` takes the fit size; `fill` children share what the others and the gaps leave, equally,
-  but none goes below its fit size (those that would are set to it and the rest share again). Whole points; leftovers go
-  one each to the first. With no `fill` child, `justify` = `start` (default), `center` or `end` places the group.
-- Across the axis: a number keeps it; `fill` takes all; `fit` takes all if `align = "stretch"` (default), else its fit
-  size placed `start`, `center` or `end`.
-- **`grid`**: `across` = n. Children fill left to right, then down. A column is as wide as its widest fit child, a row as
-  tall as its tallest; `fill` means the whole cell. Spare space is left at the right and bottom.
-- **`fixed`**: each child has `at = [x, y]` from the top left corner and a number or `fit` size. No flow. May overlap;
-  later on top. Fit is the bounding box.
-- A hidden node takes no space and no gap. What does not fit is clipped; only `scroll` and `slots` scroll.
+## Layout
+Sizes first, then positions, top down. `width`, `height`: a number, `"fit"` (default) or `"fill"`.
+- **Fit** is the natural size: text unwrapped on one line, as the client measures it. Nothing wraps (when a widget that
+  wraps is added: all widths are solved first, then heights). Every node's minimum is its fit size.
+- **`row`, `column`**, `panel` (a framed column): children in order, `gap` apart. Along the main axis a number is used as
+  is, `fit` takes fit, and `fill` children share equally what is left, none below its fit (those are set to it and the
+  others share again); whole points, leftovers one each to the first. With no `fill` child the space stays at the end.
+- Across the axis, in this order: a number is kept, at the start; `fill` and `fit` take the whole width or height.
+  There is no `align` or `justify`. `padding` comes only from the node's style, `gap` only from the node.
+- **`tabs`**: a bar (a `button` per page, `tight` apart, centred), `tight`, then the pages. Fit width is the widest of
+  the bar and **every** page; fit height is bar plus the tallest page, so switching moves nothing. Every page gets the
+  same rectangle; one is shown. Nothing else is ever hidden: there are no hidden nodes.
+- A `button` with `icon` is a square (26, `size.close`), never stretched, centred across the axis. Labels sit top left.
+- **Root**: a centred window's root takes its fit size and is centred on the screen (`fill` on it means fit). A dock
+  window's root takes the frame's whole content area, whatever its own size says; the frame is at least `min` and at
+  least the root's fit plus the frame.
 
 ## Widgets (closed set)
-| Type | Keys beyond size and `style` | Meaning |
-|---|---|---|
-| `row`, `column`, `grid`, `fixed` | as above, `children` | layout only |
-| `panel` | `children`, `gap` | a `column` drawn with its style's frame and padding |
-| `scroll` | `children` (one) | vertical scrolling; fit height 0 unless given |
-| `tabs` | `pages`, `titles` | a centred tab bar over the page nodes; one shown; the choice is kept while the game runs |
-| `list` | `bind` (a list), `item` (a node), `gap` | the `item` subtree once per entry; inside it `bind = "entry.<field>"` |
-| `label` | `text` or `bind`, `wrap` | one line, ellipsis when narrow, unless `wrap` |
-| `button` | `text` or `icon`, `intent` or `do` | pressed by click only, never focused |
-| `icon` | `name` or `bind` | a named picture |
-| `meter` | `bind` (a fraction), `color` | a track filled to the fraction |
-| `field` | `text` (placeholder), `clear` | one line of text; a search when a `slots` node names it |
-| `amount` | `text`, `choices` | pick 1, 5, 10 or All; hides a "How many?" box for the `X…` menu entry |
-| `slots` | see below | item slots |
+| Type | Required | Optional (besides `width`, `height`, `style`) | Meaning |
+|---|---|---|---|
+| `row`, `column` | `children` | `gap` | layout |
+| `panel` | `children` | `gap` | a column drawn with its style's frame and padding |
+| `tabs` | `pages`, `titles` (same length) | | the shown page is kept while the game runs |
+| `label` | `text` | | one line, ellipsis when narrow |
+| `button` | one of `text` / `icon`; one of `intent` / `do` | `worn_when_shown` | click only, never focused |
+| `field` | | `text` (placeholder), `clear` | a line of text; a search when `slots` name it |
+| `amount` | `text` (its label), `choices` | | toggles "1", "5", "10", "All"; the chosen one is kept |
+| `slots` | `bind`, `cell`, one of `across` / `places` | `rows`, `flush`, `drag`, `menu`, `search`, `tooltip_extras` | |
 
-The plan's "item slot" is `slots`: a single slot is `slots` with `only = "<slot name or number>"`.
+`amount` also holds the typed box of the `X…` entry: placeholder "How many?", 10 characters, beside the toggles.
 
 ### `slots`
-`bind` (an item container), `cell` (side of a slot with its 2-point margin), `drag` (intent), `menu`, `search` (a `field`
-node), `flush` (outer margin lies outside the node, so slot faces line up with text above), `tooltip_extras`
-(`restores`, `gear_compare`), and one arrangement:
-- `across` = n or `"auto"` (as many as the width holds, at least 1; then centred unless `flush`), with `rows` = the rows
-  that show. Fit is `across x cell` by `rows x cell`, plus 12 for the scroll bar when the container holds more.
-- `places = { <slot name> = [column, row] }`, for containers with named slots. Centred across; an empty place shows the
-  slot's name.
+`bind` is an item container, `cell` the side of a slot including its 2-point margin, `search` names a `field`.
+- `across = n` needs `rows`, the rows that show. Fit is `n x cell` by `rows x cell`, plus 12 wide for the scroll bar
+  when the container has more than `n x rows` slots. Slot `i` sits in column `i mod n`, row `i div n`.
+- `across = "auto"` (no `rows`): `n = clamp(floor((w + 4 if flush) / cell), 1, slots)` for width `w`; if the rows then
+  exceed the height, once more with `w - 12`, and the list scrolls. Fit is one cell (plus the bar).
+- Where the columns start: with `flush`, at `-2` (the first slot face is on the node's left edge, so it lines up with
+  text above); else at `floor(max(w - n x cell, 0) / 2)`, centred.
+- `places` = one string per row of slot names, `-` for a gap: a picture of where each named slot sits. Fit is its columns and rows
+  times `cell`, centred across. An empty place shows the slot's name. `flush`, `rows` and `drag` are forbidden.
 
-Built into the widget, so no file says it: the icon; the count (nothing for 1, `100K` style, coloured by size); a
-stand-in for an unknown item; faded counts of 0; drag after 6 points, dashed outlines on source and target, the move
-shown at once and then replaced by the server's answer; a drag dropped if the server changes that slot; no menu or click
-on an empty slot; click on release over the slot pressed; wheel and clicks never reach the world.
+Built in, so no file says it: the icon; the count (nothing for 1, `100K` style, coloured by size); a stand-in for an
+unknown item; faded counts of 0; drag after 6 points, dashed outlines on source and target, the move shown at once and
+then replaced by the server's answer; a drag dropped if the server changes that slot; no menu or click on an empty slot;
+left click on release over the slot pressed (`places`: on press); wheel and clicks never reach the world.
 
 ### Menu entries
 `menu` is an ordered list; **a left click does the first entry that applies**, and the tooltip shows its words (over a dock
-window also "+ N more options"). Each entry has `intent` (sent to the server) or `do` (handled by the client), and:
-| Key | Meaning |
+window also "+ N more options"). The words are the verb, then the item's name; with an amount `Withdraw 5 <name>`,
+`Withdraw All <name>`, `Withdraw X… <name>`; `cancel` is "Cancel". Keys:
+| Key | Rule |
 |---|---|
-| `verb` | the words before the item's name; `{action}` is the item's own action (`do` has fixed verbs) |
-| `amounts` | an `amount` node: expands to the chosen amount first, the other choices, then `X…` |
-| `when` | `has_action` or `wearable`; the entry is left out otherwise. No other conditions exist |
-| `first_when_shown` | a tab page node: while it is shown the entry moves to the top |
+| `intent` or `do` | exactly one |
+| `verb` | required with `intent` (`{action}` = the item's own action), forbidden with `do` |
+| `amounts` | an `amount` node; only with an intent that takes an amount: chosen first, the other choices, then `X…` |
+| `when` | only `wearable`: left out unless the item has a gear slot |
+| `first_when_shown` | a page of a `tabs` node: while it is shown the entry moves to the top |
 
-## Data names (closed)
-| Name | Kind | Source | Step |
-|---|---|---|---|
-| `inventory.slots`, `equipment.slots`, `implants.slots` | items | `Inventory`, `Equipment`, `Implants` | 4, 5 |
-| `bank.slots` | items | `BankOpened`, `Bank` | 4 |
-| `shop.slots`, `shop.name` | items, text | `ShopOpened`, `Shop` | 8 |
-| `health`, `run.energy`, `adrenaline`, `charge` | fraction | their messages | 8 |
-
-Kinds are items, text, number, fraction and list; lists (quests, skills) arrive with the window that needs them.
-
-## Intents and client actions (closed)
-A file only names one; its arguments come from where it was used (`slot`, the `item` seen there, the picked `amount`, a
-drag's `from` and `to`), taken **when the menu is built**, because the bank closes up.
-| Name | Sends | Allowed on |
+## Data names, intents, client actions (closed)
+Data: `inventory.slots` (`Inventory`), `equipment.slots` (`Equipment`), `bank.slots` (`BankOpened`, `Bank`).
+A file only names an intent; its arguments (`slot`, the `item` seen there, the picked `amount`, a drag's `from` and
+`to`, `worn`) come from where it is used and are taken **when the menu is built**, because the bank closes up.
+| Intent | Sends | Allowed as |
 |---|---|---|
 | `move_item`, `bank_move` | `MoveItem`, `BankMove` | `drag` of `inventory.slots`, `bank.slots` |
-| `item_action` | one entry per action of the item: `Eat` → `Eat`, `Charge` → `UseCell`, else `Equip` | `inventory.slots` |
-| `drop` | `DropItem` | `inventory.slots` |
-| `unequip` | `Unequip` | `equipment.slots` |
-| `withdraw`, `bank_equip` | `Withdraw`, `BankEquip` | `bank.slots` |
-| `deposit`, `deposit_worn` | `Deposit`, `DepositWorn` | `inventory.slots`, `equipment.slots` |
-| `deposit_all_carried`, `deposit_all_worn` | `DepositAll { worn }` | a button |
+| `item_action` | one entry per action of the item: `Eat` → `Eat`, `Charge` → `UseCell`, else `Equip` | menu of `inventory.slots` |
+| `drop` | `DropItem` | menu of `inventory.slots` |
+| `withdraw`, `bank_equip` | `Withdraw`, `BankEquip` | menu of `bank.slots` |
+| `deposit`, `deposit_worn` | `Deposit`, `DepositWorn` | menu of `inventory.slots`, `equipment.slots` |
+| `deposit_all` | `DepositAll { worn }`; `worn` is whether the page `worn_when_shown` names is shown | a button |
 | `bank_close` | `BankClose` | `on_close` |
 
-Client actions (`do`): `use` (select a carried item for use; only on `inventory.slots`), `examine`, `cancel`, `close`.
-Shop, make and later intents are added with their windows. No name carries a free argument.
+Client actions (`do`): `use` (select a carried item; only on `inventory.slots`), `examine`, `cancel`, `close`.
 
 ## Themes
-A theme is tokens and styles. `extends` names another theme; only what differs is written. The `base` theme defines all.
-- `color.<token>`, `space.<token>`, `type.<token>` = `{ face, size }`, `frame.<token>`: either flat (`fill`, one colour
-  or two for top to bottom, `edge`, `width`, `radius`, `shadow`) or a picture (`image`, `corner`, tiled sides). `fades`
-  means the player's window opacity applies to its fill.
-- `style.<name>` = `{ type, color, frame, padding, hover, pressed, disabled }`, each optional; the states hold the same
-  keys. A node's `style` picks one, else the style named after its widget type. That is all there is of "variants".
-- Wherever a file takes a colour or spacing it takes a token name, never a literal; literals live in the theme's tokens.
+A theme replaces the colours and `_build` of `ui_theme.gd`; hand-written panels read its colours by name. One theme,
+`base`, until step 6. It has `color`, `space`, `type`, `frame`, `style` tables, and **must define every name below**.
+- A colour is a `color` name or `#rrggbb[aa]`. Padding is a number, a `space` name or `[x, y]`.
+- `type` = `{ face, size, tracking, caps }`. A `frame` is one layer or a list drawn bottom to top, each with `kind` and
+  optional `inset` and `fades` (the player's window opacity multiplies its alpha):
+  `fill` (`color`, `color_bottom` for a top-to-bottom gradient; `edge`, `width`, `radius`), `shadow` (`color`, `size`, `radius`),
+  `image` (`image`, `corner`, sides tiled), `bar` (`color`, `side`, `size`), `dash` (`color`, `dash`, `width`).
+- `style` = `{ type, color, frame, padding }` plus the states `hover`, `pressed`, `hover_pressed`, `disabled`, `focus`
+  with the same keys. A node's `style` picks one, else the style named after its type (`label`, `button`, ...).
 
 ```toml
-[theme.base]
-color.text = "#ede5d6"
-color.dim = "#b3a998"
-color.amber = "#ffbe6a"       # only what is selected, hovered or being edited
-color.slot = "#181411eb"
-color.slot_edge = "#2e2a25"
-space = { tight = 4, gap = 8, pad = 14 }
-type.body = { face = "inter", size = 14 }
-type.title = { face = "barlow_condensed_semibold", size = 18 }
-type.note = { face = "inter", size = 12 }
+[theme.base.color]
+text = "#ede5d6"
+amber = "#ffbe6a"
 [theme.base.frame]
-board = { image = "panel", corner = 14, fades = true }
-key = { image = "button", corner = 6 }
-key_down = { image = "button_pressed", corner = 6 }
-slot = { fill = "slot", edge = "slot_edge", width = 1, radius = 3, fades = true }
-[theme.base.style]
-label = { type = "body", color = "text" }
-title = { type = "title", color = "text" }
-board = { frame = "board", padding = "pad" }
-button = { frame = "key", color = "text", padding = "gap", hover = { color = "amber" }, pressed = { frame = "key_down", color = "amber" } }
-slots = { frame = "slot", type = "note" }
-[theme.contrast]
-extends = "base"
-color = { text = "#ffffff", slot = "#000000", slot_edge = "#8a8278" }
+button = { kind = "image", image = "button", corner = 6 }
+button_hover = { kind = "image", image = "button_hover", corner = 6 }
+window = [
+    { kind = "shadow", color = "#0000004d", size = 5, radius = 6 },
+    { kind = "fill", color = "#2e2a25f5", color_bottom = "#1d1a17f5", inset = 2, fades = true },
+    { kind = "image", image = "frame", corner = 10 },
+]
+[theme.base.style.button]
+type = "body"
+color = "text"
+padding = 8
+frame = "button"
+hover = { color = "amber", frame = "button_hover" }
 ```
+
+**Colours:** `text` ede5d6, `dim` b3a998, `label` c8b89a, `amber` ffbe6a, `better` 86c878, `worse` e0644c, `outline`
+120f0d, `steel` 4a443c, `highlight` 6a6258, `bezel_top` 2e2a25, `bezel_mid` 262320f5, `bezel_bottom` 1d1a17, `face`
+1d1a17f0, `slot` 181411eb, `slot_edge` 2e2a25, `title_bar` 24211d, `screen` 100e0c, `life` c83a2a, `adrenaline` ffb040,
+`run` e8d060, `charge` 5af0d0, `line` c8623a, `chat_player` 9cc4e4, `chat_npc` ffe060, `chat_game` ffbe6a, `name_npc`
+ffe060, `name_object` 6ad8e0, `name_item` ffa04a, `count_1` ffe673, `count_100k` edf0f2, `count_10m` 85de85, `count_1b`
+80c4ff, `count_1t` cca1ff, `missing` ff00ff. **Space:** `tight` 4, `gap` 8, `pad` 14. **Faces:** `inter`,
+`barlow_condensed_semibold`, `plex_mono`.
+
+**Styles** and today's values (the `base` theme; `#` colours as written):
+| Style | Look |
+|---|---|
+| `label`; `title`; `note` | inter 14 text; barlow 18; inter 12 dim |
+| `panel`, `screen`, `board` | image `panel` corner 14, padding 14 |
+| `menu`, `tooltip` | image `menu` corner 14, padding 7 |
+| `button` | images `button`, `button_hover`, `button_pressed` (also disabled) corner 6, padding 8; hover and pressed amber; disabled #dfdfdf80; focus nothing; `hover_pressed` unset today (client default) |
+| `field` | fill screen, edge #37332d 1, padding [8, 4]; focus adds an amber edge 1; placeholder `note` colour; no fade |
+| `check` | text, hover amber, no frames, gap 8; its 16-point box: edge #898580, fill #08090b, tick amber |
+| `scroll_bar` | grabber fill #605a53 radius 2; track #00000059, padding [3, 0] |
+| `separator` | bar #605a53, size 1 |
+| `padded`; `card` | padding 9; fill #00000047 edge #ffffff0e 1, padding 8 |
+| `inset` | fill screen edge #37332d 1, fades, padding 0 |
+| `notice` | fill #1d1a178c radius 4, padding [10, 3] |
+| `chat_line`; `chat_input`; `chat_send` | plex 13 text; as `field` with padding [6, 4], inter 13, caret amber; as `button` at 13, padding [8, 3] |
+| `window` | the three layers above; padding 5 |
+| `title_bar`; `window_title` | fill title_bar, bar outline below 1; plex 12 caps tracking 1.5, label |
+| `tab` | 12, dim; hover text, fill #ffffff0a; pressed text, fill #ffffff12, bar amber 2 below |
+| `ribbon_cell` | dim at 55 % when closed, else text; hover #ffffff0d; pressed #ffffff14, bar amber 2 |
+| `edit_outline`, `handle` | edge amber 1; `button` frame plus edge #ffbe6ab3 |
+| `close` | cross text, hover amber (title bar: dim, hover amber) |
+| `menu_header`; `menu_row` | plex 10 caps label, bar outline; padding 3, hover fill #656059bf |
+| `shade` | fill #050608e6; lock dim, keyhole outline; status `note` |
+| `slot` | fill slot edge slot_edge 1 radius 3, fades; count inter 11 outlined black 4 |
+| `gear_slot` | fill #00000047 edge #ffffff0e 1, no fade; count inter 12; name 9 #b3a998bf |
+| `slot_selected`; `drag_source`, `drag_target` | edge amber 2; dash 4 width 1, dim and amber |
+| `unavailable` | disc #120f0de6, ring and slash dim |
+
+The shapes of glyphs (cross, padlock, slash, tick, screws, window icons) and the icon alphas (dimmed 0.3, searched-out
+0.18, carried 0.8) are each client's. The `panel`, `menu`, `button*` and `frame` pictures are painted by
+`client/tools/make_ui_textures.gd`, which step 2 makes read `base`. Step 2's check is screenshots before and after.
+
 ## The bank window
 ```toml
 [window.bank]
-title = "Bank"
 place = "center"
 root = "frame"
 opens = "bank"
@@ -150,18 +180,17 @@ suspends = ["inventory", "equipment"]
 
 [window.bank.node]
 frame = { type = "panel", style = "board", gap = "gap", children = ["head", "body"] }
-head = { type = "row", children = ["title", "shut"] }
-title = { type = "label", style = "title", text = "Bank", width = "fill" }
+head = { type = "row", gap = "tight", children = ["heading", "shut"] }
+heading = { type = "label", style = "title", text = "Bank", width = "fill" }
 shut = { type = "button", icon = "close", do = "close" }
 body = { type = "row", gap = "pad", children = ["store", "side"] }
 store = { type = "column", gap = "tight", children = ["search", "stored", "picks"] }
 search = { type = "field", text = "Search the bank", clear = true }
 picks = { type = "amount", text = "Amount", choices = [1, 5, 10, "all"], height = 34 }
-side = { type = "tabs", pages = ["pack", "worn"], titles = ["Inventory", "Equipment"] }
-pack = { type = "column", gap = "tight", children = ["carried", "bank_pack"] }
-bank_pack = { type = "button", text = "Deposit all", intent = "deposit_all_carried", height = 34 }
-worn = { type = "column", gap = "tight", children = ["gear", "bank_worn"] }
-bank_worn = { type = "button", text = "Deposit all", intent = "deposit_all_worn", height = 34 }
+side = { type = "column", gap = "tight", children = ["pages", "bank_all"] }
+pages = { type = "tabs", pages = ["carried", "gear"], titles = ["Inventory", "Equipment"], height = "fill" }
+bank_all = { type = "button", text = "Deposit all", intent = "deposit_all", worn_when_shown = "gear", height = 34 }
+
 [window.bank.node.stored]
 type = "slots"
 bind = "bank.slots"
@@ -173,29 +202,31 @@ flush = true
 search = "search"
 drag = "bank_move"
 menu = [
-  { verb = "Withdraw", intent = "withdraw", amounts = "picks" },
-  { verb = "{action}", intent = "bank_equip", when = "wearable", first_when_shown = "worn" },
-  { do = "examine" },
-  { do = "cancel" },
+    { verb = "Withdraw", intent = "withdraw", amounts = "picks" },
+    { verb = "{action}", intent = "bank_equip", when = "wearable", first_when_shown = "gear" },
+    { do = "examine" },
+    { do = "cancel" },
 ]
+
 [window.bank.node.carried]
 type = "slots"
 bind = "inventory.slots"
 cell = 40
 across = 4
 rows = 7
-height = "fill"
 flush = true
 drag = "move_item"
 menu = [{ verb = "Deposit", intent = "deposit", amounts = "picks" }, { do = "examine" }, { do = "cancel" }]
+
 [window.bank.node.gear]
 type = "slots"
+style = "gear_slot"
 bind = "equipment.slots"
 cell = 48
-height = "fill"
 menu = [{ verb = "Deposit", intent = "deposit_worn" }, { do = "examine" }, { do = "cancel" }]
-places = { head = [1, 0], neck = [1, 1], body = [1, 2], legs = [1, 3], feet = [1, 4], back = [0, 1], main_hand = [0, 2], hands = [0, 4], ammo = [2, 1], off_hand = [2, 2], ring = [2, 4], pocket = [2, 0] }
+places = ["- head pocket", "back neck ammo", "main_hand body off_hand", "- legs -", "hands feet ring"]
 ```
+
 ## The inventory window
 ```toml
 [window.inventory]
@@ -205,95 +236,79 @@ icon = "inventory"
 min = [160, 100]
 home = [1700, 624, 212, 328]
 root = "bag"
+
 [window.inventory.node.bag]
 type = "slots"
 bind = "inventory.slots"
 cell = 40
 across = "auto"
-width = "fill"
-height = "fill"
 drag = "move_item"
 tooltip_extras = ["restores", "gear_compare"]
-menu = [{ verb = "{action}", intent = "item_action" }, { do = "use" }, { verb = "Drop", intent = "drop" },
-  { do = "examine" }, { do = "cancel" }]
+menu = [
+    { verb = "{action}", intent = "item_action" },
+    { do = "use" },
+    { verb = "Drop", intent = "drop" },
+    { do = "examine" },
+    { do = "cancel" },
+]
 ```
-## Today's behaviour, and what covers it
-"Widget" = built into the widget as described above. "Client" = stays code in each client; the format cannot say it.
 
-**Bank panel** (`bank_panel.gd`, `amount_row.gd`)
-| Behaviour | Covered by |
-|---|---|
-| Centred panel, title, close cross; closing tells the server; the server can close it | `place`, `on_close`, `opens` |
-| Inventory and gear windows shaded and dead meanwhile | `suspends` (the padlock shade is the client's) |
-| Escape closes it, or first ends typing | Client |
-| Clicks and wheel do not reach the world | Widget |
-| 240 slots, 12 across, 8 rows showing, scrolls; scrolled to the top on opening | `slots`; on `opens` the client also scrolls to the top, shuts the menu, ends Use |
-| Carried 4 x 7; gear laid out like a body; both footers end level | `across`, `places`, `fill` |
-| Inventory / Equipment tabs, remembered between openings | `tabs` |
-| Deposit all takes what the shown tab shows | one button on each page |
-| Amount 1, 5, 10, All, starting at 1, remembered; left click moves it | `amount`, `amounts` |
-| `X…` shows a box; Enter sends a positive number; Escape or nonsense drops it; closing hides it | `amount` |
-| Menu order: chosen amount, others, `X…`, Examine, Cancel | `menu` |
-| Gear: Wear first on the Equipment tab, else just above Examine | `when`, `first_when_shown` |
-| Item noted when the menu is built, not when chosen | intent rule above |
-| Search fades non-matches (trimmed, any case, part of name), scrolls to the first, nothing moves | `search` |
-| Search: clear cross; Enter or a click elsewhere leaves it; emptied on closing; keys stay in it | `field`, `clear` |
-| Drag to move or swap in bank and pack; shown at once; gear cannot be dragged | `drag`, Widget |
-| World right-click and tooltip over the panel give the same entries | Client asks the renderer for a slot's entries |
+## Today's behaviour that stays code in each client
+- Escape closes a centred window, or first leaves a text box; the close cross tells the server (`on_close`).
+- Search fades non-matches (trimmed, any case, part of name), scrolls to the first; Enter or a click elsewhere leaves the
+  box; emptied on closing; keys stay in it. `X…`: Enter sends a positive number, Escape or anything else drops it.
+- World right-click and tooltip over a window ask it for a slot's entries. Tabs, amount and search are widget state.
+- Use: amber ring; another item takes it; the same or an empty slot, a drag, the item leaving, or a click elsewhere ends
+  it; world targets offer "Use X → name". `tooltip_extras` sums (restored, compared with worn) are computed in the client.
+- Ribbon order, which windows may share a frame, the shop's dim and counts-always slots.
 
-**Inventory** (`inventory_panel.gd` and its handling in `world_view.gd`)
-| Behaviour | Covered by |
-|---|---|
-| 28 slots flow to the window's width and scroll | `across = "auto"` |
-| Item's own action first, else Use; then Drop, Examine, Cancel | `menu` order |
-| Eat, Charge and Wear/Equip go to different messages | `item_action` |
-| Use: amber ring; click another item to use it on it; same or empty slot, or a click elsewhere, ends it | `do = "use"`, Client |
-| Use ends if the item leaves its slot; world targets offer "Use X → name" | Client |
-| A drag ends Use | Client |
-| Tooltip: heal or charge restored; gear compared with what is worn | `tooltip_extras` (sums stay in the client) |
-| Highlight ring, dimmed, faded and counts-always slots (used by the shop) | Widget states, set by the client |
-| Ribbon button and its order; which windows may share a frame | Client (`ribbon.gd`, `layout.gd`) |
+**Not expressible:** other conditions, sums, new verbs or messages, custom drawing, animation, translation.
+**One difference to accept or reverse:** the bank now offers banked food "Eat", wired to `BankEquip`; `wearable` drops it.
 
-**Not expressible, by design:** conditions beyond `when` and tabs; sums; a new verb or message; custom drawing (maps,
-minimap: later a `custom` widget from a closed list); animation; world text; translation (strings are inline English);
-the right-click menu, tooltip and shade (themed, not laid out).
-**Differences from today, to accept or reverse:** (1) banked food shows "Eat" today, wired to `BankEquip`; `wearable`
-drops it (`has_action` keeps it). (2) Gear acts on press today; here on release. (3) Two Deposit all buttons replace
-one that reads the tab.
+## `shared::ui` and the Godot bridge
+`load_ui(content, containers) -> Result<Ui, Vec<ContentError>>`: `Ui` holds windows and themes by id, a window its nodes
+in a `BTreeMap` by name, each with its source file; **equality is by name and value**, never by file order. Each node is
+read as one raw struct with every key optional, then checked per type, so the message is "`cell` is not a key of
+`label`". `Widget`, `Data`, `Intent` are closed enums; `resolve_menu` (order, amounts, `when`) is written once.
+- `ContentLibrary.load_ui(path) -> bool`, `ui_error()`, `ui_window(id)` (`{place, root, nodes: {name: {type, ...}}, ...}`,
+  defaults filled in), `ui_theme(id)` (tokens substituted; colours as `Color`, frames as layer lists, padding as four
+  numbers), `ui_menu(window, node, {item, slot, actions, wearable, amount, shown})` →
+  `[{verb, amount, intent or do, args}]`.
+- `GameConnection.send_intent(name, args) -> bool`: `Intent` builds the `ClientMessage`; an unknown name or a missing or
+  out-of-range argument warns and sends nothing. The typed functions stay for other code.
+- A shared loader in the client holds the parsed files, so a window can be built without an item library.
+- **The bank stays `bank_panel.gd`**, an adapter that builds the tree (from today's `InventoryPanel`, `EquipmentPanel`,
+  `AmountRow`, `CloseButton`) and keeps its members by node: `grid` = `stored`, `carried`, `gear`, `picks`, `search`,
+  `title_label` = `heading`, `close_button` = `shut`, `deposit_all` = `bank_all`, `tab`, `tab_button`, `show_tab`,
+  `open`, `close`, `dismiss`, `entries_at`, `matches`, `_searched`, `_input`, `menu_requested`, `chosen`. So the smokes,
+  gallery and screenshot tool run unchanged.
+- Export builds: the files are read like the rest of `content/`, from the folder beside the game or `--content=`, never
+  `res://`; asset names map to `res://` files the client preloads. Packaging `content/` is unsolved for all content today.
+- Broken files at startup: there is no older interface to keep, so the client shows the first error in the engine's plain
+  look and does not enter the world. No built-in copy. `content-check` and the smokes keep this out of `main`.
 
-## `shared::ui`
-```rust
-pub struct Ui { pub windows: BTreeMap<String, Window>, pub themes: BTreeMap<String, Theme> }
-pub struct Window { pub title: String, pub place: Place, pub root: NodeId, pub nodes: Vec<Node>, /* keys above */ }
-pub struct Node { pub name: String, pub width: Size, pub height: Size, pub style: String, pub widget: Widget }
-pub enum Widget { Row(Flow), Column(Flow), Grid(Grid), Fixed(Vec<Placed>), Panel(Flow), Scroll(NodeId),
-    Tabs(Tabs), List(List), Label(Label), Button(Button), Icon(Source), Meter(Meter), Field(Field),
-    Amount(Amount), Slots(Slots) }
-pub enum Data { InventorySlots, BankSlots, /* … */ }   // name() and kind()
-pub enum Intent { MoveItem, Withdraw, /* … */ }        // name(), where allowed, to ClientMessage
-pub fn load_ui(root: &Path, containers: &Layout) -> Result<Ui, Vec<ContentError>>;
-pub fn resolve_menu(slots: &Slots, ctx: &SlotContext) -> Vec<Entry>;   // order, when, amounts: once for all clients
-```
-TOML is read into one raw node struct with every key optional, then turned into `Node`: serde's tagged enums cannot
-refuse unknown keys well, and this gives "`cell` is not a key of `label`". Errors are `ContentError` (file, key such as
-`window.bank.node.stored`, line). `content-check` runs `load_ui` and checks:
-- TOML parses; no unknown or misplaced keys; ids unique across files.
-- `root` exists; every node is reached exactly once from it (no cycle, no orphan); only containers have children.
-- Data names exist and their kind fits the widget; intents exist and are allowed where used; `search`, `amounts`,
-  `first_when_shown` point at a node of the right type; `suspends` names dock windows.
-- `places` covers exactly the container's slot names, no two in one place; `fixed` children have `at`.
-- Every style and token named exists in every theme; `extends` has no cycle; `base` exists.
+**Checks** (`content-check`): the tables above (required, forbidden and exactly-one keys); ids unique, each in one file;
+every node reached once from `root`; only containers have children; names (data, intent, style, colour, `do`, event)
+exist and fit where used; `search`, `amounts`, `worn_when_shown`, `first_when_shown` point at the right type; `places`
+names each of the container's slots exactly once; `suspends` names dock windows; `base` defines every built-in name.
 
 ## Hot reload
-The client watches `content/ui` (developer builds) and reloads between frames. All files are loaded and checked together;
-on any error the old interface stays and the first error is shown. A changed window is rebuilt, keeping by node name the
-tab, amount, search text and scroll position; a drag, Use or open `X…` box is dropped. The client therefore keeps the last
-value of every data name, so a rebuilt window fills without asking the server. A theme change only restyles. Window
-positions are untouched. The server never reads these files.
+In developer builds the client watches `content/ui` and reloads between frames. All files load together; on any error the
+old interface stays and the error is shown. A changed window is rebuilt, keeping tab, amount, search text and scroll by
+node name; a drag, Use or open `X…` box is dropped. The client keeps the last value of every data name to fill it again.
 
-## Editor round trip (step 7)
-The editor changes the file's syntax tree (`toml_edit`; check the version before adding), never rewrites it from the
-types, so comments, key order and layout survive. Operations live in `shared::ui::edit`: set or unset a key, add, remove,
-move, reparent, rename (which updates every reference to the name). A new node is written after the window's last one; a
-removed node takes its comments. A node written inline stays inline. The editor saves only what passes the checks.
-Tests: load and save with no change is byte for byte the same; after any operation, save and load gives the same `Ui`.
+## Files and the editor (from step 1 on)
+- `studio check` already runs `taplo fmt --check` on every TOML file: 120 columns, 4 spaces, short arrays collapsed, long
+  ones one element per line. So **an inline table fits in 120 columns** (taplo would split an array inside a longer one);
+  a longer node is its own table. taplo also explodes an array inside an inline table of a multi-line array, so no key
+  takes a list there. The examples above pass `taplo fmt` (0.10.0) unchanged.
+- `content-check --write` generates `content/schemas/ui.schema.json` from the raw types; `studio check` gains a
+  `taplo-ui` step (also in `--changed`, the step-list test and CI). `content/ui/` joins `client/` and `content/maps` in
+  the rule for running the Godot smokes (`CLAUDE.md`, the verify skill).
+- The editor changes the syntax tree (`toml_edit`; check its version first), never rewrites from the types. Operations
+  (`shared::ui::edit`): set or unset a key, add, remove, move in `children`, rename (updating every reference). A new
+  table goes after the last table of the same window in its file, a new inline node at the end of `[window.<id>.node]`.
+  Comment lines directly above a table or key, and one after it on its line, belong to it and go where it goes; a
+  comment followed by a blank line belongs to the file and stays. Output is in taplo's form.
+- Tests: load and save unchanged is byte for byte the same; after each operation, save and load gives an equal `Ui`, the
+  file passes `taplo fmt --check` and the schema, and every comment not removed with its node is still there.
