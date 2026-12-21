@@ -423,7 +423,7 @@ fn hurt(w: &mut TestWorld, id: PlayerId, to: u32) {
     c.last_fight = tick;
 }
 
-fn game_messages(out: &[Outbound], conn: ConnId) -> Vec<String> {
+pub(super) fn game_messages(out: &[Outbound], conn: ConnId) -> Vec<String> {
     out.iter()
         .filter(|o| o.conn == conn)
         .filter_map(|o| match &o.msg {

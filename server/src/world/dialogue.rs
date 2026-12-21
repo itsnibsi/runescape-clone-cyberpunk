@@ -6,7 +6,7 @@ use super::player::{Player, PlayerId};
 use super::scene::ObjectKey;
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
-use crate::script::{Answer, Held, Request, Script, ScriptHost, ScriptObject, ScriptPlayer, Step};
+use crate::script::{Answer, Held, Request, Script, ScriptEntity, ScriptHost, ScriptObject, Step};
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
 use shared::inventory::Container;
@@ -66,6 +66,9 @@ impl World {
         for id in std::mem::take(&mut self.talks).into_keys() {
             self.talks_closed.push(id);
         }
+        // A run belongs to the old scripts' VM too.
+        self.runs.clear();
+        self.raised.clear();
         self.scripts = Some(scripts);
         self.script_revision += 1;
         self.arm_timers();
@@ -87,6 +90,11 @@ impl World {
     /// Set how long a tick may spend resuming scripts; one resume always runs.
     pub fn set_script_budget(&mut self, budget: std::time::Duration) {
         self.script_budget = budget;
+    }
+
+    /// How many events were dropped for being too far down a chain of runs answering each other.
+    pub fn script_chain_dropped(&self) -> u64 {
+        self.chain_dropped
     }
 
     /// How many script resumes were put off to a later tick, since the world began.
@@ -239,34 +247,7 @@ impl World {
     /// ask: it answers what happened and ends.
     pub(super) fn run_interrupts(&mut self, out: &mut Vec<Outbound>) {
         for (id, key, reason) in std::mem::take(&mut self.interrupted) {
-            let (Some(player), Some(scripts)) = (self.players.get(&id), self.scripts.as_ref())
-            else {
-                continue;
-            };
-            let Some(mut script) =
-                scripts.start_interrupt(&key, &script_player(id, player), reason)
-            else {
-                continue;
-            };
-            let mut answer = Answer::Go;
-            for _ in 0..MAX_REQUESTS {
-                let Some(scripts) = self.scripts.as_ref() else {
-                    break;
-                };
-                let request = match scripts.resume(&mut script, answer) {
-                    Step::Ask(request) => request,
-                    Step::Finished => break,
-                    Step::Failed(why) => {
-                        tracing::error!(key, "interrupt handler ended: {why}");
-                        break;
-                    }
-                };
-                let Some(next) = self.simple_request(id, request, out) else {
-                    tracing::error!(key, "interrupt handlers cannot wait or ask");
-                    break;
-                };
-                answer = next;
-            }
+            self.run_interrupt_for(id.0, &key, reason, out);
         }
     }
 
@@ -333,10 +314,7 @@ impl World {
                 self.run_talk(id, talk, answer, out);
             }
         }
-        if deferred > 0 {
-            self.script_deferred += deferred;
-            tracing::warn!(deferred, tick = self.tick, "script_deferred");
-        }
+        self.note_deferred(deferred);
     }
 
     /// Run a script until it shows the player something, keeping it, or ends.
@@ -423,13 +401,21 @@ impl World {
 
     /// The requests that are answered at once, whoever runs the script. `None` for those that show, wait or belong
     /// elsewhere.
-    fn simple_request(
+    pub(super) fn simple_request(
         &mut self,
         id: PlayerId,
         request: Request,
         out: &mut Vec<Outbound>,
     ) -> Option<Answer> {
+        let request = match self.entity_request(id.0, request) {
+            Ok(answer) => return Some(answer),
+            Err(request) => request,
+        };
         Some(match request {
+            Request::AddXp { stat, amount } => {
+                self.add_xp(id, stat, amount, out);
+                Answer::Go
+            }
             Request::Message(text) => {
                 if let Some(player) = self.players.get(&id) {
                     tell(player, text, out);
@@ -464,9 +450,15 @@ impl World {
             Request::MoveTo { x, y, level } => {
                 Answer::Yes(self.move_player(id, TileCoord::new(x, y, level), out))
             }
-            Request::Say(_) | Request::Options(_) | Request::Wait(_) | Request::Relocate => {
-                return None;
-            }
+            Request::Say(_)
+            | Request::Options(_)
+            | Request::Wait(_)
+            | Request::Relocate
+            | Request::Hp(_)
+            | Request::MaxHp(_)
+            | Request::Heal { .. }
+            | Request::Strike { .. }
+            | Request::Random { .. } => return None,
         })
     }
 
@@ -557,9 +549,10 @@ impl World {
     }
 }
 
-fn script_player(id: PlayerId, player: &Player) -> ScriptPlayer {
-    ScriptPlayer {
+fn script_player(id: PlayerId, player: &Player) -> ScriptEntity {
+    ScriptEntity {
         id: id.0,
+        def: None,
         name: player.name.clone(),
         x: player.pos.x,
         y: player.pos.y,

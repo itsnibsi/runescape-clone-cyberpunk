@@ -25,6 +25,19 @@ function wait_until(check)
     return false
 end
 
+-- A whole number from the world's seeded generator: `random(6)` is 1 to 6, `random(-2, 3)` is -2 to 3.
+function random(low, high)
+    if high == nil then
+        low, high = 1, low
+    end
+    return yield("random", low, high)
+end
+
+-- True with a chance of `permille` in a thousand.
+function chance(permille)
+    return random(1000) <= permille
+end
+
 function message(text)
     yield("message", text)
 end
@@ -47,6 +60,38 @@ end
 
 function level_of(stat)
     return yield("level_of", stat)
+end
+
+function add_xp(stat, amount)
+    yield("add_xp", stat, amount)
+end
+
+-- Verbs on creatures take a handle from an event, or an entity id.
+local function entity(value)
+    if type(value) == "table" then
+        return value.id
+    end
+    return value
+end
+
+hp = {}
+
+function hp.get(target)
+    return yield("hp_get", entity(target))
+end
+
+function hp.max(target)
+    return yield("hp_max", entity(target))
+end
+
+-- Give back up to `amount`; returns how much came back.
+function hp.heal(target, amount)
+    return yield("hp_heal", entity(target), amount)
+end
+
+-- The run's owner hits `target`; `kind` is "hit" (the default), "miss" or "sure". Returns the damage dealt.
+function hp.strike(target, amount, kind)
+    return yield("hp_strike", entity(target), amount, kind or "hit")
 end
 
 function relocate()
@@ -88,6 +133,11 @@ function on_event(key, run)
         return on_npc(def, option, run)
     elseif kind == "object" then
         return on_object(def, option, run)
+    end
+    -- What the engine raises: `swing:<npc>`, `swing:player`, `hit:*`...
+    local event, who = string.match(key, "^(%a+):(.+)$")
+    if event == "swing" or event == "hit" then
+        return on_engine_event(event, who, run)
     end
     error("unknown event key " .. key)
 end

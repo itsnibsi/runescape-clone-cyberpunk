@@ -90,6 +90,8 @@ export type Option = {{ text: string, locked: string? }}
 export type Handle = {{ id: number, kind: string, def: string, name: string }}
 export type Placed = {{ id: number, kind: string, def: string, name: string, x: number, y: number, level: number, rot: number, width: number, length: number }}
 export type Event = {{ actor: Actor, target: Handle, option: string, key: string }}
+export type SwingEvent = {{ actor: Handle, target: Handle, option: string, key: string }}
+export type HitEvent = {{ target: Handle, source: Handle, amount: number, key: string }}
 export type ObjectEvent = {{ actor: Actor, target: Placed, option: string, key: string }}
 export type InterruptEvent = {{ actor: Actor, reason: string, key: string }}
 
@@ -97,6 +99,14 @@ declare function on_npc(npc: NpcKey, option: string, run: (event: Event) -> ()):
 declare function on_object(object: ObjectKey, option: string, run: (event: ObjectEvent) -> ()): ()
 declare function on_event(key: string, run: (event: any) -> ()): ()
 declare function wait_until(check: () -> boolean): boolean
+declare function random(low: number, high: number?): number
+declare function chance(permille: number): boolean
+declare function add_xp(stat: {stats}, amount: number): ()
+declare hp: {{
+    get: (target: Handle | number) -> number,
+    max: (target: Handle | number) -> number,
+    heal: (target: Handle | number, amount: number) -> number,
+    strike: (target: Handle | number, amount: number, kind: ("hit" | "miss" | "sure")?) -> number }}
 declare function move_to(x: number, y: number, level: number): boolean
 declare function level_of(stat: {stats}): number
 declare function on_npc_timer(npc: NpcKey, name: string, beats: {{ number }}, run: () -> ()): ()

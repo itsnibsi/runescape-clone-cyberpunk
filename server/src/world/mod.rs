@@ -78,6 +78,9 @@ mod ranged_tests;
 mod ride;
 #[cfg(test)]
 mod ride_tests;
+mod runs;
+#[cfg(test)]
+mod runs_tests;
 pub mod scene;
 mod shop;
 #[cfg(test)]
@@ -262,6 +265,14 @@ pub struct World {
     script_runs: u32,
     /// Resumes put off to a later tick because the budget was spent, over the whole run.
     script_deferred: u64,
+    /// Scripts the engine started for creatures that are still waiting, by owner and event.
+    runs: BTreeMap<(u32, crate::script::EventKind), runs::Run>,
+    /// Events raised while a run was executing, with their depth in the chain, to start when it has finished.
+    raised: VecDeque<(runs::Raised, u8)>,
+    /// The depth of the run that is executing, or `None` outside any.
+    run_depth: Option<u8>,
+    /// Events dropped for being too far down a chain of runs answering each other.
+    chain_dropped: u64,
     /// Numbers the next dialogue line, so an old answer cannot fit a new one.
     next_line: u16,
     /// Someone asked for the scripts to be reread; the tick runner does it.
@@ -367,6 +378,10 @@ impl World {
             script_clock: std::time::Instant::now(),
             script_runs: 0,
             script_deferred: 0,
+            runs: BTreeMap::new(),
+            raised: VecDeque::new(),
+            run_depth: None,
+            chain_dropped: 0,
             next_line: 0,
             reload_wanted: false,
             notices: Vec::new(),
@@ -413,6 +428,7 @@ impl World {
         self.stage_work(&mut out);
         self.stage_actions(&mut out);
         self.stage_dialogue(&mut out);
+        self.stage_runs();
         self.stage_jumps(&mut out);
         self.clock.lap(clock::INTERACTION);
         let mut moves = self.stage_movement();

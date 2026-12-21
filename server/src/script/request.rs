@@ -1,6 +1,8 @@
 //! Turning what a script yielded into a [`Request`], refusing anything malformed.
 
-use super::{Choice, Held, Keys, MAX_OPTIONS, MAX_TEXT, MAX_WAIT_TICKS, Request, Var};
+use super::{
+    Choice, Held, Keys, MAX_AMOUNT, MAX_OPTIONS, MAX_TEXT, MAX_WAIT_TICKS, Request, StrikeKind, Var,
+};
 use mlua::{MultiValue, Table, Value};
 use shared::inventory::MAX_STACK;
 use shared::stats::StatId;
@@ -81,6 +83,46 @@ fn count(value: Option<Value>) -> Result<u32, String> {
         .ok_or_else(|| "a count must be a whole number of at least 1".into())
 }
 
+/// An entity id: a whole number from 1.
+fn entity(value: Option<Value>) -> Result<u32, String> {
+    value
+        .as_ref()
+        .and_then(whole)
+        .and_then(|n| u32::try_from(n).ok())
+        .filter(|&n| n >= 1)
+        .ok_or_else(|| "expected an entity: a handle, or its id".into())
+}
+
+/// An amount of damage, healing or XP: a whole number up to `MAX_AMOUNT`, from `least`.
+fn amount(value: Option<Value>, least: u32) -> Result<u32, String> {
+    value
+        .as_ref()
+        .and_then(whole)
+        .and_then(|n| u32::try_from(n).ok())
+        .filter(|n| (least..=MAX_AMOUNT).contains(n))
+        .ok_or_else(|| format!("an amount is a whole number from {least} to {MAX_AMOUNT}"))
+}
+
+fn strike_kind(value: Option<Value>) -> Result<StrikeKind, String> {
+    match text(value)?.as_str() {
+        "hit" => Ok(StrikeKind::Hit),
+        "miss" => Ok(StrikeKind::Miss),
+        "sure" => Ok(StrikeKind::Sure),
+        other => Err(format!(
+            "a blow's kind is \"hit\", \"miss\" or \"sure\", not {other:?}"
+        )),
+    }
+}
+
+/// One end of a `random` range.
+fn bound(value: Option<Value>) -> Option<i32> {
+    let limit = i64::from(MAX_AMOUNT);
+    let n = value.as_ref().and_then(whole)?;
+    (-limit..=limit)
+        .contains(&n)
+        .then(|| i32::try_from(n).ok())?
+}
+
 impl Keys {
     fn item(&self, value: Option<Value>) -> Result<u32, String> {
         let key = text(value)?;
@@ -154,6 +196,32 @@ impl Keys {
                     }
                 }
             }
+            "random" => {
+                let range = bound(values.next()).zip(bound(values.next()));
+                match range.filter(|(low, high)| low <= high) {
+                    Some((low, high)) => Request::Random { low, high },
+                    None => {
+                        return Err(format!(
+                            "random takes a whole number n, or low and high with low not above high, within {MAX_AMOUNT}"
+                        ));
+                    }
+                }
+            }
+            "add_xp" => Request::AddXp {
+                stat: self.stat(values.next())?,
+                amount: amount(values.next(), 1)?,
+            },
+            "hp_get" => Request::Hp(entity(values.next())?),
+            "hp_max" => Request::MaxHp(entity(values.next())?),
+            "hp_heal" => Request::Heal {
+                target: entity(values.next())?,
+                amount: amount(values.next(), 1)?,
+            },
+            "hp_strike" => Request::Strike {
+                target: entity(values.next())?,
+                amount: amount(values.next(), 0)?,
+                kind: strike_kind(values.next())?,
+            },
             "options" => {
                 let options: Result<Vec<Choice>, String> = values.map(choice).collect();
                 let options = options?;

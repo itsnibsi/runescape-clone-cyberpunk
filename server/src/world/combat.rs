@@ -10,6 +10,7 @@ use super::interest::chebyshev;
 use super::items::{PRIVATE_TICKS, PUBLIC_TICKS, tell};
 use super::npc::Npc;
 use super::player::{Player, PlayerId};
+use super::runs::SwingState;
 use super::scene::Fight;
 use super::{Outbound, Rng, World, save_of};
 use crate::persist::AuditEntry;
@@ -546,11 +547,29 @@ impl World {
         let Some(speed) = self.stats_of(attacker).map(|s| s.speed) else {
             return;
         };
+        let scripted = match self.swing_state(attacker) {
+            // The last one is still winding up, or this tick's time for scripts is spent: try again next tick.
+            SwingState::Busy => return,
+            SwingState::Deferred => return self.note_deferred(1),
+            SwingState::Ready => true,
+            SwingState::Unbound => false,
+        };
         self.commit(attacker, speed);
         if let Some(player) = self.players.get_mut(&PlayerId(attacker)) {
             player.adrenaline = (player.adrenaline + ADRENALINE_AUTO).min(ADRENALINE_MAX);
         }
-        self.strike(attacker, target, 100, 0);
+        if !scripted {
+            self.strike(attacker, target, 100, 0);
+            return;
+        }
+        // A handler decides the blow with `hp.strike`; the shot itself (and its ammunition) is still the engine's.
+        if self.range_of(attacker) > 0 && self.players.contains_key(&PlayerId(attacker)) {
+            if !self.spend_ammo(PlayerId(attacker)) {
+                return;
+            }
+            self.combat_events.push(Event::Shot { attacker, target });
+        }
+        self.raise_swing(attacker, target, "");
     }
 
     /// `id` has just acted: the next swing and the next ability wait from now.
@@ -597,8 +616,19 @@ impl World {
         } else {
             0
         };
-        // Being hit is an answer: whoever was not fighting turns on the one who hit.
-        // Someone busy, or walking away, or with an empty gun, is not pulled into it.
+        self.provoke(attacker, target);
+        let kind = match (landed, sure) {
+            (false, _) => HitKind::Miss,
+            (true, true) => HitKind::Sure,
+            (true, false) => HitKind::Hit,
+        };
+        self.hurt(attacker, target, rolled, kind);
+        landed
+    }
+
+    /// Being hit is an answer: whoever was not fighting turns on the one who hit. Someone busy, or walking away, or
+    /// with an empty gun, is not pulled into it.
+    pub(super) fn provoke(&mut self, attacker: u32, target: u32) {
         let free = self
             .players
             .get(&PlayerId(target))
@@ -610,23 +640,17 @@ impl World {
         {
             c.target = Some(attacker);
         }
-        let kind = match (landed, sure) {
-            (false, _) => HitKind::Miss,
-            (true, true) => HitKind::Sure,
-            (true, false) => HitKind::Hit,
-        };
-        self.hurt(attacker, target, rolled, kind);
-        landed
     }
 
     /// `raw` damage from `attacker` reaches `target`: what is taken off, the XP for it, and the end of whoever has
     /// nothing left.
     /// `kind` is how it was dealt; a guard that took something off makes an ordinary or sure blow `Guarded`.
-    pub(super) fn hurt(&mut self, attacker: u32, target: u32, raw: u32, kind: HitKind) {
+    /// Returns the damage dealt.
+    pub(super) fn hurt(&mut self, attacker: u32, target: u32, raw: u32, kind: HitKind) -> u32 {
         let tick = self.tick;
         let spared = self.players.get(&PlayerId(target)).is_some_and(|p| p.god);
         let Some(c) = self.creature_mut(target) else {
-            return;
+            return 0;
         };
         c.last_fight = tick;
         let guarded = tick < c.guarded_until;
@@ -652,7 +676,7 @@ impl World {
             kind,
         });
         if damage == 0 {
-            return;
+            return 0;
         }
         self.tell_health(target);
         self.credit(attacker, target, damage);
@@ -678,7 +702,10 @@ impl World {
         }
         if left == damage {
             self.fell(attacker, target);
+        } else {
+            self.raise_hit(target, attacker, damage);
         }
+        damage
     }
 
     /// Remember who hurt an NPC: a kill that was mostly a guard's work leaves nothing.

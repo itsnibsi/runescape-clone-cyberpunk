@@ -28,6 +28,8 @@ pub const MEMORY_LIMIT: usize = 32 * 1024 * 1024;
 pub const MAX_OPTIONS: usize = 5;
 /// The most ticks one `wait_ticks` may ask for (a minute). Longer behaviour uses a timer or vars (ADR 0032).
 pub const MAX_WAIT_TICKS: u32 = 600;
+/// The most damage, healing or XP one call may name, and the widest range `random` takes.
+pub const MAX_AMOUNT: u32 = 1_000_000;
 /// Characters in one line, message or choice.
 pub const MAX_TEXT: usize = 500;
 
@@ -46,7 +48,10 @@ const REMOVED: [&str; 8] = [
 /// One thing a script can ask the world for, and the group it belongs to in ADR 0032 section 5. Adding a verb means a
 /// row here, a line in `prelude.luau`, a line in `typings.rs` and an arm in `request.rs`; a test compares the four.
 pub struct Verb {
+    /// What the prelude yields and the parser matches.
     pub name: &'static str,
+    /// How a script writes it: the same, or `hp.strike` for a verb in a namespace.
+    pub lua: &'static str,
     pub group: &'static str,
 }
 
@@ -54,66 +59,112 @@ pub struct Verb {
 pub const VERBS: &[Verb] = &[
     Verb {
         name: "say",
+        lua: "say",
         group: "control",
     },
     Verb {
         name: "message",
+        lua: "message",
         group: "control",
     },
     Verb {
         name: "wait_ticks",
+        lua: "wait_ticks",
+        group: "control",
+    },
+    Verb {
+        name: "random",
+        lua: "random",
         group: "control",
     },
     Verb {
         name: "options",
+        lua: "options",
         group: "ui",
     },
     Verb {
         name: "has",
+        lua: "has",
         group: "container",
     },
     Verb {
         name: "owns",
+        lua: "owns",
         group: "container",
     },
     Verb {
         name: "exchange",
+        lua: "exchange",
         group: "container",
     },
     Verb {
         name: "var",
+        lua: "var",
         group: "var",
     },
     Verb {
         name: "set_var",
+        lua: "set_var",
         group: "var",
     },
     Verb {
         name: "level_of",
+        lua: "level_of",
+        group: "stat",
+    },
+    Verb {
+        name: "add_xp",
+        lua: "add_xp",
+        group: "stat",
+    },
+    Verb {
+        name: "hp_get",
+        lua: "hp.get",
+        group: "stat",
+    },
+    Verb {
+        name: "hp_max",
+        lua: "hp.max",
+        group: "stat",
+    },
+    Verb {
+        name: "hp_heal",
+        lua: "hp.heal",
+        group: "stat",
+    },
+    Verb {
+        name: "hp_strike",
+        lua: "hp.strike",
         group: "stat",
     },
     Verb {
         name: "move_to",
+        lua: "move_to",
         group: "entity",
     },
     Verb {
         name: "relocate",
+        lua: "relocate",
         group: "entity",
     },
     Verb {
         name: "fit_implant",
+        lua: "fit_implant",
         group: "implant",
     },
     Verb {
         name: "remove_implant",
+        lua: "remove_implant",
         group: "implant",
     },
     Verb {
         name: "recharge",
+        lua: "recharge",
         group: "implant",
     },
     Verb {
         name: "charge",
+        lua: "charge",
         group: "implant",
     },
 ];
@@ -208,12 +259,44 @@ pub enum Request {
     Level(StatId),
     /// Move the NPC whose timer this is to another of its places.
     Relocate,
+    /// Hit points now of the creature with this entity id, answered with a number (0 if there is none).
+    Hp(u32),
+    MaxHp(u32),
+    /// Give back up to `amount` hit points; answered with how many came back.
+    Heal {
+        target: u32,
+        amount: u32,
+    },
+    /// The run's owner hits `target` for `amount` before what a guard takes off; answered with the damage dealt.
+    Strike {
+        target: u32,
+        amount: u32,
+        kind: StrikeKind,
+    },
+    /// A whole number in `low..=high` from the world's seeded generator.
+    Random {
+        low: i32,
+        high: i32,
+    },
+    /// Give the run's owner, a player, experience.
+    AddXp {
+        stat: StatId,
+        amount: u32,
+    },
     /// Stand the player on this tile at once, if it can be stood on; answered yes or no.
     MoveTo {
         x: i32,
         y: i32,
         level: i16,
     },
+}
+
+/// How a blow is shown to those who see it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StrikeKind {
+    Hit,
+    Miss,
+    Sure,
 }
 
 /// What a script is resumed with.
@@ -235,15 +318,68 @@ pub enum Step {
     Failed(String),
 }
 
-/// Who a handler runs for, as the script sees them (`player`).
+/// An entity as a script sees it, a player or a creature (`{ id, kind, def, name, x, y, level }`).
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ScriptPlayer {
-    /// The player's entity id.
+pub struct ScriptEntity {
+    /// The entity id.
     pub id: u32,
+    /// The NPC's content id; `None` for a player.
+    pub def: Option<u32>,
     pub name: String,
     pub x: i32,
     pub y: i32,
     pub level: i16,
+}
+
+/// The events the engine raises on its own, as opposed to the options a player picks.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum EventKind {
+    /// An attacker's swing timer is up.
+    Swing,
+    /// Damage landed and the one hit is still standing.
+    Hit,
+}
+
+impl EventKind {
+    pub const fn word(self) -> &'static str {
+        match self {
+            EventKind::Swing => "swing",
+            EventKind::Hit => "hit",
+        }
+    }
+}
+
+/// One engine event with who is in it. The first entity owns the run: it is the one whose script it is.
+#[derive(Clone, Copy, Debug)]
+pub enum EngineEvent<'a> {
+    Swing {
+        attacker: &'a ScriptEntity,
+        target: &'a ScriptEntity,
+        /// The style or ability that is swinging; empty for an ordinary swing.
+        option: &'a str,
+    },
+    Hit {
+        target: &'a ScriptEntity,
+        source: &'a ScriptEntity,
+        amount: u32,
+    },
+}
+
+impl EngineEvent<'_> {
+    pub fn kind(&self) -> EventKind {
+        match self {
+            EngineEvent::Swing { .. } => EventKind::Swing,
+            EngineEvent::Hit { .. } => EventKind::Hit,
+        }
+    }
+
+    /// Whose script it is.
+    pub fn owner(&self) -> &ScriptEntity {
+        match self {
+            EngineEvent::Swing { attacker, .. } => attacker,
+            EngineEvent::Hit { target, .. } => target,
+        }
+    }
 }
 
 /// The placed object an object handler runs for (`object`): its anchor, level, quarter turns and the tiles it covers
@@ -404,6 +540,8 @@ struct Registry {
     timers: BTreeMap<(u32, String), Timer>,
     /// Runs when the world ends a script that waits on its owner (`on_event("interrupt", ...)`).
     interrupt: Option<Function>,
+    /// By `swing:npc.dog`, `swing:player`, `hit:*`...: what the engine raises on its own.
+    events: BTreeMap<String, Function>,
 }
 
 /// The loaded scripts and the VM they live in.
@@ -489,7 +627,7 @@ impl ScriptHost {
         npc: u32,
         entity: u32,
         option: &str,
-        player: &ScriptPlayer,
+        player: &ScriptEntity,
     ) -> Option<Script> {
         let handler = self.registry.options.get(&(npc, option.to_string()))?;
         let key = self.keys.event_key("npc", npc, option);
@@ -510,7 +648,7 @@ impl ScriptHost {
         &self,
         object: u32,
         option: &str,
-        player: &ScriptPlayer,
+        player: &ScriptEntity,
         placed: &ScriptObject,
     ) -> Option<Script> {
         let handler = self.registry.objects.get(&(object, option.to_string()))?;
@@ -536,7 +674,7 @@ impl ScriptHost {
     pub fn start_interrupt(
         &self,
         ended_key: &str,
-        player: &ScriptPlayer,
+        player: &ScriptEntity,
         reason: &str,
     ) -> Option<Script> {
         let handler = self.registry.interrupt.as_ref()?;
@@ -567,22 +705,102 @@ impl ScriptHost {
         Ok(handle)
     }
 
-    /// The player's handle. Only this one has methods, which act on the player.
-    fn actor(&self, lua: &Lua, player: &ScriptPlayer) -> mlua::Result<mlua::Table> {
+    /// An entity's handle: `{ id, kind, def, name, x, y, level }`. A player's own handle (`owner`) also has methods
+    /// that act on that player; a handle of anyone else names them and does nothing.
+    fn entity(&self, lua: &Lua, entity: &ScriptEntity, owner: bool) -> mlua::Result<mlua::Table> {
         let handle = lua.create_table()?;
-        handle.set("id", player.id)?;
-        handle.set("kind", "player")?;
-        handle.set("name", player.name.as_str())?;
-        handle.set("x", player.x)?;
-        handle.set("y", player.y)?;
-        handle.set("level", player.level)?;
-        let methods: Value = lua.globals().get("Actor")?;
-        if let Value::Table(methods) = methods {
-            let meta = lua.create_table()?;
-            meta.set("__index", methods)?;
-            handle.set_metatable(Some(meta))?;
+        handle.set("id", entity.id)?;
+        handle.set(
+            "kind",
+            if entity.def.is_some() {
+                "npc"
+            } else {
+                "player"
+            },
+        )?;
+        handle.set("name", entity.name.as_str())?;
+        handle.set("x", entity.x)?;
+        handle.set("y", entity.y)?;
+        handle.set("level", entity.level)?;
+        if let Some(def) = entity.def
+            && let Some((key, _)) = self.keys.named.get(&("npc", def))
+        {
+            handle.set("def", key.as_str())?;
+        }
+        if owner && entity.def.is_none() {
+            let methods: Value = lua.globals().get("Actor")?;
+            if let Value::Table(methods) = methods {
+                let meta = lua.create_table()?;
+                meta.set("__index", methods)?;
+                handle.set_metatable(Some(meta))?;
+            }
         }
         Ok(handle)
+    }
+
+    fn actor(&self, lua: &Lua, player: &ScriptEntity) -> mlua::Result<mlua::Table> {
+        self.entity(lua, player, true)
+    }
+
+    /// The handler for `kind` of a creature, or of the player when `def` is `None`: the exact key, then `*`.
+    fn event_handler(&self, kind: EventKind, def: Option<u32>) -> Option<&Function> {
+        let events = &self.registry.events;
+        if events.is_empty() {
+            return None;
+        }
+        let who = self.event_who(def);
+        events
+            .get(&format!("{}:{who}", kind.word()))
+            .or_else(|| events.get(&format!("{}:*", kind.word())))
+    }
+
+    /// What an entity is called in an event key: its content key, or `player`.
+    pub fn event_who(&self, def: Option<u32>) -> String {
+        match def {
+            None => "player".into(),
+            Some(def) => self
+                .keys
+                .named
+                .get(&("npc", def))
+                .map_or_else(String::new, |n| n.0.clone()),
+        }
+    }
+
+    /// Whether a handler is bound to `kind` for this creature (`None` for a player).
+    pub fn has_event(&self, kind: EventKind, def: Option<u32>) -> bool {
+        self.event_handler(kind, def).is_some()
+    }
+
+    /// A run of the handler for an engine event, not yet started. `None` when nothing is bound to it.
+    pub fn start_event(&self, event: &EngineEvent) -> Option<Script> {
+        let owner = event.owner();
+        let handler = self.event_handler(event.kind(), owner.def)?;
+        let key = format!("{}:{}", event.kind().word(), self.event_who(owner.def));
+        self.begin(handler, key.clone(), |lua| {
+            let table = lua.create_table()?;
+            table.set("key", key.as_str())?;
+            match *event {
+                EngineEvent::Swing {
+                    attacker,
+                    target,
+                    option,
+                } => {
+                    table.set("actor", self.entity(lua, attacker, true)?)?;
+                    table.set("target", self.entity(lua, target, false)?)?;
+                    table.set("option", option)?;
+                }
+                EngineEvent::Hit {
+                    target,
+                    source,
+                    amount,
+                } => {
+                    table.set("target", self.entity(lua, target, true)?)?;
+                    table.set("source", self.entity(lua, source, false)?)?;
+                    table.set("amount", amount)?;
+                }
+            }
+            Ok(vec![Value::Table(table)])
+        })
     }
 
     fn begin(
@@ -882,6 +1100,36 @@ fn sandbox(
         Ok(())
     })?;
     globals.set("on_interrupt", on_interrupt)?;
+
+    let engine = registry.clone();
+    let named: BTreeMap<String, ()> = npcs.keys().map(|k| (k.clone(), ())).collect();
+    let on_engine_event =
+        lua.create_function(move |_, (kind, who, run): (String, String, Function)| {
+            let fail = |why: String| Err(mlua::Error::runtime(why));
+            if who != "player" && who != "*" {
+                if !who.starts_with("npc.") {
+                    return fail(format!("{kind} is for npc.<key>, player or *, not {who}"));
+                }
+                if !named.contains_key(&who) {
+                    return fail(format!("there is no {who}"));
+                }
+            }
+            let Ok(mut registry) = engine.lock() else {
+                return fail("registry poisoned".into());
+            };
+            let Some(registry) = registry.as_mut() else {
+                return fail("on_event only works while loading".into());
+            };
+            if registry
+                .events
+                .insert(format!("{kind}:{who}"), run)
+                .is_some()
+            {
+                return fail(format!("{kind}:{who} already has a handler"));
+            }
+            Ok(())
+        })?;
+    globals.set("on_engine_event", on_engine_event)?;
 
     let on_npc = option_registrar(&lua, "on_npc", npcs, registry.clone(), |r| &mut r.options)?;
     globals.set("on_npc", on_npc)?;

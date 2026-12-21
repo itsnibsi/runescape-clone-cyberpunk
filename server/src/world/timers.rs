@@ -68,10 +68,7 @@ impl World {
                 tracing::error!(npc = id, timer = name, "script ended: {why}");
             }
         }
-        if deferred > 0 {
-            self.script_deferred += deferred;
-            tracing::warn!(deferred, tick = self.tick, "script_deferred");
-        }
+        self.note_deferred(deferred);
     }
 
     fn run_timer(

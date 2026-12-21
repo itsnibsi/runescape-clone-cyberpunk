@@ -920,3 +920,22 @@ fn two_waiters_due_in_one_tick_with_no_budget_left_run_on_consecutive_ticks() {
     assert!(per_tick.iter().all(|&n| n <= 1), "{per_tick:?}");
     assert!(t.w.world.script_deferred() >= 1);
 }
+
+#[test]
+fn a_conversation_can_roll_dice_and_read_hit_points_and_heal() {
+    let code = "on_npc('npc.dockhand_mara', 'Talk to', function(event)
+    local roll = random(6)
+    message(tostring(roll >= 1 and roll <= 6))
+    message('hp ' .. hp.get(event.actor) .. '/' .. hp.max(event.actor))
+    message('hurt ' .. hp.strike(event.actor, 15))
+    message('healed ' .. hp.heal(event.actor, 100))
+end)";
+    let mut t = Town::new(Some(code));
+    let c = t.join();
+    let out = touch_mara(&mut t, c);
+    assert_eq!(
+        messages(&out),
+        ["true", "hp 100/100", "hurt 15", "healed 15"],
+        "any script may use the verbs on creatures"
+    );
+}

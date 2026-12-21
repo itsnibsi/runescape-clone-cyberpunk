@@ -15,6 +15,12 @@ impl World {
                 h.u64(v);
             }
         }
+        h.u64(self.runs.len() as u64);
+        for (&(owner, kind), run) in &self.runs {
+            for v in run.digest(owner, kind) {
+                h.u64(v);
+            }
+        }
         h.u64(u64::from(self.next_player));
         h.u64(self.rng.0);
         h.u64(self.timers.len() as u64);

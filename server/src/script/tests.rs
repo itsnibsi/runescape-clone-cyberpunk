@@ -74,9 +74,10 @@ fn talking(body: &str) -> ScriptHost {
     ScriptHost::load(&[source("t.luau", &code)], &content()).unwrap()
 }
 
-fn ada() -> ScriptPlayer {
-    ScriptPlayer {
+fn ada() -> ScriptEntity {
+    ScriptEntity {
         id: 3,
+        def: None,
         name: "Ada".into(),
         x: 10,
         y: 20,
@@ -200,7 +201,7 @@ fn runaway_scripts_are_ended_and_the_next_one_still_runs() {
         let mut bad = start(&host);
         let step = host.resume(&mut bad, Answer::Go);
         assert!(matches!(step, Step::Failed(_)), "{body}: {step:?}");
-        let bo = ScriptPlayer {
+        let bo = ScriptEntity {
             name: "Bo".into(),
             ..ada()
         };
@@ -361,7 +362,7 @@ fn the_typings_name_every_key() {
         if let Some(rest) = line.strip_prefix("function ") {
             let name = rest.split('(').next().unwrap();
             // Methods of the actor handle are typed on `Actor`.
-            if name.starts_with("Actor.") {
+            if name.starts_with("Actor.") || name.contains('.') {
                 continue;
             }
             assert!(
@@ -903,10 +904,22 @@ fn the_verb_table_the_prelude_the_typings_and_the_request_parser_agree() {
     let lua = Lua::new();
     for verb in VERBS {
         let name = verb.name;
+        // `hp.strike` is a field of the declared table `hp`.
+        let declared = match verb.lua.split_once('.') {
+            Some((head, field)) => {
+                typings.contains(&format!("declare {head}:"))
+                    && typings.contains(&format!("{field}: ("))
+            }
+            None => {
+                typings.contains(&format!("declare function {}(", verb.lua))
+                    || typings.contains(&format!("declare {}:", verb.lua))
+            }
+        };
+        assert!(declared, "{} is not in server.d.luau", verb.lua);
         assert!(
-            typings.contains(&format!("declare function {name}("))
-                || typings.contains(&format!("declare {name}:")),
-            "{name} is not in server.d.luau"
+            include_str!("prelude.luau").contains(&format!("function {}(", verb.lua)),
+            "{} is not defined in prelude.luau",
+            verb.lua
         );
         let args: MultiValue = [Value::String(lua.create_string(name).unwrap())]
             .into_iter()
@@ -918,4 +931,250 @@ fn the_verb_table_the_prelude_the_typings_and_the_request_parser_agree() {
             .is_some_and(|e| e.starts_with("unknown request"));
         assert!(!unknown, "the request parser does not know {name}");
     }
+}
+
+// ---- cut 4, step 2: engine events (`swing`, `hit`) and the hit-point verbs ----
+
+fn mara() -> ScriptEntity {
+    ScriptEntity {
+        id: 7,
+        def: Some(NPC),
+        name: "Mara".into(),
+        x: 11,
+        y: 20,
+        level: 0,
+    }
+}
+
+#[test]
+fn swing_and_hit_bind_to_a_creature_the_player_or_anything() {
+    let code = r#"
+on_event("swing:npc.mara", function(e) end)
+on_event("swing:player", function(e) end)
+on_event("hit:npc.mara", function(e) end)
+on_event("hit:*", function(e) end)
+"#;
+    let host = ScriptHost::load(&[source("s.luau", code)], &content()).unwrap();
+    assert!(host.has_event(EventKind::Swing, Some(NPC)));
+    assert!(host.has_event(EventKind::Swing, None));
+    assert!(host.has_event(EventKind::Hit, Some(NPC)));
+    assert!(host.has_event(EventKind::Hit, None), "`*` takes the rest");
+    assert!(
+        !host.has_event(EventKind::Swing, Some(99)),
+        "no such NPC, no `swing:*`"
+    );
+    let none = ScriptHost::load(&[], &content()).unwrap();
+    assert!(!none.has_event(EventKind::Swing, Some(NPC)));
+}
+
+#[test]
+fn an_exact_key_beats_the_star() {
+    let code = r#"
+on_event("swing:*", function(e) message("star") end)
+on_event("swing:npc.mara", function(e) message("exact") end)
+"#;
+    let host = ScriptHost::load(&[source("s.luau", code)], &content()).unwrap();
+    let ada = ada();
+    let event = EngineEvent::Swing {
+        attacker: &mara(),
+        target: &ada,
+        option: "",
+    };
+    let script = host.start_event(&event).unwrap();
+    assert_eq!(say_all(&host, script), ["exact"]);
+    let event = EngineEvent::Swing {
+        attacker: &ada,
+        target: &mara(),
+        option: "",
+    };
+    let script = host.start_event(&event).unwrap();
+    assert_eq!(say_all(&host, script), ["star"]);
+}
+
+#[test]
+fn bad_engine_event_keys_fail_the_file() {
+    for (key, why) in [
+        ("swing:npc.nobody", "there is no npc.nobody"),
+        ("swing:item.plank", "swing is for npc.<key>, player or *"),
+        ("swing:object.ladder", "swing is for npc.<key>, player or *"),
+        ("hit:", "unknown event key"),
+    ] {
+        let code = format!("on_event(\"{key}\", function() end)");
+        let errors = ScriptHost::load(&[source("s.luau", &code)], &content())
+            .err()
+            .unwrap_or_else(|| panic!("{key} loaded"));
+        assert!(errors[0].contains(why), "{key}: {errors:?}");
+    }
+    let twice = r#"on_event("swing:*", function() end) on_event("swing:*", function() end)"#;
+    let errors = ScriptHost::load(&[source("s.luau", twice)], &content())
+        .err()
+        .unwrap();
+    assert!(errors[0].contains("already has a handler"), "{errors:?}");
+}
+
+#[test]
+fn a_swing_event_names_the_attacker_the_target_and_where_they_stand() {
+    let code = r#"
+on_event("swing:npc.mara", function(event)
+    local a, t = event.actor, event.target
+    message(a.kind .. " " .. a.id .. " " .. a.def .. " " .. a.name .. " " .. a.x .. "," .. a.y .. "," .. a.level)
+    message(t.kind .. " " .. t.id .. " " .. t.name .. " " .. tostring(t.def))
+    message(event.key .. " [" .. event.option .. "]")
+    message(tostring(a.message) .. " " .. type(t.message))
+end)
+"#;
+    let host = ScriptHost::load(&[source("s.luau", code)], &content()).unwrap();
+    let event = EngineEvent::Swing {
+        attacker: &mara(),
+        target: &ada(),
+        option: "slash",
+    };
+    let script = host.start_event(&event).unwrap();
+    assert_eq!(
+        say_all(&host, script),
+        [
+            "npc 7 npc.mara Mara 11,20,0",
+            "player 3 Ada nil",
+            "swing:npc.mara [slash]",
+            "nil nil",
+        ],
+        "a creature's handle has no methods; they belong to a player's own run"
+    );
+}
+
+#[test]
+fn a_hit_event_names_the_one_hit_the_one_who_hit_and_the_damage() {
+    let code = r#"
+on_event("hit:player", function(event)
+    message(event.target.name .. " took " .. event.amount .. " from " .. event.source.name)
+    event.target:message("ow")
+end)
+"#;
+    let host = ScriptHost::load(&[source("h.luau", code)], &content()).unwrap();
+    let event = EngineEvent::Hit {
+        target: &ada(),
+        source: &mara(),
+        amount: 12,
+    };
+    let mut script = host.start_event(&event).unwrap();
+    let say = |t: &str| Step::Ask(Request::Message(t.into()));
+    assert_eq!(
+        host.resume(&mut script, Answer::Go),
+        say("Ada took 12 from Mara")
+    );
+    assert_eq!(
+        host.resume(&mut script, Answer::Go),
+        say("ow"),
+        "the one hit owns the run, so their handle has methods"
+    );
+}
+
+/// The request a body of script makes first.
+fn asks(body: &str) -> Step {
+    first(body)
+}
+
+#[test]
+fn the_hit_point_verbs_take_a_handle_or_an_id() {
+    assert_eq!(asks("hp.get(7)"), Step::Ask(Request::Hp(7)));
+    assert_eq!(asks("hp.get(event.target)"), Step::Ask(Request::Hp(7)));
+    assert_eq!(asks("hp.max(event.actor)"), Step::Ask(Request::MaxHp(3)));
+    assert_eq!(
+        asks("hp.heal(7, 5)"),
+        Step::Ask(Request::Heal {
+            target: 7,
+            amount: 5
+        })
+    );
+    assert_eq!(
+        asks("hp.strike(7, 12)"),
+        Step::Ask(Request::Strike {
+            target: 7,
+            amount: 12,
+            kind: StrikeKind::Hit
+        })
+    );
+    assert_eq!(
+        asks("hp.strike(event.target, 0, 'miss')"),
+        Step::Ask(Request::Strike {
+            target: 7,
+            amount: 0,
+            kind: StrikeKind::Miss
+        })
+    );
+    assert_eq!(
+        asks("hp.strike(7, 3, 'sure')"),
+        Step::Ask(Request::Strike {
+            target: 7,
+            amount: 3,
+            kind: StrikeKind::Sure
+        })
+    );
+}
+
+#[test]
+fn bad_hit_point_arguments_end_the_script() {
+    for (body, why) in [
+        ("hp.get('mara')", "entity"),
+        ("hp.get(0)", "entity"),
+        ("hp.get(-4)", "entity"),
+        ("hp.get(2.5)", "entity"),
+        ("hp.get()", "entity"),
+        ("hp.strike(7, -1)", "amount"),
+        ("hp.strike(7, 1.5)", "amount"),
+        ("hp.strike(7, 1e9)", "amount"),
+        ("hp.strike(7, 'a lot')", "amount"),
+        ("hp.strike(7, 4, 'crit')", "kind"),
+        ("hp.heal(7, 0)", "amount"),
+        ("hp.heal(7, -3)", "amount"),
+    ] {
+        assert!(failure(body).contains(why), "{body}: {}", failure(body));
+    }
+}
+
+#[test]
+fn random_draws_from_the_world_and_chance_is_built_on_it() {
+    assert_eq!(
+        asks("random(6)"),
+        Step::Ask(Request::Random { low: 1, high: 6 })
+    );
+    assert_eq!(
+        asks("random(-2, 3)"),
+        Step::Ask(Request::Random { low: -2, high: 3 })
+    );
+    assert_eq!(
+        asks("chance(250)"),
+        Step::Ask(Request::Random { low: 1, high: 1000 })
+    );
+    for bad in [
+        "random(0)",
+        "random(3, 2)",
+        "random(1.5)",
+        "random('x')",
+        "random(2000000)",
+        "random()",
+    ] {
+        assert!(failure(bad).contains("random"), "{bad}: {}", failure(bad));
+    }
+    let host = talking("message(tostring(chance(250))) message(tostring(chance(250)))");
+    let mut s = start(&host);
+    let roll = Step::Ask(Request::Random { low: 1, high: 1000 });
+    assert_eq!(host.resume(&mut s, Answer::Go), roll);
+    assert_eq!(
+        host.resume(&mut s, Answer::Number(250)),
+        Step::Ask(Request::Message("true".into())),
+        "a roll at or under the chance is true"
+    );
+    assert_eq!(host.resume(&mut s, Answer::Go), roll);
+    assert_eq!(
+        host.resume(&mut s, Answer::Number(251)),
+        Step::Ask(Request::Message("false".into()))
+    );
+}
+
+#[test]
+fn add_xp_asks_for_a_real_stat_and_a_whole_amount() {
+    assert!(failure("add_xp('stat.juggling', 5)").contains("no stat stat.juggling"));
+    assert!(failure("add_xp('stat.salvaging', 0)").contains("amount"));
+    assert!(failure("add_xp('stat.salvaging', 2.5)").contains("amount"));
 }

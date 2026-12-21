@@ -56,8 +56,39 @@ script that was ended. The handler runs at the start of the next tick and may us
 that finished is not interrupted, a reload ends conversations without it, and a logout does not run it (the player is
 gone). There is one handler for the whole game; branch on `event.key`.
 
+## Engine events and creatures (swing, hit)
+The engine raises two events of its own, bound with `on_event`:
+
+| Key | Raised when | Event table |
+|---|---|---|
+| `swing:<npc>`, `swing:player`, `swing:*` | an attacker's swing timer is up and it can reach its target | `{ actor, target, option, key }` (`option` is empty for an ordinary swing) |
+| `hit:<npc>`, `hit:player`, `hit:*` | damage landed and the one hit is still standing (a killing blow raises none) | `{ target, source, amount, key }` |
+
+The exact key beats `*`. A creature with a `swing` handler swings through it: the engine still keeps the timer
+(`next_swing`, from the weapon or the NPC's `speed`), the reach test, the ammunition and the adrenaline; the handler
+decides the blow. With no handler the engine's own swing runs, so scripts can be adopted one creature at a time.
+
+A handler is a **run** owned by the creature: it may `wait_ticks` (a wind-up, then the blow), and while it waits that
+creature starts no second swing. A run ends, running the `interrupt` handler with `reason` `stunned` or
+`target_lost` (the owner turned away, lost its target or entered a safe zone), when its owner is stunned or loses its
+target; if its owner is gone (fell, left) it just ends. In a creature's run `message`, `has`, `var` and the other
+player verbs fail the script, since there is no player; a player's own run may use them. Runs raised by a run (a `hit`
+handler that strikes back) start once the raising run has finished asking, and a chain of them stops after 4 links
+(counted in `chain_dropped`, not an error). Replacing the scripts drops every run.
+
+| Call | Does |
+|---|---|
+| `hp.get(target)`, `hp.max(target)` | Hit points now and at most of a creature (a handle or its `id`); 0 if it is not there |
+| `hp.strike(target, amount, kind)` | The owner hits `target` for `amount` (0 to 1,000,000). `kind` is `"hit"` (default), `"miss"` (nothing lands, shown as a miss) or `"sure"`. It counts as fighting, the target turns on the owner if it was free, a guard takes its share off, XP is paid and a fall follows. Returns the damage dealt (0 if the target is gone) |
+| `hp.heal(target, amount)` | Gives back up to `amount`, never above the maximum; returns how much came back |
+| `random(n)`, `random(low, high)` | A whole number from the world's seeded generator (1 to `n`, or `low` to `high`; each within 1,000,000), so a replay rolls the same |
+| `chance(permille)` | `random(1000) <= permille` |
+| `add_xp(stat, amount)` | Gives the player who owns the run (or conversation) experience; amount 1 to 1,000,000 |
+
+These verbs also work in conversations and timers (`hp.*` and `random`; `add_xp` needs a player).
+
 ## Budget
-Resumes of scripts (conversation steps and timers) share **4 ms of wall-clock time per tick**. Past that, the rest wait
+Resumes of scripts (conversation steps, timers and runs) share **4 ms of wall-clock time per tick**. Past that, the rest wait
 for the next tick, in the same order, and the server logs `script_deferred` with how many. One resume always runs, so a
 tick can only be slowed by one script (itself capped at 100,000 interrupts). Player-started handlers run at once and are
 not counted against it, only their later steps.

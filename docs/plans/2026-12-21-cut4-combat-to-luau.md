@@ -8,7 +8,7 @@ updated: 2026-12-21
 
 Status: approved 2026-12-21 with two decisions: abilities raise the same `swing` event, and `swing` handlers may take
 several ticks (wind-up, then hit) so the "tick combat with an action layer" direction (telegraphed tile attacks, dodging
-by position) is a content experiment on top, not a rewrite. In progress at step 2. Cut 4 of `2026-12-21-rework.md`, ADR 0032 section 6. No save
+by position) is a content experiment on top, not a rewrite. In progress at step 3. Cut 4 of `2026-12-21-rework.md`, ADR 0032 section 6. No save
 compatibility needed. Cuts 2 (script host) and 3 (stats, containers, free def fields) are done and are what this stands on.
 
 ## Goal
@@ -72,3 +72,5 @@ at step 7, the Godot smokes, then one play check by you (fight a few kinds, eat,
 
 ## Log
 - 2026-12-21 step 1: goldens in `server/src/world/combat_golden_tests.rs` (hit-chance, max-hit, XP, combat-level and share tables, a 1,080-cell hit-chance grid as one hash, three seeded dog fights, a controlled-style fight, a knock-out fight). They pass on the Rust formulas; they are the fixed point for steps 3 to 6.
+- 2026-12-21 step 2: runs and verbs (`world/runs.rs`, `runs_tests.rs`). `swing:<npc>|player|*` and `hit:...` events (exact key, then `*`) start a run owned by the creature when a handler is bound; unbound creatures keep the Rust swing, so the goldens still pass unchanged and creatures can be moved one at a time. Runs may `wait_ticks`, end with `interrupt` (`stunned`, `target_lost`), share the 4 ms budget, are in the digest and are dropped on reload; chains of runs stop at 4. Verbs `hp.get|max|heal|strike`, `random`, `chance`, `add_xp` (also usable in conversations and timers). Entity handles gained `x, y, level`. Checked with 4 players under a zero budget; the 50-fighter tick measurement moves to step 7, where real handlers exist.
+
