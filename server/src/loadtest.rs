@@ -86,6 +86,9 @@ pub struct Run {
     pub pathfinds_per_tick: u64,
     /// Hash of the world after the last tick: equal for equal loads.
     pub digest: u64,
+    /// FNV-1a over every encoded outbound message of the measured ticks, in order: proves a change to the tick left
+    /// what clients are sent untouched.
+    pub out_hash: u64,
 }
 
 /// SplitMix64, kept apart from the world's own generator so the driver never touches the simulation's randomness.
@@ -152,6 +155,7 @@ pub fn run(content: &Path, load: &Load) -> Result<Run, String> {
     let mut per_group: Vec<Vec<u64>> = vec![Vec::new(); GROUPS.len()];
     let (mut ticks, mut encodes) = (Vec::new(), Vec::new());
     let (mut messages, mut bytes, mut pathfinds) = (0u64, 0u64, 0u64);
+    let mut out_hash = 0xcbf2_9ce4_8422_2325u64;
     for n in 0..load.warmup + load.ticks {
         for &conn in &conns {
             if d.below(100) < load.activity {
@@ -167,7 +171,11 @@ pub fn run(content: &Path, load: &Load) -> Result<Run, String> {
         let started = Instant::now();
         let mut size = 0u64;
         for o in &out {
-            size += shared::protocol::encode(&o.msg).map_or(0, |b| b.len() as u64);
+            let bytes = shared::protocol::encode(&o.msg).unwrap_or_default();
+            size += bytes.len() as u64;
+            for b in o.conn.0.to_le_bytes().into_iter().chain(bytes) {
+                out_hash = (out_hash ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3);
+            }
         }
         encodes.push(ok_micros(started.elapsed()));
         ticks.push(ok_micros(took));
@@ -193,6 +201,7 @@ pub fn run(content: &Path, load: &Load) -> Result<Run, String> {
         bytes_per_tick: bytes / n,
         pathfinds_per_tick: pathfinds / n,
         digest: w.digest(),
+        out_hash,
     })
 }
 
@@ -270,8 +279,8 @@ pub fn table(r: &Run) -> String {
     s += &row("TICK", &r.tick);
     s += &row("encode", &r.encode);
     s += &format!(
-        "per tick: {} messages, {} bytes, {} pathfinds; digest {:016x}\n",
-        r.messages_per_tick, r.bytes_per_tick, r.pathfinds_per_tick, r.digest
+        "per tick: {} messages, {} bytes, {} pathfinds; digest {:016x} out {:016x}\n",
+        r.messages_per_tick, r.bytes_per_tick, r.pathfinds_per_tick, r.digest, r.out_hash
     );
     s
 }

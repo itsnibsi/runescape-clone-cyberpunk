@@ -52,7 +52,7 @@ fn main() -> ExitCode {
                 "players": players, "npcs": r.npcs_total, "ticks": load.ticks, "seed": load.seed,
                 "stages": groups, "tick": st(&r.tick), "encode": st(&r.encode),
                 "messages_per_tick": r.messages_per_tick, "bytes_per_tick": r.bytes_per_tick,
-                "pathfinds_per_tick": r.pathfinds_per_tick, "digest": format!("{:016x}", r.digest),
+                "pathfinds_per_tick": r.pathfinds_per_tick, "digest": format!("{:016x}", r.digest), "out_hash": format!("{:016x}", r.out_hash),
                 "within_budget": r.tick.p99 <= BUDGET_US,
             }));
         } else {
