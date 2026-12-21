@@ -2849,3 +2849,8 @@ key = "object.broadleaf"
 x = 511
 y = 127
 rot = 0
+
+[[npc]]
+key = "npc.flooded_atrium"
+x = 510
+y = 95

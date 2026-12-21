@@ -121,14 +121,17 @@ Cooking asks Fishing for 98 h against 59 h of its own (1.7), plus 4 h of Salvagi
 Salvaging for 134 h against 50 h (2.65). Both were 3.8 and 9.4. The sim costs a gather at the chance it has where it opens, so real play is
 better than these figures. Tools and the supplier's own level are still not in the measure.
 
-## Placement (needs Godot; I could not run it)
-The sources above Salvaging 20 and Fishing 15 (`content/data/objects/salvage_tiers.toml`, `npcs/fishing_tiers.toml`) are **defined but
-on no map**. Placing them is a scene edit and an export (`maps.md`). The cheapest way: change the `key` of a few instances that
-already stand where the new source belongs, in `client/areas/`, and re-export.
-- Salvage: gearbox pile and armoured hulk from the west combiner boxes and truck; crane carcass, substation cabinet from cable spools on the line; the rest in new ground
-  (the wind farm, an old data centre, a flooded depot) as the Line's regions open.
-- Fishing: spots belong with water the canal does not reach: lock pool and outfall on the canal bend, the others in the drowned coast.
-- Until then Salvaging stops giving new sources at 20 and Fishing at 15 in the live game; recipes, tools and cooking all work.
+## Placement
+Every source above Salvaging 20 and Fishing 15 (`content/data/objects/salvage_tiers.toml`, `npcs/fishing_tiers.toml`) now stands on a map
+(placed 2026-12-21 as scene nodes in `client/areas/`, exported to `content/maps/`). Positions are **placeholders**: tiles were chosen by
+script for free, level ground of the right region, and not looked at in the editor. Move one by editing its node (`Salvage_<key>` /
+`Fish_<key>` under `Objects`) and re-exporting (`maps.md`). Tile = x, y; north is +y.
+- Salvage, west along the Line: gearbox pile 30 (-270, 25), armoured hulk 40 (-420, 20), crane carcass 50 (-520, 20), sealed hulk 99 (-574, -46, the far end).
+- Salvage, east: substation cabinet 60 (330, 20, dead highway), dead transformer 70 (399, 30, outer streets), server stack 80 (464, 31, Pleasant Acres), turbine casing 90 (530, 20, end of the road).
+- Fishing on the canal: silt shoal 20 (100, 10), lock pool 30 (180, 10), outfall 40 (260, 10), flooded underpass 50 (330, 10).
+- Fishing on other water: settling basin 60 (25, 101), cooling pond 70 (232, 114), flooded atrium 80 (510, 95), tide gate 90 (566, 60), sunken trench 99 (-75, 110, west river).
+- The models are borrowed (scrap heap, wreck truck, combine wreck, cable spool, panel stack, rail wagon; deep water, eel run), so the art for the
+  later rungs is a stand-in until the user judges the look.
 
 ## What to try (playtest)
 1. `::setlevel salvaging 20`, walk west to the stacked panels, salvage: **solar cells** arrive. At level 19 they refuse you.

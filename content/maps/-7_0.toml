@@ -376,6 +376,12 @@ y = 19
 rot = 0
 
 [[object]]
+key = "object.armoured_hulk"
+x = -420
+y = 20
+rot = 0
+
+[[object]]
 key = "object.wheat"
 x = -445
 y = 21

@@ -6781,3 +6781,8 @@ transform = Transform3D(1.41495514, 0, 0, 0, 1.41495514, 0, -0, 0, 1.41495514, 2
 script = ExtResource("3_y74bj")
 loose = true
 key = "object.works_ember"
+
+[node name="Fish_outfall" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260.5, 0, -10.5)
+script = ExtResource("4_jskvs")
+key = "npc.outfall"

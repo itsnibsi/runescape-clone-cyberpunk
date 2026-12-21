@@ -28,6 +28,7 @@ Start the game (`studio build`, then F5 on `client/`, or `docs/tech/godot-tools.
 | 8 | `::jump` five times in a row; take the Line from a departures board | Any freeze or hitch before the animation? | keep, performance plan continues | `plans/2026-12-15-client-performance.md`, `plans/2026-12-15-departure-notice.md` |
 | 9 | Look across the valley from the market | Haze: as it is, or pushed back (`HAZE_FROM` 28 to 50, `HAZE_TO` 170 to 215 in `world_view.gd`)? | pushed back | `docs/world/review-2026-12-16.md` |
 | 10 | `::reset`, `::save`/`::load`, `::god`, `::speed 10`, `::help` | Are the dev commands what you need? | keep | `plans/2026-12-16-dev-commands.md` |
+| 11 | `::tele` near (-270, 25), then east and west along the Line; canal at (100, 10) | Walk to the far west and east ends: new salvage sources at levels 30 to 99 (west -270..-574, east 330..530) and fishing spots at levels 20 to 99 (canal 100..330, lakes and rivers beyond). `::setlevel` to try each. Do they sit sensibly, and are the stand-in models readable? | keep | `design/progression-ladders.md` |
 
 ## Questions only you can answer (each has a default so work continues)
 | Question | Default |
