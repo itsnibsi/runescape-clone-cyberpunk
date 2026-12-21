@@ -9,8 +9,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Done so far: scene export retired (`content/maps/*.toml` is the world source); keep/cut audit
   (`tech/rework-audit.md`); engine contract and scripting ADR 0032; cut of the worldbuilding docs, city generators
   and old plans.
-- Cut 3 done (stats, containers, pools, saves at schema 1, container-aware `has`/`exchange`).
-- **Next: cut 2 remainder (event tables, `interrupt`, per-tick budget), then combat to Luau (cut 4). Step 4, the thin slice,** on the new core: walk, gather, talk, fight, shop, all as TOML + Luau. First the
+- Cuts 2 and 3 done: script host to ADR 0032 (event tables and handles, `interrupt`, per-tick budget, verb-table test); stats, containers, pools, saves at schema 1.
+- **Next: combat to Luau (cut 4; plan awaiting approval). Step 4, the thin slice,** on the new core: walk, gather, talk, fight, shop, all as TOML + Luau. First the
   cut order in the plan's Log, then break up `server/src/world/mod.rs`, then move combat to script.
 - The editor spine (`plans/2026-12-21-editor-1-spine.md`) is paused after step 2.
 - Active plans: rework, editor suite, client performance (`plans/2026-12-15-client-performance.md`).

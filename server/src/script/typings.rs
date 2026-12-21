@@ -78,12 +78,25 @@ pub fn definitions(content: &Content) -> String {
 export type ItemKey = {items}
 export type NpcKey = {npcs}
 export type ObjectKey = {objects}
-export type Player = {{ name: string, x: number, y: number, level: number }}
+export type Actor = {{ id: number, kind: string, name: string, x: number, y: number, level: number,
+    message: (self: Actor, text: string) -> (),
+    has: (self: Actor, item: ItemKey, count: number?, container: string?) -> boolean,
+    level_of: (self: Actor, stat: {stats}) -> number,
+    var: (self: Actor, key: string) -> any,
+    set_var: (self: Actor, key: string, value: any) -> () }}
+export type Player = Actor
 export type Option = {{ text: string, locked: string? }}
-export type Placed = {{ x: number, y: number, level: number, rot: number, width: number, length: number }}
+-- A handle names a thing; it is never the thing. A placed object has `id` 0 and says where it stands.
+export type Handle = {{ id: number, kind: string, def: string, name: string }}
+export type Placed = {{ id: number, kind: string, def: string, name: string, x: number, y: number, level: number, rot: number, width: number, length: number }}
+export type Event = {{ actor: Actor, target: Handle, option: string, key: string }}
+export type ObjectEvent = {{ actor: Actor, target: Placed, option: string, key: string }}
+export type InterruptEvent = {{ actor: Actor, reason: string, key: string }}
 
-declare function on_npc(npc: NpcKey, option: string, run: (player: Player) -> ()): ()
-declare function on_object(object: ObjectKey, option: string, run: (player: Player, object: Placed) -> ()): ()
+declare function on_npc(npc: NpcKey, option: string, run: (event: Event) -> ()): ()
+declare function on_object(object: ObjectKey, option: string, run: (event: ObjectEvent) -> ()): ()
+declare function on_event(key: string, run: (event: any) -> ()): ()
+declare function wait_until(check: () -> boolean): boolean
 declare function move_to(x: number, y: number, level: number): boolean
 declare function level_of(stat: {stats}): number
 declare function on_npc_timer(npc: NpcKey, name: string, beats: {{ number }}, run: () -> ()): ()

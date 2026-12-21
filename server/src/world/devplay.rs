@@ -157,7 +157,7 @@ impl World {
 
         self.cancel_jump(id, out);
         if to.position == was.position {
-            self.end_talk(id);
+            self.end_talk(id, "moved");
         } else {
             self.move_player(id, to.position, out);
         }

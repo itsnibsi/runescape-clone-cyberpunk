@@ -42,7 +42,14 @@ impl World {
                 due.push(key.clone());
             }
         }
+        let mut deferred = 0u64;
         for (id, name) in due {
+            // Over budget: it fires on the next tick instead.
+            if self.script_over_budget() {
+                self.timers.insert((id, name), 1);
+                deferred += 1;
+                continue;
+            }
             let (Some(npc), Some(scripts)) = (self.npcs.get(&id), self.scripts.as_ref()) else {
                 continue;
             };
@@ -54,11 +61,16 @@ impl World {
             // Set again before it runs, so that a failing script is tried again later.
             let next = self.rng.between(low.into(), high.into()) * TICKS_PER_BEAT;
             self.timers.insert((id, name.clone()), next);
+            self.script_runs += 1;
             if let Some(script) = script
                 && let Err(why) = self.run_timer(id, script, out)
             {
                 tracing::error!(npc = id, timer = name, "script ended: {why}");
             }
+        }
+        if deferred > 0 {
+            self.script_deferred += deferred;
+            tracing::warn!(deferred, tick = self.tick, "script_deferred");
         }
     }
 

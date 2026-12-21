@@ -14,6 +14,17 @@ function wait_ticks(ticks)
     yield("wait_ticks", ticks)
 end
 
+-- Pause until `check()` is true, looking once a tick; false after 600 ticks (the cap of one wait chain).
+function wait_until(check)
+    for _ = 1, 600 do
+        if check() then
+            return true
+        end
+        wait_ticks(1)
+    end
+    return false
+end
+
 function message(text)
     yield("message", text)
 end
@@ -64,4 +75,37 @@ end
 
 function charge()
     return yield("charge")
+end
+
+-- Handlers bind to event keys: `npc:<def>:<option>`, `object:<def>:<option>`, `interrupt`. `on_npc` and `on_object`
+-- are the same thing spelled out.
+function on_event(key, run)
+    if key == "interrupt" then
+        return on_interrupt(run)
+    end
+    local kind, def, option = string.match(key, "^(%a+):([^:]+):(.+)$")
+    if kind == "npc" then
+        return on_npc(def, option, run)
+    elseif kind == "object" then
+        return on_object(def, option, run)
+    end
+    error("unknown event key " .. key)
+end
+
+-- Methods of the actor handle in an event. They act on the player the script runs for.
+Actor = {}
+function Actor.message(_, text)
+    message(text)
+end
+function Actor.has(_, item, count, container)
+    return has(item, count, container)
+end
+function Actor.level_of(_, stat)
+    return level_of(stat)
+end
+function Actor.var(_, key)
+    return var(key)
+end
+function Actor.set_var(_, key, value)
+    set_var(key, value)
 end

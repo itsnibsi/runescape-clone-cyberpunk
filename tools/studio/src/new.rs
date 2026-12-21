@@ -117,7 +117,7 @@ fn quest(root: &Path, name: &str) -> Result<Vec<PathBuf>, String> {
         &script,
         &format!(
             "-- TODO: the story of quest.{name}. var.{name}: 0 not started, 1 started, 2 done.\n\
-             -- Register handlers with on_npc(\"npc.<key>\", \"Talk to\", function(player) ... end); `var`, `set_var`,\n\
+             -- Register handlers with on_npc(\"npc.<key>\", \"Talk to\", function(event) ... end); `var`, `set_var`,\n\
              -- `say` and `options` are the usual tools (docs/design/scripting.md).\n"
         ),
     )?;

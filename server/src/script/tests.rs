@@ -68,12 +68,15 @@ fn source(name: &str, code: &str) -> ScriptSource {
 
 /// A host whose "Talk to" handler has `body`.
 fn talking(body: &str) -> ScriptHost {
-    let code = format!("on_npc(\"npc.mara\", \"Talk to\", function(player)\n{body}\nend)");
+    let code = format!(
+        "on_npc(\"npc.mara\", \"Talk to\", function(event)\nlocal player = event.actor\n{body}\nend)"
+    );
     ScriptHost::load(&[source("t.luau", &code)], &content()).unwrap()
 }
 
 fn ada() -> ScriptPlayer {
     ScriptPlayer {
+        id: 3,
         name: "Ada".into(),
         x: 10,
         y: 20,
@@ -82,7 +85,7 @@ fn ada() -> ScriptPlayer {
 }
 
 fn start(host: &ScriptHost) -> Script {
-    host.start(NPC, "Talk to", &ada()).unwrap()
+    host.start(NPC, 7, "Talk to", &ada()).unwrap()
 }
 
 /// The first step of a "Talk to" with `body`.
@@ -180,7 +183,7 @@ fn only_registered_options_are_handled() {
     assert!(host.handles(NPC, "Talk to"));
     assert!(!host.handles(NPC, "Poke"));
     assert!(!host.handles(99, "Talk to"));
-    assert!(host.start(NPC, "Poke", &ada()).is_none());
+    assert!(host.start(NPC, 7, "Poke", &ada()).is_none());
 }
 
 #[test]
@@ -201,7 +204,7 @@ fn runaway_scripts_are_ended_and_the_next_one_still_runs() {
             name: "Bo".into(),
             ..ada()
         };
-        let mut good = host.start(NPC, "Talk to", &bo).unwrap();
+        let mut good = host.start(NPC, 7, "Talk to", &bo).unwrap();
         assert_eq!(host.resume(&mut good, Answer::Go), say("fine"), "{body}");
     }
 }
@@ -357,6 +360,10 @@ fn the_typings_name_every_key() {
     for line in include_str!("prelude.luau").lines() {
         if let Some(rest) = line.strip_prefix("function ") {
             let name = rest.split('(').next().unwrap();
+            // Methods of the actor handle are typed on `Actor`.
+            if name.starts_with("Actor.") {
+                continue;
+            }
             assert!(
                 typings.contains(&format!("declare function {name}("))
                     || typings.contains(&format!("declare {name}:")),
@@ -449,7 +456,8 @@ fn ladder() -> ScriptObject {
 #[test]
 fn an_object_handler_knows_where_the_player_and_the_object_are_and_can_move_the_player() {
     let code = r#"
-on_object("object.ladder", "Climb-down", function(player, object)
+on_object("object.ladder", "Climb-down", function(event)
+    local player, object = event.actor, event.target
     message(player.name .. " at " .. player.x .. "," .. player.y .. "," .. player.level)
     message(object.x .. "," .. object.y .. "," .. object.level .. " turned " .. object.rot
         .. " covering " .. object.width .. "x" .. object.length)
@@ -586,7 +594,7 @@ fn a_script_can_require_a_shared_module() {
     ])
     .unwrap();
     assert!(host.handles(NPC, "Talk to"));
-    let mut script = host.start(NPC, "Talk to", &ada()).unwrap();
+    let mut script = host.start(NPC, 7, "Talk to", &ada()).unwrap();
     assert_eq!(host.resume(&mut script, Answer::Go), say("hi"));
 }
 
@@ -702,4 +710,212 @@ fn has_and_exchange_may_name_a_container() {
     // Things are put in and taken out of a row of plain slots, not of named ones.
     let worn = "exchange{ give = { ['item.plank'] = 1 }, container = 'container.equipment' }";
     assert!(failure(worn).contains("plain"));
+}
+
+// ---- cut 2: event tables, handles, `interrupt`, the verb table (ADR 0032) ----
+
+/// What a script says about the event it was handed, one message each.
+fn say_all(host: &ScriptHost, mut script: Script) -> Vec<String> {
+    let mut said = Vec::new();
+    loop {
+        match host.resume(&mut script, Answer::Go) {
+            Step::Ask(Request::Message(text)) => said.push(text),
+            Step::Finished => return said,
+            other => panic!("unexpected {other:?} after {said:?}"),
+        }
+    }
+}
+
+#[test]
+fn a_handler_gets_one_event_table_with_handles() {
+    let code = r#"
+on_npc("npc.mara", "Talk to", function(event)
+    local a, t = event.actor, event.target
+    message(a.kind .. " " .. a.id .. " " .. a.name .. " " .. a.x .. "," .. a.y .. "," .. a.level)
+    message(t.kind .. " " .. t.id .. " " .. t.def .. " " .. t.name)
+    message(event.option .. " | " .. event.key)
+end)
+"#;
+    let host = ScriptHost::load(&[source("e.luau", code)], &content()).unwrap();
+    let script = host.start(NPC, 7, "Talk to", &ada()).unwrap();
+    assert_eq!(
+        say_all(&host, script),
+        [
+            "player 3 Ada 10,20,0",
+            "npc 7 npc.mara Mara",
+            "Talk to | npc:npc.mara:Talk to"
+        ]
+    );
+}
+
+#[test]
+fn an_object_event_has_the_object_as_its_target() {
+    let code = r#"
+on_object("object.ladder", "Climb-down", function(event)
+    local t = event.target
+    message(t.kind .. " " .. t.def .. " " .. t.name .. " " .. t.x .. "," .. t.y .. " " .. t.width .. "x" .. t.length)
+end)
+"#;
+    let host = ScriptHost::load(&[source("o.luau", code)], &content()).unwrap();
+    let script = host
+        .start_object(LADDER, "Climb-down", &ada(), &ladder())
+        .unwrap();
+    assert_eq!(
+        say_all(&host, script),
+        ["object object.ladder Ladder 11,20 1x2"]
+    );
+}
+
+#[test]
+fn only_the_actor_handle_has_methods_and_they_act_on_the_actor() {
+    let code = r#"
+on_npc("npc.mara", "Talk to", function(event)
+    event.actor:message("hi")
+    message(tostring(event.actor:has("item.plank")))
+    message(tostring(event.target.message))
+end)
+"#;
+    let host = ScriptHost::load(&[source("m.luau", code)], &content()).unwrap();
+    let mut s = host.start(NPC, 7, "Talk to", &ada()).unwrap();
+    let say = |t: &str| Step::Ask(Request::Message(t.into()));
+    assert_eq!(host.resume(&mut s, Answer::Go), say("hi"));
+    let has = Step::Ask(Request::Has {
+        item: PLANK,
+        count: 1,
+        held: Held::Inventory,
+    });
+    assert_eq!(host.resume(&mut s, Answer::Go), has);
+    assert_eq!(host.resume(&mut s, Answer::Yes(false)), say("false"));
+    assert_eq!(host.resume(&mut s, Answer::Go), say("nil"));
+}
+
+#[test]
+fn on_event_binds_keys_and_is_what_the_helpers_are_sugar_for() {
+    let keyed = r#"on_event("npc:npc.mara:Talk to", function(e) message("keyed") end)"#;
+    let host = ScriptHost::load(&[source("k.luau", keyed)], &content()).unwrap();
+    assert!(host.handles(NPC, "Talk to"));
+    let keyed = r#"on_event("object:object.ladder:Climb-down", function(e) end)"#;
+    let host = ScriptHost::load(&[source("k.luau", keyed)], &content()).unwrap();
+    assert!(host.handles_object(LADDER, "Climb-down"));
+    for (key, why) in [
+        ("npc:npc.nobody:Talk to", "there is no npc.nobody"),
+        ("npc:npc.mara:Dance", "has no option"),
+        ("sing:npc.mara:Talk to", "unknown event key"),
+        ("npc.mara", "unknown event key"),
+    ] {
+        let code = format!("on_event(\"{key}\", function() end)");
+        let errors = ScriptHost::load(&[source("k.luau", &code)], &content())
+            .err()
+            .unwrap_or_else(|| panic!("{key} loaded"));
+        assert!(errors[0].contains(why), "{key}: {errors:?}");
+    }
+}
+
+#[test]
+fn an_interrupt_handler_gets_the_actor_the_reason_and_the_key_of_what_was_ended() {
+    let code = r#"
+on_npc("npc.mara", "Talk to", function(event) wait_ticks(5) end)
+on_event("interrupt", function(event)
+    message(event.reason .. " " .. event.key .. " " .. event.actor.name)
+end)
+"#;
+    let host = ScriptHost::load(&[source("i.luau", code)], &content()).unwrap();
+    assert!(host.has_interrupt());
+    let script = host.start(NPC, 7, "Talk to", &ada()).unwrap();
+    assert_eq!(script.key(), "npc:npc.mara:Talk to");
+    let interrupt = host.start_interrupt(script.key(), &ada(), "moved").unwrap();
+    assert_eq!(
+        say_all(&host, interrupt),
+        ["moved npc:npc.mara:Talk to Ada"]
+    );
+    let none = ScriptHost::load(&[], &content()).unwrap();
+    assert!(!none.has_interrupt());
+    assert!(
+        none.start_interrupt(script.key(), &ada(), "moved")
+            .is_none()
+    );
+}
+
+#[test]
+fn only_one_interrupt_handler_and_only_while_loading() {
+    let twice = r#"on_event("interrupt", function() end) on_event("interrupt", function() end)"#;
+    let errors = ScriptHost::load(&[source("i.luau", twice)], &content())
+        .err()
+        .unwrap();
+    assert!(errors[0].contains("already has a handler"), "{errors:?}");
+}
+
+#[test]
+fn wait_until_checks_once_a_tick_and_gives_up_at_the_cap() {
+    let host = talking(
+        r#"
+        local n = 0
+        local ok = wait_until(function() n += 1 return n == 3 end)
+        message(tostring(ok) .. n)
+        local never = wait_until(function() return false end)
+        message(tostring(never))
+        "#,
+    );
+    let mut s = start(&host);
+    let wait = Step::Ask(Request::Wait(1));
+    assert_eq!(host.resume(&mut s, Answer::Go), wait);
+    assert_eq!(host.resume(&mut s, Answer::Go), wait);
+    assert_eq!(
+        host.resume(&mut s, Answer::Go),
+        Step::Ask(Request::Message("true3".into()))
+    );
+    for _ in 0..MAX_WAIT_TICKS {
+        assert_eq!(host.resume(&mut s, Answer::Go), wait);
+    }
+    assert_eq!(
+        host.resume(&mut s, Answer::Go),
+        Step::Ask(Request::Message("false".into()))
+    );
+}
+
+/// What a verb is named in the prelude's `yield("...")`, in order of appearance.
+fn prelude_verbs() -> Vec<String> {
+    let prelude = include_str!("prelude.luau");
+    prelude
+        .split("yield(\"")
+        .skip(1)
+        .filter_map(|rest| rest.split('"').next())
+        .map(str::to_string)
+        .collect()
+}
+
+#[test]
+fn the_verb_table_the_prelude_the_typings_and_the_request_parser_agree() {
+    let content = content();
+    let table: Vec<&str> = VERBS.iter().map(|v| v.name).collect();
+    let mut sorted = table.clone();
+    sorted.sort_unstable();
+    sorted.dedup();
+    assert_eq!(sorted.len(), table.len(), "a verb listed twice");
+
+    let mut in_prelude = prelude_verbs();
+    in_prelude.sort_unstable();
+    in_prelude.dedup();
+    assert_eq!(in_prelude, sorted, "VERBS and prelude.luau differ");
+
+    let typings = definitions(&content);
+    let host = ScriptHost::load(&[], &content).unwrap();
+    let lua = Lua::new();
+    for verb in VERBS {
+        let name = verb.name;
+        assert!(
+            typings.contains(&format!("declare function {name}("))
+                || typings.contains(&format!("declare {name}:")),
+            "{name} is not in server.d.luau"
+        );
+        let args: MultiValue = [Value::String(lua.create_string(name).unwrap())]
+            .into_iter()
+            .collect();
+        let parsed = host.keys.request(args, &mut false);
+        let unknown = parsed
+            .as_ref()
+            .err()
+            .is_some_and(|e| e.starts_with("unknown request"));
+        assert!(!unknown, "the request parser does not know {name}");
+    }
 }

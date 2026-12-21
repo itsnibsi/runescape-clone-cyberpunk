@@ -100,7 +100,7 @@ impl World {
             p.station = None;
         }
         // Nobody carries on a conversation from across town.
-        self.end_talk(id);
+        self.end_talk(id, "moved");
     }
 
     /// Where `::tele` and `::jump` are asked to go: a bookmark, `place:<name>`, an anchor, or `<x> <y> [level]` (of the

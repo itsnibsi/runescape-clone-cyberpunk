@@ -15,7 +15,7 @@ the same read-only table. Modules cannot require themselves in a loop, and nothi
 `require` cannot reach the disk.
 
 ```lua
-on_npc("npc.dockhand_mara", "Talk to", function(player)
+on_npc("npc.dockhand_mara", "Talk to", function(event)
     say("Forty-one. It was forty-one yesterday.")
     if options("Forty-one what?", "I'll leave you to it.") == 1 then
         say("Crates. Paid for. Not collected.")
@@ -29,6 +29,8 @@ end)
 | `options(a, b, ...)` | Offers 1 to 5 choices; waits, then returns the number picked, from 1. A choice may be `{ text = "...", locked = "Needs Smithing 20" }`: it is shown dim with the reason and cannot be picked; the numbering does not change |
 | `def(key)` | A read-only table for an item, NPC, object or stat: `key`, `name` and every field of its `[<key>.data]` table (whole numbers, flags, text, lists, tables). `def("item.sword").attack`. An unknown key ends the script |
 | `all(kind)` | The keys of one kind in order: `all("item")` |
+| `wait_until(check)` | Looks at `check()` once a tick (it waits one tick between looks) until it is true; returns false after 600 ticks. Built on `wait_ticks` |
+| `on_event(key, run)` | Binds a handler to an event key: `npc:<npc>:<option>`, `object:<object>:<option>` or `interrupt`. `on_npc` and `on_object` are the same call spelled out. An unknown key, def or option fails the file at load |
 | `wait_ticks(n)` | Pauses the script for `n` ticks (a whole number, 1 to 600), then goes on. Closing the window, walking away or being moved ends the script during the pause, like any other. Nothing is saved: a restart drops it |
 | `message(text)` | A line in the Messages window, from the game |
 | `has(item, count, container)` | Whether that container holds that many (`count` defaults to 1, `container` to `container.inventory`; the bank, equipment and implants answer too) |
@@ -38,11 +40,32 @@ end)
 | `charge()`, `recharge()` | The implant charge (0-100); fill it (false if full). Whether something is fitted: `has(item, 1, "container.implants")` |
 | `level_of(stat)` | The character's level in a stat (`"stat.salvaging"`), for skill checks |
 
-`player` holds `name`, and `x`, `y` and `level` where the player stands when the handler starts.
+A handler takes **one event table**: `{ actor, target, option, key }`. `actor` and `target` are **handles**, which name a
+thing and are never the thing: `{ id, kind, def, name }`. The actor (`kind = "player"`) also holds `x`, `y` and `level`
+where the player stands when the handler starts, and methods that act on that player: `actor:message(text)`,
+`actor:has(item, count, container)`, `actor:level_of(stat)`, `actor:var(key)`, `actor:set_var(key, value)`. The target of
+an NPC option is the NPC's handle (`id` is its entity id, `def` its key). Resolution is by exact key; categories and `*`
+wait for defs to have categories.
+
+## Interrupt
+`on_event("interrupt", function(event) ... end)` runs once when the world ends a script that was waiting on its owner (a
+conversation or a `wait_ticks`). `event` is `{ actor, reason, key }`: `reason` is `moved` (walked away, teleported,
+knocked out), `started` (set off to do something else) or `closed` (closed the window); `key` is the event key of the
+script that was ended. The handler runs at the start of the next tick and may use any call that answers at once
+(`message`, `has`, `exchange`, `var`, `set_var`...), but not `say`, `options` or `wait_ticks`: it ends there. A script
+that finished is not interrupted, a reload ends conversations without it, and a logout does not run it (the player is
+gone). There is one handler for the whole game; branch on `event.key`.
+
+## Budget
+Resumes of scripts (conversation steps and timers) share **4 ms of wall-clock time per tick**. Past that, the rest wait
+for the next tick, in the same order, and the server logs `script_deferred` with how many. One resume always runs, so a
+tick can only be slowed by one script (itself capped at 100,000 interrupts). Player-started handlers run at once and are
+not counted against it, only their later steps.
 
 ## Objects
 ```lua
-on_object("object.ladder_down", "Climb-down", function(player, object)
+on_object("object.ladder_down", "Climb-down", function(event)
+    local object = event.target
     if move_to(object.x, object.y - 1, object.level - 1) then
         message("You climb down into the dark.")
     end
@@ -54,7 +77,7 @@ end)
 | `on_object(object, option, run)` | Answers that option of every placed object of that kind, once the player has reached it |
 | `move_to(x, y, level)` | Stands the player on that tile at once, on any level; false (and nothing moves) if it is blocked or not mapped. Ends any walk or work, like `::tele` |
 
-`object` holds the placed object's anchor `x`, `y` and `level`, its quarter turns `rot` (counter-clockwise; unturned it
+The target (`event.target`) of an object option is a handle with `id` 0 and also holds the placed object's anchor `x`, `y` and `level`, its quarter turns `rot` (counter-clockwise; unturned it
 faces north), and the `width` and `length` it covers once turned. `say` and `options` in an object's handler are the
 player's own lines. Ladders, hatches, manholes and stairs are all in `objects/climbing.luau`: a new one needs placing
 only (`docs/design/maps.md`).

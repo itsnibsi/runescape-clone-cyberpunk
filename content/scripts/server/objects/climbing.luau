@@ -28,28 +28,33 @@ local function go(x, y, level, done)
 end
 
 -- Ladders: you stand in front of one, and come out in front of the one at the other end.
-on_object("object.ladder_up", "Climb-up", function(player, object)
+on_object("object.ladder_up", "Climb-up", function(event)
+    local object = event.target
     local x, y = ahead(object, -1)
     go(x, y, object.level + 1, "You climb up the ladder.")
 end)
 
-on_object("object.ladder_down", "Climb-down", function(player, object)
+on_object("object.ladder_down", "Climb-down", function(event)
+    local object = event.target
     local x, y = ahead(object, -1)
     go(x, y, object.level - 1, "You climb down into the dark.")
 end)
 
-on_object("object.manhole", "Climb-down", function(player, object)
+on_object("object.manhole", "Climb-down", function(event)
+    local object = event.target
     local x, y = ahead(object, -1)
     go(x, y, object.level - 1, "You climb down. It smells exactly as expected.")
 end)
 
 -- Stairs: up from the foot, out past the top; down from the top, out at the foot.
-on_object("object.stairs_up", "Climb-up", function(player, object)
+on_object("object.stairs_up", "Climb-up", function(event)
+    local object = event.target
     local x, y = ahead(object, run_of(object))
     go(x, y, object.level + 1, "You climb the stairs.")
 end)
 
-on_object("object.stairs_down", "Climb-down", function(player, object)
+on_object("object.stairs_down", "Climb-down", function(event)
+    local object = event.target
     local x, y = ahead(object, -1)
     go(x, y, object.level - 1, "You go down the stairs.")
 end)

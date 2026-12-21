@@ -43,6 +43,81 @@ const REMOVED: [&str; 8] = [
     "setfenv",
 ];
 
+/// One thing a script can ask the world for, and the group it belongs to in ADR 0032 section 5. Adding a verb means a
+/// row here, a line in `prelude.luau`, a line in `typings.rs` and an arm in `request.rs`; a test compares the four.
+pub struct Verb {
+    pub name: &'static str,
+    pub group: &'static str,
+}
+
+/// Every verb the prelude yields.
+pub const VERBS: &[Verb] = &[
+    Verb {
+        name: "say",
+        group: "control",
+    },
+    Verb {
+        name: "message",
+        group: "control",
+    },
+    Verb {
+        name: "wait_ticks",
+        group: "control",
+    },
+    Verb {
+        name: "options",
+        group: "ui",
+    },
+    Verb {
+        name: "has",
+        group: "container",
+    },
+    Verb {
+        name: "owns",
+        group: "container",
+    },
+    Verb {
+        name: "exchange",
+        group: "container",
+    },
+    Verb {
+        name: "var",
+        group: "var",
+    },
+    Verb {
+        name: "set_var",
+        group: "var",
+    },
+    Verb {
+        name: "level_of",
+        group: "stat",
+    },
+    Verb {
+        name: "move_to",
+        group: "entity",
+    },
+    Verb {
+        name: "relocate",
+        group: "entity",
+    },
+    Verb {
+        name: "fit_implant",
+        group: "implant",
+    },
+    Verb {
+        name: "remove_implant",
+        group: "implant",
+    },
+    Verb {
+        name: "recharge",
+        group: "implant",
+    },
+    Verb {
+        name: "charge",
+        group: "implant",
+    },
+];
+
 pub struct ScriptSource {
     /// Path under `scripts/server`, with `/`.
     pub name: String,
@@ -163,6 +238,8 @@ pub enum Step {
 /// Who a handler runs for, as the script sees them (`player`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ScriptPlayer {
+    /// The player's entity id.
+    pub id: u32,
     pub name: String,
     pub x: i32,
     pub y: i32,
@@ -185,10 +262,19 @@ pub struct ScriptObject {
 #[derive(Debug)]
 pub struct Script {
     thread: Thread,
+    /// The event key it runs for (`npc:npc.mara:Talk to`), or `timer:...`.
+    key: String,
     /// The handler's arguments, until it has started.
     player: Option<Vec<Value>>,
     /// The next number answered is a boolean var.
     boolean: bool,
+}
+
+impl Script {
+    /// The event key this run answers.
+    pub fn key(&self) -> &str {
+        &self.key
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -232,6 +318,8 @@ struct Keys {
     vars: BTreeMap<String, Var>,
     /// By full key (`stat.fishing`).
     stats: BTreeMap<String, StatId>,
+    /// Content id to key and display name, for the handles of NPCs and objects.
+    named: BTreeMap<(&'static str, u32), (String, String)>,
 }
 
 impl Keys {
@@ -256,11 +344,29 @@ impl Keys {
         let stats = table
             .ids()
             .filter_map(|id| Some((table.key(id)?.to_string(), id)));
+        let kinds = [(Kind::Npc, "npc"), (Kind::Object, "object")];
+        let named = kinds
+            .into_iter()
+            .flat_map(|(kind, word)| defs.keys(kind).map(move |key| (word, key)));
+        let named = named.filter_map(|(word, key)| {
+            let (name, _) = defs.describe(key)?;
+            let entry = (key.clone(), name.unwrap_or_default().to_string());
+            Some(((word, content.ids.id(key)?), entry))
+        });
         Keys {
+            named: named.collect(),
             items: items.collect(),
             vars: vars.collect(),
             stats: stats.collect(),
         }
+    }
+}
+
+impl Keys {
+    /// `npc:npc.mara:Talk to`.
+    fn event_key(&self, kind: &'static str, def: u32, option: &str) -> String {
+        let key = self.named.get(&(kind, def)).map_or("", |n| n.0.as_str());
+        format!("{kind}:{key}:{option}")
     }
 }
 
@@ -296,6 +402,8 @@ struct Registry {
     objects: Handlers,
     /// By NPC content id and timer name.
     timers: BTreeMap<(u32, String), Timer>,
+    /// Runs when the world ends a script that waits on its owner (`on_event("interrupt", ...)`).
+    interrupt: Option<Function>,
 }
 
 /// The loaded scripts and the VM they live in.
@@ -370,13 +478,34 @@ impl ScriptHost {
             .contains_key(&(object, option.to_string()))
     }
 
-    /// A run of the handler for an NPC's option, not yet started.
-    pub fn start(&self, npc: u32, option: &str, player: &ScriptPlayer) -> Option<Script> {
-        let handler = self.registry.options.get(&(npc, option.to_string()))?;
-        self.begin(handler, |lua| Ok(vec![player_table(lua, player)?]))
+    /// Whether a handler is bound to `interrupt`.
+    pub fn has_interrupt(&self) -> bool {
+        self.registry.interrupt.is_some()
     }
 
-    /// A run of the handler for an object's option, not yet started.
+    /// A run of the handler for an NPC's option, not yet started. `entity` is the NPC's entity id.
+    pub fn start(
+        &self,
+        npc: u32,
+        entity: u32,
+        option: &str,
+        player: &ScriptPlayer,
+    ) -> Option<Script> {
+        let handler = self.registry.options.get(&(npc, option.to_string()))?;
+        let key = self.keys.event_key("npc", npc, option);
+        self.begin(handler, key, |lua| {
+            let target = self.handle(lua, entity, "npc", npc)?;
+            let event = lua.create_table()?;
+            event.set("actor", self.actor(lua, player)?)?;
+            event.set("target", target)?;
+            event.set("option", option)?;
+            event.set("key", self.keys.event_key("npc", npc, option))?;
+            Ok(vec![Value::Table(event)])
+        })
+    }
+
+    /// A run of the handler for an object's option, not yet started. A placed object has no entity id: its handle's
+    /// `id` is 0 and its place is what names it.
     pub fn start_object(
         &self,
         object: u32,
@@ -385,26 +514,87 @@ impl ScriptHost {
         placed: &ScriptObject,
     ) -> Option<Script> {
         let handler = self.registry.objects.get(&(object, option.to_string()))?;
-        self.begin(handler, |lua| {
-            let table = lua.create_table()?;
-            table.set("x", placed.x)?;
-            table.set("y", placed.y)?;
-            table.set("level", placed.level)?;
-            table.set("rot", placed.rot)?;
-            table.set("width", placed.width)?;
-            table.set("length", placed.length)?;
-            Ok(vec![player_table(lua, player)?, Value::Table(table)])
+        let key = self.keys.event_key("object", object, option);
+        self.begin(handler, key.clone(), |lua| {
+            let target = self.handle(lua, 0, "object", object)?;
+            target.set("x", placed.x)?;
+            target.set("y", placed.y)?;
+            target.set("level", placed.level)?;
+            target.set("rot", placed.rot)?;
+            target.set("width", placed.width)?;
+            target.set("length", placed.length)?;
+            let event = lua.create_table()?;
+            event.set("actor", self.actor(lua, player)?)?;
+            event.set("target", target)?;
+            event.set("option", option)?;
+            event.set("key", key.as_str())?;
+            Ok(vec![Value::Table(event)])
         })
+    }
+
+    /// A run of the interrupt handler for `ended`, which was stopped for `reason`; `None` when nothing is bound.
+    pub fn start_interrupt(
+        &self,
+        ended_key: &str,
+        player: &ScriptPlayer,
+        reason: &str,
+    ) -> Option<Script> {
+        let handler = self.registry.interrupt.as_ref()?;
+        self.begin(handler, "interrupt".into(), |lua| {
+            let event = lua.create_table()?;
+            event.set("actor", self.actor(lua, player)?)?;
+            event.set("reason", reason)?;
+            event.set("key", ended_key)?;
+            Ok(vec![Value::Table(event)])
+        })
+    }
+
+    /// `{ id, kind, def, name }`: what a script holds of an NPC or object, never the thing itself.
+    fn handle(
+        &self,
+        lua: &Lua,
+        id: u32,
+        kind: &'static str,
+        def: u32,
+    ) -> mlua::Result<mlua::Table> {
+        let handle = lua.create_table()?;
+        handle.set("id", id)?;
+        handle.set("kind", kind)?;
+        if let Some((key, name)) = self.keys.named.get(&(kind, def)) {
+            handle.set("def", key.as_str())?;
+            handle.set("name", name.as_str())?;
+        }
+        Ok(handle)
+    }
+
+    /// The player's handle. Only this one has methods, which act on the player.
+    fn actor(&self, lua: &Lua, player: &ScriptPlayer) -> mlua::Result<mlua::Table> {
+        let handle = lua.create_table()?;
+        handle.set("id", player.id)?;
+        handle.set("kind", "player")?;
+        handle.set("name", player.name.as_str())?;
+        handle.set("x", player.x)?;
+        handle.set("y", player.y)?;
+        handle.set("level", player.level)?;
+        let methods: Value = lua.globals().get("Actor")?;
+        if let Value::Table(methods) = methods {
+            let meta = lua.create_table()?;
+            meta.set("__index", methods)?;
+            handle.set_metatable(Some(meta))?;
+        }
+        Ok(handle)
     }
 
     fn begin(
         &self,
         handler: &Function,
+        key: String,
         arguments: impl FnOnce(&Lua) -> mlua::Result<Vec<Value>>,
     ) -> Option<Script> {
         let build = || -> mlua::Result<Script> {
             Ok(Script {
                 thread: self.lua.create_thread(handler.clone())?,
+                key,
                 player: Some(arguments(&self.lua)?),
                 boolean: false,
             })
@@ -436,6 +626,13 @@ impl ScriptHost {
             .ok()?;
         Some(Script {
             thread,
+            key: format!(
+                "timer:{}:{name}",
+                self.keys
+                    .named
+                    .get(&("npc", npc))
+                    .map_or("", |n| n.0.as_str())
+            ),
             player: None,
             boolean: false,
         })
@@ -486,15 +683,6 @@ impl ScriptHost {
             },
         }
     }
-}
-
-fn player_table(lua: &Lua, player: &ScriptPlayer) -> mlua::Result<Value> {
-    let table = lua.create_table()?;
-    table.set("name", player.name.as_str())?;
-    table.set("x", player.x)?;
-    table.set("y", player.y)?;
-    table.set("level", player.level)?;
-    Ok(Value::Table(table))
 }
 
 /// `on_npc` or `on_object`: register a handler for one option of one kind of thing, while loading.
@@ -678,6 +866,22 @@ fn sandbox(
         },
     )?;
     globals.set("on_npc_timer", on_npc_timer)?;
+
+    let interrupts = registry.clone();
+    let on_interrupt = lua.create_function(move |_, run: Function| {
+        let fail = |why: &str| Err(mlua::Error::runtime(why));
+        let Ok(mut registry) = interrupts.lock() else {
+            return fail("registry poisoned");
+        };
+        let Some(registry) = registry.as_mut() else {
+            return fail("on_event only works while loading");
+        };
+        if registry.interrupt.replace(run).is_some() {
+            return fail("interrupt already has a handler");
+        }
+        Ok(())
+    })?;
+    globals.set("on_interrupt", on_interrupt)?;
 
     let on_npc = option_registrar(&lua, "on_npc", npcs, registry.clone(), |r| &mut r.options)?;
     globals.set("on_npc", on_npc)?;

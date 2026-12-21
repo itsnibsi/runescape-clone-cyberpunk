@@ -251,6 +251,15 @@ pub struct World {
     talks: BTreeMap<PlayerId, dialogue::Talk>,
     /// Whose conversation ended this tick without their asking.
     talks_closed: Vec<PlayerId>,
+    /// Scripts the world ended that an `interrupt` handler may still answer: who, the event key, why.
+    interrupted: Vec<(PlayerId, String, &'static str)>,
+    /// The most wall-clock time one tick may spend resuming scripts (ADR 0032). One resume always runs.
+    script_budget: std::time::Duration,
+    /// When this tick began, and how many scripts it has resumed since.
+    script_clock: std::time::Instant,
+    script_runs: u32,
+    /// Resumes put off to a later tick because the budget was spent, over the whole run.
+    script_deferred: u64,
     /// Numbers the next dialogue line, so an old answer cannot fit a new one.
     next_line: u16,
     /// Someone asked for the scripts to be reread; the tick runner does it.
@@ -351,6 +360,11 @@ impl World {
             script_revision: 0,
             talks: BTreeMap::new(),
             talks_closed: Vec::new(),
+            interrupted: Vec::new(),
+            script_budget: dialogue::SCRIPT_BUDGET,
+            script_clock: std::time::Instant::now(),
+            script_runs: 0,
+            script_deferred: 0,
             next_line: 0,
             reload_wanted: false,
             notices: Vec::new(),
@@ -378,6 +392,8 @@ impl World {
     pub fn tick(&mut self, inputs: Vec<WorldInput>) -> Vec<Outbound> {
         self.tick += 1;
         self.clock.start();
+        self.script_clock = std::time::Instant::now();
+        self.script_runs = 0;
         let mut out = Vec::new();
         for player in self.players.values_mut() {
             player.busy = player.busy.saturating_sub(1);
@@ -385,6 +401,7 @@ impl World {
         self.stage_input(inputs, &mut out);
         // Before anything can open a new conversation, or its window would be closed again.
         self.close_talks(&mut out);
+        self.run_interrupts(&mut out);
         self.apply_pending_scripts();
         self.send_notices(&mut out);
         self.clock.lap(clock::INPUT);

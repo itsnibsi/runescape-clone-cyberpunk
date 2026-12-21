@@ -333,7 +333,15 @@ impl World {
             }
         };
         self.pathfinds_last_tick += 1;
-        self.end_talk(id);
+        // Setting off to something is "started"; just going somewhere is "moved".
+        self.end_talk(
+            id,
+            if pending.is_some() {
+                "started"
+            } else {
+                "moved"
+            },
+        );
         let chasing = match pending {
             Some(Action {
                 target: Target::Npc(npc),

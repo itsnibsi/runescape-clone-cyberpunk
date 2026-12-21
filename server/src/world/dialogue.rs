@@ -16,6 +16,9 @@ use shared::protocol::{ClientMessage, DialogueOption, ServerMessage};
 /// script could keep the tick for ever by asking.
 pub(super) const MAX_REQUESTS: usize = 100;
 
+/// How long one tick may spend resuming scripts before the rest wait for the next (ADR 0032).
+pub(super) const SCRIPT_BUDGET: std::time::Duration = std::time::Duration::from_millis(4);
+
 // The locked options of one choice are the bits of a `u8`.
 const _: () = assert!(crate::script::MAX_OPTIONS <= 8);
 
@@ -59,9 +62,9 @@ impl Talk {
 impl World {
     /// Replace the scripts. Conversations under way belong to the old ones and end.
     pub fn set_scripts(&mut self, scripts: ScriptHost) {
-        let talking: Vec<PlayerId> = self.talks.keys().copied().collect();
-        for id in talking {
-            self.end_talk(id);
+        // The old scripts' conversations end without an interrupt: the handler would be a different script's.
+        for id in std::mem::take(&mut self.talks).into_keys() {
+            self.talks_closed.push(id);
         }
         self.scripts = Some(scripts);
         self.script_revision += 1;
@@ -79,6 +82,22 @@ impl World {
             .as_ref()
             .map(ScriptHost::take_costs)
             .unwrap_or_default()
+    }
+
+    /// Set how long a tick may spend resuming scripts; one resume always runs.
+    pub fn set_script_budget(&mut self, budget: std::time::Duration) {
+        self.script_budget = budget;
+    }
+
+    /// How many script resumes were put off to a later tick, since the world began.
+    pub fn script_deferred(&self) -> u64 {
+        self.script_deferred
+    }
+
+    /// Whether this tick has used its share of time for scripts. The first resume of a tick is never refused, so that
+    /// a budget too small for anything still lets one script a tick through.
+    pub(super) fn script_over_budget(&self) -> bool {
+        self.script_runs > 0 && self.script_clock.elapsed() >= self.script_budget
     }
 
     /// Whether `::reload` was used since the last call.
@@ -153,7 +172,8 @@ impl World {
         ) else {
             return;
         };
-        let Some(script) = scripts.start(them.scene.npc, option, &script_player(player)) else {
+        let Some(script) = scripts.start(them.scene.npc, npc, option, &script_player(id, player))
+        else {
             return;
         };
         let talk = Talk {
@@ -190,7 +210,7 @@ impl World {
             width: object.footprint.width,
             length: object.footprint.length,
         };
-        let Some(script) = scripts.start_object(key.0, option, &script_player(player), &placed)
+        let Some(script) = scripts.start_object(key.0, option, &script_player(id, player), &placed)
         else {
             return;
         };
@@ -205,10 +225,48 @@ impl World {
         self.run_talk(id, talk, Answer::Go, out);
     }
 
-    /// End a conversation the player did not close themselves.
-    pub(super) fn end_talk(&mut self, id: PlayerId) {
-        if self.talks.remove(&id).is_some() {
+    /// End a conversation the player did not close themselves, and say why to the `interrupt` handler (`reason`:
+    /// `moved`, `started`, `closed`).
+    pub(super) fn end_talk(&mut self, id: PlayerId, reason: &'static str) {
+        if let Some(talk) = self.talks.remove(&id) {
             self.talks_closed.push(id);
+            self.interrupted
+                .push((id, talk.script.key().to_string(), reason));
+        }
+    }
+
+    /// Run the `interrupt` handler for each script the world ended since the last call. A handler may not wait or
+    /// ask: it answers what happened and ends.
+    pub(super) fn run_interrupts(&mut self, out: &mut Vec<Outbound>) {
+        for (id, key, reason) in std::mem::take(&mut self.interrupted) {
+            let (Some(player), Some(scripts)) = (self.players.get(&id), self.scripts.as_ref())
+            else {
+                continue;
+            };
+            let Some(mut script) =
+                scripts.start_interrupt(&key, &script_player(id, player), reason)
+            else {
+                continue;
+            };
+            let mut answer = Answer::Go;
+            for _ in 0..MAX_REQUESTS {
+                let Some(scripts) = self.scripts.as_ref() else {
+                    break;
+                };
+                let request = match scripts.resume(&mut script, answer) {
+                    Step::Ask(request) => request,
+                    Step::Finished => break,
+                    Step::Failed(why) => {
+                        tracing::error!(key, "interrupt handler ended: {why}");
+                        break;
+                    }
+                };
+                let Some(next) = self.simple_request(id, request, out) else {
+                    tracing::error!(key, "interrupt handlers cannot wait or ask");
+                    break;
+                };
+                answer = next;
+            }
         }
     }
 
@@ -223,7 +281,10 @@ impl World {
     /// Stage 1. Only the first answer that fits what was shown counts.
     pub(super) fn dialogue_intent(&mut self, id: PlayerId, msg: &ClientMessage) {
         if *msg == ClientMessage::DialogueClose {
-            self.talks.remove(&id);
+            if let Some(talk) = self.talks.remove(&id) {
+                self.interrupted
+                    .push((id, talk.script.key().to_string(), "closed"));
+            }
             return;
         }
         let Some(talk) = self.talks.get_mut(&id) else {
@@ -259,11 +320,22 @@ impl World {
             })
             .map(|(&id, _)| id)
             .collect();
+        let mut deferred = 0u64;
         for id in answered {
+            // Left where it is: its answer or wake time is still due, so it goes first next tick.
+            if self.script_over_budget() {
+                deferred += 1;
+                continue;
+            }
             if let Some(mut talk) = self.talks.remove(&id) {
                 let answer = talk.answer.take().unwrap_or(Answer::Go);
+                self.script_runs += 1;
                 self.run_talk(id, talk, answer, out);
             }
+        }
+        if deferred > 0 {
+            self.script_deferred += deferred;
+            tracing::warn!(deferred, tick = self.tick, "script_deferred");
         }
     }
 
@@ -328,44 +400,17 @@ impl World {
                     self.talks.insert(id, talk);
                     return;
                 }
-                Request::Message(text) => {
-                    if let Some(player) = self.players.get(&id) {
-                        tell(player, text, out);
-                    }
-                    Answer::Go
-                }
-                Request::Has { item, count, held } => Answer::Yes(
-                    self.players
-                        .get(&id)
-                        .is_some_and(|p| count_in(row(p, held), item) >= u64::from(count)),
-                ),
-                Request::Owns(item) => Answer::Yes(self.owns(id, item)),
-                Request::Exchange { take, give, held } => {
-                    Answer::Yes(self.exchange(id, held, &take, &give))
-                }
-                Request::Var { var, default } => Answer::Number(self.var(id, var, default)),
-                Request::SetVar {
-                    var,
-                    value,
-                    default,
-                } => {
-                    self.set_var(id, var, value, default);
-                    Answer::Go
-                }
                 Request::Relocate => {
                     failure = Some("relocate only works in an NPC timer".into());
                     break;
                 }
-                Request::Level(skill) => Answer::Number(i32::from(self.level(id, skill))),
-                Request::FitImplant(item) => Answer::Yes(self.fit_implant(id, item)),
-                Request::RemoveImplant(item) => Answer::Yes(self.remove_implant(id, item)),
-                Request::Recharge => Answer::Yes(self.recharge(id)),
-                Request::Charge => {
-                    Answer::Number(self.players.get(&id).map_or(0, |p| i32::from(p.charge)))
-                }
-                Request::MoveTo { x, y, level } => {
-                    Answer::Yes(self.move_player(id, TileCoord::new(x, y, level), out))
-                }
+                other => match self.simple_request(id, other, out) {
+                    Some(answer) => answer,
+                    None => {
+                        failure = Some("that request is not for a conversation".into());
+                        break;
+                    }
+                },
             };
         }
         if let Some(why) = failure {
@@ -374,6 +419,55 @@ impl World {
         if let Some(player) = self.players.get(&id) {
             out.push(closed(player));
         }
+    }
+
+    /// The requests that are answered at once, whoever runs the script. `None` for those that show, wait or belong
+    /// elsewhere.
+    fn simple_request(
+        &mut self,
+        id: PlayerId,
+        request: Request,
+        out: &mut Vec<Outbound>,
+    ) -> Option<Answer> {
+        Some(match request {
+            Request::Message(text) => {
+                if let Some(player) = self.players.get(&id) {
+                    tell(player, text, out);
+                }
+                Answer::Go
+            }
+            Request::Has { item, count, held } => Answer::Yes(
+                self.players
+                    .get(&id)
+                    .is_some_and(|p| count_in(row(p, held), item) >= u64::from(count)),
+            ),
+            Request::Owns(item) => Answer::Yes(self.owns(id, item)),
+            Request::Exchange { take, give, held } => {
+                Answer::Yes(self.exchange(id, held, &take, &give))
+            }
+            Request::Var { var, default } => Answer::Number(self.var(id, var, default)),
+            Request::SetVar {
+                var,
+                value,
+                default,
+            } => {
+                self.set_var(id, var, value, default);
+                Answer::Go
+            }
+            Request::Level(skill) => Answer::Number(i32::from(self.level(id, skill))),
+            Request::FitImplant(item) => Answer::Yes(self.fit_implant(id, item)),
+            Request::RemoveImplant(item) => Answer::Yes(self.remove_implant(id, item)),
+            Request::Recharge => Answer::Yes(self.recharge(id)),
+            Request::Charge => {
+                Answer::Number(self.players.get(&id).map_or(0, |p| i32::from(p.charge)))
+            }
+            Request::MoveTo { x, y, level } => {
+                Answer::Yes(self.move_player(id, TileCoord::new(x, y, level), out))
+            }
+            Request::Say(_) | Request::Options(_) | Request::Wait(_) | Request::Relocate => {
+                return None;
+            }
+        })
     }
 
     fn show(
@@ -463,8 +557,9 @@ impl World {
     }
 }
 
-fn script_player(player: &Player) -> ScriptPlayer {
+fn script_player(id: PlayerId, player: &Player) -> ScriptPlayer {
     ScriptPlayer {
+        id: id.0,
         name: player.name.clone(),
         x: player.pos.x,
         y: player.pos.y,

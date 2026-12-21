@@ -466,7 +466,7 @@ fn new_scripts_wait_for_open_conversations_and_broken_ones_leave_the_old_running
 
     // The swap follows once no conversation is open.
     let open = *t.w.world.talks.keys().next().unwrap();
-    t.w.world.end_talk(open);
+    t.w.world.end_talk(open, "moved");
     let out = t.w.step(1);
     assert_eq!(messages(&out), ["Scripts reloaded."]);
     assert_line(&t.talk(c), "new");
@@ -491,7 +491,7 @@ fn a_newer_reload_replaces_one_still_waiting() {
     t.w.world.reload(one);
     t.w.world.reload(two);
     let open = *t.w.world.talks.keys().next().unwrap();
-    t.w.world.end_talk(open);
+    t.w.world.end_talk(open, "moved");
     t.w.step(1);
     assert_line(&t.talk(c), "two");
 }
@@ -827,4 +827,96 @@ fn a_script_can_exchange_with_the_bank_and_look_in_it() {
     assert_eq!(bank.iter().map(|s| s.count).sum::<u32>(), 3);
     let audited: i64 = saves.iter().flat_map(|s| &s.audit).map(|a| a.count).sum();
     assert_eq!(audited, 3, "an item that appears is in the audit log");
+}
+
+// ---- cut 2: `interrupt` and the per-tick script budget (ADR 0032) ----
+
+/// `PAUSES` plus a handler that says why it was stopped.
+const WATCHED: &str = "on_npc('npc.dockhand_mara', 'Talk to', function()
+    message('one')
+    wait_ticks(10)
+    message('two')
+end)
+on_event('interrupt', function(e)
+    message('stopped ' .. e.reason .. ' ' .. e.key)
+end)";
+
+#[test]
+fn walking_away_runs_the_interrupt_handler_with_the_reason() {
+    let mut t = Town::new(Some(WATCHED));
+    let c = t.join();
+    touch_mara(&mut t, c);
+    let start = by_mara();
+    t.w.send(
+        c,
+        ClientMessage::WalkTo {
+            x: start.x + 2,
+            y: start.y,
+            run: false,
+        },
+    );
+    let later = t.w.step(20);
+    assert_eq!(
+        messages(&later),
+        ["stopped moved npc:npc.dockhand_mara:Talk to"]
+    );
+}
+
+#[test]
+fn closing_the_window_runs_the_interrupt_handler_once() {
+    let mut t = Town::new(Some(WATCHED));
+    let c = t.join();
+    touch_mara(&mut t, c);
+    t.w.send(c, ClientMessage::DialogueClose);
+    let later = t.w.step(20);
+    assert_eq!(
+        messages(&later),
+        ["stopped closed npc:npc.dockhand_mara:Talk to"]
+    );
+}
+
+#[test]
+fn a_script_that_finished_is_not_interrupted() {
+    let code = "on_npc('npc.dockhand_mara', 'Talk to', function() message('hi') end)
+on_event('interrupt', function(e) message('stopped') end)";
+    let mut t = Town::new(Some(code));
+    let c = t.join();
+    assert_eq!(messages(&touch_mara(&mut t, c)), ["hi"]);
+    t.w.send(c, ClientMessage::DialogueClose);
+    assert_eq!(messages(&t.w.step(5)), [] as [String; 0]);
+}
+
+#[test]
+fn an_interrupt_handler_that_waits_is_ended_and_the_world_goes_on() {
+    let code = "on_npc('npc.dockhand_mara', 'Talk to', function() wait_ticks(10) end)
+on_event('interrupt', function(e) message('a') wait_ticks(3) message('b') end)";
+    let mut t = Town::new(Some(code));
+    let c = t.join();
+    touch_mara(&mut t, c);
+    t.w.send(c, ClientMessage::DialogueClose);
+    assert_eq!(messages(&t.w.step(10)), ["a"]);
+}
+
+#[test]
+fn two_waiters_due_in_one_tick_with_no_budget_left_run_on_consecutive_ticks() {
+    let mut t = Town::new(Some(PAUSES));
+    let (a, b) = (t.join(), t.join());
+    t.w.world.set_script_budget(std::time::Duration::ZERO);
+    let entity = t.npc("Mara");
+    let touch = ClientMessage::InteractNpc {
+        entity,
+        option: 0,
+        run: false,
+    };
+    t.w.send(a, touch.clone());
+    t.w.send(b, touch);
+    t.w.step(1);
+    let mut per_tick = Vec::new();
+    for _ in 0..16 {
+        let out = t.w.step(1);
+        per_tick.push(messages(&out).iter().filter(|m| *m == "two").count());
+    }
+    assert_eq!(per_tick.iter().sum::<usize>(), 2, "{per_tick:?}");
+    assert!(per_tick.iter().all(|&n| n <= 1), "{per_tick:?}");
+    assert!(t.w.world.script_deferred() >= 1);
 }

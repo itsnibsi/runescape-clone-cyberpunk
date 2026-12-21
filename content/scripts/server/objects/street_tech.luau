@@ -1,6 +1,7 @@
 -- Street tech anyone can use (working text). Which notice or advert shows depends on where the thing stands.
 
-on_object("object.terminal", "Read", function(player, object)
+on_object("object.terminal", "Read", function(event)
+    local object = event.target
     if object.x < 96 then
         message(
             "BRAKEMAN'S CROSS NOTICES. Bank: the ticket office, west of the square. Goods: Bel's stall, north of it."
@@ -32,7 +33,8 @@ on_object("object.vending_machine", "Buy", function()
     end
 end)
 
-on_object("object.ad_screen", "Watch", function(player, object)
+on_object("object.ad_screen", "Watch", function(event)
+    local object = event.target
     if object.x < 96 then
         message('"THE CITY IS HIRING. Lodging provided. Lodging deducted."')
     elseif object.x < 384 then

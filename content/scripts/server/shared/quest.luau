@@ -35,7 +35,8 @@ function Quest.bind(key: any): Bound
         return true
     end
     bound.on_talk = function(npc: NpcKey, handlers: { [number]: Handler }, fallback: Handler?)
-        on_npc(npc, "Talk to", function(player: Player)
+        on_npc(npc, "Talk to", function(event: Event)
+            local player = event.actor
             local stage = var(key)
             local run = handlers[stage] or fallback
             if run then
