@@ -551,7 +551,20 @@ pub enum EngineEvent<'a> {
         target: &'a WorkTarget,
         /// The option the player picked: `Salvage`, `Fish`...
         option: &'a str,
+        /// What the target gives, until the numbers live in the definition's free fields (cut 5, step 5).
+        gather: Option<&'a WorkGather>,
     },
+}
+
+/// What a gatherable target gives and needs, as keys and numbers the script reads as `event.gather`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WorkGather {
+    pub stat: String,
+    pub level: u8,
+    pub xp: u32,
+    pub item: String,
+    pub tool: Option<String>,
+    pub chance: [u8; 2],
 }
 
 /// What a player is working at: a creature (a fishing spot), or a placed object.
@@ -1133,6 +1146,7 @@ impl ScriptHost {
                     actor,
                     target,
                     option,
+                    gather,
                 } => {
                     table.set("actor", self.entity(lua, actor, true)?)?;
                     let handle = match target {
@@ -1150,6 +1164,17 @@ impl ScriptHost {
                     };
                     table.set("target", handle)?;
                     table.set("option", option)?;
+                    if let Some(gather) = gather {
+                        let given = lua.create_table()?;
+                        given.set("stat", gather.stat.as_str())?;
+                        given.set("level", gather.level)?;
+                        given.set("xp", gather.xp)?;
+                        given.set("item", gather.item.as_str())?;
+                        given.set("tool", gather.tool.as_deref())?;
+                        given.set("chance", gather.chance.to_vec())?;
+                        given.set_readonly(true);
+                        table.set("gather", given)?;
+                    }
                 }
             }
             Ok(vec![Value::Table(table)])

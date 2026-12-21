@@ -1,12 +1,12 @@
 # Everything that levels. The engine keeps experience per stat and derives the level from the classic curve.
 # `data` holds what the work loop reads: `turn_beats` (how long one turn of the work takes), `gather` and `make` (the
-# menu option of a station that uses it), `verb` (what a level-up says the new things are for: "you can now <verb> ..."; default "use") and `counted` (what it opens is named with an article). Order is the order of the skills window. Hit points are a pool: Constitution's level is their maximum.
+# menu option of a station that uses it), `start` and `got` (what a gathering says: `{item}` and `{a_item}` are the thing as it is spoken of), `verb` (what a level-up says the new things are for: "you can now <verb> ..."; default "use") and `counted` (what it opens is named with an article). Order is the order of the skills window. Hit points are a pool: Constitution's level is their maximum.
 
 [stat.salvaging]
 name = "Salvaging"
 order = 0
 group = "gathering"
-data = { turn_beats = 4, gather = "Salvage", verb = "salvage" }
+data = { turn_beats = 4, gather = "Salvage", verb = "salvage", start = "You start salvaging.", got = "You salvage some {item}." }
 
 [stat.fabrication]
 name = "Fabrication"
@@ -18,7 +18,7 @@ data = { turn_beats = 4, make = "Fabricate", verb = "make", counted = true }
 name = "Fishing"
 order = 2
 group = "gathering"
-data = { turn_beats = 4, gather = "Fish", verb = "catch" }
+data = { turn_beats = 4, gather = "Fish", verb = "catch", start = "You start fishing.", got = "You catch {a_item}." }
 
 [stat.cooking]
 name = "Cooking"

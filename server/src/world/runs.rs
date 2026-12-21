@@ -12,7 +12,7 @@ use super::player::PlayerId;
 use super::{Outbound, World};
 use crate::script::{
     Answer, EngineEvent, EventKind, Request, Script, ScriptEntity, ScriptObject, Step, StrikeKind,
-    WorkTarget,
+    WorkGather, WorkTarget,
 };
 use shared::protocol::HitKind;
 
@@ -74,6 +74,7 @@ pub(super) enum Raised {
         target: WorkTarget,
         option: String,
         at: Target,
+        gather: Option<WorkGather>,
     },
 }
 
@@ -231,13 +232,28 @@ impl World {
         let (Some(target), Some(actor), true) = (target, self.script_entity(id.0), bound) else {
             return false;
         };
+        let gather = self.gatherable(id, at).map(|(g, _)| WorkGather {
+            stat: self.stats.key(g.stat).unwrap_or_default().to_string(),
+            level: g.level,
+            xp: g.xp,
+            item: self.item_key(g.item),
+            tool: g.tool.map(|tool| self.item_key(tool)),
+            chance: g.chance,
+        });
         self.raise(Raised::Work {
             actor,
             target,
             option: option.to_string(),
             at,
+            gather,
         });
         true
+    }
+
+    /// An item's content key, from what the world knows of it.
+    fn item_key(&self, item: u32) -> String {
+        let name = self.item_info.get(&item).map_or("", |i| i.name.as_str());
+        format!("item.{name}")
     }
 
     /// What the player's work run is at, if they have one.
@@ -353,11 +369,13 @@ impl World {
                 actor,
                 target,
                 option,
+                gather,
                 ..
             } => EngineEvent::Work {
                 actor,
                 target,
                 option,
+                gather: gather.as_ref(),
             },
         };
         let Some(script) = scripts.start_event(&event) else {

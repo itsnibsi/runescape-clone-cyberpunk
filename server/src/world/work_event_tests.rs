@@ -3,7 +3,7 @@
 use super::demo::open_map;
 use super::gather_tests::texts;
 use super::player::ConnId;
-use super::scene::{Gather, ItemInfo, NpcLife, Scene, SceneNpc, SceneObject};
+use super::scene::{Gather, ItemInfo, NpcLife, Record, Scene, SceneNpc, SceneObject};
 use super::*;
 use crate::harness::TestWorld;
 use crate::script::{ScriptHost, ScriptSource};
@@ -42,6 +42,17 @@ fn host(code: &str) -> ScriptHost {
 /// A heap east of (32, 32) to salvage and a fishing spot west of it, with the real ids of scrap and a pry bar; `code`
 /// is the world's only script.
 fn world(code: &str) -> (TestWorld, ConnId) {
+    world_of(Some(code), [100, 100], 1, true)
+}
+
+/// The same, with the numbers of a gather: its chance, the level the heap needs and whether it needs the bar. No
+/// `code` leaves the work to the Rust turn clock.
+pub(super) fn world_of(
+    code: Option<&str>,
+    chance: [u8; 2],
+    level: u8,
+    needs_bar: bool,
+) -> (TestWorld, ConnId) {
     let (scrap, bar) = (id_of("item.scrap_steel"), id_of("item.pry_bar"));
     let item = |name: &str, stackable| ItemInfo {
         name: name.into(),
@@ -55,13 +66,13 @@ fn world(code: &str) -> (TestWorld, ConnId) {
         implant: None,
         charge: 0,
     };
-    let gather = |stat, item| Gather {
+    let gather = |stat, item, level, tool| Gather {
         stat,
-        level: 1,
+        level,
         xp: 15,
         item,
-        tool: None,
-        chance: [100, 100],
+        tool,
+        chance,
     };
     let heap = SceneObject {
         footprint: Footprint {
@@ -74,7 +85,12 @@ fn world(code: &str) -> (TestWorld, ConnId) {
         rot: 0,
         standable: false,
         options: vec!["Salvage".into()],
-        gather: Some(gather(StatId::SALVAGING, scrap)),
+        gather: Some(gather(
+            StatId::SALVAGING,
+            scrap,
+            level,
+            needs_bar.then_some(bar),
+        )),
     };
     let spot = SceneNpc {
         npc: 7,
@@ -83,7 +99,7 @@ fn world(code: &str) -> (TestWorld, ConnId) {
         size: 1,
         options: vec!["Fish".into()],
         life: NpcLife {
-            gather: Some(gather(StatId::FISHING, scrap)),
+            gather: Some(gather(StatId::FISHING, scrap, 1, None)),
             ..NpcLife::default()
         },
     };
@@ -95,6 +111,10 @@ fn world(code: &str) -> (TestWorld, ConnId) {
         .into(),
         objects: [((HEAP, 33, 32, 0), heap)].into(),
         npcs: vec![spot],
+        record: Record {
+            gathered: content().ids.id("var.record_gathered"),
+            ..Default::default()
+        },
         ..Scene::default()
     };
     let mut map = open_map();
@@ -107,7 +127,9 @@ fn world(code: &str) -> (TestWorld, ConnId) {
     let mut w = TestWorld::with_scene(cfg, map, scene);
     let c = w.join_carrying(t(32, 32), &[(0, bar, 1)]);
     w.step(1);
-    w.world.set_scripts(host(code));
+    if let Some(code) = code {
+        w.world.set_scripts(host(code));
+    }
     (w, c)
 }
 
@@ -310,4 +332,99 @@ fn a_work_key_names_a_known_object_or_npc_or_star_and_never_a_player() {
     assert!(sources("on_event('work:*', function() end)").is_ok());
     assert!(sources("on_event('work:player', function() end)").is_err());
     assert!(sources("on_event('work:object.no_such_thing', function() end)").is_err());
+}
+
+// -- Gathering as the shipped script (cut 5, step 3): the same world, once on the Rust turn clock and once on
+// `skills/gather.luau`, must say, give and teach the same on the same ticks.
+
+fn shipped_gather() -> ScriptHost {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
+    let all = crate::script::read_sources(&root).unwrap();
+    let only: Vec<_> = all
+        .into_iter()
+        .filter(|s| s.name.ends_with("skills/gather.luau"))
+        .collect();
+    assert_eq!(only.len(), 1, "the gather script is where the test looks");
+    ScriptHost::load(&only, &content()).unwrap()
+}
+
+/// What a run said (tick and text), what is held and gained, after `ticks` ticks of salvaging or fishing.
+fn gather_run(
+    scripted: bool,
+    chance: [u8; 2],
+    level: u8,
+    bar: bool,
+    fish: bool,
+    ticks: u64,
+) -> String {
+    let (mut w, c) = world_of(None, chance, level, true);
+    if scripted {
+        w.world.set_scripts(shipped_gather());
+    }
+    if !bar {
+        // The bar the world gave is put away, so that the heap's tool is missing.
+        let id = w.world.player_for(c).unwrap();
+        w.world.players.get_mut(&id).unwrap().inventory.remove(0, 1);
+    }
+    if fish {
+        w.send(
+            c,
+            ClientMessage::InteractNpc {
+                entity: SPOT,
+                option: 0,
+                run: false,
+            },
+        );
+    } else {
+        salvage(&mut w, c);
+    }
+    let mut said = String::new();
+    for tick in 0..ticks {
+        let out = w.step(1);
+        for text in texts(&out, c) {
+            said += &format!("{tick}: {text}\n");
+        }
+    }
+    let id = w.world.player_for(c).unwrap();
+    let player = &w.world.players[&id];
+    let xp: Vec<u32> = player.skills.clone();
+    let record = w.world.var(id, id_of("var.record_gathered"), 0);
+    format!(
+        "{said}scrap {} xp {xp:?} record {record}",
+        held(&w, c, "item.scrap_steel")
+    )
+}
+
+#[test]
+fn the_gather_script_does_what_the_rust_turn_clock_does() {
+    let cases = [
+        ([100, 100], 1, true, false, 300),
+        ([50, 50], 1, true, false, 900),
+        ([20, 60], 1, true, true, 900),
+        ([100, 100], 1, true, true, 700),
+        // Too low a level, and no bar: the same refusal and nothing more.
+        ([100, 100], 40, true, false, 50),
+        ([100, 100], 1, false, false, 50),
+        // A full pack stops it with the same word.
+        ([100, 100], 1, true, false, 1800),
+    ];
+    for (chance, level, bar, fish, ticks) in cases {
+        let rust = gather_run(false, chance, level, bar, fish, ticks);
+        let script = gather_run(true, chance, level, bar, fish, ticks);
+        assert_eq!(
+            script, rust,
+            "chance {chance:?} level {level} bar {bar} fish {fish}"
+        );
+    }
+    // And the runs are not empty ones.
+    let run = gather_run(true, [100, 100], 1, true, false, 1800);
+    assert!(run.contains("0: You start salvaging."), "{run}");
+    assert!(run.contains("You salvage some scrap steel."), "{run}");
+    assert!(run.contains("Your inventory is full."), "{run}");
+    let run = gather_run(true, [100, 100], 1, true, true, 100);
+    assert!(run.contains("You catch a scrap steel."), "{run}");
+    let run = gather_run(true, [100, 100], 40, true, false, 50);
+    assert!(run.contains("level of 40 to do that."), "{run}");
+    let run = gather_run(true, [100, 100], 1, false, false, 50);
+    assert!(run.contains("You need a pry bar."), "{run}");
 }
