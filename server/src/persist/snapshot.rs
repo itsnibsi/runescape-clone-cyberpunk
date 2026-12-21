@@ -162,6 +162,10 @@ fn retire_handcar(value: &mut Value) -> Result<(), String> {
         let mut taken: Vec<u64> = held.iter().filter_map(|s| s["slot"].as_u64()).collect();
         let mut left = Vec::new();
         for mut stack in waiting {
+            // A hand-edited or damaged save must be refused, not panic on `stack["slot"] = ..`.
+            if !stack.is_object() {
+                return Err("a cargo entry is not an object".into());
+            }
             match (0..size as u64).find(|s| !taken.contains(s)) {
                 Some(slot) => {
                     taken.push(slot);
@@ -241,6 +245,18 @@ impl CharacterSnapshot {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_damaged_cargo_entry_is_refused_not_a_panic() {
+        for cargo in [
+            serde_json::json!([5]),
+            serde_json::json!(["x"]),
+            serde_json::json!([null]),
+        ] {
+            let mut v = serde_json::json!({ "bank": [], "inventory": [], "cargo": cargo });
+            assert!(retire_handcar(&mut v).is_err(), "{v}");
+        }
+    }
+
     use super::*;
 
     fn snap(x: i32) -> CharacterSnapshot {

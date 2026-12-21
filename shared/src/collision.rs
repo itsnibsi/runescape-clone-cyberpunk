@@ -4,7 +4,7 @@
 //! A wall between two tiles can be recorded on either side; both are honoured. Unloaded map squares count as
 //! blocked.
 
-use crate::constants::MAP_SQUARE_TILES;
+use crate::constants::{MAP_SQUARE_SIZE, MAP_SQUARE_TILES};
 use crate::coords::{Direction, TileCoord};
 use std::collections::HashMap;
 use std::ops::BitOr;
@@ -125,22 +125,26 @@ impl CollisionMap {
     /// Copies whole row spans per map square instead of probing tile by tile, so one search pays a handful of
     /// hash lookups instead of one per neighbour test.
     pub fn window(&self, origin: TileCoord, size: i32) -> FlagWindow {
-        let n = MAP_SQUARE_TILES as i32;
-        let mut flags = vec![CollisionFlags::BLOCKED; (size * size) as usize];
+        let n = MAP_SQUARE_SIZE;
+        // A negative size is an empty window, not a huge allocation.
+        let size = size.max(0);
+        let side = usize::try_from(size).unwrap_or(0);
+        let mut flags = vec![CollisionFlags::BLOCKED; side * side];
         for y in 0..size {
             let ty = origin.y + y;
             let mut x = 0;
             while x < size {
                 let tx = origin.x + x;
-                let span = (n - tx.rem_euclid(n)).min(size - x) as usize;
+                let span_tiles = (n - tx.rem_euclid(n)).min(size - x);
+                let span = usize::try_from(span_tiles).unwrap_or(1);
                 let tile = TileCoord::new(tx, ty, origin.plane);
                 let (sx, sy) = tile.map_square();
                 if let Some(grid) = self.squares.get(&(sx, sy, origin.plane)) {
                     let src = index(tile);
-                    let dst = (y * size + x) as usize;
+                    let dst = usize::try_from(y * size + x).unwrap_or(0);
                     flags[dst..dst + span].copy_from_slice(&grid[src..src + span]);
                 }
-                x += span as i32;
+                x += span_tiles.max(1);
             }
         }
         FlagWindow {
@@ -168,7 +172,10 @@ impl FlagWindow {
         {
             return CollisionFlags::BLOCKED;
         }
-        self.flags[(dy * self.size + dx) as usize]
+        usize::try_from(dy * self.size + dx)
+            .ok()
+            .and_then(|i| self.flags.get(i).copied())
+            .unwrap_or(CollisionFlags::BLOCKED)
     }
 
     /// Same rules as [`CollisionMap::can_step`], evaluated on the snapshot.
@@ -281,6 +288,16 @@ mod tests {
         for d in Direction::ALL {
             assert!(m.can_step(ORIGIN, d), "{d:?}");
         }
+    }
+
+    #[test]
+    fn a_negative_window_is_empty_and_blocked() {
+        let m = CollisionMap::default();
+        let w = m.window(TileCoord::new(0, 0, 0), -5);
+        assert!(
+            w.get(TileCoord::new(0, 0, 0))
+                .contains(CollisionFlags::BLOCKED)
+        );
     }
 
     #[test]

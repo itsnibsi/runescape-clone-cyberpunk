@@ -1,6 +1,6 @@
 //! Tile coordinates and directions. +x is east, +y is north.
 
-use crate::constants::{CHUNK_TILES, MAP_SQUARE_TILES};
+use crate::constants::{CHUNK_SIZE, MAP_SQUARE_SIZE};
 use serde::{Deserialize, Serialize};
 
 /// Compass direction of a single step.
@@ -65,26 +65,36 @@ impl TileCoord {
 
     /// Map square index `(sx, sy)` (64x64 tiles each).
     pub fn map_square(self) -> (i32, i32) {
-        let size = MAP_SQUARE_TILES as i32;
+        let size = MAP_SQUARE_SIZE;
         (self.x.div_euclid(size), self.y.div_euclid(size))
     }
 
     /// Global chunk index `(cx, cy)` (8x8 tiles each).
     pub fn chunk(self) -> (i32, i32) {
-        let size = CHUNK_TILES as i32;
+        let size = CHUNK_SIZE;
         (self.x.div_euclid(size), self.y.div_euclid(size))
     }
 
     /// Position inside the map square, each in 0..64.
     pub fn local(self) -> (u8, u8) {
-        let size = MAP_SQUARE_TILES as i32;
-        (self.x.rem_euclid(size) as u8, self.y.rem_euclid(size) as u8)
+        // `rem_euclid` of a positive size is in 0..size, so it always fits a `u8`.
+        let part = |v: i32| u8::try_from(v.rem_euclid(MAP_SQUARE_SIZE)).unwrap_or(0);
+        (part(self.x), part(self.y))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn local_is_in_the_square_for_any_coordinate() {
+        for v in [i32::MIN, -65, -64, -1, 0, 63, 64, i32::MAX] {
+            let (lx, ly) = TileCoord::new(v, v, 0).local();
+            assert!(lx < 64 && ly < 64, "{v}");
+        }
+        assert_eq!(TileCoord::new(-1, -64, 0).local(), (63, 0));
+    }
 
     #[test]
     fn deltas_for_all_eight_directions() {
@@ -133,7 +143,7 @@ mod tests {
         assert_eq!(TileCoord::new(7, 0, 0).chunk(), (0, 0));
         assert_eq!(TileCoord::new(8, 0, 0).chunk(), (1, 0));
         assert_eq!(TileCoord::new(-1, -9, 0).chunk(), (-1, -2));
-        assert_eq!(CHUNK_TILES, 8);
-        assert_eq!(MAP_SQUARE_TILES, 64);
+        assert_eq!(CHUNK_SIZE, 8);
+        assert_eq!(MAP_SQUARE_SIZE, 64);
     }
 }

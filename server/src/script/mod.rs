@@ -226,7 +226,20 @@ impl Keys {
 type Handlers = BTreeMap<(u32, String), Function>;
 
 /// The longest a timer may wait, in beats: about a day and a half.
-const MAX_BEATS: i64 = 200_000;
+const MAX_BEATS: u32 = 200_000;
+
+/// A script number as a whole count of beats in `1..=MAX_BEATS`; NaN, fractions and out-of-range give `None`.
+fn whole_beats(n: f64) -> Option<u32> {
+    if !(n.fract() == 0.0 && (1.0..=f64::from(MAX_BEATS)).contains(&n)) {
+        return None;
+    }
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "checked above: a whole number in 1..=200_000"
+    )]
+    Some(n as u32)
+}
 
 struct Timer {
     /// Shortest and longest wait, in beats.
@@ -523,11 +536,13 @@ fn sandbox(
             if name.is_empty() {
                 return fail("a timer needs a name".into());
             }
-            let whole = |n: f64| n.fract() == 0.0 && n >= 1.0 && n <= MAX_BEATS as f64;
             let &[low, high] = beats.as_slice() else {
                 return fail("a timer takes { shortest, longest } in beats".into());
             };
-            if !whole(low) || !whole(high) || low > high {
+            let (Some(low_beats), Some(high_beats)) = (whole_beats(low), whole_beats(high)) else {
+                return fail(format!("{low} to {high} beats is not a wait"));
+            };
+            if low_beats > high_beats {
                 return fail(format!("{low} to {high} beats is not a wait"));
             }
             let Ok(mut registry) = timers.lock() else {
@@ -537,7 +552,7 @@ fn sandbox(
                 return fail("on_npc_timer only works while loading".into());
             };
             let timer = Timer {
-                beats: (low as u32, high as u32),
+                beats: (low_beats, high_beats),
                 run,
             };
             if registry.timers.insert((id, name.clone()), timer).is_some() {

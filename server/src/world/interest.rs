@@ -19,8 +19,8 @@ pub enum Change {
 /// Chebyshev (king-move) distance between two tiles on the same plane.
 pub fn chebyshev(a: TileCoord, b: TileCoord) -> i64 {
     let (dx, dy) = (
-        (a.x as i64 - b.x as i64).abs(),
-        (a.y as i64 - b.y as i64).abs(),
+        (i64::from(a.x) - i64::from(b.x)).abs(),
+        (i64::from(a.y) - i64::from(b.y)).abs(),
     );
     dx.max(dy)
 }
@@ -37,9 +37,9 @@ pub fn visibility_change(was_known: bool, observer: TileCoord, other: TileCoord)
     }
     let d = chebyshev(observer, other);
     match (was_known, d) {
-        (false, d) if d <= INTEREST_RADIUS as i64 => Change::Enter,
+        (false, d) if d <= i64::from(INTEREST_RADIUS) => Change::Enter,
         (false, _) => Change::None,
-        (true, d) if d > (INTEREST_RADIUS + INTEREST_HYSTERESIS) as i64 => Change::Leave,
+        (true, d) if d > i64::from(INTEREST_RADIUS + INTEREST_HYSTERESIS) => Change::Leave,
         (true, _) => Change::Keep,
     }
 }
@@ -58,7 +58,10 @@ mod tests {
     fn chebyshev_is_the_larger_axis() {
         assert_eq!(chebyshev(t(0, 0), t(3, -7)), 7);
         assert_eq!(chebyshev(t(5, 5), t(5, 5)), 0);
-        assert_eq!(chebyshev(t(i32::MIN, 0), t(i32::MAX, 0)), u32::MAX as i64);
+        assert_eq!(
+            chebyshev(t(i32::MIN, 0), t(i32::MAX, 0)),
+            i64::from(u32::MAX)
+        );
     }
 
     #[test]

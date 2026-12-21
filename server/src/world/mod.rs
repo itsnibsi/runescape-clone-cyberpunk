@@ -117,6 +117,7 @@ use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::implant::{CHARGE_MAX, ImplantSlot};
 use shared::inventory::{BANK_SLOTS, Container, INVENTORY_SLOTS, SlotItem};
+use shared::numeric::sat_u32;
 use shared::protocol::{
     ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage, UseTarget,
 };
@@ -303,7 +304,7 @@ impl World {
             collision,
             players: BTreeMap::new(),
             by_conn: BTreeMap::new(),
-            next_player: npcs.len() as u32 + 1,
+            next_player: sat_u32(npcs.len()).saturating_add(1),
             npcs,
             rng,
             objects: scene.objects,
@@ -564,7 +565,8 @@ impl World {
         let mut skills = Skill::ALL.map(Skill::start_xp);
         for (index, xp) in profile.skills {
             if let Some(held) = skills.get_mut(usize::from(index)) {
-                *held = xp;
+                // A damaged or hand-edited save cannot start a skill above the cap.
+                *held = xp.min(shared::xp::MAX_XP);
             }
         }
         self.players.insert(
@@ -1284,7 +1286,7 @@ impl World {
                 h.u64(v);
             }
         }
-        h.u64(self.next_player as u64);
+        h.u64(u64::from(self.next_player));
         h.u64(self.rng.0);
         h.u64(self.timers.len() as u64);
         for ((npc, name), &left) in &self.timers {
@@ -1309,12 +1311,12 @@ impl World {
             }
         }
         for p in self.players.values() {
-            h.u64(p.id.0 as u64);
+            h.u64(u64::from(p.id.0));
             h.u64(p.conn.0);
-            h.u64(p.character_id as u64);
+            h.u64(p.character_id.cast_unsigned());
             h.u64(p.name.len() as u64);
             for b in p.name.bytes() {
-                h.u64(b as u64);
+                h.u64(u64::from(b));
             }
             h.tile(p.pos);
             h.u64(u64::from(p.adrenaline));
@@ -1332,8 +1334,8 @@ impl World {
                 h.u64(u64::from(ability));
                 h.u64(ready);
             }
-            h.u64(p.run as u64);
-            h.u64(p.riding as u64);
+            h.u64(u64::from(p.run));
+            h.u64(u64::from(p.riding));
             h.u64(u64::from(p.run_energy));
             h.u64(p.busy);
             h.u64(u64::from(p.ran));
@@ -1351,15 +1353,22 @@ impl World {
                         Target::Cache(owner) => (4, owner.0, 0, 0, 0),
                     };
                     h.u64(action.using.map_or(0, |s| u64::from(s) + 1));
-                    let level = u32::from(level as u16);
-                    for v in [kind, a, x as u32, y as u32, level, u32::from(action.option)] {
+                    let level = u32::from(level.cast_unsigned());
+                    for v in [
+                        kind,
+                        a,
+                        x.cast_unsigned(),
+                        y.cast_unsigned(),
+                        level,
+                        u32::from(action.option),
+                    ] {
                         h.u64(u64::from(v));
                     }
                 }
             }
             h.u64(p.known.len() as u64);
             for k in &p.known {
-                h.u64(*k as u64);
+                h.u64(u64::from(*k));
             }
             h.u64(p.path.len() as u64);
             for &t in &p.path {
@@ -1395,7 +1404,12 @@ impl World {
         }
         for p in self.players.values() {
             let (station, x, y, level) = p.station.unwrap_or_default();
-            for v in [station, x as u32, y as u32, u32::from(level as u16)] {
+            for v in [
+                station,
+                x.cast_unsigned(),
+                y.cast_unsigned(),
+                u32::from(level.cast_unsigned()),
+            ] {
                 h.u64(u64::from(v));
             }
             if let Some(Task::Make { recipe, left }) = p.work.map(|w| w.task) {
@@ -1482,14 +1496,14 @@ impl Fnv {
 
     fn u64(&mut self, v: u64) {
         for b in v.to_le_bytes() {
-            self.0 = (self.0 ^ b as u64).wrapping_mul(0x100000001b3);
+            self.0 = (self.0 ^ u64::from(b)).wrapping_mul(0x100000001b3);
         }
     }
 
     fn tile(&mut self, t: TileCoord) {
-        self.u64(t.x as u32 as u64);
-        self.u64(t.y as u32 as u64);
-        self.u64(t.plane as u16 as u64);
+        self.u64(u64::from(t.x.cast_unsigned()));
+        self.u64(u64::from(t.y.cast_unsigned()));
+        self.u64(u64::from(t.plane.cast_unsigned()));
     }
 
     fn finish(&self) -> u64 {

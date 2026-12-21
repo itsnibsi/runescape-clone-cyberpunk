@@ -32,8 +32,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - `bloombench_actionable_plans` is checked out in an Antigravity worktree under `~/.gemini` (local copy only; origin copies deleted).
 
 ## Known debt (worth a session each; details in `backlog.md` > Code quality)
-- 67 unchecked numeric casts in shared and server (`clippy::cast_possible_truncation`, `cast_sign_loss`): audit
-  the item, XP and coordinate ones first.
+- 26 unchecked casts left in `client-ext` (it opts out of the cast lints until fixed; `backlog.md`).
 - 434 untyped GDScript loop variables; then make `untyped_declaration` an error.
 
 ## Open questions for the user (lore and naming are the user's call)

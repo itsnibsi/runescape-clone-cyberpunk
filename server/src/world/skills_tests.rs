@@ -1,3 +1,7 @@
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "test fixtures cast small literals, slot indices and tick constants"
+)]
 use super::demo::open_map;
 use super::player::ConnId;
 use super::scene::{Scene, Unlock};
@@ -205,4 +209,18 @@ fn the_digest_covers_xp() {
     assert_eq!(a.world.digest(), b.world.digest());
     gain(&mut a, id, 1);
     assert_ne!(a.world.digest(), b.world.digest());
+}
+
+#[test]
+fn a_save_with_xp_above_the_cap_is_clamped_on_load() {
+    let mut w = world(false);
+    let skill = u8::try_from(Skill::Salvaging.index()).unwrap();
+    let c = w.join_with_skills(&[(skill, u32::MAX), (250, 5)]); // a skill index that does not exist is ignored
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    assert_eq!(
+        w.world.players[&id].skills[Skill::Salvaging.index()],
+        MAX_XP
+    );
+    assert_eq!(w.world.level(id, Skill::Salvaging), 99);
 }

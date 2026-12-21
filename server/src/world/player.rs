@@ -59,7 +59,7 @@ impl PlayerProfile {
     /// A throwaway identity for connections that did not log in (negative ids never reach the database).
     pub fn guest(conn: ConnId, position: TileCoord) -> Self {
         Self {
-            character_id: -(conn.0 as i64),
+            character_id: -shared::numeric::sat_i64(conn.0),
             name: format!("Player {}", conn.0),
             position,
             run_energy: RUN_ENERGY_MAX,

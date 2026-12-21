@@ -1,5 +1,9 @@
 //! The level crossing quest (`scripts/server/quests/crossing.luau`), run against the shipped content, scripts
 //! and map.
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "test fixtures cast small literals, slot indices and tick constants"
+)]
 
 use super::player::ConnId;
 use super::scene::Scene;

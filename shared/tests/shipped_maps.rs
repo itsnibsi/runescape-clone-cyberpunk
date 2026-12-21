@@ -111,12 +111,12 @@ fn every_quest_marker_stands_on_the_map() {
     let (content, map) = shipped();
     for (key, quest) in &content.defs.quests {
         for &[x, y, level] in quest.steps.iter().flat_map(|s| &s.places) {
-            let at = TileCoord::new(x, y, level as i16);
+            let at = TileCoord::new(x, y, i16::try_from(level).unwrap());
             // The thing itself may block its tile (a cabinet, a ladder): it or a neighbour is open.
             let open = [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]
                 .iter()
                 .any(|&(dx, dy)| {
-                    let near = TileCoord::new(x + dx, y + dy, level as i16);
+                    let near = TileCoord::new(x + dx, y + dy, i16::try_from(level).unwrap());
                     !map.collision.get(near).contains(CollisionFlags::BLOCKED)
                 });
             assert!(open, "{key}: nothing to stand on at {at:?}");

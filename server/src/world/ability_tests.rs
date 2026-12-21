@@ -1,3 +1,7 @@
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "test fixtures cast small literals, slot indices and tick constants"
+)]
 use super::combat_tests::{DOG, FISH, HOME, attack, dog, health, kinds, scene, swings, t};
 use super::demo::open_map;
 use super::player::{ConnId, PlayerId};
