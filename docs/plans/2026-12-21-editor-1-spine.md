@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: proposed
 milestone: m4
 depends: [2026-12-21-editor-suite.md]
 updated: 2026-12-21
 ---
 # Editor piece 1: the in-game editor spine, with TOML as the map source
 
-Status: proposed, waiting for the user's yes. Piece 1 of `2026-12-21-editor-suite.md`. Decided: `content/maps/*.toml`
+Status: paused 2026-12-21 at the end of step 2 (done). Steps 3 to 7 resume after the rework (`2026-12-21-rework.md`) settles the core; the map writer and edit intents may change shape. Piece 1 of `2026-12-21-editor-suite.md`. Decided: `content/maps/*.toml`
 becomes the **source** of the world; the 12 area scenes are imported once and retired.
 
 ## Goal
