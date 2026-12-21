@@ -1,0 +1,65 @@
+---
+status: proposed
+milestone: m4
+depends: [2026-12-21-cut4-combat-to-luau.md]
+updated: 2026-12-21
+---
+# Cut 5: gathering and making as a work-loop script
+
+Status: proposed 2026-12-21, waiting for approval (it touches the protocol and the Make window, so it is yours to
+approve). Cut 5 of `2026-12-21-rework.md`, ADR 0032 section 6. No save compatibility needed. Stands on cut 4's runs,
+`wait_ticks`, `interrupt`, formulas and the combat scripts as the pattern.
+
+## Goal
+The engine keeps *who is busy with what until interrupted*; the rules of salvaging, fishing, cooking and fabricating (the
+level and tool checks, the chance of a catch or a burn, the item and XP) are Luau modules reading free def fields.
+Test: a new resource, recipe or skill (a stat, a node with `data`, a recipe) is TOML only.
+
+## What it replaces (measured)
+`world/skills/` 800 lines (`work.rs` the turn clock, `make.rs` the Make window and exchange, one file a skill),
+`shared/src/skills.rs` (`gather_chance`, `burn_chance`), `gather_tests` 337, `make_tests` 496, `skills_tests` 233, and the
+typed `gather` and `recipe` fields in defs; `sample_gather` for `tools/sim verify`.
+Not touched: stats and XP storage (cut 3), the bank and shops (cut 6), the Make window's looks (cut 8).
+
+## Design
+- A busy state stays an engine primitive: `Player.work` becomes a **run** owned by the player (`work:<option>`), so
+  walking away, combat, teleports and death end it through `interrupt` instead of 11 hand-written `work = None`.
+- New event `work:<def or *>` raised when the player reaches a target with a work option (`Salvage`, `Fish`, `Cook`),
+  `{ actor, target, option }`; the handler loops: check, `wait_ticks(turn)`, roll `chance`, `exchange`, `add_xp`,
+  `message`. Needs resolution by `*` on objects and NPCs (cut 2's deferred item) so one module serves every node.
+- New verbs: `animate(kind)` (the `Working` message: the client's animation and progress), `tool(item)` as a check over
+  inventory and worn (or `has` with two containers), `inventory_full()`/`room(item)`. Turn lengths stay a stat `data`
+  field (`turn_beats`, already data).
+- Making: recipes are defs with free fields; the window is asked of the script (`recipes(station)`), the choice comes
+  back as an event `make:<station>` `{ actor, recipe, amount }`. The protocol messages keep their shape until cut 8.
+- Decision for you: **keep the Make window message as it is** (recommended: no client change this cut) or move it to a
+  generic data window now (touches the client; waits for cut 8).
+
+## Steps (one commit each; `studio check --changed`, scenarios and Godot smokes at the end)
+1. **Goldens first** (risky: XP and item economy). Seeded gather and make runs recorded as items, XP, messages and ticks
+   for salvaging, fishing, cooking (with burns) and fabricating; the labs' `verify` numbers. Pass before and after.
+2. **Verbs and the work event.** `animate`, `room`, tool check, `work:*`; `*` resolution for object and NPC options.
+   Tests: each verb, a handler that gathers once and waits, `interrupt` on walking away.
+3. **Gathering to Luau.** `skills/gather.luau` for salvaging and fishing; `Player.work` for gathers becomes a run; the
+   spot-moves-on message stays the timer's. Goldens unchanged.
+4. **Making to Luau.** cooking and fabricating as scripts; the exchange all-or-nothing (`exchange` exists), burns from
+   `chance`. Goldens unchanged.
+5. **Delete.** `world/skills/*` (keeping stat XP and the views), `shared::skills`, the typed gather and recipe fields
+   (content moves to free fields through a one-time TOML rewrite by script); `tools/sim` and `verify` ask the scripts.
+6. **Acceptance.** A new node, recipe and skill with TOML only (a test does it, as in cut 4); `studio check`, scenarios
+   (salvage, fishing, ladders), Godot smokes; a play check by you.
+
+## Risks
+- Item and XP drift. Mitigation: step 1 goldens, the existing scenarios (`salvage_loop`, `fishing_loop`, the ladders).
+- Many ends of work (movement, combat, death, rides) each cleared `work` by hand. Mitigation: the run's `interrupt`
+  replaces them in step 3; each site is listed and removed with its test.
+- Client progress and animation depend on the `Working` message. Mitigation: `animate` emits the same one.
+
+## Out of scope (to `backlog.md`)
+Depleting resources, new skills or content, the generic container message and data windows (cut 8), banks and shops (cut 6).
+
+## Checking
+Light checks per step, `studio check --changed` per commit, full `studio check`, `studio test --scenarios` and the Godot
+smokes at step 6, then one play check by you (salvage, fish, cook, make, walk away mid-turn, full pack).
+
+## Log
