@@ -1,8 +1,7 @@
 # Maps
 
 The world is `content/maps/<sx>_<sy>.toml`, one file per 64x64 map square and level (see Levels). **Those files are the
-source**: the server and the game client read them, and nothing generates them. They were once exported from Godot area
-scenes, so a file may still carry a "Generated, do not edit" header; ignore it.
+source**: the server and the game client read them, and nothing generates them. Edit them by hand.
 
 ## Editing the world
 The in-game editor is planned (`docs/plans/2026-12-21-editor-1-spine.md`). Until then make only small hand edits, then
