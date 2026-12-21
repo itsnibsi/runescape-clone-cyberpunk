@@ -16,9 +16,9 @@ func run(_args: PackedStringArray) -> void:
 	var bare: Variant = _theme()
 	if not (bare is String and bare.is_empty()):
 		return _fail(str(bare))
-	var unread: Variant = _load_skills()
-	if not (unread is String and unread.is_empty()):
-		return _fail(str(unread))
+	var unloaded: Variant = _load_skills()
+	if not (unloaded is String and unloaded.is_empty()):
+		return _fail(str(unloaded))
 	var blank: Variant = _icons()
 	if not (blank is String and blank.is_empty()):
 		return _fail(str(blank))
