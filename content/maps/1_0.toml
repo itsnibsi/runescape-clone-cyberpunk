@@ -310,12 +310,6 @@ yaw = -1
 scale = 106
 
 [[object]]
-key = "object.tyre_stack"
-x = 115
-y = 12
-rot = 3
-
-[[object]]
 key = "object.market_weeds"
 x = 74
 y = 13
@@ -323,6 +317,12 @@ rot = 0
 nudge = [-5, 19]
 yaw = -25
 scale = 71
+
+[[object]]
+key = "object.tyre_stack"
+x = 122
+y = 13
+rot = 3
 
 [[object]]
 key = "object.market_puddle"
@@ -380,18 +380,9 @@ rot = 0
 
 [[object]]
 key = "object.market_laundry"
-x = 110
+x = 108
 y = 14
 rot = 0
-
-[[object]]
-key = "object.market_weeds"
-x = 126
-y = 14
-rot = 0
-nudge = [21, 19]
-yaw = -10
-scale = 106
 
 [[object]]
 key = "object.pine"
@@ -421,21 +412,6 @@ y = 15
 rot = 0
 
 [[object]]
-key = "object.market_debris"
-x = 105
-y = 15
-rot = 0
-nudge = [3, -21]
-yaw = 44
-scale = 108
-
-[[object]]
-key = "object.market_lamp"
-x = 110
-y = 15
-rot = 0
-
-[[object]]
 key = "object.market_laundry"
 x = 121
 y = 15
@@ -458,15 +434,6 @@ key = "object.grass_tuft"
 x = 99
 y = 16
 rot = 2
-
-[[object]]
-key = "object.market_puddle"
-x = 121
-y = 16
-rot = 0
-nudge = [14, -10]
-yaw = 30
-scale = 110
 
 [[object]]
 key = "object.market_puddle"
@@ -517,12 +484,10 @@ y = 17
 rot = 2
 
 [[object]]
-key = "object.market_drain"
-x = 113
+key = "object.market_lamp"
+x = 108
 y = 17
 rot = 0
-nudge = [17, 1]
-yaw = -10
 
 [[object]]
 key = "object.market_debris"
@@ -543,13 +508,22 @@ yaw = 14
 scale = 80
 
 [[object]]
-key = "object.market_weeds"
-x = 107
+key = "object.crate"
+x = 108
 y = 20
 rot = 0
-nudge = [-8, -20]
-yaw = 37
-scale = 88
+
+[[object]]
+key = "object.market_house_teal"
+x = 118
+y = 20
+rot = 2
+
+[[object]]
+key = "object.market_stall_red"
+x = 123
+y = 21
+rot = 2
 
 [[object]]
 key = "object.market_puddle"
@@ -567,56 +541,6 @@ y = 24
 rot = 0
 nudge = [-1, 11]
 yaw = -4
-
-[[object]]
-key = "object.market_weeds"
-x = 120
-y = 24
-rot = 2
-nudge = [-20, 25]
-scale = 110
-
-[[object]]
-key = "object.market_weeds"
-x = 110
-y = 25
-rot = 2
-nudge = [-10, 25]
-scale = 110
-
-[[object]]
-key = "object.market_lantern"
-x = 120
-y = 25
-rot = 2
-nudge = [-45, -45]
-yaw = -22
-
-[[object]]
-key = "object.market_light_pool"
-x = 120
-y = 25
-rot = 0
-nudge = [-45, 15]
-scale = 95
-
-[[object]]
-key = "object.market_baskets"
-x = 124
-y = 25
-rot = 2
-nudge = [14, -40]
-yaw = -8
-scale = 107
-
-[[object]]
-key = "object.market_barrels"
-x = 126
-y = 25
-rot = 2
-nudge = [30, -40]
-yaw = -18
-scale = 91
 
 [[object]]
 key = "object.market_puddle"
@@ -638,101 +562,6 @@ scale = 99
 
 [[object]]
 key = "object.market_debris"
-x = 109
-y = 26
-rot = 0
-nudge = [23, 6]
-yaw = 44
-scale = 104
-
-[[object]]
-key = "object.market_barrels"
-x = 113
-y = 26
-rot = 2
-nudge = [-45, -40]
-yaw = -5
-scale = 102
-
-[[object]]
-key = "object.market_bench"
-x = 115
-y = 26
-rot = 2
-nudge = [27, -40]
-yaw = 15
-scale = 104
-
-[[object]]
-key = "object.market_crates"
-x = 117
-y = 26
-rot = 2
-nudge = [20, -40]
-yaw = -7
-scale = 112
-
-[[object]]
-key = "object.market_house_teal"
-x = 118
-y = 26
-rot = 2
-
-[[object]]
-key = "object.crate"
-x = 119
-y = 26
-rot = 0
-
-[[object]]
-key = "object.market_bulbs"
-x = 119
-y = 26
-rot = 1
-
-[[object]]
-key = "object.market_paving_a"
-x = 120
-y = 26
-rot = 3
-nudge = [25, 45]
-yaw = 6
-scale = 104
-
-[[object]]
-key = "object.market_paving_c"
-x = 123
-y = 26
-rot = 1
-nudge = [49, 45]
-yaw = -2
-scale = 106
-
-[[object]]
-key = "object.market_light_pool"
-x = 124
-y = 26
-rot = 0
-nudge = [40, -45]
-scale = 125
-
-[[object]]
-key = "object.market_house_bone_shop"
-x = 127
-y = 26
-rot = 2
-
-[[object]]
-key = "object.market_paving_a"
-x = 127
-y = 26
-rot = 0
-nudge = [-44, 45]
-yaw = 1
-scale = 104
-
-[[object]]
-key = "object.market_debris"
 x = 103
 y = 27
 rot = 0
@@ -745,53 +574,6 @@ key = "object.market_bulbs"
 x = 104
 y = 27
 rot = 1
-
-[[object]]
-key = "object.market_lamp"
-x = 112
-y = 27
-rot = 2
-
-[[object]]
-key = "object.market_paving_a"
-x = 112
-y = 27
-rot = 3
-nudge = [21, 45]
-yaw = -5
-scale = 107
-
-[[object]]
-key = "object.market_light_pool"
-x = 114
-y = 27
-rot = 0
-nudge = [0, -45]
-scale = 85
-
-[[object]]
-key = "object.market_paving_b"
-x = 115
-y = 27
-rot = 0
-nudge = [19, 45]
-yaw = 1
-scale = 110
-
-[[object]]
-key = "object.market_debris"
-x = 118
-y = 27
-rot = 0
-nudge = [18, -13]
-yaw = 40
-scale = 90
-
-[[object]]
-key = "object.market_lamp"
-x = 120
-y = 27
-rot = 2
 
 [[object]]
 key = "object.market_weeds"
@@ -848,6 +630,24 @@ y = 28
 rot = 2
 nudge = [10, 25]
 scale = 110
+
+[[object]]
+key = "object.market_lamp"
+x = 112
+y = 28
+rot = 2
+
+[[object]]
+key = "object.market_lamp"
+x = 123
+y = 28
+rot = 2
+
+[[object]]
+key = "object.salvage_power_pole"
+x = 126
+y = 28
+rot = 0
 
 [[object]]
 key = "object.market_house_teal_shop"
@@ -1102,6 +902,12 @@ nudge = [-30, 45]
 scale = 109
 
 [[object]]
+key = "object.salvage_substation"
+x = 113
+y = 30
+rot = 0
+
+[[object]]
 key = "object.market_debris"
 x = 87
 y = 31
@@ -1120,40 +926,10 @@ yaw = -4
 scale = 129
 
 [[object]]
-key = "object.market_weeds"
-x = 113
+key = "object.crate"
+x = 117
 y = 31
 rot = 0
-nudge = [-25, -2]
-yaw = 40
-scale = 87
-
-[[object]]
-key = "object.market_paving_a"
-x = 123
-y = 32
-rot = 2
-nudge = [29, 5]
-yaw = 6
-scale = 110
-
-[[object]]
-key = "object.market_paving_b"
-x = 126
-y = 32
-rot = 2
-nudge = [35, 5]
-yaw = -4
-scale = 104
-
-[[object]]
-key = "object.market_sign"
-x = 127
-y = 32
-rot = 0
-nudge = [24, 0]
-yaw = -15
-scale = 102
 
 [[object]]
 key = "object.market_debris"
@@ -1209,59 +985,22 @@ nudge = [-5, 1]
 yaw = 6
 
 [[object]]
-key = "object.market_paving_a"
-x = 111
-y = 33
-rot = 1
-nudge = [-19, -45]
-yaw = 1
-scale = 105
-
-[[object]]
-key = "object.market_paving_c"
-x = 114
-y = 33
-rot = 1
-nudge = [0, -45]
-yaw = 6
-scale = 112
-
-[[object]]
-key = "object.market_light_pool"
-x = 116
-y = 33
-rot = 0
-nudge = [0, 45]
-scale = 85
-
-[[object]]
-key = "object.market_puddle"
+key = "object.salvage_holo_sign"
 x = 120
 y = 33
 rot = 0
-nudge = [-12, 2]
-yaw = -36
-scale = 153
 
 [[object]]
-key = "object.crate"
-x = 122
+key = "object.salvage_terminal"
+x = 125
 y = 33
 rot = 0
 
 [[object]]
-key = "object.market_house_ochre_shop"
-x = 123
+key = "object.salvage_vending"
+x = 127
 y = 33
 rot = 0
-
-[[object]]
-key = "object.market_light_pool"
-x = 126
-y = 33
-rot = 0
-nudge = [38, -5]
-scale = 125
 
 [[object]]
 key = "object.market_paving_b"
@@ -1416,6 +1155,12 @@ scale = 95
 [[object]]
 key = "object.oil_drum"
 x = 122
+y = 34
+rot = 0
+
+[[object]]
+key = "object.market_house_ochre_shop"
+x = 123
 y = 34
 rot = 0
 
@@ -2539,9 +2284,19 @@ y = 10
 
 [[npc]]
 key = "npc.market_dog"
-x = 117
+x = 120
 y = 14
 wander = 4
+
+[[npc]]
+key = "npc.market_trader_tools"
+x = 121
+y = 18
+
+[[npc]]
+key = "npc.market_trader_cloth"
+x = 126
+y = 18
 
 [[npc]]
 key = "npc.market_porter"
@@ -2551,8 +2306,8 @@ route = [[110, 30], [127, 30], [141, 29], [156, 21], [141, 29], [127, 30]]
 
 [[npc]]
 key = "npc.market_resident"
-x = 116
-y = 31
+x = 119
+y = 30
 wander = 3
 
 [[npc]]
