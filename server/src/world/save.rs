@@ -1,0 +1,75 @@
+//! Part of `World`: save. Split from `mod.rs` with no change in behaviour.
+
+use super::*;
+
+impl World {
+    /// Stage 7 (persistence flush scheduling): queue the periodic save of each player whose turn it is. A player's
+    /// turn comes once per `autosave_ticks`, offset by its connection id so saves spread over the interval.
+    pub(super) fn stage_autosave(&mut self) {
+        let every = self.cfg.autosave_ticks;
+        if every == 0 {
+            return;
+        }
+        for player in self.players.values() {
+            if (self.tick + player.conn.0).is_multiple_of(every) {
+                self.saves.push(save_of(player));
+            }
+        }
+    }
+
+    /// Saves queued since the last call (leaves and autosaves), oldest first. The tick runner hands them to the
+    /// persistence actor; the world itself never does IO.
+    pub fn drain_saves(&mut self) -> Vec<SaveRequest> {
+        std::mem::take(&mut self.saves)
+    }
+
+    /// A save for every player in the world, for a clean shutdown.
+    pub fn saves_for_all(&self) -> Vec<SaveRequest> {
+        self.players.values().map(save_of).collect()
+    }
+
+    /// Log lines that no save carries, since the last call.
+    pub fn drain_audit(&mut self) -> Vec<AuditEntry> {
+        std::mem::take(&mut self.audit)
+    }
+}
+
+pub(super) fn vars_of(player: &Player) -> Vec<(u32, i32)> {
+    player
+        .vars
+        .iter()
+        .map(|(&var, &value)| (var, value))
+        .collect()
+}
+
+pub(super) fn skills_of(player: &Player) -> Vec<(u8, u32)> {
+    let all = (0..).zip(player.skills);
+    // What differs from a new character's.
+    all.filter(|&(i, xp)| xp != Skill::ALL[usize::from(i)].start_xp())
+        .collect()
+}
+
+pub(super) fn save_of(player: &Player) -> SaveRequest {
+    SaveRequest {
+        character_id: player.character_id,
+        snapshot: CharacterSnapshot {
+            // Saved on the way, they wake at the station they were going to.
+            position: player.ride_to.unwrap_or(player.pos),
+            run_energy: player.run_energy,
+            layout: player.layout.clone(),
+            inventory: player.inventory.items(),
+            worn: player.worn.items(),
+            bank: player.bank.items(),
+            vars: vars_of(player),
+            skills: skills_of(player),
+            health: (player.creature.health < World::max_health_of(player))
+                .then_some(player.creature.health),
+            cache: player.cache.clone(),
+            implants: player.implants.items(),
+            charge: player.charge,
+            known_stops: Some(player.known_stops.iter().copied().collect()),
+            lost: player.lost.clone(),
+        },
+        audit: Vec::new(),
+    }
+}
