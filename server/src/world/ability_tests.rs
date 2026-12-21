@@ -11,7 +11,7 @@ use crate::harness::TestWorld;
 use shared::combat::AbilityKind;
 use shared::content::{AbilityDef, BleedDef, GuardDef};
 use shared::protocol::{ClientMessage, Effect, HitKind, ServerMessage};
-use shared::skills::Skill;
+use shared::stats::StatId;
 
 const HAYMAKER: u32 = 1;
 const ONE_TWO: u32 = 3;
@@ -30,7 +30,7 @@ fn ability(name: &str, kind: AbilityKind) -> AbilityDef {
         name: name.into(),
         description: name.into(),
         kind,
-        skill: Some(Skill::Strength),
+        stat: Some("stat.strength".into()),
         level: 10,
         cooldown: 0,
         hits: Vec::new(),
@@ -128,10 +128,10 @@ fn world(fight: Fight, seed: u64) -> TestWorld {
 /// A level 99 fighter standing next to the dog.
 fn beside(w: &mut TestWorld) -> (ConnId, PlayerId) {
     let skills = [
-        Skill::Attack,
-        Skill::Strength,
-        Skill::Defence,
-        Skill::Constitution,
+        StatId::ATTACK,
+        StatId::STRENGTH,
+        StatId::DEFENCE,
+        StatId::CONSTITUTION,
     ];
     let skills: Vec<(u8, u32)> = skills.iter().map(|s| (s.index() as u8, MASTER)).collect();
     let c = w.join_with_skills(&skills);

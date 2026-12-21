@@ -41,6 +41,17 @@ impl Content {
         let text = std::fs::read_to_string(root.join(LOCK_FILE))
             .map_err(|e| errors(vec![format!("cannot read: {e}")]))?;
         let ids = IdLock::parse(&text).map_err(errors)?;
+        // Content that declares no stats has no skills to speak of; what it does declare must be what the engine reads.
+        if !defs.stats.is_empty()
+            && let Err(message) = crate::stats::StatTable::new(&defs)
+        {
+            return Err(vec![ContentError::new(
+                ErrorKind::Reference,
+                "data",
+                None,
+                message,
+            )]);
+        }
         let problems = ids.problems(&defs);
         if !problems.is_empty() {
             return Err(errors(problems));

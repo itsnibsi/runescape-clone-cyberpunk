@@ -8,7 +8,7 @@ use super::scene::{Scene, Unlock};
 use super::*;
 use crate::harness::TestWorld;
 use shared::protocol::{ClientMessage, ServerMessage};
-use shared::skills::Skill;
+use shared::stats::{StatId, StatTable};
 use shared::xp::{MAX_XP, xp_for_level};
 
 fn world(dev: bool) -> TestWorld {
@@ -18,7 +18,7 @@ fn world(dev: bool) -> TestWorld {
         ..WorldConfig::default()
     };
     let unlock = |level, name: &str| Unlock {
-        skill: Skill::Salvaging,
+        stat: StatId::SALVAGING,
         level,
         name: name.into(),
     };
@@ -46,17 +46,24 @@ fn texts(out: &[Outbound]) -> Vec<String> {
 
 fn gain(w: &mut TestWorld, id: PlayerId, xp: u32) -> Vec<Outbound> {
     let mut out = Vec::new();
-    w.world.add_xp(id, Skill::Salvaging, xp, &mut out);
+    w.world.add_xp(id, StatId::SALVAGING, xp, &mut out);
     out
+}
+
+/// The saved XP that differs from a new character's: a save lists every stat, and what a test cares about is what moved.
+pub(super) fn changed(saved: &[(u8, u32)]) -> Vec<(u8, u32)> {
+    let stats = StatTable::shipped();
+    let moved = |&&(i, xp): &&(u8, u32)| xp != stats.start_xp(StatId(i));
+    saved.iter().filter(moved).copied().collect()
 }
 
 #[test]
 fn xp_is_gained_told_and_turned_into_levels() {
     let mut w = world(false);
     let (c, id) = joined(&mut w);
-    assert_eq!(w.world.level(id, Skill::Salvaging), 1);
+    assert_eq!(w.world.level(id, StatId::SALVAGING), 1);
     let out = gain(&mut w, id, 15);
-    let skill = Skill::Salvaging.index() as u8;
+    let skill = StatId::SALVAGING.index() as u8;
     assert_eq!(
         out,
         [Outbound {
@@ -66,11 +73,11 @@ fn xp_is_gained_told_and_turned_into_levels() {
     );
     let told = w.step(1);
     let mut totals = vec![15, 0, 0, 0, 0, 0, 0];
-    totals.push(Skill::Constitution.start_xp());
+    totals.push(StatTable::shipped().start_xp(StatId::CONSTITUTION));
     totals.push(0); // Ranged
     assert!(
         told.iter()
-            .any(|o| o.msg == ServerMessage::Skills { xp: totals.clone() })
+            .any(|o| o.msg == ServerMessage::Stats { xp: totals.clone() })
     );
     assert!(w.step(1).is_empty(), "only when it changes");
 }
@@ -83,7 +90,7 @@ fn a_level_up_is_one_line_naming_what_opened() {
     assert_eq!(texts(&out), ["Your Salvaging level is now 2."]);
     // Several levels at once: only the one reached, with everything passed on the way.
     let out = gain(&mut w, id, xp_for_level(7));
-    assert_eq!(w.world.level(id, Skill::Salvaging), 7);
+    assert_eq!(w.world.level(id, StatId::SALVAGING), 7);
     assert_eq!(
         texts(&out),
         ["Your Salvaging level is now 7. You can now salvage copper wire."]
@@ -97,7 +104,7 @@ fn xp_stops_at_the_cap() {
     gain(&mut w, id, MAX_XP);
     let out = gain(&mut w, id, 100);
     assert!(out.is_empty(), "nothing more to gain: {out:?}");
-    assert_eq!(w.world.level(id, Skill::Salvaging), 99);
+    assert_eq!(w.world.level(id, StatId::SALVAGING), 99);
 }
 
 #[test]
@@ -109,18 +116,18 @@ fn xp_is_saved_and_loaded() {
     w.leave(c);
     w.step(1);
     let saved = w.world.drain_saves().pop().unwrap().snapshot.skills;
-    assert_eq!(saved, [(Skill::Salvaging.index() as u8, 400)]);
+    assert_eq!(changed(&saved), [(StatId::SALVAGING.index() as u8, 400)]);
 
     let again = w.join_with_skills(&saved);
     let out = w.step(1);
     let id = w.world.player_for(again).unwrap();
-    assert_eq!(w.world.level(id, Skill::Salvaging), 5);
+    assert_eq!(w.world.level(id, StatId::SALVAGING), 5);
     let mut totals = vec![400, 0, 0, 0, 0, 0, 0];
-    totals.push(Skill::Constitution.start_xp());
+    totals.push(StatTable::shipped().start_xp(StatId::CONSTITUTION));
     totals.push(0); // Ranged
     assert!(
         out.iter()
-            .any(|o| o.msg == ServerMessage::Skills { xp: totals.clone() })
+            .any(|o| o.msg == ServerMessage::Stats { xp: totals.clone() })
     );
 }
 
@@ -138,12 +145,12 @@ fn a_dev_server_sets_levels() {
         command(&mut w, c, "::setlevel fishing 15"),
         ["Fishing is now level 15."]
     );
-    assert_eq!(w.world.level(id, Skill::Fishing), 15);
+    assert_eq!(w.world.level(id, StatId::FISHING), 15);
     let saved = w.world.drain_saves().pop().unwrap().snapshot.skills;
-    assert_eq!(saved, [(2, xp_for_level(15))]);
+    assert_eq!(changed(&saved), [(2, xp_for_level(15))]);
     // Down again, all the way.
     command(&mut w, c, "::setlevel fishing 1");
-    assert_eq!(w.world.level(id, Skill::Fishing), 1);
+    assert_eq!(w.world.level(id, StatId::FISHING), 1);
 }
 
 #[test]
@@ -155,7 +162,7 @@ fn a_dev_server_grants_xp_the_real_way() {
         command(&mut w, c, "::xp fishing 83"),
         ["Your Fishing level is now 2."]
     );
-    assert_eq!(w.world.level(id, Skill::Fishing), 2);
+    assert_eq!(w.world.level(id, StatId::FISHING), 2);
     for bad in ["::xp", "::xp fishing", "::xp fishing x"] {
         assert_eq!(command(&mut w, c, bad), ["Usage: ::xp <skill> <amount>"]);
     }
@@ -197,7 +204,7 @@ fn the_level_command_refuses_nonsense_and_ordinary_servers() {
         command(&mut w, c, "::setlevel fishing 15"),
         ["Commands are not available here."]
     );
-    assert_eq!(w.world.level(id, Skill::Fishing), 1);
+    assert_eq!(w.world.level(id, StatId::FISHING), 1);
 }
 
 #[test]
@@ -214,13 +221,13 @@ fn the_digest_covers_xp() {
 #[test]
 fn a_save_with_xp_above_the_cap_is_clamped_on_load() {
     let mut w = world(false);
-    let skill = u8::try_from(Skill::Salvaging.index()).unwrap();
+    let skill = u8::try_from(StatId::SALVAGING.index()).unwrap();
     let c = w.join_with_skills(&[(skill, u32::MAX), (250, 5)]); // a skill index that does not exist is ignored
     w.step(1);
     let id = w.world.player_for(c).unwrap();
     assert_eq!(
-        w.world.players[&id].skills[Skill::Salvaging.index()],
+        w.world.players[&id].skills[StatId::SALVAGING.index()],
         MAX_XP
     );
-    assert_eq!(w.world.level(id, Skill::Salvaging), 99);
+    assert_eq!(w.world.level(id, StatId::SALVAGING), 99);
 }

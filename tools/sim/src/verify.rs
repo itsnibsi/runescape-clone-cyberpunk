@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use server::harness::TestWorld;
 use server::setup::build_world;
 use shared::content::Content;
-use shared::skills::{Skill, gather_chance};
+use shared::skills::gather_chance;
 use shared::xp::xp_for_level;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -90,7 +90,7 @@ pub fn gathers(root: &Path, seed: u64, turns: u32) -> Result<Vec<Check>, String>
     let defs = shared::content::load_defs(root).map_err(|e| format!("content: {e:?}"))?;
     let mut checks = Vec::new();
     let mut done = std::collections::BTreeSet::new();
-    for skill in Skill::ALL {
+    for skill in crate::stats().ids() {
         for method in progression::methods(&defs, skill) {
             let progression::Kind::Gather(chance) = method.kind else {
                 continue;

@@ -1,40 +1,54 @@
 # Everything that levels. The engine keeps experience per stat and derives the level from the classic curve.
-# Order is the order of the skills window. Hit points are a pool: Constitution's level is their maximum.
+# `data` holds what the work loop reads: `turn_beats` (how long one turn of the work takes), `gather` and `make` (the
+# menu option of a station that uses it), `verb` (what a level-up says the new things are for: "you can now <verb> ..."; default "use") and `counted` (what it opens is named with an article). Order is the order of the skills window. Hit points are a pool: Constitution's level is their maximum.
 
 [stat.salvaging]
 name = "Salvaging"
+order = 0
 group = "gathering"
+data = { turn_beats = 4, gather = "Salvage", verb = "salvage" }
 
 [stat.fabrication]
 name = "Fabrication"
+order = 1
 group = "making"
+data = { turn_beats = 4, make = "Fabricate", verb = "make", counted = true }
 
 [stat.fishing]
 name = "Fishing"
+order = 2
 group = "gathering"
+data = { turn_beats = 4, gather = "Fish", verb = "catch" }
 
 [stat.cooking]
 name = "Cooking"
+order = 3
 group = "making"
+data = { turn_beats = 3, make = "Cook", verb = "cook" }
 
 [stat.attack]
 name = "Attack"
+order = 4
 group = "combat"
 
 [stat.strength]
 name = "Strength"
+order = 5
 group = "combat"
 
 [stat.defence]
 name = "Defence"
+order = 6
 group = "combat"
 
 [stat.constitution]
 name = "Constitution"
+order = 7
 group = "combat"
 start_level = 10
 pool = true
 
 [stat.ranged]
 name = "Ranged"
+order = 8
 group = "combat"

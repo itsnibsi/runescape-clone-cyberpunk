@@ -160,7 +160,7 @@ examine = "Sturdy."
 model = "b.tscn"
 options = ["Fabricate"]
 [recipe.table]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 1
 xp = 5
 station = "object.bench"
@@ -174,6 +174,9 @@ output = "item.table"
         fs::create_dir_all(dir.path().join("data/sub")).unwrap();
         fs::create_dir_all(dir.path().join("scripts/server/quests")).unwrap();
         fs::write(dir.path().join("data/sub/a.toml"), DATA).unwrap();
+        // The engine reads nine stats by place, so a loadable content set declares them all.
+        let stats = include_str!("../../../content/data/core/stats.toml");
+        fs::write(dir.path().join("data/sub/stats.toml"), stats).unwrap();
         fs::create_dir_all(dir.path().join("maps")).unwrap();
         fs::write(
             dir.path().join("maps/0_0.toml"),
@@ -185,8 +188,10 @@ output = "item.table"
             "give('item.plank')\ngive(\"item.nothing\")",
         )
         .unwrap();
-        let lock = "version = 1\n[next]\nitem = 3\nnpc = 1\nobject = 2\nvar = 1\nrecipe = 2\n\
-                    [item]\nplank = 1\ntable = 2\n[object]\nbench = 1\n[recipe]\ntable = 1\n";
+        let lock = "version = 1\n[next]\nitem = 3\nnpc = 1\nobject = 2\nvar = 1\nrecipe = 2\nstat = 10\n\
+                    [item]\nplank = 1\ntable = 2\n[object]\nbench = 1\n[recipe]\ntable = 1\n\
+                    [stat]\nsalvaging = 1\nfabrication = 2\nfishing = 3\ncooking = 4\nattack = 5\nstrength = 6\n\
+                    defence = 7\nconstitution = 8\nranged = 9\n";
         fs::write(dir.path().join("ids.lock"), lock).unwrap();
         let content = Content::load(dir.path()).unwrap();
         let index = build(dir.path(), &content).unwrap();

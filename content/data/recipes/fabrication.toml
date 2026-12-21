@@ -1,5 +1,5 @@
 [recipe.nails]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 1
 xp = 10
 station = "object.workbench"
@@ -8,7 +8,7 @@ output = "item.nails"
 count = 15
 
 [recipe.shiv]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 1
 xp = 15
 station = "object.workbench"
@@ -16,7 +16,7 @@ inputs = { "item.scrap_steel" = 1 }
 output = "item.shiv"
 
 [recipe.charge_cell]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 3
 xp = 25
 station = "object.workbench"
@@ -24,7 +24,7 @@ inputs = { "item.spent_cell" = 1, "item.copper_wire" = 2 }
 output = "item.charge_cell"
 
 [recipe.nail_gun]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 3
 xp = 45
 station = "object.workbench"
@@ -32,7 +32,7 @@ inputs = { "item.scrap_steel" = 2, "item.copper_wire" = 1 }
 output = "item.nail_gun"
 
 [recipe.eel_trap]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 5
 xp = 75
 station = "object.workbench"
@@ -40,7 +40,7 @@ inputs = { "item.scrap_steel" = 1, "item.copper_wire" = 2 }
 output = "item.eel_trap"
 
 [recipe.fish_tin]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 10
 xp = 30
 station = "object.workbench"
@@ -49,7 +49,7 @@ output = "item.fish_tin"
 count = 4
 
 [recipe.pipe_length]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 12
 xp = 60
 station = "object.workbench"
@@ -57,7 +57,7 @@ inputs = { "item.scrap_steel" = 2 }
 output = "item.pipe_length"
 
 [recipe.welding_mask]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 15
 xp = 100
 station = "object.workbench"
@@ -65,7 +65,7 @@ inputs = { "item.spring_steel" = 1, "item.copper_wire" = 1 }
 output = "item.welding_mask"
 
 [recipe.fish_net]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 20
 xp = 80
 station = "object.workbench"
@@ -73,7 +73,7 @@ inputs = { "item.pipe_length" = 1, "item.copper_wire" = 3 }
 output = "item.fish_net"
 
 [recipe.power_pack]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 20
 xp = 105
 station = "object.workbench"
@@ -81,7 +81,7 @@ inputs = { "item.panel_cell" = 1, "item.copper_wire" = 1 }
 output = "item.power_pack"
 
 [recipe.riveted_vest]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 25
 xp = 110
 station = "object.workbench"
@@ -89,7 +89,7 @@ inputs = { "item.spring_steel" = 1, "item.copper_wire" = 1 }
 output = "item.riveted_vest"
 
 [recipe.cutting_torch]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 30
 xp = 100
 station = "object.workbench"
@@ -97,7 +97,7 @@ inputs = { "item.power_pack" = 1, "item.pipe_length" = 1, "item.fish_oil" = 1 }
 output = "item.cutting_torch"
 
 [recipe.cage_pot]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 30
 xp = 100
 station = "object.workbench"
@@ -105,7 +105,7 @@ inputs = { "item.pipe_length" = 2, "item.copper_wire" = 3 }
 output = "item.cage_pot"
 
 [recipe.drive_unit]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 30
 xp = 116
 station = "object.workbench"
@@ -113,7 +113,7 @@ inputs = { "item.gear_set" = 1, "item.fish_oil" = 1 }
 output = "item.drive_unit"
 
 [recipe.armour_vest]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 40
 xp = 124
 station = "object.workbench"
@@ -121,7 +121,7 @@ inputs = { "item.armour_plate" = 1, "item.spring_steel" = 1 }
 output = "item.armour_vest"
 
 [recipe.hydraulic_spreader]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 50
 xp = 120
 station = "object.workbench"
@@ -129,7 +129,7 @@ inputs = { "item.drive_unit" = 1, "item.armour_plate" = 1, "item.pipe_length" = 
 output = "item.hydraulic_spreader"
 
 [recipe.longline_rig]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 50
 xp = 120
 station = "object.workbench"
@@ -137,7 +137,7 @@ inputs = { "item.drive_unit" = 1, "item.pipe_length" = 1, "item.copper_wire" = 4
 output = "item.longline_rig"
 
 [recipe.servo_actuator]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 50
 xp = 134
 station = "object.workbench"
@@ -145,7 +145,7 @@ inputs = { "item.servo_motor" = 1, "item.fish_oil" = 1 }
 output = "item.servo_actuator"
 
 [recipe.plate_helm]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 55
 xp = 139
 station = "object.workbench"
@@ -153,7 +153,7 @@ inputs = { "item.armour_plate" = 1, "item.gear_set" = 1 }
 output = "item.plate_helm"
 
 [recipe.heavy_cell]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 60
 xp = 144
 station = "object.workbench"
@@ -161,7 +161,7 @@ inputs = { "item.capacitor_bank" = 1, "item.copper_wire" = 1 }
 output = "item.heavy_cell"
 
 [recipe.thermal_lance]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 70
 xp = 150
 station = "object.workbench"
@@ -169,7 +169,7 @@ inputs = { "item.heavy_cell" = 1, "item.servo_actuator" = 1, "item.pipe_length" 
 output = "item.thermal_lance"
 
 [recipe.drift_trawl]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 70
 xp = 150
 station = "object.workbench"
@@ -177,7 +177,7 @@ inputs = { "item.servo_actuator" = 1, "item.pipe_length" = 2, "item.copper_wire"
 output = "item.drift_trawl"
 
 [recipe.field_coil]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 70
 xp = 156
 station = "object.workbench"
@@ -185,7 +185,7 @@ inputs = { "item.coil_winding" = 1, "item.gear_set" = 1 }
 output = "item.field_coil"
 
 [recipe.logic_module]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 80
 xp = 168
 station = "object.workbench"
@@ -193,7 +193,7 @@ inputs = { "item.logic_board" = 1, "item.copper_wire" = 1 }
 output = "item.logic_module"
 
 [recipe.vibro_blade]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 90
 xp = 182
 station = "object.workbench"
@@ -201,7 +201,7 @@ inputs = { "item.turbine_blade" = 1, "item.copper_wire" = 1 }
 output = "item.vibro_blade"
 
 [recipe.fabricators_apron]
-skill = "fabrication"
+stat = "stat.fabrication"
 level = 99
 xp = 120
 station = "object.workbench"

@@ -93,8 +93,8 @@ mod tests {
         let item = &schema["definitions"]["ItemDef"];
         assert_eq!(item["additionalProperties"], false);
         assert!(item["properties"]["name"].is_object());
-        // Skills are a list of names, from the same enum the loader reads.
-        let text = data_schema();
-        assert!(text.contains("\"fishing\""), "skill names are listed");
+        // A stat is named by key, and its free fields are a `data` table.
+        assert!(item["properties"]["data"].is_object());
+        assert!(schema["definitions"]["StatDef"]["properties"]["order"].is_object());
     }
 }

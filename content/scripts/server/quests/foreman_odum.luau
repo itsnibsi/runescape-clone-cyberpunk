@@ -37,7 +37,7 @@ on_npc("npc.coke_foreman", "Talk to", function()
     while true do
         local choices: { string | Option } = {}
         for _, j in JOBS do
-            if level_of("fabrication") < j.level then
+            if level_of("stat.fabrication") < j.level then
                 table.insert(choices, { text = j.name, locked = "Needs Fabrication " .. j.level })
             else
                 table.insert(choices, j.name .. " (" .. j.pay .. " Scrip)")

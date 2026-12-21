@@ -3,7 +3,8 @@
 
 use serde_json::{Value, json};
 use shared::content::Defs;
-use shared::skills::{Skill, burn_chance, gather_chance};
+use shared::skills::{burn_chance, gather_chance};
+use shared::stats::StatId;
 use shared::xp::{MAX_LEVEL, xp_for_level};
 
 /// What a method's turn is, for working out how often it pays.
@@ -40,13 +41,13 @@ impl Method {
 }
 
 /// Every way to train `skill` in the content: what its objects and npcs gather, and its recipes.
-pub fn methods(defs: &Defs, skill: Skill) -> Vec<Method> {
+pub fn methods(defs: &Defs, skill: StatId) -> Vec<Method> {
     let objects = defs.objects.iter().map(|(k, d)| (k, d.gather.as_ref()));
     let npcs = defs.npcs.iter().map(|(k, d)| (k, d.gather.as_ref()));
     let mut found: Vec<Method> = objects
         .chain(npcs)
         .filter_map(|(key, gather)| Some((key, gather?)))
-        .filter(|(_, g)| g.skill == skill)
+        .filter(|(_, g)| crate::stats().id(&g.stat) == Some(skill))
         .map(|(key, g)| Method {
             key: format!("{key} -> {}", g.item),
             level: g.level,
@@ -57,7 +58,7 @@ pub fn methods(defs: &Defs, skill: Skill) -> Vec<Method> {
     found.extend(
         defs.recipes
             .iter()
-            .filter(|(_, r)| r.skill == skill)
+            .filter(|(_, r)| crate::stats().id(&r.stat) == Some(skill))
             .map(|(key, r)| Method {
                 key: key.clone(),
                 level: r.level,
@@ -85,8 +86,9 @@ pub struct Step {
 const MINUTES_PER_BEAT: f64 = 0.6 / 60.0;
 
 /// The way up from level `from` to `to`, taking the method that pays most XP per beat at each level.
-pub fn plan(methods: &[Method], skill: Skill, from: u8, to: u8) -> Vec<Step> {
-    let beats = f64::from(u32::try_from(skill.turn_beats().max(1)).unwrap_or(u32::MAX));
+pub fn plan(methods: &[Method], skill: StatId, from: u8, to: u8) -> Vec<Step> {
+    let beats =
+        f64::from(u32::try_from(crate::stats().turn_beats(skill).max(1)).unwrap_or(u32::MAX));
     (from..to.min(MAX_LEVEL))
         .map(|level| {
             let best = methods
@@ -126,12 +128,12 @@ fn round(x: f64) -> Value {
     }
 }
 
-pub fn report(skill: Skill, from: u8, to: u8, methods: &[Method], steps: &[Step]) -> Value {
+pub fn report(skill: StatId, from: u8, to: u8, methods: &[Method], steps: &[Step]) -> Value {
     json!({
-        "skill": skill.name(),
+        "skill": crate::stats().name(skill),
         "from": from,
         "to": to,
-        "turn_beats": skill.turn_beats(),
+        "turn_beats": crate::stats().turn_beats(skill),
         "total_turns": round(steps.iter().map(|s| s.turns).sum()),
         "total_minutes": round(steps.iter().map(|s| s.minutes).sum()),
         "methods": methods.iter().map(|m| json!({"key": m.key, "level": m.level, "xp": m.xp})).collect::<Vec<_>>(),
@@ -177,7 +179,7 @@ mod tests {
     #[test]
     fn the_first_level_takes_what_the_curve_says() {
         // Level 1 to 2 is 83 XP; a sure 10 XP a turn is 8.3 turns of four beats.
-        let steps = plan(&[gather(1, 10, [100, 100])], Skill::Salvaging, 1, 2);
+        let steps = plan(&[gather(1, 10, [100, 100])], StatId::SALVAGING, 1, 2);
         assert_eq!(steps.len(), 1);
         assert!((steps[0].turns - 8.3).abs() < 1e-9);
         assert!((steps[0].minutes - 8.3 * 4.0 * 0.01).abs() < 1e-9);
@@ -186,7 +188,7 @@ mod tests {
     #[test]
     fn the_better_method_takes_over_once_it_opens() {
         let methods = [gather(1, 10, [100, 100]), gather(5, 30, [100, 100])];
-        let steps = plan(&methods, Skill::Salvaging, 3, 7);
+        let steps = plan(&methods, StatId::SALVAGING, 3, 7);
         let used: Vec<_> = steps.iter().map(|s| s.method.as_deref()).collect();
         assert_eq!(
             used,
@@ -201,9 +203,9 @@ mod tests {
 
     #[test]
     fn a_level_nothing_trains_is_marked_not_guessed() {
-        let steps = plan(&[gather(10, 10, [100, 100])], Skill::Salvaging, 1, 3);
+        let steps = plan(&[gather(10, 10, [100, 100])], StatId::SALVAGING, 1, 3);
         assert!(steps.iter().all(|s| s.method.is_none()));
-        let doc = report(Skill::Salvaging, 1, 3, &[], &steps);
+        let doc = report(StatId::SALVAGING, 1, 3, &[], &steps);
         assert!(doc["total_turns"].is_null());
     }
 
@@ -211,19 +213,19 @@ mod tests {
     fn the_real_content_trains_fabrication_from_one() {
         let defs = shared::content::load_defs(std::path::Path::new("../../content"))
             .expect("content loads");
-        let found = methods(&defs, Skill::Fabrication);
+        let found = methods(&defs, StatId::FABRICATION);
         assert!(!found.is_empty(), "fabrication has recipes");
-        let steps = plan(&found, Skill::Fabrication, 1, 10);
+        let steps = plan(&found, StatId::FABRICATION, 1, 10);
         assert!(steps.iter().all(|s| s.method.is_some() && s.minutes > 0.0));
         // The same input gives the same report.
         assert_eq!(
-            report(Skill::Fabrication, 1, 10, &found, &steps),
+            report(StatId::FABRICATION, 1, 10, &found, &steps),
             report(
-                Skill::Fabrication,
+                StatId::FABRICATION,
                 1,
                 10,
                 &found,
-                &plan(&found, Skill::Fabrication, 1, 10)
+                &plan(&found, StatId::FABRICATION, 1, 10)
             ),
         );
     }

@@ -15,7 +15,7 @@ use shared::content::AbilityDef;
 use shared::implant::ImplantSlot;
 use shared::inventory::SlotItem;
 use shared::protocol::{ClientMessage, ServerMessage};
-use shared::skills::Skill;
+use shared::stats::StatId;
 
 const BRACE: u32 = 200;
 const HEAVY: u32 = 201;
@@ -40,7 +40,7 @@ fn clamp() -> AbilityDef {
         name: "Clamp".into(),
         description: "Clamp".into(),
         kind: AbilityKind::Implant,
-        skill: None,
+        stat: None,
         level: 1,
         cooldown: 0,
         hits: Vec::new(),
@@ -301,7 +301,7 @@ fn being_knocked_out_leaves_implants_in() {
     w.world.knock_out(id);
     w.step(1);
     assert_eq!(fitted(&w, id), [(ARMS, BRACE)]);
-    assert_eq!(w.world.level(id, Skill::Constitution), 10);
+    assert_eq!(w.world.level(id, StatId::CONSTITUTION), 10);
 }
 
 #[test]

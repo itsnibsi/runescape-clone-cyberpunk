@@ -6,7 +6,7 @@ use super::*;
 use crate::harness::TestWorld;
 use shared::collision::CollisionFlags;
 use shared::protocol::{ClientMessage, HitKind};
-use shared::skills::Skill;
+use shared::stats::StatId;
 use shared::xp::xp_for_level;
 
 /// The second NPC of a scene.
@@ -126,7 +126,7 @@ fn someone_more_than_twice_its_level_is_left_alone() {
         let mut needed = 1;
         while shared::combat::combat_level(shared::combat::Levels::from_xp(skills)) < level {
             needed += 1;
-            skills[Skill::Defence.index()] = xp_for_level(needed);
+            skills[StatId::DEFENCE.index()] = xp_for_level(needed);
         }
         assert_eq!(
             shared::combat::combat_level(shared::combat::Levels::from_xp(skills)),
@@ -230,10 +230,10 @@ fn what_you_mostly_killed_still_drops_for_you_when_a_guard_finishes_it() {
     // All but one point of it was the player's work; the guard turns up for the last.
     w.world.npcs.get_mut(&DOG).unwrap().creature.from_players = 999;
     w.world.npcs.get_mut(&DOG).unwrap().creature.health = 1;
-    let xp = w.world.players[&id].skills[Skill::Attack.index()];
+    let xp = w.world.players[&id].skills[StatId::ATTACK.index()];
     w.world.hurt(OTHER, DOG, 50, HitKind::Hit);
     assert!(!w.world.npcs.contains_key(&DOG));
-    assert_eq!(w.world.players[&id].skills[Skill::Attack.index()], xp);
+    assert_eq!(w.world.players[&id].skills[StatId::ATTACK.index()], xp);
     let character = w.world.players[&id].character_id;
     let bone = w
         .world

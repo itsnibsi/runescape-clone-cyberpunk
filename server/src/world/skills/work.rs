@@ -10,7 +10,8 @@ use super::{fishing, salvaging, with_article};
 use crate::persist::AuditEntry;
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
-use shared::skills::{Skill, gather_chance};
+use shared::skills::gather_chance;
+use shared::stats::StatId;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Work {
@@ -50,11 +51,12 @@ impl Work {
     }
 }
 
-fn turn_ticks(skill: Skill) -> u64 {
-    skill.turn_beats() * TICKS_PER_BEAT
-}
-
 impl World {
+    /// Ticks one turn of this stat's work takes.
+    fn turn_ticks(&self, stat: StatId) -> u64 {
+        self.stats.turn_beats(stat) * TICKS_PER_BEAT
+    }
+
     /// An item as it is spoken of: `raw_eel` and `cooked_eel` are both an eel.
     pub(super) fn spoken_name(&self, item: u32) -> String {
         let name = self.item_info.get(&item).map(|i| i.name.as_str());
@@ -66,8 +68,8 @@ impl World {
     /// Why `id` cannot gather this now.
     fn gather_problem(&self, id: PlayerId, gather: &Gather) -> Option<String> {
         let player = self.players.get(&id)?;
-        if self.level(id, gather.skill) < gather.level {
-            let (name, level) = (gather.skill.name(), gather.level);
+        if self.level(id, gather.stat) < gather.level {
+            let (name, level) = (self.stats.name(gather.stat), gather.level);
             return Some(format!("You need a {name} level of {level} to do that."));
         }
         if let Some(tool) = gather.tool {
@@ -97,20 +99,21 @@ impl World {
             return;
         };
         let problem = self.gather_problem(id, &gather);
+        let wait = self.turn_ticks(gather.stat);
         let Some(player) = self.players.get_mut(&id) else {
             return;
         };
         if let Some(problem) = problem {
             return tell(player, problem, out);
         }
-        let start = match gather.skill {
-            Skill::Fishing => fishing::START,
+        let start = match gather.stat {
+            StatId::FISHING => fishing::START,
             _ => salvaging::START,
         };
         tell(player, start, out);
         player.work = Some(Work {
             target,
-            wait: turn_ticks(gather.skill),
+            wait,
             at,
             task: Task::Gather,
         });
@@ -131,10 +134,9 @@ impl World {
             let next = match task {
                 Task::Gather => self.gather_turn(id, target, out),
                 Task::Make { recipe, .. } => {
-                    let skill = self.recipes.get(&recipe).map(|r| r.skill);
-                    skill
-                        .filter(|_| self.make_turn(id, recipe, out))
-                        .map(turn_ticks)
+                    let stat = self.recipes.get(&recipe).map(|r| r.stat);
+                    stat.filter(|_| self.make_turn(id, recipe, out))
+                        .map(|stat| self.turn_ticks(stat))
                 }
             };
             let Some(wait) = next else {
@@ -161,12 +163,12 @@ impl World {
             }
             return None;
         }
-        let carry_on = match gather.skill {
-            Skill::Salvaging => self.salvage_turn(id, &gather, out),
-            Skill::Fishing => self.fish_turn(id, &gather, out),
+        let carry_on = match gather.stat {
+            StatId::SALVAGING => self.salvage_turn(id, &gather, out),
+            StatId::FISHING => self.fish_turn(id, &gather, out),
             _ => false,
         };
-        carry_on.then(|| turn_ticks(gather.skill))
+        carry_on.then(|| self.turn_ticks(gather.stat))
     }
 
     fn stop_work(&mut self, id: PlayerId) {
@@ -179,14 +181,14 @@ impl World {
     /// to the first player in the world, each rolled as a real turn is. `None` if nobody is here.
     pub fn sample_gather(
         &mut self,
-        skill: Skill,
+        skill: StatId,
         needed: u8,
         chance: [u8; 2],
         turns: u32,
     ) -> Option<u32> {
         let id = *self.players.keys().next()?;
         let gather = Gather {
-            skill,
+            stat: skill,
             level: needed,
             xp: 0,
             item: 0,
@@ -204,7 +206,7 @@ impl World {
 
     /// Whether this turn brings something, drawn from the world's generator.
     pub(super) fn roll_gather(&mut self, id: PlayerId, gather: &Gather) -> bool {
-        let level = self.level(id, gather.skill);
+        let level = self.level(id, gather.stat);
         self.rng
             .percent(gather_chance(gather.chance, level, gather.level))
     }
@@ -227,7 +229,7 @@ impl World {
             return false;
         }
         player.inventory_dirty = true;
-        self.add_xp(id, gather.skill, gather.xp, out);
+        self.add_xp(id, gather.stat, gather.xp, out);
         self.tally(id, self.record.gathered);
         let Some(player) = self.players.get(&id) else {
             return false;

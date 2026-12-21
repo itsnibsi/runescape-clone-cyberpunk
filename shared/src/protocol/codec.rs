@@ -592,7 +592,7 @@ mod tests {
                 },
                 vec![34, 1, 3, 1],
             ),
-            (ServerMessage::Skills { xp: vec![5, 0] }, vec![25, 2, 5, 0]),
+            (ServerMessage::Stats { xp: vec![5, 0] }, vec![25, 2, 5, 0]),
             (
                 ServerMessage::XpGained {
                     skill: 2,

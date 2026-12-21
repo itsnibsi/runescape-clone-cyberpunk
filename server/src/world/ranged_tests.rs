@@ -15,7 +15,7 @@ use shared::equipment::GearSlot;
 use shared::inventory::ItemStack;
 use shared::protocol::{ClientMessage, ServerMessage};
 use shared::reach::Footprint;
-use shared::skills::Skill;
+use shared::stats::{StatId, StatTable};
 
 const GUN: u32 = 200;
 const NAILS: u32 = 201;
@@ -33,12 +33,12 @@ fn tough() -> Fight {
     }
 }
 
-fn ability(skill: Skill, hits: &[u32]) -> AbilityDef {
+fn ability(skill: StatId, hits: &[u32]) -> AbilityDef {
     AbilityDef {
-        name: skill.name().into(),
+        name: format!("{skill:?}"),
         description: "x".into(),
         kind: AbilityKind::Basic,
-        skill: Some(skill),
+        stat: Some(StatTable::shipped().key(skill).unwrap().into()),
         level: 1,
         cooldown: 0,
         hits: hits.to_vec(),
@@ -84,8 +84,8 @@ fn world_on(fight: Fight, map: CollisionMap) -> TestWorld {
         .items
         .extend([(GUN, gun), (NAILS, nails), (SCRAP, item("scrap_steel"))]);
     scene.abilities = [
-        (HAYMAKER, ability(Skill::Strength, &[100])),
-        (DOUBLE_TAP, ability(Skill::Ranged, &[65, 65])),
+        (HAYMAKER, ability(StatId::STRENGTH, &[100])),
+        (DOUBLE_TAP, ability(StatId::RANGED, &[65, 65])),
     ]
     .into();
     scene.objects = [(
@@ -108,7 +108,7 @@ fn world_on(fight: Fight, map: CollisionMap) -> TestWorld {
     scene.recipes = [(
         MAKE_NAILS,
         Recipe {
-            skill: Skill::Fabrication,
+            stat: StatId::FABRICATION,
             level: 1,
             xp: 10,
             station: BENCH,
@@ -173,7 +173,7 @@ fn said(out: &[Outbound], c: ConnId) -> Vec<String> {
         .collect()
 }
 
-fn xp(w: &TestWorld, id: PlayerId, skill: Skill) -> u32 {
+fn xp(w: &TestWorld, id: PlayerId, skill: StatId) -> u32 {
     w.world.players[&id].skills[skill.index()]
 }
 
@@ -195,13 +195,13 @@ fn a_gun_shoots_from_where_you_stand_and_each_shot_costs_a_nail() {
 fn shooting_trains_ranged_and_constitution_only() {
     let mut w = world(tough());
     let (c, id) = armed(&mut w, 500);
-    let before = xp(&w, id, Skill::Constitution);
+    let before = xp(&w, id, StatId::CONSTITUTION);
     attack(&mut w, c);
     w.beats(60);
-    assert!(xp(&w, id, Skill::Ranged) > 0);
-    assert!(xp(&w, id, Skill::Constitution) > before);
-    assert_eq!(xp(&w, id, Skill::Attack), 0);
-    assert_eq!(xp(&w, id, Skill::Strength), 0);
+    assert!(xp(&w, id, StatId::RANGED) > 0);
+    assert!(xp(&w, id, StatId::CONSTITUTION) > before);
+    assert_eq!(xp(&w, id, StatId::ATTACK), 0);
+    assert_eq!(xp(&w, id, StatId::STRENGTH), 0);
 }
 
 #[test]

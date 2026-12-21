@@ -4,13 +4,13 @@
 use crate::progression::Step;
 use serde_json::{Value, json};
 use shared::content::Defs;
-use shared::skills::Skill;
+use shared::stats::StatId;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A recipe as the chain walk sees it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Make {
-    pub skill: Skill,
+    pub skill: StatId,
     pub output: String,
     pub count: u32,
     pub inputs: BTreeMap<String, u32>,
@@ -20,7 +20,7 @@ pub struct Make {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Take {
     pub source: String,
-    pub skill: Skill,
+    pub skill: StatId,
     pub level: u8,
     pub item: String,
     /// Percent chance a turn works, at the level it opens.
@@ -41,14 +41,14 @@ impl Catalog {
         let recipes = defs
             .recipes
             .iter()
-            .map(|(key, r)| {
+            .filter_map(|(key, r)| {
                 let make = Make {
-                    skill: r.skill,
+                    skill: crate::stats().id(&r.stat)?,
                     output: r.output.clone(),
                     count: r.count.max(1),
                     inputs: r.inputs.clone(),
                 };
-                (key.clone(), make)
+                Some((key.clone(), make))
             })
             .collect();
         let objects = defs.objects.iter().map(|(k, d)| (k, d.gather.as_ref()));
@@ -56,12 +56,14 @@ impl Catalog {
         let mut gathers: Vec<Take> = objects
             .chain(npcs)
             .filter_map(|(key, gather)| Some((key, gather?)))
-            .map(|(key, g)| Take {
-                source: key.clone(),
-                skill: g.skill,
-                level: g.level,
-                item: g.item.clone(),
-                chance: g.chance[0].max(1),
+            .filter_map(|(key, g)| {
+                Some(Take {
+                    source: key.clone(),
+                    skill: crate::stats().id(&g.stat)?,
+                    level: g.level,
+                    item: g.item.clone(),
+                    chance: g.chance[0].max(1),
+                })
             })
             .collect();
         gathers.sort_by(|a, b| (a.level, &a.source).cmp(&(b.level, &b.source)));
@@ -107,7 +109,7 @@ impl Catalog {
         if let Some(take) = self.gathers.iter().find(|t| t.item == item) {
             let turns = units / (f64::from(take.chance) / 100.0);
             let key = (
-                take.skill.name().to_string(),
+                crate::stats().name(take.skill).to_string(),
                 take.source.clone(),
                 item.to_string(),
             );
@@ -119,7 +121,11 @@ impl Catalog {
             .filter(|_| depth < MAX_DEPTH)
         {
             let turns = units / f64::from(make.count);
-            let supply = (make.skill.name().to_string(), key.clone(), item.to_string());
+            let supply = (
+                crate::stats().name(make.skill).to_string(),
+                key.clone(),
+                item.to_string(),
+            );
             *into.supply.entry(supply).or_default() += turns;
             for (input, each) in &make.inputs {
                 self.need(input, turns * f64::from(*each), depth + 1, into);
@@ -148,7 +154,7 @@ impl Catalog {
     }
 
     /// Inputs of `skill`'s recipes that nothing can supply, whatever levels are asked for.
-    pub fn dead_ends(&self, skill: Skill) -> BTreeSet<String> {
+    pub fn dead_ends(&self, skill: StatId) -> BTreeSet<String> {
         let mut into = Materials::default();
         for make in self.recipes.values().filter(|m| m.skill == skill) {
             for input in make.inputs.keys() {
@@ -165,7 +171,10 @@ fn round(x: f64) -> Value {
 
 pub fn report(materials: &Materials, dead_ends: &BTreeSet<String>) -> Value {
     let minutes = |skill: &str, turns: f64| {
-        let beats = Skill::from_name(&skill.to_lowercase()).map_or(1, |s| s.turn_beats().max(1));
+        let stats = crate::stats();
+        let beats = stats
+            .id_named(&skill.to_lowercase())
+            .map_or(1, |s| stats.turn_beats(s).max(1));
         turns * f64::from(u32::try_from(beats).unwrap_or(u32::MAX)) * 0.01
     };
     json!({
@@ -187,7 +196,7 @@ mod tests {
         let mut c = Catalog::default();
         c.gathers.push(Take {
             source: "object.heap".into(),
-            skill: Skill::Salvaging,
+            skill: StatId::SALVAGING,
             level: 1,
             item: "item.scrap".into(),
             chance: 50,
@@ -195,7 +204,7 @@ mod tests {
         c.recipes.insert(
             "recipe.plate".into(),
             Make {
-                skill: Skill::Fabrication,
+                skill: StatId::FABRICATION,
                 output: "item.plate".into(),
                 count: 2,
                 inputs: BTreeMap::from([("item.scrap".into(), 3)]),
@@ -204,7 +213,7 @@ mod tests {
         c.recipes.insert(
             "recipe.gun".into(),
             Make {
-                skill: Skill::Fabrication,
+                skill: StatId::FABRICATION,
                 output: "item.gun".into(),
                 count: 1,
                 inputs: BTreeMap::from([
@@ -267,7 +276,7 @@ mod tests {
         assert_eq!(m.bought["item.wire"], 4.0);
         assert_eq!(m.dropped["item.cell"], 2.0);
         assert_eq!(m.dead_ends, BTreeSet::from(["item.mystery".to_string()]));
-        assert_eq!(catalog().dead_ends(Skill::Fabrication), m.dead_ends);
+        assert_eq!(catalog().dead_ends(StatId::FABRICATION), m.dead_ends);
     }
 
     #[test]
@@ -280,7 +289,7 @@ mod tests {
             c.recipes.insert(
                 key.into(),
                 Make {
-                    skill: Skill::Fabrication,
+                    skill: StatId::FABRICATION,
                     output: out.into(),
                     count: 1,
                     inputs: BTreeMap::from([(input.into(), 1)]),
@@ -296,7 +305,7 @@ mod tests {
         let defs = shared::content::load_defs(std::path::Path::new("../../content"))
             .expect("content loads");
         let c = Catalog::from_defs(&defs);
-        for skill in [Skill::Fabrication, Skill::Cooking] {
+        for skill in [StatId::FABRICATION, StatId::COOKING] {
             assert!(
                 c.dead_ends(skill).is_empty(),
                 "{skill:?}: {:?}",

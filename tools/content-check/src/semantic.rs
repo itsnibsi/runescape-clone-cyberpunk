@@ -121,6 +121,7 @@ mod tests {
                 "[item.{name}]\nname = \"{name}\"\nexamine = \"e\"\nmodel = \"{name}.tscn\"\n"
             );
         }
+        text += "[stat.fabrication]\nname = \"Fabrication\"\norder = 0\ndata = { make = \"Fabricate\" }\n";
         text += "[object.bench]\nname = \"Bench\"\nexamine = \"e\"\nmodel = \"b.tscn\"\noptions = [\"Fabricate\"]\n";
         text += recipes;
         fs::write(dir.path().join("data/x.toml"), text).unwrap();
@@ -130,7 +131,7 @@ mod tests {
 
     fn recipe(name: &str, input: &str, output: &str) -> String {
         format!(
-            "[recipe.{name}]\nskill = \"fabrication\"\nlevel = 1\nxp = 1\nstation = \"object.bench\"\n\
+            "[recipe.{name}]\nstat = \"stat.fabrication\"\nlevel = 1\nxp = 1\nstation = \"object.bench\"\n\
              inputs = {{ \"item.{input}\" = 1 }}\noutput = \"item.{output}\"\n"
         )
     }

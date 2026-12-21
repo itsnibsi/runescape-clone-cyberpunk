@@ -82,17 +82,13 @@
         "name": {
           "type": "string"
         },
-        "skill": {
-          "anyOf": [
-            {
-              "$ref": "#/definitions/Skill"
-            },
-            {
-              "type": "null"
-            }
-          ],
+        "stat": {
           "default": null,
-          "description": "The skill whose level opens it; none for what an implant gives."
+          "description": "The combat stat whose level opens it (`stat.attack`); none for what an implant gives.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "stun": {
           "default": 0,
@@ -430,8 +426,9 @@
           "minimum": 0,
           "type": "integer"
         },
-        "skill": {
-          "$ref": "#/definitions/Skill"
+        "stat": {
+          "description": "Key of the stat it trains and needs the level of (`stat.fishing`).",
+          "type": "string"
         },
         "tool": {
           "default": null,
@@ -449,7 +446,7 @@
         }
       },
       "required": [
-        "skill",
+        "stat",
         "level",
         "xp",
         "item",
@@ -1185,8 +1182,9 @@
           "description": "Key of what comes out.",
           "type": "string"
         },
-        "skill": {
-          "$ref": "#/definitions/Skill"
+        "stat": {
+          "description": "Key of the stat it trains and needs the level of (`stat.cooking`).",
+          "type": "string"
         },
         "station": {
           "description": "Key of the object it is made at.",
@@ -1200,7 +1198,7 @@
         }
       },
       "required": [
-        "skill",
+        "stat",
         "level",
         "xp",
         "station",
@@ -1236,20 +1234,6 @@
       ],
       "type": "object"
     },
-    "Skill": {
-      "enum": [
-        "salvaging",
-        "fabrication",
-        "fishing",
-        "cooking",
-        "attack",
-        "strength",
-        "defence",
-        "constitution",
-        "ranged"
-      ],
-      "type": "string"
-    },
     "Stacking": {
       "description": "How a container merges stacks.",
       "oneOf": [
@@ -1284,6 +1268,13 @@
         "name": {
           "type": "string"
         },
+        "order": {
+          "description": "Where it sits in the list: the stats are numbered in this order, lowest first, and no two share one.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
         "pool": {
           "default": false,
           "description": "Also has a current value, between nothing and the level (hit points). The engine tracks and saves it.",
@@ -1304,7 +1295,8 @@
         }
       },
       "required": [
-        "name"
+        "name",
+        "order"
       ],
       "type": "object"
     },

@@ -1,6 +1,5 @@
 #![forbid(unsafe_code)]
 use std::process::ExitCode;
-
 const USAGE: &str = "usage: sim [--content <dir>] <combat|loot> <npc.key> [--json] [--attack N] [--strength N] [--defence N]
            [--constitution N] [--accuracy N] [--damage N] [--armour N] [--speed BEATS]
        sim [--content <dir>] progression <skill> [--from N] [--to N] [--json]
@@ -68,7 +67,8 @@ fn progression(defs: &shared::content::Defs, args: &[String]) -> Result<serde_js
             if flag == "--have" {
                 let spec = args.get(at + 1).ok_or("--have needs skill=N")?;
                 let (skill, level) = spec.split_once('=').ok_or("--have needs skill=N")?;
-                let skill = shared::skills::Skill::from_name(&skill.to_lowercase())
+                let skill = sim::stats()
+                    .id_named(&skill.to_lowercase())
                     .ok_or_else(|| format!("no skill {skill}"))?;
                 have.insert(
                     skill,
@@ -80,7 +80,7 @@ fn progression(defs: &shared::content::Defs, args: &[String]) -> Result<serde_js
     }
     let name = args
         .iter()
-        .find_map(|a| shared::skills::Skill::from_name(&a.to_lowercase()))
+        .find_map(|a| sim::stats().id_named(&a.to_lowercase()))
         .ok_or("progression needs a skill name, like fabrication")?;
     let level = |flag, default: u8| -> Result<u8, String> {
         let n = number(args, flag)?.map_or(default, |n| u8::try_from(n).unwrap_or(u8::MAX));

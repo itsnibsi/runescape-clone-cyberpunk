@@ -18,10 +18,11 @@ use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::Effect;
 use shared::protocol::{EntityKind, HitKind, UseTarget};
-use shared::skills::Skill;
+use shared::stats::StatTable;
 use shared::xp::{MAX_LEVEL, level_for_xp, xp_for_level};
 use std::net::{SocketAddr, ToSocketAddrs};
 use std::path::Path;
+use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
 /// How long to wait for a freshly started local server to report its port.
@@ -838,7 +839,7 @@ impl GameConnection {
                         &vdict! { "type" => "ground", "added" => &appeared, "removed" => &gone },
                     );
                 }
-                ClientEvent::Skills(xp) => {
+                ClientEvent::Stats(xp) => {
                     out.push(&vdict! { "type" => "skills", "skills" => &skill_list(&xp) });
                 }
                 ClientEvent::Health {
@@ -927,10 +928,11 @@ impl GameConnection {
                     });
                 }
                 ClientEvent::XpGained { skill, amount } => {
-                    if let Some(skill) = Skill::ALL.get(usize::from(skill)) {
+                    let stats = &*STATS;
+                    if let Some(skill) = stats.ids().find(|s| s.index() == usize::from(skill)) {
                         out.push(&vdict! {
                             "type" => "xp_gained",
-                            "name" => skill.name(),
+                            "name" => stats.name(skill),
                             "amount" => i64::from(amount),
                         });
                     }
@@ -1237,11 +1239,21 @@ fn describe(cause: &DisconnectCause) -> String {
     }
 }
 
-/// The skills as GDScript reads them, from XP by `Skill::index`.
+/// The stats the game ships with, read once.
+static STATS: LazyLock<StatTable> = LazyLock::new(StatTable::shipped);
+
+/// The skills as GDScript reads them, from XP by stat number.
 fn skill_list(xp: &[u32]) -> Array<VarDictionary> {
+    let stats = &*STATS;
     let mut out = Array::new();
-    for skill in Skill::ALL {
-        let held = xp.get(skill.index()).copied().unwrap_or(skill.start_xp());
+    for skill in stats
+        .ids()
+        .filter(|&s| stats.def(s).is_some_and(|d| d.shown))
+    {
+        let held = xp
+            .get(skill.index())
+            .copied()
+            .unwrap_or_else(|| stats.start_xp(skill));
         let level = level_for_xp(held);
         let next = if level < MAX_LEVEL {
             xp_for_level(level + 1)
@@ -1249,7 +1261,7 @@ fn skill_list(xp: &[u32]) -> Array<VarDictionary> {
             0
         };
         out.push(&vdict! {
-            "name" => skill.name(),
+            "name" => stats.name(skill),
             "level" => i64::from(level),
             "max" => i64::from(MAX_LEVEL),
             "xp" => i64::from(held),

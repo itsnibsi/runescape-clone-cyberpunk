@@ -4,7 +4,7 @@ use super::scene::{Drop, Fight, ItemInfo, ItemSpawn, NpcLife, SceneNpc, VarInfo}
 use super::*;
 use crate::harness::TestWorld;
 use shared::protocol::{ClientMessage, ServerMessage};
-use shared::skills::Skill;
+use shared::stats::{StatId, StatTable};
 
 const SCRIP: u32 = 7001;
 const BAR: u32 = 7002;
@@ -140,7 +140,7 @@ fn saved(w: &mut TestWorld, c: ConnId, text: &str) -> Vec<SaveRequest> {
 }
 
 fn fishing(w: &TestWorld, c: ConnId) -> u32 {
-    player(w, c).skills[Skill::Fishing.index()]
+    player(w, c).skills[StatId::FISHING.index()]
 }
 
 #[test]
@@ -148,7 +148,7 @@ fn setlevel_all_sets_every_skill() {
     let (mut w, c) = world();
     say(&mut w, c, "::setlevel all 50");
     let xp = shared::xp::xp_for_level(50);
-    assert_eq!(player(&w, c).skills, Skill::ALL.map(|_| xp));
+    assert_eq!(player(&w, c).skills, vec![xp; StatTable::shipped().len()]);
 }
 
 #[test]
@@ -165,7 +165,7 @@ fn bare_reset_and_a_bad_scope_change_nothing() {
 fn reset_skills_touches_only_skills() {
     let (mut w, c) = kitted(None);
     let saves = saved(&mut w, c, "::reset skills");
-    assert_eq!(player(&w, c).skills, Skill::ALL.map(Skill::start_xp));
+    assert_eq!(player(&w, c).skills, StatTable::shipped().start_xp_all());
     assert_eq!(player(&w, c).inventory.items().len(), 3);
     assert_eq!(player(&w, c).vars.get(&QUEST), Some(&4));
     assert_eq!(w.pos(c), TileCoord::new(40, 41, 0));
@@ -174,7 +174,7 @@ fn reset_skills_touches_only_skills() {
         last.snapshot
             .skills
             .iter()
-            .all(|&(i, xp)| { xp == Skill::ALL[usize::from(i)].start_xp() })
+            .all(|&(i, xp)| { xp == StatTable::shipped().start_xp(StatId(i)) })
     );
     assert!(last.audit.is_empty());
 }

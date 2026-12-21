@@ -9,7 +9,6 @@ use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
 use shared::inventory::{Container, SlotItem};
 use shared::protocol::RecoveryCache;
-use shared::skills::Skill;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// In-world player identity. Allocated by the world from a counter and never reused during a session.
@@ -45,7 +44,7 @@ pub struct PlayerProfile {
     pub lost: Vec<shared::protocol::LostStack>,
     /// `(var, value)` for those not at their default.
     pub vars: Vec<(u32, i32)>,
-    /// `(Skill::index, xp)` for those with any.
+    /// `(stat number, xp)`.
     pub skills: Vec<(u8, u32)>,
     /// Health points; `None` is full.
     pub health: Option<u32>,
@@ -146,8 +145,8 @@ pub struct Player {
     pub station_told: Option<ObjectKey>,
     /// Script variables that differ from their default, by content id.
     pub vars: BTreeMap<u32, i32>,
-    /// XP by `Skill::index`.
-    pub skills: [u32; Skill::ALL.len()],
+    /// XP by stat number (`StatId::index`).
+    pub skills: Vec<u32>,
     /// The client has not been told of the latest change.
     pub skills_dirty: bool,
     /// Synced vars the client has yet to be told about.

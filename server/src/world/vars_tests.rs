@@ -4,7 +4,7 @@ use super::scene::{Gather, Record, Scene, VarInfo};
 use super::*;
 use crate::harness::TestWorld;
 use shared::protocol::{ClientMessage, ServerMessage};
-use shared::skills::Skill;
+use shared::stats::StatId;
 
 const ERRAND: u32 = 3;
 
@@ -128,7 +128,7 @@ fn gathering_and_being_knocked_out_go_on_the_record() {
     w.beats(1);
     let id = w.world.player_for(c).unwrap();
     let gather = Gather {
-        skill: Skill::Fishing,
+        stat: StatId::FISHING,
         level: 1,
         xp: 10,
         item: 5,

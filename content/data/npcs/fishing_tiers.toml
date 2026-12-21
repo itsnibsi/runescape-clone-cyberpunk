@@ -6,7 +6,7 @@ examine = "The water goes silver, then brown, then silver again."
 options = ["Fish"]
 model = "spots/fishing_spot.tscn"
 in_water = true
-gather = { skill = "fishing", level = 20, xp = 46, item = "item.raw_silverfin", tool = "item.fish_net", chance = [
+gather = { stat = "stat.fishing", level = 20, xp = 46, item = "item.raw_silverfin", tool = "item.fish_net", chance = [
     80,
     95,
 ] }
@@ -17,7 +17,7 @@ examine = "Behind the old gates the water stays still enough to hold a grudge."
 options = ["Fish"]
 model = "spots/deep_water.tscn"
 in_water = true
-gather = { skill = "fishing", level = 30, xp = 51, item = "item.raw_ditch_crab", tool = "item.cage_pot", chance = [
+gather = { stat = "stat.fishing", level = 30, xp = 51, item = "item.raw_ditch_crab", tool = "item.cage_pot", chance = [
     80,
     95,
 ] }
@@ -28,7 +28,7 @@ examine = "Warm, grey and moving. Something has made a home in the draught."
 options = ["Fish"]
 model = "spots/eel_run.tscn"
 in_water = true
-gather = { skill = "fishing", level = 40, xp = 57, item = "item.raw_sluice_catfish", tool = "item.cage_pot", chance = [
+gather = { stat = "stat.fishing", level = 40, xp = 57, item = "item.raw_sluice_catfish", tool = "item.cage_pot", chance = [
     80,
     95,
 ] }
@@ -39,7 +39,7 @@ examine = "A long dark mouth with a road sign still standing in it."
 options = ["Fish"]
 model = "spots/deep_water.tscn"
 in_water = true
-gather = { skill = "fishing", level = 50, xp = 63, item = "item.raw_underpass_pike", tool = "item.longline_rig", chance = [
+gather = { stat = "stat.fishing", level = 50, xp = 63, item = "item.raw_underpass_pike", tool = "item.longline_rig", chance = [
     80,
     95,
 ] }
@@ -50,7 +50,7 @@ examine = "Calm, still, and faintly lit from below. The lighting is not a featur
 options = ["Fish"]
 model = "spots/deep_water.tscn"
 in_water = true
-gather = { skill = "fishing", level = 60, xp = 70, item = "item.raw_lamp_eel", tool = "item.longline_rig", chance = [
+gather = { stat = "stat.fishing", level = 60, xp = 70, item = "item.raw_lamp_eel", tool = "item.longline_rig", chance = [
     80,
     95,
 ] }
@@ -61,7 +61,7 @@ examine = "Steam off the top, and something broad moving under it."
 options = ["Fish"]
 model = "spots/fishing_spot.tscn"
 in_water = true
-gather = { skill = "fishing", level = 70, xp = 78, item = "item.raw_pond_ray", tool = "item.drift_trawl", chance = [
+gather = { stat = "stat.fishing", level = 70, xp = 78, item = "item.raw_pond_ray", tool = "item.drift_trawl", chance = [
     80,
     95,
 ] }
@@ -72,7 +72,7 @@ examine = "A marble lobby, a shoal of ceiling lights, and a lot of water between
 options = ["Fish"]
 model = "spots/deep_water.tscn"
 in_water = true
-gather = { skill = "fishing", level = 80, xp = 86, item = "item.raw_old_sturgeon", tool = "item.drift_trawl", chance = [
+gather = { stat = "stat.fishing", level = 80, xp = 86, item = "item.raw_old_sturgeon", tool = "item.drift_trawl", chance = [
     80,
     95,
 ] }
@@ -83,7 +83,7 @@ examine = "Where the sea gets in, and what it brings with it."
 options = ["Fish"]
 model = "spots/eel_run.tscn"
 in_water = true
-gather = { skill = "fishing", level = 90, xp = 95, item = "item.raw_brinefin", tool = "item.drift_trawl", chance = [
+gather = { stat = "stat.fishing", level = 90, xp = 95, item = "item.raw_brinefin", tool = "item.drift_trawl", chance = [
     80,
     95,
 ] }
@@ -94,7 +94,7 @@ examine = "The sounding line runs out. Nobody has updated the sounding line."
 options = ["Fish"]
 model = "spots/deep_water.tscn"
 in_water = true
-gather = { skill = "fishing", level = 99, xp = 105, item = "item.raw_trench_ray", tool = "item.drift_trawl", chance = [
+gather = { stat = "stat.fishing", level = 99, xp = 105, item = "item.raw_trench_ray", tool = "item.drift_trawl", chance = [
     80,
     95,
 ] }

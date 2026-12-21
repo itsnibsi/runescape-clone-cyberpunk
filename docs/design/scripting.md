@@ -36,7 +36,7 @@ end)
 | `var(key)`, `set_var(key, value)` | Read and write a character's var (the `[var.*]` tables (`data/core/vars.toml`, or the quest's own file in `data/quests/`)); saved at once |
 | `fit_implant(item)`, `remove_implant(item)` | Move one between the inventory and its implant slot; return whether they could. Saved and audited at once |
 | `fitted(item)`, `charge()`, `recharge()` | Whether it is fitted; the implant charge (0-100); fill it (false if full) |
-| `level_of(skill)` | The character's level in a skill (`"salvaging"`), for skill checks |
+| `level_of(stat)` | The character's level in a stat (`"stat.salvaging"`), for skill checks |
 
 `player` holds `name`, and `x`, `y` and `level` where the player stands when the handler starts.
 
@@ -114,7 +114,7 @@ combat behaviour, quests, doors, ladders, NPC AI, interfaces, puzzles, minigames
 
   ```lua
   gather("npc.eel_run", {
-      skill = "fishing", level = 5, xp = 22, item = "item.raw_eel",
+      stat = "stat.fishing", level = 5, xp = 22, item = "item.raw_eel",
       tool = "item.eel_trap", chance = { 45, 85 },
       -- optional: replaces the default turn, for depletion, random events, a rare catch
       turn = function(player) ... end,

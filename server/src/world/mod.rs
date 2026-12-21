@@ -131,7 +131,6 @@ use shared::numeric::sat_u32;
 use shared::protocol::{
     ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage, UseTarget,
 };
-use shared::skills::Skill;
 use skills::Task;
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -238,6 +237,8 @@ pub struct World {
     record: scene::Record,
     /// By content id.
     recipes: BTreeMap<u32, scene::Recipe>,
+    /// What levels.
+    stats: shared::stats::StatTable,
     /// What levels open, for the message.
     unlocks: Vec<scene::Unlock>,
     scripts: Option<ScriptHost>,
@@ -340,6 +341,7 @@ impl World {
             combat_style: scene.combat_style,
             playtime: scene.playtime,
             record: scene.record,
+            stats: scene.stats,
             unlocks: scene.unlocks,
             recipes: scene.recipes,
             scripts: None,

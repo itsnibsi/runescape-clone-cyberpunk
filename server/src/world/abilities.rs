@@ -9,7 +9,7 @@ use shared::constants::{TICKS_PER_BEAT, TICKS_PER_BEAT_U32};
 use shared::content::AbilityDef;
 use shared::numeric::sat_u32_from_u64;
 use shared::protocol::{Effect, HitKind, ServerMessage};
-use shared::skills::Skill;
+use shared::stats::StatId;
 
 /// Damage still to come out of a creature.
 #[derive(Clone, Copy, Debug)]
@@ -68,7 +68,13 @@ impl World {
 
     /// Whether what `id` holds can do this: a blow opened by Ranged needs a gun, any other needs there not to be one.
     fn suits(&self, id: PlayerId, def: &AbilityDef) -> bool {
-        def.hits.is_empty() || (def.skill == Some(Skill::Ranged)) == (self.range_of(id.0) > 0)
+        def.hits.is_empty()
+            || (self.opened_by(def) == Some(StatId::RANGED)) == (self.range_of(id.0) > 0)
+    }
+
+    /// The stat whose level opens this ability.
+    fn opened_by(&self, def: &AbilityDef) -> Option<StatId> {
+        self.stats.id(def.stat.as_deref()?)
     }
 
     /// Stage 1: what `id` wants used by itself from now on.
@@ -92,7 +98,9 @@ impl World {
             let Some(def) = self.abilities.get(a) else {
                 return false;
             };
-            let unmet = def.skill.is_some_and(|s| self.level(id, s) < def.level);
+            let unmet = self
+                .opened_by(def)
+                .is_some_and(|s| self.level(id, s) < def.level);
             let saving = player.armed.is_some() && def.kind.cost() > 0;
             let ready = player.cooldowns.get(a).copied().unwrap_or(0) <= due;
             !def.hits.is_empty()
@@ -116,13 +124,15 @@ impl World {
         let soon = self.ready_soon(id, ability);
         let fighting = self.opponent(id).is_some();
         let implant = def.kind == AbilityKind::Implant;
-        let unmet = def.skill.filter(|&skill| self.level(id, skill) < def.level);
+        let unmet = self
+            .opened_by(def)
+            .filter(|&skill| self.level(id, skill) < def.level);
         let why = if waiting {
             None
         } else if let Some(skill) = unmet {
-            Some(format!("Needs {} {}.", skill.name(), def.level))
+            Some(format!("Needs {} {}.", self.stats.name(skill), def.level))
         } else if !self.suits(id, def) {
-            let gun = def.skill == Some(Skill::Ranged);
+            let gun = self.opened_by(def) == Some(StatId::RANGED);
             Some(if gun { NEEDS_GUN } else { NOT_WITH_GUN }.to_string())
         } else if implant && !self.gives_ability(player, ability) {
             Some(NOT_FITTED.to_string())

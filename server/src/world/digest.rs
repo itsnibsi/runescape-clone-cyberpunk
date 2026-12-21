@@ -147,7 +147,7 @@ impl World {
             }
         }
         for p in self.players.values() {
-            for xp in p.skills {
+            for &xp in &p.skills {
                 h.u64(u64::from(xp));
             }
         }

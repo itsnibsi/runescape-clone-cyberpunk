@@ -10,7 +10,7 @@ use super::{cooking, fabrication};
 use crate::persist::AuditEntry;
 use shared::inventory::{Container, INVENTORY_SLOTS};
 use shared::protocol::{ClientMessage, ServerMessage};
-use shared::skills::Skill;
+use shared::stats::StatId;
 
 const NO_MATERIALS: &str = "You don't have what you need for that.";
 
@@ -19,7 +19,7 @@ impl World {
     pub(in crate::world) fn makes(&self, station: u32, option: &str) -> bool {
         self.recipes
             .values()
-            .any(|r| r.station == station && r.skill.make_option() == Some(option))
+            .any(|r| r.station == station && self.stats.make_option(r.stat) == Some(option))
     }
 
     /// Whether the item in this slot goes into something made at this station.
@@ -113,7 +113,8 @@ impl World {
         let Some(wanted) = self.recipes.get(&recipe) else {
             return;
         };
-        let skill = wanted.skill;
+        let skill = wanted.stat;
+        let beats = self.stats.turn_beats(skill);
         let problem = self.make_problem(id, wanted);
         let Some(at) = self.nearest_tile(id, station) else {
             return;
@@ -124,9 +125,9 @@ impl World {
         if let Some(problem) = problem {
             return tell(player, problem, out);
         }
-        let (start, beats) = match skill {
-            Skill::Cooking => (cooking::START, Skill::Cooking.turn_beats()),
-            _ => (fabrication::START, Skill::Fabrication.turn_beats()),
+        let start = match skill {
+            StatId::COOKING => cooking::START,
+            _ => fabrication::START,
         };
         tell(player, start, out);
         player.station = None;
@@ -136,8 +137,8 @@ impl World {
     /// Why `id` cannot make one of these now.
     pub(super) fn make_problem(&self, id: PlayerId, recipe: &Recipe) -> Option<String> {
         let player = self.players.get(&id)?;
-        if self.level(id, recipe.skill) < recipe.level {
-            let (name, level) = (recipe.skill.name(), recipe.level);
+        if self.level(id, recipe.stat) < recipe.level {
+            let (name, level) = (self.stats.name(recipe.stat), recipe.level);
             return Some(format!("You need a {name} level of {level} to do that."));
         }
         let Some(without) = without_inputs(&player.inventory, recipe) else {
@@ -183,7 +184,7 @@ impl World {
         }
         player.inventory = after;
         player.inventory_dirty = true;
-        self.add_xp(id, recipe.skill, xp, out);
+        self.add_xp(id, recipe.stat, xp, out);
         let Some(player) = self.players.get(&id) else {
             return false;
         };
@@ -217,8 +218,8 @@ impl World {
             }
             return false;
         }
-        let made = match recipe.skill {
-            Skill::Cooking => self.cook_turn(id, &recipe, out),
+        let made = match recipe.stat {
+            StatId::COOKING => self.cook_turn(id, &recipe, out),
             _ => self.fabricate_turn(id, &recipe, out),
         };
         if !made {

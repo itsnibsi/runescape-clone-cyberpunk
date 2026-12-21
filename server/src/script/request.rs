@@ -3,7 +3,7 @@
 use super::{Choice, Keys, MAX_OPTIONS, MAX_TEXT, MAX_WAIT_TICKS, Request, Var};
 use mlua::{MultiValue, Table, Value};
 use shared::inventory::MAX_STACK;
-use shared::skills::Skill;
+use shared::stats::StatId;
 
 fn text(value: Option<Value>) -> Result<String, String> {
     match value {
@@ -86,6 +86,12 @@ impl Keys {
         let key = text(value)?;
         let id = self.items.get(&key).copied();
         id.ok_or_else(|| format!("there is no item {key}"))
+    }
+
+    fn stat(&self, value: Option<Value>) -> Result<StatId, String> {
+        let key = text(value)?;
+        let id = self.stats.get(&key).copied();
+        id.ok_or_else(|| format!("there is no stat {key}"))
     }
 
     fn var(&self, value: Option<Value>) -> Result<Var, String> {
@@ -193,11 +199,7 @@ impl Keys {
             "recharge" => Request::Recharge,
             "charge" => Request::Charge,
             "relocate" => Request::Relocate,
-            "level_of" => {
-                let name = text(values.next())?;
-                let skill = Skill::from_name(&name);
-                Request::Level(skill.ok_or_else(|| format!("there is no skill {name}"))?)
-            }
+            "level_of" => Request::Level(self.stat(values.next())?),
             "move_to" => {
                 let bad = || "move_to takes whole numbers x, y and level".to_string();
                 let mut number = || values.next().as_ref().and_then(whole).ok_or_else(bad);

@@ -65,7 +65,7 @@ Give an object, or an NPC that stands in the water (`in_water`), the skill's opt
 `gather` table:
 
 ```toml
-gather = { skill = "salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [45, 85] }
+gather = { stat = "stat.salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [45, 85] }
 ```
 
 Place it in the area scene (`docs/design/maps.md`). Fishing spots are NPCs, not objects, so that they can move.

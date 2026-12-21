@@ -347,8 +347,8 @@ pub enum ServerMessage {
     },
     /// The conversation is over.
     DialogueClosed,
-    /// The recipient's XP in every skill, by `skills::Skill::index`: after joining and whenever it changes.
-    Skills {
+    /// The recipient's XP in every stat, by stat number (`stats::StatId::index`): after joining and whenever it changes.
+    Stats {
         xp: Vec<u32>,
     },
     /// The recipient has just gained XP.

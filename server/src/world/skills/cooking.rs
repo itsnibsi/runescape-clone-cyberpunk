@@ -16,7 +16,7 @@ impl World {
         recipe: &Recipe,
         out: &mut Vec<Outbound>,
     ) -> bool {
-        let level = self.level(id, recipe.skill);
+        let level = self.level(id, recipe.stat);
         let burnt = recipe
             .burns
             .filter(|b| self.rng.percent(b.chance_at(level, recipe.level)));

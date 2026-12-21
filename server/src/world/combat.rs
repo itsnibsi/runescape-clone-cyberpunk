@@ -26,7 +26,7 @@ use shared::numeric::{sat_u8, sat_u32, sat_u32_from_u64};
 use shared::pathfinding::{find_path, find_path_avoiding};
 use shared::protocol::{Effect, EntityMove, HitKind, ServerMessage};
 use shared::reach::{Footprint, in_reach, line_of_fire};
-use shared::skills::Skill;
+use shared::stats::StatId;
 
 /// What every fighter has: health, whom it is fighting, and when it may swing next.
 #[derive(Clone, Debug, Default)]
@@ -665,7 +665,7 @@ impl World {
             }
             self.add_xp(
                 PlayerId(attacker),
-                Skill::Constitution,
+                StatId::CONSTITUTION,
                 constitution,
                 &mut out,
             );
@@ -696,9 +696,9 @@ impl World {
     }
 
     /// What this player's hits train.
-    fn combat_skills(&self, id: PlayerId) -> &'static [Skill] {
+    fn combat_skills(&self, id: PlayerId) -> &'static [StatId] {
         if self.range_of(id.0) > 0 {
-            return &[Skill::Ranged];
+            return &[StatId::RANGED];
         }
         style_skills(self.combat_style.map_or(0, |var| self.var(id, var, 0)))
     }

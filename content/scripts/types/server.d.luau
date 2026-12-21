@@ -10,7 +10,7 @@ export type Placed = { x: number, y: number, level: number, rot: number, width: 
 declare function on_npc(npc: NpcKey, option: string, run: (player: Player) -> ()): ()
 declare function on_object(object: ObjectKey, option: string, run: (player: Player, object: Placed) -> ()): ()
 declare function move_to(x: number, y: number, level: number): boolean
-declare function level_of(skill: "salvaging" | "fabrication" | "fishing" | "cooking" | "attack" | "strength" | "defence" | "constitution" | "ranged"): number
+declare function level_of(stat: "stat.attack" | "stat.constitution" | "stat.cooking" | "stat.defence" | "stat.fabrication" | "stat.fishing" | "stat.ranged" | "stat.salvaging" | "stat.strength"): number
 declare function on_npc_timer(npc: NpcKey, name: string, beats: { number }, run: () -> ()): ()
 declare function relocate(): boolean
 declare function fit_implant(item: ItemKey): boolean

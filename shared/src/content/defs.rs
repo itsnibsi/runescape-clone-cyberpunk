@@ -3,7 +3,6 @@
 use crate::combat::AbilityKind;
 use crate::equipment::GearSlot;
 use crate::implant::ImplantSlot;
-use crate::skills::Skill;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -272,7 +271,8 @@ pub struct NpcDef {
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RecipeDef {
-    pub skill: Skill,
+    /// Key of the stat it trains and needs the level of (`stat.cooking`).
+    pub stat: String,
     /// Needed to try at all.
     pub level: u8,
     /// Gained for each one made.
@@ -311,7 +311,8 @@ pub struct BurnDef {
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GatherDef {
-    pub skill: Skill,
+    /// Key of the stat it trains and needs the level of (`stat.fishing`).
+    pub stat: String,
     /// Needed to try at all.
     pub level: u8,
     /// Gained for each one.
@@ -561,9 +562,9 @@ pub struct AbilityDef {
     /// What it does, for the ability book.
     pub description: String,
     pub kind: AbilityKind,
-    /// The skill whose level opens it; none for what an implant gives.
+    /// The combat stat whose level opens it (`stat.attack`); none for what an implant gives.
     #[serde(default)]
-    pub skill: Option<Skill>,
+    pub stat: Option<String>,
     #[serde(default = "one")]
     pub level: u8,
     /// Its own wait, in beats, on top of the global one.
@@ -637,6 +638,8 @@ pub struct StatDef {
     /// Read with `def(key).<field>`. The engine ignores it.
     #[serde(default)]
     pub data: Data,
+    /// Where it sits in the list: the stats are numbered in this order, lowest first, and no two share one.
+    pub order: u8,
     /// The level a new character has, 1 to 99.
     #[serde(default = "one")]
     pub start_level: u8,
@@ -719,26 +722,26 @@ pub struct Defs {
 }
 
 impl Defs {
-    /// What levels open, as `(skill, level, name)` in plain words, lowest levels first.
-    pub fn unlocks(&self) -> Vec<(Skill, u8, String)> {
+    /// What levels open, as `(stat key, level, name)` in plain words, lowest levels first.
+    pub fn unlocks(&self) -> Vec<(String, u8, String)> {
         let name = |key: &str| Some(self.items.get(key)?.name.to_lowercase());
         let gathered = self.objects.values().filter_map(|d| d.gather.as_ref());
         let gathered = gathered.chain(self.npcs.values().filter_map(|d| d.gather.as_ref()));
-        let mut found: Vec<(Skill, u8, String)> = gathered
+        let mut found: Vec<(String, u8, String)> = gathered
             .filter_map(|g| {
                 // What is caught is raw only once it is out of the water.
                 let name = name(&g.item)?;
                 Some((
-                    g.skill,
+                    g.stat.clone(),
                     g.level,
                     name.trim_start_matches("raw ").to_string(),
                 ))
             })
             .collect();
         let made = self.recipes.values();
-        found.extend(made.filter_map(|r| Some((r.skill, r.level, name(&r.output)?))));
+        found.extend(made.filter_map(|r| Some((r.stat.clone(), r.level, name(&r.output)?))));
         let abilities = self.abilities.values();
-        found.extend(abilities.filter_map(|a| Some((a.skill?, a.level, a.name.clone()))));
+        found.extend(abilities.filter_map(|a| Some((a.stat.clone()?, a.level, a.name.clone()))));
         found.sort_by(|a, b| (a.1, &a.2).cmp(&(b.1, &b.2)));
         found.dedup();
         found
@@ -758,6 +761,14 @@ impl Defs {
             Kind::Ability => Box::new(self.abilities.keys()),
             Kind::Stat => Box::new(self.stats.keys()),
             Kind::Container => Box::new(self.containers.keys()),
+        }
+    }
+
+    /// A text of a stat's `data` table (`gather`, `make`), for the loader's checks.
+    pub fn stat_text(&self, stat: &str, field: &str) -> Option<&str> {
+        match self.stats.get(stat)?.data.get(field)? {
+            DataValue::Text(text) => Some(text.as_str()),
+            _ => None,
         }
     }
 

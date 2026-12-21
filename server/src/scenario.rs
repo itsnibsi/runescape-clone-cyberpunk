@@ -3,7 +3,7 @@
 //! same scenario and seed.
 //!
 //! Format: see `server/tests/scenarios/*.toml`. Items, vars, objects and abilities are content keys; skills are
-//! `Skill` names. Dev commands (`::item`, `::die`, ...) work through the `say` step because scenarios run a dev world.
+//! `StatId` names. Dev commands (`::item`, `::die`, ...) work through the `say` step because scenarios run a dev world.
 
 use crate::harness::TestWorld;
 use crate::persist::snapshot::CharacterSnapshot;
@@ -19,7 +19,7 @@ use shared::content::Content;
 use shared::coords::TileCoord;
 use shared::numeric::{sat_u8, sat_u32};
 use shared::protocol::{ClientMessage, ServerMessage};
-use shared::skills::Skill;
+use shared::stats::StatTable;
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -80,7 +80,7 @@ pub struct Start {
     pub at: StartAt,
     /// XP by skill name.
     #[serde(default)]
-    pub skills: BTreeMap<Skill, u32>,
+    pub skills: BTreeMap<String, u32>,
     /// Item key to count, placed in the first free slots in key order.
     #[serde(default)]
     pub items: BTreeMap<String, u32>,
@@ -199,7 +199,7 @@ pub enum Expect {
         worn: String,
     },
     Xp {
-        skill: Skill,
+        skill: String,
         at_least: u32,
     },
     Charge {
@@ -631,14 +631,18 @@ impl Run {
                 (on == 0).then(|| format!("{worn} is not worn or fitted"))
             }
             Expect::Xp { skill, at_least } => {
-                let index = sat_u8(skill.index());
+                let stats = StatTable::new(&self.content.defs).unwrap_or_default();
+                let stat = stats
+                    .id_named(skill)
+                    .ok_or_else(|| format!("unknown skill `{skill}`"))?;
+                let index = sat_u8(stat.index());
                 let got = snap
                     .skills
                     .iter()
                     .find(|s| s.0 == index)
-                    .map_or(skill.start_xp(), |s| s.1);
+                    .map_or(stats.start_xp(stat), |s| s.1);
                 (got < *at_least)
-                    .then(|| format!("{skill:?} xp: expected at least {at_least}, got {got}"))
+                    .then(|| format!("{skill} xp: expected at least {at_least}, got {got}"))
             }
             Expect::Charge { charge } => (snap.charge != *charge)
                 .then(|| format!("charge: expected {charge}, got {}", snap.charge)),
@@ -732,12 +736,14 @@ pub fn run(root: &Path, scenario: &Scenario) -> Result<Outcome, String> {
     for (slot, (k, count)) in scenario.start.items.iter().enumerate() {
         items.push((sat_u8(slot), key(k)?, *count));
     }
-    let skills: Vec<(u8, u32)> = scenario
-        .start
-        .skills
-        .iter()
-        .map(|(s, xp)| (sat_u8(s.index()), *xp))
-        .collect();
+    let stats = StatTable::new(&content.defs).unwrap_or_default();
+    let mut skills: Vec<(u8, u32)> = Vec::new();
+    for (name, xp) in &scenario.start.skills {
+        let stat = stats
+            .id_named(name)
+            .ok_or_else(|| format!("unknown skill `{name}`"))?;
+        skills.push((sat_u8(stat.index()), *xp));
+    }
     let mut vars = Vec::new();
     for (k, value) in &scenario.start.vars {
         vars.push((key(k)?, *value));

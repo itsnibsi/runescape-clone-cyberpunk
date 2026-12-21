@@ -11,7 +11,7 @@ use crate::harness::TestWorld;
 use shared::content::GearDef;
 use shared::equipment::GearSlot;
 use shared::protocol::{ClientMessage, HitKind, ServerMessage};
-use shared::skills::Skill;
+use shared::stats::{StatId, StatTable};
 
 pub(super) const DOG: u32 = 1;
 pub(super) const BONE: u32 = 100;
@@ -193,7 +193,7 @@ pub(super) fn health(w: &TestWorld, id: PlayerId) -> u32 {
 fn a_new_character_has_level_10_constitution_and_full_health() {
     let mut w = world_with(dog(), 1);
     let (_, id) = joined(&mut w);
-    assert_eq!(w.world.level(id, Skill::Constitution), 10);
+    assert_eq!(w.world.level(id, StatId::CONSTITUTION), 10);
     assert_eq!(health(&w, id), 100);
 }
 
@@ -300,8 +300,11 @@ fn a_kill_pays_xp_once_and_drops_once() {
     attack(&mut w, c);
     let out = fight_to_the_end(&mut w, c, 100);
     assert!(!w.world.npcs.contains_key(&DOG), "the dog should be dead");
-    let xp = |skill: Skill| w.world.players[&id].skills[skill.index()];
-    assert!(xp(Skill::Attack) > 0 && xp(Skill::Constitution) > Skill::Constitution.start_xp());
+    let xp = |skill: StatId| w.world.players[&id].skills[skill.index()];
+    assert!(
+        xp(StatId::ATTACK) > 0
+            && xp(StatId::CONSTITUTION) > StatTable::shipped().start_xp(StatId::CONSTITUTION)
+    );
     let dropped: Vec<_> = w.world.ground.values().map(|l| l.stack).collect();
     assert_eq!(dropped.len(), 1);
     assert_eq!((dropped[0].item, dropped[0].count), (BONE, 1));
@@ -335,7 +338,7 @@ fn damage_only_pays_for_what_was_left_to_take() {
         .sum();
     assert!(dealt >= 3);
     // 3 health taken at most, so at most 1 XP at 4 per 10.
-    assert!(w.world.players[&id].skills[Skill::Attack.index()] <= 1);
+    assert!(w.world.players[&id].skills[StatId::ATTACK.index()] <= 1);
 }
 
 #[test]
@@ -662,12 +665,12 @@ fn trained_by(styles: &[u8]) -> (u32, u32, u32, u32) {
     }
     attack(&mut w, c);
     fight_to_the_end(&mut w, c, 200);
-    let xp = |s: Skill| w.world.players[&id].skills[s.index()];
+    let xp = |s: StatId| w.world.players[&id].skills[s.index()];
     (
-        xp(Skill::Attack),
-        xp(Skill::Strength),
-        xp(Skill::Defence),
-        xp(Skill::Constitution) - Skill::Constitution.start_xp(),
+        xp(StatId::ATTACK),
+        xp(StatId::STRENGTH),
+        xp(StatId::DEFENCE),
+        xp(StatId::CONSTITUTION) - StatTable::shipped().start_xp(StatId::CONSTITUTION),
     )
 }
 

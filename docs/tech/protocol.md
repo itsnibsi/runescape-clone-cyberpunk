@@ -59,7 +59,7 @@ pulls in for `RIDE_BOARD_TICKS`, then every tile takes `RIDE_STEP_TICKS` but the
 message until they are out. Protocol 30 had removed the handcar's `GetOff` and never shipped the cargo bed.
 ### Protocol 28 (Ranged)
 Server adds `Shot { attacker, target }` (the last message in the list), before the `Hit` of every shot, to those who see
-either. `Skills { xp }` has one more entry, Ranged, at the end.
+either. `Stats { xp }` has one more entry, Ranged, at the end.
 
 ### Protocol 27 (implants)
 Client adds `UseCell { slot }`: use up the charge cell in that inventory slot. Server adds, to the player alone,
@@ -113,7 +113,7 @@ Client adds `Make { recipe, amount }` (28; `u32::MAX` is as many as possible, ig
 is open) and `MakeClose` (29). Server adds `MakeOpened { station }` (28; the station's object id) and `MakeClosed` (29).
 
 ### Protocol 17 (skills)
-Server adds `Skills { xp }` (every skill's XP, by `Skill::index`; after joining when there is any, and on change),
+Server adds `Stats { xp }` (every stat's XP, by stat number (`StatId::index`); after joining when there is any, and on change),
 `XpGained { skill, amount }` and `Working { entity, at }` (to the worker and those who see them: on change, and when
 someone already working comes into view; `at` is `None` once they stop).
 

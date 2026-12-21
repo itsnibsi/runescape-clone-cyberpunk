@@ -53,7 +53,7 @@ on_npc("npc.model_home_hostess", "Talk to", function()
     end
     while true do
         local panel: string | Option = { text = "Open her service panel.", locked = "Needs Fabrication 10" }
-        if level_of("fabrication") >= 10 then
+        if level_of("stat.fabrication") >= 10 then
             panel = "Open her service panel."
         end
         local pick = options("Who sent you?", "How long have you been waiting?", panel, "Goodbye.")

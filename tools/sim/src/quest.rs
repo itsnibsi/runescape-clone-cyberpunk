@@ -1,16 +1,16 @@
 //! Quest skill checks: how long it takes to reach what a quest's `requires` lines ask of the skills.
-//! The lines are journal text, so a requirement is read from "<Skill> <level>" in them.
+//! The lines are journal text, so a requirement is read from "<StatId> <level>" in them.
 
 use crate::chain::Catalog;
 use crate::progression::{methods, plan, report};
 use serde_json::{Value, json};
 use shared::content::Defs;
-use shared::skills::Skill;
+use shared::stats::StatId;
 use std::collections::BTreeMap;
 
 /// The skill levels the lines name, highest kept when a skill is named twice. Words that are not a skill and
 /// a number are ignored.
-pub fn requirements(lines: &[String]) -> BTreeMap<Skill, u8> {
+pub fn requirements(lines: &[String]) -> BTreeMap<StatId, u8> {
     let mut found = BTreeMap::new();
     for line in lines {
         let words: Vec<&str> = line
@@ -19,7 +19,7 @@ pub fn requirements(lines: &[String]) -> BTreeMap<Skill, u8> {
             .collect();
         for pair in words.windows(2) {
             let (Some(skill), Ok(level)) = (
-                Skill::from_name(&pair[0].to_lowercase()),
+                crate::stats().id_named(&pair[0].to_lowercase()),
                 pair[1].parse::<u8>(),
             ) else {
                 continue;
@@ -32,7 +32,7 @@ pub fn requirements(lines: &[String]) -> BTreeMap<Skill, u8> {
 }
 
 /// What reaching each requirement costs from `have` (levels not listed start at 1).
-pub fn report_for(defs: &Defs, quest: &str, have: &BTreeMap<Skill, u8>) -> Result<Value, String> {
+pub fn report_for(defs: &Defs, quest: &str, have: &BTreeMap<StatId, u8>) -> Result<Value, String> {
     let def = defs
         .quests
         .get(quest)
@@ -44,7 +44,7 @@ pub fn report_for(defs: &Defs, quest: &str, have: &BTreeMap<Skill, u8>) -> Resul
     for (skill, to) in needed {
         let from = have.get(&skill).copied().unwrap_or(1).max(1);
         if from >= to {
-            rows.push(json!({"skill": skill.name(), "level": to, "from": from, "minutes": 0.0, "already": true}));
+            rows.push(json!({"skill": crate::stats().name(skill), "level": to, "from": from, "minutes": 0.0, "already": true}));
             continue;
         }
         let found = methods(defs, skill);
@@ -53,7 +53,7 @@ pub fn report_for(defs: &Defs, quest: &str, have: &BTreeMap<Skill, u8>) -> Resul
         let minutes: f64 = steps.iter().map(|s| s.minutes).sum();
         total += minutes;
         rows.push(json!({
-            "skill": skill.name(), "level": to, "from": from,
+            "skill": crate::stats().name(skill), "level": to, "from": from,
             "turns": doc["total_turns"], "minutes": doc["total_minutes"],
             "materials": crate::chain::report(&catalog.materials(&steps), &catalog.dead_ends(skill)),
         }));
@@ -77,7 +77,7 @@ mod tests {
     #[test]
     fn a_skill_and_a_level_in_a_line_is_a_requirement() {
         let found = requirements(&lines(&["Salvaging 5, to open the archive drawer"]));
-        assert_eq!(found, BTreeMap::from([(Skill::Salvaging, 5)]));
+        assert_eq!(found, BTreeMap::from([(StatId::SALVAGING, 5)]));
     }
 
     #[test]
@@ -88,7 +88,7 @@ mod tests {
             "Talk to 4 people",
             "Cooking",
         ]));
-        assert_eq!(found, BTreeMap::from([(Skill::Fishing, 12)]));
+        assert_eq!(found, BTreeMap::from([(StatId::FISHING, 12)]));
     }
 
     #[test]
@@ -108,7 +108,7 @@ mod tests {
         let warm = report_for(
             &defs,
             "quest.crossing",
-            &BTreeMap::from([(Skill::Salvaging, 5)]),
+            &BTreeMap::from([(StatId::SALVAGING, 5)]),
         )
         .expect("quest");
         assert_eq!(warm["skill_checks"][0]["already"], true);

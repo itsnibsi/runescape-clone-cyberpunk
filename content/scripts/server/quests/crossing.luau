@@ -94,7 +94,7 @@ on_object("object.filing_cabinet", "Search", function()
         message("The card says: the marshalling yard, under the embankment west of the cokeworks.")
     elseif crossing ~= Stage.crossing.appealing then
         message("Violation notices, filed by lawn.")
-    elseif level_of("salvaging") < 5 then
+    elseif level_of("stat.salvaging") < 5 then
         message("The drawer marked CROSSING is jammed. Prying it open needs Salvaging 5.")
     else
         crossing_quest.set(Stage.crossing.deed_traced)

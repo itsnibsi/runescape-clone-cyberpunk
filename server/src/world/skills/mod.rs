@@ -14,7 +14,7 @@ use super::player::PlayerId;
 use super::{Outbound, World, save_of};
 use shared::numeric::sat_u8;
 use shared::protocol::ServerMessage;
-use shared::skills::Skill;
+use shared::stats::StatId;
 use shared::xp::{MAX_LEVEL, clamp_xp, level_for_xp, xp_for_level};
 
 /// "an eel", "a pry bar", "nails".
@@ -30,22 +30,8 @@ fn with_article(name: &str) -> String {
     format!("{article} {name}")
 }
 
-/// What a level-up says it is for doing.
-fn verb(skill: Skill) -> &'static str {
-    match skill {
-        Skill::Salvaging => "salvage",
-        Skill::Fabrication => "make",
-        Skill::Fishing => "catch",
-        Skill::Cooking => "cook",
-        // The combat skills open abilities.
-        Skill::Attack | Skill::Strength | Skill::Defence | Skill::Constitution | Skill::Ranged => {
-            "use"
-        }
-    }
-}
-
 impl World {
-    pub fn level(&self, id: PlayerId, skill: Skill) -> u8 {
+    pub fn level(&self, id: PlayerId, skill: StatId) -> u8 {
         let xp = self.players.get(&id).map(|p| p.skills[skill.index()]);
         level_for_xp(xp.unwrap_or(0))
     }
@@ -54,7 +40,7 @@ impl World {
     pub(super) fn add_xp(
         &mut self,
         id: PlayerId,
-        skill: Skill,
+        skill: StatId,
         amount: u32,
         out: &mut Vec<Outbound>,
     ) {
@@ -80,19 +66,23 @@ impl World {
         if now == was {
             return;
         }
-        let mut text = format!("Your {} level is now {now}.", skill.name());
+        let mut text = format!("Your {} level is now {now}.", self.stats.name(skill));
         let opened: Vec<String> = self
             .unlocks
             .iter()
-            .filter(|u| u.skill == skill && u.level > was && u.level <= now)
+            .filter(|u| u.stat == skill && u.level > was && u.level <= now)
             // What is made is counted one by one; the rest is stuff.
-            .map(|u| match skill {
-                Skill::Fabrication => with_article(&u.name),
-                _ => u.name.clone(),
+            .map(|u| match self.stats.unlocks_counted(skill) {
+                true => with_article(&u.name),
+                false => u.name.clone(),
             })
             .collect();
         if !opened.is_empty() {
-            text += &format!(" You can now {} {}.", verb(skill), opened.join(" and "));
+            text += &format!(
+                " You can now {} {}.",
+                self.stats.unlock_verb(skill),
+                opened.join(" and ")
+            );
         }
         tell(player, text, out);
     }
@@ -103,8 +93,8 @@ impl World {
             if std::mem::take(&mut player.skills_dirty) {
                 out.push(Outbound {
                     conn: player.conn,
-                    msg: ServerMessage::Skills {
-                        xp: player.skills.to_vec(),
+                    msg: ServerMessage::Stats {
+                        xp: player.skills.clone(),
                     },
                 });
             }
@@ -126,7 +116,7 @@ impl World {
         let (Some(name), Some(amount)) = (name, amount) else {
             return tell(player, "Usage: ::xp <skill> <amount>", out);
         };
-        let Some(skill) = Skill::from_name(name) else {
+        let Some(skill) = self.stats.id_named(name) else {
             return tell(player, format!("No such skill: {name}"), out);
         };
         self.add_xp(id, skill, amount, out);
@@ -150,9 +140,9 @@ impl World {
         let (Some(name), Some(level @ 1..=MAX_LEVEL)) = (name, level) else {
             return tell(player, "Usage: ::setlevel <skill|all> <level>", out);
         };
-        let chosen: Vec<Skill> = if name == "all" {
-            Skill::ALL.to_vec()
-        } else if let Some(skill) = Skill::from_name(name) {
+        let chosen: Vec<StatId> = if name == "all" {
+            self.stats.ids().collect()
+        } else if let Some(skill) = self.stats.id_named(name) {
             vec![skill]
         } else {
             return tell(player, format!("No such skill: {name}"), out);
@@ -161,7 +151,7 @@ impl World {
             player.skills[skill.index()] = xp_for_level(level);
         }
         player.skills_dirty = true;
-        if chosen.contains(&Skill::Constitution) {
+        if chosen.contains(&StatId::CONSTITUTION) {
             player.creature.health = World::max_health_of(player);
             self.combat_events.push(super::combat::Event::Health {
                 entity: id.0,
@@ -170,7 +160,7 @@ impl World {
             });
         }
         let what = match chosen.as_slice() {
-            [skill] => format!("{} is", skill.name()),
+            [skill] => format!("{} is", self.stats.name(*skill)),
             _ => "Every skill is".to_string(),
         };
         tell(player, format!("{what} now level {level}."), out);

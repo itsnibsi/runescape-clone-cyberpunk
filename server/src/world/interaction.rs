@@ -534,7 +534,7 @@ impl World {
             let option = found.options.get(usize::from(action.option))?;
             if found
                 .gather
-                .is_some_and(|g| g.skill.gather_option() == Some(option.as_str()))
+                .is_some_and(|g| self.stats.gather_option(g.stat) == Some(option.as_str()))
             {
                 return Some(Outcome::Gather(action.target));
             }

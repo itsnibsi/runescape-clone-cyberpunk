@@ -6,9 +6,17 @@ pub mod progression;
 pub mod quest;
 pub mod verify;
 
+/// The stats the game ships with; the labs speak of skills by their short names.
+pub fn stats() -> &'static StatTable {
+    static STATS: LazyLock<StatTable> = LazyLock::new(StatTable::shipped);
+    &STATS
+}
+
 use serde_json::{Value, json};
 use shared::combat::{HEALTH_PER_LEVEL, UNARMED_SPEED_BEATS, hit_chance_permille, max_hit};
 use shared::content::Defs;
+use shared::stats::StatTable;
+use std::sync::LazyLock;
 
 /// A player's side of a fight.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

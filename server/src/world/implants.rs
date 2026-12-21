@@ -7,7 +7,7 @@ use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
 use shared::implant::{CHARGE_MAX, capacity};
 use shared::protocol::ServerMessage;
-use shared::skills::Skill;
+use shared::stats::StatId;
 
 const CHARGED: &str = "Your charge is full.";
 
@@ -23,7 +23,7 @@ impl World {
         let Some(implant) = self.item_info.get(&item).and_then(|i| i.implant) else {
             return false;
         };
-        let limit = capacity(self.level(id, Skill::Constitution));
+        let limit = capacity(self.level(id, StatId::CONSTITUTION));
         let Some(player) = self.players.get(&id) else {
             return false;
         };

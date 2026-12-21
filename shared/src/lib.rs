@@ -21,5 +21,6 @@ pub mod protocol;
 pub mod reach;
 pub mod shop;
 pub mod skills;
+pub mod stats;
 pub mod xp;
 pub mod zones;

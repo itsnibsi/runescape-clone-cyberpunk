@@ -152,7 +152,7 @@ impl World {
         let arrival = profile.arrive.then(|| self.arrival()).flatten();
         let pos = arrival.as_ref().and_then(|a| a.start()).unwrap_or(pos);
         let layout = profile.layout.clone();
-        let mut skills = Skill::ALL.map(Skill::start_xp);
+        let mut skills = self.stats.start_xp_all();
         for (index, xp) in profile.skills {
             if let Some(held) = skills.get_mut(usize::from(index)) {
                 // A damaged or hand-edited save cannot start a skill above the cap.
@@ -199,7 +199,7 @@ impl World {
                 station: None,
                 station_told: None,
                 vars: profile.vars.into_iter().collect(),
-                skills_dirty: skills != Skill::ALL.map(Skill::start_xp),
+                skills_dirty: skills != self.stats.start_xp_all(),
                 vars_dirty: self.synced_vars().collect(),
                 skills,
                 work: None,

@@ -7,7 +7,7 @@ width = 2
 length = 2
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 15, xp = 38, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
+gather = { stat = "stat.salvaging", level = 15, xp = 38, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
     75,
     95,
 ] }

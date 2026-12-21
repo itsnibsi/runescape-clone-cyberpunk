@@ -11,7 +11,7 @@ use super::{Outbound, World};
 use crate::script::{Answer, Request, Script, Step};
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
-use shared::skills::Skill;
+use shared::stats::StatId;
 
 impl World {
     /// Bring the timers in line with the loaded scripts. One that is already running keeps its time left, unless the
@@ -107,7 +107,7 @@ impl World {
             .scene
             .life
             .gather
-            .is_some_and(|g| g.skill == Skill::Fishing);
+            .is_some_and(|g| g.stat == StatId::FISHING);
         if let Some(npc) = self.npcs.get_mut(&id) {
             npc.pos = to;
         }

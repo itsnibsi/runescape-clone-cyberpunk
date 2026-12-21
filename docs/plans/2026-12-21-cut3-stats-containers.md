@@ -68,3 +68,4 @@ Tests first in steps 1 and 2. Steps 3 to 5 keep every existing test green. `carg
 
 ## Log
 - step 1 done (stats/containers declared); step 2 done (`data` tables and `def`/`all` verbs; tests first).
+- step 3 done: `StatId`/`StatTable` (shared/src/stats.rs, built from stats.toml via `order`) replace `enum Skill`; recipes, gathers and abilities name a `stat` key; per-stat work data (`turn_beats`, `gather`, `make`, `verb`, `counted`) lives in the stat's `data`; protocol `Skills`→`Stats`; saves list every stat (no more diff against start). Rust still names the nine by constant until cuts 4 and 5.

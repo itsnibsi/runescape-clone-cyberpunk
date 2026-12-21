@@ -530,10 +530,10 @@ fn move_to_wants_three_whole_numbers() {
 #[test]
 fn level_of_asks_for_a_real_skill() {
     assert_eq!(
-        first("level_of(\"salvaging\")"),
-        Step::Ask(Request::Level(Skill::Salvaging))
+        first("level_of(\"stat.salvaging\")"),
+        Step::Ask(Request::Level(StatId::SALVAGING))
     );
-    assert!(failure("level_of(\"juggling\")").contains("no skill juggling"));
+    assert!(failure("level_of(\"stat.juggling\")").contains("no stat stat.juggling"));
 }
 
 #[test]

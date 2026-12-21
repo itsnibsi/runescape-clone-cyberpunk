@@ -1,6 +1,6 @@
 //! The maths of a fight, pure so it can be tested to the number. The world supplies the dice.
 
-use crate::skills::Skill;
+use crate::stats::StatId;
 use crate::xp::level_for_xp;
 
 /// Constitution level of a new character.
@@ -78,15 +78,15 @@ pub struct Levels {
 }
 
 impl Levels {
-    /// From XP by `Skill::index`.
+    /// From XP by stat number.
     pub fn from_xp(xp: &[u32]) -> Levels {
-        let level = |s: Skill| level_for_xp(xp.get(s.index()).copied().unwrap_or(0));
+        let level = |s: StatId| level_for_xp(xp.get(s.index()).copied().unwrap_or(0));
         Levels {
-            attack: level(Skill::Attack),
-            strength: level(Skill::Strength),
-            defence: level(Skill::Defence),
-            constitution: level(Skill::Constitution).max(1),
-            ranged: level(Skill::Ranged),
+            attack: level(StatId::ATTACK),
+            strength: level(StatId::STRENGTH),
+            defence: level(StatId::DEFENCE),
+            constitution: level(StatId::CONSTITUTION).max(1),
+            ranged: level(StatId::RANGED),
         }
     }
 }
@@ -119,15 +119,15 @@ pub fn max_hit(strength_level: u8, weapon_damage: u32) -> u32 {
 
 /// The skills hits train in each combat style, by the style's number: 0 (the default) Attack, 1 Strength, 2 Defence,
 /// 3 Controlled, which shares the XP between all three.
-pub const STYLES: [&[Skill]; 4] = [
-    &[Skill::Attack],
-    &[Skill::Strength],
-    &[Skill::Defence],
-    &[Skill::Attack, Skill::Strength, Skill::Defence],
+pub const STYLES: [&[StatId]; 4] = [
+    &[StatId::ATTACK],
+    &[StatId::STRENGTH],
+    &[StatId::DEFENCE],
+    &[StatId::ATTACK, StatId::STRENGTH, StatId::DEFENCE],
 ];
 
 /// What a style trains; a number that is no style trains the default.
-pub fn style_skills(style: i32) -> &'static [Skill] {
+pub fn style_skills(style: i32) -> &'static [StatId] {
     usize::try_from(style)
         .ok()
         .and_then(|i| STYLES.get(i))
@@ -172,12 +172,12 @@ mod tests {
 
     #[test]
     fn each_style_trains_its_own_skill() {
-        assert_eq!(style_skills(0), [Skill::Attack]);
-        assert_eq!(style_skills(1), [Skill::Strength]);
-        assert_eq!(style_skills(2), [Skill::Defence]);
+        assert_eq!(style_skills(0), [StatId::ATTACK]);
+        assert_eq!(style_skills(1), [StatId::STRENGTH]);
+        assert_eq!(style_skills(2), [StatId::DEFENCE]);
         assert_eq!(style_skills(3).len(), 3);
-        assert_eq!(style_skills(-1), [Skill::Attack]);
-        assert_eq!(style_skills(4), [Skill::Attack]);
+        assert_eq!(style_skills(-1), [StatId::ATTACK]);
+        assert_eq!(style_skills(4), [StatId::ATTACK]);
     }
 
     #[test]
@@ -249,7 +249,9 @@ mod tests {
 
     #[test]
     fn a_new_character_has_level_10_constitution_and_level_1_elsewhere() {
-        let xp: Vec<u32> = Skill::ALL.iter().map(|s| s.start_xp()).collect();
+        // Level 1 everywhere and level 10 Constitution, as `content/data/core/stats.toml` declares.
+        let mut xp = vec![0; 9];
+        xp[StatId::CONSTITUTION.index()] = crate::xp::xp_for_level(START_CONSTITUTION);
         let levels = Levels::from_xp(&xp);
         assert_eq!(
             levels,

@@ -15,7 +15,7 @@ pub use typings::{TYPINGS_FILE, definitions};
 use mlua::thread::ThreadStatus;
 use mlua::{Function, Lua, MultiValue, Thread, Value, VmState};
 use shared::content::{Content, DataValue, Kind, VarValue};
-use shared::skills::Skill;
+use shared::stats::{StatId, StatTable};
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -127,8 +127,8 @@ pub enum Request {
     Recharge,
     /// The implant charge, answered with a number.
     Charge,
-    /// The player's level in a skill, answered with a number.
-    Level(Skill),
+    /// The player's level in a stat, answered with a number.
+    Level(StatId),
     /// Move the NPC whose timer this is to another of its places.
     Relocate,
     /// Stand the player on this tile at once, if it can be stood on; answered yes or no.
@@ -200,6 +200,8 @@ struct Var {
 struct Keys {
     items: BTreeMap<String, u32>,
     vars: BTreeMap<String, Var>,
+    /// By full key (`stat.fishing`).
+    stats: BTreeMap<String, StatId>,
 }
 
 impl Keys {
@@ -220,9 +222,14 @@ impl Keys {
             };
             Some((key.clone(), var))
         });
+        let table = StatTable::new(defs).unwrap_or_default();
+        let stats = table
+            .ids()
+            .filter_map(|id| Some((table.key(id)?.to_string(), id)));
         Keys {
             items: items.collect(),
             vars: vars.collect(),
+            stats: stats.collect(),
         }
     }
 }

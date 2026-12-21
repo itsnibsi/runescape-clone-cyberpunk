@@ -17,7 +17,6 @@ use shared::equipment::GearSlot;
 use shared::implant::{CHARGE_MAX, ImplantSlot};
 use shared::inventory::{BANK_SLOTS, Container, INVENTORY_SLOTS, SlotItem};
 use shared::protocol::HitKind;
-use shared::skills::Skill;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
@@ -203,7 +202,7 @@ impl World {
         };
         player.vars = to.vars.iter().copied().collect();
         player.vars_dirty = synced.into_iter().collect();
-        player.skills = Skill::ALL.map(Skill::start_xp);
+        player.skills = self.stats.start_xp_all();
         for &(index, xp) in &to.skills {
             if let Some(held) = player.skills.get_mut(usize::from(index)) {
                 *held = xp.min(shared::xp::MAX_XP);

@@ -3,7 +3,6 @@
 use super::{Defs, Kind, VarDef, VarValue, VarbitDef};
 use crate::inventory::MAX_STACK;
 use crate::shop::{CURRENCY_KEY, SHOP_SLOTS};
-use crate::skills::Skill;
 use crate::xp::MAX_LEVEL;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -90,6 +89,7 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
     for (label, path) in &files {
         loader.read_file(label, path);
     }
+    loader.check_ability_stats();
     loader.check_varbits();
     loader.check_shops();
     loader.check_gathering();
@@ -434,6 +434,27 @@ impl Loader {
     }
 
     /// What gathering gives and needs, once every file is in.
+    /// The stat that opens an ability is declared and a combat stat. (Gathering and recipes check theirs as they go.)
+    fn check_ability_stats(&mut self) {
+        let mut problems: Vec<(String, String)> = Vec::new();
+        for (key, ability) in &self.defs.abilities {
+            let Some(stat) = &ability.stat else { continue };
+            match self.defs.stats.get(stat) {
+                None => problems.push((key.clone(), format!("there is no {stat}"))),
+                Some(def) if def.group != "combat" => {
+                    problems.push((
+                        key.clone(),
+                        format!("{stat} is not a combat stat (group \"combat\")"),
+                    ));
+                }
+                Some(_) => {}
+            }
+        }
+        for (key, message) in problems {
+            self.error_of(ErrorKind::Reference, "data", Some(&key), message);
+        }
+    }
+
     fn check_gathering(&mut self) {
         let objects = self.defs.objects.iter();
         let objects = objects.filter_map(|(k, d)| Some((k, d.gather.as_ref()?, &d.options)));
@@ -450,9 +471,9 @@ impl Loader {
                     problems.push((key.clone(), format!("no such item {item:?}")));
                 }
             }
-            match gather.skill.gather_option() {
+            match self.defs.stat_text(&gather.stat, "gather") {
                 None => {
-                    let message = format!("{} is not gathered", gather.skill.name());
+                    let message = format!("{} is not gathered", gather.stat);
                     problems.push((key.clone(), message));
                 }
                 Some(option) if !options.iter().any(|o| o == option) => {
@@ -643,8 +664,11 @@ impl Loader {
                 wrong("an input's count must be at least 1".into());
             }
             let station = &recipe.station;
-            match (recipe.skill.make_option(), self.defs.objects.get(station)) {
-                (None, _) => wrong(format!("{} is not made", recipe.skill.name())),
+            match (
+                self.defs.stat_text(&recipe.stat, "make"),
+                self.defs.objects.get(station),
+            ) {
+                (None, _) => wrong(format!("{} is not made with", recipe.stat)),
                 (_, None) if !known(station, "object.") => {
                     wrong(format!("no such object {station:?}"));
                 }
@@ -666,9 +690,6 @@ impl Loader {
                 wrong("only what stacks is made more than one at a time".into());
             }
             if let Some(burns) = &recipe.burns {
-                if recipe.skill != Skill::Cooking {
-                    wrong("only cooking burns".into());
-                }
                 if !(1..=100).contains(&burns.chance) {
                     wrong("a burn chance is 1 to 100".into());
                 }
@@ -900,21 +921,14 @@ fn check_ability(def: &super::AbilityDef) -> Result<(), String> {
         return Err("name and description must not be empty".into());
     }
     if def.kind == AbilityKind::Implant {
-        if def.skill.is_some() || !(1..=crate::implant::CHARGE_MAX).contains(&def.charge) {
-            return Err("an implant's ability takes 1 to 100 charge and no skill".into());
+        if def.stat.is_some() || !(1..=crate::implant::CHARGE_MAX).contains(&def.charge) {
+            return Err("an implant's ability takes 1 to 100 charge and no stat".into());
         }
     } else if def.charge > 0 || def.sure > 0 {
         return Err("charge and sure belong to implant abilities".into());
     }
-    let combat = [
-        Skill::Attack,
-        Skill::Strength,
-        Skill::Defence,
-        Skill::Constitution,
-        Skill::Ranged,
-    ];
-    if def.kind != AbilityKind::Implant && !def.skill.is_some_and(|s| combat.contains(&s)) {
-        return Err("an ability is opened by a combat skill".into());
+    if def.kind != AbilityKind::Implant && def.stat.is_none() {
+        return Err("an ability is opened by a combat stat".into());
     }
     if !(1..=MAX_LEVEL).contains(&def.level) {
         return Err(format!("level must be 1 to {MAX_LEVEL}"));

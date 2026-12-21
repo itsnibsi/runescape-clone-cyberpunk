@@ -5,12 +5,13 @@
 use super::demo::open_map;
 use super::player::ConnId;
 use super::scene::{Gather, ItemInfo, NpcLife, Scene, SceneNpc, SceneObject};
+use super::skills_tests::changed;
 use super::*;
 use crate::harness::TestWorld;
 use shared::collision::CollisionFlags;
 use shared::protocol::{ClientMessage, ServerMessage};
 use shared::reach::Footprint;
-use shared::skills::Skill;
+use shared::stats::StatId;
 
 const SCRAP: u32 = 11;
 const BAR: u32 = 12;
@@ -40,7 +41,7 @@ fn world(level: u8, chance: u8) -> TestWorld {
         charge: 0,
     };
     let gather = |skill, level, item, tool| Gather {
-        skill,
+        stat: skill,
         level,
         xp: 15,
         item,
@@ -58,7 +59,7 @@ fn world(level: u8, chance: u8) -> TestWorld {
         rot: 0,
         standable: false,
         options: vec!["Salvage".into()],
-        gather: Some(gather(Skill::Salvaging, level, SCRAP, Some(BAR))),
+        gather: Some(gather(StatId::SALVAGING, level, SCRAP, Some(BAR))),
     };
     let spot = SceneNpc {
         npc: 7,
@@ -67,7 +68,7 @@ fn world(level: u8, chance: u8) -> TestWorld {
         size: 1,
         options: vec!["Fish".into()],
         life: NpcLife {
-            gather: Some(gather(Skill::Fishing, 1, FISH, None)),
+            gather: Some(gather(StatId::FISHING, 1, FISH, None)),
             ..NpcLife::default()
         },
     };
@@ -163,7 +164,7 @@ fn one_comes_out_each_turn_with_xp_and_a_saved_audit_line() {
     assert_eq!(held(&w, c, SCRAP), 1);
     assert_eq!(texts(&out, c), ["You salvage some scrap steel."]);
     let save = w.world.drain_saves().pop().unwrap();
-    assert_eq!(save.snapshot.skills, [(0, 15)]);
+    assert_eq!(changed(&save.snapshot.skills), [(0, 15)]);
     let line = &save.audit[0];
     assert_eq!((line.item, line.count, line.reason), (SCRAP, 1, "gather"));
     w.step(TURN);
@@ -180,8 +181,8 @@ fn fishing_works_the_same_from_the_bank() {
     assert_eq!(held(&w, c, FISH), 1);
     assert_eq!(texts(&out, c), ["You catch an eel."]);
     let id = w.world.player_for(c).unwrap();
-    assert_eq!(w.world.level(id, Skill::Fishing), 1);
-    assert_eq!(w.world.level(id, Skill::Salvaging), 1);
+    assert_eq!(w.world.level(id, StatId::FISHING), 1);
+    assert_eq!(w.world.level(id, StatId::SALVAGING), 1);
 }
 
 #[test]

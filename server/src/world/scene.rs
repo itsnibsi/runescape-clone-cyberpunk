@@ -9,7 +9,7 @@ use shared::implant::ImplantSlot;
 use shared::map::WorldMap;
 use shared::reach::Footprint;
 use shared::shop::CURRENCY_KEY;
-use shared::skills::Skill;
+use shared::stats::{StatId, StatTable};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The content variable that holds a player's combat style.
@@ -42,7 +42,7 @@ pub enum Movement {
 /// What can be gathered from a thing; items are content ids.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Gather {
-    pub skill: Skill,
+    pub stat: StatId,
     pub level: u8,
     pub xp: u32,
     pub item: u32,
@@ -71,7 +71,7 @@ impl Burn {
 /// Something made at a station; items and the station are content ids.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Recipe {
-    pub skill: Skill,
+    pub stat: StatId,
     pub level: u8,
     pub xp: u32,
     pub station: u32,
@@ -221,7 +221,7 @@ pub struct ItemSpawn {
 /// Something a level of a skill lets a character do, for the level-up message.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Unlock {
-    pub skill: Skill,
+    pub stat: StatId,
     pub level: u8,
     /// What it gets you, in plain words.
     pub name: String,
@@ -290,11 +290,14 @@ pub struct Scene {
     pub abilities: BTreeMap<u32, AbilityDef>,
     /// Every NPC that can stand on land, by key without `npc.`, for `::spawn`.
     pub bestiary: BTreeMap<String, SceneNpc>,
+    /// What levels.
+    pub stats: StatTable,
 }
 
 impl Scene {
     /// `map` must have been loaded against `content`, so every key in it is known and has an id.
     pub fn new(content: &Content, map: &WorldMap) -> Scene {
+        let stats = &StatTable::new(&content.defs).unwrap_or_default();
         let npcs = map
             .npcs
             .iter()
@@ -314,7 +317,7 @@ impl Scene {
                     Movement::Still
                 };
                 let pos = TileCoord::new(spawn.x, spawn.y, spawn.plane);
-                scene_npc(content, &spawn.key, def, pos, movement)
+                scene_npc(content, stats, &spawn.key, def, pos, movement)
             })
             .collect();
         let objects = map
@@ -337,7 +340,7 @@ impl Scene {
                     rot: placed.rot,
                     standable: !def.blocks_walk,
                     options: def.options.clone(),
-                    gather: gather(content, def.gather.as_ref()),
+                    gather: gather(content, stats, def.gather.as_ref()),
                 };
                 Some(((id, placed.x, placed.y, placed.plane), object))
             })
@@ -434,7 +437,7 @@ impl Scene {
             .defs
             .recipes
             .iter()
-            .filter_map(|(key, def)| Some((content.ids.id(key)?, recipe(content, def)?)))
+            .filter_map(|(key, def)| Some((content.ids.id(key)?, recipe(content, stats, def)?)))
             .collect();
         let abilities: BTreeMap<u32, AbilityDef> = content
             .defs
@@ -446,7 +449,13 @@ impl Scene {
             .defs
             .unlocks()
             .into_iter()
-            .map(|(skill, level, name)| Unlock { skill, level, name })
+            .filter_map(|(stat, level, name)| {
+                Some(Unlock {
+                    stat: stats.id(&stat)?,
+                    level,
+                    name,
+                })
+            })
             .collect();
         let mut stop_names = Vec::new();
         let stops = map
@@ -510,13 +519,15 @@ impl Scene {
             spawns,
             recipes,
             abilities,
-            bestiary: bestiary(content),
+            bestiary: bestiary(content, stats),
+            stats: stats.clone(),
         }
     }
 }
 
 fn scene_npc(
     content: &Content,
+    stats: &StatTable,
     key: &str,
     def: &NpcDef,
     pos: TileCoord,
@@ -532,7 +543,7 @@ fn scene_npc(
             movement,
             says: def.says.clone(),
             shop: def.shop.as_ref().and_then(|key| content.ids.id(key)),
-            gather: gather(content, def.gather.as_ref()),
+            gather: gather(content, stats, def.gather.as_ref()),
             fight: def
                 .fight
                 .as_ref()
@@ -545,7 +556,7 @@ fn scene_npc(
 const SPAWNED_ROAM: u8 = 4;
 
 /// Templates for `::spawn`. Their position is filled in when one is made.
-fn bestiary(content: &Content) -> BTreeMap<String, SceneNpc> {
+fn bestiary(content: &Content, stats: &StatTable) -> BTreeMap<String, SceneNpc> {
     let defs = content.defs.npcs.iter().filter(|(_, def)| !def.in_water);
     defs.filter_map(|(key, def)| {
         let movement = if def.fight.is_some() {
@@ -553,13 +564,13 @@ fn bestiary(content: &Content) -> BTreeMap<String, SceneNpc> {
         } else {
             Movement::Still
         };
-        let npc = scene_npc(content, key, def, TileCoord::new(0, 0, 0), movement)?;
+        let npc = scene_npc(content, stats, key, def, TileCoord::new(0, 0, 0), movement)?;
         Some((key.strip_prefix("npc.")?.to_string(), npc))
     })
     .collect()
 }
 
-fn recipe(content: &Content, def: &RecipeDef) -> Option<Recipe> {
+fn recipe(content: &Content, stats: &StatTable, def: &RecipeDef) -> Option<Recipe> {
     let id = |key: &String| content.ids.id(key);
     let inputs = def.inputs.iter();
     let burns = def.burns.as_ref().and_then(|b| {
@@ -570,7 +581,7 @@ fn recipe(content: &Content, def: &RecipeDef) -> Option<Recipe> {
         })
     });
     Some(Recipe {
-        skill: def.skill,
+        stat: stats.id(&def.stat)?,
         level: def.level,
         xp: def.xp,
         station: id(&def.station)?,
@@ -616,10 +627,10 @@ fn fight(content: &Content, def: &FightDef, level: u32) -> Fight {
     }
 }
 
-fn gather(content: &Content, def: Option<&GatherDef>) -> Option<Gather> {
+fn gather(content: &Content, stats: &StatTable, def: Option<&GatherDef>) -> Option<Gather> {
     let def = def?;
     Some(Gather {
-        skill: def.skill,
+        stat: stats.id(&def.stat)?,
         level: def.level,
         xp: def.xp,
         item: content.ids.id(&def.item)?,
@@ -805,8 +816,8 @@ mod tests {
         // Every rung of both making skills, at a station that stands in the world and offers it.
         let mut rungs = BTreeSet::new();
         for recipe in scene.recipes.values() {
-            rungs.insert((recipe.skill, recipe.level));
-            let option = recipe.skill.make_option().unwrap();
+            rungs.insert((recipe.stat, recipe.level));
+            let option = scene.stats.make_option(recipe.stat).unwrap();
             assert!(
                 scene
                     .objects
@@ -815,17 +826,17 @@ mod tests {
                 "{recipe:?}"
             );
             // Only a fire burns things; not every dish does (tinned, oil, the capstone).
-            assert!(recipe.burns.is_none() || recipe.skill == Skill::Cooking);
+            assert!(recipe.burns.is_none() || recipe.stat == StatId::COOKING);
         }
         // The ladders (docs/design/progression-ladders.md): every level a recipe opens at.
         let fabrication = [
             1, 3, 5, 10, 12, 15, 20, 25, 30, 40, 50, 55, 60, 70, 80, 90, 99,
         ]
-        .map(|level| (Skill::Fabrication, level));
+        .map(|level| (StatId::FABRICATION, level));
         let cooking = [
             1, 5, 10, 15, 20, 25, 30, 40, 45, 50, 60, 65, 70, 80, 85, 90, 99,
         ]
-        .map(|level| (Skill::Cooking, level));
+        .map(|level| (StatId::COOKING, level));
         let made = fabrication.into_iter().chain(cooking);
         assert_eq!(rungs, made.collect());
         let trap = &scene.recipes[&content.ids.id("recipe.eel_trap").unwrap()];
@@ -840,18 +851,18 @@ mod tests {
         );
         let opens = |skill, level| {
             let found = scene.unlocks.iter();
-            let found = found.filter(|u| u.skill == skill && u.level == level);
+            let found = found.filter(|u| u.stat == skill && u.level == level);
             found.map(|u| u.name.as_str()).collect::<Vec<_>>()
         };
-        assert_eq!(opens(Skill::Fabrication, 5), ["eel trap"]);
-        assert_eq!(opens(Skill::Cooking, 15), ["mudcarp"]);
+        assert_eq!(opens(StatId::FABRICATION, 5), ["eel trap"]);
+        assert_eq!(opens(StatId::COOKING, 15), ["mudcarp"]);
 
         // Every source of every gathering skill is out there with its tool to be had.
         let placed = scene.objects.values().filter_map(|o| o.gather);
         let swimming = scene.npcs.iter().filter_map(|n| n.life.gather);
-        let found: BTreeSet<(Skill, u8)> =
-            placed.chain(swimming).map(|g| (g.skill, g.level)).collect();
-        let ladder = [Skill::Salvaging, Skill::Fishing]
+        let found: BTreeSet<(StatId, u8)> =
+            placed.chain(swimming).map(|g| (g.stat, g.level)).collect();
+        let ladder = [StatId::SALVAGING, StatId::FISHING]
             .into_iter()
             .flat_map(|skill| [1, 5, 15].map(|level| (skill, level)));
         assert_eq!(found, ladder.collect());

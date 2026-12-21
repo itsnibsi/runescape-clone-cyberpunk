@@ -5,12 +5,13 @@
 use super::demo::open_map;
 use super::player::ConnId;
 use super::scene::{Burn, ItemInfo, Recipe, Scene, SceneObject, Unlock};
+use super::skills_tests::changed;
 use super::*;
 use crate::harness::TestWorld;
 use shared::collision::CollisionFlags;
 use shared::protocol::{ClientMessage, ServerMessage, UseTarget};
 use shared::reach::Footprint;
-use shared::skills::Skill;
+use shared::stats::StatId;
 use shared::xp::xp_for_level;
 
 const SCRAP: u32 = 11;
@@ -64,7 +65,7 @@ fn world(burn: u8) -> TestWorld {
         gather: None,
     };
     let recipe = |skill, level, station, inputs: &[(u32, u32)], output| Recipe {
-        skill,
+        stat: skill,
         level,
         xp: 15,
         station,
@@ -73,7 +74,7 @@ fn world(burn: u8) -> TestWorld {
         count: 1,
         burns: None,
     };
-    let mut meal = recipe(Skill::Cooking, 1, FIRE, &[(RAW, 1)], COOKED);
+    let mut meal = recipe(StatId::COOKING, 1, FIRE, &[(RAW, 1)], COOKED);
     meal.burns = Some(Burn {
         item: BURNT,
         chance: burn,
@@ -99,17 +100,23 @@ fn world(burn: u8) -> TestWorld {
         recipes: [
             (
                 MAKE_SHIV,
-                recipe(Skill::Fabrication, 1, BENCH, &[(SCRAP, 1)], SHIV),
+                recipe(StatId::FABRICATION, 1, BENCH, &[(SCRAP, 1)], SHIV),
             ),
             (
                 MAKE_TRAP,
-                recipe(Skill::Fabrication, 5, BENCH, &[(SCRAP, 1), (WIRE, 3)], TRAP),
+                recipe(
+                    StatId::FABRICATION,
+                    5,
+                    BENCH,
+                    &[(SCRAP, 1), (WIRE, 3)],
+                    TRAP,
+                ),
             ),
             (COOK, meal),
         ]
         .into(),
         unlocks: vec![Unlock {
-            skill: Skill::Fabrication,
+            stat: StatId::FABRICATION,
             level: 5,
             name: "eel trap".into(),
         }],
@@ -242,7 +249,7 @@ fn choosing_closes_the_window_and_one_is_made_each_turn_up_to_the_amount() {
     assert_eq!((held(&w, c, SHIV), held(&w, c, SCRAP)), (1, 2));
     assert_eq!(texts(&out, c), ["You make a shiv."]);
     let save = w.world.drain_saves().pop().unwrap();
-    assert_eq!(save.snapshot.skills, [(1, 15)]);
+    assert_eq!(changed(&save.snapshot.skills), [(1, 15)]);
     let lines: Vec<_> = save
         .audit
         .iter()
@@ -353,7 +360,7 @@ fn cooking_takes_three_beats_and_burning_gives_the_burnt_thing_and_no_xp() {
     assert_eq!(texts(&out, c), ["You burn the eel."]);
     assert_eq!((held(&w, c, BURNT), held(&w, c, COOKED)), (1, 0));
     let save = w.world.drain_saves().pop().unwrap();
-    assert_eq!(save.snapshot.skills, []);
+    assert_eq!(changed(&save.snapshot.skills), []);
     let lines: Vec<_> = save.audit.iter().map(|a| (a.item, a.count)).collect();
     assert_eq!(lines, [(RAW, -1), (BURNT, 1)]);
 }

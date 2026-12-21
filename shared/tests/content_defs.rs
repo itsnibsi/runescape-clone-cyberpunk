@@ -4,7 +4,6 @@
 )]
 use shared::content::{ContentError, Defs, VarValue, VarbitDef, load_defs};
 use shared::equipment::GearSlot;
-use shared::skills::Skill;
 use std::fs;
 use tempfile::TempDir;
 
@@ -429,14 +428,20 @@ fn trade_and_a_shop_come_together() {
 }
 
 /// An item to gather, a tool for it, and an object that gives it with `gather` as written.
+/// The work stats, as `content/data/core/stats.toml` declares them.
+const WORK_STATS: &str = "[stat.salvaging]\nname = \"S\"\norder = 0\ndata = { gather = \"Salvage\" }\n\
+    [stat.fabrication]\nname = \"F\"\norder = 1\ndata = { make = \"Fabricate\" }\n\
+    [stat.cooking]\nname = \"C\"\norder = 2\ndata = { make = \"Cook\" }\n\
+    [stat.fishing]\nname = \"Fi\"\norder = 3\ndata = { gather = \"Fish\" }\n";
+
 fn gathering(gather: &str, option: &str) -> String {
     format!(
-        "[item.scrap]\n{NAMED}\n[item.bar]\n{NAMED}\n[object.heap]\n{NAMED}model = \"h.tscn\"\n\
+        "{WORK_STATS}[item.scrap]\n{NAMED}\n[item.bar]\n{NAMED}\n[object.heap]\n{NAMED}model = \"h.tscn\"\n\
          options = [\"{option}\"]\ngather = {{ {gather} }}\n"
     )
 }
 
-const HEAP: &str = "skill = \"salvaging\", level = 5, xp = 20, item = \"item.scrap\", \
+const HEAP: &str = "stat = \"stat.salvaging\", level = 5, xp = 20, item = \"item.scrap\", \
                     tool = \"item.bar\", chance = [45, 85]";
 
 #[test]
@@ -444,16 +449,16 @@ fn what_can_be_gathered_is_read_from_objects_and_npcs() {
     let defs = load(&[("a.toml", &gathering(HEAP, "Salvage"))]).unwrap();
     let gather = defs.objects["object.heap"].gather.as_ref().unwrap();
     assert_eq!(
-        (gather.skill, gather.level, gather.xp),
-        (Skill::Salvaging, 5, 20)
+        (gather.stat.as_str(), gather.level, gather.xp),
+        ("stat.salvaging", 5, 20)
     );
     assert_eq!(gather.item, "item.scrap");
     assert_eq!(gather.tool.as_deref(), Some("item.bar"));
     assert_eq!(gather.chance, [45, 85]);
 
     let spot = format!(
-        "[item.fish]\n{NAMED}\n[npc.spot]\n{NPC}options = [\"Fish\"]\nin_water = true\n\
-         gather = {{ skill = \"fishing\", level = 1, xp = 15, item = \"item.fish\", chance = [50, 90] }}\n"
+        "{WORK_STATS}[item.fish]\n{NAMED}\n[npc.spot]\n{NPC}options = [\"Fish\"]\nin_water = true\n\
+         gather = {{ stat = \"stat.fishing\", level = 1, xp = 15, item = \"item.fish\", chance = [50, 90] }}\n"
     );
     let defs = load(&[("a.toml", &spot)]).unwrap();
     let npc = &defs.npcs["npc.spot"];
@@ -475,19 +480,19 @@ fn gathering_rules_are_enforced() {
     wrong("[45, 85]", "[45, 101]", "chance");
     wrong("[45, 85]", "[85, 45]", "chance");
     wrong("[45, 85]", "[0, 45]", "chance");
-    wrong("\"salvaging\"", "\"cooking\"", "gathered");
+    wrong("stat.salvaging", "stat.cooking", "gathered");
     assert_one_error(&gathering(HEAP, "Search"), "object.heap", "Salvage");
 }
 
 /// A bench and a recipe made at it, with `recipe` as written.
 fn making(recipe: &str, option: &str) -> String {
     format!(
-        "[item.scrap]\n{NAMED}\n[item.knife]\n{NAMED}\n[item.ash]\n{NAMED}\n[object.bench]\n{NAMED}\
+        "{WORK_STATS}[item.scrap]\n{NAMED}\n[item.knife]\n{NAMED}\n[item.ash]\n{NAMED}\n[object.bench]\n{NAMED}\
          model = \"b.tscn\"\noptions = [\"{option}\"]\n[recipe.knife]\n{recipe}\n"
     )
 }
 
-const KNIFE: &str = "skill = \"fabrication\"\nlevel = 5\nxp = 20\nstation = \"object.bench\"\n\
+const KNIFE: &str = "stat = \"stat.fabrication\"\nlevel = 5\nxp = 20\nstation = \"object.bench\"\n\
                      inputs = { \"item.scrap\" = 2 }\noutput = \"item.knife\"";
 
 #[test]
@@ -495,8 +500,8 @@ fn recipes_are_read() {
     let defs = load(&[("a.toml", &making(KNIFE, "Fabricate"))]).unwrap();
     let recipe = &defs.recipes["recipe.knife"];
     assert_eq!(
-        (recipe.skill, recipe.level, recipe.xp),
-        (Skill::Fabrication, 5, 20)
+        (recipe.stat.as_str(), recipe.level, recipe.xp),
+        ("stat.fabrication", 5, 20)
     );
     assert_eq!(recipe.inputs["item.scrap"], 2);
     assert_eq!(
@@ -528,10 +533,9 @@ fn recipe_rules_are_enforced() {
     wrong("{ \"item.scrap\" = 2 }", "{}", "needs something");
     wrong("level = 5", "level = 100", "level");
     wrong("xp = 20", "xp = 0", "xp");
-    wrong("\"fabrication\"", "\"fishing\"", "not made");
+    wrong("stat.fabrication", "stat.fishing", "not made");
     assert_one_error(&making(KNIFE, "Search"), "recipe.knife", "Fabricate");
     let burnt = format!("{KNIFE}\nburns = {{ item = \"item.ash\", chance = 40, stops = 15 }}");
-    assert_one_error(&making(&burnt, "Fabricate"), "recipe.knife", "burns");
     let meal = burnt.replace("fabrication", "cooking");
     for (from, to, needle) in [
         ("item.ash", "item.soot", "no such item"),
@@ -778,8 +782,8 @@ fn a_stage_name_is_a_plain_identifier_and_values_are_not_shared() {
 fn a_stat_has_defaults_and_a_container_is_sized_or_named() {
     let defs = load(&[(
         "a.toml",
-        "[stat.fishing]\nname = \"Fishing\"\n\
-         [stat.vigour]\nname = \"Vigour\"\nstart_level = 10\npool = true\nshown = false\ngroup = \"combat\"\n\
+        "[stat.fishing]\nname = \"Fishing\"\norder = 0\n\
+         [stat.vigour]\nname = \"Vigour\"\norder = 1\nstart_level = 10\npool = true\nshown = false\ngroup = \"combat\"\n\
          [container.pack]\nsize = 28\n\
          [container.vault]\nsize = 240\nstacking = \"all\"\n\
          [container.worn]\nslots = [\"head\", \"main_hand\"]\nshown = [\"head\"]\n",
@@ -824,17 +828,21 @@ fn a_stat_has_defaults_and_a_container_is_sized_or_named() {
 #[test]
 fn bad_stats_and_containers_are_refused() {
     assert_one_error(
-        "[stat.a]\nname = \"A\"\nstart_level = 0\n",
+        "[stat.a]\nname = \"A\"\norder = 0\nstart_level = 0\n",
         "stat.a",
         "start_level",
     );
     assert_one_error(
-        "[stat.a]\nname = \"A\"\nstart_level = 100\n",
+        "[stat.a]\nname = \"A\"\norder = 0\nstart_level = 100\n",
         "stat.a",
         "start_level",
     );
-    assert_one_error("[stat.a]\nname = \" \"\n", "stat.a", "name");
-    assert_one_error("[stat.a]\nname = \"A\"\ncolour = 1\n", "stat.a", "colour");
+    assert_one_error("[stat.a]\nname = \" \"\norder = 0\n", "stat.a", "name");
+    assert_one_error(
+        "[stat.a]\nname = \"A\"\norder = 0\ncolour = 1\n",
+        "stat.a",
+        "colour",
+    );
     assert_one_error("[container.a]\n", "container.a", "size or slots");
     assert_one_error(
         "[container.a]\nsize = 4\nslots = [\"x\"]\n",

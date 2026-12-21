@@ -162,6 +162,11 @@ impl ContentLibrary {
         Vector2i::new(enter, enter + INTEREST_HYSTERESIS)
     }
 
+    /// A stat's name as the player reads it; empty for a key that is not one.
+    fn stat_name(&self, key: &str) -> &str {
+        self.defs.stats.get(key).map_or("", |s| s.name.as_str())
+    }
+
     /// What levels open, as `{skill, level, name}`, lowest levels first.
     #[func]
     fn unlocks(&self) -> VarArray {
@@ -169,7 +174,7 @@ impl ContentLibrary {
             .unlocks()
             .into_iter()
             .map(|(skill, level, name)| {
-                vdict! { "skill" => skill.name(), "level" => i64::from(level), "name" => name.as_str() }
+                vdict! { "skill" => self.stat_name(&skill), "level" => i64::from(level), "name" => name.as_str() }
                     .to_variant()
             })
             .collect()
@@ -197,7 +202,7 @@ impl ContentLibrary {
         // Implant abilities come last: they are not there for everybody.
         list.sort_by_key(|(_, a)| {
             let implant = a.kind == AbilityKind::Implant;
-            let ranged = a.skill == Some(shared::skills::Skill::Ranged);
+            let ranged = a.stat.as_deref() == Some("stat.ranged");
             (implant, ranged, a.kind.cost(), a.level, a.name.clone())
         });
         list.into_iter()
@@ -215,7 +220,7 @@ impl ContentLibrary {
                     "name" => def.name.as_str(),
                     "description" => def.description.as_str(),
                     "kind" => kind,
-                    "skill" => def.skill.map_or("", |s| s.name()),
+                    "skill" => def.stat.as_deref().map_or("", |s| self.stat_name(s)),
                     "charge" => i64::from(def.charge),
                     "level" => i64::from(def.level),
                     "cooldown" => Duration::from_millis(beats * TICK_MS).as_secs_f64(),
@@ -525,7 +530,7 @@ impl ContentLibrary {
             let entry = vdict! {
                 "id" => id(key).unwrap_or(0),
                 "station_name" => object.and_then(|o| o.name.as_deref()).unwrap_or(""),
-                "skill" => recipe.skill.name(),
+                "skill" => self.stat_name(&recipe.stat),
                 "level" => i64::from(recipe.level),
                 "output" => id(&recipe.output).unwrap_or(0),
                 "inputs" => &inputs,

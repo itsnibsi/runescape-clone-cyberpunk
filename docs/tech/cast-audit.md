@@ -52,7 +52,7 @@ data from outside:
 ## indexing_slicing review (network, save and content indices only)
 Audited all non-test sites in `server` and `shared`. Indices from the wire are bounds-checked before use
 (`DialogueChoose` option `< count ≤ 5` before the shift; shop/bank slots through `.get`; frame length ≤ 64 KiB before
-slicing). Remaining sites index fixed-size arrays by enum (`Skill::index`), map-local coordinates (`rem_euclid(64)`),
+slicing). Remaining sites index fixed-size arrays by enum (`StatId::index`), map-local coordinates (`rem_euclid(64)`),
 or maps keyed by ids just inserted. The lint stays off globally. Found and fixed: item 3 above (`stack["slot"] =` on
 untrusted JSON). Shop stock arithmetic now uses `saturating_sub`.
 

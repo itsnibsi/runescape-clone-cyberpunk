@@ -13,7 +13,7 @@ use crate::script::{ScriptHost, ScriptSource};
 use shared::collision::CollisionFlags;
 use shared::content::Content;
 use shared::protocol::{ClientMessage, ServerMessage};
-use shared::skills::Skill;
+use shared::stats::StatId;
 
 const FISH: u32 = 13;
 const SPOT: u32 = 1;
@@ -55,7 +55,7 @@ fn spot(home: TileCoord, places: &[TileCoord]) -> SceneNpc {
         life: NpcLife {
             movement: Movement::Places(places.to_vec()),
             gather: Some(Gather {
-                skill: Skill::Fishing,
+                stat: StatId::FISHING,
                 level: 1,
                 xp: 1,
                 item: FISH,

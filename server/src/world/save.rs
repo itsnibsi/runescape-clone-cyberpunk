@@ -43,10 +43,7 @@ pub(super) fn vars_of(player: &Player) -> Vec<(u32, i32)> {
 }
 
 pub(super) fn skills_of(player: &Player) -> Vec<(u8, u32)> {
-    let all = (0..).zip(player.skills);
-    // What differs from a new character's.
-    all.filter(|&(i, xp)| xp != Skill::ALL[usize::from(i)].start_xp())
-        .collect()
+    (0..).zip(player.skills.iter().copied()).collect()
 }
 
 pub(super) fn save_of(player: &Player) -> SaveRequest {
