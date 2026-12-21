@@ -2,6 +2,58 @@
 
 use shared::constants::{INTEREST_HYSTERESIS, INTEREST_RADIUS};
 use shared::coords::TileCoord;
+use std::collections::HashMap;
+
+/// Cells are 64 tiles on a side: wider than the interest radius plus its band, so what one can see is in at most
+/// three cells along an axis.
+const CELL_SHIFT: u32 = 6;
+
+/// Entities bucketed by plane and 64-tile cell, so that "who is near this tile" does not scan the whole world.
+/// Only ever looked up by key, never iterated, so its hash order cannot reach the simulation.
+pub struct EntityGrid {
+    cells: HashMap<(i16, i32, i32), Vec<u32>>,
+}
+
+impl EntityGrid {
+    /// `entities` as `(id, tile)` in ascending id order; the grid holds indices into that slice.
+    pub fn new(entities: &[(u32, TileCoord)]) -> Self {
+        let mut cells: HashMap<(i16, i32, i32), Vec<u32>> = HashMap::new();
+        for (i, (_, at)) in entities.iter().enumerate() {
+            cells
+                .entry((at.plane, at.x >> CELL_SHIFT, at.y >> CELL_SHIFT))
+                .or_default()
+                .push(shared::numeric::sat_u32(i));
+        }
+        Self { cells }
+    }
+
+    /// Fill `out` with the indices, ascending, of every entity that may be within `INTEREST_RADIUS +
+    /// INTEREST_HYSTERESIS` of `at` on its plane. A superset: callers still apply [`visibility_change`].
+    pub fn near(&self, at: TileCoord, out: &mut Vec<u32>) {
+        out.clear();
+        let reach = INTEREST_RADIUS.saturating_add(INTEREST_HYSTERESIS);
+        let (x0, x1) = (
+            at.x.saturating_sub(reach) >> CELL_SHIFT,
+            at.x.saturating_add(reach) >> CELL_SHIFT,
+        );
+        let (y0, y1) = (
+            at.y.saturating_sub(reach) >> CELL_SHIFT,
+            at.y.saturating_add(reach) >> CELL_SHIFT,
+        );
+        let mut cells = 0;
+        for cx in x0..=x1 {
+            for cy in y0..=y1 {
+                if let Some(found) = self.cells.get(&(at.plane, cx, cy)) {
+                    out.extend_from_slice(found);
+                    cells += 1;
+                }
+            }
+        }
+        if cells > 1 {
+            out.sort_unstable();
+        }
+    }
+}
 
 /// What a recipient should do about one other entity this tick.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -47,6 +99,30 @@ pub fn visibility_change(was_known: bool, observer: TileCoord, other: TileCoord)
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_grid_finds_everything_within_reach_in_id_order() {
+        let tiles = [
+            (3, t(-70, 5)),
+            (5, t(0, 0)),
+            (8, t(41, -41)),
+            (9, t(64, 0)),
+            (12, TileCoord::new(1, 1, 1)),
+            (20, t(200, 200)),
+        ];
+        let grid = EntityGrid::new(&tiles);
+        let mut near = Vec::new();
+        grid.near(t(0, 0), &mut near);
+        for (i, (_, at)) in tiles.iter().enumerate() {
+            let close = at.plane == 0 && chebyshev(t(0, 0), *at) <= i64::from(R + 1);
+            assert!(
+                !close || near.contains(&shared::numeric::sat_u32(i)),
+                "{at:?} is missed"
+            );
+        }
+        assert!(near.windows(2).all(|w| w[0] < w[1]));
+        assert!(!near.contains(&4), "another plane is never near");
+    }
 
     const R: i32 = INTEREST_RADIUS;
 

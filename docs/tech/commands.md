@@ -34,6 +34,9 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 - **World Doctor:** `studio world-doctor [--json]` (`content-check --world`) walks the world from the start and the Line stations, up and down
   every ladder and staircase, and lists what nobody can reach, ways between levels that land on a wall, and anchors that are
   walled in. Prints a summary when clean. `studio check` runs the same checks as part of `content-check`.
+- **Load benchmark:** `cargo run --release -p server --bin bench_tick -- [--players 1,50,200,500] [--npcs 100] [--ticks 200] [--seed 1] [--area 120] [--activity 10] [--json]`
+  populates the real content world with N seeded players doing walk/gather/fight/chat and prints mean, p95, p99 and max per stage group
+  plus encode time; exit 1 if p99 is over 50 ms. Equal `digest` and `out` lines mean two builds behave identically. `docs/tech/performance.md`.
 - **Route benchmark:** `studio bench-route [--json]` (a release build of `server/src/bin/bench_route.rs`) puts a player at Junction,
   Cokeworks, the Highway and Pleasant Acres on the real content, walks 12 tiles at each with every creature alive, and times
   each tick against the 50 ms budget (average, p99, max, and the `::trace stages` split). Exit code 1 if a stop goes over. First run: worst tick 3.7 ms.

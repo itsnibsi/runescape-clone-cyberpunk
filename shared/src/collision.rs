@@ -128,8 +128,11 @@ impl CollisionMap {
         let n = MAP_SQUARE_SIZE;
         // A negative size is an empty window, not a huge allocation.
         let size = size.max(0);
-        let side = usize::try_from(size).unwrap_or(0);
-        let mut flags = vec![CollisionFlags::BLOCKED; side * side];
+        // One extra ring of BLOCKED tiles all round, so that the neighbours of any tile inside can be read without
+        // checking bounds (`FlagWindow::can_step`).
+        let stride = size + 2;
+        let stride_len = usize::try_from(stride).unwrap_or(0);
+        let mut flags = vec![CollisionFlags::BLOCKED; stride_len * stride_len];
         for y in 0..size {
             let ty = origin.y + y;
             let mut x = 0;
@@ -141,7 +144,7 @@ impl CollisionMap {
                 let (sx, sy) = tile.map_square();
                 if let Some(grid) = self.squares.get(&(sx, sy, origin.plane)) {
                     let src = index(tile);
-                    let dst = usize::try_from(y * size + x).unwrap_or(0);
+                    let dst = usize::try_from((y + 1) * stride + x + 1).unwrap_or(0);
                     flags[dst..dst + span].copy_from_slice(&grid[src..src + span]);
                 }
                 x += span_tiles.max(1);
@@ -160,6 +163,7 @@ impl CollisionMap {
 pub struct FlagWindow {
     origin: TileCoord,
     size: i32,
+    /// Row-major with a border of one BLOCKED tile: `(size + 2)` flags per row.
     flags: Vec<CollisionFlags>,
 }
 
@@ -172,7 +176,7 @@ impl FlagWindow {
         {
             return CollisionFlags::BLOCKED;
         }
-        usize::try_from(dy * self.size + dx)
+        usize::try_from((dy + 1) * (self.size + 2) + dx + 1)
             .ok()
             .and_then(|i| self.flags.get(i).copied())
             .unwrap_or(CollisionFlags::BLOCKED)
@@ -180,7 +184,59 @@ impl FlagWindow {
 
     /// Same rules as [`CollisionMap::can_step`], evaluated on the snapshot.
     pub fn can_step(&self, from: TileCoord, dir: Direction) -> bool {
-        step_legal(self, from, dir)
+        let (dx, dy) = (from.x - self.origin.x, from.y - self.origin.y);
+        if from.plane != self.origin.plane
+            || !(0..self.size).contains(&dx)
+            || !(0..self.size).contains(&dy)
+        {
+            return step_legal(self, from, dir);
+        }
+        let row = self.size + 2;
+        let (Ok(at), Ok(stride)) = (
+            usize::try_from((dy + 1) * row + dx + 1),
+            isize::try_from(row),
+        ) else {
+            return step_legal(self, from, dir);
+        };
+        step_legal_at(&self.flags, stride, at, dir)
+    }
+}
+
+/// [`step_legal`] on a bordered window: `at` is a tile inside it, so every tile within one step is in `flags`.
+fn step_legal_at(flags: &[CollisionFlags], stride: isize, at: usize, dir: Direction) -> bool {
+    use CollisionFlags as F;
+    use Direction::*;
+    let flag = |i: usize| flags.get(i).copied().unwrap_or(F::BLOCKED);
+    let shift = |i: usize, d: Direction| {
+        let (dx, dy) = d.delta();
+        i.wrapping_add_signed(dx as isize + dy as isize * stride)
+    };
+    let ortho = |from: usize, d: Direction| {
+        let to = flag(shift(from, d));
+        if to.contains(F::BLOCKED) || to.contains(F::WATER) {
+            return false;
+        }
+        match edge_flags(d) {
+            Some((leave, enter)) => !flag(from).contains(leave) && !to.contains(enter),
+            None => true,
+        }
+    };
+    let diagonal = |v: Direction, h: Direction, corner_out: F, corner_in: F| {
+        let (via_v, via_h) = (shift(at, v), shift(at, h));
+        let to = shift(via_v, h);
+        !flag(at).contains(corner_out)
+            && !flag(to).contains(corner_in)
+            && ortho(at, v)
+            && ortho(via_v, h)
+            && ortho(at, h)
+            && ortho(via_h, v)
+    };
+    match dir {
+        N | E | S | W => ortho(at, dir),
+        NE => diagonal(N, E, F::WALL_NE, F::WALL_SW),
+        SE => diagonal(S, E, F::WALL_SE, F::WALL_NW),
+        SW => diagonal(S, W, F::WALL_SW, F::WALL_NE),
+        NW => diagonal(N, W, F::WALL_NW, F::WALL_SE),
     }
 }
 
