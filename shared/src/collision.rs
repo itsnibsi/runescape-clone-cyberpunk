@@ -294,7 +294,10 @@ mod tests {
     fn a_negative_window_is_empty_and_blocked() {
         let m = CollisionMap::default();
         let w = m.window(TileCoord::new(0, 0, 0), -5);
-        assert!(w.get(TileCoord::new(0, 0, 0)).contains(CollisionFlags::BLOCKED));
+        assert!(
+            w.get(TileCoord::new(0, 0, 0))
+                .contains(CollisionFlags::BLOCKED)
+        );
     }
 
     #[test]

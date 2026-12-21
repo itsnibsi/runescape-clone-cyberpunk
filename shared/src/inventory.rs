@@ -193,7 +193,10 @@ mod tests {
         let mut c = Container::new(2);
         assert!(c.add(1, MAX_STACK, true));
         assert!(!c.add(1, 1, true), "one past the cap is refused");
-        assert!(!c.add(2, MAX_STACK + 1, true), "a count above the cap is refused");
+        assert!(
+            !c.add(2, MAX_STACK + 1, true),
+            "a count above the cap is refused"
+        );
         assert!(!c.add(2, u32::MAX, false));
         assert_eq!(c.get(0).map(|s| s.count), Some(MAX_STACK));
         assert_eq!(c.remove(0, u32::MAX), MAX_STACK);

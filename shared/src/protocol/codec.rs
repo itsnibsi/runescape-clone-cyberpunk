@@ -41,7 +41,8 @@ pub fn encode_frame<T: Serialize>(msg: &T) -> Result<Vec<u8>, CodecError> {
     if payload.len() > MAX_FRAME_BYTES {
         return Err(CodecError::FrameTooLarge(payload.len()));
     }
-    let prefix = u32::try_from(payload.len()).map_err(|_| CodecError::FrameTooLarge(payload.len()))?;
+    let prefix =
+        u32::try_from(payload.len()).map_err(|_| CodecError::FrameTooLarge(payload.len()))?;
     let mut frame = Vec::with_capacity(PREFIX_BYTES + payload.len());
     frame.extend_from_slice(&prefix.to_le_bytes());
     frame.extend_from_slice(&payload);

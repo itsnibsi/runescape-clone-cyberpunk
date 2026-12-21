@@ -61,7 +61,10 @@ pub fn find_path_avoiding(
     let width = usize::try_from(SEARCH_SIZE).unwrap_or(0);
     let index_of = |c: TileCoord| -> Option<usize> {
         // i64: `c` can come from an untrusted client, so `c.x - ox` must not overflow i32.
-        let (dx, dy) = (i64::from(c.x) - i64::from(ox), i64::from(c.y) - i64::from(oy));
+        let (dx, dy) = (
+            i64::from(c.x) - i64::from(ox),
+            i64::from(c.y) - i64::from(oy),
+        );
         let range = 0..i64::from(SEARCH_SIZE);
         let inside = range.contains(&dx) && range.contains(&dy);
         if !inside {
@@ -143,7 +146,10 @@ const NEIGHBOUR_ORDER: [Direction; 8] = [
 
 /// Squared distance; `i128` because coordinate differences near the `i32` limits square past `i64`.
 fn dist2(a: TileCoord, b: TileCoord) -> i128 {
-    let (dx, dy) = (i128::from(a.x) - i128::from(b.x), i128::from(a.y) - i128::from(b.y));
+    let (dx, dy) = (
+        i128::from(a.x) - i128::from(b.x),
+        i128::from(a.y) - i128::from(b.y),
+    );
     dx * dx + dy * dy
 }
 
