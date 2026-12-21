@@ -6,6 +6,7 @@ use shared::collision::CollisionFlags;
 use shared::content::Defs;
 use shared::coords::{Direction, TileCoord};
 use shared::map::{HEIGHT_STEP_METRES, WorldMap, read_squares};
+use shared::numeric::sat_i32;
 use shared::reach::Footprint;
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::path::Path;
@@ -54,7 +55,8 @@ impl Ground {
     }
     fn mean_metres(&self, x: i32, y: i32) -> f32 {
         let h = [(0, 0), (1, 0), (0, 1), (1, 1)].map(|(dx, dy)| self.corner(x + dx, y + dy));
-        h.iter().sum::<i32>() as f32 / 4.0 * HEIGHT_STEP_METRES
+        f32::from(i16::try_from(h.iter().sum::<i32>()).unwrap_or(i16::MAX)) / 4.0
+            * HEIGHT_STEP_METRES
     }
 }
 
@@ -70,13 +72,13 @@ fn read_ground(root: &Path) -> Result<Ground, Vec<Diagnostic>> {
             for (c, ch) in row.chars().enumerate() {
                 ground
                     .letters
-                    .insert((west + c as i32, south + SIZE - 1 - r as i32), ch);
+                    .insert((west + sat_i32(c), south + SIZE - 1 - sat_i32(r)), ch);
             }
         }
         for (r, row) in sq.heights.iter().enumerate() {
             for (c, h) in row.iter().enumerate().filter(|(_, h)| **h != 0) {
                 ground.corners.insert(
-                    (west + c as i32, south + SIZE - 1 - r as i32),
+                    (west + sat_i32(c), south + SIZE - 1 - sat_i32(r)),
                     i32::from(*h),
                 );
             }
@@ -300,7 +302,7 @@ pub fn run(
             .unwrap_or(0);
         r.warn(format!(
             "steep walk: {n} tile(s) over {bb}, up to {:.2} m a tile",
-            f32::from(max as i16) * HEIGHT_STEP_METRES,
+            f32::from(i16::try_from(max).unwrap_or(i16::MAX)) * HEIGHT_STEP_METRES,
             bb = bbox_text(bb)
         ));
     }
@@ -464,7 +466,7 @@ pub fn run(
         starts.sort_unstable();
         for s in starts {
             let mut len = 0;
-            while set.contains(&(s.0 + step.0 * len as i32, s.1 + step.1 * len as i32)) {
+            while set.contains(&(s.0 + step.0 * sat_i32(len), s.1 + step.1 * sat_i32(len))) {
                 len += 1;
             }
             if len >= PINCH_RUN {
