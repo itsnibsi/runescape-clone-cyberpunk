@@ -2,7 +2,6 @@
 
 from mathutils import Vector
 import math
-import numpy as np
 
 from . import art
 
@@ -103,8 +102,8 @@ def shopfront(m, w, d, kind, ox):
         inside = SHOPS[kind]
         m.panel("shop_" + inside, (rx, y - 0.02, 1.55), rest, 2.3)
         m.panel("board_" + kind, (ox, y - 0.19, 3.45), min(w - 1.3, 4.6), 0.82)
-        if kind in ("noodle", "bar", "moss"):  # a counter, stools and lanterns
-            m.box((rx, y - 0.35, 0.5), (rest, 0.7, 1.0), "rust" if kind == "noodle" else "black", top="steel")
+        if kind in ("noodle", "bar", "moss", "dumpling", "tea"):  # a counter, stools and lanterns
+            m.box((rx, y - 0.35, 0.5), (rest, 0.7, 1.0), "rust" if kind in ("noodle", "dumpling") else "black", top="steel")
             for i in range(3):
                 sx = rx - rest / 2 + (i + 0.5) * rest / 3
                 m.rod((sx, y - 1.05, 0.0), (sx, y - 1.05, 0.62), 0.05, "steel", 5)
@@ -130,7 +129,9 @@ def shopfront(m, w, d, kind, ox):
 
 # what is behind the glass of each kind of shop
 SHOPS = {"noodle": "noodle", "clinic": "clinic", "pawn": "goods", "optics": "screens", "moss": "goods",
-         "cells": "goods", "sleep": "red", "bar": "red", "repair": "goods", "games": "screens"}
+         "cells": "goods", "sleep": "red", "bar": "red", "repair": "goods", "games": "screens", "grocer": "produce",
+         "barber": "barber", "laundry": "laundry", "cloth": "clothes", "books": "books", "pharmacy": "clinic",
+         "tools": "tools", "dumpling": "noodle", "tea": "noodle", "radio": "screens", "pets": "goods", "shoes": "clothes"}
 BAY, TILE = 19.2, 25.6  # metres covered by one facade texture, across and up
 
 
@@ -247,33 +248,3 @@ def slab(m, mat, cx, cy, w, d, z0, z1):
     skin(m, mat, cx, cy, w, d, z0, z1)
     m.box((cx, cy, z0), (w + 0.3, d + 0.3, 0.35), "concrete")
     m.box((cx, cy, z1), (w + 0.2, d + 0.2, 0.6), "concrete")
-
-
-OUTLINES = {
-    "rect": [(-0.5, 0), (0.5, 0), (0.5, 1), (-0.5, 1)],
-    "arch": [(-0.5, 0), (0.5, 0)] + [(0.5 * math.cos(a), 0.66 + 0.34 * math.sin(a)) for a in np.linspace(0, math.pi, 9)],
-    "lancet": [(-0.5, 0), (0.5, 0), (0.5, 0.6), (0.3, 0.86), (0, 1), (-0.3, 0.86), (-0.5, 0.6)],
-    "round": [(0.5 * math.cos(a), 0.5 + 0.5 * math.sin(a)) for a in np.linspace(0, math.tau, 17)[:-1]],
-    "trapezoid": [(-0.5, 0), (0.5, 0), (0.28, 1), (-0.28, 1)],
-}
-
-
-def shaped_window(m, kind, x, y, z, w, h, lit, frame="paint"):
-    """A window standing proud of a front wall, its glass and frame in its own shape. `z` is the sill."""
-    pts = [(x + u * w, z + v * h) for u, v in OUTLINES[kind]]
-    mat = m.rng.choice(["win_lit", "win_lit_b"]) if lit else m.rng.choice(["win_dark", "win_dark_b"])
-    bm = m._bm(mat)
-    face = bm.faces.new([bm.verts.new((px, y - 0.06, pz)) for px, pz in pts])
-    layer = bm.loops.layers.uv.active
-    for loop, (px, pz) in zip(face.loops, pts):
-        loop[layer].uv = ((px - x) / w + 0.5, (pz - z) / h)
-    for (ax, az), (bx, bz) in zip(pts, pts[1:] + pts[:1]):
-        m.rod((ax, y - 0.09, az), (bx, y - 0.09, bz), 0.07, frame, 4)
-    m.box((x, y - 0.14, z - 0.06), (w + 0.3, 0.26, 0.1), "concrete")
-
-
-def shaped_floors(m, kind, w, y, base, floors, bays, ww, wh, lit_chance, frame="paint"):
-    for f in range(floors):
-        for b in range(bays):
-            x = -w / 2 + (b + 0.5) * w / bays
-            shaped_window(m, kind, x, y, base + f * FLOOR + 0.75, ww, wh, m.rng.random() < lit_chance, frame)

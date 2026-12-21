@@ -3,7 +3,7 @@
 from .config import CAT
 from .model import Model
 from .parts import (
-    FLOOR, GROUND_FLOOR, balcony, blade_sign, cables, drum, fire_stair, mast, on_side, pipes, screen, shaped_floors,
+    FLOOR, GROUND_FLOOR, balcony, blade_sign, cables, drum, fire_stair, mast, on_side, pipes, screen,
     skin, slab, street_level, tank,
 )
 
@@ -36,7 +36,6 @@ def tenement(m, w, d, h):
                 for k in range(5):
                     m.box((x - 1.6 + k * 0.8, front - 1.0, z + 0.95), (0.55, 0.05, r.uniform(0.6, 0.9)),
                           r.choice(["tarp_blue", "tarp_ochre", "iron_red", "paint", "iron_green"]))
-    shaped_floors(m, "arch", w - 1.0, front - 0.02, GROUND_FLOOR + 0.4, 3, 7, 1.25, 2.0, 0.45)
     for key, x in (("noodle", -w / 2 + 1.0), ("baths", -w * 0.08), ("loans", w / 2 - 1.0)):
         blade_sign(m, key, x, front, r.uniform(5.0, 7.0))
 
@@ -143,8 +142,6 @@ def brutalist(m, w, d, h):
     """A municipal megablock: ribbed concrete, open galleries round it, a painted block number, few windows."""
     front = -d / 2
     slab(m, "facade_bunker", 0, 0, w - 1.6, d - 1.6, GROUND_FLOOR + 0.4, h)
-    if not m.far:
-        shaped_floors(m, "trapezoid", w - 3.0, front + 0.78, GROUND_FLOOR + 0.6, 2, 5, 2.0, 1.9, 0.4, "concrete")
     z = GROUND_FLOOR + FLOOR * 3
     while z < h - 4:
         m.box((0, 0, z), (w, d, 0.3), "concrete")
@@ -176,8 +173,6 @@ def round_hotel(m, w, d, h):
     """Two white drums out of a terraced base, ringed with light, gardens gone wild on the ledges."""
     r, front = m.rng, -d / 2
     slab(m, "facade_white", 0, 0, w, d, GROUND_FLOOR + 0.4, 14.0)
-    if not m.far:
-        shaped_floors(m, "round", w - 1.0, front - 0.02, GROUND_FLOOR + 0.4, 2, 6, 1.9, 1.9, 0.5, "steel")
     slab(m, "facade_ribbon", 0, d * 0.08, w - 3, d - 5, 14.0, 20.0)
     for x, y, radius, tall in ((-2.0, -d * 0.14, 7.0, h), (3.0, d * 0.22, 6.0, h * 0.78)):
         drum(m, "facade_white", x, y, radius, 20.0, tall)
@@ -207,8 +202,6 @@ def works(m, w, d, h):
     """A plant still making something: tanks, ducts, chimneys, catwalks and lamps, hardly a window."""
     r, front = m.rng, -d / 2
     slab(m, "facade_loft", 0, 0, w, d * 0.86, GROUND_FLOOR + 0.4, h * 0.4)
-    if not m.far:
-        shaped_floors(m, "arch", w - 1.0, -d * 0.43 - 0.02, GROUND_FLOOR + 0.4, 2, 4, 3.0, 2.4, 0.3, "rust")
     slab(m, "facade_grey", -w * 0.2, d * 0.1, w * 0.5, d * 0.5, h * 0.4, h * 0.62)
     x, radius, tall = w * 0.22, 4.2, h * 0.3
     m.rod((x, -d * 0.16, h * 0.4), (x, -d * 0.16, h * 0.4 + tall), radius, "rust", 16)
@@ -250,8 +243,6 @@ def eaves(m, w, d, h):
         high = FLOOR * 3
         cy = step * 0.45
         skin(m, "facade_hive" if step % 3 else "facade_ochre", 0, cy, fw, fd, z, z + high)
-        if step == 0 and not m.far:
-            shaped_floors(m, "lancet", fw - 1.0, cy - fd / 2 - 0.02, z, 3, 8, 1.1, 2.2, 0.5, "iron_red")
         z += high
         m.box((0, cy, z), (fw + 0.4, fd + 0.4, 0.5), "iron_red")
         for side in (-1, 1):
@@ -280,26 +271,33 @@ def eaves(m, w, d, h):
 
 
 KINDS = {
-    "a": (tenement, 511, ["noodle", "pawn", "shut"]),
-    "b": (hive, 512, ["sleep", "cells", "noodle"]),
+    "a": (tenement, 511, ["noodle", "pawn", "grocer"]),
+    "b": (hive, 512, ["sleep", "cells", "laundry"]),
     "c": (corporate, 513, None),
-    "d": (stacked, 514, ["repair", "shut", "moss"]),
-    "e": (brutalist, 515, ["clinic", "shut", "games"]),
-    "f": (round_hotel, 516, ["optics", "bar", "games"]),
-    "g": (works, 517, ["cells", "repair", "shut"]),
-    "h": (eaves, 518, ["moss", "noodle", "bar"]),
+    "d": (stacked, 514, ["repair", "books", "moss"]),
+    "e": (brutalist, 515, ["clinic", "shut", "barber"]),
+    "f": (round_hotel, 516, ["optics", "bar", "cloth"]),
+    "g": (works, 517, ["tools", "radio", "shut"]),
+    "h": (eaves, 518, ["dumpling", "tea", "pharmacy"]),
 }
 
 
-def block(name, key, far):
+# the same buildings with other tenants, so a longer walk does not pass the same three doors
+OTHER_SHOPS = {"a": ["shoes", "tea", "shut"], "b": ["pets", "noodle", "pharmacy"], "d": ["tools", "grocer", "games"],
+               "e": ["books", "dumpling", "shoes"], "f": ["cloth", "barber", "pets"], "g": ["laundry", "pawn", "bar"],
+               "h": ["radio", "grocer", "optics"]}
+
+
+def block(name, key, far, shops=None):
     """One megablock; its far copy leaves out what cannot be seen from the district."""
-    w, d = CAT[name]["size"]
-    build, seed, shops = KINDS[key]
+    w, d = CAT[name.removesuffix("_2")]["size"]
+    build, seed, own = KINDS[key]
+    shops = shops or own
     m = Model(seed, far)
     if shops is not None:
         street_level(m, w, d, shops)
     else:
         m.box((0, 0, GROUND_FLOOR / 2), (w - 0.2, d - 0.2, GROUND_FLOOR), "black", faces=("front", "back", "left", "right"))
         m.box((0, 0, GROUND_FLOOR + 0.2), (w, d, 0.4), "concrete")
-    build(m, w, d, CAT[name]["h"])
+    build(m, w, d, CAT[name.removesuffix("_2")]["h"])
     m.save(f"far_{key}" if far else name)

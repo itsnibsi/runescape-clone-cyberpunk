@@ -212,20 +212,20 @@ note = "Ride in, second shot: past the solar field, where it fades."
 [[anchor]]
 key = "anchor.city.gate"
 alias = "city"
-x = 891
-y = 48
-note = "The City, where the Line ends."
+x = 918
+y = 50
+note = "The City, inside the Great Gate where the Line ends."
 
 [[anchor]]
 key = "anchor.city.junction"
 alias = "founders"
-x = 952
-y = 55
-note = "Founders Road at Cistern Street, in the City."
+x = 1004
+y = 46
+note = "The middle of the Procession, in the City."
 
 [[anchor]]
 key = "anchor.city.undercroft"
 alias = "undercroft"
-x = 907
-y = 80
-note = "The City's market under the viaduct."
+x = 1001
+y = 140
+note = "The court market of sector one, in the City."

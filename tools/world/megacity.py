@@ -1,5 +1,5 @@
 """The megacity prototype district, as data, checked the way a city engineer would check it, then written out for the
-workbench and for the game (`megacity_game.py`).
+workbench. The game has the Axis instead (`axis_game.py`).
 
     python tools/world/megacity.py            check, write layout.json, the workbench set and the plan drawing
     blender -b --python tools/blender/megacity_kit.py -- client/models/city
@@ -16,7 +16,6 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-import megacity_game  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "client/models/city"
@@ -36,7 +35,10 @@ POLE_SPAN_MAX = 40.0
 VIADUCT_CLEAR = 4.8
 MIN_CLEAR_LANE = 3.0  # an emergency vehicle gets through any blockage
 
-SIZE = (128.0, 112.0)
+SIZE = (128.0, 112.0)  # the laid-out core, which the rules below inspect
+# What can be walked: the core and the blocks round it, out to the four gates the main roads end in.
+BOUNDS = (0, -32, 176, 144)  # x0, z0, x1, z1
+GATE_DEPTH = 8.0
 HIGHWAY_UNDERSIDE = 11.8
 
 # Rectangles are (x0, z0, x1, z1).
@@ -61,11 +63,11 @@ CROSSINGS = [  # zebra crossings, across the carriageway
     (60, 44.8, 67, 47.6), (60, 62.4, 67, 65.2),
 ]
 
-# The two main roads go on into the city: painted and walked by the traffic, not inspected.
+# The two main roads run on past the laid-out core to the gates: painted and walked by the traffic, not inspected.
 BEYOND = {
-    "roads": [(-240, 48, 0, 62), (128, 48, 370, 62), (60, -240, 67, 0), (60, 112, 67, 340)],
-    "footways": [(-240, 44, 0, 48), (-240, 62, 0, 66), (128, 44, 370, 48), (128, 62, 370, 66),
-                 (57, -240, 60, 0), (67, -240, 70, 0), (57, 112, 60, 340), (67, 112, 70, 340)],
+    "roads": [(128, 48, 176, 62), (60, -32, 67, 0), (60, 112, 67, 144)],
+    "footways": [(128, 44, 176, 48), (128, 62, 176, 66), (57, -32, 60, 0), (67, -32, 70, 0), (57, 112, 60, 144),
+                 (67, 112, 70, 144)],
 }
 
 # Model catalogue: footprint (width, depth) in metres at turn 0, height, and what kind of thing it is.
@@ -81,6 +83,8 @@ CATALOG = {
     "mega_h": {"size": (20.0, 31.0), "h": 58.0, "kind": "building"},
     "tower_dead": {"size": (22.0, 36.0), "h": 115.0, "kind": "building"},
     "tower_corp": {"size": (16.0, 36.0), "h": 150.0, "kind": "building"},
+    "gate_road": {"size": (14.6, 8.0), "h": 22.0, "kind": "gate"},
+    "gate_street": {"size": (8.6, 8.0), "h": 12.0, "kind": "gate"},
     "tower_far": {"size": (30.0, 30.0), "h": 190.0, "kind": "skyline"},
     "tower_far_b": {"size": (40.0, 26.0), "h": 140.0, "kind": "skyline"},
     "tower_far_c": {"size": (34.0, 34.0), "h": 280.0, "kind": "skyline"},
@@ -165,8 +169,22 @@ def design():
     d.put("holo_koi", 48.0, 47.0, "S", up=19.0)  # light in the air over the junction
     d.put("holo_ring", 39.0, 68.0, "S", up=27.0)
 
-    # ---- Above the street: the expressway over Founders Road, and bridges between the blocks.
-    for k in range(-8, 15):
+    # ---- Where the roads leave: a tunnel house over each, so traffic goes somewhere and comes from somewhere.
+    x0, z0, x1, z1 = BOUNDS
+    d.put("gate_road", x0 + GATE_DEPTH / 2, 55.0, "E")
+    d.put("gate_road", x1 - GATE_DEPTH / 2, 55.0, "W")
+    d.put("gate_street", 63.5, z0 + GATE_DEPTH / 2, "S")
+    d.put("gate_street", 63.5, z1 - GATE_DEPTH / 2, "N")
+
+    # The footways end at a cordon, so nobody walks into the edge of the map.
+    for z in (45.0, 47.0, 63.0, 65.0):
+        d.put("barrier", x1 - 0.4, z, "W")
+    for x in (58.5, 68.5):
+        d.put("barrier", x, z0 + 0.4, "S")
+        d.put("barrier", x, z1 - 0.4, "N")
+
+    # ---- Above the street: the expressway over Founders Road, from gate to gate, and bridges between the blocks.
+    for k in range(1, 8):
         d.put("highway", -7.0 + k * 24.0, 55.0, "S")
     # The Line's city service: a beam over Cistern Street, pylons on the west footway, a station south of the junction.
     for k in range(-9, 12):
@@ -196,13 +214,13 @@ def design():
 
     # ---- Street furniture and lights: lamps on the footway behind the kerb, arm over the road, staggered.
     north_kerb, south_kerb = 48.0, 62.0
-    for x in [21.0, 46.0, 76.0, 101.0, 124.0]:
+    for x in [21.0, 46.0, 76.0, 101.0, 124.0, 147.0, 168.0]:
         d.put("streetlight", x, north_kerb - 0.65, "S")
-    for x in [33.5, 52.5, 85.5, 112.0]:
+    for x in [33.5, 52.5, 85.5, 112.0, 138.0, 164.0]:
         d.put("streetlight", x, south_kerb + 0.65, "N")
-    for z in [12.0, 36.0]:
+    for z in [-16.0, 12.0, 36.0]:
         d.put("streetlight", 67.0 + 0.65, z, "W")
-    for z in [80.0, 108.0]:
+    for z in [80.0, 108.0, 132.0]:
         d.put("streetlight", 60.0 - 0.65, z, "E")
     for x in [18.0, 58.0, 80.0, 118.0]:
         d.put("drain", x, 48.25, "S")
@@ -231,7 +249,7 @@ def design():
             a = i / n * math.tau + r.uniform(-0.1, 0.1)
             x = 64 + math.cos(a) * (ring + 40 + r.uniform(-spread, spread) / 3)
             z = 56 + math.sin(a) * (ring + 30 + r.uniform(-spread, spread) / 3)
-            if 55 < x < 73 or 40 < z < 70:
+            if 55 < x < 73 or 40 < z < 70 or x < -20:  # west is open water
                 continue  # the two main roads run out of sight between them
             model = r.choice(["tower_far", "tower_far", "tower_far_b", "tower_far_b", "tower_far_c" if ring > 120 else "tower_far_b"])
             d.put(model, round(x, 1), round(z, 1), "S" if z < 56 else "N")
@@ -329,7 +347,7 @@ def inspect(d):
     fail = faults.append
     carriage = [c["rect"] for c in CARRIAGEWAYS]
     name = lambda i: f"{i['model']} at ({i['x']:.1f}, {i['z']:.1f})"
-    solid = [i for i in d.items if CATALOG[i["model"]]["kind"] not in ("flat", "skyline", "viaduct", "elevated")]
+    solid = [i for i in d.items if CATALOG[i["model"]]["kind"] not in ("flat", "skyline", "viaduct", "elevated", "gate")]
 
     for n, a in enumerate(solid):
         for b in solid[n + 1:]:
@@ -339,7 +357,7 @@ def inspect(d):
     for i in d.items:
         cat, r = CATALOG[i["model"]], footprint(i)
         kind = cat["kind"]
-        if kind not in ("flat", "wreck", "barrier", "viaduct", "skyline", "elevated") and hits_any(r, carriage):
+        if kind not in ("flat", "wreck", "barrier", "viaduct", "skyline", "elevated", "gate") and hits_any(r, carriage):
             fail(f"in the road: {name(i)}")
         if kind in ("lamp", "pole", "signal", "prop", "stall", "fronted") and hits_any(r, CROSSINGS, 0.0):
             fail(f"on a crossing: {name(i)}")
@@ -368,12 +386,12 @@ def inspect(d):
             hit = None
             for k in range(1, 30):
                 p = (i["x"] + fx * k * 0.1, i["z"] + fz * k * 0.1)
-                if hits_any((p[0] - 0.01, p[1] - 0.01, p[0] + 0.01, p[1] + 0.01), carriage, 0.0):
+                if hits_any((p[0] - 0.01, p[1] - 0.01, p[0] + 0.01, p[1] + 0.01), carriage + BEYOND["roads"], 0.0):
                     hit = k * 0.1
                     break
             if hit is None or not (LAMP_KERB_SETBACK[0] <= hit <= LAMP_KERB_SETBACK[1] + 0.05):
                 fail(f"lamp not behind a kerb with its arm over the road: {name(i)} ({hit})")
-            if not any(inside((i["x"], i["z"]), s) for s in FOOTWAYS):
+            if not any(inside((i["x"], i["z"]), s) for s in FOOTWAYS + BEYOND["footways"]):
                 fail(f"lamp not on a footway: {name(i)}")
 
     # Up in the air: the expressway's piers stand in the median clear of junctions and crossings, its deck clears the
@@ -384,7 +402,7 @@ def inspect(d):
         if i["model"].startswith("highway"):
             x, z = i["x"] - 12.0, i["z"]
             pier = (x - 0.6, z - 0.45, x + 0.6, z + 0.45)
-            if 0 <= x <= SIZE[0]:
+            if BOUNDS[0] + GATE_DEPTH <= x <= BOUNDS[2] - GATE_DEPTH:
                 if pier[1] < median[1] or pier[3] > median[3]:
                     fail(f"highway pier outside the median at x {x}")
                 if hits_any(pier, CROSSINGS + [c["rect"] for c in CARRIAGEWAYS if c["axis"] == "z"], 0.0):
@@ -472,36 +490,38 @@ def inspect(d):
 
 
 def backdrop():
-    """Blocks round the district so no street ends in nothing. Looked at, never walked, so not inspected."""
+    """The blocks round the core. Those inside the bounds are walked among; the rest is only looked at. West of the
+    district there is nothing but the flooded flats the causeway crosses."""
     r = random.Random(7)
     blocks = [f"mega_{k}" for k in "abcdefgh"]
     out = []
 
     def row(start, end, fixed, along_x, face):
         at = start
+        last = ""
         while at < end:
-            model = r.choice(blocks)
+            model = r.choice([b for b in blocks if b != last])
+            last = model
             w = CATALOG[model]["size"][0]
             x, z = (at + w / 2, fixed) if along_x else (fixed, at + w / 2)
             # Streets stay open through the backdrop.
             road = any((c["axis"] == "z" and along_x and c["rect"][0] - w / 2 - 3 < x < c["rect"][2] + w / 2 + 3) or
                        (c["axis"] == "x" and not along_x and c["name"] == "Founders Road" and 46 - w / 2 < z < 64 + w / 2)
                        for c in CARRIAGEWAYS)
-            if not road:
+            if not road and x - w / 2 >= 0.0:
                 out.append({"model": model, "x": x, "z": z, "turn": FACE[face], "up": 0.0})
             at += w + r.uniform(0.0, 2.0)
 
     # turn is chosen so the detailed front looks in at the district
     row(-48, 180, -15.0, True, "S")
     row(-40, 170, 130.0, True, "N")
-    row(-32, 112, -30.0, False, "E")
     row(-32, 112, 147.0, False, "W")
 
     # Behind those, block after block: no bare ground between here and the haze.
     def clear(x, z):
         in_district = -62 < x < 190 and -44 < z < 156
         on_road = 34 < z < 76 or 47 < x < 80
-        return not in_district and not on_road
+        return x > -20 and not in_district and not on_road
 
     z = -190.0
     while z < 300:
@@ -514,7 +534,7 @@ def backdrop():
             x += 30.0
         z += 42.0
     # Something vast stands across the far end of every street, so no vista ends in empty sky.
-    for x, z in [(-260.0, 55.0), (390.0, 55.0), (63.5, -240.0), (63.5, 340.0)]:
+    for x, z in [(390.0, 55.0), (63.5, -240.0), (63.5, 340.0)]:
         out.append({"model": "tower_far_c", "x": x, "z": z, "turn": 0, "up": 0.0})
     return out
 
@@ -536,7 +556,7 @@ def plan_svg(d):
         rect(c, "none", "#C9CBC4", 'stroke-dasharray="3 3"')
     colours = {"building": "#59483D", "lamp": "#FF9D43", "pole": "#C9CBC4", "signal": "#E04A3A", "wreck": "#8a5a3c",
                "barrier": "#E04A3A", "utility": "#68705B", "stall": "#FFC98A", "fronted": "#00D9D0", "viaduct": "#394047",
-               "prop": "#9a9a90", "flat": "#111", "elevated": "#9aa4ae"}
+               "prop": "#9a9a90", "flat": "#111", "elevated": "#9aa4ae", "gate": "#2b3138"}
     for i in d.items:
         kind = CATALOG[i["model"]]["kind"]
         if kind == "skyline":
@@ -602,9 +622,22 @@ def lights(d):
     return [[round(v, 2) if isinstance(v, float) else v for v in row] for row in out]
 
 
+def walked(item):
+    """Whether a backdrop block stands inside the bounds, where someone walks up to it."""
+    return overlap(footprint(item), BOUNDS)
+
+
+def dress(item, n):
+    """A near block gets its full model, every other one with different tenants; a far one the light copy."""
+    if not walked(item):
+        return {**item, "model": item["model"].replace("mega_", "far_")}
+    other = n % 2 and item["model"] != "mega_c"
+    return {**item, "model": item["model"] + "_2" if other else item["model"]}
+
+
 def set_json(d):
     items = [{"model": f"{MODEL_DIR}/ground.glb", "at": [0, 0]}, {"model": f"{MODEL_DIR}/wires.glb", "at": [0, 0]}]
-    far = [{**i, "model": i["model"].replace("mega_", "far_")} for i in backdrop()]
+    far = [dress(i, n) for n, i in enumerate(backdrop())]
     for i in d.items + far:
         items.append({"model": f"{MODEL_DIR}/{i['model']}.glb", "at": [round(i["x"], 2), round(i["z"], 2)],
                       "turn": i["turn"], "up": i["up"]})
@@ -623,18 +656,21 @@ def life(d):
         lanes.append({"a": a, "b": b, "kinds": kinds, "spacing": spacing, "speed": speed,
                       **({"signal": signal, "stop": stop} if signal else {})})
 
+    # Every road lane runs from inside one gate to inside another. `along` turns a coordinate into metres down the lane.
+    x0, z0, x1, z1 = BOUNDS
+    west, east, north, south = x0 + 2.0, x1 - 2.0, z0 + 2.0, z1 - 2.0
     for z in (57.1, 60.4):
-        lane([-150, 0.0, z], [280, 0.0, z], street, 24.0, 9.0, "ew", 150 + 55.6)
+        lane([west, 0.0, z], [east, 0.0, z], street, 24.0, 9.0, "ew", 55.6 - west)
     for z in (49.6, 52.9):
-        lane([280, 0.0, z], [-150, 0.0, z], street, 24.0, 9.0, "ew", 280 - 71.4)
-    lane([61.75, 0.0, -150], [61.75, 0.0, 260], street, 30.0, 8.0, "ns", 150 + 44.2)
-    lane([65.25, 0.0, 260], [65.25, 0.0, -150], street, 30.0, 8.0, "ns", 260 - 65.8)
-    for z in (50.6, 53.2):
-        lane([280, 13.4, z], [-190, 13.4, z], fast, 38.0, 19.0)
-    for z in (56.8, 59.4):
-        lane([-190, 13.4, z], [280, 13.4, z], fast, 38.0, 19.0)
-    for x, z0, z1 in ((10.0, 1.0, 108.0),):
-        lane([x, 9.0, z0], [x, 9.0, z1], ["trike"], 40.0, 4.0)
+        lane([east, 0.0, z], [west, 0.0, z], street, 24.0, 9.0, "ew", east - 71.4)
+    lane([61.75, 0.0, north], [61.75, 0.0, south], street, 30.0, 8.0, "ns", 44.2 - north)
+    lane([65.25, 0.0, south], [65.25, 0.0, north], street, 30.0, 8.0, "ns", south - 65.8)
+    # Inside the parapets (49.75 and 60.25): trucks keep to the outer lanes, so two never pass side by side.
+    light = [k for k in fast if not k.startswith("truck")]
+    for z, kinds in ((51.2, fast), (53.75, light)):
+        lane([east, 13.4, z], [west, 13.4, z], kinds, 38.0, 19.0)
+    for z, kinds in ((56.25, light), (58.8, fast)):
+        lane([west, 13.4, z], [east, 13.4, z], kinds, 38.0, 19.0)
 
     trains = [{"a": [61.75, 19.45, -220], "b": [61.75, 19.45, 320], "cars": 4, "speed": 16.0, "stop": 79.0, "offset": 285.0},
               {"a": [65.25, 19.45, 320], "b": [65.25, 19.45, -220], "cars": 4, "speed": 16.0, "stop": 79.0, "offset": 205.0}]
@@ -650,11 +686,11 @@ def life(d):
     # People's beats: a line they go up and down, how wide they spread, how many.
     walkers = [
         {"path": [[0, 46.0], [58.0, 46.0]], "spread": 0.8, "count": 7},
-        {"path": [[68.5, 45.9], [127, 45.9]], "spread": 0.7, "count": 8},
+        {"path": [[68.5, 45.9], [172, 45.9]], "spread": 0.7, "count": 12},
         {"path": [[1, 63.7], [58.0, 63.7]], "spread": 0.6, "count": 11},
-        {"path": [[68.5, 63.7], [127, 63.7]], "spread": 0.6, "count": 6},
-        {"path": [[58.1, 1], [58.1, 111]], "spread": 0.3, "count": 8},
-        {"path": [[68.0, 1], [68.0, 111]], "spread": 0.3, "count": 7},
+        {"path": [[68.5, 63.7], [172, 63.7]], "spread": 0.6, "count": 10},
+        {"path": [[58.1, -30], [58.1, 142]], "spread": 0.3, "count": 12},
+        {"path": [[68.0, -30], [68.0, 142]], "spread": 0.3, "count": 11},
         {"path": [[11.2, 2], [11.2, 40]], "spread": 0.8, "count": 6},
         {"path": [[11.2, 70], [11.2, 100]], "spread": 0.8, "count": 8},
         {"path": [[18, 11.2], [57, 11.2]], "spread": 0.5, "count": 4},
@@ -718,10 +754,7 @@ def main():
     set_data = set_json(d)
     SET_FILE.write_text(json.dumps(set_data, indent=1), encoding="utf8")
     PLAN_FILE.write_text(plan_svg(d), encoding="utf8")
-    game_faults = megacity_game.write(sys.modules[__name__], d, set_data, life(d))
-    for f in game_faults:
-        print("FAULT", f)
-    return 1 if faults or game_faults else 0
+    return 1 if faults else 0
 
 
 if __name__ == "__main__":

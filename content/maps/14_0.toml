@@ -4,1728 +4,320 @@ square = { x = 14, y = 0 }
 
 [ground]
 rows = [
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "cccccccccccccccccggggggggggggggggggggggggggggggggggggggggggcgggg",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 ]
 
 [[object]]
-key = "object.city_rail"
-x = 956
-y = 1
-rot = 1
-
-[[object]]
-key = "object.city_pole_1x1"
-x = 915
-y = 2
-rot = 0
-
-[[object]]
-key = "object.city_pole_1x1"
-x = 933
-y = 2
-rot = 0
-
-[[object]]
-key = "object.city_pole_1x1"
-x = 952
-y = 2
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 2
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 3
-rot = 0
-
-[[object]]
-key = "object.city_food_stall_3x3"
-x = 908
-y = 3
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 3
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 4
-rot = 0
-
-[[object]]
-key = "object.city_parts_stall_2x4"
-x = 904
-y = 4
-rot = 0
-
-[[object]]
-key = "object.city_estate_20x31"
-x = 913
-y = 4
-rot = 0
-
-[[object]]
-key = "object.city_stacks_20x31"
-x = 933
-y = 4
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 4
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 5
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 5
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 6
-rot = 0
-
-[[object]]
-key = "object.city_rail"
+key = "object.city_billboard"
 x = 956
 y = 6
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 7
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 956
-y = 7
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 8
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 953
-y = 8
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 8
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 9
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 902
-y = 9
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 903
-y = 9
-rot = 0
-
-[[object]]
-key = "object.city_parts_stall_3x3"
-x = 908
-y = 9
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 911
-y = 9
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 953
-y = 9
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 9
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 10
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 902
-y = 10
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 903
-y = 10
-rot = 0
-
-[[object]]
-key = "object.city_food_stall_2x4"
-x = 904
-y = 10
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 911
-y = 10
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 10
-rot = 1
-
-[[object]]
-key = "object.city_block"
+key = "object.city_g_14x16"
 x = 900
 y = 11
 rot = 0
 
 [[object]]
-key = "object.city_block"
-x = 902
-y = 11
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 903
-y = 11
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 911
-y = 11
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 11
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 12
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 902
-y = 12
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 903
-y = 12
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 911
-y = 12
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 12
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 13
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 13
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 14
-rot = 0
-
-[[object]]
-key = "object.city_food_stall_3x3"
-x = 908
-y = 14
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 14
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 15
-rot = 0
-
-[[object]]
-key = "object.city_parts_stall_2x4"
-x = 904
-y = 15
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 15
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 16
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 16
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 17
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 17
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 18
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 18
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 19
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 19
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 20
-rot = 0
-
-[[object]]
-key = "object.city_lamp_1x1"
-x = 955
-y = 20
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 20
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 21
-rot = 0
-
-[[object]]
-key = "object.city_parts_stall_3x3"
-x = 908
-y = 21
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 21
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 22
-rot = 0
-
-[[object]]
-key = "object.city_food_stall_2x4"
-x = 904
-y = 22
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 22
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 23
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 23
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 24
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 24
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 25
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 25
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 26
-rot = 0
-
-[[object]]
-key = "object.city_food_stall_3x3"
-x = 908
-y = 26
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 26
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 27
-rot = 0
-
-[[object]]
-key = "object.city_parts_stall_2x4"
-x = 904
-y = 27
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 27
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 28
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 28
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 29
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 902
-y = 29
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 903
-y = 29
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 911
-y = 29
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 29
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 30
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 902
-y = 30
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 903
-y = 30
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 911
-y = 30
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 30
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 31
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 31
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 32
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 32
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 33
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 33
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 34
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 953
-y = 34
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 34
-rot = 1
-
-[[object]]
-key = "object.city_pole_1x1"
-x = 899
-y = 35
-rot = 0
-
-[[object]]
-key = "object.city_pole_1x1"
-x = 927
-y = 35
-rot = 0
-
-[[object]]
-key = "object.city_pole_1x1"
-x = 952
-y = 35
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 953
-y = 35
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 35
-rot = 1
-
-[[object]]
-key = "object.city_lamp_1x1"
-x = 929
-y = 38
-rot = 0
-
-[[object]]
-key = "object.city_lamp_1x1"
-x = 948
-y = 38
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 896
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 897
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 898
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 899
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 900
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 901
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 902
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 903
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 904
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 905
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 906
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 907
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 908
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 909
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 910
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 911
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 912
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 913
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 914
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 915
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 916
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 917
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 918
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 919
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 920
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 921
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
+key = "object.city_2s_16x16"
 x = 922
-y = 39
-rot = 2
+y = 11
+rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 923
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 924
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 925
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 926
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 927
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 928
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 929
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 930
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 931
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 932
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 933
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 934
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 935
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 936
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 937
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
+key = "object.city_2s_14x16"
 x = 938
-y = 39
-rot = 2
+y = 11
+rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 939
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 940
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 941
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 942
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 943
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 944
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 945
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 946
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 947
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 948
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 949
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 950
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 951
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_rail"
-x = 955
-y = 39
-rot = 2
-
-[[object]]
-key = "object.city_block"
+key = "object.city_g_14x2"
 x = 900
-y = 45
+y = 27
 rot = 0
 
 [[object]]
-key = "object.city_block"
-x = 901
-y = 45
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 924
-y = 45
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 925
-y = 45
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 948
-y = 45
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 949
-y = 45
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 900
-y = 46
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 901
-y = 46
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 924
-y = 46
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 925
-y = 46
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 948
-y = 46
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 949
-y = 46
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 896
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 897
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 898
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 899
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 900
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 901
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 902
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 903
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 904
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 905
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 906
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 907
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 908
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 909
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 910
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 911
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 912
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 913
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 914
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 915
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 916
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 917
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 918
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 919
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 920
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 921
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
+key = "object.city_2s_16x4"
 x = 922
-y = 52
+y = 27
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 923
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 924
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 925
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 926
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 927
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 928
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 929
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 930
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 931
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 932
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 933
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 934
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 935
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 936
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 937
-y = 52
-rot = 0
-
-[[object]]
-key = "object.city_rail"
+key = "object.city_2s_14x4"
 x = 938
-y = 52
+y = 27
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 939
-y = 52
+key = "object.city_terminal"
+x = 958
+y = 34
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 940
-y = 52
+key = "object.rail"
+x = 896
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 941
-y = 52
+key = "object.rail"
+x = 897
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 942
-y = 52
+key = "object.rail"
+x = 898
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 943
-y = 52
+key = "object.rail"
+x = 899
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 944
-y = 52
+key = "object.rail"
+x = 900
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 945
-y = 52
+key = "object.rail"
+x = 901
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 946
-y = 52
+key = "object.rail"
+x = 902
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 947
-y = 52
+key = "object.rail"
+x = 903
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 948
-y = 52
+key = "object.rail"
+x = 904
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 949
-y = 52
+key = "object.rail"
+x = 905
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 950
-y = 52
+key = "object.rail"
+x = 906
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 951
-y = 52
+key = "object.rail"
+x = 907
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 955
-y = 52
+key = "object.rail"
+x = 908
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_lamp_1x1"
-x = 917
-y = 53
+key = "object.rail"
+x = 909
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_lamp_1x1"
-x = 942
-y = 53
+key = "object.rail"
+x = 910
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_hydrant_1x1"
-x = 951
-y = 54
+key = "object.rail"
+x = 911
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_pole_1x1"
-x = 913
-y = 55
-rot = 0
-
-[[object]]
-key = "object.city_pole_1x1"
-x = 939
-y = 55
-rot = 0
-
-[[object]]
-key = "object.city_bin_1x1"
-x = 943
-y = 55
-rot = 0
-
-[[object]]
-key = "object.city_pole_1x1"
-x = 954
-y = 55
-rot = 0
-
-[[object]]
-key = "object.city_vending"
-x = 935
-y = 56
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 56
-rot = 1
-
-[[object]]
-key = "object.city_pole_1x1"
+key = "object.rail"
 x = 912
-y = 57
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_tenement_20x31"
+key = "object.rail"
 x = 913
-y = 57
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_market_tower_20x31"
-x = 933
-y = 57
+key = "object.rail"
+x = 914
+y = 46
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 956
-y = 57
-rot = 1
+key = "object.rail"
+x = 915
+y = 46
+rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 956
+key = "object.rail"
+x = 916
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 917
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 918
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 919
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 920
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 921
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 922
+y = 46
+rot = 0
+
+[[object]]
+key = "object.rail"
+x = 923
+y = 46
+rot = 0
+
+[[object]]
+key = "object.station_city"
+x = 918
+y = 49
+rot = 0
+
+[[object]]
+key = "object.city_terminal"
+x = 958
 y = 58
-rot = 1
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 59
-rot = 1
-
-[[object]]
-key = "object.city_generator_2x3"
-x = 909
-y = 60
 rot = 0
 
 [[object]]
-key = "object.city_block"
-x = 953
-y = 60
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 60
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 902
-y = 61
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 903
-y = 61
-rot = 0
-
-[[object]]
-key = "object.city_vending"
-x = 904
-y = 61
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 911
-y = 61
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 953
-y = 61
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 61
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 902
-y = 62
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 903
-y = 62
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 904
-y = 62
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 911
-y = 62
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = 62
-rot = 1
-
-[[object]]
-key = "object.city_rail"
-x = 956
+key = "object.city_2n_16x16"
+x = 922
 y = 63
-rot = 1
+rot = 0
 
-[[npc]]
-key = "npc.city_resident"
-x = 926
-y = 1
-wander = 6
-
-[[npc]]
-key = "npc.city_toolman"
-x = 907
-y = 11
-
-[[npc]]
-key = "npc.city_cook"
-x = 907
-y = 23
-
-[[npc]]
-key = "npc.city_resident"
-x = 954
-y = 30
-route = [[954, 4]]
-
-[[npc]]
-key = "npc.city_porter"
-x = 907
-y = 32
-route = [[907, 2]]
+[[object]]
+key = "object.city_2n_14x16"
+x = 938
+y = 63
+rot = 0
 
 [[npc]]
 key = "npc.city_watcher"
-x = 954
-y = 34
+x = 956
+y = 24
 wander = 2
 
 [[npc]]
-key = "npc.city_child"
-x = 937
-y = 36
-wander = 4
-
-[[npc]]
-key = "npc.city_resident"
-x = 900
-y = 37
-route = [[951, 37]]
-
-[[npc]]
-key = "npc.city_commuter"
-x = 898
-y = 54
-route = [[950, 53]]
-
-[[npc]]
-key = "npc.city_runner"
-x = 953
-y = 54
-route = [[953, 37]]
-
-[[npc]]
-key = "npc.city_busker"
-x = 951
-y = 55
-wander = 1
+key = "npc.city_warden"
+x = 930
+y = 58
+wander = 2

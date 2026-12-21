@@ -22,9 +22,10 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - New to try: the world map (`M`), search in the bank, Settings > Graphics, the pointer changing over dogs, people and loot.
 
 ## Waiting for you
-- **Play the City** (`world/megacity.md`): `::tele city` in the game, or ride the Line there. Districts, traffic with
-  guard rails and crossings, monorail, 32 people with a bank, clinic, stalls and examines. Judge the look and feel;
-  every name and line is a placeholder for you.
+- **Look at the Lantern Stair** (`::tele undercroft`, then walk east to the Stall Court, `world/city/sectors/s1-tenements.md`): landmark C is in, the old shacks are gone from sector 1's courts, stalls and benches follow the brief. Judge the stair's look and scale. All its new props are in too, and sector 1 is a workbench set: `& $env:GODOT --path client res://workbench.tscn -- --set=sector1.json`, then Walk (no server). Not committed.
+- **Play Phase A of `plans/2026-12-20-city-properly.md`** (`::tele city`, launch twice, even two at once): the freeze should be gone, the City should look and run as before. Then approve Phase B (sector briefs and reference sheets, sector 1 first). Not committed.
+- **Play the new City** (`world/megacity.md`): `::tele city`, zoom in to look up. The whole Axis, textured, with sky traffic, monorail,
+  people, shops and sounds. Judge scale, look, sound and speed; names and lines are yours to replace. Not committed.
 - **Walk under the underpass and ride over it** (`plans/2026-12-20-underpass.md`, playtest): `::tele -100 40` and walk through the cut; `::arrive` and watch the tram climb the embankment. Judge the look, the ramps and the cut.
 - **Re-judge the market pilot and Brakeman's Cross** (`plans/2026-12-20-places-in-order.md`, in progress): step-0 fixes are in — board moved to the crossing, cart is now a full-size car, intro shot 2 shows the solar field, market stalls/lamps moved to the edges. Cokeworks and Pleasant Acres follow once you pass them.
 - **Read `world/art-direction.md`, `art-direction-references.md` and the boards (`art-direction-board*.png`)**: the look, its references and six visual boards; the market-town pilot waits on your yes.

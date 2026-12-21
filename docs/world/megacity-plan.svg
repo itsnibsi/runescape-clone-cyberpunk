@@ -66,15 +66,18 @@
 <rect x="816.0" y="528.0" width="160.0" height="248.0" fill="#59483D" stroke="#000" />
 <line x1="896.0" y1="528.0" x2="896.0" y2="518.4" stroke="#F05BCE" stroke-width="2"/>
 <text x="819.0" y="541.0" fill="#C9CBC4">mega_g</text>
-<rect x="-1688.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="-1496.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="-1304.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="-1112.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="-920.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="-728.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="-536.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="-344.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="-152.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
+<rect x="-0.0" y="381.6" width="64.0" height="116.8" fill="#2b3138" stroke="#000" />
+<rect x="1344.0" y="381.6" width="64.0" height="116.8" fill="#2b3138" stroke="#000" />
+<rect x="473.6" y="-256.0" width="68.8" height="64.0" fill="#2b3138" stroke="#000" />
+<rect x="473.6" y="1088.0" width="68.8" height="64.0" fill="#2b3138" stroke="#000" />
+<rect x="1402.4" y="352.0" width="4.8" height="16.0" fill="#E04A3A" stroke="#000" />
+<rect x="1402.4" y="368.0" width="4.8" height="16.0" fill="#E04A3A" stroke="#000" />
+<rect x="1402.4" y="496.0" width="4.8" height="16.0" fill="#E04A3A" stroke="#000" />
+<rect x="1402.4" y="512.0" width="4.8" height="16.0" fill="#E04A3A" stroke="#000" />
+<rect x="460.0" y="-255.2" width="16.0" height="4.8" fill="#E04A3A" stroke="#000" />
+<rect x="460.0" y="1146.4" width="16.0" height="4.8" fill="#E04A3A" stroke="#000" />
+<rect x="540.0" y="-255.2" width="16.0" height="4.8" fill="#E04A3A" stroke="#000" />
+<rect x="540.0" y="1146.4" width="16.0" height="4.8" fill="#E04A3A" stroke="#000" />
 <rect x="40.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
 <rect x="232.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
 <rect x="424.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
@@ -82,13 +85,6 @@
 <rect x="808.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
 <rect x="1000.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
 <rect x="1192.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="1384.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="1576.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="1768.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="1960.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="2152.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="2344.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
-<rect x="2536.0" y="396.0" width="192.0" height="88.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
 <rect x="484.0" y="-1864.0" width="48.0" height="208.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
 <rect x="484.0" y="-1656.0" width="48.0" height="208.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
 <rect x="484.0" y="-1448.0" width="48.0" height="208.0" fill="#9aa4ae" stroke="#000" fill-opacity="0.45"/>
@@ -181,6 +177,10 @@
 <line x1="808.0" y1="385.2" x2="808.0" y2="394.8" stroke="#F05BCE" stroke-width="2"/>
 <rect x="990.4" y="377.2" width="3.2" height="3.2" fill="#FF9D43" stroke="#000" />
 <line x1="992.0" y1="385.2" x2="992.0" y2="394.8" stroke="#F05BCE" stroke-width="2"/>
+<rect x="1174.4" y="377.2" width="3.2" height="3.2" fill="#FF9D43" stroke="#000" />
+<line x1="1176.0" y1="385.2" x2="1176.0" y2="394.8" stroke="#F05BCE" stroke-width="2"/>
+<rect x="1342.4" y="377.2" width="3.2" height="3.2" fill="#FF9D43" stroke="#000" />
+<line x1="1344.0" y1="385.2" x2="1344.0" y2="394.8" stroke="#F05BCE" stroke-width="2"/>
 <rect x="266.4" y="499.6" width="3.2" height="3.2" fill="#FF9D43" stroke="#000" />
 <line x1="268.0" y1="494.8" x2="268.0" y2="485.2" stroke="#F05BCE" stroke-width="2"/>
 <rect x="418.4" y="499.6" width="3.2" height="3.2" fill="#FF9D43" stroke="#000" />
@@ -189,6 +189,12 @@
 <line x1="684.0" y1="494.8" x2="684.0" y2="485.2" stroke="#F05BCE" stroke-width="2"/>
 <rect x="894.4" y="499.6" width="3.2" height="3.2" fill="#FF9D43" stroke="#000" />
 <line x1="896.0" y1="494.8" x2="896.0" y2="485.2" stroke="#F05BCE" stroke-width="2"/>
+<rect x="1102.4" y="499.6" width="3.2" height="3.2" fill="#FF9D43" stroke="#000" />
+<line x1="1104.0" y1="494.8" x2="1104.0" y2="485.2" stroke="#F05BCE" stroke-width="2"/>
+<rect x="1310.4" y="499.6" width="3.2" height="3.2" fill="#FF9D43" stroke="#000" />
+<line x1="1312.0" y1="494.8" x2="1312.0" y2="485.2" stroke="#F05BCE" stroke-width="2"/>
+<rect x="539.6" y="-129.6" width="3.2" height="3.2" fill="#FF9D43" stroke="#000" />
+<line x1="534.8" y1="-128.0" x2="525.2" y2="-128.0" stroke="#F05BCE" stroke-width="2"/>
 <rect x="539.6" y="94.4" width="3.2" height="3.2" fill="#FF9D43" stroke="#000" />
 <line x1="534.8" y1="96.0" x2="525.2" y2="96.0" stroke="#F05BCE" stroke-width="2"/>
 <rect x="539.6" y="286.4" width="3.2" height="3.2" fill="#FF9D43" stroke="#000" />
@@ -197,6 +203,8 @@
 <line x1="481.2" y1="640.0" x2="490.8" y2="640.0" stroke="#F05BCE" stroke-width="2"/>
 <rect x="473.2" y="862.4" width="3.2" height="3.2" fill="#FF9D43" stroke="#000" />
 <line x1="481.2" y1="864.0" x2="490.8" y2="864.0" stroke="#F05BCE" stroke-width="2"/>
+<rect x="473.2" y="1054.4" width="3.2" height="3.2" fill="#FF9D43" stroke="#000" />
+<line x1="481.2" y1="1056.0" x2="490.8" y2="1056.0" stroke="#F05BCE" stroke-width="2"/>
 <rect x="141.2" y="384.4" width="5.6" height="3.2" fill="#111" stroke="#000" />
 <rect x="173.2" y="492.4" width="5.6" height="3.2" fill="#111" stroke="#000" />
 <rect x="461.2" y="384.4" width="5.6" height="3.2" fill="#111" stroke="#000" />

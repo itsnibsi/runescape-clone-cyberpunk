@@ -28,7 +28,9 @@ def ground(name="ground", kerb=None):
     w, h = LAYOUT["size"]
     west_open = kerb is None
     kerb = LAYOUT["kerb"] if kerb is None else kerb
-    flat(m, "lot", (-260, -260, 390, 370), -0.02)  # the lots: old slab, everything sits on it
+    flat(m, "lot", (-260 if west_open else -12, -260, 390, 370), -0.02)  # the lots: old slab, everything sits on it
+    if not west_open:  # the quay
+        flat(m, "paving", (-12, -32, 0, 144), 0.0)
     for road in LAYOUT["carriageways"]:
         x0, z0, x1, z1 = road["rect"]
         flat(m, "asphalt", road["rect"], 0.004)

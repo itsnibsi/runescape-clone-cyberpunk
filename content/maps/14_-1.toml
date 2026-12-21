@@ -4,146 +4,170 @@ square = { x = 14, y = -1 }
 
 [ground]
 rows = [
-  "cccccccccccccccccggggggggggggggggggggggggggggggggggggggggggcgggg",
-  "cccccccccccccccccggggggggggggggggggggggggggggggggggggggggggcgggg",
-  "cccccccccccccccccggggggggggggggggggggggggggggggggggggggggggcgggg",
-  "cccccccccccccccccggggggggggggggggggggggggggggggggggggggggggcgggg",
-  "cccccccccccccccccggggggggggggggggggggggggggggggggggggggggggcgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggg",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 ]
 
 [[object]]
-key = "object.city_rail"
-x = 956
-y = -11
-rot = 1
+key = "object.city_4s_16x16"
+x = 912
+y = -57
+rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 956
+key = "object.city_4s_16x16"
+x = 928
+y = -57
+rot = 0
+
+[[object]]
+key = "object.city_4s_8x16"
+x = 944
+y = -57
+rot = 0
+
+[[object]]
+key = "object.city_4s_16x16"
+x = 912
+y = -41
+rot = 0
+
+[[object]]
+key = "object.city_4s_16x16"
+x = 928
+y = -41
+rot = 0
+
+[[object]]
+key = "object.city_4s_8x16"
+x = 944
+y = -41
+rot = 0
+
+[[object]]
+key = "object.city_4s_16x4"
+x = 912
+y = -25
+rot = 0
+
+[[object]]
+key = "object.city_4s_16x4"
+x = 928
+y = -25
+rot = 0
+
+[[object]]
+key = "object.city_4s_8x4"
+x = 944
+y = -25
+rot = 0
+
+[[object]]
+key = "object.city_generator_1x1"
+x = 942
+y = -14
+rot = 0
+
+[[object]]
+key = "object.city_2s_16x16"
+x = 922
+y = -5
+rot = 0
+
+[[object]]
+key = "object.city_2s_14x16"
+x = 938
+y = -5
+rot = 0
+
+[[npc]]
+key = "npc.city_commuter"
+x = 957
+y = -46
+route = [[957, -72]]
+
+[[npc]]
+key = "npc.city_commuter"
+x = 957
+y = -20
+route = [[957, -46]]
+
+[[npc]]
+key = "npc.city_resident"
+x = 941
+y = -15
+route = [[958, -14]]
+
+[[npc]]
+key = "npc.city_resident"
+x = 926
+y = -14
+route = [[941, -15]]
+
+[[npc]]
+key = "npc.city_clerk"
+x = 958
 y = -10
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 902
-y = -9
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 903
-y = -9
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 911
-y = -9
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = -9
-rot = 1
-
-[[object]]
-key = "object.city_block"
-x = 902
-y = -8
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 903
-y = -8
-rot = 0
-
-[[object]]
-key = "object.city_block"
-x = 911
-y = -8
-rot = 0
-
-[[object]]
-key = "object.city_lamp_1x1"
-x = 955
-y = -8
-rot = 0
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = -8
-rot = 1
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = -7
-rot = 1
-
-[[object]]
-key = "object.city_rail"
-x = 956
-y = -6
-rot = 1
+wander = 2

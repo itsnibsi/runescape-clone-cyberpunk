@@ -4,71 +4,101 @@ square = { x = 13, y = 0 }
 
 [ground]
 rows = [
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccccccccccc",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccccccccccc",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccccccccccc",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccccccccccc",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccccccccccc",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccccccccccc",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccccccccccc",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccccccccccc",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccccccccccc",
-  "ggggggggggggggggggggggggggggggggggggggggggggggggggggcccccccccccc",
-  "ggggggggggggggggggggggggggggggggggggggggggggggggggggcccccccccccc",
-  "ggggggggggggggggggggggggggggggggggggggggggggggggggggcccccccccccc",
-  "ggggggggggggggggggggggggggggggggggggggggggggggggggggcccccccccccc",
-  "ggggggggggggggggggggggggggggggggggggggggggggggggggggcccccccccccc",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccccccccccc",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccccccccccc",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccccccccccc",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccccccccccc",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww............",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww............",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww............",
-  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww............",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
+  "................................................cccccccccccccccc",
 ]
+
+[[object]]
+key = "object.city_w_8x6"
+x = 892
+y = 0
+rot = 0
+
+[[object]]
+key = "object.city_w_8x16"
+x = 892
+y = 6
+rot = 0
+
+[[object]]
+key = "object.city_g_2x16"
+x = 890
+y = 11
+rot = 0
+
+[[object]]
+key = "object.city_w_8x7"
+x = 892
+y = 22
+rot = 0
+
+[[object]]
+key = "object.city_g_2x2"
+x = 890
+y = 27
+rot = 0
 
 [[object]]
 key = "object.rail"
@@ -453,21 +483,3 @@ key = "object.rail"
 x = 895
 y = 46
 rot = 0
-
-[[object]]
-key = "object.station_city"
-x = 890
-y = 49
-rot = 0
-
-[[npc]]
-key = "npc.city_warden"
-x = 890
-y = 51
-wander = 2
-
-[[npc]]
-key = "npc.city_porter"
-x = 892
-y = 55
-wander = 3

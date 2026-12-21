@@ -15,17 +15,19 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
-from megacity.blocks import block  # noqa: E402
+from megacity.blocks import OTHER_SHOPS, block  # noqa: E402
 from megacity.config import ONLY, TEX_DIR  # noqa: E402
 from megacity.ground import ground  # noqa: E402
 from megacity.landmarks import holo_koi, holo_ring, tower_corp, tower_dead, tower_far  # noqa: E402
 from megacity.street import lot_things, pole, signal_dead, small_things, stall, streetlight, wires  # noqa: E402
-from megacity.transit import bridge, highway, monorail, station, viaduct  # noqa: E402
+from megacity.transit import bridge, gate, highway, monorail, station, viaduct  # noqa: E402
 from megacity.vehicles import av, bus, car, train, trike, truck, van, vehicle  # noqa: E402
 
 BUILDERS = {
     **{f"mega_{k}": (lambda k=k: block(f"mega_{k}", k, False)) for k in "abcdefgh"},
     **{f"far_{k}": (lambda k=k: block(f"mega_{k}", k, True)) for k in "abcdefgh"},
+    **{f"mega_{k}_2": (lambda k=k, v=v: block(f"mega_{k}_2", k, False, v)) for k, v in OTHER_SHOPS.items()},
+    "gate_road": lambda: gate("gate_road", 14.6, 8.0, 22.0, 2, 13.4), "gate_street": lambda: gate("gate_street", 8.6, 8.0, 12.0, 1, 0.0),
     "highway": lambda: highway("highway", False), "highway_broken": lambda: highway("highway_broken", True),
     "bridge_short": lambda: bridge("bridge_short", 61), "bridge_long": lambda: bridge("bridge_long", 62),
     "tower_dead": tower_dead, "tower_corp": tower_corp,

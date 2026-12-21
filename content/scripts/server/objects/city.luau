@@ -2,7 +2,7 @@
 
 on_object("object.city_terminal", "Read", function()
     message("CITY AUTHORITY. Residency queries are answered in the order they are lost.")
-    message("Bank: east end of Founders Road, by the head office. Clinic: beside it. Market: under the viaduct, west.")
+    message("Bank: the Exchange, south of the arrivals hall. Clinic: sector three, north. Shops: the arcades.")
 end)
 
 on_object("object.city_vending", "Buy", function()

@@ -143,3 +143,35 @@ def viaduct(fallen):
             m.box((-2.5, y, deck_top - 3.35), (0.42, 0.42, 0.22), "steel")
             m.box((-2.5, y, deck_top - 3.5), (0.3, 0.3, 0.08), "glow_amber")
     m.save(name)
+
+
+def gate(name, width, depth, high, mouths, deck):
+    """Where a road leaves the district: an Authority tunnel house over the carriageway, its front facing -Y. `width`
+    is across the road; with two mouths a pier stands between them. `deck` is the height the expressway enters at."""
+    m = Model(71)
+    pier = 1.0
+    mouth = (width - pier * (mouths + 1)) / mouths
+    top = 4.6
+    for i in range(mouths + 1):
+        x = -width / 2 + pier / 2 + i * (mouth + pier)
+        m.box((x, 0, top / 2), (pier, depth, top), "concrete")
+        m.box((x, -depth / 2 - 0.02, 0.9), (pier - 0.1, 0.04, 1.8), "hazard")
+    for i in range(mouths):
+        x = -width / 2 + pier + mouth / 2 + i * (mouth + pier)
+        m.panel("black", (x, depth / 2 - 0.6, top / 2), mouth, top)  # the dark down the tunnel
+        m.box((x, -depth / 2 + 0.1, top - 0.18), (mouth, 0.12, 0.2), "glow_amber")
+        for y in (-depth / 4, depth / 6):
+            m.box((x, y, top - 0.06), (0.25, 1.4, 0.08), "glow_warm")
+    lintel_top = deck - 0.6 if deck else high - 0.6
+    m.box((0, 0, (top + lintel_top) / 2), (width, depth, lintel_top - top), "panel")
+    m.panel("board_gate", (0, -depth / 2 - 0.06, top + 1.1), min(width - 1.0, 7.5), 1.5)
+    if deck:  # the upper road's own mouth
+        for x in (-width / 2 + pier / 2, width / 2 - pier / 2):
+            m.box((x, 0, (lintel_top + deck + 4.4) / 2), (pier, depth, deck + 4.4 - lintel_top), "concrete")
+        m.panel("black", (0, depth / 2 - 0.6, deck + 2.2), width - 2 * pier, 4.4)
+        m.box((0, 0, (deck + 4.4 + high) / 2), (width, depth, high - deck - 4.4), "panel", top="steel")
+        m.box((0, -depth / 2 + 0.1, deck + 4.2), (width - 2 * pier, 0.12, 0.2), "glow_amber")
+    m.box((0, 0, high + 0.2), (width + 0.4, depth + 0.4, 0.4), "concrete")
+    for x in (-width / 2 + 0.6, width / 2 - 0.6):
+        m.box((x, -depth / 2 + 0.3, high + 0.55), (0.2, 0.2, 0.3), "glow_red")
+    m.save(name)

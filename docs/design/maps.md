@@ -137,6 +137,28 @@ panels and downed drones. The scripts are `content/scripts/server/objects/street
 air traffic move overhead (`client/scripts/horizon.gd`). Which layer a prop is (dead, repaired or functioning) and how
 it lights is `../world/art-direction.md`: most street tech is repaired or dead; a working cyan thing is rare.
 
+## District data
+A district is a dense piece of the world drawn from one JSON file, `client/models/<name>/district.json` (made by a
+generator, never edited by hand), drawn by `client/scripts/district/district.gd` while the player is within 90 tiles of
+it (freed beyond 130). It is looks and sound only: what blocks, who stands where and what can be used is in the map
+squares. Keys: `west`, `north`, `size`, `origin` (its tiles and where its metres start), `arrival` (the tile you walk
+in from, for the placement test), `items` (a model or one named node of a kit, `at` in metres, `up`, `turn`), `lights`,
+`vehicles` (the folder of its moving models) and `preload` (those it uses), `sound_dir` and `sounds`, and `life`, which
+starts one part per key: `routes` + `signals` + `posts` (`traffic.gd`), `loops` (`rail.gd`), `sky` (`sky_lanes.gd`),
+`steam` and `rain` (`particles.gd`), `sounds` (`ambient_sound.gd`). Each part's own comment says its fields.
+
+## Placement and budgets
+- **Placement** (`server/tests/placement.rs`, run by `studio check`): from each district's `arrival`, every NPC can be
+  walked to, every object with a menu has a tile to be used from, every prop and signal post stands on a blocked tile
+  (nobody walks through a bench) and no two props stand in each other. Add a rule there when a placement bug is found.
+- **Server**: the tick stays under 50 ms (`server/tests/tick_budget.rs` asserts it in release builds). Release, with all
+  of the City's people: mean 0.4 to 0.7 ms, worst 5 ms. Debug builds spike to 30 to 50 ms on every beat, when the NPCs
+  all choose a walk: not a budget miss, but it is what the logs of a debug server show.
+- **Client**: 60 fps on a mid-range card. Measured on a GTX 1070 at the default camera (debug build, `[perf]` lines):
+  gate 82 fps, Procession 70, arcade street 74, a court 70, the Spire's foot 74; 870 to 1,400 draw calls. Looking up
+  between the towers (zoomed right in, the sky traffic in view) measured 57 to 63. Debug builds print a `[perf]` line
+  every 4 s and a `[hitch]` line when a part of a frame takes over 100 ms.
+
 ## Drawing cost
 The client draws a square's props as cheaply as their model allows (`map_view.gd`, once per kind when the model loads):
 - A model that is only meshes, with no name, nothing to clear and not a wall (a tuft, a bush, a boulder), is drawn with one

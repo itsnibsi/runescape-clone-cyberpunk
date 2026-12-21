@@ -1,0 +1,197 @@
+# Generated from the area scenes. Do not edit.
+version = 2
+square = { x = 15, y = 5 }
+
+[ground]
+rows = [
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+]
+
+[[object]]
+key = "object.city_fill_16x1"
+x = 966
+y = 320
+rot = 0
+
+[[object]]
+key = "object.city_fill_16x1"
+x = 982
+y = 320
+rot = 0
+
+[[object]]
+key = "object.city_fill_16x1"
+x = 998
+y = 320
+rot = 0
+
+[[object]]
+key = "object.city_fill_16x1"
+x = 1014
+y = 320
+rot = 0
+
+[[object]]
+key = "object.city_fill_1x1"
+x = 985
+y = 322
+rot = 0
+
+[[object]]
+key = "object.city_fill_1x1"
+x = 1019
+y = 322
+rot = 0
+
+[[object]]
+key = "object.city_w_3x1"
+x = 975
+y = 343
+rot = 0
+
+[[object]]
+key = "object.city_w_16x8"
+x = 978
+y = 343
+rot = 0
+
+[[object]]
+key = "object.city_w_7x8"
+x = 994
+y = 343
+rot = 0
+
+[[object]]
+key = "object.city_w_16x8"
+x = 1001
+y = 343
+rot = 0
+
+[[object]]
+key = "object.city_w_6x8"
+x = 1017
+y = 343
+rot = 0
+
+[[object]]
+key = "object.city_w_16x8"
+x = 1023
+y = 343
+rot = 0
+
+[[object]]
+key = "object.city_w_4x1"
+x = 974
+y = 344
+rot = 0
+
+[[object]]
+key = "object.city_w_5x1"
+x = 973
+y = 345
+rot = 0
+
+[[object]]
+key = "object.city_w_6x5"
+x = 972
+y = 346
+rot = 0
+
+[[object]]
+key = "object.city_fill_1x1"
+x = 965
+y = 351
+rot = 0
+
+[[object]]
+key = "object.city_fill_1x1"
+x = 964
+y = 352
+rot = 0
+
+[[object]]
+key = "object.city_fill_1x1"
+x = 963
+y = 353
+rot = 0
+
+[[object]]
+key = "object.city_fill_1x1"
+x = 962
+y = 354
+rot = 0
+
+[[object]]
+key = "object.city_fill_1x1"
+x = 961
+y = 355
+rot = 0
+
+[[object]]
+key = "object.city_fill_1x1"
+x = 960
+y = 356
+rot = 0

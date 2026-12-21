@@ -182,6 +182,19 @@ BOARDS = {
     "bar": ("LOW TIDE", "#061a1d", "#ff5fb4", "drop", False),
     "repair": ("WE MEND IT", "#4a5158", "#f0ede4", "hex", False),
     "games": ("ARCADE 9", "#2a0b3a", "#49f2d0", "hex", True),
+    "grocer": ("DRY GOODS", "#2f3b26", "#f1e6b8", None, True),
+    "barber": ("CLOSE SHAVE", "#e9e3d2", "#1f3f66", None, False),
+    "laundry": ("SPIN CYCLE", "#0f2a3a", "#d9f4ff", "drop", False),
+    "cloth": ("SECOND SKIN", "#3a1420", "#ffd9c2", None, True),
+    "books": ("PAPER TRAIL", "#3b2b18", "#f3d79a", None, True),
+    "pharmacy": ("DOSE", "#dfeee6", "#1d7a54", "cross", True),
+    "tools": ("NUT & BOLT", "#b8461f", "#fff1dc", "hex", False),
+    "dumpling": ("NINE FOLDS", "#f0d9a8", "#8a1f14", "bowl", False),
+    "tea": ("SLOW KETTLE", "#14332b", "#c8f0c0", "drop", True),
+    "gate": ("CITY TRANSIT TUNNEL", "#10151a", "#ffd257", None, True),
+    "radio": ("STATIC", "#1a1a22", "#ff8a3d", "bolt", False),
+    "pets": ("SMALL FRIENDS", "#20303f", "#ffe27a", "eye", False),
+    "shoes": ("SOLE TRADER", "#5a3a22", "#ffe9c4", None, True),
 }
 
 
@@ -358,7 +371,9 @@ MURALS = ["number", "fish", "face", "tags"]
 def interior(key):
     h, w = 192, 320
     r = np.random.default_rng(sum(map(ord, key)))
-    glow = {"noodle": "#ffb866", "goods": "#d8e6cf", "screens": "#1a2440", "red": "#8e1d38", "clinic": "#cdeee8"}[key]
+    glow = {"noodle": "#ffb866", "goods": "#d8e6cf", "screens": "#1a2440", "red": "#8e1d38", "clinic": "#cdeee8",
+            "produce": "#f4dca0", "clothes": "#e9c7b4", "barber": "#dfe8ee", "laundry": "#c4e4f2", "books": "#c9954f",
+            "tools": "#d9c9a8"}[key]
     img = canvas(h, w, glow) * np.linspace(1.05, 0.55, h)[:, None, None]
     if key == "noodle":
         for x in range(20, w, 74):
@@ -387,6 +402,49 @@ def interior(key):
         for x in (70, 230):
             disc(img, x, 102, 20, "#12040a")
             box(img, x - 30, 122, x + 30, h, "#12040a")
+    elif key == "produce":  # tiered crates of round things, sacks below
+        for row, y in enumerate((70, 112, 154)):
+            box(img, 10, y, w - 10, y + 10, "#6a4526")
+            for x in range(26, w - 20, 22):
+                disc(img, x, y - 8 - (x // 22) % 2 * 3, 10, ("#c8412b", "#e0a02c", "#6f9a3a", "#8a4a6a")[(x // 66 + row) % 4])
+    elif key == "clothes":  # a rail of coats
+        box(img, 8, 34, w - 8, 40, "#4a3a34")
+        for x in range(20, w - 30, 30):
+            colour = ("#34464f", "#5b3b34", "#6a5a34", "#1f4a48", "#5a3550", "#2f3238")[int(r.integers(0, 6))]
+            box(img, x, 46, x + 22, 130 + int(r.integers(0, 30)), colour)
+            disc(img, x + 11, 46, 7, colour)
+    elif key == "barber":  # two chairs, two mirrors
+        for x in (80, 236):
+            disc(img, x, 62, 34, "#8fb4c4")
+            box(img, x - 24, 112, x + 24, 138, "#8e2f2a")
+            box(img, x - 7, 138, x + 7, 168, "#48565c")
+        box(img, 0, 168, w, h, "#3a3f46")
+    elif key == "laundry":  # a wall of drums
+        for y in (56, 128):
+            for x in range(40, w, 62):
+                box(img, x - 28, y - 32, x + 28, y + 32, "#e8ecee")
+                disc(img, x, y, 22, "#48565c")
+                disc(img, x, y, 15, ("#6fa8c8", "#c8d8e0", "#3f6f88")[int(r.integers(0, 3))])
+    elif key == "books":  # spines to the ceiling
+        for y in (48, 94, 140, 186):
+            box(img, 6, y - 2, w - 6, y + 3, "#3a2414")
+            x = 10
+            while x < w - 16:
+                bw = int(r.integers(5, 12))
+                box(img, x, y - int(r.integers(26, 40)), x + bw, y - 2,
+                    ("#7a2f24", "#2f4a6a", "#3f5a34", "#b9973c", "#5a3550", "#d8d0ba")[int(r.integers(0, 6))])
+                x += bw + 1
+    elif key == "tools":  # a pegboard and a bench
+        for x in range(24, w - 20, 40):
+            top = 24 + int(r.integers(0, 24))
+            box(img, x, top, x + 7, top + 62, "#2c3230")
+            if x % 80 < 40:
+                box(img, x - 10, top, x + 18, top + 15, "#4a5158")
+            else:
+                disc(img, x + 3, top + 4, 13, "#4a5158")
+        box(img, 0, 128, w, 142, "#5a3120")
+        for x in range(30, w - 30, 58):
+            box(img, x, 106, x + 34, 128, ("#8a4a32", "#3f6f78", "#59604a")[int(r.integers(0, 3))])
     else:
         box(img, 30, 60, 130, 150, "#f4fbf9")
         icon(img, "cross", 80, 105, 30, "#c8322b", "#f4fbf9")
@@ -401,7 +459,7 @@ def interior(key):
     return np.clip(img, 0, 1)
 
 
-INTERIORS = ["noodle", "goods", "screens", "red", "clinic"]
+INTERIORS = ["noodle", "goods", "screens", "red", "clinic", "produce", "clothes", "barber", "laundry", "books", "tools"]
 
 # ------------------------------------------------------------------ facades: 19.2 m across by 25.6 m (eight storeys)
 

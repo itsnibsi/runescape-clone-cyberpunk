@@ -4,110 +4,379 @@ square = { x = 15, y = -1 }
 
 [ground]
 rows = [
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggc",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggc",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggc",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggc",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggc",
-  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "gggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
-  "................................................................",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
 ]
 
 [[object]]
-key = "object.city_rail"
-x = 962
-y = -11
-rot = 3
-
-[[object]]
-key = "object.city_rail"
-x = 962
-y = -10
-rot = 3
-
-[[object]]
-key = "object.city_pole_1x1"
-x = 965
-y = -10
+key = "object.city_shack_6x4"
+x = 997
+y = -61
 rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 962
-y = -9
-rot = 3
+key = "object.city_fill_10x16"
+x = 963
+y = -54
+rot = 0
 
 [[object]]
-key = "object.city_rail"
+key = "object.city_shack_7x6"
+x = 997
+y = -54
+rot = 0
+
+[[object]]
+key = "object.city_shack_7x5"
+x = 1023
+y = -53
+rot = 0
+
+[[object]]
+key = "object.city_s2_16x16"
+x = 980
+y = -51
+rot = 0
+
+[[object]]
+key = "object.city_s2_1x16"
+x = 996
+y = -51
+rot = 0
+
+[[object]]
+key = "object.city_s2_16x16"
+x = 1006
+y = -51
+rot = 0
+
+[[object]]
+key = "object.city_s2_1x16"
+x = 1022
+y = -51
+rot = 0
+
+[[object]]
+key = "object.city_fill_7x1"
+x = 1023
+y = -48
+rot = 0
+
+[[object]]
+key = "object.city_shack_7x1"
+x = 997
+y = -47
+rot = 0
+
+[[object]]
+key = "object.city_shack_6x2"
+x = 997
+y = -46
+rot = 0
+
+[[object]]
+key = "object.city_parts_stall_1x1"
+x = 1003
+y = -46
+rot = 0
+
+[[object]]
+key = "object.city_shack_1x1"
+x = 1003
+y = -45
+rot = 0
+
+[[object]]
+key = "object.city_fill_7x1"
+x = 997
+y = -44
+rot = 0
+
+[[object]]
+key = "object.city_fill_10x1"
+x = 963
+y = -38
+rot = 0
+
+[[object]]
+key = "object.city_shack_7x4"
+x = 1023
+y = -38
+rot = 0
+
+[[object]]
+key = "object.city_fill_11x1"
 x = 962
+y = -37
+rot = 0
+
+[[object]]
+key = "object.city_fill_10x16"
+x = 963
+y = -36
+rot = 0
+
+[[object]]
+key = "object.city_s2_16x16"
+x = 980
+y = -35
+rot = 0
+
+[[object]]
+key = "object.city_s2_1x16"
+x = 996
+y = -35
+rot = 0
+
+[[object]]
+key = "object.city_s2_16x16"
+x = 1006
+y = -35
+rot = 0
+
+[[object]]
+key = "object.city_s2_1x16"
+x = 1022
+y = -35
+rot = 0
+
+[[object]]
+key = "object.city_shack_4x5"
+x = 997
+y = -34
+rot = 0
+
+[[object]]
+key = "object.city_fill_7x1"
+x = 1023
+y = -34
+rot = 0
+
+[[object]]
+key = "object.city_shack_7x3"
+x = 1023
+y = -33
+rot = 0
+
+[[object]]
+key = "object.city_fill_7x1"
+x = 1023
+y = -30
+rot = 0
+
+[[object]]
+key = "object.city_shack_4x2"
+x = 1023
+y = -26
+rot = 0
+
+[[object]]
+key = "object.city_food_stall_1x1"
+x = 999
+y = -24
+rot = 0
+
+[[object]]
+key = "object.city_shack_2x2"
+x = 1023
+y = -24
+rot = 0
+
+[[object]]
+key = "object.city_fill_4x1"
+x = 1023
+y = -22
+rot = 0
+
+[[object]]
+key = "object.city_shack_5x3"
+x = 997
+y = -21
+rot = 0
+
+[[object]]
+key = "object.city_fill_10x16"
+x = 963
+y = -20
+rot = 0
+
+[[object]]
+key = "object.city_s2_16x4"
+x = 980
+y = -19
+rot = 0
+
+[[object]]
+key = "object.city_s2_1x4"
+x = 996
+y = -19
+rot = 0
+
+[[object]]
+key = "object.city_s2_16x4"
+x = 1006
+y = -19
+rot = 0
+
+[[object]]
+key = "object.city_s2_1x4"
+x = 1022
+y = -19
+rot = 0
+
+[[object]]
+key = "object.city_fill_5x1"
+x = 997
+y = -18
+rot = 0
+
+[[object]]
+key = "object.city_fill_1x1"
+x = 978
 y = -8
-rot = 3
+rot = 0
 
 [[object]]
-key = "object.city_rail"
-x = 962
-y = -7
-rot = 3
-
-[[object]]
-key = "object.city_rail"
-x = 962
+key = "object.city_fill_3x2"
+x = 973
 y = -6
-rot = 3
+rot = 0
+
+[[object]]
+key = "object.city_fill_16x9"
+x = 980
+y = -6
+rot = 0
+
+[[object]]
+key = "object.city_fill_16x9"
+x = 996
+y = -6
+rot = 0
+
+[[object]]
+key = "object.city_fill_16x9"
+x = 1012
+y = -6
+rot = 0
+
+[[object]]
+key = "object.city_fill_13x1"
+x = 963
+y = -4
+rot = 0
+
+[[object]]
+key = "object.city_fill_14x1"
+x = 962
+y = -3
+rot = 0
+
+[[object]]
+key = "object.city_fill_13x1"
+x = 963
+y = -2
+rot = 0
+
+[[object]]
+key = "object.city_fill_12x2"
+x = 964
+y = -1
+rot = 0
+
+[[npc]]
+key = "npc.city_porter"
+x = 1004
+y = -47
+route = [[1004, -22]]
+
+[[npc]]
+key = "npc.city_resident"
+x = 1001
+y = -43
+route = [[1001, -69]]
+
+[[npc]]
+key = "npc.city_toolman"
+x = 1001
+y = -22
+
+[[npc]]
+key = "npc.city_resident"
+x = 1000
+y = -17
+route = [[1001, -43]]
+
+[[npc]]
+key = "npc.city_commuter"
+x = 978
+y = -11
+route = [[1003, -11]]
+
+[[npc]]
+key = "npc.city_commuter"
+x = 1003
+y = -11
+route = [[1028, -11]]
