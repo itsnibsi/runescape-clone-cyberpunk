@@ -1,0 +1,23 @@
+name = "ladder_panels_open_at_salvaging_20"
+description = "At Salvaging 20 the stacked panels give solar cells and XP."
+seed = 1
+
+[start]
+at = "object.panel_stack"
+items = { "item.pry_bar" = 1 }
+
+[start.skills]
+salvaging = 4470
+
+[[step]]
+do = "interact"
+object = "object.panel_stack"
+wait = 200
+
+[[expect]]
+item = "item.panel_cell"
+at_least = 1
+
+[[expect]]
+skill = "salvaging"
+at_least = 4516

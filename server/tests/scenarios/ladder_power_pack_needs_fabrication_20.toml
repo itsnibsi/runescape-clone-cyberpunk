@@ -1,0 +1,28 @@
+name = "ladder_power_pack_needs_fabrication_20"
+description = "Negative path: a power pack needs Fabrication 20 (one level short), so the cell and wire are kept."
+seed = 1
+
+[start]
+at = "object.workbench"
+items = { "item.panel_cell" = 1, "item.copper_wire" = 1 }
+
+[start.skills]
+fabrication = 3973
+
+[[step]]
+do = "interact"
+object = "object.workbench"
+wait = 40
+
+[[step]]
+do = "make"
+recipe = "recipe.power_pack"
+wait = 60
+
+[[expect]]
+item = "item.power_pack"
+count = 0
+
+[[expect]]
+item = "item.panel_cell"
+count = 1

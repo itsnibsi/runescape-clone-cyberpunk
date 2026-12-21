@@ -1,0 +1,90 @@
+# Salvage sources above level 20. No map places them yet (docs/design/progression-ladders.md, Placement).
+
+[object.gearbox_pile]
+model = "town/scrap_heap.tscn"
+category = "salvage"
+name = "Gearbox pile"
+examine = "Every gearbox the combines ever shed, stacked by someone who liked the sound."
+width = 2
+length = 2
+blocks_projectiles = true
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 30, xp = 51, item = "item.gear_set", tool = "item.cutting_torch", chance = [80, 95] }
+
+[object.armoured_hulk]
+model = "west/wreck_truck.tscn"
+category = "salvage"
+name = "Armoured hulk"
+examine = "Cash-in-transit, once. The cash left first, at speed."
+width = 6
+length = 3
+blocks_projectiles = true
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 40, xp = 57, item = "item.armour_plate", tool = "item.cutting_torch", chance = [80, 95] }
+
+[object.crane_carcass]
+model = "west/combine_wreck.tscn"
+category = "salvage"
+name = "Crane carcass"
+examine = "Reached for the sky for forty years and still does, in a bent sort of way."
+width = 8
+length = 4
+blocks_projectiles = true
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 50, xp = 63, item = "item.servo_motor", tool = "item.hydraulic_spreader", chance = [80, 95] }
+
+[object.substation_cabinet]
+model = "cross/cable_spool.tscn"
+category = "salvage"
+name = "Substation cabinet"
+examine = "Grey door, red triangle, a sticker that says someone was here in a better year."
+width = 2
+length = 2
+blocks_projectiles = true
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 60, xp = 70, item = "item.capacitor_bank", tool = "item.hydraulic_spreader", chance = [80, 95] }
+
+[object.dead_transformer]
+model = "west/combine_wreck.tscn"
+category = "salvage"
+name = "Dead transformer"
+examine = "Hums when the wind is right. That should not be possible and nobody is checking."
+width = 4
+length = 4
+blocks_projectiles = true
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 70, xp = 78, item = "item.coil_winding", tool = "item.thermal_lance", chance = [80, 95] }
+
+[object.server_stack]
+model = "west/panel_stack.tscn"
+category = "salvage"
+name = "Server stack"
+examine = "Sixty racks, one still blinking. Whatever it is waiting for, it has been patient."
+width = 3
+length = 3
+blocks_projectiles = true
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 80, xp = 86, item = "item.logic_board", tool = "item.thermal_lance", chance = [80, 95] }
+
+[object.turbine_casing]
+model = "world/rail_wagon.tscn"
+category = "salvage"
+name = "Turbine casing"
+examine = "Wind farm, third row. The blades went one at a time over the years, like a rota."
+width = 7
+length = 2
+blocks_projectiles = true
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 90, xp = 95, item = "item.turbine_blade", tool = "item.thermal_lance", chance = [80, 95] }
+
+[object.sealed_hulk]
+model = "west/combine_wreck.tscn"
+category = "salvage"
+name = "Sealed hulk"
+examine = "Welded shut from the inside, and then from the outside, which is the part that worries people."
+width = 8
+length = 4
+blocks_projectiles = true
+options = ["Salvage"]
+gather = { skill = "salvaging", level = 99, xp = 105, item = "item.sealed_core", tool = "item.thermal_lance", chance = [80, 95] }
+
