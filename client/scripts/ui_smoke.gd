@@ -1137,7 +1137,6 @@ func _stop_spacing() -> Variant:
 	var wanted := [PackedFloat32Array([50, 96, 400]), PackedFloat32Array([50, 384, 430]), PackedFloat32Array([50, 240, 430])]
 	return "" if got == wanted else "departure stops were spread as %s" % [got]
 
-## The pointer says what a click would do, and every picture it can show has something drawn beside the arrow.
 ## Skills' blurbs, pictures and work pointers come from content, as the world loads it.
 func _load_skills() -> Variant:
 	var library: RefCounted = ClassDB.instantiate("ContentLibrary")
@@ -1165,6 +1164,7 @@ func _load_skills() -> Variant:
 				return "%s does not show the work pointer" % verb
 	return ""
 
+## The pointer says what a click would do, and every picture it can show has something drawn beside the arrow.
 func _cursor_kinds() -> Variant:
 	var cursors: GDScript = load("res://scripts/cursors.gd")
 	var got := ["Attack", "Talk to", "Pick up", "Salvage", "Examine"].map(func(verb: String) -> String: return cursors.kind_of(verb))
