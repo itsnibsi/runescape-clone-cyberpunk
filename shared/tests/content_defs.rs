@@ -897,7 +897,7 @@ fn data_refuses_fractions_and_the_names_a_script_already_has() {
     );
     // Mistyped engine fields still fail: data is a table of its own, not a place for strays.
     assert_one_error(
-        &format!("[npc.a]\nname = \"N\"\nexamine = \"E\"\nmodel = \"n.tscn\"\nspeeed = 1\n"),
+        "[npc.a]\nname = \"N\"\nexamine = \"E\"\nmodel = \"n.tscn\"\nspeeed = 1\n",
         "npc.a",
         "speeed",
     );
