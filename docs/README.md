@@ -25,7 +25,7 @@ read them unless asked.
 | `design/interaction.md` | Hover, click, menus, walking to things | input and cursor behaviour |
 | `design/items.md` / `economy.md` | Inventory, equipment, bank, shops; sinks and sources | item or price changes |
 | `world/blueprints/how-to.md` | How a place is planned, grey-boxed, compared and built, with the subagent prompts | building or rebuilding a place |
-| `design/skills.md` / `combat.md` | Skills, XP, recipes; combat maths | gameplay numbers |
+| `design/skills.md` / `progression-ladders.md` / `grind.md` / `combat.md` | Skills, XP, recipes; combat maths | gameplay numbers |
 | `design/content.md` / `scripting.md` | Content TOML, keys, ids; Luau API and sandbox | content or scripts |
 | `design/maps.md` / `pathfinding.md` | Areas, export, squares; collision and paths | world building |
 | `design/persistence.md` | Saves, migrations, audit | anything stored |

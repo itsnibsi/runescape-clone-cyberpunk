@@ -811,7 +811,8 @@ mod tests {
                     .any(|(k, o)| k.0 == recipe.station && o.options.iter().any(|o| o == option)),
                 "{recipe:?}"
             );
-            assert_eq!(recipe.burns.is_some(), recipe.skill == Skill::Cooking);
+            // Only a fire burns things; not every dish does (tinned, oil, the capstone).
+            assert!(recipe.burns.is_none() || recipe.skill == Skill::Cooking);
         }
         // The ladders (docs/design/progression-ladders.md): every level a recipe opens at.
         let fabrication = [
@@ -828,7 +829,7 @@ mod tests {
         let item = |key| content.ids.id(key).unwrap();
         let mut inputs = trap.inputs.clone();
         inputs.sort_unstable();
-        let mut wanted = [(item("item.scrap_steel"), 1), (item("item.copper_wire"), 3)];
+        let mut wanted = [(item("item.scrap_steel"), 1), (item("item.copper_wire"), 2)];
         wanted.sort_unstable();
         assert_eq!(
             (inputs, trap.output),
