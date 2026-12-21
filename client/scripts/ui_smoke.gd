@@ -298,7 +298,12 @@ func _readouts() -> Variant:
 	fleet.called(5, Vector2(40, 45), Vector2(41, 45))
 	if fleet.riders() != 1:
 		return "a called tram is not in the fleet"
+	# The fleet lowers a rider with `set_lift`, which entity views have; a bare Node3D does not.
+	var rider_script := GDScript.new()
+	rider_script.source_code = "extends Node3D\nfunc set_lift(_height: float) -> void:\n\tpass\n"
+	rider_script.reload()
 	var rider := Node3D.new()
+	rider.set_script(rider_script)
 	fleet.riding(5, false, rider)
 	fleet.riding(6, true, rider)
 	if fleet.riders() != 1:
