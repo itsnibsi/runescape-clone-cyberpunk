@@ -1,3 +1,7 @@
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "test fixtures cast small literals, slot indices and tick constants"
+)]
 use super::demo::open_map;
 use super::player::ConnId;
 use super::scene::{Gather, ItemInfo, NpcLife, Scene, SceneNpc, SceneObject};

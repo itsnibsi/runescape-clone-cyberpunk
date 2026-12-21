@@ -72,7 +72,7 @@ impl IdLock {
                 None => 1,
             };
             // Distinct ids from 1 up to `expected - 1`, none missing and none beyond.
-            let count = owners.len() as i64;
+            let count = i64::try_from(owners.len()).unwrap_or(i64::MAX);
             let highest = owners.keys().next_back().map_or(0, |id| i64::from(*id));
             if count != expected - 1 || highest != expected - 1 {
                 errors.push(format!(

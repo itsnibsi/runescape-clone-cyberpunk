@@ -79482,3 +79482,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -541.5, 0, -111.5)
 script = ExtResource("5")
 key = "npc.grainhold_sheep_d"
 wander = 4
+
+[node name="Salvage_gearbox_pile" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -269.5, 0, -25.5)
+script = ExtResource("3")
+key = "object.gearbox_pile"
+
+[node name="Salvage_armoured_hulk" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -419.5, 0, -20.5)
+script = ExtResource("3")
+key = "object.armoured_hulk"
+
+[node name="Salvage_crane_carcass" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -519.5, 0, -20.5)
+script = ExtResource("3")
+key = "object.crane_carcass"
+
+[node name="Salvage_sealed_hulk" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -573.5, 0, 45.5)
+script = ExtResource("3")
+key = "object.sealed_hulk"
+
+[node name="Fish_sunken_trench" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.5, 0, -110.5)
+script = ExtResource("5")
+key = "npc.sunken_trench"

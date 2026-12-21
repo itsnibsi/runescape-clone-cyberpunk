@@ -9,6 +9,7 @@
 //! server position.
 
 use super::ClientEvent;
+use crate::numeric::tile_f32;
 use shared::constants::{
     RIDE_STEP_TICKS, TICK_MS, TICKS_PER_BEAT, cart_step_ticks, ride_step_ticks, step_ticks,
 };
@@ -58,7 +59,7 @@ struct Entity {
 }
 
 fn xy(t: TileCoord) -> (f32, f32) {
-    (t.x as f32, t.y as f32)
+    (tile_f32(t.x), tile_f32(t.y))
 }
 
 impl Entity {
@@ -594,8 +595,15 @@ mod tests {
     fn a_burst_fast_forwards_but_never_backwards() {
         let (mut table, t0) = (EntityTable::new(), Instant::now());
         welcome(&mut table, t0);
-        for i in 0..10 {
-            moved(&mut table, 2 + i, 1, &[t(33 + i as i32, 32)], false, t0); // ten ticks at once
+        for i in 0..10_i32 {
+            moved(
+                &mut table,
+                2 + u64::from(i.unsigned_abs()),
+                1,
+                &[t(33 + i, 32)],
+                false,
+                t0,
+            ); // ten ticks at once
         }
         let mut last = x_at(&table, t0);
         assert!(
@@ -692,7 +700,7 @@ mod tests {
             let mut prev = 0i64;
             for k in 0..30u64 {
                 let jitter = rng.random_range(-250i64..250);
-                let at = (k as i64 * 600 + jitter).max(prev);
+                let at = (i64::try_from(k).unwrap() * 600 + jitter).max(prev);
                 prev = at;
                 let run = rng.random_range(0..2) == 0;
                 let steps: Vec<TileCoord> = (0..if run { 2 } else { 1 })
@@ -710,11 +718,18 @@ mod tests {
                     if *at > ms {
                         break;
                     }
-                    moved(&mut table, *tick, 1, steps, *run, t0 + MS(*at as u64));
+                    moved(
+                        &mut table,
+                        *tick,
+                        1,
+                        steps,
+                        *run,
+                        t0 + MS(u64::try_from(*at).unwrap()),
+                    );
                     events.next();
                 }
-                let now_x = x_at(&table, t0 + MS(ms as u64));
-                let server_x = table.tile_of(1).unwrap().x as f32;
+                let now_x = x_at(&table, t0 + MS(u64::try_from(ms).unwrap()));
+                let server_x = tile_f32(table.tile_of(1).unwrap().x);
                 assert!(
                     now_x >= last_x - 1e-4,
                     "seed {seed}: went back {last_x} -> {now_x} at {ms} ms"
@@ -726,7 +741,7 @@ mod tests {
                 last_x = now_x;
             }
             assert!(
-                approx(last_x, x as f32),
+                approx(last_x, tile_f32(x)),
                 "seed {seed}: ended at {last_x}, target {x}"
             );
         }

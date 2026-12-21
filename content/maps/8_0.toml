@@ -661,6 +661,12 @@ y = 19
 rot = 0
 
 [[object]]
+key = "object.turbine_casing"
+x = 530
+y = 20
+rot = 0
+
+[[object]]
 key = "object.grass_tuft"
 x = 536
 y = 20
@@ -2261,3 +2267,8 @@ key = "object.grass_tuft"
 x = 559
 y = 63
 rot = 3
+
+[[npc]]
+key = "npc.tide_gate"
+x = 566
+y = 60

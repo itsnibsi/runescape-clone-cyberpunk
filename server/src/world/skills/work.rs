@@ -193,7 +193,13 @@ impl World {
             tool: None,
             chance,
         };
-        Some((0..turns).filter(|_| self.roll_gather(id, &gather)).count() as u32)
+        Some(
+            (0..turns)
+                .filter(|_| self.roll_gather(id, &gather))
+                .count()
+                .try_into()
+                .unwrap_or(u32::MAX),
+        )
     }
 
     /// Whether this turn brings something, drawn from the world's generator.

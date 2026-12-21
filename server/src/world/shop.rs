@@ -7,6 +7,7 @@ use super::player::PlayerId;
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
 use shared::inventory::{INVENTORY_SLOTS, MAX_STACK, SlotItem};
+use shared::numeric::sat_u8;
 use shared::protocol::LostStack;
 use shared::protocol::{ClientMessage, ServerMessage};
 use shared::shop::{CLEAR_TICKS, RESTOCK_TICKS, SHOP_SLOTS, buy_back_price, buy_price, sell_price};
@@ -74,7 +75,7 @@ impl Shop {
         let slots = self.shelf.iter().enumerate();
         slots
             .map(|(slot, line)| SlotItem {
-                slot: slot as u8,
+                slot: sat_u8(slot),
                 item: line.item,
                 count: line.count,
             })
@@ -103,7 +104,7 @@ fn held_shelf(lost: &[LostStack]) -> Vec<SlotItem> {
     let shown = lost.iter().take(SHOP_SLOTS).enumerate();
     shown
         .map(|(slot, s)| SlotItem {
-            slot: slot as u8,
+            slot: sat_u8(slot),
             item: s.item,
             count: s.count,
         })
@@ -362,7 +363,7 @@ impl World {
             .collect();
         let held: u32 = holding.iter().map(|&(_, count)| count).sum();
         let mut trade = Trade::default();
-        let mut n = amount.min(held).min(MAX_STACK - stock);
+        let mut n = amount.min(held).min(MAX_STACK.saturating_sub(stock));
         let money: u32 = (0..INVENTORY_SLOTS)
             .filter_map(|s| player.inventory.get(s))
             .filter(|s| s.item == currency)

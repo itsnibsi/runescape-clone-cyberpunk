@@ -359,6 +359,12 @@ y = 19
 rot = 2
 
 [[object]]
+key = "object.substation_cabinet"
+x = 330
+y = 20
+rot = 0
+
+[[object]]
 key = "object.overpass_pillar"
 x = 344
 y = 20
@@ -1605,6 +1611,11 @@ key = "object.bush"
 x = 380
 y = 63
 rot = 3
+
+[[npc]]
+key = "npc.flooded_underpass"
+x = 330
+y = 10
 
 [[npc]]
 key = "npc.scavenger"

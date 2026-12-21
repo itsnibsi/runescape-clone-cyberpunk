@@ -1,6 +1,7 @@
 mod content_library;
 mod game_connection;
 mod name_rules;
+mod numeric;
 pub mod session;
 
 use godot::prelude::*;

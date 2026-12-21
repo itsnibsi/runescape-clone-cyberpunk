@@ -4151,3 +4151,8 @@ key = "object.bush"
 x = 63
 y = 127
 rot = 1
+
+[[npc]]
+key = "npc.settling_basin"
+x = 25
+y = 101

@@ -5142,3 +5142,13 @@ height = 1.75
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 372, 0, -113)
 script = ExtResource("5_ar7n7")
 height = 1.75
+
+[node name="Salvage_substation_cabinet" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 330.5, 0, -20.5)
+script = ExtResource("3_rg5el")
+key = "object.substation_cabinet"
+
+[node name="Fish_flooded_underpass" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 330.5, 0, -10.5)
+script = ExtResource("4_v8up8")
+key = "npc.flooded_underpass"

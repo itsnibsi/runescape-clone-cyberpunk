@@ -1818,6 +1818,12 @@ rot = 1
 yaw = -45
 
 [[object]]
+key = "object.crane_carcass"
+x = -520
+y = 20
+rot = 0
+
+[[object]]
 key = "object.wheat"
 x = -567
 y = 21

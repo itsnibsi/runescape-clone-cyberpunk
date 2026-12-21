@@ -22,6 +22,7 @@ use shared::constants::{TICKS_PER_BEAT, step_ticks};
 use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::inventory::ItemStack;
+use shared::numeric::{sat_u8, sat_u32, sat_u32_from_u64};
 use shared::pathfinding::{find_path, find_path_avoiding};
 use shared::protocol::{Effect, EntityMove, HitKind, ServerMessage};
 use shared::reach::{Footprint, in_reach, line_of_fire};
@@ -527,7 +528,7 @@ impl World {
         if player.pending.is_none() && player.path.is_empty() {
             let action = Action {
                 target: Target::Npc(target),
-                option: option as u8,
+                option: sat_u8(option),
                 using: None,
             };
             let run = player.run;
@@ -587,7 +588,7 @@ impl World {
             let most = max_hit(a.strength, a.damage) * power / 100;
             // A sure hit takes something off.
             let least = u64::from(sure && most > 0);
-            self.rng.between(least, u64::from(most)) as u32
+            sat_u32_from_u64(self.rng.between(least, u64::from(most)))
         } else {
             0
         };
@@ -654,8 +655,8 @@ impl World {
         if self.players.contains_key(&PlayerId(attacker)) {
             let (style, constitution) = xp_for_damage(damage);
             let trained = self.combat_skills(PlayerId(attacker));
-            let parts = trained.len() as u32;
-            let first = (self.tick % u64::from(parts)) as u32;
+            let parts = sat_u32(trained.len()).max(1);
+            let first = sat_u32_from_u64(self.tick % u64::from(parts));
             for (index, &skill) in (0..).zip(trained) {
                 let part = share(style, parts, first, index);
                 if part > 0 {
@@ -797,7 +798,7 @@ impl World {
             let count = rng.between(u64::from(line.count[0]), u64::from(line.count[1]));
             stacks.push(ItemStack {
                 item: line.item,
-                count: count as u32,
+                count: sat_u32_from_u64(count),
             });
         }
         let total: u64 =
@@ -809,7 +810,7 @@ impl World {
                     let count = rng.between(u64::from(line.count[0]), u64::from(line.count[1]));
                     stacks.push(ItemStack {
                         item: line.item,
-                        count: count as u32,
+                        count: sat_u32_from_u64(count),
                     });
                     break;
                 }

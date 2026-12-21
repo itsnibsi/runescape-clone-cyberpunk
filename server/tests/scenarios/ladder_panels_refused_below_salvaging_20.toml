@@ -1,0 +1,19 @@
+name = "ladder_panels_refused_below_salvaging_20"
+description = "Negative path: stacked panels need Salvaging 20 (one level short), so no solar cell comes out."
+seed = 1
+
+[start]
+at = "object.panel_stack"
+items = { "item.pry_bar" = 1 }
+
+[start.skills]
+salvaging = 3973
+
+[[step]]
+do = "interact"
+object = "object.panel_stack"
+wait = 200
+
+[[expect]]
+item = "item.panel_cell"
+count = 0

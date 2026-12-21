@@ -7033,3 +7033,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 557, 0, -56)
 script = ExtResource("5_5umdd")
 height = 1.5
 radius = 7.0
+
+[node name="Salvage_turbine_casing" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 530.5, 0, -20.5)
+script = ExtResource("3_cb63y")
+key = "object.turbine_casing"
+
+[node name="Fish_tide_gate" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 566.5, 0, -60.5)
+script = ExtResource("4_b4qqo")
+key = "npc.tide_gate"

@@ -9,6 +9,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 |---|---|---|
 | `studio check --changed` | only the checks the working-tree diff touches (crates, content, Luau, TOML) | seconds to a minute |
 | `studio check` | fmt, clippy `-D warnings`, nextest, doc tests, content-check, plus taplo/stylua/luau-lsp when installed | a few minutes |
+| `studio check --godot` | `cargo build`, then the headless client checks CI's `godot-smoke` job runs: scripts, extension smoke, net (join, walk, restart, resume), world, login, ui, workbench, gallery, Jig model, map exporter tests, maps match scenes and models fit their footprints. Needs Godot 4.8 (`GODOT=<exe>`). Run it when `client/`, `client-ext` or maps changed, and before a push | 3 to 6 minutes |
 | `studio check --ci` | the same, a missing tool is a failure | |
 | `studio check --json` | one document `{ok, steps: [{name, status, output, diagnostics?}]}` (the Jig panel uses it) | |
 | `studio godot scripts` | every GDScript compiles (run first after editing GDScript) | ~2 s |
@@ -39,6 +40,9 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
   something usable or someone in it, buildings with no reachable side, usable things with room for fewer than 3 people, one-tile
   corridors 5+ long, lamps stacked on one tile, and with `--area` the walkable ground over 12 tiles from any lamp, plus a
   character plan sheet of the area (north up). Run it on a copy of `content/` with `--write` applied if ids are mid-edit.
+- **Load benchmark:** `cargo run --release -p server --bin bench_tick -- [--players 1,50,200,500] [--npcs 100] [--ticks 200] [--seed 1] [--area 120] [--activity 10] [--json]`
+  populates the real content world with N seeded players doing walk/gather/fight/chat and prints mean, p95, p99 and max per stage group
+  plus encode time; exit 1 if p99 is over 50 ms. Equal `digest` and `out` lines mean two builds behave identically. `docs/tech/performance.md`.
 - **Route benchmark:** `studio bench-route [--json]` (a release build of `server/src/bin/bench_route.rs`) puts a player at Junction,
   Cokeworks, the Highway and Pleasant Acres on the real content, walks 12 tiles at each with every creature alive, and times
   each tick against the 50 ms budget (average, p99, max, and the `::trace stages` split). Exit code 1 if a stop goes over. First run: worst tick 3.7 ms.
@@ -56,7 +60,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 
 ## Build and play
 - `studio build` (server and client extension), or `cargo build -p server -p client-ext`; then F5 in Godot on
-  `client/`, or `studio play [--godot <exe>] [game args]` (imports new assets first; after a pull, plain F5 may show pink boxes until
+  `client/`, or `studio play [--fast] [--godot <exe>] [game args]` (`--fast` uses the release server, which listens in 0.16 s against 1.4 s for the debug one; imports new assets first, twice, because a fresh checkout needs two passes; after a pull, plain F5 may show pink boxes until
   the editor or `play` has). `studio edit` opens the editor on `client/`.
 - Server alone: `cargo run -p server -- --port 0 [--db <path>|:memory:] [--content <dir>] [--exit-on-stdin-close] [--dev]`
   prints `LISTENING 127.0.0.1:<port>`; `--dev` allows the `::` commands and rereads edited scripts; `RUST_LOG=debug`

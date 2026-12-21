@@ -12,6 +12,7 @@ pub use work::{Task, Work};
 use super::items::tell;
 use super::player::PlayerId;
 use super::{Outbound, World, save_of};
+use shared::numeric::sat_u8;
 use shared::protocol::ServerMessage;
 use shared::skills::Skill;
 use shared::xp::{MAX_LEVEL, clamp_xp, level_for_xp, xp_for_level};
@@ -71,7 +72,7 @@ impl World {
         out.push(Outbound {
             conn: player.conn,
             msg: ServerMessage::XpGained {
-                skill: skill.index() as u8,
+                skill: sat_u8(skill.index()),
                 amount: gained,
             },
         });

@@ -1,4 +1,8 @@
 //! Conversations, run against the shipped content and map so that ids and positions are the real ones.
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "test fixtures cast small literals, slot indices and tick constants"
+)]
 
 use super::player::ConnId;
 use super::scene::Scene;

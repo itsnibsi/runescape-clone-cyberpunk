@@ -22,7 +22,10 @@ remains. Cyberpunk here is advanced technology plus social decay, not a palette 
    in corporate PR, ads and bureaucracy. Never wall-to-wall jokes, never relentless misery.
 5. **Readable and tactile.** Every clickable thing has a clear silhouette, a hover cursor, a right-click menu and an
    examine text. The beat feels deliberate while input is answered at once.
-6. **MMO-ready from day one, single-player first.** The server is authoritative even on localhost.
+6. **Single-player first; the server boundary is the only MMO tax we pay.** The server is authoritative even on
+   localhost because it keeps rules, saves and tests honest. The interest grid is built (ADR 0030, it made the tick 3x
+   faster and costs 60 lines); nothing further is built for multiplayer (Postgres, rate limits, account services,
+   reconnect) until a second human is about to play.
 
 ### Hard rules (anti-goals)
 - **No pay-to-win and no microtransactions** of any kind: no loot boxes, paid boosts or premium currency.
@@ -71,21 +74,30 @@ Netrunning and other regions come later.
 | Feature | `/plan`: about 40 lines, no code; user approves | compile while working; tests at commit; launch it for the user |
 | Risky (saves, items, economy, protocol) | same | tests first, `studio check`, one review of the diff |
 
-- **Don't make the user wait on checks.** Iterate without running tests or smoke runs; react when something breaks.
-  At commit run `studio check --changed`; the full `studio check` is for risky work and before a push.
-- **When a feature or part is finished in your opinion, launch the game for the user to test** and say what to try
-  (`docs/tech/godot-tools.md` > Playing). Their playtest is the check for look, feel and behaviour.
+- **`main` is always green.** A red CI is the top task, above any feature. The old "iterate without checks" rule
+  left four Godot smoke tests failing on the committed code (found 2026-12-21, `docs/strategy.md`). Compile the crate you touch as you go;
+  at commit run `studio check --changed` and, if `client/` or `content/maps` changed, the Godot smokes
+  (`studio check --godot`); before a push run the full `studio check`.
+- **The user's playtest judges look, feel and fun, not whether it works.** Before you ask for one, the game must start,
+  the smokes must pass and `docs/playtest.md` must say what to try. Batch asks: one list, not one per feature.
+- **A playtest ask that sits 7 days with no answer is accepted by default** (status `accepted-by-default`, still
+  reversible). The user's time is the scarcest resource; don't let work queue behind it.
+- **At most two plans are active at once.** Finish, cut or park one before starting a third.
+- **Tools earn their place.** Don't build or extend tooling unless a named content or gameplay task is blocked
+  without it. Content volume (items, recipes, quests, places, people) is the game; track it in `docs/STATUS.md`.
 
 - The code bar (lints, error handling, tests, review): `docs/tech/quality.md`.
 - Plans go in `docs/plans/YYYY-MM-DD-<feature>.md` with frontmatter status, and move to `docs/plans/done/` when
   finished. Don't read `done/` or `docs/archive/` unless asked.
 - Workflow rules (WIP limit, commit per step, playtest pack, decision sheet, parallel sessions): `docs/tech/workflow.md`.
-  Subagents only for wide read-only searches or when the user asks; independent plans may go to their own sessions.
+- **Use subagents for independent workstreams** (own worktree, at most three at once on a 4-core machine), and merge
+  and verify their work yourself. Never trust a report without re-running its checks on the merged tree.
 - Small Conventional Commits (`feat(server): …`). Never commit secrets, local databases or build output.
 - Update the docs (and this brief, if affected) in the same commit as the change. While working on a system, correct
   what its docs get wrong, and tick milestone boxes only once the user is satisfied in play.
-- Lore, naming, tone and feel are the user's call: propose options with a recommendation, then wait. Technical decisions
-  are yours: record why in `docs/tech/decisions/NNNN-<title>.md` and tell the user in one line.
+- Lore, naming and tone: **propose and proceed.** Pick a placeholder with a one-line reason, log it in
+  `docs/decision-log.md`, keep it cheap to rename (content keys, not code), and move on; the user reverses what they
+  dislike. Never block on a name. Technical decisions are yours: record why in `docs/tech/decisions/NNNN-<title>.md`.
 - Claim only what was checked: say so when something is untested or only compiled.
 - Budget: server tick under 50 ms at slice scale, client at 60 fps on mid-range hardware.
 
@@ -100,5 +112,4 @@ else, `docs/README.md` names the one file that answers the question.
 - Everything else: `docs/tech/commands.md` (daily), `docs/tech/godot-tools.md` (playing, screenshots, raw runs)
 
 ## Open questions for the user
-Title, currency name, region and faction names, skills above 99, free-to-play split: listed in `docs/STATUS.md`.
-Propose options with a recommendation; never decide them.
+Final title and region/faction names are placeholders until the user picks; they are listed in `docs/STATUS.md`.

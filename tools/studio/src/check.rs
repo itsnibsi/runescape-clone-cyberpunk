@@ -102,6 +102,45 @@ pub fn check_steps(root: &Path) -> Vec<Step> {
     ]
 }
 
+/// `studio check --godot`: build what Godot loads, then every headless client check CI's `godot-smoke` job runs.
+/// Needs Godot (`GODOT`, else `godot` on the path), so it is its own flag and not part of the default check. Every
+/// step is required: asking for the client checks and silently skipping them is how they went stale unseen.
+pub fn godot_steps() -> Vec<Step> {
+    let mode = |name: &'static str| {
+        step(
+            name,
+            "cargo",
+            &["run", "-q", "-p", "studio", "--", "godot", name],
+            false,
+        )
+    };
+    let mut steps = build_steps();
+    steps.extend([
+        mode("scripts"),
+        mode("smoke"),
+        mode("net"),
+        mode("world"),
+        mode("login"),
+        mode("ui"),
+        mode("workbench"),
+        mode("gallery"),
+        mode("jig"),
+        mode("export"),
+        mode("maps"),
+    ]);
+    steps
+}
+
+/// The release server that `studio play --fast` starts the game with.
+pub fn fast_server_steps() -> Vec<Step> {
+    vec![step(
+        "build-release-server",
+        "cargo",
+        &["build", "--release", "-p", "server"],
+        false,
+    )]
+}
+
 pub fn build_steps() -> Vec<Step> {
     vec![step(
         "build",
@@ -292,6 +331,17 @@ mod tests {
                 .skip(4)
                 .all(|s| s.optional)
         );
+    }
+
+    #[test]
+    fn the_godot_check_builds_first_and_skips_nothing() {
+        let steps = godot_steps();
+        assert_eq!(steps[0].name, "build");
+        let names: Vec<&str> = steps.iter().map(|s| s.name).collect();
+        for needed in ["net", "world", "maps", "export", "scripts"] {
+            assert!(names.contains(&needed), "{needed} is missing");
+        }
+        assert!(steps.iter().all(|s| !s.optional));
     }
 
     #[test]

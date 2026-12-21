@@ -1,5 +1,6 @@
 //! How much processor and memory processes use, for the dev view.
 
+use crate::numeric::count_f32;
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
 
 /// One process's use.
@@ -37,7 +38,8 @@ impl Meter {
             ProcessRefreshKind::nothing().with_cpu().with_memory(),
         );
         // `cpu_usage` counts one busy core as 100.
-        let cores = std::thread::available_parallelism().map_or(1, usize::from) as f32;
+        let cores = std::thread::available_parallelism().map_or(1, usize::from);
+        let cores = count_f32(cores);
         wanted
             .iter()
             .map(|&pid| {

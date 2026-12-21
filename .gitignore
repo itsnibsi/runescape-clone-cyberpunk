@@ -22,3 +22,4 @@ client/models/city/*.jpg
 
 # Python bytecode from tools/
 __pycache__/
+.claude/worktrees/

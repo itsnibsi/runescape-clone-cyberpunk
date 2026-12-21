@@ -291,3 +291,21 @@ fn with_no_way_round_a_patroller_waits_and_then_squeezes_past() {
     assert!(waited >= SQUEEZE_TICKS, "waited {waited}");
     assert!(arrived);
 }
+
+#[test]
+fn rng_between_stays_in_range_even_at_the_extremes() {
+    use crate::world::npc::Rng;
+    let mut rng = Rng(7);
+    for _ in 0..1000 {
+        assert!((3..=9).contains(&rng.between(3, 9)));
+        assert_eq!(rng.between(5, 5), 5);
+        assert_eq!(
+            rng.between(5, 2),
+            5,
+            "a backwards range gives the low end, not a panic"
+        );
+    }
+    // The whole u64 range used to divide by zero.
+    let _ = rng.between(0, u64::MAX);
+    assert!(rng.between(u64::MAX - 1, u64::MAX) >= u64::MAX - 1);
+}

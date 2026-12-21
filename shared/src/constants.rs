@@ -4,6 +4,8 @@
 pub const TICK_MS: u64 = 100;
 /// Server ticks in a beat, the unit game pacing is written in.
 pub const TICKS_PER_BEAT: u64 = 6;
+/// [`TICKS_PER_BEAT`] for `u32` tick counts (a test pins them equal).
+pub const TICKS_PER_BEAT_U32: u32 = 6;
 /// Ticks one tile of movement takes.
 pub const fn step_ticks(run: bool) -> u64 {
     if run {
@@ -47,6 +49,10 @@ pub const CHUNK_TILES: u32 = 8;
 /// Tiles per map square edge.
 pub const MAP_SQUARE_TILES: u32 = 64;
 /// Chunks per map square edge.
+/// [`CHUNK_TILES`] as a signed coordinate step (8 fits `i32`; `cast_signed` keeps it a const).
+pub const CHUNK_SIZE: i32 = CHUNK_TILES.cast_signed();
+/// [`MAP_SQUARE_TILES`] as a signed coordinate step (64 fits `i32`).
+pub const MAP_SQUARE_SIZE: i32 = MAP_SQUARE_TILES.cast_signed();
 pub const MAP_SQUARE_CHUNKS: u32 = MAP_SQUARE_TILES / CHUNK_TILES;
 /// How far (in tiles, Chebyshev distance) a player sees other entities. Tunable.
 pub const INTEREST_RADIUS: i32 = 40;
@@ -77,6 +83,7 @@ mod tests {
     fn ticks_are_100ms_and_beats_600ms() {
         assert_eq!(TICK_MS, 100);
         assert_eq!(TICK_MS * TICKS_PER_BEAT, 600);
+        assert_eq!(u64::from(TICKS_PER_BEAT_U32), TICKS_PER_BEAT);
         assert_eq!((step_ticks(false), step_ticks(true)), (6, 3));
     }
 

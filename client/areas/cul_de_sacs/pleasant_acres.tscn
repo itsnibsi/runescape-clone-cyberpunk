@@ -7365,3 +7365,13 @@ transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, -0, 0, 0.8, 501.00, 0, -18.10)
 script = ExtResource("3_jgtys")
 loose = true
 key = "object.market_light_pool"
+
+[node name="Salvage_server_stack" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 464.5, 0, -31.5)
+script = ExtResource("3_jgtys")
+key = "object.server_stack"
+
+[node name="Fish_flooded_atrium" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 510.5, 0, -95.5)
+script = ExtResource("4_1xwic")
+key = "npc.flooded_atrium"

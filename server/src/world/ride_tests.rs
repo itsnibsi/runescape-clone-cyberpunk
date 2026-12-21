@@ -2,6 +2,10 @@
 //! along the rail (slowly at each end, three times running speed between) and lets them out on the platform. Run on a
 //! hand-built map: open ground, a rail along y 24 from x 5 to 60, and a board two tiles north of the rail at the
 //! junction (12), the cokeworks (30) and Acres (50); then once against the shipped map and content.
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "test fixtures cast small literals, slot indices and tick constants"
+)]
 
 use super::player::ConnId;
 use super::scene::{LineStop, Scene, SceneObject};

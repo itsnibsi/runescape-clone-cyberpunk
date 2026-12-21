@@ -100,7 +100,8 @@ impl World {
         if free.is_empty() {
             return false;
         }
-        let pick = self.rng.between(0, free.len() as u64 - 1) as usize;
+        let last = u64::try_from(free.len() - 1).unwrap_or(0);
+        let pick = usize::try_from(self.rng.between(0, last)).unwrap_or(0);
         let to = free[pick];
         let fishing = npc
             .scene

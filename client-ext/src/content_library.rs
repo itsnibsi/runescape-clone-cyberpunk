@@ -1,6 +1,7 @@
 //! The object catalogue and map squares for GDScript, read through the same `shared` loaders as the server. Used by
 //! the game to build the world and by the map tools in the editor.
 
+use crate::numeric::{tile_f32, usize_i64};
 use godot::prelude::*;
 use shared::collision::CollisionMap;
 use shared::combat::{AbilityKind, Levels, combat_level, max_hit};
@@ -150,7 +151,7 @@ impl ContentLibrary {
         find_path(collision, from, TileCoord::new(to.x, to.y, level))
             .steps
             .iter()
-            .map(|t| Vector2::new(t.x as f32, t.y as f32))
+            .map(|t| Vector2::new(tile_f32(t.x), tile_f32(t.y)))
             .collect()
     }
 
@@ -457,7 +458,7 @@ impl ContentLibrary {
             "speed" => def.gear.map_or(0, |g| i64::from(g.speed)),
             "heal" => i64::from(def.heal),
             "charge" => i64::from(def.charge),
-            "implant_slot" => def.implant.as_ref().map_or(-1, |i| i.slot.index() as i64),
+            "implant_slot" => def.implant.as_ref().map_or(-1, |i| usize_i64(i.slot.index())),
             "load" => def.implant.as_ref().map_or(0, |i| i64::from(i.load)),
             "gives" => def.implant.as_ref().and_then(|i| i.ability.as_deref())
                 .and_then(|a| self.ids.id(a)).map_or(0, i64::from),
@@ -467,7 +468,7 @@ impl ContentLibrary {
                 .wear
                 .as_ref()
                 .and_then(|w| GearSlot::ALL.iter().position(|&slot| slot == w.slot))
-                .map_or(-1, |slot| slot as i64),
+                .map_or(-1, usize_i64),
             "buy_price" => i64::from(buy_price(def.value)),
             "sell_price" => if def.tradeable && key != CURRENCY_KEY {
                 i64::from(sell_price(def.value))

@@ -8,6 +8,10 @@ const SLACK := 0.25
 ## Geometry above this height (metres) is not measured: power lines and roofs may reach past the footprint, nobody
 ## walks into them.
 const HEAD := 4.0
+## Objects whose art reaches further past the footprint than SLACK allows, with the slack each is allowed (in tiles).
+## Empty since the signal box, tyre stack and works barrow were trimmed (2026-12-20). New objects get no entry: fix the
+## model instead, or widen the footprint (which changes collision and the exported maps).
+const ALLOWED_SLACK := {}
 
 static func check_all() -> PackedStringArray:
 	var errors := PackedStringArray()
@@ -18,13 +22,13 @@ static func check_all() -> PackedStringArray:
 		var def: Dictionary = library.object(key)
 		if not def.blocks_walk:
 			continue  # walked over or through (paving, puddles, strung bulbs): it may spread past its tile
-		var found := problem(def.model, def.width, def.length)
+		var found := problem(def.model, def.width, def.length, float(ALLOWED_SLACK.get(key, SLACK)))
 		if not found.is_empty():
 			errors.append("%s: %s" % [key, found])
 	return errors
 
 ## What is wrong with `model` for a `width` x `length` object, or "".
-static func problem(model: String, width: int, length: int) -> String:
+static func problem(model: String, width: int, length: int, slack: float = SLACK) -> String:
 	if not ResourceLoader.exists(Models.DIR + model):
 		return "model %s is missing" % model
 	var root := Models.instance(model)
@@ -32,8 +36,8 @@ static func problem(model: String, width: int, length: int) -> String:
 	_collect(root, Transform3D.IDENTITY, bounds)
 	root.free()
 	# The model's origin is the middle of the anchor tile; the footprint runs east (+x) and north (-z) from it.
-	var low := Vector2(-0.5 - SLACK, -(length - 0.5) - SLACK)
-	var high := Vector2(width - 0.5 + SLACK, 0.5 + SLACK)
+	var low := Vector2(-0.5 - slack, -(length - 0.5) - slack)
+	var high := Vector2(width - 0.5 + slack, 0.5 + slack)
 	for box in bounds:
 		if box.position.x < low.x or box.position.z < low.y or box.end.x > high.x or box.end.z > high.y:
 			return "model %s sticks out of its %dx%d tiles" % [model, width, length]

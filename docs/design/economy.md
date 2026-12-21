@@ -6,8 +6,8 @@ controlled by knowing both columns.
 ## Sources
 | Source | Items | Audit reason |
 |---|---|---|
-| Gathering, with no limit | scrap steel, copper wire, spring steel, raw canal fish, eel, mudcarp | `gather` |
-| Making | shiv, eel trap, welding mask, cooked fish, burnt fish | `craft` |
+| Gathering, with no limit | scrap steel, copper wire, spring steel, solar cell, gear set, armour plate, servo motor, capacitor bank, coil winding, logic board, turbine blade, sealed core; twelve kinds of raw fish (`progression-ladders.md`) | `gather` |
+| Making | tools (net, pot, rig, trawl, torch, spreader, lance), parts, armour, vibro blade, power packs, fish tins, fish oil, cooked and tinned fish, burnt fish | `craft` |
 | Lying about, returning after a minute | cell, tin, rag, plank, ration bar, bin lid, pry bar, hand line | `pickup_spawn` |
 | Bought from a shop's own stock | ration bar, rag, work gloves, hard hat, canvas pack, pipe wrench, pry bar, hand line | `shop_buy` |
 | Selling to a shop | Scrip, half an item's value | `shop_sell` |

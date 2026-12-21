@@ -30387,3 +30387,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, -46.5)
 script = ExtResource("3_xfktx")
 key = "object.line_track"
 loose = true
+
+[node name="Fish_silt_shoal" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100.5, 0, -10.5)
+script = ExtResource("4_5dk7i")
+key = "npc.silt_shoal"
+
+[node name="Fish_lock_pool" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180.5, 0, -10.5)
+script = ExtResource("4_5dk7i")
+key = "npc.lock_pool"
+
+[node name="Fish_settling_basin" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -101.5)
+script = ExtResource("4_5dk7i")
+key = "npc.settling_basin"

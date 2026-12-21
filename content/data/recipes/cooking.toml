@@ -16,11 +16,132 @@ inputs = { "item.raw_eel" = 1 }
 output = "item.cooked_eel"
 burns = { item = "item.burnt_fish", chance = 40, stops = 15 }
 
+[recipe.fish_oil]
+skill = "cooking"
+level = 10
+xp = 20
+station = "object.cookfire"
+inputs = { "item.raw_canal_fish" = 1 }
+output = "item.fish_oil"
+count = 2
+
 [recipe.cooked_mudcarp]
 skill = "cooking"
 level = 15
-xp = 40
+xp = 50
 station = "object.cookfire"
 inputs = { "item.raw_mudcarp" = 1 }
 output = "item.cooked_mudcarp"
 burns = { item = "item.burnt_fish", chance = 40, stops = 25 }
+
+[recipe.cooked_silverfin]
+skill = "cooking"
+level = 20
+xp = 62
+station = "object.cookfire"
+inputs = { "item.raw_silverfin" = 1 }
+output = "item.cooked_silverfin"
+burns = { item = "item.burnt_fish", chance = 30, stops = 30 }
+
+[recipe.cooked_ditch_crab]
+skill = "cooking"
+level = 30
+xp = 70
+station = "object.cookfire"
+inputs = { "item.raw_ditch_crab" = 1 }
+output = "item.cooked_ditch_crab"
+burns = { item = "item.burnt_fish", chance = 30, stops = 40 }
+
+[recipe.cooked_sluice_catfish]
+skill = "cooking"
+level = 40
+xp = 78
+station = "object.cookfire"
+inputs = { "item.raw_sluice_catfish" = 1 }
+output = "item.cooked_sluice_catfish"
+burns = { item = "item.burnt_fish", chance = 30, stops = 50 }
+
+[recipe.cooked_underpass_pike]
+skill = "cooking"
+level = 50
+xp = 86
+station = "object.cookfire"
+inputs = { "item.raw_underpass_pike" = 1 }
+output = "item.cooked_underpass_pike"
+burns = { item = "item.burnt_fish", chance = 30, stops = 60 }
+
+[recipe.cooked_lamp_eel]
+skill = "cooking"
+level = 60
+xp = 95
+station = "object.cookfire"
+inputs = { "item.raw_lamp_eel" = 1 }
+output = "item.cooked_lamp_eel"
+burns = { item = "item.burnt_fish", chance = 30, stops = 70 }
+
+[recipe.cooked_pond_ray]
+skill = "cooking"
+level = 70
+xp = 105
+station = "object.cookfire"
+inputs = { "item.raw_pond_ray" = 1 }
+output = "item.cooked_pond_ray"
+burns = { item = "item.burnt_fish", chance = 30, stops = 80 }
+
+[recipe.cooked_old_sturgeon]
+skill = "cooking"
+level = 80
+xp = 116
+station = "object.cookfire"
+inputs = { "item.raw_old_sturgeon" = 1 }
+output = "item.cooked_old_sturgeon"
+burns = { item = "item.burnt_fish", chance = 30, stops = 90 }
+
+[recipe.cooked_brinefin]
+skill = "cooking"
+level = 90
+xp = 128
+station = "object.cookfire"
+inputs = { "item.raw_brinefin" = 1 }
+output = "item.cooked_brinefin"
+burns = { item = "item.burnt_fish", chance = 30, stops = 99 }
+
+[recipe.cooked_trench_ray]
+skill = "cooking"
+level = 99
+xp = 142
+station = "object.cookfire"
+inputs = { "item.raw_trench_ray" = 1 }
+output = "item.cooked_trench_ray"
+
+[recipe.tinned_silverfin]
+skill = "cooking"
+level = 25
+xp = 58
+station = "object.cookfire"
+inputs = { "item.raw_silverfin" = 1, "item.fish_tin" = 1 }
+output = "item.tinned_silverfin"
+
+[recipe.tinned_sluice_catfish]
+skill = "cooking"
+level = 45
+xp = 74
+station = "object.cookfire"
+inputs = { "item.raw_sluice_catfish" = 1, "item.fish_tin" = 1 }
+output = "item.tinned_sluice_catfish"
+
+[recipe.tinned_lamp_eel]
+skill = "cooking"
+level = 65
+xp = 91
+station = "object.cookfire"
+inputs = { "item.raw_lamp_eel" = 1, "item.fish_tin" = 1 }
+output = "item.tinned_lamp_eel"
+
+[recipe.tinned_old_sturgeon]
+skill = "cooking"
+level = 85
+xp = 112
+station = "object.cookfire"
+inputs = { "item.raw_old_sturgeon" = 1, "item.fish_tin" = 1 }
+output = "item.tinned_old_sturgeon"

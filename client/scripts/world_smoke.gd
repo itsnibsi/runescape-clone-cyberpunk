@@ -18,6 +18,17 @@ func run(_args: PackedStringArray) -> void:
 	if not await _until(func() -> bool: return conn.own_id() >= 0 and world.views.has(conn.own_id())):
 		return _fail("no own entity view (%s)" % conn.last_error())
 
+	# A new character rides in from the tunnel; the smoke test starts where a settled player does, at the map spawn.
+	world.chat.submit_text("::tele 32 23")
+	if not await _until(func() -> bool: return conn.entity_position(conn.own_id()).x > 0.0):
+		return _fail("::tele 32 23 did not move us out of the arrival ride (at %s)" % [conn.entity_position(conn.own_id())])
+	if not await _until(func() -> bool: return not world.riding and not world.rig.locked and not world.cinema.active):
+		return _fail("the arrival ride and its camera did not release after the teleport")
+	# Ending the ride starts a look-round camera move; let it finish, then start from the settled player's defaults.
+	if not await _until(func() -> bool: return world.rig._move == null):
+		return _fail("the camera move after the ride never finished")
+	world.rig.distance = 14.0
+
 	# The world is built from the map data: the square we stand in and its eight neighbours (the town and the ground around it).
 	var home: Array = []
 	for sx in range(-1, 2):
@@ -86,6 +97,9 @@ func run(_args: PackedStringArray) -> void:
 	var own: int = conn.own_id()
 	var size: Vector2 = world.get_viewport().get_visible_rect().size
 	var own_tile := _tile(conn.entity_position(own))
+	# The camera eases after the teleport above, so wait for it rather than assume it has arrived.
+	await _until(func() -> bool: return world.tile_at_screen(size / 2.0) == _tile(conn.entity_position(own)))
+	own_tile = _tile(conn.entity_position(own))
 	var centre: Variant = world.tile_at_screen(size / 2.0)
 	if centre != own_tile:
 		return _fail("screen centre is %s, player stands on %s" % [centre, own_tile])
@@ -193,7 +207,9 @@ func run(_args: PackedStringArray) -> void:
 	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Two"):
 		return _fail("peer could not connect: " + peer.last_error())
 	if not await _until(func() -> bool:
-		peer.poll_events()
+		for event: Dictionary in peer.poll_events():
+			if event.type == "welcomed":
+				peer.say("::tele 33 23")  # a new character rides in from the tunnel, far outside our view; come to us
 		return world.views.size() - world.npcs.size() == 2):
 		return _fail("no view for the second player (views: %d)" % world.views.size())
 	peer.shutdown()
@@ -1455,6 +1471,8 @@ func _dressing(world: Node3D, conn: Node) -> Variant:
 	var seen := []
 	if not await _until(func() -> bool:
 		for event: Dictionary in peer.poll_events():
+			if event.type == "welcomed":
+				peer.say("::tele 33 23")  # a new character rides in from the tunnel, far outside our view; come to us
 			if event.type == "appearance":
 				seen.append(event.items.size())
 		return not seen.is_empty()):

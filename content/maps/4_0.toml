@@ -2552,6 +2552,11 @@ y = 63
 rot = 0
 
 [[npc]]
+key = "npc.outfall"
+x = 260
+y = 10
+
+[[npc]]
 key = "npc.coke_foreman"
 x = 275
 y = 41

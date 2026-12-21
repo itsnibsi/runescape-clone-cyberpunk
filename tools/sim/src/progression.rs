@@ -86,7 +86,7 @@ const MINUTES_PER_BEAT: f64 = 0.6 / 60.0;
 
 /// The way up from level `from` to `to`, taking the method that pays most XP per beat at each level.
 pub fn plan(methods: &[Method], skill: Skill, from: u8, to: u8) -> Vec<Step> {
-    let beats = skill.turn_beats().max(1) as f64;
+    let beats = f64::from(u32::try_from(skill.turn_beats().max(1)).unwrap_or(u32::MAX));
     (from..to.min(MAX_LEVEL))
         .map(|level| {
             let best = methods
