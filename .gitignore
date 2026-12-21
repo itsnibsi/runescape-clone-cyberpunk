@@ -19,3 +19,6 @@
 
 # Godot unpacks each City model's own textures beside it on import; the .glb is the source.
 client/models/city/*.jpg
+
+# Python bytecode from tools/
+__pycache__/
