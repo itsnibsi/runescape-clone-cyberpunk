@@ -14,6 +14,8 @@ pub struct Scope {
     /// A workspace-wide file changed (root manifest, lock file, lint config): check every package.
     pub whole: bool,
     pub content: bool,
+    /// Something under `content/` changed: run the tests that read the shipped content, even with no code change.
+    pub content_tests: bool,
     pub toml: bool,
     pub data_schema: bool,
     pub zones: bool,
@@ -25,9 +27,10 @@ pub struct Scope {
 const PACKAGES: &[(&str, &[&str])] = &[
     (
         "shared/",
-        &["shared", "server", "client-ext", "content-check"],
+        &["shared", "server", "client-ext", "content-check", "sim"],
     ),
-    ("server/", &["server", "client-ext", "content-check"]),
+    ("server/", &["server", "client-ext", "content-check", "sim"]),
+    ("tools/sim/", &["sim"]),
     ("client-ext/", &["client-ext"]),
     ("tools/content-check/", &["content-check"]),
     ("tools/studio/", &["studio"]),
@@ -53,6 +56,9 @@ const CONTENT_INPUTS: &[&str] = &[
     "client/models/",
 ];
 
+/// The packages whose tests load the shipped `content/`.
+const CONTENT_TEST_PACKAGES: &[&str] = &["content-check", "server", "shared", "sim"];
+
 /// Works out the scope from repo-relative paths with forward slashes.
 pub fn scope(paths: &[String]) -> Scope {
     let mut scope = Scope::default();
@@ -71,6 +77,7 @@ pub fn scope(paths: &[String]) -> Scope {
             }
         }
         scope.content |= CONTENT_INPUTS.iter().any(|dir| path.starts_with(dir));
+        scope.content_tests |= path.starts_with("content/");
         scope.toml |= path.ends_with(".toml");
         scope.data_schema |=
             path.starts_with("content/data/") || path.starts_with("content/schemas/");
@@ -94,22 +101,39 @@ impl Scope {
     }
 }
 
-/// The steps for a scope, reusing the full check's steps so the two cannot drift apart.
+fn flags(packages: &[&str]) -> Vec<String> {
+    packages
+        .iter()
+        .flat_map(|p| ["-p".to_string(), (*p).to_string()])
+        .collect()
+}
+
+/// The steps for a scope, reusing the full check's steps so the two cannot drift apart. The quick ones come first, so
+/// that a mistake in content is named before the tests have been built.
 pub fn steps(root: &Path, scope: &Scope) -> Vec<Step> {
-    let packages: Vec<String> = if scope.whole {
-        vec!["--workspace".to_string()]
+    let workspace = vec!["--workspace".to_string()];
+    let packages = if scope.whole {
+        workspace.clone()
     } else {
-        scope
-            .packages
-            .iter()
-            .flat_map(|p| ["-p".to_string(), (*p).to_string()])
-            .collect()
+        flags(&scope.packages)
+    };
+    let mut tested = scope.packages.clone();
+    if scope.content_tests {
+        tested.extend(CONTENT_TEST_PACKAGES);
+        tested.sort_unstable();
+        tested.dedup();
+    }
+    let tested = if scope.whole {
+        workspace
+    } else {
+        flags(&tested)
     };
     let rust = scope.whole || !scope.packages.is_empty();
     let mut steps = Vec::new();
     for step in check_steps(root) {
         let keep = match step.name {
-            "fmt" | "clippy" | "test" => rust,
+            "fmt" | "clippy" => rust,
+            "test" => rust || scope.content_tests,
             "content-check" => scope.content || scope.whole,
             "taplo" => scope.toml,
             "taplo-schema" => scope.data_schema,
@@ -139,7 +163,7 @@ pub fn steps(root: &Path, scope: &Scope) -> Vec<Step> {
                     .to_vec(),
             ]
             .concat(),
-            "test" => [vec!["test".to_string()], packages.clone()].concat(),
+            "test" => [vec!["test".to_string()], tested.clone()].concat(),
             _ => step.args.clone(),
         };
         steps.push(Step { args, ..step });
@@ -155,6 +179,12 @@ pub fn steps(root: &Path, scope: &Scope) -> Vec<Step> {
             diagnostics: false,
         });
     }
+    // Stable: the rest keep the order of the full check.
+    steps.sort_by_key(|step| match step.name {
+        "clippy" => 1,
+        "test" => 2,
+        _ => 0,
+    });
     steps
 }
 
@@ -220,18 +250,18 @@ mod tests {
         let s = of(&["shared/src/xp.rs"]);
         assert_eq!(
             s.packages,
-            ["client-ext", "content-check", "server", "shared"]
+            ["client-ext", "content-check", "server", "shared", "sim"]
         );
         assert!(s.content);
         assert_eq!(
             names(&s),
             [
                 "fmt",
-                "clippy",
-                "test",
                 "content-check",
                 "stylua",
-                "luau-lsp"
+                "luau-lsp",
+                "clippy",
+                "test"
             ]
         );
     }
@@ -242,6 +272,7 @@ mod tests {
         assert_eq!(s.packages, ["studio"]);
         assert_eq!(names(&s), ["fmt", "clippy", "test"]);
         let clippy = &steps(Path::new("."), &s)[1];
+        assert_eq!(steps(Path::new("."), &s)[2].args, ["test", "-p", "studio"]);
         assert_eq!(
             clippy.args,
             [
@@ -266,28 +297,40 @@ mod tests {
         assert!(s.whole);
         let all = steps(Path::new("."), &s);
         assert_eq!(all[0].args, ["fmt", "--all", "--", "--check"]);
-        assert_eq!(all[2].args, ["test", "--workspace"]);
+        assert_eq!(all.last().unwrap().args, ["test", "--workspace"]);
         assert!(names(&s).contains(&"content-check"));
     }
 
     #[test]
-    fn content_data_runs_content_and_toml_checks_only() {
+    fn content_data_runs_content_checks_and_the_tests_that_read_it() {
         let s = of(&["content/data/items/tools.toml"]);
         assert!(s.packages.is_empty());
-        assert_eq!(names(&s), ["content-check", "taplo", "taplo-schema"]);
+        assert_eq!(
+            names(&s),
+            ["content-check", "taplo", "taplo-schema", "test"]
+        );
+        assert_eq!(
+            steps(Path::new("."), &s).last().unwrap().args.join(" "),
+            "test -p content-check -p server -p shared -p sim"
+        );
     }
 
     #[test]
     fn luau_and_gdscript_get_their_own_checks() {
         assert_eq!(
             names(&of(&["content/scripts/server/quests/crossing.luau"])),
-            ["content-check", "stylua", "luau-lsp"]
+            ["content-check", "stylua", "luau-lsp", "test"]
         );
         assert_eq!(
             names(&of(&["client/scripts/ui/bank.gd"])),
             ["godot-scripts"]
         );
         assert_eq!(names(&of(&["client/project.godot"])), ["godot-scripts"]);
+    }
+
+    #[test]
+    fn the_simulation_is_checked() {
+        assert_eq!(of(&["tools/sim/src/lib.rs"]).packages, ["sim"]);
     }
 
     #[test]

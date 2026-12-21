@@ -7,7 +7,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 ## Check (pick by the size of the change; `quality.md`)
 | Command | Does |
 |---|---|
-| `studio check --changed` | only the checks the working-tree diff touches (crates, content, TOML, Luau, GDScript). Changes under `tools/sim/` are not picked up: run `cargo test -p sim` |
+| `studio check --changed` | only the checks the working-tree diff touches (crates, content, TOML, Luau, GDScript). Any change under `content/` also runs the tests that read it |
 | `studio check` | fmt, clippy `-D warnings`, `cargo test --workspace`, content-check, plus taplo (format and schemas), stylua, luau-lsp and cargo-deny when installed |
 | `studio check --godot` | builds server and client extension, then `studio godot` scripts, smoke, net, world, login, ui, workbench, gallery, jig and maps. Needs Godot 4.8 (`GODOT=<exe>`). Run it when `client/`, `client-ext` or maps changed, and before a push |
 | `studio check --ci` | like `check`, but a missing tool is a failure |
