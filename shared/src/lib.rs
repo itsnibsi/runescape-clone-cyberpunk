@@ -15,6 +15,7 @@ pub mod inventory;
 pub mod map;
 pub mod markup;
 pub mod names;
+pub mod numeric;
 pub mod pathfinding;
 pub mod protocol;
 pub mod reach;

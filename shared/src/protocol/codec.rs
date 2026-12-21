@@ -41,8 +41,9 @@ pub fn encode_frame<T: Serialize>(msg: &T) -> Result<Vec<u8>, CodecError> {
     if payload.len() > MAX_FRAME_BYTES {
         return Err(CodecError::FrameTooLarge(payload.len()));
     }
+    let prefix = u32::try_from(payload.len()).map_err(|_| CodecError::FrameTooLarge(payload.len()))?;
     let mut frame = Vec::with_capacity(PREFIX_BYTES + payload.len());
-    frame.extend_from_slice(&(payload.len() as u32).to_le_bytes());
+    frame.extend_from_slice(&prefix.to_le_bytes());
     frame.extend_from_slice(&payload);
     Ok(frame)
 }
@@ -145,7 +146,7 @@ mod tests {
             entered: (0..entered)
                 .map(|i| EntityState {
                     id: 2 + i,
-                    position: TileCoord::new(33 + i as i32, 32, 0),
+                    position: TileCoord::new(33 + i32::try_from(i).unwrap(), 32, 0),
                     kind: EntityKind::Player {
                         name: format!("P{i}"),
                     },
@@ -692,7 +693,7 @@ mod tests {
     #[test]
     fn oversize_prefix_is_rejected_before_payload_arrives() {
         let mut fb = FrameBuffer::new();
-        fb.push(&(MAX_FRAME_BYTES as u32 + 1).to_le_bytes());
+        fb.push(&(u32::try_from(MAX_FRAME_BYTES).unwrap() + 1).to_le_bytes());
         assert_eq!(
             fb.next_frame(),
             Err(CodecError::FrameTooLarge(MAX_FRAME_BYTES + 1))
@@ -705,7 +706,7 @@ mod tests {
     #[test]
     fn frame_at_the_limit_is_accepted() {
         let mut fb = FrameBuffer::new();
-        fb.push(&(MAX_FRAME_BYTES as u32).to_le_bytes());
+        fb.push(&u32::try_from(MAX_FRAME_BYTES).unwrap().to_le_bytes());
         assert_eq!(fb.next_frame().unwrap(), None); // waiting for payload, not an error
     }
 
@@ -828,7 +829,7 @@ mod tests {
         .into_iter()
         .enumerate()
         {
-            assert_eq!(encode(&kind).unwrap(), vec![i as u8]);
+            assert_eq!(encode(&kind).unwrap(), vec![u8::try_from(i).unwrap()]);
         }
         for msg in [hit, choices] {
             assert_eq!(

@@ -1,5 +1,6 @@
 //! A fixed row of slots holding items: the inventory, what is worn and the bank; shops later.
 
+use crate::numeric::sat_u32;
 use serde::{Deserialize, Serialize};
 
 pub const INVENTORY_SLOTS: usize = 28;
@@ -117,7 +118,7 @@ impl Container {
     pub fn room_for(&self, item: u32, stackable: bool) -> u32 {
         let free = self.slots.iter().filter(|s| s.is_none()).count();
         if !stackable {
-            return free as u32;
+            return sat_u32(free);
         }
         match self.slots.iter().flatten().find(|s| s.item == item) {
             Some(stack) => MAX_STACK.saturating_sub(stack.count),
@@ -136,8 +137,10 @@ impl Container {
             .iter()
             .enumerate()
             .filter_map(|(slot, stack)| {
+                // A slot beyond `u8` cannot be sent or saved; no container is that large.
+                let slot = u8::try_from(slot).ok()?;
                 stack.map(|s| SlotItem {
-                    slot: slot as u8,
+                    slot,
                     item: s.item,
                     count: s.count,
                 })
@@ -163,6 +166,47 @@ impl Container {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use proptest::prelude::*;
+
+    proptest! {
+        /// Stack arithmetic never overflows, wraps or leaves a stack above the cap, and a refused add changes nothing.
+        #[test]
+        fn adds_never_overflow_or_exceed_the_cap(counts in proptest::collection::vec(any::<u32>(), 1..12)) {
+            let mut c = Container::new(4);
+            let mut expected: u64 = 0;
+            for n in counts {
+                let before = c.clone();
+                if c.add(7, n, true) {
+                    expected += u64::from(n);
+                } else {
+                    prop_assert_eq!(&c, &before);
+                }
+                let held = c.get(0).map_or(0, |s| s.count);
+                prop_assert!(held <= MAX_STACK);
+                prop_assert_eq!(u64::from(held), expected);
+            }
+        }
+    }
+
+    #[test]
+    fn the_stack_cap_is_exact() {
+        let mut c = Container::new(2);
+        assert!(c.add(1, MAX_STACK, true));
+        assert!(!c.add(1, 1, true), "one past the cap is refused");
+        assert!(!c.add(2, MAX_STACK + 1, true), "a count above the cap is refused");
+        assert!(!c.add(2, u32::MAX, false));
+        assert_eq!(c.get(0).map(|s| s.count), Some(MAX_STACK));
+        assert_eq!(c.remove(0, u32::MAX), MAX_STACK);
+    }
+
+    #[test]
+    fn slots_beyond_u8_are_left_out_not_wrapped() {
+        let mut c = Container::new(300);
+        assert!(c.put(5, ItemStack { item: 1, count: 1 }));
+        assert!(c.put(261, ItemStack { item: 2, count: 1 }));
+        let slots: Vec<u8> = c.items().iter().map(|s| s.slot).collect();
+        assert_eq!(slots, [5], "slot 261 must not wrap to 5");
+    }
 
     fn held(c: &Container) -> Vec<(u8, u32, u32)> {
         c.items()

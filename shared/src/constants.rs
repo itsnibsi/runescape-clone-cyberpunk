@@ -47,6 +47,10 @@ pub const CHUNK_TILES: u32 = 8;
 /// Tiles per map square edge.
 pub const MAP_SQUARE_TILES: u32 = 64;
 /// Chunks per map square edge.
+/// [`CHUNK_TILES`] as a signed coordinate step (8 fits `i32`; `cast_signed` keeps it a const).
+pub const CHUNK_SIZE: i32 = CHUNK_TILES.cast_signed();
+/// [`MAP_SQUARE_TILES`] as a signed coordinate step (64 fits `i32`).
+pub const MAP_SQUARE_SIZE: i32 = MAP_SQUARE_TILES.cast_signed();
 pub const MAP_SQUARE_CHUNKS: u32 = MAP_SQUARE_TILES / CHUNK_TILES;
 /// How far (in tiles, Chebyshev distance) a player sees other entities. Tunable.
 pub const INTEREST_RADIUS: i32 = 40;

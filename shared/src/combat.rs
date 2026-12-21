@@ -108,7 +108,8 @@ pub fn hit_chance_permille(attack_level: u8, accuracy: u32, defence_level: u8, a
     } else {
         1000 * attack / (2 * (defence + 1))
     };
-    chance as u32
+    // Both branches stay within 0..=1000.
+    u32::try_from(chance).map_or(1000, |c| c.min(1000))
 }
 
 /// The largest hit from this Strength level and weapon damage.
@@ -160,6 +161,14 @@ pub fn xp_for_damage(damage: u32) -> (u32, u32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use proptest::prelude::*;
+
+    proptest! {
+        #[test]
+        fn hit_chance_is_a_permille(a in any::<u8>(), acc in any::<u32>(), d in any::<u8>(), arm in any::<u32>()) {
+            prop_assert!(hit_chance_permille(a, acc, d, arm) <= 1000);
+        }
+    }
 
     #[test]
     fn each_style_trains_its_own_skill() {
