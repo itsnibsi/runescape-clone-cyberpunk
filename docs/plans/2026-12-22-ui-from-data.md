@@ -1,0 +1,51 @@
+---
+status: proposed
+milestone: m3
+depends: [2026-12-21-editor-suite.md]
+updated: 2026-12-22
+---
+
+# The interface as data: one format, themes, a widget kit, an editor
+
+Status: proposed 2026-12-22. This is piece 4 of the editor suite, pulled forward.
+
+## Goal
+A window is a file that any client could draw. Looks change by editing data, live. An editor makes and changes windows.
+
+## Shape
+- `content/ui/*.toml` holds windows (a tree of widgets) and themes (colours, spacing, type, frames). No Godot words.
+- `shared::ui` reads and checks it, so another client gets the same rules for free. `content-check` runs it.
+- A widget names the data it shows (`bank.slots`) and the intent it sends (`withdraw`). No logic in the files
+  (ADR 0032: no client scripting). Both sets of names are closed and checked.
+- The Godot client is the first renderer. Where a player puts their windows stays as it is (`ui/layout.gd`).
+
+## Steps
+1. Format and checks: `docs/design/ui-format.md`, an ADR, `shared::ui`. Tests: each widget parses; bad names refused.
+2. Theme as data: the tokens in `ui_theme.gd` move to a theme file. Check: screenshots before and after match.
+3. Widget kit: panel, stack, grid, list, tabs, scroll, label, button, icon, meter, item slot, text field, built from
+   the format. A gallery shows every one. Check: gallery smoke.
+4. The bank window from a file. Check: the UI smoke's bank checks pass unchanged.
+5. The inventory window the same way.
+6. Live reload of windows and themes, and a second theme to prove a look is only data.
+7. Interface editor: widget tree, palette, properties, preview at three window sizes, save. Comments in the file
+   survive a save. Tests: load, save, load gives the same window.
+8. The other windows, one commit each. Maps and the minimap stay hand-drawn widgets the format can place.
+
+Docs with each step: `ui-format.md`, `interface.md`, `system-map.md`. Steps 5 and 8 can run in parallel sessions.
+
+## Choices (recommended first)
+- **Who places the widgets:** (a) the format has a few layout rules (row, column, grid, fill, fixed) with written
+  meanings, and each client applies them with its own tools; (b) `shared` computes every rectangle and clients only
+  paint: identical everywhere, more to build, and text has to be measured in each client anyway.
+- **When the editor arrives:** (a) after two real windows (as above), so it edits a proven format; (b) after step 3.
+
+## Risks
+- The format grows into a second engine. Cap: layout, looks, data names, intents. Nothing else.
+- A ported window loses a small behaviour (drag, hover, keys). The UI smoke stays unchanged as the guard.
+- Three plans are already in progress (rework, cut 6, client performance); park client performance to start this.
+
+## Out of scope
+A second renderer, a restyle, scripting in the interface, text over heads and other things in the world.
+
+## Checking
+`studio check`, `studio godot ui` and screenshots at each step; the user judges the editor and the looks in play.

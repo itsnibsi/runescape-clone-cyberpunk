@@ -21,6 +21,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 carries over as TOML.
 
 ## Waiting for you
+**Approve or change the interface plan** (`plans/2026-12-22-ui-from-data.md`, two choices in it).
 **Pick two grey shapes** (nothing placed): the cutting torch (branch `art/cutting-torch`, A recommended) and the server
 stack (branch `art/server-stack`, B recommended: cut its second back rack down).
 Cut 5 (gathering and making as scripts) is done. **Play check** for combat and for gathering and making
