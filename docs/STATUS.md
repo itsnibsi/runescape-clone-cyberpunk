@@ -20,5 +20,5 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 carries over as TOML.
 
 ## Waiting for you
-**Approve `plans/2026-12-21-cut5-work-to-luau.md`** (gathering and making to Luau; one decision inside: keep the Make window message as it is, recommended). **Play check** for combat (`docs/playtest.md`). Open questions: final title and region names (placeholders); whether to merge the rework
+Cut 5 (`plans/2026-12-21-cut5-work-to-luau.md`) is approved and under way; step 1 (goldens) done. **Play check** for combat (`docs/playtest.md`). Open questions: final title and region names (placeholders); whether to merge the rework
 back over `art-direction-reassessment` or keep them apart.

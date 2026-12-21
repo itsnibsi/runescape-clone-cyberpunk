@@ -14,31 +14,31 @@ use shared::reach::Footprint;
 use shared::stats::StatId;
 use shared::xp::xp_for_level;
 
-const SCRAP: u32 = 11;
-const WIRE: u32 = 12;
-const SHIV: u32 = 13;
+pub(super) const SCRAP: u32 = 11;
+pub(super) const WIRE: u32 = 12;
+pub(super) const SHIV: u32 = 13;
 const TRAP: u32 = 14;
-const RAW: u32 = 15;
-const COOKED: u32 = 16;
-const BURNT: u32 = 17;
+pub(super) const RAW: u32 = 15;
+pub(super) const COOKED: u32 = 16;
+pub(super) const BURNT: u32 = 17;
 const JUNK: u32 = 18;
-const BENCH: u32 = 40;
-const FIRE: u32 = 41;
+pub(super) const BENCH: u32 = 40;
+pub(super) const FIRE: u32 = 41;
 /// Recipes.
-const MAKE_SHIV: u32 = 50;
+pub(super) const MAKE_SHIV: u32 = 50;
 const MAKE_TRAP: u32 = 51;
-const COOK: u32 = 52;
+pub(super) const COOK: u32 = 52;
 
-const FABRICATE: u32 = 4 * TICKS_PER_BEAT as u32;
-const COOKING: u32 = 3 * TICKS_PER_BEAT as u32;
-const ALL: u32 = u32::MAX;
+pub(super) const FABRICATE: u32 = 4 * TICKS_PER_BEAT as u32;
+pub(super) const COOKING: u32 = 3 * TICKS_PER_BEAT as u32;
+pub(super) const ALL: u32 = u32::MAX;
 
 fn t(x: i32, y: i32) -> TileCoord {
     TileCoord::new(x, y, 0)
 }
 
 /// A bench east of (32, 32) and a fire west of it. Fish burns `burn` percent of the time at level 1, never from 11.
-fn world(burn: u8) -> TestWorld {
+pub(super) fn world(burn: u8) -> TestWorld {
     let item = |name: &str| ItemInfo {
         name: name.into(),
         stackable: false,
@@ -133,7 +133,7 @@ fn world(burn: u8) -> TestWorld {
 }
 
 /// A player between the two, carrying one of each listed item per slot.
-fn carrying(w: &mut TestWorld, items: &[u32]) -> ConnId {
+pub(super) fn carrying(w: &mut TestWorld, items: &[u32]) -> ConnId {
     let slots: Vec<(u8, u32, u32)> = (0..).zip(items).map(|(s, &i)| (s, i, 1)).collect();
     let c = w.join_carrying(t(32, 32), &slots);
     w.step(1);
@@ -151,23 +151,23 @@ fn at_station(object: u32) -> ClientMessage {
 }
 
 /// Open the station's window.
-fn open(w: &mut TestWorld, conn: ConnId, object: u32) -> Vec<Outbound> {
+pub(super) fn open(w: &mut TestWorld, conn: ConnId, object: u32) -> Vec<Outbound> {
     w.send(conn, at_station(object));
     w.step(1)
 }
 
-fn make(w: &mut TestWorld, conn: ConnId, recipe: u32, amount: u32) -> Vec<Outbound> {
+pub(super) fn make(w: &mut TestWorld, conn: ConnId, recipe: u32, amount: u32) -> Vec<Outbound> {
     w.send(conn, ClientMessage::Make { recipe, amount });
     w.step(1)
 }
 
-fn held(w: &TestWorld, conn: ConnId, item: u32) -> usize {
+pub(super) fn held(w: &TestWorld, conn: ConnId, item: u32) -> usize {
     let id = w.world.player_for(conn).unwrap();
     let inventory = w.world.inventory(id);
     inventory.iter().filter(|s| s.item == item).count()
 }
 
-fn texts(out: &[Outbound], conn: ConnId) -> Vec<String> {
+pub(super) fn texts(out: &[Outbound], conn: ConnId) -> Vec<String> {
     out.iter()
         .filter(|o| o.conn == conn)
         .filter_map(|o| match &o.msg {

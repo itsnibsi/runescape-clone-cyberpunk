@@ -90,6 +90,8 @@ mod shop_tests;
 mod skills;
 #[cfg(test)]
 mod skills_tests;
+#[cfg(test)]
+mod work_golden_tests;
 pub use crowd::GatherSpot;
 mod digest;
 mod input;

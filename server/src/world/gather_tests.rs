@@ -13,21 +13,21 @@ use shared::protocol::{ClientMessage, ServerMessage};
 use shared::reach::Footprint;
 use shared::stats::StatId;
 
-const SCRAP: u32 = 11;
-const BAR: u32 = 12;
-const FISH: u32 = 13;
+pub(super) const SCRAP: u32 = 11;
+pub(super) const BAR: u32 = 12;
+pub(super) const FISH: u32 = 13;
 const JUNK: u32 = 14;
-const HEAP: u32 = 40;
+pub(super) const HEAP: u32 = 40;
 /// The spot is the only NPC.
-const SPOT: u32 = 1;
-const TURN: u32 = 4 * TICKS_PER_BEAT as u32;
+pub(super) const SPOT: u32 = 1;
+pub(super) const TURN: u32 = 4 * TICKS_PER_BEAT as u32;
 
 fn t(x: i32, y: i32) -> TileCoord {
     TileCoord::new(x, y, 0)
 }
 
 /// A heap east of (32, 32) that needs a bar, and a spot in the water west of it that needs nothing.
-fn world(level: u8, chance: u8) -> TestWorld {
+pub(super) fn world(level: u8, chance: u8) -> TestWorld {
     let item = |name: &str| ItemInfo {
         name: name.into(),
         stackable: false,
@@ -94,7 +94,7 @@ fn world(level: u8, chance: u8) -> TestWorld {
     TestWorld::with_scene(cfg, map, scene)
 }
 
-fn salvage(w: &mut TestWorld, conn: ConnId) {
+pub(super) fn salvage(w: &mut TestWorld, conn: ConnId) {
     let msg = ClientMessage::InteractObject {
         object: HEAP,
         x: 33,
@@ -105,7 +105,7 @@ fn salvage(w: &mut TestWorld, conn: ConnId) {
     w.send(conn, msg);
 }
 
-fn fish(w: &mut TestWorld, conn: ConnId) {
+pub(super) fn fish(w: &mut TestWorld, conn: ConnId) {
     let msg = ClientMessage::InteractNpc {
         entity: SPOT,
         option: 0,
@@ -115,19 +115,19 @@ fn fish(w: &mut TestWorld, conn: ConnId) {
 }
 
 /// A player beside both, carrying a bar.
-fn ready(w: &mut TestWorld) -> ConnId {
+pub(super) fn ready(w: &mut TestWorld) -> ConnId {
     let c = w.join_carrying(t(32, 32), &[(0, BAR, 1)]);
     w.step(1);
     c
 }
 
-fn held(w: &TestWorld, conn: ConnId, item: u32) -> usize {
+pub(super) fn held(w: &TestWorld, conn: ConnId, item: u32) -> usize {
     let id = w.world.player_for(conn).unwrap();
     let inventory = w.world.inventory(id);
     inventory.iter().filter(|s| s.item == item).count()
 }
 
-fn texts(out: &[Outbound], conn: ConnId) -> Vec<String> {
+pub(super) fn texts(out: &[Outbound], conn: ConnId) -> Vec<String> {
     out.iter()
         .filter(|o| o.conn == conn)
         .filter_map(|o| match &o.msg {

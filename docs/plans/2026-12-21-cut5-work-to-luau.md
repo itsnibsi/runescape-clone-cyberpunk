@@ -1,13 +1,13 @@
 ---
-status: proposed
+status: in-progress
 milestone: m4
 depends: [2026-12-21-cut4-combat-to-luau.md]
 updated: 2026-12-21
 ---
 # Cut 5: gathering and making as a work-loop script
 
-Status: proposed 2026-12-21, waiting for approval (it touches the protocol and the Make window, so it is yours to
-approve). Cut 5 of `2026-12-21-rework.md`, ADR 0032 section 6. No save compatibility needed. Stands on cut 4's runs,
+Status: approved 2026-12-21 (Make window message stays as it is); step 1 done, step 2 next. Touches the protocol and the Make window, so it was yours to
+approve. Cut 5 of `2026-12-21-rework.md`, ADR 0032 section 6. No save compatibility needed. Stands on cut 4's runs,
 `wait_ticks`, `interrupt`, formulas and the combat scripts as the pattern.
 
 ## Goal
@@ -63,3 +63,4 @@ Light checks per step, `studio check --changed` per commit, full `studio check`,
 smokes at step 6, then one play check by you (salvage, fish, cook, make, walk away mid-turn, full pack).
 
 ## Log
+- 2026-12-21: approved (Make window message stays). Step 1 done: `world/work_golden_tests.rs` records seeded salvaging, fishing, cooking (burns) and fabricating runs and the two chance tables from the Rust rules.
