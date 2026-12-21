@@ -1,0 +1,42 @@
+---
+status: in-progress
+milestone: m3
+depends: [2026-12-21-rework.md, 2026-12-22-cut6-bank-shop-equipment.md]
+updated: 2026-12-22
+---
+
+# What the engine needs for the Dead Tower
+
+Status: under way on the user's "continue autonomously" (2026-12-22). Design: `docs/world/tower/pitch.md`.
+
+## Goal
+Resources run out so a run is a route, and the town visibly changes and fills as it is rebuilt. All of it declared in
+data.
+
+## Steps
+1. Nodes run out. An object or NPC that gives a resource declares how many it gives (a range) and how long it stays
+   dead (beats). The server counts and rolls with the world's generator; work on it ends with a message; others at it
+   end too; those in view see it dead and then back. Nothing declared: it never runs out, as today. Tests first
+   (determinism, conservation, two players on one node).
+2. Things that come with progress. A placed object may say it is there only from a var's value, and until another
+   (`cleared_by` is the one-sided form of this). Collision, reach, server options and the client's drawing all follow
+   the var. Protocol and collision: tests first, a review of the diff.
+3. People who move in: the same condition on a placed NPC.
+4. A skyline: a client backdrop of the tower with window bands lit by a synced var.
+5. The town and floor 1 laid out in grey blocks, with stage 1 and 2 as data and scripts. Shown to the user before any
+   modelling.
+
+Each step is one commit with its docs (`design/maps.md`, `content.md`, `protocol.md`, `guides/`).
+
+## Choices made
+- A node's state belongs to the world, not the player, and is not saved: a restart refills it.
+- Progress conditions are per player, as `cleared_by` is, so single-player and a later second player both work.
+
+## Risks
+- Per-player collision (step 2): if it is costly, the slice places only things that block nothing behind a condition.
+
+## Out of scope
+Ranged drones, upper floors, a build-board window, floor resets.
+
+## Checking
+`studio check`, scenarios and Godot smokes per step; the user walks the grey town at step 5.
