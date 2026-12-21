@@ -10,6 +10,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 | `studio check --changed` | only the checks the working-tree diff touches (crates, content, Luau, TOML) | seconds to a minute |
 | `studio check` | fmt, clippy `-D warnings`, nextest, doc tests, content-check, plus taplo/stylua/luau-lsp when installed | a few minutes |
 | `studio check --godot` | `cargo build`, then the headless client checks CI's `godot-smoke` job runs: scripts, extension smoke, net (join, walk, restart, resume), world, login, ui, workbench, gallery, Jig model, map exporter tests, maps match scenes and models fit their footprints. Needs Godot 4.8 (`GODOT=<exe>`). Run it when `client/`, `client-ext` or maps changed, and before a push | 3 to 6 minutes |
+| `cargo nextest run -p server` | the inner loop for server work: 642 tests, about 80 s warm (about 110 s with the relink). A single test name after `--` is 2 to 3 s | |
 | `studio check --ci` | the same, a missing tool is a failure | |
 | `studio check --json` | one document `{ok, steps: [{name, status, output, diagnostics?}]}` (the Jig panel uses it) | |
 | `studio godot scripts` | every GDScript compiles (run first after editing GDScript) | ~2 s |
@@ -81,3 +82,6 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 Run Checks (`studio check --json`), Playtest, tool versions and a diagnostics list (double click opens the file at its
 line; other files open with Editor Settings `jig/external_editor`, default `code --goto {file}:{line}`), plus the
 Content, Quests, UI and Trace tabs. ADR 0023, 0024 and 0026.
+
+## Why tests are quick (2026-12-21)
+`Cargo.toml` builds dependencies at `opt-level = 3` and our crates at 1 in the dev profile, with debug assertions kept. Before, one test that loads the shipped content took 15 s (toml, serde and Luau unoptimised); now 2.4 s. The scenario test runs its scenarios on all cores (55 s to 17 s). The first build after a profile change is cold (about 4 min), then it is cached. Warm: clippy 1 s, whole workspace tests about 55 to 65 s.

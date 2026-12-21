@@ -51,3 +51,13 @@ cast_sign_loss = "warn"
 cast_possible_wrap = "warn"
 cast_lossless = "warn"
 cast_precision_loss = "warn"
+
+# Iteration speed (2026-12-21). Unoptimised, a test that loads the shipped content took 15 s; the cost was parsing it in
+# debug builds of toml, serde and Luau. Dependencies are optimised once and cached, our own crates lightly, so debug
+# assertions and overflow checks stay on. Release builds are unaffected.
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 3
