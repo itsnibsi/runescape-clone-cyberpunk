@@ -62,7 +62,7 @@ Netrunning and other regions come later.
 - Rust: use the LSP tool (definition, references, hover; `rust-analyzer-lsp` plugin) instead of reading whole files
   to follow a symbol.
 - Path rules in `.claude/rules/` load with the files they cover; they name the one doc to read first.
-- Skills: `/plan` (write a plan for approval), `/verify` (checks at commit), `/handoff` (update STATUS, commit).
+- Skills: `/plan` (write a plan for approval), `/verify` (checks at commit), `/handoff` (update STATUS, commit), `/playtest` (one pack and decision sheet).
 
 ## How to work
 | Change | Process | Checking |
@@ -79,7 +79,8 @@ Netrunning and other regions come later.
 - The code bar (lints, error handling, tests, review): `docs/tech/quality.md`.
 - Plans go in `docs/plans/YYYY-MM-DD-<feature>.md` with frontmatter status, and move to `docs/plans/done/` when
   finished. Don't read `done/` or `docs/archive/` unless asked.
-- No subagents unless the user asks.
+- Workflow rules (WIP limit, commit per step, playtest pack, decision sheet, parallel sessions): `docs/tech/workflow.md`.
+  Subagents only for wide read-only searches or when the user asks; independent plans may go to their own sessions.
 - Small Conventional Commits (`feat(server): …`). Never commit secrets, local databases or build output.
 - Update the docs (and this brief, if affected) in the same commit as the change. While working on a system, correct
   what its docs get wrong, and tick milestone boxes only once the user is satisfied in play.

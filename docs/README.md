@@ -12,6 +12,8 @@ read them unless asked.
 | `decision-log.md` | Calls made while the user was away, for their review | reviewing autonomous work; making such a call |
 | **tech/** | | |
 | `tech/system-map.md` | Every system: what it does, its code, its doc | finding code; adding a system |
+| `tech/workflow.md` | WIP limit, commit per step, playtest pack, decisions, parallel sessions, art loop | starting a feature; ending a session |
+| `playtest.md` | The current playtest checklist and open decisions (written by `/playtest`) | the user is about to play |
 | `tech/commands.md` | The commands you use daily | running, testing, checking |
 | `tech/godot-tools.md` | Raw Godot runs, screenshots, map export, art pipeline | screenshots, exporting maps, item art |
 | `tech/quality.md` | The code bar: lints, tests, review, what CI runs | writing or reviewing code |
