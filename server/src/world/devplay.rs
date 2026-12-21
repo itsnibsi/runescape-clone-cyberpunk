@@ -206,7 +206,7 @@ impl World {
         player.skills = Skill::ALL.map(Skill::start_xp);
         for &(index, xp) in &to.skills {
             if let Some(held) = player.skills.get_mut(usize::from(index)) {
-                *held = xp;
+                *held = xp.min(shared::xp::MAX_XP);
             }
         }
         player.skills_dirty = true;
@@ -463,6 +463,10 @@ impl World {
             .map(|(item, (times, total))| {
                 let name = self.item_info.get(&item).map_or("?", |i| i.name.as_str());
                 let percent = f64::from(times) * 100.0 / f64::from(kills);
+                #[expect(
+                    clippy::cast_precision_loss,
+                    reason = "dev report of drop totals; a rounding error past 2^52 is irrelevant"
+                )]
                 let each = total as f64 / f64::from(times);
                 (
                     times,

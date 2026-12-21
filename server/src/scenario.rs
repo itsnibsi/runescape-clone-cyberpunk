@@ -17,6 +17,7 @@ use serde::{Deserialize, Serialize};
 use shared::constants::TICKS_PER_BEAT;
 use shared::content::Content;
 use shared::coords::TileCoord;
+use shared::numeric::{sat_u8, sat_u32};
 use shared::protocol::{ClientMessage, ServerMessage};
 use shared::skills::Skill;
 use std::collections::BTreeMap;
@@ -62,7 +63,7 @@ impl StartAt {
         match self {
             StartAt::Tile(at) => {
                 let plane = i8::try_from(at[2]).map_err(|_| format!("bad plane {}", at[2]))?;
-                Ok(TileCoord::new(at[0], at[1], plane as _))
+                Ok(TileCoord::new(at[0], at[1], i16::from(plane)))
             }
             StartAt::Anchor(name) => shared::anchors::find(name)
                 .map(shared::anchors::Anchor::tile)
@@ -361,7 +362,7 @@ impl Run {
             .filter(|(_, n)| n.name == npc)
             .min_by_key(|(_, n)| dist(n.pos))
             .ok_or_else(|| format!("no NPC named `{npc}`"))?;
-        Ok(index as u32 + 1)
+        Ok(sat_u32(index).saturating_add(1))
     }
 
     /// The slot in the inventory holding `item`.
@@ -515,7 +516,7 @@ impl Run {
                 let plane = i8::try_from(to[2]).map_err(|_| format!("bad plane {}", to[2]))?;
                 self.w
                     .world
-                    .teleport(id, TileCoord::new(to[0], to[1], plane as _));
+                    .teleport(id, TileCoord::new(to[0], to[1], i16::from(plane)));
                 self.step(2);
             }
             Step::SetVar { var, value } => {
@@ -630,7 +631,7 @@ impl Run {
                 (on == 0).then(|| format!("{worn} is not worn or fitted"))
             }
             Expect::Xp { skill, at_least } => {
-                let index = skill.index() as u8;
+                let index = sat_u8(skill.index());
                 let got = snap
                     .skills
                     .iter()
@@ -729,13 +730,13 @@ pub fn run(root: &Path, scenario: &Scenario) -> Result<Outcome, String> {
     };
     let mut items = Vec::new();
     for (slot, (k, count)) in scenario.start.items.iter().enumerate() {
-        items.push((slot as u8, key(k)?, *count));
+        items.push((sat_u8(slot), key(k)?, *count));
     }
     let skills: Vec<(u8, u32)> = scenario
         .start
         .skills
         .iter()
-        .map(|(s, xp)| (s.index() as u8, *xp))
+        .map(|(s, xp)| (sat_u8(s.index()), *xp))
         .collect();
     let mut vars = Vec::new();
     for (k, value) in &scenario.start.vars {

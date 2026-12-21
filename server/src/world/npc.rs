@@ -44,7 +44,9 @@ impl Rng {
 
     /// A number in `low..=high`.
     pub(super) fn between(&mut self, low: u64, high: u64) -> u64 {
-        low + self.next() % (high - low + 1)
+        // A span of the whole `u64` range saturates to `u64::MAX` values; `high < low` yields `low`.
+        let span = high.saturating_sub(low).saturating_add(1);
+        low + self.next() % span
     }
 
     fn ticks(&mut self, beats: (u64, u64)) -> u64 {
@@ -52,7 +54,7 @@ impl Rng {
     }
 
     fn offset(&mut self, radius: u8) -> i32 {
-        self.between(0, 2 * u64::from(radius)) as i32 - i32::from(radius)
+        i32::try_from(self.between(0, 2 * u64::from(radius))).unwrap_or(0) - i32::from(radius)
     }
 }
 

@@ -811,19 +811,25 @@ mod tests {
                     .any(|(k, o)| k.0 == recipe.station && o.options.iter().any(|o| o == option)),
                 "{recipe:?}"
             );
-            assert_eq!(recipe.burns.is_some(), recipe.skill == Skill::Cooking);
+            // Only a fire burns things; not every dish does (tinned, oil, the capstone).
+            assert!(recipe.burns.is_none() || recipe.skill == Skill::Cooking);
         }
-        let made = [Skill::Fabrication, Skill::Cooking]
-            .into_iter()
-            .flat_map(|skill| [1, 5, 15].map(|level| (skill, level)));
-        // And the charge cell and the pipe length.
-        let made = made.chain([(Skill::Fabrication, 3), (Skill::Fabrication, 12)]);
+        // The ladders (docs/design/progression-ladders.md): every level a recipe opens at.
+        let fabrication = [
+            1, 3, 5, 10, 12, 15, 20, 25, 30, 40, 50, 55, 60, 70, 80, 90, 99,
+        ]
+        .map(|level| (Skill::Fabrication, level));
+        let cooking = [
+            1, 5, 10, 15, 20, 25, 30, 40, 45, 50, 60, 65, 70, 80, 85, 90, 99,
+        ]
+        .map(|level| (Skill::Cooking, level));
+        let made = fabrication.into_iter().chain(cooking);
         assert_eq!(rungs, made.collect());
         let trap = &scene.recipes[&content.ids.id("recipe.eel_trap").unwrap()];
         let item = |key| content.ids.id(key).unwrap();
         let mut inputs = trap.inputs.clone();
         inputs.sort_unstable();
-        let mut wanted = [(item("item.scrap_steel"), 1), (item("item.copper_wire"), 3)];
+        let mut wanted = [(item("item.scrap_steel"), 1), (item("item.copper_wire"), 2)];
         wanted.sort_unstable();
         assert_eq!(
             (inputs, trap.output),

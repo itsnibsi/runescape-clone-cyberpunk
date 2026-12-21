@@ -2219,3 +2219,8 @@ y = 72
 key = "npc.fishing_spot"
 x = -88
 y = 98
+
+[[npc]]
+key = "npc.sunken_trench"
+x = -75
+y = 110

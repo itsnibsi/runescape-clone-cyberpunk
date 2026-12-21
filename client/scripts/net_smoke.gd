@@ -1,6 +1,7 @@
 extends Node
 ## Headless end-to-end check, run with `-- --quit-after-net-smoke --server=<path to the server binary>`.
-## Starts the local server, joins, walks 3 tiles east, waits for the interpolated position to arrive and prints
+## A new character rides in on the arrival cart, and leaving on the way in saves them as having arrived at the
+## market (server `arrival_tests`), so a first throw-away login settles that. Then it joins again, walks 3 tiles east, waits for the interpolated position to arrive and prints
 ## `NET_OK:<player_id>:<x>:<y>`. Then it stops everything, starts a new server on the same database file, logs in
 ## as the same character and checks it stands where it stopped and gets back the interface layout it set:
 ## `PERSIST_OK:<x>:<y>`. Any problem prints `NET_FAIL:<reason>` and exits with code 1.
@@ -22,9 +23,17 @@ func run(args: PackedStringArray) -> void:
 	if not conn.start_local(server_path, WorldView.content_path(), db, "Smoke Test"):
 		return _fail("start_local failed: " + conn.last_error())
 
+	var first := await _wait_for(conn, "welcomed", func(_e): return true)
+	if first.is_empty():
+		return _fail("no welcome within %ss" % TIMEOUT_S)
+	conn.shutdown()  # leaving on the way in is saved as having arrived: the next login stands in the market
+	conn = ClassDB.instantiate("GameConnection")
+	add_child(conn)
+	if not conn.start_local(server_path, WorldView.content_path(), db, "Smoke Test"):
+		return _fail("second start_local failed: " + conn.last_error())
 	var welcome := await _wait_for(conn, "welcomed", func(_e): return true)
 	if welcome.is_empty():
-		return _fail("no welcome within %ss" % TIMEOUT_S)
+		return _fail("no welcome after the arrival login within %ss" % TIMEOUT_S)
 	conn.set_layout(LAYOUT)
 	var target := Vector2i(welcome.x + 3, welcome.y)
 	conn.walk_to(target.x, target.y, false)

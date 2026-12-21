@@ -5,16 +5,16 @@ use super::items::{FULL, tell};
 use super::player::PlayerId;
 use super::{Outbound, World, save_of};
 use crate::persist::{AuditEntry, SaveRequest};
-use shared::constants::TICKS_PER_BEAT;
+use shared::constants::TICKS_PER_BEAT_U32;
 use shared::inventory::{INVENTORY_SLOTS, ItemStack, MAX_STACK};
 use shared::protocol::{LostStack, RecoveryCache, ServerMessage};
 
 /// Fifteen minutes in the world.
-pub const CACHE_TICKS: u32 = (1500 * TICKS_PER_BEAT) as u32;
+pub const CACHE_TICKS: u32 = 1500 * TICKS_PER_BEAT_U32;
 /// How long what nobody fetched is held for sale: a week of its owner's play.
 pub const LOST_TICKS: u32 = 7 * 24 * 60 * 60 * 10;
 /// When the owner is warned: one minute left.
-pub const CACHE_WARNING_TICKS: u32 = (100 * TICKS_PER_BEAT) as u32;
+pub const CACHE_WARNING_TICKS: u32 = 100 * TICKS_PER_BEAT_U32;
 
 pub(super) const LEFT: &str =
     "Your things are in a recovery cache where you fell. You have fifteen minutes.";

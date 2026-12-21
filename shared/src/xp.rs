@@ -18,9 +18,17 @@ fn table() -> &'static [u32; MAX_LEVEL as usize] {
         let mut out = [0u32; MAX_LEVEL as usize];
         let mut points: u64 = 0;
         for level in 2..=MAX_LEVEL as usize {
-            let x = (level - 1) as f64;
-            points += (x + 300.0 * (x / 7.0).exp2()).floor() as u64;
-            out[level - 1] = (points / 4) as u32;
+            // `level` is at most 99, so this is exact in an `f64`.
+            let x = f64::from(u32::try_from(level - 1).unwrap_or(0));
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "the term is positive and below 10^4, so the floor fits a u64 exactly"
+            )]
+            let term = (x + 300.0 * (x / 7.0).exp2()).floor() as u64;
+            points += term;
+            // At most 13_034_431 * 4 / 4 at level 99, far below u32::MAX.
+            out[level - 1] = u32::try_from(points / 4).unwrap_or(u32::MAX);
         }
         out
     })
@@ -33,17 +41,44 @@ pub fn xp_for_level(level: u8) -> u32 {
 
 /// Level for a given XP total (1..=99).
 pub fn level_for_xp(xp: u32) -> u8 {
-    table().partition_point(|&threshold| threshold <= xp) as u8
+    // At most `MAX_LEVEL` (99) thresholds can be <= xp.
+    u8::try_from(table().partition_point(|&threshold| threshold <= xp)).unwrap_or(MAX_LEVEL)
 }
 
 /// Clamp an XP total to [`MAX_XP`].
 pub fn clamp_xp(xp: u64) -> u32 {
-    xp.min(MAX_XP as u64) as u32
+    u32::try_from(xp.min(u64::from(MAX_XP))).unwrap_or(MAX_XP)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use proptest::prelude::*;
+
+    proptest! {
+        #[test]
+        fn level_is_in_range_and_monotone(a in any::<u32>(), b in any::<u32>()) {
+            let (lo, hi) = (a.min(b), a.max(b));
+            prop_assert!((1..=MAX_LEVEL).contains(&level_for_xp(lo)));
+            prop_assert!(level_for_xp(lo) <= level_for_xp(hi));
+        }
+
+        #[test]
+        fn clamp_never_exceeds_the_cap_or_changes_small_values(xp in any::<u64>()) {
+            prop_assert!(clamp_xp(xp) <= MAX_XP);
+            if xp <= u64::from(MAX_XP) {
+                prop_assert_eq!(u64::from(clamp_xp(xp)), xp);
+            } else {
+                prop_assert_eq!(clamp_xp(xp), MAX_XP);
+            }
+        }
+    }
+
+    #[test]
+    fn extreme_xp_is_level_99() {
+        assert_eq!(level_for_xp(u32::MAX), MAX_LEVEL);
+        assert_eq!(clamp_xp(u64::MAX), MAX_XP);
+    }
 
     #[test]
     fn known_xp_values() {
@@ -81,8 +116,8 @@ mod tests {
     #[test]
     fn clamp_caps_at_max() {
         assert_eq!(clamp_xp(5), 5);
-        assert_eq!(clamp_xp(MAX_XP as u64), MAX_XP);
-        assert_eq!(clamp_xp(MAX_XP as u64 + 1), MAX_XP);
+        assert_eq!(clamp_xp(u64::from(MAX_XP)), MAX_XP);
+        assert_eq!(clamp_xp(u64::from(MAX_XP) + 1), MAX_XP);
         assert_eq!(clamp_xp(u64::MAX), MAX_XP);
     }
 }

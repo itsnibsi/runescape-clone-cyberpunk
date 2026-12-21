@@ -1,0 +1,27 @@
+name = "ladder_fish_oil_from_one_fish"
+description = "Cooking feeds Fabrication: at Cooking 10 one raw fish becomes two fish oil at the fire."
+seed = 1
+
+[start]
+at = "object.cookfire"
+items = { "item.raw_canal_fish" = 1 }
+
+[start.skills]
+cooking = 1154
+[[step]]
+do = "interact"
+object = "object.cookfire"
+wait = 40
+
+[[step]]
+do = "make"
+recipe = "recipe.fish_oil"
+wait = 60
+
+[[expect]]
+item = "item.fish_oil"
+count = 2
+
+[[expect]]
+item = "item.raw_canal_fish"
+count = 0

@@ -2,9 +2,10 @@
 //! `content-check` and the client read them through here. See `docs/design/maps.md`.
 
 use crate::collision::{CollisionFlags, CollisionMap};
-use crate::constants::MAP_SQUARE_TILES;
+use crate::constants::MAP_SQUARE_SIZE;
 use crate::content::{ContentError, Defs, ErrorKind, ObjectDef, ObjectShape};
 use crate::coords::TileCoord;
+use crate::numeric::sat_i32;
 use crate::pathfinding::find_path;
 use crate::reach::{Footprint, in_reach};
 use serde::Deserialize;
@@ -16,7 +17,7 @@ use std::path::Path;
 const FORMAT_VERSION: u32 = 2;
 /// Furthest a square may be from the origin, so tile sums cannot overflow.
 const SQUARE_LIMIT: i32 = 1 << 14;
-const SIZE: i32 = MAP_SQUARE_TILES as i32;
+const SIZE: i32 = MAP_SQUARE_SIZE;
 const MAX_WANDER: u8 = 16;
 /// How many metres one step of height is.
 pub const HEIGHT_STEP_METRES: f32 = 0.25;
@@ -527,7 +528,7 @@ fn apply_heights(
         let (west, south) = (map.square.0 * SIZE, map.square.1 * SIZE);
         for (dy, row) in map.heights.iter().rev().enumerate() {
             for (dx, &height) in row.iter().enumerate().filter(|(_, h)| **h != 0) {
-                corners.insert((west + dx as i32, south + dy as i32), height);
+                corners.insert((west + sat_i32(dx), south + sat_i32(dy)), height);
             }
         }
     }
@@ -608,7 +609,7 @@ fn add_ground(map: &MapSquare, ground: &mut GroundTiles) {
                 'w' => CollisionFlags::BLOCKED | CollisionFlags::WATER,
                 _ => CollisionFlags::EMPTY,
             };
-            ground.insert((west + dx as i32, south + dy as i32, map.level), flags);
+            ground.insert((west + sat_i32(dx), south + sat_i32(dy), map.level), flags);
         }
     }
 }

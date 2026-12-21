@@ -5,8 +5,9 @@ use super::interaction::{Action, Target};
 use super::player::PlayerId;
 use super::{Outbound, World};
 use shared::combat::{AbilityKind, BLEED_EVERY_BEATS, GLOBAL_COOLDOWN_BEATS, max_hit};
-use shared::constants::TICKS_PER_BEAT;
+use shared::constants::{TICKS_PER_BEAT, TICKS_PER_BEAT_U32};
 use shared::content::AbilityDef;
+use shared::numeric::sat_u32_from_u64;
 use shared::protocol::{Effect, HitKind, ServerMessage};
 use shared::skills::Skill;
 
@@ -308,7 +309,7 @@ impl World {
     }
 
     fn show_effect(&mut self, entity: u32, effect: Effect, beats: u32) {
-        let ticks = beats * TICKS_PER_BEAT as u32;
+        let ticks = beats.saturating_mul(TICKS_PER_BEAT_U32);
         self.combat_events.push(Event::Effect {
             entity,
             effect,
@@ -350,7 +351,7 @@ impl World {
             }
             if std::mem::take(&mut player.waits_dirty) {
                 player.cooldowns.retain(|_, ready| *ready > tick);
-                let left = |at: u64| at.saturating_sub(tick) as u32;
+                let left = |at: u64| sat_u32_from_u64(at.saturating_sub(tick));
                 tell(ServerMessage::Cooldowns {
                     global: left(player.creature.ready_at),
                     abilities: player

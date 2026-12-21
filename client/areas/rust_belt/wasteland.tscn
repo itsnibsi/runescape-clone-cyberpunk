@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_paint.gd" id="2_e0dsj"]
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_object.gd" id="3_jj6id"]
 [ext_resource type="Script" path="res://addons/map_export/nodes/map_hill.gd" id="4_c73nk"]
+[ext_resource type="Script" path="res://addons/map_export/nodes/map_npc_spawn.gd" id="npc_spawn"]
 
 [node name="Wasteland" type="Node3D" unique_id=1224153491]
 script = ExtResource("1_gveff")
@@ -4911,3 +4912,8 @@ script = ExtResource("4_c73nk")
 height = 1.25
 radius = 5.0
 top = 1.0
+
+[node name="Fish_cooling_pond" type="Node3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 232.5, 0, -114.5)
+script = ExtResource("npc_spawn")
+key = "npc.cooling_pond"

@@ -2287,6 +2287,12 @@ y = 30
 rot = 3
 
 [[object]]
+key = "object.server_stack"
+x = 464
+y = 31
+rot = 0
+
+[[object]]
 key = "object.camera_pole"
 x = 472
 y = 35

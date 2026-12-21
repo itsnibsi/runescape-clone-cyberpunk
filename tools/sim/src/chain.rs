@@ -166,7 +166,7 @@ fn round(x: f64) -> Value {
 pub fn report(materials: &Materials, dead_ends: &BTreeSet<String>) -> Value {
     let minutes = |skill: &str, turns: f64| {
         let beats = Skill::from_name(&skill.to_lowercase()).map_or(1, |s| s.turn_beats().max(1));
-        turns * beats as f64 * 0.01
+        turns * f64::from(u32::try_from(beats).unwrap_or(u32::MAX)) * 0.01
     };
     json!({
         "supply": materials.supply.iter().map(|((skill, what, item), turns)| json!({

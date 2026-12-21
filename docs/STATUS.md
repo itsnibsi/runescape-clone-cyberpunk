@@ -1,47 +1,44 @@
 # Status
 
 Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); history lives in git.
+Direction and rules: `strategy.md`. Everything that waits on you: `playtest.md` (one list, about 30 minutes).
 
 ## Now
-- **The market town is in the game** (`plans/2026-12-16-first-street.md`, status playtest; `::tele market`), Pleasant Acres
-  and Cokeworks are in the same art style, and most of the vision's "deciding what to do tonight" is built: skill ladders,
-  pinned goals, quest marks (grey when you lack a level), a journal that says what you miss, "your life so far".
-- **Abilities can be left on automatic** (`plans/2026-12-16-auto-abilities.md`, status playtest): right-click one on the bar.
-- New to try: the world map (`M`), search in the bank, Settings > Graphics, the pointer changing over dogs, people and loot.
+- **Phase A of the roadmap is done** (`strategy.md` section 4): checks green on the merged tree (fmt, clippy, about 1,000
+  tests, content-check, and all 12 Godot steps of `studio check --godot`), server tick measured and 3x faster at 500
+  players (`tech/performance.md`), numeric casts enforced workspace-wide (`tech/cast-audit.md`), progression ladders
+  to 99 for the four non-combat skills (`design/progression-ladders.md`).
+- **Next is Phase B: one street corner at final standard** (`world/market-town.md`, `vision.md` Part 2). Everything
+  else waits for its pass test. The market town, Pleasant Acres and Cokeworks are in the game and playable.
+- Active plans (at most two): the market town street (`plans/2026-12-16-first-street.md`) and client performance
+  (`plans/2026-12-15-client-performance.md`). Others in `plans/` are in `playtest`; they default-accept after 7 days.
+
+## Content volume (the game is this; `cargo run -q -p content-check` prints it)
+86 items, 62 NPCs, 264 objects, 43 recipes, 3 quests, 11 abilities, 8 shops, 64 map squares, 4 non-combat skills (plus
+5 combat). Hours to 99 with the best method open: Salvaging 118, Fishing 118, Cooking 59, Fabrication 50.
+The vision wants 8 skills, a boss, a real arc and about 15 to 30 hours; the gap is quests (3) and skills (4 of 8).
 
 ## Waiting for you
-- **Watch the new intro**: `::arrive` in chat (or make a character). Out of the tunnel, past Grainhold, into the junction;
-  `Space` skips. Judge the pace and the two camera moves. (`plans/2026-12-17-intro-shots.md`, playtest)
-- **Walk west. It's built now, not grey.** `::tele solar`, `lastlight`, `parliament`, `grainhold`, `greenhouse`, `sheep`, `siding`,
-  `portal`, or take the Line from a departures board once you have found the stop. Judge the look, the distances and the placeholder
-  names and lines. Nothing from that night is committed. (`plans/2026-12-16-grainlands.md`)
-- **Try the new dev commands** (`plans/2026-12-16-dev-commands.md`, playtest): `::reset`, `::save`/`::load`, `::god`, `::speed 10`; `::help` lists them.
-- **Try the rendering modes** (`plans/2026-12-16-render-modes.md`, playtest): `Esc` > Settings > Developer, or `::view wireframe` in chat.
-- **Play with the new settings** (`plans/2026-12-16-settings-rework.md`, playtest): `Esc` > Settings > Graphics. Should film colours or light in the air be part of High?
-- **Brakeman's Cross is being rebuilt from its blueprint** (`plans/2026-12-16-places-from-blueprints.md`); models go in one at a time (track, crossing, dock and the first cargo stack are in), next the other two cargo ages.
-- **Play it**: walk east to the market, fight a dog with one ability on automatic, open a skill, pin a goal. What feels wrong?
-- **Die on purpose** (`plans/2026-12-16-death.md`, playtest): check the bill and countdown, then buy your things back from the Finder in the market.
-- **Look at `design/grind.md`**: every skill runs out of new unlocks at level 15. What should come at 25, 40, 55, 70?
-- **Pick the haze**: as it is, or pushed back (`HAZE_FROM` 28 to 50, `HAZE_TO` 170 to 215 in `world_view.gd`). I lean pushed back.
-- **Try `::jump` a few times in a row.** You saw a freeze before the animation; it did not reproduce in a measured run.
-- **Placeholders that are yours to replace:** townsfolk and dog names and examine lines, NPC role words, the first chat
-  line a new character gets, the arc's place and shape. See the top of `decision-log.md`.
-- **In progress:** `plans/2026-12-15-client-performance.md` and `plans/2026-12-15-departure-notice.md`: landings now measure at the 33 ms budget (one frame of 35 in six jumps); they need your eyes. Per-square renderer budgets are in `map_export -- --check`.
+Nothing blocks the work. `playtest.md` has the ordered route and a default for every item.
 
 ## Open branches
+- `claude/foundation-reset`: this session's work (not pushed: the Claude GitHub App is not installed on the repository).
 - `bloombench_actionable_plans` is checked out in an Antigravity worktree under `~/.gemini` (local copy only; origin copies deleted).
 
-## Known debt (worth a session each; details in `backlog.md` > Code quality)
-- 67 unchecked numeric casts in shared and server (`clippy::cast_possible_truncation`, `cast_sign_loss`): audit
-  the item, XP and coordinate ones first.
+## Known debt (worth a session each; details in `backlog.md`)
 - 434 untyped GDScript loop variables; then make `untyped_declaration` an error.
+- Fabrication gear and the new tool tiers have no art of their own (`design/art-wishlist.md`).
+- Three models reach past their footprint and carry allowances in `client/addons/map_export/model_check.gd`.
+- Order spam (500 players ordering every tick) still costs 43 ms, mostly pathfinding (`tech/performance.md`).
 
-## Open questions for the user (lore and naming are the user's call)
-- Final game title: still in progress (Rustbloom placeholder, Ashgrid, Lowlight, Afterlight); trademark and Steam check needed.
-- Region, place and faction names: decided per region as each is built.
+## Open questions for the user (each has a default; work does not wait)
+- Final game title: Rustbloom stays a placeholder (Ashgrid, Lowlight, Afterlight considered); trademark and Steam check needed.
+- Region, place and faction names: placeholders, logged in `decision-log.md`.
 - Decided 2026-12-15: currency "Scrip"; no skill goes past 99; no membership or free-to-play split.
+- Decided 2026-12-21 (reversible): finish a single-player game first (`strategy.md` D1).
 
-## Last session
-While the user playtested: fixed two exploits (a conversation survived death; a banked quest tag was re-given), added a
-20,000-move item conservation test, measured the grind (`design/grind.md`) and built death and dying as answered.
-Nothing pushed. Note: adding wandering NPCs changes seeded rolls, so scenario tests must not depend on a lucky seed.
+## Last session (2026-12-21, the foundation reset)
+Found and fixed four stale Godot smoke tests and a map check (all failing on the committed code); added
+`studio check --godot` and `studio play --fast`; enforced cast lints (five real defects fixed); measured and sped up the
+server tick; rebuilt the skill ladders; wrote `strategy.md`, `playtest.md` and new working rules in `CLAUDE.md`. Not
+verified here: how anything looks or feels (no GPU), client frame rate, Windows and macOS. Nothing pushed.

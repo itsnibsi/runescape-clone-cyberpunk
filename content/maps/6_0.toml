@@ -865,6 +865,12 @@ y = 29
 rot = 0
 
 [[object]]
+key = "object.dead_transformer"
+x = 399
+y = 30
+rot = 0
+
+[[object]]
 key = "object.grass_tuft"
 x = 384
 y = 34

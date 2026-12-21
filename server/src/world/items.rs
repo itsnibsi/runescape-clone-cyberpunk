@@ -9,6 +9,7 @@ use shared::constants::RUN_ENERGY_MAX;
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
 use shared::inventory::{INVENTORY_SLOTS, ItemStack, MAX_STACK};
+use shared::numeric::sat_u32;
 use shared::protocol::{GroundItem, ServerMessage};
 use std::collections::BTreeMap;
 
@@ -310,7 +311,7 @@ impl World {
             count
         } else {
             let free = INVENTORY_SLOTS - player.inventory.items().len();
-            count.min(free as u32)
+            count.min(sat_u32(free))
         };
         if !player.inventory.add(item, given, info.stackable) {
             return tell(player, FULL, out);

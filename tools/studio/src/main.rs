@@ -4,6 +4,7 @@ use studio::{check, doctor, find_root, godot, play, route_client};
 
 const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio check [--ci] [--json]               fmt, clippy, tests, content-check, and the optional tool checks
+  studio check --godot [--json]               build, then every headless client check CI runs (needs Godot: GODOT=<exe>)
   studio check --changed [--json]             only the checks the working tree's changes can affect
   studio test                                 cargo test --workspace
   studio test --scenarios [--json] [--verbose] [name...]
@@ -20,7 +21,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
                                               starter content that passes content-check (a quest is data + script + scenario)
   studio plans [--open]                       every plan in docs/plans with its frontmatter status
   studio doctor [--strict] [--json]           installed tool versions against the pins in .github/workflows/ci.yml
-  studio play [--godot <exe>] [game args]     build, then start the game as F5 does
+  studio play [--fast] [--godot <exe>] [game args]  build, then start the game as F5 does (--fast: release server, starts in 0.16 s)
   studio edit [--godot <exe>]                 open the Godot editor on the client project
   studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|workbench|world|shot|arena|route (shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> draws the contact sheet)";
 
@@ -77,6 +78,13 @@ fn main() -> ExitCode {
                 false
             }
         },
+        Some("check") if flag("--godot") => {
+            if flag("--json") {
+                check::run_all_json(&root, &check::godot_steps(), flag("--ci"))
+            } else {
+                check::run_all(&root, &check::godot_steps(), flag("--ci"))
+            }
+        }
         Some("check") if flag("--json") => {
             check::run_all_json(&root, &check::check_steps(&root), flag("--ci"))
         }

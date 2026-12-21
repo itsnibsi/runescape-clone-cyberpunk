@@ -53,7 +53,9 @@ not flap. A recipient never knows itself.
 - `Sync` carries the recipient's own move plus moves of entities it knew before this tick and still knows after.
 - A joining player gets `Welcome`, then `Visibility` with everyone already in range; those players get a `Visibility`
   with the newcomer in the same tick.
-- Cost is O(players squared) per tick; a chunk grid replaces it when player counts need it (backlog).
+- Candidates come from a 64-tile cell grid (`interest::EntityGrid`, ADR 0030) and the known set is merged against them
+  in id order, so cost follows how many are near, not how many exist. A crowd that all sees each other is still
+  O(players squared) in what is sent. Numbers: `docs/tech/performance.md`.
 - Visibility can be asymmetric (A knows B while B does not know A) because of the hysteresis band; each recipient decides
   independently.
 

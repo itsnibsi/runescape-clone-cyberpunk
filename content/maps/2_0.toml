@@ -2042,6 +2042,11 @@ y = 62
 rot = 2
 
 [[npc]]
+key = "npc.lock_pool"
+x = 180
+y = 10
+
+[[npc]]
 key = "npc.market_porter"
 x = 129
 y = 14

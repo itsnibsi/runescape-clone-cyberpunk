@@ -68,3 +68,58 @@ value = 100
 weight_g = 600
 tradeable = true
 implant = { slot = "arms", load = 2, accuracy = 6, ability = "ability.clamp" }
+
+[item.riveted_vest]
+model = "items/welding_mask.tscn"
+name = "Riveted vest"
+examine = "Two springs and a lot of rivets. It stops most things, in time."
+value = 40
+weight_g = 2600
+tradeable = true
+actions = ["Wear"]
+wear = { slot = "body" }
+gear = { armour = 10 }
+
+[item.armour_vest]
+model = "items/welding_mask.tscn"
+name = "Armour vest"
+examine = "Plate over a canvas back. You will feel every step of it."
+value = 110
+weight_g = 4200
+tradeable = true
+actions = ["Wear"]
+wear = { slot = "body" }
+gear = { armour = 22 }
+
+[item.plate_helm]
+model = "items/hard_hat.tscn"
+name = "Plate helm"
+examine = "The visor slit is narrow enough to hide a bad mood."
+value = 95
+weight_g = 2400
+tradeable = true
+actions = ["Wear"]
+wear = { slot = "head", model = "worn/hard_hat.tscn" }
+gear = { armour = 14 }
+
+[item.vibro_blade]
+model = "items/shiv.tscn"
+name = "Vibro blade"
+examine = "Cuts by humming at the problem until it gives up."
+value = 650
+weight_g = 1900
+tradeable = true
+actions = ["Equip"]
+wear = { slot = "main_hand", model = "worn/shiv.tscn" }
+gear = { accuracy = 14, damage = 18, speed = 4 }
+
+[item.fabricators_apron]
+model = "items/canvas_pack.tscn"
+name = "Fabricator's apron"
+examine = "Scorched in all the right places. Tells everyone you have stopped asking if it will work."
+value = 900
+weight_g = 1100
+tradeable = true
+actions = ["Wear"]
+wear = { slot = "back", model = "worn/canvas_pack.tscn" }
+gear = { armour = 4 }

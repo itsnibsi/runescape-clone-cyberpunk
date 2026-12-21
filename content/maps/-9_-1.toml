@@ -1181,6 +1181,12 @@ rot = 0
 yaw = 7
 
 [[object]]
+key = "object.sealed_hulk"
+x = -574
+y = -46
+rot = 0
+
+[[object]]
 key = "object.weeds_dry"
 x = -541
 y = -46

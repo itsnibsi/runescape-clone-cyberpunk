@@ -29,9 +29,9 @@ width = 7
 length = 2
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 15, xp = 35, item = "item.spring_steel", tool = "item.pry_bar", chance = [
-    40,
-    80,
+gather = { skill = "salvaging", level = 15, xp = 46, item = "item.spring_steel", tool = "item.pry_bar", chance = [
+    70,
+    92,
 ] }
 
 [object.bridge_rail]

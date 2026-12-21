@@ -56,10 +56,18 @@ fn kind(value: Option<&Value>) -> &'static str {
     value.map_or("nothing", Value::type_name)
 }
 
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the caller checked n is whole and below 1e15 in magnitude, which an i64 holds exactly"
+)]
+fn float_to_i64(n: f64) -> i64 {
+    n as i64
+}
+
 fn whole(value: &Value) -> Option<i64> {
     match *value {
         Value::Integer(n) => Some(n),
-        Value::Number(n) if n.fract() == 0.0 && n.abs() < 1e15 => Some(n as i64),
+        Value::Number(n) if n.fract() == 0.0 && n.abs() < 1e15 => Some(float_to_i64(n)),
         _ => None,
     }
 }
@@ -190,5 +198,33 @@ impl Keys {
             }
             other => return Err(format!("unknown request {other:?}")),
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_reject_what_does_not_fit_instead_of_wrapping() {
+        assert_eq!(count(Some(Value::Integer(5))), Ok(5));
+        assert_eq!(count(Some(Value::Number(7.0))), Ok(7));
+        let cap = i64::from(MAX_STACK);
+        assert_eq!(count(Some(Value::Integer(cap))), Ok(MAX_STACK));
+        for bad in [
+            Value::Integer(0),
+            Value::Integer(-1),
+            Value::Integer(cap + 1),
+            Value::Integer(i64::from(u32::MAX) + 2), // would wrap to 1 with `as u32`
+            Value::Integer(i64::MIN),
+            Value::Number(f64::NAN),
+            Value::Number(f64::INFINITY),
+            Value::Number(1e300),
+            Value::Number(-3.0),
+            Value::Number(2.5),
+        ] {
+            assert!(count(Some(bad.clone())).is_err(), "{bad:?}");
+        }
+        assert!(count(None).is_err());
     }
 }

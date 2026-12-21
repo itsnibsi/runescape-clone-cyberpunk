@@ -8,6 +8,8 @@ read them unless asked.
 | File | Answers | Read when |
 |---|---|---|
 | `STATUS.md` | Where we are, what's next, what waits for the user | every session, first |
+| `strategy.md` | Why the foundation reset, the decisions D1 to D8, the roadmap with kill criteria | before reopening a direction; planning a phase |
+| `playtest.md` | Everything that waits on the user's eyes, in play order, with defaults | before asking for a playtest; after one |
 | `backlog.md` | Parked work, by area | something is out of scope; parking an idea |
 | `decision-log.md` | Calls made while the user was away, for their review | reviewing autonomous work; making such a call |
 | **tech/** | | |
@@ -15,6 +17,8 @@ read them unless asked.
 | `tech/commands.md` | The commands you use daily | running, testing, checking |
 | `tech/godot-tools.md` | Raw Godot runs, screenshots, map export, art pipeline | screenshots, exporting maps, item art |
 | `tech/quality.md` | The code bar: lints, tests, review, what CI runs | writing or reviewing code |
+| `tech/cast-audit.md` | Every numeric cast site and its verdict; the five lints and the helpers in `shared::numeric` | adding a cast; changing item, XP, money or coordinate maths |
+| `tech/performance.md` | Tick benchmark (`bench_tick`), numbers before and after, scale ceiling, risks | touching anything per-tick; adding load |
 | `tech/tick-order.md` | The fixed order of one server tick | touching `World::tick` or timing |
 | `tech/protocol.md` | Wire messages and framing | changing `shared/src/protocol/` |
 | `tech/versions.md` | Pinned toolchain and crate versions | adding or upgrading a dependency |
@@ -25,7 +29,7 @@ read them unless asked.
 | `design/interaction.md` | Hover, click, menus, walking to things | input and cursor behaviour |
 | `design/items.md` / `economy.md` | Inventory, equipment, bank, shops; sinks and sources | item or price changes |
 | `world/blueprints/how-to.md` | How a place is planned, grey-boxed, compared and built, with the subagent prompts | building or rebuilding a place |
-| `design/skills.md` / `combat.md` | Skills, XP, recipes; combat maths | gameplay numbers |
+| `design/skills.md` / `progression-ladders.md` / `grind.md` / `combat.md` | Skills, XP, recipes; combat maths | gameplay numbers |
 | `design/content.md` / `scripting.md` | Content TOML, keys, ids; Luau API and sandbox | content or scripts |
 | `design/maps.md` / `pathfinding.md` | Areas, export, squares; collision and paths | world building |
 | `design/persistence.md` | Saves, migrations, audit | anything stored |

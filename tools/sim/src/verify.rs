@@ -105,7 +105,10 @@ pub fn gathers(root: &Path, seed: u64, turns: u32) -> Result<Vec<Check>, String>
                     ..Default::default()
                 };
                 let mut w = TestWorld::with_map(cfg, server::world::demo::open_map());
-                w.join_with_skills(&[(skill.index() as u8, xp_for_level(level))]);
+                w.join_with_skills(&[(
+                    shared::numeric::sat_u8(skill.index()),
+                    xp_for_level(level),
+                )]);
                 w.step(2);
                 let worked = w
                     .world

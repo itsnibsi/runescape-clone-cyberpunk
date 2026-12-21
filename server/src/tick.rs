@@ -10,6 +10,7 @@ use crate::repro::Recorder;
 use crate::script::Reloader;
 use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::{Outbound, World, WorldInput};
+use shared::numeric::sat_u64;
 use shared::protocol::{ClientMessage, ServerMessage};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
@@ -129,10 +130,10 @@ pub struct TickReport {
 pub fn report_tick(r: &TickReport, budget: &TickBudget) {
     let (tick, players) = (r.tick, r.players);
     let (drain_us, world_us, route_us, total_us) = (
-        r.drain.as_micros() as u64,
-        r.world.as_micros() as u64,
-        r.route.as_micros() as u64,
-        r.total.as_micros() as u64,
+        sat_u64(r.drain.as_micros()),
+        sat_u64(r.world.as_micros()),
+        sat_u64(r.route.as_micros()),
+        sat_u64(r.total.as_micros()),
     );
     match budget.classify(r.total) {
         BudgetStatus::Ok => {
@@ -375,7 +376,7 @@ impl LoopState {
             schedule.interval = self.interval / self.speed;
             if let Some(late) = schedule.finish_tick(Instant::now()) {
                 tracing::warn!(
-                    late_ms = late.as_millis() as u64,
+                    late_ms = sat_u64(late.as_millis()),
                     "tick overran its slot; schedule reset"
                 );
             }

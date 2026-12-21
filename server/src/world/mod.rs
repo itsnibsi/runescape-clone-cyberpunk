@@ -24,7 +24,7 @@ mod chat;
 mod chat_tests;
 #[cfg(test)]
 mod climb_tests;
-mod clock;
+pub mod clock;
 mod combat;
 #[cfg(test)]
 mod combat_tests;
@@ -32,6 +32,7 @@ mod combat_tests;
 mod command_tests;
 #[cfg(test)]
 mod conservation_tests;
+mod crowd;
 pub mod demo;
 mod devplay;
 #[cfg(test)]
@@ -82,6 +83,7 @@ mod shop_tests;
 mod skills;
 #[cfg(test)]
 mod skills_tests;
+pub use crowd::GatherSpot;
 mod spawn;
 #[cfg(test)]
 mod spawn_tests;
@@ -103,7 +105,7 @@ use crate::persist::SaveRequest;
 use crate::persist::snapshot::CharacterSnapshot;
 use crate::script::ScriptHost;
 use interaction::{Order, Target};
-use interest::{Change, visibility_change};
+use interest::{Change, EntityGrid, visibility_change};
 use npc::{Npc, Rng};
 use player::{ConnId, Jump, Player, PlayerId, PlayerProfile};
 use scene::{ObjectKey, Scene, SceneNpc, SceneObject};
@@ -117,11 +119,13 @@ use shared::coords::TileCoord;
 use shared::equipment::GearSlot;
 use shared::implant::{CHARGE_MAX, ImplantSlot};
 use shared::inventory::{BANK_SLOTS, Container, INVENTORY_SLOTS, SlotItem};
+use shared::numeric::sat_u32;
 use shared::protocol::{
     ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage, UseTarget,
 };
 use shared::skills::Skill;
 use skills::Task;
+use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// Default cap on client messages handled per player per tick; the rest are dropped.
@@ -303,7 +307,7 @@ impl World {
             collision,
             players: BTreeMap::new(),
             by_conn: BTreeMap::new(),
-            next_player: npcs.len() as u32 + 1,
+            next_player: sat_u32(npcs.len()).saturating_add(1),
             npcs,
             rng,
             objects: scene.objects,
@@ -564,7 +568,8 @@ impl World {
         let mut skills = Skill::ALL.map(Skill::start_xp);
         for (index, xp) in profile.skills {
             if let Some(held) = skills.get_mut(usize::from(index)) {
-                *held = xp;
+                // A damaged or hand-edited save cannot start a skill above the cap.
+                *held = xp.min(shared::xp::MAX_XP);
             }
         }
         self.players.insert(
@@ -753,17 +758,16 @@ impl World {
     /// tick and still are, plus the recipient's own move. An entity that enters is announced at its post-move
     /// position without a move; one that leaves is dropped without a move.
     fn stage_views(&mut self, moves: Vec<EntityMove>, out: &mut Vec<Outbound>) {
-        let players = self.players.values().map(|p| {
-            let kind = EntityKind::Player {
-                name: p.name.clone(),
-            };
-            (p.id.0, (p.pos, kind))
-        });
-        let npcs = self
-            .npcs
-            .iter()
-            .map(|(&id, n)| (id, (n.pos, EntityKind::Npc { npc: n.scene.npc })));
-        let entities: BTreeMap<u32, (TileCoord, EntityKind)> = players.chain(npcs).collect();
+        // Everyone in the world by id (players and NPCs share the id space) and where they stand, behind a grid so that
+        // each player only looks at what is near.
+        let mut entities: Vec<(u32, TileCoord)> = self
+            .players
+            .values()
+            .map(|p| (p.id.0, p.pos))
+            .chain(self.npcs.iter().map(|(&id, n)| (id, n.pos)))
+            .collect();
+        entities.sort_unstable_by_key(|e| e.0);
+        let grid = EntityGrid::new(&entities);
         // What shows on each player now, and who differs from what onlookers were last told.
         let looks: BTreeMap<u32, (Vec<u32>, bool)> = self
             .players
@@ -818,45 +822,84 @@ impl World {
                 Some((p.id.0, msg))
             })
             .collect();
+        // Ids whose look, work or ride differs from what onlookers were last told, in id order.
+        let looks_changed: Vec<u32> = looks
+            .iter()
+            .filter(|(_, v)| v.1)
+            .map(|(&id, _)| id)
+            .collect();
+        let work_changed: Vec<u32> = working
+            .iter()
+            .filter(|(_, v)| v.1)
+            .map(|(&id, _)| id)
+            .collect();
+        let ride_changed: Vec<u32> = riding
+            .iter()
+            .filter(|(_, v)| v.1)
+            .map(|(&id, _)| id)
+            .collect();
         let tick = self.tick;
-        for (&id, player) in &mut self.players {
-            let mut left = Vec::new();
-            let mut entered = Vec::new();
-            for known in player.known.clone() {
-                let gone = self.jumped.contains(&known)
-                    || entities.get(&known).is_none_or(|(pos, _)| {
-                        visibility_change(true, player.pos, *pos) == Change::Leave
-                    });
-                if gone {
-                    player.known.remove(&known);
-                    left.push(known);
+        // Who each player stops and starts seeing, decided from the world as it is now, in ascending id order.
+        let mut near = Vec::new();
+        let mut changes: Vec<(Vec<u32>, Vec<EntityState>)> = Vec::with_capacity(self.players.len());
+        for (&id, player) in &self.players {
+            grid.near(player.pos, &mut near);
+            let mut known = player.known.iter().copied().peekable();
+            let mut seen = near.iter().map(|&i| entities[i as usize]).peekable();
+            let (mut left, mut entered) = (Vec::new(), Vec::new());
+            loop {
+                let (k, s) = (known.peek().copied(), seen.peek().copied());
+                let order = match (k, s) {
+                    (None, None) => break,
+                    (Some(_), None) => Ordering::Less,
+                    (None, Some(_)) => Ordering::Greater,
+                    (Some(k), Some((s, _))) => k.cmp(&s),
+                };
+                match (order, k, s) {
+                    // Known but not near any more, or gone, or on another plane.
+                    (Ordering::Less, Some(k), _) => {
+                        known.next();
+                        left.push(k);
+                    }
+                    // Known and near: stays unless it jumped or is beyond the hysteresis band.
+                    (Ordering::Equal, Some(k), Some((_, pos))) => {
+                        known.next();
+                        seen.next();
+                        if self.jumped.contains(&k)
+                            || visibility_change(true, player.pos, pos) == Change::Leave
+                        {
+                            left.push(k);
+                        }
+                    }
+                    // Not known and near: enters if in range.
+                    (_, _, Some((other, pos))) => {
+                        seen.next();
+                        if other != id.0
+                            && visibility_change(false, player.pos, pos) == Change::Enter
+                        {
+                            entered.push(self.entity_state(other, pos));
+                        }
+                    }
+                    _ => break,
                 }
             }
-            let seen_before: BTreeSet<u32> = player.known.clone();
-            for (&other, (pos, kind)) in &entities {
-                // Something that jumped is gone for a tick before it appears again.
-                if other != id.0
-                    && !player.known.contains(&other)
-                    && !left.contains(&other)
-                    && visibility_change(false, player.pos, *pos) == Change::Enter
-                {
-                    player.known.insert(other);
-                    entered.push(EntityState {
-                        id: other,
-                        position: *pos,
-                        kind: kind.clone(),
-                    });
-                }
+            changes.push((left, entered));
+        }
+        for ((_, player), (left, entered)) in self.players.iter_mut().zip(changes) {
+            let id = player.id;
+            for gone in &left {
+                player.known.remove(gone);
             }
+            let seen_before = &player.known;
             // Someone arriving is described if they wear anything; someone already here when it changes.
             let arrived = entered.iter().map(|e| e.id).filter(|id| {
                 let worn = looks.get(id);
                 worn.is_some_and(|(worn, _)| !worn.is_empty())
             });
-            let changed = seen_before
+            let changed = looks_changed
                 .iter()
                 .copied()
-                .filter(|id| looks.get(id).is_some_and(|&(_, changed)| changed));
+                .filter(|id| seen_before.contains(id));
             let dressed: Vec<Outbound> = arrived
                 .chain(changed)
                 .map(|entity| Outbound {
@@ -870,19 +913,22 @@ impl World {
             let busy = entered.iter().map(|e| e.id);
             let busy = busy.filter(|id| working.get(id).is_some_and(|w| w.0.is_some()));
             // Their own, and those of whoever they already saw, when it changes.
-            let switched = seen_before.iter().copied().chain([id.0]);
-            let switched = switched.filter(|id| working.get(id).is_some_and(|w| w.1));
+            let switched = work_changed
+                .iter()
+                .copied()
+                .filter(|e| seen_before.contains(e))
+                .chain(work_changed.binary_search(&id.0).ok().map(|_| id.0));
             let busy: Vec<u32> = busy.chain(switched).collect();
             let on_cars: Vec<Outbound> = entered
                 .iter()
                 .map(|e| e.id)
                 .filter(|id| riding.get(id).is_some_and(|r| r.0))
                 .chain(
-                    seen_before
+                    ride_changed
                         .iter()
                         .copied()
-                        .chain([id.0])
-                        .filter(|id| riding.get(id).is_some_and(|r| r.1)),
+                        .filter(|e| seen_before.contains(e))
+                        .chain(ride_changed.binary_search(&id.0).ok().map(|_| id.0)),
                 )
                 .map(|entity| Outbound {
                     conn: player.conn,
@@ -892,6 +938,7 @@ impl World {
                     },
                 })
                 .collect();
+            let entered_ids: Vec<u32> = entered.iter().map(|e| e.id).collect();
             if !entered.is_empty() || !left.is_empty() {
                 out.push(Outbound {
                     conn: player.conn,
@@ -903,8 +950,12 @@ impl World {
                 });
             }
             out.extend(dressed);
-            let calls = seen_before.iter().copied().chain([id.0]);
-            out.extend(calls.filter_map(|e| started.get(&e)).map(|msg| Outbound {
+            let calls = started
+                .iter()
+                .filter(|(e, _)| seen_before.contains(e))
+                .map(|(_, msg)| msg)
+                .chain(started.get(&id.0));
+            out.extend(calls.map(|msg| Outbound {
                 conn: player.conn,
                 msg: msg.clone(),
             }));
@@ -930,6 +981,7 @@ impl World {
                     },
                 });
             }
+            player.known.extend(entered_ids);
             if player.sent_energy != Some(player.run_energy) {
                 player.sent_energy = Some(player.run_energy);
                 out.push(Outbound {
@@ -947,6 +999,23 @@ impl World {
             player.ride_announce = None;
         }
         self.jumped.clear();
+    }
+
+    /// How `other` (a player or creature id) at `position` is announced to someone who starts seeing it.
+    fn entity_state(&self, other: u32, position: TileCoord) -> EntityState {
+        let kind = match self.players.get(&PlayerId(other)) {
+            Some(p) => EntityKind::Player {
+                name: p.name.clone(),
+            },
+            None => EntityKind::Npc {
+                npc: self.npcs.get(&other).map_or(0, |n| n.scene.npc),
+            },
+        };
+        EntityState {
+            id: other,
+            position,
+            kind,
+        }
     }
 
     /// Stage 7 (persistence flush scheduling): queue the periodic save of each player whose turn it is. A player's
@@ -1008,6 +1077,12 @@ impl World {
     /// Where the tick's time went since this was last asked, or `None` if no tick ran.
     pub fn take_stage_report(&mut self) -> Option<Vec<String>> {
         self.clock.report()
+    }
+
+    /// Microseconds each group of the latest tick took, in `clock::GROUPS` order. Wall-clock, never fed back into the
+    /// simulation.
+    pub fn last_tick_micros(&self) -> [u64; clock::GROUPS.len()] {
+        self.clock.last_micros()
     }
 
     /// The seed this world's randomness started from.
@@ -1284,7 +1359,7 @@ impl World {
                 h.u64(v);
             }
         }
-        h.u64(self.next_player as u64);
+        h.u64(u64::from(self.next_player));
         h.u64(self.rng.0);
         h.u64(self.timers.len() as u64);
         for ((npc, name), &left) in &self.timers {
@@ -1309,12 +1384,12 @@ impl World {
             }
         }
         for p in self.players.values() {
-            h.u64(p.id.0 as u64);
+            h.u64(u64::from(p.id.0));
             h.u64(p.conn.0);
-            h.u64(p.character_id as u64);
+            h.u64(p.character_id.cast_unsigned());
             h.u64(p.name.len() as u64);
             for b in p.name.bytes() {
-                h.u64(b as u64);
+                h.u64(u64::from(b));
             }
             h.tile(p.pos);
             h.u64(u64::from(p.adrenaline));
@@ -1332,8 +1407,8 @@ impl World {
                 h.u64(u64::from(ability));
                 h.u64(ready);
             }
-            h.u64(p.run as u64);
-            h.u64(p.riding as u64);
+            h.u64(u64::from(p.run));
+            h.u64(u64::from(p.riding));
             h.u64(u64::from(p.run_energy));
             h.u64(p.busy);
             h.u64(u64::from(p.ran));
@@ -1351,15 +1426,22 @@ impl World {
                         Target::Cache(owner) => (4, owner.0, 0, 0, 0),
                     };
                     h.u64(action.using.map_or(0, |s| u64::from(s) + 1));
-                    let level = u32::from(level as u16);
-                    for v in [kind, a, x as u32, y as u32, level, u32::from(action.option)] {
+                    let level = u32::from(level.cast_unsigned());
+                    for v in [
+                        kind,
+                        a,
+                        x.cast_unsigned(),
+                        y.cast_unsigned(),
+                        level,
+                        u32::from(action.option),
+                    ] {
                         h.u64(u64::from(v));
                     }
                 }
             }
             h.u64(p.known.len() as u64);
             for k in &p.known {
-                h.u64(*k as u64);
+                h.u64(u64::from(*k));
             }
             h.u64(p.path.len() as u64);
             for &t in &p.path {
@@ -1395,7 +1477,12 @@ impl World {
         }
         for p in self.players.values() {
             let (station, x, y, level) = p.station.unwrap_or_default();
-            for v in [station, x as u32, y as u32, u32::from(level as u16)] {
+            for v in [
+                station,
+                x.cast_unsigned(),
+                y.cast_unsigned(),
+                u32::from(level.cast_unsigned()),
+            ] {
                 h.u64(u64::from(v));
             }
             if let Some(Task::Make { recipe, left }) = p.work.map(|w| w.task) {
@@ -1482,14 +1569,14 @@ impl Fnv {
 
     fn u64(&mut self, v: u64) {
         for b in v.to_le_bytes() {
-            self.0 = (self.0 ^ b as u64).wrapping_mul(0x100000001b3);
+            self.0 = (self.0 ^ u64::from(b)).wrapping_mul(0x100000001b3);
         }
     }
 
     fn tile(&mut self, t: TileCoord) {
-        self.u64(t.x as u32 as u64);
-        self.u64(t.y as u32 as u64);
-        self.u64(t.plane as u16 as u64);
+        self.u64(u64::from(t.x.cast_unsigned()));
+        self.u64(u64::from(t.y.cast_unsigned()));
+        self.u64(u64::from(t.plane.cast_unsigned()));
     }
 
     fn finish(&self) -> u64 {

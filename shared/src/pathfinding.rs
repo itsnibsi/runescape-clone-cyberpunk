@@ -5,6 +5,7 @@
 
 use crate::collision::CollisionMap;
 use crate::coords::{Direction, TileCoord};
+use crate::numeric::sat_i32;
 
 /// Edge length of the square search window centred on the start tile.
 pub const SEARCH_SIZE: i32 = 128;
@@ -57,16 +58,22 @@ pub fn find_path_avoiding(
     let half = SEARCH_SIZE / 2;
     let (ox, oy) = (from.x - half, from.y - half);
     let window = map.window(TileCoord::new(ox, oy, from.plane), SEARCH_SIZE);
-    let width = SEARCH_SIZE as usize;
+    let width = usize::try_from(SEARCH_SIZE).unwrap_or(0);
     let index_of = |c: TileCoord| -> Option<usize> {
         // i64: `c` can come from an untrusted client, so `c.x - ox` must not overflow i32.
-        let (dx, dy) = (c.x as i64 - ox as i64, c.y as i64 - oy as i64);
-        let range = 0..SEARCH_SIZE as i64;
+        let (dx, dy) = (
+            i64::from(c.x) - i64::from(ox),
+            i64::from(c.y) - i64::from(oy),
+        );
+        let range = 0..i64::from(SEARCH_SIZE);
         let inside = range.contains(&dx) && range.contains(&dy);
-        inside.then(|| dy as usize * width + dx as usize)
+        if !inside {
+            return None;
+        }
+        Some(usize::try_from(dy).ok()? * width + usize::try_from(dx).ok()?)
     };
     let tile_of =
-        |i: usize| TileCoord::new(ox + (i % width) as i32, oy + (i / width) as i32, from.plane);
+        |i: usize| TileCoord::new(ox + sat_i32(i % width), oy + sat_i32(i / width), from.plane);
 
     // `parent[i]` is `usize::MAX` for undiscovered tiles and `i` itself for the start tile.
     let mut parent = vec![usize::MAX; width * width];
@@ -139,7 +146,10 @@ const NEIGHBOUR_ORDER: [Direction; 8] = [
 
 /// Squared distance; `i128` because coordinate differences near the `i32` limits square past `i64`.
 fn dist2(a: TileCoord, b: TileCoord) -> i128 {
-    let (dx, dy) = (a.x as i128 - b.x as i128, a.y as i128 - b.y as i128);
+    let (dx, dy) = (
+        i128::from(a.x) - i128::from(b.x),
+        i128::from(a.y) - i128::from(b.y),
+    );
     dx * dx + dy * dy
 }
 

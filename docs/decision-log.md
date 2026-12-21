@@ -6,6 +6,26 @@ provisional: the user reviews this file and can reverse any of them (newest firs
 
 Format: **date: question.** Options A/B/C, one line each. **Chose** X, because… **Revisit if** …
 
+## 2026-12-21: Progression ladders for the four non-combat skills
+Under the user's waiver of "lore, naming and tone are yours" for this task. **Everything below is a placeholder**; rename with
+`content-check --rename`.
+- **Pace.** A: keep 250 to 290 h to a gathering 99. B: flatter ladders at the old pace. C: climb XP per turn from 38 to 95, 118 h.
+  **Chose C**: with B the new tiers would barely change anything. **Revisit if** it feels short (`progression-ladders.md`, Tuning).
+- **Unplaced sources.** Placing needed Godot and scene edits, so the 8 salvage and 9 fishing sources above the first rungs were
+  first defined on no map. **Placed 2026-12-21** (see below).
+- **Existing sources retuned in place:** stacked panels moved from Salvaging 10 (wire) to 20 (solar cell); chances raised
+  across the first rungs; derailed wagon 46 XP; mudcarp cook 50 XP; eel trap, nail gun, welding mask cost fewer parts; pipe length 60 XP.
+- **Scene test edited** (`server/src/world/scene.rs`): the recipe rung list and the eel trap's inputs follow the new content.
+- **Icons** of the 51 new items are copies of the icons of the models they reuse.
+- **Names I wrote (placeholders):** items: solar cell, gear set, armour plate, servo motor, capacitor bank, coil winding, logic
+  board, turbine blade, sealed core, fish tin, fish oil, power pack, drive unit, servo actuator, heavy cell, field coil, logic
+  module, riveted vest, armour vest, plate helm, vibro blade, Fabricator's apron, fish net, cutting torch, cage pot, hydraulic
+  spreader, longline rig, thermal lance, drift trawl; fish: silverfin, ditch crab, sluice catfish, underpass pike, lamp eel, pond
+  ray, old sturgeon, brinefin, trench ray (raw, cooked, and tinned for four). Sources: gearbox pile, armoured hulk, crane carcass,
+  substation cabinet, dead transformer, server stack, turbine casing, sealed hulk; silt shoal, lock pool, outfall, flooded
+  underpass, settling basin, cooling pond, flooded atrium, tide gate, sunken trench. **All examine lines are mine.**
+- **Numbers that are mine and unbalanced against combat:** armour 10/22/14, vibro blade accuracy 14 damage 18, heals 110 to 690.
+
 ## 2026-12-16: Smaller calls from the second unattended session
 - **Automatic abilities are a per-slot switch**, not the left-half/right-half bar the vision suggested. A: split the bar.
   B: right-click > Use automatically. C: a single auto-combat toggle. **Chose B**: nothing to learn until you want it, and
@@ -107,3 +127,10 @@ Format: **date: question.** Options A/B/C, one line each. **Chose** X, because�
 - **Chose A**, with the cast audit slotted in after item 8 as a break between UI and world work. The milestone order
   was already agreed; debt has no deadline, and the item/XP casts are the risky ones worth one focused session.
   **Revisit if** a plan turns out blocked on something only the user can judge; then skip to the next one.
+
+## 2026-12-21: Placing the high-tier sources
+Under the user's waiver of "ask first" for names and placement. **All 17 positions are placeholders** (`progression-ladders.md`, Placement).
+- **New nodes, not key swaps.** The scenes hold one combine wreck and one truck, so swapping would have removed level 1 and 10
+  sources; 17 new nodes (`Salvage_*`, `Fish_*` under `Objects`) go on free level ground found by script (2 tiles clear on every side).
+- **Tiers by distance:** salvage 30..50 and 99 go west along the Line, 60..90 east; fishing 20..50 on the canal, the rest on lakes and rivers.
+- **Not judged by eye:** only the exporter, content-check and the world doctor have seen these tiles. **Revisit** after the playtest.

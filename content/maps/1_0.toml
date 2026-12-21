@@ -2521,6 +2521,11 @@ y = 9
 route = [[67, 9], [68, 9]]
 
 [[npc]]
+key = "npc.silt_shoal"
+x = 100
+y = 10
+
+[[npc]]
 key = "npc.market_dog"
 x = 117
 y = 14
