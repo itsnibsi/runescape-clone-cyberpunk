@@ -20,5 +20,5 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 carries over as TOML.
 
 ## Waiting for you
-Nothing blocks the work. Open questions: final title and region names (placeholders); whether to merge the rework
+**Approve `plans/2026-12-21-cut4-combat-to-luau.md`** (combat to Luau; one decision inside: abilities raise the same `swing` event, recommended). Open questions: final title and region names (placeholders); whether to merge the rework
 back over `art-direction-reassessment` or keep them apart.
