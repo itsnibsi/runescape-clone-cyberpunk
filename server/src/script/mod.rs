@@ -78,6 +78,11 @@ pub const VERBS: &[Verb] = &[
         group: "control",
     },
     Verb {
+        name: "animate",
+        lua: "animate",
+        group: "entity",
+    },
+    Verb {
         name: "options",
         lua: "options",
         group: "ui",
@@ -95,6 +100,16 @@ pub const VERBS: &[Verb] = &[
     Verb {
         name: "exchange",
         lua: "exchange",
+        group: "container",
+    },
+    Verb {
+        name: "room",
+        lua: "room",
+        group: "container",
+    },
+    Verb {
+        name: "tool",
+        lua: "tool",
         group: "container",
     },
     Verb {
@@ -286,6 +301,12 @@ pub enum Request {
         count: u32,
         held: Held,
     },
+    /// Whether the pack has room for one more of this item.
+    Room(u32),
+    /// Whether the item is carried or worn: what a task needs in hand.
+    Tool(u32),
+    /// Show the run's owner at work on the run's target (the `Working` message), until the run ends.
+    Animate,
     /// Take and give in one container, all of it or nothing; only plain rows (the pack, the bank).
     Exchange {
         take: Vec<(u32, u32)>,
@@ -481,6 +502,8 @@ pub enum EventKind {
     Deal,
     /// A player ate food.
     Eat,
+    /// A player reached something to work at (`Salvage`, `Fish`, `Cook`).
+    Work,
 }
 
 impl EventKind {
@@ -490,6 +513,7 @@ impl EventKind {
             EventKind::Hit => "hit",
             EventKind::Deal => "deal",
             EventKind::Eat => "eat",
+            EventKind::Work => "work",
         }
     }
 }
@@ -522,6 +546,19 @@ pub enum EngineEvent<'a> {
         /// Hit points the food gives.
         heal: u32,
     },
+    Work {
+        actor: &'a ScriptEntity,
+        target: &'a WorkTarget,
+        /// The option the player picked: `Salvage`, `Fish`...
+        option: &'a str,
+    },
+}
+
+/// What a player is working at: a creature (a fishing spot), or a placed object.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum WorkTarget {
+    Npc(ScriptEntity),
+    Object { def: u32, placed: ScriptObject },
 }
 
 impl EngineEvent<'_> {
@@ -531,6 +568,7 @@ impl EngineEvent<'_> {
             EngineEvent::Hit { .. } => EventKind::Hit,
             EngineEvent::Deal { .. } => EventKind::Deal,
             EngineEvent::Eat { .. } => EventKind::Eat,
+            EngineEvent::Work { .. } => EventKind::Work,
         }
     }
 
@@ -539,7 +577,9 @@ impl EngineEvent<'_> {
         match self {
             EngineEvent::Swing { attacker, .. } => attacker,
             EngineEvent::Hit { target, .. } => target,
-            EngineEvent::Deal { actor, .. } | EngineEvent::Eat { actor, .. } => actor,
+            EngineEvent::Deal { actor, .. }
+            | EngineEvent::Eat { actor, .. }
+            | EngineEvent::Work { actor, .. } => actor,
         }
     }
 }
@@ -670,6 +710,15 @@ impl Keys {
 
 type Handlers = BTreeMap<(u32, String), Function>;
 
+/// What `on_npc("*", ...)` and `on_object("*", ...)` are registered under: any kind of thing with that option.
+const ANY: u32 = u32::MAX;
+
+/// The handler for one option of one kind of thing: its own, then the one for any.
+fn option_handler<'a>(handlers: &'a Handlers, def: u32, option: &str) -> Option<&'a Function> {
+    let own = handlers.get(&(def, option.to_string()));
+    own.or_else(|| handlers.get(&(ANY, option.to_string())))
+}
+
 /// The longest a timer may wait, in beats: about a day and a half.
 const MAX_BEATS: u32 = 200_000;
 
@@ -775,15 +824,11 @@ impl ScriptHost {
     }
 
     pub fn handles(&self, npc: u32, option: &str) -> bool {
-        self.registry
-            .options
-            .contains_key(&(npc, option.to_string()))
+        option_handler(&self.registry.options, npc, option).is_some()
     }
 
     pub fn handles_object(&self, object: u32, option: &str) -> bool {
-        self.registry
-            .objects
-            .contains_key(&(object, option.to_string()))
+        option_handler(&self.registry.objects, object, option).is_some()
     }
 
     /// Whether a handler is bound to `interrupt`.
@@ -799,7 +844,7 @@ impl ScriptHost {
         option: &str,
         player: &ScriptEntity,
     ) -> Option<Script> {
-        let handler = self.registry.options.get(&(npc, option.to_string()))?;
+        let handler = option_handler(&self.registry.options, npc, option)?;
         let key = self.keys.event_key("npc", npc, option);
         self.begin(handler, key, |lua| {
             let target = self.handle(lua, entity, "npc", npc)?;
@@ -821,7 +866,7 @@ impl ScriptHost {
         player: &ScriptEntity,
         placed: &ScriptObject,
     ) -> Option<Script> {
-        let handler = self.registry.objects.get(&(object, option.to_string()))?;
+        let handler = option_handler(&self.registry.objects, object, option)?;
         let key = self.keys.event_key("object", object, option);
         self.begin(handler, key.clone(), |lua| {
             let target = self.handle(lua, 0, "object", object)?;
@@ -1008,6 +1053,28 @@ impl ScriptHost {
         }
     }
 
+    /// What a work target is called in an event key: its content key.
+    fn work_who(&self, target: &WorkTarget) -> String {
+        let (kind, def) = match target {
+            WorkTarget::Npc(npc) => ("npc", npc.def.unwrap_or(0)),
+            WorkTarget::Object { def, .. } => ("object", *def),
+        };
+        let named = self.keys.named.get(&(kind, def));
+        named.map_or_else(String::new, |n| n.0.clone())
+    }
+
+    /// The handler for work at this target: its own `work:<key>`, then `work:*`.
+    fn work_handler(&self, target: &WorkTarget) -> Option<&Function> {
+        let events = &self.registry.events;
+        let own = events.get(&format!("work:{}", self.work_who(target)));
+        own.or_else(|| events.get("work:*"))
+    }
+
+    /// Whether a handler is bound to work at this target.
+    pub fn has_work(&self, target: &WorkTarget) -> bool {
+        self.work_handler(target).is_some()
+    }
+
     /// Whether a handler is bound to `kind` for this creature (`None` for a player).
     pub fn has_event(&self, kind: EventKind, def: Option<u32>) -> bool {
         self.event_handler(kind, def).is_some()
@@ -1016,8 +1083,14 @@ impl ScriptHost {
     /// A run of the handler for an engine event, not yet started. `None` when nothing is bound to it.
     pub fn start_event(&self, event: &EngineEvent) -> Option<Script> {
         let owner = event.owner();
-        let handler = self.event_handler(event.kind(), owner.def)?;
-        let key = format!("{}:{}", event.kind().word(), self.event_who(owner.def));
+        let (handler, who) = match event {
+            EngineEvent::Work { target, .. } => (self.work_handler(target)?, self.work_who(target)),
+            _ => (
+                self.event_handler(event.kind(), owner.def)?,
+                self.event_who(owner.def),
+            ),
+        };
+        let key = format!("{}:{who}", event.kind().word());
         self.begin(handler, key.clone(), |lua| {
             let table = lua.create_table()?;
             table.set("key", key.as_str())?;
@@ -1055,6 +1128,28 @@ impl ScriptHost {
                     table.set("actor", self.entity(lua, actor, true)?)?;
                     table.set("food", food)?;
                     table.set("heal", heal)?;
+                }
+                EngineEvent::Work {
+                    actor,
+                    target,
+                    option,
+                } => {
+                    table.set("actor", self.entity(lua, actor, true)?)?;
+                    let handle = match target {
+                        WorkTarget::Npc(npc) => self.entity(lua, npc, false)?,
+                        WorkTarget::Object { def, placed } => {
+                            let handle = self.handle(lua, 0, "object", *def)?;
+                            handle.set("x", placed.x)?;
+                            handle.set("y", placed.y)?;
+                            handle.set("level", placed.level)?;
+                            handle.set("rot", placed.rot)?;
+                            handle.set("width", placed.width)?;
+                            handle.set("length", placed.length)?;
+                            handle
+                        }
+                    };
+                    table.set("target", handle)?;
+                    table.set("option", option)?;
                 }
             }
             Ok(vec![Value::Table(table)])
@@ -1171,10 +1266,12 @@ fn option_registrar(
 ) -> mlua::Result<Function> {
     lua.create_function(move |_, (key, option, run): (String, String, Function)| {
         let fail = |why: String| Err(mlua::Error::runtime(why));
-        let Some((id, options)) = kinds.get(&key) else {
-            return fail(format!("there is no {key}"));
+        let (id, options) = match kinds.get(&key) {
+            Some(known) => (&known.0, Some(&known.1)),
+            None if key == "*" => (&ANY, None),
+            None => return fail(format!("there is no {key}")),
         };
-        if !options.contains(&option) {
+        if options.is_some_and(|options| !options.contains(&option)) {
             return fail(format!("{key} has no option {option:?}"));
         }
         let Ok(mut registry) = registry.lock() else {
@@ -1379,11 +1476,22 @@ fn sandbox(
     globals.set("on_formula", on_formula)?;
 
     let engine = registry.clone();
-    let named: BTreeMap<String, ()> = npcs.keys().map(|k| (k.clone(), ())).collect();
+    let named: BTreeMap<String, ()> = npcs
+        .keys()
+        .chain(content.defs.objects.keys())
+        .map(|k| (k.clone(), ()))
+        .collect();
     let on_engine_event =
         lua.create_function(move |_, (kind, who, run): (String, String, Function)| {
             let fail = |why: String| Err(mlua::Error::runtime(why));
-            if who != "player" && who != "*" {
+            if kind == "work" {
+                // Work is raised for what is worked at, not for who works.
+                if who != "*" && !named.contains_key(&who) {
+                    return fail(format!(
+                        "work is for object.<key>, npc.<key> or *, not {who}"
+                    ));
+                }
+            } else if who != "player" && who != "*" {
                 if !who.starts_with("npc.") {
                     return fail(format!("{kind} is for npc.<key>, player or *, not {who}"));
                 }

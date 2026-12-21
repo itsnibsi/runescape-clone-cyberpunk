@@ -19,11 +19,12 @@ export type SwingEvent = { actor: Handle, target: Handle, option: string, key: s
 export type HitEvent = { target: Handle, source: Handle, amount: number, key: string }
 export type DealEvent = { actor: Actor, target: Handle, amount: number, tick: number, key: string }
 export type EatEvent = { actor: Actor, food: string, heal: number, key: string }
+export type WorkEvent = { actor: Actor, target: Handle | Placed, option: string, key: string }
 export type ObjectEvent = { actor: Actor, target: Placed, option: string, key: string }
 export type InterruptEvent = { actor: Actor, reason: string, key: string }
 
-declare function on_npc(npc: NpcKey, option: string, run: (event: Event) -> ()): ()
-declare function on_object(object: ObjectKey, option: string, run: (event: ObjectEvent) -> ()): ()
+declare function on_npc(npc: NpcKey | "*", option: string, run: (event: Event) -> ()): ()
+declare function on_object(object: ObjectKey | "*", option: string, run: (event: ObjectEvent) -> ()): ()
 declare function on_event(key: string, run: (event: any) -> ()): ()
 declare on_formula: ((name: "combat_level", run: (number, number, number, number, number) -> number) -> ()) & ((name: "hit_chance", run: (number, number, number, number) -> number) -> ()) & ((name: "max_hit", run: (number, number) -> number) -> ())
 declare function wait_until(check: () -> boolean): boolean
@@ -56,6 +57,9 @@ declare function def(key: string): { key: string, name: string?, [string]: any }
 declare function all(kind: string): { string }
 declare function has(item: ItemKey, count: number?, container: "container.inventory" | "container.bank" | "container.equipment" | "container.implants"?): boolean
 declare function owns(item: ItemKey): boolean
+declare function room(item: ItemKey): boolean
+declare function tool(item: ItemKey): boolean
+declare function animate(kind: "work"): ()
 declare function exchange(trade: { take: { [ItemKey]: number }?, give: { [ItemKey]: number }?, container: "container.inventory" | "container.bank"? }): boolean
 declare var: ((key: "var.coke_jobs" | "var.combat_style" | "var.crossing" | "var.mara_errand" | "var.mara_told" | "var.model_home" | "var.playtime" | "var.record_felled" | "var.record_gathered" | "var.record_knocked_out" | "var.record_made") -> number)
 declare set_var: ((key: "var.coke_jobs" | "var.combat_style" | "var.crossing" | "var.mara_errand" | "var.mara_told" | "var.model_home" | "var.playtime" | "var.record_felled" | "var.record_gathered" | "var.record_knocked_out" | "var.record_made", value: number) -> ())

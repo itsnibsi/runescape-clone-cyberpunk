@@ -285,6 +285,12 @@ impl Keys {
                 count: count(values.next())?,
                 held: Keys::held(values.next())?,
             },
+            "room" => Request::Room(self.item(values.next())?),
+            "tool" => Request::Tool(self.item(values.next())?),
+            "animate" => match text(values.next())?.as_str() {
+                "work" => Request::Animate,
+                other => return Err(format!("{other:?} is not an animation (work)")),
+            },
             "owns" => Request::Owns(self.item(values.next())?),
             "exchange" => {
                 let Some(Value::Table(trade)) = values.next() else {

@@ -195,12 +195,17 @@ impl World {
         Some((found.gather?, self.nearest_of(id, found.footprint)?))
     }
 
+    /// The tile of any target nearest to the player.
+    pub(super) fn nearest_tile_of(&self, id: PlayerId, target: Target) -> Option<TileCoord> {
+        self.nearest_of(id, self.find(target)?.footprint)
+    }
+
     /// The tile of an object nearest to the player.
     pub(super) fn nearest_tile(&self, id: PlayerId, object: ObjectKey) -> Option<TileCoord> {
         self.nearest_of(id, self.find(Target::Object(object))?.footprint)
     }
 
-    fn nearest_of(&self, id: PlayerId, fp: Footprint) -> Option<TileCoord> {
+    pub(super) fn nearest_of(&self, id: PlayerId, fp: Footprint) -> Option<TileCoord> {
         let player = self.players.get(&id)?;
         Some(TileCoord::new(
             player.pos.x.clamp(fp.x, fp.x + fp.width - 1),
@@ -308,9 +313,10 @@ impl World {
         if let Order::Act { action, .. } = order
             && action.using.is_none()
             // At a station, asking again is how to choose something else.
-            && player
+            && (player
                 .work
                 .is_some_and(|w| w.target == action.target && w.task == Task::Gather)
+                || self.working_at(id) == Some(action.target))
         {
             return;
         }
@@ -334,14 +340,13 @@ impl World {
         };
         self.pathfinds_last_tick += 1;
         // Setting off to something is "started"; just going somewhere is "moved".
-        self.end_talk(
-            id,
-            if pending.is_some() {
-                "started"
-            } else {
-                "moved"
-            },
-        );
+        let reason = if pending.is_some() {
+            "started"
+        } else {
+            "moved"
+        };
+        self.end_talk(id, reason);
+        self.end_work(id, reason);
         let chasing = match pending {
             Some(Action {
                 target: Target::Npc(npc),

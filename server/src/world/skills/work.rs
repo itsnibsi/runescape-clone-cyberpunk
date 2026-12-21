@@ -98,6 +98,12 @@ impl World {
         let Some((gather, at)) = self.gatherable(id, target) else {
             return;
         };
+        // A script that takes the work does it all: the checks, the turns and what comes of them.
+        if let Some(option) = self.stats.gather_option(gather.stat).map(str::to_string)
+            && self.raise_work(id, target, &option)
+        {
+            return;
+        }
         let problem = self.gather_problem(id, &gather);
         let wait = self.turn_ticks(gather.stat);
         let Some(player) = self.players.get_mut(&id) else {

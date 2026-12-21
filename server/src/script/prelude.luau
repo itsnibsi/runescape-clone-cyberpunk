@@ -46,6 +46,21 @@ function has(item, count, container)
     return yield("has", item, count or 1, container)
 end
 
+-- Whether the pack can take one more of `item`.
+function room(item)
+    return yield("room", item)
+end
+
+-- Whether `item` is carried or worn: what a task needs in hand.
+function tool(item)
+    return yield("tool", item)
+end
+
+-- Show the player at work on the target of this run ("work"), until the run ends.
+function animate(kind)
+    yield("animate", kind)
+end
+
 function exchange(trade)
     return yield("exchange", trade)
 end
@@ -165,9 +180,9 @@ function on_event(key, run)
     elseif kind == "object" then
         return on_object(def, option, run)
     end
-    -- What the engine raises: `swing:<npc>`, `swing:player`, `hit:*`...
+    -- What the engine raises: `swing:<npc>`, `swing:player`, `hit:*`, `work:<object or npc>`, `work:*`...
     local event, who = string.match(key, "^(%a+):(.+)$")
-    if event == "swing" or event == "hit" or event == "deal" or event == "eat" then
+    if event == "swing" or event == "hit" or event == "deal" or event == "eat" or event == "work" then
         return on_engine_event(event, who, run)
     end
     error("unknown event key " .. key)

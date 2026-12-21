@@ -91,6 +91,8 @@ mod skills;
 #[cfg(test)]
 mod skills_tests;
 #[cfg(test)]
+mod work_event_tests;
+#[cfg(test)]
 mod work_golden_tests;
 pub use crowd::GatherSpot;
 mod digest;

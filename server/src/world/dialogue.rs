@@ -447,6 +447,8 @@ impl World {
                     .is_some_and(|p| count_in(row(p, held), item) >= u64::from(count)),
             ),
             Request::Owns(item) => Answer::Yes(self.owns(id, item)),
+            Request::Room(item) => Answer::Yes(self.has_room(id, item)),
+            Request::Tool(item) => Answer::Yes(self.in_hand(id, item)),
             Request::Exchange { take, give, held } => {
                 Answer::Yes(self.exchange(id, held, &take, &give))
             }
@@ -472,6 +474,7 @@ impl World {
             Request::Say(_)
             | Request::Options(_)
             | Request::Wait(_)
+            | Request::Animate
             | Request::Relocate
             | Request::Hp(_)
             | Request::MaxHp(_)
@@ -517,6 +520,23 @@ impl World {
             || p.cache
                 .as_ref()
                 .is_some_and(|c| c.items.iter().any(|s| s.item == item))
+    }
+
+    /// Whether the pack can take one more of this item.
+    fn has_room(&self, id: PlayerId, item: u32) -> bool {
+        let stackable = self.item_info.get(&item).is_some_and(|i| i.stackable);
+        self.players
+            .get(&id)
+            .is_some_and(|p| p.inventory.clone().add(item, 1, stackable))
+    }
+
+    /// Whether the item is carried or worn.
+    fn in_hand(&self, id: PlayerId, item: u32) -> bool {
+        let Some(p) = self.players.get(&id) else {
+            return false;
+        };
+        let held = [&p.inventory, &p.worn].map(Container::items);
+        held.iter().flatten().any(|s| s.item == item)
     }
 
     /// Take and give for a script: all of it, saved at once, or nothing.

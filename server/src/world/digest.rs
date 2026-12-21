@@ -78,6 +78,9 @@ impl World {
             h.u64(p.rested);
             h.u64(p.chat_ready);
             h.u64(p.work.map_or(0, |w| w.wait));
+            if let Some(at) = p.animating {
+                h.tile(at);
+            }
             match p.pending {
                 None => h.u64(0),
                 Some(action) => {

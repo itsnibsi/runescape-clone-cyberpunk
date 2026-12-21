@@ -7,10 +7,12 @@
 //! all it will this tick, and a chain of runs answering each other stops after `MAX_CHAIN` links.
 
 use super::dialogue::MAX_REQUESTS;
+use super::interaction::Target;
 use super::player::PlayerId;
 use super::{Outbound, World};
 use crate::script::{
-    Answer, EngineEvent, EventKind, Request, Script, ScriptEntity, Step, StrikeKind,
+    Answer, EngineEvent, EventKind, Request, Script, ScriptEntity, ScriptObject, Step, StrikeKind,
+    WorkTarget,
 };
 use shared::protocol::HitKind;
 
@@ -27,6 +29,8 @@ pub(super) struct Run {
     depth: u8,
     /// Whom a swing is at, for noticing that the owner has turned away.
     target: u32,
+    /// What work is at, for noticing that it is gone and that the same thing was asked for again.
+    at: Option<Target>,
 }
 
 impl Run {
@@ -64,6 +68,12 @@ pub(super) enum Raised {
         actor: ScriptEntity,
         food: String,
         heal: u32,
+    },
+    Work {
+        actor: ScriptEntity,
+        target: WorkTarget,
+        option: String,
+        at: Target,
     },
 }
 
@@ -196,6 +206,70 @@ impl World {
         });
     }
 
+    /// The player has reached something to work at. Raises `work` if a script is bound to it and says so; the caller
+    /// carries on with the engine's own turn clock when not.
+    pub(super) fn raise_work(&mut self, id: PlayerId, at: Target, option: &str) -> bool {
+        let target = match at {
+            Target::Npc(npc) => self.script_entity(npc).map(WorkTarget::Npc),
+            Target::Object(key) => self.objects.get(&key).map(|object| WorkTarget::Object {
+                def: key.0,
+                placed: ScriptObject {
+                    x: key.1,
+                    y: key.2,
+                    level: key.3,
+                    rot: object.rot,
+                    width: object.footprint.width,
+                    length: object.footprint.length,
+                },
+            }),
+            Target::Ground(_) | Target::Cache(_) => None,
+        };
+        let bound = target
+            .as_ref()
+            .zip(self.scripts.as_ref())
+            .is_some_and(|(target, scripts)| scripts.has_work(target));
+        let (Some(target), Some(actor), true) = (target, self.script_entity(id.0), bound) else {
+            return false;
+        };
+        self.raise(Raised::Work {
+            actor,
+            target,
+            option: option.to_string(),
+            at,
+        });
+        true
+    }
+
+    /// What the player's work run is at, if they have one.
+    pub(super) fn working_at(&self, id: PlayerId) -> Option<Target> {
+        self.runs.get(&(id.0, EventKind::Work))?.at
+    }
+
+    /// End the player's work run, if any, and tell the `interrupt` handler why at the start of the next tick.
+    pub(super) fn end_work(&mut self, id: PlayerId, reason: &'static str) {
+        let Some(run) = self.runs.remove(&(id.0, EventKind::Work)) else {
+            return;
+        };
+        self.interrupted
+            .push((id, run.script.key().to_string(), reason));
+        self.work_over(id.0);
+    }
+
+    /// A work run is over, however it ended: the player stops being shown at work.
+    fn work_over(&mut self, owner: u32) {
+        if let Some(player) = self.players.get_mut(&PlayerId(owner)) {
+            player.animating = None;
+        }
+    }
+
+    /// Show the owner of a work run at work on what it is at.
+    fn animate(&mut self, owner: u32, at: Option<Target>) {
+        let tile = at.and_then(|at| self.nearest_tile_of(PlayerId(owner), at));
+        if let Some(player) = self.players.get_mut(&PlayerId(owner)) {
+            player.animating = tile;
+        }
+    }
+
     /// Start it now, or when the run that is executing has finished asking.
     fn raise(&mut self, raised: Raised) {
         match self.run_depth {
@@ -232,6 +306,7 @@ impl World {
                 attacker, target, ..
             } => (EventKind::Deal, attacker.id, target.id),
             Raised::Eat { actor, .. } => (EventKind::Eat, actor.id, actor.id),
+            Raised::Work { actor, .. } => (EventKind::Work, actor.id, actor.id),
         };
         if self.runs.contains_key(&(owner, kind)) {
             return;
@@ -274,6 +349,16 @@ impl World {
                 food,
                 heal: *heal,
             },
+            Raised::Work {
+                actor,
+                target,
+                option,
+                ..
+            } => EngineEvent::Work {
+                actor,
+                target,
+                option,
+            },
         };
         let Some(script) = scripts.start_event(&event) else {
             return;
@@ -284,6 +369,10 @@ impl World {
             wake: 0,
             depth,
             target: if kind == EventKind::Swing { other } else { 0 },
+            at: match &raised {
+                Raised::Work { at, .. } => Some(*at),
+                _ => None,
+            },
         };
         self.resume_run((owner, kind), run);
     }
@@ -303,6 +392,11 @@ impl World {
                     self.runs.insert(key, run);
                     break;
                 }
+                Step::Ask(Request::Animate) => {
+                    self.animate(owner, run.at);
+                    answer = Answer::Go;
+                    continue;
+                }
                 Step::Ask(request) => request,
                 Step::Finished => break,
                 Step::Failed(why) => {
@@ -321,6 +415,9 @@ impl World {
             answer = next;
         }
         self.pending_out.extend(out);
+        if kind == EventKind::Work && !self.runs.contains_key(&key) {
+            self.work_over(owner);
+        }
     }
 
     /// Everything a run may ask: the verbs of any entity, and for a player's own run the player's verbs.
@@ -444,6 +541,18 @@ impl World {
         let Some(creature) = self.creature(owner) else {
             return Some("gone");
         };
+        if kind == EventKind::Work {
+            let lost = run
+                .at
+                .is_none_or(|at| self.nearest_tile_of(PlayerId(owner), at).is_none());
+            return if lost {
+                Some("target_lost")
+            } else if creature.target.is_some() {
+                Some("started")
+            } else {
+                None
+            };
+        }
         if kind != EventKind::Swing {
             return None;
         }
@@ -466,9 +575,13 @@ impl World {
         }
         let mut out = Vec::new();
         for (key, reason) in ending {
-            if self.runs.remove(&key).is_some() && reason != "gone" {
-                let event = format!("{}:{}", key.1.word(), self.run_label(key.0));
-                self.run_interrupt_for(key.0, &event, reason, &mut out);
+            if let Some(run) = self.runs.remove(&key)
+                && reason != "gone"
+            {
+                self.run_interrupt_for(key.0, run.script.key(), reason, &mut out);
+            }
+            if key.1 == EventKind::Work {
+                self.work_over(key.0);
             }
         }
         self.pending_out.extend(out);
@@ -494,14 +607,6 @@ impl World {
             self.run_depth = None;
         }
         self.note_deferred(deferred);
-    }
-
-    /// What an owner is called in an event key: its content key, or `player`.
-    fn run_label(&self, owner: u32) -> String {
-        self.scripts
-            .as_ref()
-            .zip(self.script_entity(owner))
-            .map_or_else(String::new, |(scripts, e)| scripts.event_who(e.def))
     }
 }
 

@@ -204,6 +204,7 @@ impl World {
                 skills,
                 work: None,
                 work_sent: None,
+                animating: None,
                 creature: combat::Creature::default(),
                 adrenaline: 0,
                 last_ability: 0,

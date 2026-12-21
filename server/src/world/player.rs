@@ -155,6 +155,8 @@ pub struct Player {
     pub work: Option<Work>,
     /// What onlookers were last told they are working at.
     pub work_sent: Option<TileCoord>,
+    /// The tile a script has them shown working at (`animate`), until its run ends.
+    pub animating: Option<TileCoord>,
     /// Health, and whom they are fighting.
     pub creature: Creature,
     /// 0 to 100, built by fighting and spent by abilities. Not saved.
