@@ -1,5 +1,7 @@
 # Server scripting
 
+> Being replaced: the engine contract is `tech/decisions/0032-engine-contract-and-scripting.md` (2026-12-21); this page is rewritten when step 4 of `plans/2026-12-21-rework.md` lands.
+
 Behaviour that data cannot express. Code: `server/src/script/` (the VM), `server/src/world/dialogue.rs` (what scripts
 may do), `server/src/world/vars.rs`. Why it works this way: ADR 0013.
 
