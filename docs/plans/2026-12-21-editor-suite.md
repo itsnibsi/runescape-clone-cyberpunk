@@ -40,7 +40,7 @@ Author the world, UI and content by hand with real tools, in the running game wh
 5. **Polish pass.** Shared editor chrome (docks, shortcuts, command palette, search), autosave and crash recovery.
 
 ## Decided
-Maps are saved as TOML, which becomes the source; scenes are retired (see `2026-12-21-editor-1-spine.md`).
+Maps are saved as TOML, which becomes the source; scenes are retired.
 
 ## Risks
 - A UI-description layer can grow into a second engine. Cap: it describes layout and widgets only; behaviour stays in

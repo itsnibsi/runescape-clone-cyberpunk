@@ -14,7 +14,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **Cut 6 is in progress** (bank, shop and equipment): steps 1 and 2 of 6 are committed; next is step 3, shelves as
   containers (`plans/2026-12-22-cut6-bank-shop-equipment.md`).
 - **The interface as data** (`plans/2026-12-22-ui-from-data.md`, approved 2026-12-22): next is step 1, the format.
-- The editor spine (`plans/2026-12-21-editor-1-spine.md`) is paused after step 2.
+- **The map editor** is being built (`plans/2026-12-22-map-editor.md`, `design/map-editor.md`); it replaces the old spine plan.
+- New direction 2026-12-22: **the Dead Tower** (`world/tower/pitch.md`); engine work in `plans/2026-12-22-tower-engine.md`.
 - Active plans: rework, editor suite, client performance (the interface plan; client performance is parked).
 
 ## Content volume (`cargo run -q -p content-check` prints it)
