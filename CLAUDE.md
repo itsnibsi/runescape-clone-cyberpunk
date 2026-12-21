@@ -47,7 +47,7 @@ now and Postgres-ready. Windows and Linux are built and tested in CI; macOS is a
 - **Seeded RNG**, so tests and replays reproduce.
 - **Content keys.** Stable string keys (`item.scrap_steel`); numeric ids are locked in a file.
 - **Scripts are sandboxed and budgeted.** Client scripts cannot change authoritative state.
-- **Item movements are transactional and audited. Old saves migrate forward.**
+- **Item movements are transactional and audited.** Old saves do not migrate while the rework runs (one player, 2026-12-21).
 - **Verify versions** against docs or crates.io before adding or upgrading a dependency; record them in
   `docs/tech/versions.md`.
 
