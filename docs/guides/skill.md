@@ -5,8 +5,8 @@
 ## Edit
 - `content/data/core/stats.toml`: the skill.
 - At least one thing that uses it: [gathering.md](gathering.md) or [recipe.md](recipe.md).
-- Optional client polish (GDScript): a picture in `client/scripts/ui/skill_icon.gd` and a sentence in `ABOUT` in
-  `client/scripts/ui/skills_panel.gd`, both matched by the skill's name. Without them the icon is blank.
+- No client code: its `about` and `icon` say how the skills window shows it, and its `gather` or `make` option gets
+  the work pointer. Only a new picture is GDScript (`client/scripts/ui/skill_icon.gd`: a name in `DRAWN` and its drawing).
 
 ## Examples (the shape used by the acceptance test, `server/src/world/acceptance_tests.rs`)
 ```toml
@@ -14,7 +14,7 @@
 name = "Test foraging"
 order = 9
 group = "gathering"
-data = { turn_beats = 2, gather = "Forage", start = "You start foraging.", got = "You pick {a_item}." }
+data = { turn_beats = 2, gather = "Forage", start = "You start foraging.", got = "You pick {a_item}.", about = "Pick what grows." }
 
 [stat.test_brewing]
 name = "Test brewing"
@@ -28,6 +28,8 @@ data = { turn_beats = 5, make = "Brew", start = "You start brewing.", got = "You
 | `turn_beats` | beats per attempt |
 | `gather` or `make` | the menu option things and stations must offer |
 | `start`, `got` | chat lines; `{item}` / `{a_item}` become the item's name |
+| `about` | what hovering the skill says |
+| `icon` | a picture's name in `skill_icon.gd` `DRAWN`; left out, a plain diamond |
 | `verb`, `counted` | for the level-up line "you can now <verb> ..." |
 | `burnt`, `moved` | lines for a burn, or a spot that moves away |
 
