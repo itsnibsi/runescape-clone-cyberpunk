@@ -132,3 +132,4 @@ Per step `studio check --changed`; steps 2 and 5 also the full `studio check --g
 ## Log
 - 2026-12-21 Proposed, after the foundation reset named Phase B next (`strategy.md` section 4).
 - 2026-12-21 Step 0 done: main merged into the art branch (3 commits), `studio check` and all 12 `studio check --godot` steps green on the merged tree.
+- 2026-12-21 Step 1 done: the acceptance sheet is `world/market-town.md` > Phase B acceptance sheet (four cameras, the five tests with the accent test measured, the numbers) with a baseline shot of the live market. Camera angles for C2 to C4 are first guesses, to be fixed in step 2.
