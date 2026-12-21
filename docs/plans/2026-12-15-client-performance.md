@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: approved
 milestone: m4
 depends: []
 updated: 2026-12-16
@@ -58,3 +58,4 @@ No saves, items or protocol are touched, so no separate diff review is needed.
 - 2026-12-16 Squares that come into view after a jump attach two frames apart. Junction landing: frames over 33 ms 5 → 2, worst 51 → 42 ms; a four-frame gap measured no better.
 - 2026-12-16 Squares also go into the tree 120 children a frame (click targets once whole). Worst landing frames 21 to 35 ms, one frame over 33 in six jumps.
 - 2026-12-16 Stutter in Brakeman's Cross: lamp shadows searched the whole scene for lights every 0.7 s (6.8 ms in one frame, now 0.4). Soft sun shadows cost ~5 ms GPU at Junction, other effects about 1 ms or less. Batching the town's `town_piece` models was tried and dropped: 810 to 755 meshes, no real change in draw calls.
+- 2026-12-22: parked to make room for the interface plan.

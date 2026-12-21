@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: in-progress
 milestone: m3
 depends: [2026-12-21-editor-suite.md]
 updated: 2026-12-22
@@ -7,7 +7,7 @@ updated: 2026-12-22
 
 # The interface as data: one format, themes, a widget kit, an editor
 
-Status: proposed 2026-12-22. This is piece 4 of the editor suite, pulled forward.
+Status: approved 2026-12-22 with choices (a) and (a). Piece 4 of the editor suite, pulled forward.
 
 ## Goal
 A window is a file that any client could draw. Looks change by editing data, live. An editor makes and changes windows.
