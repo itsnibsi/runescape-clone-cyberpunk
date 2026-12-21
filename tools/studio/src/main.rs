@@ -4,6 +4,7 @@ use studio::{check, doctor, find_root, godot, play, route_client};
 
 const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio check [--ci] [--json]               fmt, clippy, tests, content-check, and the optional tool checks
+  studio check --godot [--json]               build, then every headless client check CI runs (needs Godot: GODOT=<exe>)
   studio check --changed [--json]             only the checks the working tree's changes can affect
   studio test                                 cargo test --workspace
   studio test --scenarios [--json] [--verbose] [name...]
@@ -77,6 +78,13 @@ fn main() -> ExitCode {
                 false
             }
         },
+        Some("check") if flag("--godot") => {
+            if flag("--json") {
+                check::run_all_json(&root, &check::godot_steps(), flag("--ci"))
+            } else {
+                check::run_all(&root, &check::godot_steps(), flag("--ci"))
+            }
+        }
         Some("check") if flag("--json") => {
             check::run_all_json(&root, &check::check_steps(&root), flag("--ci"))
         }

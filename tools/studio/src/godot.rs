@@ -21,10 +21,16 @@ pub enum Mode {
     Shot,
     Arena,
     Route,
+    /// The client starts the server, joins, walks, restarts and finds itself where it stood (`net_smoke.gd`).
+    Net,
+    /// The map exporter's own tests.
+    Export,
+    /// The committed maps match their scenes, and every model stays inside its footprint.
+    Maps,
 }
 
 impl Mode {
-    pub const ALL: [Mode; 13] = [
+    pub const ALL: [Mode; 16] = [
         Mode::Scripts,
         Mode::Jig,
         Mode::Plugin,
@@ -38,6 +44,9 @@ impl Mode {
         Mode::Shot,
         Mode::Arena,
         Mode::Route,
+        Mode::Net,
+        Mode::Export,
+        Mode::Maps,
     ];
 
     pub fn name(self) -> &'static str {
@@ -55,6 +64,9 @@ impl Mode {
             Mode::Shot => "shot",
             Mode::Arena => "arena",
             Mode::Route => "route",
+            Mode::Net => "net",
+            Mode::Export => "export",
+            Mode::Maps => "maps",
         }
     }
 
@@ -132,6 +144,22 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
             }
         },
         Mode::Workbench => headless(quit("--quit-after-workbench-smoke"), "WORKBENCH_OK", 90),
+        // Ends with PERSIST_OK, which only prints once the restart found the character where it stopped.
+        Mode::Net => {
+            let mut args = quit("--quit-after-net-smoke");
+            args.push(server_arg());
+            headless(args, "PERSIST_OK", 180)
+        }
+        Mode::Export => headless(
+            strings(&["-s", "res://addons/map_export/export_test.gd"]),
+            "EXPORT_OK",
+            120,
+        ),
+        Mode::Maps => headless(
+            strings(&["-s", "res://addons/map_export/cli.gd", "--", "--check"]),
+            "MAPS_OK",
+            120,
+        ),
         Mode::World => {
             let mut args = quit("--quit-after-world-smoke");
             args.push(server_arg());
@@ -142,7 +170,7 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
             let Some(path) = rest.first() else {
                 return Err("route needs an absolute .json path".to_string());
             };
-            let mut args = strings(&["--resolution", "1920x1080", "--"]);
+            let mut args = strings(&["--audio-driver", "Dummy", "--resolution", "1920x1080", "--"]);
             args.push(format!("--route-profile={path}"));
             args.push(server_arg());
             Spec {
@@ -165,7 +193,10 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
             let Some(path) = others.first() else {
                 return Err("shot needs an absolute .png path".to_string());
             };
-            let mut args = vec!["--resolution".to_string(), window, "--".to_string()];
+            // Dummy audio: a machine without a sound card (CI, a container) would otherwise fail on the audio error.
+            let mut args = strings(&["--audio-driver", "Dummy", "--resolution"]);
+            args.push(window);
+            args.push("--".to_string());
             args.push(format!("--screenshot={path}"));
             args.push(server_arg());
             args.extend(others[1..].iter().cloned());
@@ -404,6 +435,25 @@ mod tests {
     }
 
     #[test]
+    fn net_export_and_maps_are_headless_checks_with_their_markers() {
+        let net = spec(Mode::Net, &[]).unwrap();
+        assert_eq!(net.ok_marker, Some("PERSIST_OK"));
+        assert_eq!(
+            net.args[..2],
+            strings(&["--", "--quit-after-net-smoke"])[..]
+        );
+        assert!(net.args[2].starts_with("--server="));
+        assert!(!net.headed);
+        assert_eq!(
+            spec(Mode::Export, &[]).unwrap().ok_marker,
+            Some("EXPORT_OK")
+        );
+        let maps = spec(Mode::Maps, &[]).unwrap();
+        assert_eq!(maps.ok_marker, Some("MAPS_OK"));
+        assert_eq!(maps.args.last().map(String::as_str), Some("--check"));
+    }
+
+    #[test]
     fn the_jig_modes_test_the_model_and_load_the_plugin_in_a_headless_editor() {
         let model = spec(Mode::Jig, &[]).unwrap();
         assert_eq!(
@@ -449,12 +499,12 @@ mod tests {
         assert!(spec.headed);
         assert_eq!(spec.ok_marker, None);
         assert_eq!(
-            spec.args[..3],
-            strings(&["--resolution", "800x600", "--"])[..]
+            spec.args[..5],
+            strings(&["--audio-driver", "Dummy", "--resolution", "800x600", "--"])[..]
         );
-        assert_eq!(spec.args[3], "--screenshot=/tmp/a.png");
+        assert_eq!(spec.args[5], "--screenshot=/tmp/a.png");
         assert_eq!(
-            spec.args[5..],
+            spec.args[7..],
             strings(&["--at=41,12", "--cmd=::spawn dog", "--crop=1,2,3,4"])[..]
         );
     }
@@ -474,7 +524,7 @@ mod tests {
     #[test]
     fn shot_defaults_to_1080p_and_needs_a_path() {
         let spec = spec(Mode::Shot, &rest(&["/tmp/a.png"])).unwrap();
-        assert_eq!(spec.args[1], "1920x1080");
+        assert_eq!(spec.args[3], "1920x1080");
         assert!(super::spec(Mode::Shot, &rest(&["--window=800x600"])).is_err());
     }
 }

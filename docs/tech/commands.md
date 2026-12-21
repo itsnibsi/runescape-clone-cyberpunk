@@ -9,6 +9,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 |---|---|---|
 | `studio check --changed` | only the checks the working-tree diff touches (crates, content, Luau, TOML) | seconds to a minute |
 | `studio check` | fmt, clippy `-D warnings`, nextest, doc tests, content-check, plus taplo/stylua/luau-lsp when installed | a few minutes |
+| `studio check --godot` | `cargo build`, then the headless client checks CI's `godot-smoke` job runs: scripts, extension smoke, net (join, walk, restart, resume), world, login, ui, workbench, gallery, Jig model, map exporter tests, maps match scenes and models fit their footprints. Needs Godot 4.8 (`GODOT=<exe>`). Run it when `client/`, `client-ext` or maps changed, and before a push | 3 to 6 minutes |
 | `studio check --ci` | the same, a missing tool is a failure | |
 | `studio check --json` | one document `{ok, steps: [{name, status, output, diagnostics?}]}` (the Jig panel uses it) | |
 | `studio godot scripts` | every GDScript compiles (run first after editing GDScript) | ~2 s |
