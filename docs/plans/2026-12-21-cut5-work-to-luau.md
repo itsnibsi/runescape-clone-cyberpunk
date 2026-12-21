@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: playtest
 milestone: m4
 depends: [2026-12-21-cut4-combat-to-luau.md]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 # Cut 5: gathering and making as a work-loop script
 
-Status: approved 2026-12-21 (Make window message stays as it is); steps 1 to 5 done, step 6 next. Touches the protocol and the Make window, so it was yours to
+Status: approved 2026-12-21 (Make window message stays as it is); all steps done, waiting for your play check. Touches the protocol and the Make window, so it was yours to
 approve. Cut 5 of `2026-12-21-rework.md`, ADR 0032 section 6. No save compatibility needed. Stands on cut 4's runs,
 `wait_ticks`, `interrupt`, formulas and the combat scripts as the pattern.
 
@@ -70,3 +70,4 @@ smokes at step 6, then one play check by you (salvage, fish, cook, make, walk aw
 - 2026-12-21: step 4 done: `skills/make.luau` cooks and fabricates through the `make:<station>` event (a work run; `recipe` carries the numbers until step 5), new verb `fits`, shared `words.luau`. A turn's items, XP and record are one save, audited `craft` or `gather`. The window is still opened by the engine (`makes`, `only_use`, `make_problem` read the typed recipes); step 5 has to replace those. A parity test runs 16 stories on the Rust clock and on the script: same messages, windows, saves and ticks.
 - Step 5 note: the golden `digest` values include the Rust turn clock, so they will change when it is deleted; messages, items and XP must not.
 - 2026-12-21: step 5 done: the Rust turn clock, `shared::skills` and the typed gather and recipe fields are gone. What a thing gives is `data.gather`, a recipe is `[recipe.*.data]`, both read by scripts with `def` (which now covers recipes) and by the engine through `shared/src/content/work.rs`. The Make window's plumbing is `world/station.rs`; an ingredient used straight on a station raises `make` with `direct`, so a refusal just leaves the window open, as before. `sim` asks the scripts for both chances; `sim verify` no longer samples gather turns, since there is no second implementation to drift from. The parity tests now hold the scripts to fingerprints recorded from the Rust clock; goldens' item ids and digests were recorded again, with messages, ticks, counts and XP unchanged. Reloading scripts no longer leaves a worker shown as busy.
+- 2026-12-22: step 6 done: a gathering skill, a making skill, a node, a station and a recipe from TOML alone work under the shipped scripts (`acceptance_tests.rs`); `studio check`, scenarios and Godot smokes pass. A new skill has no icon, blurb or cursor picture in the client (backlog).

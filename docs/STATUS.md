@@ -10,8 +10,9 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   (`tech/rework-audit.md`); engine contract and scripting ADR 0032; cut of the worldbuilding docs, city generators
   and old plans.
 - Cuts 2 and 3 done: script host to ADR 0032 (event tables and handles, `interrupt`, per-tick budget, verb-table test); stats, containers, pools, saves at schema 1.
-- **Next: combat to Luau (cut 4, approved: `plans/2026-12-21-cut4-combat-to-luau.md`, steps 1 to 7 done; waiting for your play check). Step 4, the thin slice,** on the new core: walk, gather, talk, fight, shop, all as TOML + Luau. First the
-  cut order in the plan's Log, then break up `server/src/world/mod.rs`, then move combat to script.
+- Cuts 4 (combat) and 5 (gathering and making) are done as scripts; both wait for your play check.
+- **Next: cut 6**, bank, shop and equipment as containers plus scripts (the rework plan's cut order). Needs its own
+  plan and your approval first (items and economy).
 - The editor spine (`plans/2026-12-21-editor-1-spine.md`) is paused after step 2.
 - Active plans: rework, editor suite, client performance (`plans/2026-12-15-client-performance.md`).
 
@@ -20,5 +21,6 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 carries over as TOML.
 
 ## Waiting for you
-Cut 5 (`plans/2026-12-21-cut5-work-to-luau.md`) is approved and under way; steps 1 to 5 done (gathering and making are scripts, the Rust rules are deleted), step 6 (acceptance) next. **Play check** for combat (`docs/playtest.md`). Open questions: final title and region names (placeholders); whether to merge the rework
+Cut 5 (gathering and making as scripts) is done. **Play check** for combat and for gathering and making
+(`docs/playtest.md`). Open questions: final title and region names (placeholders); whether to merge the rework
 back over `art-direction-reassessment` or keep them apart.
