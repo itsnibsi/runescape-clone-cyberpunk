@@ -8,12 +8,19 @@ How characters are stored and when. Decisions and reasons: `docs/tech/decisions/
   Times are unix seconds.
 
 ## Snapshot versioning
-`CharacterSnapshot` (`server/src/persist/snapshot.rs`) is what survives logout: the position, run energy (since schema 2) and the interface layout (since schema 3, ADR 0011) the inventory's filled slots (since schema 4) what is worn (since schema 5), the bank (since schema 6) and script vars that differ from their default (since schema 7; setting one saves at once) XP per skill (since schema 8) health, absent when full (since schema 9) and the recovery cache, if there is one (since schema 10; `combat.md`) fitted implants and their charge (since schema 11; `items.md`) and nothing of the handcar, which came and went within schemas 12 and 13: schema 14 moves whatever an old save held on the cargo bed to the bank (or the inventory, or refuses the login rather than lose it) and drops the riding flag. Schema 15 adds `known_stops`, the Line stops walked to (by board id; `null` in an older save means all of them). Schema 16 adds `lost`, what the cutters hold for sale back to the character. A save made during a Line tram ride puts the character at the station they were going to. Rules:
+`CharacterSnapshot` (`server/src/persist/snapshot.rs`) is what survives logout: position, run energy, the interface layout,
+the pack, what is worn, the bank, fitted implants and their charge, script vars that differ from their default (setting
+one saves at once), XP for every stat (by stat number), health, the recovery cache (`combat.md`), the Line stops walked to
+(`null` knows them all) and what the cutters hold for sale back. A save made during a Line tram ride puts the character at
+the station they were going to.
+
+**The schema restarted at 1 on 2026-12-21** with the rework: one player, no saves worth keeping, so the 16-step chain was
+deleted and so were the old databases. The machinery stays (`MIGRATIONS` is empty). Rules:
 - Every write stores `CURRENT_SCHEMA`. Unknown extra JSON fields are ignored when reading.
 - **To change the snapshot:** bump `CURRENT_SCHEMA`, add a function `fn(&mut serde_json::Value) -> Result<(), String>` that turns
   schema *n* into *n + 1* to the end of `MIGRATIONS`, and add a fixture test with a hand-written JSON of the old version. Never
   edit an old step.
-- An older version migrates forward on load. A newer version (`FromFuture`) or unparseable data (`Corrupt`) makes the login fail
+- An older version migrates forward on load once a step exists. A newer version (`FromFuture`) or unparseable data (`Corrupt`) makes the login fail
   with `DataUnreadable`; the row is left exactly as it was.
 
 ## When saves happen
@@ -55,4 +62,4 @@ From the project brief: what the game is meant to be. The rest of this file desc
 - **Item movements are transactional.** A trade or Exchange fill either fully happens or doesn't.
 - Keep an **audit log** of item creation, destruction and transfer (source, reason, tick). This is useful for
   debugging now and essential for an online economy later.
-- Snapshot schema versioning: a save from an older version must migrate forward, never just fail.
+- Snapshot schema versioning: while the rework runs saves do not migrate (one player); once a second person plays, an older save must migrate forward, never just fail.

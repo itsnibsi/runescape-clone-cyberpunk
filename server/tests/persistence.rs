@@ -174,6 +174,21 @@ fn db_in(dir: &tempfile::TempDir) -> PathBuf {
     dir.path().join("game.db")
 }
 
+/// Edit the one saved character in place: what a hand-edited save looks like.
+async fn edit_saved(store: &SqliteStore, edit: impl FnOnce(&mut serde_json::Value)) {
+    let (data,): (String,) = sqlx::query_as("SELECT data FROM characters")
+        .fetch_one(store.pool())
+        .await
+        .unwrap();
+    let mut saved: serde_json::Value = serde_json::from_str(&data).unwrap();
+    edit(&mut saved);
+    sqlx::query("UPDATE characters SET data = ?")
+        .bind(saved.to_string())
+        .execute(store.pool())
+        .await
+        .unwrap();
+}
+
 #[tokio::test]
 async fn login_then_welcome_at_spawn_for_a_new_character() {
     let dir = tempfile::tempdir().unwrap();
@@ -404,10 +419,10 @@ async fn blocked_saved_position_falls_back_to_the_spawn() {
 
     let store = SqliteStore::open(&db).await.unwrap();
     // The demo map has a fence on x = 40, y 28..=36.
-    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":40,\"y\":30,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[],\"worn\":[],\"bank\":[],\"vars\":[],\"skills\":[],\"implants\":[],\"charge\":100,\"lost\":[],\"cargo\":[],\"riding\":false}'")
-        .execute(store.pool())
-        .await
-        .unwrap();
+    edit_saved(&store, |saved| {
+        saved["position"] = serde_json::json!({"x": 40, "y": 30, "plane": 0});
+    })
+    .await;
     store.pool().close().await;
 
     let server = start(&db).await;
@@ -427,10 +442,10 @@ async fn worn_items_are_there_at_the_next_login() {
     drop(c);
 
     let store = SqliteStore::open(&db).await.unwrap();
-    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":32,\"y\":32,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[],\"worn\":[{\"slot\":5,\"item\":7,\"count\":1}],\"bank\":[],\"vars\":[],\"skills\":[],\"implants\":[],\"charge\":100,\"lost\":[],\"cargo\":[],\"riding\":false}'")
-        .execute(store.pool())
-        .await
-        .unwrap();
+    edit_saved(&store, |saved| {
+        saved["worn"] = serde_json::json!([{"slot": 5, "item": 7, "count": 1}]);
+    })
+    .await;
     store.pool().close().await;
 
     let server = start(&db).await;
@@ -461,10 +476,10 @@ async fn banked_items_survive_a_login_and_a_restart() {
     drop(c);
 
     let store = SqliteStore::open(&db).await.unwrap();
-    sqlx::query("UPDATE characters SET data = '{\"position\":{\"x\":32,\"y\":32,\"plane\":0},\"run_energy\":10000,\"layout\":\"\",\"inventory\":[],\"worn\":[],\"bank\":[{\"slot\":0,\"item\":7,\"count\":40}]}', schema_version = 6")
-        .execute(store.pool())
-        .await
-        .unwrap();
+    edit_saved(&store, |saved| {
+        saved["bank"] = serde_json::json!([{"slot": 0, "item": 7, "count": 40}]);
+    })
+    .await;
     store.pool().close().await;
 
     // In and out again, so that what is read back has been through a save.

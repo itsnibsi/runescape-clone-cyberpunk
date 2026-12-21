@@ -298,22 +298,10 @@ fn saves_are_listed_and_names_are_checked() {
 }
 
 #[test]
-fn a_savestate_from_an_older_build_migrates() {
-    let dir = tempfile::tempdir().unwrap();
-    std::fs::create_dir(dir.path().join("states")).unwrap();
-    let old = r#"{"schema":15,"character":{"position":{"x":45,"y":46,"plane":0},"run_energy":50,"layout":"","inventory":[{"slot":0,"item":7001,"count":3}],"worn":[],"bank":[],"vars":[],"skills":[],"health":null,"cache":null,"implants":[],"charge":100,"known_stops":null}}"#;
-    std::fs::write(dir.path().join("states").join("old.json"), old).unwrap();
-    let (mut w, c) = world_in(Some(dir.path()));
-    say(&mut w, c, "::load old");
-    assert_eq!(w.pos(c), TileCoord::new(45, 46, 0));
-    assert_eq!(player(&w, c).inventory.items()[0].count, 3);
-}
-
-#[test]
 fn a_bad_savestate_changes_nothing() {
     let dir = tempfile::tempdir().unwrap();
     std::fs::create_dir(dir.path().join("states")).unwrap();
-    let unknown_item = r#"{"schema":16,"character":{"position":{"x":45,"y":46,"plane":0},"run_energy":50,"layout":"","inventory":[{"slot":0,"item":424242,"count":3}],"worn":[],"bank":[],"vars":[],"skills":[],"health":null,"cache":null,"implants":[],"charge":100,"known_stops":null,"lost":[]}}"#;
+    let unknown_item = r#"{"schema":1,"character":{"position":{"x":45,"y":46,"plane":0},"run_energy":50,"layout":"","inventory":[{"slot":0,"item":424242,"count":3}],"worn":[],"bank":[],"vars":[],"skills":[],"health":null,"cache":null,"implants":[],"charge":100,"known_stops":null,"lost":[]}}"#;
     let bad_slot = unknown_item
         .replace("424242", "7001")
         .replace("\"slot\":0", "\"slot\":250");
