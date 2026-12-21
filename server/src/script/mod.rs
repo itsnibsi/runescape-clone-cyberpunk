@@ -138,6 +138,16 @@ pub const VERBS: &[Verb] = &[
         group: "stat",
     },
     Verb {
+        name: "combat_stat",
+        lua: "combat_stat",
+        group: "stat",
+    },
+    Verb {
+        name: "take_sure",
+        lua: "take_sure",
+        group: "stat",
+    },
+    Verb {
         name: "move_to",
         lua: "move_to",
         group: "entity",
@@ -273,6 +283,13 @@ pub enum Request {
         amount: u32,
         kind: StrikeKind,
     },
+    /// One of the numbers a swing is made of, for a creature: levels, what its gear or kind adds, swing speed.
+    CombatStat {
+        target: u32,
+        stat: CombatStat,
+    },
+    /// Whether the run's owner had a sure hit waiting; it is used up by asking.
+    TakeSure,
     /// A whole number in `low..=high` from the world's seeded generator.
     Random {
         low: i32,
@@ -289,6 +306,40 @@ pub enum Request {
         y: i32,
         level: i16,
     },
+}
+
+/// A number a swing is made of (`combat_stat(target, "attack")`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CombatStat {
+    Attack,
+    Strength,
+    Defence,
+    Accuracy,
+    Damage,
+    Armour,
+    /// Beats between swings.
+    Speed,
+    /// Percent added to the chance to hit.
+    Boost,
+    /// Tiles it shoots; 0 fights hand to hand.
+    Range,
+}
+
+impl CombatStat {
+    pub fn from_word(word: &str) -> Option<CombatStat> {
+        Some(match word {
+            "attack" => CombatStat::Attack,
+            "strength" => CombatStat::Strength,
+            "defence" => CombatStat::Defence,
+            "accuracy" => CombatStat::Accuracy,
+            "damage" => CombatStat::Damage,
+            "armour" => CombatStat::Armour,
+            "speed" => CombatStat::Speed,
+            "boost" => CombatStat::Boost,
+            "range" => CombatStat::Range,
+            _ => return None,
+        })
+    }
 }
 
 /// How a blow is shown to those who see it.

@@ -80,6 +80,8 @@ handler that strikes back) start once the raising run has finished asking, and a
 |---|---|
 | `hp.get(target)`, `hp.max(target)` | Hit points now and at most of a creature (a handle or its `id`); 0 if it is not there |
 | `hp.strike(target, amount, kind)` | The owner hits `target` for `amount` (0 to 1,000,000). `kind` is `"hit"` (default), `"miss"` (nothing lands, shown as a miss) or `"sure"`. It counts as fighting, the target turns on the owner if it was free, a guard takes its share off, XP is paid and a fall follows. Returns the damage dealt (0 if the target is gone) |
+| `combat_stat(target, name)` | One of the numbers a swing is made of for a creature: `attack`, `strength`, `defence` (levels; a gun's wielder uses Ranged for the first two), `accuracy`, `damage`, `armour` (what gear or its kind adds), `speed` (beats), `boost` (percent on the chance to hit), `range` (0 fights hand to hand). 0 for anything that is not a fighter |
+| `take_sure()` | True once if the owner had a hit that cannot miss waiting (an ability sets it); asking uses it up |
 | `hp.heal(target, amount)` | Gives back up to `amount`, never above the maximum; returns how much came back |
 | `random(n)`, `random(low, high)` | A whole number from the world's seeded generator (1 to `n`, or `low` to `high`; each within 1,000,000), so a replay rolls the same |
 | `chance(permille)` | `random(1000) <= permille` |

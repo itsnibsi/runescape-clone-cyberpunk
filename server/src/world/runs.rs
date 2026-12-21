@@ -297,6 +297,10 @@ impl World {
                 amount,
                 kind,
             } => Answer::Number(count(self.script_strike(owner, target, amount, kind))),
+            Request::CombatStat { target, stat } => {
+                Answer::Number(count(self.combat_stat_of(target, stat)))
+            }
+            Request::TakeSure => Answer::Yes(self.take_sure(owner)),
             Request::Random { low, high } => {
                 let span = u64::try_from(i64::from(high) - i64::from(low)).unwrap_or(0);
                 let drawn = i64::try_from(self.rng.between(0, span)).unwrap_or(0);

@@ -94,6 +94,17 @@ function hp.strike(target, amount, kind)
     return yield("hp_strike", entity(target), amount, kind or "hit")
 end
 
+-- One of the numbers a swing is made of for a creature: "attack", "strength", "defence", "accuracy", "damage",
+-- "armour", "speed" (beats between swings), "boost" (percent on the chance to hit) or "range" (0 fights hand to hand).
+function combat_stat(target, stat)
+    return yield("combat_stat", entity(target), stat)
+end
+
+-- True once if the run's owner had a hit that cannot miss waiting; asking uses it up.
+function take_sure()
+    return yield("take_sure")
+end
+
 function relocate()
     return yield("relocate")
 end

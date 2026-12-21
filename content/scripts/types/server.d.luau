@@ -32,6 +32,8 @@ declare hp: {
     max: (target: Handle | number) -> number,
     heal: (target: Handle | number, amount: number) -> number,
     strike: (target: Handle | number, amount: number, kind: ("hit" | "miss" | "sure")?) -> number }
+declare function combat_stat(target: Handle | number, stat: "attack" | "strength" | "defence" | "accuracy" | "damage" | "armour" | "speed" | "boost" | "range"): number
+declare function take_sure(): boolean
 declare function move_to(x: number, y: number, level: number): boolean
 declare function level_of(stat: "stat.attack" | "stat.constitution" | "stat.cooking" | "stat.defence" | "stat.fabrication" | "stat.fishing" | "stat.ranged" | "stat.salvaging" | "stat.strength"): number
 declare function on_npc_timer(npc: NpcKey, name: string, beats: { number }, run: () -> ()): ()

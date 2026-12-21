@@ -458,6 +458,8 @@ impl World {
             | Request::MaxHp(_)
             | Request::Heal { .. }
             | Request::Strike { .. }
+            | Request::CombatStat { .. }
+            | Request::TakeSure
             | Request::Random { .. } => return None,
         })
     }

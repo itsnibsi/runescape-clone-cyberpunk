@@ -3,7 +3,9 @@
 use super::combat_tests::{DOG, attack, dog, joined, killer, kinds, world_with};
 use super::scene::Fight;
 use super::*;
+use crate::script::{ScriptHost, read_sources};
 use shared::combat::{Levels, combat_level, hit_chance_permille, max_hit, share, xp_for_damage};
+use shared::content::Content;
 use shared::protocol::HitKind;
 use shared::stats::StatId;
 
@@ -70,9 +72,23 @@ struct Record {
     xp: [u32; 4],
 }
 
-fn record(seed: u64, fight: Fight, style: Option<u8>, beats: u32) -> Record {
+/// The game's own scripts, as shipped: the swing formulas are in them.
+fn shipped_scripts() -> ScriptHost {
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
+    let content = Content::load(&root).unwrap();
+    let sources = read_sources(&root).unwrap();
+    ScriptHost::load(&sources, &content).unwrap()
+}
+
+fn record(seed: u64, fight: Fight, style: Option<u8>, beats: u32, scripted: bool) -> Record {
     let mut w = world_with(fight, seed);
     let (c, id) = joined(&mut w);
+    if scripted {
+        // Loading scripts starts timers, which roll dice; the fight under test must start from the same stream.
+        let rng = w.world.rng;
+        w.world.set_scripts(shipped_scripts());
+        w.world.rng = rng;
+    }
     if let Some(style) = style {
         w.send(c, ClientMessage::SetCombatStyle { style });
         w.step(1);
@@ -129,47 +145,55 @@ fn totals(record: &Record) -> (usize, usize, u32, u32) {
 
 #[test]
 fn a_seeded_fight_with_a_dog_replays_exactly() {
-    let got = [1u64, 2, 3].map(|seed| {
-        let r = record(
-            seed,
-            Fight {
-                health: 60,
-                ..dog()
-            },
-            None,
-            40,
-        );
-        (
-            totals(&r),
-            r.player_health,
-            r.dog_health,
-            r.xp,
-            digest_of(&r),
-        )
-    });
-    assert_eq!(got, GOLD_DOG_FIGHTS);
+    for scripted in [false, true] {
+        let got = [1u64, 2, 3].map(|seed| {
+            let r = record(
+                seed,
+                Fight {
+                    health: 60,
+                    ..dog()
+                },
+                None,
+                40,
+                scripted,
+            );
+            (
+                totals(&r),
+                r.player_health,
+                r.dog_health,
+                r.xp,
+                digest_of(&r),
+            )
+        });
+        assert_eq!(got, GOLD_DOG_FIGHTS, "scripted: {scripted}");
+    }
 }
 
 #[test]
 fn a_seeded_fight_in_another_style_trains_the_other_skills() {
-    let r = record(
-        4,
-        Fight {
-            health: 60,
-            ..dog()
-        },
-        Some(3),
-        40,
-    );
-    let got = (totals(&r), r.xp, digest_of(&r));
-    assert_eq!(got, GOLD_CONTROLLED);
+    for scripted in [false, true] {
+        let r = record(
+            4,
+            Fight {
+                health: 60,
+                ..dog()
+            },
+            Some(3),
+            40,
+            scripted,
+        );
+        let got = (totals(&r), r.xp, digest_of(&r));
+        assert_eq!(got, GOLD_CONTROLLED, "scripted: {scripted}");
+    }
 }
 
 #[test]
 fn a_seeded_fight_with_a_killer_ends_in_a_knock_out() {
-    let r = record(1, killer(), None, 30);
-    let got = (totals(&r), r.player_health, r.dog_health, digest_of(&r));
-    assert_eq!(got, GOLD_KILLER);
+    for scripted in [false, true] {
+        let r = record(1, killer(), None, 30, scripted);
+        let got = (totals(&r), r.player_health, r.dog_health, digest_of(&r));
+        assert_eq!(got, GOLD_KILLER, "scripted: {scripted}");
+    }
 }
 
 // Recorded from the Rust formulas on 2026-12-21. Change one only on purpose.

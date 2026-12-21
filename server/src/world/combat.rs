@@ -14,6 +14,7 @@ use super::runs::SwingState;
 use super::scene::Fight;
 use super::{Outbound, Rng, World, save_of};
 use crate::persist::AuditEntry;
+use crate::script::CombatStat;
 use shared::combat::{
     ADRENALINE_AUTO, ADRENALINE_DRAIN, ADRENALINE_MAX, EAT_DELAY_BEATS, GLOBAL_COOLDOWN_BEATS,
     Levels, STYLES, UNARMED_SPEED_BEATS, combat_level, hit_chance_permille, max_health, max_hit,
@@ -238,6 +239,36 @@ impl World {
             boost: 0,
             range: 0,
         })
+    }
+
+    /// One of the numbers a swing is made of; 0 if `id` is not a fighter.
+    pub(super) fn combat_stat_of(&self, id: u32, stat: CombatStat) -> u32 {
+        let Some(s) = self.stats_of(id) else {
+            return 0;
+        };
+        match stat {
+            CombatStat::Attack => u32::from(s.attack),
+            CombatStat::Strength => u32::from(s.strength),
+            CombatStat::Defence => u32::from(s.defence),
+            CombatStat::Accuracy => s.accuracy,
+            CombatStat::Damage => s.damage,
+            CombatStat::Armour => s.armour,
+            CombatStat::Speed => u32::from(s.speed),
+            CombatStat::Boost => s.boost,
+            CombatStat::Range => u32::from(s.range),
+        }
+    }
+
+    /// Whether `id` had a hit that cannot miss waiting; asking uses it up.
+    pub(super) fn take_sure(&mut self, id: u32) -> bool {
+        let tick = self.tick;
+        match self.creature_mut(id) {
+            Some(c) if tick < c.sure_until => {
+                c.sure_until = 0;
+                true
+            }
+            _ => false,
+        }
     }
 
     /// How far `id` shoots; 0 if it fights hand to hand.

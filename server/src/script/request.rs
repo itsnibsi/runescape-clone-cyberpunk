@@ -1,7 +1,8 @@
 //! Turning what a script yielded into a [`Request`], refusing anything malformed.
 
 use super::{
-    Choice, Held, Keys, MAX_AMOUNT, MAX_OPTIONS, MAX_TEXT, MAX_WAIT_TICKS, Request, StrikeKind, Var,
+    Choice, CombatStat, Held, Keys, MAX_AMOUNT, MAX_OPTIONS, MAX_TEXT, MAX_WAIT_TICKS, Request,
+    StrikeKind, Var,
 };
 use mlua::{MultiValue, Table, Value};
 use shared::inventory::MAX_STACK;
@@ -211,6 +212,16 @@ impl Keys {
                 stat: self.stat(values.next())?,
                 amount: amount(values.next(), 1)?,
             },
+            "combat_stat" => Request::CombatStat {
+                target: entity(values.next())?,
+                stat: {
+                    let word = text(values.next())?;
+                    CombatStat::from_word(&word).ok_or_else(|| {
+                        format!("{word:?} is not a combat number (attack, strength, defence, accuracy, damage, armour, speed, boost, range)")
+                    })?
+                },
+            },
+            "take_sure" => Request::TakeSure,
             "hp_get" => Request::Hp(entity(values.next())?),
             "hp_max" => Request::MaxHp(entity(values.next())?),
             "hp_heal" => Request::Heal {
