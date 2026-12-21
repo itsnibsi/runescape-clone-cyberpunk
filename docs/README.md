@@ -15,6 +15,7 @@ read them unless asked.
 | `tech/commands.md` | The commands you use daily | running, testing, checking |
 | `tech/godot-tools.md` | Raw Godot runs, screenshots, map export, art pipeline | screenshots, exporting maps, item art |
 | `tech/quality.md` | The code bar: lints, tests, review, what CI runs | writing or reviewing code |
+| `tech/performance.md` | Tick benchmark (`bench_tick`), numbers before and after, scale ceiling, risks | touching anything per-tick; adding load |
 | `tech/tick-order.md` | The fixed order of one server tick | touching `World::tick` or timing |
 | `tech/protocol.md` | Wire messages and framing | changing `shared/src/protocol/` |
 | `tech/versions.md` | Pinned toolchain and crate versions | adding or upgrading a dependency |

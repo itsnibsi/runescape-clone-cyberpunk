@@ -4,6 +4,8 @@ pub mod db;
 pub mod find;
 pub mod harness;
 pub mod loadtest;
+#[cfg(test)]
+mod loadtest_tests;
 pub mod net;
 pub mod online;
 pub mod persist;

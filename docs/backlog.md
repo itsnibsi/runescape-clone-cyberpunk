@@ -32,7 +32,7 @@ repeated here.
 ## Server, network and accounts
 - Network hardening: connection cap, per-IP limits, rate limiting beyond the 4-intents-per-tick cap.
 - Tick input record/replay file for deterministic replay of a whole session.
-- Interest management with an 8x8 chunk grid instead of the O(players^2) scan; then batch visibility with `Sync`.
+- Batch `Sync` per grid cell (interest management itself is grid-backed since ADR 0030; the remaining crowd cost is output).
 - Pathfinding beyond the slice (worst case ~0.8 ms, `docs/design/pathfinding.md`): smaller window for short targets,
   early exit or jump-point search, before tens of concurrent players.
 - Entities larger than 1x1, entity blocking, doors and dynamic collision, projectile line of sight.
