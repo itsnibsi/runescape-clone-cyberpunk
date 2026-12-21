@@ -6,7 +6,7 @@ use super::player::PlayerId;
 use super::runs::SwingState;
 use super::{Outbound, World};
 use crate::script::{AbilityField, Affliction};
-use shared::combat::{AbilityKind, BLEED_EVERY_BEATS, GLOBAL_COOLDOWN_BEATS, max_hit};
+use shared::combat::{AbilityKind, BLEED_EVERY_BEATS, GLOBAL_COOLDOWN_BEATS};
 use shared::constants::{TICKS_PER_BEAT, TICKS_PER_BEAT_U32};
 use shared::content::AbilityDef;
 use shared::numeric::sat_u32_from_u64;
@@ -204,6 +204,13 @@ impl World {
 
     /// Use the waiting ability on `target`, which is in reach, if it is ready.
     pub(super) fn use_queued_ability(&mut self, id: u32, target: u32) {
+        // The script that rolls its blows must be free to; if it is not (or its time this tick is spent) the ability
+        // waits, whole, for the next tick instead of being spent on nothing.
+        match self.swing_state(id) {
+            SwingState::Ready => {}
+            SwingState::Deferred => return self.note_deferred(1),
+            SwingState::Busy | SwingState::Unbound => return,
+        }
         if let Some((ability, def)) = self.usable(PlayerId(id)) {
             self.use_ability(PlayerId(id), ability, &def, Some(target));
         }
@@ -289,35 +296,8 @@ impl World {
         let Some(target) = target else {
             return;
         };
-        // One script owns every blow; with none bound (or its time spent) the engine does it the old way.
-        if self.swing_state(id.0) == SwingState::Ready {
-            self.raise_swing(id.0, target, &ability.to_string());
-            return;
-        }
-        let mut landed = false;
-        for &power in &def.hits {
-            landed |= self.strike(id.0, target, power, def.accuracy);
-        }
-        // Nothing follows a miss, or a blow that finished it.
-        if !landed || self.creature(target).is_none() {
-            return;
-        }
-        if let Some(bleed) = def.bleed
-            && let Some(a) = self.stats_of(id.0)
-        {
-            let left = max_hit(a.strength, a.damage) * bleed.percent / 100;
-            self.afflict(
-                id.0,
-                target,
-                Affliction::Bleed {
-                    amount: left,
-                    beats: bleed.beats,
-                },
-            );
-        }
-        if def.stun > 0 {
-            self.afflict(id.0, target, Affliction::Stun { beats: def.stun });
-        }
+        // One script owns every blow, the bleed and the stun.
+        self.raise_swing(id.0, target, &ability.to_string());
     }
 
     /// What a script asks to know of an ability, 0 for what is not there.

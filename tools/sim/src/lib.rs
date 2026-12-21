@@ -1,5 +1,5 @@
 //! Balance labs: what the content's numbers add up to, worked out from the same formulas and drop weights the server
-//! uses (`shared::combat`, the drop tables), so tuning can start from figures rather than feel.
+//! uses (the combat scripts, the drop tables), so tuning can start from figures rather than feel.
 
 pub mod chain;
 pub mod progression;
@@ -13,10 +13,57 @@ pub fn stats() -> &'static StatTable {
 }
 
 use serde_json::{Value, json};
-use shared::combat::{HEALTH_PER_LEVEL, UNARMED_SPEED_BEATS, hit_chance_permille, max_hit};
-use shared::content::Defs;
+use server::script::{ScriptHost, read_sources};
+use shared::combat::{HEALTH_PER_LEVEL, UNARMED_SPEED_BEATS};
+use shared::content::{Content, Defs};
 use shared::stats::StatTable;
+use std::path::Path;
 use std::sync::LazyLock;
+
+/// The game's own combat maths, asked of its scripts (`content/scripts/server/combat/formulas.luau`): the labs have no
+/// copy of the formulas to drift from the game's.
+pub struct Rules {
+    host: ScriptHost,
+}
+
+impl Rules {
+    /// The shipped scripts under `root`, loaded as the server loads them.
+    pub fn load(root: &Path) -> Result<Rules, String> {
+        let content = Content::load(root).map_err(|e| format!("content: {e:?}"))?;
+        let sources = read_sources(root).map_err(|e| format!("scripts: {e}"))?;
+        let host = ScriptHost::load(&sources, &content).map_err(|e| e.join("; "))?;
+        Ok(Rules { host })
+    }
+
+    fn ask(&self, formula: &str, args: &[i64]) -> Result<u32, String> {
+        let answer = self.host.formula(formula, args)?;
+        u32::try_from(answer).map_err(|_| format!("{formula} answered {answer}"))
+    }
+
+    /// The chance in thousandths that a swing lands.
+    pub fn hit_chance(
+        &self,
+        attack: u8,
+        accuracy: u32,
+        defence: u8,
+        armour: u32,
+    ) -> Result<u32, String> {
+        self.ask(
+            "hit_chance",
+            &[
+                attack.into(),
+                accuracy.into(),
+                defence.into(),
+                armour.into(),
+            ],
+        )
+    }
+
+    /// The largest ordinary hit.
+    pub fn max_hit(&self, strength: u8, damage: u32) -> Result<u32, String> {
+        self.ask("max_hit", &[strength.into(), damage.into()])
+    }
+}
 
 /// A player's side of a fight.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -109,7 +156,7 @@ impl Fight {
 }
 
 /// `npc` fighting `build`, or why it cannot.
-pub fn combat(defs: &Defs, npc_key: &str, build: Build) -> Result<Fight, String> {
+pub fn combat(rules: &Rules, defs: &Defs, npc_key: &str, build: Build) -> Result<Fight, String> {
     let npc = defs
         .npcs
         .get(npc_key)
@@ -119,17 +166,17 @@ pub fn combat(defs: &Defs, npc_key: &str, build: Build) -> Result<Fight, String>
         .as_ref()
         .ok_or_else(|| format!("{npc_key} does not fight"))?;
     let player_chance =
-        hit_chance_permille(build.attack, build.accuracy, fight.defence, fight.armour);
-    let npc_chance = hit_chance_permille(fight.attack, fight.accuracy, build.defence, build.armour);
+        rules.hit_chance(build.attack, build.accuracy, fight.defence, fight.armour)?;
+    let npc_chance = rules.hit_chance(fight.attack, fight.accuracy, build.defence, build.armour)?;
     Ok(Fight {
         player: Offence::new(
             player_chance,
-            max_hit(build.strength, build.damage),
+            rules.max_hit(build.strength, build.damage)?,
             build.speed,
         ),
         npc: Offence::new(
             npc_chance,
-            max_hit(fight.strength, fight.damage),
+            rules.max_hit(fight.strength, fight.damage)?,
             fight.speed,
         ),
         npc_health: fight.health,
@@ -225,7 +272,13 @@ mod tests {
 
     #[test]
     fn an_even_match_is_even_per_swing() {
-        let chance = hit_chance_permille(10, 0, 10, 0);
+        // Equal levels, asked of the game's own scripts.
+        let rules = Rules::load(Path::new(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../content"
+        )))
+        .unwrap();
+        let chance = rules.hit_chance(10, 0, 10, 0).unwrap();
         let side = Offence::new(chance, 10, 4);
         // Equal levels land about half the swings; a hit averages half the maximum.
         assert!((side.hit_chance - 0.5).abs() < 0.02);

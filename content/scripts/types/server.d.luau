@@ -25,6 +25,7 @@ export type InterruptEvent = { actor: Actor, reason: string, key: string }
 declare function on_npc(npc: NpcKey, option: string, run: (event: Event) -> ()): ()
 declare function on_object(object: ObjectKey, option: string, run: (event: ObjectEvent) -> ()): ()
 declare function on_event(key: string, run: (event: any) -> ()): ()
+declare on_formula: ((name: "combat_level", run: (number, number, number, number, number) -> number) -> ()) & ((name: "hit_chance", run: (number, number, number, number) -> number) -> ()) & ((name: "max_hit", run: (number, number) -> number) -> ())
 declare function wait_until(check: () -> boolean): boolean
 declare function random(low: number, high: number?): number
 declare function chance(permille: number): boolean

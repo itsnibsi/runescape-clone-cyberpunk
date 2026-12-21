@@ -1,7 +1,6 @@
 # Combat
 
-Built in four parts (melee, death, abilities, ranged); old plans are in git history. Code: `shared::combat`
-(the maths), `server/src/world/combat.rs`, `server/src/world/abilities.rs`, `server/src/world/cache.rs` (death), `docs/tech/decisions/0015-combat-numbers.md`.
+Built in four parts (melee, death, abilities, ranged); old plans are in git history. Code: the rules are scripts (`content/scripts/server/combat/*.luau` and `shared/combat.luau`; `docs/design/scripting.md`); `shared::combat` keeps constants and the client's display copies; `server/src/world/combat.rs`, `server/src/world/abilities.rs`, `server/src/world/cache.rs` (death), `docs/tech/decisions/0015-combat-numbers.md`.
 
 ## What exists (a fight, death, abilities, Ranged, aggression and guards)
 Any two creatures can fight; creatures are all melee. Looks are placeholders.

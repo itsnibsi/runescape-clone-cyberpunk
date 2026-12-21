@@ -1,6 +1,7 @@
 //! `server.d.luau`: the script API as `luau-lsp` sees it, with the content keys spelled out so that a misspelled one
 //! is a type error. Written by `content-check`.
 
+use super::FORMULAS;
 use shared::content::{Content, VarValue};
 
 /// Where the typings live, under the content folder.
@@ -72,6 +73,15 @@ pub fn definitions(content: &Content) -> String {
     } else {
         format!("{{ {} }}", stages.join(", "))
     };
+    // One signature per formula the engine may ask for, so that a wrong number of arguments is a type error.
+    let formulas: Vec<String> = FORMULAS
+        .iter()
+        .map(|f| {
+            let args = vec!["number"; f.args].join(", ");
+            format!("((name: \"{}\", run: ({args}) -> number) -> ())", f.name)
+        })
+        .collect();
+    let formulas = formulas.join(" & ");
     format!(
         r#"-- The server script API. Written by `content-check --write`; do not edit.
 
@@ -100,6 +110,7 @@ export type InterruptEvent = {{ actor: Actor, reason: string, key: string }}
 declare function on_npc(npc: NpcKey, option: string, run: (event: Event) -> ()): ()
 declare function on_object(object: ObjectKey, option: string, run: (event: ObjectEvent) -> ()): ()
 declare function on_event(key: string, run: (event: any) -> ()): ()
+declare on_formula: {formulas}
 declare function wait_until(check: () -> boolean): boolean
 declare function random(low: number, high: number?): number
 declare function chance(permille: number): boolean

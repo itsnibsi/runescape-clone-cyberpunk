@@ -15,16 +15,14 @@ use super::scene::Fight;
 use super::{Outbound, Rng, World, save_of};
 use crate::persist::AuditEntry;
 use crate::script::CombatStat;
-use crate::script::EventKind;
 use shared::combat::{
     ADRENALINE_AUTO, ADRENALINE_DRAIN, ADRENALINE_MAX, EAT_DELAY_BEATS, GLOBAL_COOLDOWN_BEATS,
-    Levels, STYLES, UNARMED_SPEED_BEATS, combat_level, hit_chance_permille, max_health, max_hit,
-    share, style_skills, xp_for_damage,
+    Levels, UNARMED_SPEED_BEATS, max_health,
 };
 use shared::constants::{TICKS_PER_BEAT, step_ticks};
 use shared::coords::TileCoord;
 use shared::inventory::ItemStack;
-use shared::numeric::{sat_u8, sat_u32, sat_u32_from_u64};
+use shared::numeric::{sat_u8, sat_u32_from_u64};
 use shared::pathfinding::{find_path, find_path_avoiding};
 use shared::protocol::{Effect, EntityMove, HitKind, ServerMessage};
 use shared::reach::{Footprint, in_reach, line_of_fire};
@@ -120,6 +118,8 @@ pub(super) struct Stats {
     pub(super) range: u8,
 }
 
+/// How many combat styles the client offers; `combat.luau` says what each trains.
+const COMBAT_STYLES: usize = 4;
 const NO_NAILS: &str = "You have no nails.";
 const KNOCKED_OUT: &str = "You black out. You wake at the clinic.";
 const NOT_FOOD: &str = "You can't eat that.";
@@ -285,6 +285,24 @@ impl World {
         true
     }
 
+    /// A script's answer to a formula the engine needs now, `None` if none is bound or it fails (logged, quietly: the
+    /// load already said which formulas nobody bound).
+    pub(super) fn formula(&self, name: &str, args: &[i64]) -> Option<i64> {
+        let scripts = self.scripts.as_ref()?;
+        scripts
+            .formula(name, args)
+            .inspect_err(|why| tracing::debug!(formula = name, "{why}"))
+            .ok()
+    }
+
+    /// How dangerous a character with these skills is, by the `combat_level` formula; 0 if no script answers.
+    pub(super) fn combat_level_of(&self, skills: &[u32]) -> u32 {
+        let l = Levels::from_xp(skills);
+        let args = [l.attack, l.strength, l.defence, l.constitution, l.ranged].map(i64::from);
+        let level = self.formula("combat_level", &args);
+        level.map_or(0, |n| u32::try_from(n).unwrap_or(0))
+    }
+
     /// How far `id` shoots; 0 if it fights hand to hand.
     pub(super) fn range_of(&self, id: u32) -> u8 {
         self.stats_of(id).map_or(0, |s| s.range)
@@ -412,7 +430,7 @@ impl World {
         } else {
             let players = self.players.values();
             players
-                .filter(|p| combat_level(Levels::from_xp(&p.skills)) <= fight.level * 2)
+                .filter(|p| self.combat_level_of(&p.skills) <= fight.level * 2)
                 .map(|p| (p.id.0, p.pos))
                 .collect()
         };
@@ -464,25 +482,8 @@ impl World {
             .get(&stack.item)
             .map_or_else(|| "food".to_string(), |i| i.name.clone());
         self.hands_changed(id, stack.item, -1, "eat");
-        if self.player_script(EventKind::Eat) {
-            return self.raise_eat(id.0, &name, heal);
-        }
-        let max = self.max_health_for(id.0);
-        let Some(player) = self.players.get_mut(&id) else {
-            return;
-        };
-        let before = player.creature.health;
-        player.creature.health = (before + heal).min(max);
-        let healed = player.creature.health - before;
-        let line = if healed > 0 {
-            format!("You eat the {name}. It heals {healed}.")
-        } else {
-            format!("You eat the {name}.")
-        };
-        tell(player, line, out);
-        if healed > 0 {
-            self.tell_health(id.0);
-        }
+        // How much it heals, and what it says, is a script's to say.
+        self.raise_eat(id.0, &name, heal);
     }
 
     /// Stage 4: everyone with a target who is next to it and ready swings, in entity-id order.
@@ -593,27 +594,24 @@ impl World {
         }
     }
 
-    /// An ordinary attack.
+    /// An ordinary attack: the engine keeps the timer, the reach and the ammunition, and a `swing` handler decides the
+    /// blow (`hp.strike`).
     fn swing(&mut self, attacker: u32, target: u32) {
         let Some(speed) = self.stats_of(attacker).map(|s| s.speed) else {
             return;
         };
-        let scripted = match self.swing_state(attacker) {
+        match self.swing_state(attacker) {
+            SwingState::Ready => {}
             // The last one is still winding up, or this tick's time for scripts is spent: try again next tick.
             SwingState::Busy => return,
             SwingState::Deferred => return self.note_deferred(1),
-            SwingState::Ready => true,
-            SwingState::Unbound => false,
-        };
+            // No rule says how this one fights, so it does not.
+            SwingState::Unbound => return,
+        }
         self.commit(attacker, speed);
         if let Some(player) = self.players.get_mut(&PlayerId(attacker)) {
             player.adrenaline = (player.adrenaline + ADRENALINE_AUTO).min(ADRENALINE_MAX);
         }
-        if !scripted {
-            self.strike(attacker, target, 100, 0);
-            return;
-        }
-        // A handler decides the blow with `hp.strike`; the shot itself (and its ammunition) is still the engine's.
         if !self.take_shot(attacker, target) {
             return;
         }
@@ -630,48 +628,6 @@ impl World {
         if let Some(player) = self.players.get_mut(&PlayerId(id)) {
             player.waits_dirty = true;
         }
-    }
-
-    /// One blow, at `power` percent of the largest ordinary hit and with `bonus` added to its accuracy. Whether it
-    /// landed.
-    pub(super) fn strike(&mut self, attacker: u32, target: u32, power: u32, bonus: u32) -> bool {
-        let (Some(a), Some(d)) = (self.stats_of(attacker), self.stats_of(target)) else {
-            return false;
-        };
-        let tick = self.tick;
-        if a.range > 0 && self.players.contains_key(&PlayerId(attacker)) {
-            if !self.spend_ammo(PlayerId(attacker)) {
-                return false;
-            }
-            self.combat_events.push(Event::Shot { attacker, target });
-        }
-        if let Some(c) = self.creature_mut(attacker) {
-            c.last_fight = tick;
-        }
-        let chance = hit_chance_permille(a.attack, a.accuracy + bonus, d.defence, d.armour);
-        let chance = (chance * (100 + a.boost) / 100).min(1000);
-        let sure = self.creature(attacker).is_some_and(|c| tick < c.sure_until);
-        if sure && let Some(c) = self.creature_mut(attacker) {
-            c.sure_until = 0;
-        }
-        // Rolled either way, so that what follows draws the same numbers.
-        let landed = self.rng.between(1, 1000) <= u64::from(chance) || sure;
-        let rolled = if landed {
-            let most = max_hit(a.strength, a.damage) * power / 100;
-            // A sure hit takes something off.
-            let least = u64::from(sure && most > 0);
-            sat_u32_from_u64(self.rng.between(least, u64::from(most)))
-        } else {
-            0
-        };
-        self.provoke(attacker, target);
-        let kind = match (landed, sure) {
-            (false, _) => HitKind::Miss,
-            (true, true) => HitKind::Sure,
-            (true, false) => HitKind::Hit,
-        };
-        self.hurt(attacker, target, rolled, kind);
-        landed
     }
 
     /// Being hit is an answer: whoever was not fighting turns on the one who hit. Someone busy, or walking away, or
@@ -728,27 +684,9 @@ impl World {
         }
         self.tell_health(target);
         self.credit(attacker, target, damage);
-        let mut out = Vec::new();
-        if self.players.contains_key(&PlayerId(attacker)) && self.player_script(EventKind::Deal) {
+        // What a player's blows teach is a script's to say.
+        if self.players.contains_key(&PlayerId(attacker)) {
             self.raise_deal(attacker, target, damage);
-        } else if self.players.contains_key(&PlayerId(attacker)) {
-            let (style, constitution) = xp_for_damage(damage);
-            let trained = self.combat_skills(PlayerId(attacker));
-            let parts = sat_u32(trained.len()).max(1);
-            let first = sat_u32_from_u64(self.tick % u64::from(parts));
-            for (index, &skill) in (0..).zip(trained) {
-                let part = share(style, parts, first, index);
-                if part > 0 {
-                    self.add_xp(PlayerId(attacker), skill, part, &mut out);
-                }
-            }
-            self.add_xp(
-                PlayerId(attacker),
-                StatId::CONSTITUTION,
-                constitution,
-                &mut out,
-            );
-            self.pending_out.extend(out);
         }
         if left == damage {
             self.fell(attacker, target);
@@ -777,18 +715,10 @@ impl World {
         }
     }
 
-    /// What this player's hits train.
-    fn combat_skills(&self, id: PlayerId) -> &'static [StatId] {
-        if self.range_of(id.0) > 0 {
-            return &[StatId::RANGED];
-        }
-        style_skills(self.combat_style.map_or(0, |var| self.var(id, var, 0)))
-    }
-
     /// Choose which skill hits train; a number that is no style is ignored.
     pub(super) fn set_combat_style(&mut self, id: PlayerId, style: u8) {
         if let Some(var) = self.combat_style
-            && usize::from(style) < STYLES.len()
+            && usize::from(style) < COMBAT_STYLES
         {
             self.set_var(id, var, i32::from(style), 0);
         }
@@ -958,8 +888,9 @@ impl World {
     /// What being patched up costs: so much a combat level, out of the bank, and never more than is in it.
     fn clinic_bill(&mut self, id: PlayerId) -> Option<AuditEntry> {
         let (tick, currency) = (self.tick, self.currency);
+        let level = self.combat_level_of(&self.players.get(&id)?.skills);
         let player = self.players.get_mut(&id)?;
-        let due = CLINIC_PER_LEVEL * combat_level(Levels::from_xp(&player.skills));
+        let due = CLINIC_PER_LEVEL * level;
         let slot = player
             .bank
             .items()

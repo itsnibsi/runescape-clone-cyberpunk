@@ -68,7 +68,7 @@ The engine raises two events of its own, bound with `on_event`:
 
 The exact key beats `*`. A creature with a `swing` handler swings through it: the engine still keeps the timer
 (`next_swing`, from the weapon or the NPC's `speed`), the reach test, the ammunition and the adrenaline; the handler
-decides the blow. With no handler the engine's own swing runs, so scripts can be adopted one creature at a time.
+decides the blow. With no handler a creature does not swing: the rules of a fight are scripts (`combat/swing.luau` binds `swing:*` for everyone; a creature with its own way of fighting binds `swing:<npc key>`, which wins).
 
 A handler is a **run** owned by the creature: it may `wait_ticks` (a wind-up, then the blow), and while it waits that
 creature starts no second swing. A run ends, running the `interrupt` handler with `reason` `stunned` or
@@ -93,6 +93,16 @@ handler that strikes back) start once the raising run has finished asking, and a
 | `add_xp(stat, amount)` | Gives the player who owns the run (or conversation) experience; amount 1 to 1,000,000 |
 
 These verbs also work in conversations and timers (`hp.*` and `random`; `add_xp` needs a player).
+
+## Formulas (the engine asks, a script answers)
+Some answers Rust needs at once, not by event: who is dangerous enough to wake an aggressive creature, what a clinic
+charges. A **formula** is a pure function the engine names (`FORMULAS` in `server/src/script/mod.rs`) and a script
+binds while loading: `on_formula("combat_level", Combat.combat_level)`. It takes whole numbers and returns one; it
+may not wait, ask or roll (`random`, `message` and the rest are verbs, and a verb in a formula ends it); it runs in a
+coroutine of its own under the usual budget, and the engine remembers the answer for the same arguments. Today:
+`combat_level(attack, strength, defence, constitution, ranged)`, `hit_chance(attack, accuracy, defence, armour)` (in
+thousandths) and `max_hit(strength, damage)`; `sim` asks the last two. Shipped scripts bind every one (a server test
+checks); the client has display copies of `max_hit` and `combat_level` in `shared::combat` and a test that they agree.
 
 ## Budget
 Resumes of scripts (conversation steps, timers and runs) share **4 ms of wall-clock time per tick**. Past that, the rest wait

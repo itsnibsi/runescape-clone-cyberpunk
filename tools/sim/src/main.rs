@@ -50,7 +50,7 @@ fn run(args: &[String]) -> Result<String, String> {
     let document = if args.iter().any(|a| a == "progression") {
         progression(&defs, args)?
     } else {
-        fight_or_loot(&defs, args)?
+        fight_or_loot(std::path::Path::new(content), &defs, args)?
     };
     Ok(if json {
         document.to_string()
@@ -100,6 +100,7 @@ fn progression(defs: &shared::content::Defs, args: &[String]) -> Result<serde_js
 }
 
 fn fight_or_loot(
+    root: &std::path::Path,
     defs: &shared::content::Defs,
     args: &[String],
 ) -> Result<serde_json::Value, String> {
@@ -124,7 +125,8 @@ fn fight_or_loot(
             armour: number(args, "--armour")?.unwrap_or(0),
             speed: level("--speed", base.speed)?,
         };
-        sim::combat_report(npc, &sim::combat(defs, npc, build)?)
+        let rules = sim::Rules::load(root)?;
+        sim::combat_report(npc, &sim::combat(&rules, defs, npc, build)?)
     } else {
         sim::loot_report(npc, &sim::loot(defs, npc)?)
     };

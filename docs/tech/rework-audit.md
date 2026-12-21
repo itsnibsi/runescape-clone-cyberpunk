@@ -46,7 +46,7 @@ for now. **F** freeze (stays in the tree, off the critical path, no new work). *
 | Area | Fate | Note |
 |---|---|---|
 | `tools/studio`, `tools/content-check` | E | the gate and the content validator; `content-check` follows the loader change |
-| `tools/sim` (1.3k balance labs) | F | they model Rust formulas; rebuilt as scenario scripts once rules are Luau |
+| `tools/sim` (1.3k balance labs) | F | combat now asks the scripts for its formulas (`ScriptHost::formula`); the other labs still read defs |
 | `tools/blender`, `client/models` (112 MB), `client/tools/make_*_models` | F | art stays as data; no new kits |
 | `tools/world/*.py` (3.8k) | X | city and axis generators; the world is edited by hand now. Deleted in step 3 unless a step names one |
 | `docs/world/**`, `docs/plans/2026-12-20-*`, `phase-b-*` | X in step 3 | worldbuilding, art direction and the street plan; `world.md`, `art-direction.md` kept as one short page each |

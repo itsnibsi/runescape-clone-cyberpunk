@@ -1,11 +1,13 @@
 //! Tick-stepped test harness: drives a [`World`] for N ticks without sleeping or sockets.
 
+use crate::script::{ScriptHost, read_sources};
 use crate::world::demo::open_map;
 use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::scene::Scene;
 use crate::world::{Outbound, World, WorldConfig, WorldInput};
 use shared::collision::CollisionMap;
 use shared::constants::{RUN_ENERGY_MAX, TICKS_PER_BEAT_U32};
+use shared::content::Content;
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{ClientMessage, RecoveryCache};
@@ -32,6 +34,26 @@ pub fn implant_slot(name: &str) -> usize {
     shared::containers::Layout::shipped()
         .implant_slot(name)
         .unwrap()
+}
+
+/// The shipped combat scripts, and the content they are checked against, read once.
+fn combat_scripts() -> Option<(ScriptHost, Option<u32>)> {
+    static CONTENT: std::sync::OnceLock<Option<Content>> = std::sync::OnceLock::new();
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
+    let content = CONTENT.get_or_init(|| Content::load(&root).ok()).as_ref()?;
+    let sources = read_sources(&root).ok()?;
+    let ours = |name: &str| name.starts_with("combat/") || name == "shared/combat.luau";
+    let sources: Vec<_> = sources.into_iter().filter(|s| ours(&s.name)).collect();
+    let host = ScriptHost::load(&sources, content).ok()?;
+    Some((host, content.ids.id("var.combat_style")))
+}
+
+/// A test world fights by the game's rules, which are scripts: the shipped combat scripts, and only those, so that
+/// the quests and conversations of the real world cannot answer an option a test scene happens to share with them.
+fn install_combat_scripts(world: &mut World) {
+    if let Some((host, style)) = combat_scripts() {
+        world.set_scripts_quietly(host, style);
+    }
 }
 
 pub struct TestWorld {
@@ -69,8 +91,10 @@ impl TestWorld {
 
     pub fn with_scene(cfg: WorldConfig, map: CollisionMap, scene: Scene) -> Self {
         let cfg_spawn = cfg.spawn;
+        let mut world = World::with_scene(cfg, map, scene);
+        install_combat_scripts(&mut world);
         Self {
-            world: World::with_scene(cfg, map, scene),
+            world,
             recorder: None,
             queued: Vec::new(),
             next_conn: 1,

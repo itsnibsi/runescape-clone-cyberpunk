@@ -66,12 +66,31 @@ impl World {
         for id in std::mem::take(&mut self.talks).into_keys() {
             self.talks_closed.push(id);
         }
+        // Scripts that leave a formula unbound (the shipped ones never do) leave the engine without that answer.
+        for name in scripts.unbound_formulas() {
+            tracing::debug!(formula = name, "no script binds this formula");
+        }
         // A run belongs to the old scripts' VM too.
         self.runs.clear();
         self.raised.clear();
         self.scripts = Some(scripts);
         self.script_revision += 1;
         self.arm_timers();
+    }
+
+    /// Install scripts without disturbing the world's dice (loading starts timers, which roll), for test worlds that
+    /// get their rules from scripts but must replay the numbers they always had. A scene's combat style variable is
+    /// moved to the id the scripts name it by, `style`.
+    pub fn set_scripts_quietly(&mut self, scripts: ScriptHost, style: Option<u32>) {
+        let dice = self.rng;
+        self.set_scripts(scripts);
+        self.rng = dice;
+        if let (Some(old), Some(new)) = (self.combat_style, style)
+            && let Some(info) = self.var_info.remove(&old)
+        {
+            self.var_info.insert(new, info);
+            self.combat_style = Some(new);
+        }
     }
 
     /// Which set of scripts is running: 1 for the first, one more at each swap.

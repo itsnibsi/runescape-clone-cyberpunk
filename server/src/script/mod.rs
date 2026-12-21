@@ -194,6 +194,35 @@ pub const VERBS: &[Verb] = &[
     },
 ];
 
+/// A pure function the engine asks of scripts when Rust needs the answer at once (`ScriptHost::formula`), not by
+/// event: it takes whole numbers, returns one, and may not wait, ask or roll dice.
+pub struct Formula {
+    pub name: &'static str,
+    /// How many numbers it takes.
+    pub args: usize,
+    /// What it answers, for the typings.
+    pub about: &'static str,
+}
+
+/// Every formula the engine may ask for. `content-check` fails when shipped scripts leave one unbound.
+pub const FORMULAS: &[Formula] = &[
+    Formula {
+        name: "combat_level",
+        args: 5,
+        about: "attack, strength, defence, constitution, ranged levels: one number for how dangerous a fighter is",
+    },
+    Formula {
+        name: "hit_chance",
+        args: 4,
+        about: "attack level, accuracy, defence level, armour: the chance in thousandths that a swing lands",
+    },
+    Formula {
+        name: "max_hit",
+        args: 2,
+        about: "strength level, weapon damage: the largest ordinary hit",
+    },
+];
+
 pub struct ScriptSource {
     /// Path under `scripts/server`, with `/`.
     pub name: String,
@@ -673,6 +702,8 @@ struct Registry {
     timers: BTreeMap<(u32, String), Timer>,
     /// Runs when the world ends a script that waits on its owner (`on_event("interrupt", ...)`).
     interrupt: Option<Function>,
+    /// By name, from `FORMULAS`.
+    formulas: BTreeMap<&'static str, Function>,
     /// By `swing:npc.dog`, `swing:player`, `hit:*`...: what the engine raises on its own.
     events: BTreeMap<String, Function>,
 }
@@ -685,7 +716,12 @@ pub struct ScriptHost {
     registry: Registry,
     /// Interrupts each recent resume used, oldest first, for the Quest Lab; at most `KEPT_COSTS`.
     costs: Mutex<Vec<u64>>,
+    /// What formulas answered, by formula and arguments: they are pure, so asking twice is asking once.
+    answers: Mutex<BTreeMap<(&'static str, Vec<i64>), i64>>,
 }
+
+/// How many formula answers are remembered.
+const KEPT_ANSWERS: usize = 4096;
 
 /// How many resume costs are kept when nobody collects them.
 const KEPT_COSTS: usize = 256;
@@ -726,6 +762,7 @@ impl ScriptHost {
             keys: Keys::new(content),
             registry: registry.unwrap_or_default(),
             costs: Mutex::new(Vec::new()),
+            answers: Mutex::new(BTreeMap::new()),
         })
     }
 
@@ -885,6 +922,78 @@ impl ScriptHost {
         events
             .get(&format!("{}:{who}", kind.word()))
             .or_else(|| events.get(&format!("{}:*", kind.word())))
+    }
+
+    /// The formulas no script bound, in vocabulary order. Shipped scripts must leave none.
+    pub fn unbound_formulas(&self) -> Vec<&'static str> {
+        let bound = &self.registry.formulas;
+        let names = FORMULAS.iter().map(|f| f.name);
+        names.filter(|name| !bound.contains_key(name)).collect()
+    }
+
+    /// Ask a formula for its answer, at once. It runs in a coroutine of its own under the usual budget; one that
+    /// yields (a verb), returns something that is not a whole number or fails is an error.
+    pub fn formula(&self, name: &str, args: &[i64]) -> Result<i64, String> {
+        let spec = FORMULAS
+            .iter()
+            .find(|f| f.name == name)
+            .ok_or_else(|| format!("there is no formula {name}"))?;
+        if args.len() != spec.args {
+            return Err(format!("{name} takes {} numbers", spec.args));
+        }
+        let run = self
+            .registry
+            .formulas
+            .get(spec.name)
+            .ok_or_else(|| format!("formula {name} is not bound"))?;
+        let asked = (spec.name, args.to_vec());
+        if let Some(known) = self
+            .answers
+            .lock()
+            .ok()
+            .and_then(|a| a.get(&asked).copied())
+        {
+            return Ok(known);
+        }
+        let thread = self
+            .lua
+            .create_thread(run.clone())
+            .map_err(|e| e.to_string())?;
+        self.used.store(0, Ordering::Relaxed);
+        let arguments: MultiValue = args.iter().map(|&n| Value::Integer(n)).collect();
+        let result = thread.resume::<MultiValue>(arguments);
+        if self.used.load(Ordering::Relaxed) > BUDGET {
+            return Err("script budget exceeded".into());
+        }
+        let values = result.map_err(|e| e.to_string())?;
+        if thread.status() == ThreadStatus::Resumable {
+            return Err(format!("formula {name} cannot wait or ask"));
+        }
+        let mut values = values.into_iter();
+        let (Some(answer), None) = (values.next(), values.next()) else {
+            return Err(format!("formula {name} must return one whole number"));
+        };
+        let whole = match answer {
+            Value::Integer(n) => Some(n),
+            Value::Number(n) if n.fract() == 0.0 && n.abs() < 1e15 =>
+            {
+                #[expect(
+                    clippy::cast_possible_truncation,
+                    reason = "whole and below 1e15, which an i64 holds"
+                )]
+                Some(n as i64)
+            }
+            _ => None,
+        };
+        let answer = whole.ok_or_else(|| format!("formula {name} must return a whole number"))?;
+        if let Ok(mut answers) = self.answers.lock() {
+            // Levels and damage numbers come in a few thousand combinations; a runaway caller does not grow it.
+            if answers.len() >= KEPT_ANSWERS {
+                answers.clear();
+            }
+            answers.insert(asked, answer);
+        }
+        Ok(answer)
     }
 
     /// What an entity is called in an event key: its content key, or `player`.
@@ -1249,6 +1358,25 @@ fn sandbox(
         Ok(())
     })?;
     globals.set("on_interrupt", on_interrupt)?;
+
+    let formulas = registry.clone();
+    let on_formula = lua.create_function(move |_, (name, run): (String, Function)| {
+        let fail = |why: String| Err(mlua::Error::runtime(why));
+        let Some(spec) = FORMULAS.iter().find(|f| f.name == name) else {
+            return fail(format!("there is no formula {name}"));
+        };
+        let Ok(mut registry) = formulas.lock() else {
+            return fail("registry poisoned".into());
+        };
+        let Some(registry) = registry.as_mut() else {
+            return fail("on_formula only works while loading".into());
+        };
+        if registry.formulas.insert(spec.name, run).is_some() {
+            return fail(format!("formula {name} is already bound"));
+        }
+        Ok(())
+    })?;
+    globals.set("on_formula", on_formula)?;
 
     let engine = registry.clone();
     let named: BTreeMap<String, ()> = npcs.keys().map(|k| (k.clone(), ())).collect();

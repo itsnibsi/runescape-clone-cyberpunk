@@ -1178,3 +1178,107 @@ fn add_xp_asks_for_a_real_stat_and_a_whole_amount() {
     assert!(failure("add_xp('stat.salvaging', 0)").contains("amount"));
     assert!(failure("add_xp('stat.salvaging', 2.5)").contains("amount"));
 }
+
+// ---- cut 4, step 6: formulas, the pure functions the engine asks of scripts ----
+
+#[test]
+fn a_bound_formula_answers_the_engine_synchronously() {
+    let code = "on_formula('max_hit', function(strength, damage) return (strength + 8) * (damage + 64) // 64 end)";
+    let host = ScriptHost::load(&[source("f.luau", code)], &content()).unwrap();
+    assert_eq!(host.formula("max_hit", &[10, 20]), Ok(23));
+    assert_eq!(host.formula("max_hit", &[99, 100]), Ok(274));
+    assert_eq!(
+        host.formula("max_hit", &[99, 100]),
+        Ok(274),
+        "again, the same"
+    );
+}
+
+#[test]
+fn the_formulas_nobody_bound_are_listed() {
+    let none = ScriptHost::load(&[], &content()).unwrap();
+    let every: Vec<&str> = FORMULAS.iter().map(|f| f.name).collect();
+    assert_eq!(none.unbound_formulas(), every);
+    assert!(
+        none.formula("max_hit", &[1, 1])
+            .unwrap_err()
+            .contains("not bound")
+    );
+    let code = "on_formula('combat_level', function(a, s, d, c, r) return 1 end)";
+    let host = ScriptHost::load(&[source("f.luau", code)], &content()).unwrap();
+    assert!(!host.unbound_formulas().contains(&"combat_level"));
+    assert!(host.formula("combat_level", &[1, 1, 1, 10, 1]).is_ok());
+}
+
+#[test]
+fn a_formula_is_pure_whole_and_bounded() {
+    for (body, why) in [
+        ("return random(6)", "cannot wait or ask"),
+        ("wait_ticks(1) return 1", "cannot wait or ask"),
+        ("message('x') return 1", "cannot wait or ask"),
+        ("return 1.5", "whole number"),
+        ("return 'seven'", "whole number"),
+        ("return", "whole number"),
+        ("return 0/0", "whole number"),
+        ("while true do end", "budget"),
+        ("error('boom')", "boom"),
+    ] {
+        let code = format!("on_formula('max_hit', function(s, d) {body} end)");
+        let host = ScriptHost::load(&[source("f.luau", &code)], &content()).unwrap();
+        let err = host.formula("max_hit", &[1, 1]).unwrap_err();
+        assert!(err.contains(why), "{body}: {err}");
+    }
+    let host = ScriptHost::load(
+        &[source(
+            "f.luau",
+            "on_formula('max_hit', function(s, d) return s end)",
+        )],
+        &content(),
+    )
+    .unwrap();
+    assert!(
+        host.formula("max_hit", &[1])
+            .unwrap_err()
+            .contains("takes 2")
+    );
+    assert!(
+        host.formula("juggling", &[1])
+            .unwrap_err()
+            .contains("no formula juggling")
+    );
+}
+
+#[test]
+fn only_the_engines_formulas_can_be_bound_and_only_once() {
+    for (code, why) in [
+        (
+            "on_formula('juggling', function() end)",
+            "no formula juggling",
+        ),
+        (
+            "on_formula('max_hit', function() end) on_formula('max_hit', function() end)",
+            "already bound",
+        ),
+        ("on_formula('max_hit', 5)", "function"),
+    ] {
+        let errors = ScriptHost::load(&[source("f.luau", code)], &content())
+            .err()
+            .unwrap_or_else(|| panic!("{code} loaded"));
+        assert!(errors[0].contains(why), "{code}: {errors:?}");
+    }
+}
+
+#[test]
+fn a_formula_is_asked_once_for_the_same_arguments() {
+    // A pure formula cannot show it, so this one counts its own calls.
+    let code = "local calls = 0
+on_formula('max_hit', function(s, d) calls += 1 return calls * 1000 + s end)";
+    let host = ScriptHost::load(&[source("f.luau", code)], &content()).unwrap();
+    assert_eq!(host.formula("max_hit", &[5, 1]), Ok(1005));
+    assert_eq!(host.formula("max_hit", &[5, 1]), Ok(1005), "remembered");
+    assert_eq!(
+        host.formula("max_hit", &[6, 1]),
+        Ok(2006),
+        "other arguments, asked"
+    );
+}

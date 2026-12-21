@@ -40,26 +40,28 @@ impl Run {
     }
 }
 
-/// An event waiting for the run that raised it to finish asking.
+/// An event waiting for the run that raised it to finish asking. Who is in it is written down when it is raised:
+/// the blow that raised it may have felled one of them by the time it starts.
 #[derive(Clone, Debug)]
 pub(super) enum Raised {
     Swing {
-        attacker: u32,
-        target: u32,
+        attacker: ScriptEntity,
+        target: ScriptEntity,
         option: String,
     },
     Hit {
-        target: u32,
-        source: u32,
+        target: ScriptEntity,
+        source: ScriptEntity,
         amount: u32,
     },
     Deal {
-        attacker: u32,
-        target: u32,
+        attacker: ScriptEntity,
+        target: ScriptEntity,
         amount: u32,
+        tick: u64,
     },
     Eat {
-        actor: u32,
+        actor: ScriptEntity,
         food: String,
         heal: u32,
     },
@@ -135,12 +137,16 @@ impl World {
 
     /// Raise a swing. Only called with `swing_state` `Ready`.
     pub(super) fn raise_swing(&mut self, attacker: u32, target: u32, option: &str) {
-        let raised = Raised::Swing {
+        let (Some(attacker), Some(target)) =
+            (self.script_entity(attacker), self.script_entity(target))
+        else {
+            return;
+        };
+        self.raise(Raised::Swing {
             attacker,
             target,
             option: option.to_string(),
-        };
-        self.raise(raised);
+        });
     }
 
     /// Raise a hit, if anything is bound to it for the one hit.
@@ -149,7 +155,11 @@ impl World {
             .scripts
             .as_ref()
             .is_some_and(|s| s.has_event(EventKind::Hit, self.def_of(target)));
-        if bound {
+        if let (true, Some(target), Some(source)) = (
+            bound,
+            self.script_entity(target),
+            self.script_entity(source),
+        ) {
             self.raise(Raised::Hit {
                 target,
                 source,
@@ -158,24 +168,27 @@ impl World {
         }
     }
 
-    /// Whether a player's blows and meals are handled by script (otherwise the engine's own rules apply).
-    pub(super) fn player_script(&self, kind: EventKind) -> bool {
-        self.scripts
-            .as_ref()
-            .is_some_and(|s| s.has_event(kind, None))
-    }
-
     /// Raise the damage a player dealt, for the XP it earns.
     pub(super) fn raise_deal(&mut self, attacker: u32, target: u32, amount: u32) {
+        let (Some(attacker), Some(target)) =
+            (self.script_entity(attacker), self.script_entity(target))
+        else {
+            return;
+        };
+        let tick = self.tick;
         self.raise(Raised::Deal {
             attacker,
             target,
             amount,
+            tick,
         });
     }
 
     /// Raise a meal; the food is already gone from the pack.
     pub(super) fn raise_eat(&mut self, actor: u32, food: &str, heal: u32) {
+        let Some(actor) = self.script_entity(actor) else {
+            return;
+        };
         self.raise(Raised::Eat {
             actor,
             food: food.to_string(),
@@ -213,42 +226,51 @@ impl World {
         let (kind, owner, other) = match &raised {
             Raised::Swing {
                 attacker, target, ..
-            } => (EventKind::Swing, *attacker, *target),
-            Raised::Hit { target, source, .. } => (EventKind::Hit, *target, *source),
+            } => (EventKind::Swing, attacker.id, target.id),
+            Raised::Hit { target, source, .. } => (EventKind::Hit, target.id, source.id),
             Raised::Deal {
                 attacker, target, ..
-            } => (EventKind::Deal, *attacker, *target),
-            Raised::Eat { actor, .. } => (EventKind::Eat, *actor, *actor),
+            } => (EventKind::Deal, attacker.id, target.id),
+            Raised::Eat { actor, .. } => (EventKind::Eat, actor.id, actor.id),
         };
         if self.runs.contains_key(&(owner, kind)) {
             return;
         }
-        let (Some(first), Some(second), Some(scripts)) = (
-            self.script_entity(owner),
-            self.script_entity(other),
-            self.scripts.as_ref(),
-        ) else {
+        let Some(scripts) = self.scripts.as_ref() else {
             return;
         };
         let event = match &raised {
-            Raised::Swing { option, .. } => EngineEvent::Swing {
-                attacker: &first,
-                target: &second,
+            Raised::Swing {
+                attacker,
+                target,
+                option,
+            } => EngineEvent::Swing {
+                attacker,
+                target,
                 option,
             },
-            Raised::Hit { amount, .. } => EngineEvent::Hit {
-                target: &first,
-                source: &second,
+            Raised::Hit {
+                target,
+                source,
+                amount,
+            } => EngineEvent::Hit {
+                target,
+                source,
                 amount: *amount,
             },
-            Raised::Deal { amount, .. } => EngineEvent::Deal {
-                actor: &first,
-                target: &second,
+            Raised::Deal {
+                attacker,
+                target,
+                amount,
+                tick,
+            } => EngineEvent::Deal {
+                actor: attacker,
+                target,
                 amount: *amount,
-                tick: self.tick,
+                tick: *tick,
             },
-            Raised::Eat { food, heal, .. } => EngineEvent::Eat {
-                actor: &first,
+            Raised::Eat { actor, food, heal } => EngineEvent::Eat {
+                actor,
                 food,
                 heal: *heal,
             },

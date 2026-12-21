@@ -711,10 +711,12 @@ fn an_unknown_style_changes_nothing() {
 fn the_client_is_told_the_style_it_chose() {
     let mut w = world_with(dog(), 3);
     let (c, _) = joined(&mut w);
+    // The scripts name the style variable by the shipped content's id, and the harness moves the scene's to it.
+    let style = w.world.combat_style.unwrap();
     w.send(c, ClientMessage::SetCombatStyle { style: 2 });
     let told = w.step(2);
     assert!(told.iter().any(|o| o.conn == c
-        && matches!(&o.msg, ServerMessage::Vars { values } if values.contains(&(STYLE, 2)))));
+        && matches!(&o.msg, ServerMessage::Vars { values } if values.contains(&(style, 2)))));
 }
 
 fn long_fight(w: &mut TestWorld, c: ConnId) -> Vec<(u32, u32, u32, HitKind)> {

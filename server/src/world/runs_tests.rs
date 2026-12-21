@@ -64,8 +64,8 @@ fn a_swing_handler_decides_the_blow_instead_of_the_formulas() {
     );
     let dealt: u32 = mine.iter().map(|m| m.1).sum();
     assert_eq!(w.world.npcs[&DOG].creature.health, 100_000 - dealt);
-    // The XP for damage is still the engine's, until step 4 moves it.
-    assert!(w.world.players[&id].skills[StatId::ATTACK.index()] > 0);
+    // What a blow teaches is a `deal` script's, and this world's scripts have none.
+    assert_eq!(w.world.players[&id].skills[StatId::ATTACK.index()], 0);
 }
 
 #[test]
