@@ -147,6 +147,7 @@ impl World {
                         "working at {}, {} ({:?}, next turn in {} ticks)",
                         work.at.x, work.at.y, work.task, work.wait
                     ),
+                    None if self.working_at(player.id).is_some() => "at work".to_string(),
                     None => "idle".to_string(),
                 };
                 Some(vec![

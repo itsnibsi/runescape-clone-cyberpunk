@@ -30,13 +30,14 @@ end)
 | `def(key)` | A read-only table for an item, NPC, object or stat: `key`, `name` and every field of its `[<key>.data]` table (whole numbers, flags, text, lists, tables). `def("item.sword").attack`. An unknown key ends the script |
 | `all(kind)` | The keys of one kind in order: `all("item")` |
 | `wait_until(check)` | Looks at `check()` once a tick (it waits one tick between looks) until it is true; returns false after 600 ticks. Built on `wait_ticks` |
-| `on_event(key, run)` | Binds a handler to an event key: `npc:<npc>:<option>`, `object:<object>:<option>` or `interrupt`. `on_npc` and `on_object` are the same call spelled out; `on_npc("*", option, run)` and `on_object("*", ...)` take that option of any kind of thing that has no handler of its own. `work:<key>` takes `object.` and `npc.` keys. An unknown key, def or option fails the file at load |
+| `on_event(key, run)` | Binds a handler to an event key: `npc:<npc>:<option>`, `object:<object>:<option>` or `interrupt`. `on_npc` and `on_object` are the same call spelled out; `on_npc("*", option, run)` and `on_object("*", ...)` take that option of any kind of thing that has no handler of its own. `work:<key>` takes `object.` and `npc.` keys, `make:<key>` `object.` keys. An unknown key, def or option fails the file at load |
 | `wait_ticks(n)` | Pauses the script for `n` ticks (a whole number, 1 to 600), then goes on. Closing the window, walking away or being moved ends the script during the pause, like any other. Nothing is saved: a restart drops it |
-| `animate("work")` | In a `work` run: shows the player working at the run's target (the `Working` message) until the run ends |
+| `animate("work")` | In a `work` or `make` run (it also closes the Make window): shows the player working at the run's target (the `Working` message) until the run ends |
 | `room(item)`, `tool(item)` | Whether the pack can take one more of the item; whether it is carried or worn |
+| `fits(trade)` | Whether `exchange(trade)` would go through; nothing changes |
 | `message(text)` | A line in the Messages window, from the game |
 | `has(item, count, container)` | Whether that container holds that many (`count` defaults to 1, `container` to `container.inventory`; the bank, equipment and implants answer too) |
-| `exchange({ take = { [item] = n }, give = { [item] = n }, container = key })` | All of it or nothing in the pack (or `container.bank`); returns which. Saved and audited at once |
+| `exchange({ take = { [item] = n }, give = { [item] = n }, container = key })` | All of it or nothing in the pack (or `container.bank`); returns which. Saved and audited at once; in a `work` or `make` run, when the run next waits or ends, so a turn's items, XP and vars are saved together |
 | `var(key)`, `set_var(key, value)` | Read and write a character's var (the `[var.*]` tables (`data/core/vars.toml`, or the quest's own file in `data/quests/`)); saved at once |
 | `fit_implant(item)`, `remove_implant(item)` | Move one between the inventory and its implant slot; return whether they could. Saved and audited at once |
 | `charge()`, `recharge()` | The implant charge (0-100); fill it (false if full). Whether something is fitted: `has(item, 1, "container.implants")` |
@@ -52,7 +53,7 @@ wait for defs to have categories.
 ## Interrupt
 `on_event("interrupt", function(event) ... end)` runs once when the world ends a script that was waiting on its owner (a
 conversation or a `wait_ticks`). `event` is `{ actor, reason, key }`: `reason` is `moved` (walked away, teleported,
-knocked out), `started` (set off to do something else) or `closed` (closed the window); `key` is the event key of the
+knocked out), `target_lost` (what was worked at has gone or moved on), `started` (set off to do something else) or `closed` (closed the window); `key` is the event key of the
 script that was ended. The handler runs at the start of the next tick and may use any call that answers at once
 (`message`, `has`, `exchange`, `var`, `set_var`...), but not `say`, `options` or `wait_ticks`: it ends there. A script
 that finished is not interrupted, a reload ends conversations without it, and a logout does not run it (the player is
@@ -67,6 +68,7 @@ The engine raises events of its own, bound with `on_event`:
 | `hit:<npc>`, `hit:player`, `hit:*` | damage landed and the one hit is still standing (a killing blow raises none) | `{ target, source, amount, key }` |
 | `deal:player`, `deal:*` | a player's blow took hit points off, felling blow included | `{ actor, target, amount, tick, key }` |
 | `eat:player` | a player ate food (the engine has taken it and set the delay) | `{ actor, food, heal, key }` |
+| `make:<object key>`, `make:*` | a player asked for something to be made at a station; the run is a work run, ended by the same things | `{ actor, target, recipe, amount, key }` (`amount` is nil for all there is; `recipe` is `{ stat, level, xp, inputs, output, count, burns }`) |
 | `work:<object or npc key>`, `work:*` | a player reached something with a work option (`Salvage`, `Fish`) and a handler is bound; the key names what is worked at, not who works | `{ actor, target, option, key }` (`target` is the object's handle with its place, or the creature's) |
 
 The exact key beats `*`. A creature with a `swing` handler swings through it: the engine still keeps the timer

@@ -316,7 +316,7 @@ impl World {
             && (player
                 .work
                 .is_some_and(|w| w.target == action.target && w.task == Task::Gather)
-                || self.working_at(id) == Some(action.target))
+                || self.gathering_at(id) == Some(action.target))
         {
             return;
         }

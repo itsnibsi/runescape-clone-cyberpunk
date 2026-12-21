@@ -9,10 +9,12 @@
 use super::dialogue::MAX_REQUESTS;
 use super::interaction::Target;
 use super::player::PlayerId;
-use super::{Outbound, World};
+use super::scene::ObjectKey;
+use super::{Outbound, World, save_of};
+use crate::persist::AuditEntry;
 use crate::script::{
     Answer, EngineEvent, EventKind, Request, Script, ScriptEntity, ScriptObject, Step, StrikeKind,
-    WorkGather, WorkTarget,
+    WorkBurn, WorkGather, WorkRecipe, WorkTarget,
 };
 use shared::protocol::HitKind;
 
@@ -31,6 +33,16 @@ pub(super) struct Run {
     target: u32,
     /// What work is at, for noticing that it is gone and that the same thing was asked for again.
     at: Option<Target>,
+    /// A work run that makes things at a station, rather than gathering.
+    making: bool,
+}
+
+/// What a work run has exchanged since it last waited: saved in one piece with the XP and vars it gave.
+#[derive(Debug)]
+pub(super) struct Turn {
+    /// The audit's word for it.
+    pub(super) reason: &'static str,
+    pub(super) audit: Vec<AuditEntry>,
 }
 
 impl Run {
@@ -75,6 +87,13 @@ pub(super) enum Raised {
         option: String,
         at: Target,
         gather: Option<WorkGather>,
+    },
+    Make {
+        actor: ScriptEntity,
+        station: WorkTarget,
+        recipe: WorkRecipe,
+        amount: Option<u32>,
+        at: Target,
     },
 }
 
@@ -207,10 +226,9 @@ impl World {
         });
     }
 
-    /// The player has reached something to work at. Raises `work` if a script is bound to it and says so; the caller
-    /// carries on with the engine's own turn clock when not.
-    pub(super) fn raise_work(&mut self, id: PlayerId, at: Target, option: &str) -> bool {
-        let target = match at {
+    /// What a script sees of a thing that is worked at.
+    fn work_target(&self, at: Target) -> Option<WorkTarget> {
+        match at {
             Target::Npc(npc) => self.script_entity(npc).map(WorkTarget::Npc),
             Target::Object(key) => self.objects.get(&key).map(|object| WorkTarget::Object {
                 def: key.0,
@@ -224,11 +242,66 @@ impl World {
                 },
             }),
             Target::Ground(_) | Target::Cache(_) => None,
+        }
+    }
+
+    /// The player has asked for `amount` of a recipe (`u32::MAX` is all) at this station. Raises `make` if a script is
+    /// bound to it and says so; the caller carries on with the engine's own turn clock when not.
+    pub(super) fn raise_make(
+        &mut self,
+        id: PlayerId,
+        station: ObjectKey,
+        recipe: u32,
+        amount: u32,
+    ) -> bool {
+        let at = Target::Object(station);
+        let Some(target) = self.work_target(at) else {
+            return false;
         };
+        let bound = self
+            .scripts
+            .as_ref()
+            .is_some_and(|s| s.has_work(EventKind::Make, &target));
+        let (Some(actor), Some(wanted), true) =
+            (self.script_entity(id.0), self.recipes.get(&recipe), bound)
+        else {
+            return false;
+        };
+        let recipe = WorkRecipe {
+            stat: self.stats.key(wanted.stat).unwrap_or_default().to_string(),
+            level: wanted.level,
+            xp: wanted.xp,
+            inputs: wanted
+                .inputs
+                .iter()
+                .map(|&(item, n)| (self.item_key(item), n))
+                .collect(),
+            output: self.item_key(wanted.output),
+            count: wanted.count,
+            burns: wanted.burns.map(|b| WorkBurn {
+                item: self.item_key(b.item),
+                chance: b.chance,
+                stops: b.stops,
+            }),
+        };
+        self.raise(Raised::Make {
+            actor,
+            station: target,
+            recipe,
+            amount: (amount != u32::MAX).then_some(amount),
+            at,
+        });
+        true
+    }
+
+    /// The player has reached something to work at. Raises `work` if a script is bound to it and says so; the caller
+    /// carries on with the engine's own turn clock when not.
+    pub(super) fn raise_work(&mut self, id: PlayerId, at: Target, option: &str) -> bool {
+        let target = self.work_target(at);
         let bound = target
             .as_ref()
             .zip(self.scripts.as_ref())
-            .is_some_and(|(target, scripts)| scripts.has_work(target));
+            .is_some_and(|(target, scripts)| scripts.has_work(EventKind::Work, target));
         let (Some(target), Some(actor), true) = (target, self.script_entity(id.0), bound) else {
             return false;
         };
@@ -259,6 +332,13 @@ impl World {
     /// What the player's work run is at, if they have one.
     pub(super) fn working_at(&self, id: PlayerId) -> Option<Target> {
         self.runs.get(&(id.0, EventKind::Work))?.at
+    }
+
+    /// What the player is gathering from by script, if they are. Making is not counted: asking for the station again
+    /// is how to choose something else.
+    pub(super) fn gathering_at(&self, id: PlayerId) -> Option<Target> {
+        let run = self.runs.get(&(id.0, EventKind::Work))?;
+        run.at.filter(|_| !run.making)
     }
 
     /// Stop whatever the player is working at, the engine's turn clock or a script's run; a run's `interrupt` handler
@@ -326,7 +406,10 @@ impl World {
                 attacker, target, ..
             } => (EventKind::Deal, attacker.id, target.id),
             Raised::Eat { actor, .. } => (EventKind::Eat, actor.id, actor.id),
-            Raised::Work { actor, .. } => (EventKind::Work, actor.id, actor.id),
+            // Making is work: one run of either at a time, ended by the same things.
+            Raised::Work { actor, .. } | Raised::Make { actor, .. } => {
+                (EventKind::Work, actor.id, actor.id)
+            }
         };
         if self.runs.contains_key(&(owner, kind)) {
             return;
@@ -381,6 +464,18 @@ impl World {
                 option,
                 gather: gather.as_ref(),
             },
+            Raised::Make {
+                actor,
+                station,
+                recipe,
+                amount,
+                ..
+            } => EngineEvent::Make {
+                actor,
+                station,
+                recipe,
+                amount: *amount,
+            },
         };
         let Some(script) = scripts.start_event(&event) else {
             return;
@@ -392,9 +487,10 @@ impl World {
             depth,
             target: if kind == EventKind::Swing { other } else { 0 },
             at: match &raised {
-                Raised::Work { at, .. } => Some(*at),
+                Raised::Work { at, .. } | Raised::Make { at, .. } => Some(*at),
                 _ => None,
             },
+            making: matches!(raised, Raised::Make { .. }),
         };
         self.resume_run((owner, kind), run);
     }
@@ -404,6 +500,11 @@ impl World {
         let (owner, kind) = key;
         let mut answer = Answer::Go;
         let mut out = Vec::new();
+        let making = run.making;
+        self.turn = (kind == EventKind::Work).then(|| Turn {
+            reason: if making { "craft" } else { "gather" },
+            audit: Vec::new(),
+        });
         for _ in 0..MAX_REQUESTS {
             let Some(scripts) = self.scripts.as_ref() else {
                 break;
@@ -416,6 +517,10 @@ impl World {
                 }
                 Step::Ask(Request::Animate) => {
                     self.animate(owner, run.at);
+                    // Setting to work closes the Make window; a refusal leaves it open.
+                    if making && let Some(player) = self.players.get_mut(&PlayerId(owner)) {
+                        player.station = None;
+                    }
                     answer = Answer::Go;
                     continue;
                 }
@@ -437,6 +542,14 @@ impl World {
             answer = next;
         }
         self.pending_out.extend(out);
+        if let Some(turn) = self.turn.take()
+            && !turn.audit.is_empty()
+            && let Some(player) = self.players.get(&PlayerId(owner))
+        {
+            let mut save = save_of(player);
+            save.audit = turn.audit;
+            self.saves.push(save);
+        }
         if kind == EventKind::Work && !self.runs.contains_key(&key) {
             self.work_over(owner);
         }

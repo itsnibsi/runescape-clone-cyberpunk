@@ -342,9 +342,9 @@ fn shipped_gather() -> ScriptHost {
     let all = crate::script::read_sources(&root).unwrap();
     let only: Vec<_> = all
         .into_iter()
-        .filter(|s| s.name.ends_with("skills/gather.luau"))
+        .filter(|s| s.name.ends_with("skills/gather.luau") || s.name.ends_with("shared/words.luau"))
         .collect();
-    assert_eq!(only.len(), 1, "the gather script is where the test looks");
+    assert_eq!(only.len(), 2, "the gather script and its words");
     ScriptHost::load(&only, &content()).unwrap()
 }
 
@@ -379,10 +379,23 @@ fn gather_run(
         salvage(&mut w, c);
     }
     let mut said = String::new();
+    w.world.drain_saves();
     for tick in 0..ticks {
         let out = w.step(1);
         for text in texts(&out, c) {
             said += &format!("{tick}: {text}\n");
+        }
+        // What is kept: the audit, and the pack and XP saved with it.
+        for save in w.world.drain_saves() {
+            let audit: Vec<_> = save
+                .audit
+                .iter()
+                .map(|a| (a.item, a.count, a.reason))
+                .collect();
+            if !audit.is_empty() {
+                let kept = (&save.snapshot.inventory, &save.snapshot.skills);
+                said += &format!("{tick}: saved {audit:?} {kept:?}\n");
+            }
         }
     }
     let id = w.world.player_for(c).unwrap();

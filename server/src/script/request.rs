@@ -292,14 +292,14 @@ impl Keys {
                 other => return Err(format!("{other:?} is not an animation (work)")),
             },
             "owns" => Request::Owns(self.item(values.next())?),
-            "exchange" => {
+            "exchange" | "fits" => {
                 let Some(Value::Table(trade)) = values.next() else {
-                    return Err("exchange takes { take = ..., give = ... }".into());
+                    return Err(format!("{name} takes {{ take = ..., give = ... }}"));
                 };
                 for pair in trade.pairs::<Value, Value>() {
                     let key = text(Some(pair.map_err(|e| e.to_string())?.0))?;
                     if !["take", "give", "container"].contains(&key.as_str()) {
-                        return Err(format!("exchange has no {key:?}"));
+                        return Err(format!("{name} has no {key:?}"));
                     }
                 }
                 let side = |name| {
@@ -312,10 +312,11 @@ impl Keys {
                         "exchange works on plain rows of slots: the pack or the bank".into(),
                     );
                 }
-                Request::Exchange {
-                    take: side("take")?,
-                    give: side("give")?,
-                    held,
+                let (take, give) = (side("take")?, side("give")?);
+                if name == "fits" {
+                    Request::Fits { take, give, held }
+                } else {
+                    Request::Exchange { take, give, held }
                 }
             }
             "var" => {

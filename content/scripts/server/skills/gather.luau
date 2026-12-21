@@ -4,31 +4,11 @@
 -- evenly from `chance[1]` at the level it needs to `chance[2]` twenty levels above. The engine keeps who is busy;
 -- walking away, a fight or a spot moving on ends this run through `interrupt`.
 
+local Words = require("../shared/words")
+
 local TICKS_PER_BEAT = 6
 local CHANCE_SPAN = 20
 local FULL = "Your inventory is full."
-
--- "scrap_steel" as it is spoken of; a raw eel and a cooked eel are both an eel.
-local function spoken(key: string): string
-    local name = string.gsub(key, "^item%.", "")
-    name = string.gsub(name, "^raw_", "")
-    name = string.gsub(name, "^cooked_", "")
-    return (string.gsub(name, "_", " "))
-end
-
--- "an eel", "a pry bar", "nails".
-local function with_article(name: string): string
-    if string.sub(name, -1) == "s" then
-        return name
-    end
-    local article = if string.find(string.sub(name, 1, 1), "[aeiou]") then "an" else "a"
-    return article .. " " .. name
-end
-
-local function line(template: string, item: string): string
-    local text = string.gsub(template, "{a_item}", with_article(spoken(item)))
-    return (string.gsub(text, "{item}", spoken(item)))
-end
 
 -- Percent chance a turn brings something.
 local function percent(gather: Gather, level: number): number
@@ -45,7 +25,7 @@ local function problem(gather: Gather): string?
     end
     local tool_key = gather.tool
     if tool_key ~= nil and not tool(tool_key) then
-        return `You need {with_article(spoken(tool_key))}.`
+        return `You need {Words.with_article(Words.spoken(tool_key))}.`
     end
     if not room(gather.item) then
         return FULL
@@ -75,7 +55,7 @@ on_event("work:*", function(e: WorkEvent)
             return
         end
         if random(1, 100) <= percent(gather, level_of(gather.stat)) then
-            message(line(stat.got, gather.item))
+            message(Words.line(stat.got, gather.item))
             if not exchange({ give = { [gather.item] = 1 } }) then
                 return
             end

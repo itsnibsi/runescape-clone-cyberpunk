@@ -106,6 +106,8 @@ export type DealEvent = {{ actor: Actor, target: Handle, amount: number, tick: n
 export type EatEvent = {{ actor: Actor, food: string, heal: number, key: string }}
 export type Gather = {{ stat: {stats}, level: number, xp: number, item: {items}, tool: {items}?, chance: {{ number }} }}
 export type WorkEvent = {{ actor: Actor, target: Handle | Placed, option: string, gather: Gather?, key: string }}
+export type Recipe = {{ stat: {stats}, level: number, xp: number, inputs: {{ [ItemKey]: number }}, output: ItemKey, count: number, burns: {{ item: ItemKey, chance: number, stops: number }}? }}
+export type MakeEvent = {{ actor: Actor, target: Placed, recipe: Recipe, amount: number?, key: string }}
 export type ObjectEvent = {{ actor: Actor, target: Placed, option: string, key: string }}
 export type InterruptEvent = {{ actor: Actor, reason: string, key: string }}
 
@@ -145,6 +147,7 @@ declare function has(item: ItemKey, count: number?, container: "container.invent
 declare function owns(item: ItemKey): boolean
 declare function room(item: ItemKey): boolean
 declare function tool(item: ItemKey): boolean
+declare function fits(trade: {{ take: {{ [ItemKey]: number }}?, give: {{ [ItemKey]: number }}?, container: "container.inventory" | "container.bank"? }}): boolean
 declare function animate(kind: "work"): ()
 declare function exchange(trade: {{ take: {{ [ItemKey]: number }}?, give: {{ [ItemKey]: number }}?, container: "container.inventory" | "container.bank"? }}): boolean
 declare var: {}

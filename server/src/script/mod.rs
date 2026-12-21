@@ -108,6 +108,11 @@ pub const VERBS: &[Verb] = &[
         group: "container",
     },
     Verb {
+        name: "fits",
+        lua: "fits",
+        group: "container",
+    },
+    Verb {
         name: "tool",
         lua: "tool",
         group: "container",
@@ -303,6 +308,12 @@ pub enum Request {
     },
     /// Whether the pack has room for one more of this item.
     Room(u32),
+    /// Whether an `exchange` of these would go through; nothing changes.
+    Fits {
+        take: Vec<(u32, u32)>,
+        give: Vec<(u32, u32)>,
+        held: Held,
+    },
     /// Whether the item is carried or worn: what a task needs in hand.
     Tool(u32),
     /// Show the run's owner at work on the run's target (the `Working` message), until the run ends.
@@ -502,8 +513,10 @@ pub enum EventKind {
     Deal,
     /// A player ate food.
     Eat,
-    /// A player reached something to work at (`Salvage`, `Fish`, `Cook`).
+    /// A player reached something to work at (`Salvage`, `Fish`).
     Work,
+    /// A player asked for something to be made at a station (`Cook`, `Fabricate`). Its run is a work run.
+    Make,
 }
 
 impl EventKind {
@@ -514,6 +527,7 @@ impl EventKind {
             EventKind::Deal => "deal",
             EventKind::Eat => "eat",
             EventKind::Work => "work",
+            EventKind::Make => "make",
         }
     }
 }
@@ -554,6 +568,13 @@ pub enum EngineEvent<'a> {
         /// What the target gives, until the numbers live in the definition's free fields (cut 5, step 5).
         gather: Option<&'a WorkGather>,
     },
+    Make {
+        actor: &'a ScriptEntity,
+        station: &'a WorkTarget,
+        recipe: &'a WorkRecipe,
+        /// How many were asked for; `None` is as many as there are ingredients for.
+        amount: Option<u32>,
+    },
 }
 
 /// What a gatherable target gives and needs, as keys and numbers the script reads as `event.gather`.
@@ -565,6 +586,26 @@ pub struct WorkGather {
     pub item: String,
     pub tool: Option<String>,
     pub chance: [u8; 2],
+}
+
+/// A recipe as the script reads it in `event.recipe`, until it lives in the definition's free fields (cut 5, step 5).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WorkRecipe {
+    pub stat: String,
+    pub level: u8,
+    pub xp: u32,
+    /// `(item key, how many)`.
+    pub inputs: Vec<(String, u32)>,
+    pub output: String,
+    pub count: u32,
+    pub burns: Option<WorkBurn>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WorkBurn {
+    pub item: String,
+    pub chance: u8,
+    pub stops: u8,
 }
 
 /// What a player is working at: a creature (a fishing spot), or a placed object.
@@ -582,6 +623,7 @@ impl EngineEvent<'_> {
             EngineEvent::Deal { .. } => EventKind::Deal,
             EngineEvent::Eat { .. } => EventKind::Eat,
             EngineEvent::Work { .. } => EventKind::Work,
+            EngineEvent::Make { .. } => EventKind::Make,
         }
     }
 
@@ -592,7 +634,8 @@ impl EngineEvent<'_> {
             EngineEvent::Hit { target, .. } => target,
             EngineEvent::Deal { actor, .. }
             | EngineEvent::Eat { actor, .. }
-            | EngineEvent::Work { actor, .. } => actor,
+            | EngineEvent::Work { actor, .. }
+            | EngineEvent::Make { actor, .. } => actor,
         }
     }
 }
@@ -1076,16 +1119,16 @@ impl ScriptHost {
         named.map_or_else(String::new, |n| n.0.clone())
     }
 
-    /// The handler for work at this target: its own `work:<key>`, then `work:*`.
-    fn work_handler(&self, target: &WorkTarget) -> Option<&Function> {
+    /// The handler for `work` or `make` at this target: its own `<kind>:<key>`, then `<kind>:*`.
+    fn work_handler(&self, kind: EventKind, target: &WorkTarget) -> Option<&Function> {
         let events = &self.registry.events;
-        let own = events.get(&format!("work:{}", self.work_who(target)));
-        own.or_else(|| events.get("work:*"))
+        let own = events.get(&format!("{}:{}", kind.word(), self.work_who(target)));
+        own.or_else(|| events.get(&format!("{}:*", kind.word())))
     }
 
-    /// Whether a handler is bound to work at this target.
-    pub fn has_work(&self, target: &WorkTarget) -> bool {
-        self.work_handler(target).is_some()
+    /// Whether a handler is bound to `kind` (`work` or `make`) at this target.
+    pub fn has_work(&self, kind: EventKind, target: &WorkTarget) -> bool {
+        self.work_handler(kind, target).is_some()
     }
 
     /// Whether a handler is bound to `kind` for this creature (`None` for a player).
@@ -1097,7 +1140,13 @@ impl ScriptHost {
     pub fn start_event(&self, event: &EngineEvent) -> Option<Script> {
         let owner = event.owner();
         let (handler, who) = match event {
-            EngineEvent::Work { target, .. } => (self.work_handler(target)?, self.work_who(target)),
+            EngineEvent::Work { target, .. }
+            | EngineEvent::Make {
+                station: target, ..
+            } => (
+                self.work_handler(event.kind(), target)?,
+                self.work_who(target),
+            ),
             _ => (
                 self.event_handler(event.kind(), owner.def)?,
                 self.event_who(owner.def),
@@ -1149,20 +1198,7 @@ impl ScriptHost {
                     gather,
                 } => {
                     table.set("actor", self.entity(lua, actor, true)?)?;
-                    let handle = match target {
-                        WorkTarget::Npc(npc) => self.entity(lua, npc, false)?,
-                        WorkTarget::Object { def, placed } => {
-                            let handle = self.handle(lua, 0, "object", *def)?;
-                            handle.set("x", placed.x)?;
-                            handle.set("y", placed.y)?;
-                            handle.set("level", placed.level)?;
-                            handle.set("rot", placed.rot)?;
-                            handle.set("width", placed.width)?;
-                            handle.set("length", placed.length)?;
-                            handle
-                        }
-                    };
-                    table.set("target", handle)?;
+                    table.set("target", self.work_target(lua, target)?)?;
                     table.set("option", option)?;
                     if let Some(gather) = gather {
                         let given = lua.create_table()?;
@@ -1176,8 +1212,36 @@ impl ScriptHost {
                         table.set("gather", given)?;
                     }
                 }
+                EngineEvent::Make {
+                    actor,
+                    station,
+                    recipe,
+                    amount,
+                } => {
+                    table.set("actor", self.entity(lua, actor, true)?)?;
+                    table.set("target", self.work_target(lua, station)?)?;
+                    table.set("recipe", recipe_table(lua, recipe)?)?;
+                    table.set("amount", amount)?;
+                }
             }
             Ok(vec![Value::Table(table)])
+        })
+    }
+
+    /// The handle of what is worked at.
+    fn work_target(&self, lua: &Lua, target: &WorkTarget) -> mlua::Result<mlua::Table> {
+        Ok(match target {
+            WorkTarget::Npc(npc) => self.entity(lua, npc, false)?,
+            WorkTarget::Object { def, placed } => {
+                let handle = self.handle(lua, 0, "object", *def)?;
+                handle.set("x", placed.x)?;
+                handle.set("y", placed.y)?;
+                handle.set("level", placed.level)?;
+                handle.set("rot", placed.rot)?;
+                handle.set("width", placed.width)?;
+                handle.set("length", placed.length)?;
+                handle
+            }
         })
     }
 
@@ -1279,6 +1343,31 @@ impl ScriptHost {
             },
         }
     }
+}
+
+fn recipe_table(lua: &Lua, recipe: &WorkRecipe) -> mlua::Result<mlua::Table> {
+    let given = lua.create_table()?;
+    given.set("stat", recipe.stat.as_str())?;
+    given.set("level", recipe.level)?;
+    given.set("xp", recipe.xp)?;
+    let inputs = lua.create_table()?;
+    for (item, count) in &recipe.inputs {
+        inputs.set(item.as_str(), *count)?;
+    }
+    inputs.set_readonly(true);
+    given.set("inputs", inputs)?;
+    given.set("output", recipe.output.as_str())?;
+    given.set("count", recipe.count)?;
+    if let Some(burns) = &recipe.burns {
+        let left = lua.create_table()?;
+        left.set("item", burns.item.as_str())?;
+        left.set("chance", burns.chance)?;
+        left.set("stops", burns.stops)?;
+        left.set_readonly(true);
+        given.set("burns", left)?;
+    }
+    given.set_readonly(true);
+    Ok(given)
 }
 
 /// `on_npc` or `on_object`: register a handler for one option of one kind of thing, while loading.
@@ -1515,6 +1604,10 @@ fn sandbox(
                     return fail(format!(
                         "work is for object.<key>, npc.<key> or *, not {who}"
                     ));
+                }
+            } else if kind == "make" {
+                if who != "*" && !(who.starts_with("object.") && named.contains_key(&who)) {
+                    return fail(format!("make is for object.<key> or *, not {who}"));
                 }
             } else if who != "player" && who != "*" {
                 if !who.starts_with("npc.") {

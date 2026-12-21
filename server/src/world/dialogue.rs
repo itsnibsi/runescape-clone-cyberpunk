@@ -452,6 +452,9 @@ impl World {
             Request::Exchange { take, give, held } => {
                 Answer::Yes(self.exchange(id, held, &take, &give))
             }
+            Request::Fits { take, give, held } => {
+                Answer::Yes(self.exchanged(id, held, &take, &give).is_some())
+            }
             Request::Var { var, default } => Answer::Number(self.var(id, var, default)),
             Request::SetVar {
                 var,
@@ -539,22 +542,19 @@ impl World {
         held.iter().flatten().any(|s| s.item == item)
     }
 
-    /// Take and give for a script: all of it, saved at once, or nothing.
-    fn exchange(
-        &mut self,
+    /// The row an exchange would leave, if it can happen at all.
+    fn exchanged(
+        &self,
         id: PlayerId,
         held: Held,
         take: &[(u32, u32)],
         give: &[(u32, u32)],
-    ) -> bool {
+    ) -> Option<Container> {
         let stacks_all = held == Held::Bank && self.layout.bank_stacks_all;
-        let Some(player) = self.players.get_mut(&id) else {
-            return false;
-        };
-        let mut inventory = row(player, held).clone();
+        let mut inventory = row(self.players.get(&id)?, held).clone();
         for &(item, count) in take {
             if count_in(&inventory, item) < u64::from(count) {
-                return false;
+                return None;
             }
             let mut left = count;
             for slot in inventory.items() {
@@ -566,29 +566,53 @@ impl World {
         for &(item, count) in give {
             let stackable = stacks_all || self.item_info.get(&item).is_some_and(|i| i.stackable);
             if !inventory.add(item, count, stackable) {
-                return false;
+                return None;
             }
         }
+        Some(inventory)
+    }
+
+    /// Take and give for a script: all of it, or nothing. It is saved at once; in a work run, when the run next waits
+    /// or ends, so that the items, the XP and the vars of a turn are saved together.
+    fn exchange(
+        &mut self,
+        id: PlayerId,
+        held: Held,
+        take: &[(u32, u32)],
+        give: &[(u32, u32)],
+    ) -> bool {
+        let Some(after) = self.exchanged(id, held, take, give) else {
+            return false;
+        };
         if take.is_empty() && give.is_empty() {
             return true;
         }
-        *row_mut(player, held) = inventory;
+        let Some(player) = self.players.get_mut(&id) else {
+            return false;
+        };
+        *row_mut(player, held) = after;
         match held {
             Held::Bank => player.bank_dirty = true,
             _ => player.inventory_dirty = true,
         }
-        let mut save = save_of(player);
+        let (tick, character_id) = (self.tick, Some(player.character_id));
+        let reason = self.turn.as_ref().map_or("script", |turn| turn.reason);
         let taken = take.iter().map(|&(item, n)| (item, -i64::from(n)));
         let given = give.iter().map(|&(item, n)| (item, i64::from(n)));
-        save.audit
-            .extend(taken.chain(given).map(|(item, count)| AuditEntry {
-                tick: self.tick,
-                character_id: Some(player.character_id),
-                item,
-                count,
-                reason: "script",
-            }));
-        self.saves.push(save);
+        let entries = taken.chain(given).map(|(item, count)| AuditEntry {
+            tick,
+            character_id,
+            item,
+            count,
+            reason,
+        });
+        if let Some(turn) = self.turn.as_mut() {
+            turn.audit.extend(entries);
+        } else {
+            let mut save = save_of(player);
+            save.audit.extend(entries);
+            self.saves.push(save);
+        }
         true
     }
 }

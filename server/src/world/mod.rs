@@ -68,6 +68,8 @@ mod items_tests;
 #[cfg(test)]
 mod jump_tests;
 #[cfg(test)]
+mod make_script_tests;
+#[cfg(test)]
 mod make_tests;
 pub mod npc;
 #[cfg(test)]
@@ -264,6 +266,8 @@ pub struct World {
     talks_closed: Vec<PlayerId>,
     /// Scripts the world ended that an `interrupt` handler may still answer: who, the event key, why.
     interrupted: Vec<(PlayerId, String, &'static str)>,
+    /// The exchanges of the work run that is executing, not yet saved.
+    turn: Option<runs::Turn>,
     /// The most wall-clock time one tick may spend resuming scripts (ADR 0032). One resume always runs.
     script_budget: std::time::Duration,
     /// When this tick began, and how many scripts it has resumed since.
@@ -380,6 +384,7 @@ impl World {
             talks: BTreeMap::new(),
             talks_closed: Vec::new(),
             interrupted: Vec::new(),
+            turn: None,
             script_budget: dialogue::SCRIPT_BUDGET,
             script_clock: std::time::Instant::now(),
             script_runs: 0,

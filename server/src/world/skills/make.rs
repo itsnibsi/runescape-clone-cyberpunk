@@ -110,6 +110,10 @@ impl World {
         lead: u64,
         out: &mut Vec<Outbound>,
     ) {
+        // A script that takes the making does it all: the checks, the turns and what comes of them.
+        if self.raise_make(id, station, recipe, amount) {
+            return;
+        }
         let Some(wanted) = self.recipes.get(&recipe) else {
             return;
         };

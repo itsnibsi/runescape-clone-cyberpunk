@@ -12,7 +12,7 @@ data = { turn_beats = 4, gather = "Salvage", verb = "salvage", start = "You star
 name = "Fabrication"
 order = 1
 group = "making"
-data = { turn_beats = 4, make = "Fabricate", verb = "make", counted = true }
+data = { turn_beats = 4, make = "Fabricate", verb = "make", counted = true, start = "You start fabricating.", got = "You make {a_item}." }
 
 [stat.fishing]
 name = "Fishing"
@@ -24,7 +24,7 @@ data = { turn_beats = 4, gather = "Fish", verb = "catch", start = "You start fis
 name = "Cooking"
 order = 3
 group = "making"
-data = { turn_beats = 3, make = "Cook", verb = "cook" }
+data = { turn_beats = 3, make = "Cook", verb = "cook", start = "You start cooking.", got = "You cook {a_item}.", burnt = "You burn the {item}." }
 
 [stat.attack]
 name = "Attack"

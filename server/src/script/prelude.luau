@@ -51,6 +51,11 @@ function room(item)
     return yield("room", item)
 end
 
+-- Whether `exchange(trade)` would go through; nothing changes.
+function fits(trade)
+    return yield("fits", trade)
+end
+
 -- Whether `item` is carried or worn: what a task needs in hand.
 function tool(item)
     return yield("tool", item)
@@ -180,9 +185,9 @@ function on_event(key, run)
     elseif kind == "object" then
         return on_object(def, option, run)
     end
-    -- What the engine raises: `swing:<npc>`, `swing:player`, `hit:*`, `work:<object or npc>`, `work:*`...
+    -- What the engine raises: `swing:<npc>`, `swing:player`, `hit:*`, `work:<object or npc>`, `make:<object>`...
     local event, who = string.match(key, "^(%a+):(.+)$")
-    if event == "swing" or event == "hit" or event == "deal" or event == "eat" or event == "work" then
+    if event == "swing" or event == "hit" or event == "deal" or event == "eat" or event == "work" or event == "make" then
         return on_engine_event(event, who, run)
     end
     error("unknown event key " .. key)

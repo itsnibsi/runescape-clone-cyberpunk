@@ -6,7 +6,7 @@ updated: 2026-12-21
 ---
 # Cut 5: gathering and making as a work-loop script
 
-Status: approved 2026-12-21 (Make window message stays as it is); steps 1 to 3 done, step 4 next. Touches the protocol and the Make window, so it was yours to
+Status: approved 2026-12-21 (Make window message stays as it is); steps 1 to 4 done, step 5 next. Touches the protocol and the Make window, so it was yours to
 approve. Cut 5 of `2026-12-21-rework.md`, ADR 0032 section 6. No save compatibility needed. Stands on cut 4's runs,
 `wait_ticks`, `interrupt`, formulas and the combat scripts as the pattern.
 
@@ -66,3 +66,6 @@ smokes at step 6, then one play check by you (salvage, fish, cook, make, walk aw
 - 2026-12-21: approved (Make window message stays). Step 1 done: `world/work_golden_tests.rs` records seeded salvaging, fishing, cooking (burns) and fabricating runs and the two chance tables from the Rust rules.
 - 2026-12-21: step 2 done: `work:<object or npc key|*>` event and the work run (owned by the player, ended by `end_work` on a new order or a fight, or when its target goes), verbs `animate`, `room`, `tool`, and `*` for `on_npc`/`on_object`. Raised only when a script is bound; with none the Rust turn clock still runs, so goldens are untouched. `work_event_tests.rs`.
 - 2026-12-21: step 3 done: `skills/gather.luau` salvages and fishes (checks, chance, item, XP, record, full-pack stop); lines and turn length are stat `data` (`start`, `got`, `turn_beats`). The work event carries `gather` (the scene's numbers as keys: a bridge until step 5 moves them to free fields). A test runs the same seeded world on the Rust clock and on the script, over seven cases, and they match message for message, tick for tick, with XP and the record. With scripts bound (the shipped game) the Rust turn clock no longer runs for gathers; it stays only for script-less test worlds until step 5.
+- 2026-12-21: fixed a step 3 bug: a gather run outlived a teleport, a tram ride and a spot moving on, and a hit pulled a player at work into a fight. `end_work` is now the one way work stops.
+- 2026-12-21: step 4 done: `skills/make.luau` cooks and fabricates through the `make:<station>` event (a work run; `recipe` carries the numbers until step 5), new verb `fits`, shared `words.luau`. A turn's items, XP and record are one save, audited `craft` or `gather`. The window is still opened by the engine (`makes`, `only_use`, `make_problem` read the typed recipes); step 5 has to replace those. A parity test runs 16 stories on the Rust clock and on the script: same messages, windows, saves and ticks.
+- Step 5 note: the golden `digest` values include the Rust turn clock, so they will change when it is deleted; messages, items and XP must not.
