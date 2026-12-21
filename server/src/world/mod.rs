@@ -94,6 +94,8 @@ mod skills;
 mod skills_tests;
 mod station;
 #[cfg(test)]
+mod trade_golden_tests;
+#[cfg(test)]
 mod work_event_tests;
 #[cfg(test)]
 mod work_fixture;

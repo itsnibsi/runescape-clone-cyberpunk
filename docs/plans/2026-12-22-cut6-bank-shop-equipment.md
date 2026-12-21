@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: in-progress
 milestone: m4
 depends: [2026-12-21-cut5-work-to-luau.md]
 updated: 2026-12-22
 ---
 # Cut 6: bank, shops and equipment on containers and scripts
 
-Status: proposed, waiting for your approval. Items and economy, so risky: tests first, one review of the diff. Cut 6
+Status: approved 2026-12-22 with the recommended choices. Items and economy, so risky: tests first, one review of the diff. Cut 6
 of `2026-12-21-rework.md`, ADR 0032 sections 4 to 6. No save compatibility needed.
 
 ## Goal
@@ -55,3 +55,4 @@ New shops or items as content, bank tabs or search, generic container messages a
 and the recovery cache's own rules (cut 7).
 
 ## Log
+- 2026-12-22: approved (client keeps its own price copy; restock numbers in shops.toml; gear bonuses wait for cut 7). Step 1 done: `world/trade_golden_tests.rs`, five stories fingerprinted from the Rust rules.
