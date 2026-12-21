@@ -272,10 +272,9 @@ pub struct World {
     interrupted: Vec<(PlayerId, String, &'static str)>,
     /// The exchanges of the work run that is executing, not yet saved.
     turn: Option<runs::Turn>,
-    /// The most wall-clock time one tick may spend resuming scripts (ADR 0032). One resume always runs.
-    script_budget: std::time::Duration,
-    /// When this tick began, and how many scripts it has resumed since.
-    script_clock: std::time::Instant,
+    /// The most scripts one tick may resume (ADR 0032). One always runs.
+    script_budget: u32,
+    /// How many scripts this tick has resumed.
     script_runs: u32,
     /// Resumes put off to a later tick because the budget was spent, over the whole run.
     script_deferred: u64,
@@ -390,7 +389,6 @@ impl World {
             interrupted: Vec::new(),
             turn: None,
             script_budget: dialogue::SCRIPT_BUDGET,
-            script_clock: std::time::Instant::now(),
             script_runs: 0,
             script_deferred: 0,
             runs: BTreeMap::new(),
@@ -424,7 +422,6 @@ impl World {
     pub fn tick(&mut self, inputs: Vec<WorldInput>) -> Vec<Outbound> {
         self.tick += 1;
         self.clock.start();
-        self.script_clock = std::time::Instant::now();
         self.script_runs = 0;
         let mut out = Vec::new();
         for player in self.players.values_mut() {

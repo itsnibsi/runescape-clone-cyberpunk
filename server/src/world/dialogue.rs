@@ -16,8 +16,9 @@ use shared::protocol::{ClientMessage, DialogueOption, ServerMessage};
 /// script could keep the tick for ever by asking.
 pub(super) const MAX_REQUESTS: usize = 100;
 
-/// How long one tick may spend resuming scripts before the rest wait for the next (ADR 0032).
-pub(super) const SCRIPT_BUDGET: std::time::Duration = std::time::Duration::from_millis(4);
+/// How many scripts one tick may resume before the rest wait for the next (ADR 0032). A count and not a time, so that
+/// the same world does the same thing on any machine.
+pub(super) const SCRIPT_BUDGET: u32 = 500;
 
 // The locked options of one choice are the bits of a `u8`.
 const _: () = assert!(crate::script::MAX_OPTIONS <= 8);
@@ -109,8 +110,8 @@ impl World {
             .unwrap_or_default()
     }
 
-    /// Set how long a tick may spend resuming scripts; one resume always runs.
-    pub fn set_script_budget(&mut self, budget: std::time::Duration) {
+    /// Set how many scripts a tick may resume; one always runs.
+    pub fn set_script_budget(&mut self, budget: u32) {
         self.script_budget = budget;
     }
 
@@ -124,10 +125,10 @@ impl World {
         self.script_deferred
     }
 
-    /// Whether this tick has used its share of time for scripts. The first resume of a tick is never refused, so that
-    /// a budget too small for anything still lets one script a tick through.
+    /// Whether this tick has resumed its share of scripts. The first resume of a tick is never refused, so that even a
+    /// budget of none lets one script a tick through.
     pub(super) fn script_over_budget(&self) -> bool {
-        self.script_runs > 0 && self.script_clock.elapsed() >= self.script_budget
+        self.script_runs > 0 && self.script_runs >= self.script_budget
     }
 
     /// Whether `::reload` was used since the last call.

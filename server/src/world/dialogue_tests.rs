@@ -901,7 +901,7 @@ on_event('interrupt', function(e) message('a') wait_ticks(3) message('b') end)";
 fn two_waiters_due_in_one_tick_with_no_budget_left_run_on_consecutive_ticks() {
     let mut t = Town::new(Some(PAUSES));
     let (a, b) = (t.join(), t.join());
-    t.w.world.set_script_budget(std::time::Duration::ZERO);
+    t.w.world.set_script_budget(0);
     let entity = t.npc("Mara");
     let touch = ClientMessage::InteractNpc {
         entity,

@@ -243,10 +243,9 @@ run next waits or ends, so a turn is written together.
 | One line, message or choice | 500 characters |
 | Choices | 5 |
 
-**Time per tick.** Scripts have a 4 ms allowance, measured from the start of the tick and enforced once one script has
-run in it. After that, waiting conversations, runs and due timers are left for the next tick, a swing or ability is
+**Scripts per tick.** A tick resumes at most 500 scripts. After that, waiting conversations, runs and due timers are left for the next tick, a swing or ability is
 tried again next tick, and the server logs `script_deferred`. The first run of any other new handler, and interrupts,
-are never put off. This reads the wall clock, the one exception to determinism.
+are never put off. It is a count, not a time, so it behaves the same on any machine.
 
 **Errors.** A runtime error, a bad argument, a verb in the wrong place or a broken limit ends that handler: its window
 closes or its run is dropped, and the server logs why. Everything else carries on. `pcall` cannot save a script that is

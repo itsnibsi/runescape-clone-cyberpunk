@@ -60,7 +60,8 @@ Combat formulas, the work loop (gather, make), banks, shops, equipment bonuses, 
 
 ### 7. Safety and speed
 Sandboxed Luau, no `os`, `io`, `math.random`; 100,000 interrupts per resume, 100 requests per wait, 32 MiB, 500
-characters per line (today's limits). New: a per-tick script budget (start at 4 ms; a tick over it defers the
+characters per line (today's limits). New: a per-tick script budget (500 resumes; it was 4 ms of wall clock until 2026-12-22,
+which let a busy machine change what a seeded tick did; a tick over it defers the
 remaining resumes to the next tick and logs `script_deferred`) and a visible profile per script in `::trace`.
 Hot reload of scripts between ticks as today; **defs reload too** (needed for the data editor), also between ticks, with
 a content-check pass first and the old defs kept when it fails.

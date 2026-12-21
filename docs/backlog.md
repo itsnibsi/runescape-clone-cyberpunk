@@ -181,7 +181,7 @@ Ship tests that pin the shipped map and recipes (`world/scene.rs`), so that addi
 Split `client/scripts/world_view.gd` (events, then overlays, then UI building).
 
 **Faults:** a run past 100 requests ends with no log; a new event is dropped while the owner has a waiting run of that
-kind; the script budget counts the whole tick; `deal:npc.*` and `eat:npc.*` load but never fire; the level-up card is
+kind; `deal:npc.*` and `eat:npc.*` load but never fire; the level-up card is
 raised by parsing chat text (`ui/banner.gd`); the gear tooltip treats a missing speed as 0; `studio check --changed`
 skips `tools/sim`.
 

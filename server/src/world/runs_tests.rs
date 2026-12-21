@@ -11,7 +11,6 @@ use shared::content::Content;
 use shared::protocol::HitKind;
 use shared::stats::StatId;
 use std::path::PathBuf;
-use std::time::Duration;
 
 fn host(code: &str) -> ScriptHost {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
@@ -256,7 +255,7 @@ fn replacing_the_scripts_drops_what_was_winding_up() {
 
 #[test]
 fn when_the_budget_is_spent_the_rest_swing_next_tick_and_nobody_is_dropped() {
-    let swings = |budget: Option<Duration>| {
+    let swings = |budget: Option<u32>| {
         let fight = Fight {
             health: 1_000_000,
             leash: 30,
@@ -296,7 +295,7 @@ fn when_the_budget_is_spent_the_rest_swing_next_tick_and_nobody_is_dropped() {
     let (normal, _, deferred) = swings(None);
     assert_eq!(deferred, 0);
     assert!(normal.iter().all(|&n| n >= 5), "{normal:?}");
-    let (starved, worst, deferred) = swings(Some(Duration::ZERO));
+    let (starved, worst, deferred) = swings(Some(0));
     assert!(deferred > 0);
     assert_eq!(worst, 1, "one script a tick");
     assert!(

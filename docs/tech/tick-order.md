@@ -3,7 +3,7 @@
 Code: `World::tick` in `server/src/world/mod.rs`. One tick is 100 ms (`shared::constants::TICK_MS`); a **beat** is 6 ticks
 (`TICKS_PER_BEAT`, ADR 0010). A tick is deterministic for a given world state and input list: players are processed in
 `PlayerId` order, collections are ordered (`BTreeMap`), and one seeded RNG (`WorldConfig::seed`) is drawn in a fixed
-order. The exception is the script budget, which reads a clock: over 4 ms a tick, resumes wait for the next one.
+order. The script budget is a count of resumes (500 a tick), so it does not depend on the machine.
 
 ## Stages, in order
 
