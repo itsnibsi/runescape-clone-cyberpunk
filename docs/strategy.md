@@ -36,11 +36,9 @@ tick 26 of 32 ms at 500 players, so it was fixed (ADR 0030); that is the last mu
 readiness, rate limiting, account services and reconnect are removed from the active backlog until a second human is
 about to play. Revisit if multiplayer becomes a dated goal.
 
-**D3. Do not rewrite the server into the client process yet.** The backlog's 5.5 s "login" is unexplained. What was
-seen on 2026-12-21 (debug server, a busy machine): the server takes about 1.4 s to load content before it listens, and
-the client reports 2.8 s to "server started and connected". That is a hypothesis for a build-profile and content-load
-cost, not proof the TCP hop matters. Measure a release server first (`docs/tech/performance.md`); if the child process
-costs under a second there is nothing to win. Revisit if a release-mode start is still over 2 s.
+**D3. Do not rewrite the server into the client process.** Measured (ADR 0031): the server listens in **160 ms** in a
+release build and 1.4 s in a debug build; the cost is parsing content unoptimised, not the child process. Keep the
+process, use `studio play --fast` (release server) for playtests. Revisit if a release start exceeds 1 s.
 
 **D4. `main` is always green, and the client is part of "green".** Added `studio check --godot` so the same checks CI
 runs are one local command (section 3). The rule "iterate without running checks" is removed from `CLAUDE.md`.

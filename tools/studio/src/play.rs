@@ -27,7 +27,14 @@ pub fn import_args(root: &Path) -> Vec<String> {
     ]
 }
 
+/// Godot's first import in a fresh checkout does not write every `.import` file (a font then fails to load); a second
+/// pass does. Running it twice costs seconds on an up-to-date project.
 fn import(binary: &str, root: &Path) -> Result<(), String> {
+    import_once(binary, root)?;
+    import_once(binary, root)
+}
+
+fn import_once(binary: &str, root: &Path) -> Result<(), String> {
     let status = Command::new(binary)
         .args(import_args(root))
         .stdin(Stdio::null())
@@ -97,11 +104,35 @@ pub fn split_godot(rest: &[String]) -> (Option<String>, Vec<String>) {
     }
 }
 
+/// `--fast` takes the release server: it listens in about 0.16 s, where the debug one takes about 1.4 s to parse
+/// content (measured 2026-12-21, `docs/tech/performance.md`). Returns whether it was asked for, and the other arguments.
+pub fn split_fast(rest: &[String]) -> (bool, Vec<String>) {
+    let fast = rest.iter().any(|a| a == "--fast");
+    (
+        fast,
+        rest.iter().filter(|a| *a != "--fast").cloned().collect(),
+    )
+}
+
+/// The `--server=` argument for the release server.
+pub fn fast_server_arg() -> String {
+    let exe = if cfg!(windows) { ".exe" } else { "" };
+    format!("--server=../target/release/server{exe}")
+}
+
 /// Builds, then starts Godot and returns without waiting for it. True when something failed.
 pub fn run(root: &Path, rest: &[String]) -> bool {
     let (chosen, rest) = split_godot(rest);
+    let (fast, mut rest) = split_fast(&rest);
     if crate::check::run_all(root, &crate::check::build_steps(), false) {
         return true;
+    }
+    if fast {
+        if crate::check::run_all(root, &crate::check::fast_server_steps(), false) {
+            return true;
+        }
+        // The game's own arguments come after the debug server path, so this one wins.
+        rest.insert(0, fast_server_arg());
     }
     let binary = chosen.unwrap_or_else(crate::godot::godot_binary);
     if let Err(message) = import(&binary, root) {
@@ -139,6 +170,15 @@ mod tests {
         assert_eq!(args[0], "--headless");
         assert!(args[2].replace('\\', "/").ends_with("p/client"));
         assert_eq!(args[3], "--import");
+    }
+
+    #[test]
+    fn fast_is_taken_out_of_the_game_arguments_and_points_at_the_release_server() {
+        let (fast, others) = split_fast(&["--at=market".to_string(), "--fast".to_string()]);
+        assert!(fast);
+        assert_eq!(others, ["--at=market"]);
+        assert!(!split_fast(&[]).0);
+        assert!(fast_server_arg().starts_with("--server=../target/release/server"));
     }
 
     #[test]

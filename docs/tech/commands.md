@@ -54,7 +54,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 
 ## Build and play
 - `studio build` (server and client extension), or `cargo build -p server -p client-ext`; then F5 in Godot on
-  `client/`, or `studio play [--godot <exe>] [game args]` (imports new assets first; after a pull, plain F5 may show pink boxes until
+  `client/`, or `studio play [--fast] [--godot <exe>] [game args]` (`--fast` uses the release server, which listens in 0.16 s against 1.4 s for the debug one; imports new assets first, twice, because a fresh checkout needs two passes; after a pull, plain F5 may show pink boxes until
   the editor or `play` has). `studio edit` opens the editor on `client/`.
 - Server alone: `cargo run -p server -- --port 0 [--db <path>|:memory:] [--content <dir>] [--exit-on-stdin-close] [--dev]`
   prints `LISTENING 127.0.0.1:<port>`; `--dev` allows the `::` commands and rereads edited scripts; `RUST_LOG=debug`

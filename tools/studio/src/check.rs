@@ -131,6 +131,16 @@ pub fn godot_steps() -> Vec<Step> {
     steps
 }
 
+/// The release server that `studio play --fast` starts the game with.
+pub fn fast_server_steps() -> Vec<Step> {
+    vec![step(
+        "build-release-server",
+        "cargo",
+        &["build", "--release", "-p", "server"],
+        false,
+    )]
+}
+
 pub fn build_steps() -> Vec<Step> {
     vec![step(
         "build",

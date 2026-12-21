@@ -21,7 +21,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
                                               starter content that passes content-check (a quest is data + script + scenario)
   studio plans [--open]                       every plan in docs/plans with its frontmatter status
   studio doctor [--strict] [--json]           installed tool versions against the pins in .github/workflows/ci.yml
-  studio play [--godot <exe>] [game args]     build, then start the game as F5 does
+  studio play [--fast] [--godot <exe>] [game args]  build, then start the game as F5 does (--fast: release server, starts in 0.16 s)
   studio edit [--godot <exe>]                 open the Godot editor on the client project
   studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|workbench|world|shot|arena|route (shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> draws the contact sheet)";
 

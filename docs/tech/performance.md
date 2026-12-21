@@ -78,3 +78,13 @@ Per tick at 500 players: about 2 570 messages and 150 kB (1.5 MB/s) outbound; en
   stages are cheap per player but unmeasured at scale. Persistence is off the tick thread (ADR 0006).
 - The load is one town's worth of content; a world with many more creatures raises the NPC stage linearly (about
   2 us per creature per tick today).
+
+## Start-up (measured 2026-12-21, ADR 0031)
+Spawn to `LISTENING`, three runs each: **release 160 ms, debug 1.4 s**. Content parsing in an unoptimised build is the
+cost; the TCP hop is not. `studio play --fast` launches the game with the release server. Optimising dependencies in
+the dev profile only got 1.4 s to 1.2 s and added a 4 minute first build, so it is not used.
+
+## Verified independently
+The numbers in the results table were re-run by the lead on the merged tree (release, same machine): 500 players mean
+10.9 ms, p99 14.3 ms; 200 players 2.9 ms; digests are stable between runs.
+
