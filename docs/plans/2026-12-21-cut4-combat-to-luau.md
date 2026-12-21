@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: playtest
 milestone: m4
 depends: [2026-12-21-rework.md]
 updated: 2026-12-21
