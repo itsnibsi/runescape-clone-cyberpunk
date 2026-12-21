@@ -16,6 +16,9 @@ func run(_args: PackedStringArray) -> void:
 	var bare: Variant = _theme()
 	if not (bare is String and bare.is_empty()):
 		return _fail(str(bare))
+	var unread: Variant = _load_skills()
+	if not (unread is String and unread.is_empty()):
+		return _fail(str(unread))
 	var blank: Variant = _icons()
 	if not (blank is String and blank.is_empty()):
 		return _fail(str(blank))
@@ -1135,6 +1138,33 @@ func _stop_spacing() -> Variant:
 	return "" if got == wanted else "departure stops were spread as %s" % [got]
 
 ## The pointer says what a click would do, and every picture it can show has something drawn beside the arrow.
+## Skills' blurbs, pictures and work pointers come from content, as the world loads it.
+func _load_skills() -> Variant:
+	var library: RefCounted = ClassDB.instantiate("ContentLibrary")
+	if not library.load(ProjectSettings.globalize_path("res://").path_join("../content")):
+		return "content: %s" % library.last_error()
+	var book: GDScript = load("res://scripts/ui/skill_book.gd")
+	var icons: GDScript = load("res://scripts/ui/skill_icon.gd")
+	var cursors: GDScript = load("res://scripts/cursors.gd")
+	var foraging := {"name": "Foraging", "about": "Pick what grows.", "icon": "", "gather": "Forage", "make": "Dry"}
+	book.use_list([foraging])
+	var added: Control = icons.new("Foraging")
+	var got := [book.about("Foraging"), added.art(), cursors.kind_of("Forage"), cursors.kind_of("Dry")]
+	added.free()
+	if got != ["Pick what grows.", icons.PLAIN, "work", "work"]:
+		return "a skill from data alone shows %s" % [got]
+	book.load_from(library)
+	for skill: Dictionary in library.skills():
+		var icon: Control = icons.new(skill.name)
+		var art: String = icon.art()
+		icon.free()
+		if art == icons.PLAIN:
+			return "%s names no drawn picture: '%s'" % [skill.name, skill.icon]
+		for verb: String in [skill.gather, skill.make]:
+			if not verb.is_empty() and cursors.kind_of(verb) != "work":
+				return "%s does not show the work pointer" % verb
+	return ""
+
 func _cursor_kinds() -> Variant:
 	var cursors: GDScript = load("res://scripts/cursors.gd")
 	var got := ["Attack", "Talk to", "Pick up", "Salvage", "Examine"].map(func(verb: String) -> String: return cursors.kind_of(verb))

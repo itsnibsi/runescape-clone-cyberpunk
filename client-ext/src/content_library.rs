@@ -19,6 +19,34 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::time::Duration;
 
+/// How the client shows a stat: its name, and what the free `data` of its declaration says. Empty where it says nothing.
+#[derive(Debug, PartialEq, Eq)]
+struct SkillLook<'a> {
+    name: &'a str,
+    about: &'a str,
+    /// Names one of the client's drawn pictures.
+    icon: &'a str,
+    /// The menu options of what gathers or makes with this stat.
+    gather: &'a str,
+    make: &'a str,
+}
+
+fn skill_looks(defs: &Defs) -> Vec<SkillLook<'_>> {
+    defs.stats
+        .iter()
+        .map(|(key, def)| {
+            let data = |field: &str| defs.stat_text(key, field).unwrap_or_default();
+            SkillLook {
+                name: def.name.as_str(),
+                about: data("about"),
+                icon: data("icon"),
+                gather: data("gather"),
+                make: data("make"),
+            }
+        })
+        .collect()
+}
+
 #[derive(GodotClass)]
 #[class(tool, init, base = RefCounted)]
 pub struct ContentLibrary {
@@ -170,6 +198,24 @@ impl ContentLibrary {
     /// A stat's name as the player reads it; empty for a key that is not one.
     fn stat_name(&self, key: &str) -> &str {
         self.defs.stats.get(key).map_or("", |s| s.name.as_str())
+    }
+
+    /// Every stat as `{name, about, icon, gather, make}`, each "" where its declaration says nothing.
+    #[func]
+    fn skills(&self) -> VarArray {
+        skill_looks(&self.defs)
+            .into_iter()
+            .map(|skill| {
+                vdict! {
+                    "name" => skill.name,
+                    "about" => skill.about,
+                    "icon" => skill.icon,
+                    "gather" => skill.gather,
+                    "make" => skill.make,
+                }
+                .to_variant()
+            })
+            .collect()
     }
 
     /// What levels open, as `{skill, level, name}`, lowest levels first.
@@ -626,5 +672,52 @@ impl ContentLibrary {
     fn levels(&self) -> PackedInt64Array {
         let levels: std::collections::BTreeSet<i16> = self.squares.keys().map(|k| k.2).collect();
         levels.into_iter().map(i64::from).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(
+        clippy::unwrap_used,
+        reason = "test code: a panic is the failure report"
+    )]
+    use super::*;
+    use shared::content::{DataValue, StatDef};
+
+    fn shipped() -> Defs {
+        load_defs(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../content")).unwrap()
+    }
+
+    #[test]
+    fn every_shipped_skill_has_a_blurb_and_a_picture() {
+        let defs = shipped();
+        let looks = skill_looks(&defs);
+        assert_eq!(looks.len(), defs.stats.len());
+        for skill in looks {
+            assert!(!skill.about.is_empty(), "{} has no about", skill.name);
+            assert!(!skill.icon.is_empty(), "{} has no icon", skill.name);
+        }
+    }
+
+    #[test]
+    fn a_skill_declared_in_data_alone_is_listed_with_what_it_says() {
+        let mut defs = shipped();
+        let mut added: StatDef = defs.stats["stat.fishing"].clone();
+        added.name = "Foraging".into();
+        added.data = [("about", "Pick what grows."), ("gather", "Forage")]
+            .into_iter()
+            .map(|(k, v)| (k.to_string(), DataValue::Text(v.to_string())))
+            .collect();
+        defs.stats.insert("stat.foraging".into(), added);
+        let looks = skill_looks(&defs);
+        let found = looks.iter().find(|s| s.name == "Foraging").unwrap();
+        let expected = SkillLook {
+            name: "Foraging",
+            about: "Pick what grows.",
+            icon: "",
+            gather: "Forage",
+            make: "",
+        };
+        assert_eq!(found, &expected);
     }
 }

@@ -1,45 +1,48 @@
 # Everything that levels. The engine keeps experience per stat and derives the level from the classic curve.
 # `data` holds what the work loop reads: `turn_beats` (how long one turn of the work takes), `gather` and `make` (the
-# menu option of a station that uses it), `start` and `got` (what a gathering says: `{item}` and `{a_item}` are the thing as it is spoken of), `verb` (what a level-up says the new things are for: "you can now <verb> ..."; default "use") and `counted` (what it opens is named with an article). Order is the order of the skills window. Hit points are a pool: Constitution's level is their maximum.
+# menu option of a station that uses it), `start` and `got` (what a gathering says: `{item}` and `{a_item}` are the thing as it is spoken of), `verb` (what a level-up says the new things are for: "you can now <verb> ..."; default "use") and `counted` (what it opens is named with an article). For the client: `about` is what hovering the skill says, `icon` names one of the pictures drawn in `client/scripts/ui/skill_icon.gd` (without one, or with a name it does not have, it gets a plain one); the `gather` and `make` options get the pointer for work. Order is the order of the skills window. Hit points are a pool: Constitution's level is their maximum.
 
 [stat.salvaging]
 name = "Salvaging"
 order = 0
 group = "gathering"
-data = { turn_beats = 4, gather = "Salvage", verb = "salvage", start = "You start salvaging.", got = "You salvage some {item}." }
+data = { turn_beats = 4, gather = "Salvage", verb = "salvage", start = "You start salvaging.", got = "You salvage some {item}.", icon = "pry_bar", about = "Pull useful metal and parts out of what was thrown away." }
 
 [stat.fabrication]
 name = "Fabrication"
 order = 1
 group = "making"
-data = { turn_beats = 4, make = "Fabricate", verb = "make", counted = true, start = "You start fabricating.", got = "You make {a_item}." }
+data = { turn_beats = 4, make = "Fabricate", verb = "make", counted = true, start = "You start fabricating.", got = "You make {a_item}.", icon = "hammer", about = "Turn salvage into things at a workbench." }
 
 [stat.fishing]
 name = "Fishing"
 order = 2
 group = "gathering"
-data = { turn_beats = 4, gather = "Fish", verb = "catch", start = "You start fishing.", got = "You catch {a_item}.", moved = "The fish have moved on." }
+data = { turn_beats = 4, gather = "Fish", verb = "catch", start = "You start fishing.", got = "You catch {a_item}.", moved = "The fish have moved on.", icon = "hook", about = "Take food out of the water." }
 
 [stat.cooking]
 name = "Cooking"
 order = 3
 group = "making"
-data = { turn_beats = 3, make = "Cook", verb = "cook", start = "You start cooking.", got = "You cook {a_item}.", burnt = "You burn the {item}." }
+data = { turn_beats = 3, make = "Cook", verb = "cook", start = "You start cooking.", got = "You cook {a_item}.", burnt = "You burn the {item}.", icon = "pot", about = "Make a catch safe to eat. Higher levels burn less." }
 
 [stat.attack]
 name = "Attack"
 order = 4
 group = "combat"
+data = { icon = "blade", about = "How often your hits land." }
 
 [stat.strength]
 name = "Strength"
 order = 5
 group = "combat"
+data = { icon = "fist", about = "How hard your hits can be." }
 
 [stat.defence]
 name = "Defence"
 order = 6
 group = "combat"
+data = { icon = "shield", about = "How often others miss you." }
 
 [stat.constitution]
 name = "Constitution"
@@ -47,8 +50,10 @@ order = 7
 group = "combat"
 start_level = 10
 pool = true
+data = { icon = "cross", about = "Your health: 10 for each level. Trained by dealing damage." }
 
 [stat.ranged]
 name = "Ranged"
 order = 8
 group = "combat"
+data = { icon = "sight", about = "How often your shots land and how hard. Trained by fighting with a gun." }

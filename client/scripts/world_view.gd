@@ -16,6 +16,7 @@ const ContextMenu := preload("res://scripts/context_menu.gd")
 const MessageBox := preload("res://scripts/message_box.gd")
 const ChatBox := preload("res://scripts/chat_box.gd")
 const Cursors := preload("res://scripts/cursors.gd")
+const SkillBook := preload("res://scripts/ui/skill_book.gd")
 const GroundMarker := preload("res://scripts/ground_marker.gd")
 const Minimap := preload("res://scripts/minimap.gd")
 const Horizon := preload("res://scripts/horizon.gd")
@@ -1939,6 +1940,7 @@ func _build_map() -> void:
 		map.library = library
 		_library = library
 		TileSpace.set_hills(library.hills())
+		SkillBook.load_from(library)
 		if not library.load_collision(path):
 			push_error("maps: %s" % library.last_error())
 	else:

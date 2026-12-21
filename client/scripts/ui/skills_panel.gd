@@ -8,24 +8,12 @@ const Text := preload("res://scripts/ui/widgets/text.gd")
 const Meter := preload("res://scripts/ui/widgets/meter.gd")
 const ItemCounts := preload("res://scripts/item_counts.gd")
 const SkillIcon := preload("res://scripts/ui/skill_icon.gd")
+const SkillBook := preload("res://scripts/ui/skill_book.gd")
 const ActionButton := preload("res://scripts/ui/widgets/action_button.gd")
 const ICON := 22.0
 const TILE_ICON := 24.0
 const COLUMNS := 4
 const BAR := 3.0
-## What each skill is for, said on hovering it.
-const ABOUT := {
-	"Salvaging": "Pull useful metal and parts out of what was thrown away.",
-	"Fabrication": "Turn salvage into things at a workbench.",
-	"Fishing": "Take food out of the water.",
-	"Cooking": "Make a catch safe to eat. Higher levels burn less.",
-	"Attack": "How often your hits land.",
-	"Strength": "How hard your hits can be.",
-	"Defence": "How often others miss you.",
-	"Constitution": "Your health: 10 for each level. Trained by dealing damage.",
-	"Ranged": "How often your shots land and how hard. Trained by fighting with a gun.",
-}
-
 ## A level on a ladder was chosen, or unchosen, as a goal to track.
 signal goal_toggled(skill: String, level: int)
 
@@ -315,7 +303,11 @@ func _paint_bar(on: Control, progress: float) -> void:
 	Meter.paint(on, progress, bar_color(progress))
 
 func _tip(skill: Dictionary) -> String:
-	var text: String = "%s\n%s\nXP: %s" % [skill.name, ABOUT.get(skill.name, ""), ItemCounts.grouped(skill.xp)]
+	var text: String = skill.name
+	var about := SkillBook.about(skill.name)
+	if not about.is_empty():
+		text += "\n" + about
+	text += "\nXP: %s" % ItemCounts.grouped(skill.xp)
 	if skill.next > 0:
 		text += "\nNext level at: %s\nTo go: %s" % [ItemCounts.grouped(skill.next), ItemCounts.grouped(skill.next - skill.xp)]
 	var ahead := next_unlock(skill.name, skill.level)

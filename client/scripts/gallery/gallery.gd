@@ -4,6 +4,7 @@ extends Control
 const States := preload("res://scripts/gallery/states.gd")
 const StandIn := preload("res://scripts/gallery/stand_in.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const SkillBook := preload("res://scripts/ui/skill_book.gd")
 const UiWindow := preload("res://scripts/ui/ui_window.gd")
 const ContextMenu := preload("res://scripts/context_menu.gd")
 const Accessibility := preload("res://scripts/ui/accessibility.gd")
@@ -83,6 +84,7 @@ func _ready() -> void:
 		push_error("the gallery cannot load content: %s" % why)
 		_caption.text = "No content: %s" % why
 		return
+	SkillBook.load_from(library)
 	_source = States.new(library, _conn)
 	states = _source.list()
 	if EngineDebugger.is_active():

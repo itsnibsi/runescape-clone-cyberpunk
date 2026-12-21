@@ -1,15 +1,16 @@
 ## Our own pointer, drawn in code: a plain arrow, with a small picture beside it for what a left click would do.
 
+const SkillBook := preload("res://scripts/ui/skill_book.gd")
 const SIZE := 32
 const FILL := Color(0.93, 0.89, 0.80)
 const EDGE := Color(0.10, 0.08, 0.07)
 const ARROW := [Vector2(1, 1), Vector2(1, 21), Vector2(6, 16), Vector2(10, 24), Vector2(14, 22), Vector2(10, 15), Vector2(17, 15)]
-## What each verb shows. A verb that is not here gets the plain arrow.
+## What each verb shows. A skill's gather or make option shows "work"; any other verb gets the plain arrow.
 const VERBS := {
 	"Attack": "fight",
 	"Talk to": "talk", "Trade": "talk", "Buy": "talk",
 	"Pick up": "take", "Take": "take",
-	"Salvage": "work", "Fish": "work", "Cook": "work", "Fabricate": "work", "Search": "work", "Use": "work", "Bank": "work",
+	"Search": "work", "Use": "work", "Bank": "work",
 }
 ## The pictures: polygons and their colours, drawn low and to the right of the arrow.
 const BADGES := {
@@ -33,7 +34,7 @@ static var _images := {}  # kind -> Image
 static var _shown := "?"
 
 static func kind_of(verb: String) -> String:
-	return VERBS.get(verb, "")
+	return VERBS.get(verb, "work" if SkillBook.is_work(verb) else "")
 
 static func use() -> void:
 	_shown = "?"
