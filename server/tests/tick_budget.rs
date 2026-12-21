@@ -63,6 +63,66 @@ fn ticks_stay_inside_the_budget_in_the_city() {
     }
 }
 
+/// Fifty fights at once, every swing, blow, XP award and meal through the shipped combat scripts (cut 4, step 7): ten
+/// players in the market, each set on by five feral dogs, who hit back.
+#[test]
+fn ticks_stay_inside_the_budget_with_fifty_fights() {
+    use shared::protocol::ClientMessage;
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
+    let world = server::setup::build_world(&root, 1, true).unwrap();
+    let mut w = TestWorld::from_world(world);
+    // Out in the open beside a placed feral dog: the market is a safe zone, where nothing fights.
+    let content = shared::content::Content::load(&root).unwrap();
+    let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
+    let field = server::find::beside(&map, "npc.feral_dog").unwrap();
+    let players: Vec<_> = (0..10)
+        .map(|i| {
+            w.join_as(
+                &format!("fighter {i}"),
+                TileCoord::new(field.x + 7 * i, field.y, field.plane),
+            )
+        })
+        .collect();
+    w.step(10);
+    for &c in &players {
+        w.send(
+            c,
+            ClientMessage::Say {
+                text: "::spawn feral_dog 5".into(),
+            },
+        );
+    }
+    w.step(5);
+    println!("creatures after the spawn: {}", w.world.npc_count());
+    let (mut total, mut worst, mut blows) = (0.0_f64, 0.0_f64, 0_usize);
+    for _ in 0..300 {
+        let began = Instant::now();
+        let out = w.step_one();
+        let ms = began.elapsed().as_secs_f64() * 1000.0;
+        total += ms;
+        worst = worst.max(ms);
+        blows += out
+            .iter()
+            .filter(|o| matches!(o.msg, shared::protocol::ServerMessage::HitKinded { .. }))
+            .count();
+    }
+    let fights = (total / 300.0, worst);
+    println!(
+        "fights   mean {:.2} ms, worst {:.2} ms ({blows} blows sent in 300 ticks)",
+        fights.0, fights.1
+    );
+    assert!(blows > 500, "the fights happened: {blows} blows");
+    println!("deferred script resumes: {}", w.world.script_deferred());
+    if !cfg!(debug_assertions) {
+        assert!(
+            fights.0 < 10.0 && fights.1 < BUDGET_MS,
+            "mean {:.1} ms, worst {:.1} ms is over budget",
+            fights.0,
+            fights.1
+        );
+    }
+}
+
 #[test]
 #[ignore = "a probe: prints which ticks are slow"]
 fn which_ticks_are_slow() {

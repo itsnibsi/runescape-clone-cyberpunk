@@ -7,6 +7,8 @@ mod abilities;
 #[cfg(test)]
 mod ability_tests;
 #[cfg(test)]
+mod acceptance_tests;
+#[cfg(test)]
 mod aggression_tests;
 mod arrival;
 #[cfg(test)]
