@@ -6,11 +6,11 @@ use godot::prelude::*;
 use shared::collision::CollisionMap;
 use shared::combat::{AbilityKind, Levels, combat_level, max_hit};
 use shared::constants::{INTEREST_HYSTERESIS, INTEREST_RADIUS, TICK_MS, TICKS_PER_BEAT};
+use shared::containers::Layout;
 use shared::content::Facing;
 use shared::content::{ContentError, Defs, IdLock, LOCK_FILE, ObjectShape, load_defs};
 use shared::coords::TileCoord;
-use shared::equipment::GearSlot;
-use shared::implant::{ImplantSlot, capacity};
+use shared::implant::capacity;
 use shared::map::HEIGHT_STEP_METRES;
 use shared::map::{MapSquare, load_maps, read_squares};
 use shared::pathfinding::find_path;
@@ -160,6 +160,11 @@ impl ContentLibrary {
     fn interest_radius() -> Vector2i {
         let enter = INTEREST_RADIUS;
         Vector2i::new(enter, enter + INTEREST_HYSTERESIS)
+    }
+
+    /// The containers the content declares, or the shipped ones.
+    fn layout(&self) -> Layout {
+        Layout::new(&self.defs).unwrap_or_default()
     }
 
     /// A stat's name as the player reads it; empty for a key that is not one.
@@ -415,18 +420,18 @@ impl ContentLibrary {
     /// The gear slots' names, in slot order.
     #[func]
     fn gear_slots(&self) -> PackedStringArray {
-        GearSlot::ALL
-            .iter()
-            .map(|slot| GString::from(slot.label()))
+        let slots = &self.layout().equipment;
+        (0..slots.slot_count())
+            .map(|slot| GString::from(Layout::label(slots, slot).as_str()))
             .collect()
     }
 
     /// The implant slots' names, in the order implants are stored by.
     #[func]
     fn implant_slots(&self) -> PackedStringArray {
-        ImplantSlot::ALL
-            .iter()
-            .map(|slot| GString::from(slot.label()))
+        let slots = &self.layout().implants;
+        (0..slots.slot_count())
+            .map(|slot| GString::from(Layout::label(slots, slot).as_str()))
             .collect()
     }
 
@@ -463,7 +468,11 @@ impl ContentLibrary {
             "speed" => def.gear.map_or(0, |g| i64::from(g.speed)),
             "heal" => i64::from(def.heal),
             "charge" => i64::from(def.charge),
-            "implant_slot" => def.implant.as_ref().map_or(-1, |i| usize_i64(i.slot.index())),
+            "implant_slot" => def
+                .implant
+                .as_ref()
+                .and_then(|i| self.layout().implant_slot(&i.slot))
+                .map_or(-1, usize_i64),
             "load" => def.implant.as_ref().map_or(0, |i| i64::from(i.load)),
             "gives" => def.implant.as_ref().and_then(|i| i.ability.as_deref())
                 .and_then(|a| self.ids.id(a)).map_or(0, i64::from),
@@ -472,7 +481,7 @@ impl ContentLibrary {
             "wear_slot" => def
                 .wear
                 .as_ref()
-                .and_then(|w| GearSlot::ALL.iter().position(|&slot| slot == w.slot))
+                .and_then(|w| self.layout().gear_slot(&w.slot))
                 .map_or(-1, usize_i64),
             "buy_price" => i64::from(buy_price(def.value)),
             "sell_price" => if def.tradeable && key != CURRENCY_KEY {

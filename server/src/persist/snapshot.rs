@@ -148,14 +148,14 @@ fn add_riding(value: &mut Value) -> Result<(), String> {
 /// The handcar and its cargo bed are gone (schema 14): whatever was on the bed moves to the bank, or to the
 /// inventory if the bank is full, and a save with nowhere to put it all is refused rather than losing anything.
 fn retire_handcar(value: &mut Value) -> Result<(), String> {
-    use shared::inventory::{BANK_SLOTS, INVENTORY_SLOTS};
+    let layout = shared::containers::Layout::shipped();
     let fields = value.as_object_mut().ok_or("not an object")?;
     fields.remove("riding");
     let Some(Value::Array(cargo)) = fields.remove("cargo") else {
         return Ok(());
     };
     let mut waiting = cargo;
-    for (store, size) in [("bank", BANK_SLOTS), ("inventory", INVENTORY_SLOTS)] {
+    for (store, size) in [("bank", layout.bank), ("inventory", layout.inventory)] {
         let Some(Value::Array(held)) = fields.get_mut(store) else {
             continue;
         };

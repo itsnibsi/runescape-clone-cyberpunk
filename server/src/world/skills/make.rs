@@ -8,7 +8,7 @@ use super::super::{Outbound, World, save_of};
 use super::work::{Task, Work};
 use super::{cooking, fabrication};
 use crate::persist::AuditEntry;
-use shared::inventory::{Container, INVENTORY_SLOTS};
+use shared::inventory::Container;
 use shared::protocol::{ClientMessage, ServerMessage};
 use shared::stats::StatId;
 
@@ -277,7 +277,7 @@ fn without_inputs(inventory: &Container, recipe: &Recipe) -> Option<Container> {
     let mut after = inventory.clone();
     for &(item, count) in &recipe.inputs {
         let mut left = count;
-        for slot in 0..INVENTORY_SLOTS {
+        for slot in 0..inventory.size() {
             if after.get(slot).is_some_and(|s| s.item == item) {
                 left -= after.remove(slot, left);
             }

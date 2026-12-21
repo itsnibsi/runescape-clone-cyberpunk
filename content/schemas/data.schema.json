@@ -493,23 +493,6 @@
       },
       "type": "object"
     },
-    "GearSlot": {
-      "enum": [
-        "head",
-        "body",
-        "legs",
-        "hands",
-        "feet",
-        "main_hand",
-        "off_hand",
-        "back",
-        "neck",
-        "ring",
-        "ammo",
-        "pocket"
-      ],
-      "type": "string"
-    },
     "GuardDef": {
       "additionalProperties": false,
       "description": "Damage taken is cut by `percent` for `beats`.",
@@ -558,7 +541,8 @@
           "type": "integer"
         },
         "slot": {
-          "$ref": "#/definitions/ImplantSlot"
+          "description": "Name of a slot of `container.implants`.",
+          "type": "string"
         }
       },
       "required": [
@@ -566,19 +550,6 @@
         "load"
       ],
       "type": "object"
-    },
-    "ImplantSlot": {
-      "enum": [
-        "neural",
-        "ocular",
-        "skeletal",
-        "arms",
-        "legs",
-        "circulatory",
-        "dermal",
-        "os_core"
-      ],
-      "type": "string"
     },
     "ItemDef": {
       "additionalProperties": false,
@@ -1365,7 +1336,8 @@
           "type": "string"
         },
         "slot": {
-          "$ref": "#/definitions/GearSlot"
+          "description": "Name of a slot of `container.equipment`.",
+          "type": "string"
         }
       },
       "required": [

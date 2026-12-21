@@ -6,11 +6,11 @@ use super::demo::open_map;
 use super::player::ConnId;
 use super::scene::{ItemInfo, NpcLife, Scene, SceneNpc, SceneObject};
 use super::*;
-use crate::harness::TestWorld;
+use crate::harness::{TestWorld, gear_slot};
 use shared::collision::CollisionFlags;
+use shared::containers::Layout;
 use shared::coords::TileCoord;
-use shared::equipment::GearSlot;
-use shared::inventory::{BANK_SLOTS, MAX_STACK};
+use shared::inventory::MAX_STACK;
 use shared::protocol::{ClientMessage, ServerMessage};
 use shared::reach::Footprint;
 
@@ -76,9 +76,12 @@ fn world() -> TestWorld {
         items: [
             (SCRAP, item("scrap_steel", false, None)),
             (SCRIP, item("scrip", true, None)),
-            (HAT, item("hard_hat", false, Some(GearSlot::Head))),
-            (CAP, item("cap", false, Some(GearSlot::Head))),
-            (WRENCH, item("pipe_wrench", false, Some(GearSlot::MainHand))),
+            (HAT, item("hard_hat", false, Some(gear_slot("head")))),
+            (CAP, item("cap", false, Some(gear_slot("head")))),
+            (
+                WRENCH,
+                item("pipe_wrench", false, Some(gear_slot("main_hand"))),
+            ),
         ]
         .into(),
         ..Scene::default()
@@ -277,7 +280,7 @@ fn the_bank_closes_up_and_a_stale_click_takes_nothing() {
 #[test]
 fn a_full_bank_takes_only_what_it_already_has() {
     let mut w = world();
-    let mut bank: Vec<(u8, u32, u32)> = (0..BANK_SLOTS)
+    let mut bank: Vec<(u8, u32, u32)> = (0..Layout::shipped().bank)
         .map(|i| (i as u8, 1000 + i as u32, 1))
         .collect();
     bank[0] = (0, SCRIP, MAX_STACK - 1);
@@ -302,7 +305,7 @@ fn worn_things_go_straight_to_the_bank() {
     send(&mut w, c, ClientMessage::Equip { slot: 0 });
     send(&mut w, c, ClientMessage::Equip { slot: 1 });
     open(&mut w, c);
-    let slot = GearSlot::Head.index() as u8;
+    let slot = gear_slot("head") as u8;
     send(&mut w, c, ClientMessage::DepositWorn { slot });
     assert_eq!(banked(&w, c), [(0, HAT, 1)]);
     assert_eq!(worn(&w, c).len(), 1);
@@ -478,7 +481,7 @@ fn gear_goes_on_straight_from_the_bank() {
 #[test]
 fn what_was_worn_goes_to_the_bank_even_a_full_one() {
     let mut w = world();
-    let mut bank: Vec<(u8, u32, u32)> = (0..BANK_SLOTS)
+    let mut bank: Vec<(u8, u32, u32)> = (0..Layout::shipped().bank)
         .map(|i| (i as u8, 1000 + i as u32, 1))
         .collect();
     bank[0] = (0, HAT, 1);
@@ -490,13 +493,13 @@ fn what_was_worn_goes_to_the_bank_even_a_full_one() {
     bank_equip(&mut w, c, 0, HAT);
     assert_eq!(worn(&w, c), [(HEAD, HAT, 1)]);
     assert_eq!(banked(&w, c)[0], (0, CAP, 1), "into the place it left");
-    assert_eq!(banked(&w, c).len(), BANK_SLOTS);
+    assert_eq!(banked(&w, c).len(), Layout::shipped().bank);
 }
 
 #[test]
 fn with_no_room_for_what_was_worn_nothing_changes() {
     let mut w = world();
-    let mut bank: Vec<(u8, u32, u32)> = (0..BANK_SLOTS)
+    let mut bank: Vec<(u8, u32, u32)> = (0..Layout::shipped().bank)
         .map(|i| (i as u8, 1000 + i as u32, 1))
         .collect();
     bank[0] = (0, HAT, 2); // taking one leaves the slot in use

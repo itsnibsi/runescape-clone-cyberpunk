@@ -6,7 +6,7 @@ use super::items::FULL;
 use super::player::PlayerId;
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
-use shared::inventory::{INVENTORY_SLOTS, MAX_STACK, SlotItem};
+use shared::inventory::{MAX_STACK, SlotItem};
 use shared::numeric::sat_u8;
 use shared::protocol::LostStack;
 use shared::protocol::{ClientMessage, ServerMessage};
@@ -220,7 +220,7 @@ impl World {
         if stock == 0 || (amount != u32::MAX && stock < amount) {
             trade.problem = Some(format!("{} has none left.", shop.keeper));
         }
-        let purse = (0..INVENTORY_SLOTS).find_map(|s| {
+        let purse = (0..self.layout.inventory).find_map(|s| {
             let stack = player.inventory.get(s).filter(|i| i.item == currency)?;
             Some((s, stack.count))
         });
@@ -282,7 +282,7 @@ impl World {
         }
         let mut trade = Trade::default();
         let want = amount.min(held);
-        let purse = (0..INVENTORY_SLOTS).find_map(|s| {
+        let purse = (0..self.layout.inventory).find_map(|s| {
             let stack = player.inventory.get(s).filter(|i| i.item == currency)?;
             Some((s, stack.count))
         });
@@ -354,7 +354,7 @@ impl World {
             return refused(format!("{} has no room for that.", shop.keeper));
         }
         let stock = at.map_or(0, |at| shop.shelf[at].count);
-        let slots = (slot..INVENTORY_SLOTS).chain(0..slot);
+        let slots = (slot..self.layout.inventory).chain(0..slot);
         let holding: Vec<(usize, u32)> = slots
             .filter_map(|s| {
                 let stack = player.inventory.get(s).filter(|i| i.item == item)?;
@@ -364,7 +364,7 @@ impl World {
         let held: u32 = holding.iter().map(|&(_, count)| count).sum();
         let mut trade = Trade::default();
         let mut n = amount.min(held).min(MAX_STACK.saturating_sub(stock));
-        let money: u32 = (0..INVENTORY_SLOTS)
+        let money: u32 = (0..self.layout.inventory)
             .filter_map(|s| player.inventory.get(s))
             .filter(|s| s.item == currency)
             .map(|s| s.count)

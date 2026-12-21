@@ -10,7 +10,6 @@ use server::net::{RunningServer, ServerConfig, start_server};
 use server::world::demo::demo_map;
 use server::world::scene::{ItemInfo, Scene, SceneNpc};
 use shared::coords::TileCoord;
-use shared::equipment::GearSlot;
 use shared::protocol::{DisconnectReason, EntityKind, LoginRejection, PROTOCOL_VERSION};
 use std::net::{SocketAddr, TcpListener};
 use std::process::Command;
@@ -310,7 +309,11 @@ fn gear_is_seen_by_others_and_survives_a_server_restart() {
             name: "hard_hat".into(),
             stackable: false,
             weight_g: 400,
-            wear: Some(GearSlot::Head),
+            wear: Some(
+                shared::containers::Layout::shipped()
+                    .gear_slot("head")
+                    .unwrap(),
+            ),
             value: 0,
             tradeable: true,
             gear: None,

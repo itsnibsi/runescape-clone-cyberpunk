@@ -7,9 +7,8 @@ use super::demo::open_map;
 use super::player::ConnId;
 use super::scene::{Drop, Fight, ItemInfo, NpcLife, Scene, SceneNpc, VarInfo};
 use super::*;
-use crate::harness::TestWorld;
+use crate::harness::{TestWorld, gear_slot};
 use shared::content::GearDef;
-use shared::equipment::GearSlot;
 use shared::protocol::{ClientMessage, HitKind, ServerMessage};
 use shared::stats::{StatId, StatTable};
 
@@ -79,7 +78,7 @@ pub(super) fn scene(fight: Fight) -> Scene {
         },
     };
     let club = ItemInfo {
-        wear: Some(GearSlot::MainHand),
+        wear: Some(gear_slot("main_hand")),
         gear: Some(GearDef {
             accuracy: 0,
             damage: 40,
@@ -269,7 +268,7 @@ fn a_club_swings_faster_than_bare_hands() {
         },
         3,
     );
-    let c = w.join_wearing(&[(GearSlot::MainHand.index() as u8, CLUB)]);
+    let c = w.join_wearing(&[(gear_slot("main_hand") as u8, CLUB)]);
     w.step(1);
     w.tele(c, HOME.0 - 1, HOME.1);
     attack(&mut w, c);

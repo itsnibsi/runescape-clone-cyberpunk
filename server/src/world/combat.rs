@@ -20,7 +20,6 @@ use shared::combat::{
 };
 use shared::constants::{TICKS_PER_BEAT, step_ticks};
 use shared::coords::TileCoord;
-use shared::equipment::GearSlot;
 use shared::inventory::ItemStack;
 use shared::numeric::{sat_u8, sat_u32, sat_u32_from_u64};
 use shared::pathfinding::{find_path, find_path_avoiding};
@@ -201,14 +200,14 @@ impl World {
                 boost: self.implant_boost(player),
                 range: 0,
             };
-            for slot in GearSlot::ALL {
-                let worn = player.worn.get(slot.index());
+            for slot in 0..self.layout.equipment.slot_count() {
+                let worn = player.worn.get(slot);
                 let gear = worn.and_then(|s| self.item_info.get(&s.item)?.gear);
                 let Some(gear) = gear else { continue };
                 stats.accuracy += gear.accuracy;
                 stats.damage += gear.damage;
                 stats.armour += gear.armour;
-                if slot == GearSlot::MainHand && gear.speed > 0 {
+                if slot == self.layout.main_hand() && gear.speed > 0 {
                     stats.speed = gear.speed;
                     stats.range = gear.range;
                 }
@@ -244,7 +243,7 @@ impl World {
         let Some(player) = self.players.get(&PlayerId(id)) else {
             return false;
         };
-        self.range_of(id) > 0 && player.worn.get(GearSlot::Ammo.index()).is_none()
+        self.range_of(id) > 0 && player.worn.get(self.layout.ammo()).is_none()
     }
 
     /// Whether `id` can reach `target` from where it stands, with what it holds.
@@ -270,7 +269,7 @@ impl World {
         let Some(player) = self.players.get_mut(&id) else {
             return false;
         };
-        let slot = GearSlot::Ammo.index();
+        let slot = self.layout.ammo();
         let Some(held) = player.worn.get(slot) else {
             return false;
         };

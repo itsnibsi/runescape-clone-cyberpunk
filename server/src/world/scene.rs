@@ -1,11 +1,10 @@
 //! What stands on the map and can be acted on: NPCs and the objects that have options. Built once at startup from
 //! the content and the exported maps; the world never reads files.
 
+use shared::containers::Layout;
 use shared::content::AbilityDef;
 use shared::content::{Content, FightDef, GatherDef, GearDef, NpcDef, RecipeDef, VarValue};
 use shared::coords::TileCoord;
-use shared::equipment::GearSlot;
-use shared::implant::ImplantSlot;
 use shared::map::WorldMap;
 use shared::reach::Footprint;
 use shared::shop::CURRENCY_KEY;
@@ -177,7 +176,8 @@ pub struct ItemInfo {
     pub stackable: bool,
     pub weight_g: u32,
     /// Where it is worn, if it can be.
-    pub wear: Option<GearSlot>,
+    /// The place in the worn container.
+    pub wear: Option<usize>,
     /// In Scrip; what shop prices come from.
     pub value: u32,
     pub tradeable: bool,
@@ -193,7 +193,8 @@ pub struct ItemInfo {
 /// What a fitted implant is to the world.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Implant {
-    pub slot: ImplantSlot,
+    /// The place in the implant container.
+    pub slot: usize,
     pub load: u8,
     /// Percent added to the chance to hit.
     pub accuracy: u32,
@@ -292,12 +293,15 @@ pub struct Scene {
     pub bestiary: BTreeMap<String, SceneNpc>,
     /// What levels.
     pub stats: StatTable,
+    /// How big the containers are and what their slots are called.
+    pub layout: Layout,
 }
 
 impl Scene {
     /// `map` must have been loaded against `content`, so every key in it is known and has an id.
     pub fn new(content: &Content, map: &WorldMap) -> Scene {
         let stats = &StatTable::new(&content.defs).unwrap_or_default();
+        let layout = Layout::new(&content.defs).unwrap_or_default();
         let npcs = map
             .npcs
             .iter()
@@ -381,16 +385,18 @@ impl Scene {
                     name: key.trim_start_matches("item.").to_string(),
                     stackable: def.stackable,
                     weight_g: def.weight_g,
-                    wear: def.wear.as_ref().map(|w| w.slot),
+                    wear: def.wear.as_ref().and_then(|w| layout.gear_slot(&w.slot)),
                     value: def.value,
                     tradeable: def.tradeable,
                     gear: def.gear,
                     heal: def.heal,
-                    implant: def.implant.as_ref().map(|i| Implant {
-                        slot: i.slot,
-                        load: i.load,
-                        accuracy: i.accuracy,
-                        ability: i.ability.as_ref().and_then(|key| content.ids.id(key)),
+                    implant: def.implant.as_ref().and_then(|i| {
+                        Some(Implant {
+                            slot: layout.implant_slot(&i.slot)?,
+                            load: i.load,
+                            accuracy: i.accuracy,
+                            ability: i.ability.as_ref().and_then(|key| content.ids.id(key)),
+                        })
                     }),
                     charge: def.charge,
                 };
@@ -521,6 +527,7 @@ impl Scene {
             abilities,
             bestiary: bestiary(content, stats),
             stats: stats.clone(),
+            layout,
         }
     }
 }

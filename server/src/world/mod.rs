@@ -124,9 +124,8 @@ use shared::constants::{
 };
 use shared::content::AbilityDef;
 use shared::coords::TileCoord;
-use shared::equipment::GearSlot;
-use shared::implant::{CHARGE_MAX, ImplantSlot};
-use shared::inventory::{BANK_SLOTS, Container, INVENTORY_SLOTS, SlotItem};
+use shared::implant::CHARGE_MAX;
+use shared::inventory::{Container, SlotItem};
 use shared::numeric::sat_u32;
 use shared::protocol::{
     ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage, UseTarget,
@@ -239,6 +238,8 @@ pub struct World {
     recipes: BTreeMap<u32, scene::Recipe>,
     /// What levels.
     stats: shared::stats::StatTable,
+    /// How big the containers are and what their slots are called.
+    layout: shared::containers::Layout,
     /// What levels open, for the message.
     unlocks: Vec<scene::Unlock>,
     scripts: Option<ScriptHost>,
@@ -342,6 +343,7 @@ impl World {
             playtime: scene.playtime,
             record: scene.record,
             stats: scene.stats,
+            layout: scene.layout,
             unlocks: scene.unlocks,
             recipes: scene.recipes,
             scripts: None,

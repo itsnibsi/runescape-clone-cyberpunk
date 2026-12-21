@@ -13,9 +13,8 @@ use crate::persist::AuditEntry;
 use crate::persist::snapshot::{CURRENT_SCHEMA, CharacterSnapshot};
 use shared::collision::CollisionFlags;
 use shared::coords::TileCoord;
-use shared::equipment::GearSlot;
-use shared::implant::{CHARGE_MAX, ImplantSlot};
-use shared::inventory::{BANK_SLOTS, Container, INVENTORY_SLOTS, SlotItem};
+use shared::implant::CHARGE_MAX;
+use shared::inventory::{Container, SlotItem};
 use shared::protocol::HitKind;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
@@ -132,10 +131,10 @@ impl World {
                 ))
             }
         };
-        holds("inventory", &to.inventory, INVENTORY_SLOTS)?;
-        holds("gear", &to.worn, GearSlot::ALL.len())?;
-        holds("bank", &to.bank, BANK_SLOTS)?;
-        holds("implants", &to.implants, ImplantSlot::ALL.len())?;
+        holds("inventory", &to.inventory, self.layout.inventory)?;
+        holds("gear", &to.worn, self.layout.equipment.slot_count())?;
+        holds("bank", &to.bank, self.layout.bank)?;
+        holds("implants", &to.implants, self.layout.implants.slot_count())?;
         let was = save_of(player).snapshot;
         let (had, has) = (owned(&was), owned(to));
         if let Some(item) = has.keys().find(|i| !self.item_info.contains_key(i)) {
@@ -180,10 +179,10 @@ impl World {
         player.bank_open = false;
         player.shop = None;
         player.station = None;
-        player.inventory = Container::from_items(INVENTORY_SLOTS, &to.inventory);
-        player.worn = Container::from_items(GearSlot::ALL.len(), &to.worn);
-        player.bank = Container::from_items(BANK_SLOTS, &to.bank);
-        player.implants = Container::from_items(ImplantSlot::ALL.len(), &to.implants);
+        player.inventory = Container::from_items(self.layout.inventory, &to.inventory);
+        player.worn = Container::from_items(self.layout.equipment.slot_count(), &to.worn);
+        player.bank = Container::from_items(self.layout.bank, &to.bank);
+        player.implants = Container::from_items(self.layout.implants.slot_count(), &to.implants);
         player.inventory_dirty = true;
         player.worn_dirty = true;
         player.bank_dirty = true;

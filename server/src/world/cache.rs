@@ -6,7 +6,7 @@ use super::player::PlayerId;
 use super::{Outbound, World, save_of};
 use crate::persist::{AuditEntry, SaveRequest};
 use shared::constants::TICKS_PER_BEAT_U32;
-use shared::inventory::{INVENTORY_SLOTS, ItemStack, MAX_STACK};
+use shared::inventory::{ItemStack, MAX_STACK};
 use shared::protocol::{LostStack, RecoveryCache, ServerMessage};
 
 /// Fifteen minutes in the world.
@@ -63,7 +63,7 @@ impl World {
         let Some(player) = self.players.get_mut(&id) else {
             return Vec::new();
         };
-        let carried: Vec<ItemStack> = (0..INVENTORY_SLOTS)
+        let carried: Vec<ItemStack> = (0..self.layout.inventory)
             .filter_map(|slot| player.inventory.take(slot))
             .collect();
         if carried.is_empty() {

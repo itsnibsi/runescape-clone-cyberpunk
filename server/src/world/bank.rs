@@ -5,8 +5,7 @@ use super::items::FULL;
 use super::player::{Player, PlayerId};
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
-use shared::equipment::GearSlot;
-use shared::inventory::{Container, INVENTORY_SLOTS, ItemStack, MAX_STACK};
+use shared::inventory::{Container, ItemStack, MAX_STACK};
 use shared::protocol::{ClientMessage, ServerMessage};
 
 const BANK_FULL: &str = "Your bank is full.";
@@ -66,7 +65,8 @@ impl World {
         if !player.bank_open {
             return;
         }
-        let gear = GearSlot::ALL.len();
+        let gear = self.layout.equipment.slot_count();
+        let pack = self.layout.inventory;
         // `(item, change to what is carried or worn, reason)`.
         let mut changes: Vec<(u32, i64, &'static str)> = Vec::new();
         let mut problem = None;
@@ -74,7 +74,7 @@ impl World {
             ClientMessage::Deposit { slot, amount } => {
                 let put = put_away(
                     &mut player.inventory,
-                    INVENTORY_SLOTS,
+                    pack,
                     usize::from(slot),
                     amount,
                     &mut player.bank,
@@ -93,7 +93,7 @@ impl World {
                 let (from, size) = if worn {
                     (&mut player.worn, gear)
                 } else {
-                    (&mut player.inventory, INVENTORY_SLOTS)
+                    (&mut player.inventory, pack)
                 };
                 for slot in (0..size).filter(|s| only.is_none_or(|o| o == *s)) {
                     let Some(stack) = from.get(slot) else {
@@ -136,7 +136,7 @@ impl World {
                 let mut bank = player.bank.clone();
                 // All the ammunition comes out together, as much as fits on the pile; of anything else, one.
                 let stackable = self.item_info.get(&item).is_some_and(|i| i.stackable);
-                let mut old = player.worn.get(gear.index());
+                let mut old = player.worn.get(gear);
                 let same = old.filter(|o| stackable && o.item == item);
                 let already = same.map_or(0, |o| o.count);
                 let taken = if stackable {
@@ -160,8 +160,8 @@ impl World {
                 } else {
                     bank.compact();
                     player.bank = bank;
-                    player.worn.take(gear.index());
-                    player.worn.put(gear.index(), ItemStack { item, count });
+                    player.worn.take(gear);
+                    player.worn.put(gear, ItemStack { item, count });
                     changes.push((item, i64::from(taken), "bank_withdraw"));
                     changes.push((item, -i64::from(taken), "equip"));
                     if let Some(old) = old {

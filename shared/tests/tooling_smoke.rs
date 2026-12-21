@@ -1,8 +1,9 @@
 //! Smoke tests proving `proptest` and `insta` work in the workspace.
 
 use proptest::prelude::*;
+use shared::containers::Layout;
 use shared::content::VarbitDef;
-use shared::inventory::{Container, INVENTORY_SLOTS};
+use shared::inventory::Container;
 
 proptest! {
     #[test]
@@ -32,9 +33,9 @@ proptest! {
         item in 1u32..100,
         count in 1u32..50,
     ) {
-        let mut bag = Container::new(INVENTORY_SLOTS);
+        let mut bag = Container::new(Layout::shipped().inventory);
         prop_assert!(!bag.add(item, 0, true));
         let ok = bag.add(item, count, false);
-        prop_assert_eq!(ok, count as usize <= INVENTORY_SLOTS);
+        prop_assert_eq!(ok, count as usize <= Layout::shipped().inventory);
     }
 }

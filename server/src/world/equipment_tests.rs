@@ -6,9 +6,8 @@ use super::demo::open_map;
 use super::player::ConnId;
 use super::scene::{ItemInfo, Scene};
 use super::*;
-use crate::harness::TestWorld;
+use crate::harness::{TestWorld, gear_slot};
 use shared::coords::TileCoord;
-use shared::equipment::GearSlot;
 use shared::protocol::{ClientMessage, ServerMessage};
 
 const SCRAP: u32 = 11;
@@ -33,10 +32,13 @@ fn scene() -> Scene {
     Scene {
         items: [
             (SCRAP, item("scrap_steel", 900, None)),
-            (WRENCH, item("pipe_wrench", 2400, Some(GearSlot::MainHand))),
-            (HAT, item("hard_hat", 400, Some(GearSlot::Head))),
-            (GLOVES, item("work_gloves", 200, Some(GearSlot::Hands))),
-            (PIPE, item("pipe", 20_000, Some(GearSlot::MainHand))),
+            (
+                WRENCH,
+                item("pipe_wrench", 2400, Some(gear_slot("main_hand"))),
+            ),
+            (HAT, item("hard_hat", 400, Some(gear_slot("head")))),
+            (GLOVES, item("work_gloves", 200, Some(gear_slot("hands")))),
+            (PIPE, item("pipe", 20_000, Some(gear_slot("main_hand")))),
         ]
         .into(),
         ..Scene::default()
@@ -82,8 +84,8 @@ fn equip(w: &mut TestWorld, c: ConnId, slot: u8) -> Vec<Outbound> {
     w.step(1)
 }
 
-fn unequip(w: &mut TestWorld, c: ConnId, slot: GearSlot) -> Vec<Outbound> {
-    let slot = slot.index() as u8;
+fn unequip(w: &mut TestWorld, c: ConnId, slot: usize) -> Vec<Outbound> {
+    let slot = slot as u8;
     w.send(c, ClientMessage::Unequip { slot });
     w.step(1)
 }
@@ -147,12 +149,12 @@ fn unequipping_needs_room() {
     let text = "::item scrap_steel 28".to_string();
     w.send(c, ClientMessage::Say { text });
     w.step(1);
-    let out = unequip(&mut w, c, GearSlot::Head);
+    let out = unequip(&mut w, c, gear_slot("head"));
     assert!(out.iter().any(|o| matches!(&o.msg,
         ServerMessage::GameMessage { text, .. } if text == "Your inventory is full.")));
     assert_eq!(worn(&w, c), [(HEAD, HAT)]);
     w.send(c, ClientMessage::DropItem { slot: 4 });
-    unequip(&mut w, c, GearSlot::Head);
+    unequip(&mut w, c, gear_slot("head"));
     assert!(worn(&w, c).is_empty());
     assert!(carried(&w, c).contains(&(4, HAT)), "the first free slot");
 }
@@ -204,7 +206,7 @@ fn each_change_is_saved_at_once_with_its_audit_lines() {
         lines(&saves[0]),
         [(PIPE, -1, "equip"), (WRENCH, 1, "unequip")]
     );
-    unequip(&mut w, c, GearSlot::MainHand);
+    unequip(&mut w, c, gear_slot("main_hand"));
     let saves = w.world.drain_saves();
     assert_eq!(lines(&saves[0]), [(PIPE, 1, "unequip")]);
     assert!(saves[0].snapshot.worn.is_empty());
@@ -252,11 +254,11 @@ fn onlookers_see_what_shows_on_arrival_and_on_change() {
     assert_eq!(looks(&out, b), [(a_id, vec![HAT, WRENCH])]);
     assert!(looks(&w.step(3), b).is_empty(), "only when it changes");
     // A change that does not show is not news.
-    assert!(looks(&unequip(&mut w, a, GearSlot::Hands), b).is_empty());
+    assert!(looks(&unequip(&mut w, a, gear_slot("hands")), b).is_empty());
 
     w.tele(b, 90, 32);
-    unequip(&mut w, a, GearSlot::Head);
-    unequip(&mut w, a, GearSlot::MainHand);
+    unequip(&mut w, a, gear_slot("head"));
+    unequip(&mut w, a, gear_slot("main_hand"));
     w.tele(b, 34, 32);
     let out = w.step(1);
     assert!(looks(&out, b).is_empty(), "they come back bare");
@@ -272,6 +274,6 @@ fn a_saved_character_comes_back_dressed_even_in_things_content_lost() {
         out.iter()
             .any(|o| matches!(o.msg, ServerMessage::Equipment { .. }))
     );
-    unequip(&mut w, c, GearSlot::MainHand);
+    unequip(&mut w, c, gear_slot("main_hand"));
     assert_eq!(carried(&w, c), [(0, 999)]);
 }

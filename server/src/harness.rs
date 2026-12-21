@@ -10,6 +10,30 @@ use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{ClientMessage, RecoveryCache};
 
+/// The place of a worn slot in the shipped layout, for tests that wear things.
+///
+/// # Panics
+/// On a name that is not a slot: a typo in a test.
+#[must_use]
+#[expect(clippy::unwrap_used, reason = "a typo in a test is the failure report")]
+pub fn gear_slot(name: &str) -> usize {
+    shared::containers::Layout::shipped()
+        .gear_slot(name)
+        .unwrap()
+}
+
+/// The place of an implant slot in the shipped layout.
+///
+/// # Panics
+/// On a name that is not a slot.
+#[must_use]
+#[expect(clippy::unwrap_used, reason = "a typo in a test is the failure report")]
+pub fn implant_slot(name: &str) -> usize {
+    shared::containers::Layout::shipped()
+        .implant_slot(name)
+        .unwrap()
+}
+
 pub struct TestWorld {
     pub world: World,
     /// When set, keeps what each tick is given, as the tick runner does for `::trace capture`.

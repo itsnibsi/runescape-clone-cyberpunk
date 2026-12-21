@@ -8,7 +8,7 @@ use crate::persist::AuditEntry;
 use shared::constants::RUN_ENERGY_MAX;
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
-use shared::inventory::{INVENTORY_SLOTS, ItemStack, MAX_STACK};
+use shared::inventory::{ItemStack, MAX_STACK};
 use shared::numeric::sat_u32;
 use shared::protocol::{GroundItem, ServerMessage};
 use std::collections::BTreeMap;
@@ -310,7 +310,7 @@ impl World {
         let given = if info.stackable {
             count
         } else {
-            let free = INVENTORY_SLOTS - player.inventory.items().len();
+            let free = self.layout.inventory - player.inventory.items().len();
             count.min(sat_u32(free))
         };
         if !player.inventory.add(item, given, info.stackable) {

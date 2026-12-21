@@ -27,7 +27,7 @@ impl World {
         let Some(player) = self.players.get(&id) else {
             return false;
         };
-        let slot = implant.slot.index();
+        let slot = implant.slot;
         let over = self.load_of(player) + u32::from(implant.load) > limit;
         let carried = player
             .inventory

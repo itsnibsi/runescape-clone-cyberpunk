@@ -66,8 +66,6 @@ pub const RUN_DRAIN_PER_BEAT: u16 = 67;
 pub const RUN_REGEN_PER_BEAT: u16 = 45;
 /// Largest interface layout the server will keep for a character.
 pub const MAX_LAYOUT_BYTES: usize = 8192;
-/// Inventory size.
-pub const INVENTORY_SLOTS: usize = 28;
 
 #[cfg(test)]
 mod tests {
@@ -91,10 +89,5 @@ mod tests {
     fn map_square_is_8x8_chunks() {
         assert_eq!(MAP_SQUARE_CHUNKS, 8);
         assert_eq!(MAP_SQUARE_CHUNKS * CHUNK_TILES, MAP_SQUARE_TILES);
-    }
-
-    #[test]
-    fn twenty_eight_slots() {
-        assert_eq!(INVENTORY_SLOTS, 28);
     }
 }

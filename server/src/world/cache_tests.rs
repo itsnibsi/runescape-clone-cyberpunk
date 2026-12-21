@@ -5,9 +5,8 @@ use super::demo::open_map;
 use super::player::{ConnId, PlayerId};
 use super::scene::{ItemInfo, Scene};
 use super::*;
-use crate::harness::TestWorld;
+use crate::harness::{TestWorld, gear_slot};
 use crate::persist::SaveRequest;
-use shared::equipment::GearSlot;
 use shared::inventory::ItemStack;
 use shared::protocol::{ClientMessage, LostStack, RecoveryCache, ServerMessage};
 
@@ -43,7 +42,7 @@ fn item(name: &str, stackable: bool) -> ItemInfo {
 
 fn world() -> TestWorld {
     let club = ItemInfo {
-        wear: Some(GearSlot::MainHand),
+        wear: Some(gear_slot("main_hand")),
         ..item("club", false)
     };
     let scene = Scene {
@@ -76,7 +75,7 @@ fn carrier(w: &mut TestWorld) -> (ConnId, PlayerId) {
     w.step(1);
     let id = w.world.player_for(c).unwrap();
     let worn = &mut w.world.players.get_mut(&id).unwrap().worn;
-    assert!(worn.put(GearSlot::MainHand as usize, stack(CLUB, 1)));
+    assert!(worn.put(gear_slot("main_hand"), stack(CLUB, 1)));
     w.world.drain_saves();
     (c, id)
 }

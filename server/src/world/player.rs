@@ -122,7 +122,7 @@ pub struct Player {
     pub inventory_dirty: bool,
     /// Ground items the client knows of, with the count it was told.
     pub ground_known: BTreeMap<u32, u32>,
-    /// One slot per `GearSlot`.
+    /// One slot per name in `container.equipment`.
     pub worn: Container,
     /// The client has not been told of the latest change.
     pub worn_dirty: bool,

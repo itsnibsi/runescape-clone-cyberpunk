@@ -1,8 +1,6 @@
 //! The definition types. Later steps add optional fields.
 
 use crate::combat::AbilityKind;
-use crate::equipment::GearSlot;
-use crate::implant::ImplantSlot;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -104,7 +102,8 @@ pub struct ItemDef {
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ImplantDef {
-    pub slot: ImplantSlot,
+    /// Name of a slot of `container.implants`.
+    pub slot: String,
     /// What it takes of the capacity.
     pub load: u8,
     /// Percent added to the chance to hit.
@@ -203,7 +202,8 @@ fn one_u32() -> u32 {
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct WearDef {
-    pub slot: GearSlot,
+    /// Name of a slot of `container.equipment`.
+    pub slot: String,
     /// Scene under `client/models/` drawn on the character; needed in the slots that show.
     #[serde(default)]
     pub model: String,
@@ -669,7 +669,7 @@ pub enum Stacking {
 /// A row of item slots the engine keeps for a character: the pack, the bank, what is worn. Either `size` plain slots or
 /// `slots`, one named slot each (an item says which name it fits).
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ContainerDef {
     #[serde(default)]

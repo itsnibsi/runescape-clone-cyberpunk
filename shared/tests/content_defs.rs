@@ -3,7 +3,6 @@
     reason = "test code: a panic is the failure report"
 )]
 use shared::content::{ContentError, Defs, VarValue, VarbitDef, load_defs};
-use shared::equipment::GearSlot;
 use std::fs;
 use tempfile::TempDir;
 
@@ -173,8 +172,8 @@ fn wearable_items_say_where_they_go() {
     let defs = load(&[("a.toml", &hat)]).unwrap();
     let wear = defs.items["item.a"].wear.as_ref().unwrap();
     assert_eq!(
-        (wear.slot, wear.model.as_str()),
-        (GearSlot::Head, "worn/a.tscn")
+        (wear.slot.as_str(), wear.model.as_str()),
+        ("head", "worn/a.tscn")
     );
     let gloves = format!("[item.a]\n{NAMED}actions = [\"Wear\"]\nwear = {{ slot = \"hands\" }}\n");
     assert!(load(&[("a.toml", &gloves)]).is_ok(), "gloves do not show");

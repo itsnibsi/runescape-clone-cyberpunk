@@ -7,8 +7,7 @@
 use super::demo::open_map;
 use super::scene::{ItemInfo, Scene};
 use super::*;
-use crate::harness::TestWorld;
-use shared::equipment::GearSlot;
+use crate::harness::{TestWorld, gear_slot};
 use shared::protocol::ClientMessage;
 use std::collections::BTreeMap;
 
@@ -16,7 +15,7 @@ const BONE: u32 = 100;
 const COIN: u32 = 101;
 const CLUB: u32 = 102;
 
-fn item(stackable: bool, wear: Option<GearSlot>) -> ItemInfo {
+fn item(stackable: bool, wear: Option<usize>) -> ItemInfo {
     ItemInfo {
         name: "thing".into(),
         stackable,
@@ -61,7 +60,7 @@ fn no_order_of_moves_makes_or_loses_an_item() {
         items: [
             (BONE, item(false, None)),
             (COIN, item(true, None)),
-            (CLUB, item(false, Some(GearSlot::MainHand))),
+            (CLUB, item(false, Some(gear_slot("main_hand")))),
         ]
         .into(),
         ..Scene::default()
@@ -103,7 +102,7 @@ fn no_order_of_moves_makes_or_loses_an_item() {
                 }
             }
             3 => w.world.equip(id, slot),
-            4 => w.world.unequip(id, GearSlot::MainHand as u8, &mut out),
+            4 => w.world.unequip(id, gear_slot("main_hand") as u8, &mut out),
             5 => w
                 .world
                 .bank_intent(id, &ClientMessage::Deposit { slot, amount }, &mut out),

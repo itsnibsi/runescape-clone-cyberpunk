@@ -4,17 +4,16 @@ use super::items::FULL;
 use super::player::{Player, PlayerId};
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
-use shared::equipment::GearSlot;
 use shared::inventory::{ItemStack, MAX_STACK};
 use shared::protocol::ServerMessage;
 
 impl World {
     /// The item ids drawn on this player, in gear slot order.
     pub(super) fn looks_of(&self, player: &Player) -> Vec<u32> {
-        GearSlot::ALL
-            .into_iter()
-            .filter(|slot| slot.shows())
-            .filter_map(|slot| player.worn.get(slot.index()))
+        let slots = &self.layout.equipment;
+        (0..slots.slot_count())
+            .filter(|&slot| slots.slot_shown(slot))
+            .filter_map(|slot| player.worn.get(slot))
             .map(|stack| stack.item)
             .collect()
     }
@@ -32,10 +31,10 @@ impl World {
             return;
         };
         player.inventory.take(slot);
-        let mut old = player.worn.take(gear.index());
+        let mut old = player.worn.take(gear);
         // More of the same ammunition goes on the pile.
         let mut worn = stack;
-        if let Some(same) = old.filter(|o| gear == GearSlot::Ammo && o.item == stack.item) {
+        if let Some(same) = old.filter(|o| gear == self.layout.ammo() && o.item == stack.item) {
             worn.count = same.count.saturating_add(stack.count).min(MAX_STACK);
             let over = same.count.saturating_add(stack.count) - worn.count;
             old = (over > 0).then_some(ItemStack {
@@ -43,7 +42,7 @@ impl World {
                 count: over,
             });
         }
-        player.worn.put(gear.index(), worn);
+        player.worn.put(gear, worn);
         let mut changes = vec![(stack.item, -i64::from(stack.count), "equip")];
         if let Some(old) = old {
             player.inventory.put(slot, old);

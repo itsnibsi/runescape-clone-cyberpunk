@@ -9,10 +9,9 @@ use super::demo::open_map;
 use super::player::{ConnId, PlayerId};
 use super::scene::{Fight, Implant, ItemInfo};
 use super::*;
-use crate::harness::TestWorld;
+use crate::harness::{TestWorld, implant_slot};
 use shared::combat::AbilityKind;
 use shared::content::AbilityDef;
-use shared::implant::ImplantSlot;
 use shared::inventory::SlotItem;
 use shared::protocol::{ClientMessage, ServerMessage};
 use shared::stats::StatId;
@@ -26,7 +25,7 @@ const CLAMP: u32 = 20;
 fn implant(name: &str, load: u8) -> ItemInfo {
     ItemInfo {
         implant: Some(Implant {
-            slot: ImplantSlot::Arms,
+            slot: implant_slot("arms"),
             load,
             accuracy: 6,
             ability: Some(CLAMP),
@@ -102,7 +101,10 @@ fn charge(w: &TestWorld, id: PlayerId) -> u8 {
     w.world.players[&id].charge
 }
 
-const ARMS: u8 = ImplantSlot::Arms as u8;
+/// The place of the arms slot.
+fn arms() -> u8 {
+    implant_slot("arms") as u8
+}
 
 fn refusals(out: &[Outbound]) -> Vec<String> {
     out.iter()
@@ -118,14 +120,14 @@ fn fitting_takes_the_item_into_its_slot_saves_and_audits_it() {
     let mut w = world();
     let (c, id) = carrying(&mut w, &[BRACE]);
     assert!(w.world.fit_implant(id, BRACE));
-    assert_eq!(fitted(&w, id), [(ARMS, BRACE)]);
+    assert_eq!(fitted(&w, id), [(arms(), BRACE)]);
     assert!(w.world.inventory(id).is_empty());
     let saves = w.world.drain_saves();
     let save = saves.last().unwrap();
     assert_eq!(
         save.snapshot.implants,
         [SlotItem {
-            slot: ARMS,
+            slot: arms(),
             item: BRACE,
             count: 1
         }]
@@ -175,7 +177,7 @@ fn removing_gives_it_back_unless_there_is_no_room() {
         w.step(1);
     }
     assert!(!w.world.remove_implant(id, BRACE));
-    assert_eq!(fitted(&w, id), [(ARMS, BRACE)]);
+    assert_eq!(fitted(&w, id), [(arms(), BRACE)]);
     w.send(c, ClientMessage::DropItem { slot: 0 });
     w.step(1);
     assert!(w.world.remove_implant(id, BRACE));
@@ -300,17 +302,20 @@ fn being_knocked_out_leaves_implants_in() {
     w.world.fit_implant(id, BRACE);
     w.world.knock_out(id);
     w.step(1);
-    assert_eq!(fitted(&w, id), [(ARMS, BRACE)]);
+    assert_eq!(fitted(&w, id), [(arms(), BRACE)]);
     assert_eq!(w.world.level(id, StatId::CONSTITUTION), 10);
 }
 
 #[test]
 fn saved_implants_and_charge_come_back_and_are_told() {
     let mut w = world();
-    let c = w.join_with_implants(&[(ARMS, BRACE)], 40);
+    let c = w.join_with_implants(&[(arms(), BRACE)], 40);
     let out = w.step(1);
     let id = w.world.player_for(c).unwrap();
-    assert_eq!((fitted(&w, id), charge(&w, id)), (vec![(ARMS, BRACE)], 40));
+    assert_eq!(
+        (fitted(&w, id), charge(&w, id)),
+        (vec![(arms(), BRACE)], 40)
+    );
     let told = |m: &ServerMessage| out.iter().any(|o| o.conn == c && &o.msg == m);
     assert!(told(&ServerMessage::Charge { percent: 40 }));
     assert!(told(&ServerMessage::Implants {

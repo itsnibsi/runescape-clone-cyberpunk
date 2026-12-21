@@ -3,9 +3,6 @@
 use crate::numeric::sat_u32;
 use serde::{Deserialize, Serialize};
 
-pub const INVENTORY_SLOTS: usize = 28;
-/// Everything stacks in a bank, so this many kinds of thing. Slot numbers are sent as a `u8`.
-pub const BANK_SLOTS: usize = 240;
 /// The most one stack holds.
 pub const MAX_STACK: u32 = i32::MAX as u32;
 
@@ -34,6 +31,11 @@ impl Container {
         Self {
             slots: vec![None; size],
         }
+    }
+
+    /// How many slots there are, filled or not.
+    pub fn size(&self) -> usize {
+        self.slots.len()
     }
 
     pub fn get(&self, slot: usize) -> Option<ItemStack> {
@@ -252,12 +254,6 @@ mod tests {
         assert_eq!(held(&c), [(0, 8, 2), (1, 9, 2), (2, 7, 2)]);
         assert!(c.add(5, 1, false), "the freed room is at the end");
         assert_eq!(c.get(3).map(|s| s.item), Some(5));
-    }
-
-    #[test]
-    fn a_bank_fits_the_slot_numbers_that_are_sent() {
-        assert_eq!(BANK_SLOTS, 240);
-        assert!(u8::try_from(BANK_SLOTS).is_ok());
     }
 
     #[test]

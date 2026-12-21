@@ -7,11 +7,10 @@ use super::demo::open_map;
 use super::player::{ConnId, PlayerId};
 use super::scene::{Fight, ItemInfo, Recipe, SceneObject};
 use super::*;
-use crate::harness::TestWorld;
+use crate::harness::{TestWorld, gear_slot};
 use shared::collision::CollisionFlags;
 use shared::combat::AbilityKind;
 use shared::content::{AbilityDef, GearDef};
-use shared::equipment::GearSlot;
 use shared::inventory::ItemStack;
 use shared::protocol::{ClientMessage, ServerMessage};
 use shared::reach::Footprint;
@@ -66,7 +65,7 @@ fn world_on(fight: Fight, map: CollisionMap) -> TestWorld {
         charge: 0,
     };
     let gun = ItemInfo {
-        wear: Some(GearSlot::MainHand),
+        wear: Some(gear_slot("main_hand")),
         gear: Some(GearDef {
             speed: 4,
             range: 7,
@@ -76,7 +75,7 @@ fn world_on(fight: Fight, map: CollisionMap) -> TestWorld {
     };
     let nails = ItemInfo {
         stackable: true,
-        wear: Some(GearSlot::Ammo),
+        wear: Some(gear_slot("ammo")),
         ..item("nails")
     };
     let mut scene = scene(fight);
@@ -135,13 +134,13 @@ fn world(fight: Fight) -> TestWorld {
 
 /// A player at the default spawn, three tiles west of the dog, wearing the gun and `nails` nails.
 fn armed(w: &mut TestWorld, nails: u32) -> (ConnId, PlayerId) {
-    let c = w.join_wearing(&[(GearSlot::MainHand.index() as u8, GUN)]);
+    let c = w.join_wearing(&[(gear_slot("main_hand") as u8, GUN)]);
     w.step(1);
     let id = w.world.player_for(c).unwrap();
     if nails > 0 {
         let worn = &mut w.world.players.get_mut(&id).unwrap().worn;
         worn.put(
-            GearSlot::Ammo.index(),
+            gear_slot("ammo"),
             ItemStack {
                 item: NAILS,
                 count: nails,
@@ -152,7 +151,7 @@ fn armed(w: &mut TestWorld, nails: u32) -> (ConnId, PlayerId) {
 }
 
 fn nails_worn(w: &TestWorld, id: PlayerId) -> u32 {
-    let held = w.world.players[&id].worn.get(GearSlot::Ammo.index());
+    let held = w.world.players[&id].worn.get(gear_slot("ammo"));
     held.map_or(0, |s| s.count)
 }
 
@@ -337,7 +336,7 @@ fn nails_put_on_join_the_pile_and_come_off_whole() {
     w.send(
         c,
         ClientMessage::Unequip {
-            slot: GearSlot::Ammo.index() as u8,
+            slot: gear_slot("ammo") as u8,
         },
     );
     w.step(1);

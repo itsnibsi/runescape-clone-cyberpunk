@@ -1,6 +1,7 @@
 //! Reading and validating `<content>/data/**/*.toml`.
 
 use super::{Defs, Kind, VarDef, VarValue, VarbitDef};
+use crate::containers::Layout;
 use crate::inventory::MAX_STACK;
 use crate::shop::{CURRENCY_KEY, SHOP_SLOTS};
 use crate::xp::MAX_LEVEL;
@@ -96,6 +97,7 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
     loader.check_cleared();
     loader.check_drops();
     loader.check_recipes();
+    loader.check_wearing();
     loader.check_implants();
     loader.check_quests();
     if loader.errors.is_empty() {
@@ -617,6 +619,61 @@ impl Loader {
         }
     }
 
+    /// Where things are worn and fitted, once every file is in: the slot exists, what is shot stacks and nothing else
+    /// worn does, what shows has a model, a weapon has a speed and nothing else does.
+    fn check_wearing(&mut self) {
+        // Content that declares no containers gets the shipped ones.
+        let layout = Layout::new(&self.defs).unwrap_or_default();
+        let mut problems = Vec::new();
+        for (key, item) in &self.defs.items {
+            if let Some(wear) = &item.wear {
+                let slots = &layout.equipment;
+                if slots.slot_named(&wear.slot).is_none() {
+                    problems.push((key.clone(), format!("no worn slot called {:?}", wear.slot)));
+                    continue;
+                }
+                if item.stackable != (wear.slot == crate::containers::AMMO) {
+                    problems.push((
+                        key.clone(),
+                        "ammunition stacks, and nothing else worn does".into(),
+                    ));
+                }
+                let shows = slots
+                    .slot_named(&wear.slot)
+                    .is_some_and(|i| slots.slot_shown(i));
+                if shows && wear.model.is_empty() {
+                    problems.push((key.clone(), "this slot shows, so wear needs a model".into()));
+                }
+                if let Some(gear) = item.gear {
+                    let weapon = wear.slot == crate::containers::MAIN_HAND;
+                    if gear.speed != 0 && !weapon {
+                        problems
+                            .push((key.clone(), "a speed belongs to a main-hand weapon".into()));
+                    }
+                    if weapon && gear.speed == 0 {
+                        problems.push((key.clone(), "a weapon needs a speed in beats".into()));
+                    }
+                    if gear.range != 0 && !weapon {
+                        problems
+                            .push((key.clone(), "a range belongs to a main-hand weapon".into()));
+                    }
+                }
+            }
+            if let Some(implant) = &item.implant
+                && layout.implants.slot_named(&implant.slot).is_none()
+            {
+                problems.push((
+                    key.clone(),
+                    format!("no implant slot called {:?}", implant.slot),
+                ));
+            }
+        }
+        for (key, message) in problems {
+            let file = self.seen[&key].clone();
+            self.error_of(ErrorKind::Reference, &file, Some(&key), message);
+        }
+    }
+
     /// The abilities implants give, once every file is in.
     fn check_implants(&mut self) {
         let mut problems = Vec::new();
@@ -884,14 +941,8 @@ fn check_item_actions(def: &super::ItemDef) -> Result<(), String> {
     if def.actions.len() != 1 || !WEAR_OPTIONS.contains(&def.actions[0].as_str()) {
         return Err("something wearable has the one option Wear or Equip".into());
     }
-    // What is shot is worn as a pile; nothing else is.
-    if def.stackable != (wear.slot == crate::equipment::GearSlot::Ammo) {
-        return Err("ammunition stacks, and nothing else worn does".into());
-    }
     if !wear.model.is_empty() {
         check_model(&wear.model)?;
-    } else if wear.slot.shows() {
-        return Err("this slot shows, so wear needs a model".into());
     }
     Ok(())
 }
@@ -969,19 +1020,10 @@ fn check_gear(def: &super::ItemDef) -> Result<(), String> {
     let Some(gear) = def.gear else {
         return Ok(());
     };
-    let Some(wear) = &def.wear else {
+    if def.wear.is_none() {
         return Err("gear stats need the item to be worn".into());
-    };
-    let weapon = wear.slot == crate::equipment::GearSlot::MainHand;
-    if gear.speed != 0 && !weapon {
-        return Err("a speed belongs to a main-hand weapon".into());
     }
-    if weapon && gear.speed == 0 {
-        return Err("a weapon needs a speed in beats".into());
-    }
-    if gear.range != 0 && !weapon {
-        return Err("a range belongs to a main-hand weapon".into());
-    }
+    // Whether it is a weapon depends on the slot, which `check_wearing` knows.
     if gear.range > MAX_RANGE {
         return Err(format!("a range is at most {MAX_RANGE} tiles"));
     }

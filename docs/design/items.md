@@ -3,7 +3,7 @@
 Old plans are in git history.
 
 Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `client/scripts/ui/inventory_panel.gd`,
-`client/scripts/ground_items.gd`, `server/src/world/equipment.rs`, `shared::equipment`,
+`client/scripts/ground_items.gd`, `server/src/world/equipment.rs`, `shared::containers`,
 `client/scripts/ui/equipment_panel.gd`, `server/src/world/bank.rs`, `client/scripts/ui/bank_panel.gd`, `shared::shop`,
 `server/src/world/shop.rs`, `client/scripts/ui/shop_panel.gd` (`ui/amount_row.gd` is shared with the bank).
 

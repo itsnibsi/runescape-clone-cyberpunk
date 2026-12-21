@@ -88,7 +88,7 @@ pub enum ClientMessage {
     Equip {
         slot: u8,
     },
-    /// Intent: take off what is in this gear slot (`GearSlot::index`).
+    /// Intent: take off what is in this gear slot (slot number in `container.equipment`).
     Unequip {
         slot: u8,
     },
@@ -296,7 +296,7 @@ pub enum ServerMessage {
         added: Vec<GroundItem>,
         removed: Vec<u32>,
     },
-    /// What the recipient wears (filled slots only, by `GearSlot::index`), after joining and whenever it changes.
+    /// What the recipient wears (filled slots only, by slot number in `container.equipment`), after joining and whenever it changes.
     Equipment {
         items: Vec<SlotItem>,
     },
