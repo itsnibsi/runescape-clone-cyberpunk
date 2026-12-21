@@ -156,6 +156,7 @@ impl World {
             .collect();
 
         self.cancel_jump(id, out);
+        self.end_work(id, "moved");
         if to.position == was.position {
             self.end_talk(id, "moved");
         } else {
@@ -174,7 +175,6 @@ impl World {
         player.path.clear();
         player.pending = None;
         player.chasing = None;
-        player.work = None;
         player.busy = 0;
         player.bank_open = false;
         player.shop = None;

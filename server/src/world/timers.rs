@@ -126,14 +126,28 @@ impl World {
     }
 
     /// Whoever was working at it stops; whoever was on the way gives up if it went out of sight.
-    fn left_behind(&mut self, npc: u32, to: TileCoord, fishing: bool, out: &mut Vec<Outbound>) {
+    pub(super) fn left_behind(
+        &mut self,
+        npc: u32,
+        to: TileCoord,
+        fishing: bool,
+        out: &mut Vec<Outbound>,
+    ) {
         let target = Target::Npc(npc);
+        let workers: Vec<super::player::PlayerId> = self
+            .players
+            .values()
+            .filter(|p| {
+                p.work.is_some_and(|w| w.target == target) || self.working_at(p.id) == Some(target)
+            })
+            .map(|p| p.id)
+            .collect();
+        for &id in &workers {
+            self.end_work(id, "target_lost");
+        }
         for player in self.players.values_mut() {
-            if player.work.is_some_and(|w| w.target == target) {
-                player.work = None;
-                if fishing {
-                    tell(player, fishing::MOVED, out);
-                }
+            if fishing && workers.contains(&player.id) {
+                tell(player, fishing::MOVED, out);
             }
             if player.pending.is_some_and(|a| a.target == target)
                 && visibility_change(true, player.pos, to) == Change::Leave

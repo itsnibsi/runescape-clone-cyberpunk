@@ -290,8 +290,8 @@ impl World {
         }
         self.teleport(id, at);
         self.jumped.insert(id.0);
+        self.end_work(id, "moved");
         if let Some(player) = self.players.get_mut(&id) {
-            player.work = None;
             player.busy = 0;
             player.chasing = None;
             out.push(Outbound {

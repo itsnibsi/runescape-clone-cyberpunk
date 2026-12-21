@@ -167,12 +167,12 @@ impl World {
             // The tram pulls in before anything moves.
             player.busy = RIDE_BOARD_TICKS;
             player.pending = None;
-            player.work = None;
             player.chasing = None;
             player.bank_open = false;
             player.shop = None;
             player.station = None;
         }
+        self.end_work(id, "moved");
         true
     }
 

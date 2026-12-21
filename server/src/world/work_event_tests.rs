@@ -428,3 +428,76 @@ fn the_gather_script_does_what_the_rust_turn_clock_does() {
     let run = gather_run(true, [100, 100], 1, false, false, 50);
     assert!(run.contains("You need a pry bar."), "{run}");
 }
+
+// -- What ends a script's work: everything that ended the Rust turn clock.
+
+/// A player salvaging (or fishing) on the shipped script, one scrap a turn.
+fn busy(fish: bool) -> (TestWorld, ConnId) {
+    let (mut w, c) = world_of(None, [100, 100], 1, true);
+    w.world.set_scripts(shipped_gather());
+    if fish {
+        w.send(
+            c,
+            ClientMessage::InteractNpc {
+                entity: SPOT,
+                option: 0,
+                run: false,
+            },
+        );
+    } else {
+        salvage(&mut w, c);
+    }
+    w.step(30);
+    assert!(
+        held(&w, c, "item.scrap_steel") >= 1,
+        "at work to begin with"
+    );
+    (w, c)
+}
+
+/// No run is left, nothing more is got, and the player is no longer shown working.
+fn assert_stopped(w: &mut TestWorld, c: ConnId) {
+    let had = held(w, c, "item.scrap_steel");
+    w.step(200);
+    assert_eq!(
+        held(w, c, "item.scrap_steel"),
+        had,
+        "got more after stopping"
+    );
+    assert!(w.world.runs.is_empty());
+}
+
+#[test]
+fn a_teleport_ends_the_work() {
+    let (mut w, c) = busy(false);
+    let id = w.world.player_for(c).unwrap();
+    let mut out = Vec::new();
+    assert!(w.world.move_player(id, t(10, 10), &mut out));
+    assert_stopped(&mut w, c);
+}
+
+#[test]
+fn a_knock_out_ends_the_work() {
+    let (mut w, c) = busy(false);
+    let id = w.world.player_for(c).unwrap();
+    w.world.knock_out(id);
+    assert_stopped(&mut w, c);
+}
+
+#[test]
+fn a_spot_that_moves_on_ends_the_fishing_and_says_so() {
+    let (mut w, c) = busy(true);
+    let mut out = Vec::new();
+    w.world.left_behind(SPOT, t(20, 20), true, &mut out);
+    assert_eq!(texts(&out, c), ["The fish have moved on."]);
+    assert_stopped(&mut w, c);
+}
+
+#[test]
+fn being_hit_does_not_pull_someone_at_work_into_a_fight() {
+    let (mut w, c) = busy(false);
+    let id = w.world.player_for(c).unwrap();
+    w.world.provoke(SPOT, id.0);
+    assert_eq!(w.world.players[&id].creature.target, None);
+    assert_eq!(w.world.runs.len(), 1);
+}

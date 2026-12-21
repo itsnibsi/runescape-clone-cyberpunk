@@ -364,7 +364,6 @@ impl World {
             player.path = VecDeque::from(path.steps);
             player.run = run;
             player.pending = pending;
-            player.work = None;
             player.creature.target = None;
             // Setting off to do something else leaves the bank and the shop.
             player.bank_open = false;

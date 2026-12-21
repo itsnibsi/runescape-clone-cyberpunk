@@ -637,6 +637,7 @@ impl World {
             .players
             .get(&PlayerId(target))
             .is_none_or(|p| p.work.is_none() && p.path.is_empty() && p.pending.is_none())
+            && self.working_at(PlayerId(target)).is_none()
             && !self.out_of_ammo(target);
         if let Some(c) = self.creature_mut(target)
             && c.target.is_none()
@@ -850,8 +851,8 @@ impl World {
         let clinic = wake_at(&self.cfg.clinics, self.cfg.spawn, fell);
         self.teleport(id, clinic);
         self.jumped.insert(id.0);
+        self.end_work(id, "moved");
         if let Some(player) = self.players.get_mut(&id) {
-            player.work = None;
             player.busy = 0;
             player.chasing = None;
             player.creature = Creature {

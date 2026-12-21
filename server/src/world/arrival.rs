@@ -78,11 +78,11 @@ impl World {
         let shot = u8::from(!player.ride_legs.is_empty());
         start_leg(player, first, shot, arrival.name);
         player.pending = None;
-        player.work = None;
         player.chasing = None;
         player.bank_open = false;
         player.shop = None;
         player.station = None;
+        self.end_work(id, "moved");
     }
 
     /// Cut to the next leg of the ride in for everyone whose cart has reached the end of one.

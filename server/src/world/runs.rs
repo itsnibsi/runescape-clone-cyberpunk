@@ -261,8 +261,12 @@ impl World {
         self.runs.get(&(id.0, EventKind::Work))?.at
     }
 
-    /// End the player's work run, if any, and tell the `interrupt` handler why at the start of the next tick.
+    /// Stop whatever the player is working at, the engine's turn clock or a script's run; a run's `interrupt` handler
+    /// is told why at the start of the next tick. Everything that takes a player away from their work comes here.
     pub(super) fn end_work(&mut self, id: PlayerId, reason: &'static str) {
+        if let Some(player) = self.players.get_mut(&id) {
+            player.work = None;
+        }
         let Some(run) = self.runs.remove(&(id.0, EventKind::Work)) else {
             return;
         };
