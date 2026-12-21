@@ -147,7 +147,7 @@ function on_event(key, run)
     end
     -- What the engine raises: `swing:<npc>`, `swing:player`, `hit:*`...
     local event, who = string.match(key, "^(%a+):(.+)$")
-    if event == "swing" or event == "hit" then
+    if event == "swing" or event == "hit" or event == "deal" or event == "eat" then
         return on_engine_event(event, who, run)
     end
     error("unknown event key " .. key)

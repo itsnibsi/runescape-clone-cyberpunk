@@ -53,6 +53,16 @@ pub(super) enum Raised {
         source: u32,
         amount: u32,
     },
+    Deal {
+        attacker: u32,
+        target: u32,
+        amount: u32,
+    },
+    Eat {
+        actor: u32,
+        food: String,
+        heal: u32,
+    },
 }
 
 /// What a swing by this attacker does.
@@ -148,6 +158,31 @@ impl World {
         }
     }
 
+    /// Whether a player's blows and meals are handled by script (otherwise the engine's own rules apply).
+    pub(super) fn player_script(&self, kind: EventKind) -> bool {
+        self.scripts
+            .as_ref()
+            .is_some_and(|s| s.has_event(kind, None))
+    }
+
+    /// Raise the damage a player dealt, for the XP it earns.
+    pub(super) fn raise_deal(&mut self, attacker: u32, target: u32, amount: u32) {
+        self.raise(Raised::Deal {
+            attacker,
+            target,
+            amount,
+        });
+    }
+
+    /// Raise a meal; the food is already gone from the pack.
+    pub(super) fn raise_eat(&mut self, actor: u32, food: &str, heal: u32) {
+        self.raise(Raised::Eat {
+            actor,
+            food: food.to_string(),
+            heal,
+        });
+    }
+
     /// Start it now, or when the run that is executing has finished asking.
     fn raise(&mut self, raised: Raised) {
         match self.run_depth {
@@ -175,17 +210,15 @@ impl World {
 
     /// Build the script for an event and run it until it waits or ends.
     fn begin(&mut self, raised: Raised, depth: u8) {
-        let (kind, owner, other, option, amount) = match &raised {
+        let (kind, owner, other) = match &raised {
             Raised::Swing {
-                attacker,
-                target,
-                option,
-            } => (EventKind::Swing, *attacker, *target, option.as_str(), 0),
-            Raised::Hit {
-                target,
-                source,
-                amount,
-            } => (EventKind::Hit, *target, *source, "", *amount),
+                attacker, target, ..
+            } => (EventKind::Swing, *attacker, *target),
+            Raised::Hit { target, source, .. } => (EventKind::Hit, *target, *source),
+            Raised::Deal {
+                attacker, target, ..
+            } => (EventKind::Deal, *attacker, *target),
+            Raised::Eat { actor, .. } => (EventKind::Eat, *actor, *actor),
         };
         if self.runs.contains_key(&(owner, kind)) {
             return;
@@ -197,16 +230,27 @@ impl World {
         ) else {
             return;
         };
-        let event = match kind {
-            EventKind::Swing => EngineEvent::Swing {
+        let event = match &raised {
+            Raised::Swing { option, .. } => EngineEvent::Swing {
                 attacker: &first,
                 target: &second,
                 option,
             },
-            EventKind::Hit => EngineEvent::Hit {
+            Raised::Hit { amount, .. } => EngineEvent::Hit {
                 target: &first,
                 source: &second,
-                amount,
+                amount: *amount,
+            },
+            Raised::Deal { amount, .. } => EngineEvent::Deal {
+                actor: &first,
+                target: &second,
+                amount: *amount,
+                tick: self.tick,
+            },
+            Raised::Eat { food, heal, .. } => EngineEvent::Eat {
+                actor: &first,
+                food,
+                heal: *heal,
             },
         };
         let Some(script) = scripts.start_event(&event) else {

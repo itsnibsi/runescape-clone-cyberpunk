@@ -92,6 +92,8 @@ export type Placed = {{ id: number, kind: string, def: string, name: string, x: 
 export type Event = {{ actor: Actor, target: Handle, option: string, key: string }}
 export type SwingEvent = {{ actor: Handle, target: Handle, option: string, key: string }}
 export type HitEvent = {{ target: Handle, source: Handle, amount: number, key: string }}
+export type DealEvent = {{ actor: Actor, target: Handle, amount: number, tick: number, key: string }}
+export type EatEvent = {{ actor: Actor, food: string, heal: number, key: string }}
 export type ObjectEvent = {{ actor: Actor, target: Placed, option: string, key: string }}
 export type InterruptEvent = {{ actor: Actor, reason: string, key: string }}
 

@@ -63,6 +63,8 @@ The engine raises two events of its own, bound with `on_event`:
 |---|---|---|
 | `swing:<npc>`, `swing:player`, `swing:*` | an attacker's swing timer is up and it can reach its target | `{ actor, target, option, key }` (`option` is empty for an ordinary swing) |
 | `hit:<npc>`, `hit:player`, `hit:*` | damage landed and the one hit is still standing (a killing blow raises none) | `{ target, source, amount, key }` |
+| `deal:player`, `deal:*` | a player's blow took hit points off, felling blow included | `{ actor, target, amount, tick, key }` |
+| `eat:player` | a player ate food (the engine has taken it and set the delay) | `{ actor, food, heal, key }` |
 
 The exact key beats `*`. A creature with a `swing` handler swings through it: the engine still keeps the timer
 (`next_swing`, from the weapon or the NPC's `speed`), the reach test, the ammunition and the adrenaline; the handler

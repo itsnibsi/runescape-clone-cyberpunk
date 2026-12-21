@@ -49,4 +49,41 @@ function Combat.blow(attacker: any, target: any, power: number, bonus: number): 
     return true
 end
 
+-- XP for damage dealt, rounded to the nearest point: the share for the style, and Constitution's third more.
+function Combat.xp_for_damage(damage: number): (number, number)
+    local tenths = damage * 4
+    return (tenths + 5) // 10, (tenths * 133 + 500) // 1000
+end
+
+-- The skills a style trains, by the style's number (a number that is no style trains Attack).
+local STYLES = {
+    { "stat.attack" },
+    { "stat.strength" },
+    { "stat.defence" },
+    { "stat.attack", "stat.strength", "stat.defence" },
+}
+
+function Combat.style_skills(style: number): { string }
+    return STYLES[style + 1] or STYLES[1]
+end
+
+-- `total` cut into `parts` shares that differ by one at most; the odd points start at share `first` (0-based).
+function Combat.share(total: number, parts: number, first: number, index: number): number
+    local odd = if (index + parts - first % parts) % parts < total % parts then 1 else 0
+    return total // parts + odd
+end
+
+-- One number for how dangerous a fighter is, from levels attack, strength, defence, constitution and ranged.
+function Combat.combat_level(
+    attack: number,
+    strength: number,
+    defence: number,
+    constitution: number,
+    ranged: number
+): number
+    local guard = defence + constitution
+    local blows = math.max(attack + strength, 2 * ranged)
+    return (guard * 250 + blows * 325) // 1000
+end
+
 return Combat

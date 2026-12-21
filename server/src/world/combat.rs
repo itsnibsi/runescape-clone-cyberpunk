@@ -15,6 +15,7 @@ use super::scene::Fight;
 use super::{Outbound, Rng, World, save_of};
 use crate::persist::AuditEntry;
 use crate::script::CombatStat;
+use crate::script::EventKind;
 use shared::combat::{
     ADRENALINE_AUTO, ADRENALINE_DRAIN, ADRENALINE_MAX, EAT_DELAY_BEATS, GLOBAL_COOLDOWN_BEATS,
     Levels, STYLES, UNARMED_SPEED_BEATS, combat_level, hit_chance_permille, max_health, max_hit,
@@ -440,19 +441,26 @@ impl World {
             return tell(player, NOT_FOOD, out);
         }
         // Eaten even when it does nothing: that is the player's own waste, but it still says so.
-        let max = Self::max_health_of(player);
-        let before = player.creature.health;
         player.inventory.remove(usize::from(slot), 1);
-        player.creature.health = (before + heal).min(max);
         let delay = u64::from(EAT_DELAY_BEATS) * TICKS_PER_BEAT;
         player.creature.next_swing = player.creature.next_swing.max(tick) + delay;
         player.creature.ready_at = player.creature.ready_at.max(tick) + delay;
         player.waits_dirty = true;
-        let healed = player.creature.health - before;
         let name = self
             .item_info
             .get(&stack.item)
-            .map_or("food", |i| i.name.as_str());
+            .map_or_else(|| "food".to_string(), |i| i.name.clone());
+        self.hands_changed(id, stack.item, -1, "eat");
+        if self.player_script(EventKind::Eat) {
+            return self.raise_eat(id.0, &name, heal);
+        }
+        let max = self.max_health_for(id.0);
+        let Some(player) = self.players.get_mut(&id) else {
+            return;
+        };
+        let before = player.creature.health;
+        player.creature.health = (before + heal).min(max);
+        let healed = player.creature.health - before;
         let line = if healed > 0 {
             format!("You eat the {name}. It heals {healed}.")
         } else {
@@ -462,7 +470,6 @@ impl World {
         if healed > 0 {
             self.tell_health(id.0);
         }
-        self.hands_changed(id, stack.item, -1, "eat");
     }
 
     /// Stage 4: everyone with a target who is next to it and ready swings, in entity-id order.
@@ -712,7 +719,9 @@ impl World {
         self.tell_health(target);
         self.credit(attacker, target, damage);
         let mut out = Vec::new();
-        if self.players.contains_key(&PlayerId(attacker)) {
+        if self.players.contains_key(&PlayerId(attacker)) && self.player_script(EventKind::Deal) {
+            self.raise_deal(attacker, target, damage);
+        } else if self.players.contains_key(&PlayerId(attacker)) {
             let (style, constitution) = xp_for_damage(damage);
             let trained = self.combat_skills(PlayerId(attacker));
             let parts = sat_u32(trained.len()).max(1);

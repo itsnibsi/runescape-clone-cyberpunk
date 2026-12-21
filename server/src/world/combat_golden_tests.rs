@@ -1,6 +1,6 @@
 //! Golden numbers for combat (cut 4, step 1): what the game produces today, written down as plain numbers so that the
 //! same checks hold when the formulas move to Luau. Tables and seeded fights; change a number here only on purpose.
-use super::combat_tests::{DOG, attack, dog, joined, killer, kinds, world_with};
+use super::combat_tests::{self, DOG, attack, dog, joined, killer, kinds, world_with};
 use super::scene::Fight;
 use super::*;
 use crate::script::{ScriptHost, read_sources};
@@ -73,11 +73,13 @@ struct Record {
 }
 
 /// The game's own scripts, as shipped: the swing formulas are in them.
-fn shipped_scripts() -> ScriptHost {
+/// The shipped scripts and the id the shipped content gives the combat style variable.
+fn shipped_scripts() -> (ScriptHost, u32) {
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
     let content = Content::load(&root).unwrap();
     let sources = read_sources(&root).unwrap();
-    ScriptHost::load(&sources, &content).unwrap()
+    let style = content.ids.id("var.combat_style").unwrap();
+    (ScriptHost::load(&sources, &content).unwrap(), style)
 }
 
 fn record(seed: u64, fight: Fight, style: Option<u8>, beats: u32, scripted: bool) -> Record {
@@ -86,8 +88,14 @@ fn record(seed: u64, fight: Fight, style: Option<u8>, beats: u32, scripted: bool
     if scripted {
         // Loading scripts starts timers, which roll dice; the fight under test must start from the same stream.
         let rng = w.world.rng;
-        w.world.set_scripts(shipped_scripts());
+        let (host, style_var) = shipped_scripts();
+        w.world.set_scripts(host);
         w.world.rng = rng;
+        // The scripts name the style variable by the shipped content's id; the test world gave it its own.
+        if let Some(info) = w.world.var_info.remove(&combat_tests::STYLE) {
+            w.world.var_info.insert(style_var, info);
+        }
+        w.world.combat_style = Some(style_var);
     }
     if let Some(style) = style {
         w.send(c, ClientMessage::SetCombatStyle { style });
@@ -241,3 +249,32 @@ const GOLD_CONTROLLED: ((usize, usize, u32, u32), [u32; 4], u64) =
     ((10, 10, 32, 24), [7, 5, 1, 19], 11_971_782_986_804_165_508);
 const GOLD_KILLER: ((usize, usize, u32, u32), u32, Option<u32>, u64) =
     ((2, 2, 0, 100), 100, Some(20), 4_996_701_718_661_662_833);
+
+/// What eating says and does, with the engine's own rules and with the shipped script: the same.
+#[test]
+fn a_meal_heals_and_says_the_same_with_and_without_the_script() {
+    use super::combat_tests::{FISH, game_messages, t};
+    let meal = |scripted: bool, health: u32| {
+        let mut w = world_with(dog(), 1);
+        let c = w.join_carrying(t(32, 32), &[(0, FISH, 1)]);
+        w.step(1);
+        if scripted {
+            let (host, _) = shipped_scripts();
+            w.world.set_scripts(host);
+        }
+        let id = w.world.player_for(c).unwrap();
+        w.world.players.get_mut(&id).unwrap().creature.health = health;
+        w.send(c, ClientMessage::Eat { slot: 0 });
+        let out = w.step(1);
+        (
+            game_messages(&out, c),
+            w.world.players[&id].creature.health,
+            w.world.players[&id].inventory.get(0).is_none(),
+        )
+    };
+    for health in [50, 90, 100] {
+        assert_eq!(meal(true, health), meal(false, health), "at {health}");
+    }
+    assert_eq!(meal(true, 90).0, ["You eat the fish. It heals 10."]);
+    assert_eq!(meal(true, 100).0, ["You eat the fish."]);
+}

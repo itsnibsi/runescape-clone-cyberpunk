@@ -389,6 +389,10 @@ pub enum EventKind {
     Swing,
     /// Damage landed and the one hit is still standing.
     Hit,
+    /// A player's blow took hit points off, whether or not it felled the target.
+    Deal,
+    /// A player ate food.
+    Eat,
 }
 
 impl EventKind {
@@ -396,6 +400,8 @@ impl EventKind {
         match self {
             EventKind::Swing => "swing",
             EventKind::Hit => "hit",
+            EventKind::Deal => "deal",
+            EventKind::Eat => "eat",
         }
     }
 }
@@ -414,6 +420,20 @@ pub enum EngineEvent<'a> {
         source: &'a ScriptEntity,
         amount: u32,
     },
+    Deal {
+        actor: &'a ScriptEntity,
+        target: &'a ScriptEntity,
+        amount: u32,
+        /// The world tick, for rotating who gets the odd points of a split.
+        tick: u64,
+    },
+    Eat {
+        actor: &'a ScriptEntity,
+        /// What was eaten, as the player reads it.
+        food: &'a str,
+        /// Hit points the food gives.
+        heal: u32,
+    },
 }
 
 impl EngineEvent<'_> {
@@ -421,6 +441,8 @@ impl EngineEvent<'_> {
         match self {
             EngineEvent::Swing { .. } => EventKind::Swing,
             EngineEvent::Hit { .. } => EventKind::Hit,
+            EngineEvent::Deal { .. } => EventKind::Deal,
+            EngineEvent::Eat { .. } => EventKind::Eat,
         }
     }
 
@@ -429,6 +451,7 @@ impl EngineEvent<'_> {
         match self {
             EngineEvent::Swing { attacker, .. } => attacker,
             EngineEvent::Hit { target, .. } => target,
+            EngineEvent::Deal { actor, .. } | EngineEvent::Eat { actor, .. } => actor,
         }
     }
 }
@@ -848,6 +871,22 @@ impl ScriptHost {
                     table.set("target", self.entity(lua, target, true)?)?;
                     table.set("source", self.entity(lua, source, false)?)?;
                     table.set("amount", amount)?;
+                }
+                EngineEvent::Deal {
+                    actor,
+                    target,
+                    amount,
+                    tick,
+                } => {
+                    table.set("actor", self.entity(lua, actor, true)?)?;
+                    table.set("target", self.entity(lua, target, false)?)?;
+                    table.set("amount", amount)?;
+                    table.set("tick", tick)?;
+                }
+                EngineEvent::Eat { actor, food, heal } => {
+                    table.set("actor", self.entity(lua, actor, true)?)?;
+                    table.set("food", food)?;
+                    table.set("heal", heal)?;
                 }
             }
             Ok(vec![Value::Table(table)])
