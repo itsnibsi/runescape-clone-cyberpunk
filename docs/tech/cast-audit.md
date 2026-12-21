@@ -1,6 +1,6 @@
 # Numeric cast audit (2026-12-21)
 
-Closes the backlog item "Numeric casts audit". Result: **0 unchecked casts remain in `shared`, `server` and `tools`**, and
+Closes the backlog item "Numeric casts audit". Result: **0 unchecked casts remain in `shared`, `server`, `tools` and `client-ext`**, and
 five cast lints are `warn` in `[workspace.lints.clippy]` (CI denies warnings): `cast_possible_truncation`,
 `cast_sign_loss`, `cast_possible_wrap`, `cast_lossless`, `cast_precision_loss`.
 
@@ -38,7 +38,7 @@ Verdict key: **safe** (proved by range), **hardened** (safe today, a latent wrap
 | `server/script/request.rs` whole number `f64`→`i64` | 1 | safe (`abs < 1e15`), isolated behind a reasoned `#[expect]`; count test with values that wrap as `as u32` |
 | `server/world/devplay.rs`, `tools/sim` `f64` conversions | 4 | safe (reports only) |
 | test code (`*_tests.rs`, scenario, harness) | ~60 | safe: small literals/slot indices; per-file `#![expect]` with a reason, or `try_from` |
-| `client-ext` (not in scope) | 26 | **open**: see below |
+| `client-ext` (33 sites) | 33 | **fixed**: new `client-ext/src/numeric.rs`. Variant `i64`s use `From` (u32/i32/i16) or saturating `sat_i64`/`usize_i64` (u64/usize), never wrap; entity ids in `PackedInt32Array` clamp at `i32::MAX`. f32/f64 render maths goes through `tile_f32`, `count_f32`, `bytes_f64`, three `#[expect(cast_precision_loss)]` with reasons (tiles < 2^24 are exact). Test casts became `try_from`/`From`. Unit tests for every helper |
 
 ## Real bugs found
 None that duplicates or deletes items or creates money; arithmetic on counts and prices was already checked
@@ -57,7 +57,5 @@ or maps keyed by ids just inserted. The lint stays off globally. Found and fixed
 untrusted JSON). Shop stock arithmetic now uses `saturating_sub`.
 
 ## Open
-- `client-ext` has 26 casts (f32 render maths, Godot `Variant` `i64`s). Its `Cargo.toml` repeats the workspace lint
-  table without the cast lints until they are fixed (`docs/backlog.md`).
 - Coordinate arithmetic such as `TileCoord::offset` and `from.x - half` still assumes positions near the world, not
   `i32::MAX`; server-owned positions never get there, but nothing proves it.

@@ -5,8 +5,6 @@ picks them up. Later milestones (the Exchange, multiplayer, crews, Construction,
 repeated here.
 
 ## Code quality and tooling
-- **client-ext casts** (2026-12-21): 26 unchecked casts (f32 render maths, Godot `Variant` `i64`s). Fix them, then restore
-  `[lints] workspace = true` in `client-ext/Cargo.toml` (it opts out of the five cast lints). See `docs/tech/cast-audit.md`.
 - **GDScript loop types** (2026-12-15): 434 `for` loop variables have no static type; type them (a mechanical pass,
   file by file, with `studio godot scripts`), then set `debug/gdscript/warnings/untyped_declaration=2` in
   `project.godot` so CI enforces full static typing.

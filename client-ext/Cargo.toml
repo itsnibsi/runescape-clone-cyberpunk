@@ -19,21 +19,5 @@ server = { path = "../server" }
 tokio.workspace = true
 rand.workspace = true
 
-# TODO(cast-audit): client-ext still has ~26 unchecked casts (render maths, Variant i64s; docs/backlog.md). A crate
-# cannot inherit the workspace table and relax part of it, so the table is repeated here without the five cast
-# lints. Keep it in step with the root Cargo.toml, and switch back to `[lints] workspace = true` once they are fixed.
-[lints.rust]
-unused_qualifications = "warn"
-
-[lints.clippy]
-unwrap_used = "warn"
-dbg_macro = "warn"
-todo = "warn"
-unimplemented = "warn"
-semicolon_if_nothing_returned = "warn"
-redundant_clone = "warn"
-implicit_clone = "warn"
-manual_let_else = "warn"
-explicit_iter_loop = "warn"
-unnested_or_patterns = "warn"
-checked_conversions = "warn"
+[lints]
+workspace = true
