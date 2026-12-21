@@ -939,3 +939,36 @@ end)";
         "any script may use the verbs on creatures"
     );
 }
+
+/// A tram carries you off: the conversation you left ends, so its answers cannot be given from down the line.
+#[test]
+fn riding_off_ends_the_conversation() {
+    let mut t = Town::new(None);
+    let c = t.join();
+    t.talk(c);
+    let at = by_mara();
+    let far = at.x + 3;
+    for (object, x) in [(1, at.x), (2, far)] {
+        t.w.world.stops.push(scene::LineStop {
+            object,
+            board: (x, at.y, 0),
+            rail: (x, at.y, 0),
+            name: 0,
+        });
+    }
+    t.w.world.stop_names = vec!["Away".into()];
+    for x in at.x..=far {
+        t.w.world.rails.insert((x, at.y, 0));
+    }
+    let id = t.w.world.player_for(c).unwrap();
+    t.w.world
+        .players
+        .get_mut(&id)
+        .unwrap()
+        .known_stops
+        .insert(2);
+    let h = t.send(c, ClientMessage::Ride { stop: 2 });
+    assert!(t.w.world.is_riding(id));
+    assert_eq!(h, [Heard::Closed]);
+    assert!(t.w.world.talks.is_empty());
+}

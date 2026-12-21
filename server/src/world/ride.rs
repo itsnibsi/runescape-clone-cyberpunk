@@ -173,6 +173,7 @@ impl World {
             player.station = None;
         }
         self.end_work(id, "moved");
+        self.end_talk(id, "moved");
         true
     }
 

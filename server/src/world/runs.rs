@@ -457,6 +457,13 @@ impl World {
             making: matches!(raised, Raised::Make { .. }),
         };
         self.resume_run((owner, kind), run);
+        // The killing blow saved before its XP was given, so save again now that it has been.
+        if kind == EventKind::Deal
+            && self.creature(other).is_none()
+            && let Some(player) = self.players.get(&PlayerId(owner))
+        {
+            self.saves.push(save_of(player));
+        }
     }
 
     /// Run it until it waits (it is kept), ends or fails.

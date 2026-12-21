@@ -272,9 +272,13 @@ impl World {
         }
     }
 
-    /// A gun's shot: for a player with one, take the ammunition and show it; false if there is none left. Anyone else
-    /// has nothing to spend.
+    /// A gun's shot: for a player with one, take the ammunition and show it; false if there is none left, or nothing
+    /// there any more to shoot at. Anyone else has nothing to spend.
     pub(super) fn take_shot(&mut self, attacker: u32, target: u32) -> bool {
+        // A shot before this one in the same ability may have finished it.
+        if self.creature(target).is_none() {
+            return false;
+        }
         if self.range_of(attacker) == 0 || !self.players.contains_key(&PlayerId(attacker)) {
             return true;
         }

@@ -421,3 +421,57 @@ fn a_creature_on_safe_ground_is_still_refused_with_the_reason() {
     assert_eq!(said(&out, c), ["You can't fight here."]);
     assert_eq!(shots(&out, c, id.0), 0);
 }
+
+#[test]
+fn a_second_shot_at_what_the_first_killed_costs_no_nail() {
+    let mut w = world(Fight {
+        respawn: 1000,
+        ..tough()
+    });
+    let (c, id) = armed(&mut w, 100);
+    // Good enough a shot that neither half of the double does nothing.
+    let skills = &mut w.world.players.get_mut(&id).unwrap().skills;
+    skills[StatId::RANGED.index()] = 13_000_000;
+    attack(&mut w, c);
+    let first = w.step(1);
+    assert_eq!(shots(&first, c, id.0), 1, "the swing that starts the fight");
+    w.world.npcs.get_mut(&DOG).unwrap().creature.health = 1;
+    w.send(
+        c,
+        ClientMessage::UseAbility {
+            ability: DOUBLE_TAP,
+        },
+    );
+    let out = w.beats(12);
+    assert!(
+        !w.world.npcs.contains_key(&DOG),
+        "{:?} {:?}",
+        swings(&out, c),
+        said(&out, c)
+    );
+    assert_eq!(shots(&out, c, id.0), 1);
+    assert_eq!(nails_worn(&w, id), 98);
+}
+
+#[test]
+fn the_save_after_a_kill_holds_the_xp_of_the_killing_blow() {
+    let mut w = world(Fight {
+        health: 1,
+        respawn: 1000,
+        ..dog()
+    });
+    let (c, id) = armed(&mut w, 100);
+    w.world.drain_saves();
+    attack(&mut w, c);
+    let mut saves = Vec::new();
+    for _ in 0..600 {
+        w.step(1);
+        saves.extend(w.world.drain_saves());
+    }
+    assert!(!w.world.npcs.contains_key(&DOG));
+    let skills = w.world.players[&id].skills.clone();
+    assert!(xp(&w, id, StatId::CONSTITUTION) > StatTable::shipped().start_xp(StatId::CONSTITUTION));
+    let saved = &saves.last().expect("a save").snapshot.skills;
+    let saved: Vec<u32> = saved.iter().map(|s| s.1).collect();
+    assert_eq!(saved, skills);
+}
