@@ -251,6 +251,7 @@ mod tests {
             gather: None,
             cleared_by: None,
             stop: None,
+            data: Default::default(),
         }
     }
 

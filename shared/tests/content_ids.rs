@@ -23,6 +23,7 @@ fn defs(items: &[&str], npcs: &[&str]) -> Defs {
             heal: 0,
             implant: None,
             charge: 0,
+            data: Default::default(),
         };
         defs.items.insert(format!("item.{name}"), def);
     }
@@ -42,6 +43,7 @@ fn defs(items: &[&str], npcs: &[&str]) -> Defs {
             fight: None,
             clinic: false,
             role: String::new(),
+            data: Default::default(),
         };
         defs.npcs.insert(format!("npc.{name}"), def);
     }

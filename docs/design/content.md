@@ -115,3 +115,6 @@ first, then the rest**: of a batch, a kit or a set of variants, one is approved 
 
 New models start in `client/models/drafts/` and move to their real folder once approved. How the workbench works:
 `docs/tech/godot-tools.md` > Workbench. How a model is made and what to check: `models.md`.
+
+## Free fields (`data`)
+Items, NPCs, objects and stats may carry a `[<key>.data]` table of whole numbers, flags, text, lists and tables (no fractions: write ratios in parts per hundred). The engine ignores it; scripts read it with `def(key).field` (`design/scripting.md`). `key` and `name` are taken. Engine fields stay typed and misspellings of them still fail; only `data` is open. Stats and containers are declared in `data/core/stats.toml` and `containers.toml`.

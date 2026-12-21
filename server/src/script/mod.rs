@@ -14,7 +14,7 @@ pub use typings::{TYPINGS_FILE, definitions};
 
 use mlua::thread::ThreadStatus;
 use mlua::{Function, Lua, MultiValue, Thread, Value, VmState};
-use shared::content::{Content, VarValue};
+use shared::content::{Content, DataValue, Kind, VarValue};
 use shared::skills::Skill;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -489,6 +489,79 @@ fn option_registrar(
     })
 }
 
+/// `def(key)`: a read-only table holding `key`, `name` and the definition's `data` fields, for an item, NPC, object or stat.
+fn def_function(lua: &Lua, content: &Content) -> mlua::Result<Function> {
+    let mut tables: BTreeMap<String, mlua::Table> = BTreeMap::new();
+    let defs = &content.defs;
+    let keys = [Kind::Item, Kind::Npc, Kind::Object, Kind::Stat]
+        .into_iter()
+        .flat_map(|kind| defs.keys(kind));
+    for key in keys {
+        let Some((name, data)) = defs.describe(key) else {
+            continue;
+        };
+        let table = lua.create_table()?;
+        for (field, value) in data {
+            table.set(field.as_str(), data_value(lua, value)?)?;
+        }
+        table.set("key", key.as_str())?;
+        if let Some(name) = name {
+            table.set("name", name)?;
+        }
+        table.set_readonly(true);
+        tables.insert(key.clone(), table);
+    }
+    lua.create_function(move |_, key: Value| {
+        let Value::String(key) = key else {
+            return Err(mlua::Error::runtime(
+                "def takes a key such as \"item.plank\"",
+            ));
+        };
+        let key = key.to_string_lossy();
+        tables.get(key.as_str()).cloned().ok_or_else(|| {
+            mlua::Error::runtime(format!(
+                "there is no {key} (def reads items, NPCs, objects and stats)"
+            ))
+        })
+    })
+}
+
+/// A definition's data as a Lua value; tables are read-only all the way down.
+fn data_value(lua: &Lua, value: &DataValue) -> mlua::Result<Value> {
+    Ok(match value {
+        DataValue::Bool(b) => Value::Boolean(*b),
+        DataValue::Int(n) => Value::Integer(*n),
+        DataValue::Text(s) => Value::String(lua.create_string(s)?),
+        DataValue::List(items) => {
+            let table = lua.create_table()?;
+            for (i, item) in items.iter().enumerate() {
+                table.set(i + 1, data_value(lua, item)?)?;
+            }
+            table.set_readonly(true);
+            Value::Table(table)
+        }
+        DataValue::Table(fields) => {
+            let table = lua.create_table()?;
+            for (field, item) in fields {
+                table.set(field.as_str(), data_value(lua, item)?)?;
+            }
+            table.set_readonly(true);
+            Value::Table(table)
+        }
+    })
+}
+
+/// `all(kind)`: every key of a kind, in order (`all("item")`).
+fn all_function(lua: &Lua, content: &Content) -> mlua::Result<Function> {
+    let defs = content.defs.clone();
+    lua.create_function(move |lua, kind: String| {
+        let Some(kind) = Kind::from_prefix(&kind) else {
+            return Err(mlua::Error::runtime(format!("there is no kind {kind}")));
+        };
+        lua.create_sequence_from(defs.keys(kind).map(String::as_str))
+    })
+}
+
 fn sandbox(
     content: &Content,
     used: &Arc<AtomicU64>,
@@ -518,6 +591,8 @@ fn sandbox(
         stage.set(key.trim_start_matches("quest."), names)?;
     }
     globals.set("Stage", stage)?;
+    globals.set("def", def_function(&lua, content)?)?;
+    globals.set("all", all_function(&lua, content)?)?;
     let math: mlua::Table = globals.get("math")?;
     math.set("random", Value::Nil)?;
     math.set("randomseed", Value::Nil)?;

@@ -215,6 +215,33 @@
       },
       "type": "object"
     },
+    "DataValue": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "format": "int64",
+          "type": "integer"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "items": {
+            "$ref": "#/definitions/DataValue"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/definitions/DataValue"
+          },
+          "type": "object"
+        }
+      ],
+      "description": "A value in a definition's `data` table. Whole numbers only: no fraction can differ between machines, and ratios are\nwritten in parts per hundred or thousand."
+    },
     "DropDef": {
       "additionalProperties": false,
       "properties": {
@@ -575,6 +602,13 @@
           "minimum": 0,
           "type": "integer"
         },
+        "data": {
+          "additionalProperties": {
+            "$ref": "#/definitions/DataValue"
+          },
+          "description": "Anything else the scripts for this need to read, as `[<key>.data]`: whole numbers, flags, text, lists and tables.\nRead with `def(key).<field>`. The engine ignores it.",
+          "type": "object"
+        },
         "examine": {
           "type": "string"
         },
@@ -669,6 +703,13 @@
             "integer",
             "null"
           ]
+        },
+        "data": {
+          "additionalProperties": {
+            "$ref": "#/definitions/DataValue"
+          },
+          "description": "Anything else the scripts for this need to read, as `[<key>.data]`: whole numbers, flags, text, lists and tables.\nRead with `def(key).<field>`. The engine ignores it.",
+          "type": "object"
         },
         "examine": {
           "type": "string"
@@ -782,6 +823,13 @@
             "string",
             "null"
           ]
+        },
+        "data": {
+          "additionalProperties": {
+            "$ref": "#/definitions/DataValue"
+          },
+          "description": "Anything else the scripts for this need to read, as `[<key>.data]`: whole numbers, flags, text, lists and tables.\nRead with `def(key).<field>`. The engine ignores it.",
+          "type": "object"
         },
         "examine": {
           "default": null,
@@ -1221,6 +1269,13 @@
       "additionalProperties": false,
       "description": "What a stat is: a number the engine keeps as experience and shows as a level (skills, hit points, anything levelled).",
       "properties": {
+        "data": {
+          "additionalProperties": {
+            "$ref": "#/definitions/DataValue"
+          },
+          "description": "Anything else the scripts for this need to read, as `[<key>.data]`: whole numbers, flags, text, lists and tables.\nRead with `def(key).<field>`. The engine ignores it.",
+          "type": "object"
+        },
         "group": {
           "default": "",
           "description": "Which tab of the skills window it is in; empty for none.",

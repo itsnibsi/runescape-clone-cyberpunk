@@ -64,6 +64,10 @@ impl Kind {
 #[serde(deny_unknown_fields)]
 pub struct ItemDef {
     pub name: String,
+    /// Anything else the scripts for this need to read, as `[<key>.data]`: whole numbers, flags, text, lists and tables.
+    /// Read with `def(key).<field>`. The engine ignores it.
+    #[serde(default)]
+    pub data: Data,
     pub examine: String,
     /// In Scrip.
     #[serde(default)]
@@ -223,6 +227,10 @@ fn yes() -> bool {
 #[serde(deny_unknown_fields)]
 pub struct NpcDef {
     pub name: String,
+    /// Anything else the scripts for this need to read, as `[<key>.data]`: whole numbers, flags, text, lists and tables.
+    /// Read with `def(key).<field>`. The engine ignores it.
+    #[serde(default)]
+    pub data: Data,
     pub examine: String,
     /// Scene or glTF under `client/models/` with the clips `Idle`, `Walk` and `Run`.
     pub model: String,
@@ -374,6 +382,10 @@ pub struct ObjectDef {
     pub name: Option<String>,
     #[serde(default)]
     pub examine: Option<String>,
+    /// Anything else the scripts for this need to read, as `[<key>.data]`: whole numbers, flags, text, lists and tables.
+    /// Read with `def(key).<field>`. The engine ignores it.
+    #[serde(default)]
+    pub data: Data,
     /// Scene or glTF under `client/models/`, built around the anchor tile.
     pub model: String,
     /// Groups the map palette.
@@ -599,12 +611,32 @@ pub struct GuardDef {
     pub beats: u32,
 }
 
+/// A value in a definition's `data` table. Whole numbers only: no fraction can differ between machines, and ratios are
+/// written in parts per hundred or thousand.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(untagged)]
+pub enum DataValue {
+    Bool(bool),
+    Int(i64),
+    Text(String),
+    List(Vec<DataValue>),
+    Table(BTreeMap<String, DataValue>),
+}
+
+/// The free fields of a definition.
+pub type Data = BTreeMap<String, DataValue>;
+
 /// What a stat is: a number the engine keeps as experience and shows as a level (skills, hit points, anything levelled).
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StatDef {
     pub name: String,
+    /// Anything else the scripts for this need to read, as `[<key>.data]`: whole numbers, flags, text, lists and tables.
+    /// Read with `def(key).<field>`. The engine ignores it.
+    #[serde(default)]
+    pub data: Data,
     /// The level a new character has, 1 to 99.
     #[serde(default = "one")]
     pub start_level: u8,
@@ -726,6 +758,23 @@ impl Defs {
             Kind::Ability => Box::new(self.abilities.keys()),
             Kind::Stat => Box::new(self.stats.keys()),
             Kind::Container => Box::new(self.containers.keys()),
+        }
+    }
+
+    /// The name and free data of an item, NPC, object or stat, for scripts' `def`; `None` for any other key.
+    pub fn describe(&self, key: &str) -> Option<(Option<&str>, &Data)> {
+        match Kind::from_prefix(key.split_once('.')?.0)? {
+            Kind::Item => self
+                .items
+                .get(key)
+                .map(|d| (Some(d.name.as_str()), &d.data)),
+            Kind::Npc => self.npcs.get(key).map(|d| (Some(d.name.as_str()), &d.data)),
+            Kind::Object => self.objects.get(key).map(|d| (d.name.as_deref(), &d.data)),
+            Kind::Stat => self
+                .stats
+                .get(key)
+                .map(|d| (Some(d.name.as_str()), &d.data)),
+            _ => None,
         }
     }
 

@@ -864,3 +864,41 @@ fn bad_stats_and_containers_are_refused() {
         "shown",
     );
 }
+
+#[test]
+fn data_holds_whole_numbers_text_lists_and_tables_and_nothing_else() {
+    let defs = load(&[(
+        "a.toml",
+        "[item.a]\nname = \"A\"\nexamine = \"E\"\n[item.a.data]\nreach = 3\nwet = false\nkind = \"blade\"\n\
+         tags = [\"x\", \"y\"]\ngrip = { hands = 2, hold = { left = 1 } }\n",
+    )])
+    .unwrap();
+    let data = &defs.items["item.a"].data;
+    assert_eq!(data["reach"], shared::content::DataValue::Int(3));
+    assert_eq!(data["wet"], shared::content::DataValue::Bool(false));
+    assert_eq!(
+        data["kind"],
+        shared::content::DataValue::Text("blade".into())
+    );
+    assert!(matches!(&data["tags"], shared::content::DataValue::List(l) if l.len() == 2));
+    assert!(matches!(&data["grip"], shared::content::DataValue::Table(t) if t.len() == 2));
+}
+
+#[test]
+fn data_refuses_fractions_and_the_names_a_script_already_has() {
+    let head = "[npc.a]\nname = \"N\"\nexamine = \"E\"\nmodel = \"n.tscn\"\n[npc.a.data]\n";
+    assert_one_error(&format!("{head}speed = 1.5\n"), "npc.a", "data");
+    assert_one_error(&format!("{head}key = \"x\"\n"), "npc.a", "key");
+    assert_one_error(&format!("{head}name = \"x\"\n"), "npc.a", "name");
+    assert_one_error(
+        &format!("{head}[npc.a.data.sub]\nok = 1.5\n"),
+        "npc.a",
+        "data",
+    );
+    // Mistyped engine fields still fail: data is a table of its own, not a place for strays.
+    assert_one_error(
+        &format!("[npc.a]\nname = \"N\"\nexamine = \"E\"\nmodel = \"n.tscn\"\nspeeed = 1\n"),
+        "npc.a",
+        "speeed",
+    );
+}

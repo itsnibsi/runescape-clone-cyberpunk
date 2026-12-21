@@ -27,6 +27,8 @@ end)
 |---|---|
 | `say(text)` | The NPC says a line; waits for the player to read on |
 | `options(a, b, ...)` | Offers 1 to 5 choices; waits, then returns the number picked, from 1. A choice may be `{ text = "...", locked = "Needs Smithing 20" }`: it is shown dim with the reason and cannot be picked; the numbering does not change |
+| `def(key)` | A read-only table for an item, NPC, object or stat: `key`, `name` and every field of its `[<key>.data]` table (whole numbers, flags, text, lists, tables). `def("item.sword").attack`. An unknown key ends the script |
+| `all(kind)` | The keys of one kind in order: `all("item")` |
 | `wait_ticks(n)` | Pauses the script for `n` ticks (a whole number, 1 to 600), then goes on. Closing the window, walking away or being moved ends the script during the pause, like any other. Nothing is saved: a restart drops it |
 | `message(text)` | A line in the Messages window, from the game |
 | `has(item, count)` | Whether the inventory holds that many (`count` defaults to 1) |

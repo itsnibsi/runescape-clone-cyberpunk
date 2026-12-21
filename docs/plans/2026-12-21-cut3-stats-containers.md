@@ -67,3 +67,4 @@ Tests first in steps 1 and 2. Steps 3 to 5 keep every existing test green. `carg
 `studio check --changed` and, for steps 3 and 4, `studio check --godot` once at the end of each.
 
 ## Log
+- step 1 done (stats/containers declared); step 2 done (`data` tables and `def`/`all` verbs; tests first).

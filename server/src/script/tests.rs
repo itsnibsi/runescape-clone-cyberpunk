@@ -14,6 +14,11 @@ fn content() -> Content {
 [item.plank]
 name = "Plank"
 examine = "Wood."
+[item.plank.data]
+reach = 3
+wood = true
+tags = ["flat", "long"]
+grip = { hands = 2 }
 [item.scrip]
 name = "Scrip"
 examine = "Paper."
@@ -23,6 +28,8 @@ name = "Mara"
 examine = "Counting."
 model = "m.tscn"
 options = ["Talk to", "Poke"]
+[npc.mara.data]
+mood = "dry"
 [object.ladder]
 name = "Ladder"
 examine = "Down."
@@ -617,4 +624,47 @@ fn modules_are_cycle_checked_frozen_and_confined() {
         ("t.luau", "require('shared/m')"),
     ]);
     assert!(e.contains("must return a table"), "{e}");
+}
+
+#[test]
+fn def_reads_a_definitions_name_and_its_data() {
+    let host = talking(
+        r#"
+        local plank = def("item.plank")
+        say(plank.key .. " " .. plank.name .. " " .. plank.reach .. " " .. tostring(plank.wood))
+        say(plank.tags[2] .. " " .. plank.grip.hands)
+        say(def("npc.mara").mood)
+        say(tostring(def("object.ladder").reach))
+        "#,
+    );
+    let mut s = start(&host);
+    let mut next = |answer| host.resume(&mut s, answer);
+    assert_eq!(next(Answer::Go), say("item.plank Plank 3 true"));
+    assert_eq!(next(Answer::Go), say("long 2"));
+    assert_eq!(next(Answer::Go), say("dry"));
+    assert_eq!(next(Answer::Go), say("nil"), "a field nobody wrote is nil");
+}
+
+#[test]
+fn def_refuses_an_unknown_key_and_cannot_be_changed() {
+    // A quoted key is already refused when the file loads; a built one is caught when it runs.
+    assert!(failure(r#"def("item." .. "nope")"#).contains("item.nope"));
+    assert!(failure(r#"def(7)"#).contains("key"));
+    assert!(failure(r#"def("item.plank").reach = 9"#).contains("readonly"));
+    assert!(failure(r#"def("item.plank").grip.hands = 9"#).contains("readonly"));
+}
+
+#[test]
+fn all_lists_the_keys_of_a_kind_in_order() {
+    let host = talking(
+        r#"
+        say(table.concat(all("item"), ","))
+        say(#all("quest") .. " " .. #all("var"))
+        "#,
+    );
+    let mut s = start(&host);
+    let mut next = |answer| host.resume(&mut s, answer);
+    assert_eq!(next(Answer::Go), say("item.plank,item.scrip"));
+    assert_eq!(next(Answer::Go), say("1 2"));
+    assert!(failure(r#"all("colour")"#).contains("colour"));
 }

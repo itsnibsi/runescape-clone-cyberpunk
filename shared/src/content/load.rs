@@ -256,6 +256,7 @@ impl Loader {
                 check_options(&def.actions)?;
                 check_item_actions(&def)?;
                 check_gear(&def)?;
+                check_data(&def.data)?;
                 if !def.model.is_empty() {
                     check_model(&def.model)?;
                 }
@@ -269,6 +270,7 @@ impl Loader {
                 check_model(&def.model)?;
                 check_lines(&def.says)?;
                 check_fight(&def)?;
+                check_data(&def.data)?;
                 self.defs.npcs.insert(key, def);
             }
             Kind::Object => {
@@ -283,6 +285,7 @@ impl Loader {
                 check_options(&def.options)?;
                 check_size("width", def.width)?;
                 check_size("length", def.length)?;
+                check_data(&def.data)?;
                 if def.shape == super::ObjectShape::Wall && (def.width, def.length) != (1, 1) {
                     return Err("a wall is 1x1".into());
                 }
@@ -321,6 +324,7 @@ impl Loader {
                 if !(1..=99).contains(&def.start_level) {
                     return Err("start_level must be 1 to 99".into());
                 }
+                check_data(&def.data)?;
                 self.defs.stats.insert(key, def);
             }
             Kind::Container => {
@@ -707,6 +711,18 @@ impl Loader {
             self.error_of(ErrorKind::Reference, &file, Some(&key), message);
         }
     }
+}
+
+/// `key` and `name` are what a script's `def` already holds, so data may not use them.
+fn check_data(data: &super::Data) -> Result<(), String> {
+    for reserved in ["key", "name"] {
+        if data.contains_key(reserved) {
+            return Err(format!(
+                "data.{reserved} is taken: a script's def(...).{reserved} is the definition's own"
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// A container is `size` plain slots or `slots` named ones, never both; at most 255 (slot numbers travel as a byte).
