@@ -9,7 +9,10 @@ width = 2
 length = 2
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 30, xp = 51, item = "item.gear_set", tool = "item.cutting_torch", chance = [80, 95] }
+gather = { skill = "salvaging", level = 30, xp = 51, item = "item.gear_set", tool = "item.cutting_torch", chance = [
+    80,
+    95,
+] }
 
 [object.armoured_hulk]
 model = "west/wreck_truck.tscn"
@@ -20,7 +23,10 @@ width = 6
 length = 3
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 40, xp = 57, item = "item.armour_plate", tool = "item.cutting_torch", chance = [80, 95] }
+gather = { skill = "salvaging", level = 40, xp = 57, item = "item.armour_plate", tool = "item.cutting_torch", chance = [
+    80,
+    95,
+] }
 
 [object.crane_carcass]
 model = "west/combine_wreck.tscn"
@@ -31,7 +37,10 @@ width = 8
 length = 4
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 50, xp = 63, item = "item.servo_motor", tool = "item.hydraulic_spreader", chance = [80, 95] }
+gather = { skill = "salvaging", level = 50, xp = 63, item = "item.servo_motor", tool = "item.hydraulic_spreader", chance = [
+    80,
+    95,
+] }
 
 [object.substation_cabinet]
 model = "cross/cable_spool.tscn"
@@ -42,7 +51,10 @@ width = 2
 length = 2
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 60, xp = 70, item = "item.capacitor_bank", tool = "item.hydraulic_spreader", chance = [80, 95] }
+gather = { skill = "salvaging", level = 60, xp = 70, item = "item.capacitor_bank", tool = "item.hydraulic_spreader", chance = [
+    80,
+    95,
+] }
 
 [object.dead_transformer]
 model = "west/combine_wreck.tscn"
@@ -53,7 +65,10 @@ width = 8
 length = 4
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 70, xp = 78, item = "item.coil_winding", tool = "item.thermal_lance", chance = [80, 95] }
+gather = { skill = "salvaging", level = 70, xp = 78, item = "item.coil_winding", tool = "item.thermal_lance", chance = [
+    80,
+    95,
+] }
 
 [object.server_stack]
 model = "west/panel_stack.tscn"
@@ -64,7 +79,10 @@ width = 3
 length = 3
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 80, xp = 86, item = "item.logic_board", tool = "item.thermal_lance", chance = [80, 95] }
+gather = { skill = "salvaging", level = 80, xp = 86, item = "item.logic_board", tool = "item.thermal_lance", chance = [
+    80,
+    95,
+] }
 
 [object.turbine_casing]
 model = "world/rail_wagon.tscn"
@@ -75,7 +93,10 @@ width = 7
 length = 2
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 90, xp = 95, item = "item.turbine_blade", tool = "item.thermal_lance", chance = [80, 95] }
+gather = { skill = "salvaging", level = 90, xp = 95, item = "item.turbine_blade", tool = "item.thermal_lance", chance = [
+    80,
+    95,
+] }
 
 [object.sealed_hulk]
 model = "west/combine_wreck.tscn"
@@ -86,5 +107,7 @@ width = 8
 length = 4
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 99, xp = 105, item = "item.sealed_core", tool = "item.thermal_lance", chance = [80, 95] }
-
+gather = { skill = "salvaging", level = 99, xp = 105, item = "item.sealed_core", tool = "item.thermal_lance", chance = [
+    80,
+    95,
+] }

@@ -207,4 +207,3 @@ xp = 120
 station = "object.workbench"
 inputs = { "item.logic_module" = 1, "item.field_coil" = 1, "item.sealed_core" = 1 }
 output = "item.fabricators_apron"
-

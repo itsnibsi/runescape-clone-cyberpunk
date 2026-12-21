@@ -145,4 +145,3 @@ xp = 112
 station = "object.cookfire"
 inputs = { "item.raw_old_sturgeon" = 1, "item.fish_tin" = 1 }
 output = "item.tinned_old_sturgeon"
-

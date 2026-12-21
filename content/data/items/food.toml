@@ -272,4 +272,3 @@ weight_g = 520
 tradeable = true
 heal = 588
 actions = ["Eat"]
-

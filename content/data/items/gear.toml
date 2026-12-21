@@ -123,4 +123,3 @@ tradeable = true
 actions = ["Wear"]
 wear = { slot = "back", model = "worn/canvas_pack.tscn" }
 gear = { armour = 4 }
-
