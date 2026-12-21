@@ -7,6 +7,7 @@
 //! Positions are tile indices; the renderer adds 0.5 to centre on the tile.
 
 use crate::content_library::map_fingerprint;
+use crate::numeric::{bytes_f64, id_i32, sat_i64, usize_i64};
 use crate::session::entities::{EntityTable, Motion};
 use crate::session::launcher::LocalServer;
 use crate::session::meter::Meter;
@@ -158,8 +159,8 @@ impl GameConnection {
             "ping_ms" => self.ping_ms.unwrap_or(-1.0),
             "tick_avg_ms" => avg,
             "tick_max_ms" => max,
-            "bytes_sent" => sent as i64,
-            "bytes_received" => received as i64,
+            "bytes_sent" => sat_i64(sent),
+            "bytes_received" => sat_i64(received),
         }
     }
 
@@ -174,7 +175,7 @@ impl GameConnection {
         let figures = |index: usize| match usage.get(index).copied().flatten() {
             Some(u) => (
                 f64::from(u.cpu_percent),
-                u.memory_bytes as f64 / 1_048_576.0,
+                bytes_f64(u.memory_bytes) / 1_048_576.0,
             ),
             None => (-1.0, -1.0),
         };
@@ -618,7 +619,7 @@ impl GameConnection {
     /// The longest chat message the server accepts, in characters.
     #[func]
     fn max_chat_chars() -> i64 {
-        shared::chat::MAX_CHAT_CHARS as i64
+        usize_i64(shared::chat::MAX_CHAT_CHARS)
     }
 
     /// Keep this interface layout with the character.
@@ -696,11 +697,11 @@ impl GameConnection {
                     self.welcomed = true;
                     out.push(&vdict! {
                         "type" => "welcomed",
-                        "player_id" => player_id as i64,
-                        "tick" => tick as i64,
-                        "x" => position.x as i64,
-                        "y" => position.y as i64,
-                        "plane" => position.plane as i64,
+                        "player_id" => i64::from(player_id),
+                        "tick" => sat_i64(tick),
+                        "x" => i64::from(position.x),
+                        "y" => i64::from(position.y),
+                        "plane" => i64::from(position.plane),
                     });
                 }
                 ClientEvent::Entered { entities, .. } => {
@@ -711,9 +712,9 @@ impl GameConnection {
                         };
                         out.push(&vdict! {
                             "type" => "entered",
-                            "id" => e.id as i64,
-                            "x" => e.position.x as i64,
-                            "y" => e.position.y as i64,
+                            "id" => i64::from(e.id),
+                            "x" => i64::from(e.position.x),
+                            "y" => i64::from(e.position.y),
                             "kind" => kind,
                             "name" => name,
                             "npc" => i64::from(npc),
@@ -1068,7 +1069,7 @@ impl GameConnection {
                 }
                 ClientEvent::Left { ids, .. } => {
                     for id in ids {
-                        out.push(&vdict! { "type" => "left", "id" => id as i64 });
+                        out.push(&vdict! { "type" => "left", "id" => i64::from(id) });
                     }
                 }
                 ClientEvent::Moved { moves, .. } => {
@@ -1076,10 +1077,10 @@ impl GameConnection {
                         let Some(last) = m.steps.last() else { continue };
                         out.push(&vdict! {
                             "type" => "moved",
-                            "id" => m.id as i64,
-                            "x" => last.x as i64,
-                            "y" => last.y as i64,
-                            "steps" => m.steps.len() as i64,
+                            "id" => i64::from(m.id),
+                            "x" => i64::from(last.x),
+                            "y" => i64::from(last.y),
+                            "steps" => usize_i64(m.steps.len()),
                             "run" => m.run,
                         });
                     }
@@ -1135,7 +1136,7 @@ impl GameConnection {
 
     #[func]
     fn entity_ids(&self) -> PackedInt32Array {
-        self.table.ids().into_iter().map(|id| id as i32).collect()
+        self.table.ids().into_iter().map(id_i32).collect()
     }
 
     /// The player's own entity id, or -1 before the server has welcomed us.
@@ -1147,7 +1148,7 @@ impl GameConnection {
     /// Newest server tick seen.
     #[func]
     fn tick(&self) -> i64 {
-        self.table.tick() as i64
+        sat_i64(self.table.tick())
     }
 
     #[func]
