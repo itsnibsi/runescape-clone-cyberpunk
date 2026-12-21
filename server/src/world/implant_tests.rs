@@ -1,4 +1,8 @@
 //! Implants: fitting and taking out, capacity, what a fitted one adds, its ability, and charge.
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "test fixtures cast small literals, slot indices and tick constants"
+)]
 
 use super::combat_tests::{DOG, HOME, attack, dog, item, scene, swings, t};
 use super::demo::open_map;

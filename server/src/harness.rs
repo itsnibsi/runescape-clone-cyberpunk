@@ -5,7 +5,7 @@ use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::scene::Scene;
 use crate::world::{Outbound, World, WorldConfig, WorldInput};
 use shared::collision::CollisionMap;
-use shared::constants::{RUN_ENERGY_MAX, TICKS_PER_BEAT};
+use shared::constants::{RUN_ENERGY_MAX, TICKS_PER_BEAT_U32};
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{ClientMessage, RecoveryCache};
@@ -286,7 +286,7 @@ impl TestWorld {
     }
 
     pub fn beats(&mut self, n: u32) -> Vec<Outbound> {
-        self.step(n * TICKS_PER_BEAT as u32)
+        self.step(n * TICKS_PER_BEAT_U32)
     }
 
     /// Teleport an existing player (takes effect immediately, before the next tick).

@@ -204,7 +204,7 @@ impl PersistHandle {
 fn unix_now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs() as i64)
+        .map_or(0, |d| shared::numeric::sat_i64(d.as_secs()))
 }
 
 struct Actor<S> {
@@ -522,13 +522,13 @@ mod tests {
             h.try_save(SaveRequest {
                 audit: Vec::new(),
                 character_id: *id,
-                snapshot: at(100 + i as i32),
+                snapshot: at(100 + i32::try_from(i).unwrap()),
             });
         }
         store.blocked.store(false, Ordering::SeqCst);
         p.shutdown().await;
         for (i, id) in ids.iter().enumerate() {
-            assert_eq!(stored_x(&store, *id).await, 100 + i as i32);
+            assert_eq!(stored_x(&store, *id).await, 100 + i32::try_from(i).unwrap());
         }
     }
 

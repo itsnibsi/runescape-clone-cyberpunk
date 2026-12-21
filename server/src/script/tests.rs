@@ -414,6 +414,10 @@ fn a_timer_needs_a_real_npc_a_name_a_sensible_range_and_no_twin() {
         timer("npc.mara", "pace", "{ 1 }"),
         timer("npc.mara", "pace", "{ 1.5, 2 }"),
         timer("npc.mara", "pace", "{ 1, 1000000 }"),
+        timer("npc.mara", "pace", "{ 1, 0/0 }"),
+        timer("npc.mara", "pace", "{ 1, 1e300 }"),
+        timer("npc.mara", "pace", "{ -4294967295, 5 }"),
+        timer("npc.mara", "pace", "{ 4294967297, 4294967298 }"),
         timer("npc.mara", "pace", "{ 1, 5 }") + "\n" + &timer("npc.mara", "pace", "{ 1, 5 }"),
     ] {
         assert!(load(&bad).is_err(), "{bad}");

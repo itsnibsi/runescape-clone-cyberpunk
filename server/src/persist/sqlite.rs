@@ -193,7 +193,7 @@ async fn log_items(
             "INSERT INTO item_audit (at, tick, character_id, item, count, reason) VALUES (?, ?, ?, ?, ?, ?)",
         )
         .bind(now)
-        .bind(line.tick as i64)
+        .bind(shared::numeric::sat_i64(line.tick))
         .bind(line.character_id)
         .bind(i64::from(line.item))
         .bind(line.count)
