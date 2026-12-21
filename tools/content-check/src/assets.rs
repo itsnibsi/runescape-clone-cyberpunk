@@ -47,7 +47,7 @@ pub fn problems(content_root: &Path) -> Vec<Diagnostic> {
 }
 
 /// NPC and item models not in `client/models/` of the repository holding `content_root`, and items without an icon.
-/// Object models are checked by the map exporter, which also measures them.
+/// Object models are checked by `addons/map_export/model_check.gd`, which also measures them.
 pub fn missing_models(content_root: &Path, defs: &Defs) -> Vec<Diagnostic> {
     let dir = content_root.join("../client/models");
     if !dir.is_dir() {

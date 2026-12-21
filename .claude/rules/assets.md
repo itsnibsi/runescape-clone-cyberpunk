@@ -2,7 +2,6 @@
 paths:
   - "client/assets/**"
   - "client/models/**"
-  - "client/areas/**"
 ---
 # Art and areas
 

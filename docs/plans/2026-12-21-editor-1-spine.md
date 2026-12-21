@@ -46,3 +46,4 @@ Pass test: start the game, press the editor key, move a lamp and a stall, place 
 
 ## Log
 - 2026-12-21 step 1: `cli.gd -- --check` gives `MAPS_OK` (maps equal scenes). No runtime code (client, server, shared, client-ext) reads `res://areas`; only the exporter, the Jig World tab, `make_*.gd` generators and the area palette do. So the TOML already holds everything the game shows. Step 2 must also retarget or retire `client/tools/make_world.gd`, `make_city.gd`, `make_arena.gd`, `tools/world/*.py` and Jig's World tab.
+- 2026-12-21 step 2: removed 12 area scenes, the exporter and its tests, node scripts, palette dock, Jig World tab/gizmo, make_world/city/arena, grainlands.py, world_overview.tscn; `cli.gd` now only runs the model and square checks (`MAPS_OK`); `studio` lost its `export` mode; CI step renamed. Kept: catalogue, templates.gd and starters (untested now: their tests lived in export_test.gd). `studio check --godot` and `--changed` green.

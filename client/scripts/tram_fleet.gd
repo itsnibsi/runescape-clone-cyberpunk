@@ -5,7 +5,7 @@ extends Node3D
 const TileSpace := preload("res://scripts/tile_space.gd")
 const TramCar := preload("res://scripts/tram_car.gd")
 
-## The row of tiles the Line runs along (`make_world.gd`'s `_rail_line`), and how near it a passing tram is worth drawing.
+## The row of tiles the Line runs along, and how near it a passing tram is worth drawing.
 const LINE_Y := 46
 const NEAR := 30.0
 const SPAN := 70.0

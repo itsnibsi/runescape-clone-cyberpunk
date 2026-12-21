@@ -23,14 +23,12 @@ pub enum Mode {
     Route,
     /// The client starts the server, joins, walks, restarts and finds itself where it stood (`net_smoke.gd`).
     Net,
-    /// The map exporter's own tests.
-    Export,
-    /// The committed maps match their scenes, and every model stays inside its footprint.
+    /// Every model stays inside its footprint and no map square is heavier than the renderer holds.
     Maps,
 }
 
 impl Mode {
-    pub const ALL: [Mode; 16] = [
+    pub const ALL: [Mode; 15] = [
         Mode::Scripts,
         Mode::Jig,
         Mode::Plugin,
@@ -45,7 +43,6 @@ impl Mode {
         Mode::Arena,
         Mode::Route,
         Mode::Net,
-        Mode::Export,
         Mode::Maps,
     ];
 
@@ -65,7 +62,6 @@ impl Mode {
             Mode::Arena => "arena",
             Mode::Route => "route",
             Mode::Net => "net",
-            Mode::Export => "export",
             Mode::Maps => "maps",
         }
     }
@@ -150,13 +146,8 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
             args.push(server_arg());
             headless(args, "PERSIST_OK", 180)
         }
-        Mode::Export => headless(
-            strings(&["-s", "res://addons/map_export/export_test.gd"]),
-            "EXPORT_OK",
-            120,
-        ),
         Mode::Maps => headless(
-            strings(&["-s", "res://addons/map_export/cli.gd", "--", "--check"]),
+            strings(&["-s", "res://addons/map_export/cli.gd"]),
             "MAPS_OK",
             120,
         ),
@@ -444,13 +435,12 @@ mod tests {
         );
         assert!(net.args[2].starts_with("--server="));
         assert!(!net.headed);
-        assert_eq!(
-            spec(Mode::Export, &[]).unwrap().ok_marker,
-            Some("EXPORT_OK")
-        );
         let maps = spec(Mode::Maps, &[]).unwrap();
         assert_eq!(maps.ok_marker, Some("MAPS_OK"));
-        assert_eq!(maps.args.last().map(String::as_str), Some("--check"));
+        assert_eq!(
+            maps.args.last().map(String::as_str),
+            Some("res://addons/map_export/cli.gd")
+        );
     }
 
     #[test]

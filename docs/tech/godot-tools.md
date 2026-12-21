@@ -86,8 +86,8 @@ For a run of its own, prefer the cropped kind (cheaper to look at): `studio godo
   arguments with commas or spaces (`"--at=41,12"`); `studio` does no argument repair.
 
 ## The arena
-`::tele arena` (or `--at=arena`): an empty flat square at x 0..63, y 512..575 (square 0, 8), made by
-`client/tools/make_arena.gd` into `client/areas/dev/arena.tscn`. Nothing is in it until you spawn it. It is a "studio"
+`::tele arena` (or `--at=arena`): an empty flat square at x 0..63, y 512..575 (square 0, 8), kept in
+`content/maps/0_8.toml`. Nothing is in it until you spawn it. It is a "studio"
 look (`client/scripts/area_look.gd`): grey floor and background, neutral light, no sky or effects. Not yet kept out of
 release builds (there is no release pipeline; do it when there is one).
 
@@ -135,21 +135,11 @@ net and world ones) first; the server path is relative to `client/`.
 | `... --headless --path client -s res://addons/jig/model_test.gd` | `JIG_TEST_OK` |
 
 ## Maps and art
-- Saving an area scene in the editor exports the maps by itself (Editor Settings > `map_export/auto_export`, on by default; a
-  scene that does not export yet leaves the last good maps and warns once). Files whose text did not change are not rewritten.
-- Export maps (build `client-ext` first): `... --headless --path client -s res://addons/map_export/cli.gd`, or
-  Project > Tools > Export maps; `-- --check` (CI) checks maps and models match. Exporter tests:
-  `... -s res://addons/map_export/export_test.gd`.
-- Templates: in the map palette dock, "Capture template" (type a name, drag a rectangle round placed objects) saves them to
-  `client/areas/templates/<name>.json`; "Place template" stamps one at the cursor (R turns). Logic: `palette/templates.gd`, tested by
-  `export_test.gd`. The dock's Rename (uses the name field) and Delete buttons act on the chosen template. Starter set: `starter_templates.json` in the addon lists name, square and rectangle; `godot --headless --path client -s res://addons/map_export/starters.gd` captures them from the exported maps (`STARTERS_OK:<n>`). The dock buttons themselves were not clicked through headless: try them in the editor.
+- Maps are TOML in `content/maps/` (the source; the Godot scenes were retired 2026-12-21). Checks: `... --headless --path client -s res://addons/map_export/cli.gd` (`MAPS_OK`: models fit their footprints, squares stay under the light and triangle limits).
+- Templates: `client/areas/templates/<name>.json` (logic `addons/map_export/palette/templates.gd`; starter set in `starter_templates.json`, captured by `starters.gd`). The capture and stamp buttons went with the palette dock; the in-game editor brings them back.
 - After adding third-party textures: `... --headless --path client -s res://tools/stylize_textures.gd`.
 - Item art after adding an item: `... --headless --path client -s res://tools/make_item_models.gd`, then
   `... --path client -s res://tools/render_item_icons.gd` (opens a window), then `... --headless --path client --import`.
 
-## Jig World tab
-`Run World Doctor` first saves the open scenes and exports the maps if they differ (the doctor reads `content/maps/`, not the
-scenes; the status line says when it had to), then runs `studio world-doctor --json` (no game needed). Each finding is a row; selecting one opens the area
-scene that holds the object, NPC or item and selects its node in the editor, then press `F` in the 3D view to frame it. A
-finding with no node (an anchor on a wall) opens `content/anchors.toml`. Every finding with a tile also gets a red marker (a pillar over its tile, a storey up per level) in the 3D view of the open area scene: an editor gizmo (`jig/world_gizmo.gd`), so nothing is saved or exported. Markers clear on the next run, with `Clear markers`, or when the plugin unloads. Fix the area scene and export the maps; the tab only reads.
-
+## World doctor
+`studio world-doctor` (no game needed) lists findings by tile; the Jig World tab that opened scenes from them was retired with the scenes.

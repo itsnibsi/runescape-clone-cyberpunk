@@ -154,11 +154,9 @@ jobs:
         run: |
           "$GODOT_BIN" --headless --path client -- --quit-after-smoke 2>&1 | tee smoke.log
           grep -q "EXT_OK:" smoke.log
-      - name: Map exporter tests, and the committed maps match their scenes
+      - name: Models fit their footprints, and no map square is too heavy
         run: |
-          "$GODOT_BIN" --headless --path client -s res://addons/map_export/export_test.gd 2>&1 | tee export-test.log
-          grep -q "EXPORT_OK" export-test.log
-          "$GODOT_BIN" --headless --path client -s res://addons/map_export/cli.gd -- --check 2>&1 | tee maps.log
+          "$GODOT_BIN" --headless --path client -s res://addons/map_export/cli.gd 2>&1 | tee maps.log
           grep -q "MAPS_OK" maps.log
       - name: Jig diagnostics model tests
         run: |

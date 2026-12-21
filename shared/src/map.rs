@@ -37,7 +37,7 @@ pub struct WorldMap {
     pub fingerprint: u64,
 }
 
-/// One map square as written by the exporter.
+/// One map square (`content/maps/*.toml`, the source of the world).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MapSquare {
     pub square: (i32, i32),

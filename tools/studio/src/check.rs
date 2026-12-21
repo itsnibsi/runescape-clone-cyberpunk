@@ -125,7 +125,6 @@ pub fn godot_steps() -> Vec<Step> {
         mode("workbench"),
         mode("gallery"),
         mode("jig"),
-        mode("export"),
         mode("maps"),
     ]);
     steps
@@ -338,7 +337,7 @@ mod tests {
         let steps = godot_steps();
         assert_eq!(steps[0].name, "build");
         let names: Vec<&str> = steps.iter().map(|s| s.name).collect();
-        for needed in ["net", "world", "maps", "export", "scripts"] {
+        for needed in ["net", "world", "maps", "scripts"] {
             assert!(names.contains(&needed), "{needed} is missing");
         }
         assert!(steps.iter().all(|s| !s.optional));
