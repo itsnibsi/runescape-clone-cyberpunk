@@ -1,145 +1,154 @@
 # The Dead Tower (paper design)
 
-All names are placeholders. **Footing** (the town: it sits at the foot). **Concord** (the tower: a cheerful brand
-for a building that failed its residents). Pictures: `plan.png` (ground, in tiles), `skyline.png` (before and after).
+Names are placeholders. **Footing** (the town sits at the foot). **Concord** (a cheerful brand for a building that
+failed its residents). Pictures: `plan.png` (ground, in tiles), `skyline.png` (the whole arc, beyond the slice).
 
 ## Hook
-One huge, symmetrical, dead arcology fills the horizon. You live in the camp at its foot. You go in, strip it and
-haul things home, and the town comes back because of what you carried: lights, people, shops, and then, floor by
-floor, the windows of the tower itself. **The town is your progress bar, and you can walk around in it.**
+One huge, symmetrical, dead arcology fills the horizon. You live in the camp at its foot, go in, strip it and haul
+things home, and the town comes back because of what you carried: lamps, people, then the tower's own windows.
+**The town is your progress bar, and you can walk around in it.**
 
 ## Core loop
-- **30 seconds:** click a wreck or a shutter; salvage turns tick; something drops into the 28-slot bag. A drone
-  comes over: fight it, or step back. Keep stripping or move to the richer node deeper in.
-- **10 minutes:** one run. Pick a need off the build board, take food and tools, go in, fill the bag, decide
-  whether to push deeper, walk out, hand it in (or craft it first), see the board tick up.
-- **3 hours:** finish a town stage. Something visibly changes, someone moves in, a shop or station opens, a new
-  part of the tower becomes reachable, and the next board needs things only found there.
+- **30 seconds:** strip a shutter beside a rat. Quietly (pry) or for more (rip, which draws rats).
+- **10 minutes:** read one line off the board, go and get it, make it if it must be made, hand it in, **see that
+  line's own light come on**.
+- **3 hours (full game, not the slice):** several projects, in your chosen order, each opening a place and a person.
 
 ## First 30 minutes
+Minutes are computed play (table below) times 1.5 for reading and wrong turns. Untested.
+
 | Min | What happens |
 |---|---|
-| 0-1 | Dusk. One barrel fire, four shacks, and the black tower above them. Reeve: "Lamp's out. Wire's in there." |
-| 1-3 | Salvage two wrecks outside the gate (scrap steel). No fight, no menu lesson beyond the hover cursor. |
-| 3-5 | The build board: **Lights** needs steel, copper wire, spent cells. Three lines, three places. |
-| 5-8 | Through the Concord gate. A recorded welcome plays to an empty hall. Copper behind the east shutters. |
-| 8-11 | First slag rat, then a second. You are hurt and have no food. That is the reason for the next part. |
-| 11-15 | West to the moat: fish, cook on Sutter's fire. First meals in the bag. |
-| 15-18 | Workbench: make nails and a charge cell from what you hauled. First Fabrication level. |
-| 18-22 | Back in, to the Cell room. A sweeper machine patrols; learn its swing, or wait it out and slip by. |
-| 22-24 | Hand in the last of it. |
-| 24-25 | **The lamps come on** down the street, one at a time, and one band of tower windows answers. |
-| 25-28 | Sutter opens a proper stall. Ibby arrives with a cart, drawn by the light, and wants water. |
-| 28-30 | New board: **Water** needs pipe and a servo motor, and the pumps are flooded and guarded. |
+| 0-2 | Dusk, one barrel fire, the black tower. Reeve hands you a pry bar; Sutter a hand line and two ration bars. |
+| 2-4 | Strip a causeway wreck (steel). Thin, safe loot. |
+| 4 | **First ask: the gate lamp**, 8 scrap steel and 6 cable coil. |
+| 4-9 | East arcade: wire from shutters, rats that see you. Pry or rip. |
+| 9-11 | Coil the wire at the bench, hand in. **The gate lamp comes on.** The work opens the cell room (Salvaging 5). |
+| 11-19 | Three lines, any order: two cell packs light the street; five cooked fish open Sutter's kitchen; one charge cell lights the first band of tower windows. |
+| 19 | **Lights done.** Board offers **Water** or **Clinic**; you pick. |
+| 19-30 | First project: a new room inside (pump hall or pharmacy). |
+| 30-42 | The other project. When both are done Ibby arrives with a cart and asks what else is up there. **Slice ends.** |
 
 ## Skills: every one feeds the town
-These are the nine skills already in `content/data/core/stats.toml`. No new skill for the slice.
+The nine in `content/data/core/stats.toml`; no new skill. Ranged waits for drones, after the slice.
 
 | Skill | Takes from | Gives to |
 |---|---|---|
-| Salvaging | pry tools made by Fabrication | raw metal, wire, cells for the board and the bench |
-| Fabrication | salvage, motor parts from fights | the parts the board asks for, tools, weapons, fish traps |
-| Fishing | traps and rigs from Fabrication; the moat opens wider when Water is restored | raw food; oil for lamps |
-| Cooking | fish | health for runs; **meals the board asks for, because new residents eat** |
-| Attack | weapons from Fabrication | motors and boards off broken machines |
-| Strength | weapons from Fabrication | the same, plus forcing jammed shutters that open shortcuts and rich rooms |
-| Defence | plate from salvage | survives the hot rooms (pumps, cells) where the best parts are |
-| Ranged | nails and nail gun from Fabrication | drops drones for cells and optics that melee cannot reach |
-| Constitution | trained by dealing damage | longer runs, so bigger hauls |
+| Salvaging | pry bar from Reeve | steel, wire, cells; levels open richer sources |
+| Fabrication | salvage | cable coil, cell pack, charge cell, pipe |
+| Fishing | hand line from Sutter; the moat | raw fish |
+| Cooking | fish | **meals the board asks for**, and health in chained fights |
+| Attack, Strength | pry bar as a weapon | motors off sweepers, rags off rats |
+| Defence | armour (later) | survives the pump hall longer |
+| Constitution | trained by dealing damage | longer runs, bigger hauls |
+| Ranged (deferred) | nails | drones, after the slice |
 
-Later skills join only with a town need: Farming (grow decks), Electrical work (floor power). Not now.
+## Where things come from
+Town goods are **bulky and do not stack** (cable coil, cell pack, pipe, motor, med case), asked in small counts.
+"New" means not in `content/data` today.
+
+| Thing | Source and gate | Change to content |
+|---|---|---|
+| Pry bar, hand line | given in town; given again if you own none | script; I found no starting kit |
+| Scrap steel | causeway and gate-hall wrecks (thin); atrium cart, pump hall (dense); Salvaging 1 | exists |
+| Copper wire | arcade shutters, Salvaging 1 | new source (the cable spool needs 5) |
+| Cable coil | bench, Fabrication 1: 3 wire | new item and recipe |
+| Spent cell | cell racks, Salvaging 5 | new source (today only one boss-like NPC drops it) |
+| Cell pack | bench, Fabrication 1: 3 spent cells | new item and recipe |
+| Charge cell | bench, Fabrication 3: 1 spent cell, 2 wire | exists |
+| Fish, cooked | one moat spot, Fishing 1; barrel fire, Cooking 1 (burns at first) | exists |
+| Pipe length | bench, Fabrication 3: 2 steel | recipe is level 12; lower it (cokeworks uses it too) |
+| Servo motor | sweeper: **your first kill always drops one**, then 1 in 3 | script on `deal:player`; today needs Salvaging 50 |
+| Rag | rats | exists; raise the drop to 1 in 2 |
+| Med case | pharmacy cabinets, Salvaging 5 | new item and source |
 
 ## The town rebuilds
-One int var, `town stage`, plus a delivered count per board line. Hand in any amount at any time; nothing is lost
-to partial hand-ins, nothing decays, nothing is raided. A stage completes when every line is full.
-Amounts are first guesses, to be tuned in play.
+One fixed stage, **Lights**, then projects in the order you choose. Each line has its own flag: finishing it lights
+or builds its own thing at once. Hand in any amount; nothing decays, nothing is raided.
 
-| Stage | Board asks for | What you see | What you get |
-|---|---|---|---|
-| 0 Camp | nothing | barrel fire, 4 shacks, dark street, dark tower | bank crate, workbench, cot |
-| 1 **Lights** | 30 scrap steel, 60 copper wire, 10 spent cells | street lamps, lit windows, 1 tower band | Sutter's stall, Ibby arrives |
-| 2 **Water** | 8 pipe lengths, 2 servo motors, 10 cooked fish | tank fills, pumps thump, green boxes on sills, washing lines | clinic room with Quill, better fishing spots |
-| 3 **Market** | 40 planks, 10 charge cells, 4 gear sets | stalls roofed, sign lit, five new people, a dog | general store that buys salvage, better tools for sale |
-| 4 **Lift** | 2 drive units, 4 capacitor banks, 6 logic boards | a car crawls up the tower's face; cables live | ride straight to floors 2-3; Latch joins |
-| 5 **Beacon** | 1 sealed core from each of floors 2, 3, 4 | the crown lights; the whole tower reads as inhabited | floors 5+, and the question of who else saw the light |
+| Project | Lines (what each one changes) | Verbs | New place | New people |
+|---|---|---|---|---|
+| **Lights** | 8 steel + 6 coil (gate lamp); 2 cell packs (street); 5 cooked fish (Sutter's kitchen); 1 charge cell (tower band) | salvage, fabricate, fish, cook | cell room | Sutter's stall |
+| **Water** | 6 pipe (tank stands); 2 servo motors (pumps thump, washing lines) | fight, fabricate | pump hall, opened by power | two residents at the tap |
+| **Clinic** | 4 rags (beds); 4 med cases (the one good machine); 6 cooked fish (patients stay) | fight, salvage, cook | pharmacy behind the arcade | two patients |
 
-Rule: **every stage changes (a) the skyline or street, (b) who is there, (c) what you can do.** A stage that only
-raises a number gets cut. Hand-ins also pay XP and Scrip, so hauling is never a pure loss against selling.
+Later, after the slice: **Market** (stalls roofed, a store), **Lift** (a car climbs the tower's face), **Beacon**
+(the crown lights).
+
+## Time budget
+Computed from the game's formulas with expected values: 2.4 s a work turn, 1.8 s cooking, 65% gather chance at
+level 1, rats 25 health, pry bar damage, 0.45 s a tile. Sweeper assumed: 45 health, attack 5, strength 8, defence 3,
+a swing every 8 beats. Excludes reading, deaths, regeneration and dodging.
+
+| Part | Active minutes | Fights | Damage taken | Levels after |
+|---|---|---|---|---|
+| Gate lamp | 4.3 | 3 rats | 89 | Salvaging 5, Fabrication 2 |
+| Rest of Lights | 5.4 | 2 rats | about 60 | Salvaging 6, Fabrication 3 |
+| **Lights** | **9.7** | 5 rats | | |
+| Water | 7.4 | 4 sweepers | 236 | Fabrication 6 |
+| Clinic | 7.7 | 8 rats | 213 | Cooking 3, Fishing 4 |
+| **Slice** | **24.8** (37 to 50 real) | | | |
+
+So the slice is under an hour. Health is 100 and a fish heals 30: food matters in the two projects, and a
+careless newcomer can already be knocked out during the first ask. That is intended; tune in play.
 
 ## Floor 1: the Concourse
-Ground level inside the walls, 56 x 44 tiles, mirrored east and west. Symmetry is the map: once you know one wing
-you know the other's shape, and what differs tells you what happened.
+Ground level inside the walls, 56 x 44 tiles. The shell is mirrored; the slice opens the east arcade and both back
+rooms, and the west arcade is sealed. **Only the town is safe.** The gate hall has no healing zone.
 
-| Room | Holds | Danger | Story detail |
+| Room | Holds (dense loot sits beside danger) | Danger | Story detail |
 |---|---|---|---|
-| Gate hall | two ticket-gate wrecks (steel) | none | the welcome recording, the visitor counter still counting |
-| Atrium | dead fountain, planters (planks), benches | a sweeper on a loop | a mural of the building, every window lit |
-| West arcade | shop shutters: tins, rag, wire | slag rats | "Closing early today" on every door |
-| East arcade | mirror of the west: fittings, copper | slag rats, a feral dog | one shop barricaded from inside |
-| Pump hall (NW) | pipe, servo motors | two sweepers, wet floor | maintenance log, the last entries in one hand |
-| Cell room (NE) | spent cells, capacitor scrap | drones (Ranged shines) | amber lamps still cycling |
-| Core | lift shaft and stair | a warden machine before the stair | the lift directory: floor names, some scratched out |
+| Gate hall | one wreck | none placed | a recorded welcome to nobody |
+| Atrium | a crashed delivery cart (steel) | one sweeper on a loop | a mural with every window lit |
+| East arcade | 6 wire shutters; pharmacy behind | rats | "Closing early today" on every door |
+| Cell room (NE) | cell racks | rats | amber lamps still cycling |
+| Pump hall (NW) | steel | two sweepers | a maintenance log, the last pages in one hand |
 
-Machines telegraph (a wind-up, then a heavy blow), so stepping away is a real answer. Nodes empty and refill, so a
-run is a route, not one tile.
+- **Sources run out:** 3 to 6 items, then dead for 60 s, so a run is a route.
+- **One shutter type, two ways.** *Pry:* slow, quiet. *Rip:* more wire, and the noise brings rats.
+- **Rats get eyes** (`sight`, none today). Their combat level goes from 2 to 6, or they stop attacking a player above
+  level 4. Dogs already have sight and are not in the slice.
+- **The sweeper winds up** before a heavy blow. Stepping away should answer it.
 
-**Later floors, one line each:**
-2 Homes: flats still furnished, tenants' systems still obeying dead owners.
-3 Grow decks: farms gone to jungle; seeds, food, things that eat both.
-4 Works: fabrication halls that still run at night; rich and loud.
-5 Care: a medical floor that wants to treat you.
-6 Records: cold server halls; why Concord emptied.
-7 Crown: the owners' floor, and the beacon.
+**Later floors (deferred):** 2 Homes, tenants' systems still obeying. 3 Grow decks gone to jungle. 4 Works that
+still run at night. 5 Care, which wants to treat you. 6 Records, why Concord emptied. 7 Crown and beacon.
 
 ## Danger, death, reward
-- **Reward rises with depth and height**; so do damage and distance from the bank. Every room is a choice between
-  one more item and the walk home with 28 slots and a shrinking food supply.
-- **Death** uses what is built: you wake at the clinic, your bag waits in a recovery cache for 15 minutes, and the
-  clinic bills the bank. Worn gear stays. Town progress and handed-in goods are never lost.
-- **Reward** is three things at once: XP, items with a use, and a town that looks different.
-- The town and gate hall are safe zones. Nothing follows you home.
+- **Reward rises with danger:** thin loot at the gate, dense loot among rats and sweepers.
+- **Death works as today:** you wake at a clinic point, your bag waits where you fell for 15 minutes, the clinic
+  bills the bank. Worn gear stays. Handed-in goods are never lost.
+- Floors are hand-made and fixed. Town is safe; nothing follows you home.
 
 ## Characters
-| Name (why this placeholder) | Who | Wants | Tone |
+| Name (why this placeholder) | Who | Tone | When |
 |---|---|---|---|
-| Reeve (an old word for a village steward) | runs the board and the ledger | the town counted, fed and lit | dry, tired, exact |
-| Sutter (a sutler sold food to armies) | cook, first stall | customers, then a real kitchen | warm, gossips |
-| Ibby (short, sounds like a kid's nickname) | young tinker who arrives with the light | to open the machines and see | fast, reckless, funny |
-| Quill (a pen: keeps records) | medic, arrives with water | to know what made the tenants leave | serious; carries the drama |
-| Latch (what a climber opens) | went higher than anyone, will not say how high | the lift, and not to go up alone | guarded; arrives at stage 4 |
-
-Satire comes from Concord itself: the still-cheerful announcements and resident notices.
+| Reeve (an old village steward) | the board and ledger | dry, tired, exact | slice |
+| Sutter (sutlers fed armies) | cook, first stall | warm, gossips | slice |
+| Ibby (a kid's nickname) | tinker who wants to open the machines | fast, funny | the slice's last scene |
+| Quill (keeps records) | medic | carries the drama | later |
+| Latch (what a climber opens) | has been higher than anyone | guarded | later, with the lift |
 
 ## Why it is fun, and where it could be boring
-**Fun:** every haul has a visible purpose; "one more room"; the skyline as a trophy; one dense place where you
-learn every corner; story found in the building rather than told in the town.
+**Fun:** every line changes something you can see; "one more shutter" against the noise; one place you learn well.
 
-**Honest risks:**
-- **The board is a shopping list.** If it is only "bring 60 wire", it is a chore with a nice payoff. Counter: short
-  boards, mixed sources, and each stage adds one new place or enemy, not just bigger numbers.
-- **Salvaging is click-and-wait.** Counter: drones interrupt, nodes run dry, shutters need force. Unproven.
-- **Combat is thin** (two or three enemy kinds will feel so within an hour). Telegraphed swings help; playtest it.
-- **Symmetry can read as copy-paste.** Each mirrored room needs one large thing its twin does not have.
-- **After stage 5 the sink is gone.** A later problem; do not design repeating upkeep to hide it.
-- **The walk home** can turn tedious. The lift fixes it at stage 4, so floor 1 must stay short to cross.
+**Honest risks:** the board is still a shopping list; salvaging is click-and-wait; two enemy kinds wear thin fast;
+the walk from arcade to bench may drag; rip may simply always be right (or never); under an hour is a taste, not a game.
 
 ## Smallest playable slice
-The plan's ground level only: town, moat, the Concourse, **stages 0 to 2**, rats, sweeper and drone, five
-characters minus Latch. Success test: the player wants to see what the next stage does.
+Town, causeway, gate hall, east arcade, atrium, cell room, pump hall, one moat spot; rat and sweeper; Reeve and
+Sutter; Lights, then Water and Clinic. **Test: does the player want to see what the next line changes?**
 
-**Content only (TOML, Luau, maps, models)**: the map; salvage nodes and fishing spots; rats and drop tables;
-recipes; shops; safe zones; hand-ins (`exchange` plus `set_var`); the board as a conversation, mirrored in the
-quest journal; dialogue; gated shutters (`level_of`). Death, cache, bank, combat, abilities and Ranged exist.
+**Engine work, in order** (new, shared by server and client; tests first where saves or protocol change):
+1. **Sources run out** and refill, with an empty look. Nothing does this today.
+2. **Things that appear** once a flag is set, with collision: the reverse of today's `cleared_by`.
+3. **People who move in:** the same flag on placed NPCs.
+4. **A second way to work a thing.** A work run starts only from the skill's one option, so Pry/Rip needs this.
+5. **Noise:** a script verb that sends nearby creatures at you. None exists.
+6. **A skyline** backdrop seen from town, with window bands on flags. The most important picture in the game.
+7. **A wind-up you can see**, and a blow that misses if you left.
 
-**Needs engine work:**
-1. **Things that appear.** Objects have `cleared_by` (gone once a var is set). Need "shown from stage N, gone at
-   stage M" for objects, including collision. Shared, server and client; risky (protocol): tests first.
-2. **People who move in.** The same var condition on placed NPCs, which have none today.
-3. **A skyline.** A client backdrop of the tower, visible from the town, with window bands switched by the synced
-   var. New client work, and the most important picture in the game.
-4. **Lights that switch.** Likely covered by item 1 (swap a dead lamp model for a lit one); check at play distance
-   and frame rate before building anything more.
-5. **A wind-up you can see.** Scripts can already delay a blow (`wait_ticks`); a ground marker or pose is client work.
+**Content only:** map and safe zone, new items, sources and recipes, rats, sweeper, hand-ins (`exchange`, `set_var`),
+the board as dialogue and quest journal, the first-kill motor. Death, cache, bank and combat exist.
 
-Unchecked: how the drone (hovering, reachable only by gun) behaves with today's reach rules; upper floors in the
-camera (not needed until floor 2). Not for the slice: a build-board window, new skills, floor resets, instances.
+**Unchecked:** whether lamp models swapped by flags are light enough at 60 fps; where the clinic wake point is
+configured; whether a delayed blow already misses a target that walked off.

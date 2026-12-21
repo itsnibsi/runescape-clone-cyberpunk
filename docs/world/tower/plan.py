@@ -68,7 +68,7 @@ def plan():
                        (117, 108, 6, 6)]:
         rect(x, y, x + w, y + h, fill=165)
         d.line([p(x, y + h), p(x + w, y)], fill=BLACK, width=2)
-    label(112, 88, "FALLEN BLOCKS\nfree salvage", 16, True)
+    label(112, 88, "FALLEN BLOCKS\n(later)", 16, True)
 
     # Tower: symmetrical about x = 64.
     rect(30, 2, 98, 54, fill=90, width=3)  # outer wall
@@ -78,25 +78,28 @@ def plan():
             rect(x0, y0, x0 + 10, y0 + 10, fill=90, width=3)
 
     rect(36, 6, 52, 20, fill=235)
-    label(44, 13, "PUMP HALL\npipe, motors\nsweepers", 14, True, 235)
+    label(44, 13, "PUMP HALL\nsteel, motors\n2 sweepers\nopens: power", 14, True, 235)
     rect(76, 6, 92, 20, fill=235)
-    label(84, 13, "CELL ROOM\ncells\ndrones", 14, True, 235)
+    label(84, 13, "CELL ROOM\ncell racks\nrats\nSalvaging 5", 14, True, 235)
     rect(52, 6, 76, 20, fill=205)
     rect(60, 8, 68, 14, fill=90)
-    label(64, 17, "CORE: lift, stair up", 14, True, 205)
+    label(64, 17, "CORE: sealed (later)", 14, True, 205)
 
-    for x0, x1, name in ((36, 50, "WEST ARCADE\nshutters\nrats"), (78, 92, "EAST ARCADE\nfittings\nrats, dog")):
-        for y in (22, 29, 36):
-            rect(x0 if x0 == 36 else x1 - 5, y, x0 + 5 if x0 == 36 else x1, y + 5, fill=215)
-        label((x0 + x1) / 2 + (2.5 if x0 == 36 else -2.5), 32, name.replace(" ", "\n"), 14, True)
+    rect(36, 20, 50, 42, fill=150)  # west arcade, mirrored shell, not in the slice
+    label(43, 31, "WEST\nARCADE\nsealed\n(later)", 14, True, 150)
+    for y in (21, 25, 29, 33, 37, 41):  # six wire shutters
+        rect(88, y, 92, y + 3, fill=215)
+    rect(80, 45, 92, 50, fill=235)
+    label(86, 47.5, "pharmacy", 13, True, 235)
+    label(82, 31, "EAST\nARCADE\n6 shutters\nrats", 14, True)
     rect(52, 22, 76, 40, outline=BLACK)
     d.ellipse([p(60, 27), p(68, 35)], outline=BLACK, width=3, fill=225)
-    label(64, 24.5, "ATRIUM: one sweeper loops", 13)
+    label(64, 24.5, "ATRIUM: cart, 1 sweeper", 13)
     label(64, 37.5, "dead fountain", 13)
     rect(52, 42, 76, 50, fill=235)
-    label(64, 46, "GATE HALL (safe)", 14, True, 235)
+    label(64, 46, "GATE HALL\nnot safe", 14, True, 235)
     rect(60, 50, 68, 54, fill=WHITE)  # the gate
-    label(44, 46, "FLOOR 1\nthe Concourse", 16, True)
+    label(44, 46.5, "FLOOR 1\nConcourse", 16, True)
 
     # The road on the axis, and the town.
     rect(60, 54, 68, 134, fill=228, width=1)
@@ -118,24 +121,25 @@ def plan():
     house(71, 76, 84, 87, "bank crate\nworkbench", 0)
     house(46, 104, 57, 113, "shack\ncot", 0)
     house(71, 104, 82, 113, "shack", 0)
-    house(38, 82, 43, 90, "1\nstall", 1)
-    house(85, 82, 92, 90, "1\nIbby", 1)
-    house(38, 103, 45, 115, "2\nclinic", 2)
-    house(84, 103, 92, 115, "2\ntank", 2)
-    house(46, 116, 58, 123, "3 market", 3)
-    house(70, 116, 82, 123, "3 store", 3)
+    house(38, 82, 43, 90, "L\nstall", 1)
+    house(85, 82, 92, 90, "end\nIbby", 1)
+    house(38, 103, 45, 115, "C\nclinic", 2)
+    house(84, 103, 92, 115, "W\ntank", 2)
+    house(46, 116, 58, 123, "later: market", 3)
+    house(70, 116, 82, 123, "later: store", 3)
+    label(64, 74, "TOWN: the only safe zone", 14, True)
     d.ellipse([p(62.5, 89), p(65.5, 92)], fill=BLACK)
     label(75, 90, "barrel fire", 13)
     label(64, 130, "SOUTH ROAD (start here)", 15, True)
 
     for n, (x, y) in enumerate(
-        [(64, 56), (55, 66), (73, 66), (24, 66), (24, 104), (100, 68), (100, 112), (64, 11)], start=1
+        [(64, 56), (55, 66), (73, 66), (24, 82), (55, 44), (73, 31)], start=1
     ):
         marker(x, y, n)
 
     # Wild edge labels.
     label(17, 30, "THE WILDS\ntrees through\nthe old roads", 17, True)
-    label(113, 30, "THE WILDS\nferal dogs\nat night", 17, True)
+    label(113, 30, "THE WILDS\nferal dogs\n(later)", 17, True)
     label(20, 132, "WILD EDGE", 17, True)
     label(108, 132, "WILD EDGE", 17, True)
 
@@ -151,18 +155,16 @@ def plan():
     line("MARKERS", 20, True, 12)
     for text in (
         "1  Tower gate: the only way in",
-        "2  Two wrecks: first salvage (steel)",
-        "3  Signpost and the welcome speaker",
-        "4  Fishing: upper bank",
-        "5  Fishing: lower bank, better after\n    stage 2",
-        "6  Block salvage, safe side",
-        "7  Block salvage, far side: richer,\n    dogs",
-        "8  Stair to floor 2 (warden machine);\n    lift opens at stage 4",
+        "2  Wreck: first salvage (thin, safe)",
+        "3  Second causeway wreck",
+        "4  The one fishing spot",
+        "5  Gate-hall wreck (thin)",
+        "6  Delivery cart: steel, beside the\n    sweeper",
     ):
         line(text)
     ly += 16
     line("BUILDINGS", 20, True, 12)
-    line("Thick outline, white: there at the start.\nGrey with a number: appears at that\ntown stage.")
+    line("Thick outline, white: there at the start.\nGrey: appears later. L = Lights,\nW = Water, C = Clinic.")
     ly += 16
     line("SYMMETRY", 20, True, 12)
     line("Tower, floor 1 and causeway mirror\neast to west. The wilds do not.")
