@@ -11,8 +11,8 @@ Under the user's waiver of "lore, naming and tone are yours" for this task. **Ev
 `content-check --rename`.
 - **Pace.** A: keep 250 to 290 h to a gathering 99. B: flatter ladders at the old pace. C: climb XP per turn from 38 to 95, 118 h.
   **Chose C**: with B the new tiers would barely change anything. **Revisit if** it feels short (`progression-ladders.md`, Tuning).
-- **Unplaced sources.** Placing needs Godot and scene edits outside this task, so the 8 salvage and 9 fishing sources above the
-  first rungs are defined on no map. **Revisit** when someone can run the exporter.
+- **Unplaced sources.** Placing needed Godot and scene edits, so the 8 salvage and 9 fishing sources above the first rungs were
+  first defined on no map. **Placed 2026-12-21** (see below).
 - **Existing sources retuned in place:** stacked panels moved from Salvaging 10 (wire) to 20 (solar cell); chances raised
   across the first rungs; derailed wagon 46 XP; mudcarp cook 50 XP; eel trap, nail gun, welding mask cost fewer parts; pipe length 60 XP.
 - **Scene test edited** (`server/src/world/scene.rs`): the recipe rung list and the eel trap's inputs follow the new content.
@@ -127,3 +127,10 @@ Under the user's waiver of "lore, naming and tone are yours" for this task. **Ev
 - **Chose A**, with the cast audit slotted in after item 8 as a break between UI and world work. The milestone order
   was already agreed; debt has no deadline, and the item/XP casts are the risky ones worth one focused session.
   **Revisit if** a plan turns out blocked on something only the user can judge; then skip to the next one.
+
+## 2026-12-21: Placing the high-tier sources
+Under the user's waiver of "ask first" for names and placement. **All 17 positions are placeholders** (`progression-ladders.md`, Placement).
+- **New nodes, not key swaps.** The scenes hold one combine wreck and one truck, so swapping would have removed level 1 and 10
+  sources; 17 new nodes (`Salvage_*`, `Fish_*` under `Objects`) go on free level ground found by script (2 tiles clear on every side).
+- **Tiers by distance:** salvage 30..50 and 99 go west along the Line, 60..90 east; fishing 20..50 on the canal, the rest on lakes and rivers.
+- **Not judged by eye:** only the exporter, content-check and the world doctor have seen these tiles. **Revisit** after the playtest.

@@ -1,4 +1,4 @@
-# Fishing spots above level 15. No map places them yet (docs/design/progression-ladders.md, Placement).
+# Fishing spots above level 15. Placed on the maps (docs/design/progression-ladders.md, Placement).
 
 [npc.silt_shoal]
 name = "Silt shoal"

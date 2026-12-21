@@ -1,4 +1,4 @@
-# Salvage sources above level 20. No map places them yet (docs/design/progression-ladders.md, Placement).
+# Salvage sources above level 20. Placed on the maps (docs/design/progression-ladders.md, Placement).
 
 [object.gearbox_pile]
 model = "town/scrap_heap.tscn"
