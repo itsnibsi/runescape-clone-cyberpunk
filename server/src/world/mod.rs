@@ -24,7 +24,7 @@ mod chat;
 mod chat_tests;
 #[cfg(test)]
 mod climb_tests;
-mod clock;
+pub mod clock;
 mod combat;
 #[cfg(test)]
 mod combat_tests;
@@ -32,6 +32,7 @@ mod combat_tests;
 mod command_tests;
 #[cfg(test)]
 mod conservation_tests;
+mod crowd;
 pub mod demo;
 mod devplay;
 #[cfg(test)]
@@ -82,6 +83,7 @@ mod shop_tests;
 mod skills;
 #[cfg(test)]
 mod skills_tests;
+pub use crowd::GatherSpot;
 mod spawn;
 #[cfg(test)]
 mod spawn_tests;
@@ -1008,6 +1010,12 @@ impl World {
     /// Where the tick's time went since this was last asked, or `None` if no tick ran.
     pub fn take_stage_report(&mut self) -> Option<Vec<String>> {
         self.clock.report()
+    }
+
+    /// Microseconds each group of the latest tick took, in `clock::GROUPS` order. Wall-clock, never fed back into the
+    /// simulation.
+    pub fn last_tick_micros(&self) -> [u64; clock::GROUPS.len()] {
+        self.clock.last_micros()
     }
 
     /// The seed this world's randomness started from.

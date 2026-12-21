@@ -26,6 +26,7 @@ pub const VIEWS: usize = 6;
 pub struct StageClock {
     sums: [Duration; GROUPS.len()],
     worst: [Duration; GROUPS.len()],
+    last: [Duration; GROUPS.len()],
     ticks: u32,
     mark: Option<Instant>,
 }
@@ -44,7 +45,14 @@ impl StageClock {
             let took = now - mark;
             self.sums[group] += took;
             self.worst[group] = self.worst[group].max(took);
+            self.last[group] = took;
         }
+    }
+
+    /// Microseconds each group took in the latest tick.
+    pub fn last_micros(&self) -> [u64; GROUPS.len()] {
+        self.last
+            .map(|d| u64::try_from(d.as_micros()).unwrap_or(u64::MAX))
     }
 
     /// Averages and worst cases since the last report, as one line each, and starts over. `None` if no tick ran.

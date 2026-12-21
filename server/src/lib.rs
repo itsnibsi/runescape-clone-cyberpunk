@@ -3,6 +3,7 @@ pub mod cli;
 pub mod db;
 pub mod find;
 pub mod harness;
+pub mod loadtest;
 pub mod net;
 pub mod online;
 pub mod persist;
