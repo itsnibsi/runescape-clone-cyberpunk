@@ -1,0 +1,141 @@
+[item.panel_cell]
+model = "items/charge_cell.tscn"
+name = "Solar cell"
+examine = "Still believes in the sun. Gets a little for it, most days."
+value = 10
+weight_g = 300
+tradeable = true
+
+[item.gear_set]
+model = "items/pipe_length.tscn"
+name = "Gear set"
+examine = "Still meshes. Grinds a bit, like everything with a past."
+value = 22
+weight_g = 2200
+tradeable = true
+
+[item.armour_plate]
+model = "items/bin_lid.tscn"
+name = "Armour plate"
+examine = "Someone's idea of safe. It lasted longer than the someone."
+value = 40
+weight_g = 3500
+tradeable = true
+
+[item.servo_motor]
+model = "items/pipe_length.tscn"
+name = "Servo motor"
+examine = "Twitches when the cold gets in. Otherwise perfectly polite."
+value = 70
+weight_g = 1600
+tradeable = true
+
+[item.capacitor_bank]
+model = "items/charge_cell.tscn"
+name = "Capacitor bank"
+examine = "Heavy with an old charge. Hold it by the label."
+value = 110
+weight_g = 2600
+tradeable = true
+
+[item.coil_winding]
+model = "items/copper_wire.tscn"
+name = "Coil winding"
+examine = "Kilometres of fine copper, wound by a machine that never once got bored."
+value = 160
+weight_g = 2000
+tradeable = true
+
+[item.logic_board]
+model = "items/spent_cell.tscn"
+name = "Logic board"
+examine = "The green has gone grey. The part numbers still read clearly, which is more than can be said for the rest."
+value = 230
+weight_g = 500
+tradeable = true
+
+[item.turbine_blade]
+model = "items/spring_steel.tscn"
+name = "Turbine blade"
+examine = "Cut for a wind that stopped blowing. Edge still keeps."
+value = 330
+weight_g = 2800
+tradeable = true
+
+[item.sealed_core]
+model = "items/charge_cell.tscn"
+name = "Sealed core"
+examine = "Warm to the touch, which nobody can explain and nobody has tried very hard to."
+value = 480
+weight_g = 4000
+tradeable = true
+
+[item.fish_tin]
+model = "items/empty_tin.tscn"
+name = "Fish tin"
+examine = "Lid, seam and a whole afternoon of someone's patience."
+value = 2
+weight_g = 60
+stackable = true
+tradeable = true
+
+[item.fish_oil]
+model = "items/empty_tin.tscn"
+name = "Fish oil"
+examine = "Lamp fuel, lubricant, cough cure. Smells like all three in turn."
+value = 3
+weight_g = 150
+stackable = true
+tradeable = true
+
+[item.power_pack]
+model = "items/charge_cell.tscn"
+name = "Power pack"
+examine = "A solar cell and some wire, taped into something that holds charge."
+value = 18
+weight_g = 180
+stackable = true
+tradeable = true
+charge = 100
+actions = ["Charge"]
+
+[item.drive_unit]
+model = "items/pipe_length.tscn"
+name = "Drive unit"
+examine = "Gears in a box, oiled for life. The life is not specified."
+value = 42
+weight_g = 3000
+tradeable = true
+
+[item.servo_actuator]
+model = "items/pipe_length.tscn"
+name = "Servo actuator"
+examine = "A servo with its manners improved by oil."
+value = 113
+weight_g = 1700
+tradeable = true
+
+[item.heavy_cell]
+model = "items/charge_cell.tscn"
+name = "Heavy cell"
+examine = "A capacitor bank cut down to something you can carry. Just."
+value = 160
+weight_g = 1500
+tradeable = true
+
+[item.field_coil]
+model = "items/pipe_length.tscn"
+name = "Field coil"
+examine = "Hums when you are not looking. Stops when you are."
+value = 270
+weight_g = 2600
+tradeable = true
+
+[item.logic_module]
+model = "items/spent_cell.tscn"
+name = "Logic module"
+examine = "Tested twice, by someone who then stopped talking about it."
+value = 510
+weight_g = 600
+tradeable = true
+

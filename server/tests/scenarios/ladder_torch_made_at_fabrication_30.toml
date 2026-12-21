@@ -1,0 +1,28 @@
+name = "ladder_torch_made_at_fabrication_30"
+description = "At Fabrication 30 a power pack, a pipe length and fish oil make the cutting torch that opens Salvaging 30 sources."
+seed = 1
+
+[start]
+at = "object.workbench"
+items = { "item.power_pack" = 1, "item.pipe_length" = 1, "item.fish_oil" = 1 }
+
+[start.skills]
+fabrication = 13363
+
+[[step]]
+do = "interact"
+object = "object.workbench"
+wait = 40
+
+[[step]]
+do = "make"
+recipe = "recipe.cutting_torch"
+wait = 60
+
+[[expect]]
+item = "item.cutting_torch"
+count = 1
+
+[[expect]]
+item = "item.fish_oil"
+count = 0

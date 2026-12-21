@@ -9,10 +9,13 @@ Nine skills so far: Salvaging, Fabrication, Fishing and Cooking, and Attack, Str
 ## Who supplies whom
 | Skill | Needs | Gives | Supplies |
 |---|---|---|---|
-| Salvaging | pry bar | scrap steel, copper wire, spring steel | Fabrication |
-| Fishing | hand line; eel trap for eels | raw canal fish, eel, mudcarp | Cooking |
-| Fabrication | the metals | shiv, eel trap, welding mask, nail gun, nails | Fishing (the trap), combat (the shiv, the mask, gun and nails) |
-| Cooking | raw fish | cooked fish | healing, eaten in a fight |
+| Salvaging | pry bar, then cutting torch, hydraulic spreader, thermal lance | scrap, wire, spring steel, then one part per tier (solar cell to sealed core) | Fabrication |
+| Fishing | hand line, eel trap, fish net, cage pot, longline rig, drift trawl | raw fish, twelve kinds | Cooking |
+| Fabrication | the metals and parts; fish oil | the tools above, parts, armour, a blade, power packs, fish tins | Salvaging and Fishing (tools), Cooking (tins), combat and implants |
+| Cooking | raw fish; fish tins | cooked and tinned fish, fish oil | healing in a fight; Fabrication (oil) |
+
+The ladders (every rung to 99, the interlocks and the measurements) are `progression-ladders.md`; the tables below are the
+first rungs only.
 
 ## Gathering
 - Click a source: walk up to it, then a turn every 4 beats (2.4 s), each with a chance of one item and its XP, until the

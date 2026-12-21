@@ -50,10 +50,7 @@ category = "salvage"
 name = "Combiner box"
 examine = "Forced open before you were born. There is usually a bit more wire further in."
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [
-    45,
-    85,
-] }
+gather = { skill = "salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [70, 94] }
 
 [object.panel_stack]
 model = "west/panel_stack.tscn"
@@ -63,10 +60,7 @@ examine = "Someone took them down carefully and never came back for them."
 width = 2
 length = 2
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 10, xp = 28, item = "item.copper_wire", tool = "item.pry_bar", chance = [
-    40,
-    80,
-] }
+gather = { skill = "salvaging", level = 20, xp = 46, item = "item.panel_cell", tool = "item.pry_bar", chance = [80, 95] }
 
 [object.scav_camp]
 model = "west/scav_camp.tscn"
@@ -84,10 +78,7 @@ examine = "SUNFIELD ENERGY. We'll be with you within four working hours."
 width = 6
 length = 3
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
-    50,
-    90,
-] }
+gather = { skill = "salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [65, 92] }
 
 [object.flood_mast]
 model = "west/flood_mast.tscn"
@@ -183,10 +174,7 @@ examine = "Ran on diesel. Now runs on rumours that someone has diesel."
 width = 4
 length = 3
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 5, xp = 22, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
-    50,
-    90,
-] }
+gather = { skill = "salvaging", level = 5, xp = 22, item = "item.scrap_steel", tool = "item.pry_bar", chance = [60, 90] }
 
 [object.combine_wreck]
 model = "west/combine_wreck.tscn"
@@ -196,10 +184,7 @@ examine = "It could cut a day's field in an hour. It is having a long rest."
 width = 8
 length = 4
 options = ["Salvage"]
-gather = { skill = "salvaging", level = 10, xp = 30, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
-    45,
-    85,
-] }
+gather = { skill = "salvaging", level = 10, xp = 30, item = "item.scrap_steel", tool = "item.pry_bar", chance = [60, 90] }
 
 [object.hay_bales]
 model = "west/hay_bales.tscn"

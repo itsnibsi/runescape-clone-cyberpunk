@@ -1,0 +1,32 @@
+name = "ladder_power_pack_made_at_fabrication_20"
+description = "At Fabrication 20 a solar cell and a wire make a power pack, and pay 105 XP."
+seed = 1
+
+[start]
+at = "object.workbench"
+items = { "item.panel_cell" = 1, "item.copper_wire" = 1 }
+
+[start.skills]
+fabrication = 4470
+
+[[step]]
+do = "interact"
+object = "object.workbench"
+wait = 40
+
+[[step]]
+do = "make"
+recipe = "recipe.power_pack"
+wait = 60
+
+[[expect]]
+item = "item.power_pack"
+count = 1
+
+[[expect]]
+item = "item.panel_cell"
+count = 0
+
+[[expect]]
+skill = "fabrication"
+at_least = 4575
