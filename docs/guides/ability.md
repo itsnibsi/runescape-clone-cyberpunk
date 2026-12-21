@@ -30,13 +30,13 @@ guard = { percent = 50, beats = 5 }
 | Field | Meaning |
 |---|---|
 | `kind` | `basic`, `threshold`, `ultimate`: how it uses adrenaline (`../design/combat.md`); or `implant` |
-| `stat`, `level` | a `combat` skill that unlocks it. `stat.ranged` needs a gun; any other needs no gun |
+| `stat`, `level` | a `combat` skill that unlocks it. with `hits`, `stat.ranged` needs a gun and any other needs no gun |
 | `cooldown` | beats |
 | `hits` | up to 4 swings, each a percent (1..1000) of the normal max hit |
 | `accuracy`, `bleed`, `stun` | only with `hits` |
 | `guard`, `heal` | no target needed; `heal` is percent of max health |
 
-Without `hits` it needs a `guard` or a `heal`.
+Without `hits` it needs a `guard` or a `heal` (an implant ability may have `sure` instead), and works with or without a gun.
 
 ## Implant abilities
 `kind = "implant"` takes `charge` (1..100) and no `stat`; it may use `sure` (next hit cannot miss). An item grants it with
