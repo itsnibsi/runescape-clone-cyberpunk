@@ -606,10 +606,13 @@ func _making() -> Variant:
 	panel.show_levels({"Fabrication": 5})
 	panel.open(station)
 	await get_tree().process_frame
-	if panel.title() != "Workbench" or panel.names() != ["Nails", "Shiv", "Charge cell", "Nail gun", "Eel trap", "Pipe length", "Welding mask"]:
+	# The list grows with the content (new rungs of the ladder), so check the starter recipes are there, not the whole list.
+	var starters := ["Nails", "Shiv", "Charge cell", "Nail gun", "Eel trap", "Pipe length", "Welding mask"]
+	var listed: Array = panel.names()
+	if panel.title() != "Workbench" or starters.any(func(n: String) -> bool: return not listed.has(n)):
 		return "the %s lists %s" % [panel.title(), panel.names()]
 	var notes := [panel.note_of("Shiv"), panel.note_of("Eel trap"), panel.note_of("Welding mask")]
-	if notes != ["1 scrap steel", "3 copper wire, 1 scrap steel", "Fabrication 15"]:
+	if notes != ["1 scrap steel", "2 copper wire, 1 scrap steel", "Fabrication 15"]:
 		return "the lines read %s" % [notes]
 	var dimmed := [panel.is_dimmed("Shiv"), panel.is_dimmed("Eel trap"), panel.is_dimmed("Welding mask")]
 	if dimmed != [false, true, true]:
@@ -622,7 +625,7 @@ func _making() -> Variant:
 	if entries[0].verb != "Make 5" or entries.back().kind != "cancel":
 		return "the menu is %s" % [entries.map(func(e: Dictionary) -> String: return e.get("verb", e.kind))]
 	panel.show_levels({"Fabrication": 15})
-	if panel.note_of("Welding mask") != "2 copper wire, 2 spring steel":
+	if panel.note_of("Welding mask") != "1 copper wire, 1 spring steel":
 		return "at 15 the mask reads %s" % panel.note_of("Welding mask")
 	panel.close()
 	if panel.visible:

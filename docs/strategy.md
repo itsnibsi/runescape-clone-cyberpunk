@@ -11,7 +11,7 @@ what was decided, what changed, and what is still unproven. Read it before reope
 | Rust code | Healthy. fmt clean, clippy `-D warnings` clean, about 900 tests pass in 3 minutes | run on the committed tree |
 | Godot client checks | **Were failing on the committed code**: net, persistence, world and ui smokes plus the map footprint check. Not game bugs; stale tests after the arrival intro and new art. Nothing ran them locally | `studio check` never ran Godot; fixed, see section 3 |
 | Numeric safety | 156 cast warnings at about 140 sites across five lints, not the 67 the backlog counted. No item, money or XP exploit; five real defects (a divide by zero in `Rng::between`, a save's XP above the cap accepted on load, a migration that panicked on a malformed save, a negative-size allocation, a slot index that wrapped) | `docs/tech/cast-audit.md` |
-| Server speed | see `docs/tech/performance.md` | filled in section 3 |
+| Server speed | Fine at slice scale (0.2 ms a tick for one player). Interest management was O(players x entities): 26 of 32 ms at 500 players | `docs/tech/performance.md` |
 | Progression | Every skill ran out of new unlocks at level 15, then one method for 84 levels. Fabrication needed about 750 hours of salvaging to feed 79 hours of bench | `docs/design/grind.md`, `docs/design/progression-ladders.md` |
 | World | Built at about half scale, almost no people, objects on open ground instead of spaces (the project's own review) | `docs/world/review-2026-12-16.md` |
 | Process | About fifteen playtest items waiting at once; plans stuck in `playtest`; "iterate without running checks" rule; nothing pushed | `STATUS.md` before this commit |
@@ -31,9 +31,10 @@ market town, the landmark, four to eight skills with unlocks all the way up, one
 open-ended game first; the cost is a much longer road to anything finished.
 
 **D2. The server boundary stays; the rest of the MMO tax stops.** Authority, ticks, seeded RNG, audited item moves
-and a protocol are kept because they make rules testable and saves safe. Interest grids, Postgres-readiness, rate
-limiting and account services are removed from the active backlog until a second human is about to play. Revisit if
-multiplayer becomes a dated goal.
+and a protocol are kept because they make rules testable and saves safe. The interest grid was already costing the
+tick 26 of 32 ms at 500 players, so it was fixed (ADR 0030); that is the last multiplayer-driven change. Postgres-
+readiness, rate limiting, account services and reconnect are removed from the active backlog until a second human is
+about to play. Revisit if multiplayer becomes a dated goal.
 
 **D3. Do not rewrite the server into the client process yet.** The backlog's 5.5 s "login" is unexplained. What was
 seen on 2026-12-21 (debug server, a busy machine): the server takes about 1.4 s to load content before it listens, and
@@ -73,7 +74,22 @@ repository, so pushing from here is refused).
 4. **Working agreement.** New rules in `CLAUDE.md` (green main, tool freeze, WIP limit, default-accept playtests,
    propose-and-proceed, subagents), and `docs/playtest.md`.
 
-(Sections for performance and progression are added below as those workstreams land.)
+5. **Server performance, measured.** `bench_tick` (`cargo run --release -p server --bin bench_tick`) drives the real
+   content with seeded players and reports mean, p95, p99 and max per stage. Interest management was the cost (26 of
+   32 ms at 500 players); a cell grid and a bordered pathfinding window cut the tick at 500 players from 32.5 to 11.0 ms,
+   and 1000 from 124 to 39 ms, with byte-identical simulation and output (same `digest` and `out` hashes before and
+   after). A loose regression guard runs in `cargo test`. See `docs/tech/performance.md` for method, ceiling (about
+   1000 players in one 120x120 spot) and what was not measured (sockets, database, scripts under load).
+6. **Progression ladders.** Every non-combat skill now gets something new at least every 10 levels to 99, and skills
+   feed each other at measured ratios (`docs/design/progression-ladders.md`, `grind.md`). Hours to 99 with the best
+   method open at each level, before to after: Salvaging 249 to 118, Fishing 290 to 118, Cooking 163 to 59,
+   Fabrication 79 to 50. The feeder time per hour of the skill itself: Fabrication from Salvaging 9.4 to 2.65, Cooking
+   from Fishing 3.8 to 1.7. About 51 new items, 43 recipes in all, 7 new seeded scenarios. **Not yet in the world:** 8 salvage and
+   9 fishing sources exist as definitions but are not placed on any map, so in the live game Salvaging stops getting new
+   sources at level 20 and Fishing at 15 until they are placed (steps in the ladders doc). Every name and number is a
+   placeholder (`decision-log.md`), and the shorter road to 99 is a decision you may reverse.
+7. **`client-ext` joined the cast lints**: about 33 sites fixed with checked helpers, out-of-range Godot values now
+   clamp instead of wrapping.
 
 ## 4. Roadmap with kill criteria
 

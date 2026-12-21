@@ -20,8 +20,9 @@ lore, characters, art, text and audio are our own. Megacities, but also forests,
 5. **Readable and tactile.** Every clickable thing has a clear silhouette, a hover cursor, a right-click menu and an
    examine text. The beat feels deliberate while input is answered at once.
 6. **Single-player first; the server boundary is the only MMO tax we pay.** The server is authoritative even on
-   localhost because it keeps rules, saves and tests honest. Nothing else is built for multiplayer (interest grids,
-   Postgres, rate limits, account services) until a second human is about to play.
+   localhost because it keeps rules, saves and tests honest. The interest grid is built (ADR 0030, it made the tick 3x
+   faster and costs 60 lines); nothing further is built for multiplayer (Postgres, rate limits, account services,
+   reconnect) until a second human is about to play.
 
 ### Hard rules (anti-goals)
 - **No pay-to-win and no microtransactions** of any kind: no loot boxes, paid boosts or premium currency.
