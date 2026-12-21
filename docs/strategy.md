@@ -82,10 +82,10 @@ repository, so pushing from here is refused).
    feed each other at measured ratios (`docs/design/progression-ladders.md`, `grind.md`). Hours to 99 with the best
    method open at each level, before to after: Salvaging 249 to 118, Fishing 290 to 118, Cooking 163 to 59,
    Fabrication 79 to 50. The feeder time per hour of the skill itself: Fabrication from Salvaging 9.4 to 2.65, Cooking
-   from Fishing 3.8 to 1.7. About 51 new items, 43 recipes in all, 7 new seeded scenarios. **Not yet in the world:** 8 salvage and
-   9 fishing sources exist as definitions but are not placed on any map, so in the live game Salvaging stops getting new
-   sources at level 20 and Fishing at 15 until they are placed (steps in the ladders doc). Every name and number is a
-   placeholder (`decision-log.md`), and the shorter road to 99 is a decision you may reverse.
+   from Fishing 3.8 to 1.7. About 51 new items, 43 recipes in all, 7 new seeded scenarios. **In the world:** all 17 new sources (8 salvage, 9 fishing) are placed on the maps at placeholder positions
+(`progression-ladders.md` > Placement), at tiers from west -574 to east 566 along the Line; nobody has looked at them in
+the editor, and some wear borrowed models (a rail wagon stands in for a turbine casing). Every name and number is a
+placeholder (`decision-log.md`), and the shorter road to 99 is a decision you may reverse.
 7. **`client-ext` joined the cast lints**: about 33 sites fixed with checked helpers, out-of-range Godot values now
    clamp instead of wrapping.
 
