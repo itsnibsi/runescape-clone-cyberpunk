@@ -110,7 +110,9 @@ Look at a model, character, creature, animation or effect before it is in the ga
 - To put something in front of whoever is at the bench, write its path (as under `models/`, or a set's file name) into
   `client/workbench_sets/show.txt` (git-ignored).
 - A set with `"look": "night"` and `"lights": [[east, up, south, "#colour", energy, range], ...]` is shown after dark, lit only by
-  them. `-- --set=<name.json> [--view=east,south,yaw,pitch,distance] [--up=m] [--shot=<absolute.png>]` opens or photographs it.
+  them. `-- --set=<name.json> [--view=east,south,yaw,pitch,distance] [--up=m] [--shot=<absolute.png>] [--after=<s>]` opens or photographs it
+  (`--after` waits longer before the photo, for a set with many models; yaw 0 looks north). `sector1.json` (written by `tools/world/axis_game.py`)
+  is sector 1 of the City with every prop, lamp and the stair, and a walk grid.
 - Check: `studio godot workbench` (`WORKBENCH_OK`).
 
 ## Jig Trace tab

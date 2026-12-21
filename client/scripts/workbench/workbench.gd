@@ -4,7 +4,7 @@ extends Node3D
 
 const Loader := preload("res://scripts/workbench/loader.gd")
 const Walk := preload("res://scripts/workbench/walk.gd")
-const Life := preload("res://scripts/city_life.gd")
+const Life := preload("res://scripts/district/life.gd")
 const Builders := preload("res://scripts/workbench/builders.gd")
 const WorldView := preload("res://scripts/world_view.gd")
 const CameraRig := preload("res://scripts/camera_rig.gd")
@@ -128,13 +128,14 @@ func _ready() -> void:
 	_from_command_line()
 
 ## Look without a hand on the mouse: `-- --set=megacity.json [--view=east,south,yaw,pitch,distance] [--up=metres]
-## [--shot=<absolute.png>]`. With `--shot` the panel is put away, a frame is saved and the bench closes.
+## [--shot=<absolute.png>] [--after=<seconds>]`. With `--shot` the panel is put away, a frame is saved and the bench closes.
 func _from_command_line() -> void:
 	var shot := ""
 	var view_from: PackedFloat64Array = []
 	var up := 0.0
 	var walking := false
 	var walk_to := PackedFloat64Array()
+	var after := 0.0
 	for arg: String in OS.get_cmdline_user_args():
 		if arg == "--walk":
 			walking = true
@@ -150,6 +151,8 @@ func _from_command_line() -> void:
 			up = arg.trim_prefix("--up=").to_float()
 		if arg.begins_with("--shot="):
 			shot = arg.trim_prefix("--shot=")
+		if arg.begins_with("--after="):
+			after = arg.trim_prefix("--after=").to_float()
 	if view_from.size() == 5:
 		_target = Vector3(view_from[0], up, view_from[1])
 		_yaw = deg_to_rad(view_from[2])
@@ -164,7 +167,7 @@ func _from_command_line() -> void:
 		if _walk != null and walk_to.size() == 2:
 			_walk.go(Vector2(walk_to[0], walk_to[1]))
 	if not shot.is_empty():
-		_shoot(shot, 7.0 if walk_to.size() == 2 else 2.5)
+		_shoot(shot, maxf(after, 7.0 if walk_to.size() == 2 else 2.5))
 
 ## Set the set moving, if it says what moves in it.
 func _enliven() -> void:
@@ -179,7 +182,7 @@ func _enliven() -> void:
 	_life = Life.new()
 	_stage.add_child(_life)
 	_life.start(data.life, func(model: String) -> Node3D:
-		return loader.build(Loader.MODELS + "city/%s.glb" % model), subject, _camera)
+		return loader.build(Loader.MODELS + "city/%s.glb" % model), _camera)
 
 ## Walk in the set on the bench, if it says where one may (see `walk.gd`), or stop walking.
 func set_walking(on: bool) -> void:
@@ -464,7 +467,8 @@ func _draw_grid(box: AABB) -> void:
 
 func _process(delta: float) -> void:
 	_poll += delta / Engine.time_scale
-	if _poll >= POLL_SECONDS:
+	# Not while walking: reading a big set's files over again would be felt in the step.
+	if _poll >= POLL_SECONDS and _walk == null:
 		_poll = 0.0
 		poll()
 	if _walk == null:

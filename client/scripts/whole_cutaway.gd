@@ -6,30 +6,30 @@ const Shade := preload("res://scripts/whole_cutaway.gdshader")
 
 ## What is left standing of something in the way: the street level, with its shops.
 const LOWERED := 4.5
-## How far round the line of sight things are in the way, and how fast they go down and come back.
-const CLEAR_ROUND := 5.0
-const CUT_SPEED := 7.0
+## How far to each side of the walker still counts as hiding them.
+const BODY := 0.5
+## Seconds to go down, and the same to come back up.
+const CUT_TIME := 0.55
+## A model's box takes in its awnings and signs; this much of each side does not count as hiding anyone.
+const OVERHANG := 0.9
 ## Only what stands within this of the walkable ground can ever be in the way; the skyline keeps its own materials.
 ## (It also keeps the renderer's per-object values within its limit.)
 const NEAR := 40.0
 
 var _materials := {}
-var _dressed: Array[MeshInstance3D] = []
-## One entry for each object that reaches above the street level: its box, its meshes, its cut height.
-var _tall: Array[Dictionary] = []
+## One entry for each object that could hide someone: its box, its surfaces' cutaway materials and how far it is down.
+## An object wears its own opaque materials until it is in the way: the cutaway shader throws pixels away, which costs
+## the renderer its early depth test, so only what needs it pays.
+var _objects: Array[Dictionary] = []
 
 ## Give everything its own materials back.
 func undress() -> void:
-	for mesh in _dressed:
-		if is_instance_valid(mesh):
-			for surface in mesh.mesh.get_surface_count():
-				mesh.set_surface_override_material(surface, null)
-	_dressed.clear()
-	_tall.clear()
+	for object: Dictionary in _objects:
+		_wear(object, false)
+	_objects.clear()
 
-## Swap the surfaces of one object for the cutaway shader, one material for each look (models of a kit share their
-## names), and note which objects are tall enough to hide someone. The ground and the wires run the length of the set and
-## are never in the way.
+## Note what one object would wear while cut, one material for each look (models of a kit share their names). The
+## ground and the wires run the length of the set and are never in the way.
 func dress(part: Node, near: Rect2) -> void:
 	var meshes := part.find_children("*", "MeshInstance3D", true, false)
 	var box := AABB()
@@ -39,6 +39,9 @@ func dress(part: Node, near: Rect2) -> void:
 		box = own if i == 0 else box.merge(own)
 	if meshes.is_empty() or not near.intersects(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)):
 		return
+	if box.end.y < 1.5 or (box.size.x > 100.0 and box.size.z > 80.0):
+		return
+	var surfaces := []
 	for mesh: MeshInstance3D in meshes:
 		if mesh.mesh == null:
 			continue
@@ -49,13 +52,21 @@ func dress(part: Node, near: Rect2) -> void:
 			var key := source.resource_name if not source.resource_name.is_empty() else str(source.get_instance_id())
 			if not _materials.has(key):
 				_materials[key] = _cutaway_of(source)
-			mesh.set_surface_override_material(surface, _materials[key])
-		_dressed.append(mesh)
-	if box.end.y <= LOWERED + 0.5 or (box.size.x > 100.0 and box.size.z > 80.0):
+			surfaces.append([mesh, surface, _materials[key]])
+	var shrink := minf(OVERHANG, minf(box.size.x, box.size.z) * 0.2)
+	var body := AABB(box.position + Vector3(shrink, 0.0, shrink), box.size - Vector3(shrink * 2.0, 0.0, shrink * 2.0))
+	_objects.append({"box": box, "body": body, "meshes": meshes, "surfaces": surfaces, "down": 0.0, "worn": false})
+
+func _wear(object: Dictionary, cutaway: bool) -> void:
+	if object.worn == cutaway:
 		return
-	for mesh: MeshInstance3D in meshes:
-		mesh.set_instance_shader_parameter("whole_height", box.end.y)
-	_tall.append({"box": box, "meshes": meshes, "height": box.end.y + 1.0})
+	object.worn = cutaway
+	for entry: Array in object.surfaces:
+		if is_instance_valid(entry[0]):
+			(entry[0] as MeshInstance3D).set_surface_override_material(entry[1], entry[2] if cutaway else null)
+	if cutaway:
+		for mesh: MeshInstance3D in object.meshes:
+			mesh.set_instance_shader_parameter("whole_height", (object.box as AABB).end.y)
 
 func _cutaway_of(source: BaseMaterial3D) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
@@ -78,35 +89,43 @@ func _cutaway_of(source: BaseMaterial3D) -> ShaderMaterial:
 
 ## Whether this point of the world has been cut away with something lowered.
 func lowered_at(point: Vector3) -> bool:
-	for object: Dictionary in _tall:
+	for object: Dictionary in _objects:
 		var box: AABB = object.box
-		if object.height < point.y and box.grow(0.5).has_point(point):
+		if object.down > 0.0 and _height(object) < point.y and box.grow(0.5).has_point(point):
 			return true
 	return false
 
-## Lower what stands between `eye` and `chest`, and raise what no longer does.
+## What is left standing. Squared, so the part near the street, which is the part on screen, moves at a watchable pace
+## on the way up as it does on the way down.
+func _height(object: Dictionary) -> float:
+	var up := 1.0 - smoothstep(0.0, 1.0, object.down)
+	return lerpf(LOWERED, (object.box as AABB).end.y + 0.5, up * up)
+
+## Lower what stands between `eye` and the walker, and raise what no longer does.
 func lower(delta: float, eye: Vector3, chest: Vector3, cut: bool) -> void:
 	for material: ShaderMaterial in _materials.values():
 		material.set_shader_parameter("hero", chest)
 		material.set_shader_parameter("cut", cut)
-	var across := Vector2(eye.x - chest.x, eye.z - chest.z).orthogonal().normalized() * CLEAR_ROUND
+	var across := Vector2(eye.x - chest.x, eye.z - chest.z).orthogonal().normalized() * BODY
+	var side := Vector3(across.x, 0.0, across.y)
+	var aims := [chest, chest + side, chest - side, chest + Vector3.UP * 0.6, chest + Vector3.DOWN * 0.8]
 	# Looking along the street (camera near the ground) the buildings are the view and stay.
 	var wanted := cut and eye.y > 7.0
-	var share := 1.0 - exp(-CUT_SPEED * delta)
-	for object: Dictionary in _tall:
-		var box: AABB = object.box
+	for object: Dictionary in _objects:
+		var body: AABB = object.body
 		var blocks := false
 		if wanted:
-			for aside: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-				var shift := Vector3(across.x, 0.0, across.y) * aside
-				if box.intersects_segment(chest + shift, eye + shift) != null:
+			for aim: Vector3 in aims:
+				if body.intersects_segment(aim, eye) != null:
 					blocks = true
 					break
-			blocks = blocks or box.has_point(eye)
-		var goal: float = LOWERED if blocks else box.end.y + 1.0
-		var height: float = lerpf(object.height, goal, share)
-		if absf(height - object.height) < 0.001:
+			blocks = blocks or body.has_point(eye)
+		var down: float = move_toward(object.down, 1.0 if blocks else 0.0, delta / CUT_TIME)
+		if down == object.down and not (blocks or down > 0.0):
+			_wear(object, false)
 			continue
-		object.height = height
+		object.down = down
+		_wear(object, blocks or down > 0.0)
+		var tall: bool = (object.box as AABB).end.y > LOWERED + 0.5
 		for mesh: MeshInstance3D in object.meshes:
-			mesh.set_instance_shader_parameter("cut_height", height if height < box.end.y + 0.5 else 1000.0)
+			mesh.set_instance_shader_parameter("cut_height", _height(object) if tall and down > 0.0 else 1000.0)

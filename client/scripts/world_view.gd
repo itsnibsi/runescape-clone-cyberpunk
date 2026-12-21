@@ -22,7 +22,8 @@ const Horizon := preload("res://scripts/horizon.gd")
 const TownWeather := preload("res://scripts/town_weather.gd")
 var _weather := TownWeather.new()
 const AreaLook := preload("res://scripts/area_look.gd")
-const CityDistrict := preload("res://scripts/city_district.gd")
+const District := preload("res://scripts/district/district.gd")
+const DISTRICT_DATA := "res://models/city/district.json"
 const RegionBanner := preload("res://scripts/ui/region_banner.gd")
 ## The dark below ground: background and haze.
 const UNDERGROUND := Color(0.035, 0.03, 0.028)
@@ -119,8 +120,8 @@ var _backdrop: MeshInstance3D
 var _horizon: Node3D
 var _region_card: CanvasLayer
 var _studio := false  # standing in a studio square (`area_look.gd`): no sky, skyline or drifting things
-var _city: CityDistrict
-var _in_city := false  # under the City's own night sky
+var _district: District
+var _night := false  # under a district's own night sky
 var _env: Environment
 var _sun: DirectionalLight3D
 ## The level the player stands on: 0 the ground, below ground negative.
@@ -148,6 +149,13 @@ var preferences: Preferences
 var binds: RefCounted = Keybinds.new()  # which keys do what
 var _clock := 0  # when logging in began, and its last stage
 var _clock_last := 0
+## A frame part slower than this is printed as a `[hitch]` in debug builds.
+const HITCH_MS := 100
+## Seconds between `[perf]` lines in debug builds.
+const PERF_EVERY := 4.0
+var _perf_frames := 0
+var _perf_time := 0.0
+var _perf_worst := 0.0
 var _stages_left := 3
 ## Over everything until the first complete frame: before it the camera has no player and shows the bare scene.
 var _cover: CanvasLayer
@@ -269,8 +277,8 @@ func _ready() -> void:
 	_build_backdrop()
 	_horizon = Horizon.new()
 	add_child(_horizon)
-	_city = CityDistrict.new()
-	add_child(_city)
+	_district = District.new(DISTRICT_DATA)
+	add_child(_district)
 	add_child(_weather)
 	_build_markers()
 	_build_ui()
@@ -321,6 +329,30 @@ func _ready() -> void:
 		_show_banner(conn.last_error())
 		start_failed.emit.call_deferred(conn.last_error())
 	_stage("server started and connected")
+
+## Debug builds print the frame rate, frame time and draw load every few seconds, for measuring a place against the budget.
+func _report_perf(delta: float) -> void:
+	if not OS.is_debug_build():
+		return
+	_perf_frames += 1
+	_perf_time += delta
+	_perf_worst = maxf(_perf_worst, delta)
+	if _perf_time < PERF_EVERY:
+		return
+	print("[perf] %d fps, mean %.1f ms, worst %.1f ms, %d draw calls, %d objects, %d primitives (tile %s)" % [
+			roundi(_perf_frames / _perf_time), _perf_time / _perf_frames * 1000.0, _perf_worst * 1000.0,
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+			TileSpace.to_tile(views[conn.own_id()].position) if views.has(conn.own_id()) else "-"])
+	_perf_frames = 0
+	_perf_time = 0.0
+	_perf_worst = 0.0
+
+## Debug builds name any part of a frame that took over `HITCH_MS`, so a stall says what it was.
+func _slow(what: String, since_usec: int) -> void:
+	if OS.is_debug_build() and Time.get_ticks_usec() - since_usec > HITCH_MS * 1000:
+		print("[hitch] %s: %d ms (%d ms since Play)" % [what, (Time.get_ticks_usec() - since_usec) / 1000, Time.get_ticks_msec() - _clock])
 
 ## Debug builds say how long each part of logging in took, for finding what is slow.
 func _stage(what: String) -> void:
@@ -1027,10 +1059,13 @@ func _walk(tile: Variant) -> bool:
 # ---- per frame ----
 
 func _process(delta: float) -> void:
+	_report_perf(delta)
 	_send_startup_commands()
 	_draw_overlays()
 	_draw_combat(delta)
+	var began := Time.get_ticks_usec()
 	_build_late()
+	_slow("late build", began)
 	for event: Dictionary in conn.poll_events():
 		_handle_event(event)
 	for id: int in views:
@@ -1051,7 +1086,9 @@ func _process(delta: float) -> void:
 		var first_map := _stages_left == 3
 		if first_map:
 			_stage("server let us in")
+		var mapped := Time.get_ticks_usec()
 		map.show_around(TileSpace.to_tile(views[own].position), plane)
+		_slow("map around the player", mapped)
 		var back: Vector3 = rig.camera.global_position - views[own].global_position
 		map.cut_walls(TileSpace.to_tile(views[own].position), Vector2(back.x, -back.z))
 		if first_map:
@@ -1066,15 +1103,17 @@ func _process(delta: float) -> void:
 		_backdrop.position = Vector3(views[own].position.x, minf(TileSpace.floor_y, 0.0) + TileSpace.lowest - 0.05, views[own].position.z)
 		_horizon.follow(views[own].position, delta)
 		var at: Vector3 = views[own].position
-		_weather.update(at, Vector2(at.x, -at.z), plane == 0 and not _studio and not _in_city, _sun, _env, delta)
+		_weather.update(at, Vector2(at.x, -at.z), plane == 0 and not _studio and not _night, _sun, _env, delta)
 		var people := [at]
 		for id: int in views:
 			if id != own:
 				people.append(views[id].position)
-		_city.update(TileSpace.to_tile(at), plane, rig.camera, people, delta)
-		var in_city := plane >= 0 and _city.near(TileSpace.to_tile(at))
-		if in_city != _in_city:
-			_in_city = in_city
+		var districted := Time.get_ticks_usec()
+		_district.update(TileSpace.to_tile(at), plane, rig.camera, people, delta)
+		_slow("district (%s)" % _district.stage, districted)
+		var night := plane >= 0 and _district.near(TileSpace.to_tile(at))
+		if night != _night:
+			_night = night
 			_set_plane(plane)
 		if _region_card == null:
 			_region_card = RegionBanner.new()
@@ -1845,7 +1884,7 @@ func _set_plane(to: int) -> void:
 	TileSpace.floor_y = TileSpace.plane_y(to)
 	TileSpace.below = to < 0
 	var below := to < 0
-	_horizon.visible = not below and not _studio and not _in_city
+	_horizon.visible = not below and not _studio and not _night
 	_backdrop.visible = not below and not _studio
 	_sun.visible = not below
 	_env.background_mode = Environment.BG_COLOR if below or _studio else Environment.BG_SKY
@@ -1856,8 +1895,10 @@ func _set_plane(to: int) -> void:
 	_env.ambient_light_color = Color(0.62, 0.57, 0.5) if below else (AreaLook.STUDIO_AMBIENT if _studio else Color(0.34, 0.43, 0.72))
 	_env.ambient_light_energy = 1.8 if below else (1.0 if _studio else 0.75)
 	# The City has its own night: a cold moon from high up, a near-black sky and the far towers lost in murk.
-	var city := _in_city and not below
+	var city := _night and not below
 	_env.ssr_enabled = city
+	rig.sky_look = city
+	_sun.directional_shadow_max_distance = 110.0 if city else 60.0
 	_sun.rotation_degrees = Vector3(-52.0, -30.0, 0.0) if city else Vector3(-17.0, -58.0, 0.0)
 	_sun.light_color = Color.html("#9fb4d6") if city else Color(0.82, 0.62, 0.70)
 	_sun.light_energy = 0.5 if city else 0.4

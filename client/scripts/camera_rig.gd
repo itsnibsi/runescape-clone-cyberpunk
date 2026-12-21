@@ -17,7 +17,17 @@ const FOLLOW_SPEED := 10.0
 ## How far the camera keeps above the ground, and how fast it lifts over a slope and settles back.
 const CLEARANCE := 1.6
 const LIFT_SPEED := 8.0
+## Where the sky is worth seeing (`sky_look`), zooming in drops the camera towards the street and looks up: fully at
+## `MIN_DISTANCE`, not at all from `SKY_LOOK_BY` out.
+const SKY_LOOK_BY := 18.0
+const SKY_PITCH := deg_to_rad(-22.0)
+const SKY_HEIGHT := 3.2
 
+## Set in places with something overhead: the City.
+var sky_look := false:
+	set(value):
+		sky_look = value
+		_apply()
 var yaw := 0.0
 var pitch := deg_to_rad(52.0)
 var distance := 14.0
@@ -134,6 +144,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _apply() -> void:
 	# The rig turns by yaw then tilts down by pitch; the camera sits `distance` behind its pivot looking at it.
-	rotation = Vector3(-(pitch + _lift), yaw, 0.0)
+	var angle := pitch + _lift
+	var share := smoothstep(MIN_DISTANCE, SKY_LOOK_BY, distance) if sky_look else 1.0
+	angle = lerpf(SKY_PITCH, angle, share)
+	rotation = Vector3(-angle, yaw, 0.0)
 	if camera:
-		camera.position = Vector3(0.0, 0.0, distance)
+		# The raised pivot is straight up in the world, so undo the tilt for it.
+		var raise := Basis(Vector3.RIGHT, angle) * Vector3(0.0, SKY_HEIGHT * (1.0 - share), 0.0)
+		camera.position = Vector3(0.0, 0.0, distance) + raise

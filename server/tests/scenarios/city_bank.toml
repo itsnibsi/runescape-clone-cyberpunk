@@ -1,8 +1,8 @@
 name = "city_bank"
-description = "From the far pavement to the City's teller, round by a crossing, and bank something."
+description = "Walk up to the teller at the Exchange and bank something."
 
 [start]
-at = [990, 37, 0]
+at = [958, -79, 0]
 items = { "item.scrap_steel" = 5 }
 
 [[step]]

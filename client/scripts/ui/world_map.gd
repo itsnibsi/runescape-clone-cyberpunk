@@ -9,10 +9,11 @@ const SIZE := Vector2(980, 540)
 const PLACES := [
 	["Brakeman's Cross", Vector2(34, 58)], ["Market", Vector2(150, 58)], ["Cokeworks", Vector2(282, 80)],
 	["The highway", Vector2(350, 70)], ["Pleasant Acres", Vector2(475, 76)],
+	["The City", Vector2(1000, 60)],
 ]
 ## The squares that are looked at, west to east and south to north.
-const FIRST := Vector2i(-1, -1)
-const LAST := Vector2i(8, 1)
+const FIRST := Vector2i(-1, -4)
+const LAST := Vector2i(19, 5)
 const MIN_SCALE := 1.2
 const MAX_SCALE := 8.0
 const ZOOM_STEP := 1.2

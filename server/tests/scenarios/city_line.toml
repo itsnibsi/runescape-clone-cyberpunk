@@ -10,4 +10,4 @@ stop = "object.station_city"
 wait = 2000
 
 [[expect]]
-pos = [890, 48]
+pos = [918, 48]

@@ -9,6 +9,8 @@ const TramCar := preload("res://scripts/tram_car.gd")
 const LINE_Y := 46
 const NEAR := 30.0
 const SPAN := 70.0
+## Where the Line ends, in the City: no passing tram runs on beyond the buffers.
+const LINE_END := 918.0
 const GAP_MIN := 35.0
 const GAP_MAX := 80.0
 
@@ -70,6 +72,8 @@ func update(views: Dictionary, own: Vector2, near_line: bool, delta: float) -> v
 		return
 	var east := randf() < 0.5
 	var start := Vector2(own.x - SPAN if east else own.x + SPAN, LINE_Y)
+	if own.x + SPAN > LINE_END:
+		return
 	var car := TramCar.new()
 	add_child(car)
 	car.pass_by(TileSpace.to_world(start), Vector3.RIGHT if east else Vector3.LEFT)

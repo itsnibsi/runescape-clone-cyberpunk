@@ -1,6 +1,8 @@
 extends Node3D
 ## Walking about in a set on the workbench, to try a place with the game's camera before any of it is in the game.
 ## A set offers it with `"walk": {"start": [east, south], "size": [w, d], "blocked": [[x0, z0, x1, z1], ...]}`.
+## It may also give how the camera starts (`yaw` in degrees, `distance`), how far up it looks when zoomed in
+## (`look_up_pitch` in degrees, `look_up_height` in metres) and `keep`, the items the cutaway never sinks.
 ## Left click walks there; W A S D, the arrows or a middle or right drag turn the camera; scroll zooms. Two ideas can be
 ## switched off to compare: the cutaway (X) and tilting up as you zoom in (T). R walks or runs.
 
@@ -20,6 +22,8 @@ var distance := 14.0
 var cutaway := true
 var look_up := true
 var running := true
+var _up_pitch := LOOK_UP_PITCH
+var _up_height := 2.4
 
 var _camera: Camera3D
 var _hero: Node3D
@@ -49,8 +53,15 @@ func start(camera: Camera3D, subject: Node3D, hero: Node3D, set_data: Dictionary
 					_grid.set_point_solid(cell)
 	var begin: Array = set_data.get("start", [1, 1])
 	_hero.position = Vector3(begin[0], 0.15, begin[1])
-	for part: Node in subject.get_children():
-		_cut.dress(part, Rect2(0, 0, size[0], size[1]).grow(WholeCutaway.NEAR))
+	yaw = deg_to_rad(set_data.get("yaw", 0.0))
+	distance = set_data.get("distance", distance)
+	_up_pitch = deg_to_rad(set_data.get("look_up_pitch", rad_to_deg(LOOK_UP_PITCH)))
+	_up_height = set_data.get("look_up_height", _up_height)
+	var keep: Array = set_data.get("keep", [])
+	var parts := subject.get_children()
+	for index in parts.size():
+		if not keep.has(float(index)):
+			_cut.dress(parts[index], Rect2(0, 0, size[0], size[1]).grow(WholeCutaway.NEAR))
 	_mark()
 	_play("Idle")
 
@@ -117,8 +128,8 @@ func _step(delta: float) -> void:
 
 func _aim() -> void:
 	var share := smoothstep(CameraRig.MIN_DISTANCE, LOOK_UP_BY, distance) if look_up else 1.0
-	var angle := lerpf(LOOK_UP_PITCH, pitch, share)
-	var pivot := _hero.position + Vector3.UP * lerpf(2.4, 1.2, share)
+	var angle := lerpf(_up_pitch, pitch, share)
+	var pivot := _hero.position + Vector3.UP * lerpf(_up_height, 1.2, share)
 	var basis := Basis.from_euler(Vector3(-angle, yaw, 0.0))
 	_camera.transform = Transform3D(basis, pivot + basis * Vector3(0.0, 0.0, distance))
 	_label.text = "Click to walk. WASD turns, scroll zooms.\nX cutaway: %s    T tilt up close: %s    R %s    V leave\n%d fps" % [

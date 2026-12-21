@@ -2,23 +2,23 @@ name = "city_street"
 description = "The City's vending machine sells and its terminal answers."
 
 [start]
-at = [935, 55, 0]
+at = [982, 62, 0]
 items = { "item.scrip" = 20 }
 
 [[step]]
 do = "interact"
 object = "object.city_vending"
-at = [935, 56]
+at = [982, 63]
 wait = 40
 
 [[step]]
 do = "teleport"
-to = [996, 55, 0]
+to = [958, 57, 0]
 
 [[step]]
 do = "interact"
 object = "object.city_terminal"
-at = [1000, 56]
+at = [958, 58]
 wait = 600
 
 [[expect]]
