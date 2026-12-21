@@ -803,3 +803,28 @@ fn the_world_with_a_waiting_script_replays_the_same() {
     };
     assert_eq!(run(), run());
 }
+
+#[test]
+fn a_script_can_exchange_with_the_bank_and_look_in_it() {
+    let mut t = Town::new(Some(
+        r#"on_npc('npc.dockhand_mara', 'Talk to', function()
+            local put = exchange{ give = { ['item.plank'] = 3 }, container = 'container.bank' }
+            local banked = has('item.plank', 3, 'container.bank')
+            local carried = has('item.plank')
+            local worn = has('item.plank', 1, 'container.equipment')
+            say(tostring(put) .. " " .. tostring(banked) .. " " .. tostring(carried) .. " " .. tostring(worn))
+        end)"#,
+    ));
+    let c = t.join();
+    t.w.world.drain_saves();
+    assert_line(&t.talk(c), "true true false false");
+    assert!(
+        t.carries(c).is_empty(),
+        "the plank went to the bank, not the pack"
+    );
+    let saves = t.w.world.drain_saves();
+    let bank = &saves.last().unwrap().snapshot.bank;
+    assert_eq!(bank.iter().map(|s| s.count).sum::<u32>(), 3);
+    let audited: i64 = saves.iter().flat_map(|s| &s.audit).map(|a| a.count).sum();
+    assert_eq!(audited, 3, "an item that appears is in the audit log");
+}

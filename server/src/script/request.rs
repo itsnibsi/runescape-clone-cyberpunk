@@ -1,6 +1,6 @@
 //! Turning what a script yielded into a [`Request`], refusing anything malformed.
 
-use super::{Choice, Keys, MAX_OPTIONS, MAX_TEXT, MAX_WAIT_TICKS, Request, Var};
+use super::{Choice, Held, Keys, MAX_OPTIONS, MAX_TEXT, MAX_WAIT_TICKS, Request, Var};
 use mlua::{MultiValue, Table, Value};
 use shared::inventory::MAX_STACK;
 use shared::stats::StatId;
@@ -94,6 +94,21 @@ impl Keys {
         id.ok_or_else(|| format!("there is no stat {key}"))
     }
 
+    /// A container key, or the pack when there is none.
+    fn held(value: Option<Value>) -> Result<Held, String> {
+        match value {
+            None | Some(Value::Nil) => Ok(Held::Inventory),
+            Some(Value::String(key)) => {
+                let key = key.to_string_lossy();
+                Held::from_key(&key).ok_or_else(|| format!("there is no container {key}"))
+            }
+            Some(other) => Err(format!(
+                "a container is named by its key, not {}",
+                kind(Some(&other))
+            )),
+        }
+    }
+
     fn var(&self, value: Option<Value>) -> Result<Var, String> {
         let key = text(value)?;
         let var = self.vars.get(&key).copied();
@@ -150,6 +165,7 @@ impl Keys {
             "has" => Request::Has {
                 item: self.item(values.next())?,
                 count: count(values.next())?,
+                held: Keys::held(values.next())?,
             },
             "owns" => Request::Owns(self.item(values.next())?),
             "exchange" => {
@@ -158,7 +174,7 @@ impl Keys {
                 };
                 for pair in trade.pairs::<Value, Value>() {
                     let key = text(Some(pair.map_err(|e| e.to_string())?.0))?;
-                    if key != "take" && key != "give" {
+                    if !["take", "give", "container"].contains(&key.as_str()) {
                         return Err(format!("exchange has no {key:?}"));
                     }
                 }
@@ -166,9 +182,16 @@ impl Keys {
                     let value = trade.get::<Value>(name).map_err(|e| e.to_string())?;
                     self.side(value)
                 };
+                let held = Keys::held(trade.get::<Value>("container").ok())?;
+                if !held.is_plain() {
+                    return Err(
+                        "exchange works on plain rows of slots: the pack or the bank".into(),
+                    );
+                }
                 Request::Exchange {
                     take: side("take")?,
                     give: side("give")?,
+                    held,
                 }
             }
             "var" => {
@@ -195,7 +218,6 @@ impl Keys {
             }
             "fit_implant" => Request::FitImplant(self.item(values.next())?),
             "remove_implant" => Request::RemoveImplant(self.item(values.next())?),
-            "fitted" => Request::Fitted(self.item(values.next())?),
             "recharge" => Request::Recharge,
             "charge" => Request::Charge,
             "relocate" => Request::Relocate,

@@ -90,7 +90,6 @@ declare function on_npc_timer(npc: NpcKey, name: string, beats: {{ number }}, ru
 declare function relocate(): boolean
 declare function fit_implant(item: ItemKey): boolean
 declare function remove_implant(item: ItemKey): boolean
-declare function fitted(item: ItemKey): boolean
 declare function recharge(): boolean
 declare function charge(): number
 declare function say(text: string): ()
@@ -99,9 +98,9 @@ declare function message(text: string): ()
 declare function wait_ticks(ticks: number): ()
 declare function def(key: string): {{ key: string, name: string?, [string]: any }}
 declare function all(kind: string): {{ string }}
-declare function has(item: ItemKey, count: number?): boolean
+declare function has(item: ItemKey, count: number?, container: "container.inventory" | "container.bank" | "container.equipment" | "container.implants"?): boolean
 declare function owns(item: ItemKey): boolean
-declare function exchange(trade: {{ take: {{ [ItemKey]: number }}?, give: {{ [ItemKey]: number }}? }}): boolean
+declare function exchange(trade: {{ take: {{ [ItemKey]: number }}?, give: {{ [ItemKey]: number }}?, container: "container.inventory" | "container.bank"? }}): boolean
 declare var: {}
 declare set_var: {}
 declare Stage: {stages}

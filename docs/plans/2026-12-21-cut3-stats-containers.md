@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 milestone: m4
 depends: [2026-12-21-rework.md]
 updated: 2026-12-21
@@ -72,3 +72,4 @@ Tests first in steps 1 and 2. Steps 3 to 5 keep every existing test green. `carg
 - step 4 done: `shared::containers::Layout` (from containers.toml) replaces `GearSlot`, `ImplantSlot`, `INVENTORY_SLOTS`, `BANK_SLOTS`; items name `wear.slot` / `implant.slot` by slot name, checked against the container; the loader's wear rules read the slot's `shown` flag. Rust still names `main_hand` and `ammo` (combat, cut 4). **Not done, moved to cut 8:** one generic protocol container message and container-id panels: the four messages (inventory, worn, bank, implants) stay until the panels become data-described windows, which rebuilds them anyway.
 - step 6 done (done before step 5): migration chain, its tests and the old fixtures deleted, schema restarts at 1, local rustbloom.db deleted (it was schema 16 and would be refused).
 - step 5 done: the save holds `pools` (stat number, current value) instead of a `health` field; the engine still backs the one pool with `creature.health` and names it Constitution until combat is script (cut 4).
+- step 7 done: `has` takes an optional container key and `exchange` a `container` (pack or bank); `fitted` is gone (`has(item, 1, 'container.implants')`); `level_of` took stat keys in step 3.

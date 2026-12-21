@@ -132,12 +132,14 @@ fn a_handler_asks_in_order_and_gets_answers_back() {
     let has = Request::Has {
         item: PLANK,
         count: 2,
+        held: Held::Inventory,
     };
     assert_eq!(next(Answer::Go), Step::Ask(has));
     assert_eq!(next(Answer::Yes(false)), say("no"));
     let trade = Request::Exchange {
         take: vec![(PLANK, 2)],
         give: vec![(SCRIP, 10)],
+        held: Held::Inventory,
     };
     assert_eq!(next(Answer::Go), Step::Ask(trade));
     assert_eq!(next(Answer::Yes(true)), say("true"));
@@ -667,4 +669,37 @@ fn all_lists_the_keys_of_a_kind_in_order() {
     assert_eq!(next(Answer::Go), say("item.plank,item.scrip"));
     assert_eq!(next(Answer::Go), say("1 2"));
     assert!(failure(r#"all("colour")"#).contains("colour"));
+}
+
+#[test]
+fn has_and_exchange_may_name_a_container() {
+    let has = |held| {
+        Step::Ask(Request::Has {
+            item: PLANK,
+            count: 2,
+            held,
+        })
+    };
+    assert_eq!(first("has('item.plank', 2)"), has(Held::Inventory));
+    assert_eq!(
+        first("has('item.plank', 2, 'container.bank')"),
+        has(Held::Bank)
+    );
+    assert_eq!(
+        first("has('item.plank', 2, 'container.implants')"),
+        has(Held::Implants)
+    );
+    assert_eq!(
+        first("exchange{ give = { ['item.plank'] = 1 }, container = 'container.bank' }"),
+        Step::Ask(Request::Exchange {
+            take: vec![],
+            give: vec![(PLANK, 1)],
+            held: Held::Bank,
+        })
+    );
+    assert!(failure("has('item.plank', 1, 'container.vault')").contains("container.vault"));
+    assert!(failure("has('item.plank', 1, 3)").contains("container"));
+    // Things are put in and taken out of a row of plain slots, not of named ones.
+    let worn = "exchange{ give = { ['item.plank'] = 1 }, container = 'container.equipment' }";
+    assert!(failure(worn).contains("plain"));
 }

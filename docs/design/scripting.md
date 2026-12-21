@@ -31,11 +31,11 @@ end)
 | `all(kind)` | The keys of one kind in order: `all("item")` |
 | `wait_ticks(n)` | Pauses the script for `n` ticks (a whole number, 1 to 600), then goes on. Closing the window, walking away or being moved ends the script during the pause, like any other. Nothing is saved: a restart drops it |
 | `message(text)` | A line in the Messages window, from the game |
-| `has(item, count)` | Whether the inventory holds that many (`count` defaults to 1) |
-| `exchange({ take = { [item] = n }, give = { [item] = n } })` | All of it or nothing; returns which. Saved and audited at once |
+| `has(item, count, container)` | Whether that container holds that many (`count` defaults to 1, `container` to `container.inventory`; the bank, equipment and implants answer too) |
+| `exchange({ take = { [item] = n }, give = { [item] = n }, container = key })` | All of it or nothing in the pack (or `container.bank`); returns which. Saved and audited at once |
 | `var(key)`, `set_var(key, value)` | Read and write a character's var (the `[var.*]` tables (`data/core/vars.toml`, or the quest's own file in `data/quests/`)); saved at once |
 | `fit_implant(item)`, `remove_implant(item)` | Move one between the inventory and its implant slot; return whether they could. Saved and audited at once |
-| `fitted(item)`, `charge()`, `recharge()` | Whether it is fitted; the implant charge (0-100); fill it (false if full) |
+| `charge()`, `recharge()` | The implant charge (0-100); fill it (false if full). Whether something is fitted: `has(item, 1, "container.implants")` |
 | `level_of(stat)` | The character's level in a stat (`"stat.salvaging"`), for skill checks |
 
 `player` holds `name`, and `x`, `y` and `level` where the player stands when the handler starts.

@@ -72,12 +72,6 @@ impl World {
         true
     }
 
-    /// Whether `item` is fitted.
-    pub(super) fn has_fitted(&self, id: PlayerId, item: u32) -> bool {
-        let player = self.players.get(&id);
-        player.is_some_and(|p| p.implants.items().iter().any(|s| s.item == item))
-    }
-
     /// Whether something fitted gives this ability.
     pub(super) fn gives_ability(&self, player: &Player, ability: u32) -> bool {
         player.implants.items().iter().any(|s| {

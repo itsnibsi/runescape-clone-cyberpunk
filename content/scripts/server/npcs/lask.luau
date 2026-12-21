@@ -38,7 +38,7 @@ local function pitch()
 end
 
 on_npc("npc.clinic_medic", "Talk to", function()
-    if fitted("item.grip_brace") then
+    if has("item.grip_brace", 1, "container.implants") then
         local pick = options("Charge the brace. (40 scrip)", "Take it out.", "Never mind.")
         if pick == 1 then
             recharge_for_pay()

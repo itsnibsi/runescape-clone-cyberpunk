@@ -100,13 +100,17 @@ pub enum Request {
     Wait(u32),
     /// Whether one is owned anywhere: carried, worn, banked or waiting where they fell.
     Owns(u32),
+    /// Whether at least `count` are in a container.
     Has {
         item: u32,
         count: u32,
+        held: Held,
     },
+    /// Take and give in one container, all of it or nothing; only plain rows (the pack, the bank).
     Exchange {
         take: Vec<(u32, u32)>,
         give: Vec<(u32, u32)>,
+        held: Held,
     },
     Var {
         var: u32,
@@ -121,8 +125,6 @@ pub enum Request {
     FitImplant(u32),
     /// Take this fitted item out into the inventory; answered yes or no.
     RemoveImplant(u32),
-    /// Whether this item is fitted.
-    Fitted(u32),
     /// Fill the implant charge; answered no if it was full.
     Recharge,
     /// The implant charge, answered with a number.
@@ -194,6 +196,34 @@ struct Var {
     id: u32,
     default: i32,
     boolean: bool,
+}
+
+/// Which of a character's rows of slots a request looks in, by container key.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Held {
+    #[default]
+    Inventory,
+    Bank,
+    Equipment,
+    Implants,
+}
+
+impl Held {
+    /// From a container key (`container.bank`).
+    fn from_key(key: &str) -> Option<Held> {
+        Some(match key {
+            shared::containers::INVENTORY => Held::Inventory,
+            shared::containers::BANK => Held::Bank,
+            shared::containers::EQUIPMENT => Held::Equipment,
+            shared::containers::IMPLANTS => Held::Implants,
+            _ => return None,
+        })
+    }
+
+    /// Whether its slots are plain, so that things can be put in it anywhere.
+    pub fn is_plain(self) -> bool {
+        matches!(self, Held::Inventory | Held::Bank)
+    }
 }
 
 /// What the keys in scripts stand for.

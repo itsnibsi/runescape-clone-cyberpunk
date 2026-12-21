@@ -5,7 +5,7 @@
 //! The rules that are still Rust name two worn slots, [`MAIN_HAND`] (it holds the weapon) and [`AMMO`] (it holds a
 //! pile that is shot); they go when combat becomes script (`docs/plans/2026-12-21-rework.md`, cut 4).
 
-use crate::content::{ContainerDef, Defs};
+use crate::content::{ContainerDef, Defs, Stacking};
 
 pub const INVENTORY: &str = "container.inventory";
 pub const BANK: &str = "container.bank";
@@ -22,6 +22,8 @@ pub const AMMO: &str = "ammo";
 pub struct Layout {
     pub inventory: usize,
     pub bank: usize,
+    /// Whether everything stacks in the bank, so it holds one stack per kind of thing.
+    pub bank_stacks_all: bool,
     pub equipment: ContainerDef,
     pub implants: ContainerDef,
 }
@@ -54,6 +56,7 @@ impl Layout {
         Ok(Layout {
             inventory: get(INVENTORY)?.slot_count(),
             bank: get(BANK)?.slot_count(),
+            bank_stacks_all: get(BANK)?.stacking == Stacking::All,
             equipment,
             implants,
         })
@@ -81,6 +84,7 @@ impl Layout {
         Layout::new(&defs).unwrap_or_else(|_| Layout {
             inventory: 28,
             bank: 240,
+            bank_stacks_all: true,
             equipment: ContainerDef::default(),
             implants: ContainerDef::default(),
         })
@@ -133,6 +137,7 @@ mod tests {
     fn the_shipped_layout_is_the_pack_the_bank_what_is_worn_and_what_is_fitted() {
         let layout = Layout::shipped();
         assert_eq!((layout.inventory, layout.bank), (28, 240));
+        assert!(layout.bank_stacks_all);
         assert_eq!(layout.equipment.slot_count(), 12);
         assert_eq!(layout.implants.slot_count(), 8);
         assert_eq!(layout.main_hand(), 5);

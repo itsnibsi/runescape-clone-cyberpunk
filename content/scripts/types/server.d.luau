@@ -15,7 +15,6 @@ declare function on_npc_timer(npc: NpcKey, name: string, beats: { number }, run:
 declare function relocate(): boolean
 declare function fit_implant(item: ItemKey): boolean
 declare function remove_implant(item: ItemKey): boolean
-declare function fitted(item: ItemKey): boolean
 declare function recharge(): boolean
 declare function charge(): number
 declare function say(text: string): ()
@@ -24,9 +23,9 @@ declare function message(text: string): ()
 declare function wait_ticks(ticks: number): ()
 declare function def(key: string): { key: string, name: string?, [string]: any }
 declare function all(kind: string): { string }
-declare function has(item: ItemKey, count: number?): boolean
+declare function has(item: ItemKey, count: number?, container: "container.inventory" | "container.bank" | "container.equipment" | "container.implants"?): boolean
 declare function owns(item: ItemKey): boolean
-declare function exchange(trade: { take: { [ItemKey]: number }?, give: { [ItemKey]: number }? }): boolean
+declare function exchange(trade: { take: { [ItemKey]: number }?, give: { [ItemKey]: number }?, container: "container.inventory" | "container.bank"? }): boolean
 declare var: ((key: "var.coke_jobs" | "var.combat_style" | "var.crossing" | "var.mara_errand" | "var.mara_told" | "var.model_home" | "var.playtime" | "var.record_felled" | "var.record_gathered" | "var.record_knocked_out" | "var.record_made") -> number)
 declare set_var: ((key: "var.coke_jobs" | "var.combat_style" | "var.crossing" | "var.mara_errand" | "var.mara_told" | "var.model_home" | "var.playtime" | "var.record_felled" | "var.record_gathered" | "var.record_knocked_out" | "var.record_made", value: number) -> ())
 declare Stage: { crossing: { appealing: number, deed_traced: number, fine_paid: number, fined: number, handed_over: number, kept: number, not_started: number }, errand: { asked: number, done: number, not_started: number, plank_given: number } }

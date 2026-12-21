@@ -18,8 +18,8 @@ function message(text)
     yield("message", text)
 end
 
-function has(item, count)
-    return yield("has", item, count or 1)
+function has(item, count, container)
+    return yield("has", item, count or 1, container)
 end
 
 function exchange(trade)
@@ -56,10 +56,6 @@ end
 
 function owns(item)
     return yield("owns", item)
-end
-
-function fitted(item)
-    return yield("fitted", item)
 end
 
 function recharge()

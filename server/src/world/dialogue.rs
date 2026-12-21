@@ -6,7 +6,7 @@ use super::player::{Player, PlayerId};
 use super::scene::ObjectKey;
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
-use crate::script::{Answer, Request, Script, ScriptHost, ScriptObject, ScriptPlayer, Step};
+use crate::script::{Answer, Held, Request, Script, ScriptHost, ScriptObject, ScriptPlayer, Step};
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
 use shared::inventory::Container;
@@ -334,13 +334,15 @@ impl World {
                     }
                     Answer::Go
                 }
-                Request::Has { item, count } => Answer::Yes(
+                Request::Has { item, count, held } => Answer::Yes(
                     self.players
                         .get(&id)
-                        .is_some_and(|p| held(&p.inventory, item) >= u64::from(count)),
+                        .is_some_and(|p| count_in(row(p, held), item) >= u64::from(count)),
                 ),
                 Request::Owns(item) => Answer::Yes(self.owns(id, item)),
-                Request::Exchange { take, give } => Answer::Yes(self.exchange(id, &take, &give)),
+                Request::Exchange { take, give, held } => {
+                    Answer::Yes(self.exchange(id, held, &take, &give))
+                }
                 Request::Var { var, default } => Answer::Number(self.var(id, var, default)),
                 Request::SetVar {
                     var,
@@ -357,7 +359,6 @@ impl World {
                 Request::Level(skill) => Answer::Number(i32::from(self.level(id, skill))),
                 Request::FitImplant(item) => Answer::Yes(self.fit_implant(id, item)),
                 Request::RemoveImplant(item) => Answer::Yes(self.remove_implant(id, item)),
-                Request::Fitted(item) => Answer::Yes(self.has_fitted(id, item)),
                 Request::Recharge => Answer::Yes(self.recharge(id)),
                 Request::Charge => {
                     Answer::Number(self.players.get(&id).map_or(0, |p| i32::from(p.charge)))
@@ -409,13 +410,20 @@ impl World {
     }
 
     /// Take and give for a script: all of it, saved at once, or nothing.
-    fn exchange(&mut self, id: PlayerId, take: &[(u32, u32)], give: &[(u32, u32)]) -> bool {
+    fn exchange(
+        &mut self,
+        id: PlayerId,
+        held: Held,
+        take: &[(u32, u32)],
+        give: &[(u32, u32)],
+    ) -> bool {
+        let stacks_all = held == Held::Bank && self.layout.bank_stacks_all;
         let Some(player) = self.players.get_mut(&id) else {
             return false;
         };
-        let mut inventory = player.inventory.clone();
+        let mut inventory = row(player, held).clone();
         for &(item, count) in take {
-            if held(&inventory, item) < u64::from(count) {
+            if count_in(&inventory, item) < u64::from(count) {
                 return false;
             }
             let mut left = count;
@@ -426,7 +434,7 @@ impl World {
             }
         }
         for &(item, count) in give {
-            let stackable = self.item_info.get(&item).is_some_and(|i| i.stackable);
+            let stackable = stacks_all || self.item_info.get(&item).is_some_and(|i| i.stackable);
             if !inventory.add(item, count, stackable) {
                 return false;
             }
@@ -434,8 +442,11 @@ impl World {
         if take.is_empty() && give.is_empty() {
             return true;
         }
-        player.inventory = inventory;
-        player.inventory_dirty = true;
+        *row_mut(player, held) = inventory;
+        match held {
+            Held::Bank => player.bank_dirty = true,
+            _ => player.inventory_dirty = true,
+        }
         let mut save = save_of(player);
         let taken = take.iter().map(|&(item, n)| (item, -i64::from(n)));
         let given = give.iter().map(|&(item, n)| (item, i64::from(n)));
@@ -461,7 +472,26 @@ fn script_player(player: &Player) -> ScriptPlayer {
     }
 }
 
-fn held(inventory: &Container, item: u32) -> u64 {
+/// A row of slots a script names.
+fn row(player: &Player, held: Held) -> &Container {
+    match held {
+        Held::Inventory => &player.inventory,
+        Held::Bank => &player.bank,
+        Held::Equipment => &player.worn,
+        Held::Implants => &player.implants,
+    }
+}
+
+fn row_mut(player: &mut Player, held: Held) -> &mut Container {
+    match held {
+        Held::Inventory => &mut player.inventory,
+        Held::Bank => &mut player.bank,
+        Held::Equipment => &mut player.worn,
+        Held::Implants => &mut player.implants,
+    }
+}
+
+fn count_in(inventory: &Container, item: u32) -> u64 {
     let slots = inventory.items();
     let of_it = slots.iter().filter(|s| s.item == item);
     of_it.map(|s| u64::from(s.count)).sum()
