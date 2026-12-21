@@ -1,5 +1,5 @@
 include = ["**/*.toml"]
-exclude = ["target/**", ".godot/**", "content/maps/**"]
+exclude = [".claude/**", "target/**", ".godot/**", "content/maps/**"]
 
 [formatting]
 align_entries = false
