@@ -19,10 +19,12 @@ pub enum Kind {
     Recipe,
     Quest,
     Ability,
+    Stat,
+    Container,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 9] = [
+    pub const ALL: [Kind; 11] = [
         Kind::Item,
         Kind::Npc,
         Kind::Object,
@@ -32,6 +34,8 @@ impl Kind {
         Kind::Recipe,
         Kind::Quest,
         Kind::Ability,
+        Kind::Stat,
+        Kind::Container,
     ];
 
     pub fn prefix(self) -> &'static str {
@@ -45,6 +49,8 @@ impl Kind {
             Kind::Recipe => "recipe",
             Kind::Quest => "quest",
             Kind::Ability => "ability",
+            Kind::Stat => "stat",
+            Kind::Container => "container",
         }
     }
 
@@ -593,6 +599,77 @@ pub struct GuardDef {
     pub beats: u32,
 }
 
+/// What a stat is: a number the engine keeps as experience and shows as a level (skills, hit points, anything levelled).
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StatDef {
+    pub name: String,
+    /// The level a new character has, 1 to 99.
+    #[serde(default = "one")]
+    pub start_level: u8,
+    /// Also has a current value, between nothing and the level (hit points). The engine tracks and saves it.
+    #[serde(default)]
+    pub pool: bool,
+    /// Listed in the skills window.
+    #[serde(default = "yes")]
+    pub shown: bool,
+    /// Which tab of the skills window it is in; empty for none.
+    #[serde(default)]
+    pub group: String,
+}
+
+/// How a container merges stacks.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Stacking {
+    /// Only items defined as stackable share a slot (an inventory).
+    #[default]
+    ByItem,
+    /// Every item stacks, one slot per kind (a bank).
+    All,
+}
+
+/// A row of item slots the engine keeps for a character: the pack, the bank, what is worn. Either `size` plain slots or
+/// `slots`, one named slot each (an item says which name it fits).
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ContainerDef {
+    #[serde(default)]
+    pub size: u8,
+    #[serde(default)]
+    pub slots: Vec<String>,
+    /// For named slots: those whose item is drawn on the character, so that others are told of it.
+    #[serde(default)]
+    pub shown: Vec<String>,
+    #[serde(default)]
+    pub stacking: Stacking,
+}
+
+impl ContainerDef {
+    pub fn slot_count(&self) -> usize {
+        if self.slots.is_empty() {
+            usize::from(self.size)
+        } else {
+            self.slots.len()
+        }
+    }
+
+    /// The place of a named slot.
+    pub fn slot_named(&self, name: &str) -> Option<usize> {
+        self.slots.iter().position(|s| s == name)
+    }
+
+    /// Whether what is in slot `index` is drawn on the character.
+    pub fn slot_shown(&self, index: usize) -> bool {
+        self.slots
+            .get(index)
+            .is_some_and(|name| self.shown.contains(name))
+    }
+}
+
 /// Every definition, by full key (`item.scrap_steel`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Defs {
@@ -605,6 +682,8 @@ pub struct Defs {
     pub recipes: BTreeMap<String, RecipeDef>,
     pub quests: BTreeMap<String, QuestDef>,
     pub abilities: BTreeMap<String, AbilityDef>,
+    pub stats: BTreeMap<String, StatDef>,
+    pub containers: BTreeMap<String, ContainerDef>,
 }
 
 impl Defs {
@@ -645,6 +724,8 @@ impl Defs {
             Kind::Recipe => Box::new(self.recipes.keys()),
             Kind::Quest => Box::new(self.quests.keys()),
             Kind::Ability => Box::new(self.abilities.keys()),
+            Kind::Stat => Box::new(self.stats.keys()),
+            Kind::Container => Box::new(self.containers.keys()),
         }
     }
 

@@ -7,7 +7,7 @@ use crate::skills::Skill;
 use crate::xp::MAX_LEVEL;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -214,7 +214,7 @@ impl Loader {
         };
         for (prefix, entries) in table {
             let Some(kind) = Kind::from_prefix(&prefix) else {
-                let message = "unknown kind (expected item, npc, object, var, varbit, shop, recipe, quest or ability)";
+                let message = "unknown kind (expected item, npc, object, var, varbit, shop, recipe, quest, ability, stat or container)";
                 self.error(file, Some(&prefix), message);
                 continue;
             };
@@ -312,6 +312,21 @@ impl Loader {
                 let def: super::AbilityDef = parse(value)?;
                 check_ability(&def)?;
                 self.defs.abilities.insert(key, def);
+            }
+            Kind::Stat => {
+                let def: super::StatDef = parse(value)?;
+                if def.name.trim().is_empty() {
+                    return Err("name must not be empty".into());
+                }
+                if !(1..=99).contains(&def.start_level) {
+                    return Err("start_level must be 1 to 99".into());
+                }
+                self.defs.stats.insert(key, def);
+            }
+            Kind::Container => {
+                let def: super::ContainerDef = parse(value)?;
+                check_container(&def)?;
+                self.defs.containers.insert(key, def);
             }
             Kind::Quest => {
                 let def: super::QuestDef = parse(value)?;
@@ -550,7 +565,7 @@ impl Loader {
                 let wanted = (quest.log.iter().flat_map(|l| &l.at))
                     .chain(quest.steps.iter().flat_map(|s| &s.at))
                     .chain(quest.done.iter().flat_map(|d| &d.at));
-                let missing: std::collections::BTreeSet<i32> =
+                let missing: BTreeSet<i32> =
                     wanted.filter(|v| !used.contains_key(*v)).copied().collect();
                 for value in missing {
                     problems.push((key.clone(), format!("no stage named for {value}")));
@@ -692,6 +707,33 @@ impl Loader {
             self.error_of(ErrorKind::Reference, &file, Some(&key), message);
         }
     }
+}
+
+/// A container is `size` plain slots or `slots` named ones, never both; at most 255 (slot numbers travel as a byte).
+fn check_container(def: &super::ContainerDef) -> Result<(), String> {
+    match (def.size, def.slots.is_empty()) {
+        (0, true) => return Err("give size or slots".into()),
+        (_, false) if def.size != 0 => return Err("give size or slots, not both".into()),
+        _ => {}
+    }
+    if def.slots.len() > 255 {
+        return Err("slots: at most 255".into());
+    }
+    let mut seen = BTreeSet::new();
+    for name in &def.slots {
+        if !valid_name(name) {
+            return Err(format!(
+                "slot name {name:?}: use a lowercase letter, then lowercase letters, digits or _"
+            ));
+        }
+        if !seen.insert(name) {
+            return Err(format!("slot {name} is listed twice"));
+        }
+    }
+    if let Some(name) = def.shown.iter().find(|name| !seen.contains(name)) {
+        return Err(format!("shown names {name}, which is not one of the slots"));
+    }
+    Ok(())
 }
 
 fn valid_name(name: &str) -> bool {

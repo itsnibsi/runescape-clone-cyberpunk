@@ -183,6 +183,38 @@
       ],
       "type": "object"
     },
+    "ContainerDef": {
+      "additionalProperties": false,
+      "description": "A row of item slots the engine keeps for a character: the pack, the bank, what is worn. Either `size` plain slots or\n`slots`, one named slot each (an item says which name it fits).",
+      "properties": {
+        "shown": {
+          "default": [],
+          "description": "For named slots: those whose item is drawn on the character, so that others are told of it.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "size": {
+          "default": 0,
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "slots": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "stacking": {
+          "$ref": "#/definitions/Stacking"
+        }
+      },
+      "type": "object"
+    },
     "DropDef": {
       "additionalProperties": false,
       "properties": {
@@ -1170,6 +1202,57 @@
       ],
       "type": "string"
     },
+    "Stacking": {
+      "description": "How a container merges stacks.",
+      "oneOf": [
+        {
+          "const": "by_item",
+          "description": "Only items defined as stackable share a slot (an inventory).",
+          "type": "string"
+        },
+        {
+          "const": "all",
+          "description": "Every item stacks, one slot per kind (a bank).",
+          "type": "string"
+        }
+      ]
+    },
+    "StatDef": {
+      "additionalProperties": false,
+      "description": "What a stat is: a number the engine keeps as experience and shows as a level (skills, hit points, anything levelled).",
+      "properties": {
+        "group": {
+          "default": "",
+          "description": "Which tab of the skills window it is in; empty for none.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "pool": {
+          "default": false,
+          "description": "Also has a current value, between nothing and the level (hit points). The engine tracks and saves it.",
+          "type": "boolean"
+        },
+        "shown": {
+          "default": true,
+          "description": "Listed in the skills window.",
+          "type": "boolean"
+        },
+        "start_level": {
+          "default": 1,
+          "description": "The level a new character has, 1 to 99.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
     "StockDef": {
       "additionalProperties": false,
       "description": "One of a shop's own lines.",
@@ -1253,6 +1336,13 @@
       "description": "`[ability.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
       "type": "object"
     },
+    "container": {
+      "additionalProperties": {
+        "$ref": "#/definitions/ContainerDef"
+      },
+      "description": "`[container.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
+      "type": "object"
+    },
     "item": {
       "additionalProperties": {
         "$ref": "#/definitions/ItemDef"
@@ -1293,6 +1383,13 @@
         "$ref": "#/definitions/ShopDef"
       },
       "description": "`[shop.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
+      "type": "object"
+    },
+    "stat": {
+      "additionalProperties": {
+        "$ref": "#/definitions/StatDef"
+      },
+      "description": "`[stat.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
       "type": "object"
     },
     "var": {

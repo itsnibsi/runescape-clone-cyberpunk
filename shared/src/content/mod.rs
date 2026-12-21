@@ -9,9 +9,10 @@ mod load;
 pub mod schema;
 
 pub use defs::{
-    AbilityDef, BleedDef, BurnDef, Defs, DropDef, DropsDef, Facing, FightDef, GatherDef, GearDef,
-    GuardDef, ImplantDef, ItemDef, Kind, NpcDef, ObjectDef, ObjectShape, QuestDef, QuestStepDef,
-    RecipeDef, ShopDef, StockDef, VarDef, VarValue, VarbitDef, WearDef,
+    AbilityDef, BleedDef, BurnDef, ContainerDef, Defs, DropDef, DropsDef, Facing, FightDef,
+    GatherDef, GearDef, GuardDef, ImplantDef, ItemDef, Kind, NpcDef, ObjectDef, ObjectShape,
+    QuestDef, QuestStepDef, RecipeDef, ShopDef, Stacking, StatDef, StockDef, VarDef, VarValue,
+    VarbitDef, WearDef,
 };
 pub use ids::IdLock;
 pub use load::{ContentError, ErrorKind, load_defs};

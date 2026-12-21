@@ -10,6 +10,8 @@ shop = 9
 recipe = 45
 quest = 5
 ability = 12
+stat = 10
+container = 5
 
 [item]
 armour_plate = 37
@@ -839,6 +841,23 @@ one_two = 6
 pin = 11
 second_wind = 7
 sledge = 8
+
+[stat]
+attack = 1
+constitution = 2
+cooking = 3
+defence = 4
+fabrication = 5
+fishing = 6
+ranged = 7
+salvaging = 8
+strength = 9
+
+[container]
+bank = 1
+equipment = 2
+implants = 3
+inventory = 4
 
 [retired.item]
 relay_contact = 34

@@ -1,0 +1,40 @@
+# Everything that levels. The engine keeps experience per stat and derives the level from the classic curve.
+# Order is the order of the skills window. Hit points are a pool: Constitution's level is their maximum.
+
+[stat.salvaging]
+name = "Salvaging"
+group = "gathering"
+
+[stat.fabrication]
+name = "Fabrication"
+group = "making"
+
+[stat.fishing]
+name = "Fishing"
+group = "gathering"
+
+[stat.cooking]
+name = "Cooking"
+group = "making"
+
+[stat.attack]
+name = "Attack"
+group = "combat"
+
+[stat.strength]
+name = "Strength"
+group = "combat"
+
+[stat.defence]
+name = "Defence"
+group = "combat"
+
+[stat.constitution]
+name = "Constitution"
+group = "combat"
+start_level = 10
+pool = true
+
+[stat.ranged]
+name = "Ranged"
+group = "combat"

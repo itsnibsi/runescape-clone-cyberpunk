@@ -773,3 +773,94 @@ fn a_stage_name_is_a_plain_identifier_and_values_are_not_shared() {
     let text = format!("[quest.q]\nname = \"Q\"\n[quest.q.stages]\na = 1\nb = 1\n{Q_STEPS}");
     assert_one_error(&text, "quest.q", "share");
 }
+
+#[test]
+fn a_stat_has_defaults_and_a_container_is_sized_or_named() {
+    let defs = load(&[(
+        "a.toml",
+        "[stat.fishing]\nname = \"Fishing\"\n\
+         [stat.vigour]\nname = \"Vigour\"\nstart_level = 10\npool = true\nshown = false\ngroup = \"combat\"\n\
+         [container.pack]\nsize = 28\n\
+         [container.vault]\nsize = 240\nstacking = \"all\"\n\
+         [container.worn]\nslots = [\"head\", \"main_hand\"]\nshown = [\"head\"]\n",
+    )])
+    .unwrap();
+    let fishing = &defs.stats["stat.fishing"];
+    assert_eq!(
+        (
+            fishing.start_level,
+            fishing.pool,
+            fishing.shown,
+            fishing.group.as_str()
+        ),
+        (1, false, true, "")
+    );
+    let vigour = &defs.stats["stat.vigour"];
+    assert_eq!(
+        (
+            vigour.start_level,
+            vigour.pool,
+            vigour.shown,
+            vigour.group.as_str()
+        ),
+        (10, true, false, "combat")
+    );
+    let pack = &defs.containers["container.pack"];
+    assert_eq!(
+        (pack.slot_count(), pack.stacking),
+        (28, shared::content::Stacking::ByItem)
+    );
+    assert_eq!(
+        defs.containers["container.vault"].stacking,
+        shared::content::Stacking::All
+    );
+    let worn = &defs.containers["container.worn"];
+    assert_eq!(worn.slot_count(), 2);
+    assert_eq!(worn.slot_named("main_hand"), Some(1));
+    assert_eq!(worn.slot_named("tail"), None);
+    assert!(worn.slot_shown(0) && !worn.slot_shown(1));
+}
+
+#[test]
+fn bad_stats_and_containers_are_refused() {
+    assert_one_error(
+        "[stat.a]\nname = \"A\"\nstart_level = 0\n",
+        "stat.a",
+        "start_level",
+    );
+    assert_one_error(
+        "[stat.a]\nname = \"A\"\nstart_level = 100\n",
+        "stat.a",
+        "start_level",
+    );
+    assert_one_error("[stat.a]\nname = \" \"\n", "stat.a", "name");
+    assert_one_error("[stat.a]\nname = \"A\"\ncolour = 1\n", "stat.a", "colour");
+    assert_one_error("[container.a]\n", "container.a", "size or slots");
+    assert_one_error(
+        "[container.a]\nsize = 4\nslots = [\"x\"]\n",
+        "container.a",
+        "size or slots",
+    );
+    assert_one_error("[container.a]\nsize = 0\n", "container.a", "size");
+    assert_one_error("[container.a]\nslots = []\n", "container.a", "slots");
+    assert_one_error(
+        "[container.a]\nslots = [\"x\", \"x\"]\n",
+        "container.a",
+        "twice",
+    );
+    assert_one_error(
+        "[container.a]\nslots = [\"Bad\"]\n",
+        "container.a",
+        "slot name",
+    );
+    assert_one_error(
+        "[container.a]\nslots = [\"x\"]\nshown = [\"y\"]\n",
+        "container.a",
+        "shown",
+    );
+    assert_one_error(
+        "[container.a]\nsize = 3\nshown = [\"x\"]\n",
+        "container.a",
+        "shown",
+    );
+}

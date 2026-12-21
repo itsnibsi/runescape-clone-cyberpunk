@@ -1,0 +1,16 @@
+# The rows of item slots a character has. Moves between them are the engine's: whole or not at all, and audited.
+
+[container.inventory]
+size = 28
+
+[container.bank]
+size = 240
+stacking = "all"
+
+# An item says which slot it fits by name. `shown` slots are drawn on the character, so others are told of them.
+[container.equipment]
+slots = ["head", "body", "legs", "hands", "feet", "main_hand", "off_hand", "back", "neck", "ring", "ammo", "pocket"]
+shown = ["head", "main_hand", "off_hand", "back"]
+
+[container.implants]
+slots = ["neural", "ocular", "skeletal", "arms", "legs", "circulatory", "dermal", "os_core"]

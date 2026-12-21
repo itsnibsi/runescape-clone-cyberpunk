@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: in-progress
 milestone: m4
 depends: [2026-12-21-rework.md]
 updated: 2026-12-21
 ---
 # Cut 3: stats and containers, declared in TOML
 
-Status: proposed, waiting for the user's yes. Cut 3 of `2026-12-21-rework.md`, following ADR 0032 section 4. **No save
+Status: approved 2026-12-21 (all seven steps in one go). In progress. Cut 3 of `2026-12-21-rework.md`, following ADR 0032 section 4. **No save
 compatibility is kept** (user, 2026-12-21: the only player is the user): old saves are dropped, the 16-step snapshot
 migration chain goes, and the schema restarts at 1.
 
