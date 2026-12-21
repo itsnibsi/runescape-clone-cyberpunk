@@ -66,7 +66,7 @@ fn line(cut: bool) -> Line {
                 rot: 0,
                 standable: !def.blocks_walk,
                 options: def.options.clone(),
-                gather: None,
+                work: None,
             },
         );
         scene.stops.push(LineStop {

@@ -636,7 +636,7 @@ impl World {
         let free = self
             .players
             .get(&PlayerId(target))
-            .is_none_or(|p| p.work.is_none() && p.path.is_empty() && p.pending.is_none())
+            .is_none_or(|p| p.path.is_empty() && p.pending.is_none())
             && self.working_at(PlayerId(target)).is_none()
             && !self.out_of_ammo(target);
         if let Some(c) = self.creature_mut(target)

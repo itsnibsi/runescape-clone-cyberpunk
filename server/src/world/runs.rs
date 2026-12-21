@@ -14,7 +14,7 @@ use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
 use crate::script::{
     Answer, EngineEvent, EventKind, Request, Script, ScriptEntity, ScriptObject, Step, StrikeKind,
-    WorkBurn, WorkGather, WorkRecipe, WorkTarget,
+    WorkTarget,
 };
 use shared::protocol::HitKind;
 
@@ -86,13 +86,13 @@ pub(super) enum Raised {
         target: WorkTarget,
         option: String,
         at: Target,
-        gather: Option<WorkGather>,
     },
     Make {
         actor: ScriptEntity,
         station: WorkTarget,
-        recipe: WorkRecipe,
+        recipe: String,
         amount: Option<u32>,
+        direct: bool,
         at: Target,
     },
 }
@@ -245,18 +245,19 @@ impl World {
         }
     }
 
-    /// The player has asked for `amount` of a recipe (`u32::MAX` is all) at this station. Raises `make` if a script is
-    /// bound to it and says so; the caller carries on with the engine's own turn clock when not.
+    /// The player has asked for `amount` of a recipe (`u32::MAX` is all) at this station: raise `make`, if a script is
+    /// bound to it. `direct` is as for `EngineEvent::Make`.
     pub(super) fn raise_make(
         &mut self,
         id: PlayerId,
         station: ObjectKey,
         recipe: u32,
         amount: u32,
-    ) -> bool {
+        direct: bool,
+    ) {
         let at = Target::Object(station);
         let Some(target) = self.work_target(at) else {
-            return false;
+            return;
         };
         let bound = self
             .scripts
@@ -265,68 +266,34 @@ impl World {
         let (Some(actor), Some(wanted), true) =
             (self.script_entity(id.0), self.recipes.get(&recipe), bound)
         else {
-            return false;
-        };
-        let recipe = WorkRecipe {
-            stat: self.stats.key(wanted.stat).unwrap_or_default().to_string(),
-            level: wanted.level,
-            xp: wanted.xp,
-            inputs: wanted
-                .inputs
-                .iter()
-                .map(|&(item, n)| (self.item_key(item), n))
-                .collect(),
-            output: self.item_key(wanted.output),
-            count: wanted.count,
-            burns: wanted.burns.map(|b| WorkBurn {
-                item: self.item_key(b.item),
-                chance: b.chance,
-                stops: b.stops,
-            }),
+            return;
         };
         self.raise(Raised::Make {
             actor,
             station: target,
-            recipe,
+            recipe: wanted.key.clone(),
             amount: (amount != u32::MAX).then_some(amount),
+            direct,
             at,
         });
-        true
     }
 
-    /// The player has reached something to work at. Raises `work` if a script is bound to it and says so; the caller
-    /// carries on with the engine's own turn clock when not.
-    pub(super) fn raise_work(&mut self, id: PlayerId, at: Target, option: &str) -> bool {
+    /// The player has reached something to work at: raise `work`, if a script is bound to it.
+    pub(super) fn raise_work(&mut self, id: PlayerId, at: Target, option: &str) {
         let target = self.work_target(at);
         let bound = target
             .as_ref()
             .zip(self.scripts.as_ref())
             .is_some_and(|(target, scripts)| scripts.has_work(EventKind::Work, target));
         let (Some(target), Some(actor), true) = (target, self.script_entity(id.0), bound) else {
-            return false;
+            return;
         };
-        let gather = self.gatherable(id, at).map(|(g, _)| WorkGather {
-            stat: self.stats.key(g.stat).unwrap_or_default().to_string(),
-            level: g.level,
-            xp: g.xp,
-            item: self.item_key(g.item),
-            tool: g.tool.map(|tool| self.item_key(tool)),
-            chance: g.chance,
-        });
         self.raise(Raised::Work {
             actor,
             target,
             option: option.to_string(),
             at,
-            gather,
         });
-        true
-    }
-
-    /// An item's content key, from what the world knows of it.
-    fn item_key(&self, item: u32) -> String {
-        let name = self.item_info.get(&item).map_or("", |i| i.name.as_str());
-        format!("item.{name}")
     }
 
     /// What the player's work run is at, if they have one.
@@ -341,12 +308,9 @@ impl World {
         run.at.filter(|_| !run.making)
     }
 
-    /// Stop whatever the player is working at, the engine's turn clock or a script's run; a run's `interrupt` handler
-    /// is told why at the start of the next tick. Everything that takes a player away from their work comes here.
+    /// Stop whatever the player is working at; its `interrupt` handler is told why at the start of the next tick.
+    /// Everything that takes a player away from their work comes here.
     pub(super) fn end_work(&mut self, id: PlayerId, reason: &'static str) {
-        if let Some(player) = self.players.get_mut(&id) {
-            player.work = None;
-        }
         let Some(run) = self.runs.remove(&(id.0, EventKind::Work)) else {
             return;
         };
@@ -456,25 +420,25 @@ impl World {
                 actor,
                 target,
                 option,
-                gather,
                 ..
             } => EngineEvent::Work {
                 actor,
                 target,
                 option,
-                gather: gather.as_ref(),
             },
             Raised::Make {
                 actor,
                 station,
                 recipe,
                 amount,
+                direct,
                 ..
             } => EngineEvent::Make {
                 actor,
                 station,
                 recipe,
                 amount: *amount,
+                direct: *direct,
             },
         };
         let Some(script) = scripts.start_event(&event) else {

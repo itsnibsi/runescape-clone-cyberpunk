@@ -42,7 +42,7 @@ impl World {
         self.objects
             .iter()
             .filter(|&(&(_, x, y, level), o)| {
-                o.gather.is_some()
+                o.work.is_some()
                     && level == at.plane
                     && chebyshev(TileCoord::new(x, y, at.plane), at) <= radius
             })

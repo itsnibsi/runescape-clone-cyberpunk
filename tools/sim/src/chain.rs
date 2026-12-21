@@ -39,29 +39,25 @@ pub struct Catalog {
 impl Catalog {
     pub fn from_defs(defs: &Defs) -> Catalog {
         let recipes = defs
-            .recipes
-            .iter()
+            .makes()
             .filter_map(|(key, r)| {
                 let make = Make {
                     skill: crate::stats().id(&r.stat)?,
-                    output: r.output.clone(),
+                    output: r.output,
                     count: r.count.max(1),
-                    inputs: r.inputs.clone(),
+                    inputs: r.inputs,
                 };
                 Some((key.clone(), make))
             })
             .collect();
-        let objects = defs.objects.iter().map(|(k, d)| (k, d.gather.as_ref()));
-        let npcs = defs.npcs.iter().map(|(k, d)| (k, d.gather.as_ref()));
-        let mut gathers: Vec<Take> = objects
-            .chain(npcs)
-            .filter_map(|(key, gather)| Some((key, gather?)))
-            .filter_map(|(key, g)| {
+        let mut gathers: Vec<Take> = defs
+            .gathers()
+            .filter_map(|(key, g, _)| {
                 Some(Take {
                     source: key.clone(),
                     skill: crate::stats().id(&g.stat)?,
                     level: g.level,
-                    item: g.item.clone(),
+                    item: g.item,
                     chance: g.chance[0].max(1),
                 })
             })

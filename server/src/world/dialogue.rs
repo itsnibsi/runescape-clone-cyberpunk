@@ -73,6 +73,9 @@ impl World {
         // A run belongs to the old scripts' VM too.
         self.runs.clear();
         self.raised.clear();
+        for player in self.players.values_mut() {
+            player.animating = None;
+        }
         self.scripts = Some(scripts);
         self.script_revision += 1;
         self.arm_timers();

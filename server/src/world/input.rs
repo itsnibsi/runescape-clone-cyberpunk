@@ -89,7 +89,7 @@ impl World {
                     ) {
                         self.shop_intent(id, &msg, out);
                     } else if matches!(msg, ClientMessage::Make { .. } | ClientMessage::MakeClose) {
-                        self.make_intent(id, &msg, out);
+                        self.make_intent(id, &msg);
                     } else if matches!(
                         msg,
                         ClientMessage::DialogueContinue { .. }
@@ -202,7 +202,6 @@ impl World {
                 skills_dirty: skills != self.stats.start_xp_all(),
                 vars_dirty: self.synced_vars().collect(),
                 skills,
-                work: None,
                 work_sent: None,
                 animating: None,
                 creature: combat::Creature::default(),

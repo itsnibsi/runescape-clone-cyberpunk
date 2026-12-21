@@ -30,7 +30,7 @@ deleted and so were the old databases. The machinery stays (`MIGRATIONS` is empt
 | Every 600 ticks (a minute) per player, offset by connection id so players spread out | `World::stage_autosave`, stage 7 |
 | Server shutdown, for everyone still in the world | tick runner, then the actor drains |
 | Dropping, picking up or being given an item: at once | `World` (`items.rs`) |
-| Each item gathered, with its XP: at once | `World` (`skills/work.rs`) |
+| Each turn of gathering or making, with its items, XP and vars: at once | `World` (`runs.rs`), for `skills/*.luau` |
 | Being knocked out, recovering from the cache or losing it: at once | `World` (`combat.rs`, `cache.rs`) |
 | Equipping, unequipping, depositing, withdrawing, buying or selling: at once | `World` (`equipment.rs`, `bank.rs`, `shop.rs`) |
 Economically important events (trades, Exchange) will save immediately when they exist.

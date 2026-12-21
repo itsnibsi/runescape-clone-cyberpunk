@@ -3,7 +3,7 @@
 
 use shared::containers::Layout;
 use shared::content::AbilityDef;
-use shared::content::{Content, FightDef, GatherDef, GearDef, NpcDef, RecipeDef, VarValue};
+use shared::content::{Content, Data, FightDef, GearDef, MakeDef, NpcDef, VarValue, gather_of};
 use shared::coords::TileCoord;
 use shared::map::WorldMap;
 use shared::reach::Footprint;
@@ -19,8 +19,6 @@ const PLAYTIME_KEY: &str = "var.playtime";
 /// The vars the engine counts a character's life in, where the content declares them.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Record {
-    pub gathered: Option<u32>,
-    pub made: Option<u32>,
     pub felled: Option<u32>,
     pub knocked_out: Option<u32>,
 }
@@ -38,48 +36,25 @@ pub enum Movement {
     Places(Vec<TileCoord>),
 }
 
-/// What can be gathered from a thing; items are content ids.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Gather {
-    pub stat: StatId,
-    pub level: u8,
-    pub xp: u32,
-    pub item: u32,
-    pub tool: Option<u32>,
-    /// Percent chance a turn, at `level` and well above it.
-    pub chance: [u8; 2],
+/// That a thing can be worked at, as far as the engine cares; what comes of it is its script's.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WorkSpot {
+    /// The menu entry that sets to work.
+    pub option: String,
+    /// What a worker is told when it moves to another of its places.
+    pub moved: Option<String>,
 }
 
-/// What is left when something burns, and how often; items are content ids.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Burn {
-    pub item: u32,
-    /// Percent chance at the recipe's level.
-    pub chance: u8,
-    /// The level from which nothing burns.
-    pub stops: u8,
-}
-
-impl Burn {
-    /// The percent chance at `level` of a recipe needing `needed`.
-    pub fn chance_at(&self, level: u8, needed: u8) -> u32 {
-        shared::skills::burn_chance(self.chance, self.stops, level, needed)
-    }
-}
-
-/// Something made at a station; items and the station are content ids.
+/// Something made at a station, as far as the Make window cares; items and the station are content ids.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Recipe {
-    pub stat: StatId,
-    pub level: u8,
-    pub xp: u32,
+    /// For `def`.
+    pub key: String,
+    /// The station's menu entry that opens the window.
+    pub option: String,
     pub station: u32,
     /// `(item, how many)`.
     pub inputs: Vec<(u32, u32)>,
-    pub output: u32,
-    /// How many one turn gives.
-    pub count: u32,
-    pub burns: Option<Burn>,
 }
 
 /// One line of a drop table; the item is a content id.
@@ -125,7 +100,7 @@ pub struct NpcLife {
     pub says: Vec<String>,
     /// Content id of the shop it keeps.
     pub shop: Option<u32>,
-    pub gather: Option<Gather>,
+    pub work: Option<WorkSpot>,
     pub fight: Option<Fight>,
 }
 
@@ -162,7 +137,7 @@ pub struct SceneObject {
     /// It does not block, so it can be used while standing on it.
     pub standable: bool,
     pub options: Vec<String>,
-    pub gather: Option<Gather>,
+    pub work: Option<WorkSpot>,
 }
 
 /// Objects are found by content id, anchor x and y, and level.
@@ -344,7 +319,7 @@ impl Scene {
                     rot: placed.rot,
                     standable: !def.blocks_walk,
                     options: def.options.clone(),
-                    gather: gather(content, stats, def.gather.as_ref()),
+                    work: work_spot(content, stats, &def.data),
                 };
                 Some(((id, placed.x, placed.y, placed.plane), object))
             })
@@ -441,9 +416,10 @@ impl Scene {
             .collect();
         let recipes: BTreeMap<u32, Recipe> = content
             .defs
-            .recipes
-            .iter()
-            .filter_map(|(key, def)| Some((content.ids.id(key)?, recipe(content, stats, def)?)))
+            .makes()
+            .filter_map(|(key, def)| {
+                Some((content.ids.id(key)?, recipe(content, stats, key, &def)?))
+            })
             .collect();
         let abilities: BTreeMap<u32, AbilityDef> = content
             .defs
@@ -504,8 +480,6 @@ impl Scene {
             combat_style: content.ids.id(COMBAT_STYLE_KEY),
             playtime: content.ids.id(PLAYTIME_KEY),
             record: Record {
-                gathered: content.ids.id("var.record_gathered"),
-                made: content.ids.id("var.record_made"),
                 felled: content.ids.id("var.record_felled"),
                 knocked_out: content.ids.id("var.record_knocked_out"),
             },
@@ -550,7 +524,7 @@ fn scene_npc(
             movement,
             says: def.says.clone(),
             shop: def.shop.as_ref().and_then(|key| content.ids.id(key)),
-            gather: gather(content, stats, def.gather.as_ref()),
+            work: work_spot(content, stats, &def.data),
             fight: def
                 .fight
                 .as_ref()
@@ -577,27 +551,16 @@ fn bestiary(content: &Content, stats: &StatTable) -> BTreeMap<String, SceneNpc> 
     .collect()
 }
 
-fn recipe(content: &Content, stats: &StatTable, def: &RecipeDef) -> Option<Recipe> {
+fn recipe(content: &Content, stats: &StatTable, key: &str, def: &MakeDef) -> Option<Recipe> {
     let id = |key: &String| content.ids.id(key);
     let inputs = def.inputs.iter();
-    let burns = def.burns.as_ref().and_then(|b| {
-        Some(Burn {
-            item: id(&b.item)?,
-            chance: b.chance,
-            stops: b.stops,
-        })
-    });
     Some(Recipe {
-        stat: stats.id(&def.stat)?,
-        level: def.level,
-        xp: def.xp,
+        key: key.to_string(),
+        option: stats.make_option(stats.id(&def.stat)?)?.to_string(),
         station: id(&def.station)?,
         inputs: inputs
             .map(|(key, &n)| Some((id(key)?, n)))
             .collect::<Option<_>>()?,
-        output: id(&def.output)?,
-        count: def.count,
-        burns,
     })
 }
 
@@ -634,15 +597,14 @@ fn fight(content: &Content, def: &FightDef, level: u32) -> Fight {
     }
 }
 
-fn gather(content: &Content, stats: &StatTable, def: Option<&GatherDef>) -> Option<Gather> {
-    let def = def?;
-    Some(Gather {
-        stat: stats.id(&def.stat)?,
-        level: def.level,
-        xp: def.xp,
-        item: content.ids.id(&def.item)?,
-        tool: def.tool.as_ref().and_then(|key| content.ids.id(key)),
-        chance: def.chance,
+fn work_spot(content: &Content, stats: &StatTable, data: &Data) -> Option<WorkSpot> {
+    let gather = gather_of(data)?.ok()?;
+    Some(WorkSpot {
+        option: stats.gather_option(stats.id(&gather.stat)?)?.to_string(),
+        moved: content
+            .defs
+            .stat_text(&gather.stat, "moved")
+            .map(str::to_string),
     })
 }
 
@@ -739,7 +701,7 @@ mod tests {
             .values()
             .flat_map(|shop| shop.stock.iter().map(|line| line.item.as_str()))
             .collect();
-        for (key, recipe) in &content.defs.recipes {
+        for (key, recipe) in content.defs.makes() {
             if !recipe.inputs.keys().all(|k| stocked.contains(k.as_str())) {
                 continue;
             }
@@ -822,19 +784,22 @@ mod tests {
 
         // Every rung of both making skills, at a station that stands in the world and offers it.
         let mut rungs = BTreeSet::new();
-        for recipe in scene.recipes.values() {
-            rungs.insert((recipe.stat, recipe.level));
-            let option = scene.stats.make_option(recipe.stat).unwrap();
+        for (key, recipe) in content.defs.makes() {
+            let stat = scene.stats.id(&recipe.stat).unwrap();
+            rungs.insert((stat, recipe.level));
+            let option = scene.stats.make_option(stat).unwrap();
+            let station = content.ids.id(&recipe.station).unwrap();
             assert!(
                 scene
                     .objects
                     .iter()
-                    .any(|(k, o)| k.0 == recipe.station && o.options.iter().any(|o| o == option)),
-                "{recipe:?}"
+                    .any(|(k, o)| k.0 == station && o.options.iter().any(|o| o == option)),
+                "{key}"
             );
             // Only a fire burns things; not every dish does (tinned, oil, the capstone).
-            assert!(recipe.burns.is_none() || recipe.stat == StatId::COOKING);
+            assert!(recipe.burns.is_none() || stat == StatId::COOKING);
         }
+        assert_eq!(scene.recipes.len(), content.defs.recipes.len());
         // The ladders (docs/design/progression-ladders.md): every level a recipe opens at.
         let fabrication = [
             1, 3, 5, 10, 12, 15, 20, 25, 30, 40, 50, 55, 60, 70, 80, 90, 99,
@@ -852,10 +817,7 @@ mod tests {
         inputs.sort_unstable();
         let mut wanted = [(item("item.scrap_steel"), 1), (item("item.copper_wire"), 2)];
         wanted.sort_unstable();
-        assert_eq!(
-            (inputs, trap.output),
-            (wanted.to_vec(), item("item.eel_trap"))
-        );
+        assert_eq!(inputs, wanted.to_vec());
         let opens = |skill, level| {
             let found = scene.unlocks.iter();
             let found = found.filter(|u| u.stat == skill && u.level == level);
@@ -865,10 +827,24 @@ mod tests {
         assert_eq!(opens(StatId::COOKING, 15), ["mudcarp"]);
 
         // Every source of every gathering skill is out there with its tool to be had.
-        let placed = scene.objects.values().filter_map(|o| o.gather);
-        let swimming = scene.npcs.iter().filter_map(|n| n.life.gather);
-        let found: BTreeSet<(StatId, u8)> =
-            placed.chain(swimming).map(|g| (g.stat, g.level)).collect();
+        let out_there = |key: &str| {
+            let id = content.ids.id(key).unwrap();
+            let standing = scene.objects.iter();
+            standing
+                .filter(|(k, o)| k.0 == id && o.work.is_some())
+                .count()
+                > 0
+                || scene
+                    .npcs
+                    .iter()
+                    .any(|n| n.npc == id && n.life.work.is_some())
+        };
+        let found: BTreeSet<(StatId, u8)> = content
+            .defs
+            .gathers()
+            .filter(|(key, ..)| out_there(key))
+            .map(|(_, g, _)| (scene.stats.id(&g.stat).unwrap(), g.level))
+            .collect();
         let ladder = [StatId::SALVAGING, StatId::FISHING]
             .into_iter()
             .flat_map(|skill| [1, 5, 15].map(|level| (skill, level)));

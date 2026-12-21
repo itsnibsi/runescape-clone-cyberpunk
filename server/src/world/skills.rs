@@ -1,13 +1,4 @@
-//! Skills: XP, levels and what a level opens. How each skill does its work is in its own module.
-
-mod cooking;
-mod fabrication;
-pub(super) mod fishing;
-mod make;
-mod salvaging;
-mod work;
-
-pub use work::{Task, Work};
+//! Skills: XP, levels and what a level opens. How each skill does its work is a script.
 
 use super::items::tell;
 use super::player::PlayerId;

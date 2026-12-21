@@ -227,6 +227,16 @@ pub struct Formula {
 /// Every formula the engine may ask for. `content-check` fails when shipped scripts leave one unbound.
 pub const FORMULAS: &[Formula] = &[
     Formula {
+        name: "gather_chance",
+        args: 4,
+        about: "chance at the level needed, chance well above it, the player's level, the level needed: percent",
+    },
+    Formula {
+        name: "burn_chance",
+        args: 4,
+        about: "chance at the level needed, the level nothing burns from, the player's level, the level needed: percent",
+    },
+    Formula {
         name: "combat_level",
         args: 5,
         about: "attack, strength, defence, constitution, ranged levels: one number for how dangerous a fighter is",
@@ -565,47 +575,18 @@ pub enum EngineEvent<'a> {
         target: &'a WorkTarget,
         /// The option the player picked: `Salvage`, `Fish`...
         option: &'a str,
-        /// What the target gives, until the numbers live in the definition's free fields (cut 5, step 5).
-        gather: Option<&'a WorkGather>,
     },
     Make {
         actor: &'a ScriptEntity,
         station: &'a WorkTarget,
-        recipe: &'a WorkRecipe,
+        /// The recipe's key, for `def`.
+        recipe: &'a str,
         /// How many were asked for; `None` is as many as there are ingredients for.
         amount: Option<u32>,
+        /// Asked for by using the only one of an ingredient on the station, with the window about to open: if it
+        /// cannot be made, the window says why.
+        direct: bool,
     },
-}
-
-/// What a gatherable target gives and needs, as keys and numbers the script reads as `event.gather`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct WorkGather {
-    pub stat: String,
-    pub level: u8,
-    pub xp: u32,
-    pub item: String,
-    pub tool: Option<String>,
-    pub chance: [u8; 2],
-}
-
-/// A recipe as the script reads it in `event.recipe`, until it lives in the definition's free fields (cut 5, step 5).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct WorkRecipe {
-    pub stat: String,
-    pub level: u8,
-    pub xp: u32,
-    /// `(item key, how many)`.
-    pub inputs: Vec<(String, u32)>,
-    pub output: String,
-    pub count: u32,
-    pub burns: Option<WorkBurn>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct WorkBurn {
-    pub item: String,
-    pub chance: u8,
-    pub stops: u8,
 }
 
 /// What a player is working at: a creature (a fishing spot), or a placed object.
@@ -1195,33 +1176,23 @@ impl ScriptHost {
                     actor,
                     target,
                     option,
-                    gather,
                 } => {
                     table.set("actor", self.entity(lua, actor, true)?)?;
                     table.set("target", self.work_target(lua, target)?)?;
                     table.set("option", option)?;
-                    if let Some(gather) = gather {
-                        let given = lua.create_table()?;
-                        given.set("stat", gather.stat.as_str())?;
-                        given.set("level", gather.level)?;
-                        given.set("xp", gather.xp)?;
-                        given.set("item", gather.item.as_str())?;
-                        given.set("tool", gather.tool.as_deref())?;
-                        given.set("chance", gather.chance.to_vec())?;
-                        given.set_readonly(true);
-                        table.set("gather", given)?;
-                    }
                 }
                 EngineEvent::Make {
                     actor,
                     station,
                     recipe,
                     amount,
+                    direct,
                 } => {
                     table.set("actor", self.entity(lua, actor, true)?)?;
                     table.set("target", self.work_target(lua, station)?)?;
-                    table.set("recipe", recipe_table(lua, recipe)?)?;
+                    table.set("recipe", recipe)?;
                     table.set("amount", amount)?;
+                    table.set("direct", direct)?;
                 }
             }
             Ok(vec![Value::Table(table)])
@@ -1345,31 +1316,6 @@ impl ScriptHost {
     }
 }
 
-fn recipe_table(lua: &Lua, recipe: &WorkRecipe) -> mlua::Result<mlua::Table> {
-    let given = lua.create_table()?;
-    given.set("stat", recipe.stat.as_str())?;
-    given.set("level", recipe.level)?;
-    given.set("xp", recipe.xp)?;
-    let inputs = lua.create_table()?;
-    for (item, count) in &recipe.inputs {
-        inputs.set(item.as_str(), *count)?;
-    }
-    inputs.set_readonly(true);
-    given.set("inputs", inputs)?;
-    given.set("output", recipe.output.as_str())?;
-    given.set("count", recipe.count)?;
-    if let Some(burns) = &recipe.burns {
-        let left = lua.create_table()?;
-        left.set("item", burns.item.as_str())?;
-        left.set("chance", burns.chance)?;
-        left.set("stops", burns.stops)?;
-        left.set_readonly(true);
-        given.set("burns", left)?;
-    }
-    given.set_readonly(true);
-    Ok(given)
-}
-
 /// `on_npc` or `on_object`: register a handler for one option of one kind of thing, while loading.
 fn option_registrar(
     lua: &Lua,
@@ -1401,13 +1347,20 @@ fn option_registrar(
     })
 }
 
-/// `def(key)`: a read-only table holding `key`, `name` and the definition's `data` fields, for an item, NPC, object or stat.
+/// `def(key)`: a read-only table holding `key`, `name` and the definition's `data` fields, for an item, NPC, object,
+/// recipe or stat.
 fn def_function(lua: &Lua, content: &Content) -> mlua::Result<Function> {
     let mut tables: BTreeMap<String, mlua::Table> = BTreeMap::new();
     let defs = &content.defs;
-    let keys = [Kind::Item, Kind::Npc, Kind::Object, Kind::Stat]
-        .into_iter()
-        .flat_map(|kind| defs.keys(kind));
+    let keys = [
+        Kind::Item,
+        Kind::Npc,
+        Kind::Object,
+        Kind::Recipe,
+        Kind::Stat,
+    ]
+    .into_iter()
+    .flat_map(|kind| defs.keys(kind));
     for key in keys {
         let Some((name, data)) = defs.describe(key) else {
             continue;
@@ -1432,7 +1385,7 @@ fn def_function(lua: &Lua, content: &Content) -> mlua::Result<Function> {
         let key = key.to_string_lossy();
         tables.get(key.as_str()).cloned().ok_or_else(|| {
             mlua::Error::runtime(format!(
-                "there is no {key} (def reads items, NPCs, objects and stats)"
+                "there is no {key} (def reads items, NPCs, objects, recipes and stats)"
             ))
         })
     })

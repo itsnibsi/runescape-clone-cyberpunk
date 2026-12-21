@@ -34,7 +34,7 @@ impl World {
             .players
             .values()
             .map(|p| {
-                let now = p.work.map(|w| w.at).or(p.animating);
+                let now = p.animating;
                 (p.id.0, (now, now != p.work_sent))
             })
             .collect();

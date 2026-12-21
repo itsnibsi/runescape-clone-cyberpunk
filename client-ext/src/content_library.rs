@@ -518,8 +518,7 @@ impl ContentLibrary {
         let id = |key: &str| self.ids.id(key).map(i64::from);
         let mut found: Vec<_> = self
             .defs
-            .recipes
-            .iter()
+            .makes()
             .filter(|(_, r)| id(&r.station) == Some(station))
             .collect();
         found.sort_by_key(|(key, r)| (r.level, *key));

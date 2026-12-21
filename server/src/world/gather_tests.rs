@@ -4,8 +4,9 @@
 )]
 use super::demo::open_map;
 use super::player::ConnId;
-use super::scene::{Gather, ItemInfo, NpcLife, Scene, SceneNpc, SceneObject};
+use super::scene::{ItemInfo, NpcLife, Scene, SceneNpc, SceneObject, WorkSpot};
 use super::skills_tests::changed;
+use super::work_fixture::{id_of, shipped};
 use super::*;
 use crate::harness::TestWorld;
 use shared::collision::CollisionFlags;
@@ -13,11 +14,13 @@ use shared::protocol::{ClientMessage, ServerMessage};
 use shared::reach::Footprint;
 use shared::stats::StatId;
 
-pub(super) const SCRAP: u32 = 11;
-pub(super) const BAR: u32 = 12;
-pub(super) const FISH: u32 = 13;
-const JUNK: u32 = 14;
-pub(super) const HEAP: u32 = 40;
+// Content ids, so that the scripts know these things; `world` checks them against the content.
+pub(super) const SCRAP: u32 = 2;
+pub(super) const BAR: u32 = 17;
+pub(super) const FISH: u32 = 18;
+const JUNK: u32 = 8;
+pub(super) const HEAP: u32 = 2;
+const SPOT_NPC: u32 = 11;
 /// The spot is the only NPC.
 pub(super) const SPOT: u32 = 1;
 pub(super) const TURN: u32 = 4 * TICKS_PER_BEAT as u32;
@@ -40,13 +43,19 @@ pub(super) fn world(level: u8, chance: u8) -> TestWorld {
         implant: None,
         charge: 0,
     };
-    let gather = |skill, level, item, tool| Gather {
-        stat: skill,
-        level,
-        xp: 15,
-        item,
-        tool,
-        chance: [chance, chance],
+    for (key, id) in [
+        ("item.scrap_steel", SCRAP),
+        ("item.pry_bar", BAR),
+        ("item.raw_eel", FISH),
+        ("item.rag", JUNK),
+        ("object.slag_heap", HEAP),
+        ("npc.fishing_spot", SPOT_NPC),
+    ] {
+        assert_eq!(id_of(key), id, "{key}");
+    }
+    let spot_of = |option: &str| WorkSpot {
+        option: option.into(),
+        moved: None,
     };
     let heap = SceneObject {
         footprint: Footprint {
@@ -59,16 +68,16 @@ pub(super) fn world(level: u8, chance: u8) -> TestWorld {
         rot: 0,
         standable: false,
         options: vec!["Salvage".into()],
-        gather: Some(gather(StatId::SALVAGING, level, SCRAP, Some(BAR))),
+        work: Some(spot_of("Salvage")),
     };
     let spot = SceneNpc {
-        npc: 7,
+        npc: SPOT_NPC,
         name: "Fishing spot".into(),
         pos: t(31, 32),
         size: 1,
         options: vec!["Fish".into()],
         life: NpcLife {
-            gather: Some(gather(StatId::FISHING, 1, FISH, None)),
+            work: Some(spot_of("Fish")),
             ..NpcLife::default()
         },
     };
@@ -91,7 +100,23 @@ pub(super) fn world(level: u8, chance: u8) -> TestWorld {
         autosave_ticks: 0,
         ..WorldConfig::default()
     };
-    TestWorld::with_scene(cfg, map, scene)
+    let mut w = TestWorld::with_scene(cfg, map, scene);
+    let gather = |stat: &str, level: u8, item: &str, tool: &str| {
+        format!(
+            "gather = {{ stat = \"{stat}\", level = {level}, xp = 15, item = \"{item}\"{tool}, \
+             chance = [{chance}, {chance}] }}"
+        )
+    };
+    let heap = gather(
+        "stat.salvaging",
+        level,
+        "item.scrap_steel",
+        ", tool = \"item.pry_bar\"",
+    );
+    let spot = gather("stat.fishing", 1, "item.raw_eel", "");
+    let scripts = shipped(&[("object.slag_heap", heap), ("npc.fishing_spot", spot)]);
+    w.world.set_scripts_quietly(scripts, None);
+    w
 }
 
 pub(super) fn salvage(w: &mut TestWorld, conn: ConnId) {

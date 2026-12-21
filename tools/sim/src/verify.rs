@@ -1,13 +1,10 @@
 //! The cross-check: seeded runs through the real server against the labs' averages. A disagreement means the formulas
 //! the labs report and the code the server plays have drifted apart.
 
-use crate::{loot, progression};
+use crate::loot;
 use serde_json::{Value, json};
-use server::harness::TestWorld;
 use server::setup::build_world;
 use shared::content::Content;
-use shared::skills::gather_chance;
-use shared::xp::xp_for_level;
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -85,52 +82,6 @@ pub fn drops(root: &Path, seed: u64, kills: u32) -> Result<Vec<Check>, String> {
     Ok(checks)
 }
 
-/// Seeded gathering turns at the level a gather opens and 20 above it, against the lab's chance.
-pub fn gathers(root: &Path, seed: u64, turns: u32) -> Result<Vec<Check>, String> {
-    let defs = shared::content::load_defs(root).map_err(|e| format!("content: {e:?}"))?;
-    let mut checks = Vec::new();
-    let mut done = std::collections::BTreeSet::new();
-    for skill in crate::stats().ids() {
-        for method in progression::methods(&defs, skill) {
-            let progression::Kind::Gather(chance) = method.kind else {
-                continue;
-            };
-            for level in [method.level, method.level.saturating_add(20).min(99)] {
-                if !done.insert((skill, method.level, chance, level)) {
-                    continue;
-                }
-                // The roll only reads the player's level, so open ground will do.
-                let cfg = server::world::WorldConfig {
-                    seed,
-                    ..Default::default()
-                };
-                let mut w = TestWorld::with_map(cfg, server::world::demo::open_map());
-                w.join_with_skills(&[(
-                    shared::numeric::sat_u8(skill.index()),
-                    xp_for_level(level),
-                )]);
-                w.step(2);
-                let worked = w
-                    .world
-                    .sample_gather(skill, method.level, chance, turns)
-                    .ok_or("nobody joined")?;
-                let p = f64::from(gather_chance(chance, level, method.level)) / 100.0;
-                let n = f64::from(turns);
-                checks.push(Check {
-                    what: format!(
-                        "{} at level {level}: turns that bring something",
-                        method.key
-                    ),
-                    expected: p,
-                    observed: f64::from(worked) / n,
-                    error: (p * (1.0 - p) / n).sqrt(),
-                });
-            }
-        }
-    }
-    Ok(checks)
-}
-
 pub fn report(seed: u64, checks: &[Check]) -> Value {
     json!({
         "seed": seed,
@@ -191,9 +142,5 @@ mod tests {
         );
         let other = drops(root, 2, 4000).expect("drops");
         assert_ne!(first, other, "another seed rolls differently");
-        let turns = gathers(root, 1, 4000).expect("gathers");
-        assert!(!turns.is_empty());
-        let bad: Vec<_> = turns.iter().filter(|c| !c.holds()).collect();
-        assert!(bad.is_empty(), "gathers drifted: {bad:?}");
     }
 }

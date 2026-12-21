@@ -249,9 +249,6 @@ pub struct NpcDef {
     /// Key of the shop it keeps, which its `Trade` option opens.
     #[serde(default)]
     pub shop: Option<String>,
-    /// What can be gathered from it, as from a fishing spot.
-    #[serde(default)]
-    pub gather: Option<GatherDef>,
     /// It is in the water: it stands on a water tile and nowhere else.
     #[serde(default)]
     pub in_water: bool,
@@ -266,64 +263,15 @@ pub struct NpcDef {
     pub role: String,
 }
 
-/// Something made at a station out of other things.
+/// Something made at a station out of other things. The engine knows it only as free fields; see `work::MakeDef` for
+/// what it reads of them.
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RecipeDef {
-    /// Key of the stat it trains and needs the level of (`stat.cooking`).
-    pub stat: String,
-    /// Needed to try at all.
-    pub level: u8,
-    /// Gained for each one made.
-    pub xp: u32,
-    /// Key of the object it is made at.
-    pub station: String,
-    /// Item key to how many one takes.
-    pub inputs: BTreeMap<String, u32>,
-    /// Key of what comes out.
-    pub output: String,
-    /// How many come out of one turn; more than one only of what stacks.
-    #[serde(default = "one_made")]
-    pub count: u32,
-    /// What can go wrong over a fire.
+    /// `[<key>.data]`: stat, level, xp, station, inputs, output, count and burns, and whatever else its script reads.
     #[serde(default)]
-    pub burns: Option<BurnDef>,
-}
-
-fn one_made() -> u32 {
-    1
-}
-
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct BurnDef {
-    /// Key of what is left.
-    pub item: String,
-    /// Percent chance at the recipe's level, falling evenly to nothing at `stops`.
-    pub chance: u8,
-    pub stops: u8,
-}
-
-/// Something a skill takes from an object or NPC, again and again.
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct GatherDef {
-    /// Key of the stat it trains and needs the level of (`stat.fishing`).
-    pub stat: String,
-    /// Needed to try at all.
-    pub level: u8,
-    /// Gained for each one.
-    pub xp: u32,
-    /// Key of what comes out.
-    pub item: String,
-    /// Key of what has to be carried or worn.
-    #[serde(default)]
-    pub tool: Option<String>,
-    /// Percent chance a turn brings one, at `level` and 20 levels above it.
-    pub chance: [u8; 2],
+    pub data: Data,
 }
 
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -410,9 +358,6 @@ pub struct ObjectDef {
     /// Stands over a hole left in the floor, as the head of a staircase does, so it needs no ground under it.
     #[serde(default)]
     pub opening: bool,
-    /// What can be gathered from it, as from a slag heap.
-    #[serde(default)]
-    pub gather: Option<GatherDef>,
     /// The key of a synced var. Until it is set the object stands where it was placed; once it
     /// is, it is gone for that player: not drawn, and no longer in the way.
     #[serde(default)]
@@ -725,10 +670,9 @@ impl Defs {
     /// What levels open, as `(stat key, level, name)` in plain words, lowest levels first.
     pub fn unlocks(&self) -> Vec<(String, u8, String)> {
         let name = |key: &str| Some(self.items.get(key)?.name.to_lowercase());
-        let gathered = self.objects.values().filter_map(|d| d.gather.as_ref());
-        let gathered = gathered.chain(self.npcs.values().filter_map(|d| d.gather.as_ref()));
-        let mut found: Vec<(String, u8, String)> = gathered
-            .filter_map(|g| {
+        let mut found: Vec<(String, u8, String)> = self
+            .gathers()
+            .filter_map(|(_, g, _)| {
                 // What is caught is raw only once it is out of the water.
                 let name = name(&g.item)?;
                 Some((
@@ -738,8 +682,8 @@ impl Defs {
                 ))
             })
             .collect();
-        let made = self.recipes.values();
-        found.extend(made.filter_map(|r| Some((r.stat.clone(), r.level, name(&r.output)?))));
+        let made = self.makes();
+        found.extend(made.filter_map(|(_, r)| Some((r.stat.clone(), r.level, name(&r.output)?))));
         let abilities = self.abilities.values();
         found.extend(abilities.filter_map(|a| Some((a.stat.clone()?, a.level, a.name.clone()))));
         found.sort_by(|a, b| (a.1, &a.2).cmp(&(b.1, &b.2)));
@@ -781,6 +725,7 @@ impl Defs {
                 .map(|d| (Some(d.name.as_str()), &d.data)),
             Kind::Npc => self.npcs.get(key).map(|d| (Some(d.name.as_str()), &d.data)),
             Kind::Object => self.objects.get(key).map(|d| (d.name.as_deref(), &d.data)),
+            Kind::Recipe => self.recipes.get(key).map(|d| (None, &d.data)),
             Kind::Stat => self
                 .stats
                 .get(key)

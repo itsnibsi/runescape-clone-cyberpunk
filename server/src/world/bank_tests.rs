@@ -47,7 +47,7 @@ fn world() -> TestWorld {
         charge: 0,
     };
     let window = SceneObject {
-        gather: None,
+        work: None,
         footprint: Footprint {
             x: 34,
             y: 32,

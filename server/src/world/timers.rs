@@ -6,12 +6,10 @@ use super::interaction::Target;
 use super::interest::{Change, visibility_change};
 use super::items::tell;
 use super::scene::Movement;
-use super::skills::fishing;
 use super::{Outbound, World};
 use crate::script::{Answer, Request, Script, Step};
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
-use shared::stats::StatId;
 
 impl World {
     /// Bring the timers in line with the loaded scripts. One that is already running keeps its time left, unless the
@@ -112,16 +110,12 @@ impl World {
         let last = u64::try_from(free.len() - 1).unwrap_or(0);
         let pick = usize::try_from(self.rng.between(0, last)).unwrap_or(0);
         let to = free[pick];
-        let fishing = npc
-            .scene
-            .life
-            .gather
-            .is_some_and(|g| g.stat == StatId::FISHING);
+        let moved = npc.scene.life.work.as_ref().and_then(|w| w.moved.clone());
         if let Some(npc) = self.npcs.get_mut(&id) {
             npc.pos = to;
         }
         self.jumped.insert(id);
-        self.left_behind(id, to, fishing, out);
+        self.left_behind(id, to, moved.as_deref(), out);
         true
     }
 
@@ -130,24 +124,24 @@ impl World {
         &mut self,
         npc: u32,
         to: TileCoord,
-        fishing: bool,
+        moved: Option<&str>,
         out: &mut Vec<Outbound>,
     ) {
         let target = Target::Npc(npc);
         let workers: Vec<super::player::PlayerId> = self
             .players
             .values()
-            .filter(|p| {
-                p.work.is_some_and(|w| w.target == target) || self.working_at(p.id) == Some(target)
-            })
+            .filter(|p| self.working_at(p.id) == Some(target))
             .map(|p| p.id)
             .collect();
         for &id in &workers {
             self.end_work(id, "target_lost");
         }
         for player in self.players.values_mut() {
-            if fishing && workers.contains(&player.id) {
-                tell(player, fishing::MOVED, out);
+            if let Some(line) = moved
+                && workers.contains(&player.id)
+            {
+                tell(player, line, out);
             }
             if player.pending.is_some_and(|a| a.target == target)
                 && visibility_change(true, player.pos, to) == Change::Leave

@@ -142,12 +142,8 @@ impl World {
                 let Some((_, player)) = self.players.iter().find(|(id, _)| id.0 == entity) else {
                     return missing();
                 };
-                let doing = match &player.work {
-                    Some(work) => format!(
-                        "working at {}, {} ({:?}, next turn in {} ticks)",
-                        work.at.x, work.at.y, work.task, work.wait
-                    ),
-                    None if self.working_at(player.id).is_some() => "at work".to_string(),
+                let doing = match player.animating {
+                    Some(at) => format!("working at {}, {}", at.x, at.y),
                     None => "idle".to_string(),
                 };
                 Some(vec![

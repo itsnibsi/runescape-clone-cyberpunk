@@ -38,7 +38,6 @@ fn defs(items: &[&str], npcs: &[&str]) -> Defs {
             says: Vec::new(),
             facing: Default::default(),
             shop: None,
-            gather: None,
             in_water: false,
             fight: None,
             clinic: false,

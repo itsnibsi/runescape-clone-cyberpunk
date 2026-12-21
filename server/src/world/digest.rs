@@ -77,7 +77,6 @@ impl World {
             h.u64(u64::from(p.half_paid));
             h.u64(p.rested);
             h.u64(p.chat_ready);
-            h.u64(p.work.map_or(0, |w| w.wait));
             if let Some(at) = p.animating {
                 h.tile(at);
             }
@@ -149,10 +148,6 @@ impl World {
                 u32::from(level.cast_unsigned()),
             ] {
                 h.u64(u64::from(v));
-            }
-            if let Some(Task::Make { recipe, left }) = p.work.map(|w| w.task) {
-                h.u64(u64::from(recipe));
-                h.u64(u64::from(left));
             }
         }
         for p in self.players.values() {

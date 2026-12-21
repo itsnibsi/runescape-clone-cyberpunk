@@ -248,7 +248,6 @@ mod tests {
             options: Vec::new(),
             reach_over: false,
             opening: false,
-            gather: None,
             cleared_by: None,
             stop: None,
             data: Default::default(),

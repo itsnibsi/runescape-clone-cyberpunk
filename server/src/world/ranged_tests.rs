@@ -6,6 +6,7 @@ use super::combat_tests::{DOG, HOME, attack, dog, health, scene, swings, t};
 use super::demo::open_map;
 use super::player::{ConnId, PlayerId};
 use super::scene::{Fight, ItemInfo, Recipe, SceneObject};
+use super::work_fixture::{id_of, shipped};
 use super::*;
 use crate::harness::{TestWorld, gear_slot};
 use shared::collision::CollisionFlags;
@@ -17,8 +18,9 @@ use shared::reach::Footprint;
 use shared::stats::{StatId, StatTable};
 
 const GUN: u32 = 200;
-const NAILS: u32 = 201;
-const SCRAP: u32 = 202;
+// `item.nails` and `item.scrap_steel`, so that the making script knows them.
+const NAILS: u32 = 33;
+const SCRAP: u32 = 2;
 const BENCH: u32 = 40;
 const MAKE_NAILS: u32 = 50;
 const HAYMAKER: u32 = 1;
@@ -100,21 +102,17 @@ fn world_on(fight: Fight, map: CollisionMap) -> TestWorld {
             rot: 0,
             standable: false,
             options: vec!["Fabricate".into()],
-            gather: None,
+            work: None,
         },
     )]
     .into();
     scene.recipes = [(
         MAKE_NAILS,
         Recipe {
-            stat: StatId::FABRICATION,
-            level: 1,
-            xp: 10,
+            key: "recipe.shiv".into(),
+            option: "Fabricate".into(),
             station: BENCH,
             inputs: vec![(SCRAP, 1)],
-            output: NAILS,
-            count: 15,
-            burns: None,
         },
     )]
     .into();
@@ -125,7 +123,17 @@ fn world_on(fight: Fight, map: CollisionMap) -> TestWorld {
         dev: true,
         ..WorldConfig::default()
     };
-    TestWorld::with_scene(cfg, map, scene)
+    let mut w = TestWorld::with_scene(cfg, map, scene);
+    assert_eq!(
+        (id_of("item.nails"), id_of("item.scrap_steel")),
+        (NAILS, SCRAP)
+    );
+    // Stands in for the content's nails: one scrap, fifteen of them.
+    let nails = "stat = \"stat.fabrication\"\nlevel = 1\nxp = 10\nstation = \"object.workbench\"\n\
+                 inputs = { \"item.scrap_steel\" = 1 }\noutput = \"item.nails\"\ncount = 15";
+    let scripts = shipped(&[("recipe.shiv", nails.into())]);
+    w.world.set_scripts_quietly(scripts, None);
+    w
 }
 
 fn world(fight: Fight) -> TestWorld {

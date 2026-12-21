@@ -1,8 +1,8 @@
 # Skills
 
-Code: `shared::skills`, `shared::xp`, `server/src/world/skills/` (`mod.rs` XP
-and levels, `work.rs` what a character is busy at, one module per skill), `client/scripts/ui/skills_panel.gd`,
-`xp_drops.gd`, `ui/make_panel.gd`.
+Code: the rules are `content/scripts/server/skills/` (`gather.luau`, `make.luau`, the chances in `shared/chances.luau`);
+the engine keeps XP and levels (`server/src/world/skills.rs`, `shared::xp`) and the Make window
+(`server/src/world/station.rs`); client `skills_panel.gd`, `xp_drops.gd`, `ui/make_panel.gd`.
 
 Nine skills so far: Salvaging, Fabrication, Fishing and Cooking, and Attack, Strength, Defence, Constitution and Ranged (`combat.md`), levels 1 to 99 on the classic curve. Constitution starts at 10.
 
@@ -58,14 +58,15 @@ The pry bar and hand line lie where they are used and Bel sells both. The eel tr
 | Eel | 1 raw eel | 5 | 22 | 15 |
 | Mudcarp | 1 raw mudcarp | 15 | 40 | 25 |
 
-Recipes are `[recipe.*]` tables in `content/data/recipes/`; `content-check` checks their items, station and levels.
+Recipes are `[recipe.<name>.data]` tables in `content/data/recipes/`: the script reads them with `def`, and
+`content-check` checks their items, station and levels.
 
 ## Adding a source
 Give an object, or an NPC that stands in the water (`in_water`), the skill's option (`Salvage` or `Fish`) and a
-`gather` table:
+`data.gather` table:
 
 ```toml
-gather = { stat = "stat.salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [45, 85] }
+data.gather = { stat = "stat.salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [45, 85] }
 ```
 
 Place it in the area scene (`docs/design/maps.md`). Fishing spots are NPCs, not objects, so that they can move.

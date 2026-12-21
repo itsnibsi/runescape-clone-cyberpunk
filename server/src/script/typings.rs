@@ -105,9 +105,9 @@ export type HitEvent = {{ target: Handle, source: Handle, amount: number, key: s
 export type DealEvent = {{ actor: Actor, target: Handle, amount: number, tick: number, key: string }}
 export type EatEvent = {{ actor: Actor, food: string, heal: number, key: string }}
 export type Gather = {{ stat: {stats}, level: number, xp: number, item: {items}, tool: {items}?, chance: {{ number }} }}
-export type WorkEvent = {{ actor: Actor, target: Handle | Placed, option: string, gather: Gather?, key: string }}
-export type Recipe = {{ stat: {stats}, level: number, xp: number, inputs: {{ [ItemKey]: number }}, output: ItemKey, count: number, burns: {{ item: ItemKey, chance: number, stops: number }}? }}
-export type MakeEvent = {{ actor: Actor, target: Placed, recipe: Recipe, amount: number?, key: string }}
+export type WorkEvent = {{ actor: Actor, target: Handle | Placed, option: string, key: string }}
+export type Recipe = {{ stat: {stats}, level: number, xp: number, station: string, inputs: {{ [ItemKey]: number }}, output: ItemKey, count: number?, burns: {{ item: ItemKey, chance: number, stops: number }}? }}
+export type MakeEvent = {{ actor: Actor, target: Placed, recipe: string, amount: number?, direct: boolean, key: string }}
 export type ObjectEvent = {{ actor: Actor, target: Placed, option: string, key: string }}
 export type InterruptEvent = {{ actor: Actor, reason: string, key: string }}
 

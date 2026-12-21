@@ -4,7 +4,7 @@ const USAGE: &str = "usage: sim [--content <dir>] <combat|loot> <npc.key> [--jso
            [--constitution N] [--accuracy N] [--damage N] [--armour N] [--speed BEATS]
        sim [--content <dir>] progression <skill> [--from N] [--to N] [--json]
        sim [--content <dir>] progression --for <quest.key> [--have skill=N ...] [--json]
-  verify       seeded kills and gather turns through the real server against the labs' averages [--seed N] [--count N]
+  verify       seeded kills through the real server against the labs' averages [--seed N] [--count N]
   progression  turns and minutes per level of a skill, taking the best method it has at each level
   combat   a player build against an npc: hit chances, damage per swing, seconds to win or lose, on average
   loot     what one kill of an npc leaves on average: chance and count per drop, value per kill";
@@ -33,8 +33,7 @@ fn run(args: &[String]) -> Result<String, String> {
         let seed = number(args, "--seed")?.map_or(1, u64::from);
         let count = number(args, "--count")?.unwrap_or(20_000);
         let root = std::path::Path::new(content);
-        let mut checks = sim::verify::drops(root, seed, count)?;
-        checks.extend(sim::verify::gathers(root, seed, count)?);
+        let checks = sim::verify::drops(root, seed, count)?;
         let document = sim::verify::report(seed, &checks);
         let text = if json {
             document.to_string()
@@ -48,7 +47,7 @@ fn run(args: &[String]) -> Result<String, String> {
         };
     }
     let document = if args.iter().any(|a| a == "progression") {
-        progression(&defs, args)?
+        progression(std::path::Path::new(content), &defs, args)?
     } else {
         fight_or_loot(std::path::Path::new(content), &defs, args)?
     };
@@ -59,7 +58,12 @@ fn run(args: &[String]) -> Result<String, String> {
     })
 }
 
-fn progression(defs: &shared::content::Defs, args: &[String]) -> Result<serde_json::Value, String> {
+fn progression(
+    root: &std::path::Path,
+    defs: &shared::content::Defs,
+    args: &[String],
+) -> Result<serde_json::Value, String> {
+    let rules = sim::Rules::load(root)?;
     if let Some(at) = args.iter().position(|a| a == "--for") {
         let quest = args.get(at + 1).ok_or("--for needs a quest key")?;
         let mut have = std::collections::BTreeMap::new();
@@ -76,7 +80,7 @@ fn progression(defs: &shared::content::Defs, args: &[String]) -> Result<serde_js
                 );
             }
         }
-        return sim::quest::report_for(defs, quest, &have);
+        return sim::quest::report_for(&rules, defs, quest, &have);
     }
     let name = args
         .iter()
@@ -91,7 +95,7 @@ fn progression(defs: &shared::content::Defs, args: &[String]) -> Result<serde_js
         return Err("--from must be below --to".into());
     }
     let methods = sim::progression::methods(defs, name);
-    let steps = sim::progression::plan(&methods, name, from, to);
+    let steps = sim::progression::plan(&rules, &methods, name, from, to)?;
     let mut document = sim::progression::report(name, from, to, &methods, &steps);
     let catalog = sim::chain::Catalog::from_defs(defs);
     let materials = catalog.materials(&steps);

@@ -1,34 +1,24 @@
-//! The `work` event and the verbs a work script uses: `animate`, `room`, `tool`, and `*` for options (cut 5, step 2).
-//! The turn clock is still Rust's when no script takes the work (`gather_tests` and `work_golden_tests` pin that).
+//! The `work` event and the verbs a work script uses: `animate`, `room`, `tool`, and `*` for options; then the shipped
+//! gathering script, and everything that has to end it.
 use super::demo::open_map;
 use super::gather_tests::texts;
 use super::player::ConnId;
-use super::scene::{Gather, ItemInfo, NpcLife, Record, Scene, SceneNpc, SceneObject};
+use super::scene::{ItemInfo, NpcLife, Scene, SceneNpc, SceneObject, WorkSpot};
+use super::work_fixture::{content, fingerprint, id_of, shipped};
 use super::*;
 use crate::harness::TestWorld;
 use crate::script::{ScriptHost, ScriptSource};
 use shared::collision::CollisionFlags;
-use shared::content::Content;
 use shared::protocol::{ClientMessage, ServerMessage};
 use shared::reach::Footprint;
 use shared::stats::StatId;
-use std::path::PathBuf;
 
-/// Not a content id, so the event key names no object.
-const HEAP: u32 = 60_000;
+/// `object.slag_heap`.
+const HEAP: u32 = 2;
 const SPOT: u32 = 1;
 
 fn t(x: i32, y: i32) -> TileCoord {
     TileCoord::new(x, y, 0)
-}
-
-fn content() -> Content {
-    Content::load(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content")).unwrap()
-}
-
-/// The content id of an item key.
-fn id_of(key: &str) -> u32 {
-    content().ids.id(key).unwrap()
 }
 
 fn host(code: &str) -> ScriptHost {
@@ -36,23 +26,17 @@ fn host(code: &str) -> ScriptHost {
         name: "test.luau".into(),
         code: code.into(),
     }];
-    ScriptHost::load(&sources, &content()).unwrap()
+    ScriptHost::load(&sources, content()).unwrap()
 }
 
 /// A heap east of (32, 32) to salvage and a fishing spot west of it, with the real ids of scrap and a pry bar; `code`
 /// is the world's only script.
 fn world(code: &str) -> (TestWorld, ConnId) {
-    world_of(Some(code), [100, 100], 1, true)
+    world_of(Some(code))
 }
 
-/// The same, with the numbers of a gather: its chance, the level the heap needs and whether it needs the bar. No
-/// `code` leaves the work to the Rust turn clock.
-pub(super) fn world_of(
-    code: Option<&str>,
-    chance: [u8; 2],
-    level: u8,
-    needs_bar: bool,
-) -> (TestWorld, ConnId) {
+/// The same world; without `code`, no script at all.
+fn world_of(code: Option<&str>) -> (TestWorld, ConnId) {
     let (scrap, bar) = (id_of("item.scrap_steel"), id_of("item.pry_bar"));
     let item = |name: &str, stackable| ItemInfo {
         name: name.into(),
@@ -66,13 +50,10 @@ pub(super) fn world_of(
         implant: None,
         charge: 0,
     };
-    let gather = |stat, item, level, tool| Gather {
-        stat,
-        level,
-        xp: 15,
-        item,
-        tool,
-        chance,
+    assert_eq!(id_of("object.slag_heap"), HEAP);
+    let spot_of = |option: &str| WorkSpot {
+        option: option.into(),
+        moved: None,
     };
     let heap = SceneObject {
         footprint: Footprint {
@@ -85,21 +66,16 @@ pub(super) fn world_of(
         rot: 0,
         standable: false,
         options: vec!["Salvage".into()],
-        gather: Some(gather(
-            StatId::SALVAGING,
-            scrap,
-            level,
-            needs_bar.then_some(bar),
-        )),
+        work: Some(spot_of("Salvage")),
     };
     let spot = SceneNpc {
-        npc: 7,
+        npc: id_of("npc.fishing_spot"),
         name: "Fishing spot".into(),
         pos: t(31, 32),
         size: 1,
         options: vec!["Fish".into()],
         life: NpcLife {
-            gather: Some(gather(StatId::FISHING, scrap, 1, None)),
+            work: Some(spot_of("Fish")),
             ..NpcLife::default()
         },
     };
@@ -111,10 +87,6 @@ pub(super) fn world_of(
         .into(),
         objects: [((HEAP, 33, 32, 0), heap)].into(),
         npcs: vec![spot],
-        record: Record {
-            gathered: content().ids.id("var.record_gathered"),
-            ..Default::default()
-        },
         ..Scene::default()
     };
     let mut map = open_map();
@@ -231,7 +203,7 @@ on_event('interrupt', function(e) message('ended ' .. e.reason .. ' ' .. e.key) 
     w.step(4);
     w.walk(c, 25, 32, false);
     let out = w.step(30);
-    assert_eq!(texts(&out, c), ["ended moved work:"]);
+    assert_eq!(texts(&out, c), ["ended moved work:object.slag_heap"]);
     assert_eq!(held(&w, c, "item.scrap_steel"), 0);
     assert!(w.world.runs.is_empty());
     assert_eq!(working(&out, c), [(me, None)]);
@@ -324,7 +296,7 @@ fn a_work_key_names_a_known_object_or_npc_or_star_and_never_a_player() {
             name: "t.luau".into(),
             code: code.into(),
         }]
-        .map(|s| ScriptHost::load(&[s], &c).map(|_| ()))
+        .map(|s| ScriptHost::load(&[s], c).map(|_| ()))
         .into_iter()
         .next()
         .unwrap()
@@ -334,33 +306,27 @@ fn a_work_key_names_a_known_object_or_npc_or_star_and_never_a_player() {
     assert!(sources("on_event('work:object.no_such_thing', function() end)").is_err());
 }
 
-// -- Gathering as the shipped script (cut 5, step 3): the same world, once on the Rust turn clock and once on
-// `skills/gather.luau`, must say, give and teach the same on the same ticks.
+// -- Gathering as the shipped script (cut 5, step 3): what it says, gives, teaches and saves, and on which ticks, held
+// to what the Rust turn clock did before it was deleted.
 
-fn shipped_gather() -> ScriptHost {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
-    let all = crate::script::read_sources(&root).unwrap();
-    let only: Vec<_> = all
-        .into_iter()
-        .filter(|s| s.name.ends_with("skills/gather.luau") || s.name.ends_with("shared/words.luau"))
-        .collect();
-    assert_eq!(only.len(), 2, "the gather script and its words");
-    ScriptHost::load(&only, &content()).unwrap()
+/// The heap and the spot of this world with these numbers, under the shipped scripts.
+fn shipped_gather(chance: [u8; 2], level: u8) -> ScriptHost {
+    let gather = |stat: &str, level: u8, tool: &str| {
+        format!(
+            "gather = {{ stat = \"{stat}\", level = {level}, xp = 15, item = \"item.scrap_steel\"{tool}, \
+             chance = {chance:?} }}"
+        )
+    };
+    let heap = gather("stat.salvaging", level, ", tool = \"item.pry_bar\"");
+    let spot = gather("stat.fishing", 1, "");
+    shipped(&[("object.slag_heap", heap), ("npc.fishing_spot", spot)])
 }
 
 /// What a run said (tick and text), what is held and gained, after `ticks` ticks of salvaging or fishing.
-fn gather_run(
-    scripted: bool,
-    chance: [u8; 2],
-    level: u8,
-    bar: bool,
-    fish: bool,
-    ticks: u64,
-) -> String {
-    let (mut w, c) = world_of(None, chance, level, true);
-    if scripted {
-        w.world.set_scripts(shipped_gather());
-    }
+fn gather_run(chance: [u8; 2], level: u8, bar: bool, fish: bool, ticks: u64) -> String {
+    let (mut w, c) = world_of(None);
+    w.world
+        .set_scripts_quietly(shipped_gather(chance, level), None);
     if !bar {
         // The bar the world gave is put away, so that the heap's tool is missing.
         let id = w.world.player_for(c).unwrap();
@@ -409,7 +375,7 @@ fn gather_run(
 }
 
 #[test]
-fn the_gather_script_does_what_the_rust_turn_clock_does() {
+fn the_gather_script_does_what_the_rust_turn_clock_did() {
     let cases = [
         ([100, 100], 1, true, false, 300),
         ([50, 50], 1, true, false, 900),
@@ -421,33 +387,28 @@ fn the_gather_script_does_what_the_rust_turn_clock_does() {
         // A full pack stops it with the same word.
         ([100, 100], 1, true, false, 1800),
     ];
-    for (chance, level, bar, fish, ticks) in cases {
-        let rust = gather_run(false, chance, level, bar, fish, ticks);
-        let script = gather_run(true, chance, level, bar, fish, ticks);
-        assert_eq!(
-            script, rust,
-            "chance {chance:?} level {level} bar {bar} fish {fish}"
-        );
-    }
-    // And the runs are not empty ones.
-    let run = gather_run(true, [100, 100], 1, true, false, 1800);
-    assert!(run.contains("0: You start salvaging."), "{run}");
-    assert!(run.contains("You salvage some scrap steel."), "{run}");
-    assert!(run.contains("Your inventory is full."), "{run}");
-    let run = gather_run(true, [100, 100], 1, true, true, 100);
-    assert!(run.contains("You catch a scrap steel."), "{run}");
-    let run = gather_run(true, [100, 100], 40, true, false, 50);
-    assert!(run.contains("level of 40 to do that."), "{run}");
-    let run = gather_run(true, [100, 100], 1, false, false, 50);
-    assert!(run.contains("You need a pry bar."), "{run}");
+    let told = cases.map(|(chance, level, bar, fish, ticks)| {
+        fingerprint(&gather_run(chance, level, bar, fish, ticks))
+    });
+    let recorded = [
+        0x4c5e_a7fb_83a3_3ae6,
+        0x7a8e_9429_267e_1247,
+        0xfb90_3dcf_2875_aa7e,
+        0xf7de_7243_8719_5139,
+        0xa18f_46b4_bcfe_07b4,
+        0x8e88_2fdb_4643_8bac,
+        0x0cc0_fa10_79a7_9b6a,
+    ];
+    assert_eq!(told, recorded);
 }
 
 // -- What ends a script's work: everything that ended the Rust turn clock.
 
 /// A player salvaging (or fishing) on the shipped script, one scrap a turn.
 fn busy(fish: bool) -> (TestWorld, ConnId) {
-    let (mut w, c) = world_of(None, [100, 100], 1, true);
-    w.world.set_scripts(shipped_gather());
+    let (mut w, c) = world_of(None);
+    w.world
+        .set_scripts_quietly(shipped_gather([100, 100], 1), None);
     if fish {
         w.send(
             c,
@@ -501,7 +462,8 @@ fn a_knock_out_ends_the_work() {
 fn a_spot_that_moves_on_ends_the_fishing_and_says_so() {
     let (mut w, c) = busy(true);
     let mut out = Vec::new();
-    w.world.left_behind(SPOT, t(20, 20), true, &mut out);
+    w.world
+        .left_behind(SPOT, t(20, 20), Some("The fish have moved on."), &mut out);
     assert_eq!(texts(&out, c), ["The fish have moved on."]);
     assert_stopped(&mut w, c);
 }
@@ -513,4 +475,14 @@ fn being_hit_does_not_pull_someone_at_work_into_a_fight() {
     w.world.provoke(SPOT, id.0);
     assert_eq!(w.world.players[&id].creature.target, None);
     assert_eq!(w.world.runs.len(), 1);
+}
+
+#[test]
+fn new_scripts_leave_no_one_looking_busy() {
+    let (mut w, c) = busy(false);
+    let me = w.world.player_for(c).unwrap().0;
+    w.world
+        .set_scripts_quietly(shipped_gather([100, 100], 1), None);
+    assert_eq!(working(&w.step(1), c), [(me, None)]);
+    assert_stopped(&mut w, c);
 }

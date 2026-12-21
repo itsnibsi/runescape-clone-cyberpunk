@@ -5,8 +5,7 @@
 
 use super::npc::LINGER_BEATS;
 use super::player::{Player, PlayerId};
-use super::scene::{Gather, ObjectKey};
-use super::skills::Task;
+use super::scene::ObjectKey;
 use super::{Outbound, World};
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
@@ -28,8 +27,8 @@ enum Outcome {
     /// Read this departures board.
     OpenDepartures(ObjectKey),
     OpenShop(u32),
-    /// Start gathering from it.
-    Gather(Target),
+    /// Set to work on it, with this option.
+    Work(Target, String),
     /// Choose what to make at this station.
     OpenMake(ObjectKey),
     /// The item in this slot has been used on a station that takes it.
@@ -85,7 +84,8 @@ struct Found<'a> {
     /// The NPC's entity id and name.
     speaker: Option<(u32, &'a str)>,
     shop: Option<u32>,
-    gather: Option<Gather>,
+    /// The option that sets to work on it.
+    work: Option<&'a str>,
     /// It can be fought.
     fights: bool,
 }
@@ -108,7 +108,7 @@ impl World {
                 options: &npc.scene.options,
                 speaker: Some((id, &npc.scene.name)),
                 shop: npc.scene.life.shop,
-                gather: npc.scene.life.gather,
+                work: npc.scene.life.work.as_ref().map(|w| w.option.as_str()),
                 fights: npc.scene.life.fight.is_some(),
             }),
             Target::Object(key) => self.objects.get(&key).map(|object| Found {
@@ -118,7 +118,7 @@ impl World {
                 options: &object.options,
                 speaker: None,
                 shop: None,
-                gather: object.gather,
+                work: object.work.as_ref().map(|w| w.option.as_str()),
                 fights: false,
             }),
             Target::Ground(id) => self.ground.get(&id).map(|lying| Found {
@@ -134,7 +134,7 @@ impl World {
                 options: &[],
                 speaker: None,
                 shop: None,
-                gather: None,
+                work: None,
                 fights: false,
             }),
             Target::Cache(owner) => {
@@ -152,7 +152,7 @@ impl World {
                     options: &[],
                     speaker: None,
                     shop: None,
-                    gather: None,
+                    work: None,
                     fights: false,
                 })
             }
@@ -189,20 +189,9 @@ impl World {
             && (!safe(tile) || safe(TileCoord::new(fp.x, fp.y, fp.plane)))
     }
 
-    /// What there is to gather from `target`, and the tile of it nearest to the player.
-    pub(super) fn gatherable(&self, id: PlayerId, target: Target) -> Option<(Gather, TileCoord)> {
-        let found = self.find(target)?;
-        Some((found.gather?, self.nearest_of(id, found.footprint)?))
-    }
-
     /// The tile of any target nearest to the player.
     pub(super) fn nearest_tile_of(&self, id: PlayerId, target: Target) -> Option<TileCoord> {
         self.nearest_of(id, self.find(target)?.footprint)
-    }
-
-    /// The tile of an object nearest to the player.
-    pub(super) fn nearest_tile(&self, id: PlayerId, object: ObjectKey) -> Option<TileCoord> {
-        self.nearest_of(id, self.find(Target::Object(object))?.footprint)
     }
 
     pub(super) fn nearest_of(&self, id: PlayerId, fp: Footprint) -> Option<TileCoord> {
@@ -313,10 +302,7 @@ impl World {
         if let Order::Act { action, .. } = order
             && action.using.is_none()
             // At a station, asking again is how to choose something else.
-            && (player
-                .work
-                .is_some_and(|w| w.target == action.target && w.task == Task::Gather)
-                || self.gathering_at(id) == Some(action.target))
+            && self.gathering_at(id) == Some(action.target)
         {
             return;
         }
@@ -414,8 +400,8 @@ impl World {
                     self.open_shop(id, shop);
                     continue;
                 }
-                Outcome::Gather(target) => {
-                    self.start_work(id, target, out);
+                Outcome::Work(target, option) => {
+                    self.raise_work(id, target, &option);
                     continue;
                 }
                 Outcome::OpenMake(station) => {
@@ -423,7 +409,7 @@ impl World {
                     continue;
                 }
                 Outcome::UseOnStation(slot, station) => {
-                    self.use_on_station(id, slot, station, out);
+                    self.use_on_station(id, slot, station);
                     continue;
                 }
                 Outcome::Script(npc, option) => {
@@ -544,11 +530,8 @@ impl World {
                 return Some(Outcome::Recover);
             }
             let option = found.options.get(usize::from(action.option))?;
-            if found
-                .gather
-                .is_some_and(|g| self.stats.gather_option(g.stat) == Some(option.as_str()))
-            {
-                return Some(Outcome::Gather(action.target));
+            if found.work == Some(option.as_str()) {
+                return Some(Outcome::Work(action.target, option.clone()));
             }
             if option == "Attack"
                 && found.fights
@@ -854,7 +837,7 @@ mod tests {
             map.add(t(x, y), CollisionFlags::BLOCKED);
         }
         let heap = SceneObject {
-            gather: None,
+            work: None,
             footprint: Footprint {
                 x: 36,
                 y: 32,

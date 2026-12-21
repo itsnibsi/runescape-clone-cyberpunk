@@ -4,8 +4,9 @@
 )]
 use super::demo::open_map;
 use super::player::ConnId;
-use super::scene::{Burn, ItemInfo, Recipe, Scene, SceneObject, Unlock};
+use super::scene::{ItemInfo, Recipe, Scene, SceneObject, Unlock};
 use super::skills_tests::changed;
+use super::work_fixture::{id_of, shipped};
 use super::*;
 use crate::harness::TestWorld;
 use shared::collision::CollisionFlags;
@@ -14,20 +15,21 @@ use shared::reach::Footprint;
 use shared::stats::StatId;
 use shared::xp::xp_for_level;
 
-pub(super) const SCRAP: u32 = 11;
-pub(super) const WIRE: u32 = 12;
-pub(super) const SHIV: u32 = 13;
-const TRAP: u32 = 14;
-pub(super) const RAW: u32 = 15;
-pub(super) const COOKED: u32 = 16;
-pub(super) const BURNT: u32 = 17;
-const JUNK: u32 = 18;
-pub(super) const BENCH: u32 = 40;
-pub(super) const FIRE: u32 = 41;
+// Content ids, so that the scripts know these things; `world` checks them against the content.
+pub(super) const SCRAP: u32 = 2;
+pub(super) const WIRE: u32 = 4;
+pub(super) const SHIV: u32 = 25;
+const TRAP: u32 = 15;
+pub(super) const RAW: u32 = 18;
+pub(super) const COOKED: u32 = 23;
+pub(super) const BURNT: u32 = 21;
+const JUNK: u32 = 8;
+pub(super) const BENCH: u32 = 21;
+pub(super) const FIRE: u32 = 17;
 /// Recipes.
-pub(super) const MAKE_SHIV: u32 = 50;
-const MAKE_TRAP: u32 = 51;
-pub(super) const COOK: u32 = 52;
+pub(super) const MAKE_SHIV: u32 = 5;
+const MAKE_TRAP: u32 = 4;
+pub(super) const COOK: u32 = 2;
 
 pub(super) const FABRICATE: u32 = 4 * TICKS_PER_BEAT as u32;
 pub(super) const COOKING: u32 = 3 * TICKS_PER_BEAT as u32;
@@ -51,6 +53,23 @@ pub(super) fn world(burn: u8) -> TestWorld {
         implant: None,
         charge: 0,
     };
+    for (key, id) in [
+        ("item.scrap_steel", SCRAP),
+        ("item.copper_wire", WIRE),
+        ("item.shiv", SHIV),
+        ("item.eel_trap", TRAP),
+        ("item.raw_eel", RAW),
+        ("item.cooked_eel", COOKED),
+        ("item.burnt_fish", BURNT),
+        ("item.rag", JUNK),
+        ("object.workbench", BENCH),
+        ("object.cookfire", FIRE),
+        ("recipe.shiv", MAKE_SHIV),
+        ("recipe.eel_trap", MAKE_TRAP),
+        ("recipe.cooked_eel", COOK),
+    ] {
+        assert_eq!(id_of(key), id, "{key}");
+    }
     let station = |x, option: &str| SceneObject {
         footprint: Footprint {
             x,
@@ -62,24 +81,14 @@ pub(super) fn world(burn: u8) -> TestWorld {
         rot: 0,
         standable: false,
         options: vec![option.into()],
-        gather: None,
+        work: None,
     };
-    let recipe = |skill, level, station, inputs: &[(u32, u32)], output| Recipe {
-        stat: skill,
-        level,
-        xp: 15,
+    let recipe = |key: &str, option: &str, station, inputs: &[(u32, u32)]| Recipe {
+        key: key.into(),
+        option: option.into(),
         station,
         inputs: inputs.to_vec(),
-        output,
-        count: 1,
-        burns: None,
     };
-    let mut meal = recipe(StatId::COOKING, 1, FIRE, &[(RAW, 1)], COOKED);
-    meal.burns = Some(Burn {
-        item: BURNT,
-        chance: burn,
-        stops: 11,
-    });
     let scene = Scene {
         items: [
             (SCRAP, item("scrap_steel")),
@@ -100,19 +109,18 @@ pub(super) fn world(burn: u8) -> TestWorld {
         recipes: [
             (
                 MAKE_SHIV,
-                recipe(StatId::FABRICATION, 1, BENCH, &[(SCRAP, 1)], SHIV),
+                recipe("recipe.shiv", "Fabricate", BENCH, &[(SCRAP, 1)]),
             ),
             (
                 MAKE_TRAP,
                 recipe(
-                    StatId::FABRICATION,
-                    5,
+                    "recipe.eel_trap",
+                    "Fabricate",
                     BENCH,
                     &[(SCRAP, 1), (WIRE, 3)],
-                    TRAP,
                 ),
             ),
-            (COOK, meal),
+            (COOK, recipe("recipe.cooked_eel", "Cook", FIRE, &[(RAW, 1)])),
         ]
         .into(),
         unlocks: vec![Unlock {
@@ -129,7 +137,51 @@ pub(super) fn world(burn: u8) -> TestWorld {
         autosave_ticks: 0,
         ..WorldConfig::default()
     };
-    TestWorld::with_scene(cfg, map, scene)
+    let mut w = TestWorld::with_scene(cfg, map, scene);
+    let data = |stat: &str, level: u8, station: &str, inputs: &str, output: &str, more: &str| {
+        format!(
+            "stat = \"{stat}\"\nlevel = {level}\nxp = 15\nstation = \"{station}\"\n\
+             inputs = {{ {inputs} }}\noutput = \"{output}\"\n{more}"
+        )
+    };
+    let burns = format!("burns = {{ item = \"item.burnt_fish\", chance = {burn}, stops = 11 }}");
+    let scripts = shipped(&[
+        (
+            "recipe.shiv",
+            data(
+                "stat.fabrication",
+                1,
+                "object.workbench",
+                "\"item.scrap_steel\" = 1",
+                "item.shiv",
+                "",
+            ),
+        ),
+        (
+            "recipe.eel_trap",
+            data(
+                "stat.fabrication",
+                5,
+                "object.workbench",
+                "\"item.scrap_steel\" = 1, \"item.copper_wire\" = 3",
+                "item.eel_trap",
+                "",
+            ),
+        ),
+        (
+            "recipe.cooked_eel",
+            data(
+                "stat.cooking",
+                1,
+                "object.cookfire",
+                "\"item.raw_eel\" = 1",
+                "item.cooked_eel",
+                &burns,
+            ),
+        ),
+    ]);
+    w.world.set_scripts_quietly(scripts, None);
+    w
 }
 
 /// A player between the two, carrying one of each listed item per slot.
@@ -367,12 +419,8 @@ fn cooking_takes_three_beats_and_burning_gives_the_burnt_thing_and_no_xp() {
 
 #[test]
 fn burning_falls_evenly_and_stops() {
-    let burn = Burn {
-        item: BURNT,
-        chance: 40,
-        stops: 15,
-    };
-    let at = |level| burn.chance_at(level, 5);
+    let scripts = shipped(&[]);
+    let at = |level| scripts.formula("burn_chance", &[40, 15, level, 5]).unwrap();
     assert_eq!([at(5), at(10), at(14), at(15), at(99)], [40, 20, 4, 0, 0]);
 
     let mut w = world(100);
@@ -492,5 +540,27 @@ fn with_a_choice_to_make_using_something_still_opens_the_window() {
     assert_eq!(
         (windows(&out, c), working(&out, c)),
         (vec![Some(BENCH)], vec![])
+    );
+}
+
+#[test]
+fn using_the_only_one_of_something_that_cannot_be_made_yet_just_opens_the_window() {
+    let mut w = world(0);
+    let hard = "stat = \"stat.cooking\"\nlevel = 50\nxp = 1\nstation = \"object.cookfire\"\n\
+                inputs = { \"item.raw_eel\" = 1 }\noutput = \"item.cooked_eel\"";
+    let scripts = shipped(&[("recipe.cooked_eel", hard.into())]);
+    w.world.set_scripts_quietly(scripts, None);
+    let c = carrying(&mut w, &[RAW]);
+    w.send(c, use_on(0, FIRE));
+    let out = w.step(1);
+    assert_eq!(
+        (windows(&out, c), texts(&out, c), working(&out, c)),
+        (vec![Some(FIRE)], vec![], vec![])
+    );
+    // Asked for from the window, it says why.
+    let out = make(&mut w, c, COOK, 1);
+    assert_eq!(
+        texts(&out, c),
+        ["You need a Cooking level of 50 to do that."]
     );
 }

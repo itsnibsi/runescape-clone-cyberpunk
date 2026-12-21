@@ -20,5 +20,5 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 carries over as TOML.
 
 ## Waiting for you
-Cut 5 (`plans/2026-12-21-cut5-work-to-luau.md`) is approved and under way; steps 1 to 4 done (gathering and making run as scripts), step 5 (delete the Rust rules) next. **Play check** for combat (`docs/playtest.md`). Open questions: final title and region names (placeholders); whether to merge the rework
+Cut 5 (`plans/2026-12-21-cut5-work-to-luau.md`) is approved and under way; steps 1 to 5 done (gathering and making are scripts, the Rust rules are deleted), step 6 (acceptance) next. **Play check** for combat (`docs/playtest.md`). Open questions: final title and region names (placeholders); whether to merge the rework
 back over `art-direction-reassessment` or keep them apart.

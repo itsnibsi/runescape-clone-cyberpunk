@@ -47,7 +47,7 @@ fn place(objects: &[(&str, i32, i32, i16, u8)]) -> Place {
             rot,
             standable: false,
             options: def.options.clone(),
-            gather: None,
+            work: None,
         };
         scene
             .objects

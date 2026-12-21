@@ -1,50 +1,30 @@
-//! Making as the shipped script (cut 5, step 4): the same world and orders, once on the Rust turn clock and once on
-//! `skills/make.luau`, must say, show, give, teach and save the same on the same ticks.
+//! Making as the shipped script (cut 5, step 4): what it says, shows, gives, teaches and saves, and on which ticks,
+//! held to what the Rust turn clock did before it was deleted.
 use super::demo::open_map;
 use super::player::ConnId;
-use super::scene::{Burn, ItemInfo, Recipe, Record, Scene, SceneObject, Unlock};
+use super::scene::{ItemInfo, Recipe, Scene, SceneObject, Unlock};
+use super::work_fixture::{fingerprint, id_of, shipped};
 use super::*;
 use crate::harness::TestWorld;
-use crate::script::ScriptHost;
 use shared::collision::CollisionFlags;
-use shared::content::Content;
 use shared::protocol::{ClientMessage, ServerMessage, UseTarget};
 use shared::reach::Footprint;
 use shared::stats::StatId;
 use shared::xp::xp_for_level;
 use std::fmt::Write as _;
-use std::path::PathBuf;
 
 const BENCH: u32 = 60_040;
 const FIRE: u32 = 60_041;
-const SHIV: u32 = 50;
-const TRAP: u32 = 51;
-const COOK: u32 = 52;
-const OIL: u32 = 53;
-const BAR: u32 = 54;
+// Stand-ins: the content's recipes of these ids, with their data written over.
+const SHIV: u32 = 5;
+const TRAP: u32 = 4;
+const COOK: u32 = 2;
+const OIL: u32 = 50;
+const BAR: u32 = 51;
 const ALL: u32 = u32::MAX;
-
-fn content() -> Content {
-    Content::load(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content")).unwrap()
-}
-
-fn id_of(key: &str) -> u32 {
-    content().ids.id(key).unwrap()
-}
 
 fn t(x: i32, y: i32) -> TileCoord {
     TileCoord::new(x, y, 0)
-}
-
-fn shipped_make() -> ScriptHost {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
-    let all = crate::script::read_sources(&root).unwrap();
-    let only: Vec<_> = all
-        .into_iter()
-        .filter(|s| s.name.ends_with("skills/make.luau") || s.name.ends_with("shared/words.luau"))
-        .collect();
-    assert_eq!(only.len(), 2, "the making script and its words");
-    ScriptHost::load(&only, &content()).unwrap()
 }
 
 /// `(key, stacks)`.
@@ -89,59 +69,111 @@ fn world(burn: u8) -> TestWorld {
         rot: 0,
         standable: false,
         options: vec![option.into()],
-        gather: None,
+        work: None,
     };
-    let recipe = |stat, level, station, inputs: &[(&str, u32)], output: &str, count| Recipe {
-        stat,
-        level,
-        xp: 15,
-        station,
-        inputs: inputs.iter().map(|&(key, n)| (id_of(key), n)).collect(),
-        output: id_of(output),
-        count,
-        burns: None,
+    // What the engine knows of a recipe, and the data its script reads.
+    let mut fields = Vec::new();
+    let mut recipe = |key: &'static str,
+                      stat: &str,
+                      level: u8,
+                      station,
+                      inputs: &[(&str, u32)],
+                      output: &str,
+                      more: &str| {
+        let (option, at) = match station {
+            BENCH => ("Fabricate", "object.workbench"),
+            _ => ("Cook", "object.cookfire"),
+        };
+        let takes: Vec<String> = inputs
+            .iter()
+            .map(|(key, n)| format!("\"{key}\" = {n}"))
+            .collect();
+        let data = format!(
+            "stat = \"{stat}\"\nlevel = {level}\nxp = 15\nstation = \"{at}\"\n\
+             inputs = {{ {} }}\noutput = \"{output}\"\n{more}",
+            takes.join(", ")
+        );
+        fields.push((key, data));
+        Recipe {
+            key: key.into(),
+            option: option.into(),
+            station,
+            inputs: inputs.iter().map(|&(key, n)| (id_of(key), n)).collect(),
+        }
     };
-    let (cooking, fab) = (StatId::COOKING, StatId::FABRICATION);
-    let mut meal = recipe(
-        cooking,
-        1,
-        FIRE,
-        &[("item.raw_eel", 1)],
-        "item.cooked_eel",
-        1,
-    );
-    meal.burns = Some(Burn {
-        item: id_of("item.burnt_fish"),
-        chance: burn,
-        stops: 11,
-    });
+    let (cooking, fab) = ("stat.cooking", "stat.fabrication");
+    let burns = format!("burns = {{ item = \"item.burnt_fish\", chance = {burn}, stops = 11 }}");
+    let raw: &[(&str, u32)] = &[("item.raw_eel", 1)];
     let recipes = [
         (
             SHIV,
-            recipe(fab, 1, BENCH, &[("item.scrap_steel", 1)], "item.shiv", 1),
+            recipe(
+                "recipe.shiv",
+                fab,
+                1,
+                BENCH,
+                &[("item.scrap_steel", 1)],
+                "item.shiv",
+                "",
+            ),
         ),
         (
             TRAP,
             recipe(
+                "recipe.eel_trap",
                 fab,
                 5,
                 BENCH,
                 &[("item.scrap_steel", 1), ("item.copper_wire", 3)],
                 "item.eel_trap",
-                1,
+                "",
             ),
         ),
-        (COOK, meal),
+        (
+            COOK,
+            recipe(
+                "recipe.cooked_eel",
+                cooking,
+                1,
+                FIRE,
+                raw,
+                "item.cooked_eel",
+                &burns,
+            ),
+        ),
         (
             OIL,
-            recipe(cooking, 1, FIRE, &[("item.raw_eel", 1)], "item.fish_oil", 2),
+            recipe(
+                "recipe.fish_oil",
+                cooking,
+                1,
+                FIRE,
+                raw,
+                "item.fish_oil",
+                "count = 2",
+            ),
         ),
         // Made from a stack, so a full pack has nowhere to put it.
         (
             BAR,
-            recipe(fab, 1, BENCH, &[("item.nails", 1)], "item.pry_bar", 1),
+            recipe(
+                "recipe.charge_cell",
+                fab,
+                1,
+                BENCH,
+                &[("item.nails", 1)],
+                "item.pry_bar",
+                "",
+            ),
         ),
     ];
+    for (id, key) in [
+        (SHIV, "recipe.shiv"),
+        (TRAP, "recipe.eel_trap"),
+        (COOK, "recipe.cooked_eel"),
+    ] {
+        assert_eq!(id_of(key), id, "{key}");
+    }
     let scene = Scene {
         items: items.into(),
         objects: [
@@ -151,14 +183,10 @@ fn world(burn: u8) -> TestWorld {
         .into(),
         recipes: recipes.into(),
         unlocks: vec![Unlock {
-            stat: fab,
+            stat: StatId::FABRICATION,
             level: 5,
             name: "eel trap".into(),
         }],
-        record: Record {
-            made: Some(id_of("var.record_made")),
-            ..Default::default()
-        },
         ..Scene::default()
     };
     let mut map = open_map();
@@ -168,7 +196,9 @@ fn world(burn: u8) -> TestWorld {
         autosave_ticks: 0,
         ..WorldConfig::default()
     };
-    TestWorld::with_scene(cfg, map, scene)
+    let mut w = TestWorld::with_scene(cfg, map, scene);
+    w.world.set_scripts_quietly(shipped(&fields), None);
+    w
 }
 
 fn at_station(object: u32) -> ClientMessage {
@@ -208,7 +238,7 @@ struct Case {
 }
 
 /// Everything that can be seen or is kept of a case, a line a tick.
-fn play(case: &Case, scripted: bool) -> String {
+fn play(case: &Case) -> String {
     let mut w = world(case.burn);
     let slots: Vec<(u8, u32, u32)> = (0..)
         .zip(&case.carried)
@@ -216,9 +246,6 @@ fn play(case: &Case, scripted: bool) -> String {
         .collect();
     let c: ConnId = w.join_carrying_with_skills(t(32, 32), &slots, &case.skills);
     w.step(1);
-    if scripted {
-        w.world.set_scripts(shipped_make());
-    }
     w.world.drain_saves();
     let mut seen = String::new();
     for tick in 0..case.ticks {
@@ -356,12 +383,30 @@ fn cases() -> Vec<Case> {
 }
 
 #[test]
-fn the_make_script_does_what_the_rust_turn_clock_does() {
-    for case in cases() {
-        let rust = play(&case, false);
-        let script = play(&case, true);
-        assert_eq!(script, rust, "{}", case.name);
-    }
+fn the_make_script_does_what_the_rust_turn_clock_did() {
+    let recorded: [(&str, u64); 16] = [
+        ("a number of them", 0xa598_9c6c_41be_f383),
+        ("all of them", 0x7ef0_24d1_179a_ba21),
+        ("more than there are", 0xc815_5e80_cbe8_a1fb),
+        ("too low a level", 0x0581_e390_73d7_e99f),
+        ("nothing to make from", 0x423f_a876_ec3b_601a),
+        ("burning half", 0x5af0_e2f1_babb_9889),
+        ("burning all", 0xa22a_14ad_5974_2439),
+        ("two that stack", 0xe7b9_c052_e6ae_15f5),
+        ("a full pack", 0x1c95_6295_6d68_e025),
+        ("the only one, used on the bench", 0x92d0_e67a_8751_3de8),
+        ("dropped before the turn", 0xa920_48de_1bdd_ef8a),
+        ("the station asked for again", 0xf822_03b8_66de_a14d),
+        ("walking away", 0x3e9a_bda4_be44_f984),
+        ("too good to burn", 0x73d5_7159_833b_a5ed),
+        ("a level that opens something", 0x3b79_417b_a899_bd1a),
+        ("two ingredients", 0x96ab_5365_eb7d_407a),
+    ];
+    let told: Vec<_> = cases()
+        .iter()
+        .map(|case| (case.name, fingerprint(&play(case))))
+        .collect();
+    assert_eq!(told, recorded);
 }
 
 /// So that the comparison above is not one of empty stories.
@@ -369,7 +414,7 @@ fn the_make_script_does_what_the_rust_turn_clock_does() {
 fn the_stories_told_are_the_ones_meant() {
     let told = |name: &str| {
         let case = cases().into_iter().find(|c| c.name == name).unwrap();
-        play(&case, true)
+        play(&case)
     };
     let says = |name: &str, line: &str| {
         let story = told(name);

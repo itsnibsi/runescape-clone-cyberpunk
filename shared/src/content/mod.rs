@@ -7,16 +7,18 @@ mod ids;
 mod load;
 #[cfg(feature = "schema")]
 pub mod schema;
+mod work;
 
 pub use defs::{
-    AbilityDef, BleedDef, BurnDef, ContainerDef, Data, DataValue, Defs, DropDef, DropsDef, Facing,
-    FightDef, GatherDef, GearDef, GuardDef, ImplantDef, ItemDef, Kind, NpcDef, ObjectDef,
-    ObjectShape, QuestDef, QuestStepDef, RecipeDef, ShopDef, Stacking, StatDef, StockDef, VarDef,
-    VarValue, VarbitDef, WearDef,
+    AbilityDef, BleedDef, ContainerDef, Data, DataValue, Defs, DropDef, DropsDef, Facing, FightDef,
+    GearDef, GuardDef, ImplantDef, ItemDef, Kind, NpcDef, ObjectDef, ObjectShape, QuestDef,
+    QuestStepDef, RecipeDef, ShopDef, Stacking, StatDef, StockDef, VarDef, VarValue, VarbitDef,
+    WearDef,
 };
 pub use ids::IdLock;
 pub use load::{ContentError, ErrorKind, load_defs};
 use std::path::Path;
+pub use work::{BurnDef, GatherDef, MakeDef, gather_of, make_of};
 
 /// File name of the id lock inside the content directory.
 pub const LOCK_FILE: &str = "ids.lock";

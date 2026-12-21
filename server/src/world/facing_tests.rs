@@ -111,7 +111,7 @@ fn a_big_object_is_faced_at_its_nearest_tile() {
         map.add(t(x, y), CollisionFlags::BLOCKED);
     }
     let heap = SceneObject {
-        gather: None,
+        work: None,
         footprint: Footprint {
             x: 36,
             y: 32,

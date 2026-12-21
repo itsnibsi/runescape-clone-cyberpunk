@@ -151,34 +151,6 @@
       ],
       "type": "object"
     },
-    "BurnDef": {
-      "additionalProperties": false,
-      "properties": {
-        "chance": {
-          "description": "Percent chance at the recipe's level, falling evenly to nothing at `stops`.",
-          "format": "uint8",
-          "maximum": 255,
-          "minimum": 0,
-          "type": "integer"
-        },
-        "item": {
-          "description": "Key of what is left.",
-          "type": "string"
-        },
-        "stops": {
-          "format": "uint8",
-          "maximum": 255,
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "item",
-        "chance",
-        "stops"
-      ],
-      "type": "object"
-    },
     "ContainerDef": {
       "additionalProperties": false,
       "description": "A row of item slots the engine keeps for a character: the pack, the bank, what is worn. Either `size` plain slots or\n`slots`, one named slot each (an item says which name it fits).",
@@ -396,61 +368,6 @@
         "speed",
         "leash",
         "respawn"
-      ],
-      "type": "object"
-    },
-    "GatherDef": {
-      "additionalProperties": false,
-      "description": "Something a skill takes from an object or NPC, again and again.",
-      "properties": {
-        "chance": {
-          "description": "Percent chance a turn brings one, at `level` and 20 levels above it.",
-          "items": {
-            "format": "uint8",
-            "maximum": 255,
-            "minimum": 0,
-            "type": "integer"
-          },
-          "maxItems": 2,
-          "minItems": 2,
-          "type": "array"
-        },
-        "item": {
-          "description": "Key of what comes out.",
-          "type": "string"
-        },
-        "level": {
-          "description": "Needed to try at all.",
-          "format": "uint8",
-          "maximum": 255,
-          "minimum": 0,
-          "type": "integer"
-        },
-        "stat": {
-          "description": "Key of the stat it trains and needs the level of (`stat.fishing`).",
-          "type": "string"
-        },
-        "tool": {
-          "default": null,
-          "description": "Key of what has to be carried or worn.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "xp": {
-          "description": "Gained for each one.",
-          "format": "uint32",
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "stat",
-        "level",
-        "xp",
-        "item",
-        "chance"
       ],
       "type": "object"
     },
@@ -701,17 +618,6 @@
           ],
           "description": "It can be fought."
         },
-        "gather": {
-          "anyOf": [
-            {
-              "$ref": "#/definitions/GatherDef"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "What can be gathered from it, as from a fishing spot."
-        },
         "in_water": {
           "default": false,
           "description": "It is in the water: it stands on a water tile and nowhere else.",
@@ -805,17 +711,6 @@
             "string",
             "null"
           ]
-        },
-        "gather": {
-          "anyOf": [
-            {
-              "$ref": "#/definitions/GatherDef"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "What can be gathered from it, as from a slag heap."
         },
         "length": {
           "default": 1,
@@ -1113,69 +1008,16 @@
     },
     "RecipeDef": {
       "additionalProperties": false,
-      "description": "Something made at a station out of other things.",
+      "description": "Something made at a station out of other things. The engine knows it only as free fields; see `work::MakeDef` for\nwhat it reads of them.",
       "properties": {
-        "burns": {
-          "anyOf": [
-            {
-              "$ref": "#/definitions/BurnDef"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "What can go wrong over a fire."
-        },
-        "count": {
-          "default": 1,
-          "description": "How many come out of one turn; more than one only of what stacks.",
-          "format": "uint32",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "inputs": {
+        "data": {
           "additionalProperties": {
-            "format": "uint32",
-            "minimum": 0,
-            "type": "integer"
+            "$ref": "#/definitions/DataValue"
           },
-          "description": "Item key to how many one takes.",
+          "description": "`[<key>.data]`: stat, level, xp, station, inputs, output, count and burns, and whatever else its script reads.",
           "type": "object"
-        },
-        "level": {
-          "description": "Needed to try at all.",
-          "format": "uint8",
-          "maximum": 255,
-          "minimum": 0,
-          "type": "integer"
-        },
-        "output": {
-          "description": "Key of what comes out.",
-          "type": "string"
-        },
-        "stat": {
-          "description": "Key of the stat it trains and needs the level of (`stat.cooking`).",
-          "type": "string"
-        },
-        "station": {
-          "description": "Key of the object it is made at.",
-          "type": "string"
-        },
-        "xp": {
-          "description": "Gained for each one made.",
-          "format": "uint32",
-          "minimum": 0,
-          "type": "integer"
         }
       },
-      "required": [
-        "stat",
-        "level",
-        "xp",
-        "station",
-        "inputs",
-        "output"
-      ],
       "type": "object"
     },
     "ShopDef": {

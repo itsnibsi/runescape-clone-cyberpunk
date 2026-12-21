@@ -59,6 +59,27 @@ impl Rules {
         )
     }
 
+    /// The percent chance a gathering turn brings something, for someone at `level` on a thing needing `needed`.
+    pub fn gather_chance(&self, chance: [u8; 2], level: u8, needed: u8) -> Result<u32, String> {
+        self.ask(
+            "gather_chance",
+            &[
+                chance[0].into(),
+                chance[1].into(),
+                level.into(),
+                needed.into(),
+            ],
+        )
+    }
+
+    /// The percent chance a turn over a fire burns what it makes.
+    pub fn burn_chance(&self, chance: u8, stops: u8, level: u8, needed: u8) -> Result<u32, String> {
+        self.ask(
+            "burn_chance",
+            &[chance.into(), stops.into(), level.into(), needed.into()],
+        )
+    }
+
     /// The largest ordinary hit.
     pub fn max_hit(&self, strength: u8, damage: u32) -> Result<u32, String> {
         self.ask("max_hit", &[strength.into(), damage.into()])

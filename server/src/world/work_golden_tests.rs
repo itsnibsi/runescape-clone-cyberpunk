@@ -6,7 +6,6 @@ use super::make_tests as m;
 use super::player::ConnId;
 use crate::harness::TestWorld;
 use shared::protocol::ClientMessage;
-use shared::skills::{burn_chance, gather_chance};
 use shared::stats::StatId;
 
 fn fold(values: impl Iterator<Item = u64>) -> u64 {
@@ -122,24 +121,28 @@ fn fabricating(scrap: usize, amount: u32) -> Run {
 
 #[test]
 fn the_chance_of_a_catch_and_of_a_burn_at_known_levels() {
+    let scripts = super::work_fixture::shipped(&[]);
+    let ask = |formula, args: [i64; 4]| scripts.formula(formula, &args).unwrap();
     let gather = [
-        gather_chance([20, 60], 5, 5),
-        gather_chance([20, 60], 15, 5),
-        gather_chance([20, 60], 25, 5),
-        gather_chance([20, 60], 90, 5),
-        gather_chance([20, 60], 1, 5),
-        gather_chance([100, 100], 1, 1),
-        gather_chance([10, 90], 11, 1),
-    ];
+        [20, 60, 5, 5],
+        [20, 60, 15, 5],
+        [20, 60, 25, 5],
+        [20, 60, 90, 5],
+        [20, 60, 1, 5],
+        [100, 100, 1, 1],
+        [10, 90, 11, 1],
+    ]
+    .map(|args| ask("gather_chance", args));
     assert_eq!(gather, GOLD_GATHER_CHANCES);
     let burn = [
-        burn_chance(40, 11, 1, 1),
-        burn_chance(40, 11, 6, 1),
-        burn_chance(40, 11, 11, 1),
-        burn_chance(40, 11, 60, 1),
-        burn_chance(40, 1, 1, 1),
-        burn_chance(100, 31, 16, 1),
-    ];
+        [40, 11, 1, 1],
+        [40, 11, 6, 1],
+        [40, 11, 11, 1],
+        [40, 11, 60, 1],
+        [40, 1, 1, 1],
+        [100, 31, 16, 1],
+    ]
+    .map(|args| ask("burn_chance", args));
     assert_eq!(burn, GOLD_BURN_CHANCES);
 }
 
@@ -167,10 +170,12 @@ fn seeded_fabricating_replays_exactly() {
     assert_eq!(format!("{runs:?}"), GOLD_FABRICATING);
 }
 
-// Recorded on 2026-12-21 from the Rust rules, which the scripts must reproduce number for number.
-const GOLD_GATHER_CHANCES: [u32; 7] = [20, 40, 60, 60, 20, 100, 50];
-const GOLD_BURN_CHANCES: [u32; 6] = [40, 20, 0, 0, 0, 50];
-const GOLD_SALVAGING: &str = "[Run { said: 14681691954543050566, messages: 6, items: [(11, 5), (12, 1)], xp: [(0, 75)], digest: 2588805702981377893 }, Run { said: 16987318100175264383, messages: 16, items: [(11, 13), (12, 1)], xp: [(0, 195)], digest: 2143647578170219100 }, Run { said: 15766962535917403974, messages: 6, items: [(11, 5), (12, 1)], xp: [(0, 75)], digest: 1163944410681033477 }]";
-const GOLD_FISHING: &str = "[Run { said: 4948232202808890447, messages: 6, items: [(13, 5), (12, 1)], xp: [(2, 75)], digest: 3274409128588459603 }, Run { said: 10866025461942804854, messages: 16, items: [(13, 13), (12, 1)], xp: [(2, 195)], digest: 6382953158871309858 }]";
-const GOLD_COOKING: &str = "[Run { said: 15026972392806854312, messages: 6, items: [(15, 0), (16, 5), (17, 0)], xp: [(3, 75)], digest: 10680587457841114810 }, Run { said: 8242561959173961601, messages: 22, items: [(15, 0), (16, 8), (17, 12)], xp: [(3, 120)], digest: 4735815189916623987 }, Run { said: 316033748822487209, messages: 5, items: [(15, 0), (16, 0), (17, 4)], xp: [], digest: 1109305103216300247 }]";
-const GOLD_FABRICATING: &str = "[Run { said: 12151888766989034412, messages: 4, items: [(11, 2), (13, 3)], xp: [(1, 45)], digest: 12596078054930842071 }, Run { said: 16775144589540205213, messages: 5, items: [(11, 0), (13, 4)], xp: [(1, 60)], digest: 14826903174387365959 }, Run { said: 11879465950990198774, messages: 4, items: [(11, 0), (13, 2)], xp: [(1, 30)], digest: 2864389782887557562 }]";
+// Recorded on 2026-12-21 from the Rust rules, which the scripts must reproduce number for number. The item ids and
+// digests were recorded again once the Rust was deleted (the test worlds took content ids, the digest lost its work
+// clock); what was said, when, how many and how much XP did not change.
+const GOLD_GATHER_CHANCES: [i64; 7] = [20, 40, 60, 60, 20, 100, 50];
+const GOLD_BURN_CHANCES: [i64; 6] = [40, 20, 0, 0, 0, 50];
+const GOLD_SALVAGING: &str = "[Run { said: 14681691954543050566, messages: 6, items: [(2, 5), (17, 1)], xp: [(0, 75)], digest: 12505363547810067114 }, Run { said: 16987318100175264383, messages: 16, items: [(2, 13), (17, 1)], xp: [(0, 195)], digest: 6191719573090137744 }, Run { said: 15766962535917403974, messages: 6, items: [(2, 5), (17, 1)], xp: [(0, 75)], digest: 1407771136991001080 }]";
+const GOLD_FISHING: &str = "[Run { said: 4948232202808890447, messages: 6, items: [(18, 5), (17, 1)], xp: [(2, 75)], digest: 2235799125951228924 }, Run { said: 10866025461942804854, messages: 16, items: [(18, 13), (17, 1)], xp: [(2, 195)], digest: 1686309250984461030 }]";
+const GOLD_COOKING: &str = "[Run { said: 15026972392806854312, messages: 6, items: [(18, 0), (23, 5), (21, 0)], xp: [(3, 75)], digest: 923129878363707372 }, Run { said: 8242561959173961601, messages: 22, items: [(18, 0), (23, 8), (21, 12)], xp: [(3, 120)], digest: 6282615799929290855 }, Run { said: 316033748822487209, messages: 5, items: [(18, 0), (23, 0), (21, 4)], xp: [], digest: 7412671410051981623 }]";
+const GOLD_FABRICATING: &str = "[Run { said: 12151888766989034412, messages: 4, items: [(2, 2), (25, 3)], xp: [(1, 45)], digest: 11237109429618044412 }, Run { said: 16775144589540205213, messages: 5, items: [(2, 0), (25, 4)], xp: [(1, 60)], digest: 11429198254215585727 }, Run { said: 11879465950990198774, messages: 4, items: [(2, 0), (25, 2)], xp: [(1, 30)], digest: 16736807234671093932 }]";

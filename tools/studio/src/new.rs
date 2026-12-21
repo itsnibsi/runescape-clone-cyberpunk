@@ -89,7 +89,7 @@ fn object(name: &str) -> String {
 
 fn recipe(name: &str) -> String {
     format!(
-        "[recipe.{name}]\nskill = \"fabrication\"\nlevel = 1\nxp = 10\nstation = \"object.workbench\"\n\
+        "[recipe.{name}.data]\nstat = \"stat.fabrication\"\nlevel = 1\nxp = 10\nstation = \"object.workbench\"\n\
          inputs = {{ \"item.scrap_steel\" = 1 }}\noutput = \"item.{name}\"\n"
     )
 }

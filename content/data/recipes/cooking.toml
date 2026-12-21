@@ -1,4 +1,4 @@
-[recipe.cooked_canal_fish]
+[recipe.cooked_canal_fish.data]
 stat = "stat.cooking"
 level = 1
 xp = 15
@@ -7,7 +7,7 @@ inputs = { "item.raw_canal_fish" = 1 }
 output = "item.cooked_canal_fish"
 burns = { item = "item.burnt_fish", chance = 40, stops = 11 }
 
-[recipe.cooked_eel]
+[recipe.cooked_eel.data]
 stat = "stat.cooking"
 level = 5
 xp = 22
@@ -16,7 +16,7 @@ inputs = { "item.raw_eel" = 1 }
 output = "item.cooked_eel"
 burns = { item = "item.burnt_fish", chance = 40, stops = 15 }
 
-[recipe.fish_oil]
+[recipe.fish_oil.data]
 stat = "stat.cooking"
 level = 10
 xp = 20
@@ -25,7 +25,7 @@ inputs = { "item.raw_canal_fish" = 1 }
 output = "item.fish_oil"
 count = 2
 
-[recipe.cooked_mudcarp]
+[recipe.cooked_mudcarp.data]
 stat = "stat.cooking"
 level = 15
 xp = 50
@@ -34,7 +34,7 @@ inputs = { "item.raw_mudcarp" = 1 }
 output = "item.cooked_mudcarp"
 burns = { item = "item.burnt_fish", chance = 40, stops = 25 }
 
-[recipe.cooked_silverfin]
+[recipe.cooked_silverfin.data]
 stat = "stat.cooking"
 level = 20
 xp = 62
@@ -43,7 +43,7 @@ inputs = { "item.raw_silverfin" = 1 }
 output = "item.cooked_silverfin"
 burns = { item = "item.burnt_fish", chance = 30, stops = 30 }
 
-[recipe.cooked_ditch_crab]
+[recipe.cooked_ditch_crab.data]
 stat = "stat.cooking"
 level = 30
 xp = 70
@@ -52,7 +52,7 @@ inputs = { "item.raw_ditch_crab" = 1 }
 output = "item.cooked_ditch_crab"
 burns = { item = "item.burnt_fish", chance = 30, stops = 40 }
 
-[recipe.cooked_sluice_catfish]
+[recipe.cooked_sluice_catfish.data]
 stat = "stat.cooking"
 level = 40
 xp = 78
@@ -61,7 +61,7 @@ inputs = { "item.raw_sluice_catfish" = 1 }
 output = "item.cooked_sluice_catfish"
 burns = { item = "item.burnt_fish", chance = 30, stops = 50 }
 
-[recipe.cooked_underpass_pike]
+[recipe.cooked_underpass_pike.data]
 stat = "stat.cooking"
 level = 50
 xp = 86
@@ -70,7 +70,7 @@ inputs = { "item.raw_underpass_pike" = 1 }
 output = "item.cooked_underpass_pike"
 burns = { item = "item.burnt_fish", chance = 30, stops = 60 }
 
-[recipe.cooked_lamp_eel]
+[recipe.cooked_lamp_eel.data]
 stat = "stat.cooking"
 level = 60
 xp = 95
@@ -79,7 +79,7 @@ inputs = { "item.raw_lamp_eel" = 1 }
 output = "item.cooked_lamp_eel"
 burns = { item = "item.burnt_fish", chance = 30, stops = 70 }
 
-[recipe.cooked_pond_ray]
+[recipe.cooked_pond_ray.data]
 stat = "stat.cooking"
 level = 70
 xp = 105
@@ -88,7 +88,7 @@ inputs = { "item.raw_pond_ray" = 1 }
 output = "item.cooked_pond_ray"
 burns = { item = "item.burnt_fish", chance = 30, stops = 80 }
 
-[recipe.cooked_old_sturgeon]
+[recipe.cooked_old_sturgeon.data]
 stat = "stat.cooking"
 level = 80
 xp = 116
@@ -97,7 +97,7 @@ inputs = { "item.raw_old_sturgeon" = 1 }
 output = "item.cooked_old_sturgeon"
 burns = { item = "item.burnt_fish", chance = 30, stops = 90 }
 
-[recipe.cooked_brinefin]
+[recipe.cooked_brinefin.data]
 stat = "stat.cooking"
 level = 90
 xp = 128
@@ -106,7 +106,7 @@ inputs = { "item.raw_brinefin" = 1 }
 output = "item.cooked_brinefin"
 burns = { item = "item.burnt_fish", chance = 30, stops = 99 }
 
-[recipe.cooked_trench_ray]
+[recipe.cooked_trench_ray.data]
 stat = "stat.cooking"
 level = 99
 xp = 142
@@ -114,7 +114,7 @@ station = "object.cookfire"
 inputs = { "item.raw_trench_ray" = 1 }
 output = "item.cooked_trench_ray"
 
-[recipe.tinned_silverfin]
+[recipe.tinned_silverfin.data]
 stat = "stat.cooking"
 level = 25
 xp = 58
@@ -122,7 +122,7 @@ station = "object.cookfire"
 inputs = { "item.raw_silverfin" = 1, "item.fish_tin" = 1 }
 output = "item.tinned_silverfin"
 
-[recipe.tinned_sluice_catfish]
+[recipe.tinned_sluice_catfish.data]
 stat = "stat.cooking"
 level = 45
 xp = 74
@@ -130,7 +130,7 @@ station = "object.cookfire"
 inputs = { "item.raw_sluice_catfish" = 1, "item.fish_tin" = 1 }
 output = "item.tinned_sluice_catfish"
 
-[recipe.tinned_lamp_eel]
+[recipe.tinned_lamp_eel.data]
 stat = "stat.cooking"
 level = 65
 xp = 91
@@ -138,7 +138,7 @@ station = "object.cookfire"
 inputs = { "item.raw_lamp_eel" = 1, "item.fish_tin" = 1 }
 output = "item.tinned_lamp_eel"
 
-[recipe.tinned_old_sturgeon]
+[recipe.tinned_old_sturgeon.data]
 stat = "stat.cooking"
 level = 85
 xp = 112

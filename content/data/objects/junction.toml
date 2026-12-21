@@ -7,7 +7,7 @@ width = 2
 length = 2
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
+data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
     65,
     92,
 ] }
@@ -180,7 +180,7 @@ category = "salvage"
 name = "Cable spool"
 examine = "Wound for a job that never got a date."
 options = ["Salvage"]
-gather = { stat = "stat.salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [
+data.gather = { stat = "stat.salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [
     70,
     94,
 ] }

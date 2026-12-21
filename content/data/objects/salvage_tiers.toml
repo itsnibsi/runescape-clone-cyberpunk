@@ -9,7 +9,7 @@ width = 2
 length = 2
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { stat = "stat.salvaging", level = 30, xp = 51, item = "item.gear_set", tool = "item.cutting_torch", chance = [
+data.gather = { stat = "stat.salvaging", level = 30, xp = 51, item = "item.gear_set", tool = "item.cutting_torch", chance = [
     80,
     95,
 ] }
@@ -23,7 +23,7 @@ width = 6
 length = 3
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { stat = "stat.salvaging", level = 40, xp = 57, item = "item.armour_plate", tool = "item.cutting_torch", chance = [
+data.gather = { stat = "stat.salvaging", level = 40, xp = 57, item = "item.armour_plate", tool = "item.cutting_torch", chance = [
     80,
     95,
 ] }
@@ -37,7 +37,7 @@ width = 8
 length = 4
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { stat = "stat.salvaging", level = 50, xp = 63, item = "item.servo_motor", tool = "item.hydraulic_spreader", chance = [
+data.gather = { stat = "stat.salvaging", level = 50, xp = 63, item = "item.servo_motor", tool = "item.hydraulic_spreader", chance = [
     80,
     95,
 ] }
@@ -51,7 +51,7 @@ width = 2
 length = 2
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { stat = "stat.salvaging", level = 60, xp = 70, item = "item.capacitor_bank", tool = "item.hydraulic_spreader", chance = [
+data.gather = { stat = "stat.salvaging", level = 60, xp = 70, item = "item.capacitor_bank", tool = "item.hydraulic_spreader", chance = [
     80,
     95,
 ] }
@@ -65,7 +65,7 @@ width = 8
 length = 4
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { stat = "stat.salvaging", level = 70, xp = 78, item = "item.coil_winding", tool = "item.thermal_lance", chance = [
+data.gather = { stat = "stat.salvaging", level = 70, xp = 78, item = "item.coil_winding", tool = "item.thermal_lance", chance = [
     80,
     95,
 ] }
@@ -79,7 +79,7 @@ width = 3
 length = 3
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { stat = "stat.salvaging", level = 80, xp = 86, item = "item.logic_board", tool = "item.thermal_lance", chance = [
+data.gather = { stat = "stat.salvaging", level = 80, xp = 86, item = "item.logic_board", tool = "item.thermal_lance", chance = [
     80,
     95,
 ] }
@@ -93,7 +93,7 @@ width = 7
 length = 2
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { stat = "stat.salvaging", level = 90, xp = 95, item = "item.turbine_blade", tool = "item.thermal_lance", chance = [
+data.gather = { stat = "stat.salvaging", level = 90, xp = 95, item = "item.turbine_blade", tool = "item.thermal_lance", chance = [
     80,
     95,
 ] }
@@ -107,7 +107,7 @@ width = 8
 length = 4
 blocks_projectiles = true
 options = ["Salvage"]
-gather = { stat = "stat.salvaging", level = 99, xp = 105, item = "item.sealed_core", tool = "item.thermal_lance", chance = [
+data.gather = { stat = "stat.salvaging", level = 99, xp = 105, item = "item.sealed_core", tool = "item.thermal_lance", chance = [
     80,
     95,
 ] }

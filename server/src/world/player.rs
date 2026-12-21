@@ -3,7 +3,6 @@
 use super::combat::Creature;
 use super::interaction::Action;
 use super::scene::ObjectKey;
-use super::skills::Work;
 use serde::{Deserialize, Serialize};
 use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
@@ -151,8 +150,6 @@ pub struct Player {
     pub skills_dirty: bool,
     /// Synced vars the client has yet to be told about.
     pub vars_dirty: BTreeSet<u32>,
-    /// What they are busy at.
-    pub work: Option<Work>,
     /// What onlookers were last told they are working at.
     pub work_sent: Option<TileCoord>,
     /// The tile a script has them shown working at (`animate`), until its run ends.

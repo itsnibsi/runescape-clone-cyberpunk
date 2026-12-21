@@ -13,7 +13,8 @@ pub const ICON_SIZE: u32 = 64;
 pub fn recipe_cycles(defs: &Defs) -> Vec<Diagnostic> {
     // item -> (recipe, inputs) for every way to make it.
     let mut made: BTreeMap<&str, Vec<(&str, Vec<&str>)>> = BTreeMap::new();
-    for (key, recipe) in &defs.recipes {
+    let makes: Vec<_> = defs.makes().collect();
+    for (key, recipe) in &makes {
         let inputs = recipe.inputs.keys().map(String::as_str).collect();
         made.entry(recipe.output.as_str())
             .or_default()
@@ -131,7 +132,7 @@ mod tests {
 
     fn recipe(name: &str, input: &str, output: &str) -> String {
         format!(
-            "[recipe.{name}]\nstat = \"stat.fabrication\"\nlevel = 1\nxp = 1\nstation = \"object.bench\"\n\
+            "[recipe.{name}.data]\nstat = \"stat.fabrication\"\nlevel = 1\nxp = 1\nstation = \"object.bench\"\n\
              inputs = {{ \"item.{input}\" = 1 }}\noutput = \"item.{output}\"\n"
         )
     }

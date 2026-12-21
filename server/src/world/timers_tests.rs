@@ -6,16 +6,17 @@
 
 use super::demo::open_map;
 use super::player::ConnId;
-use super::scene::{Gather, ItemInfo, Movement, NpcLife, Scene, SceneNpc};
+use super::scene::{ItemInfo, Movement, NpcLife, Scene, SceneNpc, WorkSpot};
+use super::work_fixture::{id_of, shipped_and};
 use super::*;
 use crate::harness::TestWorld;
 use crate::script::{ScriptHost, ScriptSource};
 use shared::collision::CollisionFlags;
 use shared::content::Content;
 use shared::protocol::{ClientMessage, ServerMessage};
-use shared::stats::StatId;
 
-const FISH: u32 = 13;
+/// `item.raw_eel`.
+const FISH: u32 = 18;
 const SPOT: u32 = 1;
 const MOVED: &str = "The fish have moved on.";
 const BEAT: u32 = TICKS_PER_BEAT as u32;
@@ -54,13 +55,9 @@ fn spot(home: TileCoord, places: &[TileCoord]) -> SceneNpc {
         options: vec!["Fish".into()],
         life: NpcLife {
             movement: Movement::Places(places.to_vec()),
-            gather: Some(Gather {
-                stat: StatId::FISHING,
-                level: 1,
-                xp: 1,
-                item: FISH,
-                tool: None,
-                chance: [100, 100],
+            work: Some(WorkSpot {
+                option: "Fish".into(),
+                moved: Some(MOVED.into()),
             }),
             ..NpcLife::default()
         },
@@ -95,7 +92,11 @@ fn world_with(spots: Vec<SceneNpc>, code: &str) -> TestWorld {
         ..WorldConfig::default()
     };
     let mut w = TestWorld::with_scene(cfg, map, scene);
-    w.world.set_scripts(host(code));
+    assert_eq!(id_of("item.raw_eel"), FISH);
+    let gather = "gather = { stat = \"stat.fishing\", level = 1, xp = 1, item = \"item.raw_eel\", \
+                  chance = [100, 100] }";
+    w.world
+        .set_scripts(shipped_and(&[("npc.fishing_spot", gather.into())], code));
     w
 }
 

@@ -1,10 +1,9 @@
 use super::demo::open_map;
 use super::player::ConnId;
-use super::scene::{Gather, Record, Scene, VarInfo};
+use super::scene::{Record, Scene, VarInfo};
 use super::*;
 use crate::harness::TestWorld;
 use shared::protocol::{ClientMessage, ServerMessage};
-use shared::stats::StatId;
 
 const ERRAND: u32 = 3;
 
@@ -112,12 +111,11 @@ fn a_minute_in_the_world_is_counted() {
     assert_eq!(w.world.var(id, 7, 0), 1);
 }
 
-/// The life record: the engine counts what a character has done, in vars of its own.
+/// The life record: the engine counts what only it sees happen, in vars of its own.
 #[test]
-fn gathering_and_being_knocked_out_go_on_the_record() {
+fn being_knocked_out_goes_on_the_record() {
     let scene = Scene {
         record: Record {
-            gathered: Some(11),
             knocked_out: Some(12),
             ..Default::default()
         },
@@ -127,18 +125,6 @@ fn gathering_and_being_knocked_out_go_on_the_record() {
     let c = w.join();
     w.beats(1);
     let id = w.world.player_for(c).unwrap();
-    let gather = Gather {
-        stat: StatId::FISHING,
-        level: 1,
-        xp: 10,
-        item: 5,
-        tool: None,
-        chance: [100, 100],
-    };
-    let mut out = Vec::new();
-    w.world.take_gathered(id, &gather, &mut out);
-    w.world.take_gathered(id, &gather, &mut out);
-    assert_eq!(w.world.var(id, 11, 0), 2);
     assert_eq!(w.world.var(id, 12, 0), 0);
     w.world.knock_out(id);
     assert_eq!(w.world.var(id, 12, 0), 1);

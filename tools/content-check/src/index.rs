@@ -159,7 +159,7 @@ name = "Bench"
 examine = "Sturdy."
 model = "b.tscn"
 options = ["Fabricate"]
-[recipe.table]
+[recipe.table.data]
 stat = "stat.fabrication"
 level = 1
 xp = 5

@@ -1,6 +1,7 @@
 //! Quest skill checks: how long it takes to reach what a quest's `requires` lines ask of the skills.
 //! The lines are journal text, so a requirement is read from "<StatId> <level>" in them.
 
+use crate::Rules;
 use crate::chain::Catalog;
 use crate::progression::{methods, plan, report};
 use serde_json::{Value, json};
@@ -32,7 +33,12 @@ pub fn requirements(lines: &[String]) -> BTreeMap<StatId, u8> {
 }
 
 /// What reaching each requirement costs from `have` (levels not listed start at 1).
-pub fn report_for(defs: &Defs, quest: &str, have: &BTreeMap<StatId, u8>) -> Result<Value, String> {
+pub fn report_for(
+    rules: &Rules,
+    defs: &Defs,
+    quest: &str,
+    have: &BTreeMap<StatId, u8>,
+) -> Result<Value, String> {
     let def = defs
         .quests
         .get(quest)
@@ -48,7 +54,7 @@ pub fn report_for(defs: &Defs, quest: &str, have: &BTreeMap<StatId, u8>) -> Resu
             continue;
         }
         let found = methods(defs, skill);
-        let steps = plan(&found, skill, from, to);
+        let steps = plan(rules, &found, skill, from, to)?;
         let doc = report(skill, from, to, &found, &steps);
         let minutes: f64 = steps.iter().map(|s| s.minutes).sum();
         total += minutes;
@@ -98,14 +104,17 @@ mod tests {
 
     #[test]
     fn the_real_crossing_asks_for_salvaging_and_a_head_start_removes_it() {
+        let rules = Rules::load(std::path::Path::new("../../content")).expect("scripts load");
         let defs = shared::content::load_defs(std::path::Path::new("../../content"))
             .expect("content loads");
-        let cold = report_for(&defs, "quest.crossing", &BTreeMap::new()).expect("it is a quest");
+        let cold =
+            report_for(&rules, &defs, "quest.crossing", &BTreeMap::new()).expect("it is a quest");
         let row = &cold["skill_checks"][0];
         assert_eq!(row["skill"], "Salvaging");
         assert_eq!(row["level"], 5);
         assert!(row["minutes"].as_f64().unwrap() > 0.0);
         let warm = report_for(
+            &rules,
             &defs,
             "quest.crossing",
             &BTreeMap::from([(StatId::SALVAGING, 5)]),
@@ -113,6 +122,6 @@ mod tests {
         .expect("quest");
         assert_eq!(warm["skill_checks"][0]["already"], true);
         assert_eq!(warm["total_minutes"], 0.0);
-        assert!(report_for(&defs, "quest.nope", &BTreeMap::new()).is_err());
+        assert!(report_for(&rules, &defs, "quest.nope", &BTreeMap::new()).is_err());
     }
 }

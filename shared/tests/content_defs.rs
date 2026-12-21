@@ -2,7 +2,7 @@
     clippy::unwrap_used,
     reason = "test code: a panic is the failure report"
 )]
-use shared::content::{ContentError, Defs, VarValue, VarbitDef, load_defs};
+use shared::content::{ContentError, Defs, VarValue, VarbitDef, gather_of, load_defs, make_of};
 use std::fs;
 use tempfile::TempDir;
 
@@ -436,7 +436,7 @@ const WORK_STATS: &str = "[stat.salvaging]\nname = \"S\"\norder = 0\ndata = { ga
 fn gathering(gather: &str, option: &str) -> String {
     format!(
         "{WORK_STATS}[item.scrap]\n{NAMED}\n[item.bar]\n{NAMED}\n[object.heap]\n{NAMED}model = \"h.tscn\"\n\
-         options = [\"{option}\"]\ngather = {{ {gather} }}\n"
+         options = [\"{option}\"]\ndata.gather = {{ {gather} }}\n"
     )
 }
 
@@ -446,7 +446,9 @@ const HEAP: &str = "stat = \"stat.salvaging\", level = 5, xp = 20, item = \"item
 #[test]
 fn what_can_be_gathered_is_read_from_objects_and_npcs() {
     let defs = load(&[("a.toml", &gathering(HEAP, "Salvage"))]).unwrap();
-    let gather = defs.objects["object.heap"].gather.as_ref().unwrap();
+    let gather = gather_of(&defs.objects["object.heap"].data)
+        .unwrap()
+        .unwrap();
     assert_eq!(
         (gather.stat.as_str(), gather.level, gather.xp),
         ("stat.salvaging", 5, 20)
@@ -457,12 +459,12 @@ fn what_can_be_gathered_is_read_from_objects_and_npcs() {
 
     let spot = format!(
         "{WORK_STATS}[item.fish]\n{NAMED}\n[npc.spot]\n{NPC}options = [\"Fish\"]\nin_water = true\n\
-         gather = {{ stat = \"stat.fishing\", level = 1, xp = 15, item = \"item.fish\", chance = [50, 90] }}\n"
+         data.gather = {{ stat = \"stat.fishing\", level = 1, xp = 15, item = \"item.fish\", chance = [50, 90] }}\n"
     );
     let defs = load(&[("a.toml", &spot)]).unwrap();
     let npc = &defs.npcs["npc.spot"];
     assert!(npc.in_water);
-    assert_eq!(npc.gather.as_ref().unwrap().tool, None);
+    assert_eq!(gather_of(&npc.data).unwrap().unwrap().tool, None);
 }
 
 #[test]
@@ -487,7 +489,7 @@ fn gathering_rules_are_enforced() {
 fn making(recipe: &str, option: &str) -> String {
     format!(
         "{WORK_STATS}[item.scrap]\n{NAMED}\n[item.knife]\n{NAMED}\n[item.ash]\n{NAMED}\n[object.bench]\n{NAMED}\
-         model = \"b.tscn\"\noptions = [\"{option}\"]\n[recipe.knife]\n{recipe}\n"
+         model = \"b.tscn\"\noptions = [\"{option}\"]\n[recipe.knife.data]\n{recipe}\n"
     )
 }
 
@@ -497,7 +499,7 @@ const KNIFE: &str = "stat = \"stat.fabrication\"\nlevel = 5\nxp = 20\nstation = 
 #[test]
 fn recipes_are_read() {
     let defs = load(&[("a.toml", &making(KNIFE, "Fabricate"))]).unwrap();
-    let recipe = &defs.recipes["recipe.knife"];
+    let recipe = make_of(&defs.recipes["recipe.knife"].data).unwrap();
     assert_eq!(
         (recipe.stat.as_str(), recipe.level, recipe.xp),
         ("stat.fabrication", 5, 20)
@@ -512,7 +514,8 @@ fn recipes_are_read() {
     let meal = KNIFE.replace("fabrication", "cooking")
         + "\nburns = { item = \"item.ash\", chance = 40, stops = 15 }";
     let defs = load(&[("a.toml", &making(&meal, "Cook"))]).unwrap();
-    let burns = defs.recipes["recipe.knife"].burns.as_ref().unwrap();
+    let recipe = make_of(&defs.recipes["recipe.knife"].data).unwrap();
+    let burns = recipe.burns.as_ref().unwrap();
     assert_eq!(
         (burns.item.as_str(), burns.chance, burns.stops),
         ("item.ash", 40, 15)

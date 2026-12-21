@@ -1,9 +1,9 @@
 //! Progression Lab: how many turns and how much time a skill's levels take, from the content's gathers and recipes,
 //! the XP curve and the same chance formulas the server rolls with.
 
+use crate::Rules;
 use serde_json::{Value, json};
 use shared::content::Defs;
-use shared::skills::{burn_chance, gather_chance};
 use shared::stats::StatId;
 use shared::xp::{MAX_LEVEL, xp_for_level};
 
@@ -27,28 +27,27 @@ pub struct Method {
 }
 
 impl Method {
-    /// XP a turn is worth on average for someone at `level`.
-    pub fn xp_per_turn(&self, level: u8) -> f64 {
+    /// XP a turn is worth on average for someone at `level`, by the chances of the game's own scripts.
+    pub fn xp_per_turn(&self, rules: &Rules, level: u8) -> Result<f64, String> {
         let works = match self.kind {
-            Kind::Gather(chance) => f64::from(gather_chance(chance, level, self.level)) / 100.0,
+            Kind::Gather(chance) => {
+                f64::from(rules.gather_chance(chance, level, self.level)?) / 100.0
+            }
             Kind::Make(None) => 1.0,
             Kind::Make(Some((chance, stops))) => {
-                1.0 - f64::from(burn_chance(chance, stops, level, self.level)) / 100.0
+                1.0 - f64::from(rules.burn_chance(chance, stops, level, self.level)?) / 100.0
             }
         };
-        works * f64::from(self.xp)
+        Ok(works * f64::from(self.xp))
     }
 }
 
 /// Every way to train `skill` in the content: what its objects and npcs gather, and its recipes.
 pub fn methods(defs: &Defs, skill: StatId) -> Vec<Method> {
-    let objects = defs.objects.iter().map(|(k, d)| (k, d.gather.as_ref()));
-    let npcs = defs.npcs.iter().map(|(k, d)| (k, d.gather.as_ref()));
-    let mut found: Vec<Method> = objects
-        .chain(npcs)
-        .filter_map(|(key, gather)| Some((key, gather?)))
-        .filter(|(_, g)| crate::stats().id(&g.stat) == Some(skill))
-        .map(|(key, g)| Method {
+    let mut found: Vec<Method> = defs
+        .gathers()
+        .filter(|(_, g, _)| crate::stats().id(&g.stat) == Some(skill))
+        .map(|(key, g, _)| Method {
             key: format!("{key} -> {}", g.item),
             level: g.level,
             xp: g.xp,
@@ -56,8 +55,7 @@ pub fn methods(defs: &Defs, skill: StatId) -> Vec<Method> {
         })
         .collect();
     found.extend(
-        defs.recipes
-            .iter()
+        defs.makes()
             .filter(|(_, r)| crate::stats().id(&r.stat) == Some(skill))
             .map(|(key, r)| Method {
                 key: key.clone(),
@@ -86,18 +84,26 @@ pub struct Step {
 const MINUTES_PER_BEAT: f64 = 0.6 / 60.0;
 
 /// The way up from level `from` to `to`, taking the method that pays most XP per beat at each level.
-pub fn plan(methods: &[Method], skill: StatId, from: u8, to: u8) -> Vec<Step> {
+pub fn plan(
+    rules: &Rules,
+    methods: &[Method],
+    skill: StatId,
+    from: u8,
+    to: u8,
+) -> Result<Vec<Step>, String> {
     let beats =
         f64::from(u32::try_from(crate::stats().turn_beats(skill).max(1)).unwrap_or(u32::MAX));
     (from..to.min(MAX_LEVEL))
         .map(|level| {
-            let best = methods
-                .iter()
-                .filter(|m| m.level <= level)
-                .map(|m| (m, m.xp_per_turn(level)))
-                .max_by(|a, b| a.1.total_cmp(&b.1));
+            let mut best: Option<(&Method, f64)> = None;
+            for method in methods.iter().filter(|m| m.level <= level) {
+                let per_turn = method.xp_per_turn(rules, level)?;
+                if best.is_none_or(|(_, most)| per_turn.total_cmp(&most).is_ge()) {
+                    best = Some((method, per_turn));
+                }
+            }
             let needed = f64::from(xp_for_level(level + 1) - xp_for_level(level));
-            match best {
+            Ok(match best {
                 Some((method, per_turn)) if per_turn > 0.0 => {
                     let turns = needed / per_turn;
                     Step {
@@ -115,7 +121,7 @@ pub fn plan(methods: &[Method], skill: StatId, from: u8, to: u8) -> Vec<Step> {
                     turns: f64::INFINITY,
                     minutes: f64::INFINITY,
                 },
-            }
+            })
         })
         .collect()
 }
@@ -148,6 +154,18 @@ pub fn report(skill: StatId, from: u8, to: u8, methods: &[Method], steps: &[Step
 mod tests {
     use super::*;
 
+    fn rules() -> Rules {
+        Rules::load(std::path::Path::new("../../content")).expect("scripts load")
+    }
+
+    fn xp(method: &Method, level: u8) -> f64 {
+        method.xp_per_turn(&rules(), level).expect("a chance")
+    }
+
+    fn plan(methods: &[Method], skill: StatId, from: u8, to: u8) -> Vec<Step> {
+        super::plan(&rules(), methods, skill, from, to).expect("a plan")
+    }
+
     fn gather(level: u8, xp: u32, chance: [u8; 2]) -> Method {
         Method {
             key: format!("gather{level}"),
@@ -160,8 +178,8 @@ mod tests {
     #[test]
     fn a_gather_pays_its_chance_of_its_xp() {
         let m = gather(1, 10, [50, 90]);
-        assert!((m.xp_per_turn(1) - 5.0).abs() < 1e-9);
-        assert!((m.xp_per_turn(21) - 9.0).abs() < 1e-9);
+        assert!((xp(&m, 1) - 5.0).abs() < 1e-9);
+        assert!((xp(&m, 21) - 9.0).abs() < 1e-9);
     }
 
     #[test]
@@ -172,8 +190,8 @@ mod tests {
             xp: 20,
             kind: Kind::Make(Some((40, 11))),
         };
-        assert!((m.xp_per_turn(1) - 12.0).abs() < 1e-9);
-        assert!((m.xp_per_turn(11) - 20.0).abs() < 1e-9);
+        assert!((xp(&m, 1) - 12.0).abs() < 1e-9);
+        assert!((xp(&m, 11) - 20.0).abs() < 1e-9);
     }
 
     #[test]

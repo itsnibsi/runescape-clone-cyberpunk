@@ -1,21 +1,14 @@
 --!strict
 -- Every gathering skill: salvaging a heap, fishing a spot, whatever a stat's `data` names (`gather` the option, `start`
--- and `got` the lines). A turn takes `turn_beats` beats; it brings one of the target's `item` by a chance that rises
--- evenly from `chance[1]` at the level it needs to `chance[2]` twenty levels above. The engine keeps who is busy;
+-- and `got` the lines). What a thing gives is its `data.gather`: a turn takes `turn_beats` beats and brings one of
+-- its `item` by a chance that rises evenly from `chance[1]` at the level it needs to `chance[2]` twenty levels above. The engine keeps who is busy;
 -- walking away, a fight or a spot moving on ends this run through `interrupt`.
 
+local Chances = require("../shared/chances")
 local Words = require("../shared/words")
 
 local TICKS_PER_BEAT = 6
-local CHANCE_SPAN = 20
 local FULL = "Your inventory is full."
-
--- Percent chance a turn brings something.
-local function percent(gather: Gather, level: number): number
-    local above = math.min(math.max(level - gather.level, 0), CHANCE_SPAN)
-    local low, high = gather.chance[1], gather.chance[2]
-    return low + math.max(high - low, 0) * above // CHANCE_SPAN
-end
 
 -- Why this cannot be gathered now, or nil.
 local function problem(gather: Gather): string?
@@ -34,7 +27,7 @@ local function problem(gather: Gather): string?
 end
 
 on_event("work:*", function(e: WorkEvent)
-    local gather = e.gather
+    local gather = def(e.target.def).gather :: Gather?
     if gather == nil then
         return
     end
@@ -54,7 +47,8 @@ on_event("work:*", function(e: WorkEvent)
             message(why)
             return
         end
-        if random(1, 100) <= percent(gather, level_of(gather.stat)) then
+        local chance = gather.chance
+        if random(1, 100) <= Chances.gather(chance[1], chance[2], level_of(gather.stat), gather.level) then
             message(Words.line(stat.got, gather.item))
             if not exchange({ give = { [gather.item] = 1 } }) then
                 return

@@ -157,7 +157,7 @@ pub fn unreachable(map: &WorldMap, defs: &Defs) -> Vec<Diagnostic> {
         let Some(def) = defs.objects.get(&placed.key) else {
             continue;
         };
-        let usable = !def.options.is_empty() || def.gather.is_some();
+        let usable = !def.options.is_empty() || def.data.contains_key("gather");
         let footprint = Footprint::of_object(def, placed.x, placed.y, placed.rot, placed.plane);
         if usable && !approachable(map, &reached, &footprint) {
             flag(&placed.key, placed.x, placed.y, placed.plane, "object");

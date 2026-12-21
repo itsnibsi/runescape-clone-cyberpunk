@@ -68,7 +68,7 @@ The engine raises events of its own, bound with `on_event`:
 | `hit:<npc>`, `hit:player`, `hit:*` | damage landed and the one hit is still standing (a killing blow raises none) | `{ target, source, amount, key }` |
 | `deal:player`, `deal:*` | a player's blow took hit points off, felling blow included | `{ actor, target, amount, tick, key }` |
 | `eat:player` | a player ate food (the engine has taken it and set the delay) | `{ actor, food, heal, key }` |
-| `make:<object key>`, `make:*` | a player asked for something to be made at a station; the run is a work run, ended by the same things | `{ actor, target, recipe, amount, key }` (`amount` is nil for all there is; `recipe` is `{ stat, level, xp, inputs, output, count, burns }`) |
+| `make:<object key>`, `make:*` | a player asked for something to be made at a station; the run is a work run, ended by the same things | `{ actor, target, recipe, amount, direct, key }` (`recipe` is the recipe's key, for `def`; `amount` is nil for all there is; `direct` means an ingredient was used on the station and the window is about to open, so a refusal is not spoken) |
 | `work:<object or npc key>`, `work:*` | a player reached something with a work option (`Salvage`, `Fish`) and a handler is bound; the key names what is worked at, not who works | `{ actor, target, option, key }` (`target` is the object's handle with its place, or the creature's) |
 
 The exact key beats `*`. A creature with a `swing` handler swings through it: the engine still keeps the timer

@@ -92,8 +92,11 @@ mod shop_tests;
 mod skills;
 #[cfg(test)]
 mod skills_tests;
+mod station;
 #[cfg(test)]
 mod work_event_tests;
+#[cfg(test)]
+mod work_fixture;
 #[cfg(test)]
 mod work_golden_tests;
 pub use crowd::GatherSpot;
@@ -143,7 +146,6 @@ use shared::numeric::sat_u32;
 use shared::protocol::{
     ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage, UseTarget,
 };
-use skills::Task;
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -436,7 +438,6 @@ impl World {
         // Before work, so that nobody gets a turn at something that has just gone.
         self.stage_timers(&mut out);
         // Before new actions, so that work started this tick waits its whole turn.
-        self.stage_work(&mut out);
         self.stage_actions(&mut out);
         self.stage_dialogue(&mut out);
         self.stage_runs();

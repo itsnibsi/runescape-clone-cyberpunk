@@ -459,11 +459,19 @@ impl Loader {
 
     fn check_gathering(&mut self) {
         let objects = self.defs.objects.iter();
-        let objects = objects.filter_map(|(k, d)| Some((k, d.gather.as_ref()?, &d.options)));
+        let objects = objects.map(|(k, d)| (k, &d.data, &d.options));
         let npcs = self.defs.npcs.iter();
-        let npcs = npcs.filter_map(|(k, d)| Some((k, d.gather.as_ref()?, &d.options)));
+        let npcs = npcs.map(|(k, d)| (k, &d.data, &d.options));
         let mut problems = Vec::new();
-        for (key, gather, options) in objects.chain(npcs) {
+        for (key, data, options) in objects.chain(npcs) {
+            let gather = match super::work::gather_of(data) {
+                None => continue,
+                Some(Err(why)) => {
+                    problems.push((key.clone(), why));
+                    continue;
+                }
+                Some(Ok(gather)) => gather,
+            };
             for item in [Some(&gather.item), gather.tool.as_ref()]
                 .into_iter()
                 .flatten()
@@ -701,7 +709,14 @@ impl Loader {
     /// What recipes use, make and are made at, once every file is in.
     fn check_recipes(&mut self) {
         let mut problems = Vec::new();
-        for (key, recipe) in &self.defs.recipes {
+        for (key, def) in &self.defs.recipes {
+            let recipe = match super::work::make_of(&def.data) {
+                Ok(recipe) => recipe,
+                Err(why) => {
+                    problems.push((key.clone(), why));
+                    continue;
+                }
+            };
             let mut wrong = |message: String| problems.push((key.clone(), message));
             // Something declared but broken already has its own error.
             let known = |wanted: &str, kind: &str| {
