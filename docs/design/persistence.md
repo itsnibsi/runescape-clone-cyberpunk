@@ -8,20 +8,17 @@ How characters are stored and when. Decisions and reasons: `docs/tech/decisions/
   Times are unix seconds.
 
 ## Snapshot versioning
-`CharacterSnapshot` (`server/src/persist/snapshot.rs`) is what survives logout: position, run energy, the interface layout,
-the pack, what is worn, the bank, fitted implants and their charge, script vars that differ from their default (setting
-one saves at once), XP for every stat (by stat number), the current value of each pool stat below its level (hit points, the pool of Constitution), the recovery cache (`combat.md`), the Line stops walked to
-(`null` knows them all) and what the cutters hold for sale back. A save made during a Line tram ride puts the character at
-the station they were going to.
+`CharacterSnapshot` (`server/src/persist/snapshot.rs`) is what survives logout; its fields are documented there. Setting a
+script var saves at once. A save made during a Line tram ride puts the character at the station they were going to.
 
-**The schema restarted at 1 on 2026-12-21** with the rework: one player, no saves worth keeping, so the 16-step chain was
-deleted and so were the old databases. The machinery stays (`MIGRATIONS` is empty). Rules:
+While the rework runs old saves do not migrate (one player): the schema restarted at 1 on 2026-12-21 and `MIGRATIONS` is
+empty. The machinery stays:
 - Every write stores `CURRENT_SCHEMA`. Unknown extra JSON fields are ignored when reading.
-- **To change the snapshot:** bump `CURRENT_SCHEMA`, add a function `fn(&mut serde_json::Value) -> Result<(), String>` that turns
-  schema *n* into *n + 1* to the end of `MIGRATIONS`, and add a fixture test with a hand-written JSON of the old version. Never
-  edit an old step.
-- An older version migrates forward on load once a step exists. A newer version (`FromFuture`) or unparseable data (`Corrupt`) makes the login fail
-  with `DataUnreadable`; the row is left exactly as it was.
+- **To keep old saves through a change:** bump `CURRENT_SCHEMA`, append a `fn(&mut serde_json::Value) -> Result<(), String>`
+  that turns schema *n* into *n + 1* to `MIGRATIONS`, and add a fixture test with hand-written JSON of the old version.
+  Never edit an old step.
+- A newer version (`FromFuture`) or unparseable data (`Corrupt`) makes the login fail with `DataUnreadable`; the row is
+  left exactly as it was.
 
 ## When saves happen
 | Trigger | Where |
@@ -32,7 +29,9 @@ deleted and so were the old databases. The machinery stays (`MIGRATIONS` is empt
 | Dropping, picking up or being given an item: at once | `World` (`items.rs`) |
 | Each turn of gathering or making, with its items, XP and vars: at once | `World` (`runs.rs`), for `skills/*.luau` |
 | Being knocked out, recovering from the cache or losing it: at once | `World` (`combat.rs`, `cache.rs`) |
+| Fitting or removing an implant, using a charge cell: at once | `World` (`implants.rs`) |
 | Equipping, unequipping, depositing, withdrawing, buying or selling: at once | `World` (`equipment.rs`, `bank.rs`, `shop.rs`) |
+
 Economically important events (trades, Exchange) will save immediately when they exist.
 After a `kill -9` a character is at most one autosave interval (60 s) behind.
 

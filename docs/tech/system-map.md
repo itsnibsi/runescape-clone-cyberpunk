@@ -1,70 +1,79 @@
 # System map
 
-One line per system: what it does, where it lives, design doc. Keep it current.
+One line per system: what it does, where it lives, design doc. Keep it current. Paths are from the repo root;
+`world::x` is `server/src/world/x.rs`, `ui/x.gd` is `client/scripts/ui/x.gd`.
 
-- `shared`: constants, branding, XP curve (`xp`), tile coords (`coords`), collision flags (`collision`), BFS pathfinding (`pathfinding`), protocol skeleton (`protocol`). `shared/`; docs: `docs/design/pathfinding.md`, `docs/tech/protocol.md`.
-- `shared::content`: TOML definitions (items, NPCs, objects, vars, varbits, shops, recipes), validation and the id lock; `tools/content-check` is its CLI; data in `content/`. Docs: `docs/design/content.md`, ADR 0007.
-- Scripting: `content/scripts/server/*.luau` run in `server::script` and ask the world to act (`server::world::dialogue`); vars in `world::vars`; window `client/scripts/ui/dialogue_panel.gd`; typings and content TOML schemas from `content-check` (ADR 0022). NPC timers and moving spots: `world::timers`. Docs: `docs/design/scripting.md`, ADRs 0013 and 0014.
-- `server`: headless server; SQLite migrations (`server/migrations/`, opened by `server/src/persist/sqlite.rs`), Luau scripts (below).
-- `server::persist`: repositories (`AccountRepo`, `CharacterRepo`), versioned `CharacterSnapshot`, persistence actor (ordered, coalescing, retrying); `server::online`: who is logged in. Docs: `docs/design/persistence.md`, ADR 0006.
-- `server::world`: deterministic tick state machine (`World::tick`), player walking, run energy, NPCs (wandering, routes, spoken lines: `world::npc`) and walk-then-act (`world::interaction`, `world::scene`; rule in `shared::reach`; client side `client/scripts/interaction.gd`, `context_menu.gd`, `ui/hover_tip.gd`; `docs/design/interaction.md`); `server::tick`: paced tick thread, `NetEvent` handoff, budget warnings; `server::net`: TCP listener, handshake, per-connection tasks (ADR 0004); `server::world::interest`: per-recipient visibility (radius 40, hysteresis 1, cell grid: ADR 0030); load benchmark `server::loadtest` + `bin/bench_tick` (`docs/tech/performance.md`); `server::harness::TestWorld` steps ticks in tests. Docs: `docs/tech/tick-order.md`.
-- `client-ext`: Rust GDExtension; smoke node `Hello`. `client-ext::session` is the pure-Rust client: `Session` (TCP handshake, reader thread, `ClientEvent`s), `EntityTable` (tick interpolation), `LocalServer` (spawns the server child). `GameConnection` is the polled Godot node over it (ADR 0005); `NameRules` shares the server's name validation with the login screen (`client/scripts/login_screen.gd`). `client/` is the Godot project: `client/scripts/world_view.gd` is the dev world scene (map view, orbit camera, click-to-walk, entity views); `client/scripts/tile_space.gd` maps tiles to world (north is -z).
-- Districts (dense places; the City is the first): drawn by `client/scripts/district/` (`district.gd` from a data file, its parts `traffic`, `rail`, `sky_lanes`, `particles`, `ambient_sound`) with `whole_cutaway.gd`; checked by `server/tests/placement.rs`. The City's data: plan and checks git history, generator `axis_game.py`, models `tools/blender/axis_kit.py`, sounds `tools/audio/city_jingles.py`. Format: `docs/design/maps.md` > District data. Docs: git history.
-- Content workbench: `client/workbench.tscn` and `client/scripts/workbench/`, models and effects on an empty floor with live reload. Docs: `docs/tech/godot-tools.md` > Workbench.
-- Editor tooling: `client/addons/jig/` is a bottom panel that runs `studio` as a child process and shows its JSON (ADR 0023); `tools/studio` is the CLI (ADR 0021).
-- Maps: `content/maps/*.toml`, one file per map square, is the source of the world (no scenes, no exporter since 2026-12-21; in-game editor planned in `docs/plans/2026-12-21-editor-1-spine.md`). Checks in `client/addons/map_export/`. `shared::map` derives collision for the server and `content-check`; the client builds the world from the same files (`client/scripts/map_view.gd`, `ContentLibrary` in `client-ext`); object definitions are the piece catalogue with models in `client/models/`. Docs: `docs/design/maps.md`, ADRs 0008-0009.
-- The first area is the rail-junction town (`content/maps/`, around the origin); design in git history.
-- Interface: movable, tabbed windows resizable from any edge, none hideable for now (`client/scripts/ui/`), edited from the `Esc` screen, which also logs out; the layout is saved with the character as text the server never reads; one steel theme (`ui/ui_theme.gd`, textures from `client/tools/make_ui_textures.gd`). Docs: `docs/design/interface.md`, ADR 0011.
-- Chat: `Say` intent, rules in `shared::chat`, heard by those who see the speaker (`server::world::chat`); box in the Messages window (`client/scripts/chat_box.gd`). Docs: `docs/design/interface.md`.
-- Items: slot container `shared::inventory`; carried and ground items, `::item` and the audit log in `server::world::items`; panel `client/scripts/ui/inventory_panel.gd`, ground items `client/scripts/ground_items.gd`; models from `client/tools/make_item_models.gd`, icons from `render_item_icons.gd`. Docs: `docs/design/items.md`, `economy.md`.
-- Equipment: gear slots `shared::equipment`; equip, unequip and appearance in `server::world::equipment`; panel `client/scripts/ui/equipment_panel.gd`; gear drawn by `client/scripts/character.gd` from `client/models/worn/`. Docs: `docs/design/items.md`, `characters.md`.
-- Stats: declared in `content/data/core/stats.toml` (`shared::stats::StatTable`; `StatId` is a stat's place in it); XP and levels in `server/src/world/skills.rs`. Gathering and making are scripts (`content/scripts/server/skills/`) reading `data.gather` on an object or NPC and `[recipe.*.data]` (the engine's reading of both is `shared/src/content/work.rs`); the Make window is `server/src/world/station.rs`, client `skills_panel.gd`, `make_panel.gd`. Docs: `docs/design/skills.md`, `scripting.md`.
-- Bank: 240 stacking slots at the ticket office; `server::world::bank`, panel `client/scripts/ui/bank_panel.gd`, reach across counters in `shared::reach`. Docs: `docs/design/items.md`, ADR 0012.
-- Settings window, debug overlays and rendering modes: `client/scripts/ui/options_panel.gd`, `preferences.gd`, `dev_overlays.gd`, `dev_render.gd` (kinds of thing are render layers 11 to 15); `::spawn` in `server::world::spawn`, `::hit`/`::hurt`/`::heal`/`::effect`/`::mark`/`::help` in `server::world::devtools`, `::tick` in `server::tick`. Docs: `docs/design/interface.md`.
-- Repro bundles: `::trace capture` (answered by the tick runner, `server::tick`) records via `server::repro`; `studio replay` runs `server/src/bin/replay.rs` over `server::setup::build_world`. Docs: `docs/tech/commands.md`.
-- Balance labs (turn lengths: `StatTable::turn_beats`, from each stat's `data`): `tools/sim` (`studio sim combat|loot|progression`; `chain.rs` walks recipe inputs back to their sources; `quest.rs` costs a quest's skill checks; `verify.rs` rolls seeded kills and gather turns through `World::sample_drops`/`sample_gather` and compares them with the labs) works averages out from the combat scripts' formulas (`ScriptHost::formula`) and the drop weights. World Doctor: `tools/content-check/src/world.rs` (`RB-CONTENT-014`, `RB-WORLD-001`; `studio world-doctor`); anchors `shared::anchors` (`content/anchors.toml`); ladder and stair landings `shared::climb`. UI inspector: `client/scripts/ui_inspector.gd` (`::show ui`).
-- Dev view: `F1` overlay with frame, render, world, server tick, network and process figures (`client/scripts/dev_view.gd`, `dev_graph.gd`; `client-ext::session::meter`). Docs: `docs/design/interface.md`.
-- Shops: data in `content/data/shops.toml`, a shared restocking shelf paid in Scrip; prices in `shared::shop`, `server::world::shop`, panel `client/scripts/ui/shop_panel.gd`. Docs: `docs/design/items.md`, `economy.md`.
-- Minimap: drawn square map from the map files, compass and run orb (`client/scripts/minimap*.gd`). Docs: `docs/design/interaction.md`.
-- Characters: animated CC0 people (`client/scripts/character.gd`, `client/models/characters/`) on one shared skeleton; motion state from `client-ext`. Docs: `docs/design/characters.md`.
-- Versions: `docs/tech/versions.md`. Decisions: `docs/tech/decisions/`.
+## The crates and folders
+| Where | What | Doc |
+|---|---|---|
+| `shared/` | used by server, client extension and tools: constants, branding, `xp`, `coords`, `collision`, `pathfinding`, `protocol`, `content`, `map` | `docs/design/pathfinding.md`, `protocol.md` |
+| `server/` | headless server; the authority on all rules | `tick-order.md` |
+| `client-ext/` | Rust GDExtension: `session` (pure-Rust client: `Session`, `EntityTable` interpolation, `LocalServer` child process), the `GameConnection`, `ContentLibrary` and `NameRules` nodes | ADR 0005 |
+| `client/` | Godot project: `main.gd` (start and smoke modes), `scripts/world_view.gd` (the world scene), `scripts/tile_space.gd` (tiles to world, north is -z), `scripts/ui/` | `docs/design/interface.md` |
+| `content/` | `data/` (TOML definitions), `scripts/server/` (Luau rules), `maps/` (one file per map square), `zones.toml`, `anchors.toml`, `ids.lock`, `schemas/` | `docs/design/content.md` |
+| `tools/` | `studio` (the CLI, ADR 0021), `content-check`, `sim` (balance labs), `blender/` and `audio/` (asset generators) | `commands.md` |
+
+## Server core
+- Tick: `World::tick` in `world::mod` is a deterministic state machine; `server/src/tick.rs` paces it on its own thread and hands over `NetEvent`s (and answers `::tick`, `::trace`, `::speed`). `tick-order.md`, ADRs 0004, 0010.
+- Network: TCP listener and handshake `server/src/net.rs`; wire messages `shared/src/protocol/`; who is logged in `server/src/online.rs`; command line `server/src/cli.rs`; a world from a content folder `server/src/setup.rs`. `protocol.md`.
+- Persistence: repositories, `CharacterSnapshot` and the persistence actor in `server/src/persist/`; migrations `server/migrations/`; what goes into a save `world::save`. `docs/design/persistence.md`, ADR 0006.
+- Interest: who sees what (radius 40, cell grid) `world::interest`, what is sent `world::views`. ADRs 0029, 0030.
+- Load and route benchmarks: `server/src/loadtest.rs`, `server/src/bin/bench_tick.rs`, `bin/bench_route.rs`. `performance.md`.
+- Tests: `server::harness::TestWorld` steps ticks; scenarios in `server/tests/scenarios/*.toml` (`server/src/scenario.rs`); map checks in `server/tests/` (`placement.rs`, `roads.rs`, `market_corner.rs`).
+
+## Scripting and content
+- Scripts: Luau in `content/scripts/server/` asks the world to act; host `server/src/script/` (sandbox, budget, hot reload, API typings), talk side `world::dialogue` and `ui/dialogue_panel.gd`, per-creature runs (swing, hit) `world::runs`, NPC timers `world::timers`. `docs/design/scripting.md`, ADRs 0013, 0014, 0032.
+- Content: definitions, validation and the id lock in `shared/src/content/`; CLI `tools/content-check`, which also writes the script typings and TOML schemas (ADR 0022). ADR 0007.
+- Vars (quest state, varbits): `content/data/core/vars.toml`, `world::vars`.
+- Quests: data `content/data/quests/`, script `content/scripts/server/quests/`; client `ui/journal_panel.gd`, `quest_book.gd`, `tracker_panel.gd`, `quest_card.gd`, `goals.gd`.
+- Zones (safe rectangles): `content/zones.toml`, `shared/src/zones.rs`. ADR 0016.
+- Developer commands: the list is `shared/src/commands.rs`; handled in `world::devtools`, `world::devplay`, `world::spawn`, `world::inspect`. `godot-tools.md`.
+
+## Game systems
+- Walking and interaction: paths `shared/src/pathfinding.rs`, movement and run energy `world::movement`; walk-then-act `world::interaction`, `world::scene`, rule `shared/src/reach.rs`; client `scripts/interaction.gd`, `context_menu.gd`, `ui/hover_tip.gd`. `docs/design/interaction.md`.
+- NPCs: wandering, routes, spoken lines `world::npc`; client `scripts/entity_view.gd`.
+- Combat: rules in `content/scripts/server/combat/` and `shared/combat.luau`; engine `world::combat`; display copies and constants `shared/src/combat.rs`; client `ui/combat_hud.gd`, `scripts/hit_badge.gd`. `docs/design/combat.md`, ADR 0015.
+- Abilities: `content/data/abilities.toml`, `world::abilities`; client `ui/ability_bar.gd`, `ability_book.gd`.
+- Stats and skills: declared in `content/data/core/stats.toml` (`shared/src/stats.rs`); XP and levels `world::skills`. `docs/design/skills.md`.
+- Gathering and making: scripts in `content/scripts/server/skills/` read `data.gather` and `[recipe.*.data]` (engine side `shared/src/content/work.rs`); Make window `world::station`, `ui/make_panel.gd`, `ui/skills_panel.gd`.
+- Containers and items: rows declared in `content/data/core/containers.toml` (`shared/src/containers.rs`, `inventory.rs`); carried and ground items and the audit log `world::items`; `ui/inventory_panel.gd`, `scripts/ground_items.gd`. `docs/design/items.md`, `economy.md`.
+- Equipment: `world::equipment`; `ui/equipment_panel.gd`; worn gear drawn by `scripts/character.gd` from `client/models/worn/`.
+- Implants: `shared/src/implant.rs`, `world::implants`, script `content/scripts/server/npcs/lask.luau`, `ui/implants_page.gd`.
+- Bank: `world::bank`, `ui/bank_panel.gd`. ADR 0012.
+- Shops: `content/data/shops.toml`, prices `shared/src/shop.rs`, `world::shop`, `ui/shop_panel.gd`.
+- Death: the recovery cache `world::cache`, `scripts/recovery_cache.gd`.
+- The Line (trams) and the new-character arrival: `world::ride`, `world::arrival`; `scripts/tram_fleet.gd`, `tram_car.gd`, `intro_cinema.gd`, `ui/departures_panel.gd`, `ride_overlay.gd`.
+- Climbing (ladders, stairs): script `content/scripts/server/objects/climbing.luau`, tool-side mirror `shared/src/climb.rs`.
+- Chat: rules `shared/src/chat.rs`, `world::chat`, `scripts/chat_box.gd`. Text markup: `shared/src/markup.rs`, `scripts/markup.gd`. Names: `shared/src/names.rs`, `scripts/login_screen.gd`.
+
+## World, client and tools
+- Maps: `content/maps/` is the source of the world; `shared/src/map.rs` derives collision; the client builds from the same files (`scripts/map_view.gd`); object definitions are the piece catalogue, models in `client/models/`; checks `client/addons/map_export/`. `docs/design/maps.md`, ADRs 0008, 0009, 0017.
+- Anchors (named places): `content/anchors.toml`, `shared/src/anchors.rs`. ADR 0027.
+- Districts (dense places; the City): `scripts/district/` reading `client/models/city/district.json`; `scripts/whole_cutaway.gd`. `docs/design/maps.md` > District data, ADR 0030 (districts).
+- Characters and creatures: `scripts/character.gd`, `client/models/characters/`, `models/creatures/`. `docs/design/characters.md`.
+- Interface: window manager `ui/window_manager.gd`, `ui_window.gd`, `layout.gd`; theme `ui/ui_theme.gd` (textures `client/tools/make_ui_textures.gd`); layout saved with the character. `docs/design/interface.md`, `ui-elements.md`, ADRs 0011, 0018. Coming: windows and themes as data, `docs/design/ui-format.md` (ADR 0033).
+- Minimap and world map: `scripts/minimap*.gd`, `ui/world_map.gd`.
+- Settings and dev views: `ui/options_panel.gd`, `scripts/preferences.gd`, `dev_view.gd` (`F1`), `dev_overlays.gd`, `dev_render.gd`, `ui_inspector.gd` (`::show ui`), `ui/plan_view.gd` (`::plan`).
+- Workbench and gallery: `client/workbench.tscn` with `scripts/workbench/`; `client/gallery.tscn` with `scripts/gallery/`. `godot-tools.md` > Workbench.
+- Jig (editor panel): `client/addons/jig/`; runs `studio` and shows its JSON. ADRs 0023, 0026.
+- Repro bundles: `server/src/repro.rs`, `server/src/bin/replay.rs` (`studio replay`). `commands.md`.
+- Balance labs: `tools/sim` (`studio sim`); world checks `tools/content-check/src/world.rs`, layout lint `layout.rs`.
+- Item art: `client/tools/make_item_models.gd`, `render_item_icons.gd`, icons in `client/icons/`. Licences: `client/assets/third_party/THIRD_PARTY.md`, `docs/design/assets.md`.
 
 ## Architecture
-| Layer | Choice | Notes |
-|---|---|---|
-| Client engine | **Godot 4.7.x** (stable). Move to 4.8 once it is stable, after reading the migration guide | Forward+ renderer. Desktop only |
-| Client code | **GDScript** for scene and presentation glue; a **Rust GDExtension (godot-rust `gdext`)** for networking, shared logic and the client Luau VM | Keep GDScript thin |
-| Server | **Rust**, standalone headless binary | `tokio` for IO, with a **single-threaded deterministic world tick** inside |
-| Shared code | Rust crate `shared` used by the server **and** the client GDExtension | Protocol, data definitions, pathfinding, collision formats, constants, XP math |
-| Scripting | **Luau on both sides** via `mlua` (feature `luau`) | Server scripts = content; client scripts = interfaces/cutscenes (RuneTek RuneScript/ClientScript split) |
-| Persistence | **`sqlx`, SQLite now, Postgres-ready** | Repository traits; same migrations for both backends where possible |
-| Platforms | Windows, Linux, macOS | CI builds and tests Windows and Linux; macOS is untested until it is re-added (ADR 0020) |
+| Layer | Choice |
+|---|---|
+| Client | Godot 4.8, Forward+, desktop. Thin GDScript; Rust GDExtension (`gdext`, API level 4.7) for networking and shared logic |
+| Server | Rust, headless. `tokio` for IO, a single-threaded deterministic world tick inside |
+| Scripting | Luau through `mlua`, on the server. Client scripts are not built |
+| Persistence | `sqlx`, SQLite now, Postgres-ready behind repository traits |
+| Platforms | CI builds and tests Windows and Linux; macOS is untested (ADR 0020) |
 
-**Always verify current versions** of Godot, `gdext`, `mlua`, `sqlx`, `tokio`, etc. before adding or upgrading
-dependencies. Don't rely on remembered version numbers or APIs; check the docs or crates.io, and record
-the chosen versions in `docs/tech/versions.md`.
+Versions are pinned in `versions.md`; decisions are in `docs/tech/decisions/`.
 
-### Process model
-- **Single-player mode** = the client starts the server binary as a child process on `127.0.0.1` with a
-  local SQLite file, then connects to it like any other client. There is no separate "offline" code path.
-- **Online mode (later)** = the same server binary, Postgres, and an account/login service.
-
-### Server rules
-- **Authoritative.** The client sends *intents* ("walk to tile", "use option 2 on NPC #1234", "activate ability
-  slot 3"). The server validates everything. Never trust client positions, timings, item counts or damage.
-- **Tick loop.** Fixed **100 ms** server tick; game pacing is counted in **beats** of 6 ticks (600 ms). Each
-  character has its own timers, so what it asks for starts on the next tick (ADR 0010). Within a tick, processing runs in a fixed, documented order
-  (`docs/tech/tick-order.md`): input queue → scripts and timers → movement → combat → NPC AI → world updates →
-  persistence flush scheduling → outbound sync. Deterministic for a given input and RNG seed.
-- **RNG.** One seedable RNG per world (plus per-system streams if needed), so tests and replays are
-  reproducible.
-- **Time is measured in ticks.** All gameplay durations (cooldowns, respawns, skilling delays, poison, buffs)
-  are whole numbers of ticks, never wall-clock milliseconds. Content data states them in beats.
-- **Interest management.** Players receive updates only for entities in view range (RS-style ~15-tile radius,
-  tunable). Build it now, even for single player.
-
-### Client rules
-- The client is a **renderer and an input device**. It should feel responsive despite the tick: it may show a result
-  early (a walk animation, the destination mark, an item dragged to another slot), and the server's answer always wins.
-- Movement **interpolates** between tick positions so it looks smooth while staying tick-true.
-- All gameplay-relevant state comes from server messages.
+- **Single-player** is the client starting the server binary as a child process on `127.0.0.1` with a local SQLite file.
+  There is no offline code path.
+- **The server is authoritative.** The client sends intents and never states positions, timings, counts or damage.
+- **Ticks** are 100 ms, a beat is 6 ticks; all gameplay time is whole ticks, content states beats. One seeded RNG per
+  world. The order within a tick is in `tick-order.md`.
+- **The client** may show a result early; the server's answer wins. Movement interpolates between tick positions.

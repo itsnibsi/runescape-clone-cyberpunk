@@ -1,11 +1,15 @@
 # Docs map
 
+New here: the root `README.md` says how to run and check the game, `guides/README.md` how to add to it.
+
 Read `STATUS.md` first, then only the one file below that answers your question. Find code through
-`tech/system-map.md` (one line per system: what, where, which doc) rather than by browsing. Big files have a
-section index at the top: read that section, not the whole file. Finished plans are deleted; git history is the archive.
+`tech/system-map.md` (one line per system: what, where, which doc) rather than by browsing. For a big file, grep its
+headings and read only that section. Finished plans are deleted; git history is the archive.
 
 | File | Answers | Read when |
 |---|---|---|
+| `guides/README.md` | How to do common jobs | adding or changing something |
+| `vision.md` | What the game is meant to be | judging whether something belongs |
 | `STATUS.md` | Where we are, what's next, what waits for the user | every session, first |
 | `tech/rework-audit.md` | The rework: what is engine, script, frozen or deleted | any structural change |
 | `strategy.md` | Why the foundation reset (older; the rework plan supersedes its roadmap) | before reopening a direction |
@@ -16,7 +20,7 @@ section index at the top: read that section, not the whole file. Finished plans 
 | `tech/system-map.md` | Every system: what it does, its code, its doc | finding code; adding a system |
 | `tech/workflow.md` | WIP limit, commit per step, playtest pack, decisions, parallel sessions, art loop | starting a feature; ending a session |
 | `tech/commands.md` | The commands you use daily | running, testing, checking |
-| `tech/godot-tools.md` | Raw Godot runs, screenshots, map export, art pipeline | screenshots, exporting maps, item art |
+| `tech/godot-tools.md` | Playing, dev commands, places, screenshots, workbench, Godot runs | playing, screenshots, item art |
 | `tech/quality.md` | The code bar: lints, tests, review, what CI runs | writing or reviewing code |
 | `tech/cast-audit.md` | Every numeric cast site and its verdict; the five lints and the helpers in `shared::numeric` | adding a cast; changing item, XP, money or coordinate maths |
 | `tech/performance.md` | Tick benchmark (`bench_tick`), numbers before and after, scale ceiling, risks | touching anything per-tick; adding load |
@@ -27,6 +31,7 @@ section index at the top: read that section, not the whole file. Finished plans 
 | **design/** (one per system) | | |
 | `design/interface.md` | Windows, panels, theme, gallery | client UI work |
 | `design/ui-elements.md` | Element kinds and their states | a new panel or widget |
+| `design/ui-format.md` | Windows and themes as data (being built: ADR 0033) | the interface plan |
 | `design/interaction.md` | Hover, click, menus, walking to things | input and cursor behaviour |
 | `design/items.md` / `economy.md` | Inventory, equipment, bank, shops; sinks and sources | item or price changes |
 | `design/skills.md` / `progression-ladders.md` / `grind.md` / `combat.md` | Skills, XP, recipes; combat maths | gameplay numbers |
@@ -35,6 +40,7 @@ section index at the top: read that section, not the whole file. Finished plans 
 | `design/persistence.md` | Saves, migrations, audit | anything stored |
 | `design/models.md` | How a model is made and reviewed, grey to approved | a new model or variant |
 | `design/assets.md` / `characters.md` | Art look, pipeline, licences; character kit | art and models |
+| `design/art-wishlist.md` | Items and things still drawn with a stand-in | picking what to model next |
 | **world/** (lore; tone and names are the user's call) | | |
 | `world/world.md` | Tone, look, the short version | any text, quest or area |
 | `world/art-direction.md` | How the world should look: premise, three tech layers, palette, lighting, factions, regions | any art, model, area or UI look decision |

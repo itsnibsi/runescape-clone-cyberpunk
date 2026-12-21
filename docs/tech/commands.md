@@ -4,28 +4,28 @@ The daily set. Playing, in-game dev commands, screenshots, raw Godot runs, map e
 Content diagnostics and schemas: `docs/design/content.md`. `studio` is `cargo run -q -p studio --` (all of it is
 cross-platform; `--root <dir>` says where the project is). Keep this page short: details go to the owning doc.
 
-## Check (pick by the size of the change; `docs/tech/quality.md`)
-| Command | Does | Time |
-|---|---|---|
-| `studio check --changed` | only the checks the working-tree diff touches (crates, content, Luau, TOML) | seconds to a minute |
-| `studio check` | fmt, clippy `-D warnings`, nextest, doc tests, content-check, plus taplo/stylua/luau-lsp when installed | a few minutes |
-| `studio check --godot` | `cargo build`, then the headless client checks CI's `godot-smoke` job runs: scripts, extension smoke, net (join, walk, restart, resume), world, login, ui, workbench, gallery, Jig model, map exporter tests, maps match scenes and models fit their footprints. Needs Godot 4.8 (`GODOT=<exe>`). Run it when `client/`, `client-ext` or maps changed, and before a push | 3 to 6 minutes |
-| `cargo nextest run -p server` | the inner loop for server work: 642 tests, about 80 s warm (about 110 s with the relink). A single test name after `--` is 2 to 3 s | |
-| `studio check --ci` | the same, a missing tool is a failure | |
-| `studio check --json` | one document `{ok, steps: [{name, status, output, diagnostics?}]}` (the Jig panel uses it) | |
-| `studio godot scripts` | every GDScript compiles (run first after editing GDScript) | ~2 s |
-| `studio godot <mode>` | `jig`, `plugin`, `ui-live`, `ui`, `login`, `gallery`, `workbench`, `world` (needs the server built), `smoke` | seconds |
-| `studio doctor [--strict] [--json]` | installed tools against the CI pins | |
+## Check (pick by the size of the change; `quality.md`)
+| Command | Does |
+|---|---|
+| `studio check --changed` | only the checks the working-tree diff touches (crates, content, TOML, Luau, GDScript). Changes under `tools/sim/` are not picked up: run `cargo test -p sim` |
+| `studio check` | fmt, clippy `-D warnings`, `cargo test --workspace`, content-check, plus taplo (format and schemas), stylua, luau-lsp and cargo-deny when installed |
+| `studio check --godot` | builds server and client extension, then `studio godot` scripts, smoke, net, world, login, ui, workbench, gallery, jig and maps. Needs Godot 4.8 (`GODOT=<exe>`). Run it when `client/`, `client-ext` or maps changed, and before a push |
+| `studio check --ci` | like `check`, but a missing tool is a failure |
+| `studio check --json` | one document `{ok, steps: [{name, status, output, diagnostics?}]}` (the Jig panel uses it) |
+| `studio godot <mode>` | `scripts` (every GDScript compiles; run first after editing GDScript), `smoke`, `net`, `world`, `login`, `ui`, `gallery`, `workbench`, `maps`, `jig`, `plugin`, `ui-live`, `shot`, `arena`, `route` (`godot-tools.md`) |
+| `studio doctor [--strict] [--json]` | installed tools against the CI pins |
 
-`studio godot` stops at the first `SCRIPT ERROR`, parse error or `*_FAIL`, prints one `ok` line or the last 25 lines;
-`GODOT` names the Godot console exe (else `godot` on PATH); `--timeout=N` overrides the limit.
+`studio godot` stops at the first `SCRIPT ERROR`, `ERROR:`, parse error or `*_FAIL`, and prints one `ok` line or the last
+lines of output; `GODOT` names the Godot console exe (else `godot` on PATH); `--timeout=N` overrides the limit.
+CI (`.github/workflows/ci.yml`) runs the tests with `cargo nextest run` plus `cargo test --doc`.
 
 ## Test
 - `studio test` (= `cargo test --workspace`); one crate: `cargo test -p <crate>`; one test: `cargo test -p server <name>`.
+  `cargo nextest run -p server` is a faster loop for server work, if installed.
 - **Scenarios:** `studio test --scenarios [--json] [--verbose] [name...]` runs `server/tests/scenarios/*.toml` on the
   tick-stepped `TestWorld`, each twice (timelines and final saves must match). A scenario is a fixture (`[start]`),
-  ordered `[[step]]`s (`talk`, `use_npc`, `interact`, `make`, `ride`, `equip`, `ability`, `deposit`, `withdraw`,
-  `say`, `relog`, `wait`, ...) and `[[expect]]`s (var, item, banked, worn, xp, charge, cache, pos, said; `after = N`).
+  ordered `[[step]]`s (`talk`, `use_npc`, `interact`, `teleport`, `set_var`, `say`, `make`, `ride`, `equip`, `ability`,
+  `deposit`, `withdraw`, `recover_cache`, `relog`, `wait`; `server/src/scenario.rs`) and `[[expect]]`s (var, item, banked, worn, xp, charge, cache, pos, said; `after = N`).
   Failures print the `[tick/beat]` timeline (`SAY`, `MSG`, `VARS`, `INV`, `STEP`, `SCRIPT` with script cost against
   the 100 000 budget). `cargo test` runs them too.
 - **Chat line:** on a dev build `Tab` after `::` completes the command (whole name when one fits, the shared part when several do, then each further `Tab` cycles the fits).
@@ -46,7 +46,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
   plus encode time; exit 1 if p99 is over 50 ms. Equal `digest` and `out` lines mean two builds behave identically. `docs/tech/performance.md`.
 - **Route benchmark:** `studio bench-route [--json]` (a release build of `server/src/bin/bench_route.rs`) puts a player at Junction,
   Cokeworks, the Highway and Pleasant Acres on the real content, walks 12 tiles at each with every creature alive, and times
-  each tick against the 50 ms budget (average, p99, max, and the `::trace stages` split). Exit code 1 if a stop goes over. First run: worst tick 3.7 ms.
+  each tick against the 50 ms budget (average, p99, max, and the `::trace stages` split). Exit code 1 if a stop goes over. 
   The client half is `studio godot route` (windowed, about a minute, `target/route_client.json`): the same stops plus the market, with the world's
   build, 300 idle frames and a 12-tile walk each, vsync off, overlays at their defaults. It judges p99 <= 16.67 ms and no frame over
   50 ms (`tools/studio/src/route_client.rs`) and also lists draw calls and nodes, the built squares' meshes, lights and shadow casters, and the map-building steps by kind (data, model, input, land, water, objects, attach, free) with count, total and worst time, which says where a long frame came from. `studio bench-route --both` prints the server numbers, then
@@ -56,13 +56,14 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
   given each tick since the server started, with the world's digest at that moment. `studio replay repro/<name>.json` builds the
   same world from `content/` and feeds it the inputs; it passes if the digest matches. A bundle says `complete: false` when
   scripts were reloaded (`::reload` or an edit) or more than 200 000 inputs came in, since a replay cannot follow that. Code:
-  `server/src/repro.rs`, `setup.rs`, `bin/replay.rs`. `::trace stages` prints where the tick's time went since you last asked (input, interaction, movement, combat, npcs, upkeep, views: average and worst, in microseconds; `server/src/world/clock.rs`). The Jig Trace tab drives these (godot-tools.md). Not yet: a screenshot, per-entity trace spans.
+  `server/src/repro.rs`, `setup.rs`, `bin/replay.rs`. `::trace stages` prints where the tick's time went since you last asked (input, interaction, movement, combat, npcs, upkeep, views: average and worst, in microseconds; `server/src/world/clock.rs`). The Jig Trace tab drives these (`godot-tools.md` > Jig Trace tab).
 - Snapshot tests use `insta`: review with `cargo insta review` (or accept by moving `.snap.new` files when it is absent).
 
 ## Build and play
 - `studio build` (server and client extension), or `cargo build -p server -p client-ext`; then F5 in Godot on
-  `client/`, or `studio play [--fast] [--godot <exe>] [game args]` (`--fast` uses the release server, which listens in 0.16 s against 1.4 s for the debug one; imports new assets first, twice, because a fresh checkout needs two passes; after a pull, plain F5 may show pink boxes until
-  the editor or `play` has). `studio edit` opens the editor on `client/`.
+  `client/`, or `studio play [--fast] [--godot <exe>] [game args]` (`--fast` uses the faster-starting release server). `play` imports
+  new assets first (twice: a fresh checkout needs two passes); after a pull, plain F5 may show pink boxes until the editor
+  or `play` has. `studio edit` opens the editor on `client/`.
 - Server alone: `cargo run -p server -- --port 0 [--db <path>|:memory:] [--content <dir>] [--exit-on-stdin-close] [--dev]`
   prints `LISTENING 127.0.0.1:<port>`; `--dev` allows the `::` commands and rereads edited scripts; `RUST_LOG=debug`
   shows per-tick timing.
@@ -70,7 +71,8 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 ## Content
 - `cargo run -p content-check` checks content and scripts; `-- --write` after adding content (ids, typings, schemas);
   `-- --rename <old> <new>`, `-- --retire <key>`; never edit `ids.lock` by hand. `--json`, `--index`, `--quests`.
-- `studio new <item|npc|object|recipe|quest> <name>` writes starter content that passes `content-check`.
+- `studio new <item|npc|object|recipe|quest> <name>` writes starter content that passes `content-check` (into
+  `content/data/<kind>s/unsorted.toml`; a quest also gets a script and a scenario).
 - `studio content-index`, `studio quest-graph`: JSON for the Jig Content and Quests tabs.
 - `studio sim combat npc.feral_dog --attack 10 --strength 10 --defence 8 [--accuracy N --damage N --armour N --speed BEATS --constitution N] [--json]`: hit chances, damage per swing and seconds to win or lose, worked out from the shipped combat scripts' formulas (`combat/formulas.luau`, asked through `ScriptHost::formula`; an average, not a seeded run). `studio sim loot npc.feral_dog`: chance and count per drop, value per kill, kills for even odds. `studio sim progression fabrication --from 1 --to 30 [--json]`: turns and minutes per level, taking the best XP-per-beat method open at each level (gathers and recipes, burns counted; chances are the game scripts' `gather_chance` and `burn_chance` formulas, from `shared/chances.luau`). For recipe skills it adds `materials`: the turns of other skills the recipes eat (a gather costed at the chance it has where it opens, so the slowest case; made inputs walked back to what feeds them), what is only bought or dropped, and `dead_ends`, inputs nothing gathers, makes, sells or drops. Tools and the supplier skill's own level are not counted yet. `studio sim progression --for quest.crossing [--have salvaging=3 ...]`: the time to meet a quest's skill checks, read from "<Skill> <level>" in its `requires` lines (journal text, so only what those say) from the levels given (default 1). `studio sim verify [--seed N --count N]`: rolls that many seeded kills of every placed creature that drops something through the real server (`World::sample_drops`), and compares them with the labs' averages within 5 standard errors. Exit 2 and a list of what drifted if they disagree. Same seed, same answer. Also a unit test in `tools/sim`, so `studio check` runs it. Crate `tools/sim`.
 - Luau types: `luau-lsp analyze --definitions=@server=content/scripts/types/server.d.luau content/scripts/server`.
@@ -79,9 +81,6 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 - `studio plans` lists every plan in `docs/plans/` with its frontmatter status; `studio plans --open` hides done ones.
 
 ## Jig (the Godot editor panel)
-Run Checks (`studio check --json`), Playtest, tool versions and a diagnostics list (double click opens the file at its
-line; other files open with Editor Settings `jig/external_editor`, default `code --goto {file}:{line}`), plus the
-Content, Quests, UI and Trace tabs. ADR 0023, 0024 and 0026.
-
-## Why tests are quick (2026-12-21)
-`Cargo.toml` builds dependencies at `opt-level = 3` and our crates at 1 in the dev profile, with debug assertions kept. Before, one test that loads the shipped content took 15 s (toml, serde and Luau unoptimised); now 2.4 s. The scenario test runs its scenarios on all cores (55 s to 17 s). The first build after a profile change is cold (about 4 min), then it is cached. Warm: clippy 1 s, whole workspace tests about 55 to 65 s.
+Tabs: Overview (Run Checks = `studio check --json`, Playtest, tool versions, a diagnostics list; double click opens the
+file at its line, with Editor Settings `jig/external_editor`, default `code --goto {file}:{line}`), Content, Quests, UI
+and Trace. Code: `client/addons/jig/`. ADR 0023, 0024 and 0026.

@@ -2,8 +2,8 @@
 
 - **Art:** Quaternius "Ultimate Modular Men / Women" (CC0). Both builds share one 62-bone skeleton and the same 24 clips,
   so this is the game's humanoid skeleton: animations and later gear fit both. Art from elsewhere needs retargeting.
-- **Cast:** players are `models/characters/traveller.tscn` (jacket rust orange for you, moss green for others); Mara is
-  `models/characters/worker.tscn`. NPCs name their model in content. A painted variant is a scene instancing a build with
+- **Cast:** players are `models/characters/traveller.tscn` (jacket rust orange for you, moss green for others). NPCs name
+  their model in content; the builds are in `client/models/characters/`. A painted variant is a scene instancing a build with
   `metadata/build` (for stride) and `metadata/paint` (material name to colour); choosing your own is in the backlog.
 - **Code:** `client/scripts/character.gd` loads, repaints by material name and cross-fades clips. `client-ext` reports
   standing, walking or running from the step being drawn (`EntityTable::motion_at`), with 100 ms of grace so a late step
@@ -17,7 +17,7 @@
     pose has the arms straight out, so this is no use for hands.
   - `body_part`: shows a part the build already has. Players' backpack is hidden until a pack is worn.
   - `hair`: `trim` leaves out the hair wholly above `brim` metres; `hide` leaves out all of it.
-- Not yet: action clips (the pack has Interact, Wave, combat), clothing on the body and legs (backlog).
+- Not yet: attack and wave clips (working plays `Interact`), clothing on the body and legs (backlog).
 
 ## Visual families (direction, not built)
 Six broad reads from `../world/art-direction.md` > People, told by silhouette first: scavenger (bulky pack, layers,
@@ -49,5 +49,4 @@ The faction palette shows in signage, paint and one or two worn items, not in re
 ## Cybernetics
 Ordinary people wear ordinary modifications: a repaired hand, a lens, a jaw plate, a spine port, a breathing rig, a
 socket. High-end augmentation is the exception, not the default. Gear attachment points already exist (above), so a
-visible mod is a worn model like any other piece of gear; the implant *system* is in `items.md` and `skills.md` >
-Cybernetics. What is built today has no augmented models: this is a direction for the character pass.
+visible mod is a worn model like any other piece of gear; the implant *system* is in `items.md`. What is built today has no augmented models: this is a direction for the character pass.

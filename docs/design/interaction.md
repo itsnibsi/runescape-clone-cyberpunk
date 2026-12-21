@@ -7,7 +7,7 @@ there is a real choice, ask rather than assume.
 
 ## Client
 Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `ui/hover_tip.gd`, `cursors.gd` (one plain arrow), `message_box.gd`). Chat is in `docs/design/interface.md`.
-- A **target** is a named object or an NPC. Picking is a ray against a box around each model (no physics). Unnamed
+- A **target** is a named object, an NPC or a ground item. Picking is a ray against a box around each model (no physics). Unnamed
   scenery is never a target.
 - **Menu:** options of everything under the cursor (nearest first), Walk here, an Examine per target, Cancel. A combat
   level shows as "(level-N)".
@@ -24,8 +24,7 @@ Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `
   brackets round a person (following them) or an object until it answers (at least 0.6 s). Brackets slide out from the middle
   over 0.18 s on each new click. There is no flag in the world; the minimap still shows one.
 - **Examine** is local: fixed text from the content the client already has.
-- **Ground items** are targets too, with Pick up and Examine, and light up like anything usable. See
-  `docs/design/items.md` for them and for Use.
+- **Ground items** have Pick up and Examine; see `docs/design/items.md` for them and for Use.
 - **Facing:** when an action is answered the server sends `Facing` for the actor (towards the nearest tile of the
   target) and, for an NPC, for the NPC (towards the actor), to everyone who sees them. The client only turns the view.
 
@@ -39,12 +38,12 @@ Code: `client/scripts/minimap.gd`, `minimap_painter.gd`, `minimap_math.gd`.
 - The compass and orb are 32 px and quiet, in the same steel and see-through face as the window frames.
 - Round compass inside the top-left corner (red needle north; click to face north), run orb inside the top-right (percentage over
   a faint running figure, amber while running is on; click or `R`).
-- Under the compass a dim folded-map button (the world map, not built yet; its tooltip says so); under the run orb a plate
-  with the computer's local time, `HH:MM`.
+- Under the compass a folded-map button (the world map, also `M`; `interface.md`); under the run orb a plate with the
+  computer's local time, `HH:MM`.
 - Each map square is painted once, 4 pixels per tile, from the same map data as the world. Objects are drawn by shape,
   category and footprint; rails, the crossing boards and dead trees have their own look; unnamed scenery is left off.
 - Dots: you white, townsfolk yellow, other players blue, and red for a tile with items (under the people); only what
-  the server shows you (15 tiles).
+  the server shows you.
 
 ## Server
 Code: `server/src/world/interaction.rs`, `scene.rs`; reach rule in `shared::reach`.
@@ -59,20 +58,22 @@ Code: `server/src/world/interaction.rs`, `scene.rs`; reach rule in `shared::reac
 - The path goes to the closest in-reach tile. The action fires once you are in reach with no step still under way:
   as the last step ends, or on the next tick if you are already there. With no way there, you walk as near as you can and are told "I can't reach that."
 - A new walk or action replaces the pending one.
-- A script can take over an NPC's option (`docs/design/scripting.md`); Mara's Talk to does. Other replies are placeholders in `interaction.rs`.
+- A script can take over an NPC's or object's option (`docs/design/scripting.md`). Unscripted replies are placeholders in
+  `interaction.rs`.
 - Wall pieces cannot have options yet; `content-check` refuses them until doors exist.
 
 ## People about town
 Code: `server/src/world/npc.rs`; numbers are constants there.
 - Acting on a mover follows it. It stops once you are within 5 tiles, and stays 8 beats after answering.
 - Talk to gives the next of the NPC's lines (`says`), in order, in the message box and over their head. Only the player
-  talking gets it, and nobody speaks unprompted (tried, and dropped as likely to grate). Real dialogue is step 11.
+  talking gets it, and nobody speaks unprompted (tried, and dropped as likely to grate). Scripted conversations are in
+  `scripting.md`.
 
 ## Run energy
 `R` switches between walking and running at once, including on the way somewhere; the destination and any pending action stay.
 Server-held, 0 to 10000 (hundredths of a percent), saved with the character. A beat of running (two tiles) costs 67, taken per tile;
 every beat spent not running returns 45. At zero the run stops until asked for again, and the client switches its toggle off. Values are
-constants in `shared::constants`. Carried weight raises the cost (`items.md`); Parkour does not affect it yet.
+constants in `shared::constants`. Carried weight raises the cost (`items.md`).
 
 ## Intended
 From the project brief: what the game is meant to be. The rest of this file describes what exists.

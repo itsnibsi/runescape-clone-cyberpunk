@@ -1,11 +1,9 @@
 # Items, inventory, equipment, bank, shops and ground items
 
-Old plans are in git history.
-
-Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `client/scripts/ui/inventory_panel.gd`,
-`client/scripts/ground_items.gd`, `server/src/world/equipment.rs`, `shared::containers`,
-`client/scripts/ui/equipment_panel.gd`, `server/src/world/bank.rs`, `client/scripts/ui/bank_panel.gd`, `shared::shop`,
-`server/src/world/shop.rs`, `client/scripts/ui/shop_panel.gd` (`ui/amount_row.gd` is shared with the bank).
+Code: the engine owns containers and every move between them (`shared::inventory`, `shared::containers` from
+`content/data/core/containers.toml`, `server/src/world/{items,equipment,bank,shop}.rs`; shop rules `shared::shop`); client
+`scripts/ground_items.gd` and `scripts/ui/{inventory,equipment,bank,shop}_panel.gd`. Bank and shop rules are due to
+become scripts (`docs/plans/2026-12-22-cut6-bank-shop-equipment.md`).
 
 ## Inventory
 - 28 slots. Slots are fixed; only the items in them are dragged. Onto an empty slot it moves, onto an item they swap.
@@ -30,7 +28,7 @@ Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `cl
   requirements yet.
 - **Ammunition** (the ammo slot, the one `containers.toml` lists under `piles`) is the one thing that stacks when worn: more of the same goes on the pile, and it comes
   off, or out of the bank, all together.
-- Head, main hand, off hand and back show on the character, to others too (`docs/design/characters.md`).
+- Slots listed under `shown` (head, main hand, off hand, back) show on the character, to others too (`characters.md`).
 - Equipping and unequipping save the character at once, with `equip` and `unequip` audit lines.
 
 ## Implants
@@ -47,7 +45,7 @@ dermal and OS core. They stay in you through a death.
   cell. Fitting and removing save at once, with `implant_fit` and `implant_remove` audit lines (`charge` for a cell).
 
 ## Bank
-- Opened by **Bank** at Odile or the ticket window. Walking or acting elsewhere closes it, as do `Esc`
+- Opened by **Bank** at a banker or the ticket window. Walking or acting elsewhere closes it, as do `Esc`
   and the cross.
 - A fixed panel in the middle of the screen: 240 slots, 12 across, on the left; on the right the inventory or the gear,
   by tab. The ordinary Inventory and Equipment windows are shaded (a padlock, the window's name, "Currently
@@ -89,13 +87,12 @@ dermal and OS core. They stay in you through a death.
 - Names stand in a column over each tile, newest on top (a left click takes it). Unstackables of a kind share a line
   (`Scrap steel ×3`), stacks show their size (`Scrip (500)`), and past 6 lines the last says how many more. Labels are
   not clickable.
-- Spawned items (placed in the area scene) are public and return 1 minute after being picked up.
+- Spawned items (placed on the map) are public and return 1 minute after being picked up.
 - Ground items do not survive a server restart.
 
-## The recovery cache
-What a knocked-out player carried waits where they fell: `combat.md`.
-
 ## Content
+What a knocked-out player carried waits where they fell (the recovery cache: `combat.md`).
+
 An item is a table in `content/data/items/` with a `model` under `client/models/`. Gear also has
 `wear = { slot, model }`, whose model (under `client/models/worn/`) is needed in the slots that show.
 
@@ -112,7 +109,7 @@ After adding one:
 the game does for its own local server.
 
 ## Not yet
-Bank tabs, search and placeholders, using items on things, eating, noted items, bonuses and requirements, two-handed and stacking gear, trading.
+Bank tabs and placeholders, using items on other things, noted items, gear requirements, two-handed gear, trading.
 
 ## Intended
 From the project brief: what the game is meant to be. The rest of this file describes what exists.

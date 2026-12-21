@@ -1,13 +1,13 @@
 # Progression ladders (Salvaging, Fishing, Cooking, Fabrication)
 
-Status: **implemented in `content/`, unplaced above the first few rungs, not yet played.** Every name and line below is a
+Status: **implemented and placed in `content/`, not yet played.** Every name and line below is a
 placeholder (`docs/decision-log.md`, 2026-12-21). The problem it fixes and the measurements are in `grind.md`.
 Re-measure with `studio sim progression <skill> --from 1 --to 99` (Cooking and Fabrication also print `materials`).
 
 ## Rules this ladder follows
 1. **A rung changes what you do**, not a number: a new place, a new tool you must make, a new item that opens recipes.
 2. **No gap over 10 levels** in any skill without a new source, recipe or tool.
-3. **Each tier is the best XP choice from the level it opens** (sources are `[80, 95]` percent, so a new tier beats the old
+3. **Each tier is the best XP choice from the level it opens** (sources from 20 up are `[80, 95]` percent, so a new tier beats the old
    one at once; `studio sim` shows it). Methods that stay worse exist for a stated reason (below).
 4. **Skills feed each other at no worse than about 1:3 of time.** A crafter's recipes take about two gathered units per turn, and
    the feeding skill's chance at the level it opens is 70% or more.
@@ -28,44 +28,44 @@ Re-measure with `studio sim progression <skill> --from 1 --to 99` (Cooking and F
 Loop that makes you move between skills: Salvaging 20 → panel cells → Fabrication 20 power packs → (with Cooking 10 oil) Fabrication 30
 cutting torch → Salvaging 30. Fishing 20 needs the Fabrication 20 net; Fishing 30 the Fabrication 30 pot.
 
-## Salvaging (4 beats a turn; 118 h to 99, was 249 h)
-| Level | New | Tool | Gives | Where today |
-|---|---|---|---|---|
-| 1 | Slag heap, service truck | pry bar | scrap steel | placed |
-| 5 | Cable spool, combiner box; tractor | pry bar | copper wire; scrap steel | placed |
-| 10 | Combine harvester | pry bar | scrap steel (30 XP) | placed |
-| 15 | Derailed wagon (46 XP, 70-92%); coke slag (38 XP, 75-95%) | pry bar | scrap steel; spring steel | placed |
-| 20 | Stacked panels (moved here from 10) | pry bar | solar cell | placed |
-| 30 | Gearbox pile | **cutting torch** | gear set | **not placed** |
-| 40 | Armoured hulk | torch | armour plate | not placed |
-| 50 | Crane carcass | **hydraulic spreader** | servo motor | not placed |
-| 60 | Substation cabinet | spreader | capacitor bank | not placed |
-| 70 | Dead transformer | **thermal lance** | coil winding | not placed |
-| 80 | Server stack | lance | logic board | not placed |
-| 90 | Turbine casing | lance | turbine blade | not placed |
-| 99 | Sealed hulk | lance | sealed core (capstone input) | not placed |
+## Salvaging (4 beats a turn; 118 h to 99)
+| Level | New | Tool | Gives |
+|---|---|---|---|
+| 1 | Slag heap, service truck | pry bar | scrap steel |
+| 5 | Cable spool, combiner box; tractor | pry bar | copper wire; scrap steel |
+| 10 | Combine harvester | pry bar | scrap steel (30 XP) |
+| 15 | Derailed wagon (46 XP, 70-92%); coke slag (38 XP, 75-95%) | pry bar | scrap steel; spring steel |
+| 20 | Stacked panels (moved here from 10) | pry bar | solar cell |
+| 30 | Gearbox pile | **cutting torch** | gear set |
+| 40 | Armoured hulk | torch | armour plate |
+| 50 | Crane carcass | **hydraulic spreader** | servo motor |
+| 60 | Substation cabinet | spreader | capacitor bank |
+| 70 | Dead transformer | **thermal lance** | coil winding |
+| 80 | Server stack | lance | logic board |
+| 90 | Turbine casing | lance | turbine blade |
+| 99 | Sealed hulk | lance | sealed core (capstone input) |
 
 Why the duplicates exist: slag heap and service truck, cable spool and combiner box have the same numbers; they are the same rung in
 two regions (the junction and the west). Methods that are never the best XP are kept for the item: the tractor (scrap at 5),
 the coke slag (the surest scrap, 75-95%, for a Fabricator short of it) and the derailed wagon wins on XP at 15-19 and is the only spring steel.
 
-## Fishing (4 beats; 118 h to 99, was 290 h)
-| Level | Spot | Tool | Raw fish | Where today |
-|---|---|---|---|---|
-| 1 | Fishing spot | hand line | canal fish | placed |
-| 5 | Eel run | eel trap | eel | placed |
-| 15 | Deep water | hand line | mudcarp | placed |
-| 20 | Silt shoal | **fish net** | silverfin | not placed |
-| 30 | Lock pool | **cage pot** | ditch crab | not placed |
-| 40 | Outfall | cage pot | sluice catfish | not placed |
-| 50 | Flooded underpass | **longline rig** | underpass pike | not placed |
-| 60 | Settling basin | longline rig | lamp eel | not placed |
-| 70 | Cooling pond | **drift trawl** | pond ray | not placed |
-| 80 | Flooded atrium | drift trawl | old sturgeon | not placed |
-| 90 | Tide gate | drift trawl | brinefin | not placed |
-| 99 | Sunken trench | drift trawl | trench ray | not placed |
+## Fishing (4 beats; 118 h to 99)
+| Level | Spot | Tool | Raw fish |
+|---|---|---|---|
+| 1 | Fishing spot | hand line | canal fish |
+| 5 | Eel run | eel trap | eel |
+| 15 | Deep water | hand line | mudcarp |
+| 20 | Silt shoal | **fish net** | silverfin |
+| 30 | Lock pool | **cage pot** | ditch crab |
+| 40 | Outfall | cage pot | sluice catfish |
+| 50 | Flooded underpass | **longline rig** | underpass pike |
+| 60 | Settling basin | longline rig | lamp eel |
+| 70 | Cooling pond | **drift trawl** | pond ray |
+| 80 | Flooded atrium | drift trawl | old sturgeon |
+| 90 | Tide gate | drift trawl | brinefin |
+| 99 | Sunken trench | drift trawl | trench ray |
 
-## Cooking (3 beats; 59 h to 99, was 163 h, and the fish it needs fell from 621 h to 98 h)
+## Cooking (3 beats; 59 h to 99, and 98 h of fishing)
 Plain dishes: one raw fish each, burning for 10 levels after they open (30% at the start), no burn from the level in the table
 "Stops". From Cooking 10 the fire also renders **fish oil** (2 from 1 canal fish). From 25 a **tinned** dish adds a fish tin: no
 burn, 25% more healing, XP 4 lower so the plain dish wins once it stops burning.
@@ -85,7 +85,7 @@ burn, 25% more healing, XP 4 lower so the plain dish wins once it stops burning.
 | 90 | brinefin | 570 | 99 | |
 | 99 | trench ray | 690 | none | capstone dish |
 
-## Fabrication (4 beats; 50 h to 99, was 79 h, and the salvage it needs fell from 746 h to 134 h)
+## Fabrication (4 beats; 50 h to 99, and 134 h of salvaging)
 Training line (the XP-best recipe from each level; two gathered units a turn at most): eel trap 5, welding mask 15 (now 1 spring + 1
 wire, 100 XP), power pack 20, riveted vest 25, drive unit 30, armour vest 40, servo actuator 50, plate helm 55, heavy cell 60, field
 coil 70, logic module 80, vibro blade 90. Beside it the **tool recipes**, deliberately lower XP so nobody trains on them: fish net
@@ -116,22 +116,14 @@ Dead methods, handled: **nails and charge cells** are never the best XP, and are
 charge. **Pipe length** is now an input of every tool, so it is wanted at 12 and again at 20, 30, 50 and 70. **Eel trap** stays the best
 XP until 14 and is also a tool. **Coke slag** is the surest scrap rather than the best XP.
 
-## Measured feed (`grind.md` has the before and after for every skill)
-Cooking asks Fishing for 98 h against 59 h of its own (1.7), plus 4 h of Salvaging and 3 h of Fabrication for tins. Fabrication asks
-Salvaging for 134 h against 50 h (2.65). Both were 3.8 and 9.4. The sim costs a gather at the chance it has where it opens, so real play is
-better than these figures. Tools and the supplier's own level are still not in the measure.
-
 ## Placement
-Every source above Salvaging 20 and Fishing 15 (`content/data/objects/salvage_tiers.toml`, `npcs/fishing_tiers.toml`) now stands on a map
-(placed 2026-12-21 as scene nodes in `client/areas/`, exported to `content/maps/`). Positions are **placeholders**: tiles were chosen by
-script for free, level ground of the right region, and not looked at in the editor. Move one by editing its node (`Salvage_<key>` /
-`Fish_<key>` under `Objects`) and re-exporting (`maps.md`). Tile = x, y; north is +y.
+Every source stands on a map (`content/data/objects/salvage_tiers.toml`, `npcs/fishing_tiers.toml`). Positions are
+**placeholders**, chosen by script for free level ground and not looked at. Tile = x, y; north is +y.
 - Salvage, west along the Line: gearbox pile 30 (-270, 25), armoured hulk 40 (-420, 20), crane carcass 50 (-520, 20), sealed hulk 99 (-574, -46, the far end).
 - Salvage, east: substation cabinet 60 (330, 20, dead highway), dead transformer 70 (399, 30, outer streets), server stack 80 (464, 31, Pleasant Acres), turbine casing 90 (530, 20, end of the road).
 - Fishing on the canal: silt shoal 20 (100, 10), lock pool 30 (180, 10), outfall 40 (260, 10), flooded underpass 50 (330, 10).
 - Fishing on other water: settling basin 60 (25, 101), cooling pond 70 (232, 114), flooded atrium 80 (510, 95), tide gate 90 (566, 60), sunken trench 99 (-75, 110, west river).
-- The models are borrowed (scrap heap, wreck truck, combine wreck, cable spool, panel stack, rail wagon; deep water, eel run), so the art for the
-  later rungs is a stand-in until the user judges the look.
+- The models are borrowed, so the art for the later rungs is a stand-in until the user judges the look.
 
 ## What to try (playtest)
 1. `::setlevel salvaging 20`, walk west to the stacked panels, salvage: **solar cells** arrive. At level 19 they refuse you.

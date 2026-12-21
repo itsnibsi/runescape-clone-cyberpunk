@@ -1,10 +1,12 @@
 # Skills
 
-Code: the rules are `content/scripts/server/skills/` (`gather.luau`, `make.luau`, the chances in `shared/chances.luau`);
-the engine keeps XP and levels (`server/src/world/skills.rs`, `shared::xp`) and the Make window
-(`server/src/world/station.rs`); client `skills_panel.gd`, `xp_drops.gd`, `ui/make_panel.gd`.
+Code: the rules are scripts (`content/scripts/server/skills/{gather,make}.luau`, chances in `server/shared/chances.luau`)
+and `data` fields (`data/core/stats.toml`, recipes, things gathered from); the engine keeps XP and levels
+(`server/src/world/skills.rs`, `shared::xp`) and the Make window (`server/src/world/station.rs`); client
+`ui/skills_panel.gd`, `ui/xp_drops.gd`, `ui/make_panel.gd`.
 
-Nine skills so far: Salvaging, Fabrication, Fishing and Cooking, and Attack, Strength, Defence, Constitution and Ranged (`combat.md`), levels 1 to 99 on the classic curve. Constitution starts at 10.
+Nine skills so far (`data/core/stats.toml`): Salvaging, Fabrication, Fishing and Cooking, and Attack, Strength, Defence,
+Constitution and Ranged (`combat.md`), levels 1 to 99 on the classic curve. Constitution starts at 10.
 
 ## Who supplies whom
 | Skill | Needs | Gives | Supplies |
@@ -26,12 +28,12 @@ first rungs only.
 
 | Source | Level | XP | Chance % | Tool |
 |---|---|---|---|---|
-| Slag heap | 1 | 15 | 50-90 | pry bar |
-| Cable spool | 5 | 20 | 45-85 | pry bar |
-| Derailed wagon (north of the line, east of the platform) | 15 | 35 | 40-80 | pry bar |
-| Fishing spot | 1 | 15 | 50-90 | hand line |
-| Eel run | 5 | 22 | 45-85 | eel trap |
-| Deep water (west along the canal) | 15 | 40 | 35-75 | hand line |
+| Slag heap | 1 | 15 | 65-92 | pry bar |
+| Cable spool | 5 | 20 | 70-94 | pry bar |
+| Derailed wagon (north of the line, east of the platform) | 15 | 46 | 70-92 | pry bar |
+| Fishing spot | 1 | 15 | 65-92 | hand line |
+| Eel run | 5 | 22 | 60-90 | eel trap |
+| Deep water (west along the canal) | 15 | 36 | 75-95 | hand line |
 
 The pry bar and hand line lie where they are used and Bel sells both. The eel trap cannot be bought, only made.
 
@@ -39,7 +41,7 @@ The pry bar and hand line lie where they are used and Bel sells both. The eel tr
 - Click the workbench (`Fabricate`) or the cookfire (`Cook`), or use an ingredient on it, for the make window: a line per
   recipe with what it takes, dimmed until the level and ingredients are there.
 - Using an ingredient skips the window and makes one when there is nothing to choose: you carry exactly one of it, one
-  recipe at that station takes it, and it can be made now. So a lone raw fish just cooks; scrap steel, which two
+  recipe at that station takes it, and it can be made now. So a lone raw fish just cooks; scrap steel, which several
   recipes take, still asks.
 - A click on a line makes 1, 5, 10 or All, one per turn: 4 beats at the bench, 3 over the fire. Right click offers every
   amount and a typed one.
@@ -52,11 +54,11 @@ The pry bar and hand line lie where they are used and Bel sells both. The eel tr
 | Recipe | Takes | Level | XP | Burns until |
 |---|---|---|---|---|
 | Shiv | 1 scrap steel | 1 | 15 | |
-| Eel trap | 1 scrap steel, 3 copper wire | 5 | 75 | |
-| Welding mask | 2 spring steel, 2 copper wire | 15 | 110 | |
+| Eel trap | 1 scrap steel, 2 copper wire | 5 | 75 | |
+| Welding mask | 1 spring steel, 1 copper wire | 15 | 100 | |
 | Canal fish | 1 raw canal fish | 1 | 15 | 11 |
 | Eel | 1 raw eel | 5 | 22 | 15 |
-| Mudcarp | 1 raw mudcarp | 15 | 40 | 25 |
+| Mudcarp | 1 raw mudcarp | 15 | 50 | 25 |
 
 Recipes are `[recipe.<name>.data]` tables in `content/data/recipes/`: the script reads them with `def`, and
 `content-check` checks their items, station and levels.
@@ -69,11 +71,11 @@ Give an object, or an NPC that stands in the water (`in_water`), the skill's opt
 data.gather = { stat = "stat.salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [45, 85] }
 ```
 
-Place it in the area scene (`docs/design/maps.md`). Fishing spots are NPCs, not objects, so that they can move.
+Place it on a map (`docs/design/maps.md`). Fishing spots are NPCs, not objects, so that they can move.
 
 ## Moving spots
 Every 1 to 3 minutes (`content/scripts/server/skills/fishing_spots.luau`) each spot moves to another of its places,
-watched or not. Each has two more places besides home, set as route stops in the area scene, and never goes where
+watched or not. Each has two more places besides home, set as route stops on the map, and never goes where
 another NPC stands. Whoever was fishing it stops with "The fish have moved on."; whoever was still on the way follows it
 if it is in view. Others see it vanish and, a tick later, appear.
 
@@ -120,5 +122,5 @@ combat level are shown. Virtual levels above 99 are out of scope for now.
 | Support | **Infiltration** | Thieving | pickpocketing, lockboxes, terminals, stalls |
 | Support | **Bounty Hunting** | Slayer | contracts from fixers |
 
-Keep the dependency web explicit in `docs/design/skills.md`: for each skill, list its inputs, outputs and
-which other skills it supplies.
+Keep the dependency web explicit: for each skill, "Who supplies whom" lists its inputs, outputs and which other skills
+it supplies.

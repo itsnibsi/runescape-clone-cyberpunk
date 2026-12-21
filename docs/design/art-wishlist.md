@@ -1,7 +1,7 @@
 # Art wishlist
 
 Everything below works today on a stand-in. The icon of each new item is a **copy of the icon of the model it reuses**
-(`client/icons/<key>.png`); render real ones with the workbench when the model exists.
+(`client/icons/<key>.png`); render real ones when the model exists (`items.md` > Content).
 
 ## Items (all use another item's model)
 | Item | Stands in as | Wants |
@@ -23,7 +23,7 @@ Everything below works today on a stand-in. The icon of each new item is a **cop
 | vibro blade | shiv (worn model) | a blade |
 | Fabricator's apron | canvas pack (worn model) | an apron |
 
-## World (reuse existing models; not on any map yet)
+## World (reuse existing models)
 | Source | Stands in as | Wants |
 |---|---|---|
 | gearbox pile | slag heap | a pile of gearboxes |

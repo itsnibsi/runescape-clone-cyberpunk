@@ -1,15 +1,14 @@
 # Content data
 
 Definitions live in `content/data/**/*.toml`; numeric ids live in `content/ids.lock`. Code, scripts and maps refer to content
-by key (`item.scrap_steel`). The loader is `shared::content`.
+by key (`item.scrap_steel`). The loader is `shared::content`; every field of every kind is in `shared/src/content/defs.rs`
+and the generated schema (below).
 
-Layout: definitions are grouped in a folder per kind, in files by theme (`items/food.toml`, `npcs/acres.toml`,
-`objects/climbing.toml`, `recipes/cooking.toml`; abilities and shops are still single files); engine-wide vars are in
-`core/vars.toml`. Each quest has one file, `quests/<name>.toml`, holding its `[quest.*]` journal and marker tables, its
-`[var.*]`, and any item only that quest uses; the script of the same name is `scripts/server/quests/<name>.luau`. Any file
-may hold any kind, so this is convention, not a rule the loader checks.
-Quest tables: `places` are `[x, y, level]`; list a way there from other levels after the goal. `done` lists, per ending
-(var values with no step), the rewards the quest-complete card shows; the scripts grant them.
+Layout by convention, which the loader does not check: a folder per kind with files by theme (`items/food.toml`,
+`npcs/acres.toml`, `recipes/cooking.toml`); abilities and shops are single files; `core/` holds stats, containers and
+engine-wide vars. A quest is one file, `quests/<name>.toml` (`[quest.*]`, its `[var.*]`, any item only it uses), with the
+script `scripts/server/quests/<name>.luau`. Quest `places` are `[x, y, level]`; list a way there from other levels after
+the goal. `done` lists, per ending, the rewards the quest-complete card shows; the scripts grant them.
 
 ## Format
 The table header gives the kind and name. Names are a lowercase letter followed by lowercase letters, digits or `_`. Files
@@ -24,25 +23,27 @@ weight_g = 900
 tradeable = true
 ```
 
-An item's `actions` are its own options, first one default; Use, Drop and Examine come with every item and are not
-listed. Only Wear and Equip do anything yet, on items with a `wear` table (`docs/design/items.md`).
+An item's `actions` are its own options, the first being what a left click does (`Wear`, `Equip`, `Eat`, `Charge`); Use,
+Drop and Examine come with every item and are not listed.
 
-| Kind | Required | Optional (default) |
+| Kind | Required | Main optional fields (see `defs.rs` for all) |
 |---|---|---|
-| `item` | name, examine | value (0, in Scrip), weight_g (0), stackable (false), tradeable (false), actions ([]), model (none), wear (none: slot, model) |
-| `npc` | name, examine, model | combat_level (none), size (1), options ([]), says ([]), facing (`south`), shop (none; comes with the `Trade` option) |
-| `object` | model | name and examine (both or neither; neither is scenery), category (`misc`), shape (`solid`; or `wall`), width (1), length (1), blocks_walk (true), blocks_projectiles (false), options ([]) |
-| `var` | type: `int` or `bool` | default (0 / false), sync (false) |
+| `item` | name, examine | value (in Scrip), weight_g, stackable, tradeable, actions, model, wear, gear, heal, implant, charge |
+| `npc` | name, examine, model | combat_level, size, options, says, facing, shop (opened by the `Trade` option), in_water, fight, clinic, role |
+| `object` | model | name and examine (both or neither; neither is scenery), category, shape (`solid` or `wall`), width, length, blocks_walk (true), blocks_projectiles, options, reach_over, opening, cleared_by, stop |
+| `var` | type: `int` or `bool` | default, sync |
 | `varbit` | var (key of an `int` var), lsb, msb | |
-| `ability` | name, description, kind (`basic`, `threshold`, `ultimate`), stat (a combat stat key), level (a hitting ability opened by `ranged` needs a gun, any other needs there not to be one) | cooldown (0, beats), hits ([]), accuracy (0), bleed, stun (0), guard, heal (0); `combat.md` |
-| `recipe` | stat, level, xp, station, inputs, output | count (1; more only of what stacks), burns |
-| `shop` | name | stock ([]: item and count, at most 40; tradeable, worth something, not Scrip, once each) |
+| `ability` | name, description, kind | stat, level, cooldown (beats) and its effects (`combat.md`) |
+| `recipe` | a `data` table: stat, level, xp, station, inputs, output | count, burns (`skills.md`) |
+| `shop` | name | stock (item and count: tradeable, worth something, not Scrip, once each), buy_back |
+| `quest` | name, steps | var, stages, journal fields, npc, log, done |
+| `stat`, `container` | declared in `core/stats.toml`, `core/containers.toml`; see the comments there | |
 
 - Do not list `Examine`, `Walk here` or `Cancel`: the client adds them.
 - Varbits of one var must not overlap; bits are 0 to 31. A varbit starts with whatever those bits are in the var's default.
 - Unknown fields are errors. All numbers are integers.
-- Vars are saved with the character once a script sets them (`scripting.md`). They are not sent to the client yet, and
-  scripts cannot reach varbits yet.
+- Vars are saved with the character once a script sets them (`scripting.md`); `sync = true` ones are sent to the client.
+  Scripts cannot reach varbits yet.
 
 ## Everyday commands
 Run from the repository root.
@@ -51,6 +52,7 @@ Run from the repository root.
 |---|---|
 | Check everything (CI does this) | `cargo run -p content-check` |
 | Add content | write the TOML, then `cargo run -p content-check -- --write` and commit it with the lock, the script typings and the schemas (`content/schemas/`) |
+| Reports | `-- --world` (reachability), `--layout [--area ...]`, `--index`, `--quests` |
 | Rename a key | rename it in the TOML, then `-- --rename item.old item.new` |
 | Remove a key | delete it from the TOML, then `-- --retire item.old` |
 
@@ -64,8 +66,9 @@ the other branch's new lines and their `next` bump, then run `--write` again. Id
 may change; ids on `main` may not.
 
 ## Who reads it
-The server loads and checks content before it listens, and refuses to start if anything is wrong. The client and the map
-tools read object definitions and maps through `ContentLibrary` (see `maps.md`). The server and client use NPC and object definitions (examine, options; see `interaction.md`); items are carried and lie on the ground (`items.md`). An NPC's `model` is a scene or glTF under `client/models/` with the clips `Idle`, `Walk` and `Run` (see `characters.md`); `content-check` refuses one that does not exist. Wall objects cannot have options yet.
+The server loads and checks content before it listens, and refuses to start if anything is wrong. The client reads it
+through `ContentLibrary` (`client-ext`). An NPC's `model` is a scene or glTF under `client/models/` with the clips `Idle`,
+`Walk` and `Run` (`characters.md`). Wall objects cannot have options yet.
 
 ## Schemas for the content TOML
 `content/schemas/data.schema.json` (any file under `content/data/`) and `zones.schema.json` are generated from the Rust types by
@@ -75,8 +78,8 @@ settings: `"evenBetterToml.schema.associations": {"content/data/.*\\.toml": "con
 (ADR 0022). By hand: `taplo check --schema file:///<abs path>/content/schemas/data.schema.json "content/data/**/*.toml"`.
 
 ## Diagnostic codes (`content-check --json`)
-Each diagnostic has `code`, `severity` (always `error` for now), `category`, `file`, `key` and `line` (each null when unknown), `message`
-and `action`. A code never changes meaning; new ones go at the end. `line` is the parser's line for syntax errors, else the line of the
+Each diagnostic has `code`, `severity` (always `error` for now), `category`, `file`, `key` and `line` (each null when unknown), `tile`
+(where in the world, when it is about one), `message` and `action`. A code never changes meaning; new ones go at the end. `line` is the parser's line for syntax errors, else the line of the
 key's `[kind.name]` header.
 
 | Code | Category | Meaning |
@@ -117,4 +120,7 @@ New models start in `client/models/drafts/` and move to their real folder once a
 `docs/tech/godot-tools.md` > Workbench. How a model is made and what to check: `models.md`.
 
 ## Free fields (`data`)
-Items, NPCs, objects and stats may carry a `[<key>.data]` table of whole numbers, flags, text, lists and tables (no fractions: write ratios in parts per hundred). The engine ignores it; scripts read it with `def(key).field` (`design/scripting.md`). `key` and `name` are taken. Engine fields stay typed and misspellings of them still fail; only `data` is open. Stats and containers are declared in `data/core/stats.toml` and `containers.toml`.
+Items, NPCs, objects, recipes and stats may carry a `[<key>.data]` table of whole numbers, flags, text, lists and tables
+(no fractions: write ratios in parts per hundred). The engine ignores it, except what it reads to open the make window and
+start work (`shared/src/content/work.rs`); scripts read it with `def(key).field` (`scripting.md`). `key` and `name` are
+taken. Engine fields stay typed and a misspelling of one still fails; only `data` is open.

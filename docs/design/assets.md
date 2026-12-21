@@ -61,11 +61,11 @@ People items (prosthetic forearm, visor band, jaw plate, spine port, pack, badge
 
 ## Where files go
 - Imported assets: `client/assets/third_party/` (inside the project so Godot can load them).
-- Our own source files (`.blend` etc.): `assets/source/`.
+- Our own models are built by the scripts in `tools/blender/` and land in `client/models/` (`models.md`).
 
 ## Dressing a place (the recipe)
-From the market corner the user approved on 2026-12-16. All of it is loose scenery in the area's scene; props come from
-`tools/blender/town_kit.py`.
+From the market corner the user approved on 2026-12-16. All of it is loose scenery in the map files (`maps.md`); props
+come from `tools/blender/town_kit.py`.
 
 - **Against every wall, something.** Along a house front, a prop every 1.5 to 2 m, turned up to 18 degrees, doors left clear.
 - **The ground is never one texture.** Broken paving in front of doors, then flat patches every 2 to 4 tiles (weeds,

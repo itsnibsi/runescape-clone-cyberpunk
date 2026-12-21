@@ -12,23 +12,13 @@ Code: `shared/src/{coords,collision,pathfinding}.rs`.
 - **Unreachable target:** the path leads to the explored tile with the smallest squared distance to the target;
   ties go to the shorter path, then the earlier-discovered tile. `reached = false`. Another plane gives an empty
   path.
-- **Speed:** walk = 1 tile per beat (600 ms), run = 2 (`constants::step_ticks`). Run energy is in `interaction.md`; weight is not modelled yet.
+- **Speed:** walk = 1 tile per beat (600 ms), run = 2 (`constants::step_ticks`). Run energy and weight are in `interaction.md` and `items.md`.
 - **NPCs block NPCs** (server only, not in the collision map; `find_path_avoiding`). A wanderer whose next tile is taken
   drops the walk; a route walker or one going home goes round, and with no way round waits 3 beats and squeezes past.
   A chasing NPC never squeezes. A respawn waits until its tile is free. Players neither block nor are blocked.
 - **Limits:** paths are searched for a 1x1 mover; no doors or other dynamic collision, line of sight.
-- **Performance** (`cargo run --release -p shared --example path_bench`, 1000 iterations each, median per search):
-
-  | Case | Before | After |
-  |---|---|---|
-  | open ground, target 60 tiles away | 3.84 ms | 0.77 ms |
-  | open ground, target 60 diagonal-ish | 3.89 ms | 0.75 ms |
-  | open ground, target outside window | 4.40 ms | 0.78 ms |
-  | sealed pocket target (explores the full window) | 4.49 ms | 0.82 ms |
-
-  The speed-up comes from `CollisionMap::window`, which copies the 128x128 search window's flags once (row spans per
-  map square) into a `FlagWindow`; the BFS then never touches the hash map. A cache inside `CollisionMap::get` was
-  rejected: `get(&self)` would need interior mutability and the map would stop being `Sync`. What remains is the BFS
-  itself (about 16k tiles, mostly diagonal-rule lookups). The server runs at most one search per player per tick, so
-  roughly 60 worst-case searches fit the 50 ms soft budget of a 100 ms tick; fine for the slice. Revisit (smaller window for
-  short targets, early exit, jump-point search) before concurrent players reach the tens.
+- **Performance:** `cargo run --release -p shared --example path_bench`. About 0.8 ms a search in the worst cases
+  (target outside the window or sealed off). `CollisionMap::window` copies the window's flags once into a `FlagWindow`, so
+  the BFS never touches the hash map; a cache inside `CollisionMap::get` was rejected because the map would stop being
+  `Sync`. One search per player per tick. Before many concurrent players: a smaller window for short targets, early exit
+  or jump-point search (`docs/tech/performance.md`).

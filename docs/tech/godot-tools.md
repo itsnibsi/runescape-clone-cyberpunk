@@ -1,20 +1,22 @@
 # Playing, dev commands, screenshots and Godot runs
 
 Section index: Playing · In-game dev commands · Places · Screenshots · The arena · UI gallery · Workbench · Raw Godot runs ·
-Maps and art. `$GODOT` is the Godot console exe; `...` below means `$GODOT`.
+Jig Trace tab · Raw Godot runs · Maps and art. `$GODOT` is the Godot console exe (4.8); `...` below means `$GODOT`.
+`studio` is `cargo run -q -p studio --` (`commands.md`).
 
 ## Playing
-`cargo build -p server -p client-ext`, then open `client/` in Godot and press F5. A login screen asks for a name
+`studio play` (builds, imports, starts), or `cargo build -p server -p client-ext`, then open `client/` in Godot and press F5. A login screen asks for a name
 (remembered in `user://login.cfg`; "Log in automatically" or `-- --name=<name>` skips it); the world opens on a
 database in Godot's user data directory (`-- --db=<path>` overrides). The server path defaults to
 `target/debug/server[.exe]`, content to `content/` (`-- --server=`, `-- --content=`). A second instance joins its own
 server; for two players in one world run `server` yourself and use `GameConnection.connect_to`.
 
-Controls: left click walks or does the first option, right click opens the menu, `R` toggles run, middle-drag, WASD or
-arrows orbit, scroll zooms. Minimap: click walks, scroll zooms, the compass faces north, the orb toggles run. `Enter`
-chats, `Esc` leaves chat or opens the Esc screen (Edit interface). `F1` cycles the dev view (compact, full, off); `F2`,
-`::help` or Esc > Help lists dev commands. Inventory: drag moves, left click does the first option, right click lists
-all. Equipment: left click takes off. Keys `1` to `0`, `-`, `=` use the ability bar.
+Controls: left click walks or does the first option, right click opens the menu, `R` toggles run, `A`/`D` or left/right
+turn the camera, `W`/`S` or up/down tilt it, middle-drag orbits, scroll zooms, `M` opens the world map (keys can be
+rebound in Settings). Minimap: click walks, scroll zooms, the compass faces north, the orb toggles run. `Enter` chats,
+`Esc` leaves chat or opens the Esc screen (Edit interface). `F1` cycles the dev view (compact, full, off); `F2`, `::help`
+or Esc > Help lists dev commands. Inventory: drag moves, left click does the first option, right click lists all.
+Equipment: left click takes off. Keys `1` to `0`, `-`, `=` use the ability bar.
 
 Launching it for the user to test (Claude): build as above, then run `& $env:GODOT --path client` in the background.
 Add `-- --cmd="::tele market"` (or other dev commands) to start them where the new thing is.
@@ -37,8 +39,7 @@ Add `-- --cmd="::tele market"` (or other dev commands) to start them where the n
 - `::arrive` rides in on the cart again, as a new character does on first login. A server started with `SKIP_ARRIVAL` set
   (every `studio godot` run) puts new characters straight at the spawn.
 - `::plan` (client side) shows the world around you from above as a color-coded plan: ground, buildings, cargo, the Line,
-  people, and a pink arrow out of the front of screens, signs, billboards and lamps. A front with a wall in its face and a lamp post in the middle of a street get a red ring, and are printed as `PLAN_WARN:` lines. For holding a place up against its blueprint in git history. `studio godot shot <png> --at=x,y
-  --plan=<tiles across>` saves one.
+  people, and a pink arrow out of the front of screens, signs, billboards and lamps. A front with a wall in its face and a lamp post in the middle of a street get a red ring, and are printed as `PLAN_WARN:` lines. For holding a place up against a plan drawing. `studio godot shot <png> --at=x,y --plan=<tiles across>` saves one.
 - Moving: `::tele 25 17 [level]`, `::tele <place|mark>`, `::home`. `::jump <place|mark>` or `::jump 25 17 [level]` is the same move
   announced a beat ahead (`in=<ticks>` for another notice): the way a clinic return or a metro will work, so the client builds the place
   first; walking calls it off. `::tele` stays instant. Bookmarks: `::mark <name>` saves where you stand, `::marks`
@@ -56,13 +57,17 @@ Add `-- --cmd="::tele market"` (or other dev commands) to start them where the n
 - Once at login (debug builds): `-- --cmd="::tele 476 17;::var crossing 2"` (the Quests tab's Playtest uses it).
 
 ## Places
-Anchors, in `content/anchors.toml` (rebuild after editing; ADR 0027). `::tele`, `--at=` and a scenario's `start.at` take an
-alias (junction, salvage, canal, dog, cokeworks, highway, acres, railyard, arena...), `region.place` (`junction.bank`) or the
-full key; the help window has a button for each. `content-check` fails on an anchor that is walled in or cut off (set
-`isolated = true` for the arena). Bank: ticket office west of the square; Bel's stall just north. Pry bar in the salvage yard, hand
-line on the canal bank; workbench in the salvage yard, cookfire by the canal. Feral dogs around (56, 56) and (66, 57).
-Line stops: junction (board at 21, 42, by the crossing), cokeworks (282, 43), Pleasant Acres (473, 43); rail on y 45, right click
-Departures.
+Anchors are in `content/anchors.toml` (built into the binaries, so rebuild after editing; ADR 0027). `::tele`, `--at=`
+and a scenario's `start.at` take an alias, `region.place` (`junction.bank`) or the full key; the help window has a button
+for each. `content-check` fails on an anchor that is walled in or cut off (`isolated = true` for the arena).
+
+| Region | Aliases |
+|---|---|
+| Junction (start) | `junction`, `salvage` (pry bar, workbench), `canal` (hand line, cookfire), `dog` (feral dogs), `hill`, `pit`, `railyard` |
+| Along the Line | `market`, `cokeworks`, `highway`, `acres` |
+| Grainhold | `grainhold`, `solar`, `siding`, `greenhouse`, `sheep`, `portal`, `parliament`, `elevator`, `lastlight` |
+| City | `city`, `founders`, `undercroft` |
+| Other | `arena`; `intro1`, `intro2` (and their `...end`) for the arrival shots |
 
 ## Screenshots
 While playing (debug builds): `::shot [name] [seconds]` saves the frame (after a delay, if given) to `target/shots/<name>.png`, or under the date and time.
@@ -74,12 +79,13 @@ For a run of its own, prefer the cropped kind (cheaper to look at): `studio godo
   `--window=WxH` (default 1920x1080); `--at=<place>|x,y[,level]`; `--cmd="::spawn feral_dog;::hurt 5"`.
 - `--at=` takes a place or a `::mark` name too; `--cam=yaw,pitch,zoom` (same as `--view=`); `--wait=<s>` settles longer;
   `--seed=<n>` seeds the server (env `JIG_SEED`, dev server only); `--no-ui` hides the interface; `--only=inventory,skills`
-  puts away every other window. `studio godot arena <abs.png> [flags]` is a shot of yourself in the empty arena
+  puts away every other window. Other modes of `studio godot` are listed in `commands.md`. `studio godot arena <abs.png> [flags]` is a shot of yourself in the empty arena
   (`--at=arena --around=self` unless you give your own): `... arena C:/x.png "--cmd=::spawn feral_dog;::hit sure 9"`.
 - Scene flags: `--menu`/`--hover` (aim at Mara), `--view=yaw,pitch,distance`, `--walk=x,y`, `--run`, `--edit`, `--esc`,
   `--chat`, `--items`, `--gear`, `--bank`, `--shop` (`--sell`), `--talk`/`--line`, `--skills` (`--at=41,12`), `--make`
   (`--at=22,22`), `--cache`, `--journal`, `--commands`, `--settings` (`--page=Display`), `--opacity=0.5`,
-  `--show=grid,ids`, `--dev`, `--tram`, `--departures`. Also prints frame and hover cost.
+  `--show=grid,ids`, `--dev`, `--tram`, `--departures`, `--map`, `--fight`, `--abilities`, `--implant`, `--say="::cmd"`,
+  `--select=<name>`. The full list heads `client/scripts/dev_screenshot.gd`. Also prints frame and hover cost.
 - Raw: `... --path client --resolution 1920x1080 -- --screenshot=<file.png> --server=../target/debug/server.exe [flags]`.
 - Give an **absolute path** (relative ones are saved from the launch directory; `../target/...` silently wrote
   nothing). One screenshot at a time, with a timeout; check the file exists before the next. In PowerShell, quote
@@ -105,14 +111,15 @@ Look at a model, character, creature, animation or effect before it is in the ga
   and a set can open from a chosen spot with `"view": [east, south, yaw, pitch, distance]`.
 - Bodies get their clips (pause and scrub) and, for people, what they can wear. The departure effect runs on anything.
 - **It reloads by itself**: saving a `.tscn`, `.glb` or set on the bench swaps it in; saving `tools/make_world_models.gd` or a
-  `tools/blender/*.py` runs that builder first (`<name>_kit.py` writes to `client/models/drafts/<name>/`; `BLENDER` overrides
+  `tools/blender/*.py` runs that builder first (`<name>_kit.py` writes to `client/models/drafts/<name>/`, the town kit to
+  `client/models/town/`; `BLENDER` overrides
   where Blender is found). A broken file or build leaves the last good model up and says why.
 - To put something in front of whoever is at the bench, write its path (as under `models/`, or a set's file name) into
   `client/workbench_sets/show.txt` (git-ignored).
 - A set with `"look": "night"` and `"lights": [[east, up, south, "#colour", energy, range], ...]` is shown after dark, lit only by
   them. `-- --set=<name.json> [--view=east,south,yaw,pitch,distance] [--up=m] [--shot=<absolute.png>] [--after=<s>]` opens or photographs it
-  (`--after` waits longer before the photo, for a set with many models; yaw 0 looks north). `sector1.json` (written by git history)
-  is sector 1 of the City with every prop, lamp and the stair, and a walk grid.
+  (`--after` waits longer before the photo, for a set with many models; yaw 0 looks north). A set with a `"walk"` entry
+  lets you walk around in it (`client/scripts/workbench/walk.gd`).
 - Check: `studio godot workbench` (`WORKBENCH_OK`).
 
 ## Jig Trace tab
@@ -123,23 +130,25 @@ and inputs; Replay runs `studio replay` and says whether the world came out the 
 (ADR 0026). `studio godot ui-live` checks the link against a real session.
 
 ## Raw Godot runs (what `studio godot` and CI run)
-All print a marker and fail instead of hanging (60 s; the world smoke 240 s). Build `client-ext` (and `server` for the
-net and world ones) first; the server path is relative to `client/`.
-| Run | Marker |
-|---|---|
-| `... --headless --path client -- --quit-after-smoke` | `EXT_OK:<name>` |
-| `... --headless --path client -- --quit-after-net-smoke --server=../target/debug/server.exe` | `NET_OK`, `PERSIST_OK` |
-| `... -- --quit-after-world-smoke --server=...` | `WORLD_OK` |
-| `... -- --quit-after-login-smoke` / `--quit-after-ui-smoke` / `--quit-after-gallery-smoke` | `LOGIN_OK` / `UI_OK` / `GALLERY_OK` |
-| `... -- --quit-after-workbench-smoke` | `WORKBENCH_OK` |
-| `... --headless --path client -s res://addons/jig/model_test.gd` | `JIG_TEST_OK` |
+All print a marker on success. Build `client-ext` (and `server` for the net and world ones) first; the server path is
+relative to `client/`. Prefer `studio godot <mode>`, which also enforces a time limit.
+| Mode | Raw run | Marker |
+|---|---|---|
+| `scripts` | `... --headless --path client -s res://tools/check_scripts.gd` | `SCRIPTS_OK` |
+| `smoke` | `... --headless --path client -- --quit-after-smoke` | `EXT_OK:<name>` |
+| `net` | `... --headless --path client -- --quit-after-net-smoke --server=../target/debug/server.exe` | `NET_OK`, `PERSIST_OK` |
+| `world` | `... --headless --path client -- --quit-after-world-smoke --server=...` | `WORLD_OK` |
+| `login` / `ui` / `gallery` / `workbench` | `... --headless --path client -- --quit-after-<mode>-smoke` | `LOGIN_OK` / `UI_OK` / `GALLERY_OK` / `WORKBENCH_OK` |
+| `jig` | `... --headless --path client -s res://addons/jig/model_test.gd` | `JIG_TEST_OK` |
+| `maps` | `... --headless --path client -s res://addons/map_export/cli.gd` | `MAPS_OK` |
+| `plugin` / `ui-live` | `... --headless --path client --editor -- --quit-after-jig-smoke` / `--quit-after-jig-live-smoke` | `JIG_PLUGIN_OK` / `JIG_LIVE_OK` |
 
 ## Maps and art
-- Maps are TOML in `content/maps/` (the source; the Godot scenes were retired 2026-12-21). Checks: `... --headless --path client -s res://addons/map_export/cli.gd` (`MAPS_OK`: models fit their footprints, squares stay under the light and triangle limits).
-- Templates: `client/areas/templates/<name>.json` (logic `addons/map_export/palette/templates.gd`; starter set in `starter_templates.json`, captured by `starters.gd`). The capture and stamp buttons went with the palette dock; the in-game editor brings them back.
+- Maps are TOML in `content/maps/`, one per map square; they are the source (no Godot scenes; format: `../design/maps.md`).
+  `studio godot maps` checks that models fit their footprints and squares stay under the light and triangle limits.
+  `studio world-doctor` and `content-check --layout` check reachability and layout (`commands.md`).
+- Area templates: `client/areas/templates/<name>.json` (logic in `client/addons/map_export/palette/templates.gd`). Nothing
+  stamps them until the in-game editor does (`../plans/2026-12-21-editor-suite.md`).
 - After adding third-party textures: `... --headless --path client -s res://tools/stylize_textures.gd`.
 - Item art after adding an item: `... --headless --path client -s res://tools/make_item_models.gd`, then
   `... --path client -s res://tools/render_item_icons.gd` (opens a window), then `... --headless --path client --import`.
-
-## World doctor
-`studio world-doctor` (no game needed) lists findings by tile; the Jig World tab that opened scenes from them was retired with the scenes.

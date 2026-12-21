@@ -1,6 +1,7 @@
 # Interface
 
-The windows over the game. Old plans are in git history.
+The windows over the game. They are due to become data-described windows with the UI editor
+(`docs/plans/2026-12-21-editor-suite.md`), so this describes today's hand-written panels.
 
 Code: `client/scripts/ui/` (`layout.gd` data, `window_manager.gd`, `ui_window.gd`, `window_icons.gd`,
 `settings_screen.gd`, `placeholders.gd`); tests: `client/scripts/ui_smoke.gd` and the window part of `world_smoke.gd`.
@@ -40,12 +41,12 @@ line under it saying what it does.
   together are one card ("14 to 17"), other skills queue. Milestones (10, 25, 50, 75, 99) burn longer with more
   sparks; 99 waits for a click. Reduced motion: no sparks. The skill's XP ring swells once.
 - **Quest-complete card** (`ui/quest_card.gd`): a wide billboard in a worn bezel: the quest's name as the headline,
-  the ending (the quest's last log line) as tagline, rewards as tags (`[[quest.<key>.done]]` in `quests.toml`, text
+  the ending (the quest's last log line) as tagline, rewards as tags (`[[quest.<key>.done]]` in the quest's file, text
   only: the scripts grant the real things). It flickers on, waits for Continue, Enter, Space or Esc, and several
   queue. A quest done at login shows nothing. A finished quest also comes off the tracker and cannot be pinned.
 - A skill's tooltip names the first thing a higher level opens (`Defs::unlocks`, shared with the server's level-up
   message).
-- Not yet: hits shown by kind, and dialogue options shown greyed when locked (both need the server to say more).
+- Hits are shown by kind (`hit_badge.gd`), and locked dialogue options are greyed and say why.
 
 What each kind of panel is made of (states, menus, banks, maps, settings and so on) is catalogued in `ui-elements.md`.
 
@@ -57,8 +58,7 @@ bar** (`ui_window.gd`): a window alone in its frame shows its name in small mono
 frame of several windows shows its tabs there (the front one bright with an amber line under it). The minimap and ability
 bar (`Layout.SOLO`) have no bar. Chat, text fields and the search boxes are **insets**: near black with a thin edge
 (`Inset`, `LineEdit`, `ChatInput` in `ui_theme.gd`). While dragging an item the slot it left is outlined dashed in
-grey and the slot it would land on dashed in amber. The look is decided in
-`docs/plans/2026-12-13-interface-restyle-and-windows.md` and `docs/plans/2026-12-14-interface-rs3-blend.md`. No stickers,
+grey and the slot it would land on dashed in amber. No stickers,
 tape or scanlines. Colours and fonts are in `ui_theme.gd`: warm dark bezels and off-white text; Inter for menus and body, Barlow Condensed
 for panel titles, IBM Plex Mono for chat and messages (`client/assets/third_party/fonts/`, OFL).
 
@@ -103,7 +103,7 @@ the tooltip. Health, adrenaline and implant charge are bars on the ability bar.
   grip is). The layout remembers the frame it left (`closed` in `layout.gd`: where it was and a window it shared it
   with), so it comes back as a tab of that window if that is showing, else alone where it was. Reset layout brings
   everything back. Layouts saved with the older `hidden` list still show everything.
-- `Esc` opens a screen with Resume, Edit interface, Log out and Quit game. The game runs on behind it, out of reach. While chat
+- `Esc` opens a screen with Resume, Edit interface, Settings, Help, Log out and Quit game. The game runs on behind it, out of reach. While chat
   is active `Esc` only leaves chat; otherwise it leaves editing, then opens or closes the screen.
 - **Unlocked** (the default), no editing mode is needed: the title bar of a window alone in its frame moves it, any side
   or corner resizes it, and a tab dragged off its row pulls its window out. Locked, none of that works.
@@ -184,11 +184,11 @@ about 80 px for the task bar and title bar), each kept to its corner on other si
 | `messages` | bottom left | 240 x 96 | chat and game messages; keeps 50 lines, scrolls |
 | `inventory` | bottom right, above the ribbon | 160 x 100 | 28 slots of 40 px (`docs/design/items.md`) |
 | `equipment` | tabbed with inventory | 160 x 100 | gear slots laid out like a body; Gear and Implants tabs (`items.md`) |
-| `skills` | tabbed with inventory | 160 x 100 | a card per skill and the total (`skills.md`) |
+| `skills` | tabbed with inventory | 160 x 100 | a tile per skill and the total (`skills.md`) |
 | `character` | tabbed with inventory | 160 x 100 | combat level, health, max hit, accuracy, armour, time played; fighting style |
 | `abilities` | tabbed with inventory | 160 x 100 | tabs by style (one per skill the abilities train, then Implants), a grid of icons, locked ones dimmed with the level that opens them in the corner, and a strip below with the detail (cost, cooldown, effect, what it needs) of the one under the pointer (`combat.md`); cells drag to the bar, click uses, right click lists options |
 | `bar` | bottom, right of messages | 220 x 60 | 12 ability slots and the adrenaline meter; wraps to fit; never tabbed |
-| `journal` | tabbed with inventory | 160 x 100 | every quest by name: red not started, yellow under way, green finished, with a filter (All, Not started, Active, Done), a sort (status or A-Z), a search, the next step under each quest under way and a pin toggle. Pressing one opens the quest book, a window in the middle of the screen with who asked, what has happened (`log`) and what is next. From `content/data/quests.toml` and the synced vars |
+| `journal` | tabbed with inventory | 160 x 100 | every quest by name: red not started, yellow under way, green finished, with a filter (All, Not started, Active, Done), a sort (status or A-Z), a search, the next step under each quest under way and a pin toggle. Pressing one opens the quest book, a window in the middle of the screen with who asked, what has happened (`log`) and what is next. From the quest files in `content/data/quests/` and the synced vars |
 | `tracker` | own frame under the minimap | 160 x 100 | a card for each pinned quest (coloured stripe, number badge); one card open (title, next step, bar through the steps, who it is for), the rest one line. Press a card to open it, press the open one for the quest book, the cross unpins. The open card's quest is the one the minimap diamond and the world marker point at. A quest is pinned when begun; the journal list and the quest book have a pin toggle; no cap. Pins are saved in the layout text (`pins`). It is put away while nothing is pinned and comes back with the next pin (closed by hand, it stays closed until then); the ribbon's Tracker button opens and closes it any time |
 
 Slots never change size: the window decides how many go across, and the rest scroll (`ui/placeholders.gd`).
@@ -296,8 +296,8 @@ From the project brief: what the game is meant to be. The rest of this file desc
 - Crews (clans) with ranks and a crew hall later.
 
 ## XP, health and overhead text
-- **Skills window:** health row, then a 4-column grid of tiles (skill picture from `skill_icon.gd`, level, thin bar to the
-  next level; tooltip has level, XP and XP to go), then the total level (a number, no maximum).
+- **Skills window:** health, which skill fights train, a 4-column grid of tiles (`skill_icon.gd` picture, level, thin bar
+  to the next level; tooltip has XP), then the total level (`skills.md`).
 - **Character window:** `ui/character_panel.gd`; time played is `var.playtime`, a minute at a time, saved with the
   character. The style buttons are Attack, Strength, Defence and Controlled.
 - **XP:** `client/scripts/ui/xp_drops.gd`: one pill per skill at the top centre of the game view (the skill's icon and "+120"); the total
