@@ -11,8 +11,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   and old plans.
 - Cuts 2 and 3 done: script host to ADR 0032 (event tables and handles, `interrupt`, per-tick budget, verb-table test); stats, containers, pools, saves at schema 1.
 - Cuts 4 (combat) and 5 (gathering and making) are done as scripts; both wait for your play check.
-- **Next: cut 6**, bank, shop and equipment as containers plus scripts (the rework plan's cut order). Plan written,
-  waiting for approval.
+- **Cut 6 is in progress** (bank, shop and equipment): steps 1 and 2 of 6 are committed; next is step 3, shelves as
+  containers (`plans/2026-12-22-cut6-bank-shop-equipment.md`).
 - The editor spine (`plans/2026-12-21-editor-1-spine.md`) is paused after step 2.
 - Active plans: rework, editor suite, client performance (`plans/2026-12-15-client-performance.md`).
 
@@ -21,7 +21,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 carries over as TOML.
 
 ## Waiting for you
-**Approve or change the cut 6 plan** (`plans/2026-12-22-cut6-bank-shop-equipment.md`, three choices in it).
+**Pick two grey shapes** (nothing placed): the cutting torch (branch `art/cutting-torch`, A recommended) and the server
+stack (branch `art/server-stack`, B recommended: cut its second back rack down).
 Cut 5 (gathering and making as scripts) is done. **Play check** for combat and for gathering and making
 (`docs/playtest.md`). Open questions: final title and region names (placeholders); whether to merge the rework
 back over `art-direction-reassessment` or keep them apart.
