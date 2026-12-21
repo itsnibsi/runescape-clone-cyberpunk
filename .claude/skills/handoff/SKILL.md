@@ -14,7 +14,7 @@ Keep it small: this should cost a few edits, not a re-read of the project.
    - **Last session**: overwrite with 2 to 5 lines: what was done, what was left half-way and where to pick it up.
    Keep the file under 60 lines; anything longer belongs in a plan's Log or `backlog.md`.
 2. For each plan you worked on: set `status` and `updated` in its frontmatter, rewrite its one-line `Status:`, and
-   add one dated line to its `## Log`. If finished and signed off: `status: done`, `git mv` to `docs/plans/done/`.
+   add one dated line to its `## Log`. If finished and signed off: `status: done`, `git rm` it (git history is the archive).
    Close every plan the user passed this session and delete its line from Waiting for you. A line unmentioned for two
    sessions: ask the user once (keep, change or drop), then drop it to `backlog.md` if dropped.
    Report the playtest queue size (`studio plans`, status `playtest`); at 3 or more, say the WIP limit applies

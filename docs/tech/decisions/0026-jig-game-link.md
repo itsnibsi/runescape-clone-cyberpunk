@@ -3,7 +3,7 @@
 Status: accepted 2026-12-15.
 
 ## Context
-The Trace tab (`plans/done/2026-12-15-trace-deck-jig-tab.md`) must run `::trace`, `::inspect` and the like in the game the
+The Trace tab must run `::trace`, `::inspect` and the like in the game the
 user started with F5 and show what the server answers. The server is a child process of that game, not of the editor.
 
 ## Decision

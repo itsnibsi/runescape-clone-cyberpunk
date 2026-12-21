@@ -1,6 +1,6 @@
 # 0023: The Godot editor talks to `studio` through a child process and one JSON document
 
-Status: accepted 2026-12-14. Part of Milestone 3 (`docs/plans/done/2026-12-14-jig-plugin-shell.md`).
+Status: accepted 2026-12-14. Part of Milestone 3.
 
 ## Decision
 - The Jig editor plugin (`client/addons/jig/`) runs `studio` as a child process (`OS.execute_with_pipe`, two reader

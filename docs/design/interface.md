@@ -1,7 +1,6 @@
 # Interface
 
-The windows over the game. Plans: `docs/plans/done/2026-12-07-ui-windows.md`, `2026-12-07-ui-look.md` and
-`2026-12-07-chat.md`.
+The windows over the game. Old plans are in git history.
 
 Code: `client/scripts/ui/` (`layout.gd` data, `window_manager.gd`, `ui_window.gd`, `window_icons.gd`,
 `settings_screen.gd`, `placeholders.gd`); tests: `client/scripts/ui_smoke.gd` and the window part of `world_smoke.gd`.

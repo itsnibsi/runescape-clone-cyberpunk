@@ -16,5 +16,5 @@ Frontmatter, kept current (`studio plans` reads it):
 
 Then: title, a one or two line `Status:` in words, Goal, Steps (each small enough for one commit, tests named),
 Risks, Out of scope (to `backlog.md`), Checking. Progress notes go in a `## Log` at the bottom, newest last, one line
-each. When done: status `done`, move to `done/`, tick the milestone box (after the user's play sign-off), update
+each. When done: status `done`, then `git rm` it (git history is the archive), tick the milestone box (after the user's play sign-off), update
 `docs/STATUS.md`.

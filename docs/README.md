@@ -2,8 +2,7 @@
 
 Read `STATUS.md` first, then only the one file below that answers your question. Find code through
 `tech/system-map.md` (one line per system: what, where, which doc) rather than by browsing. Big files have a
-section index at the top: read that section, not the whole file. `plans/done/` and `archive/` are history: don't
-read them unless asked.
+section index at the top: read that section, not the whole file. Finished plans are deleted; git history is the archive.
 
 | File | Answers | Read when |
 |---|---|---|
@@ -47,5 +46,4 @@ read them unless asked.
 | `world/market-town.md`, `review-2026-12-16.md` | The next town's look test; the game measured against the vision | the market town milestone |
 | `world/factions.md` / `travel.md` | Factions; the Line and travel | quests, dialogue, travel |
 | **plans/** | | |
-| `plans/done/m3-jig.md` | Milestone 3 (Jig), closed | what the dev tools cover |
 | `plans/YYYY-MM-DD-*.md` | One feature: status in frontmatter (`studio plans` lists them) | working on that feature |

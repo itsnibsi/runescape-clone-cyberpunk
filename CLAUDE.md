@@ -52,7 +52,7 @@ now and Postgres-ready. Windows and Linux are built and tested in CI; macOS is a
   `docs/tech/versions.md`.
 
 ## Milestones
-1 (vertical slice) and 2 (east along the Line to Pleasant Acres) are complete (`docs/plans/done/`). The current
+1 (vertical slice) and 2 (east along the Line to Pleasant Acres) are complete (history in git). The current
 milestone, its plan and what's next live in `docs/STATUS.md`. The Exchange, multiplayer, crews, Construction,
 Netrunning and other regions come later.
 
@@ -87,8 +87,8 @@ Netrunning and other regions come later.
   without it. Content volume (items, recipes, quests, places, people) is the game; track it in `docs/STATUS.md`.
 
 - The code bar (lints, error handling, tests, review): `docs/tech/quality.md`.
-- Plans go in `docs/plans/YYYY-MM-DD-<feature>.md` with frontmatter status, and move to `docs/plans/done/` when
-  finished. Don't read `done/` or `docs/archive/` unless asked.
+- Plans go in `docs/plans/YYYY-MM-DD-<feature>.md` with frontmatter status, and are deleted (`git rm`) when
+  finished: git history is the archive.
 - Workflow rules (WIP limit, commit per step, playtest pack, decision sheet, parallel sessions): `docs/tech/workflow.md`.
 - **Use subagents for independent workstreams** (own worktree, at most three at once on a 4-core machine), and merge
   and verify their work yourself. Never trust a report without re-running its checks on the merged tree.

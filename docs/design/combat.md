@@ -1,8 +1,6 @@
 # Combat
 
-Plans: `docs/plans/done/2026-12-08-combat.md` (outline), `done/2026-12-09-combat-fight.md` (part 1) and
-`done/2026-12-10-combat-death.md` (part 2) and
-`done/2026-12-10-abilities.md` (part 3), then `done/2026-12-11-combat-ranged.md` (part 4). Code: `shared::combat`
+Built in four parts (melee, death, abilities, ranged); old plans are in git history. Code: `shared::combat`
 (the maths), `server/src/world/combat.rs`, `server/src/world/abilities.rs`, `server/src/world/cache.rs` (death), `docs/tech/decisions/0015-combat-numbers.md`.
 
 ## What exists (a fight, death, abilities, Ranged, aggression and guards)

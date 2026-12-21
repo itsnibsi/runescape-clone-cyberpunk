@@ -142,7 +142,6 @@ boards, not generated art. The salvage-tech models themselves are `tools/blender
 | `art-direction-board-people.png` | the market today, the two character builds, the gear that exists, faction language |
 | `art-direction-board-regions.png` | twelve regions, each with a landscape, palette, tech density and register |
 | `art-direction-board-interface.png` | the recovered-OS skin over the existing layout, and the fiction mapping |
-| `cyberpunk-storyboard-collage.png` | the external-review storyboard (3600×10211): §1 real screenshots, §2 annotated market frame, §3 kit-evidence crops, §4 layers/palette, §5 six place briefs, §6 rules/tests; brief in `cyberpunk-storyboard-prompt.md` |
 
 A wider AI concept-art board is still an option once the image tool works (it returned `Invalid credential` on
 2026-12-20, so the storyboard is built from the game's own screenshots and boards instead).

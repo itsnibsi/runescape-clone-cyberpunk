@@ -1,6 +1,6 @@
 # Items, inventory, equipment, bank, shops and ground items
 
-Plans: `docs/plans/done/2026-12-07-items-inventory.md`, `2026-12-08-equipment.md`, `2026-12-08-bank.md`, `2026-12-08-shop.md`.
+Old plans are in git history.
 
 Code: `shared::inventory` (the slot container), `server/src/world/items.rs`, `client/scripts/ui/inventory_panel.gd`,
 `client/scripts/ground_items.gd`, `server/src/world/equipment.rs`, `shared::equipment`,
