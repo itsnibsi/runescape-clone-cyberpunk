@@ -9,6 +9,11 @@ function options(...)
     return yield("options", ...)
 end
 
+-- Pause this script for that many ticks (1 to 600). The owner walking away or closing the window ends it.
+function wait_ticks(ticks)
+    yield("wait_ticks", ticks)
+end
+
 function message(text)
     yield("message", text)
 end

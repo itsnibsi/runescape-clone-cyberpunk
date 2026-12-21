@@ -709,3 +709,97 @@ fn the_service_tag_is_not_handed_out_twice_by_banking_it() {
     let again = t.talk(c);
     assert_line(&again, "You have it.");
 }
+
+/// A script that pauses ten ticks between two lines (`wait_ticks`, ADR 0032).
+const PAUSES: &str = "on_npc('npc.dockhand_mara', 'Talk to', function()
+    message('one')
+    wait_ticks(10)
+    message('two')
+    say('done')
+end)";
+
+fn touch_mara(t: &mut Town, c: ConnId) -> Vec<Outbound> {
+    let entity = t.npc("Mara");
+    t.w.send(
+        c,
+        ClientMessage::InteractNpc {
+            entity,
+            option: 0,
+            run: false,
+        },
+    );
+    t.w.step(1)
+}
+
+#[test]
+fn wait_ticks_pauses_a_script_for_that_many_ticks_and_then_goes_on() {
+    let mut t = Town::new(Some(PAUSES));
+    let c = t.join();
+    let first = touch_mara(&mut t, c);
+    assert_eq!(messages(&first), ["one"]);
+    let during = t.w.step(8);
+    assert_eq!(messages(&during), [] as [String; 0]);
+    assert_eq!(heard(&during, c), []);
+    let after = t.w.step(4);
+    assert_eq!(messages(&after), ["two"]);
+    assert_eq!(heard(&after, c).len(), 1, "then the line is said");
+}
+
+#[test]
+fn closing_the_window_during_a_wait_ends_the_script() {
+    let mut t = Town::new(Some(PAUSES));
+    let c = t.join();
+    touch_mara(&mut t, c);
+    t.w.send(c, ClientMessage::DialogueClose);
+    let later = t.w.step(20);
+    assert_eq!(messages(&later), [] as [String; 0]);
+}
+
+#[test]
+fn walking_away_during_a_wait_ends_the_script() {
+    let mut t = Town::new(Some(PAUSES));
+    let c = t.join();
+    touch_mara(&mut t, c);
+    let start = by_mara();
+    t.w.send(
+        c,
+        ClientMessage::WalkTo {
+            x: start.x + 2,
+            y: start.y,
+            run: false,
+        },
+    );
+    let later = t.w.step(20);
+    assert_eq!(messages(&later), [] as [String; 0]);
+}
+
+#[test]
+fn a_wait_must_be_a_whole_number_of_ticks_from_one_to_the_cap() {
+    for bad in ["0", "-3", "1.5", "601", "'soon'"] {
+        let code = format!(
+            "on_npc('npc.dockhand_mara', 'Talk to', function() message('x') wait_ticks({bad}) message('y') end)"
+        );
+        let mut t = Town::new(Some(&code));
+        let c = t.join();
+        let out = touch_mara(&mut t, c);
+        assert_eq!(messages(&out), ["x"], "{bad}");
+        let later = t.w.step(20);
+        assert_eq!(
+            messages(&later),
+            [] as [String; 0],
+            "{bad} must end the script"
+        );
+    }
+}
+
+#[test]
+fn the_world_with_a_waiting_script_replays_the_same() {
+    let run = || {
+        let mut t = Town::new(Some(PAUSES));
+        let c = t.join();
+        touch_mara(&mut t, c);
+        t.w.step(5);
+        t.w.world.digest()
+    };
+    assert_eq!(run(), run());
+}

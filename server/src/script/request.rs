@@ -1,6 +1,6 @@
 //! Turning what a script yielded into a [`Request`], refusing anything malformed.
 
-use super::{Choice, Keys, MAX_OPTIONS, MAX_TEXT, Request, Var};
+use super::{Choice, Keys, MAX_OPTIONS, MAX_TEXT, MAX_WAIT_TICKS, Request, Var};
 use mlua::{MultiValue, Table, Value};
 use shared::inventory::MAX_STACK;
 use shared::skills::Skill;
@@ -121,6 +121,18 @@ impl Keys {
         Ok(match name.as_str() {
             "say" => Request::Say(shown(values.next())?),
             "message" => Request::Message(shown(values.next())?),
+            "wait_ticks" => {
+                let ticks = values.next().as_ref().and_then(whole);
+                let ticks = ticks.and_then(|n| u32::try_from(n).ok());
+                match ticks.filter(|n| (1..=MAX_WAIT_TICKS).contains(n)) {
+                    Some(n) => Request::Wait(n),
+                    None => {
+                        return Err(format!(
+                            "wait_ticks takes a whole number of ticks from 1 to {MAX_WAIT_TICKS}"
+                        ));
+                    }
+                }
+            }
             "options" => {
                 let options: Result<Vec<Choice>, String> = values.map(choice).collect();
                 let options = options?;

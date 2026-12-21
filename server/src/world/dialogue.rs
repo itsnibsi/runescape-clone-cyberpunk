@@ -23,6 +23,8 @@ const _: () = assert!(crate::script::MAX_OPTIONS <= 8);
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Waiting {
     Line,
+    /// Paused by `wait_ticks`; the script goes on at tick `wake` (see `Talk::wake`).
+    Ticks,
     /// This many choices, of which those whose bit is set in `locked` (bit 0 is the first) cannot be chosen.
     Choice {
         count: usize,
@@ -37,6 +39,8 @@ pub(super) struct Talk {
     script: Script,
     seq: u16,
     waiting: Waiting,
+    /// The tick a `Waiting::Ticks` script goes on at.
+    wake: u64,
     /// Arrived this tick; the script reads it in stage 2.
     answer: Option<Answer>,
 }
@@ -45,6 +49,7 @@ impl Talk {
     pub(super) fn digest(&self) -> [u64; 3] {
         let waiting = match self.waiting {
             Waiting::Line => 0,
+            Waiting::Ticks => (1 << 40) | (self.wake & 0xFFFF_FFFF),
             Waiting::Choice { count, locked } => count as u64 | u64::from(locked) << 8,
         };
         [u64::from(self.npc), u64::from(self.seq), waiting]
@@ -156,6 +161,7 @@ impl World {
             script,
             seq: 0,
             waiting: Waiting::Line,
+            wake: 0,
             answer: None,
         };
         self.run_talk(id, talk, Answer::Go, out);
@@ -193,6 +199,7 @@ impl World {
             script,
             seq: 0,
             waiting: Waiting::Line,
+            wake: 0,
             answer: None,
         };
         self.run_talk(id, talk, Answer::Go, out);
@@ -243,16 +250,18 @@ impl World {
                 npc.linger = LINGER_BEATS * TICKS_PER_BEAT;
             }
         }
+        let tick = self.tick;
         let answered: Vec<PlayerId> = self
             .talks
             .iter()
-            .filter(|(_, talk)| talk.answer.is_some())
+            .filter(|(_, talk)| {
+                talk.answer.is_some() || (talk.waiting == Waiting::Ticks && talk.wake <= tick)
+            })
             .map(|(&id, _)| id)
             .collect();
         for id in answered {
-            if let Some(mut talk) = self.talks.remove(&id)
-                && let Some(answer) = talk.answer.take()
-            {
+            if let Some(mut talk) = self.talks.remove(&id) {
+                let answer = talk.answer.take().unwrap_or(Answer::Go);
                 self.run_talk(id, talk, answer, out);
             }
         }
@@ -312,6 +321,12 @@ impl World {
                                 .collect(),
                         }
                     });
+                }
+                Request::Wait(ticks) => {
+                    talk.waiting = Waiting::Ticks;
+                    talk.wake = self.tick + u64::from(ticks);
+                    self.talks.insert(id, talk);
+                    return;
                 }
                 Request::Message(text) => {
                     if let Some(player) = self.players.get(&id) {

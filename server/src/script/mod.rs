@@ -26,6 +26,8 @@ pub const BUDGET: u64 = 100_000;
 /// For the whole VM.
 pub const MEMORY_LIMIT: usize = 32 * 1024 * 1024;
 pub const MAX_OPTIONS: usize = 5;
+/// The most ticks one `wait_ticks` may ask for (a minute). Longer behaviour uses a timer or vars (ADR 0032).
+pub const MAX_WAIT_TICKS: u32 = 600;
 /// Characters in one line, message or choice.
 pub const MAX_TEXT: usize = 500;
 
@@ -94,6 +96,8 @@ pub enum Request {
     Say(String),
     Options(Vec<Choice>),
     Message(String),
+    /// Pause for this many ticks, `1..=MAX_WAIT_TICKS`.
+    Wait(u32),
     /// Whether one is owned anywhere: carried, worn, banked or waiting where they fell.
     Owns(u32),
     Has {
