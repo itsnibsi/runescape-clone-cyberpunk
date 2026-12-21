@@ -10,7 +10,7 @@ How characters are stored and when. Decisions and reasons: `docs/tech/decisions/
 ## Snapshot versioning
 `CharacterSnapshot` (`server/src/persist/snapshot.rs`) is what survives logout: position, run energy, the interface layout,
 the pack, what is worn, the bank, fitted implants and their charge, script vars that differ from their default (setting
-one saves at once), XP for every stat (by stat number), health, the recovery cache (`combat.md`), the Line stops walked to
+one saves at once), XP for every stat (by stat number), the current value of each pool stat below its level (hit points, the pool of Constitution), the recovery cache (`combat.md`), the Line stops walked to
 (`null` knows them all) and what the cutters hold for sale back. A save made during a Line tram ride puts the character at
 the station they were going to.
 

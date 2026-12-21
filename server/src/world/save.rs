@@ -1,6 +1,8 @@
 //! Part of `World`: save. Split from `mod.rs` with no change in behaviour.
 
 use super::*;
+use shared::numeric::sat_u8;
+use shared::stats::StatId;
 
 impl World {
     /// Stage 7 (persistence flush scheduling): queue the periodic save of each player whose turn it is. A player's
@@ -59,8 +61,10 @@ pub(super) fn save_of(player: &Player) -> SaveRequest {
             bank: player.bank.items(),
             vars: vars_of(player),
             skills: skills_of(player),
-            health: (player.creature.health < World::max_health_of(player))
-                .then_some(player.creature.health),
+            pools: (player.creature.health < World::max_health_of(player))
+                .then(|| (sat_u8(StatId::CONSTITUTION.index()), player.creature.health))
+                .into_iter()
+                .collect(),
             cache: player.cache.clone(),
             implants: player.implants.items(),
             charge: player.charge,

@@ -47,7 +47,7 @@ pub struct PlayerProfile {
     /// `(stat number, xp)`.
     pub skills: Vec<(u8, u32)>,
     /// Health points; `None` is full.
-    pub health: Option<u32>,
+    pub pools: Vec<(u8, u32)>,
     pub cache: Option<RecoveryCache>,
     /// A character entering the world for the first time: they ride in on the cart, where there is one.
     #[serde(default)]
@@ -72,7 +72,7 @@ impl PlayerProfile {
             lost: Vec::new(),
             vars: Vec::new(),
             skills: Vec::new(),
-            health: None,
+            pools: Vec::new(),
             cache: None,
             arrive: false,
         }

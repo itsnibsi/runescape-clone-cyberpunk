@@ -242,7 +242,7 @@ impl World {
                 ride_sent: false,
             },
         );
-        self.start_health(id, profile.health);
+        self.start_health(id, &profile.pools);
         self.by_conn.insert(conn, id);
         if let Some(arrival) = arrival {
             self.board_cart(id, arrival);

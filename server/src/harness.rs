@@ -106,7 +106,7 @@ impl TestWorld {
             lost: Vec::new(),
             vars: Vec::new(),
             skills: Vec::new(),
-            health: None,
+            pools: Vec::new(),
             cache: None,
             arrive: false,
         };
@@ -198,7 +198,10 @@ impl TestWorld {
     pub fn join_with_health(&mut self, health: u32) -> ConnId {
         let conn = self.join();
         if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
-            profile.health = Some(health);
+            profile.pools = vec![(
+                shared::numeric::sat_u8(shared::stats::StatId::CONSTITUTION.index()),
+                health,
+            )];
         }
         conn
     }

@@ -31,8 +31,9 @@ pub struct CharacterSnapshot {
     pub vars: Vec<(u32, i32)>,
     /// XP by stat number, for every stat.
     pub skills: Vec<(u8, u32)>,
-    /// Health points; `None` is full health.
-    pub health: Option<u32>,
+    /// The current value of each pool stat (`pool = true`: hit points) that is below its level, as `(stat number,
+    /// value)`; one not listed is full.
+    pub pools: Vec<(u8, u32)>,
     /// What waits where the character was knocked out.
     pub cache: Option<RecoveryCache>,
     /// Fitted implants, by implant slot.
@@ -116,7 +117,7 @@ mod tests {
             bank: Vec::new(),
             vars: Vec::new(),
             skills: Vec::new(),
-            health: None,
+            pools: Vec::new(),
             cache: None,
             implants: Vec::new(),
             charge: CHARGE_MAX,
@@ -199,7 +200,7 @@ mod tests {
         v["bank"] = Value::Array(Vec::new());
         v["vars"] = Value::Array(Vec::new());
         v["skills"] = Value::Array(Vec::new());
-        v["health"] = Value::Null;
+        v["pools"] = Value::Array(Vec::new());
         v["cache"] = Value::Null;
         v["implants"] = Value::Array(Vec::new());
         v["charge"] = 100.into();

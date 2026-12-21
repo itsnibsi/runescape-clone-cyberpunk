@@ -428,7 +428,7 @@ impl Run {
                 lost: c.lost,
                 vars: c.vars,
                 skills: c.skills,
-                health: c.health,
+                pools: c.pools,
                 cache: c.cache,
                 arrive: false,
             };

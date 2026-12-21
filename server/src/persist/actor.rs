@@ -378,7 +378,7 @@ mod tests {
             lost: Vec::new(),
             vars: Vec::new(),
             skills: Vec::new(),
-            health: None,
+            pools: Vec::new(),
             cache: None,
         }
     }

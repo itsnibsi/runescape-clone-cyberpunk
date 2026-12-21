@@ -207,8 +207,8 @@ fn a_saved_health_comes_back_and_a_save_holds_it() {
     let other = w.world.player_for(ConnId(2)).unwrap();
     assert_eq!(health(&w, other), 40);
     let save = save_of(&w.world.players[&other]);
-    assert_eq!(save.snapshot.health, Some(40));
-    assert_eq!(save_of(&w.world.players[&id]).snapshot.health, None);
+    assert_eq!(save.snapshot.pools, [(7, 40)]);
+    assert!(save_of(&w.world.players[&id]).snapshot.pools.is_empty());
 }
 
 #[test]

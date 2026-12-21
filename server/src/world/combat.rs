@@ -140,6 +140,12 @@ fn footprint_of(pos: TileCoord) -> Footprint {
 /// Scrip the clinic charges for each combat level of whoever it patches up.
 const CLINIC_PER_LEVEL: u32 = 5;
 
+/// The saved hit points among a character's pools: the pool of Constitution.
+pub(super) fn hit_points(pools: &[(u8, u32)]) -> Option<u32> {
+    let stat = sat_u8(StatId::CONSTITUTION.index());
+    pools.iter().find(|p| p.0 == stat).map(|p| p.1)
+}
+
 impl World {
     /// Most health `player` can have.
     pub(super) fn max_health_of(player: &Player) -> u32 {
@@ -300,12 +306,12 @@ impl World {
     }
 
     /// A newly joined player's health, from what was saved.
-    pub(super) fn start_health(&mut self, id: PlayerId, saved: Option<u32>) {
+    pub(super) fn start_health(&mut self, id: PlayerId, pools: &[(u8, u32)]) {
         let Some(player) = self.players.get_mut(&id) else {
             return;
         };
         let max = Self::max_health_of(player);
-        player.creature.health = saved.map_or(max, |h| h.clamp(1, max));
+        player.creature.health = hit_points(pools).map_or(max, |h| h.clamp(1, max));
         self.tell_health(id.0);
     }
 

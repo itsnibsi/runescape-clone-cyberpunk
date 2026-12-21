@@ -225,7 +225,7 @@ fn reset_all_is_a_new_character_at_home() {
     assert_eq!(w.pos(c), TileCoord::new(32, 32, 0));
     assert!(snap.inventory.is_empty() && snap.bank.is_empty() && snap.worn.is_empty());
     assert!(snap.implants.is_empty() && snap.cache.is_none() && snap.lost.is_empty());
-    assert!(snap.vars.is_empty() && snap.health.is_none());
+    assert!(snap.vars.is_empty() && snap.pools.is_empty());
     assert_eq!(snap.known_stops, Some(Vec::new()));
 }
 

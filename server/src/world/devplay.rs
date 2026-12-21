@@ -210,7 +210,7 @@ impl World {
         player.skills_dirty = true;
         let max = World::max_health_of(player);
         player.creature = Creature {
-            health: to.health.map_or(max, |h| h.clamp(1, max)),
+            health: super::combat::hit_points(&to.pools).map_or(max, |h| h.clamp(1, max)),
             ..Creature::default()
         };
         player.adrenaline = 0;
@@ -250,7 +250,7 @@ impl World {
         };
         if skills {
             to.skills.clear();
-            to.health = None;
+            to.pools.clear();
         }
         if items {
             to.inventory.clear();
