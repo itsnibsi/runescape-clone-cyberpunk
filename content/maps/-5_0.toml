@@ -1320,6 +1320,12 @@ y = 23
 rot = 0
 
 [[object]]
+key = "object.gearbox_pile"
+x = -270
+y = 25
+rot = 0
+
+[[object]]
 key = "object.dead_cable"
 x = -260
 y = 26
