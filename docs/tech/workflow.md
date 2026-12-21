@@ -33,11 +33,11 @@ they can judge fast. Skills: `/plan`, `/playtest`, `/handoff`.
 - Independent plans (no shared files, neither needs the other's result) may run in their own worktree session while
   the user plays. Propose each as a session card; the user starts it. Inside one change, work stays in one session.
 - Subagents are fine for wide read-only searches and for the blueprint/review prompts in
-  `docs/world/blueprints/how-to.md`; never for two writers on the same files.
+  git history; never for two writers on the same files.
 - Branches: one per theme. Merge or close a branch before starting the next theme on top of it.
 
 ## 6. Art loop (cheap before costly)
-Paper first (`world/blueprints/how-to.md`: plan, buildings, traffic, blockout), then a cropped `studio godot shot`
+Paper first (git history: plan, buildings, traffic, blockout), then a cropped `studio godot shot`
 beside the reference board, then my own `--check` harness where one exists, and only then ask the user to launch.
 Never ask for a playtest of something I haven't looked at in a shot.
 

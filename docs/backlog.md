@@ -55,7 +55,7 @@ repeated here.
 ## World, maps and travel
 - Streaming: a 3x3 ring of square scenes around the player with `load_threaded_request` and hysteresis; budgets in
   `map_export -- --check` (triangles, draw calls, lights per square); `visibility_range` and fog at the edge.
-- From `docs/world/world-plan.md`: far landmarks at their true positions (replacing the skyline ring in `horizon.gd`),
+- From git history: far landmarks at their true positions (replacing the skyline ring in `horizon.gd`),
   region data with names shown on entry, a biome brush in the palette dock, faction reputation as a word, PvP inside
   the Cordon behind one switch.
 - Market town: `::plan` still flags one sign facing a wall (the west-street sign at 127, 34). Lamps and stalls were rearranged 2026-12-20 and no longer flag. (2026-12-16, rechecked 2026-12-20)
@@ -108,7 +108,7 @@ repeated here.
 - Not scheduled: death screen, friends and trading, accessibility, XP tracker, loading screens.
 
 ## Art, look and performance
-- **Art-direction phases after the pilot** (2026-12-20, `plans/2026-12-20-art-direction.md`; the market town pilot comes
+- **Art-direction phases after the pilot** (2026-12-20, git history; the market town pilot comes
   first):
   - The salvage-tech prop kit (20-30 props: generator, transformer, battery, pole, junction box, terminal, vending,
     antenna, container, camera, pipe, holographic sign).
@@ -168,5 +168,5 @@ repeated here.
   over the river edge; move it a tile west or leave it as the wreck going in. One-tile corridors 5 to 8 long exist in the market
   block (97,36), (144,36), (122,36), (119,18): decide whether they are alleys or gaps.
 
-- Market redesign inputs (2026-12-20): the north row of market houses backs to within about 1 m of the Line (a real town keeps a fenced setback); the pilot scene `client/dev/street_corner` is older than the City prototype (`world/megacity.md`) and can go once that look is accepted.
+- Market redesign inputs (2026-12-20): the north row of market houses backs to within about 1 m of the Line (a real town keeps a fenced setback); the pilot scene git history is older than the City prototype (git history) and can go once that look is accepted.
 - Rail grades (`content-check --layout`, 2026-12-20): the underpass ramps climb 3.5 m in 12 m (west, about 29 %) and 9 m (east, about 39 %, hard against the river bridge); a tram manages about 10 %. Fix in the redesign: lengthen the ramps to 35 m or lower the road into a deeper cut. Also two short bumps at (18..24, 46).

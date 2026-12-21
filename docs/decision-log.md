@@ -10,7 +10,7 @@ Format: **date: question.** Options A/B/C, one line each. **Chose** X, becauseâ€
 - A: stays a workbench prototype until a plan. B: an isolated pocket reached only by teleport. C: its place on the
   locked world map, at the east end of the Line. **Chose C** (you asked for it in game): a causeway carries the track
   over, and the Line's reach went from 640 to 1536 tiles so every stop can ride there. **Revisit if** the flats between
-  should be a real region first; the district moves by two numbers in `tools/world/megacity_game.py`.
+  should be a real region first; the district moves by two numbers in git history.
 - **Words I wrote that are yours:** every City name, examine, spoken line, the station's name "The City".
 
 ## 2026-12-21: Progression ladders for the four non-combat skills

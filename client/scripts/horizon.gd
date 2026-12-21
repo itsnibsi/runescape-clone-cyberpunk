@@ -1,7 +1,7 @@
 extends Node3D
 ## Everything past the edge of the map: far hills and a tree line, the far landmarks, a seam-free ground colour, and a
 ## few living touches: bats, drifting embers, courier drones and the City's air traffic. It all follows the camera's
-## target, so nothing is reached; but a landmark is a real place (`docs/world/travel.md`), drawn on its true bearing and
+## target, so nothing is reached; but a landmark is a real place (git history), drawn on its true bearing and
 ## larger the nearer you are to it. The sky itself is `sky.gdshader`.
 ## Colours are matched to the sky's horizon and the fog so the land fades into the glow without a line.
 

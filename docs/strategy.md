@@ -13,7 +13,7 @@ what was decided, what changed, and what is still unproven. Read it before reope
 | Numeric safety | 156 cast warnings at about 140 sites across five lints, not the 67 the backlog counted. No item, money or XP exploit; five real defects (a divide by zero in `Rng::between`, a save's XP above the cap accepted on load, a migration that panicked on a malformed save, a negative-size allocation, a slot index that wrapped) | `docs/tech/cast-audit.md` |
 | Server speed | Fine at slice scale (0.2 ms a tick for one player). Interest management was O(players x entities): 26 of 32 ms at 500 players | `docs/tech/performance.md` |
 | Progression | Every skill ran out of new unlocks at level 15, then one method for 84 levels. Fabrication needed about 750 hours of salvaging to feed 79 hours of bench | `docs/design/grind.md`, `docs/design/progression-ladders.md` |
-| World | Built at about half scale, almost no people, objects on open ground instead of spaces (the project's own review) | `docs/world/review-2026-12-16.md` |
+| World | Built at about half scale, almost no people, objects on open ground instead of spaces (the project's own review) | git history |
 | Process | About fifteen playtest items waiting at once; plans stuck in `playtest`; "iterate without running checks" rule; nothing pushed | `STATUS.md` before this commit |
 | Tooling | About 6,300 lines of `tools/` plus a Jig editor plugin, against 553 lines of Luau content | line counts |
 
@@ -110,7 +110,7 @@ exists" is a number, not a feeling.
 
 - **Looks.** Godot renders here only through a software Vulkan driver too slow to produce a screenshot in the time
   limit, so nothing about how the game *looks* or *feels* was checked. That judgement is `docs/playtest.md`.
-- **Client frame rate.** No GPU here. The client performance numbers in `plans/2026-12-15-client-performance.md` stand
+- **Client frame rate.** No GPU here. The client performance numbers in git history stand
   as the project last measured them.
 - **Windows and macOS.** Only Linux ran.
 - **Pushing.** Refused; see above.

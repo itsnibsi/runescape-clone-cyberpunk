@@ -1,5 +1,4 @@
-//! The market's west corner is laid out on its street plan (`docs/world/market-town.md`, Phase B; `docs/plans/
-//! 2026-12-21-phase-b-street-corner.md` step 2), checked against the shipped collision: a 6 m carriageway and a
+//! The market's west corner is laid out on its street plan (Phase B, removed in the rework), checked against the shipped collision: a 6 m carriageway and a
 //! footway beside it that stay walkable end to end, houses standing off the street on both sides, a market row on
 //! the south edge with a walkable back zone, and a utility compound on the north footway. A change to the area that
 //! blocks the street or puts the compound in the road fails here before anyone has to walk it.

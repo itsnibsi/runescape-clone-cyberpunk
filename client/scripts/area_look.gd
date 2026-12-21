@@ -1,7 +1,7 @@
 extends RefCounted
 ## How a place looks beyond its ground: most of the world has the sky, the far skyline, the drifting embers and drones; the test
 ## arena is a plain studio, a flat grey floor on an even background, so what is being looked at is the only thing there. A table
-## by map square for now; it moves to `regions.toml` (a look per region) when regions are data (`docs/world/world-plan.md`).
+## by map square for now; it moves to `regions.toml` (a look per region) when regions are data (git history).
 
 ## Map squares (x, y) drawn as a studio.
 const STUDIO := [Vector2i(0, 8)]

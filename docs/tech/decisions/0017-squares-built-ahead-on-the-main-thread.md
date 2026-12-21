@@ -16,7 +16,7 @@ larger quads or move the pure number work (vertex arrays, shore mask) to Rust.
 **2026-12-11.** Walking from the junction to Pleasant Acres still hitched: a hilly square's ground was one 60 ms step.
 Sharing one vertex a corner brought the worst headless frame in the map view from 65 ms to 16 ms.
 
-**2026-12-15.** Measured with `studio godot route` (`docs/plans/2026-12-15-client-performance.md`). Teleporting built the whole
+**2026-12-15.** Measured with `studio godot route` (git history). Teleporting built the whole
 3x3 in one frame (up to ~440 ms): now only the square you stand on is built at once, the rest over the next frames at 8 ms a frame,
 nearest first. A stale square is freed 100 children a frame (one call was up to 18 ms). Keeping hidden squares in the tree to make
 attaching free was tried and reverted: idle cost rose about 3 ms from the extra nodes.

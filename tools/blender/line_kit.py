@@ -830,7 +830,7 @@ def dock(name):
 
 GAME = OUT.parents[1] / "line"
 track("track", 0.0, GAME)
-# One-tile pieces for the embankment ramps (`plans/2026-12-20-underpass.md`): level, and rising a step or two (a step is
+# One-tile pieces for the embankment ramps (git history): level, and rising a step or two (a step is
 # a quarter metre) eastward; a falling tile is a rising one turned half way round.
 track("track_tile", 0.0, GAME, length=1.0)
 track("track_tile_up1", 0.0, GAME, length=1.0, rise=0.25)

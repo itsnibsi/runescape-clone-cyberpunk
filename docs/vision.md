@@ -179,10 +179,10 @@ The drowned city, the megacities, player housing, the depths of the landmark, th
   there is no bill. Touches items, saves and economy, so it is a risky change with its own plan and review.
 - **Interest radius** is shared by server and client behaviour (`shared/src/constants.rs`, ADR 0005). Raising it needs
   measuring, and a check of anything that assumed 15 tiles.
-- **Client performance** (`plans/2026-12-15-client-performance.md`) comes before or alongside Phase 1. Crowds, a longer
+- **Client performance** (git history) comes before or alongside Phase 1. Crowds, a longer
   view and a town all spend the same frame budget.
 - **Art direction** is recorded in `world/art-direction.md` (2026-12-20) and refines `world/world.md`, `design/assets.md`,
-  `models.md`, `characters.md` and `interface.md`; the pilot is the market town (`world/market-town.md`).
+  `models.md`, `characters.md` and `interface.md`; the pilot is the market town (git history).
 - **Where the town sits on the world map.** Decided 2026-12-16: the market is new, and the three places become its edges
   (Brakeman's Cross the station end, Cokeworks the industrial end, Pleasant Acres the gated suburb up the road).
 

@@ -127,7 +127,7 @@ model = "line/crossing.glb"
 category = "rail"
 blocks_walk = false
 
-# The road under the raised Line (`plans/2026-12-20-underpass.md`). One tile on the cutting wall, drawn 3.5 m deep: a model
+# The road under the raised Line (git history). One tile on the cutting wall, drawn 3.5 m deep: a model
 # over more than one tile must stand on level ground, and the road under it is cut. The cliffs of the cut do the blocking.
 [object.line_underpass]
 model = "cross/underpass.tscn"

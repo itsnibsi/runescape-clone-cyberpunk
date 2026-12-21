@@ -13,7 +13,7 @@ const RAISED_EAST := 58.0
 const RAISED := 0.42
 
 ## The embankment west of the junction, where the Line climbs to a 3.5 m crest over the road cut through it
-## (`plans/2026-12-20-underpass.md`): the ramps start and end at these x, and the crest runs between the other two.
+## (git history): the ramps start and end at these x, and the crest runs between the other two.
 const EMBANKMENT_FROM := -114.0
 const CREST_FROM := -102.0
 const CREST_TO := -97.0

@@ -1,6 +1,6 @@
 # 0032: The engine contract: generic primitives, rules in TOML and Luau
 
-Status: proposed 2026-12-21 (step 2 of `docs/plans/2026-12-21-rework.md`). Supersedes the "what scripts own" list in
+Status: accepted 2026-12-21 (step 2 of `docs/plans/2026-12-21-rework.md`). Supersedes the "what scripts own" list in
 `docs/design/scripting.md`. Keeps ADR 0013 and the spirit of 0014. Compared with `../last-neon` (same stack, same model).
 
 ## Decision

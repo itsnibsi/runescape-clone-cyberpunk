@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## The region's name, shown for a few seconds as you walk into it. Borders are here until regions are data
-## (`regions.toml`, `docs/world/world-plan.md`).
+## (`regions.toml`, git history).
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 

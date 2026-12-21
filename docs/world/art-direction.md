@@ -286,4 +286,4 @@ A frame fails if any of these fail; a caption must never be needed to pass:
 `world.md` (tone and the short version), `../design/assets.md` (pipeline, prop kit, dressing), `../design/models.md`
 (what a model must check), `../design/characters.md` (people), `../design/interface.md` (UI skin),
 `market-town.md` (the pilot), `junction.md` (the first area), `world-map.md` (regions),
-`../plans/2026-12-20-art-direction.md` (phases) and `../backlog.md` (parked).
+git history (phases) and `../backlog.md` (parked).

@@ -37,7 +37,7 @@ Add `-- --cmd="::tele market"` (or other dev commands) to start them where the n
 - `::arrive` rides in on the cart again, as a new character does on first login. A server started with `SKIP_ARRIVAL` set
   (every `studio godot` run) puts new characters straight at the spawn.
 - `::plan` (client side) shows the world around you from above as a color-coded plan: ground, buildings, cargo, the Line,
-  people, and a pink arrow out of the front of screens, signs, billboards and lamps. A front with a wall in its face and a lamp post in the middle of a street get a red ring, and are printed as `PLAN_WARN:` lines. For holding a place up against its blueprint in `docs/world/blueprints/`. `studio godot shot <png> --at=x,y
+  people, and a pink arrow out of the front of screens, signs, billboards and lamps. A front with a wall in its face and a lamp post in the middle of a street get a red ring, and are printed as `PLAN_WARN:` lines. For holding a place up against its blueprint in git history. `studio godot shot <png> --at=x,y
   --plan=<tiles across>` saves one.
 - Moving: `::tele 25 17 [level]`, `::tele <place|mark>`, `::home`. `::jump <place|mark>` or `::jump 25 17 [level]` is the same move
   announced a beat ahead (`in=<ticks>` for another notice): the way a clinic return or a metro will work, so the client builds the place
@@ -111,7 +111,7 @@ Look at a model, character, creature, animation or effect before it is in the ga
   `client/workbench_sets/show.txt` (git-ignored).
 - A set with `"look": "night"` and `"lights": [[east, up, south, "#colour", energy, range], ...]` is shown after dark, lit only by
   them. `-- --set=<name.json> [--view=east,south,yaw,pitch,distance] [--up=m] [--shot=<absolute.png>] [--after=<s>]` opens or photographs it
-  (`--after` waits longer before the photo, for a set with many models; yaw 0 looks north). `sector1.json` (written by `tools/world/axis_game.py`)
+  (`--after` waits longer before the photo, for a set with many models; yaw 0 looks north). `sector1.json` (written by git history)
   is sector 1 of the City with every prop, lamp and the stair, and a walk grid.
 - Check: `studio godot workbench` (`WORKBENCH_OK`).
 

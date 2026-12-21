@@ -1,6 +1,6 @@
 # 0028: No streaming ring yet; sliced building on the main thread stays
 
-**Decided 2026-12-15**, on the numbers of `studio godot route` after `docs/plans/2026-12-15-client-performance.md`.
+**Decided 2026-12-15**, on the numbers of `studio godot route` after git history.
 
 Building squares in slices on the main thread (ADR 0017), with props batched and merged, now keeps idle and walking frames
 inside 16.67 ms at Junction, Cokeworks, the Highway and Pleasant Acres on a GTX 1070 at 1080p (idle p99 7 to 13 ms, walking
