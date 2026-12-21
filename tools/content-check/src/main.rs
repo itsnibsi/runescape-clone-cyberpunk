@@ -102,7 +102,10 @@ fn main() -> ExitCode {
         }
     };
     let mut counts = None;
-    let result = run(&root, action, &mut counts);
+    let mut result = run(&root, action, &mut counts);
+    if let Err(problems) = &mut result {
+        diag::locate(&root, problems);
+    }
     if json {
         let (ok, output, problems) = match &result {
             Ok(lines) => (true, lines.as_slice(), &[][..]),
@@ -133,6 +136,7 @@ fn main() -> ExitCode {
         Err(problems) => {
             for problem in &problems {
                 eprintln!("{problem}");
+                eprintln!("  fix: {}", problem.category.action());
             }
             let s = if problems.len() == 1 { "" } else { "s" };
             eprintln!("{} problem{s} in {}", problems.len(), root.display());
