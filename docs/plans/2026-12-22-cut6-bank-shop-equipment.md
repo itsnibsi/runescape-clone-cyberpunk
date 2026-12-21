@@ -56,3 +56,4 @@ and the recovery cache's own rules (cut 7).
 
 ## Log
 - 2026-12-22: approved (client keeps its own price copy; restock numbers in shops.toml; gear bonuses wait for cut 7). Step 1 done: `world/trade_golden_tests.rs`, five stories fingerprinted from the Rust rules.
+- 2026-12-22: step 2 done: `shared::inventory::transfer` is the one move behind deposit and withdraw; `containers.toml` says the bank closes its gaps and which worn slot piles.

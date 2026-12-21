@@ -155,6 +155,19 @@
       "additionalProperties": false,
       "description": "A row of item slots the engine keeps for a character: the pack, the bank, what is worn. Either `size` plain slots or\n`slots`, one named slot each (an item says which name it fits).",
       "properties": {
+        "closes_gaps": {
+          "default": false,
+          "description": "Plain slots that never have a gap: when a stack runs out, what follows moves up.",
+          "type": "boolean"
+        },
+        "piles": {
+          "default": [],
+          "description": "For named slots: those that hold a pile, so that more of the same goes on it (ammunition).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "shown": {
           "default": [],
           "description": "For named slots: those whose item is drawn on the character, so that others are told of it.",

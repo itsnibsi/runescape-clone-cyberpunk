@@ -626,6 +626,12 @@ pub struct ContainerDef {
     pub shown: Vec<String>,
     #[serde(default)]
     pub stacking: Stacking,
+    /// Plain slots that never have a gap: when a stack runs out, what follows moves up.
+    #[serde(default)]
+    pub closes_gaps: bool,
+    /// For named slots: those that hold a pile, so that more of the same goes on it (ammunition).
+    #[serde(default)]
+    pub piles: Vec<String>,
 }
 
 impl ContainerDef {

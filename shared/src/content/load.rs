@@ -640,10 +640,10 @@ impl Loader {
                     problems.push((key.clone(), format!("no worn slot called {:?}", wear.slot)));
                     continue;
                 }
-                if item.stackable != (wear.slot == crate::containers::AMMO) {
+                if item.stackable != slots.piles.contains(&wear.slot) {
                     problems.push((
                         key.clone(),
-                        "ammunition stacks, and nothing else worn does".into(),
+                        "what is worn in a pile stacks, and nothing else worn does".into(),
                     ));
                 }
                 let shows = slots
@@ -839,8 +839,15 @@ fn check_container(def: &super::ContainerDef) -> Result<(), String> {
             return Err(format!("slot {name} is listed twice"));
         }
     }
-    if let Some(name) = def.shown.iter().find(|name| !seen.contains(name)) {
-        return Err(format!("shown names {name}, which is not one of the slots"));
+    for (field, names) in [("shown", &def.shown), ("piles", &def.piles)] {
+        if let Some(name) = names.iter().find(|name| !seen.contains(name)) {
+            return Err(format!(
+                "{field} names {name}, which is not one of the slots"
+            ));
+        }
+    }
+    if def.closes_gaps && !def.slots.is_empty() {
+        return Err("closes_gaps is for plain slots".into());
     }
     Ok(())
 }

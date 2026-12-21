@@ -32,9 +32,9 @@ impl World {
         };
         player.inventory.take(slot);
         let mut old = player.worn.take(gear);
-        // More of the same ammunition goes on the pile.
+        // In a slot that holds a pile, more of the same goes on it.
         let mut worn = stack;
-        if let Some(same) = old.filter(|o| gear == self.layout.ammo() && o.item == stack.item) {
+        if let Some(same) = old.filter(|o| self.layout.piles(gear) && o.item == stack.item) {
             worn.count = same.count.saturating_add(stack.count).min(MAX_STACK);
             let over = same.count.saturating_add(stack.count) - worn.count;
             old = (over > 0).then_some(ItemStack {

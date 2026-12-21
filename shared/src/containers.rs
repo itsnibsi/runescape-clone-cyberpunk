@@ -24,6 +24,8 @@ pub struct Layout {
     pub bank: usize,
     /// Whether everything stacks in the bank, so it holds one stack per kind of thing.
     pub bank_stacks_all: bool,
+    /// Whether the bank has no gaps.
+    pub bank_closes_gaps: bool,
     pub equipment: ContainerDef,
     pub implants: ContainerDef,
 }
@@ -57,6 +59,7 @@ impl Layout {
             inventory: get(INVENTORY)?.slot_count(),
             bank: get(BANK)?.slot_count(),
             bank_stacks_all: get(BANK)?.stacking == Stacking::All,
+            bank_closes_gaps: get(BANK)?.closes_gaps,
             equipment,
             implants,
         })
@@ -85,6 +88,7 @@ impl Layout {
             inventory: 28,
             bank: 240,
             bank_stacks_all: true,
+            bank_closes_gaps: true,
             equipment: ContainerDef::default(),
             implants: ContainerDef::default(),
         })
@@ -108,6 +112,12 @@ impl Layout {
     /// Where ammunition is worn.
     pub fn ammo(&self) -> usize {
         self.gear_slot(AMMO).unwrap_or(0)
+    }
+
+    /// Whether this worn slot holds a pile, so that more of the same goes on it.
+    pub fn piles(&self, slot: usize) -> bool {
+        let name = self.equipment.slots.get(slot);
+        name.is_some_and(|name| self.equipment.piles.contains(name))
     }
 
     /// A slot's name as the player reads it: `main_hand` is "Main hand", `os_core` is "Os core".
@@ -142,6 +152,11 @@ mod tests {
         assert_eq!(layout.implants.slot_count(), 8);
         assert_eq!(layout.main_hand(), 5);
         assert_eq!(layout.ammo(), 10);
+        assert!(layout.bank_closes_gaps);
+        assert_eq!(
+            (layout.piles(layout.ammo()), layout.piles(0)),
+            (true, false)
+        );
         assert_eq!(layout.gear_slot("head"), Some(0));
         assert_eq!(layout.implant_slot("os_core"), Some(7));
         assert_eq!(layout.gear_slot("tail"), None);

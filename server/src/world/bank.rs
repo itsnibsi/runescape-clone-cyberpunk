@@ -5,38 +5,10 @@ use super::items::FULL;
 use super::player::{Player, PlayerId};
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
-use shared::inventory::{Container, ItemStack, MAX_STACK};
+use shared::inventory::{ItemStack, MAX_STACK, transfer};
 use shared::protocol::{ClientMessage, ServerMessage};
 
 const BANK_FULL: &str = "Your bank is full.";
-
-/// Move up to `amount` of the item in slot `first` of `from` into the bank, going on to the other slots holding it.
-/// Returns the item, how many moved, and whether the bank had no room for the rest.
-fn put_away(
-    from: &mut Container,
-    size: usize,
-    first: usize,
-    amount: u32,
-    bank: &mut Container,
-) -> Option<(u32, u32, bool)> {
-    let item = from.get(first)?.item;
-    let (mut moved, mut full) = (0, false);
-    for slot in (first..size).chain(0..first) {
-        let Some(stack) = from.get(slot).filter(|s| s.item == item) else {
-            continue;
-        };
-        let want = stack.count.min(amount - moved);
-        let fits = want.min(bank.room_for(item, true));
-        full |= fits < want;
-        if fits == 0 {
-            break;
-        }
-        from.remove(slot, fits);
-        bank.add(item, fits, true);
-        moved += fits;
-    }
-    Some((item, moved, full))
-}
 
 impl World {
     /// The player has reached a bank.
@@ -65,23 +37,29 @@ impl World {
         if !player.bank_open {
             return;
         }
-        let gear = self.layout.equipment.slot_count();
-        let pack = self.layout.inventory;
+        // What the bank does with a kind of thing.
+        let (stacks_all, closes_gaps) = (self.layout.bank_stacks_all, self.layout.bank_closes_gaps);
+        let kept_stacked =
+            |item: u32| stacks_all || self.item_info.get(&item).is_some_and(|i| i.stackable);
         // `(item, change to what is carried or worn, reason)`.
         let mut changes: Vec<(u32, i64, &'static str)> = Vec::new();
         let mut problem = None;
         match *msg {
             ClientMessage::Deposit { slot, amount } => {
-                let put = put_away(
-                    &mut player.inventory,
-                    pack,
-                    usize::from(slot),
-                    amount,
-                    &mut player.bank,
-                );
-                if let Some((item, moved, full)) = put {
-                    changes.push((item, -i64::from(moved), "bank_deposit"));
-                    problem = full.then_some(BANK_FULL);
+                let slot = usize::from(slot);
+                if let Some(stack) = player.inventory.get(slot) {
+                    let stacked = kept_stacked(stack.item);
+                    let put = transfer(
+                        &mut player.inventory,
+                        slot,
+                        amount,
+                        &mut player.bank,
+                        stacked,
+                    );
+                    if let Some(put) = put {
+                        changes.push((put.item, -i64::from(put.count), "bank_deposit"));
+                        problem = put.short.then_some(BANK_FULL);
+                    }
                 }
             }
             ClientMessage::DepositWorn { .. } | ClientMessage::DepositAll { .. } => {
@@ -90,20 +68,21 @@ impl World {
                     ClientMessage::DepositAll { worn } => (worn, None),
                     _ => return,
                 };
-                let (from, size) = if worn {
-                    (&mut player.worn, gear)
+                let from = if worn {
+                    &mut player.worn
                 } else {
-                    (&mut player.inventory, pack)
+                    &mut player.inventory
                 };
-                for slot in (0..size).filter(|s| only.is_none_or(|o| o == *s)) {
+                for slot in (0..from.size()).filter(|s| only.is_none_or(|o| o == *s)) {
                     let Some(stack) = from.get(slot) else {
                         continue;
                     };
                     // No more than this slot holds, so nothing else is taken along.
-                    let put = put_away(from, size, slot, stack.count, &mut player.bank);
-                    if let Some((item, moved, full)) = put {
-                        changes.push((item, -i64::from(moved), "bank_deposit"));
-                        if full {
+                    let stacked = kept_stacked(stack.item);
+                    let put = transfer(from, slot, stack.count, &mut player.bank, stacked);
+                    if let Some(put) = put {
+                        changes.push((put.item, -i64::from(put.count), "bank_deposit"));
+                        if put.short {
                             problem = Some(BANK_FULL);
                         }
                     }
@@ -116,12 +95,19 @@ impl World {
                 };
                 let stackable = self.item_info.get(&item).is_some_and(|i| i.stackable);
                 let want = amount.min(stack.count);
-                let fits = want.min(player.inventory.room_for(item, stackable));
-                problem = (fits < want).then_some(FULL);
-                if fits > 0 && player.inventory.add(item, fits, stackable) {
-                    player.bank.remove(slot, fits);
-                    player.bank.compact();
-                    changes.push((item, i64::from(fits), "bank_withdraw"));
+                let out = transfer(
+                    &mut player.bank,
+                    slot,
+                    want,
+                    &mut player.inventory,
+                    stackable,
+                );
+                if let Some(out) = out {
+                    problem = out.short.then_some(FULL);
+                    if closes_gaps {
+                        player.bank.compact();
+                    }
+                    changes.push((item, i64::from(out.count), "bank_withdraw"));
                 }
             }
             ClientMessage::BankEquip { slot, item } => {
@@ -135,11 +121,11 @@ impl World {
                 // Worked out on a copy, so that with no room for what comes off nothing changes at all.
                 let mut bank = player.bank.clone();
                 // All the ammunition comes out together, as much as fits on the pile; of anything else, one.
-                let stackable = self.item_info.get(&item).is_some_and(|i| i.stackable);
+                let piles = self.layout.piles(gear);
                 let mut old = player.worn.get(gear);
-                let same = old.filter(|o| stackable && o.item == item);
+                let same = old.filter(|o| piles && o.item == item);
                 let already = same.map_or(0, |o| o.count);
-                let taken = if stackable {
+                let taken = if piles {
                     let held = bank.get(slot).map_or(0, |s| s.count);
                     held.min(MAX_STACK - already)
                 } else {
@@ -158,7 +144,9 @@ impl World {
                 {
                     problem = Some(BANK_FULL);
                 } else {
-                    bank.compact();
+                    if closes_gaps {
+                        bank.compact();
+                    }
                     player.bank = bank;
                     player.worn.take(gear);
                     player.worn.put(gear, ItemStack { item, count });
@@ -174,6 +162,7 @@ impl World {
                 let from = usize::from(from);
                 if player.bank.get(from).is_some_and(|s| s.item == item)
                     && player.bank.move_item(from, usize::from(to))
+                    && closes_gaps
                 {
                     player.bank.compact();
                 }

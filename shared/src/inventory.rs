@@ -165,6 +165,43 @@ impl Container {
     }
 }
 
+/// What a [`transfer`] did.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Moved {
+    pub item: u32,
+    /// How many went across.
+    pub count: u32,
+    /// `to` had no room for some of what was asked for.
+    pub short: bool,
+}
+
+/// Move up to `amount` of the item in slot `first` of `from` into `to`, going on to the other slots that hold it, as
+/// many as fit. `stackable` is how `to` holds it. `None` when slot `first` is empty. No item is made or lost.
+pub fn transfer(
+    from: &mut Container,
+    first: usize,
+    amount: u32,
+    to: &mut Container,
+    stackable: bool,
+) -> Option<Moved> {
+    let item = from.get(first)?.item;
+    let (mut count, mut short) = (0, false);
+    for slot in (first..from.size()).chain(0..first) {
+        let Some(stack) = from.get(slot).filter(|s| s.item == item) else {
+            continue;
+        };
+        let want = stack.count.min(amount - count);
+        let fits = want.min(to.room_for(item, stackable));
+        short |= fits < want;
+        if fits == 0 || !to.add(item, fits, stackable) {
+            break;
+        }
+        from.remove(slot, fits);
+        count += fits;
+    }
+    Some(Moved { item, count, short })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -188,6 +225,52 @@ mod tests {
                 prop_assert_eq!(u64::from(held), expected);
             }
         }
+    }
+
+    proptest! {
+        /// Whatever is asked of whatever, a transfer moves no more than asked and makes and loses nothing.
+        #[test]
+        fn a_transfer_makes_and_loses_nothing(
+            filled in proptest::collection::vec((0..8usize, 1..3u32, 1..5u32), 0..10),
+            first in 0..10usize,
+            amount in any::<u32>(),
+            stackable in any::<bool>(),
+        ) {
+            let (mut from, mut to) = (Container::new(8), Container::new(3));
+            for (slot, item, count) in filled {
+                from.put(slot, ItemStack { item, count });
+            }
+            to.put(0, ItemStack { item: 1, count: MAX_STACK - 2 });
+            let total = |a: &Container, b: &Container, item| {
+                let held = a.items().into_iter().chain(b.items());
+                held.filter(|s| s.item == item).map(|s| u64::from(s.count)).sum::<u64>()
+            };
+            let before = [total(&from, &to, 1), total(&from, &to, 2)];
+            let moved = transfer(&mut from, first, amount, &mut to, stackable);
+            prop_assert_eq!([total(&from, &to, 1), total(&from, &to, 2)], before);
+            prop_assert!(moved.is_none_or(|m| m.count <= amount));
+        }
+    }
+
+    #[test]
+    fn a_transfer_goes_on_to_other_slots_and_says_when_it_fell_short() {
+        let (mut from, mut to) = (Container::new(4), Container::new(2));
+        assert!(from.add(7, 3, false));
+        let moved = transfer(&mut from, 1, 5, &mut to, false);
+        assert_eq!(
+            moved,
+            Some(Moved {
+                item: 7,
+                count: 2,
+                short: true
+            })
+        );
+        assert_eq!(
+            held(&from),
+            [(0, 7, 1)],
+            "the one pressed goes first, then on round"
+        );
+        assert_eq!(transfer(&mut from, 3, 1, &mut to, false), None);
     }
 
     #[test]
