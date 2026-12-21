@@ -61,7 +61,7 @@ The engine raises two events of its own, bound with `on_event`:
 
 | Key | Raised when | Event table |
 |---|---|---|
-| `swing:<npc>`, `swing:player`, `swing:*` | an attacker's swing timer is up and it can reach its target | `{ actor, target, option, key }` (`option` is empty for an ordinary swing) |
+| `swing:<npc>`, `swing:player`, `swing:*` | an attacker's swing timer is up and it can reach its target | `{ actor, target, option, key }` (`option` is empty for an ordinary swing, an ability's number as text for an ability) |
 | `hit:<npc>`, `hit:player`, `hit:*` | damage landed and the one hit is still standing (a killing blow raises none) | `{ target, source, amount, key }` |
 | `deal:player`, `deal:*` | a player's blow took hit points off, felling blow included | `{ actor, target, amount, tick, key }` |
 | `eat:player` | a player ate food (the engine has taken it and set the delay) | `{ actor, food, heal, key }` |
@@ -84,6 +84,9 @@ handler that strikes back) start once the raising run has finished asking, and a
 | `hp.strike(target, amount, kind)` | The owner hits `target` for `amount` (0 to 1,000,000). `kind` is `"hit"` (default), `"miss"` (nothing lands, shown as a miss) or `"sure"`. It counts as fighting, the target turns on the owner if it was free, a guard takes its share off, XP is paid and a fall follows. Returns the damage dealt (0 if the target is gone) |
 | `combat_stat(target, name)` | One of the numbers a swing is made of for a creature: `attack`, `strength`, `defence` (levels; a gun's wielder uses Ranged for the first two), `accuracy`, `damage`, `armour` (what gear or its kind adds), `speed` (beats), `boost` (percent on the chance to hit), `range` (0 fights hand to hand). 0 for anything that is not a fighter |
 | `take_sure()` | True once if the owner had a hit that cannot miss waiting (an ability sets it); asking uses it up |
+| `take_shot(target)` | Fires one shot at the target if the owner is a player with a gun: ammunition taken, shot shown. False when the gun is empty, true for everyone else |
+| `ability(option, name, index?)` | A number of the ability a swing's `option` names (its number as text): `accuracy`, `hits`, `hit` (percent of the largest hit of swing `index`, from 1), `bleed_percent`, `bleed_beats`, `stun`. 0 if none |
+| `afflict(target, "bleed", amount, beats)`, `afflict(target, "stun", beats)` | Leave a bleed (hit points to come out over the beats) or a stun on the target |
 | `hp.heal(target, amount)` | Gives back up to `amount`, never above the maximum; returns how much came back |
 | `random(n)`, `random(low, high)` | A whole number from the world's seeded generator (1 to `n`, or `low` to `high`; each within 1,000,000), so a replay rolls the same |
 | `chance(permille)` | `random(1000) <= permille` |

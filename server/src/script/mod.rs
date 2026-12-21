@@ -148,6 +148,21 @@ pub const VERBS: &[Verb] = &[
         group: "stat",
     },
     Verb {
+        name: "take_shot",
+        lua: "take_shot",
+        group: "stat",
+    },
+    Verb {
+        name: "ability",
+        lua: "ability",
+        group: "stat",
+    },
+    Verb {
+        name: "afflict",
+        lua: "afflict",
+        group: "stat",
+    },
+    Verb {
         name: "move_to",
         lua: "move_to",
         group: "entity",
@@ -290,6 +305,21 @@ pub enum Request {
     },
     /// Whether the run's owner had a sure hit waiting; it is used up by asking.
     TakeSure,
+    /// Fire one shot if the run's owner is a player with a gun: its ammunition is taken and the shot is shown.
+    /// Answered yes if the blow may go on (always, for anyone without a gun), no if the gun is empty.
+    TakeShot {
+        target: u32,
+    },
+    /// One number of an ability (`ability(option, "accuracy")`), 0 if there is no such ability or number.
+    AbilityStat {
+        id: u32,
+        field: AbilityField,
+    },
+    /// Put a bleed or a stun on `target`, as an ability's blow that landed does.
+    Afflict {
+        target: u32,
+        kind: Affliction,
+    },
     /// A whole number in `low..=high` from the world's seeded generator.
     Random {
         low: i32,
@@ -340,6 +370,35 @@ impl CombatStat {
             _ => return None,
         })
     }
+}
+
+/// A number of an ability, for `ability(option, name, index)`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AbilityField {
+    /// Added to the accuracy of its swings.
+    Accuracy,
+    /// How many swings it makes.
+    Hits,
+    /// Percent of the largest ordinary hit of swing `n`, counting from 1.
+    Hit(u32),
+    /// Percent of the largest hit that bleeds, and for how many beats; 0 if it does not bleed.
+    BleedPercent,
+    BleedBeats,
+    /// Beats the target cannot swing for.
+    Stun,
+}
+
+/// What a blow that landed leaves on its target.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Affliction {
+    /// `amount` hit points to come out over `beats`.
+    Bleed {
+        amount: u32,
+        beats: u32,
+    },
+    Stun {
+        beats: u32,
+    },
 }
 
 /// How a blow is shown to those who see it.

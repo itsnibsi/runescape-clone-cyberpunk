@@ -105,6 +105,26 @@ function take_sure()
     return yield("take_sure")
 end
 
+-- Fire one shot at `target` if the run's owner is a player with a gun (its ammunition goes, the shot is shown). False if
+-- the gun is empty; true for everyone else.
+function take_shot(target)
+    return yield("take_shot", entity(target))
+end
+
+-- One number of an ability, named by the swing's `option`: "accuracy", "hits", "hit" (with an index from 1: percent of
+-- the largest hit), "bleed_percent", "bleed_beats" or "stun". 0 when there is none.
+function ability(option, name, index)
+    return yield("ability", option, name, index)
+end
+
+-- Leave a bleed ("bleed", hit points, beats) or a stun ("stun", beats) on `target`.
+function afflict(target, kind, first, second)
+    if kind == "stun" then
+        return yield("afflict", entity(target), kind, first)
+    end
+    return yield("afflict", entity(target), kind, first, second)
+end
+
 function relocate()
     return yield("relocate")
 end

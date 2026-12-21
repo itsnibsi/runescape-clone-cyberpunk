@@ -74,7 +74,7 @@ struct Record {
 
 /// The game's own scripts, as shipped: the swing formulas are in them.
 /// The shipped scripts and the id the shipped content gives the combat style variable.
-fn shipped_scripts() -> (ScriptHost, u32) {
+pub(super) fn shipped_scripts() -> (ScriptHost, u32) {
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
     let content = Content::load(&root).unwrap();
     let sources = read_sources(&root).unwrap();

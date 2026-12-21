@@ -345,6 +345,14 @@ impl World {
                 Answer::Number(count(self.combat_stat_of(target, stat)))
             }
             Request::TakeSure => Answer::Yes(self.take_sure(owner)),
+            Request::TakeShot { target } => Answer::Yes(self.take_shot(owner, target)),
+            Request::AbilityStat { id, field } => {
+                Answer::Number(count(self.ability_stat(id, field)))
+            }
+            Request::Afflict { target, kind } => {
+                self.afflict(owner, target, kind);
+                Answer::Go
+            }
             Request::Random { low, high } => {
                 let span = u64::try_from(i64::from(high) - i64::from(low)).unwrap_or(0);
                 let drawn = i64::try_from(self.rng.between(0, span)).unwrap_or(0);

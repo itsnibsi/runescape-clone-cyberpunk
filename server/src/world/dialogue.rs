@@ -460,6 +460,9 @@ impl World {
             | Request::Strike { .. }
             | Request::CombatStat { .. }
             | Request::TakeSure
+            | Request::TakeShot { .. }
+            | Request::AbilityStat { .. }
+            | Request::Afflict { .. }
             | Request::Random { .. } => return None,
         })
     }

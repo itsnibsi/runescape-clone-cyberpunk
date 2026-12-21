@@ -111,6 +111,9 @@ declare hp: {{
     strike: (target: Handle | number, amount: number, kind: ("hit" | "miss" | "sure")?) -> number }}
 declare function combat_stat(target: Handle | number, stat: "attack" | "strength" | "defence" | "accuracy" | "damage" | "armour" | "speed" | "boost" | "range"): number
 declare function take_sure(): boolean
+declare function take_shot(target: Handle | number): boolean
+declare function ability(option: string, name: "accuracy" | "hits" | "hit" | "bleed_percent" | "bleed_beats" | "stun", index: number?): number
+declare function afflict(target: Handle | number, kind: "bleed" | "stun", first: number, second: number?): ()
 declare function move_to(x: number, y: number, level: number): boolean
 declare function level_of(stat: {stats}): number
 declare function on_npc_timer(npc: NpcKey, name: string, beats: {{ number }}, run: () -> ()): ()

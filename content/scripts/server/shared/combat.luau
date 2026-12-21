@@ -49,6 +49,31 @@ function Combat.blow(attacker: any, target: any, power: number, bonus: number): 
     return true
 end
 
+-- An ability, named by a swing's `option`: each of its blows in turn (a gun spends a shot on each), then, if one landed
+-- and left the target standing, its bleed and its stun.
+function Combat.ability(attacker: any, target: any, option: string)
+    local landed = false
+    for i = 1, ability(option, "hits") do
+        if
+            take_shot(target) and Combat.blow(attacker, target, ability(option, "hit", i), ability(option, "accuracy"))
+        then
+            landed = true
+        end
+    end
+    if not landed or hp.get(target) == 0 then
+        return
+    end
+    local percent = ability(option, "bleed_percent")
+    if percent > 0 then
+        local most = Combat.max_hit(combat_stat(attacker, "strength"), combat_stat(attacker, "damage"))
+        afflict(target, "bleed", most * percent // 100, ability(option, "bleed_beats"))
+    end
+    local stun = ability(option, "stun")
+    if stun > 0 then
+        afflict(target, "stun", stun)
+    end
+end
+
 -- XP for damage dealt, rounded to the nearest point: the share for the style, and Constitution's third more.
 function Combat.xp_for_damage(damage: number): (number, number)
     local tenths = damage * 4

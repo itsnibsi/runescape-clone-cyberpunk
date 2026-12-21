@@ -272,6 +272,19 @@ impl World {
         }
     }
 
+    /// A gun's shot: for a player with one, take the ammunition and show it; false if there is none left. Anyone else
+    /// has nothing to spend.
+    pub(super) fn take_shot(&mut self, attacker: u32, target: u32) -> bool {
+        if self.range_of(attacker) == 0 || !self.players.contains_key(&PlayerId(attacker)) {
+            return true;
+        }
+        if !self.spend_ammo(PlayerId(attacker)) {
+            return false;
+        }
+        self.combat_events.push(Event::Shot { attacker, target });
+        true
+    }
+
     /// How far `id` shoots; 0 if it fights hand to hand.
     pub(super) fn range_of(&self, id: u32) -> u8 {
         self.stats_of(id).map_or(0, |s| s.range)
@@ -601,11 +614,8 @@ impl World {
             return;
         }
         // A handler decides the blow with `hp.strike`; the shot itself (and its ammunition) is still the engine's.
-        if self.range_of(attacker) > 0 && self.players.contains_key(&PlayerId(attacker)) {
-            if !self.spend_ammo(PlayerId(attacker)) {
-                return;
-            }
-            self.combat_events.push(Event::Shot { attacker, target });
+        if !self.take_shot(attacker, target) {
+            return;
         }
         self.raise_swing(attacker, target, "");
     }

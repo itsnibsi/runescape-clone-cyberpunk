@@ -654,3 +654,64 @@ fn auto_never_heals_or_guards_and_ignores_what_does_not_exist() {
     assert!(!player.cooldowns.contains_key(&BRACE));
     assert!(player.adrenaline >= 100);
 }
+
+/// Every blow of a run of presses (two hits, a bleed, a stun, a threshold), and what they left on the dog.
+fn ability_run(scripted: bool) -> (Vec<Vec<u32>>, u32, Vec<Effect>, bool) {
+    let mut w = world(
+        Fight {
+            speed: 3,
+            ..tough()
+        },
+        7,
+    );
+    if scripted {
+        let rng = w.world.rng;
+        let (host, style) = combat_golden_tests::shipped_scripts();
+        w.world.set_scripts(host);
+        w.world.rng = rng;
+        if let Some(info) = w.world.var_info.remove(&combat_tests::STYLE) {
+            w.world.var_info.insert(style, info);
+        }
+        w.world.combat_style = Some(style);
+    }
+    let (c, id) = fighting(&mut w);
+    let mut blows = Vec::new();
+    let mut effects = Vec::new();
+    let mut ran = false;
+    for ability in [ONE_TWO, GASH, HAYMAKER, HOBBLE, SLEDGE] {
+        set_adrenaline(&mut w, id, 100);
+        w.step(GCD);
+        press(&mut w, c, ability);
+        for _ in 0..40 {
+            let out = w.step(1);
+            ran |= w.world.script_runs > 0;
+            let mine = hits(&out, c, id.0);
+            if !mine.is_empty() {
+                blows.push(mine);
+            }
+            effects.extend(out.iter().filter_map(|o| match o.msg {
+                ServerMessage::Effect { effect, .. } => Some(effect),
+                _ => None,
+            }));
+        }
+    }
+    let dog_health = w.world.npcs[&DOG].creature.health;
+    (blows, dog_health, effects, ran)
+}
+
+#[test]
+fn scripted_abilities_land_exactly_as_the_engine_ones_did() {
+    let engine = ability_run(false);
+    let script = ability_run(true);
+    assert!(
+        engine.0.iter().any(|b| b.len() == 2),
+        "the run should include a double hit: {:?}",
+        engine.0
+    );
+    assert!(engine.2.contains(&Effect::Bleeding), "{:?}", engine.2);
+    assert!(script.3 && !engine.3, "only the second run uses scripts");
+    assert_eq!(
+        (script.0, script.1, script.2),
+        (engine.0, engine.1, engine.2)
+    );
+}

@@ -1,8 +1,8 @@
 //! Turning what a script yielded into a [`Request`], refusing anything malformed.
 
 use super::{
-    Choice, CombatStat, Held, Keys, MAX_AMOUNT, MAX_OPTIONS, MAX_TEXT, MAX_WAIT_TICKS, Request,
-    StrikeKind, Var,
+    AbilityField, Affliction, Choice, CombatStat, Held, Keys, MAX_AMOUNT, MAX_OPTIONS, MAX_TEXT,
+    MAX_WAIT_TICKS, Request, StrikeKind, Var,
 };
 use mlua::{MultiValue, Table, Value};
 use shared::inventory::MAX_STACK;
@@ -222,6 +222,45 @@ impl Keys {
                 },
             },
             "take_sure" => Request::TakeSure,
+            "take_shot" => Request::TakeShot {
+                target: entity(values.next())?,
+            },
+            "ability" => {
+                let id = text(values.next())?.parse::<u32>().map_err(|_| {
+                    "an ability is named by its number, as a swing's option".to_string()
+                })?;
+                let word = text(values.next())?;
+                let field = match word.as_str() {
+                    "accuracy" => AbilityField::Accuracy,
+                    "hits" => AbilityField::Hits,
+                    "hit" => AbilityField::Hit(amount(values.next(), 1)?),
+                    "bleed_percent" => AbilityField::BleedPercent,
+                    "bleed_beats" => AbilityField::BleedBeats,
+                    "stun" => AbilityField::Stun,
+                    other => {
+                        return Err(format!(
+                            "{other:?} is not an ability number (accuracy, hits, hit, bleed_percent, bleed_beats, stun)"
+                        ));
+                    }
+                };
+                Request::AbilityStat { id, field }
+            }
+            "afflict" => {
+                let target = entity(values.next())?;
+                let kind = match text(values.next())?.as_str() {
+                    "bleed" => Affliction::Bleed {
+                        amount: amount(values.next(), 0)?,
+                        beats: amount(values.next(), 1)?,
+                    },
+                    "stun" => Affliction::Stun {
+                        beats: amount(values.next(), 1)?,
+                    },
+                    other => {
+                        return Err(format!("{other:?} is not an affliction (bleed, stun)"));
+                    }
+                };
+                Request::Afflict { target, kind }
+            }
             "hp_get" => Request::Hp(entity(values.next())?),
             "hp_max" => Request::MaxHp(entity(values.next())?),
             "hp_heal" => Request::Heal {
