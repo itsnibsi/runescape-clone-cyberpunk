@@ -63,10 +63,6 @@ func _initialize() -> void:
 				MODELS[name].filter(high), "Overhead")
 		else:
 			_save(name, MODELS[name])
-	for house: Array in [["house_beige", "plaster", "shingle"], ["house_green", "plaster_green", "tin_red"],
-			["house_blue", "plaster_blue", "shingle"]]:
-		var made := _house(6, 6, house[1], house[2])
-		_save(house[0], made[0], made[1])
 	quit()
 
 ## Each part: [shape, size, centre, turn in degrees, material]. Shapes: box, cylinder, prism (ridge along x).
@@ -108,7 +104,6 @@ var MODELS := {
 		["box", Vector3(0.5, 0.08, 0.1), Vector3(0.2, 3.4, 0.0), Vector3.ZERO, "iron"],
 		["box", Vector3(0.22, 0.14, 0.18), Vector3(0.4, 3.3, 0.0), Vector3.ZERO, "lamp"]],
 	"coke_slag": _coke_slag(),
-	"coke_oven": _coke_oven(),
 	"chimney": [["box", Vector3(1.7, 0.6, 1.7), Vector3(0.5, 0.3, -0.5), Vector3.ZERO, "concrete_dark"],
 		["cylinder", Vector3(1.2, 9.0, 1.2), Vector3(0.5, 4.8, -0.5), Vector3.ZERO, "brick"],
 		["cylinder", Vector3(1.34, 0.35, 1.34), Vector3(0.5, 9.3, -0.5), Vector3.ZERO, "concrete_dark"],
@@ -351,48 +346,6 @@ func _coke_slag() -> Array:
 	for at: Vector3 in [Vector3(0.1, 0.52, 0.05), Vector3(1.05, 0.62, -0.7), Vector3(0.5, 1.1, -0.4), Vector3(0.2, 0.8, -1.0)]:
 		parts.append(["box", Vector3(0.2, 0.08, 0.16), at, Vector3(12, 35, 8), "slag_hot"])
 	return parts
-
-## A 3 x 2 bank of coke ovens, doors to the south, one still lit.
-func _coke_oven() -> Array:
-	var parts := [["box", Vector3(2.9, 2.0, 1.8), Vector3(1.0, 1.0, -0.5), Vector3.ZERO, "brick"],
-		["box", Vector3(3.0, 0.2, 1.9), Vector3(1.0, 2.1, -0.5), Vector3.ZERO, "concrete_dark"]]
-	for i in 3:
-		var x := float(i)
-		parts.append(["box", Vector3(0.62, 1.3, 0.06), Vector3(x, 0.7, 0.43), Vector3.ZERO,
-			"slag_hot" if i == 1 else "iron"])
-		parts.append(["box", Vector3(0.74, 0.1, 0.1), Vector3(x, 1.45, 0.43), Vector3.ZERO, "steel"])
-		parts.append(["cylinder", Vector3(0.3, 0.7, 0.3), Vector3(x, 2.5, -0.9), Vector3.ZERO, "rust"])
-	return parts
-
-## A tract house on a w x l footprint, its door to the south. Returns [walls, roof]. Sized for the people who live in it:
-## the door is 2.3 m and the eaves 3.1 m.
-func _house(w: int, l: int, wall: String, roof: String) -> Array:
-	var cx := (w - 1) / 2.0
-	var cz := -(l - 1) / 2.0
-	var wide := w - 0.3
-	var deep := l - 0.3
-	var front := cz + deep / 2.0
-	var parts := [["box", Vector3(wide, 3.1, deep), Vector3(cx, 1.55, cz), Vector3.ZERO, wall],
-		["box", Vector3(wide + 0.08, 0.35, deep + 0.08), Vector3(cx, 0.175, cz), Vector3.ZERO, "concrete_dark"],
-		["box", Vector3(1.3, 2.4, 0.04), Vector3(cx, 1.2, front + 0.01), Vector3.ZERO, "paint_white"],
-		["box", Vector3(1.1, 2.3, 0.06), Vector3(cx, 1.15, front + 0.02), Vector3.ZERO, "wood_dark"],
-		["box", Vector3(0.1, 0.1, 0.06), Vector3(cx + 0.35, 1.15, front + 0.07), Vector3.ZERO, "iron"],
-		["box", Vector3(1.7, 0.1, 0.4), Vector3(cx, 2.6, front + 0.19), Vector3.ZERO, "paint_white"],
-		["box", Vector3(1.5, 0.14, 0.14), Vector3(cx, 0.07, front + 0.07), Vector3.ZERO, "concrete"]]
-	var side := wide / 2.0 - 1.15
-	for i in [-1, 1]:
-		var glass := "window_lit" if i == 1 else "window_dark"
-		var at: float = cx + i * side
-		parts.append(["box", Vector3(1.45, 1.25, 0.04), Vector3(at, 1.75, front + 0.01), Vector3.ZERO, "paint_white"])
-		parts.append(["box", Vector3(1.3, 1.1, 0.05), Vector3(at, 1.75, front + 0.02), Vector3.ZERO, glass])
-		parts.append(["box", Vector3(0.07, 1.1, 0.06), Vector3(at, 1.75, front + 0.03), Vector3.ZERO, "paint_white"])
-		parts.append(["box", Vector3(1.6, 0.1, 0.16), Vector3(at, 1.08, front + 0.06), Vector3.ZERO, "paint_white"])
-		for along: float in [-deep / 4.0, deep / 4.0]:
-			parts.append(["box", Vector3(0.05, 1.1, 1.1), Vector3(cx + i * (wide / 2.0 + 0.02), 1.75, cz + along),
-				Vector3.ZERO, "window_dark"])
-	var top := [["prism", Vector3(wide + 0.3, 2.0, deep + 0.3), Vector3(cx, 4.1, cz), Vector3.ZERO, roof],
-		["box", Vector3(0.55, 1.4, 0.55), Vector3(cx + side, 4.6, cz - 0.7), Vector3.ZERO, "brick"]]
-	return [parts, top]
 
 # ---- the station ----
 
