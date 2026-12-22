@@ -1,6 +1,7 @@
 //! What refers to a definition.
 
-use super::{DataDocument, store};
+use super::DataDocument;
+use crate::edited::read_folder;
 use std::collections::BTreeMap;
 
 /// A place that names a key.
@@ -19,7 +20,7 @@ impl DataDocument {
     /// Everything that names `key`, definitions first, then map squares, then scripts.
     pub fn uses(&self, key: &str) -> Result<Vec<Use>, String> {
         let mut out = Vec::new();
-        for (file, held) in self.files.iter().filter(|(f, _)| super::is_data(f)) {
+        for (file, held) in self.held.files.iter().filter(|(f, _)| super::is_data(f)) {
             let Some(text) = &held.text else { continue };
             let mut found: BTreeMap<String, Use> = BTreeMap::new();
             let mut within = String::new();
@@ -44,11 +45,16 @@ impl DataDocument {
         }
         for (folder, extension) in [("maps", "toml"), ("scripts", "luau")] {
             let mut texts: BTreeMap<String, String> =
-                store::read_folder(&self.root, folder, extension)?
+                read_folder(&self.held.root, folder, extension)?
                     .into_iter()
                     .collect();
             // As edited here, those that are.
-            for (file, held) in self.files.iter().filter(|(f, _)| f.starts_with(folder)) {
+            for (file, held) in self
+                .held
+                .files
+                .iter()
+                .filter(|(f, _)| f.starts_with(folder))
+            {
                 match &held.text {
                     Some(text) => texts.insert(file.clone(), text.clone()),
                     None => texts.remove(file),
@@ -81,7 +87,7 @@ impl DataDocument {
     /// Every tile a map puts `key` on, as `(x, y, level)`.
     pub fn places(&self, key: &str) -> Result<Vec<(i64, i64, i64)>, String> {
         let mut out = Vec::new();
-        for (file, text) in store::read_folder(&self.root, "maps", "toml")? {
+        for (file, text) in read_folder(&self.held.root, "maps", "toml")? {
             if mentions(&text, key) == 0 {
                 continue;
             }

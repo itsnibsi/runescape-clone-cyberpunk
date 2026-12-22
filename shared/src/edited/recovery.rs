@@ -1,7 +1,6 @@
 //! Unsaved work, kept in one file of the recovery folder after every step, for after a crash.
 
-use super::store::{read_if_there, write_whole};
-use super::{Change, DataDocument, Edit};
+use super::{Change, Edit, EditedFiles, read_if_there, write_whole};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io::ErrorKind;
@@ -9,7 +8,7 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 #[derive(Clone, Serialize, Deserialize)]
-pub(super) struct Journal {
+pub(crate) struct Journal {
     version: u32,
     when: u64,
     #[serde(default)]
@@ -38,7 +37,7 @@ pub struct Recovery {
     pub stale: bool,
 }
 
-fn name_of(root: &Path) -> String {
+fn name_of(kind: &str, root: &Path) -> String {
     let root: std::path::PathBuf = root.components().collect();
     // FNV-1a, the same in every build: one journal for each content folder.
     let hash = root
@@ -47,13 +46,13 @@ fn name_of(root: &Path) -> String {
         .fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
             (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
         });
-    format!("data-{hash:016x}.toml")
+    format!("{kind}-{hash:016x}.toml")
 }
 
-impl DataDocument {
+impl EditedFiles {
     /// Where unsaved work is kept. What is there already is offered (`recovery`) and stays until it is answered for.
     pub fn set_recovery_dir(&mut self, dir: &Path) {
-        let file = dir.join(name_of(&self.root));
+        let file = dir.join(name_of(self.kind, &self.root));
         let left = read_if_there(&file).ok().flatten();
         self.offer = left
             .and_then(|text| toml::from_str::<Journal>(&text).ok())
@@ -122,7 +121,8 @@ impl DataDocument {
     }
 
     /// Take the unsaved work back, as one step that can be undone. Where the disk has changed since, saving conflicts.
-    pub fn recover(&mut self) -> Result<(), String> {
+    /// Answers the files it is in.
+    pub fn recover(&mut self) -> Result<Vec<String>, String> {
         let journal = self.offer.take().ok_or("there is nothing to recover")?;
         let mut changes = Vec::new();
         for kept in journal.file {
@@ -146,6 +146,7 @@ impl DataDocument {
                 after: kept.text,
             });
         }
+        let files = changes.iter().map(|c| c.file.clone()).collect();
         self.renamed.extend(journal.renamed.iter().cloned());
         self.undo.push(Edit {
             label: "Recover unsaved work".into(),
@@ -154,7 +155,7 @@ impl DataDocument {
             open: None,
         });
         self.write_journal();
-        Ok(())
+        Ok(files)
     }
 
     pub fn discard_recovery(&mut self) {

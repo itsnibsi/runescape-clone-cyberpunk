@@ -97,7 +97,7 @@ fn open(dir: &TempDir) -> DataDocument {
 }
 
 fn text(doc: &DataDocument, file: &str) -> String {
-    doc.files[file].text.clone().unwrap_or_default()
+    doc.held.files[file].text.clone().unwrap_or_default()
 }
 
 fn field(name: &str) -> Vec<Step> {

@@ -11,6 +11,7 @@ pub mod containers;
 pub mod content;
 pub mod coords;
 pub mod data_edit;
+mod edited;
 pub mod implant;
 pub mod inventory;
 pub mod map;

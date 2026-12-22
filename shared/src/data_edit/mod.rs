@@ -1,53 +1,23 @@
 //! The data editor's document (`docs/design/data-editor.md`): every file under `content/data`, edited in place with undo,
 //! checked as the server would, and saved together with the ids and the script typings that follow from it.
-//!
-//! What was not touched keeps its bytes. A step is the texts it changed, before and after, so that undo is exact.
 
-mod recovery;
 mod store;
 #[cfg(test)]
 mod tests;
-mod toml_ops;
+pub(crate) mod toml_ops;
 mod uses;
 
 use crate::content::{ContentError, Kind, load_texts, valid_name};
+use crate::edited::{EditedFiles, Stepped, read_folder, read_if_there};
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use toml_edit::{DocumentMut, Item};
 
-pub use recovery::Recovery;
+pub use crate::edited::Recovery;
 pub use store::SaveReport;
 pub use toml_edit::{Array, InlineTable, Value};
 pub use toml_ops::Step;
 pub use uses::Use;
-
-/// How many steps can be undone.
-const MOST_STEPS: usize = 500;
-
-/// A file under the content folder, by its label (`data/items/food.toml`).
-struct File {
-    /// As last read or written; `None` for one that is new.
-    disk: Option<String>,
-    /// As edited; `None` once nothing is left of it.
-    text: Option<String>,
-}
-
-/// What an edit made of one file.
-#[derive(Clone)]
-struct Change {
-    file: String,
-    before: Option<String>,
-    after: Option<String>,
-}
-
-struct Edit {
-    label: String,
-    changes: Vec<Change>,
-    /// Keys that became others, for the ids.
-    renamed: Vec<(String, String)>,
-    /// Typing in one field is one step: the field, while more of the same may follow.
-    open: Option<String>,
-}
 
 /// Something wrong, or worth a look.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -60,24 +30,14 @@ pub struct Problem {
 }
 
 pub struct DataDocument {
-    root: PathBuf,
-    files: BTreeMap<String, File>,
+    held: EditedFiles,
     parsed: BTreeMap<String, DocumentMut>,
     /// Key to the file it is in.
     keys: BTreeMap<String, String>,
-    undo: Vec<Edit>,
-    redo: Vec<Edit>,
-    /// Every renaming since the last save, undone ones as their opposite: what has become of the keys that have ids.
-    renamed: Vec<(String, String)>,
     /// Keys whose ids were parked by a save here, so that undoing a removal may take them back.
     parked: BTreeSet<String>,
-    /// Files whose recovered text was made from another version than the disk has.
-    stale: BTreeSet<String>,
     /// Scripts shown in the editor. They are held from when they were read, so that saving sees what others changed since.
     shown: BTreeSet<String>,
-    recovery: Option<PathBuf>,
-    offer: Option<recovery::Journal>,
-    journal_error: Option<String>,
 }
 
 fn is_data(file: &str) -> bool {
@@ -127,28 +87,14 @@ impl DataDocument {
     /// Read `root/data`. A file that is not valid TOML is held as it is, listed as a problem and never written.
     pub fn open(root: &Path) -> Result<DataDocument, String> {
         let mut document = DataDocument {
-            root: root.to_path_buf(),
-            files: BTreeMap::new(),
+            held: EditedFiles::new(root, "data"),
             parsed: BTreeMap::new(),
             keys: BTreeMap::new(),
-            undo: Vec::new(),
-            redo: Vec::new(),
-            renamed: Vec::new(),
             parked: BTreeSet::new(),
-            stale: BTreeSet::new(),
             shown: BTreeSet::new(),
-            recovery: None,
-            offer: None,
-            journal_error: None,
         };
-        for (file, text) in store::read_folder(root, "data", "toml")? {
-            document.files.insert(
-                file.clone(),
-                File {
-                    disk: Some(text.clone()),
-                    text: Some(text),
-                },
-            );
+        for (file, text) in read_folder(root, "data", "toml")? {
+            document.held.hold(file.clone(), Some(text));
             document.parse(&file);
         }
         Ok(document)
@@ -158,10 +104,10 @@ impl DataDocument {
     fn parse(&mut self, file: &str) {
         self.keys.retain(|_, at| at != file);
         self.parsed.remove(file);
-        let text = self.files.get(file).and_then(|f| f.text.as_deref());
         if !is_data(file) {
             return;
         }
+        let text = self.held.text(file);
         let Some(doc) = text.and_then(|t| t.parse::<DocumentMut>().ok()) else {
             return;
         };
@@ -199,7 +145,7 @@ impl DataDocument {
 
     /// The line a definition starts on.
     pub fn line_of(&self, key: &str) -> Option<u32> {
-        let text = self.files.get(self.file_of(key)?)?.text.as_deref()?;
+        let text = self.held.text(self.file_of(key)?)?;
         crate::content::header_line(text, key)
     }
 
@@ -211,57 +157,28 @@ impl DataDocument {
         renamed: Vec<(String, String)>,
         open: Option<String>,
     ) -> Result<(), String> {
-        let mut changes = Vec::new();
-        for (file, after) in texts {
-            if let Some(text) = after.as_deref().filter(|_| is_data(&file)) {
+        for (file, after) in &texts {
+            if let Some(text) = after.as_deref().filter(|_| is_data(file)) {
                 text.parse::<DocumentMut>()
                     .map_err(|e| format!("{file} would be broken: {e}"))?;
             }
-            let before = self.files.get(&file).and_then(|f| f.text.clone());
-            if before != after {
-                changes.push(Change {
-                    file,
-                    before,
-                    after,
-                });
-            }
         }
-        if changes.is_empty() {
-            return Ok(());
-        }
-        for change in &changes {
-            self.put(&change.file, change.after.clone());
-        }
-        self.redo.clear();
-        self.renamed.extend(renamed.iter().cloned());
-        let same = open.is_some() && self.undo.last().is_some_and(|last| last.open == open);
-        match self.undo.last_mut().filter(|_| same) {
-            Some(last) => {
-                for change in changes {
-                    match last.changes.iter_mut().find(|c| c.file == change.file) {
-                        Some(earlier) => earlier.after = change.after,
-                        None => last.changes.push(change),
-                    }
-                }
-            }
-            None => self.undo.push(Edit {
-                label,
-                changes,
-                renamed,
-                open,
-            }),
-        }
-        if self.undo.len() > MOST_STEPS {
-            self.undo.remove(0);
-        }
-        self.write_journal();
+        let changed = self.held.commit(label, texts, renamed, open);
+        self.parse_all(&changed);
         Ok(())
+    }
+
+    fn parse_all(&mut self, files: &[String]) {
+        for file in files {
+            self.parse(file);
+        }
     }
 
     /// Maps and scripts that are neither changed nor shown need not be watched.
     fn let_go(&mut self) {
         let shown = &self.shown;
-        self.files
+        self.held
+            .files
             .retain(|file, held| is_data(file) || shown.contains(file) || held.disk != held.text);
     }
 
@@ -271,12 +188,11 @@ impl DataDocument {
             return Err(format!("{file} is not a server script"));
         }
         self.shown.insert(file.to_string());
-        if !self.files.contains_key(file) {
-            let disk = store::read_if_there(&self.root.join(file))?;
-            let text = disk.clone();
-            self.files.insert(file.to_string(), File { disk, text });
+        if !self.held.files.contains_key(file) {
+            let disk = read_if_there(&self.held.root.join(file))?;
+            self.held.hold(file.to_string(), disk);
         }
-        Ok(self.files.get(file).and_then(|f| f.text.clone()))
+        Ok(self.held.text(file).map(str::to_string))
     }
 
     /// Write a server script. Typing on in one file is one step.
@@ -289,26 +205,17 @@ impl DataDocument {
 
     /// The server scripts there are, those not saved yet too.
     pub fn scripts(&self) -> Result<Vec<String>, String> {
-        let on_disk = store::read_folder(&self.root, "scripts", "luau")?;
+        let on_disk = read_folder(&self.held.root, "scripts", "luau")?;
         let mut out: BTreeSet<String> = on_disk.into_iter().map(|(file, _)| file).collect();
         out.extend(
-            self.files
+            self.held
+                .files
                 .iter()
                 .filter(|(_, f)| f.text.is_some())
                 .map(|(n, _)| n.clone()),
         );
         out.retain(|file| is_script(file));
         Ok(out.into_iter().collect())
-    }
-
-    fn put(&mut self, file: &str, text: Option<String>) {
-        if let Some(held) = self.files.get_mut(file) {
-            held.text = text;
-        } else {
-            let disk = store::read_if_there(&self.root.join(file)).ok().flatten();
-            self.files.insert(file.to_string(), File { disk, text });
-        }
-        self.parse(file);
     }
 
     /// Edit the file of `key` through `work`.
@@ -417,7 +324,7 @@ impl DataDocument {
             }
             None => None,
         };
-        let mut doc = match self.files.get(file).and_then(|f| f.text.as_ref()) {
+        let mut doc = match self.held.text(file) {
             Some(_) => self
                 .parsed
                 .get(file)
@@ -448,15 +355,11 @@ impl DataDocument {
             return Err(why);
         }
         for (folder, kind) in [("maps", "toml"), ("scripts", "luau")] {
-            for (file, text) in store::read_folder(&self.root, folder, kind)? {
-                if file == crate::content::TYPINGS_FILE || self.files.contains_key(&file) {
+            for (file, text) in read_folder(&self.held.root, folder, kind)? {
+                if file == crate::content::TYPINGS_FILE || self.held.files.contains_key(&file) {
                     continue;
                 }
-                let held = File {
-                    disk: Some(text.clone()),
-                    text: Some(text),
-                };
-                self.files.insert(file, held);
+                self.held.hold(file, Some(text));
             }
         }
         let mut pairs = vec![(old.to_string(), new.to_string())];
@@ -468,7 +371,7 @@ impl DataDocument {
         }
         let mut places = 0;
         let mut texts = Vec::new();
-        for (file, held) in &self.files {
+        for (file, held) in &self.held.files {
             let Some(text) = &held.text else { continue };
             let mut out = text.clone();
             for (from, to) in &pairs {
@@ -495,80 +398,67 @@ impl DataDocument {
         Ok(places)
     }
 
-    /// Whether every file is still as a step left it: maps and scripts are edited elsewhere too.
-    fn stands(&self, wanted: impl Iterator<Item = (String, Option<String>)>) -> Result<(), String> {
-        for (file, text) in wanted {
-            let now = match self.files.get(&file) {
-                Some(held) => held.text.clone(),
-                None => store::read_if_there(&self.root.join(&file))?,
-            };
-            if now != text {
-                return Err(format!("{file} has changed since"));
-            }
-        }
-        Ok(())
-    }
-
     /// Take the last step back and answer what it was, if there is one.
     pub fn undo(&mut self) -> Result<Option<String>, String> {
-        let Some(edit) = self.undo.pop() else {
-            return Ok(None);
-        };
-        let left = edit.changes.iter();
-        if let Err(why) = self.stands(left.map(|c| (c.file.clone(), c.after.clone()))) {
-            self.undo.push(edit);
-            return Err(why);
-        }
-        for change in edit.changes.iter().rev() {
-            self.put(&change.file, change.before.clone());
-        }
-        let back = edit.renamed.iter().rev();
-        self.renamed
-            .extend(back.map(|(old, new)| (new.clone(), old.clone())));
-        let label = edit.label.clone();
-        self.redo.push(edit);
-        self.write_journal();
-        Ok(Some(label))
+        let stepped = self.held.undo()?;
+        Ok(self.after(stepped))
     }
 
     pub fn redo(&mut self) -> Result<Option<String>, String> {
-        let Some(edit) = self.redo.pop() else {
-            return Ok(None);
-        };
-        let left = edit.changes.iter();
-        if let Err(why) = self.stands(left.map(|c| (c.file.clone(), c.before.clone()))) {
-            self.redo.push(edit);
-            return Err(why);
-        }
-        for change in &edit.changes {
-            self.put(&change.file, change.after.clone());
-        }
-        self.renamed.extend(edit.renamed.iter().cloned());
-        let label = edit.label.clone();
-        self.undo.push(Edit { open: None, ..edit });
-        self.write_journal();
-        Ok(Some(label))
+        let stepped = self.held.redo()?;
+        Ok(self.after(stepped))
+    }
+
+    fn after(&mut self, stepped: Option<Stepped>) -> Option<String> {
+        let Stepped { label, files } = stepped?;
+        self.parse_all(&files);
+        Some(label)
     }
 
     pub fn undo_label(&self) -> Option<&str> {
-        self.undo.last().map(|e| e.label.as_str())
+        self.held.undo_label()
     }
 
     pub fn redo_label(&self) -> Option<&str> {
-        self.redo.last().map(|e| e.label.as_str())
+        self.held.redo_label()
     }
 
     /// The files that saving would write.
     pub fn dirty(&self) -> Vec<String> {
-        let changed = self.files.iter().filter(|(_, f)| f.disk != f.text);
-        changed.map(|(file, _)| file.clone()).collect()
+        self.held.dirty()
+    }
+
+    /// Where unsaved work is kept. What is there already is offered (`recovery`) and stays until it is answered for.
+    pub fn set_recovery_dir(&mut self, dir: &Path) {
+        self.held.set_recovery_dir(dir);
+    }
+
+    /// Why unsaved work could not be kept, once.
+    pub fn take_journal_error(&mut self) -> Option<String> {
+        self.held.take_journal_error()
+    }
+
+    /// What there is to recover: only files that differ from the disk's.
+    pub fn recovery(&self) -> Option<Recovery> {
+        self.held.recovery()
+    }
+
+    /// Take the unsaved work back, as one step that can be undone. Where the disk has changed since, saving conflicts.
+    pub fn recover(&mut self) -> Result<(), String> {
+        let files = self.held.recover()?;
+        self.parse_all(&files);
+        Ok(())
+    }
+
+    pub fn discard_recovery(&mut self) {
+        self.held.discard_recovery();
     }
 
     /// The keys whose definitions differ from the disk's.
     pub fn changed_keys(&self) -> BTreeSet<String> {
         let mut out = BTreeSet::new();
         for file in self.dirty() {
-            let disk = self.files.get(&file).and_then(|f| f.disk.as_deref());
+            let disk = self.held.files.get(&file).and_then(|f| f.disk.as_deref());
             let was: Option<DocumentMut> = disk.and_then(|t| t.parse().ok());
             let Some(now) = self.parsed.get(&file) else {
                 continue;
@@ -586,7 +476,7 @@ impl DataDocument {
 
     /// The texts of the data files as edited.
     fn texts(&self) -> Vec<(&str, &str)> {
-        let data = self.files.iter().filter(|(file, _)| is_data(file));
+        let data = self.held.files.iter().filter(|(file, _)| is_data(file));
         data.filter_map(|(file, held)| Some((file.as_str(), held.text.as_deref()?)))
             .collect()
     }
@@ -597,7 +487,7 @@ impl DataDocument {
             Ok(_) => Vec::new(),
             Err(errors) => errors.into_iter().map(Problem::from).collect(),
         };
-        for (file, held) in &self.files {
+        for (file, held) in &self.held.files {
             if !is_data(file) && !is_script(file) {
                 continue;
             }
