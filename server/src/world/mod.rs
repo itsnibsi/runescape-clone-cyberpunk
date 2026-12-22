@@ -118,6 +118,8 @@ mod timers;
 mod timers_tests;
 #[cfg(test)]
 mod timing_tests;
+#[cfg(test)]
+mod trade_event_tests;
 mod vars;
 use save::{save_of, vars_of};
 #[cfg(test)]
@@ -245,6 +247,8 @@ pub struct World {
     buy_backs: BTreeMap<u32, u32>,
     /// The item that shops take and pay.
     currency: u32,
+    /// The buy or sell a script is being asked about, until it has traded.
+    trading: Option<shelf::Ask>,
     /// By content id.
     var_info: BTreeMap<u32, scene::VarInfo>,
     /// The variable holding a player's combat style.
@@ -375,6 +379,7 @@ impl World {
             shops,
             buy_backs: scene.buy_backs.clone(),
             currency: scene.currency,
+            trading: None,
             var_info: scene.vars,
             combat_style: scene.combat_style,
             playtime: scene.playtime,

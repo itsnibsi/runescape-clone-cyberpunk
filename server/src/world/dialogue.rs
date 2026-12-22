@@ -404,6 +404,11 @@ impl World {
                     failure = Some("relocate only works in an NPC timer".into());
                     break;
                 }
+                // Asked without a key: the shop of whoever is being talked to.
+                Request::OpenShop(None) => {
+                    let kept = self.npcs.get(&talk.npc).and_then(|n| n.scene.life.shop);
+                    Answer::Yes(kept.is_some_and(|shop| self.open_shop(id, shop)))
+                }
                 other => match self.simple_request(id, other, out) {
                     Some(answer) => answer,
                     None => {
@@ -452,6 +457,14 @@ impl World {
             Request::Owns(item) => Answer::Yes(self.owns(id, item)),
             Request::Room(item) => Answer::Yes(self.has_room(id, item)),
             Request::Tool(item) => Answer::Yes(self.in_hand(id, item)),
+            Request::Trade { price, currency } => Answer::Word(self.trade(id, price, currency)?),
+            Request::OpenBank => {
+                self.open_bank(id);
+                Answer::Go
+            }
+            Request::OpenShop(shop) => {
+                Answer::Yes(shop.is_some_and(|shop| self.open_shop(id, shop)))
+            }
             Request::Exchange { take, give, held } => {
                 Answer::Yes(self.exchange(id, held, &take, &give))
             }
