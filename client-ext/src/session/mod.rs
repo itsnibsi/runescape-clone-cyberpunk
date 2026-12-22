@@ -200,6 +200,11 @@ pub enum ClientEvent {
         entity: u32,
         at: TileCoord,
     },
+    /// Placed objects, `(content id, tile)`, picked clean for now, and those full again.
+    Exhausted {
+        added: Vec<(u32, TileCoord)>,
+        removed: Vec<(u32, TileCoord)>,
+    },
     /// Our saved interface layout, as we once sent it.
     Layout(String),
     /// The answer to a ping, with when it arrived.
@@ -720,6 +725,9 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         ServerMessage::DialogueClosed => vec![ClientEvent::DialogueClosed],
         ServerMessage::GroundItems { added, removed } => {
             vec![ClientEvent::Ground { added, removed }]
+        }
+        ServerMessage::Exhausted { added, removed } => {
+            vec![ClientEvent::Exhausted { added, removed }]
         }
         ServerMessage::Implants { items } => vec![ClientEvent::Implants(items)],
         ServerMessage::Charge { percent } => vec![ClientEvent::Charge(percent)],

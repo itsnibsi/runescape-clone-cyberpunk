@@ -512,6 +512,17 @@ impl Loader {
                     "chance is two percentages, 1 to 100, not falling".into(),
                 ));
             }
+            if let Some(dry) = gather.runs_dry {
+                if dry.one_in == 0 || dry.beats == 0 {
+                    problems.push((
+                        key.clone(),
+                        "runs_dry needs one_in and beats of at least 1".into(),
+                    ));
+                }
+                if !key.starts_with("object.") {
+                    problems.push((key.clone(), "only a placed object can run dry".into()));
+                }
+            }
         }
         for (key, message) in problems {
             let file = self.seen[&key].clone();

@@ -1303,6 +1303,11 @@ func _handle_event(event: Dictionary) -> void:
 				dialogue.show_choices(them.name, them.model, event.seq, event.options, event.locked)
 		"dialogue_closed":
 			dialogue.close()
+		"exhausted":
+			for thing: Vector4i in event.added:
+				map.set_exhausted(thing, true)
+			for thing: Vector4i in event.removed:
+				map.set_exhausted(thing, false)
 		"vars":
 			map.apply_vars(event.values)
 			guide.set_vars(event.values)

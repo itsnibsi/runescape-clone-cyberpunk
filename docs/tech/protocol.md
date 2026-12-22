@@ -32,6 +32,8 @@ task, not the tick. A connection whose outbound queue is full or whose write sta
 - **Shots:** `Shot` precedes the `HitKinded` of the same shot.
 - **Trams:** `RideStarted` (or `CartStarted`) goes to the rider and onlookers just before `Riding { on: true }`. Riding
   timings are in `shared::constants`. `Ride` to a stop not yet found on foot is refused.
+- **Picked clean:** `Exhausted` lists placed objects by content id and anchor tile. All that are empty go to someone who joins, each
+  change goes to everyone, near or far. The state is the world's and is not saved.
 - **Jumps:** `Departing { to, ticks }` announces a move, `Teleported` performs it, `ticks == 0` calls it off.
 - **Layout:** the server stores `SetLayout` unread (at most `MAX_LAYOUT_BYTES`, ADR 0011) and sends it back after `Welcome`.
 

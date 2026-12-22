@@ -27,6 +27,7 @@ data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.scrap_
 | `item` | what you get |
 | `tool` | optional; must be carried or worn |
 | `chance` | percent per turn at `level` and 20 levels above (1..100, not falling) |
+| `runs_dry` | optional `{ one_in, beats }`: each item has one chance in `one_in` of being the last; then it is empty for everyone for `beats` |
 
 `options` must include the skill's word: `Salvage` for Salvaging, `Fish` for Fishing.
 
@@ -52,7 +53,8 @@ cargo test -p server
 In game: `::item pry_bar`, `::setlevel salvaging 20`, then walk to it and click.
 
 ## Traps
-- Objects never run out; there is no depletion yet. It would be script work in `gather.luau`.
+- Without `runs_dry` a thing never runs out. Only placed objects can; fishing spots drift instead.
+- Beside the model, `<model>_spent.glb` is what is shown while it is picked clean. Without one it looks the same.
 - A new level changes the "you can now salvage ..." messages; `server/src/world/scene.rs` tests some exactly
   (Fabrication 5, Cooking 15, and the junction's gather levels 1, 5, 15).
 - If you place it in the junction, the object count test fails (see README).

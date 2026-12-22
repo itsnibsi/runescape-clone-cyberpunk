@@ -100,6 +100,11 @@ pub(super) fn parts() -> (Scene, CollisionMap) {
 }
 
 pub(super) fn world(level: u8, chance: u8) -> TestWorld {
+    world_with(level, chance, "")
+}
+
+/// `more` is added to the heap's `gather` table.
+fn world_with(level: u8, chance: u8, more: &str) -> TestWorld {
     let (scene, map) = parts();
     let cfg = WorldConfig {
         autosave_ticks: 0,
@@ -116,7 +121,7 @@ pub(super) fn world(level: u8, chance: u8) -> TestWorld {
         "stat.salvaging",
         level,
         "item.scrap_steel",
-        ", tool = \"item.pry_bar\"",
+        &format!(", tool = \"item.pry_bar\"{more}"),
     );
     let spot = gather("stat.fishing", 1, "item.raw_eel", "");
     let scripts = shipped(&[("object.slag_heap", heap), ("npc.fishing_spot", spot)]);
@@ -364,4 +369,73 @@ fn two_on_one_heap_each_keep_their_own_time() {
     assert_eq!((held(&w, a, SCRAP), held(&w, b, SCRAP)), (1, 0));
     w.step(TURN / 2 + 1);
     assert_eq!((held(&w, a, SCRAP), held(&w, b, SCRAP)), (1, 1));
+}
+
+/// The `Exhausted` messages `conn` got: how many things emptied, and how many filled.
+fn emptied(out: &[Outbound], conn: ConnId) -> Vec<(usize, usize)> {
+    out.iter()
+        .filter(|o| o.conn == conn)
+        .filter_map(|o| match &o.msg {
+            ServerMessage::Exhausted { added, removed } => {
+                for (object, at) in added.iter().chain(removed) {
+                    assert_eq!((*object, *at), (HEAP, t(33, 32)));
+                }
+                Some((added.len(), removed.len()))
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+const EMPTY: &str = "There is nothing left worth taking. Give it time.";
+/// Each item is the last, and it takes ten beats to fill again.
+const LAST: &str = ", runs_dry = { one_in = 1, beats = 10 }";
+
+#[test]
+fn a_heap_runs_dry_for_everyone_and_fills_again() {
+    let mut w = world_with(1, 100, LAST);
+    let a = ready(&mut w);
+    let b = w.join_carrying(t(33, 31), &[(0, BAR, 1)]);
+    w.step(1);
+    salvage(&mut w, a);
+    salvage(&mut w, b);
+    let out = w.step(TURN + 1);
+    // One of them got the last piece; the other, whose turn ended on the same tick, was told instead.
+    assert_eq!(held(&w, a, SCRAP) + held(&w, b, SCRAP), 1);
+    for conn in [a, b] {
+        assert!(texts(&out, conn).contains(&EMPTY.to_string()));
+        assert_eq!(emptied(&out, conn), [(1, 0)]);
+    }
+    // Nobody can start on it while it is empty.
+    salvage(&mut w, b);
+    let out = w.step(TURN + 1);
+    assert_eq!(texts(&out, b), [EMPTY]);
+    assert_eq!(held(&w, a, SCRAP) + held(&w, b, SCRAP), 1);
+    // Full again: everyone hears, and it can be worked.
+    let out = w.step(10 * TICKS_PER_BEAT as u32);
+    assert_eq!(emptied(&out, a), [(0, 1)]);
+    salvage(&mut w, b);
+    w.step(TURN + 1);
+    assert_eq!(held(&w, a, SCRAP) + held(&w, b, SCRAP), 2);
+}
+
+#[test]
+fn who_joins_later_is_told_what_is_empty() {
+    let mut w = world_with(1, 100, LAST);
+    let a = ready(&mut w);
+    salvage(&mut w, a);
+    w.step(TURN + 1);
+    let late = w.join_as("Late", t(20, 20));
+    let out = w.step(1);
+    assert_eq!(emptied(&out, late), [(1, 0)]);
+}
+
+#[test]
+fn a_heap_that_says_nothing_never_runs_out() {
+    let mut w = world(1, 100);
+    let a = ready(&mut w);
+    salvage(&mut w, a);
+    let out = w.step(12 * TURN + 1);
+    assert_eq!(held(&w, a, SCRAP), 12);
+    assert_eq!(emptied(&out, a), []);
 }

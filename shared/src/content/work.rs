@@ -24,6 +24,17 @@ pub struct GatherDef {
     pub tool: Option<String>,
     /// Percent chance a turn brings one, at `level` and 20 levels above it.
     pub chance: [u8; 2],
+    /// How it runs out; without it, it never does.
+    #[serde(default)]
+    pub runs_dry: Option<RunsDryDef>,
+}
+
+/// After each item there is one chance in `one_in` that the thing is picked clean, for everyone, for `beats`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RunsDryDef {
+    pub one_in: u32,
+    pub beats: u32,
 }
 
 /// Something made at a station out of other things: the `data` of a `recipe.*`. A script may read other fields of it

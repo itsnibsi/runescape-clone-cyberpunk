@@ -162,6 +162,10 @@ mod tests {
             ServerMessage::HelloReply(HelloReply::Accepted { server_version: 1 }),
             ServerMessage::HelloReply(HelloReply::VersionMismatch { server_version: 1 }),
             ServerMessage::Pong { nonce: 9 },
+            ServerMessage::Exhausted {
+                added: vec![(4, TileCoord::new(-3, 9, 1))],
+                removed: vec![(5, TileCoord::new(3, 9, 0))],
+            },
             ServerMessage::Departing {
                 to: TileCoord::new(-3, 9, 1),
                 ticks: 6,

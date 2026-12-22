@@ -10,7 +10,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 15, xp = 38, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
     75,
     95,
-] }
+], runs_dry = { one_in = 9, beats = 27 } }
 
 [object.coke_oven]
 model = "town/works_oven.tscn"

@@ -106,7 +106,7 @@ export type SwingEvent = {{ actor: Handle, target: Handle, option: string, key: 
 export type HitEvent = {{ target: Handle, source: Handle, amount: number, key: string }}
 export type DealEvent = {{ actor: Actor, target: Handle, amount: number, tick: number, key: string }}
 export type EatEvent = {{ actor: Actor, food: string, heal: number, key: string }}
-export type Gather = {{ stat: {stats}, level: number, xp: number, item: {items}, tool: {items}?, chance: {{ number }} }}
+export type Gather = {{ stat: {stats}, level: number, xp: number, item: {items}, tool: {items}?, chance: {{ number }}, runs_dry: {{ one_in: number, beats: number }}? }}
 export type WorkEvent = {{ actor: Actor, target: Handle | Placed, option: string, key: string }}
 export type Recipe = {{ stat: {stats}, level: number, xp: number, station: string, inputs: {{ [ItemKey]: number }}, output: ItemKey, count: number?, burns: {{ item: ItemKey, chance: number, stops: number }}? }}
 export type MakeEvent = {{ actor: Actor, target: Placed, recipe: string, amount: number?, direct: boolean, key: string }}
@@ -155,6 +155,8 @@ declare function trade(price: number, currency: ItemKey): "ok" | "stock" | "mone
 declare function open_bank(): ()
 declare function open_shop(shop: ShopKey?): boolean
 declare function animate(kind: "work"): ()
+declare function exhaust(ticks: number): boolean
+declare function exhausted(): boolean
 declare function exchange(trade: {{ take: {{ [ItemKey]: number }}?, give: {{ [ItemKey]: number }}?, container: "container.inventory" | "container.bank"? }}): boolean
 declare var: {}
 declare set_var: {}

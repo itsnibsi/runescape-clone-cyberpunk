@@ -301,6 +301,8 @@ impl Keys {
                 "work" => Request::Animate,
                 other => return Err(format!("{other:?} is not an animation (work)")),
             },
+            "exhaust" => Request::Exhaust(count(values.next())?),
+            "exhausted" => Request::Exhausted,
             "owns" => Request::Owns(self.item(values.next())?),
             "exchange" | "fits" => {
                 let Some(Value::Table(trade)) = values.next() else {

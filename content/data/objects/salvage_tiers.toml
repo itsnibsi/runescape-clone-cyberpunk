@@ -12,7 +12,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 30, xp = 51, item = "item.gear_set", tool = "item.cutting_torch", chance = [
     80,
     95,
-] }
+], runs_dry = { one_in = 11, beats = 35 } }
 
 [object.armoured_hulk]
 model = "neon/works/armoured_hulk.glb"
@@ -26,7 +26,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 40, xp = 57, item = "item.armour_plate", tool = "item.cutting_torch", chance = [
     80,
     95,
-] }
+], runs_dry = { one_in = 12, beats = 40 } }
 
 [object.crane_carcass]
 model = "neon/works/crane_carcass.glb"
@@ -40,7 +40,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 50, xp = 63, item = "item.servo_motor", tool = "item.hydraulic_spreader", chance = [
     80,
     95,
-] }
+], runs_dry = { one_in = 13, beats = 45 } }
 
 [object.substation_cabinet]
 model = "neon/works/substation_cabinet.glb"
@@ -54,7 +54,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 60, xp = 70, item = "item.capacitor_bank", tool = "item.hydraulic_spreader", chance = [
     80,
     95,
-] }
+], runs_dry = { one_in = 14, beats = 50 } }
 
 [object.dead_transformer]
 model = "neon/works/dead_transformer.glb"
@@ -68,7 +68,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 70, xp = 78, item = "item.coil_winding", tool = "item.thermal_lance", chance = [
     80,
     95,
-] }
+], runs_dry = { one_in = 15, beats = 55 } }
 
 [object.server_stack]
 model = "neon/works/server_stack.glb"
@@ -82,7 +82,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 80, xp = 86, item = "item.logic_board", tool = "item.thermal_lance", chance = [
     80,
     95,
-] }
+], runs_dry = { one_in = 16, beats = 60 } }
 
 [object.turbine_casing]
 model = "neon/works/turbine_casing.glb"
@@ -96,7 +96,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 90, xp = 95, item = "item.turbine_blade", tool = "item.thermal_lance", chance = [
     80,
     95,
-] }
+], runs_dry = { one_in = 17, beats = 65 } }
 
 [object.sealed_hulk]
 model = "neon/works/sealed_hulk.glb"
@@ -110,4 +110,4 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 99, xp = 105, item = "item.sealed_core", tool = "item.thermal_lance", chance = [
     80,
     95,
-] }
+], runs_dry = { one_in = 17, beats = 69 } }
