@@ -153,6 +153,8 @@ func run(args: PackedStringArray) -> void:
 	var walls := _walls(area)
 	if walls != 16 or _walls(twin_area) != 16:
 		return _fail("a mirrored 4 x 4 room has %d and %d walls, not 16 and 16 (%s)" % [walls, _walls(twin_area), _editor.shell.message()])
+	if not await _wall_strips(area):
+		return
 	_move_to(at + Vector2i(6, 6))
 	await _frames(2)
 	await _shot("3_mirrored_room")
@@ -360,6 +362,53 @@ func run(args: PackedStringArray) -> void:
 	get_tree().quit()
 
 # ---- helpers ----
+
+## Every wall of the room has its strip, on the edge it stands on, from straight above; the strips follow undo and
+## redo, show a doorway and a fence as such, and are not there in perspective.
+func _wall_strips(area: Rect2i) -> bool:
+	var view: Node3D = _editor.view
+	await _frames(2)
+	var rots := {}
+	var walls: Array = Array(_doc.in_rect(area, 0, PackedStringArray(["object"]))).map(func(u: int) -> Dictionary: return _doc.entry(u)) \
+			.filter(func(e: Dictionary) -> bool: return _editor.definition(e.key).wall)
+	for entry: Dictionary in walls:
+		rots[entry.rot] = true
+		if view.wall_line(entry.tile, entry.rot) != "solid":
+			_fail("no strip on the edge %d of the wall at %s" % [entry.rot, entry.tile])
+			return false
+	if rots.size() != 4:
+		_fail("the room's walls stand on %d edges, not 4" % rots.size())
+		return false
+	var first: Dictionary = walls[0]
+	_key(KEY_Z, true)
+	if view.wall_line(first.tile, first.rot) != "":
+		_fail("the strip stayed after its wall was undone")
+		return false
+	_key(KEY_Y, true)
+	if view.wall_line(first.tile, first.rot) != "solid":
+		_fail("the strip did not come back with its wall")
+		return false
+	# A doorway takes the place of the wall on its edge; then a fence beside the room.
+	var fence_at := area.position + Vector2i(0, -1)
+	for piece: Array in [["object.grey_doorway", first.tile, first.rot, "door"], ["object.grey_fence", fence_at, 2, "fence"]]:
+		if _editor.definition(piece[0]).is_empty():
+			continue
+		_editor.state.apply(_doc.place([{"kind": "object", "key": piece[0], "level": 0, "tile": piece[1], "rot": piece[2]}]))
+		if view.wall_line(piece[1], piece[2]) != piece[3]:
+			_fail("%s is drawn as '%s', not as a %s" % [piece[0], view.wall_line(piece[1], piece[2]), piece[3]])
+			return false
+	await _shot("3a_wall_strips")
+	for i in 2:
+		_key(KEY_Z, true)
+	_key(KEY_T)
+	await _frames(2)
+	var shown: String = view.wall_line(first.tile, first.rot)
+	_key(KEY_T)
+	await _frames(2)
+	if shown != "":
+		_fail("the strips show in perspective")
+		return false
+	return true
 
 ## With a renderer, the palette's first page has a picture for every model, made afresh: none of them blank.
 func _thumbnails() -> bool:

@@ -756,6 +756,7 @@ func _process(delta: float) -> void:
 	var typing := _text_focused()
 	camera.keys_blocked = typing
 	view.show_around(Vector2i(camera.focus_tile().floor()), state.level)
+	view.set_wall_lines(camera.top or _overlay == 1, state.level)
 	var erase := not typing and Input.is_key_pressed(KEY_X) and not Input.is_key_pressed(KEY_CTRL)
 	if erase != _erase_held:
 		_erase_held = erase

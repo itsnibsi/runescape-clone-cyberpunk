@@ -3,6 +3,7 @@ extends "res://scripts/map_view.gd"
 ## says changed, without building the square again.
 
 const Grid := preload("res://scripts/editor/grid_math.gd")
+const WallLines := preload("res://scripts/editor/wall_lines.gd")
 ## Seconds between redraws of water and of batched things on reshaped ground, during a stroke.
 const LAZY_SECONDS := 0.1
 ## Applying a Delta slower than this is reported, as `[hitch]` is.
@@ -26,6 +27,10 @@ var _batches_due := {}  # Vector3i -> {object key: true}
 ## Vector3i -> {node, rows, vertices, normals, tangents, indices, weights: Image or null}.
 var _land := {}
 var _kept_heights := {}
+var _wall_lines := {}  # Vector3i -> the strips of a built square's walls
+var _wall_material: Material
+var _lines_on := false
+var _lines_level := 0
 var _lazy_wait := 0.0
 var last_apply_usec := 0
 
@@ -59,6 +64,7 @@ func _partition(job: Dictionary) -> void:
 func _plan(job: Dictionary) -> Array:
 	var pieces := super(job)
 	pieces.append(["people", _add_people.bind(job)])
+	pieces.append(["walls", _draw_walls.bind(Vector3i(job.input.square.x, job.input.square.y, job.input.plane), job.root)])
 	return pieces
 
 func _add_people(job: Dictionary) -> void:
@@ -120,6 +126,8 @@ func restage() -> void:
 		var holder := _holder(uid)
 		if holder != null and _info.has(uid):
 			_ghost(holder, 0.0 if state.shown_at_stage(_info[uid].entry) else GHOSTED)
+	for key: Vector3i in _built:
+		_draw_walls(key, _built[key])
 
 ## Walls down to the floor, to see into rooms.
 func set_lower_walls(on: bool) -> void:
@@ -155,7 +163,56 @@ func forget() -> void:
 	_water_due.clear()
 	_batches_due.clear()
 	_land.clear()
+	_wall_lines.clear()
 	_centre = null
+
+# ---- the walls, from above ----
+
+func _is_wall(key: String) -> bool:
+	if not _defs.has(key):
+		_load_def(key)
+	return _defs[key].get("wall", false)
+
+## Draw again the strips of the walls on square `key`, whose node is `root`.
+func _draw_walls(key: Vector3i, root: Node3D) -> void:
+	var walls := []
+	for placed: Dictionary in _square_data(key).get("objects", []):
+		if not _is_wall(placed.key):
+			continue
+		var strength := 1.0 if state == null or state.shown_at_stage(placed) else 0.35
+		walls.append([Vector2i(placed.x, placed.y), placed.rot, WallLines.style_of(placed.key, _defs[placed.key]), strength])
+	var lines: Variant = _wall_lines.get(key)
+	if not is_instance_valid(lines) or lines.get_parent() != root:
+		if walls.is_empty():
+			return
+		if _wall_material == null:
+			_wall_material = WallLines.material()
+		lines = WallLines.new()
+		lines.mesh = ArrayMesh.new()
+		lines.material_override = _wall_material
+		lines.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lines.visible = _lines_on and key.z == _lines_level
+		root.add_child(lines)
+		_wall_lines[key] = lines
+	lines.draw(walls, key.z)
+
+## Show the walls of `level` as strips, or none of them.
+func set_wall_lines(on: bool, level: int) -> void:
+	if on == _lines_on and level == _lines_level:
+		return
+	_lines_on = on
+	_lines_level = level
+	for key: Vector3i in _wall_lines:
+		if is_instance_valid(_wall_lines[key]):
+			_wall_lines[key].visible = on and key.z == level
+
+## For tests: how the wall on edge `rot` of `tile` is drawn from above, or "" where nothing is shown.
+func wall_line(tile: Vector2i, rot: int) -> String:
+	for key: Vector3i in _wall_lines:
+		var lines: Variant = _wall_lines[key]
+		if is_instance_valid(lines) and lines.visible and lines.edges.has(Vector3i(tile.x, tile.y, rot)):
+			return lines.edges[Vector3i(tile.x, tile.y, rot)]
+	return ""
 
 # ---- patching ----
 
@@ -171,7 +228,11 @@ func apply(delta: Dictionary) -> void:
 			old_rows[key] = _data.get(key, {}).get("rows", PackedStringArray())
 	# Everything that goes first, so a thing that moved between squares is not taken away where it arrived.
 	var emptied := {}  # [square, object key] of the batches that lost one
+	var walls_due := {}  # squares whose walls came or went
 	for change: Dictionary in delta.squares:
+		if change.added.any(func(e: Dictionary) -> bool: return _is_wall(e.key)) \
+				or Array(change.removed).any(func(u: int) -> bool: return _info.has(u) and _is_wall(_info[u].entry.key)):
+			walls_due[change.square] = true
 		for uid: int in change.removed:
 			_take_away(uid, emptied)
 	var unbuilt := false
@@ -191,6 +252,8 @@ func apply(delta: Dictionary) -> void:
 			_redo_ground(key)
 			_water_around(key, old_rows[key])
 		_put_in(key, change.added)
+		if walls_due.has(key):
+			_draw_walls(key, _built[key])
 	for batch: Array in emptied:
 		_rebuild_batch(batch[0], batch[1])
 	if unbuilt:
@@ -282,7 +345,7 @@ func _unbuild(key: Vector3i) -> void:
 	if _shown.has(key):
 		remove_child(root)
 	root.free()
-	for table: Dictionary in [_built, _shown, _targets, _walls, _land]:
+	for table: Dictionary in [_built, _shown, _targets, _walls, _land, _wall_lines]:
 		table.erase(key)
 	_waiting.erase(key)
 
@@ -498,6 +561,9 @@ func _reshape(key: Vector3i) -> void:
 			continue
 		_redo_ground(other, corners)
 		_lift(other, tiles)
+		var lines: Variant = _wall_lines.get(other)
+		if is_instance_valid(lines) and lines.forget(tiles):
+			_draw_walls(other, _built[other])
 		for placed: Dictionary in _square_data(other).get("objects", []):
 			if tiles.has(Vector2i(placed.x, placed.y)) and _batched(placed):
 				if not _batches_due.has(other):
