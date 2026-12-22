@@ -161,7 +161,8 @@ def massing(m, far=False):
         for s in (-1, 1):
             if i:
                 m.box((s * (hw + 0.6), front - 0.9, z1 + 1.7), (1.1, 1.1, 1.2), "pulse:red*7", 0)
-                m.slab(s * (hw + 0.6) - 0.3, s * (hw + 0.6) + 0.3, front - 1.2, front - 0.6, z1 + 0.4, z1 + 1.1, "gunmetal")
+                if not far:
+                    m.slab(s * (hw + 0.6) - 0.3, s * (hw + 0.6) + 0.3, front - 1.2, front - 0.6, z1 + 0.4, z1 + 1.1, "gunmetal")
 
     # The great buttresses: the outer pair ends in blades that stand clear of the second step.
     for s in (-1, 1):
@@ -171,11 +172,12 @@ def massing(m, far=False):
         m.prism(side, 1.6, "concrete_dark", (s * 36.4 - 0.8, 0, 0), axis="x")
         inner = [(0.4, 0), (8, 0), (8, 62), (6.4, 50), (2.2, 29), (0.4, 24)]
         m.prism(inner, 3.0, "concrete_dark", (s * 17.0 - 1.5, 0, 0), axis="x")
-        # A raised spine down the face of each.
-        spine = [(0.25, 0), (0.7, 0), (0.7, 20), (4.8, 30), (10.8, 68), (13.0, 87), (10.3, 68.5), (4.1, 30.5), (0.25, 21.5)]
-        m.prism(spine, 1.2, "concrete", (s * 35.5 - 0.6, 0, 0), axis="x")
-        spine = [(0.05, 0), (0.5, 0), (0.5, 23.5), (2.6, 29), (6.8, 50), (8.0, 61), (6.0, 50.5), (2.0, 29.5), (0.05, 24.2)]
-        m.prism(spine, 0.8, "concrete", (s * 17.0 - 0.4, 0, 0), axis="x")
+        if not far:
+            # A raised spine down the face of each.
+            spine = [(0.25, 0), (0.7, 0), (0.7, 20), (4.8, 30), (10.8, 68), (13.0, 87), (10.3, 68.5), (4.1, 30.5), (0.25, 21.5)]
+            m.prism(spine, 1.2, "concrete", (s * 35.5 - 0.6, 0, 0), axis="x")
+            spine = [(0.05, 0), (0.5, 0), (0.5, 23.5), (2.6, 29), (6.8, 50), (8.0, 61), (6.0, 50.5), (2.0, 29.5), (0.05, 24.2)]
+            m.prism(spine, 0.8, "concrete", (s * 17.0 - 0.4, 0, 0), axis="x")
         # Flying struts from the blades and the upper shoulders.
         for z0, z1, hw, front, back in TIERS[2:5]:
             blade = [(front - 2.6, z0 - 8), (front + 0.5, z0 - 8), (front + 0.5, z0 + 17), (front - 0.6, z0 + 9)]
@@ -185,7 +187,7 @@ def massing(m, far=False):
         face_box(m, "-y", front, *sorted((s * (SLOT + 0.1), s * (SLOT + 1.5))), z0, z1 + 4.0, 1.5, "concrete_dark")
         # Fins down the sides.
         for z0, z1, hw, front, back in TIERS[1:]:
-            for y in (front + 0.9, (front + back) / 2, back - 0.9):
+            for y in (front + 0.9, back - 0.9) if far else (front + 0.9, (front + back) / 2, back - 0.9):
                 m.slab(*sorted((s * hw, s * (hw + 1.2))), y - 0.8, y + 0.8, z0, z1 + 2.5, "concrete_dark")
 
     # A second and third pair of blades higher up, so the outline keeps breaking into points.
@@ -208,7 +210,7 @@ def massing(m, far=False):
         m.slab(*sorted((s * 2.5, s * 5.0)), 25, 33, 190, 196, "panels_dark")
     m.rod((0, 29, 190), (0, 29, 214), 1.1, "gunmetal", 6, top=0.7)
     m.rod((0, 29, 214), (0, 29, 230), 0.55, "gunmetal", 6, top=0.2)
-    for z, w in ((203, 7.0), (212, 5.0), (220, 3.0)):
+    for z, w in () if far else ((203, 7.0), (212, 5.0), (220, 3.0)):
         m.slab(-w / 2, w / 2, 28.8, 29.2, z, z + 0.45, "gunmetal")
         for s in (-1, 1):
             m.rod((s * w / 2, 29, z), (s * w / 2, 29, z + 2.4), 0.16, "gunmetal", 4)
