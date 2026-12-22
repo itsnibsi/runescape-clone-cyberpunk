@@ -562,3 +562,58 @@ fn a_new_window_does_not_take_the_place_of_a_file_made_meanwhile() {
     fs::write(dir.path().join("ui/notes.toml"), "# mine\n").unwrap();
     assert!(doc.create("notes").is_err());
 }
+
+#[test]
+fn a_key_takes_the_place_of_the_one_it_cannot_stand_beside() {
+    let (window, now) = after(&[], |doc| {
+        let button = doc.add("pack", "button", "frame", 0).unwrap();
+        let mut set = |at: &str, value: Value| {
+            doc.set("window.pack", &path(at), Some(&value), false)
+                .unwrap();
+        };
+        set(&format!("node.{button}.icon"), "close".into());
+        set("node.bag.menu.0.do", "examine".into());
+        set("node.bag.menu.0.first_when_shown", "words".into());
+        set("node.bag.menu.0", "{ do = \"use\" }".parse().unwrap());
+        set("node.bag.across", "auto".into());
+    });
+    assert!(matches!(
+        &window.nodes["button"].widget,
+        Widget::Button { text: None, .. }
+    ));
+    let Widget::Slots(bag) = &window.nodes["bag"].widget else {
+        panic!()
+    };
+    assert_eq!(bag.across, Across::Auto);
+    assert_eq!(bag.menu[0].press, Press::Do(Action::Use));
+    assert!(!now.contains("rows ="));
+}
+
+/// What the editor's form offers is what the loader takes.
+#[test]
+fn the_keys_of_every_type_are_the_loaders() {
+    let dir = content();
+    for kind in node_types() {
+        for (key, must) in node_keys(kind) {
+            if key == "rows" {
+                continue; // only beside a number `across`
+            }
+            let mut doc = open(&dir);
+            let name = doc.add("pack", kind, "frame", 0).unwrap();
+            doc.set(
+                "window.pack",
+                &path(&format!("node.{name}.{key}")),
+                None,
+                false,
+            )
+            .unwrap();
+            let missing = doc
+                .problems()
+                .iter()
+                .any(|p| p.message == format!("`{key}` is missing"));
+            assert_eq!(missing, must, "{kind}.{key}: {:?}", doc.problems());
+        }
+    }
+    assert_eq!(intents_for("menu", "equipment.slots"), ["deposit_worn"]);
+    assert_eq!(intents_for("drag", "equipment.slots"), [""; 0]);
+}

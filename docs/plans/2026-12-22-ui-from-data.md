@@ -2,7 +2,7 @@
 status: in-progress
 milestone: m3
 depends: [2026-12-21-editor-suite.md]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # The interface as data: one format, themes, a widget kit, an editor
@@ -69,3 +69,4 @@ A second renderer, a restyle, scripting in the interface, text over heads and ot
   and says why. The second look (`gallery/second_theme.gd`) reaches every window. What it does not reach is written in code, to move into
   the theme with each window in step 8: the journal's three quest colours, the scrip mark, the ability plates, and the black and
   white washes of the ability bar, meters, implants and experience drops. Next: step 7, the interface editor.
+- 2026-12-23: step 7 done (`2026-12-23-ui-editor.md`, `design/ui-editor.md`). Next: step 8, the other windows.

@@ -4,7 +4,9 @@
 
 use super::load::{UI_DIR, load_ui_texts};
 use super::raw::RawType;
-use crate::content::{ContainerDef, load_defs, valid_name};
+use super::window::{CENTER, DOCK, NOT_YET_FILES};
+use super::{Data, Intent, Role, Ui};
+use crate::content::{ContainerDef, ContentError, load_defs, valid_name};
 use crate::data_edit::toml_ops::{self, WIDTH, bare, last_position, pin, table_of};
 use crate::data_edit::{Problem, SaveReport, Step, Value};
 use crate::edited::{EditedFiles, Recovery, read_folder, read_if_there};
@@ -197,6 +199,40 @@ fn starter(kind: RawType) -> &'static str {
     }
 }
 
+/// The types a node can have.
+pub fn node_types() -> Vec<&'static str> {
+    RawType::ALL.into_iter().map(RawType::name).collect()
+}
+
+/// Every key a node of this type may have, and whether it must have it by itself.
+pub fn node_keys(kind: &str) -> Vec<(&'static str, bool)> {
+    RawType::named(kind).map_or_else(Vec::new, RawType::all_keys)
+}
+
+/// The style of a node of this type that names none.
+pub fn usual_style(kind: &str) -> &'static str {
+    RawType::named(kind).map_or("", RawType::style)
+}
+
+/// Every key a window placed so may have beside `place`, `root` and `node`.
+pub fn window_keys(place: &str) -> &'static [&'static str] {
+    if place == "center" { CENTER } else { DOCK }
+}
+
+/// The intents that may stand in `place` (`button`, `on_close`, `drag`, `menu`), the last two of slots that show `data`.
+pub fn intents_for(place: &str, data: &str) -> Vec<&'static str> {
+    let data = Data::named(data);
+    let role = match (place, data) {
+        ("button", _) => Role::Button,
+        ("on_close", _) => Role::OnClose,
+        ("drag", Some(data)) => Role::Drag(data),
+        ("menu", Some(data)) => Role::Menu(data),
+        _ => return Vec::new(),
+    };
+    let all = Intent::ALL.iter().filter(|intent| intent.role() == role);
+    all.map(|intent| intent.name()).collect()
+}
+
 fn inline(text: &str) -> Result<InlineTable, String> {
     let value: Value = format!("{{ {text} }}")
         .parse()
@@ -243,6 +279,14 @@ impl UiDocument {
         }
         out.sort();
         out
+    }
+
+    /// Every window that a file may speak of, those the client still builds by itself too.
+    pub fn window_names(&self) -> Vec<String> {
+        let owners = self.owners().into_iter();
+        let ours = owners.filter_map(|(id, _)| Some(id.strip_prefix("window.")?.to_string()));
+        ours.chain(NOT_YET_FILES.iter().map(|id| (*id).to_string()))
+            .collect()
     }
 
     pub fn file_of(&self, owner: &str) -> Option<String> {
@@ -320,7 +364,16 @@ impl UiDocument {
         let verb = if value.is_some() { "Set" } else { "Clear" };
         let open = typing.then(|| format!("{owner} {name}"));
         self.edit(owner, format!("{verb} {name} of {owner}"), open, |doc| {
-            toml_ops::set(doc, owner, path, value)
+            toml_ops::set(doc, owner, path, value)?;
+            for other in value.map_or(&[][..], |value| instead_of(path, value)) {
+                let mut other_path = path.to_vec();
+                other_path.pop();
+                other_path.push(field(other));
+                if toml_ops::value_at(doc, owner, &other_path).is_some() {
+                    toml_ops::set(doc, owner, &other_path, None)?;
+                }
+            }
+            Ok(())
         })
     }
 
@@ -638,9 +691,28 @@ impl UiDocument {
         Ok(())
     }
 
+    /// What the files say as edited, or everything that is wrong.
+    pub fn read(&self) -> Result<Ui, Vec<ContentError>> {
+        load_ui_texts(&self.texts(), &self.containers)
+    }
+
+    /// How many slots each kind of data has.
+    pub fn slot_counts(&self) -> BTreeMap<Data, usize> {
+        Data::ALL
+            .iter()
+            .filter_map(|data| Some((*data, self.containers.get(data.container())?.slot_count())))
+            .collect()
+    }
+
+    /// The names of the slots of an item container that has names for them.
+    pub fn slot_names(&self, data: &str) -> Vec<String> {
+        let container = Data::named(data).and_then(|d| self.containers.get(d.container()));
+        container.map_or_else(Vec::new, |c| c.slots.clone())
+    }
+
     /// Everything that is wrong.
     pub fn problems(&self) -> Vec<Problem> {
-        match load_ui_texts(&self.texts(), &self.containers) {
+        match self.read() {
             Ok(_) => Vec::new(),
             Err(errors) => errors.into_iter().map(Problem::from).collect(),
         }
@@ -823,14 +895,30 @@ fn unhang(
 }
 
 fn list_length(doc: &DocumentMut, owner: &str, path: &[Step]) -> usize {
-    let list = path
-        .iter()
-        .try_fold(toml_ops::entry(doc, owner), |item, step| match step {
-            Step::Field(name) => Some(item?.get(name.as_str())),
-            Step::At(_) => None,
-        });
-    let list = list.flatten().and_then(Item::as_array);
+    let list = toml_ops::value_at(doc, owner, path).and_then(Value::as_array);
     list.map_or(0, toml_edit::Array::len)
+}
+
+/// The keys of a node, or of a line of a menu, that cannot stand beside the one that `path` sets.
+fn instead_of(path: &[Step], value: &Value) -> &'static [&'static str] {
+    let [Step::Field(node), _, .., Step::Field(key)] = path else {
+        return &[];
+    };
+    let in_a_menu = path.len() == 5;
+    if node != "node" || !(in_a_menu || path.len() == 3) {
+        return &[];
+    }
+    match key.as_str() {
+        "do" if in_a_menu => &["intent", "verb", "amounts"],
+        "do" => &["intent", "worn_when_shown"],
+        "intent" => &["do"],
+        "icon" => &["text"],
+        "text" => &["icon"],
+        "across" if value.is_integer() => &["places"],
+        "across" => &["places", "rows"],
+        "places" => &["across", "rows", "flush", "drag", "search"],
+        _ => &[],
+    }
 }
 
 /// Put comments right over a node.

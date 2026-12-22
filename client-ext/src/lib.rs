@@ -1,10 +1,12 @@
 mod content_library;
 mod data_document;
+mod edited;
 mod game_connection;
 mod map_document;
 mod name_rules;
 mod numeric;
 pub mod session;
+mod ui_document;
 mod ui_files;
 
 use godot::prelude::*;

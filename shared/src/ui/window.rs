@@ -146,14 +146,14 @@ pub struct Entry {
 }
 
 /// Dock windows the client still builds by itself, so that a file can speak of them. Each goes when it gets a file.
-const NOT_YET_FILES: &[&str] = &["equipment"];
+pub(super) const NOT_YET_FILES: &[&str] = &["equipment"];
 
 const COMMON: &[&str] = &["type", "width", "height", "style"];
-const DOCK: &[&str] = &["title", "icon", "min", "max", "home"];
-const CENTER: &[&str] = &["opens", "on_close", "suspends"];
+pub(super) const DOCK: &[&str] = &["title", "icon", "min", "max", "home"];
+pub(super) const CENTER: &[&str] = &["opens", "on_close", "suspends"];
 
 impl RawType {
-    const ALL: [RawType; 9] = [
+    pub(super) const ALL: [RawType; 9] = [
         RawType::Row,
         RawType::Column,
         RawType::Panel,
@@ -169,7 +169,7 @@ impl RawType {
         RawType::ALL.into_iter().find(|kind| kind.name() == name)
     }
 
-    fn name(self) -> &'static str {
+    pub(super) fn name(self) -> &'static str {
         match self {
             RawType::Row => "row",
             RawType::Column => "column",
@@ -207,8 +207,32 @@ impl RawType {
         }
     }
 
+    /// Every key it may have but `type`, and whether it must have it by itself.
+    pub(super) fn all_keys(self) -> Vec<(&'static str, bool)> {
+        let must: &[&str] = match self {
+            RawType::Row | RawType::Column | RawType::Panel => &["children"],
+            RawType::Tabs => &["pages", "titles"],
+            RawType::Label => &["text"],
+            RawType::Button | RawType::Field => &[],
+            RawType::Amount => &["text", "choices"],
+            RawType::Slots => &["bind", "cell"],
+        };
+        self.known()
+            .into_iter()
+            .filter(|key| *key != "type")
+            .map(|key| (key, must.contains(&key)))
+            .collect()
+    }
+
+    fn known(self) -> Vec<&'static str> {
+        let mut known = [COMMON, self.keys()].concat();
+        // Nothing would be drawn of it.
+        known.retain(|key| *key != "style" || self.style() != "plain");
+        known
+    }
+
     /// The style of one that names none.
-    fn style(self) -> &'static str {
+    pub(super) fn style(self) -> &'static str {
         match self {
             // Only their children are drawn.
             RawType::Row | RawType::Column | RawType::Tabs => "plain",
@@ -337,9 +361,7 @@ fn read_node(
     let kind = report.need(table.remove("type"), "type")?;
     let kind: RawNode = report.read(toml::Table::from_iter([("type".to_string(), kind)]))?;
     let kind = kind.r#type?;
-    let mut known = [COMMON, kind.keys()].concat();
-    // Nothing would be drawn of it.
-    known.retain(|key| *key != "style" || kind.style() != "plain");
+    let known = kind.known();
     let owner = format!("`{}`", kind.name());
     let mut good = true;
     for key in table.keys().filter(|k| !known.contains(&k.as_str())) {

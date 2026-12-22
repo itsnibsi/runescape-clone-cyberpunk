@@ -52,6 +52,9 @@ func _init(id: String, library: RefCounted, files := UiTheme.files) -> void:
 		add_to_group(GROUP)
 	_make()
 
+func id() -> String:
+	return _id
+
 func _make() -> void:
 	window = _files.window(_id)
 	parts = {}

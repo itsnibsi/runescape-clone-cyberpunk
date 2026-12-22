@@ -97,6 +97,7 @@ const HoverTip := preload("res://scripts/ui/hover_tip.gd")
 const HoverFrame := preload("res://scripts/ui/hover_frame.gd")
 const EditorMode := preload("res://scripts/editor/editor_mode.gd")
 const DataEditor := preload("res://scripts/editor/data/data_editor.gd")
+const UiEditor := preload("res://scripts/editor/ui/ui_editor.gd")
 
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
@@ -270,6 +271,7 @@ var _highlighted: Node3D
 var _highlight: StandardMaterial3D
 var editor: EditorMode  # the map editor, developer builds only, made when first opened
 var data_editor: DataEditor  # the data editor, likewise
+var ui_editor: UiEditor  # the interface editor, likewise
 var _data_changed := PackedStringArray()  # the keys the reload under way is for
 var _data_then := Callable()
 
@@ -399,7 +401,7 @@ func _stage(what: String) -> void:
 ## A click anywhere but the chat's own window leaves chat, so that game keys are not typed into it. The click goes on
 ## to do what it does. Scrolling and turning the camera leave chat alone.
 func _input(event: InputEvent) -> void:
-	if editing_map() or editing_data():
+	if editing_map() or editing_data() or editing_ui():
 		return
 	if cinema != null and cinema.active and event is InputEventKey:
 		if event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ESCAPE]:
@@ -423,7 +425,7 @@ func skip_cinema() -> void:
 		conn.skip_arrival()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if editing_map() or editing_data():
+	if editing_map() or editing_data() or editing_ui():
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F4 and OS.is_debug_build() \
 			and _can_send() and not cinema.active and not riding:
@@ -432,6 +434,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6 and OS.is_debug_build() \
 			and _can_send() and not cinema.active and not riding:
 		open_data_editor(key_at(get_viewport().get_mouse_position()))
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F7 and OS.is_debug_build() \
+			and _can_send() and not cinema.active and not riding:
+		open_ui_editor(window_at(get_viewport().get_mouse_position()))
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
 		dev_view.cycle()
@@ -482,6 +488,33 @@ func open_data_editor(key := "") -> void:
 	menu.close()
 	tooltip.visible = false
 	data_editor.enter(key)
+
+# ---- the interface editor ----
+
+func editing_ui() -> bool:
+	return ui_editor != null and ui_editor.visible
+
+## The window made from a file at a screen point, or "".
+func window_at(point: Vector2) -> String:
+	var found := ""
+	for one: BuiltWindow in get_tree().get_nodes_in_group(BuiltWindow.GROUP):
+		if one.is_visible_in_tree() and one.get_global_rect().has_point(point) and (found.is_empty() or one.window.place == "center"):
+			found = one.id()
+	return found
+
+## `F7` in developer builds: the interface editor over the game, on the window `id`.
+func open_ui_editor(id := "") -> void:
+	if ui_editor == null:
+		var made := UiEditor.new(self, content_path())
+		add_child(made)
+		if not made.open_content():
+			made.queue_free()
+			messages.add_line("The interface editor could not open the files; see the output.")
+			return
+		ui_editor = made
+	menu.close()
+	tooltip.visible = false
+	ui_editor.enter(id)
 
 ## The definitions were edited and saved: have the server take them up, then the client. `then.call(ok, message)`.
 func reload_data(changed: PackedStringArray, then: Callable) -> void:
@@ -1295,7 +1328,7 @@ func _process(delta: float) -> void:
 			_set_plane(plane)  # redraws the background and haze for the new look
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
-	rig.keys_blocked = settings.visible or chat.active() or typing_amount() or editing_data()
+	rig.keys_blocked = settings.visible or chat.active() or typing_amount() or editing_data() or editing_ui()
 	windows.set_chatting(chat.active())
 	cache.update(delta, plane)
 	dialogue.keep_clear(windows.window_rect("messages") if windows.is_shown("messages") else Rect2(), DIALOGUE_FOOT)

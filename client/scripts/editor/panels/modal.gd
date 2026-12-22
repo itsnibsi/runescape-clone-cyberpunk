@@ -1,5 +1,5 @@
 extends CanvasLayer
-## A question over the whole screen. Its buttons close it; `Esc` closes it and does nothing.
+## A question over the whole screen. Its buttons close it; `Esc` closes it and does nothing, unless it has to be answered.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Kit := preload("res://scripts/editor/panels/panel_kit.gd")
@@ -9,6 +9,8 @@ const WIDTH := 420
 static var open_count := 0
 
 var column: VBoxContainer
+## Esc does not close it.
+var must_answer := false
 var buttons := HBoxContainer.new()
 var _body := VBoxContainer.new()
 var _closed := false
@@ -71,7 +73,8 @@ func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key != null and key.pressed and key.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
-		close()
+		if not must_answer:
+			close()
 
 ## Keys no field took do not reach the editor behind.
 func _unhandled_key_input(_event: InputEvent) -> void:

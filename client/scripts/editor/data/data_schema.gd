@@ -1,14 +1,14 @@
 ## What the forms are made of: `content/schemas/data.schema.json`, which is generated from the types that read the
 ## content, so a new field shows up here by itself. `field(...)` turns a property into a plain dictionary:
 ## `{type, about, optional, default, low, high, choices, fields, required, items, least, most, names, keys, file, slot,
-## places}`, with `type` one of text, int, bool, enum, table, list, map or any.
+## places}`, with `type` one of text, int, bool, enum, either (a number or one of `choices`), table, list, map or any.
 
 var error := ""
 var _definitions := {}
 var _kinds := {}
 
-func load_from(content_dir: String) -> bool:
-	var path := content_dir.path_join("schemas/data.schema.json")
+func load_from(content_dir: String, file := "data.schema.json") -> bool:
+	var path := content_dir.path_join("schemas").path_join(file)
 	var read: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not read is Dictionary:
 		error = "%s cannot be read; run `content-check -- --write`" % path
@@ -47,6 +47,11 @@ func _read(of: Dictionary, out: Dictionary) -> void:
 		out.optional = parts.size() < of.anyOf.size()
 		if parts.size() == 1:
 			_read(parts[0], out)
+		elif parts.size() == 2 and parts[0].get("type") == "integer":
+			_read(parts[0], out)
+			var word := field(parts[1])
+			out.type = "either"
+			out.choices = word.get("choices", [])  # a word that is only text is for the one who asked to list
 		return
 	if of.has("oneOf"):
 		out.type = "enum"
@@ -72,6 +77,8 @@ func _read(of: Dictionary, out: Dictionary) -> void:
 			out.type = "int"
 			out.low = int(of.get("minimum", -2147483648))
 			out.high = int(of.get("maximum", 2147483647))
+		"number":
+			out.type = "number"
 		"boolean":
 			out.type = "bool"
 		"array":
@@ -97,7 +104,7 @@ static func fresh(of: Dictionary) -> Variant:
 	if of.has("default") and of.default != null and not of.optional:
 		return of.default
 	match of.type:
-		"int":
+		"int", "either":
 			return clampi(1, of.low, of.high)
 		"bool":
 			return true
@@ -134,7 +141,7 @@ static func like(value: Variant) -> Dictionary:
 
 ## Whether it fits on one line beside others.
 static func is_small(of: Dictionary) -> bool:
-	return of.type in ["int", "bool", "enum"] or of.type == "list" and of.least == of.most and of.items.type == "int"
+	return of.type in ["int", "bool", "enum", "either"] or of.type == "list" and of.least == of.most and of.items.type == "int"
 
 ## JSON has no whole numbers of its own.
 static func _whole(value: Variant) -> Variant:

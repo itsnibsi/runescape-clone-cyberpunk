@@ -326,6 +326,7 @@ another title face. It is a test, not a choice for players. See it with
 `studio godot gallery --sheet <absolute.png> --theme=second`. What stays the same there is written in code and not in the theme.
 
 ## Files and the editor (from step 1 on)
+How the editor is used: `ui-editor.md`.
 - `studio check` already runs `taplo fmt --check` on every TOML file: 120 columns, 4 spaces, short arrays collapsed, long
   ones one element per line. So **an inline table fits in 120 columns** (taplo would split an array inside a longer one);
   a longer node is its own table. taplo also explodes an array inside an inline table of a multi-line array, so no key

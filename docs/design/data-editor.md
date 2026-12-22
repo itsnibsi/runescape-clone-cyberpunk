@@ -54,7 +54,7 @@ stacks or is worn differently. The answer says which, and that one needs a resta
 
 ## Code
 `shared/src/data_edit/`: `mod.rs` (the document and its steps), `toml_ops.rs` (changes in place), `store.rs` (saving),
-`recovery.rs`, `uses.rs`. `client-ext/src/data_document.rs` converts values for GDScript.
+`uses.rs`; undo, journal and saving are `shared/src/edited/`. `client-ext/src/data_document.rs` converts values for GDScript.
 The window is `client/scripts/editor/data/`: `data_editor.gd`, `data_form.gd` (the form), `data_schema.gd`, `picker.gd`,
-`data_dialogs.gd` (new, rename, delete, save, conflicts, recovery), `icon_maker.gd`, and `data_smoke.gd`, its part of
+`data_dialogs.gd` (new, rename, delete; saving, conflicts and recovery are `../panels/document_dialogs.gd`, shared with the interface editor), `icon_maker.gd`, and `data_smoke.gd`, its part of
 `studio godot editor`. The words in the schema that make pickers (`x-names` and others) are in `content.md`.

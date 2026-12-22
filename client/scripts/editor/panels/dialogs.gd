@@ -114,6 +114,7 @@ func offer_recovery() -> void:
 	if found.get("stale", false):
 		message += "\n\nThe files on disk have changed since. Recovering brings back the older work."
 	var asked := _ask("Recover unsaved work?", message)
+	asked.must_answer = true  # until then nothing new is kept for recovery
 	asked.button("Recover", func() -> void:
 		if state.apply(state.doc.recover()):
 			state.say("Recovered. Nothing is written until you save."))

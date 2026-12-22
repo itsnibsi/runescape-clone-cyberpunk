@@ -33,6 +33,7 @@ headings and read only that section. Finished plans are deleted; git history is 
 | `design/interface.md` | Windows, panels, theme, gallery | client UI work |
 | `design/ui-elements.md` | Element kinds and their states | a new panel or widget |
 | `design/ui-format.md` | Windows and themes as data (being built: ADR 0033) | the interface plan |
+| `design/ui-editor.md` | The interface editor (`F7`): keys, screen, rules, code | changing a window or the look, or the editor |
 | `design/interaction.md` | Hover, click, menus, walking to things | input and cursor behaviour |
 | `design/items.md` / `economy.md` | Inventory, equipment, bank, shops; sinks and sources | item or price changes |
 | `design/skills.md` / `progression-ladders.md` / `grind.md` / `combat.md` | Skills, XP, recipes; combat maths | gameplay numbers |

@@ -3,12 +3,12 @@ extends Control
 
 const States := preload("res://scripts/gallery/states.gd")
 const StandIn := preload("res://scripts/gallery/stand_in.gd")
+const Cells := preload("res://scripts/gallery/cells.gd")
 const SECOND := "--theme=second"
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const UiWatch := preload("res://scripts/ui/ui_watch.gd")
 const SecondTheme := preload("res://scripts/gallery/second_theme.gd")
 const SkillBook := preload("res://scripts/ui/skill_book.gd")
-const UiWindow := preload("res://scripts/ui/ui_window.gd")
 const ContextMenu := preload("res://scripts/context_menu.gd")
 const Accessibility := preload("res://scripts/ui/accessibility.gd")
 
@@ -23,8 +23,6 @@ const GalleryModel := preload("res://addons/jig/gallery_model.gd")
 const SCREEN := Vector2i(1920, 1080)
 ## From a window to the screen's edge in the default layout.
 const MARGIN := 8.0
-## What the side windows share a frame with, and so have tabs for (as `world_view.gd` adds them).
-const SIDE_TABS := ["inventory", "equipment", "skills", "character", "journal", "abilities"]
 const BACKGROUND := Color(0.2, 0.2, 0.2)
 
 ## The states, or empty if content would not load.
@@ -218,7 +216,7 @@ func export_sheet(path: String) -> bool:
 	flow.position = Vector2(8, 8)
 	port.add_child(flow)
 	add_child(port)
-	sheet_broken = _fill_cells(flow, null)
+	sheet_broken = Cells.fill(flow, states)
 	for i in 3:
 		await get_tree().process_frame
 	port.size = Vector2i(SCREEN.x, mini(int(flow.get_combined_minimum_size().y) + 16, 16384))
@@ -232,7 +230,7 @@ func export_sheet(path: String) -> bool:
 func show_state(index: int) -> bool:
 	_clear()
 	var state: Dictionary = states[index]
-	var built := _build(state)
+	var built := Cells.build(state)
 	if built.is_empty():
 		return false
 	_caption.text = state.name
@@ -257,31 +255,7 @@ func show_all(on: bool) -> PackedStringArray:
 	if not on:
 		return PackedStringArray()
 	_caption.text = "All at once"
-	return _fill_cells(_flow, _sheet_menu)
-
-## A titled cell per state in `flow`. Names the states that did not build.
-func _fill_cells(flow: Container, menu: PanelContainer) -> PackedStringArray:
-	var broken := PackedStringArray()
-	for state: Dictionary in states:
-		var built := _build(state)
-		if built.is_empty():
-			broken.append(state.name)
-			continue
-		var cell := VBoxContainer.new()
-		var title := Label.new()
-		title.text = state.name
-		cell.add_child(title)
-		var holder: Control = built[0]
-		holder.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		holder.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		cell.add_child(holder)
-		flow.add_child(cell)
-		if menu != null:
-			_connect_menu(built[1], menu)
-		var filled: Variant = built[2].call()
-		if not (filled is bool and filled):
-			broken.append(state.name)
-	return broken
+	return Cells.fill(_flow, states, _connect_menu.bind(_sheet_menu))
 
 func _clear() -> void:
 	for node: Node in [shown, _menu]:
@@ -293,47 +267,6 @@ func _clear() -> void:
 	for cell: Node in _flow.get_children():
 		_flow.remove_child(cell)
 		cell.queue_free()
-
-## `[holder, panel, fill]`, or empty if the state could not be made.
-func _build(state: Dictionary) -> Array:
-	var made: Variant = state.make.call()
-	if not made is Array:
-		return []
-	var panel: Control = made[0]
-	if state.place == "screen":
-		return [_screen(panel, state), panel, made[1]]
-	if not state.has("size"):
-		return [panel, panel, made[1]]
-	return [_framed(panel, state), panel, made[1]]
-
-## The panel in a real window frame of the state's size.
-func _framed(panel: Control, state: Dictionary) -> Control:
-	var size_of: Vector2 = state.size
-	var holder := Control.new()
-	holder.theme = UiTheme.theme()
-	holder.custom_minimum_size = size_of
-	var window := UiWindow.new()
-	holder.add_child(window)
-	window.body.add_child(panel)
-	var tabs: Array = state.get("tabs", SIDE_TABS if state.place == "side" else ["messages"])
-	var front: String = "messages" if state.place == "chat" else str(state.name).get_slice(":", 0).to_lower()
-	var titles := tabs.map(func(id: String) -> String: return id.capitalize())
-	# The font is only known once the frame is in the tree.
-	window.ready.connect(func() -> void:
-		window.show_frame(Rect2(Vector2.ZERO, size_of), tabs, titles, front, false, false)
-		panel.position = Vector2.ZERO
-		panel.size = window.body.size)
-	return holder
-
-## A full-screen layer (a board, a card, the combat HUD) on a canvas of the screen. On the sheet the canvas is cut to
-## the state's `size` (the part worth seeing), so a sheet of them stays short; the layer's anchors do the rest.
-func _screen(panel: Control, state: Dictionary) -> Control:
-	var holder := Control.new()
-	holder.theme = UiTheme.theme()
-	holder.clip_contents = true
-	holder.custom_minimum_size = state.get("size", Vector2(SCREEN))
-	holder.add_child(panel)
-	return holder
 
 ## A layer fills the screen (the dialogue pins itself to its foot); anything else keeps its own size and is centred by `_fit_stage`.
 func _place(holder: Control, state: Dictionary) -> void:

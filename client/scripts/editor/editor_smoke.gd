@@ -2,7 +2,7 @@ extends Node
 ## Headless check of the map editor, run with `-- --quit-after-editor-smoke --server=<path>`, plus
 ## `--editor-settings=`, `--editor-lists=` and `--editor-stamps=` so it leaves the author's alone, and `--content=` a
 ## copy of the content to check saving and playing. Drives the editor by clicks and keys where it can. Prints `EDITOR_OK` or
-## `EDITOR_FAIL:<reason>`. With a window, `--editor-shots=<folder>` also writes screenshots on the way.
+## `EDITOR_FAIL:<reason>`. `--editor-only=interface` checks only the interface editor. With a window, `--editor-shots=<folder>` also writes screenshots on the way.
 
 const Grid := preload("res://scripts/editor/grid_math.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
@@ -11,6 +11,7 @@ const Dialogs := preload("res://scripts/editor/panels/dialogs.gd")
 const Models := preload("res://scripts/models.gd")
 const Stamps := preload("res://scripts/editor/panels/stamps_panel.gd")
 const DataSmoke := preload("res://scripts/editor/data/data_smoke.gd")
+const UiSmoke := preload("res://scripts/editor/ui/ui_smoke.gd")
 const TIMEOUT_MS := 20000
 
 var _world: Node3D
@@ -26,6 +27,9 @@ var _slow_what := ""
 func run(args: PackedStringArray) -> void:
 	get_tree().root.size = Vector2i(1600, 900)
 	for argument in args:
+		if argument.begins_with("--editor-size="):  # 1280x720
+			var size := argument.substr("--editor-size=".length()).split("x")
+			get_tree().root.size = Vector2i(int(size[0]), int(size[1]))
 		if argument.begins_with("--editor-shots="):
 			_shots = argument.substr("--editor-shots=".length())
 		if argument.begins_with("--editor-stamps="):
@@ -43,6 +47,16 @@ func run(args: PackedStringArray) -> void:
 	if not await _until(settled):
 		return _fail("never got to the spawn")
 	await _frames(20)
+
+	if "--editor-only=interface" in args:
+		var wrong: String = await UiSmoke.new(self, _world).run()
+		if wrong.is_empty():
+			print("EDITOR_OK")
+		else:
+			_fail("interface editor: " + wrong)
+		conn.shutdown()
+		get_tree().quit(0 if wrong.is_empty() else 1)
+		return
 
 	await _shot("0_game_before")
 	_key(KEY_F4)
@@ -399,6 +413,10 @@ func run(args: PackedStringArray) -> void:
 		var why: String = await DataSmoke.new(self, _world).run()
 		if not why.is_empty():
 			return _fail("data editor: " + why)
+		_progress("The interface editor.")
+		why = await UiSmoke.new(self, _world).run()
+		if not why.is_empty():
+			return _fail("interface editor: " + why)
 	else:
 		print("editor smoke: not saving: pass --content=<a copy of content/> to check save and play")
 	if _failed:

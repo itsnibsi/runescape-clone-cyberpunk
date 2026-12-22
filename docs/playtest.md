@@ -1,6 +1,6 @@
 # Playtest
 
-Six things wait on you: the **developer tools** (a 15-minute tour), the **new look of the world**, the **map editor**,
+Six things wait on you: the **developer tools** (a 20-minute tour), the **new look of the world**, the **map editor**,
 **combat**, **gathering and making**, and **bank and shops**. The rules of the last three are now Luau scripts. Tests hold
 the numbers to the ones the game had; what only you can judge is whether they still feel the same.
 
@@ -24,7 +24,7 @@ shows whether it works and reads well in a still; not whether it is fun, how it 
   station alley. The bank's named place (`::tele junction.bank`) was across town from the bank; it is in front of Odile now, and a
   click on her opens it. City street took 16.9 ms a frame once and 14.9 the next time; the budget is 16.7.
 
-## The developer tools, 15 minutes
+## The developer tools, 20 minutes
 On `feat/android-demo`. Commit first, or run it on a copy: these write to `content/`. Afterwards `git status` shows what you made.
 1. **An item (3 min).** `F6`, Items, `Ctrl+N`, type a name, `Enter`, type what examining it says. Click the model and pick another.
    "Recipe for it", go back (`Alt+Left`), "Sell it in", pick a shop. `F5`: it is saved and in your bag.
@@ -37,8 +37,11 @@ On `feat/android-demo`. Commit first, or run it on a copy: these write to `conte
 5. **Something that comes and goes (2 min).** Select a thing, give it "appears when" a var in the inspector, `F5`, then `::var <name> 1`.
 6. **Edit outside (1 min).** With the game running, change a price in `content/data/` in your own editor and save. Messages should say
    "Data reloaded." Now break the line: it should say which one, and the game goes on.
+7. **Change the bank (4 min).** Point at your inventory and press `F7`, then Bank. Click "Deposit all", then `button` at the bottom left: a new
+   button stands under it. Give it a text, the intent `deposit_all`, and `gear` for "worn when shown". Drag the search box to under
+   the slots. "The look", amber, a little redder. `F5`, and open a bank.
 
-Did you have to open a file? Where did you wait or guess? Is `F4` for maps and `F6` for data easy to remember?
+Did you have to open a file? Where did you wait or guess? Are `F4` for maps, `F6` for data and `F7` for windows easy to remember?
 
 ## The new world
 `::tele x y` takes you to a place. Every place was looked at in pictures; nobody has walked it for an hour.

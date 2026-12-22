@@ -26,6 +26,10 @@ var _rebuild_due := false
 ## path as text -> the control to give the caret after a rebuild
 var _controls := {}
 var _focus_next := ""
+## path as text -> the line the field is on
+var _rows := {}
+var _problems: Array = []
+var _notes: Array = []
 
 func _init() -> void:
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -56,8 +60,11 @@ func rebuild() -> void:
 	_focus_next = ""
 	Kit.clear(_column)
 	_controls.clear()
+	_rows.clear()
+	_notes.clear()  # gone with their rows
 	if not key.is_empty() and host.doc.has(key):
 		_table(_column, host.schema.kind(key.get_slice(".", 0)), host.doc.value(key), [])
+	_show_problems()
 	_building = false
 	if _controls.has(held):
 		_controls[held].grab_focus.call_deferred()
@@ -66,6 +73,28 @@ func rebuild() -> void:
 func focus_field(path: Array) -> void:
 	if _controls.has(str(path)):
 		_controls[str(path)].grab_focus()
+
+## What is wrong, under the field it is about: `[{path, message}]`. What no field shown here is for comes first.
+func show_problems(of: Array) -> void:
+	_problems = of
+	_show_problems()
+
+func _show_problems() -> void:
+	for note: Label in _notes:
+		note.get_parent().remove_child(note)
+		note.queue_free()
+	_notes.clear()
+	for problem: Dictionary in _problems:
+		var path: Array = problem.path
+		while not path.is_empty() and not _rows.has(str(path)):
+			path = path.slice(0, -1)
+		var note := Kit.note(problem.message)
+		note.add_theme_color_override(&"font_color", UiTheme.WORSE)
+		var row: Control = _rows.get(str(path))
+		var into: Node = _column if row == null else row.get_parent()
+		into.add_child(note)
+		into.move_child(note, 0 if row == null else row.get_index() + 1)
+		_notes.append(note)
 
 # ---- changes ----
 
@@ -208,6 +237,7 @@ func _list(parent: Control, of: Dictionary, now: Array, path: Array) -> void:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override(&"separation", UiTheme.TIGHT)
 		parent.add_child(line)
+		_rows[str(here)] = line
 		var tall: bool = of.items.type == "table" and not _fits_a_line(of.items)
 		if tall:
 			var card := PanelContainer.new()
@@ -317,6 +347,7 @@ func _rename_entry(now: Dictionary, path: Array, from: String, to: String) -> vo
 func _section(parent: Control, name: String, of: Dictionary, path: Array, may_clear: bool) -> VBoxContainer:
 	var head := HBoxContainer.new()
 	parent.add_child(head)
+	_rows[str(path)] = head
 	var label := Label.new()
 	label.text = pretty(name)
 	label.add_theme_font_override(&"font", UiTheme.FONT_HEADER)
@@ -344,6 +375,7 @@ func _row(parent: Control, name: String, of: Dictionary, path: Array, may_clear:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", UiTheme.TIGHT)
 	parent.add_child(row)
+	_rows[str(path)] = row
 	var label := Label.new()
 	label.text = pretty(name)
 	label.custom_minimum_size.x = NAME_WIDTH
@@ -370,11 +402,16 @@ func _control(row: Control, of: Dictionary, now: Variant, path: Array, written: 
 	elif of.has("slot"):
 		made = _choice(host.slots.call(of.slot), str(now), path)
 		row.add_child(made)
+	elif of.type == "either":
+		made = _either(row, of, now, path)
 	elif of.has("choices"):
-		made = _choice(of.choices, now, path)
+		made = _choice(of.choices, now, path, of.get("nothing", "usual"))
 		row.add_child(made)
 	elif of.type == "int":
 		made = _number(now, of, path)
+		row.add_child(made)
+	elif of.type == "number":
+		made = _fraction(now, path)
 		row.add_child(made)
 	elif of.type == "bool":
 		made = CheckBox.new()
@@ -406,6 +443,23 @@ func _text(now: String, of: Dictionary, path: Array, written: bool) -> LineEdit:
 	if now.contains("TODO"):
 		edit.add_theme_color_override(&"font_color", UiTheme.WORSE)
 		edit.select_all_on_focus = true
+	return edit
+
+## A number that need not be whole.
+func _fraction(now: Variant, path: Array) -> LineEdit:
+	var edit := LineEdit.new()
+	edit.text = str(now)
+	edit.custom_minimum_size.x = NUMBER
+	var commit := func() -> void:
+		if _building or not edit.is_inside_tree() or edit.text == str(now):
+			return
+		if edit.text.is_valid_float():
+			put(path, edit.text.to_float())
+		else:
+			host.say.call("%s is not a number." % edit.text, true)
+			edit.text = str(now)
+	edit.text_submitted.connect(func(_t: String) -> void: commit.call())
+	edit.focus_exited.connect(commit)
 	return edit
 
 func _number(now: Variant, of: Dictionary, path: Array) -> Control:
@@ -454,7 +508,28 @@ func _numbers(row: Control, of: Dictionary, now: Array, path: Array) -> Control:
 		row.add_child(Kit.chip("Where I stand", func() -> void: put(path, host.here.call()), "The tile your character is on"))
 	return edit
 
-func _choice(choices: Array, now: Variant, path: Array) -> OptionButton:
+## One of the words, or a number.
+func _either(row: Control, of: Dictionary, now: Variant, path: Array) -> OptionButton:
+	const NUMBER_TOO := "number"
+	var words: Array = of.choices + [NUMBER_TOO]
+	var numeric := now is int or now is float
+	var button := _choice(words, NUMBER_TOO if numeric else now, path)
+	for link: Dictionary in button.item_selected.get_connections():
+		button.item_selected.disconnect(link.callable)
+	button.item_selected.connect(func(index: int) -> void:
+		if index < of.choices.size():
+			put(path, words[index])
+		elif not numeric:
+			_focus_next = str(path)
+			put(path, of.get("start", clampi(1, of.low, of.high))))
+	row.add_child(button)
+	if numeric:
+		var stepper := _number(now, of, path)
+		row.add_child(stepper)
+	return button
+
+## `nothing` "none" is always there to choose, and leaves the field out.
+func _choice(choices: Array, now: Variant, path: Array, nothing := "usual") -> OptionButton:
 	var button := OptionButton.new()
 	button.theme_type_variation = &"Chip"
 	button.fit_to_longest_item = true
@@ -462,12 +537,20 @@ func _choice(choices: Array, now: Variant, path: Array) -> OptionButton:
 		button.add_item(str(choice))
 		if str(choice) == str(now):
 			button.select(button.item_count - 1)
-	if button.selected < 0 or str(choices[button.selected]) != str(now):
-		button.add_item(str(now) + " (unknown)" if str(now) != "" else "usual")
+	var known := button.selected >= 0 and str(choices[button.selected]) == str(now)
+	if nothing == "none":
+		button.add_item(nothing)
+		if str(now) == "":
+			button.select(button.item_count - 1)
+			known = true
+	if not known:
+		button.add_item(str(now) + " (unknown)" if str(now) != "" else nothing)
 		button.select(button.item_count - 1)
 	button.item_selected.connect(func(index: int) -> void:
 		if index < choices.size():
-			put(path, choices[index]))
+			put(path, choices[index])
+		elif button.get_item_text(index) == "none" and str(now) != "":
+			drop(path))
 	return button
 
 ## A button with the thing's name, which picks another, and one that goes to it.

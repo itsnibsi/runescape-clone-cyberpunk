@@ -92,6 +92,15 @@ impl UiFiles {
 }
 
 impl UiFiles {
+    pub fn holding(ui: Ui, slots: BTreeMap<Data, usize>) -> Gd<UiFiles> {
+        Gd::from_init_fn(|base| UiFiles {
+            base,
+            ui,
+            slots,
+            last_error: String::new(),
+        })
+    }
+
     fn offers(&self, window: &str, node: &str, asked: &VarDictionary) -> Option<Vec<Offer>> {
         let window = self.ui.windows.get(window)?;
         let actions = texts(asked, "actions")?;

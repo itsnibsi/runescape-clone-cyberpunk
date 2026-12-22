@@ -16,6 +16,8 @@ macro_rules! name {
                 match self { $($name::$item => $written),+ }
             }
 
+            pub const ALL: &[$name] = &[$($name::$item),+];
+
             /// The one written so.
             pub fn named(name: &str) -> Option<$name> {
                 match name { $($written => Some($name::$item),)+ _ => None }

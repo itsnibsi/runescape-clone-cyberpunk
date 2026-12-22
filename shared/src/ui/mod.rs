@@ -14,7 +14,7 @@ mod edit_tests;
 #[cfg(test)]
 mod tests;
 
-pub use edit::UiDocument;
+pub use edit::{UiDocument, intents_for, node_keys, node_types, usual_style, window_keys};
 pub use load::{UI_DIR, load_ui, load_ui_texts, read_ui_texts};
 pub use menu::{Args, Asked, Does, Offer, resolve_menu};
 pub use names::{Action, Condition, Data, Event, Extra, Face, Icon, Intent, Placement, Role, Side};

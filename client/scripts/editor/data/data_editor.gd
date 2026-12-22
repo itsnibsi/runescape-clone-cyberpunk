@@ -772,6 +772,24 @@ func say(text: String, bad := false) -> void:
 	_status.text = text
 	_status.add_theme_color_override(&"font_color", UiTheme.WORSE if bad else UiTheme.TEXT)
 
+# ---- what `document_dialogs.gd` asks ----
+
+func changed() -> PackedStringArray:
+	return doc.changed_keys()
+
+func can_show(problem: Dictionary) -> bool:
+	return doc.has(problem.key)
+
+func show_problem(problem: Dictionary) -> void:
+	show_key(problem.key)
+
+func taken_from_disk() -> void:
+	_read_names()
+	if doc.has(key):
+		refresh()
+	else:
+		show_kind(kind)
+
 # ---- undo and saving ----
 
 ## Take what is typed but not entered.
@@ -781,9 +799,11 @@ func _commit() -> void:
 		held.release_focus()
 
 func undo() -> void:
+	_commit()
 	_step(doc.undo(), "Undid")
 
 func redo() -> void:
+	_commit()
 	_step(doc.redo(), "Did again")
 
 func _step(done: Dictionary, what: String) -> void:

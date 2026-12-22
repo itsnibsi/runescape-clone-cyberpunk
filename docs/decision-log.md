@@ -191,3 +191,7 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
   controls in place: one way to build a window, not two. **Revisit if** the editor (step 7) finds it too slow to follow a drag.
 - **The second look is made from `base.toml` by a script**, not kept as a file: a second file would need every new name twice. **Revisit
   if** players are to choose a look.
+- **The interface editor keeps unsaved edits when it is closed**, and the game goes on with the files on disk: closing is for looking at the game,
+  not for giving up. **Revisit if** edits left behind surprise the user.
+- **The look is judged on a window of each kind, without the screens that fill everything** (dialogue, level gained): they pushed the others out of
+  sight. The gallery still shows them. **Revisit if** a colour change goes wrong there unseen.
