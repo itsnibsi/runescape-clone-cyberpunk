@@ -5,57 +5,57 @@ square = { x = 4, y = 0 }
 [ground]
 rows = [
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "ggggggggccccccccccccccccccccccccccccccccccccccccccccccccgggggggg",
-  "ggggggggccccccccccccccccccccccccccccccccccccccccccccccccgggggggg",
-  "ggggggggccccccccccccccccccccccccccccccccccccccccccccccccgggggggg",
-  "ggggggggccccccccccccccccccccccccccccccccccccccccccccccccgggggggg",
-  "ggggggggccccccccccccccccccccccccccccccccccccccccccccccccgggggggg",
-  "ggggggggccccccccccccccccccccccccccccccccccccccccccccccccggggggdd",
-  "ggggggggccccccccccccccccccccccccccccccccccccccccccccccccggggggdd",
-  "ggggggggccccccccccccccccccccccccccccccccccccccccccccccccgggggggm",
-  "ggggggggccccccccccccccccccccccccccccccccccccccccccccccccgggggggd",
-  "ggggggggccccccccccccccccccccccccccccccccccccccccccccccccgggggggd",
-  "cgggggggccccccccccccccccccccccccccccccccccccccccccccccccgggggggg",
-  "cccgggggccccccccccccccccccccccccccccccccccccccccccccccccgggggdgg",
-  "ccggggggccccccccccccccccccccccccccccccccccccccccccccccccgggggddd",
-  "ggggggggccccccccccccccccccccccccccccccccccccccccccccccccggggggdd",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+  "ggggggccccccccccccccccccccccccccccgggggggggggggggggggggggggggggg",
+  "ggggggccccccccccccccccccccccccccccgggggggggggggggggggggggggggggg",
+  "ggggggccccccccccccccccccccccccccccgggggggggggggggggggggggggggggg",
+  "ggggggccccccccccccccccccccccccccccgggggggggggggggggggggggggggggg",
+  "ggggggccccccccccccccccccccccccccccgggggggggggggggggggggggggggggg",
+  "ggggggccccccccccccccccccccccccccccgggggggggggggggggggggggggggggg",
+  "ggggggccccccccccccppppppppppppppppggggggggggggggggggggggggggggdd",
+  "ggggggccccccccccccccccppddddppccccggggggggggggggggggggggggggggdd",
+  "ggggggccccccccccccccccppddddppccccgggggggggggggggggggggggggggggm",
+  "ggggggccccccccccccccccppddddppccccccccccccccccccccccccccccgggggd",
+  "ggggggccccccccccccccccppddddppccccccccccccccccccccccccccccgggggd",
+  "cgggggccccccccccccccccppddddppccccgggggggggggggggggggggggggggggg",
+  "cccgggccccccccccccccccppddddppccccgggggggggggggggggggggggggggdgg",
+  "ccggggccccccccccccccccppddddppccccgggggggggggggggggggggggggggddd",
+  "ggggggccccccccccccccccppddddppccccggggggggggggggggggggggggggggdd",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggcgggggggggggggggggggggggggggggggggccccggg",
-  "dgggggggggggggggggggggggggggggggggggggggggggggggggggggggcccccccg",
-  "dggggggggggggggggggggggggggggggggggggggggggggggggggggggccccccccc",
-  "ddgggggggggggggggggggggggggggggggggggggggggggggggggggggccccccccg",
-  "dddggggggggggggggggggggggggggggggggggggggggggggggggggggcgggggggc",
-  "dddgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggcc",
-  "dddgggggggggggggggggggggggggggggddddggdddggggggggggggggggggggggc",
-  "dddgggggggggggggggggggggggdgggggddddddddddddddddddddddgggggggdcc",
-  "dddggggggggggggggggggggddddddddddddddddddddddddddddddddddddddddc",
-  "dddgggggdggggggddddddddddddddddddddddddddddddddddddddddddddddddd",
-  "ddddddddddddddddddddddddddddddddgggggggggggdggggdgggdddddddddddd",
-  "dddddddddddddddddddddddgggdddggdggggggggggggggggggggggggddggggcd",
-  "dddddddddddddddggggddgggggggggggggggggggggggggggggggggggggggggcc",
-  "mmddggggddgggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "mmmmmgggggggggggggcgggggcccggggggggggggggggggggggggggggggggggggg",
-  "mmmmmmggggggggggggcggggccccccccggggggggggggggggggggggggggggggggg",
-  "mmmmmmgggggggggggcccgggccccccccggggggggggggggggggggggggggggggggg",
-  "dmmmmmmggggggggggccggggccccccccggggggggggggggggggggggggggggggggg",
-  "dmmmmmmmgggggggggggggggccccccccggggggggggggggggggggggggggggggggg",
-  "dddmmmmmgggggggggggggggccccccccccggggggggggggggggggggggggggggggg",
-  "dddddmmmggggggggggggggggccccccccgggggggggggggggggggggggggggggggg",
-  "ddddmmmmgggggggggggggggccccccccccggggggggggggggggggggggggggggggg",
-  "ddddmmdmgggggggggggggggcccccccccgggggggggggggggggggggggmmggdgggg",
-  "ddddddddggggggggggggggggcccccccggggggggggggggggggggggggmmddddggg",
-  "dddddddddggggggggggggggggcccccgggggggggggggggggggggggggmddddddgg",
-  "dddddddddgggggggggggggggcccccccgggggggggggggggggggggggdmdddddggg",
-  "dddddddddggggggccgggggggcccggggggggggggggggggggggggggddddddddggg",
-  "ddddddddddgggggcccggcccccccggggggggggggggggggggggggggggdddgggggc",
-  "ddmddddddddggggccccccccccccgggggggggggggggggdddggggggggddggggggg",
-  "dmmmddddddddggggccccddcccccgddggggggggggdgggdddgdddggggddggggggg",
-  "dddddddddddddddddddddddddddddddggddddgdgdddddddddddddddddddgdddd",
+  "gggggggggggggggggggggppppppppppppppggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggppppppppppppppggggggggggggggggggggggggggggg",
+  "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
+  "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
+  "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
+  "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
+  "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
+  "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
+  "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
+  "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+  "mmmmmgggggggggggggcgggggcccgggggggggggggggggpppggggggggggggggggg",
+  "mmmmmmggggggggggggcggggccccccccgggggggggggggpppggggggggggggggggg",
+  "mmmmmmgggggggggggcccgggccccccccgggggggggggggpppggggggggggggggggg",
+  "dmmmmmmggggggggggccggggccccccccgggggggggggggpppggggggggggggggggg",
+  "dmmmmmmmgggggggggggggggccccccccgggggggggggggpppggggggggggggggggg",
+  "dddmmmmmgggggggggggggggccccccccccgggggggggggpppggggggggggggggggg",
+  "dddddmmmggggggggggggggggccccccccggggggggggggpppggggggggggggggggg",
+  "ddddmmmmgggggggggggggggccccccccccgggggggggggpppggggggggggggggggg",
+  "ddddmmdmgggggggggggggggcccccccccggggggggggggpppggggggggmmggdgggg",
+  "ddddddddggggggggggggggggcccccccgggggggggggggpppggggggggmmddddggg",
+  "dddddddddggggggggggggggggcccccggggggggggggggpppggggggggmddddddgg",
+  "dddddddddgggggggggggggggcccccccgggggggggggggpppgggggggdmdddddggg",
+  "dddddddddggggggccgggggggcccgggggggggggggggggpppggggggddddddddggg",
+  "ddddddddddgggggcccggcccccccgggggggggggggggggpppggggggggdddgggggc",
+  "ddmddddddddggggccccccccccccgggggggggggggggggpppggggggggddggggggg",
+  "dmmmddddddddggggccccddcccccgddggggggggggdgggpppgdddggggddggggggg",
+  "dddddddddddddddddddddddddddddddggddddgdgddddpppddddddddddddgdddd",
   "ddddddddddddddddddddddddddddddddddddddddddddcccddddddddddddddddd",
   "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccwwwwwwwwwwwwwwwww",
   "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwcccwwwwwwwwwwwwwwwww",
@@ -247,36 +247,6 @@ y = 16
 rot = 1
 
 [[object]]
-key = "object.cargo_stack"
-x = 267
-y = 16
-rot = 3
-
-[[object]]
-key = "object.crate"
-x = 271
-y = 16
-rot = 0
-
-[[object]]
-key = "object.oil_drum"
-x = 280
-y = 16
-rot = 0
-
-[[object]]
-key = "object.rusty_drum"
-x = 290
-y = 16
-rot = 1
-
-[[object]]
-key = "object.rusty_drum"
-x = 298
-y = 16
-rot = 1
-
-[[object]]
 key = "object.cable_spool"
 x = 303
 y = 16
@@ -287,12 +257,6 @@ key = "object.cable_spool"
 x = 314
 y = 16
 rot = 1
-
-[[object]]
-key = "object.rusty_drum"
-x = 317
-y = 16
-rot = 2
 
 [[object]]
 key = "object.cable_spool"
@@ -307,38 +271,14 @@ y = 17
 rot = 1
 
 [[object]]
-key = "object.crate"
-x = 293
-y = 17
-rot = 0
-
-[[object]]
 key = "object.grass_b"
 x = 299
 y = 17
 rot = 3
 
 [[object]]
-key = "object.rusty_drum"
-x = 308
-y = 17
-rot = 1
-
-[[object]]
-key = "object.rusty_drum"
-x = 281
-y = 18
-rot = 0
-
-[[object]]
 key = "object.grass_b"
 x = 307
-y = 18
-rot = 0
-
-[[object]]
-key = "object.rusty_drum"
-x = 309
 y = 18
 rot = 0
 
@@ -355,34 +295,10 @@ y = 20
 rot = 0
 
 [[object]]
-key = "object.cargo_stack"
-x = 274
-y = 21
-rot = 2
-
-[[object]]
 key = "object.grass_b"
 x = 279
 y = 21
 rot = 0
-
-[[object]]
-key = "object.oil_drum"
-x = 310
-y = 21
-rot = 3
-
-[[object]]
-key = "object.crate"
-x = 313
-y = 21
-rot = 0
-
-[[object]]
-key = "object.cargo_stack"
-x = 269
-y = 22
-rot = 1
 
 [[object]]
 key = "object.cable_spool"
@@ -391,88 +307,10 @@ y = 22
 rot = 1
 
 [[object]]
-key = "object.crate"
-x = 285
-y = 22
-rot = 3
-
-[[object]]
-key = "object.crate"
-x = 290
-y = 22
-rot = 1
-
-[[object]]
-key = "object.rusty_drum"
-x = 295
-y = 22
-rot = 2
-
-[[object]]
-key = "object.crate"
-x = 301
-y = 22
-rot = 0
-
-[[object]]
-key = "object.tyre_stack"
-x = 305
-y = 22
-rot = 2
-
-[[object]]
-key = "object.dead_tree"
-x = 258
-y = 23
-rot = 3
-
-[[object]]
-key = "object.rusty_drum"
-x = 270
-y = 23
-rot = 0
-
-[[object]]
 key = "object.grass_tuft"
 x = 275
 y = 23
 rot = 3
-
-[[object]]
-key = "object.rusty_drum"
-x = 281
-y = 23
-rot = 0
-
-[[object]]
-key = "object.rusty_drum"
-x = 291
-y = 23
-rot = 0
-
-[[object]]
-key = "object.rusty_drum"
-x = 302
-y = 23
-rot = 0
-
-[[object]]
-key = "object.rusty_drum"
-x = 306
-y = 23
-rot = 0
-
-[[object]]
-key = "object.rusty_drum"
-x = 311
-y = 23
-rot = 0
-
-[[object]]
-key = "object.rusty_drum"
-x = 314
-y = 23
-rot = 0
 
 [[object]]
 key = "object.grass_tuft"
@@ -520,15 +358,6 @@ yaw = -35
 scale = 117
 
 [[object]]
-key = "object.works_lumps"
-x = 295
-y = 26
-rot = 0
-nudge = [-2, 2]
-yaw = 33
-scale = 104
-
-[[object]]
 key = "object.boulder"
 x = 299
 y = 26
@@ -549,23 +378,6 @@ y = 27
 rot = 0
 nudge = [-12, -1]
 scale = 145
-
-[[object]]
-key = "object.works_coal"
-x = 299
-y = 27
-rot = 0
-nudge = [-12, 12]
-scale = 118
-
-[[object]]
-key = "object.works_lumps"
-x = 306
-y = 27
-rot = 0
-nudge = [24, -23]
-yaw = -21
-scale = 101
 
 [[object]]
 key = "object.grass_tuft"
@@ -601,575 +413,15 @@ yaw = 3
 scale = 85
 
 [[object]]
-key = "object.works_lumps"
-x = 256
-y = 29
-rot = 0
-nudge = [-18, 2]
-yaw = 42
-scale = 86
-
-[[object]]
-key = "object.works_ember"
-x = 271
-y = 29
-rot = 0
-nudge = [18, 5]
-scale = 126
-
-[[object]]
-key = "object.works_soot"
-x = 272
-y = 29
-rot = 0
-nudge = [20, 5]
-yaw = -39
-scale = 125
-
-[[object]]
-key = "object.works_soot"
-x = 279
-y = 29
-rot = 0
-nudge = [-1, -17]
-yaw = -12
-scale = 148
-
-[[object]]
-key = "object.works_lumps"
-x = 282
-y = 29
-rot = 0
-nudge = [6, 16]
-yaw = -29
-scale = 81
-
-[[object]]
-key = "object.works_lumps"
-x = 290
-y = 29
-rot = 0
-nudge = [7, -2]
-yaw = -38
-scale = 74
-
-[[object]]
-key = "object.works_soot"
-x = 293
-y = 29
-rot = 0
-nudge = [12, 13]
-yaw = -41
-scale = 123
-
-[[object]]
 key = "object.fern"
 x = 299
 y = 29
 rot = 3
 
 [[object]]
-key = "object.works_soot"
-x = 300
-y = 29
-rot = 0
-nudge = [21, 13]
-yaw = 26
-scale = 127
-
-[[object]]
-key = "object.works_lumps"
-x = 262
-y = 30
-rot = 0
-nudge = [-18, 18]
-yaw = 19
-scale = 84
-
-[[object]]
-key = "object.works_lumps"
-x = 271
-y = 30
-rot = 0
-nudge = [5, -11]
-yaw = 14
-scale = 81
-
-[[object]]
-key = "object.works_ember"
-x = 286
-y = 30
-rot = 0
-nudge = [-7, 9]
-scale = 95
-
-[[object]]
-key = "object.works_lumps"
-x = 297
-y = 30
-rot = 0
-nudge = [12, 11]
-yaw = -10
-scale = 87
-
-[[object]]
-key = "object.works_lumps"
-x = 310
-y = 30
-rot = 0
-nudge = [-11, -15]
-yaw = 41
-scale = 118
-
-[[object]]
-key = "object.works_lumps"
-x = 265
-y = 31
-rot = 0
-nudge = [-23, -23]
-yaw = 6
-scale = 85
-
-[[object]]
-key = "object.works_lumps"
-x = 286
-y = 31
-rot = 0
-nudge = [-9, -8]
-yaw = -35
-scale = 89
-
-[[object]]
-key = "object.works_soot"
-x = 290
-y = 31
-rot = 0
-nudge = [8, -17]
-yaw = -24
-scale = 155
-
-[[object]]
-key = "object.works_ember"
-x = 303
-y = 31
-rot = 0
-nudge = [-17, 11]
-scale = 89
-
-[[object]]
-key = "object.works_soot"
-x = 309
-y = 31
-rot = 0
-nudge = [12, 2]
-yaw = 1
-scale = 111
-
-[[object]]
-key = "object.works_barrow"
-x = 256
-y = 32
-rot = 0
-nudge = [11, 5]
-yaw = -22
-scale = 97
-
-[[object]]
-key = "object.works_bottles"
-x = 257
-y = 32
-rot = 0
-nudge = [9, 10]
-yaw = 22
-scale = 101
-
-[[object]]
-key = "object.works_ember"
-x = 258
-y = 32
-rot = 0
-nudge = [20, 23]
-scale = 142
-
-[[object]]
-key = "object.works_lumps"
-x = 267
-y = 32
-rot = 0
-nudge = [-6, 1]
-yaw = 15
-scale = 73
-
-[[object]]
-key = "object.works_soot"
-x = 271
-y = 32
-rot = 0
-nudge = [2, 16]
-yaw = -10
-scale = 105
-
-[[object]]
-key = "object.works_lumps"
-x = 277
-y = 32
-rot = 0
-nudge = [17, 24]
-yaw = -37
-scale = 75
-
-[[object]]
-key = "object.works_ember"
-x = 278
-y = 32
-rot = 0
-nudge = [3, -18]
-scale = 149
-
-[[object]]
-key = "object.works_soot"
-x = 296
-y = 32
-rot = 0
-nudge = [-22, -21]
-yaw = -24
-scale = 157
-
-[[object]]
-key = "object.works_bottles"
-x = 310
-y = 32
-rot = 0
-nudge = [6, 11]
-yaw = 15
-scale = 106
-
-[[object]]
-key = "object.works_coal"
-x = 256
-y = 33
-rot = 0
-nudge = [5, 3]
-yaw = 2
-scale = 105
-
-[[object]]
-key = "object.works_lumps"
-x = 258
-y = 33
-rot = 0
-nudge = [0, -10]
-yaw = -19
-scale = 71
-
-[[object]]
-key = "object.works_coal"
-x = 260
-y = 33
-rot = 0
-nudge = [-9, 5]
-yaw = -7
-scale = 115
-
-[[object]]
-key = "object.works_lumps"
-x = 273
-y = 33
-rot = 0
-nudge = [-3, -16]
-yaw = 5
-scale = 89
-
-[[object]]
-key = "object.works_lumps"
-x = 283
-y = 33
-rot = 0
-nudge = [-14, 9]
-yaw = 11
-scale = 84
-
-[[object]]
-key = "object.works_soot"
-x = 286
-y = 33
-rot = 0
-nudge = [-21, 12]
-yaw = -13
-scale = 149
-
-[[object]]
-key = "object.works_lumps"
-x = 287
-y = 33
-rot = 0
-nudge = [1, -7]
-yaw = -33
-scale = 96
-
-[[object]]
-key = "object.works_coal"
-x = 300
-y = 33
-rot = 0
-nudge = [-9, -12]
-yaw = -14
-scale = 109
-
-[[object]]
-key = "object.works_barrow"
-x = 304
-y = 33
-rot = 0
-nudge = [4, 3]
-yaw = -17
-scale = 102
-
-[[object]]
-key = "object.works_coal"
-x = 310
-y = 33
-rot = 0
-nudge = [-10, 0]
-yaw = 20
-scale = 97
-
-[[object]]
-key = "object.works_bottles"
-x = 294
-y = 34
-rot = 0
-nudge = [3, 8]
-yaw = -5
-scale = 105
-
-[[object]]
-key = "object.works_lumps"
-x = 295
-y = 34
-rot = 0
-nudge = [-8, 10]
-yaw = -41
-scale = 110
-
-[[object]]
-key = "object.works_shed"
-x = 296
-y = 34
-rot = 0
-
-[[object]]
-key = "object.works_bottles"
-x = 271
-y = 35
-rot = 0
-nudge = [7, -10]
-yaw = -26
-scale = 106
-
-[[object]]
-key = "object.market_lamp"
-x = 272
-y = 35
-rot = 0
-
-[[object]]
-key = "object.works_ember"
-x = 274
-y = 35
-rot = 0
-nudge = [-14, -1]
-scale = 133
-
-[[object]]
-key = "object.works_coal"
-x = 291
-y = 35
-rot = 0
-nudge = [7, -8]
-yaw = 22
-scale = 97
-
-[[object]]
-key = "object.market_lamp"
-x = 294
-y = 35
-rot = 0
-
-[[object]]
-key = "object.works_soot"
-x = 270
-y = 36
-rot = 0
-nudge = [-24, 16]
-yaw = 18
-scale = 141
-
-[[object]]
-key = "object.works_soot"
-x = 275
-y = 36
-rot = 0
-nudge = [20, 19]
-yaw = 39
-scale = 159
-
-[[object]]
-key = "object.works_ember"
-x = 282
-y = 36
-rot = 0
-nudge = [0, 5]
-scale = 121
-
-[[object]]
-key = "object.works_lumps"
-x = 288
-y = 36
-rot = 0
-nudge = [-9, 4]
-yaw = -28
-scale = 116
-
-[[object]]
-key = "object.water_tower"
-x = 290
-y = 36
-rot = 0
-
-[[object]]
-key = "object.works_lumps"
-x = 270
-y = 37
-rot = 0
-nudge = [10, 7]
-yaw = 43
-scale = 71
-
-[[object]]
-key = "object.works_coal"
-x = 270
-y = 38
-rot = 0
-nudge = [-9, -5]
-yaw = 44
-scale = 102
-
-[[object]]
-key = "object.works_soot"
-x = 283
-y = 38
-rot = 0
-nudge = [16, 18]
-yaw = 1
-scale = 150
-
-[[object]]
-key = "object.works_soot"
-x = 289
-y = 38
-rot = 0
-nudge = [-23, -8]
-yaw = -12
-scale = 160
-
-[[object]]
-key = "object.cable_cabinet"
-x = 312
-y = 38
-rot = 0
-
-[[object]]
-key = "object.works_coal"
-x = 294
-y = 39
-rot = 0
-nudge = [7, 9]
-yaw = -25
-scale = 109
-
-[[object]]
-key = "object.works_soot"
-x = 272
-y = 40
-rot = 0
-nudge = [6, -4]
-yaw = 33
-scale = 115
-
-[[object]]
-key = "object.works_lumps"
-x = 278
-y = 40
-rot = 0
-nudge = [-18, -11]
-yaw = -40
-scale = 86
-
-[[object]]
-key = "object.works_barrow"
-x = 294
-y = 40
-rot = 0
-nudge = [-5, 5]
-yaw = -34
-scale = 98
-
-[[object]]
 key = "object.workbench"
 x = 272
 y = 41
-rot = 0
-
-[[object]]
-key = "object.works_lumps"
-x = 283
-y = 41
-rot = 0
-nudge = [5, 13]
-yaw = -2
-scale = 76
-
-[[object]]
-key = "object.works_lumps"
-x = 294
-y = 41
-rot = 0
-nudge = [-12, -3]
-yaw = -19
-scale = 87
-
-[[object]]
-key = "object.works_lumps"
-x = 272
-y = 42
-rot = 0
-nudge = [8, 16]
-yaw = 35
-scale = 96
-
-[[object]]
-key = "object.works_lumps"
-x = 281
-y = 42
-rot = 0
-nudge = [-10, 5]
-yaw = 26
-scale = 79
-
-[[object]]
-key = "object.works_soot"
-x = 293
-y = 42
-rot = 0
-nudge = [-4, -17]
-yaw = -27
-scale = 134
-
-[[object]]
-key = "object.platform_soot"
-x = 277
-y = 43
 rot = 0
 
 [[object]]
@@ -1573,15 +825,6 @@ scale = 107
 
 [[object]]
 key = "object.works_lumps"
-x = 263
-y = 48
-rot = 0
-nudge = [2, 7]
-yaw = 28
-scale = 89
-
-[[object]]
-key = "object.works_lumps"
 x = 286
 y = 48
 rot = 0
@@ -1620,18 +863,9 @@ scale = 132
 
 [[object]]
 key = "object.coke_slag"
-x = 286
-y = 49
+x = 283
+y = 50
 rot = 0
-
-[[object]]
-key = "object.works_lumps"
-x = 296
-y = 49
-rot = 0
-nudge = [-15, 9]
-yaw = -23
-scale = 99
 
 [[object]]
 key = "object.coke_slag"
@@ -1655,28 +889,10 @@ y = 49
 rot = 0
 
 [[object]]
-key = "object.works_coal"
-x = 267
-y = 50
-rot = 0
-nudge = [-8, 5]
-yaw = 5
-scale = 96
-
-[[object]]
 key = "object.coke_slag"
 x = 268
 y = 50
 rot = 0
-
-[[object]]
-key = "object.works_coal"
-x = 285
-y = 50
-rot = 0
-nudge = [11, 10]
-yaw = -4
-scale = 111
 
 [[object]]
 key = "object.works_lumps"
@@ -1686,24 +902,6 @@ rot = 0
 nudge = [-5, -25]
 yaw = -2
 scale = 115
-
-[[object]]
-key = "object.works_bottles"
-x = 297
-y = 50
-rot = 0
-nudge = [-7, 0]
-yaw = 26
-scale = 105
-
-[[object]]
-key = "object.works_coal"
-x = 298
-y = 50
-rot = 0
-nudge = [-12, 11]
-yaw = -9
-scale = 101
 
 [[object]]
 key = "object.works_soot"
@@ -1725,111 +923,21 @@ scale = 110
 
 [[object]]
 key = "object.vending_machine"
-x = 263
-y = 51
+x = 264
+y = 49
 rot = 0
-
-[[object]]
-key = "object.works_bottles"
-x = 267
-y = 51
-rot = 0
-nudge = [-5, 8]
-yaw = 22
-scale = 99
-
-[[object]]
-key = "object.works_barrow"
-x = 272
-y = 51
-rot = 0
-nudge = [6, -11]
-yaw = -15
-scale = 104
-
-[[object]]
-key = "object.works_coal"
-x = 273
-y = 51
-rot = 0
-nudge = [-2, -3]
-yaw = -16
-scale = 98
-
-[[object]]
-key = "object.works_coal"
-x = 278
-y = 51
-rot = 0
-nudge = [7, -8]
-yaw = 39
-scale = 106
 
 [[object]]
 key = "object.coke_slag"
-x = 279
-y = 51
+x = 278
+y = 50
 rot = 0
-
-[[object]]
-key = "object.works_bottles"
-x = 287
-y = 51
-rot = 0
-nudge = [11, -8]
-yaw = -34
-scale = 104
-
-[[object]]
-key = "object.works_coal"
-x = 291
-y = 51
-rot = 0
-nudge = [-7, -11]
-yaw = 2
-scale = 116
 
 [[object]]
 key = "object.coke_slag"
 x = 292
 y = 51
 rot = 0
-
-[[object]]
-key = "object.works_lumps"
-x = 294
-y = 51
-rot = 0
-nudge = [12, -20]
-yaw = -2
-scale = 88
-
-[[object]]
-key = "object.works_barrow"
-x = 262
-y = 52
-rot = 0
-nudge = [1, 1]
-yaw = -17
-scale = 103
-
-[[object]]
-key = "object.works_coal"
-x = 263
-y = 52
-rot = 0
-nudge = [-4, 2]
-yaw = -25
-scale = 105
-
-[[object]]
-key = "object.works_coal"
-x = 269
-y = 52
-rot = 0
-nudge = [-10, -10]
-yaw = -31
-scale = 110
 
 [[object]]
 key = "object.works_lumps"
@@ -1876,21 +984,6 @@ nudge = [22, -7]
 scale = 145
 
 [[object]]
-key = "object.burn_barrel"
-x = 276
-y = 53
-rot = 0
-
-[[object]]
-key = "object.works_lumps"
-x = 280
-y = 53
-rot = 0
-nudge = [0, -18]
-yaw = 11
-scale = 102
-
-[[object]]
 key = "object.works_lumps"
 x = 289
 y = 53
@@ -1908,36 +1001,6 @@ nudge = [3, -6]
 scale = 134
 
 [[object]]
-key = "object.solar_array"
-x = 292
-y = 53
-rot = 0
-
-[[object]]
-key = "object.works_barrow"
-x = 294
-y = 53
-rot = 0
-nudge = [7, 5]
-yaw = -29
-scale = 96
-
-[[object]]
-key = "object.yard_lamp"
-x = 296
-y = 53
-rot = 0
-
-[[object]]
-key = "object.works_coal"
-x = 297
-y = 53
-rot = 0
-nudge = [-7, -2]
-yaw = -35
-scale = 103
-
-[[object]]
 key = "object.works_lumps"
 x = 303
 y = 53
@@ -1948,8 +1011,8 @@ scale = 113
 
 [[object]]
 key = "object.coke_slag"
-x = 304
-y = 53
+x = 306
+y = 49
 rot = 0
 
 [[object]]
@@ -1963,17 +1026,8 @@ scale = 91
 [[object]]
 key = "object.boulder"
 x = 256
-y = 54
+y = 56
 rot = 3
-
-[[object]]
-key = "object.works_soot"
-x = 257
-y = 54
-rot = 0
-nudge = [-13, -21]
-yaw = -7
-scale = 140
 
 [[object]]
 key = "object.works_lumps"
@@ -1986,56 +1040,12 @@ scale = 73
 
 [[object]]
 key = "object.works_lumps"
-x = 263
-y = 54
-rot = 0
-nudge = [5, -9]
-yaw = -28
-scale = 106
-
-[[object]]
-key = "object.works_barrow"
-x = 280
-y = 54
-rot = 0
-nudge = [-3, 0]
-yaw = 11
-scale = 108
-
-[[object]]
-key = "object.works_coal"
-x = 293
-y = 54
-rot = 0
-nudge = [1, -4]
-yaw = -15
-scale = 108
-
-[[object]]
-key = "object.works_coal"
-x = 306
-y = 54
-rot = 0
-nudge = [-2, -3]
-yaw = -39
-scale = 113
-
-[[object]]
-key = "object.works_lumps"
 x = 308
 y = 54
 rot = 0
 nudge = [2, 9]
 yaw = 13
 scale = 92
-
-[[object]]
-key = "object.works_bottles"
-x = 256
-y = 55
-rot = 0
-nudge = [3, -11]
-yaw = 13
 
 [[object]]
 key = "object.works_ember"
@@ -2046,21 +1056,6 @@ nudge = [7, -5]
 scale = 149
 
 [[object]]
-key = "object.works_barrow"
-x = 266
-y = 55
-rot = 0
-nudge = [-4, -9]
-yaw = -16
-scale = 95
-
-[[object]]
-key = "object.yard_lamp"
-x = 267
-y = 55
-rot = 0
-
-[[object]]
 key = "object.works_soot"
 x = 271
 y = 55
@@ -2068,119 +1063,6 @@ rot = 0
 nudge = [17, -23]
 yaw = -27
 scale = 110
-
-[[object]]
-key = "object.works_coal"
-x = 275
-y = 55
-rot = 0
-nudge = [3, 3]
-yaw = -11
-scale = 103
-
-[[object]]
-key = "object.works_soot"
-x = 278
-y = 55
-rot = 0
-nudge = [23, 6]
-yaw = -13
-scale = 122
-
-[[object]]
-key = "object.works_coal"
-x = 280
-y = 55
-rot = 0
-nudge = [5, 5]
-yaw = -38
-scale = 96
-
-[[object]]
-key = "object.works_lumps"
-x = 290
-y = 55
-rot = 0
-nudge = [2, 13]
-yaw = 23
-scale = 114
-
-[[object]]
-key = "object.works_lumps"
-x = 296
-y = 55
-rot = 0
-nudge = [-19, -22]
-yaw = -21
-scale = 74
-
-[[object]]
-key = "object.works_lumps"
-x = 265
-y = 56
-rot = 0
-nudge = [-16, -11]
-yaw = -22
-scale = 85
-
-[[object]]
-key = "object.coke_oven"
-x = 270
-y = 56
-rot = 0
-
-[[object]]
-key = "object.coke_oven"
-x = 274
-y = 56
-rot = 0
-
-[[object]]
-key = "object.coke_oven"
-x = 278
-y = 56
-rot = 0
-
-[[object]]
-key = "object.works_soot"
-x = 281
-y = 56
-rot = 0
-nudge = [17, 2]
-yaw = -28
-scale = 153
-
-[[object]]
-key = "object.coke_oven"
-x = 282
-y = 56
-rot = 0
-
-[[object]]
-key = "object.works_barrow"
-x = 285
-y = 56
-rot = 0
-nudge = [10, 3]
-yaw = 19
-
-[[object]]
-key = "object.works_soot"
-x = 286
-y = 56
-rot = 0
-nudge = [-7, 21]
-yaw = 23
-scale = 112
-
-[[object]]
-key = "object.works_coal"
-x = 291
-y = 56
-rot = 0
-nudge = [-7, 11]
-yaw = -36
-scale = 113
 
 [[object]]
 key = "object.works_lumps"
@@ -2200,25 +1082,10 @@ nudge = [-15, -15]
 scale = 149
 
 [[object]]
-key = "object.dead_tree"
-x = 317
-y = 56
-rot = 0
-
-[[object]]
 key = "object.grass_b"
 x = 319
 y = 56
 rot = 3
-
-[[object]]
-key = "object.works_lumps"
-x = 256
-y = 57
-rot = 0
-nudge = [-21, -11]
-yaw = -19
-scale = 91
 
 [[object]]
 key = "object.works_lumps"
@@ -2228,63 +1095,6 @@ rot = 0
 nudge = [13, 6]
 yaw = 40
 scale = 108
-
-[[object]]
-key = "object.works_lumps"
-x = 286
-y = 57
-rot = 0
-nudge = [-23, -6]
-yaw = 36
-scale = 107
-
-[[object]]
-key = "object.chimney"
-x = 290
-y = 57
-rot = 0
-
-[[object]]
-key = "object.works_bottles"
-x = 295
-y = 57
-rot = 0
-nudge = [-6, -7]
-yaw = -13
-scale = 96
-
-[[object]]
-key = "object.works_coal"
-x = 296
-y = 57
-rot = 0
-nudge = [11, -4]
-yaw = 18
-scale = 107
-
-[[object]]
-key = "object.chimney"
-x = 297
-y = 57
-rot = 0
-
-[[object]]
-key = "object.works_lumps"
-x = 300
-y = 57
-rot = 0
-nudge = [-3, -6]
-yaw = 45
-scale = 114
-
-[[object]]
-key = "object.works_lumps"
-x = 304
-y = 57
-rot = 0
-nudge = [12, -22]
-yaw = 37
-scale = 70
 
 [[object]]
 key = "object.works_lumps"
@@ -2314,15 +1124,6 @@ yaw = 13
 scale = 105
 
 [[object]]
-key = "object.works_soot"
-x = 263
-y = 58
-rot = 0
-nudge = [11, -10]
-yaw = -31
-scale = 143
-
-[[object]]
 key = "object.works_lumps"
 x = 266
 y = 58
@@ -2330,59 +1131,6 @@ rot = 0
 nudge = [17, -22]
 yaw = -14
 scale = 103
-
-[[object]]
-key = "object.works_bottles"
-x = 270
-y = 58
-rot = 0
-nudge = [-3, -2]
-yaw = 3
-scale = 109
-
-[[object]]
-key = "object.works_coal"
-x = 272
-y = 58
-rot = 0
-nudge = [1, 1]
-yaw = -41
-
-[[object]]
-key = "object.works_barrow"
-x = 274
-y = 58
-rot = 0
-nudge = [-7, -5]
-yaw = -21
-scale = 108
-
-[[object]]
-key = "object.works_lumps"
-x = 275
-y = 58
-rot = 0
-nudge = [23, 11]
-yaw = -14
-scale = 102
-
-[[object]]
-key = "object.works_coal"
-x = 276
-y = 58
-rot = 0
-nudge = [-3, 11]
-yaw = 5
-scale = 110
-
-[[object]]
-key = "object.works_bottles"
-x = 280
-y = 58
-rot = 0
-nudge = [0, -11]
-yaw = 31
-scale = 105
 
 [[object]]
 key = "object.works_lumps"
@@ -2403,42 +1151,6 @@ yaw = -39
 scale = 155
 
 [[object]]
-key = "object.works_bottles"
-x = 288
-y = 58
-rot = 0
-nudge = [0, 10]
-yaw = 1
-scale = 108
-
-[[object]]
-key = "object.works_coal"
-x = 289
-y = 58
-rot = 0
-nudge = [-10, 2]
-yaw = -9
-scale = 96
-
-[[object]]
-key = "object.works_soot"
-x = 293
-y = 58
-rot = 0
-nudge = [-8, 16]
-yaw = -33
-scale = 142
-
-[[object]]
-key = "object.works_coal"
-x = 299
-y = 58
-rot = 0
-nudge = [11, 8]
-yaw = 27
-scale = 97
-
-[[object]]
 key = "object.works_lumps"
 x = 302
 y = 58
@@ -2452,15 +1164,6 @@ key = "object.grass_tuft"
 x = 318
 y = 58
 rot = 0
-
-[[object]]
-key = "object.works_lumps"
-x = 260
-y = 59
-rot = 0
-nudge = [-13, 24]
-yaw = 25
-scale = 101
 
 [[object]]
 key = "object.works_lumps"
@@ -2479,15 +1182,6 @@ rot = 0
 nudge = [-24, -21]
 yaw = -15
 scale = 124
-
-[[object]]
-key = "object.works_lumps"
-x = 306
-y = 59
-rot = 0
-nudge = [-4, 14]
-yaw = 10
-scale = 77
 
 [[object]]
 key = "object.works_ember"
@@ -2546,10 +1240,1705 @@ yaw = -41
 scale = 119
 
 [[object]]
-key = "object.crate"
-x = 259
-y = 63
+key = "object.platform_soot"
+x = 277
+y = 43
 rot = 0
+
+[[object]]
+key = "object.notice_board_nk"
+x = 287
+y = 43
+rot = 0
+
+[[object]]
+key = "object.shrine"
+x = 286
+y = 41
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = 287
+y = 41
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 285
+y = 41
+rot = 0
+
+[[object]]
+key = "object.lamp_double"
+x = 276
+y = 43
+rot = 0
+
+[[object]]
+key = "object.lamp_double"
+x = 289
+y = 43
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 279
+y = 42
+rot = 2
+
+[[object]]
+key = "object.bench_nk"
+x = 285
+y = 42
+rot = 2
+
+[[object]]
+key = "object.coke_battery"
+x = 277
+y = 48
+rot = 1
+
+[[object]]
+key = "object.coke_battery"
+x = 286
+y = 51
+rot = 3
+
+[[object]]
+key = "object.coke_battery"
+x = 277
+y = 53
+rot = 1
+
+[[object]]
+key = "object.coke_battery"
+x = 286
+y = 56
+rot = 3
+
+[[object]]
+key = "object.smelter"
+x = 279
+y = 57
+rot = 0
+
+[[object]]
+key = "object.chimney_stack"
+x = 275
+y = 58
+rot = 0
+
+[[object]]
+key = "object.chimney_stack"
+x = 286
+y = 58
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = 278
+y = 56
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = 285
+y = 56
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 278
+y = 52
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 285
+y = 52
+rot = 0
+
+[[object]]
+key = "object.conveyor"
+x = 269
+y = 54
+rot = 0
+
+[[object]]
+key = "object.conveyor"
+x = 289
+y = 54
+rot = 0
+
+[[object]]
+key = "object.e_waste"
+x = 269
+y = 55
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 294
+y = 55
+rot = 0
+
+[[object]]
+key = "object.e_waste"
+x = 268
+y = 49
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 295
+y = 50
+rot = 0
+
+[[object]]
+key = "object.pipes_rack"
+x = 258
+y = 62
+rot = 0
+
+[[object]]
+key = "object.pipes_rack"
+x = 266
+y = 62
+rot = 0
+
+[[object]]
+key = "object.pipes_rack"
+x = 290
+y = 62
+rot = 0
+
+[[object]]
+key = "object.pipes_rack"
+x = 298
+y = 62
+rot = 0
+
+[[object]]
+key = "object.tank_large"
+x = 257
+y = 55
+rot = 0
+
+[[object]]
+key = "object.silo"
+x = 264
+y = 58
+rot = 0
+
+[[object]]
+key = "object.silo"
+x = 268
+y = 58
+rot = 0
+
+[[object]]
+key = "object.cooling_fan"
+x = 271
+y = 58
+rot = 0
+
+[[object]]
+key = "object.mast_power"
+x = 256
+y = 52
+rot = 0
+
+[[object]]
+key = "object.mast_power"
+x = 316
+y = 58
+rot = 0
+
+[[object]]
+key = "object.pump_unit"
+x = 263
+y = 55
+rot = 0
+
+[[object]]
+key = "object.gas_bottles"
+x = 262
+y = 55
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 262
+y = 58
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = 263
+y = 59
+rot = 0
+
+[[object]]
+key = "object.pallets"
+x = 267
+y = 55
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 267
+y = 56
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = 262
+y = 50
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 266
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rubble_a"
+x = 261
+y = 52
+rot = 0
+
+[[object]]
+key = "object.rubble_b"
+x = 259
+y = 50
+rot = 0
+
+[[object]]
+key = "object.rail_straight"
+x = 290
+y = 56
+rot = 0
+
+[[object]]
+key = "object.rail_straight"
+x = 290
+y = 60
+rot = 0
+
+[[object]]
+key = "object.rail_straight"
+x = 298
+y = 56
+rot = 0
+
+[[object]]
+key = "object.rail_straight"
+x = 298
+y = 60
+rot = 0
+
+[[object]]
+key = "object.rail_straight"
+x = 306
+y = 56
+rot = 0
+
+[[object]]
+key = "object.rail_straight"
+x = 306
+y = 60
+rot = 0
+
+[[object]]
+key = "object.buffer_stop"
+x = 314
+y = 56
+rot = 0
+
+[[object]]
+key = "object.buffer_stop"
+x = 314
+y = 60
+rot = 0
+
+[[object]]
+key = "object.wagon_open"
+x = 291
+y = 56
+rot = 0
+
+[[object]]
+key = "object.wagon_tank"
+x = 306
+y = 56
+rot = 0
+
+[[object]]
+key = "object.wagon_box"
+x = 293
+y = 60
+rot = 0
+
+[[object]]
+key = "object.wagon_open"
+x = 303
+y = 60
+rot = 0
+
+[[object]]
+key = "object.crane"
+x = 298
+y = 54
+rot = 0
+
+[[object]]
+key = "object.cargo_stack_a"
+x = 310
+y = 49
+rot = 0
+
+[[object]]
+key = "object.cargo_stack_b"
+x = 315
+y = 51
+rot = 0
+
+[[object]]
+key = "object.signal"
+x = 290
+y = 48
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = 297
+y = 50
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = 305
+y = 58
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = 294
+y = 58
+rot = 0
+
+[[object]]
+key = "object.cable_reel"
+x = 296
+y = 52
+rot = 0
+
+[[object]]
+key = "object.pallets"
+x = 309
+y = 49
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 296
+y = 49
+rot = 0
+
+[[object]]
+key = "object.handcar_nk"
+x = 311
+y = 60
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 300
+y = 48
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 314
+y = 54
+rot = 3
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 291
+y = 58
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 295
+y = 52
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 310
+y = 58
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 303
+y = 58
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 267
+y = 48
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 263
+y = 53
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 270
+y = 61
+rot = 0
+
+[[object]]
+key = "object.works_ember"
+x = 301
+y = 59
+rot = 0
+scale = 140
+
+[[object]]
+key = "object.works_ember"
+x = 309
+y = 55
+rot = 0
+scale = 140
+
+[[object]]
+key = "object.works_ember"
+x = 296
+y = 59
+rot = 0
+scale = 140
+
+[[object]]
+key = "object.anvil_press"
+x = 270
+y = 39
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 270
+y = 41
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 274
+y = 42
+rot = 0
+
+[[object]]
+key = "object.pallets"
+x = 277
+y = 40
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = 274
+y = 39
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 277
+y = 42
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 270
+y = 36
+rot = 0
+
+[[object]]
+key = "object.generator"
+x = 271
+y = 42
+rot = 0
+
+[[object]]
+key = "object.battery_wall"
+x = 272
+y = 36
+rot = 0
+
+[[object]]
+key = "object.noodle_cart"
+x = 289
+y = 39
+rot = 0
+
+[[object]]
+key = "object.table_umbrella"
+x = 293
+y = 38
+rot = 0
+
+[[object]]
+key = "object.table_umbrella"
+x = 295
+y = 35
+rot = 0
+
+[[object]]
+key = "object.table_umbrella"
+x = 288
+y = 35
+rot = 0
+
+[[object]]
+key = "object.stall_tea"
+x = 297
+y = 40
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 291
+y = 36
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 291
+y = 41
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = 292
+y = 34
+rot = 0
+
+[[object]]
+key = "object.power_pole"
+x = 286
+y = 37
+rot = 0
+
+[[object]]
+key = "object.power_pole"
+x = 297
+y = 37
+rot = 0
+
+[[object]]
+key = "object.lanterns_10"
+x = 287
+y = 37
+rot = 0
+
+[[object]]
+key = "object.food_crates"
+x = 292
+y = 40
+rot = 0
+
+[[object]]
+key = "object.gas_bottles"
+x = 288
+y = 40
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 292
+y = 39
+rot = 0
+
+[[object]]
+key = "object.vending_nk"
+x = 299
+y = 42
+rot = 0
+
+[[object]]
+key = "object.bikes"
+x = 285
+y = 35
+rot = 0
+
+[[object]]
+key = "object.low_shack_a"
+x = 300
+y = 38
+rot = 0
+
+[[object]]
+key = "object.low_shack_c"
+x = 306
+y = 39
+rot = 0
+
+[[object]]
+key = "object.water_tower_nk"
+x = 314
+y = 37
+rot = 0
+
+[[object]]
+key = "object.trash_bags"
+x = 305
+y = 37
+rot = 0
+
+[[object]]
+key = "object.cardboard"
+x = 299
+y = 36
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 303
+y = 36
+rot = 0
+
+[[object]]
+key = "object.container_teal"
+x = 308
+y = 35
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 272
+y = 34
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 294
+y = 34
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 304
+y = 34
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 314
+y = 34
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 267
+y = 30
+rot = 2
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 289
+y = 30
+rot = 2
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 309
+y = 30
+rot = 2
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 279
+y = 34
+rot = 0
+
+[[object]]
+key = "object.manhole_steam"
+x = 275
+y = 32
+rot = 0
+
+[[object]]
+key = "object.manhole_steam"
+x = 296
+y = 31
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 284
+y = 33
+rot = 0
+
+[[object]]
+key = "object.paper_litter"
+x = 290
+y = 34
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 276
+y = 34
+rot = 0
+
+[[object]]
+key = "object.low_shack_c"
+x = 268
+y = 24
+rot = 0
+
+[[object]]
+key = "object.low_shack_b"
+x = 274
+y = 24
+rot = 0
+
+[[object]]
+key = "object.low_shack_a"
+x = 281
+y = 25
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 273
+y = 26
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 279
+y = 27
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 287
+y = 27
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 280
+y = 24
+rot = 0
+
+[[object]]
+key = "object.trash_bags"
+x = 267
+y = 27
+rot = 0
+
+[[object]]
+key = "object.tyres"
+x = 286
+y = 25
+rot = 0
+
+[[object]]
+key = "object.pipe_half_buried"
+x = 288
+y = 20
+rot = 0
+
+[[object]]
+key = "object.pipe_half_buried"
+x = 309
+y = 24
+rot = 0
+
+[[object]]
+key = "object.wreck_van"
+x = 291
+y = 25
+rot = 0
+
+[[object]]
+key = "object.cargo_stack_b"
+x = 303
+y = 23
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 299
+y = 27
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 304
+y = 17
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 299
+y = 13
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 295
+y = 23
+rot = 0
+
+[[object]]
+key = "object.rubble_b"
+x = 268
+y = 18
+rot = 0
+
+[[object]]
+key = "object.rubble_a"
+x = 276
+y = 14
+rot = 0
+
+[[object]]
+key = "object.rubble_b"
+x = 288
+y = 13
+rot = 0
+
+[[object]]
+key = "object.rubble_a"
+x = 296
+y = 14
+rot = 0
+
+[[object]]
+key = "object.rubble_a"
+x = 307
+y = 13
+rot = 0
+
+[[object]]
+key = "object.rubble_a"
+x = 313
+y = 27
+rot = 0
+
+[[object]]
+key = "object.rubble_b"
+x = 316
+y = 20
+rot = 0
+
+[[object]]
+key = "object.rubble_a"
+x = 272
+y = 20
+rot = 0
+
+[[object]]
+key = "object.rubble_a"
+x = 283
+y = 15
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 271
+y = 17
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 278
+y = 14
+rot = 0
+
+[[object]]
+key = "object.e_waste"
+x = 295
+y = 15
+rot = 0
+
+[[object]]
+key = "object.e_waste"
+x = 309
+y = 14
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 314
+y = 19
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = 285
+y = 19
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 268
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 270
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 272
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 274
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 276
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 278
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 280
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 282
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 284
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 286
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 288
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 290
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 292
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 294
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 296
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 298
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 304
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 306
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 308
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 310
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 312
+y = 11
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = 314
+y = 11
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = 262
+y = 12
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = 266
+y = 12
+rot = 0
+
+[[object]]
+key = "object.weeds_b"
+x = 279
+y = 12
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = 286
+y = 12
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = 310
+y = 12
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = 318
+y = 12
+rot = 0
+
+[[object]]
+key = "object.weeds_b"
+x = 263
+y = 5
+rot = 0
+
+[[object]]
+key = "object.weeds_b"
+x = 281
+y = 5
+rot = 0
+
+[[object]]
+key = "object.weeds_b"
+x = 309
+y = 5
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 285
+y = 4
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 312
+y = 4
+rot = 0
+
+[[object]]
+key = "object.works_coal"
+x = 276
+y = 18
+rot = 0
+yaw = -3
+scale = 125
+
+[[object]]
+key = "object.works_coal"
+x = 277
+y = 18
+rot = 0
+yaw = 34
+scale = 110
+
+[[object]]
+key = "object.works_coal"
+x = 276
+y = 19
+rot = 0
+yaw = -3
+scale = 90
+
+[[object]]
+key = "object.works_ember"
+x = 277
+y = 19
+rot = 0
+scale = 145
+
+[[object]]
+key = "object.works_coal"
+x = 283
+y = 20
+rot = 0
+yaw = -14
+scale = 125
+
+[[object]]
+key = "object.works_coal"
+x = 284
+y = 20
+rot = 0
+yaw = 23
+scale = 110
+
+[[object]]
+key = "object.works_coal"
+x = 283
+y = 21
+rot = 0
+yaw = -14
+scale = 90
+
+[[object]]
+key = "object.works_ember"
+x = 284
+y = 21
+rot = 0
+scale = 145
+
+[[object]]
+key = "object.works_coal"
+x = 312
+y = 19
+rot = 0
+yaw = -21
+scale = 125
+
+[[object]]
+key = "object.works_coal"
+x = 313
+y = 19
+rot = 0
+yaw = 16
+scale = 110
+
+[[object]]
+key = "object.works_coal"
+x = 312
+y = 20
+rot = 0
+yaw = -21
+scale = 90
+
+[[object]]
+key = "object.works_ember"
+x = 313
+y = 20
+rot = 0
+scale = 145
+
+[[object]]
+key = "object.works_coal"
+x = 292
+y = 15
+rot = 0
+yaw = -41
+scale = 125
+
+[[object]]
+key = "object.works_coal"
+x = 293
+y = 15
+rot = 0
+yaw = -4
+scale = 110
+
+[[object]]
+key = "object.works_coal"
+x = 292
+y = 16
+rot = 0
+yaw = -41
+scale = 90
+
+[[object]]
+key = "object.works_ember"
+x = 293
+y = 16
+rot = 0
+scale = 145
+
+[[object]]
+key = "object.pipes_rack"
+x = 258
+y = 13
+rot = 0
+
+[[object]]
+key = "object.cargo_stack_a"
+x = 306
+y = 18
+rot = 0
+
+[[object]]
+key = "object.cable_reel"
+x = 311
+y = 26
+rot = 0
+
+[[object]]
+key = "object.cable_reel"
+x = 279
+y = 17
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 298
+y = 19
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 284
+y = 17
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = 274
+y = 22
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 310
+y = 16
+rot = 0
+
+[[object]]
+key = "object.sandbags"
+x = 296
+y = 27
+rot = 0
+
+[[object]]
+key = "object.scrap_wall"
+x = 290
+y = 29
+rot = 0
+
+[[object]]
+key = "object.scrap_wall"
+x = 310
+y = 29
+rot = 0
+
+[[object]]
+key = "object.wreck_car"
+x = 269
+y = 13
+rot = 0
+
+[[object]]
+key = "object.truck_hauler"
+x = 288
+y = 17
+rot = 0
+
+[[object]]
+key = "object.pillar_broken"
+x = 315
+y = 16
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = 259
+y = 22
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 262
+y = 25
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 260
+y = 19
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = 265
+y = 21
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 263
+y = 23
+rot = 0
+
+[[object]]
+key = "object.works_coal"
+x = 289
+y = 49
+rot = 0
+nudge = [10, 8]
+yaw = -17
+scale = 120
+
+[[object]]
+key = "object.works_coal"
+x = 289
+y = 51
+rot = 0
+nudge = [-6, -1]
+yaw = -40
+scale = 115
+
+[[object]]
+key = "object.works_coal"
+x = 301
+y = 50
+rot = 0
+nudge = [8, -1]
+yaw = 24
+scale = 87
+
+[[object]]
+key = "object.works_coal"
+x = 305
+y = 50
+rot = 0
+nudge = [8, 10]
+yaw = -32
+scale = 117
+
+[[object]]
+key = "object.works_coal"
+x = 294
+y = 53
+rot = 0
+nudge = [-8, 8]
+yaw = -33
+scale = 115
+
+[[object]]
+key = "object.works_coal"
+x = 303
+y = 54
+rot = 0
+nudge = [8, 4]
+yaw = -5
+scale = 109
+
+[[object]]
+key = "object.works_coal"
+x = 299
+y = 52
+rot = 0
+nudge = [-3, -8]
+yaw = -14
+scale = 91
+
+[[object]]
+key = "object.works_coal"
+x = 269
+y = 52
+rot = 0
+nudge = [0, 4]
+yaw = 22
+scale = 111
+
+[[object]]
+key = "object.works_coal"
+x = 264
+y = 57
+rot = 0
+nudge = [6, 3]
+yaw = -36
+scale = 87
+
+[[object]]
+key = "object.works_coal"
+x = 262
+y = 60
+rot = 0
+nudge = [5, 3]
+yaw = -2
+scale = 89
+
+[[object]]
+key = "object.works_coal"
+x = 261
+y = 60
+rot = 0
+yaw = 26
+scale = 116
+
+[[object]]
+key = "object.works_coal"
+x = 271
+y = 53
+rot = 0
+nudge = [8, 4]
+yaw = 31
+scale = 111
+
+[[object]]
+key = "object.works_coal"
+x = 261
+y = 61
+rot = 0
+nudge = [5, -8]
+yaw = -34
+scale = 97
+
+[[object]]
+key = "object.paper_litter"
+x = 285
+y = 39
+rot = 0
+nudge = [4, -1]
+yaw = 37
+scale = 116
+
+[[object]]
+key = "object.paper_litter"
+x = 296
+y = 41
+rot = 0
+nudge = [-10, 4]
+yaw = 40
+scale = 102
+
+[[object]]
+key = "object.paper_litter"
+x = 290
+y = 37
+rot = 0
+nudge = [5, -9]
+yaw = 33
+scale = 87
+
+[[object]]
+key = "object.paper_litter"
+x = 288
+y = 39
+rot = 0
+nudge = [2, 2]
+yaw = -29
+scale = 95
+
+[[object]]
+key = "object.paper_litter"
+x = 299
+y = 37
+rot = 0
+nudge = [-2, 3]
+yaw = 10
+scale = 115
+
+[[object]]
+key = "object.paper_litter"
+x = 290
+y = 41
+rot = 0
+nudge = [-8, -5]
+yaw = -16
+scale = 89
+
+[[object]]
+key = "object.paper_litter"
+x = 287
+y = 38
+rot = 0
+nudge = [-10, 5]
+yaw = 39
+scale = 94
+
+[[object]]
+key = "object.paper_litter"
+x = 298
+y = 37
+rot = 0
+nudge = [-10, -6]
+yaw = -12
+scale = 98
+
+[[object]]
+key = "object.street_weeds"
+x = 286
+y = 23
+rot = 0
+nudge = [0, -6]
+yaw = 33
+scale = 116
+
+[[object]]
+key = "object.street_weeds"
+x = 304
+y = 28
+rot = 0
+nudge = [4, 7]
+yaw = 34
+scale = 83
+
+[[object]]
+key = "object.street_weeds"
+x = 285
+y = 24
+rot = 0
+nudge = [-7, 5]
+yaw = 6
+scale = 105
+
+[[object]]
+key = "object.street_weeds"
+x = 300
+y = 24
+rot = 0
+nudge = [-8, -4]
+yaw = -38
+scale = 92
+
+[[object]]
+key = "object.street_weeds"
+x = 267
+y = 22
+rot = 0
+nudge = [-7, -10]
+yaw = 31
+scale = 83
+
+[[object]]
+key = "object.street_weeds"
+x = 296
+y = 16
+rot = 0
+nudge = [1, 9]
+yaw = 23
+scale = 86
+
+[[object]]
+key = "object.street_weeds"
+x = 315
+y = 18
+rot = 0
+nudge = [-6, 10]
+yaw = 33
+scale = 104
+
+[[object]]
+key = "object.street_weeds"
+x = 276
+y = 23
+rot = 0
+nudge = [5, -7]
+yaw = 32
+scale = 103
+
+[[object]]
+key = "object.street_weeds"
+x = 289
+y = 27
+rot = 0
+nudge = [-8, -6]
+yaw = 16
+scale = 99
+
+[[object]]
+key = "object.street_weeds"
+x = 266
+y = 22
+rot = 0
+nudge = [-5, 6]
+yaw = -12
+scale = 110
+
+[[object]]
+key = "object.street_weeds"
+x = 261
+y = 18
+rot = 0
+nudge = [-6, 7]
+yaw = 22
+scale = 103
+
+[[object]]
+key = "object.street_weeds"
+x = 318
+y = 12
+rot = 0
+nudge = [10, -8]
+yaw = 22
+scale = 99
+
+[[object]]
+key = "object.street_weeds"
+x = 304
+y = 20
+rot = 0
+nudge = [-5, 1]
+yaw = 21
+scale = 103
+
+[[object]]
+key = "object.street_weeds"
+x = 294
+y = 28
+rot = 0
+nudge = [-3, 9]
+yaw = -3
+scale = 120
 
 [[npc]]
 key = "npc.outfall"
@@ -2601,3 +2990,137 @@ key = "npc.slag_rat"
 x = 302
 y = 52
 wander = 4
+
+[[npc]]
+key = "npc.coke_stoker"
+x = 278
+y = 55
+wander = 1
+
+[[npc]]
+key = "npc.coke_stoker"
+x = 285
+y = 49
+route = [[284, 49], [284, 55], [285, 55]]
+
+[[npc]]
+key = "npc.coke_puddler"
+x = 280
+y = 56
+wander = 1
+
+[[npc]]
+key = "npc.coke_crane_hand"
+x = 302
+y = 53
+wander = 3
+
+[[npc]]
+key = "npc.coke_shunter_hand"
+x = 294
+y = 49
+route = [[306, 52], [290, 52]]
+
+[[npc]]
+key = "npc.coke_barrowman"
+x = 268
+y = 52
+route = [[280, 52], [280, 44], [268, 52]]
+
+[[npc]]
+key = "npc.coke_cook"
+x = 290
+y = 38
+
+[[npc]]
+key = "npc.coke_tea"
+x = 298
+y = 39
+
+[[npc]]
+key = "npc.coke_offshift_a"
+x = 294
+y = 37
+wander = 1
+
+[[npc]]
+key = "npc.coke_offshift_b"
+x = 290
+y = 36
+wander = 1
+
+[[npc]]
+key = "npc.coke_offshift_c"
+x = 295
+y = 39
+wander = 2
+
+[[npc]]
+key = "npc.coke_widow"
+x = 286
+y = 40
+
+[[npc]]
+key = "npc.coke_tallier"
+x = 288
+y = 42
+
+[[npc]]
+key = "npc.coke_medic"
+x = 297
+y = 35
+wander = 2
+
+[[npc]]
+key = "npc.coke_kid"
+x = 284
+y = 34
+route = [[300, 34], [300, 20], [300, 34], [270, 34], [284, 34]]
+
+[[npc]]
+key = "npc.coke_salvager"
+x = 297
+y = 21
+wander = 4
+
+[[npc]]
+key = "npc.coke_salvager"
+x = 272
+y = 19
+wander = 3
+
+[[npc]]
+key = "npc.coke_commuter"
+x = 265
+y = 32
+route = [[292, 32], [281, 35], [281, 42], [281, 32]]
+
+[[npc]]
+key = "npc.coke_cat"
+x = 292
+y = 35
+wander = 4
+
+[[npc]]
+key = "npc.coke_gull"
+x = 303
+y = 12
+wander = 3
+
+[[npc]]
+key = "npc.coke_porter"
+x = 283
+y = 34
+route = [[283, 42], [299, 34], [283, 34]]
+
+[[npc]]
+key = "npc.coke_sweeper"
+x = 262
+y = 33
+route = [[296, 33], [262, 33]]
+
+[[npc]]
+key = "npc.coke_walker"
+x = 312
+y = 53
+route = [[292, 53], [312, 53]]

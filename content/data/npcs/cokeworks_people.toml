@@ -1,0 +1,213 @@
+# The people of the cokeworks: shift workers, the canteen, and the machines that keep the yard moving. None holds a
+# quest or a shop. Lines are drafts.
+
+[npc.coke_stoker]
+name = "Stoker"
+examine = "Red to the elbows. Claims it's mostly light."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+says = [
+    "Door three sticks. Door three always sticks.",
+    "You get used to the heat. Then you get used to missing it.",
+    "Stand back when she breathes.",
+]
+
+[npc.coke_puddler]
+name = "Pour hand"
+examine = "Watches the pour without blinking, which is the job."
+options = ["Talk to"]
+model = "characters/hauler.tscn"
+says = [
+    "Orange means fine. White means run.",
+    "Don't talk during the pour. Talk after. There's always another pour.",
+    "Grandmother worked this ladle. Different ladle.",
+]
+
+[npc.coke_crane_hand]
+name = "Crane hand"
+examine = "Has a whistle and believes in it."
+options = ["Talk to"]
+model = "characters/mechanic.tscn"
+says = [
+    "Nothing swings over anyone. Mostly.",
+    "The crane's older than the roof. There's no roof.",
+    "Two short, one long. That's 'you, move'.",
+]
+
+[npc.coke_shunter_hand]
+name = "Yard hand"
+examine = "Walks the sidings counting wagons that don't move."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+says = [
+    "That tank wagon's been due out since autumn.",
+    "Couplings, couplings, couplings.",
+    "If a wagon hums, it's the wagon. Probably.",
+]
+
+[npc.coke_barrowman]
+name = "Barrowman"
+examine = "Takes slag from where it is to where it was."
+options = ["Talk to"]
+model = "characters/salvager_a.tscn"
+says = [
+    "Heavy end first. Both ends are heavy.",
+    "There's scrap in that slag, if you've got a bar.",
+    "One more barrow. I said that at dawn.",
+]
+
+[npc.coke_cook]
+name = "Canteen cook"
+examine = "Ladles without looking. Never misses."
+options = ["Talk to"]
+model = "characters/noodle_cook.tscn"
+says = [
+    "Broth's been on since the second shift.",
+    "Sit down. You're no use standing up.",
+    "Tab's open. Pay when the ovens do.",
+]
+
+[npc.coke_tea]
+name = "Tea seller"
+examine = "Keeps the kettle on a slag brick. It saves fuel."
+options = ["Talk to"]
+model = "characters/shopkeeper.tscn"
+says = [
+    "Strong, or stronger?",
+    "It takes the taste of the air out.",
+    "Cups come back. That's the whole rule.",
+]
+
+[npc.coke_offshift_a]
+name = "Off shift"
+examine = "Boots off, eyes shut, spoon still going."
+options = ["Talk to"]
+model = "characters/drifter.tscn"
+says = [
+    "Don't wake me unless it's soup.",
+    "Twelve hours. Then the other twelve.",
+    "I can still hear the fans. I like the fans.",
+]
+
+[npc.coke_offshift_b]
+name = "Off shift"
+examine = "Sitting exactly as still as a person can."
+options = ["Talk to"]
+model = "characters/punk_a.tscn"
+says = [
+    "Fire's free. Chair was free until you looked at it.",
+    "My lungs and I are not speaking.",
+    "Some nights the whole sky's orange. You stop checking.",
+]
+
+[npc.coke_offshift_c]
+name = "Off shift"
+examine = "Telling the story about the big pour again."
+options = ["Talk to"]
+model = "characters/punk_b.tscn"
+says = [
+    "...so the ladle tips, and I'm not saying I ran.",
+    "You weren't here. Nobody was here, to hear me tell it.",
+    "Buy me tea and it gets better.",
+]
+
+[npc.coke_widow]
+name = "Mourner"
+examine = "Keeps the lamp at the shrine from going out."
+options = ["Talk to"]
+model = "characters/elder.tscn"
+says = [
+    "Every name on there clocked in.",
+    "I light it at shift change. They'd know the time.",
+    "Go carefully. That's all I ask anyone.",
+]
+
+[npc.coke_tallier]
+name = "Tally clerk"
+examine = "Chalks the shift board and argues with it."
+options = ["Talk to"]
+model = "characters/clerk.tscn"
+says = [
+    "Night shift, short two. Day shift, short three.",
+    "Days without incident: I've stopped rubbing it out.",
+    "Your name's not on here. Lucky you.",
+]
+
+[npc.coke_medic]
+name = "Burn medic"
+examine = "Smells of salve. Has seen your sort of blister."
+options = ["Talk to"]
+model = "characters/medic.tscn"
+says = [
+    "Cold water first, bravery second.",
+    "Gloves. I'm begging the whole works. Gloves.",
+    "Show me the hand. The other hand.",
+]
+
+[npc.coke_kid]
+name = "Runner"
+examine = "Carries notes between shifts and reads none of them, out loud."
+options = ["Talk to"]
+model = "characters/kid_runner.tscn"
+says = [
+    "Urgent! They're all urgent.",
+    "The stacks are taller from underneath.",
+    "Mum says go straight there. This is straight.",
+]
+
+[npc.coke_salvager]
+name = "Tip picker"
+examine = "Knows which heaps have cooled by the smell."
+options = ["Talk to"]
+model = "characters/salvager_b.tscn"
+says = [
+    "Fresh slag bites. Old slag only nibbles.",
+    "Watch for rats. They like it warm.",
+    "Good pipe under there. Deep under.",
+]
+
+[npc.coke_commuter]
+name = "Passenger"
+examine = "Came for one shift, years ago."
+options = ["Talk to"]
+model = "characters/umbrella_b.tscn"
+says = [
+    "Tram smells of coke. So does the coat. So do I.",
+    "Change here for nowhere else.",
+    "Still waiting on the back pay. And the tram.",
+]
+
+[npc.coke_cat]
+name = "Works cat"
+examine = "Black with coke dust. Was possibly ginger."
+options = ["Talk to"]
+model = "neon/machines/cat.tscn"
+says = ["Mrrp."]
+
+[npc.coke_gull]
+name = "Gull"
+examine = "Stands in the warm outflow and dares you."
+options = ["Talk to"]
+model = "neon/machines/gull.tscn"
+says = ["Kyaa."]
+
+[npc.coke_porter]
+name = "Porter unit"
+examine = "Delivers soup. Has never once asked what soup is."
+options = ["Talk to"]
+model = "neon/machines/porter_bot.tscn"
+says = ["SOUP. PLEASE ACKNOWLEDGE SOUP."]
+
+[npc.coke_sweeper]
+name = "Sweeper"
+examine = "Sweeps the road black to less black."
+options = ["Talk to"]
+model = "neon/machines/sweeper.tscn"
+says = ["Bzzt. Again."]
+
+[npc.coke_walker]
+name = "Cargo loader"
+examine = "Four legs, one job, no breaks. Somebody envies it."
+options = ["Talk to"]
+model = "neon/machines/cargo_walker.tscn"
+says = ["Hydraulic sigh."]
