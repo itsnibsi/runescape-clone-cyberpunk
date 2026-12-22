@@ -3,9 +3,11 @@
 
 mod change;
 mod checks;
+mod clip;
 mod ops;
 mod query;
 mod save;
+mod terrain;
 mod thing;
 mod writer;
 mod zones;
@@ -15,9 +17,11 @@ mod testing;
 
 pub use change::{Delta, SquareDelta};
 pub use checks::{Problem, Severity};
+pub use clip::Clip;
 pub use ops::{Fields, Kinds, short_name};
 pub use query::CatalogueItem;
 pub use save::SaveReport;
+pub use terrain::{HeightMode, MAX_HEIGHT, SURFACES};
 pub use thing::{Edge, Mirror, Motion, Thing, Tiles, edge};
 pub use writer::{FileStyle, write_square};
 pub use zones::ZoneDoc;

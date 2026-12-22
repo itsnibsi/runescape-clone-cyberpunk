@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::map::{NpcSpawn, Placement, file_name_of};
+use crate::zones::{Zone, ZoneKind};
 use proptest::prelude::*;
 use tempfile::TempDir;
 
@@ -378,6 +379,168 @@ fn check_place_says_what_would_be_wrong_and_nothing_else() {
     assert_eq!((fence.name.as_str(), fence.wall), ("Fence", true));
 }
 
+#[test]
+fn ground_height_walls_and_spawn_undo_to_the_same_bytes() {
+    let dir = four();
+    let mut doc = open(&dir);
+    let before = all_text(&doc);
+    doc.paint_ground(&[(0, 0), (-1, -1), (900, 900)], 0, 'w')
+        .unwrap();
+    assert_eq!(
+        (doc.ground_at((0, 0), 0), doc.ground_at((-1, -1), 0)),
+        ('w', 'w')
+    );
+    assert!(doc.paint_ground(&[(900, 900)], 0, 'g').is_err());
+    assert!(doc.paint_ground(&[(1, 1)], 0, 'x').is_err());
+    doc.fill_ground((10, 10), 0, 'g').unwrap();
+    assert_eq!(
+        (doc.ground_at((63, 63), 0), doc.ground_at((-64, -64), 0)),
+        ('g', 'g')
+    );
+    assert_eq!(doc.ground_at((0, 0), 0), 'w');
+    doc.paint_height(&[(4, 4)], HeightMode::Add, 6).unwrap();
+    doc.paint_height(&[(4, 4)], HeightMode::Smooth, 0).unwrap();
+    assert_eq!(doc.corner_height((4, 4)), 1);
+    doc.paint_height(&[(4, 4)], HeightMode::Set, 0).unwrap();
+    assert!(doc.square((0, 0, 0)).unwrap().map.heights.is_empty());
+    assert!(doc.wall_line("object.crate", (0, 0), (3, 0), 0).is_err());
+    assert!(doc.wall_line("object.fence", (0, 0), (3, 1), 0).is_err());
+    let line = doc
+        .wall_line("object.fence", (20, 20), (23, 20), 0)
+        .unwrap();
+    assert_eq!(line.added().count(), 3);
+    // Drawn back over itself, the same edges are taken from the other side.
+    let back = doc
+        .wall_line("object.fence", (23, 20), (20, 20), 0)
+        .unwrap();
+    assert_eq!(
+        (back.added().count(), back.squares[0].removed.len()),
+        (3, 3)
+    );
+    let room = Tiles {
+        x: 30,
+        y: 30,
+        width: 3,
+        length: 2,
+    };
+    assert_eq!(
+        doc.wall_room("object.door", room, 0)
+            .unwrap()
+            .added()
+            .count(),
+        10
+    );
+    doc.set_spawn((-5, -5)).unwrap();
+    assert_eq!(doc.square((0, 0, 0)).unwrap().map.spawn, None);
+    assert_eq!(doc.square((-1, -1, 0)).unwrap().map.spawn, Some((-5, -5)));
+    while !doc.undo_label().is_empty() {
+        doc.undo();
+    }
+    assert_eq!(all_text(&doc), before);
+}
+
+#[test]
+fn squares_regions_and_zones_are_saved_and_undone() {
+    let dir = four();
+    let mut doc = open(&dir);
+    let delta = doc.create_square((3, 3), 0).unwrap();
+    assert_eq!(delta.squares[0].at, (3, 3, 0));
+    assert!(doc.create_square((3, 3), 0).is_err());
+    let area = Tiles {
+        x: 3,
+        y: 3,
+        width: 2,
+        length: 1,
+    };
+    assert_eq!(doc.create_region(area, 0, 'c').unwrap().squares.len(), 1);
+    let zone = Zone {
+        kind: ZoneKind::Safe,
+        min: [1, 2],
+        max: [3, 4],
+    };
+    assert!(doc.set_zone(None, Some(zone)).unwrap().zones);
+    let report = doc.save(true);
+    assert_eq!(
+        report.written,
+        vec!["maps/3_3.toml", "maps/4_3.toml", "zones.toml"]
+    );
+    let read = open(&dir);
+    assert_eq!(read.zones().zones[0].1, zone);
+    assert_eq!(read.ground_at((4 * 64, 3 * 64), 0), 'c');
+    doc.undo();
+    doc.undo();
+    doc.undo();
+    assert_eq!(doc.dirty(), vec![(3, 3, 0), (4, 3, 0)]);
+    assert_eq!(doc.save(true).written.len(), 3);
+    assert!(!dir.path().join("maps/3_3.toml").exists());
+}
+
+#[test]
+fn a_clip_stamps_turned_and_mirrored() {
+    let dir = four();
+    let mut doc = open(&dir);
+    doc.paint_ground(&[(10, 10)], 0, 'g').unwrap();
+    let placed = doc
+        .place(&[object("heap", 10, 10, 0), npc("mara", 12, 10, &[(12, 12)])])
+        .unwrap();
+    let uids: Vec<u32> = placed.added().collect();
+    let none = Tiles {
+        x: 0,
+        y: 0,
+        width: 0,
+        length: 0,
+    };
+    let clip = doc.copy(&uids, none, 0, true);
+    assert_eq!((clip.width, clip.length), (3, 3));
+    assert_eq!(clip.ground, vec!["ddd", "ddd", "gdd"]);
+    assert_eq!(clip.things[1].tile(), (2, 0));
+    // Unturned at its own corner it is what is there.
+    let there = doc.clip_entries(&clip, (10, 10), 0, 0);
+    assert_eq!(there[1], doc.get(uids[1]).unwrap().1);
+    for turns in 0..4 {
+        for thing in doc.clip_entries(&clip, (0, 0), 0, turns) {
+            let tiles = thing.tiles(doc.defs());
+            assert!(tiles.x >= 0 && tiles.y >= 0, "{turns}: {thing:?}");
+            assert!(
+                tiles.x + tiles.width <= 3 && tiles.y + tiles.length <= 3,
+                "{turns}: {thing:?}"
+            );
+        }
+    }
+    assert_eq!(doc.clip_entries(&clip, (0, 0), 0, 1)[1].tile(), (2, 2));
+    doc.set_mirror(Mirror {
+        east_west: true,
+        north_south: false,
+        axis2: (0, 0),
+    });
+    let stamped = doc.stamp(&clip, (30, 30), 0, 0).unwrap();
+    assert_eq!(stamped.added().count(), 4);
+    assert_eq!(
+        (doc.ground_at((30, 30), 0), doc.ground_at((-31, 30), 0)),
+        ('g', 'g')
+    );
+    let reflected = doc.reflect(&uids).unwrap();
+    assert_eq!(reflected.added().count(), 2);
+    assert!(doc.reflect(&uids).unwrap().is_empty());
+}
+
+#[test]
+fn replacing_takes_off_looseness_the_new_piece_may_not_have() {
+    let dir = four();
+    let mut doc = open(&dir);
+    let mut litter = object("litter", 3, 3, 0);
+    if let Thing::Object(o) = &mut litter {
+        o.yaw = 40;
+    }
+    doc.place(&[litter, object("litter", -3, 3, 0)]).unwrap();
+    let delta = doc
+        .replace_key("object.litter", "object.crate", &[])
+        .unwrap();
+    assert_eq!(delta.added().count(), 2);
+    assert_eq!(doc.problems(), Vec::new());
+    assert!(doc.replace_key("object.crate", "npc.mara", &[]).is_err());
+}
+
 #[derive(Clone, Debug)]
 pub(super) enum Op {
     Place(u8, i32, i32, u8),
@@ -386,6 +549,14 @@ pub(super) enum Op {
     Turn(usize, i32, i32, i32),
     Set(usize, u8, i16),
     Mirror(bool, bool, i32, i32),
+    Paint(i32, i32, u8),
+    Fill(i32, i32, u8),
+    Raise(i32, i32, i16),
+    Walls(i32, i32, i32, bool),
+    Spawn(i32, i32),
+    Square(i32, i32),
+    Zone(i32, i32),
+    Stamp(usize, i32, i32, i32),
     Begin,
     Commit,
 }
@@ -408,6 +579,13 @@ pub(super) fn any_thing(which: u8, x: i32, y: i32, rot: u8) -> Thing {
         5 => npc("hauler", x, y, &[]),
         _ => item(),
     }
+}
+
+fn surface(n: u8) -> char {
+    SURFACES
+        .chars()
+        .nth(usize::from(n) % SURFACES.len())
+        .unwrap()
 }
 
 /// Apply one random edit; a refused one is as good as none.
@@ -436,6 +614,35 @@ pub(super) fn perform(doc: &mut Document, op: &Op) {
             north_south,
             axis2: (x, y),
         }),
+        Op::Paint(x, y, s) => drop(doc.paint_ground(&[(x, y), (x + 1, y)], 0, surface(s))),
+        Op::Fill(x, y, s) => drop(doc.fill_ground((x, y), 0, surface(s))),
+        Op::Raise(x, y, by) => drop(doc.paint_height(&[(x, y)], HeightMode::Add, by)),
+        Op::Walls(x, y, length, up) => {
+            let to = if up { (x, y + length) } else { (x + length, y) };
+            drop(doc.wall_line("object.fence", (x, y), to, 0));
+        }
+        Op::Spawn(x, y) => drop(doc.set_spawn((x, y))),
+        Op::Square(x, y) => drop(doc.create_square((x, y), 0)),
+        Op::Zone(x, y) => {
+            let zone = Zone {
+                kind: ZoneKind::Safe,
+                min: [x, y],
+                max: [x + 3, y + 3],
+            };
+            drop(doc.set_zone(None, Some(zone)));
+        }
+        Op::Stamp(n, x, y, turns) => {
+            if let Some(uid) = pick(doc, n) {
+                let none = Tiles {
+                    x: 0,
+                    y: 0,
+                    width: 0,
+                    length: 0,
+                };
+                let clip = doc.copy(&[uid], none, 0, true);
+                drop(doc.stamp(&clip, (x, y), 0, turns));
+            }
+        }
         Op::Begin => doc.begin("Stroke"),
         Op::Commit => doc.commit(),
     }
@@ -452,6 +659,16 @@ pub(super) fn entry_op() -> impl Strategy<Value = Op> {
         1 => (any::<usize>(), 0..4u8, -20..20i16).prop_map(|(n, r, y)| Op::Set(n, r, y)),
         1 => (any::<bool>(), any::<bool>(), -20..20i32, -20..20i32)
             .prop_map(|(a, b, x, y)| Op::Mirror(a, b, x, y)),
+        2 => (-70..70i32, -70..70i32, 0..6u8).prop_map(|(x, y, s)| Op::Paint(x, y, s)),
+        1 => (-60..60i32, -60..60i32, 0..6u8).prop_map(|(x, y, s)| Op::Fill(x, y, s)),
+        2 => (-70..70i32, -70..70i32, -5..6i16).prop_map(|(x, y, by)| Op::Raise(x, y, by)),
+        1 => (-60..60i32, -60..60i32, -6..6i32, any::<bool>())
+            .prop_map(|(x, y, l, up)| Op::Walls(x, y, l, up)),
+        1 => (-60..60i32, -60..60i32).prop_map(|(x, y)| Op::Spawn(x, y)),
+        1 => (-2..3i32, -2..3i32).prop_map(|(x, y)| Op::Square(x, y)),
+        1 => (-20..20i32, -20..20i32).prop_map(|(x, y)| Op::Zone(x, y)),
+        1 => (any::<usize>(), -60..60i32, -60..60i32, 0..4i32)
+            .prop_map(|(n, x, y, t)| Op::Stamp(n, x, y, t)),
         1 => Just(Op::Begin),
         1 => Just(Op::Commit),
     ]
