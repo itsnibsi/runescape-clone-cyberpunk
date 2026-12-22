@@ -3,8 +3,10 @@ extends Control
 
 const States := preload("res://scripts/gallery/states.gd")
 const StandIn := preload("res://scripts/gallery/stand_in.gd")
+const SECOND := "--theme=second"
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const UiWatch := preload("res://scripts/ui/ui_watch.gd")
+const SecondTheme := preload("res://scripts/gallery/second_theme.gd")
 const SkillBook := preload("res://scripts/ui/skill_book.gd")
 const UiWindow := preload("res://scripts/ui/ui_window.gd")
 const ContextMenu := preload("res://scripts/context_menu.gd")
@@ -12,7 +14,7 @@ const Accessibility := preload("res://scripts/ui/accessibility.gd")
 
 ## The gallery's stage. The Jig **UI** tab (`addons/jig/ui_atlas.gd`) is its front end: it starts this scene in the
 ## embedded game window and sends it commands over the debugger channel (`addons/jig/gallery_model.gd`). Run on its
-## own (F6) it shows the first state. One at a time, a state stands where the game would put it on the 1920 x 1080
+## own (F6) it shows them all. One at a time, a state stands where the game would put it on the 1920 x 1080
 ## screen; all at once, they are laid out at actual size on a sheet that scrolls. Choosing a state again builds it afresh.
 
 const GalleryModel := preload("res://addons/jig/gallery_model.gd")
@@ -42,6 +44,11 @@ var _flow := HFlowContainer.new()
 var _menu: PanelContainer
 var _sheet_menu := ContextMenu.new()
 var _stepping := false
+
+## Before anything is made, so that all of it wears the test look.
+func _init() -> void:
+	if SECOND in OS.get_cmdline_user_args():
+		UiTheme.use(SecondTheme.files(), "second")
 
 func _ready() -> void:
 	theme = UiTheme.theme()
@@ -90,7 +97,10 @@ func _ready() -> void:
 	watch.reloaded.connect(func(wrong: String) -> void:
 		if not wrong.is_empty():
 			push_warning("content/ui: " + wrong))
-	add_child(watch)
+	if SECOND in OS.get_cmdline_user_args():
+		watch.free()  # that look is not in the files
+	else:
+		add_child(watch)
 	_source = States.new(library, _conn)
 	states = _source.list()
 	if EngineDebugger.is_active():
@@ -98,7 +108,7 @@ func _ready() -> void:
 		EngineDebugger.send_message(GalleryModel.message(GalleryModel.REP_STATES),
 			[states.map(func(s: Dictionary) -> String: return s.name)])
 	elif DisplayServer.get_name() != "headless":
-		show_state(0)
+		show_all(true)  # opened by itself there is no list to pick from
 
 ## A state is shown at actual size, centred in the window; one that does not fit is shrunk to. A layer (a board, a card)
 ## shows only the part of the screen worth seeing (its crop); the dialogue is pinned to the foot of the whole screen, so it

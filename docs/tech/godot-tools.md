@@ -100,7 +100,8 @@ look (`client/scripts/area_look.gd`): grey floor and background, neutral light, 
 release builds (there is no release pipeline; do it when there is one).
 
 ## UI gallery
-Build `client-ext` first; no server needed. The Jig **UI** tab, then Open stage (or `client/gallery.tscn` with F6).
+Build `client-ext` first; no server needed. The Jig **UI** tab, then Open stage. To look at every window at once, and keep it open:
+`& $env:GODOT --path client res://gallery.tscn` (`-- --theme=second` for the test look); it follows `content/ui` as you save.
 Contact sheet of every state: `studio godot gallery --sheet <absolute.png>` (`GALLERY_SHEET_OK`; `--theme=second` in the test look);
 `--only=shop` draws only the states with that in their name, about 4 s from an edit to the picture.
 
