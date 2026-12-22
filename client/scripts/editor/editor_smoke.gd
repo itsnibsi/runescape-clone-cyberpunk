@@ -7,6 +7,7 @@ extends Node
 const Grid := preload("res://scripts/editor/grid_math.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
 const StageList := preload("res://scripts/editor/panels/stage_list.gd")
+const Stamps := preload("res://scripts/editor/panels/stamps_panel.gd")
 const TIMEOUT_MS := 20000
 
 var _world: Node3D
@@ -38,6 +39,7 @@ func run(args: PackedStringArray) -> void:
 		return _fail("never got to the spawn")
 	await _frames(20)
 
+	await _shot("0_game_before")
 	_key(KEY_F4)
 	await _frames(2)
 	if not _world.editing_map():
@@ -221,6 +223,47 @@ func run(args: PackedStringArray) -> void:
 	await _shot("6_stage")
 	stage.choose("", null)
 
+	_progress("A stamp, the reference image and saving.")
+	var stamps: Stamps = _editor.shell.left.get_child(1)
+	if stamps.stamps.is_empty():
+		return _fail("there are no starter stamps")
+	var before_stamp: int = _doc.in_rect(clear.grow(8), 0, PackedStringArray()).size()
+	stamps.choose(stamps.stamps[0].name)
+	if state.brush.get("type", "") != "clip" or state.tool != "place":
+		return _fail("choosing a stamp did not hold it")
+	_click(at + Vector2i(4, 4))
+	if _doc.in_rect(clear.grow(8), 0, PackedStringArray()).size() <= before_stamp and not _editor.shell.message().contains(":"):
+		return _fail("the stamp neither landed nor said why (%s)" % _editor.shell.message())
+	_key(KEY_ESCAPE)
+	var picture := OS.get_user_data_dir().path_join("editor_smoke_reference.png")
+	var image := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.2, 0.6, 1.0))
+	image.save_png(picture)
+	_editor.underlay.use(picture)
+	await _frames(2)
+	if _editor.underlay.data.is_empty() or not _editor.underlay.movable():
+		return _fail("the reference image did not load")
+	var was_at: float = _editor.underlay.data.x
+	_drag(at, at + Vector2i(3, 0))
+	if not is_equal_approx(_editor.underlay.data.x, was_at + 3.0):
+		return _fail("dragging did not move the reference image (%s)" % [_editor.underlay.data.x])
+	await _shot("6b_reference")
+	_editor.underlay.show_data({})
+	_editor.underlay.changed.emit()
+	DirAccess.remove_absolute(picture)
+	if _doc.get("preview") == true:
+		_key(KEY_S, true)
+		if not _editor.shell.message().begins_with("Preview document"):
+			return _fail("Ctrl+S said %s" % _editor.shell.message())
+		if not _doc.dirty().is_empty():
+			return _fail("saving left squares dirty")
+	# The smallest window the editor is made for.
+	get_tree().root.size = Vector2i(1024, 640)
+	await _frames(5)
+	await _shot("6c_small")
+	get_tree().root.size = Vector2i(1600, 900)
+	await _frames(3)
+
 	_progress("Measure and the other keys that only draw.")
 	# Measure and the other keys that only draw.
 	_key(KEY_8)
@@ -248,8 +291,8 @@ func run(args: PackedStringArray) -> void:
 		_key(KEY_Z, true)
 		steps += 1
 	await _frames(3)
-	if not _doc.dirty().is_empty():
-		return _fail("after %d undos the document still differs: %s" % [steps, _doc.dirty()])
+	if _on(at + Vector2i(11, 7)) != 0 or not _doc.zones().is_empty() or _doc.corner_height(corner) != height:
+		return _fail("after %d undos something is still there" % steps)
 	if _on(at + Vector2i(2, 2)) != 0 or _editor.view.has_node_for(npc):
 		return _fail("undoing left things behind")
 	while not String(_doc.redo_label()).is_empty():
