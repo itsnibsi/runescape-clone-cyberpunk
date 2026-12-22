@@ -6,11 +6,14 @@ extends Control
 const StandInState := preload("res://scripts/editor/panels/preview/stand_in_state.gd")
 const Palette := preload("res://scripts/editor/panels/palette_panel.gd")
 const Stamps := preload("res://scripts/editor/panels/stamps_panel.gd")
+const Inspector := preload("res://scripts/editor/panels/inspector_panel.gd")
+const Dialogs := preload("res://scripts/editor/panels/dialogs.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 var state: RefCounted
 var palette: Control
 var stamps: Control
+var inspector: Control
 
 func _ready() -> void:
 	theme = UiTheme.theme()
@@ -30,11 +33,54 @@ func _ready() -> void:
 	stamps.position = Vector2(268, 0)
 	stamps.size = Vector2(264, 340)
 	stamps.choose("Clinic")
+	inspector = Inspector.new()
+	add_child(inspector)
+	inspector.setup(state)
+	inspector.position = Vector2(size.x - 252, 0)
+	inspector.size = Vector2(252, size.y)
 	var args := {}
 	for arg in OS.get_cmdline_user_args():
 		args[arg.get_slice("=", 0)] = arg.get_slice("=", 1)
+	_scene(args.get("--scene", "one"))
 	if args.has("--shot"):
 		_shoot(args["--shot"])
+
+## Put the panels in one of the states worth looking at.
+func _scene(name: String) -> void:
+	var dialogs := Dialogs.for_state(state, self)
+	var crates := PackedInt64Array()
+	for uid: int in state.doc.entries:
+		if state.doc.entries[uid].key == "object.crate":
+			crates.append(uid)
+	match name:
+		"one":
+			state.doc.set_fields(crates[0], {"var": "var.crossing", "from": 1})
+			state.set_selection(PackedInt64Array([crates[0]]))
+		"many":
+			state.set_selection(crates.slice(0, 5))
+		"npc":
+			for uid: int in state.doc.entries:
+				if state.doc.entries[uid].kind == "npc":
+					state.set_selection(PackedInt64Array([uid]))
+					break
+		"conflict":
+			state.doc.save_result = "conflicts"
+			state.doc.set_fields(crates[0], {"yaw": 5})
+			dialogs.save()
+		"errors":
+			state.doc.save_result = "errors"
+			state.doc.set_fields(crates[0], {"yaw": 5})
+			dialogs.save()
+		"guard":
+			state.doc.set_fields(crates[0], {"yaw": 5})
+			dialogs.guard(get_tree().quit)
+		"replace":
+			dialogs.replace_all("object.crate", crates)
+		"region":
+			dialogs.new_region(Rect2i(2, 2, 3, 2))
+		"recover":
+			state.doc.recovery_offer = {"when": "today 01:12", "squares": [Vector3i(0, 0, 0)], "stale": true}
+			dialogs.offer_recovery()
 
 func _dock(panel: Control, x: float, width: float) -> void:
 	add_child(panel)

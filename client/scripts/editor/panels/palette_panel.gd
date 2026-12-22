@@ -1,12 +1,14 @@
 extends PanelContainer
 ## The palette: every object, person and item with a picture, searched by name, narrowed by kind and category, with
-## favourites and the recently used. A click makes it the brush; a right click keeps it as a favourite.
+## favourites and the recently used. A click makes it the brush; a right click keeps it as a favourite or replaces
+## every one in the maps.
 ## Follows `../README.md`: `setup(state)`, `focus_search()`.
 
 const Kit := preload("res://scripts/editor/panels/panel_kit.gd")
 const Catalogue := preload("res://scripts/editor/panels/catalogue.gd")
 const UserLists := preload("res://scripts/editor/panels/user_lists.gd")
 const Thumbnails := preload("res://scripts/editor/panels/thumbnails.gd")
+const Dialogs := preload("res://scripts/editor/panels/dialogs.gd")
 const ItemIcons := preload("res://scripts/ui/item_icons.gd")
 
 const ICON := 64
@@ -32,6 +34,8 @@ var grid := ItemList.new()
 var _categories := OptionButton.new()
 var _tabs: Array[Button] = []
 var _count: Label
+var _menu := PopupMenu.new()
+var _menu_key := ""
 var _row_of_model := {}  # model -> Array[int], rows of `grid` that wait for its picture
 var _wanted := false
 var _blanks := {}  # [width, length, wall] -> the drawn footprint
@@ -50,6 +54,7 @@ func setup(editor_state: Object, lists_path := UserLists.PATH) -> void:
 		seen[entry.name] = true
 	if state.has_signal("brush_changed"):
 		state.brush_changed.connect(_on_brush_changed)
+	Dialogs.for_state(state, self)  # from the start, so unsaved work is offered and closing the window asks
 	_fill_categories()
 	refresh()
 	if not loaded:
@@ -106,6 +111,8 @@ func _init() -> void:
 
 	_count = Kit.note("")
 	column.add_child(_count)
+	add_child(_menu)
+	_menu.id_pressed.connect(_on_menu)
 
 func set_kind(value: String) -> void:
 	kind = value
@@ -163,7 +170,7 @@ func refresh(keep_scroll := false) -> void:
 			if not _row_of_model.has(entry.model):
 				_row_of_model[entry.model] = []
 			_row_of_model[entry.model].append(row)
-	_count.text = "%d of %d  ·  right click: favourite" % [shown.size(), catalogue.entries.size()]
+	_count.text = "%d of %d  ·  right click: more" % [shown.size(), catalogue.entries.size()]
 	grid.get_v_scroll_bar().value = at if keep_scroll else 0.0
 	_select(state.brush if state != null and state.get("brush") != null else {})
 	_want()
@@ -248,7 +255,18 @@ func _on_clicked(row: int, _at: Vector2, button: int) -> void:
 	if button == MOUSE_BUTTON_LEFT:
 		pick(shown[row])
 	elif button == MOUSE_BUTTON_RIGHT:
-		toggle_favourite(shown[row].key)
+		_menu_key = shown[row].key
+		_menu.clear()
+		_menu.add_item("Remove favourite" if lists.is_favourite(_menu_key) else "Add to favourites", 0)
+		_menu.add_item("Replace all of these...", 1)
+		_menu.position = Vector2i(grid.get_screen_position() + grid.get_local_mouse_position())
+		_menu.popup()
+
+func _on_menu(id: int) -> void:
+	if id == 0:
+		toggle_favourite(_menu_key)
+	else:
+		Dialogs.for_state(state, self).replace_all(_menu_key, state.selection)
 
 func _on_search_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
