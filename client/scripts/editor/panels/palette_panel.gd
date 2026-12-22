@@ -13,6 +13,8 @@ const ItemIcons := preload("res://scripts/ui/item_icons.gd")
 
 const ICON := 64
 const COLUMN := 68
+## Letters that fit on one line of a column.
+const LINE := 11
 const FAVOURITES := "Favourites"
 const RECENT := "Recent"
 const ALL := "All categories"
@@ -161,7 +163,7 @@ func refresh(keep_scroll := false) -> void:
 	grid.clear()
 	_row_of_model.clear()
 	for entry: Dictionary in shown:
-		var row := grid.add_item(label_of(entry), _placeholder(entry))
+		var row := grid.add_item(_in_two_lines(label_of(entry)), _placeholder(entry))
 		grid.set_item_tooltip(row, _tip(entry))
 		var picture := _icon_of(entry)
 		if picture != null:
@@ -181,6 +183,16 @@ func label_of(entry: Dictionary) -> String:
 	if _twice.has(text) and entry.kind == "object":
 		text = "%dx%d %s" % [entry.width, entry.length, text]
 	return ("★ " if lists.is_favourite(entry.key) else "") + text
+
+## The list breaks a long name anywhere, so break it at the space that leaves the shortest longer line.
+static func _in_two_lines(text: String) -> String:
+	if text.length() <= LINE:
+		return text
+	var best := -1
+	for i in text.length():
+		if text[i] == " " and (best < 0 or maxi(i, text.length() - i - 1) < maxi(best, text.length() - best - 1)):
+			best = i
+	return text if best < 0 else text.substr(0, best) + "\n" + text.substr(best + 1)
 
 ## Items come with a painted icon; the rest is rendered when it is scrolled into view.
 func _icon_of(entry: Dictionary) -> Texture2D:

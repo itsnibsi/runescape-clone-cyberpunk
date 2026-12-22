@@ -221,19 +221,15 @@ func run(args: PackedStringArray) -> void:
 	var later := _on(at + Vector2i(13, 2))
 	if later == 0:
 		return _fail("nothing was placed at a stage (%s)" % _editor.shell.message())
-	if _editor.shell.message().contains("does not keep conditions"):
-		print("editor smoke: STUB conditions: the editor said so")
-		_key(KEY_ESCAPE)
-	else:
-		if _doc.entry(later).get("from", -1) != 2 or _doc.entry(later).get("var", "") != stage_var:
-			return _fail("placing at a stage did not give a From: %s" % [_doc.entry(later)])
-		if not _editor.view.has_node_for(later):
-			return _fail("a conditioned crate has no node of its own")
-		_key(KEY_ESCAPE)
-		stage.choose(stage_var, 0)
-		await _frames(2)
-		if state.shown_at_stage(_doc.entry(later)):
-			return _fail("the crate of a later stage is not ghosted")
+	if _doc.entry(later).get("from", -1) != 2 or _doc.entry(later).get("var", "") != stage_var:
+		return _fail("placing at a stage did not give a From: %s" % [_doc.entry(later)])
+	if not _editor.view.has_node_for(later):
+		return _fail("a conditioned crate has no node of its own")
+	_key(KEY_ESCAPE)
+	stage.choose(stage_var, 0)
+	await _frames(2)
+	if state.shown_at_stage(_doc.entry(later)):
+		return _fail("the crate of a later stage is not ghosted")
 	await _shot("6_stage")
 	stage.choose("", null)
 
@@ -337,12 +333,13 @@ func run(args: PackedStringArray) -> void:
 		_move_to(spot)
 		await _frames(2)
 		_key(KEY_F5)
-		var answered := func() -> bool: return (not _world.editing_map() and _tile() == spot) \
-				or _editor.shell.message().contains("cannot reread maps")
-		if not await _until(answered):
+		if not await _until(func() -> bool: return not _world.editing_map() and _tile() == spot):
 			return _fail("F5 did not stand us on %s (at %s; %s)" % [spot, _tile(), _editor.shell.message()])
-		if _editor.shell.message().contains("cannot reread maps"):
-			print("editor smoke: STUB reload maps: the editor said so")
+		# The server put the new person in the world, and the game draws them.
+		var called: String = _editor.definition(person).name
+		var met := func() -> bool: return _world.npcs.values().any(func(d: Dictionary) -> bool: return d.name == called)
+		if not await _until(met):
+			return _fail("the person placed in the editor is not in the game")
 		# What was written reads back the same.
 		var again: Object = ClassDB.instantiate("MapDocument")
 		if not again.open(_world.content_path()):
