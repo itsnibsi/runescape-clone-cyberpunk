@@ -14,15 +14,15 @@ use std::fs;
 use std::path::Path;
 
 /// Version of the export format the loader reads.
-const FORMAT_VERSION: u32 = 2;
+pub(crate) const FORMAT_VERSION: u32 = 2;
 /// Furthest a square may be from the origin, so tile sums cannot overflow.
-const SQUARE_LIMIT: i32 = 1 << 14;
+pub(crate) const SQUARE_LIMIT: i32 = 1 << 14;
 const SIZE: i32 = MAP_SQUARE_SIZE;
-const MAX_WANDER: u8 = 16;
+pub const MAX_WANDER: u8 = 16;
 /// How many metres one step of height is.
 pub const HEIGHT_STEP_METRES: f32 = 0.25;
 /// The most a tile's corners may differ, in steps, for it to be walked on: a metre across a metre.
-const MAX_SLOPE_STEPS: i32 = 4;
+pub const MAX_SLOPE_STEPS: i32 = 4;
 
 /// Every map, merged into what the server needs.
 pub struct WorldMap {
@@ -94,9 +94,41 @@ fn full_size() -> u16 {
     100
 }
 
-/// Why this placement may not be drawn as loosely as it asks. What blocks has to go on looking as if it fills the
-/// tiles it blocks, or people walk into air and through walls.
-fn too_loose(object: &Placement, def: &ObjectDef) -> Option<String> {
+/// How loosely an object may be drawn: each nudge in centimetres either way, the turn in degrees either way, and the
+/// size in percent.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LooseLimits {
+    pub nudge: u16,
+    pub yaw: u16,
+    pub scale_min: u16,
+    pub scale_max: u16,
+}
+
+/// What blocks has to go on looking as if it fills the tiles it blocks, or people walk into air and through walls.
+pub fn loose_limits(def: &ObjectDef) -> LooseLimits {
+    let (nudge, yaw, scale_min, scale_max) = if def.shape == ObjectShape::Wall {
+        (0, 0, 100, 100)
+    } else {
+        match (
+            def.blocks_walk,
+            u32::from(def.width) * u32::from(def.length),
+        ) {
+            (false, _) => (50, 45, 50, 200),
+            (true, 1) => (25, 45, 80, 125),
+            (true, 2..=12) => (20, 15, 90, 115),
+            (true, _) => (15, 6, 95, 105),
+        }
+    };
+    LooseLimits {
+        nudge,
+        yaw,
+        scale_min,
+        scale_max,
+    }
+}
+
+/// Why this placement may not be drawn as loosely as it asks.
+pub(crate) fn too_loose(object: &Placement, def: &ObjectDef) -> Option<String> {
     let loose = object.nudge != (0, 0) || object.yaw != 0 || object.scale != 100;
     if !loose {
         return None;
@@ -104,15 +136,12 @@ fn too_loose(object: &Placement, def: &ObjectDef) -> Option<String> {
     if def.shape == ObjectShape::Wall {
         return Some("a wall stays on its edge: no nudge, yaw or scale".into());
     }
-    let (nudge, yaw, scale) = match (
-        def.blocks_walk,
-        u32::from(def.width) * u32::from(def.length),
-    ) {
-        (false, _) => (50, 45, 50..=200),
-        (true, 1) => (25, 45, 80..=125),
-        (true, 2..=12) => (20, 15, 90..=115),
-        (true, _) => (15, 6, 95..=105),
-    };
+    let LooseLimits {
+        nudge,
+        yaw,
+        scale_min,
+        scale_max,
+    } = loose_limits(def);
     let off = object
         .nudge
         .0
@@ -129,10 +158,9 @@ fn too_loose(object: &Placement, def: &ObjectDef) -> Option<String> {
             object.yaw
         ));
     }
-    if !scale.contains(&object.scale) {
-        let (least, most) = (scale.start(), scale.end());
+    if !(scale_min..=scale_max).contains(&object.scale) {
         return Some(format!(
-            "scale {}; this can be {least} to {most}",
+            "scale {}; this can be {scale_min} to {scale_max}",
             object.scale
         ));
     }
@@ -200,8 +228,58 @@ struct Heights {
     rows: Vec<Vec<i16>>,
 }
 
-/// `(x, y, level)` to flags.
-type GroundTiles = BTreeMap<(i32, i32, i16), CollisionFlags>;
+/// Which tiles of the squares looked at have ground, and what each starts as. One grid per square that has any.
+#[derive(Default)]
+pub(crate) struct Floor(BTreeMap<(i32, i32, i16), Grid>);
+
+/// What each tile of one square starts as; `None` where it has no ground.
+type Grid = Box<[Option<CollisionFlags>]>;
+
+/// Where a tile is in its square's grid.
+fn cell(x: i32, y: i32) -> usize {
+    // Both remainders are in 0..64, so this cannot fail.
+    usize::try_from(y.rem_euclid(SIZE) * SIZE + x.rem_euclid(SIZE)).unwrap_or(0)
+}
+
+impl Floor {
+    fn add(&mut self, map: &MapSquare) {
+        let mut grid = vec![None; cell(SIZE - 1, SIZE - 1) + 1].into_boxed_slice();
+        let mut any = false;
+        for (dy, row) in map.rows.iter().rev().enumerate().take(64) {
+            for (dx, surface) in row.chars().enumerate().take(64) {
+                let flags = match surface {
+                    '.' => continue,
+                    'w' => CollisionFlags::BLOCKED | CollisionFlags::WATER,
+                    _ => CollisionFlags::EMPTY,
+                };
+                grid[cell(sat_i32(dx), sat_i32(dy))] = Some(flags);
+                any = true;
+            }
+        }
+        if any {
+            self.0.insert((map.square.0, map.square.1, map.level), grid);
+        }
+    }
+
+    pub(crate) fn get(&self, x: i32, y: i32, level: i16) -> Option<CollisionFlags> {
+        let grid = self
+            .0
+            .get(&(x.div_euclid(SIZE), y.div_euclid(SIZE), level))?;
+        grid[cell(x, y)]
+    }
+
+    /// Every ground tile as `(x, y, level, flags)`.
+    fn tiles(&self) -> impl Iterator<Item = (i32, i32, i16, CollisionFlags)> + '_ {
+        self.0.iter().flat_map(|(&(sx, sy, level), grid)| {
+            (0..SIZE).flat_map(move |dy| {
+                (0..SIZE).filter_map(move |dx| {
+                    let (x, y) = (sx * SIZE + dx, sy * SIZE + dy);
+                    grid[cell(x, y)].map(|flags| (x, y, level, flags))
+                })
+            })
+        })
+    }
+}
 
 /// Parse every `*.toml` under `content_root/maps`. This checks each file on its own, not the content keys.
 pub fn read_squares(content_root: &Path) -> Result<Vec<MapSquare>, Vec<ContentError>> {
@@ -214,80 +292,190 @@ pub fn read_squares(content_root: &Path) -> Result<Vec<MapSquare>, Vec<ContentEr
     }
 }
 
-/// Load every map and check it against the definitions, reporting all problems at once.
-pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<ContentError>> {
-    let mut errors = Vec::new();
-    let files = read_files(content_root, &mut errors);
+/// What kind of thing in a square a [`Finding`] is about.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum EntryKind {
+    Object,
+    Npc,
+    Item,
+}
+
+/// One thing wrong with the maps: what [`load_maps`] says, and where it is for the editor to show.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Finding {
+    /// A stable short name for the rule.
+    pub code: &'static str,
+    /// `maps/<name>`, or `maps` for what is wrong with them as a whole.
+    pub file: String,
+    pub key: Option<String>,
+    pub message: String,
+    /// `(sx, sy, level)`.
+    pub square: Option<(i32, i32, i16)>,
+    pub tile: Option<(i32, i32)>,
+    /// Which entry of the square: its kind and place in that list.
+    pub entry: Option<(EntryKind, usize)>,
+}
+
+impl Finding {
+    pub fn to_error(&self) -> ContentError {
+        error(&self.file, self.key.as_deref(), self.message.clone())
+    }
+
+    pub(crate) fn about_maps(code: &'static str, message: impl Into<String>) -> Finding {
+        Finding {
+            code,
+            file: "maps".into(),
+            key: None,
+            message: message.into(),
+            square: None,
+            tile: None,
+            entry: None,
+        }
+    }
+}
+
+/// The square a file holds, for building a [`Finding`].
+struct At<'a> {
+    label: &'a str,
+    map: &'a MapSquare,
+}
+
+impl At<'_> {
+    fn find(
+        &self,
+        code: &'static str,
+        key: Option<&str>,
+        entry: Option<(EntryKind, usize)>,
+        tile: (i32, i32),
+        message: impl Into<String>,
+    ) -> Finding {
+        Finding {
+            code,
+            file: self.label.to_string(),
+            key: key.map(str::to_string),
+            message: message.into(),
+            square: Some((self.map.square.0, self.map.square.1, self.map.level)),
+            tile: Some(tile),
+            entry,
+        }
+    }
+}
+
+/// The collision some squares imply and everything wrong with them.
+pub(crate) struct Checked {
+    pub collision: CollisionMap,
+    pub findings: Vec<Finding>,
+}
+
+/// Check `files` (each a label and its square, in file name order) together. `spawn` is the square that holds the
+/// world's one player spawn, the first in name order, whether or not it is among `files`.
+pub(crate) fn check(
+    files: &[(&str, &MapSquare)],
+    defs: &Defs,
+    spawn: Option<(i32, i32, i16)>,
+) -> Checked {
+    let mut findings = Vec::new();
 
     // All ground first: footprints may reach into a neighbouring square.
-    let mut ground = GroundTiles::new();
-    for file in &files {
-        add_ground(&file.square, &mut ground);
+    let mut ground = Floor::default();
+    for (_, map) in files {
+        ground.add(map);
     }
     let mut collision = collision_of(&ground);
 
-    let mut filled: BTreeSet<(i32, i32, i16)> = BTreeSet::new();
-    for file in &files {
-        let (label, map) = (&file.label, &file.square);
+    let mut filled = Filled::new();
+    for &(label, map) in files {
         add_objects(
-            label,
-            map,
+            &At { label, map },
             defs,
             &ground,
             &mut collision,
             &mut filled,
-            &mut errors,
+            &mut findings,
         );
     }
 
-    apply_heights(&files, defs, &ground, &mut collision, &mut errors);
+    apply_heights(files, defs, &ground, &mut collision, &mut findings);
 
     let blocked = |collision: &CollisionMap, x, y, level| {
         collision
             .get(TileCoord::new(x, y, level))
             .contains(CollisionFlags::BLOCKED)
     };
-    let mut spawn = None;
-    for file in &files {
-        let label = &file.label;
-        if let Some((x, y)) = file.square.spawn {
-            let level = file.square.level;
-            if spawn.replace(TileCoord::new(x, y, level)).is_some() {
-                errors.push(error(label, None, "more than one player spawn"));
-            } else if blocked(&collision, x, y, level) {
-                errors.push(error(label, None, "the player spawn is on a blocked tile"));
+    for &(label, map) in files {
+        let at = At { label, map };
+        if let Some((x, y)) = map.spawn {
+            if spawn != Some((map.square.0, map.square.1, map.level)) {
+                let message = "more than one player spawn";
+                findings.push(at.find("spawn_count", None, None, (x, y), message));
+            } else if blocked(&collision, x, y, map.level) {
+                let message = "the player spawn is on a blocked tile";
+                findings.push(at.find("blocked_spawn", None, None, (x, y), message));
             }
         }
-        for npc in &file.square.npcs {
+        for (index, npc) in map.npcs.iter().enumerate() {
+            let entry = Some((EntryKind::Npc, index));
+            let mut fail = |code, message: String| {
+                findings.push(at.find(code, Some(&npc.key), entry, (npc.x, npc.y), message));
+            };
             let Some(def) = defs.npcs.get(&npc.key) else {
-                errors.push(error(label, Some(&npc.key), "unknown npc"));
+                fail("unknown_key", "unknown npc".into());
                 continue;
             };
             if def.in_water {
                 if let Some(problem) = water_problem(&collision, npc, def.size) {
-                    errors.push(error(label, Some(&npc.key), problem));
+                    fail("water_npc", problem);
                 }
             } else if blocked(&collision, npc.x, npc.y, npc.plane) {
-                errors.push(error(label, Some(&npc.key), "stands on a blocked tile"));
+                fail("blocked_npc", "stands on a blocked tile".into());
             } else if let Some(problem) = movement_problem(&collision, npc) {
-                errors.push(error(label, Some(&npc.key), problem));
+                fail("bad_movement", problem);
             }
         }
-        for item in &file.square.items {
-            if !defs.items.contains_key(&item.key) {
-                errors.push(error(label, Some(&item.key), "unknown item"));
+        for (index, item) in map.items.iter().enumerate() {
+            let problem = if !defs.items.contains_key(&item.key) {
+                Some(("unknown_key", "unknown item"))
             } else if blocked(&collision, item.x, item.y, item.plane) {
-                errors.push(error(label, Some(&item.key), "lies on a blocked tile"));
+                Some(("blocked_item", "lies on a blocked tile"))
+            } else {
+                None
+            };
+            if let Some((code, message)) = problem {
+                let entry = Some((EntryKind::Item, index));
+                findings.push(at.find(code, Some(&item.key), entry, (item.x, item.y), message));
             }
         }
     }
     if spawn.is_none() && !files.is_empty() {
-        errors.push(error("maps", None, "no player spawn in any map"));
+        findings.push(Finding::about_maps(
+            "spawn_count",
+            "no player spawn in any map",
+        ));
     }
+
+    Checked {
+        collision,
+        findings,
+    }
+}
+
+/// Load every map and check it against the definitions, reporting all problems at once.
+pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<ContentError>> {
+    let mut errors = Vec::new();
+    let files = read_files(content_root, &mut errors);
+    let named: Vec<(&str, &MapSquare)> = files
+        .iter()
+        .map(|f| (f.label.as_str(), &f.square))
+        .collect();
+    let first = files.iter().map(|f| &f.square).find(|s| s.spawn.is_some());
+    let spawn_square = first.map(|s| (s.square.0, s.square.1, s.level));
+    let spawn = first.and_then(|s| s.spawn.map(|(x, y)| TileCoord::new(x, y, s.level)));
+    let checked = check(&named, defs, spawn_square);
+    errors.extend(checked.findings.iter().map(Finding::to_error));
 
     match spawn {
         Some(spawn) if errors.is_empty() => Ok(WorldMap {
-            collision,
+            collision: checked.collision,
             spawn,
             squares: files.len(),
             objects: files
@@ -437,7 +625,7 @@ fn read_files(content_root: &Path, errors: &mut Vec<ContentError>) -> Vec<Loaded
     files
 }
 
-fn parse(file_name: &str, text: &str) -> Result<MapSquare, String> {
+pub(crate) fn parse(file_name: &str, text: &str) -> Result<MapSquare, String> {
     let file: MapFile = toml::from_str(text).map_err(|e| e.to_string().trim_end().to_string())?;
     if file.version != FORMAT_VERSION {
         return Err(format!("unsupported version {}", file.version));
@@ -513,18 +701,10 @@ pub fn file_name_of(sx: i32, sy: i32, level: i16) -> String {
     }
 }
 
-/// Block the tiles too steep to stand on, and refuse water or buildings on a slope.
-fn apply_heights(
-    files: &[Loaded],
-    defs: &Defs,
-    ground: &GroundTiles,
-    collision: &mut CollisionMap,
-    errors: &mut Vec<ContentError>,
-) {
-    // Corner (x, y) is the south-west one of tile (x, y); those not given are 0.
-    let mut corners: BTreeMap<(i32, i32), i16> = BTreeMap::new();
-    for file in files {
-        let map = &file.square;
+/// The heights of the corners given, by `(x, y)` of the tile each is the south-west one of; those not given are 0.
+fn corners_of<'a>(maps: impl Iterator<Item = &'a MapSquare>) -> BTreeMap<(i32, i32), i16> {
+    let mut corners = BTreeMap::new();
+    for map in maps {
         let (west, south) = (map.square.0 * SIZE, map.square.1 * SIZE);
         for (dy, row) in map.heights.iter().rev().enumerate() {
             for (dx, &height) in row.iter().enumerate().filter(|(_, h)| **h != 0) {
@@ -532,6 +712,18 @@ fn apply_heights(
             }
         }
     }
+    corners
+}
+
+/// Block the tiles too steep to stand on, and refuse water or buildings on a slope.
+fn apply_heights(
+    files: &[(&str, &MapSquare)],
+    defs: &Defs,
+    ground: &Floor,
+    collision: &mut CollisionMap,
+    findings: &mut Vec<Finding>,
+) {
+    let corners = corners_of(files.iter().map(|f| f.1));
     if corners.is_empty() {
         return;
     }
@@ -541,8 +733,9 @@ fn apply_heights(
             i32::from(corners.get(&corner).copied().unwrap_or(0))
         })
     };
-    let mut wet_slopes = 0;
-    for (&(x, y, level), &flags) in ground {
+    // Only the first wet slope is reported: the one furthest west, then south.
+    let mut wet: Option<(i32, i32)> = None;
+    for (x, y, level, flags) in ground.tiles() {
         if level != 0 {
             continue;
         }
@@ -550,17 +743,23 @@ fn apply_heights(
         let low = heights.into_iter().min().unwrap_or(0);
         let high = heights.into_iter().max().unwrap_or(0);
         if flags.contains(CollisionFlags::WATER) {
-            if (low, high) != (0, 0) && wet_slopes == 0 {
-                let message = format!("water at {x}, {y} must lie flat at height 0");
-                errors.push(error("maps", None, message));
-                wet_slopes += 1;
+            if (low, high) != (0, 0) && wet.is_none_or(|first| (x, y) < first) {
+                wet = Some((x, y));
             }
         } else if high - low > MAX_SLOPE_STEPS {
             collision.add(TileCoord::new(x, y, 0), CollisionFlags::BLOCKED);
         }
     }
-    for file in files.iter().filter(|f| f.square.level == 0) {
-        for object in &file.square.objects {
+    if let Some((x, y)) = wet {
+        let message = format!("water at {x}, {y} must lie flat at height 0");
+        findings.push(Finding {
+            square: Some((x.div_euclid(SIZE), y.div_euclid(SIZE), 0)),
+            tile: Some((x, y)),
+            ..Finding::about_maps("wet_slope", message)
+        });
+    }
+    for &(label, map) in files.iter().filter(|f| f.1.level == 0) {
+        for (index, object) in map.objects.iter().enumerate() {
             let Some(def) = defs.objects.get(&object.key) else {
                 continue;
             };
@@ -574,14 +773,24 @@ fn apply_heights(
                 .collect();
             if heights.iter().any(|h| *h != heights[0]) {
                 let message = format!("at {}, {}: stands on uneven ground", object.x, object.y);
-                errors.push(error(&file.label, Some(&object.key), message));
+                findings.push(At { label, map }.find(
+                    "uneven",
+                    Some(&object.key),
+                    Some((EntryKind::Object, index)),
+                    (object.x, object.y),
+                    message,
+                ));
             }
         }
     }
 }
 
 /// The tiles an object covers: offsets east and north of its anchor, turned counter-clockwise about it.
-fn footprint_of(object: &Placement, def: &ObjectDef, level: i16) -> Vec<(i32, i32, i16)> {
+pub(crate) fn footprint_of(
+    object: &Placement,
+    def: &ObjectDef,
+    level: i16,
+) -> Vec<(i32, i32, i16)> {
     (0..i32::from(def.width))
         .flat_map(|dx| (0..i32::from(def.length)).map(move |dy| (dx, dy)))
         .map(|(dx, dy)| match object.rot {
@@ -600,99 +809,89 @@ fn footprint_of(object: &Placement, def: &ObjectDef, level: i16) -> Vec<(i32, i3
         .collect()
 }
 
-fn add_ground(map: &MapSquare, ground: &mut GroundTiles) {
-    let (west, south) = (map.square.0 * SIZE, map.square.1 * SIZE);
-    for (dy, row) in map.rows.iter().rev().enumerate() {
-        for (dx, surface) in row.chars().enumerate() {
-            let flags = match surface {
-                '.' => continue,
-                'w' => CollisionFlags::BLOCKED | CollisionFlags::WATER,
-                _ => CollisionFlags::EMPTY,
-            };
-            ground.insert((west + sat_i32(dx), south + sat_i32(dy), map.level), flags);
-        }
-    }
-}
-
 /// Every map square with any ground starts fully blocked; ground tiles then get their own flags.
-fn collision_of(ground: &GroundTiles) -> CollisionMap {
+fn collision_of(ground: &Floor) -> CollisionMap {
     let mut collision = CollisionMap::new();
-    let squares: BTreeSet<(i32, i32, i16)> = ground
-        .keys()
-        .map(|&(x, y, level)| {
-            let (sx, sy) = TileCoord::new(x, y, level).map_square();
-            (sx, sy, level)
-        })
-        .collect();
-    for (sx, sy, level) in squares {
+    for &(sx, sy, level) in ground.0.keys() {
         for x in sx * SIZE..(sx + 1) * SIZE {
             for y in sy * SIZE..(sy + 1) * SIZE {
                 collision.set(TileCoord::new(x, y, level), CollisionFlags::BLOCKED);
             }
         }
     }
-    for (&(x, y, level), &flags) in ground {
+    for (x, y, level, flags) in ground.tiles() {
         collision.set(TileCoord::new(x, y, level), flags);
     }
     collision
 }
 
+/// What an object adds to the tiles of its footprint.
+pub(crate) fn object_flags(object: &Placement, def: &ObjectDef) -> CollisionFlags {
+    let mut flags = CollisionFlags::EMPTY;
+    if def.blocks_walk {
+        flags = flags
+            | match def.shape {
+                ObjectShape::Solid => CollisionFlags::BLOCKED,
+                ObjectShape::Wall => match object.rot {
+                    0 => CollisionFlags::WALL_N,
+                    1 => CollisionFlags::WALL_W,
+                    2 => CollisionFlags::WALL_S,
+                    _ => CollisionFlags::WALL_E,
+                },
+            };
+    }
+    if def.blocks_projectiles {
+        flags = flags | CollisionFlags::BLOCK_PROJECTILE;
+    }
+    flags
+}
+
+/// What already fills each tile with something solid.
+type Filled = BTreeSet<(i32, i32, i16)>;
+
 fn add_objects(
-    label: &str,
-    map: &MapSquare,
+    at: &At<'_>,
     defs: &Defs,
-    ground: &GroundTiles,
+    ground: &Floor,
     collision: &mut CollisionMap,
-    filled: &mut BTreeSet<(i32, i32, i16)>,
-    errors: &mut Vec<ContentError>,
+    filled: &mut Filled,
+    findings: &mut Vec<Finding>,
 ) {
+    let map = at.map;
     let mut seen = BTreeSet::new();
-    for object in &map.objects {
-        let mut fail = |message: String| {
+    for (index, object) in map.objects.iter().enumerate() {
+        let mut fail = |code, message: String| {
             let message = format!("at {}, {}: {message}", object.x, object.y);
-            errors.push(error(label, Some(&object.key), message));
+            let entry = Some((EntryKind::Object, index));
+            let tile = (object.x, object.y);
+            findings.push(at.find(code, Some(&object.key), entry, tile, message));
         };
         let Some(def) = defs.objects.get(&object.key) else {
-            fail("unknown object".into());
+            fail("unknown_key", "unknown object".into());
             continue;
         };
         if object.rot > 3 {
-            fail("rot must be 0 to 3".into());
+            fail("bad_rot", "rot must be 0 to 3".into());
             continue;
         }
         if let Some(problem) = too_loose(object, def) {
-            fail(problem);
+            fail("too_loose", problem);
             continue;
         }
         if !seen.insert((&object.key, object.x, object.y, object.rot)) {
-            fail("placed twice".into());
+            fail("placed_twice", "placed twice".into());
             continue;
         }
         let tiles = footprint_of(object, def, map.level);
-        if !def.opening && tiles.iter().any(|t| !ground.contains_key(t)) {
-            fail("is off the ground".into());
+        if !def.opening && tiles.iter().any(|&(x, y, l)| ground.get(x, y, l).is_none()) {
+            fail("off_ground", "is off the ground".into());
             continue;
         }
-        let mut flags = CollisionFlags::EMPTY;
-        if def.blocks_walk {
-            flags = flags
-                | match def.shape {
-                    ObjectShape::Solid => CollisionFlags::BLOCKED,
-                    ObjectShape::Wall => match object.rot {
-                        0 => CollisionFlags::WALL_N,
-                        1 => CollisionFlags::WALL_W,
-                        2 => CollisionFlags::WALL_S,
-                        _ => CollisionFlags::WALL_E,
-                    },
-                };
-            let solid = def.shape == ObjectShape::Solid;
-            if solid && tiles.iter().any(|t| !filled.insert(*t)) {
-                fail("overlaps another solid object".into());
-            }
+        let solid = def.blocks_walk && def.shape == ObjectShape::Solid;
+        if solid && tiles.iter().any(|t| !filled.insert(*t)) {
+            fail("overlap", "overlaps another solid object".into());
         }
-        if def.blocks_projectiles {
-            flags = flags | CollisionFlags::BLOCK_PROJECTILE;
-        }
+        let flags = object_flags(object, def);
         for (x, y, level) in tiles {
             collision.add(TileCoord::new(x, y, level), flags);
         }

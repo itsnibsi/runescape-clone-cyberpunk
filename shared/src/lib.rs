@@ -13,6 +13,7 @@ pub mod coords;
 pub mod implant;
 pub mod inventory;
 pub mod map;
+pub mod map_edit;
 pub mod markup;
 pub mod names;
 pub mod numeric;
