@@ -392,10 +392,10 @@ mod tests {
 
     #[test]
     fn diagnostics_are_read_from_a_content_check_document() {
-        let doc = r#"{"ok":false,"output":[],"diagnostics":[{"code":"RB-CONTENT-004","file":"data/a.toml"}]}"#;
+        let doc = r#"{"ok":false,"output":[],"diagnostics":[{"code":"LN-CONTENT-004","file":"data/a.toml"}]}"#;
         let found = diagnostics_of(doc).unwrap();
         assert_eq!(found.len(), 1);
-        assert_eq!(found[0]["code"], "RB-CONTENT-004");
+        assert_eq!(found[0]["code"], "LN-CONTENT-004");
         assert_eq!(diagnostics_of("error: could not compile"), None);
         assert_eq!(diagnostics_of(r#"{"ok":true}"#), None);
     }

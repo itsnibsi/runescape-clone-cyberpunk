@@ -1886,7 +1886,7 @@ func _db_path() -> String:
 	var from_cmdline := _cmdline_value("--db=")
 	if not from_cmdline.is_empty():
 		return from_cmdline
-	return OS.get_user_data_dir().path_join("rustbloom.db")
+	return OS.get_user_data_dir().path_join("last_neon.db")
 
 ## The folder with the game data: `--content=`, else `content/` next to the Godot project.
 static func content_path() -> String:

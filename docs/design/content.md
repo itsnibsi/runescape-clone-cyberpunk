@@ -84,21 +84,21 @@ key's `[kind.name]` header.
 
 | Code | Category | Meaning |
 |---|---|---|
-| `RB-CONTENT-001` | syntax | a data file cannot be read or is not valid TOML |
-| `RB-CONTENT-002` | (unused) | reserved |
-| `RB-CONTENT-003` | key | a key that is badly formed or defined twice |
-| `RB-CONTENT-004` | definition | wrong shape, unknown kind, or a value that is not allowed |
-| `RB-CONTENT-005` | reference | points at something missing or unsuitable (item, var, shop, station, ...) |
-| `RB-CONTENT-006` | map | a map file under `content/maps/` |
-| `RB-CONTENT-007` | lock | `ids.lock` unreadable, out of step with the data, or refused an edit |
-| `RB-CONTENT-008` | script | a server script fails to load |
-| `RB-CONTENT-009` | typings | `server.d.luau` out of date (`--write`) |
-| `RB-CONTENT-010` | assets | `client/assets/third_party/` and its `THIRD_PARTY.md` disagree |
-| `RB-CONTENT-011` | models | an NPC or item model or icon is missing under `client/`, or an icon is not a 64 x 64 RGBA PNG |
-| `RB-CONTENT-012` | schema | `content/schemas/*.schema.json` out of date (`--write`) |
-| `RB-CONTENT-013` | cycle | recipes that make an item from itself, however indirectly |
-| `RB-CONTENT-014` | world | an NPC, ground item, usable object or anchor that nobody can walk to (wall-aware, on any level, following ladders and stairs) from the start or a Line station; an anchor on a blocked tile |
-| `RB-WORLD-001` | climb | a ladder, hatch, manhole or staircase that lands on a blocked tile, or has no landing rule (`shared::climb`, a copy of `climbing.luau` that a server test keeps honest) |
+| `LN-CONTENT-001` | syntax | a data file cannot be read or is not valid TOML |
+| `LN-CONTENT-002` | (unused) | reserved |
+| `LN-CONTENT-003` | key | a key that is badly formed or defined twice |
+| `LN-CONTENT-004` | definition | wrong shape, unknown kind, or a value that is not allowed |
+| `LN-CONTENT-005` | reference | points at something missing or unsuitable (item, var, shop, station, ...) |
+| `LN-CONTENT-006` | map | a map file under `content/maps/` |
+| `LN-CONTENT-007` | lock | `ids.lock` unreadable, out of step with the data, or refused an edit |
+| `LN-CONTENT-008` | script | a server script fails to load |
+| `LN-CONTENT-009` | typings | `server.d.luau` out of date (`--write`) |
+| `LN-CONTENT-010` | assets | `client/assets/third_party/` and its `THIRD_PARTY.md` disagree |
+| `LN-CONTENT-011` | models | an NPC or item model or icon is missing under `client/`, or an icon is not a 64 x 64 RGBA PNG |
+| `LN-CONTENT-012` | schema | `content/schemas/*.schema.json` out of date (`--write`) |
+| `LN-CONTENT-013` | cycle | recipes that make an item from itself, however indirectly |
+| `LN-CONTENT-014` | world | an NPC, ground item, usable object or anchor that nobody can walk to (wall-aware, on any level, following ladders and stairs) from the start or a Line station; an anchor on a blocked tile |
+| `LN-WORLD-001` | climb | a ladder, hatch, manhole or staircase that lands on a blocked tile, or has no landing rule (`shared::climb`, a copy of `climbing.luau` that a server test keeps honest) |
 
 ## Review before building
 The user sees the cheapest version that could still be wrong, and approves it before the expensive work starts. **One

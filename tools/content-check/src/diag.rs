@@ -29,20 +29,20 @@ pub enum Category {
 impl Category {
     pub fn code(self) -> &'static str {
         match self {
-            Category::Syntax => "RB-CONTENT-001",
-            Category::Definition => "RB-CONTENT-004",
-            Category::Key => "RB-CONTENT-003",
-            Category::Reference => "RB-CONTENT-005",
-            Category::Map => "RB-CONTENT-006",
-            Category::Lock => "RB-CONTENT-007",
-            Category::Script => "RB-CONTENT-008",
-            Category::Typings => "RB-CONTENT-009",
-            Category::Assets => "RB-CONTENT-010",
-            Category::Models => "RB-CONTENT-011",
-            Category::Schema => "RB-CONTENT-012",
-            Category::Cycle => "RB-CONTENT-013",
-            Category::World => "RB-CONTENT-014",
-            Category::Climb => "RB-WORLD-001",
+            Category::Syntax => "LN-CONTENT-001",
+            Category::Definition => "LN-CONTENT-004",
+            Category::Key => "LN-CONTENT-003",
+            Category::Reference => "LN-CONTENT-005",
+            Category::Map => "LN-CONTENT-006",
+            Category::Lock => "LN-CONTENT-007",
+            Category::Script => "LN-CONTENT-008",
+            Category::Typings => "LN-CONTENT-009",
+            Category::Assets => "LN-CONTENT-010",
+            Category::Models => "LN-CONTENT-011",
+            Category::Schema => "LN-CONTENT-012",
+            Category::Cycle => "LN-CONTENT-013",
+            Category::World => "LN-CONTENT-014",
+            Category::Climb => "LN-WORLD-001",
         }
     }
 
@@ -293,20 +293,20 @@ mod tests {
     #[test]
     fn codes_are_unique_and_never_renumbered() {
         let all = [
-            (Category::Syntax, "RB-CONTENT-001"),
-            (Category::Key, "RB-CONTENT-003"),
-            (Category::Definition, "RB-CONTENT-004"),
-            (Category::Reference, "RB-CONTENT-005"),
-            (Category::Map, "RB-CONTENT-006"),
-            (Category::Lock, "RB-CONTENT-007"),
-            (Category::Script, "RB-CONTENT-008"),
-            (Category::Typings, "RB-CONTENT-009"),
-            (Category::Assets, "RB-CONTENT-010"),
-            (Category::Models, "RB-CONTENT-011"),
-            (Category::Schema, "RB-CONTENT-012"),
-            (Category::Cycle, "RB-CONTENT-013"),
-            (Category::World, "RB-CONTENT-014"),
-            (Category::Climb, "RB-WORLD-001"),
+            (Category::Syntax, "LN-CONTENT-001"),
+            (Category::Key, "LN-CONTENT-003"),
+            (Category::Definition, "LN-CONTENT-004"),
+            (Category::Reference, "LN-CONTENT-005"),
+            (Category::Map, "LN-CONTENT-006"),
+            (Category::Lock, "LN-CONTENT-007"),
+            (Category::Script, "LN-CONTENT-008"),
+            (Category::Typings, "LN-CONTENT-009"),
+            (Category::Assets, "LN-CONTENT-010"),
+            (Category::Models, "LN-CONTENT-011"),
+            (Category::Schema, "LN-CONTENT-012"),
+            (Category::Cycle, "LN-CONTENT-013"),
+            (Category::World, "LN-CONTENT-014"),
+            (Category::Climb, "LN-WORLD-001"),
         ];
         for (category, code) in all {
             assert_eq!(category.code(), code);

@@ -519,11 +519,11 @@ fn poll_never_blocks() {
 // These re-run this test binary as a fake server (see `fake_server`), so they need neither the real server binary nor
 // a dependency on it. The real binary's behaviour is covered by the server crate's tests and the Godot net smoke test.
 
-/// Not a real test: when `RUSTBLOOM_FAKE_SERVER` is set, this process acts as a server stand-in.
+/// Not a real test: when `LAST_NEON_FAKE_SERVER` is set, this process acts as a server stand-in.
 #[test]
 fn fake_server() {
     use std::io::{Read, Write};
-    let Ok(mode) = std::env::var("RUSTBLOOM_FAKE_SERVER") else {
+    let Ok(mode) = std::env::var("LAST_NEON_FAKE_SERVER") else {
         return;
     };
     let announce = |line: &str| {
@@ -558,7 +558,7 @@ fn fake_server() {
 fn fake_command(mode: &str) -> Command {
     let mut cmd = Command::new(std::env::current_exe().unwrap());
     cmd.args(["--exact", "fake_server", "--nocapture", "--test-threads=1"])
-        .env("RUSTBLOOM_FAKE_SERVER", mode);
+        .env("LAST_NEON_FAKE_SERVER", mode);
     cmd
 }
 

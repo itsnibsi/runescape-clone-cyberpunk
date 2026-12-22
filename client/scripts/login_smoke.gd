@@ -59,9 +59,41 @@ func run(_args: PackedStringArray) -> void:
 	if Login.auto_name(path) != "":
 		return _fail("unticking was not remembered")
 	DirAccess.remove_absolute(path)
+	var carried := _brings_the_old_save()
+	if not carried.is_empty():
+		return _fail(carried)
 	print("LOGIN_OK")
 	get_tree().quit(0)
 
 func _fail(reason: String) -> void:
 	print("LOGIN_FAIL:", reason)
 	get_tree().quit(1)
+
+## The save and settings of the game's old name come across once, and nothing already there is written over.
+func _brings_the_old_save() -> String:
+	var OldName: Script = load("res://scripts/old_name.gd")
+	var from := OS.get_temp_dir().path_join("last_neon_old_name_from")
+	var to := OS.get_temp_dir().path_join("last_neon_old_name_to")
+	for folder: String in [from, to]:
+		DirAccess.make_dir_recursive_absolute(folder.path_join("dev/states"))
+	var old := {"rustbloom.db": "save", "rustbloom.db-wal": "log", "settings.cfg": "old settings", "editor_recovery/a/manifest.json": "work"}
+	var made := {"last_neon.db": "save", "last_neon.db-wal": "log", "settings.cfg": "new settings", "editor_recovery/a/manifest.json": "work"}
+	for file: String in made:
+		DirAccess.remove_absolute(to.path_join(file))
+	for folder: String in ["editor_recovery/a", "editor_recovery"]:
+		DirAccess.remove_absolute(to.path_join(folder))
+	for file: String in old:
+		DirAccess.make_dir_recursive_absolute(from.path_join(file).get_base_dir())
+		_write(from.path_join(file), old[file])
+	_write(to.path_join("settings.cfg"), "new settings")
+	OldName.bring_over(from, to)
+	for file: String in made:
+		if FileAccess.get_file_as_string(to.path_join(file)) != made[file]:
+			return "%s was not brought over from the old name" % file
+	_write(from.path_join("rustbloom.db"), "played under the old name again")
+	if not OldName.bring_over(from, to).is_empty() or FileAccess.get_file_as_string(to.path_join("last_neon.db")) != "save":
+		return "a save under the new name was written over by the old one"
+	return ""
+
+func _write(path: String, text: String) -> void:
+	FileAccess.open(path, FileAccess.WRITE).store_string(text)

@@ -286,7 +286,7 @@ impl Default for ConnectOptions {
 }
 
 /// What the client calls itself in `Hello` (for server logs).
-const CLIENT_NAME: &str = "rustbloom-client";
+const CLIENT_NAME: &str = "last-neon-client";
 
 /// Read one server message, waiting until `deadline`.
 fn next_message(

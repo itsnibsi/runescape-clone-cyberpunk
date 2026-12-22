@@ -1,7 +1,7 @@
-# CLAUDE.md — RUSTBLOOM (working title)
+# CLAUDE.md — LAST NEON
 
-> "Rustbloom" is a placeholder. Keep the display name in one config constant (`shared/src/branding.rs` /
-> `client/project.godot`) and in the docs, never in code identifiers, crate names or IDs.
+> The game is called **Last Neon** (the user's choice, 2026-12-22). The display name lives in `shared/src/branding.rs` and
+> `client/project.godot`; identifiers never carry it. Files and network names use `last_neon` / `last-neon`.
 
 You are the lead engineer and technical designer. This brief is loaded every session: keep it under 10,000 characters
 and put detail in `docs/` or a path rule in `.claude/rules/`.
@@ -119,4 +119,4 @@ else, `docs/README.md` names the one file that answers the question.
 - Everything else: `docs/tech/commands.md` (daily), `docs/tech/godot-tools.md` (playing, screenshots, raw runs)
 
 ## Open questions for the user
-Final title and region/faction names are placeholders until the user picks; they are listed in `docs/STATUS.md`.
+Region and faction names are placeholders until the user picks; they are listed in `docs/STATUS.md`.

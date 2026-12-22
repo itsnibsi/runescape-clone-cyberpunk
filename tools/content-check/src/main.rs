@@ -21,7 +21,7 @@ use std::process::ExitCode;
 
 const USAGE: &str = "usage: content-check [--content <dir>] [--json] [--init | --write | --rename <old> <new> | --retire <key>]
   (no action)  validate the content and its ids
-  --json       print one JSON document (ok, output, diagnostics with RB-CONTENT-* codes, counts) instead of text
+  --json       print one JSON document (ok, output, diagnostics with LN-CONTENT-* codes, counts) instead of text
   --world      only the world checks (reachability, ways between levels, anchors), with a summary: `studio world-doctor`
   --layout     town-planner lint of the built maps (slopes, track grade, overlaps, walled-off ground, pinch corridors, lamps); `--area x0,y0,x1,y1` limits it
   --index      print the content index (every definition, its file, and what refers to it) as JSON

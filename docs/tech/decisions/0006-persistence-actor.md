@@ -29,5 +29,5 @@ Status: accepted (2026-12-07)
 - A saved position that is blocked or off the loaded map falls back to the spawn instead of stranding the character.
 - **Protocol 2:** `Login` / `LoginReply` appended; `EntityState` gained `name`, which is a breaking change, so
   `PROTOCOL_VERSION` is 2.
-- The database path is a CLI value (`--db`, default `rustbloom.db`, `:memory:` allowed); the library default is `:memory:` so
+- The database path is a CLI value (`--db`, default `last_neon.db`, `:memory:` allowed); the library default is `:memory:` so
   tests never write into the working directory. `--autosave-ticks` exists only so the kill test need not wait 60 s.

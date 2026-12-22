@@ -1,4 +1,4 @@
-# Rustbloom (placeholder name)
+# Last Neon
 
 A 3D, point-and-click, tick-based, skill-driven MMORPG in the tradition of RuneScape's mechanics, set in an original,
 grounded, dystopian sci-fi world. Single-player for now: the client starts its own server and the server has the last word.

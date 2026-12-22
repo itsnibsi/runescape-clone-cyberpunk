@@ -42,5 +42,5 @@ and a map editor nearer its budgets: moving 500 mirrored things takes 75 to 110 
 **Walk the new world** (`docs/playtest.md`, first section): does it look and feel right? Then the map editor, and a play check
 of combat, gathering and making, bank and shops.
 **Review** the Dead Tower draft (`world/tower/content.md`).
-Open questions: final title and region names (placeholders, now also Concord and the Constant Clerk); whether to merge the rework
+Open questions: region names (placeholders, now also Concord and the Constant Clerk); whether to merge the rework
 back over `art-direction-reassessment` or keep them apart.

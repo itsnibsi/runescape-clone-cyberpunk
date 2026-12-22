@@ -437,10 +437,10 @@ mod tests {
             Some(Verdict::Bad)
         );
         assert_eq!(
-            classify("EXT_OK:Rustbloom", Some("EXT_OK")),
+            classify("EXT_OK:Last Neon", Some("EXT_OK")),
             Some(Verdict::Ok)
         );
-        assert_eq!(classify("EXT_OK:Rustbloom", None), None);
+        assert_eq!(classify("EXT_OK:Last Neon", None), None);
         assert_eq!(
             classify("EXT_OK and _FAIL", Some("EXT_OK")),
             Some(Verdict::Bad)

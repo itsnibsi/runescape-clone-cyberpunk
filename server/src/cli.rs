@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 /// Database file used when `--db` is not given (relative to the working directory).
-pub const DEFAULT_DB: &str = "rustbloom.db";
+pub const DEFAULT_DB: &str = "last_neon.db";
 
 /// Content directory used when `--content` is not given (relative to the working directory).
 pub const DEFAULT_CONTENT: &str = "content";
@@ -92,7 +92,7 @@ mod tests {
                 port: 0,
                 exit_on_stdin_close: false,
                 dev: false,
-                db: PathBuf::from("rustbloom.db"),
+                db: PathBuf::from("last_neon.db"),
                 content: PathBuf::from("content"),
                 autosave_ticks: None,
             })

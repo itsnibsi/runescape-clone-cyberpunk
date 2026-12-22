@@ -59,7 +59,7 @@ func _check_failed_document() -> void:
 	_eq(r.rows.size(), 3, "fail: rows")
 	_eq(r.counts.size(), 0, "fail: no counts")
 	var row: Dictionary = r.rows[0]
-	_eq(row.code, "RB-CONTENT-004", "row code")
+	_eq(row.code, "LN-CONTENT-004", "row code")
 	_eq(row.file, "data/items.toml", "row file")
 	_eq(row.line, 42, "row line is an int")
 	_eq(row.key, "item.scrap_steel", "row key")
@@ -84,7 +84,7 @@ func _filtering() -> void:
 	_eq(Model.filter_rows(rows, "reference", "").size(), 1, "by category")
 	_eq(Model.filter_rows(rows, "", "STAGES").size(), 1, "text is case-insensitive, on the message")
 	_eq(Model.filter_rows(rows, "", "crossing.toml").size(), 1, "text matches the file")
-	_eq(Model.filter_rows(rows, "", "RB-CONTENT-012").size(), 1, "text matches the code")
+	_eq(Model.filter_rows(rows, "", "LN-CONTENT-012").size(), 1, "text matches the code")
 	_eq(Model.filter_rows(rows, "schema", "stages").size(), 0, "both filters apply")
 
 func _paths_and_targets() -> void:
@@ -295,7 +295,7 @@ func _world() -> void:
 	_eq(bad.rows[0].tile, Vector3i(22, 29, 0), "world: a tile is read")
 	_eq(bad.rows[1].tile, null, "world: no tile stays null")
 	_eq(bad.rows[1].file, "anchors.toml", "world: the file is kept")
-	_eq(WorldModel.label(bad.rows[0]), "RB-CONTENT-014  object.teller_window  (22, 29, level 0)", "world: a row's label")
+	_eq(WorldModel.label(bad.rows[0]), "LN-CONTENT-014  object.teller_window  (22, 29, level 0)", "world: a row's label")
 	_eq(WorldModel.parse("not json").error != "", true, "world: prose is an error")
 	_eq(WorldModel.tile_of(Vector3(22.5, 0.0, -29.5)), Vector2i(22, 29), "world: a node's tile, north is -z")
 	var placed := [
@@ -305,9 +305,9 @@ func _world() -> void:
 	]
 	_eq(WorldModel.match_nodes(placed, "object.teller_window", Vector2i(22, 29)), ["Town/A"], "world: key and tile pick the node")
 	_eq(WorldModel.match_nodes(placed, "", Vector2i(22, 29)), ["Town/A", "Town/B"], "world: no key takes whatever stands there")
-	var marks := WorldModel.markers(bad.rows + [{"code": "RB-WORLD-001", "tile": Vector3i(22, 29, 0)}, {"code": "RB-WORLD-001", "tile": Vector3i(22, 29, 0)}, {"code": "RB-WORLD-001", "tile": Vector3i(3, 4, 1)}])
+	var marks := WorldModel.markers(bad.rows + [{"code": "LN-WORLD-001", "tile": Vector3i(22, 29, 0)}, {"code": "LN-WORLD-001", "tile": Vector3i(22, 29, 0)}, {"code": "LN-WORLD-001", "tile": Vector3i(3, 4, 1)}])
 	_eq(marks.size(), 2, "world: one marker per tile, rows without a tile have none")
 	_eq(marks[0].centre, Vector3(22.5, 0.0, -29.5), "world: a marker stands mid-tile, north is -z")
-	_eq(marks[0].codes, ["RB-CONTENT-014", "RB-WORLD-001"], "world: the codes on one tile are kept once each")
+	_eq(marks[0].codes, ["LN-CONTENT-014", "LN-WORLD-001"], "world: the codes on one tile are kept once each")
 	_eq(marks[1].centre, Vector3(3.5, 3.0, -4.5), "world: a marker on level 1 is a storey up")
 	_eq(WorldModel.markers([]), [], "world: no rows, no markers")

@@ -2,6 +2,7 @@ extends Node
 
 const LoginScreen := preload("res://scripts/login_screen.gd")
 const WorldView := preload("res://scripts/world_view.gd")
+const OldName := preload("res://scripts/old_name.gd")
 
 ## Smoke modes must never hang a CI job: if one is still running after this long, fail loudly.
 const SMOKE_WATCHDOG_S := 60.0
@@ -52,6 +53,9 @@ func _ready() -> void:
 	if "--quit-after-smoke" in args:
 		get_tree().quit()
 		return
+	var brought := OldName.bring_over(OldName.old_folder(), OS.get_user_data_dir())
+	if not brought.is_empty():
+		print("Copied from the game's old data folder: ", ", ".join(brought))
 	# Normal start: `--name=` skips the login screen (handy for a second instance or a quick test), and so does a
 	# ticked "Log in automatically".
 	for arg in args:
