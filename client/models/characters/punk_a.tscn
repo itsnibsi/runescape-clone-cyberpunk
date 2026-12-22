@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_men/adventurer.gltf" id="m"]
+
+[node name="PunkA" instance=ExtResource("m")]
+metadata/build = "characters/traveller.tscn"
+metadata/paint = {
+"LightGreen": Color(0.137, 0.137, 0.149, 1),
+"Green": Color(0.596, 0.278, 0.435, 1),
+"Brown": Color(0.227, 0.141, 0.188, 1),
+"Brown2": Color(0.169, 0.106, 0.141, 1),
+"Grey": Color(0.431, 0.122, 0.149, 1),
+"Black": Color(0.090, 0.094, 0.102, 1),
+"Eyebrows": Color(0.227, 0.125, 0.188, 1)
+}
+metadata/skin = Color(0.851, 0.647, 0.498, 1)
+metadata/shine = {
+"Green": Color(0.227, 0.063, 0.157, 1)
+}
+metadata/wears = PackedStringArray("neon/people/mohawk.tscn", "neon/people/cyber_eye.tscn", "neon/people/shoulder_plate.tscn", "neon/people/tool_belt.tscn")

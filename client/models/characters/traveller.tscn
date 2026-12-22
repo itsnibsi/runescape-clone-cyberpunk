@@ -3,3 +3,8 @@
 [ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_men/adventurer.gltf" id="m"]
 
 [node name="Traveller" instance=ExtResource("m")]
+metadata/paint = {
+"Brown": Color(0.290, 0.267, 0.220, 1),
+"Brown2": Color(0.227, 0.208, 0.173, 1),
+"Grey": Color(0.173, 0.173, 0.180, 1)
+}

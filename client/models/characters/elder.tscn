@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_men/adventurer.gltf" id="m"]
+
+[node name="Elder" instance=ExtResource("m")]
+metadata/build = "characters/traveller.tscn"
+metadata/paint = {
+"LightGreen": Color(0.369, 0.325, 0.282, 1),
+"Green": Color(0.278, 0.251, 0.220, 1),
+"Brown": Color(0.231, 0.216, 0.188, 1),
+"Brown2": Color(0.173, 0.161, 0.141, 1),
+"Grey": Color(0.165, 0.149, 0.133, 1),
+"Black": Color(0.090, 0.094, 0.102, 1),
+"Hair": Color(0.839, 0.824, 0.784, 1),
+"Eyebrows": Color(0.769, 0.753, 0.714, 1)
+}
+metadata/skin = Color(0.612, 0.408, 0.267, 1)
+metadata/sleeves = Color(0.278, 0.251, 0.220, 1)
+metadata/scale = 0.93
+metadata/wears = PackedStringArray("neon/people/scarf.tscn", "neon/people/long_coat_tails.tscn", "neon/people/satchel.tscn", "neon/people/lantern_belt.tscn")

@@ -10,6 +10,15 @@ const WORK_CLIP := "Interact"
 ## Parts of a player's build that are only there when something worn brings them out.
 const SPARE_PARTS := ["Backpack"]
 const SKIN := Color(0.82, 0.60, 0.44)  # warmer than the pack's, which turns grey in the evening light
+const HAIR := ["Hair", "DarkBrown"]  # what each build calls it
+## Between these, across from the middle of the body as skinned, is arm that a sleeve covers: elbow-less, to the wrist.
+const SLEEVE_FROM := 0.2
+const SLEEVE_TO := 0.55
+const SHINE_ENERGY := 2.2
+const HOLD_HEADROOM := 0.45  # what is held over the head, for the name tag to clear
+## Holding something up (a piece with `hold`): where the right arm's bones point, in the body's space.
+const HOLD := {"UpperArm.R": Vector3(-0.15, -0.96, 0.12), "LowerArm.R": Vector3(0.12, 0.3, 0.95),
+	"Wrist.R": Vector3(0.05, 0.35, 0.93)}
 
 ## How fast the ground must pass, in m/s, for each model's feet not to skate: measured from its clips.
 const STRIDE := {
@@ -34,6 +43,10 @@ var _head: MeshInstance3D
 var _head_mesh: Mesh  # with all its hair
 var _head_paint := []  # the head's repainted surfaces, which a trimmed mesh does not take over
 var _pieces: Array[Node] = []  # one holder per worn thing hung on a bone
+var _own := PackedStringArray()  # what this person wears whatever is put on them
+var _drop := PackedStringArray()  # materials of the head left out, such as a hat the build is modelled with
+var _shaven := false
+var _hold: Hold
 
 ## `coat` repaints the jacket (the traveller's two greens on the body, not the backpack); null leaves it alone.
 func setup(model: String, coat: Variant = null) -> bool:
@@ -49,9 +62,16 @@ func setup(model: String, coat: Variant = null) -> bool:
 	if body.has_method("set_motion"):
 		_creature = body
 		return true
-	# A painted variant says which build it is, and which of the pack's materials to recolour.
+	# A painted variant says which build it is, and which of the pack's materials to recolour. It may also set `skin`,
+	# `shine` (materials that glow), `sleeves`, `drop`, `shave` (no beard), `scale` and `wears` (worn models).
 	_stride = STRIDE.get(body.get_meta("build", model), {})
+	body.scale = Vector3.ONE * float(body.get_meta("scale", 1.0))
 	_repaint(body, coat, body.get_meta("paint", {}))
+	if body.has_meta("sleeves"):
+		_add_sleeves(body, body.get_meta("sleeves"))
+	_own = body.get_meta("wears", PackedStringArray())
+	_drop = body.get_meta("drop", PackedStringArray())
+	_shaven = body.get_meta("shave", false)
 	for mesh: MeshInstance3D in body.find_children("*_Head", "MeshInstance3D", true, false):
 		_head = mesh
 		_head_mesh = mesh.mesh
@@ -65,6 +85,7 @@ func setup(model: String, coat: Variant = null) -> bool:
 		if _player.has_animation(clip):
 			_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	play(0)
+	wear([])
 	return true
 
 ## 0 standing, 1 walking, 2 running.
@@ -79,7 +100,7 @@ func play(motion: int) -> void:
 	if wanted == _clip or _player == null or not _player.has_animation(wanted):
 		return
 	_clip = wanted
-	var speed: float = GROUND_SPEED[wanted] / _stride[wanted] if _stride.has(wanted) else 1.0
+	var speed: float = GROUND_SPEED[wanted] / (_stride[wanted] * _body.scale.y) if _stride.has(wanted) else 1.0
 	_player.play(wanted, BLEND_SECONDS, speed)
 
 func clip() -> String:
@@ -89,20 +110,26 @@ func clip() -> String:
 func height() -> float:
 	if still:
 		return 0.35
-	return _body.get_meta("height", HEIGHT) if _body != null else HEIGHT
+	if _body == null:
+		return HEIGHT
+	return _body.get_meta("height", HEIGHT) * _body.scale.y + (HOLD_HEADROOM if _hold != null else 0.0)
 
-## Dress in these worn models (paths under `client/models/`), and nothing else. A model's metadata says which `bone`
+## Dress in these worn models (paths under `client/models/`), and nothing else but the person's own `wears`. A model's metadata says which `bone`
 ## carries it, or which `body_part` of the build it brings out, and what a hat does to `hair`: `trim` above its `brim`,
-## or `hide` it all. A model is placed in its bone's own space, unless it is `fitted` to the body (see `_bind_of`).
+## or `hide` it all. A model is placed in its bone's own space, unless it is `fitted` to the body (see `_bind_of`), or
+## the hand is to `hold` it upright.
 func wear(models: Array) -> void:
 	for holder: Node in _pieces:
 		holder.free()
 	_pieces.clear()
+	if _hold != null:
+		_hold.free()
+		_hold = null
 	for part: String in SPARE_PARTS:
 		_set_part(part, false)
 	var skeletons := _body.find_children("*", "Skeleton3D", true, false)
 	var brim := INF
-	for model: String in models:
+	for model: String in Array(_own) + models:
 		var scene: PackedScene = load("res://models/" + model)
 		if scene == null or skeletons.is_empty():
 			continue
@@ -123,6 +150,12 @@ func wear(models: Array) -> void:
 		# A `fitted` model is shaped around the body as it was skinned, so move it with the bone just as the body is.
 		if piece.get_meta("fitted", false):
 			piece.transform = _bind_of(skeleton, bone) * piece.transform
+		elif piece.get_meta("hold", false) and _hold == null:
+			_hold = Hold.new()
+			_hold.pose(skeleton, _bind_of)
+			skeleton.add_child(_hold)
+			# Upright in the raised hand, whatever way the hand is turned; its grip in the palm.
+			piece.transform = Transform3D(_hold.bases[piece.get_meta("bone")].inverse(), Vector3(0.0, 0.08, 0.0))
 		holder.add_child(piece)
 		_pieces.append(holder)
 		match piece.get_meta("hair", ""):
@@ -166,13 +199,13 @@ func _set_part(part: String, shown: bool) -> void:
 
 func _is_hair(mesh: Mesh, surface: int) -> bool:
 	var material := mesh.surface_get_material(surface)
-	return material != null and material.resource_name == "Hair"
+	return material != null and material.resource_name in HAIR
 
-## Leave out the hair that is wholly above `brim` metres; `INF` puts it all back.
+## Leave out the hair that is wholly above `brim` metres (`INF`: none), the beard of the shaven and what is dropped.
 func _trim_hair(brim: float) -> void:
 	if _head == null:
 		return
-	if brim == INF:
+	if brim == INF and _drop.is_empty() and not _shaven:
 		_head.mesh = _head_mesh
 		for i in _head_paint.size():
 			_head.set_surface_override_material(i, _head_paint[i])
@@ -180,28 +213,70 @@ func _trim_hair(brim: float) -> void:
 	var source := _head_mesh as ArrayMesh
 	var trimmed := ArrayMesh.new()
 	for i in source.get_surface_count():
-		var arrays := source.surface_get_arrays(i)
+		var label := source.surface_get_material(i).resource_name
+		if label in _drop:
+			continue
+		var indices: PackedInt32Array = source.surface_get_arrays(i)[Mesh.ARRAY_INDEX]
 		if _is_hair(source, i):
-			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-			var kept := PackedInt32Array()
-			for t in range(0, indices.size(), 3):
-				if minf(points[indices[t]].y, minf(points[indices[t + 1]].y, points[indices[t + 2]].y)) < brim:
-					kept.append_array(indices.slice(t, t + 3))
-			if kept.is_empty():
-				continue
-			arrays[Mesh.ARRAY_INDEX] = kept
-		trimmed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {},
-			source.surface_get_format(i) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+			indices = _triangles(source, i, func(a: Vector3, b: Vector3, c: Vector3) -> bool:
+				# The beard is the hair low on the front of the face.
+				var beard := maxf(a.y, maxf(b.y, c.y)) < 1.69 and (a.z + b.z + c.z) / 3.0 > 0.07
+				return minf(a.y, minf(b.y, c.y)) < brim and not (_shaven and beard))
 		var painted: Material = _head_paint[i]
-		trimmed.surface_set_material(trimmed.get_surface_count() - 1,
-			painted if painted != null else source.surface_get_material(i))
-		trimmed.surface_set_name(trimmed.get_surface_count() - 1, source.surface_get_material(i).resource_name)
+		_add_surface(trimmed, source, i, indices, painted if painted != null else source.surface_get_material(i))
 	_head.mesh = trimmed
 	for i in trimmed.get_surface_count():
 		_head.set_surface_override_material(i, null)
 
+## The indices of a surface's triangles whose three corners `keep` says yes to.
+func _triangles(mesh: Mesh, surface: int, keep: Callable) -> PackedInt32Array:
+	var arrays := mesh.surface_get_arrays(surface)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var kept := PackedInt32Array()
+	for t in range(0, indices.size(), 3):
+		if keep.call(points[indices[t]], points[indices[t + 1]], points[indices[t + 2]]):
+			kept.append_array(indices.slice(t, t + 3))
+	return kept
+
+## Copy some triangles of a skinned surface into `into`, unless there are none.
+func _add_surface(into: ArrayMesh, from: ArrayMesh, surface: int, indices: PackedInt32Array, material: Material) -> void:
+	if indices.is_empty():
+		return
+	var arrays := from.surface_get_arrays(surface)
+	arrays[Mesh.ARRAY_INDEX] = indices
+	into.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {},
+		from.surface_get_format(surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+	into.surface_set_material(into.get_surface_count() - 1, material)
+	into.surface_set_name(into.get_surface_count() - 1, from.surface_get_material(surface).resource_name)
+
+## Cloth over the bare arms: the skin from shoulder to wrist becomes a sleeve of this colour.
+func _add_sleeves(body: Node3D, color: Color) -> void:
+	var sleeve := func(a: Vector3, b: Vector3, c: Vector3) -> bool:
+		var across := absf(a.x + b.x + c.x) / 3.0
+		return across > SLEEVE_FROM and across < SLEEVE_TO
+	for mesh: MeshInstance3D in body.find_children("*_Body", "MeshInstance3D", true, false):
+		var source := mesh.mesh as ArrayMesh
+		var dressed := ArrayMesh.new()
+		var paint: Array[Material] = []
+		for i in source.get_surface_count():
+			var material := source.surface_get_material(i)
+			var painted := mesh.get_surface_override_material(i)
+			painted = painted if painted != null else material
+			if material.resource_name != "Skin":
+				_add_surface(dressed, source, i, source.surface_get_arrays(i)[Mesh.ARRAY_INDEX], painted)
+				continue
+			_add_surface(dressed, source, i, _triangles(source, i, func(a: Vector3, b: Vector3, c: Vector3) -> bool:
+				return not sleeve.call(a, b, c)), painted)
+			var cloth: BaseMaterial3D = painted.duplicate()
+			cloth.albedo_color = color
+			_add_surface(dressed, source, i, _triangles(source, i, sleeve), cloth)
+		mesh.mesh = dressed
+		for i in dressed.get_surface_count():
+			mesh.set_surface_override_material(i, null)
+
 func _repaint(body: Node3D, coat: Variant, paint: Dictionary) -> void:
+	var shine: Dictionary = body.get_meta("shine", {})
 	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count():
 			var material := mesh.mesh.surface_get_material(i) as BaseMaterial3D
@@ -211,13 +286,36 @@ func _repaint(body: Node3D, coat: Variant, paint: Dictionary) -> void:
 			if paint.has(material.resource_name):
 				color = paint[material.resource_name]
 			elif material.resource_name == "Skin":
-				color = SKIN
+				color = body.get_meta("skin", SKIN)
 			elif coat != null and mesh.name.ends_with("Body"):
 				if material.resource_name == "LightGreen":
 					color = coat
 				elif material.resource_name == "Green":
 					color = (coat as Color).darkened(0.3)
-			if color != null:
+			if color != null or shine.has(material.resource_name):
 				var painted: BaseMaterial3D = material.duplicate()
-				painted.albedo_color = color
+				if color != null:
+					painted.albedo_color = color
+				if shine.has(material.resource_name):
+					painted.emission_enabled = true
+					painted.emission = shine[material.resource_name]
+					painted.emission_energy_multiplier = SHINE_ENERGY
 				mesh.set_surface_override_material(i, painted)
+
+## Holds the right arm up over whatever the clip does with it, so a thing in the hand stays upright.
+class Hold extends SkeletonModifier3D:
+	## Bone name to the way it is turned in the skeleton's space.
+	var bases := {}
+
+	func pose(skeleton: Skeleton3D, bind_of: Callable) -> void:
+		for name: String in HOLD:
+			var rest: Transform3D = bind_of.call(skeleton, skeleton.find_bone(name))
+			var basis := rest.affine_inverse().basis.orthonormalized()
+			bases[name] = Basis(Quaternion(basis.y, (HOLD[name] as Vector3).normalized())) * basis
+
+	func _process_modification_with_delta(_delta: float) -> void:
+		var skeleton := get_skeleton()
+		for name: String in bases:  # from the shoulder down
+			var bone := skeleton.find_bone(name)
+			var origin := skeleton.get_bone_global_pose(bone).origin
+			skeleton.set_bone_global_pose(bone, Transform3D(bases[name], origin))

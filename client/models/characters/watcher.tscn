@@ -5,8 +5,14 @@
 [node name="Watcher" instance=ExtResource("m")]
 metadata/build = "characters/traveller.tscn"
 metadata/paint = {
-"LightGreen": Color(0.34, 0.32, 0.3, 1),
-"Green": Color(0.2, 0.19, 0.18, 1),
-"Hair": Color(0.72, 0.7, 0.66, 1),
-"Brown": Color(0.22, 0.2, 0.18, 1)
+"LightGreen": Color(0.200, 0.208, 0.227, 1),
+"Green": Color(0.149, 0.157, 0.176, 1),
+"Brown": Color(0.133, 0.137, 0.153, 1),
+"Brown2": Color(0.098, 0.102, 0.114, 1),
+"Grey": Color(0.078, 0.082, 0.090, 1),
+"Black": Color(0.090, 0.094, 0.102, 1)
 }
+metadata/skin = Color(0.753, 0.541, 0.384, 1)
+metadata/sleeves = Color(0.149, 0.157, 0.176, 1)
+metadata/scale = 1.02
+metadata/wears = PackedStringArray("neon/people/hood_up.tscn", "neon/people/visor_red.tscn", "neon/people/long_coat_tails.tscn")

@@ -5,7 +5,15 @@
 [node name="Fisher" instance=ExtResource("m")]
 metadata/build = "characters/traveller.tscn"
 metadata/paint = {
-"LightGreen": Color(0.2, 0.36, 0.36, 1),
-"Green": Color(0.12, 0.24, 0.26, 1),
-"Brown": Color(0.4, 0.34, 0.16, 1)
+"LightGreen": Color(0.180, 0.314, 0.322, 1),
+"Green": Color(0.133, 0.224, 0.235, 1),
+"Brown": Color(0.220, 0.208, 0.169, 1),
+"Brown2": Color(0.165, 0.153, 0.125, 1),
+"Grey": Color(0.690, 0.537, 0.184, 1),
+"Black": Color(0.090, 0.094, 0.102, 1),
+"Hair": Color(0.165, 0.129, 0.106, 1),
+"Eyebrows": Color(0.165, 0.129, 0.106, 1)
 }
+metadata/skin = Color(0.612, 0.408, 0.267, 1)
+metadata/sleeves = Color(0.133, 0.224, 0.235, 1)
+metadata/wears = PackedStringArray("neon/people/wide_hat.tscn", "neon/people/poncho_olive.tscn", "neon/people/satchel.tscn")

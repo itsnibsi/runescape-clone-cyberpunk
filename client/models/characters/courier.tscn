@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_women/worker.gltf" id="m"]
+
+[node name="Courier" instance=ExtResource("m")]
+metadata/build = "characters/worker.tscn"
+metadata/paint = {
+"Worker_Vest": Color(0.122, 0.227, 0.298, 1),
+"White": Color(0.133, 0.149, 0.173, 1),
+"Worker_Yellow": Color(0.133, 0.827, 0.847, 1),
+"Brown_02": Color(0.145, 0.157, 0.180, 1),
+"Brown2": Color(0.106, 0.118, 0.133, 1),
+"Black": Color(0.851, 0.761, 0.227, 1),
+"DarkBrown": Color(0.063, 0.078, 0.094, 1)
+}
+metadata/skin = Color(0.851, 0.647, 0.498, 1)
+metadata/sleeves = Color(0.122, 0.227, 0.298, 1)
+metadata/shine = {
+"Worker_Yellow": Color(0.055, 0.541, 0.565, 1)
+}
+metadata/drop = PackedStringArray("Worker_Yellow")
+metadata/scale = 0.97
+metadata/wears = PackedStringArray("neon/people/cap.tscn", "neon/people/half_mask.tscn", "neon/people/delivery_box.tscn")

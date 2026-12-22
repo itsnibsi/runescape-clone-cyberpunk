@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_men/adventurer.gltf" id="m"]
+
+[node name="Chromer" instance=ExtResource("m")]
+metadata/build = "characters/traveller.tscn"
+metadata/paint = {
+"LightGreen": Color(0.165, 0.173, 0.188, 1),
+"Green": Color(0.118, 0.125, 0.141, 1),
+"Brown": Color(0.204, 0.188, 0.173, 1),
+"Brown2": Color(0.153, 0.141, 0.129, 1),
+"Grey": Color(0.165, 0.176, 0.192, 1),
+"Black": Color(0.090, 0.094, 0.102, 1)
+}
+metadata/skin = Color(0.322, 0.200, 0.122, 1)
+metadata/drop = PackedStringArray("Hair")
+metadata/scale = 1.05
+metadata/wears = PackedStringArray("neon/people/jaw_plate.tscn", "neon/people/cyber_eye.tscn", "neon/people/spine_rig.tscn", "neon/people/cyberarm_left.tscn", "neon/people/cyberarm_right.tscn", "neon/people/cyberleg.tscn")

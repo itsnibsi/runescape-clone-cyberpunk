@@ -3,3 +3,14 @@
 [ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_women/worker.gltf" id="m"]
 
 [node name="Worker" instance=ExtResource("m")]
+metadata/paint = {
+"Worker_Vest": Color(0.761, 0.376, 0.122, 1),
+"White": Color(0.239, 0.263, 0.290, 1),
+"Worker_Yellow": Color(0.851, 0.761, 0.227, 1),
+"Brown_02": Color(0.200, 0.251, 0.306, 1),
+"Brown2": Color(0.149, 0.188, 0.227, 1),
+"Black": Color(0.133, 0.125, 0.122, 1)
+}
+metadata/skin = Color(0.612, 0.408, 0.267, 1)
+metadata/sleeves = Color(0.239, 0.263, 0.290, 1)
+metadata/wears = PackedStringArray("neon/people/tool_belt.tscn", "neon/people/cable_coil.tscn")

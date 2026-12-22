@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_women/worker.gltf" id="m"]
+
+[node name="SalvagerB" instance=ExtResource("m")]
+metadata/build = "characters/worker.tscn"
+metadata/paint = {
+"Worker_Vest": Color(0.294, 0.329, 0.212, 1),
+"White": Color(0.361, 0.329, 0.267, 1),
+"Worker_Yellow": Color(0.714, 0.353, 0.133, 1),
+"Brown_02": Color(0.239, 0.208, 0.165, 1),
+"Brown2": Color(0.176, 0.153, 0.122, 1),
+"Black": Color(0.133, 0.125, 0.122, 1)
+}
+metadata/skin = Color(0.459, 0.290, 0.188, 1)
+metadata/sleeves = Color(0.294, 0.329, 0.212, 1)
+metadata/drop = PackedStringArray("Worker_Yellow")
+metadata/wears = PackedStringArray("neon/people/hood_up.tscn", "neon/people/rebreather.tscn", "neon/people/cable_coil.tscn", "neon/people/tool_belt.tscn", "neon/people/satchel.tscn")

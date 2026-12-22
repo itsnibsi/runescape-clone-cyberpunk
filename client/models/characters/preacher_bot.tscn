@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_men/adventurer.gltf" id="m"]
+
+[node name="PreacherBot" instance=ExtResource("m")]
+metadata/build = "characters/traveller.tscn"
+metadata/paint = {
+"LightGreen": Color(0.227, 0.239, 0.259, 1),
+"Green": Color(0.173, 0.184, 0.204, 1),
+"Brown": Color(0.165, 0.173, 0.188, 1),
+"Brown2": Color(0.122, 0.129, 0.141, 1),
+"Grey": Color(0.102, 0.110, 0.122, 1),
+"Black": Color(0.090, 0.094, 0.102, 1)
+}
+metadata/skin = Color(0.753, 0.541, 0.384, 1)
+metadata/sleeves = Color(0.173, 0.184, 0.204, 1)
+metadata/scale = 1.07
+metadata/wears = PackedStringArray("neon/people/robot_mask.tscn", "neon/people/chest_plate.tscn", "neon/people/shoulder_plate.tscn", "neon/people/cyberarm_left.tscn", "neon/people/cyberarm_right.tscn", "neon/people/robe_skirt.tscn")

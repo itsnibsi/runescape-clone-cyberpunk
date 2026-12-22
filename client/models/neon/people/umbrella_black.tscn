@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/neon/people/umbrella_black.glb" id="1"]
+
+[node name="UmbrellaBlack" type="Node3D"]
+metadata/bone = "Wrist.R"
+metadata/hold = true
+
+[node name="Model" parent="." instance=ExtResource("1")]

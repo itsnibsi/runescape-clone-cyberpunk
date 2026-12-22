@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/neon/people/mohawk_led.glb" id="1"]
+
+[node name="MohawkLed" type="Node3D"]
+metadata/bone = "Head"
+metadata/fitted = true
+metadata/hair = "hide"
+
+[node name="Model" parent="." instance=ExtResource("1")]
