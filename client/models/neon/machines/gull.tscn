@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://models/neon/machines/walker.gd" id="1"]
+
+[node name="Gull" type="Node3D"]
+script = ExtResource("1")
+parts = Array[Dictionary]([{"id": "body", "parent": "", "role": "body", "mesh": "res://models/neon/machines/gull_body.glb", "at": Vector3(0.000, 0.210, -0.000)},
+{"id": "head", "parent": "body", "role": "head", "mesh": "res://models/neon/machines/gull_head.glb", "at": Vector3(0.000, 0.060, 0.120), "amp": 0.18},
+{"id": "wing_l", "parent": "body", "role": "wing", "mesh": "res://models/neon/machines/gull_wing_l.glb", "at": Vector3(0.084, 0.035, 0.040), "amp": 0.85, "side": 1.0, "idle_rot": Vector3(74.0, 86.0, 0.0), "rot": Vector3(0.0, 0.0, 0.0)},
+{"id": "wing_r", "parent": "body", "role": "wing", "mesh": "res://models/neon/machines/gull_wing_r.glb", "at": Vector3(-0.084, 0.035, 0.040), "amp": 0.85, "side": -1.0, "idle_rot": Vector3(74.0, -86.0, 0.0), "rot": Vector3(0.0, 0.0, 0.0)},
+{"id": "leg_l", "parent": "", "role": "leg", "mesh": "res://models/neon/machines/gull_leg.glb", "at": Vector3(0.035, 0.130, -0.010), "phase": 0.0, "amp": 0.6, "lift": 0.03},
+{"id": "leg_r", "parent": "", "role": "leg", "mesh": "res://models/neon/machines/gull_leg.glb", "at": Vector3(-0.035, 0.130, -0.010), "phase": 0.5, "amp": 0.6, "lift": 0.03}])
+walk_pace = 12.0
+run_pace = 18.0
+bob = 0.03
+sway = 0.08
+lean = 0.05
+metadata/height = 0.5

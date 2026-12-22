@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://models/neon/machines/walker.gd" id="1"]
+
+[node name="SlagRat" type="Node3D"]
+script = ExtResource("1")
+parts = Array[Dictionary]([{"id": "body", "parent": "", "role": "body", "mesh": "res://models/neon/machines/slag_rat_body.glb", "at": Vector3(0.000, 0.190, -0.020)},
+{"id": "head", "parent": "body", "role": "head", "mesh": "res://models/neon/machines/slag_rat_head.glb", "at": Vector3(0.000, 0.010, 0.190), "amp": 0.1},
+{"id": "tail0", "parent": "body", "role": "tail", "mesh": "res://models/neon/machines/slag_rat_tail0.glb", "at": Vector3(0.000, -0.020, -0.210), "amp": 0.4, "wag": 3.4, "phase": 0.0},
+{"id": "tail1", "parent": "tail0", "role": "tail", "mesh": "res://models/neon/machines/slag_rat_tail1.glb", "at": Vector3(0.000, -0.012, -0.130), "amp": 0.4, "wag": 3.4, "phase": 0.18},
+{"id": "tail2", "parent": "tail1", "role": "tail", "mesh": "res://models/neon/machines/slag_rat_tail2.glb", "at": Vector3(0.000, -0.012, -0.130), "amp": 0.4, "wag": 3.4, "phase": 0.36},
+{"id": "fl", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/slag_rat_leg.glb", "at": Vector3(0.085, -0.080, 0.100), "phase": 0.0, "amp": 0.7, "lift": 0.025},
+{"id": "fr", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/slag_rat_leg.glb", "at": Vector3(-0.085, -0.080, 0.100), "phase": 0.5, "amp": 0.7, "lift": 0.025},
+{"id": "bl", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/slag_rat_leg.glb", "at": Vector3(0.100, -0.080, -0.110), "phase": 0.5, "amp": 0.7, "lift": 0.025},
+{"id": "br", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/slag_rat_leg.glb", "at": Vector3(-0.100, -0.080, -0.110), "phase": 0.0, "amp": 0.7, "lift": 0.025}])
+walk_pace = 14.0
+run_pace = 22.0
+bob = 0.015
+sway = 0.07
+lean = 0.0
+metadata/height = 0.45

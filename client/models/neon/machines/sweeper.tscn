@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://models/neon/machines/walker.gd" id="1"]
+
+[node name="Sweeper" type="Node3D"]
+script = ExtResource("1")
+parts = Array[Dictionary]([{"id": "body", "parent": "", "role": "body", "mesh": "res://models/neon/machines/sweeper_body.glb", "at": Vector3(0.000, 0.980, -0.000)},
+{"id": "head", "parent": "body", "role": "head", "mesh": "res://models/neon/machines/sweeper_head.glb", "at": Vector3(0.000, 0.570, 0.060), "amp": 0.05},
+{"id": "arm", "parent": "body", "role": "arm", "mesh": "res://models/neon/machines/sweeper_arm.glb", "at": Vector3(0.560, 0.220, 0.050), "amp": 0.35, "phase": 0.1},
+{"id": "claw", "parent": "arm", "role": "arm", "mesh": "res://models/neon/machines/sweeper_claw.glb", "at": Vector3(0.200, -0.340, 0.120), "amp": 0.3, "phase": 0.1},
+{"id": "broom", "parent": "body", "role": "arm", "mesh": "res://models/neon/machines/sweeper_broom.glb", "at": Vector3(-0.560, 0.200, 0.050), "amp": 0.18, "phase": 0.6},
+{"id": "roller", "parent": "", "role": "spin", "mesh": "res://models/neon/machines/sweeper_roller.glb", "at": Vector3(0.000, 0.190, 0.520), "axis": Vector3(1.000, 0.000, 0.000), "speed": 14.0, "idle_speed": 2.5},
+{"id": "brush_l", "parent": "", "role": "spin", "mesh": "res://models/neon/machines/sweeper_brush.glb", "at": Vector3(0.520, 0.110, 0.460), "axis": Vector3(0.000, 1.000, 0.000), "speed": 13.0, "idle_speed": 3.0},
+{"id": "brush_r", "parent": "", "role": "spin", "mesh": "res://models/neon/machines/sweeper_brush.glb", "at": Vector3(-0.520, 0.110, 0.460), "axis": Vector3(0.000, 1.000, 0.000), "speed": -13.0, "idle_speed": -3.0},
+{"id": "wheel_l", "parent": "", "role": "wheel", "mesh": "res://models/neon/machines/sweeper_wheel.glb", "at": Vector3(0.560, 0.240, -0.220), "amp": 0.6},
+{"id": "wheel_r", "parent": "", "role": "wheel", "mesh": "res://models/neon/machines/sweeper_wheel.glb", "at": Vector3(-0.560, 0.240, -0.220), "amp": 0.6}])
+walk_pace = 9.0
+run_pace = 15.0
+bob = 0.02
+sway = 0.045
+lean = 0.12
+steam_size = 0.2
+steam = Array[Vector3]([Vector3(-0.300, 1.500, -0.450)])
+metadata/height = 1.9

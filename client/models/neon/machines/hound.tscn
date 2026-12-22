@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://models/neon/machines/walker.gd" id="1"]
+
+[node name="Hound" type="Node3D"]
+script = ExtResource("1")
+parts = Array[Dictionary]([{"id": "body", "parent": "", "role": "body", "mesh": "res://models/neon/machines/hound_body.glb", "at": Vector3(0.000, 0.550, -0.000)},
+{"id": "head", "parent": "body", "role": "head", "mesh": "res://models/neon/machines/hound_head.glb", "at": Vector3(0.000, 0.110, 0.400), "amp": 0.06},
+{"id": "tail", "parent": "body", "role": "tail", "mesh": "res://models/neon/machines/hound_tail.glb", "at": Vector3(0.000, 0.050, -0.430), "amp": 0.45, "wag": 3.0},
+{"id": "fl", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/hound_leg_metal.glb", "at": Vector3(0.125, -0.050, 0.240), "phase": 0.0, "amp": 0.5, "lift": 0.04},
+{"id": "fl_low", "parent": "fl", "role": "knee", "mesh": "res://models/neon/machines/hound_shin_metal.glb", "at": Vector3(0.000, -0.210, -0.020), "phase": 0.0, "amp": 0.9},
+{"id": "fr", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/hound_leg_front.glb", "at": Vector3(-0.125, -0.050, 0.240), "phase": 0.5, "amp": 0.5, "lift": 0.04},
+{"id": "fr_low", "parent": "fr", "role": "knee", "mesh": "res://models/neon/machines/hound_shin_front.glb", "at": Vector3(0.000, -0.210, -0.020), "phase": 0.5, "amp": 0.9},
+{"id": "bl", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/hound_leg_back.glb", "at": Vector3(0.120, -0.020, -0.340), "phase": 0.5, "amp": 0.5, "lift": 0.04},
+{"id": "bl_low", "parent": "bl", "role": "knee", "mesh": "res://models/neon/machines/hound_shin_back.glb", "at": Vector3(0.000, -0.200, -0.040), "phase": 0.5, "amp": 0.9},
+{"id": "br", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/hound_leg_back.glb", "at": Vector3(-0.120, -0.020, -0.340), "phase": 0.0, "amp": 0.5, "lift": 0.04},
+{"id": "br_low", "parent": "br", "role": "knee", "mesh": "res://models/neon/machines/hound_shin_back.glb", "at": Vector3(0.000, -0.200, -0.040), "phase": 0.0, "amp": 0.9}])
+walk_pace = 9.0
+run_pace = 15.0
+bob = 0.03
+lean = 0.07
+metadata/height = 0.85

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://models/neon/machines/walker.gd" id="1"]
+
+[node name="Cat" type="Node3D"]
+script = ExtResource("1")
+parts = Array[Dictionary]([{"id": "body", "parent": "", "role": "body", "mesh": "res://models/neon/machines/cat_body.glb", "at": Vector3(0.000, 0.190, -0.090), "idle_at": Vector3(0.000, 0.095, -0.110), "idle_rot": Vector3(-38.0, 0.0, 0.0), "rot": Vector3(0.0, 0.0, 0.0)},
+{"id": "head", "parent": "body", "role": "head", "mesh": "res://models/neon/machines/cat_head.glb", "at": Vector3(0.000, 0.040, 0.250), "amp": 0.05, "idle_rot": Vector3(34.0, 0.0, 0.0), "rot": Vector3(0.0, 0.0, 0.0)},
+{"id": "tail0", "parent": "body", "role": "tail", "mesh": "res://models/neon/machines/cat_tail0.glb", "at": Vector3(0.000, 0.010, -0.070), "amp": 0.14, "wag": 2.3, "phase": 0.0, "idle_rot": Vector3(38.0, 45.0, 0.0), "rot": Vector3(55.0, 0.0, 0.0)},
+{"id": "tail1", "parent": "tail0", "role": "tail", "mesh": "res://models/neon/machines/cat_tail1.glb", "at": Vector3(0.000, 0.012, -0.090), "amp": 0.34, "wag": 2.3, "phase": 0.16, "idle_rot": Vector3(-2.0, 55.0, 0.0), "rot": Vector3(25.0, 0.0, 0.0)},
+{"id": "tail2", "parent": "tail1", "role": "tail", "mesh": "res://models/neon/machines/cat_tail2.glb", "at": Vector3(0.000, 0.012, -0.090), "amp": 0.54, "wag": 2.3, "phase": 0.32, "idle_rot": Vector3(0.0, 55.0, 0.0), "rot": Vector3(-15.0, 0.0, 0.0)},
+{"id": "fl", "parent": "", "role": "leg", "mesh": "res://models/neon/machines/cat_leg_front.glb", "at": Vector3(0.042, 0.165, 0.100), "phase": 0.0, "amp": 0.55, "lift": 0.025, "idle_at": Vector3(0.042, 0.165, 0.080)},
+{"id": "fr", "parent": "", "role": "leg", "mesh": "res://models/neon/machines/cat_leg_front.glb", "at": Vector3(-0.042, 0.165, 0.100), "phase": 0.5, "amp": 0.55, "lift": 0.025, "idle_at": Vector3(-0.042, 0.165, 0.080)},
+{"id": "bl", "parent": "", "role": "leg", "mesh": "res://models/neon/machines/cat_leg_back.glb", "at": Vector3(0.065, 0.158, -0.090), "phase": 0.5, "amp": 0.55, "lift": 0.025, "idle_at": Vector3(0.065, 0.156, -0.070)},
+{"id": "br", "parent": "", "role": "leg", "mesh": "res://models/neon/machines/cat_leg_back.glb", "at": Vector3(-0.065, 0.158, -0.090), "phase": 0.0, "amp": 0.55, "lift": 0.025, "idle_at": Vector3(-0.065, 0.156, -0.070)}])
+walk_pace = 11.0
+run_pace = 18.0
+bob = 0.012
+sway = 0.03
+lean = 0.0
+metadata/height = 0.35

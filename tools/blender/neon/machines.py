@@ -125,7 +125,10 @@ def moss(m, centre, spread, count, size=0.16):
         y = centre[1] + m.rng.uniform(-spread[1], spread[1])
         z = centre[2] + m.rng.uniform(-spread[2], spread[2])
         s = size * m.rng.uniform(0.5, 1.3)
-        m.ball((x, y, z), s, m.rng.choice(["leaf", "leaf", "leaf_dry"]), 6, 3, 0.45)
+        leaf = m.rng.choice(["leaf", "leaf", "leaf_dry"])
+        m.ball((x, y, z), s, leaf, 5, 3, m.rng.uniform(0.55, 0.85))
+        a = m.rng.uniform(0, TAU)  # a sprig off each clump breaks its round edge
+        m.rod((x, y, z), (x + math.cos(a) * s * 1.6, y + math.sin(a) * s * 1.6, z + s * 0.2), s * 0.4, leaf, 3, top=0.002)
 
 
 def tuft(m, x, y, h=0.35, n=6, surface="leaf_dry"):
@@ -210,7 +213,6 @@ def car_wedge():
     for k in (-1, 0, 1):
         m.box((1.35, k * 0.16 - 0.1, 0.78), (0.5, 0.07, 0.03), "black", 0, turn=(0, -9, 0))
     m.rod((-0.8, 0.5, 1.33), (-1.3, 0.5, 2.0), 0.008, "galv", 3)
-    m.cable((2.3, -0.3, 0.3), (2.6, -0.45, 0.02), 0.05, 0.016)
     m.sign("sticker_eye", (-1.2, -0.875, 0.7), width=0.22, housing=None, power=0)
     m.sign("sticker_volt", (1.0, -0.87, 0.66), width=0.2, housing=None, power=0)
     return m.pop()
@@ -339,7 +341,7 @@ def wreck_car():
         m.box((1.35, s * 0.7, 0.09), (0.45, 0.24, 0.18), "concrete", 0.02, turn=m.rng.uniform(-12, 12))
         m.box((1.4, s * 0.7, 0.24), (0.34, 0.22, 0.12), "brick", 0.01, turn=m.rng.uniform(-20, 20))
     m.cyl((2.3, -0.7, 0.07), 0.28, 0.14, "rubber", sides=12)
-    m.box((0.5, -1.05, 0.04), (0.7, 0.3, 0.05), "rust", 0.01, turn=17)
+    m.box((0.5, -0.8, 0.04), (0.7, 0.3, 0.05), "rust", 0.01, turn=17)
     for _ in range(14):
         m.box((m.rng.uniform(-2, 2.2), m.rng.uniform(-0.98, -0.9), 0.015), (0.06, 0.08, 0.02), "glass", 0, turn=m.rng.uniform(0, 90))
     return m.pop()
@@ -355,14 +357,17 @@ def wreck_car_moss():
         for s in (-1, 1):
             wheel(m, (x, s * 0.78, 0.3), 0.32, 0.22, hub="rust", out=s)
     _arches(m, (1.45, -1.45), 0.88, 0.32, "rust")
-    moss(m, (-0.3, 0.05, 1.38), (0.75, 0.55, 0.03), 22, 0.2)
-    moss(m, (-1.85, 0.0, 0.93), (0.4, 0.65, 0.02), 12, 0.2)
-    moss(m, (1.5, 0.2, 0.82), (0.45, 0.4, 0.08), 14, 0.22)
-    moss(m, (0, -0.86, 0.45), (1.9, 0.03, 0.2), 12, 0.12)
+    for x, y, z, w, l in ((-0.45, 0.1, 1.385, 0.8, 0.9), (0.15, -0.25, 1.39, 0.5, 0.45), (-1.8, -0.2, 0.93, 0.7, 0.8),
+                          (1.4, -0.3, 0.82, 0.7, 0.5)):
+        m.box((x, y, z), (w, l, 0.035), "leaf", 0.012, turn=m.rng.uniform(-30, 30))
+    moss(m, (-0.3, 0.05, 1.38), (0.75, 0.55, 0.03), 16, 0.18)
+    moss(m, (-1.85, 0.0, 0.93), (0.4, 0.65, 0.02), 8, 0.2)
+    moss(m, (1.5, 0.2, 0.82), (0.45, 0.4, 0.08), 9, 0.22)
+    moss(m, (0, -0.86, 0.45), (1.9, 0.03, 0.2), 8, 0.12)
     m.pop()
     for a, b, c in ((1.6, 0.25, 1.75), (1.85, -0.05, 1.5), (1.4, 0.45, 1.45)):
         m.rod((1.55, 0.2, 0.6), (a, b, c), 0.03, "wood", 4, top=0.008)
-        moss(m, (a, b, c), (0.15, 0.15, 0.12), 7, 0.17)
+        moss(m, (a, b, c), (0.15, 0.15, 0.12), 5, 0.17)
     for s in range(7):  # a vine over the roof
         a = (0.3 - s * 0.12, -0.9 + s * 0.04, 0.2 + s * 0.2)
         moss(m, a, (0.05, 0.02, 0.06), 2, 0.09)
@@ -658,8 +663,7 @@ def hover_bike():
             p = (x + math.cos(a) * 0.29, math.sin(a) * 0.29, z)
             q = (x + math.cos(b) * 0.29, math.sin(b) * 0.29, z)
             m.rod(p, q, 0.075, "gunmetal", 6)
-        m.cyl((x, 0, z - 0.02), 0.19, 0.05, "glow:cyan*3", sides=12)
-        m.cyl((x, 0, z + 0.02), 0.2, 0.04, "black", sides=12)
+        m.cyl((x, 0, z), 0.215, 0.05, "glow:cyan*2", sides=12)
         for a in (0, 90, 180, 270):
             m.box((x, 0, z + 0.05), (0.5, 0.035, 0.03), "steel", 0, turn=a)
         m.cyl((x, 0, z + 0.07), 0.08, 0.08, "steel", sides=8)
@@ -669,6 +673,9 @@ def hover_bike():
     loft(m, [cross_x(*s) for s in [(0.55, 0.08, 0.6, 0.08, 0.72), (0.3, 0.2, 0.45, 0.16, 0.86), (-0.15, 0.17, 0.42, 0.14, 0.72),
                                    (-0.62, 0.13, 0.55, 0.11, 0.74), (-0.9, 0.05, 0.66, 0.05, 0.76)]], "paint_purple")
     m.box((-0.3, 0, 0.78), (0.6, 0.24, 0.09), "cloth_black", 0.035)
+    for s in (-1, 1):  # side fairings, one of them a replacement
+        m.box((0.02, s * 0.2, 0.66), (0.52, 0.035, 0.2), "paint_orange" if s < 0 else "paint_white", 0.008, turn=(0, -8, 0))
+        m.box((0.02, s * 0.222, 0.68), (0.44, 0.008, 0.03), "glow:violet*3", 0, turn=(0, -8, 0))
     m.box((-0.66, 0, 0.83), (0.2, 0.22, 0.12), "cloth_black", 0.04)
     m.box((0.1, 0, 0.46), (0.45, 0.3, 0.24), "gunmetal", 0.05)
     for i in range(4):
@@ -750,7 +757,7 @@ def trike():
 def wreck_av():
     """A flying car that came down nose first and never left: split hull, a torn wing, one lamp still pulsing."""
     m = nk.Model("wreck_av", 22)
-    m.push((3.0, 2.0, 0))
+    m.push((3.0, 1.72, 0))
     m.push((-0.1, 0.2, 1.2), (6, 24, -12))  # nose (+x) buried
     loft(m, [cross_x(*s) for s in [(2.75, 0.2, -0.3, 0.15, 0.0), (1.9, 0.9, -0.6, 0.6, 0.35), (0.6, 1.25, -0.6, 0.9, 0.55),
                                    (-1.2, 1.2, -0.5, 0.95, 0.65), (-2.4, 0.9, -0.25, 0.7, 0.6)]], "panels_white",
@@ -1128,10 +1135,738 @@ def drone_lamp():
 
 FLYING = (av_sedan, av_taxi, av_police, av_hauler, av_barge, blimp, drone_courier, drone_eye, drone_lamp)
 
+# -- creatures -------------------------------------------------------------------------------------------------------
+# A creature is a list of parts; each part's mesh is drawn about its own joint (origin), nose to -y, and written as its own
+# .glb. The scene beside them tells `walker.gd` where the joints are and how each part moves.
+nk.SURFACES.update({
+    "fur_brown": (nk.CLOTH, ["#7A5B40", "#6D5038", "#846548"]), "fur_tan": (nk.CLOTH, ["#B08C60", "#A18055"]),
+    "fur_pale": (nk.CLOTH, ["#BDB6A6", "#B0A999", "#C6BFB0"]), "fur_grey": (nk.CLOTH, ["#80817E", "#747572"]),
+    "fur_black": (nk.CLOTH, ["#2E2E34", "#36353A"]), "fur_slate": (nk.CLOTH, ["#5B5763", "#66606C"]),
+    "skin_pink": (nk.CLOTH, ["#A8706A", "#99655F"]), "fleece": (nk.CLOTH, ["#CFC5AD", "#C3B9A0", "#D8CFB9"]),
+    "fur_ginger": (nk.CLOTH, ["#B56A2C", "#A55F27"]), "feather": (nk.CLOTH, ["#D5D8D6", "#CCD0CE"]),
+    "feather_grey": (nk.CLOTH, ["#7B858E", "#717B84"]),
+})
+
+
+def part(pid, at, build, parent="", role="", mesh=None, **more):
+    return {"id": pid, "at": Vector(at), "build": build, "parent": parent, "role": role, "mesh": mesh or pid, **more}
+
+
+def _godot(v):
+    return "Vector3(%.3f, %.3f, %.3f)" % (v[0], v[2], -v[1])
+
+
+class Creature:
+    def __init__(self, name, parts, height, prefix=None, steam=(), **exports):
+        self.name, self.parts, self.height, self.prefix = name, parts, height, prefix or name
+        self.steam, self.exports = steam, exports
+
+    def save(self, kit):
+        done = set()
+        for p in self.parts:
+            if p["mesh"] in done:
+                continue
+            done.add(p["mesh"])
+            m = nk.Model("%s_%s" % (self.prefix, p["mesh"]), len(done) + 70, grime=0.35)
+            z = p["at"].z
+            m.push((0, 0, z))
+            p["build"](m)
+            m.pop()
+            m._occlude()
+            for group in m.parts.values():
+                group["v"] = [v - Vector((0, 0, z)) for v in group["v"]]
+            m.ao = False
+            m.save(kit)
+        by_id = {p["id"]: p for p in self.parts}
+        rows = []
+        for p in self.parts:
+            local = p["at"] - (by_id[p["parent"]]["at"] if p["parent"] else Vector((0, 0, 0)))
+            row = ['"id": "%s"' % p["id"], '"parent": "%s"' % p["parent"], '"role": "%s"' % p["role"],
+                   '"mesh": "res://models/neon/%s/%s_%s.glb"' % (kit, self.prefix, p["mesh"]), '"at": ' + _godot(local)]
+            for key, value in p.items():
+                if key in ("id", "at", "build", "parent", "role", "mesh"):
+                    continue
+                if key == "idle_shift":
+                    row.append('"idle_at": ' + _godot(local + Vector(value)))
+                elif key == "axis":
+                    row.append('"axis": ' + _godot(value))
+                elif key in ("rot", "idle_rot"):  # degrees, already in Godot's axes: x nose down, y turn, z roll
+                    row.append('"%s": Vector3(%.1f, %.1f, %.1f)' % (key, *value))
+                else:
+                    row.append('"%s": %s' % (key, value))
+            rows.append("{%s}" % ", ".join(row))
+        lines = ["[gd_scene format=3]", "",
+                 '[ext_resource type="Script" path="res://models/neon/%s/walker.gd" id="1"]' % kit, "",
+                 '[node name="%s" type="Node3D"]' % "".join(w.title() for w in self.name.split("_")),
+                 'script = ExtResource("1")', "parts = Array[Dictionary]([%s])" % ",\n".join(rows)]
+        lines += ["%s = %s" % (k, str(v).lower() if isinstance(v, bool) else v) for k, v in self.exports.items()]
+        if self.steam:
+            lines.append("steam = Array[Vector3]([%s])" % ", ".join(_godot(v) for v in self.steam))
+        lines.append("metadata/height = %s" % self.height)
+        (nk.MODELS / kit / ("%s.tscn" % self.name)).write_text("\n".join(lines) + "\n", newline="\n")
+        print("NK scene %s/%s: %d parts" % (kit, self.name, len(self.parts)))
+
+
+def _limb(m, a, b, r0, r1, surface, sides=6):
+    m.rod(a, b, r0, surface, sides, top=r1)
+
+
+# -- the hound
+def _hound(name, fur, dark, patch, eye):
+    def body(m):
+        loft(m, [cross_y(*v) for v in [(-0.34, 0.07, -0.09, 0.06, 0.1), (-0.24, 0.13, -0.22, 0.11, 0.14),
+                                       (-0.02, 0.11, -0.15, 0.11, 0.1), (0.2, 0.08, -0.05, 0.09, 0.09),
+                                       (0.36, 0.11, -0.1, 0.09, 0.09), (0.45, 0.05, -0.04, 0.05, 0.05)]], fur,
+             pick=lambda i, k: patch if (i, k) in ((1, 1), (3, 3)) else (dark if k == 5 else None))
+        for i in range(7):  # hackles along the spine
+            y = -0.3 + i * 0.075
+            top = 0.13 if i < 3 else 0.095
+            m.rod((0, y, top), (0, y + 0.07, top + 0.085 - i * 0.008), 0.028, dark, 3, top=0.002)
+        for y in (-0.19, -0.12, -0.05):  # ribs showing
+            m.rod((0.125, y, 0.06), (0.11, y + 0.03, -0.11), 0.012, patch, 3)
+            m.rod((-0.125, y, 0.06), (-0.11, y + 0.03, -0.11), 0.012, patch, 3)
+        _limb(m, (0, -0.27, 0.02), (0, -0.4, 0.09), 0.11, 0.075, fur)
+        m.cyl((0, -0.34, 0.06), 0.105, 0.035, "cloth_red", sides=8, turn=(58, 0, 0))  # an old collar
+        m.box((0, -0.385, -0.02), (0.035, 0.015, 0.05), "brass", 0)
+
+    def head(m):
+        loft(m, [cross_y(*v) for v in [(0.02, 0.06, -0.03, 0.06, 0.09), (-0.07, 0.11, -0.07, 0.09, 0.12),
+                                       (-0.19, 0.075, -0.05, 0.065, 0.08), (-0.37, 0.04, -0.035, 0.035, 0.03)]], fur,
+             pick=lambda i, k: dark if i == 2 else None)
+        m.box((0, -0.37, 0.015), (0.07, 0.05, 0.045), "plastic_black", 0.012)
+        m.box((0, -0.24, -0.085), (0.08, 0.22, 0.035), dark, 0.01, turn=(8, 0, 0))  # lower jaw, slack
+        for s in (-1, 1):
+            for y in (-0.33, -0.27):
+                m.rod((s * 0.032, y, -0.035), (s * 0.034, y, -0.085), 0.012, "composite", 3, top=0.001)
+        m.rod((0.06, -0.02, 0.09), (0.11, 0.0, 0.26), 0.045, fur, 4, top=0.004)  # one ear up
+        m.rod((-0.06, -0.02, 0.09), (-0.15, 0.03, 0.19), 0.045, fur, 4, top=0.01)  # one bent
+        m.rod((-0.15, 0.03, 0.19), (-0.2, -0.02, 0.15), 0.02, dark, 4, top=0.003)
+        m.box((0.075, -0.13, 0.055), (0.045, 0.045, 0.045), "gunmetal", 0.01)
+        m.box((0.099, -0.145, 0.058), (0.012, 0.035, 0.03), "glow:%s*6" % eye, 0)
+        m.box((0.08, -0.157, 0.058), (0.028, 0.012, 0.028), "glow:%s*6" % eye, 0)
+        flare(m, (0.11, -0.17, 0.058), 0.16, eye, 0.3)
+        m.box((-0.082, -0.135, 0.055), (0.012, 0.028, 0.022), "black", 0)
+
+    def thigh(m):
+        _limb(m, (0, 0, 0.05), (0, 0.04, -0.2), 0.075, 0.035, fur)
+        m.ball((0, 0, 0), 0.075, fur, 7, 4)
+
+    def foreleg(m):
+        _limb(m, (0, 0, 0.04), (0, 0.02, -0.21), 0.058, 0.033, fur)
+        m.ball((0, 0, 0), 0.06, fur, 7, 4)
+
+    def shin(m):  # front: knee at 0.29, the paw on the ground
+        m.ball((0, 0, 0), 0.034, fur, 6, 3)
+        _limb(m, (0, 0, 0), (0, -0.015, -0.26), 0.032, 0.022, dark)
+        m.box((0, -0.035, -0.265), (0.065, 0.11, 0.045), dark, 0.015)
+
+    def hock(m):  # hind: bent back on itself
+        m.ball((0, 0, 0), 0.036, fur, 6, 3)
+        _limb(m, (0, 0, 0), (0, 0.07, -0.14), 0.035, 0.022, fur)
+        _limb(m, (0, 0.07, -0.14), (0, 0.01, -0.3), 0.022, 0.02, dark)
+        m.box((0, -0.02, -0.305), (0.065, 0.11, 0.045), dark, 0.015)
+
+    def metal_top(m):
+        m.cyl((0, 0, 0), 0.07, 0.07, "gunmetal", "x", 8)
+        _limb(m, (0, 0, 0), (0, 0.02, -0.21), 0.035, 0.028, "steel", 6)
+        m.box((0.035, 0.0, -0.08), (0.03, 0.08, 0.13), "paint_yellow", 0.008)
+        m.cable((-0.02, 0.05, 0.02), (-0.02, 0.05, -0.19), -0.0, 0.012, surface="copper", steps=3)
+
+    def metal_shin(m):
+        m.cyl((0, 0, 0), 0.042, 0.075, "black", "x", 8)
+        for s in (-1, 1):
+            m.rod((s * 0.022, 0, 0), (s * 0.022, -0.015, -0.24), 0.014, "galv", 4)
+        m.rod((0, 0.03, -0.03), (0, -0.005, -0.18), 0.018, "brass", 5)
+        m.box((0, -0.04, -0.265), (0.085, 0.13, 0.04), "steel", 0.012)
+        for x in (-0.025, 0.025):
+            m.rod((x, -0.09, -0.26), (x, -0.14, -0.285), 0.012, "steel", 3, top=0.001)
+        m.box((0, 0.0, -0.1), (0.02, 0.012, 0.03), "glow:%s*3" % eye, 0)
+
+    def tail(m):
+        m.pipe([(0, 0, 0), (0, 0.14, 0.02), (0.01, 0.25, 0.1)], 0.03, fur, 5)
+        m.rod((0.01, 0.25, 0.1), (0.02, 0.3, 0.2), 0.045, dark, 5, top=0.004)
+
+    def make():
+        parts = [part("body", (0, 0, 0.55), body, role="body"),
+                 part("head", (0, -0.4, 0.66), head, "body", "head", amp=0.06),
+                 part("tail", (0, 0.43, 0.6), tail, "body", "tail", amp=0.45, wag=3.0)]
+        legs = [("fl", 0.125, -0.24, 0.5, 0.0, metal_top, metal_shin, "leg_metal", "shin_metal"),
+                ("fr", -0.125, -0.24, 0.5, 0.5, foreleg, shin, "leg_front", "shin_front"),
+                ("bl", 0.12, 0.34, 0.53, 0.5, thigh, hock, "leg_back", "shin_back"),
+                ("br", -0.12, 0.34, 0.53, 0.0, thigh, hock, "leg_back", "shin_back")]
+        for pid, x, y, z, phase, top, low, mtop, mlow in legs:
+            knee_z = 0.29 if y < 0 else 0.33
+            knee_y = y + (0.02 if y < 0 else 0.04)
+            parts.append(part(pid, (x, y, z), top, "body", "leg", mesh=mtop, phase=phase, amp=0.5, lift=0.04))
+            parts.append(part(pid + "_low", (x, knee_y, knee_z), low, pid, "knee", mesh=mlow, phase=phase, amp=0.9))
+        return Creature(name, parts, 0.85, walk_pace=9.0, run_pace=15.0, bob=0.03, lean=0.07)
+
+    make.__name__ = name
+    return make
+
+
+hound = _hound("hound", "fur_brown", "fur_black", "fur_tan", "red")
+hound_pale = _hound("hound_pale", "fur_pale", "fur_grey", "fur_tan", "amber")
+hound_black = _hound("hound_black", "fur_black", "fur_black", "fur_slate", "green")
+
+
+# -- the slag rat
+def slag_rat():
+    def body(m):
+        loft(m, [cross_y(*v) for v in [(-0.16, 0.06, -0.06, 0.04, 0.07), (-0.06, 0.11, -0.1, 0.08, 0.13),
+                                       (0.07, 0.13, -0.11, 0.09, 0.17), (0.17, 0.11, -0.09, 0.07, 0.11),
+                                       (0.23, 0.04, -0.03, 0.03, 0.04)]], "fur_slate",
+             pick=lambda i, k: "skin_pink" if k == 5 else None)
+        for i, (x, y, z) in enumerate(((0.02, -0.04, 0.13), (-0.03, 0.04, 0.165), (0.03, 0.1, 0.15), (-0.02, 0.15, 0.11))):
+            m.rod((x, y, z - 0.02), (x * 2.2, y + 0.06, z + 0.07), 0.028, ["rust", "gunmetal"][i % 2], 3, top=0.002)  # slag grown into its back
+        m.box((0.085, 0.07, 0.09), (0.08, 0.1, 0.05), "rust", 0.012, turn=(0, 38, 10))
+        m.box((0.115, 0.07, 0.112), (0.02, 0.03, 0.012), "glow:amber*3", 0, turn=(0, 38, 10))
+
+    def head(m):
+        loft(m, [cross_y(*v) for v in [(0.02, 0.06, -0.04, 0.05, 0.06), (-0.06, 0.075, -0.035, 0.06, 0.065),
+                                       (-0.18, 0.025, -0.01, 0.02, 0.025)]], "fur_slate")
+        m.ball((0, -0.19, 0.006), 0.022, "skin_pink", 6, 4)
+        m.box((0, -0.09, -0.055), (0.07, 0.13, 0.02), "skin_pink", 0.006, turn=(6, 0, 0))  # jaw
+        m.box((0, -0.105, -0.036), (0.05, 0.1, 0.016), "glow:amber*4", 0, turn=(3, 0, 0))  # the gap between its teeth
+        for x in (-0.02, 0.02):
+            m.rod((x, -0.15, -0.015), (x, -0.155, -0.065), 0.011, "brass", 3, top=0.001)
+        for s in (-1, 1):
+            m.cyl((s * 0.07, 0.005, 0.08), 0.045, 0.016, "skin_pink", "y", 8, turn=(-80, 0, s * 25))
+            m.box((s * 0.052, -0.075, 0.035), (0.016, 0.02, 0.018), "glow:amber*5", 0)
+            for dz in (-0.01, 0.012):
+                m.rod((s * 0.02, -0.16, dz), (s * 0.12, -0.14, dz * 3), 0.003, "composite", 3, cap=False)
+
+    def leg(m):
+        _limb(m, (0, 0, 0.01), (0, -0.01, -0.09), 0.035, 0.014, "fur_slate", 5)
+        m.box((0, -0.03, -0.096), (0.045, 0.085, 0.022), "skin_pink", 0.008)
+
+    def tail(k):
+        def draw(m):
+            r = 0.024 - k * 0.005
+            m.rod((0, 0, 0), (0, 0.13, -0.012 if k < 2 else 0.035), r, "rubber", 6, top=r * 0.8)
+            m.cyl((0, 0.01, 0), r * 1.25, 0.025, "copper", "y", 6)
+            if k == 2:
+                m.rod((0, 0.13, 0.035), (0.02, 0.17, 0.06), 0.008, "copper", 3)
+                m.rod((0, 0.13, 0.035), (-0.02, 0.17, 0.045), 0.008, "copper", 3)
+                m.box((0, 0.14, 0.04), (0.014, 0.014, 0.014), "glow:amber*4", 0)
+
+        return draw
+
+    parts = [part("body", (0, 0.02, 0.19), body, role="body"),
+             part("head", (0, -0.17, 0.2), head, "body", "head", amp=0.1)]
+    up, at = "body", Vector((0, 0.23, 0.17))
+    for k in range(3):
+        parts.append(part("tail%d" % k, at, tail(k), up, "tail", amp=0.4, wag=3.4, phase=k * 0.18))
+        up, at = "tail%d" % k, at + Vector((0, 0.13, -0.012 if k < 2 else 0.035))
+    for pid, x, y, phase in (("fl", 0.085, -0.08, 0.0), ("fr", -0.085, -0.08, 0.5), ("bl", 0.1, 0.13, 0.5), ("br", -0.1, 0.13, 0.0)):
+        parts.append(part(pid, (x, y, 0.11), leg, "body", "leg", mesh="leg", phase=phase, amp=0.7, lift=0.025))
+    return Creature("slag_rat", parts, 0.45, walk_pace=14.0, run_pace=22.0, bob=0.015, sway=0.07, lean=0.0)
+
+
+# -- the sweeper
+def sweeper():
+    def body(m):
+        loft(m, [cross_y(*v) for v in [(-0.4, 0.43, -0.42, 0.39, 0.4), (-0.34, 0.48, -0.46, 0.43, 0.46),
+                                       (0.34, 0.48, -0.46, 0.43, 0.46), (0.41, 0.42, -0.4, 0.38, 0.4)]], "panels_white",
+             pick=lambda i, k: "paint_grey" if k == 5 else None)
+        m.box((0, 0, -0.5), (1.0, 0.92, 0.14), "gunmetal", 0.04)
+        for i in range(8):
+            m.box((-0.437 + i * 0.125, -0.47, -0.5), (0.115, 0.03, 0.11), "paint_yellow" if i % 2 else "paint_black", 0)
+        # the company's face on it, scratched, and a bin mouth like a jaw
+        m.sign("way_concord", (0.0, -0.43, 0.24), width=0.66, housing=None, power=0)
+        m.box((0, -0.43, -0.17), (0.62, 0.05, 0.36), "black", 0)
+        for i in range(6):
+            x = -0.26 + i * 0.104
+            m.rod((x, -0.47, 0.0), (x + 0.015, -0.48, -0.13 - (i % 3) * 0.03), 0.035, "steel", 3, top=0.002)
+            m.rod((x + 0.05, -0.47, -0.34), (x + 0.04, -0.48, -0.23), 0.028, "galv", 3, top=0.002)
+        m.halo((0, -0.47, -0.17), 0.3, "amber", 0.12)
+        for a, b in (((-0.3, -0.41, 0.4), (-0.18, -0.44, 0.1)), ((-0.18, -0.44, 0.1), (-0.27, -0.45, -0.02))):
+            m.rod(a, b, 0.011, "black", 3)  # the crack
+        m.box((0.475, 0.05, -0.05), (0.03, 0.42, 0.5), "black", 0)  # a panel gone, its guts out
+        for k, c in enumerate(("copper", "rubber", "plastic_red", "rubber")):
+            m.cable((0.49, -0.12 + k * 0.1, 0.15), (0.5, -0.05 + k * 0.09, -0.3), -0.0 + 0.04, 0.018, surface=c, steps=4)
+        m.box((-0.475, 0.12, 0.05), (0.03, 0.36, 0.4), "rust", 0)
+        m.sign("graffiti_3", (-0.5, -0.08, -0.12), width=0.55, facing="-x", housing=None, power=0)
+        m.vent((0, 0.43, 0.05), (0.6, 0.45), "+y")
+        # the stalks its brushes and wheels hang on
+        for x in (-0.3, 0.3):
+            m.rod((x, -0.3, -0.52), (x * 1.12, -0.52, -0.79), 0.05, "gunmetal", 6)
+            m.rod((x * 1.2, -0.3, -0.52), (x * 1.75, -0.46, -0.8), 0.045, "galv", 6)
+        m.box((0, -0.55, -0.6), (0.74, 0.2, 0.06), "paint_yellow", 0.02, turn=(18, 0, 0))
+        for x in (-0.3, 0.3):
+            m.box((x, 0.22, -0.64), (0.1, 0.18, 0.24), "gunmetal", 0.02)
+        m.rod((-0.54, 0.22, -0.74), (0.54, 0.22, -0.74), 0.045, "steel", 6)
+        # a water tank and a snapped mast on top
+        m.cyl((-0.2, 0.2, 0.55), 0.19, 0.5, "plastic_blue", "x", 10)
+        for x in (-0.36, -0.04):
+            m.box((x, 0.2, 0.5), (0.06, 0.36, 0.16), "gunmetal", 0)
+        m.rod((0.28, 0.25, 0.44), (0.28, 0.25, 0.72), 0.025, "galv")
+        m.rod((0.28, 0.25, 0.72), (0.4, 0.2, 0.86), 0.018, "galv")
+        m.cyl((0.4, 0.2, 0.88), 0.06, 0.08, "pulse:amber*5", sides=8)
+        flare(m, (0.4, 0.2, 0.89), 0.45, "amber", 0.2)
+
+    def head(m):
+        loft(m, [cross_y(*v) for v in [(-0.24, 0.3, -0.02, 0.27, 0.22), (-0.18, 0.34, -0.05, 0.3, 0.27),
+                                       (0.2, 0.3, -0.05, 0.24, 0.22)]], "panels_white")
+        m.cyl((0, 0, -0.07), 0.19, 0.1, "black", sides=10)
+        m.box((0, -0.245, 0.1), (0.54, 0.04, 0.18), "black", 0)
+        m.box((-0.11, -0.272, 0.095), (0.24, 0.02, 0.072), "glow:amber*6", 0, turn=(0, 9, 0))  # an angry slant
+        m.box((0.11, -0.272, 0.095), (0.24, 0.02, 0.072), "glow:amber*6", 0, turn=(0, -9, 0))
+        flare(m, (0, -0.29, 0.09), 0.5, "amber", 0.18)
+        for s in (-1, 1):
+            m.box((s * 0.14, -0.27, 0.19), (0.3, 0.07, 0.055), "gunmetal", 0.012, turn=(0, -s * 15, 0))
+            m.cyl((s * 0.345, 0.0, 0.1), 0.085, 0.05, "gunmetal", "x", 8)
+        m.box((0.12, 0.05, 0.27), (0.24, 0.24, 0.03), "rust", 0, turn=20)
+        m.rod((-0.22, 0.08, 0.24), (-0.34, 0.16, 0.46), 0.012, "black", 4)
+
+    def arm(m):
+        m.cyl((0, 0, 0), 0.12, 0.18, "gunmetal", "x", 10)
+        m.box((0.09, 0, 0.04), (0.14, 0.24, 0.2), "paint_yellow", 0.05)
+        m.rod((0.09, 0, 0), (0.2, -0.12, -0.34), 0.07, "panels_white", 6)
+        m.cyl((0.2, -0.12, -0.34), 0.085, 0.16, "black", "x", 8)
+
+    def forearm(m):
+        m.rod((0, 0, 0), (0, -0.4, -0.16), 0.06, "paint_yellow", 6)
+        m.cable((0.03, 0.02, 0.05), (0.02, -0.36, -0.12), -0.09, 0.018, 2)
+        m.cyl((0, -0.42, -0.17), 0.09, 0.1, "gunmetal", "y", 8)
+        for x, z in ((-0.13, 0.03), (0.13, 0.03), (0.0, -0.14)):
+            m.rod((x * 0.5, -0.45, -0.17 + z * 0.5), (x, -0.6, -0.18 + z), 0.028, "steel", 4)
+            m.rod((x, -0.6, -0.18 + z), (x * 0.4, -0.72, -0.2 + z * 0.5), 0.024, "steel", 4, top=0.004)
+
+    def broom(m):  # the other side: what is left of a mop, held like a spear
+        m.cyl((0, 0, 0), 0.1, 0.14, "gunmetal", "x", 10)
+        m.rod((-0.08, 0, 0), (-0.14, -0.1, -0.28), 0.05, "panels_white", 6)
+        m.rod((-0.16, 0.34, 0.06), (-0.14, -0.62, -0.62), 0.028, "wood", 5)
+        m.box((-0.14, -0.64, -0.66), (0.3, 0.14, 0.09), "paint_red", 0.02)
+        for i in range(7):
+            x = -0.27 + i * 0.043
+            m.rod((x, -0.66, -0.68), (x + m.rng.uniform(-0.04, 0.04), -0.75, -0.86), 0.015, "cloth_cream", 3, top=0.004)
+
+    def brush(m):
+        m.cyl((0, 0, -0.015), 0.19, 0.08, "paint_orange", sides=10)
+        m.cyl((0, 0, 0.04), 0.07, 0.07, "steel", sides=8)
+        for k in range(14):
+            a = k * TAU / 14
+            c, s_ = math.cos(a), math.sin(a)
+            m.rod((c * 0.16, s_ * 0.16, -0.02), (c * 0.34, s_ * 0.34, -0.09), 0.02,
+                  "paint_yellow" if k % 2 else "plastic_black", 3, top=0.006)
+
+    def roller(m):
+        m.cyl((0, 0, 0), 0.07, 0.62, "black", "x", 8)
+        for k in range(8):
+            a = k * TAU / 8
+            for i in range(5):
+                x = -0.26 + i * 0.13 + (k % 2) * 0.04
+                m.rod((x, 0, 0), (x, math.cos(a) * 0.14, math.sin(a) * 0.14), 0.02,
+                      "paint_yellow" if k % 2 else "plastic_black", 3, top=0.006)
+
+    def wheel_part(m):
+        m.cyl((0, 0, 0), 0.24, 0.16, "rubber", "x", 12)
+        for s in (-1, 1):
+            m.cyl((s * 0.09, 0, 0), 0.13, 0.03, "rust", "x", 8)
+            m.box((s * 0.11, 0, 0), (0.015, 0.22, 0.05), "steel", 0)
+
+    parts = [part("body", (0, 0, 0.98), body, role="body"),
+             part("head", (0, -0.06, 1.55), head, "body", "head", amp=0.05),
+             part("arm", (0.56, -0.05, 1.2), arm, "body", "arm", amp=0.35, phase=0.1),
+             part("claw", (0.76, -0.17, 0.86), forearm, "arm", "arm", amp=0.3, phase=0.1),
+             part("broom", (-0.56, -0.05, 1.18), broom, "body", "arm", amp=0.18, phase=0.6),
+             part("roller", (0, -0.52, 0.19), roller, "", "spin", axis=(1, 0, 0), speed=14.0, idle_speed=2.5)]
+    for pid, x, way in (("brush_l", 0.52, 1), ("brush_r", -0.52, -1)):
+        parts.append(part(pid, (x, -0.46, 0.11), brush, "", "spin", mesh="brush", axis=(0, 0, 1), speed=13.0 * way,
+                          idle_speed=3.0 * way))
+    for pid, x in (("wheel_l", 0.56), ("wheel_r", -0.56)):
+        parts.append(part(pid, (x, 0.22, 0.24), wheel_part, "", "wheel", mesh="wheel", amp=0.6))
+    return Creature("sweeper", parts, 1.9, walk_pace=9.0, run_pace=15.0, bob=0.02, sway=0.045, lean=0.12,
+                    steam=[(-0.3, 0.45, 1.5)], steam_size=0.2)
+
+
+# -- the freight mule
+def cargo_walker():
+    def body(m):
+        m.box((0, 0, 0), (0.86, 1.55, 0.3), "paint_green", 0.08)
+        m.box((0, 0, 0.19), (0.98, 1.68, 0.09), "gunmetal", 0.02)
+        for s in (-1, 1):
+            m.rod((s * 0.47, -0.8, 0.38), (s * 0.47, 0.8, 0.38), 0.025, "galv", 4)
+            for y in (-0.8, 0.0, 0.8):
+                m.rod((s * 0.47, y, 0.22), (s * 0.47, y, 0.38), 0.025, "galv", 4)
+            m.sign("hazard", (s * 0.442, 0.45, 0.0), width=0.4, facing="+x" if s > 0 else "-x", housing=None, power=0)
+            for y in (-0.55, 0.55):
+                m.cyl((s * 0.47, y, -0.08), 0.15, 0.14, "black", "x", 10)
+        m.box((-0.14, 0.38, 0.53), (0.62, 0.68, 0.58), "wood", 0.025, turn=4)
+        m.box((-0.14, 0.38, 0.53), (0.08, 0.7, 0.6), "cloth_cream", 0, turn=4)
+        m.box((0.14, -0.28, 0.43), (0.56, 0.56, 0.38), "paint_orange", 0.05, turn=-9)
+        m.box((0.14, -0.28, 0.64), (0.6, 0.6, 0.05), "gunmetal", 0.01, turn=-9)
+        m.cyl((-0.26, -0.44, 0.43), 0.16, 0.38, "plastic_blue", sides=10)
+        m.cyl((0.2, 0.38, 0.93), 0.15, 0.55, "tarp_blue", "y", 9)
+        for y in (0.18, 0.58):
+            m.cable((-0.48, y, 0.3), (0.48, y, 0.3), -0.62, 0.014, surface="cloth_cream")
+        m.box((0, 0.82, 0.0), (0.6, 0.12, 0.26), "paint_grey", 0.04)
+        m.box((0.22, 0.885, 0.03), (0.1, 0.02, 0.07), "glow:red*3", 0)
+        m.sign("sticker_union", (-0.1, -0.79, 0.0), width=0.28, housing=None, power=0)
+        for x in (-0.2, 0.2):
+            m.cable((x, -0.7, 0.05), (x * 0.4, -1.0, 0.0), 0.1, 0.02)
+
+    def head(m):
+        m.rod((0, 0.06, 0), (0, -0.14, 0.04), 0.09, "gunmetal", 8)
+        loft(m, [cross_y(*v) for v in [(-0.46, 0.14, -0.1, 0.12, 0.12), (-0.38, 0.21, -0.14, 0.18, 0.17),
+                                       (-0.12, 0.19, -0.12, 0.15, 0.14)]], "paint_yellow")
+        m.box((0, -0.47, 0.02), (0.26, 0.04, 0.14), "black", 0)
+        for x in (-0.065, 0.065):
+            m.cyl((x, -0.5, 0.02), 0.045, 0.03, "glow:cyan*4", "y", 10)
+        flare(m, (0, -0.53, 0.02), 0.3, "cyan", 0.14)
+        for s in (-1, 1):
+            m.rod((s * 0.17, -0.25, 0.12), (s * 0.24, -0.16, 0.32), 0.02, "gunmetal", 4)
+        m.box((0, -0.4, 0.17), (0.34, 0.14, 0.035), "gunmetal", 0.01)
+
+    def thigh(m):
+        m.cyl((0, 0, 0), 0.13, 0.2, "gunmetal", "x", 10)
+        m.rod((0, 0, 0), (0, 0.17, -0.46), 0.1, "paint_green", 6, top=0.075)
+        m.rod((0, -0.1, -0.02), (0, 0.08, -0.4), 0.035, "galv", 6)
+
+    def shin(m):
+        m.cyl((0, 0, 0), 0.085, 0.18, "black", "x", 10)
+        m.rod((0, 0, 0), (0, -0.14, -0.52), 0.07, "paint_grey", 6, top=0.055)
+        m.cable((0.08, 0.03, 0.05), (0.06, -0.1, -0.46), 0.0, 0.016, surface="copper", steps=3)
+        m.lathe((0, -0.15, -0.585), [(0.15, 0), (0.13, 0.06), (0.05, 0.11)], "rubber", 8)
+
+    parts = [part("body", (0, 0, 1.15), body, role="body"),
+             part("head", (0, -0.84, 1.18), head, "body", "head", amp=0.04)]
+    for pid, x, y, phase in (("fl", 0.6, -0.55, 0.0), ("fr", -0.6, -0.55, 0.5), ("bl", 0.6, 0.55, 0.75), ("br", -0.6, 0.55, 0.25)):
+        parts.append(part(pid, (x, y, 1.07), thigh, "body", "leg", mesh="leg", phase=phase, amp=0.3, lift=0.07))
+        parts.append(part(pid + "_low", (x, y + 0.17, 0.61), shin, pid, "knee", mesh="shin", phase=phase, amp=0.55))
+    return Creature("cargo_walker", parts, 2.2, walk_pace=6.0, run_pace=10.0, bob=0.03, sway=0.02, lean=0.03)
+
+
+# -- the porter
+def porter_bot():
+    def body(m):
+        m.lathe((0, 0, -0.34), [(0.2, 0), (0.3, 0.1), (0.31, 0.38), (0.25, 0.56), (0.12, 0.62)], "paint_teal", 14)
+        m.lathe((0, 0, -0.07), [(0.318, 0), (0.318, 0.08)], "paint_white", 14)
+        m.box((0, -0.29, -0.14), (0.2, 0.05, 0.14), "paint_white", 0.02)
+        m.box((-0.04, -0.32, -0.12), (0.035, 0.012, 0.035), "pulse:green*4", 0)
+        m.box((0.035, -0.32, -0.12), (0.05, 0.012, 0.012), "black", 0)
+        m.sign("sticker_eye", (0.0, -0.315, 0.1), width=0.1, housing=None, power=0)
+        # its tray at the back, with somebody's parcel
+        m.box((0, 0.36, -0.06), (0.44, 0.26, 0.04), "gunmetal", 0.01)
+        m.box((0.02, 0.37, 0.09), (0.34, 0.22, 0.24), "wood", 0.02, turn=7)
+        m.box((0.02, 0.37, 0.09), (0.06, 0.23, 0.25), "cloth_red", 0, turn=7)
+        m.cyl((0, 0, 0.31), 0.07, 0.1, "black", sides=8)
+        m.rod((0, 0, -0.36), (0, 0, -0.3), 0.08, "gunmetal", 8)
+        m.rod((-0.36, 0, -0.36), (0.36, 0, -0.36), 0.035, "steel", 6)
+
+    def head(m):
+        m.box((0, 0, 0.2), (0.52, 0.34, 0.36), "composite", 0.11)
+        m.box((0, -0.175, 0.2), (0.4, 0.02, 0.25), "black", 0)
+        for x in (-0.09, 0.09):
+            m.box((x, -0.192, 0.235), (0.07, 0.01, 0.085), "glow:cyan*4", 0)
+        for x, z in ((-0.075, 0.14), (-0.038, 0.122), (0, 0.115), (0.038, 0.122), (0.075, 0.14)):
+            m.box((x, -0.192, z), (0.04, 0.01, 0.022), "glow:cyan*3", 0)
+        m.halo((0, -0.22, 0.2), 0.42, "cyan", 0.1)
+        m.box((0.17, -0.17, 0.31), (0.11, 0.05, 0.09), "paint_grey", 0.02, turn=(0, 28, 12))  # the dent, taped
+        m.box((0.16, -0.2, 0.3), (0.18, 0.008, 0.035), "cloth_cream", 0, turn=(0, -35, 0))
+        for s in (-1, 1):
+            m.cyl((s * 0.28, 0, 0.2), 0.08, 0.05, "paint_orange", "x", 10)
+        m.rod((-0.14, 0.05, 0.36), (-0.19, 0.08, 0.55), 0.012, "steel", 4)
+        m.ball((-0.19, 0.08, 0.57), 0.032, "pulse:amber*4", 8, 4)
+        flare(m, (-0.19, 0.08, 0.57), 0.18, "amber", 0.2)
+
+    def arm(s):
+        def draw(m):
+            m.ball((0, 0, 0), 0.065, "gunmetal", 8, 5)
+            m.rod((0, 0, 0), (s * 0.09, -0.04, -0.17), 0.035, "paint_white", 6)
+            m.rod((s * 0.09, -0.04, -0.17), (s * 0.08, -0.17, -0.22), 0.032, "paint_teal", 6)
+            for dx in (-0.035, 0.035):
+                m.rod((s * 0.08 + dx, -0.17, -0.22), (s * 0.08 + dx * 0.4, -0.25, -0.23), 0.016, "gunmetal", 4)
+
+        return draw
+
+    def wheel_part(m):
+        m.cyl((0, 0, 0), 0.2, 0.11, "rubber", "x", 12)
+        for s in (-1, 1):
+            m.cyl((s * 0.062, 0, 0), 0.11, 0.025, "paint_yellow", "x", 10)
+            m.box((s * 0.078, 0, 0), (0.012, 0.18, 0.04), "black", 0)
+
+    parts = [part("body", (0, 0, 0.56), body, role="body"),
+             part("head", (0, 0, 0.9), head, "body", "head", amp=0.06),
+             part("arm_l", (0.33, 0, 0.66), arm(1), "body", "arm", mesh="arm_l", amp=0.2, phase=0.0),
+             part("arm_r", (-0.33, 0, 0.66), arm(-1), "body", "arm", mesh="arm_r", amp=0.2, phase=0.5),
+             part("wheel_l", (0.37, 0, 0.2), wheel_part, "", "wheel", mesh="wheel", amp=0.9),
+             part("wheel_r", (-0.37, 0, 0.2), wheel_part, "", "wheel", mesh="wheel", amp=0.9)]
+    return Creature("porter_bot", parts, 1.45, walk_pace=9.0, run_pace=15.0, bob=0.012, sway=0.035, lean=0.14)
+
+
+# -- the sheep
+def sheep():
+    def body(m):
+        m.ball((0, 0, 0), 0.27, "fleece", 10, 7, 0.95)
+        for x, y, z, r in ((0, -0.2, 0.05, 0.22), (0, 0.22, 0.03, 0.23), (0.14, -0.05, 0.1, 0.18), (-0.14, 0.08, 0.1, 0.19),
+                           (0.12, 0.2, -0.03, 0.16), (-0.13, -0.18, -0.02, 0.17), (0, 0.02, 0.17, 0.17), (0, 0.4, 0.08, 0.1)):
+            m.ball((x, y, z), r, "fleece", 8, 5, 0.9)
+        m.box((0.3, 0.06, 0.05), (0.02, 0.2, 0.14), "paint_blue", 0)  # the owner's mark
+
+    def head(m):
+        loft(m, [cross_y(*v) for v in [(0.02, 0.07, -0.08, 0.06, 0.08), (-0.1, 0.11, -0.11, 0.09, 0.1),
+                                       (-0.27, 0.06, -0.12, 0.06, 0.02)]], "fur_black")
+        for x, y, z, r in ((0, -0.04, 0.12, 0.1), (0.06, -0.02, 0.09, 0.07), (-0.06, -0.02, 0.09, 0.07)):
+            m.ball((x, y, z), r, "fleece", 7, 4, 0.85)
+        for s in (-1, 1):
+            m.box((s * 0.082, -0.15, 0.02), (0.045, 0.045, 0.05), "composite", 0.012)
+            m.box((s * 0.103, -0.172, 0.018), (0.012, 0.022, 0.028), "black", 0)
+            m.rod((s * 0.09, -0.03, 0.03), (s * 0.25, -0.02, 0.01), 0.035, "fur_black", 5, top=0.02)
+            # a solar tag as big as the ear, angled to the sky
+            m.box((s * 0.27, -0.02, 0.05), (0.14, 0.11, 0.015), "paint_blue", 0, turn=(-12, -s * 18, 0))
+            for dx in (-0.035, 0.0, 0.035):
+                m.box((s * 0.27 + dx, -0.02, 0.06 + dx * s * 0.32), (0.008, 0.108, 0.005), "galv", 0, turn=(-12, -s * 18, 0))
+            m.box((s * 0.27, -0.02, 0.064), (0.142, 0.006, 0.005), "galv", 0, turn=(-12, -s * 18, 0))
+        m.box((0.3, -0.08, 0.075), (0.02, 0.02, 0.02), "pulse:green*4", 0)
+        m.box((0, -0.28, -0.035), (0.05, 0.012, 0.035), "skin_pink", 0)
+
+    def leg(m):
+        m.rod((0, 0, 0.03), (0, 0, -0.3), 0.045, "fur_black", 6, top=0.035)
+        m.box((0, -0.012, -0.315), (0.085, 0.1, 0.055), "plastic_black", 0.015)
+
+    def tail(m):
+        m.ball((0, 0.05, -0.01), 0.085, "fleece", 7, 5)
+
+    parts = [part("body", (0, 0, 0.55), body, role="body"),
+             part("head", (0, -0.37, 0.68), head, "body", "head", amp=0.08),
+             part("tail", (0, 0.44, 0.63), tail, "body", "tail", amp=0.5, wag=6.0)]
+    for pid, x, y, phase in (("fl", 0.14, -0.2, 0.0), ("fr", -0.14, -0.2, 0.5), ("bl", 0.14, 0.23, 0.5), ("br", -0.14, 0.23, 0.0)):
+        parts.append(part(pid, (x, y, 0.34), leg, "body", "leg", mesh="leg", phase=phase, amp=0.45, lift=0.03))
+    return Creature("sheep", parts, 0.95, walk_pace=8.0, run_pace=14.0, bob=0.025, sway=0.06, lean=0.0, graze=True)
+
+
+# -- the gull
+def gull():
+    def body(m):
+        loft(m, [cross_y(*v) for v in [(-0.14, 0.03, -0.02, 0.025, 0.05), (-0.07, 0.085, -0.08, 0.065, 0.07),
+                                       (0.06, 0.08, -0.07, 0.065, 0.055), (0.19, 0.03, -0.01, 0.028, 0.03)]], "feather")
+        m.box((0, 0.22, 0.025), (0.09, 0.14, 0.018), "feather_grey", 0.005, turn=(8, 0, 0))
+        m.box((0, 0.29, 0.033), (0.1, 0.05, 0.016), "fur_black", 0, turn=(8, 0, 0))
+
+    def head(m):
+        m.rod((0, 0.02, -0.04), (0, -0.04, 0.04), 0.045, "feather", 7, top=0.04)
+        m.ball((0, -0.05, 0.055), 0.052, "feather", 8, 6)
+        m.rod((0, -0.09, 0.055), (0, -0.18, 0.037), 0.022, "paint_yellow", 5, top=0.009)
+        m.rod((0, -0.175, 0.038), (0, -0.185, 0.015), 0.01, "paint_orange", 4, top=0.003)
+        m.box((0, -0.15, 0.025), (0.016, 0.02, 0.01), "paint_red", 0)
+        for s in (-1, 1):
+            m.box((s * 0.047, -0.07, 0.07), (0.012, 0.016, 0.016), "black", 0)
+
+    def wing(s):
+        def draw(m):  # spread, out along x; folded by turning it back along the body
+            top = [(0, -0.07, 0.0), (s * 0.19, -0.08, 0.012), (s * 0.35, -0.01, 0.0), (s * 0.2, 0.05, -0.004), (0, 0.075, -0.008)]
+            colour, uv, lit = m.surface("feather_grey")
+            for lift, way in ((0.014, 1), (-0.004, -1)):
+                pts = [Vector((x, y, z + lift)) for x, y, z in top]
+                face_out(m, pts, (s * 0.15, 0, lift - way), colour, uv, lit)
+            for a, b in zip(top, top[1:] + top[:1]):
+                face_out(m, [Vector(a) + Vector((0, 0, 0.014)), Vector(b) + Vector((0, 0, 0.014)),
+                             Vector(b) - Vector((0, 0, 0.004)), Vector(a) - Vector((0, 0, 0.004))], (s * 0.15, 0, 0), colour, uv, lit)
+            m.box((s * 0.33, -0.006, 0.012), (0.07, 0.045, 0.012), "fur_black", 0, turn=-s * 18)
+
+        return draw
+
+    def leg(m):
+        m.rod((0, 0, 0.02), (0, 0.005, -0.11), 0.012, "paint_orange", 4)
+        for dx in (-0.035, 0.0, 0.035):
+            m.rod((0, 0.005, -0.11), (dx, -0.05, -0.12), 0.009, "paint_orange", 3)
+
+    parts = [part("body", (0, 0, 0.21), body, role="body"),
+             part("head", (0, -0.12, 0.27), head, "body", "head", amp=0.18)]
+    for pid, s, x, y in (("wing_l", 1, 0.084, -0.04), ("wing_r", -1, -0.084, -0.04)):
+        # in Godot: swept back (y) and hung down (z) when folded
+        parts.append(part(pid, (x, y, 0.245), wing(s), "body", "wing", amp=0.85, side=float(s),
+                          idle_rot=(74.0, s * 86.0, 0.0), rot=(0.0, 0.0, 0.0)))
+    for pid, x, phase in (("leg_l", 0.035, 0.0), ("leg_r", -0.035, 0.5)):
+        parts.append(part(pid, (x, 0.01, 0.13), leg, "", "leg", mesh="leg", phase=phase, amp=0.6, lift=0.03))
+    return Creature("gull", parts, 0.5, walk_pace=12.0, run_pace=18.0, bob=0.03, sway=0.08, lean=0.05)
+
+
+# -- the cat
+def cat():
+    fur, dark, pale = "fur_ginger", "fur_black", "fur_pale"
+
+    def body(m):  # joint at the hips; the chest is forward (-y), so tipping it up sits the cat down
+        loft(m, [cross_y(*v) for v in [(-0.24, 0.03, -0.04, 0.025, 0.04), (-0.19, 0.065, -0.085, 0.05, 0.06),
+                                       (-0.08, 0.055, -0.055, 0.045, 0.055), (0.03, 0.072, -0.07, 0.052, 0.058),
+                                       (0.08, 0.03, -0.03, 0.03, 0.03)]], fur, pick=lambda i, k: pale if k == 5 else None)
+        for y, w in ((-0.14, 0.055), (-0.07, 0.048), (0.0, 0.056)):
+            m.box((0, y, 0.058), (w * 1.7, 0.022, 0.008), dark, 0)
+
+    def head(m):
+        m.ball((0, -0.03, 0.04), 0.07, fur, 9, 6, 0.92)
+        m.box((0, -0.094, 0.018), (0.062, 0.03, 0.04), pale, 0.012)
+        m.box((0, -0.112, 0.033), (0.016, 0.008, 0.012), "skin_pink", 0)
+        for s in (-1, 1):
+            m.rod((s * 0.042, -0.02, 0.085), (s * 0.064, -0.015, 0.162), 0.032, fur, 4, top=0.002)
+            m.box((s * 0.03, -0.096, 0.056), (0.022, 0.008, 0.018), "glow:green*3", 0)
+            m.box((s * 0.03, -0.101, 0.056), (0.006, 0.004, 0.018), "black", 0)
+            for dz in (0.012, 0.028):
+                m.rod((s * 0.025, -0.108, dz), (s * 0.11, -0.085, dz * 1.3 - 0.008), 0.0025, "composite", 3, cap=False)
+        m.box((0, -0.075, 0.098), (0.014, 0.02, 0.008), dark, 0)
+
+    def front(m):
+        m.rod((0, 0, 0.02), (0, -0.005, -0.15), 0.028, fur, 6, top=0.018)
+        m.box((0, -0.018, -0.155), (0.042, 0.062, 0.026), pale, 0.01)
+
+    def hind(m):
+        m.ball((0, 0.005, -0.005), 0.05, fur, 7, 5)
+        m.rod((0, 0, 0), (0, 0.04, -0.08), 0.03, fur, 5)
+        m.rod((0, 0.04, -0.08), (0, -0.01, -0.14), 0.018, fur, 5)
+        m.box((0, -0.035, -0.142), (0.044, 0.08, 0.026), pale, 0.01)
+
+    def tail(k):
+        def draw(m):
+            m.rod((0, 0, 0), (0, 0.09, 0.012), 0.022 - k * 0.002, fur if k < 2 else dark, 6, top=0.02 - k * 0.002)
+            m.ball((0, 0.09, 0.012), 0.02 - k * 0.002, fur if k < 1 else dark, 6, 3)
+
+        return draw
+
+    hip = Vector((0, 0.09, 0.19))
+    parts = [part("body", hip, body, role="body", idle_shift=(0, 0.02, -0.095), idle_rot=(-38.0, 0.0, 0.0),
+                  rot=(0.0, 0.0, 0.0)),
+             part("head", hip + Vector((0, -0.25, 0.04)), head, "body", "head", amp=0.05, idle_rot=(34.0, 0.0, 0.0),
+                  rot=(0.0, 0.0, 0.0))]
+    # the tail lies round its feet while it sits, and goes up when it walks
+    up, at = "body", hip + Vector((0, 0.07, 0.01))
+    for k in range(3):
+        rest = ((38.0, 45.0, 0.0), (-2.0, 55.0, 0.0), (0.0, 55.0, 0.0))[k]
+        walk = ((55.0, 0.0, 0.0), (25.0, 0.0, 0.0), (-15.0, 0.0, 0.0))[k]
+        parts.append(part("tail%d" % k, at, tail(k), up, "tail", amp=0.14 + k * 0.2, wag=2.3, phase=k * 0.16,
+                          idle_rot=rest, rot=walk))
+        up, at = "tail%d" % k, at + Vector((0, 0.09, 0.012))
+    for pid, x, phase in (("fl", 0.042, 0.0), ("fr", -0.042, 0.5)):
+        parts.append(part(pid, (x, -0.1, 0.165), front, "", "leg", mesh="leg_front", phase=phase, amp=0.55, lift=0.025,
+                          idle_shift=(0, 0.02, 0.0)))
+    for pid, x, phase in (("bl", 0.065, 0.5), ("br", -0.065, 0.0)):
+        parts.append(part(pid, (x, 0.09, 0.158), hind, "", "leg", mesh="leg_back", phase=phase, amp=0.55, lift=0.025,
+                          idle_shift=(0, -0.02, -0.002)))
+    return Creature("cat", parts, 0.35, walk_pace=11.0, run_pace=18.0, bob=0.012, sway=0.03, lean=0.0)
+
+
+# -- the Shunter
+def shunter():
+    def chassis(m):
+        for s in (-1, 1):
+            x = s * 0.78
+            m.box((x, 0.05, 0.4), (0.42, 1.95, 0.34), "gunmetal", 0.06)
+            loft(m, [cross_y(y, 0.25, z0, 0.25, z1, x=x) for y, z0, z1 in
+                     ((-1.22, 0.3, 0.55), (-0.95, 0.04, 0.7), (1.0, 0.04, 0.7), (1.3, 0.3, 0.55))], "rubber",
+                 pick=lambda i, k: "black" if k in (0, 1, 3, 4) else None)
+            for i in range(13):
+                y = -1.0 + i * 0.167
+                m.box((x, y, 0.71), (0.54, 0.09, 0.05), "rust", 0.008)
+                m.box((x, y, 0.035), (0.54, 0.09, 0.05), "rust", 0)
+            m.box((x + s * 0.28, 0.02, 0.36), (0.05, 2.0, 0.26), "paint_yellow", 0.02)
+            for i in range(9):
+                m.box((x + s * 0.31, -0.8 + i * 0.2, 0.36), (0.012, 0.1, 0.24), "paint_black", 0, turn=(28, 0, 0))
+        m.box((0, 0.05, 0.58), (1.2, 1.5, 0.36), "gunmetal", 0.05)
+        m.cyl((0, 0.05, 0.85), 0.5, 0.2, "black", sides=14)
+
+    def track_wheel(m):
+        m.cyl((0, 0, 0), 0.25, 0.48, "steel", "x", 10)
+        for s in (-1, 1):
+            m.cyl((s * 0.26, 0, 0), 0.14, 0.05, "rust", "x", 8)
+            for a in (0, 90):
+                m.box((s * 0.29, 0, 0), (0.02, 0.4, 0.06), "galv", 0, turn=(a, 0, 0))
+
+    def torso(m):
+        loft(m, [cross_y(*v) for v in [(-0.62, 0.45, -0.3, 0.55, 0.62), (-0.42, 0.58, -0.4, 0.72, 0.86),
+                                       (0.45, 0.62, -0.42, 0.66, 0.95), (0.8, 0.5, -0.2, 0.45, 0.7)]], "paint_yellow",
+             pick=lambda i, k: "gunmetal" if k == 5 else None)
+        for i in range(9):
+            x = -0.48 + i * 0.12
+            m.box((x, -0.625, -0.18), (0.075, 0.03, 0.26), "paint_black", 0, turn=(0, 32, 0))
+        # the hot core behind its grille
+        m.box((0, -0.61, 0.2), (0.62, 0.08, 0.46), "black", 0)
+        m.box((0, -0.655, 0.2), (0.46, 0.02, 0.32), "flicker:amber*5", 0)
+        m.box((0, -0.668, 0.2), (0.22, 0.012, 0.17), "glow:red*4", 0)
+        for i in range(5):
+            m.box((-0.24 + i * 0.12, -0.7, 0.2), (0.035, 0.05, 0.46), "gunmetal", 0.008)
+        for z in (-0.02, 0.43):
+            m.box((0, -0.68, z), (0.68, 0.1, 0.07), "rust", 0.012)
+        m.halo((0, -0.74, 0.2), 1.0, "amber", 0.22)
+        for s in (-1, 1):
+            m.cyl((s * 0.7, -0.05, 0.42), 0.28, 0.3, "gunmetal", "x", 12)
+        # engine deck, two stacks, hoses
+        m.box((0, 0.42, 1.04), (0.95, 0.66, 0.2), "rust", 0.05)
+        for k in range(4):
+            m.box((0, 0.18 + k * 0.15, 1.15), (0.8, 0.07, 0.03), "black", 0)
+        for s in (-1, 1):
+            m.cyl((s * 0.38, 0.62, 1.42), 0.11, 0.75, "rust", sides=10)
+            m.cyl((s * 0.38, 0.62, 1.82), 0.14, 0.09, "black", sides=10)
+            m.cable((s * 0.5, 0.35, 0.95), (s * 0.68, -0.15, 0.7), -0.25, 0.04, 2)
+        m.box((-0.45, -0.18, 0.98), (0.34, 0.42, 0.22), "paint_grey", 0.05)
+        m.sign("screen_error", (-0.45, -0.4, 1.0), width=0.28, housing=None, power=1.3)
+        m.cyl((0.45, 0.0, 1.03), 0.1, 0.15, "pulse:red*6", sides=8)
+        flare(m, (0.45, 0.0, 1.07), 0.7, "red", 0.2)
+        m.sign("hazard", (0.69, 0.25, 0.2), width=0.6, facing="+x", housing=None, power=0)
+        m.sign("way_line", (-0.69, 0.2, 0.25), width=0.75, facing="-x", housing=None, power=0)
+        m.sign("graffiti_0", (0.12, 0.805, 0.42), width=0.6, facing="+y", housing=None, power=0)
+        m.vent((-0.08, 0.81, 0.08), (0.6, 0.28), "+y")
+        for i in range(8):  # its tail: hazard paint and two lamps
+            m.box((-0.385 + i * 0.11, 0.81, -0.13), (0.105, 0.03, 0.09), "paint_yellow" if i % 2 else "paint_black", 0)
+        for s in (-1, 1):
+            m.box((s * 0.38, 0.8, 0.55), (0.11, 0.05, 0.09), "glow:red*4", 0)
+            m.vent((s * 0.665, 0.4, 0.55), (0.45, 0.25), "+x" if s > 0 else "-x", "rust")
+            m.pipe([(s * 0.66, -0.3, 0.62), (s * 0.71, -0.2, -0.12), (s * 0.66, 0.45, -0.2)], 0.045, "copper", 6)
+
+    def ram(m):
+        for s in (-1, 1):
+            m.rod((s * 0.24, 0.35, 0.0), (s * 0.24, -0.28, 0.0), 0.09, "galv", 8)
+            m.rod((s * 0.24, 0.35, 0.0), (s * 0.24, 0.02, 0.0), 0.13, "gunmetal", 8)
+        loft(m, [cross_y(*v) for v in [(-0.62, 0.54, -0.33, 0.5, 0.16), (-0.5, 0.6, -0.36, 0.52, 0.25),
+                                       (-0.22, 0.45, -0.24, 0.36, 0.3)]], "gunmetal")
+        m.box((0, -0.66, -0.12), (1.2, 0.12, 0.36), "paint_yellow", 0.03)
+        for i in range(8):
+            m.box((-0.525 + i * 0.15, -0.725, -0.12), (0.085, 0.015, 0.34), "paint_black", 0, turn=(0, 30, 0))
+        for i in range(6):  # teeth of bent rail
+            x = -0.5 + i * 0.2
+            m.rod((x, -0.64, -0.32), (x, -0.86, -0.4), 0.07, "rust", 4, top=0.008)
+        m.box((0, -0.57, 0.2), (0.74, 0.08, 0.16), "black", 0)
+        m.box((-0.17, -0.62, 0.195), (0.3, 0.025, 0.07), "glow:red*6", 0, turn=(0, 12, 0))
+        m.box((0.17, -0.62, 0.195), (0.3, 0.025, 0.07), "glow:red*6", 0, turn=(0, -12, 0))
+        flare(m, (0, -0.66, 0.2), 0.7, "red", 0.18)
+        for s in (-1, 1):
+            m.box((s * 0.24, -0.55, 0.33), (0.5, 0.2, 0.1), "rust", 0.02, turn=(0, -s * 14, 0))
+            m.rod((s * 0.57, -0.45, 0.05), (s * 0.78, -0.72, 0.28), 0.08, "galv", 6, top=0.008)  # horns
+
+    def arm(s):
+        def draw(m):
+            m.cyl((0, 0, 0), 0.24, 0.24, "black", "x", 12)
+            m.box((s * 0.14, 0, 0.1), (0.3, 0.5, 0.3), "paint_yellow", 0.09)
+            m.rod((s * 0.14, 0, -0.02), (s * 0.34, 0.06, -0.62), 0.13, "gunmetal", 8)
+            m.cyl((s * 0.34, 0.06, -0.62), 0.16, 0.3, "black", "x", 10)
+            m.rod((s * 0.34, 0.06, -0.62), (s * 0.32, -0.55, -0.92), 0.16, "paint_yellow" if s > 0 else "paint_orange", 8, top=0.19)
+            if s > 0:  # a coupling hook
+                m.pipe([(s * 0.32, -0.55, -0.92), (s * 0.32, -0.82, -1.02), (s * 0.32, -0.93, -0.88),
+                        (s * 0.32, -0.83, -0.74)], 0.075, "rust", 8)
+                m.rod((s * 0.32, -0.83, -0.74), (s * 0.32, -0.7, -0.72), 0.07, "rust", 6, top=0.01)
+            else:  # a buffer for a fist
+                m.cyl((s * 0.32, -0.66, -0.98), 0.14, 0.24, "galv", "y", 10, turn=(-116, 0, 0))
+                m.cyl((s * 0.32, -0.8, -1.05), 0.28, 0.1, "rust", "y", 12, turn=(-116, 0, 0))
+
+        return draw
+
+    parts = [part("chassis", (0, 0, 0), chassis),
+             part("torso", (0, 0.02, 1.35), torso, role="body"),
+             part("ram", (0, -0.75, 2.12), ram, "torso", "ram", amp=0.28),
+             part("arm_l", (0.93, -0.03, 1.77), arm(1), "torso", "arm", mesh="arm_l", amp=0.3, phase=0.0),
+             part("arm_r", (-0.93, -0.03, 1.77), arm(-1), "torso", "arm", mesh="arm_r", amp=0.3, phase=0.45)]
+    for i, (x, y) in enumerate(((0.79, -0.85), (-0.79, -0.85), (0.79, 0.9), (-0.79, 0.9))):
+        parts.append(part("wheel%d" % i, (x, y, 0.37), track_wheel, "", "wheel", mesh="wheel", amp=0.7))
+    return Creature("shunter", parts, 3.0, walk_pace=5.0, run_pace=10.0, bob=0.03, sway=0.025, lean=0.1,
+                    steam=[(0.38, 0.64, 3.25), (-0.38, 0.64, 3.25)], steam_size=0.55)
+
+
+CREATURES = (hound, hound_pale, hound_black, slag_rat, sweeper, cargo_walker, porter_bot, sheep, gull, cat, shunter)
+
 VEHICLES = (car_wedge, car_boxy, car_taxi, wreck_car, wreck_car_moss, wreck_van, wreck_bus, truck_hauler, loader, hover_bike,
             trike, wreck_av)
 
-BUILDERS = {f.__name__: f for f in VEHICLES + FLYING}
+BUILDERS = {f.__name__: f for f in VEHICLES + FLYING + CREATURES}
 
 if __name__ == "__main__":
     nk.run("machines", BUILDERS)

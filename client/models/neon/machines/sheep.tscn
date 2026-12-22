@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://models/neon/machines/walker.gd" id="1"]
+
+[node name="Sheep" type="Node3D"]
+script = ExtResource("1")
+parts = Array[Dictionary]([{"id": "body", "parent": "", "role": "body", "mesh": "res://models/neon/machines/sheep_body.glb", "at": Vector3(0.000, 0.550, -0.000)},
+{"id": "head", "parent": "body", "role": "head", "mesh": "res://models/neon/machines/sheep_head.glb", "at": Vector3(0.000, 0.130, 0.370), "amp": 0.08},
+{"id": "tail", "parent": "body", "role": "tail", "mesh": "res://models/neon/machines/sheep_tail.glb", "at": Vector3(0.000, 0.080, -0.440), "amp": 0.5, "wag": 6.0},
+{"id": "fl", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/sheep_leg.glb", "at": Vector3(0.140, -0.210, 0.200), "phase": 0.0, "amp": 0.45, "lift": 0.03},
+{"id": "fr", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/sheep_leg.glb", "at": Vector3(-0.140, -0.210, 0.200), "phase": 0.5, "amp": 0.45, "lift": 0.03},
+{"id": "bl", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/sheep_leg.glb", "at": Vector3(0.140, -0.210, -0.230), "phase": 0.5, "amp": 0.45, "lift": 0.03},
+{"id": "br", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/sheep_leg.glb", "at": Vector3(-0.140, -0.210, -0.230), "phase": 0.0, "amp": 0.45, "lift": 0.03}])
+walk_pace = 8.0
+run_pace = 14.0
+bob = 0.025
+sway = 0.06
+lean = 0.0
+graze = true
+metadata/height = 0.95

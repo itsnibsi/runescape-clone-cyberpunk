@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://models/neon/machines/walker.gd" id="1"]
+
+[node name="Shunter" type="Node3D"]
+script = ExtResource("1")
+parts = Array[Dictionary]([{"id": "chassis", "parent": "", "role": "", "mesh": "res://models/neon/machines/shunter_chassis.glb", "at": Vector3(0.000, 0.000, -0.000)},
+{"id": "torso", "parent": "", "role": "body", "mesh": "res://models/neon/machines/shunter_torso.glb", "at": Vector3(0.000, 1.350, -0.020)},
+{"id": "ram", "parent": "torso", "role": "ram", "mesh": "res://models/neon/machines/shunter_ram.glb", "at": Vector3(0.000, 0.770, 0.770), "amp": 0.28},
+{"id": "arm_l", "parent": "torso", "role": "arm", "mesh": "res://models/neon/machines/shunter_arm_l.glb", "at": Vector3(0.930, 0.420, 0.050), "amp": 0.3, "phase": 0.0},
+{"id": "arm_r", "parent": "torso", "role": "arm", "mesh": "res://models/neon/machines/shunter_arm_r.glb", "at": Vector3(-0.930, 0.420, 0.050), "amp": 0.3, "phase": 0.45},
+{"id": "wheel0", "parent": "", "role": "wheel", "mesh": "res://models/neon/machines/shunter_wheel.glb", "at": Vector3(0.790, 0.370, 0.850), "amp": 0.7},
+{"id": "wheel1", "parent": "", "role": "wheel", "mesh": "res://models/neon/machines/shunter_wheel.glb", "at": Vector3(-0.790, 0.370, 0.850), "amp": 0.7},
+{"id": "wheel2", "parent": "", "role": "wheel", "mesh": "res://models/neon/machines/shunter_wheel.glb", "at": Vector3(0.790, 0.370, -0.900), "amp": 0.7},
+{"id": "wheel3", "parent": "", "role": "wheel", "mesh": "res://models/neon/machines/shunter_wheel.glb", "at": Vector3(-0.790, 0.370, -0.900), "amp": 0.7}])
+walk_pace = 5.0
+run_pace = 10.0
+bob = 0.03
+sway = 0.025
+lean = 0.1
+steam_size = 0.55
+steam = Array[Vector3]([Vector3(0.380, 3.250, -0.640), Vector3(-0.380, 3.250, -0.640)])
+metadata/height = 3.0
