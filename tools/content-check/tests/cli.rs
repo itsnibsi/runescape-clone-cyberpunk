@@ -475,6 +475,21 @@ fn schemas_are_written_with_the_ids_and_kept_current() {
 }
 
 #[test]
+fn interface_files_are_checked_with_the_rest() {
+    let dir = content(A);
+    assert_eq!(run(dir.path(), &["--init"]).0, 0);
+    fs::create_dir(dir.path().join("ui")).unwrap();
+    let window = "[window.bag]\nplace = \"dock\"\nroot = \"grid\"\nwat = 1\n";
+    fs::write(dir.path().join("ui/bag.toml"), window).unwrap();
+    let (code, json) = run_json(dir.path(), &[]);
+    assert_eq!(code, 1);
+    let wrong = json["diagnostics"].as_array().unwrap();
+    let d = wrong.iter().find(|d| d["line"] == 4).unwrap();
+    assert_eq!(d["file"], "ui/bag.toml");
+    assert_eq!(d["key"], "window.bag");
+}
+
+#[test]
 fn without_a_schemas_folder_nothing_is_checked() {
     let dir = content(A);
     assert_eq!(run(dir.path(), &["--init"]).0, 0);

@@ -19,6 +19,7 @@ pub struct Scope {
     pub toml: bool,
     pub data_schema: bool,
     pub zones: bool,
+    pub ui: bool,
     pub luau: bool,
     pub gdscript: bool,
 }
@@ -82,6 +83,7 @@ pub fn scope(paths: &[String]) -> Scope {
         scope.data_schema |=
             path.starts_with("content/data/") || path.starts_with("content/schemas/");
         scope.zones |= path == "content/zones.toml" || path == "content/schemas/zones.schema.json";
+        scope.ui |= path.starts_with("content/ui/") || path == "content/schemas/ui.schema.json";
         scope.luau |= path.ends_with(".luau");
         scope.gdscript |= path.starts_with("client/")
             && (path.ends_with(".gd") || path.ends_with(".tscn") || path == "client/project.godot");
@@ -138,6 +140,7 @@ pub fn steps(root: &Path, scope: &Scope) -> Vec<Step> {
             "taplo" => scope.toml,
             "taplo-schema" => scope.data_schema,
             "taplo-zones" => scope.zones,
+            "taplo-ui" => scope.ui,
             "stylua" | "luau-lsp" => {
                 scope.luau || scope.content && scope.packages.contains(&"server")
             }
@@ -315,6 +318,12 @@ mod tests {
             test.ends_with("-p content-check -p server -p shared -p sim"),
             "{test}"
         );
+    }
+
+    #[test]
+    fn interface_files_are_checked_against_their_schema() {
+        let s = of(&["content/ui/bank.toml"]);
+        assert_eq!(names(&s), ["content-check", "taplo", "taplo-ui", "test"]);
     }
 
     #[test]

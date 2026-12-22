@@ -24,5 +24,6 @@ pub mod reach;
 pub mod shop;
 pub mod stages;
 pub mod stats;
+pub mod ui;
 pub mod xp;
 pub mod zones;

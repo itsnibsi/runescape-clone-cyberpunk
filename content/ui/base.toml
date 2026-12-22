@@ -1,0 +1,190 @@
+# How the interface looks today, as data (docs/design/ui-format.md). The client still draws from `ui_theme.gd`: it takes
+# this over in step 2 of docs/plans/2026-12-22-ui-from-data.md. Until then a change here changes nothing in the game.
+
+[theme.base.color]
+text = "#ede5d6"
+dim = "#b3a998"
+label = "#c8b89a"
+# Only for what is selected, hovered or being edited.
+amber = "#ffbe6a"
+# A stat that fitting gear would raise, and one it would lower.
+better = "#86c878"
+worse = "#e0644c"
+outline = "#120f0d"
+steel = "#4a443c"
+highlight = "#6a6258"
+bezel_top = "#2e2a25"
+bezel_mid = "#262320f5"
+bezel_bottom = "#1d1a17"
+face = "#1d1a17f0"
+slot = "#181411eb"
+slot_edge = "#2e2a25"
+title_bar = "#24211d"
+screen = "#100e0c"
+life = "#c83a2a"
+adrenaline = "#ffb040"
+run = "#e8d060"
+charge = "#5af0d0"
+# The Line's on its maps: a rusted orange, so that amber stays for what is hovered or chosen.
+line = "#c8623a"
+chat_player = "#9cc4e4"
+chat_npc = "#ffe060"
+chat_game = "#ffbe6a"
+name_npc = "#ffe060"
+name_object = "#6ad8e0"
+name_item = "#ffa04a"
+# The size of a pile, by its colour.
+count_1 = "#ffe673"
+count_100k = "#edf0f2"
+count_10m = "#85de85"
+count_1b = "#80c4ff"
+count_1t = "#cca1ff"
+missing = "#ff00ff"
+
+[theme.base.space]
+tight = 4
+gap = 8
+pad = 14
+
+[theme.base.type]
+body = { face = "inter", size = 14 }
+small = { face = "inter", size = 12 }
+tiny = { face = "inter", size = 9 }
+title = { face = "barlow_condensed_semibold", size = 18 }
+count = { face = "inter", size = 11, outline = 4, outline_color = "#000000" }
+gear_count = { face = "inter", size = 12, outline = 4, outline_color = "#000000" }
+chat = { face = "plex_mono", size = 13 }
+chat_entry = { face = "inter", size = 13 }
+window_title = { face = "plex_mono", size = 12, tracking = 1.5, caps = true }
+menu_header = { face = "plex_mono", size = 10, caps = true }
+
+[theme.base.frame]
+panel = { kind = "image", image = "panel", corner = 14 }
+menu = { kind = "image", image = "menu", corner = 14 }
+button = { kind = "image", image = "button", corner = 6 }
+button_hover = { kind = "image", image = "button_hover", corner = 6 }
+button_pressed = { kind = "image", image = "button_pressed", corner = 6 }
+well = { kind = "fill", color = "screen", edge = "#37332d" }
+well_fading = { kind = "fill", color = "screen", edge = "#37332d", fades = true }
+amber_edge = { kind = "fill", edge = "amber" }
+amber_ring = { kind = "fill", edge = "amber", width = 2 }
+check_box = { kind = "fill", color = "#08090b", edge = "#898580" }
+scroll_track = { kind = "fill", color = "#00000059" }
+scroll_grabber = { kind = "fill", color = "#605a53", radius = 2 }
+rule = { kind = "bar", color = "#605a53", side = "top", size = 1 }
+sunk = { kind = "fill", color = "#00000047", edge = "#ffffff0e" }
+notice = { kind = "fill", color = "#1d1a178c", radius = 4 }
+window = [
+    { kind = "shadow", color = "#0000004d", size = 5, radius = 6 },
+    { kind = "fill", color = "#2e2a25f5", color_bottom = "#1d1a17f5", inset = 2, fades = true },
+    { kind = "image", image = "frame", corner = 10 },
+]
+title_bar = [{ kind = "fill", color = "title_bar" }, { kind = "bar", color = "outline", side = "bottom", size = 1 }]
+tab_hover = { kind = "fill", color = "#ffffff0a" }
+tab_pressed = [{ kind = "fill", color = "#ffffff12" }, { kind = "bar", color = "amber", side = "bottom", size = 2 }]
+ribbon_hover = { kind = "fill", color = "#ffffff0d" }
+ribbon_pressed = [{ kind = "fill", color = "#ffffff14" }, { kind = "bar", color = "amber", side = "bottom", size = 2 }]
+handle = [{ kind = "image", image = "button", corner = 6 }, { kind = "fill", edge = "#ffbe6ab3" }]
+menu_header = { kind = "bar", color = "outline", side = "bottom", size = 1 }
+menu_row_hover = { kind = "fill", color = "#656059bf" }
+shade = { kind = "fill", color = "#050608e6" }
+slot = { kind = "fill", color = "slot", edge = "slot_edge", radius = 3, fades = true }
+drag_source = { kind = "dash", color = "dim", dash = 4 }
+drag_target = { kind = "dash", color = "amber", dash = 4 }
+
+[theme.base.style]
+# What draws nothing itself.
+plain = {}
+label = { type = "body", color = "text" }
+title = { type = "title", color = "text" }
+note = { type = "small", color = "dim" }
+panel = { frame = "panel", padding = "pad" }
+screen = { frame = "panel", padding = "pad" }
+board = { frame = "panel", padding = "pad" }
+menu = { frame = "menu", padding = 7 }
+tooltip = { type = "body", color = "text", frame = "menu", padding = 7 }
+field_hint = { type = "body", color = "dim" }
+check_box = { frame = "check_box" }
+check_tick = { color = "amber" }
+scroll_bar = { frame = "scroll_track", padding = [3, 0] }
+scroll_bar_grabber = { frame = "scroll_grabber" }
+separator = { frame = "rule" }
+padded = { padding = 9 }
+card = { frame = "sunk", padding = "gap" }
+inset = { frame = "well_fading", padding = 0 }
+notice = { type = "body", color = "text", frame = "notice", padding = [10, 3] }
+chat_line = { type = "chat", color = "text" }
+chat_input_caret = { color = "amber" }
+window = { frame = "window", padding = 5 }
+title_bar = { frame = "title_bar" }
+window_title = { type = "window_title", color = "label" }
+ribbon_cell_closed = { color = "#b3a9988c" }
+edit_outline = { frame = "amber_edge" }
+handle = { frame = "handle" }
+menu_header = { type = "menu_header", color = "label", frame = "menu_header" }
+menu_row = { type = "body", color = "text", padding = 3, hover = { frame = "menu_row_hover" } }
+shade = { frame = "shade" }
+shade_lock = { color = "dim" }
+shade_keyhole = { color = "outline" }
+shade_status = { type = "small", color = "dim" }
+slot = { frame = "slot" }
+slot_count = { type = "count" }
+gear_slot = { frame = "sunk" }
+gear_slot_count = { type = "gear_count" }
+gear_slot_name = { type = "tiny", color = "#b3a998bf" }
+slot_selected = { frame = "amber_ring" }
+drag_source = { frame = "drag_source" }
+drag_target = { frame = "drag_target" }
+unavailable = { color = "#120f0de6" }
+unavailable_mark = { color = "dim" }
+close = { color = "text", hover = { color = "amber" } }
+title_bar_close = { color = "dim", hover = { color = "amber" } }
+
+[theme.base.style.button]
+type = "body"
+color = "text"
+padding = 8
+frame = "button"
+hover = { color = "amber", frame = "button_hover" }
+pressed = { color = "amber", frame = "button_pressed" }
+disabled = { color = "#dfdfdf80", frame = "button_pressed" }
+
+[theme.base.style.field]
+type = "body"
+color = "text"
+padding = [8, 4]
+frame = "well"
+focus = { frame = "amber_edge" }
+
+[theme.base.style.check]
+type = "body"
+color = "text"
+hover = { color = "amber" }
+hover_pressed = { color = "amber" }
+
+[theme.base.style.chat_input]
+type = "chat_entry"
+color = "text"
+padding = [6, 4]
+frame = "well"
+focus = { frame = "amber_edge" }
+
+[theme.base.style.chat_send]
+type = "chat_entry"
+color = "text"
+padding = [8, 3]
+frame = "button"
+hover = { color = "amber", frame = "button_hover" }
+pressed = { color = "amber", frame = "button_pressed" }
+disabled = { color = "#dfdfdf80", frame = "button_pressed" }
+
+[theme.base.style.tab]
+type = "small"
+color = "dim"
+hover = { color = "text", frame = "tab_hover" }
+pressed = { color = "text", frame = "tab_pressed" }
+
+[theme.base.style.ribbon_cell]
+color = "text"
+hover = { frame = "ribbon_hover" }
+pressed = { frame = "ribbon_pressed" }

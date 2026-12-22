@@ -1,0 +1,961 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RawFile",
+  "description": "One file: windows and themes by name.",
+  "type": "object",
+  "properties": {
+    "window": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/RawWindow"
+      }
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/RawTheme"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "RawWindow": {
+      "type": "object",
+      "properties": {
+        "place": {
+          "description": "`dock`: the player moves it. `center`: the server opens it.",
+          "type": "string",
+          "enum": [
+            "dock",
+            "center"
+          ]
+        },
+        "root": {
+          "description": "The top node.",
+          "type": "string",
+          "default": null
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Icon"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "min": {
+          "description": "Smallest width and height, in points.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "default": null
+        },
+        "max": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "default": null
+        },
+        "home": {
+          "description": "Where it starts, as `[x, y, width, height]`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "default": null
+        },
+        "opens": {
+          "description": "What the server sends that opens it.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Event"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "on_close": {
+          "description": "What is sent when the player closes it.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Intent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "suspends": {
+          "description": "Dock windows that are dead while this is open.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null
+        },
+        "node": {
+          "description": "The nodes by name, joined by `children` and `pages`.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/RawNode"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Icon": {
+      "description": "A small drawing; each client has its own.",
+      "type": "string",
+      "enum": [
+        "close",
+        "inventory"
+      ]
+    },
+    "Event": {
+      "description": "Something the server sends that opens and closes a window.",
+      "type": "string",
+      "enum": [
+        "bank"
+      ]
+    },
+    "Intent": {
+      "description": "What the player asks of the server. Its arguments come from where it is used.",
+      "type": "string",
+      "enum": [
+        "move_item",
+        "bank_move",
+        "item_action",
+        "drop",
+        "withdraw",
+        "bank_equip",
+        "deposit",
+        "deposit_worn",
+        "deposit_all",
+        "bank_close"
+      ]
+    },
+    "RawNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "row",
+            "column",
+            "panel",
+            "tabs",
+            "label",
+            "button",
+            "field",
+            "amount",
+            "slots"
+          ]
+        },
+        "width": {
+          "description": "Points, `\"fit\"` (the natural size) or `\"fill\"` (a share of what is left).",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RawSize"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "height": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RawSize"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "style": {
+          "description": "A style of the theme; without one, the style named after the type.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "children": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null
+        },
+        "gap": {
+          "description": "Points or a `space` name.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pages": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null
+        },
+        "titles": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Icon"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intent": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Intent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "do": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Action"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "worn_when_shown": {
+          "description": "`deposit_all` banks what is worn while this page is shown.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "clear": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "choices": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/RawChoice"
+          }
+        },
+        "bind": {
+          "description": "The items it shows.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Data"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cell": {
+          "description": "The side of a slot with its margin, in points.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "default": null
+        },
+        "across": {
+          "description": "Slots in a row, or `\"auto\"` for as many as fit.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RawAcross"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "places": {
+          "description": "A picture of where each named slot sits, a string a row, `-` for a gap.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null
+        },
+        "rows": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "default": null
+        },
+        "flush": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "drag": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Intent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "menu": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/RawEntry"
+          }
+        },
+        "search": {
+          "description": "The `field` whose text is looked for.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "tooltip_extras": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/Extra"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "RawSize": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        {
+          "$ref": "#/definitions/SizeRule"
+        }
+      ]
+    },
+    "SizeRule": {
+      "type": "string",
+      "enum": [
+        "fit",
+        "fill"
+      ]
+    },
+    "Length": {
+      "description": "Points, or the name of a `space` of the theme.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Action": {
+      "description": "What the client does by itself.",
+      "type": "string",
+      "enum": [
+        "use",
+        "examine",
+        "cancel",
+        "close"
+      ]
+    },
+    "RawChoice": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        {
+          "$ref": "#/definitions/AllWord"
+        }
+      ]
+    },
+    "AllWord": {
+      "type": "string",
+      "enum": [
+        "all"
+      ]
+    },
+    "Data": {
+      "description": "Items the server keeps the client told of.",
+      "type": "string",
+      "enum": [
+        "inventory.slots",
+        "equipment.slots",
+        "bank.slots"
+      ]
+    },
+    "RawAcross": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        {
+          "$ref": "#/definitions/AutoWord"
+        }
+      ]
+    },
+    "AutoWord": {
+      "type": "string",
+      "enum": [
+        "auto"
+      ]
+    },
+    "RawEntry": {
+      "type": "object",
+      "properties": {
+        "verb": {
+          "description": "The words before the item's name; `{action}` is the item's own action.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "intent": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Intent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "do": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Action"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "amounts": {
+          "description": "The `amount` node that says how many.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "first_when_shown": {
+          "description": "First in the menu while this page is shown.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "Condition": {
+      "description": "When a menu has an entry.",
+      "type": "string",
+      "enum": [
+        "wearable"
+      ]
+    },
+    "Extra": {
+      "description": "What a tooltip adds under the item's name.",
+      "type": "string",
+      "enum": [
+        "restores",
+        "gear_compare"
+      ]
+    },
+    "RawTheme": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "`#rrggbb` or `#rrggbbaa`.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "space": {
+          "description": "Distances in points.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "default": {}
+        },
+        "type": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/RawFont"
+          }
+        },
+        "frame": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/RawFrame"
+          }
+        },
+        "style": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/RawStyle"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "RawFont": {
+      "type": "object",
+      "properties": {
+        "face": {
+          "description": "A typeface; each client has its own file.",
+          "type": "string",
+          "enum": [
+            "inter",
+            "barlow_condensed_semibold",
+            "plex_mono"
+          ]
+        },
+        "size": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": null
+        },
+        "tracking": {
+          "description": "Extra points between letters.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "caps": {
+          "description": "Everything in capitals.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "outline": {
+          "description": "The width of a line round each letter, in points.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "default": null
+        },
+        "outline_color": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "RawFrame": {
+      "description": "One layer, or several from the bottom up.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RawLayer"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RawLayer"
+          }
+        }
+      ]
+    },
+    "RawLayer": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "fill",
+            "shadow",
+            "image",
+            "bar",
+            "dash"
+          ]
+        },
+        "inset": {
+          "description": "Points in from the edge.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "default": null
+        },
+        "fades": {
+          "description": "Fainter with the player's window opacity.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "color": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "color_bottom": {
+          "description": "Makes a gradient, `color` at the top.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "edge": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "width": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "default": null
+        },
+        "radius": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "default": null
+        },
+        "size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "default": null
+        },
+        "image": {
+          "description": "A picture's name; each client has its own files.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "corner": {
+          "description": "The part of the picture that is a corner and is not stretched, in points.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "default": null
+        },
+        "side": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Side"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dash": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "Side": {
+      "type": "string",
+      "enum": [
+        "top",
+        "bottom",
+        "left",
+        "right"
+      ]
+    },
+    "RawStyle": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "color": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "frame": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RawPadding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hover": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RawLook"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pressed": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RawLook"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hover_pressed": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RawLook"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "disabled": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RawLook"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "focus": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RawLook"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "RawPadding": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Length"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Length"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "RawLook": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "color": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "frame": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RawPadding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

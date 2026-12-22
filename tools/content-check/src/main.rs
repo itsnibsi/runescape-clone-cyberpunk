@@ -15,6 +15,7 @@ use diag::{Category, Diagnostic, from_errors};
 use shared::content::{Content, Defs, IdLock, Kind, LOCK_FILE, load_defs};
 use shared::map::load_maps;
 use shared::map_edit::{FileStyle, write_square};
+use shared::ui::load_ui;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -236,6 +237,9 @@ fn run(
             let content = Content::load(root).map_err(from_errors)?;
             let map = load_maps(root, &content.defs).map_err(from_errors)?;
             let mut problems = scripts::problems(root, &content);
+            if let Err(errors) = load_ui(root, &content.defs.containers) {
+                problems.extend(from_errors(errors));
+            }
             problems.extend(schemas::problems(root));
             problems.extend(assets::problems(root));
             problems.extend(assets::missing_models(root, &content.defs));

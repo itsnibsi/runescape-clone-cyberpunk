@@ -87,6 +87,17 @@ pub fn check_steps(root: &Path) -> Vec<Step> {
             .to_vec(),
             ..step("taplo-zones", "taplo", &[], true)
         },
+        Step {
+            args: [
+                "check",
+                "--schema",
+                &schema("ui.schema.json"),
+                "content/ui/**/*.toml",
+            ]
+            .map(String::from)
+            .to_vec(),
+            ..step("taplo-ui", "taplo", &[], true)
+        },
         step(
             "stylua",
             "stylua",
@@ -167,7 +178,7 @@ pub fn advice(name: &str) -> Option<&'static str> {
             "ids, typings or schemas out of date: `cargo run -p content-check -- --write`; anything else: the file and line above"
         }
         "taplo" => "run `taplo fmt <file>` on the files above",
-        "taplo-schema" | "taplo-zones" => {
+        "taplo-schema" | "taplo-zones" | "taplo-ui" => {
             "the field above does not fit content/schemas; if you changed a Rust type, `cargo run -p content-check -- --write`"
         }
         "stylua" => "run `stylua content/scripts/server`",
@@ -466,6 +477,7 @@ mod tests {
                 "taplo",
                 "taplo-schema",
                 "taplo-zones",
+                "taplo-ui",
                 "stylua",
                 "luau-lsp",
                 "deny"

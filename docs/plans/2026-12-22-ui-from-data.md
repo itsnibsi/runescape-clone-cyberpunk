@@ -1,5 +1,5 @@
 ---
-status: approved
+status: in-progress
 milestone: m3
 depends: [2026-12-21-editor-suite.md]
 updated: 2026-12-22
@@ -52,3 +52,5 @@ A second renderer, a restyle, scripting in the interface, text over heads and ot
 
 ## Log
 - 2026-12-22: spec done; parked behind the map editor before step 1.
+- 2026-12-22: step 1 done. `shared::ui`, the schema and the checks, with today's look, the bank and the inventory as real files in
+  `content/ui`. Writing them showed a gap: widgets with parts of their own look. A part is now its own style. Next: step 2.

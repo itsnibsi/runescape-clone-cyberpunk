@@ -18,7 +18,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   "appears when" works in the game (`design/maps.md`). Next there: step 4, the skyline.
 - New direction 2026-12-22: **the Dead Tower** (`world/tower/pitch.md`, draft content in `world/tower/content.md`);
   engine work in `plans/2026-12-22-tower-engine.md`.
-- Parked: the interface as data (`plans/2026-12-22-ui-from-data.md`) and client performance.
+- **The interface as data** (`plans/2026-12-22-ui-from-data.md`): step 1 done (format, checks, `content/ui`); next is step 2,
+  the theme. Parked: client performance.
 - **Developer tools** (`plans/2026-12-22-dev-tools.md`): built, newest on `feat/android-demo`; Claude played the tour (`playtest.md`, first section), your own is still welcome.
 - Active plans: map editor, tower engine (rework and editor suite are their umbrellas).
 - **Neon rework, 2026-12-22** (`feat/neon-rework`, on top of `rework/fresh-start`): new models for the whole world, every town rebuilt and
@@ -33,7 +34,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 ## Last session
 2026-12-22: developer tools (`plans/2026-12-22-dev-tools.md`, branch `feat/dev-tools` on top of `feat/neon-rework`): map editor release 2,
 "appears when", a data editor with scripts (`F6`), `F5` from an edit to playing it, live reload of data, maps and scripts, errors with
-line and suggestion, checks that run side by side. Then loose ends: a race in the gear restart test (it failed CI on Ubuntu), plan statuses, bank and shops in the playtest pack. The game is called Last Neon everywhere. Pick up at `plans/2026-12-22-ui-from-data.md`, step 1.
+line and suggestion, checks that run side by side. Then loose ends: a race in the gear restart test (it failed CI on Ubuntu), plan statuses, bank and shops in the playtest pack. The game is called Last Neon everywhere. Pick up at `plans/2026-12-22-ui-from-data.md`, step 2.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
 86 items, 230 NPCs, 788 objects, 43 recipes, 3 quests, 11 abilities, 8 shops, 156 map squares, 12 Luau scripts.

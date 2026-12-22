@@ -72,7 +72,7 @@ through `ContentLibrary` (`client-ext`). An NPC's `model` is a scene or glTF und
 
 ## Schemas for the content TOML
 `content/schemas/data.schema.json` (any file under `content/data/`) and `zones.schema.json` are generated from the Rust types by
-`cargo run -p content-check -- --write` and must be committed with the change (a plain check fails when stale). `studio check` validates
+`cargo run -p content-check -- --write`, like `ui.schema.json` (`content/ui`, `ui-format.md`), and must be committed with the change (a plain check fails when stale). `studio check` validates
 the real content against them with `taplo check --schema`. In an editor with Even Better TOML, associate them in the workspace
 settings: `"evenBetterToml.schema.associations": {"content/data/.*\\.toml": "content/schemas/data.schema.json", "content/zones\\.toml": "content/schemas/zones.schema.json"}`
 (ADR 0022). By hand: `taplo check --schema file:///<abs path>/content/schemas/data.schema.json "content/data/**/*.toml"`.

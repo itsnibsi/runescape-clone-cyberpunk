@@ -1,0 +1,57 @@
+# The bank (docs/design/ui-format.md). The client still builds this window in GDScript: it is
+# drawn from here from step 4 of docs/plans/2026-12-22-ui-from-data.md.
+
+[window.bank]
+place = "center"
+root = "frame"
+opens = "bank"
+on_close = "bank_close"
+suspends = ["inventory", "equipment"]
+
+[window.bank.node]
+frame = { type = "panel", style = "board", gap = "gap", children = ["head", "body"] }
+head = { type = "row", gap = "tight", children = ["heading", "shut"] }
+heading = { type = "label", style = "title", text = "Bank", width = "fill" }
+shut = { type = "button", icon = "close", do = "close" }
+body = { type = "row", gap = "pad", children = ["store", "side"] }
+store = { type = "column", gap = "tight", children = ["search", "stored", "picks"] }
+search = { type = "field", text = "Search the bank", clear = true }
+picks = { type = "amount", text = "Amount", choices = [1, 5, 10, "all"], height = 34 }
+side = { type = "column", gap = "tight", children = ["pages", "bank_all"] }
+pages = { type = "tabs", pages = ["carried", "gear"], titles = ["Inventory", "Equipment"], height = "fill" }
+bank_all = { type = "button", text = "Deposit all", intent = "deposit_all", worn_when_shown = "gear", height = 34 }
+
+[window.bank.node.stored]
+type = "slots"
+bind = "bank.slots"
+cell = 40
+across = 12
+rows = 8
+height = "fill"
+flush = true
+search = "search"
+drag = "bank_move"
+menu = [
+    { verb = "Withdraw", intent = "withdraw", amounts = "picks" },
+    { verb = "{action}", intent = "bank_equip", when = "wearable", first_when_shown = "gear" },
+    { do = "examine" },
+    { do = "cancel" },
+]
+
+[window.bank.node.carried]
+type = "slots"
+bind = "inventory.slots"
+cell = 40
+across = 4
+rows = 7
+flush = true
+drag = "move_item"
+menu = [{ verb = "Deposit", intent = "deposit", amounts = "picks" }, { do = "examine" }, { do = "cancel" }]
+
+[window.bank.node.gear]
+type = "slots"
+style = "gear_slot"
+bind = "equipment.slots"
+cell = 48
+menu = [{ verb = "Deposit", intent = "deposit_worn" }, { do = "examine" }, { do = "cancel" }]
+places = ["- head pocket", "back neck ammo", "main_hand body off_hand", "- legs -", "hands feet ring"]

@@ -13,6 +13,7 @@ use serde_json::{Map, Value, json};
 pub const SCHEMA_DIR: &str = "schemas";
 pub const DATA_SCHEMA_FILE: &str = "data.schema.json";
 pub const ZONES_SCHEMA_FILE: &str = "zones.schema.json";
+pub const UI_SCHEMA_FILE: &str = "ui.schema.json";
 
 fn generator() -> SchemaGenerator {
     // Draft 7 is what taplo understands best.
@@ -66,6 +67,11 @@ pub fn data_schema() -> String {
 /// `content/zones.toml`.
 pub fn zones_schema() -> String {
     pretty(&serde_json::to_value(crate::zones::schema()).expect("a schema is JSON"))
+}
+
+/// A file under `content/ui`.
+pub fn ui_schema() -> String {
+    pretty(&serde_json::to_value(crate::ui::schema()).expect("a schema is JSON"))
 }
 
 fn pretty(value: &Value) -> String {

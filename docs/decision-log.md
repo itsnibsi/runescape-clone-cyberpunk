@@ -181,3 +181,5 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
 - **Trees that hide you outside the City fade** (the user's yes, 2026-12-22). This reverses the user's call of 2026-12-16, when a large
   hole opened over the player and you were to turn the camera instead. Now a whole tree goes to 15%, only while it hides you or who
   you fight, and Graphics can turn it off. **Revisit if** it feels restless on a walk through the woods.
+- **A part of a widget with its own look is its own style** (`check_tick`, `slot_count`; `design/ui-format.md`), found by writing today's
+  look as a file. The other way was more keys on every style. **Revisit if** the editor (step 7) finds the list of styles too long.

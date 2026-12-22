@@ -1,6 +1,7 @@
 # The interface format: `content/ui`
 
-Status: design for step 1 of `docs/plans/2026-12-22-ui-from-data.md`; nothing here is built yet. Decision: ADR 0033.
+Status: step 1 of `docs/plans/2026-12-22-ui-from-data.md` is built: `shared::ui` reads and checks the files, `content-check`
+runs it. The client does not draw from them yet (steps 2, 4, 5). Decision: ADR 0033.
 It holds what the **bank and inventory windows** and the **whole of today's look** need. A widget, key, data name or
 intent is added with the first window that needs it (grid, fixed, list, meter, icon, scroll, theme inheritance, ...).
 
@@ -18,6 +19,8 @@ editor point at a node by name.
 | `max` | optional | forbidden |
 | `opens`, `on_close` (the intent sent when the player closes it) | forbidden | required |
 | `suspends` (dock windows shaded and dead while this is open) | forbidden | optional |
+
+A dock window that has no file yet can be named in `suspends` while it is in `NOT_YET_FILES` (`shared/src/ui/window.rs`).
 
 `opens` is a closed list of data events; today `bank` (`BankOpened` opens, `BankClosed` closes). Opening also scrolls to
 the top, shuts the context menu and ends Use. Several `suspends` add up. While `shop_panel.gd` is hand-written,
@@ -102,12 +105,17 @@ Client actions (`do`): `use` (select a carried item; only on `inventory.slots`),
 A theme replaces the colours and `_build` of `ui_theme.gd`; hand-written panels read its colours by name. One theme,
 `base`, until step 6. It has `color`, `space`, `type`, `frame`, `style` tables, and **must define every name below**.
 - A colour is a `color` name or `#rrggbb[aa]`. Padding is a number, a `space` name or `[x, y]`.
-- `type` = `{ face, size, tracking, caps }`. A `frame` is one layer or a list drawn bottom to top, each with `kind` and
+- `type` = `{ face, size, tracking, caps, outline, outline_color }` (an outline of so many points round each letter). A `frame` is one layer or a list drawn bottom to top, each with `kind` and
   optional `inset` and `fades` (the player's window opacity multiplies its alpha):
   `fill` (`color`, `color_bottom` for a top-to-bottom gradient; `edge`, `width`, `radius`), `shadow` (`color`, `size`, `radius`),
   `image` (`image`, `corner`, sides tiled), `bar` (`color`, `side`, `size`), `dash` (`color`, `dash`, `width`).
 - `style` = `{ type, color, frame, padding }` plus the states `hover`, `pressed`, `hover_pressed`, `disabled`, `focus`
-  with the same keys. A node's `style` picks one, else the style named after its type (`label`, `button`, ...).
+  with the same keys. What a state leaves out is as in the plain form; `hover_pressed` left out is `pressed`. A `focus` frame
+  is drawn over the plain one, the others take its place.
+- A part of a widget that is drawn its own way is **its own style**, `<style>_<part>`: `check_box` and `check_tick`,
+  `field_hint` (the placeholder), `slot_count`, `scroll_bar_grabber`. How big and where the part is, is the widget's. `plain` draws
+  nothing; it is what `row`, `column` and `tabs` use. An `amount` uses `label`, `slots` use `slot`.
+- A node's `style` picks one, else the style named after its type (`label`, `button`, ...).
 
 ```toml
 [theme.base.color]
@@ -137,7 +145,8 @@ ffe060, `name_object` 6ad8e0, `name_item` ffa04a, `count_1` ffe673, `count_100k`
 80c4ff, `count_1t` cca1ff, `missing` ff00ff. **Space:** `tight` 4, `gap` 8, `pad` 14. **Faces:** `inter`,
 `barlow_condensed_semibold`, `plex_mono`.
 
-**Styles** and today's values (the `base` theme; `#` colours as written):
+**Styles** and today's values. `content/ui/base.toml` is the full list, with the parts; the closed list is `STYLES` in
+`shared/src/ui/theme.rs`:
 | Style | Look |
 |---|---|
 | `label`; `title`; `note` | inter 14 text; barlow 18; inter 12 dim |
@@ -266,10 +275,11 @@ menu = [
 **One difference to accept or reverse:** the bank now offers banked food "Eat", wired to `BankEquip`; `wearable` drops it.
 
 ## `shared::ui` and the Godot bridge
-`load_ui(content, containers) -> Result<Ui, Vec<ContentError>>`: `Ui` holds windows and themes by id, a window its nodes
-in a `BTreeMap` by name, each with its source file; **equality is by name and value**, never by file order. Each node is
+`load_ui(root, containers) -> Result<Ui, Vec<ContentError>>`: `Ui` holds windows and themes by id, a window its nodes
+in a `BTreeMap` by name, and which file each is in; **equality is by name and value**, never by file order. Each node is
 read as one raw struct with every key optional, then checked per type, so the message is "`cell` is not a key of
-`label`". `Widget`, `Data`, `Intent` are closed enums; `resolve_menu` (order, amounts, `when`) is written once.
+`label`". `Widget`, `Data`, `Intent` are closed enums. Still to come, with the bank (step 4): `resolve_menu` (order, amounts,
+`when`), written once, and the bridge below.
 - `ContentLibrary.load_ui(path) -> bool`, `ui_error()`, `ui_window(id)` (`{place, root, nodes: {name: {type, ...}}, ...}`,
   defaults filled in), `ui_theme(id)` (tokens substituted; colours as `Color`, frames as layer lists, padding as four
   numbers), `ui_menu(window, node, {item, slot, actions, wearable, amount, shown})` →
@@ -289,8 +299,8 @@ read as one raw struct with every key optional, then checked per type, so the me
 
 **Checks** (`content-check`): the tables above (required, forbidden and exactly-one keys); ids unique, each in one file;
 every node reached once from `root`; only containers have children; names (data, intent, style, colour, `do`, event)
-exist and fit where used; `search`, `amounts`, `worn_when_shown`, `first_when_shown` point at the right type; `places`
-names each of the container's slots exactly once; `suspends` names dock windows; `base` defines every built-in name.
+exist in every theme and fit where used; `search`, `amounts`, `worn_when_shown`, `first_when_shown` point at the right type; `places`
+names each of the container's slots exactly once; `suspends` names dock windows; every theme defines every built-in name, and there is a `base`.
 
 ## Hot reload
 In developer builds the client watches `content/ui` and reloads between frames. All files load together; on any error the
