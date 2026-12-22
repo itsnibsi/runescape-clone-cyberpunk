@@ -808,10 +808,330 @@ def wreck_av():
     return m.pop()
 
 
+# -- flying ----------------------------------------------------------------------------------------------------------
+def pod(m, at, r, h, paint, glow="cyan", sides=10):
+    """A lift duct: an open ring with a glowing floor to it, a hub and a spoke across the mouth."""
+    x, y, z = at
+    m.cyl((x, y, z), r, h, paint, sides=sides, cap=False)
+    m.cyl((x, y, z), r * 0.8, h * 1.02, "black", sides=sides, cap=False)
+    m.cyl((x, y, z - h * 0.3), r * 0.8, h * 0.08, "glow:%s*3" % glow, sides=sides)
+    m.box((x, y, z + h * 0.32), (r * 1.8, r * 0.14, h * 0.1), "steel", 0)
+    m.cyl((x, y, z + h * 0.34), r * 0.22, h * 0.24, "gunmetal", sides=6)
+
+
+def lamps(m, x, front, back, z, size=0.5):
+    """Head and tail lamps in pairs, each with its own faint glow."""
+    for s in (-1, 1):
+        m.box((s * x, front, z), (0.26, 0.07, 0.09), "glow:warm*4", 0)
+        flare(m, (s * x, front - 0.06, z), size, "warm", 0.16)
+        m.box((s * x, back, z + 0.04), (0.32, 0.07, 0.07), "glow:red*3", 0)
+        flare(m, (s * x, back + 0.06, z + 0.04), size * 0.8, "red", 0.14)
+
+
+def _av_car(m, paint, roof, skirt):
+    """The shared flying car: a pointed hull, a glass bubble, four ducts on stubs."""
+    loft(m, [cross_y(*v) for v in [(-2.5, 0.3, -0.12, 0.26, 0.04), (-1.9, 0.78, -0.38, 0.62, 0.16),
+                                   (-0.8, 0.95, -0.45, 0.78, 0.26), (1.1, 0.95, -0.45, 0.8, 0.3),
+                                   (2.2, 0.8, -0.3, 0.68, 0.32), (2.45, 0.66, -0.16, 0.56, 0.26)]], paint,
+         pick=lambda i, k: skirt if k in (0, 4, 5) else None)
+    loft(m, [cross_y(*v) for v in [(-1.45, 0.62, 0.18, 0.5, 0.24), (-0.65, 0.75, 0.24, 0.52, 0.72),
+                                   (0.5, 0.76, 0.26, 0.54, 0.74), (1.35, 0.7, 0.28, 0.5, 0.42)]], "glass",
+         cap=(False, False), pick=lambda i, k: (roof if i == 1 else "glass") if k == 2 else ("" if k == 5 else "glass"))
+    for s in (-1, 1):
+        m.rod((s * 0.53, -0.65, 0.72), (s * 0.55, 0.5, 0.74), 0.035, roof, 4)
+        m.rod((s * 0.63, -1.42, 0.22), (s * 0.53, -0.65, 0.72), 0.03, roof, 4)
+        m.rod((s * 0.79, -0.08, 0.26), (s * 0.54, -0.08, 0.74), 0.03, roof, 4)
+        for y in (-1.45, 1.55):
+            m.box((s * 0.98, y, -0.2), (0.4, 0.34, 0.1), "gunmetal", 0)
+            pod(m, (s * 1.28, y, -0.18), 0.4, 0.3, paint)
+        m.box((s * 0.55, 2.2, 0.55), (0.06, 0.55, 0.45), paint, 0, turn=(0, s * 22, 0))
+    m.box((0, 2.47, 0.05), (1.0, 0.06, 0.2), "black", 0)
+    for x in (-0.28, 0.28):
+        m.cyl((x, 2.48, 0.05), 0.13, 0.1, "glow:cyan*3", "y", 8)
+    lamps(m, 0.42, -2.5, 2.5, -0.02)
+
+
+def av_sedan():
+    """A commuter's lifter, someone's pride, one panel from a different one."""
+    m = nk.Model("av_sedan", 31, grime=0, ao=False)
+    _av_car(m, "paint_purple", "paint_purple", "panels_dark")
+    m.box((0.81, 0.35, 0.02), (0.03, 0.8, 0.3), "paint_grey", 0)
+    m.box((0, 0.1, 0.77), (0.5, 0.7, 0.05), "panels_dark", 0)
+    m.box((0, -1.9, 0.19), (0.1, 0.9, 0.03), "glow:violet*2", 0, turn=(10, 0, 0))
+    return m
+
+
+def av_taxi():
+    """The city cab that flies: yellow, chequered, its lamp on."""
+    m = nk.Model("av_taxi", 32, grime=0, ao=False)
+    _av_car(m, "paint_yellow", "paint_yellow", "paint_black")
+    for s in (-1, 1):
+        for i in range(12):
+            m.box((s * 0.945, -0.65 + i * 0.14, -0.08 + (i % 2) * 0.11), (0.02, 0.14, 0.11), "paint_black", 0)
+    m.box((0, 0.0, 0.8), (0.75, 0.3, 0.08), "plastic_black", 0)
+    m.box((0, 0.0, 0.93), (0.62, 0.22, 0.18), "glow:amber*4", 0)
+    m.box((0, 0.0, 1.04), (0.68, 0.26, 0.05), "plastic_black", 0)
+    flare(m, (0, 0, 0.93), 0.9, "amber", 0.2)
+    m.sign("way_market", (0.96, 0.95, -0.08), width=0.9, facing="+x", housing=None, power=1.0)
+    m.sign("way_market", (-0.96, 0.95, -0.08), width=0.9, facing="-x", housing=None, power=1.0)
+    return m
+
+
+def av_police():
+    """A watch cruiser still on its round: white over blue, a red and blue bar, two lenses underneath."""
+    m = nk.Model("av_police", 33, grime=0, ao=False)
+    m.push((0, 0, 0), 0, 1.18)
+    _av_car(m, "paint_white", "paint_blue", "paint_blue")
+    m.box((0, 0.0, 0.79), (1.15, 0.28, 0.07), "plastic_black", 0)
+    for s, c in ((-1, "red"), (1, "blue")):
+        m.box((s * 0.36, 0.0, 0.89), (0.44, 0.24, 0.14), "pulse:%s*6" % c, 0)
+        flare(m, (s * 0.42, 0, 0.91), 1.2, c, 0.22)
+        m.box((s * 0.955, 0.1, -0.02), (0.02, 1.7, 0.14), "paint_blue", 0)
+        m.sign("hazard", (s * 0.98, 1.0, -0.05), width=0.5, facing="+x" if s > 0 else "-x", housing=None, power=0)
+    m.box((0, -1.75, 0.2), (0.7, 0.55, 0.04), "paint_blue", 0, turn=(12, 0, 0))
+    m.box((0, -2.55, -0.12), (0.9, 0.12, 0.1), "gunmetal", 0)
+    m.ball((0, -1.5, -0.48), 0.18, "black", 8, 4)
+    m.cyl((0, -1.67, -0.5), 0.07, 0.04, "glow:white*4", "y", 8)
+    m.rod((0.3, 1.9, 0.3), (0.3, 2.3, 0.95), 0.012, "black", 3)
+    return m.pop()
+
+
+def av_hauler():
+    """A freight lifter: a stubby cab, a ribbed box under its spine, four fat ducts."""
+    m = nk.Model("av_hauler", 34, grime=0, ao=False)
+    loft(m, [cross_y(*v) for v in [(-5.5, 0.7, -0.7, 0.55, 0.1), (-4.9, 1.25, -1.1, 0.95, 0.75),
+                                   (-3.4, 1.3, -1.15, 1.05, 0.95)]], "paint_orange")
+    m.box((0, -5.02, 0.38), (1.8, 0.08, 0.6), "glass", 0, turn=(-32, 0, 0))
+    for s in (-1, 1):
+        m.box((s * 1.22, -4.4, 0.25), (0.08, 0.8, 0.45), "glass", 0, turn=(0, -s * 10, 0))
+    m.box((0, 0.7, 0.95), (1.1, 8.2, 0.45), "gunmetal", 0.08)
+    m.box((0, 0.6, -0.45), (2.6, 6.6, 2.2), "corrugated_blue", 0.06)
+    for y in (-2.65, -0.45, 1.75, 3.9):
+        m.box((0, y, -0.45), (2.72, 0.16, 2.3), "gunmetal", 0)
+    m.box((1.32, 2.8, -0.2), (0.05, 1.7, 1.4), "corrugated_rust", 0)
+    m.box((-1.32, -1.5, -0.9), (0.05, 1.5, 0.9), "panels_olive", 0)
+    for s, f in ((1, "+x"), (-1, "-x")):
+        m.sign("shop_general", (s * 1.37, 0.65, 0.0), width=2.0, facing=f, housing=None, power=0.8)
+        for y in (-2.9, 4.1):
+            m.box((s * 1.6, y, 0.8), (1.6, 0.6, 0.2), "gunmetal", 0)
+            pod(m, (s * 2.65, y, 0.7), 1.0, 0.75, "paint_orange", sides=12)
+        flare(m, (s * 3.7, -2.9, 0.75), 0.7, "red" if s > 0 else "green", 0.3)
+        m.box((s * 3.68, -2.9, 0.75), (0.08, 0.2, 0.14), "pulse:%s*5" % ("red" if s > 0 else "green"), 0)
+    m.box((0, 4.95, 0.7), (1.4, 0.5, 0.8), "paint_grey", 0.1)
+    for x in (-0.4, 0.4):
+        m.cyl((x, 5.3, 0.7), 0.28, 0.25, "black", "y", 10)
+        m.cyl((x, 5.43, 0.7), 0.2, 0.03, "glow:amber*4", "y", 10)
+    lamps(m, 0.55, -5.52, 5.45, -0.35, 0.8)
+    m.cyl((0, -3.6, 1.05), 0.12, 0.2, "pulse:amber*5", sides=8)
+    return m
+
+
+def av_barge():
+    """A slow freight barge: a deck of containers, a wheelhouse aft, HALCYON bright down both flanks."""
+    m = nk.Model("av_barge", 35, grime=0, ao=False)
+    loft(m, [cross_y(*v) for v in [(-13.0, 0.9, -1.0, 1.6, 0.4), (-10.5, 2.3, -2.6, 3.0, 0.3),
+                                   (10.5, 2.3, -2.6, 3.0, 0.3), (13.0, 1.8, -1.8, 2.5, 0.5)]], "corrugated_rust",
+         pick=lambda i, k: "paint_black" if k == 5 else ("gunmetal" if k == 2 else None))
+    colours = ["corrugated_blue", "corrugated_ochre", "corrugated_green", "corrugated_rust", "corrugated", "paint_red"]
+    for i, y in enumerate((-9.0, -5.9, -2.8, 0.3, 3.4)):
+        for x in (-1.35, 1.35):
+            high = 2.0 if (i + (x > 0)) % 3 else 1.1
+            m.box((x, y + m.rng.uniform(-0.15, 0.15), 0.3 + high / 2), (2.45, 2.9, high), colours[(i * 2 + (x > 0)) % 6], 0)
+    m.box((0, 8.6, 1.5), (3.4, 3.2, 2.4), "paint_white", 0.15)
+    m.box((0, 6.98, 2.1), (3.0, 0.08, 0.7), "glow:warm*2", 0)
+    for x in (-0.75, 0, 0.75):
+        m.box((x, 6.93, 2.1), (0.1, 0.06, 0.75), "paint_white", 0)
+    m.box((0, 8.8, 2.85), (3.8, 3.6, 0.2), "paint_grey", 0)
+    m.rod((0.8, 9.6, 2.9), (0.8, 9.6, 5.2), 0.09, "galv", 4)
+    m.box((0.8, 9.6, 5.3), (0.25, 0.25, 0.25), "pulse:red*6", 0)
+    flare(m, (0.8, 9.6, 5.3), 1.4, "red", 0.25)
+    for s, f in ((1, "+x"), (-1, "-x")):
+        m.sign("board_halcyon", (s * 3.3, -1.0, -0.55), width=9.6, facing=f, housing="gunmetal", power=1.5, depth=0.25)
+        for y in (-4.8, 2.8):
+            m.box((s * 3.0, y, -0.6), (0.5, 0.3, 0.3), "gunmetal", 0)
+        for y, z in ((-10.6, 0.45), (10.6, 0.45)):
+            c = "red" if s > 0 else "green"
+            m.box((s * 3.08, y, z), (0.2, 0.4, 0.25), "glow:%s*6" % c, 0)
+            flare(m, (s * 3.3, y, z), 1.6, c, 0.22)
+        for y in (-7.5, 7.5):
+            pod(m, (s * 4.1, y, -1.4), 1.25, 0.9, "paint_orange", "amber", 10)
+            m.box((s * 2.95, y, -1.3), (0.7, 0.8, 0.45), "gunmetal", 0)
+        m.rod((s * 2.9, -10.4, 0.9), (s * 2.9, 6.8, 0.9), 0.06, "galv", 3)
+        m.cyl((s * 1.1, 13.1, -0.6), 0.75, 0.5, "black", "y", 10)
+        m.cyl((s * 1.1, 13.37, -0.6), 0.55, 0.05, "glow:cyan*3", "y", 10)
+        m.box((s * 0.8, -12.95, -0.2), (0.45, 0.15, 0.22), "glow:warm*5", 0)
+        flare(m, (s * 0.8, -13.15, -0.2), 1.3, "warm", 0.16)
+    return m
+
+
+ENVELOPE = [(-20.0, 0.4, 0.0), (-18.2, 3.6, 0.0), (-14.0, 6.0, -0.1), (-8.0, 7.0, -0.25), (-2.0, 6.9, -0.55),
+            (4.0, 6.5, -0.35), (10.0, 5.2, 0.0), (15.0, 3.4, 0.25), (19.0, 1.4, 0.4), (20.0, 0.3, 0.45)]
+
+
+def _envelope(y):
+    """Radius and sag of the blimp at `y`."""
+    for (y0, r0, z0), (y1, r1, z1) in zip(ENVELOPE, ENVELOPE[1:]):
+        if y0 <= y <= y1:
+            t = (y - y0) / (y1 - y0)
+            return r0 + (r1 - r0) * t, z0 + (z1 - z0) * t
+    return 0.0, 0.0
+
+
+def _banner(m, name, side, y0, y1, low, high, power=1.4, columns=8, rows=4):
+    """A cell of the sign atlas stretched over the blimp's flank, between two angles above and below the middle."""
+    cell, size = nk.ATLAS["cells"][name], nk.ATLAS["size"]
+    u0, u1 = cell["x"] / size, (cell["x"] + cell["w"]) / size
+    v1, v0 = 1 - cell["y"] / size, 1 - (cell["y"] + cell["h"]) / size
+    colour = (power / 4, 0.37, 1.0)
+
+    def point(i, j):
+        y = y0 + (y1 - y0) * (i / columns if side > 0 else 1 - i / columns)
+        a = math.radians(low + (high - low) * j / rows)
+        r, z = _envelope(y)
+        r += 0.14
+        return (side * math.cos(a) * r, y, z + math.sin(a) * r)
+
+    for i in range(columns):
+        for j in range(rows):
+            quad = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            uvs = [(u0 + (u1 - u0) * a / columns, v0 + (v1 - v0) * b / rows) for a, b in quad]
+            y = (y0 + y1) / 2
+            face_out(m, [point(a, b) for a, b in quad], (0, y, _envelope(y)[1]), colour, None, True, "nk_sign", uvs)
+
+
+def blimp():
+    """An advertising blimp that has not been serviced in years: patched, sagging, still selling CONCORD."""
+    m = nk.Model("blimp", 36, grime=0, ao=False)
+    sides = 14
+    patches = {}
+
+    def patch(i, k):
+        if (i, k) not in patches:
+            roll = m.rng.random()
+            patches[(i, k)] = ("tarp_blue" if roll < 0.07 else "tarp_orange" if roll < 0.11 else "cloth_cream" if roll < 0.19
+                               else "paint_grey" if roll < 0.32 else "panels_white" if roll < 0.55 else None)
+        return patches[(i, k)]
+
+    loft(m, [ring((0, y, z), r, sides, "y") for y, r, z in ENVELOPE], "composite", pick=patch)
+    for y, r, z in ENVELOPE[2:8:2]:  # the seams the frame shows through
+        pts = ring((0, y, z), r + 0.04, sides, "y")
+        for a, b in zip(pts, pts[1:] + pts[:1]):
+            m.rod(a, b, 0.07, "paint_grey", 3, cap=False)
+    for side in (-1, 1):
+        _banner(m, "board_concord", side, -12.5, 5.5, -30, 42, 1.1)
+    for ang in (0, 90, 180, 270):  # tail fins; one torn short
+        a = math.radians(ang + 45)
+        out, up = math.cos(a), math.sin(a)
+        reach = 3.4 if ang == 90 else 4.8
+        pts = [(out * 2.6, 13.0, up * 2.6), (out * (2.6 + reach), 17.5, up * (2.6 + reach)),
+               (out * (2.4 + reach), 19.6, up * (2.4 + reach)), (out * 0.9, 19.0, up * 0.9)]
+        colour, uv, lit = m.surface("paint_red" if ang in (0, 180) else "composite")
+        side = Vector((-up, 0, out)) * 0.14
+        for s in (-1, 1):
+            m.face([Vector(p) + side * s for p in (pts if s > 0 else pts[::-1])], colour, uv, lit)
+        for p, q in zip(pts, pts[1:] + pts[:1]):
+            m.rod(p, q, 0.17, "paint_grey", 4)
+    # gondola
+    loft(m, [cross_y(*v) for v in [(-9.0, 0.5, -9.0, 0.9, -7.7), (-7.8, 1.3, -9.4, 1.6, -7.2), (-2.0, 1.3, -9.5, 1.6, -7.3),
+                                   (-0.8, 0.8, -9.0, 1.1, -7.5)]], "paint_grey")
+    for s in (-1, 1):
+        for i in range(5):
+            m.box((s * 1.56, -7.2 + i * 1.2, -8.1), (0.06, 0.75, 0.55), "glow:warm*2" if i != 2 else "glass", 0)
+        for y in (-7.6, -1.6):
+            m.rod((s * 1.3, y, -7.4), (s * 2.6, y, -6.2), 0.09, "galv", 4)
+        m.rod((s * 1.5, -3.0, -8.6), (s * 3.3, -2.6, -8.6), 0.12, "gunmetal", 4)
+        m.cyl((s * 3.5, -2.6, -8.6), 0.6, 1.3, "paint_orange", "y", 10)
+        m.box((s * 3.5, -1.85, -8.6), (0.15, 0.08, 2.2), "gunmetal", 0, turn=(0, s * 35, 0))
+        c = "red" if s > 0 else "green"
+        r, z = _envelope(-8)
+        m.box((s * (r + 0.15), -8.0, z), (0.35, 0.6, 0.35), "pulse:%s*6" % c, 0)
+        flare(m, (s * (r + 0.4), -8.0, z), 2.2, c, 0.22)
+    m.box((0, 19.9, 0.45), (0.3, 0.6, 0.3), "glow:white*6", 0)
+    flare(m, (0, 20.2, 0.45), 2.0, "white", 0.2)
+    for y in (-14.0, 9.0):  # trailing mooring lines
+        r, z = _envelope(y)
+        m.cable((0, y, z - r), (0.6, y + 2.5, z - r - 4.5), -0.8, 0.05, 1, "cloth_black", 5)
+    return m
+
+
+def _rotor(m, at, r, paint="gunmetal", sides=8):
+    """A small ducted rotor seen from above: a ring, two blades, a hub."""
+    x, y, z = at
+    m.cyl((x, y, z), r, r * 0.45, paint, sides=sides, cap=False)
+    m.cyl((x, y, z), r * 0.84, r * 0.46, "black", sides=sides, cap=False)
+    m.box((x, y, z), (r * 1.6, r * 0.14, 0.008), "galv", 0, turn=m.rng.uniform(0, 180))
+    m.cyl((x, y, z), r * 0.18, r * 0.3, "steel", sides=6)
+
+
+def drone_courier():
+    """A parcel carrier: four ducts, a parcel in a sling, a blinking tail."""
+    m = nk.Model("drone_courier", 37, grime=0, ao=False)
+    m.box((0, 0, 0.08), (0.34, 0.5, 0.16), "paint_orange", 0.05)
+    m.box((0, -0.02, 0.18), (0.22, 0.3, 0.06), "composite", 0.02)
+    m.box((0, -0.26, 0.08), (0.16, 0.03, 0.06), "glow:cyan*4", 0)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.rod((sx * 0.1, sy * 0.16, 0.08), (sx * 0.38, sy * 0.38, 0.1), 0.028, "gunmetal", 4)
+            _rotor(m, (sx * 0.4, sy * 0.4, 0.11), 0.21, "paint_orange")
+    m.box((0, 0, -0.28), (0.42, 0.34, 0.26), "wood", 0.02, turn=8)
+    m.box((0, 0, -0.28), (0.07, 0.35, 0.27), "cloth_cream", 0, turn=8)
+    m.sign("sticker_eye", (0.02, -0.185, -0.28), width=0.14, housing=None, power=0)
+    for s in (-1, 1):
+        m.rod((s * 0.12, -0.12, 0.02), (s * 0.19, -0.14, -0.16), 0.01, "black", 3)
+        m.rod((s * 0.12, 0.12, 0.02), (s * 0.19, 0.14, -0.16), 0.01, "black", 3)
+    m.box((0, 0.27, 0.12), (0.05, 0.04, 0.05), "pulse:red*5", 0)
+    flare(m, (0, 0.3, 0.12), 0.3, "red", 0.2)
+    return m
+
+
+def drone_eye():
+    """A round watcher with one red lens, two little ducts for ears and a whisker of an antenna."""
+    m = nk.Model("drone_eye", 38, grime=0)
+    m.ball((0, 0, 0), 0.23, "paint_white", 12, 8)
+    m.cyl((0, -0.19, 0), 0.165, 0.1, "black", "y", 12)
+    m.cyl((0, -0.25, 0), 0.13, 0.03, "gunmetal", "y", 12)
+    m.ball((0, -0.25, 0), 0.085, "glow:red*5", 10, 6)
+    m.box((0.028, -0.335, 0.032), (0.022, 0.01, 0.022), "glow:white*4", 0)
+    flare(m, (0, -0.36, 0), 0.36, "red", 0.2)
+    m.box((0, -0.19, 0.18), (0.3, 0.18, 0.05), "gunmetal", 0.015, turn=(14, 0, 0))  # its frown
+    for s in (-1, 1):
+        m.rod((s * 0.2, 0, 0), (s * 0.3, 0, 0.02), 0.03, "gunmetal", 4)
+        _rotor(m, (s * 0.38, 0, 0.03), 0.13, "panels_dark")
+    m.rod((0.08, 0.1, 0.18), (0.16, 0.28, 0.46), 0.008, "black", 3)
+    m.ball((0.16, 0.28, 0.46), 0.022, "pulse:red*4", 6, 3)
+    m.box((0, 0.22, -0.02), (0.14, 0.08, 0.14), "rust", 0.02)
+    for x in (-0.07, 0.07):
+        m.cable((x, 0.08, -0.2), (x * 1.6, 0.18, -0.34), 0.03, 0.01, surface="rubber", steps=4)
+    return m
+
+
+def drone_lamp():
+    """A flying street lamp: a hooded head slung under three ducts, lighting whatever is below."""
+    m = nk.Model("drone_lamp", 39, grime=0, ao=False)
+    m.cyl((0, 0, 0.14), 0.15, 0.14, "paint_green", sides=8)
+    m.box((0, 0, 0.24), (0.16, 0.2, 0.08), "plastic_black", 0.02)
+    for k in range(3):
+        a = math.radians(-90 + k * 120 + 60)
+        x, y = math.cos(a) * 0.42, math.sin(a) * 0.42
+        m.rod((0, 0, 0.16), (x, y, 0.2), 0.022, "gunmetal", 4)
+        _rotor(m, (x, y, 0.22), 0.17, "paint_green")
+    m.rod((0, 0, 0.07), (0, 0, -0.06), 0.04, "gunmetal", 6)
+    m.lathe((0, 0, -0.24), [(0.27, 0), (0.19, 0.13), (0.07, 0.19)], "paint_yellow", 10)
+    m.cyl((0, 0, -0.245), 0.22, 0.02, "glow:warm*5", sides=10)
+    flare(m, (0, 0, -0.27), 0.65, "warm", 0.2)
+    m.beam((0, 0, -0.27), 0.85, 2.4, "warm", 0.07)
+    m.box((0, -0.15, 0.15), (0.05, 0.02, 0.04), "pulse:green*4", 0)
+    m.cable((0.1, 0.05, 0.2), (0.2, 0.0, -0.1), 0.04, 0.012, surface="rubber", steps=4)
+    m.light((0, 0, -0.45), "warm", 1.2, 5.0)
+    return m
+
+
+FLYING = (av_sedan, av_taxi, av_police, av_hauler, av_barge, blimp, drone_courier, drone_eye, drone_lamp)
+
 VEHICLES = (car_wedge, car_boxy, car_taxi, wreck_car, wreck_car_moss, wreck_van, wreck_bus, truck_hauler, loader, hover_bike,
             trike, wreck_av)
 
-BUILDERS = {f.__name__: f for f in VEHICLES}
+BUILDERS = {f.__name__: f for f in VEHICLES + FLYING}
 
 if __name__ == "__main__":
     nk.run("machines", BUILDERS)
