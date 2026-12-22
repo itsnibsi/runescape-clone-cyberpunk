@@ -91,6 +91,9 @@ static func mirrored(clip: Dictionary, east_west: bool, size_of: Callable) -> Di
 		var old := _reach(size, rot, east_west)
 		var made := _reach(size, turned, east_west)
 		o[along] = span - 1 - int(o[along]) - old.y - made.x
+		# The new turn reaches the other way on the other axis too: keep that side of the footprint where it was.
+		var across := "dy" if east_west else "dx"
+		o[across] = int(o[across]) + _reach(size, rot, not east_west).x - _reach(size, turned, not east_west).x
 		o.rot = turned
 		_flip_looks(o, east_west)
 	for n: Dictionary in out.get("npcs", []):

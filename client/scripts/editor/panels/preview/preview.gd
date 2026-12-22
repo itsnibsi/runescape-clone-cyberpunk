@@ -8,12 +8,18 @@ const Palette := preload("res://scripts/editor/panels/palette_panel.gd")
 const Stamps := preload("res://scripts/editor/panels/stamps_panel.gd")
 const Inspector := preload("res://scripts/editor/panels/inspector_panel.gd")
 const Dialogs := preload("res://scripts/editor/panels/dialogs.gd")
+const Problems := preload("res://scripts/editor/panels/problems_panel.gd")
+const Maps := preload("res://scripts/editor/panels/maps_panel.gd")
+const StageList := preload("res://scripts/editor/panels/stage_list.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 var state: RefCounted
 var palette: Control
 var stamps: Control
 var inspector: Control
+var problems: Control
+var maps: Control
+var stage: Control
 
 func _ready() -> void:
 	theme = UiTheme.theme()
@@ -38,6 +44,20 @@ func _ready() -> void:
 	inspector.setup(state)
 	inspector.position = Vector2(size.x - 252, 0)
 	inspector.size = Vector2(252, size.y)
+	problems = Problems.new()
+	add_child(problems)
+	problems.setup(state)
+	problems.position = Vector2(size.x - 508, size.y - 260)
+	problems.size = Vector2(252, 260)
+	maps = Maps.new()
+	add_child(maps)
+	maps.setup(state)
+	maps.position = Vector2(size.x - 508, 40)
+	maps.size = Vector2(252, 300)
+	stage = StageList.new()
+	add_child(stage)
+	stage.setup(state)
+	stage.position = Vector2(540, 6)
 	var args := {}
 	for arg in OS.get_cmdline_user_args():
 		args[arg.get_slice("=", 0)] = arg.get_slice("=", 1)
@@ -76,6 +96,17 @@ func _scene(name: String) -> void:
 			dialogs.guard(get_tree().quit)
 		"replace":
 			dialogs.replace_all("object.crate", crates)
+		"stage":
+			state.doc.set_fields(crates[0], {"var": "var.crossing", "from": 3, "until": 2})
+			stage.choose("var.crossing", 2)
+			maps.overview.current = Vector2i(0, 0)
+			maps.go_level(0)
+			problems.refresh()
+			state.set_selection(PackedInt64Array([crates[0]]))
+		"grey":
+			palette.set_category("walls")
+			palette.search.text = "grey"
+			palette.refresh()
 		"region":
 			dialogs.new_region(Rect2i(2, 2, 3, 2))
 		"recover":
