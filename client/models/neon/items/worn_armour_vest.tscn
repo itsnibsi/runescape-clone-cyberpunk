@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/neon/items/worn_armour_vest.glb" id="1"]
+
+[node name="ArmourVest" type="Node3D"]
+metadata/bone = "Torso"
+metadata/fitted = true
+
+[node name="Model" parent="." instance=ExtResource("1")]

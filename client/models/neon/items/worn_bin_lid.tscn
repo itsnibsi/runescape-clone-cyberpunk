@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/neon/items/worn_bin_lid.glb" id="1"]
+
+[node name="BinLid" type="Node3D"]
+metadata/bone = "Wrist.L"
+
+[node name="Model" parent="." instance=ExtResource("1")]
