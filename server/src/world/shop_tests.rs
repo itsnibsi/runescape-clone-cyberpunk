@@ -7,13 +7,15 @@ use super::player::ConnId;
 use super::scene::{ItemInfo, NpcLife, Scene, SceneNpc};
 use super::*;
 use crate::harness::TestWorld;
+use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
 use shared::inventory::{MAX_STACK, SlotItem};
 use shared::protocol::{ClientMessage, ServerMessage};
-use shared::shop::{CLEAR_TICKS, RESTOCK_TICKS, SHOP_SLOTS};
+use shared::shop::{CLEAR_BEATS, RESTOCK_BEATS, SHOP_SLOTS};
 
 const SCRAP: u32 = 11;
-const SCRIP: u32 = 12;
+/// The shipped `item.scrip`: the shop scripts name the money by key.
+const SCRIP: u32 = 3;
 const HAT: u32 = 14;
 const RATION: u32 = 15;
 const TIN: u32 = 16;
@@ -22,6 +24,8 @@ const WIRE: u32 = 18;
 const STALL: u32 = 1;
 const BEL: u32 = 1;
 const ALL: u32 = u32::MAX;
+const RESTOCK_TICKS: u64 = RESTOCK_BEATS as u64 * TICKS_PER_BEAT;
+const CLEAR_TICKS: u64 = CLEAR_BEATS as u64 * TICKS_PER_BEAT;
 
 fn t(x: i32, y: i32) -> TileCoord {
     TileCoord::new(x, y, 0)
@@ -29,6 +33,11 @@ fn t(x: i32, y: i32) -> TileCoord {
 
 /// Bel on (34, 32), keeping a stall with these lines.
 fn world_stocking(lines: Vec<(u32, u32)>) -> TestWorld {
+    world_timed(lines, None)
+}
+
+/// The same, restocking and clearing after `(restock, clear)` beats instead of the usual.
+fn world_timed(lines: Vec<(u32, u32)>, times: Option<(u32, u32)>) -> TestWorld {
     let item = |name: &str, stackable, value, tradeable| ItemInfo {
         name: name.into(),
         stackable,
@@ -64,6 +73,7 @@ fn world_stocking(lines: Vec<(u32, u32)>) -> TestWorld {
         ]
         .into(),
         shops: [(STALL, lines)].into(),
+        shop_times: times.map(|t| (STALL, t)).into_iter().collect(),
         currency: SCRIP,
         ..Scene::default()
     };
@@ -503,4 +513,30 @@ fn only_one_of_two_gets_the_last_one() {
     for c in [a, b] {
         assert_eq!(shop_messages(&out, c).len(), 1);
     }
+}
+
+#[test]
+fn a_shop_may_have_its_own_restock_and_clearing_times() {
+    let mut w = world_timed(vec![(HAT, 1)], Some((2, 3)));
+    let c = trading(&mut w, &["scrip 100", "scrap_steel"]);
+    buy(&mut w, c, 0, HAT, 1);
+    let slot = slot_of(&w, c, SCRAP);
+    sell(&mut w, c, slot, SCRAP, 1);
+    // Sold one tick after the hat was bought: the hat is due 12 ticks after its sale, the scrap 18 after its own.
+    w.step(10);
+    assert_eq!(
+        shelf(&w),
+        [(HAT, 0), (SCRAP, 1)],
+        "a sold-out line waits at none"
+    );
+    w.step(1);
+    assert_eq!(shelf(&w), [(HAT, 1), (SCRAP, 1)]);
+    w.step(7);
+    assert_eq!(shelf(&w), [(HAT, 1)]);
+}
+
+fn slot_of(w: &TestWorld, c: ConnId, item: u32) -> u8 {
+    let id = w.world.player_for(c).unwrap();
+    let held = w.world.inventory(id);
+    held.iter().find(|s| s.item == item).unwrap().slot
 }

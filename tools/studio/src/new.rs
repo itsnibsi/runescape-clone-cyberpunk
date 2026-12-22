@@ -1,15 +1,30 @@
-//! `studio new <kind> <name>`: starter content that already passes `content-check`, for the Jig Content Explorer.
+//! `studio new <kind> <name> [--at x y]`: starter content that already passes `content-check`, for the Jig Content
+//! Explorer and the command line.
 //!
-//! Definitions are appended to `data/<kind>s/unsorted.toml` (move them to a themed file when their place is clear). A
-//! quest is a bundle: its data file, its script and a starter scenario.
+//! Definitions are appended to `data/<kind>s/unsorted.toml` (move them to a themed file when their place is clear);
+//! shops, abilities and skills go into their one file. A quest is a bundle: its data file, its script and a starter
+//! scenario. `--at` also stands the new thing on the map.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-pub const KINDS: [&str; 5] = ["item", "npc", "object", "recipe", "quest"];
+pub const KINDS: [&str; 9] = [
+    "item", "npc", "object", "resource", "recipe", "shop", "ability", "skill", "quest",
+];
 
-/// What was written, as paths relative to the project root.
-pub fn create(root: &Path, kind: &str, name: &str) -> Result<Vec<String>, String> {
+/// The kinds that stand in the world, so take `--at`.
+const PLACED: [&str; 4] = ["npc", "object", "resource", "shop"];
+
+/// The starter item's model; its icon is copied so that the new key has a picture until one is rendered.
+const ITEM_MODEL: &str = "plank";
+
+/// What was written, as paths relative to the project root. `at` is a world tile (level 0) to stand it on.
+pub fn create(
+    root: &Path,
+    kind: &str,
+    name: &str,
+    at: Option<(i32, i32)>,
+) -> Result<Vec<String>, String> {
     if !KINDS.contains(&kind) {
         return Err(format!(
             "unknown kind {kind:?} (one of {})",
@@ -27,15 +42,59 @@ pub fn create(root: &Path, kind: &str, name: &str) -> Result<Vec<String>, String
     }
     let content = root.join("content");
     let taken = defined_keys(&content.join("data"));
-    let key = format!("{kind}.{name}");
-    let mut clashes = vec![key];
-    if kind == "quest" {
-        clashes.push(format!("var.{name}"));
-    }
+    let clashes: Vec<String> = match kind {
+        "resource" => vec![format!("object.{name}")],
+        "skill" => vec![format!("stat.{name}")],
+        "shop" => vec![format!("shop.{name}"), format!("npc.{name}")],
+        "quest" => vec![format!("quest.{name}"), format!("var.{name}")],
+        _ => vec![format!("{kind}.{name}")],
+    };
     if let Some(clash) = clashes.iter().find(|k| taken.contains(k)) {
         return Err(format!("{clash} already exists"));
     }
-    match kind {
+    // Checked before anything is written: a failed `--at` must leave nothing behind.
+    let map = match at {
+        None => None,
+        Some(_) if !PLACED.contains(&kind) => {
+            return Err(format!(
+                "--at places a thing in the world: {}",
+                PLACED.join(", ")
+            ));
+        }
+        Some((x, y)) => {
+            let map = content.join(format!(
+                "maps/{}_{}.toml",
+                x.div_euclid(64),
+                y.div_euclid(64)
+            ));
+            if !map.is_file() {
+                return Err(format!("{x} {y} is off the map: no {}", map.display()));
+            }
+            Some((map, x, y))
+        }
+    };
+    let data = |file: &str| content.join("data").join(file);
+    let title = title(name);
+    let mut files = match kind {
+        "item" => {
+            let mut files = append(&data("items/unsorted.toml"), &item(name, &title))?;
+            files.extend(icon(root, name)?);
+            files
+        }
+        "npc" => append(&data("npcs/unsorted.toml"), &npc(name, &title))?,
+        "object" => append(&data("objects/unsorted.toml"), &object(name, &title))?,
+        "resource" => append(&data("objects/unsorted.toml"), &resource(name, &title))?,
+        "shop" => {
+            let mut files = append(&data("shops.toml"), &shop(name, &title))?;
+            files.extend(append(&data("npcs/unsorted.toml"), &keeper(name, &title))?);
+            files
+        }
+        "ability" => append(&data("abilities.toml"), &ability(name, &title))?,
+        "skill" => {
+            let stats = data("core/stats.toml");
+            let order = next_order(&stats)?;
+            append(&stats, &skill(name, &title, order))?
+        }
         "recipe" => {
             if !taken.contains(&format!("item.{name}")) {
                 return Err(format!(
@@ -43,48 +102,148 @@ pub fn create(root: &Path, kind: &str, name: &str) -> Result<Vec<String>, String
                      run `studio new item {name}` first"
                 ));
             }
-            append(&content.join("data/recipes/unsorted.toml"), &recipe(name))
+            append(&data("recipes/unsorted.toml"), &recipe(name))?
         }
-        "quest" => quest(root, name),
-        _ => {
-            let (text, folder) = match kind {
-                "item" => (item(name), "items"),
-                "npc" => (npc(name), "npcs"),
-                _ => (object(name), "objects"),
-            };
-            append(&content.join(format!("data/{folder}/unsorted.toml")), &text)
-        }
+        _ => quest(root, name)?,
+    };
+    if let Some((map, x, y)) = map {
+        let (table, key, extra) = match kind {
+            "object" | "resource" => ("object", format!("object.{name}"), "rot = 0\n"),
+            _ => ("npc", format!("npc.{name}"), ""),
+        };
+        files.extend(append(
+            &map,
+            &format!("[[{table}]]\nkey = \"{key}\"\nx = {x}\ny = {y}\n{extra}"),
+        )?);
     }
-    .map(|files| {
-        files
-            .iter()
-            .map(|p| {
-                p.strip_prefix(root)
-                    .unwrap_or(p)
-                    .to_string_lossy()
-                    .replace('\\', "/")
-            })
-            .collect()
-    })
+    Ok(files
+        .iter()
+        .map(|p| {
+            p.strip_prefix(root)
+                .unwrap_or(p)
+                .to_string_lossy()
+                .replace('\\', "/")
+        })
+        .collect())
 }
 
-fn item(name: &str) -> String {
+/// What to do next with a new `kind`, one line each.
+pub fn next_steps(kind: &str, name: &str, placed: bool) -> Vec<String> {
+    let mut lines = Vec::new();
+    if PLACED.contains(&kind) && !placed {
+        lines.push(format!(
+            "it stands nowhere yet: add it to a content/maps file, or make the next one with `--at x y`; \
+             in game: {}",
+            match kind {
+                "object" | "resource" => "see docs/guides/README.md".to_string(),
+                _ => format!("::spawn {name}"),
+            }
+        ));
+    }
+    match kind {
+        "item" => lines.push(format!(
+            "in game: ::item {name}. Its icon is a placeholder: docs/guides/item.md renders its own"
+        )),
+        "ability" => lines.push(
+            "in game: it is in the ability book (docs/guides/ability.md has the fields)"
+                .to_string(),
+        ),
+        "skill" => lines.push(format!(
+            "give it something to do (docs/guides/gathering.md); in game: ::setlevel {name} 10"
+        )),
+        "recipe" => lines.push("in game: click a workbench".to_string()),
+        _ => {}
+    }
+    lines.push("check: cargo run -q -p studio -- check --changed".to_string());
+    lines
+}
+
+/// `lost_dog` as the player would read it.
+fn title(name: &str) -> String {
+    let spaced = name.replace('_', " ");
+    let mut chars = spaced.chars();
+    chars
+        .next()
+        .map(|first| first.to_ascii_uppercase().to_string() + chars.as_str())
+        .unwrap_or_default()
+}
+
+fn item(name: &str, title: &str) -> String {
     format!(
-        "[item.{name}]\nname = \"New item\"\nexamine = \"TODO: one dry line.\"\nvalue = 0\nweight_g = 100\ntradeable = true\n"
+        "[item.{name}]\nname = \"{title}\"\nexamine = \"TODO: one dry line.\"\nmodel = \"items/{ITEM_MODEL}.tscn\"\n\
+         value = 1\nweight_g = 100\ntradeable = true\n"
     )
 }
 
-fn npc(name: &str) -> String {
+/// The item's icon, unless one is there already or the client is not (a content-only tree).
+fn icon(root: &Path, name: &str) -> Result<Option<PathBuf>, String> {
+    let from = root.join(format!("client/icons/{ITEM_MODEL}.png"));
+    let to = root.join(format!("client/icons/{name}.png"));
+    if to.exists() || !from.is_file() {
+        return Ok(None);
+    }
+    fs::copy(&from, &to).map_err(|e| format!("{}: {e}", to.display()))?;
+    Ok(Some(to))
+}
+
+fn npc(name: &str, title: &str) -> String {
     format!(
-        "[npc.{name}]\nname = \"New person\"\nexamine = \"TODO: one dry line.\"\nmodel = \"characters/watcher.tscn\"\n\
+        "[npc.{name}]\nname = \"{title}\"\nexamine = \"TODO: one dry line.\"\nmodel = \"characters/watcher.tscn\"\n\
          options = [\"Talk to\"]\nsays = [\"TODO: what they say.\"]\n"
     )
 }
 
-fn object(name: &str) -> String {
+fn object(name: &str, title: &str) -> String {
     format!(
-        "[object.{name}]\nname = \"New object\"\nexamine = \"TODO: one dry line.\"\nmodel = \"crate.tscn\"\n"
+        "[object.{name}]\nname = \"{title}\"\nexamine = \"TODO: one dry line.\"\nmodel = \"crate.tscn\"\n"
     )
+}
+
+fn resource(name: &str, title: &str) -> String {
+    format!(
+        "[object.{name}]\nname = \"{title}\"\nexamine = \"TODO: one dry line.\"\nmodel = \"town/scrap_heap.tscn\"\n\
+         category = \"salvage\"\nwidth = 2\nlength = 2\nblocks_projectiles = true\noptions = [\"Salvage\"]\n\
+         data.gather = {{ stat = \"stat.salvaging\", level = 1, xp = 10, item = \"item.scrap_steel\", \
+         tool = \"item.pry_bar\", chance = [60, 90] }}\n"
+    )
+}
+
+fn shop(name: &str, title: &str) -> String {
+    format!(
+        "[shop.{name}]\nname = \"{title}\"\nstock = [{{ item = \"item.ration_bar\", count = 10 }}]\n"
+    )
+}
+
+fn keeper(name: &str, title: &str) -> String {
+    format!(
+        "[npc.{name}]\nname = \"{title}\"\nexamine = \"TODO: one dry line.\"\nmodel = \"characters/worker.tscn\"\n\
+         options = [\"Trade\", \"Talk to\"]\nshop = \"shop.{name}\"\nsays = [\"TODO: what they say.\"]\n"
+    )
+}
+
+fn ability(name: &str, title: &str) -> String {
+    format!(
+        "[ability.{name}]\nname = \"{title}\"\ndescription = \"TODO: what it does.\"\nkind = \"basic\"\n\
+         stat = \"stat.strength\"\nlevel = 1\ncooldown = 14\nhits = [100]\n"
+    )
+}
+
+/// A gathering skill: the only sort that is data alone and needs nothing else to load.
+fn skill(name: &str, title: &str, order: u32) -> String {
+    format!(
+        "[stat.{name}]\nname = \"{title}\"\norder = {order}\ngroup = \"gathering\"\n\
+         data = {{ turn_beats = 4, gather = \"{title}\", start = \"You start work.\", got = \"You get {{a_item}}.\" }}\n"
+    )
+}
+
+/// The first `order` after the ones taken in the stat file (XP is saved by it, so never reuse one).
+fn next_order(stats: &Path) -> Result<u32, String> {
+    let text = fs::read_to_string(stats).map_err(|e| format!("{}: {e}", stats.display()))?;
+    let taken = text.lines().filter_map(|line| {
+        let value = line.trim().strip_prefix("order")?.trim_start();
+        value.strip_prefix('=')?.trim().parse::<u32>().ok()
+    });
+    Ok(taken.max().map_or(0, |n| n + 1))
 }
 
 fn recipe(name: &str) -> String {
@@ -195,9 +354,9 @@ mod tests {
     #[test]
     fn a_definition_is_appended_after_what_is_there() {
         let dir = project();
-        let files = create(dir.path(), "item", "gizmo").unwrap();
+        let files = create(dir.path(), "item", "gizmo", None).unwrap();
         assert_eq!(files, ["content/data/items/unsorted.toml"]);
-        create(dir.path(), "item", "widget").unwrap();
+        create(dir.path(), "item", "widget", None).unwrap();
         let text = fs::read_to_string(dir.path().join(&files[0])).unwrap();
         assert!(text.starts_with("[item.gizmo]\n"), "{text}");
         assert!(text.contains("\n\n[item.widget]\n"), "{text}");
@@ -207,16 +366,16 @@ mod tests {
     fn a_taken_or_badly_spelled_name_is_refused() {
         let dir = project();
         assert_eq!(
-            create(dir.path(), "item", "rag").unwrap_err(),
+            create(dir.path(), "item", "rag", None).unwrap_err(),
             "item.rag already exists"
         );
         assert!(
-            create(dir.path(), "item", "Bad Name")
+            create(dir.path(), "item", "Bad Name", None)
                 .unwrap_err()
                 .contains("not a key name")
         );
         assert!(
-            create(dir.path(), "tree", "x")
+            create(dir.path(), "tree", "x", None)
                 .unwrap_err()
                 .contains("unknown kind")
         );
@@ -226,18 +385,18 @@ mod tests {
     fn a_recipe_needs_its_item_first() {
         let dir = project();
         assert!(
-            create(dir.path(), "recipe", "rag2")
+            create(dir.path(), "recipe", "rag2", None)
                 .unwrap_err()
                 .contains("studio new item")
         );
-        let files = create(dir.path(), "recipe", "rag").unwrap();
+        let files = create(dir.path(), "recipe", "rag", None).unwrap();
         assert_eq!(files, ["content/data/recipes/unsorted.toml"]);
     }
 
     #[test]
     fn a_quest_is_a_bundle_of_data_script_and_scenario() {
         let dir = project();
-        let files = create(dir.path(), "quest", "lost_dog").unwrap();
+        let files = create(dir.path(), "quest", "lost_dog", None).unwrap();
         assert_eq!(
             files,
             [
@@ -250,8 +409,54 @@ mod tests {
         assert!(data.contains("[var.lost_dog]") && data.contains("[[quest.lost_dog.steps]]"));
         // Its var and key are taken now, in either spelling.
         assert_eq!(
-            create(dir.path(), "quest", "lost_dog").unwrap_err(),
+            create(dir.path(), "quest", "lost_dog", None).unwrap_err(),
             "quest.lost_dog already exists"
         );
+    }
+
+    #[test]
+    fn a_new_skill_takes_the_next_order_and_a_placed_thing_is_written_to_its_square() {
+        let dir = project();
+        let core = dir.path().join("content/data/core");
+        fs::create_dir_all(&core).unwrap();
+        fs::write(
+            core.join("stats.toml"),
+            "[stat.a]\norder = 0\n\n[stat.b]\norder = 8\n",
+        )
+        .unwrap();
+        create(dir.path(), "skill", "brewing", None).unwrap();
+        let text = fs::read_to_string(core.join("stats.toml")).unwrap();
+        assert!(
+            text.contains("[stat.brewing]\nname = \"Brewing\"\norder = 9\n"),
+            "{text}"
+        );
+
+        let off = create(dir.path(), "npc", "far", Some((-70, 3))).unwrap_err();
+        assert!(off.contains("-2_0.toml"), "{off}");
+        assert!(
+            !dir.path().join("content/data/npcs").exists(),
+            "nothing written"
+        );
+        assert!(create(dir.path(), "item", "far", Some((1, 1))).is_err());
+
+        let maps = dir.path().join("content/maps");
+        fs::create_dir_all(&maps).unwrap();
+        fs::write(maps.join("1_0.toml"), "version = 2\n").unwrap();
+        let files = create(dir.path(), "resource", "slag", Some((70, 3))).unwrap();
+        assert_eq!(files[1], "content/maps/1_0.toml");
+        let map = fs::read_to_string(maps.join("1_0.toml")).unwrap();
+        assert!(
+            map.ends_with("[[object]]\nkey = \"object.slag\"\nx = 70\ny = 3\nrot = 0\n"),
+            "{map}"
+        );
+    }
+
+    #[test]
+    fn a_new_item_has_a_model_and_an_icon() {
+        let dir = project();
+        fs::create_dir_all(dir.path().join("client/icons")).unwrap();
+        fs::write(dir.path().join("client/icons/plank.png"), "png").unwrap();
+        let files = create(dir.path(), "item", "gizmo", None).unwrap();
+        assert_eq!(files[1], "client/icons/gizmo.png");
     }
 }

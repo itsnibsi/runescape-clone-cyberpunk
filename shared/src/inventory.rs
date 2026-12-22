@@ -246,9 +246,29 @@ mod tests {
                 held.filter(|s| s.item == item).map(|s| u64::from(s.count)).sum::<u64>()
             };
             let before = [total(&from, &to, 1), total(&from, &to, 2)];
+            let carried = |c: &Container, item| {
+                let of_it = c.items().into_iter().filter(|s| s.item == item);
+                of_it.map(|s| u64::from(s.count)).sum::<u64>()
+            };
+            let picked = from.get(first).map(|s| s.item);
+            let held = picked.map_or(0, |item| carried(&from, item));
+            let was = picked.map_or(0, |item| carried(&to, item));
             let moved = transfer(&mut from, first, amount, &mut to, stackable);
             prop_assert_eq!([total(&from, &to, 1), total(&from, &to, 2)], before);
-            prop_assert!(moved.is_none_or(|m| m.count <= amount));
+            prop_assert_eq!(moved.map(|m| m.item), picked);
+            let Some(moved) = moved else {
+                return Ok(());
+            };
+            let count = u64::from(moved.count);
+            prop_assert_eq!(held - carried(&from, moved.item), count, "what left");
+            prop_assert_eq!(carried(&to, moved.item) - was, count, "what arrived");
+            // All that was asked for and held, unless it says it fell short.
+            let wanted = held.min(u64::from(amount));
+            if moved.short {
+                prop_assert!(count < wanted);
+            } else {
+                prop_assert_eq!(count, wanted);
+            }
         }
     }
 

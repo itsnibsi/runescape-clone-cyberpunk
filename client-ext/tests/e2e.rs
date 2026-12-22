@@ -7,8 +7,10 @@
 use client_ext::session::launcher::{LaunchError, LocalServer, StopOutcome};
 use client_ext::session::{ClientEvent, ConnectOptions, DisconnectCause, Session, SessionError};
 use server::net::{RunningServer, ServerConfig, start_server};
+use server::script::{ScriptHost, read_sources};
 use server::world::demo::demo_map;
 use server::world::scene::{ItemInfo, Scene, SceneNpc};
+use shared::content::Content;
 use shared::coords::TileCoord;
 use shared::protocol::{DisconnectReason, EntityKind, LoginRejection, PROTOCOL_VERSION};
 use std::net::{SocketAddr, TcpListener};
@@ -743,6 +745,16 @@ fn talking_to_an_npc_and_running_are_reported_to_the_client() {
     rt.block_on(server.stop());
 }
 
+/// The shipped `item.scrip`: the shop script names the money by key.
+const SCRIP: u32 = 3;
+
+/// The scripts a server loads, which are what a shop answers with.
+fn shipped_scripts() -> ScriptHost {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
+    let content = Content::load(&root).unwrap();
+    ScriptHost::load(&read_sources(&root).unwrap(), &content).unwrap()
+}
+
 #[test]
 fn buying_and_selling_at_a_shop() {
     let rt = Runtime::new().unwrap();
@@ -770,14 +782,15 @@ fn buying_and_selling_at_a_shop() {
                 ..Default::default()
             },
         }],
-        items: [(4, item("scrip", true, 1)), (6, item("hat", false, 14))].into(),
+        items: [(SCRIP, item("scrip", true, 1)), (6, item("hat", false, 14))].into(),
         shops: [(9, vec![(6, 3)])].into(),
-        currency: 4,
+        currency: SCRIP,
         ..Scene::default()
     };
     let mut cfg = ServerConfig {
         tick_interval: Duration::from_millis(5),
         scene,
+        scripts: Some(shipped_scripts()),
         ..ServerConfig::default()
     };
     cfg.world.dev = true;
@@ -805,9 +818,9 @@ fn buying_and_selling_at_a_shop() {
             _ => None,
         }) == Some(true)
     };
-    c.wait("the hat paid for", |l| holds(l, 4, 6) && holds(l, 6, 1));
+    c.wait("the hat paid for", |l| holds(l, SCRIP, 6) && holds(l, 6, 1));
     c.session.sell(1, 6, 1);
-    c.wait("the hat sold back", |l| holds(l, 4, 13));
+    c.wait("the hat sold back", |l| holds(l, SCRIP, 13));
     // Walking off closes it.
     c.session.walk_to(t(30, 32), false);
     c.wait("it closed", |l| l.contains(&ClientEvent::ShopClosed));

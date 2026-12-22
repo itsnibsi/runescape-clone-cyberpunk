@@ -618,9 +618,20 @@ impl World {
         else {
             return;
         };
-        let Some(mut script) = scripts.start_interrupt(key, &entity, reason) else {
+        let Some(script) = scripts.start_interrupt(key, &entity, reason) else {
             return;
         };
+        self.run_to_end(owner, script, key, out);
+    }
+
+    /// Run a handler the engine wants an answer from at once, to the end. It may not wait or ask the player.
+    pub(super) fn run_to_end(
+        &mut self,
+        owner: u32,
+        mut script: Script,
+        key: &str,
+        out: &mut Vec<Outbound>,
+    ) {
         let mut answer = Answer::Go;
         for _ in 0..MAX_REQUESTS {
             let Some(scripts) = self.scripts.as_ref() else {
@@ -630,12 +641,12 @@ impl World {
                 Step::Ask(request) => request,
                 Step::Finished => return,
                 Step::Failed(why) => {
-                    tracing::error!(key, "interrupt handler ended: {why}");
+                    tracing::error!(key, "handler ended: {why}");
                     return;
                 }
             };
             let Some(next) = self.run_request(owner, request, out) else {
-                tracing::error!(key, "interrupt handlers cannot wait or ask");
+                tracing::error!(key, "handler ended: it cannot wait, ask or do that");
                 return;
             };
             answer = next;

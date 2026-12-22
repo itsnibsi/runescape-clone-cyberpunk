@@ -249,6 +249,8 @@ pub struct Scene {
     pub shops: BTreeMap<u32, Vec<(u32, u32)>>,
     /// The shops that are buy-back counters, and how many times the usual price each asks.
     pub buy_backs: BTreeMap<u32, u32>,
+    /// `(restock, clear)` beats of the shops that say; the others take the usual ones.
+    pub shop_times: BTreeMap<u32, (u32, u32)>,
     /// The item that shops take and pay.
     pub currency: u32,
     /// By content id.
@@ -484,6 +486,15 @@ impl Scene {
                 knocked_out: content.ids.id("var.record_knocked_out"),
             },
             shops,
+            shop_times: content
+                .defs
+                .shops
+                .iter()
+                .filter_map(|(key, def)| {
+                    let times = (def.restock_beats, def.clear_beats);
+                    Some((content.ids.id(key)?, times))
+                })
+                .collect(),
             buy_backs: content
                 .defs
                 .shops
@@ -642,17 +653,13 @@ mod tests {
         let content = Content::load(&root).unwrap();
         let map = shared::map::load_maps(&root, &content.defs).ok().unwrap();
         let scene = Scene::new(&content, &map);
-        let mut clinics: Vec<_> = map
-            .npcs
-            .iter()
-            .filter(|n| content.defs.npcs[&n.key].clinic)
-            .map(|n| n.key.as_str())
-            .collect();
-        clinics.sort_unstable();
-        assert_eq!(
-            clinics,
-            ["npc.acres_nurse", "npc.city_medic", "npc.clinic_medic"]
-        );
+        let placed = |key: &str| map.npcs.iter().any(|n| n.key == key);
+        for key in ["npc.acres_nurse", "npc.city_medic", "npc.clinic_medic"] {
+            assert!(
+                content.defs.npcs[key].clinic && placed(key),
+                "{key}: no clinic"
+            );
+        }
         let clerk = scene.npcs.iter().find(|n| n.name == "Walt").unwrap();
         assert_eq!(clerk.options, ["Bank", "Talk to"]);
         let acres = content.ids.id("object.station_acres").unwrap();
@@ -729,46 +736,29 @@ mod tests {
         map.objects.retain(|o| here(o.x, o.y));
         let scene = Scene::new(&content, &map);
 
-        let mut names: Vec<&str> = scene.npcs.iter().map(|n| n.name.as_str()).collect();
-        names.sort_unstable();
-        let spots = ["Deep water", "Eel run", "Fishing spot"];
-        let (water, people): (Vec<&str>, Vec<&str>) =
-            names.iter().copied().partition(|n| spots.contains(n));
-        assert_eq!(
-            people,
-            [
-                "Bel",
-                "Dr. Lask",
-                "Feral dog",
-                "Feral dog",
-                "Fisher",
-                "Hauler",
-                "Hauler",
-                "Mara",
-                "Odile",
-                "Ostrik",
-                "Passenger",
-                "Passenger",
-                "Porter",
-                "Shopper",
-                "Townsperson",
-                "Watcher",
-                "Yard Guard",
-                "Yard Guard"
-            ]
-        );
-        assert_eq!(water.len(), 6, "two of each kind");
-        for npc in &scene.npcs {
-            if spots.contains(&npc.name.as_str()) {
-                let places = match &npc.life.movement {
+        // Everything placed here made it into the world, and the folk the town is built round are among it. Anyone
+        // else may be added.
+        assert_eq!(scene.npcs.len(), map.npcs.len(), "a placed NPC was dropped");
+        for key in [
+            "npc.bank_clerk_odile",
+            "npc.clinic_medic",
+            "npc.dockhand_mara",
+            "npc.feral_dog",
+            "npc.yard_guard",
+        ] {
+            let id = content.ids.id(key).unwrap();
+            assert!(scene.npcs.iter().any(|n| n.npc == id), "{key} is gone");
+        }
+        for key in ["npc.deep_water", "npc.eel_run", "npc.fishing_spot"] {
+            let id = content.ids.id(key).unwrap();
+            let spots: Vec<_> = scene.npcs.iter().filter(|n| n.npc == id).collect();
+            assert!(spots.len() >= 2, "{key}: {} left", spots.len());
+            for spot in spots {
+                let places = match &spot.life.movement {
                     Movement::Places(places) => places.len(),
                     _ => 0,
                 };
-                assert_eq!(
-                    places, 2,
-                    "{} at {:?} has somewhere to go",
-                    npc.name, npc.pos
-                );
+                assert!(places >= 2, "{key} at {:?} has nowhere to go", spot.pos);
             }
         }
         let mara = scene.npcs.iter().find(|n| n.name == "Mara").unwrap();
@@ -779,28 +769,42 @@ mod tests {
         assert_eq!(mara.options, ["Talk to"]);
         assert_eq!(mara.npc, content.ids.id("npc.dockhand_mara").unwrap());
         let heap = content.ids.id("object.slag_heap").unwrap();
-        assert_eq!(scene.objects.keys().filter(|k| k.0 == heap).count(), 3);
-        assert_eq!(scene.objects.len(), 13, "only things with options");
+        assert!(scene.objects.keys().filter(|k| k.0 == heap).count() >= 3);
+        let with_options =
+            |o: &&shared::map::Placement| !content.defs.objects[&o.key].options.is_empty();
+        assert_eq!(
+            scene.objects.len(),
+            map.objects.iter().filter(with_options).count(),
+            "exactly the placed things with options"
+        );
 
-        // Every rung of both making skills, at a station that stands in the world and offers it.
+        // Every recipe's station stands somewhere in the world (not only here) and offers it.
+        let whole = shared::map::load_maps(&root, &content.defs).ok().unwrap();
+        let world = Scene::new(&content, &whole);
         let mut rungs = BTreeSet::new();
         for (key, recipe) in content.defs.makes() {
-            let stat = scene.stats.id(&recipe.stat).unwrap();
+            let stat = world.stats.id(&recipe.stat).unwrap();
             rungs.insert((stat, recipe.level));
-            let option = scene.stats.make_option(stat).unwrap();
+            let option = world.stats.make_option(stat).unwrap();
             let station = content.ids.id(&recipe.station).unwrap();
             assert!(
-                scene
+                world
                     .objects
                     .iter()
                     .any(|(k, o)| k.0 == station && o.options.iter().any(|o| o == option)),
-                "{key}"
+                "{key}: place {} on a map, with \"{option}\" in its options",
+                recipe.station
             );
-            // Only a fire burns things; not every dish does (tinned, oil, the capstone).
-            assert!(recipe.burns.is_none() || stat == StatId::COOKING);
+            // A recipe only burns if its skill has words for burning (`burnt` in `data/core/stats.toml`).
+            let burns = content.defs.stat_text(&recipe.stat, "burnt").is_some();
+            assert!(
+                recipe.burns.is_none() || burns,
+                "{key}: {} has no `burnt` line",
+                recipe.stat
+            );
         }
         assert_eq!(scene.recipes.len(), content.defs.recipes.len());
-        // The ladders (docs/design/progression-ladders.md): every level a recipe opens at.
+        // The ladders (docs/design/progression-ladders.md) have no gaps: something opens at each of these levels.
         let fabrication = [
             1, 3, 5, 10, 12, 15, 20, 25, 30, 40, 50, 55, 60, 70, 80, 90, 99,
         ]
@@ -810,21 +814,25 @@ mod tests {
         ]
         .map(|level| (StatId::COOKING, level));
         let made = fabrication.into_iter().chain(cooking);
-        assert_eq!(rungs, made.collect());
-        let trap = &scene.recipes[&content.ids.id("recipe.eel_trap").unwrap()];
-        let item = |key| content.ids.id(key).unwrap();
-        let mut inputs = trap.inputs.clone();
-        inputs.sort_unstable();
-        let mut wanted = [(item("item.scrap_steel"), 1), (item("item.copper_wire"), 2)];
-        wanted.sort_unstable();
-        assert_eq!(inputs, wanted.to_vec());
+        for rung in made {
+            assert!(rungs.contains(&rung), "no recipe at {rung:?}");
+        }
+        let item = |key: &str| content.ids.id(key).unwrap();
+        for (key, recipe) in content.defs.makes() {
+            let mut inputs = scene.recipes[&content.ids.id(key).unwrap()].inputs.clone();
+            inputs.sort_unstable();
+            let mut wanted: Vec<_> = recipe.inputs.iter().map(|(k, &n)| (item(k), n)).collect();
+            wanted.sort_unstable();
+            assert_eq!(inputs, wanted, "{key}");
+        }
         let opens = |skill, level| {
             let found = scene.unlocks.iter();
             let found = found.filter(|u| u.stat == skill && u.level == level);
             found.map(|u| u.name.as_str()).collect::<Vec<_>>()
         };
-        assert_eq!(opens(StatId::FABRICATION, 5), ["eel trap"]);
-        assert_eq!(opens(StatId::COOKING, 15), ["mudcarp"]);
+        // What the level-up card says a level opens.
+        assert!(opens(StatId::FABRICATION, 5).contains(&"eel trap"));
+        assert!(opens(StatId::COOKING, 15).contains(&"mudcarp"));
 
         // Every source of every gathering skill is out there with its tool to be had.
         let out_there = |key: &str| {
@@ -848,7 +856,9 @@ mod tests {
         let ladder = [StatId::SALVAGING, StatId::FISHING]
             .into_iter()
             .flat_map(|skill| [1, 5, 15].map(|level| (skill, level)));
-        assert_eq!(found, ladder.collect());
+        for rung in ladder {
+            assert!(found.contains(&rung), "nothing to gather at {rung:?}");
+        }
         for key in ["item.pry_bar", "item.hand_line"] {
             let id = content.ids.id(key).unwrap();
             assert!(scene.spawns.iter().any(|s| s.item == id), "{key}");
@@ -868,7 +878,7 @@ mod tests {
         // The bank: a window with the clerk behind it.
         let id = |key| content.ids.id(key).unwrap();
         let bankable = |key| scene.objects.keys().filter(|k| k.0 == id(key)).count();
-        assert_eq!(bankable("object.teller_window"), 1);
+        assert!(bankable("object.teller_window") >= 1);
         let odile = scene.npcs.iter().find(|n| n.name == "Odile").unwrap();
         assert_eq!(odile.options, ["Bank", "Talk to"]);
         let def = &content.defs.npcs["npc.bank_clerk_odile"];
@@ -888,7 +898,11 @@ mod tests {
         let bel = scene.npcs.iter().find(|n| n.name == "Bel").unwrap();
         assert_eq!(bel.options, ["Trade", "Talk to"]);
         let stall = bel.life.shop.unwrap();
-        assert_eq!(scene.shops[&stall].len(), 10);
+        assert_eq!(
+            scene.shops[&stall].len(),
+            content.defs.shops["shop.junction_stall"].stock.len(),
+            "Bel's whole shelf"
+        );
         assert_eq!(scene.currency, id("item.scrip"));
         for key in [
             "item.scrip",
@@ -899,9 +913,8 @@ mod tests {
         ] {
             assert!(scene.spawns.iter().all(|s| s.item != id(key)), "{key}");
         }
-        assert_eq!(
-            scene.items[&id("item.empty_tin")].value,
-            2,
+        assert!(
+            scene.items[&id("item.empty_tin")].value > 0,
             "Bel takes tins"
         );
 

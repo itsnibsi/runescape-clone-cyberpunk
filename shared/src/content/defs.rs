@@ -287,6 +287,20 @@ pub struct ShopDef {
     /// usual price, and it buys nothing.
     #[serde(default)]
     pub buy_back: u32,
+    /// Beats each missing one of its own lines takes to come back.
+    #[serde(default = "restock_beats")]
+    pub restock_beats: u32,
+    /// Beats each one over what it keeps stays before it is cleared away.
+    #[serde(default = "clear_beats")]
+    pub clear_beats: u32,
+}
+
+fn restock_beats() -> u32 {
+    crate::shop::RESTOCK_BEATS
+}
+
+fn clear_beats() -> u32 {
+    crate::shop::CLEAR_BEATS
 }
 
 /// One of a shop's own lines.

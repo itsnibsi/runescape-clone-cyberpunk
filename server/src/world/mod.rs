@@ -13,7 +13,6 @@ mod aggression_tests;
 mod arrival;
 #[cfg(test)]
 mod arrival_tests;
-mod bank;
 #[cfg(test)]
 mod bank_tests;
 #[cfg(test)]
@@ -86,7 +85,7 @@ mod runs;
 #[cfg(test)]
 mod runs_tests;
 pub mod scene;
-mod shop;
+mod shelf;
 #[cfg(test)]
 mod shop_tests;
 mod skills;
@@ -109,6 +108,7 @@ mod save;
 mod spawn;
 #[cfg(test)]
 mod spawn_tests;
+mod stored;
 #[cfg(test)]
 mod street_tests;
 #[cfg(test)]
@@ -118,6 +118,8 @@ mod timers;
 mod timers_tests;
 #[cfg(test)]
 mod timing_tests;
+#[cfg(test)]
+mod trade_event_tests;
 mod vars;
 use save::{save_of, vars_of};
 #[cfg(test)]
@@ -240,11 +242,13 @@ pub struct World {
     /// Log lines that belong to no character's save.
     audit: Vec<AuditEntry>,
     /// By content id.
-    shops: BTreeMap<u32, shop::Shop>,
+    shops: BTreeMap<u32, shelf::Shelf>,
     /// The shops that are buy-back counters, and how many times the usual price each asks.
     buy_backs: BTreeMap<u32, u32>,
     /// The item that shops take and pay.
     currency: u32,
+    /// The buy or sell a script is being asked about, until it has traded.
+    trading: Option<shelf::Ask>,
     /// By content id.
     var_info: BTreeMap<u32, scene::VarInfo>,
     /// The variable holding a player's combat style.
@@ -334,7 +338,8 @@ impl World {
             .iter()
             .map(|(&id, stock)| {
                 let keeper = scene_npc_keeping(&npcs, id);
-                (id, shop::Shop::new(keeper, stock))
+                let times = scene.shop_times.get(&id).copied();
+                (id, shelf::Shelf::new(keeper, stock, times))
             })
             .collect();
         let spawns: Vec<items::Spawn> = scene
@@ -373,6 +378,7 @@ impl World {
             shops,
             buy_backs: scene.buy_backs.clone(),
             currency: scene.currency,
+            trading: None,
             var_info: scene.vars,
             combat_style: scene.combat_style,
             playtime: scene.playtime,

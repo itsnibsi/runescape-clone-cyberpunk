@@ -1,6 +1,6 @@
 # Add a shop
 
-Shops are moving to scripts (`../plans/2026-12-22-cut6-bank-shop-equipment.md`). This is how they work today: data only.
+A shop is data only. What every shop charges and refuses is one script, `content/scripts/server/shops/trade.luau`.
 
 ## Edit
 - `content/data/shops.toml`: the shelf.
@@ -28,7 +28,11 @@ says = ["Sit or don't. There's nowhere to sit.", "Broth's from this morning. Som
 ## How it behaves
 - The shelf is shared. A player pays the item's `value` in Scrip and is paid half (rounded down) when selling.
 - A sold-out line comes back one every 30 s; things sold to the shop are cleared one every 60 s.
-- These numbers, the currency and the price rule are constants in `shared/src/shop.rs`: changing them **needs Rust**.
+- A shop may set its own times: `restock_beats = 10` (default 50) and `clear_beats = 20` (default 100), 6 ticks a beat.
+- The currency and what is refused are in `shops/trade.luau`; prices are `shared/prices.luau`. The client shows prices
+  from its own copy in `shared/src/shop.rs`, so a price change **needs that changed too** (a test fails until it is).
+- A shop with rules of its own binds `on_event("buy:shop.<name>", ...)` or `sell:` and calls `trade(price, currency)`
+  (`../design/scripting.md`, Buying and selling).
 - `buy_back = 3` instead of `stock` makes a buy-back counter: it sells what is held for that player, at 3x, and buys nothing (`shop.market_cutters`).
 
 ## Rules the check enforces

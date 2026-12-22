@@ -1,15 +1,13 @@
 //! The rules of shops that the server and the client must agree on.
 
-use crate::constants::TICKS_PER_BEAT;
-
 /// How many different things a shelf holds.
 pub const SHOP_SLOTS: usize = 40;
 /// What shops take and pay in.
 pub const CURRENCY_KEY: &str = "item.scrip";
-/// How long each missing one of a shop's own line takes to come back.
-pub const RESTOCK_TICKS: u64 = 50 * TICKS_PER_BEAT;
-/// How long each one over what a shop keeps stays before it is cleared away.
-pub const CLEAR_TICKS: u64 = 100 * TICKS_PER_BEAT;
+/// Beats each missing one of a shop's own line takes to come back, unless the shop says otherwise.
+pub const RESTOCK_BEATS: u32 = 50;
+/// Beats each one over what a shop keeps stays before it is cleared away, unless the shop says otherwise.
+pub const CLEAR_BEATS: u32 = 100;
 
 /// What a shop asks for one of something worth `value`.
 pub fn buy_price(value: u32) -> u32 {

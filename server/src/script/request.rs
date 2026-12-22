@@ -131,6 +131,16 @@ impl Keys {
         id.ok_or_else(|| format!("there is no item {key}"))
     }
 
+    fn shop(&self, value: Option<Value>) -> Result<Option<u32>, String> {
+        let key = match value {
+            None | Some(Value::Nil) => return Ok(None),
+            some => text(some)?,
+        };
+        let id = self.shop_keys.iter().find(|(_, k)| **k == key);
+        id.map(|(&id, _)| Some(id))
+            .ok_or_else(|| format!("there is no shop {key}"))
+    }
+
     fn stat(&self, value: Option<Value>) -> Result<StatId, String> {
         let key = text(value)?;
         let id = self.stats.get(&key).copied();
@@ -319,6 +329,21 @@ impl Keys {
                     Request::Exchange { take, give, held }
                 }
             }
+            "trade" => {
+                let price = values.next().as_ref().and_then(whole);
+                let price = price.and_then(|n| u32::try_from(n).ok());
+                let price = price
+                    .filter(|&n| n >= 1)
+                    .ok_or("a price is a whole number of at least 1")?;
+                let currency = self.item(values.next())?;
+                if !self.stacking.contains(&currency) {
+                    let key = self.item_keys.get(&currency).map_or("", String::as_str);
+                    return Err(format!("{key} does not stack, so it cannot be money"));
+                }
+                Request::Trade { price, currency }
+            }
+            "open_bank" => Request::OpenBank,
+            "open_shop" => Request::OpenShop(self.shop(values.next())?),
             "var" => {
                 let var = self.var(values.next())?;
                 *boolean = var.boolean;

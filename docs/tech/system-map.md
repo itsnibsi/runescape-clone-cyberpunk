@@ -39,8 +39,9 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Containers and items: rows declared in `content/data/core/containers.toml` (`shared/src/containers.rs`, `inventory.rs`); carried and ground items and the audit log `world::items`; `ui/inventory_panel.gd`, `scripts/ground_items.gd`. `docs/design/items.md`, `economy.md`.
 - Equipment: `world::equipment`; `ui/equipment_panel.gd`; worn gear drawn by `scripts/character.gd` from `client/models/worn/`.
 - Implants: `shared/src/implant.rs`, `world::implants`, script `content/scripts/server/npcs/lask.luau`, `ui/implants_page.gd`.
-- Bank: `world::bank`, `ui/bank_panel.gd`. ADR 0012.
-- Shops: `content/data/shops.toml`, prices `shared/src/shop.rs`, `world::shop`, `ui/shop_panel.gd`.
+- Bank: `world::stored`, `scripts/server/objects/bank.luau`, `ui/bank_panel.gd`. ADR 0012.
+- Shops: `content/data/shops.toml`, `scripts/server/shops/trade.luau` and `shared/prices.luau` (client copy `shared/src/shop.rs`),
+  `world::shelf`, `ui/shop_panel.gd`.
 - Death: the recovery cache `world::cache`, `scripts/recovery_cache.gd`.
 - The Line (trams) and the new-character arrival: `world::ride`, `world::arrival`; `scripts/tram_fleet.gd`, `tram_car.gd`, `intro_cinema.gd`, `ui/departures_panel.gd`, `ride_overlay.gd`.
 - Climbing (ladders, stairs): script `content/scripts/server/objects/climbing.luau`, tool-side mirror `shared/src/climb.rs`.
