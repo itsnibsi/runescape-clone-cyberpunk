@@ -9,7 +9,7 @@ use crate::harness::TestWorld;
 use crate::persist::snapshot::CharacterSnapshot;
 use crate::persist::sqlite::SqliteStore;
 use crate::persist::{AccountRepo, CharacterRepo};
-use crate::script::{ScriptHost, read_sources};
+use crate::script::{ScriptHost, ScriptSource, read_sources};
 use crate::world::player::{ConnId, PlayerId, PlayerProfile};
 use crate::world::scene::Scene;
 use crate::world::{WorldConfig, WorldInput};
@@ -696,15 +696,39 @@ fn describe(msg: &ServerMessage, var_keys: &BTreeMap<u32, String>) -> Option<Str
     }
 }
 
+/// The content folder as read, for any number of scenarios: reading it takes longer than most of them.
+pub struct Loaded {
+    content: Content,
+    map: shared::map::WorldMap,
+    sources: Vec<ScriptSource>,
+}
+
+impl Loaded {
+    pub fn read(root: &Path) -> Result<Loaded, String> {
+        let content = Content::load(root).map_err(|e| format!("{e:?}"))?;
+        let map = shared::map::load_maps(root, &content.defs).map_err(|e| format!("{e:?}"))?;
+        let sources = read_sources(root).map_err(|e| format!("{e:?}"))?;
+        Ok(Loaded {
+            content,
+            map,
+            sources,
+        })
+    }
+}
+
 /// Run one scenario against the content under `root`.
 pub fn run(root: &Path, scenario: &Scenario) -> Result<Outcome, String> {
-    let content = Content::load(root).map_err(|e| format!("{e:?}"))?;
-    let map = shared::map::load_maps(root, &content.defs).map_err(|e| format!("{e:?}"))?;
-    let scene = Scene::new(&content, &map);
-    let host = ScriptHost::load(&read_sources(root).map_err(|e| format!("{e:?}"))?, &content)
-        .map_err(|e| format!("{e:?}"))?;
+    run_on(&Loaded::read(root)?, scenario)
+}
+
+/// Run one scenario in a world of its own, made from content already read.
+pub fn run_on(loaded: &Loaded, scenario: &Scenario) -> Result<Outcome, String> {
+    let content = loaded.content.clone();
+    let map = &loaded.map;
+    let scene = Scene::new(&content, map);
+    let host = ScriptHost::load(&loaded.sources, &content).map_err(|e| format!("{e:?}"))?;
     let spawn = match &scenario.start.at {
-        StartAt::Anchor(key) if is_placed_key(key) => crate::find::beside(&map, key)?,
+        StartAt::Anchor(key) if is_placed_key(key) => crate::find::beside(map, key)?,
         at => at.tile()?,
     };
     let mut placed = BTreeMap::new();
@@ -713,7 +737,7 @@ pub fn run(root: &Path, scenario: &Scenario) -> Result<Outcome, String> {
             object, at: None, ..
         } = step
         {
-            placed.insert(object.clone(), crate::find::tile_of(&map, object)?);
+            placed.insert(object.clone(), crate::find::tile_of(map, object)?);
         }
     }
     let cfg = WorldConfig {
@@ -723,7 +747,7 @@ pub fn run(root: &Path, scenario: &Scenario) -> Result<Outcome, String> {
         seed: scenario.seed,
         ..WorldConfig::default()
     };
-    let mut w = TestWorld::with_scene(cfg, map.collision, scene.clone());
+    let mut w = TestWorld::with_scene(cfg, map.collision.clone(), scene.clone());
     w.world.set_scripts(host);
 
     let key = |k: &str| {

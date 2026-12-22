@@ -114,3 +114,21 @@ fn a_missing_godot_says_how_to_fix_it() {
     assert!(!outcome.ok);
     assert!(outcome.output.last().unwrap().contains("set GODOT"));
 }
+
+#[test]
+fn every_problem_is_listed_not_only_the_first() {
+    let dir = tempfile::tempdir().unwrap();
+    let lines = ["one", "two", "one", "three"].map(|n| format!("echo MAPS_FAIL:{n}"));
+    let bin = fake(dir.path(), &lines.join("\r\n"), &lines.join("\n"));
+    let outcome = run(&bin, dir.path(), Mode::Maps, &[], None);
+    assert!(!outcome.ok);
+    for wanted in [
+        "    MAPS_FAIL:one",
+        "    MAPS_FAIL:two",
+        "    MAPS_FAIL:three",
+    ] {
+        let times = outcome.output.iter().filter(|l| *l == wanted).count();
+        assert_eq!(times, 1, "{:?}", outcome.output);
+    }
+    assert!(outcome.output.last().unwrap().contains("3 in all"));
+}

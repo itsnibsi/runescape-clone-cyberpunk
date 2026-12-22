@@ -1,7 +1,7 @@
 //! Runs every scenario in `tests/scenarios/` against the shipped content, twice, and demands identical timelines
 //! and final saves.
 
-use server::scenario::{load_dir, run};
+use server::scenario::{Loaded, load_dir, run, run_on};
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -12,6 +12,7 @@ fn every_scenario_passes_and_replays_identically() {
     let root = manifest.join("../content");
     let scenarios = load_dir(&manifest.join("tests/scenarios")).expect("scenarios parse");
     assert!(!scenarios.is_empty());
+    let loaded = Loaded::read(&root).expect("the content loads");
     // Each scenario is its own world, so they run side by side: one thread per core, each taking the next one.
     let next = AtomicUsize::new(0);
     let failures = Mutex::new(Vec::<String>::new());
@@ -20,7 +21,7 @@ fn every_scenario_passes_and_replays_identically() {
         for _ in 0..workers {
             scope.spawn(|| {
                 while let Some(s) = scenarios.get(next.fetch_add(1, Ordering::Relaxed)) {
-                    if let Err(why) = check(&root, s) {
+                    if let Err(why) = check(&loaded, s) {
                         failures.lock().unwrap().push(why);
                     }
                 }
@@ -33,9 +34,9 @@ fn every_scenario_passes_and_replays_identically() {
 }
 
 /// Passes, and twice over gives the same timeline and the same final save.
-fn check(root: &std::path::Path, s: &server::scenario::Scenario) -> Result<(), String> {
-    let a = run(root, s).map_err(|e| format!("{}: {e}", s.name))?;
-    let b = run(root, s).map_err(|e| format!("{}: {e}", s.name))?;
+fn check(loaded: &Loaded, s: &server::scenario::Scenario) -> Result<(), String> {
+    let a = run_on(loaded, s).map_err(|e| format!("{}: {e}", s.name))?;
+    let b = run_on(loaded, s).map_err(|e| format!("{}: {e}", s.name))?;
     if !a.passed() {
         return Err(format!(
             "{}: {:?}\n{}",

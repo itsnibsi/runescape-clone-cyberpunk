@@ -1,8 +1,14 @@
-//! `studio check` and `studio build`: run tools one step at a time, one line each, output only on failure.
+//! `studio check` and `studio build`: run tools side by side, one line each as they finish, output only on failure.
 
 use serde_json::{Value, json};
 use std::path::Path;
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::mpsc;
+use std::time::Instant;
+
+/// Steps run at once. Cargo's own lock makes the ones that build take turns; Godot runs use about two cores each.
+const AT_ONCE: usize = 4;
 
 pub struct Step {
     pub name: &'static str,
@@ -47,7 +53,7 @@ pub fn check_steps(root: &Path) -> Vec<Step> {
             ],
             false,
         ),
-        step("test", "cargo", &["test", "--workspace"], false),
+        test_step(&["--workspace".to_string()]),
         Step {
             diagnostics: true,
             ..step(
@@ -57,7 +63,7 @@ pub fn check_steps(root: &Path) -> Vec<Step> {
                 false,
             )
         },
-        step("taplo", "taplo", &["fmt", "--check"], true),
+        taplo_step(root),
         // The schemas are made by content-check from the types that read the files; shape and spelling only.
         Step {
             args: [
@@ -102,6 +108,78 @@ pub fn check_steps(root: &Path) -> Vec<Step> {
     ]
 }
 
+/// The tests of `packages` (`--workspace` or `-p x -p y`): with nextest if it is installed, which runs the test
+/// programs side by side. The documentation holds no tests to run, so nothing is left out.
+pub fn test_step(packages: &[String]) -> Step {
+    let runner: &[&str] = if nextest_present() {
+        &["nextest", "run", "--no-fail-fast"]
+    } else {
+        &["test", "--no-fail-fast"]
+    };
+    let mut made = step("test", "cargo", runner, false);
+    made.args.extend(packages.iter().cloned());
+    made
+}
+
+fn nextest_present() -> bool {
+    use std::sync::OnceLock;
+    static PRESENT: OnceLock<bool> = OnceLock::new();
+    *PRESENT.get_or_init(|| tool_present("cargo-nextest"))
+}
+
+/// Given no files, taplo walks `target/` and every worktree before it leaves them out; so name the project's own.
+/// Without git the walk is the fallback.
+fn taplo_step(root: &Path) -> Step {
+    let mut made = step("taplo", "taplo", &["fmt", "--check"], true);
+    let listed = Command::new("git")
+        .args([
+            "ls-files",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            "*.toml",
+        ])
+        .current_dir(root)
+        .output();
+    if let Ok(out) = listed
+        && out.status.success()
+    {
+        made.args.extend(
+            String::from_utf8_lossy(&out.stdout)
+                .lines()
+                // Maps are written by the editor, in its own layout (`taplo.toml`).
+                .filter(|f| !f.starts_with("content/maps/") && root.join(f).is_file())
+                .map(str::to_string),
+        );
+    }
+    made
+}
+
+/// What to do when a step fails, for those where one command or one file is the answer.
+pub fn advice(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "fmt" => "run `cargo fmt --all`",
+        "clippy" => {
+            "fix the lines above; `cargo clippy --fix --allow-dirty` does the mechanical ones"
+        }
+        "test" => "run one again with `cargo test -p <crate> <name>`",
+        "content-check" => {
+            "ids, typings or schemas out of date: `cargo run -p content-check -- --write`; anything else: the file and line above"
+        }
+        "taplo" => "run `taplo fmt <file>` on the files above",
+        "taplo-schema" | "taplo-zones" => {
+            "the field above does not fit content/schemas; if you changed a Rust type, `cargo run -p content-check -- --write`"
+        }
+        "stylua" => "run `stylua content/scripts/server`",
+        "luau-lsp" => {
+            "fix the script lines above; after adding content, `cargo run -p content-check -- --write` first"
+        }
+        "deny" => "a dependency broke a rule in deny.toml; see the crate above",
+        "build" => "fix the compile error above; the client checks were not run",
+        _ => return None,
+    })
+}
+
 /// `studio check --godot`: build what Godot loads, then every headless client check CI's `godot-smoke` job runs.
 /// Needs Godot (`GODOT`, else `godot` on the path), so it is its own flag and not part of the default check. Every
 /// step is required: asking for the client checks and silently skipping them is how they went stale unseen.
@@ -114,19 +192,20 @@ pub fn godot_steps() -> Vec<Step> {
             false,
         )
     };
+    // The longest first, so that none of them is left to run alone at the end.
     let mut steps = build_steps();
     steps.extend([
         mode("scripts"),
-        mode("smoke"),
-        mode("net"),
         mode("world"),
-        mode("editor"),
-        mode("login"),
         mode("ui"),
+        mode("editor"),
+        mode("maps"),
+        mode("net"),
         mode("workbench"),
         mode("gallery"),
+        mode("login"),
+        mode("smoke"),
         mode("jig"),
-        mode("maps"),
     ]);
     steps
 }
@@ -271,28 +350,101 @@ pub fn run_step_json(root: &Path, step: &Step, ci: bool) -> (Value, bool) {
     }
 }
 
-/// Runs every step and prints one JSON document. Returns true when any failed.
-pub fn run_all_json(root: &Path, steps: &[Step], ci: bool) -> bool {
-    let mut failed = false;
-    let mut entries = Vec::new();
-    for step in steps {
-        let (entry, bad) = run_step_json(root, step, ci);
-        entries.push(entry);
-        failed |= bad;
+/// Runs `steps` side by side, `AT_ONCE` at a time, and hands each result to `done` as it comes, on this thread. A step
+/// called `build` is waited for first, and if it fails nothing else runs.
+fn side_by_side<T: Send>(
+    steps: &[Step],
+    work: impl Fn(&Step) -> (T, bool) + Sync,
+    mut done: impl FnMut(usize, T, bool, f32),
+) -> bool {
+    let timed = |step: &Step| {
+        let began = Instant::now();
+        let (result, bad) = work(step);
+        (result, bad, began.elapsed().as_secs_f32())
+    };
+    let mut first = 0;
+    if steps.first().is_some_and(|s| s.name == "build") {
+        let (result, bad, secs) = timed(&steps[0]);
+        done(0, result, bad, secs);
+        if bad {
+            return true;
+        }
+        first = 1;
     }
+    let next = AtomicUsize::new(first);
+    let mut failed = false;
+    std::thread::scope(|scope| {
+        let (tx, rx) = mpsc::channel();
+        for _ in 0..AT_ONCE.min(steps.len() - first) {
+            let (tx, next, timed) = (tx.clone(), &next, &timed);
+            scope.spawn(move || {
+                loop {
+                    let at = next.fetch_add(1, Ordering::Relaxed);
+                    let Some(step) = steps.get(at) else { break };
+                    if tx.send((at, timed(step))).is_err() {
+                        break;
+                    }
+                }
+            });
+        }
+        drop(tx);
+        for (at, (result, bad, secs)) in rx {
+            failed |= bad;
+            done(at, result, bad, secs);
+        }
+    });
+    failed
+}
+
+/// Runs every step and prints one JSON document, its steps in their own order. Returns true when any failed.
+pub fn run_all_json(root: &Path, steps: &[Step], ci: bool) -> bool {
+    let mut entries: Vec<Option<Value>> = steps.iter().map(|_| None).collect();
+    let failed = side_by_side(
+        steps,
+        |step| run_step_json(root, step, ci),
+        |at, mut entry, bad, secs| {
+            entry["seconds"] = json!(secs);
+            if let (true, Some(what)) = (bad, advice(steps[at].name)) {
+                entry["advice"] = json!(what);
+            }
+            entries[at] = Some(entry);
+        },
+    );
+    let entries: Vec<Value> = entries.into_iter().flatten().collect();
     println!("{}", json!({ "ok": !failed, "steps": entries }));
     failed
 }
 
-/// Runs every step, printing as it goes. Returns true when any failed.
+/// Runs every step, printing each as it finishes. Returns true when any failed; those are named again at the end.
 pub fn run_all(root: &Path, steps: &[Step], ci: bool) -> bool {
-    let mut failed = false;
-    for step in steps {
-        let (lines, bad) = run_step(root, step, ci);
-        for line in lines {
-            println!("{line}");
+    let began = Instant::now();
+    let mut bad_ones = Vec::new();
+    let failed = side_by_side(
+        steps,
+        |step| run_step(root, step, ci),
+        |at, lines, bad, secs| {
+            for (i, line) in lines.iter().enumerate() {
+                if i == 0 && !line.starts_with("skip") {
+                    println!("{line}  ({secs:.1} s)");
+                } else {
+                    println!("{line}");
+                }
+            }
+            if bad {
+                bad_ones.push(steps[at].name);
+                if let Some(what) = advice(steps[at].name) {
+                    println!("  -> {what}");
+                }
+            }
+        },
+    );
+    if steps.len() > 1 {
+        let secs = began.elapsed().as_secs_f32();
+        if failed {
+            println!("FAILED in {secs:.0} s: {}", bad_ones.join(", "));
+        } else {
+            println!("all ok in {secs:.0} s");
         }
-        failed |= bad;
     }
     failed
 }
@@ -342,6 +494,39 @@ mod tests {
             assert!(names.contains(&needed), "{needed} is missing");
         }
         assert!(steps.iter().all(|s| !s.optional));
+    }
+
+    #[test]
+    fn every_step_runs_and_every_failure_is_counted() {
+        let steps: Vec<Step> = ["a", "b", "c", "d", "e", "f"]
+            .into_iter()
+            .map(|name| step(name, "none", &[], false))
+            .collect();
+        let mut seen = Vec::new();
+        let failed = side_by_side(
+            &steps,
+            |s| (s.name, s.name == "b" || s.name == "e"),
+            |at, name, bad, _| seen.push((at, name, bad)),
+        );
+        seen.sort_unstable();
+        assert!(failed);
+        let bad: Vec<&str> = seen.iter().filter(|s| s.2).map(|s| s.1).collect();
+        assert_eq!((seen.len(), bad), (6, vec!["b", "e"]));
+    }
+
+    #[test]
+    fn nothing_runs_on_a_broken_build() {
+        let steps = [
+            step("build", "none", &[], false),
+            step("ui", "none", &[], false),
+        ];
+        let mut seen = Vec::new();
+        assert!(side_by_side(
+            &steps,
+            |s| (s.name, s.name == "build"),
+            |_, name, _, _| seen.push(name),
+        ));
+        assert_eq!(seen, ["build"]);
     }
 
     #[test]

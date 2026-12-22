@@ -8,6 +8,7 @@ use crate::constants::{MAP_SQUARE_SIZE, MAP_SQUARE_TILES};
 use crate::coords::{Direction, TileCoord};
 use std::collections::HashMap;
 use std::ops::BitOr;
+use std::sync::Arc;
 
 /// Bit set of per-tile collision properties.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -39,10 +40,11 @@ impl BitOr for CollisionFlags {
     }
 }
 
-/// Sparse collision data: one 64x64 grid per (map square, plane), loaded on demand.
-#[derive(Default)]
+/// Sparse collision data: one 64x64 grid per (map square, plane), loaded on demand. A clone shares every grid until one
+/// of the two writes to it, so a map that differs in a few tiles costs a few squares.
+#[derive(Clone, Default)]
 pub struct CollisionMap {
-    squares: HashMap<(i32, i32, i16), Box<[CollisionFlags]>>,
+    squares: HashMap<(i32, i32, i16), Arc<[CollisionFlags]>>,
 }
 
 impl CollisionMap {
@@ -56,9 +58,11 @@ impl CollisionMap {
     }
 
     fn square(&mut self, sx: i32, sy: i32, plane: i16) -> &mut [CollisionFlags] {
-        self.squares
-            .entry((sx, sy, plane))
-            .or_insert_with(|| vec![CollisionFlags::EMPTY; SQUARE_AREA].into_boxed_slice())
+        Arc::make_mut(
+            self.squares
+                .entry((sx, sy, plane))
+                .or_insert_with(|| vec![CollisionFlags::EMPTY; SQUARE_AREA].into()),
+        )
     }
 
     /// Flags at `t`; [`CollisionFlags::BLOCKED`] if the square is not loaded.
@@ -335,6 +339,24 @@ mod tests {
             }
         }
         m
+    }
+
+    #[test]
+    fn a_clone_shares_until_written_and_never_writes_back() {
+        let mut base = CollisionMap::new();
+        let (near, far) = (TileCoord::new(1, 1, 0), TileCoord::new(70, 1, 0));
+        base.load_square(0, 0, 0);
+        base.load_square(1, 0, 0);
+        let mut copy = base.clone();
+        copy.add(near, CollisionFlags::BLOCKED);
+        assert_eq!(base.get(near), CollisionFlags::EMPTY);
+        assert_eq!(copy.get(near), CollisionFlags::BLOCKED);
+        let shared = |m: &CollisionMap, t: TileCoord| {
+            let (sx, sy) = t.map_square();
+            Arc::as_ptr(&m.squares[&(sx, sy, 0)])
+        };
+        assert!(std::ptr::addr_eq(shared(&base, far), shared(&copy, far)));
+        assert!(!std::ptr::addr_eq(shared(&base, near), shared(&copy, near)));
     }
 
     #[test]

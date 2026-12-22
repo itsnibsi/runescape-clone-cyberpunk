@@ -299,6 +299,31 @@ fn fail(mode: Mode, seen: &[String], verdict: String) -> Outcome {
     Outcome { ok: false, output }
 }
 
+/// Every error seen, each once, under the last lines of the log.
+fn failures(mode: Mode, seen: &[String], first_at: u64) -> Outcome {
+    let mut bad: Vec<&String> = Vec::new();
+    for line in seen {
+        if classify(line, None) == Some(Verdict::Bad) && !bad.contains(&line) {
+            bad.push(line);
+        }
+    }
+    let count = bad.len();
+    let mut outcome = fail(
+        mode,
+        seen,
+        format!("(first error after {first_at} s, {count} in all)"),
+    );
+    if count > 1 {
+        let verdict = outcome.output.pop();
+        outcome.output.push(format!("  every error ({count}):"));
+        outcome
+            .output
+            .extend(bad.iter().map(|l| format!("    {l}")));
+        outcome.output.extend(verdict);
+    }
+    outcome
+}
+
 fn pump(stream: impl std::io::Read + Send + 'static, tx: mpsc::Sender<String>) {
     std::thread::spawn(move || {
         for line in BufReader::new(stream).lines().map_while(Result::ok) {
@@ -353,24 +378,37 @@ pub fn run(
     }
     drop(tx);
 
+    /// After the first error, how long to go on listening: one run should name every problem, not only the first.
+    const MORE: Duration = Duration::from_millis(1500);
     let clock = Instant::now();
+    let mut bad_since: Option<(Instant, u64)> = None;
     let secs = || clock.elapsed().as_secs();
     let mut seen: Vec<String> = Vec::new();
     let outcome = loop {
+        if let Some((since, at)) = bad_since
+            && since.elapsed() > MORE
+        {
+            break failures(mode, &seen, at);
+        }
         match rx.recv_timeout(Duration::from_millis(50)) {
             Ok(line) => {
                 seen.push(line.clone());
                 match classify(&line, spec.ok_marker) {
+                    // From the last error on, so that a list of them is heard to its end.
                     Some(Verdict::Bad) => {
-                        break fail(mode, &seen, format!("(first error after {} s)", secs()));
+                        let first = bad_since.map_or(secs(), |(_, at)| at);
+                        bad_since = Some((Instant::now(), first));
                     }
-                    Some(Verdict::Ok) => {
+                    Some(Verdict::Ok) if bad_since.is_none() => {
                         break Outcome {
                             ok: true,
                             output: vec![format!("ok    {}  {line} ({} s)", mode.name(), secs())],
                         };
                     }
-                    None => {}
+                    _ => {}
+                }
+                if secs() > limit {
+                    break fail(mode, &seen, format!("(no result in {limit} s)"));
                 }
             }
             Err(mpsc::RecvTimeoutError::Timeout) => {
@@ -379,6 +417,9 @@ pub fn run(
                 }
             }
             Err(mpsc::RecvTimeoutError::Disconnected) => {
+                if let Some((_, at)) = bad_since {
+                    break failures(mode, &seen, at);
+                }
                 let code = child.wait().ok().and_then(|s| s.code());
                 if matches!(mode, Mode::Shot | Mode::Arena) && code == Some(0) {
                     let marked: Vec<&String> = seen

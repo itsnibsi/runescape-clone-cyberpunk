@@ -2,7 +2,7 @@
 //! Each scenario runs twice and must replay identically. Exit code 1 if any fails.
 #![forbid(unsafe_code)]
 
-use server::scenario::{load_dir, run};
+use server::scenario::{Loaded, load_dir, run_on};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -29,6 +29,13 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    let loaded = match Loaded::read(&content) {
+        Ok(l) => l,
+        Err(e) => {
+            eprintln!("scenarios: {}: {e}", content.display());
+            return ExitCode::from(2);
+        }
+    };
     let mut results = Vec::new();
     let mut failed = false;
     for s in scenarios
@@ -37,7 +44,7 @@ fn main() -> ExitCode {
     {
         let (mut failures, mut timeline) = (Vec::new(), String::new());
         let mut snapshot = String::new();
-        match (run(&content, s), run(&content, s)) {
+        match (run_on(&loaded, s), run_on(&loaded, s)) {
             (Ok(a), Ok(b)) => {
                 failures = a.failures.clone();
                 if a.timeline_text() != b.timeline_text() || a.snapshot != b.snapshot {

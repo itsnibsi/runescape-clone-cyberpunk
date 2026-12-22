@@ -163,7 +163,7 @@ pub fn steps(root: &Path, scope: &Scope) -> Vec<Step> {
                     .to_vec(),
             ]
             .concat(),
-            "test" => [vec!["test".to_string()], tested.clone()].concat(),
+            "test" => crate::check::test_step(&tested).args,
             _ => step.args.clone(),
         };
         steps.push(Step { args, ..step });
@@ -272,7 +272,8 @@ mod tests {
         assert_eq!(s.packages, ["studio"]);
         assert_eq!(names(&s), ["fmt", "clippy", "test"]);
         let clippy = &steps(Path::new("."), &s)[1];
-        assert_eq!(steps(Path::new("."), &s)[2].args, ["test", "-p", "studio"]);
+        let test = steps(Path::new("."), &s).remove(2);
+        assert_eq!(test.args[test.args.len() - 2..], ["-p", "studio"]);
         assert_eq!(
             clippy.args,
             [
@@ -297,7 +298,7 @@ mod tests {
         assert!(s.whole);
         let all = steps(Path::new("."), &s);
         assert_eq!(all[0].args, ["fmt", "--all", "--", "--check"]);
-        assert_eq!(all.last().unwrap().args, ["test", "--workspace"]);
+        assert_eq!(all.last().unwrap().args.last().unwrap(), "--workspace");
         assert!(names(&s).contains(&"content-check"));
     }
 
@@ -309,9 +310,10 @@ mod tests {
             names(&s),
             ["content-check", "taplo", "taplo-schema", "test"]
         );
-        assert_eq!(
-            steps(Path::new("."), &s).last().unwrap().args.join(" "),
-            "test -p content-check -p server -p shared -p sim"
+        let test = steps(Path::new("."), &s).pop().unwrap().args.join(" ");
+        assert!(
+            test.ends_with("-p content-check -p server -p shared -p sim"),
+            "{test}"
         );
     }
 
