@@ -27,11 +27,11 @@ rows = [
   "gggggggggggggggggggggppppppppppppppggggggggggggggggggggggggggggg",
   "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
   "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
-  "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
-  "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
-  "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
-  "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
-  "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
+  "cccccccccccccccccaaaaaaapppaaappppppppppppppcccccccccccccccccccc",
+  "cccccccccccccccccacccccapppacappppppppppppppcccccccccccccccccccc",
+  "cccccccccccccccccacccccapppacappppppppppppppcccccccccccccccccccc",
+  "cccccccccccccccccacccccapppacappppppppppppppcccccccccccccccccccc",
+  "cccccccccccccccccaaaaaaapppaaappppppppppppppcccccccccccccccccccc",
   "cccccccccccccccccccccccpppppcpppppppppppppppcccccccccccccccccccc",
   "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -1270,13 +1270,13 @@ y = 41
 rot = 0
 
 [[object]]
-key = "object.lamp_double"
+key = "object.street_lamp_nk"
 x = 276
 y = 43
 rot = 0
 
 [[object]]
-key = "object.lamp_double"
+key = "object.street_lamp_nk"
 x = 289
 y = 43
 rot = 0
@@ -1742,20 +1742,14 @@ rot = 0
 
 [[object]]
 key = "object.drums"
-x = 274
+x = 273
 y = 42
 rot = 0
 
 [[object]]
-key = "object.pallets"
-x = 277
-y = 40
-rot = 0
-
-[[object]]
-key = "object.lamp_work"
+key = "object.street_lamp_nk"
 x = 274
-y = 39
+y = 42
 rot = 0
 
 [[object]]
@@ -1874,8 +1868,8 @@ rot = 0
 
 [[object]]
 key = "object.bikes"
-x = 285
-y = 35
+x = 294
+y = 42
 rot = 0
 
 [[object]]
@@ -2389,128 +2383,84 @@ y = 4
 rot = 0
 
 [[object]]
-key = "object.works_coal"
+key = "object.rubble_a"
 x = 276
 y = 18
 rot = 0
-yaw = -3
-scale = 125
 
 [[object]]
-key = "object.works_coal"
-x = 277
+key = "object.works_ember"
+x = 276
 y = 18
 rot = 0
-yaw = 34
-scale = 110
-
-[[object]]
-key = "object.works_coal"
-x = 276
-y = 19
-rot = 0
-yaw = -3
-scale = 90
+scale = 145
 
 [[object]]
 key = "object.works_ember"
 x = 277
 y = 19
 rot = 0
+scale = 130
+
+[[object]]
+key = "object.rubble_a"
+x = 283
+y = 20
+rot = 0
+
+[[object]]
+key = "object.works_ember"
+x = 283
+y = 20
+rot = 0
 scale = 145
-
-[[object]]
-key = "object.works_coal"
-x = 283
-y = 20
-rot = 0
-yaw = -14
-scale = 125
-
-[[object]]
-key = "object.works_coal"
-x = 284
-y = 20
-rot = 0
-yaw = 23
-scale = 110
-
-[[object]]
-key = "object.works_coal"
-x = 283
-y = 21
-rot = 0
-yaw = -14
-scale = 90
 
 [[object]]
 key = "object.works_ember"
 x = 284
 y = 21
 rot = 0
+scale = 130
+
+[[object]]
+key = "object.rubble_a"
+x = 312
+y = 19
+rot = 0
+
+[[object]]
+key = "object.works_ember"
+x = 312
+y = 19
+rot = 0
 scale = 145
-
-[[object]]
-key = "object.works_coal"
-x = 312
-y = 19
-rot = 0
-yaw = -21
-scale = 125
-
-[[object]]
-key = "object.works_coal"
-x = 313
-y = 19
-rot = 0
-yaw = 16
-scale = 110
-
-[[object]]
-key = "object.works_coal"
-x = 312
-y = 20
-rot = 0
-yaw = -21
-scale = 90
 
 [[object]]
 key = "object.works_ember"
 x = 313
 y = 20
 rot = 0
+scale = 130
+
+[[object]]
+key = "object.rubble_a"
+x = 292
+y = 15
+rot = 0
+
+[[object]]
+key = "object.works_ember"
+x = 292
+y = 15
+rot = 0
 scale = 145
-
-[[object]]
-key = "object.works_coal"
-x = 292
-y = 15
-rot = 0
-yaw = -41
-scale = 125
-
-[[object]]
-key = "object.works_coal"
-x = 293
-y = 15
-rot = 0
-yaw = -4
-scale = 110
-
-[[object]]
-key = "object.works_coal"
-x = 292
-y = 16
-rot = 0
-yaw = -41
-scale = 90
 
 [[object]]
 key = "object.works_ember"
 x = 293
 y = 16
 rot = 0
-scale = 145
+scale = 130
 
 [[object]]
 key = "object.pipes_rack"
@@ -2624,6 +2574,275 @@ rot = 0
 key = "object.fire_barrel"
 x = 263
 y = 23
+rot = 0
+
+[[object]]
+key = "object.conveyor"
+x = 277
+y = 21
+rot = 0
+
+[[object]]
+key = "object.works_ember"
+x = 283
+y = 21
+rot = 0
+scale = 145
+
+[[object]]
+key = "object.furnace"
+x = 291
+y = 13
+rot = 0
+
+[[object]]
+key = "object.furnace"
+x = 301
+y = 21
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 286
+y = 18
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 275
+y = 17
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 281
+y = 19
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 309
+y = 17
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 268
+y = 16
+rot = 0
+
+[[object]]
+key = "object.scrap_wall"
+x = 282
+y = 18
+rot = 0
+
+[[object]]
+key = "object.scrap_wall"
+x = 293
+y = 22
+rot = 0
+
+[[object]]
+key = "object.generator"
+x = 297
+y = 22
+rot = 0
+
+[[object]]
+key = "object.sandbags"
+x = 287
+y = 23
+rot = 0
+
+[[object]]
+key = "object.works_ember"
+x = 277
+y = 18
+rot = 0
+yaw = 37
+scale = 135
+
+[[object]]
+key = "object.works_ember"
+x = 285
+y = 20
+rot = 0
+yaw = 5
+scale = 135
+
+[[object]]
+key = "object.works_ember"
+x = 310
+y = 15
+rot = 0
+yaw = 30
+scale = 135
+
+[[object]]
+key = "object.works_ember"
+x = 294
+y = 17
+rot = 0
+yaw = 14
+scale = 135
+
+[[object]]
+key = "object.works_ember"
+x = 301
+y = 19
+rot = 0
+yaw = 21
+scale = 135
+
+[[object]]
+key = "object.works_ember"
+x = 279
+y = 15
+rot = 0
+yaw = 39
+scale = 135
+
+[[object]]
+key = "object.works_ember"
+x = 266
+y = 15
+rot = 0
+yaw = 26
+scale = 135
+
+[[object]]
+key = "object.works_ember"
+x = 314
+y = 21
+rot = 0
+yaw = 34
+scale = 135
+
+[[object]]
+key = "object.workshop"
+x = 256
+y = 37
+rot = 0
+
+[[object]]
+key = "object.truck_hauler"
+x = 268
+y = 34
+rot = 1
+
+[[object]]
+key = "object.fire_barrel"
+x = 265
+y = 36
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 256
+y = 35
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 258
+y = 35
+rot = 0
+
+[[object]]
+key = "object.tyres"
+x = 265
+y = 41
+rot = 0
+
+[[object]]
+key = "object.cable_reel"
+x = 269
+y = 42
+rot = 0
+
+[[object]]
+key = "object.pallets"
+x = 265
+y = 42
+rot = 0
+
+[[object]]
+key = "object.gas_bottles"
+x = 263
+y = 36
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 265
+y = 34
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 259
+y = 35
+rot = 0
+
+[[object]]
+key = "object.line_barrier"
+x = 274
+y = 37
+rot = 0
+
+[[object]]
+key = "object.line_barrier"
+x = 274
+y = 39
+rot = 0
+
+[[object]]
+key = "object.charge_post"
+x = 278
+y = 37
+rot = 0
+
+[[object]]
+key = "object.charge_post"
+x = 278
+y = 39
+rot = 0
+
+[[object]]
+key = "object.shrine"
+x = 284
+y = 39
+rot = 3
+
+[[object]]
+key = "object.planter"
+x = 284
+y = 37
+rot = 1
+
+[[object]]
+key = "object.crates_b"
+x = 277
+y = 35
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 274
+y = 35
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = 276
+y = 35
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 284
+y = 41
 rot = 0
 
 [[object]]
@@ -2744,16 +2963,7 @@ scale = 97
 
 [[object]]
 key = "object.paper_litter"
-x = 285
-y = 39
-rot = 0
-nudge = [4, -1]
-yaw = 37
-scale = 116
-
-[[object]]
-key = "object.paper_litter"
-x = 296
+x = 289
 y = 41
 rot = 0
 nudge = [-10, 4]
@@ -2815,40 +3025,40 @@ yaw = -12
 scale = 98
 
 [[object]]
-key = "object.street_weeds"
-x = 286
-y = 23
+key = "object.paper_litter"
+x = 294
+y = 40
 rot = 0
-nudge = [0, -6]
-yaw = 33
-scale = 116
+nudge = [9, 10]
+yaw = -29
+scale = 112
 
 [[object]]
 key = "object.street_weeds"
-x = 304
-y = 28
+x = 303
+y = 13
 rot = 0
-nudge = [4, 7]
-yaw = 34
-scale = 83
+nudge = [2, 2]
+yaw = 13
+scale = 115
 
 [[object]]
 key = "object.street_weeds"
 x = 285
 y = 24
 rot = 0
-nudge = [-7, 5]
-yaw = 6
-scale = 105
+nudge = [10, 2]
+yaw = -32
+scale = 110
 
 [[object]]
 key = "object.street_weeds"
-x = 300
-y = 24
+x = 263
+y = 18
 rot = 0
-nudge = [-8, -4]
-yaw = -38
-scale = 92
+nudge = [4, -5]
+yaw = -37
+scale = 93
 
 [[object]]
 key = "object.street_weeds"
@@ -2939,6 +3149,15 @@ rot = 0
 nudge = [-3, 9]
 yaw = -3
 scale = 120
+
+[[object]]
+key = "object.street_weeds"
+x = 311
+y = 18
+rot = 0
+nudge = [-3, -4]
+yaw = -15
+scale = 105
 
 [[npc]]
 key = "npc.outfall"
@@ -3094,6 +3313,33 @@ key = "npc.coke_commuter"
 x = 265
 y = 32
 route = [[292, 32], [281, 35], [281, 42], [281, 32]]
+
+[[npc]]
+key = "npc.coke_offshift_a"
+x = 275
+y = 38
+
+[[npc]]
+key = "npc.coke_stoker"
+x = 276
+y = 38
+
+[[npc]]
+key = "npc.coke_commuter"
+x = 277
+y = 38
+
+[[npc]]
+key = "npc.coke_salvager"
+x = 284
+y = 19
+wander = 2
+
+[[npc]]
+key = "npc.coke_salvager"
+x = 301
+y = 17
+wander = 2
 
 [[npc]]
 key = "npc.coke_cat"
