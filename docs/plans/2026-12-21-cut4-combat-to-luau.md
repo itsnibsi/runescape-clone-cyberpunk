@@ -2,13 +2,13 @@
 status: playtest
 milestone: m4
 depends: [2026-12-21-rework.md]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 # Cut 4: combat to Luau
 
-Status: approved 2026-12-21 with two decisions: abilities raise the same `swing` event, and `swing` handlers may take
+Status: all steps done, waiting for your play check (`docs/playtest.md`). Approved 2026-12-21 with two decisions: abilities raise the same `swing` event, and `swing` handlers may take
 several ticks (wind-up, then hit) so the "tick combat with an action layer" direction (telegraphed tile attacks, dodging
-by position) is a content experiment on top, not a rewrite. In progress at step 6. Cut 4 of `2026-12-21-rework.md`, ADR 0032 section 6. No save
+by position) is a content experiment on top, not a rewrite. Cut 4 of `2026-12-21-rework.md`, ADR 0032 section 6. No save
 compatibility needed. Cuts 2 (script host) and 3 (stats, containers, free def fields) are done and are what this stands on.
 
 ## Goal

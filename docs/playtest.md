@@ -1,12 +1,11 @@
 # Playtest
 
-Five things wait on you: the **developer tools** (a 15-minute tour), the **new look of the world**, the **map editor**, **combat** and **gathering and making**. The rules of the last two are now
-Luau scripts
-(`plans/2026-12-21-cut4-combat-to-luau.md`, `plans/2026-12-21-cut5-work-to-luau.md`). Tests hold the numbers to the
-ones the game had; what only you can judge is whether they still feel the same.
+Six things wait on you: the **developer tools** (a 15-minute tour), the **new look of the world**, the **map editor**,
+**combat**, **gathering and making**, and **bank and shops**. The rules of the last three are now Luau scripts. Tests hold
+the numbers to the ones the game had; what only you can judge is whether they still feel the same.
 
-Start: `studio build`, then F5 in Godot on `client/` (or `studio` per `docs/tech/commands.md`). Dev commands work on a
-dev server.
+Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/dev-tools`. Dev commands go in
+the chat box.
 
 ## The developer tools, 15 minutes
 On `feat/dev-tools`. Commit first, or run it on a copy: these write to `content/`. Afterwards `git status` shows what you made.
@@ -73,5 +72,15 @@ Try, in the east (feral dogs, slag rats) rather than the market, which is a safe
 3. **Fabricate** at a workbench, from the window and by using the ingredient straight on the bench.
 4. **Walk away mid-turn**: work stops and nothing is given. A fight or a tram ride should stop it too.
 5. **Fill your pack**: "Your inventory is full." and the work ends.
+
+## Bank and shops
+In Brakeman's Cross, with `::item scrip 500`.
+1. **Bank** with Odile or at a booth: deposit one, some and all, take from the middle of the bank (the gap closes), withdraw
+   into a nearly full pack.
+2. **Buy** from Bel's stall: one, then more than you can pay for, then more than there are. **Sell** something back at half.
+   A sold-out line comes back one every 30 seconds.
+3. **Wear** a hard hat and a nail gun with nails, swap one worn thing for another, take one off with a full pack.
+4. **Lose something, then buy it back**: be knocked out twice while carrying something (`::die`); the first lot is then at "Found goods" in the market (`::tele market`).
+   Three times the price: fair, or too harsh?
 
 Tell me what feels off. Nothing else waits.

@@ -2,12 +2,12 @@
 status: approved
 milestone: m4
 depends: []
-updated: 2026-12-16
+updated: 2026-12-22
 ---
 
 # Client performance for more regions and the city
 
-Status: in progress, playtest. Steps 1 to 5 are built (per-square budgets included); landings measure at or near the 33 ms budget; step 6 is ADR 0028.
+Status: parked 2026-12-22 for the interface plan. Steps 1 to 5 are built (per-square budgets included); landings measure at or near the 33 ms budget; step 6 is ADR 0028.
 
 ## Goal
 Squares build without visible hitches and a dense square stays at 60 fps on a GTX 1070 at 1080p, so more regions and

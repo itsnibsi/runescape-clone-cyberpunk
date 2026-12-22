@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: playtest
 milestone: m4
 depends: [2026-12-21-cut5-work-to-luau.md]
 updated: 2026-12-22
 ---
 # Cut 6: bank, shops and equipment on containers and scripts
 
-Status: approved 2026-12-22 with the recommended choices. Items and economy, so risky: tests first, one review of the diff. Cut 6
+Status: all steps done 2026-12-22, waiting for your play check (`docs/playtest.md`). Approved with the recommended choices. Items and economy, so risky: tests first, one review of the diff. Cut 6
 of `2026-12-21-rework.md`, ADR 0032 sections 4 to 6. No save compatibility needed.
 
 ## Goal
