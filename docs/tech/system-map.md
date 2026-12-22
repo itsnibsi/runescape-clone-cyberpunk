@@ -43,7 +43,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Shops: `content/data/shops.toml`, `scripts/server/shops/trade.luau` and `shared/prices.luau` (client copy `shared/src/shop.rs`),
   `world::shelf`, `ui/shop_panel.gd`.
 - Death: the recovery cache `world::cache`, `scripts/recovery_cache.gd`.
-- The Line (trams) and the new-character arrival: `world::ride`, `world::arrival`; `scripts/tram_fleet.gd`, `tram_car.gd`, `intro_cinema.gd`, `ui/departures_panel.gd`, `ride_overlay.gd`.
+- The Line (trams) and the new-character arrival: `world::ride`, `world::arrival`; `scripts/tram_fleet.gd`, `freight.gd`, `tram_car.gd`, `intro_cinema.gd`, `ui/departures_panel.gd`, `ride_overlay.gd`.
 - Climbing (ladders, stairs): script `content/scripts/server/objects/climbing.luau`, tool-side mirror `shared/src/climb.rs`.
 - Chat: rules `shared/src/chat.rs`, `world::chat`, `scripts/chat_box.gd`. Text markup: `shared/src/markup.rs`, `scripts/markup.gd`. Names: `shared/src/names.rs`, `scripts/login_screen.gd`.
 

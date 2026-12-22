@@ -1512,6 +1512,32 @@ def wagon_tank(m):
     m.pipe([(2.6, -0.5, 0.95), (2.6, -0.85, 0.95), (1.9, -0.85, 0.85)], 0.07, "copper")
 
 
+@prop(7, 2)
+def freight_engine(m):
+    """The head of a freight that nobody drives: a black armoured wedge, nose to -x, no cab, one red eye."""
+    bogies(m)
+    side = [(-3.7, 0.75), (3.3, 0.75), (3.3, 2.75), (0.4, 2.95), (-1.6, 2.6), (-3.2, 1.55)]
+    m.prism(side, 1.8, "paint_black", (0, -0.9, 0), axis="y")
+    for x in (-0.6, 0.5, 1.6, 2.7):
+        for y in (-0.93, 0.93):
+            m.box((x, y, 1.75), (0.1, 0.07, 1.6), "gunmetal", 0.01)
+            m.box((x + 0.5, y, 2.1), (0.55, 0.04, 0.5), "corrugated_rust", 0)
+    for y in (-0.94, 0.94):
+        m.box((-0.2, y, 1.02), (6.6, 0.03, 0.12), "paint_yellow", 0)
+        m.box((-1.9, y, 1.32), (1.9, 0.03, 0.05), "glow:red*3", 0)
+        m.sign("sticker_no", (-1.2, y * 1.02, 1.72), width=0.6, facing="-y" if y < 0 else "+y", housing=None, power=0)
+    m.box((-3.55, 0, 1.38), (0.3, 1.1, 0.34), "gunmetal", 0.05)
+    m.cyl((-3.74, 0, 1.38), 0.15, 0.06, "glow:red*8", "x", 12)
+    m.halo((-3.95, 0, 1.38), 2.0, "red", 0.5)
+    m.pool((-5.0, 0, 0), 3.2, "red", 0.22)
+    m.box((-3.75, 0, 0.45), (0.25, 1.9, 0.5), "paint_yellow", 0.03)
+    for x in (0.9, 2.1):
+        m.cyl((x, 0, 2.95), 0.42, 0.16, "gunmetal", sides=12)
+        m.cyl((x, 0, 3.05), 0.36, 0.03, "black", sides=12)
+    m.rod((2.9, 0.5, 2.8), (2.9, 0.5, 4.0), 0.025, "gunmetal", 4)
+    m.cyl((2.9, 0.5, 4.02), 0.05, 0.08, "pulse:red*6", sides=6)
+
+
 @prop(1, 2)
 def catenary(m):
     """A lattice mast beside the track with an arm reaching over it (to -y)."""

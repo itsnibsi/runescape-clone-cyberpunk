@@ -4,6 +4,7 @@ extends Node3D
 
 const TileSpace := preload("res://scripts/tile_space.gd")
 const TramCar := preload("res://scripts/tram_car.gd")
+const Freight := preload("res://scripts/freight.gd")
 
 ## The row of tiles the Line runs along, and how near it a passing tram is worth drawing.
 const LINE_Y := 46
@@ -13,9 +14,12 @@ const SPAN := 70.0
 const LINE_END := 918.0
 const GAP_MIN := 35.0
 const GAP_MAX := 80.0
+## One pass in this many is a freight instead, and it is never the first.
+const FREIGHT_EVERY := 4
 
 var _cars := {}  # entity id -> its TramCar
 var _until_pass := 20.0
+var _passed := 0
 
 ## `entity` has called a tram to tile `at`, to leave towards tile `ahead`.
 func called(entity: int, at: Vector2, ahead: Vector2) -> void:
@@ -73,6 +77,14 @@ func update(views: Dictionary, own: Vector2, near_line: bool, delta: float) -> v
 	var east := randf() < 0.5
 	var start := Vector2(own.x - SPAN if east else own.x + SPAN, LINE_Y)
 	if own.x + SPAN > LINE_END:
+		return
+	_passed += 1
+	# A freight is long and slow: not while anyone's tram is on the track.
+	if _passed % FREIGHT_EVERY == 0 and _cars.is_empty():
+		var train := Freight.new()
+		add_child(train)
+		train.pass_by(start.x, LINE_Y, 1.0 if east else -1.0, SPAN * 2.0)
+		_until_pass += train.seconds()
 		return
 	var car := TramCar.new()
 	add_child(car)

@@ -72,11 +72,7 @@ name = "Tea seller"
 examine = "Keeps the kettle on a slag brick. It saves fuel."
 options = ["Talk to"]
 model = "characters/shopkeeper.tscn"
-says = [
-    "Strong, or stronger?",
-    "It takes the taste of the air out.",
-    "Cups come back. That's the whole rule.",
-]
+says = ["Strong, or stronger?", "It takes the taste of the air out.", "Cups come back. That's the whole rule."]
 
 [npc.coke_offshift_a]
 name = "Off shift"

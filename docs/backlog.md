@@ -67,8 +67,6 @@ repeated here.
 - More Pleasant Acres quests, with XP rewards: a separate plan.
 
 ## Gameplay
-- **A rare automated freight on the Line** (2026-12-20, art-direction feedback): a train that passes Brakeman's Cross
-  while the town waits for its own. A story proposal, the user's call, not canon.
 - Run energy: the user is unsure it should exist (run is on by default since 2026-12-09). Keep, drop, or tie to
   something else; decide with the world map.
 - Combat, left out of part 4: a scripted special attack, incursions, the combat triangle, a ranged style choice,

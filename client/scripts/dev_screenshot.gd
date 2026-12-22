@@ -8,6 +8,7 @@ const TileSpaceOf := preload("res://scripts/tile_space.gd")
 ## `--edit` shows the interface being edited, `--lock` the interface locked, `--esc` the `Esc` screen, `--settings` the Settings window on its Developer
 ## page, `--show=grid,path,...` switches debug overlays on. `--chat` has both players talk and leaves
 ## a long line typed in the box. `--items` fills part of the inventory and drops a few things.
+## `--freight` has the driverless freight going past on the Line.
 ## `--make` (with `--at=` beside the workbench) takes some salvage to it and shows the make window.
 ## `--journal` shows the quest journal. `--map` opens the world map. `--commands` opens the help window. `--dev` opens the dev view in full. `--talk` shows Mara's first choices, `--line` their first line.
 ## `--gear` puts on one of everything wearable and shows the Equipment window.
@@ -76,9 +77,14 @@ func run(args: PackedStringArray) -> void:
 		elif a.begins_with("--at="):
 			var to := a.substr("--at=".length()).split_floats(",")
 			conn.say("::tele %d %d %d" % [int(to[0]), int(to[1]), int(to[2]) if to.size() > 2 else 0])
-			var give_up := Time.get_ticks_msec() + 30000
+			var give_up := Time.get_ticks_msec() + 6000
 			while Time.get_ticks_msec() < give_up and Vector2(conn.entity_position(conn.own_id())).floor() != Vector2(to[0], to[1]):
 				await get_tree().process_frame
+			# A picture of the wrong place is worse than none.
+			if Vector2(conn.entity_position(conn.own_id())).floor() != Vector2(to[0], to[1]):
+				print("SMOKE_FAIL:nobody can stand at %s; pick a free tile" % [to])
+				get_tree().quit(1)
+				return
 			world.rig.snap_to(world.views[conn.own_id()].position)
 	# `--cmd="::spawn feral_dog;::tele arena"` sends chat commands in order, after any `--at=` (`;` between them).
 	for a in args:
@@ -120,6 +126,11 @@ func run(args: PackedStringArray) -> void:
 	for i in 200:
 		world.hover_at(middle)
 	print("HOVER:%.2f ms per frame, %d named objects" % [(Time.get_ticks_usec() - picking) / 200000.0, world.map.targets().size()])
+	if "--freight" in args:
+		var train: Node3D = load("res://scripts/freight.gd").new()
+		world.trams.add_child(train)
+		train.pass_by(TileSpaceOf.to_tile(world.views[conn.own_id()].position).x - 70.0, 46.0, 1.0, 140.0)
+		train._process(10.0)
 	if "--speech" in args:
 		for id: int in world.npcs:
 			if world.npcs[id].name == "Mara":

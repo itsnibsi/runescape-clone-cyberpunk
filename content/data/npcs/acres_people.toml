@@ -127,11 +127,7 @@ name = "Pavement unit"
 examine = "Sweeps a clean pavement with total commitment."
 options = ["Talk to"]
 model = "neon/machines/sweeper.tscn"
-says = [
-    "DEBRIS NOT FOUND. CONTINUING.",
-    "PLEASE ENJOY THE PAVEMENT RESPONSIBLY.",
-    "THIS IS A HAPPY STREET.",
-]
+says = ["DEBRIS NOT FOUND. CONTINUING.", "PLEASE ENJOY THE PAVEMENT RESPONSIBLY.", "THIS IS A HAPPY STREET."]
 
 [npc.acres_porter]
 name = "Porter unit"
@@ -149,7 +145,4 @@ name = "Cat"
 examine = "Has not signed the covenant."
 options = ["Talk to"]
 model = "neon/machines/cat.tscn"
-says = [
-    "Mrow.",
-    "It sharpens a claw on the topiary and looks at the camera.",
-]
+says = ["Mrow.", "It sharpens a claw on the topiary and looks at the camera."]

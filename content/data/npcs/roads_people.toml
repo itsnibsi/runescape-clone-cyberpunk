@@ -60,11 +60,7 @@ name = "Freight mule"
 examine = "A porter unit on a very long errand. The destination has since closed."
 options = ["Talk to"]
 model = "neon/machines/porter_bot.tscn"
-says = [
-    "DELIVERY IN PROGRESS. SINCE SOME TIME.",
-    "PLEASE CONFIRM RECIPIENT EXISTS.",
-    "ROAD SURFACE: DISAPPOINTING.",
-]
+says = ["DELIVERY IN PROGRESS. SINCE SOME TIME.", "PLEASE CONFIRM RECIPIENT EXISTS.", "ROAD SURFACE: DISAPPOINTING."]
 
 [npc.road_hauler_walker]
 name = "Hauler"
@@ -214,22 +210,14 @@ name = "Listener"
 examine = "Has a dish, headphones and an opinion about static."
 options = ["Talk to"]
 model = "characters/watcher.tscn"
-says = [
-    "Somebody said a number. Twice. In January.",
-    "The sky isn't empty, it's just rude.",
-    "Sit quiet. No, quieter.",
-]
+says = ["Somebody said a number. Twice. In January.", "The sky isn't empty, it's just rude.", "Sit quiet. No, quieter."]
 
 [npc.road_sleeper]
 name = "Pipe sleeper"
 examine = "Owns one section of a very large pipe."
 options = ["Talk to"]
 model = "characters/drifter.tscn"
-says = [
-    "It's the good end. The bad end has the frogs.",
-    "Wake me if it's warm.",
-    "Fire's shared. Blanket isn't.",
-]
+says = ["It's the good end. The bad end has the frogs.", "Wake me if it's warm.", "Fire's shared. Blanket isn't."]
 
 [npc.road_stallholder]
 name = "Greens seller"
@@ -247,11 +235,7 @@ name = "Neighbour"
 examine = "Knows everyone on the road by their walk."
 options = ["Talk to"]
 model = "characters/punk_a.tscn"
-says = [
-    "You're new. You walk new.",
-    "Washing won't dry. Hasn't since spring.",
-    "Evening. All one long one.",
-]
+says = ["You're new. You walk new.", "Washing won't dry. Hasn't since spring.", "Evening. All one long one."]
 
 [npc.road_guard]
 name = "Bored sentry"
@@ -269,31 +253,21 @@ name = "Night cook"
 examine = "One cart, two stools, no menu."
 options = ["Talk to"]
 model = "characters/noodle_cook.tscn"
-says = [
-    "Hot or hotter.",
-    "The machine over there sells cold. I win.",
-    "Sit. You look like a walker.",
-]
+says = ["Hot or hotter.", "The machine over there sells cold. I win.", "Sit. You look like a walker."]
 
 [npc.road_cat]
 name = "Cat"
 examine = "A road cat. Between owners, permanently."
 options = ["Talk to"]
 model = "neon/machines/cat.tscn"
-says = [
-    "Mrrp.",
-    "It accepts your attention, provisionally.",
-]
+says = ["Mrrp.", "It accepts your attention, provisionally."]
 
 [npc.road_gull]
 name = "Gull"
 examine = "A long way from any sea it would admit to."
 options = ["Talk to"]
 model = "neon/machines/gull.tscn"
-says = [
-    "Kaa.",
-    "It eyes your pockets.",
-]
+says = ["Kaa.", "It eyes your pockets."]
 
 [npc.road_harpist]
 name = "Harp tuner"
@@ -333,32 +307,21 @@ name = "Filmgoer"
 examine = "Came for the company, mostly."
 options = ["Talk to"]
 model = "characters/dancer.tscn"
-says = [
-    "We walk in from town. Don't tell anyone, they'd come.",
-    "I like the blue bit.",
-    "Pass the tin.",
-]
+says = ["We walk in from town. Don't tell anyone, they'd come.", "I like the blue bit.", "Pass the tin."]
 
 [npc.road_drone]
 name = "Nesting drone"
 examine = "It has built a home out of other drones. Nobody taught it that."
 options = ["Talk to"]
 model = "neon/machines/drone_lamp.tscn"
-says = [
-    "Bzz.",
-    "It circles you once and files something.",
-]
+says = ["Bzz.", "It circles you once and files something."]
 
 [npc.road_surgeon]
 name = "Roadside surgeon"
 examine = "Operates out of a van. The van has done this before."
 options = ["Talk to"]
 model = "characters/medic.tscn"
-says = [
-    "Sit. Is it attached? Then it can wait.",
-    "I take scrip, batteries and soup.",
-    "Clean hands, mostly clean van.",
-]
+says = ["Sit. Is it attached? Then it can wait.", "I take scrip, batteries and soup.", "Clean hands, mostly clean van."]
 
 [npc.road_patient]
 name = "Patient"

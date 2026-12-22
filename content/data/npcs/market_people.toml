@@ -71,11 +71,7 @@ name = "Card player"
 examine = "Holds the cards close, and the deck closer."
 options = ["Talk to"]
 model = "characters/drifter.tscn"
-says = [
-    "One hand. No? Very wise.",
-    "I'm not cheating. I'm remembering.",
-    "The koi keeps looking at my cards.",
-]
+says = ["One hand. No? Very wise.", "I'm not cheating. I'm remembering.", "The koi keeps looking at my cards."]
 
 [npc.market_singer]
 name = "Canal singer"

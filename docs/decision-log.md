@@ -151,3 +151,7 @@ layout. **All of it is reversible in git** (branch `feat/neon-rework`).
 - **Names made up on the way:** Concord (the Tower's company), Strongbox (bank), Last Shift (bar), Pell, Imre, Old Brush. Placeholders.
 - **The player glows through walls** when hidden, instead of buildings fading, which the user had turned down before.
 - **Stalls trade** with the market's own shop lists, so the plaza's sellers are not scenery.
+- **A driverless freight runs the Line** now and then (`client/scripts/freight.gd`), as proposed on 2026-12-20: black engine, one red eye, stops for
+  nobody. Where it comes from is not said. Decoration only, easy to take out.
+- **Heaps run dry** by chance per item (`data.gather.runs_dry`), 1 in 8 for beginners' heaps to 1 in 17 at the top, for 12 to 45 seconds. **Revisit** after
+  a play check: too often reads as punishment.

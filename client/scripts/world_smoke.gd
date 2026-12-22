@@ -357,6 +357,14 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 		return "salvaging got %s" % [world.messages.lines()]
 	if world.energy >= 100.0:
 		return "running cost no energy"
+	# Picked clean it is drawn as what is left of it, and full again as itself.
+	var thing := Vector4i(heaps[0].id, heaps[0].x, heaps[0].y, heaps[0].plane)
+	for empty: bool in [true, false]:
+		world.map.set_exhausted(thing, empty)
+		var left: Node3D = (heaps[0].node as Node3D).get_node_or_null("Spent")
+		var whole := heaps[0].node.get_child(0) as Node3D
+		if left == null or left.visible != empty or whole.visible == empty:
+			return "a heap that is empty (%s) shows %s and %s" % [empty, whole, left]
 	var weather: GDScript = load("res://scripts/town_weather.gd")
 	if weather.reach(Vector2(150, 25)) != 1.0 or weather.reach(Vector2(-60, 30)) != 0.0:
 		return "the town's rain reaches %s in the square and %s far out" % [weather.reach(Vector2(150, 25)), weather.reach(Vector2(-60, 30))]
