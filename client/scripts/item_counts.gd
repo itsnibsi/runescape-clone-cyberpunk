@@ -1,5 +1,7 @@
 ## How a number of items, or of Scrip, is written: in the inventory, over the ground and in shops.
 
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+
 ## In full to 99,999, then `100K`, then `10M`, then `2.1B` and `1T`. Never rounded up, so it cannot promise money that
 ## is not there.
 static func short(count: int) -> String:
@@ -15,17 +17,17 @@ static func short(count: int) -> String:
 		return _tenths(count, 1_000_000_000) + "B"
 	return _tenths(count, 1_000_000_000_000) + "T"
 
-## The colour that goes with `short`'s letter: yellow without one, then white, green, blue and violet.
+## The colour that goes with `short`'s letter, `count_*` in the theme.
 static func color(count: int) -> Color:
 	if count < 100_000:
-		return Color(1.0, 0.90, 0.45)
+		return UiTheme.color("count_1")
 	if count < 10_000_000:
-		return Color(0.93, 0.94, 0.95)
+		return UiTheme.color("count_100k")
 	if count < 1_000_000_000:
-		return Color(0.52, 0.87, 0.52)
+		return UiTheme.color("count_10m")
 	if count < 1_000_000_000_000:
-		return Color(0.50, 0.77, 1.0)
-	return Color(0.80, 0.63, 1.0)
+		return UiTheme.color("count_1b")
+	return UiTheme.color("count_1t")
 
 ## 14000000 as 14,000,000.
 static func grouped(number: int) -> String:

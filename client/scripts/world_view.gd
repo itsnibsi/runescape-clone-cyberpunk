@@ -68,6 +68,7 @@ var quality: Quality
 const DisplayPrefs := preload("res://scripts/ui/display_prefs.gd")
 const Preferences := preload("res://scripts/preferences.gd")
 const Phone := preload("res://scripts/phone.gd")
+const ContentFolder := preload("res://scripts/content_folder.gd")
 const TouchInput := preload("res://scripts/touch_input.gd")
 const PhoneDetail := preload("res://scripts/phone_detail.gd")
 const HitBadge := preload("res://scripts/hit_badge.gd")
@@ -2020,14 +2021,9 @@ func _db_path() -> String:
 		return from_cmdline
 	return OS.get_user_data_dir().path_join("last_neon.db")
 
-## The folder with the game data: `--content=`, else `content/` next to the Godot project.
+## The folder with the game data.
 static func content_path() -> String:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--content="):
-			return arg.substr("--content=".length())
-	if Phone.packaged():
-		return Phone.content_dir()
-	return ProjectSettings.globalize_path("res://").path_join("../content").simplify_path()
+	return ContentFolder.path()
 
 func _server_path() -> String:
 	for arg in OS.get_cmdline_user_args():

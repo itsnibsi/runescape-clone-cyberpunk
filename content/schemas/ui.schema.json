@@ -703,14 +703,15 @@
           ]
         },
         "inset": {
-          "description": "Points in from the edge.",
-          "type": [
-            "integer",
-            "null"
-          ],
-          "format": "uint32",
-          "minimum": 0,
-          "default": null
+          "description": "Points in from the edge, or `[x, y]`: from the sides, and from the top and bottom.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RawInset"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "fades": {
           "description": "Fainter with the player's window opacity.",
@@ -808,6 +809,25 @@
         }
       },
       "additionalProperties": false
+    },
+    "RawInset": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
     },
     "Side": {
       "type": "string",

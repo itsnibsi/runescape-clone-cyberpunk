@@ -1,7 +1,7 @@
 # The interface format: `content/ui`
 
-Status: step 1 of `docs/plans/2026-12-22-ui-from-data.md` is built: `shared::ui` reads and checks the files, `content-check`
-runs it. The client does not draw from them yet (steps 2, 4, 5). Decision: ADR 0033.
+Status: steps 1 and 2 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
+`content-check` runs it, and the client takes its whole look from `base`. It does not draw the windows yet (steps 4, 5). Decision: ADR 0033.
 It holds what the **bank and inventory windows** and the **whole of today's look** need. A widget, key, data name or
 intent is added with the first window that needs it (grid, fixed, list, meter, icon, scroll, theme inheritance, ...).
 
@@ -106,7 +106,7 @@ A theme replaces the colours and `_build` of `ui_theme.gd`; hand-written panels 
 `base`, until step 6. It has `color`, `space`, `type`, `frame`, `style` tables, and **must define every name below**.
 - A colour is a `color` name or `#rrggbb[aa]`. Padding is a number, a `space` name or `[x, y]`.
 - `type` = `{ face, size, tracking, caps, outline, outline_color }` (an outline of so many points round each letter). A `frame` is one layer or a list drawn bottom to top, each with `kind` and
-  optional `inset` and `fades` (the player's window opacity multiplies its alpha):
+  optional `inset` (points, or `[x, y]`) and `fades` (the player's window opacity multiplies its alpha):
   `fill` (`color`, `color_bottom` for a top-to-bottom gradient; `edge`, `width`, `radius`), `shadow` (`color`, `size`, `radius`),
   `image` (`image`, `corner`, sides tiled), `bar` (`color`, `side`, `size`), `dash` (`color`, `dash`, `width`).
 - `style` = `{ type, color, frame, padding }` plus the states `hover`, `pressed`, `hover_pressed`, `disabled`, `focus`
@@ -141,7 +141,7 @@ hover = { color = "amber", frame = "button_hover" }
 120f0d, `steel` 4a443c, `highlight` 6a6258, `bezel_top` 2e2a25, `bezel_mid` 262320f5, `bezel_bottom` 1d1a17, `face`
 1d1a17f0, `slot` 181411eb, `slot_edge` 2e2a25, `title_bar` 24211d, `screen` 100e0c, `life` c83a2a, `adrenaline` ffb040,
 `run` e8d060, `charge` 5af0d0, `line` c8623a, `chat_player` 9cc4e4, `chat_npc` ffe060, `chat_game` ffbe6a, `name_npc`
-ffe060, `name_object` 6ad8e0, `name_item` ffa04a, `count_1` ffe673, `count_100k` edf0f2, `count_10m` 85de85, `count_1b`
+ffe060, `name_object` 6ad8e0, `name_item` ffa04a, `count_1` ffe573, `count_100k` edf0f2, `count_10m` 85de85, `count_1b`
 80c4ff, `count_1t` cca1ff, `missing` ff00ff. **Space:** `tight` 4, `gap` 8, `pad` 14. **Faces:** `inter`,
 `barlow_condensed_semibold`, `plex_mono`.
 
@@ -152,13 +152,13 @@ ffe060, `name_object` 6ad8e0, `name_item` ffa04a, `count_1` ffe673, `count_100k`
 | `label`; `title`; `note` | inter 14 text; barlow 18; inter 12 dim |
 | `panel`, `screen`, `board` | image `panel` corner 14, padding 14 |
 | `menu`, `tooltip` | image `menu` corner 14, padding 7 |
-| `button` | images `button`, `button_hover`, `button_pressed` (also disabled) corner 6, padding 8; hover and pressed amber; disabled #dfdfdf80; focus nothing; `hover_pressed` unset today (client default) |
-| `field` | fill screen, edge #37332d 1, padding [8, 4]; focus adds an amber edge 1; placeholder `note` colour; no fade |
+| `button` | images `button`, `button_hover`, `button_pressed` (also disabled) corner 6, padding 8; hover and pressed amber; disabled #dfdfdf80; focus nothing; held under the pointer it looks pressed |
+| `field` | fill screen, edge #38332d 1, padding [8, 4]; focus adds an amber edge 1; placeholder `note` colour; no fade |
 | `check` | text, hover amber, no frames, gap 8; its 16-point box: edge #898580, fill #08090b, tick amber |
 | `scroll_bar` | grabber fill #605a53 radius 2; track #00000059, padding [3, 0] |
 | `separator` | bar #605a53, size 1 |
 | `padded`; `card` | padding 9; fill #00000047 edge #ffffff0e 1, padding 8 |
-| `inset` | fill screen edge #37332d 1, fades, padding 0 |
+| `inset` | fill screen edge #38332d 1, fades, padding 0 |
 | `notice` | fill #1d1a178c radius 4, padding [10, 3] |
 | `chat_line`; `chat_input`; `chat_send` | plex 13 text; as `field` with padding [6, 4], inter 13, caret amber; as `button` at 13, padding [8, 3] |
 | `window` | the three layers above; padding 5 |
@@ -167,7 +167,7 @@ ffe060, `name_object` 6ad8e0, `name_item` ffa04a, `count_1` ffe673, `count_100k`
 | `ribbon_cell` | dim at 55 % when closed, else text; hover #ffffff0d; pressed #ffffff14, bar amber 2 |
 | `edit_outline`, `handle` | edge amber 1; `button` frame plus edge #ffbe6ab3 |
 | `close` | cross text, hover amber (title bar: dim, hover amber) |
-| `menu_header`; `menu_row` | plex 10 caps label, bar outline; padding 3, hover fill #656059bf |
+| `menu_header`; `menu_row` | plex 10 caps tracking 1.5 label, bar outline; padding 3, hover fill #656059bf |
 | `shade` | fill #050608e6; lock dim, keyhole outline; status `note` |
 | `slot` | fill slot edge slot_edge 1 radius 3, fades; count inter 11 outlined black 4 |
 | `gear_slot` | fill #00000047 edge #ffffff0e 1, no fade; count inter 12; name 9 #b3a998bf |
@@ -176,7 +176,7 @@ ffe060, `name_object` 6ad8e0, `name_item` ffa04a, `count_1` ffe673, `count_100k`
 
 The shapes of glyphs (cross, padlock, slash, tick, screws, window icons) and the icon alphas (dimmed 0.3, searched-out
 0.18, carried 0.8) are each client's. The `panel`, `menu`, `button*` and `frame` pictures are painted by
-`client/tools/make_ui_textures.gd`, which step 2 makes read `base`. Step 2's check is screenshots before and after.
+`client/tools/make_ui_textures.gd` from the colours of `base`; run it after changing one of those.
 
 ## The bank window
 ```toml
@@ -280,9 +280,11 @@ in a `BTreeMap` by name, and which file each is in; **equality is by name and va
 read as one raw struct with every key optional, then checked per type, so the message is "`cell` is not a key of
 `label`". `Widget`, `Data`, `Intent` are closed enums. Still to come, with the bank (step 4): `resolve_menu` (order, amounts,
 `when`), written once, and the bridge below.
-- `ContentLibrary.load_ui(path) -> bool`, `ui_error()`, `ui_window(id)` (`{place, root, nodes: {name: {type, ...}}, ...}`,
-  defaults filled in), `ui_theme(id)` (tokens substituted; colours as `Color`, frames as layer lists, padding as four
-  numbers), `ui_menu(window, node, {item, slot, actions, wearable, amount, shown})` →
+- Built: `UiFiles` (`client-ext/src/ui_files.rs`), a class of its own so that the look needs no item library: `load(path) -> bool`,
+  `last_error()`, `theme(id)` (names replaced; colours as `Color`, padding as `Vector2`, each state filled in from the plain form).
+  `ui_theme.gd` makes the Godot theme, the style boxes (`style_box(style, state)`) and the names panels use from it.
+- To come, on `UiFiles`: `window(id)` (`{place, root, nodes: {name: {type, ...}}, ...}`,
+  defaults filled in), `menu(window, node, {item, slot, actions, wearable, amount, shown})` →
   `[{verb, amount, intent or do, args}]`.
 - `GameConnection.send_intent(name, args) -> bool`: `Intent` builds the `ClientMessage`; an unknown name or a missing or
   out-of-range argument warns and sends nothing. The typed functions stay for other code.

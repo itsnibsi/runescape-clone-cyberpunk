@@ -7,7 +7,6 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const SIDE := 160
 ## Radius of the rounded corners.
 const ROUND := 5
-const OUTLINE := UiTheme.OUTLINE
 
 func _initialize() -> void:
 	var steel: Color = UiTheme.STEEL
@@ -48,7 +47,7 @@ func _paint(face: Color, bezel: int, screws: bool, dark: bool) -> Image:
 			var lit := mini(x, y) <= mini(SIDE - 1 - x, SIDE - 1 - y)  # the top and left sides
 			var color: Color
 			if depth == 0:
-				color = OUTLINE
+				color = UiTheme.OUTLINE
 			elif depth < bezel and dark:
 				color = UiTheme.BEZEL_TOP.lerp(UiTheme.BEZEL_BOTTOM, float(y) / SIDE) \
 					.darkened(clampf(noise.get_noise_2d(x, y), 0.0, 1.0) * 0.12)
@@ -68,7 +67,7 @@ func _paint(face: Color, bezel: int, screws: bool, dark: bool) -> Image:
 				if depth <= 2 and noise.get_noise_2d(x * 3.1 + 70.0, y * 3.1) > 0.50:
 					color = UiTheme.HIGHLIGHT.lightened(0.25)  # nicked down to bright metal
 			elif depth == bezel and not dark:
-				color = OUTLINE
+				color = UiTheme.OUTLINE
 			else:
 				color = face.darkened(clampf(noise.get_noise_2d(x * 0.5, y * 0.5), 0.0, 1.0) * 0.06)
 				color.a = face.a

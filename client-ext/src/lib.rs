@@ -5,6 +5,7 @@ mod map_document;
 mod name_rules;
 mod numeric;
 pub mod session;
+mod ui_files;
 
 use godot::prelude::*;
 use shared::branding::DISPLAY_NAME;

@@ -13,6 +13,9 @@ func run(_args: PackedStringArray) -> void:
 	var wrong: Variant = await _manager()
 	if not (wrong is String and wrong.is_empty()):
 		return _fail(str(wrong))
+	var unframed: Variant = _frames()
+	if not (unframed is String and unframed.is_empty()):
+		return _fail(str(unframed))
 	var bare: Variant = _theme()
 	if not (bare is String and bare.is_empty()):
 		return _fail(str(bare))
@@ -2331,9 +2334,12 @@ func _ribbon(manager: Control, sent: Array[String]) -> Variant:
 		return "turning click-through off left the lines see-through"
 	# Opacity changes the faces and nothing below the floor.
 	manager.set_opacity(0.5)
-	var face: Color = UiThemeScript.window_body().gradient.colors[0]
-	if not is_equal_approx(face.a, 0.96 * 0.5):
+	var face: Color = UiThemeScript.style_box("slot").bg_color
+	if not is_equal_approx(face.a, UiThemeScript.SLOT.a * 0.5):
 		return "a half-opaque face has alpha %s" % face.a
+	var body: Color = UiThemeScript.style_box("window").parts[1].box.texture.gradient.colors[0]
+	if absf(body.a - 0.48) > 0.01:
+		return "a half-opaque window has alpha %s" % body.a
 	manager.set_opacity(0.0)
 	if not is_equal_approx(UiThemeScript.window_opacity, UiThemeScript.MIN_OPACITY):
 		return "opacity went below its floor: %s" % UiThemeScript.window_opacity
@@ -2376,6 +2382,26 @@ func _arranged(rects: Dictionary, top: String) -> String:
 	layout.frames.erase(front)
 	layout.frames.append(front)
 	return Layout.serialize(layout)
+
+## Every kind of layer a frame can have becomes a box that draws, and one that is a single plain face is the engine's own.
+func _frames() -> Variant:
+	var UiTheme: Script = load("res://scripts/ui/ui_theme.gd")
+	if not UiTheme.error.is_empty():
+		return "the interface files are broken: %s" % UiTheme.error
+	var kinds := {"slot": "StyleBoxFlat", "button": "StyleBoxTexture", "window": "StyleBox", "tab": "StyleBoxEmpty", "drag_source": "StyleBox"}
+	for style: String in kinds:
+		var box: StyleBox = UiTheme.style_box(style)
+		if box.get_class() != kinds[style]:
+			return "the box of %s is a %s" % [style, box.get_class()]
+		if box != UiTheme.style_box(style):
+			return "a new box for %s is made on every call" % style
+	if UiTheme.style_box("window").parts.size() != 3 or UiTheme.style_box("tab", "pressed").parts.size() != 2:
+		return "a layer of the window or the front tab is missing"
+	if UiTheme.style_box("button", "hover_pressed").texture != UiTheme.style_box("button", "pressed").texture:
+		return "a button held under the pointer does not look pressed"
+	if UiTheme.FRAME != 5.0 or UiTheme.PAD != 14 or UiTheme.AMBER != Color("ffbe6a"):
+		return "the names are not filled from the file: %s, %s, %s" % [UiTheme.FRAME, UiTheme.PAD, UiTheme.AMBER]
+	return ""
 
 ## The shared look: textured 9-slice panels and buttons, from one theme.
 func _theme() -> Variant:

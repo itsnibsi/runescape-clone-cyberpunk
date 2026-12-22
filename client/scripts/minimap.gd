@@ -22,7 +22,6 @@ const ZOOM_STEP := 1.15
 ## How far inside the rim the arrow to a far goal sits.
 const GOAL_EDGE := 12.0
 
-const TICK := UiTheme.DIM
 const RUST := Color(0.78, 0.42, 0.16)
 const NEEDLE_NORTH := Color(0.68, 0.27, 0.20)
 const NEEDLE_SOUTH := Color(0.48, 0.50, 0.50)
@@ -339,7 +338,7 @@ func _draw_compass() -> void:
 	var side := north.orthogonal() * 3.0
 	for quarter in range(1, 4):
 		var mark := north.rotated(quarter * PI / 2.0)
-		_compass.draw_line(centre + mark * (CORNER - 6.5), centre + mark * (CORNER - 4.5), TICK, 1.0, true)
+		_compass.draw_line(centre + mark * (CORNER - 6.5), centre + mark * (CORNER - 4.5), UiTheme.DIM, 1.0, true)
 	var reach := north * (CORNER - 4.5)
 	_compass.draw_colored_polygon([centre + side, centre + reach, centre - side], NEEDLE_NORTH)
 	_compass.draw_colored_polygon([centre - side, centre - reach, centre + side], NEEDLE_SOUTH)

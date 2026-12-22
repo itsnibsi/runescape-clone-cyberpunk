@@ -82,7 +82,7 @@ Netrunning and other regions come later.
 
 - **`main` is always green.** A red CI is the top task, above any feature. The old "iterate without checks" rule
   left four Godot smoke tests failing on the committed code (found 2026-12-21, `docs/strategy.md`). Compile the crate you touch as you go;
-  at commit run `studio check --changed` and, if `client/` or `content/maps` changed, the Godot smokes
+  at commit run `studio check --changed` and, if `client/`, `content/maps` or `content/ui` changed, the Godot smokes
   (`studio check --godot`); before a push run the full `studio check`.
 - **The user's playtest judges look, feel and fun, not whether it works.** Before you ask for one, the game must start,
   the smokes must pass and `docs/playtest.md` must say what to try. Batch asks: one list, not one per feature.

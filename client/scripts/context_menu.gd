@@ -8,6 +8,7 @@ const Interaction := preload("res://scripts/interaction.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Keybinds := preload("res://scripts/ui/keybinds.gd")
 const LEAVE_MARGIN := 40.0
+const CAPTION := "Choose option"
 ## The keys that do something in the game: the screen, chat, run, the dev view and the camera. Pressing one moves or
 ## opens something, so a menu pinned to the old picture goes.
 const GAME_KEYS := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_F1]
@@ -84,21 +85,18 @@ func _input(event: InputEvent) -> void:
 func _header() -> Control:
 	var caption := Control.new()
 	# Wide enough for its own text, so a menu of short options still holds the caption.
-	var caption_width := UiTheme.tracked_width(UiTheme.FONT_SCREEN, "CHOOSE OPTION", 10) + 6.0
+	var caption_width := UiTheme.written_width("menu_header", CAPTION) + 6.0
 	caption.custom_minimum_size = Vector2(caption_width, 18.0)
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.draw.connect(func() -> void:
-		UiTheme.draw_tracked(caption, UiTheme.FONT_SCREEN, Vector2(3.0, 12.0), "CHOOSE OPTION", 10, UiTheme.LABEL)
-		caption.draw_rect(Rect2(0.0, 16.0, caption.size.x, 1.0), UiTheme.OUTLINE))
+		UiTheme.write(caption, "menu_header", Vector2(3.0, 12.0), CAPTION)
+		caption.draw_style_box(UiTheme.style_box("menu_header"), Rect2(0.0, 0.0, caption.size.x, 17.0)))
 	return caption
 
 func _row(index: int, entry: Dictionary) -> Control:
 	var row := PanelContainer.new()
-	var plain := StyleBoxEmpty.new()
-	plain.set_content_margin_all(3.0)
-	var lit := StyleBoxFlat.new()
-	lit.bg_color = Color(UiTheme.STEEL.lightened(0.15), 0.75)
-	lit.set_content_margin_all(3.0)
+	var plain := UiTheme.style_box("menu_row")
+	var lit := UiTheme.style_box("menu_row", "hover")
 	row.add_theme_stylebox_override(&"panel", plain)
 	row.mouse_entered.connect(func() -> void: row.add_theme_stylebox_override(&"panel", lit))
 	row.mouse_exited.connect(func() -> void: row.add_theme_stylebox_override(&"panel", plain))

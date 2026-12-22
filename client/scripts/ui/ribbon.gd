@@ -20,7 +20,7 @@ const ICON := 16.0
 ## From the screen's right and bottom edges, as the other windows are by default.
 const MARGIN := 8.0
 ## From the frame to the first button.
-const PADDING := UiTheme.FRAME
+static var PADDING := UiTheme.FRAME
 
 ## How a window stands. Closed is put away; behind is open under another tab.
 enum Standing { CLOSED, BEHIND, FRONT }
@@ -115,17 +115,13 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var whole := Rect2(Vector2.ZERO, size)
-	draw_style_box(UiTheme.window_shadow(), whole)
-	draw_texture_rect(UiTheme.window_body(), whole.grow(-2.0), false)
-	draw_style_box(UiTheme.window_frame(), whole)
+	draw_style_box(UiTheme.style_box("window"), whole)
 	for i in _entries.size():
 		var entry: Dictionary = _entries[i]
 		var cell := Rect2(_cell(i), _cell_size(i))
 		var front: bool = entry.standing == Standing.FRONT
 		var hot := i == _hot
 		if front or hot:
-			draw_rect(cell.grow(-1.0), Color(1.0, 1.0, 1.0, 0.08 if front else 0.05))
-		if front:
-			draw_rect(Rect2(cell.position.x + 3.0, cell.end.y - 3.0, cell.size.x - 6.0, 2.0), UiTheme.AMBER)
-		var color := UiTheme.TEXT if entry.standing != Standing.CLOSED or hot else Color(UiTheme.DIM, 0.55)
+			draw_style_box(UiTheme.style_box("ribbon_cell", "pressed" if front else "hover"), cell.grow(-1.0))
+		var color := UiTheme.ink("ribbon_cell" if entry.standing != Standing.CLOSED or hot else "ribbon_cell_closed")
 		WindowIcons.draw(self, entry.get("icon", entry.id), cell.position + (cell.size - Vector2(ICON, ICON)) / 2.0 - Vector2(0.0, 1.0), ICON, color)

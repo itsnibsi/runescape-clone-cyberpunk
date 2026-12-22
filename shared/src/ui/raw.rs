@@ -213,6 +213,14 @@ pub struct RawFont {
     pub outline_color: Option<String>,
 }
 
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[derive(Clone, Copy, Deserialize)]
+#[serde(untagged, expecting = "expected points, or two of them as [x, y]")]
+pub enum RawInset {
+    All(u32),
+    Each([u32; 2]),
+}
+
 /// One layer, or several from the bottom up.
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Deserialize)]
@@ -243,8 +251,8 @@ pub enum RawKind {
 pub struct RawLayer {
     #[cfg_attr(feature = "schema", schemars(required))]
     pub kind: Option<RawKind>,
-    /// Points in from the edge.
-    pub inset: Option<u32>,
+    /// Points in from the edge, or `[x, y]`: from the sides, and from the top and bottom.
+    pub inset: Option<RawInset>,
     /// Fainter with the player's window opacity.
     pub fades: Option<bool>,
     pub color: Option<String>,

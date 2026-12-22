@@ -2,7 +2,7 @@
 //! read, so a client is handed colours and points.
 
 use super::load::{Report, unknown_key};
-use super::raw::{Length, RawFont, RawKind, RawLayer, RawLook, RawPadding, RawStyle};
+use super::raw::{Length, RawFont, RawInset, RawKind, RawLayer, RawLook, RawPadding, RawStyle};
 use super::{Face, Side};
 use std::collections::BTreeMap;
 
@@ -152,7 +152,7 @@ pub struct Outline {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Layer {
-    pub inset: u32,
+    pub inset: Padding,
     pub fades: bool,
     pub paint: Paint,
 }
@@ -198,7 +198,7 @@ pub struct Look {
     pub padding: Option<Padding>,
 }
 
-/// Points from the frame's edge to what is in it.
+/// Points in from the sides, and from the top and bottom.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Padding {
     pub x: u32,
@@ -218,6 +218,26 @@ pub enum State {
 pub struct Style {
     pub plain: Look,
     pub states: BTreeMap<State, Look>,
+}
+
+impl Style {
+    /// How it looks in `state`: what the state leaves out is as in the plain form, and hovered while pressed looks
+    /// pressed. A `focus` frame goes over the plain one, so it is only there if the state names one.
+    pub fn look(&self, state: State) -> Look {
+        let own = self.states.get(&state);
+        let base = match (state, own) {
+            (State::HoverPressed, None) => return self.look(State::Pressed),
+            _ => &self.plain,
+        };
+        let own = own.cloned().unwrap_or_default();
+        let under = |frame: &Option<String>| frame.clone().filter(|_| state != State::Focus);
+        Look {
+            font: own.font.or_else(|| base.font.clone()),
+            color: own.color.or(base.color),
+            frame: own.frame.or_else(|| under(&base.frame)),
+            padding: own.padding.or(base.padding),
+        }
+    }
 }
 
 impl Theme {
@@ -424,7 +444,11 @@ impl Theme {
             },
         };
         Some(Layer {
-            inset: raw.inset.unwrap_or(0),
+            inset: match raw.inset {
+                None => Padding { x: 0, y: 0 },
+                Some(RawInset::All(all)) => Padding { x: all, y: all },
+                Some(RawInset::Each([x, y])) => Padding { x, y },
+            },
             fades: raw.fades.unwrap_or(false),
             paint,
         })

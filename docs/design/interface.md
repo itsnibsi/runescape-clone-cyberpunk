@@ -59,10 +59,11 @@ frame of several windows shows its tabs there (the front one bright with an ambe
 bar (`Layout.SOLO`) have no bar. Chat, text fields and the search boxes are **insets**: near black with a thin edge
 (`Inset`, `LineEdit`, `ChatInput` in `ui_theme.gd`). While dragging an item the slot it left is outlined dashed in
 grey and the slot it would land on dashed in amber. No stickers,
-tape or scanlines. Colours and fonts are in `ui_theme.gd`: warm dark bezels and off-white text; Inter for menus and body, Barlow Condensed
+tape or scanlines. Colours and fonts are in `content/ui/base.toml` (`ui-format.md`), read by `ui_theme.gd`: warm dark bezels and off-white text; Inter for menus and body, Barlow Condensed
 for panel titles, IBM Plex Mono for chat and messages (`client/assets/third_party/fonts/`, OFL).
 
-- Colours and the theme: `ui/ui_theme.gd`. Top-level controls set `theme = UiTheme.theme()`; panels pick a variation
+- Colours and the theme: `content/ui/base.toml`, made into a Godot theme by `ui/ui_theme.gd`. Hand-drawn parts ask it for
+  `style_box(style, state)`, `ink(style, state)` and `write(...)`. Top-level controls set `theme = UiTheme.theme()`; panels pick a variation
   (`MenuPanel`, `ScreenPanel`, or the plain `PanelContainer`).
 - Textures: 9-slice PNGs in `client/ui/`, painted by `client/tools/make_ui_textures.gd`
   (`godot --headless --path client -s res://tools/make_ui_textures.gd`, then `godot --headless --import --path client`, then
@@ -126,7 +127,7 @@ the tooltip. Health, adrenaline and implant charge are bars on the ability bar.
 - Debug builds print `[login]` lines to Godot's Output panel, timing each step from Play to the first frame.
 
 ## Spacing and type
-Every panel uses the scale in `ui/ui_theme.gd`; add to it there rather than writing a number in a panel.
+Every panel uses the scale of the theme (`UiTheme.PAD`, `GAP`, `TIGHT`, `FONT`); add to it rather than writing a number in a panel.
 
 - `PAD` (14 px) from a panel's edge to its content. Windows get it from their frame plus the `Padded` variation.
 - `GAP` (8 px) between a panel's parts; `TIGHT` (4 px) between things that belong together.
@@ -283,7 +284,7 @@ From the project brief: what the game is meant to be. The rest of this file desc
   on the active/focused panel and for implant/tech readouts, never on every bar; mono data labels as micro-labels
   under the familiar title; amber stays for selection, hover and editing. Readability first (detail in > Look).
 - Typography must be legible first: Inter; the condensed and monospaced faces only for titles and screen text.
-- One theme (`client/scripts/ui/ui_theme.gd`) plus 9-slice textures, so every panel shares one look.
+- One theme (`content/ui/base.toml`) plus 9-slice textures, so every panel shares one look.
 
 #### Implementation
 - Window manager and layout serialization in GDScript or Rust. Window **contents** are Godot scenes whose

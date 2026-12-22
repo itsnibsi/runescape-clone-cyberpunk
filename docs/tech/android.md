@@ -15,7 +15,7 @@ are not compiled into the package.
 ## How it differs from the desktop
 - **The server is still a child process** (ADR 0031). It is packaged as `libserver.so`, because Android runs programs only from
   an app's native library folder; `GameConnection.packaged_server` finds it there.
-- The game data is unpacked from `content.zip` to the app's own folder on the first start (`client/scripts/phone.gd`).
+- The game data is unpacked from `content.zip` to the app's own folder on the first start (`client/scripts/phone.gd`), before the login screen: the theme is read from it.
 - The build works on a copy, `target/android/client`: compressed textures, landscape, no editor plugin. Godot draws with
   its Mobile renderer there, graphics start on Low (`quality.gd`), and small things and lamps far off are not drawn
   (`client/scripts/phone_detail.gd`).

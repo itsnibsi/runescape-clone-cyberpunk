@@ -12,6 +12,7 @@ fix it. Run anything over a minute in the background.
 |---|---|
 | Committing Rust, Luau, TOML or content | `cargo run -q -p studio -- check --changed` |
 | GDScript | `cargo run -q -p studio -- godot scripts` only. Other smoke modes only when chasing a bug they would show; CI runs them |
+| `content/ui` | `cargo run -q -p studio -- check --changed`, then `godot ui` and `godot gallery`: the whole client is drawn from it |
 | Content keys added, renamed or removed | `cargo run -p content-check -- --write` first, and commit `ids.lock` and generated files |
 | Saves, items, economy, protocol (risky) | full `cargo run -q -p studio -- check`, then read the whole diff against `docs/tech/quality.md` > Review |
 | Before a push | full `studio check` |

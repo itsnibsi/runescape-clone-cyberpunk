@@ -516,8 +516,8 @@ fn a_theme_says_what_is_wrong_with_it() {
         "did you mean amber_edge?",
     );
     base(
-        "tracking = 1.5",
-        "tracking = nan",
+        "size = 12, tracking = 1.5",
+        "size = 12, tracking = nan",
         "window_title",
         "expected points",
     );
@@ -533,4 +533,20 @@ fn a_theme_says_what_is_wrong_with_it() {
 fn every_problem_is_told_at_once() {
     let errors = broken("ui/bank.toml", "cell = 48", "cell = 0\nwat = 1");
     assert!(errors.len() >= 2, "{errors:#?}");
+}
+
+#[test]
+fn a_state_is_the_plain_form_with_its_own_changes() {
+    let ui = shipped();
+    let styles = &ui.themes[BASE].styles;
+    let button = &styles["button"];
+    let held = button.look(State::HoverPressed);
+    assert_eq!(held, button.look(State::Pressed));
+    assert_eq!(held.frame.as_deref(), Some("button_pressed"));
+    assert_eq!(held.padding, button.plain.padding);
+    // A focus frame is drawn over the plain one, so one that says nothing adds nothing.
+    assert_eq!(button.look(State::Focus).frame, None);
+    let field = styles["field"].look(State::Focus);
+    assert_eq!(field.frame.as_deref(), Some("amber_edge"));
+    assert_eq!(field.color, styles["field"].plain.color);
 }

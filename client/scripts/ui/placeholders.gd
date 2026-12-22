@@ -47,4 +47,4 @@ func _paint() -> void:
 		@warning_ignore("integer_division")
 		var at := Vector2(left, 0.0) + Vector2(i % across, i / across) * cell
 		var slot := Rect2(at, Vector2(cell, cell)).grow(-GAP)
-		_grid.draw_style_box(SlotLook.slot_box(), slot)
+		_grid.draw_style_box(SlotLook.style_box("slot"), slot)

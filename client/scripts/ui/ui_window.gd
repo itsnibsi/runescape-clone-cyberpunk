@@ -17,7 +17,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const WindowIcons := preload("res://scripts/ui/window_icons.gd")
 
 ## From the window's edge to its content.
-const PADDING := UiTheme.FRAME
+static var PADDING := UiTheme.FRAME
 const TAB_HEIGHT := 20.0
 const HANDLE := Vector2(44.0, 20.0)
 ## How far in from a side, and from a corner, a drag resizes.
@@ -29,9 +29,8 @@ const EDGES := [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)
 ## The cross at the right end of the title bar.
 const CLOSE_WIDTH := 20.0
 const TAB_ICON := 15.0
-const TAB_TEXT := 12
 ## What a window with a title bar gives up to it, over plain padding.
-const BAR_EXTRA := UiTheme.BEZEL + TAB_HEIGHT + 4.0 - PADDING
+static var BAR_EXTRA := UiTheme.BEZEL + TAB_HEIGHT + 4.0 - PADDING
 
 ## Where the windows' contents go; the manager parents them here.
 var body := Control.new()
@@ -126,9 +125,9 @@ func show_frame(rect: Rect2, tabs: Array, titles: Array, front: String, editing:
 	_close.size = Vector2(CLOSE_WIDTH, TAB_HEIGHT)
 	_close.queue_redraw()
 	var width := floorf(_tab_row.size.x / maxi(tabs.size(), 1))
-	var font := get_theme_default_font()
+	var type := UiTheme.type_of("tab")
 	_labelled = _alone or titles.all(func(title: String) -> bool:
-		return TAB_ICON + 4.0 + font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, TAB_TEXT).x <= width - 6.0)
+		return TAB_ICON + 4.0 + type.font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, type.size).x <= width - 6.0)
 	for i in _tab_row.get_child_count():
 		var tab := _tab_row.get_child(i) as Control
 		tab.tooltip_text = "" if _labelled else str(titles[i])
@@ -247,19 +246,16 @@ func covers(point: Vector2) -> bool:
 
 func _draw() -> void:
 	var whole := Rect2(Vector2.ZERO, size)
-	draw_style_box(UiTheme.window_shadow(), whole)
-	draw_texture_rect(UiTheme.window_body(), whole.grow(-2.0), false)
-	draw_style_box(UiTheme.window_frame(), whole)
+	draw_style_box(UiTheme.style_box("window"), whole)
 	if _bar:
 		var strip := Rect2(_tab_row.position, Vector2(size.x - UiTheme.BEZEL * 2.0, TAB_HEIGHT))
-		draw_rect(strip, UiTheme.TITLE_BAR)
-		draw_rect(Rect2(strip.position + Vector2(0.0, strip.size.y), Vector2(strip.size.x, 1.0)), UiTheme.OUTLINE)
+		draw_style_box(UiTheme.style_box("title_bar"), strip.grow_side(SIDE_BOTTOM, 1.0))
 		if _alone:
 			# A screw at each end of the title, as on the style tile.
 			for x: float in [strip.position.x + 7.0, _tab_row.position.x + _tab_row.size.x - 7.0]:
 				draw_circle(Vector2(x, strip.get_center().y), 1.8, UiTheme.STEEL.lightened(0.15))
 	if _editing:
-		draw_rect(Rect2(Vector2.ZERO, size).grow(-0.5), UiTheme.AMBER, false, 1.0)
+		draw_style_box(UiTheme.style_box("edit_outline"), whole)
 		for x: float in [0.0, size.x - 5.0]:
 			for y: float in [0.0, size.y - 5.0]:
 				draw_rect(Rect2(x, y, 5.0, 5.0), UiTheme.AMBER)
@@ -268,35 +264,28 @@ func _draw() -> void:
 ## small mono capitals.
 func _draw_tab(tab: Control, id: String, title: String, front: bool) -> void:
 	if _alone:
-		UiTheme.draw_tracked(tab, UiTheme.FONT_SCREEN, Vector2(16.0, 14.0), title.to_upper(), TAB_TEXT, UiTheme.LABEL)
+		UiTheme.write(tab, "window_title", Vector2(16.0, 14.0), title)
 		return
 	var hot: bool = tab.get_meta(&"hot", false)
-	if front:
-		tab.draw_rect(Rect2(1.0, 0.0, tab.size.x - 2.0, tab.size.y), Color(1.0, 1.0, 1.0, 0.07))
-		tab.draw_rect(Rect2(1.0, tab.size.y - 2.0, tab.size.x - 2.0, 2.0), UiTheme.AMBER)
-	elif hot:
-		tab.draw_rect(Rect2(1.0, 0.0, tab.size.x - 2.0, tab.size.y), Color(1.0, 1.0, 1.0, 0.04))
-	var color := UiTheme.TEXT if front else (UiTheme.TEXT if hot else UiTheme.DIM)
-	var font := get_theme_default_font()
-	var words := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, TAB_TEXT).x + 4.0 if _labelled else 0.0
+	var state := "pressed" if front else ("hover" if hot else "plain")
+	tab.draw_style_box(UiTheme.style_box("tab", state), Rect2(1.0, 0.0, tab.size.x - 2.0, tab.size.y))
+	var color := UiTheme.ink("tab", state)
+	var type := UiTheme.type_of("tab")
+	var words: float = type.font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, type.size).x + 4.0 if _labelled else 0.0
 	var left := floorf((tab.size.x - TAB_ICON - words) / 2.0)
 	WindowIcons.draw(tab, id, Vector2(left, floorf((tab.size.y - TAB_ICON) / 2.0) - 1.0), TAB_ICON, color)
 	if _labelled:
-		tab.draw_string(font, Vector2(left + TAB_ICON + 4.0, 14.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, TAB_TEXT, color)
+		UiTheme.write(tab, "tab", Vector2(left + TAB_ICON + 4.0, 14.0), title, color)
 
 func _draw_close() -> void:
 	var hot := _close.get_global_rect().has_point(get_global_mouse_position())
 	var centre := _close.size / 2.0 - Vector2(0.0, 1.0)
-	var color := UiTheme.AMBER if hot else UiTheme.DIM
+	var color := UiTheme.ink("title_bar_close", "hover" if hot else "plain")
 	for along: Vector2 in [Vector2(1, 1), Vector2(1, -1)]:
 		_close.draw_line(centre - along * 3.5, centre + along * 3.5, color, 1.5, true)
 
 func _draw_handle() -> void:
-	_draw_button(_handle)
+	_handle.draw_style_box(UiTheme.style_box("handle"), Rect2(Vector2.ZERO, _handle.size))
 	for column in 3:
 		for row in 2:
 			_handle.draw_circle(_handle.size / 2.0 + Vector2((column - 1) * 7.0, (row - 0.5) * 7.0), 2.0, UiTheme.TEXT)
-
-func _draw_button(on: Control) -> void:
-	on.draw_style_box(UiTheme.theme().get_stylebox("normal", "Button"), Rect2(Vector2.ZERO, on.size))
-	on.draw_rect(Rect2(Vector2.ZERO, on.size).grow(-0.5), Color(UiTheme.AMBER, 0.7), false, 1.0)

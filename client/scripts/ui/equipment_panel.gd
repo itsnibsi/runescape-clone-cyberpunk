@@ -129,25 +129,21 @@ func _on_input(event: InputEvent) -> void:
 		menu_requested.emit(slot, _grid.global_position + event.position)
 
 func _paint() -> void:
-	var font := get_theme_default_font()
 	var names: PackedStringArray = library.gear_slots() if library != null else PackedStringArray()
 	for slot in PLACES.size():
 		var rect := _local_rect(slot).grow(-GAP)
-		_grid.draw_rect(rect, Color(0.0, 0.0, 0.0, 0.28))
-		_grid.draw_rect(rect, Color(1.0, 1.0, 1.0, 0.055), false, 1.0)
+		_grid.draw_style_box(UiTheme.style_box("gear_slot"), rect)
 		if items.has(slot):
 			var icon := ItemIcons.of(info(slot).key)
 			if icon != null:
 				_grid.draw_texture_rect(icon, rect.grow(-3.0), false)
 			else:
-				_grid.draw_rect(rect.grow(-10.0), Color(1.0, 0.0, 1.0))
+				_grid.draw_rect(rect.grow(-10.0), UiTheme.MISSING)
 			var held: int = items[slot].count
 			if held > 1:
-				_grid.draw_string(font, rect.position + Vector2(3.0, 11.0), ItemCounts.short(held),
-					HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL, ItemCounts.color(held))
+				UiTheme.write(_grid, "gear_slot_count", rect.position + Vector2(3.0, 11.0), ItemCounts.short(held), ItemCounts.color(held))
 		elif slot < names.size():
 			var lines := names[slot].split(" ")
 			var top := rect.get_center().y - (lines.size() - 1) * 5.0 + 3.0
 			for i in lines.size():
-				_grid.draw_string(font, Vector2(rect.position.x, top + i * 10.0), lines[i],
-					HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 9, Color(UiTheme.DIM, 0.75))
+				UiTheme.write(_grid, "gear_slot_name", Vector2(rect.position.x, top + i * 10.0), lines[i], null, rect.size.x)

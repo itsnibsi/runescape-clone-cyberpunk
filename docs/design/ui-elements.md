@@ -1,7 +1,7 @@
 # Interface element types and states
 
 A checklist of **what kinds of interface elements the game needs and which states each can be in**, so a new panel
-starts from the right parts. It says nothing about how they look: that is `ui_theme.gd` and `interface.md`.
+starts from the right parts. It says nothing about how they look: that is `content/ui/base.toml` and `interface.md`.
 
 Status: **Built** (in the game), **Planned** (decided, not built), **Backlog** (`docs/backlog.md`, not decided).
 

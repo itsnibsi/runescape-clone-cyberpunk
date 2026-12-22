@@ -4,6 +4,7 @@ const LoginScreen := preload("res://scripts/login_screen.gd")
 const WorldView := preload("res://scripts/world_view.gd")
 const Phone := preload("res://scripts/phone.gd")
 const OldName := preload("res://scripts/old_name.gd")
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 ## Smoke modes must never hang a CI job: if one is still running after this long, fail loudly.
 const SMOKE_WATCHDOG_S := 60.0
@@ -18,6 +19,9 @@ func _ready() -> void:
 	if Phone.touch():
 		get_window().content_scale_factor = Phone.interface_scale(get_window().size) / 100.0
 	var args := OS.get_cmdline_user_args()
+	if not UiTheme.error.is_empty():
+		_show_broken(UiTheme.error, args)
+		return
 	if "--quit-after-net-smoke" in args:
 		_run_smoke("res://scripts/net_smoke.gd", args)
 		return
@@ -74,6 +78,22 @@ func _ready() -> void:
 		_show_login()
 	else:
 		_enter_world(remembered)
+
+## The interface files cannot be read, so there is nothing to draw the game with: say what is wrong in the engine's own
+## look. A smoke run fails instead.
+func _show_broken(why: String, args: PackedStringArray) -> void:
+	for arg in args:
+		if arg.begins_with("--quit-after-") or arg.begins_with("--screenshot=") or arg.begins_with("--gallery-sheet="):
+			print("SMOKE_FAIL:interface files: ", why)
+			get_tree().quit(1)
+			return
+	var words := Label.new()
+	words.text = "The game cannot start: its interface files are broken.\n\n%s" % why
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	add_child(words)
+	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
 
 func _show_login(error := "") -> void:
 	var screen: Control = LoginScreen.new()

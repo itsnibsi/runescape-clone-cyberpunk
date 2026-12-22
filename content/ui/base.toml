@@ -1,5 +1,6 @@
-# How the interface looks today, as data (docs/design/ui-format.md). The client still draws from `ui_theme.gd`: it takes
-# this over in step 2 of docs/plans/2026-12-22-ui-from-data.md. Until then a change here changes nothing in the game.
+# How the interface looks (docs/design/ui-format.md). The game reads this when it starts: change a value, start it again.
+# The pictures (`image`) are painted from these colours: after changing `steel`, `highlight`, `outline` or a `bezel_*`, run
+# `godot --headless --path client -s res://tools/make_ui_textures.gd`.
 
 [theme.base.color]
 text = "#ede5d6"
@@ -34,7 +35,7 @@ name_npc = "#ffe060"
 name_object = "#6ad8e0"
 name_item = "#ffa04a"
 # The size of a pile, by its colour.
-count_1 = "#ffe673"
+count_1 = "#ffe573"
 count_100k = "#edf0f2"
 count_10m = "#85de85"
 count_1b = "#80c4ff"
@@ -52,11 +53,11 @@ small = { face = "inter", size = 12 }
 tiny = { face = "inter", size = 9 }
 title = { face = "barlow_condensed_semibold", size = 18 }
 count = { face = "inter", size = 11, outline = 4, outline_color = "#000000" }
-gear_count = { face = "inter", size = 12, outline = 4, outline_color = "#000000" }
+gear_count = { face = "inter", size = 12 }
 chat = { face = "plex_mono", size = 13 }
 chat_entry = { face = "inter", size = 13 }
 window_title = { face = "plex_mono", size = 12, tracking = 1.5, caps = true }
-menu_header = { face = "plex_mono", size = 10, caps = true }
+menu_header = { face = "plex_mono", size = 10, tracking = 1.5, caps = true }
 
 [theme.base.frame]
 panel = { kind = "image", image = "panel", corner = 14 }
@@ -64,8 +65,8 @@ menu = { kind = "image", image = "menu", corner = 14 }
 button = { kind = "image", image = "button", corner = 6 }
 button_hover = { kind = "image", image = "button_hover", corner = 6 }
 button_pressed = { kind = "image", image = "button_pressed", corner = 6 }
-well = { kind = "fill", color = "screen", edge = "#37332d" }
-well_fading = { kind = "fill", color = "screen", edge = "#37332d", fades = true }
+well = { kind = "fill", color = "screen", edge = "#38332d" }
+well_fading = { kind = "fill", color = "screen", edge = "#38332d", fades = true }
 amber_edge = { kind = "fill", edge = "amber" }
 amber_ring = { kind = "fill", edge = "amber", width = 2 }
 check_box = { kind = "fill", color = "#08090b", edge = "#898580" }
@@ -83,7 +84,13 @@ title_bar = [{ kind = "fill", color = "title_bar" }, { kind = "bar", color = "ou
 tab_hover = { kind = "fill", color = "#ffffff0a" }
 tab_pressed = [{ kind = "fill", color = "#ffffff12" }, { kind = "bar", color = "amber", side = "bottom", size = 2 }]
 ribbon_hover = { kind = "fill", color = "#ffffff0d" }
-ribbon_pressed = [{ kind = "fill", color = "#ffffff14" }, { kind = "bar", color = "amber", side = "bottom", size = 2 }]
+ribbon_pressed = [
+    { kind = "fill", color = "#ffffff14" },
+    { kind = "bar", color = "amber", side = "bottom", size = 2, inset = [
+        2,
+        0,
+    ] },
+]
 handle = [{ kind = "image", image = "button", corner = 6 }, { kind = "fill", edge = "#ffbe6ab3" }]
 menu_header = { kind = "bar", color = "outline", side = "bottom", size = 1 }
 menu_row_hover = { kind = "fill", color = "#656059bf" }
@@ -161,6 +168,7 @@ type = "body"
 color = "text"
 hover = { color = "amber" }
 hover_pressed = { color = "amber" }
+disabled = { color = "#dfdfdf80" }
 
 [theme.base.style.chat_input]
 type = "chat_entry"

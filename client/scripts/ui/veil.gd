@@ -5,14 +5,14 @@ extends Control
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const UNAVAILABLE := "Currently unavailable"
 
-var _shade := ColorRect.new()
+var _shade := Panel.new()
 var _name := Label.new()
 
 func _init(content: Control, window_name: String) -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(content)
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_shade.color = Color(0.02, 0.025, 0.03, 0.9)
+	_shade.add_theme_stylebox_override(&"panel", UiTheme.style_box("shade"))
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shade.visible = false
 	add_child(_shade)
@@ -31,8 +31,8 @@ func _init(content: Control, window_name: String) -> void:
 	var status := Label.new()
 	status.text = UNAVAILABLE
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.add_theme_font_size_override(&"font_size", 12)
-	status.add_theme_color_override(&"font_color", UiTheme.DIM)
+	status.add_theme_font_size_override(&"font_size", UiTheme.type_of("shade_status").size)
+	status.add_theme_color_override(&"font_color", UiTheme.ink("shade_status"))
 	for label: Label in [_name, status]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rows.add_child(label)
@@ -46,8 +46,9 @@ func notice() -> String:
 
 func _draw_lock(on: Control) -> void:
 	var middle := Vector2(on.size.x / 2.0, on.size.y / 2.0)
-	on.draw_arc(middle + Vector2(0.0, -2.0), 6.0, PI, TAU, 16, UiTheme.DIM, 2.5, true)
+	var steel := UiTheme.ink("shade_lock")
+	on.draw_arc(middle + Vector2(0.0, -2.0), 6.0, PI, TAU, 16, steel, 2.5, true)
 	for side: float in [-6.0, 6.0]:
-		on.draw_line(middle + Vector2(side, -2.0), middle + Vector2(side, 1.0), UiTheme.DIM, 2.5)
-	on.draw_rect(Rect2(middle + Vector2(-9.0, 0.0), Vector2(18.0, 13.0)), UiTheme.DIM)
-	on.draw_rect(Rect2(middle + Vector2(-1.5, 4.0), Vector2(3.0, 5.0)), UiTheme.OUTLINE)
+		on.draw_line(middle + Vector2(side, -2.0), middle + Vector2(side, 1.0), steel, 2.5)
+	on.draw_rect(Rect2(middle + Vector2(-9.0, 0.0), Vector2(18.0, 13.0)), steel)
+	on.draw_rect(Rect2(middle + Vector2(-1.5, 4.0), Vector2(3.0, 5.0)), UiTheme.ink("shade_keyhole"))

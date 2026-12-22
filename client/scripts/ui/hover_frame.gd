@@ -4,7 +4,6 @@ extends Control
 ## given and never takes the mouse.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
-const COLOR := Color(UiTheme.AMBER, 0.75)
 const ARM := 12.0
 const GROW := 4.0
 
@@ -41,10 +40,11 @@ func box() -> Rect2:
 	return _box if visible else Rect2()
 
 func _draw() -> void:
+	var color := Color(UiTheme.AMBER, 0.75)
 	var arm := minf(ARM, minf(_box.size.x, _box.size.y) * 0.4)
 	for x: float in [_box.position.x, _box.end.x]:
 		var run := arm if x == _box.position.x else -arm
 		for y: float in [_box.position.y, _box.end.y]:
 			var rise := arm if y == _box.position.y else -arm
-			draw_line(Vector2(x, y), Vector2(x + run, y), COLOR, 1.5)
-			draw_line(Vector2(x, y), Vector2(x, y + rise), COLOR, 1.5)
+			draw_line(Vector2(x, y), Vector2(x + run, y), color, 1.5)
+			draw_line(Vector2(x, y), Vector2(x, y + rise), color, 1.5)

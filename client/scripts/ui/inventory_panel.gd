@@ -164,37 +164,34 @@ func _show_moved(from: int, to: int) -> void:
 
 func _paint() -> void:
 	super()
-	var font := get_theme_default_font()
 	for slot: int in items:
 		var rect := _local_rect(slot)
 		if slot == selected:
-			_grid.draw_rect(rect.grow(-GAP), UiTheme.AMBER, false, 2.0)
+			_grid.draw_style_box(UiTheme.style_box("slot_selected"), rect.grow(1.0 - GAP))
 		if _dragging and slot == _held:
 			# Where it came from stays outlined while the icon follows the pointer.
-			UiTheme.draw_dashed(_grid, rect.grow(-GAP), UiTheme.DIM)
+			_grid.draw_style_box(UiTheme.style_box("drag_source"), rect.grow(-GAP))
 			continue
 		_draw_item(slot, rect, 0.3 if is_dimmed(slot) else (0.18 if fade.is_valid() and fade.call(slot) else 1.0))
 		if dim.is_valid() and dim.call(slot):
 			_draw_unavailable(rect)
 		var count := count_text(slot)
 		if not count.is_empty():
-			var at := rect.position + Vector2(3.0, 12.0)
-			_grid.draw_string_outline(font, at, count, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
-			_grid.draw_string(font, at, count, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ItemCounts.color(items[slot].count))
+			UiTheme.write(_grid, "slot_count", rect.position + Vector2(3.0, 12.0), count, ItemCounts.color(items[slot].count))
 	if _dragging and items.has(_held):
 		var over := _slot_at(_pointer)
 		if over >= 0 and over != _held:
-			UiTheme.draw_dashed(_grid, _local_rect(over).grow(-GAP), UiTheme.AMBER)
+			_grid.draw_style_box(UiTheme.style_box("drag_target"), _local_rect(over).grow(-GAP))
 		_draw_item(_held, Rect2(_pointer - Vector2(cell, cell) / 2.0, Vector2(cell, cell)), 0.8)
 
 ## The round "not this one" mark in the corner of a slot `dim` rules out: fading alone read as a loading icon.
 func _draw_unavailable(rect: Rect2) -> void:
 	var radius := maxf(cell * 0.13, 5.0)
 	var centre := rect.end - Vector2.ONE * (radius + GAP + 2.0)
-	_grid.draw_circle(centre, radius + 1.5, Color(UiTheme.OUTLINE, 0.9), true, -1.0, true)
-	_grid.draw_arc(centre, radius, 0.0, TAU, 24, UiTheme.DIM, 1.5, true)
+	_grid.draw_circle(centre, radius + 1.5, UiTheme.ink("unavailable"), true, -1.0, true)
+	_grid.draw_arc(centre, radius, 0.0, TAU, 24, UiTheme.ink("unavailable_mark"), 1.5, true)
 	var across := Vector2(1.0, 1.0).normalized() * radius
-	_grid.draw_line(centre - across, centre + across, UiTheme.DIM, 1.5, true)
+	_grid.draw_line(centre - across, centre + across, UiTheme.ink("unavailable_mark"), 1.5, true)
 
 func _draw_item(slot: int, rect: Rect2, alpha: float) -> void:
 	var icon := icon_of(slot)
@@ -202,4 +199,4 @@ func _draw_item(slot: int, rect: Rect2, alpha: float) -> void:
 	if icon != null:
 		_grid.draw_texture_rect(icon, inner, false, Color(1.0, 1.0, 1.0, alpha))
 	else:
-		_grid.draw_rect(inner.grow(-6.0), Color(1.0, 0.0, 1.0, alpha))
+		_grid.draw_rect(inner.grow(-6.0), Color(UiTheme.MISSING, alpha))

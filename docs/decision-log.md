@@ -183,3 +183,5 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
   you fight, and Graphics can turn it off. **Revisit if** it feels restless on a walk through the woods.
 - **A part of a widget with its own look is its own style** (`check_tick`, `slot_count`; `design/ui-format.md`), found by writing today's
   look as a file. The other way was more keys on every style. **Revisit if** the editor (step 7) finds the list of styles too long.
+- **Broken interface files stop the game with a message** naming file and line, before the login screen. There is no built-in copy of the look
+  to fall back on, since it would quietly go stale. **Revisit if** a player without the source ever sees it.

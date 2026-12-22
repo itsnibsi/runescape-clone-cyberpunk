@@ -53,4 +53,7 @@ A second renderer, a restyle, scripting in the interface, text over heads and ot
 ## Log
 - 2026-12-22: spec done; parked behind the map editor before step 1.
 - 2026-12-22: step 1 done. `shared::ui`, the schema and the checks, with today's look, the bank and the inventory as real files in
-  `content/ui`. Writing them showed a gap: widgets with parts of their own look. A part is now its own style. Next: step 2.
+  `content/ui`. Writing them showed a gap: widgets with parts of their own look. A part is now its own style.
+- 2026-12-22: step 2 done. The client's whole look comes from `base.toml`, the hand-drawn frames, tabs, slots and menus too, not
+  only the constants. Checked by listing every item of the Godot theme and by pictures before and after. Meant changes: a button held under
+  the pointer looks pressed (it fell back to the engine's own box), and the gear slots' edge lies inside the slot. Next: step 3.
