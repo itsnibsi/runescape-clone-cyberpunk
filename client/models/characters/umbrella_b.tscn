@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_men/adventurer.gltf" id="m"]
+
+[node name="UmbrellaB" instance=ExtResource("m")]
+metadata/build = "characters/traveller.tscn"
+metadata/paint = {
+"LightGreen": Color(0.200, 0.208, 0.227, 1),
+"Green": Color(0.149, 0.157, 0.176, 1),
+"Brown": Color(0.165, 0.169, 0.188, 1),
+"Brown2": Color(0.122, 0.125, 0.141, 1),
+"Grey": Color(0.078, 0.082, 0.090, 1),
+"Black": Color(0.090, 0.094, 0.102, 1),
+"Hair": Color(0.078, 0.063, 0.055, 1),
+"Eyebrows": Color(0.078, 0.063, 0.055, 1)
+}
+metadata/skin = Color(0.459, 0.290, 0.188, 1)
+metadata/sleeves = Color(0.149, 0.157, 0.176, 1)
+metadata/shave = true
+metadata/scale = 1.02
+metadata/wears = PackedStringArray("neon/people/umbrella_black.tscn", "neon/people/beanie.tscn", "neon/people/poncho_black.tscn")

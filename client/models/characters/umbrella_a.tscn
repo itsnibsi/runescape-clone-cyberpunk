@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_women/worker.gltf" id="m"]
+
+[node name="UmbrellaA" instance=ExtResource("m")]
+metadata/build = "characters/worker.tscn"
+metadata/paint = {
+"Worker_Vest": Color(0.141, 0.188, 0.227, 1),
+"White": Color(0.329, 0.439, 0.478, 1),
+"Worker_Yellow": Color(0.000, 0.851, 0.816, 1),
+"Brown_02": Color(0.122, 0.145, 0.173, 1),
+"Brown2": Color(0.090, 0.106, 0.129, 1),
+"Black": Color(0.133, 0.125, 0.122, 1),
+"DarkBrown": Color(0.078, 0.086, 0.102, 1)
+}
+metadata/skin = Color(0.910, 0.737, 0.604, 1)
+metadata/sleeves = Color(0.141, 0.188, 0.227, 1)
+metadata/drop = PackedStringArray("Worker_Yellow")
+metadata/wears = PackedStringArray("neon/people/umbrella_clear.tscn", "neon/people/bob_hair.tscn", "neon/people/long_coat_tails.tscn")

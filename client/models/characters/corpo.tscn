@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_men/adventurer.gltf" id="m"]
+
+[node name="Corpo" instance=ExtResource("m")]
+metadata/build = "characters/traveller.tscn"
+metadata/paint = {
+"LightGreen": Color(0.824, 0.831, 0.808, 1),
+"Green": Color(0.102, 0.110, 0.133, 1),
+"Brown": Color(0.090, 0.098, 0.122, 1),
+"Brown2": Color(0.067, 0.071, 0.090, 1),
+"Grey": Color(0.055, 0.059, 0.071, 1),
+"Black": Color(0.090, 0.094, 0.102, 1),
+"Hair": Color(0.165, 0.165, 0.180, 1),
+"Eyebrows": Color(0.149, 0.149, 0.165, 1)
+}
+metadata/skin = Color(0.910, 0.737, 0.604, 1)
+metadata/sleeves = Color(0.102, 0.110, 0.133, 1)
+metadata/shave = true
+metadata/scale = 1.04
+metadata/wears = PackedStringArray("neon/people/high_collar.tscn", "neon/people/long_coat_tails.tscn", "neon/people/cyber_eye.tscn", "neon/people/umbrella_black.tscn")

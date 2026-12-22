@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/modular_women/worker.gltf" id="m"]
+
+[node name="PunkB" instance=ExtResource("m")]
+metadata/build = "characters/worker.tscn"
+metadata/paint = {
+"Worker_Vest": Color(0.149, 0.133, 0.180, 1),
+"White": Color(0.227, 0.165, 0.271, 1),
+"Worker_Yellow": Color(0.941, 0.357, 0.808, 1),
+"Brown_02": Color(0.165, 0.141, 0.188, 1),
+"Brown2": Color(0.122, 0.106, 0.141, 1),
+"Black": Color(0.133, 0.125, 0.122, 1),
+"DarkBrown": Color(0.071, 0.051, 0.047, 1)
+}
+metadata/skin = Color(0.322, 0.200, 0.122, 1)
+metadata/shine = {
+"Worker_Yellow": Color(0.541, 0.165, 0.439, 1)
+}
+metadata/drop = PackedStringArray("Worker_Yellow")
+metadata/scale = 0.96
+metadata/wears = PackedStringArray("neon/people/bob_hair.tscn", "neon/people/antenna_ears.tscn", "neon/people/vest_led.tscn", "neon/people/cyberleg.tscn")
