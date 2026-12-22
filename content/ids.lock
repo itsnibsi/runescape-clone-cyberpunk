@@ -3,7 +3,7 @@ version = 1
 
 [next]
 item = 88
-npc = 114
+npc = 128
 object = 887
 var = 14
 shop = 9
@@ -102,13 +102,27 @@ welding_mask = 26
 work_gloves = 14
 
 [npc]
+acres_cat = 114
 acres_chair = 13
 acres_clerk = 25
+acres_commuter = 115
+acres_compliance = 116
+acres_courier = 117
+acres_greeter = 118
 acres_grocer = 14
 acres_guard = 15
+acres_jogger = 119
+acres_mower = 120
+acres_neighbour = 121
+acres_night_cleaner = 122
+acres_night_cook = 123
 acres_nurse = 26
 acres_platform_warden = 22
+acres_porter = 124
 acres_resident = 16
+acres_shopper = 125
+acres_sweeper = 126
+acres_trimmer = 127
 bank_clerk_odile = 8
 canal_fisher = 2
 city_busker = 55

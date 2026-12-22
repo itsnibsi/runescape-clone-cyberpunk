@@ -1,0 +1,155 @@
+# The people of Pleasant Acres who are just living there: the streets, the plaza and the staff alley. No quests or shops here.
+# Lines are drafts (tone: relentlessly cheerful compliance, dry underneath).
+
+[npc.acres_neighbour]
+name = "Neighbour"
+examine = "Smiling. Has been smiling since the last inspection."
+options = ["Talk to"]
+model = "characters/elder.tscn"
+says = [
+    "What a lovely evening. It's in the covenant.",
+    "We're all very happy. Aren't we all very happy?",
+    "I had a red door once. Just the once.",
+]
+
+[npc.acres_greeter]
+name = "Sales greeter"
+examine = "Sells number nine to people who are never coming."
+options = ["Talk to"]
+model = "characters/corpo.tscn"
+says = [
+    "Two beds, one garage, no history. Would you like a tour?",
+    "Phase Two is nearly here. It's been nearly here since before me.",
+    "Have you considered belonging?",
+]
+
+[npc.acres_mower]
+name = "Mower"
+examine = "Cuts the lawn of a house with no roof. It is on the rota."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+says = [
+    "Rota says mow. Doesn't say why.",
+    "Roof's not my department. Grass is.",
+    "I live out the back. Don't tell them it's living.",
+]
+
+[npc.acres_trimmer]
+name = "Hedge trimmer"
+examine = "Carries a ruler for the hedges and uses it."
+options = ["Talk to"]
+model = "characters/mechanic.tscn"
+says = [
+    "Ninety centimetres. Ninety-one is a meeting.",
+    "Cameras watch the hedge. I watch the cameras.",
+    "Mind your feet. I've just swept the clippings into a shape.",
+]
+
+[npc.acres_compliance]
+name = "Compliance officer"
+examine = "Reads lawns the way other people read faces."
+options = ["Talk to"]
+model = "characters/guard.tscn"
+says = [
+    "Is that a visitor's face you're wearing?",
+    "Nothing is wrong. I have checked twice.",
+    "The board is posted. Ignorance of the board is on the board.",
+]
+
+[npc.acres_jogger]
+name = "Jogger"
+examine = "Runs the same loop. The loop is approved."
+options = ["Talk to"]
+model = "characters/kid_runner.tscn"
+says = [
+    "Can't stop. My steps are audited.",
+    "Lap forty. Loving it. Loving it.",
+    "There's a shortcut. It's not permitted.",
+]
+
+[npc.acres_shopper]
+name = "Resident"
+examine = "Clutching a commissary bag like a diploma."
+options = ["Talk to"]
+model = "characters/umbrella_c.tscn"
+says = [
+    "Dell says the peaches are from a real year.",
+    "It's not rationing. It's portion harmony.",
+    "My points expire at midnight. So do the peaches.",
+]
+
+[npc.acres_commuter]
+name = "Commuter"
+examine = "Comes in on the Line, clocks off at the hedge."
+options = ["Talk to"]
+model = "characters/umbrella_a.tscn"
+says = [
+    "I don't live here. I just look like I might.",
+    "They scanned my shoes at the gate.",
+    "Lovely place. Very quiet. Too quiet, then an announcement.",
+]
+
+[npc.acres_night_cook]
+name = "Alley cook"
+examine = "Feeds the people who mow, out of sight of the people who are mown for."
+options = ["Talk to"]
+model = "characters/noodle_cook.tscn"
+says = [
+    "Staff soup. Residents smell it and file complaints.",
+    "Sit down, nobody's watching. Camera's pointed at the gnomes.",
+    "Pay when the Association pays you. So never. Eat.",
+]
+
+[npc.acres_night_cleaner]
+name = "Night staff"
+examine = "Off shift, on a crate, still in the pink uniform."
+options = ["Talk to"]
+model = "characters/drifter.tscn"
+says = [
+    "Out front they call us the landscape.",
+    "Eleven years. I've never used the front door.",
+    "Somebody has to turn the gnomes to face the same way.",
+]
+
+[npc.acres_courier]
+name = "Parcel courier"
+examine = "Delivers to houses nobody opens."
+options = ["Talk to"]
+model = "characters/courier.tscn"
+says = [
+    "Signature required. From anyone. Anyone at all.",
+    "Same parcel, same porch, every month.",
+    "The drones get the easy ones.",
+]
+
+[npc.acres_sweeper]
+name = "Pavement unit"
+examine = "Sweeps a clean pavement with total commitment."
+options = ["Talk to"]
+model = "neon/machines/sweeper.tscn"
+says = [
+    "DEBRIS NOT FOUND. CONTINUING.",
+    "PLEASE ENJOY THE PAVEMENT RESPONSIBLY.",
+    "THIS IS A HAPPY STREET.",
+]
+
+[npc.acres_porter]
+name = "Porter unit"
+examine = "Painted pastel. Carries shopping nobody hands it."
+options = ["Talk to"]
+model = "neon/machines/porter_bot.tscn"
+says = [
+    "MAY I CARRY THAT. IT IS IN THE COVENANT.",
+    "WELCOME HOME. WELCOME HOME. WELCOME.",
+    "I HAVE NOT BEEN INSTRUCTED TO STOP.",
+]
+
+[npc.acres_cat]
+name = "Cat"
+examine = "Has not signed the covenant."
+options = ["Talk to"]
+model = "neon/machines/cat.tscn"
+says = [
+    "Mrow.",
+    "It sharpens a claw on the topiary and looks at the camera.",
+]
