@@ -306,7 +306,7 @@ impl Document {
         if thing.covers(image, &self.defs) {
             return None;
         }
-        self.things_in(image.tiles(&self.defs), image.level())
+        self.beside(image)
             .into_iter()
             .find(|(uid, t)| free(*uid) && t.key() == image.key() && t.same_spot(image, &self.defs))
             .map(|(uid, _)| uid)

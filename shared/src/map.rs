@@ -789,18 +789,30 @@ pub fn file_name_of(sx: i32, sy: i32, level: i16) -> String {
     }
 }
 
-/// The heights of the corners given, by `(x, y)` of the tile each is the south-west one of; those not given are 0.
-fn corners_of<'a>(maps: impl Iterator<Item = &'a MapSquare>) -> BTreeMap<(i32, i32), i16> {
-    let mut corners = BTreeMap::new();
-    for map in maps {
-        let (west, south) = (map.square.0 * SIZE, map.square.1 * SIZE);
-        for (dy, row) in map.heights.iter().rev().enumerate() {
-            for (dx, &height) in row.iter().enumerate().filter(|(_, h)| **h != 0) {
-                corners.insert((west + sat_i32(dx), south + sat_i32(dy)), height);
-            }
-        }
+/// The heights of the squares that are not flat, by square: rows north first, as in the file.
+struct Corners<'a>(BTreeMap<(i32, i32), &'a [Vec<i16>]>);
+
+impl<'a> Corners<'a> {
+    fn of(maps: impl Iterator<Item = &'a MapSquare>) -> Self {
+        Corners(
+            maps.filter(|map| map.heights.iter().flatten().any(|h| *h != 0))
+                .map(|map| ((map.square.0, map.square.1), map.heights.as_slice()))
+                .collect(),
+        )
     }
-    corners
+
+    /// The height at the south-west corner of a tile; 0 where nothing says.
+    fn at(&self, x: i32, y: i32) -> i32 {
+        let square = (x.div_euclid(SIZE), y.div_euclid(SIZE));
+        self.0
+            .get(&square)
+            .and_then(|rows| {
+                let north = usize::try_from(y.rem_euclid(SIZE)).ok()?;
+                let row = rows.get(rows.len().checked_sub(north + 1)?)?;
+                row.get(usize::try_from(x.rem_euclid(SIZE)).ok()?)
+            })
+            .map_or(0, |&height| i32::from(height))
+    }
 }
 
 /// Block the tiles too steep to stand on, and refuse water or buildings on a slope.
@@ -811,15 +823,13 @@ fn apply_heights(
     collision: &mut CollisionMap,
     findings: &mut Vec<Finding>,
 ) {
-    let corners = corners_of(files.iter().map(|f| f.1));
-    if corners.is_empty() {
+    let corners = Corners::of(files.iter().map(|f| f.1));
+    if corners.0.is_empty() {
         return;
     }
     let tile = |x: i32, y: i32| {
-        [(0, 0), (1, 0), (0, 1), (1, 1)].map(|(dx, dy)| {
-            let corner = (x.saturating_add(dx), y.saturating_add(dy));
-            i32::from(corners.get(&corner).copied().unwrap_or(0))
-        })
+        [(0, 0), (1, 0), (0, 1), (1, 1)]
+            .map(|(dx, dy)| corners.at(x.saturating_add(dx), y.saturating_add(dy)))
     };
     // Only the first wet slope is reported: the one furthest west, then south.
     let mut wet: Option<(i32, i32)> = None;

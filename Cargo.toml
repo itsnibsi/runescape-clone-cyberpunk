@@ -59,5 +59,12 @@ cast_precision_loss = "warn"
 opt-level = 1
 debug = "line-tables-only"
 
+# The map editor and the server's tick live in here: played and tested in this profile, so worth the longer compile.
+[profile.dev.package.shared]
+opt-level = 3
+
+[profile.dev.package.client-ext]
+opt-level = 3
+
 [profile.dev.package."*"]
 opt-level = 3

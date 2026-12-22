@@ -52,9 +52,13 @@ impl CollisionMap {
 
     /// Make map square `(sx, sy)` on `plane` exist with empty flags (no-op if already loaded).
     pub fn load_square(&mut self, sx: i32, sy: i32, plane: i16) {
+        self.square(sx, sy, plane);
+    }
+
+    fn square(&mut self, sx: i32, sy: i32, plane: i16) -> &mut [CollisionFlags] {
         self.squares
             .entry((sx, sy, plane))
-            .or_insert_with(|| vec![CollisionFlags::EMPTY; SQUARE_AREA].into_boxed_slice());
+            .or_insert_with(|| vec![CollisionFlags::EMPTY; SQUARE_AREA].into_boxed_slice())
     }
 
     /// Flags at `t`; [`CollisionFlags::BLOCKED`] if the square is not loaded.
@@ -85,12 +89,7 @@ impl CollisionMap {
 
     fn slot(&mut self, t: TileCoord) -> &mut CollisionFlags {
         let (sx, sy) = t.map_square();
-        self.load_square(sx, sy, t.plane);
-        let grid = self
-            .squares
-            .get_mut(&(sx, sy, t.plane))
-            .expect("just loaded");
-        &mut grid[index(t)]
+        &mut self.square(sx, sy, t.plane)[index(t)]
     }
 
     /// Whether an entity standing on `from` may take one step in `dir`.

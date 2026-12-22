@@ -75,6 +75,11 @@ pub struct Square {
     pub(crate) uids: [Vec<u32>; 3],
 }
 
+fn positions<T>(list: &[T], wanted: impl Fn(&T) -> bool) -> Vec<usize> {
+    let found = list.iter().enumerate().filter(|(_, entry)| wanted(entry));
+    found.map(|(index, _)| index).collect()
+}
+
 const fn list(kind: EntryKind) -> usize {
     match kind {
         EntryKind::Object => 0,
@@ -113,6 +118,21 @@ impl Square {
             .flatten()
             .copied()
             .zip(objects.chain(npcs).chain(items))
+    }
+
+    /// The entries of a kind anchored on `tile` or right beside it. Only those are copied: a mirrored edit asks this for
+    /// each thing it moves.
+    fn anchored_near(&self, kind: EntryKind, (x, y): (i32, i32)) -> Vec<(u32, Thing)> {
+        let close = |(ax, ay): (i32, i32)| ax.abs_diff(x) <= 1 && ay.abs_diff(y) <= 1;
+        let anchors: Vec<usize> = match kind {
+            EntryKind::Object => positions(&self.map.objects, |o| close((o.x, o.y))),
+            EntryKind::Npc => positions(&self.map.npcs, |n| close((n.x, n.y))),
+            EntryKind::Item => positions(&self.map.items, |i| close((i.x, i.y))),
+        };
+        anchors
+            .into_iter()
+            .filter_map(|index| Some((*self.uids(kind).get(index)?, self.thing(kind, index)?)))
+            .collect()
     }
 
     pub(crate) fn entries(&self) -> impl Iterator<Item = (u32, EntryKind)> + '_ {
@@ -381,6 +401,20 @@ impl Document {
         let square = self.squares.get(&key)?;
         let thing = square.thing(kind, square.index(kind, uid)?)?;
         Some((key, thing))
+    }
+
+    /// Every entry of `thing`'s kind that is anchored where it is or right beside it, as the same wall may be.
+    fn beside(&self, thing: &Thing) -> Vec<(u32, Thing)> {
+        let (x, y) = thing.tile();
+        let corners = [(-1, -1), (1, -1), (-1, 1), (1, 1)];
+        let keys: BTreeSet<Key> = corners
+            .iter()
+            .map(|&(dx, dy)| key_of((x.saturating_add(dx), y.saturating_add(dy)), thing.level()))
+            .collect();
+        keys.iter()
+            .filter_map(|key| self.squares.get(key))
+            .flat_map(|square| square.anchored_near(thing.kind(), (x, y)))
+            .collect()
     }
 
     /// Every entry whose footprint meets `area`, or a square about it.
