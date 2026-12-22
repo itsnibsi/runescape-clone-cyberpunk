@@ -190,3 +190,36 @@ blocks_walk = false
 model = "cross/loading_step.tscn"
 category = "buildings"
 blocks_walk = false
+
+# Pieces for blocking out in the map editor. Unlike the yard walls above, they block.
+
+[object.grey_room_wall]
+model = "grey/grey_room_wall.tscn"
+category = "walls"
+shape = "wall"
+blocks_projectiles = true
+
+[object.grey_doorway]
+model = "grey/grey_doorway.tscn"
+category = "walls"
+shape = "wall"
+blocks_walk = false
+
+[object.grey_fence]
+model = "grey/grey_fence.tscn"
+category = "walls"
+shape = "wall"
+
+[object.grey_solid_2]
+model = "grey/grey_solid_2.tscn"
+category = "walls"
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.grey_solid_4]
+model = "grey/grey_solid_4.tscn"
+category = "walls"
+width = 4
+length = 4
+blocks_projectiles = true
