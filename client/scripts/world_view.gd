@@ -523,6 +523,10 @@ func key_at(pos: Vector2) -> String:
 	if windows.covers(pos):
 		return ""
 	var there := targets_at(pos)
+	# What the tooltip names comes before a lamp that happens to stand in front of it.
+	for target: Dictionary in there:
+		if not target.options.is_empty():
+			return target.get("key", "")
 	return there[0].get("key", "") if not there.is_empty() else ""
 
 ## Where the character is, as the content writes a place.

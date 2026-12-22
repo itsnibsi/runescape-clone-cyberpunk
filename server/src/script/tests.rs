@@ -427,10 +427,7 @@ fn a_misspelled_key_anywhere_in_a_file_stops_it_loading() {
     assert_eq!(errors.len(), 3);
     let code = "local function mine() end\nmine()\nnot_there(1)";
     let errors = ScriptHost::load(&[source("k.luau", code)], &content());
-    assert_eq!(
-        errors.err().unwrap(),
-        ["k.luau:3: there is no function not_there"]
-    );
+    assert_eq!(errors.err().unwrap(), ["k.luau:3: there is no not_there"]);
     // Prose that merely looks a bit like one is left alone.
     let prose = "local a = \"It's one item. Or var. npc.\" local b = 'item.' local c = 'items.x'";
     assert!(ScriptHost::load(&[source("p.luau", prose)], &content()).is_ok());
@@ -1301,4 +1298,21 @@ on_formula('max_hit', function(s, d) calls += 1 return calls * 1000 + s end)";
         Ok(2006),
         "other arguments, asked"
     );
+}
+
+#[test]
+fn a_slip_inside_a_handler_is_found_before_anyone_gets_there() {
+    let slip = "local function thanks()\n\tsya(\"Thanks (really).\") -- say(it)\nend\n\
+        on_npc('npc.mara', 'Talk to', function()\n\tthanks()\n\tmaht.floor(1)\nend)";
+    let errors = ScriptHost::load(&[source("slip.luau", slip)], &content());
+    assert_eq!(
+        errors.err().unwrap(),
+        [
+            "slip.luau:2: there is no sya; did you mean say?",
+            "slip.luau:6: there is no maht"
+        ]
+    );
+    let fine = "local t = { go = function(f) return (f)(1) .. `{f} nope()` end }\n--[[ gone()\n]]\n\
+        local say2: any = nil\nfor _, each in {} do each() end\nif (t) and not (say2) then t.go(math.abs) end";
+    assert!(ScriptHost::load(&[source("fine.luau", fine)], &content()).is_ok());
 }

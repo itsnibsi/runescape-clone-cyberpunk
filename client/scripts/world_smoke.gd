@@ -2066,7 +2066,8 @@ func _abilities(world: Node3D, conn: Node) -> Variant:
 	if not await _until(func() -> bool: return me.effects_text() == "Braced"):
 		return "bracing shows '%s'" % me.effects_text()
 	var id: int = world.abilities.by_key("ability.brace").id
-	if world.abilities.wait(id).x <= 3.0 or world.abilities.queued != 0:
+	# The server says so in a message of its own, which may come after the effect.
+	if not await _until(func() -> bool: return world.abilities.wait(id).x > 3.0 and world.abilities.queued == 0):
 		return "after Brace: wait %s, waiting %d" % [world.abilities.wait(id), world.abilities.queued]
 	windows.reset()
 	if bar.slots[11] != "ability.brace" or windows.bar_slots() != bar.slots:

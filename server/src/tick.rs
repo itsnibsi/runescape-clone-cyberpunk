@@ -590,7 +590,9 @@ impl LoopState {
 
     /// Reread definitions, maps and scripts, and put them under the running world: all of them or none.
     fn reload_data(&mut self, tell: &[ConnId]) {
-        let text = match self.take_data() {
+        let taken = self.take_data();
+        let refused = taken.is_err();
+        let text = match taken {
             Ok(()) => {
                 tracing::info!("data reloaded");
                 "Data reloaded.".to_string()
@@ -598,7 +600,7 @@ impl LoopState {
             Err(why) => format!("Data not reloaded: {why}"),
         };
         if let Some(with) = &mut self.reloading {
-            with.reloader.note_files();
+            with.reloader.note_data(refused);
         }
         for tx in tell.iter().filter_map(|conn| self.conns.get(conn)) {
             // A full queue only misses the answer.
@@ -890,6 +892,7 @@ mod tests {
         state.conns.insert(ConnId(1), tx);
         let mut looks = |state: &mut LoopState, times: u64| {
             for _ in 0..times * RELOAD_EVERY {
+                state.reload_scripts();
                 state.reload_files();
                 state.world.tick(Vec::new());
             }
@@ -915,6 +918,29 @@ mod tests {
         assert!(told[0].contains("did you mean item.rag?"), "{told:?}");
         std::fs::write(&file, &good).unwrap();
         assert_eq!(looks(&mut state, 3), ["Data reloaded."]);
+        // A script that names something new, with a slip in it: one message, and mending the script alone is enough.
+        let script = dir.path().join("scripts/server/new.luau");
+        let rag = "\n[item.new_rag]\nname = \"New rag\"\nexamine = \"Rag.\"\nmodel = \"neon/items/plank.glb\"\n";
+        std::fs::write(dir.path().join("data/items/new.toml"), rag).unwrap();
+        let lock = std::fs::read_to_string(dir.path().join("ids.lock")).unwrap();
+        let next = lock.split("\nitem = ").nth(1).unwrap().lines().next();
+        let next: u32 = next.unwrap().parse().unwrap();
+        let lock = lock
+            .replace(
+                &format!("\nitem = {next}\n"),
+                &format!("\nitem = {}\n", next + 1),
+            )
+            .replace("\n[item]\n", &format!("\n[item]\nnew_rag = {next}\n"));
+        std::fs::write(dir.path().join("ids.lock"), lock).unwrap();
+        let body = |call: &str| {
+            format!("local rag = \"item.new_rag\"\nlocal function f() {call}(rag) end\nreturn f\n")
+        };
+        std::fs::write(&script, body("sya")).unwrap();
+        let told = looks(&mut state, 4);
+        assert_eq!(told.len(), 1, "{told:?}");
+        assert!(told[0].contains("new.luau:2: there is no sya"), "{told:?}");
+        std::fs::write(&script, body("say")).unwrap();
+        assert_eq!(looks(&mut state, 4), ["Data reloaded."]);
     }
 
     #[test]

@@ -35,15 +35,21 @@ pub struct Reloader {
     files: Stamp,
     /// As they were at the last look, if that was not the same: someone may still be writing.
     settling: Option<Stamp>,
+    /// The data on disk was refused, so the scripts there may name what `content` does not have: until it is taken up,
+    /// a changed script is a reason to try all of it again, and never read alone.
+    refused: bool,
 }
 
 /// When each file was written, and how long it is.
 type Stamp = BTreeMap<PathBuf, (SystemTime, u64)>;
 
-/// The definitions, maps, zones and ids under a content folder.
-fn stamp(content_dir: &Path) -> Stamp {
+/// The definitions, maps, zones and ids under a content folder, and its `scripts` if asked.
+fn stamp(content_dir: &Path, scripts: bool) -> Stamp {
     let mut out = Stamp::new();
     let mut folders = vec![content_dir.join("data"), content_dir.join("maps")];
+    if scripts {
+        folders.push(content_dir.join("scripts/server"));
+    }
     let mut note = |path: PathBuf, meta: &std::fs::Metadata| {
         out.insert(
             path,
@@ -64,7 +70,9 @@ fn stamp(content_dir: &Path) -> Stamp {
             let path = entry.path();
             match entry.metadata() {
                 Ok(meta) if meta.is_dir() => folders.push(path),
-                Ok(meta) if path.extension().is_some_and(|e| e == "toml") => note(path, &meta),
+                Ok(meta) if path.extension().is_some_and(|e| e == "toml" || e == "luau") => {
+                    note(path, &meta);
+                }
                 _ => {}
             }
         }
@@ -79,8 +87,9 @@ impl Reloader {
             content_dir: content_dir.to_path_buf(),
             content,
             seen: Vec::new(),
-            files: stamp(content_dir),
+            files: stamp(content_dir, false),
             settling: None,
+            refused: false,
         };
         let _ = reloader.poll(true);
         reloader
@@ -102,6 +111,7 @@ impl Reloader {
             seen: Vec::new(),
             files: Stamp::new(),
             settling: None,
+            refused: false,
         };
         let maps = with.maps()?;
         let sources = read_sources(&self.content_dir).map_err(|e| format!("scripts: {e}"))?;
@@ -134,7 +144,7 @@ impl Reloader {
 
     /// Whether data or maps changed since they were last taken up or tried, and have been left alone since the last look.
     pub fn files_changed(&mut self) -> bool {
-        let now = stamp(&self.content_dir);
+        let now = stamp(&self.content_dir, self.refused);
         if now == self.files {
             self.settling = None;
             return false;
@@ -144,9 +154,15 @@ impl Reloader {
         still
     }
 
+    /// The files as they are have been read: the data among them was `refused`, or taken up.
+    pub fn note_data(&mut self, refused: bool) {
+        self.refused = refused;
+        self.note_files();
+    }
+
     /// The files as they are have been read, for better or worse.
     pub fn note_files(&mut self) {
-        self.files = stamp(&self.content_dir);
+        self.files = stamp(&self.content_dir, self.refused);
         self.settling = None;
     }
 
@@ -171,6 +187,9 @@ impl Reloader {
 
     /// The scripts loaded afresh, if any file changed since the last call or `forced`.
     pub fn poll(&mut self, forced: bool) -> Option<Result<ScriptHost, Vec<String>>> {
+        if self.refused && !forced {
+            return None;
+        }
         let sources = match read_sources(&self.content_dir) {
             Ok(sources) => sources,
             // An editor may be mid-save; the next look will do.

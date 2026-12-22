@@ -862,7 +862,9 @@ impl ScriptHost {
         let lua = sandbox(content, &used, &registry, &modules).map_err(|e| vec![e.to_string()])?;
         let mut errors = Vec::new();
         for source in sources {
-            let unknown = unknown_keys(&source.code, content);
+            let mut unknown = unknown_keys(&source.code, content);
+            unknown.extend(unknown_calls(&lua, &source.code));
+            unknown.sort();
             let clean = unknown.is_empty();
             let name = &source.name;
             errors.extend(
@@ -1743,8 +1745,7 @@ fn missing<T>(map: &BTreeMap<String, T>, key: &str) -> Option<String> {
     (!there).then(|| did_you_mean(key, map.keys().map(String::as_str)))
 }
 
-/// What Lua says of a script that does not load, as `file:line: message`: without the stack, and with the name of what
-/// was called that is not there.
+/// What Lua says of a script that does not load, as `file:line: message`: without the stack.
 fn load_error(source: &ScriptSource, error: &mlua::Error) -> String {
     let text = error.to_string();
     let first = text.split("\nstack traceback").next().unwrap_or(&text);
@@ -1757,30 +1758,86 @@ fn load_error(source: &ScriptSource, error: &mlua::Error) -> String {
     let Some((name, line, message)) = place else {
         return format!("{}: {}", source.name, first.trim());
     };
-    let mut said = message.to_string();
-    if message == "attempt to call a nil value" && name == source.name {
-        let code = source.code.lines().nth(line - 1).unwrap_or("");
-        if let Some(called) = undefined_call(code, &source.code) {
-            said = format!("there is no function {called}");
-        }
-    }
-    format!("{name}:{line}: {said}")
+    format!("{name}:{line}: {message}")
 }
 
-/// The first plain name called in `line` that `code` never defines and scripts are not given.
-fn undefined_call<'a>(line: &'a str, code: &str) -> Option<&'a str> {
-    let given = include_str!("../../../shared/src/content/typings.rs");
+/// The names a script calls that neither it nor the engine has, with the line of the first call: a slip like `sya("Hi.")`,
+/// which would otherwise show only when a player gets there. Sure rather than thorough: a name that is anything but called
+/// or looked into anywhere in the file is taken to be known.
+fn unknown_calls(lua: &Lua, code: &str) -> Vec<(usize, String)> {
+    let code = without_words(code);
     let is_name = |c: char| c.is_ascii_alphanumeric() || c == '_';
-    line.match_indices('(').find_map(|(at, _)| {
-        let before = &line[..at];
-        let start = before.rfind(|c| !is_name(c)).map_or(0, |i| i + 1);
-        let name = &before[start..];
-        let member = before[..start].ends_with(['.', ':']);
-        let known = |t: &str| {
-            t.contains(&format!("function {name}(")) || t.contains(&format!("local {name} "))
+    // Each name, where it is first, and whether it is only ever called or looked into.
+    let mut names: BTreeMap<&str, (usize, bool)> = BTreeMap::new();
+    let mut at = 0;
+    while let Some(start) = code[at..].find(is_name).map(|i| at + i) {
+        let end = code[start..].find(|c| !is_name(c));
+        at = end.map_or(code.len(), |i| start + i);
+        let (before, after) = (code[..start].trim_end(), code[at..].trim_start());
+        let member = before.ends_with([':', '.']) && !before.ends_with("..");
+        if member || code[start..].starts_with(|c: char| c.is_ascii_digit()) {
+            continue;
+        }
+        let looked_into = after.starts_with('.') && !after.starts_with("..");
+        let used = (after.starts_with('(') || looked_into) && !before.ends_with("function");
+        let seen = names.entry(&code[start..at]).or_insert((start, true));
+        seen.1 &= used;
+    }
+    let globals = lua.globals();
+    let given = |name: &str| !matches!(globals.get::<Value>(name), Ok(Value::Nil));
+    let typings = include_str!("../../../shared/src/content/typings.rs");
+    let functions = typings.split("function ").skip(1);
+    let functions: Vec<&str> = functions.filter_map(|f| f.split('(').next()).collect();
+    let mut out: Vec<(usize, String)> = names
+        .into_iter()
+        .filter(|(name, (_, used))| *used && !KEYWORDS.contains(name) && !given(name))
+        .map(|(name, (start, _))| {
+            let line = code[..start].matches('\n').count() + 1;
+            let hint = did_you_mean(name, functions.iter().copied());
+            (line, format!("there is no {name}{hint}"))
+        })
+        .collect();
+    out.sort();
+    out
+}
+
+/// Words that may stand before a bracket without being called.
+const KEYWORDS: [&str; 13] = [
+    "and", "do", "else", "elseif", "function", "if", "in", "not", "or", "return", "then", "until",
+    "while",
+];
+
+/// `code` with its comments and the insides of its strings blanked out, every line where it was.
+fn without_words(code: &str) -> String {
+    let mut out = String::with_capacity(code.len());
+    let mut rest = code;
+    while let Some(next) = rest.chars().next() {
+        let comment = rest.strip_prefix("--");
+        let long = comment.unwrap_or(rest).starts_with("[[");
+        let end = if long {
+            rest.find("]]").map(|i| i + 2)
+        } else if comment.is_some() {
+            rest.find('\n')
+        } else if matches!(next, '"' | '\'' | '`') {
+            let mut escaped = false;
+            let close = rest.char_indices().skip(1).find(|(_, c)| {
+                let closes = *c == next && !escaped;
+                escaped = *c == '\\' && !escaped;
+                closes
+            });
+            close.map(|(i, _)| i + 1)
+        } else {
+            out.push(next);
+            rest = &rest[next.len_utf8()..];
+            continue;
         };
-        (!name.is_empty() && !member && !known(code) && !known(given)).then_some(name)
-    })
+        let (words, after) = rest.split_at(end.unwrap_or(rest.len()));
+        // A string stays something: `f "x"` and `a = ""` keep their shape.
+        out.push('"');
+        out.extend(words.chars().filter(|c| *c == '\n'));
+        rest = after;
+    }
+    out
 }
 
 /// Files under `shared/` are modules: `require("shared/name")` is the only way in.

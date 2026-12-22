@@ -208,6 +208,7 @@ func _appears(entries: Array) -> void:
 				return {"var": name} if e.has("from") or e.has("until") else {"var": name, "from": 1}))
 	body.add_child(pick)
 	if shared_var == null:
+		pick.tooltip_text = "Only vars the player's own game is told of: tick \"sync\" on one in the data editor (F6, Vars) to have it here"
 		return
 	for bound: String in ["from", "until"]:
 		body.add_child(Stepper.make(bound.capitalize(), _shared(entries, bound), func(to: Variant) -> void:

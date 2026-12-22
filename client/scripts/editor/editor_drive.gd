@@ -12,6 +12,11 @@ extends "res://scripts/editor/editor_smoke.gd"
 ##   look 10,520 14 [top]   the camera there, about so many tiles across; not counted
 ##   shot name              wait 0.5            size 1280x720
 ##   expect text            somewhere on the screen; `expect not text`
+##   say ::var pump 1       a chat line; not counted
+##   point Old Tamsin       the pointer over someone in the game, by name
+##   talk Old Tamsin        a click on them in the game
+##   caret 7 words          in the script shown: select `words` on line 7, so that typing replaces them
+##   outside data/shops.toml | old | new    another program changes that file of the copy; not counted
 ## Ends with `DRIVE_OK steps=<n> clicks=<n> keys=<n> typed=<n> seconds=<s>` or `EDITOR_FAIL:line <n>: <why>`.
 
 const PointerButton := {"left": MOUSE_BUTTON_LEFT, "right": MOUSE_BUTTON_RIGHT}
@@ -115,6 +120,16 @@ func _step(text: String) -> String:
 		"size":
 			get_tree().root.size = Vector2i(int(rest.get_slice("x", 0)), int(rest.get_slice("x", 1)))
 			await _frames(5)
+		"say":
+			_world.chat.submit_text(rest)
+			await _frames(30)
+		"point", "talk":
+			return await _at_person(rest, words[0] == "talk")
+		"caret":
+			_counts.clicks += 1
+			return _select_in_script(int(words[1]), rest.substr(words[1].length()).strip_edges())
+		"outside":
+			return _change_outside(rest.split("|"))
 		"expect":
 			var none := rest.begins_with("not ")
 			var wanted := rest.trim_prefix("not ")
@@ -123,6 +138,46 @@ func _step(text: String) -> String:
 				return "%s on the screen" % ("still" if none else "nowhere")
 		_:
 			return "no such step"
+	return ""
+
+func _at_person(called: String, click: bool) -> String:
+	var me: Vector3 = _world.views[_world.conn.own_id()].position
+	var near: Array = _world.npcs.keys().filter(func(id: int) -> bool:
+		return _world.npcs[id].name == called and _world.views.has(id))
+	near.sort_custom(func(a: int, b: int) -> bool:
+		return me.distance_squared_to(_world.views[a].position) < me.distance_squared_to(_world.views[b].position))
+	for id: int in near.slice(0, 1):
+		var at: Vector2 = _world.rig.camera.unproject_position(_world.views[id].position + Vector3.UP * 0.9)
+		get_viewport().warp_mouse(at)
+		var over := InputEventMouseMotion.new()
+		over.position = at
+		over.global_position = at
+		_push(over)
+		await _frames(3)
+		if click:
+			_counts.clicks += 1
+			_click_screen_with(at, [])
+		return ""
+	return "nobody of that name is about"
+
+func _select_in_script(line: int, what: String) -> String:
+	for edit: Control in _controls():
+		if edit is CodeEdit:
+			var from: int = edit.get_line(line - 1).find(what)
+			if from < 0:
+				return "line %d is: %s" % [line, edit.get_line(line - 1)]
+			edit.grab_focus()
+			edit.select(line - 1, from, line - 1, from + what.length())
+			return ""
+	return "no script is shown"
+
+func _change_outside(parts: PackedStringArray) -> String:
+	var path: String = _world.content_path().path_join(parts[0].strip_edges())
+	var text := FileAccess.get_file_as_string(path)
+	if parts.size() != 3 or not text.contains(parts[1].strip_edges()):
+		return "%s does not have that" % path
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text.replace(parts[1].strip_edges(), parts[2].strip_edges()))
 	return ""
 
 static func _pair(text: String) -> Vector2i:
