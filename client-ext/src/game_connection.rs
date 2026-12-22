@@ -334,18 +334,6 @@ impl GameConnection {
         }
     }
 
-    /// Eat the food in an inventory slot.
-    #[func]
-    fn eat(&mut self, slot: i64) {
-        let Ok(slot) = u8::try_from(slot) else {
-            godot_warn!("GameConnection.eat: out of range");
-            return;
-        };
-        if let Some(session) = self.ready() {
-            session.eat(slot);
-        }
-    }
-
     /// Call a tram to the stop whose board has this content id.
     #[func]
     fn ride(&mut self, stop: i64) {
@@ -363,18 +351,6 @@ impl GameConnection {
     fn skip_arrival(&mut self) {
         if let Some(session) = self.ready() {
             session.skip_arrival();
-        }
-    }
-
-    /// Use up the charge cell in this inventory slot.
-    #[func]
-    fn use_cell(&mut self, slot: i64) {
-        let Ok(slot) = u8::try_from(slot) else {
-            godot_warn!("GameConnection.use_cell: out of range");
-            return;
-        };
-        if let Some(session) = self.ready() {
-            session.use_cell(slot);
         }
     }
 

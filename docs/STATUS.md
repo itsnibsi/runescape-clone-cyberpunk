@@ -18,8 +18,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   "appears when" works in the game (`design/maps.md`). Next there: step 4, the skyline.
 - New direction 2026-12-22: **the Dead Tower** (`world/tower/pitch.md`, draft content in `world/tower/content.md`);
   engine work in `plans/2026-12-22-tower-engine.md`.
-- **The interface as data** (`plans/2026-12-22-ui-from-data.md`): steps 1 to 4 done: the look is `content/ui/base.toml` and
-  the bank is made from `content/ui/bank.toml`. Next is step 5, the inventory. Parked: client performance.
+- **The interface as data** (`plans/2026-12-22-ui-from-data.md`): steps 1 to 5 done: the look, the bank and the inventory
+  are made from the files in `content/ui`. Next is step 6: they reload while the game runs, and a second theme. Parked: client performance.
 - **Developer tools** (`plans/2026-12-22-dev-tools.md`): built, newest on `feat/android-demo`; Claude played the tour (`playtest.md`, first section), your own is still welcome.
 - Active plans: map editor, tower engine (rework and editor suite are their umbrellas).
 - **Neon rework, 2026-12-22** (`feat/neon-rework`, on top of `rework/fresh-start`): new models for the whole world, every town rebuilt and

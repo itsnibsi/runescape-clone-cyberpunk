@@ -1,8 +1,8 @@
 # The interface format: `content/ui`
 
-Status: steps 1 to 4 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
+Status: steps 1 to 5 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
 `content-check` runs it, the client takes its whole look from `base`, and
-`built_window.gd` makes a window from its file. The bank is made so; the inventory is next (step 5). Decision: ADR 0033.
+`built_window.gd` makes a window from its file. The bank and the inventory are made so. Decision: ADR 0033.
 It holds what the **bank and inventory windows** and the **whole of today's look** need. A widget, key, data name or
 intent is added with the first window that needs it (grid, fixed, list, meter, icon, scroll, theme inheritance, ...).
 
@@ -290,12 +290,13 @@ amounts, `when`) and `Intent::message`, the message each intent becomes.
 - `windows()`; `window(id)` (`{place, root, nodes: {name: {type, width, height, style, ...}}, ...}`, defaults filled in,
   `places` as slot numbers); `load_with(path, file, text)` reads the files with one more, unsaved or only for a test.
 - `client/scripts/ui/built_window.gd` makes the controls: `BuiltWindow.new(id, library)`, `parts` by node name,
-  `fill(data, items)`, `is_shown(page)`, `entries_at(point)`, `close`, `dismiss`, and the signals `menu_requested` and `chosen`. Its
+  `fill(data, items)`, `is_shown(page)`, `entries_at(point)`, `close`, `dismiss`, the signals `menu_requested`, `chosen` and
+  `asking` (before anything is sent), and `first_say`, by which Use comes before a click. Its
   buttons, drags and menus send through `conn`. Every widget is in the gallery ("Kit", from `gallery/kit.toml`) and
   checked by `ui_kit_smoke.gd`, which also holds the bank to its measurements and to what it sends.
 - `UiFiles.menu(window, node, {item, slot, actions, wearable, amounts, shown})` → `[{verb, do, intent, args, typed_in}]`.
 - `GameConnection.send_intent(name, args) -> bool`: `Intent` builds the `ClientMessage`; an unknown name or a missing or
-  out-of-range argument warns and sends nothing. It replaced the bank's own functions; the others stay for other code.
+  out-of-range argument warns and sends nothing. It replaced the functions only the two windows used.
 - `UiTheme.files` holds the parsed files for the whole client.
 - **`bank_panel.gd` is an adapter**: it extends the built window and gives its nodes the names the rest of the client uses
   (`grid` = `stored`, `title_label` = `heading`, `close_button` = `shut`, `deposit_all` = `bank_all`, `tab`, `show_tab`, `open`).

@@ -39,8 +39,8 @@ const WindowManager := preload("res://scripts/ui/window_manager.gd")
 const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
 const XpDrops := preload("res://scripts/ui/xp_drops.gd")
 const Notice := preload("res://scripts/ui/notice.gd")
-const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
+const BuiltWindow := preload("res://scripts/ui/built_window.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const DeparturesPanel := preload("res://scripts/ui/departures_panel.gd")
 const RideOverlay := preload("res://scripts/ui/ride_overlay.gd")
@@ -184,6 +184,8 @@ const RAY_STEP := 0.25
 const RAY_REACH := 150.0
 var _health := Vector2i.ZERO  # own current and maximum
 var _targeted := -1  # the one whose name and bar the enemy strip stands in for
+## The inventory, made from its file.
+var bag_window: BuiltWindow
 var slot_panels := {}  # window id -> its slot grid
 var bank: BankPanel
 var departures: DeparturesPanel
@@ -338,6 +340,7 @@ func _ready() -> void:
 				"does": "Draw the world another way. reset also shows anything hidden under Settings."}])
 	_apply_preferences()
 	bank.conn = conn
+	bag_window.conn = conn
 	shop.conn = conn
 	making.conn = conn
 	conn.set_dev(OS.is_debug_build())  # `::item` and friends, on our own server only
@@ -1018,15 +1021,6 @@ func perform(entry: Dictionary) -> bool:
 			stop_using()
 		"use":
 			_start_using(entry.target.slot)
-		"wear":
-			_acting = {}
-			stop_using()
-			if _can_send():
-				match entry.verb:
-					"Eat": conn.eat(entry.target.slot)
-					"Charge": conn.use_cell(entry.target.slot)
-					_: conn.equip(entry.target.slot)
-				return true
 		"panel":
 			if _can_send():
 				entry.run.call()
@@ -1034,11 +1028,6 @@ func perform(entry: Dictionary) -> bool:
 		"unequip":
 			if _can_send():
 				conn.unequip(entry.target.slot)
-				return true
-		"drop":
-			_acting = {}
-			if _can_send():
-				conn.drop_item(entry.target.slot)
 				return true
 		"useon":
 			stop_using()
@@ -1135,31 +1124,15 @@ func stop_using() -> void:
 	if slot_panels.has("inventory"):
 		slot_panels.inventory.selected = -1
 
-## Left click: the item's own first option, Use if it has none; or what to use the picked one on.
-func _on_slot_clicked(slot: int) -> void:
-	var bag: Control = slot_panels.inventory
+## A left click on a slot while something is being used: use it on what is there. The same slot or an empty one ends it.
+func _use_on_slot(_node: String, slot: int) -> bool:
 	if using.is_empty():
-		if bag.items.has(slot):
-			perform(_carried_entries(slot)[0])
-		return
+		return false
 	var from: int = using.slot
 	stop_using()
-	if slot != from and bag.items.has(slot) and _can_send():
+	if slot != from and slot_panels.inventory.items.has(slot) and _can_send():
 		conn.use_item(from, "slot", slot, 0, 0, false)
-
-func _on_slot_menu(slot: int, at: Vector2) -> void:
-	menu.open(at, _carried_entries(slot))
-
-## What can be done with a carried item, the left click's choice first.
-func _carried_entries(slot: int) -> Array:
-	var target := _carried(slot)
-	var entries := []
-	for action: String in slot_panels.inventory.info(slot).actions:
-		entries.append({"kind": "wear", "verb": action, "target": target})
-	for kind: String in ["use", "drop", "examine"]:
-		entries.append({"kind": kind, "target": target})
-	entries.append({"kind": "cancel"})
-	return entries
+	return true
 
 ## What can be done with a worn item, the left click's choice first.
 func _worn_entries(slot: int) -> Array:
@@ -1850,7 +1823,7 @@ func _inventory_words(pos: Vector2) -> Array:
 	if using.is_empty():
 		if not bag.items.has(slot):
 			return []
-		return Interaction.parts(_carried_entries(slot)[0])
+		return Interaction.parts(bag_window.entries("bag", slot)[0])
 	if bag.items.has(slot) and slot != using.slot:
 		return Interaction.parts({"kind": "useon", "using": using.name, "target": _carried(slot)})
 	return Interaction.using_parts(using.name)
@@ -1859,13 +1832,13 @@ func _inventory_words(pos: Vector2) -> Array:
 func _inventory_more(pos: Vector2) -> String:
 	if _inventory_words(pos).is_empty() or not using.is_empty():
 		return ""
-	return Interaction.more_hint(_carried_entries(slot_panels.inventory.slot_under(pos)))
+	return Interaction.more_hint(bag_window.entries("bag", slot_panels.inventory.slot_under(pos)))
 
 ## What eating or using up the item under the pointer would give: its full amount, and for food what of it there is
 ## room for now.
 func _heal_note(pos: Vector2) -> String:
 	var bag: Control = slot_panels.inventory
-	if not using.is_empty() or _inventory_words(pos).is_empty():
+	if not using.is_empty() or not _bag_tells("restores") or _inventory_words(pos).is_empty():
 		return ""
 	var def: Dictionary = bag.info(bag.slot_under(pos))
 	if def.get("charge", 0) > 0:
@@ -1878,12 +1851,16 @@ func _heal_note(pos: Vector2) -> String:
 ## The gear comparison for the item under the pointer in the inventory, as `[text, color]` lines; empty for anything else.
 func _gear_lines(pos: Vector2) -> Array:
 	var bag: Control = slot_panels.inventory
-	if not using.is_empty() or _inventory_words(pos).is_empty():
+	if not using.is_empty() or not _bag_tells("gear_compare") or _inventory_words(pos).is_empty():
 		return []
 	var def: Dictionary = bag.info(bag.slot_under(pos))
 	if def.get("charge", 0) > 0 or def.get("heal", 0) > 0:
 		return []
 	return gear_note(def, _worn_def(def.get("wear_slot", -1)))
+
+## Whether the inventory's file asks for this under an item's name.
+func _bag_tells(extra: String) -> bool:
+	return bag_window.window.nodes.bag.tooltip_extras.has(extra)
 
 ## The definition of what is worn in a gear slot, or empty.
 func _worn_def(slot: int) -> Dictionary:
@@ -2300,18 +2277,18 @@ func _build_windows(layer: CanvasLayer) -> void:
 	windows.menu_requested.connect(func() -> void:
 		menu.close()
 		settings.close() if settings.visible else settings.open())
-	var side := Rect2(1700, 624, 212, 328)  # the bag and its tabs, bottom right, ending above the ribbon
+	bag_window = BuiltWindow.new("inventory", _library)
+	var side: Rect2 = bag_window.window.home  # the bag and its tabs, bottom right, ending above the ribbon
 	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1652, 8, 260, 260), Vector2(480, 480))
 	windows.add_window("messages", "Messages", chat, MESSAGES_SMALLEST, Rect2(8, 740, 620, 252))
 	windows.set_through_part("messages", chat.well)  # click-through frees the lines only, not the title bar or the box to type in
-	var bag := InventoryPanel.new()
-	bag.library = _library
-	bag.moved.connect(func(from: int, to: int) -> void:
+	bag_window.asking.connect(func(intent: String) -> void:
 		stop_using()
-		if _can_send():
-			conn.move_item(from, to))
-	bag.clicked.connect(_on_slot_clicked)
-	bag.menu_requested.connect(_on_slot_menu)
+		if intent != "move_item":
+			_acting = {})
+	bag_window.first_say = _use_on_slot
+	bag_window.chosen.connect(perform)
+	bag_window.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
 	var gear := EquipmentPanel.new()
 	gear.library = _library
 	gear.clicked.connect(func(slot: int) -> void: perform(_worn_entries(slot)[0]))
@@ -2324,9 +2301,10 @@ func _build_windows(layer: CanvasLayer) -> void:
 	character.style_chosen.connect(func(style: int) -> void:
 		if _can_send():
 			conn.set_combat_style(style))
-	slot_panels = {"inventory": bag, "equipment": gear, "skills": skills}
-	veils = {"inventory": Veil.new(bag, "Inventory"), "equipment": Veil.new(gear, "Equipment")}
-	windows.add_window("inventory", "Inventory", veils.inventory, Vector2(160, 100), side)
+	slot_panels = {"inventory": bag_window.parts.bag, "equipment": gear, "skills": skills}
+	veils = {"inventory": Veil.new(bag_window, bag_window.window.title), "equipment": Veil.new(gear, "Equipment")}
+	windows.add_window("inventory", bag_window.window.title, veils.inventory, bag_window.window.min, side,
+		bag_window.window.max if bag_window.window.max != Vector2.ZERO else Vector2.INF)
 	windows.add_window("equipment", "Equipment", veils.equipment, Vector2(160, 100), side)
 	windows.add_window("skills", "Skills", slot_panels.skills, Vector2(160, 100), side)
 	windows.add_window("character", "Character", character, Vector2(160, 100), side)

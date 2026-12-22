@@ -16,7 +16,7 @@ func check(host: Node) -> Variant:
 	_library = ClassDB.instantiate("ContentLibrary")
 	if not _library.load(ContentFolder.path()):
 		return "content: %s" % _library.last_error()
-	for part: Callable in [_files, _layout, _answers, _bank_layout, _bank_menus]:
+	for part: Callable in [_files, _layout, _answers, _bank_layout, _bank_menus, _inventory]:
 		var wrong: Variant = await part.call()
 		if not (wrong is String and wrong.is_empty()):
 			return "kit: %s" % wrong
@@ -195,6 +195,46 @@ func _bank_menus() -> Variant:
 	if said.heard != wanted or bank.visible:
 		return "the bank sent %s" % [said.heard]
 	bank.queue_free()
+	said.free()
+	return ""
+
+## What the inventory offers and sends, and that using one thing on another comes before both.
+func _inventory() -> Variant:
+	var bag := BuiltWindow.new("inventory", _library)
+	var said := Heard.new()
+	bag.conn = said
+	_host.add_child(bag)
+	bag.size = Vector2(212, 300)
+	if bag.window.home != Rect2(1700, 624, 212, 328) or bag.window.min != Vector2(160, 100):
+		return "the inventory starts at %s, no smaller than %s" % [bag.window.home, bag.window.min]
+	var hat: int = _library.id_of("item.hard_hat")
+	var scrap: int = _library.id_of("item.scrap_steel")
+	bag.fill("inventory.slots", [{"slot": 1, "item": hat, "count": 1}, {"slot": 6, "item": scrap, "count": 1}])
+	await _settled()
+	var words := func(slot: int) -> Array:
+		return bag.entries("bag", slot).map(func(e: Dictionary) -> String: return e.get("verb", e.kind))
+	if words.call(1) != ["Wear", "use", "Drop", "examine", "cancel"] or words.call(6) != ["use", "Drop", "examine", "cancel"]:
+		return "the inventory offers %s and %s" % [words.call(1), words.call(6)]
+	var chosen := []
+	bag.chosen.connect(func(entry: Dictionary) -> void: chosen.append([entry.kind, entry.target.slot]))
+	var asked := []
+	bag.asking.connect(func(intent: String) -> void: asked.append(intent))
+	bag.parts.bag.clicked.emit(6)
+	var first := []
+	bag.first_say = func(_node: String, slot: int) -> bool:
+		first.append(slot)
+		return slot != 1
+	for slot: int in [6, 3, 1]:
+		bag.parts.bag.clicked.emit(slot)
+	if chosen != [["use", 6], ["panel", 1]] or first != [6, 3, 1]:
+		return "clicks in the inventory choose %s, with the first say on %s" % [chosen, first]
+	for line: int in [0, 2]:
+		bag.entries("bag", 1)[line].run.call()
+	bag.parts.bag.moved.emit(1, 6)
+	var got := [said.heard.map(func(h: Array) -> String: return h[0]), said.heard[0][1].action, said.heard[2][1].from, asked]
+	if got != [["item_action", "drop", "move_item"], "Wear", 1, ["item_action", "drop", "move_item"]]:
+		return "the inventory sent %s" % [said.heard]
+	bag.queue_free()
 	said.free()
 	return ""
 

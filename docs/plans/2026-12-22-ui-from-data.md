@@ -63,3 +63,5 @@ A second renderer, a restyle, scripting in the interface, text over heads and ot
 - 2026-12-22: step 4 done. The game's bank is made from `content/ui/bank.toml`. Its menus, amounts and messages come from
   `shared::ui` (`menu.rs`); the seven bank functions of `GameConnection` became one `send_intent`. The world smoke's bank checks pass
   unchanged, and the pictures match. Meant change: banked food no longer offers "Eat", which never worked. Next: step 5.
+- 2026-12-23: step 5 done. The inventory comes from `content/ui/inventory.toml`: its slots, menu, title, sizes and first place. Use, the
+  shade and the sums in its tooltip stay in `world_view.gd`. Next: step 6, live reload and a second theme.

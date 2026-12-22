@@ -6,7 +6,6 @@ extends RefCounted
 ## "middle" or "bottom". `make` returns `[panel, fill]`; `fill` is called once the panel is in the tree and returns true,
 ## so that a script error inside it (which returns null) is noticed.
 
-const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
@@ -107,9 +106,7 @@ func list() -> Array:
 	out.append(_state("Bank: huge stacks", "middle", _bank.bind(_stacks(bank_slots), 0)))
 	out.append(_state("Bank: equipment tab", "middle", _bank.bind(_filled(40), 1)))
 
-	# The inventory as its file has it, and a sampler of every building block of `content/ui`.
-	out.append(_window("Inventory: from its file", SIDE, _built.bind("inventory")))
-	out.append(_window("Inventory: from its file, smallest window", SIDE_SMALLEST, _built.bind("inventory")))
+	# Every building block of `content/ui`.
 	out.append(_state("Kit: every widget", "middle", _kit.bind(0, false)))
 	out.append(_state("Kit: a search", "middle", _kit.bind(0, true)))
 	out.append(_state("Kit: the second page", "middle", _kit.bind(1, false)))
@@ -341,11 +338,10 @@ func _help() -> Array:
 # ---- the panels ----
 
 func _inventory(items: Array) -> Array:
-	var panel := InventoryPanel.new()
-	panel.library = library
-	panel.moved.connect(conn.move_item)
+	var panel := BuiltWindow.new("inventory", library)
+	panel.conn = conn
 	return [panel, func() -> bool:
-		panel.show_items(items)
+		panel.fill("inventory.slots", items)
 		return true]
 
 func _equipment(items: Array) -> Array:
@@ -384,10 +380,6 @@ func _bank(items: Array, tab: int) -> Array:
 		panel.open(items)
 		panel.show_tab(tab)
 		return true]
-
-## A window of `content/ui`, as its file says it, with things in it.
-func _built(id: String) -> Array:
-	return _filled_window(BuiltWindow.new(id, library), 0)
 
 ## The sampler `kit.toml`, which is no part of the game's content.
 func _kit(tab: int, searching: bool) -> Array:

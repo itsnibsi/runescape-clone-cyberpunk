@@ -16,8 +16,14 @@ signal menu_requested(entries: Array, at: Vector2)
 ## A left click: carry out this entry.
 signal chosen(entry: Dictionary)
 
+## Something is about to be asked of the server.
+signal asking(intent: String)
+
 ## The `GameConnection`.
 var conn: Node
+## `func(node, slot) -> bool`: has the first say on a left click on a slot, filled or not, and answers whether it dealt with
+## it, as when something is being used on something else.
+var first_say := Callable()
 ## The window as `UiFiles.window` gives it.
 var window: Dictionary
 ## Its controls by their names in the file.
@@ -86,7 +92,7 @@ func close() -> void:
 func dismiss() -> void:
 	close()
 	if _over_the_world:
-		conn.send_intent(window.on_close, {})
+		_send(window.on_close, {})
 
 ## What can be done with the item at a screen point, or nothing.
 func entries_at(point: Vector2) -> Array:
@@ -104,7 +110,7 @@ func entries_at(point: Vector2) -> Array:
 func entries(name_of: String, slot: int) -> Array:
 	var grid_there: Control = parts[name_of]
 	var def: Dictionary = grid_there.info(slot)
-	var target := {"kind": "item", "name": def.name, "examine": def.examine, "level": 0}
+	var target := {"kind": "item", "name": def.name, "examine": def.examine, "level": 0, "slot": slot}
 	var amounts := {}
 	var shown := PackedStringArray()
 	for other: String in window.nodes:
@@ -120,20 +126,24 @@ func entries(name_of: String, slot: int) -> Array:
 			list.append({"kind": offer.do} if offer.do == "cancel" else {"kind": offer.do, "target": target})
 			continue
 		var ask := func(amount := 0) -> void:
-			conn.send_intent(offer.intent, offer.args if offer.typed_in.is_empty() else offer.args.merged({"amount": amount}))
+			_send(offer.intent, offer.args if offer.typed_in.is_empty() else offer.args.merged({"amount": amount}))
 		list.append({"kind": "panel", "verb": offer.verb, "target": target,
 			"run": ask if offer.typed_in.is_empty() else parts[offer.typed_in].ask.bind(ask)})
 	return list
+
+func _send(intent: String, args: Dictionary) -> void:
+	asking.emit(intent)
+	conn.send_intent(intent, args)
 
 func _pressed(node: Dictionary) -> void:
 	if node.do == "close":
 		dismiss()
 	else:
-		conn.send_intent(node.intent, {} if node.worn_when_shown.is_empty() else {"worn": is_shown(node.worn_when_shown)})
+		_send(node.intent, {} if node.worn_when_shown.is_empty() else {"worn": is_shown(node.worn_when_shown)})
 
 ## The grid shows the move already, so the item to name is the one now at `to`.
 func _moved(name_of: String, from: int, to: int) -> void:
-	conn.send_intent(window.nodes[name_of].drag, {"from": from, "to": to, "item": parts[name_of].items[to].item})
+	_send(window.nodes[name_of].drag, {"from": from, "to": to, "item": parts[name_of].items[to].item})
 
 func _build(name_of: String) -> Control:
 	var node: Dictionary = window.nodes[name_of]
@@ -206,6 +216,8 @@ func _slots(name_of: String, node: Dictionary) -> Control:
 	grid.style = node.style
 	grid.library = _library
 	grid.clicked.connect(func(slot: int) -> void:
+		if first_say.is_valid() and first_say.call(name_of, slot):
+			return
 		var offered := entries(name_of, slot) if grid.items.has(slot) else []
 		if not offered.is_empty():
 			chosen.emit(offered[0]))

@@ -477,11 +477,6 @@ impl Session {
         self.send(&ClientMessage::Equip { slot });
     }
 
-    /// Eat the food in an inventory slot.
-    pub fn eat(&mut self, slot: u8) {
-        self.send(&ClientMessage::Eat { slot });
-    }
-
     /// Call a tram to the stop whose board has this content id.
     pub fn ride(&mut self, stop: u32) {
         self.send(&ClientMessage::Ride { stop });
@@ -490,11 +485,6 @@ impl Session {
     /// Skip the shots of the ride in.
     pub fn skip_arrival(&mut self) {
         self.send(&ClientMessage::SkipArrival);
-    }
-
-    /// Use up the charge cell in this inventory slot.
-    pub fn use_cell(&mut self, slot: u8) {
-        self.send(&ClientMessage::UseCell { slot });
     }
 
     /// Take off what is in a gear slot.

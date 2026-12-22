@@ -1,8 +1,8 @@
 ## What can be done with what is under the cursor. A *target* is
 ## `{kind: "npc"|"object"|"item"|"cache", name, examine, options, level, id, x, y, node, bounds}`: `id` is the entity id of an NPC or
 ## the content id of an object, `x`/`y` the object's anchor tile. An *entry* is `{kind, target, option}` with kind
-## "option", "walk", "examine" or "cancel"; a carried item also has its own "wear" (with its `verb`), "use" and "drop", a
-## worn one "unequip", one in the bank or shop panel "panel" (with its `verb`, what to `run` and maybe a `note` for the tooltip), and while a carried one is being used the world offers "useon" entries, which carry the `slot`
+## "option", "walk", "examine" or "cancel"; a carried item also has "use", a
+## worn one "unequip", what a window asks of the server is "panel" (with its `verb`, what to `run` and maybe a `note` for the tooltip), and while a carried one is being used the world offers "useon" entries, which carry the `slot`
 ## and the item's name as `using`.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -49,9 +49,8 @@ static func verb(entry: Dictionary) -> String:
 		"walk": return "Walk here"
 		"examine": return "Examine"
 		"use": return "Use"
-		"drop": return "Drop"
 		"useon": return "Use"
-		"wear", "panel": return entry.verb
+		"panel": return entry.verb
 		"unequip": return "Unequip"
 	return "Cancel"
 
