@@ -131,6 +131,9 @@ all, saved and audited at once. It works once per event and returns what stopped
 | `purse` | the pack can hold no more of the currency |
 | `shelf` | the shelf cannot take it, or it is the currency itself |
 
+The currency must be an item that stacks, or the handler ends with an error. A trade handler counts as a script run of
+its tick: with the script time spent, the request is dropped and nothing changes.
+
 With several, the last of `stock`, `money`, `room` wins when buying. `trade` is the commit: an error after it does not
 undo it, an error before it changes nothing. With no handler bound, nothing is traded.
 

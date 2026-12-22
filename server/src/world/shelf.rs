@@ -314,6 +314,12 @@ impl World {
         let Some(script) = scripts.start_event(&event) else {
             return;
         };
+        // Refused whole when the tick's time for scripts is spent: nothing has moved yet.
+        if self.script_over_budget() {
+            self.note_deferred(1);
+            return;
+        }
+        self.script_runs += 1;
         let key = script.key().to_string();
         self.trading = Some(ask);
         self.run_to_end(ask.player.0, script, &key, out);

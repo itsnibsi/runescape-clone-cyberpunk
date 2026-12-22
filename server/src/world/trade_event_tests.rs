@@ -437,3 +437,33 @@ fn the_clients_prices_are_the_scripts() {
         }
     }
 }
+
+#[test]
+fn money_has_to_stack() {
+    let code = r#"on_event("sell:*", function() message(trade(1, "item.hard_hat")) end)"#;
+    let mut s = stall_run_by(code, &["scrap_steel"]);
+    s.open();
+    let before = s.state();
+    assert_eq!(s.sell("scrap_steel", 1), [""; 0]);
+    assert_eq!(s.state(), before);
+}
+
+#[test]
+fn a_trade_waits_its_turn_for_script_time() {
+    let mut s = stall_run_by(PLAIN, &["scrip 100"]);
+    s.open();
+    s.w.world.set_script_budget(std::time::Duration::ZERO);
+    let before = s.w.world.script_deferred();
+    let buy = ClientMessage::Buy {
+        slot: 0,
+        item: item("hard_hat"),
+        amount: 1,
+    };
+    // One script always runs in a tick; the second request of the same tick finds the time spent.
+    s.w.send(s.c, buy.clone());
+    s.w.send(s.c, buy);
+    let out = s.w.step(1);
+    assert_eq!(s.told(&out), ["ok"]);
+    assert_eq!(s.w.world.script_deferred(), before + 1);
+    assert_eq!(s.state().1, [(item("hard_hat"), 2)]);
+}

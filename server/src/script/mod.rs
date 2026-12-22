@@ -16,7 +16,7 @@ use mlua::thread::ThreadStatus;
 use mlua::{Function, Lua, MultiValue, Thread, Value, VmState};
 use shared::content::{Content, DataValue, Kind, VarValue};
 use shared::stats::{StatId, StatTable};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -762,6 +762,8 @@ struct Keys {
     /// The keys of items and shops by content id, for events that name them.
     item_keys: BTreeMap<u32, String>,
     shop_keys: BTreeMap<u32, String>,
+    /// The items that stack, so may be money.
+    stacking: BTreeSet<u32>,
     /// Content id to key and display name, for the handles of NPCs and objects.
     named: BTreeMap<(&'static str, u32), (String, String)>,
 }
@@ -772,6 +774,10 @@ impl Keys {
         let items = defs.items.keys();
         let items = items.filter_map(|key| Some((key.clone(), content.ids.id(key)?)));
         let by_id = |key: &String| Some((content.ids.id(key)?, key.clone()));
+        let stacking = defs.items.iter().filter(|(_, d)| d.stackable);
+        let stacking = stacking
+            .filter_map(|(key, _)| content.ids.id(key))
+            .collect();
         let item_keys = defs.items.keys().filter_map(by_id).collect();
         let shop_keys = defs.shops.keys().filter_map(by_id).collect();
         let vars = defs.vars.iter().filter_map(|(key, def)| {
@@ -804,6 +810,7 @@ impl Keys {
             named: named.collect(),
             item_keys,
             shop_keys,
+            stacking,
             items: items.collect(),
             vars: vars.collect(),
             stats: stats.collect(),

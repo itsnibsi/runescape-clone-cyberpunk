@@ -75,6 +75,8 @@ start.
 
 - **A shop:** add `[shop.<name>]` with its `stock` to `content/data/shops.toml`, and give an NPC `shop` and the `Trade`
   option (`docs/guides/shop.md`). One with rules of its own binds `buy:shop.<name>` or `sell:shop.<name>`.
+  What a shop refuses (untradeable things, the money, anything worth nothing) and what it charges are checked only in
+  `shops/trade.luau`: the engine does what `trade` asks, so a shop with its own `buy:` or `sell:` handler must check them.
 - **A bank booth or clerk:** give the object or NPC the `Bank` option.
 
 ### A line or choice on an NPC or object

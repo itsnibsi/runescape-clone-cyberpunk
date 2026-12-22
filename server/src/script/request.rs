@@ -335,10 +335,12 @@ impl Keys {
                 let price = price
                     .filter(|&n| n >= 1)
                     .ok_or("a price is a whole number of at least 1")?;
-                Request::Trade {
-                    price,
-                    currency: self.item(values.next())?,
+                let currency = self.item(values.next())?;
+                if !self.stacking.contains(&currency) {
+                    let key = self.item_keys.get(&currency).map_or("", String::as_str);
+                    return Err(format!("{key} does not stack, so it cannot be money"));
                 }
+                Request::Trade { price, currency }
             }
             "open_bank" => Request::OpenBank,
             "open_shop" => Request::OpenShop(self.shop(values.next())?),
