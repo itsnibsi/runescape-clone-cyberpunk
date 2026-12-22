@@ -1,14 +1,14 @@
 //! What is wrong with the document, rechecked only about what changed. The errors are the server's own (`check` is
 //! what `load_maps` runs); the warnings are the editor's.
 
-use super::{Document, Key, Square, label_of};
+use super::{Document, Key, SIZE, Square, Tiles, label_of};
 use crate::map::{Finding, check, file_name_of};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// A change reaches what stands on the eight squares about it.
-const TARGET_REACH: i32 = 1;
-/// To check those, their neighbours' ground is needed too.
-const GROUND_REACH: i32 = 2;
+/// How far from a change something may be for the change to matter to it: more than any footprint or wander.
+const MARGIN: i32 = 16;
+/// To check a square, its neighbours' ground and footprints are needed too.
+const GROUND_REACH: i32 = 1;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Severity {
@@ -76,6 +76,67 @@ impl Document {
         }
     }
 
+    /// The square positions whose findings a change may have altered.
+    fn targets(&self, touched: &BTreeSet<Tiles>) -> BTreeSet<(i32, i32)> {
+        let mut targets = BTreeSet::new();
+        let widened: Vec<Tiles> = touched
+            .iter()
+            .map(|t| Tiles {
+                x: t.x.saturating_sub(MARGIN),
+                y: t.y.saturating_sub(MARGIN),
+                width: t.width.saturating_add(2 * MARGIN),
+                length: t.length.saturating_add(2 * MARGIN),
+            })
+            .collect();
+        for t in &widened {
+            let east = t.x.saturating_add(t.width - 1).div_euclid(SIZE);
+            let north = t.y.saturating_add(t.length - 1).div_euclid(SIZE);
+            for x in t.x.div_euclid(SIZE)..=east {
+                for y in t.y.div_euclid(SIZE)..=north {
+                    targets.insert((x, y));
+                }
+            }
+        }
+        // A route or a wander from further off may cross what changed.
+        for (key, square) in &self.squares {
+            let crosses = square.map.npcs.iter().any(|npc| {
+                if npc.route.is_empty() {
+                    return false;
+                }
+                let stops = [(npc.x, npc.y)]
+                    .into_iter()
+                    .chain(npc.route.iter().copied());
+                let (mut low, mut high) = ((npc.x, npc.y), (npc.x, npc.y));
+                for (x, y) in stops {
+                    low = (low.0.min(x), low.1.min(y));
+                    high = (high.0.max(x), high.1.max(y));
+                }
+                let path = Tiles {
+                    x: low.0,
+                    y: low.1,
+                    width: high.0.saturating_sub(low.0).saturating_add(1),
+                    length: high.1.saturating_sub(low.1).saturating_add(1),
+                };
+                widened.iter().any(|t| t.overlaps(&path))
+            });
+            if crosses {
+                targets.insert((key.0, key.1));
+            }
+        }
+        // Whether there is one spawn or several is about every square that has one, or had a complaint about it.
+        let spawns = || self.squares.iter().filter(|(_, s)| s.map.spawn.is_some());
+        if spawns().count() > 1 {
+            targets.extend(spawns().map(|(key, _)| (key.0, key.1)));
+        }
+        targets.extend(
+            self.found
+                .iter()
+                .filter(|(_, found)| found.iter().any(|f| f.code == "spawn_count"))
+                .map(|(&position, _)| position),
+        );
+        targets
+    }
+
     /// Recheck what changed since last time.
     fn recheck(&mut self) {
         if self.touched.is_empty() {
@@ -83,27 +144,12 @@ impl Document {
         }
         let touched = std::mem::take(&mut self.touched);
         let spawn = self.spawn_square();
-        let mut targets: BTreeSet<(i32, i32)> = BTreeSet::new();
-        for &(x, y) in &touched {
-            for dx in -TARGET_REACH..=TARGET_REACH {
-                for dy in -TARGET_REACH..=TARGET_REACH {
-                    targets.insert((x.saturating_add(dx), y.saturating_add(dy)));
-                }
-            }
-        }
-        // Whether there is one spawn or several is about every square that has one.
-        targets.extend(
-            self.squares
+        let targets = self.targets(&touched);
+        let picked = in_file_order(&self.squares, |key| {
+            targets
                 .iter()
-                .filter(|(_, s)| s.map.spawn.is_some())
-                .map(|(key, _)| (key.0, key.1)),
-        );
-        let positions: BTreeSet<(i32, i32)> = self.squares.keys().map(|k| (k.0, k.1)).collect();
-        let region: BTreeSet<(i32, i32)> = positions
-            .into_iter()
-            .filter(|&p| targets.iter().any(|&t| near(p, t, GROUND_REACH)))
-            .collect();
-        let picked = in_file_order(&self.squares, |key| region.contains(&(key.0, key.1)));
+                .any(|&t| near((key.0, key.1), t, GROUND_REACH))
+        });
         let files: Vec<_> = picked
             .iter()
             .map(|(_, label, square)| (label.as_str(), &square.map))

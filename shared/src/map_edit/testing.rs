@@ -354,6 +354,30 @@ fn the_zones_file_keeps_its_comments() {
     assert_eq!(ZoneDoc::parse(&shipped).unwrap().write(), shipped);
 }
 
+#[test]
+fn check_place_says_what_would_be_wrong_and_nothing_else() {
+    let dir = four();
+    let mut doc = open(&dir);
+    doc.place(&[object("heap", 5, 5, 0), object("fence", 20, 20, 0)])
+        .unwrap();
+    let why = doc.check_place(&[
+        object("crate", 9, 9, 0),
+        object("crate", 6, 6, 0),
+        object("door", 20, 21, 2),
+        object("crate", 900, 0, 0),
+        npc("mara", 5, 5, &[]),
+    ]);
+    assert_eq!(why[0], "");
+    assert!(why[1].contains("overlaps"), "{why:?}");
+    assert_eq!(why[2], "");
+    assert!(why[3].contains("no square"), "{why:?}");
+    assert!(why[4].contains("blocked"), "{why:?}");
+    let catalogue = doc.catalogue();
+    assert_eq!(catalogue.len(), 8);
+    let fence = catalogue.iter().find(|c| c.key == "object.fence").unwrap();
+    assert_eq!((fence.name.as_str(), fence.wall), ("Fence", true));
+}
+
 #[derive(Clone, Debug)]
 pub(super) enum Op {
     Place(u8, i32, i32, u8),

@@ -1,156 +1,452 @@
-//! `MapDocument`, the map editor's binding (`docs/design/map-editor.md`, "API"). Every signature of the spec, not yet
-//! wired to the document: queries answer empty and edits answer a failed Delta that says so.
+//! `MapDocument`, the map editor's binding (`docs/design/map-editor.md`, "API") over `shared::map_edit`. This file
+//! only converts between Godot's values and the document's.
+
+mod values;
 
 use godot::prelude::*;
+use shared::map::{HEIGHT_STEP_METRES, loose_limits};
+use shared::map_edit::{
+    Delta, Document, EditError, Key, Kinds, Mirror, Problem, SaveReport, Severity, Thing, Tiles,
+};
+use std::path::Path;
+use values::{kind_name, level_of, thing_from, uids_of, vec3_of, world_tile};
 
 /// What a stubbed edit answers.
 fn not_yet(method: &str) -> VarDictionary {
-    let error = format!("MapDocument.{method} is not implemented yet");
+    failed(&format!("MapDocument.{method} is not implemented yet"))
+}
+
+/// The Delta of an edit that changed nothing because it could not.
+fn failed(error: &str) -> VarDictionary {
     let squares = VarArray::new();
     vdict! {
         "ok" => false,
-        "error" => error.as_str(),
+        "error" => error,
         "squares" => &squares,
         "zones" => false,
         "backup" => "",
     }
 }
 
-/// What a stubbed save answers.
-fn not_saved(method: &str) -> VarDictionary {
-    let error = format!("MapDocument.{method} is not implemented yet");
-    let none = PackedStringArray::new();
-    let problems = VarArray::new();
-    vdict! {
-        "ok" => false,
-        "written" => &none,
-        "error" => error.as_str(),
-        "problems" => &problems,
-        "conflicts" => &none,
-        "backup" => "",
-    }
+fn strings(of: &[String]) -> PackedStringArray {
+    of.iter().map(|s| GString::from(s.as_str())).collect()
+}
+
+fn uid_array(of: impl IntoIterator<Item = u32>) -> PackedInt64Array {
+    of.into_iter().map(i64::from).collect()
 }
 
 #[derive(GodotClass)]
 #[class(tool, init, base = RefCounted)]
 pub struct MapDocument {
+    document: Option<Document>,
+    error: String,
+    recovery_dir: Option<String>,
     base: Base<RefCounted>,
+}
+
+impl MapDocument {
+    /// The Entry dictionary of a uid, empty if there is none.
+    fn entry_dict(document: &Document, uid: u32) -> VarDictionary {
+        let Some((_, thing)) = document.get(uid) else {
+            return VarDictionary::new();
+        };
+        let mut out = values::fields_of(&thing);
+        out.set("uid", i64::from(uid));
+        out
+    }
+
+    fn delta_dict(document: &Document, delta: &Delta) -> VarDictionary {
+        let squares: VarArray = delta
+            .squares
+            .iter()
+            .map(|square| {
+                let added: VarArray = square
+                    .added
+                    .iter()
+                    .map(|&uid| Self::entry_dict(document, uid).to_variant())
+                    .collect();
+                let removed = uid_array(square.removed.iter().copied());
+                vdict! {
+                    "square" => vec3_of(square.at),
+                    "added" => &added,
+                    "removed" => &removed,
+                    "ground" => square.ground,
+                    "heights" => square.heights,
+                    "spawn" => square.spawn,
+                }
+                .to_variant()
+            })
+            .collect();
+        vdict! {
+            "ok" => true,
+            "error" => "",
+            "squares" => &squares,
+            "zones" => delta.zones,
+            "backup" => delta.backup.as_str(),
+        }
+    }
+
+    /// Run an edit and answer its Delta.
+    fn edit(
+        &mut self,
+        edit: impl FnOnce(&mut Document) -> Result<Delta, EditError>,
+    ) -> VarDictionary {
+        let Some(document) = &mut self.document else {
+            return failed("no content folder is open");
+        };
+        match edit(document) {
+            Ok(delta) => Self::delta_dict(document, &delta),
+            Err(error) => failed(&error.0),
+        }
+    }
+
+    fn things(&self, entries: &VarArray) -> Result<Vec<Thing>, EditError> {
+        entries
+            .iter_shared()
+            .map(|entry| thing_from(&entry).map_err(EditError))
+            .collect()
+    }
+
+    fn save_dict(&self, report: Option<SaveReport>) -> VarDictionary {
+        let report = report.unwrap_or_else(|| SaveReport {
+            error: "no content folder is open".into(),
+            ..SaveReport::default()
+        });
+        let problems = self.problem_array(&report.problems);
+        vdict! {
+            "ok" => report.ok,
+            "written" => &strings(&report.written),
+            "error" => report.error.as_str(),
+            "problems" => &problems,
+            "conflicts" => &strings(&report.conflicts),
+            "backup" => report.backup.as_str(),
+        }
+    }
+
+    fn problem_array(&self, problems: &[Problem]) -> VarArray {
+        problems
+            .iter()
+            .map(|p| {
+                let severity = match p.severity {
+                    Severity::Error => "error",
+                    Severity::Warning => "warning",
+                };
+                let (x, y) = p.tile.unwrap_or_default();
+                vdict! {
+                    "severity" => severity,
+                    "code" => p.code,
+                    "message" => p.message.as_str(),
+                    "square" => vec3_of(p.square.unwrap_or_default()),
+                    "tile" => Vector2i::new(x, y),
+                    "uid" => p.uid.map_or(0, i64::from),
+                }
+                .to_variant()
+            })
+            .collect()
+    }
 }
 
 #[godot_api]
 impl MapDocument {
     #[func]
-    fn open(&mut self, _content_dir: GString) -> bool {
-        false
+    fn open(&mut self, content_dir: GString) -> bool {
+        match Document::open(Path::new(&content_dir.to_string())) {
+            Ok(mut document) => {
+                if let Some(dir) = &self.recovery_dir {
+                    document.set_recovery_dir(Path::new(dir));
+                }
+                self.document = Some(document);
+                self.error.clear();
+                true
+            }
+            Err(error) => {
+                self.document = None;
+                self.error = error;
+                false
+            }
+        }
     }
 
     #[func]
     fn last_error(&self) -> GString {
-        "MapDocument is not implemented yet".into()
+        self.error.as_str().into()
     }
 
     #[func]
     fn catalogue(&self) -> VarArray {
-        VarArray::new()
+        let Some(document) = &self.document else {
+            return VarArray::new();
+        };
+        document
+            .catalogue()
+            .iter()
+            .map(|c| {
+                vdict! {
+                    "kind" => kind_name(c.kind),
+                    "key" => c.key.as_str(),
+                    "name" => c.name.as_str(),
+                    "category" => c.category.as_str(),
+                    "model" => c.model.as_str(),
+                    "width" => i64::from(c.width),
+                    "length" => i64::from(c.length),
+                    "wall" => c.wall,
+                    "blocks_walk" => c.blocks_walk,
+                    "size" => i64::from(c.size),
+                    "examine" => c.examine.as_str(),
+                    "options" => &strings(&c.options),
+                }
+                .to_variant()
+            })
+            .collect()
     }
 
     #[func]
     fn squares(&self) -> Array<Vector3i> {
-        Array::new()
+        let mut out = Array::new();
+        if let Some(document) = &self.document {
+            document.keys().for_each(|key| out.push(vec3_of(key)));
+        }
+        out
     }
 
     #[func]
-    fn square(&self, _square: Vector2i, _level: i64) -> VarDictionary {
-        VarDictionary::new()
+    fn square(&self, square: Vector2i, level: i64) -> VarDictionary {
+        let Some(document) = &self.document else {
+            return VarDictionary::new();
+        };
+        let key: Key = (square.x, square.y, level_of(level));
+        let Some(found) = document.square(key) else {
+            return VarDictionary::new();
+        };
+        let rows: PackedStringArray = found
+            .map
+            .rows
+            .iter()
+            .map(|r| GString::from(r.as_str()))
+            .collect();
+        let mut objects = VarArray::new();
+        let mut npcs = VarArray::new();
+        let mut items = VarArray::new();
+        for (uid, thing) in found.things() {
+            let mut entry = values::fields_of(&thing);
+            let (x, y) = thing.tile();
+            entry.set("uid", i64::from(uid));
+            entry.set("x", i64::from(x));
+            entry.set("y", i64::from(y));
+            match thing {
+                Thing::Object(_) => objects.push(&entry.to_variant()),
+                Thing::Npc(n) => {
+                    let leash = document
+                        .defs()
+                        .npcs
+                        .get(&n.key)
+                        .and_then(|d| d.fight.as_ref())
+                        .map_or(0, |f| i64::from(f.leash));
+                    entry.set("leash", leash);
+                    npcs.push(&entry.to_variant());
+                }
+                Thing::Item(_) => items.push(&entry.to_variant()),
+            }
+        }
+        vdict! { "rows" => &rows, "objects" => &objects, "npcs" => &npcs, "items" => &items }
     }
 
     #[func]
-    fn heights(&self, _square: Vector2i) -> PackedFloat32Array {
-        PackedFloat32Array::new()
+    fn heights(&self, square: Vector2i) -> PackedFloat32Array {
+        let found = self
+            .document
+            .as_ref()
+            .and_then(|d| d.square((square.x, square.y, 0)));
+        found.map_or_else(PackedFloat32Array::new, |s| {
+            s.map
+                .heights
+                .iter()
+                .rev()
+                .flatten()
+                .map(|&h| f32::from(h) * HEIGHT_STEP_METRES)
+                .collect()
+        })
     }
 
     #[func]
-    fn pick(&self, _tile: Vector2i, _level: i64) -> PackedInt64Array {
-        PackedInt64Array::new()
+    fn pick(&self, tile: Vector2i, level: i64) -> PackedInt64Array {
+        self.document
+            .as_ref()
+            .map_or_else(PackedInt64Array::new, |d| {
+                uid_array(d.pick((tile.x, tile.y), level_of(level)))
+            })
     }
 
     #[func]
-    fn in_rect(&self, _rect: Rect2i, _level: i64, _kinds: PackedStringArray) -> PackedInt64Array {
-        PackedInt64Array::new()
+    fn in_rect(&self, rect: Rect2i, level: i64, kinds: PackedStringArray) -> PackedInt64Array {
+        let wanted = |name: &str| kinds.is_empty() || kinds.as_slice().iter().any(|k| *k == name);
+        let kinds = Kinds {
+            objects: wanted("object"),
+            npcs: wanted("npc"),
+            items: wanted("item"),
+        };
+        let area = Tiles {
+            x: rect.position.x,
+            y: rect.position.y,
+            width: rect.size.x,
+            length: rect.size.y,
+        };
+        self.document
+            .as_ref()
+            .map_or_else(PackedInt64Array::new, |d| {
+                uid_array(d.in_rect(area, level_of(level), kinds))
+            })
     }
 
     #[func]
-    fn entry(&self, _uid: i64) -> VarDictionary {
-        VarDictionary::new()
+    fn entry(&self, uid: i64) -> VarDictionary {
+        let found = self.document.as_ref().zip(u32::try_from(uid).ok());
+        found.map_or_else(VarDictionary::new, |(d, uid)| Self::entry_dict(d, uid))
     }
 
     #[func]
-    fn footprint(&self, _key: GString, _tile: Vector2i, _rot: i64) -> Array<Vector2i> {
-        Array::new()
+    fn footprint(&self, key: GString, tile: Vector2i, rot: i64) -> Array<Vector2i> {
+        let mut out = Array::new();
+        let Some(document) = &self.document else {
+            return out;
+        };
+        let entry = vdict! { "key" => &key, "tile" => tile, "rot" => rot.rem_euclid(4) };
+        let Ok(thing) = thing_from(&entry.to_variant()) else {
+            return out;
+        };
+        let area = thing.tiles(document.defs());
+        for dy in 0..area.length {
+            for dx in 0..area.width {
+                out.push(Vector2i::new(area.x + dx, area.y + dy));
+            }
+        }
+        out
     }
 
     #[func]
-    fn ground_at(&self, _tile: Vector2i, _level: i64) -> GString {
-        ".".into()
+    fn ground_at(&self, tile: Vector2i, level: i64) -> GString {
+        let surface = self
+            .document
+            .as_ref()
+            .map_or('.', |d| d.ground_at((tile.x, tile.y), level_of(level)));
+        surface.to_string().as_str().into()
     }
 
     #[func]
-    fn corner_height(&self, _corner: Vector2i) -> i64 {
-        0
+    fn corner_height(&self, corner: Vector2i) -> i64 {
+        self.document
+            .as_ref()
+            .map_or(0, |d| i64::from(d.corner_height((corner.x, corner.y))))
     }
 
     #[func]
-    fn loose_limits(&self, _key: GString) -> VarDictionary {
-        VarDictionary::new()
+    fn loose_limits(&self, key: GString) -> VarDictionary {
+        let def = self
+            .document
+            .as_ref()
+            .and_then(|d| d.defs().objects.get(&key.to_string()));
+        def.map_or_else(VarDictionary::new, |def| {
+            let limits = loose_limits(def);
+            vdict! {
+                "nudge" => i64::from(limits.nudge),
+                "yaw" => i64::from(limits.yaw),
+                "scale_min" => i64::from(limits.scale_min),
+                "scale_max" => i64::from(limits.scale_max),
+            }
+        })
     }
 
     #[func]
-    fn check_place(&self, _entries: VarArray) -> VarArray {
-        VarArray::new()
+    fn check_place(&self, entries: VarArray) -> VarArray {
+        let Some(document) = &self.document else {
+            return VarArray::new();
+        };
+        let read: Vec<Result<Thing, String>> =
+            entries.iter_shared().map(|e| thing_from(&e)).collect();
+        let good: Vec<Thing> = read.iter().filter_map(|r| r.clone().ok()).collect();
+        let mut checked = document.check_place(&good).into_iter();
+        read.iter()
+            .map(|r| {
+                let why = match r {
+                    Ok(_) => checked.next().unwrap_or_default(),
+                    Err(error) => error.clone(),
+                };
+                GString::from(why.as_str()).to_variant()
+            })
+            .collect()
     }
 
     #[func]
-    fn mirrored(&self, _entries: VarArray) -> VarArray {
-        VarArray::new()
+    fn mirrored(&self, entries: VarArray) -> VarArray {
+        let Some(document) = &self.document else {
+            return VarArray::new();
+        };
+        entries
+            .iter_shared()
+            .filter_map(|e| thing_from(&e).ok())
+            .flat_map(|thing| document.mirror().twins(&thing, document.defs()))
+            .map(|twin| values::fields_of(&twin).to_variant())
+            .collect()
     }
 
     #[func]
-    fn set_mirror(&mut self, _axes: i64, _axis2: Vector2i) {}
+    fn set_mirror(&mut self, axes: i64, axis2: Vector2i) {
+        if let Some(document) = &mut self.document {
+            document.set_mirror(Mirror {
+                east_west: axes & 1 != 0,
+                north_south: axes & 2 != 0,
+                axis2: (axis2.x, axis2.y),
+            });
+        }
+    }
 
     #[func]
-    fn begin(&mut self, _label: GString) {}
+    fn begin(&mut self, label: GString) {
+        if let Some(document) = &mut self.document {
+            document.begin(&label.to_string());
+        }
+    }
 
     #[func]
-    fn commit(&mut self) {}
+    fn commit(&mut self) {
+        if let Some(document) = &mut self.document {
+            document.commit();
+        }
+    }
 
     #[func]
     fn cancel(&mut self) -> VarDictionary {
-        not_yet("cancel")
+        self.edit(|d| Ok(d.cancel()))
     }
 
     #[func]
-    fn place(&mut self, _entries: VarArray) -> VarDictionary {
-        not_yet("place")
+    fn place(&mut self, entries: VarArray) -> VarDictionary {
+        let things = self.things(&entries);
+        self.edit(|d| d.place(&things?))
     }
 
     #[func]
-    fn erase(&mut self, _uids: PackedInt64Array) -> VarDictionary {
-        not_yet("erase")
+    fn erase(&mut self, uids: PackedInt64Array) -> VarDictionary {
+        self.edit(|d| d.erase(&uids_of(&uids)))
     }
 
     #[func]
-    fn move_by(&mut self, _uids: PackedInt64Array, _by: Vector2i, _level_by: i64) -> VarDictionary {
-        not_yet("move_by")
+    fn move_by(&mut self, uids: PackedInt64Array, by: Vector2i, level_by: i64) -> VarDictionary {
+        self.edit(|d| d.move_by(&uids_of(&uids), (by.x, by.y), level_of(level_by)))
     }
 
     #[func]
-    fn rotate(&mut self, _uids: PackedInt64Array, _turns: i64, _pivot2: Vector2i) -> VarDictionary {
-        not_yet("rotate")
+    fn rotate(&mut self, uids: PackedInt64Array, turns: i64, pivot2: Vector2i) -> VarDictionary {
+        let turns = i32::try_from(turns.rem_euclid(4)).unwrap_or(0);
+        self.edit(|d| d.rotate(&uids_of(&uids), turns, (pivot2.x, pivot2.y)))
     }
 
     #[func]
-    fn set_fields(&mut self, _uid: i64, _fields: VarDictionary) -> VarDictionary {
-        not_yet("set_fields")
+    fn set_fields(&mut self, uid: i64, fields: VarDictionary) -> VarDictionary {
+        let read = values::edit_fields(&fields).map_err(EditError);
+        let uid = u32::try_from(uid).unwrap_or(0);
+        self.edit(|d| d.set_fields(uid, &read?))
     }
 
     #[func]
@@ -239,57 +535,90 @@ impl MapDocument {
 
     #[func]
     fn undo(&mut self) -> VarDictionary {
-        not_yet("undo")
+        self.edit(|d| Ok(d.undo()))
     }
 
     #[func]
     fn redo(&mut self) -> VarDictionary {
-        not_yet("redo")
+        self.edit(|d| Ok(d.redo()))
     }
 
     #[func]
     fn undo_label(&self) -> GString {
-        GString::new()
+        self.document
+            .as_ref()
+            .map_or_else(GString::new, |d| d.undo_label().into())
     }
 
     #[func]
     fn redo_label(&self) -> GString {
-        GString::new()
+        self.document
+            .as_ref()
+            .map_or_else(GString::new, |d| d.redo_label().into())
     }
 
     #[func]
     fn problems(&mut self) -> VarArray {
-        VarArray::new()
+        let problems = self.document.as_mut().map(Document::problems);
+        self.problem_array(&problems.unwrap_or_default())
     }
 
     #[func]
     fn dirty(&self) -> Array<Vector3i> {
-        Array::new()
+        let mut out = Array::new();
+        if let Some(document) = &self.document {
+            document
+                .dirty()
+                .into_iter()
+                .for_each(|k| out.push(vec3_of(k)));
+        }
+        out
     }
 
     #[func]
     fn changed_on_disk(&self) -> Array<Vector3i> {
-        Array::new()
+        let mut out = Array::new();
+        if let Some(document) = &self.document {
+            document
+                .changed_on_disk()
+                .into_iter()
+                .for_each(|k| out.push(vec3_of(k)));
+        }
+        out
     }
 
     #[func]
-    fn reload_from_disk(&mut self, _squares: Array<Vector3i>) -> VarDictionary {
-        not_yet("reload_from_disk")
+    fn reload_from_disk(&mut self, squares: Array<Vector3i>) -> VarDictionary {
+        let keys: Vec<Key> = squares
+            .iter_shared()
+            .map(|s| (s.x, s.y, level_of(i64::from(s.z))))
+            .collect();
+        self.edit(|d| d.reload_from_disk(&keys).map_err(EditError))
     }
 
     #[func]
-    fn save(&mut self, _force: bool) -> VarDictionary {
-        not_saved("save")
+    fn save(&mut self, force: bool) -> VarDictionary {
+        let report = self.document.as_mut().map(|d| d.save(force));
+        self.save_dict(report)
     }
 
     #[func]
     fn save_over(&mut self) -> VarDictionary {
-        not_saved("save_over")
+        let report = self.document.as_mut().map(Document::save_over);
+        self.save_dict(report)
     }
 
     #[func]
     fn vars(&self) -> PackedStringArray {
-        PackedStringArray::new()
+        self.document
+            .as_ref()
+            .map_or_else(PackedStringArray::new, |d| {
+                d.defs()
+                    .vars
+                    .keys()
+                    .map(|k| GString::from(k.as_str()))
+                    .collect()
+            })
     }
 
     #[func]
@@ -298,8 +627,12 @@ impl MapDocument {
     }
 
     #[func]
-    fn twins(&self, _uids: PackedInt64Array) -> PackedInt64Array {
-        PackedInt64Array::new()
+    fn twins(&self, uids: PackedInt64Array) -> PackedInt64Array {
+        self.document
+            .as_ref()
+            .map_or_else(PackedInt64Array::new, |d| {
+                uid_array(d.twins(&uids_of(&uids)))
+            })
     }
 
     #[func]
@@ -319,7 +652,20 @@ impl MapDocument {
 
     #[func]
     fn zones(&self) -> VarArray {
-        VarArray::new()
+        let Some(document) = &self.document else {
+            return VarArray::new();
+        };
+        document
+            .zones()
+            .zones
+            .iter()
+            .map(|(_, zone)| {
+                let (min, max) = (world_tile(zone.min), world_tile(zone.max));
+                // `max` is the last tile inside; a Rect2i ends one past it.
+                let rect = Rect2i::new(min, max - min + Vector2i::ONE);
+                vdict! { "kind" => "safe", "rect" => rect }.to_variant()
+            })
+            .collect()
     }
 
     #[func]
@@ -328,7 +674,13 @@ impl MapDocument {
     }
 
     #[func]
-    fn set_recovery_dir(&mut self, _path: GString) {}
+    fn set_recovery_dir(&mut self, path: GString) {
+        let path = path.to_string();
+        if let Some(document) = &mut self.document {
+            document.set_recovery_dir(Path::new(&path));
+        }
+        self.recovery_dir = Some(path);
+    }
 
     #[func]
     fn recovery(&self) -> VarDictionary {

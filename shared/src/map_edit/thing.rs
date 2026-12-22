@@ -13,7 +13,7 @@ pub enum Thing {
 }
 
 /// A rectangle of tiles: south-west tile, then size.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Tiles {
     pub x: i32,
     pub y: i32,
@@ -22,6 +22,16 @@ pub struct Tiles {
 }
 
 impl Tiles {
+    /// The tiles of a map square.
+    pub fn of_square((sx, sy, _): super::Key) -> Tiles {
+        Tiles {
+            x: sx.saturating_mul(super::SIZE),
+            y: sy.saturating_mul(super::SIZE),
+            width: super::SIZE,
+            length: super::SIZE,
+        }
+    }
+
     pub fn contains(&self, x: i32, y: i32) -> bool {
         (self.x..self.x.saturating_add(self.width)).contains(&x)
             && (self.y..self.y.saturating_add(self.length)).contains(&y)

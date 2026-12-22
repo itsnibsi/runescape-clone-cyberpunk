@@ -4,6 +4,7 @@
 mod change;
 mod checks;
 mod ops;
+mod query;
 mod save;
 mod thing;
 mod writer;
@@ -15,6 +16,7 @@ mod testing;
 pub use change::{Delta, SquareDelta};
 pub use checks::{Problem, Severity};
 pub use ops::{Fields, Kinds, short_name};
+pub use query::CatalogueItem;
 pub use save::SaveReport;
 pub use thing::{Edge, Mirror, Motion, Thing, Tiles, edge};
 pub use writer::{FileStyle, write_square};
@@ -175,8 +177,8 @@ pub struct Document {
     open: Option<Step>,
     depth: u32,
     mirror: Mirror,
-    /// Positions `(sx, sy)` changed since the checks last ran.
-    touched: BTreeSet<(i32, i32)>,
+    /// Where changes were since the checks last ran.
+    touched: BTreeSet<Tiles>,
 }
 
 impl std::fmt::Debug for Document {
@@ -248,7 +250,7 @@ impl Document {
                     }
                     document.squares.insert(key, square);
                     document.base.insert(key, Base { text, map });
-                    document.touched.insert((key.0, key.1));
+                    document.touched.insert(Tiles::of_square(key));
                 }
                 Err(message) => errors.push(message),
             }
@@ -283,20 +285,25 @@ impl Document {
         uid
     }
 
-    /// Remember what a change touched, for the checks.
+    /// Remember where a change was, for the checks.
     fn note(&mut self, change: &Change) {
-        let at = match change {
-            Change::Insert { at, .. }
-            | Change::Remove { at, .. }
-            | Change::Replace { at, .. }
-            | Change::Rows { at, .. }
+        match change {
+            Change::Insert { thing, .. } | Change::Remove { thing, .. } => {
+                self.touched.insert(thing.tiles(&self.defs));
+            }
+            Change::Replace { before, after, .. } => {
+                self.touched.insert(before.tiles(&self.defs));
+                self.touched.insert(after.tiles(&self.defs));
+            }
+            Change::Rows { at, .. }
             | Change::Heights { at, .. }
             | Change::Spawn { at, .. }
             | Change::Create { at, .. }
-            | Change::Delete { at, .. } => *at,
-            Change::Zones { .. } => return,
-        };
-        self.touched.insert((at.0, at.1));
+            | Change::Delete { at, .. } => {
+                self.touched.insert(Tiles::of_square(*at));
+            }
+            Change::Zones { .. } => {}
+        }
     }
 
     /// A step has been made, undone or redone.
