@@ -60,3 +60,6 @@ A second renderer, a restyle, scripting in the interface, text over heads and ot
 - 2026-12-22: step 3 done. `built_window.gd` makes a window from its file, with every widget of the format. The bank and the inventory from
   their files stand in the gallery beside today's and look the same. The worn gear's grid, the search box and the tabs became widgets
   of their own, and the hand-written bank and equipment windows use the first two. Next: step 4.
+- 2026-12-22: step 4 done. The game's bank is made from `content/ui/bank.toml`. Its menus, amounts and messages come from
+  `shared::ui` (`menu.rs`); the seven bank functions of `GameConnection` became one `send_intent`. The world smoke's bank checks pass
+  unchanged, and the pictures match. Meant change: banked food no longer offers "Eat", which never worked. Next: step 5.

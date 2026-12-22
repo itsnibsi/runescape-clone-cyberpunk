@@ -1,8 +1,8 @@
 # The interface format: `content/ui`
 
-Status: steps 1 to 3 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
+Status: steps 1 to 4 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
 `content-check` runs it, the client takes its whole look from `base`, and
-`built_window.gd` makes a window from its file. The game does not show those yet (steps 4, 5); the gallery does. Decision: ADR 0033.
+`built_window.gd` makes a window from its file. The bank is made so; the inventory is next (step 5). Decision: ADR 0033.
 It holds what the **bank and inventory windows** and the **whole of today's look** need. A widget, key, data name or
 intent is added with the first window that needs it (grid, fixed, list, meter, icon, scroll, theme inheritance, ...).
 
@@ -276,33 +276,29 @@ menu = [
 - Ribbon order, which windows may share a frame, the shop's dim and counts-always slots.
 
 **Not expressible:** other conditions, sums, new verbs or messages, custom drawing, animation, translation.
-**One difference to accept or reverse:** the bank now offers banked food "Eat", wired to `BankEquip`; `wearable` drops it.
+**One difference from before:** the bank offered banked food "Eat", wired to `BankEquip`, which the server refused; `wearable` drops it.
 
 ## `shared::ui` and the Godot bridge
 `load_ui(root, containers) -> Result<Ui, Vec<ContentError>>`: `Ui` holds windows and themes by id, a window its nodes
 in a `BTreeMap` by name, and which file each is in; **equality is by name and value**, never by file order. Each node is
 read as one raw struct with every key optional, then checked per type, so the message is "`cell` is not a key of
-`label`". `Widget`, `Data`, `Intent` are closed enums. Still to come, with the bank (step 4): `resolve_menu` (order, amounts,
-`when`), written once, and the bridge below.
+`label`". `Widget`, `Data`, `Intent` are closed enums. `menu.rs` holds the rules every client shares: `resolve_menu` (order,
+amounts, `when`) and `Intent::message`, the message each intent becomes.
 - Built: `UiFiles` (`client-ext/src/ui_files.rs`), a class of its own so that the look needs no item library: `load(path) -> bool`,
   `last_error()`, `theme(id)` (names replaced; colours as `Color`, padding as `Vector2`, each state filled in from the plain form).
   `ui_theme.gd` makes the Godot theme, the style boxes (`style_box(style, state)`) and the names panels use from it.
 - `windows()`; `window(id)` (`{place, root, nodes: {name: {type, width, height, style, ...}}, ...}`, defaults filled in,
   `places` as slot numbers); `load_with(path, file, text)` reads the files with one more, unsaved or only for a test.
-- `client/scripts/ui/built_window.gd` makes the controls: `BuiltWindow.new(window, library)`, `parts` by node name,
-  `fill(data, items)`, `is_shown(page)`, and `pressed`, `slot_clicked`, `slot_menu`, `slot_moved`, each with the node's name. It
-  decides nothing about them; the page, amount and search it keeps itself. Every widget is in the gallery ("Kit", from
-  `gallery/kit.toml`) and checked by `ui_kit_smoke.gd`, which also holds the bank from its file against today's, part by part.
-- To come, on `UiFiles`: `menu(window, node, {item, slot, actions, wearable, amount, shown})` →
-  `[{verb, amount, intent or do, args}]`.
+- `client/scripts/ui/built_window.gd` makes the controls: `BuiltWindow.new(id, library)`, `parts` by node name,
+  `fill(data, items)`, `is_shown(page)`, `entries_at(point)`, `close`, `dismiss`, and the signals `menu_requested` and `chosen`. Its
+  buttons, drags and menus send through `conn`. Every widget is in the gallery ("Kit", from `gallery/kit.toml`) and
+  checked by `ui_kit_smoke.gd`, which also holds the bank to its measurements and to what it sends.
+- `UiFiles.menu(window, node, {item, slot, actions, wearable, amounts, shown})` → `[{verb, do, intent, args, typed_in}]`.
 - `GameConnection.send_intent(name, args) -> bool`: `Intent` builds the `ClientMessage`; an unknown name or a missing or
-  out-of-range argument warns and sends nothing. The typed functions stay for other code.
+  out-of-range argument warns and sends nothing. It replaced the bank's own functions; the others stay for other code.
 - `UiTheme.files` holds the parsed files for the whole client.
-- **The bank stays `bank_panel.gd`**, an adapter that builds the tree (from today's `InventoryPanel`, `EquipmentPanel`,
-  `AmountRow`, `CloseButton`) and keeps its members by node: `grid` = `stored`, `carried`, `gear`, `picks`, `search`,
-  `title_label` = `heading`, `close_button` = `shut`, `deposit_all` = `bank_all`, `tab`, `tab_button`, `show_tab`,
-  `open`, `close`, `dismiss`, `entries_at`, `matches`, `_searched`, `menu_requested`, `chosen`. So the smokes,
-  gallery and screenshot tool run unchanged.
+- **`bank_panel.gd` is an adapter**: it extends the built window and gives its nodes the names the rest of the client uses
+  (`grid` = `stored`, `title_label` = `heading`, `close_button` = `shut`, `deposit_all` = `bank_all`, `tab`, `show_tab`, `open`).
 - Export builds: the files are read like the rest of `content/`, from the folder beside the game or `--content=`, never
   `res://`; asset names map to `res://` files the client preloads. Packaging `content/` is unsolved for all content today.
 - Broken files at startup: there is no older interface to keep, so the client shows the first error in the engine's plain

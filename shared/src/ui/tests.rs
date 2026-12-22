@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::content::{ContainerDef, ContentError, load_defs};
+use crate::protocol::ClientMessage;
 use std::path::Path;
 
 const BANK: &str = include_str!("../../../content/ui/bank.toml");
@@ -586,4 +587,188 @@ fn a_state_is_the_plain_form_with_its_own_changes() {
     let field = styles["field"].look(State::Focus);
     assert_eq!(field.frame.as_deref(), Some("amber_edge"));
     assert_eq!(field.color, styles["field"].plain.color);
+}
+
+/// What the bank offers for slot 3: each line's words, and what it sends.
+fn offered(node: &str, actions: &[&str], wearable: bool, page: &str) -> Vec<(String, String)> {
+    let ui = shipped();
+    let actions: Vec<String> = actions.iter().map(ToString::to_string).collect();
+    let asked = Asked {
+        slot: 3,
+        item: 7,
+        actions: &actions,
+        wearable,
+        amounts: &[("picks".to_string(), 5)],
+        shown: &[page.to_string()],
+    };
+    resolve_menu(&ui.windows["bank"], node, &asked)
+        .into_iter()
+        .map(|offer| {
+            let does = match offer.does {
+                Does::Client(action) => action.name().to_string(),
+                Does::Send {
+                    typed_in: Some(node),
+                    ..
+                } => format!("type in {node}"),
+                Does::Send { intent, args, .. } => {
+                    format!("{:?}", intent.message(&args).expect("everything it needs"))
+                }
+            };
+            (offer.verb, does)
+        })
+        .collect()
+}
+
+fn words(offers: &[(String, String)]) -> Vec<&str> {
+    offers.iter().map(|(verb, _)| verb.as_str()).collect()
+}
+
+#[test]
+fn a_menu_leads_with_the_picked_amount() {
+    let menu = offered("stored", &[], false, "carried");
+    assert_eq!(
+        words(&menu),
+        [
+            "Withdraw 5",
+            "Withdraw 1",
+            "Withdraw 10",
+            "Withdraw All",
+            "Withdraw X…",
+            "",
+            ""
+        ]
+    );
+    assert_eq!(menu[0].1, "Withdraw { slot: 3, item: 7, amount: 5 }");
+    assert_eq!(
+        menu[3].1,
+        "Withdraw { slot: 3, item: 7, amount: 4294967295 }"
+    );
+    assert_eq!(menu[4].1, "type in picks");
+    assert_eq!([&*menu[5].1, &*menu[6].1], ["examine", "cancel"]);
+    let carried = offered("carried", &["Wear"], true, "carried");
+    assert_eq!(carried[0].1, "Deposit { slot: 3, amount: 5 }");
+}
+
+#[test]
+fn banked_gear_goes_on_first_only_while_the_gear_shows() {
+    let gear = offered("stored", &["Wear"], true, "gear");
+    assert_eq!(gear[0].0, "Wear");
+    assert_eq!(gear[0].1, "BankEquip { slot: 3, item: 7 }");
+    assert_eq!(gear[1].0, "Withdraw 5");
+    let bag = offered("stored", &["Wear"], true, "carried");
+    assert_eq!(words(&bag)[4..6], ["Withdraw X…", "Wear"]);
+    // Food has an action, but the bank only puts things on.
+    let food = offered("stored", &["Eat"], false, "gear");
+    assert_eq!(food[0].0, "Withdraw 5");
+    assert!(!words(&food).contains(&"Eat"));
+}
+
+#[test]
+fn a_carried_item_offers_each_of_its_actions() {
+    let ui = shipped();
+    let actions = ["Eat", "Charge", "Wear"].map(String::from);
+    let asked = Asked {
+        slot: 2,
+        item: 7,
+        actions: &actions,
+        wearable: true,
+        amounts: &[],
+        shown: &[],
+    };
+    let sent: Vec<String> = resolve_menu(&ui.windows["inventory"], "bag", &asked)
+        .into_iter()
+        .map(|offer| match offer.does {
+            Does::Send { intent, args, .. } => {
+                format!("{} {:?}", offer.verb, intent.message(&args).expect("sent"))
+            }
+            Does::Client(action) => action.name().to_string(),
+        })
+        .collect();
+    assert_eq!(
+        sent,
+        [
+            "Eat Eat { slot: 2 }",
+            "Charge UseCell { slot: 2 }",
+            "Wear Equip { slot: 2 }",
+            "use",
+            "Drop DropItem { slot: 2 }",
+            "examine",
+            "cancel"
+        ]
+    );
+}
+
+#[test]
+fn an_intent_without_what_it_needs_sends_nothing() {
+    let none = Args::default();
+    for name in [
+        "move_item",
+        "bank_move",
+        "item_action",
+        "drop",
+        "withdraw",
+        "bank_equip",
+        "deposit",
+        "deposit_worn",
+        "deposit_all",
+    ] {
+        let intent = Intent::named(name).expect(name);
+        assert_eq!(intent.name(), name);
+        assert_eq!(intent.message(&none), None, "{name}");
+    }
+    assert!(Intent::BankClose.message(&none).is_some());
+    assert_eq!(Intent::named("nothing"), None);
+}
+
+#[test]
+fn an_intent_that_moves_amounts_needs_a_place_to_pick_one() {
+    bank(
+        "intent = \"deposit\", amounts = \"picks\"",
+        "intent = \"deposit\"",
+        "menu",
+        "needs `amounts`",
+    );
+}
+
+#[test]
+fn each_intent_sends_its_own_message() {
+    let args = Args {
+        slot: Some(1),
+        item: Some(2),
+        amount: Some(3),
+        from: Some(4),
+        to: Some(5),
+        worn: Some(true),
+        action: Some("Eat".to_string()),
+    };
+    let sent = |name| Intent::named(name).and_then(|i| i.message(&args));
+    use ClientMessage as M;
+    for (name, message) in [
+        ("move_item", M::MoveItem { from: 4, to: 5 }),
+        (
+            "bank_move",
+            M::BankMove {
+                from: 4,
+                to: 5,
+                item: 2,
+            },
+        ),
+        ("item_action", M::Eat { slot: 1 }),
+        ("drop", M::DropItem { slot: 1 }),
+        (
+            "withdraw",
+            M::Withdraw {
+                slot: 1,
+                item: 2,
+                amount: 3,
+            },
+        ),
+        ("bank_equip", M::BankEquip { slot: 1, item: 2 }),
+        ("deposit", M::Deposit { slot: 1, amount: 3 }),
+        ("deposit_worn", M::DepositWorn { slot: 1 }),
+        ("deposit_all", M::DepositAll { worn: true }),
+        ("bank_close", M::BankClose),
+    ] {
+        assert_eq!(sent(name), Some(message), "{name}");
+    }
 }

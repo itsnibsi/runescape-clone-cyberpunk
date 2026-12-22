@@ -1,8 +1,7 @@
 extends MarginContainer
 ## A window made from its file in `content/ui` (`docs/design/ui-format.md`): the controls its nodes describe, laid out and
-## dressed as they say. What a press, a click on a slot or a drag means is left to who shows the window: it hears the
-## node's name, and `window.nodes[name]` says what the file wants. The shown page, the chosen amount and the search are
-## the window's own business.
+## dressed as they say. Its buttons, drags and menus ask through `conn` for what the file names; `entries_at` gives what a
+## click would do, left click's choice first, for the world's right-click menu and tooltip.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
@@ -13,24 +12,27 @@ const IconButton := preload("res://scripts/ui/widgets/icon_button.gd")
 const TextField := preload("res://scripts/ui/widgets/text_field.gd")
 const Pages := preload("res://scripts/ui/widgets/pages.gd")
 
-## A button was pressed.
-signal pressed(node: String)
-## A left click on a filled slot, a right click on one, and an item dragged to another slot.
-signal slot_clicked(node: String, slot: int)
-signal slot_menu(node: String, slot: int, at: Vector2)
-signal slot_moved(node: String, from: int, to: int)
+signal menu_requested(entries: Array, at: Vector2)
+## A left click: carry out this entry.
+signal chosen(entry: Dictionary)
 
+## The `GameConnection`.
+var conn: Node
 ## The window as `UiFiles.window` gives it.
 var window: Dictionary
 ## Its controls by their names in the file.
 var parts := {}
 
+var _id: String
+var _files: RefCounted
 var _library: RefCounted
 var _over_the_world: bool
 
-## `description` is what `UiFiles.window` gives; `library` a loaded `ContentLibrary`, which knows the items.
-func _init(description: Dictionary, library: RefCounted) -> void:
-	window = description
+## `id` names a window in `files`; `library` is a loaded `ContentLibrary`, which knows the items.
+func _init(id: String, library: RefCounted, files := UiTheme.files) -> void:
+	_id = id
+	_files = files
+	window = files.window(id)
 	_library = library
 	_over_the_world = window.place == "center"
 	theme = UiTheme.theme()
@@ -68,6 +70,71 @@ func is_shown(page: String) -> bool:
 			return node.pages[parts[name_of].shown] == page
 	return false
 
+## Out of sight, with nothing half typed or searched for.
+func close() -> void:
+	for part: Control in parts.values():
+		if part is TextField:
+			part.clear()
+			part.release_focus()
+		elif part is AmountRow:
+			part.stop_typing()
+		elif part is InventoryPanel:
+			part.refresh()
+	visible = false
+
+## Closed by the player, so the server is told.
+func dismiss() -> void:
+	close()
+	if _over_the_world:
+		conn.send_intent(window.on_close, {})
+
+## What can be done with the item at a screen point, or nothing.
+func entries_at(point: Vector2) -> Array:
+	for name_of: String in window.nodes:
+		if window.nodes[name_of].type != "slots" or not parts[name_of].is_visible_in_tree():
+			continue
+		var grid_there: Control = parts[name_of]
+		var slot: int = grid_there.slot_under(point)
+		if grid_there.items.has(slot) and not grid_there.dragging():
+			return entries(name_of, slot)
+	return []
+
+## What the slots `name_of` offer for the item in `slot`. It is noted now: the bank closes up, so the slot may hold
+## something else by the time one is chosen.
+func entries(name_of: String, slot: int) -> Array:
+	var grid_there: Control = parts[name_of]
+	var def: Dictionary = grid_there.info(slot)
+	var target := {"kind": "item", "name": def.name, "examine": def.examine, "level": 0}
+	var amounts := {}
+	var shown := PackedStringArray()
+	for other: String in window.nodes:
+		if parts[other] is AmountRow:
+			amounts[other] = parts[other].amount
+		elif parts[other] is Pages:
+			shown.append(window.nodes[other].pages[parts[other].shown])
+	var asked := {"slot": slot, "item": grid_there.items[slot].item, "actions": PackedStringArray(def.actions),
+		"wearable": def.get("wear_slot", -1) >= 0, "amounts": amounts, "shown": shown}
+	var list := []
+	for offer: Dictionary in _files.menu(_id, name_of, asked):
+		if not offer.do.is_empty():
+			list.append({"kind": offer.do} if offer.do == "cancel" else {"kind": offer.do, "target": target})
+			continue
+		var ask := func(amount := 0) -> void:
+			conn.send_intent(offer.intent, offer.args if offer.typed_in.is_empty() else offer.args.merged({"amount": amount}))
+		list.append({"kind": "panel", "verb": offer.verb, "target": target,
+			"run": ask if offer.typed_in.is_empty() else parts[offer.typed_in].ask.bind(ask)})
+	return list
+
+func _pressed(node: Dictionary) -> void:
+	if node.do == "close":
+		dismiss()
+	else:
+		conn.send_intent(node.intent, {} if node.worn_when_shown.is_empty() else {"worn": is_shown(node.worn_when_shown)})
+
+## The grid shows the move already, so the item to name is the one now at `to`.
+func _moved(name_of: String, from: int, to: int) -> void:
+	conn.send_intent(window.nodes[name_of].drag, {"from": from, "to": to, "item": parts[name_of].items[to].item})
+
 func _build(name_of: String) -> Control:
 	var node: Dictionary = window.nodes[name_of]
 	var made: Control
@@ -91,7 +158,7 @@ func _build(name_of: String) -> Control:
 			made.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		"button":
 			made = _button(node)
-			made.pressed.connect(func() -> void: pressed.emit(name_of))
+			made.pressed.connect(_pressed.bind(node))
 		"field":
 			made = TextField.new()
 			made.placeholder_text = node.text
@@ -132,16 +199,17 @@ func _slots(name_of: String, node: Dictionary) -> Control:
 		var fit := Vector2(maxi(node.across, 1), maxi(node.rows, 1))
 		var bar := 0.0 if node.across > 0 and node.count <= node.across * node.rows else InventoryPanel.BAR
 		bag.custom_minimum_size = fit * node.cell + Vector2(bar, 0.0)
-		bag.moved.connect(func(from: int, to: int) -> void: slot_moved.emit(name_of, from, to))
+		bag.moved.connect(func(from: int, to: int) -> void: _moved(name_of, from, to))
 		grid = bag
 	else:
 		grid = WornGrid.new(node.cell, node.places)
 	grid.style = node.style
 	grid.library = _library
 	grid.clicked.connect(func(slot: int) -> void:
-		if grid.items.has(slot):
-			slot_clicked.emit(name_of, slot))
-	grid.menu_requested.connect(func(slot: int, at: Vector2) -> void: slot_menu.emit(name_of, slot, at))
+		var offered := entries(name_of, slot) if grid.items.has(slot) else []
+		if not offered.is_empty():
+			chosen.emit(offered[0]))
+	grid.menu_requested.connect(func(slot: int, at: Vector2) -> void: menu_requested.emit(entries(name_of, slot), at))
 	return grid
 
 ## `along` is the direction its parent lays children out in: only there does `fill` share what is left.

@@ -15,6 +15,11 @@ macro_rules! name {
             pub fn name(self) -> &'static str {
                 match self { $($name::$item => $written),+ }
             }
+
+            /// The one written so.
+            pub fn named(name: &str) -> Option<$name> {
+                match name { $($written => Some($name::$item),)+ _ => None }
+            }
         }
     };
 }

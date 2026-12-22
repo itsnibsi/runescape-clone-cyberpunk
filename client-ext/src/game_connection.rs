@@ -12,6 +12,7 @@ use crate::session::entities::{EntityTable, Motion};
 use crate::session::launcher::{LocalServer, beside_library};
 use crate::session::meter::Meter;
 use crate::session::{ClientEvent, ConnectOptions, DisconnectCause, Session};
+use crate::ui_files::args_in;
 use godot::prelude::*;
 use shared::constants::{RUN_ENERGY_MAX, TICK_MS};
 use shared::coords::TileCoord;
@@ -19,6 +20,7 @@ use shared::inventory::SlotItem;
 use shared::protocol::Effect;
 use shared::protocol::{EntityKind, HitKind, UseTarget};
 use shared::stats::StatTable;
+use shared::ui::Intent;
 use shared::xp::{MAX_LEVEL, level_for_xp, xp_for_level};
 use std::net::{SocketAddr, ToSocketAddrs};
 use std::path::Path;
@@ -388,86 +390,23 @@ impl GameConnection {
         }
     }
 
-    /// Bank `amount` of what is in an inventory slot; 4294967295 is all.
+    /// Send what a window's button, menu or drag asks for (`shared::ui::Intent`), with the arguments it needs: `slot`, `item`,
+    /// `amount` (4294967295 is all), `from`, `to`, `worn`, `action`. `false`, a warning and nothing sent if it is not known or
+    /// `args` lacks something or is out of range.
     #[func]
-    fn deposit(&mut self, slot: i64, amount: i64) {
-        let (Ok(slot), Ok(amount)) = (u8::try_from(slot), u32::try_from(amount)) else {
-            godot_warn!("GameConnection.deposit: out of range");
-            return;
+    fn send_intent(&mut self, name: GString, args: VarDictionary) -> bool {
+        let message = Intent::named(&name.to_string())
+            .zip(args_in(&args))
+            .and_then(|(intent, args)| intent.message(&args));
+        let Some(message) = message else {
+            godot_warn!("GameConnection.send_intent: cannot send {name} with {args}");
+            return false;
         };
-        if let Some(session) = self.ready() {
-            session.deposit(slot, amount);
-        }
-    }
-
-    /// Bank what is in a gear slot.
-    #[func]
-    fn deposit_worn(&mut self, slot: i64) {
-        let Ok(slot) = u8::try_from(slot) else {
-            godot_warn!("GameConnection.deposit_worn: out of range");
-            return;
+        let Some(session) = self.ready() else {
+            return false;
         };
-        if let Some(session) = self.ready() {
-            session.deposit_worn(slot);
-        }
-    }
-
-    /// Bank everything carried, or everything worn.
-    #[func]
-    fn deposit_all(&mut self, worn: bool) {
-        if let Some(session) = self.ready() {
-            session.deposit_all(worn);
-        }
-    }
-
-    /// Take `amount` of item `item` from a bank slot.
-    #[func]
-    fn withdraw(&mut self, slot: i64, item: i64, amount: i64) {
-        let (Ok(slot), Ok(item), Ok(amount)) = (
-            u8::try_from(slot),
-            u32::try_from(item),
-            u32::try_from(amount),
-        ) else {
-            godot_warn!("GameConnection.withdraw: out of range");
-            return;
-        };
-        if let Some(session) = self.ready() {
-            session.withdraw(slot, item, amount);
-        }
-    }
-
-    /// Put on item `item` straight from a bank slot.
-    #[func]
-    fn bank_equip(&mut self, slot: i64, item: i64) {
-        let (Ok(slot), Ok(item)) = (u8::try_from(slot), u32::try_from(item)) else {
-            godot_warn!("GameConnection.bank_equip: out of range");
-            return;
-        };
-        if let Some(session) = self.ready() {
-            session.bank_equip(slot, item);
-        }
-    }
-
-    /// Move the banked item `item` from one slot to another.
-    #[func]
-    fn bank_move(&mut self, from: i64, to: i64, item: i64) {
-        let (Ok(from), Ok(to), Ok(item)) =
-            (u8::try_from(from), u8::try_from(to), u32::try_from(item))
-        else {
-            godot_warn!("GameConnection.bank_move: out of range");
-            return;
-        };
-        if let Some(session) = self.ready() {
-            session.bank_move(from, to, item);
-        }
-    }
-
-    /// Say that the bank has been closed.
-    #[func]
-    fn bank_close(&mut self) {
-        if let Some(session) = self.ready() {
-            session.bank_close();
-        }
+        session.send(&message);
+        true
     }
 
     /// Buy `amount` of item `item` from a shelf slot; 4294967295 is as many as possible.

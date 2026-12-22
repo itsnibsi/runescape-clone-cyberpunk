@@ -16,7 +16,7 @@ func check(host: Node) -> Variant:
 	_library = ClassDB.instantiate("ContentLibrary")
 	if not _library.load(ContentFolder.path()):
 		return "content: %s" % _library.last_error()
-	for part: Callable in [_files, _layout, _answers, _bank_as_today]:
+	for part: Callable in [_files, _layout, _answers, _bank_layout, _bank_menus]:
 		var wrong: Variant = await part.call()
 		if not (wrong is String and wrong.is_empty()):
 			return "kit: %s" % wrong
@@ -37,8 +37,8 @@ func _read(kit: String) -> RefCounted:
 	files.load_with(ContentFolder.path(), "ui/kit.toml", kit)
 	return files
 
-func _show(description: Dictionary, size := Vector2.ZERO) -> BuiltWindow:
-	var made := BuiltWindow.new(description, _library)
+func _show(files: RefCounted, size := Vector2.ZERO) -> BuiltWindow:
+	var made := BuiltWindow.new("kit", _library, files)
 	_host.add_child(made)
 	made.size = size
 	var items := range(28).map(func(slot: int) -> Dictionary: return {"slot": slot, "item": _library.item_ids()[slot], "count": 2})
@@ -52,7 +52,7 @@ func _settled() -> void:
 
 ## The sampler, wide enough that what is left over is shared.
 func _layout() -> Variant:
-	var kit := _show(_read(FileAccess.get_file_as_string(States.KIT)).window("kit"), Vector2(800, 600))
+	var kit := _show(_read(FileAccess.get_file_as_string(States.KIT)), Vector2(800, 600))
 	await _settled()
 	var p := kit.parts
 	if p.all.size != Vector2(800, 600):
@@ -91,21 +91,20 @@ func _layout() -> Variant:
 	return ""
 
 func _answers() -> Variant:
-	var kit := _show(_read(FileAccess.get_file_as_string(States.KIT)).window("kit"))
+	var kit := _show(_read(FileAccess.get_file_as_string(States.KIT)))
 	await _settled()
 	var p := kit.parts
-	var heard := []
-	kit.pressed.connect(func(node: String) -> void: heard.append(node))
-	kit.slot_clicked.connect(func(node: String, slot: int) -> void: heard.append([node, slot]))
-	kit.slot_menu.connect(func(node: String, slot: int, _at: Vector2) -> void: heard.append([node, slot, "menu"]))
-	kit.slot_moved.connect(func(node: String, from: int, to: int) -> void: heard.append([node, from, to]))
-	p.shut.pressed.emit()
-	p.fixed.clicked.emit(3)
-	p.fixed.clicked.emit(99)  # nothing there
-	p.centred.menu_requested.emit(4, Vector2.ZERO)
+	var said := Heard.new()
+	kit.conn = said
 	p.centred.moved.emit(1, 2)
-	if heard != ["shut", ["fixed", 3], ["centred", 4, "menu"], ["centred", 1, 2]]:
-		return "the window said %s" % [heard]
+	if said.heard != [["move_item", {"from": 1, "to": 2, "item": p.centred.items[2].item}]]:
+		return "a drag sent %s" % [said.heard]
+	p.fixed.clicked.emit(3)  # no menu, so nothing happens
+	p.shut.pressed.emit()
+	if kit.visible:
+		return "the cross does not close it"
+	kit.visible = true
+	said.free()
 	if not p.fixed.fixed or p.centred.fixed:
 		return "`drag` does not say what can be dragged"
 	if p.amount.amount != 2 or p.amount.label.text != "How many":
@@ -125,32 +124,84 @@ func _answers() -> Variant:
 	kit.queue_free()
 	return ""
 
-## The bank from its file has every part where the one in code has it, so step 4 can swap them.
-func _bank_as_today() -> Variant:
-	var built := _show(UiTheme.files.window("bank"))
-	var today := BankPanel.new(_library)
-	_host.add_child(today)
-	today.open([])
-	for tab in 2:
-		today.show_tab(tab)
-		built.parts.pages.show_page(tab)
-		await _settled()
-		var pairs := {"heading": today.title_label, "shut": today.close_button, "search": today.search, "stored": today.grid,
-			"picks": today.picks, "bank_all": today.deposit_all}
-		var page := "gear" if tab == 1 else "carried"
-		var old: Control = today.gear if tab == 1 else today.carried
-		for slot in 12 if tab == 1 else 28:
-			if built.parts[page].slot_rect(slot) != old.slot_rect(slot):
-				return "%s slot %d is at %s, today at %s" % [page, slot, built.parts[page].slot_rect(slot), old.slot_rect(slot)]
-		for part: String in pairs:
-			var here: Rect2 = built.parts[part].get_global_rect()
-			var there: Rect2 = pairs[part].get_global_rect()
-			if part == "heading":  # as tall as its row, with its text in the middle, where today's is
-				there = Rect2(there.position.x, there.get_center().y - here.size.y / 2.0, there.size.x, here.size.y)
-			if here != there:
-				return "the bank's `%s` is at %s, today at %s" % [part, here, there]
-	if built.size != today.size:
-		return "the bank from its file is %s, today %s" % [built.size, today.size]
-	built.queue_free()
-	today.queue_free()
+## Where the bank's parts were when it was still laid out in code: `bank.toml` says the same.
+func _bank_layout() -> Variant:
+	var bank := BankPanel.new(_library)
+	_host.add_child(bank)
+	bank.open([])
+	await _settled()
+	var wanted := {"heading": Rect2(14, 14, 646, 26), "shut": Rect2(664, 14, 26, 26), "search": Rect2(14, 48, 492, 26),
+		"stored": Rect2(14, 78, 492, 320), "picks": Rect2(14, 402, 492, 34), "bank_all": Rect2(520, 402, 170, 34)}
+	for part: String in wanted:
+		if bank.parts[part].get_global_rect() != wanted[part]:
+			return "the bank's `%s` is at %s, not %s" % [part, bank.parts[part].get_global_rect(), wanted[part]]
+	var slots := [bank.size, bank.carried.slot_rect(0).position, bank.carried.slot_rect(27).position]
+	bank.show_tab(1)
+	await _settled()
+	slots += [bank.gear.slot_rect(0).position, bank.gear.slot_rect(9).position]
+	if slots != [Vector2(704, 450), Vector2(518, 86), Vector2(638, 326), Vector2(581, 86), Vector2(629, 278)]:
+		return "the bank's size and slots are %s" % [slots]
+	bank.queue_free()
 	return ""
+
+## What each part of the bank offers and sends. The rules themselves are tested in `shared::ui`.
+func _bank_menus() -> Variant:
+	var bank := BankPanel.new(_library)
+	var said := Heard.new()
+	bank.conn = said
+	_host.add_child(bank)
+	var hat: int = _library.id_of("item.hard_hat")
+	bank.fill("inventory.slots", [{"slot": 2, "item": hat, "count": 1}])
+	bank.fill("equipment.slots", [{"slot": 0, "item": hat, "count": 1}])
+	bank.open([{"slot": 4, "item": hat, "count": 9}])
+	await _settled()
+	var chosen := []
+	bank.chosen.connect(func(entry: Dictionary) -> void: chosen.append(entry))
+	bank.picks.button(5).pressed.emit()
+	bank.grid.clicked.emit(4)
+	bank.grid.clicked.emit(5)  # nothing there
+	bank.carried.clicked.emit(2)
+	if chosen.map(func(e: Dictionary) -> String: return "%s %s" % [e.verb, e.target.name]) != ["Withdraw 5 Hard hat", "Deposit 5 Hard hat"]:
+		return "clicks in the bank choose %s" % [chosen]
+	# The worn hat's place on the page that is not on show lies over the carried hat.
+	var there: Array = bank.entries_at(bank.gear.slot_rect(0).get_center())
+	if there.is_empty() or there[0].verb != "Deposit 5" or bank.entries_at(bank.grid.slot_rect(4).get_center()).size() != 8 \
+			or not bank.entries_at(bank.grid.slot_rect(5).get_center()).is_empty():
+		return "the bank offers %s" % [there]
+	bank.deposit_all.pressed.emit()
+	bank.show_tab(1)
+	await _settled()
+	there = bank.entries_at(bank.gear.slot_rect(0).get_center())
+	if there.size() != 3 or there[0].verb != "Deposit":  # the carried hat, out of sight there, would answer with amounts
+		return "over the worn hat the bank offers %s" % [there]
+	bank.deposit_all.pressed.emit()
+	bank.grid.clicked.emit(4)
+	bank.gear.clicked.emit(0)
+	# The bank closes up while the menu is open: what was asked for is what is sent.
+	bank.fill("bank.slots", [])
+	for entry: Dictionary in chosen:
+		entry.run.call()
+	bank.open([{"slot": 4, "item": hat, "count": 9}])
+	var typed: Dictionary = bank.entries("stored", 4)[5]
+	typed.run.call()
+	if typed.verb != "Withdraw X…" or not bank.picks.typing():
+		return "`%s` does not ask how many" % typed.verb
+	bank.picks._typed.text_submitted.emit("12")
+	bank.close_button.pressed.emit()
+	var wanted := [["deposit_all", {"worn": false}], ["deposit_all", {"worn": true}],
+		["withdraw", {"slot": 4, "item": hat, "amount": 5}], ["deposit", {"slot": 2, "item": hat, "amount": 5}],
+		["bank_equip", {"slot": 4, "item": hat, "action": "Wear"}], ["deposit_worn", {"slot": 0, "item": hat}],
+		["withdraw", {"slot": 4, "item": hat, "amount": 12}], ["bank_close", {}]]
+	if said.heard != wanted or bank.visible:
+		return "the bank sent %s" % [said.heard]
+	bank.queue_free()
+	said.free()
+	return ""
+
+## Stands in for the connection.
+class Heard extends Node:
+	var heard := []
+
+	func send_intent(name_of: String, args: Dictionary) -> bool:
+		heard.append([name_of, args])
+		return true

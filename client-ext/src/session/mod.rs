@@ -502,41 +502,6 @@ impl Session {
         self.send(&ClientMessage::Unequip { slot });
     }
 
-    /// Bank `amount` of what is in an inventory slot; `u32::MAX` is all.
-    pub fn deposit(&mut self, slot: u8, amount: u32) {
-        self.send(&ClientMessage::Deposit { slot, amount });
-    }
-
-    /// Bank what is in a gear slot.
-    pub fn deposit_worn(&mut self, slot: u8) {
-        self.send(&ClientMessage::DepositWorn { slot });
-    }
-
-    /// Bank everything carried, or everything worn.
-    pub fn deposit_all(&mut self, worn: bool) {
-        self.send(&ClientMessage::DepositAll { worn });
-    }
-
-    /// Take `amount` of `item` from a bank slot.
-    pub fn withdraw(&mut self, slot: u8, item: u32, amount: u32) {
-        self.send(&ClientMessage::Withdraw { slot, item, amount });
-    }
-
-    /// Put on `item` straight from a bank slot.
-    pub fn bank_equip(&mut self, slot: u8, item: u32) {
-        self.send(&ClientMessage::BankEquip { slot, item });
-    }
-
-    /// Move a banked item.
-    pub fn bank_move(&mut self, from: u8, to: u8, item: u32) {
-        self.send(&ClientMessage::BankMove { from, to, item });
-    }
-
-    /// Say that the bank has been closed.
-    pub fn bank_close(&mut self) {
-        self.send(&ClientMessage::BankClose);
-    }
-
     /// Buy `amount` of `item` from a shelf slot; `u32::MAX` is as many as possible.
     pub fn buy(&mut self, slot: u8, item: u32, amount: u32) {
         self.send(&ClientMessage::Buy { slot, item, amount });
@@ -624,7 +589,8 @@ impl Session {
         });
     }
 
-    fn send(&mut self, msg: &ClientMessage) {
+    /// Send any message as it is.
+    pub fn send(&mut self, msg: &ClientMessage) {
         let Ok(frame) = encode_frame(msg) else {
             return;
         };

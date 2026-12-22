@@ -2,6 +2,7 @@
 //! draw. The files hold layout, looks, data names and intents, all from the closed lists here. Nothing is computed.
 
 mod load;
+mod menu;
 mod names;
 mod raw;
 mod theme;
@@ -11,6 +12,7 @@ mod window;
 mod tests;
 
 pub use load::{UI_DIR, load_ui, load_ui_texts, read_ui_texts};
+pub use menu::{Args, Asked, Does, Offer, resolve_menu};
 pub use names::{Action, Condition, Data, Event, Extra, Face, Icon, Intent, Placement, Role, Side};
 pub use raw::Length;
 pub use theme::{

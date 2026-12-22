@@ -5,9 +5,9 @@ use crate::numeric::usize_i64;
 use godot::prelude::*;
 use shared::content::{ContentError, load_defs};
 use shared::ui::{
-    Across, Choice, Color as Rgba, Data, Entry, Font, Layer, Length, Look, Node, Padding, Paint,
-    Place, Placement, Press, Size, Slots, State, Style, Theme, Ui, Widget, Window, load_ui_texts,
-    read_ui_texts,
+    Across, Args, Asked, Color as Rgba, Data, Does, Entry, Font, Layer, Length, Look, Node, Offer,
+    Padding, Paint, Place, Placement, Press, Size, Slots, State, Style, Theme, Ui, Widget, Window,
+    load_ui_texts, read_ui_texts, resolve_menu,
 };
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -46,6 +46,20 @@ impl UiFiles {
         GString::from(self.last_error.as_str())
     }
 
+    /// What the slots `node` of `window` offer for one item, the left click's choice first: `[{verb, do, intent, args,
+    /// typed_in}]`, empty for what does not apply. `typed_in` is the `amount` node to ask for an amount, which is then the
+    /// `amount` of `args`. `asked` is `{slot, item, actions, wearable, amounts, shown}`: the item's actions, whether it has a gear
+    /// slot, the amount picked in each `amount` node, and the pages on show.
+    #[func]
+    fn menu(&self, window: GString, node: GString, asked: VarDictionary) -> VarArray {
+        let offers = self.offers(&window.to_string(), &node.to_string(), &asked);
+        if offers.is_none() {
+            godot_warn!("UiFiles.menu: no such window, or not enough said: {asked}");
+        }
+        let offers = offers.unwrap_or_default();
+        offers.iter().map(|o| offer(o).to_variant()).collect()
+    }
+
     #[func]
     fn windows(&self) -> PackedStringArray {
         let ids = self.ui.windows.keys();
@@ -78,6 +92,29 @@ impl UiFiles {
 }
 
 impl UiFiles {
+    fn offers(&self, window: &str, node: &str, asked: &VarDictionary) -> Option<Vec<Offer>> {
+        let window = self.ui.windows.get(window)?;
+        let actions = texts(asked, "actions")?;
+        let shown = texts(asked, "shown")?;
+        let picked: VarDictionary = asked.get("amounts")?.try_to().ok()?;
+        let amounts: Option<Vec<(String, u32)>> = picked
+            .iter_shared()
+            .map(|(name, amount)| {
+                let amount = u32::try_from(amount.try_to::<i64>().ok()?).ok()?;
+                Some((name.try_to::<GString>().ok()?.to_string(), amount))
+            })
+            .collect();
+        let asked = Asked {
+            slot: u8::try_from(asked.get("slot")?.try_to::<i64>().ok()?).ok()?,
+            item: u32::try_from(asked.get("item")?.try_to::<i64>().ok()?).ok()?,
+            actions: &actions,
+            wearable: asked.get("wearable")?.try_to().ok()?,
+            amounts: &amounts?,
+            shown: &shown,
+        };
+        Some(resolve_menu(window, node, &asked))
+    }
+
     fn read(&mut self, root: &str, extra: Option<(String, String)>) -> bool {
         self.last_error.clear();
         match read(Path::new(root), extra) {
@@ -149,11 +186,7 @@ impl UiFiles {
                 vdict! { "type" => "field", "text" => hint.as_str(), "clear" => *clear }
             }
             Widget::Amount { text, choices } => {
-                let choices = choices.iter().map(|choice| match choice {
-                    Choice::Count(count) => i64::from(*count),
-                    // As the server reads it.
-                    Choice::All => i64::from(u32::MAX),
-                });
+                let choices = choices.iter().map(|choice| i64::from(choice.amount()));
                 vdict! {
                     "type" => "amount",
                     "text" => text.as_str(),
@@ -209,6 +242,78 @@ impl UiFiles {
             "tooltip_extras" => &extras,
         }
     }
+}
+
+fn texts(asked: &VarDictionary, key: &str) -> Option<Vec<String>> {
+    let list: PackedStringArray = asked.get(key)?.try_to().ok()?;
+    Some(list.as_slice().iter().map(ToString::to_string).collect())
+}
+
+fn offer(offer: &Offer) -> VarDictionary {
+    let mut out = match &offer.does {
+        Does::Client(action) => vdict! {
+            "do" => action.name(), "intent" => "", "args" => &VarDictionary::new(), "typed_in" => ""
+        },
+        Does::Send {
+            intent,
+            args,
+            typed_in,
+        } => vdict! {
+            "do" => "",
+            "intent" => intent.name(),
+            "args" => &args_out(args),
+            "typed_in" => typed_in.as_deref().unwrap_or_default(),
+        },
+    };
+    out.set("verb", offer.verb.as_str());
+    out
+}
+
+fn args_out(args: &Args) -> VarDictionary {
+    let mut out = VarDictionary::new();
+    let numbers = [
+        ("slot", args.slot.map(i64::from)),
+        ("item", args.item.map(i64::from)),
+        ("amount", args.amount.map(i64::from)),
+        ("from", args.from.map(i64::from)),
+        ("to", args.to.map(i64::from)),
+    ];
+    for (key, value) in numbers {
+        if let Some(value) = value {
+            out.set(key, value);
+        }
+    }
+    if let Some(worn) = args.worn {
+        out.set("worn", worn);
+    }
+    if let Some(action) = &args.action {
+        out.set("action", action.as_str());
+    }
+    out
+}
+
+/// `None` if one is not known, or not a value it can have.
+pub fn args_in(given: &VarDictionary) -> Option<Args> {
+    let mut args = Args::default();
+    for (key, value) in given.iter_shared() {
+        let key = key.try_to::<GString>().ok()?.to_string();
+        match key.as_str() {
+            "worn" => args.worn = Some(value.try_to().ok()?),
+            "action" => args.action = Some(value.try_to::<GString>().ok()?.to_string()),
+            number => {
+                let value: i64 = value.try_to().ok()?;
+                match number {
+                    "slot" => args.slot = Some(u8::try_from(value).ok()?),
+                    "from" => args.from = Some(u8::try_from(value).ok()?),
+                    "to" => args.to = Some(u8::try_from(value).ok()?),
+                    "item" => args.item = Some(u32::try_from(value).ok()?),
+                    "amount" => args.amount = Some(u32::try_from(value).ok()?),
+                    _ => return None,
+                }
+            }
+        }
+    }
+    Some(args)
 }
 
 type Read = (Ui, BTreeMap<Data, usize>);

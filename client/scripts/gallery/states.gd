@@ -101,16 +101,15 @@ func list() -> Array:
 	out.append(_state("Departures: all visited", "middle", _departures.bind(true)))
 	out.append(_state("Departures: some not visited", "middle", _departures.bind(false)))
 
+	var bank_slots: int = UiTheme.files.window("bank").nodes.stored.count
 	out.append(_state("Bank: empty", "middle", _bank.bind([], 0)))
-	out.append(_state("Bank: all slots", "middle", _bank.bind(_filled(BankPanel.BANK_SLOTS), 0)))
-	out.append(_state("Bank: huge stacks", "middle", _bank.bind(_stacks(BankPanel.BANK_SLOTS), 0)))
+	out.append(_state("Bank: all slots", "middle", _bank.bind(_filled(bank_slots), 0)))
+	out.append(_state("Bank: huge stacks", "middle", _bank.bind(_stacks(bank_slots), 0)))
 	out.append(_state("Bank: equipment tab", "middle", _bank.bind(_filled(40), 1)))
 
-	# What the building blocks of `content/ui` come to: the real files, and a sampler of what they do not use.
-	out.append(_state("Bank: from its file", "middle", _built.bind("bank", 0)))
-	out.append(_state("Bank: from its file, equipment tab", "middle", _built.bind("bank", 1)))
-	out.append(_window("Inventory: from its file", SIDE, _built.bind("inventory", 0)))
-	out.append(_window("Inventory: from its file, smallest window", SIDE_SMALLEST, _built.bind("inventory", 0)))
+	# The inventory as its file has it, and a sampler of every building block of `content/ui`.
+	out.append(_window("Inventory: from its file", SIDE, _built.bind("inventory")))
+	out.append(_window("Inventory: from its file, smallest window", SIDE_SMALLEST, _built.bind("inventory")))
 	out.append(_state("Kit: every widget", "middle", _kit.bind(0, false)))
 	out.append(_state("Kit: a search", "middle", _kit.bind(0, true)))
 	out.append(_state("Kit: the second page", "middle", _kit.bind(1, false)))
@@ -386,9 +385,9 @@ func _bank(items: Array, tab: int) -> Array:
 		panel.show_tab(tab)
 		return true]
 
-## A window of `content/ui`, as its file says it, with things in it and its first tabs on page `tab`.
-func _built(id: String, tab: int) -> Array:
-	return _filled_window(UiTheme.files.window(id), tab)
+## A window of `content/ui`, as its file says it, with things in it.
+func _built(id: String) -> Array:
+	return _filled_window(BuiltWindow.new(id, library), 0)
 
 ## The sampler `kit.toml`, which is no part of the game's content.
 func _kit(tab: int, searching: bool) -> Array:
@@ -396,7 +395,7 @@ func _kit(tab: int, searching: bool) -> Array:
 	if not files.load_with(ContentFolder.path(), "ui/kit.toml", FileAccess.get_file_as_string(KIT)):
 		push_error("%s: %s" % [KIT, files.last_error()])
 		return [Label.new(), func() -> bool: return false]
-	var made := _filled_window(files.window("kit"), tab)
+	var made := _filled_window(BuiltWindow.new("kit", library, files), tab)
 	return [made[0], func() -> bool:
 		var filled: bool = made[1].call()
 		if searching:
@@ -404,12 +403,8 @@ func _kit(tab: int, searching: bool) -> Array:
 			made[0].parts.search.text_changed.emit(made[0].parts.search.text)
 		return filled]
 
-func _filled_window(description: Dictionary, tab: int) -> Array:
-	var panel := BuiltWindow.new(description, library)
-	panel.pressed.connect(func(node: String) -> void: print("[gallery] pressed %s" % node))
-	panel.slot_clicked.connect(func(node: String, slot: int) -> void: print("[gallery] clicked %s %d" % [node, slot]))
-	panel.slot_moved.connect(func(node: String, from: int, to: int) -> void:
-		print("[gallery] would move %s %d to %d" % [node, from, to]))
+func _filled_window(panel: BuiltWindow, tab: int) -> Array:
+	panel.conn = conn
 	return [panel, func() -> bool:
 		panel.fill("inventory.slots", _filled(28))
 		panel.fill("equipment.slots", _worn())

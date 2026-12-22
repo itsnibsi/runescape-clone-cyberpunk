@@ -626,6 +626,8 @@ fn read_entry(raw: RawEntry, bind: Data, report: &mut Report<'_>) -> Option<Entr
             }
             if raw.amounts.is_some() && !intent.takes_amount() {
                 report.wrong("this intent takes no amount");
+            } else if raw.amounts.is_none() && intent.takes_amount() {
+                report.wrong("this intent needs `amounts`, the node to pick one in");
             }
             Press::Intent {
                 intent,

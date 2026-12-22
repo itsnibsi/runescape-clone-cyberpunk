@@ -1,5 +1,4 @@
-# The bank (docs/design/ui-format.md). The client still builds this window in GDScript: it is
-# drawn from here from step 4 of docs/plans/2026-12-22-ui-from-data.md.
+# The bank (docs/design/ui-format.md), as the game shows it. `client/scripts/ui/bank_panel.gd` knows its nodes by name.
 
 [window.bank]
 place = "center"

@@ -1697,6 +1697,8 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 	conn.interact_npc(odile, 0, false)
 	if not await _until(func() -> bool: return bank.visible):
 		return "the bank did not open again"
+	if bank.grid.items[0].item != second or bank.grid.items[1].item != first:
+		return "the server did not hear of the drag: %s" % [bank.grid.items]
 	_press(world, bank.close_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
 	if bank.visible:
 		return "the cross did not close it"

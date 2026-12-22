@@ -1160,7 +1160,8 @@ func _map_points() -> Variant:
 ## A bank search matches part of a name, whatever the case, and an empty one matches everything.
 func _bank_search() -> Variant:
 	var bank: GDScript = load("res://scripts/ui/bank_panel.gd")
-	var got := [bank.matches("Scrap steel", "STE"), bank.matches("Scrap steel", "  "), bank.matches("Copper wire", "steel")]
+	var bag: GDScript = load("res://scripts/ui/inventory_panel.gd")
+	var got := [bag.matches("Scrap steel", "STE"), bag.matches("Scrap steel", "  "), bag.matches("Copper wire", "steel")]
 	if got != [true, true, false]:
 		return "a bank search answered %s" % [got]
 	var panel: Control = bank.new(null)

@@ -1092,11 +1092,10 @@ func typing_amount() -> bool:
 ## While the bank or a shop is open the ordinary inventory and gear windows are out of use. Read from what is shown, since one may
 ## close just after the other has opened.
 func _shade_windows() -> void:
-	var shut := bank.visible or shop.visible
 	for id: String in veils:
+		var shut: bool = shop.visible or (bank.visible and bank.window.suspends.has(id))
 		veils[id].set_shut(shut)
-	slot_panels.inventory.locked = shut
-	slot_panels.equipment.locked = shut
+		slot_panels[id].locked = shut
 
 func _open_bank(items: Array) -> void:
 	stop_using()
@@ -1404,7 +1403,7 @@ func _handle_event(event: Dictionary) -> void:
 		"bank_opened":
 			_open_bank(event.items)
 		"bank":
-			bank.grid.show_items(event.items)
+			bank.fill("bank.slots", event.items)
 		"bank_closed":
 			_close_panel(bank)
 		"shop_opened":
@@ -1459,7 +1458,7 @@ func _handle_event(event: Dictionary) -> void:
 			guide.set_carried(event.items)
 			_mark_quests()
 			_show_journal()
-			bank.carried.show_items(event.items)
+			bank.fill("inventory.slots", event.items)
 			shop.show_carried(event.items)
 			making.show_carried(event.items)
 			slot_panels.inventory.show_items(event.items)
@@ -1468,7 +1467,7 @@ func _handle_event(event: Dictionary) -> void:
 			if not using.is_empty() and bag.items.get(using.slot, {}).get("item") != using.item:
 				stop_using()
 		"equipment":
-			bank.gear.show_items(event.items)
+			bank.fill("equipment.slots", event.items)
 			slot_panels.equipment.show_items(event.items)
 			_worn_ids = event.items.map(func(i: Dictionary) -> int: return i.item)
 			abilities.set_gun(_library != null and _worn_ids.any(func(id: int) -> bool: return _library.item(id).get("gun", false)))

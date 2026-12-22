@@ -227,7 +227,7 @@ func run(args: PackedStringArray) -> void:
 		if not world.bank.visible:
 			return _fail("no bank opened; stand near a banker with --at=junction.bank")
 		for slot in 9:
-			conn.deposit(slot, 1)
+			conn.send_intent("deposit", {"slot": slot, "amount": 1})
 			await get_tree().create_timer(0.15).timeout
 		conn.equip(world.bank.carried.items.keys().max())
 		world.bank.show_tab(1)
@@ -334,7 +334,7 @@ func run(args: PackedStringArray) -> void:
 	for arg: String in args:
 		if arg.begins_with("--search="):
 			world.bank.search.text = arg.trim_prefix("--search=")
-			world.bank._searched()
+			world.bank.grid.show_match(world.bank.search.text)
 			await get_tree().create_timer(0.3).timeout
 	if "--map" in args:
 		world.minimap.map_requested.emit()

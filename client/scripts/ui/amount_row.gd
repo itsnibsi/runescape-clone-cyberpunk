@@ -53,12 +53,13 @@ func entries(verb: String, target: Dictionary, move: Callable) -> Array:
 	var list := []
 	for n: int in [amount] + _amounts.keys().filter(func(other: int) -> bool: return other != amount):
 		list.append({"kind": "panel", "verb": "%s %s" % [verb, _word(n)], "target": target, "run": move.bind(n)})
-	list.append({"kind": "panel", "verb": verb + " X…", "target": target, "run": _ask.bind(move)})
+	list.append({"kind": "panel", "verb": verb + " X…", "target": target, "run": ask.bind(move)})
 	list.append({"kind": "examine", "target": target})
 	list.append({"kind": "cancel"})
 	return list
 
-func _ask(move: Callable) -> void:
+## Let the player type a number, then call `move` with it.
+func ask(move: Callable) -> void:
 	_typed_for = move
 	_typed.text = ""
 	_typed.visible = true
