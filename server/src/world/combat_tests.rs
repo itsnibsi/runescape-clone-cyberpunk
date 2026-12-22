@@ -405,6 +405,17 @@ fn food_is_eaten_at_full_health_and_says_so_without_a_fuss() {
 }
 
 #[test]
+fn eating_names_the_food_as_it_is_spoken_of() {
+    let mut w = world_with(dog(), 1);
+    w.world.item_info.get_mut(&FISH).unwrap().name = "cooked_canal_fish".into();
+    let c = w.join_carrying(t(32, 32), &[(0, FISH, 1)]);
+    w.step(1);
+    w.send(c, ClientMessage::Eat { slot: 0 });
+    let out = w.step(1);
+    assert_eq!(game_messages(&out, c), ["You eat the canal fish."]);
+}
+
+#[test]
 fn eating_says_what_it_healed() {
     let mut w = world_with(dog(), 1);
     let c = w.join_carrying(t(32, 32), &[(0, FISH, 1)]);
