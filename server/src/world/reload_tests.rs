@@ -8,7 +8,8 @@ use super::scene::{ItemSpawn, Movement, Scene, SceneNpc};
 use super::*;
 use crate::harness::TestWorld;
 use shared::collision::CollisionFlags;
-use shared::protocol::ServerMessage;
+use shared::inventory::ItemStack;
+use shared::protocol::{RecoveryCache, ServerMessage};
 
 /// The settings the test worlds run with.
 fn settings(w: &TestWorld) -> WorldConfig {
@@ -128,10 +129,7 @@ fn work_at_a_removed_object_or_creature_ends() {
         apply(&mut w, next, map);
         w.step(2);
         assert_eq!(w.world.working_at(id).is_some(), !object && !npc);
-        assert_eq!(
-            w.world.players[&id].animating.is_some() && (object || npc),
-            false
-        );
+        assert!(!(object || npc) || w.world.players[&id].animating.is_none());
         assert_eq!(w.world.objects.len(), usize::from(!object));
         assert_eq!(w.world.npcs.contains_key(&SPOT), !npc);
         assert_eq!(w.world.objects.keys().any(|k| k.0 == HEAP), !object);
@@ -200,6 +198,39 @@ fn item_spawns_follow_the_map_and_taken_ones_stay_taken() {
     assert_eq!(lying, vec![t(3, 40)], "2 is gone, 1 still due, 3 new");
     let due: Vec<Option<u64>> = w.world.spawns.iter().map(|s: &Spawn| s.back_at).collect();
     assert_eq!(due, vec![None, Some(1_000_000)]);
+}
+
+#[test]
+fn what_lies_under_a_new_wall_moves_and_the_client_is_told() {
+    let mut w = world_with(dog(), 1);
+    let (_, id) = joined(&mut w);
+    let at = w.world.players[&id].pos;
+    let near = t(at.x + 2, at.y);
+    let stack = ItemStack {
+        item: BONE,
+        count: 3,
+    };
+    w.world.lay_owned(near, stack, None, 0, 10_000);
+    w.world.players.get_mut(&id).unwrap().cache = Some(RecoveryCache {
+        position: near,
+        items: vec![stack],
+        ticks_left: 10_000,
+    });
+    w.step(1);
+    let mut map = open_map();
+    map.add(near, CollisionFlags::BLOCKED);
+    apply(&mut w, scene(dog()), map);
+    let out = w.step(1);
+    let lying: Vec<_> = w.world.ground.values().collect();
+    assert_eq!(lying.len(), 1, "neither lost nor doubled");
+    assert_eq!(lying[0].stack, stack);
+    let moved = lying[0].position;
+    assert_eq!((moved.x - near.x).abs() + (moved.y - near.y).abs(), 1);
+    assert!(out.iter().any(|o| matches!(&o.msg,
+        ServerMessage::GroundItems { added, removed }
+            if added.len() == 1 && added[0].position == moved && removed.len() == 1)));
+    assert!(out.iter().any(|o| matches!(&o.msg,
+        ServerMessage::RecoveryCache { cache: Some(c) } if c.position == moved)));
 }
 
 #[test]

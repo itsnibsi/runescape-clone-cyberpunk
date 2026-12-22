@@ -43,7 +43,7 @@ struct Line {
 }
 
 /// The line with a gap in the track just east of the cokeworks when `cut`.
-fn line(cut: bool) -> Line {
+fn parts(cut: bool) -> (Content, CollisionMap, Scene) {
     let content = Content::load(&root()).unwrap();
     let mut map = CollisionMap::new();
     map.load_square(0, 0, 0);
@@ -77,6 +77,11 @@ fn line(cut: bool) -> Line {
         });
         scene.stop_names.push((*stop).into());
     }
+    (content, map, scene)
+}
+
+fn line(cut: bool) -> Line {
+    let (content, map, scene) = parts(cut);
     let cfg = WorldConfig {
         dev: true,
         autosave_ticks: 0,
@@ -119,6 +124,40 @@ impl Line {
     fn riding(&self, c: ConnId) -> bool {
         self.w.world.is_riding(self.w.world.player_for(c).unwrap())
     }
+}
+
+/// Someone on their way along the line when the maps are reloaded.
+fn reloaded_on_the_way(cut: bool) -> (Line, ConnId, Vec<Outbound>) {
+    let mut l = line(false);
+    let c = l.w.join();
+    l.w.step(1);
+    l.ride(c, "object.station_acres");
+    l.w.step(RIDE_BOARD_TICKS as u32 + 10);
+    assert!(l.riding(c));
+    let (_, map, scene) = parts(cut);
+    let cfg = l.w.world.cfg.clone();
+    l.w.world.apply_maps(map, scene, cfg);
+    let out = l.w.step(1);
+    (l, c, out)
+}
+
+#[test]
+fn a_reload_that_changes_the_track_puts_the_rider_down_where_they_were_going() {
+    let (l, c, out) = reloaded_on_the_way(true);
+    assert!(!l.riding(c));
+    let at = l.w.pos(c);
+    assert_eq!((at.x, at.plane), (ACRES, 0));
+    let told = ServerMessage::Teleported { at };
+    assert!(out.iter().any(|o| o.conn == c && o.msg == told));
+}
+
+#[test]
+fn a_reload_that_leaves_the_track_alone_leaves_the_ride_alone() {
+    let (mut l, c, _) = reloaded_on_the_way(false);
+    assert!(l.riding(c));
+    l.w.beats(120);
+    assert!(!l.riding(c));
+    assert_eq!(l.w.pos(c).x, ACRES);
 }
 
 fn stops_of(out: &[Outbound], c: ConnId) -> Vec<(String, u16)> {
