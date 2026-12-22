@@ -106,11 +106,11 @@ def blob(m, centre, radii, pal, jitter=0.28, fine=False, floor=None, cls=nk.CLOT
         tri(m, [a_, b_, d_], pick(pal, n.normalized().z), cls)
 
 
-def fringe(m, centre, radii, pal, count=10, size=0.3):
+def fringe(m, centre, radii, pal, count=10, size=0.3, low=-0.7):
     """Loose leaves round a clump, so its outline is ragged."""
     c = Vector(centre)
     for _ in range(count):
-        d = Vector((m.rng.uniform(-1, 1), m.rng.uniform(-1, 1), m.rng.uniform(-0.7, 0.8))).normalized()
+        d = Vector((m.rng.uniform(-1, 1), m.rng.uniform(-1, 1), m.rng.uniform(low, 0.8))).normalized()
         p = c + Vector((d.x * radii[0], d.y * radii[1], d.z * radii[2])) * 0.92
         side = d.orthogonal().normalized() * size * 0.5
         tip = p + d * size * m.rng.uniform(0.7, 1.4) - Vector((0, 0, size * 0.25))
@@ -167,8 +167,17 @@ def flat(m, x0, y0, x1, y1, z, colour, cls=nk.MATTE):
     tri(m, [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], colour, cls)
 
 
+class Wild(nk.Model):
+    """As `nk.Model`, but a hex colour is clean faded plastic: nk files it as paint, which the shader eats with rust."""
+
+    def surface(self, spec):
+        if spec.startswith("#"):
+            return nk.linear(spec), ((nk.PLASTIC + 0.5) / 16, self.rng.random()), False
+        return super().surface(spec)
+
+
 def model(name, seed, soft=False, grime=0.35, ao=True):
-    return nk.Model(name, seed, grime=0.0 if soft else grime, ao=False if soft else ao)
+    return Wild(name, seed, grime=0.0 if soft else grime, ao=False if soft else ao)
 
 
 def gem(m, p, r, spec, squash=1.3):
@@ -542,7 +551,7 @@ def fern():
 def shrub(m, spots, pal, leaves=8, size=0.16):
     for (x, y, z, r) in spots:
         blob(m, (x, y, z), (r, r, r * 0.8), pal, 0.3, floor=0.0)
-        fringe(m, (x, y, z), (r, r, r * 0.8), pal, leaves, size)
+        fringe(m, (x, y, z), (r, r, r * 0.8), pal, leaves, size, 0.1)
 
 
 def bush_a():
@@ -587,16 +596,17 @@ def bush_dead():
 def bramble():
     m = model("bramble", 139, soft=True)
     for i in range(9):
-        a = m.rng.uniform(0, TAU)
-        x, y = math.cos(a) * 0.32, math.sin(a) * 0.32
-        top = (m.rng.uniform(-0.2, 0.2), m.rng.uniform(-0.2, 0.2), m.rng.uniform(0.35, 0.6))
-        limb(m, [(x, y, 0), top, (-x * 1.3, -y * 1.3, 0.1)], 0.024, 0.016, ["#5A3438", "#4A3032"], 3)
-    for i in range(22):
-        x, y = m.rng.uniform(-0.38, 0.38), m.rng.uniform(-0.38, 0.38)
-        z = m.rng.uniform(0.08, 0.48) * (1 - (x * x + y * y) * 1.8)
-        a = m.rng.uniform(0, TAU)
-        two(m, [(x, y, z), (x + 0.13 * math.cos(a), y + 0.13 * math.sin(a), z + 0.03),
-                (x + 0.13 * math.cos(a + 1.1), y + 0.13 * math.sin(a + 1.1), z - 0.02)], m.rng.choice(["#56603F", "#68704A", "#5E4A3C"]))
+        a = i * 0.71 + m.rng.uniform(-0.2, 0.2)
+        x, y = math.cos(a) * 0.34, math.sin(a) * 0.34
+        top = Vector((m.rng.uniform(-0.2, 0.2), m.rng.uniform(-0.2, 0.2), m.rng.uniform(0.35, 0.6)))
+        pts = [Vector((x, y, 0)), top, Vector((-x * 1.3, -y * 1.3, 0.04))]
+        limb(m, pts, 0.026, 0.016, ["#6A3C40", "#543234"], 3)
+        for t, (p, q) in ((0.55, pts[:2]), (0.95, pts[:2]), (0.45, pts[1:])):  # leaves grow on the canes
+            c = p.lerp(q, t)
+            b = m.rng.uniform(0, TAU)
+            two(m, [c, c + Vector((0.14 * math.cos(b), 0.14 * math.sin(b), 0.04)),
+                    c + Vector((0.14 * math.cos(b + 1.1), 0.14 * math.sin(b + 1.1), -0.02))],
+                m.rng.choice(["#66704A", "#7A8254", "#6E5644"]))
     return m
 
 
@@ -699,8 +709,14 @@ def ivy_mound():
     leaves_on(m, (-0.08, 0, 0.18), (0.42, 0.38, 0.34), 38, ["#6E8250", "#5C7046", "#81905C"])
     m.cyl((-0.14, -0.06, 0.58), 0.09, 0.2, "paint_red", sides=7)
     m.cyl((-0.14, -0.06, 0.7), 0.11, 0.05, "rust", sides=7)
-    for x, y in ((0.3, -0.3), (-0.4, -0.2)):
-        tri(m, [(x, y, 0.02), (x + 0.12, y - 0.05, 0.02), (x + 0.08, y + 0.09, 0.03)], "#66784A")
+    for k in range(5):
+        a = k * TAU / 5 + 0.4
+        for i in range(3):
+            r = 0.36 + i * 0.09
+            x, y = math.cos(a + i * 0.2) * r, math.sin(a + i * 0.2) * r
+            two(m, [(x - 0.07, y, 0.03), (x, y - 0.06, 0.05), (x + 0.07, y, 0.03), (x, y + 0.07, 0.06)], ["#6E8250", "#5C7046", "#81905C"][i])
+    for k in range(3):
+        two(m, [(-0.24 + k * 0.08, -0.17, 0.5), (-0.19 + k * 0.08, -0.19, 0.62 + 0.04 * k), (-0.14 + k * 0.08, -0.17, 0.5)], "#7A8C58")
     return m
 
 
@@ -744,7 +760,7 @@ def rows(n):
 
 def crop_wheat():
     m = model("crop_wheat", 181, soft=True)
-    flat(m, -0.5, -0.5, 0.5, 0.5, 0.015, "#3A3026")
+    flat(m, -0.5, -0.5, 0.5, 0.5, 0.015, "#57462F")
     for y in rows(4):
         for x in rows(5):
             x2, y2 = x + m.rng.uniform(-0.05, 0.05), y + m.rng.uniform(-0.04, 0.04)
@@ -753,18 +769,18 @@ def crop_wheat():
             s = Vector((math.cos(a), math.sin(a), 0)) * 0.085
             top = Vector((x2 + 0.07, y2, h))
             foot = Vector((x2, y2, 0.0))
-            two(m, [foot, top - s, top + s], "#8A7440", cols=["#4A3E26", "#A8905A", "#A8905A"])
-            tri(m, [top - s * 0.8, top + Vector((0.04, 0, 0.14)), top + s * 0.8], "#C2A862")
+            two(m, [foot, top - s, top + s], "#8A7440", cols=["#665432", "#BEA262", "#BEA262"])
+            two(m, [top - s * 0.3, top + Vector((-0.02, 0, 0.08)) - s * 0.6, top + Vector((0.05, 0, 0.19)), top + Vector((0.02, 0, 0.08)) + s * 0.6], "#E3C478")
     return m
 
 
 def crop_stubble():
     m = model("crop_stubble", 191, soft=True)
-    flat(m, -0.5, -0.5, 0.5, 0.5, 0.015, "#473A2C")
+    flat(m, -0.5, -0.5, 0.5, 0.5, 0.015, "#66543A")
     for y in rows(4):
-        flat(m, -0.5, y - 0.04, 0.5, y + 0.04, 0.02, "#5C4C34")
+        flat(m, -0.5, y - 0.05, 0.5, y + 0.05, 0.02, "#8A744A")
         for x in rows(4):
-            tuft(m, x + m.rng.uniform(-0.05, 0.05), y, 3, 0.13, 0.06, "#6A5634", "#BBA269", 0.05)
+            tuft(m, x + m.rng.uniform(-0.05, 0.05), y, 3, 0.18, 0.07, "#9A8250", "#E0C684", 0.055)
     return m
 
 
@@ -773,15 +789,20 @@ def crop_furrow():
     n = 3
     for i in range(n):
         y0 = -0.5 + i / n
-        a, b, c, d = y0, y0 + 0.11, y0 + 0.21, y0 + 1 / n
-        for (p, zp), (q, zq), col in (((a, 0.02), (b, 0.14), "#4C3D30"), ((b, 0.14), (c, 0.14), "#5E4B39"),
-                                      ((c, 0.14), (d, 0.02), "#2E2620")):
-            for k in range(3):
-                x0, x1 = -0.5 + k / 3, -0.5 + (k + 1) / 3
-                tri(m, [(x0, p, zp), (x1, p, zp), (x1, q, zq), (x0, q, zq)], col, nk.MATTE, 1.0)
-    for i in range(6):
-        x, y = m.rng.uniform(-0.4, 0.4), -0.5 + (m.rng.randrange(3) + 0.48) / 3
-        blob(m, (x, y, 0.15), (0.05, 0.045, 0.035), ("#6A5744", "#5A4838", "#3A2F26"), 0.3, cls=nk.MATTE)
+        xs = [-0.5, -0.27, -0.04, 0.2, 0.5]
+        ridge = [0.15] + [m.rng.uniform(0.11, 0.19) for _ in range(3)] + [0.15]  # equal at both edges
+        sway = [0.0] + [m.rng.uniform(-0.035, 0.035) for _ in range(3)] + [0.0]
+        for k in range(4):
+            def cut(j):
+                return [(xs[j], y0, 0.02), (xs[j], y0 + 0.16 + sway[j], ridge[j]), (xs[j], y0 + 1 / n, 0.02)]
+            a, b = cut(k), cut(k + 1)
+            tri(m, [a[0], b[0], b[1], a[1]], "#7C604A", nk.MATTE)
+            tri(m, [a[1], b[1], b[2], a[2]], "#4E3C2F", nk.MATTE)
+    for i in range(8):
+        x, y = m.rng.uniform(-0.42, 0.42), -0.5 + (m.rng.randrange(3) + 0.5) / 3 + m.rng.uniform(-0.05, 0.05)
+        blob(m, (x, y, 0.15), (0.06, 0.05, 0.045), ("#9A7C62", "#7A604C", "#4E3C2F"), 0.35, cls=nk.MATTE)
+    for x, y in ((-0.2, 0.3), (0.28, -0.35)):
+        tuft(m, x, y, 3, 0.11, 0.07, "#46523A", "#8C9C62", 0.04, z=0.08)
     return m
 
 
@@ -1357,6 +1378,938 @@ def server_grove():
     return m.pop()
 
 
+# -- countryside buildings ----------------------------------------------------------------------------------------------
+def gable(m, x0, x1, y0, y1, eave, rise, roof, end, over=0.3, thick=0.1):
+    """A pitched roof, ridge along x, with its two end walls. Returns (slope angle in degrees, slope length)."""
+    half, mid, cx, w = (y1 - y0) / 2, (y0 + y1) / 2, (x0 + x1) / 2, x1 - x0
+    a = math.atan2(rise, half)
+    length = (half + over) / math.cos(a)
+    for s in (-1, 1):
+        y = mid + s * (half + over) / 2
+        z = eave + rise - (half + over) / 2 * math.tan(a) + thick / 2
+        m.box((cx, y, z), (w + over * 1.4, length, thick), roof, 0.02, turn=(-s * math.degrees(a), 0, 0))
+    for x in (x0 + 0.06, x1 - 0.06):
+        m.prism([(y0, eave - 0.02), (y1, eave - 0.02), (mid, eave + rise)], 0.1, end, (x - 0.05, 0, 0), axis="x")
+    m.box((cx, mid, eave + rise + thick), (w + over * 1.4 + 0.04, 0.22, 0.1), "gunmetal", 0.02)
+    return math.degrees(a), length
+
+
+def on_slope(y0, y1, eave, rise, t, lift=0.14):
+    """A point up the front slope of a gable: t 0 at the eave, 1 at the ridge."""
+    mid = (y0 + y1) / 2
+    return y0 + (mid - y0) * t, eave + rise * t + lift
+
+
+def solar(m, x, y, z, w, h, angle):
+    m.box((x, y, z), (w, h, 0.05), "galv", 0, turn=(angle, 0, 0))
+    a = math.radians(angle)
+    up = Vector((0, -math.sin(a), math.cos(a))) * 0.035
+    m.box(Vector((x, y, z)) + up, (w - 0.1, h - 0.1, 0.02), "panels_dark", 0, turn=(angle, 0, 0))
+    for i in (-1, 1):
+        m.box(Vector((x + i * w / 6, y, z)) + up * 1.5, (0.025, h - 0.1, 0.012), "paint_blue", 0, turn=(angle, 0, 0))
+
+
+def door(m, x, y, z=0.0, surface="paint_teal", w=1.0, h=2.3):
+    m.box((x, y, z + h / 2), (w + 0.16, 0.08, h + 0.08), "gunmetal", 0.01)
+    m.box((x, y - 0.035, z + h / 2), (w, 0.05, h - 0.04), surface, 0.02)
+    m.box((x + w * 0.32, y - 0.08, z + 1.05), (0.06, 0.04, 0.16), "brass", 0)
+
+
+def lamp(m, x, y, z, colour="warm", size=0.9):
+    """A wall lantern, on the -y face."""
+    m.box((x, y - 0.06, z + 0.1), (0.16, 0.14, 0.05), "gunmetal", 0)
+    m.box((x, y - 0.08, z), (0.1, 0.1, 0.14), "glow:%s*4" % colour, 0)
+    m.halo((x, y - 0.18, z), size, colour, 0.25)
+
+
+def turbine(m, x, y, z0, mast, blade_len, angles, broken=None, mast_r=0.06, width=0.22):
+    """A rotor facing front on a mast; `broken` is the index of a snapped blade."""
+    top = z0 + mast
+    m.rod((x, y, z0), (x, y, top), mast_r, "galv", 8, top=mast_r * 0.65)
+    r = mast_r * 1.6
+    m.box((x, y + r, top), (r * 2.2, r * 4.5, r * 2.0), "paint_white", r * 0.4)
+    hub = Vector((x, y - r * 1.5, top))
+    m.cyl(hub, r * 0.8, r * 0.8, "paint_orange", "y", 8, top=r * 0.3)
+    for i, deg in enumerate(angles):
+        a = math.radians(deg)
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        s = Vector((-math.sin(a), 0, math.cos(a)))
+        ln = blade_len * (0.42 if i == broken else 1.0)
+        p0, p1 = hub + d * r, hub + d * ln * 0.28
+        p2 = hub + d * ln
+        w = blade_len * width / 2
+        if i == broken:
+            pts = [p0, p1 + s * w, p2 + s * w * 0.8, p2 - d * blade_len * 0.08, p2 + d * blade_len * 0.04 - s * w * 0.5, p1 - s * w * 0.3]
+            for k in range(1, 5):
+                two(m, [pts[0], pts[k], pts[k + 1]], "#AEB1AA", nk.MATTE)
+        else:
+            two(m, [p0, p1 - s * w * 0.3, p1 + s * w], "#B9BCB6", nk.MATTE)
+            two(m, [p1 - s * w * 0.3, p2, p2 + s * w * 0.18, p1 + s * w], "#B9BCB6", nk.MATTE)
+            two(m, [p2 - d * ln * 0.12 + s * w * 0.02 - Vector((0, 0.01, 0)), p2 - Vector((0, 0.01, 0)), p2 + s * w * 0.18 - Vector((0, 0.01, 0)),
+                    p2 - d * ln * 0.12 + s * w * 0.4 - Vector((0, 0.01, 0))], "#B4542E", nk.MATTE)
+
+
+def tank(m, x, y, z, r, h, surface="paint_blue"):
+    m.cyl((x, y, z + h / 2), r, h, surface, sides=12)
+    for zz in (z + h * 0.25, z + h * 0.75):
+        m.cyl((x, y, zz), r + 0.03, 0.06, "gunmetal", sides=12, cap=False)
+    m.cyl((x, y, z + h + 0.08), r * 0.9, 0.16, surface, sides=12, top=r * 0.3)
+
+
+def yard(m, x0, x1, y0, y1, colour="#4C4634"):
+    flat(m, x0, y0, x1, y1, 0.012, colour)
+
+
+def farmhouse_a():
+    m = model("farmhouse_a", 301, grime=0.8)
+    m.push((3.0, 2.5, 0))
+    yard(m, -3.45, 3.45, -2.95, 2.95, "#453C30")
+    # The old prefab, with a porch.
+    m.box((-1.05, 0.55, 0.12), (4.5, 3.7, 0.24), "concrete", 0.04)
+    m.box((-1.05, 0.55, 1.62), (4.2, 3.4, 2.8), "plaster", 0.04)
+    y0, y1 = -1.15, 2.25
+    gable(m, -3.15, 1.05, y0, y1, 3.02, 1.35, "corrugated_rust", "wood")
+    for x, t in ((-2.45, 0.45), (-1.3, 0.45), (-0.15, 0.45)):
+        yy, zz = on_slope(y0, y1, 3.02, 1.35, t, 0.17)
+        solar(m, x, yy, zz, 1.05, 1.15, 38.4)
+    m.window((-2.35, -1.18, 1.65), 1.15, 1.1, cells=(2, 2), lit=1.0)
+    m.window((0.25, -1.18, 1.65), 0.8, 1.1, cells=(1, 2), lit=0.5)
+    m.window((-3.18, 0.6, 1.65), 1.3, 1.0, facing="-x", cells=(2, 1), lit=0.6)
+    door(m, -0.95, -1.17, 0.24)
+    lamp(m, -0.2, -1.15, 2.2, size=1.1)
+    m.pool((-0.6, -1.9, 0), 3.4, "warm", 0.28)
+    # Porch: boards, posts and a patched awning.
+    m.box((-1.3, -1.6, 0.2), (3.5, 0.9, 0.12), "wood", 0.02)
+    m.box((-1.3, -1.65, 2.72), (3.8, 1.15, 0.06), "corrugated_green", 0.01, turn=(10, 0, 0))
+    for x in (-3.0, 0.4):
+        m.box((x, -2.02, 1.4), (0.11, 0.11, 2.5), "wood", 0.015)
+    m.box((-2.35, -1.7, 0.45), (0.9, 0.36, 0.38), "wood", 0.02)
+    for x in (-2.65, -2.35, -2.05):
+        blob(m, (x, -1.7, 0.73), (0.16, 0.14, 0.15), BUSH, 0.3)
+    # A container bolted on the side, with a glasshouse grown on its roof.
+    m.box((2.2, 0.35, 1.3), (2.2, 4.3, 2.6), "corrugated_blue", 0.05)
+    for y in (-1.82, 2.52):
+        for x in (1.14, 3.26):
+            m.box((x, y, 1.3), (0.14, 0.1, 2.66), "gunmetal", 0.01)
+    door(m, 2.55, -1.81, 0.0, "paint_orange", 0.8, 2.1)
+    m.window((1.65, -1.83, 1.5), 0.55, 0.7, cells=(1, 1), lit=0.2)
+    m.vent((3.32, 1.2, 1.9), (0.9, 0.5), "+x")
+    m.fan_unit((3.3, -0.4, 1.3), 0.8, "+x")
+    for y in (-1.2, 0.0, 1.2):
+        for x in (1.25, 3.15):
+            m.rod((x, y, 2.6), (x, y, 3.45), 0.03, "galv", 5)
+        m.rod((1.25, y, 3.45), (2.2, y, 4.0), 0.03, "galv", 5)
+        m.rod((2.2, y, 4.0), (3.15, y, 3.45), 0.03, "galv", 5)
+        blob(m, (1.7, y, 2.85), (0.3, 0.4, 0.3), LEAF, 0.3)
+        blob(m, (2.7, y + 0.3, 2.8), (0.28, 0.36, 0.25), BUSH, 0.3)
+    for a, b in (((1.25, 3.45), (2.2, 4.0)), ((2.2, 4.0), (3.15, 3.45)), ((1.25, 3.45), (1.25, 3.45))):
+        m.rod((a[0], -1.2, a[1]), (a[0], 1.2, a[1]), 0.025, "galv", 4)
+    m.quad((2.2, -0.0, 4.0), (3.15, -0.0, 3.45), (3.15, 1.2, 3.45), (2.2, 1.2, 4.0), "glass", True)
+    m.quad((1.25, 1.2, 2.62), (3.15, 1.2, 2.62), (3.15, 1.2, 3.45), (1.25, 1.2, 3.45), "glass", True)
+    m.box((2.2, -1.1, 3.55), (1.5, 0.08, 0.06), "glow:green*2", 0)
+    m.halo((2.2, -1.25, 3.2), 2.0, "green", 0.14)
+    # Power: a little turbine on the gable and a battery shed; water off the roof.
+    turbine(m, -2.9, 1.0, 3.6, 2.3, 1.25, (100, 220, 340), mast_r=0.05)
+    m.box((0.2, 1.6, 4.5), (0.4, 0.4, 1.1), "brick_dark", 0.02)
+    m.cyl((0.2, 1.6, 5.12), 0.13, 0.2, "gunmetal", sides=8)
+    tank(m, -3.0, -2.45, 0, 0.42, 1.2)
+    m.pipe([(-3.0, -2.45, 1.45), (-3.0, -2.2, 1.9), (-3.15, -1.45, 3.0)], 0.04, "galv", 6)
+    m.cable((-2.9, 1.0, 4.2), (1.2, -1.75, 2.6), 0.5, 0.018, 2)
+    m.cable((1.2, -1.6, 2.6), (-0.3, -1.2, 2.9), 0.15, 0.015)
+    m.junction_box((1.45, -1.83, 1.9), led="green")
+    m.sign("poster_union", (3.33, 0.6, 1.1), width=0.6, facing="+x", housing=None, power=0)
+    scrub(m, [(3.2, -2.5), (0.9, -2.6), (-3.2, 2.7), (2.4, 2.8)], 0.45)
+    m.light((-0.6, -1.9, 2.1), "warm", 1.5, 6.0)
+    return m.pop()
+
+
+def farmhouse_b():
+    m = model("farmhouse_b", 307, grime=0.8)
+    m.push((3.5, 2.5, 0))
+    yard(m, -3.95, 3.95, -2.95, 2.95, "#453C30")
+    # Two containers stacked askew: home below, the watch room above.
+    m.box((-0.5, 0.6, 1.3), (4.8, 2.6, 2.6), "corrugated_rust", 0.05)
+    m.box((-1.3, 0.85, 3.92), (3.8, 2.5, 2.55), "corrugated_ochre", 0.05)
+    for x in (-2.9, 1.9):
+        m.box((x, -0.72, 1.3), (0.14, 0.1, 2.66), "gunmetal", 0.01)
+    for x in (-3.18, 0.58):
+        m.box((x, -0.42, 3.92), (0.13, 0.1, 2.6), "gunmetal", 0.01)
+    m.window((-1.7, -0.73, 1.55), 1.6, 1.05, cells=(3, 1), lit=1.0)
+    m.window((-2.2, -0.43, 4.0), 1.1, 1.0, cells=(2, 2), lit=0.7)
+    m.window((-0.4, -0.43, 4.0), 1.1, 1.0, cells=(2, 2), lit=0.2)
+    m.window((0.62, 0.9, 4.0), 1.1, 0.9, facing="+x", cells=(2, 1), lit=0.6)
+    door(m, 0.35, -0.72, 0.0, "paint_red", 0.95, 2.2)
+    lamp(m, 1.15, -0.7, 2.0, size=1.1)
+    m.pool((0.7, -1.7, 0), 3.4, "warm", 0.28)
+    m.box((0.4, -1.0, 2.42), (1.9, 0.75, 0.05), "tarp_green", 0.01, turn=(14, 0, 0))
+    # Stair up the side to the roof deck, and a rail along it.
+    for i in range(10):
+        m.box((3.2 - i * 0.16, -1.0, 0.25 + i * 0.25), (0.34, 0.75, 0.06), "galv", 0)
+    m.rod((3.3, -1.38, 0.2), (1.75, -1.38, 2.6), 0.05, "gunmetal", 5)
+    m.rod((3.3, -1.36, 1.15), (1.75, -1.36, 3.55), 0.025, "galv", 4)
+    for t in (0.0, 0.5, 1.0):
+        x, z = 3.3 - 1.55 * t, 0.2 + 2.4 * t
+        m.rod((x, -1.36, z), (x, -1.36, z + 0.95), 0.022, "galv", 4)
+    for x in (0.75, 1.85):
+        m.rod((x, -0.65, 2.6), (x, -0.65, 3.55), 0.025, "galv", 4)
+    m.rod((0.65, -0.65, 3.55), (1.85, -0.65, 3.55), 0.025, "galv", 4)
+    tank(m, 1.3, 1.2, 2.6, 0.55, 1.1, "paint_teal")
+    # Mono-pitch roof of panels on the top box.
+    m.box((-1.3, 0.75, 5.45), (4.2, 3.0, 0.08), "corrugated_blue", 0.01, turn=(12, 0, 0))
+    for i, x in enumerate((-2.6, -1.3, 0.0)):
+        solar(m, x, 0.62, 5.56, 1.15, 1.9, 12)
+    # A lean-to glasshouse on the end, warm with seedlings.
+    m.box((2.9, 0.9, 0.3), (1.95, 2.9, 0.6), "brick", 0.03)
+    for y in (-0.5, 0.45, 1.4, 2.3):
+        m.rod((3.85, y, 0.6), (3.85, y, 1.7), 0.03, "galv", 5)
+        m.rod((3.85, y, 1.7), (1.95, y, 2.55), 0.03, "galv", 5)
+    for x, z in ((3.85, 1.7), (2.9, 2.12), (1.95, 2.55)):
+        m.rod((x, -0.5, z), (x, 2.3, z), 0.025, "galv", 4)
+    m.quad((3.85, 0.45, 1.7), (3.85, 2.3, 1.7), (1.95, 2.3, 2.55), (1.95, 0.45, 2.55), "glass", True)
+    m.quad((1.95, 2.3, 0.6), (3.85, 2.3, 0.6), (3.85, 2.3, 1.7), (1.95, 2.3, 2.55), "glass", True)
+    for x in (2.4, 3.35):
+        for y in (-0.15, 0.6, 1.35):
+            blob(m, (x, y, 0.82), (0.3, 0.3, 0.3), LEAF if y > 0 else BUSH, 0.3)
+    m.box((2.9, -0.5, 1.72), (1.5, 0.07, 0.05), "glow:green*2", 0)
+    m.halo((2.9, -0.65, 1.3), 1.8, "green", 0.16)
+    # Its own wind: a tall mast, stayed with wire.
+    m.box((-3.45, -1.7, 0.12), (0.5, 0.5, 0.24), "concrete", 0.04)
+    turbine(m, -3.45, -1.7, 0.1, 6.6, 1.5, (80, 200, 320), mast_r=0.07)
+    for x, y in ((-3.9, -2.8), (-3.9, 0.2), (-2.4, -1.7)):
+        m.rod((-3.45, -1.7, 4.4), (x, y, 0.05), 0.01, "galv", 3)
+    m.cable((-3.4, -1.65, 4.0), (-2.9, -0.7, 2.5), 0.3, 0.018, 2)
+    # Washing, a bench, a crate of jars.
+    m.cable((-2.95, -1.0, 2.35), (-0.9, -1.0, 2.45), 0.14, 0.008)
+    for x, c in ((-2.5, "cloth_red"), (-1.9, "cloth_cream"), (-1.35, "tarp_blue")):
+        m.quad((x - 0.2, -1.0, 1.72), (x + 0.2, -1.0, 1.75), (x + 0.2, -1.0, 2.28), (x - 0.2, -1.0, 2.27), c, True)
+    m.box((-1.6, -1.6, 0.42), (1.3, 0.35, 0.07), "wood", 0.01)
+    for x in (-2.1, -1.1):
+        m.box((x, -1.6, 0.2), (0.1, 0.3, 0.4), "gunmetal", 0)
+    m.sign("graffiti_3", (-0.55, -0.73, 0.85), width=0.9, housing=None, power=0)
+    m.fan_unit((-2.93, 1.2, 1.6), 0.9, "-x")
+    scrub(m, [(3.7, -2.4), (1.0, -2.7), (-2.0, -2.6), (-3.7, 2.6), (3.6, 2.7)], 0.45)
+    m.light((0.7, -1.5, 2.0), "warm", 1.5, 6.0)
+    return m.pop()
+
+
+def barn():
+    m = model("barn", 311, grime=0.8)
+    m.push((4.0, 3.0, 0))
+    yard(m, -4.45, 4.45, -3.45, 3.45, "#453C30")
+    n = 12
+    arc = [(4.15, 0.0), (4.15, 1.6)]
+    for k in range(1, n):
+        a = k * math.pi / n
+        arc.append((4.15 * math.cos(a), 1.6 + 3.5 * math.sin(a) ** 0.85))
+    arc += [(-4.15, 1.6), (-4.15, 0.0)]
+    lengths = ((-2.7, -0.7), (-0.7, 1.2), (1.2, 3.2))
+    for i, ((xa, za), (xb, zb)) in enumerate(zip(arc, arc[1:])):
+        for j, (y0, y1) in enumerate(lengths):
+            surface = "corrugated_rust" if (i * 3 + j * 5) % 7 < 3 else ("corrugated" if (i + j) % 5 else "corrugated_green")
+            if i in (6, 7) and j == 1:
+                surface = "glass"  # a skylight of salvaged panes
+            m.quad((xa, y0, za), (xa, y1, za), (xb, y1, zb), (xb, y0, zb), surface)
+    for y in (-2.72, 3.22):
+        for (xa, za), (xb, zb) in zip(arc, arc[1:]):
+            m.rod((xa * 1.01, y, za + 0.03), (xb * 1.01, y, zb + 0.03), 0.07, "gunmetal", 5, cap=False)
+    for y, flip in ((-2.62, False), (3.12, True)):
+        pts = [(x * 0.99, y, z * 0.99) for x, z in arc]
+        for a, b in zip(pts, pts[1:]):
+            ring = [(0, y, 0.0), b, a]
+            tri(m, ring[::-1] if flip else ring, "#7A6248", nk.WOOD)
+    for x in (-3.3, -2.5, 2.5, 3.3):
+        m.box((x, -2.66, 1.5), (0.09, 0.07, 3.0), "rust", 0)
+    # The big door, one leaf slid half off its rail; lamp light and bales inside.
+    m.box((0.0, -2.66, 1.55), (3.0, 0.04, 3.1), "black", 0)
+    m.box((-1.65, -2.76, 1.55), (1.6, 0.09, 3.1), "wood", 0.02)
+    m.box((1.95, -2.82, 1.55), (1.6, 0.09, 3.1), "wood", 0.02, turn=(0, 3, 0))
+    for x, roll in ((-1.65, 0), (1.95, 3)):
+        for a in (-28, 28):
+            m.box((x, -2.86, 1.55), (0.1, 0.04, 3.0), "gunmetal", 0, turn=(0, a + roll, 0))
+    m.box((0.15, -2.78, 3.2), (5.4, 0.12, 0.12), "gunmetal", 0.02)
+    for x, z in ((-0.25, 0.3), (0.5, 0.3), (0.12, 0.85)):
+        m.box((x, -2.72, z), (0.7, 0.14, 0.52), "#A88E4E", 0.05)
+    lamp(m, 0.55, -2.68, 2.55, "amber", 1.3)
+    m.halo((0.3, -2.75, 1.4), 2.4, "amber", 0.13)
+    m.pool((0.2, -3.6, 0), 3.8, "amber", 0.26)
+    # Loft hatch, hoist beam and block.
+    m.box((0, -2.68, 4.05), (1.1, 0.07, 0.95), "wood", 0.02)
+    m.window((0, -2.73, 4.05), 0.8, 0.65, cells=(2, 1), light="amber", lit=0.8)
+    m.box((0, -3.1, 4.9), (0.14, 1.0, 0.16), "gunmetal", 0.02)
+    m.rod((0, -3.5, 4.85), (0, -3.5, 3.6), 0.012, "rubber", 4)
+    m.box((0, -3.5, 3.5), (0.16, 0.12, 0.2), "paint_yellow", 0.02)
+    m.sign("shop_parts", (-2.95, -2.7, 2.6), width=1.4, power=0.7)
+    m.sign("poster_kestrel", (3.0, -2.68, 1.5), width=0.7, housing=None, power=0)
+    # Gear against the walls, vents on the ridge.
+    for y in (-1.2, 1.4):
+        m.cyl((0, y, 5.2), 0.32, 0.34, "galv", sides=10)
+        m.cyl((0, y, 5.45), 0.45, 0.18, "gunmetal", sides=10, top=0.05)
+    tank(m, -3.85, -3.05, 0, 0.36, 1.0, "paint_orange")
+    tyre(m, (3.55, -2.95, 0.55), 0.55, 0.12)
+    tyre(m, (4.0, -3.2, 0.4), 0.4, 0.1)
+    m.pipe([(3.9, -2.7, 0.0), (3.9, -2.7, 1.9), (3.3, -2.7, 3.6)], 0.05, "rust", 6)
+    scrub(m, [(-4.3, -3.2), (-2.4, -3.3), (2.7, -3.3), (4.3, -2.6)], 0.5)
+    return m.pop()
+
+
+def greenhouse():
+    m = model("greenhouse", 313, grime=0.6)
+    m.push((3.5, 2.0, 0))
+    m.box((0, 0, 0.06), (7.9, 4.9, 0.12), "concrete_dark", 0.02)
+    w, d, eave, ridge = 3.8, 2.25, 2.3, 3.6
+    for y, h in ((-d, 0.42), (d, 0.75)):
+        for x0, x1 in ((-w, -0.65), (0.65, w)):
+            m.box(((x0 + x1) / 2, y, h / 2 + 0.1), (x1 - x0, 0.2, h), "brick", 0.02)
+    m.box((0, d, 0.47), (1.3, 0.2, 0.75), "brick", 0.02)
+    for x in (-w, w):
+        m.box((x, 0, 0.35), (0.2, 2 * d, 0.5), "brick", 0.02)
+    xs = [-w + i * (2 * w / 6) for i in range(7)]
+    for x in xs:
+        for y in (-d, d):
+            m.rod((x, y, 0.1), (x, y, eave), 0.045, "galv", 5)
+            m.rod((x, y, eave), (x, 0, ridge), 0.04, "galv", 5)
+    for y, z in ((-d, eave), (d, eave), (0, ridge), (-d / 2, (eave + ridge) / 2), (d / 2, (eave + ridge) / 2), (-d, 1.55), (d, 1.55)):
+        if y == -d and z == 1.55:
+            for a, b in ((-w, -0.65), (0.65, w)):
+                m.rod((a, y, z), (b, y, z), 0.028, "galv", 4)
+        else:
+            m.rod((-w, y, z), (w, y, z), 0.035, "galv", 4)
+    # Glass where it survives: the back, the back slope and the ends. The front stands open to the eye.
+    for i, (a, b) in enumerate(zip(xs, xs[1:])):
+        if i != 4:
+            m.quad((a, d, 0.85), (b, d, 0.85), (b, d, eave), (a, d, eave), "#547078", True)
+        if i not in (1, 4):
+            m.quad((a, d, eave), (b, d, eave), (b, d / 2, (eave + ridge) / 2), (a, d / 2, (eave + ridge) / 2), "#547078", True)
+        if i == 5:
+            m.quad((a, -d, eave), (b, -d, eave), (b, -d / 2, (eave + ridge) / 2), (a, -d / 2, (eave + ridge) / 2), "#547078", True)
+    m.quad((xs[4], d - 0.1, 0.85), (xs[5], d - 0.3, 0.9), (xs[5], d - 0.1, 1.4), (xs[4], d, 1.9), "tarp_blue", True)
+    for x in (-w, w):
+        m.quad((x, 0, eave), (x, d, eave), (x, d, eave + 0.02), (x, 0, ridge), "#547078", True)
+        m.rod((x, -d, eave), (x, d, eave), 0.035, "galv", 4)
+    # Beds, stakes and what grows in them.
+    for x in (-2.35, 2.35):
+        for y in (-1.15, 0.95):
+            m.box((x, y, 0.37), (2.5, 0.9, 0.5), "wood", 0.03)
+            m.box((x, y, 0.63), (2.36, 0.76, 0.05), "soil", 0)
+            for i in range(5):
+                px = x - 0.92 + i * 0.46 + m.rng.uniform(-0.05, 0.05)
+                tall = y > 0
+                r = m.rng.uniform(0.19, 0.27)
+                blob(m, (px, y, 0.8 + (0.3 if tall else 0)), (r, r, r * (2.0 if tall else 0.9)), ("#9BBE62", "#66884A", "#35503A"), 0.35)
+                if tall:
+                    m.rod((px, y, 0.65), (px, y, 1.75), 0.015, "wood", 3)
+                    if i % 2:
+                        gem(m, (px + 0.08, y - 0.24, 1.0), 0.06, "plastic_red", 1.0)
+    # Grow bars on chains, the pump, the barrel, the keeper's terminal.
+    for x in (-2.35, 2.35):
+        for y in (-1.15, 0.95):
+            m.box((x, y, 2.06), (2.2, 0.22, 0.09), "gunmetal", 0.02)
+            m.box((x, y, 2.0), (2.05, 0.14, 0.03), "glow:green*3", 0)
+            for s in (-0.9, 0.9):
+                m.rod((x + s, y, 2.1), (x + s, y * 0.9, 2.75), 0.008, "black", 3)
+        m.pool((x, -0.1, 0.14), 3.2, "green", 0.2)
+        m.halo((x, -1.3, 1.5), 2.2, "green", 0.09)
+    door(m, -0.62, -d - 0.02, 0.1, "paint_teal", 0.04, 2.1)
+    m.box((-1.05, -d - 0.45, 1.05), (0.75, 0.07, 2.0), "paint_teal", 0.02, turn=(0, 0, 38))
+    tank(m, 0.0, 1.55, 0.1, 0.45, 1.3)
+    m.pipe([(0.0, 1.1, 0.5), (0.0, 0.2, 0.2), (-1.0, 0.2, 0.2)], 0.05, "copper", 6)
+    m.box((0.4, -d - 0.02, 1.0), (0.12, 0.12, 1.8), "gunmetal", 0.01)
+    m.sign("screen_bars", (0.4, -d - 0.09, 1.55), width=0.42, power=1.1, depth=0.08)
+    m.sign("shop_general", (0.0, -d - 0.1, 2.52), width=1.7, power=0.6)
+    m.box((3.25, -2.35, 0.35), (0.6, 0.25, 0.45), "plastic_black", 0.03)
+    m.cable((3.25, -2.35, 0.55), (3.8, -2.25, 2.3), -0.1, 0.02)
+    m.box((3.25, -2.49, 0.45), (0.04, 0.02, 0.04), "pulse:green*3", 0)
+    scrub(m, [(-3.7, -2.4), (-2.0, -2.4), (2.0, -2.4), (3.8, 0.3)], 0.32)
+    m.light((0, -0.3, 2.1), "green", 1.1, 6.0)
+    return m.pop()
+
+
+# -- the suburbs: one house, sold three times over ----------------------------------------------------------------------
+def siding(m, x0, x1, y, z0, z1, colour="#2C3234"):
+    z = z0 + 0.3
+    while z < z1:
+        m.box(((x0 + x1) / 2, y - 0.012, z), (x1 - x0, 0.012, 0.025), colour, 0)
+        z += 0.34
+
+
+def lawn(m, dead="#7E7047"):
+    yard(m, -3.95, 3.95, -3.45, 3.45, "#4F4632")
+    for y in (-3.15, -2.6, -2.05):
+        m.box((-0.3, y, 0.035), (0.85, 0.42, 0.04), "concrete", 0, turn=(0, 0, m.rng.uniform(-5, 5)))
+    for i in range(18):
+        x, y = m.rng.uniform(-3.7, 3.7), m.rng.uniform(-3.3, -1.9)
+        if abs(x + 0.3) > 0.7:
+            tuft(m, x, y, 3, 0.16, 0.11, "#5C5034", dead, 0.05)
+
+
+def mailbox_drone(m, x, y, colour, flag="paint_red", downed=False):
+    """The Home Owners' Delight mailbox: a post, a box and its own little drone."""
+    m.box((x, y, 0.55), (0.09, 0.09, 1.1), "paint_white", 0.01)
+    m.box((x, y, 1.2), (0.42, 0.56, 0.26), colour, 0.06)
+    m.cyl((x, y, 1.33), 0.21, 0.56, colour, "y", 10)
+    m.box((x, y - 0.29, 1.2), (0.3, 0.02, 0.2), "galv", 0)
+    m.box((x + 0.23, y - 0.05, 1.45), (0.02, 0.16, 0.14), flag, 0)
+    z = 0.1 if downed else 1.82
+    dx = x + (0.55 if downed else 0.0)
+    m.box((dx, y, z), (0.22, 0.22, 0.12), "composite", 0.04)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.rod((dx, y, z), (dx + sx * 0.22, y + sy * 0.18, z + 0.04), 0.015, "gunmetal", 4)
+            m.cyl((dx + sx * 0.22, y + sy * 0.18, z + 0.07), 0.11, 0.012, "paint_grey", sides=8)
+    if not downed:
+        m.box((dx, y - 0.12, z), (0.05, 0.02, 0.04), "pulse:cyan*3", 0)
+        m.rod((x, y, 1.53), (dx, y, z - 0.06), 0.012, "galv", 4)
+
+
+def shell(m, body, trim, windows, lit_door=True, roof="paint_red", caved=False):
+    """The catalogue house: gabled box left, garage right, two windows and a door. `windows` is the share lit in each."""
+    m.box((-1.0, 0.6, 0.1), (4.9, 3.9, 0.2), "concrete", 0.04)
+    m.box((-1.0, 0.6, 1.6), (4.6, 3.6, 2.8), body, 0.04)
+    siding(m, -3.3, 1.3, -1.2, 0.2, 3.0)
+    for x in (-3.3, 1.3):
+        m.box((x, -1.2, 1.6), (0.13, 0.08, 2.82), trim, 0.01)
+    y0, y1 = -1.2, 2.4
+    if caved:
+        gable(m, -3.3, -0.85, y0, y1, 3.0, 1.45, roof, body, 0.3)
+    else:
+        gable(m, -3.3, 1.3, y0, y1, 3.0, 1.45, roof, body, 0.3)
+    for i, lit in enumerate(windows):
+        x = -2.4 if i == 0 else 0.35
+        m.window((x, -1.23, 1.6), 1.25, 1.1, cells=(2, 2), lit=lit)
+        m.box((x, -1.3, 0.98), (1.45, 0.16, 0.07), trim, 0.01)
+        for s in (-1, 1):
+            m.box((x + s * 0.82, -1.25, 1.6), (0.24, 0.05, 1.18), trim, 0.01)
+    door(m, -1.0, -1.22, 0.2, trim)
+    m.halo((-1.0, -1.45, 2.3), 2.6, "warm", 0.14)
+    m.box((-1.0, -1.45, 2.72), (1.6, 0.6, 0.09), trim, 0.02, turn=(12, 0, 0))
+    # Garage.
+    m.box((2.55, 0.3, 1.25), (2.5, 3.0, 2.5), body, 0.04)
+    m.box((2.55, 0.3, 2.57), (2.75, 3.3, 0.14), "gunmetal", 0.02)
+    siding(m, 1.35, 3.75, -1.2, 2.25, 2.5)
+    m.box((2.55, -1.22, 1.05), (2.0, 0.05, 2.1), "paint_white", 0.01)
+    for z in (0.45, 0.95, 1.45, 1.95):
+        m.box((2.55, -1.255, z), (1.96, 0.012, 0.03), "paint_grey", 0)
+    m.box((-2.8, 1.6, 4.4), (0.45, 0.45, 1.2), "brick", 0.03)
+
+
+def shingles(m, xs, lost=()):
+    """Solar shingles on the front slope."""
+    a = math.degrees(math.atan2(1.45, 1.8))
+    for row, t in enumerate((0.3, 0.68)):
+        for i, x in enumerate(xs):
+            if (row, i) in lost:
+                continue
+            y, z = on_slope(-1.2, 2.4, 3.0, 1.45, t, 0.16)
+            solar(m, x, y, z, 0.86, 0.78, a)
+
+
+def suburb_a():
+    """Mint. Boarded and sandbagged, a lookout nailed to the garage."""
+    m = model("suburb_a", 331, grime=0.7)
+    m.push((3.5, 3.0, 0))
+    lawn(m)
+    shell(m, "#A6D6BC", "#E4DEC4", (0.0, 0.8))
+    shingles(m, (-2.75, -1.8, -0.85, 0.1, 0.75), ((1, 1), (0, 3)))
+    for z, roll in ((1.95, 8), (1.55, -12), (1.2, 4)):
+        m.box((-2.4, -1.36, z), (1.55, 0.05, 0.2), "wood", 0.01, turn=(0, roll, 0))
+    for row in range(3):
+        for i in range(5 - row):
+            m.box((-0.1 + i * 0.46 + row * 0.23, -1.75, 0.13 + row * 0.19), (0.44, 0.34, 0.2), "cloth_cream", 0.08)
+    # The lookout: scaffold, plank floor, shield of road signs, a lamp.
+    for x in (1.6, 3.5):
+        for y in (-0.6, 1.2):
+            m.rod((x, y, 2.6), (x, y, 4.0), 0.045, "galv", 5)
+    m.box((2.55, 0.3, 4.0), (2.2, 2.1, 0.1), "wood", 0.02)
+    m.box((2.1, -0.72, 4.42), (1.1, 0.07, 0.75), "paint_green", 0.01, turn=(0, 5, 0))
+    m.box((3.2, -0.72, 4.35), (0.95, 0.07, 0.65), "paint_yellow", 0.01, turn=(0, -7, 0))
+    m.sign("hazard", (3.2, -0.77, 4.4), width=0.7, housing=None, power=0)
+    m.sign("way_market", (2.1, -0.77, 4.45), width=0.85, housing=None, power=0)
+    for x in (1.6, 3.5):
+        m.rod((x, 1.2, 4.0), (x, 1.2, 5.2), 0.04, "galv", 5)
+    m.box((2.55, 0.9, 5.22), (2.3, 1.2, 0.05), "tarp_orange", 0.01, turn=(10, 0, 0))
+    m.box((3.45, -0.6, 5.0), (0.24, 0.2, 0.18), "gunmetal", 0.03)
+    m.box((3.45, -0.71, 5.0), (0.16, 0.02, 0.11), "glow:warm*4", 0)
+    m.rod((3.45, -0.6, 4.0), (3.45, -0.6, 4.95), 0.03, "galv", 4)
+    m.halo((3.45, -0.85, 5.0), 1.1, "warm", 0.25)
+    for i in range(7):
+        m.box((3.82, -0.9, 0.3 + i * 0.55), (0.04, 0.4, 0.04), "galv", 0)
+    # Wire across the front.
+    for x in (-3.8, -2.5, -1.2, 1.1, 2.4, 3.7):
+        m.rod((x, -2.4, 0), (x, -2.4, 0.8), 0.035, "rust", 5)
+    for a, b in ((-3.8, -1.2), (1.1, 3.7)):
+        for z in (0.45, 0.72):
+            m.cable((a, -2.4, z), (b, -2.4, z), 0.06, 0.012, 1, "galv")
+    mailbox_drone(m, -1.35, -3.1, "#A6D6BC", downed=True)
+    lamp(m, -0.3, -1.2, 2.2, size=0.9)
+    m.pool((-0.6, -2.1, 0), 2.6, "warm", 0.2)
+    m.sign("sticker_no", (-1.0, -1.3, 1.75), width=0.4, housing=None, power=0)
+    scrub(m, [(-3.7, 2.8), (3.8, 2.4), (-3.6, -1.6)], 0.5)
+    return m.pop()
+
+
+def suburb_b():
+    """Peach. The roof fell in years ago; a tree and a tarp have moved in."""
+    m = model("suburb_b", 337, grime=0.7)
+    m.push((3.5, 3.0, 0))
+    lawn(m, "#8E7C4C")
+    shell(m, "#E6AE96", "#AFCBD8", (0.0, 1.0), caved=True)
+    shingles(m, (-2.75, -1.8), ((1, 1),))
+    m.box((0.9, -0.3, 3.3), (1.3, 1.9, 0.1), "paint_red", 0.01, turn=(34, -22, 10))
+    m.box((-0.3, 0.4, 3.1), (1.2, 1.5, 0.1), "paint_red", 0.01, turn=(-20, 26, -15))
+    for x0, x1, z in ((-0.85, 0.4, 4.3), (-0.85, 1.3, 3.4)):
+        m.rod((x0, 0.6, z), (x1, -0.9, z - 0.7), 0.06, "wood", 5)
+    limb(m, [(0.3, 1.0, 0.2), (0.5, 0.9, 2.6), (0.25, 0.8, 4.4)], 0.2, 0.08, BARK, 6)
+    for x, y, z, r in ((0.2, 0.7, 4.9, 0.9), (1.1, 0.5, 4.2, 0.65), (-0.5, 1.0, 4.3, 0.55)):
+        limb(m, [(0.4, 0.9, 3.4), (x, y, z - 0.2)], 0.07, 0.025, BARK, 4)
+        clump(m, (x, y, z), r, LEAF, 0.7, 6)
+    m.quad((-3.45, -1.5, 3.05), (-1.9, -1.55, 3.0), (-1.8, -0.2, 4.2), (-3.45, -0.1, 4.28), "tarp_blue", True)
+    for x, y in ((-3.3, -1.35), (-2.1, -1.4), (-2.3, -0.3)):
+        m.box((x, y, 3.22 + (y + 1.4) * 0.82), (0.24, 0.3, 0.12), "brick", 0.02)
+    m.box((-2.4, -1.34, 1.6), (1.4, 0.04, 1.2), "black", 0)
+    m.quad((-3.0, -1.37, 1.0), (-2.45, -1.37, 1.05), (-2.75, -1.4, 2.2), (-3.05, -1.37, 2.15), "cloth_cream", True)
+    m.sign("graffiti_0", (2.55, -1.27, 1.2), width=1.5, housing=None, power=0)
+    m.sign("poster_missing", (1.15, -1.25, 1.5), width=0.3, housing=None, power=0)
+    # A dead runabout on blocks in the drive.
+    m.box((2.5, -2.4, 0.55), (1.9, 1.05, 0.45), "paint_teal", 0.16)
+    m.box((2.35, -2.4, 0.98), (1.0, 0.95, 0.42), "paint_teal", 0.14)
+    m.box((2.35, -2.89, 1.0), (0.8, 0.03, 0.26), "glass", 0)
+    for x in (1.85, 3.15):
+        m.box((x, -2.4, 0.16), (0.3, 0.9, 0.3), "concrete", 0.02)
+    tyre(m, (3.15, -2.98, 0.5), 0.27, 0.07)
+    tuft(m, 1.5, -2.6, 8, 0.6, 0.25, "#4A4A2E", "#9A8E58")
+    mailbox_drone(m, -1.35, -3.1, "#E6AE96", "paint_yellow", downed=True)
+    lamp(m, 0.0, -1.2, 2.25, "amber", 0.7)
+    shrub(m, [(-3.3, -1.6, 0.35, 0.45), (-2.75, -1.65, 0.2, 0.3), (3.6, 2.2, 0.4, 0.4)], BUSH, 8)
+    return m.pop()
+
+
+def suburb_c():
+    """Butter yellow, still pretending: shutters, cameras, its own power and a perfect plastic lawn square."""
+    m = model("suburb_c", 347, grime=0.35)
+    m.push((3.5, 3.0, 0))
+    lawn(m)
+    shell(m, "#EAD78C", "#9CCBC2", (1.0, 0.6))
+    shingles(m, (-2.75, -1.8, -0.85, 0.1, 0.75))
+    # Steel shutters half down.
+    for x in (-2.4, 0.35):
+        m.box((x, -1.34, 2.3), (1.42, 0.14, 0.22), "galv", 0.02)
+        for i in range(2):
+            m.box((x, -1.32, 2.1 - i * 0.16), (1.3, 0.04, 0.14), "gunmetal", 0)
+    # The square of lawn that is still perfect, with its little fence.
+    flat(m, -3.55, -3.2, -1.7, -1.9, 0.04, "#3F7A4A", nk.CLOTH)
+    for i in range(7):
+        for y in (-3.25, -1.85):
+            m.box((-3.55 + i * 0.31, y, 0.24), (0.09, 0.05, 0.42), "paint_white", 0.01)
+    for x in (-3.3, -2.0):
+        flower(m, x, -2.9, 0.3, "#D46A8A", 0.09)
+        flower(m, x + 0.25, -2.75, 0.24, "#E2B93A", 0.08)
+    gnome(m, (-2.65, -2.45, 0.03), 0.8)
+    # A welcome board that will not stop smiling.
+    m.box((3.3, -2.9, 0.6), (0.1, 0.1, 1.2), "gunmetal", 0.01)
+    m.sign("poster_concord", (3.3, -2.98, 1.45), width=0.75, power=1.1, depth=0.09)
+    # Cameras, floodlight, generator, tank, mast.
+    for x, y, z in ((-3.35, -1.35, 2.85), (3.7, -1.3, 2.75)):
+        m.box((x, y - 0.05, z), (0.2, 0.32, 0.17), "composite", 0.03, turn=(20, 0, 0))
+        m.box((x, y - 0.22, z - 0.07), (0.09, 0.02, 0.07), "pulse:red*4", 0)
+    m.box((1.45, -1.32, 2.95), (0.4, 0.14, 0.24), "gunmetal", 0.03)
+    m.box((1.45, -1.4, 2.93), (0.32, 0.02, 0.16), "glow:white*3", 0)
+    m.halo((1.45, -1.55, 2.9), 1.0, "white", 0.2)
+    m.pool((2.4, -2.3, 0), 3.0, "white", 0.14)
+    tank(m, 3.2, 1.15, 2.64, 0.45, 0.9, "paint_white")
+    m.rod((1.75, 1.5, 2.6), (1.75, 1.5, 5.4), 0.035, "galv", 5)
+    for i, z in enumerate((5.35, 5.05, 4.75)):
+        m.box((1.75, 1.5, z), (0.8 - i * 0.14, 0.03, 0.03), "galv", 0)
+    m.box((3.55, -1.55, 0.35), (0.6, 0.5, 0.7), "paint_red", 0.05)
+    m.vent((3.55, -1.82, 0.4), (0.4, 0.35))
+    m.cable((3.5, -1.5, 0.7), (1.5, -1.3, 2.85), -0.15, 0.018)
+    lamp(m, -0.3, -1.2, 2.2, size=0.8)
+    m.pool((-0.6, -2.0, 0), 2.4, "warm", 0.2)
+    mailbox_drone(m, -1.25, -3.1, "#EAD78C")
+    shrub(m, [(-3.4, 2.9, 0.35, 0.4), (0.9, -1.5, 0.22, 0.26)], BUSH, 7)
+    return m.pop()
+
+
+# -- farm things ---------------------------------------------------------------------------------------------------------
+def windpump():
+    m = model("windpump", 353, grime=0.6)
+    m.push((1.0, 1.0, 0))
+    top = 9.8
+    feet = [(-1.25, -1.25), (1.25, -1.25), (1.25, 1.25), (-1.25, 1.25)]
+    at = lambda i, t: Vector((feet[i][0] * (1 - 0.82 * t), feet[i][1] * (1 - 0.82 * t), top * t))
+    for i in range(4):
+        m.box((feet[i][0], feet[i][1], 0.1), (0.4, 0.4, 0.2), "concrete", 0.04)
+        m.rod(at(i, 0), at(i, 1), 0.065, "galv", 5)
+    for level in (0.0, 0.27, 0.52, 0.76):
+        for i in range(4):
+            j = (i + 1) % 4
+            m.rod(at(i, level + 0.24), at(j, level + 0.24), 0.028, "rust", 4)
+            m.rod(at(i, level + (0.02 if (i + int(level * 4)) % 2 else 0.24)), at(j, level + (0.24 if (i + int(level * 4)) % 2 else 0.02)),
+                  0.022, "gunmetal", 4)
+    m.box((0, 0, top + 0.05), (0.75, 0.75, 0.1), "wood", 0.02)
+    m.box((0, 0, top + 0.5), (0.4, 0.6, 0.45), "paint_red", 0.07)
+    hub = Vector((0, -0.55, top + 0.62))
+    m.cyl(hub, 0.2, 0.25, "gunmetal", "y", 8)
+    spokes = 14
+    for k in range(spokes):
+        a = k * TAU / spokes
+        if k in (4, 5):
+            m.rod(hub, hub + Vector((math.cos(a), 0, math.sin(a))) * 1.0, 0.02, "rust", 4)
+            continue
+        p = lambda ang, r: hub + Vector((math.cos(ang) * r, -0.05, math.sin(ang) * r))
+        two(m, [p(a - 0.05, 0.4), p(a + 0.05, 0.4), p(a + 0.17, 1.85), p(a - 0.13, 1.85)], "#A9ADA8" if k % 7 else "#A8552E", nk.MATTE)
+    for r in (0.75, 1.65):
+        for k in range(spokes):
+            a, b = k * TAU / spokes, (k + 1) * TAU / spokes
+            m.rod(hub + Vector((math.cos(a) * r, 0, math.sin(a) * r)), hub + Vector((math.cos(b) * r, 0, math.sin(b) * r)), 0.022, "galv", 3, cap=False)
+    m.rod((0, 0.2, top + 0.55), (0, 1.7, top + 0.7), 0.04, "galv", 5)
+    m.quad((0, 1.15, top + 0.35), (0, 2.15, top + 0.2), (0, 2.15, top + 1.45), (0, 1.15, top + 1.05), "paint_red", True)
+    m.rod((0, 0, 0), (0, 0, top + 0.4), 0.03, "steel", 5)
+    tank(m, 0.45, 0.45, 0, 0.6, 1.2, "corrugated")
+    m.pipe([(0, 0, 1.5), (0.45, 0.45, 1.55)], 0.045, "copper", 6)
+    m.box((-0.55, -0.75, 0.22), (1.1, 0.45, 0.38), "galv", 0.04)
+    flat(m, -1.05, -0.92, -0.05, -0.58, 0.42, "#24484A", nk.GLASS)
+    m.pipe([(0, 0, 0.8), (-0.4, -0.7, 0.75), (-0.4, -0.75, 0.55)], 0.035, "copper", 6)
+    m.box((0, -0.45, 4.9), (0.16, 0.14, 0.18), "gunmetal", 0.02)
+    m.box((0, -0.54, 4.9), (0.08, 0.02, 0.09), "pulse:amber*4", 0)
+    scrub(m, [(-1.3, -0.3), (1.2, -0.8), (-0.9, 1.3), (1.3, 0.9)], 0.45)
+    return m.pop()
+
+
+def wind_turbine():
+    m = model("wind_turbine", 359, grime=0.6)
+    m.push((1.0, 1.0, 0))
+    m.cyl((0, 0, 0.25), 1.35, 0.5, "concrete", sides=10)
+    m.lathe((0, 0, 0.5), [(0.62, 0), (0.55, 3.0), (0.45, 8.0), (0.3, 16.5)], "composite", 10)
+    for z in (3.5, 8.5, 13.0):
+        m.lathe((0, 0, z), [(0.58 - z * 0.019, 0), (0.575 - z * 0.019, 0.3)], "rust", 10)
+    turbine(m, 0, 0, 16.4, 1.1, 6.8, (88, 208, 328), broken=2, mast_r=0.28, width=0.19)
+    m.box((0, 0.5, 18.0), (0.14, 0.14, 0.14), "pulse:red*6", 0)
+    m.halo((0, 0.3, 18.05), 1.2, "red", 0.25)
+    door(m, 0, -0.63, 0.5, "paint_grey", 0.62, 1.7)
+    for i in range(34):
+        m.box((0.0, 0.6 - i * 0.004, 0.9 + i * 0.4), (0.34, 0.05, 0.035), "galv", 0)
+    m.box((0.95, -0.6, 0.95), (0.55, 0.4, 0.9), "paint_grey", 0.04)
+    m.box((1.05, -0.81, 1.2), (0.05, 0.02, 0.05), "pulse:green*4", 0)
+    m.sign("sticker_volt", (0.9, -0.815, 0.9), width=0.26, housing=None, power=0)
+    m.cable((0.95, -0.4, 1.4), (0.35, -0.45, 3.0), -0.1, 0.03, 2)
+    m.cable((1.1, -0.65, 0.55), (1.45, -1.4, 0.05), 0.0, 0.04)
+    m.sign("graffiti_2", (0, -0.645, 3.0), width=0.8, housing=None, power=0)
+    # The piece that came off.
+    m.push((-0.5, -1.2, 0.56), (8, 0, 12))
+    two(m, [(-0.8, -0.2, -0.02), (0.9, 0.05, 0.05), (1.2, 0.3, -0.02), (-0.5, 0.35, 0.02)], "#AEB1AA", nk.MATTE)
+    m.pop()
+    scrub(m, [(-1.3, -0.4), (1.3, 0.6), (-0.6, 1.35), (0.4, -1.35)], 0.5)
+    return m.pop()
+
+
+def silo_grain():
+    m = model("silo_grain", 367, grime=0.8)
+    m.push((1.5, 1.5, 0))
+    m.box((0, 0, 0.1), (3.9, 3.9, 0.2), "concrete_dark", 0.03)
+    for x, y, r, h, body, roof in ((-0.6, 0.45, 1.3, 5.6, "corrugated", "galv"), (1.15, -0.2, 0.75, 4.0, "corrugated_rust", "rust")):
+        m.cyl((x, y, h / 2 + 0.2), r, h, body, sides=16)
+        for k in range(1, 4):
+            m.cyl((x, y, 0.2 + h * k / 3.6), r + 0.035, 0.07, "gunmetal", sides=16, cap=False)
+        m.cyl((x, y, h + 0.55), r + 0.1, 0.7, roof, sides=16, top=r * 0.18)
+        m.cyl((x, y, h + 1.0), r * 0.2, 0.22, "gunmetal", sides=8)
+    for z in [0.5 + i * 0.32 for i in range(17)]:
+        m.box((-0.95, -0.82 - 0.07, z), (0.34, 0.04, 0.035), "galv", 0)
+    for x in (-1.13, -0.77):
+        m.rod((x, -0.9, 0.2), (x, -0.9, 6.1), 0.025, "galv", 4)
+    # The auger up to the big one, and a hopper feeding sacks.
+    m.pipe([(0.2, -1.55, 0.6), (-0.4, -0.6, 6.1), (-0.6, 0.35, 6.7)], 0.13, "paint_yellow", 8)
+    m.box((0.25, -1.55, 0.55), (0.6, 0.6, 0.45), "paint_yellow", 0.04)
+    for x in (0.9, 1.6):
+        for y in (-1.6, -1.1):
+            m.rod((x, y, 0.2), (x, y, 1.4), 0.035, "galv", 4)
+    m.cyl((1.25, -1.35, 1.6), 0.12, 0.6, "rust", sides=8, top=0.5)
+    m.pipe([(1.25, -1.35, 1.9), (1.15, -0.95, 2.6)], 0.1, "rust", 8)
+    for x, y, z, t in ((1.25, -1.35, 0.42, 0), (-1.55, -1.45, 0.42, 20), (-1.2, -1.65, 0.36, -30), (-1.4, -1.5, 0.82, 8)):
+        m.box((x, y, z), (0.55, 0.36, 0.42), "cloth_cream", 0.13, turn=(0, 0, t))
+    m.sign("hazard", (-0.2, -0.87, 1.5), width=0.8, housing=None, power=0, tilt=0)
+    m.sign("poster_moss", (1.15, -0.97, 2.0), width=0.55, housing=None, power=0)
+    lamp(m, -0.25, -0.86, 2.4, "amber", 1.1)
+    m.pool((-0.3, -1.6, 0.2), 2.6, "amber", 0.22)
+    m.box((1.15, -0.2, 5.4), (0.12, 0.12, 0.12), "pulse:green*4", 0)
+    scrub(m, [(-1.8, 1.6), (1.75, 1.5), (-1.85, -0.6)], 0.5)
+    return m.pop()
+
+
+def scarecrow():
+    """A retired service android, crucified on a fence post and still twitching one eye."""
+    m = model("scarecrow", 373)
+    m.rod((0, 0.08, 0), (0.03, 0.08, 1.9), 0.06, "wood", 6)
+    m.rod((-0.78, 0.07, 1.55), (0.8, 0.07, 1.62), 0.04, "wood", 5)
+    m.box((0.02, -0.03, 1.33), (0.42, 0.22, 0.52), "composite", 0.08, turn=(0, 4, 0))
+    m.box((0.02, -0.15, 1.38), (0.2, 0.03, 0.2), "black", 0, turn=(0, 4, 0))
+    m.box((0.05, -0.17, 1.4), (0.05, 0.02, 0.05), "pulse:amber*3", 0)
+    m.box((0.02, -0.02, 0.99), (0.26, 0.18, 0.14), "gunmetal", 0.03)
+    m.box((0.05, -0.03, 1.82), (0.27, 0.25, 0.3), "composite", 0.09, turn=(0, 14, 0))
+    m.box((0.05, -0.16, 1.82), (0.22, 0.02, 0.09), "black", 0, turn=(0, 14, 0))
+    m.box((-0.0, -0.18, 1.835), (0.055, 0.02, 0.05), "flicker:red*5", 0)
+    m.halo((-0.0, -0.22, 1.835), 0.35, "red", 0.25)
+    for s in (-1, 1):
+        m.rod((s * 0.22, -0.02, 1.54), (s * 0.55, -0.01, 1.58), 0.05, "composite", 6)
+        m.ball((s * 0.56, -0.01, 1.58), 0.06, "gunmetal", 6, 4)
+        m.rod((s * 0.56, -0.01, 1.58), (s * 0.72, -0.01, 1.28 + 0.06 * s), 0.035, "gunmetal", 5)
+        for k in range(3):
+            m.cable((s * 0.72, -0.01, 1.28 + 0.06 * s), (s * (0.68 + 0.06 * k), -0.04, 1.02 + 0.05 * k + 0.06 * s), 0.02, 0.008, 1, "rubber", 3)
+    # One leg left, one trailing wires; a straw hat and a rag of a coat.
+    m.rod((-0.09, -0.03, 0.95), (-0.16, -0.08, 0.45), 0.055, "composite", 6)
+    m.rod((-0.16, -0.08, 0.45), (-0.1, -0.06, 0.08), 0.04, "gunmetal", 5)
+    for k in range(3):
+        m.cable((0.1, -0.03, 0.95), (0.14 + 0.06 * k, -0.08, 0.5 - 0.07 * k), 0.0, 0.01, 1, ["rubber", "copper", "plastic_red"][k], 3)
+    m.quad((-0.3, -0.16, 0.75), (-0.04, -0.17, 0.95), (-0.13, -0.16, 1.55), (-0.22, -0.1, 1.55), "cloth_red", True)
+    m.quad((0.26, -0.1, 1.56), (0.16, -0.16, 1.55), (0.12, -0.17, 1.02), (0.34, -0.14, 0.82), "cloth_red", True)
+    m.cyl((0.07, -0.03, 2.0), 0.3, 0.035, "#B99E5A", sides=10, turn=(0, 16, 0))
+    m.cyl((0.1, -0.03, 2.09), 0.16, 0.16, "#A88E4E", sides=8, top=0.1, turn=(0, 16, 0))
+    tuft(m, 0.1, -0.1, 6, 0.3, 0.2, "#4A3F2C", "#C0A668", 0.05)
+    tuft(m, -0.2, 0.18, 5, 0.24, 0.15, "#4A3F2C", "#C0A668", 0.05)
+    return m
+
+
+def round_bale(m, x, y, z, r, w, turn):
+    m.push((x, y, z), turn)
+    m.cyl((0, 0, 0), r, w, "#A98F4C", "x", 10)
+    for s in (-w * 0.28, w * 0.28):
+        m.cyl((s, 0, 0), r + 0.015, 0.06, "#4E5B52", "x", 10, cap=False)
+    for k, rr in enumerate((r * 0.72, r * 0.44, r * 0.18)):
+        for s in (-1, 1):
+            m.cyl((s * (w / 2 + 0.004 * (k + 1)), 0, 0), rr, 0.008, "#7E6832" if k % 2 == 0 else "#B89E5C", "x", 10)
+    m.pop()
+
+
+def hay_bales():
+    m = model("hay_bales", 379)
+    m.push((0.5, 0.5, 0))
+    round_bale(m, -0.35, 0.3, 0.55, 0.55, 0.9, 62)
+    round_bale(m, 0.5, 0.35, 0.55, 0.55, 0.85, 105)
+    round_bale(m, 0.06, 0.34, 1.45, 0.48, 0.85, 80)
+    for x, y, z, t in ((-0.3, -0.55, 0.22, 8), (0.5, -0.6, 0.22, -24), (-0.25, -0.55, 0.66, 26)):
+        m.box((x, y, z), (0.78, 0.46, 0.43), "#B29956", 0.07, turn=(0, 0, t))
+        for s in (-0.2, 0.2):
+            a = math.radians(t)
+            m.box((x + s * math.cos(a), y + s * math.sin(a), z), (0.04, 0.48, 0.45), "#4E5B52", 0, turn=(0, 0, t))
+    m.rod((0.55, -0.3, 0.05), (0.8, 0.0, 1.45), 0.025, "wood", 5)
+    for x in (0.73, 0.8, 0.87):
+        m.rod((0.8, 0.0, 1.45), (x, 0.04, 1.75), 0.012, "steel", 4)
+    scrub(m, [(-0.85, -0.6), (0.9, 0.0), (-0.7, 0.85)], 0.28)
+    tuft(m, 0.1, -0.85, 8, 0.12, 0.25, "#6A5634", "#C0A668", 0.05)
+    return m.pop()
+
+
+def beehive_server():
+    m = model("beehive_server", 383)
+    for x in (-0.28, 0.28):
+        for y in (-0.22, 0.22):
+            m.rod((x, y, 0), (x, y, 0.36), 0.025, "galv", 5)
+    m.box((0, 0, 0.72), (0.68, 0.56, 0.74), "paint_black", 0.04)
+    for i in range(4):
+        z = 0.45 + i * 0.17
+        m.box((0, -0.29, z), (0.58, 0.03, 0.14), "paint_grey" if i != 2 else "#B98A2E", 0)
+        if i != 2:
+            m.box((0.22, -0.31, z), (0.03, 0.01, 0.03), "%s*3" % ("pulse:green" if i else "glow:amber"), 0)
+            m.box((-0.08, -0.31, z), (0.26, 0.012, 0.035), "black", 0)
+    # The drawer they moved into: comb, and a slot of light.
+    m.box((-0.06, -0.315, 0.79), (0.34, 0.012, 0.035), "glow:amber*3", 0)
+    for i in range(7):
+        m.cyl((-0.2 + i * 0.065, -0.305, 0.72 + 0.02 * (i % 2)), 0.035, 0.04, "#D9A93C", "y", 6)
+    m.box((0, -0.34, 0.66), (0.5, 0.11, 0.025), "wood", 0)
+    m.box((0.02, 0.0, 1.17), (0.86, 0.72, 0.05), "corrugated_ochre", 0.01, turn=(9, 0, 5))
+    m.box((0.05, 0.05, 1.23), (0.3, 0.2, 0.08), "brick", 0.02, turn=(0, 0, 20))
+    m.cable((0.34, 0.2, 0.9), (0.44, 0.34, 0.02), 0.05, 0.015)
+    for i in range(10):
+        a = i * 2.4
+        gem(m, (math.cos(a) * (0.2 + 0.03 * i), -0.3 - 0.1 * abs(math.sin(a)), 0.7 + 0.35 * math.sin(a * 1.7)), 0.022, "#E0B23C", 0.8)
+    m.halo((0, -0.42, 0.75), 0.8, "amber", 0.16)
+    flower(m, -0.36, -0.3, 0.26, "#C9C6B4")
+    flower(m, 0.38, -0.24, 0.32, "#9A6A9E")
+    tuft(m, -0.3, 0.3, 6, 0.3, 0.15, "#424E39", "#8E9866")
+    return m
+
+
+def tractor_wreck():
+    m = model("tractor_wreck", 389, grime=0.6)
+    m.push((1.5, 1.0, 0))
+    m.box((0.05, 0, 0.78), (2.7, 0.75, 0.3), "gunmetal", 0.05)
+    m.box((-0.85, 0, 1.17), (1.45, 0.82, 0.55), "paint_orange", 0.14)
+    m.vent((-1.59, 0, 1.15), (0.6, 0.4), "-x")
+    m.vent((-0.95, -0.43, 1.18), (0.7, 0.32))
+    for y in (-0.22, 0.22):
+        m.box((-1.62, y, 1.33), (0.05, 0.15, 0.1), "black" if y > 0 else "glow:amber*2", 0)
+    m.rod((-0.4, 0.2, 1.4), (-0.4, 0.2, 2.45), 0.07, "rust", 8)
+    # The cab nobody ever needed: an open cage with a sensor crown.
+    for x in (0.25, 1.35):
+        for y in (-0.5, 0.5):
+            m.rod((x, y, 0.95), (x, y, 2.45), 0.045, "gunmetal", 5)
+    m.box((0.8, 0, 2.52), (1.4, 1.2, 0.13), "paint_orange", 0.05, turn=(0, 4, 0))
+    m.box((0.8, 0.42, 1.55), (1.1, 0.07, 0.9), "paint_orange", 0.03)
+    m.box((0.95, 0, 1.2), (0.45, 0.45, 0.1), "cloth_black", 0.04)
+    m.rod((0.45, 0, 2.55), (0.45, 0, 2.95), 0.04, "galv", 5)
+    m.cyl((0.45, 0, 3.02), 0.19, 0.16, "composite", sides=10)
+    m.box((0.45, -0.19, 3.02), (0.12, 0.02, 0.05), "pulse:amber*4", 0)
+    for y in (-0.72, 0.72):
+        tyre(m, (0.95, y, 0.85), 0.86, 0.19)
+        m.cyl((0.95, y, 0.85), 0.42, 0.18, "paint_yellow", "y", 10)
+        m.box((0.95, y, 1.78), (1.25, 0.42, 0.07), "paint_orange", 0.02)
+        for s, a in ((-0.74, -42), (0.74, 42)):
+            m.box((0.95 + s, y, 1.6), (0.45, 0.42, 0.07), "paint_orange", 0.02, turn=(0, a, 0))
+    tyre(m, (-1.25, -0.55, 0.45), 0.46, 0.13)
+    m.cyl((-1.25, -0.55, 0.45), 0.2, 0.12, "paint_yellow", "y", 8)
+    m.cyl((-1.25, 0.5, 0.46), 0.15, 0.2, "rust", "y", 8)  # the wheel that went
+    m.box((-1.25, 0.55, 0.18), (0.45, 0.45, 0.36), "brick", 0.02)
+    tyre(m, (-1.65, 0.95, 0.46), 0.46, 0.13)
+    # A plough blade, still hitched.
+    m.rod((1.3, 0, 0.75), (2.0, 0, 0.4), 0.06, "rust", 6)
+    for y in (-0.6, 0.0, 0.6):
+        m.prism([(1.85, 0.0), (2.35, 0.05), (2.15, 0.55)], 0.07, "rust", (0, y, 0), axis="y")
+    m.box((2.02, 0, 0.45), (0.14, 1.45, 0.12), "gunmetal", 0.02)
+    leaves_on(m, (-0.7, 0.15, 1.3), (0.7, 0.45, 0.25), 16, ["#6E8250", "#5C7046", "#81905C"], 0.15)
+    m.cable((-0.4, 0.2, 2.2), (0.3, -0.45, 1.3), 0.3, 0.02, 2, "plastic_black")
+    m.sign("sticker_union", (0.8, 0.375, 1.7), width=0.35, housing=None, power=0)
+    shrub(m, [(-1.55, -0.95, 0.2, 0.3), (1.9, 0.95, 0.3, 0.4)], BUSH, 7)
+    scrub(m, [(-0.3, -1.15), (0.3, 1.2), (1.95, -0.95), (-1.9, -0.2)], 0.55)
+    return m.pop()
+
+
+def irrigation_arm():
+    m = model("irrigation_arm", 397, grime=0.6)
+    m.push((3.5, 0.5, 0))
+    def tower(x, z, lean):
+        for y in (-0.8, 0.8):
+            m.rod((x, y, 0.35), (x + lean, 0, z), 0.05, "galv", 5)
+            tyre(m, (x, y, 0.36), 0.36, 0.1)
+            m.cyl((x, y, 0.36), 0.12, 0.14, "paint_yellow", "y", 8)
+        m.rod((x, -0.8, 0.4), (x, 0.8, 0.4), 0.05, "rust", 5)
+        m.box((x + lean * 0.5, 0, (z + 0.35) / 2), (0.34, 0.24, 0.3), "paint_grey", 0.04)
+        m.box((x + lean * 0.5, -0.13, (z + 0.35) / 2 + 0.08), (0.05, 0.02, 0.05), "pulse:green*3" if z > 2 else "glow:red*2", 0)
+    tower(-3.2, 2.5, 0.0)
+    tower(0.2, 2.5, 0.0)
+    tower(3.3, 1.15, 0.25)
+    span = [(-3.9, 2.45), (-3.2, 2.55), (-1.5, 2.85), (0.2, 2.55), (1.8, 2.5), (3.55, 1.2), (3.9, 0.9)]
+    m.pipe([(x, 0, z) for x, z in span], 0.085, "galv", 7)
+    for (xa, za), (xb, zb) in ((span[1], span[3]), (span[3], span[5])):
+        mx = (xa + xb) / 2
+        low = (za + zb) / 2 - 0.45
+        m.rod((xa, 0, za), (mx, 0, low), 0.02, "rust", 4)
+        m.rod((mx, 0, low), (xb, 0, zb), 0.02, "rust", 4)
+        m.rod((mx, 0, low), (mx, 0, (za + zb) / 2 + 0.25), 0.02, "rust", 4)
+    for i, x in enumerate((-2.6, -2.0, -1.4, -0.8, -0.3, 0.8, 1.4, 2.1)):
+        z = 2.62 if x < 0.3 else 2.45 - max(x - 1.8, 0) * 0.6
+        if x < 0:
+            z = 2.82 - abs(x + 1.5) * 0.17
+        ln = 0.7 if i % 3 else 1.1
+        m.cable((x, 0, z), (x + 0.04, -0.05, z - ln), 0.0, 0.016, 1, "rubber", 2)
+        m.cyl((x + 0.04, -0.05, z - ln - 0.05), 0.07, 0.1, "brass", sides=6, top=0.03)
+    m.box((-3.85, 0, 0.55), (0.55, 0.6, 1.0), "paint_blue", 0.06)
+    m.pipe([(-3.85, 0, 1.05), (-3.9, 0, 2.45)], 0.07, "galv", 6)
+    m.sign("screen_wave", (-3.85, -0.32, 0.75), width=0.34, power=0.9, depth=0.05)
+    scrub(m, [(-2.4, 0.3), (-1.1, -0.4), (1.3, 0.3), (2.6, -0.45), (3.85, 0.4)], 0.42)
+    return m.pop()
+
+
+def mailbox():
+    m = model("mailbox", 401)
+    mailbox_drone(m, 0, 0, "#8FA9B6")
+    m.box((0.0, -0.06, 0.82), (0.3, 0.03, 0.14), "paint_yellow", 0.01, turn=(0, 7, 0))
+    tuft(m, 0.1, 0.05, 6, 0.28, 0.16, "#4A3F2C", "#B49E64", 0.05)
+    return m
+
+
+def fence_wire():
+    m = model("fence_wire", 409)
+    y = 0.5
+    m.rod((0.0, y, 0), (0.04, y, 1.22), 0.05, "wood", 5)
+    m.rod((-0.42, y, 0), (-0.42, y, 0.98), 0.018, "rust", 4)
+    for z in (0.35, 0.68, 1.02):
+        m.rod((-0.5, y, z), (0.02, y, z - 0.035), 0.012, "galv", 3, cap=False)
+        m.rod((0.02, y, z - 0.035), (0.5, y, z), 0.012, "galv", 3, cap=False)
+        for x in (-0.25, 0.27):
+            tri(m, [(x - 0.03, y - 0.01, z - 0.05), (x + 0.03, y - 0.01, z + 0.01), (x - 0.01, y - 0.01, z + 0.02)], "#9AA0A8", nk.MATTE)
+    m.cyl((0.03, y - 0.06, 1.02), 0.025, 0.06, "paint_white", sides=6)
+    tri(m, [(0.24, y - 0.02, 0.66), (0.36, y - 0.02, 0.64), (0.27, y - 0.03, 0.42)], "#8A4A40", nk.CLOTH)
+    return m
+
+
+def hedge():
+    """Clipped once, years ago: a rough square run that joins its neighbours, with new shoots out of the top."""
+    m = model("hedge", 419, soft=True)
+    y, d = 0.5, 0.19
+    xs = [-0.5, -0.25, 0.0, 0.25, 0.5]
+    hs = [1.12, 1.24, 1.06, 1.3, 1.12]  # the ends match, so a run of them is seamless
+    ds = [0.0, 0.05, -0.03, 0.04, 0.0]
+    for i in range(4):
+        a = [(xs[i], y - d - ds[i], 0), (xs[i], y - d - ds[i] * 0.3, hs[i] * 0.6), (xs[i], y - d * 0.6, hs[i]),
+             (xs[i], y + d * 0.6, hs[i]), (xs[i], y + d, 0)]
+        b = [(xs[i + 1], y - d - ds[i + 1], 0), (xs[i + 1], y - d - ds[i + 1] * 0.3, hs[i + 1] * 0.6),
+             (xs[i + 1], y - d * 0.6, hs[i + 1]), (xs[i + 1], y + d * 0.6, hs[i + 1]), (xs[i + 1], y + d, 0)]
+        for k, col in enumerate(("#4C5A40", "#5A6A49", "#76855A", "#3A4632")):
+            tri(m, [a[k], b[k], b[k + 1], a[k + 1]], col)
+    for i in range(20):
+        x, z = m.rng.uniform(-0.45, 0.45), m.rng.uniform(0.15, 1.15)
+        e, a = m.rng.uniform(0.09, 0.15), m.rng.uniform(0, TAU)
+        two(m, [(x + e * math.cos(a + k), y - d - (0.1 if k == 0 else 0.02), z + e * math.sin(a + k)) for k in (0, 2.5, 3.8)],
+            m.rng.choice(["#6E7E52", "#44513A", "#808A5C"]))
+    for x in (-0.3, 0.08, 0.33):
+        blade(m, (x, y, 1.08), (x + m.rng.uniform(-0.1, 0.1), y, 1.45), 0.09, "#4C5A40", "#8C9664")
+    return m
+
+
+def gnome(m, at, scale=1.0):
+    m.push(at, 0, scale)
+    for x in (-0.09, 0.09):
+        m.box((x, -0.02, 0.06), (0.13, 0.2, 0.12), "#3A2A22", 0.04)
+    m.lathe((0, 0, 0.1), [(0.19, 0), (0.17, 0.18), (0.09, 0.36)], "#3F6E8C", 8)
+    m.box((0, -0.17, 0.24), (0.34, 0.04, 0.05), "#2A2620", 0)
+    m.ball((0, -0.01, 0.53), 0.12, "#C89272", 8, 5)
+    m.lathe((0, -0.07, 0.32), [(0.02, 0), (0.12, 0.13), (0.1, 0.2)], "#DAD8CE", 8)
+    m.ball((0, -0.13, 0.53), 0.035, "#B8705A", 6, 4)
+    for x in (-0.05, 0.05):
+        m.box((x, -0.12, 0.575), (0.028, 0.012, 0.022), "black", 0)
+    m.lathe((0.0, 0.0, 0.6), [(0.15, 0), (0.09, 0.14), (0.0, 0.38)], "#B83A2E", 8, turn=0)
+    for s in (-1, 1):
+        m.rod((s * 0.13, 0, 0.4), (s * 0.2, -0.09, 0.26), 0.04, "#3F6E8C", 5)
+    m.pop()
+
+
+def garden_gnome():
+    """Still on duty: an antenna through the hat, and it reports to somebody."""
+    m = model("garden_gnome", 421)
+    gnome(m, (0, 0, 0.04), 1.15)
+    m.cyl((0, 0, 0.02), 0.27, 0.05, "concrete", sides=10)
+    m.rod((0.04, 0.03, 1.0), (0.16, 0.05, 1.52), 0.012, "galv", 4)
+    m.box((0.17, 0.05, 1.55), (0.055, 0.055, 0.055), "pulse:red*5", 0)
+    m.rod((0.08, 0.04, 1.2), (0.22, 0.04, 1.3), 0.008, "galv", 3)
+    m.box((0.24, -0.12, 0.08), (0.14, 0.12, 0.12), "paint_grey", 0.02)
+    m.box((0.24, -0.19, 0.1), (0.03, 0.01, 0.03), "glow:green*3", 0)
+    m.cable((0.2, -0.1, 0.14), (0.1, 0.1, 0.5), -0.05, 0.01)
+    tuft(m, -0.28, -0.12, 6, 0.22, 0.12, "#424E39", "#8E9866", 0.045)
+    return m
+
+
+def flowerbed():
+    m = model("flowerbed", 431)
+    m.push((0.5, 0, 0))
+    for y in (-0.38, 0.38):
+        m.box((0, y, 0.1), (1.85, 0.1, 0.2), "wood", 0.02)
+    for x in (-0.9, 0.9):
+        m.box((x, 0, 0.1), (0.1, 0.86, 0.2), "wood", 0.02)
+    flat(m, -0.86, -0.34, 0.86, 0.34, 0.14, "#32281F")
+    cols = ["#D46A8A", "#E2B93A", "#D8D5C4", "#8E6AB0", "#C9573E"]
+    for i in range(13):
+        x = -0.75 + i * 0.125
+        y = (-0.18, 0.12, 0.0)[i % 3] + m.rng.uniform(-0.05, 0.05)
+        flower(m, x, y, m.rng.uniform(0.24, 0.44), cols[(i * 2) % 5], 0.08)
+    for x in (-0.55, 0.05, 0.6):
+        tuft(m, x, 0.05, 6, 0.2, 0.15, "#46523A", "#7E925A", 0.07, z=0.13)
+    # A boot planter and a solar stake.
+    m.box((0.78, -0.2, 0.26), (0.14, 0.24, 0.24), "plastic_yellow", 0.05)
+    m.rod((-0.78, 0.2, 0.1), (-0.78, 0.2, 0.55), 0.014, "galv", 4)
+    gem(m, (-0.78, 0.2, 0.6), 0.055, "glow:warm*3.5", 1.0)
+    m.halo((-0.78, 0.14, 0.6), 0.45, "warm", 0.2)
+    return m.pop()
+
+
 BUILDERS = [
     pine_a, pine_b, pine_small, pine_dead, broadleaf_a, broadleaf_b, broadleaf_old, dead_a, dead_b, birch, poplar, willow,
     tree_wired, tree_glow,
@@ -1364,6 +2317,8 @@ BUILDERS = [
     flowers, ivy_mound, weeds_a, weeds_b, crop_wheat, crop_stubble, crop_furrow, crop_greens,
     rock_a, rock_b, rock_c, rock_slab, rubble_a, rubble_b, pillar_broken, road_slab, sign_road, log, stump,
     pipe_half_buried, drain_outfall, billboard_dead, satellite_dish, server_grove,
+    farmhouse_a, farmhouse_b, barn, greenhouse, suburb_a, suburb_b, suburb_c, windpump, wind_turbine, silo_grain,
+    scarecrow, hay_bales, beehive_server, tractor_wreck, irrigation_arm, mailbox, fence_wire, hedge, garden_gnome, flowerbed,
 ]
 
 if __name__ == "__main__":
