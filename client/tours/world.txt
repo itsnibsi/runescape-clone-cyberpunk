@@ -7,7 +7,7 @@ cross_station  36,42    60,30,20
 tower          33,76    -20,26,26
 causeway       27,62    0,28,22
 market         156,21   0,42,20
-market_canal   150,16   -30,32,22
+market_canal   149,18   -30,32,22
 road_east      96,31    0,40,22
 road_solar     224,31   0,40,22
 cokeworks      281,50   0,36,26
