@@ -38,7 +38,7 @@ fn the_places_east_of_the_junction_can_be_walked_to() {
         (70, 32),
         (110, 32),
         (150, 32),
-        (190, 32),
+        (196, 32), // out of the market
         (230, 32),
         (280, 32),
         (285, 53), // the cokeworks

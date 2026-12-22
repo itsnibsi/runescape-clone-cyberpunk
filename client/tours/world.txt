@@ -19,3 +19,8 @@ road_west      -40,32   0,40,22
 road_wild      -96,32   0,40,22
 grainhold      -414,14  0,36,28
 grain_square   -414,27  0,42,20
+grain_houses   -414,80  0,45,24
+city_gate      918,50   0,30,24
+city_street    1004,46  0,42,22
+city_axis      1004,46  90,24,26
+undercroft     1001,140 0,38,22
